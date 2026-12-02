@@ -785,7 +785,7 @@ function realise(events: Pending[], tempo: TempoSegment[]): ArrangedEvent[] {
 // ── the tempo map ─────────────────────────────────────────────────────
 
 /** BPM at the start and end of each written bar of a section (linear between), and its mid-bar changes. */
-function sectionTempo(
+export function sectionTempo(
   doc: MusicDoc,
   section: Section,
 ): [number, number, { beat: number; bpm: number }[]?][] {

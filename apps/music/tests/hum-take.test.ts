@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: Apache-2.0
+// A Record melody take's capture (docs/spec/music/hum.md, Record melody) with a fake audio
+// graph: the limit holds in the capture itself, and a failed setup releases the microphone.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+
+const mic = vi.hoisted(() => ({
+  open: vi.fn(async () => ({ id: 'stream' }) as unknown as MediaStream),
+  release: vi.fn(),
+}))
+vi.mock('@gladoffice/platform/microphone', () => ({
+  openMicrophone: mic.open,
+  releaseMicrophone: mic.release,
+}))
+import { MAX_TAKE_SECONDS, startHumTake } from '../src/hum/record'
+
+const RATE = 8000
+const BLOCK = 4096
+/** The audio graph a take builds, with a clock the test moves and a microphone it feeds. */
+class FakeContext {
+  static failClicks = false
+  static last: FakeContext
+  sampleRate = RATE
+  currentTime = 0
+  outputLatency = 0
+  baseLatency = 0
+  destination = {}
+  closed = false
+  processor: { onaudioprocess: ((e: unknown) => void) | null } & Record<string, unknown> = {
+    onaudioprocess: null,
+    connect: () => {},
+    disconnect: () => {},
+  }
+  constructor() {
+    FakeContext.last = this
+  }
+  resume = async () => {}
+  close = async () => {
+    this.closed = true
+  }
+  createMediaStreamSource = () => ({ connect: () => {}, disconnect: () => {} })
+  createScriptProcessor = () => this.processor
+  createBuffer = (_c: number, length: number) => {
+    if (FakeContext.failClicks) throw new RangeError('bad length')
+    const data = new Float32Array(length)
+    return { getChannelData: () => data }
+  }
+  createBufferSource = () => ({ connect: () => {}, start: () => {}, stop: () => {} })
+  /** one captured block, the clock moving with it */
+  feed() {
+    this.currentTime += BLOCK / RATE
+    const block = new Float32Array(BLOCK).fill(0.1)
+    this.processor.onaudioprocess?.({ inputBuffer: { getChannelData: () => block } })
+  }
+}
+
+beforeEach(() => {
+  FakeContext.failClicks = false
+  vi.stubGlobal('AudioContext', FakeContext)
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+  mic.open.mockClear()
+  mic.release.mockClear()
+})
+
+it('Record melody ends a take at its limit in the capture, with no frames drawn', async () => {
+  const take = await startHumTake({ bpm: 120, timeSig: [4, 4], countIn: 1 })
+  const context = FakeContext.last
+  // the count-in counts its four clicks, not the lead before the first
+  expect(take.position().beatsLeft).toBe(4)
+  // the limit and a minute more of microphone callbacks, no animation frame in between
+  const blocks = Math.ceil(((MAX_TAKE_SECONDS + 62.2) * RATE) / BLOCK)
+  for (let i = 0; i < blocks; i++) context.feed()
+  expect(mic.release).toHaveBeenCalledTimes(1)
+  expect(context.closed).toBe(true)
+  expect(take.position().seconds).toBe(MAX_TAKE_SECONDS)
+  const audio = take.stop()
+  expect(audio.samples.length / RATE).toBeLessThan(MAX_TAKE_SECONDS + 2.2 + 1)
+  // the lead (0.2 s) and one bar at 120 BPM after the first captured sample
+  expect(audio.downbeat).toBeCloseTo(2.2, 3)
+})
+
+it('Record melody releases the microphone when the take cannot be set up', async () => {
+  FakeContext.failClicks = true
+  await expect(startHumTake({ bpm: 120, timeSig: [4, 4], countIn: 1 })).rejects.toThrow()
+  expect(mic.release).toHaveBeenCalledTimes(1)
+  expect(FakeContext.last.closed).toBe(true)
+  // a tempo the metronome cannot click never opens the microphone
+  mic.open.mockClear()
+  await expect(startHumTake({ bpm: 0, timeSig: [4, 4], countIn: 1 })).rejects.toThrow(RangeError)
+  expect(mic.open).not.toHaveBeenCalled()
+})

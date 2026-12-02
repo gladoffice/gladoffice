@@ -15,19 +15,19 @@ import {
 } from '../model'
 import { parseKey } from '../theory'
 import type { MusicOp } from '../ops/schemas'
-import { humInsertOps, humSetting } from './insert'
+import { humInsertOps, humSetting, type HumTarget } from './insert'
 import { hearHum, type Heard } from './hear'
 import { estimateKey, keyDistance, snapToScale } from './key'
 import type { HumNote } from './notes'
 import type { PitchTrack } from './pitch'
 import { estimateBeat, quantizeFree, quantizeToClicks, toBars, type QuantNote } from './quantize'
 
-export { hearHum, type Heard } from './hear'
+export { hearHum, MAX_HUM_SECONDS, type Heard } from './hear'
 export { estimateKey } from './key'
 export type { HumNote } from './notes'
 export type { PitchTrack } from './pitch'
 export type { QuantNote } from './quantize'
-export { humInsertOps, humSetting, type HumTarget } from './insert'
+export { humInsertOps, humSetting, humTargetError, type HumTarget } from './insert'
 
 export interface HumOptions {
   /** quarter notes per minute; with no `downbeat` only the starting guess */
@@ -79,8 +79,15 @@ export function writeHum(
   heard: Pick<Heard, 'notes'> & Partial<Heard>,
   options: HumOptions,
 ): HumResult {
+  const [beats, unit] = options.timeSig
+  if (!(Number.isInteger(beats) && beats >= 1 && [1, 2, 4, 8, 16, 32].includes(unit)))
+    throw new RangeError(`${beats}/${unit} is not a time signature.`)
   const grid = options.grid ?? 8
-  const sung = heard.notes.map((n) => ({ ...n }))
+  // with the metronome, sound in the count-in (a reference pitch) is no part of the melody:
+  // what quantisation would drop must not sway the key or the snapping either
+  const clicked = options.downbeat !== undefined && options.bpm
+  const earliest = clicked ? options.downbeat! - (60 / options.bpm!) * (4 / grid) : -Infinity
+  const sung = heard.notes.filter((n) => n.start >= earliest).map((n) => ({ ...n }))
   const estimate = estimateKey(sung.map((n) => ({ ...n, pitch: n.midi + n.cents / 100 })))
   const given = options.key ? parseKey(options.key) : undefined
   const sungKey = given ? options.key! : estimate.key
@@ -143,6 +150,16 @@ export const transcribeHum = (
   options: HumOptions,
 ): HumResult => writeHum(hearHum(samples, sampleRate), options)
 
+/** Where a `transcribeAudio` op writes: its track, or the score's first notes track. */
+export const transcribeTarget = (
+  doc: MusicDoc,
+  op: Extract<MusicOp, { op: 'transcribeAudio' }>,
+): HumTarget => ({
+  section: op.section,
+  bar: op.bar,
+  track: op.track ?? doc.tracks.find((t) => t.kind === 'notes')?.id ?? '',
+})
+
 /**
  * The ops a `transcribeAudio` op stands for, once the host has decoded its file to mono
  * PCM (docs/spec/music/hum.md › Agent and command line). No ops: no melody was heard.
@@ -153,7 +170,7 @@ export function transcribeOps(
   samples: Float32Array,
   sampleRate: number,
 ): { ops: object[]; result: HumResult } {
-  const track = op.track ?? doc.tracks.find((t) => t.kind === 'notes')?.id ?? ''
+  const track = transcribeTarget(doc, op).track
   const setting = humSetting(doc, op)
   const result = transcribeHum(samples, sampleRate, {
     timeSig: setting.timeSig,

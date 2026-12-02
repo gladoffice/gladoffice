@@ -96,6 +96,8 @@
     phase = { kind: 'starting' }
     beatsLeft = countInBeats
     seconds = 0
+    // a score that cannot take the notes never asks for the microphone
+    if (controller.readOnly || controller.lockedElsewhere) return close()
     if (!canOpenMicrophone() || typeof AudioContext === 'undefined')
       return void (phase = { kind: 'error', message: l('humUnsupported') })
     try {

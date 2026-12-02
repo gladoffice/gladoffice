@@ -3,7 +3,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { writeWav } from '@gladoffice/audio-core'
+import { readWav, writeWav } from '@gladoffice/audio-core'
+import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { parseMusicFile } from '@gladoffice/music-core'
 import { run, tempDir } from './helpers'
 
@@ -72,4 +73,43 @@ it('music run transcribes an audio file', async () => {
   expect(quiet.code).not.toBe(0)
   expect(quiet.stdout).toMatch(/No melody was heard/)
   expect(readFileSync(path)).toEqual(before)
+})
+
+it('transcribeAudio checks the destination and the size before it hears anything', async () => {
+  const dir = tempDir()
+  const create = await cli(['music', 'create', '--out', 'song.gladmusic', '--bpm', '120'], dir)
+  expect(create.code, create.stdout).toBe(0)
+  const path = join(dir, 'song.gladmusic')
+  const before = readFileSync(path)
+  const send = async (op: Record<string, unknown>, mode: string[] = []) => {
+    writeFileSync(
+      join(dir, 'ops.json'),
+      JSON.stringify([{ op: 'transcribeAudio', section: 'a', bar: 1, ...op }]),
+    )
+    return cli(['music', 'apply', path, '--ops', 'ops.json', '--force', ...mode], dir)
+  }
+  writeFileSync(join(dir, 'hum.wav'), sungWav([67, 69, 71, 72]))
+  // a mistyped section or track is said as such, in every mode, and nothing is written
+  const section = await send({ file: 'hum.wav', section: 'missing' }, ['--mode', 'best-effort'])
+  const message = (r: { json(): { message?: string } }) => r.json().message
+  expect(message(section)).toMatch(/no section "missing"/)
+  const track = await send({ file: 'hum.wav', track: 'nope' }, ['--mode', 'best-effort'])
+  expect(message(track)).toMatch(/"nope" is not a notes track/)
+  // too large to read, too long to hear
+  writeFileSync(join(dir, 'big.wav'), new Uint8Array(16 * 2 ** 20 + 1))
+  expect(message(await send({ file: 'big.wav' }))).toMatch(/larger than 16 MiB/)
+  writeFileSync(join(dir, 'long.wav'), writeWav([new Float32Array(181 * 4000)], 4000))
+  expect(message(await send({ file: 'long.wav' }))).toMatch(/longer than 3 minutes/)
+  expect(readFileSync(path)).toEqual(before)
+
+  // a FLAC from a live encoder (no length in its STREAMINFO) is heard too
+  const left = readWav(sungWav([67, 69, 71, 72])).channels[0]!
+  const flac = encodeFlacFile([left], RATE, 16)
+  flac[21] = flac[21]! & 0xf0
+  flac.fill(0, 22, 26)
+  writeFileSync(join(dir, 'hum.flac'), flac)
+  const heard = await send({ file: 'hum.flac', track: 'melody', bpm: 120, downbeat: 0 })
+  expect(heard.code, heard.stdout).toBe(0)
+  const doc = parseMusicFile(readFileSync(path))
+  expect(doc.sections[0]!.bars[0]!.notes.melody!.map((e) => e.pitch)).toEqual([67, 69, 71, 72])
 })

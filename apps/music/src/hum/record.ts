@@ -60,61 +60,55 @@ function barOfClicks(context: AudioContext, bpm: number, timeSig: TimeSig): Audi
 
 /**
  * Open the microphone and start the count-in. Rejects as `openMicrophone` does when the
- * microphone is refused or missing.
+ * microphone is refused or missing; a failure after it opened releases it again. The take
+ * ends by itself `MAX_TAKE_SECONDS` after the downbeat, in the capture itself, so a page
+ * that draws no frames (a tab in the background) does not keep the microphone or grow.
  */
 export async function startHumTake(setting: HumSetting): Promise<HumTake> {
+  const [beats, unit] = setting.timeSig
+  if (!(setting.bpm > 0 && beats > 0 && unit > 0))
+    throw new RangeError(`No count-in at ${setting.bpm} BPM in ${beats}/${unit}.`)
   // echo cancellation keeps the clicks out of the take; the other two bend a held note
   const stream = await openMicrophone({
     echoCancellation: true,
     noiseSuppression: false,
     autoGainControl: false,
   })
-  let context: AudioContext
+  let context: AudioContext | undefined
   try {
     context = new AudioContext()
     await context.resume()
+    return capture(stream, context, setting)
   } catch (error) {
     releaseMicrophone(stream)
+    void context?.close().catch(() => {})
     throw error
   }
-  const rate = context.sampleRate
-  const source = context.createMediaStreamSource(stream)
-  // a ScriptProcessor (not a worklet module) keeps the take one plain file, loaded on use
-  const processor = context.createScriptProcessor(BLOCK, 1, 1)
-  const chunks: Float32Array[] = []
-  let firstSample: number | undefined
-  let loudness = 0
-  processor.onaudioprocess = (event) => {
-    const input = event.inputBuffer.getChannelData(0)
-    // the block just captured ended about now
-    firstSample ??= context.currentTime - input.length / rate
-    chunks.push(input.slice())
-    let sum = 0
-    for (const v of input) sum += v * v
-    // a normal voice's RMS is about 0.05 to 0.3: scaled so it fills most of the meter
-    loudness = Math.min(1, Math.sqrt(sum / input.length) * 4)
-  }
-  source.connect(processor)
-  // a processor runs only while connected to the output; its output is silent
-  processor.connect(context.destination)
+}
 
+function capture(stream: MediaStream, context: AudioContext, setting: HumSetting): HumTake {
+  const rate = context.sampleRate
   const spq = 60 / setting.bpm
   const barSeconds = barQuarters(setting.timeSig) * spq
   const unitSeconds = clickBeats(setting.timeSig) * spq
   const countIn = Math.max(1, Math.round(setting.countIn))
-  const clicks = context.createBufferSource()
-  clicks.buffer = barOfClicks(context, setting.bpm, setting.timeSig)
-  clicks.loop = true
-  clicks.connect(context.destination)
+  const clickBar = barOfClicks(context, setting.bpm, setting.timeSig)
   const start = context.currentTime + LEAD
-  clicks.start(start)
   const downbeatAt = start + countIn * barSeconds
-  // a click is heard this much after it is played, and the singer follows what is heard
-  const heardLate = context.outputLatency || context.baseLatency || 0
+  const endAt = downbeatAt + MAX_TAKE_SECONDS
 
+  const source = context.createMediaStreamSource(stream)
+  // a ScriptProcessor (not a worklet module) keeps the take one plain file, loaded on use
+  const processor = context.createScriptProcessor(BLOCK, 1, 1)
+  const clicks = context.createBufferSource()
+  const chunks: Float32Array[] = []
+  let firstSample: number | undefined
+  let loudness = 0
   let ended = false
+  let endedAt = 0
   const end = () => {
     ended = true
+    endedAt = context.currentTime
     processor.onaudioprocess = null
     try {
       clicks.stop()
@@ -126,11 +120,44 @@ export async function startHumTake(setting: HumSetting): Promise<HumTake> {
     releaseMicrophone(stream)
     void context.close().catch(() => {})
   }
+  processor.onaudioprocess = (event) => {
+    const input = event.inputBuffer.getChannelData(0)
+    // the block just captured ended about now
+    const now = context.currentTime
+    firstSample ??= now - input.length / rate
+    chunks.push(input.slice())
+    let sum = 0
+    for (const v of input) sum += v * v
+    // a normal voice's RMS is about 0.05 to 0.3: scaled so it fills most of the meter
+    loudness = Math.min(1, Math.sqrt(sum / input.length) * 4)
+    if (now >= endAt) end()
+  }
+  try {
+    source.connect(processor)
+    // a processor runs only while connected to the output; its output is silent
+    processor.connect(context.destination)
+    clicks.buffer = clickBar
+    clicks.loop = true
+    clicks.connect(context.destination)
+    clicks.start(start)
+  } catch (error) {
+    processor.onaudioprocess = null
+    source.disconnect()
+    processor.disconnect()
+    throw error
+  }
+  // a click is heard this much after it is played, and the singer follows what is heard
+  const heardLate = context.outputLatency || context.baseLatency || 0
+
   return {
     position() {
-      const now = context.currentTime
-      const left = Math.ceil((downbeatAt - now) / unitSeconds - 1e-6)
-      return { beatsLeft: Math.max(0, left), seconds: Math.max(0, now - downbeatAt) }
+      const now = ended ? endedAt : context.currentTime
+      // counted from the first click: the lead before it is no beat
+      const left = Math.ceil((downbeatAt - Math.max(now, start)) / unitSeconds - 1e-6)
+      return {
+        beatsLeft: Math.max(0, left),
+        seconds: ended ? MAX_TAKE_SECONDS : Math.max(0, now - downbeatAt),
+      }
     },
     level: () => (ended ? 0 : loudness),
     stop() {

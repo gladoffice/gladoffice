@@ -112,6 +112,29 @@ it('Record melody inserts as one undo step', async () => {
   unmount(app)
 })
 
+it('Record melody never opens the microphone for a score it cannot edit', async () => {
+  for (const lock of ['readOnly', 'lockedElsewhere'] as const) {
+    const controller = new MusicController(newScore())
+    controller[lock] = true
+    let closed = false
+    const host = document.body.appendChild(document.createElement('div'))
+    const app = mount(HumRecord, {
+      target: host,
+      props: {
+        controller,
+        t: (key: MusicKey) => translate(en, key),
+        lang: 'en',
+        countIn: 1,
+        at: { x: 0, y: 0 },
+        onClose: () => (closed = true),
+      },
+    })
+    await vi.waitFor(() => expect(closed).toBe(true))
+    expect(startHumTake).not.toHaveBeenCalled()
+    unmount(app)
+  }
+})
+
 it('Record melody says when the microphone is refused', async () => {
   const controller = new MusicController(newScore())
   startHumTake.mockRejectedValue(new DOMException('Permission denied', 'NotAllowedError'))

@@ -97,18 +97,27 @@ in the phase 1 report.
 
 **Record melody** sits in the transport group after the metronome and its count-in. It is
 hidden when the browser cannot open a microphone, and disabled while the score cannot be
-edited (read only, or open in another window). Pressing it stops playback and only then
-asks for the microphone (the browser's prompt); nothing records before that press.
+edited (no notes track, read only, or open in another window; the dialog checks again and
+never opens the microphone for such a score). Pressing it stops playback and only then
+asks for the microphone (the browser's prompt); nothing records before that press. A setup
+that fails after the microphone opened releases it at once. The dialog, its capture and
+analysis and the Worker load on the first press and are kept for an offline first use (the
+Music kind's `onUseAfterOpen`, architecture.md › Chunk grouping rules).
 
 The dialog (a popover by the button) goes through these states:
 
 1. **Count-in.** The metronome clicks at the tempo, time signature and click unit in force
-   at the insertion bar (Insert, below) for the toolbar's count-in, at least one bar; the
-   dialog shows the beats left. The input is taken with echo cancellation on (the clicks
+   at the insertion bar's beat 1 as playback plays it (a tempo change earlier in a bar, a
+   finished ramp, the played tempo range) for the toolbar's count-in, at least one bar; the
+   dialog shows the clicks left. Sound in the count-in (a reference pitch) is no part of the
+   melody: notes that start more than a grid step before the downbeat are left out before
+   the key is estimated. The input is taken with echo cancellation on (the clicks
    are not heard back as notes), noise suppression and automatic gain off (they bend a
    held note).
 2. **Recording.** The clicks go on; the dialog shows a level meter, the time and **Stop**.
-   A take stops by itself after 2 minutes. Beat 1 of the first bar after the count-in is the
+   A take stops by itself 2 minutes after the downbeat, in the capture itself (a tab in the
+   background draws no frames but keeps capturing): the microphone is released there and
+   the dialog goes on to the analysis when it is shown again. Beat 1 of the first bar after the count-in is the
    transcription's `downbeat`, corrected by the output latency the browser reports.
 3. **Analysing.** Steps 1 to 4 run in a Worker loaded on first use (with the dialog, never
    at the editor's opening); **Cancel** stops it. Steps 5 to 7 run on the page, so a change
@@ -117,9 +126,8 @@ The dialog (a popover by the button) goes through these states:
    height to scale) with their count and key, and the options: **Grid** (Eighths,
    Sixteenths), **Octave** (− and +, −2 to 2), **As sung** (off by default, so step 6
    snaps the notes to the key's scale; on writes them as sung, semitone by semitone) and
-   **Transpose to the
-   score's key** (on when the sung key differs from the score's). **Insert**, **Record
-   again** and **Cancel**.
+   **Transpose to the score's key** (on by default). **Insert**, **Record again** and
+   **Cancel**.
 
 Errors are said in the dialog, with **Close**: the microphone was refused (with how to
 allow it in the browser's site settings), there is no microphone, the browser cannot
@@ -130,12 +138,23 @@ record, or no melody was heard (no voiced note longer than half a grid step).
 Insert writes the bars at the selected note's bar (beat 1), or the first bar of the
 form's first section when nothing is selected, in the staff's notes track, voice 1,
 over what was there: the `paste` op with a notes clip, after `addBar` ops when the melody
-runs past the section's end (up to the bar limit). Trailing bars of rests are not written.
-It is one batch, so one Undo removes it. The take's tempo is the bar's (the metronome's);
-the score's tempo, time signature and key do not change. Acceptance:
-`hum insert writes the bars and adds bars at the section end`,
-`hum insert keeps a tie across the bar line`, `hum setting reads tempo, time signature and key`,
-`Record melody inserts as one undo step`, `Record melody says when the microphone is refused`.
+is longer than the score's bars from there hold, counted in ticks (a later meter change or
+a short last bar holds less; added bars take the last bar's meter, up to the bar limit).
+Trailing bars of rests are not written. It is one batch, so one Undo removes it. The take's
+tempo is the bar's (the metronome's); the score's tempo, time signature and key do not
+change. Acceptance:
+`hum inserts the melody from the bar in one batch and adds the bars it needs`,
+`hum insert keeps a note tied across the bar line`,
+`hum insert adds the bars a shorter bar cannot hold`,
+`hum takes the metronome from the bar's tempo, time and key`,
+`hum setting counts in at the tempo in force at the bar`,
+`hum ignores sound before the count-in ends`,
+`hum keeps a short first note an octave from its only neighbour`,
+`Record melody inserts as one undo step`, `Record melody says when the microphone is refused`,
+`Record melody never opens the microphone for a score it cannot edit`,
+`Record melody ends a take at its limit in the capture, with no frames drawn`,
+`Record melody releases the microphone when the take cannot be set up`,
+`editor-preload.json keeps Record melody for a first offline use of Music`.
 
 ## Agent and command line
 
@@ -143,12 +162,21 @@ The `transcribeAudio` op (group clipboard) names an audio file and where to writ
 `{"op":"transcribeAudio","file":"hum.wav","section":"a","bar":1,"track":"melody"}`, with
 `grid`, `octave`, `toKey` (transpose to the key at that bar), `asSung` (no snapping),
 `bpm` and `downbeat` (the click the take was sung to; without them the tempo is estimated
-from the singing). It is sent alone; the command line and MCP server decode the file to
-mono PCM (`decodeAudioFile`: WAV and FLAC in Node, MP3 and other compressed audio in the
-local browser), run `transcribeOps` and apply the ops it returns as one batch. The
+from the singing). It is sent alone. The command line and MCP server check, in this order:
+the destination (the section, the bar in it, a notes track: `humTargetError`, said as
+such); the file's size before reading it (WAV and FLAC up to 16 MiB, compressed audio up to
+4 MiB); the decoded length (at most `MAX_HUM_SECONDS`, 3 minutes: the tracker keeps about
+3 KB per 10 ms frame). They decode the file to mono PCM (`decodeAudioFile`: WAV and FLAC in
+Node, a FLAC with no length in its header read to its end, MP3 and other compressed audio
+in the local browser), run `transcribeOps` and try the ops it returns together: they land
+as one batch or not at all, in every mode, and a refusal names the caller's op. The
 editor's AI panel refuses it and points to Record melody; `applyMusicOps` refuses it
-without the host. Acceptance: `transcribeAudio writes a sung melody in the score's key`,
-`transcribeAudio is refused without the host`, `music run transcribes an audio file`.
+without the host. Acceptance:
+`transcribeAudio writes a hummed file into the score, in the score key`,
+`transcribeAudio is refused when no host read its file`, `music run transcribes an audio file`,
+`transcribeAudio checks the destination and the size before it hears anything`,
+`hum target is checked before any audio is heard`, `hum refuses audio longer than its limit`,
+`a FLAC that states no length is read to its end, and a cut one throws`.
 
 Repeated notes on one breath: a spectral-change (flux) onset detector was tried on the
 owner's hums and dropped; it found the repeated notes a 4 dB dip misses on one take and

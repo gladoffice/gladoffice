@@ -3,13 +3,16 @@
  * A minimal FLAC decoder (the CLI's FLAC input, where Node has no audio decoder, and the
  * tests): STREAMINFO, then every frame with its CRC-8 and CRC-16 checked; CONSTANT,
  * VERBATIM, FIXED and LPC subframes, partitioned Rice residuals and the stereo
- * decorrelation modes. A stream must state its length in STREAMINFO.
+ * decorrelation modes. A stream that states no length in STREAMINFO is read to the end of
+ * the file; a cut or damaged file throws.
  */
 
 class Bits {
   pos = 0
   constructor(readonly bytes: Uint8Array) {}
   bit(): number {
+    // a damaged or cut file ends here instead of reading zeros for ever
+    if (this.pos >= this.bytes.length * 8) throw new Error('unexpected end of the FLAC file')
     const b = (this.bytes[this.pos >> 3]! >> (7 - (this.pos & 7))) & 1
     this.pos++
     return b
@@ -153,17 +156,20 @@ export function decodeFlac(file: Uint8Array): {
   // skip the metadata blocks
   let at = 4
   for (;;) {
+    if (at + 4 > file.length) throw new Error('truncated metadata')
     const last = file[at]! & 0x80
     const size = (file[at + 1]! << 16) | (file[at + 2]! << 8) | file[at + 3]!
     at += 4 + size
     if (last) break
   }
-  const channels = Array.from({ length: info.channels }, () => new Int32Array(info.total))
+  // a stream that states no length (a live encoder's) is read to the end of the file
+  const known = info.total > 0
+  const parts: Int32Array[][] = Array.from({ length: info.channels }, () => [])
   const r = new Bits(file)
   r.pos = at * 8
   let done = 0
   let frames = 0
-  while (done < info.total) {
+  while (known ? done < info.total : (r.pos >> 3) + 2 <= file.length) {
     const start = r.pos >> 3
     if (r.read(14) !== 0x3ffe) throw new Error('frame sync')
     r.read(2)
@@ -217,12 +223,21 @@ export function decodeFlac(file: Uint8Array): {
     r.align()
     const end = r.pos >> 3
     if (r.read(16) !== crc16(file.subarray(start, end))) throw new Error('frame CRC-16')
-    n = Math.min(n, info.total - done)
-    sub.forEach((s, c) => channels[c]!.set(s.subarray(0, n), done))
+    if (known) n = Math.min(n, info.total - done)
+    sub.forEach((s, c) => parts[c]!.push(n < s.length ? s.subarray(0, n) : s))
     done += n
     frames++
   }
-  return { info, channels, frames }
+  const channels = parts.map((list) => {
+    const out = new Int32Array(done)
+    let to = 0
+    for (const part of list) {
+      out.set(part, to)
+      to += part.length
+    }
+    return out
+  })
+  return { info: known ? info : { ...info, total: done }, channels, frames }
 }
 
 /** a FLAC file as float channels (-1 to 1), like `readWav` */

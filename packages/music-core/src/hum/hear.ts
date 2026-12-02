@@ -13,8 +13,18 @@ export interface Heard {
   track: PitchTrack
 }
 
-/** Hear a take: pitch tracking and notes. */
+/**
+ * The longest audio heard: the tracker keeps about 3 KB per 10 ms frame, so 3 minutes is
+ * about 55 MB (a Record melody take is at most 2 minutes after its count-in).
+ */
+export const MAX_HUM_SECONDS = 180
+
+/** Hear a take: pitch tracking and notes. Throws a RangeError past `MAX_HUM_SECONDS`. */
 export function hearHum(samples: Float32Array, sampleRate: number): Heard {
+  if (samples.length > MAX_HUM_SECONDS * sampleRate)
+    throw new RangeError(
+      `The audio is longer than ${MAX_HUM_SECONDS / 60} minutes; hum to score hears one melody line at a time.`,
+    )
   const track = trackPitch(samples, sampleRate)
   return { notes: segmentNotes(track), track }
 }

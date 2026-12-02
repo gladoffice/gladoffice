@@ -211,7 +211,8 @@ function mergeAndRepair(notes: (HumNote & { fresh: boolean })[]): HumNote[] {
     const n = notes[i]!
     if (n.end - n.start >= 0.15) continue
     const near = [notes[i - 1], notes[i + 1]].filter((x): x is HumNote & { fresh: boolean } => !!x)
-    if (!near.length) continue
+    // only between two neighbours: a short first or last note an octave away is sung so
+    if (near.length < 2) continue
     for (const shift of [12, -12])
       if (
         near.every((x) => Math.abs(n.midi + shift - x.midi) < 6 && Math.abs(n.midi - x.midi) > 9)

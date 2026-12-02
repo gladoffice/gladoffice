@@ -121,7 +121,7 @@ export const OP_SCHEMAS = {
         ),
     })
     .describe(
-      'Write one hummed or sung melody line from an audio file into a notes track from this bar, over what is there (pitch found on the device; 16 MiB maximum). Send this op alone.',
+      'Write one hummed or sung melody line from an audio file into a notes track from this bar, over what is there (pitch found on the device; WAV or FLAC up to 16 MiB, MP3 up to 4 MiB, 3 minutes at most). Send this op alone.',
     ),
   setBarNotes: z
     .strictObject({

@@ -408,7 +408,7 @@
         aria-expanded={!!humAt}
         aria-label={t('recordMelody')}
         title={t('recordMelodyTooltip')}
-        disabled={!editable}
+        disabled={!editable || controller.readOnly || controller.lockedElsewhere}
         onclick={(event) => {
           const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
           if (player.playing) player.pause()

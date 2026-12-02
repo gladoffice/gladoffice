@@ -105,8 +105,13 @@ export function snapToScale(
   mode: 'major' | 'minor',
 ): number[] {
   const residual = notes.map((n) => n.pitch - nearestInScale(n.pitch, tonic, mode))
+  // the notes are in time order: the 3 s window moves along with them
+  let from = 0
+  let to = 0
   return notes.map((n) => {
-    const near = notes.flatMap((o, j) => (Math.abs(o.start - n.start) <= 3 ? [residual[j]!] : []))
+    while (notes[from]!.start < n.start - 3) from++
+    while (to < notes.length && notes[to]!.start <= n.start + 3) to++
+    const near = residual.slice(from, to)
     near.sort((a, b) => a - b)
     const drift = near[near.length >> 1] ?? 0
     const heard = n.pitch - drift

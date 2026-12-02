@@ -35,6 +35,21 @@ describe('flac', () => {
     expect(file.length).toBeLessThan(left.length * 4)
   })
 
+  it('a FLAC that states no length is read to its end, and a cut one throws', () => {
+    const left = sine(330, 0.5, RATE, 0.4)
+    const file = encodeFlacFile([left], RATE, 16)
+    // a live encoder's STREAMINFO: total samples (36 bits from byte 21's low nibble) unknown
+    const streamed = file.slice()
+    streamed[21] = streamed[21]! & 0xf0
+    streamed.fill(0, 22, 26)
+    const { channels, info } = decodeFlac(streamed)
+    expect(info.total).toBe(left.length)
+    expect(channels[0]).toEqual(quantize([left], 16)[0])
+    // cut inside the metadata, and inside a frame: an error, never a hang
+    expect(() => decodeFlac(file.slice(0, 30))).toThrow()
+    expect(() => decodeFlac(file.slice(0, file.length - 10))).toThrow()
+  })
+
   it('a FLAC decodes to the same samples', () => {
     for (const bits of [16, 24] as const)
       for (const count of [1, 2, 3]) {

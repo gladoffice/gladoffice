@@ -295,7 +295,19 @@ async function transcribe(
       r && 'failure' in r ? r.failure.error : 'Send transcribeAudio alone with an audio file.',
     )
   }
+  const hum = await import('@gladoffice/music-core/hum')
+  // the destination first: a mistyped section or track is said before any audio is read
+  const target = hum.humTargetError(doc, hum.transcribeTarget(doc, op))
+  if (target) throw refuse(target)
   const input = resolveInput(op.file, ctx)
+  // the file before it is read, the decoded length before it is heard
+  const size = statSync(input).size
+  const compressed = !/\.(wav|flac)$/i.test(input)
+  const limit = compressed ? MAX_COMPRESSED_HUM_BYTES : MAX_HUM_BYTES
+  if (size > limit)
+    throw refuse(
+      `${basename(input)} is larger than ${limit / 2 ** 20} MiB${compressed ? ' (compressed audio)' : ''}.`,
+    )
   let samples: Float32Array
   let sampleRate: number
   try {
@@ -303,18 +315,30 @@ async function transcribe(
     const decoded = await decodeAudioFile(readInput(input), input, ctx.env)
     sampleRate = decoded.sampleRate
     const channels = decoded.channels
-    samples = new Float32Array(channels[0]?.length ?? 0)
+    const frames = channels[0]?.length ?? 0
+    if (frames > hum.MAX_HUM_SECONDS * sampleRate)
+      throw new Error(
+        `${basename(input)} is longer than ${hum.MAX_HUM_SECONDS / 60} minutes; hum to score hears one melody line at a time.`,
+      )
+    samples = new Float32Array(frames)
     for (const channel of channels)
       for (let i = 0; i < samples.length; i++)
         samples[i] = samples[i]! + channel[i]! / channels.length
   } catch (error) {
     throw refuse(error instanceof Error ? error.message : String(error))
   }
-  const { transcribeOps } = await import('@gladoffice/music-core/hum')
-  const { ops: written } = transcribeOps(doc, op, samples, sampleRate)
+  const { ops: written } = hum.transcribeOps(doc, op, samples, sampleRate)
   if (!written.length) throw refuse(`No melody was heard in ${basename(input)}.`)
+  // one op to the caller: the ops it stands for land together or not at all, whatever the
+  // mode, and a refusal names the caller's op
+  const tried = applyMusicOps(doc, written)
+  if ('failure' in tried) throw refuse(tried.failure.error)
   return written
 }
+
+/** the largest audio file transcribeAudio reads: WAV and FLAC, and compressed audio */
+const MAX_HUM_BYTES = 16 * 2 ** 20
+const MAX_COMPRESSED_HUM_BYTES = 4 * 2 ** 20
 
 function check(file: string | undefined, ctx: CommandContext): CommandResult {
   const path = resolveInput(file, ctx)
