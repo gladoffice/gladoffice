@@ -116,7 +116,7 @@ function placeOf(el: CanvasElement, st: ElementState | undefined): Affine {
   const dy = (st?.y ?? 0) + ((st?.yp ?? 0) / 100) * h
   const s = st?.scale ?? 1
   const squash = st?.squash ?? 1
-  const sx = s / squash
+  const sx = (s / squash) * (st?.sx ?? 1)
   const sy = s * squash * (st?.sy ?? 1)
   const r = (((el.rotation ?? 0) + (st?.rotate ?? 0)) * Math.PI) / 180
   const cos = Math.cos(r)
@@ -143,7 +143,19 @@ const cornersOf = (m: Affine, w: number, h: number): number[] => [
 ]
 
 /** the keys of a state the corners, opacity and blur already hold */
-const PLACED = new Set(['x', 'y', 'xp', 'yp', 'scale', 'squash', 'sy', 'rotate', 'opacity', 'blur'])
+const PLACED = new Set([
+  'x',
+  'y',
+  'xp',
+  'yp',
+  'scale',
+  'squash',
+  'sx',
+  'sy',
+  'rotate',
+  'opacity',
+  'blur',
+])
 const QUIET = new Set(['visible', 'base', 'out', 'shake'])
 
 const round = (v: unknown): string =>
