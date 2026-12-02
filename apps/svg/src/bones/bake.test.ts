@@ -1,11 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { applyMatrix, multiplyMatrices } from '../model/geometry'
+import { displayProjectAt } from '../engine/apply'
+import { exportAnimatedSvg } from '../io/animated-svg-export'
+import { type Layer, playerNode, readBoneCss, svgWorldMatrix } from '../io/export-testing'
+import { exportLottie } from '../io/lottie-export'
+import { applyMatrix, getNodeWorldMatrix, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
-import { boneAnimation, boneChain, groupConjugation, unbindMatrix } from './bake'
+import { boneAnimation, boneChain, groupConjugation, PART_ERROR, unbindMatrix } from './bake'
 import type { BoneSample } from './bake'
-import { boneLocalMatrix, IDENTITY, partMatrix, poseAt } from './pose'
+import {
+  boneLocalMatrix,
+  boneWorldMatrices,
+  drawnMatrix,
+  IDENTITY,
+  partMatrix,
+  poseAt,
+  setupPose,
+} from './pose'
 import { bone, boneTrack, expectPoint, group, makeProject, rect } from './testing'
+import type { Bone, BoneProject, BoneTrack, IkConstraint } from './types'
 
 function lerp(samples: BoneSample[], time: number, key: 'x' | 'y' | 'rotation'): number {
   const right = samples.findIndex((sample) => sample.timeMs >= time)
@@ -15,8 +28,70 @@ function lerp(samples: BoneSample[], time: number, key: 'x' | 'y' | 'rotation'):
   return left[key] + (samples[right][key] - left[key]) * progress
 }
 
-function turnDifference(a: number, b: number): number {
-  return Math.abs(((((a - b) % 360) + 540) % 360) - 180)
+/** The project with a 40 × 20 rectangle attached to each bone, at the bone's setup pivot. */
+function withParts(project: BoneProject, parts: Record<string, string>): BoneProject {
+  const world = boneWorldMatrices(project, setupPose(project))
+  const nodes = { ...project.nodes }
+  for (const [id, boneId] of Object.entries(parts)) {
+    const pivot = world.get(boneId)!
+    nodes[id] = rect(id, { x: pivot.e, y: pivot.f }, boneId)
+  }
+  return { ...project, nodes, rootIds: [...project.rootIds, ...Object.keys(parts)] }
+}
+
+const CORNERS = [
+  { x: 0, y: 0 },
+  { x: 40, y: 0 },
+  { x: 0, y: 20 },
+  { x: 40, y: 20 },
+]
+
+/** How far apart two matrices put a part's corners. */
+function cornerDistance(a: Matrix, b: Matrix): number {
+  return Math.max(
+    ...CORNERS.map((corner) => {
+      const p = applyMatrix(a, corner)
+      const q = applyMatrix(b, corner)
+      return Math.hypot(p.x - q.x, p.y - q.y)
+    }),
+  )
+}
+
+/**
+ * The largest distance, over every frame and attached part, between the part drawn in the
+ * sampler's pose and in the pose the baked bones' kept samples give by linear interpolation.
+ */
+function largestPartError(project: BoneProject, fps: number, durationMs: number): number {
+  const setup = boneWorldMatrices(project, setupPose(project))
+  const baked = new Map<string, BoneSample[]>()
+  for (const id of Object.keys(project.bones ?? {})) {
+    const animation = boneAnimation(project, id, { fps, durationMs })
+    if (animation.kind === 'baked') baked.set(id, animation.samples)
+  }
+  const parts = Object.values(project.nodes).filter((node) => node.boneId)
+  let largest = 0
+  for (let frame = 0; frame <= (durationMs * fps) / 1000; frame += 1) {
+    const time = (frame * 1000) / fps
+    const pose = poseAt(project, time)
+    const played = { ...pose }
+    for (const [id, samples] of baked)
+      played[id] = {
+        x: lerp(samples, time, 'x'),
+        y: lerp(samples, time, 'y'),
+        rotation: lerp(samples, time, 'rotation'),
+      }
+    const exact = { now: boneWorldMatrices(project, pose), setup }
+    const thinned = { now: boneWorldMatrices(project, played), setup }
+    for (const part of parts)
+      largest = Math.max(
+        largest,
+        cornerDistance(
+          drawnMatrix(project, part.id, thinned),
+          drawnMatrix(project, part.id, exact),
+        ),
+      )
+  }
+  return largest
 }
 
 describe('bones bake', () => {
@@ -78,8 +153,8 @@ describe('bones bake', () => {
     })
   })
 
-  it('IK rotations are baked per frame and thinned within tolerance', () => {
-    const project = leg()
+  it('IK rotations are baked per frame and thinned so every part stays within the part error', () => {
+    const project = withParts(leg(), { thighPart: 'thigh', shinPart: 'shin' })
     const fps = 30
     const durationMs = 1000
     for (const id of ['thigh', 'shin']) {
@@ -90,18 +165,70 @@ describe('bones bake', () => {
       expect(samples.at(-1)!.timeMs).toBe(durationMs)
       expect(samples.length).toBeGreaterThan(2)
       expect(samples.length).toBeLessThan(31)
-      for (let frame = 0; frame <= 30; frame += 1) {
-        const time = (frame * 1000) / fps
-        const pose = poseAt(project, time)[id]
-        expect(turnDifference(lerp(samples, time, 'rotation'), pose.rotation)).toBeLessThanOrEqual(
-          0.05 + 1e-9,
-        )
-        expect(Math.abs(lerp(samples, time, 'x') - pose.x)).toBeLessThanOrEqual(0.01 + 1e-9)
-        expect(Math.abs(lerp(samples, time, 'y') - pose.y)).toBeLessThanOrEqual(0.01 + 1e-9)
-      }
       // Consecutive kept samples never jump by more than half a turn.
       for (let index = 1; index < samples.length; index += 1) {
         expect(Math.abs(samples[index].rotation - samples[index - 1].rotation)).toBeLessThan(180)
+      }
+    }
+    expect(largestPartError(project, fps, durationMs)).toBeLessThanOrEqual(PART_ERROR + 1e-9)
+  })
+
+  it('a deep chain of IK-driven bones keeps every part within the part error at every frame, in both animated exports', () => {
+    // three two-bone IK limbs end to end (six baked bones, 100 px each), each target eased
+    const bones: Bone[] = [bone('root', null, 100, 300)]
+    const tracks: BoneTrack[] = []
+    const ik: IkConstraint[] = []
+    let parent = 'root'
+    for (let limb = 0; limb < 3; limb += 1) {
+      const upper = `u${limb}`
+      const lower = `l${limb}`
+      const target = `t${limb}`
+      bones.push(
+        bone(upper, parent, limb === 0 ? 0 : 100, 0, limb === 0 ? -30 : 20, 100),
+        bone(lower, upper, 100, 0, 25, 100),
+        bone(target, null, 250 + 150 * limb, 250 - 60 * limb),
+      )
+      const swing = boneTrack(target, 'y', [
+        [0, 250 - 60 * limb],
+        [600, 150 - 60 * limb],
+        [1200, 260 - 60 * limb],
+      ])
+      swing.keyframes[0]!.easing = { kind: 'preset', name: 'easeInOutCubic' }
+      tracks.push(swing)
+      ik.push({
+        id: `ik${limb}`,
+        name: `limb ${limb}`,
+        boneIds: [upper, lower],
+        targetId: target,
+        bend: 1,
+      })
+      parent = lower
+    }
+    const project = withParts(makeProject({ bones, tracks, ik }), {
+      hand: 'l2',
+      elbow: 'u1',
+      shoulder: 'u0',
+    })
+    project.duration = 1200
+    project.fps = 30
+    expect(largestPartError(project, 30, 1200)).toBeLessThanOrEqual(PART_ERROR + 1e-9)
+
+    const svg = exportAnimatedSvg(project, { loop: true })
+    const document = new DOMParser().parseFromString(svg, 'image/svg+xml')
+    const css = readBoneCss(svg)
+    const layers = exportLottie(project).lottie.layers as Layer[]
+    for (let frame = 0; frame <= 36; frame += 1) {
+      const time = (frame * 1000) / 30
+      const shown = displayProjectAt(project, time)
+      for (const id of ['hand', 'elbow', 'shoulder']) {
+        const expected = getNodeWorldMatrix(shown, id)
+        const element = document.querySelector(`[data-name="${id}"]`)!
+        const drawn = [
+          svgWorldMatrix(element, css, time / project.duration),
+          playerNode(layers, id, frame).matrix,
+        ]
+        for (const matrix of drawn)
+          expect(cornerDistance(matrix, expected), `${id} at ${time} ms`).toBeLessThan(0.5)
       }
     }
   })

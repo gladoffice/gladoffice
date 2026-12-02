@@ -15,13 +15,16 @@ import type { Matrix } from '../model/geometry'
 import type { NodeId, Vec2 } from '../model/types'
 import {
   boneWorldMatrices,
+  drawnMatrix,
   IDENTITY,
   isBoneDescendant,
   isIdentityMatrix,
+  nodeChain,
   partMatrixWith,
   poseAt,
   setupPose,
 } from './pose'
+import type { BoneWorlds } from './pose'
 import type { Bone, BoneId, BoneLocal, BoneNode, BoneProject, IkConstraint, Pose } from './types'
 
 type BoneSetupPatch = Partial<Pick<Bone, 'x' | 'y' | 'rotation' | 'length'>>
@@ -313,31 +316,6 @@ export function moveBoneTo(
   const parentWorld = (bone.parentId && setupWorld(project).get(bone.parentId)) || IDENTITY
   const local = applyMatrix(invertMatrix(parentWorld) ?? IDENTITY, point)
   return setBoneSetup(project, boneId, { x: local.x, y: local.y }, options)
-}
-
-/** `id` and its groups, outermost first. */
-function nodeChain(project: BoneProject, id: NodeId): NodeId[] {
-  const chain = [id]
-  let parentId = findParentId(project, id)
-  while (parentId && !chain.includes(parentId)) {
-    chain.unshift(parentId)
-    parentId = findParentId(project, parentId)
-  }
-  return chain
-}
-
-type BoneWorlds = { now: Map<BoneId, Matrix>; setup: Map<BoneId, Matrix> }
-
-/** A node's world matrix as drawn: each node of its chain with its bone matrix in front. */
-function drawnMatrix(project: BoneProject, id: NodeId, worlds: BoneWorlds): Matrix {
-  return nodeChain(project, id).reduce(
-    (matrix, nodeId) =>
-      multiplyMatrices(
-        multiplyMatrices(matrix, partMatrixWith(project, nodeId, worlds.now, worlds.setup)),
-        matrixForTransform(project.nodes[nodeId]!.transform),
-      ),
-    IDENTITY,
-  )
 }
 
 /** Everything in front of a node's own matrix as drawn: its groups as drawn, then its bone matrix. */

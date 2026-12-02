@@ -214,7 +214,20 @@ All exports use `bones/pose.ts`; none ships a runtime.
   part on that chain, with the track's own easing per segment (`transform-box: view-box;
 transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, one
   keyframe per frame at the project's fps, dropping keys a linear interpolation reproduces
-  within 0.05°. A part inside a group gets the `P⁻¹`/`P` matrices as static groups around
+  closely enough that every attached part stays within 0.2 px of where the editor draws it
+  at every frame (`PART_ERROR`, owner decision 2026-12-02, replacing a fixed 0.05° per bone,
+  which let long chains drift past 0.5 px). The bound covers the whole chain: a part's error
+  is the sum over the baked bones of its chain of `reach · Δrotation + √2 · Δposition`
+  (`reach`: the farthest its box gets from that bone's pivot over the frames), and each
+  baked bone takes an equal share for the longest chain it is in (all of it for rotation
+  when its position never changes). Measured on the parts' boxes as drawn without their own
+  tracks; a part inside a group attached to another chain counts only its own chain.
+  Sizes of the library samples with each motion (animated SVG / Lottie, bytes, before →
+  after): walker idle 31,352 → 32,903 / 82,598 → 86,148, walk 90,910 → 92,284 /
+  219,534 → 222,554, run 91,437 → 91,667 / 221,351 → 221,847, wave 37,951 → 38,280 /
+  98,386 → 99,056, sit 49,349 → 53,512 / 124,543 → 133,625, jump 70,407 → 71,321 /
+  164,504 → 166,346, talk 54,469 → 56,478 / 137,837 → 142,367; quadruped idle, walk and
+  run unchanged, sit 53,947 → 55,043 / 112,814 → 115,150. A part inside a group gets the `P⁻¹`/`P` matrices as static groups around
   the chain. Wrapper groups carry `data-gladoffice-bone` and are dropped when the file is
   imported without its metadata (dropping them changes nothing: together they are the
   identity in the setup pose). A document with bones but no tracks is saved the same way.
@@ -233,8 +246,9 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
   parts is written as a null layer and its children as separate layers (the group's
   opacity is multiplied into them, since Lottie parenting does not pass opacity down); a
   group that is itself attached is one layer, and attachments of parts inside it are
-  ignored there. Baked IK keys are exact at the kept frames and within about 0.2 px
-  between them.
+  ignored there. Baked IK keys are the same as the animated SVG's (exact at the kept frames,
+  parts within 0.2 px at every frame). Two keys at one time (a jump) stay two keys, so the
+  value before the jump is kept (found by the long random sessions, 2026-12-02).
 - **Video, GIF, frame sequence:** frames are rendered from the sampler at
   `frame / fps` (svg-editor.md, Export); bones need nothing special there.
 - **Lottie import** does not create bones: a parented layer imports inside one group per
@@ -362,7 +376,9 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `a file without bones saves the same bytes as before`
 - `animated SVG wraps an attached part in its bone chain and keeps the draw order`
 - `the exported animated SVG's computed part matrices match the sampler at several times` (E2E)
-- `IK rotations are baked per frame and thinned within tolerance`
+- `IK rotations are baked per frame and thinned so every part stays within the part error`
+- `a deep chain of IK-driven bones keeps every part within the part error at every frame, in both animated exports`
+- `a jump (two keys at one time) in a bone or layer position plays as the sampler draws it`
 - `Lottie export parents part layers to bone null layers and matches the sampler's matrices`
 - `static SVG and PNG export the pose at the playhead`
 - `a two-bone leg with IK is built, keyed, played and exported` (E2E)

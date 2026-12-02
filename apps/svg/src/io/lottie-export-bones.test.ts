@@ -341,6 +341,43 @@ describe('Lottie export with bones', () => {
     }
   })
 
+  it('a jump (two keys at one time) in a bone or layer position plays as the sampler draws it', () => {
+    // found by the long random sessions (seed 221): the key before a jump was lost
+    const jump = (id: string, keys: [number, number][]) => boneTrack(id, 'y', keys)
+    const project = makeProject({
+      bones: [bone('arm', null, 100, 100, 0, 50)],
+      nodes: [rect('part', { x: 90, y: 90 }, 'arm'), rect('box', { x: 10, y: 10 })],
+      tracks: [
+        // a jump inside the span and one at its end
+        jump('arm', [
+          [0, 100],
+          [400, 120],
+          [400, 160],
+          [1000, 170],
+          [1000, 130],
+        ]),
+        {
+          id: 'box-x',
+          nodeId: 'box',
+          property: 'x',
+          keyframes: [
+            keyframe('b0', 0, 10, { kind: 'linear' }),
+            keyframe('b1', 550, 60, { kind: 'linear' }),
+            keyframe('b2', 550, 20, { kind: 'linear' }),
+            keyframe('b3', 1000, 40, { kind: 'linear' }),
+          ],
+        },
+      ],
+    })
+    const layers = exportedLayers(project)
+    // every frame of the 24 fps project (the jumps fall between frames)
+    for (let frame = 0; frame <= 60; frame += 1) {
+      const time = (frame * 1000) / 24
+      for (const id of ['part', 'box'])
+        expect(partError(project, layers, id, time), `${id} at ${time}`).toBeLessThan(1e-3)
+    }
+  })
+
   it('a project without bones exports no bone layers and no extra nulls', () => {
     for (const project of [importSvg(fixture).project, plainProject()]) {
       const layers = exportLottie(project).lottie.layers as Layer[]

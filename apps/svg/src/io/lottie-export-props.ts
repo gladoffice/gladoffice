@@ -322,15 +322,34 @@ export function vectorFromTracks(
       { first: firstProperty, second: secondProperty, node: name },
     )
   }
-  const times = new Set<number>()
-  first?.keyframes.forEach((keyframe) => times.add(keyframe.time))
-  second?.keyframes.forEach((keyframe) => times.add(keyframe.time))
-  const orderedTimes = [...times].sort((left, right) => left - right)
-  const points: TimedValue<number[]>[] = orderedTimes.map((time) => {
-    const firstValue = first ? sampleTrack(first, time) : firstBase
-    const secondValue = second ? sampleTrack(second, time) : secondBase
-    const firstEasing = first ? keyframeEasingAt(first, time) : undefined
-    const secondEasing = second ? keyframeEasingAt(second, time) : undefined
+  // A time with several keys (a jump) gives as many points, each track's keys there in order,
+  // so the value arriving before the jump is kept (players and `sampleTrack` read it so).
+  const occurrences = new Map<number, number>()
+  for (const track of [first, second]) {
+    const counts = new Map<number, number>()
+    track?.keyframes.forEach((keyframe) =>
+      counts.set(keyframe.time, (counts.get(keyframe.time) ?? 0) + 1),
+    )
+    for (const [time, count] of counts)
+      occurrences.set(time, Math.max(occurrences.get(time) ?? 0, count))
+  }
+  const orderedTimes = [...occurrences.keys()].sort((left, right) => left - right)
+  const keyAt = (track: AnimTrack, time: number, index: number) => {
+    const keys = track.keyframes.filter((keyframe) => keyframe.time === time)
+    return keys.length > 0 ? keys[Math.min(index, keys.length - 1)] : undefined
+  }
+  const valueOf = (track: AnimTrack, time: number, index: number) =>
+    keyAt(track, time, index)?.value ?? sampleTrack(track, time)
+  const easingOf = (track: AnimTrack, time: number, index: number) =>
+    keyAt(track, time, index)?.easing ?? keyframeEasingAt(track, time)
+  const slots = orderedTimes.flatMap((time) =>
+    Array.from({ length: occurrences.get(time)! }, (_, index) => ({ time, index })),
+  )
+  const points: TimedValue<number[]>[] = slots.map(({ time, index }) => {
+    const firstValue = first ? valueOf(first, time, index) : firstBase
+    const secondValue = second ? valueOf(second, time, index) : secondBase
+    const firstEasing = first ? easingOf(first, time, index) : undefined
+    const secondEasing = second ? easingOf(second, time, index) : undefined
     if (firstEasing && secondEasing && !sameEasing(firstEasing, secondEasing)) {
       warn(
         context,

@@ -2,8 +2,7 @@
 // Bones in the animated SVG and the saved file (docs/spec/svg-bones.md, Save and export).
 import { NO_BACKGROUND } from '../model/background'
 import { describe, expect, it } from 'vitest'
-import { boneAnimation, unbindMatrix } from '../bones/bake'
-import { poseAt } from '../bones/pose'
+import { boneAnimation, PART_ERROR, unbindMatrix } from '../bones/bake'
 import { bone, boneTrack, group, makeProject, rect } from '../bones/testing'
 import { displayProjectAt } from '../engine/apply'
 import { createGroup, createPath, createRect } from '../model/factories'
@@ -11,7 +10,7 @@ import { applyMatrix, getNodeWorldMatrix, multiplyMatrices } from '../model/geom
 import type { Matrix } from '../model/geometry'
 import type { AnimTrack, Project, SceneNode } from '../model/types'
 import { exportAnimatedSvg } from './animated-svg-export'
-import { ancestors, boneAt, parseTransform, readBoneCss, svgWorldMatrix } from './export-testing'
+import { ancestors, parseTransform, readBoneCss, svgWorldMatrix } from './export-testing'
 import { serializeSvgFile } from './svg-file'
 import { prettySvg } from './svg-pretty'
 
@@ -198,10 +197,11 @@ describe('animated SVG with bones', () => {
     }
   })
 
-  it('IK rotations are baked per frame and thinned within tolerance', () => {
+  it('IK rotations are baked per frame and thinned so every part stays within the part error', () => {
     const project = leg()
     const svg = exportAnimatedSvg(project, { loop: true })
     const css = readBoneCss(svg)
+    const document = new DOMParser().parseFromString(svg, 'image/svg+xml')
     const frames = Math.round((project.duration * project.fps) / 1000)
     for (const id of ['thigh', 'shin']) {
       const animation = boneAnimation(project, id, {
@@ -220,11 +220,28 @@ describe('animated SVG with bones', () => {
       expect(keyframes.slice(0, -1).every((key) => key.timing === 'linear')).toBe(true)
       expect(keyframes.length).toBeLessThan(frames + 1)
       expect(keyframes.length).toBeGreaterThan(2)
-      for (let frame = 0; frame <= frames; frame += 1) {
-        const time = (frame * 1000) / project.fps
-        const exported = boneAt(keyframes, time / project.duration).rotation
-        const solved = poseAt(project, time)[id].rotation
-        expect(turnDifference(exported, solved), `${id} at frame ${frame}`).toBeLessThan(0.0501)
+    }
+    // every part's corners within PART_ERROR of the sampler's at every frame
+    for (let frame = 0; frame <= frames; frame += 1) {
+      const time = (frame * 1000) / project.fps
+      const displayed = displayProjectAt(project, time)
+      for (const id of ['thighPart', 'shinPart']) {
+        const element = document.querySelector(`rect[data-name="${id}"]`)!
+        const world = svgWorldMatrix(element, css, time / project.duration)
+        const expected = getNodeWorldMatrix(displayed, id)
+        for (const point of [
+          { x: 0, y: 0 },
+          { x: 40, y: 0 },
+          { x: 0, y: 20 },
+          { x: 40, y: 20 },
+        ]) {
+          const actual = applyMatrix(world, point)
+          const wanted = applyMatrix(expected, point)
+          expect(
+            Math.hypot(actual.x - wanted.x, actual.y - wanted.y),
+            `${id} at frame ${frame}`,
+          ).toBeLessThanOrEqual(PART_ERROR + 1e-3)
+        }
       }
     }
   })
@@ -289,10 +306,6 @@ function leg(): Project {
     tracks: [target],
     ik: [{ id: 'ik', name: 'leg', boneIds: ['thigh', 'shin'], targetId: 'foot', bend: -1 }],
   })
-}
-
-function turnDifference(a: number, b: number): number {
-  return Math.abs(((((a - b) % 360) + 540) % 360) - 180)
 }
 
 function expectMatrix(actual: Matrix, expected: Matrix): void {

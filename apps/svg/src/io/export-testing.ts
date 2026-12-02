@@ -182,7 +182,7 @@ function timingEasing(timing: string): Easing {
 }
 
 /** A bone's local values at `offset` (0…1 of the animation), as a browser plays the CSS. */
-export function boneAt(keys: BoneKey[], offset: number): BoneKey['local'] {
+function boneAt(keys: BoneKey[], offset: number): BoneKey['local'] {
   if (keys.length === 1 || offset <= keys[0].offset) return keys[0].local
   for (let index = 0; index < keys.length - 1; index += 1) {
     const left = keys[index]

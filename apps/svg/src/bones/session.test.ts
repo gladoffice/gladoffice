@@ -11,9 +11,9 @@ import { exportLottie } from '../io/lottie-export'
 import { readSvgFile } from '../io/svg-file'
 import { motionsFor } from '../library/motion'
 import { DOG, PERSON } from '../library/testing'
-import { applyMatrix, findParentId, getNodeWorldMatrix } from '../model/geometry'
+import { applyMatrix, findParentId, getNodeLocalBBox, getNodeWorldMatrix } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
-import type { AnimatableProperty, Project } from '../model/types'
+import type { AnimatableProperty, Project, SceneNode, Vec2 } from '../model/types'
 import {
   AddBoneCommand,
   AddIkCommand,
@@ -271,16 +271,20 @@ function checkTimes(project: Project): number[] {
   )
 }
 
-/** Corner points of a path's own box, to compare where two matrices put it. */
-const PROBES = [
-  { x: 0, y: 0 },
-  { x: 50, y: 0 },
-  { x: 0, y: 50 },
-]
+/** The corners of a path's own box, to compare where two matrices draw it. */
+function boxCorners(node: SceneNode): Vec2[] {
+  const box = getNodeLocalBBox(node) ?? { x: 0, y: 0, width: 0, height: 0 }
+  return [
+    { x: box.x, y: box.y },
+    { x: box.x + box.width, y: box.y },
+    { x: box.x, y: box.y + box.height },
+    { x: box.x + box.width, y: box.y + box.height },
+  ]
+}
 
-function distance(a: Matrix, b: Matrix): number {
+function distance(a: Matrix, b: Matrix, corners: Vec2[]): number {
   return Math.max(
-    ...PROBES.map((probe) => {
+    ...corners.map((probe) => {
       const p = applyMatrix(a, probe)
       const q = applyMatrix(b, probe)
       return Math.hypot(p.x - q.x, p.y - q.y)
@@ -318,14 +322,19 @@ function expectExportsMatch(given: Project, label: string) {
         chain.unshift(current)
       }
       const drawn = chainMatrix(chain, css, project.duration > 0 ? time / project.duration : 0)
-      expect(distance(drawn, expected), `${label}: SVG ${node.id} at ${time} ms`).toBeLessThan(0.5)
+      const corners = boxCorners(node)
+      expect(
+        distance(drawn, expected, corners),
+        `${label}: SVG ${node.id} at ${time} ms`,
+      ).toBeLessThan(0.5)
       // Lottie draws an attached group as one layer and ignores attachments inside it
       // (svg-bones.md, Save and export): only a single attachment on the chain is compared
       if (attachments(project, node.id) > 1) continue
       const played = playerNode(layers, node.id, (time * project.fps) / 1000).matrix
-      expect(distance(played, expected), `${label}: Lottie ${node.id} at ${time} ms`).toBeLessThan(
-        0.5,
-      )
+      expect(
+        distance(played, expected, corners),
+        `${label}: Lottie ${node.id} at ${time} ms`,
+      ).toBeLessThan(0.5)
     }
   }
 }

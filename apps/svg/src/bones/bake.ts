@@ -1,9 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the exporters need from the bones, as data (docs/spec/svg-bones.md, Save and export).
-import { getNodeParentWorldMatrix, invertMatrix } from '../model/geometry'
+import {
+  applyMatrix,
+  getNodeParentWorldMatrix,
+  getNodeWorldBBox,
+  getNodeWorldMatrix,
+  invertMatrix,
+  multiplyMatrices,
+} from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { Keyframe, NodeId } from '../model/types'
-import { boneWorldMatrices, IDENTITY, ikBoneIds, isIdentityMatrix, poseAt, setupPose } from './pose'
+import {
+  boneWorldMatrices,
+  drawnMatrix,
+  IDENTITY,
+  ikBoneIds,
+  isIdentityMatrix,
+  poseAt,
+  setupPose,
+} from './pose'
+import type { BoneWorlds } from './pose'
 import type { BoneId, BoneLocal, BoneProject } from './types'
 
 export interface BoneSample extends BoneLocal {
@@ -16,9 +32,6 @@ export type BoneAnimation =
   | { kind: 'keyframes'; base: BoneLocal; x?: Keyframe[]; y?: Keyframe[]; rotation?: Keyframe[] }
   /** One sample per frame, thinned; for bones driven by IK. */
   | { kind: 'baked'; samples: BoneSample[] }
-
-const ROTATION_TOLERANCE = 0.05
-const POSITION_TOLERANCE = 0.01
 
 /** The bone's ancestors and the bone itself, root first; empty for a missing bone. */
 export function boneChain(project: BoneProject, boneId: BoneId): BoneId[] {
@@ -47,11 +60,6 @@ export interface ThinTolerance {
   position: number
 }
 
-const BAKE_TOLERANCE: ThinTolerance = {
-  rotation: ROTATION_TOLERANCE,
-  position: POSITION_TOLERANCE,
-}
-
 function reproduces(
   samples: BoneSample[],
   from: number,
@@ -73,10 +81,7 @@ function reproduces(
 }
 
 /** Drops every sample a linear interpolation between the kept ones reproduces within tolerance. */
-export function thinSamples(
-  samples: BoneSample[],
-  tolerance: ThinTolerance = BAKE_TOLERANCE,
-): BoneSample[] {
+export function thinSamples(samples: BoneSample[], tolerance: ThinTolerance): BoneSample[] {
   if (samples.length <= 2) return samples
   const kept = [samples[0]]
   let anchor = 0
@@ -89,21 +94,105 @@ export function thinSamples(
   return kept
 }
 
+/**
+ * How far an exported part may lie from where the editor draws it, at any frame, from the
+ * thinning of baked bones (svg-bones.md, Save and export).
+ */
+export const PART_ERROR = 0.2
+
+/**
+ * Each baked bone's tolerance, so that a drawn part moves at most `PART_ERROR` in all: a part's
+ * error is the sum over the baked bones of its chain of `reach · Δrotation + √2 · Δposition`
+ * (`reach`: the farthest the part's box gets from that bone's pivot over the frames). Each
+ * bone takes an equal share for the longest such chain it is in, half for its rotation and
+ * half for its position, or all for its rotation when its position never changes (`still`).
+ * A bone with no part below it is free to turn.
+ */
+function bakeTolerances(
+  project: BoneProject,
+  baked: Set<BoneId>,
+  still: Set<BoneId>,
+  frames: BoneWorlds[],
+): Map<BoneId, ThinTolerance> {
+  const reach = new Map<BoneId, number>()
+  const depth = new Map<BoneId, number>()
+  for (const part of Object.values(project.nodes)) {
+    if (!part.boneId) continue
+    const chain = boneChain(project, part.boneId).filter((id) => baked.has(id))
+    const unbound = invertMatrix(getNodeWorldMatrix(project, part.id))
+    if (chain.length === 0 || !unbound) continue
+    const box = getNodeWorldBBox(project, part.id)
+    const corners = [
+      { x: box.x, y: box.y },
+      { x: box.x + box.width, y: box.y },
+      { x: box.x, y: box.y + box.height },
+      { x: box.x + box.width, y: box.y + box.height },
+    ]
+    for (const worlds of frames) {
+      const drawn = multiplyMatrices(drawnMatrix(project, part.id, worlds), unbound)
+      const points = corners.map((corner) => applyMatrix(drawn, corner))
+      for (const id of chain) {
+        const pivot = worlds.now.get(id)!
+        for (const point of points) {
+          const distance = Math.hypot(point.x - pivot.e, point.y - pivot.f)
+          if (distance > (reach.get(id) ?? 0)) reach.set(id, distance)
+        }
+      }
+    }
+    for (const id of chain) depth.set(id, Math.max(depth.get(id) ?? 0, chain.length))
+  }
+  const result = new Map<BoneId, ThinTolerance>()
+  for (const id of baked) {
+    const share = PART_ERROR / (depth.get(id) ?? 1)
+    const turning = still.has(id) ? share : share / 2
+    const distance = reach.get(id) ?? 0
+    result.set(id, {
+      rotation: distance > 0 ? (turning / distance) * (180 / Math.PI) : Infinity,
+      position: (share - turning) / Math.SQRT2,
+    })
+  }
+  return result
+}
+
+/** The baked bones' thinned samples of one project and timing (the exporters ask per bone). */
+const bakeCache = new WeakMap<BoneProject, { key: string; samples: Map<BoneId, BoneSample[]> }>()
+
 function bakedSamples(
   project: BoneProject,
   boneId: BoneId,
   fps: number,
   durationMs: number,
 ): BoneSample[] {
-  const samples: BoneSample[] = []
-  for (const timeMs of frameTimes(fps, durationMs)) {
-    const local = poseAt(project, timeMs)[boneId]
-    const previous = samples.at(-1)?.rotation ?? local.rotation
-    // Whole turns are removed between frames, so the interpolation never spins the long way.
-    const rotation = local.rotation + 360 * Math.round((previous - local.rotation) / 360)
-    samples.push({ timeMs, x: local.x, y: local.y, rotation })
+  const key = `${fps}/${durationMs}`
+  const cached = bakeCache.get(project)
+  if (cached?.key === key) return cached.samples.get(boneId) ?? []
+  const baked = ikBoneIds(project)
+  const times = frameTimes(fps, durationMs)
+  const setup = boneWorldMatrices(project, setupPose(project))
+  const poses = times.map((timeMs) => poseAt(project, timeMs))
+  const frames = poses.map((pose) => ({ now: boneWorldMatrices(project, pose), setup }))
+  const samples = new Map<BoneId, BoneSample[]>()
+  for (const id of baked) {
+    const own: BoneSample[] = []
+    poses.forEach((pose, index) => {
+      const local = pose[id]
+      if (!local) return
+      const previous = own.at(-1)?.rotation ?? local.rotation
+      // Whole turns are removed between frames, so the interpolation never spins the long way.
+      const rotation = local.rotation + 360 * Math.round((previous - local.rotation) / 360)
+      own.push({ timeMs: times[index]!, x: local.x, y: local.y, rotation })
+    })
+    samples.set(id, own)
   }
-  return thinSamples(samples)
+  const still = new Set(
+    [...samples]
+      .filter(([, own]) => own.every((sample) => sample.x === own[0]!.x && sample.y === own[0]!.y))
+      .map(([id]) => id),
+  )
+  const tolerances = bakeTolerances(project, baked, still, frames)
+  for (const [id, own] of samples) samples.set(id, thinSamples(own, tolerances.get(id)!))
+  bakeCache.set(project, { key, samples })
+  return samples.get(boneId) ?? []
 }
 
 /** How a bone moves over the animation: static, its own keyframes, or baked per frame (IK). */
