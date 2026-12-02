@@ -12,6 +12,7 @@ import { IndexedDbStorage } from './storage'
 import type {
   BrowserFileHandle,
   BrowserPickers,
+  GitFolderHost,
   PickerType,
   PlatformKeychain,
   PlatformStorage,
@@ -21,7 +22,6 @@ import type {
 } from './types'
 import type { PlatformOptions } from './platform'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
-import { tauriGitFolder } from './tauri-git'
 
 interface TauriInternals {
   invoke<T>(
@@ -457,9 +457,26 @@ export function tauriPlatformOptions(): PlatformOptions {
     keychain: tauriKeychain,
     fetch: desktopFetch,
     app: 'desktop',
-    gitFolder: tauriGitFolder(invoke),
+    gitFolder: lazyGitFolder,
   }
 }
+
+// The git-folder calls (`tauri-git.ts`) load on the first call, in a small chunk of their
+// own with no imports: out of every first open, and the shared `index` chunk lists none of
+// the `git-folder` chunk's dependencies (tests/tauri-git.test.ts checks every call is here).
+let gitHost: Promise<GitFolderHost> | undefined
+type GitCall = (...args: unknown[]) => Promise<unknown>
+const lazyGitFolder = Object.fromEntries(
+  'folders pickFolder enable disable folderOf changes commit log read compare setNote'
+    .split(' ')
+    .map((name) => [
+      name,
+      (...args: unknown[]) =>
+        (gitHost ??= import('./tauri-git').then((m) => m.tauriGitFolder(invoke))).then((host) =>
+          (host[name as keyof GitFolderHost] as GitCall)(...args),
+        ),
+    ]),
+) as unknown as GitFolderHost
 
 /** A file or document folder the system handed over (`launch_files.rs`, `Opened`). */
 interface DesktopOpened {
