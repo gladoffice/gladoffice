@@ -24208,8 +24208,8 @@
         "why": "Soft daylight with lifted blacks."
       },
       "shapes": {
-        "to": "soft",
-        "why": "Softly rounded corners."
+        "to": "crisp",
+        "why": "Small radii with gently rounded controls and no shadow: the definition keeps radii small and avoids drop shadows (soft carries a shadow; owner decision, 2026-12-02)."
       },
       "texture": {
         "to": "paper",

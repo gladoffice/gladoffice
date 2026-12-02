@@ -204,7 +204,9 @@ them are also in `data/never.json` (4.5) for the strict ones (`monochrome-ui`, `
 serif (`bodoni-moda-newsreader`), `terminal-session` one monospaced face
 (`jetbrains-mono-jetbrains-mono`, added for it; its name is the family's in every language, and
 it suits only `digital-internet/pixel-retro-computing`, with no temperament, so it moves no other
-style's default). Not added: a product-design marker style (the `marker-sketch` style is to be
+style's default). `korean-minimal`'s Avoid wins over its first reviewed shape (owner decision,
+2026-12-02): its default shapes option is `crisp` (small radii, no shadow) instead of `soft`,
+and its never list has the `shadow` and `soft-shadow` flags. Not added: a product-design marker style (the `marker-sketch` style is to be
 widened instead); every other candidate was new by meaning. Their names,
 keywords, descriptions and prompt data in the other languages come from a translation package;
 their pictures and coverage templates (8.1) from Dot. Test: `thirteen more styles, each with a
