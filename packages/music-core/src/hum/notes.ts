@@ -48,7 +48,7 @@ function smoothRuns(midi: Float64Array): Float64Array {
 }
 
 /** The singer's offset from equal temperament: the circular mean of every frame's fraction. */
-export function tuningOffset(midi: Float64Array): number {
+function tuningOffset(midi: Float64Array): number {
   let x = 0
   let y = 0
   for (const m of midi) {

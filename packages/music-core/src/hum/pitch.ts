@@ -6,8 +6,8 @@
  * over 20-cent bins (voiced and unvoiced) picks the most likely path.
  */
 
-export const F_MIN = 60
-export const F_MAX = 1200
+const F_MIN = 60
+const F_MAX = 1200
 const BIN_CENTS = 20
 const MAX_STEP_BINS = 12 // 240 cents per frame
 const SWITCH = 0.01 // voiced ↔ unvoiced per frame

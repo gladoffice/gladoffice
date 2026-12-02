@@ -22,7 +22,7 @@ export interface QuantNote {
   ticks: number
 }
 
-export interface Grid {
+interface Grid {
   /** 8: eighths, 16: sixteenths */
   grid: 8 | 16
   timeSig: TimeSig
