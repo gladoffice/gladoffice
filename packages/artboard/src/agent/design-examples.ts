@@ -33,6 +33,11 @@ export const DESIGN_OP_EXAMPLES: Partial<Record<string, string[]>> = {
   addPage: ['{"op":"addPage","duplicate":0}'],
   // document
   findReplace: ['{"op":"findReplace","find":"Body","replace":"Copy"}'],
+  // masters
+  editMasters: [
+    '{"op":"editMasters","ops":[{"op":"addElement","page":0,"element":{"type":"shape","id":"logo","x":1760,"y":40,"width":120,"height":120}}]}',
+  ],
+  addLayout: ['{"op":"addLayout","name":"Quote","placeholders":["title","body"]}'],
   // content
   fillFields: ['{"op":"fillFields","values":{"Name":"Ada"}}'],
   // comments, pictures, text

@@ -291,6 +291,14 @@ extension.
 }
 ```
 
+Leave the slide master and layouts out of the file: GladOffice makes them from the slides
+when the deck first needs them. To change them afterwards (a logo on every slide, the
+default title font, a layout's boxes, a new layout), use the command line:
+`gladoffice design read deck.glad --masters` lists the master and its layouts, and
+`gladoffice design apply` with the `masters` ops (`editMasters`, `addLayout`,
+`renameLayout`, `removeLayout`; `gladoffice guide design masters`) edits them, and the
+slides follow.
+
 ### A website (two pages, linked)
 
 `document.json`:

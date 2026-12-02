@@ -206,7 +206,10 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
   (`placeholder` role, the prompt as text). A deck without `masters` gets them on first
   use (Slide Master view, PowerPoint export): derived from its own design when some slide
   is on no layout of the deck, as a template's slides are (Masters derived from the deck's
-  design, below); else a blank master and one page per layout, from `layouts`.
+  design, below); else a blank master and one page per layout, from `layouts` (ids
+  `glad-master` and `glad-layout-<layout id>`, `-page` and `-<n>` for their page and
+  boxes, so the agent's read and a later apply agree; agent-editors.md, Slide masters and
+  layouts). The agent edits masters with the same model and propagation.
 - **The view:** View › Slide Master (the status bar) shows the master and its layouts in
   the rail instead of the slides; the canvas edits the chosen one with every tool (text,
   move and resize, fill, outline, add, delete). Close Master View returns to the slides.
@@ -220,7 +223,9 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
   (a slide that hid its background graphics keeps them hidden), moves and
   restyles each placeholder text box to its layout's placeholder of the same role
   (position, size, text size, alignment; the text stays), and gives slides that never
-  set their own background the layout's or the master's. `layouts` are rebuilt from the
+  set their own background the layout's or the master's (fill and picture). A slide on a
+  layout these master pages do not have (another master of an imported deck) and that
+  master's entries in `layouts` stay as they are. `layouts` are rebuilt from the
   layout pages. Render-time linkage (a slide drawing its master live) is not done: the
   canvas, thumbnails, show, print and every export draw slides as they are.
 - **PowerPoint:** import reads the first slide master and its layouts as master pages

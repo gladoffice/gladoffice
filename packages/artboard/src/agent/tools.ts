@@ -87,7 +87,13 @@ export function artboardTools(): ArtboardTools {
       tool: tool(
         'design_read',
         'Pages and elements: ids, roles, section kinds, geometry in page px, text, styles, image sources and alt, {{fields}}, and slide layouts and notes.',
-        { type: 'object', properties: { page: pageInput } },
+        {
+          type: 'object',
+          properties: {
+            page: pageInput,
+            masters: { type: 'boolean', description: "instead: a deck's master and layouts" },
+          },
+        },
       ),
       effect: 'read',
     },

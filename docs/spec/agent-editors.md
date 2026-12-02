@@ -731,7 +731,8 @@ say which lines changed, in the interface language`).
 
 ## Design and Slides
 
-- Edits are refused in Slide Master view.
+- Edits are refused in Slide Master view; the agent edits masters from the slides with the
+  master ops (Slide masters and layouts, below).
 - Context: name, kind, size, page count, current page and the selected elements. The
   document context names the selection in a line of its own (page, ids and text) and
   says that "this", "it" or "the selected …" in the request mean those elements, so an
@@ -1124,7 +1125,102 @@ reading order as one hive, in one undo step`).
   animation's order).
 - An op that removes the page on show (a page, a section with its slides) shows the
   last page left.
-- Slide Master view stays read-only to the agent: there are no master ops yet.
+- **Slide masters and layouts** (owner approval, 2026-12-01; the AI gap report's
+  `view.slide-master`): a deck's agent reads and edits its master and layouts as Slide
+  Master view does (editors/design-editing.md, Slide Master view), with the same model
+  (`masters`) and the same propagation (`propagateMasters`). The ops are in
+  `packages/artboard/src/agent/master-ops.ts`, group `masters`; a document that is not a
+  deck (`resolveKind`, so a file without a kind whose landscape pages read as slides is
+  one) refuses them, and the read and the ops agree on that.
+  - Read: `design_read {masters: true}` (CLI `design read --masters`, MCP
+    `design_read.masters`) answers the deck's masters instead of its slides: page 0 the
+    master, then the layouts in order, each with its page `id`, `kind`, `name`, `layout`
+    (the layout id slides and `setSlideLayout` use), `hidesMaster`, `ownBackground`,
+    `slides` (the 0-based slides on a layout), its background and background picture
+    and its elements as `design_read` shows them, a placeholder with its `placeholder`
+    role. `page` (an index or a master page id) reads one master page. In the app the read keeps `design_read`'s
+    48,000-character limit: too long, it lists the pages with their element counts and
+    says to read one; one page too long is refused. The CLI's plain outline names each
+    page's placeholders and a layout's slides. A deck without
+    masters shows the ones Slide Master view would open with (`withMasters`); their ids
+    are deterministic, so a read and a later apply agree (a blank master's are
+    `glad-master…` and `glad-layout-<layout id>…`, as derived masters' are).
+  - `editMasters {ops}`: runs element ops on the master pages as Slide Master view edits
+    them: the pages of the batch are the master pages in read order (`page` 0 the master,
+    or a page id), and only the `elements`, `arrange` and `format` groups and
+    `setBackground` are taken, without the ops that act on the whole document or link to
+    slides (`makeRamp`, `setLink`, the interactive elements and form controls); another op
+    is refused,
+    naming it. The inner ops are a batch's: aliases resolved (`deleteElement`), a field
+    an op does not take refused, at most 200, a failure keeping its facts
+    (`valid_range`) with its inner index, and the master pages checked by the design
+    validator like the slides (an error they did not have refuses the op). `hideGraphics`
+    on a layout page sets its `hidesMaster` and `reset` clears it (the master page refuses
+    `hideGraphics`); a page an inner op replaces (a relaid-out one) is the master page from
+    then on. Then the
+    slides follow, as when the view closes: a master or layout shape becomes every
+    slide's locked `master` copy (a logo on every slide), a placeholder's box, size and
+    alignment move the slides' placeholders of that role, a master placeholder's font,
+    colour and italic reach the layouts' and slides' placeholders that had the old value
+    (a new default title font), a layout's or master's background fill and picture reach
+    the slides still on the old ones. A slide on a layout of another master of an
+    imported deck, and that master's layouts in `layouts`, stay as they are; a slide on
+    no layout (one `addPage` made) shows the master's shapes (the user's Slide Master view
+    does the same). The record lists the inner ops' records.
+  - `addLayout {name, copy?, placeholders?}`: a new layout page after the others (or
+    after `copy`, a layout it copies with new ids, its connectors and animations on the
+    copies, `clonePageWithNewIds`); without `copy` it has the master's
+    background and a placeholder per role in `placeholders` (default `["title"]`, each
+    role once), each
+    the master's placeholder of that role, else the built-in layouts' box in the master's
+    body font and colour. Its layout id is `custom-<n>` (the record's `created`);
+    `setSlideLayout` and `add_slide` take it at once.
+  - `renameLayout {layout, name}` (a name another layout has is refused);
+    `removeLayout {layout}` deletes a layout no slide is on (else it is refused and names the slides; a
+    deck keeps one layout). `layout` is a layout id or name, as `setSlideLayout` takes
+    it: an exact id first, then an id or name in any case; a name two layouts share is
+    refused (`findLayout`; `setSlideLayout` with `op_rejected`, not `target_not_found`).
+  - `setSlideLayout` is Change Layout (`placeOnLayout`, shared with the editor's Change
+    Layout and New Slide): the layout's background graphics replace the slide's copies,
+    and a placeholder it adds takes its layout page box's font, colour and italic.
+  - Every op is part of its batch's one undo step and works on the editor's draft, so a
+    slide nothing changed keeps its object (a rename copies no slide); the slides'
+    copies, placeholders and `layouts` change exactly as the user's own master edit
+    changes them. The destructive-action check counts the elements an `editMasters`
+    removes and those of a layout `removeLayout` deletes. PowerPoint export writes the
+    edited master and layouts as real slideMaster and slideLayout parts (pptx-mapping.md,
+    Slide master and layouts on export), the slides on them without copies of their
+    shapes. A deck opened from PowerPoint saves onto its file: a renamed layout's name
+    goes into its part, master edits reach PowerPoint as Slide Master view's do, and its
+    layouts, being that file's parts, are never added or deleted: `addLayout` and
+    `removeLayout` refuse such a deck (its layout ids are `ppt/slideLayouts/…` paths) and
+    say to rename, edit or use them instead.
+  - Acceptance (`packages/artboard/src/agent/master-ops.test.ts`): `design_read masters
+lists the master and layouts with their placeholders`, `editMasters adds a logo to the
+master and every slide shows it`, `editMasters changes the default title font and the
+slides' titles follow`, `editMasters moves a layout placeholder and the slides on it
+follow`, `editMasters refuses ops that are not element ops`, `addLayout renameLayout and
+removeLayout change the layouts slides can use`, `removeLayout refuses a layout slides
+are on`, `master ops refuse a document that is not a deck`, `master ops through the
+surface are one undo step`, `a blank deck's masters keep their ids from read to apply`,
+    `the destructive check counts element removals inside editMasters`, `a slide put on a
+layout shows the layout's shapes and placeholder fonts`, `a master background picture
+reaches the slides and hiding graphics hides the master`, `a copied layout keeps its
+connectors glued to the copies`, `editMasters refuses what would break the deck or act
+elsewhere`, `a layout id goes before a layout name, and an ambiguous name is refused`,
+    `a document without a kind that reads as a deck has masters too`, `a layout rename keeps
+the slides as they are`, `a master read too large at once lists the pages, and a page is
+read alone`, `a slide on no layout takes the master shapes too`, `a deck whose layouts are
+a PowerPoint file refuses adding and deleting layouts`, `a rename to a name another layout
+has is refused`, `Reset Background on a layout shows the master shapes again`, `editMasters
+keeps a master page an inner op replaced, and refuses form controls`;
+    (`packages/pptx-artboard/tests/master-ops-export.test.ts`) `a master edited by the
+agent exports as real master and layout parts, not copies on each slide`, `an opened
+PowerPoint file keeps layout renames and master edits over two saves, and refuses adding
+or deleting a layout`, `a layout whose name holds a raw > is renamed whole`, `editing the
+master leaves slides of another master's layout as they are`; CLI
+    (`packages/cli/tests/design-masters.test.ts`) `design read --masters and design apply
+master ops edit a deck's masters`.
 - `write_design {document}` ("Describe a design"): pages of elements built with the
   editor factory (missing fields take the editor defaults, images become
   placeholders), checked with the shared validator. Schema errors reject the call
