@@ -6,10 +6,12 @@
  * keystroke until the first cards show (the first results) and until the gallery no longer
  * says "Searching…" (all of them), and the longest task the page's main thread ran
  * meanwhile. `--cpu-throttle 4` slows the page's CPU four times (DevTools' emulation, for a
- * mid-range laptop). Exits 1 when the median time to all results is over `--max-ms`.
+ * mid-range laptop); `--network fast-4g` (or `slow-4g`) slows the network as DevTools' preset
+ * of that name does, from the page's first request. Exits 1 when the median time to all
+ * results is over `--max-ms`.
  *
  *   node tools/measure-template-search.mjs <base URL> [--query word] [--runs N] [--max-ms ms]
- *     [--cpu-throttle rate]
+ *     [--cpu-throttle rate] [--network fast-4g|slow-4g]
  *
  * Wall-clock time on a loaded machine says little: compare runs on an idle machine, or
  * alternate the builds compared.
@@ -29,20 +31,38 @@ const query = option('--query', 'birthday')
 const runs = Number(option('--runs', 3))
 const maxMs = Number(option('--max-ms', 3000))
 const throttle = Number(option('--cpu-throttle', 1))
+/** DevTools' network presets (its NetworkManager's numbers) */
+const NETWORKS = {
+  'fast-4g': {
+    latency: 60 * 2.75,
+    downloadThroughput: (9e6 / 8) * 0.9,
+    uploadThroughput: (1.5e6 / 8) * 0.9,
+  },
+  'slow-4g': {
+    latency: 150 * 3.75,
+    downloadThroughput: (1.6e6 / 8) * 0.9,
+    uploadThroughput: (750e3 / 8) * 0.9,
+  },
+}
+const network = option('--network', '')
+if (network && !NETWORKS[network]) throw new Error(`--network: one of ${Object.keys(NETWORKS)}`)
 
 async function measure() {
   const browser = await chromium.launch()
   try {
-    const page = await browser.newPage({ viewport: { width: 1366, height: 850 } })
+    // a service worker's own fetches escape the page's network emulation: none while slowed
+    const page = await browser.newPage({
+      viewport: { width: 1366, height: 850 },
+      ...(network ? { serviceWorkers: 'block' } : {}),
+    })
+    const cdp = await page.context().newCDPSession(page)
+    // the network is slowed from the start: the gallery's first cards come in the same way
+    if (network)
+      await cdp.send('Network.emulateNetworkConditions', { offline: false, ...NETWORKS[network] })
     await page.goto(`${base}#/templates`, { timeout: 300_000 })
     const gallery = page.locator('#template-gallery')
     await gallery.getByTestId('template-card').first().waitFor({ timeout: 300_000 })
-    if (throttle > 1)
-      await (
-        await page.context().newCDPSession(page)
-      ).send('Emulation.setCPUThrottlingRate', {
-        rate: throttle,
-      })
+    if (throttle > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle })
     // the main thread's tasks from here on, and when the first cards of the search show
     await page.evaluate(() => {
       const state = { tasks: /** @type {number[]} */ ([]), first: 0, cleared: false }

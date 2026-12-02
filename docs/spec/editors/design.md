@@ -427,8 +427,37 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
         and a CJK search the `.cjk` files' 2.22 MB more. Where a prebuilt run's CPU goes:
         filling the tree 0.47 s, joining the parts 0.39 s, decoding 0.14 s, unzipping
         0.09 s, garbage collection 0.17 s. Decoding all 32 `.idx` files takes 105 ms warm
-        (227 ms cold), all `.cjk` 65 ms (223 ms). The browser's first results wait for the
-        measurement of the integration build on an idle machine (TODO.md).
+        (227 ms cold), all `.cjk` 65 ms (223 ms). The benchmark then took the summary in its
+        file order; the app ranks it for today (template-semantics.md, Importance), and
+        since 2026-12-02 the benchmark does too (see the next point).
+      - **First search in All.** The first search in All shows its results within a few
+        seconds, on a Fast 4G network too (DevTools' preset), with the same results as on a
+        fast network. Every category's catalogue and index file are asked for at once, never
+        one after another; a failed index file is answered from that category's search
+        text; a query typed again while the files load waits for the same files and shows
+        only its own results. A category file's documents are in the summary's file order,
+        the scope's in the ranked order, so a word's documents come out of order once
+        renumbered. They are sorted when a search first reads the word (`Joined.data`,
+        `sortDocuments`), never all at once on arrival: sorting each of the catalogue's
+        words took 2.6 s of the main thread, most of a first search in the browser, and a
+        search reads a few words. Measured 2026-12-02 on a production preview in Chromium
+        (`node tools/measure-template-search.mjs <url>`, with and without `--network
+fast-4g`; "birthday" typed key by key, 12,270 templates; a loaded machine, load
+        average 17–44, so times are wide): the main thread's work from the first key to the
+        results went from 8.0 s to 4.6 s (CPU profile; renumbering 2.6 s → 0.06 s); the
+        first results came after 7.2–8.9 s before (load 28) and 4.0–4.9 s after (load 17–20)
+        on the local network, after 9.6–11.4 s before and 7.2 s after on Fast 4G, where the
+        `.idx` files take about 3.5 s to arrive. What is left is joining the parts (0.8 s),
+        filling the tree (0.7 s) and decoding (0.4 s) at that load, the next place to look;
+        an idle machine's numbers wait for the final build (TODO.md).
+        - Acceptance: `the first search in All shows its results within a few seconds, on
+Fast 4G too` (`packages/artboard/src/gallery/catalogSearch.test.ts`, structural, and
+          `e2e/web/template-search-time.spec.ts`, timed with room for a loaded machine: 10 s,
+          and 15 s on Fast 4G), `a category's failed index file is answered from its search
+text`, `a query typed again while the first one loads shows only its own results`
+          (`e2e/web/template-search-time.spec.ts`), `sorts a word's documents only when it
+is read` (`packages/artboard/src/search/joined.test.ts`), `a loaded category can be
+searched again offline` (`e2e/web/catalog-split.spec.ts`).
       - Acceptance: `a prebuilt category file decodes to what the text stages`, `encodes
 and decodes words and CJK words, empty files and documents without words`
         (`packages/artboard/src/search/staged-file.test.ts`), `the search index files built from the text
