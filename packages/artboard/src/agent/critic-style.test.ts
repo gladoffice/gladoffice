@@ -227,13 +227,24 @@ describe('design critic: style', () => {
     plate.deco = 'accent'
     const label = createText({ id: 'label', text: 'Buy', x: 20, y: 12, width: 160, fontSize: 20 })
     label.role = 'cta'
+    // a small accent dot inside the button covers far less than 80 % of it: no plate, counted
+    const dot = createShape({
+      id: 'dot',
+      shapeId: 'pill',
+      x: 170,
+      y: 14,
+      width: 20,
+      height: 20,
+      fill: '#D2342A',
+    })
+    dot.deco = 'accent'
     const button = createGroup({
       id: 'button',
       x: 100,
       y: 300,
       width: 200,
       height: 48,
-      children: [plate, label],
+      children: [plate, label, dot],
     })
     const table = createTable({ rows: 1, cols: 2 })
     table.id = 'table'
@@ -255,7 +266,7 @@ describe('design critic: style', () => {
       never: { ...RULES.never, photos: ['card-shadow'], maxRadius: 0 },
     })
     const byMessage = (re: RegExp) => issues.find((i) => re.test(i.message))
-    expect(byMessage(/^corners rounder/)?.ids).toEqual(['pill'])
+    expect(byMessage(/^corners rounder/)?.ids).toEqual(['pill', 'dot'])
     expect(byMessage(/^a gradient fill/)?.ids).toEqual(['table'])
     expect(byMessage(/^green colour/)?.ids).toEqual(['table'])
     expect(issues.flatMap((i) => i.ids)).not.toContain('logo')
@@ -311,7 +322,40 @@ describe('design critic: style', () => {
     expect(byMessage(/^pink colour/)?.ids).toEqual(['two'])
   })
 
-  it("style says when the style's own options could not be loaded", () => {
+  it('style leaves out table defaults every cell overrides, and counts those it draws', () => {
+    // green default text and borders, but the one run is black and all four borders black
+    const covered = createTable({ rows: 1, cols: 1 })
+    covered.id = 'covered'
+    covered.x = 100
+    covered.y = 100
+    covered.color = '#1F8A3B'
+    covered.borderColor = '#1F8A3B'
+    covered.borderWidth = 1
+    const black = { color: '#111111', width: 1 }
+    covered.rows[0]!.cells[0] = {
+      text: 'Total',
+      paragraphs: [{ runs: [{ text: 'Total', color: '#111111' }] }],
+      borders: { top: black, right: black, bottom: black, left: black },
+    }
+    // the same defaults drawn: a run without its own colour, the table's border on its edges
+    const drawn = createTable({ rows: 1, cols: 1 })
+    drawn.id = 'drawn'
+    drawn.x = 100
+    drawn.y = 400
+    drawn.color = '#1F8A3B'
+    drawn.borderColor = '#FF3EA5'
+    drawn.borderWidth = 1
+    drawn.rows[0]!.cells[0] = { text: 'Total' }
+    const issues = styleIssues(doc([covered, drawn]), {
+      ...RULES,
+      never: { hues: ['green', 'pink'] },
+    })
+    const byMessage = (re: RegExp) => issues.find((i) => re.test(i.message))
+    expect(byMessage(/^green colour/)?.ids).toEqual(['drawn'])
+    expect(byMessage(/^pink colour/)?.ids).toEqual(['drawn'])
+  })
+
+  it("style says on every finding when the style's own options could not be loaded", () => {
     const card = createShape({ id: 'card', x: 100, y: 100, width: 400, height: 300 })
     card.deco = 'card'
     const issues = styleIssues(doc([card], { shapes: 'card-shadow' }), {
@@ -320,7 +364,14 @@ describe('design critic: style', () => {
       ownUnread: true,
     })
     expect(issues.find((i) => /shapes option/.test(i.message))?.fix).toMatch(
-      /choose another shapes option \(the bauhaus style's own could not be loaded/,
+      /choose another shapes option \(the bauhaus style's own options could not be loaded/,
+    )
+    // only a shadow breaks a rule: its fix carries the note too
+    const shadowed = createShape({ id: 'shadowed', x: 100, y: 100, width: 400, height: 300 })
+    shadowed.shadow = { x: 0, y: 6, blur: 20, color: '#00000030' }
+    const shadow = styleIssues(doc([shadowed]), { ...RULES, own: {}, ownUnread: true })
+    expect(shadow.find((i) => /^a shadow/.test(i.message))?.fix).toMatch(
+      /^remove the shadow \(the bauhaus style's own options could not be loaded/,
     )
   })
 

@@ -10,7 +10,7 @@ import type {
 } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
 import { applyStyle } from '../src/engine/apply'
-import { plateKind } from '../src/engine/deco'
+import { plateKind } from '@gladoffice/artboard/agent/plates'
 import { applyItems } from '../src/engine/items'
 import { resolveStyle, type ResolvedStyle } from '../src/engine/resolve'
 import type { ShapeValues } from '../src/items/types'
