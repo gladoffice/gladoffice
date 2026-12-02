@@ -49272,5 +49272,574 @@
       "sports"
     ],
     "complexity": 3
+  },
+  {
+    "id": "korean-minimal",
+    "family": "world-contemporary",
+    "name": {
+      "en": "Korean minimal"
+    },
+    "core": false,
+    "tags": [
+      "luminance-light",
+      "intensity-restrained",
+      "boldness-gentle"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Korean minimal: calm contemporary Korean brand and café design, ivory, oat and pale greige grounds, small precise widely spaced type, soft daylight photographs of ceramics, linen and plaster, wide empty margins and one muted dusty-blue or sage accent.",
+    "avoid": null,
+    "note": "Added 2026-12-02 at the owner's request (thirteen more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [
+      "KR"
+    ],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 7,
+    "category": "graphic-design/contemporary-graphic",
+    "era": [
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "food-drink",
+      "wellness-beauty",
+      "fashion-retail",
+      "personal"
+    ],
+    "complexity": 2
+  },
+  {
+    "id": "e-ink",
+    "family": "digital",
+    "name": {
+      "en": "E-ink screen"
+    },
+    "core": false,
+    "tags": [
+      "nature-artificial",
+      "intensity-restrained"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "E-ink screen: the look of an electronic paper display, a matte paper-white ground, charcoal text and pictures in a few grey levels with fine dithering, low contrast, no colour, no backlight glow and a faint ghost of the previous page.",
+    "avoid": null,
+    "note": "Added 2026-12-02 at the owner's request (thirteen more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": true,
+    "batch": 7,
+    "category": "digital-internet/pixel-retro-computing",
+    "era": [
+      "2000s",
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "education",
+      "technology",
+      "culture-arts",
+      "personal"
+    ],
+    "complexity": 2
+  },
+  {
+    "id": "vhs",
+    "family": "photo",
+    "name": {
+      "en": "VHS home video"
+    },
+    "core": false,
+    "tags": [
+      "era-nostalgic"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "VHS home video: a soft low-resolution frame from a home videotape, colours bleeding sideways, a wobbling band of tracking noise at the bottom, fine horizontal lines, warm washed colours with lifted blacks and handheld framing.",
+    "avoid": null,
+    "note": "Added 2026-12-02 at the owner's request (thirteen more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 7,
+    "category": "photography/film-analog",
+    "era": [
+      "1980s",
+      "1990s"
+    ],
+    "uses": [
+      "personal",
+      "culture-arts",
+      "festival-holiday",
+      "wedding-celebration"
+    ],
+    "complexity": 3
+  },
+  {
+    "id": "tokyo-night-street",
+    "family": "east-asian",
+    "name": {
+      "en": "Tokyo night street"
+    },
+    "core": false,
+    "tags": [
+      "luminance-dark",
+      "fidelity-realistic"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 1,
+      "fidelity": -2,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Tokyo night street: a narrow side street just after rain at night, wet asphalt reflecting vertical light-box signs, red paper lanterns, glowing vending machines and bar curtains, deep blue shadow with warm amber and cool cyan light, signs as blurred unreadable light shapes.",
+    "avoid": null,
+    "note": "Added 2026-12-02 at the owner's request (thirteen more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 7,
+    "category": "aesthetics-subcultures/settings-moods",
+    "era": [
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "travel-outdoors",
+      "food-drink",
+      "culture-arts",
+      "technology"
+    ],
+    "complexity": 4
+  },
+  {
+    "id": "terminal-session",
+    "family": "digital",
+    "name": {
+      "en": "Terminal session"
+    },
+    "core": false,
+    "tags": [
+      "luminance-dark",
+      "nature-artificial"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Terminal session: a dark command-line window of crisp monospaced text, prompt lines, commands and aligned output, box-drawn panels, a blinking block cursor and a few signal colours (green, amber, cyan) on near-black, with no curvature or glow.",
+    "avoid": null,
+    "note": "Added 2026-12-02 at the owner's request (thirteen more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 7,
+    "category": "digital-internet/pixel-retro-computing",
+    "era": [
+      "1980s",
+      "1990s",
+      "2020s"
+    ],
+    "uses": [
+      "technology",
+      "education",
+      "business"
+    ],
+    "complexity": 2
+  },
+  {
+    "id": "marble-gold",
+    "family": "design",
+    "name": {
+      "en": "White marble and gold"
+    },
+    "core": false,
+    "tags": [
+      "luminance-light",
+      "maturity-mature"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "White marble and gold: polished white marble with soft grey veins, thin lines and small pieces of brushed or polished gold, bright even light with soft reflections, high-contrast serif type, calm symmetrical luxury.",
+    "avoid": null,
+    "note": "Added 2026-12-02 at the owner's request (thirteen more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 7,
+    "category": "architecture-interiors/interiors-furniture",
+    "era": [
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "wedding-celebration",
+      "fashion-retail",
+      "wellness-beauty",
+      "real-estate-architecture"
+    ],
+    "complexity": 3
+  },
+  {
+    "id": "kinetic-type",
+    "family": "design",
+    "name": {
+      "en": "Kinetic typography"
+    },
+    "core": false,
+    "tags": [
+      "nature-artificial",
+      "intensity-exaggerated",
+      "boldness-bold"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Kinetic typography: huge heavy sans-serif words that slide, stretch, rotate and swap letter by letter on a beat, cropped at the edges, outlined and solid repeats, two or three strong flat colours with hard colour swaps.",
+    "avoid": null,
+    "note": "Added 2026-12-02 at the owner's request (thirteen more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 7,
+    "category": "graphic-design/contemporary-graphic",
+    "era": [
+      "2000s",
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "technology",
+      "culture-arts",
+      "business",
+      "sports",
+      "festival-holiday"
+    ],
+    "complexity": 3
+  },
+  {
+    "id": "soft-utility-ui",
+    "family": "design",
+    "name": {
+      "en": "Soft utility UI"
+    },
+    "core": false,
+    "tags": [
+      "nature-artificial"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": 1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Soft utility UI: a friendly everyday phone app, light grey canvas, white cards with large rounded corners and almost no shadow, big bold numbers, progress rings, pill buttons, small filled icons and one clear accent colour.",
+    "avoid": null,
+    "note": "Added 2026-12-02 at the owner's request (thirteen more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 7,
+    "category": "graphic-design/interface-styles",
+    "era": [
+      "2020s"
+    ],
+    "uses": [
+      "technology",
+      "wellness-beauty",
+      "business",
+      "personal"
+    ],
+    "complexity": 2
+  },
+  {
+    "id": "monochrome-ui",
+    "family": "design",
+    "name": {
+      "en": "Monochrome UI"
+    },
+    "core": false,
+    "tags": [
+      "nature-artificial",
+      "boldness-bold"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Monochrome UI: an interface in black, white and neutral greys only, crisp 1px hairlines on a strict grid, square outlined controls, inverted black blocks for emphasis, black-and-white photographs and hatched chart series.",
+    "avoid": null,
+    "note": "Added 2026-12-02 at the owner's request (thirteen more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 7,
+    "category": "graphic-design/interface-styles",
+    "era": [
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "technology",
+      "business",
+      "culture-arts",
+      "fashion-retail"
+    ],
+    "complexity": 2
+  },
+  {
+    "id": "academic-paper",
+    "family": "print",
+    "name": {
+      "en": "Typeset academic paper"
+    },
+    "core": false,
+    "tags": [
+      "luminance-light",
+      "intensity-restrained",
+      "maturity-mature"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Typeset academic paper: a centred title block and abstract, numbered sections in a classic book serif, two justified columns, centred numbered equations, thin-lined plots with numbered captions and tables with three horizontal rules on white paper.",
+    "avoid": null,
+    "note": "Added 2026-12-02 at the owner's request (thirteen more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 7,
+    "category": "printmaking/print-ephemera",
+    "era": [
+      "1990s",
+      "2000s",
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "education",
+      "technology",
+      "business",
+      "nonprofit-public"
+    ],
+    "complexity": 3
+  },
+  {
+    "id": "magic-circle",
+    "family": "genre",
+    "name": {
+      "en": "Magic circle geometry"
+    },
+    "core": false,
+    "tags": [
+      "luminance-dark",
+      "era-nostalgic"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Magic circle geometry: esoteric diagrams drawn with compass and ruler, concentric circles, nested polygons and star figures, rings of invented glyphs, crescent moons and orbits, fine antique gold and ivory lines on a deep night ground.",
+    "avoid": null,
+    "note": "Added 2026-12-02 at the owner's request (thirteen more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": true,
+    "batch": 7,
+    "category": "aesthetics-subcultures/dark-gothic",
+    "era": [
+      "timeless"
+    ],
+    "uses": [
+      "festival-holiday",
+      "culture-arts",
+      "wellness-beauty",
+      "personal"
+    ],
+    "complexity": 4
+  },
+  {
+    "id": "mediterranean-terracotta",
+    "family": "world-contemporary",
+    "name": {
+      "en": "Mediterranean terracotta"
+    },
+    "core": false,
+    "tags": [
+      "nature-natural"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Mediterranean terracotta: unglazed terracotta pots and floor tiles, clay roof tiles, rough lime plaster in sand and ochre, olive branches and lemons, one deep sea-blue accent, strong low afternoon sun with crisp warm shadows.",
+    "avoid": null,
+    "note": "Added 2026-12-02 at the owner's request (thirteen more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [
+      "IT",
+      "ES",
+      "GR"
+    ],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 7,
+    "category": "aesthetics-subcultures/settings-moods",
+    "era": [
+      "timeless"
+    ],
+    "uses": [
+      "food-drink",
+      "travel-outdoors",
+      "real-estate-architecture",
+      "wedding-celebration"
+    ],
+    "complexity": 3
+  },
+  {
+    "id": "cutaway-diorama",
+    "family": "digital",
+    "name": {
+      "en": "Cut-away diorama"
+    },
+    "core": false,
+    "tags": [
+      "nature-artificial"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cut-away diorama: a square block cut out of the ground with a detailed miniature scene on top, its sides showing soil, rock, roots and pipes in cross-section, on a thin base over a plain soft backdrop, soft 3D render with warm gentle light.",
+    "avoid": null,
+    "note": "Added 2026-12-02 at the owner's request (thirteen more styles, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 7,
+    "category": "digital-internet/vector-3d",
+    "era": [
+      "2010s",
+      "2020s"
+    ],
+    "uses": [
+      "technology",
+      "real-estate-architecture",
+      "education",
+      "travel-outdoors",
+      "children"
+    ],
+    "complexity": 3
   }
 ]

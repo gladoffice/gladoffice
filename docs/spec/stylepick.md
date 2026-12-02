@@ -162,6 +162,36 @@ them. Their names, keywords, descriptions and prompt data in the other languages
 translation package. Test: `the pixel game family: two scene styles and the moss-4 swatch
 (owner, 2026-11-19)` (`packages/stylepick/tests/vocabulary.test.ts`).
 
+**Thirteen more styles** (owner, 2026-12-02; from the style-library studies). Looks people ask for
+by name that no style covered by meaning. The catalogue grows to 1,126 styles:
+
+| id                         | English name             | Category                                   | Family               | Not to be confused with                                                                                             |
+| -------------------------- | ------------------------ | ------------------------------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `korean-minimal`           | Korean minimal           | graphic-design/contemporary-graphic        | `world-contemporary` | `japandi` (wood, low furniture), `dansaekhwa` (painting), `scandi`, `quiet-luxury`                                  |
+| `e-ink`                    | E-ink screen             | digital-internet/pixel-retro-computing     | `digital`            | `dither-1bit` (black and white pixels only), `monochrome-ui` (high contrast), `lcd-segment`                         |
+| `vhs`                      | VHS home video           | photography/film-analog                    | `photo`              | `analog-horror` (dread), `crt-screen` (the tube), `glitch` (digital errors)                                         |
+| `tokyo-night-street`       | Tokyo night street       | aesthetics-subcultures/settings-moods      | `east-asian`         | `hk-neon-signage` (stacked signs over wide streets), `cyberpunk` (sci-fi), `anime-ova-80s`, `neon`                  |
+| `terminal-session`         | Terminal session         | digital-internet/pixel-retro-computing     | `digital`            | `ascii` (pictures from characters), `crt-screen`, `dark-tech`, `prof-devtools` (a profession convention)            |
+| `marble-gold`              | White marble and gold    | architecture-interiors/interiors-furniture | `design`             | `art-deco` (gold on deep colour), `faux-finish` (painted imitation), `quiet-luxury`, `hollywood-regency`            |
+| `kinetic-type`             | Kinetic typography       | graphic-design/contemporary-graphic        | `design`             | `kinetic` (moving sculpture), `swiss`, `hand-lettering`, `glitch`                                                   |
+| `soft-utility-ui`          | Soft utility UI          | graphic-design/interface-styles            | `design`             | `neumorphism` (extruded), `bento-grid` (tile mosaic), `glassmorphism`, `material`, `flat-tile-ui`                   |
+| `monochrome-ui`            | Monochrome UI            | graphic-design/interface-styles            | `design`             | `dark-tech` (glow), `neo-brutalism` (offset shadows), `e-ink` (low contrast), `swiss`                               |
+| `academic-paper`           | Typeset academic paper   | printmaking/print-ephemera                 | `print`              | `prof-research-lab` (a profession convention), `swiss`, `editorial`                                                 |
+| `magic-circle`             | Magic circle geometry    | aesthetics-subcultures/dark-gothic         | `genre`              | `witchy` (cosy, no occult symbols), `epic-fantasy`, `art-deco`; never real religious symbols                        |
+| `mediterranean-terracotta` | Mediterranean terracotta | aesthetics-subcultures/settings-moods      | `world-contemporary` | `italian-riviera` (pastel, umbrellas), `cycladic-whitewash` (white and blue), `greek-vase`, `boho`                  |
+| `cutaway-diorama`          | Cut-away diorama         | digital-internet/vector-3d                 | `digital`            | `isometric` (flat vector, no section), `toy-diorama` (photographed toys), `immersive-3d` (floating island), `voxel` |
+
+Each states the neighbour it is not in its definition (`Avoid`), description and keywords, has
+everyday English aliases (`names/en.json`), reviewed defaults for all eleven items
+(`data/default-overrides.json`, colour from its swatch) and a motion family, and stimulus batch 7
+(still and scene, no pictures yet: the picker lists them without pictures until they are
+imported). The catalogue has no per-style `never` field; what a style must never do stays in its
+`Avoid` section. Not added: a product-design marker style (the `marker-sketch` style is to be
+widened instead); every other candidate was new by meaning. Their names,
+keywords, descriptions and prompt data in the other languages come from a translation package;
+their pictures and coverage templates (8.1) from Dot. Test: `thirteen more styles, each with a
+family, a category and its swatch (owner, 2026-12-02)` (`packages/stylepick/tests/vocabulary.test.ts`).
+
 ## 4. Item libraries
 
 Every option has an id, names in the 21 interface languages, the temperament and tags it
@@ -1202,7 +1232,10 @@ keys and ids keep `picture`. It has three audiences, and each prompt is worded f
   one website template. `tools/style-coverage.mjs` still counts templates per style and
   category only and does not check this. For the five styles of 3 (Five more styles) and
   Masonry, the templates this rule still requires (a website and a presentation for each style
-  as far as missing, a website for Masonry: nine) are made in the Beta samples job.
+  as far as missing, a website for Masonry: nine) are made in the Beta samples job. For the
+  thirteen styles of 3 (Thirteen more styles) Dot makes a website and a presentation each, and a
+  website built on the Honeycomb layout (a hive section; owner, 2026-12-02); in the motion-led styles
+  (`kinetic-type`, `vhs`, `terminal-session`, `tokyo-night-street`) both templates move.
 - **`user`**: someone who copies the prompt into their own AI. It has no internal plans or CJK
   notes, and ends with the style's "as a light touch". With `plan: true` and a `kind` (the
   style site's Made for choice, styles-site.md, Prompt; owner decision 2026-10-31) it opens
