@@ -22,6 +22,7 @@ import {
   type StagedWords,
 } from './stage'
 import { Joined, sortDocuments, type Occurrences, type TermData } from './joined'
+import { treeFiller } from './fill-tree'
 import { decodeWords, decodeCjk, idsFingerprint } from './staged-file.mjs'
 export { foldDiacritics } from './lexicon-shards.mjs'
 export { indexTokens, isCodedCjk, tokenize, wordLength } from './stage'
@@ -307,9 +308,11 @@ function quickIndex(mini: MiniSearch<IndexedTemplate>, joined: Joined, cjkBeside
           )
         if (doc % 256 === 255) yield
       }
+      // as `tree.set`, finding a wide node's children by first character (fill-tree.ts)
+      const set = treeFiller(tree._tree)
       for (let i = 0; i < words.length; i++) {
-        tree.set(words[i]![0], words[i]![1])
-        if (i % 256 === 255) yield
+        set(words[i]![0], words[i]![1])
+        if (i % 1024 === 1023) yield
       }
     },
     /**

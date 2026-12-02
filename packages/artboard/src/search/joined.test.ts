@@ -85,6 +85,28 @@ describe('Joined', () => {
     expect([...joined.lengths]).toEqual([...eager.lengths])
   })
 
+  it('orders the words by their first document, then by their place in its category', () => {
+    // three categories in an interleaved scope order, joined in any order
+    const scope = Array.from({ length: 24 }, (_, i) => (i * 7) % 24)
+    const many = scope.map((n) => ({
+      ...metas[n % 4]!,
+      id: `t${n}`,
+      name: `w${n % 5} w${n % 3} w${n}`,
+    }))
+    const joined = new Joined(many.length)
+    for (const part of [1, 2, 0]) {
+      const stager = new Stager()
+      const numbers = scope.filter((n) => n % 3 === part)
+      numbers.forEach((n, j) => stager.add(toIndexed(many[n]!), j))
+      const words = stager.packWords()
+      for (let i = 0; i < words.postings.length; i += 3)
+        words.postings[i] = numbers[words.postings[i]!]!
+      joined.addWords(words, numbers, true)
+    }
+    const expected = [...joined.words].sort((a, b) => a[1].first - b[1].first)
+    expect(joined.ordered()).toEqual(expected)
+  })
+
   it('keeps the CJK words until they are asked for', () => {
     const joined = new Joined(metas.length)
     for (const { cjk } of parts) joined.addCjk(cjk)
