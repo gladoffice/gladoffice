@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
 // Page structures for websites and apps (docs/spec/agent-editors.md, Design and Slides ›
 // Page structures): the guide lines and their worked op sequences.
 import { describe, expect, it } from 'vitest'
@@ -8,6 +9,7 @@ import { createDocument } from '../utils/factory'
 import { applyDesignOps, designOpCatalogBody } from './design-ops'
 import { PAGE_STRUCTURES, STRUCTURE_EXAMPLES } from './page-structures'
 import { artboardGuideTopics } from './tools'
+import { buildHtmlFiles } from '../export/html/bundle'
 
 const blankSite = (): ArtboardDocument => ({
   ...createDocument({ width: 1440, height: 900 }),
@@ -92,5 +94,29 @@ describe('page structures', () => {
     expect(at('content').layout?.width).toBe('fill')
     expect(at('aside').responsive?.tablet?.hidden).toBe(true)
     expect(at('columns').responsive?.phone?.autoLayout?.direction).toBe('column')
+  })
+
+  /** the example applied on a blank website, exported as HTML */
+  function exported(ops: object[]): { doc: ArtboardDocument; html: string } {
+    const r = applyDesignOps(blankSite(), ops)
+    if ('failure' in r) throw new Error(r.failure.error)
+    return { doc: r.doc, html: buildHtmlFiles(r.doc, 'site').get('index.html') as string }
+  }
+
+  it('each worked sequence exports a page that reflows at its breakpoints', () => {
+    for (const [name, ops] of Object.entries(STRUCTURE_EXAMPLES)) {
+      const { doc, html } = exported(ops)
+      expect(doc.pages[0]!.autoLayout, name).toBeTruthy()
+      expect(html, name).toContain('@media (max-width:1023.98px){')
+    }
+    // pricing: the plans become a column at phone
+    const { html } = exported(STRUCTURE_EXAMPLES.pricing)
+    const phone = html.slice(html.lastIndexOf('@media (max-width:639.98px){'))
+    expect(phone).toMatch(/\[data-el-id="plans"\]>\.al-in\{[^}]*flex-direction:column/)
+  })
+
+  it('the fixed sidebar exports its menu at tablet: its items are links', () => {
+    const { html } = exported(STRUCTURE_EXAMPLES.fixedSidebar)
+    expect(html).toContain('<details class="al-menu"')
   })
 })
