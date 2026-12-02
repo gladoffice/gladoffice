@@ -146,9 +146,9 @@ function listFits(list: readonly Bookmark[]): boolean {
  */
 export function writeBookmarks(doc: PdfDocument, list: Bookmark[]): void {
   if (!outlineFits(doc))
-    throw new PdfError('UNSUPPORTED', 'the outline is past the read limits and is kept as it is');
+    throw new PdfError('OUTLINE_LIMIT', 'the outline is past the read limits and is kept as it is');
   if (!listFits(list))
-    throw new PdfError('UNSUPPORTED', 'the new outline would be past the read limits');
+    throw new PdfError('OUTLINE_LIMIT', 'the new outline would be past the read limits');
   if (!doc.m.EPDFBookmark_Clear(doc.handle))
     throw new PdfError('INTERNAL', 'EPDFBookmark_Clear failed');
   for (const node of list) writeNode(doc, 0, node);

@@ -10,6 +10,8 @@ type PdfErrorCode =
   | 'NOT_FOUND'
   | 'INVALID_ARGUMENT'
   | 'UNSUPPORTED'
+  /** an outline past the read limits, which is never rewritten (bookmarks.ts) */
+  | 'OUTLINE_LIMIT'
   | 'OUT_OF_MEMORY'
   | 'INTERNAL';
 

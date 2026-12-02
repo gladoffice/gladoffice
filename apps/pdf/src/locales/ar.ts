@@ -177,6 +177,8 @@ export default {
   'panels.properties': 'الخصائص',
   'panels.empty': 'لا يوجد شيء هنا بعد',
   'panels.bookmarkDefault': 'صفحة {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'إضافة إشارة مرجعية للصفحة الحالية',
   'panels.bookmarkRename': 'إعادة تسمية',
   'panels.bookmarkExpand': 'توسيع الإشارة المرجعية «{name}»',

@@ -177,6 +177,8 @@ export default {
   'panels.properties': 'คุณสมบัติ',
   'panels.empty': 'ยังไม่มีรายการ',
   'panels.bookmarkDefault': 'หน้า {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'เพิ่มบุ๊กมาร์กสำหรับหน้าปัจจุบัน',
   'panels.bookmarkRename': 'เปลี่ยนชื่อ',
   'panels.bookmarkExpand': 'ขยาย “{name}”',

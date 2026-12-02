@@ -103,6 +103,10 @@ it('PDF bookmark rename that the engine refuses leaves the shown outline as the 
   flushSync();
   await waitFor(() => expect(uiStore.getState().errorDialog).toBeTruthy());
   flushSync();
+  // it says why, not the generic error
+  expect(uiStore.getState().errorDialog).toMatchObject({
+    message: en['panels.bookmarkOutlineTooLarge'],
+  });
   expect(view.queryByText('Renamed')).toBeNull();
   expect(view.getByText('Top')).toBeTruthy();
   expect(readBookmarks(doc)[0]!.title).toBe('Top');

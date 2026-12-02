@@ -179,6 +179,8 @@ export default {
   'panels.properties': 'Свойства',
   'panels.empty': 'Пока ничего нет',
   'panels.bookmarkDefault': 'Страница {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'Добавить закладку для текущей страницы',
   'panels.bookmarkRename': 'Переименовать',
   'panels.bookmarkExpand': 'Развернуть «{name}»',
