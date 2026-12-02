@@ -114,6 +114,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/ui/pasted-html',
   '@gladoffice/ui/safe-external-url',
   '@gladoffice/ui/scroll-into-view',
+  // colour conversions and swatch data, no imports and no globals (style-never's hue families)
+  '@gladoffice/ui/swatches',
   '@gladoffice/ui/shape-clip',
   '@gladoffice/ui/shape-paths',
   '@gladoffice/ui/wordart-presets',
