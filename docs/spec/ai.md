@@ -124,7 +124,9 @@ always`, `the dock tells the transport its editor's domain`).
     only on that click): one cheap request with the form's values, not saved: `GET
 /models/<model>` for Anthropic, OpenAI and Gemini, `GET <base>/models` for custom
     endpoints (a custom endpoint without `/models` gets one completion of at most 16
-    tokens instead). It answers in plain words: connected and the model is available
+    tokens instead; so does every provider in the desktop and mobile apps, whose transport
+    sends only POST: `Test connection sends only a POST through the desktop app's fetch`).
+    It answers in plain words: connected and the model is available
     (and whether it reads pictures, when the provider says), connected but the model is
     not listed, or one of the provider problems below (`Test connection reports key,
 address and model problems in plain words`). Provider response text is never shown.
@@ -158,7 +160,11 @@ them`).
     configuration without the key (`KEY_HELD_BY_SHELL` in its place) and sends its provider
     requests through the shell: `window.__gladofficeAiShell` (frozen, neither replaceable
     nor removable) checks that the request goes to the configured provider's origin and
-    puts the key into its headers; the frame gets the response. Limits, stated plainly:
+    puts the key into its headers; the frame gets the response. A frame that saves the
+    configuration back with `KEY_HELD_BY_SHELL` keeps the shell's key only while the
+    provider's origin stays the same; another provider or endpoint needs the key typed
+    again (`a frame cannot move the shell's key to another provider or endpoint`). On the
+    desktop an editor frame's platform has no keychain. Limits, stated plainly:
     any script running on the app's origin can still use the configured provider through
     the shell, read IndexedDB itself, or read the settings dialog while it is open; this is
     one layer, and the real guard is that no outside markup runs on the origin
