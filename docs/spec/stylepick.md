@@ -174,6 +174,42 @@ them. Their names, keywords, descriptions and prompt data in the other languages
 translation package. Test: `the pixel game family: two scene styles and the moss-4 swatch
 (owner, 2026-11-19)` (`packages/stylepick/tests/vocabulary.test.ts`).
 
+**Thirteen more styles** (owner, 2026-12-02; from the style-library studies). Looks people ask for
+by name that no style covered by meaning. The catalogue grows to 1,126 styles:
+
+| id                         | English name             | Category                                   | Family               | Not to be confused with                                                                                             |
+| -------------------------- | ------------------------ | ------------------------------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `korean-minimal`           | Korean minimal           | graphic-design/contemporary-graphic        | `world-contemporary` | `japandi` (wood, low furniture), `dansaekhwa` (painting), `scandi`, `quiet-luxury`                                  |
+| `e-ink`                    | E-ink screen             | digital-internet/pixel-retro-computing     | `digital`            | `dither-1bit` (black and white pixels only), `monochrome-ui` (high contrast), `lcd-segment`                         |
+| `vhs`                      | VHS home video           | photography/film-analog                    | `photo`              | `analog-horror` (dread), `crt-screen` (the tube), `glitch` (digital errors)                                         |
+| `tokyo-night-street`       | Tokyo night street       | aesthetics-subcultures/settings-moods      | `east-asian`         | `hk-neon-signage` (stacked signs over wide streets), `cyberpunk` (sci-fi), `anime-ova-80s`, `neon`                  |
+| `terminal-session`         | Terminal session         | digital-internet/pixel-retro-computing     | `digital`            | `ascii` (pictures from characters), `crt-screen`, `dark-tech`, `prof-devtools` (a profession convention)            |
+| `marble-gold`              | White marble and gold    | architecture-interiors/interiors-furniture | `design`             | `art-deco` (gold on deep colour), `faux-finish` (painted imitation), `quiet-luxury`, `hollywood-regency`            |
+| `kinetic-type`             | Kinetic typography       | graphic-design/contemporary-graphic        | `design`             | `kinetic` (moving sculpture), `swiss`, `hand-lettering`, `glitch`                                                   |
+| `soft-utility-ui`          | Soft utility UI          | graphic-design/interface-styles            | `design`             | `neumorphism` (extruded), `bento-grid` (tile mosaic), `glassmorphism`, `material`, `flat-tile-ui`                   |
+| `monochrome-ui`            | Monochrome UI            | graphic-design/interface-styles            | `design`             | `dark-tech` (glow), `neo-brutalism` (offset shadows), `e-ink` (low contrast), `swiss`                               |
+| `academic-paper`           | Typeset academic paper   | printmaking/print-ephemera                 | `print`              | `prof-research-lab` (a profession convention), `swiss`, `editorial`                                                 |
+| `magic-circle`             | Magic circle geometry    | aesthetics-subcultures/dark-gothic         | `genre`              | `witchy` (cosy, no occult symbols), `epic-fantasy`, `art-deco`; never real religious symbols                        |
+| `mediterranean-terracotta` | Mediterranean terracotta | aesthetics-subcultures/settings-moods      | `world-contemporary` | `italian-riviera` (pastel, umbrellas), `cycladic-whitewash` (white and blue), `greek-vase`, `boho`                  |
+| `cutaway-diorama`          | Cut-away diorama         | digital-internet/vector-3d                 | `digital`            | `isometric` (flat vector, no section), `toy-diorama` (photographed toys), `immersive-3d` (floating island), `voxel` |
+
+Each states the neighbour it is not in its definition (`Avoid`), description and keywords, has
+everyday English aliases (`names/en.json`), reviewed defaults for all eleven items
+(`data/default-overrides.json`, colour from its swatch) and a motion family, and stimulus batch 7
+(still and scene, no pictures yet: the picker lists them without pictures until they are
+imported). What a style must never do is worded in its `Avoid` section; the hard rules among
+them are also in `data/never.json` (4.5) for the strict ones (`monochrome-ui`, `e-ink`,
+`terminal-session`, `soft-utility-ui`, `korean-minimal`, `magic-circle`, `kinetic-type`,
+`academic-paper`, `cutaway-diorama`). Fonts follow the definitions: `academic-paper` is serif on
+serif (`bodoni-moda-newsreader`), `terminal-session` one monospaced face
+(`jetbrains-mono-jetbrains-mono`, added for it; its name is the family's in every language, and
+it suits only `digital-internet/pixel-retro-computing`, with no temperament, so it moves no other
+style's default). Not added: a product-design marker style (the `marker-sketch` style is to be
+widened instead); every other candidate was new by meaning. Their names,
+keywords, descriptions and prompt data in the other languages come from a translation package;
+their pictures and coverage templates (8.1) from Dot. Test: `thirteen more styles, each with a
+family, a category and its swatch (owner, 2026-12-02)` (`packages/stylepick/tests/vocabulary.test.ts`).
+
 ## 4. Item libraries
 
 Every option has an id, names in the 21 interface languages, the temperament and tags it
@@ -225,7 +261,11 @@ Field names refer to `packages/artboard/src/types.ts`.
   chromatic colour the swatch names (ukiyo-e's Prussian blue; at least L 0.22), else L 0.3 at
   the primary's hue. Written to `data/items/style-colours.json` by
   `tools/items/build-colour.ts`; the validator checks every style has one and every id in
-  `defaults.json` exists. Text on ground at least 4.5:1, muted text at least 3:1.
+  `defaults.json` exists. Text on ground at least 4.5:1, muted text at least 3:1. Two dark
+  sets are tuned by hand (2026-12-02; a rerun of `build-colour.ts` would undo them):
+  `monochrome-ui` (a black ground, white as the main colour for inverted blocks with black
+  labels, two distinct greys) and `e-ink` (a dark warm grey ground with low-contrast pale grey
+  text, the main colour a mid grey that carries white labels at 4.5:1).
 - **Font pairing**: `{ heading, body, accent? }`, each `{ family, weight }`, plus
   `scripts: Record<Script, { heading, body }>` for zh-Hans, zh-Hant, ja, ko, arabic,
   hebrew, devanagari, thai, cyrillic, greek. Every family exists in `packages/fonts` with the
@@ -380,9 +420,12 @@ type Hue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 
   clockpunk), `printmaking/*` and single styles with a strict technique elsewhere (marker sketch in
   `drawing/line-drawing`). Loose styles (most folk, photo,
   literature, profession and painting styles) keep no list; a style without a record is
-  allowed everything. 150 styles have a list (2026-12-02: a seed of 66 movement and interface
-  styles, then 84 drafted for the families above); the styles of those families left empty
-  have no sure hard rule.
+  allowed everything. 159 styles have a list (2026-12-02: a seed of 66 movement and interface
+  styles, then 84 drafted for the families above, then nine of the thirteen of 3, Thirteen more styles);
+  the styles of those families left empty have no sure hard rule. A style whose list rules out
+  every hue (`monochrome-ui`, `e-ink`) finds no palette of the colour library neutral in every
+  role, so its reviewed override names neutral style palettes (`from-style:` of other styles) as
+  its colour alternatives.
 - **Defaults never break it.** `build-defaults` drops every option a style's list rules out
   before ranking, so neither the default nor an alternative (`data/defaults.json`) uses one; a
   reviewed override that names one is a test failure. The validator checks that every listed
@@ -1383,7 +1426,10 @@ keys and ids keep `picture`. It has three audiences, and each prompt is worded f
   one website template. `tools/style-coverage.mjs` still counts templates per style and
   category only and does not check this. For the five styles of 3 (Five more styles) and
   Masonry, the templates this rule still requires (a website and a presentation for each style
-  as far as missing, a website for Masonry: nine) are made in the Beta samples job.
+  as far as missing, a website for Masonry: nine) are made in the Beta samples job. For the
+  thirteen styles of 3 (Thirteen more styles) Dot makes a website and a presentation each, and a
+  website built on the Honeycomb layout (a hive section; owner, 2026-12-02); in the motion-led styles
+  (`kinetic-type`, `vhs`, `terminal-session`, `tokyo-night-street`) both templates move.
 - **`user`**: someone who copies the prompt into their own AI. It has no internal plans or CJK
   notes, and ends with the style's "as a light touch". With `plan: true` and a `kind` (the
   style site's Made for choice, styles-site.md, Prompt; owner decision 2026-10-31) it opens

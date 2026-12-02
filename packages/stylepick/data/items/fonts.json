@@ -45194,6 +45194,148 @@
   }
  },
  {
+  "id": "jetbrains-mono-jetbrains-mono",
+  "name": {
+   "en": "JetBrains Mono",
+   "zh": "JetBrains Mono",
+   "fr": "JetBrains Mono",
+   "de": "JetBrains Mono",
+   "es": "JetBrains Mono",
+   "ja": "JetBrains Mono",
+   "ko": "JetBrains Mono",
+   "pt": "JetBrains Mono",
+   "it": "JetBrains Mono",
+   "ru": "JetBrains Mono",
+   "ar": "JetBrains Mono",
+   "hi": "JetBrains Mono",
+   "id": "JetBrains Mono",
+   "vi": "JetBrains Mono",
+   "th": "JetBrains Mono",
+   "nl": "JetBrains Mono",
+   "pl": "JetBrains Mono",
+   "cs": "JetBrains Mono",
+   "ms": "JetBrains Mono",
+   "he": "JetBrains Mono"
+  },
+  "suits": {
+   "categories": [
+    "digital-internet/pixel-retro-computing"
+   ]
+  },
+  "values": {
+   "heading": {
+    "family": "JetBrains Mono",
+    "weight": 700
+   },
+   "body": {
+    "family": "JetBrains Mono",
+    "weight": 400
+   },
+   "scripts": {
+    "zh-Hans": {
+     "heading": {
+      "family": "Noto Sans SC",
+      "weight": 700
+     },
+     "body": {
+      "family": "Noto Sans SC",
+      "weight": 400
+     }
+    },
+    "zh-Hant": {
+     "heading": {
+      "family": "Noto Sans TC",
+      "weight": 700
+     },
+     "body": {
+      "family": "Noto Sans TC",
+      "weight": 400
+     }
+    },
+    "ja": {
+     "heading": {
+      "family": "M PLUS 1",
+      "weight": 700
+     },
+     "body": {
+      "family": "Noto Sans JP",
+      "weight": 400
+     }
+    },
+    "ko": {
+     "heading": {
+      "family": "Gothic A1",
+      "weight": 700
+     },
+     "body": {
+      "family": "Noto Sans KR",
+      "weight": 400
+     }
+    },
+    "arabic": {
+     "heading": {
+      "family": "IBM Plex Sans Arabic",
+      "weight": 700
+     },
+     "body": {
+      "family": "Noto Sans Arabic",
+      "weight": 400
+     }
+    },
+    "hebrew": {
+     "heading": {
+      "family": "Heebo",
+      "weight": 700
+     },
+     "body": {
+      "family": "Heebo",
+      "weight": 400
+     }
+    },
+    "devanagari": {
+     "heading": {
+      "family": "Noto Sans Devanagari",
+      "weight": 700
+     },
+     "body": {
+      "family": "Noto Sans Devanagari",
+      "weight": 400
+     }
+    },
+    "thai": {
+     "heading": {
+      "family": "IBM Plex Sans Thai",
+      "weight": 700
+     },
+     "body": {
+      "family": "Noto Sans Thai",
+      "weight": 400
+     }
+    },
+    "cyrillic": {
+     "heading": {
+      "family": "JetBrains Mono",
+      "weight": 700
+     },
+     "body": {
+      "family": "JetBrains Mono",
+      "weight": 400
+     }
+    },
+    "greek": {
+     "heading": {
+      "family": "JetBrains Mono",
+      "weight": 700
+     },
+     "body": {
+      "family": "JetBrains Mono",
+      "weight": 400
+     }
+    }
+   }
+  }
+ },
+ {
   "id": "jetbrains-mono-source-sans-3",
   "name": {
    "en": "Engineering console",

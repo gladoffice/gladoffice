@@ -24168,6 +24168,633 @@
         "to": "square-grid",
         "why": "A faint tile grid under the map."
       }
+    },
+    "korean-minimal": {
+      "charts": {
+        "to": "clean",
+        "why": "Quiet bars with little ink."
+      },
+      "fonts": {
+        "to": "sora-figtree",
+        "why": "A light geometric sans with wide spacing, close to Korean brand type."
+      },
+      "icons": {
+        "to": "ph-light",
+        "why": "Light, small line icons."
+      },
+      "layout": {
+        "to": "airy-left",
+        "alts": [
+          "asymmetric",
+          "airy-centred",
+          "picture-led"
+        ],
+        "why": "A narrow column at one edge and wide calm margins."
+      },
+      "lines": {
+        "to": "hairline",
+        "why": "Hairline rules only."
+      },
+      "motion": {
+        "to": "calm-fade",
+        "why": "Slow, quiet fades."
+      },
+      "ornaments": {
+        "to": "dotted-rule",
+        "why": "A small repeated detail instead of decoration."
+      },
+      "photos": {
+        "to": "soft",
+        "why": "Soft daylight with lifted blacks."
+      },
+      "shapes": {
+        "to": "soft",
+        "why": "Softly rounded corners."
+      },
+      "texture": {
+        "to": "paper",
+        "why": "A faint paper or plaster feel."
+      }
+    },
+    "e-ink": {
+      "charts": {
+        "to": "minimal",
+        "why": "Grey bars without colour."
+      },
+      "colour": {
+        "to": "from-style:e-ink",
+        "alts": [
+          "from-style:newsprint",
+          "from-style:graphite",
+          "from-style:ink-wash"
+        ],
+        "why": "No palette of the colour library is neutral in every role, and the style never uses a hue (never.json); these styles' own palettes are warm paper greys."
+      },
+      "fonts": {
+        "to": "literata-inter",
+        "why": "A book serif made for reading screens, with a plain sans."
+      },
+      "icons": {
+        "to": "line",
+        "why": "Plain outlined icons."
+      },
+      "layout": {
+        "to": "type-led",
+        "alts": [
+          "airy-centred",
+          "editorial-grid"
+        ],
+        "why": "Single-column pages like a reader."
+      },
+      "lines": {
+        "to": "fine",
+        "why": "Thin grey rules and boxes."
+      },
+      "motion": {
+        "to": "none",
+        "why": "Pages change in steps, never in smooth fades."
+      },
+      "ornaments": {
+        "to": "dotted-rule",
+        "why": "Quiet separators only."
+      },
+      "photos": {
+        "to": "mono-soft",
+        "why": "Soft greyscale pictures with low contrast."
+      },
+      "shapes": {
+        "to": "square-outline",
+        "why": "Plain outlined boxes as on a paper display."
+      },
+      "texture": {
+        "to": "paper",
+        "why": "A matte paper-white ground."
+      }
+    },
+    "vhs": {
+      "charts": {
+        "to": "bold",
+        "why": "Chunky bars that read through the noise."
+      },
+      "fonts": {
+        "to": "space-mono-work-sans",
+        "why": "A monospaced face for the on-screen display."
+      },
+      "icons": {
+        "to": "ph-fill",
+        "why": "Solid play and record symbols."
+      },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "gallery",
+          "balanced",
+          "free-collage"
+        ],
+        "why": "Large video frames."
+      },
+      "lines": {
+        "to": "regular",
+        "why": "Plain lines; the noise carries the texture."
+      },
+      "motion": {
+        "to": "stop-motion",
+        "why": "Short hard cuts and jittery frames."
+      },
+      "ornaments": {
+        "to": "bracket",
+        "why": "Viewfinder corner brackets."
+      },
+      "photos": {
+        "to": "vintage",
+        "why": "Warm washed colours with lifted blacks."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Square 4:3 video frames."
+      },
+      "texture": {
+        "to": "scanlines",
+        "why": "Fine horizontal video lines."
+      }
+    },
+    "tokyo-night-street": {
+      "charts": {
+        "to": "thin-lines",
+        "why": "Thin glowing lines on a dark ground."
+      },
+      "fonts": {
+        "to": "barlow-condensed-inter",
+        "why": "A light condensed sans like vertical street signs."
+      },
+      "icons": {
+        "to": "line",
+        "why": "Thin line icons that read on dark grounds."
+      },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "asymmetric",
+          "editorial-grid",
+          "gallery"
+        ],
+        "why": "Full-bleed night photographs with text in the dark areas."
+      },
+      "lines": {
+        "to": "neon",
+        "why": "Glowing lines like light boxes."
+      },
+      "motion": {
+        "to": "cinematic",
+        "why": "Slow fades and zooms like a night film."
+      },
+      "ornaments": {
+        "to": "set-graphic-design-vernacular-signage",
+        "why": "Sign shapes from street lettering."
+      },
+      "photos": {
+        "to": "dramatic",
+        "why": "Deep shadows with glowing warm and cyan light."
+      },
+      "shapes": {
+        "to": "crisp",
+        "why": "Crisp small radii."
+      },
+      "texture": {
+        "to": "grain-fine",
+        "why": "Fine night-photo grain."
+      }
+    },
+    "terminal-session": {
+      "charts": {
+        "to": "technical",
+        "why": "Precise thin charts like terminal output."
+      },
+      "fonts": {
+        "to": "jetbrains-mono-jetbrains-mono",
+        "why": "One monospaced face for everything, headings and session text alike; the style avoids proportional fonts."
+      },
+      "icons": {
+        "to": "line",
+        "why": "Simple line icons, used sparingly."
+      },
+      "layout": {
+        "to": "strict-grid",
+        "alts": [
+          "dense-info",
+          "type-led"
+        ],
+        "why": "A fixed character grid."
+      },
+      "lines": {
+        "to": "technical",
+        "why": "Thin precise lines like box drawing."
+      },
+      "motion": {
+        "to": "stop-motion-type",
+        "why": "Headings type out like commands."
+      },
+      "ornaments": {
+        "to": "bracket",
+        "why": "Brackets as in code."
+      },
+      "photos": {
+        "to": "duotone",
+        "why": "Pictures toned to the screen colours."
+      },
+      "shapes": {
+        "to": "square-outline",
+        "why": "Outlined boxes like box-drawn panels."
+      },
+      "texture": {
+        "to": "none",
+        "why": "A flat dark ground without glow."
+      }
+    },
+    "marble-gold": {
+      "charts": {
+        "to": "thin-lines",
+        "why": "Fine lines like gold rules."
+      },
+      "fonts": {
+        "to": "cormorant-garamond-figtree",
+        "why": "A high-contrast serif with a light sans."
+      },
+      "icons": {
+        "to": "ph-thin",
+        "why": "Thin, refined icons."
+      },
+      "layout": {
+        "to": "airy-centred",
+        "alts": [
+          "balanced",
+          "editorial-grid",
+          "picture-led"
+        ],
+        "why": "Centred, symmetrical and calm."
+      },
+      "lines": {
+        "to": "hairline",
+        "why": "Thin gold rules."
+      },
+      "motion": {
+        "to": "calm-fade",
+        "why": "Slow fades."
+      },
+      "ornaments": {
+        "to": "diamond-rule",
+        "why": "A small gold emblem on a rule."
+      },
+      "photos": {
+        "to": "high-key",
+        "why": "Bright, even light on white stone."
+      },
+      "shapes": {
+        "to": "inset",
+        "why": "Panels framed with one thin line."
+      },
+      "texture": {
+        "to": "marble",
+        "why": "Polished white marble."
+      }
+    },
+    "kinetic-type": {
+      "charts": {
+        "to": "bold",
+        "why": "Heavy bars and big figures."
+      },
+      "fonts": {
+        "to": "syne-inter",
+        "why": "A wide, heavy display sans for huge words."
+      },
+      "icons": {
+        "to": "ph-bold",
+        "why": "Bold icons that match heavy type."
+      },
+      "layout": {
+        "to": "type-led",
+        "alts": [
+          "asymmetric",
+          "free-collage",
+          "strict-grid"
+        ],
+        "why": "A few huge words fill the frame."
+      },
+      "lines": {
+        "to": "heavy",
+        "why": "Heavy rules and bars."
+      },
+      "motion": {
+        "to": "spring-playful",
+        "why": "Words zoom and slide in on the beat."
+      },
+      "ornaments": {
+        "to": "chevron",
+        "why": "Directional marks that suggest movement."
+      },
+      "photos": {
+        "to": "duotone-accent",
+        "why": "Pictures toned to the strong flat colours."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Hard square blocks."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Flat colour grounds."
+      }
+    },
+    "soft-utility-ui": {
+      "charts": {
+        "to": "rounded-bars",
+        "why": "Rounded bars and rings like app widgets."
+      },
+      "fonts": {
+        "to": "rubik-open-sans",
+        "why": "A friendly rounded sans with clear figures."
+      },
+      "icons": {
+        "to": "ph-fill-accent",
+        "why": "Small filled icons in tinted circles."
+      },
+      "layout": {
+        "to": "strict-grid",
+        "alts": [
+          "balanced",
+          "dense-info",
+          "airy-centred"
+        ],
+        "why": "Cards on an even grid."
+      },
+      "lines": {
+        "to": "hairline",
+        "why": "Almost no lines; cards separate content."
+      },
+      "motion": {
+        "to": "spring-pop",
+        "why": "Quick gentle springs."
+      },
+      "ornaments": {
+        "to": "dotted-rule",
+        "why": "Hardly any decoration."
+      },
+      "photos": {
+        "to": "bright",
+        "why": "Clean, bright pictures."
+      },
+      "shapes": {
+        "to": "soft-large",
+        "why": "Large rounded corners on cards."
+      },
+      "texture": {
+        "to": "none",
+        "why": "A flat light grey canvas."
+      }
+    },
+    "monochrome-ui": {
+      "charts": {
+        "to": "minimal",
+        "why": "Black and grey series without colour."
+      },
+      "colour": {
+        "to": "from-style:monochrome-ui",
+        "alts": [
+          "from-style:conceptual-art",
+          "from-style:manga",
+          "from-style:patent"
+        ],
+        "why": "No palette of the colour library is neutral in every role, and the style never uses a hue (never.json); these styles' own palettes are white, black and neutral greys."
+      },
+      "fonts": {
+        "to": "schibsted-grotesk-hanken-grotesk",
+        "why": "A precise neo-grotesque."
+      },
+      "icons": {
+        "to": "line",
+        "why": "Black line icons."
+      },
+      "layout": {
+        "to": "strict-grid",
+        "alts": [
+          "editorial-grid",
+          "asymmetric",
+          "type-led"
+        ],
+        "why": "A visible grid of rules."
+      },
+      "lines": {
+        "to": "hairline",
+        "why": "Crisp 1px rules."
+      },
+      "motion": {
+        "to": "calm-fade",
+        "why": "Short fades only."
+      },
+      "ornaments": {
+        "to": "grid-corner",
+        "why": "Grid corners in black."
+      },
+      "photos": {
+        "to": "mono-soft",
+        "why": "Black-and-white pictures."
+      },
+      "shapes": {
+        "to": "square-outline",
+        "why": "Square outlined controls."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Flat white or black grounds."
+      }
+    },
+    "academic-paper": {
+      "charts": {
+        "to": "thin-lines",
+        "why": "Thin black plots like paper figures."
+      },
+      "fonts": {
+        "to": "bodoni-moda-newsreader",
+        "why": "Serif on serif: a fine-contrast modern-style serif for the title and a book serif for the justified body; the style avoids sans-serif body text."
+      },
+      "icons": {
+        "to": "line-thin",
+        "why": "Thin, rarely used icons."
+      },
+      "layout": {
+        "to": "dense-info",
+        "alts": [
+          "editorial-grid",
+          "strict-grid",
+          "type-led"
+        ],
+        "why": "Dense two-column text."
+      },
+      "lines": {
+        "to": "fine",
+        "why": "Thin table rules."
+      },
+      "motion": {
+        "to": "none",
+        "why": "A paper does not move."
+      },
+      "ornaments": {
+        "to": "line-dot",
+        "why": "Only plain rules."
+      },
+      "photos": {
+        "to": "natural",
+        "why": "Figures shown as they are."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Square figure frames."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Plain white paper."
+      }
+    },
+    "magic-circle": {
+      "charts": {
+        "to": "thin-lines",
+        "why": "Fine gold lines."
+      },
+      "fonts": {
+        "to": "cinzel-lato",
+        "why": "Engraved classical capitals for headings."
+      },
+      "icons": {
+        "to": "ph-thin",
+        "why": "Fine-lined icons like the diagrams."
+      },
+      "layout": {
+        "to": "airy-centred",
+        "alts": [
+          "balanced",
+          "type-led",
+          "picture-led"
+        ],
+        "why": "One large centred diagram."
+      },
+      "lines": {
+        "to": "deco-double",
+        "why": "Fine double lines like circle bands."
+      },
+      "motion": {
+        "to": "showcase-spin",
+        "why": "Rings turn and pages open in a circle."
+      },
+      "ornaments": {
+        "to": "sun-rays",
+        "why": "Radiating lines around a centre."
+      },
+      "photos": {
+        "to": "low-key",
+        "why": "Dark pictures with glowing highlights."
+      },
+      "shapes": {
+        "to": "circle-frame",
+        "why": "Circular frames like the diagrams."
+      },
+      "texture": {
+        "to": "stars",
+        "why": "Faint star dust on the night ground."
+      }
+    },
+    "mediterranean-terracotta": {
+      "charts": {
+        "to": "editorial",
+        "why": "Warm, calm charts."
+      },
+      "fonts": {
+        "to": "fraunces-work-sans",
+        "why": "A warm soft serif with a humanist sans."
+      },
+      "icons": {
+        "to": "ph-regular",
+        "why": "Plain friendly icons."
+      },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "balanced",
+          "gallery",
+          "airy-left"
+        ],
+        "why": "Sunny photographs with plaster areas for text."
+      },
+      "lines": {
+        "to": "hand-light",
+        "why": "Lightly hand-drawn lines."
+      },
+      "motion": {
+        "to": "calm-rise",
+        "why": "A calm rise."
+      },
+      "ornaments": {
+        "to": "set-architecture-interiors-vernacular-architecture",
+        "why": "Ornaments from vernacular houses."
+      },
+      "photos": {
+        "to": "warm",
+        "why": "Warm afternoon light."
+      },
+      "shapes": {
+        "to": "arch",
+        "why": "Arched picture frames like doorways."
+      },
+      "texture": {
+        "to": "concrete",
+        "why": "A rough plaster feel."
+      }
+    },
+    "cutaway-diorama": {
+      "charts": {
+        "to": "rounded-bars",
+        "why": "Soft rounded bars like the render."
+      },
+      "fonts": {
+        "to": "quicksand-source-sans-3",
+        "why": "A friendly rounded geometric sans."
+      },
+      "icons": {
+        "to": "ph-duotone",
+        "why": "Two-tone icons with a little depth."
+      },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "balanced",
+          "gallery",
+          "airy-centred"
+        ],
+        "why": "One centred block with space around it."
+      },
+      "lines": {
+        "to": "regular",
+        "why": "Plain soft lines."
+      },
+      "motion": {
+        "to": "smooth-zoom",
+        "why": "A gentle zoom onto the block."
+      },
+      "ornaments": {
+        "to": "templates-digital-internet-vector-3d",
+        "why": "Soft 3D pieces."
+      },
+      "photos": {
+        "to": "bright",
+        "why": "Bright, clean renders."
+      },
+      "shapes": {
+        "to": "soft-large",
+        "why": "Large soft corners."
+      },
+      "texture": {
+        "to": "none",
+        "why": "A plain soft backdrop."
+      }
     }
   }
 }

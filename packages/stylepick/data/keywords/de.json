@@ -189,6 +189,25 @@
       ],
       "extra": []
     },
+    "academic-paper": {
+      "tr": [
+        "zentrierter Titelblock",
+        "Kurzfassung",
+        "nummerierte Abschnitte",
+        "Blocksatz in zwei Spalten",
+        "klassische Buchserife",
+        "nummerierte abgesetzte Gleichungen",
+        "Bildunterschriften",
+        "Tabellen mit drei Linien",
+        "Diagramme mit feinen Linien",
+        "Zitate in eckigen Klammern",
+        "Literaturverzeichnis",
+        "Tagungsband",
+        "Preprint-Layout",
+        "mathematischer Schriftsatz"
+      ],
+      "extra": []
+    },
     "acheik-weave": {
       "tr": [
         "burmesische Acheik-Weberei",
@@ -3086,6 +3105,25 @@
       ],
       "extra": []
     },
+    "cutaway-diorama": {
+      "tr": [
+        "Querschnittsblock",
+        "Bodenschichten",
+        "unterirdische Rohre",
+        "Miniaturszene auf dem Block",
+        "ausgeschnittene Bodenplatte",
+        "Dreiviertelansicht",
+        "Sockel",
+        "schwebender Block",
+        "weiches 3D-Rendering",
+        "kleine Miniaturwelt",
+        "matte Materialien",
+        "schlichter Hintergrund",
+        "über und unter dem Boden",
+        "Querschnittsillustration"
+      ],
+      "extra": []
+    },
     "cutout-animation": {
       "tr": [
         "Legetrick",
@@ -3646,6 +3684,25 @@
         "Blattgoldquadrate",
         "Rot Orange Gelb Blau und Grün",
         "rundliche Tonfiguren"
+      ],
+      "extra": []
+    },
+    "e-ink": {
+      "tr": [
+        "papierweißer Bildschirm",
+        "Graustufenanzeige",
+        "geringer Kontrast",
+        "sechzehn Graustufen",
+        "Nachbild",
+        "Aufblitzen beim Seitenwechsel",
+        "ohne Hintergrundbeleuchtung",
+        "matter Bildschirm",
+        "Lesegerät",
+        "anthrazitfarbener Text",
+        "geordnetes Dithering",
+        "ruhiges Leselayout",
+        "ohne Farbe",
+        "Schild aus digitalem Papier"
       ],
       "extra": []
     },
@@ -6324,6 +6381,25 @@
       ],
       "extra": []
     },
+    "kinetic-type": {
+      "tr": [
+        "bewegte Schrift",
+        "Buchstabenanimation",
+        "Wörter im Takt",
+        "Songtextvideo",
+        "Filmtitelsequenz",
+        "gedehnte Buchstaben",
+        "rotierende Wörter",
+        "riesige fette Grotesk",
+        "gestapelte Schrift",
+        "Wiederholung in Kontur und Fläche",
+        "Farbwechsel",
+        "Motion Graphics",
+        "animierter Text",
+        "Gestaltung nur aus Schrift"
+      ],
+      "extra": []
+    },
     "kintsugi": {
       "tr": [
         "Kintsugi",
@@ -6411,6 +6487,25 @@
         "abgenutzte mint- und cremefarbene Wände",
         "Kaffeehaus mit offener Front",
         "morgendliches Cafélicht"
+      ],
+      "extra": []
+    },
+    "korean-minimal": {
+      "tr": [
+        "Elfenbein und Hafertöne",
+        "warmes Graubeige",
+        "kleine weit gesperrte Schrift",
+        "Hangul-Grotesk",
+        "Fotos in weichem Tageslicht",
+        "Keramiktasse",
+        "Gipswand",
+        "Leinen",
+        "Café-Branding",
+        "Hautpflege-Branding",
+        "ruhiges Layout",
+        "gedämpftes Staubblau",
+        "angehobene Schwarztöne",
+        "breite freie Ränder"
       ],
       "extra": []
     },
@@ -8440,6 +8535,25 @@
       ],
       "extra": []
     },
+    "magic-circle": {
+      "tr": [
+        "esoterisches Diagramm",
+        "konzentrische Kreise",
+        "Sternpolygone",
+        "verschachtelte Dreiecke",
+        "Ring aus erfundenen Glyphen",
+        "Zirkel und Lineal",
+        "Mondsicheln",
+        "Umlaufbahnlinien",
+        "Sternbilder",
+        "antike Goldlinien",
+        "nachtvioletter Grund",
+        "Astrologiediagramm",
+        "Fantasy-Zauberbuch",
+        "symmetrisches Siegel"
+      ],
+      "extra": []
+    },
     "magic-realism": {
       "tr": [
         "magischer Realismus",
@@ -8603,6 +8717,25 @@
         "monumentale Holztore",
         "silberbraun verwitterte Eiche",
         "reliefgeschnitzte Torpfeiler"
+      ],
+      "extra": []
+    },
+    "marble-gold": {
+      "tr": [
+        "polierter weißer Marmor",
+        "graue Adern",
+        "gebürstetes Gold",
+        "dünne Goldlinien",
+        "Goldeinlage",
+        "luxuriöser Innenraum",
+        "Hotellobby",
+        "Marmorbad",
+        "Schmuckpräsentation",
+        "Parfümflakon",
+        "kontrastreiche Serifenschrift",
+        "weiche Spiegelungen",
+        "symmetrisches Layout",
+        "hell und kühl"
       ],
       "extra": []
     },
@@ -8815,6 +8948,24 @@
         "Panzerung mit Warnstreifen",
         "schablonierte Warnsymbole",
         "Robotersilhouette aus Untersicht"
+      ],
+      "extra": []
+    },
+    "mediterranean-terracotta": {
+      "tr": [
+        "Terrakottatöpfe",
+        "Tondachziegel",
+        "Terrakotta-Bodenfliesen",
+        "Kalkputz",
+        "Sand und Ocker",
+        "Olivenzweige",
+        "Zitronen",
+        "Rosmarin",
+        "meerblaue Fensterläden",
+        "Nachmittagssonne",
+        "scharfe Schatten",
+        "südeuropäischer Innenhof",
+        "rustikale Villa"
       ],
       "extra": []
     },
@@ -9179,6 +9330,25 @@
         "Stein und Glas",
         "Materialbeziehungen",
         "japanische Skulptur der 1960er"
+      ],
+      "extra": []
+    },
+    "monochrome-ui": {
+      "tr": [
+        "Schwarz Weiß und Grau",
+        "ohne Akzentfarbe",
+        "1px-Haarlinien",
+        "strenges Raster",
+        "invertierte Flächen",
+        "eckige Bedienelemente",
+        "umrandete Schaltflächen",
+        "Schwarz-Weiß-Fotos",
+        "schraffierte Diagramme",
+        "Neo-Grotesk",
+        "hoher Kontrast",
+        "farblose Benutzeroberfläche",
+        "Dunkel- und Hellmodus",
+        "minimalistisches Dashboard"
       ],
       "extra": []
     },
@@ -14734,6 +14904,25 @@
       ],
       "extra": []
     },
+    "soft-utility-ui": {
+      "tr": [
+        "weiße gerundete Karten",
+        "hellgraue Arbeitsfläche",
+        "große fette Zahlen",
+        "Fortschrittsringe",
+        "pillenförmige Schaltflächen",
+        "gefüllte Symbole in Kreisen",
+        "Tableiste",
+        "Bildschirme von Mobilapps",
+        "Alltagsapp",
+        "Fitnessapp",
+        "Banking-App",
+        "Gewohnheitstracker",
+        "freundliche geometrische Grotesk",
+        "große Tippflächen"
+      ],
+      "extra": []
+    },
     "solarpunk": {
       "tr": [
         "Solarpunk",
@@ -15571,6 +15760,25 @@
       ],
       "extra": []
     },
+    "terminal-session": {
+      "tr": [
+        "Festbreitenschrift",
+        "Shell-Prompt",
+        "blinkender Blockcursor",
+        "Befehlsausgabe",
+        "Felder aus Rahmenzeichen",
+        "Grün und Bernstein",
+        "dunkles Fenster",
+        "Tippeffekt",
+        "Fortschrittsbalken aus Blöcken",
+        "Statuszeile",
+        "Entwicklerdokumentation",
+        "Schritt-für-Schritt-Codeerklärung",
+        "Text mit 80 Spalten",
+        "Signalfarben"
+      ],
+      "extra": []
+    },
     "terrazzo": {
       "tr": [
         "Terrazzo",
@@ -15765,6 +15973,25 @@
         "gestochene Landschaftsvignetten",
         "Hirten- und Dorfszenen",
         "einfarbiger Textildruck"
+      ],
+      "extra": []
+    },
+    "tokyo-night-street": {
+      "tr": [
+        "verregnete Nachtstraße",
+        "Spiegelungen im nassen Asphalt",
+        "senkrechte Reklameleuchtkästen",
+        "rote Papierlaternen",
+        "Leuchten von Verkaufsautomaten",
+        "Barvorhänge",
+        "Freileitungen",
+        "enge Gasse",
+        "Izakaya",
+        "tiefblaue Schatten",
+        "cyan- und bernsteinfarbenes Licht",
+        "Bokeh",
+        "Nachtfotografie",
+        "japanische Stadt bei Nacht"
       ],
       "extra": []
     },
@@ -16254,6 +16481,25 @@
         "LucasArts",
         "Sierra On-Line",
         "Monkey Island 2"
+      ],
+      "extra": []
+    },
+    "vhs": {
+      "tr": [
+        "Videokassette",
+        "Spurstörungen",
+        "Farbbluten",
+        "Chromaverschiebung",
+        "Abtastzeilen",
+        "angehobene Schwarztöne",
+        "warme ausgewaschene Farben",
+        "4:3-Bildformat",
+        "Handkameraaufnahmen",
+        "Bildschirmanzeige",
+        "Wiedergabesymbol",
+        "Heimvideo der 1990er",
+        "Bandzittern",
+        "Analogvideo"
       ],
       "extra": []
     },

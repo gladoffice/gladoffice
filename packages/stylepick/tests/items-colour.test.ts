@@ -119,6 +119,8 @@ describe('dark sets with colour', () => {
       'data/styles.json',
     ))
       if (s.temperament.luminance <= -1) designed.add(`from-style:${s.id}`)
+    // hand-tuned: the definition's dark look is a black ground (stylepick.md 4.2, Colour)
+    designed.add('from-style:monochrome-ui')
     const grey = (hex: string) => hexToOklch(hex)[0] < 0.28 && hexToOklch(hex)[1] <= 0.021
     expect(
       all.filter((o) => !designed.has(o.id) && grey(o.values.dark.ground)).map((o) => o.id),

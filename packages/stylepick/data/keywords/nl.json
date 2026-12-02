@@ -189,6 +189,25 @@
       ],
       "extra": []
     },
+    "academic-paper": {
+      "tr": [
+        "gecentreerd titelblok",
+        "samenvattende alinea",
+        "genummerde paragrafen",
+        "uitgevulde tekst in twee kolommen",
+        "klassieke boekletter met schreven",
+        "genummerde formules op aparte regels",
+        "bijschriften bij figuren",
+        "tabellen met drie lijnen",
+        "grafieken met dunne lijnen",
+        "bronverwijzingen tussen haken",
+        "literatuurlijst",
+        "congresbundel",
+        "opmaak voor preprints",
+        "wiskundig zetwerk"
+      ],
+      "extra": []
+    },
     "acheik-weave": {
       "tr": [
         "Birmaans acheikweefsel",
@@ -3084,6 +3103,25 @@
       ],
       "extra": []
     },
+    "cutaway-diorama": {
+      "tr": [
+        "blok in doorsnede",
+        "bodemlagen",
+        "ondergrondse leidingen",
+        "miniatuurscène bovenop",
+        "uitgesneden grondplaat",
+        "driekwartaanzicht",
+        "dunne sokkel",
+        "zwevend blok",
+        "zachte 3D-weergave",
+        "miniatuurwereld",
+        "matte materialen",
+        "effen achtergrond",
+        "boven- en ondergronds",
+        "doorsnede-illustratie"
+      ],
+      "extra": []
+    },
     "cutout-animation": {
       "tr": [
         "knipselanimatie",
@@ -3644,6 +3682,25 @@
         "bladgoudvierkantjes",
         "rood oranje geel blauw en groen",
         "kleifiguren met ronde lijven"
+      ],
+      "extra": []
+    },
+    "e-ink": {
+      "tr": [
+        "papierwit scherm",
+        "weergave in grijstinten",
+        "laag contrast",
+        "zestien grijsniveaus",
+        "nabeelden",
+        "flits bij paginavernieuwing",
+        "geen achtergrondverlichting",
+        "mat scherm",
+        "leesapparaat",
+        "antracietkleurige tekst",
+        "geordende dithering",
+        "rustige leesopmaak",
+        "geen kleur",
+        "informatie op elektronisch papier"
       ],
       "extra": []
     },
@@ -6317,6 +6374,25 @@
       ],
       "extra": []
     },
+    "kinetic-type": {
+      "tr": [
+        "bewegende letters",
+        "animatie letter voor letter",
+        "woorden op de maat",
+        "songtekstvideo",
+        "titelsequentie",
+        "uitrekkende letters",
+        "draaiende woorden",
+        "enorme vette schreefloze letters",
+        "gestapelde tekst",
+        "herhaling van contour en vulling",
+        "kleurwissels",
+        "motion graphics",
+        "tekstanimatie",
+        "ontwerp met alleen letters"
+      ],
+      "extra": []
+    },
     "kintsugi": {
       "tr": [
         "kintsugi",
@@ -6404,6 +6480,25 @@
         "versleten mint- en crèmekleurige muren",
         "koffiehuis met open voorzijde",
         "ochtendlicht in een café"
+      ],
+      "extra": []
+    },
+    "korean-minimal": {
+      "tr": [
+        "ivoor en haverkleur",
+        "warm greige",
+        "kleine letters met ruime spatiëring",
+        "schreefloos Hangeul",
+        "foto’s in zacht daglicht",
+        "keramische kop",
+        "gepleisterde muur",
+        "linnen",
+        "visuele identiteit voor cafés",
+        "identiteit voor huidverzorgingsmerken",
+        "rustige lay-out",
+        "gedempt stofblauw",
+        "opgelichte zwarttinten",
+        "brede lege marges"
       ],
       "extra": []
     },
@@ -8429,6 +8524,25 @@
       ],
       "extra": []
     },
+    "magic-circle": {
+      "tr": [
+        "esoterisch diagram",
+        "concentrische cirkels",
+        "stervormige veelhoeken",
+        "geneste driehoeken",
+        "ring met verzonnen tekens",
+        "passer en liniaal",
+        "maansikkels",
+        "baanlijnen",
+        "sterrenbeelden",
+        "antiekgouden lijnen",
+        "nachtviolette achtergrond",
+        "astrologische kaart",
+        "fantasyspreukenboek",
+        "symmetrisch zegel"
+      ],
+      "extra": []
+    },
     "magic-realism": {
       "tr": [
         "magisch realisme",
@@ -8592,6 +8706,25 @@
         "monumentale houten poorten",
         "zilverbruin verweerd eikenhout",
         "poortpijlers met reliëfsnijwerk"
+      ],
+      "extra": []
+    },
+    "marble-gold": {
+      "tr": [
+        "gepolijst wit marmer",
+        "grijze aderen",
+        "geborsteld goud",
+        "dunne gouden lijnen",
+        "gouden inleg",
+        "luxe-interieur",
+        "hotellobby",
+        "marmeren badkamer",
+        "sieradenpresentatie",
+        "parfumflesje",
+        "schreefletter met hoog contrast",
+        "zachte reflecties",
+        "symmetrische indeling",
+        "helder en koel"
       ],
       "extra": []
     },
@@ -8804,6 +8937,24 @@
         "pantser met waarschuwingsstrepen",
         "gesjabloneerde waarschuwingssymbolen",
         "robotsilhouet vanuit laag standpunt"
+      ],
+      "extra": []
+    },
+    "mediterranean-terracotta": {
+      "tr": [
+        "terracotta potten",
+        "gebakken dakpannen",
+        "terracotta vloertegels",
+        "kalkpleister",
+        "zandkleur en oker",
+        "olijftakken",
+        "citroenen",
+        "rozemarijn",
+        "zeeblauwe luiken",
+        "middagzon",
+        "scherpe schaduwen",
+        "Zuid-Europese binnenplaats",
+        "rustieke villa"
       ],
       "extra": []
     },
@@ -9168,6 +9319,25 @@
         "steen en glas",
         "materiaalrelaties",
         "Japanse sculptuur uit de jaren 1960"
+      ],
+      "extra": []
+    },
+    "monochrome-ui": {
+      "tr": [
+        "zwart wit en grijs",
+        "geen accentkleur",
+        "haarlijnen van 1px",
+        "strak raster",
+        "geïnverteerde vlakken",
+        "vierkante bedieningselementen",
+        "knoppen met contour",
+        "zwart-witfoto’s",
+        "gearceerde grafieken",
+        "neogrotesk lettertype",
+        "hoog contrast",
+        "kleurloze interface",
+        "lichte en donkere modus",
+        "minimalistisch dashboard"
       ],
       "extra": []
     },
@@ -14723,6 +14893,25 @@
       ],
       "extra": []
     },
+    "soft-utility-ui": {
+      "tr": [
+        "witte afgeronde kaarten",
+        "lichtgrijs canvas",
+        "grote vette cijfers",
+        "voortgangsringen",
+        "capsuleknoppen",
+        "gevulde pictogrammen in cirkels",
+        "tabbladbalk",
+        "mobiele appschermen",
+        "alledaagse app",
+        "fitnessapp",
+        "bankapp",
+        "gewoontetracker",
+        "vriendelijke geometrische sans",
+        "grote aanraakdoelen"
+      ],
+      "extra": []
+    },
     "solarpunk": {
       "tr": [
         "solarpunk",
@@ -15560,6 +15749,25 @@
       ],
       "extra": []
     },
+    "terminal-session": {
+      "tr": [
+        "monospacetekst",
+        "shellprompt",
+        "knipperende blokcursor",
+        "opdrachtuitvoer",
+        "panelen met lijntekens",
+        "groen en amber",
+        "donker venster",
+        "type-effect",
+        "voortgangsbalk uit blokken",
+        "statusregel",
+        "ontwikkelaarsdocumentatie",
+        "uitleg van code",
+        "tekst van 80 kolommen",
+        "signaalkleuren"
+      ],
+      "extra": []
+    },
     "terrazzo": {
       "tr": [
         "terrazzo",
@@ -15754,6 +15962,25 @@
         "gegraveerde landschapsvignetten",
         "herders- en dorpstaferelen",
         "eenkleurige textieldruk"
+      ],
+      "extra": []
+    },
+    "tokyo-night-street": {
+      "tr": [
+        "regenachtige nachtstraat",
+        "reflecties in nat asfalt",
+        "verticale lichtbakken",
+        "rode papieren lantaarns",
+        "gloed van automaten",
+        "gordijnen voor bars",
+        "bovengrondse kabels",
+        "smalle steeg",
+        "izakaya",
+        "diepblauwe schaduwen",
+        "cyaan en amberkleurig licht",
+        "bokeh",
+        "nachtfotografie",
+        "Japanse stad bij nacht"
       ],
       "extra": []
     },
@@ -16243,6 +16470,25 @@
         "LucasArts",
         "Sierra On-Line",
         "Monkey Island 2"
+      ],
+      "extra": []
+    },
+    "vhs": {
+      "tr": [
+        "videoband",
+        "trackingruis",
+        "uitlopende kleuren",
+        "kleurkanaalverschuiving",
+        "scanlijnen",
+        "opgelichte zwarttinten",
+        "warme vervaagde kleuren",
+        "4:3-kader",
+        "opnamen uit de hand",
+        "scherminformatie",
+        "afspeelsymbool",
+        "thuisvideo uit de jaren 1990",
+        "beeldtrilling van videoband",
+        "analoge video"
       ],
       "extra": []
     },

@@ -189,6 +189,25 @@
       ],
       "extra": []
     },
+    "academic-paper": {
+      "tr": [
+        "vystředěný titulní blok",
+        "odstavec abstraktu",
+        "číslované oddíly",
+        "dva sloupce zarovnané do bloku",
+        "klasická knižní antikva",
+        "číslované vystředěné rovnice",
+        "popisky obrázků",
+        "tabulky se třemi linkami",
+        "grafy s tenkými čarami",
+        "citace v hranatých závorkách",
+        "seznam literatury",
+        "konferenční sborník",
+        "sazba preprintu",
+        "matematická sazba"
+      ],
+      "extra": []
+    },
     "acheik-weave": {
       "tr": [
         "barmská tkanina acheik",
@@ -3086,6 +3105,25 @@
       ],
       "extra": []
     },
+    "cutaway-diorama": {
+      "tr": [
+        "blok v průřezu",
+        "vrstvy půdy",
+        "podzemní potrubí",
+        "miniaturní scéna nahoře",
+        "vyříznutý blok zeminy",
+        "tříčtvrteční pohled",
+        "podstavec",
+        "vznášející se blok",
+        "měkký 3D render",
+        "miniaturní svět",
+        "matné materiály",
+        "jednoduchý podklad",
+        "nad zemí i pod zemí",
+        "ilustrace v průřezu"
+      ],
+      "extra": []
+    },
     "cutout-animation": {
       "tr": [
         "plošková animace",
@@ -3648,6 +3686,25 @@
         "čtverečky plátkového zlata",
         "červená oranžová žlutá modrá zelená",
         "hliněné figurky s oblým tělem"
+      ],
+      "extra": []
+    },
+    "e-ink": {
+      "tr": [
+        "displej v bílé barvě papíru",
+        "displej ve stupních šedi",
+        "nízký kontrast",
+        "šestnáct stupňů šedi",
+        "zbytkový obraz",
+        "záblesk při překreslení stránky",
+        "bez podsvícení",
+        "matný displej",
+        "elektronická čtečka",
+        "antracitový text",
+        "uspořádaný dithering",
+        "klidná sazba pro čtení",
+        "bez barev",
+        "vývěska na elektronickém papíru"
       ],
       "extra": []
     },
@@ -6325,6 +6382,25 @@
       ],
       "extra": []
     },
+    "kinetic-type": {
+      "tr": [
+        "písmo v pohybu",
+        "animace písmeno po písmenu",
+        "slova v rytmu",
+        "video s textem písně",
+        "titulková sekvence",
+        "protahování písmen",
+        "otáčení slov",
+        "obří tučné bezpatkové písmo",
+        "naskládané řádky",
+        "opakované obrysy a výplně",
+        "střídání barev",
+        "pohyblivá grafika",
+        "animace textu",
+        "design pouze z písma"
+      ],
+      "extra": []
+    },
     "kintsugi": {
       "tr": [
         "kincugi",
@@ -6412,6 +6488,25 @@
         "ošoupané mátově krémové stěny",
         "kavárna s otevřeným průčelím",
         "ranní světlo v kavárně"
+      ],
+      "extra": []
+    },
+    "korean-minimal": {
+      "tr": [
+        "slonovinová a ovesná",
+        "teplá šedobéžová",
+        "drobné písmo s prostrkáním",
+        "bezpatkové korejské písmo",
+        "fotky v měkkém denním světle",
+        "keramický šálek",
+        "omítnutá stěna",
+        "lněná látka",
+        "identita kavárny",
+        "identita pleťové kosmetiky",
+        "klidná kompozice",
+        "tlumená zaprášená modř",
+        "zesvětlené černé tóny",
+        "široké prázdné okraje"
       ],
       "extra": []
     },
@@ -8437,6 +8532,25 @@
       ],
       "extra": []
     },
+    "magic-circle": {
+      "tr": [
+        "esoterický diagram",
+        "soustředné kruhy",
+        "hvězdicové mnohoúhelníky",
+        "vnořené trojúhelníky",
+        "věnec vymyšlených znaků",
+        "kružítko a pravítko",
+        "srpky měsíce",
+        "čáry oběžných drah",
+        "souhvězdí",
+        "linky v barvě starého zlata",
+        "noční fialový podklad",
+        "astrologická mapa",
+        "fantasy kniha kouzel",
+        "souměrná pečeť"
+      ],
+      "extra": []
+    },
     "magic-realism": {
       "tr": [
         "magický realismus",
@@ -8600,6 +8714,25 @@
         "monumentální dřevěné brány",
         "zvětralý stříbrohnědý dub",
         "reliéfně vyřezávané pilíře bran"
+      ],
+      "extra": []
+    },
+    "marble-gold": {
+      "tr": [
+        "leštěný bílý mramor",
+        "šedé žilky",
+        "broušené zlato",
+        "tenké zlaté linky",
+        "zlatá intarzie",
+        "luxusní interiér",
+        "hotelová vstupní hala",
+        "mramorová koupelna",
+        "vitrína se šperky",
+        "flakon parfému",
+        "kontrastní antikva",
+        "jemné odlesky",
+        "symetrická sazba",
+        "jasné chladné světlo"
       ],
       "extra": []
     },
@@ -8812,6 +8945,24 @@
         "pancíř s výstražnými pruhy",
         "výstražné symboly přes šablonu",
         "silueta robota z podhledu"
+      ],
+      "extra": []
+    },
+    "mediterranean-terracotta": {
+      "tr": [
+        "terakotové nádoby",
+        "hliněné střešní tašky",
+        "terakotové podlahové dlaždice",
+        "vápenná omítka",
+        "písková a okrová",
+        "olivové větvičky",
+        "citrony",
+        "rozmarýn",
+        "okenice v mořské modři",
+        "odpolední slunce",
+        "ostré stíny",
+        "jihoevropský dvůr",
+        "rustikální vila"
       ],
       "extra": []
     },
@@ -9176,6 +9327,25 @@
         "kámen a sklo",
         "vztahy mezi materiály",
         "japonské sochařství 60. let"
+      ],
+      "extra": []
+    },
+    "monochrome-ui": {
+      "tr": [
+        "černá bílá a šedá",
+        "bez akcentní barvy",
+        "vlasové linky 1px",
+        "přísná mřížka",
+        "inverzní bloky",
+        "hranaté ovládací prvky",
+        "obrysová tlačítka",
+        "černobílé fotografie",
+        "šrafované grafy",
+        "neogrotesk",
+        "vysoký kontrast",
+        "bezbarvé rozhraní",
+        "tmavý a světlý režim",
+        "minimalistický přehledový panel"
       ],
       "extra": []
     },
@@ -14731,6 +14901,25 @@
       ],
       "extra": []
     },
+    "soft-utility-ui": {
+      "tr": [
+        "bílé zaoblené karty",
+        "světle šedá plocha",
+        "velká tučná čísla",
+        "kruhové ukazatele průběhu",
+        "oválná tlačítka",
+        "plné ikony v kruzích",
+        "lišta záložek",
+        "obrazovky mobilní aplikace",
+        "aplikace pro denní úkoly",
+        "fitness aplikace",
+        "bankovní aplikace",
+        "sledování návyků",
+        "přívětivé geometrické bezpatkové písmo",
+        "velké dotykové plochy"
+      ],
+      "extra": []
+    },
     "solarpunk": {
       "tr": [
         "solarpunk",
@@ -15568,6 +15757,25 @@
       ],
       "extra": []
     },
+    "terminal-session": {
+      "tr": [
+        "neproporcionální text",
+        "výzva příkazového řádku",
+        "blikající blokový kurzor",
+        "výstup příkazu",
+        "panely z rámečkových znaků",
+        "zelená a jantarová",
+        "tmavé okno",
+        "efekt psaní",
+        "ukazatel průběhu z bloků",
+        "stavový řádek",
+        "dokumentace pro vývojáře",
+        "výklad kódu krok za krokem",
+        "text na 80 sloupců",
+        "signální barvy"
+      ],
+      "extra": []
+    },
     "terrazzo": {
       "tr": [
         "teraco",
@@ -15762,6 +15970,25 @@
         "ryté krajinné viněty",
         "výjevy s pastýři a vesnicemi",
         "jednobarevný textilní tisk"
+      ],
+      "extra": []
+    },
+    "tokyo-night-street": {
+      "tr": [
+        "deštivá noční ulice",
+        "odrazy na mokrém asfaltu",
+        "svislé světelné tabule",
+        "červené papírové lampiony",
+        "světlo prodejních automatů",
+        "závěsy u barů",
+        "dráty nad ulicí",
+        "úzká ulička",
+        "izakaja",
+        "hluboké modré stíny",
+        "azurové a jantarové světlo",
+        "bokeh",
+        "noční fotografie",
+        "japonské město v noci"
       ],
       "extra": []
     },
@@ -16249,6 +16476,25 @@
         "LucasArts",
         "Sierra On-Line",
         "Monkey Island 2"
+      ],
+      "extra": []
+    },
+    "vhs": {
+      "tr": [
+        "videokazeta",
+        "šum synchronizace",
+        "rozpíjení barev",
+        "posun chrominance",
+        "řádky snímání",
+        "zesvětlené černé tóny",
+        "teplé vybledlé barvy",
+        "formát 4:3",
+        "záběry z ruky",
+        "údaje na obrazovce",
+        "symbol přehrávání",
+        "domácí video z 90. let",
+        "chvění pásky",
+        "analogové video"
       ],
       "extra": []
     },
