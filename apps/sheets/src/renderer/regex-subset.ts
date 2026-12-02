@@ -26,7 +26,7 @@ type Atom = 'none' | 'simple' | 'busy-group' | 'group'
 
 /** The pattern in the form both engines compile, or null when it is outside the subset or
  * too costly for a text of `textLength` characters. */
-export function safePattern(pattern: string, textLength: number): string | null {
+function safePattern(pattern: string, textLength: number): string | null {
   const chars = [...pattern]
   const length = textLength + 1
   let out = ''
