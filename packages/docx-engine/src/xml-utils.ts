@@ -120,9 +120,9 @@ export function serializeXNode(node: XNode): string {
   return inner === '' ? `<${name}${attrs}/>` : `<${name}${attrs}>${inner}</${name}>`
 }
 
-// Control characters outside \t \n \r are illegal in XML 1.0 even when escaped
+// Control characters outside \t \n \r, and U+FFFE / U+FFFF, are illegal in XML 1.0 even when escaped
 // eslint-disable-next-line no-control-regex
-const ILLEGAL_XML_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g
+const ILLEGAL_XML_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g
 
 export function escapeXmlText(text: string): string {
   return text
@@ -132,8 +132,13 @@ export function escapeXmlText(text: string): string {
     .replace(/>/g, '&gt;')
 }
 
+/** Tab, LF and CR as references: attribute-value normalisation turns raw ones into spaces. */
 export function escapeXmlAttr(text: string): string {
-  return escapeXmlText(text).replace(/"/g, '&quot;')
+  return escapeXmlText(text)
+    .replace(/"/g, '&quot;')
+    .replace(/\t/g, '&#9;')
+    .replace(/\n/g, '&#xA;')
+    .replace(/\r/g, '&#xD;')
 }
 
 /** Text contains complex-script characters (Arabic/Hebrew/Syriac/Thaana/NKo/Indic/Thai), i.e. the w:*Cs run properties apply */

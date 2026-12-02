@@ -42,6 +42,16 @@ rules those cases hold:
   - `editing a text box keeps its tracked insertions and deletions`
 - A numeric XML reference and text spelling the reference are distinct on open and save.
   - `typing beside a literal numeric character reference keeps its spelling`
+- A whole-paragraph revision's author, date and id are read as text (entity and
+  character references decoded) and escaped once on save. When the paragraph is
+  rewritten, its mark keeps the revision id and each run wrapper takes a fresh id
+  above every w:id in the part, so no two revisions share an id.
+  - `a whole-paragraph revision author with references is escaped once on save`
+  - `a rewritten whole-paragraph revision gives its runs ids apart from the paragraph mark`
+- An attribute value keeps its tab, line feed and carriage return: they are written as
+  character references (a parser turns raw ones into spaces). U+FFFE and U+FFFF, which
+  are not XML characters, are dropped.
+  - `escapeXmlAttr writes tab, line feed and carriage return as character references`
 - The corpus types in the first paragraph with text, including a paragraph marked
   for deletion. It checks live and deleted text separately so a typed marker must
   reopen in its original revision state. Its drawing count excludes empty VML picture

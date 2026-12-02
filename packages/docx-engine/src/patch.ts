@@ -790,6 +790,11 @@ export async function saveDocx(
     allocateHyperlinkRel,
     allocateBookmarkId: nextBookmarkIdAllocator(documentXml),
   }
+  // run wrappers of a rewritten whole-paragraph revision, clear of every w:id in the part
+  let revisionIdSeq = 0
+  for (const m of documentXml.matchAll(/\bw:id="(\d{1,9})"/g))
+    revisionIdSeq = Math.max(revisionIdSeq, Number(m[1]))
+  const nextRevisionId = (): string => String(++revisionIdSeq)
 
   const newMedia: Array<{ path: string; base64: string }> = []
   const usedExtensions = new Set<string>()
@@ -1595,7 +1600,7 @@ export async function saveDocx(
       // a paragraph is written Word's way (runs and paragraph mark marked);
       // other blocks keep the block-level wrapper
       xml =
-        paragraphRevisionXml(xml, revision) ??
+        paragraphRevisionXml(xml, revision, nextRevisionId) ??
         `<w:${revision.kind}${attrs}>${xml}</w:${revision.kind}>`
     }
     // Paragraph revisions belong inside the content control, on the paragraph's runs and mark.
