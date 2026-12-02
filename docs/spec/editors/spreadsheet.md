@@ -962,7 +962,8 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     recompressed), so the reader and the save planner see the same names. The open
     session, its saves and an unedited export carry the corrected names; nothing is
     refused. Where (`apps/sheets/src/web/part-case.ts`, task `partCase` in
-    `engine-tasks.ts`, called by `bridge.ts` before the open).
+    `part-case-task.ts`, served by `engine-tasks.ts` and by the CLI's office page,
+    called by `bridge.ts` before the open).
   - Acceptance: the bridge test
     `a workbook with mis-cased part names opens, saves an edit and reopens`, the unit
     tests `a mis-cased worksheet part alone is renamed to its relationship's spelling`

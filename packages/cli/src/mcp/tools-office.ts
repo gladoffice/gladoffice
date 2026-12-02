@@ -135,7 +135,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'create',
     images: true,
     description:
-      'Create a .pptx in one call from ops on a blank one-slide deck, or from a deck spec (pages of px-positioned text, shapes, images, charts, tables on a 1280x720 canvas; guide slides spec). This is the path for a short deck (up to about 5 slides) and whenever the user gives concrete content and no design brief: write the ops or the spec directly, then slides_audit for the geometry (or audit=true here). The staged deck_start / deck_page / deck_build flow is for longer or design-sensitive presentations a person will present. Give exactly one of ops or spec.',
+      'Create a .pptx in one call from ops on a blank one-slide deck, or from a deck spec (pages of px-positioned text, shapes, images, charts, tables on a 1280x720 canvas; guide slides spec). Use it for a short deck (up to about 5 slides) or concrete content without a design brief: write the ops or the spec, then slides_audit for the geometry (or audit=true here). The staged deck_start / deck_page / deck_build flow is for longer or design-sensitive decks a person will present. Give exactly one of ops or spec.',
     fixed: ['--type', 'pptx'],
     options: [
       {
@@ -281,7 +281,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encryption and title/author/producer; read locally. Pages 1-20 by default, the result says how to get the rest: page or range narrows, full reads all. fields: the form fields of the pages read, for pdf_apply; empty_reason: why a page has no text (form, scan, blank).',
+      'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encryption and title/author/producer. Pages 1-20 by default, the result says how to get the rest: page or range narrows, full reads all. fields: the form fields of the pages read, for pdf_apply; empty_reason: why a page has no text (form, scan, blank).',
     positionals: [{ key: 'file', description: 'path of the .pdf' }],
     options: [{ key: 'page', min: 1 }, 'range', 'password', 'full', 'max-chars'],
   },

@@ -23,6 +23,7 @@ export type {
 } from './host/catalog-types'
 export type { SearchResources } from './search/templateSearch'
 export { parseGladOfficeFile, serializeDoc } from './export/gladoffice-file'
+export { PLATE_SHAPES } from './export/glad-names'
 export { normalizeText, resolveStyle, styleRange, textParagraphs } from './text/runs'
 export {
   createDocument,

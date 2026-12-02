@@ -22,7 +22,7 @@ export const designCommand: CommandDef = {
     {
       name: 'masters',
       description:
-        "read: a deck's slide master and layouts (page 0 the master, then the layouts, with their placeholders and slides) instead of its pages; edit them with the masters ops",
+        "read: a deck's slide master (page 0) and layouts, with placeholders and slides, not its pages; edit them with the masters ops",
     },
     {
       name: 'overlay',

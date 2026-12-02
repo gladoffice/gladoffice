@@ -476,6 +476,7 @@ it, is refused. The list is `APP_FIELDS` (`packages/artboard/src/export/glad-sch
 | page | `custom` | what the user set by hand, which a visual style leaves |
 | element | `role`, `section` | what the element is for, which keeps content when a template or a style is applied; `section` names a web page's band ([docs/spec/template-semantics.md](../spec/template-semantics.md)). The website text roles include `tag`, `author`, `lead` and `legal`; the band kinds include `intro`, `posts`, `article` and `newsletter` |
 | element | `deco`, `ornamentKind` | what a decoration is for a visual style |
+| element | `plateCorners` | a button's or badge's plate as its template drew it: `{shapeId, adj?}` with `shapeId` `rect`, `rounded-rect` or `pill` and `adj` 0–50000, which a visual style without its own corners gives back ([docs/spec/stylepick.md](../spec/stylepick.md), 5.8.5) |
 | element | `custom` | what the user set by hand, which a visual style leaves |
 | element | `picture`, `pictureOrigin`, `slot` | a picture's library name, the template picture it was made with, and an empty frame left for the user's material (images) |
 | element | `generated` | how GladOffice made a picture it can make again: an icon or a QR code (images) |

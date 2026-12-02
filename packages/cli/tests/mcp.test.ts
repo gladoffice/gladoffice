@@ -557,6 +557,9 @@ describe('mcp server', () => {
     // parameters (convert, docs_apply, slides_apply, design_write) put the list 178 bytes over
     // 79 KiB at 81,074; their texts are already a few words and dropping them would leave an
     // agent guessing the value format.
+    // design read's --masters put the list one byte over at 81,921 on; with the masters,
+    // design_read, design_create, create_pptx and pdf_read texts trimmed: 77,406 off, 81,740
+    // on (2026-12-02).
     expect(bytes).toBeLessThanOrEqual(80 * 1024)
     expect(with3d).toBeLessThanOrEqual(80 * 1024)
     expect(bytes).toBeLessThan(with3d)

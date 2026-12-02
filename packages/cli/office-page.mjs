@@ -62,8 +62,8 @@ const GIT_FORMAT = /^\.\/(gladdoc|gladsheet)-format$/
 /**
  * What Sheets runs in its engine worker besides the engine (apps/sheets/src/web/engine-tasks.ts):
  * the CSV open, the save plan and the Office compatibility repair. The page opens an xlsx and
- * exports its PDF, so its engine worker has only the hash its opening asks for
- * (docs/spec/conversions.md).
+ * exports its PDF, so its engine worker has only the tasks its opening asks for: the hash and
+ * the part-name repair (part-case-task.ts) (docs/spec/conversions.md).
  */
 const SHEETS_ENGINE_WORKER = /[\\/]sheets[\\/]src[\\/]web[\\/]engine\.worker\.ts$/
 
@@ -277,7 +277,7 @@ function bundle(entry, files, format) {
       )
       b.onLoad({ filter: /.*/, namespace: 'export-engine-tasks' }, (args) => ({
         contents:
-          "import { contentDigest } from '@gladoffice/platform/content-digest'\nexport const sheetsTasks = { digest: (_context, bytes) => contentDigest(bytes) }",
+          "import { contentDigest } from '@gladoffice/platform/content-digest'\nimport { partCaseTask } from './part-case-task'\nexport const sheetsTasks = { digest: (_context, bytes) => contentDigest(bytes), partCase: partCaseTask }",
         resolveDir: args.path,
         loader: 'js',
       }))
