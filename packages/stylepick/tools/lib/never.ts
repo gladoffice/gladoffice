@@ -3,30 +3,20 @@
  * Never lists (docs/spec/stylepick.md 4.5): what a style must never use, read from
  * `data/never.json`; whether an option breaks a list; the validator's checks.
  */
-import { existsSync } from 'node:fs'
-import { join } from 'node:path'
 import {
   NEVER_FLAGS,
   NEVER_HUES,
   NEVER_ITEMS,
   hueFamily,
-  type StyleNever,
 } from '@gladoffice/artboard/agent/style-never'
 import type { ColourValues } from '../../src/items/colour'
 import type { Item, ItemOption } from '../../src/items/types'
 import { readJson } from './data'
 import { loadItem } from './items'
+import { readNever, type StyleNever } from './never-list'
 import type { Issue } from './validate-design'
 
-export type { StyleNever }
-
-/** style id → its never list; a style without one is allowed everything */
-export function readNever(root: string): Record<string, StyleNever> {
-  const rel = 'data/never.json'
-  return existsSync(join(root, rel))
-    ? readJson<{ never: Record<string, StyleNever> }>(rel, root).never
-    : {}
-}
+export { readNever, type StyleNever }
 
 interface Shadowed {
   radius?: number

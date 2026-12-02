@@ -4,8 +4,8 @@
  * sentences in a data language (8.1, Final check): the flags, hues and largest corner, then each
  * item's options by their names in that language (English where a name is missing).
  */
-import { NEVER_ITEMS, type NeverItem } from '@gladoffice/artboard/agent/style-never'
 import type { DataLang } from '../../src/core/i18n'
+import { ITEMS as NEVER_ITEMS, type Item as NeverItem } from '../../src/items/types'
 import { complete } from '../../src/prompt'
 import { PROMPT_EN } from '../../src/prompt/strings'
 import { PROMPT_AR } from '../../src/prompt/strings-ar'
@@ -29,7 +29,7 @@ import { PROMPT_VI } from '../../src/prompt/strings-vi'
 import { PROMPT_ZH } from '../../src/prompt/strings-zh'
 import type { PromptStrings } from '../../src/prompt/style-prompt'
 import { ROOT, readJson } from '../lib/data'
-import { readNever, type StyleNever } from '../lib/never'
+import { readNever, type StyleNever } from '../lib/never-list'
 
 /** each data language's prompt strings (zh-TW is converted from zh after rendering) */
 const STRINGS: Record<DataLang, PromptStrings> = {

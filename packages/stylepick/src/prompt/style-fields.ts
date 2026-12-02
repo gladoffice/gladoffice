@@ -5,8 +5,8 @@
  * per tier, and a check list made from the data a prompt already states. Tool-agnostic: it names
  * no GladOffice tool.
  */
-import type { NeverFlag, NeverHue } from '@gladoffice/artboard/agent/style-never'
 import { contrast } from '../core/color'
+import type { NeverFlag, NeverHue } from '../items/types'
 import { AA, designTokens, type ColourToken, type Scheme } from '../tokens/tokens'
 import type { PromptStrings, StylePromptData } from './style-prompt'
 
