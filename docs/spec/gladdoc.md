@@ -213,12 +213,21 @@ Shared by `.gladdoc` and `.glad` (any ZIP whose first entry is a stored `mimetyp
   listing (the desktop app's `list_dir` gives it) or the unread `File` before the file is
   read, and a folder over a limit is refused with an `io-error` before it fills memory
   (retro review, 2026-12-02; acceptance `a folder over the package limits is refused before
-its files are read`).
+its files are read`). Folders count toward the 20,000 too (an empty one costs a listing),
+  and the desktop app's `list_dir` refuses a folder of more than 20,064 entries while it reads
+  it (`a_folder_with_more_entries_than_a_package_holds_is_refused_while_it_is_listed`). A
+  folder's `mimetype` file over 256 bytes names no package and is never read, on open and in
+  Save As (`a folder whose mimetype file is huge is not a package and is never read`).
 - `writePackageFolder(dir, files): Promise<{ written: string[]; removed: string[] }>`:
   writes the entries whose bytes differ from what is there, then removes files (and
   folders left empty) that are not entries, never a dot-file or dot-folder, nor a folder
   that still holds one at any depth (acceptance `a folder the document no longer uses keeps
-a subfolder that holds only dot-files`). **Line ends**
+a subfolder that holds only dot-files`). Every entry name is checked before anything is
+  written: one with an empty, `.`, `..` or dot-name part, or a `\`, is refused (`an entry
+name that leaves the folder or names a dot-file is refused before anything is written`),
+  and so is a file whose name is now a folder that holds a dot-file at any depth, which
+  stays (`a file that replaces a folder holding dot-files is refused, the dot-files kept`).
+  **Line ends**
   (2026-11-25, `keepLineEnds`; the CLI's folder writer uses it too): a text entry (`.gdt`,
   `.gst`, `.json`, `.txt`, `.xml`, `.rels`, `.tsv`, `mimetype`) that a checkout gave CRLF line
   ends and that differs from the new bytes only in them is not written; one that does change is

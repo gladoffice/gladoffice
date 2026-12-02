@@ -102,12 +102,15 @@ const tooLarge = (path: string) =>
 export async function readPackageFolder(dir: PackageDirectory): Promise<PackageFiles> {
   const files: PackageFiles = new Map()
   let total = 0
+  // folders count too: an empty one costs a listing
+  let seen = 0
   const fits = (size: number) =>
     size <= LIMITS.entry && total + size <= LIMITS.total && files.size < LIMITS.count
   const walk = async (folder: PackageDirectory, prefix: string) => {
     for (const entry of await folder.list()) {
       if (isDotName(entry.name)) continue
       const path = prefix + entry.name
+      if (++seen > LIMITS.count) throw tooLarge(path)
       if (entry.kind === 'directory') {
         await walk(await folder.directory(entry.name), `${path}/`)
         continue
@@ -172,6 +175,9 @@ export async function writePackageFolder(
   dir: PackageDirectory,
   files: PackageFiles,
 ): Promise<{ written: string[]; removed: string[]; entries: PackageFiles }> {
+  // every name is checked before anything changes: one that leaves the folder, or names a
+  // dot-file the package code never writes (`.git/config`), is refused
+  for (const path of files.keys()) if (!safeEntry(path)) throw unsafe(path)
   const written: string[] = []
   const removed: string[] = []
   const entries: PackageFiles = new Map()
@@ -190,6 +196,8 @@ export async function writePackageFolder(
     for (const [path, bytes] of own) {
       const name = path.slice(prefix.length)
       if (present.get(name) === 'directory') {
+        // a file now where a folder is: never at the cost of the dot-files kept in it
+        if (await holdsDotFiles(await folder.directory(name))) throw unsafe(path)
         await folder.remove(name)
         present.delete(name)
       }
@@ -245,6 +253,28 @@ export async function writePackageFolder(
   return { written, removed, entries }
 }
 
+/** A package entry's path: `/`-separated names, none empty, `.`, `..` or a dot-name. */
+const safeEntry = (path: string) =>
+  !path.includes('\\') && path.split('/').every((name) => name !== '' && !isDotName(name))
+
+const unsafe = (path: string) =>
+  new PlatformError(
+    `The document cannot be saved as a folder: ${path || 'an entry without a name'} cannot be written there.`,
+    'io-error',
+    'Save file',
+    { params: { detail: `${path}: not a file name inside the document folder` } },
+  )
+
+/** Whether a folder holds a dot-file or dot-folder anywhere below it. */
+async function holdsDotFiles(folder: PackageDirectory): Promise<boolean> {
+  for (const entry of await folder.list()) {
+    if (isDotName(entry.name)) return true
+    if (entry.kind === 'directory' && (await holdsDotFiles(await folder.directory(entry.name))))
+      return true
+  }
+  return false
+}
+
 /** entries a package keeps first, in this order and stored: `mimetype`, and the `.glad`
  * `kind`, which the shell reads without unzipping (docs/spec/editors/design.md) */
 const LEADING = ['mimetype', 'kind']
@@ -290,10 +320,14 @@ export function packageMimetype(files: PackageFiles): string | undefined {
 
 /** The media type the folder's `mimetype` file names, if it has one. */
 async function folderMimetype(dir: PackageDirectory): Promise<string | undefined> {
-  const entries = await dir.list()
-  if (!entries.some((entry) => entry.name === 'mimetype' && entry.kind === 'file')) return
+  const entry = (await dir.list()).find((e) => e.name === 'mimetype' && e.kind === 'file')
+  if (!entry) return
+  // a media type is a short line: a larger file is no package's, and is never read
+  if ((entry.size ?? (await dir.size?.('mimetype')) ?? 0) > MIMETYPE_MAX) return
   return new TextDecoder().decode(await dir.read('mimetype')).trim()
 }
+
+const MIMETYPE_MAX = 256
 
 const notAPackage = (name: string) =>
   new PlatformError(`${name} is not a GladOffice document folder.`, 'not-a-package', 'Save file', {

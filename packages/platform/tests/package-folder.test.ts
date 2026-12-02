@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync } from 'fflate'
 import {
   fsaDirectory,
+  openPackageFolder,
   packageMimetype,
   packPackage,
   prepareSaveFolder,
@@ -237,6 +238,64 @@ describe('package folders', () => {
     await many.write('mimetype', strToU8(DOC))
     for (let at = 0; at < 20_000; at++) many.entries.set(`f${at}`, new Uint8Array())
     await expect(readPackageFolder(many)).rejects.toMatchObject({ code: 'io-error' })
+
+    // empty folders count too: they cost a listing each
+    const folders = new MemoryDirectory()
+    await folders.write('mimetype', strToU8(DOC))
+    for (let at = 0; at < 20_000; at++) folders.entries.set(`d${at}`, new MemoryDirectory())
+    await expect(readPackageFolder(folders)).rejects.toMatchObject({ code: 'io-error' })
+  })
+
+  it('a folder whose mimetype file is huge is not a package and is never read', async () => {
+    const dir = new MemoryDirectory()
+    await dir.write('mimetype', strToU8(DOC))
+    const reads: string[] = []
+    const read = dir.read.bind(dir)
+    dir.read = async (name: string) => {
+      reads.push(name)
+      return read(name)
+    }
+    const list = dir.list.bind(dir)
+    dir.list = async () =>
+      (await list()).map((entry) =>
+        entry.name === 'mimetype' ? { ...entry, size: 2 * 1024 ** 3 } : entry,
+      )
+    await expect(openPackageFolder(dir, [DOC])).rejects.toMatchObject({ code: 'not-a-package' })
+    await expect(prepareSaveFolder(dir, 'report.gladdoc', DOC)).resolves.toBeDefined()
+    expect(reads).toEqual([])
+  })
+
+  it('an entry name that leaves the folder or names a dot-file is refused before anything is written', async () => {
+    for (const name of [
+      '../sibling.txt',
+      'media/../../x',
+      '/abs',
+      'a//b',
+      './x',
+      '.git/config',
+      'media/.keep',
+      'a\\b',
+      '',
+    ]) {
+      const dir = new MemoryDirectory()
+      await expect(
+        writePackageFolder(dir, files({ mimetype: DOC, 'document.gdt': 'x', [name]: 'bad' })),
+      ).rejects.toMatchObject({ code: 'io-error' })
+      expect(dir.log()).toEqual({ writes: [], removes: [] })
+    }
+  })
+
+  it('a file that replaces a folder holding dot-files is refused, the dot-files kept', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, files({ mimetype: DOC, 'media/cover.png/a.png': 'a' }))
+    const cover = await (await dir.directory('media')).directory('cover.png')
+    await cover.write('.keep', strToU8('mine'))
+    await expect(
+      writePackageFolder(dir, files({ mimetype: DOC, 'media/cover.png': 'png' })),
+    ).rejects.toMatchObject({ code: 'io-error' })
+    expect([
+      ...(await (await dir.directory('media')).directory('cover.png')).entries.keys(),
+    ]).toContain('.keep')
   })
 
   it('reads and writes through a File System Access directory handle', async () => {

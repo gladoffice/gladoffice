@@ -47,9 +47,19 @@ pub fn pick_folder() -> Result<Option<String>, String> {
 #[tauri::command]
 pub fn list_dir(grants: State<'_, Grants>, path: String) -> Result<Vec<Entry>, String> {
     grants.check_folder(&path)?;
-    let read = std::fs::read_dir(&path).map_err(|error| format!("Cannot list {path}: {error}"))?;
+    // room for the dot-files a folder keeps beside a full package (`.git`, `.keep`)
+    entries_of(&path, crate::git_folder::MAX_ENTRIES + 64)
+}
+
+/// A folder's files and folders, refused past `limit` while it is read: a package holds at
+/// most that many, and a folder of millions is never collected (docs/spec/gladdoc.md).
+fn entries_of(path: &str, limit: usize) -> Result<Vec<Entry>, String> {
+    let read = std::fs::read_dir(path).map_err(|error| format!("Cannot list {path}: {error}"))?;
     let mut entries = Vec::new();
     for entry in read.flatten() {
+        if entries.len() >= limit {
+            return Err(format!("{path} holds more entries than a document folder may."));
+        }
         let Ok(name) = entry.file_name().into_string() else { continue };
         let (kind, size) = match entry.file_type() {
             Ok(kind) if kind.is_dir() => ("directory", None),
@@ -83,4 +93,24 @@ pub fn remove_path(grants: State<'_, Grants>, path: String) -> Result<(), String
         std::fs::remove_file(&path)
     }
     .map_err(|error| format!("Cannot remove {path}: {error}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_folder_with_more_entries_than_a_package_holds_is_refused_while_it_is_listed() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-list-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("media")).unwrap();
+        for name in ["mimetype", "a.gdt", "b.gdt"] {
+            std::fs::write(dir.join(name), b"x").unwrap();
+        }
+        let path = dir.to_string_lossy().into_owned();
+        let listed = entries_of(&path, 4).unwrap();
+        assert_eq!(listed.len(), 4);
+        assert!(listed.iter().any(|entry| entry.name == "a.gdt" && entry.size == Some(1)));
+        assert!(entries_of(&path, 3).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }
