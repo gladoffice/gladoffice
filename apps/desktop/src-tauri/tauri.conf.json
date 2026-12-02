@@ -198,7 +198,7 @@
         "ext": ["glad"],
         "name": "GladOffice document",
         "mimeType": "application/vnd.gladoffice.design+zip",
-        "contentTypes": ["com.gladoffice.glad"],
+        "contentTypes": ["com.gladoffice.glad", "com.gladoffice.glad.zip"],
         "role": "Editor",
         "rank": "Owner"
       },
@@ -206,7 +206,7 @@
         "ext": ["gladdoc"],
         "name": "GladOffice text document",
         "mimeType": "application/vnd.gladoffice.document+zip",
-        "contentTypes": ["com.gladoffice.gladdoc"],
+        "contentTypes": ["com.gladoffice.gladdoc", "com.gladoffice.gladdoc.zip"],
         "role": "Editor",
         "rank": "Owner"
       },
@@ -214,7 +214,7 @@
         "ext": ["gladsheet"],
         "name": "GladOffice spreadsheet",
         "mimeType": "application/vnd.gladoffice.spreadsheet+zip",
-        "contentTypes": ["com.gladoffice.gladsheet"],
+        "contentTypes": ["com.gladoffice.gladsheet", "com.gladoffice.gladsheet.zip"],
         "role": "Editor",
         "rank": "Owner"
       },

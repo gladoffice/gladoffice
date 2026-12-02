@@ -15,12 +15,6 @@ pub struct Opened {
     pub folder: bool,
 }
 
-impl Opened {
-    pub fn file(path: impl Into<String>) -> Self {
-        Self { path: path.into(), folder: false }
-    }
-}
-
 /// Keep only arguments that name existing files or document folders. Relative
 /// arguments resolve against `cwd`, the directory of the instance that got them.
 pub fn openable_paths<I: IntoIterator<Item = String>>(args: I, cwd: &Path) -> Vec<Opened> {
@@ -51,8 +45,10 @@ pub fn openable_files<I: IntoIterator<Item = PathBuf>>(paths: I) -> Vec<Opened> 
         .collect()
 }
 
+/// A folder named like a package format that holds the `mimetype` file every folder form
+/// has, so a plain folder that only has the name is never granted.
 fn is_document_folder(path: &Path) -> bool {
-    path.is_dir()
+    path.join("mimetype").is_file()
         && path
             .extension()
             .and_then(|extension| extension.to_str())
@@ -129,6 +125,11 @@ mod tests {
             path.to_string_lossy().into_owned()
         }
     }
+    impl Opened {
+        fn file(path: impl Into<String>) -> Self {
+            Self { path: path.into(), folder: false }
+        }
+    }
     impl From<&str> for Opened {
         fn from(path: &str) -> Self {
             Opened::file(path)
@@ -188,8 +189,17 @@ mod tests {
         std::fs::create_dir(&plain).unwrap();
         let music = scratch.0.join("song.gladmusic");
         std::fs::create_dir(&music).unwrap();
+        // named like a document folder, but without the `mimetype` file every folder form has
+        let bare = scratch.0.join("bare.gladdoc");
+        std::fs::create_dir(&bare).unwrap();
         let gladdoc = scratch.folder("report.gladdoc");
-        let opened = openable_files([plain, music, scratch.0.join("missing.gladdoc"), PathBuf::from(&gladdoc)]);
+        let opened = openable_files([
+            plain,
+            music,
+            bare,
+            scratch.0.join("missing.gladdoc"),
+            PathBuf::from(&gladdoc),
+        ]);
         assert_eq!(opened, vec![folder(&gladdoc)]);
     }
 

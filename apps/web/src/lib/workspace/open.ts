@@ -257,14 +257,19 @@ export async function acceptDroppedFolders(handles: Promise<unknown>[]): Promise
   await refreshRecent()
 }
 
-/** Files the operating system hands over: a PWA file handler or a desktop file association. */
-/** Files and, in the desktop app, document folders the system handed over. */
+/**
+ * Files and, in the desktop app, document folders the system handed over (a PWA file
+ * handler or a desktop file association), one at a time as dropped folders are: one that
+ * cannot open says why and leaves the others to open.
+ */
 export async function openFromSystem(
   handles: Parameters<typeof platform.files.openHandles>[0],
 ): Promise<void> {
-  try {
-    for (const file of await platform.files.openHandles(handles)) await openFile(file)
-  } catch (error) {
-    notify(() => t('openFailed', { error: messageForError(error) }), true)
+  for (const handle of handles) {
+    try {
+      for (const file of await platform.files.openHandles([handle])) await openFile(file)
+    } catch (error) {
+      notify(() => t('openFailed', { error: messageForError(error) }), true)
+    }
   }
 }

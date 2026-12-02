@@ -204,9 +204,19 @@ describe('opening from the system (docs/spec/desktop.md, Opening a file from the
     expect(new TextDecoder().decode(opened[0]!.bytes)).toBe('# Hello')
     expect([...unpackPackage(opened[1]!.bytes).keys()]).toEqual(['mimetype', 'body.gdt'])
     // while running: a second launch's event
-    onEvent!({ payload: [{ path: '/home/me/Report.gladdoc', folder: true }] })
+    onEvent!({
+      payload: [
+        { path: '/home/me/Report.gladdoc', folder: true },
+        { path: '/home/me/notes.md', folder: false },
+      ],
+    })
     await vi.waitFor(() => expect(received).toHaveLength(2))
-    expect(received[1]!.map((handle) => handle.name)).toEqual(['Report.gladdoc'])
+    expect(
+      received[1]!.map((handle) => [handle.name, isDirectoryHandle(handle) ? 'directory' : 'file']),
+    ).toEqual([
+      ['Report.gladdoc', 'directory'],
+      ['notes.md', 'file'],
+    ])
   })
 })
 

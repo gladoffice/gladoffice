@@ -7,8 +7,18 @@
 ; remove ours, so the machine-wide default such as Office's applies) and list GladOffice's
 ; class under the type's OpenWithProgids. GladOffice's own formats (.glad, .gladdoc,
 ; .gladsheet, .gladmusic) stay GladOffice's.
-; The list below names each extension and its class (the association's name) exactly as
+; Tauri's installer runs NSIS_HOOK_PREINSTALL before APP_ASSOCIATE, NSIS_HOOK_POSTINSTALL
+; after it, NSIS_HOOK_PREUNINSTALL before APP_UNASSOCIATE (which writes "<class>_backup"
+; back as the default) and NSIS_HOOK_POSTUNINSTALL after it.
+; The lists below name each extension and its class (the association's name) exactly as
 ; tauri.conf.json does (apps/desktop/scripts/file-associations.test.mjs).
+
+!macro GLADOFFICE_OWN_TYPES MACRO
+  !insertmacro ${MACRO} "glad" "GladOffice document"
+  !insertmacro ${MACRO} "gladdoc" "GladOffice text document"
+  !insertmacro ${MACRO} "gladsheet" "GladOffice spreadsheet"
+  !insertmacro ${MACRO} "gladmusic" "GladOffice music score"
+!macroend
 
 !macro GLADOFFICE_OTHER_TYPES MACRO
   !insertmacro ${MACRO} "docx" "Word document"
@@ -42,11 +52,24 @@
   !insertmacro ${MACRO} "abc" "ABC notation tune"
 !macroend
 
+; Before APP_ASSOCIATE: an install before these hooks left GladOffice's class as the
+; default, which APP_ASSOCIATE would keep as the earlier one; put back the default that
+; install kept, so the original default is kept again.
+!macro GLADOFFICE_KEEP_EARLIER EXT CLASS
+  Push $R0
+  ReadRegStr $R0 SHCTX "Software\Classes\.${EXT}" ""
+  ${If} $R0 == "${CLASS}"
+    ReadRegStr $R0 SHCTX "Software\Classes\.${EXT}" "${CLASS}_backup"
+    WriteRegStr SHCTX "Software\Classes\.${EXT}" "" "$R0"
+  ${EndIf}
+  Pop $R0
+!macroend
+
 ; After APP_ASSOCIATE: the earlier default back, GladOffice under Open with.
 !macro GLADOFFICE_OPEN_WITH EXT CLASS
   Push $R0
   ReadRegStr $R0 SHCTX "Software\Classes\.${EXT}" "${CLASS}_backup"
-  ; an install before this hook kept GladOffice's own class as the default
+  ; two installs before these hooks kept GladOffice's own class as the earlier default
   ${If} $R0 == "${CLASS}"
     StrCpy $R0 ""
   ${EndIf}
@@ -59,17 +82,35 @@
   Pop $R0
 !macroend
 
-; After APP_UNASSOCIATE: nothing of GladOffice's left, and no empty default that would
-; hide the machine-wide one.
+; Before APP_UNASSOCIATE: a default another program (or the user) set since the install is
+; the one APP_UNASSOCIATE writes back; GladOffice's own class as the default gives way to
+; the default kept at install.
+!macro GLADOFFICE_KEEP_CURRENT EXT CLASS
+  Push $R0
+  ReadRegStr $R0 SHCTX "Software\Classes\.${EXT}" ""
+  ${If} $R0 != "${CLASS}"
+    WriteRegStr SHCTX "Software\Classes\.${EXT}" "${CLASS}_backup" "$R0"
+  ${EndIf}
+  Pop $R0
+!macroend
+
+; After APP_UNASSOCIATE: nothing of GladOffice's left, no empty default that would hide
+; the machine-wide one, and no key left empty.
 !macro GLADOFFICE_CLOSE_WITH EXT CLASS
   Push $R0
   DeleteRegValue SHCTX "Software\Classes\.${EXT}\OpenWithProgids" "${CLASS}"
+  DeleteRegKey /ifempty SHCTX "Software\Classes\.${EXT}\OpenWithProgids"
   DeleteRegValue SHCTX "Software\Classes\.${EXT}" "${CLASS}_backup"
   ReadRegStr $R0 SHCTX "Software\Classes\.${EXT}" ""
   ${If} $R0 == ""
     DeleteRegValue SHCTX "Software\Classes\.${EXT}" ""
   ${EndIf}
+  DeleteRegKey /ifempty SHCTX "Software\Classes\.${EXT}"
   Pop $R0
+!macroend
+
+!macro NSIS_HOOK_PREINSTALL
+  !insertmacro GLADOFFICE_OTHER_TYPES GLADOFFICE_KEEP_EARLIER
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
@@ -78,7 +119,12 @@
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 !macroend
 
+!macro NSIS_HOOK_PREUNINSTALL
+  !insertmacro GLADOFFICE_OTHER_TYPES GLADOFFICE_KEEP_CURRENT
+!macroend
+
 !macro NSIS_HOOK_POSTUNINSTALL
   !insertmacro GLADOFFICE_OTHER_TYPES GLADOFFICE_CLOSE_WITH
+  !insertmacro GLADOFFICE_OWN_TYPES GLADOFFICE_CLOSE_WITH
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 !macroend

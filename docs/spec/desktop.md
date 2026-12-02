@@ -127,18 +127,23 @@ All of this already exists and is unchanged by the Alpha work:
   `open-files`, whether the app was running (the single instance's handler) or started for
   them (queued until the page asks, `get_launch_files`). Each entry is `{ path, folder }`:
   an existing file, or a document folder (a folder named `*.glad`, `*.gladdoc` or
-  `*.gladsheet`, any case, the path without a trailing separator), which is granted as a
-  folder and opens as the package folder it is (gladdoc.md, Folder form), as from File ›
-  Open folder…. Any other folder, a missing path and an option (`-…`) are dropped.
+  `*.gladsheet`, any case, holding a `mimetype` file as every folder form does, the path
+  without a trailing separator), which is granted as a folder and opens as the package
+  folder it is (gladdoc.md, Folder form), as from File › Open folder…. Any other folder
+  (one so named without a `mimetype` file too), a missing path and an option (`-…`) are
+  dropped. The page opens the entries one at a time, as dropped folders: one that cannot
+  open says why and the others still open.
 - **File associations** (format audit A7; owner answer 6 in git-folder.md) for every
   format the shell opens (`bundle.fileAssociations`: Word, Excel, PowerPoint, OpenDocument,
   RTF, CSV/TSV, PDF, `.glad`, `.gladdoc`, `.gladsheet`, Markdown, text, `.gladmusic`,
   MusicXML, MIDI, ABC), in two groups:
   - **GladOffice's own formats** (`.glad`, `.gladdoc`, `.gladsheet`, `.gladmusic`) are
-    GladOffice's: `rank: "Owner"`; the three package formats also name their exported type
-    (`contentTypes`: `com.gladoffice.glad`, `…gladdoc`, `…gladsheet`, declared in
-    `src-tauri/Info.plist` as packages), so on macOS a double-click on the folder form opens
-    it too. Their MIME types (each format's `mimetype` entry, or for `.gladmusic`
+    GladOffice's: `rank: "Owner"`; the three package formats also name their exported
+    types (`contentTypes`, which macOS reads in place of the extension), two each, declared
+    in `src-tauri/Info.plist`: the folder form (`com.gladoffice.glad`, `…gladdoc`,
+    `…gladsheet`, packages) and the ZIP form (`com.gladoffice.glad.zip`, `…gladdoc.zip`,
+    `…gladsheet.zip`, conforming to `public.zip-archive` and `public.data`, same extension
+    and MIME type), so on macOS a double-click opens either form. Their MIME types (each format's `mimetype` entry, or for `.gladmusic`
     `application/vnd.gladoffice.music+json`) are defined in
     `src-tauri/resources/gladoffice.xml`, which the `.deb` installs: the ZIP forms by their
     `mimetype` entry at offset 30 and their glob, `.gladmusic` by its glob as JSON.
@@ -148,8 +153,15 @@ All of this already exists and is unchanged by the Alpha work:
     `bundle.windows.nsis.installerHooks`) puts back the extension's earlier default class
     that Tauri's `APP_ASSOCIATE` replaced (or removes the default it wrote when there was
     none, so the machine-wide default, such as Office's, applies again) and lists
-    GladOffice's class under the extension's `OpenWithProgids`; uninstalling removes that
-    entry and an empty default the uninstall left. Linux has no rank: the desktop file
+    GladOffice's class under the extension's `OpenWithProgids`. Before `APP_ASSOCIATE`, an
+    earlier install that left GladOffice's class as the default gets the default it kept
+    put back first, so the original default is the one kept again. Before
+    `APP_UNASSOCIATE`, a default another program set after the install is kept as the one
+    to put back (it never rolls back to the default at install time); a default the user
+    set to GladOffice gives way to the one kept at install. Uninstalling removes
+    GladOffice's `OpenWithProgids` entry, the kept `<class>_backup` value, an empty
+    default the uninstall left and an `OpenWithProgids` key or extension key left empty,
+    for the other formats and for GladOffice's own. Linux has no rank: the desktop file
     lists every MIME type and the desktop environment keeps the user's defaults. The
     Store package declares every type (MSIX, below); Windows asks the user before it
     changes a default for a packaged app.

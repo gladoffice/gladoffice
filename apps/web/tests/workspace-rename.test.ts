@@ -238,9 +238,12 @@ it('a save the close question started that fails keeps the tab open and unsaved'
 // Files the system hands over (docs/spec/shell.md, Open with and the installed app's file
 // handler): each opens in a tab like a picked file; a failure says why.
 it('files the system hands over open in their editors', async () => {
-  const openHandles = vi.fn(async () => [
-    { ...source, id: 'notes', name: 'Notes.md', mimeType: 'text/markdown' },
-    { ...source, id: 'sheet', name: 'Budget.xlsx', mimeType: 'application/xlsx' },
+  const opened = {
+    'Notes.md': { ...source, id: 'notes', name: 'Notes.md', mimeType: 'text/markdown' },
+    'Budget.xlsx': { ...source, id: 'sheet', name: 'Budget.xlsx', mimeType: 'application/xlsx' },
+  }
+  const openHandles = vi.fn(async ([handle]: { name: keyof typeof opened }[]) => [
+    opened[handle!.name],
   ])
   Object.assign(f.files, { openHandles })
   const handles = [
@@ -248,7 +251,7 @@ it('files the system hands over open in their editors', async () => {
     { kind: 'file', name: 'Budget.xlsx' },
   ]
   await workspace.openFromSystem(handles as never)
-  expect(openHandles).toHaveBeenCalledWith(handles)
+  expect(openHandles.mock.calls).toEqual([[[handles[0]]], [[handles[1]]]])
   expect(workspace.workspace.tabs.map((tab) => [tab.title, tab.kind])).toEqual([
     ['Notes.md', 'code'],
     ['Budget.xlsx', 'sheets'],
@@ -258,6 +261,24 @@ it('files the system hands over open in their editors', async () => {
   openHandles.mockRejectedValueOnce(new Error('gone'))
   await workspace.openFromSystem(handles as never)
   expect(workspace.workspace.tabs).toHaveLength(2)
+  expect(f.notify.mock.lastCall![1]).toBe(true)
+})
+
+// one handle the platform refuses (a folder that is not a package) leaves the rest to open
+it('a refused handle the system hands over does not stop the others', async () => {
+  const openHandles = vi.fn(async ([handle]: { kind: string; name: string }[]) => {
+    if (handle!.kind === 'directory') throw new Error('not a package folder')
+    return [{ ...source, id: 'late', name: handle!.name, mimeType: 'text/markdown' }]
+  })
+  Object.assign(f.files, { openHandles })
+  f.notify.mockClear()
+  await workspace.openFromSystem([
+    { kind: 'directory', name: 'photos' },
+    { kind: 'file', name: 'Late.md' },
+  ] as never)
+  expect(openHandles).toHaveBeenCalledTimes(2)
+  expect(workspace.workspace.tabs.map((tab) => tab.title)).toContain('Late.md')
+  expect(f.notify).toHaveBeenCalledTimes(1)
   expect(f.notify.mock.lastCall![1]).toBe(true)
 })
 

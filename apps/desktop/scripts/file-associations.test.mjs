@@ -22,11 +22,29 @@ const own = {
 }
 const isOwn = (association) => association.ext.some((ext) => ext in own)
 
-test('GladOffice owns its own formats and names the package types macOS declares', () => {
+/** Info.plist's exported types: identifier → conforms-to list, extensions and MIME type. */
+function exportedTypes() {
   const plist = read('../src-tauri/Info.plist')
-  const declared = [...plist.matchAll(/<key>UTTypeIdentifier<\/key>\s*<string>([^<]+)</g)].map(
-    ([, type]) => type,
-  )
+  const strings = (body, key) =>
+    [
+      ...(new RegExp(`<key>${key}</key>\\s*(<array>[\\s\\S]*?</array>|<string>[^<]*</string>)`)
+        .exec(body)?.[1]
+        .matchAll(/<string>([^<]*)<\/string>/g) ?? []),
+    ].map(([, value]) => value)
+  const types = new Map()
+  for (const [, id, body] of plist.matchAll(
+    /<key>UTTypeIdentifier<\/key>\s*<string>([^<]+)<\/string>([\s\S]*?)<\/dict>\s*<\/dict>/g,
+  ))
+    types.set(id, {
+      conforms: strings(body, 'UTTypeConformsTo'),
+      extensions: strings(body, 'public.filename-extension'),
+      mime: strings(body, 'public.mime-type'),
+    })
+  return types
+}
+
+test('GladOffice owns its own formats and names both forms macOS declares', () => {
+  const declared = exportedTypes()
   for (const [ext, { mime, type }] of Object.entries(own)) {
     const association = associations.find((entry) => entry.ext.includes(ext))
     assert.ok(association, `.${ext} is associated`)
@@ -34,9 +52,28 @@ test('GladOffice owns its own formats and names the package types macOS declares
     assert.equal(association.mimeType, mime, ext)
     assert.equal(association.rank, 'Owner', ext)
     assert.equal(association.role, 'Editor', ext)
-    // the package forms point at the exported types Info.plist declares as packages
-    assert.deepEqual(association.contentTypes, type ? [type] : undefined, ext)
-    if (type) assert.ok(declared.includes(type), `${type} is declared in Info.plist`)
+    if (!type) {
+      assert.equal(association.contentTypes, undefined, ext)
+      continue
+    }
+    // macOS reads contentTypes in place of the extension, so it names a type for each form:
+    // the folder form (a package) and the single-file ZIP (data), same extension and MIME
+    assert.deepEqual(association.contentTypes, [type, `${type}.zip`], ext)
+    const forms = association.contentTypes.map((id) => {
+      const form = declared.get(id)
+      assert.ok(form, `${id} is declared in Info.plist`)
+      assert.deepEqual(form.extensions, [ext], id)
+      assert.deepEqual(form.mime, [mime], id)
+      return form
+    })
+    assert.ok(
+      forms.some(({ conforms }) => conforms.includes('com.apple.package')),
+      `${ext}: a package type for the folder form`,
+    )
+    const file = forms.find(({ conforms }) => conforms.includes('public.data'))
+    assert.ok(file, `${ext}: a data type for the ZIP form`)
+    assert.ok(file.conforms.includes('public.zip-archive'), ext)
+    assert.ok(!file.conforms.includes('com.apple.package'), ext)
   }
   // each package format's MIME type is the `mimetype` entry its format spec names
   for (const ext of ['gladdoc', 'gladsheet']) {
@@ -75,22 +112,182 @@ test('the Windows installer hook keeps the earlier default for every format Glad
     .filter((association) => !isOwn(association))
     .flatMap((association) => association.ext.map((ext) => [ext, association.name]))
   assert.deepEqual(listed, expected)
-  // installing restores the default and adds Open with; uninstalling removes both
-  const body = (name) =>
-    new RegExp(`!macro ${name}[^\\n]*\\n([\\s\\S]*?)!macroend`).exec(nsh)?.[1] ?? ''
-  const key = 'SHCTX "Software\\Classes\\.${EXT}'
-  const openWith = body('GLADOFFICE_OPEN_WITH')
-  assert.ok(openWith.includes(`ReadRegStr $R0 ${key}" "\${CLASS}_backup"`))
-  assert.ok(openWith.includes(`DeleteRegValue ${key}" ""`))
-  assert.ok(openWith.includes(`WriteRegStr ${key}\\OpenWithProgids" "\${CLASS}" ""`))
-  const closeWith = body('GLADOFFICE_CLOSE_WITH')
-  assert.ok(closeWith.includes(`DeleteRegValue ${key}\\OpenWithProgids" "\${CLASS}"`))
-  assert.ok(body('NSIS_HOOK_POSTINSTALL').includes('GLADOFFICE_OTHER_TYPES GLADOFFICE_OPEN_WITH'))
-  assert.ok(
-    body('NSIS_HOOK_POSTUNINSTALL').includes('GLADOFFICE_OTHER_TYPES GLADOFFICE_CLOSE_WITH'),
+  // GladOffice's own formats are listed too, for the uninstall's cleanup
+  const ownList = /!macro GLADOFFICE_OWN_TYPES MACRO\n([\s\S]*?)!macroend/.exec(nsh)
+  assert.ok(ownList, 'the hook lists the own types')
+  assert.deepEqual(
+    [...ownList[1].matchAll(/!insertmacro \$\{MACRO\} "([^"]+)" "([^"]+)"/g)].map(
+      ([, ext, name]) => [ext, name],
+    ),
+    associations
+      .filter(isOwn)
+      .flatMap((association) => association.ext.map((ext) => [ext, association.name])),
   )
   // the installer stays per user, with no administrator rights
   assert.equal(config.bundle.windows.nsis.installMode, 'currentUser')
+})
+
+// The hooks run on a model of the user's registry, in the order Tauri's installer runs
+// them around its own APP_ASSOCIATE and APP_UNASSOCIATE (FileAssociation.nsh).
+const DOCX = 'Software\\Classes\\.docx'
+const WORD = 'Word document'
+
+function windowsMachine() {
+  const nsh = read('../src-tauri/windows/file-associations.nsh')
+  const macros = new Map()
+  for (const [, name, params, body] of nsh.matchAll(
+    /^!macro (\S+)([^\n]*)\n([\s\S]*?)^!macroend/gm,
+  ))
+    macros.set(name, {
+      params: params.trim().split(/\s+/).filter(Boolean),
+      lines: body.split('\n'),
+    })
+  const keys = new Map()
+  const values = (key) => keys.get(key.toLowerCase())
+  const ensure = (key) => {
+    if (!values(key)) keys.set(key.toLowerCase(), new Map())
+    return values(key)
+  }
+  const readValue = (key, name) => values(key)?.get(name) ?? ''
+  const write = (key, name, value) => void ensure(key).set(name, value)
+  const deleteValue = (key, name) => void values(key)?.delete(name)
+  const hasSubkeys = (key) =>
+    [...keys.keys()].some((other) => other.startsWith(`${key.toLowerCase()}\\`))
+  const deleteKey = (key, ifEmpty) => {
+    if (ifEmpty && (values(key)?.size || hasSubkeys(key))) return
+    for (const other of [...keys.keys()])
+      if (other === key.toLowerCase() || other.startsWith(`${key.toLowerCase()}\\`))
+        keys.delete(other)
+  }
+  const vars = { $R0: '' }
+  const stack = []
+  const run = (name, args = []) => {
+    const macro = macros.get(name)
+    assert.ok(macro, `macro ${name}`)
+    const skipping = []
+    for (const raw of macro.lines) {
+      let line = raw.trim()
+      macro.params.forEach((param, index) => (line = line.replaceAll(`\${${param}}`, args[index])))
+      if (!line || line.startsWith(';')) continue
+      const words = [...line.matchAll(/"([^"]*)"|(\S+)/g)].map(([, quoted, bare]) =>
+        (quoted ?? bare).replace(/\$R0/g, () => vars.$R0),
+      )
+      const [op, ...rest] = words
+      if (op === '${If}') {
+        const [left, cmp, right] = rest
+        skipping.push(skipping.at(-1) || (cmp === '==' ? left !== right : left === right))
+        continue
+      }
+      if (op === '${Else}') {
+        const outer = skipping.at(-2) ?? false
+        skipping.push(outer || !skipping.pop())
+        continue
+      }
+      if (op === '${EndIf}') {
+        skipping.pop()
+        continue
+      }
+      if (skipping.at(-1)) continue
+      // the destination variable is the raw word, not its value
+      const target = line.split(/\s+/)[1]
+      if (op === '!insertmacro') run(rest[0], rest.slice(1))
+      else if (op === 'Push') stack.push(vars.$R0)
+      else if (op === 'Pop') vars.$R0 = stack.pop()
+      else if (op === 'StrCpy') vars[target] = rest[1]
+      else if (op === 'ReadRegStr') vars[target] = readValue(rest[2], rest[3])
+      else if (op === 'WriteRegStr') write(rest[1], rest[2], rest[3])
+      else if (op === 'DeleteRegValue') deleteValue(rest[1], rest[2])
+      else if (op === 'DeleteRegKey' && rest[0] === '/ifempty') deleteKey(rest[2], true)
+      else if (op !== 'System::Call') assert.fail(`the model does not run: ${line}`)
+    }
+  }
+  // Tauri's own macros, as FileAssociation.nsh writes them
+  const each = (callback) => {
+    for (const association of associations)
+      for (const ext of association.ext) callback(`Software\\Classes\\.${ext}`, association.name)
+  }
+  return {
+    read: readValue,
+    keyExists: (key) => Boolean(values(key)),
+    write,
+    install() {
+      run('NSIS_HOOK_PREINSTALL')
+      each((key, name) => {
+        write(key, `${name}_backup`, readValue(key, ''))
+        write(key, '', name)
+      })
+      run('NSIS_HOOK_POSTINSTALL')
+    },
+    uninstall() {
+      run('NSIS_HOOK_PREUNINSTALL')
+      each((key, name) => {
+        write(key, '', readValue(key, `${name}_backup`))
+        deleteKey(`Software\\Classes\\${name}`, false)
+      })
+      run('NSIS_HOOK_POSTUNINSTALL')
+    },
+  }
+}
+
+test('installing keeps the earlier default and adds GladOffice to Open with', () => {
+  const machine = windowsMachine()
+  machine.write(DOCX, '', 'Word.Document.12')
+  machine.install()
+  assert.equal(machine.read(DOCX, ''), 'Word.Document.12')
+  assert.equal(machine.read(`${DOCX}\\OpenWithProgids`, WORD), '')
+  assert.ok(machine.keyExists(`${DOCX}\\OpenWithProgids`))
+  // no earlier default: none written, so the machine-wide one applies
+  assert.equal(machine.read('Software\\Classes\\.pdf', ''), '')
+  // GladOffice's own formats are GladOffice's
+  assert.equal(machine.read('Software\\Classes\\.gladdoc', ''), 'GladOffice text document')
+})
+
+test('reinstalling over an install that made GladOffice the default keeps the original default', () => {
+  const machine = windowsMachine()
+  // what an install before the hooks left
+  machine.write(DOCX, '', WORD)
+  machine.write(DOCX, `${WORD}_backup`, 'Word.Document.12')
+  machine.install()
+  assert.equal(machine.read(DOCX, ''), 'Word.Document.12')
+  assert.equal(machine.read(DOCX, `${WORD}_backup`), 'Word.Document.12')
+  machine.uninstall()
+  assert.equal(machine.read(DOCX, ''), 'Word.Document.12')
+})
+
+test('uninstalling keeps a default another program set after the install', () => {
+  const machine = windowsMachine()
+  machine.write(DOCX, '', 'Word.Document.12')
+  machine.install()
+  machine.write(DOCX, '', 'LibreOffice.WriterDocument.1')
+  machine.uninstall()
+  assert.equal(machine.read(DOCX, ''), 'LibreOffice.WriterDocument.1')
+  assert.equal(machine.read(DOCX, `${WORD}_backup`), '')
+  assert.ok(!machine.keyExists(`${DOCX}\\OpenWithProgids`))
+})
+
+test('uninstalling after the user chose GladOffice puts back the default kept at install', () => {
+  const machine = windowsMachine()
+  machine.write(DOCX, '', 'Word.Document.12')
+  machine.install()
+  machine.write(DOCX, '', WORD)
+  machine.uninstall()
+  assert.equal(machine.read(DOCX, ''), 'Word.Document.12')
+})
+
+test('uninstalling leaves no key of GladOffice behind, for its own formats too', () => {
+  const machine = windowsMachine()
+  machine.install()
+  machine.uninstall()
+  for (const association of associations)
+    for (const ext of association.ext)
+      assert.ok(!machine.keyExists(`Software\\Classes\\.${ext}`), ext)
+  // another program's Open with entry stays
+  const other = windowsMachine()
+  other.write(`${DOCX}\\OpenWithProgids`, 'LibreOffice.WriterDocument.1', '')
+  other.install()
+  other.uninstall()
+  assert.ok(other.keyExists(`${DOCX}\\OpenWithProgids`))
+  assert.equal(other.read(DOCX, ''), '')
 })
 
 test('the Linux MIME definitions cover every GladOffice format the desktop file names', () => {
