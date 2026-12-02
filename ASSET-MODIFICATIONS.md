@@ -650,6 +650,30 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   unmodified into `cutout/<hash>/`, the WebGPU binary cut into two pieces under the
   host's file limit (docs/spec/architecture.md, Heavy files on use).
 
+## AI Upscale & Enhance model (packages/cutout/assets)
+
+- `realesr-general-x4v3_fp16.onnx` (2,458,513 bytes, sha256
+  `36846af46bff18f485440a2e1943dd5699dea00fda97efa98ddc4c10f5ccd6cc`): Real-ESRGAN's small
+  general model (realesr-general-x4v3, SRVGGNetCompact), the weights by Xintao Wang
+  (https://github.com/xinntao/Real-ESRGAN, BSD-3-Clause, Copyright (c) 2021, Xintao Wang,
+  `LICENSE-Real-ESRGAN`) from
+  https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth
+  (sha256 `8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292`). Modified by
+  GladOffice: converted to ONNX (opset 17, torch 2.13) by `packages/cutout/tools/convert-upscale.py`,
+  with the weights stored as float16 and cast to float32 for the computation; input
+  `input` and output `output` stay float32 (RGB 0..1, any height and width, the output 4×).
+  Against the original float32 model in torch the largest difference is 5.8e-3, about 1–2 %
+  of 8-bit pixels differ by 1 (2026-11-18). The file is the one converted on 2026-11-18 on
+  branch feat/image-upscale (03e0a27452), carried over unchanged on 2026-12-02 (not
+  re-fetched or re-converted).
+- Training data, disclosed as the owner decided on 2026-11-18 when accepting the model: its
+  authors trained it on DF2K (DIV2K and Flickr2K) and OST. DIV2K's terms say it is "made
+  available for academic research purpose only"; Flickr2K and OST state no licence. The
+  weights themselves are released under BSD-3-Clause.
+- `LICENSE-Real-ESRGAN` from https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE,
+  unmodified. It runs on the same onnxruntime-web files as Remove Background (`ort/<hash>/`)
+  and is served from the models' folder, `cutout/<hash>/`.
+
 ## Offline speech files (packages/tts/files, the `tts` pack)
 
 - `model.onnx`: Kokoro-82M v1.1-zh (hexgrad, Apache-2.0), from the ONNX export

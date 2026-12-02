@@ -23,7 +23,8 @@ describe('Image size', () => {
     const doc = new PictureDoc(40, 20, solid(40, 20, [200, 0, 0, 255]))
     // a second layer: its left half blue, its right half transparent
     const top = blank(40, 20)
-    for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) top.data.set([0, 0, 255, 255], (y * 40 + x) * 4)
+    for (let y = 0; y < 20; y++)
+      for (let x = 0; x < 20; x++) top.data.set([0, 0, 255, 255], (y * 40 + x) * 4)
     doc.addLayer(top, 'Top')
     model.install(doc)
     model.addMask(doc)
@@ -87,7 +88,9 @@ describe('Image size', () => {
     // each group's commands, the groups parted by the separators
     const groups = (menu: Element) => {
       const out: string[][] = [[]]
-      for (const item of menu.querySelectorAll(':scope > [data-command], :scope > [role="separator"]'))
+      for (const item of menu.querySelectorAll(
+        ':scope > [data-command], :scope > [role="separator"]',
+      ))
         if (item.getAttribute('role') === 'separator') out.push([])
         else out.at(-1)!.push(item.getAttribute('data-command')!.replace('image.image.', ''))
       return out
@@ -99,7 +102,7 @@ describe('Image size', () => {
     })
     expect(top).toEqual([
       ['adjustments'],
-      ['imageSize', 'canvasSize', 'fit-canvas'],
+      ['imageSize', 'upscale', 'canvasSize', 'fit-canvas'],
       ['image-rotation'],
       ['remove-background', 'recognise-text'],
       ['libraryInsert'],
@@ -115,7 +118,15 @@ describe('Image size', () => {
     await openSubmenu($, 'adjustments')
     expect(groups($('[data-menubar-submenu]')!)).toEqual([
       ['brightnessContrast', 'levels', 'curves'],
-      ['hueSaturation', 'hslRanges', 'temperatureTint', 'colorBalance', 'blackAndWhite', 'photoFilter', 'channelMixer'],
+      [
+        'hueSaturation',
+        'hslRanges',
+        'temperatureTint',
+        'colorBalance',
+        'blackAndWhite',
+        'photoFilter',
+        'channelMixer',
+      ],
       ['invertColors', 'threshold', 'gradientMap', 'selectiveColor'],
       ['desaturate'],
     ])
@@ -157,7 +168,9 @@ describe('Image size', () => {
     expect(at(layer.pixels, 0, 2)[3]).toBe(0)
     expect(at(layer.mask!.pixels, 5, 2)).toEqual([255, 255, 255, 255])
     // the selection moves with the picture
-    expect([...doc.selection!]).toEqual([255, 255, 255, 255, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0])
+    expect([...doc.selection!]).toEqual([
+      255, 255, 255, 255, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0,
+    ])
     expect(doc.history.steps.length).toBe(before + 1)
     expect(doc.history.steps.at(-1)!.label).toBe('canvasSize')
 
@@ -185,10 +198,12 @@ describe('Image size', () => {
     // a 1-pixel checkerboard: a skipping resize would keep black or white, ours keeps grey
     const check = blank(64, 64)
     for (let y = 0; y < 64; y++)
-      for (let x = 0; x < 64; x++) check.data.set((x + y) % 2 ? [255, 255, 255, 255] : [0, 0, 0, 255], (y * 64 + x) * 4)
+      for (let x = 0; x < 64; x++)
+        check.data.set((x + y) % 2 ? [255, 255, 255, 255] : [0, 0, 0, 255], (y * 64 + x) * 4)
     const small = resizePixels(check, 8, 8)
     expect([small.width, small.height]).toEqual([8, 8])
-    for (let i = 0; i < small.data.length; i += 4) expect(Math.abs(small.data[i]! - 128)).toBeLessThan(3)
+    for (let i = 0; i < small.data.length; i += 4)
+      expect(Math.abs(small.data[i]! - 128)).toBeLessThan(3)
     const big = resizePixels(solid(2, 1, [10, 20, 30, 255]), 6, 3)
     expect(at(big, 5, 2)).toEqual([10, 20, 30, 255])
   })

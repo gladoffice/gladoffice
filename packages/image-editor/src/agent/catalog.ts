@@ -53,7 +53,7 @@ const GROUPS = [
 export type Group = (typeof GROUPS)[number]
 
 /**
- * What an op needs beyond the picture's pixels: the cut-out model (in the app's browser),
+ * What an op needs beyond the picture's pixels: its model (cut-out or upscale, in the app's browser),
  * a model that reads pictures, the browser's text drawing, or the app's image library.
  */
 export type Need = 'model' | 'vision' | 'browser' | 'library'
@@ -83,7 +83,7 @@ const GROUP_SUMMARY: Record<Group, string> = {
     "fill, gradient, shape, text; brush, eraser and smudge strokes along points; they paint the layer's pixels, never its mask. editText changes a text layer; shapeLayer adds an editable shape layer",
   retouch:
     'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes; content-aware fill of the selection (remove an object)',
-  picture: 'remove background, insert a library picture',
+  picture: 'remove background, upscale or enhance, insert a library picture',
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
 }
@@ -679,6 +679,15 @@ const OTHER: OpDef[] = [
     needs: 'model',
   },
   {
+    op: 'upscale',
+    group: 'picture',
+    // the step is named by a late string ("AI Upscale", "AI Enhance"; apply.ts, labelOf)
+    name: 'imageSize',
+    note: 'AI Upscale & Enhance (also known as upscale, enhance, super resolution, sharpen, HD, 放大, 变清晰, 高清, 超分辨率, 去马赛克): the upscale model (Real-ESRGAN) makes the layer 2 or 4 times larger and sharper, the canvas growing with it and every other layer resized; scale 1 enhances it at the same size (sharper, blocks and JPEG noise cleaned). It does not recover detail that is not in the picture. A result above 4096 px a side is rejected',
+    fields: { scale: req(int(1, 4, '1 (enhance, keep size), 2 or 4')), layer: LAYER },
+    needs: 'model',
+  },
+  {
     op: 'insertPicture',
     group: 'picture',
     name: 'libraryInsert',
@@ -830,7 +839,7 @@ function opSchema(def: OpDef): JsonSchema {
 }
 
 const NEEDS: Record<Need, string> = {
-  model: 'needs the cut-out model, which runs in the GladOffice app',
+  model: 'needs its model (the cut-out or the upscale model), which runs in the GladOffice app',
   vision: 'needs a model that reads pictures',
   browser: "needs the browser's text drawing (the GladOffice app)",
   library: 'needs the GladOffice image library (the app)',

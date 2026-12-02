@@ -522,8 +522,13 @@ describe('mcp image tools', () => {
       ops: [{ op: 'selectSubject' }, { op: 'invertColors' }],
     })
     expect(rejected.isError).toBe(true)
-    expect(rejected.text).toMatch(/needs the cut-out model/)
+    expect(rejected.text).toMatch(/needs its model \(the cut-out or the upscale model\)/)
     expect(rejected.text).toContain('live_connect')
+    expect(readFileSync(path).equals(before)).toBe(true)
+    // AI Upscale & Enhance needs its model too
+    const upscaled = await call('image_apply', { file: path, ops: [{ op: 'upscale', scale: 2 }] })
+    expect(upscaled.isError).toBe(true)
+    expect(upscaled.text).toMatch(/upscale: needs its model/)
     expect(readFileSync(path).equals(before)).toBe(true)
     // an op that runs here is applied
     const applied = await call('image_apply', {

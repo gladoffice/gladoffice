@@ -56,4 +56,8 @@ export default {
   alignVCenter: 'Sejajarkan tengah vertikal',
   alignBottom: 'Sejajarkan tepi bawah',
   applyingFilter: 'Menerapkan filter… {percent}',
+  upscaleEnhance: 'Perbesar dan tingkatkan dengan AI',
+  upscale: 'Perbesar dengan AI',
+  enhance: 'Tingkatkan dengan AI',
+  upscaling: 'Memperbesar…',
 } satisfies Record<keyof typeof en, string>

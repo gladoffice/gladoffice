@@ -3500,6 +3500,16 @@
       "status": "covered"
     },
     {
+      "id": "op.upscale",
+      "label": "upscale",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › upscale doubles the picture through the agent and rejects a result above the largest side"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.insertPicture",
       "label": "insertPicture",
       "surface": "ai-op",

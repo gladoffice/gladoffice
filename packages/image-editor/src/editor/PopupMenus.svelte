@@ -3,6 +3,7 @@
   import { platformShortcuts } from '@gladoffice/i18n'
   import { menuAt } from '@gladoffice/ui/menu-position'
   import Icon from '../Icon.svelte'
+  import { lateText } from '../late/strings.svelte'
   import { choose, newAdjustmentLayer } from './commands'
   import { closePopups } from './popups'
   import type { EditorState } from './state.svelte'
@@ -41,11 +42,31 @@
         ></button
       >
     {/each}
+    {#if ed.flyout.group.group.id === 'crop'}
+      <!-- a one-shot command after Crop, under a separator; never the group's shown tool
+           (AI Upscale & Enhance; its name is a late string) -->
+      <div role="separator"></div>
+      <button
+        type="button"
+        role="menuitem"
+        disabled={ed.busy || !!ed.doc.layer.kind}
+        onclick={() => {
+          closePopups(ed)
+          void import('../size/upscale-command').then((m) => m.upscalePicture(ed))
+        }}
+        data-pe-flyout-command="upscale"
+        ><span class="gladoffice-menu-label"
+          ><span class="gladoffice-menu-check" aria-hidden="true"></span><span
+            class="pe-popup-no-icon"
+            aria-hidden="true"
+          ></span>{lateText(ed.code, 'upscaleEnhance')}…</span
+        ></button
+      >
+    {/if}
     <!-- the group's keys once, not on every row (Tool rail) -->
     <div class="pe-flyout-keys" role="none" data-pe-flyout-keys>
-      <kbd>{ed.flyout.group.group.letter}</kbd> · <kbd
-        >{platformShortcuts(`⇧${ed.flyout.group.group.letter}`, ed.code)}</kbd
-      >
+      <kbd>{ed.flyout.group.group.letter}</kbd> ·
+      <kbd>{platformShortcuts(`⇧${ed.flyout.group.group.letter}`, ed.code)}</kbd>
       {ed.t('toolNext')}
     </div>
   </div>
@@ -79,6 +100,12 @@
   /* the shared menu's surface and rows (@gladoffice/ui/menu-bar.css), opened at its anchor */
   .gladoffice-menu.pe-popup {
     z-index: 1050;
+  }
+  /* a command row lines its name up with the tools' names after their icons */
+  .pe-popup-no-icon {
+    display: inline-block;
+    width: 16px;
+    flex: none;
   }
   .pe-flyout-keys {
     margin-top: var(--space-1);

@@ -164,6 +164,12 @@ export function createPictureAgentSurface(
     name,
     readsPictures: host.readsPictures(),
     subject,
+    // AI Upscale & Enhance's model (docs/spec/image-editor.md), loaded on use
+    upscale: async (picture, scale) =>
+      (await import('@gladoffice/cutout/upscale')).upscale(
+        { width: picture.width, height: picture.height, data: new Uint8ClampedArray(picture.data) },
+        scale,
+      ),
     text: async (doc: PictureDoc, spec: TextSpec) =>
       (await import('../text/commit')).commitText({ doc }, spec),
     library: async (wanted) => {

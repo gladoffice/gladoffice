@@ -57,4 +57,8 @@ export default {
   alignVCenter: 'Căn giữa theo chiều dọc',
   alignBottom: 'Căn theo cạnh dưới',
   applyingFilter: 'Đang áp dụng bộ lọc… {percent}',
+  upscaleEnhance: 'Phóng to và cải thiện bằng AI',
+  upscale: 'Phóng to bằng AI',
+  enhance: 'Cải thiện bằng AI',
+  upscaling: 'Đang phóng to…',
 } satisfies Record<keyof typeof en, string>

@@ -56,4 +56,8 @@ export default {
   alignVCenter: 'Verticale middelpunten uitlijnen',
   alignBottom: 'Onderranden uitlijnen',
   applyingFilter: 'Filter toepassen… {percent}',
+  upscaleEnhance: 'Vergroten en verbeteren met AI',
+  upscale: 'Vergroten met AI',
+  enhance: 'Verbeteren met AI',
+  upscaling: 'Vergroten…',
 } satisfies Record<keyof typeof en, string>

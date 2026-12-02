@@ -56,4 +56,8 @@ export default {
   alignVCenter: 'Выровнять центры по вертикали',
   alignBottom: 'Выровнять по нижнему краю',
   applyingFilter: 'Применение фильтра… {percent}',
+  upscaleEnhance: 'Увеличить и улучшить с помощью ИИ',
+  upscale: 'Увеличить с помощью ИИ',
+  enhance: 'Улучшить с помощью ИИ',
+  upscaling: 'Увеличение…',
 } satisfies Record<keyof typeof en, string>

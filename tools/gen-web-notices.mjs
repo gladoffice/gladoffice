@@ -320,12 +320,20 @@ export function generateWebNotices({
 
   if (cutout) {
     const assets = join(root, 'packages/cutout/assets')
+    const licences = (...names) => textsAt(assets).filter(({ file }) => names.includes(file))
     add(
       'Model: U²-Net small (u2netp), fp16 (Remove Background)',
       'Apache-2.0 (weights); MIT (ONNX export, rembg)',
       'https://github.com/xuebinqin/U-2-Net',
-      textsAt(assets),
+      licences('LICENSE-U-2-Net', 'LICENSE-rembg.txt'),
       'U-2-Net weights by Xuebin Qin et al. (Apache-2.0), in the ONNX export published with rembg (MIT); converted to fp16 weights by GladOffice (ASSET-MODIFICATIONS.md).',
+    )
+    add(
+      'Model: Real-ESRGAN realesr-general-x4v3, fp16 (AI Upscale & Enhance)',
+      'BSD-3-Clause',
+      'https://github.com/xinntao/Real-ESRGAN',
+      licences('LICENSE-Real-ESRGAN'),
+      'Real-ESRGAN weights by Xintao Wang (BSD-3-Clause), converted to ONNX with fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained by its authors on DF2K (DIV2K and Flickr2K) and OST; DIV2K is made available for academic research purpose only, and Flickr2K and OST state no licence.',
     )
     add(
       'Model: MI-GAN 512 (Places2), fp16 (image editor AI fill)',

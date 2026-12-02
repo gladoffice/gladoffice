@@ -4575,10 +4575,12 @@
           "box": {
             "properties": {
               "height": {
+                "maximum": 20000,
                 "required": true,
                 "type": "number"
               },
               "width": {
+                "maximum": 20000,
                 "required": true,
                 "type": "number"
               },
@@ -4603,6 +4605,7 @@
             "type": "boolean"
           },
           "gap": {
+            "maximum": 2000,
             "minimum": 0,
             "type": "number",
             "unit": "px"
@@ -4619,7 +4622,8 @@
             "enum": [
               "row",
               "column",
-              "grid"
+              "grid",
+              "honeycomb"
             ],
             "required": true,
             "type": "string"
@@ -13392,6 +13396,22 @@
           }
         },
         "group": "filter"
+      },
+      "upscale": {
+        "fields": {
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "scale": {
+            "maximum": 4,
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          }
+        },
+        "group": "picture",
+        "needs": "app"
       }
     },
     "music": {

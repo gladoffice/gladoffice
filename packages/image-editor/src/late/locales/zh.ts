@@ -52,4 +52,8 @@ export default {
   alignVCenter: '垂直居中',
   alignBottom: '底边对齐',
   applyingFilter: '正在应用滤镜… {percent}',
+  upscaleEnhance: 'AI放大与增强',
+  upscale: 'AI放大',
+  enhance: 'AI变清晰',
+  upscaling: '正在放大…',
 } satisfies Record<keyof typeof en, string>

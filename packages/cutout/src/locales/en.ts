@@ -20,4 +20,20 @@ export const en = {
   apply: 'Apply',
   cancel: 'Cancel',
   close: 'Close',
+  // AI Upscale & Enhance (docs/spec/image-editor.md, AI Upscale & Enhance)
+  upscaleTitle: 'AI Upscale & Enhance',
+  upscaleScale: 'Mode',
+  upscale2x: 'Upscale 2×',
+  upscale4x: 'Upscale 4×',
+  upscaleKeep: 'Enhance (keep size)',
+  upscaleSizes: '{before} → {after}',
+  upscalePixels: '{width} × {height} px',
+  upscaleTooLarge: 'Too large: at most {max} px a side',
+  upscaleHelp:
+    'It makes edges and textures look sharp; it does not recover detail that is not in the picture.',
+  upscaleBefore: 'Before',
+  upscaleAfter: 'After',
+  upscalePreviewing: 'Making the preview…',
+  upscaleWorking: 'Upscaling… {done} of {total}',
+  upscaleFailed: 'Upscale does not work on this device.',
 }

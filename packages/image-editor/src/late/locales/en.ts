@@ -64,4 +64,9 @@ export const en = {
   alignBottom: 'Align bottom edges',
   // the notice while a filter runs on the whole layer (Filter menu, OK); {percent}: how much is done, as 40%
   applyingFilter: 'Applying the filter… {percent}',
+  // Image menu and the Crop flyout: the AI upscale dialog's row, its undo steps and its notice
+  upscaleEnhance: 'AI Upscale & Enhance',
+  upscale: 'AI Upscale',
+  enhance: 'AI Enhance',
+  upscaling: 'Upscaling…',
 }

@@ -721,7 +721,7 @@ before Zoom out and H and Z still choose them`.
 | Marquee    | M      | Rectangle select, Ellipse select                                  |
 | Lasso      | L      | Lasso, Polygonal lasso, Magnetic lasso                            |
 | Select     | W      | Select by colour                                                  |
-| Crop       | C      | Crop                                                              |
+| Crop       | C      | Crop; AI Upscale & Enhance… (a command, below a separator)        |
 | Eyedropper | I      | Colour picker                                                     |
 | Healing    | J      | Spot healing brush, Healing brush, Patch, Content-aware fill      |
 | Brush      | B      | Brush                                                             |
@@ -786,7 +786,7 @@ options bar is a slider field`.
   Layer (Rasterize layer only, owner 2026-11-23; the Layers panel's other commands could join
   it later), Filter (each pack's filters).
   **The Image menu has submenus** (owner decision, 2026-11-21; Photoshop's Image menu):
-  **Adjustments ▸** | Image size…, Canvas size…, Fit canvas to content | **Image rotation ▸**
+  **Adjustments ▸** | Image size…, AI Upscale & Enhance…, Canvas size…, Fit canvas to content | **Image rotation ▸**
   | Remove background…, Recognize text (OCR)… | Insert from image library… (what other
   packs add to the Image menu, after the owner's list). Adjustments holds every adjustment
   in Photoshop's order and groups: Brightness/Contrast…, Levels…, Curves… | Hue/Saturation…,
@@ -1854,6 +1854,91 @@ picture as it is`. **Its place** (owner decision, 2026-11-20): right under Canva
   rotation submenu (Menus beside File). Acceptance (`tests/image-size.test.ts`): `the Image
 menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and
 Recognize text…`.
+- **AI Upscale & Enhance…** (Image menu, in the group of the sizes right after Image size…;
+  owner decision, 2026-11-18, approved for Alpha; names owner-approved the same day, the
+  Chinese wording in the zh dictionary; search aliases upscale, enhance, super resolution,
+  sharpen, HD and their Chinese equivalents, listed in the AI op's note; the menu row is found
+  by Search commands as every menu row is): makes a low-resolution, blocky or JPEG-damaged
+  picture larger and sharper with Real-ESRGAN's small general model (realesr-general-x4v3,
+  SRVGGNetCompact, 1.2 M parameters, BSD-3-Clause weights; the training data is DF2K and OST,
+  DIV2K's terms say "academic research purpose only", accepted by the owner on 2026-11-18 with
+  the data disclosed on /licenses, in NOTICE and in ASSET-MODIFICATIONS.md). One model, run in
+  Remove Background's worker (`@gladoffice/cutout`, `./upscale`: the one-click cut-out and the
+  upscaler share that worker and its opened runtime; the AI fill has a worker of its own), on
+  WebGPU when the device has a real adapter, else WebAssembly, and WebAssembly when the GPU
+  cannot open the model.
+  - **Files** (architecture.md, Heavy files on use): the model,
+    `realesr-general-x4v3_fp16.onnx` (2.4 MB), is in git beside U²-Net small in
+    `packages/cutout/assets/` (it is about U²-Net's size; the AI fill's 14 MB model is a release
+    pack instead) and is served from the models' versioned folder (`cutout/<hash>/`,
+    `apps/web/config/heavy-files.ts`); the runtime is the build's one onnxruntime-web 1.31.1
+    (`ort/<hash>/`, `@gladoffice/heavy-files/ort`), so a runtime Remove background, the AI fill
+    or speech downloaded serves the upscaler too. The first use downloads about 5 MB (the
+    model and the WebAssembly runtime as they travel compressed; about 7 MB with the WebGPU
+    runtime); the offline cache keeps them. The desktop app carries them and downloads
+    nothing (`filesInApp`, no first-use note). `packages/cutout/tools/convert-upscale.py`
+    records how the weights were converted (provenance; the build does not run it).
+  - **Loading** (Budgets): nothing of it is in the editor's first open. The menu row is built
+    with the menu rows (`src/editor/menu-rows.ts`); the Crop flyout's row is a few lines of the
+    flyout; their strings are late strings (`src/late/`: `upscaleEnhance`, `upscale`,
+    `enhance`, `upscaling`). The command (`src/size/upscale-command.ts`), the dialog and its
+    strings (`@gladoffice/cutout/upscale-dialog`, the cut-out's dictionaries), the worker and the
+    model load on first use. The command, the step, the dialog, its client and the tile maths
+    are one chunk, `upscale` (`apps/web/config/shared-helpers.ts`, `upscaleParts`; the AI's
+    `upscale` op loads it too), and the page side it shares with Remove background (the
+    cut-out's client and the channel to the worker) is one chunk, `cutout-client`. Acceptance
+    (`apps/web/tests/shared-helpers.test.ts`): `its command, dialog, client and tile maths are
+one chunk on use; the worker side stays out`.
+  - **The dialog** (the shared dialog frame, like Remove background): two modes, **Upscale**
+    (**2×** or **4×**) and **Enhance (keep size)** (the same size, sharper and with the blocks
+    and JPEG noise cleaned; an option of this dialog rather than a menu row of its own, since
+    it is the same model and the same steps), the size before and after ("640 × 480 px →
+    1280 × 960 px"), a before/after preview of a 96 px crop at the layer's centre (shown at
+    the result's scale, nearest-neighbour for the before half), and the first-use note with
+    its download size, as Remove background's ("Downloads about 5 MB, once"). The preview runs
+    as soon as the dialog opens (downloading on first use, as Remove background does). A
+    choice whose result would be above the editor's largest side (`MAX_SIDE`, 4096 px) is
+    disabled with the reason ("Too large: at most 4096 px a side"). **Apply** runs the whole
+    layer with a progress bar (tiles done of tiles) and **Cancel** (also Escape), which stops
+    the worker and changes nothing; **Close** before Apply changes nothing.
+  - **What it changes:** the active pixel layer, as Remove background does (the model sees
+    that layer only, so a layered picture keeps its other layers' own content). With 2× or
+    4× the canvas grows to fit: every other pixel layer and every mask is resized as Image
+    size resizes them, the active layer is replaced by the model's result, in one undo step
+    named "AI Upscale" through the step that changes the picture's size (`doc.resize`).
+    Enhance (keep size) changes the active layer's pixels only (one undo step, "AI Enhance").
+    The step names are late strings in the user's language, as Rotate by angle's. A group or
+    an adjustment layer as the active layer: the row is disabled; a locked layer refuses with
+    the lock's notice. A pending edit is applied first, as for Rotate. The model sees the
+    colours only; the layer's alpha is resized as Image size resizes it (Keep size keeps it).
+  - **Engine** (`packages/cutout/src/upscale-tiles.ts`, pure): the model is native ×4. The
+    picture is cut into tiles of 256 px, each run with a 34 px margin of real neighbours
+    (the model's whole receptive field: 34 3×3 convolutions), and only the tile's own part of
+    the output is kept, so the result is exactly the whole-picture result: no seams and no
+    blending, and the same input always gives the same bytes on one backend. 2× and Keep
+    size average each 2×2 or 4×4 block of the ×4 output (an area filter, the supersampled
+    result), tile by tile, so memory stays at one tile's ×4 output.
+  - **What it cannot do** (the dialog's help line says it in one sentence): it makes
+    edges and textures look sharp; it does not recover detail that is not in the picture. A
+    censoring mosaic stays a mosaic with smoother blocks; a face of a few dozen pixels gets
+    plausible but invented, painterly features; text below about 8 px a letter stays
+    unreadable. There is no face-specific model (GFPGAN's training data, FFHQ, is CC BY-NC-SA).
+  - **Left tool rail:** the Crop group's flyout lists **AI Upscale & Enhance…** after Crop,
+    under a separator: a one-shot command that opens the same dialog (it is not a tool and
+    never becomes the group's shown tool). The Crop group shows its flyout arrow for it.
+    Acceptance (`packages/cutout/tests/upscale-tiles.test.ts`): `tiles with a margin of the
+receptive field cover the picture exactly once`, `the area filter halves a 4x tile to 2x and
+quarters it to the same size`, `a choice above the largest side is refused`, `the worker
+answers with tiles done and the upscaled picture`, `a cancelled upscale stops the worker and
+resolves nothing`; (`packages/cutout/tests/upscale-dialog.test.ts`) `a choice above the largest
+side is disabled with the reason`, `Cancel before or during Apply returns null and stops the
+model`, `Apply hands back the scale chosen and the whole layer upscaled`;
+    (`packages/cutout/tests/upscale-model.test.ts`, onnxruntime-web WebAssembly in Node) `the model
+upscales a small picture 4x and tiled equals whole`; (`tests/upscale.test.ts`) `upscaling 2x
+resizes every layer and replaces the active one in one undo step`, `keep size changes only the
+active layer`, `the row is off on a group and the Crop flyout runs the same command`; E2E
+    (`e2e/web/image-editor-upscale.spec.ts`): `Image › AI Upscale & Enhance 2x doubles the picture
+and one undo restores it`.
 - OpenEXR and Radiance HDR come later. Batch convert, resize and compress is the conversions
   work (conversions.md, Batch images), built on these exports.
 - The Image kind's file pickers and the system file handlers list the new types (shell.md,
@@ -2226,7 +2311,10 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     outlines, below), which paint the layer's pixels too, never its mask; **edit text** of
     an existing text layer and editable **shape layers** of every kind of the shape tools
     (Layer extras and shape layers, below);
-  - **picture:** remove background; insert a library picture as a layer (a name from the
+  - **picture:** remove background; upscale (`upscale {scale: 1 | 2 | 4, layer?}`, the same
+    model and steps as AI Upscale & Enhance; 1 is Enhance (keep size); a result above 4096 px
+    a side is rejected with that reason; like the cut-out it needs its model, which runs in
+    the app, so the CLI rejects it with that reason); insert a library picture as a layer (a name from the
     existing `picture_search`), or in the app a picture the user attached to the message
     (`insertPicture {name: "attachment:<index>"}`, owner-approved 2026-11-30): a PNG, JPEG
     or WebP checked by its bytes, decoded by the editor's own codec and added as a new
@@ -2477,6 +2565,7 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `the preview shows transparency over a checkerboard and says its transparent share`
 - `the guide says fill, gradient and shape paint pixels, never the mask`
 - `remove background that changes nothing is rejected with that reason`
+- `upscale doubles the picture through the agent and rejects a result above the largest side`
 - Retouch ops (`packages/image-editor/tests/agent-retouch.test.ts`, CLI
   `packages/cli/tests/image.test.ts`): `the retouch ops paint the same pixels as the tools
 for the same stroke`, `clone stamp copies from the source at the first point's offset,

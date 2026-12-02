@@ -55,4 +55,8 @@ export default {
   alignVCenter: 'יישור המרכזים האנכיים',
   alignBottom: 'יישור הקצוות התחתונים',
   applyingFilter: 'מחיל את המסנן… {percent}',
+  upscaleEnhance: 'הגדלה ושיפור באמצעות AI',
+  upscale: 'הגדלה באמצעות AI',
+  enhance: 'שיפור באמצעות AI',
+  upscaling: 'מגדיל…',
 } satisfies Record<keyof typeof en, string>

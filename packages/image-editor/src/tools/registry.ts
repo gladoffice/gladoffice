@@ -71,6 +71,11 @@ export type Group = (typeof GROUPS)[number]
  *  group, not on the rail (docs/spec/image-editor.md, Tool rail) */
 export const VIEW_GROUPS: readonly GroupId[] = ['hand', 'zoom']
 
+/** whether a rail group has a flyout: more than one tool, or Crop, whose flyout also lists
+ *  AI Upscale & Enhance… (docs/spec/image-editor.md, AI Upscale & Enhance) */
+export const hasFlyout = (g: { group: Group; tools: readonly unknown[] }): boolean =>
+  g.tools.length > 1 || g.group.id === 'crop'
+
 /** every tool of the series, in its group's order; its id is also its name key */
 const CATALOGUE = {
   move: { group: 'move', icon: Move },

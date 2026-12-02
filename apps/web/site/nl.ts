@@ -108,6 +108,8 @@ export default {
   builtOn3d: 'three.js (3D-modellen en 3D-scènes).',
   builtOnPictures:
     'ONNX Runtime, U²-Net (achtergronden van afbeeldingen verwijderen) en MI-GAN (objecten en oneffenheden verwijderen; dit model is getraind op de Places2-dataset, die de makers ervan beschikbaar stellen voor academisch onderzoek en onderwijs);',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba en pypinyin (offline tekst-naar-spraak; de trainingsdata van de Chinese stemmen van Kokoro is in licentie verkregen van LongMaoData).',
   enginesText:

@@ -20,16 +20,16 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
 `node scripts/app-web.mjs --desktop` (`apps/desktop/scripts/app-web.mjs`, the
 `beforeBuildCommand`), the same script the mobile app builds with:
 
-| Part                                                                               | Where it comes from                                                           |
-| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| The shell, every editor and viewer, their WASM engines and PDF data                | in the app                                                                    |
-| The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)              | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
-| OCR language data, all 21 languages (`pdf/tessdata/`)                              | in the app                                                                    |
-| Remove Background's model and the image editor's AI fill model, MI-GAN (`cutout/`) | in the app (AI fill only when the `inpaint` pack was there at build)          |
-| Speech's model, its twelve voices and the G2P data (`tts/`)                        | in the app (when the `tts` pack was there at build)                           |
-| The onnxruntime-web runtime shared by those models and speech (`ort/`)             | in the app                                                                    |
-| Templates, their pictures, the image library                                       | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
-| GladOffice fonts                                                                   | on use, from `font0` and `font1.gladoffice.com`, as on the web                |
+| Part                                                                                                                        | Where it comes from                                                           |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| The shell, every editor and viewer, their WASM engines and PDF data                                                         | in the app                                                                    |
+| The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                                                       | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
+| OCR language data, all 21 languages (`pdf/tessdata/`)                                                                       | in the app                                                                    |
+| Remove Background's model and the image editor's AI fill model, MI-GAN, and AI Upscale & Enhance's, Real-ESRGAN (`cutout/`) | in the app (AI fill only when the `inpaint` pack was there at build)          |
+| Speech's model, its twelve voices and the G2P data (`tts/`)                                                                 | in the app (when the `tts` pack was there at build)                           |
+| The onnxruntime-web runtime shared by those models and speech (`ort/`)                                                      | in the app                                                                    |
+| Templates, their pictures, the image library                                                                                | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
+| GladOffice fonts                                                                                                            | on use, from `font0` and `font1.gladoffice.com`, as on the web                |
 
 - **Bundled, not downloaded on first launch** (decided 2026-11-10 by size; speech and
   the AI fill model, added to the web build's heavy files on 2026-11-18 and 2026-11-20,
@@ -90,15 +90,15 @@ The desktop app runs the same page as the web build and turns the web build's in
 offline machinery off at run time, on `platform.app === 'desktop'` (owner decision,
 2026-11-10: runtime checks, no separate build). Audited 2026-11-10:
 
-| Web feature                                                                                  | In the desktop app                                                                                                                                                                                     |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Service worker, its "Update ready · Reload" and offline-cache notices                        | not registered (`registerServiceWorker`)                                                                                                                                                               |
-| Idle prefetch of editors, Home's prefetch of recent editors, an opened editor's likely parts | none: every file is on disk (`prefetch.ts`)                                                                                                                                                            |
-| An opening editor's download progress ("Downloading … 40 %")                                 | none (`downloadEditor` returns at once)                                                                                                                                                                |
-| Install dialog, its palette entry, the Home install hint, the install prompt                 | none (`watchInstall`, `installEntry`, `installHintVisible`); the top bar's Download & storage button and the palette offer **Updates & storage** instead ([Updates and storage](#updates-and-storage)) |
-| Web app · full download and its resume                                                       | never starts (`resumesFullDownload`)                                                                                                                                                                   |
-| Safari's 7-day notice on recovery copies                                                     | none (`copiesExpire`)                                                                                                                                                                                  |
-| First-use download notices and progress: speech, Remove Background, AI fill, PDF OCR         | none: the files are on disk (`filesInApp`, `@gladoffice/heavy-files/in-app`); speech is `ready`, so the agent's `tts` op is never refused for a download                                               |
+| Web feature                                                                                                | In the desktop app                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Service worker, its "Update ready · Reload" and offline-cache notices                                      | not registered (`registerServiceWorker`)                                                                                                                                                               |
+| Idle prefetch of editors, Home's prefetch of recent editors, an opened editor's likely parts               | none: every file is on disk (`prefetch.ts`)                                                                                                                                                            |
+| An opening editor's download progress ("Downloading … 40 %")                                               | none (`downloadEditor` returns at once)                                                                                                                                                                |
+| Install dialog, its palette entry, the Home install hint, the install prompt                               | none (`watchInstall`, `installEntry`, `installHintVisible`); the top bar's Download & storage button and the palette offer **Updates & storage** instead ([Updates and storage](#updates-and-storage)) |
+| Web app · full download and its resume                                                                     | never starts (`resumesFullDownload`)                                                                                                                                                                   |
+| Safari's 7-day notice on recovery copies                                                                   | none (`copiesExpire`)                                                                                                                                                                                  |
+| First-use download notices and progress: speech, Remove Background, AI fill, AI Upscale & Enhance, PDF OCR | none: the files are on disk (`filesInApp`, `@gladoffice/heavy-files/in-app`); speech is `ready`, so the agent's `tts` op is never refused for a download                                               |
 
 The Docs and Sheets editors' old `-webkit-app-region` rules (from an Electron frame) are
 gone: the editors run in frames under the shell's bar, which alone drags the window
@@ -557,7 +557,7 @@ Without the converter, OCR and Remove Background the packages would be about 170
 smaller; downloading them on first launch was rejected (What the app carries).
 Speech (`tts/`, about 49 MB gzipped as served) and the AI fill model (14 MB) came after this
 measurement and add about 63 MB to the embedded build when their packs are present; not
-measured in a package yet.
+measured in a package yet. AI Upscale & Enhance's model (2.4 MB, in git) came after it too.
 
 ## Agent connector
 

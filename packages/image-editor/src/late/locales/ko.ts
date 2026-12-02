@@ -55,4 +55,8 @@ export default {
   alignVCenter: '수직 가운데 정렬',
   alignBottom: '아래쪽 가장자리 정렬',
   applyingFilter: '필터 적용 중… {percent}',
+  upscaleEnhance: 'AI 확대 및 화질 개선',
+  upscale: 'AI 확대',
+  enhance: 'AI 화질 개선',
+  upscaling: '확대 중…',
 } satisfies Record<keyof typeof en, string>

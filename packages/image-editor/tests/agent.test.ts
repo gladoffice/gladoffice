@@ -17,7 +17,8 @@ import { at, solid } from './harness'
 /** a 40 × 30 picture: red left half, blue right half */
 function picture(): PictureDoc {
   const p = solid(40, 30, [0, 0, 255, 255])
-  for (let y = 0; y < 30; y++) for (let x = 0; x < 20; x++) p.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
+  for (let y = 0; y < 30; y++)
+    for (let x = 0; x < 20; x++) p.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
   return new PictureDoc(40, 30, p)
 }
 
@@ -30,8 +31,13 @@ const ok = async (doc: PictureDoc, ops: unknown[], env?: ApplyEnv) => {
 describe('picture agent ops', () => {
   it('image_read lists the size, layers, selection and history', async () => {
     const doc = picture()
-    await ok(doc, [{ op: 'addLayer', name: 'Top' }, { op: 'selectRect', x: 0, y: 0, width: 20, height: 30 }])
-    const text = readImage(doc, undefined, { colors: { foreground: '#000000', background: '#ffffff' } })
+    await ok(doc, [
+      { op: 'addLayer', name: 'Top' },
+      { op: 'selectRect', x: 0, y: 0, width: 20, height: 30 },
+    ])
+    const text = readImage(doc, undefined, {
+      colors: { foreground: '#000000', background: '#ffffff' },
+    })
     expect(text).toContain('picture 40 × 30 px, 2 layer(s)')
     expect(text).toMatch(/#1 \* "Top", pixels/)
     expect(text).toMatch(/#0 "Background", pixels/)
@@ -65,11 +71,18 @@ describe('picture agent ops', () => {
     const before = [...doc.layers[0]!.pixels.data]
     const steps = doc.history.size
     // the second op is misspelt: nothing of the batch is applied
-    const rejected = await applyImageOps(doc, [{ op: 'invertColors' }, { op: 'gausianBlur', radius: 3 }])
-    expect(rejected).toMatchObject({ failure: { index: 1, op: 'gausianBlur', reason: 'unknown_op', did_you_mean: 'gaussianBlur' } })
+    const rejected = await applyImageOps(doc, [
+      { op: 'invertColors' },
+      { op: 'gausianBlur', radius: 3 },
+    ])
+    expect(rejected).toMatchObject({
+      failure: { index: 1, op: 'gausianBlur', reason: 'unknown_op', did_you_mean: 'gaussianBlur' },
+    })
     const range = await applyImageOps(doc, [{ op: 'gaussianBlur', radius: 900 }])
     expect(range).toMatchObject({ failure: { index: 0, reason: 'op_rejected' } })
-    expect('failure' in range && range.failure.usage).toMatch(/^Usage: gaussianBlur \{radius\?, layer\?\} \(fields: guide image filter\)/)
+    expect('failure' in range && range.failure.usage).toMatch(
+      /^Usage: gaussianBlur \{radius\?, layer\?\} \(fields: guide image filter\)/,
+    )
     // a failure while applying (a layer that is not there) rolls back the ops before it
     const late = await applyImageOps(doc, [{ op: 'invertColors' }, { op: 'deleteLayer', layer: 5 }])
     expect(late).toMatchObject({ failure: { index: 1, reason: 'target_not_found' } })
@@ -94,10 +107,22 @@ describe('picture agent ops', () => {
     }
     // every op is in its group's guide, with its fields
     for (const def of imageOps()) expect(guide(def.group)).toContain(`${def.op}`)
-    expect(guide('filter')).toMatch(/gaussianBlur: .*\n {2}fields \{"radius":\{"type":"number","description":"px; 0.1 to 250"\}/)
-    expect(body.groups.map((g) => g.name)).toEqual(['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'retouch', 'picture', 'frames'])
+    expect(guide('filter')).toMatch(
+      /gaussianBlur: .*\n {2}fields \{"radius":\{"type":"number","description":"px; 0.1 to 250"\}/,
+    )
+    expect(body.groups.map((g) => g.name)).toEqual([
+      'adjust',
+      'filter',
+      'size',
+      'select',
+      'layer',
+      'paint',
+      'retouch',
+      'picture',
+      'frames',
+    ])
     // the ops that need a browser or a model say so
-    for (const op of ['selectSubject', 'selectDescription', 'removeBackground', 'text'])
+    for (const op of ['selectSubject', 'selectDescription', 'removeBackground', 'upscale', 'text'])
       expect(body.ops.find((e) => e.op === op)?.note).toMatch(/needs/)
   })
 
@@ -118,8 +143,16 @@ describe('picture agent ops', () => {
     expect([doc.width, doc.height]).toEqual([5, 10])
     await ok(doc, [{ op: 'imageSize', width: 10 }])
     expect([doc.width, doc.height]).toEqual([10, 20])
-    expect(doc.history.steps.map((s) => s.label)).toEqual(['crop', 'flipH', 'rotateRight', 'imageSize', 'imageSize'])
-    expect(await applyImageOps(doc, [{ op: 'crop', x: 100, y: 100, width: 5, height: 5 }])).toMatchObject({
+    expect(doc.history.steps.map((s) => s.label)).toEqual([
+      'crop',
+      'flipH',
+      'rotateRight',
+      'imageSize',
+      'imageSize',
+    ])
+    expect(
+      await applyImageOps(doc, [{ op: 'crop', x: 100, y: 100, width: 5, height: 5 }]),
+    ).toMatchObject({
       failure: { index: 0, reason: 'out_of_range' },
     })
   })
@@ -127,7 +160,12 @@ describe('picture agent ops', () => {
   it('move and transform shift, scale and rotate the pixels of a layer through the agent', async () => {
     const doc = picture()
     // a 10 × 10 green square at (0, 0) on a transparent layer
-    await ok(doc, [{ op: 'addLayer', name: 'Logo' }, { op: 'selectRect', x: 0, y: 0, width: 10, height: 10 }, { op: 'fill', color: '#00ff00' }, { op: 'selectNone' }])
+    await ok(doc, [
+      { op: 'addLayer', name: 'Logo' },
+      { op: 'selectRect', x: 0, y: 0, width: 10, height: 10 },
+      { op: 'fill', color: '#00ff00' },
+      { op: 'selectNone' },
+    ])
     await ok(doc, [{ op: 'move', layer: 1, dx: 20, dy: 5 }])
     const logo = () => doc.layers[1]!.pixels
     expect(at(logo(), 25, 10)).toEqual([0, 255, 0, 255])
@@ -144,13 +182,20 @@ describe('picture agent ops', () => {
     expect(at(logo(), 16, 1)[3]).toBe(0)
     // the background never moved
     expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([255, 0, 0, 255])
-    expect(await applyImageOps(doc, [{ op: 'transform', layer: 1 }])).toMatchObject({ failure: { index: 0, reason: 'op_rejected' } })
-    expect(await applyImageOps(doc, [{ op: 'move', layer: 1, dx: 'far' }])).toMatchObject({ failure: { index: 0 } })
+    expect(await applyImageOps(doc, [{ op: 'transform', layer: 1 }])).toMatchObject({
+      failure: { index: 0, reason: 'op_rejected' },
+    })
+    expect(await applyImageOps(doc, [{ op: 'move', layer: 1, dx: 'far' }])).toMatchObject({
+      failure: { index: 0 },
+    })
   })
 
   it('canvas size extends about an anchor and fills the new area of the bottom layer', async () => {
     const doc = picture()
-    await ok(doc, [{ op: 'addLayer', name: 'Top' }, { op: 'canvasSize', width: 60, height: 50, anchor: 'top-left', fill: '#ffffff' }])
+    await ok(doc, [
+      { op: 'addLayer', name: 'Top' },
+      { op: 'canvasSize', width: 60, height: 50, anchor: 'top-left', fill: '#ffffff' },
+    ])
     expect([doc.width, doc.height]).toEqual([60, 50])
     expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([255, 0, 0, 255])
     expect(at(doc.layers[0]!.pixels, 50, 40)).toEqual([255, 255, 255, 255])
@@ -160,7 +205,9 @@ describe('picture agent ops', () => {
     // centred: 20 of 60 px about the middle keeps columns 20–39
     expect([doc.width, doc.height]).toEqual([20, 50])
     expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([0, 0, 255, 255])
-    expect(await applyImageOps(doc, [{ op: 'canvasSize', anchor: 'left' }])).toMatchObject({ failure: { index: 0 } })
+    expect(await applyImageOps(doc, [{ op: 'canvasSize', anchor: 'left' }])).toMatchObject({
+      failure: { index: 0 },
+    })
     expect(imageOpCatalogBody().ops.find((e) => e.op === 'canvasSize')?.examples?.length).toBe(1)
   })
 
@@ -172,13 +219,19 @@ describe('picture agent ops', () => {
     await ok(doc, [{ op: 'selectColor', color: '#0000ff', tolerance: 5 }])
     expect(doc.selection![30]).toBe(255)
     expect(doc.selection![0]).toBe(0)
-    await ok(doc, [{ op: 'selectRect', x: 0, y: 0, width: 10, height: 10 }, { op: 'selectRect', x: 30, y: 20, width: 10, height: 10, mode: 'add' }])
+    await ok(doc, [
+      { op: 'selectRect', x: 0, y: 0, width: 10, height: 10 },
+      { op: 'selectRect', x: 30, y: 20, width: 10, height: 10, mode: 'add' },
+    ])
     expect(readImage(doc, 'selection')).toBe('selection: box [0, 0, 40, 30], 17% of the picture')
     await ok(doc, [{ op: 'selectInvert' }])
     expect(doc.selection![0]).toBe(0)
     expect(doc.selection![15 * 40 + 20]).toBe(255)
     // a fill keeps to the selection
-    await ok(doc, [{ op: 'selectRect', x: 0, y: 0, width: 5, height: 5 }, { op: 'fill', color: '#00ff00' }])
+    await ok(doc, [
+      { op: 'selectRect', x: 0, y: 0, width: 5, height: 5 },
+      { op: 'fill', color: '#00ff00' },
+    ])
     expect(at(doc.layers[0]!.pixels, 1, 1)).toEqual([0, 255, 0, 255])
     expect(at(doc.layers[0]!.pixels, 6, 6)).toEqual([255, 0, 0, 255])
     await ok(doc, [{ op: 'selectNone' }])
@@ -187,17 +240,22 @@ describe('picture agent ops', () => {
 
   it('select by description is rejected without a model that reads pictures', async () => {
     const doc = picture()
-    const subject = async (p: { width: number; height: number }) => new Uint8Array(p.width * p.height).fill(255)
+    const subject = async (p: { width: number; height: number }) =>
+      new Uint8Array(p.width * p.height).fill(255)
     const op = { op: 'selectDescription', box: [0, 0, 10, 10] }
     const without = await applyImageOps(doc, [op], { subject })
     expect(without).toMatchObject({ failure: { index: 0, reason: 'op_rejected' } })
-    expect('failure' in without && without.failure.error).toMatch(/needs a model that reads pictures/)
+    expect('failure' in without && without.failure.error).toMatch(
+      /needs a model that reads pictures/,
+    )
     expect(doc.selection).toBeNull()
     // the cut-out model alone is not enough; with a model that reads pictures it selects in the box
     await ok(doc, [op], { subject, readsPictures: true })
     expect(readImage(doc, 'selection')).toMatch(/box \[0, 0, 10, 10\]/)
     // the other model ops are rejected where no model runs (the command line)
-    expect(await applyImageOps(doc, [{ op: 'selectSubject' }])).toMatchObject({ failure: { error: /needs the cut-out model/ } })
+    expect(await applyImageOps(doc, [{ op: 'selectSubject' }])).toMatchObject({
+      failure: { error: /needs its model \(the cut-out or the upscale model\)/ },
+    })
   })
 
   it('layer ops add, reorder, group and mask layers', async () => {
@@ -227,9 +285,16 @@ describe('picture agent ops', () => {
     expect(doc.layers.map((l) => l.name)).toEqual(['Background'])
     // an adjustment as an adjustment layer
     await ok(doc, [{ op: 'hueSaturation', saturation: -100, asLayer: true }])
-    expect(doc.layers[1]).toMatchObject({ kind: 'adjustment', adjustment: { id: 'hueSaturation', values: { hue: 0, saturation: -100 } } })
+    expect(doc.layers[1]).toMatchObject({
+      kind: 'adjustment',
+      adjustment: { id: 'hueSaturation', values: { hue: 0, saturation: -100 } },
+    })
     expect(at(doc.flatten(), 0, 0)[0]).toBe(at(doc.flatten(), 0, 0)[1])
-    await ok(doc, [{ op: 'deleteLayer', layer: 1 }, { op: 'duplicateLayer', layer: 0 }, { op: 'mergeDown', layer: 1 }])
+    await ok(doc, [
+      { op: 'deleteLayer', layer: 1 },
+      { op: 'duplicateLayer', layer: 0 },
+      { op: 'mergeDown', layer: 1 },
+    ])
     expect(doc.layers).toHaveLength(1)
   })
 
@@ -283,16 +348,24 @@ describe('picture agent ops', () => {
     expect('warnings' in limited && limited.warnings).toEqual([
       {
         code: 'mask_invert_in_selection',
-        message: expect.stringMatching(/only inside the current selection \(about 50 % of the canvas\).*selectNone/),
+        message: expect.stringMatching(
+          /only inside the current selection \(about 50 % of the canvas\).*selectNone/,
+        ),
       },
     ])
     // the pixels' behaviour is as before: inverted inside the selection only
-    expect([at(doc.layers[0]!.mask!.pixels, 5, 5)[0], at(doc.layers[0]!.mask!.pixels, 30, 5)[0]]).toEqual([0, 255])
+    expect([
+      at(doc.layers[0]!.mask!.pixels, 5, 5)[0],
+      at(doc.layers[0]!.mask!.pixels, 30, 5)[0],
+    ]).toEqual([0, 255])
     // no selection: the whole mask, no warning
     const whole = await applyImageOps(doc, [{ op: 'selectNone' }, { op: 'editMask', invert: true }])
     expect('warnings' in whole && whole.warnings).toBeFalsy()
     // fill alone in a selection is what the selection is for: no warning
-    const fill = await applyImageOps(doc, [{ op: 'selectRect', x: 0, y: 0, width: 20, height: 30 }, { op: 'editMask', fill: 0 }])
+    const fill = await applyImageOps(doc, [
+      { op: 'selectRect', x: 0, y: 0, width: 20, height: 30 },
+      { op: 'editMask', fill: 0 },
+    ])
     expect('warnings' in fill && fill.warnings).toBeFalsy()
   })
 
@@ -300,7 +373,9 @@ describe('picture agent ops', () => {
     const layer = readGuide(opGroupTopics(imageOpCatalogBody()), { topic: 'layer' }).output
     const edit = layer.split('\n').find((l) => l.trimStart().startsWith('editMask:'))!
     expect(edit).toMatch(/invert inverts it inside the selection only/)
-    expect(edit).toMatch(/A vignette: addLayer \{fill:"#000000"\}, selectEllipse, feather, selectInvert, addMask, selectNone/)
+    expect(edit).toMatch(
+      /A vignette: addLayer \{fill:"#000000"\}, selectEllipse, feather, selectInvert, addMask, selectNone/,
+    )
     // the same ops, in that order
     const doc = picture()
     await ok(doc, [
@@ -313,7 +388,10 @@ describe('picture agent ops', () => {
     ])
     const flat = doc.flatten()
     // (nearly) black in the corners, the picture in the middle
-    for (const [x, y] of [[0, 0], [39, 29]] as const)
+    for (const [x, y] of [
+      [0, 0],
+      [39, 29],
+    ] as const)
       for (const c of at(flat, x, y).slice(0, 3)) expect(c).toBeLessThanOrEqual(2)
     expect(at(flat, 10, 15)).toEqual([255, 0, 0, 255])
     expect(at(flat, 30, 15)).toEqual([0, 0, 255, 255])
@@ -341,13 +419,17 @@ describe('picture agent ops', () => {
     // scaled down to fit the picture
     expect(at(doc.layers[1]!.pixels, 20, 15)).toEqual([0, 255, 0, 255])
     expect(doc.history.steps.at(-1)!.label).toBe('libraryInsert')
-    expect(await applyImageOps(doc, [{ op: 'insertPicture', name: 'nope.webp' }], { library })).toMatchObject({
+    expect(
+      await applyImageOps(doc, [{ op: 'insertPicture', name: 'nope.webp' }], { library }),
+    ).toMatchObject({
       failure: { reason: 'target_not_found', error: /use a name from picture_search/ },
     })
     // without the app's library (the command line) the op says why
-    expect(await applyImageOps(doc, [{ op: 'insertPicture', name: 'cat-001.webp' }])).toMatchObject({
-      failure: { error: /image library/ },
-    })
+    expect(await applyImageOps(doc, [{ op: 'insertPicture', name: 'cat-001.webp' }])).toMatchObject(
+      {
+        failure: { error: /image library/ },
+      },
+    )
   })
 })
 
@@ -408,11 +490,60 @@ describe('transparency and masks through the agent', () => {
     expect(doc.history.size).toBe(0)
     // one that keeps the left half: the summary says how much is now transparent
     const half: ApplyEnv = {
-      subject: async (p) => Uint8Array.from({ length: p.width * p.height }, (_, q) => (q % p.width < 20 ? 255 : 0)),
+      subject: async (p) =>
+        Uint8Array.from({ length: p.width * p.height }, (_, q) => (q % p.width < 20 ? 255 : 0)),
     }
     const done = await ok(doc, [{ op: 'removeBackground', layer: 0 }], half)
     expect(done.summary[0]).toMatch(/50% of it transparent/)
     expect(at(doc.layers[0]!.pixels, 30, 0)[3]).toBe(0)
+  })
+
+  it('upscale doubles the picture through the agent and rejects a result above the largest side', async () => {
+    const doc = picture()
+    // an upscale model that enlarges by nearest neighbour
+    const calls: number[] = []
+    const env: ApplyEnv = {
+      upscale: async (p, scale) => {
+        calls.push(scale)
+        const out = solid(p.width * scale, p.height * scale, [0, 0, 0, 255])
+        for (let y = 0; y < out.height; y++)
+          for (let x = 0; x < out.width; x++)
+            out.data.set(
+              at(p, Math.floor(x / scale), Math.floor(y / scale)).slice(0, 3),
+              (y * out.width + x) * 4,
+            )
+        return out
+      },
+    }
+    // where no upscale model runs (the command line), the op is rejected
+    expect(await applyImageOps(doc, [{ op: 'upscale', scale: 2 }])).toMatchObject({
+      failure: { op: 'upscale', error: /needs its model/ },
+    })
+    const done = await ok(doc, [{ op: 'upscale', scale: 2 }], env)
+    expect(done.summary[0]).toMatch(/80 × 60/)
+    expect([doc.width, doc.height]).toEqual([80, 60])
+    expect(at(doc.layers[0]!.pixels, 79, 0)).toEqual([0, 0, 255, 255])
+    // the step is named by the late string (English without the user's language)
+    expect(doc.history.steps.map((s) => `${s.prefix}: ${s.label}`)).toEqual(['AI: AI Upscale'])
+    // 4096 px a side at most: 320 at 4× is 1280, again 5120: rejected, and the batch with it
+    await ok(doc, [{ op: 'upscale', scale: 4 }], env)
+    expect([doc.width, doc.height]).toEqual([320, 240])
+    const big = await applyImageOps(
+      doc,
+      [
+        { op: 'upscale', scale: 4 },
+        { op: 'upscale', scale: 4 },
+      ],
+      env,
+    )
+    expect(big).toMatchObject({ failure: { index: 1, op: 'upscale', reason: 'out_of_range' } })
+    expect('failure' in big && big.failure.error).toMatch(/at most 4096 px a side/)
+    expect([doc.width, doc.height]).toEqual([320, 240])
+    expect(calls).toEqual([2, 4, 4])
+    // keep size: the same size, one step named Enhance
+    await ok(doc, [{ op: 'upscale', scale: 1 }], env)
+    expect([doc.width, doc.height]).toEqual([320, 240])
+    expect(doc.history.steps.at(-1)!.label).toBe('AI Enhance')
   })
 })
 
@@ -432,13 +563,22 @@ describe('the Image tab agent surface', () => {
     const begun = await surface.beginRun({ runId: 'r1', attachmentIds: [] })
     expect(begun.ok).toBe(true)
     const inspected = await surface.inspect({})
-    expect(inspected.ok && inspected.value.manifest.tools.map((t) => t.name)).toEqual(['image_read', 'image_apply', 'picture_search', 'guide'])
+    expect(inspected.ok && inspected.value.manifest.tools.map((t) => t.name)).toEqual([
+      'image_read',
+      'image_apply',
+      'picture_search',
+      'guide',
+    ])
     // the editor prompt sends saving and exporting to the workspace tools
     expect(inspected.ok && inspected.value.manifest.systemPrompt).toContain(SAVE_THROUGH_WORKSPACE)
-    expect(inspected.ok && inspected.value.manifest.systemPrompt).not.toContain('Never save, export')
+    expect(inspected.ok && inspected.value.manifest.systemPrompt).not.toContain(
+      'Never save, export',
+    )
     const run = (name: string, input: Record<string, unknown>) =>
       surface.execute({ runId: 'r1', call: { id: name, name, input } } as never)
-    const applied = await run('image_apply', { ops: [{ op: 'levels', channels: [{ white: 200 }] }] })
+    const applied = await run('image_apply', {
+      ops: [{ op: 'levels', channels: [{ white: 200 }] }],
+    })
     expect(applied).toMatchObject({ ok: true, value: { mutated: true } })
     expect(doc.history.size).toBe(1)
     const read = await run('image_read', {})
@@ -446,7 +586,10 @@ describe('the Image tab agent surface', () => {
     const guide = await run('guide', { topic: 'size' })
     expect(guide.ok && guide.value.output).toContain('crop:')
     await surface.endRun({ runId: 'r1' } as never)
-    expect(await surface.undoRun({ runId: 'r1' } as never)).toMatchObject({ ok: true, value: 'undone' })
+    expect(await surface.undoRun({ runId: 'r1' } as never)).toMatchObject({
+      ok: true,
+      value: 'undone',
+    })
     expect(doc.history.position).toBe(0)
     surface.dispose()
   })

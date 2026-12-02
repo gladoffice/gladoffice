@@ -57,4 +57,8 @@ export default {
   alignVCenter: 'Zarovnat svislé středy',
   alignBottom: 'Zarovnat dolní okraje',
   applyingFilter: 'Aplikace filtru… {percent}',
+  upscaleEnhance: 'Zvětšení a vylepšení pomocí AI',
+  upscale: 'Zvětšení pomocí AI',
+  enhance: 'Vylepšení pomocí AI',
+  upscaling: 'Zvětšování…',
 } satisfies Record<keyof typeof en, string>

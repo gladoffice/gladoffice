@@ -46,6 +46,7 @@ import {
 import { canvasSize, type Anchor } from '../size/canvas'
 import { imageSize } from '../size/resize'
 import { turnImage } from '../size/turn'
+import type { UpscaleScale } from '../size/upscale'
 import { en as late } from '../late/locales/en'
 import type { LateKey } from '../late/strings.svelte'
 import { normal, rotateByAngle } from '../rotate/angle'
@@ -95,6 +96,8 @@ export interface ApplyEnv {
   readsPictures?: boolean
   /** the cut-out model: the subject of `picture` as a 0–255 mask of its size */
   subject?(picture: Pixels): Promise<Uint8Array>
+  /** the upscale model: `picture` at `scale` times its size (1: enhanced at the same size), alpha 255 */
+  upscale?(picture: Pixels, scale: UpscaleScale): Promise<Pixels>
   /** draws a text into a new layer named after it (one step) */
   text?(doc: PictureDoc, spec: TextSpec): Promise<void>
   /**
@@ -130,8 +133,9 @@ const fail = (
   extra: Partial<OpFailure> = {},
 ) => new OpError(message, reason, { usage: usageOf(def), ...extra })
 
-function hasNeed(env: ApplyEnv, need: Need): boolean {
-  if (need === 'model') return !!env.subject
+function hasNeed(env: ApplyEnv, def: OpDef): boolean {
+  const need = def.needs!
+  if (need === 'model') return def.op === 'upscale' ? !!env.upscale : !!env.subject
   if (need === 'vision') return !!env.readsPictures && !!env.subject
   if (need === 'browser') return !!env.text
   return !!env.library
@@ -158,6 +162,10 @@ function labelOf(def: OpDef, raw: Raw, env: ApplyEnv): Key {
   if (def.op === 'flip') return raw.direction === 'vertical' ? 'flipV' : 'flipH'
   if (def.op === 'shapeLayer') return shapeLabel(raw)
   if (def.op === 'rotate') return rotateLabel(raw, env)
+  if (def.op === 'upscale') {
+    const key = raw.scale === 1 ? 'enhance' : 'upscale'
+    return (env.late?.(key) ?? late[key]) as Key
+  }
   if (def.op === 'editMask' && raw.fill === undefined && !raw.invert && raw.enabled !== undefined)
     return raw.enabled ? 'enableMask' : 'disableMask'
   if (def.op === 'deleteMask' && raw.apply) return 'applyMask'
@@ -870,6 +878,26 @@ async function other(
       doc.edit('removeBackground', (p) => void (clear = cutAlpha(p, mask)), layer)
       return `background removed from #${doc.active}: ${Math.round((clear / mask.length) * 100)}% of it transparent`
     }
+    case 'upscale': {
+      pick(doc, def, raw)
+      needPixels(doc, def)
+      const scale = raw.scale as number
+      if (scale !== 1 && scale !== 2 && scale !== 4) throw fail('scale must be 1, 2 or 4', def)
+      if (doc.width * scale > MAX_SIDE || doc.height * scale > MAX_SIDE)
+        throw fail(
+          `${doc.width * scale} × ${doc.height * scale} is too large: at most ${MAX_SIDE} px a side`,
+          def,
+          'out_of_range',
+        )
+      const layer = doc.layer
+      const result = await env.upscale!(layer.pixels, scale)
+      // with the menu command's chunk, loaded on use (apps/web/config/shared-helpers.ts, upscaleParts)
+      const { applyUpscale } = await import('../size/upscale')
+      applyUpscale(doc, layer, scale, result, labelOf(def, raw, env))
+      return scale === 1
+        ? `#${doc.active} enhanced`
+        : `upscaled ${scale}×: now ${doc.width} × ${doc.height}`
+    }
     case 'insertPicture': {
       // an attached picture that cannot be used says why (its reader's message)
       const found = await env.library!(raw.name as string).catch((err: unknown) => {
@@ -920,7 +948,7 @@ export async function applyImageOps(
   try {
     for (; index < ops.length; index++) {
       const def = validateOp(ops[index])
-      if (def.needs && !hasNeed(env, def.needs))
+      if (def.needs && !hasNeed(env, def))
         throw fail(`${def.op} ${env.unavailable?.(def.needs) ?? needText(def.needs)}`, def)
       defs.push(def)
     }

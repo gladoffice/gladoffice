@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The page's one models worker (src/worker.ts), shared by the one-click cut-out and AI
+ * Upscale & Enhance so the runtime is loaded once: started on first use, asked one request
+ * at a time. The models live in the build's versioned folder (`cutout/<hash>/`) and the
+ * runtime in the build's one runtime folder (`ort/<hash>/`, `@gladoffice/heavy-files`), which
+ * the service worker keeps once used (docs/spec/architecture.md, Heavy files on use).
+ */
+import { modelFolder, ortFolder } from './folder'
+import type { CutReply, WorkerRequest } from './protocol'
+
+/** a reply that ends a request */
+type Final = Extract<CutReply, { type: 'mask' | 'upscaled' }>
+/** a reply on the way: download progress or tiles done */
+type Progress = Extract<CutReply, { type: 'progress' | 'tiles' }>
+/** a request as a client writes it; the channel adds the id and the folders */
+type Outgoing = WorkerRequest extends infer R
+  ? R extends WorkerRequest
+    ? Omit<R, 'id' | 'folder' | 'ort'>
+    : never
+  : never
+
+let worker: Worker | null = null
+let next = 0
+const waiting = new Map<
+  number,
+  { resolve(reply: Final): void; reject(error: Error): void; progress?(reply: Progress): void }
+>()
+
+function start(): Worker {
+  if (worker) return worker
+  worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'cutout' })
+  worker.onmessage = (event: MessageEvent<CutReply>) => {
+    const reply = event.data
+    const job = waiting.get(reply.id)
+    if (!job) return
+    if (reply.type === 'progress' || reply.type === 'tiles') return job.progress?.(reply)
+    waiting.delete(reply.id)
+    if (reply.type === 'error') job.reject(new Error(reply.message))
+    else job.resolve(reply)
+  }
+  worker.onerror = (event) => {
+    for (const job of waiting.values())
+      job.reject(new Error(event.message || 'cutout worker failed'))
+    waiting.clear()
+    worker?.terminate()
+    worker = null
+  }
+  return worker
+}
+
+/**
+ * Sends a request (its pixels copied and transferred) and resolves with the worker's final
+ * reply. Aborting `signal` rejects with its reason (a cancellation) and stops the model: the
+ * worker is terminated when no other request waits, and the next request starts a new one.
+ */
+export function ask(
+  request: Outgoing,
+  progress?: (reply: Progress) => void,
+  signal?: AbortSignal,
+): Promise<Final> {
+  if (signal?.aborted) return Promise.reject(signal.reason)
+  const id = ++next
+  return new Promise((resolve, reject) => {
+    const settle =
+      <T>(done: (value: T) => void) =>
+      (value: T) => {
+        signal?.removeEventListener('abort', onAbort)
+        done(value)
+      }
+    const onAbort = () => {
+      waiting.delete(id)
+      if (!waiting.size) {
+        worker?.terminate()
+        worker = null
+      }
+      reject(signal!.reason)
+    }
+    signal?.addEventListener('abort', onAbort, { once: true })
+    waiting.set(id, {
+      resolve: settle(resolve),
+      reject: settle(reject),
+      ...(progress && { progress }),
+    })
+    const message = {
+      ...request,
+      id,
+      folder: modelFolder(),
+      ort: ortFolder(),
+      data: new Uint8ClampedArray(request.data),
+    } as WorkerRequest
+    start().postMessage(message, [message.data.buffer])
+  })
+}

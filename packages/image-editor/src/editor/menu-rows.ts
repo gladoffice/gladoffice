@@ -93,7 +93,7 @@ const packSections = (ed: EditorState, id: BarMenu): Section[] =>
 
 /**
  * The Image menu (docs/spec/image-editor.md, Menus beside File; owner decision, 2026-11-21):
- * Adjustments ▸ | Image size…, Canvas size…, Fit canvas to content | Image rotation ▸ |
+ * Adjustments ▸ | Image size…, AI Upscale & Enhance…, Canvas size…, Fit canvas to content | Image rotation ▸ |
  * Remove background…, Recognize text… | what other packs add (Insert from image library…)
  */
 function imageSections(ed: EditorState, rotation: Section[], tools: Section): Section[] {
@@ -110,11 +110,20 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
     disabled: ed.busy,
     mark: 'data-pe-fit-canvas',
   }
+  // AI Upscale & Enhance… right after Image size… (docs/spec/image-editor.md, AI Upscale & Enhance)
+  const upscale: Row = {
+    id: 'upscale',
+    label: `${lateText(ed.code, 'upscaleEnhance')}…`,
+    run: () => void import('../size/upscale-command').then((m) => m.upscalePicture(ed)),
+    disabled: ed.busy || !!ed.doc.layer.kind,
+    mark: 'data-pe-command-upscale',
+  }
+  const sizes = SIZES.flatMap((id) => byId.get(id) ?? [])
   const sub = (id: string, key: 'adjustments' | 'imageRotation', groups: Section[]): Section =>
     groups.length ? [{ id, label: lateText(ed.code, key), sub: groups, mark: `data-pe-${id}` }] : []
   return [
     sub('adjustments', 'adjustments', adjustments),
-    [...SIZES.flatMap((id) => byId.get(id) ?? []), fit],
+    [...sizes.slice(0, 1), upscale, ...sizes.slice(1), fit],
     sub('image-rotation', 'imageRotation', rotation),
     tools,
     ...packs.map((section) => section.filter((row) => !taken.has(row.id))),

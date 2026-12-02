@@ -56,4 +56,8 @@ export default {
   alignVCenter: 'Allinea centri verticali',
   alignBottom: 'Allinea bordi inferiori',
   applyingFilter: 'Applicazione del filtro… {percent}',
+  upscaleEnhance: 'Ingrandisci e migliora con l’AI',
+  upscale: 'Ingrandisci con l’AI',
+  enhance: 'Migliora con l’AI',
+  upscaling: 'Ingrandimento…',
 } satisfies Record<keyof typeof en, string>

@@ -56,4 +56,8 @@ export default {
   alignVCenter: '垂直方向中央揃え',
   alignBottom: '下端揃え',
   applyingFilter: 'フィルターを適用中… {percent}',
+  upscaleEnhance: 'AIで拡大・高画質化',
+  upscale: 'AIで拡大',
+  enhance: 'AIで高画質化',
+  upscaling: '拡大中…',
 } satisfies Record<keyof typeof en, string>

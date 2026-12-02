@@ -267,3 +267,20 @@ export const latexParser =
  */
 export const lexiconExpand =
   /\/packages\/(?:artboard\/src\/search\/(?:expand\.ts|lexicon-shards\.mjs)|templates\/src\/lexicon\.ts)$/
+
+/**
+ * The image editor's AI Upscale & Enhance (docs/spec/image-editor.md, AI Upscale & Enhance):
+ * its command, the step that puts the result into the picture, the dialog with its page-side
+ * client and tile maths, as ONE chunk, `upscale`, loaded when the Image menu's or the Crop
+ * flyout's row is chosen or the AI's `upscale` op runs; in no first open. Left to Rollup they
+ * were six chunks of 0.3 to 3 KB, each a request on first use (AGENTS.md pitfall 9).
+ */
+export const upscaleParts =
+  /\/packages\/(?:image-editor\/src\/size\/upscale(?:-command)?\.ts|cutout\/src\/(?:upscale-(?:dialog|client|tiles)\.ts|UpscaleDialog\.svelte))(?:\?|$)/
+
+/**
+ * The models worker's page side that Remove Background and AI Upscale & Enhance share
+ * (`@gladoffice/cutout`: the one-click cut-out's client and the channel to the worker, under
+ * 1 KB together): one chunk, `cutout-client`, instead of the channel being a chunk of its own.
+ */
+export const cutoutClient = /\/packages\/cutout\/src\/(?:client|channel)\.ts$/

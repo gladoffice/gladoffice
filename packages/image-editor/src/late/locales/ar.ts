@@ -56,4 +56,8 @@ export default {
   alignVCenter: 'توسيط عمودي',
   alignBottom: 'محاذاة الحواف السفلية',
   applyingFilter: 'جارٍ تطبيق عامل التصفية… {percent}',
+  upscaleEnhance: 'تكبير وتحسين بالذكاء الاصطناعي',
+  upscale: 'تكبير بالذكاء الاصطناعي',
+  enhance: 'تحسين بالذكاء الاصطناعي',
+  upscaling: 'جارٍ التكبير…',
 } satisfies Record<keyof typeof en, string>
