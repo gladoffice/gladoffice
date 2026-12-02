@@ -481,9 +481,16 @@ function offerToFrames(): void {
       return configuration && keyFree(configuration)
     },
     set: async (input: AiConfiguration) => {
-      // a frame re-saving what it was given keeps the key the shell holds
-      const apiKey =
-        input.apiKey === KEY_HELD_BY_SHELL ? (session.configuration?.apiKey ?? '') : input.apiKey
+      // a frame re-saving what it was given keeps the key the shell holds, for the same
+      // provider origin only: a key never moves to another provider or endpoint
+      let apiKey = input.apiKey
+      if (apiKey === KEY_HELD_BY_SHELL) {
+        const held = session.configuration
+        const origin = held && providerOrigin(held)
+        if (!held || !origin || providerOrigin(input) !== origin)
+          throw new AiConfigurationError('key')
+        apiKey = held.apiKey
+      }
       const result = await setConfiguration({ ...input, apiKey })
       return { ...result, configuration: keyFree(result.configuration) }
     },
