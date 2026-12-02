@@ -150,6 +150,8 @@ it("editor-preload.json lists the website parts for design and not for slides, a
     '/repo/packages/docs-core/src/editor/protected-render/chart-svg.ts',
     '/repo/apps/docs/src/renderer/html-export.ts',
     '/repo/apps/docs/src/web/pdf-export/render.ts',
+    // the right-click menu, out of the first open but fetched while idle
+    '/repo/apps/docs/src/web-svelte/ContextMenu.svelte',
   ])
     expect(matches(kindBuild.docs.likelyAfterOpen, id), id).toBe(true)
 })

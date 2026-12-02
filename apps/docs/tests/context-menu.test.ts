@@ -177,10 +177,14 @@ describe('EditorContextMenu', () => {
     editor.destroy()
   })
 
-  it('marks AI-backed items (Synonyms/Translate) with the one AI mark', () => {
+  it('marks AI-backed items (Synonyms/Translate) with the one AI mark', async () => {
     const editor = createEditor()
     select(editor, 1, 4)
     const { container, unmount } = render(EditorContextMenu, { ...menuProps(editor), lang: 'en' })
+    await vi.dynamicImportSettled()
+    await vi.waitFor(() =>
+      expect(container.querySelectorAll('.gladoffice-ai-mark')).toHaveLength(2),
+    )
     const marked = [...container.querySelectorAll<HTMLButtonElement>('.ctx-item')]
       .filter((b) => b.querySelector('.gladoffice-ai-mark'))
       .map((b) => b.querySelector('.ctx-label')?.textContent)

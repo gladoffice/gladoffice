@@ -717,8 +717,8 @@ const docsWorkers: WorkerOnUseRule[] = [
 const artboardOnUse: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/ChartDataDialog|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|MyTemplates)|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/artboard\/src\/annotate\/AnnotateBar\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
-    why: 'the dialogs, the show, the sorter and outline views, the side panels but Templates, the bars of a mode, the colour picker and the wheel pager',
+      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/ChartDataDialog|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|MyTemplates)|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
+    why: 'the dialogs, the show, the sorter and outline views, the side panels but Templates, the mode bars except Annotate for AI, the colour picker and the wheel pager',
   },
 ]
 
@@ -755,6 +755,10 @@ export const kindBuild = {
         module: /\/node_modules\/@noble\/hashes\/sha2\.js$/,
         why: 'SHA-256 for every Save that changes the file (new picture names and drawing ids)',
       },
+      {
+        module: /\/apps\/docs\/src\/web-svelte\/ContextMenu\.svelte$/,
+        why: 'the right-click menu (docs-dialogs.ts), so the first right-click is normally instant; one before the idle fetch loads it on use',
+      },
     ],
     onUseAfterOpen: [
       {
@@ -769,8 +773,8 @@ export const kindBuild = {
       },
       {
         module:
-          /\/apps\/docs\/src\/web-svelte\/(?:NavigationPane|CommentsPanel|StylesPane|ComparePanel|AiAskPopover)\.svelte$/,
-        why: 'the side panels and the Ask AI popover (docs-panels.ts); not Markdown tools, which only a Markdown file shows',
+          /\/apps\/docs\/src\/web-svelte\/(?:NavigationPane|CommentsPanel|StylesPane|ComparePanel)\.svelte$/,
+        why: 'the side panels except Ask AI, which waits for a provider, and Markdown tools, which wait for a Markdown file',
       },
       {
         module: /\/node_modules\/marked\/lib\/marked\.esm\.js$/,

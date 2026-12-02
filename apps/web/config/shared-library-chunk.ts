@@ -16,6 +16,7 @@ import {
   middleClick,
   opCatalog,
   pdfIdle,
+  editorControlChunk,
   shapeGeometry,
   sharedHelpers,
   shellEditorShared,
@@ -99,7 +100,7 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // id helper (config/shared-helpers.ts, artboardShared)
   if (exportFonts.test(path) || artboardShared.test(path)) return 'export-fonts'
   // three.js (config/scene3d-chunks.ts)
-  return scene3dChunk(path)
+  return editorControlChunk(path) ?? scene3dChunk(path)
 }
 const svelteRuntime =
   /\/node_modules\/(?:svelte\/src\/(?:internal\/(?:client|shared)\/|internal\/flags\/index\.js|attachments\/|store\/|legacy\/legacy-client\.js|reactivity\/(?:create-subscriber|media-query|reactive-value)\.js|(?:constants|utils|escaping|index-client)\.js)|esm-env\/|clsx\/)/

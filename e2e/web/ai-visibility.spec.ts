@@ -4,6 +4,7 @@
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, type IslandKind, homeCardName } from './helpers'
 import { configureProvider } from './agent-helpers'
+import { fill, gridPoint, selection } from './sheets-nightly-helpers'
 import { closeAiDock, openAiSettings } from './bar-menu-helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -50,12 +51,35 @@ const editors: { kind: IslandKind; open: (page: Page) => Promise<unknown>; dock?
 const newDocument = (page: Page, action: string) =>
   page.getByRole('link', { name: homeCardName(action) }).click()
 
+async function dragAcrossCells(page: Page, frame: FrameLocator) {
+  const from = await gridPoint(frame, { row: 0, column: 0 })
+  const to = await gridPoint(frame, { row: 1, column: 1 })
+  await page.mouse.click(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(to.x, to.y, { steps: 8 })
+  await page.mouse.up()
+  await expect.poll(() => selection(frame)).toMatch(/A1:B2$/)
+}
+
 for (const item of editors) {
   test(`${item.kind}: no AI is visible until a provider is configured`, async ({ page }) => {
+    const markRequests: string[] = []
+    page.on('request', (request) => {
+      if (/\/assets\/AiMark-[^/]+\.js$/.test(request.url())) markRequests.push(request.url())
+    })
     await item.open(page)
     const frame = await editor(page, item.kind)
     await page.waitForTimeout(1000)
     expect(await visibleAiLabels(frame)).toEqual([])
+    if (item.kind === 'sheets') {
+      // The selection prompt offers only ranges within the sheet's data extent.
+      await fill(frame, 'A1', [
+        [1, 2],
+        [3, 4],
+      ])
+      await dragAcrossCells(page, frame)
+      await expect(frame.locator('.ai-ask-trigger')).toHaveCount(0)
+    }
     // Docs' and Sheets' Home tabs have no AI control (the AI button opens the panel): their
     // contextual AI is on the Review tab, hidden there too until a provider is configured
     if (!item.dock) {
@@ -66,14 +90,24 @@ for (const item of editors) {
     // the one AI button is always there; no other AI control is
     await expect(aiButton(page)).toBeVisible()
     await expect(page.locator('#agent-dock-button')).toHaveCount(0)
+    expect(markRequests).toEqual([])
     await configureFakeProvider(page)
     if (item.dock) await expect(aiButton(page)).toBeVisible()
     await expect
       .poll(() => visibleAiLabels(frame).then((labels) => labels.length))
       .toBeGreaterThan(0)
     // each of them carries the one AI mark
-    if (!item.dock)
-      await expect(frame.locator('.gladoffice-ai .gladoffice-ai-mark').first()).toBeVisible()
+    const mark = frame.locator('.gladoffice-ai .gladoffice-ai-mark').first()
+    await expect(mark).toBeVisible()
+    await expect(mark).toHaveAttribute('title', 'Uses your AI provider')
+    expect(markRequests.length).toBeGreaterThan(0)
+    if (item.kind === 'sheets') {
+      await dragAcrossCells(page, frame)
+      await expect(frame.locator('.ai-ask-trigger .gladoffice-ai-mark')).toHaveAttribute(
+        'title',
+        'Uses your AI provider',
+      )
+    }
   })
 }
 

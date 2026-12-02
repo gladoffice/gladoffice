@@ -112,10 +112,12 @@ const AiSelectionAsk = lazy(() =>
 )
 
 export function App({
+  aiAvailable,
   queuedWorkbookAtBoot = false,
   chrome,
   agentBinding,
 }: {
+  aiAvailable: boolean
   queuedWorkbookAtBoot?: boolean
   /** The shell agent dock's binding: the shared surface, launches and citations. */
   agentBinding?: SheetsAgentBinding
@@ -922,7 +924,7 @@ export function App({
     chrome.publish(snapshot)
   })
 
-  return aiSelectionAskAnchor && aiScopeChip.range ? (
+  return aiAvailable && aiSelectionAskAnchor && aiScopeChip.range ? (
     <Suspense fallback={null}>
       <AiSelectionAsk
         anchor={aiSelectionAskAnchor}

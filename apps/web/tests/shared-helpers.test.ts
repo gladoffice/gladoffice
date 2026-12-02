@@ -87,7 +87,7 @@ describe("the editors' shared helpers", () => {
     // the one AI mark (ai.md, AI mark) stays out of this chunk: the image editor, which shows no
     // AI control, loads it at first open
     for (const file of ['packages/ui/src/ai-mark.ts', 'packages/ui/src/svelte/AiMark.svelte'])
-      expect(sharedLibraryChunk(`/repo/${file}`), file).not.toBe('FileMenu')
+      expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('AiMark')
     // the app's rule for middle, Ctrl and ⌘ clicks: one lazy chunk the shell and every editor
     // frame load after their first paint (docs/spec/shell.md, Links to routes; coordinator,
     // owner-delegated, 2026-11-20); it imports only the platform and its own rule
