@@ -31,15 +31,16 @@ const SHEET = String.raw`[\p{L}_][\p{L}\p{N}_.]*`
 const ADDRESS =
   String.raw`(?:\$?[A-Za-z]{1,3}\$?[0-9]+(?::\$?[A-Za-z]{1,3}\$?[0-9]+)?` +
   String.raw`|\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3}` +
-  String.raw`|\$?[0-9]+:\$?[0-9]+)(?![\p{L}\p{N}_(])`
+  String.raw`|\$?[0-9]+:\$?[0-9]+)(?![\p{L}\p{N}_.(])`
 const ADDRESS_AT = new RegExp(ADDRESS, 'uy')
 const NAME_AT = new RegExp(String.raw`[\p{L}_\\][\p{L}\p{N}_.\\?]*(?![\p{L}\p{N}_(])`, 'uy')
 const QUALIFIER_AT = new RegExp(String.raw`(${SHEET})(?::(${SHEET}))?!`, 'uy')
 const EXTERNAL_TAIL_AT = new RegExp(String.raw`(?:${SHEET}(?::${SHEET})?)?!`, 'uy')
 const RUN_AT = /[\p{L}\p{N}_.\\$?]+/uy
 const STARTS_TOKEN = /[\p{L}\p{N}_\\$]/u
-// a token glued to these is part of something else (a name, a number, a qualifier)
-const GLUED = /[\p{L}\p{N}_.$'!:\]#]/u
+// a token glued to these is part of something else (a name, a number, a qualifier); after
+// a ':' a token starts the other end of a range (`Data!A1:Data!A10`, `INDEX(…):Data!A10`)
+const GLUED = /[\p{L}\p{N}_.$'!\]#]/u
 
 function matchAt(pattern: RegExp, text: string, index: number): RegExpExecArray | null {
   pattern.lastIndex = index
@@ -225,10 +226,33 @@ export function formulaReferencesSheet(formula: string, sheetName: string): bool
   )
 }
 
+/// A hyperlink location read as a location, never as a formula: the sheet is everything
+/// before the last '!', quoted or not (`Sales Data!A2` names the tab Sales Data), and
+/// what follows is the cell or name. Undefined for a location without a sheet.
+export function splitSheetLocation(
+  location: string,
+): { sheet: string; target: string } | undefined {
+  const bang = location.lastIndexOf('!')
+  if (bang <= 0) return undefined
+  const written = location.slice(0, bang)
+  const quoted = written.length > 1 && written.startsWith("'") && written.endsWith("'")
+  return {
+    sheet: quoted ? written.slice(1, -1).replaceAll("''", "'") : written,
+    target: location.slice(bang + 1),
+  }
+}
+
+/// A hyperlink location on oldName names newName instead.
+export function renameSheetInLocation(location: string, oldName: string, newName: string): string {
+  const split = splitSheetLocation(location)
+  if (split === undefined || !sameSheetName(split.sheet, oldName)) return location
+  return `${formatSheetQualifier(newName)}!${split.target}`
+}
+
 /// A hyperlink target that points into the workbook (`Data!A1`, `#Data!A1`) follows a
 /// rename; a URL or file path does not.
 export function renameSheetInLinkTarget(target: string, oldName: string, newName: string): string {
   if (/^[a-z][a-z0-9+.-]*:/i.test(target)) return target
   const hash = target.startsWith('#') ? '#' : ''
-  return hash + renameSheetInFormula(target.slice(hash.length), oldName, newName)
+  return hash + renameSheetInLocation(target.slice(hash.length), oldName, newName)
 }

@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import {
+  formatAddress,
+  parseRange,
+  type RangeBounds,
+} from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   shiftIndex,
   shiftSpecForOp,
@@ -8,9 +12,13 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import {
+  formatSheetQualifier,
   renameSheetInFormula,
-  renameSheetInLinkTarget,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import {
+  sameSheetName,
+  splitSheetLocation,
+} from '@gladoffice/xlsx-gateway/gateway/sheet-references'
 import type { StructuralOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'
@@ -40,9 +48,7 @@ export function renamePendingReferences(ops: BatchOp[], before: string, after: s
     return entry.type === 'formula' ? { ...entry, value: formula(entry.value) } : entry
   }
   for (const op of ops) {
-    if (op.op === 'setHyperlink' && typeof op.target === 'string') {
-      op.target = renameSheetInLinkTarget(op.target, before, after)
-    } else if (op.op === 'addConditionalFormat' && typeof op.rule === 'object' && op.rule) {
+    if (op.op === 'addConditionalFormat' && typeof op.rule === 'object' && op.rule) {
       const rule = op.rule as Record<string, unknown>
       op.rule = {
         ...rule,
@@ -63,6 +69,59 @@ export function renamePendingReferences(ops: BatchOp[], before: string, after: s
       }
     }
   }
+}
+
+const LINK_SHEET = '__linkSheetId'
+const LINK_CELL = '__linkCell'
+
+/**
+ * A link into the workbook is bound to its tab by identity when the op is read, so a
+ * later rename, or a tab deleted and recreated under the name, never changes which tab
+ * it opens (resolveLinkTargets writes the final target).
+ */
+export function bindLinkTarget(op: BatchOp, idsByName: ReadonlyMap<string, string>): void {
+  if (op.op !== 'setHyperlink' || typeof op.target !== 'string') return
+  if (/^[a-z][a-z0-9+.-]*:/i.test(op.target)) return
+  const split = splitSheetLocation(op.target.replace(/^#/, ''))
+  if (split === undefined) return
+  const id = [...idsByName].find(([name]) => sameSheetName(name, split.sheet))?.[1]
+  if (id === undefined) return
+  op[LINK_SHEET] = id
+  op[LINK_CELL] = split.target
+}
+
+/**
+ * Each bound link's target in its tab's final name, its cell moved by the row/column ops
+ * after it on that tab; a link whose tab or cell the batch deletes is refused.
+ */
+export function resolveLinkTargets(ops: BatchOp[], namesById: ReadonlyMap<string, string>): void {
+  ops.forEach((op, position) => {
+    const id = op[LINK_SHEET]
+    if (typeof id !== 'string' || typeof op[LINK_CELL] !== 'string') return
+    const cell = op[LINK_CELL]
+    const refuse = (why: string): never => {
+      throw new CliError(
+        EXIT.usage,
+        `ops[${op.__index ?? position}] (setHyperlink) rejected: ${why}`,
+        undefined,
+        AFTER_SHIFT,
+      )
+    }
+    const name = namesById.get(id) ?? refuse('the tab it links to is deleted later in the batch')
+    const hash = String(op.target).startsWith('#') ? '#' : ''
+    let target = cell
+    if (/^\$?[A-Za-z]{1,3}\$?[0-9]+(?::\$?[A-Za-z]{1,3}\$?[0-9]+)?$/.test(cell)) {
+      const bounds =
+        shiftBounds(
+          parseRange(cell.replaceAll('$', '').toUpperCase()),
+          shiftsAfter(ops, position, id),
+        ) ?? refuse('the cell it links to is deleted later in the batch')
+      const start = formatAddress(bounds.startRow, bounds.startColumn)
+      const end = formatAddress(bounds.endRow, bounds.endColumn)
+      target = start === end && !cell.includes(':') ? start : `${start}:${end}`
+    }
+    op.target = `${hash}${formatSheetQualifier(name)}!${target}`
+  })
 }
 
 /** Row/column ops move every address after them; the batch is read in post-shift coordinates. */

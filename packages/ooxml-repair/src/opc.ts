@@ -9,6 +9,8 @@
 // part names, this repair).
 import { decode, parse, type El } from './xml'
 
+export { decode as decodeXml, scanElements, type ScannedElement } from './xml'
+
 /** The package relationships namespace. */
 export const RELATIONSHIPS_NAMESPACES = [
   'http://schemas.openxmlformats.org/package/2006/relationships',

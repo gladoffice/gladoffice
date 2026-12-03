@@ -94,3 +94,57 @@ describe('sheet apply: renames in a batch', () => {
     expect(chart).not.toMatch(/table'?!/)
   })
 })
+
+describe('sheet apply: batch ops bound to sheet identity (Codex r8)', () => {
+  it('duplicating a tab recreated in the batch is refused', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a']])
+    expect(
+      (
+        await apply(out, dir, [
+          { op: 'addSheet', name: 'Other' },
+          { op: 'setCell', sheet: 'Other', address: 'A1', value: 111 },
+        ])
+      ).code,
+    ).toBe(0)
+    const r = await apply(out, dir, [
+      { op: 'deleteSheet', sheet: 'Other' },
+      { op: 'addSheet', name: 'Other' },
+      { op: 'duplicateSheet', sheet: 'Other', name: 'Copy' },
+    ])
+    expect(r.code).toBe(1)
+    expect(r.json().message).toMatch(/added in this batch/)
+  })
+
+  it('a row insert leaves a reference into another workbook alone', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a'], [1], [2]])
+    const r = await apply(out, dir, [
+      { op: 'setFormula', sheet: 'table', address: 'C1', formula: '=table!A2+[1]table!B2' },
+      { op: 'insertRows', sheet: 'table', row: 1, count: 1 },
+    ])
+    expect(r.code).toBe(0)
+    expect(await part(out, 'xl/worksheets/sheet1.xml')).toContain('<f>table!A3+[1]table!B2</f>')
+  })
+
+  it('a pending link follows its tab through a rename and a row insert', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a'], [1]])
+    expect((await apply(out, dir, [{ op: 'addSheet', name: 'Summary' }])).code).toBe(0)
+    const r = await apply(out, dir, [
+      { op: 'setHyperlink', sheet: 'Summary', address: 'B4', target: 'table!A2' },
+      { op: 'renameSheet', sheet: 'table', name: 'Archive' },
+      { op: 'insertRows', sheet: 'Archive', row: 1, count: 1 },
+    ])
+    expect(r.code).toBe(0)
+    expect(await part(out, 'xl/worksheets/sheet2.xml')).toContain('location="Archive!A3"')
+
+    const gone = await apply(out, dir, [
+      { op: 'setHyperlink', sheet: 'Summary', address: 'B5', target: 'Archive!A2' },
+      { op: 'deleteSheet', sheet: 'Archive' },
+      { op: 'addSheet', name: 'Archive' },
+    ])
+    expect(gone.code).toBe(1)
+    expect(gone.json().message).toMatch(/deleted later in the batch/)
+  })
+})

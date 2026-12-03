@@ -36,9 +36,11 @@ import {
   assertDuplicateSourceUntouched,
   assertPayloadsFollowShifts,
   BATCH_WORKBOOK,
+  bindLinkTarget,
   renamePendingReferences,
   REPLAYED_OPS,
   replayStructure,
+  resolveLinkTargets,
   shiftBounds,
   shiftsAfter,
   type BatchOp,
@@ -305,6 +307,7 @@ export async function runWorkbookDsl(
     const labelsBefore = labels.length
     for (const op of expanded) {
       ops.push(op)
+      bindLinkTarget(op as BatchOp, live)
       const position = ops.length - 1
       const engineOp = toEngineSheetOp(op)
       // the adapter's plan() rehearses every op on its snapshot, which has nowhere
@@ -551,6 +554,7 @@ export async function runWorkbookDsl(
     }
   }
 
+  resolveLinkTargets(ops as BatchOp[], namesById)
   const gateway = await buildGatewayPayloads({
     ops: (ops as unknown as (SheetOperation & { __index: number })[]).filter(
       (op) => !onDeletedSheet(op as unknown as BatchOp),

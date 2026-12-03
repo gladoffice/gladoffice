@@ -4,7 +4,9 @@ import {
   editFormulaLocations,
   formulaReferencesSheet,
   renameSheetInFormula,
+  renameSheetInLocation,
   someFormulaLocation,
+  splitSheetLocation,
 } from './xlsx-structure'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { isUnmodeledDefinedName } from './xlsx-defined-names'
@@ -106,7 +108,11 @@ export function renameSheetReferencesInWorksheet(
   oldName: string,
   newName: string,
 ): string {
-  return editFormulaLocations(partXml, (formula) => renameSheetInFormula(formula, oldName, newName))
+  return editFormulaLocations(partXml, (text, kind) =>
+    kind === 'location'
+      ? renameSheetInLocation(text, oldName, newName)
+      : renameSheetInFormula(text, oldName, newName),
+  )
 }
 
 export const renameSheetReferencesInChart = renameSheetReferencesInWorksheet
@@ -123,7 +129,11 @@ export function renameSheetReferencesInDefinedNames(
 }
 
 export function worksheetReferencesSheet(partXml: string, sheetName: string): boolean {
-  return someFormulaLocation(partXml, (formula) => formulaReferencesSheet(formula, sheetName))
+  return someFormulaLocation(partXml, (text, kind) => {
+    if (kind === 'formula') return formulaReferencesSheet(text, sheetName)
+    const split = splitSheetLocation(text)
+    return split !== undefined && split.sheet.toLowerCase() === sheetName.toLowerCase()
+  })
 }
 
 export const chartReferencesSheet = worksheetReferencesSheet

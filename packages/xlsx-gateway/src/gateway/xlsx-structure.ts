@@ -7,7 +7,19 @@
 /// safely throws — the save must fail closed rather than corrupt references.
 
 import type { WorkbookStyleEdit } from '../shared/edit-schemas'
-import { editSheetReferences, sameSheetName } from './sheet-references'
+import {
+  decodeXml,
+  scanElements,
+  setAttribute,
+  spliceSpans,
+  tagAttributes,
+} from '@gladoffice/ooxml-repair/opc'
+import {
+  editSheetReferences,
+  formatSheetQualifier,
+  sameSheetName,
+  splitSheetLocation,
+} from './sheet-references'
 import { editDefinedNameBodies } from './xlsx-workbook-xml'
 
 // the one sheet-reference reader (gateway, CLI and the renderer's journal)
@@ -16,6 +28,8 @@ export {
   formulaReferencesSheet,
   renameSheetInFormula,
   renameSheetInLinkTarget,
+  renameSheetInLocation,
+  splitSheetLocation,
 } from './sheet-references'
 
 /// Excel grid bounds, mirrored from gateway/xlsx-gateway.ts: importing them
@@ -208,6 +222,7 @@ export function applyStructuralOps(
     }
   }
   if (outlineTouched) xml = syncOutlineSummaryLevels(xml)
+  if (rowColumnOps(ops).length > 0) xml = shiftOwnLocations(xml, sheetName, ops)
   return shiftOleObjectAnchors(xml, ops)
 }
 
@@ -554,63 +569,120 @@ function refreshMergeCount(xml: string): string {
   })
 }
 
-// one quoted run or one character that ends neither the tag nor a quoted run
-const ATTRIBUTES = String.raw`(?:"[^"]*"|'[^']*'|[^>"'])*`
-const FORMULA_ELEMENT = new RegExp(
-  String.raw`<((?:[\w.-]+:)?(?:calculatedColumnFormula|totalsRowFormula|formula[12]?|f))` +
-    String.raw`(\s${ATTRIBUTES})?>([^<]*)</\1>`,
-  'g',
-)
-const CFVO_VALUE = new RegExp(
-  String.raw`(<(?:[\w.-]+:)?cfvo\b${ATTRIBUTES}?\sval=")([^"]*)(")`,
-  'g',
-)
-const HYPERLINK_TAG = new RegExp(String.raw`<(?:[\w.-]+:)?hyperlink\b${ATTRIBUTES}>`, 'g')
+const FORMULA_ELEMENTS = new Set([
+  'f',
+  'formula',
+  'formula1',
+  'formula2',
+  'calculatedColumnFormula',
+  'totalsRowFormula',
+])
+
+export type FormulaLocationKind = 'formula' | 'location'
 
 /// Every place a worksheet, table or chart part keeps formula text, through `edit`:
 /// elements named f in any prefix (<f>, <xm:f> of x14 validation, formatting and
 /// sparklines, <c:f> or a default-namespace chart <f>), formula, formula1 and formula2,
-/// a table's calculatedColumnFormula and totalsRowFormula, cfvo@val, and the location of
-/// a hyperlink that stays in this workbook (one with an r:id opens another file).
-/// A self-closing element (a shared-formula follower) has no body and is left alone.
-export function editFormulaLocations(xml: string, edit: (formula: string) => string): string {
-  let result = xml.replace(
-    FORMULA_ELEMENT,
-    (full, tag: string, attributes: string | undefined, body: string) => {
-      if (attributes?.trimEnd().endsWith('/')) return full
-      const formula = decodeEntities(body)
-      const edited = edit(formula)
-      return edited === formula
-        ? full
-        : `<${tag}${attributes ?? ''}>${escapeXmlText(edited)}</${tag}>`
-    },
+/// a table's calculatedColumnFormula and totalsRowFormula and cfvo@val (kind formula), and
+/// the location of a hyperlink that stays in this workbook (kind location; one with an r:id
+/// opens another file). Read with the package's XML reader: named and numeric character
+/// references and CDATA decoded, attributes in either quote; written back escaped. An
+/// element holding other elements or none (a shared-formula follower) is left alone; a
+/// part that is not well-formed fails, since its references could not all be read.
+export function editFormulaLocations(
+  xml: string,
+  edit: (text: string, kind: FormulaLocationKind) => string,
+): string {
+  const elements = scanElements(
+    xml,
+    (local) => FORMULA_ELEMENTS.has(local) || local === 'cfvo' || local === 'hyperlink',
   )
-  result = result.replace(CFVO_VALUE, (full, prefix: string, value: string, suffix: string) => {
-    const formula = decodeEntities(value)
-    const edited = edit(formula)
-    return edited === formula ? full : `${prefix}${escapeXmlAttribute(edited)}${suffix}`
-  })
-  return result.replace(HYPERLINK_TAG, (tag) => {
-    if (/\s[\w.-]+:id\s*=/.test(tag)) return tag
-    return tag.replace(
-      /(\slocation=")([^"]*)(")/,
-      (full, prefix: string, value: string, suffix: string) => {
-        const location = decodeEntities(value)
-        const edited = edit(location)
-        return edited === location ? full : `${prefix}${escapeXmlAttribute(edited)}${suffix}`
-      },
-    )
-  })
+  if (elements === null) throw new Error('A part could not be read to rewrite its formulas.')
+  const spans: { start: number; end: number; text: string }[] = []
+  for (const element of elements) {
+    if (FORMULA_ELEMENTS.has(element.local)) {
+      if (element.text === undefined) continue
+      const edited = edit(element.text, 'formula')
+      if (edited !== element.text) {
+        spans.push({
+          start: element.contentStart,
+          end: element.contentEnd,
+          text: escapeXmlText(edited),
+        })
+      }
+      continue
+    }
+    const attributes = tagAttributes(element.tag)
+    const name = element.local === 'cfvo' ? 'val' : 'location'
+    const value = attributes.get(name)
+    if (value === undefined) continue
+    // r:id (any prefix): the link opens another file, its location is that file's
+    if (element.local === 'hyperlink' && [...attributes.keys()].some((key) => /:id$/.test(key)))
+      continue
+    const edited = edit(value, element.local === 'cfvo' ? 'formula' : 'location')
+    if (edited !== value) {
+      spans.push({
+        start: element.start,
+        end: element.tagEnd,
+        text: setAttribute(element.tag, name, edited),
+      })
+    }
+  }
+  return spliceSpans(xml, spans)
 }
 
 /// True when any formula location of the part (editFormulaLocations) satisfies `test`.
-export function someFormulaLocation(xml: string, test: (formula: string) => boolean): boolean {
+export function someFormulaLocation(
+  xml: string,
+  test: (text: string, kind: FormulaLocationKind) => boolean,
+): boolean {
   let found = false
-  editFormulaLocations(xml, (formula) => {
-    if (!found && test(formula)) found = true
-    return formula
+  editFormulaLocations(xml, (text, kind) => {
+    if (!found && test(text, kind)) found = true
+    return text
   })
   return found
+}
+
+/// A hyperlink location on sheetName with its cell moved by the shift.
+function shiftLocation(location: string, sheetName: string, shift: Shift, axis: Axis): string {
+  const split = splitSheetLocation(location)
+  if (split === undefined || !sameSheetName(split.sheet, sheetName)) return location
+  const target = shiftFormulaText(split.target, sheetName, shift, axis)
+  return target === split.target ? location : `${formatSheetQualifier(split.sheet)}!${target}`
+}
+
+/// Every formula location of a part shifted for a row/column op on sheetName: in another
+/// part only references qualified with sheetName move; on the sheet itself (ownSheet) only
+/// its hyperlink locations, since its formulas move with transformFormulas.
+function shiftFormulaLocations(
+  xml: string,
+  sheetName: string,
+  ops: readonly StructuralOp[],
+  ownSheet: boolean,
+): string {
+  let result = xml
+  for (const op of rowColumnOps(ops)) {
+    const axis: Axis = axisOf(op)
+    const shift = toShift(op)
+    result = editFormulaLocations(result, (text, kind) =>
+      kind === 'location'
+        ? shiftLocation(text, sheetName, shift, axis)
+        : ownSheet
+          ? text
+          : shiftFormulaText(text, sheetName, shift, axis, true),
+    )
+  }
+  return result
+}
+
+/// The sheet's own hyperlink locations that name it, after its row/column ops.
+export function shiftOwnLocations(
+  worksheetXml: string,
+  sheetName: string,
+  ops: readonly StructuralOp[],
+): string {
+  return shiftFormulaLocations(worksheetXml, sheetName, ops, true)
 }
 
 /// Rewrites references to the edited sheet inside another sheet's formulas
@@ -620,15 +692,7 @@ export function shiftCrossSheetFormulas(
   editedSheetName: string,
   ops: readonly StructuralOp[],
 ): string {
-  let xml = otherWorksheetXml
-  for (const op of rowColumnOps(ops)) {
-    const axis: Axis = axisOf(op)
-    const shift = toShift(op)
-    xml = editFormulaLocations(xml, (formula) =>
-      shiftFormulaText(formula, editedSheetName, shift, axis, true),
-    )
-  }
-  return xml
+  return shiftFormulaLocations(otherWorksheetXml, editedSheetName, ops, false)
 }
 
 /// Rewrites qualified references in workbook definedNames the same way.
@@ -1806,19 +1870,9 @@ function columnToLetters(column: number): string {
   return letters
 }
 
-function decodeEntities(input: string): string {
-  return input
-    .replaceAll('&quot;', '"')
-    .replaceAll('&apos;', "'")
-    .replaceAll('&gt;', '>')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&amp;', '&')
-}
+// named and numeric character references (`&#233;`), as the package reader decodes them
+const decodeEntities = decodeXml
 
 function escapeXmlText(input: string): string {
   return input.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-}
-
-function escapeXmlAttribute(input: string): string {
-  return escapeXmlText(input).replaceAll('"', '&quot;')
 }

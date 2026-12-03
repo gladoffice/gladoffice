@@ -934,6 +934,7 @@ export async function planCellEditsToXlsx(
   const addedSheetPaths = new Set(additionPaths.values())
   const isWorksheetPart = (path: string) => sheetParts.has(path) || addedSheetPaths.has(path)
   // charts likewise: the parts chart relationships name (read once, on the first shift)
+  let tableParts: Set<string> | undefined
   let chartParts: Set<string> | undefined
   const originalWorkbookXml = await pkg.readText(workbookPath)
   let workbookXml = originalWorkbookXml
@@ -992,10 +993,12 @@ export async function planCellEditsToXlsx(
     }
     const nameByPath = new Map([...worksheetPaths].map(([name, path]) => [path, name]))
     chartParts ??= await partsNamedBy(pkg, 'chart')
+    tableParts ??= await partsNamedBy(pkg, 'table')
     for (const path of await pkg.paths()) {
       const isOtherSheet = isWorksheetPart(path) && path !== editedPath
-      // a worksheet stored under xl/charts/ is still a worksheet
-      const isChart = !isWorksheetPart(path) && chartParts.has(path)
+      // a worksheet stored under xl/charts/ is still a worksheet; a table's calculated
+      // column and totals formulas move like any other part's
+      const isChart = !isWorksheetPart(path) && (chartParts.has(path) || tableParts.has(path))
       if (!isOtherSheet && !isChart) continue
       // A sheet with its own pending edits lives in worksheetXmls — shift that
       // copy, or the final write-back would overwrite this pass.

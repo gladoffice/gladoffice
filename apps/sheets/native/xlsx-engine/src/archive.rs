@@ -24,7 +24,7 @@ pub struct ArchiveEntry {
 }
 
 /// Streams an entry through the XML parser and reports whether `needle`
-/// occurs, in any letter case, in its decoded text nodes or attribute values (a
+/// occurs, in any letter case, in its decoded text nodes, CDATA or attribute values (a
 /// hyperlink keeps its target in `location`). Constant memory: entity references are
 /// decoded (openpyxl writes CJK as `&#NNNN;`), consecutive text events
 /// accumulate until the enclosing element closes, and oversized runs keep a
@@ -56,6 +56,10 @@ pub(crate) fn entry_text_contains(
             }
             Event::GeneralRef(reference) => {
                 run.push_str(&crate::general_ref_text(&reference)?.to_lowercase());
+            }
+            // a sparkline source may be written as CDATA
+            Event::CData(data) => {
+                run.push_str(&String::from_utf8_lossy(&data).to_lowercase());
             }
             Event::Start(ref element) | Event::Empty(ref element)
                 if attributes_contain(element, reader.decoder(), needle)? =>
@@ -486,14 +490,25 @@ mod tests {
                 "<sheet><hyperlinks><hyperlink ref=\"A1\" location=\"Data!A1\"/></hyperlinks></sheet>",
             ),
             ("none.xml", "<sheet><f>Other!A1</f></sheet>"),
+            ("cdata.xml", "<sheet><xm:f><![CDATA[Data!A2:C2]]></xm:f></sheet>"),
+            ("single.xml", "<sheet><cfvo type=\"formula\" val='&#68;ata!A1'/></sheet>"),
         ]);
         let matches = browser::scan_entries(
             &source,
-            &["upper.xml".into(), "link.xml".into(), "none.xml".into()],
+            &[
+                "upper.xml".into(),
+                "link.xml".into(),
+                "none.xml".into(),
+                "cdata.xml".into(),
+                "single.xml".into(),
+            ],
             "Data",
         )
         .unwrap();
-        assert_eq!(matches, ["upper.xml", "link.xml"]);
+        assert_eq!(
+            matches,
+            ["upper.xml", "link.xml", "cdata.xml", "single.xml"]
+        );
     }
 
     #[test]
