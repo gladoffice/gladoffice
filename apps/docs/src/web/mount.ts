@@ -42,6 +42,7 @@ import {
 } from './shared'
 import type { DocsHost } from './host'
 import { bindFontEmbedding, currentFontEmbedding, storeFontEmbedding } from './font-embedding'
+import { setGitFileInfo } from './git-file-info'
 import { documentProperties } from '../renderer/document-properties.svelte'
 import type { MarkdownSaveReceipt } from './markdown-session'
 import { installEditState } from './edit-state'
@@ -807,11 +808,12 @@ export async function mountEditor(
         bytes = converted.bytes
         reportFormat(converted.diagnostics)
       }
-      // ids carry from the file as it was opened or last saved (docs/spec/gladdoc.md)
+      // ids and Info carry from the file as it was opened or last saved (docs/spec/gladdoc.md)
       if (sourceFormat === 'gladdoc') {
         const codec = await import('./gladdoc-format')
+        const info = controller.fileCtxRef.current.docInfo
         try {
-          bytes = codec.docxToGladdocBytes(bytes, session.file?.bytes)
+          bytes = codec.docxToGladdocBytes(bytes, session.file?.bytes, info)
         } catch (error) {
           throw localized(error)
         }
@@ -844,7 +846,7 @@ export async function mountEditor(
           : (await controller.serializeDocument({ embedFonts: false })).bytes
       },
     })
-    cleanups.push(() => bindFontEmbedding(null))
+    cleanups.push(() => bindFontEmbedding(null), () => setGitFileInfo(null))
     const handle: EditorHandle = {
       get agent() {
         return agent?.surface
