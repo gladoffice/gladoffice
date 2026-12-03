@@ -5,6 +5,7 @@
 // mask thumbnail's clicks, and New adjustment layer's rows, each checked on the document.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { encodeTga } from '../src/formats/tga'
 import { PictureDoc } from '../src/doc'
 import * as model from '../src/layers/model'
 import { at, boxMask, mountEditor, press, solid, stubBrowser } from './harness'
@@ -74,9 +75,11 @@ describe('the Layers column', () => {
 
   it('Add image as layer puts the chosen picture, fitted, on a new layer in one undo step', async () => {
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
-    const { root } = mountEditor({ doc, openPicture: async () => solid(80, 60, [0, 255, 0, 255]) })
+    const file = new File([encodeTga(solid(80, 60, [0, 255, 0, 255])).slice()], 'green.tga')
+    const { root, component } = mountEditor({ doc, openPicture: async () => file })
     await fireEvent.click(button(root, 'Add image as layer'))
-    await waitFor(() => expect(doc.layers).toHaveLength(2))
+    await component.enqueue(() => {})
+    expect(doc.layers).toHaveLength(2)
     expect(at(doc.layers[1]!.pixels, 20, 15)).toEqual([0, 255, 0, 255])
     expect([doc.layers[1]!.pixels.width, doc.layers[1]!.pixels.height]).toEqual([40, 30])
     expect(doc.history.steps.at(-1)!.label).toBe('addPicture')

@@ -146,7 +146,7 @@
         type="button"
         title={lateText(ed.code, alignKey(how))}
         aria-label={lateText(ed.code, alignKey(how))}
-        onclick={() => ed.enqueue(() => alignLayer(ed, how))}
+        onclick={() => alignLayer(ed, how)}
         disabled={!canAlign(ed)}
         data-pe-align={how}
         data-command="image.align.{how}"><Icon icon={ALIGN_ICONS[how]} size={16} /></button

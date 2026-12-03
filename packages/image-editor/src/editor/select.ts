@@ -25,7 +25,8 @@ import type { EditorState } from './state.svelte'
  */
 export function setSelection(ed: EditorState, mask: Uint8Array | null, drop = false, label?: Key) {
   const { doc } = ed
-  if (drop && doc.selection && doc.selection !== mask) ed.dropped = doc.selection
+  if (drop && doc.selection && doc.selection !== mask)
+    ed.dropped = { mask: doc.selection, geometry: doc.geometry }
   doc.selection = mask
   rebuildAnts(ed)
   draw(ed)
@@ -41,9 +42,15 @@ export function endPress(ed: EditorState) {
   if (label) ed.doc.selectionStep(label)
 }
 /** a new selection from a selection tool (the step named after it, or `label`), met with the current one */
-export function select(ed: EditorState, mask: Uint8Array, mode: SelectMode, label: Key = ed.tool) {
+export function select(
+  ed: EditorState,
+  mask: Uint8Array,
+  mode: SelectMode,
+  label: Key = ed.tool,
+  previous = ed.doc.selection,
+) {
   const { doc } = ed
-  const next = combine(doc.selection, mask, mode)
+  const next = combine(previous, mask, mode)
   setSelection(ed, bounds(next, doc.width, doc.height) ? next : null, mode === 'replace', label)
 }
 // Menu and keyboard selection changes are commands. A click ending a marquee uses
@@ -58,31 +65,32 @@ export const deselect = (ed: EditorState) =>
     settle(ed)
     setSelection(ed, null, true, 'deselect')
   })
-export const reselect = (ed: EditorState) =>
-  ed.enqueue(() => {
-    settle(ed)
-    if (ed.dropped?.length === ed.doc.width * ed.doc.height)
-      setSelection(ed, ed.dropped, true, 'reselect')
-  })
-export const invert = (ed: EditorState) =>
-  ed.enqueue(() => {
-    settle(ed)
-    setSelection(ed, invertMask(ed.doc.selection, ed.doc.width * ed.doc.height), false, 'invert')
-  })
-export function feather(ed: EditorState) {
-  const radius = ed.featherRadius
+export function reselect(ed: EditorState) {
+  const dropped = ed.dropped
   return ed.enqueue(() => {
-    settle(ed)
-    if (ed.doc.selection)
-      setSelection(
-        ed,
-        featherMask(ed.doc.selection, ed.doc.width, ed.doc.height, radius),
-        false,
-        'feather',
-      )
+    if (dropped?.geometry === ed.doc.geometry) setSelection(ed, dropped.mask, true, 'reselect')
+  })
+}
+export function invert(ed: EditorState) {
+  settle(ed)
+  const { selection, geometry } = ed.doc
+  return ed.enqueue(() => {
+    if (ed.doc.geometry === geometry)
+      setSelection(ed, invertMask(selection, ed.doc.width * ed.doc.height), false, 'invert')
+  })
+}
+export function feather(ed: EditorState) {
+  settle(ed)
+  const radius = ed.featherRadius
+  const { selection, geometry, width, height } = ed.doc
+  return ed.enqueue(() => {
+    if (selection && ed.doc.geometry === geometry)
+      setSelection(ed, featherMask(selection, width, height, radius), false, 'feather')
   })
 }
 export function deleteSelected(ed: EditorState) {
+  releaseHeld(ed)
+  settle(ed)
   const target = ed.doc.captureTarget()
   const mask = ed.doc.selection
   return ed.enqueue(() => {

@@ -3,8 +3,8 @@
 // selection when there is one, weighted by its mask. The live preview only reaches the
 // canvas (the layer keeps its pixels until OK), at most once a frame; OK is one undo step.
 import type { Key } from '../i18n'
-import { blank, fitInto, type Pixels } from '../pixels'
-import type { ToolContext } from '../tools/context'
+import { blank, fitInto, type Layer, type Pixels } from '../pixels'
+import type { CommandSurface, ToolContext } from '../tools/context'
 import { bounds, masked, type Render } from './maths'
 import {
   adjustmentDef,
@@ -15,23 +15,16 @@ import {
 } from './registry'
 
 /** the adjusted copy of the active layer, and the box it may differ in (null: an empty selection) */
-function adjusted(ctx: ToolContext, render: Render, out?: Pixels) {
-  const { doc } = ctx
-  const src = doc.layer.pixels
+function adjusted(layer: Layer, selection: Uint8Array | null, render: Render, out?: Pixels) {
+  const src = layer.pixels
   const dst =
     out?.width === src.width && out.height === src.height ? out : blank(src.width, src.height)
-  const box = doc.selection
-    ? bounds(doc.selection, doc.width, doc.height)
-    : ([0, 0, doc.width, doc.height] as const)
+  const box = selection
+    ? bounds(selection, src.width, src.height)
+    : ([0, 0, src.width, src.height] as const)
   render(src, dst)
-  if (doc.selection) masked(src, dst, doc.selection)
+  if (selection) masked(src, dst, selection)
   return { src, dst, box }
-}
-
-/** applies `render` to the active layer as one undo step named `label` */
-function apply(ctx: ToolContext, label: Key, render: Render): void {
-  const { dst, box } = adjusted(ctx, render)
-  if (box) ctx.doc.edit(label, (p) => p.data.set(dst.data), ctx.doc.layer, [...box])
 }
 
 /** a layer up to this many pixels always previews at its full size */
@@ -91,18 +84,19 @@ export class Session {
   constructor(
     private ctx: ToolContext,
     private label: Key,
+    readonly surface = ctx.doc.captureSurface(),
   ) {}
 
   /** the scale a filter previews the layer at: 1, or the zoom's for a layer larger than PREVIEW_FULL */
   previewScale(): number {
-    const { width, height } = this.ctx.doc.layer.pixels
+    const { width, height } = this.ctx.doc
     return width * height > PREVIEW_FULL
       ? Math.min(1, this.ctx.view.zoom * (globalThis.devicePixelRatio || 1))
       : 1
   }
   /** the layer scaled by `k` (kept while the layer stays the same): what a large layer's preview runs on */
   layerAt(k: number): Pixels {
-    const src = this.ctx.doc.layer.pixels
+    const src = this.surface.target()!.pixels
     return k < 1 ? copyOf(src, k, this.copy) : src
   }
   /** shows a result made elsewhere (the filter worker) on the layer, or on `layerAt`'s copy, at the next frame */
@@ -132,9 +126,10 @@ export class Session {
     if (!this.next || !this.preview) return this.ctx.recomposite()
     const k = this.at ? this.previewScale() : 1
     const render = this.at && k < 1 ? reduced(this.at(k), k, this.copy) : this.next
-    const { src, dst, box } = adjusted(this.ctx, render, this.out)
+    const layer = this.surface.target()
+    if (!layer) return
+    const { src, dst, box } = adjusted(layer, this.surface.selection, render, this.out)
     this.out = dst
-    const layer = this.ctx.doc.layer
     // the composite reads the layer's pixels: lend it the result for this one redraw
     layer.pixels = dst
     try {
@@ -145,7 +140,10 @@ export class Session {
   }
   ok(render: Render): void {
     this.stop()
-    apply(this.ctx, this.label, render)
+    const layer = this.surface.target()
+    if (!layer || this.ctx.doc.lockedLayer(layer)) return
+    const { dst, box } = adjusted(layer, this.surface.selection, render)
+    if (box) this.ctx.doc.edit(this.label, (p) => p.data.set(dst.data), layer, [...box])
   }
   cancel(): void {
     this.stop()
@@ -160,13 +158,11 @@ export class Session {
 
 /** the Image menu's adjustment on the active layer, driven by its dialog's values */
 class LayerSession implements AdjustSession {
-  private session: Session
   constructor(
     private ctx: ToolContext,
     private def: AdjustmentDef,
-  ) {
-    this.session = new Session(ctx, def.name)
-  }
+    private session: Session,
+  ) {}
   get preview(): boolean {
     return this.session.preview
   }
@@ -186,11 +182,21 @@ class LayerSession implements AdjustSession {
 }
 
 /** an Image menu adjustment: its dialog on the active layer, or at once when it has none */
-export async function openAdjustment(ctx: ToolContext, id: string): Promise<void> {
+export async function openAdjustment(
+  ctx: ToolContext,
+  id: string,
+  surface: CommandSurface = ctx.doc.captureSurface(),
+): Promise<void> {
   const def = adjustmentDef(id)
   // a locked layer refuses, and says so (Layer model › Lock)
-  if (!def || ctx.doc.lockedLayer()) return
-  if (!def.dialog) return apply(ctx, def.name, renderOf(def, def.defaults(ctx)))
+  const layer = surface.target()
+  if (!def || !layer || ctx.doc.lockedLayer(layer)) return
+  const session = new Session(ctx, def.name, surface)
+  if (!def.dialog) return session.ok(renderOf(def, def.defaults(ctx)))
   const { default: Dialog } = await def.dialog()
-  ctx.dialog(Dialog, { def, values: def.defaults(ctx), session: new LayerSession(ctx, def) })
+  ctx.dialog(Dialog, {
+    def,
+    values: def.defaults(ctx),
+    session: new LayerSession(ctx, def, session),
+  })
 }

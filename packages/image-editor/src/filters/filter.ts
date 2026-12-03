@@ -7,10 +7,11 @@
 import type { FilterDef, FilterValues } from './def'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import type { Layer } from '../pixels'
 import { Session } from '../adjust/session.svelte'
 import type { AdjustSession } from '../adjust/registry'
 import { lateText } from '../late/strings.svelte'
-import type { ToolContext } from '../tools/context'
+import type { CommandSurface, ToolContext } from '../tools/context'
 import FilterDialog from './FilterDialog.svelte'
 import { filtered, inWorker } from './run'
 
@@ -18,10 +19,10 @@ export type { FilterDef, FilterValues } from './def'
 export { loadFilter } from './load'
 
 /** false (and a notice) when the active layer has no pixels: a group or an adjustment layer */
-function hasPixels(ctx: ToolContext): boolean {
+function hasPixels(ctx: ToolContext, layer: Layer = ctx.doc.layer): boolean {
   // a locked layer refuses, and says so (Layer model › Lock)
-  if (ctx.doc.lockedLayer()) return false
-  if (ctx.doc.layer.pixels.width) return true
+  if (ctx.doc.lockedLayer(layer)) return false
+  if (layer.pixels.width) return true
   ctx.notice(ctx.t('noPixels'))
   return false
 }
@@ -37,6 +38,8 @@ async function runOnLayer(
   values: FilterValues,
   session: Session,
 ): Promise<void> {
+  const layer = session.surface.target()
+  if (!layer || !hasPixels(ctx, layer)) return
   ctx.hold('filter')
   const signal = ctx.cancellable()
   const say = (share: number) =>
@@ -44,7 +47,7 @@ async function runOnLayer(
   try {
     say(0)
     await nextPaint()
-    const result = await filtered(def, values, ctx.doc.layer.pixels, signal, say)
+    const result = await filtered(def, values, layer.pixels, signal, say)
     session.ok((_, dst) => dst.data.set(result.data))
     remember(ctx, def, values)
   } catch (error) {
@@ -57,14 +60,19 @@ async function runOnLayer(
 }
 
 /** Called within a reserved turn, including Find Edges from the Filter menu. */
-export function filterLayer(ctx: ToolContext, def: FilterDef, values: FilterValues): Promise<void> {
-  if (!hasPixels(ctx)) return Promise.resolve()
-  return runOnLayer(ctx, def, values, new Session(ctx, def.name))
+export function filterLayer(
+  ctx: ToolContext,
+  def: FilterDef,
+  values: FilterValues,
+  surface?: CommandSurface,
+): Promise<void> {
+  return runOnLayer(ctx, def, values, new Session(ctx, def.name, surface))
 }
 
 /** Repeat Filter reserves a turn before it reads the pixels. */
 export function applyFilter(ctx: ToolContext, def: FilterDef, values: FilterValues): Promise<void> {
-  return ctx.enqueue(() => filterLayer(ctx, def, values), { finish: true })
+  const session = new Session(ctx, def.name)
+  return ctx.enqueue(() => runOnLayer(ctx, def, values, session), { finish: true })
 }
 
 function remember(ctx: ToolContext, def: FilterDef, values: FilterValues): void {
@@ -81,8 +89,9 @@ class FilterSession implements AdjustSession {
   constructor(
     private ctx: ToolContext,
     private def: FilterDef,
+    surface: CommandSurface,
   ) {
-    this.session = new Session(ctx, def.name)
+    this.session = new Session(ctx, def.name, surface)
   }
   get preview(): boolean {
     return this.session.preview
@@ -98,7 +107,7 @@ class FilterSession implements AdjustSession {
     return scaled
   }
   show(values: FilterValues): void {
-    if (!this.session.preview) {
+    if (!this.session.surface.target() || !this.session.preview) {
       this.stopRun()
       return this.session.show(null)
     }
@@ -151,7 +160,12 @@ class FilterSession implements AdjustSession {
 }
 
 /** opens the filter's dialog beside the canvas */
-export function openFilter(ctx: ToolContext, def: FilterDef): void {
-  if (!hasPixels(ctx)) return
-  ctx.dialog(FilterDialog, { def, session: new FilterSession(ctx, def) })
+export function openFilter(
+  ctx: ToolContext,
+  def: FilterDef,
+  surface = ctx.doc.captureSurface(),
+): void {
+  const layer = surface.target()
+  if (!layer || !hasPixels(ctx, layer)) return
+  ctx.dialog(FilterDialog, { def, session: new FilterSession(ctx, def, surface) })
 }

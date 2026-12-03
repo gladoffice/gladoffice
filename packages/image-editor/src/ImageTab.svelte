@@ -5,7 +5,6 @@
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
   import type { PictureDoc } from './doc'
-  import type { Pixels } from './pixels'
   import ImageEditor from './ImageEditor.svelte'
   import type { ToolContext } from './tools/context'
   import type { CommandSearchSource } from '@gladoffice/ui/command-search'
@@ -40,7 +39,7 @@
     onChange: () => void
     /** whether Undo and Redo can run (they follow a pending operation) */
     onHistory: (can: { undo: boolean; redo: boolean }) => void
-    openPicture: () => Promise<Pixels | null>
+    openPicture: () => Promise<File | null>
     /** the File menu's own rows (Open from image library) */
     fileItems?: FileMenuItem[]
     /** the library button's label and tooltip (Insert from image library) */

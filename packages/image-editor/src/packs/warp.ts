@@ -24,8 +24,13 @@ export const warp: Pack = {
       dialog: true,
       shortcut: ['Mod+Shift+X'],
       enabled: (ctx) => !ctx.doc.layer.kind,
-      run: async (ctx) => ctx.enterMode?.((await import('../warp/liquify.svelte')).liquify(ctx)),
+      run: async (ctx, surface = ctx.doc.captureSurface()) => {
+        const { liquify } = await import('../warp/liquify.svelte')
+        if (surface.target() === ctx.doc.layer) ctx.enterMode?.(liquify(ctx))
+      },
     },
   ],
-  options: [{ tool: 'smudge', load: () => import('../warp/FingerOption.svelte').then((m) => m.default) }],
+  options: [
+    { tool: 'smudge', load: () => import('../warp/FingerOption.svelte').then((m) => m.default) },
+  ],
 }

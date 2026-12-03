@@ -11,7 +11,7 @@ import { en, text as phrase, uiLang, type Key, type Strings } from '../i18n'
 import { formatCombo, keyTable } from '../keys'
 import type { Adjustments } from '../pending'
 import type { Smoother, Stroke } from '../paint'
-import type { Layer, Pixels } from '../pixels'
+import type { Layer } from '../pixels'
 import { bounds, type SelectMode } from '../selection'
 import type { Affine } from '../text/affine'
 import type { TextBox } from '../text/commit'
@@ -47,13 +47,13 @@ interface Host {
   packs: readonly Pack[]
   lang: () => string
   onChange: () => void
-  openPicture: (() => Promise<Pixels | null>) | undefined
+  openPicture: (() => Promise<File | null>) | undefined
   zoomUpTo: number
   /** what closing the tab would stop (Smart Upscale & Enhance in the background), or null */
   onBusy: ((message: string | null) => void) | undefined
 }
 
-type DialogComponent = Component<DialogProps & Record<string, unknown>, DialogExports>
+export type DialogComponent = Component<DialogProps & Record<string, unknown>, DialogExports>
 type LayersPanelComponent = Component<{
   ctx: ToolContext
   onSelect: (index: number, target: 'pixels' | 'mask') => void
@@ -126,6 +126,8 @@ export class EditorState {
   /** a tool's or a mode's code loading: the canvas waits for it (not the busy lock) */
   loadingTool = $state(false)
   notice = $state('')
+  showUpscale: (() => void) | null = null
+  readonly lifetime = new AbortController()
   /** the running long job's Cancel (the notice's Cancel and Escape), while it can be stopped */
   longJob = $state<AbortController | null>(null)
 
@@ -178,7 +180,7 @@ export class EditorState {
 
   // ---- selection ----
   /** what Deselect or a replacing selection dropped last (Reselect) */
-  dropped = $state.raw<Uint8Array | null>(null)
+  dropped = $state.raw<{ mask: Uint8Array; geometry: number } | null>(null)
   /** the next paste event is Paste in place (Ctrl/⌘+Shift+V was pressed) */
   pasteInPlace = false
   /** a press on the canvas is under way (from pointerdown to pointerup) */
@@ -197,11 +199,16 @@ export class EditorState {
 
   // ---- the context tools, commands and panels get ----
   dialog = $state.raw<{
-    component: DialogComponent
+    component?: DialogComponent
+    api?: DialogExports
     props: Record<string, unknown>
     replaced?: (() => void) | undefined
   } | null>(null)
-  dialogApi = $state<DialogExports>()
+  dismissDialog(request = this.dialog) {
+    if (!request || this.dialog !== request) return
+    this.dialog = null
+    request.replaced?.()
+  }
   /** the dialog sits in the middle of the canvas (a save's questions) instead of beside it */
   dialogCentred = $state(false)
   /** the dialog is its own modal `<dialog>` (DialogOptions.modal) */
@@ -252,6 +259,7 @@ export class EditorState {
    * once from the original; `steps` holds the corners after each adjustment (Ctrl/⌘+Z).
    */
   moving = $state.raw<{
+    layer: Layer
     box: Box
     quad: Quad
     base: Uint8ClampedArray
@@ -280,7 +288,7 @@ export class EditorState {
   /** the active layer's bounds the Move tool outlines, found again when the picture changes */
   boundsOf: { version: number; layer: Layer; visible: boolean; box: Box | null } | null = null
   /** the last arrow-key nudge of the Move tool: when, and its undo step */
-  nudged: { time: number; step: Step | null } = { time: -Infinity, step: null }
+  nudged: { time: number; step: Step | null; layer?: Layer } = { time: -Infinity, step: null }
   /** the last nudge of the free transform's frame (a run of them is one adjustment) */
   frameNudged = -Infinity
 

@@ -677,7 +677,7 @@ async function other(
         const e = doc.begin(def.name, layer, true)
         e.touchAll()
         transformPixels(layer.pixels, null, box, quad)
-        if (def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad)) withShape(e, layer)
+        if (def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad, layer)) withShape(e, layer)
         doc.commit(e)
       } else
         doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)

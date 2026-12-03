@@ -3,23 +3,23 @@
 // Reduce noise, Pixelate and the further filters (Motion blur, High pass, Median, Emboss, Find edges) (docs/spec/image-editor.md, More adjustments and filters).
 // Each filter, and the dialog they share, loads when its menu row is first chosen;
 // Ctrl/⌘+Alt+F (the editor's key) repeats the last one applied.
-import type { CommandDef, Pack, ToolContext } from '../tools/context'
+import type { CommandDef, CommandSurface, Pack, ToolContext } from '../tools/context'
 
 /** opens the filter `src/filters/<name>.ts` in its dialog (filters/filter.ts loads it) */
 const runFilter =
   (name: string) =>
-  async (ctx: ToolContext): Promise<void> => {
+  async (ctx: ToolContext, surface?: CommandSurface): Promise<void> => {
     const { loadFilter, openFilter } = await import('../filters/filter')
-    openFilter(ctx, await loadFilter(name))
+    openFilter(ctx, await loadFilter(name), surface)
   }
 
 /** applies the filter `src/filters/<name>.ts` at once, with its defaults (a filter without fields) */
 const applyAtOnce =
   (name: string) =>
-  async (ctx: ToolContext): Promise<void> => {
+  async (ctx: ToolContext, surface?: CommandSurface): Promise<void> => {
     const { filterLayer, loadFilter } = await import('../filters/filter')
     const def = await loadFilter(name)
-    await filterLayer(ctx, def, def.defaults())
+    await filterLayer(ctx, def, def.defaults(), surface)
   }
 
 const commands: CommandDef[] = [

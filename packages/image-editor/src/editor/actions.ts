@@ -9,9 +9,10 @@ import {
   selectedPixels,
   writePicture,
 } from '../clipboard'
-import { blank, fitInto } from '../pixels'
+import { blank } from '../pixels'
 import { fillMode } from '../fill-mode'
 import { releaseHeld } from './pointer'
+import { commitText } from './text.svelte'
 import { settle } from './commands'
 import { capturePaintTarget } from './lock'
 import { bounds, clearSelected } from '../selection'
@@ -31,31 +32,43 @@ export function contentAwareFill(
   const mask = outline ?? ed.doc.selection
   if (!mask) return
   const smart = fillMode.ai
-  return ed.enqueue(
-    async () => {
-      ed.hold('content-aware-fill')
-      try {
-        await (await import('./long-actions')).contentAwareFill(ed, target, mask, smart)
-      } finally {
-        ed.release('content-aware-fill')
-      }
-    },
-    { press: !outline },
-  )
+  return ed.enqueue(async () => {
+    ed.hold('content-aware-fill')
+    try {
+      await (await import('./long-actions')).contentAwareFill(ed, target, mask, smart)
+    } finally {
+      ed.release('content-aware-fill')
+    }
+  })
 }
 
-/** The picker and placement share one turn. */
-export const addPicture = (ed: EditorState) =>
-  ed.enqueue(async () => {
-    const picture = await ed.host.openPicture?.()
-    if (!picture) return
-    await releaseHeld(ed)
-    ed.doc.addLayer(
-      fitInto(picture, ed.doc.width, ed.doc.height),
-      ed.t('layerName', { n: ed.doc.layers.length + 1 }),
-      'addPicture',
+/** Only a chosen file takes a turn. A native picker opens during the click. */
+export async function addPicture(ed: EditorState) {
+  const file = await ed.host.openPicture?.()
+  if (file && !ed.lifetime.signal.aborted) return placeFile(ed, file)
+}
+
+function placeFile(ed: EditorState, file: File) {
+  if (ed.text) void commitText(ed)
+  return ed.enqueue(() => import('./long-actions').then((m) => m.dropPicture(ed, file)))
+}
+
+export async function smartUpscale(ed: EditorState) {
+  if (ed.showUpscale) return ed.showUpscale()
+  const layer = ed.doc.layers[ed.doc.active]
+  if (!layer || layer.kind) return
+  // Repeated clicks while the first request waits or opens join that request.
+  const opening = () => {}
+  ed.showUpscale = opening
+  try {
+    await ed.enqueue(
+      () => import('../size/upscale-command').then((m) => m.upscalePicture(ed, layer)),
+      { finish: true },
     )
-  })
+  } finally {
+    if (ed.showUpscale === opening) ed.showUpscale = null
+  }
+}
 export const newLayer = (ed: EditorState) =>
   ed.enqueue(() =>
     ed.doc.addLayer(
@@ -65,9 +78,16 @@ export const newLayer = (ed: EditorState) =>
   )
 
 // ---- Cut, copy and paste (docs/spec/image-editor.md) ----
-/** the picture as a new layer where it lands, the view then showing it (long-actions.ts, loaded on first use) */
-const pastePicture = (ed: EditorState, blob: Blob, inPlace = false) =>
-  import('./long-actions').then((m) => m.pastePicture(ed, blob, inPlace))
+function queuePaste(
+  ed: EditorState,
+  read: Blob | ReturnType<typeof readClipboardPicture>,
+  inPlace: boolean,
+) {
+  const { geometry, selection } = ed.doc
+  return ed.enqueue(async () =>
+    (await import('./long-actions')).pasteFound(ed, await read, inPlace, geometry, selection),
+  )
+}
 // ---- a picture dropped on the canvas (docs/spec/image-editor.md, Menus beside File) ----
 /** the one picture file of a drop; null when it holds anything else, which the shell opens */
 function droppedPicture(ed: EditorState, e: DragEvent): File | null {
@@ -89,15 +109,14 @@ export function onDrop(ed: EditorState, e: DragEvent) {
   const file = droppedPicture(ed, e)
   if (!file) return
   e.preventDefault()
-  return ed.enqueue(() => import('./long-actions').then((m) => m.dropPicture(ed, file)))
+  return placeFile(ed, file)
 }
 /**
  * Edit › Paste: the async Clipboard API, its read started inside the user's gesture; what it
  * found is placed, or the notice says why not, with the long actions (long-actions.ts)
  */
 export function pasteFromMenu(ed: EditorState, inPlace = false) {
-  const found = readClipboardPicture()
-  return ed.enqueue(() => import('./long-actions').then((m) => m.pasteFound(ed, found, inPlace)))
+  return queuePaste(ed, readClipboardPicture(), inPlace)
 }
 const clipboardDuring = new Set(['content-aware-fill', 'spot-heal', 'patch', 'filter'])
 
@@ -124,23 +143,27 @@ function copyPixels(ed: EditorState, cut: boolean, refused: string) {
   const { doc } = ed
   const target = doc.captureTarget()
   const mask = doc.selection
-  return ed.enqueue(async () => {
-    const layer = target()
-    if (!layer) return
-    if (layer.kind) {
-      ed.notice = ed.t('noPixels')
-      return
-    }
-    const picture = selectedPixels(layer.pixels, mask)
-    if (!picture) return
-    const box = (mask && bounds(mask, doc.width, doc.height)) || [0, 0, doc.width, doc.height]
-    if (!(await writePicture(picture))) return void (ed.notice = refused)
-    noteCopy(doc, box)
-    if (cut) {
+  const layer = target()
+  if (!layer) return
+  if (layer.kind) {
+    ed.notice = ed.t('noPixels')
+    return
+  }
+  const picture = selectedPixels(layer.pixels, mask)
+  if (!picture) return
+  const box = (mask && bounds(mask, doc.width, doc.height)) || [0, 0, doc.width, doc.height]
+  const written = writePicture(picture)
+  return ed.enqueue(
+    async () => {
+      if (!(await written)) return void (ed.notice = refused)
+      noteCopy(doc, box)
+      if (!cut) return
       await releaseHeld(ed)
-      doc.edit('cut', (p) => clearSelected(p, mask), layer)
-    }
-  })
+      const current = target()
+      if (current) doc.edit('cut', (p) => clearSelected(p, mask), current)
+    },
+    { finish: cut },
+  )
 }
 export const copyFromMenu = (ed: EditorState, cut: boolean) =>
   void copyPixels(ed, cut, ed.t('copyPressKeys', { keys: ed.keyHint(cut ? 'cut' : 'copy') }))
@@ -162,5 +185,5 @@ export function onPaste(ed: EditorState, e: ClipboardEvent) {
   // Ctrl/⌘+Shift+V (its key press noted by editor/keys.ts): Paste in place
   const inPlace = ed.pasteInPlace
   ed.pasteInPlace = false
-  void ed.enqueue(() => pastePicture(ed, file, inPlace))
+  void queuePaste(ed, file, inPlace)
 }

@@ -715,18 +715,22 @@ it.each(['before decode', 'during the worker'])(
     const decode = when === 'before decode' ? await pendingPaste(canvas) : undefined
     await clickMenu($, 'select')
     await fireEvent.click($('[data-pe-menu-fill]')!)
-    const write = vi.fn(async () => {})
+    let activated = true
+    const write = vi.fn(async () => {
+      if (!activated) throw new DOMException('Gesture expired', 'NotAllowedError')
+    })
     vi.stubGlobal('navigator', { ...navigator, clipboard: { write } })
     vi.stubGlobal('ClipboardItem', class {})
     vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => done(new Blob()))
     if (!decode) await vi.waitFor(() => expect(worker.posted).toHaveBeenCalledOnce())
     canvas.dispatchEvent(new Event('cut', { bubbles: true, cancelable: true }))
+    activated = false
     decode?.()
     await vi.waitFor(() => expect(worker.posted).toHaveBeenCalledOnce())
     const writesDuringFill = write.mock.calls.length
     worker.reply()
     await settled()
-    expect(writesDuringFill).toBe(0)
+    expect(writesDuringFill).toBe(1)
     expect(doc.history.steps.map((s) => s.label)).toEqual([
       ...(decode ? ['paste'] : []),
       'contentAwareFill',
@@ -873,4 +877,297 @@ it('cancelling Save As releases the next queued edit', async () => {
   expect(await batch).toMatchObject({ ok: true, value: { mutated: true } })
   expect(at(decodeTga((await handle.save()).bytes), 20, 15)).toEqual(blue)
   await agent.endRun(run)
+})
+
+it('replacing Save As with Layer Style cancels the save and releases the next edit', async () => {
+  const { handle, $ } = await openTab()
+  const cancel = vi.fn()
+  const saving = handle.save({ format: 'png' }).catch(cancel)
+  await found($, '[data-pe-quality-ok]', slow.timeout)
+  await fireEvent.click(await found($, '[data-pe-layer-style]'))
+  await found($, '[data-pe-adjust="layerStyle"]', slow.timeout)
+  await vi.waitFor(() =>
+    expect(cancel).toHaveBeenCalledWith(expect.objectContaining({ name: 'AbortError' })),
+  )
+  await saving
+  await press('Escape')
+  await press('Backspace', { altKey: true })
+  expect(at(decodeTga((await handle.save()).bytes), 20, 15)).toEqual(black)
+})
+
+it('Add picture opens the picker during the click and places the result after Paste', async () => {
+  const file = new File([encodeTga(solid(40, 30, blue)).slice()], 'blue.tga')
+  const openPicture = vi.fn(async () => file)
+  const { $, doc, component } = mountEditor({ openPicture })
+  const decode = await pendingPaste($('[data-pe-canvas]')!)
+  $('[data-command="image.layers.add-picture"]')!.click()
+  const opened = openPicture.mock.calls.length
+  await Promise.resolve()
+  decode()
+  await component.enqueue(() => {})
+  expect(opened).toBe(1)
+  expect(doc.history.steps.map((s) => s.label)).toEqual(['paste', 'addPicture'])
+  expect(at(doc.layer.pixels, 20, 15)).toEqual(blue)
+})
+
+it('queued Undo ends Free Transform before removing its layer', async () => {
+  const { doc, canvas, $ } = pictureEditor(solid(40, 30, red))
+  doc.addLayer(solid(40, 30, blue), 'Blue')
+  const finish = pendingCopy(canvas)
+  await press('z', { ctrlKey: true })
+  await press('t', { ctrlKey: true })
+  await found($, '[data-pe-transform-apply]')
+  finish()
+  await vi.waitFor(() => expect(doc.layers).toHaveLength(1))
+  await press('Escape')
+  expect(at(doc.layer.pixels, 20, 15)).toEqual(red)
+  expect(doc.history.position).toBe(0)
+})
+
+it('Delete closes the polygon and clears only its inside', async () => {
+  const tab = pictureEditor()
+  await choose(tab, 'lasso', 'lassoPolygon')
+  await vi.dynamicImportSettled()
+  for (const [x, y] of [
+    [4, 4],
+    [30, 4],
+    [4, 24],
+  ] as const) {
+    pointer(tab.canvas, 'pointerdown', x, y, 1)
+    pointer(tab.canvas, 'pointerup', x, y, 1)
+    await nextPaint()
+  }
+  await press('Delete')
+  await tab.settled()
+  expect(at(tab.doc.layer.pixels, 6, 6)[3]).toBe(0)
+  expect(at(tab.doc.layer.pixels, 34, 24)).toEqual(blue)
+})
+
+it('a Move arrow stays on the layer selected at the keypress', async () => {
+  const { doc, canvas, $, settled } = pictureEditor()
+  const first = doc.layer
+  doc.addLayer(solid(40, 30, white), 'Other')
+  await press('v')
+  const row = (i: number) => found($, `[data-pe-layer="${i}"] [data-pe-layer-thumb]`)
+  await fireEvent.click(await row(0))
+  const finish = pendingCopy(canvas)
+  await press('ArrowRight')
+  await fireEvent.click(await row(1))
+  finish()
+  await settled()
+  expect(at(first.pixels, 21, 15)).toEqual(red)
+  expect(at(doc.layer.pixels, 0, 0)).toEqual(white)
+})
+
+it('a History click follows its step when a paste evicts the oldest edit', async () => {
+  const { doc, canvas, $, settled } = pictureEditor()
+  for (let i = 0; i < doc.history.maxSteps; i++) doc.edit('brush', (p) => (p.data[0] = i))
+  const clicked = doc.history.steps[49]
+  const decode = await pendingPaste(canvas)
+  await fireEvent.click(await found($, '[data-pe-history-step="50"]'))
+  decode()
+  await settled()
+  expect(doc.history.top).toBe(clicked)
+  expect(doc.layer.pixels.data[0]).toBe(49)
+})
+
+it('queued recovery declines a Move drag started after the request', async () => {
+  const { canvas, handle } = await openTab(speck())
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+  await press('v')
+  await vi.dynamicImportSettled()
+  const finish = pendingCopy(canvas)
+  const recovery = handle.save({ background: true }).catch((error: Error) => error)
+  pointer(canvas, 'pointerdown', 20, 15)
+  pointer(canvas, 'pointermove', 28, 15)
+  finish()
+  const result = await recovery
+  pointer(canvas, 'pointerup', 28, 15)
+  expect(result).toMatchObject({ name: 'EditorNotReadyError' })
+  expect(at(decodeTga((await handle.save()).bytes), 28, 15)).toEqual(red)
+})
+
+it('agent Read sees the preceding Apply while Paste is decoding', async () => {
+  const { handle, canvas } = await openTab()
+  const agent = handle.agent!
+  const run = { runId: 'ordered', attachmentIds: [] }
+  await agent.beginRun(run)
+  const decode = await pendingPaste(canvas)
+  const apply = agent.execute({
+    ...run,
+    call: { id: 'a', name: 'image_apply', input: { ops: [{ op: 'addLayer', name: 'Ink' }] } },
+  })
+  const read = agent.execute({ ...run, call: { id: 'b', name: 'image_read', input: {} } })
+  await nextPaint()
+  decode()
+  expect(await apply).toMatchObject({ ok: true })
+  const reply = await read
+  expect(reply.ok && reply.value.output).toContain('"Ink"')
+  await agent.endRun(run)
+})
+
+it('dropping a picture commits the earlier text underneath it', async () => {
+  const { $, canvas, doc, settled } = pictureEditor()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+    this: HTMLCanvasElement,
+  ) {
+    return boxes(this) as unknown as CanvasRenderingContext2D
+  })
+  await press('t')
+  pointer(canvas, 'pointerdown', 3, 3, 1)
+  pointer(canvas, 'pointerup', 3, 3, 1)
+  const box = await found($, '[data-pe-text]', slow.timeout)
+  box.textContent = 'Ink'
+  await fireEvent.input(box)
+  const file = new File([encodeTga(solid(40, 30, black)).slice()], 'drop.tga', {
+    type: 'image/x-tga',
+  })
+  const drop = new Event('drop', { bubbles: true, cancelable: true })
+  Object.defineProperty(drop, 'dataTransfer', { value: { files: [file] } })
+  canvas.dispatchEvent(drop)
+  await settled()
+  expect(doc.layers[1]?.text?.spec.value).toBe('Ink')
+  expect(at(doc.flatten(), 3, 3)).toEqual(black)
+  expect(doc.history.top?.label).toBe('addPicture')
+})
+
+it('A fill outline finishes a Brush stroke started while Copy is pending', async () => {
+  const { doc, canvas, settled, $ } = pictureEditor()
+  const worker = patchWorker()
+  await choose({ $ }, 'healing', 'contentAwareFill')
+  const finish = pendingCopy(canvas)
+  pointer(canvas, 'pointerdown', 16, 11, 1)
+  pointer(canvas, 'pointermove', 24, 11, 1)
+  pointer(canvas, 'pointermove', 24, 19, 1)
+  pointer(canvas, 'pointermove', 16, 19, 1)
+  pointer(canvas, 'pointerup', 16, 19, 1)
+  await press('b')
+  pointer(canvas, 'pointerdown', 20, 15, 1)
+  finish()
+  await vi.waitFor(() => expect(worker.posted).toHaveBeenCalledOnce())
+  const beforeReply = doc.history.last?.label
+  worker.reply()
+  pointer(canvas, 'pointerup', 20, 15, 1)
+  await settled()
+  expect(beforeReply).toBe('brush')
+  const [r, g, b, a] = at(doc.layer.pixels, 20, 15)
+  expect([r, g, a]).toEqual([0, 0, 255])
+  expect(b).toBeGreaterThan(200)
+  await press('z', { ctrlKey: true })
+  expect(at(doc.layer.pixels, 20, 15)).toEqual(black)
+  await press('z', { ctrlKey: true })
+  expect(at(doc.layer.pixels, 20, 15)).toEqual(red)
+})
+
+it('the text size slider renders only its latest value before capture', async () => {
+  const renders: string[] = []
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+    this: HTMLCanvasElement,
+  ) {
+    const ctx = boxes(this)
+    return new Proxy(ctx, {
+      get(target, key) {
+        if (key === 'fillText')
+          return (...args: Parameters<typeof ctx.fillText>) => {
+            renders.push(args[0])
+            target.fillText(...args)
+          }
+        return Reflect.get(target, key)
+      },
+    }) as unknown as CanvasRenderingContext2D
+  })
+  const { handle, $, canvas } = await openTab()
+  await press('t')
+  clickPixel(canvas, 2, 2)
+  const box = await found($, '[data-pe-text]', slow.timeout)
+  box.textContent = 'A'
+  await fireEvent.input(box)
+  await press('Enter', { ctrlKey: true }, box)
+  await handle.save()
+  renders.length = 0
+  let loaded!: () => void
+  vi.mocked(ensureFont).mockImplementationOnce(
+    () =>
+      new Promise<void>((r) => {
+        loaded = r
+      }),
+  )
+  await press('t')
+  const size = await found<HTMLInputElement>($, '[data-pe-font-size]')
+  for (const n of [6, 8, 12]) {
+    size.value = String(n)
+    await fireEvent.input(size)
+    if (n === 6) await vi.waitFor(() => expect(loaded).toBeDefined())
+  }
+  const saving = handle.save()
+  loaded()
+  const saved = decodeTga((await saving).bytes)
+  expect(at(saved, 12, 8)).toEqual(red)
+  expect(at(saved, 20, 8)).toEqual(white)
+  expect(renders).toEqual(['A'])
+})
+
+it('closing the tab cancels an unanswered Save As request', async () => {
+  const { handle, $ } = await openTab()
+  const cancelled = expect(handle.save({ format: 'png' })).rejects.toMatchObject({
+    name: 'AbortError',
+  })
+  await found($, '[data-pe-quality-ok]', slow.timeout)
+  handle.dispose()
+  await cancelled
+})
+
+it('replacing Layer Style restores its uncommitted preview', async () => {
+  const { $, doc, settled } = pictureEditor()
+  const open = await found($, '[data-pe-layer-style]')
+  await fireEvent.click(open)
+  await fireEvent.click(await found($, '[data-pe-style-on="colorOverlay"]'))
+  expect(doc.layer.style?.colorOverlay).toBeDefined()
+  await fireEvent.click(open)
+  await vi.waitFor(() => expect(doc.layer.style).toBeUndefined())
+  await press('Escape')
+  await settled()
+  expect(doc.history.size).toBe(0)
+})
+
+it('a paste keeps its requested selection while the file decodes', async () => {
+  const { doc, canvas, settled } = pictureEditor()
+  doc.selection = boxMask(40, 30, [2, 4, 6, 8])
+  const decode = await pendingPaste(canvas, solid(2, 2, white))
+  doc.selection = boxMask(40, 30, [22, 14, 26, 18])
+  decode()
+  await settled()
+  expect(at(doc.layer.pixels, 3, 5)).toEqual(white)
+  expect(at(doc.layer.pixels, 23, 15)[3]).toBe(0)
+})
+
+it('replacing Remove Background closes its modal and releases the next edit', async () => {
+  const { $, component, doc } = mountEditor()
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => done(new Blob()))
+  vi.stubGlobal(
+    'URL',
+    class extends URL {
+      static override createObjectURL() {
+        return 'blob:picture'
+      }
+      static override revokeObjectURL() {}
+    },
+  )
+  await clickMenu($, 'image')
+  await fireEvent.click($('[data-pe-remove-background]')!)
+  await found($, '[data-remove-background]', slow.timeout)
+  const { default: Question } = await import('../src/Question.svelte')
+  component.openDialog(Question, {
+    kind: 'test',
+    title: 'Continue?',
+    yes: 'OK',
+    no: 'Cancel',
+    done() {},
+  })
+  await vi.waitFor(() => expect($('[data-remove-background]')).toBeNull())
+  await press('Escape')
+  await fireEvent.click($('[data-pe-new-layer]')!)
+  await component.enqueue(() => {})
+  expect(doc.layers).toHaveLength(2)
+  expect(doc.history.steps.map((step) => step.label)).toEqual(['newLayer'])
 })

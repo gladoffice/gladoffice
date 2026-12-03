@@ -60,9 +60,9 @@ export interface FullModel {
  * geometry from `box` onto `quad`, redraws it into the edit and puts the shape into its step.
  */
 export const shapeMoves: {
-  map?: (doc: PictureDoc, edit: TileEdit, box: Box4, quad: Quad) => void
+  map?: (doc: PictureDoc, edit: TileEdit, box: Box4, quad: Quad, layer: Layer) => void
   /** the text layers' side (src/text/commit.ts): false when the step must rasterize the text */
-  text?: (doc: PictureDoc, edit: TileEdit, box: Box4, quad: Quad) => boolean
+  text?: (doc: PictureDoc, edit: TileEdit, box: Box4, quad: Quad, layer: Layer) => boolean
 } = {}
 
 export class LockedLayerError extends Error {}
@@ -155,6 +155,9 @@ export class PictureDoc {
     return this.target === 'mask' && layer.mask ? layer.mask : layer
   }
   private geometryVersion = 0
+  get geometry() {
+    return this.geometryVersion
+  }
 
   /** Resolves the requested layer or mask while it still belongs to this canvas geometry. */
   captureTarget(layer = this.layer): () => Layer | undefined {
@@ -163,6 +166,14 @@ export class PictureDoc {
       this.geometryVersion === geometry && this.layers.some((l) => l === layer || l.mask === layer)
         ? layer
         : undefined
+  }
+
+  captureSurface() {
+    return {
+      target: this.captureTarget(),
+      selection: this.selection,
+      stackLayer: this.layers[this.active]!,
+    }
   }
 
   /** whether the layer model's compositing is needed (see FullModel) */

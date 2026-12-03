@@ -6,7 +6,7 @@
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
-import { commitTransform, layerAt } from '../src/editor/transform'
+import { commitTransform, layerAt, startTransform } from '../src/editor/transform'
 import type { EditorState } from '../src/editor/state.svelte'
 import {
   commitText,
@@ -16,15 +16,7 @@ import {
   textBoxOf,
   type TextSpec,
 } from '../src/text/commit'
-import {
-  boxQuad,
-  contentBox,
-  flipH,
-  rotate,
-  scale,
-  transformPixels,
-  type Quad,
-} from '../src/transform'
+import { flipH, rotate, scale, transformPixels, type Quad } from '../src/transform'
 import type { ToolContext } from '../src/tools/context'
 import { boxes, found, mountEditor, press, solid, stubBrowser } from './harness'
 
@@ -149,12 +141,11 @@ describe('a text keeps a transform', () => {
   }
   /** the Move tool's free transform of the active layer's content box onto `change(box)`, applied */
   async function transform(doc: PictureDoc, change: (q: Quad) => Quad) {
-    const box = contentBox(doc.layer.pixels)!
-    const quad = change(boxQuad(box))
-    const edit = doc.begin('freeTransform', undefined, true)
-    edit.touchAll()
-    transformPixels(doc.layer.pixels, null, box, quad)
-    commitTransform({ doc, moving: { edit, box, quad, join: null } } as unknown as EditorState)
+    const ed = { doc } as EditorState
+    const frame = startTransform(ed)!
+    frame.quad = change(frame.quad)
+    transformPixels(frame.layer.pixels, frame.mask, frame.box, frame.quad)
+    commitTransform(ed)
     // the text drawn again from its source, crisp
     await new Promise((resolve) => setTimeout(resolve, 0))
   }
@@ -275,11 +266,7 @@ describe('the Text tool on a text layer', () => {
     const { $, layer } = withText()
     await press('t')
     await click($('[data-pe-canvas]')!, 15, 15)
-    const box = await waitFor(() => {
-      const found = $<HTMLElement>('[data-pe-text]')
-      expect(found).not.toBeNull()
-      return found!
-    })
+    const box = await found($, '[data-pe-text]', 10_000)
     expect(textOf(box)).toBe('Hello')
     expect(box.innerHTML).toContain('Georgia')
     expect($<HTMLInputElement>('[data-pe-foreground]')!.value).toBe('#00ff00')

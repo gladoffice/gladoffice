@@ -87,5 +87,8 @@ export async function openLayerStyle(ctx: ToolContext): Promise<void> {
   if (!layer || layer.kind || ctx.doc.lockedLayer(layer)) return
   install(ctx.doc)
   const { default: Dialog } = await import('./LayerStyle.svelte')
-  ctx.dialog(Dialog, { values: valuesOf(layer.style), session: new StyleSession(ctx, layer) })
+  ctx.dialog(Dialog, () => ({
+    values: valuesOf(layer.style),
+    session: new StyleSession(ctx, layer),
+  }))
 }

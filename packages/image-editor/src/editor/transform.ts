@@ -58,23 +58,23 @@ export function startTransform(
   label: Key = 'freeTransform',
   framed = true,
   copy = false,
-  whole = false,
+  layer = ed.doc.layer,
+  mask = ed.doc.selection,
 ) {
   const { doc } = ed
-  // `whole`: the layer's content box even with a selection (Align)
-  const mask = whole ? null : doc.selection
-  const box = mask ? bounds(mask, doc.width, doc.height) : contentBox(doc.layer.pixels)
+  const box = mask ? bounds(mask, doc.width, doc.height) : contentBox(layer.pixels)
   // a locked layer refuses (and says so; Layer model › Lock)
-  if (!box || doc.lockedLayer()) return null
+  if (!box || doc.lockedLayer(layer)) return null
   // a shape layer keeps its shape when the step maps it (shapeMoves); a text layer its text
   // when the step only moves it (mapShape)
-  const edit = doc.begin(label, undefined, !mask && (!!doc.layer.text || !!shapeMoves.map))
+  const edit = doc.begin(label, layer, !mask && (!!layer.text || !!shapeMoves.map))
   edit.touchAll()
   const quad = boxQuad(box)
   return (ed.moving = {
     box,
     quad,
-    base: new Uint8ClampedArray(doc.layer.pixels.data),
+    layer,
+    base: new Uint8ClampedArray(layer.pixels.data),
     mask,
     edit,
     framed,
@@ -86,7 +86,7 @@ export function startTransform(
 export function renderTransform(ed: EditorState) {
   const { doc, moving } = ed
   if (!moving) return
-  const p = doc.layer.pixels
+  const p = moving.layer.pixels
   p.data.set(moving.base)
   const moved = transformPixels(p, moving.mask, moving.box, moving.quad, moving.copy)
   if (moving.mask) {
@@ -106,13 +106,13 @@ export function transformBy(ed: EditorState, change: (q: Quad) => Quad) {
 }
 export function commitTransform(ed: EditorState) {
   if (!ed.moving) return
-  const { edit, quad, box, join, mask } = ed.moving
+  const { edit, quad, box, join, mask, layer } = ed.moving
   // every adjustment stepped back: nothing to apply
   if (quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1]))
     return cancelTransform(ed)
   ed.moving = null
   ed.grab = null
-  mapShape(ed, edit, box, quad, mask)
+  mapShape(ed, layer, edit, box, quad, mask)
   // an Alt-drag's move joins the duplicate's step
   if (join) ed.doc.commitInto(edit, join)
   else ed.doc.commit(edit)
@@ -122,16 +122,23 @@ export function commitTransform(ed: EditorState) {
  * layer its text, moved or in its transform (src/text/commit.ts, loaded with every text
  * layer), else the step rasterizes it (Text stays editable)
  */
-function mapShape(ed: EditorState, edit: TileEdit, box: Box, quad: Quad, mask: Uint8Array | null) {
+function mapShape(
+  ed: EditorState,
+  layer: Layer,
+  edit: TileEdit,
+  box: Box,
+  quad: Quad,
+  mask: Uint8Array | null,
+) {
   const { doc } = ed
   if (mask) return
-  if (doc.layer.shape) shapeMoves.map?.(doc, edit, box, quad)
-  else if (doc.layer.text && !shapeMoves.text?.(doc, edit, box, quad)) withShape(edit, doc.layer)
+  if (layer.shape) shapeMoves.map?.(doc, edit, box, quad, layer)
+  else if (layer.text && !shapeMoves.text?.(doc, edit, box, quad, layer)) withShape(edit, layer)
 }
 export function cancelTransform(ed: EditorState) {
   const { doc, moving } = ed
   if (!moving) return
-  doc.layer.pixels.data.set(moving.base)
+  moving.layer.pixels.data.set(moving.base)
   doc.selection = moving.mask
   ed.moving = null
   ed.grab = null
@@ -179,8 +186,12 @@ export function nudge(ed: EditorState, e: KeyboardEvent, by: number): boolean {
     }
     // a drag under way keeps the pixels
     if (ed.moving) return true
+    const target = doc.captureTarget()
+    const mask = doc.selection
     void ed.enqueue(() => {
-      const started = startTransform(ed, 'move', false)
+      const layer = target()
+      if (!layer) return
+      const started = startTransform(ed, 'move', false, false, layer, mask)
       if (!started) return
       const quad = shift(started.quad)
       ed.moving = { ...started, quad }
@@ -189,16 +200,21 @@ export function nudge(ed: EditorState, e: KeyboardEvent, by: number): boolean {
       // counted from the end of the last nudge (a slow one still joins the next)
       const { edit } = started
       ed.moving = null
-      mapShape(ed, edit, started.box, quad, started.mask)
-      const step = doc.commitInto(edit, now - ed.nudged.time < 1000 ? ed.nudged.step : null)
-      ed.nudged = { time: performance.now(), step }
+      mapShape(ed, layer, edit, started.box, quad, started.mask)
+      const step = doc.commitInto(
+        edit,
+        ed.nudged.layer === layer && now - ed.nudged.time < 1000 ? ed.nudged.step : null,
+      )
+      ed.nudged = { time: performance.now(), step, layer }
     })
     return true
   }
-  if (!doc.selection) return false
+  const mask = doc.selection
+  const geometry = doc.geometry
+  if (!mask) return false
   void ed.enqueue(() => {
-    if (!doc.selection) return
-    setSelection(ed, shiftMask(doc.selection, doc.width, doc.height, dx, dy))
+    if (doc.geometry !== geometry) return
+    setSelection(ed, shiftMask(mask, doc.width, doc.height, dx, dy))
     // one step a run of nudges less than a second apart, counted from the end of the last
     const { time, step } = ed.outlineNudged
     ed.outlineNudged = {

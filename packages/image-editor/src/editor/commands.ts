@@ -55,6 +55,7 @@ export async function layersModel(ed: EditorState) {
 }
 export function selectLayer(ed: EditorState, index: number, target: 'pixels' | 'mask' = 'pixels') {
   if (ed.grab) releaseHeld(ed)
+  if (ed.text) void commitText(ed)
   settle(ed)
   ed.doc.active = index
   ed.doc.target = target
@@ -63,9 +64,10 @@ export function selectLayer(ed: EditorState, index: number, target: 'pixels' | '
   draw(ed)
 }
 export async function newAdjustmentLayer(ed: EditorState, id: string) {
+  const surface = ed.doc.captureSurface()
   await ed.enqueue(async () => {
     await layersModel(ed)
-    await (await import('../layers/adjustment.svelte')).newAdjustmentLayer(ed.ctx, id)
+    await (await import('../layers/adjustment.svelte')).newAdjustmentLayer(ed.ctx, id, surface)
   })
 }
 

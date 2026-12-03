@@ -111,8 +111,10 @@ export async function pastePicture(
   view: View,
   vw: number,
   vh: number,
-  inPlace = false,
-  beforePlace?: () => Promise<void> | undefined,
+  inPlace: boolean,
+  beforePlace: () => Promise<void> | undefined,
+  geometry: number,
+  selection: Uint8Array | null,
 ): Promise<View | null> {
   let picture: Pixels
   try {
@@ -120,10 +122,12 @@ export async function pastePicture(
   } catch {
     return null
   }
-  await beforePlace?.()
+  await beforePlace()
+  doc.settle()
+  if (selection && doc.geometry !== geometry) return view
   const box =
     pasteBox(doc, picture.width, picture.height, inPlace) ??
-    (doc.selection && bounds(doc.selection, doc.width, doc.height))
+    (selection && bounds(selection, doc.width, doc.height))
   const layer = doc.addLayer(placeAt(picture, doc.width, doc.height, box), name, 'paste')
   const shown = contentBox(layer.pixels)
   return shown && vw && vh ? reveal(view, shown, vw, vh) : view

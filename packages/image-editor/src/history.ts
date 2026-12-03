@@ -21,6 +21,8 @@ export interface Step {
 }
 
 export class History {
+  /** The state before the oldest retained step, without keeping evicted pixel tiles alive. */
+  base: WeakRef<Step> | undefined
   private done: Step[] = []
   private undone: Step[] = []
   constructor(
@@ -66,8 +68,11 @@ export class History {
     this.done.push(step)
     this.undone = []
     let bytes = this.bytes
-    while (this.done.length > this.maxSteps || (bytes > this.maxBytes && this.done.length > 1))
-      bytes -= this.done.shift()!.bytes
+    while (this.done.length > this.maxSteps || (bytes > this.maxBytes && this.done.length > 1)) {
+      const evicted = this.done.shift()!
+      bytes -= evicted.bytes
+      this.base = new WeakRef(evicted)
+    }
   }
   undo(): boolean {
     const step = this.done.pop()
@@ -84,6 +89,7 @@ export class History {
     return true
   }
   clear(): void {
+    this.base = undefined
     this.done = []
     this.undone = []
   }
@@ -190,9 +196,16 @@ export class TileEdit {
 /** Reach the clicked history position within a single document command. */
 export function jump(
   doc: { history: History; undo(): void; redo(): void },
-  position: number,
+  step: Step | WeakRef<Step> | undefined,
 ): void {
-  const target = Math.min(position, doc.history.steps.length)
+  const history = doc.history
+  const atBase = step === history.base || (step !== undefined && step === history.base?.deref())
+  let target = 0
+  if (!atBase) {
+    if (!step || step instanceof WeakRef) return
+    target = history.steps.indexOf(step) + 1
+    if (!target) return
+  }
   while (doc.history.position > target) doc.undo()
   while (doc.history.position < target) doc.redo()
 }

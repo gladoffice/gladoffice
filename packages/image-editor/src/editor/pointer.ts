@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's pointer, touch and wheel input on the canvas (docs/spec/image-editor.md,
 // Code layout).
+import { untilAborted } from '@gladoffice/platform/worker-task'
 import { Smoother, Stroke } from '../paint'
 import { lassoMask, rectMask, selectByColor, selectMode } from '../selection'
 import type { ToolPointer } from '../tools/context'
@@ -13,7 +14,7 @@ import { closePopups } from './popups'
 import { endPress, insideSelection, select, setSelection } from './select'
 import type { EditorState } from './state.svelte'
 import { commitText, textClick } from './text.svelte'
-import { finishPending, selectLayer } from './commands'
+import { editing, finishPending, selectLayer } from './commands'
 import {
   cancelTransform,
   commitTransform,
@@ -55,6 +56,7 @@ export const held = (ed: EditorState) =>
   !!(ed.stroke || ed.pointerTool || ed.grab || ed.marquee || ed.lasso || ed.patchDrag)
 
 export interface CommandOptions {
+  check?: () => void
   press?: boolean
   finish?: boolean
   signal?: AbortSignal | undefined
@@ -73,9 +75,11 @@ export function prepareCommand<T>(
   options: CommandOptions = {},
 ): T | Promise<T> {
   options.signal?.throwIfAborted()
+  options.check?.()
   const wait = ed.free ?? (options.press !== false && releaseHeld(ed))
-  if (wait) return wait.then(() => prepareCommand(ed, command, options))
-  if (options.finish) {
+  if (wait)
+    return untilAborted(wait, options.signal).then(() => prepareCommand(ed, command, options))
+  if (options.finish ?? editing(ed)) {
     const text = finishPending(ed)
     if (text) return text.then(() => prepareCommand(ed, command, options))
   }
@@ -267,7 +271,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     // keep the focus from moving to the canvas, which would close the new text box; the box
     // opens in its turn, so following commands can find and apply it
     e.preventDefault()
-    return void ed.enqueue(() => textClick(ed, px, py), { press: false })
+    return void ed.enqueue(() => textClick(ed, px, py), { press: false, finish: false })
   }
   if (tool === 'move') {
     if (ed.moving?.framed) {
@@ -389,11 +393,15 @@ const releasing = new WeakMap<EditorState, Promise<void>>()
 export function onPointerUp(ed: EditorState, e: PointerEvent): Promise<void> {
   const running = releasing.get(ed)
   if (running) return running
-  const work = release(ed, e).finally(() => {
+  let start!: () => void
+  const work = new Promise<void>((resolve, reject) => {
+    start = () => void release(ed, e).then(resolve, reject)
+  }).finally(() => {
     endPress(ed)
     releasing.delete(ed)
   })
   releasing.set(ed, work)
+  start()
   return work
 }
 
@@ -410,7 +418,7 @@ async function release(ed: EditorState, e: PointerEvent) {
   // The press ends now. Its submitted worker is a separate document command.
   const submit = (command: () => Promise<void>) => {
     ed.releaseCommand = true
-    void ed.enqueue(command, { press: false }).finally(() => {
+    void ed.enqueue(command).finally(() => {
       ed.releaseCommand = false
     })
   }

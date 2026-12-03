@@ -16,7 +16,9 @@
     void ctx.version
     const { steps, position } = ctx.doc.history
     return {
+      base: ctx.doc.history.base,
       steps: steps.map((s) => ({
+        step: s,
         label: (s.prefix ? `${s.prefix}: ` : '') + ctx.t(s.label),
         icon: toolIcon(s.label),
       })),
@@ -33,15 +35,15 @@
 </script>
 
 <div class="pe-history" bind:this={list}>
-  {#each [{ label: ctx.t('stepOpen'), icon: undefined }, ...rows.steps] as { label, icon }, i (i)}
+  {#each [{ label: ctx.t('stepOpen'), icon: undefined, step: rows.base }, ...rows.steps] as { label, icon, step }, i (i)}
     <button
       type="button"
       class:pe-undone={i > rows.position}
       aria-current={i === rows.position ? 'step' : undefined}
       disabled={ctx.pending}
       onclick={() => {
-        const position = i
-        void ctx.enqueue(() => jump(ctx.doc, position))
+        const clicked = step
+        void ctx.enqueue(() => jump(ctx.doc, clicked))
       }}
       data-pe-history-step={i}
       ><span class="pe-history-icon" aria-hidden="true"

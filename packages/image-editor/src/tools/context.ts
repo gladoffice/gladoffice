@@ -73,10 +73,17 @@ export interface DialogOptions {
   centred?: boolean
   modal?: boolean
   /**
-   * called when another dialog takes this one's place, shown yet or not: a request that waits
-   * for an answer (a PDF page chooser) is answered as cancelled then
+   * called when the editor closes or replaces this request, mounted or not, so an
+   * unanswered dialog can resolve as cancelled
    */
   replaced?: () => void
+}
+
+/** A command waiting on a dialog gets Cancel whenever the editor dismisses the request. */
+export function dialogAnswer<T>(
+  show: (done: (answer: T | null) => void, replaced: () => void) => void,
+) {
+  return new Promise<T | null>((done) => show(done, () => done(null)))
 }
 
 /** opens a dialog from outside the editor (the Image tab) */
@@ -110,7 +117,10 @@ export interface ToolContext {
   /** ends `owner`'s hold only: another owner's hold goes on */
   release(owner: string): void
   /** Run a command after all earlier commands have finished. */
-  enqueue<T>(command: () => T | Promise<T>, options?: { finish?: boolean }): Promise<T>
+  enqueue<T>(
+    command: () => T | Promise<T>,
+    options?: { finish?: boolean; press?: boolean; check?: () => void },
+  ): Promise<T>
   /**
    * makes the long job just started (`hold`) one that the notice's Cancel and Escape stop:
    * the signal aborts then; it ends with the last release
@@ -122,7 +132,7 @@ export interface ToolContext {
    * a new selection met with the current one: replaced, added (Shift) or taken away (Alt); a
    * history step named after the tool, or `label`
    */
-  select(mask: Uint8Array, mode: SelectMode, label?: Key): void
+  select(mask: Uint8Array, mode: SelectMode, label?: Key, previous?: Uint8Array | null): void
   /**
    * sets the selection (null: none) and redraws its marching ants; with `label` a history
    * step of its own, else part of the step under way (a warp's)
@@ -142,7 +152,7 @@ export interface ToolContext {
   /** opens a dialog beside the canvas (one at a time); it gets `ctx`, `close` and `props` */
   dialog<P extends Record<string, unknown>>(
     component: Component<DialogProps & P, DialogExports>,
-    props: P,
+    props: P | (() => P),
     options?: DialogOptions,
   ): void
   /** the editor's undo and redo: inside a pending operation they step through its adjustments */
@@ -219,6 +229,8 @@ export type ToolFactory = (ctx: ToolContext) => ToolHandler
  * shortcut in the key table; a 'layer' command has no menu row, only its keys (in the Layers
  * section of the shortcuts list).
  */
+export type CommandSurface = ReturnType<PictureDoc['captureSurface']>
+
 export interface CommandDef {
   id: string
   name: Key
@@ -229,7 +241,7 @@ export interface CommandDef {
   shortcut?: readonly string[]
   /** false greys the row out (and the keys do nothing) */
   enabled?(ctx: ToolContext): boolean
-  run(ctx: ToolContext): void | Promise<void>
+  run(ctx: ToolContext, surface?: CommandSurface): void | Promise<void>
 }
 
 /** a panel under Layers, in the inline-end column, under a heading with its name */

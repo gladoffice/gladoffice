@@ -103,7 +103,7 @@ export function mountEditor(
     target?: HTMLElement
     start?: { open(): void }
     /** the host's Add image as layer picker */
-    openPicture?: () => Promise<{ width: number; height: number; data: Uint8ClampedArray } | null>
+    openPicture?: () => Promise<File | null>
     /** the tab's long action closing would stop (EditorContext.onBusy) */
     onBusy?: (message: string | null) => void
   } = {},
@@ -211,8 +211,8 @@ export async function openSubmenu(
 export async function found<T extends Element = HTMLElement>(
   $: (selector: string) => Element | null,
   selector: string,
-  /** ms; a module compiled cold in a busy test run can take more than the default second */
-  timeout = 1000,
+  /** Allow the first compilation of a lazy component on a shared test worker. */
+  timeout = 10_000,
 ): Promise<T> {
   return vi.waitFor(
     () => {

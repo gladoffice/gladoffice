@@ -3,9 +3,9 @@
 // (docs/spec/image-editor.md, Code layout).
 import type { CommandDef, ToolContext } from '../tools/context'
 import { draw, recomposite } from './canvas'
-import { choose, enterMode, exitMode, pendingOp, redo, settle, undo } from './commands'
+import { choose, enterMode, exitMode, pendingOp, redo, undo } from './commands'
 import { hexRgb, select, setSelection } from './select'
-import type { EditorState } from './state.svelte'
+import type { DialogComponent, EditorState } from './state.svelte'
 
 export function makeContext(ed: EditorState): ToolContext {
   const { doc, colors } = ed
@@ -31,7 +31,7 @@ export function makeContext(ed: EditorState): ToolContext {
     },
     cancellable: ed.cancellable,
     percent: ed.percent,
-    select: (mask, mode, label) => select(ed, mask, mode, label),
+    select: (mask, mode, label, previous) => select(ed, mask, mode, label, previous),
     setSelection: (mask, label) => setSelection(ed, mask, true, label),
     recomposite: (box) => recomposite(ed, box),
     draw: () => draw(ed),
@@ -49,10 +49,11 @@ export function makeContext(ed: EditorState): ToolContext {
     },
     dialog: (component, props, options) => {
       // the request this one replaces is answered (cancelled) now, mounted or not
-      ed.dialog?.replaced?.()
+      if (ed.lifetime.signal.aborted) return options?.replaced?.()
+      closeDialog(ed, 'cancel')
       ed.dialog = {
-        component: component as unknown as NonNullable<EditorState['dialog']>['component'],
-        props,
+        component: component as unknown as DialogComponent,
+        props: typeof props === 'function' ? props() : props,
         replaced: options?.replaced,
       }
       ed.dialogCentred = options?.centred ?? false
@@ -82,13 +83,32 @@ export function makeContext(ed: EditorState): ToolContext {
 
 /** Enter or Escape in a command's dialog: its `ok` or `cancel`, then it closes */
 export function closeDialog(ed: EditorState, how: 'ok' | 'cancel') {
-  ed.dialogApi?.[how]?.()
-  ed.dialog = null
+  const request = ed.dialog
+  if (!request) return
+  try {
+    request.api?.[how]?.()
+  } finally {
+    ed.dismissDialog(request)
+  }
+}
+/** Standalone modals use the same request slot. Replacing it aborts the modal's own UI. */
+export async function modalAnswer<T>(
+  ed: EditorState,
+  open: (signal: AbortSignal) => Promise<T | null>,
+) {
+  if (ed.lifetime.signal.aborted) return null
+  closeDialog(ed, 'cancel')
+  const stop = new AbortController()
+  const request = { props: {}, replaced: () => stop.abort() }
+  ed.dialog = request
+  try {
+    return await open(stop.signal)
+  } finally {
+    ed.dismissDialog(request)
+  }
 }
 export function runCommand(ed: EditorState, command: CommandDef) {
   if (command.enabled && !command.enabled(ed.ctx)) return
-  void ed.enqueue(() => {
-    settle(ed)
-    return command.run(ed.ctx)
-  })
+  const surface = ed.doc.captureSurface()
+  void ed.enqueue(() => command.run(ed.ctx, surface))
 }

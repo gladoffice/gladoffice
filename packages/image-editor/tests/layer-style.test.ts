@@ -148,7 +148,7 @@ describe('layer styles', () => {
       enqueue: <T>(command: () => T | Promise<T>) => Promise.resolve(command()),
       version: 0,
       recomposite: () => redraws++,
-      dialog: (_component: unknown, props: never) => (opened = { props }),
+      dialog: (_component: unknown, props: () => never) => (opened = { props: props() }),
       t: (k: string) => k,
     } as unknown as ToolContext
     doc.active = 1

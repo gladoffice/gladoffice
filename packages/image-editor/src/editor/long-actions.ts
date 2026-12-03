@@ -3,9 +3,11 @@
 // Budgets): Patch and Content-aware fill, the Image menu's turns and Fit canvas, and Remove
 // background, a pasted or dropped picture's new layer and the Move tool's double-click on a
 // text. The first open keeps only the calls (src/editor/actions.ts, src/editor/pointer.ts).
+import { modalAnswer } from './context'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isPlatformCancellation } from '@gladoffice/platform'
+import { dialogAnswer } from '../tools/context'
 import type { Point } from '../transform'
 import { fitInto, type Layer, type Pixels } from '../pixels'
 import { bounds } from '../selection'
@@ -162,7 +164,14 @@ async function removeLayerBackground(ed: EditorState, layer: Layer) {
     // the dialog has its own Cancel
     ed.notice = ''
     ed.longJob = null
-    const result = await openRemoveBackground({ src: blob, lang: ed.host.lang, target: ed.root })
+    const result = await modalAnswer(ed, (signal) =>
+      openRemoveBackground({
+        src: blob,
+        lang: ed.host.lang,
+        target: ed.root,
+        signal,
+      }),
+    )
     if (!result) return
     ed.notice = ed.t('removingBackground')
     signal = ed.cancellable()
@@ -180,33 +189,34 @@ async function removeLayerBackground(ed: EditorState, layer: Layer) {
   }
 }
 
-/** the picture as a new layer where it lands, the view then showing it (src/paste.ts) */
-export async function pastePicture(ed: EditorState, blob: Blob, inPlace = false) {
-  const { pastePicture: paste } = await import('../paste')
-  const view = await paste(
+/** Place a clipboard picture in its requested selection or explain an unsuccessful read. */
+export async function pasteFound(
+  ed: EditorState,
+  found: Blob | 'none' | 'refused',
+  inPlace: boolean,
+  geometry: number,
+  selection: Uint8Array | null,
+) {
+  if (found === 'refused')
+    return void (ed.notice = ed.t('pastePressKeys', {
+      keys: ed.keyHint(inPlace ? 'pasteInPlace' : 'paste'),
+    }))
+  if (found === 'none') return void (ed.notice = ed.t('pasteNoPicture'))
+  const { pastePicture } = await import('../paste')
+  const view = await pastePicture(
     ed.doc,
-    blob,
+    found,
     ed.t('layerName', { n: ed.doc.layers.length + 1 }),
     ed.view,
     ed.vw,
     ed.vh,
     inPlace,
     () => releaseHeld(ed),
+    geometry,
+    selection,
   )
   if (view) ed.view = view
   else ed.notice = ed.t('cannotOpen')
-}
-/** Edit › Paste's clipboard read (src/editor/actions.ts); when refused, Ctrl/⌘+V (whose paste event needs no permission) */
-export async function pasteFound(
-  ed: EditorState,
-  read: Promise<Blob | 'none' | 'refused'>,
-  inPlace: boolean,
-) {
-  const found = await read
-  if (found === 'refused')
-    ed.notice = ed.t('pastePressKeys', { keys: ed.keyHint(inPlace ? 'pasteInPlace' : 'paste') })
-  else if (found === 'none') ed.notice = ed.t('pasteNoPicture')
-  else await pastePicture(ed, found, inPlace)
 }
 /** a dropped picture as Add picture as layer: centred, scaled down to fit, one undo step */
 export async function dropPicture(ed: EditorState, file: File) {
@@ -214,9 +224,18 @@ export async function dropPicture(ed: EditorState, file: File) {
   const { decode } = await import('../codec')
   let picture: Pixels
   try {
-    picture = (await decode(file)).pixels
-  } catch {
-    ed.notice = ed.t('cannotOpen')
+    picture = (
+      await decode(file, {
+        choosePage: async (pages) => {
+          const { default: PdfPage } = await import('../formats/PdfPage.svelte')
+          return dialogAnswer<number>((done, replaced) =>
+            ed.ctx.dialog(PdfPage, { pages, done }, { replaced }),
+          )
+        },
+      })
+    ).pixels
+  } catch (error) {
+    if (!isPlatformCancellation(error)) ed.notice = ed.t('cannotOpen')
     return
   }
   await releaseHeld(ed)

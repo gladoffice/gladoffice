@@ -184,7 +184,10 @@ export const pen: ToolFactory = (ctx) => {
       if (!points) return
       drawing = false
       const mask = lassoMask(ctx.doc.width, ctx.doc.height, points)
-      void ctx.enqueue(() => ctx.select(mask, mode))
+      const { geometry, selection } = ctx.doc
+      void ctx.enqueue(() => {
+        if (ctx.doc.geometry === geometry) ctx.select(mask, mode, 'pen', selection)
+      })
       changed()
     },
     fill() {
@@ -214,7 +217,7 @@ export const pen: ToolFactory = (ctx) => {
       const points = outline()
       const { doc, brush } = ctx
       if (!points) return
-      const target = capturePaintTarget(ctx)
+      const target = doc.captureTarget()
       const options = {
         mode: 'brush' as const,
         size: brush.size,
@@ -226,7 +229,8 @@ export const pen: ToolFactory = (ctx) => {
       drawing = false
       void ctx.enqueue(() => {
         const layer = target()
-        if (!layer) return
+        if (!layer || doc.lockedLayer(layer)) return
+        if (layer.kind) return ctx.notice(ctx.t('noPixels'))
         const edit = doc.begin('strokePath', layer)
         const stroke = new Stroke(layer.pixels, edit, options)
         for (const [x, y] of points) stroke.to(x, y)
@@ -240,28 +244,41 @@ export const pen: ToolFactory = (ctx) => {
       const { doc, colors, brush } = ctx
       const lang = ctx.lang ?? 'en'
       const paths = [structuredClone({ anchors: path.anchors, closed: path.closed })]
-      state.path = null
+      const { geometry } = doc
       drawing = false
+      state.path = null
       changed()
+      const restorePath = () => {
+        if (!state.path) {
+          state.path = path
+          changed()
+        }
+      }
       const fill = path.closed ? colors.foreground : null
       const stroke = path.closed ? null : { color: colors.foreground, width: brush.size }
-      await ctx.enqueue(async () => {
-        const { addShapeLayer, numbered } = await import('../shape/layer')
-        const name = numbered(doc, (n) =>
-          lateText(lang, 'shapeLayerName', { shape: lateText(lang, 'shapeName'), n }),
-        )
-        addShapeLayer(
-          doc,
-          {
-            geometry: { kind: 'path', paths },
-            fill,
-            stroke,
-          },
-          name,
-          'makeShape',
-        )
-        ctx.recomposite()
-      })
+      await ctx
+        .enqueue(async () => {
+          const { addShapeLayer, numbered } = await import('../shape/layer')
+          if (geometry !== doc.geometry) return restorePath()
+          const name = numbered(doc, (n) =>
+            lateText(lang, 'shapeLayerName', { shape: lateText(lang, 'shapeName'), n }),
+          )
+          addShapeLayer(
+            doc,
+            {
+              geometry: { kind: 'path', paths },
+              fill,
+              stroke,
+            },
+            name,
+            'makeShape',
+          )
+          ctx.recomposite()
+        })
+        .catch((error: Error) => {
+          restorePath()
+          ctx.notice(error.message)
+        })
     },
     overlay(c) {
       const path = state.path

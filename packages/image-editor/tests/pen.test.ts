@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // The Pen (docs/spec/image-editor.md, Full image editor › More selection tools), driven
 // through its handler with a small context.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { blank } from '../src/pixels'
 import { bounds, combine } from '../src/selection'
@@ -233,4 +233,55 @@ describe('Make shape (Busy)', () => {
     expect(at(await saved, 10, 10)).toEqual([255, 0, 0, 255])
     expect(doc.history.top?.label).toBe('makeShape')
   })
+})
+
+it('Stroke Path rasterizes and paints an editable layer in one undo step', () => {
+  const doc = new PictureDoc(40, 30)
+  const shape = (doc.layer.shape = {
+    geometry: { kind: 'path', paths: [] },
+    fill: null,
+    stroke: null,
+  })
+  const handler = pen(context(doc)) as PenHandler
+  triangle(handler)
+  handler.stroke()
+  expect(at(doc.layer.pixels, 5, 5)).toEqual([255, 0, 0, 255])
+  expect(doc.layer.shape).toBeUndefined()
+  expect(doc.history.size).toBe(1)
+  doc.undo()
+  expect(doc.layer.shape).toBe(shape)
+  expect(at(doc.layer.pixels, 5, 5)[3]).toBe(0)
+})
+
+it('Make Selection cancels if the canvas turns before its turn', async () => {
+  const { CommandQueue } = await import('../src/editor/command-queue.svelte')
+  const { turnImage } = await import('../src/size/turn')
+  const doc = new PictureDoc(40, 30)
+  const ctx = context(doc)
+  const queue = new CommandQueue()
+  ctx.enqueue = (command) => queue.run(command)
+  const handler = pen(ctx) as PenHandler
+  triangle(handler)
+  void queue.run(async () => {
+    await Promise.resolve()
+    turnImage(doc, 'right')
+  })
+  handler.makeSelection('replace')
+  await queue.run(() => {})
+  expect([doc.width, doc.height]).toEqual([30, 40])
+  expect(doc.selection).toBeNull()
+})
+
+it('Make Shape retains a failed path for retry', async () => {
+  const doc = new PictureDoc(40, 30)
+  const handler = pen(context(doc)) as PenHandler
+  triangle(handler)
+  vi.spyOn(doc, 'addLayer').mockImplementationOnce(() => {
+    throw new Error('shape unavailable')
+  })
+  await handler.makeShape().catch(() => {})
+  expect(handler.state.count).toBe(3)
+  await handler.makeShape()
+  expect(doc.history.top?.label).toBe('makeShape')
+  expect(handler.state.path).toBeNull()
 })

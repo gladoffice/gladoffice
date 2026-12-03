@@ -320,3 +320,24 @@ describe('Repeat Filter', () => {
     expect(doc.layer.pixels.data).toEqual(once.data)
   })
 })
+
+it('Repeat Filter keeps the layer and selection from the request', async () => {
+  const doc = new PictureDoc(40, 4, halves(40, 4))
+  const original = doc.layer
+  const other = doc.addLayer(halves(40, 4), 'Other')
+  doc.active = 0
+  const { component } = mountEditor({ doc })
+  const ctx = component.context()
+  const mask = new Uint8Array(160).fill(255, 0, 40)
+  doc.selection = mask
+  const values = { radius: 3 } as FilterValues
+  const expected = run(gaussianBlur, values, original.pixels)
+  void ctx.enqueue(() => Promise.resolve())
+  const applied = applyFilter(ctx, gaussianBlur, values)
+  doc.active = 1
+  doc.selection = null
+  await applied
+  expect(original.pixels.data.slice(0, 160)).toEqual(expected.data.slice(0, 160))
+  expect(original.pixels.data.slice(160)).toEqual(halves(40, 4).data.slice(160))
+  expect(other.pixels.data).toEqual(halves(40, 4).data)
+})

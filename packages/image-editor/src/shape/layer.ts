@@ -18,7 +18,12 @@ export function numbered(doc: PictureDoc, name: (n: number) => string): string {
 }
 
 /** a new shape layer above the active one, drawn from `shape`, one step named `label`; it becomes active */
-export function addShapeLayer(doc: PictureDoc, shape: ShapeSource, name: string, label: Key): Layer {
+export function addShapeLayer(
+  doc: PictureDoc,
+  shape: ShapeSource,
+  name: string,
+  label: Key,
+): Layer {
   const layer = doc.addLayer(drawShape(shape, doc.width, doc.height), name, label)
   layer.shape = shape
   return layer
@@ -29,7 +34,13 @@ export function addShapeLayer(doc: PictureDoc, shape: ShapeSource, name: string,
  * pixels, joined to `join` while that is still the last step (a run of option changes).
  * Returns the step, or null when the layer is locked.
  */
-export function setShape(doc: PictureDoc, layer: Layer, shape: ShapeSource, label: Key, join?: Step | null): Step | null {
+export function setShape(
+  doc: PictureDoc,
+  layer: Layer,
+  shape: ShapeSource,
+  label: Key,
+  join?: Step | null,
+): Step | null {
   if (doc.lockedLayer(layer)) return null
   const edit = doc.begin(label, layer, true)
   edit.touchAll()
@@ -40,8 +51,7 @@ export function setShape(doc: PictureDoc, layer: Layer, shape: ShapeSource, labe
 
 // a Move drag, nudge or free transform of the active shape layer: the geometry is mapped and
 // the layer redrawn from it, crisp, in the Move's own step
-shapeMoves.map = (doc, edit, box, quad) => {
-  const layer = doc.layer
+shapeMoves.map = (doc, edit, box, quad, layer) => {
   const shape = mapShape(layer.shape!, box, quad)
   layer.pixels.data.set(drawShape(shape, doc.width, doc.height).data)
   withShape(edit, layer, shape)

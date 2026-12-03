@@ -10,7 +10,7 @@ import type { PictureAgentHost } from './surface'
  */
 export function createLazyPictureAgentSurface(
   host: PictureAgentHost,
-  enqueue?: <T>(command: () => Promise<T>, signal?: AbortSignal) => Promise<T>,
+  enqueue?: <T>(command: () => Promise<T>, signal?: AbortSignal, readOnly?: boolean) => Promise<T>,
 ): AgentSurface & { dispose(): void } {
   const surface = lazyAgentSurface(() =>
     import('./open').then((m) => m.openPictureAgentSurface(host)),
@@ -23,15 +23,19 @@ export function createLazyPictureAgentSurface(
   return {
     ...surface,
     execute(request, options) {
-      if (request.call.name !== 'image_apply') return surface.execute(request, options)
       const stop = new AbortController()
       waiting.set(stop, request.runId)
       const stopped = { ok: false, code: 'stale', message: 'The run was stopped.' } as const
-      const result = enqueue(async () => {
-        waiting.delete(stop)
-        return surface.execute(request, options)
-      }, stop.signal)
+      const result = enqueue(
+        async () => {
+          waiting.delete(stop)
+          return surface.execute(request, options)
+        },
+        stop.signal,
+        request.call.name !== 'image_apply',
+      )
       return result.catch((error: unknown) => {
+        waiting.delete(stop)
         if (stop.signal.aborted) return stopped
         throw error
       })

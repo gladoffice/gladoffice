@@ -12,7 +12,7 @@ import { lateText } from '../late/strings.svelte'
 import { rotateAngleRow } from '../rotate/row'
 import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
-import { contentAwareFill, copyFromMenu, pasteFromMenu } from './actions'
+import { contentAwareFill, copyFromMenu, pasteFromMenu, smartUpscale } from './actions'
 import { fitCanvas, removeBackground, turnImage } from './long-actions'
 import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
@@ -121,14 +121,7 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
   const upscale: Row = {
     id: 'upscale',
     label: `${lateText(ed.code, 'upscaleEnhance')}…`,
-    run: () => {
-      // the layer active at the click, whatever is chosen while the command's code loads
-      const layer = ed.doc.layers[ed.doc.active]
-      void ed.enqueue(
-        () => import('../size/upscale-command').then((m) => m.upscalePicture(ed, layer)),
-        { finish: true },
-      )
-    },
+    run: () => void smartUpscale(ed),
     disabled: ed.busy || !!ed.doc.layers[ed.doc.active]?.kind,
     mark: 'data-pe-command-upscale',
   }
@@ -230,7 +223,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
                 label: ed.t('reselect'),
                 keys: ed.keyHint('reselect'),
                 run: () => reselect(ed),
-                disabled: !ed.dropped,
+                disabled: ed.dropped?.geometry !== ed.doc.geometry,
               },
               {
                 id: 'invert',

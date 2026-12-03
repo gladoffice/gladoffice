@@ -2015,6 +2015,11 @@ one chunk on use; the worker side stays out`.
       captures the destination once and reaches it in one turn. Undo run checks the actual
       history tail inside its turn and undoes only the steps belonging to that run.
       A different tail leaves the document and the run's undo record intact.
+      History destinations use step identity across eviction. Layer commands, including Repeat
+      Filter and Move arrows, keep their requested layer. Masks and Pen paths keep the geometry
+      at the gesture and are discarded if the canvas geometry changes. Delete closes an open
+      polygon before taking its mask. A command settles open transforms, crops, text boxes and
+      polygons on their own layer before changing it. Drop commits an open text box first.
 
       Pointer gestures stay interactive. Before a command needs settled pixels, a held
       press ends through the tool's own release, including rendering a Move drag and
@@ -2025,7 +2030,13 @@ one chunk on use; the worker side stays out`.
       command includes a pending selection outline in its region. The command checks
       geometry, target existence, lock and editable source when it runs. The existing
       Rasterize question applies to the original target. Undo records the pixels present
-      at execution. A replaced or closed PDF chooser answers Cancel.
+      at execution. Every turn releases on completion, failure or cancellation. Closing or
+      replacing any requested dialog cancels its unanswered request immediately. File pickers
+      and clipboard writes start in the user gesture. Their document effects follow request order.
+      Recovery checks for interaction again in its turn. A fill outline releases any later held
+      press before painting. Reopening Upscale progress leaves pending edits alone. Stroke Path
+      rasterizes and paints in one step. Make Shape retains the path if creation fails. Agent
+      reads follow earlier applies. Repeated text-size inputs render the latest style before Save.
 
       Long actions hold the queue through completion. Named holds keep the editor inert
       during a batch, filter, fill and the foreground Upscale dialog or result application.
@@ -2041,9 +2052,31 @@ one chunk on use; the worker side stays out`.
       during the batch); the keys, which come to the window, are checked first of all, before a
       dialog's Enter (only the view's and Escape work; such a dialog keeps its own), and paste
       and drops are refused. A system Cut or Copy received during a foreground pixel worker
-      captures its target and runs after the worker finishes.
+      writes the captured pixels in the gesture. Cut clears them after the worker finishes.
+
+      Additional Busy acceptance in `tests/pen.test.ts`, `tests/upscale.test.ts` and `tests/filters.test.ts`:
+      - `Stroke Path rasterizes and paints an editable layer in one undo step`
+      - `Make Selection cancels if the canvas turns before its turn`
+      - `Make Shape retains a failed path for retry`
+      - `viewing running Upscale progress leaves a pending crop open`
+      - `Repeat Filter keeps the layer and selection from the request`
 
       Busy acceptance (`tests/busy.test.ts`):
+      - `replacing Save As with Layer Style cancels the save and releases the next edit`
+      - `Add picture opens the picker during the click and places the result after Paste`
+      - `a paste keeps its requested selection while the file decodes`
+      - `queued Undo ends Free Transform before removing its layer`
+      - `Delete closes the polygon and clears only its inside`
+      - `a Move arrow stays on the layer selected at the keypress`
+      - `a History click follows its step when a paste evicts the oldest edit`
+      - `queued recovery declines a Move drag started after the request`
+      - `agent Read sees the preceding Apply while Paste is decoding`
+      - `dropping a picture commits the earlier text underneath it`
+      - `A fill outline finishes a Brush stroke started while Copy is pending`
+      - `the text size slider renders only its latest value before capture`
+      - `closing the tab cancels an unanswered Save As request`
+      - `replacing Remove Background closes its modal and releases the next edit`
+      - `replacing Layer Style restores its uncommitted preview`
       - `Undo run after a pending paste preserves the paste and the agent edit`
       - `Cut after content-aware fill clears the filled pixels in its own step (before decode)`
       - `Cut after content-aware fill clears the filled pixels in its own step (during the worker)`

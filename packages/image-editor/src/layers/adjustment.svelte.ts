@@ -73,10 +73,22 @@ export async function editAdjustment(
 }
 
 /** New adjustment layer: the layer (one step), then its dialog; Cancel takes the layer back */
-export async function newAdjustmentLayer(ctx: ToolContext, id: string): Promise<void> {
+export async function newAdjustmentLayer(
+  ctx: ToolContext,
+  id: string,
+  surface = ctx.doc.captureSurface(),
+): Promise<void> {
   const def = adjustmentDef(id)
-  if (!def) return
+  const index = ctx.doc.layers.indexOf(surface.stackLayer)
+  if (!def || index < 0 || !surface.target()) return
   install(ctx.doc)
-  const layer = addAdjustmentLayer(ctx.doc, def.id, def.defaults(ctx), ctx.t(def.name))
+  const layer = addAdjustmentLayer(
+    ctx.doc,
+    def.id,
+    def.defaults(ctx),
+    ctx.t(def.name),
+    index,
+    surface.selection,
+  )
   await editAdjustment(ctx, layer, () => ctx.undo())
 }

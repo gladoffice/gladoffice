@@ -1,12 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untilAborted } from '@gladoffice/platform/worker-task'
-  import { untrack, type Snippet } from 'svelte'
+  import { onDestroy, untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
   import type { PictureDoc } from './doc'
   import { stringsFor } from './i18n'
   import { PACKS } from './packs'
-  import type { Pixels } from './pixels'
   import type { OpenDialog, Pack, ToolContext } from './tools/context'
   import { FIT_UP_TO } from './view'
   import { onCopy, onDragOver, onDrop, onPaste, pasteFromMenu } from './editor/actions'
@@ -19,7 +18,7 @@
     settle,
     undo as undoNow,
   } from './editor/commands'
-  import { makeContext, runCommand } from './editor/context'
+  import { closeDialog, makeContext, runCommand } from './editor/context'
   import { escape as escapeNow, keyHandlers } from './editor/keys'
   import LayersColumn from './editor/LayersColumn.svelte'
   import OptionsBar from './editor/OptionsBar.svelte'
@@ -74,7 +73,7 @@
      */
     onHistory?: (can: { undo: boolean; redo: boolean }) => void
     /** asks for a picture file (Add picture as layer); null when the person cancels */
-    openPicture?: () => Promise<Pixels | null>
+    openPicture?: () => Promise<File | null>
     /** the tools, commands and panels besides the editor's own (tests pass their own) */
     packs?: readonly Pack[]
     /** the most the fit zooms a small picture in (800 %; tests that place points at 100 % pass 1) */
@@ -178,10 +177,11 @@
   /** what the tools get, for the Image tab's AI (src/agent/): the colours and the selection's outline */
   export const context = (): ToolContext => ed.ctx
   /** opens a dialog beside the canvas from outside the editor (the Image tab's File menu) */
-  export const openDialog: OpenDialog = (component, props, options) => {
-    ed.ctx.dialog(component, props, options)
-    ed.dialogCentred = options?.centred ?? false
-  }
+  export const openDialog: OpenDialog = ed.ctx.dialog
+  onDestroy(() => {
+    ed.lifetime.abort()
+    closeDialog(ed, 'cancel')
+  })
 
   $effect(() => {
     void [ed.tool, ed.held, ed.busy, ed.handler, ed.altDown, ed.zoomOut]
@@ -210,7 +210,7 @@
   export function enqueue<T>(command: () => T | Promise<T>, press = true, signal?: AbortSignal) {
     if (signal?.aborted) return Promise.reject(signal.reason)
     if (press) releaseHeld(ed)
-    return untilAborted(ed.enqueue(command, { press, finish: true, signal }), signal)
+    return untilAborted(ed.enqueue(command, { press, finish: press, signal }), signal)
   }
   doc.settle = () => settle(ed)
   // while busy the whole editor takes no input but the job's notice and the Upscale dialog
@@ -412,22 +412,23 @@
             <box.default {ed} />
           {/await}
         {/if}
-        {#if ed.dialog}
-          {@const Dialog = ed.dialog.component}
-          <!-- a modal one is its own <dialog> (the library browser): no box beside the canvas -->
-          <div
-            class={ed.dialogModal ? undefined : 'pe-dialog gladoffice-dialog'}
-            class:pe-dialog-centred={ed.dialogCentred}
-            data-pe-dialog={ed.dialogModal ? undefined : ''}
-          >
-            <Dialog
-              bind:this={ed.dialogApi}
-              {...ed.dialog.props}
-              ctx={ed.ctx}
-              close={() => (ed.dialog = null)}
-            />
-          </div>
-        {/if}
+        {#each ed.dialog ? [ed.dialog] : [] as request (request)}
+          {#if request.component}
+            <!-- a modal one is its own <dialog> (the library browser): no box beside the canvas -->
+            <div
+              class={ed.dialogModal ? undefined : 'pe-dialog gladoffice-dialog'}
+              class:pe-dialog-centred={ed.dialogCentred}
+              data-pe-dialog={ed.dialogModal ? undefined : ''}
+            >
+              <request.component
+                bind:this={() => request.api, (api) => (request.api = api)}
+                {...request.props}
+                ctx={ed.ctx}
+                close={() => ed.dismissDialog(request)}
+              />
+            </div>
+          {/if}
+        {/each}
         <!-- a standing live region, so a screen reader hears its first message too -->
         <div class="pe-notices" data-busy-exempt>
           <p class="pe-notice" role="status" hidden={!ed.notice}>{ed.notice}</p>

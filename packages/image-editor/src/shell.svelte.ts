@@ -21,7 +21,7 @@ import type { SaveOptions } from './formats/save-options'
 import type { Params } from '@gladoffice/i18n'
 import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import ImageTab from './ImageTab.svelte'
-import type { OpenDialog, ToolContext } from './tools/context'
+import { dialogAnswer, type OpenDialog, type ToolContext } from './tools/context'
 import type { FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
 
 /**
@@ -68,17 +68,6 @@ async function open(blob: Blob, lang: string, options?: DecodeOptions): Promise<
   }
 }
 
-/** a PDF's page, asked in the editor's own dialog with its number and thumbnail */
-function pageChooser(openDialog: ToolContext['dialog'] | undefined): DecodeOptions['choosePage'] {
-  if (!openDialog) return undefined
-  return async (pages) => {
-    const { default: PdfPage } = await import('./formats/PdfPage.svelte')
-    return new Promise((done) =>
-      openDialog(PdfPage, { pages, done }, { replaced: () => done(null) }),
-    )
-  }
-}
-
 /** a new picture: white, 1200 × 800 */
 function blankDoc(): PictureDoc {
   const width = 1200
@@ -90,20 +79,12 @@ function blankDoc(): PictureDoc {
   })
 }
 
-function pickPicture(options: DecodeOptions) {
-  return new Promise<Decoded['pixels'] | null>((resolve) => {
+function pickPicture() {
+  return new Promise<File | null>((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
     input.accept = ACCEPT
-    input.onchange = async () => {
-      const file = input.files?.[0]
-      if (!file) return resolve(null)
-      try {
-        resolve((await (await codec()).decode(file, options)).pixels)
-      } catch {
-        resolve(null)
-      }
-    }
+    input.onchange = () => resolve(input.files?.[0] ?? null)
     input.oncancel = () => resolve(null)
     input.click()
   })
@@ -170,7 +151,7 @@ export async function mountEditor(
       props.unsaved = doc.dirty || converted
       context.onDirty(props.unsaved)
     },
-    openPicture: () => pickPicture({ choosePage: pageChooser(props.editor?.openDialog) }),
+    openPicture: pickPicture,
     fileItems: [] as FileMenuItem[],
     library: undefined as { label: string; tooltip: string } | undefined,
     // a new, blank image shows the start card (docs/spec/image-editor.md, Start card)
@@ -254,9 +235,10 @@ export async function mountEditor(
           // reads the files the user attached to a message (image-editor.md, AI)
           agentHost: context.agentHost,
         },
-        (command, signal) => {
+        (command, signal, readOnly) => {
           const editor = props.editor
           if (!editor) return command()
+          if (readOnly) return editor.enqueue(command, false, signal)
           return editor.enqueue(
             async () => {
               editor.context().hold('agent')
@@ -326,7 +308,7 @@ export async function mountEditor(
     // the shell's capture waits for an answer: the card keeps it alive
     const alive = setInterval(() => onProgress?.(), 20_000)
     try {
-      return await new Promise<SaveOptions | null>((done) =>
+      return await dialogAnswer<SaveOptions>((done, replaced) =>
         editor.openDialog(
           Quality,
           {
@@ -338,7 +320,7 @@ export async function mountEditor(
               (await (await codec()).encodeLayers(doc.layers, doc.width, doc.height, type, o)).size,
             done,
           },
-          { centred: true },
+          { centred: true, replaced },
         ),
       )
     } finally {
@@ -385,7 +367,8 @@ export async function mountEditor(
   let waiting: ReturnType<typeof setInterval> | undefined
   const busy = () =>
     !!props.editor?.context().busy ||
-    (!!(props.editor?.editing() || props.editor?.held()) && document.hasFocus())
+    !!props.editor?.held() ||
+    (!!props.editor?.editing() && document.hasFocus())
   function captureAfterEdit() {
     waiting ??= setInterval(() => {
       if (busy()) return
@@ -397,10 +380,13 @@ export async function mountEditor(
 
   return {
     async save(options) {
-      if (options?.background && busy()) {
-        captureAfterEdit()
-        throw new EditorNotReadyError()
+      const checkRecovery = () => {
+        if (options?.background && busy()) {
+          captureAfterEdit()
+          throw new EditorNotReadyError()
+        }
       }
+      checkRecovery()
       const perform = async () => {
         const format = formats.find((f) => f.id === options?.format)
         const type = format ? (format.mimeType as SaveType) : typeFor(name)
@@ -428,7 +414,10 @@ export async function mountEditor(
         }
         return capture(type, named(name), picked)
       }
-      return props.editor ? props.editor.enqueue(perform, !options?.background) : perform()
+      if (options?.background && props.editor) {
+        return props.editor.context().enqueue(perform, { check: checkRecovery, finish: true })
+      }
+      return props.editor ? props.editor.enqueue(perform) : perform()
     },
     saveFormats: () => formats,
     saved(file) {

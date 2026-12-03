@@ -5,33 +5,29 @@ import type { ToolContext } from '../tools/context'
 export class CommandQueue {
   private tail = $state.raw<Promise<void> | null>(null)
 
+  get lastTurn() {
+    return this.tail
+  }
+
   get pending() {
     return this.tail !== null
   }
 
-  run<T>(command: () => T | Promise<T>): Promise<T> {
+  async run<T>(command: () => T | Promise<T>): Promise<T> {
     const previous = this.tail
     let release!: () => void
     const turn = new Promise<void>((resolve) => {
       release = resolve
     })
     this.tail = turn
-    const finish = () => {
-      if (this.tail === turn) this.tail = null
-      release()
-    }
     try {
       // Reserve the turn first: a tool's release can itself issue a command.
       const result = previous ? previous.then(command) : command()
-      if (result instanceof Promise) {
-        void result.then(finish, finish)
-        return result
-      }
-      finish()
-      return Promise.resolve(result)
-    } catch (error) {
-      finish()
-      return Promise.reject(error)
+      if (result && typeof (result as Promise<T>).then === 'function') return await result
+      return result
+    } finally {
+      if (this.tail === turn) this.tail = null
+      release()
     }
   }
 }

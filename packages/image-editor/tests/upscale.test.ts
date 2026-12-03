@@ -337,6 +337,33 @@ describe('Smart Upscale & Enhance', () => {
     await waitFor(() => expect(doc.history.steps).toHaveLength(1), slow)
   })
 
+  it('viewing running Upscale progress leaves a pending crop open', async () => {
+    const { select } = await import('../src/packs/select')
+    const doc = new PictureDoc(40, 30)
+    const { $, component } = mountEditor({ doc, packs: [select] })
+    model.hold = true
+    await upscaleFromMenu($)
+    await waitFor(() => expect(model.signals).toHaveLength(1), slow)
+    await fireEvent.click($('[data-pe-tool="crop"]')!)
+    await found($, '[data-pe-crop-apply]')
+    const canvas = $('[data-pe-canvas]')!
+    await fireEvent.pointerDown(canvas, {
+      clientX: 220,
+      clientY: 165,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+    })
+    await fireEvent.pointerMove(canvas, { clientX: 209, clientY: 155, buttons: 1, pointerId: 1 })
+    await fireEvent.pointerUp(canvas, { clientX: 209, clientY: 155, button: 0, pointerId: 1 })
+    expect(component.editing()).toBe(true)
+    await upscaleFromMenu($)
+    await vi.dynamicImportSettled()
+    expect([doc.width, doc.height]).toEqual([40, 30])
+    expect(component.editing()).toBe(true)
+    await fireEvent.click($('[data-pe-long-cancel]')!)
+  })
+
   it('choosing the row again while its dialog loads opens one dialog', async () => {
     dialog.scale = 1
     const doc = picture()
