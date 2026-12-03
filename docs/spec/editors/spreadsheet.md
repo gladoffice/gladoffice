@@ -1019,20 +1019,35 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     reads from is refused, as is a row or column change inside a table a pivot reads by
     name. A source with an `r:id` lives in another workbook: local renames and deletions
     never touch or block it. A save that renames sheets runs in two phases. Phase 1
-    applies only the renames to the file as it was opened, through unique temporary names
-    (every old name to its own temporary name, then every temporary name to its final
-    name), so chains and swaps come out exact; it rewrites every existing reference once
-    (formulas, defined names with print areas, hyperlink locations, chart series, pivot
-    sources and the sheet list). Phase 2 applies every other change to that result, and
+    applies only the renames to the file as it was opened, through temporary names that
+    are never legal sheet names (every old name to its own temporary name, then every
+    temporary name to its final name), so chains and swaps come out exact; a part that
+    would still hold a temporary name fails the save. It rewrites every existing reference
+    once, in one table of formula locations: worksheet formulas, every element named `f`
+    in any prefix (`xm:f` of x14 validation, formatting and sparklines, chart series in
+    the chart namespace whatever its prefix), `formula`, `formula1` and `formula2`,
+    `cfvo@val`, a table's `calculatedColumnFormula` and `totalsRowFormula`, defined
+    names with print areas, the location of a hyperlink without an `r:id` (one with an
+    `r:id` opens another file and keeps its location), pivot sources and the sheet list.
+    Sheet names are unique without regard to letter case, as in Excel: a rename or a new
+    tab that would repeat a name in other capitals is refused. Phase 2 applies every other change to that result, and
     every payload names sheets by their final names: no rename pass runs in phase 2, so a
     formula, link, print area or row change written in this save is never rewritten
     again. The callers therefore hand over final names: a formula follows the renames
     made after it was entered, as in Excel. The browser grid rewrites resident formulas
     on a rename and the edit journal rewrites the formulas it holds (cells evicted from
-    the loaded window included); the CLI batch rewrites its formulas at each rename in
-    batch order. Both use the gateway's one sheet-reference parser, which reads lowercase
-    cell addresses and quoted names and never touches a reference into another workbook
-    (`[1]Data!A1`). Repair indexes the relationship ids its source references once per
+    the loaded window included) with its pending link targets and sparkline sources; the
+    CLI batch rewrites, at each rename in batch order, its formulas, chart series and the
+    link targets, rule and threshold formulas and validation formulas it carries for the
+    save. A CLI batch never gives a deleted tab's identity to a new one, so a tab deleted
+    and recreated under its name is always a removal and an addition. Renames and row and
+    column shifts read formulas with one sheet-reference reader (`sheet-references.ts`
+    in the gateway): it steps over string literals, structured references and references
+    into another workbook (`[1]Data!A1`, `'[Book.xlsx]Data'!A1`), matches sheet names
+    without regard to case, reads lowercase cell addresses, renames either end of a 3-D
+    span (`Jan:Mar!B8`, which never shifts) and the sheet of a sheet-scoped name
+    (`Data!TaxRate`). A part too large to rewrite is scanned for the name in any letter
+    case, in text and attribute values; when it may name the sheet the save is refused. Repair indexes the relationship ids its source references once per
     part. A package-root part's relationships part is `_rels/<name>.rels`, and its targets
     resolve from the package root. A new sheet's `r:id` is written with the prefix bound
     to the Office relationships namespace on the workbook root, and one is declared when
@@ -1176,6 +1191,19 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `the rename parser reads lowercase addresses and leaves other workbooks alone`,
     `a print area set before a rename stays on its tab`,
     `a hyperlink written in the save keeps the target it was given`,
+    `renames either end of a 3-D span and the sheet of a sheet-scoped name`,
+    `leaves string literals, structured references and other workbooks alone`,
+    `names with a double quote or an apostrophe never leave a temporary name behind`,
+    `a row inserted after a rename shifts the local reference and not the other workbook`,
+    `validation, formatting thresholds and sparklines in either schema follow a rename`,
+    `a hyperlink into another file keeps its location`,
+    `a chart in the default namespace follows a rename`,
+    `a table's calculated column follows a rename`,
+    `two tabs whose names differ only in letter case are refused` (gateway and CLI),
+    `a last tab deleted and recreated under its name starts empty` (CLI),
+    `links, rules, validation and charts made before a rename read the renamed tab` (CLI),
+    `a pending link target and sparkline source follow a later rename` (Sheets journal),
+    `scans_text_and_attributes_in_any_letter_case` (xlsx-engine),
     `a column change inside a table a pivot reads is refused`,
     `a note on a package-root worksheet links its parts from the package root`,
     `a table stored in other capitals still guards its pivot`,
