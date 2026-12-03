@@ -57,6 +57,25 @@ describe('the .gladdoc folder format', () => {
     for (const path of raws) expect(prose.has(path), path).toBe(true)
   })
 
+  it('a sentence that looks like a raw reference never refuses open or save', async () => {
+    const entries = new Map(files())
+    const body = new TextDecoder().decode(entries.get('text/document.gdt'))
+    entries.set(
+      'text/document.gdt',
+      strToU8(
+        `${body.trimEnd()}\n0a1b2c3d p | Example x=0123456789abcdef and {x=fedcba9876543210}\n`,
+      ),
+    )
+    expect(checkGladdoc(entries).filter((issue) => issue.severity === 'error')).toEqual([])
+    expect(await gladdocFolderFormat.refuses(listingOf(entries))).toBeUndefined()
+    // a real reference to a fragment that is not there still refuses, at its block's line
+    const raw = [...entries.keys()].find((path) => path.startsWith('raw/'))!
+    entries.delete(raw)
+    expect(checkGladdoc(entries)).toContainEqual(
+      expect.objectContaining({ code: 'missing', message: `no entry ${raw}` }),
+    )
+  })
+
   it('a file the reader does not read is no reference source of the check', async () => {
     // a kept note naming a picture the document no longer has (a save removed it)
     const saved = new Map(files()).set('notes.txt', strToU8('see media/0123456789abcdef.png'))

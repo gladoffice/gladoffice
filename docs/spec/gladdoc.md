@@ -366,7 +366,9 @@ saves it`). Without a format a save removes and writes over nothing (`without it
 the table a save writes over nothing and removes nothing`). A `.gladdoc`'s raw fragments are
     owned only as its decoder names them (`parseBlocks`, then `linesToItems`: a block's `x`,
     a run's `x`, an `⟦x:…⟧` atom), never by a sentence that looks like one (`a raw fragment is
-owned when a block names it as the decoder reads it, never by prose`). The `.glad` format
+owned when a block names it as the decoder reads it, never by prose`), and the structure
+    check finds a missing fragment the same way, so such a sentence never refuses open or save
+    (`a sentence that looks like a raw reference never refuses open or save`). The `.glad` format
     runs the reader itself on the JSON, every check but the media hashes, so a manifest the
     reader refuses (its `format`, `schema` or a field) owns nothing (`a manifest is checked as
 the reader checks it: format, schema and fields`). What each reader reads (the rules its checker warns `unknown-entry` by) has

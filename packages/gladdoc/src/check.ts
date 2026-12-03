@@ -24,7 +24,6 @@ import type { GladdocFiles } from './index'
 /** an entry of text (a checkout may have given it CRLF line ends: `lfEntries`); media are binary */
 export const isTextEntry = (name: string): boolean =>
   /\.(gdt|json|xml|txt|rels)$|^mimetype$/.test(name)
-const RAW_REF = /(?:[ {]x=|⟦x:)([0-9a-f]{16})/g
 const MEDIA_REF = /media\/[0-9a-f]{16}\.[a-z0-9]{1,10}/g
 
 /** document.json, checked; throws GladdocError */
@@ -115,20 +114,13 @@ export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
     }
   }
   // what the text refers to exists; raw fragments may refer to media
-  const rawSeen = new Set<string>()
-  const needRaw = (h: string, from: string, line?: number) => {
-    if (files.has(`raw/${h}.xml`) || rawSeen.has(from + h)) return
-    rawSeen.add(from + h)
-    error('missing', from, `no entry raw/${h}.xml`, line)
-  }
+  // as the decoder reads them (`rawNamed`), never a sentence that only looks like one
   for (const f of gdt) {
     const v = files.get(f)
     if (v)
-      dec(v)
-        .split('\n')
-        .forEach((l, i) => {
-          for (const m of l.matchAll(RAW_REF)) needRaw(m[1]!, f, i + 1)
-        })
+      for (const [h, line] of rawNamed(dec(v), f))
+        if (!files.has(`raw/${h}.xml`))
+          error('missing', f, `no entry raw/${h}.xml`, line || undefined)
   }
   // a file the reader does not read (a note beside the package) names nothing of it
   for (const [name, data] of files) {
@@ -186,7 +178,7 @@ export function gladdocListedEntries(entries: GladdocFiles): Set<string> | null 
   // document's text names
   for (const name of [...owned])
     if (name.endsWith('.gdt'))
-      for (const hash of rawNamed(dec(files.get(name)!), name))
+      for (const hash of rawNamed(dec(files.get(name)!), name).keys())
         if (files.has(`raw/${hash}.xml`)) owned.add(`raw/${hash}.xml`)
   for (const name of [...owned])
     if (/\.(gdt|xml|txt)$/.test(name))
@@ -198,19 +190,22 @@ export function gladdocListedEntries(entries: GladdocFiles): Set<string> | null 
 /**
  * The raw fragments a `.gdt` part names, read as the decoder reads it (`parseBlocks`, then
  * `linesToItems`): a block's `x`, a run's `x` and an `⟦x:…⟧` atom; never a sentence that only
- * looks like one. None when the part does not parse (the decoder refuses it).
+ * looks like one. Each hash with the line of the first block naming it. None when the part
+ * does not parse (the decoder refuses it; the parse error is the check's).
  */
-function rawNamed(text: string, path: string): Set<string> {
-  const out = new Set<string>()
+function rawNamed(text: string, path: string): Map<string, number> {
+  const out = new Map<string, number>()
   const walk = (blocks: Blk[]) => {
     for (const b of blocks) {
-      for (const [key, value] of b.attrs)
-        if (key === 'x' && typeof value === 'string') out.add(value)
+      const add = (hash: string) => {
+        if (!out.has(hash)) out.set(hash, b.line)
+      }
+      for (const [key, value] of b.attrs) if (key === 'x' && typeof value === 'string') add(value)
       if (b.content.length)
         for (const item of linesToItems(b.content, { path, line: b.line })) {
           const run = item.st.get('x')
-          if (run) out.add(run)
-          if (item.k === 'a' && item.s.startsWith('x:')) out.add(item.s.slice(2))
+          if (run) add(run)
+          if (item.k === 'a' && item.s.startsWith('x:')) add(item.s.slice(2))
         }
       walk(b.kids)
     }
@@ -218,7 +213,7 @@ function rawNamed(text: string, path: string): Set<string> {
   try {
     walk(parseBlocks(text.split(/\r?\n/), path))
   } catch {
-    return new Set()
+    return new Map()
   }
   return out
 }
