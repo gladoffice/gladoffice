@@ -145,6 +145,27 @@ test("the image library's mode inserts into another open tab", async ({ page }) 
   await expect(page.locator('.tab').first()).toHaveAttribute('aria-selected', 'true')
 })
 
+test('a template used from a blank tab takes its place and its history entry', async ({ page }) => {
+  // review r2 P2-5: File › New from template… in a blank design, a card's preview, Use
+  const frame = await newDesign(page, 'New Design')
+  const blank = page.url()
+  await frame.locator('.gladoffice-file-menu-trigger').first().click()
+  await frame.getByRole('menuitem', { name: /^New from template/ }).click()
+  await expect(gallery(page)).toBeVisible()
+  await useFirstTemplate(page)
+  await expect(gallery(page)).toBeHidden()
+  // one tab, the template's, in the blank tab's place
+  await expect(page.locator('.tab')).toHaveCount(1)
+  const used = page.url()
+  expect(used).not.toBe(blank)
+  // Back never reopens the gallery or shows the closed tab's address
+  await page.goBack()
+  await expect(gallery(page)).toBeHidden()
+  expect(page.url()).not.toBe(blank)
+  // Home, where the blank design was made
+  await expect(page).toHaveURL(/\/(#\/home)?$/)
+})
+
 test('a sound effects library sound inserts into a slide', async ({ page }) => {
   const frame = await newDesign(page, 'New Slides')
   await elementsPanel(frame)
