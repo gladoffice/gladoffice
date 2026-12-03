@@ -57,6 +57,8 @@ const contextOf = (doc: PictureDoc) =>
     setLastFilter() {},
     notice() {},
     t: (k: string) => k,
+    hold() {},
+    release() {},
     cancellable: () => new AbortController().signal,
     percent: (share: number) => `${Math.round(share * 100)}%`,
   }) as unknown as ToolContext
@@ -203,9 +205,13 @@ describe('filters', () => {
       get busy() {
         return busy
       },
-      set busy(on: boolean) {
-        busy = on
-        events.push(on ? 'busy' : 'idle')
+      hold() {
+        busy = true
+        events.push('busy')
+      },
+      release() {
+        busy = false
+        events.push('idle')
       },
       dialog: (_: unknown, p: typeof props) => (props = p),
     } as unknown as ToolContext

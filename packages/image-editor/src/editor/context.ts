@@ -22,9 +22,11 @@ export function makeContext(ed: EditorState): ToolContext {
     get busy() {
       return ed.busy
     },
-    set busy(value) {
-      ed.busy = value
-      if (!value) ed.longJob = null
+    hold: ed.hold,
+    release: (owner) => {
+      ed.release(owner)
+      // the stoppable job ends with the last hold
+      if (!ed.busy) ed.longJob = null
     },
     cancellable: ed.cancellable,
     percent: ed.percent,

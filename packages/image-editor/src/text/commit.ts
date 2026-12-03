@@ -204,7 +204,11 @@ export async function editText(
 ): Promise<void> {
   if (!spec.value.trim() || !layer.text) return
   const transform = transformOf(layer)
-  redraw(ctx.doc, layer, spec, transform, await render(ctx.doc, spec, transform), 'editText')
+  const pixels = await render(ctx.doc, spec, transform)
+  // the layer stopped being text while the lettering was drawn (rasterized, removed): the
+  // typed text is never lost, it is a new text layer
+  if (!layer.text || !ctx.doc.layers.includes(layer)) return commitText(ctx, spec)
+  redraw(ctx.doc, layer, spec, transform, pixels, 'editText')
 }
 
 /** the last layer restyle's step and when it ended (a run less than a second apart is one step) */

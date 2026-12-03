@@ -18,6 +18,12 @@ function context(doc: PictureDoc): ToolContext {
     brush: { size: 4, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    hold(this: { busy: boolean }) {
+      this.busy = true
+    },
+    release(this: { busy: boolean }) {
+      this.busy = false
+    },
     cancellable: () => new AbortController().signal,
     percent: (share: number) => `${Math.round(share * 100)}%`,
     select: (m, mode) => {

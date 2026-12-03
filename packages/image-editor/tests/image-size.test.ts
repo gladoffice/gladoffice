@@ -215,7 +215,24 @@ describe('Image size', () => {
 function withSources() {
   const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
   const text = {
-    spec: { value: 'Hi', x: 4, y: 6, size: 12 },
+    spec: {
+      value: 'Hi',
+      x: 4,
+      y: 6,
+      size: 12,
+      // the Text options: a 4 px stroke, a shadow 8 px right and 2 px up with a 3 px blur
+      box: {
+        extra: {
+          strokeWidth: 4,
+          shadow: true,
+          shadowX: 8,
+          shadowY: -2,
+          shadowBlur: 3,
+          shadowOpacity: 50,
+        },
+        css: '',
+      },
+    },
     box: [4, 6, 28, 21],
   } as unknown as TextSource
   const shape: ShapeSource = {
@@ -235,6 +252,15 @@ describe('Image size and the text and shape sources', () => {
     expect(doc.history.steps).toHaveLength(steps + 1)
     const scaledText = doc.layers[1]!.text!
     expect([scaledText.spec.x, scaledText.spec.y, scaledText.spec.size]).toEqual([8, 12, 24])
+    // every length of its Text options too, so its next edit draws them as the resize did
+    expect(scaledText.spec.box.extra).toEqual({
+      strokeWidth: 8,
+      shadow: true,
+      shadowX: 16,
+      shadowY: -4,
+      shadowBlur: 6,
+      shadowOpacity: 50,
+    })
     expect(scaledText.box).toEqual([8, 12, 56, 42])
     // a shape stays a shape: its geometry and its stroke at the new size
     expect(doc.layers[2]!.shape).toEqual({
@@ -255,5 +281,26 @@ describe('Image size and the text and shape sources', () => {
     imageSize(doc, 80, 30)
     expect(doc.layers[1]!.text).toBe(text)
     expect(doc.layers[2]!.shape).toBeUndefined()
+  })
+
+  it('Keep proportions with the height typed: the height is the master, the sources still scale', async () => {
+    // 100 × 300; height 200 makes the width 67 (66.7 rounded), whose own height would be 201
+    const doc = new PictureDoc(100, 300, solid(100, 300, [255, 255, 255, 255]))
+    const shape: ShapeSource = {
+      geometry: { kind: 'rect', box: [0, 30, 60, 90] },
+      fill: '#ff0000',
+      stroke: null,
+    }
+    doc.addLayer(blank(100, 300), 'Shape').shape = shape
+    const { $ } = mountEditor({ doc, packs: [size] })
+    await clickMenu($, 'image')
+    await fireEvent.click($('[data-pe-command-imageSize]')!)
+    await waitFor(() => expect($('[data-pe-size-height]')).not.toBeNull(), { timeout: 10_000 })
+    await fireEvent.input($('[data-pe-size-height]')!, { target: { value: '200' } })
+    expect($<HTMLInputElement>('[data-pe-size-width]')!.value).toBe('67')
+    await fireEvent.click($('[data-pe-size-ok]')!)
+    expect([doc.width, doc.height]).toEqual([67, 200])
+    // a shape stays a shape, scaled by the height's factor (2/3)
+    expect(doc.layers[1]!.shape!.geometry).toEqual({ kind: 'rect', box: [0, 20, 40, 60] })
   })
 })

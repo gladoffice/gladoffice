@@ -36,11 +36,20 @@ function whileOpen(ed: EditorState, control: AbortController): () => void {
 }
 
 /**
- * resolves once no edit is under way (a text box, a pending operation, a mode, a long action,
+ * resolves once no edit is under way (a text box or its commit still drawing while a font
+ * loads, a pending operation, a mode, a long action,
  * a press on the canvas: a stroke or a drag writes into the layer until its release)
  */
 async function idle(ed: EditorState, signal: AbortSignal) {
-  while (ed.busy || editing(ed) || ed.dialog || ed.pressing || ed.stroke || ed.pointerTool) {
+  while (
+    ed.busy ||
+    editing(ed) ||
+    ed.textCommits ||
+    ed.dialog ||
+    ed.pressing ||
+    ed.stroke ||
+    ed.pointerTool
+  ) {
     await new Promise((resolve) => setTimeout(resolve, 250))
     signal.throwIfAborted()
   }
@@ -86,7 +95,7 @@ async function openDialog(ed: EditorState, layer: Layer) {
   let chosen: UpscaleResult | null
   // while it loads and is open, the editor is busy: no key, paste, drop or press edits the
   // picture behind it (the dialog takes its own keys)
-  ed.busy = true
+  ed.hold('upscale-dialog')
   try {
     const [{ openUpscale }] = await untilAborted(
       Promise.all([import('@gladoffice/cutout/upscale-dialog'), nextPaint()]),
@@ -106,7 +115,7 @@ async function openDialog(ed: EditorState, layer: Layer) {
     // cancelled while the dialog loaded, or its code could not load: nothing changes
     return
   } finally {
-    ed.busy = false
+    ed.release('upscale-dialog')
     stopWatching()
     if (ed.longJob?.signal === loading) ed.longJob = null
     if (!jobs.has(ed)) ed.notice = ''

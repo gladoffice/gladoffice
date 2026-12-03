@@ -38,7 +38,7 @@
     if (ctx.busy) return
     phase = 'running'
     copied = false
-    ctx.busy = true
+    ctx.hold('ocr')
     ctx.notice(ot('ocrRecognising', { percent: ctx.percent(0) }))
     const own = (stop = new AbortController())
     ctx.cancellable().addEventListener('abort', () => own.abort(), { once: true })
@@ -58,7 +58,7 @@
     } finally {
       stop = null
       ctx.notice('')
-      ctx.busy = false
+      ctx.release('ocr')
     }
   }
 

@@ -1788,9 +1788,13 @@ decodes to the same pixels and a Deflate TIFF opens again`.
 - **Image size…** (Image menu): width and height in pixels, percent, and Keep proportions
   (on). Resizes every layer with high-quality smoothing (`imageSmoothingQuality = 'high'`,
   stepped halving when shrinking below half) through the step that changes the picture's
-  size. One undo step. With the proportions kept (both sides by the same factor, to the pixel)
-  the text and shape layers keep their sources, scaled (Layer model › Shape layers; Tools ›
-  Text stays editable). The dialog loads on use.
+  size. One undo step. With the proportions kept the text and shape layers keep their sources,
+  scaled (Layer model › Shape layers; Tools › Text stays editable): a text's place and sizes and
+  every length of its Text options (the stroke's width, the shadow's offset and blur), a
+  shape's geometry and stroke. The side typed last is the master (Keep proportions on): its
+  factor scales the sources and the other side is rounded from it, so 100 × 300 with the height
+  200 is 67 × 200 and still a uniform resize (the factor is the dialog's, never worked out again
+  from the rounded side). The dialog loads on use.
 - **Rotate and flip the image** (Image menu, after Image size…; owner decision,
   2026-11-13, usability review finding 1.3): five rows, **Rotate 90° left**, **Rotate 90°
   right**, **Rotate 180°**, **Flip horizontally** and **Flip vertically** (the Move tool's
@@ -1962,7 +1966,8 @@ one chunk on use; the worker side stays out`.
   - **What it changes:** the active stack layer as it was when the row was chosen (the
     layer's own pixels, never its mask when the mask is the paint target), as Remove
     background does (the model sees that layer only, so a layered picture keeps its other
-    layers' own content). The result waits until no edit is under way (a text box, a pending
+    layers' own content). The result waits until no edit is under way (a text box, or its
+    commit still drawing while its font loads, which then counts as a change of the layer; a pending
     operation, a mode, another long action, an open dialog, a press on the canvas: a stroke or
     a drag goes on to its release) and is then applied in one undo step; an editor closed
     meanwhile is never changed:
@@ -1995,10 +2000,18 @@ one chunk on use; the worker side stays out`.
       runs in its batch and is applied at once (no background job); it resolves the stack layer
       too, its `scale` is the enum 1, 2 or 4 in the schema (3 is refused before the batch runs),
       and stopping the run stops the worker's tiles and commits nothing (the batch rolls back).
-      While an agent's run is under way the editor is busy, as during any long action: no key
-      or paste edits the picture (a key of the Keyboard shortcuts' Tools or View section still
-      works: a tool, its size or opacity, the zoom), so nothing the person does joins the run's
-      undo step or is overwritten by its result.
+      A held stroke is committed as painted so far before the batch takes the picture
+      (`finishPending`; any other press is dropped), and while an agent's run is under way the
+      editor is busy, as during any long action, so nothing the person does joins the run's
+      undo step or is overwritten by its result. **Busy** has named owners (`hold(owner)`,
+      `release(owner)`: an agent's run, the Upscale dialog, a fill, a filter…): one owner's
+      release never ends another's hold, and a tool's or a mode's code loading has its own
+      flag, never the lock. While anyone holds it, every input that changes the document is
+      refused, classified by what it does, not by its menu: the keys (`changesDocument`:
+      only choosing a tool, the brush's size and hardness, the colours and the view still work;
+      a number key's opacity, a fill or a tool's own key wait), the menus beside File (every row
+      but Copy is off and refused), the Layers column (inert), paste, drops and presses on the
+      canvas.
   - **Engine** (`packages/cutout/src/upscale-tiles.ts`, pure): the model is native ×4. The
     picture is cut into tiles of 256 px, each run with a 34 px margin of real neighbours
     (the model's whole receptive field: 34 3×3 convolutions), and only the tile's own part of
@@ -2053,7 +2066,9 @@ job keeps, not the 4x one averaged`, `Tab stays in the dialog: past the last con
 the first`, `a choice above the largest side is
 disabled with the reason`, `Cancel and Escape close it and change nothing`, `Apply closes it
 with the scale chosen and the estimate`, `the preview shows the alpha the job keeps`, `a failed
-download offers a retry`; (`packages/cutout/tests/upscale-model.test.ts`, onnxruntime-web
+download offers a retry`, `the first-use note keeps its size while the download runs, whatever
+the worker counts` (one number, `firstUseMegabytes`; the progress bar is a share of the
+worker's own count); (`packages/cutout/tests/upscale-model.test.ts`, onnxruntime-web
     WebAssembly in Node) `the model upscales a small picture 4x and tiled equals whole` (with
     colours hidden under transparency changing no visible pixel); (`tests/upscale.test.ts`)
     `upscaling 2x resizes every layer and replaces the active one in one undo step`, `keep size
@@ -2067,8 +2082,11 @@ meanwhile gets the result as a new layer above it in one undo step`, `a layer lo
 is never written: the result is a new layer, and the notice says why`, `a canvas that changed
 size meanwhile gets the result fitted as a new layer`, `closing the tab asks while it runs`, `a
 text layer is rasterized in the same undo step`, `a stroke held while the job ends is never cut: the
-result waits for its release`, `while a long action runs (an agent's upscale), no key and no paste
-edits the picture`, `while the dialog is open, no key or paste outside it reaches the picture`,
+result waits for its release`, `while a long action runs (an agent's upscale), nothing the
+person does changes the picture`, `a tool's code loading during an agent's run never ends its
+hold: the canvas stays shut`, `a stroke held when an agent's edit starts is committed first: its
+later moves change nothing`, `a text commit still drawing (its font loading) when Enhance ends:
+the result is a new layer, the text kept`, `while the dialog is open, no key or paste outside it reaches the picture`,
     `a group's layer changed meanwhile gets the result inside its group`, `a text whose source
 changed meanwhile, with the same pixels, keeps its source: the result is a new layer`, `the
 layer active at the click is the one upscaled, whatever is chosen while the code loads`, `an
@@ -2098,8 +2116,10 @@ image editor's first open` covers the new modules.
 
 More acceptance, moved from conversions.md (`packages/image-editor/tests/`): `image size
 resizes every layer and keeps proportions`, `a resize that keeps the proportions scales the
-text and shape sources with the picture, in one step`, `a resize that changes the proportions
-keeps the text source and rasterizes the shapes, as before` (`image-size.test.ts`), `the quality slider
+text and shape sources with the picture, in one step` (the Text options' lengths too), `a
+resize that changes the proportions keeps the text source and rasterizes the shapes, as
+before`, `Keep proportions with the height typed: the height is the master, the sources still
+scale` (`image-size.test.ts`), `the quality slider
 changes the encoded size` (`quality.test.ts`), `ICO holds PNG pictures at 16, 32, 48 and
 256` (`ico.test.ts`), `BMP is 32-bit BGRA and reads back` (`bmp.test.ts`), `an animated GIF
 opens with one layer per frame` and `Export frames writes one PNG per layer into a ZIP`

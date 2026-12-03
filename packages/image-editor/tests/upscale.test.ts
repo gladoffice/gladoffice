@@ -4,8 +4,10 @@
 // the model are mocked here; Apply starts the job in the background, and its result goes into
 // the picture as it then is, in one undo step.
 import { fireEvent, waitFor } from '@testing-library/svelte'
+import { tick } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeLayer, PictureDoc } from '../src/doc'
+import { pen } from '../src/packs/pen'
 import { select } from '../src/packs/select'
 import { blank, type Pixels } from '../src/pixels'
 import { at, clickMenu, found, mountEditor, stubBrowser } from './harness'
@@ -113,6 +115,35 @@ async function upscaleFromMenu($: (s: string) => Element | null) {
   await clickMenu($, 'image')
   await fireEvent.click(await found($, '[data-pe-command-upscale]'))
 }
+/**
+ * the text box's commit, its lettering drawn (src/text/open.ts): with `text.gate` set, it
+ * waits for it, as a commit waits for a font chosen in the box, then sets `text.edited` as
+ * the layer's text; a click with the Text tool opens the layer's text again
+ */
+const text = vi.hoisted(() => ({
+  gate: null as Promise<void> | null,
+  edited: null as unknown,
+}))
+vi.mock('../src/text/open', () => ({
+  textClick: async (ed: { text: unknown; textLayer: unknown; doc: PictureDoc }) => {
+    ed.textLayer = ed.doc.layers[0]
+    ed.text = { x: 0, y: 0, value: 'Hi there', runs: [], base: {} }
+  },
+  commitBox: async (_: unknown, __: unknown, ___: unknown, layer: { text: unknown }) => {
+    await text.gate
+    layer.text = text.edited
+  },
+}))
+
+/** the editor's context, as a tool or an agent's host has it */
+type Held = { busy: boolean; hold(owner: string): void; release(owner: string): void }
+const contextOf = (component: unknown) => (component as { context(): Held }).context()
+/** whether `el` is inside an inert part of the page (it takes no input) */
+const inert = (el: Element) => {
+  const column = el.closest('.pe-layers') as HTMLElement & { inert?: boolean }
+  return column.inert === true || column.hasAttribute('inert')
+}
+
 /** the command and the dialog load on use */
 const slow = { timeout: 10_000 }
 
@@ -445,21 +476,132 @@ describe('Smart Upscale & Enhance', () => {
     expect([doc.width, doc.layers.length]).toEqual([4, 2])
   })
 
-  it("while a long action runs (an agent's upscale), no key and no paste edits the picture", async () => {
+  it("while a long action runs (an agent's upscale), nothing the person does changes the picture", async () => {
     const doc = picture()
-    const { root, component } = mountEditor({ doc })
-    const ctx = (component as unknown as { context(): { busy: boolean } }).context()
-    ctx.busy = true
+    const { $, root, component } = mountEditor({ doc })
+    const ctx = contextOf(component)
     root.focus()
+    // Move is the tool: its number keys set the layer's opacity
+    await fireEvent.keyDown(root, { key: 'v' })
+    ctx.hold('agent')
     await fireEvent.keyDown(root, { key: 'Delete' })
     await fireEvent.keyDown(root, { key: 'a', ctrlKey: true })
+    await fireEvent.keyDown(root, { key: '5' })
+    await fireEvent.keyDown(root, { key: 'Backspace', altKey: true })
     expect(doc.history.steps).toHaveLength(0)
     expect(doc.selection).toBeNull()
+    expect(doc.layers[0]!.opacity).toBe(1)
     expect(paste(root).defaultPrevented).toBe(false)
-    // once it is over, the same key edits again
-    ctx.busy = false
-    await fireEvent.keyDown(root, { key: 'Delete' })
+    // Edit › Paste is off, and the Layers column takes no input
+    await clickMenu($, 'edit')
+    expect(($('[data-pe-paste]') as HTMLButtonElement).disabled).toBe(true)
+    expect(inert($('[data-pe-new-layer]')!)).toBe(true)
+    await fireEvent.keyDown(root, { key: 'Escape' })
+    // the view's keys and the choice of a tool still work
+    await fireEvent.keyDown(root, { key: 'b' })
+    expect($('[data-pe-group="brush"][aria-pressed="true"]')).not.toBeNull()
+    // once it is over, the same keys edit again
+    ctx.release('agent')
+    await tick()
+    expect(inert($('[data-pe-new-layer]')!)).toBe(false)
+    await fireEvent.keyDown(root, { key: 'v' })
+    await fireEvent.keyDown(root, { key: '5' })
+    expect(doc.layers[0]!.opacity).toBe(0.5)
+  })
+
+  it("a tool's code loading during an agent's run never ends its hold: the canvas stays shut", async () => {
+    const doc = picture()
+    const { $, root, component } = mountEditor({ doc, packs: [pen] })
+    const ctx = contextOf(component)
+    root.focus()
+    ctx.hold('agent')
+    // Pen loads its code on first use (the loader once cleared the shared flag)
+    await fireEvent.keyDown(root, { key: 'p' })
+    await waitFor(
+      () => expect($('[data-pe-group="pen"][aria-pressed="true"]')).not.toBeNull(),
+      slow,
+    )
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(ctx.busy).toBe(true)
+    await fireEvent.keyDown(root, { key: 'b' })
+    const canvas = $('[data-pe-canvas]')!
+    const point = { clientX: 199, clientY: 149, pointerId: 1, button: 0 }
+    await fireEvent.pointerDown(canvas, { ...point, buttons: 1 })
+    await fireEvent.pointerMove(canvas, { ...point, clientX: 201, buttons: 1 })
+    await fireEvent.pointerUp(canvas, { ...point, buttons: 0 })
+    expect(doc.history.steps).toHaveLength(0)
+    // one owner's release leaves another's hold on
+    ctx.hold('upscale-dialog')
+    ctx.release('agent')
+    expect(ctx.busy).toBe(true)
+    ctx.release('upscale-dialog')
+    expect(ctx.busy).toBe(false)
+  })
+
+  it("a stroke held when an agent's edit starts is committed first: its later moves change nothing", async () => {
+    const doc = picture()
+    const { $, root, component } = mountEditor({ doc })
+    root.focus()
+    await fireEvent.keyDown(root, { key: 'b' })
+    const canvas = $('[data-pe-canvas]')!
+    const point = { clientX: 199, clientY: 149, pointerId: 1, button: 0 }
+    await fireEvent.pointerDown(canvas, { ...point, buttons: 1 })
+    // the agent's surface finishes what is under way, then holds the editor for its batch
+    ;(component as unknown as { finishPending(): void }).finishPending()
+    contextOf(component).hold('agent')
+    expect(doc.history.steps.map((step) => step.label)).toEqual(['brush'])
+    const after = [...doc.layers[0]!.pixels.data]
+    await fireEvent.pointerMove(canvas, { ...point, clientX: 200, buttons: 1 })
+    await fireEvent.pointerUp(canvas, { ...point, clientX: 200, buttons: 0 })
     expect(doc.history.steps).toHaveLength(1)
+    expect([...doc.layers[0]!.pixels.data]).toEqual(after)
+  })
+
+  it('a text commit still drawing (its font loading) when Enhance ends: the result is a new layer, the text kept', async () => {
+    dialog.scale = 1
+    model.hold = true
+    const doc = picture()
+    type Text = NonNullable<(typeof doc.layers)[0]['text']>
+    const source = (value: string) => ({
+      spec: {
+        value,
+        x: 0,
+        y: 0,
+        size: 12,
+        font: 'Arial',
+        bold: false,
+        color: '#000000',
+        box: { extra: {}, css: '' },
+      },
+      box: [0, 0, 4, 3],
+    })
+    const typed = source('Hi')
+    doc.layers[0]!.text = typed as unknown as Text
+    const { $, root, component } = mountEditor({ doc })
+    await upscaleFromMenu($)
+    await waitFor(() => expect(model.signals).toHaveLength(1), slow)
+    // the text opened again with the Text tool and committed: its box closes, its font loads
+    let fontLoaded = () => {}
+    text.gate = new Promise<void>((resolve) => (fontLoaded = resolve))
+    text.edited = source('Hi there')
+    root.focus()
+    await fireEvent.keyDown(root, { key: 't' })
+    const canvas = $('[data-pe-canvas]')!
+    const point = { clientX: 199, clientY: 149, pointerId: 1, button: 0 }
+    await fireEvent.pointerDown(canvas, { ...point, buttons: 1 })
+    await fireEvent.pointerUp(canvas, { ...point, buttons: 0 })
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    ;(component as unknown as { finishPending(): void }).finishPending()
+    model.release()
+    await new Promise((resolve) => setTimeout(resolve, 700))
+    // Enhance waits for the commit
+    expect(doc.layers[0]!.text).toBe(typed)
+    expect(doc.layers).toHaveLength(2)
+    fontLoaded()
+    await waitFor(() => expect(doc.layers).toHaveLength(3), slow)
+    expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Smart Enhance', 'Layer 2'])
+    expect(doc.layers[0]!.text).toBe(text.edited)
+    text.gate = null
   })
 
   it('while the dialog is open, no key or paste outside it reaches the picture', async () => {

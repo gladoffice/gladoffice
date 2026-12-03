@@ -495,7 +495,14 @@ async function other(
         throw fail('give width, height or percent', def)
       if (w < 1 || h < 1 || w > MAX_SIDE || h > MAX_SIDE)
         throw fail(`${w} × ${h} is out of range (1 to ${MAX_SIDE} px a side)`, def, 'out_of_range')
-      imageSize(doc, w, h)
+      // the side given is the master: the other one is rounded from it
+      imageSize(
+        doc,
+        w,
+        h,
+        k ??
+          (height === undefined ? w / doc.width : width === undefined ? h / doc.height : undefined),
+      )
       return `resized to ${size()}`
     }
     case 'canvasSize': {

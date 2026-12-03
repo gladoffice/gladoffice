@@ -8,10 +8,21 @@ import type { Affine } from '../text/affine'
 import type { TextSource } from '../text/commit'
 import type { Point } from '../transform'
 
-/** a text source scaled with its picture (a PSD scaled down as it opens, a uniform resize) */
+/** the Text options' lengths in px (src/text/extra.ts): the stroke, the shadow's offset and blur */
+const EXTRA_PX = ['strokeWidth', 'shadowX', 'shadowY', 'shadowBlur'] as const
+
+/**
+ * a text source scaled with its picture (a PSD scaled down as it opens, a uniform resize): its
+ * place, its sizes and every length of its Text options
+ */
 export function scaleSource(source: TextSource, k: number): TextSource {
   const { spec, box, transform: t } = source
   const size = (n: number) => Math.round(n * k * 100) / 100
+  const extra = { ...spec.box?.extra }
+  for (const key of EXTRA_PX) {
+    const n = extra[key]
+    if (typeof n === 'number') extra[key] = size(n)
+  }
   return {
     // the same turn or flip about the scaled place
     ...(t ? { transform: [t[0], t[1], t[2], t[3], t[4] * k, t[5] * k] as Affine } : {}),
@@ -20,6 +31,7 @@ export function scaleSource(source: TextSource, k: number): TextSource {
       x: spec.x * k,
       y: spec.y * k,
       size: size(spec.size),
+      box: { ...spec.box, extra },
       ...(spec.runs
         ? {
             runs: spec.runs.map((r) => ({

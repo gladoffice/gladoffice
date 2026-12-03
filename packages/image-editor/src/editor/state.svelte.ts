@@ -95,7 +95,25 @@ export class EditorState {
   bold = $state(false)
   italic = $state(false)
   underline = $state(false)
-  busy = $state(false)
+  /**
+   * who holds the editor busy, by name (a long action, an agent's run, Smart Upscale &
+   * Enhance's dialog): while anyone does, nothing the person does changes the document; one
+   * owner's release never ends another's hold
+   */
+  holders = $state.raw<ReadonlySet<string>>(new Set())
+  get busy(): boolean {
+    return this.holders.size > 0
+  }
+  hold = (owner: string) => {
+    this.holders = new Set(this.holders).add(owner)
+  }
+  release = (owner: string) => {
+    const next = new Set(this.holders)
+    next.delete(owner)
+    this.holders = next
+  }
+  /** a tool's or a mode's code loading: the canvas waits for it (not the busy lock) */
+  loadingTool = $state(false)
   notice = $state('')
   /** the running long job's Cancel (the notice's Cancel and Escape), while it can be stopped */
   longJob = $state<AbortController | null>(null)
@@ -154,6 +172,8 @@ export class EditorState {
   pasteInPlace = false
   /** a press on the canvas is under way (from pointerdown to pointerup) */
   pressing = false
+  /** text commits whose box has closed and whose lettering is still being drawn (a font loads) */
+  textCommits = 0
   /** the name of the selection step the press under way made (recorded when it ends) */
   selectionLabel: Key | null = null
   /** the last run of outline nudges: one history step while they are less than a second apart */

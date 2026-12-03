@@ -43,6 +43,21 @@ export function dropGesture(ed: EditorState) {
   draw(ed)
 }
 
+/**
+ * The press ends where it is, before an edit that is not the person's (an agent's batch,
+ * Save): a held stroke is committed as painted so far, any other gesture is dropped; the
+ * pointer's later moves and release then change nothing
+ */
+export function endGesture(ed: EditorState) {
+  if (ed.stroke) {
+    const end = ed.stroke.smoother.end()
+    if (end) ed.stroke.stroke.to(...end)
+    ed.doc.commit(ed.stroke.edit)
+    ed.stroke = null
+  }
+  if (ed.pointerTool || ed.grab || ed.marquee || ed.lasso || ed.patchDrag) dropGesture(ed)
+}
+
 function local(ed: EditorState, e: PointerEvent | WheelEvent | MouseEvent): [number, number] {
   const r = ed.canvas!.getBoundingClientRect()
   return [e.clientX - r.left, e.clientY - r.top]

@@ -177,7 +177,7 @@ export async function mountEditor(
     const ctx = props.editor?.context()
     if (ctx?.busy) return
     if (ctx) {
-      ctx.busy = true
+      ctx.hold('export-frames')
       ctx.notice(ctx.t('exportingFrames'))
     }
     try {
@@ -196,7 +196,7 @@ export async function mountEditor(
       })
     } finally {
       if (ctx) {
-        ctx.busy = false
+        ctx.release('export-frames')
         ctx.notice('')
       }
     }
@@ -241,7 +241,8 @@ export async function mountEditor(
         undo: () => (props.editor ? props.editor.undo() : doc.undo()),
         busy: (on) => {
           const ctx = props.editor?.context()
-          if (ctx) ctx.busy = on
+          if (on) ctx?.hold('agent')
+          else ctx?.release('agent')
         },
         name: (key) => text(strings, uiLang(props.lang), key),
         lang: () => props.lang,

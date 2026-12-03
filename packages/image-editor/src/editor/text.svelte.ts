@@ -27,5 +27,12 @@ export async function commitText(ed: EditorState) {
   const layer = ed.textLayer
   dropText(ed)
   if (!current || !current.value.trim()) return
-  await (await open()).commitBox(ed, $state.snapshot(current), $state.snapshot(ed.textBox), layer)
+  // the edit is under way until its step is in (`textCommits`): a job waiting for the layer
+  // (Smart Upscale & Enhance) sees it and finds the layer changed after it
+  ed.textCommits++
+  try {
+    await (await open()).commitBox(ed, $state.snapshot(current), $state.snapshot(ed.textBox), layer)
+  } finally {
+    ed.textCommits--
+  }
 }

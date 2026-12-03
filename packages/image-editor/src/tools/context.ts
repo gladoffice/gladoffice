@@ -98,11 +98,15 @@ export interface ToolContext {
   readonly brush: BrushOptions
   /** bumps on every change of the document (read it in a component to follow the history) */
   readonly version: number
-  /** true while a long job runs; the canvas takes no input then */
-  busy: boolean
+  /** true while anyone holds the editor busy (`hold`): the canvas and every edit wait */
+  readonly busy: boolean
+  /** `owner` (the long job's name) holds the editor busy until `release(owner)` */
+  hold(owner: string): void
+  /** ends `owner`'s hold only: another owner's hold goes on */
+  release(owner: string): void
   /**
-   * makes the long job just started (`busy`) one that the notice's Cancel and Escape stop:
-   * the signal aborts then; it ends when `busy` turns false
+   * makes the long job just started (`hold`) one that the notice's Cancel and Escape stop:
+   * the signal aborts then; it ends with the last release
    */
   cancellable(): AbortSignal
   /** a share (0–1) as a percentage in the UI language's number format */

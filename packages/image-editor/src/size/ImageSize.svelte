@@ -16,20 +16,25 @@
   let height = $state(start.height)
   let percent = $state(100)
   let keep = $state(true)
+  /** with Keep proportions, the factor of the side last typed (the other is rounded from it) */
+  let factor = 1
 
   const side = (n: number) => Math.min(MAX_SIDE, Math.max(1, Math.round(Number(n) || 1)))
   function setWidth(value: number) {
     width = side(value)
-    percent = Math.round((width / start.width) * 1000) / 10
+    factor = width / start.width
+    percent = Math.round(factor * 1000) / 10
     if (keep) height = side((width * start.height) / start.width)
   }
   function setHeight(value: number) {
     height = side(value)
-    percent = Math.round((height / start.height) * 1000) / 10
+    factor = height / start.height
+    percent = Math.round(factor * 1000) / 10
     if (keep) width = side((height * start.width) / start.height)
   }
   function setPercent(value: number) {
     percent = Math.max(0.1, Number(value) || 100)
+    factor = percent / 100
     width = side((start.width * percent) / 100)
     height = side((start.height * percent) / 100)
   }
@@ -41,7 +46,10 @@
   }
 
   export function ok() {
-    imageSize(ctx.doc, width, height)
+    // the factor only while both sides are still the ones it gives (Keep proportions turned
+    // off, two sides typed and turned on again: not a uniform resize)
+    const uniform = side(start.width * factor) === width && side(start.height * factor) === height
+    imageSize(ctx.doc, width, height, uniform ? factor : undefined)
   }
   export function cancel() {}
 

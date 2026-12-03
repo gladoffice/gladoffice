@@ -200,6 +200,12 @@ function context(doc: PictureDoc, size = 4): ToolContext {
     colors: { foreground: '#000000', background: '#ffffff' },
     brush: { size, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     busy: false,
+    hold(this: { busy: boolean }) {
+      this.busy = true
+    },
+    release(this: { busy: boolean }) {
+      this.busy = false
+    },
     select: (m: Uint8Array, mode: SelectMode) => {
       const next = combine(doc.selection, m, mode)
       doc.selection = bounds(next, doc.width, doc.height) ? next : null

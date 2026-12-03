@@ -32,7 +32,7 @@ function hasPixels(ctx: ToolContext): boolean {
  * stop the run with no step recorded.
  */
 async function runOnLayer(ctx: ToolContext, def: FilterDef, values: FilterValues, session: Session): Promise<void> {
-  ctx.busy = true
+  ctx.hold('filter')
   const signal = ctx.cancellable()
   const say = (share: number) =>
     ctx.notice(lateText(ctx.lang ?? 'en', 'applyingFilter', { percent: ctx.percent(share) }))
@@ -47,7 +47,7 @@ async function runOnLayer(ctx: ToolContext, def: FilterDef, values: FilterValues
     session.cancel()
   } finally {
     ctx.notice('')
-    ctx.busy = false
+    ctx.release('filter')
   }
 }
 

@@ -62,8 +62,8 @@ export function resizeUniform(
   height: number,
   pixels: (p: Pixels) => Pixels,
   label: Key,
+  k = width / doc.width,
 ): void {
-  const k = width / doc.width
   const sources = doc.layers.flatMap((layer) =>
     layer.text || layer.shape ? [{ layer, text: layer.text, shape: layer.shape }] : [],
   )
@@ -110,12 +110,14 @@ export function resizeUniform(
 
 /**
  * every layer and mask of `doc` resized to `width` × `height`, as one undo step; with the
- * proportions kept (the same factor, to the pixel), text and shape layers keep their sources
+ * proportions kept, text and shape layers keep their sources, scaled by `k`: the factor of the
+ * side the person gave (Keep proportions: the side typed, the other one rounded from it).
+ * Without `k`, the proportions are kept when the height is the width's, rounded.
  */
-export function imageSize(doc: PictureDoc, width: number, height: number): void {
+export function imageSize(doc: PictureDoc, width: number, height: number, k?: number): void {
   if (width === doc.width && height === doc.height) return
   const resize = (p: Pixels) => resizePixels(p, width, height)
-  if (Math.round((doc.height * width) / doc.width) === height)
-    resizeUniform(doc, width, height, resize, 'imageSize')
+  if (k !== undefined || Math.round((doc.height * width) / doc.width) === height)
+    resizeUniform(doc, width, height, resize, 'imageSize', k)
   else doc.resize(width, height, resize, 'imageSize')
 }

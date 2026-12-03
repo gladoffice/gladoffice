@@ -30,7 +30,9 @@
   }
 </script>
 
-<aside class="pe-layers" class:pe-sheet-open={ed.layersOpen} aria-label={ed.t('layers')} {id}>
+<!-- while a long action runs (an agent's, a fill, Smart Upscale & Enhance's dialog), nothing here
+     changes the document: the column takes no input -->
+<aside class="pe-layers" class:pe-sheet-open={ed.layersOpen} aria-label={ed.t('layers')} inert={ed.busy} {id}>
   <h3>{ed.t('layers')}</h3>
   <!-- the header row, as in Photoshop: the blend mode (named, not labelled) and the opacity -->
   <div class="pe-layers-head" data-pe-layers-head>

@@ -39,6 +39,14 @@ export interface KeyRow {
   passive?: boolean
 }
 
+/**
+ * whether the row changes the document (a layer's opacity under Move, a fill, a selection, a
+ * step), so it waits while the editor is busy; only choosing a tool, the brush's size and
+ * hardness, the colours and the view leave it as it is
+ */
+export const changesDocument = (row: KeyRow) =>
+  row.section !== 'view' && !/^(tool:|toolNext$|brushSize$|hardness$|swapColors$|resetColors$)/.test(row.id)
+
 const ARROWS = ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown']
 
 /** the editor's own keys, after the tools' letters */
