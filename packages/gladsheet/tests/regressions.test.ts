@@ -213,6 +213,40 @@ describe('regressions', () => {
     expect(sheet).toMatch(/<x:c r="A1" t="inlineStr"><x:is><x:r><x:rPr><x:b\/>/)
   })
 
+  it('an inline string keeps its namespace when the table used its prefix for another', () => {
+    // the sheet names SpreadsheetML x, the table names a vendor namespace x: the copied
+    // declaration must not land on <x:is> and rebind it (retro-hardening review r5)
+    const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+    const z = unzipSync(xlsxOf({ sheets: [{ name: 'S', cells: { A1: 1 } }] }))
+    z['xl/worksheets/sheet1.xml'] = strToU8(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${MAIN}" xmlns:x="${MAIN}"><x:sheetData><x:row r="1"><x:c r="A1" t="s"><x:v>0</x:v></x:c></x:row></x:sheetData></worksheet>`,
+    )
+    z['xl/sharedStrings.xml'] = strToU8(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><sst xmlns="${MAIN}" xmlns:x="urn:example:vendor" count="1" uniqueCount="1"><si><r x:tag="1"><t>Hello</t></r></si></sst>`,
+    )
+    z['xl/_rels/workbook.xml.rels'] = strToU8(
+      strFromU8(z['xl/_rels/workbook.xml.rels']!).replace(
+        '</Relationships>',
+        '<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>',
+      ),
+    )
+    z['[Content_Types].xml'] = strToU8(
+      strFromU8(z['[Content_Types].xml']!).replace(
+        '</Types>',
+        '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>',
+      ),
+    )
+    const back = unzipSync(gladsheetToXlsx(xlsxToGladsheet(zipSync(z))))
+    const sheet = strFromU8(back['xl/worksheets/sheet1.xml']!)
+    const is = /<x:is\b[^>]*>[\s\S]*?<\/x:is>/.exec(sheet)?.[0] ?? ''
+    expect(is).toContain('Hello')
+    // no element in the inline string rebinds x; the vendor attribute keeps its namespace
+    expect(is).not.toMatch(/xmlns:x=/)
+    const vendor = /xmlns:(\w+)="urn:example:vendor"/.exec(is)?.[1]
+    expect(vendor).toBeDefined()
+    expect(is).toContain(`${vendor}:tag="1"`)
+  })
+
   const MAIN_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
   it.each([
     [
