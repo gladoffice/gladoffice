@@ -6,8 +6,14 @@
  */
 import type { StereoBuffer } from '@gladoffice/music-core'
 import { resampleStereo } from '@gladoffice/audio-core/encoders/resample-stereo'
-// the bitrate the bundled encoder is registered at, so it takes exactly this export's AAC
-import { AAC_BITRATE } from '@gladoffice/audio-core/encoders/aac-choice'
+
+/**
+ * the bitrate the bundled encoder is registered at (`AAC_BITRATE` of
+ * `@gladoffice/audio-core/encoders/aac-choice`, not imported so that module stays out of
+ * Music's first open; `audio-m4a-fallback.test.ts` writes through the encoder registered at
+ * that bitrate, so it fails if the two differ)
+ */
+const AAC_BITRATE = 192000
 
 /** AAC takes the synthesizer's rate when it is one of these; others resample to 48 kHz */
 const AAC_RATES = [44100, 48000]

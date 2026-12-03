@@ -157,6 +157,7 @@ describe('offline plan', () => {
       // the Workers' own copies are emitted assets, as is the encoder's Worker and binary
       'assets/aac-fallback-b2.js': asset('assets/aac-fallback-b2.js'),
       'assets/aac-worker-c3.js': asset('assets/aac-worker-c3.js'),
+      'assets/fdk-aac-f6.js': asset('assets/fdk-aac-f6.js'),
       'assets/fdk_aac-d4.wasm': asset('assets/fdk_aac-d4.wasm'),
       'assets/worker-e5.js': asset('assets/worker-e5.js'),
     }
@@ -165,6 +166,7 @@ describe('offline plan', () => {
       'assets/aac-fallback-a1.js',
       'assets/aac-fallback-b2.js',
       'assets/aac-worker-c3.js',
+      'assets/fdk-aac-f6.js',
       'assets/fdk_aac-d4.wasm',
       'assets/mediabunny.js',
     ])
@@ -182,6 +184,7 @@ describe('offline plan', () => {
       'assets/aac-fallback-a1.js',
       'assets/aac-fallback-b2.js',
       'assets/aac-worker-c3.js',
+      'assets/fdk-aac-f6.js',
       'assets/fdk_aac-d4.wasm',
     ])
   })

@@ -108,7 +108,9 @@ export function aacCode(bundle: OutputBundle): string[] {
       chunksFor(bundle, entry.fileName, files)
     else if (
       entry.type === 'asset' &&
-      /(?:^|\/)(?:aac-fallback|aac-worker|fdk_aac)-[^/]+\.(?:m?js|wasm)$/.test(entry.fileName)
+      /(?:^|\/)(?:aac-fallback|aac-worker|fdk-aac|fdk_aac)-[^/]+\.(?:m?js|wasm)$/.test(
+        entry.fileName,
+      )
     )
       files.add(entry.fileName)
   return [...files].sort()
