@@ -450,8 +450,12 @@ export async function mountInPage(
         const file = captures.savedFile(message)
         if (file) handle?.saved?.(file)
       }
-      // an item a library chose for this tab (docs/spec/libraries.md, 5)
-      else if (message.type === 'library-insert') void handle?.insertLibraryItem?.(message.item)
+      // an item a library chose for this tab (docs/spec/libraries.md, 5); a read-only tab
+      // (its file edited in another window) refuses it
+      else if (message.type === 'library-insert') {
+        if (!tab.openElsewhere && !tab.readOnly && !container.inert)
+          void handle?.insertLibraryItem?.(message.item)
+      }
       else if (message.type === 'rename') handle?.rename?.(message.name)
       else if (message.type === 'compare') handle?.compareWith?.(message.file)
       else if (message.type === 'document-properties') handle?.documentProperties?.()

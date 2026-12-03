@@ -285,6 +285,25 @@ it('an editor opens a library to insert, and the chosen item reaches its handle 
   expect(inserted).toEqual([{ library: 'sounds', sound: 'pop', name: 'Pop' }])
 })
 
+it('a read-only tab refuses library items (libraries.md, 3)', async () => {
+  // its file is edited in another window (shell.md, Same file in several windows)
+  const photo = workspace.createTab('image')
+  const inserted: unknown[] = []
+  await workspace.mountInPage(photo, document.createElement('div'), async () => ({
+    mountEditor: async (): Promise<EditorHandle> => ({
+      save: async () => csv,
+      dispose: vi.fn(),
+      insertLibraryItem: (item) => void inserted.push(item),
+    }),
+  }))
+  const { receives } = await import('../src/lib/libraries.svelte')
+  expect(receives('pictures', photo)).toBe(true)
+  photo.openElsewhere = true
+  expect(receives('pictures', photo)).toBe(false)
+  photo.send({ type: 'library-insert', item: { library: 'sounds', sound: 'pop', name: 'Pop' } })
+  expect(inserted).toEqual([])
+})
+
 it('the File menu offers Open folder… only in the desktop app', async () => {
   // docs/spec/shell.md, New and Open with › Open folder…; gladdoc.md, Folder form
   const tab = workspace.createTab('code', csv)

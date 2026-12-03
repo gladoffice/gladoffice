@@ -171,6 +171,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   files = createEditorFileBridge({ kind: message.kind, send })
   let currentTheme = message.theme
   let currentLang: Lang = isLang(message.lang) ? message.lang : 'en'
+  /** the shell said the file is edited in another window: library items are refused */
+  let readOnly = false
   applyDocumentLanguage(currentLang)
   setTheme(currentTheme)
   const agentEndpoint = createEditorAgentEndpoint({
@@ -289,8 +291,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       // Version history's Compare with current (docs/spec/version-history.md)
       handle?.compareWith?.(data.file)
     } else if (data.type === 'library-insert') {
-      // an item an insert-mode library chose for this tab (libraries.md, 5)
-      void handle?.insertLibraryItem?.(data.item)
+      // an item an insert-mode library chose for this tab (libraries.md, 5); refused while the
+      // tab is read-only (its file edited in another window)
+      if (!readOnly) void handle?.insertLibraryItem?.(data.item)
     } else if (data.type === 'theme') {
       currentTheme = data.theme
       setTheme(currentTheme)
@@ -299,6 +302,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         new CustomEvent('gladoffice-theme-changed', { detail: { theme: data.theme } }),
       )
     } else if (data.type === 'read-only') {
+      readOnly = data.readOnly
       // an editor with no read-only state of its own takes no input at all (shell.md)
       if (handle?.setReadOnly) handle.setReadOnly(data.readOnly)
       else document.body.inert = data.readOnly
