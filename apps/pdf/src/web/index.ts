@@ -300,9 +300,11 @@ export async function mountEditor(
       if (disposed || (item.library !== 'pictures' && item.library !== 'svg-assets')) return;
       const { file } = item;
       const { editActions } = await import('@/app/editor/edit-actions');
-      await editActions().insertImageFile(
+      // the edit session starts first (a PDF on its Home ribbon); never dropped in silence
+      const placed = await editActions().insertLibraryImage(
         new File([file.bytes.slice()], file.name, { type: file.mimeType }),
       );
+      if (!placed && !disposed) showToast(t('dialogs.error.unexpected'), 'error');
     },
     async save(options) {
       const before = documentStore.getState();

@@ -420,6 +420,26 @@ describe('PDF Edit tab › Insert and Replace picture', () => {
     expect(picking.pickImageFile).not.toHaveBeenCalled();
   });
 
+  it('a library picture for a PDF outside edit mode enters the edit session first', async () => {
+    // a PDF left on its Home ribbon: no edit session yet (pdf-image-tools.md, Insert image)
+    await documentStore
+      .getState()
+      .openBytes({ name: 'objects.pdf', bytes: await makeFixture('blank') });
+    expect(editorStore.document).toBeNull();
+    picking.decodeImageForEmbed.mockResolvedValue({
+      decoded: { width: 2, height: 1, rgba: new Uint8Array([0, 0, 255, 255, 0, 0, 255, 255]) },
+    });
+    const placed = await editActions().insertLibraryImage(
+      new File(['<svg/>'], 'Star.svg', { type: 'image/svg+xml' }),
+    );
+    expect(placed).toBe(true);
+    expect(viewStore.getState().tool).toBe('edit');
+    expect(images()).toHaveLength(1);
+    // no document at all: nothing placed, and the caller says so
+    documentStore.getState().close();
+    expect(await editActions().insertLibraryImage(new File([''], 'x.png'))).toBe(false);
+  });
+
   it('Replace swaps the selected picture in place, saved and undoable', async () => {
     await openDoc(
       await bytesWith(

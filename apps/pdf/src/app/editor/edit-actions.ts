@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { editorStore } from '@/app/editor/editorSession';
+import { editorStore, enterEditMode } from '@/app/editor/editorSession';
+import { documentStore } from '@/app/stores/documentStore';
 import { AlignParagraphLinesCommand } from '@/engine/text/commands/AlignParagraphLinesCommand';
 import { MergeRunsCommand } from '@/engine/text/commands/MergeRunsCommand';
 import { UngroupParagraphCommand } from '@/engine/text/commands/UngroupParagraphCommand';
@@ -97,6 +98,26 @@ export function editActions() {
     if (cmd.insertedImageId) editorStore.selection.selectImage(cmd.insertedImageId);
   };
 
+  /**
+   * A library picture or SVG asset for this PDF (pdf-image-tools.md, Insert image): once the
+   * document has loaded, the edit session is entered (as the Edit tab does) and the image goes
+   * in as an upload. False when no edit session could start: the caller says so.
+   */
+  const insertLibraryImage = async (file: File): Promise<boolean> => {
+    if (documentStore.getState().loading)
+      await new Promise<void>((done) => {
+        const stop = documentStore.subscribe((state) => {
+          if (state.loading) return;
+          stop();
+          done();
+        });
+      });
+    if (!editorStore.document) await enterEditMode();
+    if (!editorStore.document) return false;
+    await insertImageFile(file);
+    return true;
+  };
+
   const extractSelectedImage = async () => {
     await exportSelectedImage();
   };
@@ -116,6 +137,7 @@ export function editActions() {
     ungroupParagraph,
     insertImage,
     insertImageFile,
+    insertLibraryImage,
     extractSelectedImage,
     replaceSelectedImage,
   };
