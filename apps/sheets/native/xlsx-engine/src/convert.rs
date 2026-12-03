@@ -207,8 +207,13 @@ fn sheet_cells<R: Read + Seek>(workbook: &mut Sheets<R>, name: &str) -> Result<S
     }
     match workbook {
         Sheets::Xlsx(book) => {
-            // a chart sheet has no cells: an empty sheet, as calamine's range gives it
-            if let Err(calamine::XlsxError::NotAWorksheet(_)) = book.worksheet_cells_reader(name) {
+            // a sheet the workbook names a chart sheet has no cells: an empty sheet, as
+            // calamine's range gives it; any other unreadable sheet stays an error
+            let chart = book
+                .sheets_metadata()
+                .iter()
+                .any(|s| s.name == name && s.typ == calamine::SheetType::ChartSheet);
+            if chart {
                 return Ok((Vec::new(), Vec::new()));
             }
             streamed!(book)
@@ -673,6 +678,16 @@ mod tests {
         assert!(data.contains(r#"<c r="A1"><v>7</v></c>"#), "{data}");
         let chart = read_entry(&target, "xl/worksheets/sheet2.xml");
         assert!(chart.contains("<sheetData></sheetData>"), "{chart}");
+    }
+
+    /// Only a sheet the workbook names a chart sheet is empty: a damaged worksheet (no
+    /// sheetData) is still an error, never a blank tab.
+    #[test]
+    fn a_worksheet_without_sheet_data_is_an_error_not_an_empty_sheet() {
+        let result = convert_to_xlsx_bytes(&xlsx_fixture(
+            r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr/></worksheet>"#,
+        ));
+        assert!(result.is_err());
     }
 
     fn xlsx_book(sheet: &str, chart_sheet: bool) -> Vec<u8> {
