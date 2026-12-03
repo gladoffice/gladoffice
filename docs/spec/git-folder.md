@@ -69,7 +69,8 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   one found walking up (an empty `drafts/.git` below a linked one is skipped by git).
 - **Names git cannot hold as they are.** The walk of the document on disk skips a name that
   is not UTF-8, as the folder save keeps it as `other` and never reads it: it is never
-  committed under a lossy name, nor merged with a file of that spelling.
+  committed under a lossy name, nor merged with a file of that spelling; its index entry is
+  left as it is, staged contents included (`a_staged_name_that_is_not_utf8_keeps_its_index_entry`).
 - **Then** the document on disk is committed **as it is**: turning on writes nothing to the
   document, so the first version is exactly what the disk holds and unsaved changes stay in
   the tab for the user's own next save.
@@ -173,8 +174,10 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   does a close right after an outside agent's `live save`, which holds the close the same way
   until its version is queued (from before the tab is marked saved, in the control host's
   own path: `an outside agent's save marks the tab saved only inside the close hold`), and
-  cancels only the pending version of the edits its bytes cover, never a later edit's
-  (`an outside save leaves a later edit's pending version`). A
+  cancels only the pending version of the edits its bytes cover, never a later edit's: each
+  pending version keeps the tab revision of its last edit, and a save cancels it only when it
+  captured that revision or a later one (`an outside save leaves a later edit's pending
+version`; `an edit between the capture and the mark keeps its own version`). A
   page that never answers is closed by the app after 12 s; a reloaded page arms the guard
   again.
 - **The author** is git's `user.name` and `user.email` when the repository's or the user's
@@ -473,6 +476,7 @@ Native, on real repositories in temporary folders (`cargo test`; `git_folder.rs`
 - `a_copy_whose_git_is_a_link_above_an_empty_git_folder_makes_no_version`
 - `a_tracked_dot_entry_below_a_new_file_leaves_the_index`
 - `a_name_that_is_not_utf8_is_never_committed`
+- `a_staged_name_that_is_not_utf8_keeps_its_index_entry`
 
 Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 
@@ -489,6 +493,7 @@ Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 - `an outside agent's own save is committed as the bytes it wrote`
 - `closing right after an outside agent's save waits for its version`
 - `an outside save leaves a later edit's pending version`
+- `an edit between the capture and the mark keeps its own version`
 - `an outside agent's save marks the tab saved only inside the close hold`
   (`apps/web/tests/control-host-outside-save.test.ts`)
 - `an AI save outside a git folder writes nothing`

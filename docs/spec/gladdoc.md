@@ -217,14 +217,16 @@ Shared by `.gladdoc` and `.glad` (any ZIP whose first entry is a stored `mimetyp
     the folder picked for Save As is listed without one, as it is the user's folder, not a
     package (`a save as into a folder of many files lists it without the package limit`).
   - **`max`**: a read is refused past it on the file as opened, never on a size listed
-    earlier (the desktop app's `read_file` reads at most `max + 1` bytes:
-    `a_read_past_its_limit_is_refused_on_the_opened_file`; a browser checks the opened
+    earlier (the desktop app's `read_file` opens without waiting (`O_NONBLOCK` on Unix), reads
+    only a regular file and at most `max + 1` bytes:
+    `a_read_past_its_limit_is_refused_on_the_opened_file`;
+    `a_pipe_put_where_a_file_was_is_refused_without_waiting`; a browser checks the opened
     `File`).
-  - **`remove(name)` is never recursive** (retro review round 3, 2026-12-03): a file, or a
-    folder only when it is empty; a folder that is not empty is left as it is, without an
-    error (`a_folder_that_is_not_empty_is_left_by_remove_path`).
-  - **`rename?(from, to)`** (desktop only): a file renamed within the same folder, refused
-    when `to` exists; the save keeps a backup with it when the folder has it.
+  - **`remove(name, kind)` is never recursive** (retro review rounds 3 and 4, 2026-12-03):
+    the entry is looked at again when it is removed, and removed only when it is still of
+    `kind`: a regular file (never a link), or a folder only when it is empty; anything else is
+    left as it is, without an error (`a_folder_that_is_not_empty_is_left_by_remove_path`;
+    `an_entry_that_changed_kind_is_left_by_remove_path`). Nothing is ever renamed or moved.
 - `readPackageFolder(dir): Promise<Map<string, Uint8Array>>`: every file below the folder by
   its `/` path, dot-files and dot-folders skipped, within the limits the ZIP form is read
   within (20,000 files, 1 GiB a file, 2 GiB in all): each file's size comes from the
@@ -237,26 +239,44 @@ its files are read`). Folders and `other` entries count toward the 20,000 too (a
   open and in Save As (`a folder whose mimetype file is huge is not a package and is never
 read`).
 - `writePackageFolder(dir, files, lineEnds?): Promise<{ written: string[]; removed: string[] }>`:
-  **plan, then write**, under one **ownership** rule (retro review rounds 2 and 3,
-  2026-12-03; the rule the `.gladaudio` folder save follows too). A save that is refused has
-  written and removed nothing.
-  - **Ownership.** GladOffice may write any entry of the package, but removes only what it
-    owns: the files the save's own listing found as the package (the regular files the reader
-    reads: never a dot-entry, an `other`, or anything in a dot-folder), each by itself, and a
-    folder only when it is left empty. What appears after the listing is not owned and is
-    never removed (`a folder that gained an entry after the listing is left, not removed`;
-    `a folder the document no longer uses keeps a subfolder that holds only dot-files`).
-  - **Letter case.** Every name the plan compares (the destination, the entries, writes
-    against removals) is compared case-folded, on every system: two entries that differ only
-    in case are refused (`entries that differ only in letter case are refused`), and a
-    case-only rename is one write and no removal, unless the folder still lists the old
-    spelling beside the new one after the write (a case-sensitive volume), which is then
-    removed (`a case-only rename keeps the file on every volume`). Save As into a folder whose
-    case-folded name is taken by a folder that is neither empty nor such a package is refused
-    (`save as never writes into a folder that differs only in letter case`).
+  **plan, then write**, under one **ownership** rule (retro review rounds 2 to 4,
+  2026-12-03; the rule the `.gladaudio` folder save and the CLI's folder writer follow too).
+  A save that is refused has written and removed nothing, and nothing is ever moved: a save
+  the plan cannot make by writing files in place is refused with "save under another name".
+  - **Ownership.** GladOffice may write the entries of the package, but removes only what
+    the **previous manifest** lists: the folder's own `mimetype` must name the package being
+    saved and its manifest must read; the entries it names (`ownedBy`: `mimetype`, the
+    manifest, and the entries that package's reader reads, docs/format) are owned. Without
+    such a manifest nothing is owned and nothing is removed (`a folder without a manifest of
+this package keeps every file`). The entries each reader reads (the same rules its checker
+    warns `unknown-entry` by): `.gladdoc`, `document.json`, `rels.txt`,
+    `raw/<16 hex>.xml`, everything below `parts/` and `media/`, and each part `document.json`
+    names (its `file`, the `.gdt` files of its `dir`, the `.xml` files of its `entities`);
+    `.gladsheet`, `workbook.json`, `names.txt`, `media.txt`, `sheets/*.gst`, `styles/*.txt`,
+    `cache/*.tsv` and everything below `marks/`, `parts/` and `media/`; `.glad`, `kind`,
+    `document.json`, `pages/*.json` and `media/<16 hex>.<ext>`. A file no previous manifest lists is never removed and
+    never written over (`a file the previous manifest does not list is kept, and never written
+over`). Removals happen only after every write has succeeded, each owned file by itself,
+    looked at again as it goes (`remove(name, 'file')`), and then the folders that held them
+    when they are left empty (`remove(name, 'directory')`): what appears after the listing is
+    never removed (`a folder that gained an entry after the listing is left, not removed`).
+  - **Names.** Every name the plan compares is folded the same way, on every system, in the
+    platform and the CLI: Unicode NFC, then lower case. Refused before anything is written:
+    two entries whose folded names are equal (`entries that differ only in letter case are
+refused`); an entry whose folded name equals an existing name spelled differently (a change
+    of letter case or of Unicode form, of a file or a folder: `a change of letter case or
+Unicode form of an existing name is refused`); a file where a folder now goes or a folder
+    where a file now goes (`a file that becomes a folder, or a folder that becomes a file, is
+refused`); two existing names in one folder that fold to the same name.
+  - **Save As.** The folder of the name given is the one spelled exactly so; without one, the
+    one folded match; several folded matches and no exact one are refused (`save as never
+writes into a folder that differs only in letter case`; `save as picks the folder spelled
+exactly`). A folder it makes is listed again before the save: one that is not empty and not
+    such a package (a sync client made it meanwhile) is refused.
   - **Plan.** The destination is listed once, every folder within the package limits
     (dot-entries counted, kept and not entered). The entry set is checked: every name (no
-    empty, `.`, `..` or dot-name part, no `\`, each part at most 255 UTF-8 bytes and the path
+    empty, `.`, `..` or dot-name part, no `\` or `:` (a Windows drive or stream), each part at
+    most 255 UTF-8 bytes and the path
     at most 1,024: `an entry name that leaves the folder or names a dot-file is refused before
 anything is written`), and no name both a file and a folder of others (`entries where one
 is a file and a folder at once are refused`). The folder as it will be must open again:
@@ -268,13 +288,7 @@ is a file and a folder at once are refused`). The folder as it will be must open
 written`).
   - **Write.** The new and changed files in order, `mimetype` first and the manifest last
     (`document.json`, `workbook.json`), then the removals (`the manifest is written after every
-file and before any removal`). An owned file where a folder now goes is first renamed to a
-    backup beside it (`.<name>.gladoffice-backup`), which is removed only once every write has
-    succeeded and put back if one fails (`a file that becomes a folder is put back when the
-save fails`). The desktop app renames it natively within its folder (`rename_entry`, never
-    over an existing entry: `a_file_is_renamed_within_its_folder_and_never_over_another`), so
-    the file is never read (`a file kept as a backup by rename is never read`); a browser,
-    which has no rename for a folder's file, copies it to the backup and removes it. A file is compared with what is there only when the sizes are the same, and
+file and before any removal`). A file is compared with what is there only when the sizes are the same, and
     read no further than that size; otherwise it is written unread (`a huge file the save
 replaces is never read`).
   - **Line ends** (2026-11-25; retro review round 3): a text entry (`.gdt`, `.gst`, `.json`,
@@ -282,7 +296,9 @@ replaces is never read`).
     folder was read (opened or last saved): `lineEnds`, the CRLF entries the platform recorded
     for the folder's handle, never found by reading the old file again (`a text file given
 CRLF line ends by a checkout is left as it is, and one that changes keeps them`; `a shorter
-text file keeps the CRLF line ends it was opened with`). A folder whose read was not recorded
+text file keeps the CRLF line ends it was opened with`). The CRLF form is made in one buffer
+    of its final size, checked against the limits before it is made, and a file already CRLF
+    is kept as it is (`a CRLF entry over the limit is refused before it is made`). A folder whose read was not recorded
     (a handle restored after a restart) has its text entries read again, within the file
     limit. The CLI's folder writer compares with the old file (`keepLineEnds`).
 - `packPackage(files)` / `unpackPackage(bytes)`: the ZIP form of the entries
