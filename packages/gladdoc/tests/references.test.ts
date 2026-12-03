@@ -104,6 +104,40 @@ describe('the references of a .gladdoc', () => {
     expect(images(back)).toHaveLength(pictures.length)
   })
 
+  it('a footnote that rebinds r: to relationships owns its picture', () => {
+    const RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    const source = unzipSync(fixture('06-images-inline.docx'))
+    const main = strFromU8(source['word/document.xml']!)
+    const run = /<w:r><w:drawing>[\s\S]*?<\/w:drawing><\/w:r>/.exec(main)![0]
+    const picture = run.replace(/r:embed="[^"]*"/, 'r:embed="rId99"')
+    source['word/document.xml'] = strToU8(
+      main.replace('</w:p>', '<w:r><w:footnoteReference w:id="1"/></w:r></w:p>'),
+    )
+    source['word/footnotes.xml'] = strToU8(
+      strFromU8(source['word/footnotes.xml']!)
+        .replace(`xmlns:r="${RNS}"`, 'xmlns:r="urn:example:vendor"')
+        .replace(
+          '</w:footnotes>',
+          `<w:footnote w:id="1" xmlns:r="${RNS}"><w:p>${picture}</w:p></w:footnote></w:footnotes>`,
+        ),
+    )
+    source['word/_rels/footnotes.xml.rels'] = strToU8(
+      '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        `<Relationship Id="rId99" Type="${RNS}/image" Target="media/foot.png"/></Relationships>`,
+    )
+    const png = Object.keys(source).find((p) => /^word\/media\/.+\.png$/.test(p))!
+    source['word/media/foot.png'] = new Uint8Array([...source[png]!, 0])
+    const entries = new Map(docxToGladdoc(zipSync(source)))
+    const media = [...entries.keys()].filter((path) => path.startsWith('media/'))
+    expect(media).toHaveLength(7)
+    const listed = gladdocListedEntries(entries)!
+    for (const path of media) expect(listed.has(path), path).toBe(true)
+    expect(errors(entries)).toEqual([])
+    const back = unzipSync(gladdocToDocx(entries))
+    const images = Object.keys(back).filter((p) => p.startsWith('word/media/') && !p.endsWith('/'))
+    expect(images).toHaveLength(7)
+  })
+
   it('a fragment whose r: is bound to another namespace names no medium', () => {
     const entries = saying('Logo ⟦x:0123456789abcdef⟧')
     entries.set(

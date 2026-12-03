@@ -155,6 +155,27 @@ describe("the shell's package formats", () => {
     for (const path of book.keys()) expect(opened.has(path), path).toBe(true)
   })
 
+  it('a page twin the design does not name never reaches its reader, in either listing order', async () => {
+    const design = unpackPackage(await gladFile())
+    const named = [...design.keys()].find((path) => /^pages\/[^/]+\.json$/.test(path))!
+    const stem = named.slice('pages/'.length, -'.json'.length)
+    const twin = `pages/${stem === stem.toUpperCase() ? stem.toLowerCase() : stem.toUpperCase()}.json`
+    expect(twin).not.toBe(named)
+    for (const twinFirst of [false, true]) {
+      const folder = new Folder()
+      await writePackageFolder(folder, design)
+      const pages = (await folder.directory('pages')) as Folder
+      const held = [...pages.entries]
+      pages.entries.clear()
+      const stray: [string, Uint8Array] = [twin.slice('pages/'.length), encoded('{"stray":true}')]
+      for (const entry of twinFirst ? [stray, ...held] : [...held, stray])
+        pages.entries.set(...entry)
+      const opened = await openPackageFolder(folder, FOLDER_KINDS)
+      expect(opened.has(named), `twin first: ${twinFirst}`).toBe(true)
+      expect(opened.has(twin)).toBe(false)
+    }
+  })
+
   it('two files the manifest both names, differing only in letter case, refuse the open', async () => {
     const folder = new Folder()
     await writePackageFolder(folder, docxToGladdoc(fixture('docs/01-styles-headings.docx')))

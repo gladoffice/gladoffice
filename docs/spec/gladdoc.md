@@ -369,9 +369,11 @@ the table a save writes over nothing and removes nothing`). What a `.gladdoc`'s 
     block's `x`, a run's `x`, an `⟦x:…⟧` atom) and the media its relationships name (a symbolic
     internal relationship attribute, `@image:media/…`, of an xml part, an entity or a raw
     fragment, and a `rels.txt` line; only an attribute whose prefix resolves, in scope, to the
-    relationships namespace, whatever the prefix: a raw fragment in its part's root
-    declarations over Word's own prefixes, as the decoder splices it, an entity in its xml
-    part's root (`walkRels`); never a picture's `descr`, `title` or other text: `a picture
+    relationships namespace, whatever the prefix: a raw fragment in the declarations in effect
+    where its block names it (its part's root, then a comment, footnote or endnote block's own,
+    `containerAttrs`, the decoder's) over Word's own prefixes, as the decoder splices it, an
+    entity in its xml part's root (`walkRels`; `a footnote that rebinds r: to relationships owns
+its picture`); never a picture's `descr`, `title` or other text: `a picture
 description that looks like a reference names no medium`; `a raw fragment names media only
 through its relationship attributes`; `pictures under another relationships prefix are owned,
 checked and exported`; `a fragment whose r: is bound to another namespace names no medium`).
@@ -449,7 +451,11 @@ letter case never fail its open or save`). Such a name never hides a file the ma
     the volume lists first (`a name that differs only in letter case never hides a file the
 manifest names`); two the manifest both names refuse the open (`two files the manifest both
 names, differing only in letter case, refuse the open`; the CLI's `two files the manifest both
-names that differ only in letter case refuse the read`).
+names that differ only in letter case refuse the read`). The reader is given one spelling of
+    each such pair, the other only kept on disk (`a page twin the design does not name never
+reaches its reader, in either listing order`). A save counts the set-aside names and everything
+    below them as the open lists them, so it never leaves a folder its open refuses (`a save
+never leaves the folder over what its open lists, a set-aside twin counted`).
   - **Save As.** The folder of the name given is the one spelled exactly so; without one, the
     one folded match; several folded matches and no exact one are refused (`save as never
 writes into a folder that differs only in letter case`; `save as picks the folder spelled
@@ -523,8 +529,11 @@ package folder never fails apply, info or check`; `an unreadable or oversized fi
 not read`). The CLI lists a folder to at most 100,000 files and folders, a bound against a
     folder that never ends; only the package's own files and their folders count against its
     entry limit (`files beside the package never count against its entry limit`), and a save
-    never leaves the folder over that bound (`a save never leaves the folder over what a listing
-walks`). Every path counts a package's entries one way, its files and the folders that hold
+    never leaves the folder over that bound, counted on the folder as it will be (`finalListing`:
+    the listing less the removed files and the folders they leave empty, plus the written files
+    and their new folders; `a save never leaves the folder over what a listing walks`; `a save
+that leaves the folder exactly at what a listing walks is made, emptied folders taken off`).
+    Every path counts a package's entries one way, its files and the folders that hold
     them (`entryCount`: `a previous package over its entry limit with its folders counted owns
 nothing: nothing removed`). A previous
     package whose own files are over its limits by their listed sizes owns nothing: a save

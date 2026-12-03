@@ -439,6 +439,34 @@ const moved = (path: string) =>
   })
 
 /**
+ * The folder's entries as a save leaves them, counted as a listing walks them (`walk`): the
+ * listing less the removed files and the folders they leave empty (as `pruneEmpty` takes them
+ * off: no entry left, no dot-file or link kept), plus the written files and their new folders.
+ */
+function finalListing(
+  listing: Listing,
+  removals: readonly string[],
+  added: Iterable<string>,
+): Set<string> {
+  const final = new Set(listing.kinds.keys())
+  for (const name of removals) final.delete(name)
+  for (const name of added) {
+    final.add(name)
+    addParents(name, final)
+  }
+  const parent = (path: string) => path.slice(0, Math.max(path.lastIndexOf('/'), 0))
+  const children = new Map<string, number>()
+  for (const path of final) children.set(parent(path), (children.get(parent(path)) ?? 0) + 1)
+  for (const name of removals)
+    for (let folder = parent(name); folder; folder = parent(folder)) {
+      if (!final.has(folder) || children.get(folder) || listing.keeps.has(folder)) break
+      final.delete(folder)
+      children.set(parent(folder), children.get(parent(folder))! - 1)
+    }
+  return final
+}
+
+/**
  * Make the folders `parts` below the real folder `base`, one at a time and never recursively:
  * each is looked at with lstat before it is made and after (a folder, not a link), and the
  * folder it was made in must still be where it was; a folder made through a parent that
@@ -638,12 +666,7 @@ export async function writePackageFolder(
       `the saved package would hold more than ${limits.maxParts} files and folders`,
     )
   // and the folder as the save leaves it, everything in it, still within what a listing walks
-  const visible = new Set(listing.kinds.keys())
-  for (const name of removals) visible.delete(name)
-  for (const name of sizes.keys()) {
-    visible.add(name)
-    addParents(name, visible)
-  }
+  const visible = finalListing(listing, removals, sizes.keys())
   const maxListed = limits.maxListed ?? LISTED_MAX
   if (visible.size > maxListed)
     throw notPackage(root, `the folder would hold more than ${maxListed} files and folders`)

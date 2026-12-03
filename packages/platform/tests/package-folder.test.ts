@@ -573,6 +573,32 @@ describe('package folders', () => {
     expect(dir.reads).not.toContain('locked.bin')
   })
 
+  it('a save never leaves the folder over what its open lists, a set-aside twin counted', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
+    // `Notes/` listed first, `notes/` set aside as its twin: its entries count on open
+    const upper = (await dir.directory('Notes', true)) as MemoryDirectory
+    upper.entries.set('one.txt', strToU8('1'))
+    const lower = (await dir.directory('notes', true)) as MemoryDirectory
+    const visible = (folder: MemoryDirectory): number =>
+      [...folder.entries.values()].reduce<number>(
+        (n, value) => n + 1 + (value instanceof MemoryDirectory ? visible(value) : 0),
+        0,
+      )
+    // the folder at 20,064 entries: the most an open lists
+    const fill = 20_064 - visible(dir)
+    for (let i = 0; i < fill; i++) lower.entries.set(`${i}.txt`, strToU8('n'))
+    expect(visible(dir)).toBe(20_064)
+    await openPackageFolder(dir, [DOC])
+    // one more part would leave 20,065: refused, nothing written, and it still opens
+    dir.reset()
+    await expect(
+      writePackageFolder(dir, doc({ 'parts/a.gdt': 'a', 'parts/b.gdt': 'b' })),
+    ).rejects.toMatchObject({ code: 'io-error' })
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+    await openPackageFolder(dir, [DOC])
+  })
+
   it('two files beside the package that differ only in letter case never fail its open or save', async () => {
     const dir = new MemoryDirectory()
     await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))

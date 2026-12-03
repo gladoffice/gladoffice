@@ -218,6 +218,33 @@ describe('package folders with the production codecs', () => {
     expect(existsSync(join(dir, 'b', '1.txt'))).toBe(true)
   })
 
+  it('a save that leaves the folder exactly at what a listing walks is made, emptied folders taken off', async () => {
+    const dir = join(tempDir(), 'pkg')
+    const limits = { maxParts: 100, maxPartBytes: 1024, maxTotalBytes: 4096, maxListed: 12 }
+    const own = (names: readonly string[]) => new Set(names.filter((n) => !n.startsWith('notes/')))
+    const mime = bytes('application/x-test')
+    const first = new Map([
+      ['mimetype', mime],
+      ['a.txt', bytes('a')],
+      ['media/p.png', bytes('p')],
+    ])
+    await writePackageFolder(dir, first, limits, listing(own))
+    mkdirSync(join(dir, 'notes'))
+    // mimetype, a.txt, media/, media/p.png, notes/ and 7 notes: 12, the walk's bound
+    for (let i = 0; i < 7; i++) writeFileSync(join(dir, 'notes', `${i}.txt`), 'n')
+    // the picture goes and media/ with it, two files come: 12 again
+    const second = new Map([
+      ['mimetype', mime],
+      ['a.txt', bytes('a')],
+      ['b.txt', bytes('b')],
+      ['c.txt', bytes('c')],
+    ])
+    await writePackageFolder(dir, second, limits, listing(own))
+    expect(existsSync(join(dir, 'media'))).toBe(false)
+    expect(readFileSync(join(dir, 'c.txt'), 'utf-8')).toBe('c')
+    expect(await readOwnedFolder(dir, listing(own), limits)).toBeDefined()
+  })
+
   it('a save never leaves the folder over what a listing walks', async () => {
     const dir = join(tempDir(), 'pkg')
     const limits = { maxParts: 100, maxPartBytes: 1024, maxTotalBytes: 4096, maxListed: 12 }

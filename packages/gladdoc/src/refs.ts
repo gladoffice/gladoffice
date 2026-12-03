@@ -5,7 +5,7 @@
 // Never a scan of text: a sentence that looks like a path or a raw reference names nothing.
 // Ownership, the structure check and the encoder use this one reader.
 import type { GladdocDocument, PartMeta } from './document'
-import { parseBlocks, type Blk } from './gdt'
+import { CONTAINERS, containerAttrs, parseBlocks, type Blk } from './gdt'
 import { linesToItems } from './inline'
 import { KNOWN_NAMESPACES } from './known'
 import { dec } from './opc'
@@ -26,11 +26,26 @@ export interface Reference {
  * part does not parse (the decoder refuses it; the parse error is the check's).
  */
 export function rawNamed(text: string, path: string): Map<string, number> {
-  const out = new Map<string, number>()
-  const visit = (blocks: Blk[]) => {
+  return new Map([...rawNamedIn(text, path, new Map())].map(([hash, at]) => [hash, at.line]))
+}
+
+/**
+ * `rawNamed`, each hash also with the declarations in scope where it is named: `around`, the
+ * part root's, then those of the containers it sits in, as the decoder writes them.
+ */
+function rawNamedIn(
+  text: string,
+  path: string,
+  around: NsScope,
+): Map<string, { line: number; scopes: Set<NsScope> }> {
+  const out = new Map<string, { line: number; scopes: Set<NsScope> }>()
+  const visit = (blocks: Blk[], outer: NsScope) => {
     for (const b of blocks) {
+      const scope = CONTAINERS.has(b.kind) ? nsScope(containerAttrs(b), outer) : outer
       const add = (hash: string) => {
-        if (!out.has(hash)) out.set(hash, b.line)
+        const at = out.get(hash)
+        if (at) at.scopes.add(scope)
+        else out.set(hash, { line: b.line, scopes: new Set([scope]) })
       }
       for (const [key, value] of b.attrs) if (key === 'x' && typeof value === 'string') add(value)
       if (b.content.length)
@@ -39,11 +54,11 @@ export function rawNamed(text: string, path: string): Map<string, number> {
           if (run) add(run)
           if (item.k === 'a' && item.s.startsWith('x:')) add(item.s.slice(2))
         }
-      visit(b.kids)
+      visit(b.kids, scope)
     }
   }
   try {
-    visit(parseBlocks(text.split(/\r?\n/), path))
+    visit(parseBlocks(text.split(/\r?\n/), path), around)
   } catch {
     return new Map()
   }
@@ -131,10 +146,10 @@ export function referencesOf(
     for (const from of gdtOf(files, m)) {
       const bytes = files.get(from)
       if (!bytes) continue
-      for (const [hash, line] of rawNamed(dec(bytes), from)) {
+      for (const [hash, { line, scopes }] of rawNamedIn(dec(bytes), from, around)) {
         const path = `raw/${hash}.xml`
         out.push({ kind: 'raw', path, from, line })
-        xml.push([path, true, around])
+        for (const scope of scopes) xml.push([path, true, scope])
       }
     }
   }

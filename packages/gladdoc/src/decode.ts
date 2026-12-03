@@ -6,7 +6,7 @@ import { lfEntries } from '@gladoffice/gladformat'
 import { checkStructure, isTextEntry, readChecked } from './check'
 import { type PartMeta } from './document'
 import { errorOf, GladdocError } from './errors'
-import { CONTAINERS, parseBlocks, type Blk } from './gdt'
+import { CONTAINERS, containerAttrs, parseBlocks, type Blk } from './gdt'
 import { RawStore } from './inline'
 import { KNOWN_PART_TYPES, KNOWN_REL_TYPES, MEDIA_TYPES } from './known'
 import { BODY_ROOTS, SET_PARTS, headingsOf, lastParaId, sortPart } from './load'
@@ -92,15 +92,9 @@ export function decodeChecked(entries: GladdocFiles): Uint8Array {
   })
   const decodeAny = (b: Blk, cx: Cx, path: string): XEl => {
     if (!CONTAINERS.has(b.kind)) return decodeBlock(b, cx, path)
-    const a = new Map(b.attrs)
-    const xid = a.get('xid')
-    const attrs: [string, string][] = [['w:id', typeof xid === 'string' ? xid : b.id]]
-    for (const [k, v] of b.attrs)
-      if (k !== 'xid' && k !== 'done' && k !== 'parent')
-        attrs.push([k.includes(':') ? k : 'w:' + k, String(v)])
     return el(
       'w:' + b.kind,
-      attrs,
+      containerAttrs(b),
       b.kids.map((k) => decodeAny(k, cx, path)),
     )
   }
