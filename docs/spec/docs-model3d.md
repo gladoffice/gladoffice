@@ -122,7 +122,12 @@ programs the poster:
 relationship each open with their own model`); so does a model whose Fallback names a
     relationship an ordinary picture of the document also names, which stays a plain picture
     (`a plain picture naming the same picture relationship as a model stays a plain
-picture`). The pass runs on the page before the
+picture`). A GLB part another relationship still names is kept: every relationships part
+    is read for it, with single- or double-quoted attributes, `_rels/.rels` resolving from
+    the package root (`a GLB named by a single-quoted or package-level relationship is kept
+when the body model opens`), and each part, the body's included, is read once per open
+    whatever the number of models (`each relationships part is read once when many body
+models open`; retro-hardening review r5). The pass runs on the page before the
     engine's zip gate, so it applies the gate's limits (`DEFAULT_ZIP_LIMITS` of
     `@gladoffice/zip-gate`: parts, bytes a part, bytes in all) before it unpacks a part; a
     package over them is left to the engine, which refuses it (`a part declaring more than

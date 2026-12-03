@@ -1,7 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // 3D pictures in a .docx (docs/spec/docs-model3d.md, Storage in DOCX).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+
+/** how many times a relationships part is parsed (the open pass reads each one once) */
+const reads = vi.hoisted(() => ({ count: 0 }))
+vi.mock('@gladoffice/scene3d-core/am3d', async (actual) => {
+  const am3d = await actual<typeof import('@gladoffice/scene3d-core/am3d')>()
+  return {
+    ...am3d,
+    readRelationships: (...args: Parameters<typeof am3d.readRelationships>) => {
+      reads.count++
+      return am3d.readRelationships(...args)
+    },
+  }
+})
 import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx, type ParsedDocFull } from '@gladoffice/docx-engine'
 import { repairPackage } from '@gladoffice/ooxml-repair'
@@ -163,6 +176,43 @@ describe('3D pictures in docx', () => {
     const pass = unzipSync(openModel3dDocx(zipSync(files))!.bytes)
     expect(strFromU8(pass['word/_rels/document.xml.rels']!)).not.toContain('model3d')
     expect(pass['word/media/model3d1.glb']).toEqual(tinyGlb())
+    editor.destroy()
+  })
+
+  it('a GLB named by a single-quoted or package-level relationship is kept when the body model opens', async () => {
+    const { editor, parsed } = await editorWith([pictureNode(model3d())])
+    const saved = unzipSync(await save(editor, parsed))
+    const TYPE = 'http://schemas.microsoft.com/office/2017/06/relationships/model3d'
+    const variants: Record<string, string> = {
+      // a header's relationship with single-quoted attributes
+      'word/_rels/header1.xml.rels': `<Relationship Id='rId1' Type='${TYPE}' Target='media/model3d1.glb'/>`,
+      // a package relationship: its target resolves from the package root
+      '_rels/.rels': `<Relationship Id="rId9" Type="${TYPE}" Target="word/media/model3d1.glb"/>`,
+    }
+    for (const [path, relationship] of Object.entries(variants)) {
+      const files = { ...saved }
+      const before = saved[path]
+        ? strFromU8(saved[path])
+        : '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>'
+      files[path] = strToU8(before.replace('</Relationships>', `${relationship}</Relationships>`))
+      const pass = unzipSync(openModel3dDocx(zipSync(files))!.bytes)
+      expect(pass['word/media/model3d1.glb'], path).toEqual(tinyGlb())
+    }
+    editor.destroy()
+  })
+
+  it('each relationships part is read once when many body models open', async () => {
+    const { editor, parsed } = await editorWith(
+      Array.from({ length: 6 }, (_, i) =>
+        pictureNode({ ...model3d(), camera: { ...model3d().camera, azimuth: i } }),
+      ),
+    )
+    const files = unzipSync(await save(editor, parsed))
+    const parts = Object.keys(files).filter((path) => path.endsWith('.rels')).length
+    reads.count = 0
+    openModel3dDocx(zipSync(files))
+    // the body's part once for its targets, then every part once for what it still names
+    expect(reads.count).toBeLessThanOrEqual(parts + 1)
     editor.destroy()
   })
 
