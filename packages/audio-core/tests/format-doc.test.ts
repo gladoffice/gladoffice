@@ -29,12 +29,11 @@ describe('the gladaudio page', () => {
     for (const text of examples)
       expect(validate(JSON.parse(text)), JSON.stringify(validate.errors)).toBe(true)
     expect(validate({ ...JSON.parse(examples[0]!), loop: true })).toBe(false)
-    // meta: the common metadata, album, date and minor 0's two fields, nothing else
+    // meta: the common metadata, album and date, nothing else
     const meta = (m: object) => validate({ ...JSON.parse(examples[0]!), meta: m })
-    expect(meta({ authors: [{ name: 'A', role: 'composer' }], artist: 'B', comment: 'c' })).toBe(
-      true,
-    )
+    expect(meta({ authors: [{ name: 'A', role: 'composer' }], album: 'B', date: 'c' })).toBe(true)
     expect(meta({ composer: 'A' })).toBe(false)
+    expect(meta({ artist: 'A' })).toBe(false)
     expect(meta({ authors: [{ name: 'A', mail: 'a' }] })).toBe(false)
   })
 

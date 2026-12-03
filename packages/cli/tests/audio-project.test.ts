@@ -124,7 +124,7 @@ describe('audio projects in the CLI', () => {
     )
     expect(existsSync(join(folder, 'project.json'))).toBe(true)
     const json = JSON.parse(readFileSync(join(folder, 'project.json'), 'utf8'))
-    json.meta = { title: 'Session', artist: 'Ana' }
+    json.meta = { title: 'Session', authors: [{ name: 'Ana', role: 'artist' }] }
     writeFileSync(join(folder, 'project.json'), `${JSON.stringify(json, null, 2)}\n`)
     const inFolder = await cli(
       [
@@ -346,7 +346,7 @@ describe('audio projects in the CLI', () => {
     expect((await cli(make, dir)).code).toBe(0)
     const zip = unzipSync(readFileSync(newer))
     const json = JSON.parse(new TextDecoder().decode(zip['project.json']))
-    json.minor = 2
+    json.minor = 1
     json.automation = 'automation.json'
     zip['project.json'] = new TextEncoder().encode(JSON.stringify(json))
     zip['automation.json'] = new TextEncoder().encode('{"lanes":[]}')

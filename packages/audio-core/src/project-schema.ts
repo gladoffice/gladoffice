@@ -14,7 +14,6 @@ import {
   LIMITS,
   MEDIA_FILE,
   META_FIELDS,
-  OLDER_META_FIELDS,
   PROJECT_FIELDS,
   SOURCE_FIELDS,
   TRACK_FIELDS,
@@ -47,16 +46,9 @@ export function gladaudioSchema(
   id: string,
   metadata: { properties: Record<string, object> },
 ): Record<string, unknown> {
-  const older = (words: string) => ({ ...text(LIMITS.text), description: `minor 0; ${words}` })
   const meta = object(
-    [...META_FIELDS, ...OLDER_META_FIELDS],
-    {
-      ...metadata.properties,
-      album: text(LIMITS.text),
-      date: text(LIMITS.text),
-      artist: older('read as an author with role artist, never written'),
-      comment: older('read as the description, never written'),
-    },
+    META_FIELDS,
+    { ...metadata.properties, album: text(LIMITS.text), date: text(LIMITS.text) },
     [],
   )
   const source = object(

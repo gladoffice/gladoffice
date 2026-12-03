@@ -273,7 +273,7 @@ describe('the .gladdoc, .gladsheet and .gladaudio JSON Schemas', () => {
       'schema/gladsheet.json',
       'schema/gladsheet-1.0.json',
       'schema/gladaudio.json',
-      'schema/gladaudio-1.1.json',
+      'schema/gladaudio-1.0.json',
     ])
     const files = siteMetaFiles(SITE)
     for (const file of ENVELOPE_SCHEMA_FILES) {

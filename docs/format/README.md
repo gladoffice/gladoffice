@@ -106,7 +106,7 @@ puts it.
 - **Older fields** are read and moved into `authors`, and a writer writes only the new
   fields: `.glad` `info.author` (role `author`; a `"; "`-separated value is split into
   names), `.gladmusic` `meta.composer` (role `composer`) and `.gladaudio` `meta.artist`
-  (role `artist`; its `meta.comment` becomes `description`). An old file opens with the same meaning; its next save writes `authors`.
+  (role `artist`). An old file opens with the same meaning; its next save writes `authors`.
 
 The block is laid out like the rest of its file (a field or an item a line where the format
 lays JSON out for git) in the order of the table above, so the same metadata always gives
@@ -247,7 +247,7 @@ How a reader treats a version:
   converts an older one.
 
 The current versions are `.glad` schema 6 (minor 0), `.gladmusic` schema 2 ([gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
-schema 1, `.gladsheet` schema 1 and `.gladaudio` schema 1 (minor 1, [gladaudio.md](gladaudio.md), The project's tags).
+schema 1, `.gladsheet` schema 1 and `.gladaudio` schema 1.
 
 ### Files inside files
 
@@ -275,7 +275,7 @@ page to the one for `project.json`; each is generated from the reader's own tabl
 envelope; the strings inside follow the grammar the page gives. Each schema is published at
 `gladoffice.com/schema/<name>.json` (the current version) and pinned at
 `gladoffice.com/schema/<name>-<major>.<minor>.json` (`glad-6.0.json`, `gladmusic-2.0.json`,
-`gladdoc-1.0.json`, `gladsheet-1.0.json`, `gladaudio-1.1.json`).
+`gladdoc-1.0.json`, `gladsheet-1.0.json`, `gladaudio-1.0.json`).
 
 For an AI agent that makes files for a person to open, the shorter guide
 [gladoffice.com/agents.md](https://gladoffice.com/agents.md) (`apps/web/public/agents.md`)

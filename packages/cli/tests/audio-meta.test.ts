@@ -58,7 +58,8 @@ describe('audio meta in the CLI', () => {
     const dir = tempDir()
     const path = await project(dir)
     const { op: _, ...meta } = META
-    expect(projectJson(path)).toMatchObject({ minor: 1, meta })
+    expect(projectJson(path)).toMatchObject({ meta })
+    expect(projectJson(path).minor).toBeUndefined()
     const read = (await cli(['audio', 'read', path], dir)).json().detail
     expect(read.project.meta).toEqual(meta)
   })

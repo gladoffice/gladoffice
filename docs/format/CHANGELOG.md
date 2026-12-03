@@ -33,19 +33,12 @@ them.
 
 ## .gladaudio
 
-### 1.1
-
-`meta` holds the common metadata ([README.md](README.md), Common metadata): `description`,
-`keywords`, `authors` with roles, `license`, `licenseText`, `source` and `language` beside
-`title`, `album` and `date`. The older `artist` and `comment` are still read (as an author
-with role `artist` and as `description`) and no longer written. A file says minor 1 only when
-its `meta` uses one of the new fields.
-
 ### 1.0
 
 The first released version (Alpha): the package and its folder form, `project.json` with
 sources, tracks (gain, pan, colour, ducking), clips (gain, fades with curves), labels and the
-project's tags, sounds kept as their bytes under `media/`, as [gladaudio.md](gladaudio.md)
+project's tags (`meta`: the common metadata of [README.md](README.md), with `album` and
+`date`), sounds kept as their bytes under `media/`, as [gladaudio.md](gladaudio.md)
 describes them. The 2026-11-19 JSON draft was never released, and no reader converts it.
 
 ## .gladmusic

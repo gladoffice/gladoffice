@@ -56,8 +56,8 @@ of a newer minor version opens read-only ([README.md](README.md), Status).
 | Extension       | `.gladaudio` (a ZIP file, or a folder conventionally named `<name>.gladaudio`) |
 | Media type      | `application/vnd.gladoffice.audio+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
-| Version field   | `"schema": 1` and an optional `"minor"` in `project.json` (this version: schema 1, minor 1) |
-| JSON Schema     | gladoffice.com/schema/gladaudio.json (pinned: gladaudio-1.1.json), generated from the reader's tables (`packages/audio-core/src/project-schema.ts`) |
+| Version field   | `"schema": 1` and an optional `"minor"` in `project.json` (this version: schema 1, minor 0) |
+| JSON Schema     | gladoffice.com/schema/gladaudio.json (pinned: gladaudio-1.0.json), generated from the reader's tables (`packages/audio-core/src/project-schema.ts`) |
 | Reader, writer  | `readProject`, `decodeProject`, `writeProject`, `packProject` (`@gladoffice/audio-core/project`, DOM-free, loaded on use) |
 | The two forms   | `packPackage`, `unpackPackage`, `readPackageFolder`, `writePackageFolder` (`@gladoffice/platform/package-folder`, shared with `.glad`, `.gladdoc` and `.gladsheet`) |
 | Checker         | `checkProject` (`@gladoffice/audio-core/project-check`); `gladoffice audio check` |
@@ -189,7 +189,6 @@ A worked example, two tracks, a label and the project's tags:
 {
   "format": "gladaudio",
   "schema": 1,
-  "minor": 1,
   "sampleRate": 48000,
   "channels": 2,
   "bits": 24,
@@ -254,13 +253,8 @@ expression, `language` as a list of BCP 47 tags), and two fields of a sound's ow
 | `album` | the album or collection the sound belongs to |
 | `date`  | the recording's date, as the user writes it (`"2026-12-02"`, `"1999"`); content, not a save time |
 
-Minor 1 added the common fields (owner decision, 2026-12-03). Minor 0 had `{title, artist,
-album, date, comment}`; a reader of this version still reads the two older ones, with the
-same meaning: `artist` becomes an author with role `artist` and `comment` the `description`
-(when the block has none). A writer writes only the new fields, so the next save of such a
-file says `"minor": 1`. A writer writes minor 1 only when `meta` holds a field minor 0 did not
-have (`description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`);
-a project whose `meta` has only `title`, `album` and `date`, or none, stays minor 0.
+No other key is a field of `meta` (owner decision, 2026-12-03: nothing was released, so the
+format keeps no older fields; the draft's `artist` and `comment` are refused as unknown).
 
 A rendered file gets the tags of its own format, by the README's mapping (In other formats):
 
@@ -424,8 +418,8 @@ other change:
   the clip's tooltip and the CLI's `check` warns `unknown_effect`. A known effect's `params` are
   strict.
 
-A reader of a minor before the one that adds `effects` opens such a file read-only, as every
-newer minor.
+The minor that adds `effects` is the first a reader of 1.0 sees as newer: it opens such a file
+read-only, as every newer minor.
 
 ## Media
 
@@ -788,8 +782,6 @@ Malformed files).
 `packages/audio-core/tests/project-meta.test.ts`:
 
 - `meta keeps the common metadata, album and date through a save and an open`
-- `an older meta's artist and comment open as an artist author and the description, and save as the new fields`
-- `meta writes minor 1 only when it uses a field minor 0 did not have`
 - `a malformed common field or an unknown key of meta or of an author is refused with its path`
 
 `packages/audio-core/tests/project-limits.test.ts`:
