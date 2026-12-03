@@ -36,6 +36,7 @@
   import SceneStrip from './SceneStrip.svelte'
   import { addClipMenu } from './addClip'
   import { documentHasSound } from '../../sound/sounds'
+  import { waitingClips } from '../template-music-wait.svelte'
   import { getEditorConfig } from '../config'
   import { drag } from './drag'
   import { clock, rulerLabel, timeline, TIMELINE, timelineRoom } from './state.svelte'
@@ -78,7 +79,10 @@
     timeline.length = length
   })
   // a text-only video plays without a speaker on the shell's tab (shell.md, Playback control)
-  const audible = $derived(documentHasSound(editor.doc))
+  // a template's music still on its way plays too, before it joins the document
+  const audible = $derived(
+    documentHasSound(editor.doc) || waitingClips(editor.doc, editor.past).length > 0,
+  )
   $effect(() => {
     timeline.audible = audible
   })

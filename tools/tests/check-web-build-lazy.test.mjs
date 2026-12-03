@@ -52,6 +52,16 @@ test("the tab's playback popover chunk is in the shell precache, so it opens off
   assert.deepEqual(playbackPrecacheErrors(report, ['index.html', 'assets/index.js']), [
     "The tab's playback popover (assets/TabPlaybackPanel.js) is not in the shell precache",
   ])
+  // a Windows build: backslashes in the module ids and the file names
+  const windows = {
+    modules: {
+      'assets\\TabPlaybackPanel.js': [
+        'C:\\repo\\apps\\web\\src\\components\\TabPlaybackPanel.svelte',
+      ],
+    },
+  }
+  assert.deepEqual(playbackPrecacheErrors(windows, ['assets/TabPlaybackPanel.js']), [])
+  assert.deepEqual(playbackPrecacheErrors(windows, ['assets\\TabPlaybackPanel.js']), [])
   assert.deepEqual(playbackPrecacheErrors({ modules: {} }, []), [
     "The tab's playback popover is in no chunk",
   ])

@@ -479,12 +479,16 @@ const fileLockModules = [
  * service worker's shell precache (docs/spec/shell.md, Playback control on the tab).
  */
 export function playbackPrecacheErrors(report, shellFiles) {
-  const precached = new Set(shellFiles)
+  // a Windows build names modules and files with backslashes
+  const slashes = (path) => path.replaceAll('\\', '/')
+  const precached = new Set(shellFiles.map(slashes))
   const chunks = Object.entries(report.modules)
     .filter(([, modules]) =>
-      modules.some((id) => /apps\/web\/src\/components\/TabPlaybackPanel\.svelte/.test(id)),
+      modules.some((id) =>
+        /apps\/web\/src\/components\/TabPlaybackPanel\.svelte/.test(slashes(id)),
+      ),
     )
-    .map(([chunk]) => chunk.replace(/^worker:/, ''))
+    .map(([chunk]) => slashes(chunk.replace(/^worker:/, '')))
   if (!chunks.length) return ["The tab's playback popover is in no chunk"]
   return chunks
     .filter((file) => !precached.has(file))

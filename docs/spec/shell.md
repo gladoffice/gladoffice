@@ -563,7 +563,7 @@ make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
       spoken as "‹position› of ‹length›", `playbackPositionOf`) that seeks, and the time
       as `m:ss / m:ss`. The slider is disabled where the editor cannot seek; a drag sends
       at most 10 seeks a second, the latest value winning; its last value goes on release,
-      within the same limit.
+      within the same limit, and a value still waiting when the popover closes goes then.
       The popover is in the top layer (the strip's scrolling never clips it), Tab moves
       from the speaker into it, and it closes when the pointer and the focus have left
       both, or on Escape wherever the focus is while it is open (the focus goes back to
@@ -577,8 +577,10 @@ make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
         silent; a later wait for audio (a resume, a seek) keeps the tab playing.
       - Audio: a seek while playing goes on with the same sound, loop and end (no new mix
         or copy of it, one animation loop at most), and the selection stays; in a selection
-        played once the seek stays inside it, and a seek past its end stops there. Stop and
-        the end let the sound's buffer go. Play after a
+        played once the seek stays inside the range that started playing (a selection
+        changed since does not move it), playing or paused, and a seek past its end ends
+        playback there as its natural end does. Stop and the end let the sound's buffer go.
+        Play after a
         pause goes on from the paused position, inside a loop too. An effect's Preview is
         not resumable: the tab shows the plain speaker.
       - The video viewer.
@@ -587,8 +589,10 @@ make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
         only an audio track shows the speaker too). A seek to the end stops there, and a
         timeline played to its end is over, not paused. The timeline counts as sounding only
         when the video has something to hear (`documentHasSound`: an audio track, a shown
-        clip neither muted nor at volume 0, or a transition or effect sound); a text-only
-        video plays without a speaker.
+        clip neither muted nor at volume 0, or a transition or effect sound, on scenes and
+        elements that are not hidden; or a template's music still on its way); a text-only
+        video plays without a speaker. Whether there is a sound is read without reading its
+        bytes.
       - Otherwise the artboard's clips (Slides, Design): the heard clips pause, play on and
         stop together; `seek`, `stop` and the position follow the clip heard latest (it
         started, or was unmuted or turned up), never a muted one. A paused clip plays on only while it is still on the page; a play the
@@ -599,13 +603,18 @@ detail and passes the tab's commands` (`apps/web/tests/editor-runtime-playback.t
       `the video reports its playback to the tab and takes the tab's commands`
       (`packages/viewer-video/tests/open.test.ts`), `the tab's seek keeps the loop and the
 buffer, and resume goes on from the pause`, `the tab's seek stays inside a selection
-played once, and stops at its end`, `an effect's preview is a plain sound for
+played once, and stops at its end`, `the played range is the one that started, whatever
+is selected since; a paused seek past it ends playback`, `an effect's preview is a plain sound for
 the tab, which cannot resume it` (`apps/audio/tests/editor.test.ts`), `the tab stays
 paused until a clip plays on, a refused play can be retried, a removed clip never plays`,
       `seek and stop follow the audible clip, not a muted one`, `a clip unmuted while
 another plays becomes the one the tab follows`, `a transport (the video
 timeline) takes the commands, not the clips under it`, `the video timeline is the tab's
 transport: pause, seek, play and stop` (`packages/artboard/src/media/audible.test.ts`),
+      `the timeline is audible for the shell's tab only with something to hear, a template's
+music on its way included` (`packages/artboard/src/components/video/Timeline-transport.test.ts`),
+      `Play waits, not sounds, while the audio context resumes`
+      (`apps/music/tests/player.test.ts`),
       `a video has sound from an unmuted clip, an audio track or an effect sound, and none
 from text` (`packages/artboard/src/sound/sounds.test.ts`), `the tab's playback popover
 chunk is in the shell precache, so it opens offline`

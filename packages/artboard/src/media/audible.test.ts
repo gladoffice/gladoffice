@@ -202,6 +202,14 @@ it('a clip unmuted while another plays becomes the one the tab follows', async (
   watch.playback({ action: 'seek', position: 4 })
   expect(second.currentTime).toBe(4)
   expect(first.currentTime).toBe(0)
+  // the first one turned up becomes the one the tab follows
+  first.volume = 0.2
+  first.dispatchEvent(new Event('volumechange'))
+  first.volume = 1
+  first.dispatchEvent(new Event('volumechange'))
+  expect(report.mock.lastCall?.[1]).toMatchObject({ length: 30 })
+  watch.playback({ action: 'seek', position: 6 })
+  expect(first.currentTime).toBe(6)
 })
 
 it('a transport (the video timeline) takes the commands, not the clips under it', async () => {

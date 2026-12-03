@@ -170,6 +170,11 @@ input {
   flex-shrink: 0;
   inline-size: var(--playback-size);
 }
+/* the title takes the room a short name leaves, so the slot and the close button always end
+   at the tab's end, where the speaker is drawn (a 160 px touch tab titled "I" included) */
+.tab:has(.tab-playback-slot) .tab-title {
+  flex: 1;
+}
 .tab-playback {
   position: relative;
   z-index: 1;

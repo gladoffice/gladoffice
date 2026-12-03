@@ -59,7 +59,10 @@
     if (wait <= 0) send()
     else pending = setTimeout(send, wait)
   }
-  $effect(() => () => clearTimeout(pending))
+  // the popover closes with a seek still waiting for the limit: it goes now, not lost
+  $effect(() => () => {
+    if (pending !== undefined) send()
+  })
   function place(panel: HTMLElement): () => void {
     try {
       panel.showPopover?.()

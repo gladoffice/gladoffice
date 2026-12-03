@@ -66,6 +66,7 @@ export function watchSound(root: HTMLElement, report: EditorContext['onPlaying']
   // when each clip became heard (it started, or was unmuted or turned up): the tab follows
   // the latest; a clip the tab paused keeps its place
   const order = new Map<HTMLMediaElement, number>()
+  const loudness = new WeakMap<HTMLMediaElement, number>()
   let count = 0
   /** the clip the tab follows: the latest one heard or paused by the tab; never a muted one */
   const target = (): HTMLMediaElement | null => {
@@ -108,7 +109,10 @@ export function watchSound(root: HTMLElement, report: EditorContext['onPlaying']
     for (const media of held) if (!media.isConnected) held.delete(media)
     for (const media of clips)
       if (!heard(media)) order.delete(media)
-      else if (!order.has(media)) order.set(media, ++count)
+      else if (!order.has(media) || media.volume > (loudness.get(media) ?? 0))
+        order.set(media, ++count)
+    // a clip turned up counts as newly heard; one turned down keeps its place
+    for (const media of clips) loudness.set(media, media.volume)
     for (const media of order.keys()) if (!clips.has(media) && !held.has(media)) order.delete(media)
     sound.update()
   }

@@ -34,6 +34,17 @@ it('a video has sound from an unmuted clip, an audio track or an effect sound, a
   expect(
     documentHasSound(doc([], { audio: [{ ...clip, volume: 0 }] } as Partial<ArtboardDocument>)),
   ).toBe(false)
+  // what never plays: a hidden scene's clip, a hidden element's effect sound
+  expect(
+    documentHasSound({
+      pages: [{ elements: [{ id: 't', type: 'text' }] }, { hidden: true, elements: [media()] }],
+    } as unknown as Pick<ArtboardDocument, 'pages' | 'audio'>),
+  ).toBe(false)
+  const effect = { trigger: 'auto', sound: 'whoosh' }
+  expect(documentHasSound(doc([{ id: 't', type: 'text', animation: effect }]))).toBe(true)
+  expect(documentHasSound(doc([{ id: 't', type: 'text', hidden: true, animation: effect }]))).toBe(
+    false,
+  )
   // a transition sound
   expect(
     documentHasSound({

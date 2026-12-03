@@ -407,6 +407,8 @@ export class Player {
     const request = ++this.playRequest
     this.cursorVisible = true
     this.playing = true
+    // nothing sounds until a start: the context may still resume (shell.md, Playing)
+    this.waiting = true
     this.paused = false
     try {
       this.context ??= createContext()

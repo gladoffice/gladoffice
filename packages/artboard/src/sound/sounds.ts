@@ -76,15 +76,21 @@ export function documentSounds(doc: Pick<ArtboardDocument, 'pages'>): Map<string
  */
 export function documentHasSound(doc: Pick<ArtboardDocument, 'pages' | 'audio'>): boolean {
   if (doc.audio?.some((clip) => clip.volume !== 0)) return true
+  // only what plays: hidden pages and elements are skipped; a sound's bytes are never read
+  // (an imported one may be megabytes), only whether there is one
   const heard = (els: readonly CanvasElement[]): boolean =>
-    els.some((el) =>
-      el.hidden
-        ? false
-        : el.type === 'group'
-          ? heard(el.children)
-          : el.type === 'media' && el.volume !== 0 && el.clip?.muted !== true,
+    els.some(
+      (el) =>
+        !el.hidden &&
+        ((el.type === 'group' && heard(el.children)) ||
+          (el.type === 'media' && el.volume !== 0 && el.clip?.muted !== true) ||
+          effectsOf(el).some(
+            (a) => (a.trigger === 'auto' || a.trigger === 'click') && a.sound !== undefined,
+          )),
     )
-  return doc.pages.some((page) => heard(page.elements)) || documentSounds(doc).size > 0
+  return doc.pages.some(
+    (page) => !page.hidden && (page.transitionSound !== undefined || heard(page.elements)),
+  )
 }
 
 /** the sounds of page `index` and of the next page, which a show readies as it shows the page */

@@ -121,7 +121,15 @@ export class AudioController {
   #request = 0
   /** the sound last played, for a seek or a resume that goes on with it */
   #heard:
-    { channels: Channels; tracks: unknown; loop?: [number, number]; until?: number } | undefined
+    | {
+        channels: Channels
+        tracks: unknown
+        loop?: [number, number]
+        /** the range being played, taken when it started: a seek stays inside it */
+        start: number
+        until?: number
+      }
+    | undefined
 
   constructor(
     doc: AudioDoc,
@@ -132,11 +140,7 @@ export class AudioController {
   ) {
     this.doc = doc
     this.selection = { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
-    this.player.onEnded = () => {
-      this.#stopped()
-      // nothing resumes after the end: its buffer goes
-      this.player.release()
-    }
+    this.player.onEnded = () => this.#ended()
   }
 
   /** the running task's step and its share done, as the toolbar and a dialog show it */
@@ -693,12 +697,14 @@ export class AudioController {
     loop?: [number, number],
     until?: number,
     preview = false,
+    /** where the played range starts (a selection played once), for the tab's seeks */
+    start = 0,
   ): void {
     // one animation loop at a time, whatever starts the next playback
     cancelAnimationFrame(this.#frame)
     this.player.play(channels, this.rate, from, loop, until)
     if (!this.player.playing) return
-    this.#heard = { channels, tracks: this.doc.tracks, loop, until }
+    this.#heard = { channels, tracks: this.doc.tracks, loop, start, until }
     this.previewing = preview
     this.playing = true
     this.paused = false
@@ -729,7 +735,14 @@ export class AudioController {
     this.player.stop()
     const request = ++this.#request
     if (same) {
-      this.#play(same, from >= this.doc.length ? 0 : from, loop, loop ? undefined : range?.[1])
+      this.#play(
+        same,
+        from >= this.doc.length ? 0 : from,
+        loop,
+        loop ? undefined : range?.[1],
+        false,
+        range?.[0] ?? 0,
+      )
       return
     }
     if (!this.#ready()) {
@@ -748,6 +761,8 @@ export class AudioController {
       loop && !resume ? loop[0] : from >= this.doc.length ? 0 : from,
       loop,
       loop ? undefined : range?.[1],
+      false,
+      range?.[0] ?? 0,
     )
   }
 
@@ -767,27 +782,36 @@ export class AudioController {
    * there. The selection stays.
    */
   seekTo(frame: number): void {
-    const at = Math.max(0, Math.min(Math.round(frame), this.doc.length))
+    let at = Math.max(0, Math.min(Math.round(frame), this.doc.length))
     const heard = this.#heard
-    if (!this.playing || !heard || this.previewing) {
+    if (!heard || this.previewing || (!this.playing && !this.paused)) {
+      this.playhead = at
+      return
+    }
+    if (!heard.loop && heard.until !== undefined) {
+      // a selection played once: the seek stays inside the range that started playing,
+      // whatever is selected since, and past its end it ends there, as at its natural end
+      if (at >= heard.until) return this.#ended(heard.until)
+      at = Math.max(at, heard.start)
+    }
+    // paused: Play goes on from there
+    if (!this.playing) {
       this.playhead = at
       return
     }
     this.#request++
-    if (!heard.loop && heard.until !== undefined) {
-      // a selection played once: the seek stays inside it, and past its end it stops there
-      if (at >= heard.until) {
-        this.player.stop()
-        this.paused = false
-        this.#stopped()
-        this.playhead = heard.until
-        return
-      }
-      const start = this.hasRange ? this.range()[0] : 0
-      this.#play(heard.channels, Math.max(at, start), undefined, heard.until)
-      return
-    }
-    this.#play(heard.channels, at, heard.loop, heard.until)
+    this.#play(heard.channels, at, heard.loop, heard.until, false, heard.start)
+  }
+
+  /** Playback is over (its end, or a seek past it): nothing resumes, its buffer goes. */
+  #ended(at?: number): void {
+    this.#request++
+    this.player.stop()
+    this.player.release()
+    this.#heard = undefined
+    this.paused = false
+    this.#stopped()
+    if (at !== undefined) this.playhead = at
   }
 
   /** Loop on or off, heard at once while playing */

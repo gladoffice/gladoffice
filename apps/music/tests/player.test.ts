@@ -168,6 +168,21 @@ describe('music player clamped settings', () => {
 })
 
 describe('music player cancellation', () => {
+  it('Play waits, not sounds, while the audio context resumes', async () => {
+    // the shell's tab shows no speaker before sound starts (docs/spec/shell.md, Playing)
+    let resumed: () => void = () => {}
+    resume = () => new Promise<void>((done) => (resumed = done))
+    const subject = player()
+    subject.render(score(), 0)
+    const playback = subject.play()
+    expect(subject.playing).toBe(true)
+    expect(subject.waiting).toBe(true)
+    resumed()
+    subject.stop()
+    await playback
+    expect(subject.waiting).toBe(false)
+  })
+
   it('stop cancels Play waiting for its first render', async () => {
     const subject = player()
     subject.render(score(), 0)

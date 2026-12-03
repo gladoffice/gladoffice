@@ -165,6 +165,10 @@ it('the playback popover opens on hover and focus and closes on Escape', async (
     { action: 'seek', position: 8.5 },
     { action: 'seek', position: 9 },
   ])
+  // a seek still waiting for the limit when the popover closes goes then, not lost
+  slider.value = '9.5'
+  fireEvent.input(slider)
+  expect(commands.at(-1)).toEqual({ action: 'seek', position: 9 })
 
   // Escape closes a hover-opened popover while the focus is elsewhere, and leaves it there
   const elsewhere = document.body.appendChild(document.createElement('button'))
@@ -172,6 +176,7 @@ it('the playback popover opens on hover and focus and closes on Escape', async (
   fireEvent.keyDown(elsewhere, { key: 'Escape' })
   flushSync()
   expect(panel()).toBeNull()
+  expect(commands.at(-1)).toEqual({ action: 'seek', position: 9.5 })
   expect(document.activeElement).toBe(elsewhere)
   fireEvent.pointerLeave(speaker())
   fireEvent.pointerEnter(speaker())
