@@ -76,6 +76,17 @@ const sample = () => {
   return out
 }
 
+// The release suite's `sites` job builds the site first and sets GLADOFFICE_STYLES_SITE_BUILT=1
+// (docs/testing/ci.md), so a missing or partial build fails there instead of skipping every
+// test below; a plain local run without a build still skips them.
+it('the built style site is there when the gate expects it', () => {
+  if (process.env.GLADOFFICE_STYLES_SITE_BUILT !== '1') return
+  expect(
+    full,
+    `GLADOFFICE_STYLES_SITE_BUILT=1 but ${ROOT} holds no full build: run bun run build:styles-site first`,
+  ).toBe(true)
+})
+
 describe.skipIf(!full)('the built style site', () => {
   it('every style has a page in every language', () => {
     const have = new Set(files)
@@ -319,9 +330,13 @@ describe.skipIf(!full)('the built style site', () => {
         expect(html, file).not.toContain('about-dialog')
         expect(html, file).toContain('id="site-external-link-hint"')
         const nav = /<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html)![1]!
-        const links = [...nav.matchAll(/<a href="([^"]+)"[^>]*?(aria-current="page")?>/g)]
+        // every anchor, whatever its attributes' order (`<a class="site-nav-open" href="/">`)
+        const links = [...nav.matchAll(/<a\b([^>]*)>/g)].map((m) => [
+          /\shref="([^"]+)"/.exec(m[1]!)![1],
+          m[1]!.includes('aria-current="page"'),
+        ])
         expect(
-          links.map((m) => m[1]),
+          links.map((m) => m[0]),
           file,
         ).toEqual([
           href(lang === 'en' ? '' : `${lang}/`),
@@ -333,7 +348,7 @@ describe.skipIf(!full)('the built style site', () => {
           '/',
         ])
         expect(
-          links.filter((m) => m[2]).map((m) => m[1]),
+          links.filter((m) => m[1]).map((m) => m[0]),
           file,
         ).toEqual([href(lang === 'en' ? '' : `${lang}/`)])
         // the old header and theme scripts are gone
@@ -363,19 +378,27 @@ describe.skipIf(!full)('the built style site', () => {
         const links = [...footers[0]![1]!.matchAll(/<a\b([^>]*)>/g)].map((m) => m[1]!)
         const hrefOf = (attrs: string) => /\shref="([^"]+)"/.exec(attrs)![1]
         const prefix = lang === 'en' ? '' : `${lang}/`
+        // the logo, Styles, Help, Licenses, Privacy, About and GitHub (shell.md, Site footer;
+        // owner decision 2026-11-20), then the licence line's CC BY-SA 4.0, CC0 and Apache-2.0
         expect(links.map(hrefOf), file).toEqual([
           '/',
           href(prefix),
           `/${prefix}help`,
-          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?about$/),
-          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?privacy$/),
           expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?licenses$/),
+          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?privacy$/),
+          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?about$/),
           'https://github.com/gladoffice/gladoffice',
+          'https://creativecommons.org/licenses/by-sa/4.0/legalcode',
+          'https://creativecommons.org/publicdomain/zero/1.0/legalcode',
+          '/licenses/LICENSE-APACHE',
         ])
         expect(links.filter((a) => a.includes('aria-current="page"')).map(hrefOf), file).toEqual([
           href(prefix),
         ])
-        expect(links.at(-1), file).toContain('target="_blank" rel="noopener noreferrer"')
+        // GitHub and the Creative Commons links open in a new tab
+        for (const i of [6, 7, 8])
+          expect(links[i], file).toContain('target="_blank" rel="noopener noreferrer"')
+        expect(links[9], file).not.toContain('target=')
         // the style site's own footer is gone
         expect(html, file).not.toContain('class="foot"')
       }

@@ -413,7 +413,9 @@ test('Licences opens from About and its licence files remain accessible beside t
       .getByRole('link', { name: SITE_DICTIONARIES[lang]!.licensesTitle, exact: true })
       .click()
     await expect(page).toHaveURL(new RegExp(`${prefix}/licenses$`))
-    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(11)
+    // the sections of docs/spec/site-pages.md, Licences page (website text and prompts since
+    // 2026-11-28)
+    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(12)
     for (const [file, content] of [
       ['LICENSE', 'GladOffice licensing'],
       ['NOTICE', 'GenOffice'],
@@ -1191,7 +1193,13 @@ test('the site footer is the same on Home, About and a style page, and GitHub op
   const styles = await page.request.get('/zh/styles/')
   if (styles.ok() && !(await styles.text()).includes('id="app"')) {
     const style = await read('/zh/styles/woodcut', 'body >')
-    expect(style.links.map(([path, text, label]) => [path, text || null, label])).toEqual(expected)
+    // the style site adds the licence line under the links (shell.md, Site footer, Licence line)
+    expect(style.links.map(([path, text, label]) => [path, text || null, label])).toEqual([
+      ...expected,
+      ['https://creativecommons.org/licenses/by-sa/4.0/legalcode', 'CC BY-SA 4.0', null],
+      ['https://creativecommons.org/publicdomain/zero/1.0/legalcode', 'CC0', null],
+      ['/licenses/LICENSE-APACHE', 'Apache-2.0', null],
+    ])
     expect(style.current).toEqual(['footer-styles-link'])
   }
   // GitHub opens in a new tab and the page stays
