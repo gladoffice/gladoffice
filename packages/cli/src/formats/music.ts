@@ -39,7 +39,7 @@ import {
   withFingerprint,
   type OpCatalog,
 } from '../op-catalog'
-import { bravuraPath, musicLibraryDir, musicModelsDir } from '../resources'
+import { bravuraPath, configureLocalFontFiles, musicLibraryDir, musicModelsDir } from '../resources'
 import { CliError, EXIT, newerFormatError, unavailable } from '../result'
 import { encodeSound } from './audio'
 import { didYouMean } from '../suggest'
@@ -461,7 +461,8 @@ export async function renderMusic(
 
 /**
  * The editor's score export (apps/music/src/score-export.ts, docs/spec/music.md, Score PDF
- * and image) in jsdom: Bravura from disk, the PDF's words in the standard Times faces,
+ * and image) in jsdom: Bravura from disk, the PDF's words in the standard Times faces
+ * (right-to-left lyrics shaped in the GladOffice fonts of their script, from disk),
  * a PNG drawn from the SVG in a local browser (the diagram renderer's page).
  */
 export async function renderScoreFile(
@@ -479,6 +480,8 @@ export async function renderScoreFile(
   await ensureDom()
   const fontBytes = new Uint8Array(readFileSync(font))
   await measureTextWithoutCanvas(fontBytes)
+  // Hebrew, Arabic and Persian lyrics: the GladOffice faces of their script, read from disk
+  if (format === 'pdf') configureLocalFontFiles()
   const { exportScore } = await import('@gladoffice/music/score-export')
   const { en } = await import('@gladoffice/music/strings')
   const svgOrPdf = await exportScore(doc, format === 'png' ? 'svg' : format, {

@@ -31,7 +31,8 @@ interface ScoreExportOptions {
   tempo?: boolean
   /**
    * Hosts without the app's files (the CLI): the Bravura bytes, and the PDF's text in
-   * the standard Times faces instead of the GladOffice fonts
+   * the standard Times faces instead of the GladOffice fonts (right-to-left lyrics still
+   * in the GladOffice faces of their script, when the host can read them)
    */
   musicFont?: () => Promise<Uint8Array>
   standardText?: boolean

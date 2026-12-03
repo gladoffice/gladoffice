@@ -596,8 +596,9 @@ export async function scorePdf(
     })
   for (const item of placed)
     for (const w of systemWords(item)) words.push({ page: item.page, words: w })
-  // the standard Times faces have no right-to-left letters: those words go as before
-  const rtl = options.standardText ? [] : words.filter((w) => w.words.rtl)
+  // right-to-left words are shaped in the GladOffice faces, with the standard Times faces
+  // too (those have no Hebrew or Arabic letters); without the font files they are left out
+  const rtl = words.filter((w) => w.words.rtl)
   const ltr = words.filter((w) => !rtl.includes(w))
   const all = ltr.map((w) => w.words)
   const faces = options.standardText ? await standardFaces(pdf, all) : await embedFaces(pdf, all)

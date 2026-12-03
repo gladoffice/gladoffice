@@ -3,7 +3,13 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { exportAbc, exportMusicXml, parseMusicFile, serializeText } from '@gladoffice/music-core'
+import {
+  exportAbc,
+  exportMusicXml,
+  newScore,
+  parseMusicFile,
+  serializeText,
+} from '@gladoffice/music-core'
 import { scoreText } from '@gladoffice/music-core/score-text'
 import { renderMusic } from '../src/formats/music'
 import { run, tempDir } from './helpers'
@@ -386,6 +392,35 @@ describe('music command', () => {
     expect(text).toMatch(/^<\?xml[^>]*>\n<svg /)
     expect(text).toContain('class="music-glyph"')
     expect(text).toContain('Lantern Waltz')
+  })
+
+  it('music render PDF keeps Hebrew and Arabic lyrics as shaped text in the GladOffice fonts', async () => {
+    const dir = tempDir()
+    const doc = newScore('RTL lyrics')
+    for (const bar of doc.sections[0]!.bars)
+      bar.notes.melody = [0, 1, 2, 3].map(() => ({ pitch: 67, dur: { base: 4 as const } }))
+    const words: [string, ('begin' | 'end')?][] = [
+      ['יום'],
+      ['הו', 'begin'],
+      ['לדת', 'end'],
+      ['שמח,'],
+      ['س', 'begin'],
+      ['نة', 'end'],
+      ['حلوة'],
+      ['جميل'],
+    ]
+    const sung = doc.sections[0]!.bars.flatMap((b) => b.notes.melody!)
+    words.forEach(([text, syllabic], i) => {
+      sung[i]!.lyric = [{ text, ...(syllabic ? { syllabic } : {}) }]
+    })
+    writeFileSync(join(dir, 'rtl.gladmusic'), serializeText(doc))
+    const pdf = await cli(['music', 'render', 'rtl.gladmusic', '--out', 'rtl.pdf'], dir)
+    expect(pdf.code, pdf.stdout).toBe(0)
+    const { pdfToText } = await import('@gladoffice/file-parse')
+    const text = await pdfToText(new Uint8Array(readFileSync(join(dir, 'rtl.pdf'))))
+    // jeem after hah: letters sharing an outline still read back as themselves
+    for (const word of ['יום', 'הו', 'לדת', 'שמח', 'نة', 'حلوة', 'جميل'])
+      expect(text).toContain(word)
   })
 
   it('music render draws a PNG score in a local browser or says it needs one', async () => {
