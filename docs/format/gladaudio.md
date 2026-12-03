@@ -559,8 +559,10 @@ of the version:
   damaged central directory: "X could not be read to check that it is not a newer GladOffice
   project; save it under another name.", `unchecked-target`). Only a target that is not there
   passes unread. A target that cannot be read back at all (Android's saved documents) is
-  refused for an audio project or a sound written over it, and written as before for every
-  other kind of document. Export of the mix works. A writer of this version always writes `file`.
+  written by a plain Save to the document the tab opened or last saved (its version was
+  checked when it was read or written); a Save As, or any other write of an audio project or a
+  sound over such a target, is refused as `unchecked-target`. Every other kind of document is
+  written as before. Export of the mix works. A writer of this version always writes `file`.
 - **The same or a lower minor**: a field the format does not define is an error naming its
   path (`tracks[1].clips[4].gain: unknown field`).
 - **A lower major**: refused (there is none: schema 1 is the first).
@@ -762,7 +764,8 @@ view; two project.json and one past 64 MiB are refused before inflating`, `a fil
 project is never written over, in any format; a missing or other file is`, `a project whose
 version cannot be read, or a file that cannot be read back, is refused, not passed`, `a plain
 Save into an open folder that became a newer project is refused, nothing written`, `Save As a
-WAV over a file holding a newer project is refused by the platform`;
+WAV over a file holding a newer project is refused by the platform`, `Android: a plain Save
+to the document the tab opened is written; a Save As over an unread one is refused`;
 `packages/cli/tests/live.test.ts`: `live save never writes over a file holding an audio project
 of a newer version`.
 

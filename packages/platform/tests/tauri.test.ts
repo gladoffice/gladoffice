@@ -146,6 +146,9 @@ describe('desktop files', () => {
     expect(calls.map((call) => call.command)).toEqual([
       'pick_open_files',
       'pick_save_file',
+      // the one check before a write: is the target there (a newer audio project is not
+      // written over; gladaudio.md, Versions)
+      'file_size',
       'write_file',
     ])
     expect(calls[0]!.args).toMatchObject({ multiple: true, filters: [{ extensions: ['md'] }] })

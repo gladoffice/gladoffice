@@ -282,4 +282,36 @@ describe('one check before every write', () => {
     ).rejects.toMatchObject({ code: 'newer-file' })
     expect(written).toBe(false)
   })
+
+  it('Android: a plain Save to the document the tab opened is written; a Save As over an unread one is refused', async () => {
+    const writes: string[] = []
+    const saved = (name: string) => ({
+      name,
+      getFile: async (): Promise<File> => {
+        throw new Error('Reading a saved document is not available')
+      },
+      createWritable: async () => ({
+        write: async () => {
+          writes.push(name)
+        },
+        close: async () => {},
+      }),
+    })
+    const storage = new MemoryStorage()
+    // the document the tab opened, its version checked when it was read
+    await storage.write([
+      { store: 'handles', key: 't', value: { id: 't', handle: saved('Talk.gladaudio') } },
+    ])
+    const platform = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker: async () => saved('Other.gladaudio') }),
+    })
+    const file = { id: 't', name: 'Talk.gladaudio', bytes: ours, mimeType: AUDIO, lastModified: 1 }
+    await platform.files.save(file, { extensions: ['gladaudio'] })
+    expect(writes).toEqual(['Talk.gladaudio'])
+    await expect(
+      platform.files.save(file, { saveAs: true, extensions: ['gladaudio'] }),
+    ).rejects.toMatchObject({ code: 'unchecked-target', params: { name: 'Other.gladaudio' } })
+    expect(writes).toEqual(['Talk.gladaudio'])
+  })
 })

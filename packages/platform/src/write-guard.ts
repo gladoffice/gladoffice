@@ -83,17 +83,24 @@ const isAudioOutput = (bytes: Uint8Array) =>
 
 /**
  * Refuse to write over `target` when it holds an audio project of a newer version, or holds
- * one whose version cannot be read. `bytes` is what is about to be written: a target that
- * cannot be read back at all (Android's saved documents) is refused only for audio output,
- * the only output written in place over a project.
+ * one whose version cannot be read. `bytes` is what is about to be written. A target that
+ * cannot be read back at all (Android's saved documents) passes for a plain Save to the
+ * tab's own document (`own`), checked when it was read or written, and for output other
+ * than audio; a Save As or any other write of audio over it is refused.
  */
-export async function assertWritableTarget(target: WriteTarget, bytes?: Uint8Array): Promise<void> {
+export async function assertWritableTarget(
+  target: WriteTarget,
+  bytes?: Uint8Array,
+  { own = false }: { own?: boolean } = {},
+): Promise<void> {
   if (target.kind === 'folder') return folderTarget(target)
   let file: RangeReader | undefined
   try {
     file = await target.open()
   } catch (error) {
-    if (bytes && !isAudioOutput(bytes)) return
+    // a plain Save to the document the tab opened or last saved (Android's saved document,
+    // which is never read back): its version was checked when it was read or written
+    if (own || (bytes && !isAudioOutput(bytes))) return
     throw unchecked(target, error)
   }
   if (!file) return

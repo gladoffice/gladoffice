@@ -348,6 +348,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   async function writeTarget(
     handle: BrowserFileHandle | DirectoryHandleLike,
     bytes: Uint8Array,
+    /** a plain Save to the tab's own document: one that cannot be read back is written */
+    own = false,
   ): Promise<Map<string, Uint8Array> | undefined> {
     await ensureWritable(handle)
     // a package folder: only the entries that changed are written; its entries as it holds
@@ -360,6 +362,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     await guard.assertWritableTarget(
       { kind: 'file', name: handle.name, open: () => openTarget(handle, guard.blobReader) },
       bytes,
+      { own },
     )
     const writer = await handle.createWritable()
     try {
@@ -409,6 +412,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
 
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
     let handle: BrowserFileHandle | DirectoryHandleLike | undefined
+    let own = false
     const picker = pickers().showSaveFilePicker
     const selectTarget = () => {
       saveOptions.onPick?.()
@@ -430,6 +434,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       handle = handles.get(input.id) ?? undefined
       if (!handles.has(input.id))
         handle = (await storage.get<StoredHandle>('handles', input.id))?.handle
+      // a plain Save to the document the tab opened or last saved: its version was checked
+      // when it was read or written
+      own = !!handle
       if (!handle && picker) handle = await pick()
     }
     // the target must carry the format's extension, in every editor (a folder is named by
@@ -447,7 +454,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     let method: SaveResult['method']
     saveOptions.onWrite?.()
     if (handle) {
-      const entries = await writeTarget(handle, file.bytes)
+      const entries = await writeTarget(handle, file.bytes, own)
       if (entries) saveOptions.onEntries?.(entries)
       handles.set(file.id, handle)
       method = 'file-system'
