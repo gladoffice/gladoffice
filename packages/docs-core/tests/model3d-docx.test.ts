@@ -133,9 +133,24 @@ describe('3D pictures in docx', () => {
     files['word/_rels/document.xml.rels'] = strToU8(
       rels.replace(/<Relationship\b([^>]*?)\s*\/>/g, '<Relationship$1></Relationship>'),
     )
-    const { pictures } = await open(zipSync(files))
-    expect(pictures.map((p) => Boolean(p.attrs.model3d))).toEqual([true, false])
+    const re = await open(zipSync(files))
+    expect(re.pictures.map((p) => Boolean(p.attrs.model3d))).toEqual([true, false])
+    // the opened package keeps no old GLB relationship or part: saved again, one model, one GLB
+    const pass = unzipSync(openModel3dDocx(zipSync(files))!.bytes)
+    expect(strFromU8(pass['word/_rels/document.xml.rels']!)).not.toContain('model3d')
+    expect(Object.keys(pass).filter((p) => p.endsWith('.glb'))).toEqual([])
+    const again = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+    })
+    again.commands.setContent(re.json as never)
+    const twice = unzipSync(await save(again, re.parsed))
+    expect(Object.keys(twice).filter((p) => p.endsWith('.glb'))).toHaveLength(1)
+    expect(
+      strFromU8(twice['word/_rels/document.xml.rels']!).match(/relationships\/model3d"/g),
+    ).toHaveLength(1)
     editor.destroy()
+    again.destroy()
   })
 
   it('a 3D picture is a plain picture to a reader that ignores the extension', async () => {
