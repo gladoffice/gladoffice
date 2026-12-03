@@ -148,3 +148,54 @@ describe('sheet apply: batch ops bound to sheet identity (Codex r8)', () => {
     expect(gone.json().message).toMatch(/deleted later in the batch/)
   })
 })
+
+describe('sheet apply: ranges and link destinations (Codex r9)', () => {
+  it('a range whose two ends name the sheet shrinks as one range', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a']])
+    expect((await apply(out, dir, [{ op: 'addSheet', name: 'Other' }])).code).toBe(0)
+    const r = await apply(out, dir, [
+      { op: 'setFormula', sheet: 'Other', address: 'B4', formula: '=SUM(table!A1:table!A10)' },
+      { op: 'deleteRows', sheet: 'table', row: 1, count: 1 },
+    ])
+    expect(r.code).toBe(0)
+    expect(await part(out, 'xl/worksheets/sheet2.xml')).toContain('<f>SUM(table!A1:table!A9)</f>')
+  })
+
+  it('a link to a tab made later in the batch binds to that tab', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a']])
+    expect((await apply(out, dir, [{ op: 'addSheet', name: 'Other' }])).code).toBe(0)
+    const r = await apply(out, dir, [
+      { op: 'setHyperlink', sheet: 'Other', address: 'A1', target: 'Forecast!A2' },
+      { op: 'addSheet', name: 'Forecast' },
+      { op: 'setCell', sheet: 'Forecast', address: 'A2', value: 5 },
+      { op: 'renameSheet', sheet: 'Forecast', name: 'Archive' },
+      { op: 'addSheet', name: 'Forecast' },
+    ])
+    expect(r.code).toBe(0)
+    expect(await part(out, 'xl/worksheets/sheet2.xml')).toContain('location="Archive!A2"')
+  })
+
+  it('a link to whole columns follows a delete like a formula; a name never moves', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a', 'b', 'c']])
+    expect((await apply(out, dir, [{ op: 'addSheet', name: 'Other' }])).code).toBe(0)
+    const columns = await apply(out, dir, [
+      { op: 'setHyperlink', sheet: 'Other', address: 'A1', target: 'table!B:B' },
+      { op: 'deleteCols', sheet: 'table', column: 'B', count: 1 },
+    ])
+    expect(columns.code).toBe(1)
+    expect(columns.json().message).toMatch(/deleted later in the batch/)
+    const named = await apply(out, dir, [
+      { op: 'setHyperlink', sheet: 'Other', address: 'A2', target: 'table!YTD2025' },
+      { op: 'setHyperlink', sheet: 'Other', address: 'A3', target: 'table!C:C' },
+      { op: 'insertRows', sheet: 'table', row: 1, count: 1 },
+      { op: 'insertCols', sheet: 'table', column: 'A', count: 1 },
+    ])
+    expect(named.code).toBe(0)
+    const other = await part(out, 'xl/worksheets/sheet2.xml')
+    expect(other).toContain('location="table!YTD2025"')
+    expect(other).toContain('location="table!D:D"')
+  })
+})

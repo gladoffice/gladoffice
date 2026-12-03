@@ -128,6 +128,7 @@ import {
   isShiftingOp,
   shiftChartReferences,
   shiftCrossSheetFormulas,
+  shiftOwnTableFormulas,
   shiftDefinedNames,
   shiftDrawingAnchors,
   shiftTablePart,
@@ -994,6 +995,8 @@ export async function planCellEditsToXlsx(
     const nameByPath = new Map([...worksheetPaths].map(([name, path]) => [path, name]))
     chartParts ??= await partsNamedBy(pkg, 'chart')
     tableParts ??= await partsNamedBy(pkg, 'table')
+    // the edited sheet's own tables read it unqualified
+    const ownTables = await tablesOnSheet(pkg, editedPath)
     for (const path of await pkg.paths()) {
       const isOtherSheet = isWorksheetPart(path) && path !== editedPath
       // a worksheet stored under xl/charts/ is still a worksheet; a table's calculated
@@ -1018,9 +1021,11 @@ export async function planCellEditsToXlsx(
         trackedName !== undefined
           ? (worksheetXmls.get(trackedName) ?? '')
           : await pkg.readText(path)
-      const shifted = isChart
-        ? shiftChartReferences(xml, sheetName, ops)
-        : shiftCrossSheetFormulas(xml, sheetName, ops)
+      const shifted = ownTables.has(path)
+        ? shiftOwnTableFormulas(xml, sheetName, ops)
+        : isChart
+          ? shiftChartReferences(xml, sheetName, ops)
+          : shiftCrossSheetFormulas(xml, sheetName, ops)
       if (shifted === xml) continue
       if (trackedName !== undefined) {
         worksheetXmls.set(trackedName, shifted)

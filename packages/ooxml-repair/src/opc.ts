@@ -137,6 +137,22 @@ export function tagAttributes(tag: string): Map<string, string> {
 }
 
 /**
+ * An open tag's attributes by qualified name, or null when the tag does not read as
+ * name="value" pairs to its end (`<hyperlink typo location="…"/>`): a writer must not
+ * take an attribute it could not read for an absent one.
+ */
+export function strictTagAttributes(tag: string): Map<string, string> | null {
+  const out = new Map<string, string>()
+  TAG_ATTRIBUTE.lastIndex = TAG_NAME.exec(tag)?.[0].length ?? 0
+  let at = TAG_ATTRIBUTE.lastIndex
+  for (let match = TAG_ATTRIBUTE.exec(tag); match; match = TAG_ATTRIBUTE.exec(tag)) {
+    out.set(match[1]!, decode(match[2] ?? match[3] ?? ''))
+    at = TAG_ATTRIBUTE.lastIndex
+  }
+  return /^\s*\/?>$/.test(tag.slice(at)) ? out : null
+}
+
+/**
  * An open tag (or empty element) with attribute `name` set to `value` (in place, else
  * last) or removed for undefined. The tag is read attribute by attribute, so text inside
  * another attribute's value (`comment='localSheetId="9"'`) is never taken for one.
@@ -290,13 +306,17 @@ export function spliceSpans(
   return out
 }
 
-/** `value` as an attribute value in double quotes. */
+/** `value` as an attribute value in double quotes; a tab, line feed or carriage return is
+ *  a character reference, since XML reads a raw one in an attribute as a space. */
 export function escapeAttribute(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+    .replace(/\t/g, '&#9;')
+    .replace(/\n/g, '&#10;')
+    .replace(/\r/g, '&#13;')
 }
 
 /** An empty element `local` with `prefix` and the given attributes, values escaped. */

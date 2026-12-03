@@ -7,7 +7,7 @@
 /// sheet-scoped name (`Data!TaxRate`), is reported with its spans. Addresses may be typed
 /// in any letter case (`Data!a10`).
 
-interface SheetQualifier {
+export interface SheetQualifier {
   /** the first sheet, unquoted */
   readonly first: string
   /** the last sheet of a 3-D span */
@@ -31,7 +31,7 @@ const SHEET = String.raw`[\p{L}_][\p{L}\p{N}_.]*`
 const ADDRESS =
   String.raw`(?:\$?[A-Za-z]{1,3}\$?[0-9]+(?::\$?[A-Za-z]{1,3}\$?[0-9]+)?` +
   String.raw`|\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3}` +
-  String.raw`|\$?[0-9]+:\$?[0-9]+)(?![\p{L}\p{N}_.(])`
+  String.raw`|\$?[0-9]+:\$?[0-9]+)(?![\p{L}\p{N}_.(!])`
 const ADDRESS_AT = new RegExp(ADDRESS, 'uy')
 const NAME_AT = new RegExp(String.raw`[\p{L}_\\][\p{L}\p{N}_.\\?]*(?![\p{L}\p{N}_(])`, 'uy')
 const QUALIFIER_AT = new RegExp(String.raw`(${SHEET})(?::(${SHEET}))?!`, 'uy')
@@ -70,16 +70,35 @@ function quotedEnd(text: string, index: number): number {
 }
 
 /// What follows a qualifier's `!`: [address, name, end].
+/// An end of an address inside Excel's grid: column XFD at most, row 1,048,576 at most
+/// (`YTD2025` is a name).
+function inGrid(address: string): boolean {
+  return address.split(':').every((end) => {
+    const match = /^\$?([A-Za-z]*)\$?([0-9]*)$/.exec(end)
+    if (!match) return false
+    const letters = (match[1] ?? '').toUpperCase()
+    const row = match[2] === '' ? 1 : Number(match[2])
+    const column = letters.length < 3 || letters <= 'XFD'
+    return column && row >= 1 && row <= 1_048_576
+  })
+}
+
+/// The address at `index` (ADDRESS, never followed by '!', inside the grid), or null.
+function readAddress(text: string, index: number): string | null {
+  const match = matchAt(ADDRESS_AT, text, index)
+  return match && inGrid(match[0]) ? match[0] : null
+}
+
 function readTarget(text: string, index: number): [string, string, number] {
-  const address = matchAt(ADDRESS_AT, text, index)
-  if (address) return [address[0], '', index + address[0].length]
+  const address = readAddress(text, index)
+  if (address !== null) return [address, '', index + address.length]
   const name = matchAt(NAME_AT, text, index)
   if (name) return ['', name[0], index + name[0].length]
   return ['', '', index]
 }
 
 /// Every sheet reference of this workbook in the formula, in order.
-function scanSheetReferences(formula: string): SheetReference[] {
+export function scanSheetReferences(formula: string): SheetReference[] {
   const found: SheetReference[] = []
   let i = 0
   while (i < formula.length) {
@@ -146,10 +165,10 @@ function scanSheetReferences(formula: string): SheetReference[] {
       i = after
       continue
     }
-    const address = matchAt(ADDRESS_AT, formula, i)
-    if (address) {
-      found.push({ start: i, end: i + address[0].length, address: address[0], name: '' })
-      i += address[0].length
+    const address = readAddress(formula, i)
+    if (address !== null) {
+      found.push({ start: i, end: i + address.length, address, name: '' })
+      i += address.length
       continue
     }
     const run = matchAt(RUN_AT, formula, i)

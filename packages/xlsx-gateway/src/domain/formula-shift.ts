@@ -2,7 +2,11 @@
 // Modified by GladOffice.
 import { columnIndex, columnLabel } from './cell-address'
 import type { StructuralOperation } from './workbook-dsl'
-import { editSheetReferences, sameSheetName } from '../gateway/sheet-references'
+import {
+  sameSheetName,
+  scanSheetReferences,
+  type SheetReference,
+} from '../gateway/sheet-references'
 
 /**
  * Rewrites A1-style references in a formula after rows/columns shift, the way
@@ -233,25 +237,54 @@ export function shiftFormulaRefs(
   let hasRefError = false
   // the gateway's one sheet-reference reader: string literals, structured references,
   // other workbooks ([1]Data!A1) and 3-D spans are never shifted
-  const rewritten = editSheetReferences(formula, (reference) => {
-    if (reference.address === '') return undefined
+  const applies = (reference: SheetReference): boolean => {
+    if (reference.address === '') return false
     const qualifier = reference.qualifier
-    const applies =
-      qualifier === undefined
-        ? formulaSheetMatchesOp
-        : qualifier.last === undefined && sameSheetName(qualifier.first, opSheetName)
-    if (!applies) return undefined
-    const prefix = qualifier === undefined ? '' : `${qualifier.text}!`
-    const next = shiftAddress(reference.address, spec)
-    if (next === null) {
-      changed = true
+    return qualifier === undefined
+      ? formulaSheetMatchesOp
+      : qualifier.last === undefined && sameSheetName(qualifier.first, opSheetName)
+  }
+  const prefixOf = (reference: SheetReference) =>
+    reference.qualifier === undefined ? '' : `${reference.qualifier.text}!`
+  const references = scanSheetReferences(formula)
+  let rewritten = ''
+  let at = 0
+  for (let index = 0; index < references.length; index++) {
+    const reference = references[index]!
+    if (!applies(reference)) continue
+    // Data!A1:Data!A10 is one range: both ends name the sheet, so it shrinks as one
+    const next = references[index + 1]
+    const pair =
+      next !== undefined &&
+      reference.qualifier !== undefined &&
+      next.start === reference.end + 1 &&
+      formula[reference.end] === ':' &&
+      applies(next) &&
+      next.qualifier !== undefined &&
+      !reference.address.includes(':') &&
+      !next.address.includes(':')
+    const end = pair ? next : reference
+    const shifted = shiftAddress(
+      pair ? `${reference.address}:${next.address}` : reference.address,
+      spec,
+    )
+    let text: string
+    if (shifted === null) {
       hasRefError = true
-      return `${prefix}#REF!`
+      text = `${prefixOf(reference)}#REF!`
+    } else if (pair) {
+      const [first, second] = shifted.split(':')
+      text = `${prefixOf(reference)}${first}:${prefixOf(next)}${second}`
+    } else {
+      text = prefixOf(reference) + shifted
     }
-    // written in capitals, as Excel stores an address it has moved
-    if (next !== reference.address) changed = true
-    return prefix + next
-  })
+    const original = formula.slice(reference.start, end.end)
+    if (shifted === null || text !== original) changed = true
+    rewritten += formula.slice(at, reference.start) + text
+    at = end.end
+    if (pair) index++
+  }
+  rewritten += formula.slice(at)
   return { formula: rewritten, changed, hasRefError }
 }
 
@@ -260,7 +293,7 @@ export function shiftFormulaRefs(
  * (a reference wholly deleted or pushed off the grid). A range that partly overlaps a
  * deleted region shrinks.
  */
-function shiftAddress(address: string, spec: ShiftSpec): string | null {
+export function shiftAddress(address: string, spec: ShiftSpec): string | null {
   const ends = address.toUpperCase().split(':')
   const parts = ends.map((end): RefPart | undefined => {
     const match = /^(\$?)([A-Z]{0,3})(\$?)([0-9]*)$/.exec(end)

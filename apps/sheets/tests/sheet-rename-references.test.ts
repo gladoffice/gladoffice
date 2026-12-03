@@ -354,3 +354,89 @@ describe('a row shift reaches every formula location (Codex r8)', () => {
     )
   })
 })
+
+describe('row shifts and renames read formula text as XML everywhere (Codex r9)', () => {
+  const insertRowOn = (sheetName: string) => [
+    { sheetName, ops: [{ kind: 'insert-rows' as const, index: 0, count: 1 }] },
+  ]
+
+  it('a CDATA formula and a threshold on the edited sheet move with its rows', async () => {
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      replaceIn(
+        parts,
+        'xl/worksheets/sheet1.xml',
+        '<c r="C1"><v>7</v></c>',
+        '<c r="C1"><f><![CDATA[A2+1]]></f><v>7</v></c>',
+      )
+      replaceIn(
+        parts,
+        'xl/worksheets/sheet1.xml',
+        '<dataValidations',
+        '<conditionalFormatting sqref="A1"><cfRule type="colorScale" priority="2"><colorScale>' +
+          '<cfvo type=\'formula\' val=\'$A$2\'/><cfvo type="max"/><color rgb="FFFF0000"/>' +
+          '<color rgb="FF00FF00"/></colorScale></cfRule></conditionalFormatting><dataValidations',
+      )
+    })
+    const saved = await applyCellEditsToXlsx(source, [], insertRowOn('Data'))
+    const sheet = (await text(saved.buffer, 'xl/worksheets/sheet1.xml'))!
+    expect(sheet).toContain('<f>A3+1</f>')
+    expect(sheet).toContain('val="$A$3"')
+    expect(sheet).not.toContain('CDATA')
+  })
+
+  it("a table's calculated column on its own sheet moves with that sheet's rows", async () => {
+    const source = await reshaped((parts) => {
+      replaceIn(
+        parts,
+        'xl/tables/table1.xml',
+        '<tableColumn id="1" name="Amt"/>',
+        '<tableColumn id="1" name="Amt"><calculatedColumnFormula>$B$2+1' +
+          '</calculatedColumnFormula></tableColumn>',
+      )
+    }, buildSatelliteSheetFixture)
+    const saved = await applyCellEditsToXlsx(source, [], insertRowOn('Deco'))
+    expect(await text(saved.buffer, 'xl/tables/table1.xml')).toContain(
+      '<calculatedColumnFormula>$B$3+1</calculatedColumnFormula>',
+    )
+  })
+
+  it('a single-quoted hyperlink anchor moves with its row', async () => {
+    const source = await otherWith(
+      "<hyperlinks><hyperlink ref='B3' location='Other!A10'/></hyperlinks>",
+    )
+    const sheet = await otherXml(
+      (await applyCellEditsToXlsx(source, [], insertRowOn('Other'))).buffer,
+    )
+    expect(sheet).toMatch(/<hyperlink ref="B4" location="Other!A11"\/>/)
+  })
+
+  it('a second qualified end is never read as part of the first address', () => {
+    expect(renameSheetInFormula('=SUM(YTD2025!A1:YTD2025!A10)', 'YTD2025', 'Archive')).toBe(
+      '=SUM(Archive!A1:Archive!A10)',
+    )
+  })
+
+  it('a carriage return in a formula string stays a character reference', async () => {
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      replaceIn(
+        parts,
+        'xl/worksheets/sheet2.xml',
+        '<v>1</v>',
+        '<f>Data!A1&amp;"&#13;"</f><v>10</v>',
+      )
+    })
+    const saved = await applyCellEditsToXlsx(source, [], [], [], dataToArchive)
+    expect(await otherXml(saved.buffer)).toContain('<f>Archive!A1&amp;"&#13;"</f>')
+  })
+
+  it('a hyperlink whose attributes cannot be read fails the rename', async () => {
+    const source = await otherWith(
+      '<hyperlinks><hyperlink ref="B1" typo location="Data!A2"/></hyperlinks>',
+    )
+    await expect(applyCellEditsToXlsx(source, [], [], [], dataToArchive)).rejects.toThrow(
+      /cannot be read/,
+    )
+  })
+})

@@ -37,6 +37,7 @@ import {
   assertPayloadsFollowShifts,
   BATCH_WORKBOOK,
   bindLinkTarget,
+  bindPendingLinks,
   renamePendingReferences,
   REPLAYED_OPS,
   replayStructure,
@@ -394,6 +395,7 @@ export async function runWorkbookDsl(
       )
       if (plan.structuralChanges.length || plan.sheetRenames.length) {
         live = new Map(adapter.getSnapshot().sheets.map((s) => [s.name, s.id]))
+        bindPendingLinks(ops as BatchOp[], live)
       }
     }
     // a sort expanded into cell writes is still one sort in the plan

@@ -237,11 +237,14 @@ interface ScanFrame {
 /**
  * The elements whose local name `wanted` accepts, in document order, read with the same
  * tokens as `parse` but without building a tree (a worksheet may hold millions of
- * cells); null when the part is not well-formed.
+ * cells); null when the part is not well-formed. A `fragment` (a slice of a part, such
+ * as the text before or after its sheetData) may close elements it did not open and leave
+ * open the ones it did; a close that does not match its open is still refused.
  */
 export function scanElements(
   xml: string,
   wanted: (local: string) => boolean,
+  fragment = false,
 ): ScannedElement[] | null {
   const found: ScannedElement[] = []
   const stack: ScanFrame[] = []
@@ -256,6 +259,7 @@ export function scanElements(
       if (top?.wanted) top.text += tag.slice(9, -3)
     } else if (tag[1] === '/') {
       const frame = stack.pop()
+      if (!frame && fragment) continue
       if (!frame || tagOf(`<${tag.slice(2)}`) !== tagOf(frame.tag)) return null
       if (frame.wanted) {
         found.push({
@@ -287,6 +291,6 @@ export function scanElements(
       }
     }
   }
-  if (stack.length) return null
+  if (stack.length && !fragment) return null
   return found.sort((a, b) => a.start - b.start)
 }

@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
-  formatAddress,
-  parseRange,
-  type RangeBounds,
-} from '@gladoffice/xlsx-gateway/domain/cell-address'
-import {
+  shiftAddress,
   shiftIndex,
   shiftSpecForOp,
   type ShiftSpec,
@@ -17,6 +14,7 @@ import {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import {
   sameSheetName,
+  scanSheetReferences,
   splitSheetLocation,
 } from '@gladoffice/xlsx-gateway/gateway/sheet-references'
 import type { StructuralOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
@@ -72,27 +70,45 @@ export function renamePendingReferences(ops: BatchOp[], before: string, after: s
 }
 
 const LINK_SHEET = '__linkSheetId'
+const LINK_PENDING = '__linkSheetName'
 const LINK_CELL = '__linkCell'
 
 /**
  * A link into the workbook is bound to its tab by identity when the op is read, so a
  * later rename, or a tab deleted and recreated under the name, never changes which tab
- * it opens (resolveLinkTargets writes the final target).
+ * it opens (resolveLinkTargets writes the final target). A link to a tab the batch has
+ * not made yet binds when a tab of that name first appears (bindPendingLinks).
  */
 export function bindLinkTarget(op: BatchOp, idsByName: ReadonlyMap<string, string>): void {
   if (op.op !== 'setHyperlink' || typeof op.target !== 'string') return
   if (/^[a-z][a-z0-9+.-]*:/i.test(op.target)) return
   const split = splitSheetLocation(op.target.replace(/^#/, ''))
   if (split === undefined) return
-  const id = [...idsByName].find(([name]) => sameSheetName(name, split.sheet))?.[1]
-  if (id === undefined) return
-  op[LINK_SHEET] = id
   op[LINK_CELL] = split.target
+  op[LINK_PENDING] = split.sheet
+  bindPendingLinks([op], idsByName)
+}
+
+/** Links whose tab did not exist yet bind to a tab of that name now there. */
+export function bindPendingLinks(
+  ops: readonly BatchOp[],
+  idsByName: ReadonlyMap<string, string>,
+): void {
+  for (const op of ops) {
+    const pending = op[LINK_PENDING]
+    if (typeof pending !== 'string') continue
+    const id = [...idsByName].find(([name]) => sameSheetName(name, pending))?.[1]
+    if (id === undefined) continue
+    op[LINK_SHEET] = id
+    delete op[LINK_PENDING]
+  }
 }
 
 /**
- * Each bound link's target in its tab's final name, its cell moved by the row/column ops
- * after it on that tab; a link whose tab or cell the batch deletes is refused.
+ * Each bound link's target in its tab's final name. Its destination is read as formulas
+ * read an address (cell, range, whole columns or rows, within the grid) and moves with
+ * the row/column ops after it on that tab like a formula would; a name never moves. A
+ * link whose tab or address the batch deletes is refused.
  */
 export function resolveLinkTargets(ops: BatchOp[], namesById: ReadonlyMap<string, string>): void {
   ops.forEach((op, position) => {
@@ -109,16 +125,21 @@ export function resolveLinkTargets(ops: BatchOp[], namesById: ReadonlyMap<string
     }
     const name = namesById.get(id) ?? refuse('the tab it links to is deleted later in the batch')
     const hash = String(op.target).startsWith('#') ? '#' : ''
+    const [only, ...rest] = scanSheetReferences(cell)
+    const isAddress =
+      only !== undefined &&
+      rest.length === 0 &&
+      only.qualifier === undefined &&
+      only.start === 0 &&
+      only.end === cell.length &&
+      only.address !== ''
     let target = cell
-    if (/^\$?[A-Za-z]{1,3}\$?[0-9]+(?::\$?[A-Za-z]{1,3}\$?[0-9]+)?$/.test(cell)) {
-      const bounds =
-        shiftBounds(
-          parseRange(cell.replaceAll('$', '').toUpperCase()),
-          shiftsAfter(ops, position, id),
-        ) ?? refuse('the cell it links to is deleted later in the batch')
-      const start = formatAddress(bounds.startRow, bounds.startColumn)
-      const end = formatAddress(bounds.endRow, bounds.endColumn)
-      target = start === end && !cell.includes(':') ? start : `${start}:${end}`
+    if (isAddress) {
+      for (const spec of shiftsAfter(ops, position, id)) {
+        target =
+          shiftAddress(target, spec) ??
+          refuse('the cells it links to are deleted later in the batch')
+      }
     }
     op.target = `${hash}${formatSheetQualifier(name)}!${target}`
   })

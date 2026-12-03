@@ -12,7 +12,7 @@ import {
   scanElements,
   setAttribute,
   spliceSpans,
-  tagAttributes,
+  strictTagAttributes,
 } from '@gladoffice/ooxml-repair/opc'
 import {
   editSheetReferences,
@@ -222,7 +222,6 @@ export function applyStructuralOps(
     }
   }
   if (outlineTouched) xml = syncOutlineSummaryLevels(xml)
-  if (rowColumnOps(ops).length > 0) xml = shiftOwnLocations(xml, sheetName, ops)
   return shiftOleObjectAnchors(xml, ops)
 }
 
@@ -592,15 +591,36 @@ export type FormulaLocationKind = 'formula' | 'location'
 export function editFormulaLocations(
   xml: string,
   edit: (text: string, kind: FormulaLocationKind) => string,
+  options: {
+    /** a slice of a part (the text around or inside sheetData) */
+    readonly fragment?: boolean
+    /** the `ref` of a shared or array formula's <f> (its anchor range) */
+    readonly anchor?: (ref: string) => string
+  } = {},
 ): string {
   const elements = scanElements(
     xml,
     (local) => FORMULA_ELEMENTS.has(local) || local === 'cfvo' || local === 'hyperlink',
+    options.fragment,
   )
   if (elements === null) throw new Error('A part could not be read to rewrite its formulas.')
+  const unreadable = (): never => {
+    throw new Error('A part has a formula location whose attributes cannot be read.')
+  }
   const spans: { start: number; end: number; text: string }[] = []
   for (const element of elements) {
     if (FORMULA_ELEMENTS.has(element.local)) {
+      if (options.anchor && element.local === 'f' && /\sref\s*=/.test(element.tag)) {
+        const ref = (strictTagAttributes(element.tag) ?? unreadable()).get('ref')
+        const moved = ref === undefined ? ref : options.anchor(ref)
+        if (moved !== ref && moved !== undefined) {
+          spans.push({
+            start: element.start,
+            end: element.tagEnd,
+            text: setAttribute(element.tag, 'ref', moved),
+          })
+        }
+      }
       if (element.text === undefined) continue
       const edited = edit(element.text, 'formula')
       if (edited !== element.text) {
@@ -612,7 +632,7 @@ export function editFormulaLocations(
       }
       continue
     }
-    const attributes = tagAttributes(element.tag)
+    const attributes = strictTagAttributes(element.tag) ?? unreadable()
     const name = element.local === 'cfvo' ? 'val' : 'location'
     const value = attributes.get(name)
     if (value === undefined) continue
@@ -653,8 +673,8 @@ function shiftLocation(location: string, sheetName: string, shift: Shift, axis: 
 }
 
 /// Every formula location of a part shifted for a row/column op on sheetName: in another
-/// part only references qualified with sheetName move; on the sheet itself (ownSheet) only
-/// its hyperlink locations, since its formulas move with transformFormulas.
+/// sheet's part only references qualified with sheetName move; in a part of the sheet
+/// itself (ownSheet: a table on it) unqualified references move too.
 function shiftFormulaLocations(
   xml: string,
   sheetName: string,
@@ -668,21 +688,20 @@ function shiftFormulaLocations(
     result = editFormulaLocations(result, (text, kind) =>
       kind === 'location'
         ? shiftLocation(text, sheetName, shift, axis)
-        : ownSheet
-          ? text
-          : shiftFormulaText(text, sheetName, shift, axis, true),
+        : shiftFormulaText(text, sheetName, shift, axis, !ownSheet),
     )
   }
   return result
 }
 
-/// The sheet's own hyperlink locations that name it, after its row/column ops.
-export function shiftOwnLocations(
-  worksheetXml: string,
+/// A table part on the edited sheet: its calculated and totals formulas read that sheet
+/// unqualified, so they move with its rows and columns.
+export function shiftOwnTableFormulas(
+  tableXml: string,
   sheetName: string,
   ops: readonly StructuralOp[],
 ): string {
-  return shiftFormulaLocations(worksheetXml, sheetName, ops, true)
+  return shiftFormulaLocations(tableXml, sheetName, ops, true)
 }
 
 /// Rewrites references to the edited sheet inside another sheet's formulas
@@ -1462,39 +1481,29 @@ function transformColDefinitions(xml: string, shift: Shift): string {
 /// `<formula>`/`<formula1>`/`<formula2>` bodies of conditional formatting and
 /// data validation rules.
 function transformFormulas(xml: string, sheetName: string, shift: Shift, axis: Axis): string {
-  // Self-closing `<f .../>` must not match — see shiftCrossSheetFormulas.
-  let result = xml.replace(
-    /<f\b([^>]*[^/>])?>([\s\S]*?)<\/f>/g,
-    (_full, rawAttributes: string | undefined, body: string) => {
-      const attributes = rawAttributes ?? ''
-      const rewritten = escapeXmlText(
-        shiftFormulaText(decodeEntities(body), sheetName, shift, axis),
-      )
-      const newAttributes = attributes.replace(
-        /(\bref=")([^"]*)(")/,
-        (_m, prefix: string, ref: string, suffix: string) => {
-          // A shared/array anchor spanning the swapped blocks would have its
-          // si expansion reordered underneath it — only wholesale moves of
-          // the anchor (or no contact at all) are safe.
-          if (shift.swap && axis === 'row') assertSwapKeepsAnchorIntact(ref, shift.swap)
-          const moved = moveRefRange(ref, shift, axis)
-          if (moved === null) {
-            throw new StructuralShiftError(
-              'Deletion would remove a shared formula anchor — aborted.',
-            )
-          }
-          return `${prefix}${moved}${suffix}`
-        },
-      )
-      return `<f${newAttributes}>${rewritten}</f>`
+  // the same XML read and escaped write as renames: CDATA stays text, thresholds and the
+  // sheet's own hyperlink locations move with the formulas
+  return editFormulaLocations(
+    xml,
+    (text, kind) =>
+      kind === 'location'
+        ? shiftLocation(text, sheetName, shift, axis)
+        : shiftFormulaText(text, sheetName, shift, axis),
+    {
+      fragment: true,
+      anchor: (ref) => {
+        // A shared/array anchor spanning the swapped blocks would have its si expansion
+        // reordered underneath it — only wholesale moves of the anchor (or no contact at
+        // all) are safe.
+        if (shift.swap && axis === 'row') assertSwapKeepsAnchorIntact(ref, shift.swap)
+        const moved = moveRefRange(ref, shift, axis)
+        if (moved === null) {
+          throw new StructuralShiftError('Deletion would remove a shared formula anchor — aborted.')
+        }
+        return moved
+      },
     },
   )
-  result = result.replace(
-    /<(formula[12]?)>([\s\S]*?)<\/\1>/g,
-    (_full, tag: string, body: string) =>
-      `<${tag}>${escapeXmlText(shiftFormulaText(decodeEntities(body), sheetName, shift, axis))}</${tag}>`,
-  )
-  return result
 }
 
 /// Shifts merges and range-scoped feature elements. Elements whose every
@@ -1532,17 +1541,21 @@ function transformRangedFeatures(xml: string, shift: Shift, axis: Axis): string 
     result = result.replace(
       new RegExp(`<${tag}\\b[^>]*/>|<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, 'g'),
       (element) => {
-        const refMatch = new RegExp(`\\b${attribute}="([^"]+)"`).exec(element)
-        if (!refMatch?.[1]) return element
-        const moved = refMatch[1]
+        // the anchor read with the package's attribute reader (either quote)
+        const open = /^<(?:[^>"']|"[^"]*"|'[^']*')*>/.exec(element)?.[0]
+        if (open === undefined) return element
+        const attributes = strictTagAttributes(open)
+        if (attributes === null) {
+          throw new StructuralShiftError(`A ${tag} element cannot be read — aborted.`)
+        }
+        const value = attributes.get(attribute)
+        if (!value) return element
+        const moved = value
           .split(' ')
           .map((ref) => moveRefRange(ref, shift, axis))
           .filter((ref): ref is string => ref !== null)
         if (moved.length === 0) return ''
-        return element.replace(
-          new RegExp(`\\b${attribute}="[^"]+"`),
-          () => `${attribute}="${moved.join(' ')}"`,
-        )
+        return setAttribute(open, attribute, moved.join(' ')) + element.slice(open.length)
       },
     )
   }
@@ -1873,6 +1886,11 @@ function columnToLetters(column: number): string {
 // named and numeric character references (`&#233;`), as the package reader decodes them
 const decodeEntities = decodeXml
 
+// a carriage return stays a reference: XML reads a raw one as a line feed
 function escapeXmlText(input: string): string {
-  return input.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  return input
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('\r', '&#13;')
 }
