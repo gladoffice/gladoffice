@@ -1016,24 +1016,28 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     path, and covers every local source form: `worksheetSource@sheet`, a
     `worksheetSource@name` naming a table (its sheet is the table's) and each consolidation
     `rangeSet@sheet`. A rename rewrites the sheet forms, and deleting a sheet any of them
-    reads from is refused. A source with an `r:id` lives in another workbook: local renames
-    and deletions never touch or block it. A save addresses a sheet by a stable identity,
-    never by a name another sheet may take in the same save: a sheet in the file by its
-    file name, a sheet the save adds by its place in the plan's additions
-    (`addedSheetRef(index)`, which no sheet name can equal), so a tab renamed away and a
-    new tab given its old name keep their own edits. A formula names sheets as they were
-    when it was entered, and follows only the renames made after it, as in Excel: the
-    browser's grid rewrites a formula when its sheet is renamed, and the CLI batch replays
-    its renames over the formulas entered before them in batch order. The save therefore
-    rewrites the formulas that were in the file, and a formula typed in the same save is
-    already in final names and keeps its text; the rename pass reads each formula once.
-    Repair indexes the relationship ids its source references once per part. A
-    package-root part's relationships part is `_rels/<name>.rels`. A new sheet's `r:id` is
-    written with the prefix bound to the Office relationships namespace on the workbook
-    root, and one is declared when none is. A duplicated sheet's relationships are those of
-    its own part's `_rels` part, wherever the part is stored. A save adds, duplicates and deletes
-    sheets before it renames, and a rename rewrites every surviving part, the
-    duplicates included. One part-name lookup serves every caller (worksheet and chart
+    reads from is refused, as is a row or column change inside a table a pivot reads by
+    name. A source with an `r:id` lives in another workbook: local renames and deletions
+    never touch or block it. A save that renames sheets runs in two phases. Phase 1
+    applies only the renames to the file as it was opened, through unique temporary names
+    (every old name to its own temporary name, then every temporary name to its final
+    name), so chains and swaps come out exact; it rewrites every existing reference once
+    (formulas, defined names with print areas, hyperlink locations, chart series, pivot
+    sources and the sheet list). Phase 2 applies every other change to that result, and
+    every payload names sheets by their final names: no rename pass runs in phase 2, so a
+    formula, link, print area or row change written in this save is never rewritten
+    again. The callers therefore hand over final names: a formula follows the renames
+    made after it was entered, as in Excel. The browser grid rewrites resident formulas
+    on a rename and the edit journal rewrites the formulas it holds (cells evicted from
+    the loaded window included); the CLI batch rewrites its formulas at each rename in
+    batch order. Both use the gateway's one sheet-reference parser, which reads lowercase
+    cell addresses and quoted names and never touches a reference into another workbook
+    (`[1]Data!A1`). Repair indexes the relationship ids its source references once per
+    part. A package-root part's relationships part is `_rels/<name>.rels`, and its targets
+    resolve from the package root. A new sheet's `r:id` is written with the prefix bound
+    to the Office relationships namespace on the workbook root, and one is declared when
+    none is. A duplicated sheet's relationships are those of its own part's `_rels` part,
+    wherever the part is stored. One part-name lookup serves every caller (worksheet and chart
     lookups, the parts a deleted sheet takes with it and those another part keeps): a
     target resolves to the stored entry of that name, an exact spelling before one in
     another letter case, its percent escapes decoded, else as written. The workbook's
@@ -1165,6 +1169,16 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a formula entered before a rename follows the renamed sheet` (CLI),
     `a renamed tab and a new tab given its old name keep their own edits` (Sheets),
     `a hidden change on a new tab named like a renamed one hides the new tab`,
+    `a chain of renames rewrites each reference once` (CLI and gateway),
+    `swapped tab names rewrite each reference to its own tab`,
+    `a formula evicted from the grid follows a later rename` (Sheets journal),
+    `a row inserted on a new tab named like a renamed one shifts only its own references`,
+    `the rename parser reads lowercase addresses and leaves other workbooks alone`,
+    `a print area set before a rename stays on its tab`,
+    `a hyperlink written in the save keeps the target it was given`,
+    `a column change inside a table a pivot reads is refused`,
+    `a note on a package-root worksheet links its parts from the package root`,
+    `a table stored in other capitals still guards its pivot`,
     `deleting the sheet of a table a pivot reads from is refused`,
     `a rename rewrites consolidation range sets and deleting their sheet is refused`,
     `a pivot reading from another workbook ignores a local tab of the same name`,
