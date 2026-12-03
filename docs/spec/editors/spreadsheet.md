@@ -1026,8 +1026,9 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     once, in one table of formula locations: worksheet formulas, every element named `f`
     in any prefix (`xm:f` of x14 validation, formatting and sparklines, chart series in
     the chart namespace whatever its prefix), `formula`, `formula1` and `formula2`,
-    `cfvo@val`, a table's `calculatedColumnFormula` and `totalsRowFormula`, defined
-    names with print areas, the location of a hyperlink without an `r:id` (one with an
+    `cfvo@val`, a table's `calculatedColumnFormula` and `totalsRowFormula` (read with the
+    package's XML reader: named and numeric character references and CDATA decoded,
+    attributes in either quote, written back escaped), defined names with print areas, the location of a hyperlink without an `r:id` (one with an
     `r:id` opens another file and keeps its location), pivot sources and the sheet list.
     Sheet names are unique without regard to letter case, as in Excel: a rename or a new
     tab that would repeat a name in other capitals is refused. Phase 2 applies every other change to that result, and
@@ -1038,16 +1039,25 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     on a rename and the edit journal rewrites the formulas it holds (cells evicted from
     the loaded window included) with its pending link targets and sparkline sources; the
     CLI batch rewrites, at each rename in batch order, its formulas, chart series and the
-    link targets, rule and threshold formulas and validation formulas it carries for the
-    save. A CLI batch never gives a deleted tab's identity to a new one, so a tab deleted
+    rule and threshold formulas and validation formulas it carries for the save. A CLI
+    link into the workbook is bound to its tab by identity when the op is read: it follows
+    renames and the row and column ops after it on that tab, and is refused when the batch
+    deletes its tab or cell. Duplicating a tab the batch adds is refused (the writer copies
+    from the file). A CLI batch never gives a deleted tab's identity to a new one, so a tab deleted
     and recreated under its name is always a removal and an addition. Renames and row and
     column shifts read formulas with one sheet-reference reader (`sheet-references.ts`
     in the gateway): it steps over string literals, structured references and references
     into another workbook (`[1]Data!A1`, `'[Book.xlsx]Data'!A1`), matches sheet names
     without regard to case, reads lowercase cell addresses, renames either end of a 3-D
     span (`Jan:Mar!B8`, which never shifts) and the sheet of a sheet-scoped name
-    (`Data!TaxRate`). A part too large to rewrite is scanned for the name in any letter
-    case, in text and attribute values; when it may name the sheet the save is refused. Repair indexes the relationship ids its source references once per
+    (`Data!TaxRate`), and reads the second qualified end of a range as a reference of its
+    own (`Data!A1:Data!A10`, `INDEX(…):Data!A10`); an address followed by a name character
+    or a period is a name (`q1.sales`). The CLI's own row and column shifts read formulas
+    with the same reader. A hyperlink location is read as a location: its sheet is
+    everything before the last `!`, quoted or not (`Sales Data!A2`). Row and column shifts
+    run over the same table of formula locations, table parts and the edited sheet's own
+    hyperlink locations included. A part too large to rewrite is scanned for the name in
+    any letter case, in text, CDATA and attribute values; when it may name the sheet the save is refused. Repair indexes the relationship ids its source references once per
     part. A package-root part's relationships part is `_rels/<name>.rels`, and its targets
     resolve from the package root. A new sheet's `r:id` is written with the prefix bound
     to the Office relationships namespace on the workbook root, and one is declared when
@@ -1204,6 +1214,17 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `links, rules, validation and charts made before a rename read the renamed tab` (CLI),
     `a pending link target and sparkline source follow a later rename` (Sheets journal),
     `scans_text_and_attributes_in_any_letter_case` (xlsx-engine),
+    `character references in a formula are read and written back as text`,
+    `a sheet name spelled with a character reference follows a rename`,
+    `a CDATA sparkline source and single-quoted attributes follow a rename`,
+    `a rename rewrites the second qualified end of a range`,
+    `a hyperlink location names the whole tab before its last !`,
+    `a row insert leaves a sheet-scoped name with a period alone`,
+    `a sheet's own hyperlink location moves with its rows after a rename`,
+    `a table's calculated column on another tab moves with the rows it reads`,
+    `duplicating a tab recreated in the batch is refused` (CLI),
+    `a row insert leaves a reference into another workbook alone` (CLI),
+    `a pending link follows its tab through a rename and a row insert` (CLI),
     `a column change inside a table a pivot reads is refused`,
     `a note on a package-root worksheet links its parts from the package root`,
     `a table stored in other capitals still guards its pivot`,
