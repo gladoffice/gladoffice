@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { readRelationships } from '@gladoffice/ooxml-repair/opc'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { columnLabel } from '../domain/cell-address'
 import { shortDateNumFmtId } from '../shared/short-date'
@@ -311,12 +312,8 @@ async function resolveSourcePath(pkg: MutablePackage, sheetName: string): Promis
     throw new PivotAddError(`Source sheet "${sheetName}" not found in workbook.xml.`)
 
   const relXml = await pkg.readText('xl/_rels/workbook.xml.rels')
-  // Two-step lookup: attribute order varies by producer (openpyxl puts Target before Id)
-  const relationshipXml = new RegExp(
-    `<Relationship\\b[^>]*\\bId="${relationshipId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*/?>`,
-  ).exec(relXml)?.[0]
-  const relTarget =
-    relationshipXml === undefined ? undefined : /\bTarget="([^"]+)"/.exec(relationshipXml)?.[1]
+  // read as XML: attributes in any order (openpyxl puts Target before Id), either quote
+  const relTarget = readRelationships(relXml).find((rel) => rel.id === relationshipId)?.target
   if (!relTarget) throw new PivotAddError(`Relationship ${relationshipId} not found.`)
   const target = relTarget.replace(/^\/?xl\//, '')
   return `xl/${target.replace(/^\.\//, '')}`

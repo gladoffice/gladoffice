@@ -1,8 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Surgical hyperlink editing for a worksheet part and its .rels sibling.
 /// External targets live as TargetMode="External" relationships referenced by
 /// r:id; internal anchors use the `location` attribute and need no rel.
 
-import { escapeRegExp, nextFreeRelationshipId } from './xlsx-sheets'
+import { addRelationship, readRelationships, withoutSpans } from '@gladoffice/ooxml-repair/opc'
+import { nextFreeRelationshipId } from './xlsx-sheets'
 
 export { ensureRelationshipNamespace } from './xlsx-namespace'
 
@@ -48,14 +51,11 @@ export function applyHyperlinkEdits(
   }
   const dropUnusedRel = (relId: string): void => {
     if (rels === null || relIdsInUse().has(relId)) return
-    // Quote-agnostic like the id scan in xlsx-sheets.ts: a single-quoted
-    // Relationship must still be reclaimed, or its id leaks. The id comes from
-    // the sheet's own r:id attribute, so it is document-controlled and must be
-    // escaped — an unescaped ".*" would span from the first <Relationship to
-    // the last /> and delete every relationship in the part.
-    const next = rels.replace(
-      new RegExp(`<Relationship\\b[^>]*\\bId=["']${escapeRegExp(relId)}["'][^>]*/>`),
-      '',
+    // read as XML and removed by span (@gladoffice/ooxml-repair/opc): either quote, any
+    // prefix, an end tag; a commented copy is never the one removed
+    const next = withoutSpans(
+      rels,
+      readRelationships(rels).filter((rel) => rel.id === relId),
     )
     if (next !== rels) {
       rels = next
@@ -68,21 +68,8 @@ export function applyHyperlinkEdits(
       relsChanged = true
     }
     const relId = nextFreeRelationshipId(rels)
-    const element =
-      `<Relationship Id="${relId}" Type="${HYPERLINK_REL_TYPE}" ` +
-      `Target="${escapeXmlAttribute(target)}" TargetMode="External"/>`
-    const close = rels.replace('</Relationships>', () => `${element}</Relationships>`)
-    if (close !== rels) {
-      rels = close
-    } else {
-      const emptyRoot = /<Relationships\b([^>]*)\/>/.exec(rels)
-      if (emptyRoot) {
-        rels = rels.replace(
-          emptyRoot[0],
-          `<Relationships${emptyRoot[1]}>${element}</Relationships>`,
-        )
-      }
-    }
+    // inside the root with its prefix, a self-closing root opened
+    rels = addRelationship(rels, { id: relId, type: HYPERLINK_REL_TYPE, target, external: true })
     relsChanged = true
     return relId
   }

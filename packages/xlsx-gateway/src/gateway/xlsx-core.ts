@@ -43,7 +43,18 @@ import {
 import type { SheetFilterState } from './xlsx-filter'
 import { applyFilterState } from './xlsx-filter'
 import { normalizeOoxmlPartPrefix } from './xlsx-namespace'
-import { officeRelationshipKind } from '@gladoffice/ooxml-repair/opc'
+import {
+  addOverride,
+  addRelationship,
+  elementMarkup,
+  officeRelationshipKind,
+  readOverrides,
+  SPREADSHEETML_NAMESPACES,
+  spliceSpans,
+  withoutSpans,
+  xmlElements,
+} from '@gladoffice/ooxml-repair/opc'
+import { PartNames } from './xlsx-part-names'
 import type {
   ParsedRelationship,
   SheetAllocation,
@@ -68,7 +79,7 @@ import {
   partPathForRels,
   pivotCacheReadsFromSheet,
   prepareClonedSheetRels,
-  removePartOverride,
+  removePartOverrides,
   removeRelationshipById,
   tableDisplayName,
   renameSheetInPivotCacheSource,
@@ -368,7 +379,6 @@ class PackageEditor {
 
 const DEFAULT_STYLESHEET_XML = MINIMAL_STYLESHEET_XML
 
-const STYLES_REL_TYPE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles'
 const STYLES_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml'
 
 async function addDefaultStylesheet(
@@ -379,30 +389,44 @@ async function addDefaultStylesheet(
   pkg.add(stylesPath, DEFAULT_STYLESHEET_XML)
   touchedEntries.add(stylesPath)
 
+  await addWorkbookPart(pkg, touchedEntries, 'styles', 'styles.xml', STYLES_CONTENT_TYPE)
+}
+
+/// A part the workbook relationship of Office's `kind` names, added with that relationship
+/// (unless one is there) and its override (unless the part has one), each written by span.
+async function addWorkbookPart(
+  pkg: PackageEditor,
+  touchedEntries: Set<string>,
+  kind: string,
+  target: string,
+  contentType: string,
+): Promise<void> {
   const relationshipsPath = 'xl/_rels/workbook.xml.rels'
   const relationships = await pkg.readText(relationshipsPath)
-  if (!relationships.includes(`Type="${STYLES_REL_TYPE}"`)) {
-    const relationship =
-      `<Relationship Id="${nextFreeRelationshipId(relationships)}" ` +
-      `Type="${STYLES_REL_TYPE}" Target="styles.xml"/>`
+  const rels = await relationshipsOf(pkg, relationshipsPath)
+  if (!rels.some((rel) => officeRelationshipKind(rel.type) === kind)) {
     pkg.write(
       relationshipsPath,
-      relationships.replace('</Relationships>', `${relationship}</Relationships>`),
+      addRelationship(relationships, {
+        id: nextFreeRelationshipId(relationships),
+        type: `http://schemas.openxmlformats.org/officeDocument/2006/relationships/${kind}`,
+        target,
+      }),
     )
     touchedEntries.add(relationshipsPath)
   }
 
   const contentTypesPath = '[Content_Types].xml'
   const contentTypes = await pkg.readText(contentTypesPath)
-  if (!contentTypes.includes('PartName="/xl/styles.xml"')) {
-    const override = `<Override PartName="/xl/styles.xml" ContentType="${STYLES_CONTENT_TYPE}"/>`
-    pkg.write(contentTypesPath, contentTypes.replace('</Types>', `${override}</Types>`))
+  const partName = `xl/${target}`.toLowerCase()
+  if (
+    !readOverrides(contentTypes).some((override) => override.partName.toLowerCase() === partName)
+  ) {
+    pkg.write(contentTypesPath, addOverride(contentTypes, `xl/${target}`, contentType))
     touchedEntries.add(contentTypesPath)
   }
 }
 
-const METADATA_REL_TYPE =
-  'http://schemas.openxmlformats.org/officeDocument/2006/relationships/sheetMetadata'
 const METADATA_CONTENT_TYPE =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheetMetadata+xml'
 /// Excel 365's own metadata part for a workbook whose only cell metadata is
@@ -444,27 +468,7 @@ async function ensureDynamicArrayMetadata(
   }
   pkg.add(metadataPath, DYNAMIC_ARRAY_METADATA_XML)
   touchedEntries.add(metadataPath)
-
-  const relationshipsPath = 'xl/_rels/workbook.xml.rels'
-  const relationships = await pkg.readText(relationshipsPath)
-  if (!relationships.includes(`Type="${METADATA_REL_TYPE}"`)) {
-    const relationship =
-      `<Relationship Id="${nextFreeRelationshipId(relationships)}" ` +
-      `Type="${METADATA_REL_TYPE}" Target="metadata.xml"/>`
-    pkg.write(
-      relationshipsPath,
-      relationships.replace('</Relationships>', `${relationship}</Relationships>`),
-    )
-    touchedEntries.add(relationshipsPath)
-  }
-
-  const contentTypesPath = '[Content_Types].xml'
-  const contentTypes = await pkg.readText(contentTypesPath)
-  if (!contentTypes.includes('PartName="/xl/metadata.xml"')) {
-    const override = `<Override PartName="/xl/metadata.xml" ContentType="${METADATA_CONTENT_TYPE}"/>`
-    pkg.write(contentTypesPath, contentTypes.replace('</Types>', `${override}</Types>`))
-    touchedEntries.add(contentTypesPath)
-  }
+  await addWorkbookPart(pkg, touchedEntries, 'sheetMetadata', 'metadata.xml', METADATA_CONTENT_TYPE)
   return 1
 }
 
@@ -1475,10 +1479,17 @@ async function applySheetPlanToPackage(
   }
   const removedPathSet = new Set(removalPaths.values())
   const packagePaths = await pkg.paths()
+  // one lookup for every part a relationship names (stored spelling, exact first)
+  const names = new PartNames(packagePaths)
   // worksheets and charts are the parts relationships of those types name, under any
-  // name and letter case; a file name names nothing
+  // name and letter case; a file name names nothing. The sheets this save adds (their
+  // parts are already in place) are worksheets too, so renames and removal guards cover
+  // the duplicates.
   const sheetParts = await worksheetPartPaths(pkg)
-  const survivingWorksheetPaths = [...sheetParts].filter((path) => !removedPathSet.has(path))
+  const survivingWorksheetPaths = [
+    ...[...sheetParts].filter((path) => !removedPathSet.has(path)),
+    ...additions.map((addition) => addition.path).filter((path) => !sheetParts.has(path)),
+  ]
   const chartPaths = [...(await partsNamedBy(pkg, 'chart'))].filter((path) => !sheetParts.has(path))
   const pivotCacheDefinitionPaths = packagePaths.filter((path) =>
     /^xl\/pivotCache\/pivotCacheDefinition[^/]*\.xml$/.test(path),
@@ -1499,16 +1510,17 @@ async function applySheetPlanToPackage(
     const owned = new Set<string>()
     if (await pkg.has(relsPath)) {
       const targets = classifyRemovedSheetRels(await pkg.readText(relsPath), removal)
-      const queue = targets.map((target) => resolveRelTarget(removalPath, target))
+      const queue = targets.flatMap((target) => names.target(removalPath, target) ?? [])
       while (queue.length > 0) {
         const part = queue.pop() as string
-        if (owned.has(part) || !(await pkg.has(part))) continue
+        if (owned.has(part)) continue
         owned.add(part)
-        const childRelsPath = relsPathFor(part)
-        if (!(await pkg.has(childRelsPath))) continue
+        const childRelsPath = names.find(relsPathFor(part))
+        if (childRelsPath === undefined) continue
         owned.add(childRelsPath)
-        for (const entry of parseRelationships(await pkg.readText(childRelsPath))) {
-          if (!entry.external) queue.push(resolveRelTarget(part, entry.target))
+        for (const entry of await relationshipsOf(pkg, childRelsPath)) {
+          const target = entry.external ? undefined : names.target(part, entry.target)
+          if (target !== undefined) queue.push(target)
         }
       }
     }
@@ -1524,24 +1536,27 @@ async function applySheetPlanToPackage(
     ...removalRelsPaths.values(),
     ...[...removedOwnedParts].filter((part) => part.endsWith('.rels')),
   ])
+  // Both sides are stored names from one lookup, so `../media/Image1.png` keeps the entry
+  // stored as `xl/media/image1.png`.
   const keepQueue: string[] = []
-  for (const relsPath of packagePaths) {
-    if (!relsPath.endsWith('.rels') || dyingRelsParts.has(relsPath)) continue
-    const owner = partPathForRels(relsPath)
+  for (const relsPath of removedOwnedParts.size > 0 ? packagePaths : []) {
+    if (!/\.rels$/i.test(relsPath) || dyingRelsParts.has(relsPath)) continue
+    const owner = names.find(partPathForRels(relsPath)) ?? partPathForRels(relsPath)
     if (removedPathSet.has(owner)) continue
-    for (const entry of parseRelationships(await pkg.readText(relsPath))) {
+    for (const entry of await relationshipsOf(pkg, relsPath)) {
       if (entry.external) continue
-      const target = resolveRelTarget(owner, entry.target)
-      if (removedOwnedParts.has(target)) keepQueue.push(target)
+      const target = names.target(owner, entry.target)
+      if (target !== undefined && removedOwnedParts.has(target)) keepQueue.push(target)
     }
   }
   while (keepQueue.length > 0) {
     const part = keepQueue.pop() as string
     if (!removedOwnedParts.delete(part)) continue
-    const childRelsPath = relsPathFor(part)
-    if (removedOwnedParts.delete(childRelsPath)) {
-      for (const entry of parseRelationships(await pkg.readText(childRelsPath))) {
-        if (!entry.external) keepQueue.push(resolveRelTarget(part, entry.target))
+    const childRelsPath = names.find(relsPathFor(part))
+    if (childRelsPath !== undefined && removedOwnedParts.delete(childRelsPath)) {
+      for (const entry of await relationshipsOf(pkg, childRelsPath)) {
+        const target = entry.external ? undefined : names.target(part, entry.target)
+        if (target !== undefined) keepQueue.push(target)
       }
     }
   }
@@ -1696,13 +1711,11 @@ async function applySheetPlanToPackage(
   if (plan.removals.length > 0 || additions.length > 0) {
     const contentTypesPath = '[Content_Types].xml'
     const originalContentTypes = await pkg.readText(contentTypesPath)
-    let contentTypesXml = originalContentTypes
-    for (const removal of plan.removals) {
-      contentTypesXml = removePartOverride(contentTypesXml, removalPaths.get(removal) ?? '')
-    }
-    for (const part of removedOwnedParts) {
-      contentTypesXml = removePartOverride(contentTypesXml, part)
-    }
+    // every removed part's override in one pass
+    let contentTypesXml = removePartOverrides(originalContentTypes, [
+      ...removalPaths.values(),
+      ...removedOwnedParts,
+    ])
     for (const addition of additions) {
       contentTypesXml = addWorksheetOverride(contentTypesXml, addition.path)
     }
@@ -1857,15 +1870,10 @@ async function shiftAnchoredSheetParts(
         'rows/columns cannot shift here.',
     )
   }
-  const relsXml = await pkg.readText(relsPath)
+  const relationships = await relationshipsOf(pkg, relsPath)
   for (const { relId, kind } of parts) {
-    // Two-step lookup: attribute order varies by producer (openpyxl puts
-    // Target before Id), so never assume Id precedes Target.
-    const relationshipXml = new RegExp(
-      `<Relationship\\b[^>]*\\bId="${escapeRegExp(relId)}"[^>]*/?>`,
-    ).exec(relsXml)?.[0]
-    const target =
-      relationshipXml === undefined ? undefined : /\bTarget="([^"]+)"/.exec(relationshipXml)?.[1]
+    // read as XML: attributes in any order (openpyxl puts Target before Id), either quote
+    const target = relationships.find((rel) => rel.id === relId)?.target
     if (target === undefined) {
       throw new StructuralShiftError(
         `${worksheetPath} references ${kind} ${relId} but its relationship is missing — ` +
@@ -1907,6 +1915,9 @@ interface WorkbookTarget {
   readonly type: string
   /// the part as the package stores it (part names ignore letter case)
   readonly path: string
+  /// the relationship's span in the workbook relationships part
+  readonly start: number
+  readonly end: number
 }
 interface WorkbookIndex {
   readonly workbookXml: string
@@ -1914,9 +1925,29 @@ interface WorkbookIndex {
   readonly sheets: ReadonlyMap<string, SheetElement>
   readonly targets: readonly WorkbookTarget[]
   readonly byId: ReadonlyMap<string, ParsedRelationship>
-  readonly stored: (path: string) => string
+  readonly names: PartNames
 }
 const workbookIndexes = new WeakMap<WorkbookReader, WorkbookIndex>()
+const parsedRelationships = new WeakMap<
+  WorkbookReader,
+  Map<string, { readonly text: string; readonly rels: ParsedRelationship[] }>
+>()
+
+/// A relationships part's relationships, parsed once per reader while its text is unchanged
+/// (a save reads the workbook's for every lookup, chart discovery and the removal scans).
+async function relationshipsOf(
+  reader: WorkbookReader,
+  path: string,
+): Promise<ParsedRelationship[]> {
+  const text = await reader.readText(path)
+  let byPath = parsedRelationships.get(reader)
+  if (!byPath) parsedRelationships.set(reader, (byPath = new Map()))
+  const cached = byPath.get(path)
+  if (cached?.text === text) return cached.rels
+  const rels = parseRelationships(text)
+  byPath.set(path, { text, rels })
+  return rels
+}
 
 /// The workbook's sheets and relationships, parsed once per reader while neither part's
 /// text changes (one save reads them for every sheet it touches).
@@ -1925,18 +1956,20 @@ async function workbookIndex(reader: WorkbookReader): Promise<WorkbookIndex> {
   const relsXml = await reader.readText('xl/_rels/workbook.xml.rels')
   const cached = workbookIndexes.get(reader)
   if (cached?.workbookXml === workbookXml && cached.relsXml === relsXml) return cached
-  const spelled = new Map((await reader.paths()).map((path) => [path.toLowerCase(), path]))
-  const stored = (path: string) => spelled.get(path.toLowerCase()) ?? path
-  const rels = parseRelationships(relsXml)
+  const names = new PartNames(await reader.paths())
+  const rels = await relationshipsOf(reader, 'xl/_rels/workbook.xml.rels')
   const targets: WorkbookTarget[] = []
   for (const rel of rels) {
     if (rel.external) continue
+    let path = names.target('xl/workbook.xml', rel.target)
     try {
-      const path = stored(resolveRelTarget('xl/workbook.xml', rel.target))
-      targets.push({ id: rel.id, type: rel.type, path })
+      // a target no entry has keeps its decoded name (a dangling chain still goes)
+      path ??= resolveRelTarget('xl/workbook.xml', rel.target)
     } catch {
       // an unusable target names no part
     }
+    if (path !== undefined)
+      targets.push({ id: rel.id, type: rel.type, path, start: rel.start, end: rel.end })
   }
   const index: WorkbookIndex = {
     workbookXml,
@@ -1944,7 +1977,7 @@ async function workbookIndex(reader: WorkbookReader): Promise<WorkbookIndex> {
     sheets: new Map(parseSheetElements(workbookXml).map((sheet) => [sheet.name, sheet])),
     targets,
     byId: new Map(rels.flatMap((rel) => (rel.id === undefined ? [] : [[rel.id, rel]]))),
-    stored,
+    names,
   }
   workbookIndexes.set(reader, index)
   return index
@@ -1963,19 +1996,15 @@ async function worksheetPartPaths(reader: WorkbookReader): Promise<Set<string>> 
 /// Every part a relationship of Office's `kind` names from any relationships part, as stored.
 async function partsNamedBy(pkg: PackageEditor, kind: string): Promise<Set<string>> {
   const paths = await pkg.paths()
-  const spelled = new Map(paths.map((path) => [path.toLowerCase(), path]))
+  const names = new PartNames(paths)
   const named = new Set<string>()
   for (const relsPath of paths) {
     if (!/(^|\/)_rels\/[^/]*\.rels$/i.test(relsPath)) continue
-    const owner = partPathForRels(relsPath)
-    for (const rel of parseRelationships(await pkg.readText(relsPath))) {
+    const owner = names.find(partPathForRels(relsPath)) ?? partPathForRels(relsPath)
+    for (const rel of await relationshipsOf(pkg, relsPath)) {
       if (rel.external || officeRelationshipKind(rel.type) !== kind) continue
-      try {
-        const path = spelled.get(resolveRelTarget(owner, rel.target).toLowerCase())
-        if (path !== undefined) named.add(path)
-      } catch {
-        // an unusable target names no part
-      }
+      const path = names.target(owner, rel.target)
+      if (path !== undefined) named.add(path)
     }
   }
   return named
@@ -2005,22 +2034,16 @@ async function dropCalcChain(pkg: PackageEditor, touched: Set<string>) {
   const wanted = new Set(chains.map((rel) => rel.path.toLowerCase()))
   const contentTypesPath = '[Content_Types].xml'
   const contentTypes = await pkg.readText(contentTypesPath)
-  let strippedTypes = contentTypes
-  for (const path of await pkg.paths()) {
-    if (!wanted.has(path.toLowerCase())) continue
-    pkg.remove(path)
-    strippedTypes = removePartOverride(strippedTypes, path)
-  }
+  for (const path of await pkg.paths()) if (wanted.has(path.toLowerCase())) pkg.remove(path)
+  const strippedTypes = removePartOverrides(contentTypes, wanted)
   if (strippedTypes !== contentTypes) {
     pkg.write(contentTypesPath, strippedTypes)
     touched.add(contentTypesPath)
   }
+  // removed by the spans the index read them at (the same text): no second parse
   const workbookRelsPath = 'xl/_rels/workbook.xml.rels'
   const workbookRels = await pkg.readText(workbookRelsPath)
-  let strippedRels = workbookRels
-  for (const rel of chains) {
-    if (rel.id) strippedRels = removeRelationshipById(strippedRels, rel.id)
-  }
+  const strippedRels = withoutSpans(workbookRels, chains)
   if (strippedRels !== workbookRels) {
     pkg.write(workbookRelsPath, strippedRels)
     touched.add(workbookRelsPath)
@@ -2037,7 +2060,10 @@ async function resolveWorksheetPath(reader: WorkbookReader, sheetName: string): 
   const targetMatch = index.byId.get(relationshipId)?.target
   if (!targetMatch) throw new Error(`Relationship ${relationshipId} was not found.`)
   const target = targetMatch.replace(/^\/?xl\//, '')
-  return index.stored(resolveRelTarget('xl/workbook.xml', target))
+  // the stored entry, an exact spelling first, else the name as resolved
+  return (
+    index.names.target('xl/workbook.xml', target) ?? resolveRelTarget('xl/workbook.xml', target)
+  )
 }
 
 function replaceSheetName(workbookXml: string, before: string, after: string): string {
@@ -2950,20 +2976,31 @@ function serializeRunProperties(run: WorkbookRichRun): string {
 }
 
 function ensureFullCalcOnLoad(workbookXml: string): string {
-  if (/<calcPr\b[^>]*\bfullCalcOnLoad="1"/.test(workbookXml)) return workbookXml
-  if (/<calcPr\b/.test(workbookXml)) {
-    return workbookXml.replace(
-      /<calcPr\b([^>]*?)(\/?>)/,
-      (_full, attributes: string, close: string) => {
-        const cleaned = attributes.replace(/\s*fullCalcOnLoad="[^"]*"/, '')
-        return `<calcPr${cleaned} fullCalcOnLoad="1"${close}`
-      },
-    )
+  // workbook/calcPr found by path (any prefix, either quote; a comment names nothing)
+  const after = (local: string) =>
+    xmlElements(workbookXml, SPREADSHEETML_NAMESPACES, ['workbook', local])[0]
+  const calcPr = after('calcPr')
+  if (calcPr) {
+    if (calcPr.attributes.get('fullCalcOnLoad') === '1') return workbookXml
+    const open = workbookXml.slice(calcPr.start, calcPr.contentStart)
+    const patched = open
+      .replace(/\s+fullCalcOnLoad\s*=\s*(?:"[^"]*"|'[^']*')/, '')
+      .replace(/\s*(\/?>)$/, ' fullCalcOnLoad="1"$1')
+    return spliceSpans(workbookXml, [
+      { start: calcPr.start, end: calcPr.contentStart, text: patched },
+    ])
   }
-  // Schema order places calcPr after definedNames (or after sheets).
-  const anchor = workbookXml.includes('</definedNames>') ? '</definedNames>' : '</sheets>'
-  if (!workbookXml.includes(anchor)) return workbookXml
-  return workbookXml.replace(anchor, `${anchor}<calcPr fullCalcOnLoad="1"/>`)
+  // Schema order places calcPr after definedNames (or after sheets), written with the
+  // workbook's own prefix, so a prefixed workbook with comments gets it too.
+  const anchor = after('definedNames') ?? after('sheets')
+  if (!anchor) return workbookXml
+  return spliceSpans(workbookXml, [
+    {
+      start: anchor.end,
+      end: anchor.end,
+      text: elementMarkup(anchor.prefix, 'calcPr', [['fullCalcOnLoad', '1']]),
+    },
+  ])
 }
 
 function parseA1Column(address: string): number {

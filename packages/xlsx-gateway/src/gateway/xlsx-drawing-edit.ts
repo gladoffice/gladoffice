@@ -18,10 +18,11 @@ import {
 import {
   parseRelationships,
   partPathForRels,
-  removePartOverride,
+  removePartOverrides,
   removeRelationshipById,
   type ParsedRelationship,
 } from './xlsx-sheets'
+import { holdsRelationships } from '@gladoffice/ooxml-repair/opc'
 
 export class VisualEditError extends Error {}
 
@@ -178,9 +179,8 @@ async function cleanupRemovedAnchorRelationships(
     new Map([[relsPath, relsXml]]),
   )
   const contentTypesPath = '[Content_Types].xml'
-  let contentTypes = removedParts.size === 0 ? '' : await pkg.readText(contentTypesPath)
-  const originalContentTypes = contentTypes
-  for (const path of removedParts) contentTypes = removePartOverride(contentTypes, path)
+  const originalContentTypes = removedParts.size === 0 ? '' : await pkg.readText(contentTypesPath)
+  const contentTypes = removePartOverrides(originalContentTypes, removedParts)
 
   // All validation and relationship-graph reads above complete before the
   // package overlay is mutated, so unsupported chart dependencies fail closed.
@@ -277,10 +277,7 @@ async function cleanupEmptyDrawingHookup(
   )?.[1]
   if (inner === undefined || inner.trim() !== '') return
   const drawingRelsPath = relsPathFor(drawingPath)
-  if (
-    (await pkg.has(drawingRelsPath)) &&
-    /<Relationship\b/.test(await pkg.readText(drawingRelsPath))
-  ) {
+  if ((await pkg.has(drawingRelsPath)) && holdsRelationships(await pkg.readText(drawingRelsPath))) {
     return
   }
 
@@ -324,11 +321,12 @@ async function cleanupEmptyDrawingHookup(
   if (withoutRelationship === worksheetRels) return
   const contentTypesPath = '[Content_Types].xml'
   const contentTypes = await pkg.readText(contentTypesPath)
-  const stripped = removePartOverride(contentTypes, drawingPath)
+  const stripped = removePartOverrides(contentTypes, [drawingPath])
 
   pkg.write(owner, withoutHookup)
   touchedEntries.add(owner)
-  if (/<Relationship\b/.test(withoutRelationship)) {
+  // empty only when the reader finds no relationship left (any prefix, comments ignored)
+  if (holdsRelationships(withoutRelationship)) {
     pkg.write(relsPath, withoutRelationship)
     touchedEntries.add(relsPath)
   } else {

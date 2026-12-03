@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { readRelationships } from '@gladoffice/ooxml-repair/opc'
 import { columnLabel } from '../domain/cell-address'
 import {
   allocatePartPath,
@@ -151,11 +154,9 @@ async function assertNoTableOverlap(pkg: MutablePackage, addition: TableAddition
   const relsPath = relsPathFor(addition.worksheetPath)
   if (!(await pkg.has(relsPath))) return
   const relsXml = await pkg.readText(relsPath)
-  for (const match of relsXml.matchAll(/<Relationship\b[^>]*\/?>/g)) {
-    const tag = match[0]
-    if (!tag.includes(`Type="${TABLE_REL_TYPE}"`)) continue
-    const target = /\bTarget="([^"]+)"/.exec(tag)?.[1]
-    if (!target) continue
+  // read as XML: either quote, any prefix, end tags, decoded values
+  for (const { type, target } of readRelationships(relsXml)) {
+    if (type !== TABLE_REL_TYPE || !target) continue
     const tablePath = resolveRelTarget(addition.worksheetPath, target)
     if (!(await pkg.has(tablePath))) continue
     const ref = /<table\b[^>]*\bref="([^"]+)"/.exec(await pkg.readText(tablePath))?.[1]

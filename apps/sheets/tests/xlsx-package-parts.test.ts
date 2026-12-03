@@ -11,7 +11,13 @@ import {
   planCellEditsToXlsx,
   readBasicWorkbook,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { applyVisualEdits } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-edit'
 import * as opc from '@gladoffice/ooxml-repair/opc'
+import {
+  buildKitchenSinkFixture,
+  buildSatelliteSheetFixture,
+  buildSheetsFixture,
+} from './fixture-builder'
 import {
   dropChain,
   moveOther,
@@ -24,7 +30,11 @@ import {
 
 vi.mock('@gladoffice/ooxml-repair/opc', async (original) => {
   const actual = await original<typeof import('@gladoffice/ooxml-repair/opc')>()
-  return { ...actual, readRelationships: vi.fn(actual.readRelationships) }
+  return {
+    ...actual,
+    readRelationships: vi.fn(actual.readRelationships),
+    readOverrides: vi.fn(actual.readOverrides),
+  }
 })
 
 const SHEET = 'Data'
@@ -280,17 +290,218 @@ describe('worksheets are the parts the relationships name', () => {
     )
   })
 
-  it('worksheet lookups parse the workbook relationships once per save', async () => {
+  it('a save parses the workbook relationships once', async () => {
     const source = await reshaped(dropChain)
     const relsText = (await (await createBufferEntrySource(source)).readText(RELS)) as string
-    const parses = async (edits: (typeof editA1)[]) => {
+    const parses = async (save: () => Promise<unknown>) => {
       const spy = vi.mocked(opc.readRelationships)
       spy.mockClear()
-      await applyCellEditsToXlsx(source, edits)
+      await save()
       return spy.mock.calls.filter(([xml]) => xml === relsText).length
     }
-    const one = await parses([editA1])
-    expect(await parses([editA1, { ...editA1, sheetName: 'Other' }])).toBe(one)
+    expect(await parses(() => applyCellEditsToXlsx(source, [editA1]))).toBe(1)
+    expect(
+      await parses(() => applyCellEditsToXlsx(source, [editA1, { ...editA1, sheetName: 'Other' }])),
+    ).toBe(1)
+    expect(await parses(() => applyCellEditsToXlsx(source, [], [], [], renameOther))).toBe(1)
+  })
+})
+
+const renameOther = {
+  renames: [{ sheetName: 'Other', newName: 'Sales' }],
+  additions: [],
+  removals: [],
+  order: ['Data', 'Sales'],
+}
+const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const PACKAGE_RELS = 'http://schemas.openxmlformats.org/package/2006/relationships'
+const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+const text = async (buffer: Buffer, name: string) =>
+  (await JSZip.loadAsync(buffer)).file(name)!.async('text')
+
+describe('package XML is written by span and matched by namespace and path', () => {
+  it('deleting a sheet from a prefixed workbook with a comment removes its sheet element', async () => {
+    const source = await reshaped((parts) =>
+      parts.set(
+        'xl/workbook.xml',
+        `<?xml version="1.0" encoding="UTF-8"?>\n<!-- written by a vendor -->` +
+          `<x:workbook xmlns:x="${MAIN}" xmlns:r="${OFFICE}"><x:sheets>` +
+          '<x:sheet name="Data" sheetId="1" r:id="rId1"/><x:sheet name="Other" sheetId="2" r:id="rId2"/>' +
+          '</x:sheets></x:workbook>',
+      ),
+    )
+    const saved = await applyCellEditsToXlsx(source, [], [], [], removeData)
+    const workbook = await text(saved.buffer, 'xl/workbook.xml')
+    expect(workbook).not.toContain('name="Data"')
+    expect(workbook).toContain('<x:sheet name="Other"')
+  })
+
+  it('deleting the last chart keeps a prefixed relationships part that still holds a hyperlink', async () => {
+    const entries = new Map([
+      [
+        'xl/drawings/drawing1.xml',
+        '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing">' +
+          '<xdr:twoCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>' +
+          '<xdr:to><xdr:col>2</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>2</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>' +
+          '<xdr:pic><a:blip r:embed="rId8"/></xdr:pic><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>',
+      ],
+      [
+        'xl/drawings/_rels/drawing1.xml.rels',
+        `<Relationships xmlns="${PACKAGE_RELS}"><Relationship Id="rId8" Type="${OFFICE}/image" Target="../media/image1.png"/></Relationships>`,
+      ],
+      ['xl/media/image1.png', 'png'],
+      [
+        'xl/worksheets/sheet1.xml',
+        `<worksheet xmlns:r="${OFFICE}"><sheetData/><hyperlinks><hyperlink ref="A1" r:id="rId6"/></hyperlinks><drawing r:id="rId5"/></worksheet>`,
+      ],
+      [
+        'xl/worksheets/_rels/sheet1.xml.rels',
+        `<!-- kept --><p:Relationships xmlns:p="${PACKAGE_RELS}">` +
+          `<p:Relationship Id="rId5" Type="${OFFICE}/drawing" Target="../drawings/drawing1.xml"/>` +
+          `<p:Relationship Id="rId6" Type="${OFFICE}/hyperlink" Target="https://example.com/" TargetMode="External"/>` +
+          '</p:Relationships>',
+      ],
+      [
+        '[Content_Types].xml',
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+          '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>',
+      ],
+    ])
+    await applyVisualEdits(
+      {
+        paths: async () => [...entries.keys()],
+        has: async (path) => entries.has(path),
+        readText: async (path) => entries.get(path)!,
+        write: (path, content) => void entries.set(path, content),
+        add: (path, content) => void entries.set(path, content),
+        addBinary: () => undefined,
+        remove: (path) => void entries.delete(path),
+      },
+      [{ drawingPath: 'xl/drawings/drawing1.xml', drawingIndex: 0, remove: true }],
+      new Set(),
+    )
+    expect(entries.has('xl/drawings/drawing1.xml')).toBe(false)
+    const rels = entries.get('xl/worksheets/_rels/sheet1.xml.rels')
+    expect(rels).toContain('Id="rId6"')
+    expect(rels).not.toContain('Id="rId5"')
+  })
+
+  it('a duplicated sheet takes the renames made in the same save', async () => {
+    const source = await reshaped(dropChain)
+    const saved = await applyCellEditsToXlsx(source, [], [], [], {
+      renames: [{ sheetName: 'Other', newName: 'Sales' }],
+      additions: [{ name: 'Copy', sourceSheetName: 'Data' }],
+      removals: [],
+      order: ['Data', 'Sales', 'Copy'],
+    })
+    expect(await text(saved.buffer, 'xl/worksheets/sheet1.xml')).toContain('Sales!B9')
+    const copy = await text(saved.buffer, 'xl/worksheets/sheet3.xml')
+    expect(copy).toContain('Sales!B9')
+    expect(copy).not.toContain('Other!B9')
+  })
+
+  it('a sheet list inside workbook extension data never redirects an edit', async () => {
+    const source = await reshaped((parts) =>
+      replaceIn(
+        parts,
+        'xl/workbook.xml',
+        '</workbook>',
+        '<extLst><ext uri="{00000000-0000-0000-0000-000000000000}">' +
+          '<v:sheets xmlns:v="urn:vendor"><v:sheet name="Data" sheetId="123" r:id="rId2"/></v:sheets>' +
+          '</ext></extLst></workbook>',
+      ),
+    )
+    const saved = await applyCellEditsToXlsx(source, [editA1])
+    expect(await text(saved.buffer, 'xl/worksheets/sheet1.xml')).toContain('<v>9</v>')
+    expect(await text(saved.buffer, 'xl/worksheets/sheet2.xml')).not.toContain('<v>9</v>')
+  })
+
+  it('deleting a sheet keeps a picture another sheet names in other capitals', async () => {
+    const source = await reshaped(
+      (parts) =>
+        replaceIn(
+          parts,
+          'xl/drawings/_rels/drawing2.xml.rels',
+          '../media/image1.png',
+          '../media/Image1.png',
+        ),
+      () => buildSatelliteSheetFixture({ sharedImage: true }),
+    )
+    const saved = await applyCellEditsToXlsx(source, [], [], [], {
+      renames: [],
+      additions: [],
+      removals: ['Deco'],
+      order: ['Keep'],
+    })
+    expect(saved.removedEntries).toContain('xl/drawings/drawing1.xml')
+    expect(saved.removedEntries).not.toContain('xl/media/image1.png')
+  })
+
+  it('an exact part name wins over a case variant stored after it', async () => {
+    const source = await reshaped((parts) => {
+      parts.set('xl/worksheets/Sheet1.xml', parts.get('xl/worksheets/sheet2.xml')!)
+    })
+    const saved = await applyCellEditsToXlsx(source, [editA1])
+    expect(await text(saved.buffer, 'xl/worksheets/sheet1.xml')).toContain('<v>9</v>')
+    expect(await text(saved.buffer, 'xl/worksheets/Sheet1.xml')).not.toContain('<v>9</v>')
+  })
+
+  it('a chart stored with a literal percent escape follows a sheet rename', async () => {
+    const chart = 'xl/charts/Q1%20Sales.xml'
+    const source = await reshaped((parts) => {
+      parts.set(chart, parts.get('xl/charts/chart1.xml')!)
+      parts.delete('xl/charts/chart1.xml')
+      replaceIn(
+        parts,
+        'xl/drawings/_rels/seriesDrawing.xml.rels',
+        '../charts/chart1.xml',
+        '../charts/Q1%20Sales.xml',
+      )
+    }, buildSheetsFixture)
+    const saved = await applyCellEditsToXlsx(source, [], [], [], {
+      renames: [{ sheetName: 'Data', newName: 'Sales' }],
+      additions: [],
+      removals: [],
+      order: ['Sales', 'Other', 'My Sheet'],
+    })
+    expect(await text(saved.buffer, chart)).toContain('Sales!$A$1:$A$2')
+  })
+
+  it("editing a note's text never reads the content types", async () => {
+    const { read, source } = await watched(await buildKitchenSinkFixture())
+    const notes = [
+      { sheetName: 'Data', notes: [{ row: 0, column: 1, author: 'fixture', text: 'changed' }] },
+    ]
+    await planCellEditsToXlsx(
+      source,
+      [],
+      [],
+      [],
+      undefined,
+      [],
+      [],
+      [],
+      [],
+      [],
+      null,
+      [],
+      [],
+      notes,
+    )
+    expect(read).not.toContain(TYPES)
+  })
+
+  it('deleting a sheet parses the content types once', async () => {
+    const source = await buildSatelliteSheetFixture()
+    const spy = vi.mocked(opc.readOverrides)
+    spy.mockClear()
+    await applyCellEditsToXlsx(source, [], [], [], {
+      renames: [],
+      additions: [],
+      removals: ['Deco'],
+      order: ['Keep'],
+    })
+    expect(spy).toHaveBeenCalledTimes(1)
   })
 })
 

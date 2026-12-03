@@ -7,9 +7,12 @@ import { buildStructureFixture } from '../fixture-builder'
 export const RELS = 'xl/_rels/workbook.xml.rels'
 export const TYPES = '[Content_Types].xml'
 
-/** buildStructureFixture with `edit` applied to its parts (name → text) */
-export async function reshaped(edit: (parts: Map<string, string>) => void): Promise<Buffer> {
-  const source = await JSZip.loadAsync(await buildStructureFixture())
+/** a fixture (buildStructureFixture by default) with `edit` applied to its parts (name → text) */
+export async function reshaped(
+  edit: (parts: Map<string, string>) => void,
+  build: () => Promise<Buffer> = buildStructureFixture,
+): Promise<Buffer> {
+  const source = await JSZip.loadAsync(await build())
   const parts = new Map<string, string>()
   for (const name of Object.keys(source.files)) {
     if (!source.files[name]!.dir) parts.set(name, await source.file(name)!.async('text'))

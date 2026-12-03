@@ -1,9 +1,21 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Legacy-comment (note) writer: replaces a worksheet's full comment set —
 /// the comments part, the note shapes of the VML drawing Excel needs to show
 /// them, the worksheet rels, the `<legacyDrawing>` element, and the
 /// [Content_Types].xml entries. Non-note VML shapes (checkboxes, buttons)
-/// survive a rewrite untouched.
+/// survive a rewrite untouched. Relationships and content types are read and
+/// written by span through @gladoffice/ooxml-repair/opc.
 
+import {
+  addDefault,
+  addOverride,
+  addRelationship,
+  readDefaultExtensions,
+  readOverrides,
+  readRelationships,
+  withoutSpans,
+} from '@gladoffice/ooxml-repair/opc'
 import { encodeXlsxEscapes } from './xlsx-escapes'
 import { resolveRelTarget } from './xlsx-drawing-add'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
@@ -56,11 +68,7 @@ function worksheetRelsPath(worksheetPath: string): string {
 }
 
 function relTarget(relsXml: string, type: string): string | null {
-  const pattern = new RegExp(`<Relationship\\b[^>]*Type="${type}"[^>]*/?>`)
-  const found = pattern.exec(relsXml)
-  if (!found) return null
-  const target = / Target="([^"]*)"/.exec(found[0])
-  return target?.[1] ?? null
+  return readRelationships(relsXml).find((rel) => rel.type === type)?.target ?? null
 }
 
 async function nextFreePath(
@@ -146,31 +154,25 @@ function stripNoteShapes(vmlXml: string): string {
 }
 
 function ensureContentTypeOverride(contentTypes: string, partName: string): string {
-  if (contentTypes.includes(`PartName="/${partName}"`)) return contentTypes
-  return contentTypes.replace(
-    '</Types>',
-    `<Override PartName="/${partName}" ContentType="${COMMENTS_CONTENT_TYPE}"/></Types>`,
-  )
+  const wanted = partName.toLowerCase()
+  if (readOverrides(contentTypes).some((override) => override.partName.toLowerCase() === wanted))
+    return contentTypes
+  return addOverride(contentTypes, partName, COMMENTS_CONTENT_TYPE)
 }
 
 function ensureVmlDefault(contentTypes: string): string {
-  if (/<Default\b[^>]*Extension="vml"/.test(contentTypes)) return contentTypes
-  return contentTypes.replace(
-    '</Types>',
-    '<Default Extension="vml"' +
-      ' ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/></Types>',
-  )
+  if (readDefaultExtensions(contentTypes).has('vml')) return contentTypes
+  return addDefault(contentTypes, 'vml', 'application/vnd.openxmlformats-officedocument.vmlDrawing')
 }
 
 function appendRel(relsXml: string, id: string, type: string, target: string): string {
-  return relsXml.replace(
-    '</Relationships>',
-    `<Relationship Id="${id}" Type="${type}" Target="${target}"/></Relationships>`,
-  )
+  return addRelationship(relsXml, { id, type, target })
 }
 
+/// The first relationship of `type`, removed by its span.
 function removeRel(relsXml: string, type: string): string {
-  return relsXml.replace(new RegExp(`<Relationship\\b[^>]*Type="${type}"[^>]*/?>`), '')
+  const found = readRelationships(relsXml).find((rel) => rel.type === type)
+  return found ? withoutSpans(relsXml, [found]) : relsXml
 }
 
 const EMPTY_RELS =
@@ -219,11 +221,10 @@ export async function applySheetNotes(
     touchedEntries.add(existingCommentsPath)
     relsXml = removeRel(relsXml, COMMENTS_REL_TYPE)
     const contentTypes = await pkg.readText(CONTENT_TYPES_PATH)
-    const stripped = contentTypes.replace(
-      new RegExp(
-        `<Override\\b[^>]*PartName="/${existingCommentsPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*/>`,
-      ),
-      '',
+    const wanted = existingCommentsPath.toLowerCase()
+    const stripped = withoutSpans(
+      contentTypes,
+      readOverrides(contentTypes).filter((override) => override.partName.toLowerCase() === wanted),
     )
     if (stripped !== contentTypes) {
       pkg.write(CONTENT_TYPES_PATH, stripped)
@@ -250,9 +251,12 @@ export async function applySheetNotes(
     return
   }
 
-  // Comments part: rewrite in place, or allocate a fresh one.
+  // Comments part: rewrite in place, or allocate a fresh one. Only a part added here needs
+  // a content type, so a text edit on existing parts never reads [Content_Types].xml.
+  let partAdded = false
   let commentsPath = existingCommentsPath
   if (commentsPath === null) {
+    partAdded = true
     commentsPath = await nextFreePath(pkg, (index) => `xl/comments${index}.xml`)
     const rid = nextFreeRelationshipId(relsXml)
     const target = `../${commentsPath.replace(/^xl\//, '')}`
@@ -274,6 +278,7 @@ export async function applySheetNotes(
     pkg.write(existingVmlPath, vml.slice(0, end) + shapes + vml.slice(end))
     touchedEntries.add(existingVmlPath)
   } else {
+    partAdded = true
     const vmlPath = await nextFreePath(pkg, (index) => `xl/drawings/vmlDrawing${index}.vml`)
     const rid = nextFreeRelationshipId(relsXml)
     relsXml = appendRel(relsXml, rid, VML_REL_TYPE, `../drawings/${vmlPath.split('/').pop()}`)
@@ -289,11 +294,13 @@ export async function applySheetNotes(
     }
   }
 
-  const contentTypes = await pkg.readText(CONTENT_TYPES_PATH)
-  const updatedTypes = ensureVmlDefault(ensureContentTypeOverride(contentTypes, commentsPath))
-  if (updatedTypes !== contentTypes) {
-    pkg.write(CONTENT_TYPES_PATH, updatedTypes)
-    touchedEntries.add(CONTENT_TYPES_PATH)
+  if (partAdded) {
+    const contentTypes = await pkg.readText(CONTENT_TYPES_PATH)
+    const updatedTypes = ensureVmlDefault(ensureContentTypeOverride(contentTypes, commentsPath))
+    if (updatedTypes !== contentTypes) {
+      pkg.write(CONTENT_TYPES_PATH, updatedTypes)
+      touchedEntries.add(CONTENT_TYPES_PATH)
+    }
   }
 
   if (relsChanged) {

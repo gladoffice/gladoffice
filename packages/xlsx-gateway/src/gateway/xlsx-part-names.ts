@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: Apache-2.0
+// One part-name lookup for every caller of the save planner (worksheet and chart lookups,
+// the parts a deleted sheet takes with it and those another part keeps): part names ignore
+// letter case (Open Packaging Conventions), so a name finds its stored entry spelled exactly,
+// else the first spelled otherwise; a relationship target finds it with its percent escapes
+// decoded, else as written (`Q1%20Sales.xml` stored literally).
+import { resolveRelTarget } from './xlsx-drawing-add'
+
+export class PartNames {
+  private readonly exact: ReadonlySet<string>
+  private readonly folded = new Map<string, string>()
+
+  constructor(paths: readonly string[]) {
+    this.exact = new Set(paths)
+    for (const path of paths) {
+      const key = path.toLowerCase()
+      if (!this.folded.has(key)) this.folded.set(key, path)
+    }
+  }
+
+  /// The stored entry `name` finds, an exact spelling first.
+  find(name: string): string | undefined {
+    return this.exact.has(name) ? name : this.folded.get(name.toLowerCase())
+  }
+
+  /// The stored entry a relationship target from part `owner` names; undefined for an
+  /// unusable target or one that names no entry.
+  target(owner: string, target: string): string | undefined {
+    const names = [resolved(owner, target), resolved(owner, target.replace(/%/g, '%25'))]
+    const found = names.find((name) => name !== undefined && this.exact.has(name))
+    if (found !== undefined) return found
+    for (const name of names) {
+      const stored = name === undefined ? undefined : this.folded.get(name.toLowerCase())
+      if (stored !== undefined) return stored
+    }
+    return undefined
+  }
+}
+
+function resolved(owner: string, target: string): string | undefined {
+  try {
+    return resolveRelTarget(owner, target)
+  } catch {
+    return undefined
+  }
+}

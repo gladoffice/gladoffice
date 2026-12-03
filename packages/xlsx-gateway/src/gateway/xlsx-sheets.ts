@@ -4,8 +4,15 @@ import { FORMULA_REFERENCE_PATTERN, qualifierMatches } from './xlsx-structure'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { isUnmodeledDefinedName } from './xlsx-defined-names'
 import {
+  addOverride,
+  addRelationship,
+  decodePartName,
+  elementMarkup,
+  holdsRelationships,
   readOverrides,
   readRelationships,
+  SPREADSHEETML_NAMESPACES,
+  spliceSpans,
   withoutSpans,
   xmlElements,
 } from '@gladoffice/ooxml-repair/opc'
@@ -206,13 +213,11 @@ export function prepareClonedSheetRels(
   relsXml: string,
   sourceName: string,
 ): { relsXml: string | null; droppedPrinterSettings: boolean } {
-  let droppedPrinterSettings = false
-  let result = relsXml
-  for (const match of relsXml.matchAll(/<Relationship\b[^>]*?\bType="([^"]+)"[^>]*?\/>\s*/g)) {
-    if (/\/hyperlink$/.test(match[1] ?? '')) continue
-    if (/\/printerSettings$/.test(match[1] ?? '')) {
-      droppedPrinterSettings = true
-      result = result.replace(match[0], '')
+  const dropped = []
+  for (const relationship of readRelationships(relsXml)) {
+    if (/\/hyperlink$/.test(relationship.type)) continue
+    if (/\/printerSettings$/.test(relationship.type)) {
+      dropped.push(relationship)
       continue
     }
     throw new SheetEditError(
@@ -220,9 +225,11 @@ export function prepareClonedSheetRels(
         'duplicating it is not supported yet.',
     )
   }
+  // removed by span; the part is empty only when the reader finds no relationship left
+  const result = withoutSpans(relsXml, dropped)
   return {
-    relsXml: /<Relationship\b/.test(result) ? result : null,
-    droppedPrinterSettings,
+    relsXml: holdsRelationships(result) ? result : null,
+    droppedPrinterSettings: dropped.length > 0,
   }
 }
 
@@ -284,16 +291,24 @@ export function buildWorksheetPartXml(): string {
 
 export interface SheetElement {
   readonly xml: string
+  /// the element's span in workbook.xml
+  readonly start: number
+  readonly end: number
   readonly name: string
   readonly sheetId: string | undefined
   readonly hidden: boolean
   readonly relationshipId: string | undefined
 }
 
-/// The workbook's <sheet> elements, read as XML (@gladoffice/ooxml-repair/opc): either
-/// quote, entities decoded, nothing inside a comment or processing instruction.
+/// The workbook's <sheet> elements, read as XML (@gladoffice/ooxml-repair/opc): only
+/// workbook/sheets/sheet in the SpreadsheetML namespace (a list in extension data names no
+/// sheet), either quote, entities decoded, nothing inside a comment or processing instruction.
 export function parseSheetElements(workbookXml: string): SheetElement[] {
-  return xmlElements(workbookXml, 'sheet', 'sheets').flatMap(({ attributes, start, end }) => {
+  return xmlElements(workbookXml, SPREADSHEETML_NAMESPACES, [
+    'workbook',
+    'sheets',
+    'sheet',
+  ]).flatMap(({ attributes, start, end }) => {
     const name = attributes.get('name')
     if (name === undefined) return []
     const state = attributes.get('state')
@@ -303,6 +318,8 @@ export function parseSheetElements(workbookXml: string): SheetElement[] {
     return [
       {
         xml: workbookXml.slice(start, end),
+        start,
+        end,
         name,
         sheetId: attributes.get('sheetId'),
         hidden: state === 'hidden' || state === 'veryHidden',
@@ -371,6 +388,10 @@ export function applySheetPlanToWorkbookXml(
   const renameByOriginal = new Map(plan.renames.map((rename) => [rename.sheetName, rename.newName]))
   const removedSet = new Set(plan.removals)
 
+  const container = xmlElements(workbookXml, SPREADSHEETML_NAMESPACES, ['workbook', 'sheets'])[0]
+  if (!container || container.selfClosing) {
+    throw new SheetEditError('The workbook has no sheet list.')
+  }
   const finalElements = new Map<string, { xml: string; hidden: boolean }>()
   for (const element of elements) {
     if (removedSet.has(element.name)) continue
@@ -386,8 +407,13 @@ export function applySheetPlanToWorkbookXml(
     finalElements.set(newName ?? element.name, { xml, hidden: element.hidden })
   }
   for (const addition of additions) {
+    // written with the sheet list's own prefix
     finalElements.set(addition.name, {
-      xml: `<sheet name="${escapeXmlAttribute(addition.name)}" sheetId="${addition.sheetId}" r:id="${addition.relationshipId}"/>`,
+      xml: elementMarkup(container.prefix, 'sheet', [
+        ['name', addition.name],
+        ['sheetId', String(addition.sheetId)],
+        ['r:id', addition.relationshipId],
+      ]),
       hidden: false,
     })
   }
@@ -411,11 +437,11 @@ export function applySheetPlanToWorkbookXml(
     throw new SheetEditError('A workbook needs at least one visible sheet.')
   }
 
+  // the list's content is replaced by span: any prefix, comments and end tags elsewhere stay
   const sheetsInner = plan.order.map((name) => finalElements.get(name)?.xml ?? '').join('')
-  let result = workbookXml.replace(
-    /<sheets>[\s\S]*?<\/sheets>/,
-    () => `<sheets>${sheetsInner}</sheets>`,
-  )
+  let result = spliceSpans(workbookXml, [
+    { start: container.contentStart, end: container.contentEnd, text: sheetsInner },
+  ])
 
   // Defined-name scopes are positional (localSheetId = tab index).
   const oldIndexToNew = (oldIndex: number): number | null => {
@@ -481,37 +507,35 @@ export function applySheetPlanToWorkbookXml(
 function setSheetStateAttribute(sheetXml: string, hidden: boolean): string {
   const withoutState = sheetXml.replace(/\s+state\s*=\s*(?:"[^"]*"|'[^']*')/, '')
   if (!hidden) return withoutState
-  return withoutState.replace(/^<sheet\b/, '<sheet state="hidden"')
+  // any prefix: <x:sheet …> takes the attribute as <sheet …> does
+  return withoutState.replace(/^<([^\s/>]+)/, '<$1 state="hidden"')
 }
 
 export function addWorksheetOverride(contentTypesXml: string, partPath: string): string {
-  const override = `<Override PartName="/${partPath}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`
-  if (!contentTypesXml.includes('</Types>')) {
+  try {
+    return addOverride(
+      contentTypesXml,
+      partPath,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml',
+    )
+  } catch {
     throw new SheetEditError('The workbook has no [Content_Types].xml Types element.')
   }
-  return contentTypesXml.replace('</Types>', () => `${override}</Types>`)
 }
 
-/// Removes the [Content_Types].xml Override for any part path (worksheets,
-/// drawings, charts, comments, tables). Parts covered by a Default extension
-/// mapping have no Override; the call is a no-op for them.
-export function removePartOverride(contentTypesXml: string, partPath: string): string {
+/// Removes the [Content_Types].xml Overrides of the given part paths (worksheets,
+/// drawings, charts, comments, tables) in one pass. Parts covered by a Default extension
+/// mapping have no Override; nothing changes for them.
+export function removePartOverrides(contentTypesXml: string, partPaths: Iterable<string>): string {
   // part names compare case-insensitively (OPC), escaped or not
-  const wanted = partPath.toLowerCase()
+  const wanted = new Set([...partPaths].map((path) => path.toLowerCase()))
+  if (wanted.size === 0) return contentTypesXml
   const named = (partName: string) =>
-    partName.toLowerCase() === wanted || decodePartName(partName).toLowerCase() === wanted
+    wanted.has(partName.toLowerCase()) || wanted.has(decodePartName(partName).toLowerCase())
   return withoutSpans(
     contentTypesXml,
     readOverrides(contentTypesXml).filter((override) => named(override.partName)),
   )
-}
-
-function decodePartName(partName: string): string {
-  try {
-    return decodeURIComponent(partName)
-  } catch {
-    return partName
-  }
 }
 
 export function addWorksheetRelationship(
@@ -519,11 +543,15 @@ export function addWorksheetRelationship(
   relationshipId: string,
   target: string,
 ): string {
-  const relationship = `<Relationship Id="${relationshipId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="${target}"/>`
-  if (!relationshipsXml.includes('</Relationships>')) {
+  try {
+    return addRelationship(relationshipsXml, {
+      id: relationshipId,
+      type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet',
+      target,
+    })
+  } catch {
     throw new SheetEditError('The workbook has no relationships part.')
   }
-  return relationshipsXml.replace('</Relationships>', () => `${relationship}</Relationships>`)
 }
 
 export function removeRelationshipById(relationshipsXml: string, relationshipId: string): string {
@@ -550,17 +578,15 @@ export interface ParsedRelationship {
   readonly type: string
   readonly target: string
   readonly external: boolean
+  /// the element's span in the part, for removal
+  readonly start: number
+  readonly end: number
 }
 
 /// A relationships part read as XML (@gladoffice/ooxml-repair/opc): any prefix, either
 /// quote, end tags, entities; nothing inside a comment, processing instruction or CDATA.
 export function parseRelationships(relsXml: string): ParsedRelationship[] {
-  return readRelationships(relsXml).map(({ id, type, target, external }) => ({
-    id,
-    type,
-    target,
-    external,
-  }))
+  return readRelationships(relsXml)
 }
 
 /// Inverse of xlsx-drawing-add's relsPathFor; the package-level "_rels/.rels"
