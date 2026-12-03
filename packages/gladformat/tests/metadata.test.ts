@@ -97,7 +97,15 @@ describe('common metadata', () => {
   })
 
   it('checks SPDX syntax and BCP 47 tags', () => {
-    for (const ok of ['MIT', 'CC-BY-4.0', 'GPL-2.0+', '(MIT OR Apache-2.0) AND CC0-1.0', 'Apache-2.0 WITH LLVM-exception', 'LicenseRef-Own', 'DocumentRef-x:LicenseRef-y'])
+    for (const ok of [
+      'MIT',
+      'CC-BY-4.0',
+      'GPL-2.0+',
+      '(MIT OR Apache-2.0) AND CC0-1.0',
+      'Apache-2.0 WITH LLVM-exception',
+      'LicenseRef-Own',
+      'DocumentRef-x:LicenseRef-y',
+    ])
       expect(isSpdxExpression(ok), ok).toBe(true)
     for (const bad of ['', 'MIT OR', '(MIT', 'MIT)', 'MIT Apache-2.0', 'AND MIT', 'Public domain'])
       expect(isSpdxExpression(bad), bad).toBe(false)
@@ -122,7 +130,11 @@ describe('common metadata', () => {
 
   it('names by role, the artist names falling back to every author', () => {
     const meta: Metadata = {
-      authors: [{ name: 'Ana' }, { name: 'Bo', role: 'composer' }, { name: 'Cy', role: 'lyricist' }],
+      authors: [
+        { name: 'Ana' },
+        { name: 'Bo', role: 'composer' },
+        { name: 'Cy', role: 'lyricist' },
+      ],
     }
     expect(authorNames(meta)).toEqual(['Ana', 'Bo', 'Cy'])
     expect(authorNames(meta, 'composer')).toEqual(['Bo'])
@@ -155,12 +167,19 @@ describe('common metadata', () => {
     }
     expect(keepRicherMetadata(flat, rich)).toEqual({ title: 'T', ...rich })
     const changed = keepRicherMetadata({ authors: [{ name: 'Cy' }], language: ['fr'] }, rich)
-    expect(changed).toEqual({ authors: [{ name: 'Cy' }], language: ['fr'], license: 'MIT', source: 'here' })
+    expect(changed).toEqual({
+      authors: [{ name: 'Cy' }],
+      language: ['fr'],
+      license: 'MIT',
+      source: 'here',
+    })
   })
 
   it('compares metadata by what it says', () => {
     expect(sameMetadata({ title: 'a', keywords: [] }, { title: 'a' })).toBe(true)
-    expect(sameMetadata({ authors: [{ name: 'a', role: 'author' }] }, { authors: [{ name: 'a' }] })).toBe(true)
+    expect(
+      sameMetadata({ authors: [{ name: 'a', role: 'author' }] }, { authors: [{ name: 'a' }] }),
+    ).toBe(true)
     expect(sameMetadata({ title: 'a' }, { title: 'b' })).toBe(false)
   })
 

@@ -56,7 +56,7 @@ export const docInfoEntry = (group: string): OpEntry => ({
   op: DOC_INFO_OP,
   group,
   signature: signatureFromSchema(SCHEMA),
-  note: "the file's Info (File › Document properties), the common metadata of every GladOffice format plus Office's subject, category and company: the fields given are set, \"\" or [] removes one, the others stay; authors are {name, role?} with role author (default), composer, lyricist, arranger, artist, editor, translator or illustrator; license is an SPDX expression (licenseText for other terms or a URL); language is a list of BCP 47 tags, the primary first; `read` gives it as detail.info",
+  note: 'the file\'s Info (File › Document properties), the common metadata of every GladOffice format plus Office\'s subject, category and company: the fields given are set, "" or [] removes one, the others stay; authors are {name, role?} with role author (default), composer, lyricist, arranger, artist, editor, translator or illustrator; license is an SPDX expression (licenseText for other terms or a URL); language is a list of BCP 47 tags, the primary first; `read` gives it as detail.info',
   schema: SCHEMA,
 })
 
