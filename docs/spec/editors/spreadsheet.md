@@ -982,7 +982,18 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     sheet. Every write to `xl/workbook.xml`'s sheet list, a relationships part or
     `[Content_Types].xml` goes through those spans: an element is added inside its parent
     with the parent's prefix, removed by its span, and a relationships part is empty only
-    when the reader finds no relationship in it. A save adds, duplicates and deletes
+    when the reader finds no relationship in it. The same holds for every other
+    `xl/workbook.xml` writer: defined names (the Name Manager, print areas and titles,
+    sheet-scoped names renumbered or cloned by a sheet plan, references renamed or
+    shifted), workbook protection, the active tab, `calcPr` and pivot caches are found by
+    path (`workbook/definedNames/definedName`, …) and written by span; a new workbook
+    child goes before the first child that follows it in CT_Workbook's order, else at the
+    end, with the workbook's prefix, so a prefixed workbook with a comment (which the
+    read-time prefix pass leaves as it is) never silently loses one of those writes. A
+    guard test refuses a literal workbook, relationships or content-types tag (such as
+    `</sheets>` or `</Relationships>`) anywhere in the gateway's code, a new-package
+    template (CSV import) aside. Pivot cache definitions, like worksheets and charts, are
+    the parts their Office relationship names, never a folder pattern. A save adds, duplicates and deletes
     sheets before it renames, and a rename rewrites every surviving part, the
     duplicates included. One part-name lookup serves every caller (worksheet and chart
     lookups, the parts a deleted sheet takes with it and those another part keeps): a
@@ -1089,6 +1100,16 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `an exact part name wins over a case variant stored after it`,
     `a chart stored with a literal percent escape follows a sheet rename`,
     `editing a note's text never reads the content types`,
+    `no gateway writer anchors on a literal workbook, relationships or content-types tag`,
+    `defined names are saved into a prefixed workbook with a comment`,
+    `a print area is saved into a prefixed workbook with a comment`,
+    `workbook protection is set and cleared in a prefixed workbook with a comment`,
+    `a pivot cache entry is added to a prefixed workbook with a comment`,
+    `an edited save sets fullCalcOnLoad in a prefixed workbook with a comment`,
+    `a sheet rename and removal re-point names and the active tab in a prefixed workbook with a comment`,
+    `a row deletion shifts defined names in a prefixed workbook with a comment`,
+    `a hyperlink is added to a prefixed relationships part with a comment`,
+    `a pivot cache stored under another name still guards its source sheet`,
     `a save never adds a part whose name differs from an existing one only in letter case`,
     `a new sheet is never given the name of a part spelled with other capitals`,
     `a sheet added next to single-quoted sheet ids gets an id of its own`,
