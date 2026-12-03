@@ -2612,6 +2612,7 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/svelte/Dropdown.svelte`                      | Themed select (`gs-dd` classes, `dropdown.css`)                                       |
 | `@gladoffice/ui/svelte/Icon.svelte`                          | A lucide icon from its data (status bars, the PDF and design editors)                 |
 | `@gladoffice/ui/modal`                                       | `modal` action (native modal `<dialog>`: Tab wrap, Escape, focus) and `onBackdrop`    |
+| `@gladoffice/ui/show-modal`                                  | `showModalWhen`: a shell `<dialog>` open while wanted (docs/spec/shell.md)            |
 | `@gladoffice/ui/svelte/MenuSelect.svelte`                    | Ribbon dropdown anchored below its trigger (`menu-select` classes)                    |
 | `@gladoffice/ui/svelte/EditableMenuSelect.svelte`            | Font name and size box; Enter or clicking away commits, Escape reverts                |
 | `@gladoffice/ui/svelte/ColorPicker.svelte`                   | Word-style palette (`gcp-` classes, `color-picker.css`); labels and palette are props |
@@ -2624,7 +2625,7 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/svelte/reactive-strings`                     | `reactiveStrings`: a lazy dictionary whose labels follow when their language arrives  |
 | `@gladoffice/ui/toast-bus`                                   | `showToast` (success, error, info; action, duration), `setToastEmitter`; per frame    |
 | `@gladoffice/ui/FileMenu.svelte`                             | The shared File menu                                                                  |
-| `@gladoffice/ui/popover-dismiss`                             | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
+| `@gladoffice/ui/popover-dismiss`                             | `onPressOutside`, `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`          |
 | `@gladoffice/ui/color`                                       | The suite's one colour parser (`parseColor`, `formatColor`, CSS names) and the HSV    |
 | `@gladoffice/ui/color-palette`                               | The Word palette rows, `swatchGridMove` (its arrow keys), `normalizeSwatchHex`        |
 | `@gladoffice/ui/shape-library`                               | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
@@ -2654,6 +2655,34 @@ they cannot stop it.) Acceptance (`apps/sheets/tests/popover-escape.test.ts`):
 `Escape in an open palette inside a dialog closes only the palette`,
 `Escape in an open list inside a dialog closes only the list`,
 `Escape in an open ribbon menu inside a dialog closes only the menu`.
+
+A press outside an open popover, menu or panel closes it through one helper,
+`onPressOutside(inside, close, options)` from `@gladoffice/ui/popover-dismiss` (it returns
+the teardown, so it fits a `$effect` or a React effect); no component writes its own window
+listener and `contains` test for it (owner decisions, 2026-11-20 and 2026-12-03). A press is
+inside when the event's composed path holds one of the `inside` elements (a target in a
+shadow root, or one an earlier handler removed, still counts) or, with `selector`, an
+element that matches it (a nested popover rendered elsewhere). Options: `event`
+(`pointerdown` by default, `mousedown`, or `both`), `capture` (on by default: the grid and
+the canvases stop their own presses), `defer` (listen from the next task, so the press that
+opened it does not close it), `escape` (Escape closes it and goes no further), `blur`
+(window blur closes it: a press inside an iframe never reaches the page and only moves the
+focus) and `doc` (the document to listen in, for a popover inside an iframe, such as Docs'
+dialogs). A press that starts inside and is dragged outside keeps it open.
+`installPopoverDismiss` and `dismissPopover` are built on it. A listener that does more
+than close (a press that also selects, or that only closes on some targets) stays its own.
+Acceptance (`packages/ui/tests/press-outside.test.ts`):
+`a press inside keeps it open and a press outside closes it`,
+`a press in a nested popover rendered elsewhere keeps the parent open`,
+`a press inside a shadow root in it keeps it open`,
+`a press on a target an earlier handler removed still counts as inside`,
+`a drag that starts inside and ends outside keeps it open`,
+`a press in an iframe closes it through window blur`,
+`a popover inside an iframe listens to the iframe's document`,
+`a deferred one ignores the press that opened it`,
+`mousedown and both listen to those events`,
+`Escape closes it only with escape on, and stops there`,
+`the teardown removes every listener`.
 
 In an open `MenuSelect` list, ArrowDown and ArrowUp (which also open it from the
 trigger, starting at the applied value), Home and End move focus through the entries;
