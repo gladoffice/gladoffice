@@ -26,7 +26,9 @@ instead of being silently discarded by a separate association whitelist.
 `read_file` and `write_file` refuse every other path. A path matches when it
 resolves now to a granted file (`..`, symbolic links), or names a granted file's own
 name in the folder it resolves to while that name is not a link (a link a save replaced
-with a file; a granted file that has since become a link names what it leads to); a symbolic link to
+with a file). A granted file that has since become a link matches only by what it leads to
+now, and a link that leads nowhere matches nothing, so a save never replaces it without a
+new grant; a symbolic link to
 another file does not match, and neither does a path whose folder link has since been
 pointed at another folder: the same path string then names another document (retro
 review, 2026-12-02). Writing a granted path keeps it granted, so in-place save works after
@@ -56,7 +58,10 @@ directory's file. An argument with `..` in it names the file in its resolved fol
 arguments are read as the system gives them: a name that is not UTF-8 is skipped, never a
 crash. The single-instance plugin hands a second launch's arguments to the running app with
 `std::env::args`, which panics on such a name, so a launch with one starts itself again
-without it before the plugin runs, and the other documents still arrive. Files arriving before the page has asked for them wait in a
+without it before the plugin runs, and the other documents still arrive. The program's own
+name (`argv[0]`) is never parsed or passed on: the relaunch runs `current_exe()`, so an
+executable reached through a link with an odd name relaunches too
+(`a launch through a program name that is not utf8 relaunches without parsing it`). Files arriving before the page has asked for them wait in a
 queue; the page drains it once after registering its listener. After that, each
 delivery is an `open-files` event only. A page load starts queueing again, so a
 reload never reopens earlier files and the queue never grows without bound.
@@ -79,6 +84,8 @@ connector sidecar before launch-file handling and opens no window
 - `a launch argument that is not utf8 is skipped without a panic`
 - `a second launch with a name that is not utf8 starts again without it`
 - `a file grant does not follow the file once it became a link elsewhere`
+- `a file grant does not match once the file became a link that leads nowhere`
+- `a launch through a program name that is not utf8 relaunches without parsing it`
 - `relative launch arguments resolve against the sending instance's directory`
 - `files_the_system_opens_keep_only_existing_files`
 - `system_and_launch_files_deliver_code_and_extensionless_text`

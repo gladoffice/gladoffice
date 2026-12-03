@@ -62,7 +62,9 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   read from there. A `.git` file that names a repository kept elsewhere and is no worktree
   (`git init --separate-git-dir`) names no folder back, so a copy of the folder cannot be
   told from it: such a folder is refused too ("This folder's git data is kept elsewhere"),
-  unless the repository names its folder (`core.worktree`, as a submodule's does).
+  unless the repository names its folder (`core.worktree`, as a submodule's does). A `.git`
+  that is a symbolic link (to a folder or a file) is git data kept elsewhere as well, and
+  refused the same way: a copy that links the original's `.git` would move its branch.
 - **Then** the document on disk is committed **as it is**: turning on writes nothing to the
   document, so the first version is exactly what the disk holds and unsaved changes stay in
   the tab for the user's own next save.
@@ -132,7 +134,11 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   cannot be read is an error, never replaced, and nothing is committed. Only the regular
   files' entries are replaced: a tracked link (or a submodule) in a package, which the package
   code never writes, stays in the index as it stays in the tree, unless a committed file now
-  has its name (or its name is now a folder of them): one path never has two entries.
+  has its name, its name is now a folder of them, or a folder above it is now a committed
+  file: one path never has two entries, and never a file and an entry below it. Only the
+  index entries under the document's path are looked at (a range found by prefix), each
+  checked against the saved names by its own name and its folders, never against every
+  saved name.
 - **Git's own work under way.** While the repository is in the middle of a merge, rebase,
   cherry-pick, revert or bisect, or the index holds the document's conflict entries, a save
   makes no version and says so: a single-parent commit would mark the conflict resolved.
@@ -147,7 +153,9 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
 - **Off the main thread.** The commands that read or write history run as async commands, one
   at a time in the order they came (a FIFO lock they wait on without holding a thread), and
   their git work runs on the blocking pool: a long walk never freezes the window or holds up
-  the app's other requests.
+  the app's other requests. A command takes its place in the queue before it decodes its
+  request (a save's framed files), so a history request sent after a large save is answered
+  after it.
 - **The version a save is making** is made before the window closes, however the close is
   asked for (the shell's Close button, Alt+F4, the macOS window button, the taskbar): the
   tab is clean once the save has written, before its version is committed. The page arms
@@ -155,7 +163,9 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   app holds every close request (Alt+F4 twice too) and tells the page once, which waits for
   its versions (`versionsSettled`, 10 s at most) and closes the window (`close_window_now`).
   The wait covers a save from its write until its version is queued (`holdVersions`), so a
-  close right after Saved, while the destination's folder is still looked up, waits too. A
+  close right after Saved, while the destination's folder is still looked up, waits too; so
+  does a close right after an outside agent's `live save`, which holds the close the same way
+  until its version is queued. A
   page that never answers is closed by the app after 12 s; a reloaded page arms the guard
   again.
 - **The author** is git's `user.name` and `user.email` when the repository's or the user's
@@ -246,7 +256,9 @@ The dialog of version-history.md, with its versions read from git:
 - **The list**: the commits that changed the document's path, newest first by commit time,
   also across a merged branch (at most 200; in a shallow clone the walk ends at its boundary,
   git's `shallow` list, whose commit counts as the one that made the document even when
-  another ref brought its parent along, in the list, its summary and its notes alike),
+  another ref brought its parent along, in the list, its summary and its notes alike; a
+  commit outside that list whose parent is missing is a broken repository, reported as an
+  error, never shown as the start of history),
   each with its date and time and its message's first line (the note of Save with note, or
   the generated message) in place of the size. A version's **note** (below) shows under it:
   its first 500 characters (then `…`); a note over 64 KiB, which only another program can
@@ -443,6 +455,12 @@ Native, on real repositories in temporary folders (`cargo test`; `git_folder.rs`
 - `a_copied_folder_whose_git_data_is_kept_elsewhere_makes_no_version`
 - `a_shallow_boundary_is_where_history_starts_even_when_its_parent_was_fetched`
 - `history_commands_run_in_arrival_order_without_holding_up_other_requests`
+- `a_commit_takes_its_place_in_the_queue_before_it_decodes_its_files` (`git_folder.rs`)
+- `a_folder_whose_git_is_a_link_makes_no_version`
+- `a_file_where_a_tracked_folder_was_leaves_no_entry_below_it`
+- `a_missing_parent_is_an_error_not_the_start_of_history`
+- `a_merge_that_begins_while_the_save_waits_for_the_index_lock_is_seen`
+- `a_note_is_never_set_on_a_branch_the_history_does_not_hold`
 
 Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 
@@ -457,6 +475,7 @@ Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 - `Restore reopens the version unsaved and writes nothing; its Save asks first and is the next version`
 - `an outside agent's edits are a version only while the folder keeps history and no save covered them`
 - `an outside agent's own save is committed as the bytes it wrote`
+- `closing right after an outside agent's save waits for its version`
 - `an AI save outside a git folder writes nothing`
 - `Stop keeping history: later saves keep local versions and the history stays`
 - `a version Restore reopened still asks before its Save after history stopped`
