@@ -2,6 +2,7 @@
 <script lang="ts">
   import { Scissors } from 'lucide'
   import { menuAt } from '@gladoffice/ui/menu-position'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { t } from '../../i18n'
   import type { MediaElement } from '../../types'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -35,22 +36,13 @@
   $effect(() => {
     node?.querySelector<HTMLElement>('button, select, input')?.focus()
   })
-  $effect(() => {
-    const outside = (e: PointerEvent) => {
-      if (node && !node.contains(e.target as Node)) onClose()
-    }
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      onClose()
-    }
-    window.addEventListener('pointerdown', outside, true)
-    window.addEventListener('keydown', key, true)
-    return () => {
-      window.removeEventListener('pointerdown', outside, true)
-      window.removeEventListener('keydown', key, true)
-    }
-  })
+  $effect(() =>
+    onPressOutside(
+      () => node,
+      () => onClose(),
+      { escape: true },
+    ),
+  )
 </script>
 
 <div

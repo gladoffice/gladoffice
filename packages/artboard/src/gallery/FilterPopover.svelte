@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
 
   /**
    * A gallery filter's button and its popover (docs/spec/shell.md, Home › Templates ›
@@ -48,14 +49,14 @@
       open = false
       root?.querySelector<HTMLButtonElement>('button')?.focus()
     }
-    const onDown = (e: PointerEvent) => {
-      if (root && !root.contains(e.target as Node)) open = false
-    }
     window.addEventListener('keydown', onKey, true)
-    window.addEventListener('pointerdown', onDown, true)
+    const offPress = onPressOutside(
+      () => root,
+      () => (open = false),
+    )
     return () => {
       window.removeEventListener('keydown', onKey, true)
-      window.removeEventListener('pointerdown', onDown, true)
+      offPress()
     }
   })
 </script>
