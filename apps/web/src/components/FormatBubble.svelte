@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { fitFormats } from '../format-fit'
   import { CARD_MOVE_EVENT } from '../home-card-move'
   import { t } from '../i18n/runtime.svelte'
@@ -103,9 +104,6 @@
         cancelPress()
       }
     }
-    const outside = (event: PointerEvent) => {
-      if (!button.contains(event.target as Node)) open = false
-    }
     const observer = new ResizeObserver(place)
     observer.observe(node)
     const slot = button.parentElement!
@@ -116,7 +114,11 @@
     window.addEventListener('resize', place)
     window.addEventListener('scroll', place, true)
     document.addEventListener('keydown', dismiss)
-    document.addEventListener('pointerdown', outside)
+    const offPress = onPressOutside(
+      () => button,
+      () => (open = false),
+      { capture: false, doc: document },
+    )
     place()
     return {
       destroy() {
@@ -126,7 +128,7 @@
         window.removeEventListener('resize', place)
         window.removeEventListener('scroll', place, true)
         document.removeEventListener('keydown', dismiss)
-        document.removeEventListener('pointerdown', outside)
+        offPress()
         node.remove()
       },
     }

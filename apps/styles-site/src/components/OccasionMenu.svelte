@@ -7,6 +7,7 @@
   // click outside and focus leaving close it. A tap simply follows the link. Nothing without
   // JavaScript.
   import { onMount, tick } from 'svelte'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { occasion, type OccasionLinks, type OccasionStrings } from '../lib/occasion.svelte'
   import CalendarIcon from './CalendarIcon.svelte'
   import OccasionActions from './OccasionActions.svelte'
@@ -33,17 +34,20 @@
 
   onMount(() => {
     void occasion.init(lang)
-    const away = (e: PointerEvent) => {
-      if (open && root && !root.contains(e.target as Node)) close()
-    }
     // Escape also closes a menu opened by hovering, with the focus elsewhere
     const escape = (e: KeyboardEvent) => {
       if (open && e.key === 'Escape' && !root?.contains(document.activeElement)) close()
     }
-    document.addEventListener('pointerdown', away)
+    const offPress = onPressOutside(
+      () => root,
+      () => {
+        if (open && root) close()
+      },
+      { capture: false, doc: document },
+    )
     document.addEventListener('keydown', escape)
     return () => {
-      document.removeEventListener('pointerdown', away)
+      offPress()
       document.removeEventListener('keydown', escape)
     }
   })

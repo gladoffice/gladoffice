@@ -2,6 +2,7 @@
 <script module lang="ts">
   import { tick } from 'svelte'
   import { on } from 'svelte/events'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
 
   import { isGradient, type GradientStop, type Paint } from '../../model/types'
   import { clamp } from '../../model/geometry'
@@ -90,9 +91,11 @@
 
   $effect(() => {
     if (!open) return
-    return on(window, 'pointerdown', (event) => {
-      if (!root?.contains(event.target as Node)) open = false
-    })
+    return onPressOutside(
+      () => root,
+      () => (open = false),
+      { capture: false },
+    )
   })
 
   // The popover stays inside the window and the panel (docs/spec/svg-editor.md, Colour

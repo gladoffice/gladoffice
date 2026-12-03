@@ -6,6 +6,7 @@
   import { Grid3x3, PanelTopBottomDashed } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { menuAt } from '@gladoffice/ui/menu-position'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte'
   import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
   import { STATUS_BAR_FUNCS, type StatusBarFunc } from '../renderer/status-bar-stats'
@@ -48,9 +49,6 @@
     const close = (): void => {
       statsMenuAt = null
     }
-    const onPress = (event: Event): void => {
-      if (!menu?.contains(event.target as Node)) close()
-    }
     const onContextMenu = (event: Event): void => {
       if (!menu?.contains(event.target as Node)) close()
     }
@@ -60,13 +58,11 @@
       close()
       if (back?.isConnected) back.focus()
     }
-    window.addEventListener('pointerdown', onPress, true)
-    window.addEventListener('mousedown', onPress, true)
+    const offPress = onPressOutside(() => menu, close, { event: 'both' })
     window.addEventListener('contextmenu', onContextMenu, true)
     window.addEventListener('keydown', onKey, true)
     return () => {
-      window.removeEventListener('pointerdown', onPress, true)
-      window.removeEventListener('mousedown', onPress, true)
+      offPress()
       window.removeEventListener('contextmenu', onContextMenu, true)
       window.removeEventListener('keydown', onKey, true)
     }

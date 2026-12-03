@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
+import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
 import { useI18n } from '../i18n/locale'
 import {
   selectionAskPosition,
@@ -105,11 +106,11 @@ export function AiSelectionAsk({ anchor, range, onSend, onDismiss }: Props): Rea
   useEffect(() => {
     if (!open) return
     inputRef.current?.focus()
-    const onPointerDown = (event: PointerEvent) => {
-      if (!boxRef.current?.contains(event.target as Node)) onDismiss()
-    }
-    document.addEventListener('pointerdown', onPointerDown, true)
-    return () => document.removeEventListener('pointerdown', onPointerDown, true)
+    return onPressOutside(
+      () => boxRef.current,
+      () => onDismiss(),
+      { doc: document },
+    )
   }, [onDismiss, open])
 
   if (!open) {
