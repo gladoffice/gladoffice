@@ -179,7 +179,13 @@ export class EditorState {
    * a long action starts, and Smart Upscale & Enhance applies its result, after they are in
    */
   pending = new Set<Promise<unknown>>()
-  track = <T>(work: Promise<T>): Promise<T> => {
+  track = <T>(edit: Promise<T> | (() => T | Promise<T>)): Promise<T> => {
+    const work =
+      typeof edit !== 'function'
+        ? edit
+        : this.pending.size
+          ? Promise.allSettled(this.pending).then(() => edit())
+          : Promise.resolve(edit())
     this.pending.add(work)
     const done = () => void this.pending.delete(work)
     work.then(done, done)

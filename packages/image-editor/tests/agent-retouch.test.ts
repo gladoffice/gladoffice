@@ -42,7 +42,7 @@ function context(doc: PictureDoc, size: number, hardness: number): ToolContext {
     colors: { foreground: '#000000', background: '#ffffff' },
     brush: { size, opacity: 100, hardness, smoothing: 0, strength: 50 },
     busy: false,
-    hold(this: { busy: boolean }) {
+    async quiesce(this: { busy: boolean }) {
       this.busy = true
     },
     release(this: { busy: boolean }) {

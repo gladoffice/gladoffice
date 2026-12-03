@@ -72,10 +72,11 @@ export function editing(ed: EditorState) {
 }
 /** applies what is under way (Save, Export, Apply in the modal) */
 export function finishPending(ed: EditorState) {
-  if (ed.text) void commitText(ed)
+  const text = ed.text ? commitText(ed) : undefined
   commitTransform(ed)
   if (!ed.handler?.pending || ed.handler.pending()) ed.handler?.commit?.()
   exitMode(ed)
+  return text
 }
 /**
  * Before any other step starts (`doc.settle`): the pending transform and the tool's
@@ -122,7 +123,8 @@ export function pendingOp(ed: EditorState): Pending | null {
   return transformPending(ed) ?? ed.handler?.pending?.() ?? null
 }
 /** a pointer gesture under way (a stroke, an outline, a drag) */
-const gesture = (ed: EditorState) => Boolean(ed.pointerTool || ed.stroke || ed.marquee || ed.lasso || ed.patchDrag)
+const gesture = (ed: EditorState) =>
+  Boolean(ed.pointerTool || ed.stroke || ed.marquee || ed.lasso || ed.patchDrag)
 /** Ctrl/⌘+Z, Edit › Undo and the hosts' Undo: inside a pending operation its last adjustment, else the last step */
 export function undo(ed: EditorState) {
   // a long action is writing its step
@@ -205,5 +207,5 @@ export function setAmount(ed: EditorState, percent: number) {
   else doc.setLayer(doc.active, { opacity: percent / 100 })
 }
 export const sizeStep = (size: number) => (size < 10 ? 1 : size < 50 ? 5 : size < 100 ? 10 : 25)
-export const zoomBy = (ed: EditorState, dir: 1 | -1) => (ed.view = zoomAbout(ed.view, step(ed.view.zoom, dir), ed.vw / 2, ed.vh / 2))
-
+export const zoomBy = (ed: EditorState, dir: 1 | -1) =>
+  (ed.view = zoomAbout(ed.view, step(ed.view.zoom, dir), ed.vw / 2, ed.vh / 2))

@@ -2010,18 +2010,20 @@ one chunk on use; the worker side stays out`.
       `release(owner)`: an agent's run, the Upscale dialog and its result going in, a fill, a
       filter…); one owner's release never ends another's hold, and a tool's or a mode's code
       loading has its own flag (`loadingTool`, which also refuses a press), never the lock.
-      *Landed* (`landed`): every edit that awaits is tracked while it lands (`pending`: a
+      _Landed_ (`landed`): every edit that awaits is tracked while it lands (`pending`: a
       text commit or restyle waiting for its font, the Text tool's box opening, a paste's or a
       drop's decode, Add picture, Make shape, a release still running such as Patch's,
       Rasterize, which acts on the layer active at the click after the restyles before it); a
       PDF page chooser replaced (before it shows too) or closed answers Cancel, so no import
-      waits for it; a press while a release still runs is not taken. In this
+      waits for it; a press while a release still runs is not taken. A fill requested while a
+      paste decodes edits the pasted layer once it arrives. A following Save includes the
+      fill, including one drawn with the Content-aware fill or Spot healing brush tool. In this
       order, again until nothing is left: the press held ends first, as its release would,
       through the tool's own path (a stroke committed as painted so far, a tool's `up` such as
       Blur's, the press's selection step such as the wand's, Move's drag rendered before a
       paste landing can apply its frame); the tracked edits land; then what is open is applied
       (`finishPending`: a text box, the Move frame, a mode). Apply and Open in a new tab in Edit
-      image read the picture after it. *Save* never runs during a long action, and is one
+      image read the picture after it. _Save_ never runs during a long action, and is one
       itself: every Save (Ctrl/⌘+S, the menu, an AI's, a copy in another format) is landed
       first, before the picture is known to be unchanged, and waits while any long action
       holds the editor (an agent's batch until it ends or rolls back, Smart Upscale & Enhance's
@@ -2033,11 +2035,11 @@ one chunk on use; the worker side stays out`.
       the place its picture was read at, so an edit made while the bytes are written stays
       unsaved. A recovery copy is declined while busy and taken once it ends, and never ends a
       held press. The Brush's Rasterize question, like the Layer menu's row, acts on the layer
-      it was asked for. *Start:* a long action
+      it was asked for after its pending restyle lands. _Start:_ a long action
       first **quiesces** (`quiesce`: landed, and no other long action holds the editor; an
       agent's batch and Repeat Filter alike, Repeat Filter one after another); only then does
       it hold the lock and open its undo group, so nothing earlier joins it. A run stopped while
-      it waits (for a held tool's release too) holds nothing and applies nothing. *While held:*
+      it waits (for a held tool's release too) holds nothing and applies nothing. _While held:_
       the whole editor is inert but what is marked `data-busy-exempt` (the job's notice with its
       Cancel, Smart Upscale & Enhance's and Remove Background's dialogs; `inertExcept`), which
       covers every control (menus and Feather, options, mode buttons, Layers column, frame
@@ -2045,6 +2047,18 @@ one chunk on use; the worker side stays out`.
       during the batch); the keys, which come to the window, are checked first of all, before a
       dialog's Enter (only the view's and Escape work; such a dialog keeps its own), and paste
       and drops are refused.
+
+      Busy acceptance (`tests/busy.test.ts`):
+      - `Paint bucket fills the pasted layer before Save`
+      - `Fill with foreground fills the pasted layer before Save`
+      - `Fill path fills the pasted layer before Save`
+      - `Content-aware fill fills the pasted layer before Save`
+      - `Content-aware fill outline fills the pasted layer before Save`
+      - `Spot healing brush fills the pasted layer before Save`
+      - `Layer menu Rasterize waits for the font and keeps the restyled text pixels`
+      - `Brush confirmation Rasterize waits for the font and keeps the restyled text pixels`
+      - `a second Patch press is ignored while Save waits for the first release`
+      - `stopping an agent run ends its wait for a held tool's release and the next edit works`
   - **Engine** (`packages/cutout/src/upscale-tiles.ts`, pure): the model is native ×4. The
     picture is cut into tiles of 256 px, each run with a 34 px margin of real neighbours
     (the model's whole receptive field: 34 3×3 convolutions), and only the tile's own part of
@@ -2101,7 +2115,7 @@ disabled with the reason`, `Cancel and Escape close it and change nothing`, `App
 with the scale chosen and the estimate`, `the preview shows the alpha the job keeps`, `a failed
 download offers a retry`, `the first-use note keeps its size while the download runs, whatever
 the worker counts` (one number, `firstUseMegabytes`; the progress bar is a share of the
-worker's own count); (`packages/cutout/tests/upscale-model.test.ts`, onnxruntime-web
+    worker's own count); (`packages/cutout/tests/upscale-model.test.ts`, onnxruntime-web
     WebAssembly in Node) `the model upscales a small picture 4x and tiled equals whole` (with
     colours hidden under transparency changing no visible pixel); (`tests/upscale.test.ts`)
     `upscaling 2x resizes every layer and replaces the active one in one undo step`, `keep size

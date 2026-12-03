@@ -19,23 +19,35 @@ export interface BucketHandler extends ToolHandler {
 }
 
 export const bucket: ToolFactory = (ctx): BucketHandler => {
-  const state = $state<BucketState>({ tolerance: 15, contiguous: true, opacity: 100, allLayers: false })
+  const state = $state<BucketState>({
+    tolerance: 15,
+    contiguous: true,
+    opacity: 100,
+    allLayers: false,
+  })
   return {
     state,
     cursor: 'crosshair',
     options: BucketOptions,
-    down(p) {
-      const { doc } = ctx
-      const area = selectByColor(state.allLayers ? ctx.snapshot() : doc.layer.pixels, p.x, p.y, state.tolerance, state.contiguous)
-      const k = state.opacity / 100
-      let any = false
-      for (let i = 0; i < area.length; i++) {
-        if (!area[i]) continue
-        area[i] = Math.round(area[i]! * k * (doc.selection ? doc.selection[i]! / 255 : 1))
-        any ||= area[i]! > 0
-      }
-      if (any) doc.edit('bucket', (pixels) => fillSelected(pixels, area, ctx.rgb('foreground')))
-    },
+    down: (p) =>
+      ctx.track(() => {
+        const { doc } = ctx
+        const area = selectByColor(
+          state.allLayers ? ctx.snapshot() : doc.layer.pixels,
+          p.x,
+          p.y,
+          state.tolerance,
+          state.contiguous,
+        )
+        const k = state.opacity / 100
+        let any = false
+        for (let i = 0; i < area.length; i++) {
+          if (!area[i]) continue
+          area[i] = Math.round(area[i]! * k * (doc.selection ? doc.selection[i]! / 255 : 1))
+          any ||= area[i]! > 0
+        }
+        if (any) doc.edit('bucket', (pixels) => fillSelected(pixels, area, ctx.rgb('foreground')))
+      }),
     move() {},
     up() {},
     amount(percent) {

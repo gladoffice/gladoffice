@@ -12,8 +12,8 @@ import { lateText } from '../late/strings.svelte'
 import { rotateAngleRow } from '../rotate/row'
 import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
-import { copyFromMenu, pasteFromMenu } from './actions'
-import { contentAwareFill, fitCanvas, removeBackground, turnImage } from './long-actions'
+import { contentAwareFill, copyFromMenu, pasteFromMenu } from './actions'
+import { fitCanvas, removeBackground, turnImage } from './long-actions'
 import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
 import { deselect, invert, reselect, selectAll } from './select'
@@ -36,11 +36,7 @@ function rasterizeRow(ed: EditorState): Row {
     // font), so it rasterizes that
     run: () => {
       const target = ed.doc.layers[ed.doc.active]
-      void ed.track(
-        Promise.allSettled([...ed.pending])
-          .then(() => import('../shape/rasterize'))
-          .then((m) => m.rasterizeLayer(ed.doc, target)),
-      )
+      void ed.track(async () => (await import('../shape/rasterize')).rasterizeLayer(ed.doc, target))
     },
     disabled: ed.busy || !(layer?.shape || layer?.text),
     mark: 'data-pe-rasterize-layer',

@@ -24,7 +24,11 @@ export function makeContext(ed: EditorState): ToolContext {
       return ed.busy
     },
     hold: ed.hold,
-    quiesce: (owner) => quiesce(ed, owner),
+    quiesce: (owner, trackedInput) =>
+      quiesce(ed, owner, {
+        press: trackedInput !== 'release',
+        earlier: trackedInput && [...ed.pending],
+      }),
     track: ed.track,
     release: (owner) => {
       ed.release(owner)

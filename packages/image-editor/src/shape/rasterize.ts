@@ -56,7 +56,7 @@ export function askRasterize(ed: EditorState): void {
     no: ed.t('cancel'),
     primary: 'yes',
     done: (yes: boolean) => {
-      if (yes) rasterizeLayer(ed.doc, layer)
+      if (yes) void ed.track(() => rasterizeLayer(ed.doc, layer))
     },
   })
   ed.dialogCentred = true

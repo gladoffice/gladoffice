@@ -14,7 +14,13 @@ import { deselect, endPress, insideSelection, select } from './select'
 import type { EditorState } from './state.svelte'
 import { commitText, textClick } from './text.svelte'
 import { finishPending, selectLayer } from './commands'
-import { cancelTransform, commitTransform, layerAt, renderTransform, startTransform } from './transform'
+import {
+  cancelTransform,
+  commitTransform,
+  layerAt,
+  renderTransform,
+  startTransform,
+} from './transform'
 
 function fingers(ed: EditorState): Fingers {
   const [[ax, ay], [bx, by]] = [...ed.touches.values()] as [[number, number], [number, number]]
@@ -46,12 +52,16 @@ export function dropGesture(ed: EditorState) {
 /** `work`, or `signal`'s abort, whichever comes first */
 const untilAborted = (work: Promise<unknown>, signal?: AbortSignal) =>
   signal
-    ? Promise.race([work, new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true }))])
+    ? Promise.race([
+        work,
+        new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true })),
+      ])
     : work
 
 /** a press on the canvas is held (a stroke, a drag, a tool's own press) */
 export const held = (ed: EditorState) =>
-  ed.pressing || !!(ed.stroke || ed.pointerTool || ed.grab || ed.marquee || ed.lasso || ed.patchDrag)
+  ed.pressing ||
+  !!(ed.stroke || ed.pointerTool || ed.grab || ed.marquee || ed.lasso || ed.patchDrag)
 
 /**
  * What is under way ends and lands (docs/spec/image-editor.md, Busy), in this order, again
@@ -66,11 +76,16 @@ export const held = (ed: EditorState) =>
  */
 export async function landed(
   ed: EditorState,
-  { press = true, holders = false, signal }: { press?: boolean; holders?: boolean; signal?: AbortSignal } = {},
+  {
+    press = true,
+    holders = false,
+    signal,
+  }: { press?: boolean; holders?: boolean; signal?: AbortSignal } = {},
 ): Promise<void> {
   for (;;) {
     signal?.throwIfAborted()
-    if (press && ed.lastPointer && held(ed)) await untilAborted(onPointerUp(ed, ed.lastPointer), signal)
+    if (press && ed.lastPointer && held(ed))
+      await untilAborted(onPointerUp(ed, ed.lastPointer), signal)
     else if (ed.pending.size) await untilAborted(Promise.allSettled([...ed.pending]), signal)
     else {
       finishPending(ed)
@@ -86,10 +101,26 @@ export async function landed(
  * other long action holds the editor (`landed`); only then does `owner` hold it, so nothing
  * before joins what it does. Stopped by `signal` while it waits: nothing is held.
  */
-export async function quiesce(ed: EditorState, owner: string, signal?: AbortSignal, press = true): Promise<void> {
-  // two starts waiting together: the first to resume holds, the other waits for it
-  do await landed(ed, { press, holders: true, signal })
-  while (ed.busy || ed.pending.size)
+export async function quiesce(
+  ed: EditorState,
+  owner: string,
+  {
+    signal,
+    press = true,
+    earlier,
+  }: { signal?: AbortSignal; press?: boolean; earlier?: readonly Promise<unknown>[] } = {},
+): Promise<void> {
+  if (earlier) {
+    // A tracked action waits for its predecessors. The live set now includes the action
+    // itself and may include later inputs that depend on it.
+    if (press && ed.lastPointer && held(ed)) await onPointerUp(ed, ed.lastPointer)
+    await Promise.allSettled(earlier)
+    await finishPending(ed)
+    while (ed.busy) await new Promise((resolve) => setTimeout(resolve, 100))
+  } else {
+    do await landed(ed, { press, holders: true, signal })
+    while (ed.busy || ed.pending.size)
+  }
   ed.hold(owner)
 }
 
@@ -124,12 +155,18 @@ function pointerOf(ed: EditorState, e: PointerEvent, clicks = 0): ToolPointer {
 }
 
 /** the colour under the pointer, from the visible picture, into the foreground (or background) */
-function pick(ed: EditorState, px: number, py: number, which: 'foreground' | 'background' = 'foreground') {
+function pick(
+  ed: EditorState,
+  px: number,
+  py: number,
+  which: 'foreground' | 'background' = 'foreground',
+) {
   const x = Math.floor(px)
   const y = Math.floor(py)
   if (x < 0 || y < 0 || x >= ed.doc.width || y >= ed.doc.height) return
   const d = ed.compositeCtx.getImageData(x, y, 1, 1).data
-  ed.colors[which] = `#${[d[0]!, d[1]!, d[2]!].map((c) => c.toString(16).padStart(2, '0')).join('')}`
+  ed.colors[which] =
+    `#${[d[0]!, d[1]!, d[2]!].map((c) => c.toString(16).padStart(2, '0')).join('')}`
 }
 
 export function refreshCursor(ed: EditorState) {
@@ -179,7 +216,9 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   const now = performance.now()
   const { lastDown } = ed
   const clicks =
-    now - lastDown.time < 400 && Math.hypot(sx - lastDown.x, sy - lastDown.y) < 6 ? lastDown.clicks + 1 : 1
+    now - lastDown.time < 400 && Math.hypot(sx - lastDown.x, sy - lastDown.y) < 6
+      ? lastDown.clicks + 1
+      : 1
   ed.lastDown = { time: now, x: sx, y: sy, clicks }
   const using = ed.held ?? ed.tool
   if (e.button === 1 || using === 'hand') {
@@ -258,7 +297,8 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     ed.squareMarquee = false
     return
   }
-  if (tool === 'selectColor') return select(ed, selectByColor(doc.layer.pixels, px, py, ed.tolerance, ed.contiguous), mode)
+  if (tool === 'selectColor')
+    return select(ed, selectByColor(doc.layer.pixels, px, py, ed.tolerance, ed.contiguous), mode)
   if (tool === 'text') {
     // keep the focus from moving to the canvas, which would close the new text box; the box
     // is under way until it is open (`pending`), so what waits for edits finds and applies it
@@ -471,6 +511,12 @@ export function onWheel(ed: EditorState, e: WheelEvent) {
   e.preventDefault()
   const [sx, sy] = local(ed, e)
   const { view } = ed
-  if (e.ctrlKey || e.metaKey) ed.view = zoomAbout(view, view.zoom * Math.exp(-e.deltaY * 0.002), sx, sy)
-  else ed.view = { ...view, x: view.x - (e.shiftKey ? e.deltaY : e.deltaX), y: view.y - (e.shiftKey ? 0 : e.deltaY) }
+  if (e.ctrlKey || e.metaKey)
+    ed.view = zoomAbout(view, view.zoom * Math.exp(-e.deltaY * 0.002), sx, sy)
+  else
+    ed.view = {
+      ...view,
+      x: view.x - (e.shiftKey ? e.deltaY : e.deltaX),
+      y: view.y - (e.shiftKey ? 0 : e.deltaY),
+    }
 }

@@ -5,7 +5,8 @@
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import AiFillOption from '../tools/ai-fill/AiFillOption.svelte'
   import { flipH, flipV, rotate } from '../transform'
-  import { contentAwareFill, removeBackground } from './long-actions'
+  import { contentAwareFill } from './actions'
+  import { removeBackground } from './long-actions'
   import type { EditorState } from './state.svelte'
   import { cancelTransform, commitTransform, startTransform, transformBy } from './transform'
   // the Move tool's Rotate by angle… and Transform buttons
@@ -85,7 +86,14 @@
   <!-- the Text tool's options (src/text/TextToolOptions.svelte) load with it -->
   {#await import('../text/TextToolOptions.svelte') then options}<options.default {ed} />{/await}
 {:else if ed.tool === 'selectColor'}
-  <SliderField label={ed.t('tolerance')} min={0} max={100} bind:value={ed.tolerance} fieldClass="pe-number" fieldAttrs={{ 'data-pe-tolerance': '' }} />
+  <SliderField
+    label={ed.t('tolerance')}
+    min={0}
+    max={100}
+    bind:value={ed.tolerance}
+    fieldClass="pe-number"
+    fieldAttrs={{ 'data-pe-tolerance': '' }}
+  />
   <label><input type="checkbox" bind:checked={ed.contiguous} /> {ed.t('contiguous')}</label>
   <span class="pe-hint">{ed.t('selectHint')}</span>
   <!-- the Image menu's Remove background…: the cut-out dialog loads on the click -->
