@@ -13,7 +13,7 @@ import { parseMusicFile, serialize } from '@gladoffice/music-core'
 import type { LibraryCatalog, LibraryPiece } from '../src/catalog'
 import { instrumentsOf } from './import-core'
 import type { Balanced, Metrics } from './reorchestrate-render'
-import { PACKAGE, loadLyricsDeliveries } from './names'
+import { PACKAGE } from './names'
 
 const args = process.argv.slice(2)
 const arg = (name: string) => {
@@ -21,8 +21,6 @@ const arg = (name: string) => {
   return i < 0 ? undefined : args[i + 1]
 }
 const write = args.includes('--write')
-// the lyrics deliveries are checked before any score is written (Lyrics)
-if (write) loadLyricsDeliveries()
 const workers = Number(arg('--workers') ?? 2)
 if (!Number.isInteger(workers) || workers < 1 || workers > 3)
   throw new Error('--workers must be 1, 2 or 3')

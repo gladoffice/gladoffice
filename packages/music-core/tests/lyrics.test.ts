@@ -21,6 +21,7 @@ const bar = (doc: MusicDoc, n: number, track = 'melody') =>
 /** A melody of four quarters per bar: C4 D4 E4 F4 | G4~ G4 r A4 | B4 C5 D5 E5 */
 function tune(): MusicDoc {
   return undoable(newScore(), [
+    { op: 'addLyricVersion', lang: 'en' },
     ...['C4', 'D4', 'E4', 'F4'].map((pitch, i) => ({
       op: 'setNote',
       section: 'a',
@@ -78,18 +79,18 @@ describe('music lyrics', () => {
     ])
     const lyric = (b: number, n: number) => bar(doc, b)[n - 1]!.lyric
     expect(lyric(1, 1)).toEqual([
-      { text: 'Hap', syllabic: 'begin' },
-      { text: 'Oh', verse: 2 },
+      { text: 'Hap', version: 'en', syllabic: 'begin' },
+      { text: 'Oh', version: 'en', verse: 2 },
     ])
-    expect(lyric(1, 2)).toEqual([{ text: 'py', syllabic: 'end' }])
-    expect(lyric(1, 4)).toEqual([{ text: 'day', syllabic: 'end' }])
+    expect(lyric(1, 2)).toEqual([{ text: 'py', version: 'en', syllabic: 'end' }])
+    expect(lyric(1, 4)).toEqual([{ text: 'day', version: 'en', syllabic: 'end' }])
     // G4 tied to G4: the continuation and the rest get no syllable
-    expect(lyric(2, 1)).toEqual([{ text: 'to' }])
+    expect(lyric(2, 1)).toEqual([{ text: 'to', version: 'en' }])
     expect(lyric(2, 2)).toBeUndefined()
     expect(lyric(2, 3)).toBeUndefined()
-    expect(lyric(2, 4)).toEqual([{ text: 'you', extend: true }])
+    expect(lyric(2, 4)).toEqual([{ text: 'you', version: 'en', extend: true }])
     expect(lyric(3, 1)).toBeUndefined()
-    expect(lyric(3, 2)).toEqual([{ text: 'dear' }])
+    expect(lyric(3, 2)).toEqual([{ text: 'dear', version: 'en' }])
     doc = undoable(doc, [
       { op: 'setLyric', section: 'a', bar: 1, note: 1, text: null },
       { op: 'setLyric', section: 'a', bar: 1, note: 1, verse: 2, text: null },
@@ -110,7 +111,7 @@ describe('music lyrics', () => {
       { op: 'setNote', section: 'a', bar: 3, note: 1, chord: ['D5', 'F#5'], blend: true },
     ])
     const text = serializeText(doc)
-    expect(text).toContain('"C4/4;lyric=la ')
+    expect(text).toContain('"C4/4;lyric[en]=la ')
     expect(text).toContain(';blend')
     expect(parseMusicFile(text)).toEqual(doc)
     expect(serializeText(parseMusicFile(text))).toBe(text)
@@ -121,9 +122,9 @@ describe('music lyrics', () => {
       undoable(tune(), [{ op: 'setLyric', section: 'a', bar: 1, note: 1, text: 'la' }]),
     )
     const edit = (from: string, to: string) => () => parseMusicFile(text.replace(from, to))
-    expect(edit('"C4/4;lyric=la', '"r/4;lyric=la')).toThrow(/rest/)
-    expect(edit(';lyric=la', ';lyric=la;lyric=lo')).toThrow(/verse/)
-    expect(edit(';lyric=la', ';blend')).toThrow(/blend/)
+    expect(edit('"C4/4;lyric[en]=la', '"r/4;lyric[en]=la')).toThrow(/rest/)
+    expect(edit(';lyric[en]=la', ';lyric[en]=la;lyric[en]=lo')).toThrow(/verse/)
+    expect(edit(';lyric[en]=la', ';blend')).toThrow(/blend/)
     expect(
       rejected(tune(), [{ op: 'setNote', section: 'a', bar: 1, note: 1, blend: true }]).error,
     ).toMatch(/chord/)
@@ -166,18 +167,23 @@ describe('music lyrics', () => {
       { op: 'setLyric', section: 'a', bar: 1, note: 2, verse: 2, text: 'oh & ah' },
     ])
     const { text, report } = exportMusicXml(doc)
-    expect(text).toContain('<lyric number="1"><syllabic>begin</syllabic><text>Hap</text></lyric>')
     expect(text).toContain(
-      '<lyric number="2"><syllabic>single</syllabic><text>oh &amp; ah</text></lyric>',
+      '<lyric number="1"><syllabic>begin</syllabic><text xml:lang="en">Hap</text></lyric>',
     )
-    expect(text).toContain('<text>you</text><extend/></lyric>')
+    expect(text).toContain(
+      '<lyric number="2"><syllabic>single</syllabic><text xml:lang="en">oh &amp; ah</text></lyric>',
+    )
+    expect(text).toContain('<text xml:lang="en">you</text><extend/></lyric>')
     expect(report.some((r) => /lyric/.test(r.what))).toBe(false)
     const back = (await importMusicXml(text, { defaultMix: false })).doc
     const lyrics = (d: MusicDoc, id: string) =>
       d.sections[0]!.bars.flatMap((b) => (b.notes[id] ?? []).map((e: NoteEvent) => e.lyric ?? null))
     expect(lyrics(back, back.tracks[0]!.id).slice(0, 12)).toEqual(lyrics(doc, 'melody'))
     const imported = await importMusicXml(
-      text.replace('<text>Hap</text>', '<text>Hap</text><elision>‿</elision><text>py</text>'),
+      text.replace(
+        '<text xml:lang="en">Hap</text>',
+        '<text xml:lang="en">Hap</text><elision>‿</elision><text>py</text>',
+      ),
       { defaultMix: false },
     )
     expect(

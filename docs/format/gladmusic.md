@@ -18,7 +18,7 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Extension     | `.gladmusic`                             |
 | Media type    | `application/vnd.gladoffice.music+json`  |
 | Encoding      | UTF-8 JSON (a leading byte order mark is ignored) |
-| Version field | `"schema": 2` and, for a file whose tracks keep their sounds, `"minor": 1` (this version is 2.1; Versions and extensions) |
+| Version field | `"schema": 2` and, for a file with lyrics or whose tracks keep their sounds, `"minor": 1` (this version is 2.1; Versions and extensions) |
 | JSON Schema   | [gladoffice.com/schema/gladmusic.json](https://gladoffice.com/schema/gladmusic.json) (pinned: [gladmusic-2.1.json](https://gladoffice.com/schema/gladmusic-2.1.json)) |
 | Reader        | `readMusicFile` / `parseMusicFile` (`packages/music-core/src/file.ts`) |
 | Writer        | `serializeText` / `writeMusicText` (`packages/music-core/src/file-text.ts`) |
@@ -80,11 +80,11 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | ---------- | ----- |
 | `format`   | always `"gladmusic"` |
 | `schema`   | the major version, `2` |
-| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice writes `1` when a track keeps its sound (`instrument.voice`) or the song has `lyricLines`, and none otherwise |
+| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice writes `1` when a track keeps its sound (`instrument.voice`) or the song has `lyrics`, and none otherwise |
 | `synth`    | the synth version the file was made for, a whole number 1 or more; GladOffice writes `1` (absent: 1). A later GladOffice whose instruments sound different raises it and keeps a file of an older `synth` sounding as it did, or says that it plays it differently; a file of a higher `synth` than the reader has plays with the reader's own synth, which may sound different, and is written back with its number |
 | `meta`     | `title` (string; the file's own, never taken from the file name), optional `composer`, optional `source` (where a library piece was transcribed from: `url`, `edition?`, `license` `"CC0"` or `"public-domain"`, `deviations` (a list), `others?`, `record?`) |
 | `global`   | `bpm` (number), `key` (`"D major"`, `"B minor"`), `timeSig` (`[upper, lower]`, upper 1 to 16, lower 2, 4 or 8) |
-| `lyricLines` | optional (2.1): the lyric lines' languages and translations (Lyric lines, below) |
+| `lyrics`   | optional (2.1): the song's lyric versions and the default one (Lyric versions, below); required when an event has a lyric |
 | `seed`     | an integer 0 to 4294967295; every random value of a render derives from it, so a file sounds the same everywhere |
 | `form`     | section ids in play order (1 to 256 entries); a section may repeat |
 | `tracks`   | 1 to 64 tracks (below) |
@@ -205,8 +205,9 @@ name-mark   = "hairpin=" ( "cresc" | "dim" | "end" )
             | "arp=" ( "up" | "down" )
             | "chordVel=" number { "," number }
             | "pedalAt=" number ":" pedal { "," number ":" pedal }
-            | "lyric" [ verse ] "=" syllable ;  (* verse 1 is "lyric=" only *)
+            | "lyric[" version-id "]" [ verse ] "=" syllable ;  (* verse 1 has no number *)
 verse       = "2" | "3" | "4" | "5" | "6" | "7" | "8" ;
+version-id  = ? 1 to 24 letters, digits and hyphens, starting with a letter or digit ? ;
 pedal       = "down" | "up" | "change" ;
 ornament    = "trill" | "turn" | "delayedTurn" | "invertedTurn" | "delayedInvertedTurn"
             | "mordent" | "invertedMordent" ;
@@ -249,7 +250,7 @@ tremolo, an ending) has no fraction, exponent or leading zero.
 | `rehearsal=TEXT` | a rehearsal mark |
 | `arp=up`, `arp=down` | a rolled chord |
 | `chordVel=0.5,0.62` | one velocity per chord pitch after the first |
-| `lyric=Twin-`, `lyric2=-kle_` | a lyric syllable of verse 1, 2 … 8, one per verse, verses increasing |
+| `lyric[en]=Twin-`, `lyric[en]2=-kle_` | a lyric syllable of lyric version `en`, verse 1, 2 … 8; one per version and verse, versions in the order of `lyrics.versions`, verses increasing |
 | `blend` | a chord that takes time, without `chordVel`, plays as one sound |
 
 Ornament auxiliaries: a `trill` has `upper` and no `lower`; a `mordent` has `lower` and no
@@ -257,7 +258,9 @@ Ornament auxiliaries: a `trill` has `upper` and no `lower`; a `mordent` has `low
 trill has `line`. `accUpper` and `accLower` (−2 to 2, 0 a natural) are the accidentals
 written above or below the sign.
 
-Verse 1 is written `lyric=` and nothing else; `lyric1=` is not a mark. A lyric syllable is `begin` with a trailing `-` (`Twin-`), `middle` with both (`-kle-`),
+A lyric names its version in brackets: `lyric[en]=` is verse 1 of version `en` and nothing
+else spells it (`lyric[en]1=` is not a mark, and a lyric without a version, `lyric=`, is
+not one either); the version must be one of `lyrics.versions`. A lyric syllable is `begin` with a trailing `-` (`Twin-`), `middle` with both (`-kle-`),
 `end` with a leading `-` (`-kle`) and a whole word with none (`star`); a final `_` holds
 the syllable over the following notes (`star_`). A syllable that starts with `-` or ends
 with `-` or `_` is braced.
@@ -274,7 +277,8 @@ decimals.
 | `C4+E4+G4/2;arp=up r/4 G3/4~` | a rolled chord, a rest, a G tied into the next bar |
 | `D5/16;acciaccatura C5/4 r/2.` | a grace note before C5 |
 | `E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4` | a triplet, with voice 2 under it |
-| `A4/2;lyric=Hal-;lyric2=Glo- A4/2;lyric=-le-;lyric2=-ry` | two verses of lyrics |
+| `A4/2;lyric[en]=Hal-;lyric[en]2=Glo- A4/2;lyric[en]=-le-;lyric[en]2=-ry` | two verses of lyric version `en` |
+| `G4/4;lyric[en]=Hap-;lyric[de]=Zum` | the same note in two lyric versions |
 | `r/1;words={Allegro, ma non troppo}` | a tempo word on a whole rest |
 | `C4/4@0.6 C4/4@0.8 C4/2;fermata` | velocities, then a held note |
 
@@ -303,22 +307,39 @@ drums steps=0.9,0,0.4,0 pitch=42
 
 A pattern must fit its track's role.
 
-## Lyric lines
+## Lyric versions
 
-A song may say which language each lyric line (verse 1 to 8: `lyric=`, `lyric2=` …) is in,
-and which line another one translates (version 2.1; owner decision, 2026-12-01):
+A song's words come in **versions** (version 2.1; owner decision, 2026-12-03): the same
+song sung in several languages, or two sets of words in one language. Each version has its
+own verses 1 to 8, and every lyric mark names its version (`lyric[de]=Zum`). `lyrics` lists
+the versions and says which one is the default:
 
 ```jsonc
-"lyricLines": {"1": {"lang": "zh"}, "2": {"lang": "en", "translationOf": 1}}
+"lyrics": {
+  "default": "en",
+  "versions": {
+    "en": {"lang": "en"},
+    "de": {"lang": "de"},
+    "zh-hant": {"lang": "zh-Hant"},
+    "en-2": {"lang": "en", "name": "Party words"}
+  }
+}
 ```
 
-The keys are lines `"1"` to `"8"`. `lang` is a short BCP-47 tag (a language of two or three
-letters, then an optional four-letter script and an optional region: `zh`, `en`, `pt-BR`,
-`zh-Hant`); `translationOf` names another line listed here, never the line itself, and
-translations do not go round in a circle. Both are optional. Without `lyricLines` the lines
-carry no language, as in 2.0. A file with `lyricLines` says `"minor": 1` or more. A MusicXML
-export writes each line's language as `xml:lang` on its lyric text; a translation stays a
-numbered lyric line.
+- `versions` holds 1 to 32 versions, in the order the editor lists them. A version's id is
+  1 to 24 letters, digits and hyphens, starting with a letter or a digit; ids are short and
+  stable (GladOffice names a new one after its language: `de`, then `de-2`). `lang` is a
+  short BCP-47 tag: a language of two or three letters, then an optional four-letter script
+  and an optional region (`zh`, `en`, `pt-BR`, `zh-Hant`; `und` when the language is not
+  known, as for words imported from ABC or MIDI). `name` is optional, 1 to 64 characters, a
+  label for a version that its language alone does not tell apart. Several versions may
+  share a language.
+- `default` names one of `versions`: the version the score shows, and the one exports
+  write (MusicXML, PDF, images, MIDI, ABC). Saving in the editor makes the version shown
+  the default.
+- A version may have no syllables yet (just made). A lyric mark that names a version not in
+  `versions`, and a lyric mark in a file without `lyrics`, are errors.
+- A file with `lyrics` says `"minor": 1` or more; a song without words has no `lyrics`.
 
 ## Kept instrument sounds
 
@@ -415,9 +436,11 @@ the samples in a file are the user's own, and their licence is the user's respon
 {
   "format": "gladmusic",
   "schema": 2,
+  "minor": 1,
   "synth": 1,
   "meta": {"title": "Harbour Song", "composer": "A. Writer"},
   "global": {"bpm": 96, "key": "G major", "timeSig": [4, 4]},
+  "lyrics": {"default": "en", "versions": {"en": {"lang": "en"}}},
   "seed": 42,
   "form": ["verse", "chorus", "verse", "chorus"],
   "tracks": [
@@ -439,7 +462,7 @@ the samples in a file are the user's own, and their licence is the user's respon
       "mix": {"pad": {"gainDb": -6}},
       "bars": [
         {
-          "voice": "D4/4;mp;(1;lyric=Down B4/4;lyric=by A4/4;lyric=the G4/4;1);lyric=sea",
+          "voice": "D4/4;mp;(1;lyric[en]=Down B4/4;lyric[en]=by A4/4;lyric[en]=the G4/4;1);lyric[en]=sea",
           "kick": "silent",
           "bar": "G"
         },
@@ -487,6 +510,7 @@ the samples in a file are the user's own, and their licence is the user's respon
 - Four tracks: a flute that plays written notes, and three auto tracks (a string pad, a
   bass line and a kick drum) that play from the chord symbols in `bars`.
 - `form` plays the verse, the chorus, the verse and the chorus again.
+- The song has one lyric version, English (`lyrics`), so the file is 2.1 (`"minor": 1`).
 - The verse's first bar sets mp, starts slur 1 and carries one lyric syllable a note; bar 2
   starts with a triplet of eighths; bar 3 starts a crescendo; bar 4 ends it on a held A
   with a fermata, voice 2 below it, and `repeatEnd=2` plays the verse twice.
@@ -541,9 +565,11 @@ version ([docs/spec/git-folder.md](../spec/git-folder.md)).
 
 `schema` is the major version and the optional `minor` the minor one; this version is 2.1.
 Version 2.1 added a track's kept sound (`instrument.engine` and `instrument.voice`: Kept
-instrument sounds) and `lyricLines` (Lyric lines); a 2.0 reader opens such a file read-only
-and plays the presets. GladOffice writes the lowest version that holds the song:
-`"minor": 1` when the song has `lyricLines` or a track keeps
+instrument sounds) and lyric versions (`lyrics` and the `lyric[id]` marks: Lyric versions);
+a 2.0 reader opens such a file read-only and plays the presets. Nothing was released before
+2.1, so 2.0 never had a lyric mark of its own: words are always in versions. GladOffice
+writes the lowest version that holds the song: `"minor": 1` when the song has `lyrics` or a
+track keeps
 its sound, and no `minor` (2.0) otherwise. 2.1 is also the version the common optional
 metadata of every format (authors with their roles, licence, languages; branch
 feat/common-metadata) joins, so the version moves once before Alpha. Following the rule of
@@ -609,8 +635,8 @@ file (`sections[0].bars[3].melody`) and the token. It refuses:
   without a starting hairpin, a tremolo on a rest or a grace note, a two-note tremolo with
   no following note in its voice, a tie naming a pitch the event does not have, a chord on
   a rest, a `chordVel` whose length differs from the chord's, `pedalAt` positions that do
-  not increase, `tempoAt` positions that do not increase or lie past the bar's end, a lyric on a rest or two lyrics of
-  one verse on a note, a `blend` that is not a chord taking time without `chordVel`, and a
+  not increase, `tempoAt` positions that do not increase or lie past the bar's end, a lyric on a rest, two lyrics of
+  one version and verse on a note, a note's lyrics out of order, a `blend` that is not a chord taking time without `chordVel`, and a
   chord symbol past the bar's beats;
 - more than 64 sections, 4096 bars a section, 256 `form` entries, 64 tracks or 256 events
   a track in one bar, and values outside the ranges in `packages/music-core/src/file.ts`;
@@ -622,8 +648,10 @@ file (`sections[0].bars[3].melody`) and the token. It refuses:
   (a node's samples are needed from it to its last reader), more than 32 nodes or 64
   parameters, more than 64 KiB of JSON (`tracks[0].instrument.voice.nodes[1].cutoff: 30000 is outside 1-24000`),
   and a kept voice in a file without `"minor": 1` or more;
-- `lyricLines` that break the rules of Lyric lines (`lyricLines.2.translationOf: line 3 is not
-  in lyricLines`), or in a file without `"minor": 1` or more.
+- `lyrics` that break the rules of Lyric versions (`lyrics.default: "fr" is not one of the
+  versions`, `lyrics.versions.de.lang: expected a short BCP-47 language tag`), `lyrics` in a
+  file without `"minor": 1` or more, and a lyric mark whose version is not in `lyrics`
+  (`sections[0].bars[0].voice: lyric version "fr" is not in lyrics`).
 
 Values that are well-formed but questionable open: a bar that is not full, a note out of
 an instrument's range, an unknown chord symbol, a parameter out of range. The score check

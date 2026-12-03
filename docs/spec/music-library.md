@@ -296,8 +296,8 @@ names changed (owner, 2026-11-02)`). The editor shows the standard part names in
   (music/interchange.md, Which pieces), by the owner's order; the repair record lists the print
   bar by bar. As the song is sung, and only there: the four upbeats
   are two eighths instead of a quarter (voice and the right hand that doubles it), the name
-  (bar 6, beat 2) has a fermata, and the voice carries the traditional birthday words in verse 1
-  with the neutral name "friend" held over two notes; each change is a `corrected` deviation that
+  (bar 6, beat 2) has a fermata, and the voice carries the traditional birthday words (its
+  English lyric version) with the neutral name "friend" held over two notes; each change is a `corrected` deviation that
   names the owner decision. Key G major (the print's), 112 BPM for "Brightly". The words are
   traditional (Marya v. Warner/Chappell, 2015, settled 2016); a few countries with terms longer
   than life plus 70 years (Mexico, life plus 100) may protect the melody until about 2046, which
@@ -441,9 +441,6 @@ Korea).
 - `i18n/<lang>.json`: names and descriptions in `fr`, `zh`, `zh-TW`, `es`, `ja` and `ko`
   (the template text languages, template-semantics.md, Translations); zh-TW is generated
   from zh with `tools/zh-tw.mjs`'s converter, never translated;
-- `lyrics/<lang>.json` (in a shard's folder too): the sung words of library songs in other
-  languages, each song's entry listing its languages in `lyrics` (Translations, Lyrics in the
-  interface language);
 - `video/`: the Video scores shard (Collections, Video scores): `video/catalog.json`,
   `video/search.json` and `video/i18n/<lang>.json`, shaped as the main files and holding the
   collection's pieces alone. The shard's catalogue has its own `authors` and `nameLangs` and an
@@ -904,60 +901,31 @@ zh, fr, es, ja and ko; zh-TW is generated from zh.
 
 ### Lyrics in the interface language
 
-Owner, 2026-12-03 (Happy Birthday to You): a library song opens with its words in the
-interface language, so the eight verses of a note are never used for languages.
+Owner, 2026-12-03 (Happy Birthday to You; lyric versions replace the per-language lyrics files
+of the same day): a library song opens with its words in the interface language. The song
+keeps all its words in its own file as lyric versions (docs/format/gladmusic.md, Lyric
+versions); the library serves no other lyrics file and its catalogue lists no languages.
 
-- **Source.** A piece's own verse 1 is its English words. `translations/lyrics/<lang>.json`
-  (`{ license: CC0-1.0, pieces: { <id>: { <section id>: text } } }`; the words go into scores,
-  so they are CC0 as the scores are) holds the words of one language, per section in the
-  editor's lyric text (music/editor.md, Lyrics entry; `splitLyrics`): spaces end words,
-  hyphens split syllables, an underscore holds the syllable over one more note (`Hap-py
-birth-day dear friend_ Hap-py …`). `en.json` is the English source the translators get;
-  written into the piece, it gives the piece's own verse 1 exactly. Other languages come only
-  from the translators (AGENTS.md); zh-TW is generated from zh word by word (the text between
-  spaces, its syllables joined, so a word sung over several notes keeps its context: 头-发 →
-  頭-髮), the hyphens and underscores put back; a word whose zh-TW form has another length
-  stops the load with its name, as the marks could not be put back (it is never guessed).
-- **Served.** `loadLyricsDeliveries()` reads and checks every lyrics file; every script that
-  writes the library calls it first, before it removes or writes anything, and writes with what
-  it returned (the import, `--add`, `classical.ts`, `translations.ts apply`, `tags.ts apply`,
-  `terms.ts`, `track-names.ts --write`, `rebalance.ts --write`, `reorchestrate.ts`; `writeIndex`
-  loads them itself when not given). A file that does not parse, is not CC0, has a song entry
-  that is not sections of text, names a piece or section `en.json` lacks, or has a section
-  whose notes (syllables and held notes) differ from the English or that sings fewer syllables
-  than the English stops it with the reason. A song is offered in a language only when its
-  words fit it as the app writes them in (`sungText`: every section with words in the piece
-  given, as many syllables as notes, at least as many sung syllables as its own verse 1, a
-  result that opens, so no syllable is over the file's limits); otherwise it is left out of
-  that language. `writeIndex` then writes, per folder (the
-  main library and each shard), `lyrics/<lang>.json` of every language but English for that
-  folder's songs, and each such song's catalogue entry lists its languages in `lyrics` (absent
-  when none).
-- **Opening.** `LibraryFiles.piece(id, lang)` gives the piece with that language's words in
-  verse 1 when the piece's catalogue entry (main or shard) lists `lang`, from that folder's
-  file; otherwise, and for previews (no `lang`), the piece as stored. Only such a song waits
-  for a lyrics file (fetched once per folder and language), and the code that writes the
-  words loads only then. The words go in with the `setLyrics` op on the voice of the piece's
-  first verse 1 syllable, after its old verse 1 is cleared, so grace notes, tied notes and
-  rests are skipped as when a person types them, a note tied over a section break too (each
-  section's words start at its first note not tied in from the section played before it, in
-  the form's order; a bar without the track is a full-bar rest, which ends a tie); other verses
-  stay. Words that do not fit (an entry that is not sections of text, a section with words left
-  out or empty, a section the piece lacks, more syllables than notes, fewer sung syllables than
-  the piece's own verse 1, a result that would not open) and a file of a newer minor
-  version (which this version would rewrite without what it cannot read) leave the piece as
-  stored.
-  Every way a library piece opens passes the interface language: the library view and Home's
-  music strip and links (`openMusicPiece`), the agent's `openMusicPiece` (control host), and the
-  command line's `music open` / `music_library_open` with `--lang`.
-- Acceptance (`tests/lyrics.test.ts`): `the words of a language replace verse 1 and keep the
-other verses`, `grace notes and tied notes take no syllable, as in the editor`, `words that do
-not fit, or a file of a newer version, leave the piece as it is`, `the English lyrics source is
-the pieces' own verse 1`, `words across sections follow a note tied over the section break`, `a
-song opens with the words of the interface language from the files writeIndex wrote, and only a
-song waits for them`, `a language is offered only for songs its words fit as the app writes
-them`, `a bad lyrics delivery stops the classical step before it writes a score`, `a lyrics
-delivery is checked before anything is written; zh-TW is converted word by word`.
+- **The songs.** The seven library songs with words have a version per language: Happy
+  Birthday to You `en` (the default in the file) and the twelve owner-approved languages
+  (`zh`, `de`, `fr`, `es`, `it`, `ru`, `cs`, `ms`, `vi`, `ko`, `ar`, `pt`; source
+  `../tmp/birthday-lyrics/final.json`, 6, 6, 7 and 6 notes a phrase, `_` a held note) and
+  `zh-hant` (`zh-Hant`) made from `zh` with `tools/zh-tw.mjs` (祝你生日快樂), never
+  translated; Aloha ʻOe `haw` (the default) and `en` (its English words); the Schubert and
+  Schumann Lieder `de`; Zadok the Priest and Dido's Lament `en`. Words in more languages are
+  added to the song's own file, as a version (from the translators, AGENTS.md).
+- **Opening.** `LibraryFiles.piece(id, lang)` gives the piece with its version in `lang`
+  (`lyricVersionFor`: that language, else its language alone, Traditional Chinese for `zh-TW`
+  and never Simplified for it) as the default; otherwise, and for previews (no `lang`), the
+  piece as stored. Only a song with lyric versions loads the score reader for it
+  (`src/lyrics.ts`, `withLyricsIn`); a file of a newer minor version (which this version would
+  rewrite without what it cannot read) stays as stored. Every way a library piece opens passes
+  the interface language: the library view and Home's music strip and links
+  (`openMusicPiece`), the agent's `music_library_open` (control host; its `lang` names another
+  language), and the command line's `music open` / `music_library_open` with `--lang`.
+- Acceptance (`tests/lyrics.test.ts`): `a song opens with its version in the interface language
+as the default`, `Happy Birthday keeps fourteen versions, each with a syllable or a hold on all
+25 notes`, `a song without versions and a newer file open as stored`.
 
 ## Re-orchestration
 

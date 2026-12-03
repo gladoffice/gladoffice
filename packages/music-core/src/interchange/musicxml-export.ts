@@ -21,6 +21,7 @@ import {
   type TrackClef,
 } from '../model'
 import { trackClef } from '../tracks'
+import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import { programForPreset } from './gm'
 import type { InterchangeNote } from './report'
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
@@ -299,6 +300,11 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
   const report: InterchangeNote[] = []
   const bars = writtenBars(doc, report)
   materialize(doc, bars)
+  // the default lyric version's language, none when it is not known
+  const version = doc.lyrics?.versions[doc.lyrics.default]
+  const lyricLang = version && version.lang !== UNKNOWN_LYRIC_LANG ? version.lang : undefined
+  if (doc.lyrics && Object.keys(doc.lyrics.versions).length > 1)
+    report.push({ kind: 'dropped', what: 'lyric versions other than the default' })
   if (JSON.stringify(doc.master) !== JSON.stringify(defaultMaster()) || doc.seed !== 1)
     report.push({ kind: 'dropped', what: 'synthesizer master settings and random seed' })
   for (const track of doc.tracks)
@@ -461,9 +467,9 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
               if (own.length) content += tag('notations', own.join(''))
               if (!pi)
                 for (const l of e.lyric ?? []) {
-                  // the line's language, where the score names one (format-ops.md, Lyric lines)
-                  const lang = doc.lyricLines?.[String(l.verse ?? 1)]?.lang
-                  content += `<lyric number="${l.verse ?? 1}"><syllabic>${l.syllabic ?? 'single'}</syllabic><text${lang ? ` xml:lang="${lang}"` : ''}>${x(l.text)}</text>${l.extend ? '<extend/>' : ''}</lyric>`
+                  // the default lyric version alone, in its language (format-ops.md, Lyric versions)
+                  if (l.version !== doc.lyrics?.default) continue
+                  content += `<lyric number="${l.verse ?? 1}"><syllabic>${l.syllabic ?? 'single'}</syllabic><text${lyricLang ? ` xml:lang="${lyricLang}"` : ''}>${x(l.text)}</text>${l.extend ? '<extend/>' : ''}</lyric>`
                 }
               content += '</note>'
             }

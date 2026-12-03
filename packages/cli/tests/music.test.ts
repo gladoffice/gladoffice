@@ -211,6 +211,7 @@ describe('music command', () => {
     const path = await song(dir)
     const ops = writeOps(dir, [
       { op: 'paste', section: 'a', bar: 1, clip: TWINKLE },
+      { op: 'addLyricVersion', lang: 'en' },
       { op: 'setLyrics', section: 'a', bar: 1, text: 'Twin-kle twin-kle lit-tle star' },
       { op: 'setExpression', section: 'a', bar: 1, note: 1, dyn: 'mf' },
       { op: 'harmonize', section: 'a', bar: 1, toBar: 2 },
@@ -228,14 +229,14 @@ describe('music command', () => {
     expect(parseMusicFile(readFileSync(path)).meta.title).not.toBe('Twinkle')
     const r = await cli(['music', 'apply', path, '--ops', ops], dir)
     expect(r.code, r.stdout).toBe(0)
-    expect(r.json().detail).toMatchObject({ ops: 12, check: { errors: 0 } })
-    expect(r.json().detail.records).toHaveLength(12)
+    expect(r.json().detail).toMatchObject({ ops: 13, check: { errors: 0 } })
+    expect(r.json().detail.records).toHaveLength(13)
     const doc = parseMusicFile(readFileSync(path))
     expect(doc.meta).toMatchObject({ title: 'Twinkle', composer: 'Trad.' })
     expect(doc.sections[0]!.bars).toHaveLength(9)
     expect(doc.tracks.find((t) => t.id === 'arp')).toMatchObject({ kind: 'notes', name: 'Harp' })
     expect(doc.sections[0]!.bars[0]!.notes.melody![0]!.lyric).toEqual([
-      { text: 'Twin', syllabic: 'begin' },
+      { text: 'Twin', version: 'en', syllabic: 'begin' },
     ])
   })
 

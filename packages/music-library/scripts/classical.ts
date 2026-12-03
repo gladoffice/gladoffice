@@ -13,7 +13,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checkScore, parseKey, type MusicDoc } from '@gladoffice/music-core'
-import type { LibraryLyrics, LibraryPiece, LibraryStyle } from '../src/catalog'
+import type { LibraryPiece, LibraryStyle } from '../src/catalog'
 import { CLASSICAL_PERIODS, classicalStyleId, pieceFile } from '../src/catalog'
 import {
   libraryFile,
@@ -25,7 +25,7 @@ import {
 import { composerNames } from '../src/composers'
 import { readRegistry } from './composers'
 import { readIndex, writeIndex } from './library-files'
-import { PACKAGE, SOURCES, loadLyricsDeliveries } from './names'
+import { PACKAGE, SOURCES } from './names'
 import { partNames } from './part-names'
 
 export const CLASSICAL_SOURCE = join(SOURCES, 'classical')
@@ -195,10 +195,6 @@ export function addClassical(
   source = CLASSICAL_SOURCE,
   library = join(PACKAGE, 'library'),
   only?: readonly string[],
-  translations = PACKAGE,
-  // the lyrics deliveries, checked before any score is written; the full import passes the
-  // ones it checked first (Lyrics)
-  lyrics: ReadonlyMap<string, LibraryLyrics> = loadLyricsDeliveries(translations),
 ): string[] {
   const all = classicalMetas()
   const metas = only ? all.filter((meta) => only.includes(meta.id)) : all
@@ -279,7 +275,7 @@ export function addClassical(
     )
     kept[meta.id] = meta.description.trim()
   }
-  writeIndex({ authors: authorNames, styles, pieces }, kept, library, lyrics)
+  writeIndex({ authors: authorNames, styles, pieces }, kept, library)
   return ready.map(({ meta }) => meta.id)
 }
 

@@ -76,6 +76,7 @@
   } from './loop'
   import { READ_ONLY, sameAddress, type Address, type MusicController } from './controller.svelte'
   import { lyricStart, sungNotes, type LyricField } from './lyrics'
+  import { withFirstVersion } from './lyric-versions'
   import LyricsField from './LyricsField.svelte'
   import { setHairpin, toggleSlur, type MarkOp, type MarkTarget } from './marks'
   import type { Player } from './player.svelte'
@@ -1394,7 +1395,7 @@
               x={spot.x}
               y={spot.y}
               size={spot.size}
-              {apply}
+              apply={(ops) => apply(withFirstVersion(controller.doc, ops, lang))}
               onMove={moveLyrics}
             />
           {/if}
@@ -1414,6 +1415,7 @@
       {onShowTempo}
       say={(next) => (message = next)}
       onLyrics={openLyrics}
+      {lang}
     />
   </div>
   {#if piano}

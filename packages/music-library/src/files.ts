@@ -9,9 +9,7 @@
  */
 import type {
   LibraryCatalog,
-  LibraryLyrics,
   LibraryNames,
-  SongLyrics,
   LibraryPiece,
   LibrarySearchData,
   LibraryTerms,
@@ -127,37 +125,16 @@ export class LibraryFiles {
     return this.json<LibraryTerms>(`terms/${lang}.json`).catch(() => null)
   }
   /**
-   * a song's words in `lang` (Lyrics), from its own folder's lyrics file, fetched only when
-   * its catalogue entry lists `lang`; otherwise, or when the file fails, null
-   */
-  private async words(id: string, lang: string): Promise<SongLyrics | null> {
-    const main = await this.catalog()
-    let path = ''
-    let piece = main.pieces.find((entry) => entry.id === id)
-    for (const shard of piece ? [] : await this.shards()) {
-      piece = shard.catalog.pieces.find((entry) => entry.id === id)
-      if (piece) {
-        path = shard.path
-        break
-      }
-    }
-    if (!piece?.lyrics?.includes(lang)) return null
-    const file = await this.json<LibraryLyrics>(`${path}lyrics/${lang}.json`).catch(() => null)
-    return file?.pieces[id] ?? null
-  }
-  /**
    * a piece's `.gladmusic` text (not cached here: the service worker keeps it); with `lang`,
-   * that language's words in verse 1 when the library has them (Lyrics)
+   * its lyric version in that language is the default when it has one (Lyrics)
    */
   async piece(id: string, lang?: string): Promise<string> {
-    const [response, words] = await Promise.all([
-      this.fetcher(musicLibraryUrl(pieceFile(encodeURIComponent(id)))),
-      lang ? this.words(id, lang).catch(() => null) : null,
-    ])
+    const response = await this.fetcher(musicLibraryUrl(pieceFile(encodeURIComponent(id))))
     if (!response.ok) throw new Error(`${id}: HTTP ${response.status}`)
     const text = await response.text()
-    if (!words) return text
-    const { withLyrics } = await import('./lyrics')
-    return withLyrics(text, words)
+    // only a song with lyric versions loads the score reader here
+    if (!lang || !text.includes('"lyrics"')) return text
+    const { withLyricsIn } = await import('./lyrics')
+    return withLyricsIn(text, lang)
   }
 }

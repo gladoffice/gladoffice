@@ -147,28 +147,41 @@
         }
       }
     },
-    "lyricLines": {
+    "lyrics": {
       "type": "object",
-      "description": "the lyric lines (verses 1 to 8): each one's language and the line it translates (docs/format/gladmusic.md, Lyric lines)",
-      "propertyNames": {
-        "pattern": "^[1-8]$"
-      },
-      "additionalProperties": {
-        "type": "object",
-        "required": [],
-        "additionalProperties": false,
-        "properties": {
-          "lang": {
-            "type": "string",
-            "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|\\d{3}))?$"
+      "required": ["default", "versions"],
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,23}$"
+        },
+        "versions": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 32,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,23}$"
           },
-          "translationOf": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 8
+          "additionalProperties": {
+            "type": "object",
+            "required": ["lang"],
+            "additionalProperties": false,
+            "properties": {
+              "lang": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|\\d{3}))?$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
           }
         }
-      }
+      },
+      "description": "the lyric versions and the default one; every lyric mark names one (docs/format/gladmusic.md, Lyric versions)"
     },
     "seed": {
       "type": "integer",
@@ -509,9 +522,9 @@
       },
       {
         "properties": {
-          "lyricLines": true
+          "lyrics": true
         },
-        "required": ["lyricLines"]
+        "required": ["lyrics"]
       }
     ]
   },

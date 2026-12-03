@@ -5,7 +5,12 @@
  */
 import { z } from 'zod'
 import type { VoiceData } from './synth/voice-data'
-import { lyricLinesProblem, type LyricLines } from './lyric-lines'
+import {
+  LYRIC_VERSION_ID,
+  MAX_LYRIC_VERSIONS,
+  lyricVersionsProblem,
+  type LyricVersions,
+} from './lyric-versions'
 import { BAR_KEY, MusicFileError, readMusicFileText, writeMusicText } from './file-text'
 import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
 import { sectionMixFields } from './section-mix'
@@ -106,8 +111,9 @@ export const ottavaSchema = z.enum(OTTAVAS)
 export const wordsSchema = z.array(z.string().min(1).max(120)).min(1).max(8)
 export const rehearsalSchema = z.string().min(1).max(20)
 const arpSchema = z.enum(['up', 'down'])
-const lyricSchema = z.strictObject({
+export const lyricSchema = z.strictObject({
   text: z.string().min(1).max(40),
+  version: z.string().regex(LYRIC_VERSION_ID).describe('the lyric version'),
   verse: z.number().int().min(1).max(LYRIC_VERSES).optional().describe('1-based verse'),
   syllabic: z.enum(['begin', 'middle', 'end']).optional(),
   extend: z.literal(true).optional(),
@@ -150,7 +156,11 @@ export const noteEventSchema = z.strictObject({
     .min(1)
     .max(16)
     .optional(),
-  lyric: z.array(lyricSchema).min(1).max(LYRIC_VERSES).optional(),
+  lyric: z
+    .array(lyricSchema)
+    .min(1)
+    .max(LYRIC_VERSES * MAX_LYRIC_VERSIONS)
+    .optional(),
   blend: z.literal(true).optional(),
 })
 
@@ -320,8 +330,8 @@ export const musicDocSchema = z.strictObject({
     timeSig: timeSigSchema,
   }),
   seed: z.number().int().min(0).max(0xffffffff),
-  // 2.1: checked by lyricLinesProblem below (lyric-lines.ts)
-  lyricLines: (z.record(z.string(), z.unknown()) as unknown as z.ZodType<LyricLines>).optional(),
+  // 2.1: checked by lyricVersionsProblem in validateReferences (lyric-versions.ts)
+  lyrics: (z.record(z.string(), z.unknown()) as unknown as z.ZodType<LyricVersions>).optional(),
   sections: z.array(sectionSchema).min(1).max(MAX_SECTIONS),
   form: z.array(z.string()).min(1).max(MAX_FORM),
   tracks: z.array(trackSchema).min(1).max(MAX_TRACKS),
@@ -415,15 +425,12 @@ export function readMusicFile(input: Uint8Array | string): {
     if (parsed.success) {
       const doc = parsed.data as MusicDoc
       validateReferences(doc)
-      if (doc.lyricLines !== undefined) {
-        const problem = lyricLinesProblem(doc.lyricLines)
-        if (problem) throw new MusicFileError(problem.message, `lyricLines${problem.at}`)
-        if (minor < VOICE_MINOR)
-          throw new MusicFileError(
-            `lyricLines needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
-            'lyricLines',
-          )
-      }
+      // lyric versions are 2.1 (validateReferences checked them)
+      if (doc.lyrics !== undefined && minor < VOICE_MINOR)
+        throw new MusicFileError(
+          `lyrics needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
+          'lyrics',
+        )
       if (keepsVoices(doc)) {
         // kept sounds are 2.1: a 2.0 file with them is not one a 2.0 reader would open
         if (minor < VOICE_MINOR)
@@ -503,7 +510,13 @@ function validateVoice(events: NoteEvent[], at: (index: number) => string): void
  * durations, ties, chords, marks and each voice's tuplet groups. `setBarNotes` checks the
  * bars it writes with it.
  */
-export function validateBarEvents(events: NoteEvent[], at: string): void {
+export function validateBarEvents(
+  events: NoteEvent[],
+  at: string,
+  /** the song's lyric version ids in order (`lyrics.versions`; Lyric versions) */
+  versions: readonly string[] = [],
+): void {
+  const rank = new Map(versions.map((id, i) => [id, i]))
   events.forEach((event, e) => {
     if (!validDuration(event.dur))
       throw new MusicFileError(
@@ -555,10 +568,17 @@ export function validateBarEvents(events: NoteEvent[], at: string): void {
       throw new MusicFileError('a tremolo needs a note that takes time', `${here}.trem`)
     if (event.lyric) {
       if (event.pitch === null) throw new MusicFileError('a rest has no lyric', `${here}.lyric`)
-      const verses = event.lyric.map((l) => l.verse ?? 1)
-      if (verses.some((v, i) => i > 0 && v <= verses[i - 1]!))
+      const unknown = event.lyric.find((l) => !rank.has(l.version))
+      if (unknown)
         throw new MusicFileError(
-          'a note has one syllable per verse, verses in increasing order',
+          `lyric version ${JSON.stringify(unknown.version)} is not in lyrics`,
+          `${here}.lyric`,
+        )
+      // one syllable per version and verse: versions in the order of lyrics.versions, verses increasing
+      const keys = event.lyric.map((l) => rank.get(l.version)! * 16 + (l.verse ?? 1))
+      if (keys.some((k, i) => i > 0 && k <= keys[i - 1]!))
+        throw new MusicFileError(
+          'a note has one syllable per version and verse, versions in order, verses increasing',
           `${here}.lyric`,
         )
     }
@@ -586,6 +606,11 @@ export function validateBarEvents(events: NoteEvent[], at: string): void {
 
 /** What the schema cannot say: ids, references, roles, durations. */
 export function validateReferences(doc: MusicDoc): void {
+  if (doc.lyrics !== undefined) {
+    const problem = lyricVersionsProblem(doc.lyrics)
+    if (problem) throw new MusicFileError(problem.message, `lyrics${problem.at}`)
+  }
+  const versions = Object.keys(doc.lyrics?.versions ?? {})
   const tracks = new Map<string, MusicDoc['tracks'][number]>()
   doc.tracks.forEach((track, t) => {
     const at = `tracks[${t}]`
@@ -653,7 +678,7 @@ export function validateReferences(doc: MusicDoc): void {
         const track = tracks.get(trackId)
         if (!track || track.kind !== 'notes')
           throw new MusicFileError(`"${trackId}" is not a notes track`, `${barAt}.notes.${trackId}`)
-        validateBarEvents(events, `${barAt}.notes.${trackId}`)
+        validateBarEvents(events, `${barAt}.notes.${trackId}`, versions)
       }
     })
   })

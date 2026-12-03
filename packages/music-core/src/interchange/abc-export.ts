@@ -26,6 +26,7 @@ import {
 } from '../model'
 import { ornamentNeighbor, parseKey, spell, type KeyInfo } from '../theory'
 import { trackClef } from '../tracks'
+import { defaultLyricsOnly } from '../lyric-versions'
 import { lengthText, LETTERS } from './abc-keys'
 import { drumKeyForPreset, presetForProgram, programForPreset } from './gm'
 import { materialize, type ExportBar } from './musicxml-export'
@@ -190,8 +191,12 @@ function slurPlan(track: Track, doc: MusicDoc, parts: Part[], report: Interchang
   return plan
 }
 
-export function exportAbcText(doc: MusicDoc): { text: string; report: InterchangeNote[] } {
+export function exportAbcText(score: MusicDoc): { text: string; report: InterchangeNote[] } {
+  // the default lyric version alone (format-ops.md, Lyric versions)
+  const doc = defaultLyricsOnly(score)
   const report: InterchangeNote[] = []
+  if (score.lyrics && Object.keys(score.lyrics.versions).length > 1)
+    report.push({ kind: 'dropped', what: 'lyric versions other than the default' })
   const lost = (
     part: string | undefined,
     what: string,

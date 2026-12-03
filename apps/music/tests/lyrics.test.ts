@@ -42,6 +42,8 @@ function score(): MusicDoc {
     },
     { notes: { melody: [{ pitch: 71, dur: { base: 1 } }] } },
   ]
+  // the field writes into the version the score shows (Lyric versions)
+  doc.lyrics = { default: 'en', versions: { en: { lang: 'en' } } }
   return doc
 }
 const at = (bar: number, note: number) => ({ section: 'a', bar, note })
@@ -51,10 +53,20 @@ const run = (doc: MusicDoc, ops: unknown[]) => {
   if ('failure' in result) throw new Error(result.failure.error)
   return result.doc
 }
-const lyric = (doc: MusicDoc, bar: number, note: number, verse = 1): Lyric | undefined =>
-  doc.sections[0]!.bars[bar - 1]!.notes.melody![note - 1]!.lyric?.find(
-    (l) => (l.verse ?? 1) === verse,
+/** A note's syllable of the shown version ("en"), without its version. */
+const lyric = (
+  doc: MusicDoc,
+  bar: number,
+  note: number,
+  verse = 1,
+): Omit<Lyric, 'version'> | undefined => {
+  const found = doc.sections[0]!.bars[bar - 1]!.notes.melody![note - 1]!.lyric?.find(
+    (l) => l.version === 'en' && (l.verse ?? 1) === verse,
   )
+  if (!found) return undefined
+  const { version: _, ...rest } = found
+  return rest
+}
 
 describe('lyrics entry', () => {
   it('music lyrics entry: space ends a word and moves to the next sung note, skipping rests, grace notes and tied notes', () => {

@@ -192,6 +192,13 @@ export const en = {
   // the lyrics field's accessible name and the status line while it is open
   lyricField: 'Lyrics, verse {verse}, bar {bar}, note {note}',
   lyricsNoNotes: 'No notes to put words under.',
+  // owner decision, 2026-12-03 (docs/spec/music/editor.md, Lyric versions)
+  lyricsVersions: 'Lyrics version',
+  lyricsNewVersion: 'New version…',
+  lyricsRenameVersion: 'Rename…',
+  lyricsDeleteVersion: 'Delete version',
+  lyricsVersionLanguage: 'Language',
+  lyricsVersionName: 'Name (optional)',
   marksNeedNote: 'Select a note, not a rest, for this mark.',
   marksNeedText: 'Type the words to add.',
   dynamic: 'Dynamic',
@@ -628,7 +635,17 @@ export const en = {
 }
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */
-type PendingKey = 'keepSounds' | 'issueVoiceSampled' | 'issueVoiceUnplayable' | 'sampledFile'
+type PendingKey =
+  | 'keepSounds'
+  | 'issueVoiceSampled'
+  | 'issueVoiceUnplayable'
+  | 'sampledFile'
+  | 'lyricsVersions'
+  | 'lyricsNewVersion'
+  | 'lyricsRenameVersion'
+  | 'lyricsDeleteVersion'
+  | 'lyricsVersionLanguage'
+  | 'lyricsVersionName'
 export type MusicStrings = Record<Exclude<MusicKey, PendingKey>, string> &
   Partial<Record<PendingKey, string>>
 export interface MusicMessage {

@@ -128,8 +128,11 @@ export interface WorkspaceControlHost {
   templates(query: string, limit: number): Promise<ControlTemplate[]>
   /** The music library's search and filters (docs/spec/music-library.md, Agent tools). */
   musicLibrary(request: MusicLibraryRequest): Promise<{ total: number; pieces: Json[] }>
-  /** A copy of a library piece in a new music tab; rejects with a `ControlError` for an unknown id. */
-  openMusicPiece(id: string, activate: boolean): Promise<string>
+  /**
+   * A copy of a library piece in a new music tab, its lyric version in `lang` (default the
+   * interface language) the default; rejects with a `ControlError` for an unknown id.
+   */
+  openMusicPiece(id: string, activate: boolean, lang?: string): Promise<string>
   versionHistory(
     tabId: string,
     versionId?: string,
@@ -487,6 +490,7 @@ export function createWorkspaceControl(
       const tabId = await host.openMusicPiece(
         input.id as string,
         bridge && input.activate !== false,
+        input.lang as string | undefined,
       )
       return started(tabId, signal)
     },

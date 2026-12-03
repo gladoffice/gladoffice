@@ -16,7 +16,6 @@ import {
 } from '../model'
 import { knownPreset } from '../preset-compat'
 import { instrumentSpecs, keepSounds } from '../played-track'
-import { lyricLinesProblem } from '../lyric-lines'
 import { FreezeError, dropOverrides, freezeTrack, newTrack } from '../tracks'
 import { keyName, parseKey } from '../theory'
 import type { MusicOp } from './schemas'
@@ -296,14 +295,7 @@ export function applyStructureOp(
         if (op.composer) doc.meta.composer = op.composer
         else delete doc.meta.composer
       }
-      // the lyric lines' languages (format-ops.md, File format › Lyric lines): as the file checks them
-      if (op.lyricLines === null) delete doc.lyricLines
-      else if (op.lyricLines !== undefined) {
-        const problem = lyricLinesProblem(op.lyricLines)
-        if (problem) throw rejected(`lyricLines${problem.at}: ${problem.message}`, op.op)
-        doc.lyricLines = op.lyricLines
-      }
-      return op.lyricLines === undefined ? 'title and composer' : 'title, composer and lyric lines'
+      return 'title and composer'
     }
     case 'addTrack': {
       if (doc.tracks.length >= MAX_TRACKS)

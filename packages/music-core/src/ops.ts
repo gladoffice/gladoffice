@@ -19,6 +19,7 @@ import { barSigs, refillChanged } from './ops/helpers'
 import { applyNoteOp } from './ops/apply-notes'
 import { applyStructureOp } from './ops/apply-structure'
 import { applyEditOp } from './ops/apply-edits'
+import { applyLyricsOp } from './ops/apply-lyrics'
 import { setBarNotes } from './ops/apply-bar-notes'
 export { MUSIC_OP_NAMES } from './ops/schemas'
 export type { MusicOpName, MusicOp } from './ops/schemas'
@@ -73,11 +74,16 @@ function applyOne(
     case 'deleteNotes':
     case 'clearBars':
     case 'paste':
-    case 'setLyric':
-    case 'setLyrics':
     case 'harmonize':
     case 'transposePiece':
       return applyEditOp(doc, op)
+    case 'setLyric':
+    case 'setLyrics':
+    case 'addLyricVersion':
+    case 'renameLyricVersion':
+    case 'deleteLyricVersion':
+    case 'selectLyricVersion':
+      return applyLyricsOp(doc, op)
   }
 }
 

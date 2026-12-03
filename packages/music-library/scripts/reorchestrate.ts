@@ -25,7 +25,7 @@ import type { Balanced } from './reorchestrate-render'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
 import { renderScore, secondsAt } from '@gladoffice/music-core'
 import { nameTracksByInstrument } from './instrument-names'
-import { PACKAGE, loadLyricsDeliveries } from './names'
+import { PACKAGE } from './names'
 
 interface Piece {
   entry: LibraryPiece
@@ -42,8 +42,6 @@ function arg(name: string) {
 }
 const source = resolve(arg('--source') ?? join(PACKAGE, 'library'))
 const output = join(PACKAGE, 'library')
-// the lyrics deliveries are checked before any score is written (Lyrics)
-loadLyricsDeliveries()
 const baseline = arg('--baseline')
 if (baseline && resolve(baseline) === resolve(output))
   throw new Error('--baseline must be a fixed library copy, not the mutable output')

@@ -71,8 +71,6 @@ export interface LibraryPiece {
   collection?: Collection
   /** Worldwide public familiarity, 0–100; absent means 0 (generated originals). */
   popularity?: number
-  /** the languages its folder's `lyrics/<lang>.json` has its words in; absent when none */
-  lyrics?: string[]
 }
 
 export interface LibraryCatalog {
@@ -150,15 +148,6 @@ export function withShardSearch(
 export interface LibraryNames {
   license: string
   pieces: Record<string, [string, string]>
-}
-
-/** A song's words in one language: per section id, the editor's lyric text for verse 1. */
-export type SongLyrics = Record<string, string>
-
-/** `lyrics/<lang>.json` (and `translations/lyrics/<lang>.json`): per piece id, its words */
-export interface LibraryLyrics {
-  license: string
-  pieces: Record<string, SongLyrics>
 }
 
 /**

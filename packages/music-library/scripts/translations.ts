@@ -20,7 +20,6 @@ import {
   LICENSE,
   TRANSLATED,
   nameHash,
-  loadLyricsDeliveries,
   readTranslations,
   sourceHash,
   translationPath,
@@ -131,8 +130,6 @@ export function entryProblems(entry: BatchEntry, lang: string): string[] {
 }
 
 function apply(target: string): void {
-  // the lyrics deliveries are checked before anything is written (Lyrics)
-  const lyrics = loadLyricsDeliveries()
   const paths = statSync(target).isDirectory()
     ? readdirSync(target)
         .filter((file) => file.endsWith('.json'))
@@ -178,7 +175,7 @@ function apply(target: string): void {
     writeFileSync(translationPath(batch.lang), `${JSON.stringify(sorted, null, 1)}\n`)
     console.log(`${path}: ${written} ${batch.lang} translations written`)
   }
-  const sizes = writeIndex(catalog, descriptions, undefined, lyrics)
+  const sizes = writeIndex(catalog, descriptions)
   for (const names of sizes.names)
     console.log(
       `library/i18n/${names.lang}.json: ${names.pieces} pieces, ${(names.brotli / 1024).toFixed(1)} KiB Brotli`,

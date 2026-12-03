@@ -50,9 +50,12 @@
     onShowTempo = () => {},
     say = () => {},
     onLyrics = () => {},
+    lang = 'en',
   }: {
     controller: MusicController
     strings: MusicStrings
+    /** the interface language (the Marks tab's Lyrics menu) */
+    lang?: string
     /** run ops as one undoable step; false when they were refused */
     apply: (ops: unknown[]) => boolean
     tab?: 'tracks' | 'master' | 'song' | 'marks'
@@ -670,7 +673,7 @@
   {:else if tab === 'master'}
     <MasterPanel {doc} {strings} {apply} />
   {:else if tab === 'marks'}
-    <MarksPanel {strings} target={markTarget} run={runMarks} {onLyrics} />
+    <MarksPanel {strings} target={markTarget} run={runMarks} {onLyrics} {doc} {lang} {apply} />
   {:else}
     <div class="music-panel-body" role="tabpanel" aria-label={t('song')}>
       <label class="music-field wide">

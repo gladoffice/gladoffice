@@ -1658,7 +1658,7 @@ describe('music lyrics entry', () => {
     now.value = 'Hello'
     key('Enter', {}, now)
     expect(controller.doc.sections[0]!.bars[11]!.notes.melody![0]!.lyric).toEqual([
-      { text: 'Hello' },
+      { text: 'Hello', version: 'en' },
     ])
   })
 

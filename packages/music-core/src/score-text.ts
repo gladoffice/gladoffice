@@ -15,6 +15,14 @@ export function scoreText(doc: MusicDoc, only?: string): string {
   const lines = [
     `Title: ${doc.meta.title}${doc.meta.composer ? ` by ${doc.meta.composer}` : ''}`,
     `Tempo ${doc.global.bpm} BPM, ${doc.global.key}, ${doc.global.timeSig.join('/')}; form: ${doc.form.join(' ')}`,
+    // the lyric versions a lyric[<id>]= mark names (docs/format/gladmusic.md, Lyric versions)
+    doc.lyrics
+      ? `Lyric versions (default ${doc.lyrics.default}): ${Object.entries(doc.lyrics.versions)
+          .map(([id, v]) => `${id} (${v.lang}${v.name ? `, "${v.name}"` : ''})`)
+          .join(', ')}`
+      : 'Lyric versions: none (addLyricVersion before writing lyrics)',
+    // Instrument sounds as data (setMaster keepSounds)
+    `Instrument sounds: ${doc.tracks.some((t) => t.instrument.voice) ? 'kept in the file' : "the app's presets"}`,
     'Tracks:',
     ...doc.tracks.map((t) => {
       const mix = `${t.mix.gainDb} dB, pan ${t.mix.pan}, reverb ${t.mix.reverbSend}${t.mix.mute ? ', muted' : ''}${t.mix.solo ? ', solo' : ''}`

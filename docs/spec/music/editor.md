@@ -1020,6 +1020,30 @@ text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `ext
 - **Verses**: up to 8, as in the model; ↓ from a verse with no syllables after it on the
   score opens the next verse anyway, and an empty new verse is not stored until a
   syllable is written.
+- **Lyric versions** (owner decision, 2026-12-03; format-ops.md, Lyric versions): the
+  Marks tab has a **Lyrics version** list under the Lyrics button (a native select, like the
+  tab's other lists), showing the version the score shows ("English", or "English · Party
+  words" when it has a name; the language's name in the interface language, from
+  `Intl.DisplayNames`). It lists the song's versions, then **New version…**, **Rename…** and
+  **Delete version**. Choosing a version shows it: one `selectLyricVersion` op, so the
+  version shown is always the song's default, the one saved as the default and the one
+  exports write (one undo step, like every edit). **New version…** opens a small form under
+  the list with **Language** (the 21 interface languages, by name) and an optional
+  **Name**; Apply adds a version that copies the shown one (`addLyricVersion {lang, name,
+copyFrom}`) and shows it, in one undo step. **Rename…** opens the same form for the shown
+  version (`renameLyricVersion`).
+  **Delete version** removes the shown version and its words (`deleteLyricVersion`, one undo
+  step) and shows the default that follows. A song without versions shows the menu with
+  only **New version…**; the lyrics field writes into the shown version, and the first
+  syllable typed into a song without versions first adds one in the interface language
+  (`zh-Hant` for 繁體中文), in the same undo step. Strings: `lyricsVersions`,
+  `lyricsNewVersion`, `lyricsRenameVersion`, `lyricsDeleteVersion`,
+  `lyricsVersionLanguage`, `lyricsVersionName` (English until translated). Tests
+  (`apps/music/tests/lyric-versions.test.ts`): `the Lyrics menu lists the versions and
+choosing one shows it in one undo step`, `New version copies the shown words in the chosen
+language`, `Rename and Delete act on the shown version`, `the first syllable of a song
+without words adds a version in the interface language`, `the score draws the default
+version alone`, `lyric languages and labels follow the interface language`.
 - **Not in scope**: lyrics on rests or grace notes (the model refuses them), lyrics of
   the auto tracks, and editing several syllables at once (a selection of many notes
   starts at its first).
@@ -1199,13 +1223,15 @@ acceptance: `music toolbar opens the shared dock and answers with music tools`
 Created with `createAgentSurface` only when `context.agentSessionId` is present, domain
 `music`:
 
-- `music_read {section?}`: the score as compact text (meta, global, form, tracks with
+- `music_read {section?}`: the score as compact text (meta, global, form, the lyric versions
+  with their ids, languages, names and the default (`Lyric versions (default en): en (en), de
+(de, "Fest")`, or `none`), whether the instrument sounds are kept in the file, tracks with
   their settings, each section's bar changes, chords and notes) plus the check issues.
   One notation (owner, 2026-11-25): the strings are the file's own (`docs/format/gladmusic.md`).
   A bar's line is `  bar 3 | C G@3 tempo=90`, the bar string as the file writes it
   (nothing after the number when the bar has none); under it each notes track's events in
   the bar as the file writes them (`    melody: E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4`,
-  the event grammar: `@0.8` velocities, `;mf`, `;staccato`, `;(1`, `;lyric=Twin-`, …), and
+  the event grammar: `@0.8` velocities, `;mf`, `;staccato`, `;(1`, `;lyric[en]=Twin-`, …), and
   pattern overrides as pattern strings (`    pad in this bar: pad low=48`; a section's
   and a track's pattern too). Pitch spelling follows the bar's key. `setBarNotes` takes
   the event text back (format-ops.md, Op catalog).

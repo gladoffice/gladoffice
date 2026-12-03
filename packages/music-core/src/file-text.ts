@@ -215,10 +215,10 @@ function lyricText(l: Lyric): string {
   const before = l.syllabic === 'middle' || l.syllabic === 'end' ? '-' : ''
   const after = l.syllabic === 'begin' || l.syllabic === 'middle' ? '-' : ''
   const verse = l.verse !== undefined && l.verse !== 1 ? l.verse : ''
-  return `lyric${verse}=${before}${text(l.text, bare)}${after}${l.extend ? '_' : ''}`
+  return `lyric[${l.version}]${verse}=${before}${text(l.text, bare)}${after}${l.extend ? '_' : ''}`
 }
 
-function readLyric(verse: string, value: string): Lyric {
+function readLyric(version: string, verse: string, value: string): Lyric {
   let v = value
   const lead = v.startsWith('-')
   if (lead) v = v.slice(1)
@@ -233,7 +233,7 @@ function readLyric(verse: string, value: string): Lyric {
   }
   if (!/^-?_?$/.test(tail)) fail(`"${tail}" after a syllable (only - and _)`)
   const trail = tail.startsWith('-')
-  const lyric: Lyric = { text: body }
+  const lyric: Lyric = { text: body, version }
   if (verse) lyric.verse = readInt(verse)
   const syllabic = lead ? (trail ? 'middle' : 'end') : trail ? 'begin' : undefined
   if (syllabic) lyric.syllabic = syllabic
@@ -312,10 +312,11 @@ function readMark(e: NoteEvent, mark: string): void {
   }
   const name = mark.slice(0, eq)
   const value = mark.slice(eq + 1)
-  // verse 1 is `lyric=` only: `lyric1=` would not write back the same
-  const lyric = /^lyric((?!1$)[1-9]\d*)?$/.exec(name)
+  // `lyric[ID]=` is verse 1 of version ID; `lyric[ID]1=` would not write back the same, and a
+  // lyric names its version (docs/format/gladmusic.md, Lyric versions)
+  const lyric = /^lyric\[([A-Za-z0-9][A-Za-z0-9-]{0,23})\]((?!1$)[1-9]\d*)?$/.exec(name)
   if (lyric) {
-    ;(e.lyric ??= []).push(readLyric(lyric[1] ?? '', value))
+    ;(e.lyric ??= []).push(readLyric(lyric[1]!, lyric[2] ?? '', value))
     return
   }
   switch (name) {
@@ -728,7 +729,7 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
     format: 'gladmusic',
     schema: FILE_SCHEMA,
     // the lowest version that holds the song: 2.1 for kept sounds, else 2.0 (format-ops.md, Versions)
-    ...(doc.lyricLines || doc.tracks.some((t) => t.instrument.voice) ? { minor: VOICE_MINOR } : {}),
+    ...(doc.lyrics || doc.tracks.some((t) => t.instrument.voice) ? { minor: VOICE_MINOR } : {}),
     synth: doc.synth ?? SYNTH_VERSION,
     meta: metaValue(doc.meta),
     global: {
@@ -736,22 +737,17 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
       key: doc.global.key,
       timeSig: [doc.global.timeSig[0], doc.global.timeSig[1]],
     },
-    ...(doc.lyricLines
+    ...(doc.lyrics
       ? {
-          lyricLines: Object.fromEntries(
-            Object.keys(doc.lyricLines)
-              .sort()
-              .map((n) => {
-                const { lang, translationOf } = doc.lyricLines![n]!
-                return [
-                  n,
-                  {
-                    ...(lang !== undefined ? { lang } : {}),
-                    ...(translationOf !== undefined ? { translationOf } : {}),
-                  },
-                ]
-              }),
-          ),
+          lyrics: {
+            default: doc.lyrics.default,
+            versions: Object.fromEntries(
+              Object.entries(doc.lyrics.versions).map(([id, { lang, name }]) => [
+                id,
+                { lang, ...(name !== undefined ? { name } : {}) },
+              ]),
+            ),
+          },
         }
       : {}),
     seed: doc.seed,

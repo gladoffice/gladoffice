@@ -9,7 +9,7 @@ import { CORE_VOICES } from './synth/core-voices'
 import { VOICES } from './synth/instruments/index'
 import type { Voice } from './synth/instruments/voice'
 import type { VoiceData } from './synth/voice-data'
-import type { LyricLines } from './lyric-lines'
+import type { LyricVersions } from './lyric-versions'
 
 export const MUSIC_MIME = 'application/vnd.gladoffice.music+json'
 export const MUSIC_EXTENSION = 'gladmusic'
@@ -195,7 +195,9 @@ export type Syllabic = 'begin' | 'middle' | 'end'
 export const LYRIC_VERSES = 8
 export interface Lyric {
   text: string
-  /** 1 to 8; 1 when omitted */
+  /** the lyric version it belongs to: one of the song's `lyrics.versions` (lyric-versions.ts) */
+  version: string
+  /** 1 to 8 within its version; 1 when omitted */
   verse?: number
   syllabic?: Syllabic
   /** the syllable holds over the following notes (a melisma line) */
@@ -375,8 +377,8 @@ export interface MusicDoc {
   synth?: number // the synth version it was made for (absent: 1; docs/format/gladmusic.md)
   meta: { title: string; composer?: string; source?: ScoreSource }
   global: Global
-  /** 2.1: the lyric lines' languages and translations (lyric-lines.ts); absent, none */
-  lyricLines?: LyricLines
+  /** 2.1: the lyric versions and the default one (lyric-versions.ts); absent, no words */
+  lyrics?: LyricVersions
   seed: number
   sections: Section[]
   form: string[]

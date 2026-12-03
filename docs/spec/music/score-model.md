@@ -463,11 +463,16 @@ both are optional and additive.
 ```ts
 interface NoteEvent {
   // … schemas 1 to 4 …
-  lyric?: Lyric[] // one syllable per verse, verses in increasing order, each once
+  lyric?: Lyric[] // one syllable per version and verse: versions in the song's order, verses increasing
   blend?: true // the event's pitches sound as one voice of the instrument
+}
+interface MusicDoc {
+  // … 2.1: the song's lyric versions (owner decision, 2026-12-03; format-ops.md, Lyric versions)
+  lyrics?: { default: string; versions: Record<string, { lang: string; name?: string }> }
 }
 interface Lyric {
   text: string // 1-40 characters
+  version: string // the lyric version it belongs to, one of the song's `lyrics.versions`
   verse?: number // 1-8; 1 when omitted
   syllabic?: 'begin' | 'middle' | 'end' // where the syllable sits in its word; omitted: a whole word
   extend?: true // the syllable holds over the following notes (a melisma line)
@@ -481,7 +486,8 @@ interface Lyric {
   (Op catalog); MusicXML keeps them both ways (Interchange › MusicXML). The notation
   layer is in `apps/music`; core keeps no layout data.
 - **Lyrics on the score** (2026-10-28, MCP test pass): the score (editor, PDF, images)
-  draws each verse as a line of serif words under its staff, below the staff's lowest
+  draws the default lyric version (the one the editor's Lyrics menu shows) and nothing of the
+  others; it draws each verse of it as a line of serif words under its staff, below the staff's lowest
   note, and below its dynamics and hairpins (and pedal marks) when the staff has them.
   Each syllable is centred on its notehead; a hyphen sits between a `begin` or `middle`
   syllable and the next one of its verse (after the syllable at the end of a line); an

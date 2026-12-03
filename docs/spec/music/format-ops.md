@@ -85,7 +85,7 @@ track added on another merge in git into a valid file`; (`tools/tests/gladmusic-
   `readMusicText(writeMusicText(doc))` deep-equals `doc` for every score the gate accepts,
   and `parseMusicFile` then `serializeText` gives the same bytes. Empty containers that
   mean the same as none (a bar's `chords: []`, an empty `patterns` or section `mix`, an
-  empty `slur`) and a lyric's `verse: 1` are written as absent.
+  empty `slur`) and a lyric's `verse: 1` are written as absent (its `version` never is).
 - `parseMusicFile` is the strict gate: text that does not follow the grammar below,
   unknown keys (outside `extensions`, below), wrong types, an unknown `format`, a `schema` other than 2 (Versions), a bar key
   that is not a track or `bar`, a section `patterns` id that is not an auto track, duplicate ids, `form` naming an unknown section, a duration
@@ -94,7 +94,8 @@ track added on another merge in git into a valid file`; (`tools/tests/gladmusic-
   `hairpinText` without a starting hairpin, a two-note tremolo with no following
   event in its voice, `tempoAt` positions that are not increasing inside the bar, a
   `chordVel` whose length differs from `chord`'s, `pedalAt` positions that are not
-  increasing inside their event, a lyric on a rest or two lyrics of one verse on a note,
+  increasing inside their event, a lyric on a rest, two lyrics of one version and verse on a
+  note, a note's lyrics out of order, a lyric of a version not in `lyrics`,
   a `blend` on a rest, a grace note, a single pitch or with `chordVel`, a chord beat
   past its bar's time signature, or a pattern
   that does not fit its role, all throw
@@ -170,19 +171,32 @@ notes`, `setTrackInstrument stays strict for new writes`;
   (`apps/music/tests/names.test.ts`): `the issue list explains an unknown preset and an
 unused parameter`.
 
-- **Lyric lines** (owner decision, 2026-12-01; docs/format/gladmusic.md, Lyric lines). The
-  song's optional `lyricLines` (`MusicDoc.lyricLines`, written after `global`) says each
-  lyric line's language (`lang`, a short BCP-47 tag) and the line it translates
-  (`translationOf`). `lyricLinesProblem` (`lyric-lines.ts`) checks it in the reader and in
-  `setMeta {lyricLines}` alike: lines 1 to 8, known fields, the tag's form, a translation
-  of another listed line, no circle; a bad one refuses the file with its path
-  (`lyricLines.1.translationOf: a line is no translation of itself`). It is 2.1: written
-  with `"minor": 1`, refused below it (and by the JSON Schema). Absent, nothing changes. The
-  MusicXML export writes each line's language as `xml:lang` on its lyric's `<text>`; a
-  translation stays a numbered lyric line. No UI yet. Tests
-  (`packages/music-core/tests/lyric-lines.test.ts`): `a song without lyricLines reads and
-writes as before`, `lyricLines round-trips unchanged and makes the file 2.1`, `bad
-lyricLines refuse the file with their path`, `MusicXML gives each lyric line its language`.
+- **Lyric versions** (owner decision, 2026-12-03, replacing the lyric lines of 2026-12-01;
+  docs/format/gladmusic.md, Lyric versions). A song's words come in versions: the song's
+  optional `lyrics` (`MusicDoc.lyrics`, written after `global`) is `{default, versions}`,
+  each version `{lang, name?}` under a short stable id, and every `Lyric` names its
+  `version`. Each version has its own verses 1 to 8. `lyricVersionsProblem`
+  (`lyric-versions.ts`) checks `lyrics` in the reader and in the version ops alike: 1 to 32
+  versions, an id of 1 to 24 letters, digits and hyphens, a short BCP-47 `lang`, an
+  optional `name` of 1 to 64 characters, known fields, and a `default` that is one of the
+  versions; a bad one refuses the file with its path (`lyrics.default: "fr" is not one of
+the versions`). The reader also refuses a lyric whose version is not in `lyrics` (and a
+  lyric in a file without `lyrics`), two lyrics of one version and verse on a note, and a
+  note's lyrics out of order (by version in `versions` order, then verse), so a file reads
+  and writes back byte for byte. It is 2.1: written with `"minor": 1`, refused below it
+  (and by the JSON Schema). Nothing was released before, so there is no `lyric=` without a
+  version and no converter: the repository's seven library songs with words were regenerated
+  once (2026-12-03, a job script, not kept): `classical-liliuokalani-aloha` has `haw` (its
+  verse 1, the default) and `en` (its old verse 2, the translation), the German Lieder `de`,
+  the English songs `en`, and `classical-hill-happy-birthday` its 14 versions
+  (music-library.md, Lyrics in the interface language). Exports write the default version
+  (MusicXML with `xml:lang` on each `<text>`, ABC, the score's PDF and images; MIDI carries no
+  words, as before, and says so); the MusicXML import makes one version per `xml:lang` (`und`
+  for lines without one) and the ABC import one `und` version. Tests (`packages/music-core/tests/lyric-versions.test.ts`):
+  `a song without lyrics has no lyrics and stays 2.0`, `lyric versions round-trip and make
+the file 2.1`, `bad lyrics refuse the file with their path`, `a lyric of an unknown version
+is refused`, `two versions of one note keep their order`, `MusicXML writes the default
+version with its language and reads each language as a version`.
 - **Kept instrument sounds** (owner decision, 2026-11-30; music.md, Instrument sounds as
   data). A track's `instrument` may hold `engine` (the voice engine version, a whole number
   1 to 1000) and `voice` (the full voice description); both or neither. The model keeps
@@ -385,11 +399,12 @@ ending) is the same syntax without fraction or exponent, so it has no leading ze
 | `arp=up` `arp=down`                                                        | `arp`                                            |
 | `chordVel=0.5,0.62`                                                        | `chordVel`                                       |
 | `pedalAt=48:up,96:down`                                                    | `pedalAt` (ticks into the event : pedal, …)      |
-| `lyric=Twin-`, `lyric2=-kle_`, one per verse, in order                     | `lyric` (below)                                  |
+| `lyric[en]=Twin-`, `lyric[en]2=-kle_`, one per version and verse, in order | `lyric` (below)                                  |
 | `blend`                                                                    | `blend`                                          |
 
-A lyric is `lyric=` (verse 1) or `lyricN=` (verse N, 2 or more), then the syllable;
-verse 1 has the one spelling, so `lyric1=` (or `lyric02=`) is not a mark: a leading `-`
+A lyric is `lyric[ID]=` (verse 1 of version `ID`) or `lyric[ID]N=` (verse N, 2 or more),
+then the syllable; verse 1 has the one spelling, so `lyric[en]1=` (or `lyric[en]02=`) is not
+a mark, and neither is `lyric=` without a version: a leading `-`
 for `middle` and `end`, a trailing `-` for `begin` and `middle`, then `_` for `extend`
 (`Twin-` begin, `-kle-` middle, `-kle` end, `star` a whole word, `star_` a held word).
 
@@ -419,7 +434,7 @@ drums steps=0.9,0,0.4,0 pitch=42      ; pitch only when stored
 "C4+E4+G4/2;arp=up r/4 G3/4~"                a rolled chord, a rest, a tied G
 "D5/16;acciaccatura C5/4 r/2."               a grace note before C5
 "E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4"  a triplet; voice 2 under it
-"A4/2;lyric=Hal-;lyric2=Glo- A4/2;lyric=-le-;lyric2=-ry"   two verses
+"A4/2;lyric[en]=Hal-;lyric[en]2=Glo- A4/2;lyric[en]=-le-;lyric[en]2=-ry"   two verses
 "r/1;words={Allegro, ma non troppo}"         a tempo word on a whole rest
 ```
 
@@ -430,8 +445,8 @@ strings round-trip every role and silent`, `text with spaces, braces and backsla
 braced and escaped`, `a grammar error names the bar string and the token`, `pitches are
 spelled in the bar's key and any spelling reads`, `a JSON score of the old layout is
 refused`, `the spec's envelope example is exactly what the writer writes`, `numbers are
-JSON numbers and other number text is refused`, `a lyric of verse 1 is lyric=, and lyric1=
-is refused`, `a tie on a rest is refused`;
+JSON numbers and other number text is refused`, `a lyric of verse 1 is lyric[en]=, and
+lyric[en]1= and lyric= are refused`, `a tie on a rest is refused`;
 (`packages/music-library/tests/compact-format.test.ts`): `every library piece and fixture
 reads back deep-equal from its own text`.
 
@@ -461,7 +476,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | notes      | `setBarNotes`, `setNote`, `insertNote`, `deleteNote`, `transpose`, `moveNotes`, `addTuplet`, `removeTuplet`, `insertGrace`, `deleteVoice`                                |
 | expression | `setExpression` (dynamic, hairpin, pedal, articulations of an event)                                                                                                     |
-| lyrics     | `setLyric`, `setLyrics`                                                                                                                                                  |
+| lyrics     | `setLyric`, `setLyrics`, `addLyricVersion`, `renameLyricVersion`, `deleteLyricVersion`, `selectLyricVersion`                                                             |
 | clipboard  | `paste`, `deleteNotes`, `clearBars`                                                                                                                                      |
 | harmony    | `setChord` (validated with tonal, root and slash bass written in upper case: "am" is stored as "Am"; `null` removes), `harmonize`                                        |
 | structure  | `setBar` (key, time, tempo, ramp, repeats, ending), `addBar`, `deleteBar`, `duplicateBar`, `addSection`, `renameSection`, `deleteSection`, `duplicateSection`, `setForm` |
@@ -469,9 +484,16 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | sound      | `setTrackInstrument`, `setTrackMix`, `setSectionMix`, `setTrackPattern`, `setMaster`                                                                                     |
 | song       | `setGlobal` (bpm, key, time signature), `setMeta`, `transposePiece`                                                                                                      |
 
-- `setMeta {lyricLines}` (owner decision, 2026-12-01): sets the song's lyric lines'
-  languages and translations (File format › Lyric lines), checked as the reader checks
-  them; `null` removes them.
+- Lyric versions (owner decision, 2026-12-03; File format › Lyric versions):
+  `addLyricVersion {lang, name?, id?, copyFrom?}` adds a version (its id `id`, else its
+  language in lower case, `de`, then `de-2` … when taken), copying every syllable of
+  `copyFrom` when given; the song's first version becomes its default. `renameLyricVersion
+{version, name?, lang?}` changes a version's label (`name: null` removes it) or language.
+  `deleteLyricVersion {version}` removes a version and all its syllables; when it was the
+  default, the first one left becomes the default, and the song without versions has no
+  `lyrics`. `selectLyricVersion {version}` makes a version the default: the one the score
+  shows and exports write. Each is checked as the reader checks `lyrics`; the id never
+  changes.
 - `setMaster {keepSounds}` (owner decision, 2026-11-30; music.md, Instrument sounds as
   data): `true` gives every track whose preset this version has, and that keeps no voice
   yet, its preset's resolved voice and `engine`; `false` removes every track's kept voice.
@@ -493,8 +515,8 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
   `setBarNotes` → read gives the same text and the same events. For example
   `"C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1)"`, `"D5/16;acciaccatura C5/4 r/2."`,
   `"E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4"`. Pitches are note names only (any
-  spelling reads); a lyric's hyphens are written as the file writes them (`lyric=Twin-`,
-  `lyric=-kle`). Spaces between events may be repeated.
+  spelling reads); a lyric's hyphens are written as the file writes them (`lyric[en]=Twin-`,
+  `lyric[en]=-kle`), and its version must be one of the song's. Spaces between events may be repeated.
   Without `voice`, a bar's text replaces every voice of the track in that bar (events
   after `v2:`… go to their voice, as read prints them); with `voice`, only that voice is
   replaced and the text has no `v2:` segment (one is refused). Each voice must fit its
@@ -601,16 +623,26 @@ ticks?}` is the drag of selected notes: `steps` moves each note diatonically in 
   is what the editor previews while dragging. A ref's `pitch` moves only that pitch of
   the chord (owner, 2026-10-25): its tie entry and velocity go with it, the other
   pitches stay, and a move onto another pitch of the same chord is refused.
-- `setLyric {section, bar, note, track?, voice?, verse?, text, syllabic?, extend?}` sets
-  one note's syllable of a verse (default 1; `text: null` removes it; `syllabic`
-  `single` is stored as no `syllabic`). `setLyrics {section, bar, note?, track?, voice?,
-verse?, text}` writes a phrase from text over successive notes of the voice from
+- `setLyric {section, bar, note, track?, voice?, version?, verse?, text, syllabic?, extend?}`
+  sets one note's syllable of a verse (default 1) of a lyric version (default the song's
+  default version; a song without versions refuses it: `addLyricVersion` first; `text:
+null` removes it; `syllabic` `single` is stored as no `syllabic`). `setLyrics {section,
+bar, note?, track?, voice?, version?, verse?, text}` writes a phrase from text over successive notes of the voice from
   `note` (default 1), across bars: spaces end words, hyphens split syllables
   (`Twin-kle`), and each `_` (alone or ending a syllable, `star__`) holds the syllable
   before it over one more note, setting its `extend`. Rests, grace notes and notes that
   continue a tie get no syllable; the syllables of the verse already on the written
   notes are replaced, others are kept. More syllables than notes left in the section is
-  rejected. `splitLyrics(text)` is the pure split.
+  rejected. `splitLyrics(text)` is the pure split. Pasting notes keeps the syllables of
+  the versions the song has; a syllable of another version (copied from another song or
+  application), or of none (a `paste` clip's lyric may leave out `version`), goes to the song's default version when the note has none of that verse
+  there, and is dropped otherwise or in a song without versions. Tests
+  (`packages/music-core/tests/lyric-versions.test.ts`): `setLyric and setLyrics write into
+the default version or the one named`, `pasted syllables of another song's version or of
+none go to the default version`, `a song without versions refuses setLyrics`,
+  `addLyricVersion names the version after its language and copies another`, `deleting the
+default version moves the default and the last one removes lyrics`, `renameLyricVersion and
+selectLyricVersion are checked as the file is`.
 - `harmonize {section, bar?, toBar?, track?, voice?}` replaces the chord symbols of the
   bars (default the whole section) with the harmonizer's suggestions (Harmonizer).
 - `transposePiece {semitones}` (−24 to 24) transposes the whole piece chromatically: every

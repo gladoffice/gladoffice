@@ -29,10 +29,11 @@ import {
   type TimeSig,
   type VoiceNo,
 } from './model'
-import { durationSchema, noteEventSchema } from './file'
+import { durationSchema, lyricSchema, noteEventSchema } from './file'
 import { parsePitchName } from './theory'
 import { takeTicks } from './voice-edit'
-import { PRESET_NAMES, barTicks } from './model'
+import { MAX_LYRIC_VERSIONS, declareLyricVersions } from './lyric-versions'
+import { LYRIC_VERSES, PRESET_NAMES, barTicks } from './model'
 
 export const CLIP_FORMAT = 'gladmusic-clip'
 export const CLIP_VERSION = 1
@@ -164,6 +165,18 @@ export const pasteClipSchema = clipOf(
     pitch: pitchInput.nullable(),
     chord: z.array(pitchInput).min(1).max(15).optional(),
     dur: durationInput,
+    // a pasted syllable without a version goes to the song's default (fitPastedLyrics)
+    lyric: z
+      .array(
+        lyricSchema.extend({
+          version: lyricSchema.shape.version
+            .optional()
+            .describe("the lyric version (default: the song's default version)"),
+        }),
+      )
+      .min(1)
+      .max(LYRIC_VERSES * MAX_LYRIC_VERSIONS)
+      .optional(),
   }),
 )
 
@@ -332,6 +345,7 @@ export function clipScore(
       key = b.key
       sig = b.timeSig
     }
+    declareLyricVersions(doc)
     return doc
   }
   doc.tracks = [track('Clip', 'piano', 0)]
@@ -343,6 +357,7 @@ export function clipScore(
     section.bars.push({ notes: { t1: [...chunk, ...rests(length - voiceTicks(chunk))] } })
     rest = next
   }
+  declareLyricVersions(doc)
   return doc
 }
 

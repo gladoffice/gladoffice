@@ -578,7 +578,7 @@ describe('classical pieces', () => {
     expect(melody.map((e) => durationTicks(e.dur) / 24).join(' ')).toBe(
       '1 1 2 2 2 4 1 1 2 2 2 4 1 1 2 2 2 2 2 1 1 2 2 2 4',
     )
-    const words = melody.map((e) => e.lyric?.[0]?.text ?? '').join(' ')
+    const words = melody.map((e) => e.lyric?.find((l) => l.version === 'en')?.text ?? '').join(' ')
     expect(words).toBe(
       'Hap py birth day to you Hap py birth day to you Hap py birth day dear friend  Hap py birth day to you',
     )
