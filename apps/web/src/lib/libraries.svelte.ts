@@ -14,6 +14,7 @@ import {
   tileKind,
 } from '../file-kind'
 import {
+  canInsertLibrary,
   libraryAddress,
   parseLibraryAddress,
   switchedView,
@@ -23,10 +24,12 @@ import {
   type LibraryView,
   type OverlayLibrary,
 } from '../libraries'
+import { t } from '../i18n/runtime.svelte'
 import { hashOverlay } from './hash-overlay'
 import { openMusicLibrary } from './music-library.svelte'
+import { notify } from './notices.svelte'
 import { ui } from './ui.svelte'
-import { activate, findTab } from './workspace.svelte'
+import { activate, findTab, type Tab } from './workspace.svelte'
 
 /**
  * the picture, SVG asset or sound library's view while it shows, and the origin it was
@@ -37,7 +40,31 @@ export const libraries = $state<{ view: LibraryView | undefined; opener: Library
   opener: {},
 })
 
-const parse = (hash: string) => parseLibraryAddress(hash, (id) => !!findTab(id))
+/**
+ * A tab takes `library`'s items now (3, 5): its kind inserts them, its editor is up to receive
+ * them, and it is not read-only (a file edited in another window, a git Preview).
+ */
+export function receives(library: OverlayLibrary, tab: Tab | undefined): tab is Tab {
+  return (
+    !!tab &&
+    canInsertLibrary(library, tab.kind) &&
+    tab.mounted &&
+    !tab.openElsewhere &&
+    !tab.readOnly
+  )
+}
+
+/** `receives` by tab id */
+export const takes = (tabId: string, library: OverlayLibrary): boolean =>
+  receives(library, findTab(tabId))
+
+const parse = (hash: string) =>
+  parseLibraryAddress(hash, (id, insertOf) =>
+    insertOf ? receives(insertOf, findTab(id)) : !!findTab(id),
+  )
+
+/** an address or a control named an insert target that cannot take the items: New file */
+const insertRefused = () => notify(() => t('libraryInsertUnavailable'))
 const onLibrary = () => parseLibraryAddress(location.hash) !== undefined
 const address = hashOverlay((hash) => parseLibraryAddress(hash) !== undefined)
 
@@ -61,6 +88,10 @@ export function openLibrary(library: LibraryId, origin: LibraryOrigin = {}): voi
   const tabId = origin.new ?? origin.insert
   if (library === 'music') return openMusicLibrary(tabId ? { from: tabId } : {})
   if (library === 'templates') return openTemplates(origin)
+  if (origin.insert && !receives(library, findTab(origin.insert))) {
+    insertRefused()
+    origin = {}
+  }
   const view: LibraryView = { library, ...origin }
   show(view)
   libraries.opener = origin
@@ -92,7 +123,7 @@ export function libraryModeChanged(target: string | undefined): void {
 export function librarySwitched(to: OverlayLibrary): void {
   const view = libraries.view
   if (!view || view.library === to) return
-  show(switchedView(view, to, (id) => findTab(id)?.kind))
+  show(switchedView(view, to, takes))
 }
 
 /**
@@ -147,10 +178,9 @@ export function libraryClosed(): void {
 export function libraryChosen(insertedInto?: string): void {
   end()
   if (!insertedInto) return address.replaced()
-  address.closed()
-  // opened by its address over another view: the tab's address in its place
-  if (!onLibrary() && location.hash !== `#/${insertedInto}`)
-    history.replaceState(null, '', `#/${insertedInto}`)
+  // Back to the opener when it is the target; another tab's address in its place otherwise
+  // (Home's count, then Insert into a design: the design shows, never Home again)
+  address.closedOn(`#/${insertedInto}`)
 }
 
 /**
@@ -188,6 +218,9 @@ export function followLibraryRoute(hash: string, under = '#/home'): boolean {
     address.left()
     return false
   }
+  // an open tab named to insert into that cannot take the items (a Sheets tab, a locked one)
+  const named = /[?&]insert=([^&]+)/.exec(hash)?.[1]
+  if (!view.insert && named && findTab(decodeURIComponent(named))) insertRefused()
   const previous = libraries.view
   if (previous?.insert && previous.insert !== view.insert) deliverInsert(previous.insert, null)
   libraries.view = view

@@ -14,13 +14,7 @@
   import GalleryFilterSelect from '@gladoffice/ui/svelte/GalleryFilterSelect.svelte'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { FEATURE_SVG } from '@gladoffice/platform/features'
-  import {
-    canInsertLibrary,
-    libraryAddress,
-    SWITCH_LIBRARIES,
-    switchedView,
-    type OverlayLibrary,
-  } from '../libraries'
+  import { libraryAddress, SWITCH_LIBRARIES, switchedView, type OverlayLibrary } from '../libraries'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { chooseLibraryItem, type LibraryChoice } from '../lib/library-choose'
   import {
@@ -30,13 +24,13 @@
     libraryModeChanged,
     librarySwitched,
     libraryViewChanged,
+    receives,
+    takes,
   } from '../lib/libraries.svelte'
   import { notify } from '../lib/notices.svelte'
   import { theme } from '../lib/theme.svelte'
-  import { createTab, findTab, workspace } from '../lib/workspace.svelte'
+  import { createTab, workspace } from '../lib/workspace.svelte'
 
-  /** an open tab's kind, for the switch's insert target */
-  const kindOf = (id: string) => findTab(id)?.kind
   const switchNames: Partial<Record<OverlayLibrary, () => string>> = {
     pictures: () => t('librarySwitchPictures'),
     'svg-assets': () => t('librarySwitchSvg'),
@@ -134,7 +128,8 @@
     if (busy || !view) return
     busy = key
     try {
-      await chooseLibraryItem(choice, view, libraryChosen)
+      // a library closed while the item loaded never reuses a tab (library-choose.ts)
+      await chooseLibraryItem(choice, view, libraryChosen, undefined, () => !!libraries.view)
     } catch {
       notify(() => t('libraryItemFailed', { name: choice.name }), true)
     } finally {
@@ -158,7 +153,7 @@
       ? [
           { value: '', label: t('libraryModeNew') },
           ...workspace.tabs
-            .filter((tab) => canInsertLibrary(view.library, tab.kind))
+            .filter((tab) => receives(view.library, tab))
             .map((tab) => ({ value: tab.id, label: t('libraryModeInsert', { name: tab.title }) })),
         ]
       : [],
@@ -195,7 +190,7 @@
       <span class="library-switch" role="group" aria-label={t('librarySwitch')} data-library-switch>
         {#each SWITCH_LIBRARIES as other (other)}
           <a
-            href={libraryAddress(switchedView(view, other, kindOf))}
+            href={libraryAddress(switchedView(view, other, takes))}
             aria-current={view.library === other ? 'page' : undefined}
             data-library-switch-to={other}
             onclick={(event) => {

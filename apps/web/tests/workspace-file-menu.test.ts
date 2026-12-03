@@ -328,7 +328,9 @@ it("a blank tab's own Open puts the file in its place, no extra tab left behind"
   const blank = workspace.createTab('image')
   expect(blank.untouched).toBe(true)
   const context = await mount(blank)
+  workspace.activate(blank.id)
   f.files.open.mockResolvedValueOnce([photo])
+  const push = vi.spyOn(history, 'pushState')
   context.request!('open-here')
   await vi.waitFor(() =>
     expect(workspace.workspace.tabs.map((tab) => tab.file?.name)).toEqual([
@@ -338,6 +340,12 @@ it("a blank tab's own Open puts the file in its place, no extra tab left behind"
   )
   expect(blank.closed).toBe(true)
   expect(workspace.workspace.tabs[0]).toBe(other)
+  // the picture's address takes the blank tab's history entry: Back never shows a closed tab
+  const opened = workspace.workspace.tabs[1]!
+  expect(workspace.workspace.active).toBe(opened.id)
+  expect(location.hash).toBe(`#/${opened.id}`)
+  expect(push).not.toHaveBeenCalled()
+  push.mockRestore()
   // a tab that was edited meanwhile is kept: the file opens beside it
   const used = workspace.createTab('image')
   used.untouched = false

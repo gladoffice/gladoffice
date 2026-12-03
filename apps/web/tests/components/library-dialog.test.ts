@@ -21,12 +21,14 @@ const calls = vi.hoisted(() => ({
   opened: [] as { name: string; kind: string }[],
   fail: false,
   notices: [] as boolean[],
-  /** the open tabs: an SVG drawing, a document and a design */
+  /** the open tabs: an SVG drawing, a sheet, a design and a drawing locked by another window */
   tabs: [] as {
     id: string
     kind: string
     title: string
     untouched: boolean
+    mounted: boolean
+    openElsewhere?: boolean
     send(m: unknown): void
   }[],
 }))
@@ -64,16 +66,40 @@ vi.mock('../../src/lib/notices.svelte', () => ({
 }))
 
 import LibraryDialog from '../../src/components/LibraryDialog.svelte'
-import { libraries, openLibrary } from '../../src/lib/libraries.svelte'
+import { followLibraryRoute, libraries, openLibrary } from '../../src/lib/libraries.svelte'
 
 beforeEach(() => {
   calls.opened = []
   calls.fail = false
   calls.notices = []
   calls.tabs = [
-    { id: 'drawing', kind: 'svg', title: 'Logo', untouched: false, send: vi.fn() },
-    { id: 'notes', kind: 'sheets', title: 'Notes', untouched: false, send: vi.fn() },
-    { id: 'poster', kind: 'design', title: 'Poster', untouched: false, send: vi.fn() },
+    { id: 'drawing', kind: 'svg', title: 'Logo', untouched: false, mounted: true, send: vi.fn() },
+    { id: 'notes', kind: 'sheets', title: 'Notes', untouched: false, mounted: true, send: vi.fn() },
+    {
+      id: 'poster',
+      kind: 'design',
+      title: 'Poster',
+      untouched: false,
+      mounted: true,
+      send: vi.fn(),
+    },
+    {
+      id: 'locked',
+      kind: 'svg',
+      title: 'Elsewhere',
+      untouched: false,
+      mounted: true,
+      openElsewhere: true,
+      send: vi.fn(),
+    },
+    {
+      id: 'loading',
+      kind: 'design',
+      title: 'Loading',
+      untouched: true,
+      mounted: false,
+      send: vi.fn(),
+    },
   ]
   history.replaceState(null, '', '#/home')
   // jsdom has no modal dialogs: open and close as a browser does
@@ -159,7 +185,8 @@ it('the mode dropdown lists New file and the tabs that can insert', async () => 
   const { dialog } = await open()
   const select = modeSelect(dialog)
   expect(select.getAttribute('aria-label')).toBe('When you choose an item')
-  // from Home: New file; the SVG drawing and the design insert SVG assets, the sheet does not
+  // from Home: New file; the SVG drawing and the design insert SVG assets; the sheet, the
+  // drawing another window edits and the design still loading do not (libraries.md, 3)
   expect(select.value).toBe('')
   expect([...select.options].map((o) => [o.value, o.text])).toEqual([
     ['', 'New file'],
@@ -193,6 +220,18 @@ it('changing the mode replaces the address and the item goes to the chosen tab',
     }),
   )
   expect(calls.opened).toEqual([])
+  // opened over Home, it closes on the design, never Back to Home
+  await vi.waitFor(() => expect(location.hash).toBe('#/poster'))
+  expect(history.back).not.toHaveBeenCalled()
+})
+
+it('an address naming a tab that cannot take the items opens in New file with a notice', async () => {
+  libraries.view = undefined
+  history.replaceState(null, '', '#/svg-assets?insert=locked')
+  expect(followLibraryRoute(location.hash)).toBe(true)
+  expect(libraries.view).toEqual({ library: 'svg-assets' })
+  expect(location.hash).toBe('#/svg-assets')
+  expect(calls.notices).toEqual([false])
 })
 
 it('a library opened to insert starts on that tab and New file keeps the tab', async () => {

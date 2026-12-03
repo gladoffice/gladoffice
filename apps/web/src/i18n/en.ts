@@ -725,6 +725,8 @@ export const en = {
   librarySwitch: 'Library',
   librarySwitchPictures: 'Pictures',
   librarySwitchSvg: 'SVG',
+  // an insert target that cannot take the items now (docs/spec/libraries.md, 1)
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Version history',
   versionHistoryMenu: 'Version history…',

@@ -28,19 +28,18 @@ export const SWITCH_LIBRARIES: readonly OverlayLibrary[] = ['pictures', 'svg-ass
 /**
  * The other library of the switch, as `view` is (3): the search words and the mode stay;
  * the category and the type are the library's own and go, and so does the background
- * (pictures only). An insert target of a kind that cannot take the other library's items
- * becomes New file from that tab. `kindOf` gives an open tab's kind.
+ * (pictures only). An insert target that cannot take the other library's items (`takes`)
+ * becomes New file from that tab.
  */
 export function switchedView(
   view: LibraryView,
   to: OverlayLibrary,
-  kindOf: (tabId: string) => string | undefined,
+  takes: (tabId: string, library: OverlayLibrary) => boolean,
 ): LibraryView {
   const query = view.query ? { query: view.query } : {}
   const insert = view.insert
   if (insert) {
-    const kind = kindOf(insert)
-    if (kind && canInsertLibrary(to, kind)) return { library: to, ...query, insert }
+    if (takes(insert, to)) return { library: to, ...query, insert }
     return { library: to, ...query, new: insert }
   }
   return { library: to, ...query, ...(view.new ? { new: view.new } : {}) }
@@ -75,7 +74,10 @@ export function withMode(
     return {
       ...rest,
       insert: target,
-      ...(target === opener.insert && opener.into ? { into: opener.into } : {}),
+      // the background is the pictures' only (a switch may have left them)
+      ...(target === opener.insert && opener.into && view.library === 'pictures'
+        ? { into: opener.into }
+        : {}),
     }
   const tab = opener.new ?? opener.insert
   return tab ? { ...rest, new: tab } : rest
@@ -113,13 +115,29 @@ const ORIGIN_PARAMS = ['new', 'from', 'insert', 'into']
  * `new` (or the former `from`), `insert` and `into` read from an address's parameters; a tab
  * `isOpen` does not know is dropped, and `into` only goes with `insert`.
  */
-function readOrigin(params: URLSearchParams, isOpen: (tabId: string) => boolean): LibraryOrigin {
+function readOrigin(
+  params: URLSearchParams,
+  isOpen: TabCheck,
+  library?: OverlayLibrary,
+): LibraryOrigin {
   const insert = params.get('insert')
-  if (insert && isOpen(insert))
-    return { insert, ...(params.get('into') === 'background' ? { into: 'background' } : {}) }
+  // an insert target must take this library's items now (3); else New file
+  if (insert && isOpen(insert, library))
+    return {
+      insert,
+      ...(params.get('into') === 'background' && library !== 'svg-assets' && library !== 'sounds'
+        ? { into: 'background' }
+        : {}),
+    }
   const tab = params.get('new') ?? params.get('from')
   return tab && isOpen(tab) ? { new: tab } : {}
 }
+
+/**
+ * Whether a tab is open; with `insertOf`, whether it takes that library's items now (its kind,
+ * its editor up, not read-only: libraries.md, 3)
+ */
+type TabCheck = (tabId: string, insertOf?: OverlayLibrary) => boolean
 
 /** Add an origin's parameters, in their order (`new`, or `insert` then `into`). */
 function addOrigin(params: URLSearchParams, origin: LibraryOrigin): void {
@@ -135,7 +153,7 @@ function addOrigin(params: URLSearchParams, origin: LibraryOrigin): void {
  */
 export function parseLibraryAddress(
   hash: string,
-  isOpen: (tabId: string) => boolean = () => false,
+  isOpen: TabCheck = () => false,
   withSvg = FEATURE_SVG,
 ): LibraryView | undefined {
   const match = OVERLAY_ADDRESS.exec(hash)
@@ -152,7 +170,7 @@ export function parseLibraryAddress(
     ...(category && ID.test(category) ? { category } : {}),
     ...(query && query.length <= MAX_QUERY ? { query } : {}),
     ...(isType(type) ? { type } : {}),
-    ...readOrigin(params, isOpen),
+    ...readOrigin(params, isOpen, library),
   }
 }
 

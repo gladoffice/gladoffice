@@ -23,6 +23,8 @@ interface FakeTab {
   docKind?: string
   title: string
   untouched: boolean
+  /** read-only (another window edits its file) or not mounted: takes no item */
+  locked?: boolean
 }
 
 function setup(tabs: FakeTab[]) {
@@ -30,11 +32,15 @@ function setup(tabs: FakeTab[]) {
   const sent: [string, LibraryInsertItem][] = []
   const host: ChooseHost = {
     findTab: (id) => strip.find((tab) => tab.id === id),
+    receives: (tab) => !(tab as unknown as { locked?: boolean }).locked,
     insert: (tab, item) => void sent.push([tab.id, item]),
+    // as replaceTab: only a tab that is still blank gives way
     async replace(old, next) {
+      if (!old.untouched) return false
       const index = strip.indexOf(old)
       strip.splice(strip.indexOf(next), 1)
       strip.splice(index, 1, next)
+      return true
     },
     activate: vi.fn(),
   }
@@ -99,6 +105,44 @@ it('an item opens beside a document with content without asking', async () => {
   // the document is left as it is; nothing to answer
   expect(ids()).toEqual(['img', 'new-1'])
   expect(close).toHaveBeenCalledOnce()
+})
+
+it('an empty tab edited while the item loaded is kept, the item opens beside it', async () => {
+  const tab = { ...blankImage }
+  const { host, close, choice, ids } = setup([tab])
+  const picture = choice('image')
+  const load = picture.load
+  // the user draws while the picture downloads
+  picture.load = async () => {
+    const make = await load()
+    ;(host.findTab('img') as unknown as FakeTab).untouched = false
+    return make
+  }
+  expect(await chooseLibraryItem(picture, { new: 'img' }, close, host)).toBe('new')
+  expect(ids()).toEqual(['img', 'new-1'])
+})
+
+it('an item ready after its library closed never takes the empty tab', async () => {
+  const { host, close, choice, ids } = setup([{ ...blankImage }])
+  // Escape while it loaded: the item opens beside the empty tab, which stays
+  expect(await chooseLibraryItem(choice('image'), { new: 'img' }, close, host, () => false)).toBe(
+    'new',
+  )
+  expect(ids()).toEqual(['img', 'new-1'])
+})
+
+it('a target that cannot take items gets nothing; the item opens as a new document', async () => {
+  const locked: FakeTab = {
+    id: 'poster',
+    kind: 'design',
+    title: 'Poster',
+    untouched: false,
+    locked: true,
+  }
+  const { host, close, choice, ids, sent } = setup([locked])
+  expect(await chooseLibraryItem(choice('audio'), { insert: 'poster' }, close, host)).toBe('new')
+  expect(sent).toEqual([])
+  expect(ids()).toEqual(['poster', 'new-1'])
 })
 
 it('insert mode sends the item to its tab and closes the library', async () => {

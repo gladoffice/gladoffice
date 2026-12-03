@@ -11,6 +11,7 @@ import {
   withMode,
   withOrigin,
   type LibraryView,
+  type OverlayLibrary,
 } from '../src/libraries'
 import { libraryLinkAddress } from '../src/new-links'
 
@@ -152,11 +153,33 @@ it('a mode change replaces the origin', () => {
     ...view,
     new: 'tab-1',
   })
+  // the background is the pictures' only: after the switch to SVG it does not come back
+  const svg: LibraryView = { library: 'svg-assets', query: 'fox' }
+  expect(withMode({ ...svg, new: 'tab-1' }, 'tab-1', opener)).toEqual({ ...svg, insert: 'tab-1' })
+})
+
+it('an insert target that cannot take the items now falls back to New file', () => {
+  // a locked tab, one whose editor is not up yet, another kind (libraries.md, 3)
+  const takes = (id: string, insertOf?: string) => (insertOf ? id === 'tab-2' : open(id))
+  expect(parseLibraryAddress('#/pictures?insert=tab-1', takes, true)).toEqual({
+    library: 'pictures',
+  })
+  expect(parseLibraryAddress('#/pictures?insert=tab-2&into=background', takes, true)).toEqual({
+    library: 'pictures',
+    insert: 'tab-2',
+    into: 'background',
+  })
+  // `into` stays the pictures'
+  expect(parseLibraryAddress('#/svg-assets?insert=tab-2&into=background', takes, true)).toEqual({
+    library: 'svg-assets',
+    insert: 'tab-2',
+  })
 })
 
 it('the library switch keeps the search words and the mode', () => {
   const kinds: Record<string, string> = { poster: 'design', photo: 'image', drawing: 'svg' }
-  const kindOf = (id: string) => kinds[id]
+  const kindOf = (id: string, library: OverlayLibrary) =>
+    !!kinds[id] && canInsertLibrary(library, kinds[id]!)
   // the search and the insert target stay; the category and the type are the library's own
   expect(
     switchedView(

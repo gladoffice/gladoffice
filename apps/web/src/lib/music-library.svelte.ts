@@ -72,6 +72,8 @@ export function followMusicLibraryRoute(hash: string, under = '#/home'): boolean
     const own = splitOrigin(params, (id) => !!findTab(id))
     musicLibrary.params = own.params
     musicLibrary.from = own.origin.new ?? ''
+    // the former `from=` is rewritten to `new=` at once (libraries.md, 1)
+    if (/[?&]from=/.test(hash)) history.replaceState(history.state, '', libraryAddress())
     if (!musicLibrary.open) address.followed(under)
     musicLibrary.open = true
     return true

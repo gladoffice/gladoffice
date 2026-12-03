@@ -171,8 +171,13 @@ export async function openFiles(
   try {
     const files = await platform.files.open({ accept, multiple: true })
     for (const [index, file] of files.entries()) {
-      const tab = await openFile(file)
-      if (index === 0 && tab && into?.untouched && !into.closed) await replaceTab(into, tab)
+      // the first file takes a still-blank tab's place and its history entry (no Back to it)
+      const here = index === 0 && into?.untouched && !into.dirty && !into.closed ? into : undefined
+      const tab = await openFile(file, here ? { background: true } : {})
+      if (!here || !tab) continue
+      if (tab !== here && (await replaceTab(here, tab)))
+        history.replaceState(null, '', `#/${tab.id}`)
+      else activate(tab.id)
     }
     await refreshRecent()
   } catch (error) {

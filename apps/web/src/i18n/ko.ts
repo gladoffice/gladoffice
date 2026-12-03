@@ -696,6 +696,7 @@ export default {
   librarySwitch: 'Library',
   librarySwitchPictures: 'Pictures',
   librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: '버전 기록',
   versionHistoryMenu: '버전 기록…',

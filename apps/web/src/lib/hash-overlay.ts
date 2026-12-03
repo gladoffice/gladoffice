@@ -37,6 +37,18 @@ export function hashOverlay(isOwn: (hash: string) => boolean) {
       if (isOwn(location.hash)) history.replaceState(null, '', returnTo)
       ownEntry = false
     },
+    /**
+     * It closed on `address`: Back when that is the address it was opened over, else its
+     * entry becomes `address` (a library item inserted into another tab than its opener's).
+     */
+    closedOn(address: string): void {
+      if (isOwn(location.hash) && address !== returnTo) {
+        history.replaceState(null, '', address)
+        ownEntry = false
+        return
+      }
+      this.closed()
+    },
     /** Another address took its place (Back, Forward): nothing to restore. */
     left(): void {
       ownEntry = false

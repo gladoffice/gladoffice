@@ -39,10 +39,15 @@ export interface LibraryChoice {
 /** The workspace's side of the rule (tests give their own). */
 export interface ChooseHost {
   findTab(id: string): Tab | undefined
+  /** the tab can take an item now: its editor is up and it is not read-only (3) */
+  receives(tab: Tab): boolean
   /** hand the item to the tab's editor (`library-insert`) */
   insert(tab: Tab, item: LibraryInsertItem): void
-  /** `next` takes `old`'s place in the strip; `old` closes without asking about its changes */
-  replace(old: Tab, next: Tab): Promise<void>
+  /**
+   * `next` takes `old`'s place in the strip while `old` is still blank (false, and both stay,
+   * once it was edited or closed): it never discards an edit
+   */
+  replace(old: Tab, next: Tab): Promise<boolean>
   activate(id: string): void
 }
 
@@ -50,6 +55,7 @@ type ChooseOutcome = 'inserted' | 'new' | 'applied'
 
 const workspaceHost: ChooseHost = {
   findTab,
+  receives: (tab) => tab.mounted && !tab.openElsewhere && !tab.readOnly,
   // an editor waiting for the item as a promise (pickSvgAsset) takes it there
   insert: (tab, item) =>
     void (deliverInsert(tab.id, item) || tab.send({ type: 'library-insert', item })),
@@ -61,16 +67,20 @@ const workspaceHost: ChooseHost = {
 /**
  * Choose `choice` in a library whose mode is `origin`. `close` closes the library: back to
  * the tab an item was inserted into (its id), else its history entry giving way to the new
- * tab's.
+ * tab's. `stillChosen` says whether the library still shows once the item is fetched: a
+ * library closed meanwhile never reuses a tab (the item opens beside it).
  */
 export async function chooseLibraryItem(
   choice: LibraryChoice,
   origin: LibraryOrigin,
   close: (insertedInto?: string) => void,
   host: ChooseHost = workspaceHost,
+  stillChosen: () => boolean = () => true,
 ): Promise<ChooseOutcome> {
   const ownEditor = (tab: Tab) => tileKind(tab.kind, tab.docKind) === choice.editor
-  const target = origin.insert ? host.findTab(origin.insert) : undefined
+  const named = origin.insert ? host.findTab(origin.insert) : undefined
+  // a target that cannot take it now (locked, not mounted) gets nothing: a new file instead
+  const target = named && host.receives(named) ? named : undefined
   if (target && choice.insert && (!choice.ownEditorOnly || ownEditor(target))) {
     const item = await choice.insert()
     host.insert(target, item)
@@ -82,9 +92,10 @@ export async function chooseLibraryItem(
   const from = origin.new ? host.findTab(origin.new) : undefined
   const blank = from && ownEditor(from) && from.untouched ? from : undefined
   const make = await choice.load()
+  // decided now, not when chosen: the tab may have been edited or the library left meanwhile
+  const reuse = blank && stillChosen() && blank.untouched && !blank.dirty && !blank.closed
   close()
   const tab = make()
-  if (!blank || !tab || tab === blank) return 'new'
-  await host.replace(blank, tab)
-  return 'applied'
+  if (!reuse || !tab || tab === blank) return 'new'
+  return (await host.replace(blank, tab)) ? 'applied' : 'new'
 }

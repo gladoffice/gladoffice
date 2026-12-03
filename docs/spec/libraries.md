@@ -41,7 +41,8 @@ library view (music-library.md). Nothing is copied (`bun run check:duplicates`).
   (File › New from…; the tab is reused when it is empty, 3); `insert=<tabId>` is **Insert**
   into that tab (5), and with `insert`, `into=background` when the picture is for the page's
   background. These come after the library's own parameters, in this order. The former
-  `from=<tabId>` is read as `new=<tabId>` and the address rewritten. A `new` or `insert`
+  `from=<tabId>` is read as `new=<tabId>` and the address rewritten at once (the music
+  library's too). `into=background` belongs to the image library only. A `new` or `insert`
   naming a tab that is not open (a reloaded page, a shared link) is dropped, and the library
   behaves as opened from Home. The template gallery and the music library take the same
   `new` (they share the code that reads and writes it) but have no mode dropdown.
@@ -91,7 +92,11 @@ question with Overwrite current, New and Cancel is gone):
 3. **New file from an empty tab of the item's editor** (`new` names it, its document
    **empty**): the item is **applied**: it takes the document's place in that tab (the tab
    stays where it is, now the item's document, named after it and saved nowhere yet; its
-   first save asks where). A tab with content is left as it is (2).
+   first save asks where). A tab with content is left as it is (2). This is decided when the
+   item is ready, not when it is chosen (review, 2026-12-03): a tab edited (or closed) while
+   the item loaded, or a library closed meanwhile (Escape), keeps its document and the item
+   opens beside it; nothing is ever discarded (`replaceTab` refuses a tab that is no longer
+   blank).
 
 ### The library switch
 
@@ -119,7 +124,12 @@ gallery filter select (`GalleryFilterSelect`), named "When you choose an item"
   and PDF tabs; SVG assets into SVG Vector tabs and the same design, Docs and PDF tabs (with
   SVG on); sounds into Audio tabs and the same design tabs (`canInsertLibrary`,
   `apps/web/src/libraries.ts`, by the tab's kind: `image`, `svg`, `audio`, `design`,
-  `slides`, `docs`, `pdf`).
+  `slides`, `docs`, `pdf`). A tab is offered only while it can **receive** the item
+  (`receives`, `apps/web/src/lib/libraries.svelte.ts`): its editor is mounted and it is not
+  read-only (a file edited in another window, a git Preview). An address or a control that
+  names a tab that cannot receive (another kind, locked, still loading) opens in New file and
+  says so ("That tab cannot take items now, so a choice opens a new file."); a target that
+  stops receiving before the item is ready gets nothing and the item opens as a new file.
 - It shows the address's mode: Insert into the `insert` tab, else New file.
 - Each entry point preselects a mode; every one opens the same view (owner decisions,
   2026-12-03). Two rows of one editor that the dropdown makes alike (File › New from image
@@ -156,7 +166,9 @@ gallery filter select (`GalleryFilterSelect`), named "When you choose an item"
   has not reported a change since (`Tab.untouched`). An opened file, a template, a library
   item or a document that was ever changed is not empty, even after Undo.
 - After 2 or 3 the library closes, its history entry gives way to the tab's (as the music
-  library's Open), and the tab is shown. After 1 it closes back to the tab it inserted into.
+  library's Open), and the tab is shown. After 1 it closes on the tab it inserted into: Back
+  when that tab opened it, else its history entry becomes that tab's address (Home's count,
+  then Insert into a design: the design shows, never Home again).
 
 ## 4. The sound effects library
 
@@ -502,7 +514,12 @@ search and origin`, `the image library's address round-trips its type`, `the def
 and a tab that is not open are dropped`, `the old library new-links become the library
 addresses`, `the former from is read as new`, `the tabs that can insert a library's items`,
 `a mode change replaces the origin`, `the library switch keeps the search words and the
-mode`; (`apps/web/tests/library-choose.test.ts`) `an item from
+mode`, `an insert target that cannot take the items now falls back to New file`;
+(`apps/web/tests/library-choose.test.ts`) `an empty tab edited while the item loaded is
+kept, the item opens beside it`, `an item ready after its library closed never takes the
+empty tab`, `a target that cannot take items gets nothing; the item opens as a new
+document`; (`apps/web/tests/components/library-dialog.test.ts`) `an address naming a tab
+that cannot take the items opens in New file with a notice`; (`apps/web/tests/library-choose.test.ts`) `an item from
 Home opens as a new document`, `an item from another editor opens as a new document`, `an
 item from its own editor applies to an empty document in its tab`, `an item opens beside a
 document with content without asking`, `insert mode sends the item to its tab and closes the
