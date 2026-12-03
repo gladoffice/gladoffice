@@ -43,29 +43,37 @@ pub fn pick_folder() -> Result<Option<String>, String> {
     Err("The mobile app has no folder dialog.".into())
 }
 
-/// The entries of a folder inside a granted one: files and folders, by name.
+/// The entries of a folder inside a granted one, by name: files, folders and `other`. A package
+/// folder is listed with a `limit`; the folder picked for Save As, the user's own, without.
 #[tauri::command]
-pub fn list_dir(grants: State<'_, Grants>, path: String) -> Result<Vec<Entry>, String> {
+pub fn list_dir(grants: State<'_, Grants>, path: String, limit: Option<usize>) -> Result<Vec<Entry>, String> {
     grants.check_folder(&path)?;
-    // room for the dot-files a folder keeps beside a full package (`.git`, `.keep`)
-    entries_of(&path, crate::git_folder::MAX_ENTRIES + 64)
+    entries_of(&path, limit)
 }
 
-/// A folder's files and folders, refused past `limit` while it is read: a package holds at
-/// most that many, and a folder of millions is never collected (docs/spec/gladdoc.md).
-fn entries_of(path: &str, limit: usize) -> Result<Vec<Entry>, String> {
+/// A folder's entries, refused past `limit` while it is read: a package holds at most that
+/// many, and a folder of millions is never collected (docs/spec/gladdoc.md). Every entry
+/// counts and is listed: a link, a device or a name that is not UTF-8 is `other` (by its
+/// lossy name), which the package code never reads, writes or removes, so a folder that holds
+/// one is never taken for empty.
+fn entries_of(path: &str, limit: Option<usize>) -> Result<Vec<Entry>, String> {
     let read = std::fs::read_dir(path).map_err(|error| format!("Cannot list {path}: {error}"))?;
     let mut entries = Vec::new();
-    for entry in read.flatten() {
-        if entries.len() >= limit {
+    for entry in read {
+        if limit.is_some_and(|limit| entries.len() >= limit) {
             return Err(format!("{path} holds more entries than a document folder may."));
         }
-        let Ok(name) = entry.file_name().into_string() else { continue };
+        let entry = entry.map_err(|error| format!("Cannot list {path}: {error}"))?;
+        let (name, odd) = match entry.file_name().into_string() {
+            Ok(name) => (name, false),
+            Err(name) => (name.to_string_lossy().into_owned(), true),
+        };
         let (kind, size) = match entry.file_type() {
+            _ if odd => ("other", None),
             Ok(kind) if kind.is_dir() => ("directory", None),
             // the size lets the package reader refuse a file over its limits unread
             Ok(kind) if kind.is_file() => ("file", entry.metadata().ok().map(|meta| meta.len())),
-            _ => continue,
+            _ => ("other", None),
         };
         entries.push(Entry { name, kind, size });
     }
@@ -107,10 +115,31 @@ mod tests {
             std::fs::write(dir.join(name), b"x").unwrap();
         }
         let path = dir.to_string_lossy().into_owned();
-        let listed = entries_of(&path, 4).unwrap();
+        let listed = entries_of(&path, Some(4)).unwrap();
         assert_eq!(listed.len(), 4);
         assert!(listed.iter().any(|entry| entry.name == "a.gdt" && entry.size == Some(1)));
-        assert!(entries_of(&path, 3).is_err());
+        assert!(entries_of(&path, Some(3)).is_err());
+        // the folder picked for Save As is the user's: listed whole
+        assert_eq!(entries_of(&path, None).unwrap().len(), 4);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_or_a_name_that_is_not_utf8_is_listed_as_other() {
+        use std::os::unix::ffi::OsStrExt;
+        let dir = std::env::temp_dir().join(format!("gladoffice-list-other-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join(std::ffi::OsStr::from_bytes(b".k\xffep")), b"mine").unwrap();
+        std::os::unix::fs::symlink("/nowhere", dir.join(".link")).unwrap();
+        std::os::unix::fs::symlink("/nowhere", dir.join("cover.png")).unwrap();
+        let path = dir.to_string_lossy().into_owned();
+        let listed = entries_of(&path, None).unwrap();
+        assert_eq!(listed.len(), 3, "nothing is left out");
+        assert!(listed.iter().all(|entry| entry.kind == "other"));
+        // links count toward the limit too
+        assert!(entries_of(&path, Some(2)).is_err());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

@@ -33,8 +33,13 @@ export function pathDirectoryHandle(path: string, deps: TauriFolderDeps): PathDi
     name: path.split(/[\\/]/).pop() || path,
     path,
     async *values() {
-      yield* await invoke<{ name: string; kind: 'file' | 'directory' }[]>('list_dir', { path })
+      // what a File System Access handle lists: files and folders
+      const listed = await invoke<{ name: string; kind: string }[]>('list_dir', { path })
+      for (const entry of listed)
+        if (entry.kind === 'file' || entry.kind === 'directory')
+          yield { name: entry.name, kind: entry.kind }
     },
+    listUpTo: (limit) => invoke('list_dir', { path, limit }),
     async getFileHandle(name) {
       return deps.fileHandle(joinPath(path, name))
     },

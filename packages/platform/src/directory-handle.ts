@@ -23,6 +23,11 @@ export interface DirectoryHandleLike {
   }>
   getDirectoryHandle(name: string, options?: { create?: boolean }): Promise<DirectoryHandleLike>
   removeEntry(name: string, options?: { recursive?: boolean }): Promise<void>
+  /** the desktop app's listing: every entry (links and odd names as `other`), refused past
+   * `limit` while the folder is read */
+  listUpTo?(
+    limit?: number,
+  ): Promise<{ name: string; kind: 'file' | 'directory' | 'other'; size?: number }[]>
   isSameEntry?(other: unknown): Promise<boolean>
   queryPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
   requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>

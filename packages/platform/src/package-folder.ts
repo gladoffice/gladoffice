@@ -15,13 +15,24 @@ import { GLAD_MIMETYPE, GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE } from './zip-head'
 /** A package's entries by their `/` path, `mimetype` first. */
 export type PackageFiles = Map<string, Uint8Array>
 
+/**
+ * A folder's entry. `other` is one the package code never reads, writes or removes: a link,
+ * a device, or (desktop) a name that is not UTF-8, by its lossy name. `size`: a file's bytes,
+ * when the listing knows them without reading the file.
+ */
+export interface PackageEntry {
+  name: string
+  kind: 'file' | 'directory' | 'other'
+  size?: number
+}
+
 /** A folder, as small as reading and writing a package needs. */
 export interface PackageDirectory {
   readonly name: string
   /** the File System Access (or desktop) handle behind it, kept for the next save */
   readonly handle?: DirectoryHandleLike
-  /** `size`: a file's bytes, when the listing knows them without reading the file */
-  list(): Promise<{ name: string; kind: 'file' | 'directory'; size?: number }[]>
+  /** refused past `limit` entries while it is read: a package folder is listed with one */
+  list(limit?: number): Promise<PackageEntry[]>
   /** a file's bytes without reading them (a browser's `File` is read only when asked) */
   size?(name: string): Promise<number>
   read(name: string): Promise<Uint8Array>
@@ -38,9 +49,12 @@ export function fsaDirectory(handle: DirectoryHandleLike): PackageDirectory {
   return {
     name: handle.name,
     handle,
-    async list() {
-      const entries: { name: string; kind: 'file' | 'directory'; size?: number }[] = []
+    async list(limit) {
+      // the desktop app counts and refuses natively, its links and odd names listed as `other`
+      if (handle.listUpTo) return handle.listUpTo(limit)
+      const entries: PackageEntry[] = []
       for await (const entry of handle.values()) {
+        if (limit !== undefined && entries.length >= limit) throw tooLarge(handle.name)
         // the desktop app's listing gives each file's size; a browser's handle does not
         const { size } = entry as { size?: unknown }
         entries.push({
@@ -82,6 +96,8 @@ const STORED =
   /\.(?:png|jpe?g|gif|webp|avif|mp3|m4a|aac|ogg|opus|flac|weba|mp4|webm|mov|zip|woff2?)$/i
 /** the limits a package is read within (docs/spec/quality.md, Malformed files) */
 const LIMITS = { entry: 1024 ** 3, total: 2 * 1024 ** 3, count: 20_000 }
+/** a package folder's listing limit: room for the dot-files beside a full package */
+const LISTED = LIMITS.count + 64
 
 const tooLarge = (path: string) =>
   new PlatformError(
@@ -107,10 +123,12 @@ export async function readPackageFolder(dir: PackageDirectory): Promise<PackageF
   const fits = (size: number) =>
     size <= LIMITS.entry && total + size <= LIMITS.total && files.size < LIMITS.count
   const walk = async (folder: PackageDirectory, prefix: string) => {
-    for (const entry of await folder.list()) {
+    for (const entry of await folder.list(LISTED)) {
       if (isDotName(entry.name)) continue
       const path = prefix + entry.name
       if (++seen > LIMITS.count) throw tooLarge(path)
+      // a link or an odd name is no entry of the package: never followed or read
+      if (entry.kind === 'other') continue
       if (entry.kind === 'directory') {
         await walk(await folder.directory(entry.name), `${path}/`)
         continue
@@ -166,91 +184,181 @@ export function keepLineEnds(
 }
 
 /**
- * Write the entries into the folder: only those whose bytes differ from what is there; then
- * remove the files (and the folders left empty) that are not entries, never a dot-file or
- * dot-folder. Returns the paths written and removed, and every entry as the folder holds it
- * now (its kept line ends included: what a git folder commits).
+ * Write the entries into the folder (docs/spec/gladdoc.md, Package folders): plan, then write.
+ * The plan lists the folder once, checks the entries and the folder as it will be, and works
+ * out every write and removal; a save it refuses has written and removed nothing. Then only
+ * the entries whose bytes differ are written, the manifest last, and the files (and the
+ * folders left empty) that are not entries are removed, never a dot-entry, an `other`, or a
+ * folder that still holds one. Returns the paths written and removed, and every entry as the
+ * folder holds it now (its kept line ends included: what a git folder commits).
  */
 export async function writePackageFolder(
   dir: PackageDirectory,
   files: PackageFiles,
 ): Promise<{ written: string[]; removed: string[]; entries: PackageFiles }> {
-  // every name is checked before anything changes: one that leaves the folder, or names a
-  // dot-file the package code never writes (`.git/config`), is refused
-  for (const path of files.keys()) if (!safeEntry(path)) throw unsafe(path)
+  const plan = await planWrite(dir, files)
   const written: string[] = []
   const removed: string[] = []
-  const entries: PackageFiles = new Map()
-  const keep = new Set<string>()
-  for (const path of files.keys()) {
-    const parts = path.split('/')
-    for (let at = 1; at < parts.length; at++) keep.add(`${parts.slice(0, at).join('/')}/`)
+  const folders = new Map<string, PackageDirectory>([['', dir]])
+  const folderAt = async (prefix: string): Promise<PackageDirectory> => {
+    const known = folders.get(prefix)
+    if (known) return known
+    const parent = prefix.slice(0, prefix.lastIndexOf('/', prefix.length - 2) + 1)
+    const made = await (await folderAt(parent)).directory(prefix.slice(parent.length, -1), true)
+    folders.set(prefix, made)
+    return made
   }
-  const walk = async (folder: PackageDirectory, prefix: string): Promise<boolean> => {
-    const present = new Map((await folder.list()).map((entry) => [entry.name, entry.kind]))
-    // this folder's own entries, then its subfolders
-    const own = [...files].filter(([path]) => {
-      const rest = path.slice(prefix.length)
-      return path.startsWith(prefix) && !rest.includes('/')
+  const removeAt = async (path: string) => {
+    const at = path.lastIndexOf('/') + 1
+    await (await folderAt(path.slice(0, at))).remove(path.slice(at))
+  }
+  for (const step of plan.writes) {
+    for (const path of step.clear) await removeAt(path)
+    const at = step.path.lastIndexOf('/') + 1
+    await (await folderAt(step.path.slice(0, at))).write(step.path.slice(at), step.bytes)
+    written.push(step.path)
+  }
+  for (const path of plan.removals) {
+    await removeAt(path)
+    removed.push(path)
+  }
+  return { written, removed, entries: plan.entries }
+}
+
+/** A destination entry as the plan saw it; dot-entries are kept whole and not entered. */
+interface Found {
+  kind: 'file' | 'directory' | 'other'
+  size?: number
+  children?: Map<string, Found>
+  /** a folder that holds a dot-entry or an `other` at any depth: never removed */
+  keeps?: boolean
+  /** a folder the save makes, or a file it writes */
+  planned?: boolean
+}
+
+interface Plan {
+  writes: { path: string; bytes: Uint8Array; clear: string[] }[]
+  removals: string[]
+  entries: PackageFiles
+}
+
+/** the manifests a package's reader starts from: written after every file they name */
+const MANIFESTS = ['document.json', 'workbook.json']
+
+/** `mimetype` first, the manifests last, the rest by name */
+function writeOrder(files: PackageFiles): string[] {
+  const rank = (path: string) => (path === 'mimetype' ? 0 : MANIFESTS.includes(path) ? 2 : 1)
+  return [...files.keys()].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0))
+}
+
+/** The folder listed once, within the package limits, dot-entries not entered. */
+async function survey(
+  folder: PackageDirectory,
+  prefix: string,
+  left: { count: number },
+): Promise<Found> {
+  const children = new Map<string, Found>()
+  let keeps = false
+  for (const entry of await folder.list(LISTED)) {
+    if (isDotName(entry.name)) {
+      keeps = true
+      continue
+    }
+    const path = prefix + entry.name
+    if (--left.count < 0) throw tooLarge(path)
+    if (entry.kind === 'directory') {
+      const inner = await survey(await folder.directory(entry.name), `${path}/`, left)
+      keeps ||= inner.keeps === true
+      children.set(entry.name, inner)
+      continue
+    }
+    keeps ||= entry.kind === 'other'
+    children.set(entry.name, {
+      kind: entry.kind,
+      ...(entry.size === undefined ? {} : { size: entry.size }),
     })
-    for (const [path, bytes] of own) {
-      const name = path.slice(prefix.length)
-      if (present.get(name) === 'directory') {
-        // a file now where a folder is: never at the cost of the dot-files kept in it
-        if (await holdsDotFiles(await folder.directory(name))) throw unsafe(path)
-        await folder.remove(name)
-        present.delete(name)
-      }
-      const old = present.get(name) === 'file' ? await folder.read(name) : undefined
-      const out = old ? keepLineEnds(name, old, bytes) : bytes
-      // what the folder holds now, its kept line ends included
-      entries.set(path, out ?? old!)
-      if (!out) continue
-      await folder.write(name, out)
-      written.push(path)
-    }
-    const subfolders = new Set(
-      [...keep]
-        .filter(
-          (path) =>
-            path !== prefix &&
-            path.startsWith(prefix) &&
-            !path.slice(prefix.length, -1).includes('/'),
-        )
-        .map((path) => path.slice(prefix.length, -1)),
-    )
-    let empty = own.length === 0
-    for (const name of [...subfolders].sort()) {
-      if (present.get(name) === 'file') {
-        await folder.remove(name)
-        present.delete(name)
-      }
-      await walk(await folder.directory(name, true), `${prefix}${name}/`)
-      empty = false
-    }
-    for (const [name, kind] of present) {
-      if (isDotName(name)) {
-        empty = false
-        continue
-      }
-      const path = prefix + name
-      if (kind === 'file' ? files.has(path) : subfolders.has(name)) continue
-      if (kind === 'directory') {
-        // a folder the document no longer uses: its entries go, its dot-files stay, and so
-        // does every folder above them
-        const inner = await folder.directory(name)
-        if (!(await walk(inner, `${path}/`))) {
-          empty = false
-          continue
-        }
-      }
-      await folder.remove(name)
-      removed.push(path)
-    }
-    return empty && ![...present.keys()].some(isDotName)
   }
-  await walk(dir, '')
-  return { written, removed, entries }
+  return { kind: 'directory', children, keeps }
+}
+
+async function planWrite(dir: PackageDirectory, files: PackageFiles): Promise<Plan> {
+  // the entries: every name inside the folder, none both a file and a folder of others
+  for (const path of files.keys()) if (!safeEntry(path)) throw unsafe(path)
+  const folders = new Set<string>()
+  for (const path of files.keys())
+    for (let at = path.indexOf('/'); at > 0; at = path.indexOf('/', at + 1))
+      folders.add(path.slice(0, at))
+  for (const path of files.keys()) if (folders.has(path)) throw unsafe(path)
+  // the folder as it is, listed once
+  const root = await survey(dir, '', { count: LISTED })
+  const opened = new Map<string, PackageDirectory>([['', dir]])
+  const existing = async (prefix: string): Promise<PackageDirectory> => {
+    const known = opened.get(prefix)
+    if (known) return known
+    const parent = prefix.slice(0, prefix.lastIndexOf('/', prefix.length - 2) + 1)
+    const found = await (await existing(parent)).directory(prefix.slice(parent.length, -1))
+    opened.set(prefix, found)
+    return found
+  }
+  // every write: a plain file in the way of a folder, or a folder (with no dot-entry or
+  // `other` in it) in the way of a file, is cleared just before
+  const plan: Plan = { writes: [], removals: [], entries: new Map() }
+  for (const path of writeOrder(files)) {
+    const bytes = files.get(path)!
+    const parts = path.split('/')
+    const name = parts.pop()!
+    const clear: string[] = []
+    let node = root
+    let prefix = ''
+    for (const part of parts) {
+      let next = node.children!.get(part)
+      if (next?.kind === 'other') throw unsafe(path)
+      if (next?.kind === 'file') {
+        clear.push(prefix + part)
+        next = undefined
+      }
+      if (!next) {
+        next = { kind: 'directory', children: new Map(), planned: true }
+        node.children!.set(part, next)
+      }
+      node = next
+      prefix += `${part}/`
+    }
+    const found = node.children!.get(name)
+    if (found?.kind === 'other' || (found?.kind === 'directory' && found.keeps)) throw unsafe(path)
+    if (found?.kind === 'directory') clear.push(path)
+    let old: Uint8Array | undefined
+    if (found?.kind === 'file' && !found.planned) {
+      // read to compare only when the sizes allow it (CRLF at most doubles the bytes): a
+      // huge file the save replaces is never read
+      const folder = await existing(prefix)
+      const size = found.size ?? (await folder.size?.(name))
+      if (size === undefined || size <= 2 * bytes.length) old = await folder.read(name)
+    }
+    node.children!.set(name, { kind: 'file', planned: true })
+    const out = old ? keepLineEnds(name, old, bytes) : bytes
+    plan.entries.set(path, out ?? old!)
+    if (out) plan.writes.push({ path, bytes: out, clear })
+  }
+  // every removal, and the folder as it will be, within the reader's limits
+  let kept = 0
+  const sweep = (node: Found, prefix: string) => {
+    for (const [name, child] of node.children!) {
+      const path = prefix + name
+      if (child.kind === 'other') kept++
+      else if (child.kind === 'file') {
+        if (!files.has(path)) plan.removals.push(path)
+      } else {
+        sweep(child, `${path}/`)
+        if (folders.has(path)) continue
+        if (child.keeps) kept++
+        else plan.removals.push(path)
+      }
+    }
+  }
+  sweep(root, '')
+  if (files.size + folders.size + kept > LIMITS.count) throw tooLarge(dir.name)
+  return plan
 }
 
 /** A package entry's path: `/`-separated names, none empty, `.`, `..` or a dot-name. */
@@ -264,16 +372,6 @@ const unsafe = (path: string) =>
     'Save file',
     { params: { detail: `${path}: not a file name inside the document folder` } },
   )
-
-/** Whether a folder holds a dot-file or dot-folder anywhere below it. */
-async function holdsDotFiles(folder: PackageDirectory): Promise<boolean> {
-  for (const entry of await folder.list()) {
-    if (isDotName(entry.name)) return true
-    if (entry.kind === 'directory' && (await holdsDotFiles(await folder.directory(entry.name))))
-      return true
-  }
-  return false
-}
 
 /** entries a package keeps first, in this order and stored: `mimetype`, and the `.glad`
  * `kind`, which the shell reads without unzipping (docs/spec/editors/design.md) */
@@ -319,8 +417,12 @@ export function packageMimetype(files: PackageFiles): string | undefined {
 }
 
 /** The media type the folder's `mimetype` file names, if it has one. */
-async function folderMimetype(dir: PackageDirectory): Promise<string | undefined> {
-  const entry = (await dir.list()).find((e) => e.name === 'mimetype' && e.kind === 'file')
+async function folderMimetype(
+  dir: PackageDirectory,
+  listed?: PackageEntry[],
+): Promise<string | undefined> {
+  const entries = listed ?? (await dir.list(LISTED))
+  const entry = entries.find((e) => e.name === 'mimetype' && e.kind === 'file')
   if (!entry) return
   // a media type is a short line: a larger file is no package's, and is never read
   if ((entry.size ?? (await dir.size?.('mimetype')) ?? 0) > MIMETYPE_MAX) return
@@ -346,18 +448,21 @@ export async function prepareSaveFolder(
   mimetype: string,
 ): Promise<PackageDirectory> {
   const extension = /\.[^.]+$/.exec(name)?.[0].toLowerCase() ?? ''
-  const empty = async (dir: PackageDirectory) =>
-    !(await dir.list()).some((entry) => !isDotName(entry.name))
-  const ours = async (dir: PackageDirectory) => (await folderMimetype(dir)) === mimetype
+  const empty = (listed: PackageEntry[]) => !listed.some((entry) => !isDotName(entry.name))
+  // the folder picked is the user's, not a package: listed once, without the package limit
+  const listed = await picked.list()
   if (
-    (await ours(picked)) ||
-    (picked.name.toLowerCase().endsWith(extension) && (await empty(picked)))
+    (await folderMimetype(picked, listed)) === mimetype ||
+    (picked.name.toLowerCase().endsWith(extension) && empty(listed))
   )
     return picked
-  const existing = (await picked.list()).find((entry) => entry.name === name)
-  if (existing?.kind === 'file') throw notAPackage(name)
+  const existing = listed.find((entry) => entry.name === name)
+  if (existing && existing.kind !== 'directory') throw notAPackage(name)
   const dir = await picked.directory(name, true)
-  if (existing && !(await empty(dir)) && !(await ours(dir))) throw notAPackage(name)
+  if (existing) {
+    const inside = await dir.list(LISTED)
+    if (!empty(inside) && (await folderMimetype(dir, inside)) !== mimetype) throw notAPackage(name)
+  }
   return dir
 }
 
