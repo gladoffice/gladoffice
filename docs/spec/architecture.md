@@ -1970,8 +1970,8 @@ the picture site`, `a picture's name gives its picture site`).
     lenient (it resets or drops a malformed optional value and the design check names it;
     editors/design.md, Resets are named).
   - **The `.gladdoc` and `.gladsheet` JSON Schemas** of the envelopes (`document.json`,
-    `workbook.json`): `schema/gladdoc.json`, `schema/gladdoc-1.1.json`, `schema/gladsheet.json`,
-    `schema/gladsheet-1.1.json` (`application/schema+json`, JSON Schema 2020-12), generated at build time
+    `workbook.json`): `schema/gladdoc.json`, `schema/gladdoc-1.0.json`, `schema/gladsheet.json`,
+    `schema/gladsheet-1.0.json` (`application/schema+json`, JSON Schema 2020-12), generated at build time
     by `gladdocSchema()` and `gladsheetSchema()` (`packages/gladdoc/src/schema.ts`,
     `packages/gladsheet/src/schema.ts`, from the tables in each package's `fields.ts`, which has no
     imports so the site build can load it, and the `info` block's schema from

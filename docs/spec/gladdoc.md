@@ -51,8 +51,7 @@ The `.gladdoc` container follows the conventions decided for `.glad` (2026-11-24
   CLI never writes over it); an unknown field at the reader's own minor or lower stays an
   error. A minor adds only fields of `document.json` (and of its `parts` entries) and new
   entries; a change to the `.gdt` text or to what a field means is a new major. GladOffice
-  publishes minor 1 (`info`, below) and writes the lowest minor the file uses: `"minor": 1`
-  with `info`, else `"minor": 0`.
+  publishes minor 0 and writes `"minor": 0`.
 - **ZIP and an identical unpacked folder form.** The folder holds exactly the entries of the
   ZIP, `mimetype` included. Reading either gives the same entries; writing a folder writes only
   changed files and removes entries the new document no longer has (never dot-files such as
@@ -195,7 +194,7 @@ function. ZIP through `fflate` with the limits of `@gladoffice/zip-gate` for unt
   error here too and **a file that checks decodes**. `hasNewerMinor(files)` says whether the file
   is of a newer minor (read-only).
 - `gladdocSchema(id)` (`schema.ts`, from the tables in `fields.ts`) — the JSON Schema of
-  `document.json`, published at `gladoffice.com/schema/gladdoc.json` and `gladdoc-1.1.json`
+  `document.json`, published at `gladoffice.com/schema/gladdoc.json` and `gladdoc-1.0.json`
   (`apps/web/config/site-meta.ts`, with `.glad`'s; Site metadata in architecture.md). It describes
   the fields of the reader's minor.
 - `GladdocFiles` is a `Map<string, Uint8Array>` keyed by the entry path.
@@ -219,7 +218,7 @@ entries read as LF whatever their line ends (a checkout may have converted them)
 that have one (`docxToGladdoc`'s `name` option, carried from the previous version). The CLI no
 longer derives it from the file or folder name, so renaming a file or folder changes no byte.
 
-**Info** (owner decision, 2026-12-03, Alpha; minor 1). `document.json`'s `info` is the common
+**Info** (owner decision, 2026-12-03, Alpha; part of 1.0, as nothing was released). `document.json`'s `info` is the common
 metadata (docs/format/README.md, Common metadata; docs/format/gladdoc.md, Info), read with
 `readMetadata` from `@gladoffice/gladformat/metadata` (a malformed value refused with its
 path, an unknown key too at the reader's own minor) and written with `cleanMetadata`. The
@@ -228,8 +227,8 @@ encoder lifts `dc:title`, `dc:creator`, `cp:keywords`, `dc:description` and `dc:
 lives in one place; the decoder writes them back first in `core.xml` (a declared
 normalisation) and creates the part when there is none. What Word cannot hold (roles, license,
 license text, source, further languages) comes from `keepRicherMetadata(flat, rich)`, `rich`
-being the `info` option or else the previous version's `info`. A file of minor 0 keeps its
-metadata in `core.xml`, reads the same, and its next save writes `info`. The lifting and
+being the `info` option or else the previous version's `info`. A value that cannot be lifted
+exactly stays in `core.xml` and is read from there. The lifting and
 writing back is `@gladoffice/ooxml-repair/doc-info-lift`, shared with `.gladsheet`. No created or
 modified time is stored.
 
@@ -402,8 +401,7 @@ Unit (`packages/gladdoc/tests`):
 `the inline codec under 4,000 random paragraphs is exact or raw, never wrong`, and the Info
 tests (`tests/info.test.ts`): `info round-trips every field and the docx holds what Word can`,
 `a docx's core.xml metadata is lifted into info and written back`, `a value info cannot give
-back exactly stays in core.xml`, `minor 0 without info, 1 with`, `an old file without info
-reads the core.xml values and its next save writes info`, `a bad or unknown info field is
+back exactly stays in core.xml`, `a docx without metadata has no info`, `a bad or unknown info field is
 refused with its path`, `the previous version's or the given info keeps what Word cannot hold`,
 `a decoded file without core.xml gets one with its relationship and content type`, and the
 corpus regressions (`tests/regressions.test.ts`). In `packages/cli/tests/gladdoc-merge.test.ts`, because
