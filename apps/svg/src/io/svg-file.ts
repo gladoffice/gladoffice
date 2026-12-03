@@ -13,6 +13,7 @@ import { newerFormatOf, type NewerFormat } from '@gladoffice/platform/newer-form
 import { deserializeProject, serializeProject, SVG_VERSION } from './project-file'
 import { exportStaticSvg } from './svg-export'
 import { importSvg } from './svg-import'
+import { takeDublinCore } from './svg-info'
 import type { SvgText } from './svg-serialization'
 import { prettySvg } from './svg-pretty'
 
@@ -61,10 +62,10 @@ const METADATA_MARKUP =
 const JSON_LAYOUT: JsonLinesLayout = {
   head: ['format', 'schema', 'minor', 'id', 'type', 'name'],
   tail: ['nodes', 'rootIds', 'tracks', 'children', 'keyframes'],
-  spread: ['rootIds', 'children', 'keyframes', 'boneOrder', 'ik'],
+  spread: ['rootIds', 'children', 'keyframes', 'boneOrder', 'ik', 'info'],
   items: ['nodes', 'tracks', 'bones'],
-  // an element's attributes keep the order they are written in
-  keep: ['attrs', 'rootAttributes', 'tones'],
+  // an element's attributes keep the order they are written in, the info its fields' order
+  keep: ['attrs', 'rootAttributes', 'tones', 'info'],
 }
 
 /** FNV-1a (32 bits) of the artwork, as 8 hex digits. */
@@ -173,7 +174,9 @@ function withoutMetadata(document: Document, element: Element): string {
   return new XMLSerializer().serializeToString(document)
 }
 
-function importedProject(text: string, fileName: string, boneGroups = false): OpenedSvg {
+function importedProject(markup: string, fileName: string, boneGroups = false): OpenedSvg {
+  // the Dublin Core becomes the project's info, not a kept copy beside it (svg-info.ts)
+  const { text, info } = takeDublinCore(markup)
   const result = (() => {
     try {
       return importSvg(text, { measureBBox: measureMarkupBBox, boneGroups })
@@ -183,10 +186,11 @@ function importedProject(text: string, fileName: string, boneGroups = false): Op
     }
   })()
   const stem = fileName.replace(/\.svg$/i, '')
-  const project =
-    result.project.name === 'Imported SVG' && stem
-      ? { ...result.project, name: stem }
-      : result.project
+  const project = {
+    ...result.project,
+    ...(result.project.name === 'Imported SVG' && stem ? { name: stem } : {}),
+    ...(info ? { info } : {}),
+  }
   const opened: OpenedSvg = {
     project,
     warnings: result.warningMessages,

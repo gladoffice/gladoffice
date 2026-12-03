@@ -83,13 +83,19 @@ describe('SVG Info', () => {
   })
 
   it('info round-trips through the model at minor 1 in field order', () => {
-    const project = drawing({ language: ['en'], title: 'T', authors: [{ name: 'A', role: 'author' }] })
+    const project = drawing({
+      language: ['en'],
+      title: 'T',
+      authors: [{ name: 'A', role: 'author' }],
+    })
     const text = serializeSvgFile(project)
     const model = modelJson(text)
     expect(model.minor).toBe(1)
     expect(Object.keys(model.info as object)).toEqual(['title', 'authors', 'language'])
     // a field per line
-    expect(text).toMatch(/\n {2}"info": \{\n {4}"title": "T",\n {4}"authors": \[\{"name": "A"\}\],\n/)
+    expect(text).toMatch(
+      /\n {2}"info": \{\n {4}"title": "T",\n {4}"authors": \[\{"name": "A"\}\],\n/,
+    )
     const opened = readSvgFile(text, 'a.svg')
     expect(opened.fromMetadata).toBe(true)
     expect(opened.newer).toBeUndefined()
@@ -106,9 +112,7 @@ describe('SVG Info', () => {
     const bad = withModel(text, (m) => {
       ;(m.info as Record<string, unknown>).language = ['not a tag']
     })
-    expect(() => deserializeProject(JSON.stringify(modelJson(bad)))).toThrow(
-      /info\.language\[0\]/,
-    )
+    expect(() => deserializeProject(JSON.stringify(modelJson(bad)))).toThrow(/info\.language\[0\]/)
     const unknown = withModel(text, (m) => {
       ;(m.info as Record<string, unknown>).mood = 'calm'
     })
@@ -123,8 +127,12 @@ describe('SVG Info', () => {
   it('the saved file carries the info as Dublin Core that reads back the same', () => {
     const text = serializeSvgFile(drawing(INFO))
     expect(text).toContain('<dc:title>Fox &amp; &lt;Hound&gt;</dc:title>')
-    expect(text).toMatch(/<dc:subject>\s*<rdf:Bag>\s*<rdf:li>fox<\/rdf:li>\s*<rdf:li>red, orange<\/rdf:li>/)
-    expect(text).toMatch(/<dc:creator>\s*<rdf:Seq>\s*<rdf:li>\s*<cc:Agent>\s*<dc:title>Jane Doe<\/dc:title>/)
+    expect(text).toMatch(
+      /<dc:subject>\s*<rdf:Bag>\s*<rdf:li>fox<\/rdf:li>\s*<rdf:li>red, orange<\/rdf:li>/,
+    )
+    expect(text).toMatch(
+      /<dc:creator>\s*<rdf:Seq>\s*<rdf:li>\s*<cc:Agent>\s*<dc:title>Jane Doe<\/dc:title>/,
+    )
     expect(text).toMatch(/<dc:rights>\s*<cc:Agent>\s*<dc:title>CC-BY-4.0<\/dc:title>/)
     expect(text.match(/<dc:language>/g)).toHaveLength(2)
     // the model's metadata comes first, the Dublin Core right after it, each element a line
@@ -181,7 +189,8 @@ describe('SVG Info', () => {
     const both = INKSCAPE.replace('<rect ', '<title>Other</title><rect ')
     expect(readSvgFile(both, 'h.svg').project.info?.title).toBe('Harbour at dusk')
     // nothing to read: no info
-    const bare = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="5" height="5"/></svg>'
+    const bare =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="5" height="5"/></svg>'
     expect(readSvgFile(bare, 'b.svg').project.info).toBeUndefined()
   })
 
