@@ -139,13 +139,13 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-type Query = <T extends HTMLElement = HTMLElement>(selector: string) => T | null
+type Query = (selector: string) => HTMLElement | null
 
 /** The picture browser as the shell shows it, until it shows its first page. */
 async function openBrowser(lang = 'en') {
   const onpick = vi.fn()
   const view = render(PictureBrowser, { props: { lang, onpick } })
-  const $: Query = <T extends HTMLElement = HTMLElement>(selector: string) =>
+  const $ = <T extends HTMLElement = HTMLElement>(selector: string) =>
     view.container.querySelector<T>(selector)
   await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy(), { timeout: 10_000 })
   return { $, onpick }
