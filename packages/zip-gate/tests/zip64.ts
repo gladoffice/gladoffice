@@ -14,6 +14,8 @@ export type Zip64Trigger = 'disk' | 'cdDisk' | 'onDisk' | 'count' | 'size' | 'of
 export function toZip64(
   zip: Buffer,
   markers: readonly Zip64Trigger[] = ['onDisk', 'count', 'size', 'offset'],
+  /** the record fields moved into the ZIP64 field (Go's zip64.zip moves only the sizes) */
+  moved: readonly ('usize' | 'csize' | 'offset')[] = ['usize', 'csize', 'offset'],
 ): Buffer {
   const eocd = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]))
   if (eocd < 0 || zip.readUInt32LE(eocd) !== EOCD) throw new Error('not a zip')
@@ -26,16 +28,21 @@ export function toZip64(
     const extra = zip.readUInt16LE(at + 30)
     const comment = zip.readUInt16LE(at + 32)
     const header = Buffer.from(zip.subarray(at, at + 46))
-    const field = Buffer.alloc(28)
+    // APPNOTE order: uncompressed size, compressed size, local header offset
+    const order = [
+      ['usize', 24],
+      ['csize', 20],
+      ['offset', 42],
+    ] as const
+    const kept = order.filter(([key]) => moved.includes(key))
+    const field = Buffer.alloc(4 + 8 * kept.length)
     field.writeUInt16LE(1, 0)
-    field.writeUInt16LE(24, 2)
-    field.writeBigUInt64LE(BigInt(header.readUInt32LE(24)), 4)
-    field.writeBigUInt64LE(BigInt(header.readUInt32LE(20)), 12)
-    field.writeBigUInt64LE(BigInt(header.readUInt32LE(42)), 20)
-    header.writeUInt32LE(0xffffffff, 20)
-    header.writeUInt32LE(0xffffffff, 24)
-    header.writeUInt32LE(0xffffffff, 42)
-    header.writeUInt16LE(extra + 28, 30)
+    field.writeUInt16LE(8 * kept.length, 2)
+    kept.forEach(([, at], index) => {
+      field.writeBigUInt64LE(BigInt(header.readUInt32LE(at)), 4 + 8 * index)
+      header.writeUInt32LE(0xffffffff, at)
+    })
+    header.writeUInt16LE(extra + field.length, 30)
     const start = at + 46
     records.push(
       header,

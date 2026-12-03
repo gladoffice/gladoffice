@@ -173,8 +173,15 @@ value from 2^31 up. fflate's `unzipSync`, which reads templates and compressed M
 after the gate, follows a locator whatever the end record says and reads an entry's ZIP64
 field only in a ZIP64 archive, so inconsistency is refused rather than reconciled (r3,
 2026-12-03): a locator before an end record without a marker, an entry ZIP64 field in an
-archive without ZIP64 end records, two such fields, a field whose record does not mark all
-three of its sizes and offset (or marks them with no field). A local header that differs from
+archive without ZIP64 end records, two such fields, and a field that does not hold exactly
+the values its record marks with 0xFFFFFFFF (0xFFFF for the disk), in APPNOTE order:
+uncompressed size, compressed size, local offset, disk. A field with only the two sizes and
+an ordinary 32-bit offset, as Go's `zip64.zip` and `zip64-2.zip` are written, opens (r4,
+2026-12-03; `opens an ordinary ZIP64 entry that moves only its sizes, as Go's zip64.zip
+does`, `a ZIP64 entry that moves only its sizes opens, and as fflate reads it`). A
+directory entry declares 0 uncompressed bytes and inflates to nothing, or is refused
+(`refuses a directory entry that declares any uncompressed bytes`): fflate allocates what
+any entry declares. A local header that differs from
 its central record in name, flags or method is refused too: JSZip opens the local name. Only the data-descriptor and UTF-8 flag bits (3 and 11) may differ, as real writers do (owner decision, 2026-12-03; `tolerates the data-descriptor and UTF-8 flag bits differing between the two records`). The
 gate caps the part count, directory entries included, from the end record before it reads
 any record (`packages/zip-gate/tests/zip64.test.ts`; `packages/platform/tests/unzip-capped.test.ts`:

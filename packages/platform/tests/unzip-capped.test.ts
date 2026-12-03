@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A small zip (a dotLottie, a HyperFrames composition) read whole with caps on what its
 // entries declare (security review 2026-11-13).
-import { deflateSync, strToU8, zipSync } from 'fflate'
+import { deflateSync, strToU8, unzipSync, zipSync } from 'fflate'
 import { expect, test, vi } from 'vitest'
 import { unzipCapped } from '../src/unzip-capped'
 
@@ -31,25 +31,27 @@ vi.mock('fflate', async (actual) => {
 })
 
 /** `zip` (no comment, no extra fields) as a writer that always emits ZIP64 lays it out. */
-function toZip64(zip: Uint8Array): Uint8Array {
+function toZip64(zip: Uint8Array, offsetToo = true): Uint8Array {
   const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength)
   const eocd = zip.length - 22
   const count = view.getUint16(eocd + 10, true)
   const offset = view.getUint32(eocd + 16, true)
   const parts: Uint8Array[] = [zip.subarray(0, offset)]
   let size = 0
+  // APPNOTE order: uncompressed size, compressed size, then (when moved) the local offset
+  const moved = offsetToo ? [24, 20, 42] : [24, 20]
   for (let at = offset, i = 0; i < count; i++) {
     const name = view.getUint16(at + 28, true)
-    const record = new Uint8Array(46 + name + 28)
+    const record = new Uint8Array(46 + name + 4 + 8 * moved.length)
     record.set(zip.subarray(at, at + 46 + name))
     const out = new DataView(record.buffer)
-    out.setUint16(30, 28, true)
+    out.setUint16(30, 4 + 8 * moved.length, true)
     out.setUint16(46 + name, 1, true)
-    out.setUint16(48 + name, 24, true)
-    out.setUint32(50 + name, view.getUint32(at + 24, true), true)
-    out.setUint32(58 + name, view.getUint32(at + 20, true), true)
-    out.setUint32(66 + name, view.getUint32(at + 42, true), true)
-    for (const field of [20, 24, 42]) out.setUint32(field, 0xffffffff, true)
+    out.setUint16(48 + name, 8 * moved.length, true)
+    moved.forEach((field, index) => {
+      out.setUint32(50 + name + 8 * index, view.getUint32(at + field, true), true)
+      out.setUint32(field, 0xffffffff, true)
+    })
     parts.push(record)
     size += record.length
     at += 46 + name
@@ -79,6 +81,15 @@ test('a small zip written as ZIP64 opens within the same caps', () => {
   const files = unzipCapped(zip, { entry: 1024, total: 4096, count: 8 })
   expect(new TextDecoder().decode(files['b.txt'])).toBe('hello')
   expect(() => unzipCapped(zip, { entry: 1024, total: 4096, count: 1 })).toThrow(/zip rejected/)
+})
+
+test('a ZIP64 entry that moves only its sizes opens, and as fflate reads it', () => {
+  // the layout of Go's archive/zip testdata zip64.zip: sizes in the ZIP64 field, the local
+  // header offset an ordinary 32-bit value
+  const zip = toZip64(zipSync({ README: strToU8('This small file is in ZIP64 format.\n') }), false)
+  const files = unzipCapped(zip, { entry: 1024, total: 4096, count: 8 })
+  expect(files).toEqual(unzipSync(zip))
+  expect(new TextDecoder().decode(files.README)).toBe('This small file is in ZIP64 format.\n')
 })
 
 test('a directory with records past its count, or another count on this disk, is refused', () => {

@@ -155,16 +155,26 @@ export function readCentralDirectory(bytes: Uint8Array, maxEntries = Infinity): 
       }
       pos = end
     }
+    const diskMarked = u16(at + 34) === M16
     const marked = [usize, csize, local].filter((value) => value === M32).length
-    if (field >= 0 || marked) {
-      // a size both readers resolve alike, or none: a ZIP64 archive, all three fields
-      // marked, read in JSZip's and fflate's order
+    if (field >= 0 || marked || diskMarked) {
+      // a size every reader resolves alike, or none: a ZIP64 archive (fflate reads the field
+      // only there), and a field holding exactly the values its record marks, in APPNOTE
+      // order (uncompressed size, compressed size, local offset, disk), as JSZip and fflate
+      // read them
       if (!isZip64) throw corrupt('zip64 field in an archive without zip64 end records')
-      if (field < 0 || marked !== 3 || fieldLength < 24)
+      if (field < 0 || fieldLength !== 8 * marked + (diskMarked ? 4 : 0))
         throw corrupt('zip64 field and record disagree')
-      usize = u64(field)
-      csize = u64(field + 8)
-      local = u64(field + 16)
+      const take = () => {
+        const value = u64(field)
+        field += 8
+        return value
+      }
+      if (usize === M32) usize = take()
+      if (csize === M32) csize = take()
+      if (local === M32) local = take()
+      if (diskMarked && u32(field) !== 0)
+        throw new Error('zip: multi-disk archives are not supported')
     }
     const rawName = bytes.subarray(at + 46, extraStart)
     entries.push({

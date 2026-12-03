@@ -188,6 +188,24 @@ describe('directory entries', () => {
     await expect(assertZipInflatesWithinLimits(bytes, small)).rejects.toThrow(/directory/)
   })
 
+  it('refuses a directory entry that declares any uncompressed bytes', async () => {
+    // fflate's unzipSync allocates what a deflated entry declares, a directory included
+    const zip = new JSZip()
+    zip.folder('word')
+    zip.file('word/document.xml', '<w:document/>')
+    const bytes = (await zip.generateAsync({ type: 'nodebuffer' })) as Buffer
+    // JSZip writes the folder's records first
+    const central = bytes.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]))
+    expect(bytes.toString('latin1', central + 46, central + 51)).toBe('word/')
+    for (const method of [0, 8]) {
+      const lying = Buffer.from(bytes)
+      lying.writeUInt16LE(method, central + 10)
+      lying.writeUInt16LE(method, lying.indexOf(Buffer.from('word/')) - 30 + 8)
+      lying.writeUInt32LE(1 << 30, central + 24)
+      await expect(assertZipInflatesWithinLimits(lying, LIMITS)).rejects.toThrow(/directory/)
+    }
+  })
+
   it('accepts ordinary empty directory entries', async () => {
     const zip = new JSZip()
     zip.folder('word/media')
