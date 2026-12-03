@@ -69,9 +69,14 @@ export function editActions() {
   const insertImageFile = async (file: File) => {
     if (!editorStore.document) return;
     const { decoded, jpegBytes } = await decodeImageForEmbed(file);
+    placeImage(decoded, jpegBytes);
+  };
+
+  /** The decoded image on the current page, centred, as one command: synchronous. */
+  const placeImage = (decoded: DecodedImage, jpegBytes?: Uint8Array): boolean => {
     const pageIndex = viewStore.getState().currentPage;
     const snapshot = editorStore.getState().pages[pageIndex];
-    if (!snapshot) return;
+    if (!snapshot) return false;
     const w = snapshot.width * INSERTED_IMAGE_RATIO;
     const h = w * (decoded.height / decoded.width);
     // Centre in the visible page, then invert the CropBox/rotation transform
@@ -97,12 +102,16 @@ export function editActions() {
     });
     editorStore.dispatch(cmd);
     if (cmd.insertedImageId) editorStore.selection.selectImage(cmd.insertedImageId);
+    return true;
   };
 
   /**
-   * A library picture or SVG asset for this PDF (pdf-image-tools.md, Insert image): once the
-   * document has loaded, the edit session is entered (as the Edit tab does) and the image goes
-   * in as an upload. False when no edit session could start: the caller says so.
+   * A library picture or SVG asset for this PDF (pdf-image-tools.md, Insert image): all or
+   * nothing. Once the document has loaded, the edit session is entered (as the Edit tab does)
+   * and the image decoded; then, in one synchronous step, the PDF open NOW (edit preparation
+   * may have replaced the object: that is no protection change) must be the one the session
+   * edits and may be changed, and the image goes in as an upload. False otherwise: the shell
+   * opens the item as a new file and says so.
    */
   const insertLibraryImage = async (file: File): Promise<boolean> => {
     if (documentStore.getState().loading)
@@ -114,13 +123,19 @@ export function editActions() {
         });
       });
     // a PDF whose permissions forbid changes takes nothing (as the image tools)
-    const editable = documentEditable();
-    if (!editable()) return false;
+    if (!documentEditable()()) return false;
     // always: an attached session left in the Hand tool (Escape) goes back to editing too
     await enterEditMode();
-    if (!editorStore.document || !editable()) return false;
-    await insertImageFile(file);
-    return true;
+    let picked: Awaited<ReturnType<typeof decodeImageForEmbed>>;
+    try {
+      picked = await decodeImageForEmbed(file);
+    } catch {
+      return false;
+    }
+    // one synchronous step: the PDF open now, edited by the session, still changeable
+    const doc = documentStore.getState().doc;
+    if (!doc || editorStore.document?.hostDocument !== doc || !documentEditable()()) return false;
+    return placeImage(picked.decoded, picked.jpegBytes);
   };
 
   const extractSelectedImage = async () => {

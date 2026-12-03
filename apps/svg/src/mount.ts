@@ -184,9 +184,7 @@ export async function mountEditor(
       void editor.setLang(lang)
     },
     // an asset the shell's library chose for this drawing (libraries.md, 3 and 5)
-    insertLibraryItem(item) {
-      insertLibraryItem(editor, item)
-    },
+    insertLibraryItem: (item) => insertLibraryItem(editor, item),
     setTheme(theme: 'light' | 'dark') {
       editor.theme = theme
     },

@@ -58,8 +58,15 @@ export function insertAsset(editor: Editor, file: { name: string; bytes: Uint8Ar
  * docs/spec/libraries.md, 3 and 5): an SVG asset is inserted as the Assets button inserts it;
  * any other library's item is not this editor's.
  */
-export function insertLibraryItem(editor: Editor, item: LibraryInsertItem): void {
-  if (item.library === 'svg-assets') insertAsset(editor, item.file)
+export function insertLibraryItem(editor: Editor, item: LibraryInsertItem): boolean {
+  if (item.library !== 'svg-assets') return false
+  try {
+    insertAsset(editor, item.file)
+    return true
+  } catch {
+    // an asset the drawing cannot read: the shell opens it as a new file and says so
+    return false
+  }
 }
 
 /** The Assets button: the shell's picker in insert mode, then the picked asset inserted. */

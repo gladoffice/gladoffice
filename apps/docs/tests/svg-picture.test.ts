@@ -266,6 +266,37 @@ it('the place is taken when the item arrives, before its code loads: text select
   expect(await insertLibraryItem(editor, item, () => true, { rasterize }, arrived)).toBe(true)
   expect(pictures(editor)).toBe(1)
   expect(editor.state.doc.textContent).toContain('Body')
+  // at the arrival caret (the start of the text), never at the document's end
+  expect(pictureAt(editor)!.pos).toBeLessThan(editor.state.doc.content.size - 'Body'.length)
+})
+
+it('nothing changes before the picture is ready: a failed rasterising leaves the document as it was', async () => {
+  // review r3: no placeholder paragraph before the slow work, a picture selected
+  const { editor } = await blankDocument()
+  editor.commands.setTextSelection(1)
+  const item = { library: 'svg-assets', file: iconFile } as const
+  await insertLibraryItem(editor, item, () => true, { rasterize })
+  selectPicture(editor)
+  const before = editor.state.doc
+  const failing = vi.fn(async () => {
+    throw new Error('no canvas')
+  })
+  expect(await insertLibraryItem(editor, item, () => true, { rasterize: failing })).toBe(false)
+  expect(editor.state.doc.eq(before)).toBe(true)
+})
+
+it('Read Mode started while the picture is prepared: nothing placed, the caller opens it apart', async () => {
+  // review r3: the check is in the one step that places it
+  const { editor } = await blankDocument()
+  const before = editor.state.doc
+  const reading = vi.fn(async (text: string, width: number, height: number) => {
+    editor.setEditable(false)
+    return rasterize(text, width, height)
+  })
+  const item = { library: 'svg-assets', file: iconFile } as const
+  expect(await insertLibraryItem(editor, item, () => true, { rasterize: reading })).toBe(false)
+  expect(editor.state.doc.eq(before)).toBe(true)
+  editor.setEditable(true)
 })
 
 it('a document changed meanwhile gets the picture as a new last block, its last picture kept', async () => {
@@ -295,15 +326,14 @@ it('a document changed meanwhile gets the picture as a new last block, its last 
   expect(editor.state.doc.textContent).toContain('X')
 })
 
-it('a document that cannot take the item now opens it as a new file', async () => {
-  // Read Mode (review r2 P2-8): never dropped
+it('a document that cannot take the item now refuses it, for the shell to open apart', async () => {
+  // Read Mode (review r2 P2-8): never dropped, the shell opens it as a new file and says so
   const { editor } = await blankDocument()
   editor.setEditable(false)
-  const openNew = vi.fn()
-  const item = { library: 'pictures', file: { ...iconFile, mimeType: 'image/png' } } as const
-  expect(await insertInto(() => editor, item, editor.state, openNew)).toBe(false)
-  expect(openNew).toHaveBeenCalledWith(expect.objectContaining({ name: 'Icon.svg' }))
+  const item = { library: 'svg-assets', file: iconFile } as const
+  expect(await insertInto(() => editor, item, editor.state)).toBe(false)
   expect(pictures(editor)).toBe(0)
+  editor.setEditable(true)
 })
 
 it('the menu offers Edit in the SVG Vector editor only on svg pictures with linked tabs and the SVG switch', async () => {

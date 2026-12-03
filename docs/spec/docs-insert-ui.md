@@ -140,8 +140,11 @@ Vector editor). Docs keeps an SVG picture as SVG, the way Word does.
   or the SVG is rasterised. A caret moved or text selected meanwhile does not move it, and
   a library item never replaces a selection or a node: between blocks (a selected picture)
   it goes in as a new block there; a document changed meanwhile gets it as a new block after
-  its last one. A document that cannot take it (Read Mode, protected) opens it as a new
-  file (`openNew`).
+  its last one. All or nothing: the conversion, size and rasterising come first and change
+  nothing (no placeholder paragraph); then one synchronous step checks the document can
+  still take it (the same editor, editable, Read Mode off) and places caret and picture.
+  When it cannot, or the picture cannot be made, `insertLibraryItem` answers `false` and the
+  shell opens the item as a new file with its notice (libraries.md, 3).
 - The former **SVG assets** button after Picture and its ribbon panel (the shared picker in
   a shape-palette card) are removed, with their strings; the shell's SVG library replaces
   them.
@@ -168,7 +171,10 @@ open the shell's libraries to insert here`; (`apps/docs/tests/svg-picture.test.t
 picture goes where the caret was when it arrived, never over text selected meanwhile`, `the
 place is taken when the item arrives, before its code loads: text selected during the load
 stays`, `a document changed meanwhile gets the picture as a new last block, its last picture
-kept`, `a document that cannot take the item now opens it as a new file`;
+kept`, `a document that cannot take the item now refuses it, for the shell to open apart`,
+  `nothing changes before the picture is ready: a failed rasterising leaves the document as it
+was`, `Read Mode started while the picture is prepared: nothing placed, the caller opens it
+apart`;
   `the menu offers Edit in the SVG Vector editor only on svg pictures with linked tabs and
 the SVG switch`, `saving the linked svg replaces the picture's SVG and PNG as one undo
 step`; E2E (`e2e/web/docs-svg.spec.ts`) `an SVG asset inserted in Docs appears as an svg

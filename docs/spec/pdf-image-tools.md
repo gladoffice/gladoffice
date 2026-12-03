@@ -169,10 +169,12 @@ own size; the PDF holds no vector SVG), placed on the current page centred at 40
 width, selected, one undo step (`InsertImageCommand`). A PDF that is not in edit mode (left
 on its Home ribbon, or chosen from the library's mode dropdown) first waits for its document
 to load and enters the edit session as the Edit tab does (`insertLibraryImage`; also from
-the Hand tool a session was left in). A PDF whose permissions forbid changes takes nothing,
-as its image tools; when no session can start or the PDF may not be changed the item opens
-as a new file (`openNew`; without it, "This could not be completed. Try again." shows), never
-dropped in silence. The libraries' code loads with the
+the Hand tool a session was left in). All or nothing: the image is decoded first; then one
+synchronous step checks the PDF open at that moment (edit preparation may have replaced the
+object, which is no protection change) is the one the session edits and may be changed, and
+places it. A PDF whose permissions forbid changes (installed meanwhile too), no session, or
+an undecodable picture: `insertLibraryItem` answers `false` and the shell opens the item as a
+new file with its notice (libraries.md, 3), never dropped in silence. The libraries' code loads with the
 shell's library, never in the PDF editor's first open.
 
 Acceptance cases (`apps/pdf/tests/app/cov-edit-object-ribbon.test.ts`):
@@ -183,6 +185,8 @@ Acceptance cases (`apps/pdf/tests/app/cov-edit-object-ribbon.test.ts`):
 - `a library picture for a PDF outside edit mode enters the edit session first`
 - `a library picture for a PDF left in the Hand tool goes back to editing first`
 - `a PDF whose permissions forbid changes takes no library picture`
+- `a protection installed while the picture decodes: nothing placed, refused`
+- `a picture that cannot be decoded is refused, nothing placed`
 
 ## Object commands on the Edit tab
 

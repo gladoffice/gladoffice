@@ -297,18 +297,18 @@ export async function mountEditor(
     // a library picture or SVG asset for Insert image: on the current page, rasterised as
     // an uploaded image is (docs/spec/pdf-image-tools.md, Insert image; libraries.md, 5)
     async insertLibraryItem(item) {
-      if (disposed || (item.library !== 'pictures' && item.library !== 'svg-assets')) return;
+      if (disposed || (item.library !== 'pictures' && item.library !== 'svg-assets')) return false;
       const { file } = item;
       const { editActions } = await import('@/app/editor/edit-actions');
-      // the edit session starts first (a PDF on its Home ribbon); never dropped in silence
-      const placed = await editActions().insertLibraryImage(
-        new File([file.bytes.slice()], file.name, { type: file.mimeType }),
+      // the edit session starts first (a PDF on its Home ribbon); false when the PDF cannot
+      // take it (permissions, no document, an undecodable picture): the shell opens it as a
+      // new file and says so (libraries.md, 3)
+      return (
+        !disposed &&
+        (await editActions().insertLibraryImage(
+          new File([file.bytes.slice()], file.name, { type: file.mimeType }),
+        ))
       );
-      if (placed || disposed) return;
-      // a PDF that cannot take it (its permissions, no document): the item opens as a new
-      // file, never dropped (libraries.md, 3)
-      if (context.openNew) context.openNew({ ...file, id: crypto.randomUUID() });
-      else showToast(t('dialogs.error.unexpected'), 'error');
     },
     async save(options) {
       const before = documentStore.getState();

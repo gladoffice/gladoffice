@@ -422,6 +422,30 @@ describe('PDF Edit tab › Insert and Replace picture', () => {
     expect(picking.pickImageFile).not.toHaveBeenCalled();
   });
 
+  it('a protection installed while the picture decodes: nothing placed, refused', async () => {
+    // review r3 P1: the permission check is on the document that receives the command
+    await openDoc(await makeFixture('blank'));
+    picking.decodeImageForEmbed.mockImplementation(async () => {
+      vi.spyOn(security, 'readPermissions').mockReturnValue({
+        ...security.readPermissions(documentStore.getState().doc!),
+        modify: false,
+      });
+      vi.spyOn(security, 'isOwnerUnlocked').mockReturnValue(false);
+      return { decoded: { width: 2, height: 1, rgba: new Uint8Array(8) } };
+    });
+    const before = steps();
+    expect(await editActions().insertLibraryImage(new File(['<svg/>'], 'Star.svg'))).toBe(false);
+    expect(images()).toHaveLength(0);
+    expect(steps()).toBe(before);
+  });
+
+  it('a picture that cannot be decoded is refused, nothing placed', async () => {
+    await openDoc(await makeFixture('blank'));
+    picking.decodeImageForEmbed.mockRejectedValue(new Error('Could not decode'));
+    expect(await editActions().insertLibraryImage(new File(['x'], 'x.png'))).toBe(false);
+    expect(images()).toHaveLength(0);
+  });
+
   it('a library picture for a PDF outside edit mode enters the edit session first', async () => {
     // a PDF left on its Home ribbon: no edit session yet (pdf-image-tools.md, Insert image)
     await documentStore

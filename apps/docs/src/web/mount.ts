@@ -862,7 +862,7 @@ export async function mountEditor(
         const current = () => (disposed ? undefined : controller?.editor)
         const at = current()?.state // the place, taken before anything loads (docs-insert-ui.md)
         const load = import('../web-svelte/library-insert')
-        return load.then((m) => void m.insertInto(current, item, at, context.openNew))
+        return load.then((m) => m.insertInto(current, item, at))
       },
       // the workspace control's Undo and Redo (agent-rpc.md), without moving focus out of the dock
       undo() {

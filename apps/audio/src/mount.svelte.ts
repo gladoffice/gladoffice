@@ -405,7 +405,8 @@ export async function mountEditor(
     // a sound the shell's library chose for this tab: in at the cursor, as the Sound
     // effects popover puts it (docs/spec/libraries.md, 3 and 5)
     async insertLibraryItem(item) {
-      if (item.library === 'sounds') await controller.insertSound(item.sound as SfxId, item.name)
+      // false when it cannot go in: the shell opens it as a new file and says so
+      return item.library === 'sounds' && controller.insertSound(item.sound as SfxId, item.name)
     },
     dispose() {
       agent?.dispose()
