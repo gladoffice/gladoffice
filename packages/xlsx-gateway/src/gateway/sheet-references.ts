@@ -26,6 +26,7 @@ export interface SheetReference {
   /** what follows the `!` when it is not an address (a sheet-scoped name), else empty */
   readonly name: string
 }
+import { columnIndex, columnLabel } from '../domain/cell-address'
 
 const SHEET = String.raw`[\p{L}_][\p{L}\p{N}_.]*`
 const ADDRESS =
@@ -317,4 +318,31 @@ export function renameSheetInLinkTarget(target: string, oldName: string, newName
   if (/^[a-z][a-z0-9+.-]*:/i.test(target)) return target
   const hash = target.startsWith('#') ? '#' : ''
   return hash + renameSheetInLocation(target.slice(hash.length), oldName, newName)
+}
+
+const GRID_ROWS = 1_048_576
+const GRID_COLUMNS = 16_384
+
+/// The one grid-edge rule for a shifted address (the save writer and the CLI): a range's
+/// far end pushed past the last row or column stops there, as Excel keeps
+/// `$B$2:$B$1048576` ending at the last row when rows are inserted above it; a single cell
+/// or a range's near end pushed off the grid is a deleted reference (null, #REF!).
+export function clampToGrid(address: string | null): string | null {
+  if (address === null) return null
+  const ends = address.split(':')
+  const clamped = ends.map((end, index) => {
+    const match = /^(\$?)([A-Za-z]*)(\$?)([0-9]*)$/.exec(end)
+    if (!match) return end
+    const letters = match[2] ?? ''
+    const digits = match[4] ?? ''
+    const column = letters === '' ? 0 : columnIndex(letters)
+    const row = digits === '' ? 0 : Number(digits) - 1
+    if (column < GRID_COLUMNS && row < GRID_ROWS) return end
+    if (index === 0 || ends.length === 1) return null
+    return (
+      (letters === '' ? '' : `${match[1]}${columnLabel(Math.min(column, GRID_COLUMNS - 1))}`) +
+      (digits === '' ? '' : `${match[3]}${Math.min(row, GRID_ROWS - 1) + 1}`)
+    )
+  })
+  return clamped.some((end) => end === null) ? null : clamped.join(':')
 }

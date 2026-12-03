@@ -2,7 +2,12 @@
 // Modified by GladOffice.
 import { columnIndex, columnLabel } from './cell-address'
 import type { StructuralOperation } from './workbook-dsl'
-import { sameSheetName, scanSheetRanges, type SheetReference } from '../gateway/sheet-references'
+import {
+  clampToGrid,
+  sameSheetName,
+  scanSheetRanges,
+  type SheetReference,
+} from '../gateway/sheet-references'
 
 /**
  * Rewrites A1-style references in a formula after rows/columns shift, the way
@@ -67,16 +72,11 @@ function formatRef(part: RefPart): string {
   return `${part.colAbs}${columnLabel(part.col)}${part.rowAbs}${part.row + 1}`
 }
 
-/**
- * Shifted reference. null means the ref fell inside a deleted region; undefined
- * means the shift pushed it past the grid edge, which Excel rewrites to #REF!
- * as surely (offsetRefPart has the mirror check for copy/fill).
- */
-function shiftRefPart(part: RefPart, spec: ShiftSpec): RefPart | null | undefined {
-  const value = spec.axis === 'row' ? part.row : part.col
-  const shifted = shiftIndex(value, spec)
+/** A reference part after the shift, past the grid edge as well (clampToGrid decides
+ *  what an address past the edge becomes); null when its cells are deleted. */
+function moveRefPart(part: RefPart, spec: ShiftSpec): RefPart | null {
+  const shifted = shiftIndex(spec.axis === 'row' ? part.row : part.col, spec)
   if (shifted === null) return null
-  if (shifted >= (spec.axis === 'row' ? MAX_GRID_ROWS : MAX_GRID_COLUMNS)) return undefined
   return spec.axis === 'row' ? { ...part, row: shifted } : { ...part, col: shifted }
 }
 
@@ -319,15 +319,14 @@ export function shiftAddress(address: string, spec: ShiftSpec): string | null {
       row: rows[1]!.row,
     }
   }
-  let shiftedFirst = shiftRefPart(first, spec)
+  // shifted without a bound, then the one grid-edge rule (clampToGrid)
+  let shiftedFirst = moveRefPart(first, spec)
   if (second === undefined) {
-    if (!shiftedFirst) return null
-    return format(shiftedFirst)
+    return shiftedFirst === null ? null : clampToGrid(format(shiftedFirst))
   }
-  let shiftedSecond = shiftRefPart(second, spec)
-  if (shiftedFirst === undefined || shiftedSecond === undefined) return null
+  let shiftedSecond = moveRefPart(second, spec)
   if (!shiftedFirst && !shiftedSecond) return null
   shiftedFirst ??= clampRefPart(first, spec, 'start')
   shiftedSecond ??= clampRefPart(second, spec, 'end')
-  return `${format(shiftedFirst)}:${format(shiftedSecond)}`
+  return clampToGrid(`${format(shiftedFirst)}:${format(shiftedSecond)}`)
 }

@@ -16,6 +16,7 @@ import {
   strictTagAttributes,
 } from '@gladoffice/ooxml-repair/opc'
 import {
+  clampToGrid,
   formatSheetQualifier,
   sameSheetName,
   scanSheetRanges,
@@ -1762,33 +1763,6 @@ export function shiftFormulaText(
     at = end
   }
   return at === 0 ? formula : result + formula.slice(at)
-}
-
-/// A shifted address inside Excel's grid: a range's far end past the last row or column
-/// stops there, as Excel keeps `$B$2:$B$1048576` ending at the last row; a cell or a
-/// range's near end pushed off the grid is a deleted reference (null).
-function clampToGrid(token: string | null): string | null {
-  if (token === null) return null
-  const ends = token.split(':')
-  const clamped = ends.map((end, index) => {
-    const match = /^(\$?)([A-Z]*)(\$?)([0-9]*)$/.exec(end)
-    if (!match) return end
-    const letters = match[2] ?? ''
-    const digits = match[4] ?? ''
-    const column = letters === '' ? 0 : lettersToColumn(letters)
-    const row = digits === '' ? 0 : Number(digits) - 1
-    const offColumn = column > SHARED_MAX_COLUMN - 1
-    const offRow = row > SHARED_MAX_ROW - 1
-    if (!offColumn && !offRow) return end
-    if (index === 0) return null
-    return (
-      (letters === ''
-        ? ''
-        : `${match[1]}${columnToLetters(Math.min(column, SHARED_MAX_COLUMN - 1))}`) +
-      (digits === '' ? '' : `${match[3]}${Math.min(row, SHARED_MAX_ROW - 1) + 1}`)
-    )
-  })
-  return clamped.some((end) => end === null) ? null : clamped.join(':')
 }
 
 function shiftReferenceToken(token: string, shift: Shift, axis: Axis): string | null {

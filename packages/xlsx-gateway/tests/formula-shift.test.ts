@@ -173,7 +173,7 @@ describe('shiftFormulaRefs on columns', () => {
 })
 
 describe('shiftFormulaRefs at the grid edge', () => {
-  it('turns a ref the shift pushes past the last row or column into #REF!', () => {
+  it('turns a cell or near end pushed past the last row or column into #REF!', () => {
     const lastRow = shiftFormulaRefs('=A1048576', insertRows(2, 5), true, SHEET)
     expect(lastRow.formula).toBe('=#REF!')
     expect(lastRow.hasRefError).toBe(true)
@@ -181,16 +181,23 @@ describe('shiftFormulaRefs at the grid edge', () => {
     const lastColumn = shiftFormulaRefs('=XFD1', insertCols('B', 1), true, SHEET)
     expect(lastColumn.formula).toBe('=#REF!')
 
-    // Spans take the same bound, and a range that only overruns at its far end
-    // is #REF! too — never shrunk into an inverted range.
+    // a span whose near end leaves the grid is gone too
     expect(shiftFormulaRefs('=SUM(XFD:XFD)', insertCols('B', 1), true, SHEET).formula).toBe(
       '=SUM(#REF!)',
     )
+  })
+
+  it('keeps a range ending at the last row or column clamped there, as Excel does', () => {
+    // Excel keeps $B$2:$B$1048576 ending at the last row when rows go in above it (the one
+    // grid-edge rule of the save writer, clampToGrid)
     expect(shiftFormulaRefs('=SUM(2:1048576)', insertRows(2, 1), true, SHEET).formula).toBe(
-      '=SUM(#REF!)',
+      '=SUM(3:1048576)',
     )
     expect(shiftFormulaRefs('=SUM(A2:B1048576)', insertRows(2, 1), true, SHEET).formula).toBe(
-      '=SUM(#REF!)',
+      '=SUM(A3:B1048576)',
+    )
+    expect(shiftFormulaRefs('=SUM(C1:XFD1)', insertCols('B', 1), true, SHEET).formula).toBe(
+      '=SUM(D1:XFD1)',
     )
   })
 })
