@@ -741,10 +741,11 @@ Malformed files).
   `mimetype` file, as for `.glad`, `.gladdoc` and `.gladsheet`.
 - **Command line and MCP.** `gladoffice audio read`, `apply`, `check` and `render` (and MCP
   `audio_read`, `audio_apply`, `audio_check`, `audio_render`) take a `.gladaudio` file or
-  folder. `read` lists the tracks with their clips and gives `meta` as `detail.project.meta`;
-  the op `setDocumentInfo` sets `meta` with the fields and checks of the other domains'
-  `setDocumentInfo` (the common metadata, `""` or `[]` removes one) and `album` and `date`
-  instead of Office's three (on a sound file it tags the file `apply` writes); `apply` writes a project back in its own
+  folder. `read` lists the tracks with their clips and gives `meta` as `detail.meta`;
+  the editor's op `setDocumentInfo` (docs/spec/audio.md, AI; the in-app AI's and a live
+  tab's too) sets `meta` with the fields and checks of the other domains' `setDocumentInfo`
+  (the common metadata, `""` or `[]` removes one) and `album` and `date` instead of Office's
+  three (on a sound file it tags the file `apply` writes); `apply` writes a project back in its own
   form (file or folder) and makes one from a sound file with `--out x.gladaudio` (`--folder`
   for the folder form); `render` writes the mix (or `--labels`, one file per range label) with
   the project's `meta` as tags; `check` runs the strict reader and the warnings above.
@@ -932,6 +933,11 @@ to every author`.
 `setDocumentInfo sets a project's meta and keeps the fields it does not name`,
 `setDocumentInfo refuses a malformed field and Office's fields in audio`, `setDocumentInfo on
 a sound file tags the file apply writes`.
+
+`packages/audio-core/tests/ops-meta.test.ts`: `setDocumentInfo sets the tags as one undo step
+the editor undoes and redoes`, `setDocumentInfo refuses what every domain's setDocumentInfo
+refuses`, `the agent's view of the document gives the tags`, `a read-only project refuses
+setDocumentInfo`.
 
 `packages/audio-core/tests/format-doc.test.ts`: `every example on the gladaudio page reads with
 the real reader`, `the JSON Schema accepts what the reader reads and names every field of the

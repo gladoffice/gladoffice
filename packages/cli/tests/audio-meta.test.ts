@@ -61,7 +61,7 @@ describe('audio meta in the CLI', () => {
     expect(projectJson(path)).toMatchObject({ meta })
     expect(projectJson(path).minor).toBeUndefined()
     const read = (await cli(['audio', 'read', path], dir)).json().detail
-    expect(read.project.meta).toEqual(meta)
+    expect(read.meta).toEqual(meta)
   })
 
   it("setDocumentInfo sets a project's meta and keeps the fields it does not name", async () => {
@@ -93,9 +93,9 @@ describe('audio meta in the CLI', () => {
     for (const [op, words] of [
       [{ op: 'setDocumentInfo', license: 'not a license!' }, 'license'],
       [{ op: 'setDocumentInfo', company: 'Acme' }, 'unknown field "company"'],
-      [{ op: 'setDocumentInfo', artist: 'Ana' }, 'use authors'],
-      [{ op: 'setDocumentInfo', album: 'x'.repeat(1001) }, 'album is longer than 1000'],
-      [{ op: 'setDocumentInfo', date: 2026 }, 'date must be a string'],
+      [{ op: 'setDocumentInfo', artist: 'Ana' }, 'unknown field "artist"'],
+      [{ op: 'setDocumentInfo', album: 'x'.repeat(1001) }, 'album'],
+      [{ op: 'setDocumentInfo', date: 2026 }, 'date'],
     ] as const) {
       const r = await cli(['audio', 'apply', path, '--ops', ops(dir, [op])], dir)
       expect(r.code).not.toBe(0)

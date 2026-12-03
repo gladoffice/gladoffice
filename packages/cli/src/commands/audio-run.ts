@@ -3,11 +3,7 @@ import { basename, dirname, extname, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import { DEFAULT_LOUDNESS_TARGET, describeAudio } from '@gladoffice/audio-core/inspect'
-import {
-  applyAudioOps,
-  type AudioOpsApplied,
-  type AudioOpsResult,
-} from '@gladoffice/audio-core/ops'
+import { applyAudioOps } from '@gladoffice/audio-core/ops'
 import {
   AUDIO_CHECKS,
   audioIssueDrafts,
@@ -19,9 +15,7 @@ import {
   RENDER_FORMATS,
   type AudioRenderFormat,
   type OpenedAudio,
-  AUDIO_INFO,
 } from '../formats/audio'
-import { docInfoPatch, withoutDocInfo } from '../formats/doc-info'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { isPackagePath, outputForm, readOnlyPackage } from '../package-folder'
@@ -157,7 +151,6 @@ async function read(file: string | undefined, ctx: CommandContext): Promise<Comm
       form: project.form,
       bits: project.info.bits,
       ...(project.info.name !== undefined ? { name: project.info.name } : {}),
-      ...(project.info.meta ? { meta: project.info.meta } : {}),
       ...(project.info.newer ? { newer: project.info.newer, readOnly: true } : {}),
       ...(project.warnings.length
         ? { warnings: project.warnings.map((w) => `${w.code}: ${w.message}`) }
@@ -192,35 +185,18 @@ async function apply(
   const batch = await runApplyBatch(
     args,
     ops,
-    (all) =>
-      // setDocumentInfo sets the project's meta, not the sound: checked here, left out there
-      withoutDocInfo(
-        all,
-        async (some) => {
-          ran = some
-          // a batch of setDocumentInfo alone changes no sound (a read-only one is still refused)
-          if (!some.length && !doc.readOnly) {
-            const selection = { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
-            const ok: AudioOpsApplied = {
-              summary: [],
-              selection,
-              clipboard: undefined,
-              changed: false,
-            }
-            return { ok }
-          }
-          const r: AudioOpsResult = await applyAudioOps(doc, some, {
-            load: async (name) => {
-              const input = resolveInput(name, ctx)
-              return loadForDoc(doc, undefined, input, ctx.env)
-            },
-            // speech for a tts op, made on use (docs/spec/tts.md, 9)
-            speak: async (request) => (await import('../formats/speech')).speak(request, ctx.env),
-          })
-          return 'failure' in r ? { failure: r.failure } : { ok: r }
+    async (some) => {
+      ran = some
+      const r = await applyAudioOps(doc, some, {
+        load: async (name) => {
+          const input = resolveInput(name, ctx)
+          return loadForDoc(doc, undefined, input, ctx.env)
         },
-        AUDIO_INFO,
-      ),
+        // speech for a tts op, made on use (docs/spec/tts.md, 9)
+        speak: async (request) => (await import('../formats/speech')).speak(request, ctx.env),
+      })
+      return 'failure' in r ? { failure: r.failure } : { ok: r }
+    },
     (f) => opSuggestion(f, 'audio'),
   ).catch((err: unknown) => {
     if (!(err instanceof CliError)) throw err
@@ -235,11 +211,6 @@ async function apply(
     throw refused
   })
   const { outcome: result, applied } = batch
-  // the project's meta with the batch's setDocumentInfo fields over it ("" or [] removes one)
-  const patch = docInfoPatch(ops, AUDIO_INFO)
-  const meta: SoundTags | undefined = patch
-    ? { ...project?.info.meta, ...(patch as SoundTags) }
-    : project?.info.meta
   const done = (r: CommandResult) => {
     const out = batch.done(r)
     const failures = out.detail?.failures as OpFailure[] | undefined
@@ -330,11 +301,7 @@ async function apply(
     if (out === undefined && project?.info.newer) throw readOnlyPackage(output)
     const form = out === undefined ? project!.form : outputForm(out, output, folder)
     const depth = bitsFlag(args)
-    const info = {
-      ...(project?.info ?? { bits }),
-      ...(depth ? { bits: depth } : {}),
-      ...(meta ? { meta } : {}),
-    }
+    const info = { ...(project?.info ?? { bits }), ...(depth ? { bits: depth } : {}) }
     const { saveProject } = await import('../formats/audio-project')
     // a newer project is never written over, --force or not (writeChecked's check)
     const written = await saveProject(output, doc, info, form)
@@ -361,7 +328,10 @@ async function apply(
         suggestion: 'use an --out ending in .wav, .flac, .mp3 or .gladaudio',
       },
     )
-  await writeChecked(output, await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, meta))
+  await writeChecked(
+    output,
+    await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, doc.meta),
+  )
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${summaryTail}`,
     outputPath: output,
@@ -397,8 +367,8 @@ async function render(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc, bits, project } = await load(file, ctx)
-  const tags = project?.info.meta
+  const { path, doc, bits } = await load(file, ctx)
+  const tags = doc.meta
   const out = flagString(args, 'out')
   if (!out)
     throw new CliError(EXIT.usage, 'missing --out <path>', undefined, {

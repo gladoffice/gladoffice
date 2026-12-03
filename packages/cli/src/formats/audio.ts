@@ -17,8 +17,6 @@ import { readFlac, type FlacLimits } from '@gladoffice/audio-core/flac-decode'
 import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
-import { LIMITS } from '@gladoffice/audio-core/project-fields'
-import { COMMON_NOTE, DOC_INFO_OP, docInfoEntry, type InfoFields } from './doc-info'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
@@ -197,39 +195,15 @@ export async function loadForDoc(
 
 let catalogCache: OpCatalog | undefined
 
-/**
- * A project's `meta` beside the common metadata: `album` and `date`, at most the reader's
- * text length (docs/format/gladaudio.md, The project's tags)
- */
-export const AUDIO_INFO: InfoFields = {
-  fields: {
-    album: 'the album or collection the sound belongs to',
-    date: 'the recording date as written, such as 2026-12-02',
-  },
-  maxLength: LIMITS.text,
-  note: `a .gladaudio project's meta, the common metadata of every GladOffice format plus album and date, written into the tags of a rendered file; on a sound file, the tags of the file apply writes: ${COMMON_NOTE}; \`read\` gives it as detail.project.meta`,
-}
-
 /** `guide audio`: one entry per op with its JSON schema (the editor's catalogue, fingerprinted). */
 export function audioOpCatalog(): OpCatalog {
-  if (catalogCache) return catalogCache
-  const body = audioOpCatalogBody(
-    SFX_IDS,
-    VOICES.map((v) => v.id),
-    soundGuide(SFX_META, synthGuideLines()),
+  catalogCache ??= withFingerprint(
+    audioOpCatalogBody(
+      SFX_IDS,
+      VOICES.map((v) => v.id),
+      soundGuide(SFX_META, synthGuideLines()),
+    ),
   )
-  catalogCache = withFingerprint({
-    ...body,
-    groups: [
-      ...body.groups,
-      {
-        name: 'info',
-        summary: "the project's title, authors, license and other tags",
-        ops: [DOC_INFO_OP],
-      },
-    ],
-    ops: [...body.ops, docInfoEntry('info', AUDIO_INFO)],
-  })
   return catalogCache
 }
 

@@ -97,8 +97,10 @@ category?, comments?}` (`docs apply`, `sheet apply`, `slides apply`, `design app
   app's agent calls: it changes the file's properties, not the document's content.
 - `audio apply` takes the same `setDocumentInfo` with `album` and `date` in place of Office's
   subject, category and company: it sets a `.gladaudio`'s `meta`, and on a sound file the
-  tags of the file it writes (docs/format/gladaudio.md, The project's tags). `audio read`
-  gives a project's `meta` as `detail.project.meta`.
+  tags of the file it writes (docs/format/gladaudio.md, The project's tags). It is an op of
+  the Audio editor's own catalogue (`packages/audio-core/src/ops-meta.ts`), so the in-app AI
+  and a live tab set the tags the same way, as an undoable edit (docs/spec/audio.md, AI).
+  `audio read` gives them as `detail.meta`.
 
 ## Acceptance
 
