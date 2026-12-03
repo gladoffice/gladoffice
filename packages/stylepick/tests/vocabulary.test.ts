@@ -301,6 +301,9 @@ describe('the generated style vocabulary', () => {
       const terminal = prompt(`terminal-session--${theme}`)
       expect(terminal, theme).toContain('box-drawn panel')
       expect(terminal, theme).not.toMatch(/block[- ]character/)
+      // its output lines are blurred text: the closing rule forbids only readable text
+      expect(terminal, theme).toContain('Text as blurred unreadable monospaced lines')
+      expect(terminal, theme).not.toMatch(/\bNo text, letters\b/)
     }
   })
 

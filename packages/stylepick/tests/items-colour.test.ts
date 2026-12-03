@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, test } from 'vitest'
@@ -108,15 +108,18 @@ describe('coloursFromStyles', () => {
 
 describe('hand-tuned style palettes (stylepick.md 4.2, Colour)', () => {
   it('a rerun of the generator writes the committed palettes, hand-tuned roles included', () => {
-    const committed = new Map(
-      readJson<ItemOption<ColourValues>[]>('data/items/style-colours.json').map((o) => [o.id, o]),
-    )
-    // a rerun of the generator writes exactly the committed palettes, hand-tuned roles included
+    const file = readJson<ItemOption<ColourValues>[]>('data/items/style-colours.json')
+    const committed = new Map(file.map((o) => [o.id, o]))
+    // the whole file, as build-colour.ts writes it: no palette changed, dropped, added or moved
     const ids = readJson<{ id: string }[]>('data/styles.json').map((s) => s.id)
-    const changed = coloursFromStyles(ids, ROOT).filter(
+    const regenerated = coloursFromStyles(ids, ROOT)
+    const changed = regenerated.filter(
       (o) => JSON.stringify(o) !== JSON.stringify(committed.get(o.id)),
     )
     expect(changed.map((o) => o.id)).toEqual([])
+    expect(JSON.stringify(regenerated, null, 1) + '\n').toBe(
+      readFileSync(join(ROOT, 'data/items/style-colours.json'), 'utf8'),
+    )
     const mono = committed.get('from-style:monochrome-ui')!.values.dark
     expect([mono.ground, mono.primary]).toEqual(['#0A0A0A', '#FFFFFF'])
     expect(committed.get('from-style:soft-utility-ui')!.values.light.surface).toBe('#FFFFFF')

@@ -298,6 +298,31 @@ describe('auto-animate v2', () => {
     }
   })
 
+  it("a soft-utility-ui deck's cards enter with the gentle squash-pop", () => {
+    const cardOf = (k: number) => ({
+      id: `card-${k}`,
+      type: 'group' as const,
+      x: 960 + k * 300,
+      y: 600,
+      width: 260,
+      height: 300,
+      rotation: 0,
+      opacity: 1,
+      children: [
+        createShape({ id: `card-bg-${k}`, x: 960 + k * 300, y: 600, width: 260, height: 300 }),
+        text('body', 980 + k * 300, 620, 220, 80, { text: `Steps ${k}` }),
+      ],
+    })
+    const t = deck(['soft-utility-ui'])
+    t.pages[1]!.elements.push(cardOf(0), cardOf(1))
+    const plan = choreograph(t, later)
+    for (const k of [0, 1])
+      expect(plan.pages[1]!.elements.get(`card-${k}`)?.[0], `card ${k}`).toMatchObject({
+        effect: 'squash-pop',
+        params: { k: 0.04 },
+      })
+  })
+
   it("a time label sets the page's time", () => {
     expect(timeLabel('0–4초 | 예시 시간')).toEqual([0, 4])
     expect(timeLabel('00:00-00:10')).toEqual([0, 10])

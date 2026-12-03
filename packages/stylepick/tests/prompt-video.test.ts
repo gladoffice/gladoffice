@@ -70,7 +70,8 @@ describe('video prompts', () => {
     expect(short).toContain('## Video\n')
   })
 
-  it('e-ink changes in steps: its video moves in stop motion, never with smooth slides (stylepick.md 8.1, Video)', () => {
+  // stylepick.md 4.5 and 8.1, Video
+  it('e-ink changes in steps: its video moves in stop motion, never with smooth slides', () => {
     expect(DEFAULTS['e-ink']!.motion.slice(0, 2)).toEqual(['none', 'stop-motion'])
     const text = video(promptData('e-ink', 'en'))
     const v = PROMPT_EN.video!
