@@ -100,7 +100,7 @@ describe('package folders', () => {
     second.delete('comments/0001.json')
     second.set('styles/Heading1.json', strToU8('{}'))
     const result = await writePackageFolder(dir, second)
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       written: ['body.gdt', 'styles/Heading1.json'],
       removed: ['comments/0001.json', 'comments'],
     })
@@ -126,12 +126,18 @@ describe('package folders', () => {
     await (await dir.directory('text')).write('body.gdt', crlf('one\ntwo\n'))
     dir.reset()
     // the same package: nothing is written, though the bytes differ in their line ends
-    expect(await writePackageFolder(dir, first)).toEqual({ written: [], removed: [] })
+    const same = await writePackageFolder(dir, first)
+    expect(same).toMatchObject({ written: [], removed: [] })
     expect(dir.log()).toEqual({ writes: [], removes: [] })
+    // its entries come back as the folder holds them: the checkout's CRLF
+    expect(strFromU8(same.entries.get('text/body.gdt')!)).toBe('one\r\ntwo\r\n')
     // one line changed: that file is written, still CRLF, and nothing else
     const next = new Map(first)
     next.set('text/body.gdt', strToU8('one\ntwo changed\n'))
-    expect(await writePackageFolder(dir, next)).toEqual({ written: ['text/body.gdt'], removed: [] })
+    expect(await writePackageFolder(dir, next)).toMatchObject({
+      written: ['text/body.gdt'],
+      removed: [],
+    })
     expect(strFromU8(await (await dir.directory('text')).read('body.gdt'))).toBe(
       'one\r\ntwo changed\r\n',
     )

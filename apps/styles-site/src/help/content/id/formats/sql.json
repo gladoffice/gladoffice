@@ -1,0 +1,65 @@
+{
+  "title": "Berkas SQL: pengertian dan cara membuka skrip .sql | GladOffice",
+  "description": ".sql memuat pernyataan basis data: kueri, definisi tabel, atau dump lengkap. Baca dan edit dengan pewarnaan SQL di browser. Tanpa unggah.",
+  "h1": "SQL",
+  "name": "Skrip SQL",
+  "lead": "`.sql` adalah teks berisi pernyataan SQL. Isinya dapat berupa satu kueri, skrip pembuat tabel, atau dump seluruh basis data.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.sql`"
+    },
+    {
+      "label": "Bahasa",
+      "value": "SQL, Structured Query Language"
+    },
+    {
+      "label": "Standar",
+      "value": "ISO/IEC 9075, dengan dialek tiap basis data"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Pernyataan teks biasa yang diakhiri `;`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas SQL",
+      "paragraphs": [
+        "Pernyataan SQL seperti `SELECT`, `INSERT`, `CREATE TABLE`, dan `UPDATE` membaca serta mengubah data dalam basis data relasional. `.sql` menyimpannya sebagai teks agar dapat dijalankan ulang, dibagikan, atau dimasukkan ke kontrol versi.",
+        "Alat cadangan seperti `mysqldump` dan `pg_dump` menulis seluruh basis data sebagai `.sql`: definisi tabel diikuti banyak baris `INSERT`. Setiap basis data menambahkan ekstensi sendiri, sehingga dump dari satu sistem mungkin perlu diubah agar berjalan di sistem lain."
+      ]
+    },
+    {
+      "h2": "Cara Kode & Teks menangani SQL",
+      "list": [
+        {
+          "text": "Mewarnai kata kunci, string, angka, dan komentar dengan penyorot SQL standar, yang hanya dimuat saat SQL dibuka."
+        },
+        {
+          "text": "Cari dan Ganti dengan ekspresi reguler serta Buka baris membantu bekerja dengan dump panjang."
+        },
+        {
+          "text": "Di sini berkas hanya berupa teks: tidak ada koneksi basis data atau eksekusi pernyataan."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpan dengan pewarnaan SQL, tanpa menjalankannya."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah GladOffice membuka basis data .db atau .sqlite?",
+      "a": "Tidak sebagai basis data. Berkas ini bersifat biner sehingga dibuka di penampil heksadesimal, yang menampilkan bita dan mengenali berkas SQLite sebagai SQLite. Tabel dan baris tidak dibaca."
+    },
+    {
+      "q": "Bagaimana melihat tabel dari dump SQL sebagai spreadsheet?",
+      "a": "GladOffice tidak mengimpor dump SQL. Ekspor tabel dari basis data Anda sebagai CSV, lalu buka di [aplikasi Spreadsheet](apps/sheet)."
+    }
+  ],
+  "related": ["formats/csv", "formats/json", "formats/txt"]
+}

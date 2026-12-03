@@ -1,0 +1,94 @@
+{
+  "title": "MOBIファイルとは？開き方と変換方法 | GladOffice",
+  "description": "MOBIはMobipocketが開発した旧Kindle電子書籍形式です。ブラウザーで読み、EPUB、AZW3、PDF、Wordに変換できます。無料で、アップロードは不要です。",
+  "h1": "MOBI",
+  "name": "Mobipocket電子書籍",
+  "lead": "MOBIはMobipocketの電子書籍形式です。Amazonが同社を買収し、初期のKindleで採用しました。無料の本や古いKindle本の多くは、今でもMOBIファイルです。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.mobi`"
+    },
+    {
+      "label": "メディアタイプ",
+      "value": "`application/x-mobipocket-ebook`"
+    },
+    {
+      "label": "開発元",
+      "value": "Mobipocket（2005年にAmazonが買収）"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "圧縮したHTMLテキストのレコードと画像を格納するPalmデータベース"
+    },
+    {
+      "label": "後継形式",
+      "value": "AZW3（KF8）、その後KFX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "MOBIファイルとは",
+      "paragraphs": [
+        "MOBIファイルはPalmデータベースです。タイトルなどの情報を持つヘッダーレコードの後に、本のHTMLテキストを小さく圧縮したレコードと画像が続きます。HTMLは古く簡素なため、EPUBやAZW3に比べてレイアウトの選択肢が限られます。",
+        "AmazonはMOBIを基にKindleを開発しました。後のKindle本はAZW3（KF8）を使い、作成ツールが出力するMOBIファイルの多くには、旧MOBI部分とKF8部分の両方が入っています。"
+      ]
+    },
+    {
+      "h2": "GladOfficeでできること",
+      "list": [
+        {
+          "text": "旧MOBIの本も、KF8部分を含むMOBIファイルも読めます。KF8部分がある場合は、そちらを読み込みます。"
+        },
+        {
+          "text": "DRM付きの本は開けません。暗号化タイプが0以外のMOBIには、「この電子書籍はDRMで保護されているため開けません」と表示します。"
+        },
+        {
+          "text": "「ファイル › 名前を付けて保存…」でEPUB、AZW3、PDF、DOCXとして保存します。MOBIは書き出しません。"
+        }
+      ]
+    },
+    {
+      "h2": "現在のKindleとMOBI",
+      "paragraphs": [
+        "Kindle端末は、ケーブルでコピーしたMOBIファイルを今も開けます。Kindle用なら、レイアウトをより多く保持できる[AZW3にMOBIを変換](convert/mobi-to-azw3)してください。他のリーダー用なら[MOBIをEPUBに変換](convert/mobi-to-epub)してください。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "目次、ブックマーク、ハイライト、メモを使って読み、EPUB、AZW3、PDF、DOCXとして保存できます。"
+    }
+  ],
+  "compare": {
+    "columns": ["形式", "開発元", "読める環境", "レイアウト"],
+    "rows": [
+      {
+        "label": "MOBI",
+        "cells": ["Mobipocket、後にAmazon", "Kindle（ケーブル転送）", "簡単なHTML"]
+      },
+      {
+        "label": "AZW3",
+        "cells": ["Amazon", "Kindle（ケーブル転送）", "HTML5とCSSの一部"]
+      },
+      {
+        "label": "EPUB",
+        "cells": [
+          "IDPF（現在はW3C）",
+          "ケーブル転送のKindleを除くほとんどのリーダー",
+          "HTMLとCSSによるリフロー"
+        ]
+      },
+      {
+        "label": "KFX",
+        "cells": [
+          "Amazon",
+          "Kindleストアから取得したKindle本",
+          "Amazon独自。GladOfficeでは開けません"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
+}

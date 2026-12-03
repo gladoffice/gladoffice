@@ -30,7 +30,7 @@ test('search finds a style and opens its page', async ({ page }) => {
   await expect(page).toHaveURL(/\/ukiyo-e$/)
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/Ukiyo/i)
   // in another language, by its English name
-  await page.goto('/styles/fr/bauhaus')
+  await page.goto('/fr/styles/bauhaus')
   await page.locator('header.shell-bar').getByRole('combobox').fill('woodcut')
   await expect(page.getByRole('option').first()).toBeVisible()
   expect(foreign).toEqual([])
@@ -88,7 +88,7 @@ test('a template card links to its preview and its Use link opens the template',
   await page.keyboard.press('Tab')
   await expect(use).toBeFocused()
   // in another language
-  await page.goto('/styles/ja/woodcut')
+  await page.goto('/ja/styles/woodcut')
   const ja = page.locator('.template-cards > li').first()
   const jaId = await ja.locator('a.template-use').getAttribute('data-template')
   await expect(ja.locator('a.template-link')).toHaveAttribute(
@@ -165,11 +165,11 @@ test.describe('narrow site pages', () => {
         '/styles/',
         '/styles/calendar',
         '/styles/favourites',
-        '/styles/zh/woodcut',
+        '/zh/styles/woodcut',
         '/styles/rubberhose',
         '/styles/bauhaus',
         '/styles/vaporwave',
-        '/styles/de/ukiyo-e',
+        '/de/styles/ukiyo-e',
       ]) {
         await page.goto(path)
         await expect(page.locator('main')).toBeVisible()
@@ -203,7 +203,7 @@ test('long words never widen a page, in any language, from 390 to 1440 px', asyn
   const paths = ['/styles/gaussian-splat', '/styles/prof-law', '/styles/bauhaus']
   for (const lang of ['', 'de/', 'fr/', 'es/', 'it/', 'pt/', 'ja/']) {
     for (const path of paths) {
-      const url = path.replace('/styles/', `/styles/${lang}`)
+      const url = `/${lang}${path.slice(1)}`
       await page.setViewportSize({ width: 1440, height: 900 })
       await page.goto(url)
       for (const width of [390, 768, 900, 1024, 1200, 1440]) {
@@ -295,7 +295,7 @@ test('the home search box finds styles by name', async ({ page }) => {
   await page.goBack()
   await expect(cards(page).first()).toContainText(/Ukiyo/i)
   // in French, by the English name; the header form's ?q= opens with the query
-  await browser(page, '/styles/fr/?q=woodcut')
+  await browser(page, '/fr/styles/?q=woodcut')
   await expect(page.getByRole('searchbox')).toHaveValue('woodcut')
   expect(await cards(page).count()).toBeGreaterThan(0)
 })
@@ -326,7 +326,7 @@ test('the pager moves through the pages', async ({ page }) => {
 
 test('a shared address opens with its filters selected', async ({ page }) => {
   await guard(page)
-  await browser(page, '/styles/zh/c/art-movements?era=1920s-1930s&complexity=4&mood=boldness:1')
+  await browser(page, '/zh/styles/c/art-movements?era=1920s-1930s&complexity=4&mood=boldness:1')
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
   await expect(page.locator('.browse .family-tab[aria-current="true"]')).toContainText('艺术流派')
   await expect(page.locator('select[data-filter="era"]')).toHaveValue('1920s-1930s')
@@ -353,7 +353,7 @@ test('without JavaScript the static pages link every style', async ({ browser: b
   await guard(page)
   const all = await total(page)
   const seen = new Set<string>()
-  let path: string | null = '/styles/zh/'
+  let path: string | null = '/zh/styles/'
   let pages = 0
   while (path) {
     await page.goto(path)
@@ -374,7 +374,7 @@ test('without JavaScript the static pages link every style', async ({ browser: b
   }
   expect(pages).toBe(Math.ceil(all / 48))
   expect(seen.size).toBe(all)
-  expect([...seen].every((h) => h.startsWith('/styles/zh/'))).toBe(true)
+  expect([...seen].every((h) => h.startsWith('/zh/styles/'))).toBe(true)
   // the family tabs link their pages, as with JavaScript
   await page.goto('/styles/')
   const tab = page.locator('.families .family-tab', { hasText: 'Photography' })
@@ -398,7 +398,7 @@ test('on a phone the filters fold behind a button', async ({ page }) => {
     '/styles/',
     '/styles/?use=business',
     '/styles/page/2',
-    '/styles/ja/c/painting',
+    '/ja/styles/c/painting',
   ]) {
     await page.goto(path)
     await expect(page.locator('.browse')).toBeVisible()
@@ -415,19 +415,19 @@ test('on a phone the filters fold behind a button', async ({ page }) => {
 
 test("a style page's facts link to Home with their filter", async ({ page }) => {
   await guard(page)
-  await page.goto('/styles/zh/bauhaus')
+  await page.goto('/zh/styles/bauhaus')
   const facts = page.locator('.facts a.fact')
   const hrefs = await facts.evaluateAll((list) => list.map((a) => a.getAttribute('href')))
-  expect(hrefs).toContain('/styles/zh/?era=1920s-1930s')
+  expect(hrefs).toContain('/zh/styles/?era=1920s-1930s')
   for (const use of ['culture-arts', 'business', 'education'])
-    expect(hrefs).toContain(`/styles/zh/?use=${use}`)
-  expect(hrefs).toContain('/styles/zh/c/graphic-design')
+    expect(hrefs).toContain(`/zh/styles/?use=${use}`)
+  expect(hrefs).toContain('/zh/styles/c/graphic-design')
   await expect(page.locator('.top-family a.top-sub')).toHaveAttribute(
     'href',
-    '/styles/zh/c/graphic-design/modernist-graphic',
+    '/zh/styles/c/graphic-design/modernist-graphic',
   )
   // a use opens Home with that filter selected
-  await page.locator('.facts a.fact[href="/styles/zh/?use=business"]').click()
+  await page.locator('.facts a.fact[href="/zh/styles/?use=business"]').click()
   await expect(page.locator('.browse')).toBeVisible()
   await expect(page).toHaveURL(/\/zh\/\?use=business$/)
   await expect(page.locator('select[data-filter="use"]')).toHaveValue('business')
@@ -478,7 +478,7 @@ test("the sidebar opens the chosen family's sub-categories and highlights the cu
   await expect(page).toHaveURL(/\/styles\/c\/photography$/)
   await expect(page.locator('.browse')).toBeVisible()
   // an older address with the sub-category in the query opens its page
-  await page.goto('/styles/zh/?family=painting&sub=east-asian-painting')
+  await page.goto('/zh/styles/?family=painting&sub=east-asian-painting')
   await expect(page).toHaveURL(/\/styles\/zh\/c\/painting\/east-asian-painting$/)
   await expect(page.locator('.sub-tab[aria-current="page"]').first()).toBeAttached()
   expect(foreign).toEqual([])
@@ -606,12 +606,12 @@ test('a sub-category page lists its styles under its breadcrumb and heading', as
   const context = await b.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
   await guard(page)
-  await page.goto('/styles/zh/c/painting/east-asian-painting')
+  await page.goto('/zh/styles/c/painting/east-asian-painting')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('东方绘画')
   await expect(page).toHaveTitle(/^东方绘画 · /)
   const crumbs = page.getByRole('navigation', { name: /./ }).filter({ has: page.locator('ol') })
   await expect(crumbs.first().locator('li')).toHaveText(['绘画', '东方绘画'])
-  await expect(crumbs.first().locator('a').first()).toHaveAttribute('href', '/styles/zh/c/painting')
+  await expect(crumbs.first().locator('a').first()).toHaveAttribute('href', '/zh/styles/c/painting')
   const cardsHere = page.locator('.browse-static .style-card')
   expect(await cardsHere.count()).toBeGreaterThan(5)
   // the family's sub-categories as links, this one current
@@ -627,7 +627,7 @@ test("a family page lists its styles without JavaScript, and the style page's fa
   const context = await b.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
   await guard(page)
-  await page.goto('/styles/zh/ukiyo-e')
+  await page.goto('/zh/styles/ukiyo-e')
   await page.locator('nav.top-family a').first().click()
   await expect(page).toHaveURL(/\/styles\/zh\/c\/printmaking$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('版画与印刷')
@@ -639,7 +639,7 @@ test("a family page lists its styles without JavaScript, and the style page's fa
   // its styles only, in the default order, 48 to a page, and its family current with its
   // sub-categories open
   const rows = (await (await page.request.get('/styles/browse-zh.json')).json()) as string[][]
-  const own = rows.filter((r) => r[2]!.startsWith('printmaking/')).map((r) => `/styles/zh/${r[0]}`)
+  const own = rows.filter((r) => r[2]!.startsWith('printmaking/')).map((r) => `/zh/styles/${r[0]}`)
   const hrefs = await page
     .locator('.browse-static .style-card')
     .evaluateAll((list) => list.map((a) => a.getAttribute('href')))
@@ -666,7 +666,7 @@ test("the crumbs over a style page's hero are on top at their centre and read at
     for (const width of [1280, 390]) {
       await page.emulateMedia({ colorScheme: scheme })
       await page.setViewportSize({ width, height: 700 })
-      await page.goto('/styles/zh/ukiyo-e')
+      await page.goto('/zh/styles/ukiyo-e')
       const links = page.locator('nav.top-family a')
       await expect(links).toHaveCount(2)
       for (const link of await links.all()) {
@@ -712,13 +712,13 @@ test("the crumbs over a style page's hero are on top at their centre and read at
 test('a style page has a breadcrumb and names its family and sub-category', async ({ page }) => {
   await guard(page)
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/styles/zh/ethiopian-modernism')
+  await page.goto('/zh/styles/ethiopian-modernism')
   const crumbs = page.locator('nav.crumbs')
   await expect(crumbs.locator('li')).toHaveText(['艺术流派', '各地现代主义', '埃塞俄比亚现代主义'])
   await expect(crumbs.locator('li').last()).toHaveAttribute('aria-current', 'page')
   await expect(crumbs.locator('a').nth(1)).toHaveAttribute(
     'href',
-    '/styles/zh/c/art-movements/regional-modernisms',
+    '/zh/styles/c/art-movements/regional-modernisms',
   )
   // the facts' family field: family › sub-category, both links
   const field = page.locator('.facts > div').first()
@@ -919,7 +919,7 @@ test('a style page notes that its defaults and its templates can be changed', as
     'title',
     /^Live preview of the website template /,
   )
-  await page.goto('/styles/ja/vaporwave')
+  await page.goto('/ja/styles/vaporwave')
   await expect(page.locator('.templates-note')).not.toBeEmpty()
 })
 
@@ -945,7 +945,7 @@ test('a style page shows its prompt, copies it, and links similar styles', async
   // what Copy copies ends with the design guide (docs/spec/styles-site.md, Prompt, Design guide)
   await expect(text).toHaveValue(/\n## Design guide\n/)
   // in French, the French prompt
-  await page.goto('/styles/fr/woodcut')
+  await page.goto('/fr/styles/woodcut')
   await expect(page.locator('.prompt-text')).toHaveValue(/## Palette/)
   await page.locator('.prompt').scrollIntoViewIfNeeded()
   await expect(page.locator('[data-prompt-copy]')).toHaveText('Copier l’instruction')
@@ -1027,7 +1027,7 @@ test('the prompt can be edited, restored, and shown in another language or for a
   // gets its own prompt frame with the data language`); the choices above are remembered
   // (Remembered options), so forget them first
   await page.evaluate(() => localStorage.removeItem('gladoffice.styles.promptOptions'))
-  await page.goto('/styles/de/rubberhose')
+  await page.goto('/de/styles/rubberhose')
   await page.locator('section.prompt').scrollIntoViewIfNeeded()
   await expect(page.locator('[data-prompt-copy]')).toBeVisible()
   await expect(page.locator('.prompt-lang')).toHaveValue('de')
@@ -1109,7 +1109,7 @@ test('the search box keeps its width beside the longest occasion status', async 
   for (const [lang, id] of Object.entries(longest))
     for (const width of [1440, 1280, 1024, 900, 768]) {
       await page.setViewportSize({ width, height: 800 })
-      await page.goto(`/styles/${lang === 'en' ? '' : `${lang}/`}?occasion=${id}`)
+      await page.goto(`${lang === 'en' ? '' : `/${lang}`}/styles/?occasion=${id}`)
       const status = page.locator('.browse-search .occasion-link')
       await expect(status).toBeVisible()
       const box = (await page.locator('#browse-q').boundingBox())!
@@ -1218,26 +1218,25 @@ test("the top bar is the main site's: language menu, theme switch, Download & st
   await guard(page)
   await page.emulateMedia({ colorScheme: 'light' })
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/styles/zh/woodcut')
+  await page.goto('/zh/styles/woodcut')
   const bar = page.locator('header.shell-bar')
   // the site links, Styles current
   const nav = bar.locator('nav.site-nav')
   // the site links in the Information menu's order (on a phone the theme switch follows)
   await expect(nav.locator('a:not(.site-nav-tool)')).toHaveText([
     zhSite.navStyles,
-    zhSite.navKnowledge,
+    zhSite.navHelp,
+    zhSite.navDocs,
     zhSite.navLicenses,
     zhSite.navPrivacy,
     zhSite.navAbout,
     brandText(zhSite.openApp),
   ])
-  await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', '/styles/zh/')
-  // Knowledge right after Styles (docs/spec/knowledge-site.md, Name)
-  await expect(nav.getByRole('link', { name: zhSite.navKnowledge })).toHaveAttribute(
-    'href',
-    '/zh/knowledge',
-  )
-  await expect(nav.locator('a').nth(4)).toHaveAttribute('href', '/zh/about')
+  await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', '/zh/styles/')
+  // Help right after Styles, then Docs (docs/spec/help-site.md, Name; docs-site.md, Top bar)
+  await expect(nav.getByRole('link', { name: zhSite.navHelp })).toHaveAttribute('href', '/zh/help')
+  await expect(nav.getByRole('link', { name: zhSite.navDocs })).toHaveAttribute('href', '/docs')
+  await expect(nav.locator('a').nth(5)).toHaveAttribute('href', '/zh/about')
   // the language menu lists the style site's 21 languages, each the same page
   // (docs/spec/styles-site.md, `the site supports all 21 interface languages in menu order`)
   await bar.locator('#language-button').hover()
@@ -1245,7 +1244,7 @@ test("the top bar is the main site's: language menu, theme switch, Download & st
   await expect(languages).toHaveCount(LANGS.length)
   await expect(languages.filter({ hasText: 'Italiano' })).toHaveAttribute(
     'href',
-    '/styles/it/woodcut',
+    '/it/styles/woodcut',
   )
   await page.mouse.move(0, 400)
   // Download & storage links the app's Install dialog; no About, no Information (shell.md)
@@ -1300,12 +1299,12 @@ test('the top bar names the style site and holds its search, folding to an icon 
 }) => {
   const foreign = await guard(page)
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/styles/zh/rubberhose')
+  await page.goto('/zh/styles/rubberhose')
   const bar = page.locator('header.shell-bar')
   // the logo, then "/ Styles", in one link to the style site's home
   const brand = bar.locator('a.brand')
   await expect(brand).toHaveCount(1)
-  await expect(brand).toHaveAttribute('href', '/styles/zh/')
+  await expect(brand).toHaveAttribute('href', '/zh/styles/')
   const section = brand.locator('.shell-section')
   await expect(section).toHaveText(zhSite.navStyles)
   const logo = (await brand.locator('.gladoffice-logo').boundingBox())!
@@ -1354,9 +1353,9 @@ test('the top bar names the style site and holds its search, folding to an icon 
 test("the brand link goes to the style site's home in the page language", async ({ page }) => {
   const foreign = await guard(page)
   for (const [width, path, home, name] of [
-    [1280, '/styles/zh/rubberhose', '/styles/zh/', zhStyles.siteName],
+    [1280, '/zh/styles/rubberhose', '/zh/styles/', zhStyles.siteName],
     [1280, '/styles/bauhaus', '/styles/', 'GladOffice Styles'],
-    [320, '/styles/zh/woodcut', '/styles/zh/', zhStyles.siteName],
+    [320, '/zh/styles/woodcut', '/zh/styles/', zhStyles.siteName],
     [280, '/styles/rubberhose', '/styles/', 'GladOffice Styles'],
   ] as const) {
     await page.setViewportSize({ width, height: 700 })
@@ -1538,10 +1537,10 @@ test("Home wears today's style before the first paint, with the occasion status 
   await page.goto('/styles/?occasion=no-such-day')
   await expect(root).not.toHaveAttribute('data-today')
   // an occasion in the address: shown and said so in the page language, and stored
-  await page.goto('/styles/zh/?occasion=halloween')
+  await page.goto('/zh/styles/?occasion=halloween')
   await expect(root).toHaveAttribute('data-today', 'halloween')
   await expect(status).toContainText('万圣节')
-  await page.goto('/styles/zh/')
+  await page.goto('/zh/styles/')
   await expect(root).toHaveAttribute('data-today', 'halloween')
   // every width keeps the page inside the screen
   for (const width of [360, 390, 768, 1280]) {

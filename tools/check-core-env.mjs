@@ -82,6 +82,10 @@ const CORE_ENTRIES = {
 const ALLOWED_SUBPATHS = new Set([
   // @gladoffice/platform's helpers that need no browser (its root is the browser boundary)
   '@gladoffice/platform/op-catalog',
+  // the search-in-any-language contract (libraries.md, 9): types and a setter, no globals
+  '@gladoffice/platform/search-lexicon',
+  // the picture Type filter's table (IMAGES.md §12): plain data and pure functions
+  '@gladoffice/platform/picture-mediums.mjs',
   '@gladoffice/platform/agent-surface',
   '@gladoffice/platform/base64',
   '@gladoffice/platform/zip-parts',
@@ -102,12 +106,16 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/json-lines',
   // the name rule of a format's growing lists (docs/format/README.md)
   '@gladoffice/platform/catalog-name',
+  // the one error every format reader gives for a newer major (docs/format/README.md)
+  '@gladoffice/platform/newer-format',
   // the React-free subpaths of @gladoffice/ui (React-free subpaths of `@gladoffice/ui`)
   '@gladoffice/ui/color',
   '@gladoffice/ui/font-list',
   '@gladoffice/ui/pasted-html',
   '@gladoffice/ui/safe-external-url',
   '@gladoffice/ui/scroll-into-view',
+  // colour conversions and swatch data, no imports and no globals (style-never's hue families)
+  '@gladoffice/ui/swatches',
   '@gladoffice/ui/shape-clip',
   '@gladoffice/ui/shape-paths',
   '@gladoffice/ui/wordart-presets',

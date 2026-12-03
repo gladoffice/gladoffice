@@ -1,0 +1,128 @@
+{
+  "title": "Markdown-bestand (MD): wat het is en openen | GladOffice",
+  "description": "Een .md-bestand is Markdown: platte tekst met eenvoudige opmaaktekens. Open met live voorbeeld, bewerk als document of exporteer naar Word, EPUB of PDF.",
+  "h1": "MD",
+  "name": "Markdown",
+  "lead": "Markdown is platte tekst met enkele markeringen voor koppen, lijsten, links en nadruk. Het is goed leesbaar als tekst en wordt omgezet naar een opgemaakte pagina.",
+  "facts": [
+    {
+      "label": "Extensies",
+      "value": "`.md`, `.markdown`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`text/markdown`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "John Gruber, met Aaron Swartz, in 2004"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Platte tekst met opmaaktekens"
+    },
+    {
+      "label": "Gangbare dialecten",
+      "value": "CommonMark en GitHub Flavored Markdown"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een Markdown-bestand is",
+      "paragraphs": [
+        "Een Markdown-bestand is gewone tekst. Een regel die begint met `#` is een kop, `*` of `-` begint een lijstitem, `**word**` is vet en een link bestaat uit tekst tussen vierkante haken gevolgd door het adres tussen ronde haken. Elke teksteditor kan het openen en een Markdown-renderer zet het om naar HTML.",
+        "README-bestanden, documentatiesites, notitieapps, statische-sitegeneratoren en chattools gebruiken Markdown. Veel bestanden beginnen met een frontmatter-blok tussen `---`-regels, met de titel en andere instellingen in YAML."
+      ]
+    },
+    {
+      "h2": "Wat Code en tekst met Markdown doet",
+      "list": [
+        {
+          "text": "Markeert de Markdown-syntaxis en toont de gerenderde pagina ernaast, bijgewerkt terwijl je typt. De knop **Voorbeeld** schakelt het voorbeeld uit."
+        },
+        {
+          "text": "Rendert tabellen, takenlijsten en doorhalen zoals GitHub Flavored Markdown. YAML- (`---`) of TOML-frontmatter (`+++`) wordt in het voorbeeld verborgen."
+        },
+        {
+          "text": "Rendert formules `$…$` en `$$…$$` met KaTeX. Een prijs zoals `$5 and 10$` blijft tekst."
+        },
+        {
+          "text": "Tekent blokken ` ```mermaid ` als diagrammen en blokken ` ```wavedrom ` als timingdiagrammen. Een blok dat niet kan worden ontleed, toont de fout boven de bron."
+        },
+        {
+          "text": "Het menu **Overzicht** toont de koppen en springt naar de kop die je kiest. Een nieuw bestand met een kop op de eerste regel wordt naar die kop vernoemd: `<heading>.md`."
+        },
+        {
+          "text": "Exporteert naar Word (Bestand › Exporteren als Word…) en EPUB (Bestand › Exporteren als EPUB…). Bestand › Afdrukken… (Ctrl+P) drukt de gerenderde pagina af, niet de bron."
+        }
+      ]
+    },
+    {
+      "h2": "Wat de Word-export behoudt",
+      "paragraphs": [
+        "Losstaande en inline-formules worden bewerkbare Word-vergelijkingen. Mermaid- en WaveDrom-diagrammen worden afbeeldingen, met SVG en PNG als terugval. Afbeeldingen die als `data:`-adressen in het bestand zijn opgeslagen, worden ingesloten; een afbeelding van een andere site wordt de alternatieve tekst, omdat niets wordt gedownload. Formulecode die de converter niet kan lezen, blijft als LaTeX-bron staan."
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "Een bestand met meer dan ongeveer 16.8 miljoen tekens of te diepe nesting opent en is te bewerken, maar toont geen voorbeeld."
+        },
+        {
+          "text": "Ruwe HTML in Markdown wordt getoond zonder scripts, formulieren of iets van een andere site."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Opent dit standaard met syntaxismarkering, een livevoorbeeld met formules en diagrammen en export naar Word en EPUB."
+    },
+    {
+      "app": "doc",
+      "text": "Via Bestand › Openen met › Document of **Bewerken als document** in de balk boven de bron bewerk je het bestand als opgemaakt document en sla je het weer op als Markdown. Je kunt de opgemaakte pagina ook exporteren als PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Wat het is", "Bewerken met", "Geschikt voor"],
+    "rows": [
+      {
+        "label": "Markdown",
+        "cells": [
+          "Tekst met eenvoudige markeringen",
+          "Elke teksteditor",
+          "Notities, README-bestanden, documentatie"
+        ]
+      },
+      {
+        "label": "Platte tekst",
+        "cells": ["Tekst zonder opmaak", "Elke teksteditor", "Korte notities en gegevens"]
+      },
+      {
+        "label": "HTML",
+        "cells": [
+          "Tekst met tags voor webpagina's",
+          "Elke teksteditor",
+          "Webpagina's met volledige opmaak"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Een ZIP-pakket met XML",
+          "Een tekstverwerker",
+          "Documenten om af te drukken, beoordelen of als Word te delen"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
+  "faq": [
+    {
+      "q": "Zijn .md en .markdown hetzelfde?",
+      "a": "Ja. Beide zijn Markdown en openen op dezelfde manier. `.md` is de gebruikelijkere extensie."
+    }
+  ]
+}

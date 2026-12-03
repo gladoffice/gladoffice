@@ -1,0 +1,104 @@
+{
+  "title": "File MP4: cos'è e come aprirlo o convertirlo | GladOffice",
+  "description": "MP4 è il video più diffuso. Scopri cosa contiene, riproducilo gratis nel browser, taglia una parte e converti MP4 in WebM, GIF o MP3 senza upload.",
+  "h1": "MP4",
+  "name": "MPEG-4 Parte 14",
+  "lead": "MP4 è un contenitore che racchiude video, audio e sottotitoli in un file. Lo usano telefoni, fotocamere, siti e app video.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.mp4`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`video/mp4`"
+    },
+    {
+      "label": "Creato da",
+      "value": "MPEG, Moving Image Experts Group di ISO e IEC"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 14496-14, basato sul formato ISO base media (ISO/IEC 14496-12)"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Contenitore per tracce video, audio e sottotitoli"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file MP4",
+      "paragraphs": [
+        "Un MP4 è un insieme di tracce. Il file descrive come sono racchiuse e temporizzate; le tracce stesse sono compresse con un codec. La stessa estensione `.mp4` può quindi contenere video molto diversi e un lettore deve avere il codec per mostrarli.",
+        "Il formato deriva da QuickTime di Apple, diventato la base del formato ISO base media. Per questo MP4, MOV e M4V si assomigliano tanto."
+      ]
+    },
+    {
+      "h2": "Cosa contiene",
+      "list": [
+        {
+          "text": "Video, più spesso H.264 (AVC), anche H.265 (HEVC), AV1 o VP9."
+        },
+        {
+          "text": "Audio, più spesso AAC, anche MP3, Opus o altri."
+        },
+        {
+          "text": "Un indice (il blocco `moov`) che indica dove si trova ogni fotogramma. Se è all'inizio del file, il video può partire durante il download."
+        },
+        {
+          "text": "Facoltativamente sottotitoli, capitoli, titolo, data e copertina."
+        }
+      ]
+    },
+    {
+      "h2": "MP4 in GladOffice",
+      "paragraphs": [
+        "L'[app Video](apps/video) riproduce MP4 con il lettore del browser, quindi supporta i codec che il browser decodifica.",
+        "Per salvare in MP4, serve un codificatore H.264 nel browser. Se non c’è, MP4 non compare in File › Salva con nome. L’audio è AAC oppure Opus se il browser non codifica AAC. Un MP4 scritto tramite WebCodecs del browser contiene l’indice all’inizio."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "Lo riproduce, salva un fotogramma in PNG, taglia una parte e la salva in WebM, MP4 o GIF animata."
+    },
+    {
+      "app": "audio",
+      "text": "Ne apre l'audio tramite File › Apri con › Audio per modificarlo e salvarlo in MP3, WAV, FLAC, M4A o Ogg."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Codec video comuni", "Audio", "Ideale per"],
+    "rows": [
+      {
+        "label": "MP4",
+        "cells": ["H.264, H.265, AV1", "Sì", "Condividere video riproducibili quasi ovunque"]
+      },
+      {
+        "label": "WebM",
+        "cells": ["VP8, VP9, AV1", "Sì", "Video sulle pagine web, senza royalty"]
+      },
+      {
+        "label": "MOV",
+        "cells": ["H.264, H.265, ProRes", "Sì", "Dispositivi Apple e montaggio video"]
+      },
+      {
+        "label": "GIF",
+        "cells": ["Nessuno (formato immagine)", "No", "Brevi cicli muti in chat e documenti"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Perché il mio MP4 non si riproduce nel browser?",
+      "a": "L’MP4 probabilmente usa un codec non decodificabile dal browser, come H.265 (HEVC) in alcuni browser. L'app Video dice allora \"Questo video non può essere riprodotto in questo browser\". Prova un altro browser o converti su un dispositivo che lo riproduce."
+    },
+    {
+      "q": "MP4 è uguale a MPEG-4?",
+      "a": "Non proprio. MPEG-4 è una famiglia di standard per video, audio e file. MP4 è il suo formato di file, Parte 14. Un MP4 può contenere video MPEG-4, ma oggi contiene di solito H.264, che è MPEG-4 Parte 10."
+    }
+  ],
+  "related": ["formats/webm", "formats/mov", "formats/m4v", "formats/gif"]
+}

@@ -77,12 +77,52 @@ test('the popover looks the same in Docs and Design', async ({ page }) => {
   expect(design).toEqual(docs)
 })
 
-test('a File menu row is spotlit inside its open menu', async ({ page }) => {
+test('Docs search spotlights Save As and opens the selected format', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   const root = await open(page, 'docs', 'docs')
+  const menu = root.getByRole('menu', { name: 'File' })
   await show(page, root, 'save as', 'Save As…')
-  await expect(root.getByRole('menu', { name: 'File' })).toBeVisible()
+  await expect(menu).toBeVisible()
   await expectShown(page, root, 'file-menu.saveAs')
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+
+  const tab = page.locator('.tab[aria-selected="true"]')
+  const tabText = await tab.innerText()
+  const tabId = await tab.getAttribute('id')
+  const search = root.locator('[data-command="quick.search"]')
+  const dialog = page.locator('#save-format-dialog')
+  let downloads = 0
+  page.on('download', () => (downloads += 1))
+  for (const [query, name, type] of [
+    ['markdown', 'Save as Markdown (.md)', 'md'],
+    ['word template', 'Save as Word Template (.dotx)', 'dotx'],
+    ['folder', 'Save as GladOffice Document Folder (.gladdoc)', 'gladdoc_folder'],
+  ] as const) {
+    if (type === 'gladdoc_folder' && !(await page.evaluate(() => 'showDirectoryPicker' in window)))
+      continue
+    await show(page, root, query, name)
+    await expect(menu).toBeVisible()
+    await expectSpotlight(root.locator('[data-command="file-menu.saveAs"]'))
+    await expect(dialog).toBeHidden()
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+
+    await search.click()
+    await root
+      .locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+      .fill(query)
+    await expect(root.locator('.gladoffice-command-search-name').first()).toHaveText(name)
+    await page.keyboard.press('Shift+Enter')
+    await expect(dialog).toBeVisible()
+    await expect(dialog.locator('.save-format-field')).toHaveAttribute('data-value', type)
+    await expect(menu).toBeHidden()
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(tab).toHaveAttribute('id', tabId!)
+    await expect(tab).toHaveText(tabText)
+    expect(downloads).toBe(0)
+  }
 })
 
 test("Design: a closed side panel's control is found, its panel opens and it is spotlit", async ({

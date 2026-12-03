@@ -1,0 +1,165 @@
+{
+  "title": "GladOffice desktop app and browser extension | GladOffice",
+  "description": "Install the GladOffice desktop app on Windows or Linux, keep it up to date, see how it differs from the web app, and learn what the browser extension does.",
+  "h1": "Desktop app and browser extension",
+  "lead": "The desktop app is GladOffice in a window of its own, with everything for opening, converting and saving files inside it. The browser extension only connects AI tools on your computer to GladOffice in your browser.",
+  "glyph": "monitor-down",
+  "sections": [
+    {
+      "h2": "Installing the desktop app",
+      "steps": [
+        {
+          "title": "Download it",
+          "text": "Press **Download & storage** in the top bar. The desktop column offers an installer for Windows and two downloads for Linux, an AppImage and a `.deb`, your own system first.",
+          "src": [
+            "docs/spec/shell.md › Install (Desktop downloads)",
+            "apps/web/src/install-offer.ts DESKTOP_DOWNLOADS",
+            "apps/web/tests/install-offer.test.ts the desktop downloads put the visitor's own system first"
+          ]
+        },
+        {
+          "title": "On Windows",
+          "text": "Run the installer. It installs for your user only and needs no administrator rights. The installer is not signed yet, so Windows may say **Windows protected your PC**: choose **More info**, check that the app is GladOffice, then **Run anyway**.",
+          "src": [
+            "docs/spec/desktop.md › Unsigned Windows installer",
+            "docs/spec/shell.md › Install (Desktop downloads)"
+          ]
+        },
+        {
+          "title": "On Linux",
+          "text": "Install the `.deb` with your software installer or `apt`. It asks once whether to add GladOffice's package repository, so that your system's updater keeps the app current. An AppImage needs no installing: make the file executable and start it.",
+          "src": [
+            "docs/spec/desktop.md › Apt repository (The question)",
+            "general: an AppImage is a single executable file (AppImage documentation, Running an AppImage)"
+          ]
+        }
+      ],
+      "list": [
+        {
+          "text": "A macOS version is coming in the Beta release.",
+          "coming": true,
+          "src": [
+            "docs/spec/desktop.md (macOS moves to the Beta release)",
+            "docs/spec/shell.md › Install (macOS is a disabled button, Coming in Beta)"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "How it differs from the web app",
+      "list": [
+        {
+          "text": "Everything a document needs to open, convert and save is inside the app: the document converter, text recognition in all 21 languages and **Remove background**. None of it downloads on first use.",
+          "src": ["docs/spec/desktop.md › What the app carries, Web-only features"]
+        },
+        {
+          "text": "Templates, library pictures and GladOffice fonts still come from GladOffice's sites the first time you use them, and stay in the app's cache. A document that uses only your system's fonts and no library pictures works fully without a connection.",
+          "src": ["docs/spec/desktop.md › What the app carries (No service worker)"]
+        },
+        {
+          "text": "Open and Save use your system's own dialogs, and Save writes to the file you opened. The app reads and writes only the files and folders you picked.",
+          "src": [
+            "docs/spec/desktop.md › Native integration",
+            "docs/spec/desktop-file-access.md",
+            "docs/spec/desktop-atomic-save.md"
+          ]
+        },
+        {
+          "text": "The Windows installer and the `.deb` register GladOffice for the Office, OpenDocument, PDF, text, Markdown, music and GladOffice files it opens, so they open from your file manager. An AppImage registers nothing by itself.",
+          "src": [
+            "docs/spec/desktop.md › Native integration (File associations)",
+            "apps/desktop/src-tauri/tauri.conf.json bundle.fileAssociations"
+          ]
+        },
+        {
+          "text": "Starting GladOffice while it already runs hands the files to the open window.",
+          "src": ["docs/spec/desktop.md › Native integration (One instance)"]
+        },
+        {
+          "text": "The row of tabs is the window's title bar, with its own minimise, maximise and close buttons.",
+          "src": ["docs/spec/desktop.md › Window frame"]
+        }
+      ]
+    },
+    {
+      "h2": "Updates",
+      "list": [
+        {
+          "text": "In the app, the top bar's **Download & storage** button opens **Updates & storage**, which shows the version and has **Check for updates**.",
+          "src": [
+            "docs/spec/desktop.md › Updates and storage",
+            "apps/web/src/i18n/en.ts appUpdatesStorage, appUpdatesCheck"
+          ]
+        },
+        {
+          "text": "Under **Updates**, choose **Check and install automatically** (the default), **Check and tell me** or **Don't check**.",
+          "src": [
+            "docs/spec/desktop.md › Updates (When)",
+            "apps/web/src/i18n/en.ts appUpdatesMode_auto, appUpdatesMode_notify, appUpdatesMode_off"
+          ]
+        },
+        {
+          "text": "Installing automatically, an AppImage replaces its own file and the Windows installer runs at the next start; the new version runs from then on. Every update is checked against GladOffice's signature before it is installed.",
+          "src": [
+            "docs/spec/desktop.md › Updates (Source, What a new version leads to)",
+            "apps/desktop (cargo test) the_appimage_and_windows_installer_update_themselves_only_when_set_to_install"
+          ]
+        },
+        {
+          "text": "A `.deb` never updates itself. With GladOffice's repository added, your system's updater brings new versions; without it, the app tells you about one and offers **Download**.",
+          "src": [
+            "docs/spec/desktop.md › Updates (a .deb never updates itself), Apt repository",
+            "apps/desktop (cargo test) a_deb_install_never_updates_itself"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Uninstalling",
+      "list": [
+        {
+          "text": "On Windows, open Settings › Apps › Installed apps › GladOffice › Uninstall. For the `.deb`, run `sudo apt remove gladoffice`. An AppImage is removed by deleting its file.",
+          "src": [
+            "docs/spec/desktop.md › Updates and storage (How to uninstall)",
+            "apps/web/tests/components/app-updates-dialog.test.ts Updates and storage shows the version, the update setting and how to uninstall this package"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "The browser extension",
+      "list": [
+        {
+          "text": "The GladOffice extension lets AI tools you run on your computer, such as Claude Code or Codex, work in the documents open in GladOffice in your browser. It has no editor of its own: just a small window that shows the connection and a settings page.",
+          "src": [
+            "docs/spec/browser-bridge.md › Shape, Extension (W2c: background, content script, popup, options page)",
+            "docs/spec/agent-connector.md › Browser path: install flow"
+          ]
+        },
+        {
+          "text": "It works only on gladoffice.com and asks for two permissions: to talk to a program on your computer, and to keep its own settings. Nothing connects until you allow it on the page.",
+          "src": [
+            "apps/extension/src/manifest.ts permissions nativeMessaging, storage",
+            "docs/spec/browser-bridge.md › Extension (Permissions), Sessions and pages (Approval)"
+          ]
+        },
+        {
+          "text": "It needs the GladOffice connector, a small program you install once; its window links to the [connector page](/connector) when the connector is missing. The desktop app needs no extension: AI tools reach it through the same connector.",
+          "src": [
+            "docs/spec/browser-bridge.md › Extension (Popup)",
+            "docs/spec/agent-connector.md › Browser path: install flow, Desktop path",
+            "docs/spec/desktop.md › Agent connector"
+          ]
+        },
+        {
+          "text": "Its settings page holds the switch for local agents ([Setting up AI](guides/ai)). The Firefox version needs Firefox 140 or later.",
+          "src": [
+            "docs/spec/browser-bridge.md › Extension (Options page, Build: Firefox needs 140 or later)",
+            "docs/spec/ai-acp.md › Turning local agents on"
+          ]
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/ai", "guides/privacy"]
+}

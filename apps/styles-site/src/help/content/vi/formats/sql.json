@@ -1,0 +1,65 @@
+{
+  "title": "Tệp SQL: định dạng và cách mở tập lệnh .sql | GladOffice",
+  "description": "Tệp .sql chứa câu lệnh cơ sở dữ liệu: truy vấn, định nghĩa bảng hoặc bản xuất toàn bộ dữ liệu. Đọc, sửa với tô sáng SQL trong trình duyệt, không tải lên.",
+  "h1": "SQL",
+  "name": "Tập lệnh SQL",
+  "lead": "Tệp `.sql` là tệp văn bản chứa câu lệnh SQL. Nó có thể là một truy vấn, tập lệnh tạo bảng hoặc bản xuất toàn bộ cơ sở dữ liệu.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.sql`"
+    },
+    {
+      "label": "Ngôn ngữ",
+      "value": "SQL, Ngôn ngữ truy vấn có cấu trúc"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "ISO/IEC 9075, với các biến thể theo từng cơ sở dữ liệu"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Câu lệnh văn bản thuần kết thúc bằng `;`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp SQL là gì",
+      "paragraphs": [
+        "Các câu lệnh SQL như `SELECT`, `INSERT`, `CREATE TABLE` và `UPDATE` đọc và sửa dữ liệu trong cơ sở dữ liệu quan hệ. Tệp `.sql` lưu chúng thành văn bản để chạy lại, chia sẻ hoặc quản lý phiên bản.",
+        "Công cụ sao lưu như `mysqldump` và `pg_dump` ghi toàn bộ cơ sở dữ liệu thành tệp `.sql`: định nghĩa bảng rồi đến nhiều dòng `INSERT`. Mỗi cơ sở dữ liệu bổ sung phần mở rộng riêng nên bản xuất từ hệ thống này có thể cần sửa mới chạy được trên hệ thống khác."
+      ]
+    },
+    {
+      "h2": "Mã và văn bản xử lý SQL như thế nào",
+      "list": [
+        {
+          "text": "Tô sáng từ khóa, chuỗi, số và chú thích bằng bộ tô sáng SQL tiêu chuẩn, chỉ được tải khi mở tệp SQL."
+        },
+        {
+          "text": "Tìm và thay thế bằng biểu thức chính quy cùng Đi đến dòng giúp làm việc với bản xuất dài."
+        },
+        {
+          "text": "Ở đây tệp chỉ là văn bản: không kết nối cơ sở dữ liệu và không chạy câu lệnh nào."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Mở và lưu với tô sáng SQL mà không chạy mã."
+    }
+  ],
+  "faq": [
+    {
+      "q": "GladOffice có mở được tệp cơ sở dữ liệu .db hoặc .sqlite không?",
+      "a": "Không mở được dưới dạng cơ sở dữ liệu. Đây là tệp nhị phân, nên chúng mở trong trình xem hệ thập lục phân: trình này hiển thị byte và nhận diện tệp SQLite. Không đọc bảng hay hàng nào."
+    },
+    {
+      "q": "Làm sao xem bảng trong bản xuất SQL dưới dạng bảng tính?",
+      "a": "GladOffice không nhập bản xuất SQL. Hãy xuất bảng từ cơ sở dữ liệu thành CSV, rồi mở CSV bằng [ứng dụng Bảng tính](apps/sheet)."
+    }
+  ],
+  "related": ["formats/csv", "formats/json", "formats/txt"]
+}

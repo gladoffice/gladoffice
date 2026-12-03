@@ -1,0 +1,93 @@
+{
+  "title": "AAC 파일: 형식 안내와 열기 및 변환 방법 | GladOffice",
+  "description": ".aac는 Advanced Audio Coding 소리의 원시 스트림입니다. 파일 구조를 알아보고 브라우저에서 무료로 열거나 MP3, WAV, M4A로 변환하세요.",
+  "h1": "AAC",
+  "name": "Advanced Audio Coding",
+  "lead": "AAC는 M4A 파일, 스트리밍 서비스와 여러 휴대폰에서 사용하는 손실 압축 코덱입니다. `.aac`로 끝나는 파일은 MP4 컨테이너 없이 소리만 담습니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.aac`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`audio/aac`"
+    },
+    {
+      "label": "개발자",
+      "value": "MPEG, 개발 참여사는 Fraunhofer IIS, Dolby, Sony, Nokia, AT&T 등"
+    },
+    {
+      "label": "표준",
+      "value": "ISO/IEC 13818-7 및 ISO/IEC 14496-3"
+    },
+    {
+      "label": "파일 종류",
+      "value": "주로 ADTS 프레임 형태의 손실 압축 오디오"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "AAC 파일이란",
+      "paragraphs": [
+        "AAC는 MP3의 후속으로 설계되었으며 같은 비트 전송률에서 더 나은 음질을 제공합니다. 대부분의 AAC 소리는 M4A 또는 MP4 파일 안에 저장됩니다. 독립된 `.aac` 파일은 스트림 자체로, 짧은 헤더가 있는 ADTS 프레임의 연속입니다.",
+        "독립된 AAC 파일은 일부 녹음기, 라디오 스트림과 동영상에서 소리를 추출하는 도구에서 생성됩니다. 대부분의 플레이어에서 재생되지만 제목이나 표지 이미지를 담을 공간이 적습니다."
+      ]
+    },
+    {
+      "h2": "파일에 들어 있는 내용",
+      "list": [
+        {
+          "text": "동기어로 시작하며 프로필, 샘플 레이트와 채널을 지정하는 ADTS 프레임."
+        },
+        {
+          "text": "주로 AAC-LC 프로필을 사용하며 HE-AAC는 낮은 비트 전송률용 도구를 추가합니다."
+        },
+        {
+          "text": "MP3처럼 시작 부분에 ID3 태그가 있는 경우도 있습니다."
+        }
+      ]
+    },
+    {
+      "h2": "GladOffice의 AAC 처리 방식",
+      "paragraphs": [
+        "오디오 앱은 브라우저가 디코딩할 수 있는 `.aac` 파일을 열지만 독립된 `.aac` 파일은 저장하지 않습니다. 편집한 AAC 파일을 저장하면 같은 이름의 WAV가 되고 원본은 그대로 유지됩니다.",
+        "AAC 소리를 유지하려면 파일 › 다른 이름으로 저장…에서 **M4A 오디오, AAC**를 선택하세요. AAC 인코더가 있는 브라우저에서는 192 kbit/s의 AAC-LC를 M4A 파일 안에 기록합니다. Firefox에는 해당 인코더가 없습니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "브라우저가 디코딩할 수 있는 독립 AAC 스트림을 열고 M4A(AAC), MP3, WAV, FLAC 또는 Ogg Opus로 저장합니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "소리", "컨테이너", "태그와 표지"],
+    "rows": [
+      {
+        "label": "AAC",
+        "cells": ["AAC", "없음(ADTS 프레임)", "드묾"]
+      },
+      {
+        "label": "M4A",
+        "cells": ["AAC 또는 Apple Lossless", "MP4", "지원"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "없음(MP3 프레임)", "ID3로 지원"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "AAC가 MP3보다 좋은가요?",
+      "a": "같은 비트 전송률에서는 AAC의 음질이 대체로 더 좋으며 특히 128 kbit/s 이하에서 그렇습니다. MP3는 더 많은 구형 기기에서 재생됩니다."
+    },
+    {
+      "q": "다시 인코딩하지 않고 AAC를 M4A로 변환할 수 있나요?",
+      "a": "GladOffice에서는 불가능합니다. 오디오 앱은 소리를 디코딩하고 M4A로 저장할 때 192 kbit/s로 다시 인코딩하므로 세부 정보가 조금 손실됩니다."
+    }
+  ],
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
+}

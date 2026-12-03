@@ -8,6 +8,7 @@ import type {
   SourceInfo,
   HeaderFooter,
 } from '@gladoffice/docx-engine'
+import { addReferenceSource } from './references-actions'
 import type { ListDialogKind } from './list-dialog-model'
 import type { TableDialogKind, TablePropertiesTab } from './table-dialog-values'
 import { editableOrToast, ensureCaretInTable } from '@gladoffice/docs-core/editor/table-ops'
@@ -64,8 +65,6 @@ export function createDocumentRibbonActions(
     setInkTool,
     setInkPen,
     setInkHighlighter,
-    setSources,
-    setSourcesDirty,
     setShowZoomDialog,
     setShowComments,
     setTrackChanges,
@@ -137,9 +136,6 @@ export function createDocumentRibbonActions(
     onOpen: () => void openFile(),
     onSave: () => void save(false),
     onSaveAs: () => void save(true),
-    onToggleAi: () => {
-      launchAgent('compose')
-    },
     onSection: (next: SectionSettings) =>
       withStoreUndo(() => {
         // layout applies to the cursor's section; the final section's sectPr goes through SaveOptions.section (also drives canvas geometry)
@@ -251,8 +247,7 @@ export function createDocumentRibbonActions(
     onInsertNote: actions.insertNote,
     onAlert: (message: string) => setStatus(message),
     onAddSource: (source: SourceInfo) => {
-      setSources((prev) => [...prev, source])
-      setSourcesDirty(true)
+      withStoreUndo(() => addReferenceSource(file.fileCtxRef.current, source))
       setStatus(t('appSourceAdded', { title: source.title }))
     },
     headingPages: layout.headingPages,

@@ -17,6 +17,7 @@
   import type { ChromeKey } from './i18n'
   import { ICONS } from './icons'
   import RibbonItemSelf from './RibbonItem.svelte'
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
 
   let { item }: { item: RibbonItem } = $props()
 
@@ -67,7 +68,7 @@
   const echoSize = $derived(c.s.selectionFormat?.fontSize ?? 11)
 </script>
 
-{#if item.when?.(c) !== false}
+{#if item.when?.(c) !== false && (!item.ai || chrome.aiAvailable)}
   {#if item.kind === 'box'}
     <div class={item.className}>
       {#each item.items as child, index (index)}<RibbonItemSelf item={child} />{/each}
@@ -113,7 +114,14 @@
         <span class="tool-icon-row"
           ><Glyph symbol={item.glyph} />{@html trustedHtml(ICONS.caret)}</span
         >
-        <span><strong>{text(item.label)}</strong></span>
+        <span
+          ><strong>{text(item.label)}</strong>{#if item.ai}{#await loadAiMark()}<span
+                style="display:inline-block;width:14px"
+                aria-hidden="true"
+              ></span>{:then { default: AiMark }}<AiMark
+                lang={c.lang}
+              />{:catch}<!-- no mark -->{/await}{/if}</span
+        >
         <MenuSelect
           cover
           command={dataCommand(item)}
@@ -202,24 +210,6 @@
         </button>
       {/each}
     </div>
-  {:else if item.kind === 'ai-button'}
-    <button
-      class="ribbon-tool as-button large ai-entry"
-      disabled={item.run !== 'toggle' && !c.s.sheetHasContent}
-      aria-label={text(item.label)}
-      data-tip={text(item.tip)}
-      data-command={dataCommand(item)}
-      onclick={() =>
-        item.run === 'toggle' ? chrome.actions.toggleAi() : chrome.actions.runAiPreset(item.run)}
-    >
-      <span class="tool-icon-row">
-        {#if item.run === 'toggle'}{@html trustedHtml(item.icon)}{:else}<span
-            class="ai-feature-icon"
-            aria-hidden="true">{@html trustedHtml(item.icon)}</span
-          >{/if}
-      </span>
-      <span><strong>{text(item.label)}</strong></span>
-    </button>
   {:else if item.widget === 'font-family'}
     <FontFamilyBox label={c.t('appFontFamilyTip')} value={echoFamily} command={dataCommand(item)} />
   {:else if item.widget === 'font-size'}

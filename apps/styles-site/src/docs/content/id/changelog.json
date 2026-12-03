@@ -1,0 +1,15 @@
+{
+  "7b604664af903420": "# Catatan perubahan format",
+  "a8323ce4172c165d": "Penambahan dalam setiap versi format berkas milik GladOffice, dimulai dari yang terbaru. Versi minor hanya menambahkan hal yang dapat dilewati pembaca lama dengan versi mayor sama. Versi mayor baru merupakan format yang ditolak oleh pembaca lama ([README.md](README.md), bagian Versi dan ekstensi). Setiap entri menyebut versi sebagai `<schema>.<minor>`, yaitu angka dalam `schema` dan `minor` pada berkas. Entri terbaru setiap format adalah versi yang dibaca dan ditulis oleh GladOffice.",
+  "43a847047b9d36ff": "## .glad",
+  "04750ea67e96faba": "### 6.0",
+  "731439469dfed13a": "Versi rilis pertama (Alpha): paket, bentuk folder, halaman, elemen, animasi dan waktu, media, dan objek `extensions` seperti yang dijelaskan dalam [glad.md](glad.md). Skema sebelumnya tidak pernah dirilis dan tidak ada pembaca yang mengonversinya.",
+  "a3a6c693b149ccc3": "## .gladdoc",
+  "3d23aed13bbfc164": "### 1.0",
+  "07d7c8cd9cd39a54": "Versi rilis pertama (Alpha): `document.json`, teks `.gdt`, ID dan simbol, ruang nama, serta normalisasi yang ditetapkan, seperti yang dijelaskan dalam [gladdoc.md](gladdoc.md).",
+  "2b457c0ed5f3b71f": "## .gladsheet",
+  "0b8846d83150c3a3": "Versi rilis pertama (Alpha): `workbook.json`, berkas lembar `.gst`, gaya, nama terdefinisi, penanda tata letak, serta normalisasi yang ditetapkan, seperti yang dijelaskan dalam [gladsheet.md](gladsheet.md).",
+  "33787e416f2edc18": "## .gladmusic",
+  "8fae139a731ec176": "### 2.0",
+  "dd3bf7bd45bce657": "Versi rilis pertama (Alpha): struktur luar, trek, bagian, birama, serta untaian birama, peristiwa dan pola seperti yang dijelaskan dalam [gladmusic.md](gladmusic.md). Skema 1, versi pratinjau sebelum 2.0, tidak pernah dirilis dan tidak dibaca oleh GladOffice."
+}

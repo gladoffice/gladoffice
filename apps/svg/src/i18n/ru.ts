@@ -669,6 +669,15 @@ export default {
   'bones.ikDrivenTrack':
     'Решается через IK: эта дорожка поворота игнорируется, пока существует ограничение',
   'bones.showBones': 'Показать кости',
+  'menu.view.onionSkin': 'Onion skin',
+  'menu.view.motionPaths': 'Motion paths',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Show or hide the onion skin (Animate mode)',
+  'onion.settings': 'Onion skin',
+  'onion.before': 'Before',
+  'onion.after': 'After',
+  'onion.every': 'Every',
+  'onion.frames': 'frames',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Движение',
   'bones.motionHint': 'Движение: анимируйте персонажа от указателя воспроизведения',
@@ -711,6 +720,9 @@ export default {
   'agent.unchanged': 'В рисунке ничего не изменилось',
   'agent.read': 'Рисунок прочитан',
   'agent.readGuide': 'Руководство прочитано',
+  'agent.traced': 'Выполнена трассировка изображения (фигур: {count})',
+  'agent.foundAssets': 'Найдено ресурсов SVG: {count}',
+  'agent.insertedAsset': 'Ресурс SVG вставлен',
   'io.lottie.effectsIgnored':
     'При экспорте в Lottie размытие и тень пропущены: эта функция экспорта их не поддерживает.',
   'props.effects': 'Эффекты',

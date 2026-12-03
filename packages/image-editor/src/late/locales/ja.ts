@@ -21,7 +21,7 @@ export default {
   ocrFailed: 'テキストを認識できませんでした。接続を確認して再試行してください。',
   ocrCopied: 'コピーしました',
   ocrAddLayers: 'テキストレイヤーとして追加',
-  aiFill: 'AI',
+  smartFill: 'スマート',
   aiFillHint:
     'AIモデルで不要な物や汚れを取り除きます。初回利用時にモデルをダウンロードします（約14 MB）。',
   aiFillHintInApp: 'AIモデルで不要な物や汚れを取り除きます。',
@@ -44,8 +44,10 @@ export default {
   rasterize: 'ラスタライズ',
   rasterizeQuestion:
     '続行するには、このシェイプレイヤーをラスタライズする必要があります。ラスタライズすると、シェイプを編集できなくなります。',
-  rasterizeTextQuestion: '続行するには、このテキストレイヤーをラスタライズする必要があります。ラスタライズすると、テキストを編集できなくなります。',
-  transformHint: 'ハンドルのドラッグで拡大・縮小（⇧で縦横比を維持）、角の外側で回転、枠の内側で移動',
+  rasterizeTextQuestion:
+    '続行するには、このテキストレイヤーをラスタライズする必要があります。ラスタライズすると、テキストを編集できなくなります。',
+  transformHint:
+    'ハンドルのドラッグで拡大・縮小（⇧で縦横比を維持）、角の外側で回転、枠の内側で移動',
   alignGroup: '整列',
   alignLeft: '左端揃え',
   alignHCenter: '水平方向中央揃え',
@@ -54,4 +56,10 @@ export default {
   alignVCenter: '垂直方向中央揃え',
   alignBottom: '下端揃え',
   applyingFilter: 'フィルターを適用中… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: '拡大中…',
 } satisfies Record<keyof typeof en, string>

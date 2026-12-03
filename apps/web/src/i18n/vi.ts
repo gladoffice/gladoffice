@@ -13,8 +13,6 @@ export default {
   switchToLight: 'Chuyển sang giao diện sáng',
   switchToDark: 'Chuyển sang giao diện tối',
   language: 'Ngôn ngữ',
-  aiSettings: 'Cài đặt AI',
-  aiSettingsTip: 'AI với khóa API của riêng bạn',
   github: 'GladOffice trên GitHub',
   info: 'Thông tin',
   downloadStorage: 'Tải xuống và lưu trữ',
@@ -250,8 +248,6 @@ export default {
   saveFormat_flac: 'Âm thanh FLAC 16 bit (.flac)',
   saveFormat_flac24: 'Âm thanh FLAC 24 bit (.flac)',
   saveFormat_ogg: 'Âm thanh Ogg Opus (.ogg)',
-  aiDialogTitle: 'AI với khóa của riêng bạn',
-  closeAiSettings: 'Đóng cài đặt AI',
   aiLoading: 'Đang tải cài đặt AI cục bộ…',
   aiLoadFailed: 'Không tải được cài đặt AI: {error}',
   dismiss: 'Đóng thông báo',
@@ -479,7 +475,7 @@ export default {
   footerAbout: 'Giới thiệu',
   footerLicenses: 'Giấy phép',
   footerStyles: 'Phong cách',
-  footerKnowledge: 'Kiến thức',
+  footerHelp: 'Trợ giúp',
   opensInNewTab: 'mở trong thẻ mới',
   installTitle: 'Cài đặt GladOffice',
   installIntro:
@@ -718,6 +714,20 @@ export default {
   versionsLoadFailed: 'Không tải được lịch sử phiên bản: {error}',
   versionKeepFailed: 'Không thể giữ lại phiên bản của “{name}” trong lịch sử: {error}',
   versionMissing: 'Phiên bản này không còn được lưu trên thiết bị này.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Lưu lịch sử vào thư mục…',
+  gitFolderPickHolder: 'Chọn thư mục chứa {name} hoặc một thư mục cấp trên.',
+  gitFolderLarge:
+    '{name} có tệp lớn ({size}). Lịch sử lưu một bản sao đầy đủ mỗi khi có thay đổi, nên dung lượng thư mục tăng thêm một lượng như vậy mỗi lần.',
+  saveWithNoteMenu: 'Lưu kèm ghi chú…',
+  saveWithNote: 'Lưu kèm ghi chú',
+  saveNote: 'Ghi chú',
+  versionEditNote: 'Sửa ghi chú…',
+  versionNote: 'Ghi chú',
+  settingsAskNote: 'Hỏi ghi chú khi lưu',
+  gitFolderDisable: 'Ngừng lưu lịch sử',
+  gitRestoreConfirm:
+    'Thay thế {name} trên đĩa bằng phiên bản lúc {time}? Phiên bản đó sẽ trở thành phiên bản kế tiếp.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Nhúng phông chữ',
   fontEmbedList: 'Phông chữ cần nhúng',
@@ -763,9 +773,14 @@ export default {
   hiddenDataExternalLinks: 'Liên kết đến tệp khác',
   hiddenDataMacros: 'Macro',
   hiddenDataEditProperties: 'Chỉnh sửa…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'Tệp đang mở trong cửa sổ khác',
+  openElsewhereText: 'Tệp này đang mở trong cửa sổ khác. Tại đây, tệp ở chế độ chỉ đọc.',
+  openElsewhereEditHere: 'Chỉnh sửa tại đây',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    'Tệp “{name}” đang mở trong cửa sổ khác nên chưa được lưu ở đây. Trước tiên, hãy chọn “Chỉnh sửa tại đây”.',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: 'Cần GladOffice mới hơn để mở {name}',
+  newerFile:
+    'Tệp này được tạo bằng phiên bản GladOffice mới hơn. Hãy cập nhật GladOffice để mở tệp.',
+  newerFileGet: 'Tải GladOffice mới nhất',
 } satisfies ShellStrings

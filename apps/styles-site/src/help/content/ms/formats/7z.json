@@ -1,0 +1,107 @@
+{
+  "title": "Fail 7z: buka tanpa 7-Zip | GladOffice",
+  "description": "7z ialah format arkib 7-Zip dengan pemampatan LZMA2 yang kuat. Buka 7z dalam pelayar, ekstrak failnya atau simpan sebagai ZIP. Percuma, tanpa muat naik.",
+  "h1": "7z",
+  "name": "Arkib 7-Zip",
+  "lead": "Fail 7z ialah arkib yang dibuat oleh 7-Zip atau program seumpamanya. Ia sering lebih kecil daripada ZIP kerana banyak fail dimampatkan bersama.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.7z`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/x-7z-compressed`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Igor Pavlov, untuk 7-Zip"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Arkib yang failnya dimampatkan bersama dalam blok"
+    },
+    {
+      "label": "Pemampatan",
+      "value": "Biasanya LZMA2; juga LZMA, PPMd, BZip2 dan Deflate"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail 7z",
+      "paragraphs": [
+        "7z ialah format asli program pengarkiban percuma 7-Zip. Secara lalai ia merupakan arkib padu: banyak fail dimampatkan bersama sebagai satu blok supaya fail yang serupa berkongsi corak dan arkib menjadi lebih kecil. Kekurangannya ialah membaca satu fail memerlukan bloknya dinyahmampat dari awal.",
+        "7z boleh disulitkan dengan AES-256 dan juga menyembunyikan nama fail, jadi anda tidak dapat menyenaraikan kandungannya tanpa kata laluan."
+      ]
+    },
+    {
+      "h2": "Kandungan 7z yang dibaca oleh GladOffice",
+      "list": [
+        {
+          "text": "Pengepala biasa dan termampat, nama fail, saiz, folder dan tarikh."
+        },
+        {
+          "text": "Fail yang dimampatkan dengan LZMA, LZMA2, Deflate atau Copy, termasuk yang menggunakan penapis x86 BCJ atau Delta."
+        },
+        {
+          "text": "Fail yang dimampatkan dengan PPMd, BZip2, BCJ2 atau penapis cabang lain disenaraikan, tetapi apabila dibuka, mesej menyatakan bahawa kaedah pemampatannya tidak dapat dinyahmampat oleh GladOffice."
+        },
+        {
+          "text": "Fail 7z yang disulitkan ditolak, sama ada namanya tersembunyi atau tidak."
+        },
+        {
+          "text": "Arkib berpecah (`.7z.001`, `.7z.002`, ...) tidak boleh dibuka."
+        }
+      ]
+    },
+    {
+      "h2": "Cara pembaca 7z berfungsi",
+      "paragraphs": [
+        "GladOffice membaca 7z dengan kod TypeScript sendiri yang ditulis berdasarkan LZMA SDK domain awam, tanpa WebAssembly. Pembaca dimuatkan hanya apabila anda membuka fail 7z pertama.",
+        "Jika saiz blok melebihi 500 MB selepas dinyahmampat, tiada fail di dalamnya boleh diekstrak. Mana-mana fail tunggal yang melebihi 500 MB disenaraikan tetapi tidak diekstrak."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Menyenaraikan fail, membuka setiap fail dalam aplikasinya, mengekstraknya dan menyimpan seluruh arkib sebagai ZIP."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pemampatan", "Penyulitan", "Dalam GladOffice"],
+    "rows": [
+      {
+        "label": "7z",
+        "cells": [
+          "Fail bersama dalam blok, biasanya LZMA2",
+          "AES-256, nama boleh disembunyikan",
+          "Boleh dibuka jika tidak disulitkan"
+        ]
+      },
+      {
+        "label": "ZIP",
+        "cells": [
+          "Setiap fail secara berasingan, biasanya Deflate",
+          "Penyulitan ZIP klasik atau AES",
+          "Boleh dibuka jika tidak disulitkan"
+        ]
+      },
+      {
+        "label": "RAR",
+        "cells": ["Kaedahnya sendiri", "AES", "Tidak dibuka"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mengapakah fail menyatakan kaedah pemampatannya tidak dapat dinyahmampat oleh GladOffice?",
+      "a": "Fail itu dimampatkan dengan kaedah yang tiada pada pembaca, seperti PPMd, BZip2 atau BCJ2. Kandungan arkib yang lain masih boleh dibuka. 7-Zip boleh memampatkannya semula dengan LZMA2, yang boleh dibaca oleh GladOffice."
+    },
+    {
+      "q": "Mengapakah fail pertama yang saya buka mengambil masa lebih lama?",
+      "a": "Dalam 7z padu, fail dimampatkan bersama fail lain dalam satu blok, dan seluruh blok dinyahmampat untuk mencapainya. Fail lain dalam blok yang sama kemudian dibuka serta-merta kerana blok tersebut disimpan."
+    }
+  ],
+  "related": ["formats/zip", "formats/tar", "formats/gz"]
+}

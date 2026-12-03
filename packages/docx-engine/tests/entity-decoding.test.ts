@@ -1,15 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { parseDocx, saveDocx } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
-/**
- * fast-xml-parser resolves the five named XML entities on its own, so text read off
- * the parse tree only needs numeric character references resolved on top of it.
- * Decoding the named entities a second time rewrites a document's own literal
- * "&lt;" / "&amp;" text into "<" / "&", and regenerating the paragraph then persists
- * that damage to word/document.xml.
- */
+/** Parsed text has already had its character references decoded once. */
 describe('entity decoding in run text', () => {
   // XML 1.0 stores literal entity text with the ampersand escaped; Word displays
   // this run as: Escape &amp; as &lt;b&gt; ok

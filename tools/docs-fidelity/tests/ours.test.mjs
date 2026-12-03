@@ -1,8 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { parseRunOptions } from '../options.mjs'
 import { HomePageError, openInEditor, pageAt } from '../ours.mjs'
+
+test('the Docs fidelity CLI advertises the durable manifest and honors the temp override', () => {
+  const cwd = new URL('../../../', import.meta.url)
+  const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
+    cwd,
+    encoding: 'utf8',
+  }).trim()
+  const run = (override) =>
+    execFileSync(process.execPath, ['tools/docs-fidelity/run.mjs', '--help'], {
+      cwd,
+      encoding: 'utf8',
+      env: { ...process.env, FIDELITY_TMP: override, DOCS_FIDELITY_TMP: '' },
+    })
+  const manifest = join(dirname(common), '../fixtures-local/office-corpus/MANIFEST.tsv')
+  assert.ok(run('').includes(`(default ${manifest})`))
+  const overrideManifest = fileURLToPath(new URL('custom/office-corpus/MANIFEST.tsv', cwd))
+  assert.ok(run('custom').includes(`(default ${overrideManifest})`))
+
+  const { args } = parseRunOptions(['--manifest', 'custom.tsv'])
+  assert.equal(args.manifest, 'custom.tsv')
+})
 
 test('the harness defaults to full font hinting in Chromium', () => {
   for (const argv of [[], ['--font-hinting', 'full']]) {

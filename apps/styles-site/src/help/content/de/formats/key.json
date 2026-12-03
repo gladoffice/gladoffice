@@ -1,0 +1,83 @@
+{
+  "title": "KEY-Datei: Keynote unter Windows oder Linux öffnen | GladOffice",
+  "description": "KEY ist Apples Keynote-Präsentationsformat. Keynote gratis im Browser auf jedem Computer öffnen und als PowerPoint-PPTX speichern oder PDF exportieren.",
+  "h1": "KEY",
+  "name": "Apple-Keynote-Präsentation",
+  "lead": "Eine KEY-Datei ist eine in Apple Keynote erstellte Präsentation. Außerhalb eines Macs oder iPhones können nur wenige Programme sie öffnen.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.key`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/vnd.apple.keynote`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Apple"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Ein Paket aus Apple-eigenen Datendateien und Vorschaubildern"
+    },
+    {
+      "label": "Standard",
+      "value": "Keiner; Apple veröffentlicht das Format nicht"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine KEY-Datei ist",
+      "paragraphs": [
+        "Keynote ist Apples Präsentations-App für macOS, iOS und iPadOS; `.key` ist ihr Speicherformat. Apple hat das Format nicht veröffentlicht, daher lesen andere Programme es über durch Reverse Engineering entwickelte Importer. Keynote selbst kann eine Präsentation als PowerPoint oder PDF exportieren, was auf einem Mac die originalgetreueste Möglichkeit ist."
+      ]
+    },
+    {
+      "h2": "Wie GladOffice KEY öffnet",
+      "paragraphs": [
+        "Die [App Präsentation](apps/slides) öffnet Keynote über den Office-Konverter, LibreOffice für den Browser, dessen Präsentationsmodul einen Keynote-Importfilter enthält. Die Präsentation öffnet sich immer als neue PowerPoint-Kopie (`.pptx`); Ihre `.key`-Datei bleibt unverändert.",
+        "Der Konverter wird beim ersten Öffnen einer solchen Datei einmalig heruntergeladen, etwa 35 MB. Ist er in Ihrer Umgebung nicht verfügbar, meldet die App dies, und nichts öffnet sich."
+      ]
+    },
+    {
+      "h2": "Einschränkungen",
+      "list": [
+        {
+          "text": "GladOffice kann keine `.key`-Dateien speichern. Es speichert die Präsentation als PPTX, PPT oder ODP."
+        },
+        {
+          "text": "Der Konverter listet noch nicht auf, was aus Keynote nicht übernommen wurde. Vergleichen Sie das Ergebnis deshalb mit dem Original."
+        },
+        {
+          "text": "Apples Pages- und Numbers-Dateien lassen sich noch nicht öffnen; Unterstützung ist für die Beta-Version geplant.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Öffnet die Keynote-Präsentation als neue PowerPoint-Kopie zum Bearbeiten, Vorführen und Speichern als PPTX oder Exportieren als PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Entwickelt von", "Veröffentlichter Standard", "GladOffice speichert es"],
+    "rows": [
+      {
+        "label": "KEY",
+        "cells": ["Apple", "Nein", "Nein, öffnet als PPTX"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["Microsoft", "ECMA-376, ISO/IEC 29500", "Ja"]
+      },
+      {
+        "label": "ODP",
+        "cells": ["OASIS", "ISO/IEC 26300", "Ja, über den Konverter"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
+}

@@ -1,0 +1,93 @@
+{
+  "title": "Arquivo AAC: o que é e como abrir ou converter | GladOffice",
+  "description": "Um .aac é um fluxo bruto de áudio Advanced Audio Coding. Veja seu conteúdo, abra grátis no navegador e converta AAC em MP3, WAV ou M4A.",
+  "h1": "AAC",
+  "name": "Advanced Audio Coding",
+  "lead": "AAC é o codec com perdas dos arquivos M4A, de serviços de streaming e de muitos celulares. Um arquivo terminado em `.aac` contém apenas o som, sem o contêiner MP4 ao redor.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.aac`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`audio/aac`"
+    },
+    {
+      "label": "Criado por",
+      "value": "MPEG, com Fraunhofer IIS, Dolby, Sony, Nokia e AT&T entre os desenvolvedores"
+    },
+    {
+      "label": "Padrão",
+      "value": "ISO/IEC 13818-7 e ISO/IEC 14496-3"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Áudio comprimido com perdas, geralmente em quadros ADTS"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo AAC",
+      "paragraphs": [
+        "AAC foi projetado para suceder o MP3 e oferece som melhor na mesma taxa de bits. A maior parte do áudio AAC fica dentro de arquivos M4A ou MP4. Um `.aac` avulso contém apenas o fluxo: uma série de quadros ADTS, cada um com um cabeçalho curto.",
+        "Arquivos AAC avulsos vêm de alguns gravadores, transmissões de rádio e ferramentas que extraem som de vídeo. Tocam na maioria dos players, mas têm pouco espaço para título ou imagem de capa."
+      ]
+    },
+    {
+      "h2": "O que há dentro",
+      "list": [
+        {
+          "text": "Quadros ADTS, cada um começando com uma palavra de sincronização e informando perfil, taxa de amostragem e canais."
+        },
+        {
+          "text": "Geralmente o perfil AAC-LC; HE-AAC acrescenta ferramentas para taxas de bits baixas."
+        },
+        {
+          "text": "Às vezes, uma tag ID3 no início, como em MP3."
+        }
+      ]
+    },
+    {
+      "h2": "O que o GladOffice faz com AAC",
+      "paragraphs": [
+        "O app Áudio abre arquivos `.aac` quando seu navegador os decodifica, mas não grava `.aac` avulsos. Ao salvar um AAC editado, ele vira um WAV com o mesmo nome, e o original permanece como estava.",
+        "Para manter áudio AAC, escolha Arquivo › Salvar Como… e **Áudio M4A, AAC**. Isso grava AAC-LC a 192 kbit/s dentro de um M4A, em navegadores com codificador AAC. O Firefox não tem um."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Abre um fluxo AAC avulso quando o navegador o decodifica e salva como M4A (AAC), MP3, WAV, FLAC ou Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Som", "Contêiner", "Tags e capa"],
+    "rows": [
+      {
+        "label": "AAC",
+        "cells": ["AAC", "Nenhum (quadros ADTS)", "Raramente"]
+      },
+      {
+        "label": "M4A",
+        "cells": ["AAC ou Apple Lossless", "MP4", "Sim"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "Nenhum (quadros MP3)", "Sim, ID3"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "AAC é melhor que MP3?",
+      "a": "Na mesma taxa de bits, AAC costuma soar melhor, principalmente a 128 kbit/s ou menos. MP3 toca em mais dispositivos antigos."
+    },
+    {
+      "q": "Posso converter AAC em M4A sem codificar novamente?",
+      "a": "Não no GladOffice. O app Áudio decodifica o som e o codifica novamente a 192 kbit/s ao salvar M4A, perdendo um pouco de detalhe."
+    }
+  ],
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
+}

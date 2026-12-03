@@ -1,0 +1,161 @@
+{
+  "title": "Jupyter notebook viewer: open IPYNB in your browser | GladOffice",
+  "description": "Read Jupyter notebooks with their outputs, charts and tables, without Python or a server. Save as HTML, PDF or a Python script. Free, offline, no upload.",
+  "h1": "Read Jupyter notebooks without installing Jupyter",
+  "lead": "Open an `.ipynb` file and see its Markdown, highlighted code and saved outputs, including charts and tables. Save it as a web page, a PDF or a Python script.",
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
+  "glance": [
+    {
+      "label": "Runs code",
+      "text": "No. The viewer shows the outputs saved in the file.",
+      "src": [
+        "docs/spec/viewers.md › Notebook \"Read only\"",
+        "packages/viewer-notebook/src/index.ts"
+      ]
+    },
+    {
+      "label": "Notebook versions",
+      "text": "nbformat 4, and nbformat 3 files, which are upgraded when they are read.",
+      "src": [
+        "packages/viewer-notebook/src/nbformat.ts parseNotebook",
+        "packages/viewer-notebook/tests/notebook.test.ts nbformat 3 is upgraded on reading"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "list-ordered",
+      "title": "Cells in order, with their counts",
+      "text": "Every cell shows in the notebook's order. Code cells keep their `In [n]:` and `Out[n]:` labels, so you can see the order in which they were run.",
+      "src": [
+        "packages/viewer-notebook/src/render.ts cellHtml",
+        "packages/viewer-notebook/tests/notebook.test.ts cells render in order with their execution counts"
+      ]
+    },
+    {
+      "glyph": "file-text",
+      "title": "Rendered Markdown cells",
+      "text": "Markdown cells show as formatted text with headings, lists, tables and links. Images attached to a cell show in place.",
+      "src": [
+        "packages/viewer-notebook/src/render.ts loadTools markdown",
+        "docs/spec/viewers.md › Notebook"
+      ]
+    },
+    {
+      "glyph": "code",
+      "title": "Highlighted code",
+      "text": "Python, JavaScript and TypeScript code is coloured with the same parsers the Code & Text app uses. Code in other languages shows as plain text.",
+      "src": ["packages/viewer-notebook/src/highlight.ts", "docs/spec/viewers.md › Notebook"]
+    },
+    {
+      "glyph": "images",
+      "title": "Charts and images",
+      "text": "PNG, JPEG, GIF and SVG outputs, such as plots, show as images. An SVG output is shown as an image, so a script inside it never runs.",
+      "src": ["packages/viewer-notebook/src/render.ts dataHtml"]
+    },
+    {
+      "glyph": "table",
+      "title": "HTML outputs and tables",
+      "text": "HTML outputs, such as data tables, are cleaned and shown in a sealed frame that runs no script and loads nothing from other sites.",
+      "src": [
+        "packages/viewer-notebook/src/render.ts dataHtml",
+        "packages/viewer-notebook/tests/notebook.test.ts a picture output shows and a script output never runs"
+      ]
+    },
+    {
+      "glyph": "bug",
+      "title": "Errors in colour",
+      "text": "Tracebacks and coloured log output keep their terminal colours and bold text. Error streams are marked.",
+      "src": [
+        "packages/viewer-notebook/src/ansi.ts ansiHtml",
+        "packages/viewer-notebook/tests/notebook.test.ts ANSI colours in an error become styled text"
+      ]
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Nothing runs",
+      "text": "JavaScript and widget outputs are never run. If they also saved a plain-text form, that text shows instead.",
+      "src": ["docs/spec/viewers.md › Notebook", "packages/viewer-notebook/src/render.ts"]
+    },
+    {
+      "glyph": "globe",
+      "title": "Save as one web page",
+      "text": "File › Save As › Web Page writes one HTML file with the images inside it. It loads nothing from outside and runs no script.",
+      "src": [
+        "packages/viewer-notebook/src/render.ts notebookPage",
+        "packages/viewer-notebook/tests/notebook.test.ts Save As HTML is one page without outside references"
+      ]
+    },
+    {
+      "glyph": "file-down",
+      "title": "Save as PDF",
+      "text": "The cells are written as text on A4 pages, with PNG and JPEG output images.",
+      "src": [
+        "packages/viewer-notebook/src/pdf.ts notebookBlocks",
+        "packages/viewer-email/src/text-pdf.ts PAGE"
+      ]
+    },
+    {
+      "glyph": "file-code",
+      "title": "Save as a Python script",
+      "text": "The code cells are joined into one `.py` file with `# %%` cell markers. Markdown cells become comments.",
+      "src": [
+        "packages/viewer-notebook/src/py.ts notebookPy",
+        "packages/viewer-notebook/tests/notebook.test.ts Save As PY joins the code with cell markers"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opening notebook files",
+      "paragraphs": [
+        "Drop the `.ipynb` file on the GladOffice window, or choose File › Open. The file goes straight to the Notebook app. You can also choose **Other viewers** on the Home page and then **Notebook**."
+      ],
+      "src": ["docs/spec/viewers.md › Shell", "apps/web/src/file-kind.ts notebook"]
+    },
+    {
+      "h2": "Limits",
+      "list": [
+        {
+          "text": "There is no kernel. To run a notebook, you need Jupyter, VS Code or another notebook program.",
+          "src": ["docs/spec/viewers.md › Notebook \"Read only\""]
+        },
+        {
+          "text": "It does not edit the notebook. The File menu has Open and Save As, and no Save.",
+          "src": ["docs/spec/viewers.md › The viewer frame"]
+        },
+        {
+          "text": "Formulas written in LaTeX show as their source, both in Markdown cells and in `text/latex` outputs.",
+          "src": [
+            "docs/spec/viewers.md › Notebook \"text/latex as source\"",
+            "packages/viewer-notebook/src/render.ts loadTools",
+            "packages/viewer-notebook/package.json dependencies"
+          ]
+        },
+        {
+          "text": "Images that a Markdown cell links from the web are not loaded. Links open in a new tab when you click them.",
+          "src": [
+            "docs/spec/viewers.md › Rules for every viewer",
+            "packages/viewer-email/src/sanitize.ts"
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why are some outputs missing?",
+      "a": "If the notebook was saved without outputs, there are none to show.",
+      "src": ["packages/viewer-notebook/src/render.ts dataHtml", "docs/spec/viewers.md › Notebook"]
+    },
+    {
+      "q": "Does it open notebooks made with R or Julia?",
+      "a": "Yes. Any notebook in the standard format opens with its Markdown and outputs.",
+      "src": [
+        "packages/viewer-notebook/src/highlight.ts parserFor",
+        "packages/viewer-notebook/src/nbformat.ts parseNotebook"
+      ]
+    }
+  ],
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
+}

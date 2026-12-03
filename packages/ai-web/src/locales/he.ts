@@ -3,6 +3,8 @@ import type { AiPanelStrings } from './en'
 
 export default {
   settingsSummary: 'ספק AI והגדרות מפתח מקומי',
+  statusKeyRemembered: 'המפתח נשמר',
+  statusKeySession: 'המפתח להפעלה זו בלבד',
   byokTitle: 'שימוש במפתח משלך',
   byokNote:
     'ל-GladOffice אין שרת AI, חשבון או קרדיטים. רק “שליחה” ו“בדיקת חיבור” פונות לספק שבחרת, והספק עשוי לגבות תשלום על השימוש בו.',

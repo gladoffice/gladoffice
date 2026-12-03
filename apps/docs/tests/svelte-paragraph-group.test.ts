@@ -33,6 +33,8 @@ function editor(sub = false) {
     element: document.body.appendChild(document.createElement('div')),
     extensions: sub ? textboxSubExtensions : editorExtensions,
     content: '<p>First paragraph</p><p>Second paragraph</p>',
+    // jsdom has no layout: a focus's scroll that lands while a test awaits a lazy part would throw
+    editorProps: { handleScrollToSelection: () => true },
   })
   disposers.push(() => result.destroy())
   return result
@@ -139,6 +141,9 @@ it('Docs Paragraph galleries retain libraries recent document presets and levels
   await tick()
   expect(owner.getAttributes('docListItem')).toMatchObject({ kind: 'ordered', ilvl: 3 })
   await v.menu('multiLib')
+  // the multilevel library loads with its gallery: the gallery's own import settles first
+  await import('../src/renderer/multilevel-library')
+  await tick()
   expect(v.target.querySelectorAll('.list-gallery-card-multi')).toHaveLength(10)
   v.target.querySelector<HTMLButtonElement>('.list-gallery-card-multi')!.click()
   await tick()

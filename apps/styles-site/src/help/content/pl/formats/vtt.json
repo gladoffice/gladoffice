@@ -1,0 +1,92 @@
+{
+  "title": "Plik VTT: napisy WebVTT i ich edycja | GladOffice",
+  "description": "Plik .vtt zawiera napisy WebVTT do wideo w internecie. Edytuj tekst i czasy w przeglądarce, konwertuj VTT na SRT do odtwarzaczy i edytorów. Bez wysyłania.",
+  "h1": "VTT",
+  "name": "WebVTT (Web Video Text Tracks)",
+  "lead": "WebVTT to format napisów i napisów dla niesłyszących w wideo HTML. Plik `.vtt` zaczyna się od `WEBVTT` i zawiera wpisy z czasami oraz tekstem.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.vtt`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`text/vtt`"
+    },
+    {
+      "label": "Twórca",
+      "value": "WHATWG, obecnie specyfikacja W3C"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Wpisy tekstowe UTF-8"
+    },
+    {
+      "label": "Standard",
+      "value": "WebVTT (W3C)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik VTT",
+      "paragraphs": [
+        "Plik zaczyna się od wiersza `WEBVTT`. Każdy wpis ma opcjonalny identyfikator, czasy takie jak `00:01:02.500 --> 00:01:05.000` z kropką przed milisekundami, opcjonalne ustawienia pozycji i wyrównania oraz tekst. Bloki `NOTE` zawierają komentarze, a bloki `STYLE` kod CSS.",
+        "Przeglądarki wyświetlają WebVTT przez element HTML `<track>`, a platformy wideo i serwisy streamingowe używają go do napisów. Wiele odtwarzaczy komputerowych i edytorów wideo oczekuje zamiast tego SRT."
+      ]
+    },
+    {
+      "h2": "Co aplikacja Kod i tekst robi z WebVTT",
+      "list": [
+        {
+          "text": "Otwiera plik jako zwykły tekst, aby poprawić tekst i czasy, z funkcją Znajdź i zamień i wyrażeniami regularnymi."
+        },
+        {
+          "text": "Plik › Zapisz jako… › Napisy SubRip (.srt) konwertuje plik. Wpisy są numerowane, czasy otrzymują `,` przed milisekundami i zawsze pokazują godziny, a `&amp;`, `&lt;`, `&gt;` i `&nbsp;` stają się znakami."
+        },
+        {
+          "text": "Przy konwersji na SRT usuwane są nagłówek, identyfikatory i ustawienia wpisów oraz bloki `NOTE`, `STYLE` i `REGION`. `<i>`, `<b>` i `<u>` pozostają; znaczniki głosu i klasy są usuwane."
+        }
+      ]
+    },
+    {
+      "h2": "WebVTT w edytorze Wideo",
+      "paragraphs": [
+        "Plik `.vtt` może posłużyć jako napisy filmu tworzonego w edytorze [Wideo](apps/movie). Upuść go na film lub wybierz Importuj napisy… z menu wiersza Napisy. Ustawienia bloków i style nie są przenoszone. Eksportuj napisy (.vtt) z tego samego menu zapisuje napisy z powrotem jako WebVTT. Eksport HyperFrames umieszcza plik `captions.vtt` w swoim ZIP."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otwiera i zapisuje jako tekst oraz konwertuje na SRT przez Plik › Zapisz jako…"
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Nagłówek", "Pozycja i styl", "Używany przez"],
+    "rows": [
+      {
+        "label": "WebVTT",
+        "cells": [
+          "Wiersz `WEBVTT`",
+          "Ustawienia napisów, klasy, CSS",
+          "Wideo HTML w przeglądarkach, strumieniowanie"
+        ]
+      },
+      {
+        "label": "SRT",
+        "cells": [
+          "Brak",
+          "Podstawowe znaczniki w wielu odtwarzaczach",
+          "Odtwarzacze, edytory, witryny napisów"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
+  "faq": [
+    {
+      "q": "Czy mogę oglądać wideo z tymi napisami w GladOffice?",
+      "a": "Nie w [aplikacji Wideo](apps/video), która odtwarza plik bez wczytywania napisów. Napisy zaimportowane do edytora Wideo są nakładane na tworzony w nim film."
+    }
+  ]
+}

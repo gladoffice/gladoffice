@@ -210,6 +210,15 @@
       "pattern": "(?:<div class=\"|aria-label=\\{t\\(')(chips|Filter by script)\\b",
       "prefix": "fonts.picker-filter.",
       "min": 2
+    },
+    {
+      "id": "version-history-agent",
+      "files": [
+        "apps/web/src/control-catalog.ts"
+      ],
+      "pattern": "name: '(document_version_history)'",
+      "prefix": "tool.",
+      "min": 1
     }
   ],
   "commands": [
@@ -606,8 +615,7 @@
       "surface": "home",
       "defined": "apps/web/src/components/TemplateShelf.svelte",
       "tests": [
-        "e2e/web/shell.spec.ts › the Home template search opens the gallery with its results",
-        "e2e/web/home-layout.spec.ts › Home template search submits from its inset button and Enter"
+        "e2e/web/shell.spec.ts › the Home template search opens the gallery with its results"
       ],
       "status": "covered",
       "manual": true
@@ -1151,11 +1159,12 @@
     },
     {
       "id": "palette.ai",
-      "label": "AI settings",
+      "label": "Open / close AI assistant (the AI button's one entry)",
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
       "tests": [
-        "apps/web/tests/components/command-palette-run.test.ts › palette AI settings opens the AI settings"
+        "apps/web/tests/components/command-palette-run.test.ts › the palette has one AI entry: it opens and closes the agent dock, with or without a provider",
+        "e2e/web/agent-dock.spec.ts › the command palette opens the agent dock"
       ],
       "status": "covered"
     },
@@ -1176,16 +1185,6 @@
       "defined": "apps/web/src/components/CommandPalette.svelte",
       "tests": [
         "apps/web/tests/components/command-palette-run.test.ts › and Updates and storage where the app updates itself"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.agent-dock",
-      "label": "Open / close the agent dock",
-      "surface": "palette",
-      "defined": "apps/web/src/components/CommandPalette.svelte",
-      "tests": [
-        "e2e/web/agent-dock.spec.ts › the command palette opens the agent dock"
       ],
       "status": "covered"
     },
@@ -1503,7 +1502,6 @@
       "defined": "packages/ui/src/FileMenu.svelte",
       "tests": [
         "e2e/web/file-menu-actions.spec.ts › every File entry of",
-        "e2e/web/file-new-open.spec.ts › File New opens a new document in Docs and Code & Text",
         "apps/web/tests/workspace-file-menu.test.ts › File New opens a blank document of the tab"
       ],
       "status": "covered"
@@ -1550,7 +1548,6 @@
       "surface": "file",
       "defined": "packages/ui/src/FileMenu.svelte",
       "tests": [
-        "e2e/web/file-menu.spec.ts › File > Open asks for a file from inside an editor",
         "e2e/web/file-menu-actions.spec.ts › every File entry of"
       ],
       "status": "covered"
@@ -1635,6 +1632,46 @@
       "status": "covered"
     },
     {
+      "id": "editor-command.save-with-note",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "packages/ui/tests/file-menu.test.ts › File lists Save with note after Save As only for a document in a git folder",
+        "apps/web/tests/git-folder-messages.test.ts › a note leads and the generated message follows"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "version-history.git-folder",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/VersionHistoryDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/version-history-git.test.ts › a file on disk outside a git folder offers Keep history in a folder",
+        "apps/web/tests/workspace-git-folder.test.ts › turning history on commits the document on disk as it is and writes nothing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "version-history.git-folder-stop",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/VersionHistoryDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/version-history-git.test.ts › Stop keeping history turns the folder off and keeps its versions",
+        "apps/web/tests/workspace-git-folder.test.ts › Stop keeping history: later saves keep local versions and the history stays"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "version-history.note",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/VersionHistoryDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/version-history-git.test.ts › in a git folder the dialog lists the versions with their messages, notes and what changed",
+        "apps/web/tests/workspace-git-folder.test.ts › a note shown cut short is never edited from that text"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "editor-command.inspect-document",
       "surface": "editor-command",
       "defined": "apps/web/src/protocol.ts",
@@ -1678,7 +1715,7 @@
       "surface": "editor-command",
       "defined": "apps/web/src/protocol.ts",
       "tests": [
-        "e2e/web/file-menu.spec.ts › File > Open asks for a file from inside an editor"
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
       ],
       "status": "covered"
     },
@@ -1810,12 +1847,14 @@
     },
     {
       "id": "topbar.ai-button",
-      "label": "AI settings",
+      "label": "AI (the one AI button: the agent dock, its AI settings until a provider is set)",
       "surface": "settings",
       "defined": "apps/web/src/components/TopBar.svelte",
       "tests": [
         "e2e/web/shell.spec.ts › settings stay local and AI settings require explicit intent",
-        "apps/web/tests/components/top-bar.test.ts › the top bar brand, AI settings and Download are links that handle only a plain click"
+        "apps/web/tests/components/top-bar.test.ts › one AI button, always shown in the app, toggles the agent dock and says whether it is open",
+        "apps/web/tests/components/top-bar.test.ts › the top bar brand, AI button and Download are links that handle only a plain click",
+        "e2e/web/ai-visibility.spec.ts › one AI button: settings before a provider, the assistant under collapsed settings after"
       ],
       "status": "covered"
     },
@@ -1825,7 +1864,7 @@
       "surface": "settings",
       "defined": "apps/web/src/components/InfoMenu.svelte",
       "tests": [
-        "apps/web/tests/components/info-menu.test.ts › the Information menu lists Styles, Knowledge, Licenses, Privacy and About in the interface language",
+        "apps/web/tests/components/info-menu.test.ts › the Information menu lists Styles, Help, Licenses, Privacy and About in the interface language",
         "apps/web/tests/components/info-menu.test.ts › the Information menu is a menu button: arrow keys move, Escape closes and returns the focus",
         "e2e/web/site-pages.spec.ts › the Information menu opens on hover, by keyboard and by tap and links the pages in the interface language"
       ],
@@ -1935,7 +1974,7 @@
       "surface": "settings",
       "defined": "apps/web/src/components/TopBar.svelte",
       "tests": [
-        "apps/web/tests/components/top-bar.test.ts › the top bar brand, AI settings and Download are links that handle only a plain click",
+        "apps/web/tests/components/top-bar.test.ts › the top bar brand, AI button and Download are links that handle only a plain click",
         "e2e/web/shell.spec.ts › drag and drop, recent reopen, persistent tabs, and dirty close cancel"
       ],
       "status": "covered",
@@ -2078,11 +2117,12 @@
     },
     {
       "id": "agent-dock.toggle",
-      "label": "Agent dock button",
+      "label": "Agent dock (the AI button, its Menu row)",
       "surface": "agent-dock",
       "defined": "apps/web/src/components/Header.svelte",
       "tests": [
-        "e2e/web/agent-dock.spec.ts › no agent dock or toggle exists until a provider is configured",
+        "e2e/web/agent-dock.spec.ts › no agent dock loads until a provider is configured or the AI button opens it",
+        "apps/web/tests/components/bar-menu.test.ts › the Menu lists every icon of the bar as a row with its icon and label",
         "e2e/web/agent-dock.spec.ts › the agent dock runs a mocked Docs edit and undoes the whole run"
       ],
       "status": "covered",
@@ -2114,11 +2154,14 @@
     },
     {
       "id": "agent-dock.settings",
-      "label": "AI settings (dock footer)",
+      "label": "AI settings in the dock (expanded without a provider, collapsed to one line with one)",
       "surface": "agent-dock",
-      "defined": "apps/web/src/components/AgentDock.svelte",
+      "defined": "apps/web/src/components/AiSettings.svelte",
       "tests": [
-        "apps/web/tests/components/agent-dock.test.ts › the dock footer AI settings button opens the AI settings"
+        "apps/web/tests/components/agent-dock.test.ts › without a provider the dock is the AI settings, expanded, on a tab and on Home",
+        "apps/web/tests/components/agent-dock.test.ts › with a provider the dock is the assistant under its collapsed AI settings; on Home the settings expand",
+        "packages/ai-web/tests/panel-summary.test.ts › the collapsed AI settings say provider, model and whether the key is remembered",
+        "e2e/web/ai-visibility.spec.ts › one AI button: settings before a provider, the assistant under collapsed settings after"
       ],
       "status": "covered",
       "manual": true
@@ -3023,7 +3066,7 @@
       "surface": "address",
       "defined": "apps/web/src/lib/ui.svelte.ts",
       "tests": [
-        "apps/web/tests/components/dialog-routes.test.ts › #/ai-settings opens AI settings",
+        "apps/web/tests/components/dialog-routes.test.ts › #/ai-settings opens the agent dock with its AI settings expanded",
         "apps/web/tests/components/dialog-routes.test.ts › #/settings opens Settings",
         "apps/web/tests/components/dialog-routes.test.ts › another address is not a dialog route and opens nothing"
       ],
@@ -3228,6 +3271,15 @@
       "defined": "packages/fonts/src/FontPicker.svelte",
       "tests": [
         "packages/fonts/tests/picker-filters.test.ts › the script select keeps the fonts with that script"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.document_version_history",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/workspace-versions.test.ts › the workspace agent lists this file's versions and restores the chosen version after confirmation"
       ],
       "status": "covered"
     }

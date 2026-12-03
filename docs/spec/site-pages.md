@@ -36,8 +36,9 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
 to the app's Install address and carry no About dialog`.
   The component owns the language disclosure markup too: app choices switch live,
   static choices link to the same page in another language.
-  Styles (the style site, `/styles/` in the page language; styles-site.md), Knowledge
-  (knowledge-site.md), Licenses (the short label `navLicenses`, "Licenses" in English, owner
+  Styles (the style site, `/styles/` in the page language, the language first; styles-site.md),
+  Help (help-site.md), Docs (the developer docs, docs-site.md; owner decision 2026-12-01),
+  Licenses (the short label `navLicenses`, "Licenses" in English, owner
   decision 2026-10-31; the page keeps its title Licences & credits), Privacy, About and Open
   GladOffice, in that order (the app's Information menu's, owner decision 2026-11-20), sit
   inside the bar, before
@@ -55,7 +56,7 @@ to the app's Install address and carry no About dialog`.
   The bar fits phones and both text directions. Content follows the bar directly,
   with the Privacy update date (`PRIVACY_UPDATED`, never the build date) formatted
   for the page language. After the content every page, 404 included, ends with the site
-  footer (shell.md, Site footer): the logo, Styles, Knowledge, Licenses, Privacy, About and GitHub
+  footer (shell.md, Site footer): the logo, Styles, Help, Licenses, Privacy, About and GitHub
   (the top bar's order, owner decision 2026-11-20),
   with the current page's link marked `aria-current="page"` (owner decision, 2026-11-02).
 - **Links.** Inside the site, links are relative. External links lead to
@@ -99,7 +100,9 @@ The dev middleware loads the current site renderer and dictionaries through Vite
 module loader for each site-page request. Editing `config/site-pages.ts` or a dictionary
 under `site/` must show the new content on About, Privacy and Licences, including after
 Vite restarts its configuration. Unrelated app and asset requests do not render pages.
-Acceptance: `site pages show current strings and renderer after source edits`.
+The top bar and footer compile in-process without opening a listening socket.
+Acceptance tests are `site pages show current strings and renderer after source edits` and
+`the site page components compile without opening a listening socket`.
 
 ## Not found (404)
 
@@ -148,7 +151,7 @@ The app's own routes are hash routes, so they never reach it.
   arbitrary inline scripts. Without JavaScript the native disclosure and links still work
   on the hosted pages; local 404 language links need the inline path adjustment.
 - **In the app** the top bar's Information menu links all three pages, the style site and
-  the Knowledge site, and the Home panel's footer links
+  the Help site, and the Home panel's footer links
   them and the style site's home with the top bar's labels (shell.md, Home › Footer). The links
   open the page in the interface language, or the English page when that language has
   none (`apps/web/src/site-links.ts`; the build passes the page languages as
@@ -195,7 +198,7 @@ The app's own routes are hash routes, so they never reach it.
 head, theme, language fallback and navigation as About and Privacy. The page has these
 short sections: open source (Apache License 2.0, LICENSE and repository), ownership of users'
 files, additional permission, templates, website text and prompts (owner decision, 2026-11-28;
-LICENSE: the text only on the websites, style descriptions and Knowledge articles, is
+LICENSE: the text only on the websites, style descriptions and Help articles, is
 CC BY-SA 4.0, text that also ships in the app or the CLI is Apache-2.0 with the code, the
 prompts to copy are CC0-1.0, each licence name a link to its legal text on
 creativecommons.org, then the line "Check what AI makes from a prompt before you use it,

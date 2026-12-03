@@ -1,0 +1,105 @@
+{
+  "title": "Jupyter-notebookviewer: IPYNB openen in je browser | GladOffice",
+  "description": "Lees Jupyter-notebooks met uitvoer, grafieken en tabellen zonder Python of server. Sla op als HTML, PDF of Python-script. Gratis, offline, zonder upload.",
+  "h1": "Lees Jupyter-notebooks zonder Jupyter te installeren",
+  "lead": "Open een `.ipynb`-bestand en bekijk Markdown, gemarkeerde code en opgeslagen uitvoer, inclusief grafieken en tabellen. Sla het op als webpagina, PDF of Python-script.",
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
+  "glance": [
+    {
+      "label": "Voert code uit",
+      "text": "Nee. De viewer toont de uitvoer die in het bestand is opgeslagen."
+    },
+    {
+      "label": "Notebookversies",
+      "text": "nbformat 4 en nbformat 3-bestanden, die bij het lezen worden bijgewerkt."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "list-ordered",
+      "title": "Cellen in volgorde, met uitvoeringsnummers",
+      "text": "Elke cel verschijnt in de volgorde van het notebook. Codecellen behouden de labels `In [n]:` en `Out[n]:`, zodat je ziet in welke volgorde ze zijn uitgevoerd."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Opgemaakte Markdown-cellen",
+      "text": "Markdown-cellen verschijnen als opgemaakte tekst met koppen, lijsten, tabellen en koppelingen. Afbeeldingen die aan een cel zijn toegevoegd verschijnen op hun plaats."
+    },
+    {
+      "glyph": "code",
+      "title": "Gemarkeerde code",
+      "text": "Python-, JavaScript- en TypeScript-code krijgt kleuren met dezelfde parsers als Code en tekst. Code in andere talen verschijnt als platte tekst."
+    },
+    {
+      "glyph": "images",
+      "title": "Grafieken en afbeeldingen",
+      "text": "PNG-, JPEG-, GIF- en SVG-uitvoer, zoals grafieken, verschijnt als afbeelding. SVG-uitvoer wordt als afbeelding getoond, zodat scripts daarin nooit draaien."
+    },
+    {
+      "glyph": "table",
+      "title": "HTML-uitvoer en tabellen",
+      "text": "HTML-uitvoer zoals gegevenstabellen wordt opgeschoond en getoond in een afgesloten frame dat geen scripts uitvoert en niets van andere sites laadt."
+    },
+    {
+      "glyph": "bug",
+      "title": "Fouten in kleur",
+      "text": "Tracebacks en gekleurde loguitvoer behouden hun terminalkleuren en vette tekst. Foutstromen worden gemarkeerd."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Niets wordt uitgevoerd",
+      "text": "JavaScript- en widgetuitvoer worden nooit uitgevoerd. Als ze ook een platte-tekstvorm hebben opgeslagen, verschijnt die tekst in plaats daarvan."
+    },
+    {
+      "glyph": "globe",
+      "title": "Opslaan als één webpagina",
+      "text": "Bestand › Opslaan als… › Webpagina schrijft één HTML-bestand met de afbeeldingen erin. Het laadt niets van buiten en voert geen scripts uit."
+    },
+    {
+      "glyph": "file-down",
+      "title": "Opslaan als PDF",
+      "text": "De cellen worden als tekst op A4-pagina's geschreven, met PNG- en JPEG-uitvoerafbeeldingen."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Opslaan als Python-script",
+      "text": "Codecellen worden samengevoegd tot één `.py`-bestand met `# %%`-celmarkeringen. Markdown-cellen worden commentaar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Notebookbestanden openen",
+      "paragraphs": [
+        "Sleep het `.ipynb`-bestand naar het GladOffice-venster of kies Bestand › Openen…. Het bestand gaat rechtstreeks naar de app Notebook. Je kunt ook **Andere viewers** kiezen op de startpagina en vervolgens **Notebook**."
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "Er is geen kernel. Om een notebook uit te voeren heb je Jupyter, VS Code of een ander notebookprogramma nodig."
+        },
+        {
+          "text": "De app bewerkt het notebook niet. Het menu Bestand heeft Openen en Opslaan als, maar geen Opslaan."
+        },
+        {
+          "text": "Formules in LaTeX verschijnen als broncode, zowel in Markdown-cellen als in `text/latex`-uitvoer."
+        },
+        {
+          "text": "Afbeeldingen waarnaar een Markdown-cel op het web verwijst worden niet geladen. Koppelingen openen in een nieuw tabblad als je erop klikt."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom ontbreekt bepaalde uitvoer?",
+      "a": "Als het notebook zonder uitvoer is opgeslagen, is er niets om te tonen."
+    },
+    {
+      "q": "Opent de app notebooks gemaakt met R of Julia?",
+      "a": "Ja. Elk notebook in het standaardformaat opent met zijn Markdown en uitvoer."
+    }
+  ],
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
+}

@@ -241,6 +241,8 @@ export default {
   countInOff: 'Sem contagem inicial',
   countInOne: 'Contagem inicial de 1 compasso',
   countInTwo: 'Contagem inicial de 2 compassos',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Teclado de piano',
@@ -612,4 +614,7 @@ export default {
   clef_bass: 'Clave de fá',
   clef_alto: 'Clave de dó (contralto)',
   clef_tenor: 'Clave de dó (tenor)',
+  issueUnknownPreset:
+    'Esta versão não inclui o instrumento “{preset}”. A faixa usa {fallback} no lugar dele.',
+  issueUnusedParam: 'A configuração “{parameter}” de {preset} não é mais usada.',
 } satisfies MusicStrings

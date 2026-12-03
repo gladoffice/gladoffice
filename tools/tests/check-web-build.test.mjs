@@ -799,7 +799,7 @@ test('font files in a chunk fail the build check', () => {
   assert.deepEqual(checkModuleGraph(build), [])
 })
 
-test("the preload list records each editor file's size", () => {
+test("the preload list records exactly the opening files' sizes", () => {
   const disk = { 'assets/a.js': 10, 'assets/b.wasm': 20 }
   const sizeOf = (file) => disk[file]
   const preload = (sizes, opening = { sheets: ['assets/a.js'] }) => ({
@@ -807,14 +807,18 @@ test("the preload list records each editor file's size", () => {
     opening,
     sizes,
   })
-  assert.deepEqual(preloadErrors(preload({ 'assets/a.js': 10, 'assets/b.wasm': 20 }), sizeOf), [])
+  assert.deepEqual(preloadErrors(preload({ 'assets/a.js': 10 }), sizeOf), [])
   assert.match(
-    preloadErrors(preload({ 'assets/a.js': 10, 'assets/b.wasm': 19 }), sizeOf).join(),
-    /assets\/b\.wasm is 20 bytes, recorded as 19/,
+    preloadErrors(preload({ 'assets/a.js': 9 }), sizeOf).join(),
+    /assets\/a\.js is 10 bytes, recorded as 9/,
   )
   assert.match(
-    preloadErrors(preload({ 'assets/a.js': 10 }), sizeOf).join(),
-    /assets\/b\.wasm is 20 bytes, recorded as undefined/,
+    preloadErrors(preload({}), sizeOf).join(),
+    /assets\/a\.js is 10 bytes, recorded as undefined/,
+  )
+  assert.match(
+    preloadErrors(preload({ 'assets/a.js': 10, 'assets/b.wasm': 20 }), sizeOf).join(),
+    /Size recorded for assets\/b\.wasm, which no opening downloads/,
   )
   // a missing file, and an opening file the prefetch does not list
   assert.match(
@@ -832,7 +836,7 @@ test("an editor's likely files are prefetched for offline use and not part of it
     editors: { docs: ['assets/a.js', 'assets/b.js'] },
     opening: { docs: ['assets/a.js'] },
     likely: { docs: likely },
-    sizes: { 'assets/a.js': 1, 'assets/b.js': 1 },
+    sizes: { 'assets/a.js': 1 },
   })
   assert.deepEqual(preloadErrors(preload(['assets/b.js']), sizeOf), [])
   assert.match(
@@ -847,7 +851,7 @@ test("an editor's on-use files are prefetched for offline use and not part of it
     editors: { docs: ['assets/a.js', 'assets/b.js'] },
     opening: { docs: ['assets/a.js'] },
     onUse: { docs: onUse },
-    sizes: { 'assets/a.js': 1, 'assets/b.js': 1 },
+    sizes: { 'assets/a.js': 1 },
   })
   assert.deepEqual(preloadErrors(preload(['assets/b.js']), sizeOf), [])
   assert.match(
@@ -863,7 +867,7 @@ test('a worker an editor starts on use is not part of its opening', () => {
     editors: { slides: ['assets/a.js', worker] },
     opening: { slides: opening },
     onUse: { slides: onUse },
-    sizes: { 'assets/a.js': 1, [worker]: 1 },
+    sizes: Object.fromEntries(opening.map((file) => [file, 1])),
   })
   const rules = { slides: [{ worker: /\/pptxSave\.worker-[^/]+\.js$/, why: 'saves' }] }
   assert.deepEqual(preloadErrors(preload(['assets/a.js'], [worker]), sizeOf, rules), [])
@@ -965,7 +969,6 @@ test('stylepick and the picker dialog stay out of the shell and the catalogue in
 test('picture index shards stay within their gzip budget', () => {
   const files = (gzip) => [
     { path: 'index.json', gzip: 8000 },
-    { path: 'keywords.json', gzip: 8000 },
     { path: 'photo.json', gzip },
   ]
   assert.deepEqual(pictureIndexErrors(files(PICTURE_INDEX_GZIP)), [])
@@ -974,30 +977,39 @@ test('picture index shards stay within their gzip budget', () => {
     /library\/photo\.json .*budget of 48 KB/,
   )
   assert.match(pictureIndexErrors([]).join(), /Missing the picture index/)
-  // the keywords are a file of their own beside the index
+  // a keyword shard has a budget of its own: 24 KB
+  assert.deepEqual(
+    pictureIndexErrors([...files(1000), { path: 'keywords-0.json', gzip: 24 * 1024 }]),
+    [],
+  )
   assert.match(
-    pictureIndexErrors(files(1000).filter(({ path }) => path !== 'keywords.json')).join(),
-    /Missing library\/keywords\.json/,
+    pictureIndexErrors([...files(1000), { path: 'keywords-1.json', gzip: 24 * 1024 + 1 }]).join(),
+    /library\/keywords-1\.json .*keyword shard budget of 24 KB/,
   )
 })
 
 test('the picture index lists its parts, extra shards and sentence files, each within the budget', () => {
-  const head = { parts: [['photo', 'photo-2'], ['other']], extra: ['extra-1'] }
+  const head = { parts: [['photo', 'photo-2'], ['other']], extra: ['extra-1'], keywordShards: 2 }
   const files = [
     'index.json',
-    'keywords.json',
+    'keywords-0.json',
+    'keywords-1.json',
     'names.en.json',
     ...['photo', 'photo-2', 'other', 'extra-1'].flatMap((s) => [`${s}.json`, `${s}.text.json`]),
   ]
   const all = files.map((path) => ({ path, gzip: 1000 }))
   assert.deepEqual(pictureIndexErrors(all, head), [])
   const errors = pictureIndexErrors(
-    all.filter(({ path }) => path !== 'extra-1.text.json' && path !== 'photo-2.json'),
+    all.filter(
+      ({ path }) =>
+        path !== 'extra-1.text.json' && path !== 'photo-2.json' && path !== 'keywords-1.json',
+    ),
     head,
   )
   assert.deepEqual(errors, [
     'Missing library/photo-2.json, which library/index.json lists',
     'Missing library/extra-1.text.json, which library/index.json lists',
+    'Missing library/keywords-1.json, which library/index.json lists',
   ])
   const over = all.map((f) =>
     f.path === 'extra-1.text.json' ? { ...f, gzip: PICTURE_INDEX_GZIP + 1 } : f,
@@ -1240,23 +1252,26 @@ test("each Worker's folder is held to 99,000 files on its own, never combined", 
   // today's sizes (2026-11-13): together over 100,000, each well within its own Worker
   const app = files('assets/', 72_408)
   const styles = files('styles/', 48_766)
-  const knowledge = files('apps/', 6_220)
+  // the Help site and the docs (2026-12-01)
+  const help = files('help/', 6_498)
+  const docs = files('docs/', 38)
   assert.deepEqual(workerSiteErrors('dist', app, headers), [])
   assert.deepEqual(workerSiteErrors('dist-styles', styles, headers), [])
-  assert.deepEqual(workerSiteErrors('dist-knowledge', knowledge, headers), [])
+  assert.deepEqual(workerSiteErrors('dist-help', help, headers), [])
+  assert.deepEqual(workerSiteErrors('dist-docs', docs, headers), [])
   assert.match(
     workerSiteErrors('dist-styles', [...styles, ...files('styles/x', 50_235)], headers).join(),
     /^dist-styles has 99,001 files, over 99,000/,
   )
   assert.match(
-    workerSiteErrors('dist-knowledge', files('apps/', 99_001), headers).join(),
-    /^dist-knowledge has 99,001 files/,
+    workerSiteErrors('dist-help', files('help/', 99_001), headers).join(),
+    /^dist-help has 99,001 files/,
   )
   // each folder's own header file within the host's limits
   const many = Array.from({ length: 101 }, (_, n) => `/r${n}\n  X-A: b\n`).join('')
   assert.match(
-    workerSiteErrors('dist-knowledge', knowledge, many).join(),
-    /dist-knowledge\/_headers has 101 rules, over 100/,
+    workerSiteErrors('dist-help', help, many).join(),
+    /dist-help\/_headers has 101 rules, over 100/,
   )
   // a file at an address another Worker answers
   assert.match(

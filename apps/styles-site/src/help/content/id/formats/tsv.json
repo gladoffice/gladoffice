@@ -1,0 +1,85 @@
+{
+  "title": "Berkas TSV: cara membuka dan mengonversinya | GladOffice",
+  "description": "TSV adalah tabel teks biasa dengan tab antarbidang. Buka dan edit TSV gratis di browser, simpan sebagai TSV, atau konversi ke CSV atau XLSX.",
+  "h1": "TSV",
+  "name": "Nilai dipisahkan tab",
+  "lead": "TSV adalah tabel teks biasa: satu baris tabel per baris teks, dengan tab antarbidang. Format ini dihasilkan saat menyalin sel dari spreadsheet.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.tsv`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`text/tab-separated-values`"
+    },
+    {
+      "label": "Standar",
+      "value": "Terdaftar di IANA; tidak ada spesifikasi formal lebih lanjut"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks biasa"
+    },
+    {
+      "label": "Memuat",
+      "value": "Satu tabel nilai, tanpa pemformatan atau rumus"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas TSV",
+      "paragraphs": [
+        "TSV bekerja seperti [CSV](formats/csv), tetapi tab memisahkan bidang. Teks jarang mengandung tab, sehingga kebanyakan TSV tidak memerlukan kutip; koma dalam angka atau alamat tidak bermasalah.",
+        "Program spreadsheet menaruh teks dipisahkan tab di papan klip saat Anda menyalin sel; banyak basis data dan alat data mengekspor TSV. Beberapa program memakai ekstensi `.txt` atau `.tab`."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membaca dan menulis TSV",
+      "list": [
+        {
+          "text": "`.tsv` selalu dibuka dengan tab sebagai pemisah. Set karakter dideteksi seperti CSV."
+        },
+        {
+          "text": "Simpan menulis kembali sebagai TSV: nilai tampilan lembar aktif, dalam UTF-8 dengan penanda urutan byte."
+        },
+        {
+          "text": "Bidang yang memuat tab, baris baru, atau kutip diapit kutip ganda, seperti CSV."
+        },
+        {
+          "text": "Jika buku kerja memuat lebih dari nilai biasa, sebelum menyimpan aplikasi menanyakan apakah tetap TSV atau disimpan sebagai `.xlsx`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Membuka TSV sebagai lembar dan menyimpannya kembali sebagai TSV. File › Simpan Sebagai… juga menulis `.xlsx`, CSV, JSON, atau `.xls` dan `.ods` melalui konverter dokumen. Aplikasi dapat mengekspor PDF atau halaman web, dan File › Buka dengan › Kode & Teks menampilkan teks mentahnya."
+    },
+    {
+      "app": "text",
+      "text": "Melalui File › Buka dengan › Kode & Teks: mengedit teks mentah di samping pratinjau tabel 2,000 baris pertama, membaca pengodean lama seperti Windows-1252 atau Shift-JIS, dan mengonversi ke JSON, YAML, atau XML melalui File › Simpan Sebagai…."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pemisah", "Perlu kutip", "Sumber umum"],
+    "rows": [
+      {
+        "label": "TSV",
+        "cells": ["Tab", "Jarang", "Sel salinan, ekspor basis data"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Koma atau titik koma", "Sering", "Ekspor hampir semua program"]
+      }
+    ]
+  },
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
+  "faq": [
+    {
+      "q": "TSV saya berekstensi .txt. Bisakah dibuka sebagai tabel?",
+      "a": "Ganti ekstensi menjadi `.tsv` lalu buka kembali. `.txt` dibuka di [Kode & Teks](apps/text) sebagai teks biasa."
+    }
+  ]
+}

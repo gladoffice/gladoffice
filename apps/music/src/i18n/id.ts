@@ -233,6 +233,8 @@ export default {
   countInOff: 'Tanpa hitungan awal',
   countInOne: 'Hitungan awal 1 birama',
   countInTwo: 'Hitungan awal 2 birama',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Keyboard piano',
@@ -602,4 +604,7 @@ export default {
   clef_bass: 'Kunci F (bas)',
   clef_alto: 'Kunci C (alto)',
   clef_tenor: 'Kunci C (tenor)',
+  issueUnknownPreset:
+    'Instrumen “{preset}” tidak tersedia pada versi ini. Trek diputar dengan {fallback} sebagai gantinya.',
+  issueUnusedParam: 'Pengaturan “{parameter}” untuk {preset} tidak lagi digunakan.',
 } satisfies MusicStrings

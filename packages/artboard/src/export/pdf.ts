@@ -56,6 +56,7 @@ export async function exportPdf(
     onProgress?: (done: number, total: number) => void
     /** the families whose text stays in the page picture, for the export notice */
     onMissingFonts?: (families: string[]) => void
+    onTextLayer?: (selectable: boolean) => void
   } = {},
 ): Promise<Blob> {
   // loaded only when someone exports
@@ -144,6 +145,7 @@ export async function exportPdf(
     text.subsetter(text.fetchSubsetWasm),
   )
   for (const { out, words, ptPerPx } of drawn) await text.drawWords(out, words, ptPerPx, faces)
+  opts.onTextLayer?.(faces.size > 0)
   const bytes = await pdf.save()
   return new Blob([bytes as BlobPart], { type: 'application/pdf' })
 }

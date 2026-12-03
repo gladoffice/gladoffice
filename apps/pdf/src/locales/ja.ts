@@ -178,6 +178,8 @@ export default {
   'panels.properties': 'プロパティ',
   'panels.empty': 'まだ何もありません',
   'panels.bookmarkDefault': '{page}ページ',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': '現在のページのしおりを追加',
   'panels.bookmarkRename': '名前の変更',
   'panels.bookmarkExpand': '「{name}」を展開',
@@ -971,4 +973,13 @@ export default {
   'aiSteps.ocr': 'テキストを認識',
   'aiSteps.render': '{pages}を描画',
   'aiSteps.renderAll': 'ページを描画',
+  'aiSteps.annotationUpdate': '注釈を変更',
+  'aiSteps.linkAdd': 'リンクを追加',
+  'aiSteps.objectsList': 'ページオブジェクトを読み取り',
+  'aiSteps.objectsDelete': 'ページオブジェクトを削除',
+  'aiSteps.objectTransform': 'ページオブジェクトを移動・回転',
+  'aiSteps.objectsArrange': 'ページオブジェクトを配置',
+  'aiSteps.textStyle': 'ページオブジェクトの文字書式を変更',
+  'aiSteps.redactArea': '範囲を墨消し',
+  'aiSteps.redactionsApply': '墨消しマークを適用',
 } satisfies Record<keyof typeof en, string>;

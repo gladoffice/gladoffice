@@ -7,12 +7,18 @@ import type { DocsHost } from '../src/web/host'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
 import Docs from '../src/web-svelte/Docs.svelte'
 import { docsDialogs } from '../src/web-svelte/docs-dialogs'
+import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
 
 // editors.md (Docs, First open): dialogs load when they first open.
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
-const dialogFiles = [
-  ...source('../src/web-svelte/docs-dialogs.ts').matchAll(/import\('\.\/(\w+)\.svelte'\)/g),
-].map((match) => match[1]!)
+// each registry key with the module it loads (a Svelte dialog, or the list dialogs' actions)
+const parts = new Map(
+  [
+    ...source('../src/web-svelte/docs-dialogs.ts').matchAll(
+      /(\w+): lazyPart\(\(\) => import\('(\.{1,2}\/[\w/-]+(?:\.svelte)?)'\)\)/g,
+    ),
+  ].map((match) => [match[1]!, match[2]!]),
+)
 
 const cleanups: (() => Promise<void>)[] = []
 beforeEach(() => {
@@ -53,8 +59,8 @@ afterEach(async () => {
   document.body.replaceChildren()
 })
 
-it('a dialog loads when it first opens and shows the same content once loaded', async () => {
-  expect(docsDialogs.shortcuts.component).toBeUndefined()
+/** Docs opened on a blank document */
+async function openDocs() {
   const host = {
     initialFile: null,
     ready: () => () => {},
@@ -83,6 +89,12 @@ it('a dialog loads when it first opens and shows the same content once loaded', 
   await vi.waitFor(() => expect(controller.sections.length).toBeGreaterThan(0), {
     timeout: 15_000,
   })
+  return { target, controller }
+}
+
+it('a dialog loads when it first opens and shows the same content once loaded', async () => {
+  expect(docsDialogs.shortcuts.component).toBeUndefined()
+  const { target, controller } = await openDocs()
   const dialog = () => target.querySelector('[data-shortcuts-dialog]')?.outerHTML
   controller.setShowShortcuts(true)
   flushSync()
@@ -102,7 +114,7 @@ it('a dialog loads when it first opens and shows the same content once loaded', 
 
 // after the test above, which needs the dialogs not yet loaded
 it('no first-open module imports a dialog statically', () => {
-  expect(dialogFiles.length).toBe(Object.keys(docsDialogs).length)
+  expect([...parts.keys()]).toEqual(Object.keys(docsDialogs))
   for (const file of [
     '../src/web-svelte/Docs.svelte',
     '../src/web-svelte/DocsDialogs.svelte',
@@ -112,9 +124,10 @@ it('no first-open module imports a dialog statically', () => {
     '../src/web/mount.ts',
   ]) {
     const text = source(file)
-    for (const dialog of dialogFiles)
+    // any value import of a registry module (type-only imports are erased)
+    for (const dialog of parts.values())
       expect(text, `${file} imports ${dialog}`).not.toMatch(
-        new RegExp(`^\\s*import \\w+ from '\\./${dialog}\\.svelte'`, 'm'),
+        new RegExp(`^\\s*import (?!type ).+ from '${dialog.replaceAll('.', '\\.')}'`, 'm'),
       )
     expect(text).not.toMatch(/^import .* from '\.\/open-password'/m)
   }
@@ -122,9 +135,114 @@ it('no first-open module imports a dialog statically', () => {
 
 it('each dialog loads as the very component it was before', async () => {
   for (const [key, part] of Object.entries(docsDialogs)) {
-    const file = dialogFiles[Object.keys(docsDialogs).indexOf(key)]!
-    const module = (await import(`../src/web-svelte/${file}.svelte`)) as { default: unknown }
+    const path = parts.get(key)!
+    // the registry's own specifier, resolved from the registry's folder
+    const module = (await import(/* @vite-ignore */ `../src/web-svelte/${path}`)) as {
+      default: unknown
+    }
     expect(await part.load(), key).toBe(module.default)
     expect(part.component, key).toBe(module.default)
   }
 })
+
+// The right-click menu is out of the first open and in the idle tier (shell-registry.ts,
+// `likelyAfterOpen`); a right-click before the idle fetch loads it on use.
+const menu = (target: HTMLElement) => target.querySelector('.ctx-item')
+const rightClick = (controller: DocumentController, seq: number) =>
+  controller.setCtxMenu({ x: 20, y: 20, seq, pos: 1 })
+const realMenu = docsDialogs.contextMenu
+/** the registry's menu part with a stand-in for its fetch (the browser's module loading) */
+function menuFetch(importer: () => Promise<{ default: unknown }>) {
+  const part = lazyPart(importer)
+  ;(docsDialogs as { contextMenu: unknown }).contextMenu = part
+  cleanups.push(async () => {
+    ;(docsDialogs as { contextMenu: unknown }).contextMenu = realMenu
+  })
+  return part
+}
+const menuModule = () => import('../src/web-svelte/ContextMenu.svelte')
+
+it('a right-click before the idle prefetch finishes still opens the menu', async () => {
+  let arrive!: () => void
+  const fetched = new Promise<void>((resolve) => (arrive = resolve))
+  const part = menuFetch(async () => (await fetched, menuModule()))
+  const { target, controller } = await openDocs()
+  rightClick(controller, 1)
+  flushSync()
+  expect(part.component).toBeUndefined()
+  expect(menu(target)).toBeNull()
+  arrive()
+  await vi.waitFor(() => expect(menu(target)).not.toBeNull(), { timeout: 15_000 })
+}, 60_000)
+
+it('a right-click while the menu loads drops the pending menu when the user moves on', async () => {
+  let arrive!: () => void
+  const fetched = new Promise<void>((resolve) => (arrive = resolve))
+  const part = menuFetch(async () => (await fetched, menuModule()))
+  const { target, controller } = await openDocs()
+  rightClick(controller, 1)
+  flushSync()
+  // the user clicks back into the page, then types, before the menu has arrived
+  controller.editor.view.dom.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+  flushSync()
+  expect(controller.ctxMenu).toBeNull()
+  rightClick(controller, 2)
+  flushSync()
+  controller.editor.view.dom.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true }))
+  flushSync()
+  expect(controller.ctxMenu).toBeNull()
+  arrive()
+  await part.load()
+  flushSync()
+  expect(menu(target)).toBeNull()
+}, 60_000)
+
+it('a newer right-click while the menu loads shows only its own menu, fetched once', async () => {
+  let arrive!: () => void
+  const fetched = new Promise<void>((resolve) => (arrive = resolve))
+  const fetches = vi.fn()
+  const part = menuFetch(async () => (fetches(), await fetched, menuModule()))
+  const { target, controller } = await openDocs()
+  rightClick(controller, 1)
+  flushSync()
+  controller.setCtxMenu({ x: 60, y: 40, seq: 2, pos: 1 })
+  flushSync()
+  arrive()
+  await part.load()
+  await vi.waitFor(() => expect(menu(target)).not.toBeNull())
+  expect(controller.ctxMenu?.seq).toBe(2)
+  expect(fetches).toHaveBeenCalledOnce()
+}, 60_000)
+
+it('a loaded menu opens at once and is not fetched again', async () => {
+  const fetches = vi.fn()
+  const part = menuFetch(async () => (fetches(), menuModule()))
+  await part.load()
+  const { target, controller } = await openDocs()
+  rightClick(controller, 1)
+  flushSync()
+  expect(menu(target)).not.toBeNull()
+  expect(fetches).toHaveBeenCalledOnce()
+}, 60_000)
+
+it('a failed menu load shows no broken menu and the next right-click tries again', async () => {
+  let online = false
+  const failed = vi.fn()
+  const part = menuFetch(async () => {
+    if (!online) throw (failed(), new Error('offline'))
+    return menuModule()
+  })
+  const { target, controller } = await openDocs()
+  rightClick(controller, 1)
+  flushSync()
+  await vi.waitFor(() => expect(failed).toHaveBeenCalledOnce())
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  flushSync()
+  expect(menu(target)).toBeNull()
+  expect(part.component).toBeUndefined()
+  // back online: the next right-click loads it
+  online = true
+  rightClick(controller, 2)
+  flushSync()
+  await vi.waitFor(() => expect(menu(target)).not.toBeNull(), { timeout: 15_000 })
+}, 60_000)

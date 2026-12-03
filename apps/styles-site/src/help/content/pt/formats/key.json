@@ -1,0 +1,83 @@
+{
+  "title": "Arquivo KEY: abra Keynote no Windows ou Linux | GladOffice",
+  "description": "KEY é o formato de apresentações Apple Keynote. Abra grátis no navegador em qualquer computador e salve como PowerPoint PPTX ou exporte PDF.",
+  "h1": "KEY",
+  "name": "Apresentação Apple Keynote",
+  "lead": "Um KEY é uma apresentação feita no Apple Keynote. Fora de um Mac ou iPhone, poucos programas conseguem abrir.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.key`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/vnd.apple.keynote`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Apple"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Pacote de arquivos de dados próprios da Apple e imagens de prévia"
+    },
+    {
+      "label": "Padrão",
+      "value": "Nenhum; a Apple não publica o formato"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo KEY",
+      "paragraphs": [
+        "Keynote é o app de apresentações da Apple para macOS, iOS e iPadOS, e `.key` é o formato salvo. A Apple não publicou o formato, então outros programas o leem por importadores feitos com engenharia reversa. O próprio Keynote pode exportar como PowerPoint ou PDF, a forma mais fiel se você tiver um Mac."
+      ]
+    },
+    {
+      "h2": "Como o GladOffice abre KEY",
+      "paragraphs": [
+        "O [app Apresentação](apps/slides) abre Keynote pelo conversor de documentos de escritório, LibreOffice compilado para o navegador, cujo módulo de apresentações inclui um filtro de importação Keynote. A apresentação sempre abre como nova cópia PowerPoint (`.pptx`); seu `.key` nunca é alterado.",
+        "O conversor é baixado uma vez, cerca de 35 MB, na primeira abertura desse tipo de arquivo. Se não estiver disponível no seu ambiente, o app avisa e nada abre."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "O GladOffice não salva `.key`. Salva a apresentação como PPTX, PPT ou ODP."
+        },
+        {
+          "text": "O conversor ainda não lista o que não foi preservado do Keynote, então compare o resultado com o original."
+        },
+        {
+          "text": "Arquivos Pages e Numbers da Apple ainda não abrem; o suporte está previsto para a versão Beta.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Abre Keynote como nova cópia PowerPoint que você pode editar, apresentar e salvar como PPTX ou exportar como PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Criado por", "Padrão publicado", "GladOffice salva"],
+    "rows": [
+      {
+        "label": "KEY",
+        "cells": ["Apple", "Não", "Não, abre como PPTX"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["Microsoft", "ECMA-376, ISO/IEC 29500", "Sim"]
+      },
+      {
+        "label": "ODP",
+        "cells": ["OASIS", "ISO/IEC 26300", "Sim, pelo conversor"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
+}

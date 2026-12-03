@@ -6,8 +6,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { readVersion } from '@gladoffice/gladformat/version'
 import Ajv2020 from 'ajv/dist/2020'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { applyMusicOps, parseMusicFile, readMusicFile, serializeText, type MusicDoc } from '../src'
+import { musicDocSchema } from '../src/file'
 import { gladmusicSchema } from '../src/file-schema'
 import { readMusicFileText } from '../src/file-text'
 import { FILE_MINOR, FILE_SCHEMA } from '../src/file-version'
@@ -21,7 +22,14 @@ describe('gladmusic versions', () => {
     const file = json()
     file.schema = 3
     expect(() => parseMusicFile(text(file))).toThrow(
-      'this song was made with a newer GladOffice (schema 3; this version reads 2)',
+      expect.objectContaining({
+        code: 'newer_format',
+        format: 'gladmusic',
+        fileSchema: 3,
+        appSchema: 2,
+        message:
+          'This song was made with a newer GladOffice (file schema 3; this version reads 2). Update GladOffice to open it.',
+      }),
     )
     file.schema = 1
     expect(() => parseMusicFile(text(file))).toThrow('schema is not 2')
@@ -35,7 +43,7 @@ describe('gladmusic versions', () => {
   it('gladmusic refuses and accepts versions exactly as readVersion does', () => {
     const song = json()
     delete song.schema
-    const mine = { schema: FILE_SCHEMA, minor: FILE_MINOR }
+    const mine = { format: 'gladmusic', schema: FILE_SCHEMA, minor: FILE_MINOR }
     for (const version of [
       { schema: 3 },
       { schema: 1 },
@@ -50,12 +58,17 @@ describe('gladmusic versions', () => {
     ]) {
       const file = text({ ...song, ...version })
       try {
-        readVersion(version, mine, 'song', (_code, message) => {
+        readVersion(version, mine, (_code, message) => {
           throw new Error(message)
         })
       } catch (error) {
+        // a newer major is the shared newer_format error, the rest the format's own
+        const newer = (error as { code?: string }).code === 'newer_format'
         expect(() => readMusicFileText(file)).toThrow(
-          expect.objectContaining({ message: (error as Error).message, path: '' }),
+          expect.objectContaining({
+            message: (error as Error).message,
+            ...(newer ? { code: 'newer_format' } : { path: '' }),
+          }),
         )
         continue
       }
@@ -79,6 +92,22 @@ describe('gladmusic versions', () => {
     // written back, it is this version's file: schema 2.0, what it did not know left out
     expect(serializeText(doc)).toBe(serializeText(sample()))
     expect(readMusicFile(serializeText(sample())).newer).toBeNull()
+  })
+
+  it('a newer minor drops all its unknown keys in one pass, not one score check per key', () => {
+    const file = json()
+    file.minor = 3
+    for (const track of file.tracks) track.colour = '#c04040'
+    file.lyricsFont = 'Serif'
+    const expected = sample()
+    const check = vi.spyOn(musicDocSchema, 'safeParse')
+    try {
+      expect(readMusicFile(text(file)).doc).toEqual(expected)
+      // one check finds every unknown key, the second passes
+      expect(check).toHaveBeenCalledTimes(2)
+    } finally {
+      check.mockRestore()
+    }
   })
 
   it('the synth version is written as 1, kept when higher, absent reads as 1 and must be a whole number', () => {

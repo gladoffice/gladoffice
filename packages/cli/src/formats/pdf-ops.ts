@@ -4,7 +4,8 @@
  * (docs/spec/pdf-agent.md, Command line and MCP): the in-app tools' own definitions
  * (`@gladoffice/pdf/headless`).
  */
-import { pdfOpCatalogBody } from '@gladoffice/pdf/headless'
+import { signatureOf } from '@gladoffice/platform/op-catalog'
+import { pdfOpCatalogBody, PDF_WATERMARK_TOOL } from '@gladoffice/pdf/headless'
 import {
   groupExamples,
   FIELD_NOTATION,
@@ -17,7 +18,27 @@ import {
 let catalog: OpCatalog | undefined
 
 export function pdfOpCatalog(): OpCatalog {
-  catalog ??= withFingerprint(pdfOpCatalogBody())
+  if (!catalog) {
+    const body = pdfOpCatalogBody()
+    const { name: op, description, inputSchema } = PDF_WATERMARK_TOOL
+    const schema = inputSchema as JsonSchema
+    catalog = withFingerprint({
+      domain: body.domain,
+      groups: [...body.groups, { name: 'decoration', summary: 'page watermarks', ops: [op] }],
+      ops: [
+        ...body.ops,
+        {
+          op,
+          group: 'decoration',
+          note: description,
+          signature: signatureOf(schema),
+          schema,
+          available: false,
+          reason: `${description} In the PDF editor, choose Pages > Watermark.`,
+        },
+      ],
+    })
+  }
   return catalog
 }
 

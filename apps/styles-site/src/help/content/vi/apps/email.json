@@ -1,0 +1,83 @@
+{
+  "title": "Mở tệp email EML và MSG miễn phí trong trình duyệt | GladOffice",
+  "description": "Đọc email đã lưu (.eml) và thư Outlook (.msg) không cần ứng dụng thư. Mở đính kèm, lưu PDF hoặc EML. Không tải lên, chặn ảnh từ xa.",
+  "h1": "Đọc EML và Outlook MSG không cần ứng dụng thư",
+  "lead": "Mở email đã lưu hoặc thư Outlook để đọc phần đầu, nội dung và mở tệp đính kèm. Lưu dưới dạng PDF hoặc chuyển Outlook `.msg` thành `.eml` mà mọi ứng dụng thư đều đọc được.",
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
+  "glance": [
+    {
+      "label": "Sửa hoặc gửi thư",
+      "text": "Không. Ứng dụng Email là trình xem."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "mail",
+      "title": "Phần đầu và nội dung",
+      "text": "Thư hiển thị chủ đề, Từ, Đến, Cc và ngày bằng ngôn ngữ của bạn, rồi đến nội dung."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Hiển thị thư HTML an toàn",
+      "text": "Nội dung HTML được loại bỏ mã lệnh và hiển thị trong khung cách ly không chạy mã lệnh. Nội dung văn bản thuần được hiển thị dưới dạng văn bản."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Không tải ảnh từ xa",
+      "text": "Ảnh, kiểu và khung mà thư sẽ tải từ internet đều bị loại bỏ, nên mở thư không báo cho người gửi biết bạn đã đọc. Ảnh gửi kèm bên trong thư vẫn hiển thị."
+    },
+    {
+      "glyph": "external-link",
+      "title": "Nhấp để mở liên kết",
+      "text": "Liên kết web và email trong nội dung chỉ mở khi bạn nhấp, trong tab trình duyệt mới."
+    },
+    {
+      "glyph": "paperclip",
+      "title": "Tệp đính kèm",
+      "text": "Tệp đính kèm được liệt kê cùng kích thước. **Mở** chuyển tệp GladOffice đọc được sang ứng dụng tương ứng trong tab mới; **Lưu** lưu bất kỳ đính kèm nào thành tệp."
+    },
+    {
+      "glyph": "inbox",
+      "title": "Tệp Outlook MSG",
+      "text": "Tệp Outlook `.msg` mở với phần đầu, nội dung và đính kèm. Thư đính kèm trong thư trở thành tệp đính kèm `.eml`."
+    },
+    {
+      "glyph": "languages",
+      "title": "Mọi bộ ký tự",
+      "text": "Phần đầu đã mã hóa, nội dung quoted-printable và base64, cùng bộ ký tự của thư đều được giải mã, nên dấu và chữ viết ngoài Latinh hiển thị đúng."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Lưu dưới dạng PDF",
+      "text": "Tệp › Lưu dưới dạng… › Tài liệu PDF (.pdf) ghi PDF khổ A4 với chủ đề, phần đầu, tên tệp đính kèm và văn bản của thư."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Chuyển MSG thành EML",
+      "text": "Tệp › Lưu dưới dạng… › Thư email (.eml) ghi thư Outlook thành tệp `.eml` chuẩn cùng các đính kèm."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "Không hiển thị người nhận Bcc."
+        },
+        {
+          "text": "Thư Outlook có nội dung chỉ lưu dưới dạng RTF nén sẽ không hiển thị văn bản. Hầu hết thư cũng có nội dung văn bản thuần, phần này được hiển thị."
+        },
+        {
+          "text": "PDF chứa văn bản thư, không phải ảnh chụp bố cục HTML: màu, cột và ảnh trong nội dung không có trong PDF."
+        }
+      ]
+    }
+  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
+  "faq": [
+    {
+      "q": "Ứng dụng có mở toàn bộ hộp thư (.mbox hoặc .pst) không?",
+      "a": "Không. Ứng dụng Email mở một thư mỗi tệp: `.eml` và `.msg`."
+    }
+  ]
+}

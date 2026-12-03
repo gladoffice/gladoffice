@@ -1,0 +1,94 @@
+{
+  "title": "GLB-Datei: Bedeutung, Anzeigen und Umwandeln | GladOffice",
+  "description": "GLB ist die binäre Ein-Datei-Form von glTF, dem 3D-Format für Web und AR. GLB im Browser ansehen und in STL zum Drucken oder OBJ umwandeln, ohne Upload.",
+  "h1": "GLB",
+  "name": "glTF Binary",
+  "lead": "GLB packt ein ganzes 3D-Modell mit Netzen, Materialien und Texturen in eine Binärdatei. Webseiten, AR-Betrachter und Spiele-Engines laden es.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.glb`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`model/gltf-binary`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "The Khronos Group"
+    },
+    {
+      "label": "Standard",
+      "value": "glTF 2.0, auch als ISO/IEC 12113 veröffentlicht"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Binär: eine JSON-Beschreibung, gefolgt von Binärdaten"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine GLB-Datei ist",
+      "paragraphs": [
+        "glTF beschreibt 3D-Szenen für anzeigende Apps: Netze, Materialien mit physikalisch basierten Farben und Rauheit, Texturen, einen Knotenbaum, Skins und Animationen. GLB ist der Binärcontainer von glTF, sodass Beschreibung, Geometrie und Bilder als eine Datei übertragen werden."
+      ]
+    },
+    {
+      "h2": "Was enthalten ist",
+      "list": [
+        {
+          "text": "Ein 12-Byte-Header, der mit den Buchstaben `glTF` beginnt."
+        },
+        {
+          "text": "Ein JSON-Chunk: Szene, Knoten, Netze, Materialien und Animationen."
+        },
+        {
+          "text": "Ein Binär-Chunk: Vertexpositionen, Normalen, Texturkoordinaten und Texturen als PNG- oder JPEG-Bilder."
+        },
+        {
+          "text": "Optionale Erweiterungen wie Draco- oder meshopt-Netzkomprimierung und KTX2-Texturen."
+        }
+      ]
+    },
+    {
+      "h2": "GLB in GladOffice",
+      "paragraphs": [
+        "Die [3D-Modell-App](apps/model) öffnet GLB und zeigt es mit drehbarer Ansicht, Drahtgitter, Raster und Achsen sowie Angaben zu Größe, Dreiecken und Eckpunkten. Auch GLB mit Draco- oder meshopt-Komprimierung oder KTX2-Texturen werden geöffnet. Der benötigte Decoder wird nur für solche Dateien geladen. Animationen werden nicht abgespielt.",
+        "Datei › Speichern unter… schreibt sie wieder als GLB oder als OBJ oder STL. OBJ und STL behalten nur die Formen, wie auf den Umwandlungsseiten erklärt."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Zeigt das Modell in 3D mit Größe und Dreieckszahl und speichert es als GLB, OBJ oder STL."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Dateien", "Materialien und Texturen", "Animation", "Typische Nutzung"],
+    "rows": [
+      {
+        "label": "GLB",
+        "cells": ["Eine Binärdatei", "Ja, enthalten", "Ja", "Web, AR, Spiele"]
+      },
+      {
+        "label": "glTF",
+        "cells": ["JSON, oft mit `.bin` und Bildern daneben", "Ja", "Ja", "Web, AR, Spiele"]
+      },
+      {
+        "label": "OBJ",
+        "cells": [
+          "Text mit einer `.mtl`-Datei daneben",
+          "In der `.mtl`-Datei",
+          "Nein",
+          "Austausch zwischen 3D-Programmen"
+        ]
+      },
+      {
+        "label": "STL",
+        "cells": ["Eine Datei, Text oder binär", "Nein", "Nein", "3D-Druck"]
+      }
+    ]
+  },
+  "related": ["formats/gltf", "formats/obj", "formats/stl"]
+}

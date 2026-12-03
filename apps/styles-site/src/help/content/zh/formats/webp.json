@@ -1,0 +1,91 @@
+{
+  "title": "WebP文件：格式介绍与打开、转换方法 | GladOffice",
+  "description": "WebP是Google的网页图像格式，比JPG和PNG小，并支持透明度。了解文件内容，在浏览器中编辑或转换WebP。",
+  "h1": "WebP",
+  "name": "WebP图像",
+  "lead": "WebP是为网页设计的图像格式。相近画质下通常比JPG或PNG小，并能保留透明度和动画。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.webp`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`image/webp`"
+    },
+    {
+      "label": "创建者",
+      "value": "Google"
+    },
+    {
+      "label": "首次发布",
+      "value": "2010"
+    },
+    {
+      "label": "文件类型",
+      "value": "RIFF容器中的有损或无损栅格图像"
+    },
+    {
+      "label": "标准",
+      "value": "RFC 9649"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是WebP文件",
+      "paragraphs": [
+        "WebP有两种模式。有损WebP基于VP8视频编解码器，可替代JPG存储照片。无损WebP可替代PNG存储图形。两种模式都能包含透明通道，WebP也能像GIF一样存储动画。",
+        "许多网站使用WebP图像以加快加载。保存这类图像时，会得到部分旧程序和上传表单不接受的`.webp`文件。"
+      ]
+    },
+    {
+      "h2": "文件包含什么",
+      "list": [
+        {
+          "text": "包含`WEBP`四个字母的RIFF文件头。"
+        },
+        {
+          "text": "使用`VP8 `块存储有损数据，或使用`VP8L`块存储无损数据，每通道8位。"
+        },
+        {
+          "text": "扩展形式（`VP8X`）可包含透明度、动画帧、色彩配置文件，以及EXIF或XMP元数据。"
+        }
+      ]
+    },
+    {
+      "h2": "图片应用如何处理WebP",
+      "paragraphs": [
+        "图像应用使用浏览器自带的解码器打开WebP。保存时保留透明度，可按所选质量（默认为90）有损压缩，或勾选**无损**保留每个像素。WebP动画会按帧打开，保留各帧延迟，也可存回动画。保存修改过的图像时，不会写入EXIF、XMP元数据和颜色配置文件。",
+        "有损WebP由浏览器自带的编码器写入，Chrome、Edge和Firefox都支持，因此不同浏览器生成的结果可能略有差异；无损WebP由GladOffice自带的编码器写入。Safari无法写入WebP，其“另存为”列表中没有WebP；编辑后的`.webp`会另存为原文件旁的PNG。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "可打开和编辑静态或动态WebP，以有损或无损方式保存并保留透明度。也可将WebP另存为PNG、JPEG、AVIF、TIFF、PSD、GIF、TGA、BMP或ICO。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "压缩方式", "透明度", "动画"],
+    "rows": [
+      {
+        "label": "WebP",
+        "cells": ["有损或无损", "支持", "支持"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["有损", "不支持", "不支持"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["无损", "支持", "仅APNG支持"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["有损或无损", "支持", "支持"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
+}

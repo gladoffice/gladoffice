@@ -1,0 +1,36 @@
+{
+  "hub": {
+    "title": "GladOffice Help: apps, file formats and conversions | GladOffice",
+    "description": "What each GladOffice app does, what every common file format is and how to open it, and how to convert between formats in your browser, with no upload.",
+    "h1": "Apps, file formats and conversions",
+    "lead": "What each GladOffice app does, which files it opens and saves, what a file format is, and how to convert one format into another.",
+    "sections": [
+      {
+        "h2": "How these pages are written",
+        "paragraphs": [
+          "Each page says what GladOffice does today. Planned features are marked **coming**. Which app opens which file comes from the app itself, so these pages and the app agree.",
+          "You can read how GladOffice handles your files on the [privacy page](/privacy)."
+        ],
+        "src": ["docs/spec/help-site.md › Rules", "apps/web/site/en.ts privacy page"]
+      }
+    ]
+  },
+  "apps": {
+    "title": "GladOffice apps: documents, PDFs, images, music and more | GladOffice",
+    "description": "Every GladOffice app: twelve editors for documents, slides, PDFs, designs, drawings, videos, code, music, images and sound, and ten viewers. In your browser.",
+    "h1": "Apps",
+    "lead": "Twelve editors and ten viewers, all in your browser. Open a page to see what an app does, which files it opens and saves, and what it converts."
+  },
+  "formats": {
+    "title": "File formats: what they are and how to open them | GladOffice",
+    "description": "Documents, spreadsheets, presentations, images, sound, video, e-books, archives and more: what each file format is and which GladOffice app opens it.",
+    "h1": "File formats",
+    "lead": "What each file format is, what is inside it, and which GladOffice app opens it in your browser."
+  },
+  "convert": {
+    "title": "Convert files free in your browser, with no upload | GladOffice",
+    "description": "Convert documents, PDFs, images, sound and e-books between formats on your own device. Each page has the steps, what is kept and what changes.",
+    "h1": "Conversions",
+    "lead": "Every conversion page has the steps in the app, what is kept and what changes."
+  }
+}

@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// The built site (docs/spec/styles-site.md, Acceptance), checked on dist-styles/ (the pages in
-// dist-styles/styles/) after `bun run build:styles-site`; skipped when no full build is there.
+// The built site (docs/spec/styles-site.md, Acceptance), checked on dist-styles/ (the English
+// pages and the shared files in dist-styles/styles/, another language's pages in
+// dist-styles/<lang>/styles/, the language first; owner, 2026-12-01) after
+// `bun run build:styles-site`; skipped when no full build is there. The tests name a file by its
+// path within the site, the language's folder first (`de/c/painting.html`), as Astro writes it;
+// `real`, `prod` and `href` turn that into the folder's path and the addresses.
 import { orderStyles } from '../src/lib/order'
 import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs'
@@ -12,7 +16,18 @@ import { SITE_LANGS, type SiteData } from '../src/lib/types'
 
 const ROOT = join(REPO, 'dist-styles')
 const OUT = join(ROOT, 'styles')
-/** the production address of a path under /styles/ */
+/** a language's folder at the start of a path within the site */
+const LANG_DIR = /^([a-z]{2}(?:-[A-Z]{2})?)\//
+/** where a path within the site is: `de/c/x.html` in `de/styles/c/x.html` (URLs) */
+const real = (path: string) => {
+  const lang = LANG_DIR.exec(path)?.[1]
+  return lang ? `${lang}/styles/${path.slice(lang.length + 1)}` : `styles/${path}`
+}
+/** a page's address from the site root: `/de/styles/c/x` for `de/c/x` */
+const href = (path: string) => `/${real(path)}`
+/** a page's production address */
+const prod = (path: string) => `https://gladoffice.com${href(path)}`
+/** the production address of the shared files under /styles/ */
 const PROD = 'https://gladoffice.com/styles/'
 const DATA = join(CACHE, 'site-data.json')
 const built = existsSync(join(OUT, 'index.html')) && existsSync(DATA)
@@ -21,17 +36,19 @@ const full = !!data && data.styles.every((s) => existsSync(join(OUT, `${s.id}.ht
 
 const files: string[] = []
 if (built) {
-  const walk = (dir: string) => {
+  const walk = (dir: string, base: string, prefix: string) => {
     for (const name of readdirSync(dir)) {
       const path = join(dir, name)
       if (lstatSync(path).isSymbolicLink()) continue
-      if (lstatSync(path).isDirectory()) walk(path)
-      else files.push(relative(OUT, path))
+      if (lstatSync(path).isDirectory()) walk(path, base, prefix)
+      else files.push(`${prefix}${relative(base, path)}`)
     }
   }
-  walk(OUT)
+  walk(OUT, OUT, '')
+  for (const lang of SITE_LANGS.filter((l) => l !== 'en' && existsSync(join(ROOT, l, 'styles'))))
+    walk(join(ROOT, lang, 'styles'), join(ROOT, lang, 'styles'), `${lang}/`)
 }
-const read = (file: string) => readFileSync(join(OUT, file), 'utf8')
+const read = (file: string) => readFileSync(join(ROOT, real(file)), 'utf8')
 const pageFile = (lang: string, style?: string) =>
   `${lang === 'en' ? '' : `${lang}/`}${style ? `${style}.html` : 'index.html'}`
 /**
@@ -58,6 +75,17 @@ const sample = () => {
     }
   return out
 }
+
+// The release suite's `sites` job builds the site first and sets GLADOFFICE_STYLES_SITE_BUILT=1
+// (docs/testing/ci.md), so a missing or partial build fails there instead of skipping every
+// test below; a plain local run without a build still skips them.
+it('the built style site is there when the gate expects it', () => {
+  if (process.env.GLADOFFICE_STYLES_SITE_BUILT !== '1') return
+  expect(
+    full,
+    `GLADOFFICE_STYLES_SITE_BUILT=1 but ${ROOT} holds no full build: run bun run build:styles-site first`,
+  ).toBe(true)
+})
 
 describe.skipIf(!full)('the built style site', () => {
   it('every style has a page in every language', () => {
@@ -90,16 +118,16 @@ describe.skipIf(!full)('the built style site', () => {
         new RegExp(`<h1[^>]*>${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</h1>`),
       )
       expect(html).toContain(`<title>${name} · `)
-      expect(html).toContain(`<link rel="canonical" href="${PROD}${root}c/${sub}"`)
+      expect(html).toContain(`<link rel="canonical" href="${prod(`${root}c/${sub}`)}"`)
       for (const other of SITE_LANGS)
         expect(html).toContain(
-          `hreflang="${hreflang(other)}" href="${PROD}${other === 'en' ? '' : `${other}/`}c/${sub}"`,
+          `hreflang="${hreflang(other)}" href="${prod(`${other === 'en' ? '' : `${other}/`}c/${sub}`)}"`,
         )
       expect(html).toMatch(/<nav class="crumbs[^"]*" aria-label="[^"]+">/)
       // the sidebar's link to this page, current
-      expect(html).toContain(`href="/styles/${root}c/${sub}" aria-current="page"`)
+      expect(html).toContain(`href="${href(`${root}c/${sub}`)}" aria-current="page"`)
       const listed = [
-        ...html.matchAll(/class="style-card" href="\/styles\/(?:[a-zA-Z-]+\/)?([^"/]+)"/g),
+        ...html.matchAll(/class="style-card" href="\/(?:[a-zA-Z-]+\/)?styles\/([^"/]+)"/g),
       ].map((m) => m[1])
       const want = data!.styles.filter((s) => s.category === `${family}/${id}`).map((s) => s.id)
       expect(new Set(listed)).toEqual(new Set(want))
@@ -124,7 +152,7 @@ describe.skipIf(!full)('the built style site', () => {
           : lang === 'en'
             ? ''
             : `${lang}/`
-        expect(html, where).toContain(`<link rel="canonical" href="${PROD}${path}"`)
+        expect(html, where).toContain(`<link rel="canonical" href="${prod(path)}"`)
         for (const other of SITE_LANGS)
           expect(html, `${where} → ${other}`).toContain(`hreflang="${hreflang(other)}"`)
         expect(html, where).toContain('hreflang="x-default"')
@@ -139,7 +167,7 @@ describe.skipIf(!full)('the built style site', () => {
       const menu = /<div class="language-list[^"]*"[^>]*>([\s\S]*?)<\/div>/.exec(html)![1]!
       for (const other of SITE_LANGS)
         expect(menu, `${lang} → ${other}`).toContain(
-          `href="/styles/${other === 'en' ? '' : `${other}/`}${style}"`,
+          `href="${href(`${other === 'en' ? '' : `${other}/`}${style}`)}"`,
         )
       expect(menu).not.toContain('#gladoffice-lang-')
     }
@@ -302,22 +330,27 @@ describe.skipIf(!full)('the built style site', () => {
         expect(html, file).not.toContain('about-dialog')
         expect(html, file).toContain('id="site-external-link-hint"')
         const nav = /<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html)![1]!
-        const links = [...nav.matchAll(/<a href="([^"]+)"[^>]*?(aria-current="page")?>/g)]
+        // every anchor, whatever its attributes' order (`<a class="site-nav-open" href="/">`)
+        const links = [...nav.matchAll(/<a\b([^>]*)>/g)].map((m) => [
+          /\shref="([^"]+)"/.exec(m[1]!)![1],
+          m[1]!.includes('aria-current="page"'),
+        ])
         expect(
-          links.map((m) => m[1]),
+          links.map((m) => m[0]),
           file,
         ).toEqual([
-          `/styles/${lang === 'en' ? '' : `${lang}/`}`,
-          `/${lang === 'en' ? '' : `${lang}/`}knowledge`,
+          href(lang === 'en' ? '' : `${lang}/`),
+          `/${lang === 'en' ? '' : `${lang}/`}help`,
+          '/docs',
           expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?licenses$/),
           expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?privacy$/),
           expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?about$/),
           '/',
         ])
         expect(
-          links.filter((m) => m[2]).map((m) => m[1]),
+          links.filter((m) => m[1]).map((m) => m[0]),
           file,
-        ).toEqual([`/styles/${lang === 'en' ? '' : `${lang}/`}`])
+        ).toEqual([href(lang === 'en' ? '' : `${lang}/`)])
         // the old header and theme scripts are gone
         expect(html, file).not.toContain('data-theme-toggle')
         // the style site's own bar is merged into the top bar
@@ -343,21 +376,29 @@ describe.skipIf(!full)('the built style site', () => {
         // after the page's content
         expect(html.indexOf('</main>'), file).toBeLessThan(footers[0]!.index!)
         const links = [...footers[0]![1]!.matchAll(/<a\b([^>]*)>/g)].map((m) => m[1]!)
-        const href = (attrs: string) => /\shref="([^"]+)"/.exec(attrs)![1]
+        const hrefOf = (attrs: string) => /\shref="([^"]+)"/.exec(attrs)![1]
         const prefix = lang === 'en' ? '' : `${lang}/`
-        expect(links.map(href), file).toEqual([
+        // the logo, Styles, Help, Licenses, Privacy, About and GitHub (shell.md, Site footer;
+        // owner decision 2026-11-20), then the licence line's CC BY-SA 4.0, CC0 and Apache-2.0
+        expect(links.map(hrefOf), file).toEqual([
           '/',
-          `/styles/${prefix}`,
-          `/${prefix}knowledge`,
-          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?about$/),
-          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?privacy$/),
+          href(prefix),
+          `/${prefix}help`,
           expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?licenses$/),
+          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?privacy$/),
+          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?about$/),
           'https://github.com/gladoffice/gladoffice',
+          'https://creativecommons.org/licenses/by-sa/4.0/legalcode',
+          'https://creativecommons.org/publicdomain/zero/1.0/legalcode',
+          '/licenses/LICENSE-APACHE',
         ])
-        expect(links.filter((a) => a.includes('aria-current="page"')).map(href), file).toEqual([
-          `/styles/${prefix}`,
+        expect(links.filter((a) => a.includes('aria-current="page"')).map(hrefOf), file).toEqual([
+          href(prefix),
         ])
-        expect(links.at(-1), file).toContain('target="_blank" rel="noopener noreferrer"')
+        // GitHub and the Creative Commons links open in a new tab
+        for (const i of [6, 7, 8])
+          expect(links[i], file).toContain('target="_blank" rel="noopener noreferrer"')
+        expect(links[9], file).not.toContain('target=')
         // the style site's own footer is gone
         expect(html, file).not.toContain('class="foot"')
       }
@@ -370,7 +411,7 @@ describe.skipIf(!full)('the built style site', () => {
       ),
     ) as Record<string, { siteName: string; navStyles: string }>
     for (const lang of SITE_LANGS)
-      for (const [file, home] of [
+      for (const [file, current] of [
         [pageFile(lang), true],
         [pageFile(lang, sample()[0]!.id), false],
         [`${lang === 'en' ? '' : `${lang}/`}404.html`, false],
@@ -381,16 +422,16 @@ describe.skipIf(!full)('the built style site', () => {
         const anchors = [...start.matchAll(/<a\b[^>]*>/g)].map((m) => m[0])
         expect(anchors, file).toHaveLength(1)
         const brand = anchors[0]!
-        const href = `/styles/${lang === 'en' ? '' : `${lang}/`}`
+        const home = href(lang === 'en' ? '' : `${lang}/`)
         expect(brand, file).toMatch(/class="brand[ "]/)
-        expect(brand, file).toContain(`href="${href}"`)
+        expect(brand, file).toContain(`href="${home}"`)
         expect(brand, file).toContain(
-          `data-file-href="${lang === 'en' ? '' : '../'}styles/${lang === 'en' ? '' : `${lang}/`}index.html"`,
+          `data-file-href="${lang === 'en' ? '' : '../'}${lang === 'en' ? '' : `${lang}/`}styles/index.html"`,
         )
         expect(brand, file).toContain(`aria-label="${strings[lang]!.siteName}"`)
         // no version tooltip on the style site's brand
         expect(brand, file).not.toContain('title=')
-        expect(brand.includes('aria-current="page"'), file).toBe(home)
+        expect(brand.includes('aria-current="page"'), file).toBe(current)
         // logo, slash and "Styles" inside the one link
         const inner = /<a\b[^>]*class="brand[^>]*>([\s\S]*?)<\/a>/.exec(start)![1]!
         expect(inner, file).toContain('class="gladoffice-logo"')
@@ -450,7 +491,7 @@ describe.skipIf(!full)('the built style site', () => {
       const html = read(`${root}favourites.html`)
       expect(html, lang).toContain('<meta name="robots" content="noindex"')
       expect(html, lang).toMatch(/<noscript><p class="favourites-noscript">[^<]+<\/p><\/noscript>/)
-      expect(html, lang).toContain(`href="/styles/${root}favourites"`)
+      expect(html, lang).toContain(`href="${href(`${root}favourites`)}"`)
       const xml = readFileSync(join(ROOT, `sitemap-styles-${lang}.xml`), 'utf8')
       expect(xml, lang).not.toContain('favourites')
     }
@@ -491,16 +532,16 @@ describe.skipIf(!full)('the built style site', () => {
       for (const s of data!.styles) families.set(s.family, (families.get(s.family) ?? 0) + 1)
       const familyPages = [...families.values()].reduce((n, c) => n + Math.ceil(c / 48), 0)
       expect(locs.length, lang).toBe(pages + 1 + familyPages + subs().length + data!.styles.length)
-      for (const sub of subs()) expect(locs).toContain(`${PROD}${root}c/${sub}`)
+      for (const sub of subs()) expect(locs).toContain(prod(`${root}c/${sub}`))
       for (const family of families.keys()) {
-        expect(locs).toContain(`${PROD}${root}c/${family}`)
-        expect(existsSync(join(OUT, `${root}c/${family}.html`)), family).toBe(true)
+        expect(locs).toContain(prod(`${root}c/${family}`))
+        expect(existsSync(join(ROOT, real(`${root}c/${family}.html`))), family).toBe(true)
       }
       expect(locs.length).toBeLessThan(50_000)
       expect(Buffer.byteLength(xml)).toBeLessThan(50 * 1024 * 1024)
-      expect(locs).toContain(`${PROD}${root}`)
-      expect(locs).toContain(`${PROD}${root}page/2`)
-      for (const s of data!.styles) expect(locs).toContain(`${PROD}${root}${s.id}`)
+      expect(locs).toContain(prod(root))
+      expect(locs).toContain(prod(`${root}page/2`))
+      for (const s of data!.styles) expect(locs).toContain(prod(`${root}${s.id}`))
       expect(xml.match(/hreflang="x-default"/g)!.length).toBe(locs.length)
       expect(xml.match(/<xhtml:link /g)!.length).toBe(locs.length * (SITE_LANGS.length + 1))
     }
@@ -518,10 +559,10 @@ describe.skipIf(!full)('the built style site', () => {
       ].map((m) => JSON.parse(m[1]!))
       expect(blocks.map((b) => b['@type'])).toEqual(['DefinedTerm', 'BreadcrumbList'])
       expect(blocks[0].name).toBe(style.names[lang])
-      expect(blocks[0].url).toBe(`${PROD}${lang === 'en' ? '' : `${lang}/`}${style.id}`)
+      expect(blocks[0].url).toBe(prod(`${lang === 'en' ? '' : `${lang}/`}${style.id}`))
       expect(blocks[1].itemListElement).toHaveLength(4)
       expect(blocks[1].itemListElement[2].item).toBe(
-        `${PROD}${lang === 'en' ? '' : `${lang}/`}c/${style.category}`,
+        prod(`${lang === 'en' ? '' : `${lang}/`}c/${style.category}`),
       )
       const home = read(pageFile(lang))
       const list = JSON.parse(
@@ -627,7 +668,7 @@ const defaultOrder = () =>
     data!.browse.en.families.flatMap((f) => f.children.map((c) => `${f.id}/${c.id}`)),
   ).map((s) => s.id)
 const cardIds = (html: string) =>
-  [...html.matchAll(/class="style-card" href="\/styles\/(?:[a-zA-Z-]+\/)?([a-z0-9-]+)"/g)].map(
+  [...html.matchAll(/class="style-card" href="\/(?:[a-zA-Z-]+\/)?styles\/([a-z0-9-]+)"/g)].map(
     (m) => m[1]!,
   )
 
@@ -668,17 +709,19 @@ describe.skipIf(!built)("the built home's static pages", () => {
         const html = read(file)
         const main = /<div class="catalogue">([\s\S]*?)<\/div>\s*<nav class="pager"/.exec(html)![1]!
         const ids = [
-          ...main.matchAll(/class="style-card" href="\/styles\/(?:[a-zA-Z-]+\/)?([a-z0-9-]+)"/g),
+          ...main.matchAll(/class="style-card" href="\/(?:[a-zA-Z-]+\/)?styles\/([a-z0-9-]+)"/g),
         ].map((m) => m[1]!)
         expect(ids.length, file).toBe(n < pages ? size : data!.styles.length - size * (pages - 1))
         seen.push(...ids)
         const path = n === 1 ? root : `${root}page/${n}`
-        expect(html, file).toContain(`<link rel="canonical" href="${PROD}${path}"`)
+        expect(html, file).toContain(`<link rel="canonical" href="${prod(path)}"`)
         if (n > 1)
-          expect(html, file).toMatch(/<link rel="prev" href="https:\/\/gladoffice\.com\/styles\//)
+          expect(html, file).toMatch(
+            /<link rel="prev" href="https:\/\/gladoffice\.com\/(?:[a-zA-Z-]+\/)?styles\//,
+          )
         else expect(html, file).not.toContain('rel="prev"')
         if (n < pages)
-          expect(html, file).toContain(`<link rel="next" href="${PROD}${root}page/${n + 1}"`)
+          expect(html, file).toContain(`<link rel="next" href="${prod(`${root}page/${n + 1}`)}"`)
         else expect(html, file).not.toContain('<link rel="next"')
         // every page has its own title
         expect(html, file).toMatch(

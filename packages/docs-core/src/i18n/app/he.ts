@@ -316,7 +316,6 @@ export const he = {
     'אילו מילים נרדפות או ביטויים קרובים טובים יותר יש עבור "{text}"? פרט 3-5 עם הסבר קצר על ההבדלים; אל תשנה את המסמך.',
   appTranslateSelectionPrompt:
     'תרגם את הקטע שנבחר כעת ל{lang}, החלף את המקור בתרגום ושמור על העיצוב: "{text}"',
-  appAiBadgeTip: 'משתמש ב-AI',
   appTranslate: 'תרגום',
   appTranslateTo: 'תרגום ל{lang}',
   appLangEnglish: 'אנגלית',

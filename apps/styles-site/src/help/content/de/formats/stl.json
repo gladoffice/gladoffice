@@ -1,0 +1,87 @@
+{
+  "title": "STL-Datei: Bedeutung, Anzeigen und Umwandeln | GladOffice",
+  "description": "STL ist das 3D-Druckformat: ein Dreiecksnetz ohne Farben oder Einheiten. Prüfen Sie Größe und Dreiecke im Browser und wandeln Sie STL in GLB oder OBJ um.",
+  "h1": "STL",
+  "name": "Stereolithografie",
+  "lead": "STL beschreibt die Oberfläche eines Objekts als Dreiecksnetz. Slicer für 3D-Drucker und die meisten CAD-Programme lesen es.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.stl`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`model/stl`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "3D Systems für seine Stereolithografiedrucker"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Text (ASCII) oder binär: eine Dreiecksliste, jedes Dreieck mit einer Normalen"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was enthalten ist",
+      "paragraphs": [
+        "Eine STL ist eine Dreiecksliste. Jedes Dreieck hat drei Eckpunkte und eine Normale für die Ausrichtung der Fläche. Eine binäre STL beginnt mit einem 80-Byte-Header und der Dreieckszahl; eine Text-STL schreibt dieselben Daten als `facet`- und `vertex`-Zeilen aus.",
+        "STL kennt weder Einheiten, Farben (außer bei wenigen Binärvarianten), Texturen noch Bauteile. Ein Slicer versteht die Zahlen als Millimeter, sofern Sie nichts anderes angeben."
+      ]
+    },
+    {
+      "h2": "STL in GladOffice",
+      "paragraphs": [
+        "Die [App 3D-Modell](apps/model) öffnet binäre und textbasierte STL-Dateien. Sie zeigt das Netz neutral grau und beidseitig beleuchtet oder mit enthaltenen Farben einer binären STL, dazu Breite, Höhe, Tiefe, Dreiecke und Vertices.",
+        "Datei › Speichern unter… schreibt STL, GLB oder OBJ. Eine von der App geschriebene STL ist immer binär. Eine aus STL erstellte GLB erhält das einfache graue Material der Anzeige."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Zeigt das Netz mit Größe, Dreiecken und Vertices und speichert als STL, GLB oder OBJ."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Enthält", "Einheiten", "Typische Nutzung"],
+    "rows": [
+      {
+        "label": "STL",
+        "cells": ["Nur Dreiecke", "Keine", "3D-Druck"]
+      },
+      {
+        "label": "OBJ",
+        "cells": [
+          "Polygone, Texturkoordinaten, Normalen; Materialien in `.mtl`",
+          "Keine",
+          "Modelle zwischen Programmen übertragen"
+        ]
+      },
+      {
+        "label": "GLB",
+        "cells": ["Netze, Materialien, Texturen, Animation", "Meter", "Web, AR und Spiele"]
+      },
+      {
+        "label": "3MF",
+        "cells": [
+          "Netze, Farben, Materialien, Druckeinstellungen",
+          "In der Datei festgelegt",
+          "3D-Druck"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Repariert die App eine beschädigte STL?",
+      "a": "Nein. Sie zeigt und konvertiert das Netz unverändert. Sie schließt keine Löcher und korrigiert keine umgedrehten Dreiecke."
+    },
+    {
+      "q": "Warum ist meine STL riesig, wenn ich sie anderswo als GLB öffne?",
+      "a": "STL-Zahlen sind meist Millimeter, glTF liest sie als Meter. Die App skaliert nicht um, daher wird aus einem 100-mm-Bauteil eines von 100 m. Skalieren Sie es im anderen Programm mit 0,001."
+    }
+  ],
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
+}

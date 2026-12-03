@@ -1,18 +1,18 @@
 ---
 id: marker-sketch
 dimension: style
-summary: "Nét bút máy nhanh với vài mảng loang marker cồn tràn ra ngoài nét, nhạt dần thành giấy trắng ở mép."
-source: {"summary":"fb45a3b7","how":"1cdb7466","accent":"f4fe25d9","avoid":"c49aeb8e","prompt":"3c06aa4f"}
+summary: "Nét bút nhanh và nét marker đầu vát chồng thành các lớp màu trong, chừa giấy trắng làm điểm sáng."
+source: {"summary":"c160ca64","how":"87144f7c","accent":"1bbcc051","avoid":"7f2ceb1b","prompt":"ea4c0351"}
 ---
 
 ## How it works
-Vẽ trước bằng bút máy với những nét nhanh, tự tin, vượt quá ở các góc, hơi run ở những đường dọc dài và để hở một số cạnh. Sau đó thêm các mảng loang marker cồn trong ba hoặc bốn màu cùng một xám ấm, tô bằng những nét song song nhanh tràn nhẹ ra ngoài đường vẽ. Chỉ tô màu dày ở vùng tiêu điểm; về phía mép để màu nhạt dần thành nét vẽ trần và giấy trắng, chừa ít nhất một phần ba trang trắng.
+Dùng bút đi nét nhanh, kéo nét vượt qua góc; dựng hình khái quát bằng nét phác nhẹ và các hình elip. Tô marker đầu vát bằng nét song song nhanh, đi lại cùng một màu trong hai hoặc ba lượt ở phía bóng và để màu tràn ra ngoài nét. Chừa giấy trắng làm điểm sáng, tô dày vùng trọng tâm rồi để phần còn lại nhạt dần thành nét trần, dùng ba hoặc bốn màu cùng một dải sắc độ xám.
 
 ## As an accent
-Chỉ mượn nét bút phóng khoáng cùng một màu marker tràn ra ngoài.
+Chỉ lấy nét bút phóng khoáng với một màu marker tô nhiều lượt và tràn qua nét.
 
 ## Avoid
-Nét vector gọn gàng, màu phủ khắp trang, phối cảnh kẻ thước hoàn hảo, quá năm màu.
+Nét vectơ quá ngay ngắn, chuyển sắc phun mịn, điểm sáng tô màu, tô màu khắp trang.
 
 ## Image prompt template
-`Ký họa đô thị phóng khoáng về {subject}: nét bút máy nhanh với các mảng loang marker cồn tràn nhẹ ra ngoài nét, ba hoặc bốn màu marker cùng xám ấm, mép chưa hoàn thiện đầy năng lượng, giấy trắng lộ ra. Không chữ, không logo, không khuôn mặt.`
+`Phác họa bằng bút marker về {subject}: nét bút nhanh với marker cồn đầu vát tô trong suốt qua hai hoặc ba lượt, ba hoặc bốn màu marker cùng dải sắc độ xám, chừa giấy trắng làm điểm sáng, rìa nhạt dần thành nét trần. Không văn bản, không logo, không khuôn mặt.`

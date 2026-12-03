@@ -1,0 +1,149 @@
+{
+  "title": "Configurar la IA: proveedores, claves y envíos | GladOffice",
+  "description": "Conecten GladOffice con su clave a Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter o un servicio compatible. Qué se envía, cuándo y cómo desactivar la IA.",
+  "h1": "Configurar la IA",
+  "lead": "En GladOffice pueden elegir cómo usar la IA: con un proveedor y su propia clave de API, con un agente de programación en su equipo o pegando un prompt en su propia herramienta de IA. Hasta que elijan una opción, las aplicaciones no muestran controles de IA.",
+  "glyph": "sparkles",
+  "sections": [
+    {
+      "h2": "Añadir su clave de API",
+      "steps": [
+        {
+          "title": "Abrir los ajustes de IA",
+          "text": "Pulsen el botón **Ajustes de IA** en la barra superior o elijan esa opción en **Comandos**."
+        },
+        {
+          "title": "Elegir un proveedor",
+          "text": "En el apartado **Proveedor**, elijan Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter o **Servicio personalizado compatible con OpenAI**. Después, introduzcan un **ID de modelo** de ese proveedor y su **Clave de API**."
+        },
+        {
+          "title": "Probar la conexión",
+          "text": "**Probar conexión** envía una solicitud pequeña e indica con claridad si la clave funciona, si el modelo está disponible y si puede leer imágenes."
+        },
+        {
+          "title": "Decidir si se guarda la clave",
+          "text": "Cuando la opción **Recordar mi clave en este navegador** está desactivada, la clave solo dura hasta que se cierra o recarga la página. Si está activada, la clave se guarda sin cifrar en este perfil del navegador hasta que se elimine. Otros scripts del sitio y las extensiones del navegador podrían leerla, así que usen una clave que puedan revocar. En cambio, la aplicación de escritorio guarda la clave recordada en el llavero del sistema."
+        },
+        {
+          "title": "Empezar a usar la IA",
+          "text": "Pulsen el botón **Usar estos ajustes**. Cuando haya una aplicación abierta, en la barra superior aparecerá el botón del asistente de IA, que abre el panel de IA junto al documento."
+        }
+      ]
+    },
+    {
+      "h2": "Notas sobre los proveedores",
+      "list": [
+        {
+          "text": "Los servicios DeepSeek y OpenRouter rellenan su propia dirección. Si usan OpenRouter, **Probar conexión** muestra los ID de modelo disponibles. En el caso de DeepSeek, `deepseek-flash` puede leer imágenes y `deepseek-v4-pro` solo lee texto."
+        },
+        {
+          "text": "DeepSeek ofrece el ajuste **Razonamiento**. **Automático (según el editor)** hace que el modelo razone en documentos, hojas de cálculo, PDF y código, donde así comete menos errores. En diseños, presentaciones y música, responde más rápido."
+        },
+        {
+          "text": "Para el proveedor **Servicio personalizado compatible con OpenAI**, introduzcan la URL base del servicio, que suele terminar en `/v1`. El protocolo `http://` sin cifrar solo funciona para `localhost`. En el navegador, el servicio debe aceptar solicitudes de páginas web. Si no es así, **Probar conexión** lo indica. La aplicación de escritorio envía las solicitudes directamente, así que esta limitación no se aplica allí."
+        },
+        {
+          "text": "En el navegador, GladOffice solo se conecta a servicios de IA que conoce. Para usar otro servicio, añadan su host en **Otros hosts a los que puede conectarse la aplicación**, uno por línea, y recarguen la página."
+        },
+        {
+          "text": "Una vez configurado un proveedor, **Instrucciones** permite definir indicaciones permanentes para una aplicación a la vez, como formatos numéricos o normas de marca. Se guardan en su dispositivo y se envían en cada solicitud de esa aplicación."
+        }
+      ]
+    },
+    {
+      "h2": "Qué se envía y cuándo",
+      "paragraphs": [
+        "Solo se contacta con su proveedor cuando pulsan **Enviar** en el panel de IA o **Probar conexión**. Las solicitudes salen directamente de su dispositivo. Abrir el panel, cambiar de pestaña o cambiar de idioma no envía nada. El proveedor puede cobrar por cada solicitud."
+      ],
+      "list": [
+        {
+          "text": "La solicitud incluye lo que escribieron, un resumen del documento abierto y de la selección, los archivos adjuntos y las **Instrucciones** de esa aplicación. Mientras trabaja, la IA lee más partes del documento mediante las herramientas de la aplicación. Lo que lee también se envía al proveedor."
+        },
+        {
+          "text": "Un modelo que lee imágenes puede recibir imágenes de las páginas y las imágenes adjuntas. Si el modelo está configurado para leer solo texto, la solicitud indica en su lugar cuántas imágenes se omitieron."
+        },
+        {
+          "text": "La clave solo se envía a la dirección de su proveedor, en los encabezados de la solicitud y nunca en la propia dirección."
+        },
+        {
+          "text": "Cada cambio de la IA es una edición normal que se puede revertir con Deshacer. **Deshacer ejecución** revierte una ejecución completa mientras sea el último cambio. Antes de eliminar o sobrescribir mucho contenido, el panel pide permiso con **Permitir una vez** y **Denegar**."
+        }
+      ]
+    },
+    {
+      "h2": "Desactivar la IA",
+      "list": [
+        {
+          "text": "En los ajustes de IA, **Olvidar clave** elimina la clave también del almacenamiento. Si ya no queda ningún proveedor, los controles de IA desaparecen. Si había un panel de IA abierto, seguirá abierto hasta que lo cierren, por lo que el historial y **Deshacer ejecución** siguen disponibles."
+        },
+        {
+          "text": "Si no se pudo eliminar una clave guardada, el cuadro de diálogo lo indica. Para eliminarla, borren los datos de este sitio en los ajustes del navegador. Si usan la aplicación de escritorio, eliminen la entrada de GladOffice en la aplicación del llavero."
+        },
+        {
+          "text": "Para desactivar los agentes locales, usen el mismo interruptor con el que los activaron."
+        }
+      ]
+    },
+    {
+      "h2": "Usar la IA con su propio agente de programación",
+      "paragraphs": [
+        "En el apartado **Ajustes de IA**, el proveedor **Agente local (ACP)** conecta el panel de IA con un agente de programación que hayan instalado en su equipo y en el que hayan iniciado sesión. Se usa la suscripción del agente en lugar de una clave de API. GladOffice inicia el agente solo cuando pulsan Enviar. El agente modifica el documento abierto a través del servidor MCP de GladOffice. Cada edición se puede deshacer y las solicitudes de permiso del agente aparecen en el panel."
+      ],
+      "list": [
+        {
+          "text": "Los agentes locales están desactivados hasta que los habiliten, en un ajuste que una página web no puede cambiar. En la web, abran los ajustes de la extensión de navegador de GladOffice. En los ajustes de IA está el botón **Abrir los ajustes de la extensión**. Activen la opción **Permitir que GladOffice use agentes de IA locales**. En la aplicación de escritorio, el mismo interruptor está en los ajustes de IA, en **Agentes locales en este equipo**. Después, marquen los agentes que GladOffice puede iniciar."
+        },
+        {
+          "text": "Al activar los agentes locales, aparece un aviso que se confirma con **Entendido**. Deben confiar en gladoffice.com, porque el código de ese sitio puede iniciar los agentes que marquen y responder a sus solicitudes de permiso. Las condiciones del proveedor del agente deben permitir el uso de la suscripción desde una aplicación de terceros. Algunos proveedores no lo permiten. Aquí no se pueden usar las suscripciones de Claude."
+        },
+        {
+          "text": "La lista incluye Codex, mediante su adaptador de ACP `codex-acp`, GitHub Copilot CLI, Cursor CLI, OpenCode y Kimi Code. El campo **Agente personalizado** admite la línea de comandos de cualquier otro agente compatible con ACP. Si no se encuentra un agente, los ajustes de IA muestran el comando para instalarlo y el comando para iniciar sesión, cada uno con el botón **Copiar**."
+        },
+        {
+          "text": "En la web, un agente local necesita la extensión de navegador de GladOffice y el conector. En la aplicación de escritorio solo hace falta el conector. En los ajustes de IA aparece el comando de configuración, `npx gladoffice setup`. La aplicación móvil no ofrece agentes locales."
+        },
+        {
+          "text": "Las opciones Revisar ortografía y Traducir diapositiva, en la barra de herramientas de diapositivas, envían la solicitud directamente a un proveedor. Por eso se ocultan cuando el proveedor es un agente local."
+        }
+      ]
+    },
+    {
+      "h2": "Copiar el prompt en su propia herramienta de IA",
+      "paragraphs": [
+        "Algunas suscripciones de IA no se pueden usar desde otra aplicación, pero pueden pegar un prompt manualmente en su herramienta de IA. En el apartado **Ajustes de IA**, elijan el proveedor **Copiar el prompt en mi propia herramienta de IA (conectada a GladOffice mediante MCP)**. GladOffice no envía ninguna solicitud de IA ni inicia ningún agente. Cada acción de IA, incluido Enviar en el panel de IA, copia un prompt para que lo peguen en su herramienta. Esta lee y modifica el documento abierto a través del servidor MCP de GladOffice."
+      ],
+      "list": [
+        {
+          "text": "El prompt indica qué pestaña está abierta y cuál es la selección, si la hay. Indica qué herramientas de GladOffice usar y termina con su solicitud. Nunca incluye el texto del documento, que su herramienta de IA lee por su cuenta. Cada cambio es una edición en la pestaña abierta que se puede revertir con Deshacer."
+        },
+        {
+          "text": "Una ventana muestra el prompt. Pueden editarlo y volver a copiarlo con **Copiar de nuevo**. La ventana se cierra sola al cabo de 5 segundos, salvo que coloquen el puntero encima o escriban en ella. Si no se puede copiar, la ventana lo indica y permanece abierta."
+        },
+        {
+          "text": "Su herramienta de IA necesita el conector de GladOffice, configurado con `npx gladoffice setup`. La pestaña de GladOffice debe permanecer abierta. Si la herramienta no puede acceder a la pestaña, el prompt le pide que les indique cómo conectarse. Con este proveedor, igual que con un agente local, se ocultan Revisar ortografía, Traducir diapositiva y Generar código semántico. La aplicación móvil no ofrece este proveedor."
+        }
+      ]
+    },
+    {
+      "h2": "Modelos de IA integrados",
+      "paragraphs": [
+        "Algunas herramientas ejecutan un modelo de IA en su dispositivo. En el navegador, cada modelo se descarga una sola vez desde el sitio de GladOffice, al usar por primera vez su herramienta. Después funciona sin conexión. La aplicación de escritorio ya incluye esos modelos. Las herramientas no necesitan un proveedor de IA y son independientes del asistente de IA."
+      ],
+      "list": [
+        {
+          "text": "**Quitar fondo** recorta el sujeto de una imagen en la [aplicación Imagen](apps/image) y en las imágenes de las aplicaciones Documento, Hoja de cálculo, Presentación, Diseño y PDF."
+        },
+        {
+          "text": "En la [aplicación Imagen](apps/image), la opción **IA** de Relleno según el contenido y del Pincel corrector puntual elimina objetos o imperfecciones."
+        },
+        {
+          "text": "El reconocimiento de texto (OCR) extrae el texto de un documento escaneado: **Reconocer texto** en la [aplicación PDF](apps/pdf) y **Reconocer texto (OCR)** en la [aplicación Imagen](apps/image)."
+        },
+        {
+          "text": "La síntesis de voz en chino e inglés genera una voz a partir de su texto: **Insertar voz…** en la [aplicación Audio](apps/audio) y **Generar narración a partir de texto…** en la pista Voz de [Vídeo](apps/movie)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/getting-started", "guides/troubleshooting"]
+}

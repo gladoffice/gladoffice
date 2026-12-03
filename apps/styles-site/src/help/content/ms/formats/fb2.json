@@ -1,0 +1,85 @@
+{
+  "title": "Fail FB2: cara membuka atau menukarnya | GladOffice",
+  "description": "FB2 (FictionBook) ialah format e-buku XML yang lazim di Rusia dan Eropah Timur. Baca FB2 dalam pelayar dan tukar kepada EPUB, AZW3, PDF atau Word.",
+  "h1": "FB2",
+  "name": "FictionBook 2",
+  "lead": "FB2 ialah format e-buku yang ditulis sebagai satu fail XML, dengan imej disimpan di dalamnya. Ia meluas digunakan untuk buku Rusia dan Eropah Timur yang lain.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.fb2`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/x-fictionbook+xml`"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Satu dokumen XML yang menerangkan struktur buku"
+    },
+    {
+      "label": "Imej",
+      "value": "Disimpan di dalam fail sebagai teks Base64"
+    },
+    {
+      "label": "Sering dizipkan sebagai",
+      "value": "`.fb2.zip` atau `.fbz`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail FB2",
+      "paragraphs": [
+        "FictionBook menerangkan jenis setiap bahagian buku, bukannya rupanya: blok tajuk dengan pengarang, genre dan anotasi, bahagian, tajuk, perenggan, puisi, epigraf, petikan dan nota. Aplikasi pembaca memilih fon dan tataletak.",
+        "Oleh sebab seluruh buku, termasuk imej, ialah satu fail XML, FB2 mudah dibuat dan disemak dengan alat biasa. Fail lama sering menggunakan halaman kod Cyrillic seperti windows-1251 dan bukannya UTF-8."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice mengendalikan FB2",
+      "list": [
+        {
+          "text": "Membaca buku dalam [aplikasi E-buku](apps/ebook), termasuk apabila XML mengisytiharkan halaman kod selain UTF-8."
+        },
+        {
+          "text": "Menyimpannya sebagai EPUB, AZW3, PDF atau DOCX melalui Fail › Simpan Sebagai…, bersama tajuk, pengarang, bahasa dan imej yang disimpan dalam fail."
+        },
+        {
+          "text": "Hanya membuka fail `.fb2`. Ekstrak `.fb2.zip` dalam [aplikasi Arkib](apps/archive) dahulu; namakan semula `.fbz` supaya berakhir dengan `.zip` untuk membukanya di situ."
+        },
+        {
+          "text": "GladOffice tidak menulis FB2."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Membaca buku dengan isi kandungan, penanda buku, sorotan dan nota, serta menyimpannya sebagai EPUB, AZW3, PDF atau DOCX."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kandungan", "Imej", "Gaya"],
+    "rows": [
+      {
+        "label": "FB2",
+        "cells": ["Satu fail XML", "Base64 dalam XML", "Ditentukan oleh aplikasi pembaca"]
+      },
+      {
+        "label": "EPUB",
+        "cells": ["ZIP fail XHTML", "Fail berasingan", "CSS buku sendiri"]
+      },
+      {
+        "label": "AZW3",
+        "cells": ["Pangkalan data Palm", "Rekod berasingan", "CSS buku sendiri"]
+      }
+    ]
+  },
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
+  "faq": [
+    {
+      "q": "Mengapakah teks Cyrillic tidak dapat dibaca dalam program lain?",
+      "a": "Fail FB2 lama menggunakan halaman kod Cyrillic seperti windows-1251 dan menyatakannya pada baris pertama. Program yang mengabaikannya memaparkan huruf salah. GladOffice membaca halaman kod yang diisytiharkan, dan EPUB yang disimpannya menggunakan UTF-8."
+    }
+  ]
+}

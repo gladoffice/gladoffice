@@ -50,7 +50,7 @@
     {
       "id": "shortcuts",
       "files": [
-        "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte"
+        "apps/svg/src/components/ShortcutsModal/groups.ts"
       ],
       "pattern": "\\['(?:shortcuts\\.keys|bones)\\.(\\w+)', '",
       "prefix": "shortcut.",
@@ -95,11 +95,13 @@
     {
       "id": "agent-tools",
       "files": [
-        "apps/svg/src/agent/surface.ts"
+        "apps/svg/src/agent/surface.ts",
+        "apps/svg/src/agent/trace-assets.ts",
+        "packages/artboard/src/agent/svg-asset-tools.ts"
       ],
       "pattern": "name: '(svg_\\w+)'",
       "prefix": "ai.",
-      "min": 2
+      "min": 5
     },
     {
       "id": "svg-ops",
@@ -489,6 +491,26 @@
       "status": "covered"
     },
     {
+      "id": "menu.view.onionSkin",
+      "label": "Onion skin",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/menus.ts",
+      "tests": [
+        "apps/svg/src/anim-overlay/overlay.test.ts › View › Onion skin and Shift+O toggle the ghosts in Animate mode only"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.view.motionPaths",
+      "label": "Motion paths",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/menus.ts",
+      "tests": [
+        "apps/svg/src/anim-overlay/overlay.test.ts › motion paths draw the selected bone tip over the artwork"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "menu.view.showBones",
       "label": "Show bones",
       "surface": "menu",
@@ -691,6 +713,16 @@
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
         "apps/svg/src/hooks/tools-and-keys.test.ts › the tool letters pick their tools, the toolbar too"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.onionSkin",
+      "label": "Shift+O: Onion skin",
+      "surface": "shortcut",
+      "defined": "apps/svg/src/components/ShortcutsModal/groups.ts",
+      "tests": [
+        "apps/svg/src/anim-overlay/overlay.test.ts › View › Onion skin and Shift+O toggle the ghosts in Animate mode only"
       ],
       "status": "covered"
     },
@@ -2627,6 +2659,37 @@
       "manual": true
     },
     {
+      "id": "ai.svg_trace",
+      "label": "svg_trace",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/trace-assets.ts",
+      "tests": [
+        "apps/svg/src/agent/trace-assets.test.ts › svg_trace traces an image layer into one group per colour as one undo step",
+        "apps/svg/src/agent/trace-assets.test.ts › svg_trace refuses a layer that is not an image and an attachment for now"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_asset_search",
+      "label": "svg_asset_search",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/svg-asset-tools.ts",
+      "tests": [
+        "apps/svg/src/agent/trace-assets.test.ts › svg_asset_search finds the same assets as the design agent"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_asset_insert",
+      "label": "svg_asset_insert",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/trace-assets.ts",
+      "tests": [
+        "apps/svg/src/agent/trace-assets.test.ts › svg_asset_insert inserts an asset as one group, undone with the run"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "ai.svg_apply.addRect",
       "label": "addRect",
       "surface": "ai-op",
@@ -2692,7 +2755,11 @@
       "surface": "ai-op",
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
-        "apps/svg/src/agent/svg-ops.test.ts › shapes: adds every kind, updates, duplicates, orders, groups and removes layers"
+        "apps/svg/src/agent/svg-ops.test.ts › shapes: adds every kind, updates, duplicates, orders, groups and removes layers",
+        "apps/svg/src/agent/surface.test.ts › addImage embeds an attached picture as its data URL",
+        "apps/svg/src/agent/surface.test.ts › addImage refuses an attachment that is not a picture",
+        "apps/svg/src/agent/surface.test.ts › addImage takes an attachment under any accepted spelling of the op",
+        "apps/svg/src/agent/surface.test.ts › a Stop while an attached picture decodes adds nothing"
       ],
       "status": "covered"
     },

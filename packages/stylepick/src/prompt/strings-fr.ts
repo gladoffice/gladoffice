@@ -354,4 +354,67 @@ export const PROMPT_FR: PromptStrings = {
       'world-contemporary': 'un seul objet des rues et des écrans de cette culture',
     },
   },
+  check: {
+    strongest:
+      'Réservez les effets les plus marqués du style à l’élément que l’on doit voir en premier ; gardez le texte courant et les petits détails simples et lisibles.',
+    share: 'environ {pct} %',
+    ratio: 'Échelle typographique : chaque taille vaut {ratio} fois celle du niveau inférieur.',
+    tiers: {
+      display: 'Très grands titres',
+      heading: 'Titres',
+      label: 'Libellés',
+      body: 'Texte courant',
+    },
+    cases: {
+      upper: 'tout en capitales',
+      lower: 'en minuscules',
+      title: 'majuscules aux mots principaux',
+      sentence: 'majuscule en début de phrase',
+      'small-caps': 'petites capitales',
+    },
+    tier: '{tier} : {case}, approche de {tracking} em, interligne de {leading}',
+    title: 'À vérifier avant de terminer',
+    colours: 'Uniquement ces couleurs :',
+    shares: 'Uniquement ces couleurs, chacune couvrant environ la part de surface indiquée :',
+    fonts: 'Utilisez uniquement ces polices et graisses : {fonts}.',
+    pairs: 'Texte courant uniquement dans ces paires de couleurs (4.5:1) :',
+    large:
+      'Pour les titres et le texte de grande taille, vous pouvez aussi utiliser ces paires d’un contraste d’au moins 3:1 :',
+    pair: '{fg} sur {bg} ({ratio}:1)',
+    buttons:
+      'Libellés de bouton sur {bg} : aucune couleur n’atteint 4.5:1 ; {fg} offre le meilleur contraste ({ratio}:1), alors composez-les en gros caractères gras.',
+    avoid: 'À éviter',
+    preview:
+      'Si vous pouvez prévisualiser ou générer un rendu, examinez-le et corrigez tout ce qui ne respecte pas cette liste.',
+  },
+  never: {
+    items: {
+      colour: 'Palettes de couleurs',
+      fonts: 'Associations de polices',
+      layout: 'Mises en page',
+      motion: 'Mouvement',
+      texture: 'Textures',
+      ornaments: 'Ornements',
+      charts: 'Styles de graphiques',
+    },
+    hues: 'Une couleur principale ou d’accent dans ces teintes : {hues}',
+    hue: {
+      red: 'rouge',
+      orange: 'orange',
+      yellow: 'jaune',
+      green: 'vert',
+      cyan: 'cyan',
+      blue: 'bleu',
+      purple: 'violet',
+      pink: 'rose',
+    },
+    flags: {
+      gradient: 'Remplissages en dégradé',
+      shadow: 'Ombres de toute sorte',
+      'soft-shadow': 'Ombres douces et floues (les ombres décalées à bord net sont admises)',
+      glow: 'Halos lumineux',
+    },
+    rounded: 'Coins arrondis',
+    radius: 'Coins dont le rayon dépasse {pct} % du petit côté',
+  },
 }

@@ -21,7 +21,7 @@ export default {
   ocrFailed: 'Teks tidak dapat dikenali. Periksa koneksi, lalu coba lagi.',
   ocrCopied: 'Disalin',
   ocrAddLayers: 'Tambahkan sebagai lapisan teks',
-  aiFill: 'AI',
+  smartFill: 'Cerdas',
   aiFillHint:
     'Hapus objek atau noda pada gambar dengan model AI. Model diunduh saat pertama kali digunakan (sekitar 14 MB).',
   aiFillHintInApp: 'Hapus objek atau noda pada gambar dengan model AI.',
@@ -56,4 +56,10 @@ export default {
   alignVCenter: 'Sejajarkan tengah vertikal',
   alignBottom: 'Sejajarkan tepi bawah',
   applyingFilter: 'Menerapkan filter… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'Memperbesar…',
 } satisfies Record<keyof typeof en, string>

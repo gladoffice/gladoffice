@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /* global document */
-// A site link's dropdown, the Knowledge pages' menu (docs/spec/knowledge-site.md, Knowledge
+// A site link's dropdown, the Help pages' menu (docs/spec/help-site.md, Help
 // menu): CSS opens it on hover and focus; the button toggles it, Escape closes it and returns
 // focus to the button, and the pointer or focus leaving the group clears that. Only the
-// Knowledge pages' script carries it (config/site-pages.ts, knowledgeChrome): the static pages'
+// sections' script carries it (config/site-pages.ts, sectionChrome): the static pages'
 // inline script keeps the hash their CSP names.
 ;(() => {
   for (const group of document.querySelectorAll('.site-nav-group')) {

@@ -8,10 +8,7 @@ import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
 import { free, readF32, withAlloc, withUtf16, writeBytes } from './memory';
 import { fallbackFontFor, fallbackSegments, ensureFontsForText } from '../fonts/fallback';
-import {
-  createBitmapImageObject,
-  type DecodedImage,
-} from '../text/pdfiumBitmapUtils';
+import { createBitmapImageObject, type DecodedImage } from '../text/pdfiumBitmapUtils';
 import { setCharcodesOn } from '../text/charcode/charcodeRegistry';
 
 export interface RGBA {
@@ -55,11 +52,7 @@ export function isLatin1(text: string): boolean {
 }
 
 /** A font handle for `text`: the base-14 face, or the fallback for non-Latin text. Returns 0 when nothing can draw it. */
-function fontFor(
-  doc: PdfDocument,
-  text: string,
-  base14: Base14,
-): { font: number; owned: boolean } {
+function fontFor(doc: PdfDocument, text: string, base14: Base14): { font: number; owned: boolean } {
   const m = doc.m;
   if (isLatin1(text))
     return {
@@ -110,6 +103,22 @@ export function objectsBounds(doc: PdfDocument, objects: number[]): Bounds {
   };
 }
 
+/** Whether the placed ink is wholly inside the visible page. */
+export function objectsFitPage(
+  doc: PdfDocument,
+  objects: number[],
+  page: { width: number; height: number },
+): boolean {
+  const b = objectsBounds(doc, objects);
+  return (
+    objects.length > 0 &&
+    b.left >= 0 &&
+    b.bottom >= 0 &&
+    b.right <= page.width &&
+    b.top <= page.height
+  );
+}
+
 interface TextPlacement {
   /** Anchor point in page user space. */
   x: number;
@@ -150,7 +159,10 @@ export function createTextObject(
       m.FPDFPageObj_Destroy(obj);
       throw new PdfError('INTERNAL', 'Cannot encode supplementary characters');
     }
-  } else withUtf16(m, text, (ptr) => m.FPDFText_SetText(obj, ptr));
+  } else if (!withUtf16(m, text, (ptr) => m.FPDFText_SetText(obj, ptr))) {
+    m.FPDFPageObj_Destroy(obj);
+    throw new PdfError('INTERNAL', 'Cannot set the PDF text');
+  }
   const alpha = Math.round(Math.max(0, Math.min(1, place.opacity ?? 1)) * (style.color.a ?? 255));
   m.FPDFPageObj_SetFillColor(obj, style.color.r, style.color.g, style.color.b, alpha);
   // Measure at the origin, then place: shift so the requested anchor lands on

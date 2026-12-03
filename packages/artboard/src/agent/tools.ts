@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentToolCapability, AgentToolDef } from '@gladoffice/platform'
-import { guideTool, opNamesArray, type GuideTopic } from '@gladoffice/platform/op-catalog'
+import { guideTool, type GuideTopic } from '@gladoffice/platform/op-catalog'
 import { designGuideTopics, designOpCatalogBody } from './design-ops'
 import { STYLE_PROMPT_KINDS } from '../stylepicker/types'
 import { WRITE_CONTENT_INPUT } from './content'
@@ -8,6 +8,8 @@ import { GENERATED_DESIGN_SCHEMA } from './generate'
 import { TEMPLATE_SEARCH_INPUT } from './templates'
 import { CRITIC_GUIDE, DESIGN_CHECK_INPUT } from './critic'
 import { fontGuide } from './validate'
+import { SVG_ASSET_SEARCH_TOOL, svgAssetInsertTool } from './svg-asset-tools'
+import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
 
 export const WEBSITE_SEMANTICS =
   'On websites, give each band a group with role "section" and a kind (nav first, footer last), each page its role and one title, and each picture alt.'
@@ -68,8 +70,11 @@ export function artboardTools(): ArtboardTools {
   const catalog = designOpCatalogBody()
   if (cache && madeFrom === catalog) return cache
   madeFrom = catalog
+  // the op names once, in design_apply's description by guide topic (no enum: the CLI's MCP
+  // schemas list none either, mcp-op-names.test.ts; the surface checks each op's name)
   const opsSchema = {
-    ...opNamesArray(catalog),
+    type: 'array',
+    items: { type: 'object', properties: { op: { type: 'string' } }, required: ['op'] },
     description: 'design ops, each with "op" and the fields its guide topic lists',
   }
   const pageInput = {
@@ -82,7 +87,13 @@ export function artboardTools(): ArtboardTools {
       tool: tool(
         'design_read',
         'Pages and elements: ids, roles, section kinds, geometry in page px, text, styles, image sources and alt, {{fields}}, and slide layouts and notes.',
-        { type: 'object', properties: { page: pageInput } },
+        {
+          type: 'object',
+          properties: {
+            page: pageInput,
+            masters: { type: 'boolean', description: "instead: a deck's master and layouts" },
+          },
+        },
       ),
       effect: 'read',
     },
@@ -167,6 +178,7 @@ export function artboardTools(): ArtboardTools {
           properties: {
             query: { type: 'string' },
             id: { type: 'string', description: 'an image element' },
+            type: { enum: PICTURE_TYPES },
             limit: { type: 'integer', minimum: 1, maximum: 20, description: 'default 8' },
           },
         },
@@ -187,37 +199,14 @@ export function artboardTools(): ArtboardTools {
     },
   ]
   const svgAssets: AgentToolCapability[] = [
-    {
-      tool: tool(
-        'svg_asset_search',
-        'Find GladOffice SVG assets (icons, illustrations, animated characters, loaders, badges, patterns, maps, a chart kit) whose names or tags match every query word. Each hit: id, name, tags, style, animated (moves in shows, videos and websites, still elsewhere), aspect. Then svg_asset_insert. For people, use the four new sets first (humaaans, open-peeps, kenney-toon, kenney-shape). Their hits come first. Old people sets are a fallback: use one only when no new set has a fitting character, profession or style AND the old one matches both; users still find them in the library.',
-        {
-          type: 'object',
-          properties: {
-            query: { type: 'string' },
-            limit: { type: 'integer', minimum: 1, maximum: 20, description: 'default 8' },
-          },
-          required: ['query'],
-        },
-      ),
-      effect: 'read',
-    },
-    {
-      tool: tool(
-        'svg_asset_insert',
-        'Insert an SVG asset (an id from svg_asset_search) as an SVG picture: into the image element id (cropped to its frame), else as a new picture centred on the current page, width px wide (default 40 % of the page). One undo step.',
-        {
-          type: 'object',
-          properties: {
-            asset: { type: 'string' },
-            id: { type: 'string', description: 'an image element to put it in' },
-            width: { type: 'number', description: 'px, a new picture only' },
-          },
-          required: ['asset'],
-        },
-      ),
-      effect: 'edit',
-    },
+    SVG_ASSET_SEARCH_TOOL,
+    svgAssetInsertTool(
+      'Insert an SVG asset (an id from svg_asset_search) as an SVG picture: into the image element id (cropped to its frame), else as a new picture centred on the current page, width px wide (default 40 % of the page). One undo step.',
+      {
+        id: { type: 'string', description: 'an image element to put it in' },
+        width: { type: 'number', description: 'px, a new picture only' },
+      },
+    ),
   ]
   const slides: AgentToolCapability[] = [
     {

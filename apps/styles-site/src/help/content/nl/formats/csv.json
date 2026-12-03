@@ -1,0 +1,100 @@
+{
+  "title": "CSV-bestand: wat het is en hoe je het opent of omzet | GladOffice",
+  "description": "CSV is platte tekst met één record per regel en komma's tussen velden. Open grote CSV-bestanden gratis in je browser, bewerk en sla op als CSV, XLSX of PDF.",
+  "h1": "CSV",
+  "name": "Door komma's gescheiden waarden",
+  "lead": "CSV is het eenvoudigste tabelformaat: platte tekst, één rij per regel en velden gescheiden door komma's. Bijna elk programma kan het lezen en schrijven.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.csv`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`text/csv`"
+    },
+    {
+      "label": "Standaard",
+      "value": "RFC 4180 (2005) beschrijft de gangbare vorm"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Platte tekst"
+    },
+    {
+      "label": "Bevat",
+      "value": "Eén tabel met waarden, zonder opmaak of formules"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een CSV-bestand is",
+      "paragraphs": [
+        "Elke regel van een CSV-bestand is een rij en komma's scheiden de velden. Een veld met een komma, aanhalingsteken of regeleinde staat tussen dubbele aanhalingstekens en een aanhalingsteken erin wordt twee keer geschreven.",
+        "Er is niet één CSV-standaard. RFC 4180 beschrijft de gangbare vorm, maar programma's verschillen in scheidingsteken (een puntkomma in veel Europese Excel-versies), tekenset en regeleinden."
+      ]
+    },
+    {
+      "h2": "Hoe GladOffice een CSV leest",
+      "list": [
+        {
+          "text": "Het scheidingsteken wordt voor je bepaald: komma, puntkomma of tab. Een eerste regel `sep=;`, die Excel schrijft, geeft het direct aan."
+        },
+        {
+          "text": "De tekenset wordt uit de eerste megabyte gedetecteerd: een bytevolgordemarkering, UTF-8 of UTF-16, daarna GB18030, Shift_JIS, Big5, EUC-KR of Windows-1252."
+        },
+        {
+          "text": "Gewone getallen worden getallen. Voorloopnullen (`007`), een `+`-teken en gehele getallen langer dan 15 cijfers blijven tekst, zodat codes, telefoonnummers en ID's behouden blijven. Datums blijven tekst."
+        },
+        {
+          "text": "Tot 1,048,576 rijen en 16,384 kolommen openen, net als in Excel. Bij een langer bestand opent de app de eerste rijen en meldt dat."
+        }
+      ]
+    },
+    {
+      "h2": "Hoe GladOffice een CSV opslaat",
+      "paragraphs": [
+        "Opslaan schrijft het bestand terug als CSV: de getoonde waarden van het actieve werkblad, in UTF-8 met een bytevolgordemarkering en Windows-regeleinden, die Excel correct leest. Als de werkmap meer dan gewone waarden bevat (formules, opmaak, meer werkbladen), vraagt de app eerst of je CSV wilt behouden of wilt opslaan als `.xlsx`.",
+        "Gegevens › Uit tekst/CSV importeert een CSV in de huidige selectie van een andere werkmap, tot 50,000 cellen."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Opent een CSV als werkblad, slaat die weer op als CSV, slaat op als `.xlsx`, JSON, `.xls` of `.ods` en exporteert een PDF, TSV of webpagina. Bestand › Openen met › Code en tekst toont de ruwe tekst."
+    },
+    {
+      "app": "text",
+      "text": "Via Bestand › Openen met › Code en tekst: bewerkt de ruwe tekst naast een tabelvoorbeeld van de eerste 2,000 rijen (ook CSV met puntkomma's), leest oudere coderingen zoals Windows-1252 of Shift-JIS en zet om naar JSON, YAML of XML via Bestand › Opslaan als…. Zie [CSV naar JSON](convert/csv-to-json)."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Scheidingsteken", "Opmaak en formules", "Tabellen per bestand"],
+    "rows": [
+      {
+        "label": "CSV",
+        "cells": ["Komma (soms puntkomma)", "Nee", "Eén"]
+      },
+      {
+        "label": "TSV",
+        "cells": ["Tab", "Nee", "Eén"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Geen, een ZIP met XML", "Ja", "Veel"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Waarom zien letters met accenten er verkeerd uit wanneer ik een CSV open?",
+      "a": "Het bestand is in de ene tekenset geschreven en in een andere gelezen. GladOffice controleert de eerste megabyte en kiest de beste overeenkomst; als oudere tekensets gelijk scoren, krijgt die van je interfacetaal de voorkeur, zoals Shift_JIS voor Japans."
+    },
+    {
+      "q": "Hoe open ik een CSV die te groot is voor mijn spreadsheetprogramma?",
+      "a": "De Spreadsheet-app opent maximaal 1,048,576 rijen per werkblad. Als indicatie: een CSV van 45 MB met een miljoen rijen toonde de eerste cellen na 6 tot 8 seconden in Chrome."
+    }
+  ],
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
+}

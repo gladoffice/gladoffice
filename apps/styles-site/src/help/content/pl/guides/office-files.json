@@ -1,0 +1,64 @@
+{
+  "title": "Pliki Word, Excel i PowerPoint w GladOffice | GladOffice",
+  "description": "Otwieraj i zapisuj pliki DOCX, XLSX i PPTX w GladOffice. Sprawdź, która aplikacja otwiera dany typ, jak wyświetlane i osadzane są brakujące czcionki oraz co dzieje się z makrami i starszymi formatami.",
+  "h1": "Pliki Word, Excel i PowerPoint",
+  "lead": "Aplikacje [Dokument](apps/doc), [Arkusz kalkulacyjny](apps/sheet) i [Prezentacja](apps/slides) otwierają i zapisują pliki Office w ich formacie. Ta strona opisuje wspólne funkcje: obsługę czcionek, makr i starszych formatów.",
+  "glyph": "file-text",
+  "apps": ["doc", "sheet", "slides"],
+  "sections": [
+    {
+      "h2": "Czcionki, których nie ma na twoim urządzeniu",
+      "list": [
+        {
+          "text": "Gdy do wyświetlenia czcionki wskazanej w pliku używana jest inna czcionka, nad dokumentem pojawia się pasek informacyjny. Przycisk **Szczegóły** pokazuje każdą czcionkę wraz z jej zamiennikiem oraz informacją, czy zamiennik ma znaki tej samej szerokości, czy inny wygląd. Jeśli wszystkie zamienniki mają te same szerokości znaków, pasek się nie pojawia, bo układ dokumentu się nie zmienia."
+        },
+        {
+          "text": "Zamknięcie paska ukrywa go dla danego pliku do czasu zmiany jego czcionek. W pliku pozostają oryginalne nazwy czcionek, więc inny program użyje właściwej czcionki, jeśli ma ją zainstalowaną."
+        },
+        {
+          "text": "Listy czcionek wyświetlają bez pytania popularne czcionki na twoim urządzeniu. W Chrome i Edge opcja **Pokaż wszystkie czcionki na tym urządzeniu** na liście czcionek raz prosi o dostęp do wszystkich zainstalowanych czcionek."
+        }
+      ]
+    },
+    {
+      "h2": "Osadzanie czcionek przy zapisywaniu",
+      "list": [
+        {
+          "text": "W aplikacjach Dokument i Prezentacja polecenie **Zapisz jako** ma domyślnie wyłączony przełącznik **Osadź czcionki**. Ta sama opcja jest w menu **Plik › Właściwości dokumentu…**, w sekcji **Czcionki**. Wybór jest zapisywany w pliku i obowiązuje przy każdym kolejnym zapisie bez pytania."
+        },
+        {
+          "text": "Lista pokazuje wszystkie czcionki używane w dokumencie. Czcionki GladOffice oraz te już zapisane w pliku są zaznaczone. Czcionki z twojego urządzenia nie są domyślnie zaznaczone i mają oznaczenie `*`. Możesz samodzielnie zdecydować o osadzeniu takiej czcionki, ale musisz mieć do tego prawo."
+        },
+        {
+          "text": "Czcionki Calibri, Cambria i inne czcionki Office, do których wyświetlania GladOffice używa zamienników, nie są osadzane. Ich nazwy pozostają w pliku."
+        },
+        {
+          "text": "Opcja **Zakres osadzania czcionek** pozwala wybrać **Cała czcionka**, **Użyte podzbiory** lub **Użyte znaki**. Domyślna opcja Użyte znaki daje najmniejszy plik."
+        },
+        {
+          "text": "Firefox i Safari nie mogą odczytywać zainstalowanych czcionek. Czcionki z urządzenia można więc osadzać tylko w Chrome, Edge lub w aplikacji komputerowej."
+        }
+      ]
+    },
+    {
+      "h2": "Makra",
+      "list": [
+        {
+          "text": "Makra w plikach `.docm`, `.xlsm` i `.pptm` nigdy się nie uruchamiają. Polecenia Zapisz i Zapisz jako w tym samym formacie obsługującym makra zachowują je bez zmian."
+        },
+        {
+          "text": "Zapis w dowolnym innym formacie, w tym PDF, pomija makra. Przed rozpoczęciem zapisu lista formatów wyświetla komunikat **Makra nie są zapisywane w tym formacie.**"
+        }
+      ]
+    },
+    {
+      "h2": "Starsze pliki Office oraz pliki OpenDocument",
+      "list": [
+        {
+          "text": "Pliki `.doc`, `.xls`, `.ppt`, `.rtf` oraz pliki w formatach OpenDocument otwierają się i zapisują przez konwerter dokumentów działający na twoim urządzeniu. Pełna aplikacja internetowa i aplikacja komputerowa mają go wbudowanego. W lekkiej wersji internetowej lub w karcie przeglądarki konwerter pobiera się przy pierwszym użyciu."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/troubleshooting", "guides/getting-started", "guides/shortcuts"]
+}

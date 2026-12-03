@@ -9,6 +9,7 @@ import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, openFile } from './helpers'
 import { openPdf } from './pdf-helpers'
 import { cell } from './sheets-helpers'
+import { closeAiDock } from './bar-menu-helpers'
 
 const KEY_FILE = process.env.GLADOFFICE_TEST_DEEPSEEK_KEY_FILE
 const MODEL = process.env.GLADOFFICE_TEST_DEEPSEEK_MODEL ?? 'deepseek-flash'
@@ -58,11 +59,11 @@ async function configure(page: Page, key = readFileSync(KEY_FILE!, 'utf8').trim(
   return panel
 }
 async function closeSettings(page: Page) {
-  await page.getByRole('button', { name: 'Close AI settings' }).click()
+  await closeAiDock(page)
 }
 
 async function openDock(page: Page) {
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   await expect(dock(page)).toBeVisible()
 }
 /** Send and wait until the run has ended (the Stop button is gone again). */
@@ -120,12 +121,10 @@ test('configuring DeepSeek shows the AI controls, then Docs inserts a heading an
   const frame = await editor(page, 'docs')
   await page.waitForTimeout(1000)
   expect(await visibleAi(frame)).toEqual([])
-  await expect(page.locator('#agent-dock-button')).toBeHidden()
   const panel = await configure(page)
   await expect(panel.locator('#key')).toHaveAttribute('type', 'password')
   await shot(page, 'settings-masked')
   await closeSettings(page)
-  await expect(page.locator('#agent-dock-button')).toBeVisible()
   await expect.poll(() => visibleAi(frame).then((l) => l.length)).toBeGreaterThan(0)
   note('docs-ai-labels', (await visibleAi(frame)).join('\n'))
 

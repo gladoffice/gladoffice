@@ -1,0 +1,101 @@
+{
+  "title": "Fichier TIFF : le comprendre et le convertir | GladOffice",
+  "description": "TIFF est le format souple des scanners, de l’impression et des archives. Découvrez son contenu, ouvrez, modifiez ou convertissez-le gratuitement, sans envoi.",
+  "h1": "TIFF",
+  "name": "Tagged Image File Format",
+  "lead": "TIFF est un format d’image utilisé par scanners, imprimantes, éditeurs et archives. Un fichier peut contenir plusieurs pages et garder chaque détail.",
+  "facts": [
+    {
+      "label": "Extensions",
+      "value": "`.tif`, `.tiff`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`image/tiff`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Aldus, désormais Adobe"
+    },
+    {
+      "label": "Première version",
+      "value": "1986"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Images matricielles décrites par balises, compressées ou non"
+    },
+    {
+      "label": "Norme",
+      "value": "TIFF 6.0 (1992) ; TIFF/EP et TIFF/IT en dérivent"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier TIFF ?",
+      "paragraphs": [
+        "Un TIFF est une liste de balises décrivant une ou plusieurs images : dimensions, modèle de couleur, profondeur de bits et compression. Sa souplesse en a fait le format courant des scanners, fax, impressions et archives photo, et la base de formats RAW comme DNG.",
+        "La plupart des navigateurs n’affichent pas TIFF : un fichier envoyé par un scanner ou imprimeur doit donc souvent être converti avant partage."
+      ]
+    },
+    {
+      "h2": "Ce qu’il contient",
+      "list": [
+        {
+          "text": "Une ou plusieurs pages (répertoires de fichiers image), chacune avec dimensions et paramètres propres."
+        },
+        {
+          "text": "Couleur binaire, niveaux de gris, palette, RVB ou CMJN, de 1 à 32 bits par canal."
+        },
+        {
+          "text": "Aucune compression, ou compression LZW, Deflate, PackBits, CCITT fax ou JPEG."
+        }
+      ]
+    },
+    {
+      "h2": "Ce que l’application Image fait avec TIFF",
+      "paragraphs": [
+        "L’application Image lit TIFF avec son propre lecteur, chargé depuis le site de GladOffice à la première ouverture : TIFF s’ouvre donc dans tout navigateur, compressé ou non. Un fichier multipage s’ouvre sur sa plus grande page ; les autres ne s’ouvrent pas. L’éditeur travaille à 8 bits par canal.",
+        "L’enregistrement en TIFF produit une image RGBA avec transparence, sans compression sauf si vous choisissez LZW ou Deflate sous **Compression** dans Enregistrer sous. Sans compression, chaque pixel est conservé, mais le fichier est lourd : une image de 4000 × 3000 px occupe environ 48 Mo. LZW et Deflate sont également sans perte et produisent des fichiers bien plus petits."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Ouvre la plus grande page d’un TIFF dans tous les navigateurs et l’enregistre en TIFF sans compression ou avec LZW ou Deflate. Permet aussi de l’enregistrer en PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP ou ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pages", "Compression", "S’ouvre dans les navigateurs"],
+    "rows": [
+      {
+        "label": "TIFF",
+        "cells": ["Une ou plusieurs", "Aucune, sans perte ou JPEG", "Safari seulement"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Une", "Sans perte", "Tous"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Plusieurs", "Variable", "Tous, dans le lecteur PDF"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "TIF et TIFF sont-ils identiques ?",
+      "a": "Oui. `.tif` et `.tiff` sont deux écritures du même format, et l’application Image ouvre les deux. Une image d’un autre format enregistrée en TIFF reçoit `.tif`."
+    },
+    {
+      "q": "L’application Image garde-t-elle les TIFF 16 bits ou CMJN ?",
+      "a": "Non. Elle travaille en RVB à 8 bits par canal : un TIFF de 16 bits ou CMJN est donc converti à l’ouverture et enregistré en RVB 8 bits."
+    },
+    {
+      "q": "Puis-je ouvrir les TIFF directement depuis mon ordinateur ?",
+      "a": "Oui. Quand GladOffice est installé comme application web, les `.tif` et `.tiff` peuvent s’ouvrir avec lui depuis le gestionnaire de fichiers du système."
+    }
+  ],
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
+}

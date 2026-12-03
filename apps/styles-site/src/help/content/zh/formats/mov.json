@@ -1,0 +1,83 @@
+{
+  "title": "MOV文件：格式介绍、播放与转换方法 | GladOffice",
+  "description": "MOV是Apple QuickTime视频格式，用于iPhone视频和Mac屏幕录制。在浏览器中播放，将MOV转换为MP4或GIF，无需上传。",
+  "h1": "MOV",
+  "name": "QuickTime影片",
+  "lead": "MOV是Apple QuickTime视频格式，iPhone和Mac屏幕录制工具都会用它录制视频。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.mov`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`video/quicktime`"
+    },
+    {
+      "label": "开发者",
+      "value": "Apple"
+    },
+    {
+      "label": "文件类型",
+      "value": "容纳视频、音频、时间码及其他轨道的容器"
+    },
+    {
+      "label": "相关格式",
+      "value": "基于同一结构的MP4和M4V"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是MOV文件",
+      "paragraphs": [
+        "与MP4一样，MOV将轨道放在称为原子的嵌套盒中。ISO基础媒体文件格式及其上的MP4以QuickTime为基础，因此两者关系密切。",
+        "iPhone以MOV保存视频，使用H.264，或在相机的高效设置下使用H.265(HEVC)。相机和编辑程序也使用MOV，有时包含Apple ProRes等专业编解码器。"
+      ]
+    },
+    {
+      "h2": "在GladOffice中使用MOV",
+      "paragraphs": [
+        "[视频应用](apps/video)会用浏览器自带的播放器打开MOV。能否播放取决于编码：如果浏览器无法解码MOV，就会显示“此浏览器无法播放该视频”。如果只有画面无法解码（例如ProRes），声音仍会播放，应用会提示无法显示画面。",
+        "如果视频可以播放，就能另存为MP4、WebM或GIF动画。从开头另存为MP4时，H.264画面和AAC音频会直接复制，不再编码；H.265或ProRes画面则会重新编码为H.264。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "浏览器可解码时播放MOV，剪取片段，并另存为MP4、WebM或动态GIF。"
+    },
+    {
+      "app": "audio",
+      "text": "通过文件 › 打开方式 › 音频，在音频应用中打开声音，前提是浏览器能够解码。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "开发者", "常用编解码器", "最适合的播放平台"],
+    "rows": [
+      {
+        "label": "MOV",
+        "cells": ["Apple", "H.264、H.265、ProRes", "Apple设备和编辑程序"]
+      },
+      {
+        "label": "MP4",
+        "cells": ["ISO和IEC(MPEG)", "H.264、H.265、AV1", "几乎所有设备、浏览器和应用"]
+      },
+      {
+        "label": "M4V",
+        "cells": ["Apple", "H.264、H.265", "Apple TV、iTunes和Apple设备"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "为什么MOV无法播放？",
+      "a": "浏览器无法解码MOV中的编解码器。iPhone的H.265(HEVC)仅在浏览器和设备都支持时可播放，ProRes则很少能在浏览器中播放。视频应用不能转换无法播放的视频。"
+    },
+    {
+      "q": "MOV比MP4大吗？",
+      "a": "不一定。大小取决于编解码器及其设置，而非容器。同一视频采用H.264时，MOV和MP4大小大致相同。"
+    }
+  ],
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
+}

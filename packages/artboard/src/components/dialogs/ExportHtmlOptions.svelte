@@ -1,10 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { Sparkles } from 'lucide'
   import { t } from '../../i18n'
+  import { locale } from '../../i18n/locale.svelte'
   import type { DocKind } from '../../types'
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
 
   /** The Export dialog's HTML options: what the export becomes, and Generate semantic code */
   let {
@@ -52,8 +52,12 @@
       title={t('Responsive HTML and CSS written by your AI provider, opened as code')}
       class="gladoffice-ai gladoffice-ai-direct export-code"
     >
-      <Icon icon={Sparkles} size={14} />
-      {generating ? t('Generating code…') : t('Generate semantic code')}
+      {generating ? t('Generating code…') : t('Generate semantic code')}{#await loadAiMark()}<span
+          style="display:inline-block;width:14px"
+          aria-hidden="true"
+        ></span>{:then { default: AiMark }}<AiMark
+          lang={locale.current}
+        />{:catch}<!-- no mark -->{/await}
     </button>
   {/if}
 </div>

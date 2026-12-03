@@ -22,8 +22,9 @@ import type {
 import { withBackgroundMusic } from '../media/backgroundMusic'
 import { setParagraphs } from '../text/runs'
 import { createDocument, createPage, cloneElement, UNTITLED_DESIGN } from '../utils/factory'
-import { applyLayout, layoutElements, layoutsOf, resetPage } from '../layouts/layouts'
+import { layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
+import { deleteComment } from '../utils/comments'
 import { clamp } from '../utils/geometry'
 import type { SnapLine } from '../utils/snapping'
 import { clonePageWithNewIds, resizeDocument, resizePageContent } from '../utils/resize'
@@ -31,11 +32,11 @@ import { stackAdded } from './stack'
 import { copiedSlides, copySlides, type CopiedSlides } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
-import { findContainer, findElement, forEachElement, pageHeight } from '../utils/pages'
+import { findContainer, findElement, forEachElement, pageHeight, replacePage } from '../utils/pages'
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
 import { shapeGeometry } from '../data/shapes'
 import { withMasters } from '../masters/derive'
-import { masterGraphicsFor, propagateMasters } from '../masters/masters'
+import { masterGraphicsFor, placeOnLayout, propagateMasters } from '../masters/masters'
 import {
   addSection as addSectionTo,
   keepSections,
@@ -82,6 +83,7 @@ import {
   type AlignOp,
   type ReorderOp,
 } from '../utils/arrange'
+import { arrangeHoneycomb, readingOrder } from '../utils/honeycomb'
 import { fixPositions } from '../utils/ungroup'
 import { resolveKind } from '../export/html/kind'
 import { provideCanvasHost } from '../components/canvas/host'
@@ -845,14 +847,13 @@ class EditorStore {
   }
 
   /** insert pages (already sized for the document) after `afterIndex` */
-  insertPages(pages: Page[], afterIndex: number, opts: { replaceIndex?: number } = {}) {
+  insertPages(pages: Page[], afterIndex: number, replace = false) {
     if (!pages.length || this.masterView) return
-    const at = afterIndex + 1
     this.#mutate((d) => {
-      d.pages.splice(at, 0, ...pages)
-      if (opts.replaceIndex !== undefined) d.pages.splice(opts.replaceIndex, 1)
+      if (replace) replacePage(d, afterIndex, pages)
+      else d.pages.splice(afterIndex + 1, 0, ...pages)
     })
-    this.pageIndex = opts.replaceIndex !== undefined && opts.replaceIndex < at ? at - 1 : at
+    this.pageIndex = replace ? afterIndex : afterIndex + 1
     this.select([])
   }
 
@@ -909,6 +910,19 @@ class EditorStore {
     const groupId = uid()
     this.#mutate((d) => void groupElements(d.pages[this.pageIndex]!, selection, groupId))
     this.selection = [groupId]
+  }
+
+  /** Position › Honeycomb: the selection, in reading order, as one hive across its width
+   * (utils/honeycomb.ts) */
+  honeycombSelection() {
+    const ids = readingOrder(this.selectedElements)
+    if (ids.length < 2) return
+    const groupId = uid()
+    let made = false
+    this.#mutate((d) => {
+      made = !!arrangeHoneycomb(d.pages[this.pageIndex]!, ids, {}, groupId)
+    })
+    if (made) this.selection = [groupId]
   }
 
   ungroupSelection() {
@@ -1023,11 +1037,8 @@ class EditorStore {
       const page = createPage(typeof background === 'string' ? background : '#ffffff')
       // pages of a long web page stay long
       if (height !== undefined) page.height = height
-      if (layout) {
-        // the layout's background graphics below its placeholders, as on an imported slide
-        page.elements = [...(masterGraphicsFor(d, layout.id) ?? []), ...layoutElements(layout)]
-        page.layout = layout.id
-      }
+      // the layout's background graphics below its placeholders, as on an imported slide
+      if (layout) placeOnLayout(d, page, layout)
       d.pages.splice(at, 0, page)
     })
     this.pageIndex = at
@@ -1037,18 +1048,7 @@ class EditorStore {
   /** Change Layout on the current page: placeholders move by role, the rest stays */
   applyPageLayout(layout: SlideLayout) {
     const at = this.pageIndex
-    this.#mutate((d) => {
-      const page = d.pages[at]!
-      // the new layout's background graphics replace the old one's (hidden stay hidden)
-      const copies = masterGraphicsFor(d, layout.id)
-      applyLayout(page, layout)
-      if (!copies) return
-      const hidden = page.elements.some((el) => el.master && el.hidden)
-      page.elements = [
-        ...copies.map((el) => (hidden ? { ...el, hidden: true } : el)),
-        ...page.elements.filter((el) => !el.master),
-      ]
-    })
+    this.#mutate((d) => placeOnLayout(d, d.pages[at]!, layout))
   }
 
   // ───────────────────────── comments
@@ -1068,13 +1068,9 @@ class EditorStore {
       ]
     })
   }
+  /** a thread's first comment goes with its replies */
   deleteComment(id: string) {
-    this.#mutate((d) => {
-      const page = d.pages[this.pageIndex]!
-      const rest = (page.comments ?? []).filter((c) => c.id !== id)
-      if (rest.length) page.comments = rest
-      else delete page.comments
-    })
+    this.#mutate((d) => deleteComment(d.pages[this.pageIndex]!, id))
   }
 
   // ───────────────────────── sections

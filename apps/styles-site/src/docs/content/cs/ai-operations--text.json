@@ -1,0 +1,7 @@
+{
+  "4a605fe8926a847e": "rozsahy řádků, přesná shoda textu a záplaty ve formátu unified diff",
+  "07e5faea85ea5c6c": "Nahradí textem řádky v rozsahu from..to včetně obou mezí.",
+  "4d5cf4211e5bae1d": "Vloží řádky před zadaný řádek.",
+  "cf2d2d2078e0c553": "Nahradí přesně odpovídající text; bez all se musí text vyskytovat právě jednou.",
+  "0ef3ef062b4148c8": "Použije změny v jednotném formátu (unified diff). Každý úsek musí odpovídat aktuálnímu textu."
+}

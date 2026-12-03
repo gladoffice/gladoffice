@@ -1,0 +1,97 @@
+{
+  "title": "Convert MP3 to M4A (AAC) free, in your browser | GladOffice",
+  "description": "Convert MP3 to M4A with AAC at 192 kbit/s on your own device, in browsers that encode AAC. Free, no upload. Which browsers, and what changes.",
+  "h1": "Convert MP3 to M4A",
+  "lead": "Make an M4A copy of an MP3 for an Apple device or a program that asks for AAC. Your browser does the AAC encoding.",
+  "app": "audio",
+  "why": {
+    "h2": "Why convert MP3 to M4A",
+    "text": "Apple Music, iTunes and some apps and services prefer AAC in M4A files. M4A also holds tags and chapters in a standard way. Converting an MP3 does not make it sound better, so do it only when M4A is required.",
+    "src": ["general: M4A in the Apple ecosystem, ISO/IEC 14496-14"]
+  },
+  "steps": [
+    {
+      "title": "Open your MP3 file",
+      "text": "Press **Open Audio** on this page, then choose File › Open… and pick the `.mp3` file.",
+      "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)",
+        "packages/ui/src/strings-file-menu.ts en.open",
+        "apps/audio/src/formats.ts ACCEPT",
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode"
+      ]
+    },
+    {
+      "title": "Save as M4A",
+      "text": "Choose File › Save As, pick **M4A Audio, AAC (.m4a)** under Save as type, and save. If M4A is not in the list, your browser cannot encode AAC.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.saveAs",
+        "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_m4a",
+        "apps/audio/src/mount.svelte.ts save name"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The full length: an edit list in the M4A tells players to skip the encoder's start-up samples.",
+      "src": [
+        "apps/audio/src/encode/mp4-mux.ts moov before mdat, edit list",
+        "apps/audio/src/mount.svelte.ts save mix(doc)",
+        "packages/audio-core/src/mix.ts mix"
+      ]
+    },
+    {
+      "text": "A sample rate of 44.1 or 48 kHz; other rates are resampled to 48 kHz.",
+      "src": [
+        "apps/audio/src/formats.ts aacConfig, AAC_BITRATE = 192000",
+        "apps/audio/src/encode/m4a.ts encodeM4a"
+      ]
+    },
+    {
+      "text": "Mono stays mono and stereo stays stereo.",
+      "src": [
+        "apps/audio/src/formats.ts aacConfig numberOfChannels",
+        "apps/audio/src/encode/m4a.ts remap"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The MP3 is decoded and encoded again as AAC-LC at 192 kbit/s: a second lossy step.",
+      "src": [
+        "apps/audio/src/formats.ts aacConfig, AAC_BITRATE = 192000",
+        "apps/audio/src/encode/m4a.ts encodeM4a",
+        "general: generation loss in lossy codecs"
+      ]
+    },
+    {
+      "text": "The ID3 tag and cover image are not copied into the M4A.",
+      "src": ["apps/audio/src/encode/mp4-mux.ts", "apps/audio/src/decode.ts decodeAudio"]
+    },
+    {
+      "text": "The file is about the same size as a 192 kbit/s MP3, and larger than an MP3 at a lower bit rate.",
+      "src": ["apps/audio/src/formats.ts AAC_BITRATE", "general: file size follows bit rate"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Which browsers can save M4A",
+      "paragraphs": [
+        "The AAC encoding is done by your browser's WebCodecs audio encoder, and the Audio app writes the M4A container itself. Firefox has no AAC encoder, so it does not offer M4A; in other browsers it depends on the encoders your system provides. The Audio app checks before it lists the format, so M4A appears in Save As only where it works.",
+        "Where M4A is missing, save as MP3 or FLAC, or open the file in another browser."
+      ],
+      "src": [
+        "apps/audio/src/formats.ts availableFormats",
+        "docs/spec/music.md › M4A (AAC)",
+        "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes"
+      ]
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-m4a",
+    "convert/mp3-to-ogg",
+    "formats/mp3",
+    "formats/m4a"
+  ]
+}

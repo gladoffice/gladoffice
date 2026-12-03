@@ -1,0 +1,93 @@
+{
+  "title": "Tệp ICS: iCalendar là gì, cách mở | GladOffice",
+  "description": "ICS chứa sự kiện lịch theo chuẩn iCalendar. Mở miễn phí trong trình duyệt dạng danh sách hoặc tháng, xuất sự kiện sang CSV hay Excel.",
+  "h1": "ICS",
+  "name": "iCalendar",
+  "lead": "ICS là dữ liệu lịch theo chuẩn iCalendar: một lời mời hoặc cả lịch sự kiện. Mọi chương trình lịch lớn đều đọc và ghi được.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.ics`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`text/calendar`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "IETF"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản thuần: các khối `BEGIN:` và `END:` gồm dòng `NAME:value`"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "RFC 5545 (2009), thay RFC 2445"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp ICS là gì",
+      "paragraphs": [
+        "Chương trình lịch trao đổi sự kiện bằng ICS. Lời mời họp trong email thường là đính kèm `.ics`; Google Calendar, Apple Calendar và Outlook xuất được cả lịch thành một ICS.",
+        "Tệp là văn bản. Khối `VCALENDAR` chứa `VEVENT`, mỗi sự kiện một khối, có thể chứa định nghĩa `VTIMEZONE`, việc cần làm và lời nhắc."
+      ]
+    },
+    {
+      "h2": "Sự kiện chứa gì",
+      "list": [
+        {
+          "text": "`SUMMARY`, `DESCRIPTION` và `LOCATION`: tiêu đề, ghi chú, địa điểm."
+        },
+        {
+          "text": "`DTSTART` và `DTEND` hoặc `DURATION`: thời gian bắt đầu, kết thúc, với múi giờ `TZID`, theo UTC hoặc dạng ngày cho sự kiện cả ngày."
+        },
+        {
+          "text": "`RRULE`: cách lặp, ví dụ `FREQ=WEEKLY;BYDAY=MO`, với `EXDATE` cho ngày bỏ qua và `RECURRENCE-ID` cho ngày dời."
+        },
+        {
+          "text": "Các khối `ORGANIZER`, `ATTENDEE` và `VALARM` cho lời mời, lời nhắc."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "calendar",
+      "text": "Hiển thị sự kiện theo danh sách ngày và tháng có triển khai các lần lặp, lưu CSV hoặc XLSX, mỗi sự kiện một hàng."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Chứa", "Tiêu chuẩn"],
+    "rows": [
+      {
+        "label": "ICS",
+        "cells": ["Sự kiện, việc cần làm, múi giờ", "RFC 5545"]
+      },
+      {
+        "label": "VCF",
+        "cells": ["Danh bạ", "RFC 6350 (vCard 4.0)"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Mọi bảng, không trường cố định", "RFC 4180 (mang tính thông tin)"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Vì sao sự kiện hiện giờ khác lời mời?",
+      "a": "Ứng dụng Lịch và liên hệ hiển thị theo múi giờ của bạn. Sự kiện đặt 15:00 ở London hiện 16:00 ở Paris."
+    },
+    {
+      "q": "Ứng dụng có hiển thị việc cần làm và lời nhắc không?",
+      "a": "Không. Chỉ hiển thị sự kiện. Việc cần làm, mục nhật ký và báo thức trong tệp bị bỏ qua."
+    },
+    {
+      "q": "Hỗ trợ quy tắc lặp nào?",
+      "a": "Hằng ngày, tuần, tháng, năm với khoảng lặp, số lần hoặc ngày kết thúc, các thứ, ngày trong tháng và tháng được chọn. Quy tắc lặp mỗi giờ hoặc phút chỉ hiện lần đầu."
+    }
+  ],
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
+}

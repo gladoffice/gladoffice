@@ -784,7 +784,6 @@ export const pl = {
   appFormatPaneDetail: 'Osie, szerokość przerwy, rozsunięcie',
   appGroupChartActions: 'Akcje wykresu',
   appRemoveFromSheet: 'Usuń z arkusza',
-  appGroupAiAssistant: 'Asystent AI',
   appGroupTables: 'Tabele',
   appFromSelection: 'Z zaznaczenia',
   appEditPivotTable: 'Edytuj tabelę przestawną',

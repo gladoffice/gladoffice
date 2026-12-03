@@ -248,7 +248,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       '{op:"clearCell",sheetId,address} | {op:"renameSheet",sheetId,name}. ' +
       'Field definitions for the remaining operations live in the guides — read guide <topic> before using them: ' +
       'writing(setRange/fillRange/copyRange/convertToValues/clearRange/findReplace) | formatting(formatRange/applyCellStyle/setTheme) | ' +
-      'layout(sortRange/mergeCells/unmergeCells/setRowHeight/setColWidth/setRowsHidden/setColsHidden/groupRows/groupCols/setFreeze/setPageSetup) | ' +
+      'layout(sortRange/mergeCells/unmergeCells/setRowHeight/setColWidth/autofitRowHeight/autofitColWidth/setRowsHidden/setColsHidden/groupRows/groupCols/setFreeze/setPageSetup) | ' +
       'structure(insertRows/deleteRows/insertCols/deleteCols/insertCells/deleteCells/addSheet/deleteSheet/' +
       'duplicateSheet/setSheetHidden/moveSheet/protectSheet/protectWorkbook/setAllowEditRanges/setTabColor) | ' +
       'charts(addChart/editChart/deleteVisual/addSparkline/addShape/editShape/addImage) | ' +

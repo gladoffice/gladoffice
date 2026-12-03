@@ -13,6 +13,7 @@ import {
   type ShellToEditor,
   captureFailure,
   captureFailureError,
+  newerField,
 } from '../../protocol'
 import { STALE_BUILD_EVENT, isStaleChunkError } from '../../stale-build'
 import { Tab, ai, linkedTabs, requests, workspace } from './state.svelte'
@@ -87,8 +88,11 @@ function receive(tab: Tab, data: EditorToShell): void {
     void prefetchEditor(tab.kind)
     if (tab.renamed) tab.send({ type: 'rename', name: stemOf(tab.title, tab.named) })
     tab.send({ type: 'file-menu', ...fileMenuState(tab) })
+    // a file in a git folder offers Save with note… (docs/spec/git-folder.md)
+    if (platform.gitFolder && tab.file)
+      void import('../../git-folder/shell').then((git) => git.planGitSave(tab))
     // the file is edited in another window (shell.md, Same file in several windows)
-    if (tab.openElsewhere) tab.send({ type: 'read-only', readOnly: true })
+    if (tab.openElsewhere || tab.readOnly) tab.send({ type: 'read-only', readOnly: true })
     if (workspace.active === tab.id) tab.send({ type: 'focus' })
   } else if (data.type === 'capture-progress') {
     if (requests.get(data.requestId)?.tabId === tab.id) armCaptureTimeout(data.requestId)
@@ -153,6 +157,7 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.failure = isStaleChunkError(data.message) ? true : data.message
       tab.failureStack = data.stack
       tab.failureLimit = data.limit === true
+      tab.newerFormat = data.newer
       tab.mounted = false
       clearTimeout(tab.autosaveTimer)
     }
@@ -199,7 +204,12 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'save-as-first') {
     // a newer GladOffice's file opens read-only: never saved over, as an import report;
     // a tab reopened after a Save As holds the copy the user just picked
-    if (tab.file && !tab.reopenedOnSave) tab.saveAsFirst = true
+    if (tab.file && !tab.reopenedOnSave) keepNewerFile(tab)
+  } else if (data.type === 'newer-format') {
+    // a newer major opened read-only, what this version reads of it (an SVG's drawing, a 3D
+    // scene's geometry): the strip says so, and the file is never saved over
+    tab.newerFormat = data.newer
+    if (tab.file && !tab.reopenedOnSave) keepNewerFile(tab)
   } else if (data.type === 'font-report') {
     tab.fontReport = data.fonts
   } else if (data.type === 'open-library') {
@@ -211,6 +221,8 @@ function receive(tab: Tab, data: EditorToShell): void {
       void fileMenuNew(tab, data.command === 'new-from-template')
     else if (data.command === 'save' || data.command === 'save-as')
       void saveTab(tab, data.command === 'save-as', data.format ? { preselect: data.format } : {})
+    // File › Save with note… in a git folder (docs/spec/git-folder.md)
+    else if (data.command === 'save-with-note') void saveTab(tab, false, { askNote: true })
     else if (data.command === 'open') void openFiles()
     else if (data.command === 'open-folder') void openFolder()
     else if (data.command === 'palette') ui.paletteOpen = true
@@ -221,6 +233,17 @@ function receive(tab: Tab, data: EditorToShell): void {
     else if (data.command === 'version-history') openVersionHistory(tab)
     else if (data.command === 'inspect-document') openInspectDocument(tab)
   }
+}
+
+/**
+ * A newer GladOffice's file is never saved over: the tab's first Save asks where. A linked
+ * tab (an SVG picture or a 3D model of a design) also drops its link, so no Save writes what
+ * this version read of it back into the host over the newer file (shell.md, A file of a
+ * newer version; Linked tabs).
+ */
+function keepNewerFile(tab: Tab): void {
+  tab.saveAsFirst = true
+  tab.link = undefined
 }
 
 /**
@@ -267,7 +290,15 @@ function attachAgent(tab: Tab): WorkspaceAgentMount {
     send: (message) => tab.send(message),
     alive: () => !tab.closed && !tab.closing && tab.agentSessionId === sessionId,
     changed: (session) => {
-      if (tab.agentSessionId === sessionId) tab.agentSession = session
+      if (tab.agentSessionId !== sessionId) return
+      tab.agentSession = session
+      // each AI edit is its own version in a git folder (docs/spec/git-folder.md, AI edits)
+      if (platform.gitFolder)
+        void import('../../git-folder/shell').then((git) =>
+          git.watchTabAiEdits(tab, session, (edited, message) =>
+            saveTab(edited, false, { agent: true, message }),
+          ),
+        )
     },
     launch: (request) => {
       if (workspace.active !== tab.id) return dropAgentLaunch(tab, request)
@@ -312,6 +343,7 @@ export function connect(tab: Tab): void {
 function initialize(tab: Tab, port: MessagePort): void {
   stopLoading(tab)
   if (tab.failure === true) tab.failure = undefined
+  tab.newerFormat = undefined
   tab.frame!.contentWindow!.postMessage(
     {
       type: 'initialize',
@@ -353,8 +385,9 @@ export async function mountInPage(
   await tab.downloaded
   if (tab.closed || tab.closing) return
   stopLoading(tab)
-  // a new mount of this tab replaces an earlier editor's open failure
+  // a new mount of this tab replaces an earlier editor's open failure and newer-file notice
   if (typeof tab.failure === 'string') tab.failure = undefined
+  tab.newerFormat = undefined
   let handle: EditorHandle | undefined
   let disposed = false
   const previousMount = tab.agentMount,
@@ -425,7 +458,11 @@ export async function mountInPage(
       else if (message.type === 'ai') endpoint.setAi(message.available, message.pictures)
       else if (message.type === 'outside-ai') handle?.setOutsideAi?.(message.names)
       else if (message.type === 'theme') handle?.setTheme?.(theme.effective)
-      else if (message.type === 'read-only') handle?.setReadOnly?.(message.readOnly)
+      // an editor with no read-only state of its own takes no input at all (shell.md)
+      else if (message.type === 'read-only') {
+        if (handle?.setReadOnly) handle.setReadOnly(message.readOnly)
+        else container.inert = message.readOnly
+      }
       // the shell's hand-over shows no focus ring (shell.md, Focus), as in an island's frame
       else if (message.type === 'focus') focusWithoutRing(window, () => handle?.focus?.())
       // the editor prints itself; printing this page would print the shell
@@ -465,6 +502,7 @@ export async function mountInPage(
       onImportReport: (summary) => receiveMounted({ type: 'import-report', summary }),
       onFontReport: (fonts) => receiveMounted({ type: 'font-report', fonts }),
       onSaveAsFirst: () => receiveMounted({ type: 'save-as-first' }),
+      onNewerFormat: (newer) => receiveMounted({ type: 'newer-format', newer }),
       onCompositionNotes: (notes) => receiveMounted({ type: 'composition-notes', notes }),
       request: (command) => receiveMounted({ type: 'command', command }),
       // a derived or example document opens in its own tab, as from an island
@@ -503,6 +541,7 @@ export async function mountInPage(
       message: messageForError(error),
       ...(stack ? { stack } : {}),
       ...(isBrowserLimit(error) ? { limit: true } : {}),
+      ...(await newerField(error)),
     })
   }
 }

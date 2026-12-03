@@ -8,7 +8,8 @@ export default {
   navPrivacy: 'Prywatność',
   navLicenses: 'Licencje',
   navStyles: 'Style',
-  navKnowledge: 'Baza wiedzy',
+  navHelp: 'Pomoc',
+  navDocs: 'Dokumentacja',
   opensInNewTab: 'otwiera się w nowej karcie',
 
   // Not found (404.html)
@@ -63,7 +64,7 @@ export default {
   templatesText: 'Szablony GladOffice są tworzone przez współtwórców projektu z pomocą AI.',
   websiteTextHeading: 'Teksty w witrynach i prompty',
   websiteText:
-    'Teksty dostępne wyłącznie w witrynach GladOffice, czyli opisy stylów w witrynie „Style GladOffice” i artykuły w Bazie wiedzy, są udostępniane na licencji {ccBySa}. Teksty dołączane także do aplikacji lub narzędzia wiersza poleceń, takie jak poradniki dotyczące AI i pomoc w aplikacji, są udostępniane wraz z kodem na licencji Apache License 2.0.',
+    'Teksty dostępne wyłącznie w witrynach GladOffice, czyli opisy stylów w witrynie „Style” i artykuły w witrynie „Pomoc”, są udostępniane na licencji {ccBySa}. Teksty dołączone również do aplikacji lub narzędzia wiersza poleceń, takie jak poradniki dla AI i pomoc w aplikacji, podlegają wraz z kodem licencji Apache 2.0.',
   promptsText:
     'Prompty, które możesz skopiować z witryny „Style GladOffice” i z aplikacji, są przekazywane do domeny publicznej na podstawie {cc0}.',
   promptsCheck:
@@ -108,6 +109,8 @@ export default {
   builtOn3d: 'three.js (modele i sceny 3D).',
   builtOnPictures:
     'ONNX Runtime, U²-Net (usuwanie tła obrazów) oraz MI-GAN (usuwanie obiektów i skaz; model wytrenowano na zbiorze Places2, udostępnianym przez jego autorów na potrzeby badań naukowych i edukacji);',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba i pypinyin (synteza mowy offline; dane treningowe chińskich głosów Kokoro uzyskano na licencji od LongMaoData).',
   enginesText:

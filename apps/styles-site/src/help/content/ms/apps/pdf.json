@@ -1,0 +1,142 @@
+{
+  "title": "Editor PDF percuma, luar talian, tanpa muat naik | GladOffice",
+  "description": "Edit teks PDF, isi dan tandatangani borang, gabung, pisah, mampatkan, kenali teks imbasan dan tukar ke Word, Excel atau PowerPoint. Dalam pelayar.",
+  "h1": "Edit, tandatangani dan tukar PDF tanpa memuat naiknya",
+  "lead": "**Editor PDF percuma.** Ubah teks, isi dan tandatangani borang, tambah komen, gabung dan pisah fail, kenali teks imbasan dan tukar kepada Word, Excel atau PowerPoint.",
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
+  "glance": [
+    {
+      "label": "Membuat PDF daripada",
+      "text": "Fail Word (`docx`, `docm`, `doc`, `odt`, `rtf`), Excel (`xlsx`, `xlsm`, `xls`, `ods`, `csv`) dan PowerPoint (`pptx`, `pptm`, `ppsx`, `ppt`, `odp`), imej (`jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`), `html` dan `md`"
+    },
+    {
+      "label": "Pengecaman teks",
+      "text": "21 bahasa, dibaca pada peranti anda; 0.4 hingga 3 MB data bagi setiap bahasa, dimuat turun sekali"
+    },
+    {
+      "label": "Kelompok",
+      "text": "Sehingga 100 PDF, dengan jumlah 256 MB, dalam satu operasi"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Edit teks dan imej",
+      "text": "Dalam tab **Sunting**, klik pada teks sedia ada dan ubahnya di tempat yang sama. Fon PDF dikekalkan jika mengandungi huruf yang diperlukan. Tukar fon, saiz, warna, penjajaran dan huruf besar atau kecil. Tambah teks baharu dan sisipkan, ganti, putar atau terbalikkan imej. Jajarkan, edarkan, kunci dan susun tindanan objek. Apabila imej dipilih, **Pangkas imej** dan **Kelegapan imej** turut tersedia."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Komen, bandingkan dan ukur",
+      "text": "Tab **Semakan** menyediakan serlahan, garis bawah, garis batal, garis beralun, komen disemat dengan balasan, kotak teks, petak bual, bentuk, pen dan pemadam. Anda juga boleh menggunakan cop seperti Diluluskan atau Sulit, atau mencipta cop sendiri daripada imej. **Bandingkan dokumen** menunjukkan halaman yang berbeza antara dua PDF. Pilih Fail › Sejarah versi… › **Bandingkan dengan versi semasa** untuk membandingkan dengan versi terdahulu bagi PDF yang sama. **Ukur** memberikan jarak, perimeter dan luas pada skala yang anda tentukur."
+    },
+    {
+      "glyph": "signature",
+      "title": "Isi dan tandatangani",
+      "text": "Taip dalam medan borang atau di mana-mana pada halaman yang tiada medan. **Medan sebelumnya** dan **Medan seterusnya** beralih antara medan. **Tanda betul** dan **Tanda pangkah** mengecop simbol masing-masing pada halaman. **Selesai mengisi** menunjukkan medan wajib yang masih kosong. **Tandatangan** meletakkan tandatangan yang anda lukis, taip atau ambil daripada imej."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Bina borang",
+      "text": "Tambah medan teks, kotak semak, butang radio, kotak kombo dan kotak senarai, butang dan medan tandatangan. Import atau eksport data borang, atau ratakan borang yang diisi supaya tidak boleh diubah lagi. Skrip pengiraan dan pengesahihan borang berjalan hanya selepas anda menghidupkan **Jalankan skrip**, dalam persekitaran terasing dengan had masa dan memori."
+    },
+    {
+      "glyph": "combine",
+      "title": "Menggabungkan fail dan menyisipkan halaman",
+      "text": "**Gabung fail** menghasilkan PDF baharu daripada fail PDF, imej, dokumen Office, HTML dan Markdown. Seret fail mengikut susunan yang dikehendaki dan pilih julat halaman bagi setiap fail. **Sisipkan** menambah jenis fail yang sama atau halaman kosong di kedudukan pilihan anda dalam PDF yang dibuka."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Menyusun dan menghias halaman",
+      "text": "Padam, ekstrak, ganti, putar atau pangkas halaman, atau songsangkan susunannya. Bahagikan PDF kepada beberapa fail, skalakan setiap halaman kepada saiz kertas, cetak beberapa halaman bagi setiap helaian (N-up) atau potong setiap halaman mengikut grid. Tambah pengepala dan pengaki, nombor halaman, penomboran Bates, tera air atau latar belakang. Anda boleh memilih dan mengalih keluar unsur ini kemudian."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Kenali teks imbasan (OCR)",
+      "text": "Tukar › **Kenal pasti teks** membaca halaman imbasan menggunakan enjin Tesseract yang berjalan pada peranti anda. Ia menambah lapisan teks halimunan supaya perkataan boleh dicari dan disalin. Pilih daripada 21 bahasa. Pada penggunaan pertama setiap bahasa, datanya dimuat turun daripada laman GladOffice, kemudian berfungsi di luar talian. Pilihan bahasa diingati, termasuk oleh pengecaman teks dalam [apl Imej](apps/image)."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Mengalih keluar latar belakang imej",
+      "text": "Pilih imej pada tab Sunting dan pilih **Alih keluar latar belakang**. **Alih keluar dengan sekali klik** menggunakan U²-Net, model AI kecil yang berjalan pada peranti anda, untuk mengesan subjek dan menjadikan selebihnya lutsinar. **Mengikut warna** membuang warna yang anda klik. Model dan persekitaran pelaksanaannya dimuat turun sekali daripada laman GladOffice, kira-kira 5 MB (7 MB jika menggunakan kad grafik), kemudian berfungsi di luar talian."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Melindungi, memadam kandungan sensitif dan menandatangani secara digital",
+      "text": "Tetapkan atau buang kata laluan, buang teks atau kawasan sensitif secara kekal dan kosongkan metadata tersembunyi sebelum berkongsi fail. Tandatangani atau perakui dengan ID digital daripada fail `.p12` atau cipta ID baharu. Anda juga boleh mengesahkan tandatangan yang sudah ada dalam fail."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Pemampatan dan pemprosesan kelompok",
+      "text": "**Mampat** mengurangkan resolusi imej kepada 300, 150 atau 96 dpi serta boleh membuang metadata atau meratakan borang. **Kelompok** boleh memutar, menambah tera air atau penomboran Bates, meratakan atau memampatkan banyak PDF sekali gus. Anda mendapat ZIP berserta laporan; fail asal tidak berubah."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Penanda buku dan bacaan",
+      "text": "Sunting penanda buku, pautan dan lampiran. PDF tanpa penanda buku mendapat senarai **Tajuk** yang dikenal pasti daripada saiz teks. Klik tajuk untuk beralih ke sana tanpa mengubah fail. Cari dalam seluruh fail, baca dua halaman bersebelahan atau hidupkan paparan malam."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Menukar dan mengekstrak",
+      "text": "Tab **Tukar** menyimpan PDF sebagai Word, Excel, PowerPoint, imej atau teks biasa. **Ekstrak imej** menyimpan setiap imej kecuali ikon amat kecil dan pendua. **Ekstrak teks** menyalin atau menyimpan semua perkataan. Dengan alat Pilih, klik kanan pada imej untuk menyalin atau menyimpannya secara berasingan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Membuka fail PDF",
+      "paragraphs": [
+        "PDF yang dilindungi kata laluan dibuka selepas kata laluan dimasukkan dan mengekalkannya apabila disimpan. Jika tiada satu pun daripada lima halaman pertama mempunyai teks tetapi terdapat imej, bar memaklumkan bahawa PDF itu nampaknya diimbas dan menawarkan **Kenal pasti teks**.",
+        "Apabila anda mula menyunting teks bahasa Cina, Jepun atau Korea, fon yang sepadan dimuat turun daripada laman fon GladOffice. Jika muat turun gagal, teks asal dikekalkan."
+      ]
+    },
+    {
+      "h2": "Menyimpan dan mengeksport",
+      "paragraphs": [
+        "**Ke Word** dan **Ke PowerPoint** menjalankan pengecaman teks terlebih dahulu pada salinan sementara setiap halaman tanpa teks, dalam bahasa antara muka dan bahasa Inggeris pada 300 dpi. Perkataan yang dicam menggantikan imej halaman itu dalam fail baharu; PDF anda tidak berubah. **Ke Excel** mengekalkan halaman imbasan seperti asal.",
+        "Penukar tidak boleh membaca fon yang dipasang pada peranti anda, jadi fail baharu merujuk fon Windows dan Mac yang lazim. Baris mungkin beralih ke baris baharu di tempat yang berbeza."
+      ]
+    },
+    {
+      "h2": "Dengan apl lain",
+      "paragraphs": [
+        "**Gabung fail** dan **Sisipkan** menukar fail Word, Excel dan PowerPoint kepada halaman melalui apl GladOffice masing-masing di latar belakang. Hasilnya sama seperti Eksport PDF dalam apl berkenaan.",
+        "Semasa menyunting, klik kanan pada imej dan pilih **Sunting imej** untuk menyuntingnya dalam [apl Imej](apps/image) di hadapan halaman. **Gunakan** mengembalikan imej dalam satu langkah yang boleh dibuat asal. **Sunting imej dalam tab baharu** membukanya dalam tab Imej tersendiri. Simpan di situ untuk mengemas kini imej dalam PDF."
+      ]
+    },
+    {
+      "h2": "Had",
+      "list": [
+        {
+          "text": "Borang XFA tidak disokong. Apl memberi amaran semasa membukanya dan sekali lagi sebelum penyimpanan yang mungkin menyebabkan kehilangan data borang."
+        },
+        {
+          "text": "Ketepatan pengecaman teks bergantung pada mutu imbasan dan bahasa yang dipilih. Ia tidak memulihkan fon atau tataletak asal. Perkataan yang pengecamannya kurang meyakinkan tidak disertakan."
+        },
+        {
+          "text": "Cop terbina dalam dilukis dalam bahasa Inggeris pada halaman tanpa mengira bahasa antara muka, kerana fon PDF piawai yang digunakan hanya mempunyai huruf Latin."
+        },
+        {
+          "text": "Fail HTML yang melebihi 5 MB tidak boleh ditukar kepada PDF."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah ia mengedit PDF imbasan?",
+      "a": "Imbasan ialah imej halaman, jadi pada mulanya tiada teks untuk disunting. Jalankan **Kenal pasti teks** untuk menambah lapisan teks yang boleh dicari dan disalin. Untuk mendapatkan teks yang boleh disunting, tukarkan imbasan kepada Word atau PowerPoint. Penukar akan mengecam perkataan secara automatik."
+    },
+    {
+      "q": "Bahasa apakah yang boleh dibaca oleh pengecaman teks?",
+      "a": "Kesemua 21 bahasa antara muka, termasuk Inggeris, Cina (Ringkas dan Tradisional), Jepun, Korea, Arab, Ibrani, Hindi, Thai dan Rusia. Kenal pasti teks membaca satu bahasa pada satu masa. Jika bahasa imbasan berbeza daripada bahasa antara muka, jalankan Kenal pasti teks dalam bahasa imbasan sebelum menukarnya kepada Word atau PowerPoint."
+    },
+    {
+      "q": "Adakah pemadaman kandungan selamat?",
+      "a": "Ya. Pemadaman kandungan membuang teks dan imej di bawah kotak hitam daripada fail itu sendiri, bukan sekadar menutupinya. Anda boleh menyemak dengan mencari perkataan yang dibuang dalam PDF tersimpan."
+    },
+    {
+      "q": "Adakah tandatangan daripada Tandatangan ialah tandatangan digital?",
+      "a": "Tidak. **Tandatangan** meletakkan imej tandatangan anda. Untuk tandatangan digital yang membolehkan pembaca menyemak sama ada dokumen telah berubah, gunakan Lindungi › **Tandatangan** dengan ID digital."
+    }
+  ],
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
+}

@@ -27,14 +27,19 @@ export function openSvgText(
   editor: Editor,
   text: string,
   fileName: string,
-  context: Pick<EditorContext, 'onSaveAsFirst' | 'onImportReport'>,
+  context: Pick<EditorContext, 'onSaveAsFirst' | 'onImportReport' | 'onNewerFormat'>,
 ): void {
   const opened = readSvgFile(text, fileName)
   editor.document.replaceProject(opened.project, true)
   resetView(editor, opened.fromMetadata ? defaultModeForProject(opened.project) : 'design')
+  // a newer GladOffice's drawing is never saved over (svg-editor.md, Model version)
   if (opened.newer) {
     context.onSaveAsFirst?.()
     context.onImportReport?.({ compat: [], items: [], newer: opened.newer })
+  }
+  if (opened.newerFormat) {
+    context.onSaveAsFirst?.()
+    context.onNewerFormat?.(opened.newerFormat)
   }
   editor.showToasts(opened.warnings)
   if (!opened.markupDiffers) return

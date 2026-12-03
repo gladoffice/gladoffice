@@ -1,0 +1,20 @@
+{
+  "869691e28981532a": "Điền, đặt lại và chuyển trường biểu mẫu thành nội dung tĩnh",
+  "a3566d35a11f2c00": "Xoay, xóa và đổi thứ tự trang (pages)",
+  "5cd8b237e88a0914": "Chèn trang từ PDF khác (ghép tệp), trích xuất trang và tách thành nhiều tệp",
+  "09936067cbf5d741": "Điền một trường biểu mẫu (form) hiện có và cho phép sửa, dùng số trang đếm từ một, chỉ số chú giải fieldIndex đếm từ không và tên chính xác. Chạy các tập lệnh và kiểm tra thông thường của biểu mẫu; không bao giờ ký tài liệu.",
+  "b6b0992ea95cc688": "Xóa nội dung mọi trường biểu mẫu (form), làm trống văn bản và bỏ dấu tích, như lệnh Đặt lại biểu mẫu.",
+  "0a017d1afb5af8ce": "Làm phẳng biểu mẫu như lệnh Làm phẳng: các trường và mọi chú giải khác trở thành nội dung cố định trên trang, không thể chỉnh sửa riêng được nữa.",
+  "2dc9ea01eae5ab6c": "Xoay các trang (pages) nêu rõ, đếm từ một, theo số phần tư vòng khác không. Số dương xoay theo chiều kim đồng hồ, số âm xoay ngược lại.",
+  "2f66f82c4bbe98a4": "Xóa các trang (pages) chỉ định theo số đếm từ một, giữ lại ít nhất một trang trong tài liệu.",
+  "793430243e0dbb04": "Sắp xếp lại toàn bộ trang bằng một hoán vị đầy đủ của các số trang đếm từ một.",
+  "86d743d912db4a9a": "Chèn các trang (pages) từ tệp PDF khác vào PDF này, như lệnh Chèn trang (pages) từ tệp (file). after = 0 chèn trước trang 1; after bằng số trang sẽ nối vào cuối (gộp tệp). pages chọn các trang (pages) đếm từ một của PDF nguồn, theo thứ tự đã cho; bỏ qua thì dùng tất cả các trang (pages).",
+  "5abc3540689e4052": "Sao chép các trang liệt kê (pages) theo thứ tự đã cho vào một tệp PDF mới, ghi dưới tên <name>-pages.pdf cạnh tệp đầu ra. Bản PDF gốc không đổi; khi được yêu cầu di chuyển trang, xóa các trang (pages) riêng.",
+  "e3b17e326b024a3c": "Tách PDF thành các tệp mới (tối đa 20), đặt tên <name>-<first>-<last>.pdf cạnh tệp đầu ra. Tách mỗi (every) N trang hoặc chỉ định các khoảng trang (ranges) đếm từ một. Tệp PDF gốc không đổi.",
+  "07a5a5a78069e4d5": "xoay, xóa, sắp xếp lại, dùng number và chèn hình mờ cho pages",
+  "c7c665413ae846f8": "hình mờ trên trang",
+  "1f2d131dc1e74e72": "Bỏ qua `pages` để áp dụng number cho mọi trang. Trang đầu tiên được chọn nhận số `start`, mặc định là 1. Vị trí được tính theo từng trang như khi hiển thị.",
+  "9b1cc160a525949b": "Bỏ qua `pages` để đóng dấu trên tất cả pages. Hình mờ nằm trong phần hiển thị của mỗi trang. Nếu không thể kết xuất văn bản, thao tác báo các ký tự không được hỗ trợ.",
+  "3d65b6d59f9334db": "Sao chép các pages được liệt kê theo thứ tự đã cho. Với lô chỉ trích xuất, `--out out/last.pdf` cung cấp thư mục và tên cơ sở. Tệp thực tế là `out/last-pages.pdf`; đọc đường dẫn tại `detail.outputs[0].path`.",
+  "b0aacedb36e00745": "Thêm hình mờ dạng văn bản vào các pages được chỉ định rõ bằng số trang bắt đầu từ một."
+}

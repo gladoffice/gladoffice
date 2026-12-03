@@ -38,6 +38,11 @@ export interface FileMenuOffer {
    */
   versionHistory?: string
   /**
+   * File › Save with note… in the interface language, after Save As…, for a document in a git
+   * folder (docs/spec/git-folder.md, Save with note); the shell's word, as Version history…
+   */
+  saveWithNote?: string
+  /**
    * File › Open folder… in the interface language, directly under Open…: the desktop app only
    * (docs/spec/shell.md, New and Open with; gladdoc.md, Folder form)
    */

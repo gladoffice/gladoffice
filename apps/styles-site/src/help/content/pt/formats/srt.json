@@ -1,0 +1,103 @@
+{
+  "title": "Arquivo SRT: o que é uma legenda e como editar | GladOffice",
+  "description": "Um .srt contém legendas numeradas com tempos de início e fim. Edite texto e tempos no navegador e converta SRT em WebVTT para a web.",
+  "h1": "SRT",
+  "name": "Legendas SubRip",
+  "lead": "SRT é o formato de legendas mais usado. Cada bloco tem número, tempo de início e fim e uma ou mais linhas de texto.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.srt`"
+    },
+    {
+      "label": "Criado por",
+      "value": "SubRip, programa Windows que lia legendas de vídeos"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Blocos de legenda em texto simples"
+    },
+    {
+      "label": "Padrão",
+      "value": "Nenhum formal; uma convenção amplamente compartilhada"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo SRT",
+      "paragraphs": [
+        "Os blocos são separados por uma linha vazia. A primeira linha é o número, a segunda contém tempos como `00:01:02,500 --> 00:01:05,000` (horas, minutos, segundos e milissegundos após a vírgula), seguida do texto. Muitos players também leem `<i>`, `<b>` e `<u>` para itálico, negrito e sublinhado.",
+        "Players, editores e sites de vídeo leem SRT, e sites de download de legendas oferecem esse formato. Vídeo HTML na web exige WebVTT, então SRT costuma ser convertido para uso em sites."
+      ]
+    },
+    {
+      "h2": "O que Código e texto faz com SRT",
+      "list": [
+        {
+          "text": "Abre como texto simples para corrigir erros, mudar tempos ou dividir linhas. Localizar e substituir com expressões regulares ajuda com muitos blocos de uma vez."
+        },
+        {
+          "text": "Lê UTF-8, UTF-16 e codificações antigas como GBK, Big5 ou Windows-1252, comuns em legendas antigas, e salva como UTF-8 por padrão."
+        },
+        {
+          "text": "Arquivo › Salvar Como… › Legendas WebVTT (.vtt) converte o arquivo. Os tempos recebem `.` antes dos milissegundos, os números dos blocos são removidos e `<i>`, `<b>` e `<u>` são mantidos; outras tags como `<font>` são descartadas."
+        }
+      ]
+    },
+    {
+      "h2": "Legendas no editor de vídeo",
+      "paragraphs": [
+        "No editor de [Vídeo](apps/movie), Importar legendas… no menu da linha Legendas carrega um arquivo `.srt` como legendas do vídeo. Soltar o arquivo sobre o vídeo faz o mesmo. São importados os tempos, o texto e as quebras de linha, mas não as tags ou os códigos de posição. Exportar legendas (.srt) no mesmo menu volta a gravar as legendas."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Não há linha do tempo nem prévia de vídeo: você edita tempos como texto."
+        },
+        {
+          "text": "O player do [aplicativo Vídeo](apps/video) não carrega arquivos de legendas que estejam ao lado do vídeo."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Abre e salva como texto e converte em WebVTT por Arquivo › Salvar Como…."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Formato de tempo", "Estilos", "Usado por"],
+    "rows": [
+      {
+        "label": "SRT",
+        "cells": [
+          "`00:01:02,500`",
+          "Tags básicas em muitos players",
+          "Players, editores, sites de legendas"
+        ]
+      },
+      {
+        "label": "WebVTT",
+        "cells": [
+          "`00:01:02.500`",
+          "Ajustes de blocos, classes, CSS",
+          "Vídeo HTML em navegadores, streaming"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Por que minhas legendas mostram caracteres estranhos?",
+      "a": "O arquivo provavelmente foi salvo em uma codificação regional antiga. Clique na codificação na barra de status, escolha Reabrir com codificação, selecione a correta e salve; o arquivo é gravado como UTF-8."
+    },
+    {
+      "q": "Posso deslocar todos os tempos das legendas de uma vez?",
+      "a": "Não há comando para deslocar ou esticar os tempos. Você pode alterá-los um a um ou com Localizar e substituir."
+    }
+  ],
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+}

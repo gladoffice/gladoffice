@@ -8,7 +8,8 @@ export default {
   navPrivacy: 'Privasi',
   navLicenses: 'Lisensi',
   navStyles: 'Gaya',
-  navKnowledge: 'Panduan',
+  navHelp: 'Bantuan',
+  navDocs: 'Dokumentasi pengembang',
   opensInNewTab: 'terbuka di tab baru',
 
   // Not found (404.html)
@@ -64,7 +65,7 @@ export default {
   templatesText: 'Template GladOffice dibuat oleh para kontributornya dengan bantuan AI.',
   websiteTextHeading: 'Teks situs web dan prompt',
   websiteText:
-    'Teks yang hanya tersedia di situs web GladOffice, yakni deskripsi gaya di situs Gaya dan artikel di situs Panduan, dilisensikan berdasarkan {ccBySa}. Teks yang juga disertakan dalam aplikasi atau alat baris perintah, seperti panduan AI dan bantuan dalam aplikasi, dilisensikan bersama kode berdasarkan Apache License 2.0.',
+    'Teks yang hanya dimuat di situs web GladOffice, yaitu deskripsi gaya di situs Gaya dan artikel di situs Bantuan, menggunakan lisensi {ccBySa}. Teks yang juga disertakan dalam aplikasi atau alat baris perintah, seperti panduan AI dan bantuan dalam aplikasi, menggunakan Lisensi Apache 2.0, sama dengan kodenya.',
   promptsText:
     'Prompt yang dapat Anda salin dari situs Gaya dan aplikasi didedikasikan ke domain publik berdasarkan {cc0}.',
   promptsCheck:
@@ -109,6 +110,8 @@ export default {
   builtOn3d: 'three.js (model dan adegan 3D).',
   builtOnPictures:
     'ONNX Runtime, U²-Net (untuk menghapus latar belakang gambar), dan MI-GAN (untuk menghapus objek dan noda; MI-GAN dilatih dengan set data Places2 yang disediakan oleh pembuatnya untuk penelitian akademis dan pendidikan);',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba, dan pypinyin (teks ke suara luring; data pelatihan suara Mandarin Kokoro dilisensikan dari LongMaoData).',
   enginesText:

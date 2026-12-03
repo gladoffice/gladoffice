@@ -1,0 +1,88 @@
+{
+  "title": "Visualizzatore DXF: salva in SVG, PNG o PDF | GladOffice",
+  "description": "Visualizza disegni CAD DXF nel browser: ingrandisci, sposta e nascondi livelli, poi salva in SVG, PNG o PDF vettoriale. Sola lettura, senza installazioni.",
+  "h1": "Visualizza disegni DXF e salvali in SVG, PNG o PDF",
+  "lead": "Apri un disegno `.dxf` da un programma CAD, ingrandiscilo e spostati al suo interno, attiva o disattiva i livelli e salva ciò che vedi in SVG, PNG o PDF di una pagina.",
+  "fan": ["png", "dxf", "svg", "pdf"],
+  "glance": [
+    {
+      "label": "Legge",
+      "text": "DXF ASCII e binari, da R12 a 2018"
+    },
+    {
+      "label": "Nuovo documento",
+      "text": "Nessuno. L'app Disegno CAD apre un file; il suo collegamento ti chiede di sceglierne uno"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "move",
+      "title": "Zoom e spostamento",
+      "text": "La rotellina e il gesto con due dita ingrandiscono attorno al puntatore, il trascinamento sposta la vista e **Adatta** o il tasto `0` mostrano di nuovo l'intero disegno."
+    },
+    {
+      "glyph": "layers",
+      "title": "Attiva e disattiva livelli",
+      "text": "**Livelli** elenca ogni livello con una casella di controllo. I livelli congelati o disattivati nel file sono inizialmente deselezionati."
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Sfondo scuro o chiaro",
+      "text": "Il disegno si apre su sfondo scuro, come nei programmi CAD, e un pulsante passa al bianco. Il colore 7 e quelli simili allo sfondo vengono disegnati nella tonalità opposta per restare visibili."
+    },
+    {
+      "glyph": "palette",
+      "title": "I colori del disegno",
+      "text": "I colori provengono da ciascuna entità, dal suo livello o blocco, dall'indice colori AutoCAD o da colori reali."
+    },
+    {
+      "glyph": "drafting-compass",
+      "title": "Linee, curve, testo e blocchi",
+      "text": "Vengono disegnati linee, polilinee, archi, cerchi, ellissi, spline, riempimenti e tratteggi, testo, quote, direttrici e blocchi annidati."
+    },
+    {
+      "glyph": "languages",
+      "title": "Testo in vecchie tabelle codici",
+      "text": "Il testo salvato in una vecchia tabella codici, indicata nell'intestazione del file, viene letto con quella tabella anziché trasformarsi in caratteri strani."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Salva in SVG, PNG o PDF",
+      "text": "Salva con nome scrive i livelli visibili sullo sfondo scelto, con i colori reali delle linee. Il PDF è una pagina vettoriale A3. Il PNG misura 4096 px sul lato più lungo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Limiti",
+      "list": [
+        {
+          "text": "Solo spazio modello; i layout dello spazio carta non vengono mostrati."
+        },
+        {
+          "text": "Solidi 3D, mesh, immagini, finestre e oggetti proxy vengono ignorati."
+        },
+        {
+          "text": "Tutte le linee sono disegnate con spessore minimo uniforme; spessori e motivi dei tipi di linea non vengono disegnati."
+        },
+        {
+          "text": "Nessuna misurazione, selezione o modifica."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso aprire un file DWG?",
+      "a": "No. DWG è un formato chiuso, quindi i file `.dwg` non vengono aperti. Prima salva il disegno in DXF nel tuo programma CAD."
+    },
+    {
+      "q": "Perché manca del testo nel PDF?",
+      "a": "Il PDF scrive il testo in Helvetica, che copre solo i caratteri dell'Europa occidentale. Gli altri vengono omessi dal PDF e un avviso lo segnala. Salva in SVG o PNG per conservarli."
+    },
+    {
+      "q": "Perché il disegno risulta troppo grande da visualizzare?",
+      "a": "Un file oltre 64 MB, o con più di 2,000,000 entità dopo l'espansione dei blocchi, non viene disegnato. Elimina i blocchi inutilizzati nel programma CAD o salva solo parte del disegno."
+    }
+  ],
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
+}

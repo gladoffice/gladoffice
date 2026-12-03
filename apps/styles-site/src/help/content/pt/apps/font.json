@@ -1,0 +1,98 @@
+{
+  "title": "Visualizador de fontes TTF, OTF, WOFF e WOFF2 grátis | GladOffice",
+  "description": "Examine fontes TTF, OTF, WOFF e WOFF2 no navegador: nome, licença, glifos e eixos variáveis. Converta em WOFF2 ou TTF. Sem envio nem conta.",
+  "h1": "Veja fontes e converta-as em WOFF2 ou TTF",
+  "lead": "Abra uma fonte TrueType, OpenType, WOFF ou WOFF2 para ler seus nomes e licença, testá-la em sete tamanhos e ver todos os caracteres. Salve-a como WOFF2 para a web ou como fonte de desktop.",
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
+  "glance": [
+    {
+      "label": "Edita a fonte",
+      "text": "Não. O app Fonte é um visualizador."
+    },
+    {
+      "label": "Coleções de fontes (`.ttc`, `.otc`)",
+      "text": "Abre a primeira fonte do arquivo, que é a que Salvar como grava; as demais não podem ser selecionadas."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "info",
+      "title": "Informações da fonte",
+      "text": "A visão Informações mostra família, estilo, versão, designer, número de glifos, unidades por em e sistemas de escrita abrangidos pela fonte."
+    },
+    {
+      "glyph": "scale",
+      "title": "Texto da licença",
+      "text": "Informações mostra a descrição da licença contida na tabela de nomes da fonte, para que você confira como pode usá-la antes de colocá-la em um site."
+    },
+    {
+      "glyph": "type",
+      "title": "Amostra em sete tamanhos",
+      "text": "A visão Amostra desenha uma linha editável em 12, 18, 24, 36, 48, 72 e 96 px, usando a própria fonte."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Eixos variáveis",
+      "text": "Para fontes variáveis, Informações lista cada eixo com seu intervalo e valor padrão, e a visão Amostra tem um controle deslizante por eixo, como peso ou largura."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Todos os caracteres",
+      "text": "A visão Glifos mostra cada caractere mapeado pela fonte, agrupado por bloco Unicode. Passe o ponteiro sobre um caractere para ver seu ponto de código."
+    },
+    {
+      "glyph": "copy",
+      "title": "Copie um caractere",
+      "text": "Clique em um caractere da grade para copiá-lo, por exemplo um símbolo ou uma letra que você não consegue digitar."
+    },
+    {
+      "glyph": "gauge",
+      "title": "Fontes grandes continuam rápidas",
+      "text": "Só as linhas visíveis da grade são desenhadas, para que uma fonte chinesa ou japonesa com dezenas de milhares de caracteres role suavemente."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Salve como WOFF2",
+      "text": "Arquivo › Salvar Como… › Fonte da Web (.woff2) grava uma fonte web compactada com o gravador WOFF2 e o compressor Brotli do próprio GladOffice."
+    },
+    {
+      "glyph": "download",
+      "title": "Salve como TTF ou OTF",
+      "text": "Uma fonte web WOFF ou WOFF2 é desempacotada de volta à fonte de desktop que contém: TTF para contornos TrueType, OTF para contornos CFF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Os recursos OpenType da fonte (como ligaturas ou versaletes) e seus pares de kerning não são listados. O app lê apenas as tabelas `name`, `head`, `maxp`, `cmap` e `fvar`."
+        },
+        {
+          "text": "Informações mostra a descrição da licença, não o endereço web da licença que a fonte também pode conter."
+        },
+        {
+          "text": "Um arquivo WOFF2 que usa a transformação opcional `hmtx` não pode ser aberto. A maioria dos arquivos WOFF2 não a usa."
+        },
+        {
+          "text": "Você não pode alterar glifos, nomes ou métricas. Salvar Como converte o arquivo como ele está."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso instalar uma fonte com o GladOffice?",
+      "a": "Não. O app Fonte exibe e converte fontes, mas não as instala. Para instalar uma fonte, abra-a com a ferramenta de fontes do seu sistema operacional."
+    },
+    {
+      "q": "Por que meu WOFF2 é maior que um de um serviço de fontes?",
+      "a": "O compressor Brotli do GladOffice não usa modelagem de contexto nem dicionário integrado, e o gravador WOFF2 armazena as tabelas de contornos sem a transformação de glifos WOFF2. O arquivo é válido e todos os navegadores o leem, mas ele é menos compactado que arquivos feitos com o codificador do Google."
+    },
+    {
+      "q": "Posso converter OTF em TTF?",
+      "a": "Não. O app Fonte não converte contornos CFF em contornos TrueType."
+    }
+  ],
+  "related": ["apps/design", "apps/site", "apps/text"]
+}

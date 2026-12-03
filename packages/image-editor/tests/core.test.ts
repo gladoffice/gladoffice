@@ -26,9 +26,33 @@ function solid(w: number, h: number, rgba: number[]): Pixels {
   for (let i = 0; i < w * h; i++) p.data.set(rgba, i * 4)
   return p
 }
-const at = (p: Pixels, x: number, y: number) => [...p.data.subarray((y * p.width + x) * 4, (y * p.width + x) * 4 + 4)]
+const at = (p: Pixels, x: number, y: number) => [
+  ...p.data.subarray((y * p.width + x) * 4, (y * p.width + x) * 4 + 4),
+]
 
 describe('history', () => {
+  it('a step taken after undoing back from the saved one is a change, the same number of steps or not', () => {
+    const doc = new PictureDoc(4, 4, solid(4, 4, [255, 255, 255, 255]))
+    doc.addLayer(blank(4, 4), 'A')
+    doc.markSaved()
+    expect(doc.dirty).toBe(false)
+    doc.undo()
+    expect(doc.dirty).toBe(true)
+    doc.redo()
+    expect(doc.dirty).toBe(false)
+    doc.undo()
+    doc.addLayer(blank(4, 4), 'B')
+    expect(doc.dirty).toBe(true)
+  })
+
+  it('marked saved at the point its picture was read: a step after it stays a change', () => {
+    const doc = new PictureDoc(4, 4, solid(4, 4, [255, 255, 255, 255]))
+    const point = doc.savePoint()
+    doc.addLayer(blank(4, 4), 'A')
+    doc.markSaved(point)
+    expect(doc.dirty).toBe(true)
+  })
+
   it('undo and redo restore only the tiles a stroke touched', () => {
     const doc = new PictureDoc(256, 256, solid(256, 256, [255, 255, 255, 255]))
     const edit = doc.begin('brush')
@@ -104,14 +128,20 @@ describe('layers', () => {
     for (let i = 0; i < wide.data.length; i += 4) wide.data.set([255, 0, 0, 255], i)
     const small = fitToEditor(wide)
     expect([small.width, small.height]).toEqual([4096, 8])
-    for (const x of [0, 2048, 4095]) expect([...small.data.subarray((4 * 4096 + x) * 4, (4 * 4096 + x) * 4 + 4)], `x ${x}`).toEqual([255, 0, 0, 255])
+    for (const x of [0, 2048, 4095])
+      expect(
+        [...small.data.subarray((4 * 4096 + x) * 4, (4 * 4096 + x) * 4 + 4)],
+        `x ${x}`,
+      ).toEqual([255, 0, 0, 255])
     // a picture that fits is the same object
     const fits = blank(4096, 30)
     expect(fitToEditor(fits)).toBe(fits)
     // layers and masks together
     const fitted = fitLayersToEditor(5000, 10, [{ pixels: wide, mask: { pixels: wide } }])
     expect([fitted.width, fitted.height]).toEqual([4096, 8])
-    expect([fitted.layers[0]!.pixels.width, fitted.layers[0]!.mask!.pixels.height]).toEqual([4096, 8])
+    expect([fitted.layers[0]!.pixels.width, fitted.layers[0]!.mask!.pixels.height]).toEqual([
+      4096, 8,
+    ])
   })
 
   it('merge down keeps the look', () => {
@@ -172,7 +202,8 @@ describe('paint', () => {
 
   it('smudge carries colour along the stroke', () => {
     const p = solid(40, 10, [255, 255, 255, 255])
-    for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) p.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
+    for (let y = 0; y < 10; y++)
+      for (let x = 0; x < 10; x++) p.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
     const doc = new PictureDoc(40, 10, p)
     const e = doc.begin('brush')
     const stroke = new Stroke(doc.layer.pixels, e, {
@@ -316,17 +347,20 @@ describe('patch', () => {
     const h = 48
     const p = blank(w, h)
     for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) p.data.set(x % 8 < 4 ? [0, 0, 0, 255] : [255, 255, 255, 255], (y * w + x) * 4)
+      for (let x = 0; x < w; x++)
+        p.data.set(x % 8 < 4 ? [0, 0, 0, 255] : [255, 255, 255, 255], (y * w + x) * 4)
     const want = new Uint8ClampedArray(p.data)
     const hole = new Uint8Array(w * h)
-    for (let y = 18; y < 30; y++) for (let x = 18; x < 30; x++) {
-      hole[y * w + x] = 1
-      p.data.set([128, 0, 128, 255], (y * w + x) * 4)
-    }
+    for (let y = 18; y < 30; y++)
+      for (let x = 18; x < 30; x++) {
+        hole[y * w + x] = 1
+        p.data.set([128, 0, 128, 255], (y * w + x) * 4)
+      }
     inpaint(p, hole)
     let err = 0
     for (let y = 18; y < 30; y++)
-      for (let x = 18; x < 30; x++) err += Math.abs(p.data[(y * w + x) * 4 + 1]! - want[(y * w + x) * 4 + 1]!)
+      for (let x = 18; x < 30; x++)
+        err += Math.abs(p.data[(y * w + x) * 4 + 1]! - want[(y * w + x) * 4 + 1]!)
     expect(err / 144).toBeLessThan(40)
     expect(at(p, 20, 20)[3]).toBe(255)
     expect(patchRegion(hole, w, h)).toEqual([0, 0, 48, 48])
@@ -352,7 +386,8 @@ describe('patch', () => {
     const stripe = (x: number) => (x % 8 < 4 ? [0, 0, 0, 255] : [255, 255, 255, 255])
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) p.data.set(stripe(x), (y * w + x) * 4)
     const mask = rectMask(w, h, 18, 18, 30, 30)
-    for (let y = 18; y < 30; y++) for (let x = 18; x < 30; x++) p.data.set([128, 0, 128, 255], (y * w + x) * 4)
+    for (let y = 18; y < 30; y++)
+      for (let x = 18; x < 30; x++) p.data.set([128, 0, 128, 255], (y * w + x) * 4)
     // a soft edge: half the pixel just outside the box
     for (let y = 18; y < 30; y++) mask[y * w + 30] = 128
     const before = at(p, 30, 20)
@@ -369,7 +404,9 @@ describe('patch', () => {
     expect(at(p, 31, 20)).toEqual(stripe(31))
     // the half-selected pixel moves at most halfway
     expect(Math.abs(at(p, 30, 20)[1]! - before[1]!)).toBeLessThanOrEqual(128)
-    expect(await fillSelection(p, new Uint8Array(w * h), async (picture) => picture.data)).toBe(false)
+    expect(await fillSelection(p, new Uint8Array(w * h), async (picture) => picture.data)).toBe(
+      false,
+    )
   })
 
   it('patch moves the source texture into the selection and blends the edge', () => {
@@ -384,7 +421,8 @@ describe('patch', () => {
         const v = clean(x, y)
         p.data.set([v, v, v, 255], (y * w + x) * 4)
       }
-    for (let y = 26; y < 38; y++) for (let x = 26; x < 38; x++) p.data.set([255, 0, 0, 255], (y * w + x) * 4)
+    for (let y = 26; y < 38; y++)
+      for (let x = 26; x < 38; x++) p.data.set([255, 0, 0, 255], (y * w + x) * 4)
     const mask = rectMask(w, h, 22, 22, 42, 42)
     const box = patchFrom(p, mask, 0, 20)
     expect(box).toEqual([22, 22, 42, 42])

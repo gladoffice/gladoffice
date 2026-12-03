@@ -1,0 +1,65 @@
+{
+  "title": "Archivo INI: qué es y cómo editar sus ajustes | GladOffice",
+  "description": "Un .ini guarda ajustes en secciones y líneas clave=valor. Ábrelo y edítalo con seguridad en tu navegador, en UTF-8, UTF-16 o codificaciones antiguas de Windows.",
+  "h1": "INI",
+  "name": "Archivo de inicialización",
+  "lead": "INI guarda ajustes como texto: secciones entre corchetes, seguidas de líneas `name=value`. Lo usan programas Windows y muchos juegos.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.ini`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Microsoft, para las primeras versiones de Windows"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Ajustes en texto sin formato"
+    },
+    {
+      "label": "Estándar",
+      "value": "Ninguno; cada programa lo lee a su manera"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo INI",
+      "paragraphs": [
+        "Una sección empieza con una línea como `[Display]`; las siguientes fijan valores como `width=1920`. Los comentarios suelen empezar por `;` o `#`. No hay estándar formal, así que el tratamiento de comillas, espacios y claves repetidas varía entre programas.",
+        "Programas Windows, juegos, `php.ini`, `desktop.ini` y muchas herramientas Linux guardan ajustes así. Los programas Windows suelen escribir INI en UTF-16 con marca de orden de bytes o en la codificación antigua del sistema."
+      ]
+    },
+    {
+      "h2": "Qué hace Código y texto con un INI",
+      "list": [
+        {
+          "text": "Lo abre como texto sin formato, sin colores de sintaxis, para que cambies valores y guardes."
+        },
+        {
+          "text": "Lee UTF-8, UTF-16 con o sin marca de orden de bytes y codificaciones antiguas como Windows-1252 o GBK."
+        },
+        {
+          "text": "Conserva finales de línea Windows CRLF y guarda un archivo sin cambios byte por byte."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Lo abre y guarda como texto, conservando codificación y finales de línea."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Guardar cambia la codificación de mi INI?",
+      "a": "Un UTF-16 o UTF-8 con marca de orden de bytes conserva su codificación. Un archivo con codificación antigua se guarda como UTF-8 salvo que la elijas en Guardar con codificación, importante para programas antiguos que solo lean esa codificación."
+    },
+    {
+      "q": "¿Puedo convertir INI a JSON o YAML?",
+      "a": "No. INI no tiene un estándar único, por lo que Código y texto no ofrece conversión. TOML, un formato similar pero más estricto, se convierte a JSON, YAML y XML."
+    }
+  ],
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
+}

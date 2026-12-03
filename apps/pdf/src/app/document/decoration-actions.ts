@@ -12,7 +12,7 @@ import {
 } from '@/engine/pdfium/decorations';
 import { removeDecorationGroup } from '@/engine/pdfium/decoration-groups';
 import type { PdfDocument } from '@/engine/pdfium/document';
-import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
+import { canModifyDocument } from '@/engine/pdfium/security';
 import { documentStore } from '@/app/stores/documentStore';
 import { DocumentOpCancelled, runDocumentOp, type DocumentOpGuard } from './runDocumentOp';
 
@@ -33,7 +33,7 @@ function captureDecorationAction(guard: DecorationActionGuard): () => void {
       guard.canApply?.() === false
     )
       throw new DocumentOpCancelled();
-    if (!isOwnerUnlocked(owner) && !readPermissions(owner).modify) throw new DocumentOpCancelled();
+    if (!canModifyDocument(owner)) throw new DocumentOpCancelled();
     guard.assertCurrent?.();
   };
 }

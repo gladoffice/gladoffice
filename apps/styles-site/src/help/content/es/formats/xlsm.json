@@ -1,0 +1,79 @@
+{
+  "title": "Archivo XLSM: qué es y cómo abrirlo con seguridad | GladOffice",
+  "description": "XLSM es un libro Excel con macros VBA. Abre y edita .xlsm gratis en tu navegador; las macros se conservan al guardar y nunca se ejecutan.",
+  "h1": "XLSM",
+  "name": "Libro de Excel habilitado para macros",
+  "lead": "XLSM es un libro Excel con macros VBA. Aparte de las macros, usa el mismo formato que XLSX.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.xlsm`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/vnd.ms-excel.sheet.macroEnabled.12`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Primera versión",
+      "value": "2007, con Excel 2007"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "ZIP de partes XML y un proyecto de macros binario"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo XLSM",
+      "paragraphs": [
+        "Excel 2007 dividió los libros en dos tipos. [XLSX](formats/xlsx) nunca contiene macros, por lo que se puede abrir sin ese riesgo. XLSM contiene un proyecto VBA en la parte binaria `xl/vbaProject.bin`, junto a hojas y estilos habituales.",
+        "Como las macros ejecutan código en tu ordenador, Excel abre XLSM con macros desactivadas hasta que las autorizas, y muchos sistemas de correo los bloquean."
+      ]
+    },
+    {
+      "h2": "Cómo trata GladOffice el XLSM",
+      "paragraphs": [
+        "Hoja de cálculo abre un `.xlsm` y lo guarda como `.xlsm`. Conserva exactamente el proyecto de macros para que sigan funcionando al volver a abrirlo en Excel. GladOffice nunca las ejecuta.",
+        "Archivo › Guardar como… muestra primero `.xlsm` y después `.xlsx`, que omite las macros. Siguen CSV, TSV y JSON, que solo conservan los valores de la hoja activa, y por último `.xls` y `.ods` mediante el conversor de documentos. Solo `.xlsm` y `.gladsheet` conservan las macros. Para cualquier otro tipo, el cuadro de diálogo Guardar como avisa antes de guardar: «Las macros no se guardan en este formato.»"
+      ]
+    },
+    {
+      "h2": "Plantillas XLTM",
+      "paragraphs": [
+        "Un `.xltm` es una plantilla con macros. Se abre como libro `.xlsm` nuevo y el primer Guardar pregunta dónde colocarlo."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Abre, edita y guarda `.xlsm` conservando macros sin ejecutarlas. Exporta la hoja activa a PDF, CSV o TSV y el libro como página web."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Macros", "Tipo de archivo"],
+    "rows": [
+      {
+        "label": "XLSM",
+        "cells": ["Sí, en `xl/vbaProject.bin`", "ZIP de partes XML"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Nunca", "ZIP de partes XML"]
+      },
+      {
+        "label": "XLSB",
+        "cells": ["Puede contenerlas", "ZIP de partes binarias"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["Puede contenerlas", "Archivo binario"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
+}

@@ -1,0 +1,55 @@
+{
+  "title": "SH文件：Shell脚本介绍与阅读方法 | GladOffice",
+  "description": ".sh是Linux或macOS的Shell命令脚本。在浏览器中阅读和编辑而不运行，保存时保留Unix换行符。",
+  "h1": "SH",
+  "name": "Shell脚本",
+  "lead": "`.sh`是Bash或Zsh等Unix Shell的命令列表，运行它会在电脑上执行这些命令。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.sh`"
+    },
+    {
+      "label": "运行平台",
+      "value": "Linux、macOS和其他Unix系统，Windows可通过WSL或Git Bash运行"
+    },
+    {
+      "label": "文件类型",
+      "value": "纯文本命令"
+    },
+    {
+      "label": "标准",
+      "value": "POSIX Shell(IEEE Std 1003.1)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是Shell脚本",
+      "paragraphs": [
+        "称为shebang的第一行指定运行脚本的程序，例如`/bin/bash`。后续各行是命令、变量、条件和循环，`#`开始注释。",
+        "安装说明常要求运行脚本，有时直接从网址运行。脚本能以你的权限安装软件、修改设置或删除文件，因此请先阅读再运行。"
+      ]
+    },
+    {
+      "h2": "代码与文本如何处理Shell脚本",
+      "list": [
+        {
+          "text": "以无语法着色的纯文本打开，从不运行。"
+        },
+        {
+          "text": "保留LF换行符。使用Windows CRLF保存的脚本常会出现`bad interpreter`或`\\r: command not found`错误，可通过状态栏的换行符选择器转换为LF。"
+        },
+        {
+          "text": "支持正则表达式的查找替换及转到行，帮助检查长脚本的行为。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "以纯文本打开和保存，不运行，并可转换换行符。"
+    }
+  ],
+  "related": ["formats/py", "formats/txt", "formats/ini"]
+}

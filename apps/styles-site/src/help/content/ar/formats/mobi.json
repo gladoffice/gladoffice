@@ -1,0 +1,90 @@
+{
+  "title": "ملف MOBI: ما هو وكيف تفتحه أو تحوّله | GladOffice",
+  "description": "MOBI تنسيق Kindle الأقدم للكتب الإلكترونية من Mobipocket. اقرأه في متصفحك وحوّله إلى EPUB أو AZW3 أو PDF أو Word. مجانًا دون رفع الملف.",
+  "h1": "MOBI",
+  "name": "كتاب Mobipocket إلكتروني",
+  "lead": "MOBI تنسيق الكتب الإلكترونية من Mobipocket، التي اشترتها Amazon واستخدمت تنسيقها لأجهزة Kindle الأولى. لا تزال كتب Kindle مجانية وقديمة كثيرة بصيغة MOBI.",
+  "facts": [
+    {
+      "label": "الامتداد",
+      "value": "`.mobi`"
+    },
+    {
+      "label": "نوع الوسائط",
+      "value": "`application/x-mobipocket-ebook`"
+    },
+    {
+      "label": "الجهة المطوّرة",
+      "value": "Mobipocket، اشترتها Amazon في 2005"
+    },
+    {
+      "label": "نوع الملف",
+      "value": "قاعدة بيانات Palm من سجلات نص HTML مضغوط وصور"
+    },
+    {
+      "label": "التنسيق اللاحق",
+      "value": "AZW3 ‏(KF8)، ثم KFX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "ما هو ملف MOBI",
+      "paragraphs": [
+        "ملف MOBI قاعدة بيانات Palm: سجل رأس يضم العنوان وتفاصيل أخرى، ثم نص HTML للكتاب في سجلات صغيرة مضغوطة، ثم الصور. لغة HTML فيه قديمة وبسيطة، لذا خيارات التخطيط قليلة مقارنةً بـ EPUB أو AZW3.",
+        "بنت Amazon جهاز Kindle على MOBI. تستخدم كتب Kindle اللاحقة AZW3 ‏(KF8)، وتتضمن ملفات MOBI كثيرة أنشأتها أدوات جزء MOBI قديمًا وجزء KF8 معًا."
+      ]
+    },
+    {
+      "h2": "ما يفعله GladOffice مع MOBI",
+      "list": [
+        {
+          "text": "يقرأ كتب MOBI القديمة وملفات MOBI التي تتضمن أيضًا جزء KF8، فيقرأ ذلك الجزء بدلًا من القديم."
+        },
+        {
+          "text": "يرفض الكتاب المحمي بـ DRM: يعرض ملف MOBI الذي لا يساوي نوع تشفيره 0 رسالة «هذا الكتاب محمي (DRM) ولا يمكن فتحه»."
+        },
+        {
+          "text": "يحفظ الكتاب بصيغة EPUB أو AZW3 أو PDF أو DOCX عبر ملف › حفظ باسم…. لا يكتب MOBI."
+        }
+      ]
+    },
+    {
+      "h2": "MOBI وأجهزة Kindle اليوم",
+      "paragraphs": [
+        "لا تزال أجهزة Kindle تفتح ملفات MOBI المنسوخة بالكابل. لجهاز Kindle، [حوّل MOBI إلى AZW3](convert/mobi-to-azw3)، الذي يحتفظ بمزيد من التخطيط؛ وللقارئات الأخرى، [حوّل MOBI إلى EPUB](convert/mobi-to-epub)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "يقرأه مع المحتويات والإشارات المرجعية والإبرازات والملاحظات، ويحفظه بصيغة EPUB أو AZW3 أو PDF أو DOCX."
+    }
+  ],
+  "compare": {
+    "columns": ["التنسيق", "الجهة المطوّرة", "أجهزة القراءة", "التخطيط"],
+    "rows": [
+      {
+        "label": "MOBI",
+        "cells": ["Mobipocket، ثم Amazon", "أجهزة Kindle، بالكابل", "HTML بسيط"]
+      },
+      {
+        "label": "AZW3",
+        "cells": ["Amazon", "أجهزة Kindle، بالكابل", "HTML5 ومجموعة فرعية من CSS"]
+      },
+      {
+        "label": "EPUB",
+        "cells": [
+          "IDPF، والآن W3C",
+          "معظم القارئات عدا Kindle عند النقل بالكابل",
+          "HTML وCSS مع إعادة تدفق"
+        ]
+      },
+      {
+        "label": "KFX",
+        "cells": ["Amazon", "أجهزة Kindle، من متجر Kindle", "خاص بـ Amazon؛ لا يفتحه GladOffice"]
+      }
+    ]
+  },
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
+}

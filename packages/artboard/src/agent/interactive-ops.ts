@@ -40,10 +40,10 @@ const box = {
 const name = z.string().describe('a letter or _, then letters, digits or _; unique per document')
 const INPUT_FIELDS = {
   label: z.string().max(200),
-  value: z.number().describe('the default, in the input\'s own units, any'),
-  step: z.number().positive().describe('the input\'s own units'),
-  min: z.number().describe('the input\'s own units, any'),
-  max: z.number().describe('the input\'s own units, any'),
+  value: z.number().describe("the default, in the input's own units, any"),
+  step: z.number().positive().describe("the input's own units"),
+  min: z.number().describe("the input's own units, any"),
+  max: z.number().describe("the input's own units, any"),
 }
 const RESULT_FIELDS = {
   formula: z.string().max(200).describe('e.g. price * qty'),
@@ -110,7 +110,8 @@ type Ops = {
 /** the guide lines after the element ops (`guide design elements`) */
 export const INTERACTIVE_GUIDE = `  Number inputs and results (a calculator the audience types into): input names are per document, so a result on any page may use any input; a formula takes numbers, input names, + - * / %, ( ), < <= > >= == != (1 or 0) and ${[...CALC_FUNCTIONS].map((f) => `${f}(…)`).join(', ')}. Results recalc as people type in Present and the HTML export; pictures and PPTX show the defaults. E.g. addNumberInput {name:"price", value:20}, addNumberInput {name:"qty", value:3, min:1}, addResult {formula:"price * qty", prefix:"$", fontSize:48}.`
 
-function checkName(doc: ArtboardDocument, wanted: string, self?: string): void {
+/** a number input's name: a formula word, unique in the document (form-ops.ts too) */
+export function checkName(doc: ArtboardDocument, wanted: string, self?: string): void {
   const problem = inputNameProblem(doc, wanted, self)
   if (problem === 'invalid')
     throw new OpError(`"${wanted}" is not a name: a letter or _, then letters, digits or _`)
@@ -127,7 +128,7 @@ function checkCalc(doc: ArtboardDocument, calc: TextCalc): void {
   )
 }
 
-function checkBounds(input: Pick<FormControlElement, 'value' | 'min' | 'max'>): void {
+export function checkBounds(input: Pick<FormControlElement, 'value' | 'min' | 'max'>): void {
   const { min, max } = input
   if (min !== undefined && max !== undefined && min > max)
     throw new OpError(`min ${min} is above max ${max}`)

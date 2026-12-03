@@ -1,0 +1,65 @@
+{
+  "title": "Plik MXL: skompresowany MusicXML, otwieranie | GladOffice",
+  "description": "MXL to partytura MusicXML spakowana w ZIP. Otwieraj MXL bezpłatnie w przeglądarce, odtwarzaj i zapisuj jako zwykły MusicXML, MIDI lub PDF.",
+  "h1": "MXL",
+  "name": "Skompresowany MusicXML",
+  "lead": "MXL to MusicXML w archiwum ZIP. Zawiera te same nuty co `.musicxml` w znacznie mniejszym pliku.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.mxl`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/vnd.recordare.musicxml`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Recordare, jako część MusicXML; obecnie W3C Music Notation Community Group"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Archiwum ZIP z partyturą MusicXML i wskazującym ją `META-INF/container.xml`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik MXL",
+      "paragraphs": [
+        "MusicXML jest rozwlekły: każda nuta zajmuje kilka wierszy XML, więc pełna partytura orkiestrowa może mieć wiele megabajtów. MXL pakuje XML w ZIP, zmniejszając go kilkukrotnie. MuseScore i wiele innych programów notacyjnych eksportuje `.mxl`.",
+        "W archiwum `META-INF/container.xml` wskazuje plik partytury będący zwykłym MusicXML. MXL może też zawierać inne pliki obok partytury, np. obrazy."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice go otwiera",
+      "paragraphs": [
+        "Aplikacja Muzyka i nuty sprawdza archiwum przed rozpakowaniem, więc uszkodzony lub za duży ZIP jest odrzucany zamiast zapełnić pamięć. Następnie odczytuje partyturę wskazaną przez `container.xml` i konwertuje dokładnie tak jak `.musicxml`.",
+        "Aplikacja nie zapisuje `.mxl`. Plik › Eksportuj › MusicXML… zapisuje nieskompresowany `.musicxml`, odczytywany przez każdy program obsługujący MXL."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Otwiera skompresowaną partyturę do odtwarzania i edycji oraz eksportuje jako MusicXML, MIDI, ABC, audio lub nuty PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Spis treści", "Rozmiar", "GladOffice"],
+    "rows": [
+      {
+        "label": "MXL",
+        "cells": ["MusicXML w archiwum ZIP", "Mały", "Otwiera"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["Zwykły tekst XML", "Duży", "Otwiera i eksportuje"]
+      },
+      {
+        "label": "MSCZ",
+        "cells": ["Własny format ZIP MuseScore", "Mały", "Wkrótce"]
+      }
+    ]
+  },
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
+}

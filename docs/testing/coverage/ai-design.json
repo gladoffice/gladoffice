@@ -48,10 +48,11 @@
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/video-ops.ts",
       "tests": [
-        "packages/artboard/src/agent/video-ops.test.ts › the video ops change the document through undoable operations"
+        "packages/artboard/src/agent/video-ops.test.ts › the video ops change the document through undoable operations",
+        "packages/artboard/src/agent/attachments.test.ts › addAudioClip puts an attached sound on a lane"
       ],
       "status": "covered",
-      "note": "registered only for a video document (registerVideoOps)"
+      "note": "registered only for a video document (registerVideoOps); in the app file takes an attached sound (attachment:<index>)"
     },
     {
       "id": "op.cursorPath",
@@ -103,7 +104,8 @@
       "defined": "packages/artboard/src/agent/design-ops.ts",
       "tests": [
         "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result",
-        "packages/artboard/src/agent/surface-ops.test.ts › addElement takes the caller's id and later ops of the batch use it"
+        "packages/artboard/src/agent/surface-ops.test.ts › addElement takes the caller's id and later ops of the batch use it",
+        "packages/artboard/src/agent/attachments.test.ts › an attached video becomes a video element with its length"
       ],
       "status": "covered"
     },
@@ -133,6 +135,77 @@
       "tests": [
         "packages/artboard/src/agent/interactive-ops.test.ts › addNumberInput and addResult add the two elements",
         "packages/cli/tests/design.test.ts › design apply adds a number input and a result whose stored text is its value"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addFormControl",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/form-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/form-ops.test.ts › addFormControl adds every control a website offers, as Elements does",
+        "packages/artboard/src/agent/form-ops.test.ts › addFormControl puts a control into a layout frame's flow",
+        "packages/artboard/src/agent/form-ops.test.ts › addFormControl takes its place in a laid-out page's flow and the saved design follows",
+        "packages/artboard/src/agent/form-ops.test.ts › form ops are offered on websites and apps only"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setAutoLayout",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/layout-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/layout-ops.test.ts › setAutoLayout writes direction, gap, padding, wrap and alignment at each width",
+        "packages/artboard/src/agent/layout-ops.test.ts › setAutoLayout turns auto layout on and off as the switch does",
+        "packages/artboard/src/agent/layout-ops.test.ts › each layout op is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setSizing",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/layout-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/layout-ops.test.ts › setSizing makes a child fill, hug or keep its size with grow, min and max"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setConstraints",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/layout-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/layout-ops.test.ts › setConstraints takes a child out of the flow and pins it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setBreakpoint",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/layout-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/layout-ops.test.ts › setBreakpoint hides, reorders and resizes at tablet and phone",
+        "packages/artboard/src/agent/layout-ops.test.ts › setBreakpoint writes the mobile patterns where they apply",
+        "packages/artboard/src/agent/layout-ops.test.ts › setBreakpoint reset removes a whole override or some fields"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.makePageResponsive",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/layout-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/layout-ops.test.ts › makePageResponsive converts a website page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setFormControl",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/form-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/form-ops.test.ts › setFormControl changes settings and style, one undo step",
+        "packages/artboard/src/agent/form-ops.test.ts › form ops refuse fields a control does not have, with its fields"
       ],
       "status": "covered"
     },
@@ -746,6 +819,48 @@
       "note": "the CASES row setSlideLayout of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
     },
     {
+      "id": "op.editMasters",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/master-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/master-ops.test.ts › editMasters adds a logo to the master and every slide shows it",
+        "packages/artboard/src/agent/master-ops.test.ts › editMasters changes the default title font and the slides' titles follow",
+        "packages/artboard/src/agent/master-ops.test.ts › editMasters moves a layout placeholder and the slides on it follow",
+        "packages/artboard/src/agent/master-ops.test.ts › master ops through the surface are one undo step",
+        "packages/pptx-artboard/tests/master-ops-export.test.ts › a master edited by the agent exports as real master and layout parts, not copies on each slide"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addLayout",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/master-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/master-ops.test.ts › addLayout renameLayout and removeLayout change the layouts slides can use",
+        "packages/pptx-artboard/tests/master-ops-export.test.ts › a master edited by the agent exports as real master and layout parts, not copies on each slide"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.renameLayout",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/master-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/master-ops.test.ts › addLayout renameLayout and removeLayout change the layouts slides can use"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.removeLayout",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/master-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/master-ops.test.ts › addLayout renameLayout and removeLayout change the layouts slides can use",
+        "packages/artboard/src/agent/master-ops.test.ts › removeLayout refuses a layout slides are on"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setTableCell",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/table-ops.ts",
@@ -764,6 +879,119 @@
       ],
       "status": "covered",
       "note": "the CASES row setTableStyle of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.addComment",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/comment-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › the comment ops add, reply, resolve and delete comments, and undo run restores them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.replyComment",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/comment-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › the comment ops add, reply, resolve and delete comments, and undo run restores them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.resolveComment",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/comment-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › the comment ops add, reply, resolve and delete comments, and undo run restores them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.deleteComment",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/comment-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › the comment ops add, reply, resolve and delete comments, and undo run restores them",
+        "packages/artboard/src/components/panels/CommentsPanel.test.ts › deleting a thread's first comment deletes its replies"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addQrCode",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/picture-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › addQrCode adds a re-encodable QR picture and setQrCode encodes it again"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setQrCode",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/picture-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › addQrCode adds a re-encodable QR picture and setQrCode encodes it again"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addEquation",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/picture-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › the app draws an equation before the batch, one undo step",
+        "packages/artboard/src/agent/more-ops.test.ts › an equation whose LaTeX does not parse is refused"
+      ],
+      "status": "covered",
+      "note": "jsdom draws nothing: drawEquation is a stand-in there; the drawing itself is the Equation dialog's"
+    },
+    {
+      "id": "op.setEquation",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/picture-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › the app draws an equation before the batch, one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.removeBackground",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/picture-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › removeBackground puts the image editor's cut-out into the picture, one undo step",
+        "packages/artboard/src/agent/more-ops.test.ts › equations and the cut-out are refused where nothing prepared them"
+      ],
+      "status": "covered",
+      "note": "the image editor capability is a stand-in; the cut-out model is the image editor's removeBackground"
+    },
+    {
+      "id": "op.formatParagraphs",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/paragraph-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › formatParagraphs changes the paragraphs given and keeps the text"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setTableLayout",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/table-size-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › setTableLayout sets column widths and row heights and the box follows"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setTableBorders",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/table-size-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › setTableBorders sets the outer and inner borders of a range"
+      ],
+      "status": "covered"
     },
     {
       "id": "op.setText",
@@ -864,7 +1092,14 @@
       "tests": [
         "packages/artboard/src/agent/composite-ops.test.ts › updateElement sets clipShape and blend, null removes them",
         "packages/artboard/src/agent/surface-ops.test.ts › the AI sets font width and variable axes within the file ranges",
-        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result"
+        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result",
+        "packages/artboard/src/agent/attachments.test.ts › an attached picture fills an image element and a page background",
+        "packages/artboard/src/agent/attachments.test.ts › an attached sound becomes an audio element in a deck",
+        "packages/artboard/src/agent/attachments.test.ts › a video refuses an attached sound in src and names addAudioClip",
+        "packages/artboard/src/agent/attachments.test.ts › an attachment the run does not have refuses the batch",
+        "packages/artboard/src/agent/attachments.test.ts › a file that is no picture refuses the batch",
+        "packages/artboard/src/agent/attachments.test.ts › a video refuses an embedded sound in src as it refuses an attached one",
+        "packages/artboard/src/agent/attachments.test.ts › a sound or video the container reader cannot use refuses the batch"
       ],
       "status": "covered"
     },
@@ -1524,7 +1759,8 @@
       "defined": "packages/artboard/src/agent/surface.ts",
       "tests": [
         "packages/artboard/src/agent/surface-ops.test.ts › design_read shows what the ops change",
-        "packages/artboard/src/agent/surface-tools.test.ts › gives the page in view in full and an index of the others"
+        "packages/artboard/src/agent/surface-tools.test.ts › gives the page in view in full and an index of the others",
+        "packages/artboard/src/agent/master-ops.test.ts › master ops through the surface are one undo step"
       ],
       "status": "covered"
     },
@@ -1669,6 +1905,16 @@
       "tests": [
         "packages/artboard/src/agent/fly-through-ops.test.ts › arrangeBoards aligns, distributes and circles the boards in one undo step",
         "packages/artboard/src/fly-through/canvas/arrange.test.ts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.bulkCreate",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/bulk-create.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › bulkCreate returns the filled page ids in row order and one undo restores the template",
+        "packages/cli/tests/design.test.ts › bulkCreate saves one filled page per row in the .glad file"
       ],
       "status": "covered"
     }

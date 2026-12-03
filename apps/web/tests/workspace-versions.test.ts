@@ -27,8 +27,9 @@ const f = vi.hoisted(() => ({
     record: vi.fn(async (_saved: unknown, _replaced?: Promise<unknown>) => {}),
     forget: vi.fn(async () => {}),
     read: vi.fn(),
-    list: vi.fn(async () => []),
+    list: vi.fn(async (_fileId: string): Promise<VersionEntry[]> => []),
   },
+  askClose: vi.fn(async () => 'discard'),
   askSaveFormat: vi.fn(),
   notify: vi.fn(),
   ui: {} as { versionHistory?: string; inspectDocument?: string },
@@ -53,7 +54,7 @@ vi.mock('../src/versions/store', () => ({ versionStore: () => f.store }))
 vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
 vi.mock('../src/lib/dialogs.svelte', () => ({
-  askClose: vi.fn(async () => 'discard'),
+  askClose: f.askClose,
   askGesture: vi.fn(),
   askSaveGesture: vi.fn(),
   askSaveFormat: f.askSaveFormat,
@@ -243,6 +244,109 @@ it('Preview opens the version in a new tab beside, unsaved and with no file behi
   expect(tab.file?.id).toBe('report')
 })
 
+it("the workspace agent lists this file's versions and restores the chosen version after confirmation", async () => {
+  const { createShellControl } = await import('../src/lib/control-host.svelte')
+  const tab = await mounted()
+  const dock = createShellControl({ caller: 'dock', tabId: tab.id })
+  const tool = 'document_version_history'
+  const first = entry('Original.docx')
+  const older = { ...entry('Report.md'), id: 'older', savedAt: 1 }
+  const foreign = { ...first, id: 'foreign', fileId: 'other' }
+  f.store.list.mockImplementation(async (id) =>
+    [first, older, foreign].filter((v) => v.fileId === id),
+  )
+  f.store.read.mockResolvedValue({ ...source, bytes: new Uint8Array([7]) })
+  expect(await dock.call(tool, {})).toEqual({
+    ok: true,
+    value: {
+      versions: [
+        { id: 'v1', name: 'Original.docx', savedAt: 5, size: 1, canRestore: true },
+        { id: 'older', name: 'Report.md', savedAt: 1, size: 1, canRestore: false },
+      ],
+    },
+  })
+  const confirm = vi.fn(async () => true)
+  const restore = (versionId: string) => dock.call(tool, { versionId }, { confirm })
+  expect(await restore('x'.repeat(257))).toMatchObject({ ok: false, code: 'invalid' })
+  expect(await restore('foreign')).toMatchObject({
+    ok: false,
+    message: expect.stringMatching(/list/i),
+  })
+  expect(await restore('older')).toMatchObject({
+    ok: false,
+    message: expect.stringMatching(/format/i),
+  })
+  confirm.mockResolvedValueOnce(false)
+  expect(await restore(first.id)).toMatchObject({ ok: false, code: 'forbidden' })
+  expect(f.store.read).not.toHaveBeenCalled()
+  tab.dirty = true
+  f.askClose.mockResolvedValueOnce('cancel')
+  expect(await restore(first.id)).toMatchObject({ ok: true, value: { restored: false } })
+  expect(workspace.findTab(tab.id)).toBe(tab)
+  expect([...tab.file!.bytes]).toEqual([1])
+  const result = await restore(first.id)
+  const next = workspace.workspace.tabs[0]!
+  expect(result).toEqual({ ok: true, value: { restored: true, tabId: next.id } })
+  expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ kind: 'replace-document' }))
+  expect(next.id).not.toBe(tab.id)
+  expect(next.dirty).toBe(true)
+  expect([...next.file!.bytes]).toEqual([7])
+  expect(f.files.save).not.toHaveBeenCalled()
+})
+
+it('restoring a background tab keeps the requesting conversation active', async () => {
+  const { createShellControl } = await import('../src/lib/control-host.svelte')
+  const target = await mounted()
+  const caller = await mounted('docs', { ...source, id: 'caller' })
+  const dock = createShellControl({ caller: 'dock', tabId: caller.id })
+  f.store.list.mockResolvedValueOnce([entry()])
+  f.store.read.mockResolvedValueOnce(saved)
+  const result = await dock.call(
+    'document_version_history',
+    { tabId: target.id, versionId: 'v1' },
+    { confirm: async () => true },
+  )
+  const [restored] = workspace.workspace.tabs
+  expect(result).toEqual({ ok: true, value: { restored: true, tabId: restored!.id } })
+  expect(restored!.file?.bytes).toEqual(saved.bytes)
+  expect(workspace.workspace.active).toBe(caller.id)
+})
+
+it('a pending restore leaves the workspace alone after Stop, close or a file change', async () => {
+  const { createShellControl } = await import('../src/lib/control-host.svelte')
+  for (const duringRead of ['stop', 'close', 'change file', 'change format', 'stop during close']) {
+    const target = await mounted()
+    const dock = createShellControl({ caller: 'dock', tabId: target.id })
+    const stop = new AbortController()
+    f.store.list.mockResolvedValueOnce([entry()])
+    f.store.read.mockImplementationOnce(async () => {
+      if (duringRead === 'stop') stop.abort()
+      if (duringRead === 'close') await workspace.closeTab(target)
+      if (duringRead === 'change file') target.file = { ...source, id: 'other' }
+      if (duringRead === 'change format') target.file = { ...source, name: 'Report.md' }
+      return saved
+    })
+    if (duringRead === 'stop during close') {
+      target.dirty = true
+      f.askClose.mockImplementationOnce(async () => {
+        stop.abort()
+        return 'discard'
+      })
+    }
+    const result = await dock.call(
+      'document_version_history',
+      { versionId: 'v1' },
+      { confirm: async () => true, signal: stop.signal },
+    )
+    expect(result, duringRead).toMatchObject({ ok: true, value: { restored: false } })
+    expect(
+      workspace.workspace.tabs.map((t) => t.id),
+      duringRead,
+    ).toEqual(duringRead === 'close' ? [] : [target.id])
+    await workspace.closeTab(target, { discard: true })
+  }
+})
+
 it('Restore reopens the tab on the version, unsaved, in its place', async () => {
   const first = await mounted('docs', { ...source, id: 'first', name: 'First.docx' })
   const tab = await mounted()
@@ -255,6 +359,7 @@ it('Restore reopens the tab on the version, unsaved, in its place', async () => 
   expect(next!.file).toMatchObject({ id: 'report', name: 'Report.docx' })
   expect([...next!.file!.bytes]).toEqual([7])
   expect(next!.dirty).toBe(true)
+  expect(workspace.workspace.active).toBe(next!.id)
   expect(f.files.save).not.toHaveBeenCalled()
 })
 
@@ -350,7 +455,7 @@ it('a file that carries the unsaved changes reopens the tab in its place without
   const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
   const tab = await mounted()
   tab.dirty = true
-  const next = await reopenUnsaved(tab, { ...saved, bytes: new Uint8Array([8]) }, true)
+  const next = await reopenUnsaved(tab, { ...saved, bytes: new Uint8Array([8]) }, { carried: true })
   expect(askClose).not.toHaveBeenCalled()
   expect(workspace.workspace.tabs).toEqual([next])
   expect(next!.file).toMatchObject({ id: 'report', name: 'Report.docx' })

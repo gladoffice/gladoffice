@@ -1,0 +1,113 @@
+{
+  "title": "Tạo video có dòng thời gian, nhạc và phụ đề | GladOffice",
+  "description": "Tạo video ngắn từ các cảnh trong trình duyệt: tạo chuyển động chữ và ảnh, thêm nhạc, hiệu ứng âm thanh, giọng nói, phụ đề; xuất MP4, WebM hoặc GIF.",
+  "h1": "Tạo video động có dòng thời gian và âm thanh",
+  "lead": "Dựng video từ các cảnh văn bản, ảnh, hình dạng và đoạn phim, căn thời gian, thêm nhạc, hiệu ứng âm thanh, giọng của bạn và phụ đề, rồi xuất MP4 hoặc WebM.",
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
+  "glance": [
+    {
+      "label": "Video mới",
+      "text": "16:9 ở độ phân giải 1920 × 1080. Khi cảnh đầu tiên còn trống, bạn cũng có thể chọn 9:16 hoặc 1:1; chọn **Thêm** để mở mục đổi kích thước với các tỷ lệ 4:5, 4:3 và 21:9, mỗi tỷ lệ đều có hướng dọc và ngang"
+    },
+    {
+      "label": "Thời lượng",
+      "text": "Mỗi cảnh từ 0.5 giây đến 10 phút, toàn video tối đa 30 phút"
+    },
+    {
+      "label": "Xuất video",
+      "text": "MP4 hoặc WebM ở 720p, 1080p hoặc kích thước gốc của video, 30 hoặc 60 khung hình/giây; cũng có ảnh động GIF, APNG hoặc WebP"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "clapperboard",
+      "title": "Cảnh trên dòng thời gian",
+      "text": "Các cảnh phát nối tiếp. Kéo mép cảnh để đặt thời lượng, kéo các khối để đổi thứ tự. Thanh thời gian của từng thành phần xác định lúc thành phần đó xuất hiện và biến mất trong cảnh. Dù chỉ xuất hiện trong chốc lát, thành phần đó vẫn hiển thị trong video xuất ra đúng khoảng thời gian như trong bản xem trước."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Hoạt ảnh và chuyển cảnh",
+      "text": "Hiệu ứng xuất hiện, nhấn mạnh, biến mất và lặp hiện thành các đoạn trên hàng của từng thành phần; kéo để chỉnh thời gian. Các cảnh có chuyển tiếp; Tự động tạo hiệu ứng căn thời gian cả cảnh giúp bạn."
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Khung hình chính",
+      "text": "**Thêm khung hình chính** trên hàng của một thành phần đặt vị trí, tỷ lệ, góc xoay, độ mờ, độ nhòe, độ nghiêng và phần cắt tại đầu phát. Mỗi khung hình chính có đường cong riêng quy định tốc độ chuyển động. Thành phần chuyển động giữa các khung hình chính."
+    },
+    {
+      "glyph": "music",
+      "title": "Nhạc, hiệu ứng âm thanh và giọng nói",
+      "text": "Có ba rãnh âm thanh: Nhạc từ thư viện hoặc tệp của bạn; Hiệu ứng âm thanh tích hợp; và Giọng nói, thu qua micrô, tải lên hoặc tạo từ văn bản. Mỗi đoạn có âm lượng, tăng giảm dần, phát lặp và tốc độ. **Giảm âm lượng khi có lời nói** làm đoạn nhạc nhỏ đi khi có người nói."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Tạo lời thuyết minh từ văn bản",
+      "text": "Trên rãnh Giọng nói, **+** › **Tạo lời thuyết minh từ văn bản…** đọc kịch bản với mô hình tích hợp Kokoro. Chọn một trong 8 giọng tiếng Trung hoặc 4 giọng tiếng Anh và đặt tốc độ. Bấm **Nghe thử** để nghe phần đầu, rồi bấm **Tạo**. Lời thuyết minh được chèn tại đầu phát, kèm phụ đề khớp theo từng từ."
+    },
+    {
+      "glyph": "captions",
+      "title": "Phụ đề",
+      "text": "Thêm các dòng vào rãnh phụ đề, hoặc nhập tệp `.srt` hay `.vtt`. Bạn có thể xuất phụ đề ở cả hai định dạng. **Kiểu phụ đề…** đặt phông, cỡ và màu, với **Từ đã đọc** và **Từ sắp đọc** để tô sáng từng từ theo lời nói. Phụ đề được ghi trực tiếp lên hình ảnh video xuất ra; **Tệp phụ đề (.srt)** còn lưu thêm tệp `.srt` bên cạnh."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Đoạn video",
+      "text": "Tệp video đặt trong một cảnh sẽ tự phát khi cảnh hiển thị. Bạn có thể xén, nhấn S để tách tại đầu phát, tắt tiếng, chọn tốc độ từ 0,25× đến 4×, chỉnh âm lượng và mức tăng giảm dần. Nếu thêm tệp âm thanh thì tệp vào rãnh Nhạc."
+    },
+    {
+      "glyph": "play",
+      "title": "Xem trước có âm thanh",
+      "text": "Space phát video từ đầu phát cùng âm thanh, hiển thị đúng các khung mà bản xuất sẽ vẽ."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Mẫu có âm thanh",
+      "text": "Bắt đầu từ mẫu video ngang, di động hoặc tin. Nhạc, hiệu ứng âm thanh và phụ đề đi kèm mẫu."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Bản dựng HTML cho nhà phát triển",
+      "text": "Xuất bản dựng HyperFrames (HTML) hoặc dự án Remotion chạy được ngay để tiếp tục làm video bằng mã."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lưu và xuất",
+      "paragraphs": [
+        "Bản xuất trộn mọi đoạn, hiệu ứng âm thanh và rãnh nhạc thành một rãnh âm thanh. Trình duyệt mã hóa thành AAC trong MP4 nếu có thể, nếu không dùng Opus. Nếu trình duyệt không mã hóa được âm thanh, video được lưu không tiếng và có thông báo. GIF động không bao giờ có âm thanh."
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "Không giới hạn số đoạn âm thanh, mỗi đoạn tối đa 50 MB."
+        },
+        {
+          "text": "Ba làn âm thanh cố định; không thể thêm, đổi tên hoặc sắp xếp lại làn."
+        },
+        {
+          "text": "Tốc độ đoạn cũng thay đổi cao độ; không có kéo giãn thời gian."
+        },
+        {
+          "text": "Không có tính năng tách nền theo màu. Khung hình chính điều khiển vị trí, tỷ lệ, góc xoay, độ mờ, độ nhòe, độ nghiêng và phần cắt, không điều khiển các thuộc tính khác như màu."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Đây có phải ứng dụng phát tệp MP4 của tôi không?",
+      "a": "Không. Ứng dụng này tạo video mới và lưu thành dự án `.glad`. Để phát, cắt hoặc chuyển đổi video đã có, mở trong [Video](apps/video), ứng dụng phát tệp."
+    },
+    {
+      "q": "Tôi có thể mở MP4 và chỉnh sửa ở đây không?",
+      "a": "Không dưới dạng tệp riêng. Đặt MP4 lên một cảnh như đoạn phim, rồi tỉa, tách và tăng tốc tại đó. Bản xuất là video mới; MP4 của bạn không thay đổi."
+    },
+    {
+      "q": "Tạo lời thuyết minh từ văn bản tải những gì và đọc được những ngôn ngữ nào?",
+      "a": "Tính năng đọc được tiếng Trung và tiếng Anh. Từ tiếng Anh trong kịch bản tiếng Trung được đọc theo tiếng Anh. Lần đầu, hộp thoại báo tải khoảng 60 MB từ trang GladOffice, gồm mô hình giọng nói và dữ liệu phát âm. Các tệp được giữ trong trình duyệt; mỗi giọng thêm cần khoảng 0,5 MB. Tính năng chạy trên thiết bị nên không cần trợ lý AI hay khóa của nhà cung cấp."
+    }
+  ],
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
+}

@@ -1,0 +1,67 @@
+{
+  "title": "File PY: cos'è uno script Python e come aprirlo | GladOffice",
+  "description": "Un .py è codice Python. Leggilo e modificalo con evidenziazione nel browser senza eseguirlo o ricavalo da un notebook Jupyter. Gratis, senza upload.",
+  "h1": "PY",
+  "name": "File sorgente Python",
+  "lead": "Un `.py` è un programma o modulo scritto in Python, in testo semplice. L'interprete Python lo esegue; qualsiasi editor di testo lo legge.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.py`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Guido van Rossum; prima versione nel 1991"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Codice sorgente in testo UTF-8"
+    },
+    {
+      "label": "Mantenuto da",
+      "value": "Python Software Foundation"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file PY",
+      "paragraphs": [
+        "Python usa il rientro per raggruppare istruzioni, quindi gli spazi iniziali contano. Un file può essere uno script eseguito con `python file.py` o un modulo importato da altri file. Da Python 3 i sorgenti sono UTF-8, salvo altra codifica dichiarata nelle prime righe.",
+        "Python serve per analisi dati, apprendimento automatico, automazione, server web e insegnamento. Uno script ricevuto può leggere, modificare o eliminare i tuoi file quando viene eseguito: leggilo prima."
+      ]
+    },
+    {
+      "h2": "Cosa fa Codice e testo con Python",
+      "list": [
+        {
+          "text": "Mostra il codice con evidenziazione Python. Non viene mai eseguito."
+        },
+        {
+          "text": "Rientra con Tab e mantiene il rientro della riga sopra, abbina e chiude parentesi e offre Trova e sostituisci con espressioni regolari e Vai alla riga."
+        },
+        {
+          "text": "Un nuovo file la cui prima riga è `# comment` ne prende il nome come Markdown; scegli File › Salva con nome… per dargli un nome `.py`."
+        }
+      ]
+    },
+    {
+      "h2": "Python da un notebook Jupyter",
+      "paragraphs": [
+        "L'[app Notebook](apps/notebook) apre `.ipynb` e li salva in `.py` tramite File › Salva con nome…: le celle di codice vengono unite, quelle Markdown diventano commenti e `# %%` segna l'inizio di ogni cella."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Lo apre e salva con evidenziazione Python, senza eseguirlo."
+    }
+  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
+  "faq": [
+    {
+      "q": "Perché il codice Python smette di funzionare dopo la modifica?",
+      "a": "Python raggruppa il codice tramite rientri. Mescolare tabulazioni e spazi o cambiare il rientro di una riga cambia il significato del codice. Disattiva A capo automatico per vedere ogni riga com'è."
+    }
+  ]
+}

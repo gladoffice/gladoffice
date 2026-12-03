@@ -1,0 +1,110 @@
+{
+  "title": "Plik TXT: czym jest zwykły tekst i jak go otworzyć | GladOffice",
+  "description": "Plik .txt to tekst bez formatowania. Otwórz go w dowolnym kodowaniu, napraw błędne znaki, zmień LF na CRLF i zapisz w UTF-8 w przeglądarce.",
+  "h1": "TXT",
+  "name": "Zwykły tekst",
+  "lead": "Zwykły plik tekstowy zawiera tylko znaki i podziały wierszy: bez czcionek, obrazów i układu strony. Odczyta go każdy komputer.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.txt`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`text/plain`"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Znaki w kodowaniu takim jak UTF-8"
+    },
+    {
+      "label": "Końce wierszy",
+      "value": "LF w Linux i macOS, CRLF w Windows"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest zwykły plik tekstowy",
+      "paragraphs": [
+        "Plik tekstowy to ciąg znaków zapisany w określonym kodowaniu. Dziś większość tekstu używa UTF-8, które obsługuje każdy język. Starsze pliki z Windows często mają kodowanie regionalne: GBK dla chińskiego uproszczonego, Big5 dla chińskiego tradycyjnego, Shift-JIS dla japońskiego, EUC-KR dla koreańskiego lub Windows-1252 dla języków zachodnich. Otwarcie w niewłaściwym kodowaniu daje nieczytelne znaki.",
+        "Wiersze kończą się znakiem nowego wiersza (LF) w Linux i macOS, a parą znaków powrotu karetki i nowego wiersza (CRLF) w Windows. Niektóre programy wyświetlają plik z innym rodzajem końców wierszy jako jeden długi wiersz."
+      ]
+    },
+    {
+      "h2": "Co aplikacja Kod i tekst robi z plikiem tekstowym",
+      "list": [
+        {
+          "text": "Wykrywa kodowanie: UTF-8, UTF-16 ze znacznikiem kolejności bajtów lub bez, a następnie GBK, Big5, Shift-JIS, EUC-KR lub Windows-1252. Gdy dwa pasują równie dobrze, rozstrzyga język interfejsu."
+        },
+        {
+          "text": "Pokazuje kodowanie i końce wierszy na pasku stanu. Kliknij kodowanie, aby ponownie otworzyć plik w innym lub wybrać kodowanie używane przy zapisie; kliknij LF lub CRLF, aby zmienić wszystkie końce wierszy."
+        },
+        {
+          "text": "Plik odczytany w starszym kodowaniu lub UTF-16 bez znacznika kolejności bajtów zapisuje jako UTF-8, chyba że wybierzesz pierwotne kodowanie w Zapisz z kodowaniem. Pliki UTF-8 i UTF-16 ze znacznikiem zachowują swoje kodowanie, a nieedytowany plik jest zapisywany bajt w bajt."
+        },
+        {
+          "text": "Oferuje znajdowanie i zamienianie, zawijanie wierszy, sprawdzanie pisowni (domyślnie wyłączone) i Plik › Drukuj… do drukowania tekstu."
+        },
+        {
+          "text": "Nowy dokument tekstowy ma nazwę `Untitled.txt`. Jeśli pierwszy wiersz jest nagłówkiem Markdown, dokument otrzymuje jego nazwę i staje się plikiem `.md`."
+        }
+      ]
+    },
+    {
+      "h2": "Tworzenie plików tekstowych w innych aplikacjach",
+      "paragraphs": [
+        "[Aplikacja Dokument](apps/doc) zapisuje dowolny dokument jako `.txt` przez Plik › Zapisz jako…; formatowanie, obrazy i układ są usuwane, a komórki tabel rozdzielane tabulatorami. [Aplikacja PDF](apps/pdf) zapisuje tekst z PDF w pliku `.txt` na karcie Konwertuj."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otwiera i zapisuje w dowolnym z ośmiu kodowań, z końcami wierszy LF lub CRLF, wyszukiwaniem, sprawdzaniem pisowni i drukowaniem."
+    },
+    {
+      "app": "doc",
+      "text": "Przez Plik › Otwórz w edytorze › Dokument: każdy wiersz staje się akapitem, a Zapisz ponownie zapisuje zwykły tekst w kodowaniu i z końcami wierszy pliku. Formatowania nie można zapisać w `.txt`; Plik › Zapisz jako… może zamiast tego zapisać `.docx`."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Formatowanie", "Otwiera się w", "Zastosowanie"],
+    "rows": [
+      {
+        "label": "TXT",
+        "cells": ["Brak", "Dowolny edytor tekstu", "Notatki, dzienniki, dane, kod"]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Proste znaczniki w tekście",
+          "Dowolny edytor tekstu, renderowanie w wielu aplikacjach",
+          "Notatki i dokumentacja z nagłówkami i listami"
+        ]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Czcionki, style, tabele",
+          "Edytory dokumentów",
+          "Proste dokumenty z formatowaniem"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Pełny układ strony",
+          "Edytory dokumentów",
+          "Dokumenty do edycji, druku i udostępniania"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
+  "faq": [
+    {
+      "q": "Czy mogę zmienić rozszerzenie pliku .txt na inne?",
+      "a": "Tak. Zwykły tekst możesz zapisać pod dowolną nazwą, np. `notes.md` lub `data.csv`, a Kod i tekst dostosuje kolorowanie składni i podgląd do nowego typu."
+    }
+  ]
+}

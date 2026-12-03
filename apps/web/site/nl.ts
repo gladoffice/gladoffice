@@ -8,7 +8,8 @@ export default {
   navPrivacy: 'Privacy',
   navLicenses: 'Licenties',
   navStyles: 'Stijlen',
-  navKnowledge: 'Kennisbank',
+  navHelp: 'Help',
+  navDocs: 'Documentatie',
   opensInNewTab: 'opent in een nieuw tabblad',
 
   // Not found (404.html)
@@ -62,7 +63,7 @@ export default {
   templatesText: 'De sjablonen van GladOffice worden door de bijdragers gemaakt met hulp van AI.',
   websiteTextHeading: 'Websiteteksten en prompts',
   websiteText:
-    'De teksten die alleen op de websites van GladOffice staan, namelijk de stijlomschrijvingen op de stijlensite en de artikelen in de Kennisbank, vallen onder {ccBySa}. Teksten die ook met de app of het opdrachtregelprogramma worden meegeleverd, zoals de AI-handleidingen en de hulp in de app, vallen samen met de code onder de Apache License 2.0.',
+    'Teksten die alleen op de websites van GladOffice staan, namelijk de stijlbeschrijvingen op de site Stijlen en de artikelen op de helpsite, vallen onder {ccBySa}. Teksten die ook bij de app of het opdrachtregelprogramma worden geleverd, zoals de AI-handleidingen en de ingebouwde help, vallen net als de code onder de Apache-licentie 2.0.',
   promptsText:
     'De prompts die je op de stijlensite en in de app kunt kopiëren, zijn onder {cc0} in het publieke domein gebracht.',
   promptsCheck:
@@ -107,6 +108,8 @@ export default {
   builtOn3d: 'three.js (3D-modellen en 3D-scènes).',
   builtOnPictures:
     'ONNX Runtime, U²-Net (achtergronden van afbeeldingen verwijderen) en MI-GAN (objecten en oneffenheden verwijderen; dit model is getraind op de Places2-dataset, die de makers ervan beschikbaar stellen voor academisch onderzoek en onderwijs);',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba en pypinyin (offline tekst-naar-spraak; de trainingsdata van de Chinese stemmen van Kokoro is in licentie verkregen van LongMaoData).',
   enginesText:

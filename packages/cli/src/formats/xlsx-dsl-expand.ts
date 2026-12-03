@@ -180,7 +180,7 @@ export async function expandFormulaSort(
   const index = op.__index
   const parsed = workbookOperationSchema.safeParse(toEngineSheetOp(op))
   if (!parsed.success || parsed.data.op !== 'sort_range') return [op]
-  const { sheetId, range, byColumn, order, hasHeader } = parsed.data
+  const { sheetId, range, byColumn, order, thenBy, hasHeader } = parsed.data
   let bounds
   try {
     bounds = parseRange(range)
@@ -200,15 +200,18 @@ export async function expandFormulaSort(
     )
   }
   let values: Map<string, { value: unknown; isError: boolean }> | undefined
-  const keyColumn = parseAddress(`${byColumn}1`).column
-  const formulaKeys = rangeAddresses(bounds).some(
-    (address) => cells[address]?.formula && parseAddress(address).column === keyColumn,
-  )
-  if (formulaKeys) {
+  const keyColumns = [byColumn, ...(thenBy ?? []).map((key) => key.column)]
+  const formulaKey = keyColumns.find((column) => {
+    const at = parseAddress(`${column}1`).column
+    return rangeAddresses(bounds).some(
+      (address) => cells[address]?.formula && parseAddress(address).column === at,
+    )
+  })
+  if (formulaKey !== undefined) {
     const edited = editedCells(before, current, (id) => namesById[id] ?? id)
     if (edited.length) {
       reject(
-        `the sort key ${byColumn} holds formulas and earlier ops in this batch edit cells (${edited.slice(0, 5).join(', ')}), which the formula engine cannot see; apply the edits in a previous batch, then sort`,
+        `the sort key ${formulaKey} holds formulas and earlier ops in this batch edit cells (${edited.slice(0, 5).join(', ')}), which the formula engine cannot see; apply the edits in a previous batch, then sort`,
       )
     }
     if (sourcePath === undefined) reject('needs the workbook file on disk')
@@ -216,7 +219,7 @@ export async function expandFormulaSort(
   }
   try {
     const writes = sortWithFormulas(
-      { range, byColumn, order, hasHeader },
+      { range, byColumn, order, ...(thenBy ? { thenBy } : {}), hasHeader },
       sheetName,
       (address) => cells[address] ?? { value: null },
       (address) => {

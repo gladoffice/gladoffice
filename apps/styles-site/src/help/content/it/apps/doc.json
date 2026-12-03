@@ -1,0 +1,111 @@
+{
+  "title": "Editor Word gratis nel browser, senza upload | GladOffice",
+  "description": "Scrivi e modifica documenti Word nel browser. Apri DOCX, DOC, ODT e RTF, registra revisioni ed esporta PDF, HTML o EPUB. Senza upload né account.",
+  "h1": "Scrivi e modifica documenti Word nel browser",
+  "lead": "Apri file DOCX, DOC, ODT e RTF, modificali con commenti e revisioni ed esporta PDF, pagine web ed e-book.",
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
+  "glance": [
+    {
+      "label": "Vecchi formati",
+      "text": "`doc`, `odt` e `rtf` passano dal convertitore di documenti, circa 35 MB, scaricato alla prima apertura o salvataggio di questi file e conservato per l'uso offline"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Apri e salva file Word",
+      "text": "DOCX, DOCM, DOTX e DOTM si aprono e si salvano nel formato originale. Le parti del file che non hai toccato vengono riscritte senza modifiche e ogni salvataggio termina con un passaggio di riparazione per garantire la compatibilità con Office. Le macro dei file DOCM o DOTM vengono conservate e salvate, ma mai eseguite. Salva con nome ti avvisa prima di scartarle se scegli DOCX."
+    },
+    {
+      "glyph": "history",
+      "title": "Vecchi Word, OpenDocument e RTF",
+      "text": "I file DOC, ODT e RTF si aprono e si salvano nel loro formato. File › Salva con nome… converte tra questi e DOCX; elenca DOC, ODT e RTF solo quando il convertitore può essere eseguito nel browser."
+    },
+    {
+      "glyph": "download",
+      "title": "Esporta PDF, immagini, pagine web ed e-book",
+      "text": "File › Esporta PDF crea un PDF con testo selezionabile e un segnalibro per ogni titolo. Esporta pagine come immagini… crea un PNG per pagina, mentre File › Esporta genera una pagina HTML, una cartella di sito web o un libro EPUB."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Commenti, revisioni e confronto",
+      "text": "Aggiungi commenti e risposte, registra le modifiche con Revisioni, poi accettale o rifiutale una alla volta o tutte insieme. Confronta mostra le differenze rispetto a un altro documento, paragrafo per paragrafo, oppure rispetto a una versione precedente dello stesso documento: selezionala in File › Cronologia versioni… e premi **Confronta con la versione corrente**."
+    },
+    {
+      "glyph": "book-open",
+      "title": "Riferimenti",
+      "text": "Inserisci un sommario dai titoli, note a piè di pagina e di chiusura, didascalie, citazioni con bibliografia e un indice analitico."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Layout e design della pagina",
+      "text": "Ogni sezione può avere formato carta, margini e orientamento propri. Colonne, interruzioni, intestazioni e piè di pagina con numeri di pagina, colore della pagina, bordi e filigrane vengono mostrati come in stampa. La scheda **Design** cambia il tema, i colori e i caratteri del documento. **Importa DESIGN.md…** li acquisisce da un file di design."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabelle, immagini, forme ed equazioni",
+      "text": "La scheda **Inserisci** aggiunge tabelle, immagini, grafici, forme, WordArt, caselle di testo, capilettera, copertine, simboli, collegamenti, segnalibri e riferimenti incrociati. Dalla libreria **Risorse SVG** puoi aggiungere disegni e icone. Le equazioni si scrivono in LaTeX e si visualizzano in Cambria Math, se installato sul tuo dispositivo; altrimenti si usa STIX Two Math, un carattere per formule distribuito da GladOffice."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Rimuovi gli sfondi e modifica le immagini",
+      "text": "Seleziona un’immagine e scegli Formato immagine › **Rimuovi sfondo**. **Rimozione con un clic** individua il soggetto con U²-Net, un piccolo modello AI eseguito sul tuo dispositivo, e rende trasparente il resto. **Per colore** rimuove il colore su cui fai clic. Il modello si scarica una sola volta dal sito di GladOffice, per circa 5 MB, e poi funziona offline. **Modifica immagine** apre l’immagine nell’[app Immagine](apps/image) sopra la pagina."
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Disegno e lettura",
+      "text": "La scheda **Disegno** offre penna, evidenziatore e gomma per tracciare o cancellare l’inchiostro sulla pagina. Da **Visualizza** puoi passare tra Layout di stampa, Layout Web, Struttura, Modalità di lettura e Anteprima pagina e mostrare il riquadro di spostamento, il righello, la griglia o una finestra divisa."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Password e restrizioni di modifica",
+      "text": "I file DOCX, DOCM, DOTX e DOTM cifrati da Word 2007 o successivo o da LibreOffice vengono decifrati nel browser quando digiti la password. La password viene conservata al salvataggio. Gli altri tipi di cifratura non sono supportati. Revisione › Proteggi documento può limitare le modifiche a revisioni, commenti, compilazione di moduli o sola lettura, impostare una password di modifica e rimuovere autore e organizzazione dal file."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Controllare e rimuovere i dati nascosti",
+      "text": "**File › Controlla documento…** elenca ciò che il file contiene oltre al testo: autore e altre proprietà, commenti, revisioni, testo nascosto, variabili del documento, XML personalizzato, dati di posizione nelle foto e collegamenti ad altri file. Prima di condividerlo, seleziona ciò che vuoi eliminare e premi Rimuovi. Le revisioni vengono accettate, non scartate."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML e testo come documenti",
+      "text": "Apri un file Markdown, HTML o di testo semplice con File › Apri con › Documento per modificarlo come un documento Word. Salva riscrive il file nel suo formato; una pagina HTML viene riscritta come HTML semplice e semantico."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Assistente AI",
+      "text": "Quando aggiungi la chiave del tuo fornitore di AI, compare l’assistente: può scrivere, tradurre, risolvere commenti e riassumere le revisioni. Le sue modifiche si annullano come le tue. Anche un agente che esegui tu, come Claude Code o Codex, può lavorare sul documento aperto tramite MCP o la riga di comando. Rimuovi sfondo non richiede né l’assistente né un agente: il modello è integrato nell’app."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apertura dei file Word",
+      "paragraphs": [
+        "L'app Documento impagina da sé nel browser. Le interruzioni di pagina possono cadere in punti diversi da Word, soprattutto quando un carattere richiesto dal documento manca sul dispositivo.",
+        "Calibri, Cambria e gli altri caratteri di Office mancanti vengono visualizzati con caratteri sostitutivi della stessa larghezza. L’elenco mostra sia i caratteri di GladOffice, che hanno lo stesso aspetto su ogni computer, sia quelli installati sul dispositivo."
+      ]
+    },
+    {
+      "h2": "Salvataggio ed esportazione",
+      "paragraphs": [
+        "File › Esporta PDF e Stampa scrivono le pagine esattamente come appaiono nell'anteprima. Un documento di 38 pagine viene esportato in PDF in circa cinque secondi su un computer non occupato.",
+        "Il PDF si apre con i segnalibri visibili, ricavati dai titoli di livello da 1 a 6 e organizzati per livello. I titoli dentro tabelle, caselle di testo, intestazioni e piè di pagina non generano segnalibri. Nella conversione in batch, disattivali da Impostazioni › **Segnalibri dai titoli**.",
+        "Un’immagine SVG viene salvata come in Word: il disegno è accompagnato da una copia PNG per i programmi meno recenti. Un SVG animato viene mostrato come immagine statica.",
+        "Solo i formati Word mantengono la password. Se salvi un file protetto in un altro formato, l’app ti informa che la copia verrà scritta senza password."
+      ]
+    },
+    {
+      "h2": "Uso con altre app",
+      "paragraphs": [
+        "Fai clic destro su un’immagine e scegli **Modifica immagine in una nuova scheda** per lavorarci in una scheda separata dell’[app Immagine](apps/image). Quando salvi, l’immagine aggiornata viene reinserita nel documento. Per le immagini SVG è disponibile anche **Modifica nell’editor Grafica vettoriale SVG**, che apre il disegno allo stesso modo nell’[app SVG](apps/svg)."
+      ]
+    },
+    {
+      "h2": "Limiti",
+      "paragraphs": [
+        "Un documento molto grande si apre in Modalità di lettura e premi Esc per modificarlo. Nei documenti grandi l'ortografia non viene controllata mentre scrivi finché non la attivi in Revisione › Ortografia."
+      ]
+    }
+  ],
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
+}

@@ -1,0 +1,69 @@
+{
+  "title": "Converta PowerPoint em GIF animado grátis, sem envio | GladOffice",
+  "description": "Transforme slides PPTX em GIF animado em loop no navegador, com animações e transições. Escolha tamanho e taxa de quadros. Grátis, sem envio nem conta.",
+  "h1": "Converta PowerPoint em GIF animado",
+  "lead": "Crie um GIF em loop dos slides que reproduz onde uma imagem pode entrar, com as animações dos slides.",
+  "app": "slides",
+  "why": {
+    "h2": "Por que criar GIF de slides",
+    "text": "Um GIF animado reproduz sozinho em e-mails, conversas, documentos e páginas web que não aceitam vídeo, repetindo para sempre. Serve para uma sequência curta de poucos slides."
+  },
+  "steps": [
+    {
+      "title": "Abra sua apresentação",
+      "text": "Clique em **Abrir Apresentação** nesta página e escolha Arquivo › Abrir… para selecionar a apresentação. Para um GIF curto, vá para um único slide ou oculte os desnecessários."
+    },
+    {
+      "title": "Escolha GIF animado",
+      "text": "Em Arquivo › Exportar design, escolha **GIF animado**. Mantenha GIF em **Exportar como**, ajuste a **Resolução** para 360p, 480p ou 720p e a **Taxa de quadros** para 10 ou 15 fps. Depois escolha os **Segundos por página** e as **Páginas**."
+    },
+    {
+      "title": "Exporte",
+      "text": "Pressione **Exportar** e escolha onde salvar o `.gif`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Animações e transições, reproduzidas como na exibição de slides."
+    },
+    {
+      "text": "As proporções do slide na resolução escolhida para o lado menor."
+    },
+    {
+      "text": "Repetição infinita, como GIFs costumam reproduzir."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Um GIF tem no máximo 256 cores por quadro, então fotos e gradientes mostram faixas."
+    },
+    {
+      "text": "Sem som: GIF não comporta áudio."
+    },
+    {
+      "text": "GIFs crescem rápido. A caixa de diálogo avisa acima de cerca de 15 MB e sugere um vídeo."
+    },
+    {
+      "text": "Quadros que não mudam são unidos em um quadro mais longo, mantendo slides estáticos pequenos."
+    }
+  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
+  "faq": [
+    {
+      "q": "Como mantenho o GIF pequeno?",
+      "a": "Use 360p ou 480p e 10 fps, exporte apenas os slides necessários e reduza os segundos por página."
+    },
+    {
+      "q": "A conversão em lote usa as configurações da janela de exportação?",
+      "a": "Em **Configurações** › **GIF animado**, os valores iniciais são maiores: 720 px de largura a 15 fps, contra 480p a 10 fps na janela de exportação. No lote, o tamanho é a largura do GIF, não o lado menor do slide. Slides sem duração própria ficam na tela por 5 segundos."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "APNG e WebP animado",
+      "paragraphs": [
+        "A mesma janela grava outros dois formatos animados em **Exportar como**. **APNG** preserva todas as cores e a transparência, mas é maior e usa a extensão `.png`. **WebP** também preserva todas as cores e é menor; só é oferecido se o navegador puder gravar WebP, portanto não no Safari. Assim como o GIF, ambos se repetem e não têm som."
+      ]
+    }
+  ]
+}

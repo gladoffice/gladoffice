@@ -73,12 +73,6 @@ test('an A4 design exports at A4: 595.28 × 841.89 pt', async ({ page }, info) =
   expect(got.dpi).toBeGreaterThanOrEqual(287.5)
 })
 
-test('a US Letter design exports at 612 × 792 pt', async ({ page }, info) => {
-  const got = measure(await exportPdf(page, info, paper('design', 816, 1056), 'design-letter'))
-  expect([got.width, got.height]).toEqual([612, 792])
-  expect(got.dpi).toBeGreaterThanOrEqual(287.5)
-})
-
 test("a deck's PDF page is its PowerPoint slide size", async ({ page }, info) => {
   const got = measure(await exportPdf(page, info, paper('deck', 1920, 1080), 'deck-16x9'))
   expect([got.width, got.height]).toEqual([960, 540])

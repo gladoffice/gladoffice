@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-import { paramSpecs, type MusicDoc, type ParamSpec, type Track } from './model'
-import { effectiveParams, fallbackPreset, knownPreset } from './preset-compat'
+import {
+  MASTER_RANGES,
+  MIX_RANGES,
+  REVERB_RANGES,
+  paramSpecs,
+  type MusicDoc,
+  type ParamSpec,
+  type Track,
+} from './model'
+import { clampTo, effectiveParams, fallbackPreset, knownPreset } from './preset-compat'
 import type { Params } from './synth/instruments/voice'
 import {
   ENGINE_VERSION,
@@ -55,8 +63,6 @@ export function keptVoiceProblem(
   return voice && engine !== undefined ? voiceProblem(engine, voice) : undefined
 }
 
-const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
-
 /**
  * The values a kept voice plays with: the track's, defaults for any it leaves out, each
  * clamped to the voice's range and a model's parameter also to the model's own.
@@ -66,13 +72,9 @@ function keptParams(voice: VoiceData, params: Record<string, number>): Params {
   const out: Params = {}
   if (model) for (const [name, spec] of Object.entries(model.params)) out[name] = spec.default
   for (const [name, spec] of Object.entries(voice.params)) {
-    let value = clamp(
-      Object.hasOwn(params, name) ? params[name]! : spec.default,
-      spec.min,
-      spec.max,
-    )
+    let value = clampTo(Object.hasOwn(params, name) ? params[name]! : spec.default, spec)
     const own = model && Object.hasOwn(model.params, name) ? model.params[name] : undefined
-    if (own) value = clamp(value, own.min, own.max)
+    if (own) value = clampTo(value, own)
     out[name] = value
   }
   return out
@@ -92,10 +94,6 @@ interface TrackVoice {
 }
 
 /**
- * What a track plays (format-ops.md, File format › Kept instrument sounds): its kept voice
- * when this version can play it, else its preset's (or the preset's fallback's).
- */
-/**
  * The parameters a track's sound takes: its playable kept voice's, else its preset's (none
  * for a preset this version does not know). What the panel shows and `setTrackInstrument`
  * accepts.
@@ -114,6 +112,10 @@ export const playedVoice = (
     ? track.instrument.voice
     : presetVoice(playedTrack(track).instrument.preset)
 
+/**
+ * What a track plays (format-ops.md, File format › Kept instrument sounds): its kept voice
+ * when this version can play it, else its preset's (or the preset's fallback's).
+ */
 export function trackVoice(own: Track): TrackVoice {
   const kept = own.instrument.voice
   if (kept && !keptVoiceProblem(own)) {
@@ -144,5 +146,39 @@ export function trackVoice(own: Track): TrackVoice {
     drum: model ? !!model.drum : voice.pitches === 'once',
     legato: !!model?.legato,
     pizzicato: !!model?.pizzicato,
+  }
+}
+
+/**
+ * The score's mix, reverb and master as they play: each value held inside its range, the
+ * score itself unchanged (format-ops.md, File format › Renamed and removed instruments).
+ * The arranger holds the tempo the same way; instrument parameters `effectiveParams`, a
+ * kept voice's `trackVoice`.
+ */
+export function playedScore(doc: MusicDoc): MusicDoc {
+  const { master } = doc
+  const reverb = { ...master.reverb }
+  for (const [name, range] of Object.entries(REVERB_RANGES))
+    reverb[name as keyof typeof reverb] = clampTo(reverb[name as keyof typeof reverb], range)
+  return {
+    ...doc,
+    tracks: doc.tracks.map((track) => ({
+      ...track,
+      mix: {
+        ...track.mix,
+        gainDb: clampTo(track.mix.gainDb, MIX_RANGES.gainDb),
+        pan: clampTo(track.mix.pan, MIX_RANGES.pan),
+        reverbSend: clampTo(track.mix.reverbSend, MIX_RANGES.reverbSend),
+      },
+    })),
+    master: {
+      ...master,
+      reverb,
+      driveDb: clampTo(master.driveDb, MASTER_RANGES.driveDb),
+      gainDb: clampTo(master.gainDb, MASTER_RANGES.gainDb),
+      ...(master.compression !== undefined
+        ? { compression: clampTo(master.compression, MASTER_RANGES.compression) }
+        : {}),
+    },
   }
 }

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { AgentPanelLaunchPreset } from '@gladoffice/ai-web/agent-panel-launch';
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load';
   let {
     mode,
     lang,
@@ -24,6 +25,7 @@
     onPrepare(): void;
     onAction(action: { intent: 'compose' | 'send-preset'; presetId?: string }): void;
   } = $props();
+  const markModule = loadAiMark();
   let root: HTMLDivElement;
   let menu: HTMLDetailsElement;
   let trigger: HTMLButtonElement;
@@ -54,6 +56,13 @@
   }
 </script>
 
+<!-- the decorative AI mark, loaded apart from the controls: its width is held while it loads,
+     and a failed load leaves the controls without it (ai.md, The AI mark) -->
+{#snippet aiMark()}{#await markModule}<span
+      style="display:inline-block;width:14px"
+      aria-hidden="true"
+    ></span>{:then { default: AiMark }}<AiMark {lang} />{:catch}{/await}{/snippet}
+
 <svelte:window onpointerdown={outside} />
 <div
   bind:this={root}
@@ -69,7 +78,7 @@
     type="button"
     onkeydown={keydown}
     onpointerdown={prepare}
-    onclick={(event) => activate(event)}>{ask}</button
+    onclick={(event) => activate(event)}>{ask}{@render aiMark()}</button
   >
   <details bind:this={menu}>
     <summary
@@ -86,7 +95,8 @@
           disabled={((preset.id === 'pdf.rewrite' || preset.id === 'pdf.redact') && !canModify) ||
             (preset.id === 'pdf.fill-form' && !canFillForms)}
           onpointerdown={prepare}
-          onclick={(event) => activate(event, preset.id)}>{preset.label}</button
+          onclick={(event) => activate(event, preset.id)}
+          >{preset.label}{@render aiMark()}</button
         >
       {/each}
     </div>

@@ -1,0 +1,106 @@
+{
+  "title": "ABC notation file: what it is and how to open it | GladOffice",
+  "description": "ABC notation writes tunes as plain text letters. See how an .abc file works, play and edit it in your browser, and convert it to a PDF score, MIDI or MusicXML.",
+  "h1": "ABC",
+  "name": "ABC music notation",
+  "lead": "ABC writes music as plain text: letters for notes, numbers for lengths and bar lines for bars. You can type a tune in any text editor and share it in an email.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.abc`",
+      "src": ["apps/web/src/file-kind.ts music"]
+    },
+    {
+      "label": "Media type",
+      "value": "`text/vnd.abc`",
+      "src": ["apps/web/src/file-kind.ts MIME table", "docs/spec/music.md › ABC"]
+    },
+    {
+      "label": "Made by",
+      "value": "Chris Walshaw; the current standard is ABC 2.1",
+      "src": ["general: ABC notation standard v2.1, abcnotation.com"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Plain text, one or more tunes",
+      "src": ["general: ABC notation standard v2.1"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What an ABC file is",
+      "paragraphs": [
+        "ABC began as a way to write down folk and traditional tunes in plain text, and large collections of Irish, Scottish and English tunes are shared this way. A tune is short enough to read and fix by hand.",
+        "A file can hold many tunes. Each tune starts with an `X:` line and ends at an empty line."
+      ],
+      "src": ["general: ABC notation standard v2.1", "docs/spec/music.md › ABC"]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        {
+          "text": "A header with `X:` (the tune number), `T:` (title), `C:` (composer), `M:` (meter), `L:` (default note length), `Q:` (tempo) and `K:` (key), which ends the header.",
+          "src": ["general: ABC notation standard v2.1", "docs/spec/music.md › ABC"]
+        },
+        {
+          "text": "The notes: `C` is middle C, lower-case letters are an octave higher, `,` and `'` move octaves, `^` and `_` are sharp and flat, and a number after a note multiplies its length.",
+          "src": ["general: ABC notation standard v2.1", "docs/spec/music.md › ABC"]
+        },
+        {
+          "text": "Bar lines and repeats (`|`, `|:`, `:|`, `[1`, `[2`), chords in brackets `[CEG]`, chord symbols in quotes `\"Am\"`, and lyrics on `w:` lines.",
+          "src": ["general: ABC notation standard v2.1", "docs/spec/music.md › ABC"]
+        },
+        {
+          "text": "Several voices with `V:` lines, and instruments with `%%MIDI program`.",
+          "src": ["docs/spec/music.md › ABC"]
+        }
+      ]
+    },
+    {
+      "h2": "What ABC cannot hold",
+      "paragraphs": [
+        "ABC has no note velocities, tremolo or octave lines, and its dynamics list is short. When GladOffice exports ABC, these are lost and listed in the conversion report, together with the instrument sounds and the mix.",
+        "GladOffice keeps keys as major or minor. A tune in a mode such as D dorian or G mixolydian opens in the major or minor key with the same key signature, so the notes stay right but the key name changes."
+      ],
+      "src": ["docs/spec/music.md › ABC"]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Reads the first tune of the file as a score you can play and edit, and exports ABC, MusicXML, MIDI, audio or a PDF score.",
+      "src": ["docs/spec/music.md › Editor wiring", "apps/music/src/mount.svelte.ts importScore"]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Written by", "Holds", "Best for"],
+    "rows": [
+      {
+        "label": "ABC",
+        "cells": ["People, by hand", "Tunes, chords and lyrics", "Folk tunes and quick sharing"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["Notation programs", "The full written score", "Moving scores between programs"]
+      },
+      {
+        "label": "MIDI",
+        "cells": ["Instruments and sequencers", "Notes as played", "Playback"]
+      }
+    ],
+    "src": ["general: ABC, MusicXML and MIDI specifications"]
+  },
+  "faq": [
+    {
+      "q": "My ABC file has many tunes. Which one opens?",
+      "a": "The first tune opens. To open another one, copy it into a file of its own and open that.",
+      "src": ["docs/spec/music.md › Editor wiring", "apps/music/src/mount.svelte.ts importScore"]
+    },
+    {
+      "q": "Does GladOffice play the chord symbols in an ABC tune?",
+      "a": "It shows them above the staff, but they do not sound on their own. Add an accompaniment track in the **Tracks** tab, such as a pad or a bass line, and it plays from those chords.",
+      "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › Tracks in the panel"]
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
+}

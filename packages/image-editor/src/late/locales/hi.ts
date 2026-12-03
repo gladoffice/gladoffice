@@ -22,7 +22,7 @@ export default {
   ocrFailed: 'टेक्स्ट पहचाना नहीं जा सका। कनेक्शन जाँचें और फिर कोशिश करें।',
   ocrCopied: 'कॉपी किया गया',
   ocrAddLayers: 'टेक्स्ट की परतों के रूप में जोड़ें',
-  aiFill: 'AI',
+  smartFill: 'स्मार्ट',
   aiFillHint:
     'AI मॉडल से किसी वस्तु या दाग़ को हटाएँ। पहली बार इस्तेमाल करने पर मॉडल डाउनलोड होगा (लगभग 14 MB)।',
   aiFillHintInApp: 'AI मॉडल से किसी वस्तु या दाग़ को हटाएँ।',
@@ -57,4 +57,10 @@ export default {
   alignVCenter: 'लंबवत केंद्र संरेखित करें',
   alignBottom: 'निचले किनारे संरेखित करें',
   applyingFilter: 'फ़िल्टर लागू किया जा रहा है… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'बड़ा किया जा रहा है…',
 } satisfies Record<keyof typeof en, string>

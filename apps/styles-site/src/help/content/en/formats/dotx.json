@@ -1,0 +1,84 @@
+{
+  "title": "DOTX file: Word template, open and edit it online | GladOffice",
+  "description": "DOTX is a Word template: the styles, page setup and starting text for new documents. Open and edit templates in your browser and save them back as DOTX.",
+  "h1": "DOTX",
+  "name": "Word template",
+  "lead": "A DOTX file is a Word template. It holds the styles, page setup, headers and starting text that new documents begin with.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.dotx` (`.dotm` for a template with macros)",
+      "src": ["apps/web/src/file-kind.ts editors.docs"]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.template`",
+      "src": ["apps/web/src/file-kind.ts mimeKinds", "apps/docs/src/web/docs-formats.ts"]
+    },
+    {
+      "label": "Made by",
+      "value": "Microsoft, standardised by Ecma and ISO",
+      "src": ["general: Office Open XML, ECMA-376 and ISO/IEC 29500"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A ZIP archive of XML parts, the same as DOCX with a template content type",
+      "src": [
+        "apps/docs/src/web/docs-formats.ts docsMainContentType",
+        "general: Office Open XML, ECMA-376"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a template is",
+      "paragraphs": [
+        "In Word, opening a DOTX starts a new document from it, and the template stays unchanged. Companies use templates for letterheads, reports and forms so that every document starts with the same styles and logo.",
+        "Inside, a DOTX is a DOCX package. Only the main content type in `[Content_Types].xml` marks it as a template, which is why renaming a DOCX to `.dotx` does not make a working template."
+      ],
+      "src": [
+        "general: Word templates, Microsoft Office documentation",
+        "apps/docs/src/web/docs-formats.ts docsMainContentType",
+        "docs/spec/docs-format-entry.md"
+      ]
+    },
+    {
+      "h2": "How GladOffice handles templates",
+      "list": [
+        {
+          "text": "The Document app opens a DOTX as the template itself, so you can edit the template. Save writes it back as DOTX.",
+          "src": [
+            "docs/spec/docs-format-entry.md",
+            "e2e/web/docs-save-as-formats.spec.ts docx saves as dotx with the template content type and reopens"
+          ]
+        },
+        {
+          "text": "To start a document from it, choose File › Save As… and pick Word Document (.docx). The copy gets a document content type.",
+          "src": [
+            "apps/docs/src/web/save-as.ts repackage",
+            "apps/web/src/i18n/en.ts saveFormat_docx"
+          ]
+        },
+        {
+          "text": "Any document can be saved as a template with File › Save As… › Word Template (.dotx).",
+          "src": [
+            "apps/web/src/i18n/en.ts saveFormat_dotx",
+            "apps/docs/src/web/save-as.ts docsSaveFormats"
+          ]
+        },
+        {
+          "text": "A DOTM keeps its macros on save, and they never run.",
+          "src": ["docs/spec/docs-format-entry.md"]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Opens and edits DOTX and DOTM templates, saves them back as templates, and saves new documents from them as DOCX.",
+      "src": ["docs/spec/docs-format-entry.md", "apps/docs/src/web/save-as.ts docsSaveFormats"]
+    }
+  ],
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
+}

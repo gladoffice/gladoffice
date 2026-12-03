@@ -1,0 +1,100 @@
+{
+  "title": "Arquivo de notação ABC: o que é e como abrir | GladOffice",
+  "description": "A notação ABC escreve músicas com letras em texto simples. Veja como funciona um .abc, toque e edite no navegador e converta em PDF, MIDI ou MusicXML.",
+  "h1": "ABC",
+  "name": "Notação musical ABC",
+  "lead": "ABC escreve música como texto simples: letras para notas, números para durações e barras para compassos. Você pode digitar uma melodia em qualquer editor de texto e compartilhá-la por e-mail.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.abc`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`text/vnd.abc`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Chris Walshaw; o padrão atual é ABC 2.1"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Texto simples, uma ou mais músicas"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo ABC",
+      "paragraphs": [
+        "ABC começou como uma forma de registrar melodias folclóricas e tradicionais em texto simples, e grandes coleções de músicas irlandesas, escocesas e inglesas são compartilhadas assim. Uma música é curta o bastante para ser lida e corrigida à mão.",
+        "Um arquivo pode conter várias músicas. Cada uma começa com uma linha `X:` e termina em uma linha vazia."
+      ]
+    },
+    {
+      "h2": "O que há dentro",
+      "list": [
+        {
+          "text": "Um cabeçalho com `X:` (número da música), `T:` (título), `C:` (compositor), `M:` (fórmula de compasso), `L:` (duração padrão da nota), `Q:` (andamento) e `K:` (tonalidade), que encerra o cabeçalho."
+        },
+        {
+          "text": "As notas: `C` é o dó central, letras minúsculas ficam uma oitava acima, `,` e `'` mudam as oitavas, `^` e `_` são sustenido e bemol, e um número após a nota multiplica sua duração."
+        },
+        {
+          "text": "Barras de compasso e repetições (`|`, `|:`, `:|`, `[1`, `[2`), acordes entre colchetes `[CEG]`, cifras entre aspas `\"Am\"` e letras nas linhas `w:`."
+        },
+        {
+          "text": "Várias vozes com linhas `V:` e instrumentos com `%%MIDI program`."
+        }
+      ]
+    },
+    {
+      "h2": "O que ABC não pode conter",
+      "paragraphs": [
+        "ABC não tem velocidades de ataque das notas, tremolo ou linhas de oitava, e sua lista de dinâmicas é curta. Quando o GladOffice exporta ABC, esses dados são perdidos e listados no relatório de conversão, junto com os timbres dos instrumentos e a mixagem.",
+        "O GladOffice mantém as tonalidades como maiores ou menores. Uma música em um modo como ré dórico ou sol mixolídio abre na tonalidade maior ou menor com a mesma armadura, para que as notas continuem corretas, mas o nome da tonalidade mude."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Lê a primeira música do arquivo como partitura para tocar e editar e exporta ABC, MusicXML, MIDI, áudio ou partitura em PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Escrito por", "Contém", "Melhor para"],
+    "rows": [
+      {
+        "label": "ABC",
+        "cells": [
+          "Pessoas, à mão",
+          "Melodias, acordes e letras",
+          "Melodias folclóricas e compartilhamento rápido"
+        ]
+      },
+      {
+        "label": "MusicXML",
+        "cells": [
+          "Programas de notação",
+          "A partitura escrita completa",
+          "Transferir partituras entre programas"
+        ]
+      },
+      {
+        "label": "MIDI",
+        "cells": ["Instrumentos e sequenciadores", "Notas como executadas", "Reprodução"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Meu ABC tem várias músicas. Qual delas abre?",
+      "a": "A primeira música abre. Para abrir outra, copie-a para um arquivo próprio e abra esse arquivo."
+    },
+    {
+      "q": "O GladOffice toca as cifras de uma música ABC?",
+      "a": "Ele as mostra acima da pauta, mas elas não soam sozinhas. Adicione uma faixa de acompanhamento na aba **Faixas**, como uma base sustentada ou linha de baixo, e ela tocará a partir desses acordes."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
+}

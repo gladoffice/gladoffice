@@ -1,0 +1,91 @@
+{
+  "title": "Fail DOC: buka dokumen Word 97-2003 dalam talian | GladOffice",
+  "description": "DOC ialah format binari Word 97 hingga 2003. Buka, sunting dan simpan fail .doc dalam pelayar, atau tukar kepada DOCX atau PDF. Percuma, tanpa muat naik.",
+  "h1": "DOC",
+  "name": "Dokumen Word 97-2003",
+  "lead": "DOC ialah format fail binari yang digunakan Microsoft Word sebelum Office 2007. Dokumen, borang dan arkib lama masih menggunakan format ini.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.doc`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/msword`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Aliran binari dalam fail majmuk OLE"
+    },
+    {
+      "label": "Spesifikasi",
+      "value": "Microsoft Open Specifications [MS-DOC]"
+    },
+    {
+      "label": "Diganti oleh",
+      "value": "[DOCX](formats/docx), dalam Office 2007"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail DOC",
+      "paragraphs": [
+        "Fail DOC menyimpan teks dan pemformatannya sebagai rekod binari, bukan teks boleh baca atau XML. Rekod berada dalam aliran di dalam fail majmuk OLE, bekas yang sama digunakan oleh fail Excel dan PowerPoint lama.",
+        "Word 97 hingga Word 2003 menyimpan dokumen sebagai DOC secara lalai. Word hari ini masih membuka dan menyimpannya dengan nama Dokumen Word 97-2003."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membuka DOC",
+      "paragraphs": [
+        "Aplikasi Dokumen menyunting fail Word sebagai DOCX. Fail DOC melalui penukar dokumen, LibreOffice yang dibina untuk WebAssembly, yang berjalan dalam pelayar anda. Ia menukar DOC kepada DOCX apabila anda membukanya dan kembali kepada DOC apabila anda menyimpan, jadi Simpan mengekalkan format `.doc`.",
+        "Penukar bersaiz kira-kira 35 MB. Ia dimuat turun daripada laman GladOffice sendiri kali pertama anda membuka atau menyimpan fail sebegini, dengan kemajuan dipaparkan, dan disimpan untuk kegunaan luar talian. Pemasangan luar talian penuh menyertakannya."
+      ]
+    },
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "Sesetengah pemformatan mungkin berubah semasa penukaran, dan penukar belum menyenaraikan perkara yang tidak dipindahkan."
+        },
+        {
+          "text": "Makro dalam fail DOC tidak dijalankan."
+        },
+        {
+          "text": "Tanpa penukar, contohnya dalam pemasangan ringan semasa luar talian sebelum penggunaan pertamanya, fail DOC tidak boleh dibuka."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Membuka DOC melalui penukar dokumen, menyuntingnya, menyimpannya sebagai DOC, DOCX, ODT atau RTF, serta mengeksport PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Jenis fail", "Boleh dibuka dalam GladOffice", "Sesuai untuk"],
+    "rows": [
+      {
+        "label": "DOC",
+        "cells": ["Binari", "Melalui penukar", "Dokumen lama dan versi Word lama"]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ZIP yang mengandungi XML", "Secara langsung", "Dokumen masa kini"]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Teks biasa dengan kata kawalan",
+          "Melalui penukar",
+          "Pertukaran ringkas antara program"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
+}

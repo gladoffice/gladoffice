@@ -1,0 +1,89 @@
+{
+  "title": "DOCMファイル：マクロ付きWord文書を安全に開く | GladOffice",
+  "description": "DOCMはVBAマクロを格納できるWord文書です。ブラウザーでマクロを実行せず開いて編集し、保存時に保持または削除できます。",
+  "h1": "DOCM",
+  "name": "Wordマクロ有効文書",
+  "lead": "DOCMはWord内で動く小さなプログラムであるVBAマクロを含められる文書です。マクロ以外はDOCXと同じ形式です。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.docm`"
+    },
+    {
+      "label": "メディアタイプ",
+      "value": "`application/vnd.ms-word.document.macroEnabled.12`"
+    },
+    {
+      "label": "開発元",
+      "value": "Microsoft"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "XMLパーツのZIP。マクロは`word/vbaProject.bin`に格納"
+    },
+    {
+      "label": "関連形式",
+      "value": "[DOCX](formats/docx)と[DOTX](formats/dotx)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "DOCMファイルとは",
+      "paragraphs": [
+        "Office 2007以降、Wordはマクロ付き文書とマクロなし文書を分けています。マクロ付きで保存すると拡張子は`.docm`、主要コンテンツタイプも別になり、開く前からWordでコードが動く可能性を判断できます。",
+        "マクロはVBAで書かれ、フィールド入力などを自動化します。一方でマルウェアの拡散にも悪用できるため、Wordはインターネットからダウンロードしたファイルのマクロをブロックします。"
+      ]
+    },
+    {
+      "h2": "GladOfficeによるマクロの扱い",
+      "list": [
+        {
+          "text": "マクロは実行しません。ドキュメントアプリが開くのは本文とレイアウトだけです。"
+        },
+        {
+          "text": "マクロはデータとして保持し、DOCMやDOTMで保存するとそのまま書き戻します。"
+        },
+        {
+          "text": "DOCXやDOTXで保存すると、マクロプロジェクトとそのリンクを削除します。保存前にダイアログで「この形式ではマクロは保存されません。」と知らせます。"
+        },
+        {
+          "text": "VBAコード自体を表示・編集することはできません。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "マクロを実行せずDOCMを開いて編集し、マクロを保持して保存するか、マクロなしのDOCXコピーに保存できます。"
+    }
+  ],
+  "compare": {
+    "columns": ["形式", "マクロ", "テンプレート"],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": ["なし", "いいえ"]
+      },
+      {
+        "label": "DOCM",
+        "cells": ["あり", "いいえ"]
+      },
+      {
+        "label": "DOTX",
+        "cells": ["なし", "はい"]
+      },
+      {
+        "label": "DOTM",
+        "cells": ["あり", "はい"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
+  "faq": [
+    {
+      "q": "GladOfficeでDOCMを開いても安全ですか？",
+      "a": "GladOfficeはマクロを実行しないため、開いてもファイル内のコードは動きません。ただしマクロは残るので、後からWordで開く場合は注意してください。"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "title": "Arquivo XLS: abra, edite e converta Excel antigo | GladOffice",
+  "description": "XLS é o formato binário do Excel 97 a 2003. Abra e edite .xls grátis no navegador, salve novamente como .xls ou converta em XLSX.",
+  "h1": "XLS",
+  "name": "Pasta de trabalho Excel 97–2003",
+  "lead": "XLS é o formato de pasta de trabalho usado pelo Excel antes de 2007. Muitos relatórios, exportações e acervos antigos ainda são `.xls`.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.xls`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/vnd.ms-excel`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Usado por",
+      "value": "Excel 97 a Excel 2003 como formato padrão"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Arquivo binário (BIFF8) dentro de arquivo composto OLE2"
+    },
+    {
+      "label": "Tamanho da planilha",
+      "value": "65,536 linhas por 256 colunas"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo XLS",
+      "paragraphs": [
+        "XLS armazena a pasta de trabalho em Binary Interchange File Format (BIFF), dentro de um arquivo composto OLE2, o mesmo contêiner de arquivos Word e PowerPoint antigos. A Microsoft publicou como especificação [MS-XLS].",
+        "Excel 2007 o substituiu por [XLSX](formats/xlsx), mas todas as versões ainda abrem `.xls`, e alguns sistemas ainda exportam."
+      ]
+    },
+    {
+      "h2": "Como o GladOffice abre XLS",
+      "paragraphs": [
+        "O app Planilha abre `.xls` pelo conversor de documentos, uma compilação do LibreOffice que roda no navegador; uma caixa sobre a planilha mostra download e conversão, com botão Cancelar. Estilos, células mescladas e larguras de coluna são transferidos, e Salvar grava `.xls` novamente.",
+        "Se o conversor não puder rodar na página, um leitor integrado mais simples ainda consegue abrir o arquivo. Ele gera uma nova cópia `.xlsx` com os valores e formatos de data, sem opção de salvar em `.xls`. Como não lê a maioria das fórmulas XLS, nessas células ficam apenas os resultados."
+      ]
+    },
+    {
+      "h2": "Limites do formato",
+      "list": [
+        {
+          "text": "Recursos mais recentes do Excel, como fórmulas de matriz dinâmica, não existem no formato."
+        },
+        {
+          "text": "O conversor ainda não lista o que não foi preservado ao ler ou gravar `.xls`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Abre e salva `.xls` pelo conversor, salva como `.xlsx`, `.ods` ou JSON por Arquivo › Salvar Como… e exporta a planilha ativa como PDF, CSV ou TSV."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Conteúdo", "Linhas por planilha", "Abre em"],
+    "rows": [
+      {
+        "label": "XLS",
+        "cells": ["Arquivo binário BIFF8", "65,536", "Todas as versões do Excel, LibreOffice"]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "ZIP de partes XML",
+          "1,048,576",
+          "Excel 2007 e posteriores, maioria dos apps de planilhas"
+        ]
+      },
+      {
+        "label": "XLSB",
+        "cells": ["ZIP de partes binárias", "1,048,576", "Excel 2007 e posteriores"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
+}

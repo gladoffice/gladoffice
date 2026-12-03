@@ -1,0 +1,46 @@
+{
+  "title": "Dépannage : fichiers, polices et stockage | GladOffice",
+  "description": "Que faire si un fichier ne s’ouvre pas, si une barre de téléchargement ou un avertissement de récupération s’affiche, si les polices changent ou si Safari perd vos modifications non enregistrées.",
+  "h1": "Dépannage",
+  "lead": "Découvrez quoi faire si un fichier ne s’ouvre pas, si le texte s’affiche dans une autre police ou si le stockage est plein. Voyez aussi ce qui dépend de votre navigateur.",
+  "glyph": "life-buoy",
+  "faq": [
+    {
+      "q": "Dans quels navigateurs GladOffice fonctionne-t-il ?",
+      "a": "L’application a été testée avec les dernières versions de Chrome, Edge, Firefox et Safari. Utilisez un navigateur à jour."
+    },
+    {
+      "q": "Un fichier ne s’ouvre pas. Que faire ?",
+      "a": "Si une application n’a pas démarré après 15 secondes ou rencontre une erreur, son onglet affiche **Impossible d’ouvrir** avec **Réessayer** et **Signaler sur GitHub** pour nous prévenir. Si le titre **Ce navigateur ne peut pas ouvrir** s’affiche pour votre fichier, il manque à votre navigateur un composant nécessaire au format, comme un décodeur pour les photos HEIC. Le message indique quoi utiliser à la place."
+    },
+    {
+      "q": "Pourquoi une barre de téléchargement apparaît-elle à l’ouverture d’une application ?",
+      "a": "Quand vous ouvrez une application pour la première fois avec une connexion lente, ses fichiers se téléchargent avant le démarrage. La barre indique la progression. Si vous passez sur un autre onglet, un trait fin au bas de l’onglet de l’application indique la même progression. À la prochaine ouverture, l’application démarre depuis le cache du navigateur."
+    },
+    {
+      "q": "Pourquoi un ancien fichier .doc ou .rtf met-il du temps à s’ouvrir la première fois ?",
+      "a": "L’application Document l’ouvre avec le convertisseur de documents. Celui-ci se télécharge à la première utilisation, sauf dans la version complète de l’application web ou dans l’application de bureau. Pendant la conversion, l’onglet indique la tâche en cours et propose **Annuler**."
+    },
+    {
+      "q": "Pourquoi le texte ne s’affiche-t-il pas dans la même police que dans Word ?",
+      "a": "Le document utilise une police absente de votre appareil. Une autre police l’affiche à sa place. Le bandeau au-dessus du document liste chaque substitution sous **Détails** ([Fichiers Word, Excel et PowerPoint](guides/office-files)). Si vous disposez de la police, installez-la sur votre appareil puis rouvrez le fichier : l’application utilisera la police installée telle quelle."
+    },
+    {
+      "q": "Un avertissement indique que la récupération locale a échoué. Qu’est-ce que cela signifie ?",
+      "a": "GladOffice n’a pas pu enregistrer la copie qui protège vos modifications non enregistrées, le plus souvent parce que l’espace de stockage du site dans le navigateur est plein. Enregistrez le document maintenant pour conserver votre travail, puis libérez de l’espace dans **Téléchargements et stockage** ([Ce que GladOffice envoie et conserve](guides/privacy))."
+    },
+    {
+      "q": "Pourquoi les modifications non enregistrées ont-elles disparu de Safari au bout d’une semaine ?",
+      "a": "Safari efface les données stockées pour un site qui n’a pas été visité depuis sept jours, y compris les copies de récupération, sauf si le site a été installé comme application. Installez GladOffice depuis **Téléchargements et stockage** ou enregistrez votre travail dans un fichier. Les avis de restauration de Safari vous le rappellent."
+    },
+    {
+      "q": "Firefox ne propose pas d’installer GladOffice comme application. Que faire ?",
+      "a": "Firefox sur Mac ou Linux ne peut pas ajouter d’applications web. Utilisez plutôt Chrome, Edge ou Safari. Sur Windows, Firefox affiche l’icône **Ajouter à la barre des tâches** dans la barre d’adresse à partir de la version 143."
+    },
+    {
+      "q": "Pourquoi faut-il choisir l’emplacement d’un fichier PowerPoint au premier enregistrement ?",
+      "a": "L’application Présentation reconstruit un fichier `.pptx` en l’ouvrant. Le premier enregistrement vous demande donc de choisir un emplacement et propose le nom d’origine du fichier. Les enregistrements suivants se font à cet emplacement sans demander de confirmation."
+    }
+  ],
+  "related": ["guides/getting-started", "guides/office-files", "guides/privacy"]
+}

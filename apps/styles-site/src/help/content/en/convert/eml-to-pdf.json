@@ -1,0 +1,108 @@
+{
+  "title": "Convert EML to PDF free, in your browser, no upload | GladOffice",
+  "description": "Save an EML email as a PDF with its subject, headers, attachment names and text. Made on your device with real, searchable text. Free, no upload.",
+  "h1": "Convert EML to PDF",
+  "lead": "Turn a saved email into a PDF you can file, print or send on.",
+  "app": "email",
+  "why": {
+    "h2": "Why convert EML to PDF",
+    "text": "An EML file needs a mail program to open, and its look depends on that program. A PDF opens on any device, prints the same everywhere and can be filed with your other documents.",
+    "src": ["general: EML needs a mail program; PDF opens in any PDF reader"]
+  },
+  "steps": [
+    {
+      "title": "Open your EML",
+      "text": "Press **Open Email** on this page, then choose the `.eml` file. The message opens with its headers, body and attachments.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/new-links.ts viewerKinds",
+        "packages/viewer-email/tests/viewer.test.ts an eml opens with its headers, a sandboxed body and its attachments"
+      ]
+    },
+    {
+      "title": "Save as PDF",
+      "text": "Choose File › Save As and pick **PDF Document (.pdf)**. The PDF writer loads only now.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_pdf",
+        "docs/spec/viewers.md › Email",
+        "packages/viewer-email/src/viewer.svelte.ts import('./email-pdf')"
+      ]
+    },
+    {
+      "title": "Save the attachments too",
+      "text": "The PDF lists the attachments by name only. Press **Save** beside each attachment you want to keep with it.",
+      "src": [
+        "packages/viewer-email/src/email-pdf.ts messageBlocks",
+        "packages/viewer-email/src/EmailView.svelte"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The subject as the title, then From, To, Cc and the date written in your language.",
+      "src": [
+        "packages/viewer-email/src/email-pdf.ts messageBlocks",
+        "packages/viewer-email/src/viewer.svelte.ts formatDate"
+      ]
+    },
+    {
+      "text": "The names of the attachments, in one line.",
+      "src": ["packages/viewer-email/src/email-pdf.ts messageBlocks"]
+    },
+    {
+      "text": "The text of the message: the plain-text body, or the text of the HTML body when there is no plain one, with its paragraphs and line breaks.",
+      "src": [
+        "packages/viewer-email/src/email-pdf.ts",
+        "packages/viewer-email/src/sanitize.ts htmlText"
+      ]
+    },
+    {
+      "text": "Real text in Noto Sans and its script fallbacks, which you can search and copy.",
+      "src": ["packages/viewer-email/src/text-pdf.ts FAMILY", "docs/spec/viewers.md › Email"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The HTML layout is not kept: colours, columns, tables and images in the body are not drawn. The PDF holds the text only.",
+      "src": ["docs/spec/viewers.md › Email", "packages/viewer-email/src/email-pdf.ts"]
+    },
+    {
+      "text": "Links become plain text: the words of a link stay, the web address behind it does not.",
+      "src": ["packages/viewer-email/src/sanitize.ts htmlText"]
+    },
+    {
+      "text": "Attachments are not put inside the PDF.",
+      "src": ["packages/viewer-email/src/email-pdf.ts messageBlocks"]
+    },
+    {
+      "text": "Pages are A4 with fixed margins. There is no choice of paper size.",
+      "src": ["packages/viewer-email/src/text-pdf.ts PAGE MARGIN"]
+    },
+    {
+      "text": "Other headers, such as Reply-To and Message-ID, are not in the PDF.",
+      "src": ["packages/viewer-email/src/email-pdf.ts messageBlocks"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does it work for Chinese, Arabic or other scripts?",
+      "a": "Yes. The PDF uses Noto Sans with fallback fonts for other scripts. A character no font can draw is left out.",
+      "src": ["packages/viewer-email/src/text-pdf.ts embedFaces fallbackRuns"]
+    },
+    {
+      "q": "Can I turn several emails into one PDF?",
+      "a": "Not in one step. Save each message as a PDF, then join them with Home › Create › Combine files in the [PDF app](apps/pdf).",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "docs/spec/editors.md › PDF Create mode (Home › Create › Combine files)"
+      ]
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/msg-to-eml",
+    "convert/docx-to-pdf",
+    "formats/eml",
+    "formats/pdf"
+  ]
+}

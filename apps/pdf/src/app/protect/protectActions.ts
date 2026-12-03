@@ -116,18 +116,22 @@ export const protectActions = {
     }
   },
 
-  applyRedactions(rasterizePages: boolean): Promise<boolean> {
+  applyRedactions(rasterizePages: boolean, guard: DocumentOpGuard = {}): Promise<boolean> {
     const password = documentStore.getState().password;
-    return runBytesOp('redactApply', async (bytes) => {
-      // Work on a private document: a failed sanitisation cannot half-redact the viewer.
-      const doc = await PdfDocument.open(bytes, password);
-      try {
-        if (!applyRedactions(doc, { rasterizePages })) return bytes;
-        return doc.save();
-      } finally {
-        doc.dispose();
-      }
-    });
+    return runBytesOp(
+      'redactApply',
+      async (bytes) => {
+        // Work on a private document: a failed sanitisation cannot half-redact the viewer.
+        const doc = await PdfDocument.open(bytes, password);
+        try {
+          if (!applyRedactions(doc, { rasterizePages })) return bytes;
+          return doc.save();
+        } finally {
+          doc.dispose();
+        }
+      },
+      guard,
+    );
   },
 
   // --- signatures -------------------------------------------------------

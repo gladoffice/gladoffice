@@ -16,7 +16,6 @@ export function ribbonProps(editor: Editor, formatState: RibbonFormatState) {
     onSave: noop,
     onSaveAs: noop,
     showAi: false,
-    onToggleAi: noop,
     section: null,
     onSection: noop,
     activeSection: null,

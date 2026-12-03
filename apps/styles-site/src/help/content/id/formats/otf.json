@@ -1,0 +1,78 @@
+{
+  "title": "Berkas OTF: font OpenType dan cara melihatnya | GladOffice",
+  "description": "OTF adalah format font OpenType Adobe dan Microsoft, biasanya dengan kontur PostScript (CFF). Pratinjau OTF gratis di browser, lalu konversi ke WOFF2.",
+  "h1": "OTF",
+  "name": "Font OpenType",
+  "lead": "OTF adalah font OpenType, biasanya dengan kontur CFF bergaya PostScript. Dapat dipasang pada semua sistem operasi umum dan cocok untuk cetak serta desain.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.otf`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`font/otf`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Microsoft dan Adobe"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Font sfnt dengan kontur yang biasanya dalam tabel `CFF ` atau `CFF2` (kurva kubik)"
+    },
+    {
+      "label": "Standar",
+      "value": "ISO/IEC 14496-22 (Open Font Format)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas OTF",
+      "paragraphs": [
+        "OpenType memperluas TrueType. Struktur tabelnya sama, ditambah kontur PostScript dan tabel tipografi lanjutan: ligatur, kapital kecil, angka gaya lama, huruf alternatif, serta dukungan aksara kompleks.",
+        "Ekstensi `.otf` biasanya berarti kontur CFF dari kurva kubik seperti font PostScript. Berkas yang diawali tag `OTTO` memiliki kontur CFF; font OpenType dengan kontur TrueType sering berakhiran `.ttf`."
+      ]
+    },
+    {
+      "h2": "Penggunaan OTF",
+      "paragraphs": [
+        "Perancang font dan program desain sering menyediakan OTF; banyak keluarga font sumber terbuka menyertakan OTF dan TTF. Browser dapat memuat OTF, tetapi untuk situs web, WOFF2 terkompresi lebih sesuai: lihat [OTF ke WOFF2](convert/otf-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Menampilkan nama, lisensi, glif, dan sumbu variabel font, lalu menyimpan sebagai WOFF2 atau OTF kembali. Tidak mengonversi kontur CFF menjadi TrueType."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kurva kontur", "Terkompresi", "Penggunaan"],
+    "rows": [
+      {
+        "label": "OTF (CFF)",
+        "cells": ["Kubik", "Tidak", "Dipasang di komputer, pekerjaan cetak dan desain"]
+      },
+      {
+        "label": "TTF",
+        "cells": ["Kuadratik", "Tidak", "Dipasang di komputer"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Keduanya", "Ya, Brotli", "Situs web"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bagaimana melihat fitur OpenType yang dimiliki font?",
+      "a": "Aplikasi Font tidak mencantumkan fitur OpenType seperti ligatur atau kapital kecil. Aplikasi menampilkan nama, lisensi, jumlah glif, aksara, sumbu variabel, serta setiap karakter yang dipetakan."
+    },
+    {
+      "q": "Apakah OTF lebih baik daripada TTF?",
+      "a": "Tidak ada yang unggul untuk semua penggunaan. Keduanya memuat jenis data font yang sama; perbedaannya pada cara menggambar kontur. Gunakan berkas yang disediakan pembuat font, dan WOFF2 untuk web."
+    }
+  ],
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
+}

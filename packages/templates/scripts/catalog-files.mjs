@@ -162,7 +162,12 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
   // The lexicon, numbered hash buckets per language for every category,
   // keeps only concepts whose English words all occur in the catalogue or in the picture
   // library's keywords (assets/library.json; the picture search shares these files): a
-  // concept nothing can match (a style nobody uses yet) only costs bytes.
+  // concept nothing can match (a style nobody uses yet) only costs bytes. The tags of the
+  // other libraries (lexicon/sources/library-concepts.json) always stay: their items match them.
+  const libraryTagsFile = join(root, 'lexicon', 'sources', 'library-concepts.json')
+  const libraryTags = new Set(
+    existsSync(libraryTagsFile) ? JSON.parse(readFileSync(libraryTagsFile, 'utf8')) : [],
+  )
   const library = join(root, 'assets', 'library.json')
   const pictureWords = existsSync(library)
     ? Object.values(JSON.parse(readFileSync(library, 'utf8')).pictures).map((p) => p.keywords)
@@ -176,7 +181,7 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
     if (!known.has(concept))
       known.set(
         concept,
-        concept.split(/[\s-]+/).every((word) => text.includes(word)),
+        libraryTags.has(concept) || concept.split(/[\s-]+/).every((word) => text.includes(word)),
       )
     return known.get(concept)
   }

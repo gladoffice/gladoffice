@@ -184,7 +184,7 @@ describe('header rules', () => {
         "  Content-Security-Policy: default-src 'none'",
       ].join('\n'),
     )
-    expect(headersForPath(rules, '/styles/zh/woodcut')).toEqual({
+    expect(headersForPath(rules, '/styles/woodcut')).toEqual({
       'Content-Security-Policy': "default-src 'none'",
       'X-Content-Type-Options': 'nosniff',
     })

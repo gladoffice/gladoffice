@@ -1,0 +1,98 @@
+{
+  "title": "EML-bestand: wat een opgeslagen e-mail is en openen | GladOffice",
+  "description": "Een EML-bestand is één e-mail als platte tekst in het standaard-internetberichtformaat. Open EML gratis in je browser, bekijk bijlagen en sla op als PDF.",
+  "h1": "EML",
+  "name": "Internet-e-mailbericht",
+  "lead": "Een EML-bestand is één e-mail opgeslagen precies zoals die is verzonden: headers, inhoud en bijlagen in het standaard-internetberichtformaat. De meeste e-mailprogramma's kunnen het opslaan en openen.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.eml`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`message/rfc822`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "IETF"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Platte tekst: headerregels, een lege regel en dan de inhoud, met MIME-onderdelen voor HTML en bijlagen"
+    },
+    {
+      "label": "Standaard",
+      "value": "RFC 5322 met MIME (RFC 2045 tot 2049)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een EML-bestand is",
+      "paragraphs": [
+        "Elke e-mail die via internet wordt verstuurd, is tekst in één gedeeld formaat. Een EML-bestand bewaart één bericht in dat formaat: de regels From, To, Subject en Date, gevolgd door de inhoud.",
+        "Thunderbird en Apple Mail kunnen een bericht als EML opslaan en veel e-maildiensten laten je een bericht als `.eml`-bestand downloaden."
+      ]
+    },
+    {
+      "h2": "Wat erin zit",
+      "list": [
+        {
+          "text": "Headers zoals From, To, Cc, Subject, Date en Message-ID. Woorden buiten gewone ASCII worden als gecodeerde woorden geschreven."
+        },
+        {
+          "text": "Een berichtinhoud in platte tekst, HTML of beide, vaak gecodeerd als quoted-printable of base64."
+        },
+        {
+          "text": "Bijlagen en afbeeldingen als extra MIME-onderdelen, gecodeerd als base64-tekst. Een afbeelding in de berichtinhoud wordt vanuit de HTML gekoppeld via de `cid:`-inhouds-ID."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "email",
+      "text": "Toont de headers, de inhoud zonder externe afbeeldingen en de bijlagen en slaat het bericht op als PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Gemaakt door", "Inhoud", "Opent in"],
+    "rows": [
+      {
+        "label": "EML",
+        "cells": [
+          "IETF-standaard",
+          "Platte tekst in internetberichtformaat",
+          "De meeste e-mailprogramma's"
+        ]
+      },
+      {
+        "label": "MSG",
+        "cells": [
+          "Microsoft",
+          "Binair samengesteld bestand met Outlook-eigenschappen",
+          "Outlook, weinig andere"
+        ]
+      },
+      {
+        "label": "MBOX",
+        "cells": [
+          "Unix-mailtraditie",
+          "Veel berichten in één tekstbestand",
+          "Thunderbird, e-mailarchieven"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kan ik een EML-bestand in een teksteditor openen?",
+      "a": "Ja, het is platte tekst, maar HTML-inhoud en bijlagen verschijnen als gecodeerde blokken die lastig te lezen zijn. De E-mail-app decodeert ze."
+    },
+    {
+      "q": "Hoe haal ik de bijlagen uit een EML-bestand?",
+      "a": "Open het bericht in de E-mail-app. Elke bijlage heeft een knop **Opslaan** en een knop **Openen** als GladOffice het formaat kan openen."
+    }
+  ],
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
+}

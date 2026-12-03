@@ -4,8 +4,11 @@
 
 Owner decision, 2026-11-22: Alpha. Every save of a document keeps a local copy of what was
 saved, and the user can list the versions of the open document, preview one, restore one and,
-where an editor already compares documents, compare one with the current document. Nothing
-leaves the device; there is no new dependency and no new diff engine.
+where an editor already compares documents, compare one with the current document. The shell keeps version bytes on this device.
+
+In the desktop app a document in a **git folder** keeps its versions in the folder's git
+history instead, and this dialog lists those, with their messages, notes and what each
+changed ([git-folder.md](git-folder.md), Version history in a git folder).
 
 ## Where it lives
 
@@ -116,6 +119,13 @@ history**, the × in the header.
     in another format), whose bytes the tab's file could not take; Preview opens it.
 - The dialog closes on each action. Escape and the × close it.
 
+The workspace agent tool `document_version_history` lists the open file's versions with
+their id, name, save time, size and whether Restore is available. Given a listed version
+id, it runs the dialog's Restore action. The dock asks before replacing the document.
+Restoring a background tab keeps the requesting conversation active. Restoring the dock's
+own tab ends its conversation when the tab reopens. Stop cancels a pending restore. The
+shell restores only while the target tab is still open on the same file and format.
+
 ## Code and budgets
 
 - The store, the actions and the dialog are one lazy chunk, `version-history` (`versionHistory`
@@ -162,6 +172,9 @@ Shell (`apps/web/tests/workspace-versions.test.ts`):
 - `removing a recent file removes its versions`
 - `an editor's compare formats reach the tab once mounted, and compare hands it the version`
 - `Preview opens the version in a new tab beside, unsaved and with no file behind it`
+- `the workspace agent lists this file's versions and restores the chosen version after confirmation`
+- `restoring a background tab keeps the requesting conversation active`
+- `a pending restore leaves the workspace alone after Stop, close or a file change`
 - `Restore reopens the tab on the version, unsaved, in its place`
 - `after a rename that saves anew, Restore keeps the name and the next save asks where`
 - `Restore is disabled for a version in another format` (also in the dialog's tests)
@@ -193,9 +206,9 @@ End to end (`e2e/web/version-history.spec.ts`, Chromium, in the batch E2E run):
 - and the File menu row in `e2e/web/file-menu-actions.spec.ts` (every editor's entry opens the
   dialog).
 
-## Knowledge site
+## Help site
 
-The Knowledge hub (`apps/styles-site/src/knowledge/content/en/pages.json`, "Working across the
+The Help hub (`apps/styles-site/src/help/content/en/pages.json`, "Working across the
 apps", after Commands) says what Version history… keeps and does, and the Document and PDF app
 pages name Compare with current in their compare cards (2026-11-22, English; the translations
-follow the Knowledge site's process, knowledge-site.md, Languages).
+follow the Help site's process, help-site.md, Languages).

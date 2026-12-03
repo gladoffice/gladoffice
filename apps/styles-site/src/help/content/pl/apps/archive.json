@@ -1,0 +1,105 @@
+{
+  "title": "Otwórz ZIP, 7z, TAR i GZ online, bez wysyłania | GladOffice",
+  "description": "Przeglądaj ZIP, 7z, TAR, GZ i TGZ w przeglądarce, otwieraj pliki w ich aplikacjach, wypakowuj foldery i zapisuj ZIP. Za darmo, bez wysyłania i konta.",
+  "h1": "Otwieraj i wypakowuj archiwa ZIP, 7z, TAR i GZ w przeglądarce",
+  "lead": "Zobacz wszystkie pliki archiwum, otwórz plik w jego aplikacji dwuklikiem, wypakuj wybrane lub wszystkie pliki i zamień 7z lub TAR na ZIP.",
+  "fan": ["tar", "7z", "zip", "gz"],
+  "glance": [
+    {
+      "label": "Wypakowuje",
+      "text": "Wybrane pliki lub całe archiwum do wybranego folderu albo do pobrania"
+    },
+    {
+      "label": "Wypakowuje najwyżej",
+      "text": "500 MB na plik i łącznie 2 GB"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "folder-tree",
+      "title": "Zobacz zawartość",
+      "text": "Elementy tworzą drzewo z nazwą, rozmiarem, rozmiarem po spakowaniu i datą. Foldery można zwijać, kliknięcie nagłówka kolumny sortuje według niej, a pole **Filtruj** wyszukuje plik po nazwie."
+    },
+    {
+      "glyph": "external-link",
+      "title": "Otwórz plik w jego aplikacji",
+      "text": "Kliknij plik dwukrotnie lub naciśnij Enter, aby otworzyć go jako niezapisaną kopię na nowej karcie w aplikacji dla danego typu. Dla pliku nieobsługiwanego przez żadną aplikację GladOffice dostępne jest tylko polecenie Wyodrębnij."
+    },
+    {
+      "glyph": "download",
+      "title": "Wypakuj do folderu",
+      "text": "Wybierz pliki i kliknij **Wyodrębnij** albo kliknij **Wyodrębnij wszystko**. Jeśli przeglądarka może zapisywać w folderze, wybierz go. Pliki zostaną zapisane z zachowaniem struktury folderów. Plików, których nie da się wypakować, program nie zapisuje i wymienia je na pasku stanu."
+    },
+    {
+      "glyph": "file-down",
+      "title": "Pobieraj w dowolnej przeglądarce",
+      "text": "Zapis do folderu wymaga Chrome lub Edge na komputerze. W Firefox i Safari pojedynczy plik pobierany jest osobno, a kilka plików razem jako ZIP nazwany tak jak archiwum, z zachowaniem ścieżek folderów."
+    },
+    {
+      "glyph": "archive",
+      "title": "ZIP, 7z, TAR i GZ",
+      "text": "ZIP (także Zip64), TAR (ustar, długie nazwy GNU, pax), GZ i TGZ oraz 7z spakowane metodą LZMA, LZMA2, Deflate lub Copy, z filtrem x86 BCJ lub Delta."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Zapisz jako ZIP",
+      "text": "Plik › Zapisz jako › Archiwum ZIP (.zip) zapisuje archiwum 7z, TAR lub GZ jako ZIP z tymi samymi plikami i folderami. Pliki, których nie uda się wypakować, są pomijane i wymieniane w komunikacie po zapisie. Archiwum ZIP jest zapisywane bez zmian."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Ochrona przed bombami ZIP",
+      "text": "Plik, który po wypakowaniu przekroczyłby limit, oraz każdy plik, który przekroczyłby limit łączny, otrzymuje oznaczenie **Za duży do rozpakowania** i nie jest wypakowywany; pozostałe nadal można otwierać i wypakowywać. Pliki są rozpakowywane do bufora o zadeklarowanym rozmiarze, więc fałszywy rozmiar nie może go powiększyć."
+    },
+    {
+      "glyph": "folder-check",
+      "title": "Pliki pozostają w wybranym folderze",
+      "text": "Ścieżki są czyszczone przed zapisem: bez ścieżek bezwzględnych, liter dysków i `..`, więc archiwum nie może umieścić pliku poza wybranym folderem."
+    },
+    {
+      "glyph": "list",
+      "title": "Duże archiwa działają płynnie",
+      "text": "Rysowane są tylko widoczne wiersze, więc archiwum z wieloma tysiącami plików przewija się bez opóźnień."
+    },
+    {
+      "glyph": "keyboard",
+      "title": "Obsługa klawiaturą",
+      "text": "Strzałki przemieszczają po liście i zwijają foldery; Page Up, Page Down, Home i End służą do skoków, spacja dodaje plik do zaznaczenia, a Enter go otwiera."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ograniczenia",
+      "list": [
+        {
+          "text": "Archiwa RAR. Aplikacja wyświetla komunikat „Archiwa RAR nie są obsługiwane.” Nie otwiera też komiksów w RAR (`.cbr`)."
+        },
+        {
+          "text": "Archiwa zaszyfrowane: ZIP z zaszyfrowanym plikiem (klasyczne szyfrowanie ZIP lub WinZip AES) i 7z z AES, niezależnie od ukrycia nazw plików. Nie ma pytania o hasło; aplikacja wyświetla komunikat „To archiwum jest zaszyfrowane i nie można go otworzyć.”"
+        },
+        {
+          "text": "Pliki `.bz2` i `.xz`, więc `.tar.bz2` i `.tar.xz` nie są otwierane."
+        },
+        {
+          "text": "Niektóre pliki wewnątrz otwieranych archiwów: pliki w 7z spakowane metodą PPMd, BZip2 lub BCJ2 oraz pliki w ZIP spakowane metodą inną niż Deflate lub zapis bez kompresji. Takie pliki są na liście, a próba otwarcia wyświetla komunikat „Ten element jest skompresowany w sposób, którego GladOffice nie potrafi rozpakować.”"
+        },
+        {
+          "text": "Jeśli plik `.tar.gz` lub `.tgz` po wypakowaniu przekracza 500 MB, pojawia się komunikat „To archiwum jest za duże, aby je otworzyć”. Podczas wyświetlania listy plików całe archiwum TAR musi zmieścić się w pamięci."
+        },
+        {
+          "text": "W ciągłym archiwum 7z pliki są kompresowane razem w blokach. Aby wypakować pojedynczy plik, trzeba rozpakować cały blok. Jeśli blok po rozpakowaniu przekracza 500 MB, nie można wypakować żadnego z jego plików."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego niektóre nazwy plików mają dziwne znaki?",
+      "a": "ZIP bez oznaczenia nazw jako UTF-8 jest odczytywany jako UTF-8, gdy pozwalają na to bajty, a w przeciwnym razie jako Latin-1. Nazwy zapisane w innej stronie kodowej, np. przez starsze chińskie lub rosyjskie narzędzia Windows, mogą wtedy mieć błędne znaki."
+    },
+    {
+      "q": "Czy mogę dodawać pliki do archiwum lub je usuwać?",
+      "a": "Nie. Aplikacja Archiwum to przeglądarka: nigdy nie zmienia archiwum. Możesz wypakować pliki i zapisać całe archiwum jako ZIP."
+    }
+  ],
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
+}

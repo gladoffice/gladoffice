@@ -12,6 +12,15 @@ const API = 'https://api.polyhaven.com'
 const LICENCE_URL = 'https://polyhaven.com/license'
 export const assetUrl = (id) => `https://polyhaven.com/a/${id}`
 
+const TAG_CORRECTIONS = new Map([
+  ['celler', 'cellar'],
+  ['fruitbowl', 'fruit bowl'],
+  ['oldfashioned', 'old-fashioned'],
+  ['potplant', 'pot plant'],
+])
+
+export const correctTag = (tag) => TAG_CORRECTIONS.get(tag.toLowerCase().trim()) ?? tag
+
 /** Every model's metadata, by asset id. */
 export const listModels = () => getJson(`${API}/assets?type=models`)
 

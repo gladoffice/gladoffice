@@ -28,7 +28,11 @@ import { model3dUi, startOrbit, stopOrbit } from './ui.svelte'
 import Model3dBody from './Model3dBody.svelte'
 
 const live = vi.hoisted(() => ({ cameras: [] as unknown[], disposed: 0 }))
-vi.mock('./draw', () => ({ drawPoster: async () => new Uint8Array([0x89, 0x50]) }))
+// the poster's default drawing (./poster loads it on use); a body on the editing canvas
+// draws a stale poster again, so without this fake three.js would load after the test
+vi.mock('@gladoffice/scene3d-core/embed/draw', () => ({
+  drawPoster: async () => new Uint8Array([0x89, 0x50]),
+}))
 vi.mock('./live', async () => ({
   clampCamera: (await import('./camera')).clampCamera,
   liveView: async () => ({

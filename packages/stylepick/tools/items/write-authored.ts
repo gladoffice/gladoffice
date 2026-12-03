@@ -4,7 +4,9 @@
  * frames, photo treatment). Names are English here; other languages come from Codex.
  */
 import { DRAWN_DEFAULTS, type StrokeKind } from '@gladoffice/artboard/model'
-import type { LayoutValues } from '../../src/items/layout'
+import { opt, type Suits, type Temperament } from './authored-opt'
+import { SHAPES } from './authored-shapes'
+import { PHOTOS } from './authored-photos'
 import type { MotionValues } from '../../src/items/motion'
 import type { TextureValues } from '../../src/items/texture'
 import type {
@@ -13,22 +15,10 @@ import type {
   IconValues,
   ItemOption,
   LineValues,
-  PhotoFilters,
-  PhotoValues,
-  ShadowValue,
-  ShapeValues,
 } from '../../src/items/types'
 import { ROOT } from '../lib/data'
 import { writeItem } from '../lib/items'
-
-type Temperament = Partial<Record<string, number>>
-type Suits = { temperament?: Temperament; categories?: string[]; avoid?: string[] }
-const opt = <V>(id: string, en: string, values: V, suits: Suits = {}): ItemOption<V> => ({
-  id,
-  name: { en },
-  suits,
-  values,
-})
+import { LAYOUTS } from './authored-layout'
 
 // ── Lines and borders ──────────────────────────────────────────────────────────────
 type Params = [wobble: number, pressure: number, grain: number, taper: number, segment: number]
@@ -637,341 +627,11 @@ export const LINES = [
   line('none', 'No lines', 'solid', [0, 0, 0, 0], 'butt', {}, { temperament: { intensity: -2 } }),
 ]
 
-// ── Shapes and frames ──────────────────────────────────────────────────────────────
-const sh = (x: number, y: number, blur: number, alpha: number, inner = false): ShadowValue => ({
-  x,
-  y,
-  blur,
-  role: 'text',
-  alpha,
-  ...(inner ? { inner } : {}),
-})
-// shapes that turn a photograph into a cut-out
-const figurative = ['photography']
-const masked = (id: string, en: string, mask: string, suits: Suits) =>
-  opt<ShapeValues>(id, en, { radius: 0, mask }, suits)
+// ── Shapes and frames: authored-shapes.ts ──────────────────────────────────────────
+export { SHAPES }
 
-export const SHAPES = [
-  opt<ShapeValues>(
-    'square',
-    'Square',
-    { radius: 0, mask: 'none' },
-    { temperament: { intensity: -1, maturity: -1, fidelity: -1 } },
-  ),
-  opt<ShapeValues>(
-    'square-outline',
-    'Square with outline',
-    {
-      radius: 0,
-      mask: 'none',
-      outline: { width: 1.5, role: 'line' },
-      imageBorder: { width: 1.5, role: 'line' },
-    },
-    { temperament: { intensity: -1 } },
-  ),
-  opt<ShapeValues>(
-    'crisp',
-    'Crisp',
-    { radius: 0.02, mask: 'none' },
-    { temperament: { maturity: -1, fidelity: -1 } },
-  ),
-  opt<ShapeValues>(
-    'soft',
-    'Soft',
-    { radius: 0.08, mask: 'rounded-rect', shadow: sh(0, 4, 16, 0.12) },
-    { temperament: { boldness: -1, sweetness: -1 } },
-  ),
-  opt<ShapeValues>(
-    'soft-large',
-    'Very soft',
-    { radius: 0.16, mask: 'rounded-rect', shadow: sh(0, 8, 28, 0.1) },
-    { temperament: { boldness: -1, maturity: 1, sweetness: -1 } },
-  ),
-  opt<ShapeValues>(
-    'pill',
-    'Pill',
-    { radius: 0.5, mask: 'pill' },
-    { temperament: { maturity: 1, sweetness: -1 } },
-  ),
-  opt<ShapeValues>(
-    'card-shadow',
-    'Card with shadow',
-    { radius: 0.06, mask: 'rounded-rect', shadow: sh(0, 6, 20, 0.18) },
-    { temperament: { nature: 1 } },
-  ),
-  opt<ShapeValues>(
-    'float',
-    'Floating',
-    { radius: 0.12, mask: 'rounded-rect', shadow: sh(0, 16, 40, 0.14) },
-    { temperament: { nature: 1, era: 1 } },
-  ),
-  opt<ShapeValues>(
-    'hard-offset',
-    'Hard offset shadow',
-    {
-      radius: 0,
-      mask: 'none',
-      shadow: sh(6, 6, 0, 1),
-      outline: { width: 2, role: 'text' },
-      imageBorder: { width: 2, role: 'text' },
-    },
-    { temperament: { boldness: 2, maturity: 1 } },
-  ),
-  opt<ShapeValues>(
-    'brutal',
-    'Brutal',
-    {
-      radius: 0,
-      mask: 'none',
-      shadow: sh(8, 8, 0, 1),
-      outline: { width: 3, role: 'text' },
-      imageBorder: { width: 3, role: 'text' },
-    },
-    {
-      temperament: { boldness: 2, intensity: 2 },
-      categories: ['graphic-design/contemporary-graphic'],
-    },
-  ),
-  opt<ShapeValues>(
-    'paper',
-    'Paper',
-    {
-      radius: 0.01,
-      mask: 'none',
-      shadow: sh(0, 2, 6, 0.15),
-      imageBorder: { width: 6, role: 'surface' },
-    },
-    { temperament: { nature: -1, era: -1 } },
-  ),
-  opt<ShapeValues>(
-    'polaroid',
-    'Instant photo',
-    {
-      radius: 0.01,
-      mask: 'none',
-      shadow: sh(0, 3, 10, 0.18),
-      imageBorder: { width: 14, role: 'surface', bottom: 40 },
-    },
-    { temperament: { era: -1, maturity: 1 }, categories: ['photography/film-analog'] },
-  ),
-  opt<ShapeValues>(
-    'stamp',
-    'Stamp',
-    { radius: 0, mask: 'seal', outline: { width: 2, role: 'line', style: 'dashed' } },
-    {
-      temperament: { era: -1 },
-      categories: ['printmaking/print-ephemera', 'printmaking/relief-print'],
-    },
-  ),
-  opt<ShapeValues>(
-    'circle-frame',
-    'Circle',
-    { radius: 0.5, mask: 'circle', imageBorder: { width: 3, role: 'surface' } },
-    { temperament: { sweetness: -1 } },
-  ),
-  opt<ShapeValues>(
-    'arch',
-    'Arch',
-    { radius: 0.5, mask: 'arch' },
-    {
-      temperament: { era: -1, intensity: -1 },
-      categories: ['architecture-interiors', 'literature-mood/classical-european'],
-    },
-  ),
-  masked('blob', 'Blob', 'blob-1', {
-    temperament: { nature: -1, maturity: 1, fidelity: 1 },
-    avoid: figurative,
-  }),
-  masked('organic', 'Organic', 'blob-2', {
-    temperament: { nature: -2, fidelity: 1 },
-    avoid: figurative,
-  }),
-  masked('cloud', 'Cloud', 'cloud', {
-    temperament: { maturity: 2, sweetness: -2, fidelity: 1 },
-    categories: [
-      'animation-comics-games/picture-books',
-      'aesthetics-subcultures/pop-youth',
-      'aesthetics-subcultures/cores-cozy',
-    ],
-    avoid: figurative,
-  }),
-  masked('leaf', 'Leaf', 'leaf', { temperament: { nature: -2, fidelity: 1 }, avoid: figurative }),
-  masked('flower', 'Flower', 'flower-8', {
-    temperament: { nature: -1, sweetness: -2, fidelity: 1 },
-    avoid: figurative,
-  }),
-  masked('heart', 'Heart', 'heart', {
-    temperament: { sweetness: -2, maturity: 1, fidelity: 1 },
-    avoid: figurative,
-  }),
-  masked('star', 'Star', 'star-5', {
-    temperament: { maturity: 2, intensity: 1, fidelity: 1 },
-    avoid: figurative,
-  }),
-  masked('hexagon', 'Hexagon', 'hexagon', { temperament: { nature: 1, era: 1 } }),
-  masked('diamond', 'Diamond', 'diamond', {
-    temperament: { intensity: 1, maturity: -1, fidelity: 1 },
-  }),
-  masked('droplet', 'Droplet', 'droplet', {
-    temperament: { nature: -1, fidelity: 1 },
-    avoid: figurative,
-  }),
-  opt<ShapeValues>(
-    'bubble',
-    'Speech bubble',
-    { radius: 0.1, mask: 'speech-bubble' },
-    { temperament: { maturity: 2 }, categories: ['animation-comics-games'] },
-  ),
-  opt<ShapeValues>(
-    'squircle',
-    'Squircle',
-    { radius: 0.22, mask: 'squircle' },
-    { temperament: { nature: 1, sweetness: -1 } },
-  ),
-  opt<ShapeValues>(
-    'glass',
-    'Glass',
-    {
-      radius: 0.14,
-      mask: 'rounded-rect',
-      shadow: sh(0, 8, 24, 0.08),
-      outline: { width: 1, role: 'surface', alpha: 0.4 },
-      imageBorder: { width: 1, role: 'surface', alpha: 0.4 },
-    },
-    {
-      temperament: { nature: 2, era: 2, luminance: 1 },
-      categories: ['graphic-design/interface-styles', 'digital-internet/internet-aesthetics'],
-    },
-  ),
-  opt<ShapeValues>(
-    'neon-frame',
-    'Neon frame',
-    {
-      radius: 0.04,
-      mask: 'rounded-rect',
-      glow: { role: 'primary', size: 12 },
-      outline: { width: 2, role: 'primary' },
-      imageBorder: { width: 2, role: 'primary' },
-    },
-    {
-      temperament: { nature: 2, luminance: -2, intensity: 2 },
-      categories: [
-        'aesthetics-subcultures/punk-futures',
-        'graphic-design/vernacular-signage',
-        'digital-internet/internet-aesthetics',
-      ],
-    },
-  ),
-  opt<ShapeValues>(
-    'inset',
-    'Inset',
-    { radius: 0.04, mask: 'rounded-rect', shadow: sh(0, 2, 6, 0.2, true) },
-    { temperament: { intensity: -1, era: -1 } },
-  ),
-]
-
-// ── Photo treatment ────────────────────────────────────────────────────────────────
-const f = (
-  brightness: number,
-  contrast: number,
-  saturate: number,
-  more: PhotoFilters = {},
-): PhotoFilters => ({
-  brightness,
-  contrast,
-  saturate,
-  ...more,
-})
-const photo = (id: string, en: string, values: PhotoValues, temperament: Temperament = {}) =>
-  opt(id, en, values, { temperament })
-const duo = (dark: ColourRole, light: ColourRole) => ({
-  kind: 'duotone-from-palette' as const,
-  dark,
-  light,
-})
-
-export const PHOTOS = [
-  photo('natural', 'Natural', {}),
-  photo('bright', 'Bright', { filters: f(108, 100, 105) }, { luminance: 1 }),
-  photo('soft', 'Soft', { filters: f(104, 92, 90) }, { boldness: -1 }),
-  photo('crisp', 'Crisp', { filters: f(100, 115, 105) }, { intensity: 1 }),
-  photo('muted', 'Muted', { filters: f(100, 95, 70) }, { intensity: -1 }),
-  photo('vivid', 'Vivid', { filters: f(102, 108, 135) }, { intensity: 2 }),
-  photo('warm', 'Warm', { filters: f(102, 100, 105, { sepia: 15 }) }, { nature: -1 }),
-  photo('cool', 'Cool', { filters: f(100, 102, 95, { hueRotate: -8 }) }, { nature: 1 }),
-  photo('vintage', 'Vintage', { filters: f(98, 90, 80, { sepia: 35 }) }, { era: -2 }),
-  photo('faded', 'Faded', { filters: f(108, 82, 75) }, { era: -1, intensity: -1 }),
-  photo('film', 'Film', { filters: f(100, 105, 90, { sepia: 10 }) }, { era: -1 }),
-  photo(
-    'noir',
-    'Noir',
-    { filters: f(100, 125, 100, { grayscale: 100 }) },
-    { luminance: -2, intensity: 1 },
-  ),
-  photo(
-    'mono-soft',
-    'Soft black and white',
-    { filters: f(104, 92, 100, { grayscale: 100 }) },
-    { intensity: -1, maturity: -1 },
-  ),
-  photo('sepia', 'Sepia', { filters: f(100, 100, 100, { sepia: 80 }) }, { era: -2 }),
-  photo('duotone', 'Duotone', { recolor: duo('text', 'primary') }, { intensity: 1, fidelity: 1 }),
-  photo(
-    'duotone-accent',
-    'Duotone accent',
-    { recolor: duo('primary', 'ground') },
-    { intensity: 1, fidelity: 1 },
-  ),
-  photo(
-    'bi-level',
-    'Two-tone print',
-    { recolor: { kind: 'biLevel', threshold: 50 } },
-    { boldness: 2, fidelity: 2 },
-  ),
-  photo('high-key', 'High key', { filters: f(118, 90, 90) }, { luminance: 2 }),
-  photo('low-key', 'Low key', { filters: f(88, 118, 100) }, { luminance: -2 }),
-  photo('pastel', 'Pastel', { filters: f(110, 85, 80) }, { sweetness: -2, luminance: 1 }),
-  photo('dramatic', 'Dramatic', { filters: f(95, 130, 110) }, { intensity: 2, boldness: 1 }),
-  photo('matte', 'Matte', { filters: f(104, 88, 92) }, { intensity: -1 }),
-  photo(
-    'golden',
-    'Golden',
-    { filters: f(104, 100, 110, { sepia: 20, hueRotate: -5 }) },
-    { nature: -1, luminance: 1 },
-  ),
-  photo(
-    'cyan-shift',
-    'Cyan shift',
-    { filters: f(100, 105, 100, { hueRotate: 15 }) },
-    { nature: 1, era: 1, fidelity: 1 },
-  ),
-  photo(
-    'magenta-shift',
-    'Magenta shift',
-    { filters: f(100, 105, 105, { hueRotate: -20 }) },
-    { nature: 1, intensity: 1 },
-  ),
-  photo(
-    'dreamy',
-    'Dreamy',
-    { filters: f(106, 90, 95, { blur: 0.6 }) },
-    { fidelity: 1, sweetness: -1 },
-  ),
-  photo(
-    'xerox',
-    'Photocopy',
-    { filters: f(105, 160, 100, { grayscale: 100 }) },
-    { fidelity: 2, intensity: 2 },
-  ),
-  photo(
-    'risograph',
-    'Risograph',
-    { recolor: duo('primary', 'accent') },
-    { fidelity: 1, maturity: 1 },
-  ),
-  photo('print-cmyk', 'Print colour', { filters: f(100, 112, 120) }, { intensity: 1, era: -1 }),
-  photo('frame-only', 'Frame only', {}, {}),
-]
+// ── Photo treatment: authored-photos.ts ────────────────────────────────────────────
+export { PHOTOS }
 
 // ── Motion ─────────────────────────────────────────────────────────────────────────
 type E = MotionValues['entrance']['heading']
@@ -985,6 +645,7 @@ const motion = (
   transition: MotionValues['transition'],
   temperament: Temperament,
   categories?: string[],
+  easing?: MotionValues['easing'],
 ) =>
   opt<MotionValues>(
     id,
@@ -994,6 +655,7 @@ const motion = (
       duration: { heading: dh, text: dt, picture: dp, other: dO },
       stagger,
       emphasis,
+      ...(easing ? { easing } : {}),
       transition,
       reduced: {
         entrance: {
@@ -1100,6 +762,9 @@ export const MOTION = [
     null,
     { effect: 'dissolve', duration: 300 },
     { era: -1, nature: -1, fidelity: 1, maturity: 1 },
+    undefined,
+    // every move in 4 visible steps (data/motion.json, the stop-motion personality)
+    'steps(4)',
   ),
   motion(
     'stop-motion-type',
@@ -1115,6 +780,7 @@ export const MOTION = [
       'animation-comics-games/experimental-animation',
       'printmaking/print-ephemera',
     ],
+    'steps(4)',
   ),
   motion(
     'showcase-reveal',
@@ -1239,102 +905,6 @@ export const TEXTURES = [
   tex('scanlines', 'Scanlines', 1, 0.06, { nature: 1, era: -1 }, 'text', [
     'digital-internet/pixel-retro-computing',
   ]),
-]
-
-// ── Layout ─────────────────────────────────────────────────────────────────────────
-const layout = (
-  id: string,
-  en: string,
-  values: LayoutValues,
-  temperament: Temperament,
-  categories?: string[],
-) => opt<LayoutValues>(id, en, values, { temperament, ...(categories ? { categories } : {}) })
-
-export const LAYOUTS = [
-  layout(
-    'airy-centred',
-    'Airy and centred',
-    { density: 'sparse', align: 'center', whitespace: 0.85, grid: 'loose', pictureShare: 0.3 },
-    { intensity: -2, maturity: -1 },
-  ),
-  layout(
-    'airy-left',
-    'Airy, left-aligned',
-    { density: 'sparse', align: 'left', whitespace: 0.8, grid: 'loose', pictureShare: 0.3 },
-    { intensity: -1 },
-  ),
-  layout(
-    'balanced',
-    'Balanced',
-    { density: 'medium', align: 'left', whitespace: 0.5, grid: 'loose', pictureShare: 0.4 },
-    {},
-  ),
-  layout(
-    'editorial-grid',
-    'Editorial grid',
-    { density: 'medium', align: 'left', whitespace: 0.55, grid: 'strict', pictureShare: 0.4 },
-    { maturity: -1 },
-    ['literature-mood'],
-  ),
-  layout(
-    'magazine',
-    'Magazine',
-    { density: 'medium', align: 'mixed', whitespace: 0.4, grid: 'loose', pictureShare: 0.55 },
-    { intensity: 1 },
-  ),
-  layout(
-    'dense-info',
-    'Dense information',
-    { density: 'dense', align: 'left', whitespace: 0.2, grid: 'strict', pictureShare: 0.2 },
-    { nature: 1, intensity: 1 },
-  ),
-  layout(
-    'gallery',
-    'Gallery',
-    { density: 'medium', align: 'center', whitespace: 0.5, grid: 'strict', pictureShare: 0.8 },
-    { intensity: -1 },
-    ['photography', 'art-movements'],
-  ),
-  layout(
-    'picture-led',
-    'Picture-led',
-    { density: 'sparse', align: 'left', whitespace: 0.35, grid: 'free', pictureShare: 0.95 },
-    { boldness: 1 },
-  ),
-  layout(
-    'type-led',
-    'Type-led',
-    { density: 'sparse', align: 'left', whitespace: 0.6, grid: 'loose', pictureShare: 0.05 },
-    { boldness: 1, nature: 1 },
-    ['graphic-design'],
-  ),
-  layout(
-    'asymmetric',
-    'Asymmetric',
-    { density: 'medium', align: 'mixed', whitespace: 0.6, grid: 'free', pictureShare: 0.4 },
-    { fidelity: 1, era: 1 },
-  ),
-  layout(
-    'strict-grid',
-    'Strict grid',
-    { density: 'medium', align: 'left', whitespace: 0.45, grid: 'strict', pictureShare: 0.35 },
-    { nature: 2, intensity: -1 },
-    ['graphic-design/modernist-graphic'],
-  ),
-  layout(
-    'free-collage',
-    'Free collage',
-    { density: 'dense', align: 'mixed', whitespace: 0.25, grid: 'free', pictureShare: 0.7 },
-    { maturity: 2, fidelity: 1 },
-    ['crafts-folk/paper-craft'],
-  ),
-  layout(
-    'masonry',
-    'Masonry',
-    { density: 'medium', align: 'left', whitespace: 0.3, grid: 'loose', pictureShare: 0.7 },
-    { intensity: 1, maturity: 1 },
-    ['aesthetics-subcultures/cores-cozy', 'aesthetics-subcultures/pop-youth'],
-  ),
 ]
 
 // ── Icon style ─────────────────────────────────────────────────────────────────────

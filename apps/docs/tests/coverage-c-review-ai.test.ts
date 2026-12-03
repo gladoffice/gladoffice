@@ -162,12 +162,3 @@ it.each([
     expect(f.texts()).toEqual(['Their are two mistake here.', 'Second paragraph stays.'])
   },
 )
-
-it('Docs View AI Panel opens the dock for composing without sending anything', async () => {
-  const f = await dock()
-  f.controller.ribbonActions.onToggleAi()
-  expect(f.launches.at(-1)).toMatchObject({ intent: 'compose', sessionId: 'review-dock' })
-  expect(await f.dispatch()).toMatchObject({ ok: true })
-  expect(f.opens).toHaveBeenCalled()
-  expect(f.fetch).not.toHaveBeenCalled()
-})

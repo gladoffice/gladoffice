@@ -1,0 +1,65 @@
+{
+  "title": "Tệp mẫu XLTX: định dạng và cách mở | GladOffice",
+  "description": "XLTX là mẫu Excel, điểm khởi đầu cho sổ làm việc mới. Mở .xltx miễn phí trong trình duyệt để có sổ XLSX mới sẵn sàng điền và lưu.",
+  "h1": "XLTX",
+  "name": "Mẫu Excel",
+  "lead": "Tệp XLTX là sổ làm việc để sao chép: ngân sách, hóa đơn hoặc bảng chấm công có sẵn bố trí, công thức và kiểu. Mở tệp sẽ tạo sổ làm việc mới.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.xltx`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.template`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Microsoft, thuộc Office Open XML"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Cùng gói ZIP chứa các phần XML như XLSX, được đánh dấu là mẫu"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp XLTX là gì",
+      "paragraphs": [
+        "XLTX là sổ [XLSX](formats/xlsx) có phần chính được đánh dấu là mẫu. Khi mở mẫu trong Excel, bạn nhận sổ mới chưa đặt tên dựa trên mẫu, còn bản thân mẫu giữ nguyên.",
+        "Mẫu có macro dùng phần mở rộng `.xltm`."
+      ]
+    },
+    {
+      "h2": "Cách GladOffice mở mẫu",
+      "paragraphs": [
+        "Ứng dụng Bảng tính hoạt động như Excel. Mở `budget.xltx` tạo sổ mới tên `budget.xlsx`, với cùng trang tính, công thức và kiểu. Lần Lưu đầu hỏi nơi đặt tệp nên mẫu không bao giờ bị ghi đè.",
+        "Mẫu `.xltm` cũng mở dưới dạng sổ làm việc `.xlsm` mới và giữ nguyên macro."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Mở `.xltx` thành sổ `.xlsx` mới dựa trên mẫu. Không lưu mẫu."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Mở thành", "Macro"],
+    "rows": [
+      {
+        "label": "XLTX",
+        "cells": ["Sổ làm việc mới", "Không"]
+      },
+      {
+        "label": "XLTM",
+        "cells": ["Sổ làm việc mới có macro", "Có"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Chính tệp đó", "Không"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
+}

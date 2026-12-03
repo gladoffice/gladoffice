@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, expect, it } from 'vitest';
+import '../engine/helpers/pdfium';
+import { makeFixture } from '../engine/helpers/fixtures';
+import type { PdfAgentSurface } from '@/app/ai/agent-surface';
+import { protectActions } from '@/app/protect/protectActions';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
+import { listRedactions } from '@/engine/pdfium/redact';
+import { extractPageText } from '@/engine/pdfium/text';
+import { searchPage } from '@/engine/pdfium/textsel';
+import { createSelfSignedId, signDocument } from '@/engine/sign';
+import { call, openAgent, saved, send, textPdf } from './helpers/agent-ops';
+
+let agent: PdfAgentSurface | undefined;
+afterEach(() => {
+  agent?.dispose();
+  agent = undefined;
+  documentStore.getState().close();
+});
+
+/** The native box around `text` on a zero-based page, padded by 2 points. */
+function around(page: number, text: string) {
+  const [hit] = searchPage(documentStore.getState().doc!, page, text);
+  const boxes = hit!.rects;
+  return {
+    left: Math.min(...boxes.map((box) => box.left)) - 2,
+    bottom: Math.min(...boxes.map((box) => box.bottom)) - 2,
+    right: Math.max(...boxes.map((box) => box.right)) + 2,
+    top: Math.max(...boxes.map((box) => box.top)) + 2,
+  };
+}
+const text = (page: number) => saved((doc) => extractPageText(doc, page));
+const runs = () => historyStore.getState().past.map((entry) => entry.run);
+
+it('PDF agent redacts areas through the redaction commands in one history entry', async () => {
+  agent = await openAgent(await textPdf([[0, 'Keep this']]));
+  const area = around(0, 'Page one');
+  await agent.beginRun({ runId: 'assess', attachmentIds: [] });
+  expect(
+    await agent.assess!({
+      runId: 'assess',
+      call: call('pdf_redact_area', {
+        areas: [
+          { page: 1, rect: area },
+          { page: 2, rect: area },
+        ],
+      }),
+    }),
+  ).toEqual({ ok: true, value: { kind: 'redact', count: 2, name: 'pages 1, 2' } });
+  await agent.endRun({ runId: 'assess' });
+  const [redacted] = await send(agent, 'redact', [
+    call('pdf_redact_area', { areas: [{ page: 1, rect: area }] }),
+  ]);
+  expect(redacted).toMatchObject({ ok: true, value: { mutated: true } });
+  expect(await text(0)).not.toContain('Page one');
+  expect(await text(0)).toContain('Keep this');
+  expect(await text(1)).toContain('Page two');
+  expect(await saved((doc) => listRedactions(doc))).toEqual([]);
+  expect(runs()).toEqual(['redact']);
+  expect(await agent.undoRun({ runId: 'redact' })).toEqual({ ok: true, value: 'undone' });
+  expect(await text(0)).toContain('Page one');
+});
+
+it("PDF agent applies the user's pending redaction marks and refuses when there are none", async () => {
+  agent = await openAgent(await textPdf());
+  const [none] = await send(agent, 'none', [call('pdf_redactions_apply')]);
+  expect(none).toMatchObject({ ok: false, code: 'invalid' });
+  expect(await protectActions.markArea(1, around(1, 'Page two'))).toBe(true);
+  await agent.beginRun({ runId: 'assess', attachmentIds: [] });
+  expect(await agent.assess!({ runId: 'assess', call: call('pdf_redactions_apply') })).toEqual({
+    ok: true,
+    value: { kind: 'redact' },
+  });
+  await agent.endRun({ runId: 'assess' });
+  const [applied] = await send(agent, 'apply', [call('pdf_redactions_apply')]);
+  expect(applied).toMatchObject({ ok: true, value: { mutated: true } });
+  expect(await text(1)).not.toContain('Page two');
+  expect(await text(0)).toContain('Page one');
+  expect(await saved((doc) => listRedactions(doc))).toEqual([]);
+  expect(runs()).toEqual([undefined, 'apply']);
+  // text redaction is possible again once the marks are applied
+  const [phrase] = await send(agent, 'phrase', [call('pdf_redact_text', { page: 1, find: 'one' })]);
+  expect(phrase).toMatchObject({ ok: true, value: { mutated: true } });
+});
+
+it('PDF agent area redaction refuses pending marks and a signed source', async () => {
+  agent = await openAgent(await textPdf());
+  const area = around(0, 'Page one');
+  expect(await protectActions.markArea(1, around(1, 'Page two'))).toBe(true);
+  const before = documentStore.getState().file!.bytes;
+  const [pending] = await send(agent, 'pending', [
+    call('pdf_redact_area', { areas: [{ page: 1, rect: area }] }),
+  ]);
+  expect(pending).toMatchObject({ ok: false, code: 'invalid' });
+  expect(!pending!.ok && pending!.message).toMatch(/pdf_redactions_apply/);
+  expect(documentStore.getState().file!.bytes).toBe(before);
+  agent.dispose();
+  documentStore.getState().close();
+
+  const { id } = await createSelfSignedId({ name: 'Agent Test', password: 'test', days: 1 });
+  agent = await openAgent(await signDocument(await makeFixture('text'), { id, pageIndex: 0 }));
+  const signed = documentStore.getState().file;
+  const replies = await send(agent, 'signed', [
+    call('pdf_redact_area', {
+      areas: [{ page: 1, rect: { left: 0, bottom: 0, right: 50, top: 50 } }],
+    }),
+    call('pdf_redactions_apply'),
+  ]);
+  for (const reply of replies) {
+    expect(reply).toMatchObject({ ok: false, code: 'unsupported' });
+    expect(!reply.ok && reply.message).toMatch(/signed PDF/);
+  }
+  expect(documentStore.getState().file).toBe(signed);
+});

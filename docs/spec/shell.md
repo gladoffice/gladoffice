@@ -23,14 +23,21 @@ From the start of the line to the end:
 - the connection state, shown only when offline;
 - the language menu;
 - the theme toggle;
-- the AI assistant toggle, shown only while a provider is configured and an editor tab
-  is active (see Agent dock);
-- AI settings;
+- **AI** (owner decision, 2026-11-30, replacing the AI settings button with its modal and the
+  separate AI assistant toggle): one button, the AI star (`#ai-button`, the shell's `ai`
+  icon), always shown in the app, on Home and in the editors alike, never on the static
+  pages. Accessible name "AI assistant" (`agentDock`), title "Open AI assistant" or "Close AI
+  assistant" (`agentDockOpen`, `agentDockClose`), `aria-pressed` while the dock is open. It is
+  an `<a href>` to `#/ai-settings`; an unmodified click opens or closes the agent dock (Agent
+  dock, below), which is the AI settings until a provider is configured and the assistant
+  under its collapsed settings after. Acceptance (`apps/web/tests/components/top-bar.test.ts`):
+  `one AI button, always shown in the app, toggles the agent dock and says whether it is
+open`;
 - **Information** (an info icon; owner decision, 2026-11-20, replacing the About button
   and its About dialog): shown everywhere in the app, on Home and inside the editors alike,
   the same button in the same bar, and not on the static pages, the style site or the
-  Knowledge site. A menu button (title and accessible name
-  "Information", `info`) whose dropdown lists **Styles**, **Knowledge**, **Licenses**,
+  Help site. A menu button (title and accessible name
+  "Information", `info`) whose dropdown lists **Styles**, **Help**, **Licenses**,
   **Privacy** and **About**, in that order, each a link to that page in the interface
   language, or in English where the page has none (the Home footer's labels and paths,
   `apps/web/src/site-footer.ts`, `infoLinks`), opening in a new tab so open documents
@@ -41,14 +48,14 @@ From the start of the line to the end:
   back to the button, a press outside closes it. Hover never flickers: the menu closes
   250 ms after the pointer leaves the button and the menu, and a bridge over the gap
   keeps it open while the pointer moves from the button to the menu. The static pages,
-  the style site and the Knowledge site have no Information button: their site links name
+  the style site and the Help site have no Information button: their site links name
   the same pages.
 - **Download & storage** (owner decision, 2026-11-20; named "Download & settings" until the
   same day's Settings decision): an icon button with the shell's `install` icon (title and
   accessible name "Download & storage", `downloadStorage`, also the title of the dialog it
   opens), after Information and before Settings in the app and before the GitHub link
   outside it, on every bar: Home, the static pages, the style site and
-  the Knowledge site. It is an `<a href>` to the Install dialog's address (Install ›
+  the Help site. It is an `<a href>` to the Install dialog's address (Install ›
   Address): in the app `#/install`, where an unmodified primary click opens the dialog in
   place (`plainClick`, `openInstall`) and a modified click is the browser's; outside the
   app the app's home with `#/install` (`/#/install` from the site root, `./#/install` or
@@ -58,8 +65,8 @@ From the start of the line to the end:
   has no Download button.
 - **Settings** (owner decision, 2026-11-20): an icon button with a gear (Lucide `settings`),
   title and accessible name "Settings" (`settings`), right after Download & storage, in the
-  app only (Home and the editors alike; the static pages, the style site and the Knowledge
-  site have none). It is an `<a href>` to `#/settings`, the Settings dialog's address, which
+  app only (Home and the editors alike; the static pages, the style site, the Help site and
+  the docs have none). It is an `<a href>` to `#/settings`, the Settings dialog's address, which
   an unmodified click opens in place with a history entry of its own (`plainClick`,
   `openSettings`), as the Download button does (Settings › Address, below).
 - the GitHub link (https://github.com/gladoffice/gladoffice), with the GitHub mark and the
@@ -68,28 +75,28 @@ From the start of the line to the end:
   a phone of 2026-11-05 and the site links' menu taking the theme switch of 2026-11-03): at
   650 px and narrower, where the bar itself narrows, every icon of the bar collapses into
   one **Menu** button (the three-line icon; title and accessible name "Menu", `menu`) at
-  the bar's end: the language menu, the theme toggle, the AI assistant's toggle and AI
-  settings where the app shows them, Information, Download & storage, Settings (the app),
+  the bar's end: the language menu, the theme toggle, the AI button where the app shows it,
+  Information, Download & storage, Settings (the app),
   GitHub, and on the
-  static pages, the style site and the Knowledge site the site links' menu too. Wider, the
+  static pages, the style site and the Help site the site links' menu too. Wider, the
   Menu is hidden and the bar is as above. The style site's search and a style page's
   contents button are the page's own tools, not the bar's icons, and stay in the bar. It is
   one component on every bar (`BarMenu.svelte`, rendered by `TopBar.svelte`, so the static
-  pages, the style site and the Knowledge site get it through the shared chrome) and one
+  pages, the style site and the Help site get it through the shared chrome) and one
   script (`src/lib/bar-menu.ts`, on `src/lib/hover-menu.ts`), which the app runs and the
   static pages' inline script carries.
   - Its list is a row per control, each with the control's icon and label: on the pages
-    outside the app first the site links (Styles, Knowledge, Licenses, Privacy, About, Open
+    outside the app first the site links (Styles, Help, Docs, Licenses, Privacy, About, Open
     GladOffice; the current page marked) and a rule; then **Information** (the app),
     **Language**, the theme switch ("Switch to dark theme" or "Switch to light theme", the
-    moon or the sun), **AI settings** and the AI assistant's toggle (the app, where its
-    buttons show), **Download & storage**, **Settings** (the app) and **GladOffice on
+    moon or the sun), **AI assistant** (the app: the AI button's row, a `menuitemcheckbox`
+    checked while the dock is open), **Download & storage**, **Settings** (the app) and **GladOffice on
     GitHub**.
   - Information and Language open a **submenu**: Information its five pages (as the
     Information menu), Language the language list (the page's own languages; on a static
     page the script copies the language menu's links in, so the page's HTML does not repeat
-    them), the current language checked (`menuitemradio`). The theme switch, AI settings,
-    the assistant's toggle, Download & storage, Settings and GitHub act directly and close
+    them), the current language checked (`menuitemradio`). The theme switch, the AI
+    assistant row, Download & storage, Settings and GitHub act directly and close
     the Menu.
   - It opens like the Information menu: on mouse hover, on a tap or click, on keyboard focus
     or activation; it closes 250 ms after the pointer leaves, on a press outside and on
@@ -181,9 +188,10 @@ desktop window buttons end the bar in both themes and text directions`.
 Home and the static About, Privacy, Licences and 404 pages use the same
 `TopBar.svelte` component and language-menu markup. Its props supply labels, theme,
 links and live actions; the app header supplies tabs and connection/agent controls.
-Static pages omit AI settings and the Information menu and place their six site links
-(Styles, Knowledge, Licenses, Privacy, About, Open GladOffice: the Information menu's order,
-owner decision 2026-11-20) before the language
+Static pages omit the AI button and the Information menu and place their seven site links
+(Styles, Help, Docs, Licenses, Privacy, About, Open GladOffice: the Information menu's order
+with the developer docs after Help, owner decisions 2026-11-20 and 2026-12-01; the Docs link
+is in this bar only, not in the Information menu or the footer) before the language
 button, folding them into a compact disclosure on phones. The links' `nav` follows the
 disclosure's `summary` as a sibling, not inside the `details`: content of a closed
 `details` stays hidden (and out of the accessibility tree) wherever `::details-content`
@@ -197,7 +205,7 @@ current link is in the text colour, and "Open GladOffice" (class `site-nav-open`
 in the text colour with the ground's colour as its text, in bold (weight 650): a button, not a
 plain link, so the plain links' weight rule (400, the current page 700) leaves it out; the name
 in it is the brand wordmark (Brand wordmark, below) in the pill's text colour (owner, 2026-11-12;
-`apps/web/src/topbar.css`; knowledge-site.md, Header look). Their Download & storage
+`apps/web/src/topbar.css`; help-site.md, Header look). Their Download & storage
 button is a plain link into the app (Header above); there is no About dialog any more (owner
 decision, 2026-11-20): the About page is one of the site links.
 Ordinary app actions stay unchanged.
@@ -212,7 +220,7 @@ third, `tools`, places a page's own buttons between the site links' menu and the
 menu (a style page's contents button, styles-site.md, Style page, Contents; owner decision
 2026-11-03). Home and the static pages pass none and render as before.
 Acceptance (`apps/web/tests/components/info-menu.test.ts`): `the Information menu lists
-Styles, Knowledge, Licenses, Privacy and About in the interface language`, `the Information
+Styles, Help, Licenses, Privacy and About in the interface language`, `the Information
 menu opens on hover and stays open while the pointer crosses to it`, `the Information menu
 is a menu button: arrow keys move, Escape closes and returns the focus`, `a tap opens and
 closes the Information menu`; (`apps/web/tests/components/top-bar.test.ts`) `the Download
@@ -261,18 +269,18 @@ class="gladoffice-wordmark-glad">Glad</span>Office</span>`, from `apps/web/src/w
   colour, for contrast, and on the static pages (About) the word inside the page text keeps the text's own colour, only its letterforms are the logo's (owner, 2026-11-14; `apps/web/site/site.css`). The font is two tiny subsets of the hosted Outfit (`packages/ui/src/fonts/wordmark-*.woff2`:
   the glyphs of Glad at 700 and of Office at 400, under 1 KB each, `font-display: block`, so the word never
   swaps): the static pages inline them as data URLs in their inline style sheet, the style
-  and Knowledge sites serve them as hashed files under their own asset folder with a
+  and Help sites serve them as hashed files under their own asset folder with a
   preload. The app itself never loads them, so the app's first open makes no new request.
   Used in: "Open GladOffice" in the top bar of the static pages, the style site and the
-  Knowledge site; the About page's title and lead line (site-pages.md, Content); the
-  Knowledge site's intro line (knowledge-site.md, The GladOffice intro). Not used where the
+  Help site; the About page's title and lead line (site-pages.md, Content); the
+  Help site's intro line (help-site.md, The GladOffice intro). Not used where the
   logo lockup already shows the wordmark (header, footer, share pictures), in the app's own
   interface (Home, the Install dialog: the app's bundle stays as it is), or where the name is
   just a word in a sentence. Acceptance: `the brand wordmark markup is the same in Svelte and
 in HTML strings`, `brand strings keep the {brand} placeholder in every language`, `the
 static pages and the sites use the brand wordmark in the listed places`
-  (`apps/web/tests/wordmark.test.ts`), `the Knowledge intro keeps the {brand} placeholder in
-every language` (`apps/styles-site/tests/knowledge-brand.test.ts`), `the brand wordmark matches the logo's wordmark in
+  (`apps/web/tests/wordmark.test.ts`), `the Help intro keeps the {brand} placeholder in
+every language` (`apps/styles-site/tests/help-brand.test.ts`), `the brand wordmark matches the logo's wordmark in
 both themes` (`e2e/web/site-pages.spec.ts`).
 
 - **Kind colours** (owner decision 2026-10-20). Each kind of document has one hue, used
@@ -721,14 +729,15 @@ the style site through `siteChrome`, like its top bar).
 - **Content, in this order:** the GladOffice logo with its wordmark, a link to the main
   site's home (`/`; the main site's home has no per-language address), named by the shell's
   `brandHome` ("GladOffice home"); then **Styles** (the style site's home in the page
-  language, `/styles/<lang>/`), **Knowledge** (the Knowledge site's hub in the page language,
-  `/<lang>/knowledge`; knowledge-site.md, owner decision 2026-11-12), **Licenses** (the short label of the
+  language, `/<lang>/styles/`), **Help** (the Help site's hub in the page language,
+  `/<lang>/help`, the language first; help-site.md, owner decisions 2026-11-12 and
+  2026-12-01), **Licenses** (the short label of the
   top bar, the page itself keeps its title Licences & credits), **Privacy**, **About** (the top
   bar's and the Information menu's order, owner decision 2026-11-20) and last **GitHub**
   (`https://github.com/gladoffice/gladoffice`, never translated).
-- **Labels** are the top bar's: the static pages' `navStyles`, `navKnowledge`, `navAbout`,
+- **Labels** are the top bar's: the static pages' `navStyles`, `navHelp`, `navAbout`,
   `navPrivacy` and `navLicenses` in the page language; in the app the shell's `footerStyles`,
-  `footerKnowledge`, `footerAbout`, `privacyLink` and `footerLicenses`, which equal them in
+  `footerHelp`, `footerAbout`, `privacyLink` and `footerLicenses`, which equal them in
   every language.
 - **Addresses** follow the top bar's: relative on the static pages (with `data-file-href` for
   `file://` previews), from the site root on 404 and on the style site, and in the app the
@@ -738,8 +747,8 @@ the style site through `siteChrome`, like its top bar).
   pages' label, the shell's key of the same name). In the app every footer link opens in a
   new tab (so open documents stay) and carries the same hint; the logo stays in the app.
 - **Current page.** The link to the page shown has `aria-current="page"`: the logo on Home,
-  About, Privacy or Licenses on their page, Styles on every style-site page, Knowledge on
-  every Knowledge page; none on
+  About, Privacy or Licenses on their page, Styles on every style-site page, Help on
+  every Help page; none on
   Connector and 404.
 - **Look.** Theme tokens only, in both themes; a centred row that wraps, the logo first
   (mirrored order in right-to-left languages); links in the secondary text colour, the
@@ -748,15 +757,15 @@ the style site through `siteChrome`, like its top bar).
   44 px on touch screens (`pointer: coarse`); no sideways scroll at 320 px (280 px best
   effort). On the style site it reads the page's colours (the style's on a style page, the
   occasion's under Today's style; styles-site.md).
-- **Licence line** (owner decision, 2026-11-28; LICENSE). On the Styles and Knowledge sites
+- **Licence line** (owner decision, 2026-11-28; LICENSE). On the Styles and Help sites
   only, a last line under the links says what their content is under: `footerLicence`,
   "Text CC BY-SA 4.0 · Pictures CC0 · Code Apache-2.0", each licence name a link to its
   legal text: CC BY-SA 4.0 and CC0 to creativecommons.org (external, so a new tab with
   `rel="noopener noreferrer"` and the footer's hint), Apache-2.0 to the site's own
   `/licenses/LICENSE-APACHE`. Home and the static pages show no licence line. Acceptance:
-  `the Styles and Knowledge footers end with the licence line, its Creative Commons links in a
+  `the Styles and Help footers end with the licence line, its Creative Commons links in a
 new tab` (`apps/web/tests/site-pages.test.ts`).
-- Acceptance: `the site footer lists the logo, Styles, Knowledge, Licenses, Privacy, About
+- Acceptance: `the site footer lists the logo, Styles, Help, Licenses, Privacy, About
 and GitHub in that order` (`apps/web/tests/site-footer.test.ts`),
   `Home's footer is the site footer with every link in a new tab`
   (`apps/web/tests/components/home.test.ts`), `the static pages and the style site share
@@ -959,7 +968,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
       and saves" and "exports only"). Every editor has three lists, read from one place:
       `homeCategories` in `apps/web/src/file-kind.ts`, built from `kindRegistry` and
       `homeCardRegistry` (`apps/web/src/shell-registry.ts`). Home's bubbles and the
-      Knowledge site's app pages (knowledge-site.md, App pages) both show them.
+      Help site's app pages (help-site.md, App pages) both show them.
       - **Opens**: every format the editor opens: its own extensions (the first `typical`,
         then the format a new file saves as, then the rest), then the formats File › Open
         with gives it (`openWithChoices`: Docs `.md .html .txt`, Image `.svg`, Audio a
@@ -984,7 +993,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         comments, value types or cue numbers from some source. The SVG editor's `.svg` stays
         the one `alsoSaved` exception below: its Save writes the `.svg` losing nothing, and
         Optimized SVG is a separate, lossy writer of the same extension, so `.svg` is in both
-        lists, on Home's tooltip and on the Knowledge app page alike.
+        lists, on Home's tooltip and on the Help app page alike.
         Bundles written as a `.zip` (picture sets, HyperFrames and Remotion projects, a
         frame sequence) are left out: a list names file formats, and `.zip` is the Archive
         viewer's. Dedicated converters (Batch convert's picture batch, the PDF editor's Make
@@ -1021,7 +1030,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         Music saves `.gladmusic` only: an opened MusicXML, MIDI or ABC file becomes a new
         `.gladmusic` song, and those formats are written by Export (`apps/music/src/formats.ts`).
 
-        A viewer (no Home card; its Knowledge app page) opens its kind's extensions, saves
+        A viewer (no Home card; its Help app page) opens its kind's extensions, saves
         nothing and exports what its Save As converts to, plus what its own controls write
         outside Save As (`alsoExports` on its `kindRegistry` entry): the Video viewer's Save
         frame as PNG, so it exports `.webm .mp4 .gif .png` (owner decision, 2026-11-25).
@@ -1949,8 +1958,8 @@ and moves the rest`, `restoring grows the item out of the hidden pill`, `Home ch
 once without View Transitions or with reduced motion`.
 - **Template search.** The Home search field has a faint bottom border. A magnifier
   button inside its inline-end edge submits the same search as Enter; it is keyboard
-  reachable and has a pointer cursor. Acceptance (`e2e/web/home-layout.spec.ts`):
-  `Home template search submits from its inset button and Enter`.
+  reachable and has a pointer cursor. Acceptance (`e2e/web/shell.spec.ts`):
+  `the Home template search opens the gallery with its results`.
   The Recent files field shares this border and inset magnifier placement, but its
   magnifier is a plain icon: typing filters the files immediately. Acceptance:
   `Home recent search filters as typed with a plain inset magnifier`
@@ -1970,7 +1979,7 @@ for two seconds`, `Home format bubbles share their hovered card border colour`.
   `Home descriptions use the full card content width below the title row`
   (`e2e/web/home-layout.spec.ts`).
 - **Footer** (owner, 2026-10-31; one footer for every site, 2026-11-02). Home ends with
-  the site footer (Site footer, above): the logo, Styles, Knowledge, Licenses, Privacy,
+  the site footer (Site footer, above): the logo, Styles, Help, Licenses, Privacy,
   About and GitHub. Each page opens in the interface language, or in English when the site has none
   in it, in a new tab so open documents stay. Acceptance:
   `Home's footer is the site footer with every link in a new tab`
@@ -2256,15 +2265,15 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   and the palette entry are `<a href="#/convert">` handled in-app only for an unmodified
   primary click (`plainClick`).
 - **Prefilled route.** `#/convert?to=<ext>&from=<ext>[,<ext>…]` (conversions.md, 10.4):
-  `to` preselects One format for all with that target, `from` limits Add files. Knowledge
+  `to` preselects One format for all with that target, `from` limits Add files. Help
   pages link to it.
 - **Path redirects on the main site** (as New links; owner, 2026-11-16): the exact path
   `/convert` goes to `/#/convert` and `/viewers` to `/#/viewers`, 302, keeping the query
   (`/convert?to=pdf` reaches the page with `to=pdf`: the app reads the query from the hash
   or, as a host may leave it, from the search). Never `/convert/*`: the converter's files
-  live under `/convert/manifest.json` and `/convert/<module>.<hash>/`. The Knowledge site's
+  live under `/convert/manifest.json` and `/convert/<module>.<hash>/`. The Help site's
   conversion pages moved from `/convert` to `/conversions` so that `/convert` is the app's
-  (knowledge-site.md). The app itself has no language paths (a deep link takes `?lang=`),
+  (help-site.md). The app itself has no language paths (a deep link takes `?lang=`),
   so no redirect is repeated under a language prefix. `apps/web/public/_redirects` holds the
   rules; `vite dev`, `vite preview` (`config/new-links.ts`), the static server used for
   previews and the 4179 routing (`tools/serve-static.mjs`, which reads `_redirects` with
@@ -2671,6 +2680,48 @@ the other editor after Discard opens the saved file, not the discarded edit`.
   `a tab reopened after a cross-format Save As ignores save-as-first`
   (`apps/web/tests/workspace-save-as.test.ts`), `an editor frame sends save-as-first to
 the shell` (`apps/web/tests/editor-runtime-save-as-first.test.ts`).
+- **A file of a newer version** (owner decision, 2026-11-30): a file of a higher major
+  version than this GladOffice reads (docs/format/README.md, Versions and extensions). Every
+  reader throws one error for it, `NewerFormatError` (`code: 'newer_format'`, `format`,
+  `fileSchema`, `appSchema`; `@gladoffice/platform/newer-format`), and the shell words it
+  once, whatever the format and whichever editor read it. What an old version says to a file
+  from a newer one cannot be changed after it ships, so the words are the shell's own, in the
+  user's language, never an engine's English message.
+  - **Refused** (`.glad`, `.gladdoc`, `.gladsheet`, `.gladmusic`): the editor's mount
+    rejects with the error, or an error whose `cause` is it, and the shell finds it there
+    (`newerFormatOf`, `newerField`; its code and the panel's load only with such a failure,
+    in no first open); a frame sends it as `newer` on its `failed` message. The tab shows the
+    newer-file panel in place of Could not open: "{name} needs a newer GladOffice" and "This
+    file was made with a newer version of GladOffice. Update GladOffice to open it."
+    (`newerFileTitle`, `newerFile`), with no Try again and no bug report. Every reader runs in
+    the editor, so this panel is the one place the shell says it.
+  - **Opened read-only** (the SVG editor's drawing and the 3D scene, which open what they
+    read of it: the markup, the plain geometry): the editor calls
+    `EditorContext.onNewerFormat(newer)` (a frame sends `{ type: 'newer-format', newer }`);
+    the shell makes the first Save a Save As, as for save-as-first, and shows a strip above
+    the editor with the newer-minor sentence (`importNewer`, `importNewerLabel`). The same
+    strip shows for a newer minor that an editor reports through `onImportReport` without a
+    strip of its own (the SVG editor, 3D; Slides and Design say it in their import strip).
+    A linked tab (shell.md, Linked tabs) that opens such a file, or any file it must not save
+    over, drops its link: its Save never writes what this version read back into the host.
+    The command line refuses to write a drawing of a newer minor over itself (`svg apply`
+    without `--out`, `unsupported`), and a batch convert skips a newer file with
+    `newer_format`.
+  - Both have **Get the latest GladOffice** (`newerFileGet`): an `<a href="#/install">` that
+    opens the Download & storage dialog (the desktop app's Updates & storage, whose Check for
+    updates runs its updater; desktop.md, Updates). A host with neither dialog shows no link.
+  - Acceptance: `a newer file's failure shows the translated newer-file panel with a link to
+get the latest version`, `a newer file opened read-only shows the strip and its first save
+asks where`, `a failure the editor wrapped is still a newer file`
+    (`apps/web/tests/newer-format.test.ts`), `a newer file's panel says so in the user's
+language and links to get the latest version`, `a newer file opened read-only shows the strip
+with the same link` (`apps/web/tests/components/newer-file-notice.test.ts`), `an SVG or 3D file
+of a newer minor shows the newer-file strip` (`apps/web/tests/components/editor-panel-newer.test.ts`),
+    `a linked newer GladOffice file is never saved back into its host: Save asks where`
+    (`apps/web/tests/linked-tabs.test.ts`), `an editor frame
+sends save-as-first to the shell` (with the newer file as data;
+    `apps/web/tests/editor-runtime-save-as-first.test.ts`); each reader's own test that a
+    higher major is the `newer_format` error.
 
 ## Same file in several windows (owner decision, 2026-11-30, Alpha)
 
@@ -3005,7 +3056,9 @@ keep their own controls in the top bar.
     Its estimated size shows beside the checkbox. The zip is written with fflate, which the
     repository already uses.
   - **Import** takes the `.json` or the `.zip`. A file that is not one (not JSON, not a zip
-    with `settings.json`, another version, a wrong shape) is refused with "This is not a
+    with `settings.json`, another version, a wrong shape, a zip over the limits: more than
+    20,000 entries or one declaring over 1 GiB or all over 2 GiB, checked before anything
+    is expanded, `a backup zip is read within the zip limits`) is refused with "This is not a
     GladOffice settings file." and nothing changes. Otherwise the dialog lists what the file
     holds, by category, each with a checkbox, all checked, the documents counted, and warns
     "This replaces your current settings for the checked categories."; **Import** applies
@@ -3089,7 +3142,7 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   once.
 - **Address** (owner decision, 2026-11-16). The dialog has a fixed, linkable hash route,
   `#/install` (`INSTALL_ROUTE`, `apps/web/src/install.ts`), so other pages can link to it
-  (the Knowledge site's "Works offline" card links to `/#/install`). Opening that address
+  (the Help site's "Works offline" card links to `/#/install`). Opening that address
   (a cold load, an edited address, Back or Forward) shows the dialog over Home; closing it
   leaves Home's address. Every entry that opens the dialog sets the address too: the
   Download button and the hint's **How to install** are `<a href="#/install">` links that handle only an unmodified
@@ -3276,7 +3329,15 @@ caches in three groups: app and editors, templates pictures and fonts, and tool 
 downloads deletes every cache but the shell's and nothing else`, `clearing all data deletes
 every cache, database and storage of the origin and unregisters the worker`;
   (`apps/web/tests/offline-plan.test.ts`) `the offline plan lists the converter, every OCR
-language and the cut-out's WebAssembly build with their sizes`. Home storage acceptance:
+language and the cut-out's WebAssembly build with their sizes`, `the full web app keeps the
+upscale model` (the image editor's Smart Upscale & Enhance, 2.4 MB, beside Remove Background's
+  model; owner decision, 2026-12-02), `the full web app keeps the models' code: Smart Upscale &
+Enhance runs offline on first use` (the cut-out's and the upscale's chunks and the models
+  worker, which no editor's list holds), `the full web app keeps the Image menu and the Crop
+flyout that reach Smart Upscale & Enhance` (each loads on use, `MODEL_ENTRIES`), `every module
+that imports Smart Upscale & Enhance is one of the entries the plan keeps`, `every package
+module the way to Smart Upscale & Enhance loads on use is kept too` (the Crop flyout's press
+gesture, `@gladoffice/ui/press-menu`), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
   (`apps/web/tests/components/storage-section.test.ts`) `Storage shows the used size, the
 breakdown without empty parts and an explanation under each button`, `without the Cache API
@@ -3432,7 +3493,7 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   icon button so the first-open CSS does not grow (`the artboard modal states the shared
 dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
   `e2e/web/dialog-frame-artboard.spec.ts`). The shell's dialogs (Close, Save,
-  confirm, the bridge question, Save as type, AI settings, Install, App updates) take
+  confirm, the bridge question, Save as type, Install, App updates) take
   the whole frame; the command palette, the template gallery, SVG assets and the music
   library take its box and close button and keep their own size and edge-to-edge body;
   Remove background (`packages/cutout`) takes the whole frame in every host. The shell's
@@ -3505,7 +3566,7 @@ Changes after Alpha preserve compatibility. Browser localStorage keys use
 `gladoffice.<area>.<key>`: a lower-case owning area and a camelCase key. A per-item
 suffix follows a colon, as in `gladoffice.artboard.panelWidth:design` and
 `gladoffice.music.accompaniment:<songId>`. The areas in use are `ai`, `artboard`,
-`docs`, `ebook`, `export`, `home`, `knowledge`, `music`, `pdf`, `sheets`,
+`docs`, `ebook`, `export`, `help`, `home`, `music`, `pdf`, `sheets`,
 `shell`, `styles`, `svg`, `ui` and `video`. Shared Slides, Design and Website & App
 preferences belong to `artboard`. Editor-specific preferences use their editor's area.
 
@@ -3516,7 +3577,7 @@ can run again safely, and tolerates unavailable storage. The theme script does t
 for the theme before first paint and reads the new value first. Settings exports list
 the new names. Import translates old names before checking which keys each category
 accepts, and a file containing both names uses the value under the new name.
-The Styles and Knowledge pages also migrate their own preferences before reading them.
+The Styles and Help pages also migrate their own preferences before reading them.
 The browser's remembered AI configuration moves within IndexedDB to
 `gladoffice.ai.configuration`.
 
@@ -3596,14 +3657,16 @@ in the desktop suites, and the palette opens from any editor that leaves the key
 unused. It offers: a new document for each of Home's create cards, in Home's order, with the
 card's name and action, then Batch convert (Batch convert page, above) (`homeCategories`, `createNew`: New Website opens a blank website as the
 Website & App card does, New Video a blank video; owner decision, 2026-11-14), open file (any, or a PDF), Install
-app (see Install), save and save as (while an editor tab is active), Home, switch tab, theme, language, AI
-settings, and opening or closing the AI assistant (while a provider is configured
-and an editor tab is active). Recent files are on Home; editor commands are in each
+app (see Install), save and save as (while an editor tab is active), Home, switch tab, theme, language,
+and one AI entry, "Open AI assistant" or "Close AI assistant", which does what the AI button
+does, with or without a provider (owner decision, 2026-11-30). Recent files are on Home; editor commands are in each
 editor's own menus. The closed palette creates no command list or dialog DOM;
 commands are first evaluated when it opens. Acceptance (component):
 `the command palette builds commands when opened and runs the chosen command` and
 `the command palette offers New for every Home card and New Website opens a website`
-(`apps/web/tests/components/command-palette.test.ts`).
+(`apps/web/tests/components/command-palette.test.ts`), `the palette has one AI entry: it opens
+and closes the agent dock, with or without a provider`
+(`apps/web/tests/components/command-palette-run.test.ts`).
 
 ## Agent dock
 
@@ -3611,27 +3674,56 @@ The shared agent panel (`packages/ai-web` `AgentPanel.svelte`,
 docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 `apps/web/src/components/AgentDock.svelte`, beside the active editor.
 
-- **Gate.** The dock code loads lazily the first time a provider is configured; the
-  initial bundle carries only the header toggle. Until then no dock, toggle or palette
-  entry exists. If the provider is removed (Forget) while the dock is open, the dock
-  stays open for that tab so its transcript and Undo run stay reachable, the
-  composer is replaced by the panel's "configure a provider" note, and once closed the
-  toggle stays hidden until a provider is configured again.
+- **One AI button, two states** (owner decision, 2026-11-30). The header's AI button, its
+  Menu row and the palette's AI entry open and close the dock; the AI settings modal is gone.
+  The dock code loads lazily the first time a provider is configured or the AI button opens
+  it; the initial bundle carries only the button.
+  - **No provider configured, and on Home** (no editor to assist): the dock is the AI
+    settings, expanded (`AiSettings.svelte` mounting `mountAiPanel` of `@gladoffice/ai-web`,
+    the content the modal had: provider, model, key, Thinking, pictures, Remember, Forget,
+    Test connection, the allowed hosts, the local agent (ACP) and Copy prompt choices, and
+    every message they show), under a heading "AI assistant" with a close button; an explicit
+    open focuses the provider menu, and Escape closes it and returns the focus to the AI
+    button. Nothing else of the assistant shows and no other AI control appears anywhere.
+  - **A provider configured, on an editor tab:** the assistant, with the AI settings at the
+    dock's top **collapsed** to their summary line: "AI provider and local key settings"
+    and a status line, provider · model · "key remembered" or "key for this session only"
+    (`statusKeyRemembered`, `statusKeySession`; a local agent shows its agent, Copy prompt
+    only its name, and neither says anything about a key), updated on every configuration
+    change. Clicking the summary expands the whole form, the Instructions section included,
+    in the dock; it scrolls in at most half the dock above the assistant. The shell only
+    ever expands the settings (on Home and when the provider goes away): a save keeps the
+    form and its message in view until the user collapses it.
+  - If the provider is removed (Forget) while the dock is open, the dock stays open: a tab
+    with a transcript or an Undo run keeps it reachable under the expanded settings, the
+    composer replaced by the panel's "configure a provider" note; without one the dock is the
+    settings.
+  - The `#/ai-settings` address opens the dock over Home, so with its settings expanded.
+  - Acceptance (`apps/web/tests/components/agent-dock.test.ts`): `without a provider the dock is
+the AI settings, expanded, on a tab and on Home`, `with a provider the dock is the assistant
+under its collapsed AI settings; on Home the settings expand`, `after Forget the dock keeps
+the conversation under the AI settings, then shows only the settings`;
+    (`packages/ai-web/tests/panel-summary.test.ts`) `the collapsed AI settings say provider,
+model and whether the key is remembered`; (`apps/web/tests/components/dialog-routes.test.ts`)
+    `#/ai-settings opens the agent dock with its AI settings expanded`;
+    (`e2e/web/ai-visibility.spec.ts`) `one AI button: settings before a provider, the assistant
+under collapsed settings after`.
 - **Placement.** On wide screens the dock is a fixed-width column at the inline end of
   the editor area (mirrored in right-to-left languages); the editor keeps the rest of
   the width. At phone width (650px and narrower) it is a bottom sheet over the editor,
-  at most 60% of the viewport height, without horizontal overflow.
+  at most 85% of the viewport height, without horizontal overflow; the AI button is then
+  the Menu's AI assistant row (Header, Narrow bar).
 - **One model per tab session.** Each tab's editor mount owns one `AgentSession`
   (docs/spec/workspace-agent-host.md). The dock creates one `createAgentPanelModel`
   for it, keyed by that session, and shows the active tab's model. Switching tabs swaps
   models, deactivates the previous model (stopping its run) and keeps every tab's draft,
   transcript and runs. A session that ends (tab closed, editor remounted) disposes
-  its model and launcher. Home has no dock.
+  its model and launcher. On Home the dock is the AI settings.
 - **Editors without an agent surface** (the editor's `agent-ready` says `available: false`;
   Code & Text and the artboard editors, Design, Slides, Website & App and Video, have one)
-  show a short note in the open dock instead of a composer.
-- **Opening.** The header toggle, the palette entry and an editor's own AI action open
-  the dock and focus the composer. Nothing else moves focus: switching tabs, a session
+  show a short note under the collapsed settings instead of a composer.
+- **Opening.** The AI button, its Menu row, the palette entry and an editor's own AI action
+  open the dock and focus the composer (the provider menu while the dock is the settings). Nothing else moves focus: switching tabs, a session
   becoming ready, streaming updates, language and theme changes never take focus from
   the editor. Closing the dock (its close button, or Escape while idle) returns focus
   where it was. Opening, closing, switching tabs and changing language or theme never
@@ -3645,6 +3737,14 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
   dock's PDF composer chips are the whole-document presets except Fill form: whether a
   PDF has a form is known in the editor, whose own AI actions offer Fill form only then
   (docs/spec/pdf-agent.md).
+- **Suggested-prompt chips for whole-document actions** (owner decision, 2026-11-30). Docs'
+  chips are AI Summarize, AI Polish and AI Format (`docs.summarize`, `docs.polish`,
+  `docs.tidy`), Sheets' AI Check and AI Analyze (`sheets.check`, `sheets.analyze`): the
+  one-shot buttons those editors' ribbons had, moved here with the exact prompts they sent.
+  A chip puts its prompt in the composer and Send sends it (ai-panel-runtime-ui.md: a preset
+  only fills the draft). Acceptance (`apps/web/tests/components/agent-dock.test.ts`): `the
+docs dock chips are the whole-document actions and send the prompts the ribbon sent`, `the
+sheets dock chips are the whole-document actions and send the prompts the ribbon sent`.
 - **Attachments.** The panel's Attach button and paste accept only files the user picks
   or pastes. They are registered with the tab session's
   `createAgentAttachmentRegistry` (docs/spec/ai-local-attachments.md); a refused file
@@ -3656,9 +3756,6 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 - **Language and theme** follow the shell live: the panel's dictionaries load lazily
   and swap with `lang` together (right-to-left through `htmlDir`), and the panel uses
   the shell's effective theme.
-- **Settings.** The dock links to AI settings (the existing dialog keeps Remember and
-  Forget and the storage warning).
-
 - **New chat.** The dock footer's New chat button starts a fresh conversation for the
   active tab. In order it hard-cancels any Docs write (`abandonWriter()`, so the live
   draft disappears and no Keep is offered), releases every captured selection still
@@ -3838,9 +3935,10 @@ Acceptance:
 - `File New opens a blank document of the tab's kind; Open with reopens and remembers`,
   `Home's Open with opens a recent file in the chosen editor and remembers it`
   (`apps/web/tests/workspace-file-menu.test.ts`)
-- `File New opens a new document in Docs and Code & Text`,
-  `Open with opens a recent CSV in Code & Text and remembers it` and
+- `Open with opens a recent CSV in Code & Text and remembers it` and
   `File Open with switches a Markdown tab to Docs` (`e2e/web/file-new-open.spec.ts`)
+- File › New in Docs and Code & Text: `every File entry of docs does what its spec says` and
+  `every File entry of code does what its spec says` (`e2e/web/file-menu-actions.spec.ts`)
 
 ### The File row
 
@@ -4122,7 +4220,9 @@ Acceptance:
   editor frame never opens a picker or starts a download of its own. Unit:
   `a page editor exports through the shell export, never a save`
   (`apps/web/tests/workspace-page-export.test.ts`).
-- `no agent dock or toggle exists until a provider is configured`
+- `no agent dock loads until a provider is configured or the AI button opens it`
+- `the Docs dock chip AI Summarize sends its trusted prompt`, `the Sheets dock chip AI Check
+sends its trusted prompt`
 - `the agent dock runs a mocked Docs edit and undoes the whole run`
 - `Undo run says to undo later edits first when the run is not the latest change`
 - `Stop cancels a slow agent stream`
@@ -4158,7 +4258,9 @@ Svelte in jsdom):
 - `an editor launch opens the dock with the captured selection`
 - `a failed editor launch leaves the dock closed and reports it`
 - `the attach button registers picked files with the tab session registry`
-- `without a provider the dock closes unless the tab has a conversation`
+- `after Forget the dock keeps the conversation under the AI settings, then shows only the settings`
+- `without a provider the dock is the AI settings, expanded, on a tab and on Home`
+- `with a provider the dock is the assistant under its collapsed AI settings; on Home the settings expand`
 - `a tab whose editor has no agent session shows a note, and closing a tab removes its panel`
 - `New chat in the dock footer clears the transcript and keeps the draft`
 - `queue Clear asks in a shell dialog and Cancel keeps every row`

@@ -1,0 +1,65 @@
+{
+  "title": "Soubor SQL: co je zač a jak otevřít skript .sql | GladOffice",
+  "description": "Soubor .sql obsahuje databázové příkazy: dotazy, definice tabulek či celý výpis databáze. Čtěte a upravujte ho se zvýrazněním SQL v prohlížeči. Bez nahrávání.",
+  "h1": "SQL",
+  "name": "Skript SQL",
+  "lead": "Soubor `.sql` je textový soubor příkazů SQL. Může to být jeden dotaz, skript vytvářející tabulky nebo výpis celé databáze.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.sql`"
+    },
+    {
+      "label": "Jazyk",
+      "value": "SQL, Structured Query Language"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 9075 s variantami podle databáze"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Příkazy v prostém textu zakončené `;`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor SQL",
+      "paragraphs": [
+        "Příkazy SQL jako `SELECT`, `INSERT`, `CREATE TABLE` a `UPDATE` čtou a mění data v relační databázi. Soubor `.sql` je ukládá jako text pro opětovné spuštění, sdílení či správu verzí.",
+        "Zálohovací nástroje jako `mysqldump` a `pg_dump` zapisují celé databáze jako soubory `.sql`: definice tabulek následované mnoha řádky `INSERT`. Každá databáze přidává vlastní rozšíření, takže výpis z jednoho systému nemusí běžet beze změny v jiném."
+      ]
+    },
+    {
+      "h2": "Co dělá Kód a text s SQL",
+      "list": [
+        {
+          "text": "Zvýrazňuje klíčová slova, řetězce, čísla a komentáře standardním zvýrazňovačem SQL, který se načte až při otevření souboru SQL."
+        },
+        {
+          "text": "Najít a nahradit s regulárními výrazy a Přejít na řádek vám pomáhají pracovat v dlouhých výpisech."
+        },
+        {
+          "text": "Soubor je tu jen text: nic se nepřipojuje k databázi a žádný příkaz se nespouští."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otevírá a ukládá ho se zvýrazněním SQL bez spouštění."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Umí GladOffice otevřít databázový soubor .db nebo .sqlite?",
+      "a": "Ne jako databázi. Soubory jsou binární, proto se otevřou v hexadecimálním prohlížeči, který zobrazí bajty a označí soubor SQLite jako SQLite. Tabulky ani řádky nenačítá."
+    },
+    {
+      "q": "Jak zobrazím tabulku z výpisu SQL jako tabulkový list?",
+      "a": "GladOffice neimportuje výpisy SQL. Exportujte tabulku z databáze jako CSV a pak CSV otevřete v aplikaci [Tabulka](apps/sheet)."
+    }
+  ],
+  "related": ["formats/csv", "formats/json", "formats/txt"]
+}

@@ -232,6 +232,8 @@ export default {
   countInOff: '카운트인 없음',
   countInOne: '1마디 카운트인',
   countInTwo: '2마디 카운트인',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: '피아노 건반',
@@ -598,4 +600,7 @@ export default {
   clef_bass: '낮은음자리표',
   clef_alto: '알토 음자리표',
   clef_tenor: '테너 음자리표',
+  issueUnknownPreset:
+    '이 버전에는 “{preset}” 악기가 없어 트랙 재생 시 {fallback} 악기를 대신 사용합니다.',
+  issueUnusedParam: '{preset}의 “{parameter}” 설정은 더 이상 사용되지 않습니다.',
 } satisfies MusicStrings

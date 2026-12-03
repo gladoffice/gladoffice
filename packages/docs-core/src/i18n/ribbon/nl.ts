@@ -838,8 +838,6 @@ export const nl = {
   ribbonWholePage: 'Eén pagina',
   ribbonWholePageTip: 'Zoomen zodat de hele pagina in het venster past',
   ribbonGroupZoom: 'Zoomen',
-  ribbonAiPanel: 'AI-deelvenster',
-  ribbonAiPanelTip: 'Het AI-deelvenster weergeven/verbergen',
   ribbonDarkMode: 'Donkere modus',
   ribbonDarkModeTip:
     'Het bewerkingsgebied in donkere kleuren weergeven zonder het document te wijzigen',

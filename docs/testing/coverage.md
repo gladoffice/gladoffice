@@ -33,9 +33,9 @@ its guard; the map itself is `docs/testing/coverage/<area>.json`.
 One JSON file per area: a kind (`docs`, `sheets`, `pdf`, …), a shared editor (`artboard` for
 Design, Slides, Website & App and Video), or a shared surface (`shell`).
 
-The style site and the Knowledge site (`apps/styles-site`) are not in the map (owner decision,
-2026-11-30): they are static content sites, not the app, and their own tests
-(`apps/styles-site/tests`: build, links, SEO, i18n and the Knowledge content) cover them.
+The style site, the Help site and the developer docs (`apps/styles-site`) are not in the map
+(owner decision, 2026-11-30): they are static content sites, not the app, and their own tests
+(`apps/styles-site/tests`: build, links, SEO, i18n, the Help content and the docs) cover them.
 
 ```json
 {
@@ -109,22 +109,22 @@ The guard runs in the push tier's checks.
 
 | Area      | Commands |  Covered | Partial | Missing |  Exempt |
 | --------- | -------: | -------: | ------: | ------: | ------: |
-| ai-design |      169 |      169 |       0 |       0 |       0 |
-| artboard  |      747 |      699 |       0 |       0 |      48 |
+| ai-design |      193 |      193 |       0 |       0 |       0 |
+| artboard  |      749 |      701 |       0 |       0 |      48 |
 | audio     |      123 |      123 |       0 |       0 |       0 |
 | cli       |      175 |      163 |       0 |       0 |      12 |
 | code      |       39 |       39 |       0 |       0 |       0 |
-| docs      |      665 |      642 |       0 |       0 |      23 |
-| image     |      343 |      341 |       0 |       0 |       2 |
-| music     |      239 |      236 |       0 |       0 |       3 |
-| pdf       |      421 |      372 |       0 |       0 |      49 |
+| docs      |      674 |      651 |       0 |       0 |      23 |
+| image     |      355 |      353 |       0 |       0 |       2 |
+| music     |      242 |      239 |       0 |       0 |       3 |
+| pdf       |      432 |      383 |       0 |       0 |      49 |
 | scene3d   |      265 |      260 |       0 |       0 |       5 |
-| sheets    |      475 |      455 |       0 |       0 |      20 |
-| shell     |      271 |      268 |       0 |       0 |       3 |
+| sheets    |      478 |      456 |       0 |       0 |      22 |
+| shell     |      275 |      272 |       0 |       0 |       3 |
 | slides    |      483 |      483 |       0 |       0 |       0 |
-| svg       |      282 |      282 |       0 |       0 |       0 |
+| svg       |      288 |      288 |       0 |       0 |       0 |
 | video     |      149 |      149 |       0 |       0 |       0 |
 | viewers   |      168 |      166 |       0 |       0 |       2 |
-| **All**   | **5014** | **4847** |   **0** |   **0** | **167** |
+| **All**   | **5088** | **4919** |   **0** |   **0** | **169** |
 
 <!-- coverage-counts:end -->

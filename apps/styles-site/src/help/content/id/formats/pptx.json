@@ -1,0 +1,105 @@
+{
+  "title": "Berkas PPTX: cara membuka dan mengonversinya | GladOffice",
+  "description": "PPTX adalah format presentasi PowerPoint. Kenali isinya, buka dan edit gratis di browser, lalu konversi ke PDF, video, gambar, atau HTML.",
+  "h1": "PPTX",
+  "name": "Presentasi PowerPoint Open XML",
+  "lead": "PPTX adalah format presentasi PowerPoint sejak 2007. Sebagian besar presentasi yang Anda terima berupa PPTX.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.pptx`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.presentation`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Microsoft, distandarkan oleh Ecma dan ISO/IEC"
+    },
+    {
+      "label": "Rilis pertama",
+      "value": "2007, bersama PowerPoint 2007"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Paket ZIP berisi bagian XML dan berkas media"
+    },
+    {
+      "label": "Standar",
+      "value": "ECMA-376, ISO/IEC 29500"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas PPTX",
+      "paragraphs": [
+        "PPTX adalah presentasi dalam Office Open XML. Format ini menggantikan [PPT](formats/ppt) biner pada PowerPoint 2007. PowerPoint, Keynote, LibreOffice Impress, dan sebagian besar alat slide online dapat membukanya, sehingga lazim untuk berbagi presentasi yang akan diedit orang lain."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, yang menyebut jenis setiap bagian. Hanya berkas ini yang berbeda antara presentasi, peragaan slide, dan templat."
+        },
+        {
+          "text": "`ppt/presentation.xml`, berisi ukuran dan urutan slide."
+        },
+        {
+          "text": "`ppt/slides/slide1.xml` dan seterusnya, satu bagian XML per slide."
+        },
+        {
+          "text": "Master slide, tata letak slide, serta tema dengan warna dan font presentasi."
+        },
+        {
+          "text": "`ppt/media/` berisi gambar, video, dan suara, serta catatan pembicara dalam bagian tersendiri."
+        }
+      ]
+    },
+    {
+      "h2": "Cara GladOffice menangani PPTX",
+      "paragraphs": [
+        "[Aplikasi Presentasi](apps/slides) membuka PPTX untuk diedit dan menyimpan perubahan ke paket yang sama. Setiap slide dan objek yang tidak diubah mempertahankan XML aslinya, sehingga master, tata letak, bagan, SmartArt, media, serta objek tertanam tetap utuh. Objek yang belum dapat diedit ditampilkan sebagai gambar tersimpannya dan dipertahankan apa adanya.",
+        "Presentasi baru berukuran 1920 × 1080 px, yaitu slide PowerPoint 16:9 pada 6350 EMU per piksel. Font tidak disematkan dalam berkas.",
+        "Berkas PPTX, PPTM, PPSX, PPT, dan ODP juga dapat dimasukkan ke PDF. Di aplikasi PDF, Beranda › Gabungkan berkas dan Halaman › Sisipkan meneruskan setiap presentasi ke aplikasi Presentasi, yang memakai fungsi ekspor PDF-nya sendiri untuk menghasilkan satu halaman PDF per slide."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Membuka, mengedit, mempresentasikan, dan menyimpan kembali sebagai PPTX. Mengekspor PDF, PNG, JPG, video, GIF animasi, HTML, SVG, serta handout sebagai Word; Simpan Sebagai menulis `.ppt` atau `.odp`."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Dibuat untuk", "Dibuka di PowerPoint sebagai", "Jenis berkas"],
+    "rows": [
+      {
+        "label": "PPTX",
+        "cells": ["Mengedit dan berbagi presentasi", "Presentasi", "ZIP berisi XML"]
+      },
+      {
+        "label": "PPTM",
+        "cells": ["Presentasi bermakro", "Presentasi dengan makro", "ZIP berisi XML dan proyek VBA"]
+      },
+      {
+        "label": "PPSX",
+        "cells": ["Membagikan peragaan", "Peragaan slide yang langsung dimulai", "ZIP berisi XML"]
+      },
+      {
+        "label": "POTX",
+        "cells": ["Memulai presentasi baru", "Presentasi baru tanpa judul", "ZIP berisi XML"]
+      },
+      {
+        "label": "PPT",
+        "cells": [
+          "PowerPoint 97 hingga 2003",
+          "Presentasi dalam mode kompatibilitas",
+          "Berkas majemuk biner"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
+}

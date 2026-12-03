@@ -1,0 +1,88 @@
+{
+  "title": "Fail XLS: buka, sunting dan tukar Excel lama | GladOffice",
+  "description": "XLS ialah format buku kerja binari Excel 97 hingga 2003. Buka dan sunting .xls percuma dalam pelayar, simpan semula sebagai .xls atau tukar kepada XLSX.",
+  "h1": "XLS",
+  "name": "Buku kerja Excel 97–2003",
+  "lead": "XLS ialah format buku kerja Excel sebelum 2007. Banyak laporan lama, eksport dan arkib masih berupa fail `.xls`.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.xls`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.ms-excel`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Digunakan oleh",
+      "value": "Excel 97 hingga Excel 2003 sebagai format lalai"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Fail binari (BIFF8) di dalam fail majmuk OLE2"
+    },
+    {
+      "label": "Saiz helaian",
+      "value": "65,536 baris × 256 lajur"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail XLS?",
+      "paragraphs": [
+        "XLS menyimpan buku kerja dalam Binary Interchange File Format (BIFF), dipakejkan dalam fail majmuk OLE2, bekas sama yang digunakan oleh fail Word dan PowerPoint lama. Microsoft menerbitkan format ini sebagai spesifikasi [MS-XLS].",
+        "Excel 2007 menggantikannya dengan [XLSX](formats/xlsx), tetapi setiap versi Excel masih membuka fail `.xls`, dan sesetengah sistem masih mengeksportnya."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membuka XLS",
+      "paragraphs": [
+        "Aplikasi Hamparan membuka `.xls` melalui penukar dokumen, iaitu binaan LibreOffice yang berjalan dalam pelayar anda; kotak di atas helaian menunjukkan muat turun dan penukaran, dengan butang Batal. Gaya, sel bercantum dan lebar lajur turut dibawa, dan Simpan menulis buku kerja semula sebagai `.xls`.",
+        "Jika penukar tidak dapat dijalankan pada halaman, fail masih dibuka melalui pembaca terbina dalam yang lebih ringkas. Anda mendapat salinan `.xlsx` baharu dengan nilai dan format tarikh. `.xls` tidak ditawarkan untuk penyimpanan. Pembaca itu tidak dapat membaca kebanyakan formula XLS, jadi sel berkenaan hanya mengekalkan hasilnya."
+      ]
+    },
+    {
+      "h2": "Had format",
+      "list": [
+        {
+          "text": "Ciri Excel lebih baharu, seperti formula tatasusunan dinamik, tidak wujud dalam format ini."
+        },
+        {
+          "text": "Penukar belum menyenaraikan perkara yang tidak dipindahkan apabila membaca atau menulis `.xls`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Membuka dan menyimpan `.xls` melalui penukar dokumen, menyimpannya sebagai `.xlsx`, `.ods` atau JSON melalui Fail › Simpan Sebagai…, serta mengeksport helaian aktif sebagai PDF, CSV atau TSV."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kandungan", "Baris setiap helaian", "Dibuka oleh"],
+    "rows": [
+      {
+        "label": "XLS",
+        "cells": ["Fail binari BIFF8", "65,536", "Setiap versi Excel, LibreOffice"]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "ZIP yang mengandungi bahagian XML",
+          "1,048,576",
+          "Excel 2007 dan kemudian, kebanyakan aplikasi hamparan"
+        ]
+      },
+      {
+        "label": "XLSB",
+        "cells": ["ZIP yang mengandungi bahagian binari", "1,048,576", "Excel 2007 dan kemudian"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
+}

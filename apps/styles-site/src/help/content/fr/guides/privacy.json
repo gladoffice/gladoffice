@@ -1,0 +1,82 @@
+{
+  "title": "Ce que GladOffice envoie et conserve sur votre appareil | GladOffice",
+  "description": "Toutes les requêtes de GladOffice, les circonstances dans lesquelles elles sont envoyées, les données conservées dans votre navigateur ou l’application de bureau et le bouton qui permet de supprimer chaque type de données.",
+  "h1": "Ce que GladOffice envoie et conserve",
+  "lead": "Cette page explique quelles requêtes GladOffice envoie et quand, quelles données le service conserve sur votre appareil et comment les supprimer. La [page de confidentialité](/privacy) contient le texte de la politique.",
+  "glyph": "shield-check",
+  "sections": [
+    {
+      "h2": "Requêtes de GladOffice",
+      "list": [
+        {
+          "text": "Ses propres fichiers : les applications de gladoffice.com, ainsi que les polices, les modèles, les images de la bibliothèque et la musique provenant des sites de GladOffice sous le domaine gladoffice.com. Chaque ressource est chargée à sa première utilisation."
+        },
+        {
+          "text": "Le convertisseur de documents, les données de reconnaissance du texte, les modèles de suppression de l’arrière-plan et des objets et les voix de synthèse sont chargés depuis le site de GladOffice à leur première utilisation, sauf si l’application web complète ou l’application de bureau les contient déjà."
+        },
+        {
+          "text": "Votre fournisseur d’IA est contacté uniquement comme l’explique le guide [Configurer l’IA](guides/ai)."
+        },
+        {
+          "text": "Les contenus intégrés que vous avez ajoutés dans Design, Site web et application ou Présentation, par exemple une vidéo ou une carte, ne se chargent depuis leur site d’origine que lorsque vous cliquez sur **Aperçu**. Un site web que vous exportez les charge comme d’habitude."
+        },
+        {
+          "text": "Quand un document renvoie à des images hébergées sur d’autres sites, elles ne sont pas chargées. Un emplacement réservé ou un lien s’affiche à leur place."
+        },
+        {
+          "text": "Lorsque vous signez un PDF avec horodatage, seule une empreinte de la signature est envoyée au serveur d’horodatage que vous indiquez."
+        },
+        {
+          "text": "L’application de bureau vérifie environ une fois par jour si une nouvelle version est disponible sur GitHub. Elle n’envoie que son numéro de version. Vous pouvez désactiver cette vérification dans **Mises à jour et stockage**."
+        },
+        {
+          "text": "Après une erreur, **Signaler sur GitHub** ouvre dans un nouvel onglet une page de signalement préremplie et copie le même texte. Ce texte indique la version de l’application, le navigateur, la langue et l’erreur. Il ne contient jamais le contenu des documents, les noms des fichiers ni les clés. Rien n’est envoyé tant que vous ne soumettez pas le signalement sur GitHub."
+        },
+        {
+          "text": "Si vous utilisez un agent local ou l’invite copiée, votre agent ou votre outil d’IA communique avec son propre fournisseur selon les conditions de celui-ci. GladOffice n’a pas accès à ces échanges."
+        }
+      ]
+    },
+    {
+      "h2": "Données conservées sur votre appareil",
+      "paragraphs": [
+        "Dans le navigateur, toutes ces données sont conservées dans l’espace de stockage du site, au sein de votre profil de navigation. Rien n’est synchronisé avec d’autres appareils. L’application de bureau les conserve dans ses propres dossiers de données. Si vous avez choisi de mémoriser une clé d’IA, elle la garde dans le trousseau du système."
+      ],
+      "list": [
+        {
+          "text": "Une copie de chaque fichier que vous ouvrez, pour pouvoir le rouvrir depuis **Fichiers récents** sur la page d’accueil."
+        },
+        {
+          "text": "Des copies de récupération de vos modifications non enregistrées, jusqu’à ce que vous les enregistriez ou les abandonniez, et les versions enregistrées que conserve l’**Historique des versions**."
+        },
+        {
+          "text": "Vos paramètres, la disposition de la page d’accueil, le thème, la langue et les préférences de chaque application. Votre clé d’IA n’est conservée que si vous avez choisi de la mémoriser."
+        },
+        {
+          "text": "Les fichiers téléchargés des applications, les polices, les modèles, les images et les modèles de traitement, pour qu’ils fonctionnent hors connexion."
+        }
+      ]
+    },
+    {
+      "h2": "Supprimer ces données",
+      "list": [
+        {
+          "text": "Sur la page d’accueil, le bouton de suppression à côté d’un fichier récent le retire de l’historique. **Effacer l’historique** les retire tous, sauf les fichiers favoris et ceux affichés dans un onglet ouvert. Les fichiers eux-mêmes ne sont pas modifiés."
+        },
+        {
+          "text": "**Téléchargements et stockage** indique l’espace utilisé par GladOffice, avec le détail pour l’application, les modèles et les polices, et les fichiers des outils. **Effacer les téléchargements hors connexion** supprime les ressources téléchargées pour fonctionner sans connexion. Elles seront téléchargées de nouveau à leur prochaine utilisation. Vos documents, vos paramètres et vos clés d’IA sont conservés."
+        },
+        {
+          "text": "Après votre confirmation, **Effacer toutes les données…** supprime aussi les paramètres, les fichiers récents, les clés d’IA et les copies de récupération des documents non enregistrés. Si un onglet contient des modifications non enregistrées, cette action est bloquée jusqu’à ce que vous les enregistriez ou que vous fermiez l’onglet. Les fichiers enregistrés sur votre ordinateur ne sont pas touchés."
+        },
+        {
+          "text": "Dans l’application de bureau, les mêmes boutons se trouvent dans **Mises à jour et stockage**. **Effacer toutes les données…** y désactive aussi les agents locaux et supprime la clé d’IA du trousseau."
+        },
+        {
+          "text": "Une fenêtre de navigation privée ne conserve rien après sa fermeture."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/ai", "guides/getting-started", "guides/troubleshooting"]
+}

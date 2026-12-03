@@ -49,7 +49,7 @@
     "status": "pending",
     "scoreIssues": [
       {
-        "severity": "error",
+        "severity": "warning",
         "code": "param-range",
         "message": "tempo 400 is outside 20-300",
         "value": 400,

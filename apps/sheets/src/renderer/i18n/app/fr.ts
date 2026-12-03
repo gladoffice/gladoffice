@@ -818,7 +818,6 @@ export const fr = {
   appFormatPaneDetail: "Axes, largeur d'intervalle, éclatement",
   appGroupChartActions: 'Actions du graphique',
   appRemoveFromSheet: 'Supprimer de la feuille',
-  appGroupAiAssistant: 'Assistant IA',
   appGroupTables: 'Tableaux',
   appFromSelection: 'À partir de la sélection',
   appEditPivotTable: 'Modifier le tableau croisé dynamique',

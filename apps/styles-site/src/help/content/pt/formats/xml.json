@@ -1,0 +1,89 @@
+{
+  "title": "Arquivo XML: o que é e como abrir ou converter | GladOffice",
+  "description": "XML armazena dados e documentos em tags aninhadas. Abra .xml com realce no navegador e converta em JSON ou YAML. Grátis, sem envio nem conta.",
+  "h1": "XML",
+  "name": "Linguagem de marcação extensível",
+  "lead": "XML marca dados com tags nomeadas por você, como `<book>` ou `<price>`. Os elementos se aninham e podem conter atributos.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.xml`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/xml`"
+    },
+    {
+      "label": "Criado por",
+      "value": "W3C, XML 1.0 publicado em 1998"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Texto simples com tags"
+    },
+    {
+      "label": "Padrão",
+      "value": "XML 1.0 (W3C)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo XML",
+      "paragraphs": [
+        "XML tem um elemento raiz que contém todos os demais. Cada elemento tem tag de abertura e fechamento ou fecha a si mesmo como `<item/>`. Atributos adicionam valores nomeados à tag, e a primeira linha frequentemente declara versão e codificação.",
+        "XML é usado em feeds (RSS e Atom), mapas de site, configurações, troca de dados entre sistemas empresariais e no interior de muitos formatos de documento. `.docx`, `.xlsx` ou `.epub` é um ZIP de arquivos XML; imagens SVG e partituras MusicXML também são XML."
+      ]
+    },
+    {
+      "h2": "O que Código e texto faz com XML",
+      "list": [
+        {
+          "text": "Realça tags, atributos e comentários e fecha delimitadores enquanto você digita."
+        },
+        {
+          "text": "Arquivo › Salvar Como… converte em JSON ou YAML. Cada elemento vira objeto, atributos viram chaves `@name`, texto vira `#text` e elementos repetidos viram lista. Um elemento só com texto vira string."
+        },
+        {
+          "text": "Comentários e instruções de processamento não são mantidos na conversão. Um arquivo malformado não é convertido, e a linha de status explica por quê."
+        },
+        {
+          "text": "JSON, YAML, TOML, CSV e TSV podem ser salvos como XML. Um valor com uma chave no nível superior vira elemento raiz; qualquer outra estrutura é envolvida em `<root>`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Abre e salva com realce."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Atributos", "Comentários", "Uso comum"],
+    "rows": [
+      {
+        "label": "XML",
+        "cells": ["Sim", "Sim", "Documentos, feeds, dados empresariais"]
+      },
+      {
+        "label": "JSON",
+        "cells": ["Não", "Não", "APIs web e dados de apps"]
+      },
+      {
+        "label": "YAML",
+        "cells": ["Não", "Sim", "Arquivos de configuração"]
+      },
+      {
+        "label": "HTML",
+        "cells": ["Sim", "Sim", "Páginas da web, com conjunto fixo de tags"]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml"],
+  "faq": [
+    {
+      "q": "Posso abrir SVG ou MusicXML aqui?",
+      "a": "Um desenho `.svg` abre no [aplicativo Vetor SVG](apps/svg). Arquivo › Abrir com › Código e Texto mostra o código XML ao lado da prévia da imagem. Uma partitura `.musicxml` abre no [aplicativo Música e Partituras](apps/music)."
+    }
+  ]
+}

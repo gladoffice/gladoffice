@@ -8,7 +8,8 @@ export default {
   navPrivacy: 'ความเป็นส่วนตัว',
   navLicenses: 'สัญญาอนุญาต',
   navStyles: 'สไตล์',
-  navKnowledge: 'ความรู้',
+  navHelp: 'ความช่วยเหลือ',
+  navDocs: 'เอกสารสำหรับนักพัฒนา',
   opensInNewTab: 'เปิดในแท็บใหม่',
 
   // Not found (404.html)
@@ -62,7 +63,7 @@ export default {
   templatesText: 'เทมเพลตของ GladOffice สร้างโดยผู้มีส่วนร่วมในโครงการโดยมี AI ช่วย',
   websiteTextHeading: 'ข้อความบนเว็บไซต์และพรอมต์',
   websiteText:
-    'ข้อความที่เผยแพร่เฉพาะบนเว็บไซต์ของ GladOffice (คำอธิบายสไตล์บนไซต์สไตล์และบทความในคลังความรู้) อยู่ภายใต้สัญญาอนุญาต {ccBySa} ส่วนข้อความที่มาพร้อมกับแอปหรือเครื่องมือบรรทัดคำสั่งด้วย เช่น คู่มือการใช้งาน AI และเนื้อหาช่วยเหลือในแอป อยู่ภายใต้สัญญาอนุญาต Apache License 2.0 เช่นเดียวกับโค้ด',
+    'ข้อความที่ปรากฏเฉพาะบนเว็บไซต์ของ GladOffice ได้แก่ คำอธิบายสไตล์บนเว็บไซต์สไตล์และบทความบนเว็บไซต์ความช่วยเหลือ อยู่ภายใต้สัญญาอนุญาต {ccBySa} ส่วนข้อความที่เผยแพร่ในแอปหรือเครื่องมือบรรทัดคำสั่งด้วย เช่น คู่มือ AI และความช่วยเหลือในแอป อยู่ภายใต้สัญญาอนุญาต Apache 2.0 เช่นเดียวกับโค้ด',
   promptsText:
     'พรอมต์ที่ไซต์สไตล์และแอปเตรียมไว้ให้คุณคัดลอกได้รับการอุทิศให้เป็นสาธารณสมบัติภายใต้ {cc0}',
   promptsCheck:
@@ -107,6 +108,8 @@ export default {
   builtOn3d: 'three.js (โมเดลและฉาก 3D).',
   builtOnPictures:
     'ONNX Runtime, U²-Net (ลบพื้นหลังรูปภาพ) และ MI-GAN (ลบวัตถุและตำหนิ โดยฝึกด้วยชุดข้อมูล Places2 ที่ผู้จัดทำชุดข้อมูลให้ใช้เพื่อการวิจัยทางวิชาการและการศึกษา);',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba และ pypinyin (การแปลงข้อความเป็นเสียงพูดแบบออฟไลน์; ข้อมูลที่ใช้ฝึกเสียงภาษาจีนของ Kokoro ได้รับใบอนุญาตจาก LongMaoData).',
   enginesText:

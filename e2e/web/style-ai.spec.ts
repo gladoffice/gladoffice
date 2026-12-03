@@ -88,7 +88,7 @@ test('the AI changes the colour item in one undo step', async ({ page }) => {
   const frame = await openTemplate(page, DESIGN)
   expect(await designOf(page, frame)).toBeUndefined()
 
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   await expect(dock(page)).toBeVisible()
   replies.push(
     toolReply('restyle_design', { items: { colour: 'no-such-palette' } }),
@@ -128,7 +128,7 @@ test('the AI reads a style prompt only when asked', async ({ page }) => {
   await configureProvider(page)
   await openTemplate(page, DESIGN)
   expect(buckets).toEqual([])
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   replies.push(toolReply('style_prompt', { style: 'woodcut', kind: 'poster' }), (body) => {
     const prompt = lastToolText(body)
     expect(prompt).toContain('# Linocut and woodcut')

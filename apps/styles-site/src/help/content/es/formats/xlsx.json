@@ -1,0 +1,100 @@
+{
+  "title": "Archivo XLSX: qué es y cómo abrirlo o convertirlo | GladOffice",
+  "description": "XLSX es el libro de Excel desde 2007. Descubre su contenido, ábrelo y edítalo gratis en tu navegador y conviértelo a PDF, CSV u ODS.",
+  "h1": "XLSX",
+  "name": "Libro Office Open XML",
+  "lead": "XLSX es el formato estándar de Microsoft Excel. Un archivo contiene hojas con celdas, fórmulas, formato, gráficos y tablas.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.xlsx`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Microsoft, normalizado por Ecma e ISO"
+    },
+    {
+      "label": "Primera versión",
+      "value": "2007, con Excel 2007"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "ZIP de partes XML"
+    },
+    {
+      "label": "Tamaño de hoja",
+      "value": "1,048,576 filas por 16,384 columnas"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo XLSX",
+      "paragraphs": [
+        "XLSX sustituyó al XLS binario con Excel 2007. Es parte de Office Open XML, estándar abierto ECMA-376 e ISO/IEC 29500, por lo que muchos programas además de Excel pueden leerlo y escribirlo.",
+        "XLSX no contiene macros. Los libros con macros se guardan como [XLSM](formats/xlsm)."
+      ]
+    },
+    {
+      "h2": "Qué contiene",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, que enumera el tipo de cada parte."
+        },
+        {
+          "text": "`xl/workbook.xml`, la lista de hojas y nombres definidos."
+        },
+        {
+          "text": "`xl/worksheets/sheet1.xml`, etc., una parte por hoja con celdas y fórmulas."
+        },
+        {
+          "text": "`xl/sharedStrings.xml`, el texto de las celdas, guardado una vez y compartido."
+        },
+        {
+          "text": "`xl/styles.xml` para formatos numéricos, fuentes, rellenos y bordes, y otras partes para gráficos, imágenes, tablas y tablas dinámicas."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Abre, edita y guarda el libro como `.xlsx`. Archivo › Guardar como… guarda la hoja activa como CSV, TSV o JSON, o todo el libro como `.xls` u `.ods` mediante el conversor de documentos. Archivo › Exportar PDF… crea un PDF de la hoja activa y Exportar HTML… crea una página web con todas las hojas. Si combinas archivos en la aplicación PDF, un XLSX (o XLSM, XLS, ODS o CSV) se convierte en las páginas que generaría esta aplicación al exportar la hoja activa a PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Interior", "Macros", "Ideal para"],
+    "rows": [
+      {
+        "label": "XLSX",
+        "cells": ["ZIP de partes XML", "No", "Libros que compartes y editas"]
+      },
+      {
+        "label": "XLSM",
+        "cells": ["ZIP de partes XML", "Sí", "Libros con macros VBA"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["Archivo binario", "Sí", "Excel 97 a 2003"]
+      },
+      {
+        "label": "ODS",
+        "cells": ["ZIP de partes XML", "Sí", "Usuarios de LibreOffice y OpenDocument"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Texto sin formato", "No", "Trasladar datos entre programas"]
+      }
+    ]
+  },
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
+  "faq": [
+    {
+      "q": "¿Por qué mi XLSX se abre como ZIP?",
+      "a": "Algunos sistemas lo muestran como ZIP, que es lo que realmente contiene, si se pierde o cambia la extensión. Haz que termine en `.xlsx` y vuelve a abrirlo."
+    }
+  ]
+}

@@ -64,6 +64,65 @@ const timeSig = z.tuple([
 const finite = z.number().refine(Number.isFinite, 'must be a finite number')
 
 export const OP_SCHEMAS = {
+  importScore: z
+    .strictObject({
+      op: z.literal('importScore'),
+      file: z
+        .string()
+        .trim()
+        .min(1)
+        .max(1024)
+        .describe('run attachment in the editor or local score path in the CLI'),
+    })
+    .describe(
+      'Replace the score with one MusicXML, MXL, MIDI or ABC file (16 MiB maximum). Send this op alone.',
+    ),
+  transcribeAudio: z
+    .strictObject({
+      op: z.literal('transcribeAudio'),
+      file: z.string().trim().min(1).max(1024).describe('path of a local WAV or FLAC file'),
+      section: sectionRef,
+      bar: barNo.describe("1-based bar of the section where the melody's first bar goes"),
+      track: trackRef.optional(),
+      grid: z
+        .union([z.literal(8), z.literal(16)])
+        .optional()
+        .describe('the shortest written note: 8 (eighths, default) or 16'),
+      octave: z
+        .number()
+        .int()
+        .min(-2)
+        .max(2)
+        .optional()
+        .describe('octaves to add, -2 to 2, default 0'),
+      toKey: z
+        .boolean()
+        .optional()
+        .describe("transpose from the key it was sung in to the score's key at that bar"),
+      asSung: z
+        .boolean()
+        .optional()
+        .describe("keep notes as sung instead of moving them to the key's scale (default false)"),
+      bpm: z
+        .number()
+        .min(20)
+        .max(300)
+        .optional()
+        .describe(
+          'quarter notes per minute it was sung at, 20 to 300, default heard from the audio',
+        ),
+      downbeat: z
+        .number()
+        .min(0)
+        .max(3600)
+        .optional()
+        .describe(
+          "with bpm: seconds into the audio of the first bar's beat 1, 0 to 3600, default: the grid follows the singer",
+        ),
+    })
+    .describe(
+      'Write one hummed or sung melody line from an audio file into a notes track from this bar, over what is there (pitch found on the device; WAV or FLAC up to 16 MiB, 3 minutes at most; convert MP3 and other compressed audio first). Send this op alone.',
+    ),
   setBarNotes: z
     .strictObject({
       op: z.literal('setBarNotes'),

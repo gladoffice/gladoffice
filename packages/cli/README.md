@@ -32,6 +32,8 @@ item with its status. `skill install` and `mcp install` (below) do one part each
 Every edit is the same loop: **read** (ids and indexes) → **apply** a batch
 of ops → **check** → **re-read**. `gladoffice guide <domain>` prints the op
 reference, generated from the same schemas `apply` validates against.
+Search across domains with `gladoffice guide search "<words>"` or the MCP `guide`
+tool's `query` parameter, then follow a match's guide call.
 
 ```
 gladoffice info report.docx
@@ -59,6 +61,8 @@ gladoffice export deck.pdf --to png                         # makes it: convert,
 gladoffice guide export                                     # every route (source → targets → command) and the batch categories
 
 gladoffice guide slides                                     # op groups; `guide slides setText` for one op
+gladoffice guide search "Wasserzeichen" --json              # ranked matches from the op and topic guides
+gladoffice guide --query "autofit"                          # search using the query flag
 gladoffice guide style ukiyo-e --lang fr                   # a visual style's brief: tone of copy, layout tendency, what to avoid
 gladoffice guide style de-stijl --prompt --kind poster     # the style's full prompt, as the in-app AI gets it from style_prompt
 gladoffice slides read deck.pptx [--slide 0] [--full] [--layouts] --units in --json   # ids, geometry, text, effective styles
@@ -95,12 +99,13 @@ gladoffice design create --kind video --blank 9:16 --out clip.glad   # a video (
 gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.glad   # a library id (with the template library) or a template .json
 gladoffice design create --blank 1920x1080 --kind deck --design-md DESIGN.md --out deck.glad   # a project's DESIGN.md as the theme (also create --type pptx|docx)
 gladoffice design read launch.glad [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
+gladoffice design read deck.glad --masters [--page 0] --json  # a deck's slide master (page 0) and layouts, placeholders and slides on each
 gladoffice design apply launch.glad --ops ops.json [--dry-run] [--out copy.glad]
 gladoffice design check launch.glad --json                   # the template validator CI runs, and layout findings
 gladoffice design check launch.glad --page 0 --overlay shots/  # a schematic of the page with the findings boxed
 gladoffice design check launch.glad --brief brief.txt --json   # the design review's fact check against the user's words, and its measures
-gladoffice design search "annual report" --kind deck [--category presentation] [--limit 8] --json   # template ids with page roles (with the template library)
-gladoffice design pictures "coffee cup" [--orientation landscape] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the image library)
+gladoffice design search "annual report" --kind deck [--category presentation] [--lang fr] [--limit 8] --json   # template ids with page roles (with the template library)
+gladoffice design pictures "coffee cup" [--orientation landscape] [--type painted] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the image library)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # keeps the content (a template of its kind)
 gladoffice design write deck.glad --content slides.json [--template <id>]       # pages by role, laid out with a template
 gladoffice design unpack launch.glad launch-src.glad   # the package as a folder to keep in git (a folder works wherever a .glad does)
@@ -342,7 +347,12 @@ know is kept as it is and reported by `design check` as an `unknown_element` war
 from a newer GladOffice of the same major (a higher `minor`) opens with the fields this
 version does not know left out, with a `newer_minor` warning, and is never written back in place: `apply`, `apply-template` and
 `write` refuse (`unsupported`) unless `--out` names another path. A malformed value the reader
-reset is a `value_reset` warning (`design check` lists each with its file and path). The
+reset is a `value_reset` warning (`design check` lists each with its file and path), and a
+key inside a field that the format does not define (an animation's, a caption cue's) is kept
+and reported by `design check` as an `unknown_field` warning. A file of a newer major (made
+with a newer GladOffice) is refused with the `newer_format` error, `detail` naming its
+`format`, `file_schema` and `app_schema`; every format gives it (`.glad`, `.gladdoc`,
+`.gladsheet`, `.gladmusic`, the SVG model, the 3D scene). The
 document's name is its own field, never the file's or folder's name. `design apply` takes a JSON array of ops, run in order on one
 copy of the document (strict by default: one rejected op writes nothing; `--mode best-effort`):
 
@@ -373,7 +383,8 @@ is not on is refused with the element's look-alikes on that page, and `addPage` 
 the validator the GladOffice template library is held to (a font that is not a GladOffice font,
 such as a device font, text overflow and off-page elements are warnings), then the
 layout critic (overflow, overlap, contrast, small text, alignment, gaps, orphans,
-pictures; `gladoffice guide design check`), its text measured with estimates. Before a new
+pictures; `gladoffice guide design check`), its text measured with estimates; the app's `style`
+check (a style's never list, docs/spec/stylepick.md 4.5) is not run here. Before a new
 design, page or deck, `gladoffice guide design design` prints the full design guide (brief,
 colour, type, composition, pictures, copy, review). Template ids need the template
 library, which the npm package does not carry (about 80 MB): there, pass a template
@@ -560,7 +571,7 @@ Over MCP, `live_status` lists the apps and tabs without asking the user and
 (the live catalog, announced with `tools/list_changed`): `live_tabs_list`,
 `live_tab_activate`, `live_tab_close`, `live_recent_list`, `live_templates_search`,
 `live_music_library_search`, `live_music_library_open`, `live_document_new`,
-`live_file_open`, `live_document_save`, `live_document_save_as`,
+`live_file_open`, `live_document_version_history`, `live_document_save`, `live_document_save_as`,
 `live_document_export`, `live_document_mark_saved`, `live_undo`, `live_redo`,
 `live_navigate`, `live_tab_inspect`, `live_tab_execute`, `live_tab_end_run` and
 `live_tab_undo_run`; `live_tab_inspect` gives each editor's own tools. `live_file_open` takes a `path`; `live_document_save`,

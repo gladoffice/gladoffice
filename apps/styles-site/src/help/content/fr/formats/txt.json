@@ -1,0 +1,110 @@
+{
+  "title": "Fichier TXT : comprendre et ouvrir le texte brut | GladOffice",
+  "description": "Un .txt contient du texte sans mise en forme. Ouvrez tout encodage, corrigez les caractères, changez LF/CRLF et enregistrez en UTF-8 dans le navigateur.",
+  "h1": "TXT",
+  "name": "Texte brut",
+  "lead": "Un fichier texte brut ne contient que caractères et sauts de ligne : ni polices, ni images, ni mise en page. Tous les ordinateurs savent le lire.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.txt`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`text/plain`"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Caractères dans un encodage comme UTF-8"
+    },
+    {
+      "label": "Fins de ligne",
+      "value": "LF sous Linux et macOS, CRLF sous Windows"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier texte brut ?",
+      "paragraphs": [
+        "Un fichier texte est une suite de caractères stockés dans un encodage. Aujourd’hui, la plupart sont en UTF-8, qui couvre toutes les langues. Les anciens fichiers Windows utilisent souvent un encodage régional : GBK pour le chinois simplifié, Big5 pour le traditionnel, Shift-JIS pour le japonais, EUC-KR pour le coréen ou Windows-1252 pour les langues occidentales. Un mauvais encodage à l’ouverture produit des caractères illisibles.",
+        "Les lignes se terminent par un saut de ligne (LF) sous Linux et macOS et par un retour chariot suivi d’un saut de ligne (CRLF) sous Windows. Certains programmes affichent les autres fins de ligne comme une seule longue ligne."
+      ]
+    },
+    {
+      "h2": "Ce que Code et texte fait avec un fichier texte",
+      "list": [
+        {
+          "text": "Détecte l’encodage : UTF-8, UTF-16 avec ou sans marque d’ordre des octets, puis GBK, Big5, Shift-JIS, EUC-KR ou Windows-1252. La langue de votre interface départage deux possibilités équivalentes."
+        },
+        {
+          "text": "Affiche encodage et fins de ligne dans la barre d’état. Cliquez sur l’encodage pour rouvrir avec un autre ou choisir celui de l’enregistrement ; cliquez sur LF ou CRLF pour convertir toutes les fins de ligne."
+        },
+        {
+          "text": "Enregistre un fichier lu dans un ancien encodage ou en UTF-16 sans marque d’ordre des octets en UTF-8, sauf choix de l’encodage d’origine sous Enregistrer avec l’encodage. Les UTF-8 et UTF-16 avec marque gardent leur encodage, et un fichier non modifié est réécrit octet pour octet."
+        },
+        {
+          "text": "Propose Rechercher et remplacer, le retour automatique à la ligne, la vérification de l’orthographe (désactivée par défaut) et Fichier › Imprimer… pour imprimer le texte."
+        },
+        {
+          "text": "Un nouveau document texte s’appelle `Untitled.txt`. Si sa première ligne est un titre Markdown, il prend le nom de ce titre et devient un `.md`."
+        }
+      ]
+    },
+    {
+      "h2": "Créer des fichiers texte depuis d’autres applications",
+      "paragraphs": [
+        "[L’application Document](apps/doc) enregistre tout document en `.txt` via Fichier › Enregistrer sous… ; mise en forme, images et mise en page sont supprimées, et les cellules de tableau sont séparées par tabulations. [L’application PDF](apps/pdf) écrit le texte d’un PDF dans un `.txt` depuis son onglet Convertir."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "L’ouvre et l’enregistre dans l’un de huit encodages, avec fins de ligne LF ou CRLF, recherche, correction orthographique et impression."
+    },
+    {
+      "app": "doc",
+      "text": "Via Fichier › Ouvrir avec › Document : chaque ligne devient un paragraphe, et Enregistrer réécrit du texte brut avec l’encodage et les fins de ligne du fichier. Un `.txt` ne peut pas garder la mise en forme ; Fichier › Enregistrer sous… peut écrire un `.docx` à la place."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Mise en forme", "S’ouvre dans", "Idéal pour"],
+    "rows": [
+      {
+        "label": "TXT",
+        "cells": ["Aucune", "Tout éditeur de texte", "Notes, journaux, données, code"]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Marques légères dans le texte",
+          "Tout éditeur de texte, rendu par de nombreuses applications",
+          "Notes et documentation avec titres et listes"
+        ]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Polices, styles, tableaux",
+          "Traitements de texte",
+          "Documents mis en forme simples"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Mise en page complète",
+          "Traitements de texte",
+          "Documents à modifier, imprimer et partager"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
+  "faq": [
+    {
+      "q": "Puis-je renommer un .txt avec une autre extension ?",
+      "a": "Oui. Le texte brut peut être enregistré sous tout nom, par exemple `notes.md` ou `data.csv`, et Code et texte adapte coloration et aperçu au nouveau type."
+    }
+  ]
+}

@@ -1,20 +1,20 @@
 ---
 id: marker-sketch
 dimension: style
-name: "Marker urban sketch"
-summary: "Fast fountain-pen lines with a few alcohol-marker washes spilling past them, fading to bare paper at the edges."
+name: "Marker sketch"
+summary: "Fast pen lines and chisel-marker strokes layered in transparent passes, white paper left for highlights."
 swatch: ["#FBFAF6", "#2E2E2E", "#8FB8C9", "#E9A76B", "#B5C99A"]
 tier: short
 ---
 
 ## How it works
-Draw first with a fountain pen in fast, confident lines that overshoot at corners, wobble on long verticals and leave some edges open. Then add alcohol-marker washes in three or four colours plus a warm grey, laid in quick parallel strokes that spill slightly past the lines. Colour only the focal area densely; toward the edges let it fade to bare lines and white paper, leaving at least a third of the page white.
+Draw first with a pen in fast lines that overshoot at corners; block in an object with light construction lines and ellipses. Lay chisel-tip marker in quick parallel strokes, going over the same transparent colour two or three times on the shade side, spilling past the lines. Leave white paper for highlights, colour the focal area densely and let the rest fade to bare lines, with three or four colours plus a grey ramp.
 
 ## As an accent
-Borrow only the loose pen line with one marker colour spilling past it.
+Borrow only the loose pen line with one layered marker colour spilling past it.
 
 ## Avoid
-Neat vector lines, colour across the whole page, ruled perfect perspective, more than five colours.
+Neat vector lines, airbrushed gradients, painted highlights, colour across the whole page.
 
 ## Image prompt template
-`Loose urban sketch of {subject}: quick fountain-pen lines with alcohol-marker washes that spill slightly outside the lines, three or four marker colors plus warm grey, energetic unfinished edges, white paper showing through. No text, no logos, no faces.`
+`Marker sketch of {subject}: quick pen lines with chisel-tip alcohol-marker strokes layered transparently in two or three passes, three or four marker colors plus a grey ramp, white paper left for highlights, edges fading to bare lines. No text, no logos, no faces.`

@@ -1,0 +1,142 @@
+{
+  "title": "Darmowy edytor PDF offline, bez wysyłania | GladOffice",
+  "description": "Edytuj tekst PDF, wypełniaj i podpisuj formularze, scalaj, dziel, kompresuj, rozpoznawaj skany, konwertuj do Word, Excel i PowerPoint. W przeglądarce.",
+  "h1": "Edytuj, podpisuj i konwertuj PDF bez wysyłania",
+  "lead": "**Darmowy edytor PDF.** Zmieniaj tekst, wypełniaj i podpisuj formularze, dodawaj komentarze, scalaj i dziel pliki, rozpoznawaj skany, konwertuj do Word, Excel lub PowerPoint.",
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
+  "glance": [
+    {
+      "label": "Tworzy PDF z",
+      "text": "Pliki Word (`docx`, `docm`, `doc`, `odt`, `rtf`), Excel (`xlsx`, `xlsm`, `xls`, `ods`, `csv`) i PowerPoint (`pptx`, `pptm`, `ppsx`, `ppt`, `odp`), obrazy (`jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`), `html` i `md`"
+    },
+    {
+      "label": "Rozpoznawanie tekstu",
+      "text": "21 języków rozpoznawanych na twoim urządzeniu; od 0,4 do 3 MB danych na język, pobieranych jednorazowo"
+    },
+    {
+      "label": "Przetwarzanie wsadowe",
+      "text": "Do 100 plików PDF, łącznie do 256 MB, w jednej operacji"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Edycja tekstu i obrazów",
+      "text": "Na karcie **Edycja** kliknij istniejący tekst i edytuj go w miejscu. Czcionka PDF zostaje zachowana, jeśli zawiera potrzebne znaki. Zmieniaj czcionkę, rozmiar, kolor, wyrównanie i wielkość liter, dodawaj tekst oraz wstawiaj, zastępuj, obracaj lub odbijaj obrazy. Wyrównuj, rozmieszczaj i blokuj obiekty oraz zmieniaj ich kolejność nakładania. Po zaznaczeniu obrazu dostępne są też **Wykadruj obraz** i **Krycie obrazu**."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Komentowanie, porównywanie i pomiary",
+      "text": "Na karcie **Recenzja** możesz wyróżniać tekst, podkreślać go linią prostą lub falistą i przekreślać. Do dyspozycji masz też przypięte komentarze z odpowiedziami, pola tekstowe, objaśnienia, kształty, pióro, gumkę i stemple, np. Zatwierdzono lub Poufne. Możesz również utworzyć własny stempel z obrazu. **Porównaj dokumenty** pokazuje, które strony dwóch plików PDF się różnią. Polecenie Plik › Historia wersji… › **Porównaj z bieżącą wersją** uruchamia porównanie z wcześniejszą wersją tego samego pliku PDF. Za pomocą polecenia **Pomiar** obliczysz odległości, obwody i pola powierzchni w skali, którą samodzielnie skalibrujesz."
+    },
+    {
+      "glyph": "signature",
+      "title": "Wypełnianie i podpisywanie",
+      "text": "Wpisuj tekst w pola formularza lub w dowolnym miejscu na stronie bez pól. **Poprzednie pole** i **Następne pole** służą do przechodzenia między polami. **Znacznik wyboru** i **Krzyżyk** nanoszą odpowiedni znak na stronę. **Zakończ wypełnianie** wskazuje puste pola wymagane. Polecenie **Podpisz** wstawia podpis narysowany, wpisany lub pochodzący z obrazu."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Tworzenie formularzy",
+      "text": "Dodawaj pola tekstowe, pola wyboru, przyciski opcji, pola kombi, pola listy, przyciski i pola podpisu. Importuj lub eksportuj dane formularza albo spłaszcz wypełniony formularz, by nie dało się go już zmienić. Skrypty obliczania i sprawdzania poprawności działają tylko po włączeniu **Uruchamiaj skrypty**, w odizolowanym środowisku z limitami czasu i pamięci."
+    },
+    {
+      "glyph": "combine",
+      "title": "Łączenie plików i wstawianie stron",
+      "text": "**Połącz pliki** tworzy nowy PDF z plików PDF, obrazów, dokumentów Office oraz plików HTML i Markdown. Przeciągnij pliki w wybranej kolejności i określ zakres stron każdego z nich. **Wstaw** dodaje te same rodzaje plików lub puste strony w wybranym miejscu otwartego PDF-a."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Porządkowanie i ozdabianie stron",
+      "text": "Usuwaj, wyodrębniaj, zastępuj, obracaj i kadruj strony lub odwracaj ich kolejność. Podziel PDF na kilka plików, dopasuj wszystkie strony do formatu papieru, drukuj kilka stron na arkuszu (N-up) lub podziel każdą stronę według siatki. Dodaj nagłówki i stopki, numery stron, numerację Batesa, znak wodny lub tło. Każdy z tych elementów można później zaznaczyć i usunąć."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Rozpoznawanie skanowanego tekstu (OCR)",
+      "text": "Konwertuj › **Rozpoznaj tekst** odczytuje zeskanowane strony za pomocą modułu Tesseract uruchamianego na urządzeniu. Nakłada niewidoczną warstwę tekstu, by można było wyszukiwać i kopiować słowa. Wybierz jeden z 21 języków. Przy pierwszym użyciu danego języka aplikacja pobiera jego dane z witryny GladOffice, a później działa offline. Wybór języka jest zapamiętywany także przez rozpoznawanie tekstu w [aplikacji Obraz](apps/image)."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Usuwanie tła obrazów",
+      "text": "Zaznacz obraz na karcie Edycja i wybierz **Usuń tło**. **Usuń jednym kliknięciem** wykrywa obiekt za pomocą małego modelu AI U²-Net, który działa na urządzeniu, i zamienia resztę w przezroczyste tło. **Według koloru** usuwa kliknięty kolor. Model i środowisko uruchomieniowe pobierają się raz z witryny GladOffice, około 5 MB (lub 7 MB przy użyciu karty graficznej), a później działają offline."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Ochrona, trwałe usuwanie treści i podpis cyfrowy",
+      "text": "Ustaw lub usuń hasło, trwale usuń poufny tekst lub obszary i wyczyść ukryte metadane przed udostępnieniem. Podpisz lub certyfikuj dokument przy użyciu identyfikatora cyfrowego z pliku `.p12` lub nowo utworzonego identyfikatora. Możesz też zweryfikować podpisy obecne w pliku."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Kompresja i przetwarzanie wsadowe",
+      "text": "**Kompresuj** zmniejsza rozdzielczość obrazów do 300, 150 lub 96 dpi. Może też usunąć metadane lub spłaszczyć formularze. **Przetwarzanie wsadowe** obraca, dodaje znaki wodne lub numerację Batesa, spłaszcza albo kompresuje wiele PDF-ów w jednej operacji i zapisuje ZIP z raportem. Oryginały pozostają bez zmian."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Zakładki i czytanie",
+      "text": "Edytuj zakładki, linki i załączniki. Dla PDF-a bez zakładek aplikacja na podstawie rozmiaru tekstu tworzy listę **Nagłówki**. Kliknij nagłówek, aby do niego przejść bez zmiany pliku. Przeszukuj cały plik, czytaj po dwie strony obok siebie lub włącz tryb nocny."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Konwertowanie i wyodrębnianie",
+      "text": "Karta **Konwertuj** zapisuje PDF w formacie Word, Excel, PowerPoint, jako obrazy lub zwykły tekst. **Wyodrębnij obrazy** zapisuje wszystkie obrazy poza drobnymi ikonami i duplikatami. **Wyodrębnij tekst** kopiuje lub zapisuje cały tekst. Narzędziem Zaznacz kliknij obraz prawym przyciskiem, aby go skopiować lub zapisać osobno."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Otwieranie plików PDF",
+      "paragraphs": [
+        "PDF chroniony hasłem otwiera się po wpisaniu hasła i zachowuje je przy zapisie. Jeśli wśród pierwszych pięciu stron są obrazy, ale żadna strona nie zawiera tekstu, pasek informuje, że plik wygląda na skan, i oferuje opcję **Rozpoznaj tekst**.",
+        "Przy pierwszej edycji tekstu chińskiego, japońskiego lub koreańskiego aplikacja pobiera odpowiednią czcionkę z witryny z czcionkami GladOffice. Jeśli pobieranie się nie powiedzie, tekst pozostaje bez zmian."
+      ]
+    },
+    {
+      "h2": "Zapisywanie i eksportowanie",
+      "paragraphs": [
+        "**Do Worda** i **Do PowerPointa** najpierw rozpoznają tekst na tymczasowej kopii każdej strony bez tekstu w języku interfejsu i po angielsku, w 300 dpi. Rozpoznane słowa zastępują obrazy z tej strony w nowym pliku. Oryginalny PDF nie zmienia się. **Do Excela** zachowuje zeskanowane strony bez zmian.",
+        "Konwerter nie ma dostępu do czcionek zainstalowanych na urządzeniu. W nowym pliku wpisuje nazwy popularnych czcionek Windows i Mac, więc wiersze mogą się łamać w innych miejscach."
+      ]
+    },
+    {
+      "h2": "Współpraca z innymi aplikacjami",
+      "paragraphs": [
+        "**Połącz pliki** i **Wstaw** zamieniają pliki Word, Excel i PowerPoint na strony w odpowiednich aplikacjach GladOffice w tle. Wynik jest taki sam, jak przy użyciu polecenia Eksportuj PDF w danej aplikacji.",
+        "W trybie edycji kliknij obraz prawym przyciskiem i wybierz **Edytuj obraz**. Nad stroną otworzy się [aplikacja Obraz](apps/image). **Zastosuj** wstawia wynik z powrotem w kroku, który można cofnąć. **Edytuj obraz w nowej karcie** otwiera osobną kartę Obraz. Zapis w niej aktualizuje obraz w PDF-ie."
+      ]
+    },
+    {
+      "h2": "Ograniczenia",
+      "list": [
+        {
+          "text": "Formularze XFA nie są obsługiwane. Aplikacja ostrzega o tym przy otwarciu i ponownie przed zapisem, który mógłby spowodować utratę danych formularza."
+        },
+        {
+          "text": "Wynik zależy od jakości skanu i wybranego języka. Rozpoznawanie tekstu nie przywraca oryginalnych czcionek ani układu. Słowa rozpoznane z małą pewnością są pomijane."
+        },
+        {
+          "text": "Wbudowane stemple są nanoszone po angielsku niezależnie od języka interfejsu. Używana przez nie standardowa czcionka PDF zawiera tylko znaki łacińskie."
+        },
+        {
+          "text": "Pliku HTML większego niż 5 MB nie można przekształcić w PDF."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy można edytować zeskanowany PDF?",
+      "a": "Skan to obraz strony, więc początkowo nie ma tekstu do edycji. Uruchom **Rozpoznaj tekst**, aby dodać warstwę tekstu do wyszukiwania i kopiowania. Jeśli chcesz edytować tekst, przekonwertuj skan do Worda lub PowerPointa. Przy konwersji słowa zostaną rozpoznane automatycznie."
+    },
+    {
+      "q": "Jakie języki obsługuje rozpoznawanie tekstu?",
+      "a": "21 języków interfejsu, w tym angielski, chiński (uproszczony i tradycyjny), japoński, koreański, arabski, hebrajski, hindi, tajski i rosyjski. Funkcja rozpoznaje jeden język naraz. Jeśli skan jest w innym języku niż interfejs, uruchom rozpoznawanie tekstu w języku skanu przed konwersją do Worda lub PowerPointa."
+    },
+    {
+      "q": "Czy usuwanie treści jest bezpieczne?",
+      "a": "Tak. Usuwanie treści trwale usuwa tekst i obrazy pod czarnym prostokątem z samego pliku, a nie tylko je zasłania. Możesz to sprawdzić, szukając usuniętych słów w zapisanym PDF."
+    },
+    {
+      "q": "Czy polecenie Podpisz tworzy podpis cyfrowy?",
+      "a": "Nie. **Podpisz** umieszcza na stronie obraz podpisu. Podpis cyfrowy, który pozwala odbiorcy sprawdzić, czy dokument został zmieniony, utworzysz w Chroń › **Podpisz**, używając identyfikatora cyfrowego."
+    }
+  ],
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
+}

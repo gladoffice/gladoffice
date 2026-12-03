@@ -1,0 +1,88 @@
+{
+  "title": "Fail VTT: sari kata WebVTT dan cara menyuntingnya | GladOffice",
+  "description": "Fail .vtt menyimpan sari kata WebVTT untuk video web. Sunting kiu dan masa dalam pelayar, tukar VTT kepada SRT untuk pemain dan editor video. Tanpa muat naik.",
+  "h1": "VTT",
+  "name": "WebVTT (Web Video Text Tracks)",
+  "lead": "WebVTT ialah format sari kata dan kapsyen video HTML. Fail `.vtt` bermula dengan `WEBVTT` dan menyenaraikan kiu dengan masa serta teks.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.vtt`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`text/vtt`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "WHATWG, kini spesifikasi W3C"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Kiu teks UTF-8"
+    },
+    {
+      "label": "Standard",
+      "value": "WebVTT (W3C)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail VTT?",
+      "paragraphs": [
+        "Fail bermula dengan baris `WEBVTT`. Setiap kiu mempunyai pengecam pilihan, masa seperti `00:01:02.500 --> 00:01:05.000` dengan titik sebelum milisaat, tetapan kiu pilihan untuk kedudukan dan penjajaran, serta teks. Blok `NOTE` mengandungi komen dan blok `STYLE` mengandungi CSS.",
+        "Pelayar memaparkan WebVTT melalui unsur HTML `<track>`, manakala platform video dan perkhidmatan penstriman menggunakannya untuk kapsyen. Banyak pemain desktop dan editor video memerlukan SRT sebaliknya."
+      ]
+    },
+    {
+      "h2": "Cara Kod & Teks mengendalikan WebVTT",
+      "list": [
+        {
+          "text": "Membuka fail sebagai teks biasa untuk membetulkan teks dan masa, dengan Cari dan Ganti serta ungkapan nalar."
+        },
+        {
+          "text": "Fail › Simpan Sebagai… › Sari Kata SubRip (.srt) menukar fail. Kiu dinomborkan, masa mendapat `,` sebelum milisaat dan sentiasa menunjukkan jam, manakala `&amp;`, `&lt;`, `&gt;` dan `&nbsp;` menjadi aksara."
+        },
+        {
+          "text": "Apabila ditukar kepada SRT, pengepala, pengecam kiu, tetapan kiu serta blok `NOTE`, `STYLE` dan `REGION` dibuang. `<i>`, `<b>` dan `<u>` dikekalkan; tag suara dan kelas dibuang."
+        }
+      ]
+    },
+    {
+      "h2": "WebVTT dalam editor Video",
+      "paragraphs": [
+        "Fail `.vtt` boleh digunakan sebagai sari kata untuk video yang anda hasilkan dalam editor [Video](apps/movie). Seret dan lepaskan fail pada video, atau pilih Import sari kata… dalam menu baris Sari kata. Tetapan segmen sari kata dan gaya tidak dibawa masuk. Eksport sari kata (.vtt) pada menu itu menyimpan sari kata sebagai WebVTT semula. Eksport HyperFrames memasukkan fail `captions.vtt` dalam ZIP."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpannya sebagai teks, serta menukarnya kepada SRT melalui Fail › Simpan Sebagai…."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pengepala", "Kedudukan dan penggayaan", "Digunakan oleh"],
+    "rows": [
+      {
+        "label": "WebVTT",
+        "cells": [
+          "Baris `WEBVTT`",
+          "Tetapan kiu, kelas, CSS",
+          "Video HTML dalam pelayar, penstriman"
+        ]
+      },
+      {
+        "label": "SRT",
+        "cells": ["Tiada", "Tag asas dalam banyak pemain", "Pemain video, editor, laman sari kata"]
+      }
+    ]
+  },
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
+  "faq": [
+    {
+      "q": "Bolehkah saya menonton video dengan sari kata ini dalam GladOffice?",
+      "a": "Tidak dalam [apl Video](apps/video) yang memainkan fail video tanpa memuatkan sari kata. Sari kata yang diimport ke editor Video dipaparkan di atas video yang anda hasilkan di situ."
+    }
+  ]
+}

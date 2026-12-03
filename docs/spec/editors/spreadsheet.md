@@ -13,6 +13,12 @@ Part of [editors.md](../editors.md).
   and the CLI; the native sidecar is gone. A workbook is capped at 128 MiB compressed,
   256 MiB decoded in total. The 64 MiB limit guards materialized XML buffers;
   larger worksheet parts are read and patched through bounded streams.
+  A shared string longer than Excel's cell limit (32,767 characters, counted in UTF-16
+  units) is cut to that limit when it is read, with its rich runs cut to the same total,
+  as Excel keeps no more in a cell: every cell that names the string gets its own copy,
+  so one oversized string named by thousands of cells used to exhaust the worker's memory
+  and trap the engine. A run that the cut leaves empty is dropped, so the runs always
+  spell the cell's text. An edited cell saves the cut text it shows. Acceptance (Rust): `oversized_shared_strings_are_cut_to_excels_cell_limit`.
   The decompression-bomb check (every part's real decoded length) runs once, when the
   workbook is opened; the save path's archive commands then read only the central
   directory and the parts they ask for, and the first part read brings along the small
@@ -608,6 +614,12 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       `an ods whose content.xml is indented opens in Sheets`; Rust (`convert.rs`):
       `indented_ods_reads_like_unindented_ods`,
       `an_ods_without_content_xml_names_the_missing_part`.
+    - An xlsx sheet the workbook names a chart sheet (its relationship type) converts as
+      an empty sheet beside the others; any other sheet calamine cannot read, such as a
+      worksheet without `sheetData`, fails the conversion rather than becoming a blank
+      tab. Acceptance: Rust (`convert.rs`):
+      `a_chart_sheet_converts_as_an_empty_sheet_beside_its_data`,
+      `a_worksheet_without_sheet_data_is_an_error_not_an_empty_sheet`.
     - Formulas and dates the converter carries over (2026-11-19, found by the Sheets
       corpus; `convert_formula.rs`). An ods formula is OpenFormula (`of:=[.A1]*3`,
       `;` between arguments, `[$'Sheet'.A1:.B2]`, `{1;2|3;4}`); it is written in Excel
@@ -939,9 +951,34 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     fails a save: the file is complete without it.
   - **Excel still recalculates:** every edited save already sets
     `<calcPr fullCalcOnLoad="1">` and drops `xl/calcChain.xml` (with its content type
-    and relationship); Excel rebuilds the chain and recalculates every formula on open,
-    so a cached value the engine could not refresh is never what Excel shows. An
-    unedited save keeps the original bytes.
+    and internal relationship, whether its target is relative or package-absolute, in
+    any letter case). An external link with the same target text survives. Excel
+    rebuilds the chain and recalculates every formula on open, so a cached value the
+    engine could not refresh is never what Excel shows. An
+    unedited save keeps each part byte-identical, including its namespace declarations,
+    byte-order mark and existing recalculation settings; an edited save of a workbook
+    with a byte-order mark and no namespace prefix still sets `fullCalcOnLoad` and
+    writes well-formed XML.
+  - **Part names in any letter case:** package part names are case-insensitive (Open
+    Packaging Conventions), and Excel opens a workbook whose ZIP entries are spelled
+    `xl/WorkBook.xml` or `xl/worksheets/Sheet1.xml` while its relationships say
+    `workbook.xml` and `worksheets/sheet1.xml`. Before such a workbook opens, Sheets'
+    engine worker renames each entry to the spelling its relationship gives it (else
+    its `[Content_Types].xml` override), in the ZIP headers only (same length, nothing
+    recompressed), so the reader and the save planner see the same names. The open
+    session, its saves and an unedited export carry the corrected names; nothing is
+    refused. Where (`apps/sheets/src/web/part-case.ts`, task `partCase` in
+    `part-case-task.ts`, served by `engine-tasks.ts` and by the CLI's office page,
+    called by `bridge.ts` before the open).
+  - Acceptance: the bridge test
+    `a workbook with mis-cased part names opens, saves an edit and reopens`, the unit
+    tests `a mis-cased worksheet part alone is renamed to its relationship's spelling`
+    and `the corpus file with mis-cased parts opens, saves an edit and reopens` (run
+    when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gateway tests
+    `a cell edit drops the calculation chain with an absolute relationship target`,
+    `a cell edit drops a mis-cased calculation chain`,
+    `an unedited save preserves the original workbook bytes` and
+    `an edited save of a byte-order-marked workbook sets fullCalcOnLoad`.
   - Acceptance (unit, `apps/sheets/tests/formula-cache-save.test.ts`):
     `a saved workbook has a cached value for every formula cell`,
     `a formula typed in Sheets is saved with its result`,
@@ -1140,21 +1177,26 @@ saves its drawing and undoes`.
   Background workbook initialization and selection updates must not take focus from
   shell controls or another tab. Explicitly returning to the grid still permits
   normal cell editing.
-  AI controls keep the `ai-entry` and `gladoffice-ai` classes that hide them until a
-  provider is configured. A folded group whose controls are all AI (Home's AI assistant,
-  and Language with its Translate menu) folds into a "group ▾" button that carries
-  `gladoffice-ai` too, so a phone without a provider shows no empty AI group.
+  AI controls keep the `gladoffice-ai` class that hides them until a provider is
+  configured. A folded group whose controls are all AI (Review's Language, with its
+  Translate menu) folds into a "group ▾" button that carries `gladoffice-ai` too, so a
+  phone without a provider shows no empty AI group.
+- **AI (owner decision, 2026-11-30).** Home has no AI group: the AI panel opens from the
+  shell's AI button (shell.md, Header), and its suggested-prompt chips carry AI Check and
+  AI Analyze, with the prompts the ribbon buttons sent (`sheets.check`, `sheets.analyze`;
+  shell.md, Agent dock). Translate (Review) and Ask AI on a selection stay where they are
+  and show the AI mark (ai.md, AI mark). Acceptance (`apps/sheets/tests/ribbon-home-ai.test.ts`):
+  `Home has no AI group: the panel opens from the shell and its chips carry Check and
+Analyze`; (`apps/web/tests/components/agent-dock.test.ts`) `the sheets dock chips are the
+whole-document actions and send the prompts the ribbon sent`.
   Acceptance: `a folded group of AI controls is hidden until a provider is configured`,
   `sheets at phone width shows no AI group until a provider is configured` (E2E).
 - **Narrow windows.** Groups that do not fit fold from the right into a "group ▾"
   button that opens the whole group below it, as in Excel; the band never scrolls a
   command out of reach. The open group keeps 8px inside the window: it moves left
   as far as the window's left edge, and a group wider than the window wraps onto more
-  rows. Before folding, large buttons drop their labels, except the AI buttons (AI
-  assistant, AI Check, AI Analyze), which keep theirs until every other group is
-  folded. Acceptance: `a folded group wider than the window clamps to the left edge
-without an effect loop`, `keeps the AI button labels until every other group is
-folded`. A new workbook (and a new deck) starts clean.
+  rows. Before folding, large buttons drop their labels. Acceptance: `a folded group wider
+than the window clamps to the left edge without an effect loop`. A new workbook (and a new deck) starts clean.
   On a phone a dialog card fits the window: below its 420px floor it takes the window's
   width less 8px each side, and a tab row that does not fit wraps (Format Cells: Number,
   Alignment, Font, Border, Fill, Protection) instead of pushing the buttons past the

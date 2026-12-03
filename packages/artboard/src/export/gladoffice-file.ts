@@ -13,6 +13,7 @@ import {
   DESIGN_ITEMS,
   SCHEME_ROLES,
   TEXTURE_KINDS,
+  isSketchFill,
   type ArtboardDocument,
   type CanvasElement,
   type CellBorder,
@@ -33,10 +34,12 @@ import { validStretch } from '../utils/crop'
 import { NUMBER_STYLES } from '../text/list'
 import { cleanVariation, isFontStretch } from '../text/axes'
 import { readableLink } from '../utils/links'
+import { sanitizeComments } from '../utils/comments'
 import { sanitizeFilters } from '../utils/image-filters'
 import { keepGrain } from '../textures/grain'
 import { keepWebsite } from './glad-semantics'
 import { SHADOW_ALIGNS } from '../utils/shadow'
+import { isInteractionStates } from '../utils/states'
 import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
 import { isViewBox } from '../utils/generated'
@@ -64,6 +67,7 @@ import { fontsEntry, sanitizeFonts } from './glad-fonts'
 import { isEmptyInfo, sanitizeInfo } from './glad-info'
 import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
+import { unknownNestedKeys } from './glad-nested'
 import { formatGladJson } from './glad-json'
 
 const STROKE_KIND_SET = new Set<unknown>(STROKE_KINDS)
@@ -709,6 +713,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (el.strokeKind !== undefined && !STROKE_KIND_SET.has(el.strokeKind)) delete el.strokeKind
         if (el.strokeParams !== undefined && !validStrokeParams(el.strokeParams))
           delete el.strokeParams
+        if (el.strokePasses !== undefined && el.strokePasses !== 2) delete el.strokePasses
       }
       const more = Array.isArray(el.animations) ? el.animations.filter(validAnimation) : []
       if (more.length) el.animations = more
@@ -875,6 +880,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (el.fillRule !== undefined && el.fillRule !== 'evenodd') delete el.fillRule
         if (el.ink !== undefined && el.ink !== true) delete el.ink
         if (el.fillImage !== undefined && !validBackgroundImage(el.fillImage)) delete el.fillImage
+        if (el.fillSketch !== undefined && !isSketchFill(el.fillSketch)) delete el.fillSketch
         // a pattern fill: a preset in two colours; a bevel: its size and preset
         const pf = el.fillPattern as unknown as Record<string, unknown> | undefined
         if (
@@ -953,6 +959,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
       )
     if (!ok) delete (raw.design as Record<string, unknown>).imported
   }
+  // hover and press in the style's numbers (stylepick.md 5.8.8); out of range: dropped
+  const states = (raw.design as Record<string, unknown> | undefined)?.states
+  if (states !== undefined && !isInteractionStates(states))
+    delete (raw.design as Record<string, unknown>).states
   // the deck's theme: every colour slot and both fonts, or none
   if (raw.theme !== undefined) {
     const th = raw.theme as Record<string, unknown> | null
@@ -1032,23 +1042,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       delete p.advanceAfter
     if (p.backgroundImage !== undefined && !validBackgroundImage(p.backgroundImage))
       delete p.backgroundImage
-    if (p.comments !== undefined) {
-      const ok = (c: Record<string, unknown>) =>
-        !!c &&
-        typeof c.id === 'string' &&
-        typeof c.author === 'string' &&
-        typeof c.text === 'string' &&
-        typeof c.at === 'string' &&
-        isFiniteNumber(c.x) &&
-        isFiniteNumber(c.y) &&
-        Math.abs(c.x) <= 50000 &&
-        Math.abs(c.y) <= 50000
-      if (!Array.isArray(p.comments)) delete p.comments
-      else {
-        p.comments = (p.comments as Record<string, unknown>[]).filter(ok)
-        if (!(p.comments as unknown[]).length) delete p.comments
-      }
-    }
+    sanitizeComments(p)
     if (p.transitionSound !== undefined && !keptSound(p.transitionSound)) delete p.transitionSound
     const tr = p.transition as Record<string, unknown> | undefined
     if (tr !== undefined && !(tr && isCatalogName(tr.effect) && isFiniteNumber(tr.duration)))
@@ -1135,6 +1129,7 @@ export function parseGladModel(raw: unknown, options: GladModelOptions = {}): Ar
   sanitizeFonts(d)
   sanitizeInfo(d)
   if (before) options.notes!.resets!.push(...resetsOf(nestApp(before), nestApp(d)).map(where))
+  options.notes?.unknown?.push(...unknownNestedKeys(d).map(where))
   // a deck's layouts come from its layout pages when it has them (documentObject)
   if (hasLayoutPages(doc))
     doc.layouts = doc.masters!.filter((m) => m.kind === 'layout').map(layoutOfPage)

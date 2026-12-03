@@ -1,0 +1,69 @@
+{
+  "title": "File BMP: cos'è e come aprirlo o convertirlo | GladOffice",
+  "description": "BMP è il formato bitmap Windows, di solito non compresso e grande. Scopri cosa contiene e apri, modifica, salva e converti BMP gratis nel browser.",
+  "h1": "BMP",
+  "name": "Bitmap Windows",
+  "lead": "BMP è il semplice formato bitmap di Windows. Di solito memorizza ogni pixel senza compressione, quindi i file sono grandi ma facili da leggere.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.bmp`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`image/bmp`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Immagine raster, di solito non compressa"
+    },
+    {
+      "label": "Detto anche",
+      "value": "DIB (bitmap indipendente dal dispositivo)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file BMP",
+      "paragraphs": [
+        "Un BMP inizia con una breve intestazione del file e un'intestazione informativa con dimensioni e bit per pixel, seguite dalle righe di pixel, di solito dal basso verso l'alto. I pixel possono usare 1, 4 o 8 bit con una tavola colori o 16, 24 o 32 bit di colore diretto. Esiste una semplice compressione run-length, ma è rara.",
+        "Poiché nulla è compresso, un BMP 1920 × 1080 px a 24 bit pesa circa 6 MB, mentre la stessa immagine in PNG è di solito molto più piccola. BMP è ancora prodotto da alcuni vecchi programmi Windows, scanner e macchinari."
+      ]
+    },
+    {
+      "h2": "Cosa fa l'app Immagine con BMP",
+      "paragraphs": [
+        "L'app Immagine apre BMP con il decodificatore del browser, presente in ogni browser attuale, e puoi modificarlo come qualsiasi immagine. Salva scrive di nuovo un BMP e File › Salva con nome offre **Immagine BMP (.bmp)** per ogni immagine: vedi [Da PNG a BMP](convert/png-to-bmp) e [Da JPG a BMP](convert/jpg-to-bmp).",
+        "Il BMP scritto dall'app Immagine è a 32 bit con canale alfa e senza compressione, quindi mantiene trasparenza e ogni pixel ma è grande. Salva in PNG per gli stessi pixel in un file molto più piccolo."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Apre e modifica BMP, lo salva in BMP a 32 bit e in PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA o ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Compressione", "Trasparenza", "Dimensioni tipiche"],
+    "rows": [
+      {
+        "label": "BMP",
+        "cells": ["Di solito nessuna", "Solo nelle varianti a 32 bit", "Le più grandi"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Senza perdita", "Sì", "Molto più piccole"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Con perdita", "No", "Le più piccole per le foto"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
+}

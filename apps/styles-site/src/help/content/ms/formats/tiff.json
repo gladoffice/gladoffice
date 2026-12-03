@@ -1,0 +1,101 @@
+{
+  "title": "Fail TIFF: maksud, cara membuka dan menukarnya | GladOffice",
+  "description": "TIFF ialah format imej fleksibel untuk pengimbas, cetakan dan arkib. Ketahui isinya, buka, sunting atau tukar TIFF percuma dalam semua pelayar tanpa muat naik.",
+  "h1": "TIFF",
+  "name": "Tagged Image File Format",
+  "lead": "TIFF ialah format imej yang digunakan oleh pengimbas, pencetak, penerbit dan arkib. Satu fail boleh mengandungi beberapa halaman dan mengekalkan setiap butiran.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.tif`, `.tiff`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`image/tiff`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Aldus, kini Adobe"
+    },
+    {
+      "label": "Keluaran pertama",
+      "value": "1986"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Imej raster yang diterangkan oleh tag, tanpa mampatan atau dimampatkan"
+    },
+    {
+      "label": "Standard",
+      "value": "TIFF 6.0 (1992); TIFF/EP dan TIFF/IT dibina berasaskannya"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail TIFF?",
+      "paragraphs": [
+        "TIFF ialah senarai tag yang menerangkan satu atau lebih imej: saiz, model warna, kedalaman bit dan pemampatan. Fleksibiliti ini menjadikannya format biasa untuk pengimbas, faks, cetakan dan arkib foto, serta asas format RAW kamera seperti DNG.",
+        "Kebanyakan pelayar web tidak memaparkan TIFF, jadi TIFF yang dihantar oleh pengimbas atau kedai percetakan sering perlu ditukar sebelum dikongsi."
+      ]
+    },
+    {
+      "h2": "Kandungan fail",
+      "list": [
+        {
+          "text": "Satu atau lebih halaman (direktori fail imej), setiap satunya dengan saiz dan tetapan sendiri."
+        },
+        {
+          "text": "Warna dwiparas, skala kelabu, palet, RGB atau CMYK, pada 1 hingga 32 bit setiap saluran."
+        },
+        {
+          "text": "Tanpa mampatan, atau pemampatan LZW, Deflate, PackBits, faks CCITT atau JPEG."
+        }
+      ]
+    },
+    {
+      "h2": "Cara aplikasi Imej mengendalikan TIFF",
+      "paragraphs": [
+        "Aplikasi Imej membaca TIFF dengan pembacanya sendiri, yang dimuatkan dari laman GladOffice apabila anda mula-mula membukanya, jadi TIFF boleh dibuka dalam setiap pelayar, dimampatkan atau tidak. Fail berbilang halaman dibuka sebagai halaman terbesarnya; halaman lain tidak dibuka. Editor berfungsi pada 8 bit setiap saluran.",
+        "Penyimpanan sebagai TIFF menghasilkan satu imej RGBA dengan kelutsinaran. Imej tidak dimampatkan melainkan LZW atau Deflate dipilih dalam **Pemampatan** pada Simpan Sebagai. Tanpa pemampatan, setiap piksel dikekalkan tetapi fail menjadi besar: imej 4000 × 3000 px bersaiz kira-kira 48 MB. LZW dan Deflate juga tidak kehilangan maklumat dan jauh lebih kecil."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Membuka halaman TIFF yang terbesar dalam semua pelayar serta menyimpan TIFF tanpa pemampatan atau dengan LZW atau Deflate. Menyimpan TIFF sebagai PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP atau ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Halaman", "Pemampatan", "Dibuka dalam pelayar"],
+    "rows": [
+      {
+        "label": "TIFF",
+        "cells": ["Satu atau lebih", "Tiada atau tanpa kehilangan data, atau JPEG", "Safari sahaja"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Satu", "Tanpa kehilangan data", "Semua"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Banyak", "Berbeza-beza", "Semua, dalam pemapar PDF"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Adakah TIF sama dengan TIFF?",
+      "a": "Ya. `.tif` dan `.tiff` ialah dua ejaan bagi format yang sama, dan aplikasi Imej membuka kedua-duanya. Imej daripada format lain yang disimpan sebagai TIFF mendapat `.tif`."
+    },
+    {
+      "q": "Adakah aplikasi Imej mengekalkan TIFF 16 bit atau CMYK?",
+      "a": "Tidak. Ia berfungsi dalam RGB pada 8 bit setiap saluran, jadi TIFF 16 bit atau CMYK ditukar apabila dibuka dan disimpan sebagai RGB 8 bit."
+    },
+    {
+      "q": "Bolehkah saya membuka fail TIFF terus daripada komputer?",
+      "a": "Ya. Apabila GladOffice dipasang sebagai aplikasi web, fail `.tif` dan `.tiff` boleh dibuka dengannya daripada pengurus fail sistem anda."
+    }
+  ],
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
+}

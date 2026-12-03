@@ -35,8 +35,15 @@ describe('svg agent surface', () => {
     // the editor prompt sends saving and exporting to the workspace tools
     expect(manifest.systemPrompt).toContain(SAVE_THROUGH_WORKSPACE)
     expect(manifest.systemPrompt).not.toContain('Never save, export')
-    expect(manifest.tools.map((tool) => tool.name)).toEqual(['svg_read', 'svg_apply', 'guide'])
-    expect(manifest.readTools).toEqual(['svg_read', 'guide'])
+    expect(manifest.tools.map((tool) => tool.name)).toEqual([
+      'svg_read',
+      'svg_apply',
+      'guide',
+      'svg_trace',
+      'svg_asset_search',
+      'svg_asset_insert',
+    ])
+    expect(manifest.readTools).toEqual(['svg_read', 'guide', 'svg_asset_search'])
 
     await begin('r1')
     const result = await call('r1', 'svg_apply', {
@@ -270,5 +277,92 @@ describe('svg agent surface', () => {
       }),
     ].map((step) => step.summary)
     expect(steps).toEqual(['Zeichnung gelesen', 'Anleitung gelesen', 'Zeichnung bearbeitet (1)'])
+  })
+})
+
+describe('svg agent and attached pictures', () => {
+  const PNG =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+  const files: Record<string, { name: string; bytes: Uint8Array }> = {
+    a: { name: 'logo.png', bytes: Uint8Array.from(atob(PNG), (c) => c.charCodeAt(0)) },
+    b: { name: 'art.png', bytes: new TextEncoder().encode('<svg onload="x()"/>') },
+  }
+  const attached = (runId: string, ids: string[]) => {
+    const setUp = setup({
+      readAttachment: async ({ attachmentId }) => ({ ok: true, value: files[attachmentId]! }),
+    })
+    return {
+      ...setUp,
+      begin: async () =>
+        expect((await setUp.surface.beginRun({ runId, attachmentIds: ids })).ok).toBe(true),
+    }
+  }
+
+  it('addImage embeds an attached picture as its data URL', async () => {
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 1, height: 1, close() {} }))
+    const { editor, begin, call } = attached('r', ['a'])
+    await begin()
+    const result = await call('r', 'svg_apply', {
+      ops: [
+        { op: 'addImage', id: 'logo', href: 'attachment:0', x: 0, y: 0, width: 80, height: 80 },
+      ],
+    })
+    expect(result.isError, result.output).toBeFalsy()
+    expect(editor.document.project.nodes.logo).toMatchObject({
+      type: 'image',
+      href: `data:image/png;base64,${PNG}`,
+    })
+    vi.unstubAllGlobals()
+  })
+
+  it('addImage refuses an attachment that is not a picture', async () => {
+    const { editor, begin, call } = attached('r', ['a', 'b'])
+    await begin()
+    const before = editor.document.project
+    const result = await call('r', 'svg_apply', {
+      ops: [
+        { op: 'addRect', id: 'card', x: 0, y: 0, width: 10, height: 10 },
+        { op: 'addImage', href: 'attachment:1', x: 0, y: 0, width: 80, height: 80 },
+      ],
+    })
+    expect(result.isError).toBe(true)
+    expect(JSON.parse(result.output).failure).toMatchObject({ index: 1, op: 'addImage' })
+    expect(result.output).toContain('is not a PNG, JPEG or WebP picture')
+    expect(editor.document.project).toBe(before)
+  })
+
+  it('addImage takes an attachment under any accepted spelling of the op', async () => {
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 1, height: 1, close() {} }))
+    const { editor, begin, call } = attached('r', ['a'])
+    await begin()
+    const result = await call('r', 'svg_apply', {
+      ops: [{ op: 'add_image', id: 'logo', href: 'attachment:0', x: 0, y: 0, width: 8, height: 8 }],
+    })
+    expect(result.isError, result.output).toBeFalsy()
+    expect(editor.document.project.nodes.logo).toMatchObject({
+      href: `data:image/png;base64,${PNG}`,
+    })
+    vi.unstubAllGlobals()
+  })
+
+  it('a Stop while an attached picture decodes adds nothing', async () => {
+    const { editor, surface, begin } = attached('r', ['a'])
+    await begin()
+    vi.stubGlobal('createImageBitmap', async () => {
+      surface.abortRun()
+      return { width: 1, height: 1, close() {} }
+    })
+    const before = editor.document.project
+    const reply = await surface.execute({
+      runId: 'r',
+      call: {
+        id: 's',
+        name: 'svg_apply',
+        input: { ops: [{ op: 'addImage', href: 'attachment:0', x: 0, y: 0, width: 8, height: 8 }] },
+      },
+    })
+    expect(reply.ok && !reply.value.isError).toBe(false)
+    expect(editor.document.project).toBe(before)
+    vi.unstubAllGlobals()
   })
 })

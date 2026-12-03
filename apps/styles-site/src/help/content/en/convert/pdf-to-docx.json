@@ -1,0 +1,166 @@
+{
+  "title": "Convert PDF to Word free, in your browser, no upload | GladOffice",
+  "description": "Turn a PDF into an editable Word file on your own device. Tables, lists, columns and images are rebuilt, and scanned pages are recognized. Free, no upload.",
+  "h1": "Convert PDF to Word",
+  "lead": "Make an editable `.docx` from a PDF. The PDF app rebuilds paragraphs, tables and lists.",
+  "app": "pdf",
+  "why": {
+    "h2": "Why convert PDF to Word",
+    "text": "A PDF is made for reading and printing, not for rewriting. When you need to change a contract, reuse a report or update an old form, a Word document lets the text flow again as you edit it.",
+    "src": [
+      "general: PDF as a fixed-layout format, ISO 32000",
+      "general: DOCX as an editable format, ISO/IEC 29500"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open your PDF",
+      "text": "Press **Open PDF** on this page, then choose **Open PDF**, or drop the `.pdf` file on the window. A protected PDF asks for its password first.",
+      "src": [
+        "docs/spec/shell.md › New links (PDF)",
+        "apps/pdf/src/locales/en.json welcome.open, welcome.dropHint, dialogs.password.body"
+      ]
+    },
+    {
+      "title": "Convert to Word",
+      "text": "Choose Convert › To Word (also on Home › Export). While it runs, you see which page is being converted and a Cancel button.",
+      "src": [
+        "apps/pdf/src/app/components/ribbon/tabs/ConvertTab.svelte convert-to-word",
+        "docs/spec/editors.md › PDF ribbon (Home › Export: Compress, To Word)",
+        "apps/pdf/src/app/convert/convertActions.ts withCancellableBusy",
+        "apps/pdf/src/locales/en.json convert.pageProgress"
+      ]
+    },
+    {
+      "title": "Save the Word file",
+      "text": "Choose where to save `<name>.docx`.",
+      "src": [
+        "apps/pdf/src/app/convert/convertActions.ts toOffice",
+        "docs/spec/pdf-office-ocr.md (the open PDF does not change)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text as real paragraphs, with font size, bold, underline, strikethrough and highlight.",
+      "src": [
+        "packages/pdf2docx/tests/integration.test.ts carries font size and boldness through to the runs",
+        "packages/pdf2docx/src/analyze/styling.ts"
+      ]
+    },
+    {
+      "text": "Tables, with or without borders, including merged cells and cell shading.",
+      "src": [
+        "packages/pdf2docx/src/analyze/table.ts",
+        "packages/pdf2docx/tests/integration.test.ts converts a bordered table into a real docx table with merge + shading, converts a borderless three-line table into a real docx table"
+      ]
+    },
+    {
+      "text": "Bullet and numbered lists, as real Word lists up to three levels deep.",
+      "src": [
+        "packages/pdf2docx/src/analyze/lists.ts",
+        "packages/pdf2docx/tests/lists.test.ts emits listItem blocks with numbering definitions"
+      ]
+    },
+    {
+      "text": "Pages in two or more columns, in reading order.",
+      "src": [
+        "packages/pdf2docx/src/analyze/columns.ts",
+        "packages/pdf2docx/tests/integration.test.ts converts a two-column page into a w:cols section with correct reading order"
+      ]
+    },
+    {
+      "text": "Images, placed in the text or floating beside it.",
+      "src": [
+        "packages/pdf2docx/src/analyze/floats.ts",
+        "packages/pdf2docx/tests/integration.test.ts embeds page images as docx pictures"
+      ]
+    },
+    {
+      "text": "Footnotes, repeated headers and footers, and web links, as Word footnotes, headers, footers and hyperlinks.",
+      "src": [
+        "packages/pdf2docx/src/analyze/footnotes.ts",
+        "packages/pdf2docx/src/analyze/furniture.ts",
+        "packages/pdf2docx/tests/furniture.test.ts drops a repeated header everywhere and re-emits it as an hf slot",
+        "packages/pdf2docx/tests/links.test.ts"
+      ]
+    },
+    {
+      "text": "Arabic and Hebrew text in the right order, and Chinese, Japanese and Korean text without extra spaces.",
+      "src": [
+        "packages/pdf2docx/src/analyze/rtl.ts",
+        "packages/pdf2docx/tests/integration.test.ts ar:, he:, zh:, ja:, ko: cases"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The browser cannot read the fonts on your computer, so the converter assumes the common Windows and macOS fonts. A font that is missing in Word is replaced by one with the same letter widths where one is known.",
+      "src": [
+        "docs/spec/editors.md › PDF Conversion in the browser",
+        "packages/pdf2docx/src/rebuild/fontmap.ts"
+      ]
+    },
+    {
+      "text": "Line breaks and page breaks can fall in other places than in the PDF, because Word lays the text out again.",
+      "src": ["packages/pdf2docx/src/rebuild/fit.ts (rebuilt paragraphs render in the output font)"]
+    },
+    {
+      "text": "Page numbers printed on the pages are removed; a \"Page N of M\" footer becomes a page number field.",
+      "src": [
+        "packages/pdf2docx/src/analyze/furniture.ts",
+        "packages/pdf2docx/tests/furniture.test.ts drops bare page numbers on every page, turns a \"Page N of M\" footer into a PAGE-field slot"
+      ]
+    },
+    {
+      "text": "Scanned pages are recognized with OCR. The recognized text is editable but does not keep the original typography, and it replaces that page's images.",
+      "src": ["docs/spec/pdf-office-ocr.md"]
+    },
+    {
+      "text": "Form fields become plain text: filled values are kept as text, empty fields are left out.",
+      "src": [
+        "packages/pdf2docx/tests/integration.test.ts includes server-filled text field values and skips empty ones"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Scanned PDFs",
+      "paragraphs": [
+        "To Word finds pages that have an image but no text and runs OCR on a temporary copy before it builds the Word file. It reads English and the language of the interface. For a document in another language, run Convert › Recognize text first and pick the language there; pages that already have text are left as they are.",
+        "A page where OCR finds no words keeps its image. The OCR data comes from GladOffice's own site and loads only when a page needs it."
+      ],
+      "src": [
+        "docs/spec/pdf-office-ocr.md",
+        "packages/i18n/src/ocr-languages.ts ocrLanguagesFor",
+        "apps/pdf/src/locales/en.json dialogs.ocr.language"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I convert a password-protected PDF?",
+      "a": "Yes, once you open it with its password. The Word file has no password.",
+      "src": [
+        "apps/pdf/src/app/convert/convertActions.ts toOffice saveWithoutSecurity",
+        "apps/pdf/src/locales/en.json dialogs.password.body"
+      ]
+    },
+    {
+      "q": "Can I convert only some pages?",
+      "a": "To Word always converts the whole PDF. To convert a few pages, save them as a new PDF first with Pages › Extract, then convert that file.",
+      "src": [
+        "apps/pdf/src/app/convert/convertActions.ts toOffice",
+        "apps/pdf/src/locales/en.json ribbon.hints.extract"
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-pptx",
+    "convert/pdf-to-txt",
+    "convert/docx-to-pdf",
+    "formats/pdf",
+    "formats/docx"
+  ]
+}

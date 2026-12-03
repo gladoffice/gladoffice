@@ -20,6 +20,7 @@ import { GRAIN_KINDS } from '../textures/grain'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
 import { GLAD_TRANSITIONS } from './glad-transitions'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
+import { PLATE_SHAPES } from './glad-names'
 
 export type Schema = Record<string, unknown>
 /** a level's fields and their schemas (`false`: never written, `true`: any value) */
@@ -375,6 +376,8 @@ export const APP_ELEMENT_VALUES: Fields = {
   slot: oneOf(['picture', 'video', 'screenshot']),
   picture: pattern(/^[a-z0-9][a-z0-9-]*\.(webp|svg|png|jpg)$/),
   pictureOrigin: pattern(/^[a-z0-9][a-z0-9-]*\.(webp|svg|png|jpg)$/),
+  // a plate's template corners (glad-names.ts, stylepick.md 5.8.5)
+  plateCorners: obj({ shapeId: oneOf(PLATE_SHAPES), adj: range(0, 50000) }, ['shapeId']),
   generated: {
     ...obj(
       {

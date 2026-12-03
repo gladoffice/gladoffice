@@ -21,7 +21,7 @@ export default {
   ocrFailed: 'De tekst kon niet worden herkend. Controleer de verbinding en probeer het opnieuw.',
   ocrCopied: 'Gekopieerd',
   ocrAddLayers: 'Toevoegen als tekstlagen',
-  aiFill: 'AI',
+  smartFill: 'Slim',
   aiFillHint:
     'Verwijder met een AI-model een object of oneffenheid. Het model wordt bij het eerste gebruik gedownload (ongeveer 14 MB).',
   aiFillHintInApp: 'Verwijder met een AI-model een object of oneffenheid.',
@@ -56,4 +56,10 @@ export default {
   alignVCenter: 'Verticale middelpunten uitlijnen',
   alignBottom: 'Onderranden uitlijnen',
   applyingFilter: 'Filter toepassen… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'Vergroten…',
 } satisfies Record<keyof typeof en, string>

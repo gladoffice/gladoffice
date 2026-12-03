@@ -25,7 +25,8 @@ Part of [editors.md](../editors.md).
 page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts`):
   `Design Bulk create is in the File menu and on the toolbar once the page has fields`,
   `Slides Bulk create is in the File menu and on the toolbar once the page has fields`,
-  `Website has no Bulk create`.
+  `Website has no Bulk create`. Replacing a slide moves its section start to the first
+  generated slide and puts the generated slides in its custom shows in row order.
 - **First open** (coordinator decision, 2026-11-15: the Slides first-open CSS budget,
   quality.md, Budgets). Design, Slides and Website & App open without the code and the
   styles of what the opening does not show. These load when they are first shown
@@ -258,6 +259,61 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     asset manifest records: "illustrated" only for illustrations, "photo" only for
     photographs, "with images" for any artwork, and "photo frames" for empty frames
     the user fills. A photograph never makes a template "illustrated".
+  - **Names first** (owner, 2026-11-27: "The Lantern Below" listed 362 templates with that
+    template buried among them; review of 2026-12-02: whole words only). The search finds the
+    same templates as before, but for the names below; only their order changes. The templates the query names come
+    first, by the rule of libraries.md, 10, Search order: a name that is the query (case,
+    diacritics, punctuation and spacing aside), then a name that starts with the query at a
+    word boundary, then a name that holds every query word but the function words as a
+    whole word (in Chinese, Japanese and Korean, a word of two characters or more anywhere in
+    a run, and a boundary wherever Latin meets these scripts: libraries.md, 10); then every
+    other template the search found, each group in the search's own order. A word inside another word never counts ("cat" does not name
+    "Catalogue", "pet" not "Petit-déjeuner"); a query of one character or of function words
+    alone keeps the search's order and builds no index. A template's names are its name, its
+    English name (`i18n.en`: a base name may be Chinese, with "Reed Window Courtyard" as
+    its English name) and its names in the interface language (the catalogue's names file for that
+    language, which `searchCatalog` loads beside the search for the scope's categories, and
+    the metadata's `i18n`). `searchCatalog` applies it to the search's ranked ids
+    (`templateNamesFirst`, a names index per catalogue engine and language, built in slices
+    that yield to the page while the search data loads; a query then costs what the names
+    holding its first word cost), so the gallery's All view, a category, the Templates panel,
+    the agent and the CLI all list them so. The results never wait for the names files: when
+    they are not in by the time the search has its results, that search keeps the search's
+    order, and a file that fails (one category's, in one language) is not asked for again,
+    in any scope, until the interface language changes (to English too, with or without a
+    search in between) or the page reloads; a query typed over neither starts the names
+    index nor ranks by it. The CLI's and MCP's `design search` take the query's language
+    (`--lang`, `lang`; default English). A template the query names by id still comes
+    before them.
+    Acceptance: `a template named by the query comes first, then names holding the phrase`,
+    `a name matches without its function words required`, `names first changes only the
+order`, `a short query does not promote names that only contain it inside a word`, `a
+one-letter query keeps the engine order`, `a name from the names files counts`, `a failed
+names file is asked for again after a change to English and back, not for another scope`,
+    `a search replaced while its names index builds ranks no names`, `a failed names file is
+asked for again after a language switch with no search between`, `a search replaced before
+its names arrive builds no names index`
+    (`packages/artboard/src/gallery/catalogSearch.test.ts`), `CLI search names a template by
+its name in --lang first` (`packages/cli/tests/catalog-search.test.ts`), `"The Lantern Below" typed into
+the gallery shows its template first` (`packages/artboard/src/gallery/names-first-gallery.test.ts`),
+    `"The Lantern Below" lists its
+template first` and `a name in another language comes first`
+    (`packages/templates/src/search.multilingual.test.ts`); over the real catalogue, a table of
+    45 queries (short words, mixed Latin and CJK names, a Chinese base name, stop words alone, exact and multi-word names, names typed in
+    French, Spanish, Chinese, Japanese and Korean, one- and two-character CJK, typos), each
+    the engine's set in the rule's order, and `a warm query costs at most 10 ms of names
+first` (`packages/templates/src/search.names-first.test.ts`).
+    The names in the names files (Spanish, Japanese, Korean, Traditional Chinese) are not in
+    the search index (adding them grew the search data by 17.6 %, 2026-12-02). Instead the
+    interface language's names file, already loaded for the order, is matched by the same
+    rule: a template whose name there the query names is added to the results in its name
+    tier, after the templates of that tier the search found (owner decision, 2026-12-02).
+    This is the only way names first adds templates; it downloads nothing more, and a name
+    in a names file of another language than the interface's is not matched.
+    Acceptance: `a name in the interface language's names file finds its template` and `a
+names file of another language adds nothing` (`packages/artboard/src/gallery/catalogSearch.test.ts`),
+    `a name typed in the interface language finds its template`
+    (`packages/templates/src/search.names-first.test.ts`).
   - A query matches every word it names, function words aside. When no template does,
     results missing any one word are shown: the results missing each word take turns,
     starting with those that keep a category the query names, so "flyer for a bakery"
@@ -426,8 +482,72 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
         and a CJK search the `.cjk` files' 2.22 MB more. Where a prebuilt run's CPU goes:
         filling the tree 0.47 s, joining the parts 0.39 s, decoding 0.14 s, unzipping
         0.09 s, garbage collection 0.17 s. Decoding all 32 `.idx` files takes 105 ms warm
-        (227 ms cold), all `.cjk` 65 ms (223 ms). The browser's first results wait for the
-        measurement of the integration build on an idle machine (TODO.md).
+        (227 ms cold), all `.cjk` 65 ms (223 ms). The benchmark then took the summary in its
+        file order; the app ranks it for today (template-semantics.md, Importance), and
+        since 2026-12-02 the benchmark does too (see the next point).
+      - **First search in All.** The first search in All shows its results within a few
+        seconds, on a Fast 4G network too (DevTools' preset), with the same results as on a
+        fast network. Every category's catalogue and index file are asked for at once, never
+        one after another; a failed index file is answered from that category's search
+        text; a query typed again while the files load waits for the same files and shows
+        only its own results, and the query it replaced reads no index once its files are in
+        (reading a word sorts its postings on the main thread; `searchCatalog`'s `replaced`).
+        A category's `.idx` and `.cjk` both carry the fingerprint of its build (its ids in
+        order and each one's indexed text, `buildFingerprint`): a `.cjk` from another build
+        (the site updated after the words arrived, even by a title alone), or a pair that
+        names no build (the earlier format), is answered from the text (retro review,
+        2026-12-02; second and third reviews, 2026-12-03). A category file's documents are in the summary's file order,
+        the scope's in the ranked order, so a word's documents come out of order once
+        renumbered. They are sorted when a search first reads the word (`Joined.data`,
+        `sortDocuments`), never all at once on arrival: sorting each of the catalogue's
+        words took 2.6 s of the main thread, most of a first search in the browser, and a
+        search reads a few words. Measured 2026-12-02 on a production preview in Chromium
+        (`node tools/measure-template-search.mjs <url>`, with and without `--network
+fast-4g`; "birthday" typed key by key, 12,270 templates; a loaded machine, load
+        average 17–44, so times are wide): the main thread's work from the first key to the
+        results went from 8.0 s to 4.6 s (CPU profile; renumbering 2.6 s → 0.06 s); the
+        first results came after 7.2–8.9 s before (load 28) and 4.0–4.9 s after (load 17–20)
+        on the local network, after 9.6–11.4 s before and 7.2 s after on Fast 4G, where the
+        `.idx` files take about 3.5 s to arrive. What is left is joining the parts (0.8 s),
+        filling the tree (0.7 s) and decoding (0.4 s) at that load, the next place to look;
+        an idle machine's numbers wait for the final build (TODO.md).
+      - **Filling the tree** (2026-12-02). The catalogue's tree holds 70,432 words (262,000
+        keys over the 32 categories) and its root 485 children. MiniSearch's `set` finds a
+        node's child by comparing the word's next character with each child's edge in turn,
+        so most of the fill was spent scanning the top nodes. The tree is now filled by
+        `treeFiller` (`packages/artboard/src/search/fill-tree.ts`), which makes the same
+        edits in the same order (a split edge still moves behind its node's other edges) and
+        keeps, for a node of eight children or more, its edges by first character while the
+        tree fills: the same nodes, with their children in the same order, so the same
+        results in the same order. The words' order (`Joined.ordered`) is a counting sort by
+        first document, each document's words then by their place among its category's keys,
+        instead of a comparison sort of every word. Node CPU time, the catalogue's 70,432
+        words, twelve rounds alternated at load 55–70: `set` 1,463 ms, `treeFiller` 614 ms
+        (median). The first search ("birthday" in All, `tools/bench-template-search.mjs`, a
+        fresh process a run, five rounds alternated with the code before, load 2–4): CPU 991 ms
+        → 882 ms, wall 651 ms → 552 ms (medians), RSS after the first search and a second one
+        ("birthdays") 320 MB → 235 MB (the first search's and the peak RSS are not measured);
+        every result list of 25
+        queries (prefixes, typos, several words, Chinese, Japanese, Russian, none) the same,
+        id for id. Joining the parts is left: 262,000 lookups of a word in a map of strings
+        (the postings' scan is a tenth of it); a shared word list across the categories'
+        files would make them numbers, a change of the file format, not taken up.
+        - Acceptance: `fills the tree as SearchableMap.set does, child order included`
+          (`packages/artboard/src/search/fill-tree.test.ts`), `orders the words by their
+first document, then by their place in its category` (`packages/artboard/src/search/joined.test.ts`).
+        - Acceptance: `the first search in All shows its results within a few seconds, on
+Fast 4G too` (`packages/artboard/src/gallery/catalogSearch.test.ts`, structural, and
+          `e2e/web/template-search-time.spec.ts`, timed with room for a loaded machine: 10 s,
+          and 15 s on Fast 4G), `a category's failed index file is answered from its search
+text`, `a query typed again while the first one loads shows only its own results`
+          (`e2e/web/template-search-time.spec.ts`), `a search whose query was replaced reads no
+index` (`packages/artboard/src/gallery/catalogSearch.test.ts`), `a CJK file built for other
+templates or another order is staged from the text`, `a CJK file built from other text for
+the same templates is staged from the text`, `a CJK file without a build fingerprint is staged
+from the text` (`packages/artboard/src/search/templateSearch.test.ts`),
+          `sorts a word's documents only when it
+is read` (`packages/artboard/src/search/joined.test.ts`), `a loaded category can be
+searched again offline` (`e2e/web/catalog-split.spec.ts`).
       - Acceptance: `a prebuilt category file decodes to what the text stages`, `encodes
 and decodes words and CJK words, empty files and documents without words`
         (`packages/artboard/src/search/staged-file.test.ts`), `the search index files built from the text
@@ -578,7 +698,9 @@ Video).
      `media/<first 16 hex of the SHA-256 of the bytes>.<ext>`, one per distinct embedded
      file (picture, audio, video, 3D model, music score), deduplicated by hash, in name
      order (so a folder's files zip to the same bytes, The folder form, below). A format that is already compressed (WebP, JPEG, PNG, GIF, AVIF, MP3, M4A,
-     AAC, Ogg, Opus, FLAC, MP4, WebM, QuickTime) is stored; the others (SVG, WAV, GLB,
+     AAC, Ogg, Opus, FLAC, MP4, WebM, QuickTime; the sound of an audio-only WebM or
+     QuickTime clip as `audio/webm` `.weba` and `audio/quicktime` `.qta`, video.md, 11) is
+     stored; the others (SVG, WAV, GLB,
      `.gladmusic`, and the fonts' TTF and OTF) are deflated. A document names fonts by family;
      it carries their files only when its user chose to embed them (`fonts.files`).
      The reader checks every name it uses against its bytes and refuses a mismatch
@@ -754,8 +876,22 @@ Chromium holds mimetype, kind, document.json and media and reopens from Recent` 
   and element level: a JSON object (anything else is refused) whose contents are kept
   verbatim, written back on save, and never read or checked. The published JSON Schema
   says the same (`unevaluatedProperties: false` at each level, `extensions` an object).
-  Nested objects (an animation, a chart, a cell) keep their own rule: their malformed or
-  unknown values are reset or dropped. The repository's own data follows it: every template
+  Nested objects (an animation, a chart, a cell) keep their own rule: their malformed values
+  are reset or dropped, and a key they do not define is kept and written back (owner
+  decision, 2026-11-30; docs/format/glad.md, Unknown keys inside a field): only the document,
+  page, element and `app` levels are strict. The keys each nested object may have are
+  generated with the levels' fields (`NESTED_FIELDS`, `glad-nested-fields.ts`, by
+  `bun run gen:glad-fields`); the reader lists the others (`GladReadNotes.unknown`,
+  `unknownNestedKeys`), and `gladoffice design check` warns about each with its file and
+  path (`unknown_field`). A caption cue keeps such a key too; a caption style, an embedded
+  font face and a caption word are rebuilt and drop it, which the check names
+  (`value_reset`). Entries of the package that are not part of it (a file put in the folder,
+  a media file nothing uses), which a save leaves out, are listed (`GladReadNotes.extra`) and
+  warned about (`unknown_entry`). Acceptance (`glad-nested.test.ts`): `a key inside a field
+the format does not define is kept, written back and named`, `a document with only the keys
+the format defines has none`, `a key of an embedded font face is dropped when the file opens,
+and named`, `a file someone put in the package is named: a save leaves it out`. The
+  repository's own data follows it: every template
   of the library opens (`glad-package.integration.test.ts`) and every fixture is clean. The
   template validator (`scripts/validate.mjs`, so an import's own checks) refuses the same
   fields in a template's pages and elements, with their path
@@ -778,10 +914,12 @@ reader keeps whole has no problem`, `packages/templates/src/stray-fields-check.t
   and drop the rest on the next save. The version is `schema` (major, 6) and `minor`
   (absent: 0; GladOffice writes it only above 0; this version knows minor 0,
   `GLAD_SCHEMA_VERSION` and `GLAD_MINOR` in `glad-schema.ts`).
-  - A higher major is refused whole: "This design was made with a newer GladOffice (file
-    schema N; this version reads 6). Update GladOffice to open it." (the open error, the
-    CLI's and the MCP tools' error). Another major is "Not a valid .glad design file: schema
-    is not 6".
+  - A higher major is refused whole with the newer-file error every format gives
+    (`NewerFormatError`, `format: "glad"`): "This design was made with a newer GladOffice
+    (file schema N; this version reads 6). Update GladOffice to open it." The app shows the
+    shell's newer-file panel in the user's language (shell.md, A file of a newer version);
+    the CLI and the MCP tools give the `newer_format` error. Another major is "Not a valid
+    .glad design file: schema is not 6".
   - The same major and a higher minor opens: the reader drops the fields it does not know
     at every level (`app` included) instead of refusing them and reports them
     (`GladReadNotes.newer` and `.ignored`, `readGlad(bytes, notes)`). The app shows the

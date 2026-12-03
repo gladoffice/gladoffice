@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
@@ -47,4 +47,22 @@ it('sweeps the selected workbooks from the manifest and reports their flags', ()
       ok: true,
     }),
   ])
+})
+
+it('sweeps the default corpus beside the main checkout', () => {
+  const checkout = join(dir, 'checkout')
+  execFileSync('git', ['init', '--quiet', checkout])
+  const corpus = join(dir, 'fixtures-local', 'office-corpus')
+  mkdirSync(corpus, { recursive: true })
+  for (const file of ['MANIFEST.tsv', 'book.xlsx']) {
+    copyFileSync(join(dir, file), join(corpus, file))
+  }
+
+  const output = execFileSync('bun', ['tools/excel-corpus.ts', '--limit', '1'], {
+    cwd: new URL('../', import.meta.url),
+    env: { ...process.env, GIT_DIR: join(checkout, '.git') },
+    encoding: 'utf8',
+  })
+  expect(output).toContain('files 1, ok 1')
+  expect(output).toContain('| tables | 1 | 0 |')
 })

@@ -833,8 +833,6 @@ export const zh = {
   ribbonWholePage: '整页',
   ribbonWholePageTip: '缩放文档，使整个页面适应窗口',
   ribbonGroupZoom: '缩放',
-  ribbonAiPanel: 'AI面板',
-  ribbonAiPanelTip: '显示/隐藏AI面板',
   ribbonDarkMode: '深色模式',
   ribbonDarkModeTip: '以深色显示编辑区域，不改变文档内容',
   ribbonGroupShow: '显示',

@@ -1,0 +1,96 @@
+{
+  "title": "Fail TGA: mengenali dan membuka imej Targa | GladOffice",
+  "description": "TGA (Targa), format raster lama, masih digunakan untuk tekstur permainan dan bingkai video. Buka, edit dan simpan TGA percuma dalam pelayar, atau tukar ke PNG.",
+  "h1": "TGA",
+  "name": "Imej Truevision TGA (Targa)",
+  "lead": "TGA ialah format imej raster ringkas dari tahun 1980-an. Permainan, program 3D dan alat video masih menggunakannya untuk menyimpan tekstur dan bingkai hasil pemaparan kerana format ini mudah dibaca dan mengekalkan saluran alfa.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.tga`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`image/x-tga`, `image/x-targa` (tidak berdaftar)"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Truevision, untuk kad grafik Targa keluarannya"
+    },
+    {
+      "label": "Diperkenalkan pada",
+      "value": "1984; versi 2.0 pada 1989"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Imej raster tanpa pemampatan atau dengan pengekodan panjang larian, serta saluran alfa pilihan"
+    },
+    {
+      "label": "Piawaian",
+      "value": "Truevision TGA File Format Specification 2.0 (diterbitkan oleh pengeluar)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail TGA?",
+      "paragraphs": [
+        "Fail TGA bermula dengan pengepal ringkas, diikuti piksel yang disusun mengikut baris. Piksel disimpan secara terus atau menggunakan pengekodan panjang larian: bagi jujukan piksel yang sama, nilainya hanya disimpan sekali berserta bilangannya. Piksel boleh berupa warna sebenar dengan atau tanpa alfa, aras kelabu atau indeks dalam palet warna.",
+        "Baris piksel boleh disusun dari bawah ke atas atau dari atas ke bawah, mengikut maklumat dalam pengepal. Versi 2.0 menambah pengaki fail untuk data tambahan seperti imej kecil dan nama pengarang."
+      ]
+    },
+    {
+      "h2": "Perkara yang dibaca dan ditulis oleh aplikasi Imej",
+      "list": [
+        {
+          "text": "Aplikasi membuka TGA warna sebenar 15, 16, 24 dan 32 bit, skala kelabu 8 bit, skala kelabu 16 bit dengan alfa dan fail warna berpalet 8 bit. Kedua-dua susunan baris disokong, sama ada fail tidak dimampatkan atau menggunakan pengekodan panjang larian."
+        },
+        {
+          "text": "Beberapa bait pertama fail menentukan sama ada fail itu TGA, bukan nama failnya."
+        },
+        {
+          "text": "Simpan mengekalkan format TGA, manakala Simpan Sebagai menawarkan TGA untuk sebarang imej. Fail ditulis menggunakan pengekodan panjang larian pada 32 bit, atau 24 bit jika tiada bahagian imej yang lut sinar."
+        },
+        {
+          "text": "TGA menyimpan satu lapisan sahaja, jadi semua lapisan imej digabungkan menjadi satu apabila disimpan. Jika sisi terpanjang imej melebihi 4096 px, imej dikecilkan apabila dibuka."
+        },
+        {
+          "text": "Data tambahan yang boleh terkandung dalam fail versi 2.0, seperti nama pengarang dan imej kecil, tidak dibaca dan tidak disertakan dalam fail yang disimpan."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Membuka tekstur dan bingkai TGA dalam semua pelayar, membolehkan anda menyuntingnya menggunakan lapisan dan alat, lalu menyimpannya sebagai TGA atau membuat salinan sebagai PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, BMP atau ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pemampatan", "Alfa", "Kegunaan biasa"],
+    "rows": [
+      {
+        "label": "TGA",
+        "cells": [
+          "Tiada atau pengekodan panjang larian",
+          "Ya",
+          "Tekstur permainan, bingkai hasil pemaparan"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Tanpa kehilangan data (Deflate)", "Ya", "Web dan tangkapan skrin"]
+      },
+      {
+        "label": "BMP",
+        "cells": ["Biasanya tiada", "Jarang", "Program Windows"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bolehkah saya menukar format TGA melalui baris perintah?",
+      "a": "Ya. Perintah `gladoffice convert texture.tga texture.png` menghasilkan PNG pada komputer anda. Perintah yang sama juga boleh menukar PNG, JPG, WebP, GIF, PSD, TIFF atau BMP kepada TGA."
+    }
+  ],
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
+}

@@ -166,9 +166,18 @@ const RADIUS_PX = 160
  */
 export function shapeValues(theme: DesignMdTheme, current?: ShapeValues): ShapeValues | undefined {
   const md = theme.radius?.md ?? theme.radius?.sm ?? theme.radius?.lg
-  if (md === undefined && !theme.border && theme.shadow === undefined) return undefined
+  const radii = Object.entries(theme.radii ?? {})
+  if (md === undefined && !radii.length && !theme.border && theme.shadow === undefined)
+    return undefined
   const out: ShapeValues = { ...(current ?? { radius: 0, mask: 'none' }) }
-  if (md !== undefined) out.radius = md >= 9999 ? 0.5 : Math.min(0.5, Math.max(0, md / RADIUS_PX))
+  const fraction = (px: number) => (px >= 9999 ? 0.5 : Math.min(0.5, Math.max(0, px / RADIUS_PX)))
+  if (md !== undefined) out.radius = fraction(md)
+  // each kind of element's own corner, as the export wrote it (`--radius-card`…)
+  if (radii.length)
+    out.radii = {
+      ...current?.radii,
+      ...Object.fromEntries(radii.map(([r, px]) => [r, fraction(px!)])),
+    }
   if (theme.border) {
     if (theme.border.width > 0)
       out.outline = { ...(current?.outline ?? { role: 'line' }), width: theme.border.width }

@@ -25,7 +25,7 @@ export const SFX_CATEGORIES = [
 export type SfxCategory = (typeof SFX_CATEGORIES)[number]
 
 /** who wrote the synthesized sounds' recipes */
-const RECIPES = 'Claude Opus 5.5'
+const RECIPES = 'Claude Opus 5.5 medium'
 
 export const SFX = [
   {

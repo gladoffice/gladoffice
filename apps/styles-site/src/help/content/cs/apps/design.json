@@ -1,0 +1,109 @@
+{
+  "title": "Návrhy plakátů, příspěvků a letáků zdarma | GladOffice",
+  "description": "Navrhujte příspěvky, letáky, plakáty, životopisy a pozvánky ze šablon v prohlížeči. Exportujte PNG, JPG, PDF, SVG nebo video. Bez nahrávání a účtu.",
+  "h1": "Navrhujte příspěvky, plakáty a letáky v prohlížeči",
+  "lead": "Začněte šablonou nebo prázdnou stránkou, vložte text, obrázky, tvary a grafy a exportujte obrázek, PDF, SVG nebo video.",
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
+  "glance": [
+    {
+      "label": "Velikost obrázku",
+      "text": "1×, 2× nebo 3× velikost stránky; PNG může mít průhledné pozadí"
+    },
+    {
+      "label": "Šablony",
+      "text": "Hotové šablony pro příspěvky, příběhy, letáky, plakáty, životopisy, loga, pozvánky, přání a další; karta Design na úvodní stránce ukazuje jejich počet"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Šablony v každém jazyce",
+      "text": "Hledejte šablony podle tématu, příležitosti nebo stylu v kterémkoli z 21 jazyků rozhraní. Šablona použitá na návrh zachová váš vlastní text a obrázky."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Změňte velikost na libovolnou",
+      "text": "Nový návrh se otevře ve formátu A4 na výšku. Dokud je stránka prázdná, můžete vybrat také A4 na šířku, Čtverec nebo **Další**. Příkazem Soubor › Změnit velikost návrhu můžete změnit rozměry stránky, například převést leták A4 na čtvercový příspěvek. Každá velikost je v seznamu jen jednou, nejprve jsou uvedeny formáty papíru a přepínačem můžete vybrat orientaci Na výšku nebo Na šířku. Pravítka ukazují skutečné rozměry stránky v palcích: stránka A4 je široká 8,27 palce."
+    },
+    {
+      "glyph": "table",
+      "title": "Hromadné vytváření z tabulky",
+      "text": "Do stránky napište pole jako `{{Name}}`, vložte nebo načtěte CSV a získáte jednu vyplněnou stránku na řádek, až pro 500 řádků. Hodí se pro jmenovky, osvědčení a přání."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Odstraňte pozadí obrázku",
+      "text": "Příkaz **Odstranit pozadí** na panelu nástrojů obrázku či v místní nabídce otevírá dvě možnosti. **Odstranit jedním kliknutím** najde motiv malým vestavěným modelem U²-Net a zbytek zprůhlední. **Podle barvy** odstraní barvu, na kterou kliknete, s nastavitelnou tolerancí. První odstranění jedním kliknutím stáhne asi 5 MB (model a jeho běhové prostředí) z webu GladOffice. Další fungují offline."
+    },
+    {
+      "glyph": "images",
+      "title": "Knihovna obrázků, ikony a QR kódy",
+      "text": "V panelu Prvky v části Knihovny vkládá **Knihovna obrázků** obrázky a **Knihovna vektorové grafiky SVG** upravitelné kresby. Panel umožňuje i prohledávání sad ikon a vytvoření QR kódu z odkazu nebo textu. Příkaz **Nahradit** u obrázku nabízí obrázky z knihovny."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Grafy a tabulky",
+      "text": "Vkládejte grafy a tabulky a měňte čísla grafu pomocí **Upravit data**."
+    },
+    {
+      "glyph": "film",
+      "title": "Animace a video",
+      "text": "Animujte prvky a vyexportujte návrh jako video MP4 či WebM v 720p, 1080p nebo ve velikosti stránky, případně jako animovaný GIF, APNG nebo WebP až v 720p."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Kreslete a upravujte tvary",
+      "text": "Kreslete perem nebo zvýrazňovačem a měňte výplně, obrysy, přechody a textury."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Efekty, filtry a zrno",
+      "text": "Tvary a obrázky mohou mít stín, záři, měkké okraje, odraz nebo obrys. Zářit může i text. **Filtry** mění jas, kontrast, sytost, rozostření a barvu obrázku. **Textura** přidává **Filmové zrno** nebo **Polotónový rastr** na obrázek nebo pozadí stránky."
+    },
+    {
+      "glyph": "layers",
+      "title": "Vrstvy a skupiny",
+      "text": "Panel Vrstvy vypisuje všechny prvky. Seskupujte, oddělujte skupiny a vybírejte uvnitř nich."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Upravitelný export SVG",
+      "text": "Export SVG zapisuje tvary jako cesty a text jako skutečný text."
+    },
+    {
+      "glyph": "type",
+      "title": "Písma na každém počítači",
+      "text": "Seznam písem obsahuje písma GladOffice poskytovaná z našeho webu a písma na vašem zařízení. Šablony používají jen písma GladOffice, takže návrh vypadá stejně na každém počítači."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ukládání a export",
+      "paragraphs": [
+        "Každá stránka se změní na jednu stránku PDF v měřítku 96 pixelů na palec, takže návrh A4 nebo US Letter vytvoří stránku o skutečných rozměrech A4 nebo Letter. Pokud lze písmo vložit, text zůstane skutečným, označitelným textem ve vlastním písmu; jinak je součástí obrázku stránky a upozornění uvede název písma. Odkazy zůstanou klikatelné.",
+        "Exporty HTML a SVG vkládají potřebné soubory písem."
+      ]
+    },
+    {
+      "h2": "Spolupráce s dalšími aplikacemi",
+      "paragraphs": [
+        "Klikněte pravým tlačítkem na obrázek a zvolte **Upravit obrázek**. Editor [Obrázek](apps/image) se otevře nad návrhem a nabídne vrstvy, retuš, výplň pomocí AI a rozpoznávání textu. **Použít** přenese výsledek zpět. **Upravit obrázek na nové kartě** otevře kartu editoru obrázků, a uložením obrázku na ní aktualizujete návrh. Kresbu SVG otevřete v editoru [Vektorová grafika SVG](apps/svg) příkazem **Upravit v editoru vektorové grafiky SVG**, zvuk v editoru [Zvuk](apps/audio) příkazem **Upravit ve zvukovém editoru**."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu šablony používat komerčně?",
+      "a": "Ano. Díla vytvořená ze šablon, obrázků a ikon GladOffice nevyžadují uvedení autora, a to ani při komerčním použití."
+    },
+    {
+      "q": "Mohu návrh zkopírovat jako obrázek?",
+      "a": "Ano. Dialog Exportovat nabízí pro PNG a JPG **Zkopírovat tuto stránku jako obrázek**, takže ji můžete vložit do jiné aplikace."
+    },
+    {
+      "q": "Mohu exportovat všechny stránky najednou?",
+      "a": "Ano. V části Stránky zvolte **Vše**. PDF obsahuje všechny stránky; PNG a JPG se stáhnou jako ZIP s očíslovanými obrázky a SVG jako ZIP se stránkami."
+    }
+  ],
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
+}

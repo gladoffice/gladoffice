@@ -2,10 +2,13 @@
 import {
   artboardShared,
   commandSearch,
+  cutoutClient,
   dialogShared,
   editorHelpers,
   docsPrintParts,
   fileLock,
+  formatVersion,
+  gitFolder,
   docsTextParts,
   hiddenData,
   latexParser,
@@ -14,11 +17,13 @@ import {
   middleClick,
   opCatalog,
   pdfIdle,
+  editorControlChunk,
   shapeGeometry,
   sharedHelpers,
   shellEditorShared,
   synthPrng,
   uiShapes,
+  upscaleParts,
   versionHistory,
 } from './shared-helpers'
 import { scene3dChunk } from './scene3d-chunks'
@@ -48,6 +53,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (shellEditorShared.test(path)) return 'renamed-kinds'
   // the op catalogue with its alias normalizer (config/shared-helpers.ts)
   if (opCatalog.test(path)) return 'op-catalog'
+  // the formats' version rule with the newer-file error (config/shared-helpers.ts)
+  if (formatVersion.test(path)) return 'format-version'
   // the rule for middle, Ctrl and ⌘ clicks, loaded after the first paint (config/shared-helpers.ts)
   if (middleClick.test(path)) return 'middle-click'
   // the search lexicon's expander with the template files' one (config/shared-helpers.ts)
@@ -56,6 +63,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (commandSearch.test(path)) return 'command-search'
   // version history, one chunk on first save or first open (config/shared-helpers.ts)
   if (versionHistory.test(path)) return 'version-history'
+  // the desktop app's git folders, one chunk where they exist (config/shared-helpers.ts)
+  if (gitFolder.test(path)) return 'git-folder'
   // the same-file lock with its strip, one chunk after a file opens (config/shared-helpers.ts)
   if (fileLock.test(path)) return 'file-lock'
   // the light field's popover, presets and insert: one chunk on first use (config/shared-helpers.ts)
@@ -66,6 +75,9 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (latexParser.test(path)) return 'latex-parser'
   // Inspect document, one chunk on first use (config/shared-helpers.ts)
   if (hiddenData.test(path)) return 'hidden-data'
+  // Smart Upscale & Enhance, one chunk on first use, and the models worker's page side (config/shared-helpers.ts)
+  if (upscaleParts.test(path)) return 'upscale'
+  if (cutoutClient.test(path)) return 'cutout-client'
   // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)
   if (synthPrng.test(path)) return 'reverb'
   // Docs' PDF export with pdf-lib, and its text parts without (config/shared-helpers.ts)
@@ -93,7 +105,7 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // id helper (config/shared-helpers.ts, artboardShared)
   if (exportFonts.test(path) || artboardShared.test(path)) return 'export-fonts'
   // three.js (config/scene3d-chunks.ts)
-  return scene3dChunk(path)
+  return editorControlChunk(path) ?? scene3dChunk(path)
 }
 const svelteRuntime =
   /\/node_modules\/(?:svelte\/src\/(?:internal\/(?:client|shared)\/|internal\/flags\/index\.js|attachments\/|store\/|legacy\/legacy-client\.js|reactivity\/(?:create-subscriber|media-query|reactive-value)\.js|(?:constants|utils|escaping|index-client)\.js)|esm-env\/|clsx\/)/

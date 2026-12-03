@@ -1,0 +1,96 @@
+{
+  "title": "Tệp WAV: định dạng, cách mở và chuyển đổi | GladOffice",
+  "description": "WAV chứa âm thanh không nén để ghi và chỉnh sửa. Khám phá cấu trúc, sửa WAV miễn phí trong trình duyệt, đổi sang MP3, FLAC, M4A hoặc OGG.",
+  "h1": "WAV",
+  "name": "Định dạng tệp âm thanh dạng sóng",
+  "lead": "WAV là tệp âm thanh thông thường không nén. Mỗi mẫu được giữ nguyên nên không mất dữ liệu, đổi lại tệp có dung lượng lớn.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.wav`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`audio/wav`, còn có `audio/x-wav` và `audio/wave`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Microsoft và IBM"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Vỏ chứa RIFF, thường chứa mẫu PCM không nén"
+    },
+    {
+      "label": "Kích thước",
+      "value": "Khoảng 10 MB mỗi phút âm thanh stereo chất lượng CD"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp WAV là gì",
+      "paragraphs": [
+        "WAV lưu âm thanh thành danh sách số dài, mỗi số cho một mẫu và kênh. Âm thanh chất lượng CD có 44,100 mẫu mỗi giây trên hai kênh, mỗi mẫu 16 bit. Bản thu phòng thu thường dùng 24 bit và 48 kHz trở lên.",
+        "Vì không nén, mọi chương trình đều đọc được và chỉnh sửa không làm mất dữ liệu. Đó là lý do thiết bị ghi và trình chỉnh sửa dùng WAV, cũng là lý do WAV được chuyển sang MP3 hoặc FLAC trước khi chia sẻ."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "Phần đầu `RIFF`, rồi khối `fmt ` nêu cách mã hóa, số kênh, tần số lấy mẫu và số bit mỗi mẫu."
+        },
+        {
+          "text": "Khối `data` chứa mẫu, xen kẽ giữa các kênh."
+        },
+        {
+          "text": "Đôi khi có khối khác, như `LIST` chứa tiêu đề và nghệ sĩ, hoặc các điểm đánh dấu."
+        },
+        {
+          "text": "Kích thước là số 32-bit nên tệp WAV tiêu chuẩn giới hạn ở 4 GB."
+        }
+      ]
+    },
+    {
+      "h2": "Các tệp WAV GladOffice đọc và ghi",
+      "paragraphs": [
+        "Ứng dụng Âm thanh tự đọc WAV: PCM số nguyên 8, 16, 24, 32-bit, dấu phẩy động 32, 64-bit và phần đầu mở rộng. Cách mã hóa khác như ADPCM hoặc µ-law được chuyển cho bộ giải mã của trình duyệt, có thể mở được hoặc không.",
+        "Ghi PCM 16 hoặc 24 bit, với toàn bộ các kênh và tần số lấy mẫu gốc. WAV 24 bit, 32 bit hoặc dấu phẩy động lưu thành 24 bit; WAV 8 hoặc 16 bit lưu thành 16 bit. Nhãn được giữ dưới dạng điểm đánh dấu kèm văn bản và thời lượng. Mở WAV có điểm đánh dấu thì các điểm hiện thành nhãn. Dữ liệu `LIST` khác, chẳng hạn tiêu đề, không được ghi."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Mở và lưu WAV; đây cũng là định dạng dùng để lưu bản thu mới hoặc tệp không thể ghi lại theo định dạng gốc."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Nén", "Dung lượng một phút stereo chất lượng CD", "Phù hợp nhất cho"],
+    "rows": [
+      {
+        "label": "WAV",
+        "cells": ["Không nén", "Khoảng 10 MB", "Ghi và chỉnh sửa"]
+      },
+      {
+        "label": "FLAC",
+        "cells": [
+          "Không mất dữ liệu",
+          "Thường khoảng một nửa WAV, tùy âm thanh",
+          "Giữ bản sao hoàn hảo"
+        ]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Mất dữ liệu", "Khoảng 1.4 MB ở 192 kbit/s", "Chia sẻ và phát ở mọi nơi"]
+      }
+    ]
+  },
+  "related": ["formats/flac", "formats/mp3", "formats/ogg"],
+  "faq": [
+    {
+      "q": "Nên chọn WAV 16-bit hay 24-bit?",
+      "a": "16-bit có chất lượng CD và phát được ở mọi nơi. Chọn 24-bit cho bản thu còn cần xử lý hoặc khi nguồn là 24-bit. Lưu dưới dạng cung cấp cả **Âm thanh WAV, 16-bit** và **Âm thanh WAV, 24-bit**."
+    }
+  ]
+}

@@ -13,14 +13,14 @@
 #   the UI sweep; Lighthouse on Home and every editor's first open (tools/lighthouse-pages.mjs,
 #   mobile and desktop, four categories, median of three runs; during Alpha performance is
 #   report-only, --perf-report-only); the axe-core scan of the app
-#   (`bun run check:a11y`); the style and Knowledge sites with their Lighthouse; on macOS and
+#   (`bun run check:a11y`); the style and Help sites with their Lighthouse; on macOS and
 #   Windows the static build and the web unit tests; the desktop bundles for Linux, Windows
 #   and macOS (check builds, never released from here).
 # - lite: the same Linux shards on three browsers and the load-sensitive specs on Linux,
 #   macOS on WebKit only (the Safari engine), Windows on Chromium only, the site modes, the
-#   render harness, the visual diff, the style and Knowledge sites (without Lighthouse),
+#   render harness, the visual diff, the style and Help sites (without Lighthouse),
 #   os-build and the desktop bundles; no UI sweep, app Lighthouse or axe-core scan.
-# - sites: the style and Knowledge sites alone: their builds, their E2E on three browsers
+# - sites: the style and Help sites and the developer docs alone: their builds, their E2E on three browsers
 #   and Lighthouse on their pages (its accessibility category is axe-core's rules).
 # A failed run opens one issue per level, or comments on the open one (job `notify`).
 name: Release suite
@@ -591,7 +591,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # the style site and the Knowledge site: in every level, as they read the app's data
+  # the style site, the Help site and the docs: in every level, as they read the app's data
   # (file kinds, top bar, tokens, strings); Lighthouse on their pages in full and sites
   sites:
     runs-on: ubuntu-latest
@@ -606,38 +606,46 @@ jobs:
           browsers: chromium firefox webkit
       - name: Build the style site
         run: bun run build:styles-site
-      # the fonts from the site's own origin, the links to pages not written yet as text
-      # (e2e/styles-site/knowledge.config.ts)
-      - name: Build the Knowledge site
+      # the built-site tests skip without a build; here they must run (docs/testing/ci.md)
+      - name: Built style site tests
         env:
-          GLADOFFICE_KNOWLEDGE_ALLOW_MISSING: '1'
-        run: node apps/styles-site/scripts/build-knowledge.mjs --local-assets
-      # each config serves its folder itself: dist-styles/ on 4263, dist-knowledge/ on 4900
+          GLADOFFICE_STYLES_SITE_BUILT: '1'
+        working-directory: apps/styles-site
+        run: bunx vitest run tests/build.test.ts
+      # the fonts from the site's own origin, the links to pages not written yet as text
+      # (e2e/styles-site/help.config.ts)
+      - name: Build the Help site
+        env:
+          GLADOFFICE_HELP_ALLOW_MISSING: '1'
+        run: node apps/styles-site/scripts/build-help.mjs --local-assets
+      - name: Build the developer docs
+        run: node apps/styles-site/scripts/build-docs.mjs
+      # each config serves its folder itself: dist-styles/ on 4263, dist-help/ on 4900
       - name: Style site round trips
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-styles
           PLAYWRIGHT_HTML_OPEN: never
         run: bunx playwright test -c e2e/styles-site/playwright.config.ts --reporter=list,html
-      - name: Knowledge site round trips
+      - name: Help site round trips
         if: ${{ !cancelled() }}
         env:
-          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-knowledge
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-help
           PLAYWRIGHT_HTML_OPEN: never
-        run: bunx playwright test -c e2e/styles-site/knowledge.config.ts --reporter=list,html
+        run: bunx playwright test -c e2e/styles-site/help.config.ts --reporter=list,html
       - name: Lighthouse on the site pages
         if: ${{ !cancelled() && inputs.level != 'lite' }}
         shell: bash
         run: |
           node tools/serve-static.mjs dist-styles 4263 --pages > servers.log 2>&1 &
-          node tools/serve-static.mjs dist-knowledge 4900 --pages >> servers.log 2>&1 &
-          for url in http://127.0.0.1:4263/styles/ http://127.0.0.1:4900/knowledge; do
+          node tools/serve-static.mjs dist-help 4900 --pages >> servers.log 2>&1 &
+          for url in http://127.0.0.1:4263/styles/ http://127.0.0.1:4900/help; do
             for _ in {1..60}; do curl -fsS "$url" > /dev/null && break; sleep 1; done
           done
           status=0
           node tools/lighthouse-pages.mjs http://127.0.0.1:4263 --runs 3 --out lighthouse-sites/styles --perf-report-only \
             --pages styles=/styles/,style=/styles/bauhaus > lighthouse-sites.md || status=1
-          node tools/lighthouse-pages.mjs http://127.0.0.1:4900 --runs 3 --out lighthouse-sites/knowledge --perf-report-only \
-            --pages knowledge=/knowledge,app=/apps/pdf,conversion=/conversions/heic-to-jpg >> lighthouse-sites.md || status=1
+          node tools/lighthouse-pages.mjs http://127.0.0.1:4900 --runs 3 --out lighthouse-sites/help --perf-report-only \
+            --pages help=/help,app=/help/apps/pdf,conversion=/help/conversions/heic-to-jpg >> lighthouse-sites.md || status=1
           cat lighthouse-sites.md >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
       - name: Reports
@@ -647,7 +655,7 @@ jobs:
           name: playwright-report-sites
           path: |
             playwright-report-styles
-            playwright-report-knowledge
+            playwright-report-help
             lighthouse-sites
             lighthouse-sites.md
           retention-days: 14
@@ -659,7 +667,7 @@ jobs:
           name: traces-sites
           path: |
             test-results/styles-site
-            test-results/knowledge-site
+            test-results/help-site
             servers.log
           retention-days: 7
           if-no-files-found: ignore
@@ -725,7 +733,7 @@ jobs:
         with:
           packs: all
       - name: Desktop verification script tests
-        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/msix.test.mjs apps/desktop/scripts/release-workflow.test.mjs apps/desktop/scripts/apt.test.mjs apps/desktop/scripts/window-frame.test.mjs
+        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/msix.test.mjs apps/desktop/scripts/release-workflow.test.mjs apps/desktop/scripts/apt.test.mjs apps/desktop/scripts/window-frame.test.mjs apps/desktop/scripts/file-associations.test.mjs
       # Native prerequisite probes currently cover Linux only. macOS/Windows
       # readiness is established by their own Cargo tests and bundle build below.
       - name: Linux desktop preflight

@@ -30,7 +30,7 @@ const bowed = (
 ): Voice =>
   spectralVoice(model, {
     group: 'bowed',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source: `University of Iowa MIS, ${recording}`,
     pizzicato: true,
     range,
@@ -87,7 +87,7 @@ export const SPECTRAL = {
     ],
     {
       group: 'bowed',
-      author: 'Claude Opus 5.5',
+      author: 'Claude Opus 5.5 medium',
       source:
         'University of Iowa MIS, violin, viola, cello and double bass (as for the solo strings)',
       pizzicato: true,

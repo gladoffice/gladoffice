@@ -571,6 +571,9 @@ export default {
   'Distribute H': 'Horizontaal verdelen',
   'Distribute vertically': 'Verticaal verdelen',
   'Distribute V': 'Verticaal verdelen',
+  'Arrange as hexagons in interlocking rows':
+    'Rangschik als honingraat: zeshoeken in rijen die in elkaar grijpen',
+  Honeycomb: 'Honingraat',
   'Layer order': 'Laagvolgorde',
   Transform: 'Transformeren',
   Rotate: 'Roteren',
@@ -1704,8 +1707,7 @@ export default {
   'No uses found': 'Geen doelen gevonden',
   'Search models': 'Modellen zoeken',
   'No models found': 'Geen modellen gevonden',
-  // English until translated (docs/spec/author-names.md)
-  'Split by effort': 'Split by effort',
+  'Split by effort': 'Uitsplitsen naar redeneerniveau',
   'Remove {name}': '{name} verwijderen',
   'Any style': 'Alle stijlen',
   Formats: 'Formaten',
@@ -2671,7 +2673,7 @@ export default {
     'De muziek start met de pagina in ‘Presenteren’ en op de geëxporteerde site.',
   'Rendering…': 'Renderen…',
   'The music could not be added.': 'De muziek kan niet worden toegevoegd.',
-  'Background music loading… {percent}%': 'Background music loading… {percent}%',
+  'Background music loading… {percent}%': 'Achtergrondmuziek laden… {percent}%',
   'Handouts (Word)': 'Hand-outs (Word)',
   'Slides with their notes': 'Dia’s met hun notities',
   Word: 'Word',
@@ -3388,4 +3390,32 @@ export default {
   'Country or region|globe place type': 'Land of regio',
   'Continent|globe place type': 'Continent',
   'Ocean|globe place type': 'Oceaan',
+  // ── hand-drawn fills and the two-pass outline (English until translated)
+  sketch: 'schets',
+  Hachure: 'Parallelle arcering',
+  'Cross-hatch': 'Kruisarcering',
+  Roughness: 'Lijnruwheid',
+  'Hand-drawn, two passes': 'Handgetekend, dubbele lijn',
+  // ── missing codecs (English until translated)
+  'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
+    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
+  'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
+    'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.',
+  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
+    'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.',
+  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
+    'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.',
+  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
+  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
+    'To add H.264 video, run {command} in a terminal, then restart GladOffice.',
+  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
+  'Copy command': 'Copy command',
+  'Could not add {name}: this browser cannot play its video.':
+    'Could not add {name}: this browser cannot play its video.',
+  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
+    'Could not add {name}: GladOffice cannot play its video on this computer yet.',
+  'Could not add {name}: GladOffice cannot play its video on this computer.':
+    'Could not add {name}: GladOffice cannot play its video on this computer.',
 } satisfies Record<keyof typeof en, string>

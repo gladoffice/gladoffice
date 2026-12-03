@@ -13,8 +13,6 @@ export default {
   switchToLight: 'Tukar kepada tema cerah',
   switchToDark: 'Tukar kepada tema gelap',
   language: 'Bahasa',
-  aiSettings: 'Tetapan AI',
-  aiSettingsTip: 'AI dengan kunci API anda sendiri',
   github: 'GladOffice di GitHub',
   info: 'Maklumat',
   downloadStorage: 'Muat turun dan storan',
@@ -250,8 +248,6 @@ export default {
   saveFormat_flac: 'Audio FLAC, 16-bit (.flac)',
   saveFormat_flac24: 'Audio FLAC, 24-bit (.flac)',
   saveFormat_ogg: 'Audio Ogg Opus (.ogg)',
-  aiDialogTitle: 'AI dengan kunci anda sendiri',
-  closeAiSettings: 'Tutup tetapan AI',
   aiLoading: 'Memuatkan tetapan AI setempat…',
   aiLoadFailed: 'Tetapan AI tidak dapat dimuatkan: {error}',
   dismiss: 'Tutup pemberitahuan',
@@ -483,7 +479,7 @@ export default {
   footerAbout: 'Perihal',
   footerLicenses: 'Lesen',
   footerStyles: 'Gaya',
-  footerKnowledge: 'Panduan',
+  footerHelp: 'Bantuan',
   opensInNewTab: 'dibuka dalam tab baharu',
   installTitle: 'Pasang GladOffice',
   installIntro:
@@ -724,6 +720,20 @@ export default {
   versionsLoadFailed: 'Sejarah versi tidak dapat dimuatkan: {error}',
   versionKeepFailed: 'Tidak dapat menyimpan versi “{name}” dalam sejarah versi: {error}',
   versionMissing: 'Versi ini tidak lagi disimpan pada peranti ini.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Simpan sejarah dalam folder…',
+  gitFolderPickHolder: 'Pilih folder yang mengandungi {name} atau folder di atasnya.',
+  gitFolderLarge:
+    '{name} mengandungi fail yang besar ({size}). Sejarah menyimpan salinan penuh bagi setiap perubahan, jadi saiz folder bertambah sebanyak itu setiap kali.',
+  saveWithNoteMenu: 'Simpan dengan nota…',
+  saveWithNote: 'Simpan dengan nota',
+  saveNote: 'Nota',
+  versionEditNote: 'Edit nota…',
+  versionNote: 'Nota',
+  settingsAskNote: 'Minta nota ketika menyimpan',
+  gitFolderDisable: 'Berhenti menyimpan sejarah',
+  gitRestoreConfirm:
+    'Pulihkan {name} pada cakera kepada versi {time}? Hasilnya menjadi versi seterusnya.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Benamkan fon',
   fontEmbedList: 'Fon untuk dibenamkan',
@@ -770,9 +780,15 @@ export default {
   hiddenDataExternalLinks: 'Pautan ke fail lain',
   hiddenDataMacros: 'Makro',
   hiddenDataEditProperties: 'Edit…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'Fail dibuka dalam tetingkap lain',
+  openElsewhereText:
+    'Fail ini sudah dibuka dalam tetingkap lain. Di sini, fail ini hanya boleh dibaca.',
+  openElsewhereEditHere: 'Edit di sini',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    'Fail “{name}” sudah dibuka dalam tetingkap lain, jadi fail itu tidak disimpan di sini. Pilih “Edit di sini” dahulu.',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name} memerlukan GladOffice yang lebih baharu',
+  newerFile:
+    'Fail ini dibuat dengan versi GladOffice yang lebih baharu. Kemas kini GladOffice untuk membukanya.',
+  newerFileGet: 'Muat turun GladOffice terkini',
 } satisfies ShellStrings

@@ -1,0 +1,40 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A page's free sections (docs/spec/help-site.md, Shapes › Section): the heading in the
+// margin column, the paragraphs or the list beside it.
+import type { HelpLang } from '../lib/content'
+import type { Section } from '../lib/schema'
+import { html } from '../lib/site'
+
+interface Props {
+  sections: Section[]
+  lang: HelpLang
+  /** the page id, for the missing-link list */
+  from: string
+  /** the id prefix of the headings */
+  prefix?: string
+}
+const { sections, lang, from, prefix = 's' } = Astro.props
+---
+
+{
+  sections.map((section, i) => (
+    <section aria-labelledby={`${prefix}${i}-h`} class="sec sec-split">
+      <div class="sec-h">
+        <h2 id={`${prefix}${i}-h`}>{section.h2}</h2>
+      </div>
+      <div class="sec-b">
+        {(section.paragraphs ?? []).map((p) => (
+          <p set:html={html(p, lang, from)} />
+        ))}
+        {section.list && (
+          <ul class="facts">
+            {section.list.map((f) => (
+              <li class={f.coming ? 'coming' : undefined} set:html={html(f.text, lang, from)} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  ))
+}

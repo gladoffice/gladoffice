@@ -60,7 +60,6 @@ function setup(status = false) {
       onReadMode: (value: boolean) => {
         props.readMode = value
       },
-      onToggleAi: () => {},
       onDarkPage: (value: boolean) => {
         props.darkPage = value
       },

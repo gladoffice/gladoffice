@@ -107,6 +107,21 @@ describe('drawn lines', () => {
       )
   })
 
+  it('a two-pass hand-drawn line draws its first pass as one pass does, and a second pass', () => {
+    for (const d of ['M0 50L400 50', 'M10 10L200 10L200 120L10 120Z']) {
+      const once = paths(drawnGeometry(line({ d })))
+      const twice = paths(drawnGeometry(line({ d, passes: 2 })))
+      expect(twice.slice(0, once.length)).toEqual(once)
+      expect(twice.length).toBeGreaterThan(once.length)
+      // the second pass wanders its own way
+      expect(twice.slice(once.length)).not.toEqual(once)
+    }
+    // other kinds ignore it
+    expect(paths(drawnGeometry(line({ kind: 'chalk', passes: 2 })))).toEqual(
+      paths(drawnGeometry(line({ kind: 'chalk' }))),
+    )
+  })
+
   it('every drawn kind draws lines, rects, ellipses and open paths at 1 to 12 px', () => {
     for (const kind of PLAIN)
       for (const [name, { d, length }] of Object.entries(PATHS))

@@ -1,0 +1,91 @@
+{
+  "title": "Archivo DOC: abre documentos Word 97-2003 en línea | GladOffice",
+  "description": "DOC es el formato binario de Word 97 a 2003. Abre, edita y guarda .doc en tu navegador o conviértelos a DOCX o PDF. Gratis, sin subir archivos.",
+  "h1": "DOC",
+  "name": "Documento Word 97-2003",
+  "lead": "DOC es el formato binario que Microsoft Word usaba antes de Office 2007. Muchos documentos, formularios y archivos históricos aún lo usan.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.doc`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/msword`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Flujos binarios dentro de un archivo compuesto OLE"
+    },
+    {
+      "label": "Especificación",
+      "value": "Microsoft Open Specifications [MS-DOC]"
+    },
+    {
+      "label": "Sustituido por",
+      "value": "[DOCX](formats/docx), en Office 2007"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo DOC",
+      "paragraphs": [
+        "Un DOC guarda el texto y su formato como registros binarios, no como texto legible ni XML. Los registros están en flujos dentro de un archivo compuesto OLE, el mismo contenedor que usan los Excel y PowerPoint antiguos.",
+        "De Word 97 a Word 2003, DOC era el formato predeterminado. Word actual sigue abriéndolo y guardándolo con el nombre Documento de Word 97-2003."
+      ]
+    },
+    {
+      "h2": "Cómo abre GladOffice un DOC",
+      "paragraphs": [
+        "Documento edita los archivos Word como DOCX. Un DOC pasa por el conversor de documentos, LibreOffice compilado para WebAssembly, que se ejecuta en tu navegador. Convierte DOC a DOCX al abrir y de nuevo a DOC al guardar, así que Guardar conserva el formato `.doc`.",
+        "El conversor ocupa unos 35 MB. Se descarga del sitio de GladOffice la primera vez que abres o guardas uno de estos archivos, mostrando el progreso, y se conserva para usarlo sin conexión. La instalación completa sin conexión lo incluye."
+      ]
+    },
+    {
+      "h2": "Límites",
+      "list": [
+        {
+          "text": "Parte del formato puede cambiar al convertir y el conversor aún no enumera lo que no se trasladó."
+        },
+        {
+          "text": "Las macros de un DOC no se ejecutan."
+        },
+        {
+          "text": "Sin el conversor, por ejemplo en la instalación ligera sin conexión antes del primer uso, no se puede abrir un DOC."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Abre DOC mediante el conversor, lo edita, lo guarda como DOC, DOCX, ODT o RTF y exporta PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Tipo de archivo", "Se abre en GladOffice", "Ideal para"],
+    "rows": [
+      {
+        "label": "DOC",
+        "cells": ["Binario", "Mediante el conversor", "Documentos y versiones de Word antiguos"]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ZIP de XML", "Directamente", "Documentos actuales"]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Texto sin formato con palabras de control",
+          "Mediante el conversor",
+          "Intercambio sencillo entre programas"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
+}

@@ -116,5 +116,4 @@ export default {
   'ribbon.chart-format-pane': 'グラフの書式設定, グラフの設定, グラフの書式ペイン',
   'ribbon.menu:appAddChartElement':
     'グラフ要素を追加, グラフタイトル, 凡例, 軸ラベル, データラベル',
-  'ribbon.ai:toggle': 'AIアシスタント, AIチャット, AIパネル, AIに質問',
 }

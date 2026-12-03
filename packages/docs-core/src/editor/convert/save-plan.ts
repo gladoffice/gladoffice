@@ -423,7 +423,14 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     } | null
     const pushBlock = (block: SaveBlock) => {
       recordSdtEmit(node, block, saveBlocks.length)
-      saveBlocks.push(revision ? { ...block, revision } : block)
+      const savedRevision =
+        block.kind === 'original' && originalByIndex.get(block.docxIndex)?.blockRevision
+      // An original block already contains its revision, including the original run ids.
+      saveBlocks.push(
+        revision && JSON.stringify(revision) !== JSON.stringify(savedRevision)
+          ? { ...block, revision }
+          : block,
+      )
     }
     if (node.type === 'docTable') {
       const idx = node.attrs?.docxIndex as number | null

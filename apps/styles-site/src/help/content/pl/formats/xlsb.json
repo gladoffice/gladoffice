@@ -1,0 +1,82 @@
+{
+  "title": "Plik XLSB: binarny skoroszyt Excel, otwieranie | GladOffice",
+  "description": "XLSB to binarny format Excel dla dużych, szybko działających plików. Otwórz .xlsb za darmo w przeglądarce jako nową kopię XLSX z wartościami i formułami.",
+  "h1": "XLSB",
+  "name": "Skoroszyt binarny programu Excel",
+  "lead": "XLSB to format skoroszytów programie Excel 2007 i nowszych, przechowujący arkusze jako rekordy binarne zamiast XML. Otwiera się i zapisuje szybciej w programie Excel, szczególnie przy dużych plikach.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.xlsb`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/vnd.ms-excel.sheet.binary.macroEnabled.12`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Pierwsze wydanie",
+      "value": "2007, wraz z Excel 2007"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Archiwum ZIP z częściami binarnymi, z `xl/workbook.bin`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik XLSB",
+      "paragraphs": [
+        "XLSB używa tego samego pakietu ZIP co [XLSX](formats/xlsx), ale arkusze, wspólne ciągi tekstowe i style to rekordy binarne (BIFF12), a nie XML. Pliki są często mniejsze, a Excel odczytuje je szybciej. Format może zawierać makra.",
+        "Mniej programów odczytuje XLSB niż XLSX. Używaj go dla dużych skoroszytów pozostających w programie Excel; do udostępniania używaj XLSX."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice otwiera XLSB",
+      "paragraphs": [
+        "Aplikacja Arkusz kalkulacyjny odczytuje `.xlsb` i otwiera jako nową kopię `.xlsx`. Każdy arkusz jest przenoszony z nazwą, wartościami, formułami i formatami dat. Inne formatowanie, wykresy i obrazy nie są przenoszone. Oryginał pozostaje bez zmian, a pierwszy zapis pyta o miejsce dla nowego `.xlsx`.",
+        "GladOffice nie może zapisywać w formacie `.xlsb`."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Otwiera `.xlsb` jako nową kopię `.xlsx` z wartościami, formułami i formatami dat. Nie zapisuje `.xlsb`."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Zapis komórek", "Programy odczytujące"],
+    "rows": [
+      {
+        "label": "XLSB",
+        "cells": ["Rekordy binarne", "Excel i niektóre inne programy"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["XML", "Excel i większość programów arkuszy kalkulacyjnych"]
+      },
+      {
+        "label": "XLS",
+        "cells": [
+          "Rekordy binarne w jednym pliku",
+          "Excel i większość programów arkuszy kalkulacyjnych"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Dlaczego XLSB nie otwiera się przez konwerter dokumentów, jak XLS?",
+      "a": "Wersja LibreOffice używana przez GladOffice nie ma filtra XLSB, więc `.xlsb` zawsze korzysta z prostszego czytnika."
+    },
+    {
+      "q": "Czy makra w pliku XLSB są uruchamiane?",
+      "a": "Nie. GladOffice nigdy nie uruchamia makr, a kopia `.xlsx` ich nie zachowuje."
+    }
+  ],
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
+}

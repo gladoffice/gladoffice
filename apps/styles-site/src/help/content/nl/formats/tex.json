@@ -1,0 +1,71 @@
+{
+  "title": "TEX-bestand: LaTeX-bestanden openen | GladOffice",
+  "description": "Een .tex-bestand bevat LaTeX-broncode voor artikelen, scripties en formules. Bewerk het met LaTeX-markering in je browser. Gratis, zonder upload.",
+  "h1": "TEX",
+  "name": "LaTeX- of TeX-bronbestand",
+  "lead": "Een `.tex`-bestand is de broncode van een LaTeX-document: tekst met opdrachten zoals `\\section{}` en formules tussen dollartekens. Een TeX-programma maakt er een PDF van.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.tex`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "TeX door Donald Knuth; LaTeX daarop gebouwd door Leslie Lamport"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Platte tekst met opdrachten"
+    },
+    {
+      "label": "Naar PDF gebouwd door",
+      "value": "pdfLaTeX, XeLaTeX, LuaLaTeX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een TEX-bestand?",
+      "paragraphs": [
+        "Een LaTeX-document begint met `\\documentclass`, laadt pakketten met `\\usepackage` en bevat de tekst tussen `\\begin{document}` en `\\end{document}`. Formules staan tussen `$`-tekens of in omgevingen zoals `equation`. Een project bevat vaak meerdere `.tex`-bestanden, een `.bib`-bibliografie en afbeeldingen.",
+        "Wiskundigen, natuurkundigen, informatici en veel tijdschriften schrijven in LaTeX; universitaire scriptiesjablonen worden vaak als `.tex`-bestanden geleverd."
+      ]
+    },
+    {
+      "h2": "Wat Code en tekst met LaTeX doet",
+      "list": [
+        {
+          "text": "Markeert opdrachten, omgevingen, commentaar en wiskunde. De syntaxismarkering wordt pas geladen wanneer een LaTeX-bestand opent of je LaTeX kiest in het syntaxismenu."
+        },
+        {
+          "text": "Biedt Zoeken en vervangen met reguliere expressies, Regelterugloop voor lange alinea's en Spelling controleren voor lopende tekst."
+        },
+        {
+          "text": "Compileert het document niet: er is geen PDF-voorbeeld van een `.tex`-bestand."
+        }
+      ]
+    },
+    {
+      "h2": "Formules zonder TeX-installatie",
+      "paragraphs": [
+        "Als je formules nodig hebt in plaats van een volledig LaTeX-document, schrijf je ze in een [Markdown](formats/md)-bestand tussen `$…$` of `$$…$$`. Code en tekst toont ze met KaTeX in het voorbeeld; Bestand › Exporteren als Word… maakt er bewerkbare Word-vergelijkingen van."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Opent en bewaart het met LaTeX-markering, zoekfunctie en spellingcontrole. Compileert het niet."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan GladOffice een .tex-bestand omzetten naar PDF?",
+      "a": "Nee. Daarvoor heb je een TeX-programma zoals pdfLaTeX nodig. Bestand › Afdrukken… in Code & tekst drukt de brontekst af, niet het opgemaakte document."
+    },
+    {
+      "q": "Kan Spelling controleren LaTeX-opdrachten overslaan?",
+      "a": "Spelling controleren gebruikt de spellingcontrole van je browser, die LaTeX niet kent en dus opdrachtnamen kan markeren. De functie staat uit totdat je deze inschakelt."
+    }
+  ],
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
+}

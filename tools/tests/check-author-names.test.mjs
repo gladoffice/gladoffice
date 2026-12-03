@@ -2,7 +2,7 @@
 // docs/spec/author-names.md (Author names of models, Acceptance).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { authorNameProblem, claudeNameProblem, readUnknownAuthors } from '../author-names.mjs'
+import { claudeNameProblem } from '../author-names.mjs'
 import { checkAll } from '../check-author-names.mjs'
 
 test('a Claude name needs the family, the version and the effort', () => {
@@ -42,18 +42,6 @@ test('other makers and people named Claude pass', () => {
     'Frédéric Chopin',
   ])
     assert.equal(claudeNameProblem(ok), null, ok)
-})
-
-test('an unknown item passes only when the allow-list names it with its current author', () => {
-  const unknown = { music: { 'corporate-o1': 'Opus 5.5' } }
-  assert.equal(authorNameProblem('music', 'corporate-o1', 'Opus 5.5', unknown), null)
-  assert.notEqual(authorNameProblem('music', 'corporate-o1', 'Opus 5.5 x', unknown), null)
-  assert.notEqual(authorNameProblem('music', 'lofi-o1', 'Opus 5.5', unknown), null)
-  assert.notEqual(authorNameProblem('pictures', 'corporate-o1', 'Opus 5.5', unknown), null)
-  // every entry of the repository's list still names an author the rule would refuse
-  for (const [library, items] of Object.entries(readUnknownAuthors()))
-    for (const [id, author] of Object.entries(items))
-      assert.notEqual(claudeNameProblem(author), null, `${library} ${id} no longer needs its entry`)
 })
 
 test('every library in the repository passes', () => {

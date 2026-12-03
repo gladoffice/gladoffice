@@ -202,6 +202,18 @@ describe('file routing', () => {
   })
 })
 
+describe('linked tabs of a design', () => {
+  it('an audio-only clip from a MOV or WebM opens in the Audio editor (Edit in the Audio editor)', () => {
+    const bytes = new Uint8Array([0, 0, 0, 0x20, 0x66, 0x74, 0x79, 0x70])
+    expect(linkedKindFor({ name: 'Interview.mov', mimeType: 'audio/quicktime', bytes })).toBe(
+      'audio',
+    )
+    expect(
+      linkedKindFor({ name: 'Interview.webm', mimeType: 'audio/webm', bytes: new Uint8Array() }),
+    ).toBe('audio')
+  })
+})
+
 describe('the 3D switch (scene3d.md, Feature switch)', () => {
   const model = { name: 'car.glb', mimeType: '', bytes: new Uint8Array([0x67, 0x6c, 0x54, 0x46]) }
 
@@ -502,9 +514,9 @@ describe('Home categories', () => {
     ).toContain("pickFile(['.json', '.lottie'])")
     // Music's File › Import reads MusicXML saved as .xml too
     expect(editors.music.imports).toEqual(['xml'])
-    expect(
-      readFileSync(new URL('../../music/src/mount.svelte.ts', import.meta.url), 'utf8'),
-    ).toContain("const IMPORT_TYPES = ['.musicxml', '.xml',")
+    expect(readFileSync(new URL('../../music/src/formats.ts', import.meta.url), 'utf8')).toContain(
+      "SCORE_IMPORT_EXTENSIONS = ['musicxml', 'xml',",
+    )
     // the Video viewer's Save frame as PNG is its one write outside Save As
     expect(
       Object.entries(editors).flatMap(([kind, entry]) =>

@@ -1,0 +1,98 @@
+{
+  "title": "Fichier TTF : comprendre et ouvrir TrueType | GladOffice",
+  "description": "TTF est le format TrueType de Windows, macOS et Linux. Découvrez son contenu, prévisualisez chaque glyphe gratuitement et convertissez TTF en WOFF2.",
+  "h1": "TTF",
+  "name": "Police TrueType",
+  "lead": "Un TTF est une police de bureau à contours TrueType. Tous les systèmes courants l’installent et les navigateurs savent aussi la dessiner.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.ttf`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`font/ttf`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Apple, puis aussi développé par Microsoft"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Une police sfnt : répertoire de tables, contours de glyphes en courbes quadratiques"
+    },
+    {
+      "label": "Norme",
+      "value": "Partie d’OpenType et d’ISO/IEC 14496-22 (Open Font Format)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier TTF ?",
+      "paragraphs": [
+        "TrueType est le format de police vectorielle créé par Apple et livré sur Mac au début des années 1990, puis adopté par Microsoft pour Windows. Un TTF contient les formes des lettres comme courbes : le texte reste donc net à toute taille.",
+        "La plupart des polices installées sous Windows et de nombreuses polices gratuites téléchargées sont des TTF. Elles fonctionnent aussi sous macOS, Linux, Android et iOS."
+      ]
+    },
+    {
+      "h2": "Ce qu’il contient",
+      "list": [
+        {
+          "text": "`glyf` et `loca` : contour de chaque glyphe et sa position de départ."
+        },
+        {
+          "text": "`cmap` : correspondance entre caractères et glyphes."
+        },
+        {
+          "text": "`name` : famille, style, version, créateur et textes de licence."
+        },
+        {
+          "text": "`head`, `hhea`, `hmtx`, `maxp`, `OS/2`, `post` : dimensions, espacements et nombre de glyphes."
+        },
+        {
+          "text": "Des tables facultatives comme `GSUB` et `GPOS` pour ligatures et crénage, et `fvar` et `gvar` pour une police variable."
+        }
+      ]
+    },
+    {
+      "h2": "TTF sur le web",
+      "paragraphs": [
+        "Les navigateurs chargent un TTF avec `@font-face`, mais le fichier n’est pas compressé. Pour un site, convertissez-le en WOFF2, lu par tous les navigateurs actuels et bien plus petit. Voir [TTF en WOFF2](convert/ttf-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Affiche noms, licence, glyphes et axes variables, dessine un exemple à sept tailles et enregistre en WOFF2."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Contours", "Compressé", "Idéal pour"],
+    "rows": [
+      {
+        "label": "TTF",
+        "cells": ["TrueType (courbes quadratiques)", "Non", "Installation sur ordinateur"]
+      },
+      {
+        "label": "OTF",
+        "cells": [
+          "CFF (courbes cubiques) ou TrueType",
+          "Non",
+          "Installation sur ordinateur, impression"
+        ]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Les deux, dans une enveloppe web", "Oui, Brotli", "Sites web"]
+      }
+    ]
+  },
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
+  "faq": [
+    {
+      "q": "Pourquoi mon TTF ne s’ouvre-t-il pas ?",
+      "a": "S’il est endommagé, l’application indique « La police est endommagée et illisible. » Si ce n’est pas un fichier de police, elle indique « Ce fichier n’est pas une police que GladOffice peut lire. » Une collection de polices nommée `.ttf` s’ouvre bien et affiche sa première police."
+    }
+  ]
+}

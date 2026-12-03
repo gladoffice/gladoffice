@@ -291,7 +291,7 @@ describe('command search in Docs', () => {
     expect(byId.has('shortcut.command-search')).toBe(false)
     // contextual tabs only while they are shown, AI only with a provider
     expect(byId.has('table-layout.ribbonMergeCells')).toBe(false)
-    expect(byId.has('home.ai-open')).toBe(false)
+    expect(byId.has('review.editor')).toBe(false)
   })
 
   it('a collapsed ribbon expands and a tab not loaded yet opens to show a command', async () => {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Batch convert map's arrows (docs/spec/conversions.md, 10.8): one route per box that holds
 // a target, for the conversion map's core (`mountConvertMap`'s `route` option). Plain
-// JavaScript with no imports, like the core; the Knowledge site's maps draw per chip and never
+// JavaScript with no imports, like the core; the Help site's maps draw per chip and never
 // load it.
 
 /** the routing grid's cell, in CSS pixels */

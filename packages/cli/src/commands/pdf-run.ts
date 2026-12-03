@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { basename, dirname, join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString } from '../args'
 import { loadPdfium, pdfLoadCliError, pdfText } from '../formats/pdf'
@@ -19,6 +20,7 @@ import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops
 import { previewChars } from '../preview'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
+import { configureLocalFontFiles, pdfFallbackFontsDir } from '../resources'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -36,6 +38,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
 }
 
 type Args = Parameters<CommandDef['run']>[0]
+let fontsConfigured = false
 
 function pdfPath(file: string | undefined, ctx: CommandContext): string {
   const path = resolveInput(file, ctx)
@@ -134,7 +137,19 @@ async function apply(
     })
   // the engine's PDFium is configured before the editor's code opens a document
   await loadPdfium()
-  const { applyPdfOps } = await import('@gladoffice/pdf/headless')
+  const { applyPdfOps, configureFallbackFonts } = await import('@gladoffice/pdf/headless')
+  if (
+    !fontsConfigured &&
+    ops.some((op) => (op as { op?: unknown } | null)?.op === 'pdf_pages_add_watermark')
+  ) {
+    configureLocalFontFiles()
+    const fonts = pdfFallbackFontsDir()
+    configureFallbackFonts(
+      { url: pathToFileURL(join(fonts, 'NotoSans-Regular.ttf')).href },
+      { url: pathToFileURL(join(fonts, 'RareHan.ttf.gz')).href },
+    )
+    fontsConfigured = true
+  }
   const bytes = readInput(path)
   const env = {
     ...(password !== undefined ? { password } : {}),
@@ -161,7 +176,10 @@ async function apply(
       }
       return r.ok ? { ok: r } : { failure: r.failure }
     },
-    (f) => opSuggestion(f, 'pdf'),
+    (f) =>
+      ops.length === 1 && f.code === 'unknown_op'
+        ? 'No supported op with this name. See `guide pdf` for valid operations.'
+        : opSuggestion(f, 'pdf'),
   )
   const dry = flagBool(args, 'dry-run')
   const target = out === undefined ? path : absolutePath(out, ctx)
@@ -192,11 +210,13 @@ async function apply(
   for (const [i, part] of parts.entries()) await writeChecked(written[i]!, part.bytes)
   if (main) await writeChecked(main, result.bytes!)
   const made = parts.length ? ` and ${plural(parts.length, 'file')} beside it` : ''
+  const outputPath =
+    main ?? (written.length === 1 && parts[0]?.suffix === '-pages' ? written[0] : undefined)
   return done({
     summary: main
       ? `applied ${applied} op(s) to ${basename(main)} (${plural(result.pageCount, 'page')})${made}`
       : `${plural(parts.length, 'file')} written; ${basename(path)} unchanged`,
-    ...(main ? { outputPath: main } : {}),
+    ...(outputPath ? { outputPath } : {}),
     detail: { ...detail, hint: 'run `gladoffice pdf read` to confirm' },
     ...warnings,
   })
@@ -227,4 +247,3 @@ function parseSpan(spec: string, count: number, usage: string): [number, number]
   }
   return [start, end]
 }
-

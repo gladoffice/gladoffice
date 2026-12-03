@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { partMatrices } from '../bones/pose'
-import type { PosePatch } from '../bones/types'
+import type { Pose, PosePatch } from '../bones/types'
 import {
   compensateTransformForAnchor,
   decomposeMatrix,
@@ -114,10 +114,11 @@ export function displayProjectAt(
   project: Project,
   timeMs: number,
   patch?: PosePatch,
-  options: { setupPose?: boolean } = {},
+  /** `pose`: the bones' pose at `timeMs`, already sampled (`cachedPoseAt`) */
+  options: { setupPose?: boolean; pose?: Pose } = {},
 ): Project {
   const sampled = sampledProjectAt(project, timeMs)
-  const matrices = partMatrices(sampled, options.setupPose ? null : timeMs, patch)
+  const matrices = partMatrices(sampled, options.setupPose ? null : timeMs, patch, options.pose)
   if (matrices.size === 0) return sampled
   const nodes: Record<NodeId, SceneNode> = { ...sampled.nodes }
   for (const [id, matrix] of matrices) nodes[id] = nodeWithMatrix(nodes[id], matrix)

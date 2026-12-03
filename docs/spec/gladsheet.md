@@ -36,6 +36,11 @@ productised); the public reference for readers and writers is
   writer checks that decoding gives back the original text, else it keeps the A1 text.
 - **Verify or fall back.** A sheet the codec cannot model rides as one raw part; what the
   text does not model is verbatim OOXML (`#x` lines, `parts/`). No xlsx feature is dropped.
+  Its shared-string cells become inline strings (the table is not stored), each `<si>` put
+  in the cell's SpreadsheetML prefix with the table's other namespace declarations it uses;
+  a declaration that would rebind that prefix moves, with its uses, to a free prefix (`an
+inline string keeps its namespace when the table used its prefix for another`,
+  retro-hardening review r5).
 
 ## Conventions shared with `.glad` and `.gladdoc`
 
@@ -227,9 +232,10 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
   plain content type. A `vbaProject` part is never written into an `.xlsx`. The removal is
   one helper for Docs, Sheets and the CLI: `dropMacros` in `@gladoffice/ooxml-repair`
   (with `hasMacros`).
-- **Home and Knowledge.** The Sheets card's lists and the format bubbles come from the
-  registry and show `.gladsheet`; Knowledge has `formats/gladsheet` (structure of
-  `formats/gladdoc.json`), linked from XLSX and GLADDOC.
+- **Home and Help.** The Sheets card's lists and the format bubbles come from the
+  registry and show `.gladsheet`; Help has `formats/gladsheet` (structure of
+  `formats/gladdoc.json`), linked from XLSX and GLADDOC, with its "Technical specification"
+  link to `/docs/file-formats/gladsheet` (docs-site.md).
 
 ## CLI and MCP
 
@@ -291,9 +297,10 @@ temporary repository, skipped without `git`):
 and writes a formula pointing into the sheet in the same save; a review issue must name the
 cell, `Summary!D9`),
 `a one-cell edit through the engine changes one line and no ids`.
-The Excel corpus sweep is a tool, `packages/gladsheet/tools/excel-corpus.ts` (`tmp/office-corpus`,
-`confidence=high` xlsx, read-only; a table per feature flag); a fix it leads to gets a small
-synthetic test.
+The Excel corpus sweep is a tool, `packages/gladsheet/tools/excel-corpus.ts` (read-only
+`confidence=high` xlsx, a table per feature flag); a fix it leads to gets a small synthetic test.
+`sweeps the default corpus beside the main checkout` (`tests/corpus-cli.test.ts`) uses
+`../fixtures-local/office-corpus` when no directory is passed.
 Format page: `docs/format/gladsheet.md`'s examples open with the real reader and its tables
 match the code.
 

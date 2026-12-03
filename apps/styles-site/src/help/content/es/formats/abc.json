@@ -1,0 +1,100 @@
+{
+  "title": "Notación ABC: qué es y cómo abrir un archivo | GladOffice",
+  "description": "La notación ABC escribe melodías con letras de texto. Descubre cómo funciona un .abc, reprodúcelo y edítalo; conviértelo a partitura PDF, MIDI o MusicXML.",
+  "h1": "ABC",
+  "name": "Notación musical ABC",
+  "lead": "ABC escribe música como texto sin formato: letras para notas, números para duraciones y barras para compases. Puedes escribir una melodía en cualquier editor de texto y compartirla por correo.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.abc`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`text/vnd.abc`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Chris Walshaw; el estándar actual es ABC 2.1"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Texto sin formato, una o varias melodías"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo ABC",
+      "paragraphs": [
+        "ABC nació para escribir melodías folclóricas y tradicionales en texto sin formato; así se comparten grandes colecciones de melodías irlandesas, escocesas e inglesas. Una melodía es lo bastante breve para leerla y corregirla a mano.",
+        "Un archivo puede contener muchas melodías. Cada una empieza con una línea `X:` y termina en una línea vacía."
+      ]
+    },
+    {
+      "h2": "Qué contiene",
+      "list": [
+        {
+          "text": "Una cabecera con `X:` (número de melodía), `T:` (título), `C:` (compositor), `M:` (compás), `L:` (duración predeterminada de nota), `Q:` (tempo) y `K:` (tonalidad), que cierra la cabecera."
+        },
+        {
+          "text": "Las notas: `C` es do central, las minúsculas están una octava más arriba, `,` y `'` cambian de octava, `^` y `_` son sostenido y bemol, y un número tras una nota multiplica su duración."
+        },
+        {
+          "text": "Barras y repeticiones (`|`, `|:`, `:|`, `[1`, `[2`), acordes entre corchetes `[CEG]`, símbolos de acordes entre comillas `\"Am\"` y letras en líneas `w:`."
+        },
+        {
+          "text": "Varias voces con líneas `V:` e instrumentos con `%%MIDI program`."
+        }
+      ]
+    },
+    {
+      "h2": "Qué no puede contener ABC",
+      "paragraphs": [
+        "ABC no tiene velocidades de nota, trémolos ni líneas de octava, y su lista de dinámicas es breve. Al exportar ABC, GladOffice los pierde y enumera en el informe de conversión, junto con los sonidos de instrumentos y la mezcla.",
+        "GladOffice conserva las tonalidades como mayores o menores. Una melodía en un modo como re dórico o sol mixolidio se abre en la tonalidad mayor o menor con la misma armadura: las notas siguen siendo correctas, pero cambia el nombre de la tonalidad."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Lee la primera melodía del archivo como partitura reproducible y editable, y exporta ABC, MusicXML, MIDI, audio o partitura PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Escrito por", "Contiene", "Ideal para"],
+    "rows": [
+      {
+        "label": "ABC",
+        "cells": [
+          "Personas, a mano",
+          "Melodías, acordes y letras",
+          "Melodías tradicionales y compartir rápidamente"
+        ]
+      },
+      {
+        "label": "MusicXML",
+        "cells": [
+          "Programas de notación",
+          "La partitura escrita completa",
+          "Trasladar partituras entre programas"
+        ]
+      },
+      {
+        "label": "MIDI",
+        "cells": ["Instrumentos y secuenciadores", "Notas tal como se tocan", "Reproducción"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mi ABC tiene muchas melodías. ¿Cuál se abre?",
+      "a": "Se abre la primera. Para abrir otra, cópiala a un archivo independiente y ábrelo."
+    },
+    {
+      "q": "¿GladOffice reproduce los símbolos de acordes de una melodía ABC?",
+      "a": "Los muestra sobre el pentagrama, pero no suenan por sí solos. Añade una pista de acompañamiento en **Pistas**, como un colchón armónico o un bajo, y tocará a partir de esos acordes."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
+}

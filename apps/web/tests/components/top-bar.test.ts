@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The top bar's app links (docs/spec/quality.md, Links to addresses): the brand, AI settings
+// The top bar's app links (docs/spec/quality.md, Links to addresses): the brand, the AI button
 // and Download & storage are links to their routes; the app handles only a plain primary
 // click on them (docs/spec/shell.md, Header).
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -71,7 +71,38 @@ it('the Settings button links its address after Download & storage and opens in 
   expect(rows[rows.indexOf(row) - 1]!.getAttribute('href')).toBe('#/install')
 })
 
-it('the top bar brand, AI settings and Download are links that handle only a plain click', () => {
+it('one AI button, always shown in the app, toggles the agent dock and says whether it is open', async () => {
+  const ai = document.querySelector<HTMLAnchorElement>('#ai-button')!
+  expect(ai.getAttribute('aria-label')).toBe('agentDock')
+  expect(ai.getAttribute('aria-pressed')).toBe('false')
+  expect(ai.getAttribute('title')).toBe('agentDockOpen')
+  expect(ai.hasAttribute('aria-controls')).toBe(false)
+  // no other AI control in the bar
+  expect(document.querySelector('#agent-dock-button')).toBeNull()
+  click(ai)
+  expect(handlers.onAiSettings).toHaveBeenCalledTimes(1)
+  await unmount(component!)
+  component = mount(TopBar, {
+    target: document.body,
+    props: {
+      labels: topBarLabels((key) => key),
+      version: '1.0.0',
+      lang: 'en',
+      languages: [{ code: 'en', href: '#/home' }],
+      homeHref: './',
+      aiHref: '#/ai-settings',
+      aiOpen: true,
+      ...handlers,
+    },
+  })
+  flushSync()
+  const pressed = document.querySelector('#ai-button')!
+  expect(pressed.getAttribute('aria-pressed')).toBe('true')
+  expect(pressed.getAttribute('title')).toBe('agentDockClose')
+  expect(pressed.getAttribute('aria-controls')).toBe('agent-dock')
+})
+
+it('the top bar brand, AI button and Download are links that handle only a plain click', () => {
   const links = [
     [document.querySelector('a.brand')!, './', handlers.onHome],
     [document.querySelector('#ai-button')!, '#/ai-settings', handlers.onAiSettings],

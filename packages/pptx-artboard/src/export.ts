@@ -49,7 +49,7 @@ import {
   type OpenedPptx,
   type Slide,
 } from '@gladoffice/pptx-engine'
-import { drawnOutlineFreeform } from './drawn'
+import { drawnOutlineFreeform, sketchFillFreeform } from './drawn'
 import { isNumberField, numberInputGroup } from './form'
 import { tableXml } from './table'
 import { writeTableStyle } from './table-styles'
@@ -241,22 +241,25 @@ export async function writeElements(
       // a highlighter or a drawn underline as the runs' own (docs/spec/motion.md, 9.7)
       if (el.type === 'text') text(opened, index, marksAsRuns(el), pages, ph)
       else if (el.type === 'shape') {
+        // a hand-drawn fill: its freeform under the unfilled shape
+        const sketch = sketchFillFreeform(el)
+        const fills = sketch
+          ? freeform(slide, sketch.freeform, sketch.color, el.opacity, el.rotation, el)
+          : []
         if (!(await shape(opened, slide, el, load)))
           notice.push({ page: index, kind: 'image-source', element: name })
-        // a drawn outline: its freeform over the shape, the two grouped
+        const body = slide.elements.at(-1)!
+        // a drawn outline: its freeform over the shape; all of them grouped
         const outline = drawnOutlineFreeform(el)
-        if (outline) {
-          const body = slide.elements.at(-1)!
-          const drawn = freeform(
-            slide,
-            outline,
-            el.stroke ?? '#000000',
-            el.opacity,
-            el.rotation,
-            el,
+        const drawn = outline
+          ? freeform(slide, outline, el.stroke ?? '#000000', el.opacity, el.rotation, el)
+          : []
+        if (fills.length || drawn.length)
+          groupElements(
+            opened,
+            index,
+            [...fills, body, ...drawn].map((d) => d.id),
           )
-          groupElements(opened, index, [body.id, ...drawn.map((d) => d.id)])
-        }
       } else if (el.type === 'line') line(opened, index, slide, el)
       else if (el.type === 'media') {
         const bytes = await urlBytes(el.src)

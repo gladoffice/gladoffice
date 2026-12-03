@@ -1,0 +1,79 @@
+{
+  "title": "Troubleshooting: files, fonts and storage | GladOffice",
+  "description": "What to do when a file does not open, a download bar appears, a document shows other fonts, a recovery warning appears or Safari forgets unsaved work.",
+  "h1": "Troubleshooting",
+  "lead": "Answers for when a file does not open, text shows in another font, or storage runs out, and for the things that depend on your browser.",
+  "glyph": "life-buoy",
+  "faq": [
+    {
+      "q": "Which browsers does GladOffice work in?",
+      "a": "Tested on the latest Chrome, Edge, Firefox and Safari; use an up-to-date browser.",
+      "src": [
+        "docs/spec/help-site.md › Guide pages (Supported browsers, owner decision 2026-12-01)",
+        "docs/testing/ci.md (the E2E suites run in Chromium, Firefox and WebKit)"
+      ]
+    },
+    {
+      "q": "A file does not open. What can I do?",
+      "a": "If an app has not started after 15 seconds, or fails, its tab shows **Could not open** with **Try again**, and **Report on GitHub** to tell us. When the heading says **This browser can’t open** the file, your browser lacks what that format needs, such as a decoder for HEIC photos, and the message says what to use instead.",
+      "src": [
+        "docs/spec/shell.md › Files (Opening: 15 s, Try again, Report on GitHub; A known browser limit is not a fault)",
+        "apps/web/src/i18n/en.ts couldNotOpenTitle, browserCannotOpenTitle, tryAgain, copyErrorDetails",
+        "apps/web/tests (a known browser limit shows the plain heading and no Try again or bug report)"
+      ]
+    },
+    {
+      "q": "Why does a download bar show when an app opens?",
+      "a": "The first time you open an app on a slow connection, its files download before it starts. The bar shows how far it has got, and a thin line along the tab's lower edge shows the same while you work in another tab. Next time the app opens from your browser's cache.",
+      "src": [
+        "docs/spec/shell.md › Files (Download progress)",
+        "e2e/web/editor-download.spec.ts a slow first open shows a download bar that advances and is gone at mount, the tab's own download line advances while Home is shown"
+      ]
+    },
+    {
+      "q": "An old .doc or .rtf file takes a while to open the first time. Why?",
+      "a": "The Document app opens it through the document converter, which downloads the first time it is needed unless you use the full web app or the desktop app. While it works, the tab shows what it is doing, with **Cancel**.",
+      "src": [
+        "docs/spec/shell.md › Files (Opening: a Docs file converting through the office converter shows its phase and Cancel)",
+        "docs/spec/shell.md › Install (the comparison table)"
+      ]
+    },
+    {
+      "q": "Text shows in a different font than in Word. Why?",
+      "a": "The document names a font that is not on your device, so another face draws it; the strip above the document lists each one under **Details** ([Word, Excel and PowerPoint files](guides/office-files)). If you have the font, install it on your device and open the file again: an installed font is used as it is.",
+      "src": [
+        "docs/spec/fonts.md › Font substitution notice (What draws a family here: 1. its own face, an installed font), Two groups (the document's own fonts are probed too)"
+      ]
+    },
+    {
+      "q": "A warning says local recovery failed. What does that mean?",
+      "a": "GladOffice could not store the copy that protects your unsaved changes, most often because the browser's storage for the site is full. Save the document now to keep your work, then free space under **Download & storage** ([What GladOffice sends and keeps](guides/privacy)).",
+      "src": [
+        "apps/web/src/i18n/en.ts recoveryFailed",
+        "docs/spec/quality.md › Recovery copies (Failures are shown: a copy that cannot be written (storage full, blocked) is an error notice … and the tab stays unsaved)"
+      ]
+    },
+    {
+      "q": "Unsaved work was gone after a week in Safari. Why?",
+      "a": "Safari deletes a site's stored data after seven days without a visit, recovery copies included, unless the site is installed as an app. Install GladOffice from **Download & storage**, or save your work as a file; Safari's restore notices remind you of this.",
+      "src": [
+        "docs/spec/quality.md › Recovery copies (Limits)",
+        "apps/web/src/i18n/en.ts safariKeepsCopies",
+        "apps/web/tests/install.test.ts only Safari outside the installed app keeps copies for 7 days"
+      ]
+    },
+    {
+      "q": "Firefox shows no way to add GladOffice as an app. What now?",
+      "a": "Firefox on a Mac or on Linux cannot add web apps; use Chrome, Edge or Safari there. Firefox on Windows has an **Add to taskbar** icon in the address bar from version 143.",
+      "src": [
+        "docs/spec/shell.md › Install (Install buttons and the browser: Firefox on Windows, Firefox on a Mac or Linux)"
+      ]
+    },
+    {
+      "q": "Why does the first Save of a PowerPoint file ask where to save it?",
+      "a": "The Presentation app rebuilds a `.pptx` when it opens it, so the first Save asks for a place and suggests the file's own name. Later saves write there without asking.",
+      "src": ["docs/spec/shell.md › Files (PowerPoint files)"]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/office-files", "guides/privacy"]
+}

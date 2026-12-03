@@ -1,0 +1,86 @@
+{
+  "title": "什么是JPEG XL（JXL）文件，哪些程序能打开它？ | GladOffice",
+  "description": "JPEG XL是一种较新的图像格式，文件比JPG小，还能无损重打包JPG。了解哪些浏览器能打开它，以及如何将JXL另存为JPG或PNG。",
+  "h1": "JPEG XL",
+  "name": "JPEG XL图像",
+  "lead": "JPEG XL是JPEG委员会为取代JPG而推出的图像格式，画质相同，文件更小。新版Safari、Chrome和Firefox都能显示这种图片，但许多其他程序仍不支持。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.jxl`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`image/jxl`"
+    },
+    {
+      "label": "开发者",
+      "value": "JPEG委员会（ISO/IEC JTC 1/SC 29/WG 1），基于Google的PIK和Cloudinary的FUIF"
+    },
+    {
+      "label": "成为标准的年份",
+      "value": "2022"
+    },
+    {
+      "label": "文件类型",
+      "value": "支持有损或无损压缩的栅格图像，可包含Alpha通道、动画和HDR"
+    },
+    {
+      "label": "标准",
+      "value": "ISO/IEC 18181"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是JPEG XL文件",
+      "paragraphs": [
+        "JPEG XL支持有损压缩，适合照片，也支持无损压缩，适合屏幕截图和美术作品。它支持透明度、动画、广色域和高位深。还可以将现有JPG重新打包，文件缩小约五分之一，而且能还原出一模一样的JPG。",
+        "文件以两个专用字节开头；如果包含元数据，开头则是标明JXL的ISO数据框头。在桌面端，Safari从17版起、Chrome从155版起、Firefox从158版起就能显示JPEG XL，但许多其他程序仍无法打开。"
+      ]
+    },
+    {
+      "h2": "图像应用如何处理JPEG XL",
+      "list": [
+        {
+          "text": "只要浏览器能解码JPEG XL，应用就会用浏览器的解码器打开图片。支持的桌面浏览器包括Safari 17、Chrome 155、Firefox 158及各自的后续版本。"
+        },
+        {
+          "text": "在其他浏览器中，文件无法打开，应用会提示：“此浏览器无法打开JPEG XL图片。请使用较新版本的Safari、Chrome或Firefox打开该图片。”"
+        },
+        {
+          "text": "为了让应用保持小巧，GladOffice没有内置JPEG XL解码器。"
+        },
+        {
+          "text": "应用不能写入JPEG XL。点“保存”会在原文件旁生成PNG文件；“文件 › 另存为”还提供JPEG、AVIF等图像格式，但不包括WebP，因为Safari不能写入WebP。"
+        },
+        {
+          "text": "对于JPEG XL动画，应用只打开第一帧，每个通道为8位。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "在新版Safari、Chrome和Firefox中打开JPEG XL，再保存为JPEG、PNG、AVIF或其他程序可读取的图像格式。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "同一张照片的文件大小", "支持无损压缩", "可打开的平台"],
+    "rows": [
+      {
+        "label": "JPEG XL",
+        "cells": ["比JPG小", "支持", "Safari、Chrome、Firefox及部分图像处理程序"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["约为JPG的一半", "支持", "当前浏览器"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["比较基准", "不支持", "几乎所有平台"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
+}

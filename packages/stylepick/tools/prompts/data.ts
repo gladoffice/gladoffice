@@ -21,6 +21,8 @@ import type { HostedFace, HostedFaces } from '@gladoffice/fonts/hosted'
 import { ROOT, readJson } from '../lib/data'
 import { loadFragments, localField, type FragmentField } from '../lib/fragments'
 import { toTraditional } from '../picker/traditional'
+import { styleFields } from './fields'
+import { neverText } from './never'
 import { GOOGLE_FONTS_FILE, PROMPT_SCRIPTS } from './google-fonts'
 
 type Named = { id: string; name: Record<string, string>; values: unknown }
@@ -117,6 +119,7 @@ const ARCHETYPE: Record<string, string> = {
   'strict-grid': 'gallery',
   'free-collage': 'gallery',
   masonry: 'masonry',
+  honeycomb: 'honeycomb',
 }
 const SCRIPT = { 'zh-Hans': 'zh', ja: 'ja', ko: 'ko' } as const
 /** A cover wants the most striking of the style's layouts. */
@@ -215,13 +218,22 @@ function designFacts(
   density: string,
   nameOf: (o: { name: Record<string, string> }) => string,
 ): PromptDesign {
-  const shapeId = d.shapes.find((id) =>
-    RECT_MASKS.includes((options('shapes').get(id)!.values as ShapeValues).mask),
-  )
+  // an option with radii gives the components their corners whatever its picture mask
+  const shapeId = d.shapes.find((id) => {
+    const v = options('shapes').get(id)!.values as ShapeValues
+    return RECT_MASKS.includes(v.mask) || !!v.radii
+  })
   const S: ShapeValues = shapeId
     ? (options('shapes').get(shapeId)!.values as ShapeValues)
     : { radius: 0, mask: 'none' }
   const texture = options('texture').get(d.texture[0]!)!
+  // the roles whose corner the recipes would not draw anyway (8.1): square controls on a
+  // square option and pill controls on a pill one need no token of their own
+  const same = (r: string, n: number) =>
+    (n === 0 && S.radius === 0) || (n >= 0.5 && S.mask === 'pill' && r !== 'card')
+  const radii = Object.fromEntries(
+    Object.entries(S.radii ?? {}).filter(([r, n]) => r !== 'image' && !same(r, n)),
+  )
   return {
     density: density as PromptDesign['density'],
     weights: {
@@ -237,6 +249,7 @@ function designFacts(
       ...(S.glow ? { glow: S.glow } : {}),
       ...(S.outline ? { outline: S.outline } : {}),
       ...(shapeId === 'glass' ? { glass: true } : {}),
+      ...(Object.keys(radii).length ? { radii } : {}),
     },
     ...(texture.id !== 'none' ? { texture: nameOf(texture) } : {}),
   }
@@ -308,6 +321,7 @@ export function promptData(id: string, lang: DataLang | 'zh-TW'): StylePromptDat
   const density = pick<{ density: string }>('layout').values.density
   const image = strip(field('style', id, 'prompt'))
   const english = strip(section(style, 'prompt'))
+  const never = neverText(id, lang)
 
   return {
     id,
@@ -319,10 +333,14 @@ export function promptData(id: string, lang: DataLang | 'zh-TW'): StylePromptDat
     look: field('style', id, 'how'),
     accent: field('style', id, 'accent'),
     avoid: field('style', id, 'avoid'),
+    // the never list's sentences, for the final check (4.5; 8.1, Final check)
+    ...(never ? { never } : {}),
     image,
     // a translated pattern keeps the default avoid items the English one rules out
     ...(image !== english ? { imageRules: statedExclusions(english) } : {}),
     voice: strong[0] ? field('temperament', strong[0], 'copyVoice') : '',
+    // numbers, the same in every language (8.1, Prompt fields)
+    ...styleFields(id),
     lead: (t.luminance ?? 0) <= -1 ? 'dark' : 'light',
     only: Math.abs(t.luminance ?? 0) === 2,
     palette: {

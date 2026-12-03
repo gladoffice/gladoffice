@@ -351,7 +351,10 @@ describe('saving through the shell', () => {
     const { bridge } = await mount()
     await bridge.save()
     await bridge.save({ background: true })
-    expect(worker.tasks.filter((task) => task !== 'digest')).toEqual(['planSave', 'repair'])
+    expect(worker.tasks.filter((task) => task !== 'digest' && task !== 'partCase')).toEqual([
+      'planSave',
+      'repair',
+    ])
     expect(worker.writes).toBe(1)
     expect(repairPackage).toHaveBeenCalledTimes(1)
     expect(worker.onPage).toEqual([])

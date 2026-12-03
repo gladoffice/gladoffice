@@ -1,0 +1,69 @@
+{
+  "title": "ODS 파일: 형식 안내와 열기 및 변환 방법 | GladOffice",
+  "description": "ODS는 LibreOffice Calc의 OpenDocument 스프레드시트 형식입니다. 브라우저에서 .ods 파일을 무료로 열고 편집한 뒤 ODS로 저장하거나 XLSX로 변환하세요.",
+  "h1": "ODS",
+  "name": "OpenDocument 스프레드시트",
+  "lead": "ODS는 스프레드시트의 개방형 표준이며 LibreOffice Calc의 기본 형식입니다. 정부기관과 학교에서 요구하는 경우가 많습니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.ods`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`application/vnd.oasis.opendocument.spreadsheet`"
+    },
+    {
+      "label": "개발자",
+      "value": "OASIS, ISO/IEC 26300으로 표준화"
+    },
+    {
+      "label": "파일 종류",
+      "value": "`content.xml`을 포함한 XML 파일의 ZIP"
+    },
+    {
+      "label": "기본 사용 프로그램",
+      "value": "LibreOffice Calc"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "ODS 파일이란",
+      "paragraphs": [
+        "ODS는 OASIS의 개방형 표준이자 ISO/IEC 26300인 OpenDocument Format(ODF)의 스프레드시트 유형입니다. 일부 공공기관은 발행하거나 접수하는 문서에 ODF를 요구합니다.",
+        "ODS는 ZIP 파일입니다. 첫 항목 `mimetype`이 유형을 지정하고 `content.xml`은 시트와 셀, `styles.xml`은 스타일, `meta.xml`은 문서 정보를 담습니다."
+      ]
+    },
+    {
+      "h2": "GladOffice의 ODS 열기 방식",
+      "paragraphs": [
+        "스프레드시트 앱은 이 형식을 만드는 LibreOffice와 같은 문서 변환기로 `.ods`를 열므로 스타일, 병합 셀과 열 너비를 가져옵니다. 통합 문서는 `.ods`로 유지되며 저장하면 다시 `.ods`를 기록합니다.",
+        "변환기가 없으면 앱에 내장된 간소화된 읽기 기능이 새 `.xlsx` 사본을 만듭니다. OpenFormula 수식은 Excel 구문으로 바뀌어 계속 작동합니다. ODF 전용 함수나 시트에 걸친 범위처럼 Excel에서 대응하는 표현이 없는 수식은 값만 남습니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "문서 변환기로 `.ods`를 열고 저장하며 파일 › 다른 이름으로 저장…에서 `.xlsx`, `.xls`, JSON으로 저장하고 현재 시트를 PDF, CSV 또는 TSV로 내보냅니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "표준", "기본 사용 프로그램"],
+    "rows": [
+      {
+        "label": "ODS",
+        "cells": ["OASIS ODF, ISO/IEC 26300", "LibreOffice Calc"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "Microsoft Excel"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["RFC 4180(정보 제공용)", "특정 프로그램 없음, 일반 텍스트 교환 형식"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/odt", "formats/odp", "formats/csv"]
+}

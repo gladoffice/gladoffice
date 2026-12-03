@@ -44,7 +44,7 @@ import {
   type OpCatalog,
 } from '../op-catalog'
 import { bravuraPath, musicLibraryDir, musicModelsDir } from '../resources'
-import { CliError, EXIT, unavailable } from '../result'
+import { CliError, EXIT, newerFormatError, unavailable } from '../result'
 import { encodeSound } from './audio'
 import { didYouMean } from '../suggest'
 import { MUSIC_STYLES, type MusicStyle } from '../commands/music'
@@ -73,6 +73,8 @@ export function parseMusic(bytes: Uint8Array | string, file: string): MusicDoc {
     if (isPackage) packaged.add(read.doc)
     return read.doc
   } catch (err) {
+    const newerFile = newerFormatError(err)
+    if (newerFile) throw newerFile
     if (err instanceof MusicFileError || err instanceof Error)
       throw new CliError(
         EXIT.file,

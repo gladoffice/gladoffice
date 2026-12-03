@@ -4,14 +4,53 @@
  * fonts from their own files as data-URL @font-face rules, only the `unicode-range`
  * slices the document's characters need, so the page draws them as the app does.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fontFaceRule } from '@gladoffice/fonts/face-rule'
 import type { HostedFaces, HostedFamily } from '@gladoffice/fonts/hosted'
+import {
+  documentFallbacks,
+  documentFamilies,
+  isGenericFamily,
+} from '@gladoffice/artboard/fonts/loader'
+import { captionFontPage } from '@gladoffice/artboard/export/hyperframes/captions'
+import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import type { Warning } from '../result'
 
 /** The family a missing one is drawn in (`fontStack`'s last resort). */
 export const FONT_FALLBACK = 'sans-serif'
+
+export function designFontFamilies(doc: ArtboardDocument): string[] {
+  const caption = captionFontPage(doc)
+  const texts = caption ? { pages: [...doc.pages, caption] } : doc
+  const families = new Set([...documentFamilies(texts), ...documentFallbacks(texts)])
+  return [...families].filter((f) => f && !isGenericFamily(f)).sort((a, b) => a.localeCompare(b))
+}
+
+function hostedFamilies(dir: string): Record<string, HostedFamily> {
+  return JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')).families
+}
+
+/** The local faces shared by the renderer and the font guide. */
+function* localFaces(dir: string, slug: string) {
+  const path = join(dir, slug, 'faces.json')
+  if (!existsSync(path)) return
+  const { faces, ranges }: HostedFaces = JSON.parse(readFileSync(path, 'utf8'))
+  for (const face of faces) {
+    const file = join(dir, slug, face.file)
+    if (statSync(file, { throwIfNoEntry: false })?.isFile()) yield { face, ranges, file }
+  }
+}
+
+/** Families whose files are present in the local copy of the GladOffice catalogue. */
+export function localHostedFamilies(dir: string | null): string[] {
+  return dir
+    ? Object.entries(hostedFamilies(dir))
+        .filter(([, info]) => !localFaces(dir, info.slug).next().done)
+        .map(([family]) => family)
+        .sort((a, b) => a.localeCompare(b))
+    : []
+}
 
 /** The code points one `unicode-range` value covers, as [lo, hi] pairs. */
 export function parseRanges(value: string): [number, number][] {
@@ -40,26 +79,21 @@ export function hostedFaceRules(
   families: string[],
   chars: Set<number>,
 ): { css: string; declared: string[] } {
-  const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) as {
-    families: Record<string, HostedFamily>
-  }
+  const hosted = hostedFamilies(dir)
   const rules: string[] = []
   const declared: string[] = []
   for (const family of families) {
-    const info = manifest.families[family]
-    const facesPath = info && join(dir, info.slug, 'faces.json')
-    if (!facesPath || !existsSync(facesPath)) continue
-    const faces = JSON.parse(readFileSync(facesPath, 'utf8')) as HostedFaces
-    const ranges = faces.ranges.map(parseRanges)
-    const covers = (r: number | undefined) =>
-      r === undefined || ranges[r]!.some(([lo, hi]) => [...chars].some((c) => c >= lo && c <= hi))
+    const info = hosted[family]
+    if (!info) continue
     let any = false
-    for (const face of faces.faces) {
-      if (!covers(face.r)) continue
-      const file = join(dir, info.slug, face.file)
-      if (!existsSync(file)) continue
+    for (const { face, ranges, file } of localFaces(dir, info.slug)) {
+      if (
+        face.r !== undefined &&
+        !parseRanges(ranges[face.r]!).some(([lo, hi]) => [...chars].some((c) => c >= lo && c <= hi))
+      )
+        continue
       const url = `data:font/woff2;base64,${readFileSync(file).toString('base64')}`
-      rules.push(fontFaceRule(family, face, faces.ranges, url))
+      rules.push(fontFaceRule(family, face, ranges, url))
       any = true
     }
     if (any) declared.push(family)

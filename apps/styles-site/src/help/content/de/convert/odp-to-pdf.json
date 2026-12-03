@@ -1,0 +1,66 @@
+{
+  "title": "ODP kostenlos ohne LibreOffice in PDF umwandeln | GladOffice",
+  "description": "Wandeln Sie OpenDocument-ODP im Browser in PDF um, ohne LibreOffice zu installieren. Gratis, ohne Upload oder Konto. Eine PDF-Seite pro Folie.",
+  "h1": "ODP in PDF umwandeln",
+  "lead": "Erstellen Sie ohne Installation ein PDF aus einer LibreOffice-Impress-Präsentation.",
+  "app": "slides",
+  "why": {
+    "h2": "Warum ODP in PDF umwandeln",
+    "text": "ODP ist das OpenDocument-Format, das LibreOffice Impress standardmäßig speichert. Ohne Impress lässt es sich eventuell nicht öffnen; manche Programme verändern das Layout. PDF zeigt die Folien für alle gleich."
+  },
+  "steps": [
+    {
+      "title": "ODP öffnen",
+      "text": "Klicken Sie auf dieser Seite auf **Präsentation öffnen** und wählen Sie unter Datei › Öffnen… die `.odp`-Datei. Der Office-Konverter wandelt sie in eine im Editor darstellbare Präsentation um. Beim ersten Mal wird er heruntergeladen (etwa 35 MB)."
+    },
+    {
+      "title": "Als PDF exportieren",
+      "text": "Wählen Sie Datei › Design exportieren, **PDF**, bei Bedarf die Qualität und **Exportieren**."
+    },
+    {
+      "title": "PDF speichern",
+      "text": "Wählen Sie den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Folien, wie LibreOffices Import sie liest: Der Konverter ist LibreOffice für den Browser."
+    },
+    {
+      "text": "Eine PDF-Seite pro Folie in Präsentationsgröße, auch 4:3 und benutzerdefinierte Größen."
+    },
+    {
+      "text": "Auswählbarer Text in einbettbaren Schriften und Links auf Folienelementen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "ODP durchläuft das PowerPoint-Format; der Konverter listet noch nicht auf, was nicht übernommen wurde."
+    },
+    {
+      "text": "Fehlende Schriften werden ähnlich ersetzt und in den Importdetails genannt."
+    },
+    {
+      "text": "Animationen, Übergänge und Referentennotizen fehlen im PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wenn Sie LibreOffice haben",
+      "paragraphs": [
+        "LibreOffice Impress exportiert selbst über Datei › Als PDF exportieren und liest sein eigenes Format am besten. GladOffice hilft ohne Installationsmöglichkeit oder auf Computern, die nur einen Browser haben."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich ODP vor dem Export bearbeiten?",
+      "a": "Ja. Es öffnet im Editor. Kann der Konverter auf Ihrem Gerät ODP schreiben, erhält Speichern das Format `.odp`."
+    },
+    {
+      "q": "Warum scheitert das Öffnen mit einer Konvertermeldung?",
+      "a": "Für `.odp` ist der Office-Konverter nötig. Kann er im Browser oder auf dieser Website nicht laufen, meldet die App dies und öffnet nichts."
+    }
+  ],
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
+}

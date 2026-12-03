@@ -1,0 +1,79 @@
+{
+  "title": "Fail M4V: cara memainkan atau menukarnya | GladOffice",
+  "description": "M4V ialah varian MP4 Apple untuk video iTunes dan eksport Apple. Main M4V dalam pelayar dan simpan sebagai MP4, WebM atau GIF. Fail DRM tidak boleh dimainkan.",
+  "h1": "M4V",
+  "name": "Video MPEG-4 Apple",
+  "lead": "M4V ialah versi Apple bagi format MP4. Video daripada iTunes Store dan eksport aplikasi Apple sering menggunakannya.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.m4v`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`video/x-m4v`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Apple"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Bekas MP4, kadangkala dengan perlindungan salinan FairPlay Apple"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail M4V",
+      "paragraphs": [
+        "Fail M4V mempunyai struktur sama seperti MP4, biasanya dengan video H.264 atau H.265 dan bunyi AAC. Apple menggunakan sambungan ini untuk video yang dijual di iTunes Store dan sesetengah eksport, kadangkala dengan bab.",
+        "Filem dan episod TV yang dibeli daripada iTunes Store dilindungi DRM FairPlay Apple. Fail sebegini hanya boleh dimainkan dalam aplikasi Apple pada peranti yang dibenarkan."
+      ]
+    },
+    {
+      "h2": "M4V dalam GladOffice",
+      "paragraphs": [
+        "[Aplikasi Video](apps/video) menyerahkan M4V kepada pelayar anda sebagai MP4, jadi ia dimainkan apabila pelayar anda boleh memainkan kodek di dalamnya. M4V yang dilindungi tidak boleh dimainkan: aplikasi menyatakan \"Video ini tidak dapat dimainkan dalam pelayar ini\".",
+        "Apabila disimpan sebagai MP4 dari permulaan, video H.264 dan audio AAC disalin seadanya, manakala video H.265 dikodkan semula sebagai H.264."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "Memainkan M4V yang tidak dilindungi, memotong bahagian dan menyimpannya sebagai MP4, WebM atau GIF animasi."
+    },
+    {
+      "app": "audio",
+      "text": "Membuka bunyinya melalui Fail › Buka dengan › Audio apabila pelayar anda dapat menyahkodnya."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Struktur", "Perlindungan salinan", "Boleh dimainkan dalam"],
+    "rows": [
+      {
+        "label": "M4V",
+        "cells": [
+          "MP4",
+          "Kadangkala (FairPlay)",
+          "Aplikasi Apple; pemain lain jika tidak dilindungi"
+        ]
+      },
+      {
+        "label": "MP4",
+        "cells": ["MP4", "Jarang dalam fail", "Hampir setiap peranti, pelayar dan aplikasi"]
+      },
+      {
+        "label": "MOV",
+        "cells": ["QuickTime", "Tidak", "Peranti Apple, banyak pemain dan pelayar"]
+      }
+    ]
+  },
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
+  "faq": [
+    {
+      "q": "Bolehkah saya menamakan semula fail M4V kepada MP4?",
+      "a": "Selalunya ya, kerana strukturnya sama. Menyimpannya sebagai MP4 dalam apl Video menghasilkan fail MP4 baharu. Kedua-dua cara tidak mengalih keluar perlindungan daripada penyalinan."
+    }
+  ]
+}

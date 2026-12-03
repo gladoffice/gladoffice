@@ -23,7 +23,7 @@ export async function loadShellComponents(): Promise<ShellComponents> {
     configFile: false,
     root,
     plugins: [svelte({ configFile: false, compilerOptions: { dev: false } })],
-    server: { middlewareMode: true, watch: null },
+    server: { middlewareMode: true, watch: null, ws: false },
     appType: 'custom',
     ssr: { noExternal: [/^@gladoffice\//] },
     optimizeDeps: { noDiscovery: true },

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import { cleanVariation, STRETCH_MAX, STRETCH_MIN } from '../text/axes'
 import type { ArtboardDocument, BackgroundImage, CanvasElement, Page } from '../types'
+import { relaidOut } from '../store/relaid-out'
 
 /**
  * What the design op modules share (design-ops.ts, arrange-ops.ts, slide-ops.ts): the
@@ -70,10 +71,28 @@ const textRun = z
     strike: z.boolean().optional(),
     color: color.optional(),
     letterSpacing: z.number().min(-0.5).max(0.8).optional().describe('em'),
+    baseline: z.enum(['none', 'super', 'sub']).optional().describe('superscript or subscript'),
   })
   .strict()
+/** a paragraph's own properties (absent: the box's), as the paragraph controls set them */
+export const paragraphFields = {
+  align: z.enum(['left', 'center', 'right', 'justify']),
+  spaceBefore: z.number().min(0).max(2000).describe('px'),
+  spaceAfter: z.number().min(0).max(2000).describe('px'),
+  level: z.number().int().min(0).max(8).describe('list indent level, 0-8'),
+}
 export const paragraphs = z
-  .array(z.object({ runs: z.array(textRun) }).strict())
+  .array(
+    z
+      .object({
+        runs: z.array(textRun),
+        align: paragraphFields.align.optional(),
+        spaceBefore: paragraphFields.spaceBefore.optional(),
+        spaceAfter: paragraphFields.spaceAfter.optional(),
+        level: paragraphFields.level.optional(),
+      })
+      .strict(),
+  )
   .min(1)
   .describe(
     'paragraphs of runs; styles override the text box base style and paragraphs join with \\n',
@@ -83,7 +102,9 @@ export const paragraphs = z
 const pictureSrc = z
   .string()
   .regex(/^data:image\/(png|jpeg|webp|gif|svg\+xml|bmp);/i)
-  .describe('an embedded picture: a data:image/… URL')
+  .describe(
+    'an embedded picture: a data:image/… URL; in the app also "attachment:<index>", a picture the user attached',
+  )
 
 /** a picture fill (a shape) or background picture (a page) */
 export const picture = z
@@ -160,6 +181,13 @@ export interface ResolvedSpeech {
 }
 
 /** what a host gives a batch beyond the document: audio it read, by `piece:<id>` or `file:<path>` */
+/** an equation drawn by the app (picture-host.ts): a PNG data URL and its size, CSS px */
+export interface DrawnEquation {
+  src: string
+  width: number
+  height: number
+}
+
 export interface OpContext {
   audio?: ReadonlyMap<string, ResolvedAudio>
   /** speech made for the batch's `tts` ops, by `speechKey` (video-speech.ts) */
@@ -174,6 +202,11 @@ export interface OpContext {
    * record warning, instead of being refused (a stepped keyframe ease, kf-step-ease.ts)
    */
   bestEffort?: boolean
+  /** in the app: each `addEquation`/`setEquation` formula drawn, by its LaTeX (picture-host.ts) */
+  equations?: ReadonlyMap<string, DrawnEquation>
+  /** in the app: each `removeBackground` picture's cut-out by element id, null when the model
+   * found no background (picture-host.ts) */
+  cutouts?: ReadonlyMap<string, { src: string; transparent: number } | null>
 }
 
 interface Located {
@@ -322,6 +355,18 @@ export function topLevelPage(doc: ArtboardDocument, ids: string[]): Page {
       )
   }
   return page
+}
+
+/**
+ * The page's stored geometry set to its layout at the document's width, in place (a copy or a
+ * draft): an op that changes a laid-out page keeps the desktop design its layout's, in the CLI
+ * as in the app, whose store relays out again (auto-layout.md, Principles 1).
+ */
+export function relayIn(doc: ArtboardDocument, page: Page): void {
+  const index = doc.pages.indexOf(page)
+  if (index < 0) return
+  const laid = relaidOut(doc, index)
+  if (laid !== doc) doc.pages[index] = laid.pages[index]!
 }
 
 /** a picture op input as a stored picture: its own data URL or an image element's */

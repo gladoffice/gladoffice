@@ -179,6 +179,8 @@ export default {
   'panels.properties': 'Właściwości',
   'panels.empty': 'Nic tu jeszcze nie ma',
   'panels.bookmarkDefault': 'Strona {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'Dodaj zakładkę dla bieżącej strony',
   'panels.bookmarkRename': 'Zmień nazwę',
   'panels.bookmarkExpand': 'Rozwiń „{name}”',
@@ -975,4 +977,13 @@ export default {
   'aiSteps.ocr': 'Rozpoznano tekst',
   'aiSteps.render': 'Wyrenderowano: {pages}',
   'aiSteps.renderAll': 'Wyrenderowano strony',
+  'aiSteps.annotationUpdate': 'Zmieniono adnotację',
+  'aiSteps.linkAdd': 'Dodano link',
+  'aiSteps.objectsList': 'Odczytano obiekty strony',
+  'aiSteps.objectsDelete': 'Usunięto obiekty strony',
+  'aiSteps.objectTransform': 'Przeniesiono lub obrócono obiekt strony',
+  'aiSteps.objectsArrange': 'Rozmieszczono obiekty strony',
+  'aiSteps.textStyle': 'Zmieniono styl tekstu',
+  'aiSteps.redactArea': 'Usunięto treść z obszarów',
+  'aiSteps.redactionsApply': 'Zastosowano oznaczenia usunięcia treści',
 } satisfies Record<keyof typeof en, string>;

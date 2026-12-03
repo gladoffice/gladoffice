@@ -1,0 +1,82 @@
+{
+  "title": "Tệp WOFF2: phông web nén và cách mở | GladOffice",
+  "description": "WOFF2 là phông web tải nhanh nhất: phông TrueType hoặc OpenType nén Brotli. Mở WOFF2 miễn phí trong trình duyệt và đổi sang TTF.",
+  "h1": "WOFF2",
+  "name": "Định dạng phông web mở 2.0",
+  "lead": "Tệp WOFF2 là phông TrueType hoặc OpenType nén Brotli cho web. Đây là định dạng phần lớn trang web cung cấp hiện nay.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.woff2`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`font/woff2`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Nhóm công tác Phông web W3C, từ công trình của Google"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Các bảng phông sfnt trong một luồng Brotli, có thể biến đổi bảng đường nét"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "Khuyến nghị W3C (2018)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp WOFF2 là gì",
+      "paragraphs": [
+        "WOFF2 chứa cùng phông như TTF hoặc OTF nhưng đóng gói chặt hơn WOFF. Mọi bảng vào một luồng Brotli; bảng đường nét `glyf` và `loca` thường được viết lại dạng gọn trước khi nén. Trình duyệt đảo ngược cả hai bước để lấy lại phông hoạt động được.",
+        "Mọi trình duyệt hiện nay đọc được WOFF2. Hệ điều hành không cài nó, nên muốn dùng phông WOFF2 trong chương trình máy tính, bạn cần đổi lại thành TTF hoặc OTF."
+      ]
+    },
+    {
+      "h2": "Cách GladOffice đọc và ghi WOFF2",
+      "list": [
+        {
+          "text": "Khi đọc, ứng dụng dùng bộ giải mã WOFF2 riêng của GladOffice để dựng lại bảng `glyf` và `loca` đã biến đổi. Bộ giải mã được tải cùng tệp WOFF2 đầu tiên bạn mở."
+        },
+        {
+          "text": "Không mở được WOFF2 dùng phép biến đổi `hmtx` tùy chọn hoặc chứa bộ sưu tập phông."
+        },
+        {
+          "text": "Khi ghi, ứng dụng dùng bộ ghi WOFF2 và bộ nén Brotli riêng của GladOffice, chỉ tải khi Lưu dưới dạng WOFF2. Mọi bảng được lưu không biến đổi nên tệp hợp lệ nhưng lớn hơn tệp do bộ mã hóa Google tạo."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Giải mã WOFF2, hiển thị tên, giấy phép, glyph và trục biến đổi, rồi lưu thành TTF hoặc OTF cho máy tính."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Nén", "Dành cho"],
+    "rows": [
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli và biến đổi đường nét", "Trang web hiện nay"]
+      },
+      {
+        "label": "WOFF",
+        "cells": ["zlib, từng bảng", "Trang web cũ, phương án dự phòng"]
+      },
+      {
+        "label": "TTF hoặc OTF",
+        "cells": ["Không nén", "Cài trên máy tính"]
+      }
+    ]
+  },
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "Phông lấy từ WOFF2 có giống bản gốc không?",
+      "a": "Phông có cùng glyph và bảng. Nếu đường nét đã được biến đổi, các bảng `glyf` và `loca` dựng lại có thể khác bản gốc về byte nhưng vẽ cùng hình dạng."
+    }
+  ]
+}

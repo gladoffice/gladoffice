@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/shell.md, Install: the files the full web app keeps for offline use.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it, afterAll } from 'vitest'
-import { writeOfflinePlan } from '../config/offline-plan'
+import { MODEL_ENTRIES, modelCode, writeOfflinePlan } from '../config/offline-plan'
 
 const tempDirs: string[] = []
 afterAll(() => {
@@ -91,5 +100,215 @@ describe('offline plan', () => {
     expect(
       writeOfflinePlan(bare, { light: [], ocr: 'pdf/tessdata/f00d/', cutout: '', ort: '' }).files,
     ).toEqual([{ path: 'pdf/tessdata/f00d/eng.traineddata.gz', bytes: 500 }])
+  })
+
+  it('the full web app keeps the upscale model', () => {
+    // docs/spec/image-editor.md, Smart Upscale & Enhance: beside Remove Background's model,
+    // never the AI fill's (14 MB, on first use only)
+    const out = tempDir('gladoffice-offline-plan-')
+    const models = {
+      'u2netp_fp16.onnx': [60],
+      'realesr-general-x4v3_fp16.onnx': [70],
+      'migan_pipeline_fp16.onnx': [140],
+    }
+    for (const [name, [bytes]] of Object.entries(models)) file(out, `cutout/c0ffee/${name}`, bytes!)
+    writeFileSync(join(out, 'cutout/c0ffee/files.json'), JSON.stringify(models))
+    file(out, 'ort/beef/ort.wasm.min.mjs', 7)
+    file(out, 'ort/beef/ort-wasm-simd-threaded.wasm', 20)
+    file(out, 'ort/beef/ort-wasm-simd-threaded.mjs', 3)
+    writeFileSync(
+      join(out, 'ort/beef/files.json'),
+      JSON.stringify({
+        'ort.wasm.min.mjs': [7],
+        'ort-wasm-simd-threaded.wasm': [20],
+        'ort-wasm-simd-threaded.mjs': [3],
+      }),
+    )
+    const paths = writeOfflinePlan(out, {
+      light: [],
+      ocr: '',
+      cutout: 'cutout/c0ffee/',
+      ort: 'ort/beef/',
+    }).files.map((f) => f.path)
+    expect(paths).toContain('cutout/c0ffee/u2netp_fp16.onnx')
+    expect(paths).toContain('cutout/c0ffee/realesr-general-x4v3_fp16.onnx')
+    expect(paths).not.toContain('cutout/c0ffee/migan_pipeline_fp16.onnx')
+  })
+
+  it("the full web app keeps the models' code: Smart Upscale & Enhance runs offline on first use", () => {
+    // the build's chunks: the upscale chunk and the cut-out client (with the worker it names)
+    // hold the models' code; the editor's and the shared runtime's are in every editor's list
+    const chunk = (fileName: string, modules: string[], imports: string[] = [], code = '') => ({
+      type: 'chunk' as const,
+      fileName,
+      modules: Object.fromEntries(modules.map((id) => [id, {}])),
+      imports,
+      code,
+    })
+    const bundle = {
+      'assets/ImageEditor.js': chunk('assets/ImageEditor.js', [
+        '/repo/packages/image-editor/src/ImageEditor.svelte',
+      ]),
+      'assets/svelte.js': chunk('assets/svelte.js', ['/repo/node_modules/svelte/index.js']),
+      'assets/upscale.js': chunk(
+        'assets/upscale.js',
+        [
+          '/repo/packages/image-editor/src/size/upscale-command.ts',
+          '/repo/packages/cutout/src/upscale-client.ts',
+        ],
+        ['assets/cutout-client.js', 'assets/svelte.js'],
+      ),
+      'assets/cutout-client.js': chunk(
+        'assets/cutout-client.js',
+        ['/repo/packages/cutout/src/channel.ts'],
+        [],
+        'new URL("worker-abc.js", import.meta.url)',
+      ),
+      'assets/worker-abc.js': { type: 'asset' as const, fileName: 'assets/worker-abc.js' },
+      'assets/other-worker.js': { type: 'asset' as const, fileName: 'assets/other-worker.js' },
+    }
+    expect(modelCode(bundle as never)).toEqual([
+      'assets/cutout-client.js',
+      'assets/svelte.js',
+      'assets/upscale.js',
+      'assets/worker-abc.js',
+    ])
+    // the plan adds what the light copy does not hold already
+    const out = tempDir('gladoffice-offline-plan-')
+    for (const path of [
+      'assets/svelte.js',
+      'assets/upscale.js',
+      'assets/cutout-client.js',
+      'assets/worker-abc.js',
+    ])
+      file(out, path, 10)
+    const paths = writeOfflinePlan(out, {
+      light: ['assets/svelte.js'],
+      ocr: '',
+      // a build with the models (their files are the test above's)
+      cutout: 'cutout/c0ffee/',
+      ort: '',
+      code: modelCode(bundle as never),
+    }).files.map((f) => f.path)
+    expect(paths).toEqual(['assets/cutout-client.js', 'assets/upscale.js', 'assets/worker-abc.js'])
+  })
+
+  it('the full web app keeps the Image menu and the Crop flyout that reach Smart Upscale & Enhance', () => {
+    // each control loads on use, in its own chunk: both are kept with the command they run
+    const chunk = (fileName: string, modules: string[], imports: string[] = []) => ({
+      type: 'chunk' as const,
+      fileName,
+      modules: Object.fromEntries(modules.map((id) => [id, {}])),
+      imports,
+      code: '',
+    })
+    const bundle = {
+      'assets/ImageEditor.js': chunk('assets/ImageEditor.js', [
+        '/repo/packages/image-editor/src/ImageEditor.svelte',
+      ]),
+      'assets/menu-rows.js': chunk('assets/menu-rows.js', [
+        '/repo/packages/image-editor/src/editor/menu-rows.ts',
+      ]),
+      'assets/PopupMenus.js': chunk('assets/PopupMenus.js', [
+        '/repo/packages/image-editor/src/editor/PopupMenus.svelte',
+      ]),
+      'assets/upscale-command.js': chunk('assets/upscale-command.js', [
+        '/repo/packages/image-editor/src/size/upscale-command.ts',
+      ]),
+    }
+    expect(modelCode(bundle as never)).toEqual([
+      'assets/PopupMenus.js',
+      'assets/menu-rows.js',
+      'assets/upscale-command.js',
+    ])
+  })
+
+  it('every module that imports Smart Upscale & Enhance is one of the entries the plan keeps', () => {
+    const root = fileURLToPath(new URL('../../../', import.meta.url))
+    const reaches = /upscale-command'|@gladoffice\/cutout\/upscale/
+    const found: string[] = []
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, entry.name)
+        if (entry.isDirectory()) {
+          if (entry.name !== 'node_modules' && entry.name !== 'tests' && entry.name !== 'dist')
+            walk(path)
+        } else if (/\.(ts|svelte)$/.test(entry.name) && !/\.test\.ts$/.test(entry.name))
+          if (reaches.test(readFileSync(path, 'utf8')))
+            found.push('/' + relative(root, path).replaceAll('\\', '/'))
+      }
+    }
+    // every workspace's own source
+    for (const dir of ['packages', 'apps'])
+      for (const name of readdirSync(join(root, dir))) {
+        const src = join(root, dir, name, 'src')
+        if (existsSync(src)) walk(src)
+      }
+    // the command itself and the cut-out package are entries too
+    const missing = found.filter((path) => !MODEL_ENTRIES.some((start) => path.includes(start)))
+    expect(found.length).toBeGreaterThanOrEqual(4)
+    expect(missing).toEqual([])
+  })
+
+  it('every package module the way to Smart Upscale & Enhance loads on use is kept too', () => {
+    // the Crop flyout opens through its press gesture (`@gladoffice/ui/press-menu`), loaded
+    // apart from the editor: each package a module on the way imports on use is an entry
+    const root = fileURLToPath(new URL('../../../', import.meta.url))
+    const route = [
+      'packages/image-editor/src/editor/popups.ts',
+      'packages/image-editor/src/editor/HeadMenus.svelte',
+      ...MODEL_ENTRIES.filter((path) => /\.(ts|svelte)$/.test(path)).map((path) => path.slice(1)),
+    ]
+    const resolve = (specifier: string) => {
+      const [, scope, name, sub] = /^(@gladoffice)\/([^/]+)(?:\/(.+))?$/.exec(specifier)!
+      void scope
+      const manifest = JSON.parse(
+        readFileSync(join(root, 'packages', name!, 'package.json'), 'utf8'),
+      ) as { exports: Record<string, string> }
+      const target = manifest.exports[sub ? `./${sub}` : '.']!
+      return `/packages/${name}/${target.replace(/^\.\//, '')}`
+    }
+    const onUse = route.flatMap((file) =>
+      [...readFileSync(join(root, file), 'utf8').matchAll(/import\('(@gladoffice\/[^']+)'\)/g)].map(
+        (m) => resolve(m[1]!),
+      ),
+    )
+    expect(onUse).toContain('/packages/ui/src/press-menu.ts')
+    const missing = onUse.filter((path) => !MODEL_ENTRIES.some((start) => path.includes(start)))
+    expect(missing).toEqual([])
+  })
+
+  it('a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept', () => {
+    // the decode (and its large-picture drawing) loads modules on use; those a PNG or a JPEG
+    // reaches are entries, those of other formats only are named here with their format
+    const root = fileURLToPath(new URL('../../../', import.meta.url))
+    const codec = readFileSync(join(root, 'packages/image-editor/src/codec.ts'), 'utf8')
+    const body = (name: string) => {
+      const start = codec.indexOf(`function ${name}(`)
+      return codec.slice(start, codec.indexOf('\n}\n', start))
+    }
+    const otherFormats = new Set([
+      'formats/tga', // TGA
+      'formats/pdf-page', // a PDF page
+      'formats/raw-preview', // camera RAW
+      'formats/heic', // HEIC
+      'size/fit-editor', // TGA
+      'animation/frames', // GIF
+      'formats/orient', // a HEIC or a camera RAW turned upright
+    ])
+    const used = [...(body('decode') + body('drawn')).matchAll(/import\('\.\/([^']+)'\)/g)].map(
+      (m) => m[1]!,
+    )
+    expect(used).toContain('formats/sniff')
+    const missing = [...new Set(used)].filter(
+      (path) =>
+        !otherFormats.has(path) &&
+        !MODEL_ENTRIES.some((start) => start === `/packages/image-editor/src/${path}.ts`),
+    )
+    expect(missing).toEqual([])
+  })
+
+  it("the agent's surface, which opens a picture for the AI, is kept too", () => {
+    expect(MODEL_ENTRIES).toContain('/packages/image-editor/src/agent/open.ts')
   })
 })

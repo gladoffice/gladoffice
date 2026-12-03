@@ -136,5 +136,4 @@ export default {
   'ribbon.chart-format-pane': 'formato grafico, opzioni grafico, riquadro formattazione grafico',
   'ribbon.menu:appAddChartElement':
     'aggiungi elemento grafico, titolo del grafico, legenda, titolo asse, etichette dati',
-  'ribbon.ai:toggle': 'assistente IA, chat IA, assistente di scrittura',
 }

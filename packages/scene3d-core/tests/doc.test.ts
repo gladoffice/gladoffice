@@ -479,7 +479,10 @@ describe('the scene document', () => {
 
   test("opens a newer major as the file's own geometry", async () => {
     const glb = await glbWithSceneExtras({ format: 'glad-scene3d', schema: 2 })
-    const doc = await SceneDoc.open(glb, 'future.glb', { buildRecipe })
+    // the editor keeps such a scene read-only: it never writes over the newer extras
+    const onNewer = vi.fn()
+    const doc = await SceneDoc.open(glb, 'future.glb', { buildRecipe, onNewer })
+    expect(onNewer).toHaveBeenCalledWith({ format: 'glad-scene3d', fileSchema: 2, appSchema: 1 })
     expect(doc.scene).toEqual(newDoc().scene)
     const node = doc.describe()[0]!
     expect(node.kind).toBe('model')

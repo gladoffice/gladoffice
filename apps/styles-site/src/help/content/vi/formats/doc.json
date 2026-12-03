@@ -1,0 +1,91 @@
+{
+  "title": "Tệp DOC: mở tài liệu Word 97-2003 trực tuyến | GladOffice",
+  "description": "DOC là định dạng nhị phân của Word 97 đến 2003. Mở, sửa, lưu .doc trong trình duyệt hoặc chuyển sang DOCX hay PDF. Miễn phí, không tải lên.",
+  "h1": "DOC",
+  "name": "Tài liệu Word 97-2003",
+  "lead": "DOC là định dạng nhị phân Microsoft Word dùng trước Office 2007. Tài liệu, biểu mẫu và kho lưu trữ cũ vẫn có định dạng này.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.doc`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/msword`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Các luồng nhị phân trong tệp ghép OLE"
+    },
+    {
+      "label": "Đặc tả",
+      "value": "Microsoft Open Specifications [MS-DOC]"
+    },
+    {
+      "label": "Được thay bằng",
+      "value": "[DOCX](formats/docx), trong Office 2007"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp DOC là gì",
+      "paragraphs": [
+        "DOC lưu văn bản và định dạng dưới dạng bản ghi nhị phân, không phải văn bản đọc được hay XML. Các bản ghi nằm trong luồng của tệp ghép OLE, cùng vỏ chứa mà Excel và PowerPoint cũ dùng.",
+        "Word 97 đến Word 2003 mặc định lưu tài liệu dạng DOC. Word hiện nay vẫn mở và lưu dưới tên Tài liệu Word 97-2003."
+      ]
+    },
+    {
+      "h2": "GladOffice mở DOC thế nào",
+      "paragraphs": [
+        "Ứng dụng Tài liệu sửa tệp Word dưới dạng DOCX. DOC đi qua bộ chuyển đổi tài liệu LibreOffice xây dựng cho WebAssembly, chạy trong trình duyệt. Nó chuyển DOC sang DOCX khi mở và trở lại DOC khi lưu, nên Lưu giữ định dạng `.doc`.",
+        "Bộ chuyển đổi khoảng 35 MB. Được tải từ trang GladOffice khi bạn mở hoặc lưu loại tệp này lần đầu, hiển thị tiến độ và giữ lại để dùng ngoại tuyến. Bản cài ngoại tuyến đầy đủ có kèm theo."
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "Một số định dạng có thể đổi khi chuyển; bộ chuyển đổi chưa liệt kê những gì không giữ được."
+        },
+        {
+          "text": "Macro trong DOC không được chạy."
+        },
+        {
+          "text": "Không có bộ chuyển đổi thì không mở được DOC, chẳng hạn bản cài nhẹ đang ngoại tuyến trước lần dùng đầu."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Mở DOC qua bộ chuyển đổi, chỉnh sửa, lưu thành DOC, DOCX, ODT hoặc RTF, xuất PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Loại tệp", "Mở trong GladOffice", "Phù hợp nhất cho"],
+    "rows": [
+      {
+        "label": "DOC",
+        "cells": ["Nhị phân", "Qua bộ chuyển đổi", "Tài liệu và phiên bản Word cũ"]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ZIP chứa XML", "Trực tiếp", "Tài liệu hiện nay"]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Văn bản thuần với từ điều khiển",
+          "Qua bộ chuyển đổi",
+          "Trao đổi đơn giản giữa các chương trình"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
+}

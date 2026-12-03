@@ -69,8 +69,11 @@ function dialog(lang = 'en', doc = new PictureDoc(40, 30, solid(40, 30, [255, 25
     get busy() {
       return state.busy
     },
-    set busy(value: boolean) {
-      state.busy = value
+    hold() {
+      state.busy = true
+    },
+    release() {
+      state.busy = false
     },
     cancellable: () => new AbortController().signal,
     notice: (message: string) => (state.notice = message),

@@ -1,0 +1,15 @@
+{
+  "7b604664af903420": "# Nhật ký thay đổi định dạng",
+  "a8323ce4172c165d": "Những gì từng phiên bản định dạng tệp riêng của GladOffice đã bổ sung, mới nhất trước. Phiên bản phụ chỉ thêm nội dung mà trình đọc cũ cùng phiên bản chính có thể bỏ qua. Phiên bản chính mới là định dạng mà trình đọc cũ từ chối ([README.md](README.md), mục Phiên bản và phần mở rộng). Từng mục ghi phiên bản dưới dạng `<schema>.<minor>`, tương ứng với các số trong `schema` và `minor` của tệp. Mục mới nhất của mỗi định dạng là phiên bản GladOffice đọc và ghi.",
+  "43a847047b9d36ff": "## .glad",
+  "04750ea67e96faba": "### 6.0",
+  "731439469dfed13a": "Phiên bản phát hành đầu tiên (Alpha): gói, dạng thư mục, trang, phần tử, hoạt ảnh và thời gian, nội dung đa phương tiện và đối tượng `extensions`, theo mô tả tại [glad.md](glad.md). Lược đồ trước đó chưa từng được phát hành và không trình đọc nào chuyển đổi chúng.",
+  "a3a6c693b149ccc3": "## .gladdoc",
+  "3d23aed13bbfc164": "### 1.0",
+  "07d7c8cd9cd39a54": "Phiên bản phát hành đầu tiên (Alpha): `document.json`, văn bản `.gdt`, mã định danh và ký hiệu, không gian tên và các phép chuẩn hóa theo đặc tả, như mô tả tại [gladdoc.md](gladdoc.md).",
+  "2b457c0ed5f3b71f": "## .gladsheet",
+  "0b8846d83150c3a3": "Phiên bản phát hành đầu tiên (Alpha): `workbook.json`, các tệp trang tính `.gst`, kiểu, tên đã định nghĩa, dấu bố trí và các phép chuẩn hóa theo đặc tả, như mô tả tại [gladsheet.md](gladsheet.md).",
+  "33787e416f2edc18": "## .gladmusic",
+  "8fae139a731ec176": "### 2.0",
+  "dd3bf7bd45bce657": "Phiên bản phát hành đầu tiên (Alpha): lớp bao, rãnh, đoạn nhạc, ô nhịp và các chuỗi ô nhịp, sự kiện, mẫu đệm, như mô tả tại [gladmusic.md](gladmusic.md). Lược đồ 1, bản thử nghiệm có trước 2.0, chưa từng được phát hành và GladOffice không đọc lược đồ này."
+}

@@ -1,0 +1,90 @@
+{
+  "title": "MSG-Datei: Outlook-Nachrichten verstehen und öffnen | GladOffice",
+  "description": "MSG ist eine von Microsoft Outlook gespeicherte E-Mail. Öffnen Sie MSG gratis im Browser ohne Outlook, speichern Sie Anhänge und wandeln Sie in EML oder PDF um.",
+  "h1": "MSG",
+  "name": "Outlook-Element",
+  "lead": "Eine MSG-Datei ist eine E-Mail oder ein anderes Outlook-Element, das Microsoft Outlook in seinem eigenen Binärformat speichert. Sie entsteht, wenn Sie eine Nachricht aus Outlook auf den Desktop ziehen.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.msg`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/vnd.ms-outlook`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Eine Verbunddatei (der Container alter Office-Dateien) mit Datenströmen aus MAPI-Eigenschaften"
+    },
+    {
+      "label": "Spezifikation",
+      "value": "[MS-OXMSG], Outlook Item (.msg) File Format"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine MSG-Datei ist",
+      "paragraphs": [
+        "Outlook speichert eine Nachricht als Eigenschaftssatz: Betreff, Absender, Empfänger, Nachrichtentexte und Anhänge. MSG bewahrt diese Eigenschaften in einer Verbunddatei, demselben Container wie bei `.doc` und `.xls`.",
+        "Anders als [EML](formats/eml) ist MSG kein Internetstandard. Außerhalb von Outlook öffnen nur wenige E-Mail-Programme es, weshalb MSG oft in EML oder PDF umgewandelt werden muss."
+      ]
+    },
+    {
+      "h2": "Was enthalten ist",
+      "list": [
+        {
+          "text": "Betreff, Absender, An- und Cc-Empfänger sowie Sendezeit als MAPI-Eigenschaften."
+        },
+        {
+          "text": "Nachrichtentext als reiner Text, HTML oder komprimiertes RTF; Outlook speichert oft mehr als eine Form."
+        },
+        {
+          "text": "Anhänge, jeweils in einem eigenen Speicherbereich. Eine angehängte E-Mail ist eine darin verschachtelte vollständige Nachricht."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "email",
+      "text": "Zeigt Kopfzeilen, Nachrichtentext und Anhänge ohne Outlook und speichert die Nachricht als EML mit Anhängen oder als PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Standard", "Als Text lesbar", "Öffnet in"],
+    "rows": [
+      {
+        "label": "MSG",
+        "cells": ["Microsoft-Format", "Nein, binär", "Outlook, der GladOffice-App E-Mail"]
+      },
+      {
+        "label": "EML",
+        "cells": ["Internetstandard", "Ja", "Den meisten E-Mail-Programmen"]
+      },
+      {
+        "label": "PST",
+        "cells": ["Microsoft-Format", "Nein, binär", "Outlook (ein ganzes Postfach)"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Warum zeigt meine MSG keinen Nachrichtentext?",
+      "a": "Manche Nachrichten speichern ihren Text nur als komprimiertes RTF, das die App E-Mail nicht liest. Die meisten enthalten zusätzlich reinen Text oder HTML; dieser Inhalt wird angezeigt."
+    },
+    {
+      "q": "Kann ich ein PST-Postfach öffnen?",
+      "a": "Nein. Die App E-Mail öffnet einzelne Nachrichten: `.msg`- und `.eml`-Dateien."
+    },
+    {
+      "q": "Was passiert mit einer an eine MSG angehängten E-Mail?",
+      "a": "Die App E-Mail wandelt sie in einen `.eml`-Anhang um, den Sie in einem neuen Tab öffnen oder speichern können."
+    }
+  ],
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
+}

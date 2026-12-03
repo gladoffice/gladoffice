@@ -78,3 +78,25 @@ export interface PageCamera {
   /** which way the camera travels; default: chosen from the document's seed */
   direction?: 'right' | 'left' | 'up' | 'down'
 }
+
+/**
+ * One interaction state of a web export's buttons, cards and pictures (`DocDesign.states`;
+ * docs/spec/stylepick.md 5.8.8, Interaction states).
+ */
+export interface StateLook {
+  /** the share of white or black a button's fill takes, 0–0.4 */
+  tint: number
+  /** px a card or picture rises (negative: sinks; a negative press lift sinks buttons too) */
+  lift: number
+  /** px blur of the soft shadow a lifted card or picture casts; 0 none */
+  shadow: number
+  /** ms */
+  duration: number
+  /** a CSS timing function: a keyword, `cubic-bezier()` or `steps()` */
+  easing: string
+}
+/** hover and press; absent from a document: the export's defaults */
+export interface InteractionStates {
+  hover: StateLook
+  press: StateLook
+}

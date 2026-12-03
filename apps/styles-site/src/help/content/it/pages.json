@@ -1,0 +1,171 @@
+{
+  "hub": {
+    "title": "Guida di GladOffice: app, formati di file e conversioni | GladOffice",
+    "description": "Cosa fa ogni app GladOffice, cosa sono i formati più comuni, come aprirli e convertirli nel browser, senza caricare file.",
+    "h1": "App, formati di file e conversioni",
+    "lead": "Cosa fa ogni app GladOffice, quali file apre e salva, cos'è un formato di file e come convertirlo in un altro.",
+    "sections": [
+      {
+        "h2": "Lavorare con app diverse",
+        "list": [
+          {
+            "text": "Apri un file con Ctrl+O (⌘O su Mac) o trascinalo in un punto qualsiasi della finestra. Si apre in una scheda separata nell’app corrispondente all’estensione. Se nascondi il titolo della Home, puoi fare lo stesso con il pulsante **+** dopo le schede."
+          },
+          {
+            "text": "Ctrl+K (⌘K) apre **Comandi**. Da lì puoi creare un documento di qualsiasi tipo, avviare una conversione in blocco, aprire e salvare file, cambiare scheda, tema e lingua. Nelle app Documento e Foglio di calcolo, Ctrl+K inserisce un link; in Design apre i comandi specifici di Design."
+          },
+          {
+            "text": "Nel menu File di ogni editor trovi **Cronologia versioni…**. A ogni salvataggio viene conservata una copia del documento in questo browser o nell’app desktop: fino a 20 salvataggi per documento e 200 MiB complessivi. Scegli una versione e premi **Anteprima** per aprirla in una nuova scheda accanto al documento, oppure **Ripristina** per riaprire la scheda con quella versione senza salvarla: nulla cambia finché non salvi. Nelle app [Documento](apps/doc) e [PDF](apps/pdf), **Confronta con la versione corrente** mostra cosa è cambiato da quel salvataggio."
+          },
+          {
+            "text": "Gli editor che elencano le scorciatoie (Documento, Foglio di calcolo, Presentazione, PDF, Design, Sito web e app, Video, Immagine, Vettoriale SVG e Musica e spartiti) hanno un pulsante **Scorciatoie da tastiera** nella barra inferiore, prima dei comandi dello zoom. Se esiste un tasto per aprire l’elenco, è indicato nel suggerimento: `?` o, nell’app Documento, Ctrl+/ (⌘/)."
+          },
+          {
+            "text": "Le scorciatoie dello zoom sono uguali nell’app PDF e negli editor con area di lavoro (Presentazione, Design, Sito web e app, Video, Immagine, Vettoriale SVG, Musica e spartiti): Ctrl+= ingrandisce, Ctrl+− riduce, Ctrl+0 adatta l’intera pagina o area di lavoro, Ctrl+Alt+0 adatta alla larghezza e Ctrl+Alt+1 mostra al 100%. Puoi agire anche con Ctrl+rotellina o avvicinando o allontanando due dita sul trackpad. Su Mac usa ⌘ al posto di Ctrl."
+          },
+          {
+            "text": "In Design, Sito web e app, Presentazione, Video, Immagine e SVG vettoriale, quando la pagina non è interamente visibile compaiono le barre di scorrimento sull’area di lavoro. Trascina il cursore di una barra per spostare la vista o fai clic accanto al cursore per scorrere di circa una schermata."
+          },
+          {
+            "text": "**Converti in blocco**, l’ultima scheda della Home, converte più file in una sola volta. Puoi scegliere lo stesso formato per tutti o un formato per ogni tipo."
+          },
+          {
+            "text": "Nella Home, sotto **Altri visualizzatori**, trovi i dieci visualizzatori e **Esadecimale**, che mostra qualsiasi file come sequenza di byte, a prescindere dal formato (**Apri un file in esadecimale**)."
+          },
+          {
+            "text": "La raccolta dei modelli mostra per primi quelli che probabilmente serviranno a più persone. I modelli per una ricorrenza salgono nell’elenco quando si avvicina la data: sei settimane prima per le ricorrenze principali, come Natale, il Capodanno cinese, il Black Friday o Diwali; due settimane prima per la maggior parte delle altre; una settimana prima per le giornate internazionali o di sensibilizzazione. Le ricorrenze osservate solo in alcune regioni salgono meno nelle altre, in base alla lingua del browser. L’ordine viene calcolato nel browser, senza inviare alcun dato."
+          },
+          {
+            "text": "Se non cerchi niente, le raccolte di immagini, risorse SVG ed effetti sonori mostrano tutti gli elementi, una categoria dopo l’altra. In ogni categoria vengono prima quelli usati nel maggior numero di modelli, poi quelli più recenti. Se effettui una ricerca, i risultati più pertinenti vengono per primi."
+          },
+          {
+            "text": "Puoi nascondere o spostare le schede e le sezioni della Home. Trovi gli elementi nascosti nel menu **Nascosti**; per tornare alla disposizione iniziale scegli Impostazioni › **Ripristina la disposizione predefinita della Home**."
+          },
+          {
+            "text": "Le modifiche in **Impostazioni**, l’ingranaggio nella barra superiore, si applicano subito. **Il tuo nome** indica il nome usato nelle annotazioni PDF e nei commenti in Design e Presentazione. In **Movimento** puoi seguire il sistema o scegliere tra completo, ridotto e disattivato. Puoi anche scegliere se mostrare il titolo della Home e le descrizioni delle schede e, nel browser, se aprire i link in una nuova scheda con il tasto centrale."
+          },
+          {
+            "text": "In Impostazioni › **Backup**, **Esporta impostazioni** salva in un file le tue scelte, la disposizione della Home, il tema, la lingua e le preferenze di ogni editor. **Importa impostazioni…** le ripristina qui o su un altro dispositivo. Le chiavi dei fornitori di IA non vengono mai esportate. Nel browser puoi includere anche i documenti che vi sono salvati."
+          },
+          {
+            "text": "Il menu **Informazioni** nella barra superiore contiene i collegamenti alle pagine Stili, Guida, Licenze, Privacy e Informazioni. Ogni pagina si apre in una nuova scheda, lasciando aperti i tuoi file."
+          },
+          {
+            "text": "**Download e spazio di archiviazione** confronta l’app desktop con le installazioni completa e leggera dell’app web. Mostra lo spazio occupato dai file offline di GladOffice e offre **Cancella i download offline**. Nell’app desktop il pulsante apre **Aggiornamenti e spazio di archiviazione**."
+          },
+          {
+            "text": "Se lo schermo è largo 650 px o meno, i pulsanti della barra superiore si raccolgono nel pulsante **Menu**."
+          }
+        ]
+      },
+      {
+        "h2": "Usare la tastiera",
+        "list": [
+          {
+            "text": "Il primo elemento raggiungibile con Tab nella pagina è **Vai all’editor** (nella pagina iniziale, **Vai al contenuto**). È visibile solo quando ha lo stato attivo e consente di saltare la barra superiore per passare al pulsante **File** dell’editor aperto."
+          },
+          {
+            "text": "Da qualsiasi punto dell’editor aperto, F6 sposta lo stato attivo sulla sua scheda nella barra superiore; dalla barra superiore lo riporta sul pulsante **File** dell’editor. Se il browser riserva F6 a sé, premi Ctrl+F6. Usa questa scorciatoia dove Tab ha un’altra funzione: inserisce una tabulazione in una pagina di Documento, passa alla cella successiva in un foglio di calcolo e aumenta il rientro nell’editor di codice."
+          },
+          {
+            "text": "Con Tab e Shift+Tab raggiungi tutti i controlli nell’ordine di lettura: la barra superiore, la riga File dell’editor, la barra degli strumenti o la barra multifunzione, i pannelli, il documento e la barra di stato. Dal pulsante **File**, Shift+Tab torna alla barra superiore. I pulsanti che appaiono al passaggio del puntatore, come Duplica, Nascondi ed Elimina sulla miniatura di una diapositiva, compaiono anche quando uno di essi riceve lo stato attivo. Nella barra superiore, Delete chiude la scheda con lo stato attivo."
+          },
+          {
+            "text": "Escape chiude il menu, il riquadro a comparsa o la finestra di dialogo aperti, partendo da quello più interno, e riporta lo stato attivo sul controllo che lo aveva aperto."
+          },
+          {
+            "text": "Le schede della barra multifunzione nelle app [Documento](apps/doc) e [PDF](apps/pdf), quelle del pannello di ispezione di [Grafica vettoriale SVG](apps/svg) e quelle dei pannelli di [Musica e spartiti](apps/music) costituiscono, in ciascun gruppo, una sola tappa per Tab. I tasti freccia Left e Right consentono di passare da una scheda all’altra (il senso si inverte nelle lingue scritte da destra a sinistra). Home ed End portano alla prima e all’ultima scheda; Enter o Space apre quella selezionata."
+          },
+          {
+            "text": "Puoi usare la tastiera anche per le righe che normalmente selezioni con un clic: il nome di un livello in Grafica vettoriale SVG oppure il titolo di un segnalibro o un commento nell’app PDF. Enter o Space seleziona l’elemento (un segnalibro porta alla sua pagina); F2 permette di rinominarlo o modificarlo, come con un doppio clic."
+          }
+        ]
+      },
+      {
+        "h2": "Usare l’AI con il proprio agente di programmazione",
+        "paragraphs": [
+          "In **Impostazioni AI**, il provider **Agente locale (ACP)** collega il pannello AI a un agente di programmazione che hai installato sul computer e a cui hai effettuato l’accesso. L’utilizzo viene addebitato all’abbonamento dell’agente anziché a una chiave API. GladOffice avvia l’agente solo quando premi Invia. L’agente modifica il documento aperto tramite il server MCP di GladOffice. Puoi annullare ogni modifica e rispondere alle richieste di autorizzazione direttamente nel pannello."
+        ],
+        "list": [
+          {
+            "text": "Gli agenti locali restano disattivati finché non li abiliti dalle impostazioni, che una pagina web non può modificare. Sul web, apri le impostazioni dell’estensione GladOffice per il browser (nelle impostazioni AI trovi il pulsante **Apri le impostazioni dell’estensione**) e attiva **Consenti a GladOffice di usare gli agenti AI locali**. Nell’app desktop lo stesso interruttore si trova nelle impostazioni AI, sotto **Agenti locali su questo computer**. Poi seleziona gli agenti che GladOffice può avviare."
+          },
+          {
+            "text": "Quando li attivi compare un avviso da confermare con **Ho capito**. Devi fidarti di gladoffice.com: il codice del sito può avviare gli agenti che selezioni e rispondere alle loro richieste di autorizzazione. Le condizioni del fornitore dell’agente devono consentire l’uso dell’abbonamento da parte di un’app di terzi. Alcuni fornitori non lo permettono; qui non puoi usare gli abbonamenti Claude."
+          },
+          {
+            "text": "L’elenco comprende Codex (tramite il suo adattatore ACP, `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode e Kimi Code. In **Agente personalizzato** puoi inserire la riga di comando di qualsiasi altro agente compatibile con ACP. Se un agente non viene trovato, le Impostazioni AI mostrano il comando di installazione e quello di accesso, ciascuno con il pulsante **Copia**."
+          },
+          {
+            "text": "Sul web, un agente locale richiede l’estensione GladOffice per il browser e il connettore; per l’app desktop serve il connettore. Nelle Impostazioni AI trovi il comando per configurarlo: `npx gladoffice setup`. L’app mobile non supporta gli agenti locali."
+          },
+          {
+            "text": "Controlla ortografia e Traduci diapositiva, nella barra degli strumenti della diapositiva, contattano direttamente un provider. Per questo non sono visibili quando il provider è un agente locale."
+          }
+        ]
+      },
+      {
+        "h2": "Copia il prompt nel tuo strumento AI",
+        "paragraphs": [
+          "Alcuni abbonamenti AI non consentono l’accesso da altre app, ma puoi comunque incollare un prompt manualmente. In **Impostazioni AI** scegli come fornitore **Copia il prompt per il mio strumento AI (collegato a GladOffice tramite MCP)**. GladOffice non invia richieste all’AI e non avvia agenti. Ogni azione AI, incluso Invia nel pannello AI, copia un prompt da incollare nel tuo strumento AI, che legge e modifica il documento aperto tramite il server MCP di GladOffice."
+        ],
+        "list": [
+          {
+            "text": "Il prompt indica la scheda aperta e, se hai selezionato qualcosa, la selezione. Specifica quali strumenti di GladOffice usare e termina con la tua richiesta. Non contiene mai il testo del documento: lo strumento AI lo legge direttamente. Ogni intervento dello strumento è una modifica nella scheda aperta e puoi annullarlo con Annulla."
+          },
+          {
+            "text": "Una finestra mostra il prompt. Puoi modificarlo e copiarlo di nuovo con **Copia di nuovo**. La finestra si chiude dopo 5 secondi, a meno che non ci porti sopra il puntatore o non inizi a scriverci. Se la copia non riesce, la finestra lo segnala e resta aperta."
+          },
+          {
+            "text": "Il tuo strumento AI richiede il connettore GladOffice, che puoi configurare con `npx gladoffice setup`. La scheda di GladOffice deve restare aperta. Se lo strumento non la raggiunge, il prompt gli chiede di spiegarti come collegarti. Con questo fornitore, come con un agente locale, i comandi Controlla ortografia, Traduci diapositiva e Genera codice semantico sono nascosti. Questo fornitore non è disponibile nell’app mobile."
+          }
+        ]
+      },
+      {
+        "h2": "Modelli di IA integrati",
+        "paragraphs": [
+          "Alcuni strumenti eseguono un modello di IA sul tuo dispositivo. Nel browser ogni modello viene scaricato una sola volta dal sito di GladOffice al primo utilizzo dello strumento e da quel momento funziona anche offline. Nell’app desktop i modelli sono già inclusi. Non serve un fornitore di IA: sono funzioni separate dall’assistente IA."
+        ],
+        "list": [
+          {
+            "text": "**Rimuovi sfondo** scontorna il soggetto di un’immagine nell’[app Immagine](apps/image) e nelle app Documento, Foglio di calcolo, Presentazione, Design e PDF."
+          },
+          {
+            "text": "L’opzione **IA** di Riempimento in base al contenuto e del pennello correttivo al volo nell’[app Immagine](apps/image) rimuove un oggetto o un’imperfezione."
+          },
+          {
+            "text": "Il riconoscimento del testo (OCR) trova il testo in una scansione: usa **Riconosci testo** nell’[app PDF](apps/pdf) o **Riconosci testo (OCR)** nell’[app Immagine](apps/image)."
+          },
+          {
+            "text": "La sintesi vocale legge il tuo testo in cinese e in inglese. Usa **Inserisci parlato…** nell’[app Audio](apps/audio) o **Genera narrazione da testo…** sulla traccia Voce in [Video](apps/movie)."
+          }
+        ]
+      },
+      {
+        "h2": "Come sono scritte queste pagine",
+        "paragraphs": [
+          "Ogni pagina descrive ciò che GladOffice fa oggi. Le funzioni previste sono indicate come **in arrivo**. L'elenco dei file aperti da ogni app proviene dall'app stessa, così le pagine e l'app concordano.",
+          "Puoi leggere come GladOffice gestisce i tuoi file nella [pagina sulla privacy](/privacy)."
+        ]
+      }
+    ]
+  },
+  "apps": {
+    "title": "App GladOffice: documenti, PDF, immagini e musica | GladOffice",
+    "description": "Tutte le app GladOffice: dodici editor per documenti, diapositive, PDF, grafica, disegni, video, codice, musica, immagini e audio, e dieci visualizzatori.",
+    "h1": "App",
+    "lead": "Dodici editor e dieci visualizzatori, tutti nel browser. Apri una pagina per sapere cosa fa un'app, quali file apre e salva e cosa converte."
+  },
+  "formats": {
+    "title": "Formati di file: cosa sono e come aprirli | GladOffice",
+    "description": "Documenti, fogli di calcolo, presentazioni, immagini, audio, video, e-book, archivi e altro: cosa sono i formati e quale app GladOffice li apre.",
+    "h1": "Formati di file",
+    "lead": "Cos'è ogni formato di file, cosa contiene e quale app GladOffice lo apre nel browser."
+  },
+  "convert": {
+    "title": "Converti file gratis nel browser, senza upload | GladOffice",
+    "description": "Converti documenti, PDF, immagini, audio ed e-book sul tuo dispositivo. Ogni pagina spiega i passaggi, cosa viene mantenuto e cosa cambia.",
+    "h1": "Conversioni",
+    "lead": "Ogni pagina di conversione descrive i passaggi nell'app, cosa viene mantenuto e cosa cambia."
+  }
+}

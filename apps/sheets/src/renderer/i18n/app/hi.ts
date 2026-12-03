@@ -761,7 +761,6 @@ export const hi = {
   appFormatPaneDetail: 'अक्ष, अंतराल चौड़ाई, अलगाव',
   appGroupChartActions: 'चार्ट क्रियाएँ',
   appRemoveFromSheet: 'शीट से निकालें',
-  appGroupAiAssistant: 'AI सहायक',
   appGroupTables: 'तालिकाएँ',
   appFromSelection: 'चयन से',
   appEditPivotTable: 'पिवट टेबल संपादित करें',

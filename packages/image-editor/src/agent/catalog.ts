@@ -22,11 +22,14 @@ import {
   type OpEntry,
 } from '@gladoffice/platform/op-catalog'
 import { RETOUCH_OPS } from './retouch'
+import { STROKE_OPS } from './strokes'
+import { LAYER_EXTRA_OPS } from './layer-extras'
 import { LAYER_STYLE_OP } from './layer-style'
+import { COORD, int, LAYER, num, POINT, req } from './fields'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
 type FieldType =
-  | { type: 'number'; min?: number; max?: number; integer?: boolean }
+  | { type: 'number'; min?: number; max?: number; integer?: boolean; values?: readonly number[] }
   | { type: 'boolean' }
   | { type: 'string'; maxLength?: number }
   | { type: 'enum'; values: readonly string[] }
@@ -50,7 +53,7 @@ const GROUPS = [
 export type Group = (typeof GROUPS)[number]
 
 /**
- * What an op needs beyond the picture's pixels: the cut-out model (in the app's browser),
+ * What an op needs beyond the picture's pixels: its model (cut-out or upscale, in the app's browser),
  * a model that reads pictures, the browser's text drawing, or the app's image library.
  */
 export type Need = 'model' | 'vision' | 'browser' | 'library'
@@ -69,37 +72,24 @@ export interface OpDef {
 }
 
 const GROUP_SUMMARY: Record<Group, string> = {
-  adjust: 'every adjustment of the Image menu, on the active layer or as an adjustment layer',
+  adjust: 'apply an adjustment to pixels, add an adjustment layer, or edit its settings',
   filter: 'the Filter menu: blur, sharpen, noise, pixelate',
   size: 'crop, image size, canvas size, flip, rotate',
   select:
-    'the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description',
+    'the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description, lasso and polygon from points, quick selection from seed points',
   layer:
-    'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active, layer style; move and transform its pixels',
-  paint: "fill, gradient, shape, text; they paint the layer's pixels, never its mask",
+    'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active, layer style; move and transform its pixels; layer via copy, delete selected',
+  paint:
+    "fill, gradient, shape, text; brush, eraser and smudge strokes along points; they paint the layer's pixels, never its mask. editText changes a text layer; shapeLayer adds an editable shape layer",
   retouch:
-    'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes',
-  picture: 'remove background, insert a library picture',
+    'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes; content-aware fill of the selection (remove an object)',
+  picture: 'remove background, upscale or enhance, insert a library picture',
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
 }
 
 // ── fields ──────────────────────────────────────────────────────────
 
-const num = (min?: number, max?: number, description?: string, integer = false): Field => ({
-  type: 'number',
-  ...(min !== undefined ? { min } : {}),
-  ...(max !== undefined ? { max } : {}),
-  ...(integer ? { integer } : {}),
-  ...(description ? { description } : {}),
-})
-const int = (min?: number, max?: number, description?: string) => num(min, max, description, true)
-const req = (field: Field): Field => ({ ...field, required: true })
-const LAYER = int(
-  0,
-  undefined,
-  'layer index from image_read (0 is the bottom); default the active layer',
-)
 const MODE: Field = {
   type: 'enum',
   values: ['replace', 'add', 'subtract'],
@@ -110,15 +100,6 @@ const BOX = {
   y: req(num(undefined, undefined, 'top, picture px, any (clipped to the picture)')),
   width: req(num(1, undefined, 'px')),
   height: req(num(1, undefined, 'px')),
-}
-/** a picture coordinate; `where` says its range */
-const COORD = (where = 'any'): Field => num(undefined, undefined, `picture px, ${where}`)
-const POINT: Field = {
-  type: 'array',
-  items: COORD(),
-  minItems: 2,
-  maxItems: 2,
-  description: '[x, y] in picture pixels',
 }
 const FRAME = int(1, undefined, 'frame number from image_read (1 plays first)')
 const FRAMES: Field = {
@@ -166,7 +147,9 @@ const HINTS: Record<string, Partial<Field>> = {
   'hslRanges.saturation': { description: 'percent, 0 unchanged' },
   'hslRanges.lightness': { description: 'percent, 0 unchanged' },
   'photoFilter.density': { description: 'percent of the filter colour' },
-  'temperatureTint.temperature': { description: 'percent toward warm (+) or cool (-), 0 unchanged' },
+  'temperatureTint.temperature': {
+    description: 'percent toward warm (+) or cool (-), 0 unchanged',
+  },
   'temperatureTint.tint': { description: 'percent toward magenta (+) or green (-), 0 unchanged' },
   'channelMixer.red': { description: 'percent of the source red channel' },
   'channelMixer.green': { description: 'percent of the source green channel' },
@@ -297,10 +280,12 @@ function adjustOp(def: AdjustmentDef): OpDef {
       : parts.has(key)
         ? {
             type: 'object',
-            fields: Object.fromEntries(def.parts!.sliders.map((s) => [
+            fields: Object.fromEntries(
+              def.parts!.sliders.map((s) => [
                 s.key,
                 hinted(num(s.min, s.max), `${def.id}.${s.key}`),
-              ])),
+              ]),
+            ),
           }
         : fieldOf(value, `${def.id}.${key}`)
   }
@@ -308,7 +293,7 @@ function adjustOp(def: AdjustmentDef): OpDef {
     op: def.id,
     group: 'adjust',
     name: def.name,
-    note: `${Object.keys(fields).length ? 'values left out keep their defaults; ' : ''}on the active layer inside the selection, or asLayer: an adjustment layer above it`,
+    note: 'adjusts pixels inside the selection; asLayer adds an adjustment layer. Target a layer with this adjustment to update its settings, keeping any omitted values',
     fields: {
       ...fields,
       asLayer: {
@@ -657,7 +642,7 @@ const OTHER: OpDef[] = [
     op: 'shape',
     group: 'paint',
     name: 'shapes',
-    note: "a filled rectangle or ellipse painted on the layer's pixels, never the layer's mask",
+    note: "a filled rectangle or ellipse painted on the layer's pixels, never the layer's mask; shapeLayer makes an editable shape of any kind instead",
     fields: {
       shape: req({ type: 'enum', values: ['rectangle', 'ellipse'] }),
       ...BOX,
@@ -694,10 +679,28 @@ const OTHER: OpDef[] = [
     needs: 'model',
   },
   {
+    op: 'upscale',
+    group: 'picture',
+    // the step is named by a late string ("Smart Upscale", "Smart Enhance"; apply.ts, labelOf)
+    name: 'imageSize',
+    note: 'Smart Upscale & Enhance (also known as AI upscale, AI enhance, upscale, enhance, super resolution, sharpen, HD, 放大, 变清晰, 高清, 超分辨率, 去马赛克): the upscale model (Real-ESRGAN) makes the layer 2 or 4 times larger and sharper, the canvas growing with it and every other layer resized; scale 1 enhances it at the same size (sharper, blocks and JPEG noise cleaned). It does not recover detail that is not in the picture. A result above 4096 px a side is rejected',
+    fields: {
+      scale: {
+        type: 'number',
+        integer: true,
+        values: [1, 2, 4],
+        description: '1 (enhance, keep size), 2 or 4',
+        required: true,
+      },
+      layer: LAYER,
+    },
+    needs: 'model',
+  },
+  {
     op: 'insertPicture',
     group: 'picture',
     name: 'libraryInsert',
-    note: 'a library picture (a name from picture_search) as a new layer, scaled down to fit and centred',
+    note: 'a library picture (a name from picture_search) or, in the app, a picture the user attached (name "attachment:<index>") as a new layer, scaled down to fit and centred',
     fields: { name: req({ type: 'string', maxLength: 255 }) },
     needs: 'library',
   },
@@ -770,6 +773,8 @@ export function imageOps(): OpDef[] {
     ...OTHER,
     LAYER_STYLE_OP,
     ...RETOUCH_OPS,
+    ...STROKE_OPS,
+    ...LAYER_EXTRA_OPS,
   ].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
   return ops
 }
@@ -785,6 +790,7 @@ function fieldSchema(field: Field): JsonSchema {
       out.type = field.integer ? 'integer' : 'number'
       if (field.min !== undefined) out.minimum = field.min
       if (field.max !== undefined) out.maximum = field.max
+      if (field.values) out.enum = [...field.values]
       break
     case 'boolean':
       out.type = 'boolean'
@@ -843,7 +849,7 @@ function opSchema(def: OpDef): JsonSchema {
 }
 
 const NEEDS: Record<Need, string> = {
-  model: 'needs the cut-out model, which runs in the GladOffice app',
+  model: 'needs its model (the cut-out or the upscale model), which runs in the GladOffice app',
   vision: 'needs a model that reads pictures',
   browser: "needs the browser's text drawing (the GladOffice app)",
   library: 'needs the GladOffice image library (the app)',
@@ -895,6 +901,8 @@ function check(field: Field, value: unknown, path: string): string | null {
         (field.max !== undefined && value > field.max)
       )
         return `${path}: ${value} is out of range (${field.min ?? '-∞'} to ${field.max ?? '∞'})`
+      if (field.values && !field.values.includes(value))
+        return `${path}: expected one of ${field.values.join(', ')}`
       return null
     }
     case 'boolean':

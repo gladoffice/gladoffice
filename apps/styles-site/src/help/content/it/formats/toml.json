@@ -1,0 +1,91 @@
+{
+  "title": "File TOML: cos'è e come aprirlo o convertirlo | GladOffice",
+  "description": "TOML è un formato di configurazione con sezioni e righe key = value. Apri .toml nel browser e converti in JSON, YAML o XML. Gratis, senza upload.",
+  "h1": "TOML",
+  "name": "Tom's Obvious, Minimal Language",
+  "lead": "TOML è un formato di configurazione simile a INI ma con tipi precisi: stringhe, numeri, date, elenchi e tabelle.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.toml`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Tom Preston-Werner, 2013"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Testo UTF-8"
+    },
+    {
+      "label": "Standard",
+      "value": "TOML v1.0.0"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file TOML",
+      "paragraphs": [
+        "Un TOML è un elenco di righe `key = value` raggruppate sotto intestazioni di sezione tra parentesi quadre, come `[server]`. Le stringhe hanno virgolette, date e ore sono un tipo proprio e `#` inizia un commento. TOML non ha un valore null.",
+        "I progetti Rust si descrivono in `Cargo.toml`, quelli Python in `pyproject.toml` e Hugo e altri strumenti conservano impostazioni in TOML. Alcuni Markdown iniziano con metadati TOML tra righe `+++`."
+      ]
+    },
+    {
+      "h2": "Cosa fa Codice e testo con TOML",
+      "list": [
+        {
+          "text": "Apre e modifica il file come testo semplice, senza colori della sintassi."
+        },
+        {
+          "text": "File › Salva con nome… lo converte in JSON, YAML o XML. L'analizzatore TOML si carica solo alla conversione; un file non interpretabile non viene scritto e la riga di stato mostra il messaggio."
+        },
+        {
+          "text": "JSON e YAML possono essere salvati in TOML se contengono un oggetto al livello superiore. I valori null vengono omessi perché TOML non li può memorizzare."
+        },
+        {
+          "text": "In Markdown, i metadati TOML tra righe `+++` sono esclusi dall'anteprima."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Lo apre e salva come testo semplice."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Tipi", "Annidamento", "Uso comune"],
+    "rows": [
+      {
+        "label": "TOML",
+        "cells": [
+          "Stringhe, numeri, date, elenchi, tabelle",
+          "Sezioni come `[a.b]`",
+          "`Cargo.toml`, `pyproject.toml`"
+        ]
+      },
+      {
+        "label": "INI",
+        "cells": [
+          "Solo testo; decidono i programmi",
+          "Un livello di sezioni",
+          "Vecchie impostazioni di app e Windows"
+        ]
+      },
+      {
+        "label": "YAML",
+        "cells": ["Stringhe, numeri, elenchi, mappe, null", "Rientri", "Pipeline CI, Kubernetes"]
+      },
+      {
+        "label": "JSON",
+        "cells": [
+          "Stringhe, numeri, elenchi, oggetti, null",
+          "Parentesi",
+          "API web, `package.json`"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
+}

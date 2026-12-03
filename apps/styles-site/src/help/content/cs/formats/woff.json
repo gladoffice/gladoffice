@@ -1,0 +1,74 @@
+{
+  "title": "Soubor WOFF: co to je, otevření a převod | GladOffice",
+  "description": "WOFF je první webový formát písem: TrueType či OpenType s tabulkami komprimovanými zlib. Otevřete WOFF zdarma v prohlížeči a převeďte na TTF či WOFF2.",
+  "h1": "WOFF",
+  "name": "Web Open Font Format 1.0",
+  "lead": "Soubor WOFF je písmo TrueType nebo OpenType zabalené pro web, každá tabulka komprimovaná zlib. Weby ho načítají pomocí `@font-face`; počítače ho neinstalují.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.woff`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`font/woff`"
+    },
+    {
+      "label": "Autor",
+      "value": "W3C Web Fonts Working Group"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Obal písma sfnt: hlavička, adresář tabulek a každá tabulka komprimovaná zlib"
+    },
+    {
+      "label": "Standard",
+      "value": "Doporučení W3C (2012)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor WOFF",
+      "paragraphs": [
+        "WOFF obaluje stejné tabulky jako TTF či OTF. Každá tabulka se komprimuje samostatně, takže prohlížeč písmo rychle rozbalí. Samotné písmo se nemění: rozbalení WOFF vrátí písmo TrueType nebo OpenType uvnitř.",
+        "WOFF může obsahovat i blok metadat XML a soukromý datový blok dodavatele písma. Prohlížeče oba při kreslení textu ignorují."
+      ]
+    },
+    {
+      "h2": "WOFF dnes",
+      "paragraphs": [
+        "WOFF2 nahradil WOFF na většině webů, protože komprese Brotli vytváří menší soubory a každý současný prohlížeč čte WOFF2. Weby, které stále uvádějí WOFF, ho obvykle uchovávají jako záložní možnost pro staré prohlížeče. Pro aktualizaci webu viz [WOFF na WOFF2](convert/woff-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Rozbaluje WOFF vlastním zlib prohlížeče, zobrazuje názvy písma, licenci a glyfy a ukládá ho jako TTF, OTF nebo WOFF2."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Komprese", "Instaluje se na počítač", "Čtou prohlížeče"],
+    "rows": [
+      {
+        "label": "WOFF",
+        "cells": ["zlib, po tabulkách", "Ne", "Všechny současné prohlížeče"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli, celé písmo", "Ne", "Všechny současné prohlížeče"]
+      },
+      {
+        "label": "TTF nebo OTF",
+        "cells": ["Žádné", "Ano", "Ano"]
+      }
+    ]
+  },
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "Co se stane s blokem metadat WOFF?",
+      "a": "Nezachová se. Aplikace Písmo čte jen tabulky písma, takže uložený TTF, OTF či WOFF2 nemá metadata WOFF ani soukromá data."
+    }
+  ]
+}

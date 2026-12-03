@@ -1,0 +1,87 @@
+{
+  "title": "Soubor TOML: co to je, otevření a převod | GladOffice",
+  "description": "TOML je konfigurační formát se sekcemi a řádky key = value. Otevřete .toml v prohlížeči a převeďte ho na JSON, YAML nebo XML. Zdarma, bez nahrávání.",
+  "h1": "TOML",
+  "name": "Tom's Obvious, Minimal Language",
+  "lead": "TOML je konfigurační formát podobný souboru INI, ale s přesnými typy: řetězci, čísly, daty, seznamy a tabulkami.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.toml`"
+    },
+    {
+      "label": "Autor",
+      "value": "Tom Preston-Werner, 2013"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Text UTF-8"
+    },
+    {
+      "label": "Standard",
+      "value": "TOML v1.0.0"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor TOML",
+      "paragraphs": [
+        "Soubor TOML je seznam řádků `key = value` seskupených pod záhlavími sekcí v hranatých závorkách, například `[server]`. Řetězce jsou v uvozovkách, data a časy mají vlastní typ a `#` začíná komentář. TOML nemá hodnotu null.",
+        "Projekty Rust se popisují v `Cargo.toml`, projekty Python v `pyproject.toml` a Hugo i další nástroje uchovávají nastavení v TOML. Některé soubory Markdown začínají metadaty TOML mezi řádky `+++`."
+      ]
+    },
+    {
+      "h2": "Co dělá Kód a text s TOML",
+      "list": [
+        {
+          "text": "Otevírá a upravuje soubor jako prostý text bez barevného zvýraznění syntaxe."
+        },
+        {
+          "text": "Soubor › Uložit jako… ho převede na JSON, YAML nebo XML. Parser TOML se načte až při převodu; soubor, který nelze zpracovat, se nezapíše a stavový řádek zobrazí zprávu."
+        },
+        {
+          "text": "Soubory JSON a YAML lze uložit jako TOML, pokud mají na nejvyšší úrovni objekt. Hodnoty null se vynechávají, protože je TOML neumí ukládat."
+        },
+        {
+          "text": "V souboru Markdown se metadata TOML mezi řádky `+++` v náhledu vynechávají."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otevírá a ukládá ho jako prostý text."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Typy", "Vnořování", "Běžné použití"],
+    "rows": [
+      {
+        "label": "TOML",
+        "cells": [
+          "Řetězce, čísla, data, seznamy, tabulky",
+          "Sekce jako `[a.b]`",
+          "`Cargo.toml`, `pyproject.toml`"
+        ]
+      },
+      {
+        "label": "INI",
+        "cells": [
+          "Jen text; rozhodují programy",
+          "Jedna úroveň sekcí",
+          "Nastavení starších aplikací a Windows"
+        ]
+      },
+      {
+        "label": "YAML",
+        "cells": ["Řetězce, čísla, seznamy, mapy, null", "Odsazení", "Procesy CI, Kubernetes"]
+      },
+      {
+        "label": "JSON",
+        "cells": ["Řetězce, čísla, seznamy, objekty, null", "Závorky", "Webová API, `package.json`"]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
+}

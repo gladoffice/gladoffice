@@ -1,0 +1,115 @@
+{
+  "title": "Convert M4A to WAV free, in your browser, no upload | GladOffice",
+  "description": "Convert M4A to uncompressed WAV on your own device, at the file's own sample rate, 16 or 24-bit. Free, no upload. Apple Lossless stays lossless.",
+  "h1": "Convert M4A to WAV",
+  "lead": "Turn an M4A from an iPhone or a music library into a WAV that any editor takes.",
+  "app": "audio",
+  "why": {
+    "h2": "Why convert M4A to WAV",
+    "text": "Audio and video editors, samplers and transcription tools often ask for WAV. Converting to WAV also stops further loss while you edit, because a WAV is not encoded again when you save it.",
+    "src": ["general: WAV as the working format of audio software"]
+  },
+  "steps": [
+    {
+      "title": "Open your M4A file",
+      "text": "Press **Open Audio** on this page, then choose File › Open… and pick the `.m4a` file.",
+      "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)",
+        "packages/ui/src/strings-file-menu.ts en.open",
+        "apps/audio/src/formats.ts ACCEPT",
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode"
+      ]
+    },
+    {
+      "title": "Save as WAV",
+      "text": "Choose File › Save As, pick **WAV Audio, 16-bit (.wav)** under Save as type, and save. Pick **WAV Audio, 24-bit (.wav)** for a 24-bit Apple Lossless file.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.saveAs",
+        "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_wav",
+        "apps/audio/src/mount.svelte.ts save name"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The sound as it decodes, with nothing more taken away.",
+      "src": [
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode",
+        "packages/audio-core/src/wav.ts writeWav",
+        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
+      ]
+    },
+    {
+      "text": "The sample rate written in the file.",
+      "src": [
+        "packages/audio-core/src/sniff.ts sniffRate mp4a, alac",
+        "apps/audio/src/decode.ts decodeAudio"
+      ]
+    },
+    {
+      "text": "Mono stays mono and stereo stays stereo.",
+      "src": ["packages/audio-core/src/wav.ts writeWav channels.length"]
+    },
+    {
+      "text": "An Apple Lossless (ALAC) M4A, if your browser decodes it, stays lossless.",
+      "src": [
+        "general: Apple Lossless Audio Codec",
+        "packages/audio-core/src/wav.ts writeWav",
+        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The WAV is much larger: about 10 MB for each minute of stereo sound at 44.1 kHz and 16 bits.",
+      "src": ["general: PCM data rate"]
+    },
+    {
+      "text": "The title, artist, cover image and chapters are not copied.",
+      "src": [
+        "packages/audio-core/src/wav.ts writeWav 44-byte header",
+        "apps/audio/src/decode.ts decodeAudio"
+      ]
+    },
+    {
+      "text": "The detail an AAC M4A left out does not come back.",
+      "src": ["general: lossy compression is not reversible"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Voice memos and transcription",
+      "paragraphs": [
+        "iPhone Voice Memos are M4A. Many transcription and speech tools accept WAV, and the Audio app keeps a mono memo mono, so the WAV stays as small as a WAV can be. You can also cut out silence with Effects › Remove silence before you save."
+      ],
+      "src": [
+        "general: Voice Memos save M4A, Apple documentation",
+        "packages/audio-core/src/wav.ts writeWav channels.length",
+        "apps/audio/src/effects.ts removeSilence"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I convert M4A in Firefox?",
+      "a": "Yes. Converting from M4A only needs the browser to decode it, which current browsers do for AAC. Only saving as M4A needs an AAC encoder, which Firefox lacks.",
+      "src": [
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode",
+        "apps/audio/src/formats.ts availableFormats",
+        "docs/spec/music.md › M4A (AAC)",
+        "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes",
+        "general: AAC decoding in browsers, MDN media codec guide"
+      ]
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-m4a",
+    "convert/flac-to-wav",
+    "formats/m4a",
+    "formats/wav"
+  ]
+}

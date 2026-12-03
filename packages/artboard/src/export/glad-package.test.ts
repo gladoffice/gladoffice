@@ -90,6 +90,19 @@ describe('.glad package', () => {
     expect(await readGlad(bytes)).toEqual(parseGladOfficeFile(serializeDoc(doc)))
   })
 
+  it('audio-only clips of a MOV or WebM move to media once and come back the same', async () => {
+    const doc = createDocument({ width: 100, height: 100 })
+    for (const mimeType of ['audio/quicktime', 'audio/webm']) {
+      const src = `data:${mimeType};base64,AAAAIGZ0eXBxdCAg`
+      for (const x of [0, 50])
+        doc.pages[0]!.elements.push({ ...createMedia({ kind: 'audio', src, mimeType }), x })
+    }
+    const bytes = await writeGlad(doc)
+    const media = Object.keys(unzipSync(bytes)).filter((name) => name.startsWith('media/'))
+    expect(media.map((name) => name.split('.').pop()).sort()).toEqual(['qta', 'weba'])
+    expect(await readGlad(bytes)).toEqual(parseGladOfficeFile(serializeDoc(doc)))
+  })
+
   it('two clips of one piece share one stored score', async () => {
     // a background music's score and two music clips' (docs/spec/video.md, 1, Score snapshot)
     const score = scoreDataUrl('{"format": "gladmusic", "schema": 2}\n')
@@ -164,6 +177,21 @@ describe('.glad package', () => {
     expect(first).toEqual(await writeGlad(doc))
   })
 
+  it('a medium many elements share is encoded once on open, not once per reference', async () => {
+    // a 100-page deck with one 3 MiB background made 400 MiB of base64 text
+    const doc = pictureDoc()
+    for (let i = 0; i < 20; i++) doc.pages[0]!.elements.push(createImage({ src: PNG, x: i }))
+    const bytes = await writeGlad(doc)
+    vi.mocked(toBase64).mockClear()
+    const back = await readGlad(bytes)
+    const pngs = back.pages[0]!.elements.filter(
+      (element) => element.type === 'image' && element.src === PNG,
+    )
+    expect(pngs).toHaveLength(22)
+    // one encoding per distinct medium (the PNG, the SVG and the sound)
+    expect(toBase64).toHaveBeenCalledTimes(3)
+  })
+
   it('the media cache keeps only the media of the last write', async () => {
     const cache: GladMediaCache = new Map()
     const doc = pictureDoc()
@@ -209,6 +237,20 @@ describe('.glad package', () => {
     await expect(readGlad(newer)).rejects.toThrow(
       'This design was made with a newer GladOffice (file schema 7; this version reads 6). Update GladOffice to open it.',
     )
+    // the one newer-file error of every format, which the shell words (docs/format/README.md)
+    await expect(readGlad(newer)).rejects.toMatchObject({
+      code: 'newer_format',
+      format: 'glad',
+      fileSchema: 7,
+      appSchema: 6,
+    })
+  })
+
+  it('a writer writes the lowest minor the file uses: none for a file of minor 0', async () => {
+    const files = unzipSync(await writeGlad(createDocument({ name: 'x', width: 1, height: 1 })))
+    const json = JSON.parse(new TextDecoder().decode(files['document.json']))
+    expect(json).toMatchObject({ format: 'glad', schema: 6 })
+    expect(json).not.toHaveProperty('minor')
   })
 
   it('a media file whose bytes do not match its name is refused', async () => {

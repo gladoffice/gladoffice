@@ -1,0 +1,111 @@
+{
+  "title": "Archivo IPYNB: qué es y cómo abrirlo o convertirlo | GladOffice",
+  "description": "Un IPYNB es un cuaderno Jupyter: código, texto y resultados guardados en JSON. Ábrelo en tu navegador y conviértelo a HTML, PDF o script de Python.",
+  "h1": "IPYNB",
+  "name": "Cuaderno Jupyter",
+  "lead": "Un `.ipynb` es un cuaderno Jupyter. Contiene código, texto Markdown y los resultados del código, todo en un JSON.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.ipynb`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/x-ipynb+json`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Project Jupyter, surgido de IPython"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Un archivo de texto JSON"
+    },
+    {
+      "label": "Versión actual",
+      "value": "nbformat 4"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo IPYNB",
+      "paragraphs": [
+        "Un cuaderno mezcla explicación y código. Escribes texto en celdas Markdown y código en celdas de código, que ejecutas una a una. Los resultados aparecen bajo cada celda y se guardan con ella.",
+        "El nombre viene de IPython Notebook, el proyecto que pasó a ser Jupyter. Los cuadernos son habituales en análisis de datos, investigación y enseñanza; muchos ejecutan Python, aunque hay núcleos Jupyter para R, Julia y otros lenguajes."
+      ]
+    },
+    {
+      "h2": "Qué contiene",
+      "list": [
+        {
+          "text": "`metadata`: núcleo y lenguaje para los que se escribió, por ejemplo Python 3."
+        },
+        {
+          "text": "`cells`: lista de celdas Markdown, de código y sin procesar, cada una con su texto fuente."
+        },
+        {
+          "text": "Para cada celda de código, contador de ejecución y resultados: texto impreso, errores con trazas y resultados en una o varias formas, como texto, HTML, PNG o SVG."
+        },
+        {
+          "text": "Las imágenes, como gráficos, se guardan dentro del JSON como texto base64. Por eso un cuaderno con muchos gráficos puede ocupar varios megabytes."
+        }
+      ]
+    },
+    {
+      "h2": "Límites del formato",
+      "paragraphs": [
+        "Un cuaderno guarda los resultados de la última ejecución, no resultados en directo. Quien lo abre ve lo guardado, aunque código o datos hayan cambiado después. Como resultados y estructura JSON son parte del archivo, es difícil leer los cambios en control de versiones. Muchos guardan una copia `.py` para ello."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "notebook",
+      "text": "Muestra las celdas con Markdown renderizado, código resaltado y resultados guardados, sin ejecutar nada. Guarda el cuaderno como HTML, PDF o script de Python."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Contiene código", "Contiene resultados", "Ideal para"],
+    "rows": [
+      {
+        "label": "IPYNB",
+        "cells": [
+          "Sí, en celdas",
+          "Sí, guardados con el archivo",
+          "Análisis compartido con sus resultados"
+        ]
+      },
+      {
+        "label": "PY",
+        "cells": ["Sí, un script", "No", "Ejecutar código y controlar versiones"]
+      },
+      {
+        "label": "HTML",
+        "cells": [
+          "Como texto",
+          "Sí, como página",
+          "Compartir resultados con quienes no usan Jupyter"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Como texto", "Texto e imágenes", "Imprimir e informes fijos"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "¿Puedo abrir un IPYNB en un editor de texto?",
+      "a": "Sí, es JSON, pero resulta difícil de leer: el texto se divide en líneas dentro de listas y las imágenes son largas cadenas base64. Un visor de cuadernos lo muestra como estaba previsto."
+    },
+    {
+      "q": "¿Es seguro abrir un IPYNB?",
+      "a": "Abrirlo en Cuaderno no ejecuta nada: nunca se ejecutan código ni resultados JavaScript, y el HTML se muestra en un marco aislado sin scripts. Ejecutar en Jupyter un cuaderno no confiable es distinto, porque su código se ejecuta en tu ordenador."
+    },
+    {
+      "q": "¿GladOffice abre cuadernos antiguos?",
+      "a": "Sí. Los nbformat 3, formato de cuadernos IPython antiguos, se actualizan al leerlos."
+    }
+  ],
+  "related": ["formats/py", "formats/json", "formats/md"]
+}

@@ -180,6 +180,8 @@ export default {
   'panels.properties': 'Propriétés',
   'panels.empty': "Rien pour l'instant",
   'panels.bookmarkDefault': 'Page {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'Ajouter un signet pour la page active',
   'panels.bookmarkRename': 'Renommer',
   'panels.bookmarkExpand': 'Développer « {name} »',
@@ -983,4 +985,13 @@ export default {
   'aiSteps.ocr': 'Texte reconnu',
   'aiSteps.render': 'Rendu : {pages}',
   'aiSteps.renderAll': 'Pages rendues',
+  'aiSteps.annotationUpdate': 'Annotation modifiée',
+  'aiSteps.linkAdd': 'Lien ajouté',
+  'aiSteps.objectsList': 'Lecture des objets de page',
+  'aiSteps.objectsDelete': 'Objets de page supprimés',
+  'aiSteps.objectTransform': 'Objet de page déplacé ou pivoté',
+  'aiSteps.objectsArrange': 'Objets de page disposés',
+  'aiSteps.textStyle': 'Mise en forme du texte modifiée',
+  'aiSteps.redactArea': 'Zones caviardées',
+  'aiSteps.redactionsApply': 'Marques de caviardage appliquées',
 } satisfies Record<keyof typeof en, string>;

@@ -25,6 +25,12 @@ function context(doc: PictureDoc, size = 6) {
     brush: { size, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    hold(this: { busy: boolean }) {
+      this.busy = true
+    },
+    release(this: { busy: boolean }) {
+      this.busy = false
+    },
     cancellable: () => new AbortController().signal,
     percent: (share: number) => `${Math.round(share * 100)}%`,
     select: (m: Uint8Array, mode: 'replace' | 'add' | 'subtract') =>
@@ -242,6 +248,10 @@ describe('retouch pack', () => {
 
   it('the retouch tools reach the rail with their options in one row', async () => {
     stubBrowser()
+    // the options bar loads the built-in tools' options on use, from the first tool on; the
+    // retouch tools bring their own, so nothing here waits for that load: loaded first, so no
+    // load is still under way when this file's environment is torn down
+    await import('../src/editor/ToolOptions.svelte')
     const { root, $ } = mountEditor({ packs: [retouch] })
     const shown = () =>
       root.querySelector<HTMLElement>('[data-pe-group][aria-pressed="true"]')?.dataset.peTool
@@ -255,9 +265,7 @@ describe('retouch pack', () => {
     await waitFor(() => expect(fields()).toEqual(['number', 'checkbox']))
     await press('J', { shiftKey: true })
     expect(shown()).toBe('heal')
-    await waitFor(() =>
-      expect(fields()).toEqual(['number', 'number', 'checkbox', 'select-one']),
-    )
+    await waitFor(() => expect(fields()).toEqual(['number', 'number', 'checkbox', 'select-one']))
     await press('s')
     expect(shown()).toBe('stamp')
     await waitFor(() =>

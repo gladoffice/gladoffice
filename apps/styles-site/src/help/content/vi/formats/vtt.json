@@ -1,0 +1,92 @@
+{
+  "title": "Tệp VTT: phụ đề WebVTT và cách chỉnh sửa | GladOffice",
+  "description": "Tệp .vtt chứa phụ đề WebVTT cho video trên web. Sửa đoạn, thời gian trong trình duyệt và đổi VTT sang SRT cho trình phát, biên tập video, không tải lên.",
+  "h1": "VTT",
+  "name": "WebVTT (Rãnh văn bản video web)",
+  "lead": "WebVTT là định dạng phụ đề và chú thích cho video HTML. Tệp `.vtt` bắt đầu bằng `WEBVTT`, rồi liệt kê các đoạn có thời gian và văn bản.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.vtt`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`text/vtt`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "WHATWG, hiện là đặc tả W3C"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Các đoạn phụ đề văn bản UTF-8"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "WebVTT (W3C)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp VTT là gì",
+      "paragraphs": [
+        "Tệp bắt đầu bằng dòng `WEBVTT`. Mỗi đoạn có mã định danh tùy chọn, thời gian như `00:01:02.500 --> 00:01:05.000` với dấu chấm trước mili giây, thiết lập vị trí và căn chỉnh tùy chọn, rồi đến văn bản. Khối `NOTE` chứa chú thích, còn khối `STYLE` chứa CSS.",
+        "Trình duyệt hiển thị WebVTT qua phần tử HTML `<track>`; nền tảng video và dịch vụ phát trực tuyến dùng nó cho phụ đề. Nhiều trình phát máy tính và trình chỉnh sửa video lại cần SRT."
+      ]
+    },
+    {
+      "h2": "Mã và văn bản xử lý WebVTT như thế nào",
+      "list": [
+        {
+          "text": "Mở tệp dưới dạng văn bản thuần để sửa nội dung và thời gian, với Tìm và thay thế cùng biểu thức chính quy."
+        },
+        {
+          "text": "Tệp › Lưu dưới dạng… › Phụ đề SubRip (.srt) chuyển đổi tệp. Các đoạn được đánh số, thời gian dùng dấu `,` trước mili giây và luôn hiện giờ; `&amp;`, `&lt;`, `&gt;` và `&nbsp;` trở thành ký tự."
+        },
+        {
+          "text": "Khi chuyển sang SRT, phần đầu, mã định danh đoạn, thiết lập đoạn và các khối `NOTE`, `STYLE`, `REGION` bị bỏ. `<i>`, `<b>` và `<u>` được giữ; thẻ giọng nói và lớp bị loại bỏ."
+        }
+      ]
+    },
+    {
+      "h2": "WebVTT trong trình chỉnh sửa Video",
+      "paragraphs": [
+        "Có thể dùng tệp `.vtt` làm phụ đề cho video tạo trong trình chỉnh sửa [Video](apps/movie): thả tệp lên video hoặc chọn Nhập phụ đề… trong menu rãnh Phụ đề. Thiết lập vị trí và kiểu của các đoạn không được nhập. Xuất phụ đề (.vtt) trong cùng menu lưu lại phụ đề dưới dạng WebVTT. Khi xuất HyperFrames, gói ZIP có tệp `captions.vtt`."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Mở và lưu dưới dạng văn bản, chuyển sang SRT qua Tệp › Lưu dưới dạng…."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Phần đầu", "Vị trí và định kiểu", "Được dùng bởi"],
+    "rows": [
+      {
+        "label": "WebVTT",
+        "cells": [
+          "Dòng `WEBVTT`",
+          "Thiết lập đoạn, lớp, CSS",
+          "Video HTML trong trình duyệt, phát trực tuyến"
+        ]
+      },
+      {
+        "label": "SRT",
+        "cells": [
+          "Không có",
+          "Thẻ cơ bản trong nhiều trình phát",
+          "Trình phát, trình chỉnh sửa video, trang phụ đề"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
+  "faq": [
+    {
+      "q": "Tôi có thể xem video với các phụ đề này trong GladOffice không?",
+      "a": "Không dùng được trong [ứng dụng Video](apps/video), vì trình phát không tải phụ đề. Phụ đề nhập vào trình chỉnh sửa Video sẽ được vẽ lên video bạn tạo trong đó."
+    }
+  ]
+}

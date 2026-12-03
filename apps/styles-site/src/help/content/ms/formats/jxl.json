@@ -1,0 +1,95 @@
+{
+  "title": "JPEG XL (JXL): apa itu dan di mana ia boleh dibuka? | GladOffice",
+  "description": "JPEG XL lebih baharu dan kecil daripada JPG, dan boleh membungkus semula JPG tanpa kehilangan data. Lihat pelayar yang serasi dan cara menyimpan JXL ke JPG/PNG.",
+  "h1": "JPEG XL",
+  "name": "Imej JPEG XL",
+  "lead": "Jawatankuasa JPEG membangunkan format imej JPEG XL untuk menggantikan JPG. Saiz failnya lebih kecil pada mutu yang sama. Safari, Chrome dan Firefox versi semasa boleh memaparkannya, tetapi banyak atur cara lain masih belum menyokongnya.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.jxl`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`image/jxl`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Jawatankuasa JPEG (ISO/IEC JTC 1/SC 29/WG 1), berasaskan PIK daripada Google dan FUIF daripada Cloudinary"
+    },
+    {
+      "label": "Menjadi piawaian sejak",
+      "value": "2022"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Imej raster dengan pemampatan dengan kehilangan data atau tanpa kehilangan data, yang menyokong saluran alfa, animasi dan HDR"
+    },
+    {
+      "label": "Piawaian",
+      "value": "ISO/IEC 18181"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail JPEG XL?",
+      "paragraphs": [
+        "JPEG XL boleh menggunakan pemampatan dengan kehilangan data untuk foto atau pemampatan tanpa kehilangan data untuk tangkapan skrin dan karya seni. Format ini menyokong ketelusan, animasi, gamut warna luas dan kedalaman bit yang tinggi. JPG sedia ada juga boleh dibungkus semula supaya saiznya berkurang kira-kira satu perlima dan dipulihkan betul-betul seperti JPG asal.",
+        "Fail bermula dengan dua bait khusus atau, jika mengandungi metadata, dengan pengepala kotak ISO yang menyatakan JXL. Dalam versi pelayar untuk komputer, Safari boleh memaparkan JPEG XL sejak versi 17, Chrome sejak versi 155 dan Firefox sejak versi 158. Banyak atur cara lain masih tidak dapat membukanya."
+      ]
+    },
+    {
+      "h2": "Cara aplikasi Imej mengendalikan JPEG XL",
+      "list": [
+        {
+          "text": "Aplikasi membuka JPEG XL menggunakan penyahkod pelayar jika pelayar menyokongnya. Pada komputer, Safari 17, Chrome 155, Firefox 158 dan versi selepasnya menyokong format ini."
+        },
+        {
+          "text": "Jika pelayar tidak menyokongnya, fail tidak dapat dibuka dan aplikasi memaparkan mesej: “Pelayar ini tidak boleh membuka imej JPEG XL. Buka imej dalam versi lebih baharu Safari, Chrome atau Firefox.”"
+        },
+        {
+          "text": "GladOffice tidak menyertakan penyahkod JPEG XL sendiri supaya saiz aplikasi kekal kecil."
+        },
+        {
+          "text": "Aplikasi tidak menulis fail JPEG XL. Simpan menghasilkan PNG dalam folder yang sama dengan fail asal. Fail › Simpan Sebagai menawarkan JPEG, AVIF dan format imej lain, tetapi bukan WebP kerana Safari tidak boleh menulis WebP."
+        },
+        {
+          "text": "Bagi JPEG XL beranimasi, hanya bingkai pertama dibuka, pada 8 bit setiap saluran."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Membuka JPEG XL dalam Safari, Chrome dan Firefox versi semasa, kemudian menyimpannya sebagai JPEG, PNG, AVIF atau format imej lain yang boleh dibaca oleh atur cara anda yang lain."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Saiz bagi foto yang sama",
+      "Pilihan tanpa kehilangan data",
+      "Boleh dibuka dalam"
+    ],
+    "rows": [
+      {
+        "label": "JPEG XL",
+        "cells": [
+          "Lebih kecil daripada JPG",
+          "Ya",
+          "Safari, Chrome, Firefox dan beberapa aplikasi imej"
+        ]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["Kira-kira separuh saiz JPG", "Ya", "Pelayar semasa"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Saiz rujukan", "Tidak", "Semua aplikasi"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
+}

@@ -22,7 +22,7 @@ export default {
     'Der Text konnte nicht erkannt werden. Bitte die Verbindung prüfen und erneut versuchen.',
   ocrCopied: 'Kopiert',
   ocrAddLayers: 'Als Textebenen hinzufügen',
-  aiFill: 'AI',
+  smartFill: 'Intelligent',
   aiFillHint:
     'Entfernt Objekte oder Bildfehler mit einem KI-Modell. Beim ersten Einsatz wird das Modell heruntergeladen (ca. 14 MB).',
   aiFillHintInApp: 'Entfernt Objekte oder Bildfehler mit einem KI-Modell.',
@@ -57,4 +57,10 @@ export default {
   alignVCenter: 'Vertikale Mitten ausrichten',
   alignBottom: 'Untere Kanten ausrichten',
   applyingFilter: 'Filter wird angewendet… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'Wird vergrößert…',
 } satisfies Record<keyof typeof en, string>

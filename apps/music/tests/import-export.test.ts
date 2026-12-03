@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
@@ -235,19 +238,43 @@ it('a notation file opened through the Worker names the XML part limit', async (
 })
 
 it('a score opened from .midi exports MIDI as .midi', async () => {
-  converters.importMidi.mockReturnValue({ doc: score(), report: [], mix: [] })
-  converters.exportMidi.mockReturnValue({ bytes: new Uint8Array([77, 84, 104, 100]), report: [] })
-  const app = await editor(file('Piece.midi'))
-  for (const format of ['mid', 'midi']) {
-    const output = await app.handle.exportAs!(format)
-    expect(output).toMatchObject({ name: 'Piece.midi', mimeType: 'audio/midi' })
-    expect([...output.bytes]).toEqual([77, 84, 104, 100])
+  const { importMidi, exportMidi } =
+    await vi.importActual<typeof import('@gladoffice/music-core')>('@gladoffice/music-core')
+  const bytes = new Uint8Array(
+    readFileSync(
+      resolve(
+        dirname(fileURLToPath(import.meta.url)),
+        '../../../e2e/fixtures/conversion-matrix/matrix.mid',
+      ),
+    ),
+  )
+  converters.importMidi.mockImplementationOnce(importMidi)
+  const app = await editor({ ...file('Piece.midi'), bytes })
+  const expected = { name: 'Piece.midi', mimeType: 'audio/midi' }
+  converters.exportMidi.mockImplementationOnce(exportMidi)
+  const output = await app.handle.exportAs!('mid')
+  expect(output).toMatchObject(expected)
+  expect(new TextDecoder().decode(output.bytes.subarray(0, 4))).toBe('MThd')
+  const expectedFile = { ...expected, bytes: output.bytes }
+  converters.exportMidi.mockImplementationOnce(exportMidi)
+  expect(await app.handle.exportAs!('midi')).toMatchObject(expectedFile)
+
+  converters.exportMidi.mockImplementationOnce(exportMidi)
+  const paint = holdFrames()
+  try {
+    await app.click('MIDI…')
+    expect(app.context.exportFile).not.toHaveBeenCalled()
+    await paint()
+    expect(app.context.exportFile).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining(expectedFile),
+    )
+  } finally {
+    vi.unstubAllGlobals()
   }
-  await app.click('MIDI…')
-  await vi.waitFor(() => expect(app.context.exportFile).toHaveBeenCalledOnce())
-  expect(vi.mocked(app.context.exportFile).mock.calls[0]![0].name).toBe('Piece.midi')
   // a .mid source keeps .mid
-  const mid = await editor(file('Other.mid'))
+  converters.importMidi.mockImplementationOnce(importMidi)
+  converters.exportMidi.mockImplementationOnce(exportMidi)
+  const mid = await editor({ ...file('Other.mid'), bytes })
   expect((await mid.handle.exportAs!('mid')).name).toBe('Other.mid')
 })
 

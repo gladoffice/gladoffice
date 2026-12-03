@@ -1,0 +1,105 @@
+{
+  "title": "Tệp PPTX: định dạng, cách mở và chuyển đổi | GladOffice",
+  "description": "PPTX là định dạng bản trình bày PowerPoint. Khám phá cấu trúc, mở và sửa miễn phí trong trình duyệt, chuyển PPTX sang PDF, video, ảnh hoặc HTML.",
+  "h1": "PPTX",
+  "name": "Bản trình bày PowerPoint Open XML",
+  "lead": "PPTX là định dạng bản trình bày của PowerPoint từ năm 2007. Phần lớn bản trình bày bạn nhận được là tệp PPTX.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.pptx`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.presentation`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Microsoft, được Ecma và ISO/IEC tiêu chuẩn hóa"
+    },
+    {
+      "label": "Phát hành lần đầu",
+      "value": "2007, cùng PowerPoint 2007"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Gói ZIP chứa các phần XML và tệp đa phương tiện"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "ECMA-376, ISO/IEC 29500"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp PPTX là gì",
+      "paragraphs": [
+        "Tệp PPTX là bản trình bày ở định dạng Office Open XML. Nó thay thế định dạng [PPT](formats/ppt) nhị phân từ PowerPoint 2007. PowerPoint, Keynote, LibreOffice Impress và hầu hết công cụ trình chiếu trực tuyến đều mở được, nên đây là định dạng thường dùng để chia sẻ bản trình bày cho người khác chỉnh sửa."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "`[Content_Types].xml` cho biết loại của từng phần. Đây là tệp duy nhất khác nhau giữa bản trình bày, trình chiếu và mẫu."
+        },
+        {
+          "text": "`ppt/presentation.xml` chứa kích thước và thứ tự các trang chiếu."
+        },
+        {
+          "text": "`ppt/slides/slide1.xml` và các tệp tương tự, mỗi trang chiếu có một phần XML."
+        },
+        {
+          "text": "Trang chiếu cái, bố trí trang chiếu và chủ đề chứa màu sắc, phông chữ của bản trình bày."
+        },
+        {
+          "text": "`ppt/media/` chứa ảnh, video và âm thanh; ghi chú diễn giả nằm trong các phần riêng."
+        }
+      ]
+    },
+    {
+      "h2": "Cách GladOffice xử lý PPTX",
+      "paragraphs": [
+        "[Ứng dụng Bản trình bày](apps/slides) mở PPTX để chỉnh sửa và lưu thay đổi vào chính gói đó. Mỗi trang chiếu và đối tượng bạn không sửa đều giữ nguyên XML, nên trang chiếu cái, bố trí, biểu đồ, SmartArt, nội dung đa phương tiện và đối tượng nhúng vẫn được giữ lại. Đối tượng trình soạn thảo chưa sửa được sẽ hiện dưới dạng ảnh đã lưu và được giữ nguyên.",
+        "Bản trình bày mới có kích thước 1920 × 1080 px, tương ứng trang chiếu 16:9 của PowerPoint với 6350 EMU mỗi pixel. Phông chữ không được nhúng trong tệp.",
+        "PPTX, PPTM, PPSX, PPT và ODP cũng có thể đưa vào PDF. Trong ứng dụng PDF, Trang chủ › Gộp tệp và Trang › Chèn gửi từng bản trình bày sang ứng dụng Bản trình bày. Ứng dụng này dùng chức năng xuất PDF riêng để trả về một trang PDF cho mỗi trang chiếu."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Mở, chỉnh sửa, trình chiếu và lưu lại dưới dạng PPTX. Xuất PDF, PNG, JPG, video, GIF động, HTML, SVG và tài liệu phát tay dạng tệp Word; Lưu dưới dạng ghi tệp `.ppt` hoặc `.odp`."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Dùng để", "PowerPoint mở dưới dạng", "Loại tệp"],
+    "rows": [
+      {
+        "label": "PPTX",
+        "cells": ["Chỉnh sửa và chia sẻ bản trình bày", "Bản trình bày", "ZIP chứa XML"]
+      },
+      {
+        "label": "PPTM",
+        "cells": ["Bản trình bày có macro", "Bản trình bày có macro", "ZIP chứa XML và dự án VBA"]
+      },
+      {
+        "label": "PPSX",
+        "cells": ["Phân phối trình chiếu", "Trình chiếu bắt đầu ngay", "ZIP chứa XML"]
+      },
+      {
+        "label": "POTX",
+        "cells": ["Tạo bản trình bày mới", "Bản trình bày mới chưa đặt tên", "ZIP chứa XML"]
+      },
+      {
+        "label": "PPT",
+        "cells": [
+          "PowerPoint 97 đến 2003",
+          "Bản trình bày ở chế độ tương thích",
+          "Tệp nhị phân phức hợp"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
+}

@@ -124,5 +124,4 @@ export default {
     'rijen en kolommen omwisselen, grafiekreeksen omdraaien, grafiek transponeren',
   'ribbon.chart-format-pane': 'grafiekopmaak, grafiekopties, grafiekeigenschappen',
   'ribbon.menu:appAddChartElement': 'grafiektitel, legenda, astitel, gegevenslabels',
-  'ribbon.ai:toggle': 'AI-assistent, AI-chat, copilot',
 }

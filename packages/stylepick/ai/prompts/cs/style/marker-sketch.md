@@ -1,18 +1,18 @@
 ---
 id: marker-sketch
 dimension: style
-summary: "Rychlé linie plnicího pera a několik lazur z lihových fixů, které přetékají mimo linie a k okrajům mizí do holého papíru."
-source: {"summary":"fb45a3b7","how":"1cdb7466","accent":"f4fe25d9","avoid":"c49aeb8e","prompt":"3c06aa4f"}
+summary: "Rychlé tahy perem a průsvitné vrstvy tahů fixem se zkoseným hrotem, bílý papír ponechaný pro světla."
+source: {"summary":"c160ca64","how":"87144f7c","accent":"1bbcc051","avoid":"7f2ceb1b","prompt":"ea4c0351"}
 ---
 
 ## How it works
-Nejdřív kreslete plnicím perem rychlými, sebejistými liniemi, které v rozích přesahují, na dlouhých svislicích se chvějí a některé hrany nechávají otevřené. Poté přidejte lazury z lihových fixů ve třech nebo čtyřech barvách plus teplou šedou, kladené rychlými rovnoběžnými tahy, které mírně přetékají přes linie. Hustě vybarvěte jen ústřední oblast; směrem k okrajům nechte barvu vyznívat do holých linií a bílého papíru, přičemž nejméně třetinu stránky ponechte bílou.
+Začněte rychlými tahy perem, které přesahují rohy; tvar předmětu vyznačte lehkými konstrukčními čarami a elipsami. Fixem se zkoseným hrotem kreslete rychlé rovnoběžné tahy a stejnou průsvitnou barvu naneste na stinné straně dvakrát až třikrát i s přesahem čar. Pro světla nechte bílý papír, hlavní oblast hustě vybarvěte a zbytek nechte přejít do pouhých čar. Použijte tři až čtyři barvy a stupnici šedi.
 
 ## As an accent
-Převezměte jen volnou linii pera s jednou barvou fixu přetékající přes ni.
+Převezměte jen volnou linku pera s jednou barvou fixu nanesenou ve vrstvách přes obrys.
 
 ## Avoid
-Úhledné vektorové linie, barva přes celou stránku, pravítkem vedená dokonalá perspektiva, více než pět barev.
+Úhledné vektorové čáry, přechody ze stříkací pistole, namalovaná světla a barva přes celou stránku.
 
 ## Image prompt template
-`Volná městská skica zobrazující {subject}: rychlé linie plnicího pera s lazurami z lihových fixů, které mírně přetékají mimo linie, tři nebo čtyři barvy fixů plus teplá šedá, energické nedokončené okraje, prosvítající bílý papír. Bez textu, bez log, bez tváří.`
+`Skica fixem na téma {subject}: rychlé tahy perem a průsvitné tahy alkoholovým fixem se zkoseným hrotem nanesené ve dvou nebo třech průchodech, tři nebo čtyři barvy fixů a stupnice šedi, bílý papír ponechaný pro světla, kraje přecházející do pouhých čar. Bez textu, log a obličejů.`

@@ -1,0 +1,105 @@
+{
+  "title": "Arquivo MusicXML: o que é e como abrir | GladOffice",
+  "description": "MusicXML é o formato de troca de partituras entre programas de notação. Veja o conteúdo, abra grátis no navegador e converta em MIDI, PDF ou MP3.",
+  "h1": "MusicXML",
+  "name": "MusicXML (Music Extensible Markup Language)",
+  "lead": "MusicXML é o formato que programas de notação usam para trocar partituras. Descreve a partitura escrita: notas, pautas, tonalidade e compasso, dinâmicas, letras e layout.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.musicxml`, às vezes `.xml`; comprimido como `.mxl`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/vnd.recordare.musicxml+xml`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Recordare; hoje desenvolvido pelo W3C Music Notation Community Group"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Texto XML, um elemento por nota"
+    },
+    {
+      "label": "GladOffice grava",
+      "value": "MusicXML 4.0, organizado por partes"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo MusicXML",
+      "paragraphs": [
+        "Um MusicXML é uma partitura escrita em XML. A maioria dos programas de notação, como MuseScore, Finale, Sibelius e Dorico, consegue salvar e abrir, tornando-o a forma habitual de transferir partituras entre programas.",
+        "Armazena o que o músico lê: altura de cada nota como letra com sustenidos ou bemóis, duração escrita, pautas, claves, armaduras, fórmulas de compasso, dinâmicas, ligaduras de expressão, letras e cifras. Também pode armazenar layout de página, fontes e posições."
+      ]
+    },
+    {
+      "h2": "O que há dentro",
+      "list": [
+        {
+          "text": "Um `score-partwise` lista cada parte e depois seus compassos. Um `score-timewise` lista cada compasso e depois suas partes. O GladOffice lê ambos."
+        },
+        {
+          "text": "Um valor `divisions` define a subdivisão de uma semínima, e cada nota tem uma `duration` nessas unidades ao lado do `type` escrito."
+        },
+        {
+          "text": "Uma parte pode indicar instrumento e programa General MIDI, que os players usam para escolher um timbre."
+        }
+      ]
+    },
+    {
+      "h2": "Como o GladOffice lê",
+      "paragraphs": [
+        "O app Música e partituras lê MusicXML 3.x e 4.0 sem solicitações de rede e converte para sua própria partitura. Notas, vozes, ligaduras de prolongamento, quiálteras, notas de ornamento, repetições e casas, dinâmicas, ligaduras de expressão, ornamentos, marcas de pedal e letras são transferidos.",
+        "Layout de página, quebras de sistema, direções de hastes, barras de união, fontes, cores e claves são omitidos: o app organiza a partitura novamente para tela e PDF. Dedilhados e glissandos são descartados e listados no relatório de conversão."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Abre a partitura para tocar e editar e exporta como MusicXML, MIDI, ABC, áudio ou partitura em PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Contém", "Texto ou binário", "Melhor para"],
+    "rows": [
+      {
+        "label": "MusicXML",
+        "cells": [
+          "Partitura escrita com layout",
+          "Texto XML",
+          "Transferir partituras entre programas de notação"
+        ]
+      },
+      {
+        "label": "MXL",
+        "cells": ["O mesmo, comprimido", "Pacote ZIP", "Arquivos menores da mesma partitura"]
+      },
+      {
+        "label": "MIDI",
+        "cells": ["O que tocar e quando", "Binário", "Tocar em instrumentos e sequenciadores"]
+      },
+      {
+        "label": "ABC",
+        "cells": ["Melodias em letras", "Texto simples", "Melodias folclóricas digitadas à mão"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Meu MusicXML termina em .xml. Como abro?",
+      "a": "Pela página inicial, um `.xml` comum abre no app Código e texto. No app Música e partituras, escolha Arquivo › Importar… e selecione o arquivo; a importação aceita `.xml`."
+    },
+    {
+      "q": "A partitura terá a mesma aparência do meu programa de notação?",
+      "a": "As notas serão iguais, mas não a página. O GladOffice ignora layout, quebras de sistema, direções de hastes e claves do arquivo e organiza a partitura por conta própria. As notas são escritas conforme a tonalidade, então uma grafia enarmônica como sol bemol em tonalidade com sustenidos aparece como fá sustenido."
+    },
+    {
+      "q": "Posso abrir um arquivo MuseScore?",
+      "a": "Ainda não: a abertura de `.mscz` está prevista para breve. Até lá, exporte MusicXML pelo MuseScore e abra o resultado."
+    }
+  ],
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
+}

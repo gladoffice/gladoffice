@@ -40,6 +40,7 @@
             dash: el.strokeStyle,
             compound: el.strokeCompound,
             rotation: el.rotation,
+            passes: el.strokePasses,
           }),
           el.stroke,
         )

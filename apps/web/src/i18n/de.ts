@@ -13,8 +13,6 @@ export default {
   switchToLight: 'Zum hellen Design wechseln',
   switchToDark: 'Zum dunklen Design wechseln',
   language: 'Sprache',
-  aiSettings: 'KI-Einstellungen',
-  aiSettingsTip: 'KI mit Ihrem eigenen API-Schlüssel',
   github: 'GladOffice auf GitHub',
   info: 'Informationen',
   downloadStorage: 'Download und Speicher',
@@ -252,8 +250,6 @@ export default {
   saveFormat_flac: 'FLAC-Audio, 16 Bit (.flac)',
   saveFormat_flac24: 'FLAC-Audio, 24 Bit (.flac)',
   saveFormat_ogg: 'Ogg-Opus-Audio (.ogg)',
-  aiDialogTitle: 'KI mit Ihrem eigenen Schlüssel',
-  closeAiSettings: 'KI-Einstellungen schließen',
   aiLoading: 'Lokale KI-Einstellungen werden geladen…',
   aiLoadFailed: 'KI-Einstellungen konnten nicht geladen werden: {error}',
   dismiss: 'Benachrichtigung schließen',
@@ -489,7 +485,7 @@ export default {
   footerAbout: 'Über',
   footerLicenses: 'Lizenzen',
   footerStyles: 'Stile',
-  footerKnowledge: 'Wissen',
+  footerHelp: 'Hilfe',
   opensInNewTab: 'öffnet sich in einem neuen Tab',
   installTitle: 'GladOffice installieren',
   installIntro:
@@ -739,6 +735,21 @@ export default {
   versionKeepFailed:
     'Eine Version von „{name}“ konnte nicht im Versionsverlauf abgelegt werden: {error}',
   versionMissing: 'Diese Version ist nicht mehr auf diesem Gerät gespeichert.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Verlauf in einem Ordner speichern…',
+  gitFolderPickHolder:
+    'Wählen Sie den Ordner aus, der „{name}“ enthält, oder einen übergeordneten Ordner.',
+  gitFolderLarge:
+    '„{name}“ enthält eine große Datei ({size}). Im Verlauf wird bei jeder Änderung eine vollständige Kopie gespeichert. Der Ordner wächst jedes Mal um diese Größe.',
+  saveWithNoteMenu: 'Mit Notiz speichern…',
+  saveWithNote: 'Mit Notiz speichern',
+  saveNote: 'Notiz',
+  versionEditNote: 'Notiz bearbeiten…',
+  versionNote: 'Notiz',
+  settingsAskNote: 'Beim Speichern nach einer Notiz fragen',
+  gitFolderDisable: 'Verlauf nicht mehr speichern',
+  gitRestoreConfirm:
+    '{name} auf dem Datenträger durch die Version vom Zeitpunkt {time} ersetzen? Sie wird zur nächsten Version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Schriftarten einbetten',
   fontEmbedList: 'Einzubettende Schriftarten',
@@ -786,9 +797,15 @@ export default {
   hiddenDataExternalLinks: 'Verknüpfungen zu anderen Dateien',
   hiddenDataMacros: 'Makros',
   hiddenDataEditProperties: 'Bearbeiten…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'Datei in einem anderen Fenster geöffnet',
+  openElsewhereText:
+    'Diese Datei ist in einem anderen Fenster geöffnet. Hier ist sie schreibgeschützt.',
+  openElsewhereEditHere: 'Hier bearbeiten',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    '„{name}“ ist in einem anderen Fenster geöffnet und wurde deshalb hier nicht gespeichert. Wähle zuerst „Hier bearbeiten“.',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name} benötigt eine neuere Version von GladOffice',
+  newerFile:
+    'Diese Datei wurde mit einer neueren Version von GladOffice erstellt. Aktualisieren Sie GladOffice, um sie zu öffnen.',
+  newerFileGet: 'Neueste Version von GladOffice installieren',
 } satisfies ShellStrings

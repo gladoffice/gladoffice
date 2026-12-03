@@ -14,7 +14,7 @@ import {
   toolTopic,
   type GuideTopic,
 } from '@gladoffice/platform/op-catalog'
-import { OPS_GUIDE } from '@gladoffice/docs-core/ai/protocol'
+import { opsGuide } from '@gladoffice/docs-core/ai/protocol'
 
 /** Tools whose fields live in a topic, by topic. */
 const TOOL_TOPICS: Record<string, { summary: string; tools: string[] }> = {
@@ -29,6 +29,10 @@ const TOOL_TOPICS: Record<string, { summary: string; tools: string[] }> = {
       'insert_section_break',
       'insert_break',
     ],
+  },
+  references: {
+    summary: 'update_toc, list_sources, add_source, insert_citation, insert_bibliography',
+    tools: ['update_toc', 'list_sources', 'add_source', 'insert_citation', 'insert_bibliography'],
   },
   styles: { summary: 'define_style', tools: ['define_style'] },
   objects: {
@@ -56,7 +60,7 @@ const TOPIC_OF = new Map(
 const OPS_TOPIC: GuideTopic = {
   name: 'ops',
   summary: 'every apply_ops op with its fields, targets, recipes and known mistakes',
-  text: () => OPS_GUIDE,
+  text: opsGuide,
 }
 
 /** The topics for the offered tools: `ops` with apply_ops, a tool topic when one of its tools is offered. */

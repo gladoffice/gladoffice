@@ -54,7 +54,7 @@
 }
 /* Hovering the brand redraws the smile from left to right, like a pen stroke; so does
    hovering or keyboard-focusing any other logo link that carries `gladoffice-logo-link`
-   (the Knowledge intro, knowledge-site.md). */
+   (the Help site's intro, help-site.md). */
 .brand:hover .gladoffice-logo-smile,
 .gladoffice-logo-link:is(:hover, :focus-visible) .gladoffice-logo-smile {
   stroke-dasharray: 1;
@@ -165,7 +165,7 @@
     background: var(--hover);
   }
 }
-/* Where the bar shows the links themselves (owner, 2026-11-12; docs/spec/knowledge-site.md,
+/* Where the bar shows the links themselves (owner, 2026-11-12; docs/spec/help-site.md,
    Header look): a rounded background on hover, and "Open GladOffice" (`site-nav-open`) a pill
    in the text colour with the ground's colour as its text. */
 @media (min-width: 1050.02px) {
@@ -479,7 +479,6 @@ summary:is(.language-button, .info-button)::-webkit-details-marker {
       .site-nav,
       .language-menu,
       #theme-button,
-      #agent-dock-button,
       #ai-button,
       .info-menu,
       #download-button,
@@ -781,8 +780,8 @@ summary.bar-menu-button::-webkit-details-marker {
   app-region: no-drag;
 }
 
-/* A site link's dropdown, the Knowledge pages' menu (docs/spec/knowledge-site.md, Rules ›
-   Knowledge menu): hovering the group or focus inside it opens it, the chevron button sets
+/* A site link's dropdown, the Help pages' menu (docs/spec/help-site.md, Rules ›
+   Help menu): hovering the group or focus inside it opens it, the chevron button sets
    aria-expanded, and Escape marks the group data-closed until the pointer or focus leaves. */
 .site-nav-group {
   position: relative;

@@ -239,6 +239,8 @@ export default {
   countInOff: 'Geen inteller',
   countInOne: '1 maat intellen',
   countInTwo: '2 maten intellen',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Pianotoetsenbord',
@@ -609,4 +611,7 @@ export default {
   clef_bass: 'Bassleutel',
   clef_alto: 'Altsleutel',
   clef_tenor: 'Tenorsleutel',
+  issueUnknownPreset:
+    'Het instrument “{preset}” ontbreekt in deze versie. Dit spoor wordt afgespeeld met {fallback}.',
+  issueUnusedParam: 'De instelling “{parameter}” van {preset} wordt niet meer gebruikt.',
 } satisfies MusicStrings

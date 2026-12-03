@@ -1,0 +1,110 @@
+{
+  "title": "Export a GladOffice design to PNG, with transparency | GladOffice",
+  "description": "Save a .glad design, poster or social post as PNG at 1x, 2x or 3x, with a transparent background if you need one. Free, in your browser, no upload.",
+  "h1": "Export a design as PNG",
+  "lead": "Turn a `.glad` design into a PNG image for the web, a chat or print. You choose the size and whether the background is kept.",
+  "app": "design",
+  "why": {
+    "h2": "Why export a design as PNG",
+    "text": "Social sites, chats and documents take images, not design files. PNG keeps text and edges sharp without compression artefacts and can have a transparent background, which logos and stickers need.",
+    "src": ["general: PNG lossless compression and alpha channel, W3C PNG specification"]
+  },
+  "steps": [
+    {
+      "title": "Open your design",
+      "text": "Press **Open Design** on this page, then choose File › Open and pick the `.glad` file, then go to the page you want.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editors.design",
+        "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen"
+      ]
+    },
+    {
+      "title": "Choose PNG",
+      "text": "Press **Export** at the top right and pick **PNG**. Set Quality to 1x, 2x or 3x; the button shows the size in pixels. Tick **Transparent background** to leave out the page's background.",
+      "src": [
+        "packages/artboard/src/components/toolbar/TopBar.svelte Export",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality title, Transparent background"
+      ]
+    },
+    {
+      "title": "Export",
+      "text": "Press **Export** and choose where to save. With Pages set to **All**, every page goes into one ZIP of numbered PNG files.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport zipPictures",
+        "packages/artboard/src/export/images.ts (numbers padded to two digits)",
+        "docs/spec/conversions.md › 7. Slides and Design (As built: <name>-png.zip)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The page exactly as the canvas draws it: the export uses the same renderer.",
+      "src": [
+        "packages/artboard/src/export/rasterize.ts (renders a page with the exact same PageRenderer used by the live canvas)"
+      ]
+    },
+    {
+      "text": "The page's size, times 1, 2 or 3. A 1080 × 1080 post at 2x is 2160 × 2160 px.",
+      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"]
+    },
+    {
+      "text": "Transparency where the page has none of its own background, or everywhere with **Transparent background**.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte rasterize (clear)",
+        "docs/spec/editors.md › Design › Exports"
+      ]
+    },
+    {
+      "text": "Text in GladOffice fonts and in fonts on your device, drawn into the image.",
+      "src": ["docs/spec/fonts.md › Exports (PNG/JPG)"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Animations are not in a PNG; the page shows its finished state. Use Video or Animated GIF for motion.",
+      "src": [
+        "packages/artboard/src/export/rasterize.ts",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS video gif"
+      ]
+    },
+    {
+      "text": "Text becomes pixels and can no longer be edited. Keep the `.glad` file for changes.",
+      "src": ["general: raster image formats", "docs/spec/editors.md › Design › Storage"]
+    },
+    {
+      "text": "Several pages come as one ZIP of numbered PNG files, such as `poster-01.png`.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport zipPictures",
+        "packages/artboard/src/export/images.ts (numbers padded to two digits)",
+        "docs/spec/conversions.md › 7. Slides and Design (As built: <name>-png.zip)"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Copy instead of saving",
+      "paragraphs": [
+        "**Copy this page as an image** in the Export dialog puts the page on the clipboard as a PNG. Paste it into a chat, an email or a document without saving a file first."
+      ],
+      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte copyToClipboard"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I export a different size than the design?",
+      "a": "Resize the design first with File › Resize design, then export. Quality only multiplies the size.",
+      "src": [
+        "packages/artboard/src/components/toolbar/TopBar.svelte 'Resize design'",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
+      ]
+    }
+  ],
+  "related": [
+    "convert/glad-to-jpg",
+    "convert/glad-to-pdf",
+    "convert/glad-to-svg",
+    "formats/glad",
+    "formats/png"
+  ]
+}

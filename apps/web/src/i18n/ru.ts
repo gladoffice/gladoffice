@@ -13,8 +13,6 @@ export default {
   switchToLight: 'Включить светлую тему',
   switchToDark: 'Включить тёмную тему',
   language: 'Язык',
-  aiSettings: 'Настройки ИИ',
-  aiSettingsTip: 'ИИ с вашим собственным API-ключом',
   github: 'GladOffice на GitHub',
   info: 'Информация',
   downloadStorage: 'Загрузка и хранилище',
@@ -249,8 +247,6 @@ export default {
   saveFormat_flac: 'Аудио FLAC, 16 бит (.flac)',
   saveFormat_flac24: 'Аудио FLAC, 24 бита (.flac)',
   saveFormat_ogg: 'Аудио Ogg Opus (.ogg)',
-  aiDialogTitle: 'ИИ с вашим собственным ключом',
-  closeAiSettings: 'Закрыть настройки ИИ',
   aiLoading: 'Загрузка локальных настроек ИИ…',
   aiLoadFailed: 'Не удалось загрузить настройки ИИ: {error}',
   dismiss: 'Закрыть уведомление',
@@ -482,7 +478,7 @@ export default {
   footerAbout: 'О программе',
   footerLicenses: 'Лицензии',
   footerStyles: 'Стили',
-  footerKnowledge: 'База знаний',
+  footerHelp: 'Справка',
   opensInNewTab: 'откроется в новой вкладке',
   installTitle: 'Установить GladOffice',
   installIntro:
@@ -730,6 +726,20 @@ export default {
   versionsLoadFailed: 'Не удалось загрузить историю версий: {error}',
   versionKeepFailed: 'Не удалось сохранить версию «{name}» в истории: {error}',
   versionMissing: 'Эта версия больше не хранится на этом устройстве.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Хранить историю в папке…',
+  gitFolderPickHolder: 'Выберите папку, содержащую {name}, или одну из её родительских папок.',
+  gitFolderLarge:
+    'В «{name}» есть большой файл ({size}). При каждом изменении в истории сохраняется полная копия, поэтому размер папки каждый раз увеличивается на эту величину.',
+  saveWithNoteMenu: 'Сохранить с заметкой…',
+  saveWithNote: 'Сохранить с заметкой',
+  saveNote: 'Заметка',
+  versionEditNote: 'Изменить заметку…',
+  versionNote: 'Заметка',
+  settingsAskNote: 'Запрашивать заметку при сохранении',
+  gitFolderDisable: 'Не хранить историю',
+  gitRestoreConfirm:
+    'Заменить файл {name} на диске версией от {time}? Она станет следующей версией в истории.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Внедрять шрифты',
   fontEmbedList: 'Шрифты для внедрения',
@@ -776,9 +786,14 @@ export default {
   hiddenDataExternalLinks: 'Ссылки на другие файлы',
   hiddenDataMacros: 'Макросы',
   hiddenDataEditProperties: 'Изменить…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'Файл открыт в другом окне',
+  openElsewhereText: 'Этот файл открыт в другом окне. Здесь он доступен только для чтения.',
+  openElsewhereEditHere: 'Редактировать здесь',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    'Файл «{name}» открыт в другом окне, поэтому здесь он не сохранён. Сначала выберите «Редактировать здесь».',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: 'Для файла {name} нужна более новая версия GladOffice',
+  newerFile:
+    'Этот файл создан в более новой версии GladOffice. Обновите GladOffice, чтобы открыть его.',
+  newerFileGet: 'Скачать последнюю версию GladOffice',
 } satisfies ShellStrings

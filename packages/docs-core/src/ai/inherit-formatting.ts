@@ -10,7 +10,7 @@
  * style for text blocks (issue #175), and the whole table/row/cell property
  * set for tables, whose cells only ever reach the model as plain text.
  */
-import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { Fragment, type Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { inlineToRuns, pmTableToModel, type PmMark, type PmNode } from '../editor/convert'
 
 const hasDelMark = (node: ProseMirrorNode) => node.marks.some((m) => m.type.name === 'del')
@@ -257,19 +257,38 @@ function inheritCellParagraph(old: ProseMirrorNode, next: PmNode, first: boolean
   return { ...styled, content: plain.content }
 }
 
+/** The explicit text edit keeps inline objects in their original paragraphs. */
+export function cellContentWithText(cell: ProseMirrorNode, text: string): Fragment | null {
+  const current = cell.textBetween(0, cell.content.size, '\n', (node) =>
+    node.type.name === 'hardBreak' ? '\n' : '',
+  )
+  if (current === text) return null
+  const old: PmNode = cell.toJSON()
+  const paras = cellParagraphs(old)
+  if (!paras.length) paras.push({ type: 'docParagraph' })
+  const isText = (node: PmNode) => node.type === 'text' || node.type === 'hardBreak'
+  const replacement = paras.map((para, i) => {
+    const inline = para.content ?? []
+    const content = inline.filter((node) => !isText(node))
+    if (i === 0 && text) {
+      const at = inline.findIndex(isText)
+      content.splice(at < 0 ? content.length : at, 0, { type: 'text', text })
+    }
+    return { type: para.type, content }
+  })
+  while (replacement.length > 1 && !replacement.at(-1)!.content.length) replacement.pop()
+  return Fragment.fromJSON(cell.type.schema, rewriteCellContent(cell, old, replacement))
+}
+
 /**
- * New cell content: unchanged text keeps the old cell's content verbatim
- * (per-run formatting, hyperlinks, images, nested tables); rewritten text
- * inherits from the old paragraphs (paragraph i from old paragraph i, extra
+ * Rewritten cell text inherits from the old paragraphs (paragraph i from old paragraph i, extra
  * paragraphs from the last one). Nested tables and anchored boxes stay put.
  */
-function inheritCellContent(old: ProseMirrorNode, oldJson: PmNode, next: PmNode): PmNode[] {
-  if (cellText(oldJson) === cellText(next)) return oldJson.content ?? []
+function rewriteCellContent(old: ProseMirrorNode, oldJson: PmNode, paras: PmNode[]): PmNode[] {
   const templates: ProseMirrorNode[] = []
   old.forEach((child) => {
     if (CELL_PARA_TYPES.has(child.type.name)) templates.push(child)
   })
-  const paras = cellParagraphs(next)
   const content: PmNode[] =
     templates.length === 0
       ? paras
@@ -308,7 +327,11 @@ function inheritCell(
       if (value != null) attrs[key] = value
     }
   }
-  return { type: oldJson.type, attrs, content: inheritCellContent(old, oldJson, next) }
+  const content =
+    cellText(oldJson) === cellText(next)
+      ? (oldJson.content ?? [])
+      : rewriteCellContent(old, oldJson, cellParagraphs(next))
+  return { type: oldJson.type, attrs, content }
 }
 
 /**

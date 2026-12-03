@@ -177,6 +177,8 @@ export default {
   'panels.properties': 'الخصائص',
   'panels.empty': 'لا يوجد شيء هنا بعد',
   'panels.bookmarkDefault': 'صفحة {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'إضافة إشارة مرجعية للصفحة الحالية',
   'panels.bookmarkRename': 'إعادة تسمية',
   'panels.bookmarkExpand': 'توسيع الإشارة المرجعية «{name}»',
@@ -951,4 +953,13 @@ export default {
   'aiSteps.ocr': 'تم التعرف على النص',
   'aiSteps.render': 'تم عرض {pages}',
   'aiSteps.renderAll': 'تم عرض الصفحات',
+  'aiSteps.annotationUpdate': 'تم تعديل تعليق توضيحي',
+  'aiSteps.linkAdd': 'تمت إضافة رابط',
+  'aiSteps.objectsList': 'تمت قراءة كائنات الصفحة',
+  'aiSteps.objectsDelete': 'تم حذف كائنات الصفحة',
+  'aiSteps.objectTransform': 'تم نقل كائن أو تدويره',
+  'aiSteps.objectsArrange': 'تم ترتيب كائنات الصفحة',
+  'aiSteps.textStyle': 'تم تعديل تنسيق النص',
+  'aiSteps.redactArea': 'تم حجب مناطق',
+  'aiSteps.redactionsApply': 'تم تطبيق علامات الحجب',
 } satisfies Record<keyof typeof en, string>;

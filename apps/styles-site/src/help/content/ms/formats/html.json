@@ -1,0 +1,122 @@
+{
+  "title": "Fail HTML: cara membukanya dengan selamat | GladOffice",
+  "description": "Fail .html ialah halaman web dalam teks. Sunting sumber dengan pratonton selamat tanpa skrip, jadikan halaman dokumen Word atau cetak sebagai PDF.",
+  "h1": "HTML",
+  "name": "HyperText Markup Language",
+  "lead": "HTML ialah format teks halaman web. Tag seperti `<h1>`, `<p>` dan `<table>` menandakan bahagian halaman, dan pelayar melukisnya.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.html`, `.htm`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`text/html`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Tim Berners-Lee di CERN; kini diselenggara oleh WHATWG"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Teks biasa dengan tag"
+    },
+    {
+      "label": "Piawaian",
+      "value": "HTML Living Standard (WHATWG)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail HTML",
+      "paragraphs": [
+        "Fail HTML ialah teks. Tag menandakan tajuk, perenggan, senarai, jadual, pautan dan imej. Gaya berasal daripada CSS, dalam fail atau fail `.css` berasingan, dan tingkah laku daripada JavaScript. Imej biasanya fail berasingan yang dinamakan oleh halaman melalui alamat.",
+        "Halaman web tersimpan, surat berita e-mel, laporan dieksport dan halaman buku EPUB ialah HTML. Satu fail `.html` sering bergantung pada fail di sisinya atau pada laman lain, jadi rupanya boleh berbeza apabila dibuka sendirian."
+      ]
+    },
+    {
+      "h2": "Cara Kod & Teks mengendalikan HTML",
+      "list": [
+        {
+          "text": "Menyerlahkan tag, atribut serta CSS dan JavaScript dalam halaman, dan memaparkan halaman yang dirender di sebelah sumber semasa anda menaip."
+        },
+        {
+          "text": "Tidak pernah menjalankan skrip halaman. Skrip, bingkai, borang, muat semula `meta` dan setiap imej, gaya atau fon dari laman lain dibuang sebelum pratonton dilukis, dan satu baris memaklumkan apabila sesuatu diketepikan."
+        },
+        {
+          "text": "Pautan dalam pratonton tidak dibuka. Pautan ke tempat dalam halaman yang sama (`#…`) masih menatal."
+        },
+        {
+          "text": "Fail › Eksport sebagai Word… menukar tataletak halaman kepada `.docx`: tajuk, perenggan, senarai dan jadual menjadi kandungan Word, dan perkara yang tidak dapat diwakili oleh Word, seperti kecerunan, menjadi imej."
+        },
+        {
+          "text": "Fail › Cetak… mencetak halaman yang telah dipaparkan. Dialog cetak pelayar membolehkan anda menyimpannya sebagai PDF."
+        }
+      ]
+    },
+    {
+      "h2": "Cara lain GladOffice menggunakan HTML",
+      "paragraphs": [
+        "[Aplikasi Dokumen](apps/doc) membuka fail HTML melalui Fail › Buka dengan › Dokumen. Ia mengekalkan struktur halaman (tajuk, perenggan, senarai, jadual dan imej terbenam) serta mengetepikan gaya dan skrip; menyimpan menulis halaman HTML ringkas. [Aplikasi PDF](apps/pdf) menambah fail HTML kepada PDF, disusun pada halaman tanpa menjalankan skrip. Aplikasi [Laman Web & Apl](apps/site) mengeksport reka bentuk anda sebagai laman web HTML."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membukanya secara lalai: sumber dengan penyerlahan, pratonton yang tidak menjalankan skrip atau memuatkan apa-apa, eksport kepada Word dan cetakan."
+    },
+    {
+      "app": "doc",
+      "text": "Melalui Fail › Buka dengan › Dokumen: menukar struktur halaman kepada dokumen boleh sunting dan menyimpannya sebagai halaman HTML ringkas."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kandungannya", "Tataletak", "Sesuai untuk"],
+    "rows": [
+      {
+        "label": "HTML",
+        "cells": [
+          "Tag, teks, pautan ke gaya dan imej",
+          "Mengalir semula mengikut tetingkap",
+          "Halaman web"
+        ]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Teks dengan tanda ringkas",
+          "Ditentukan oleh perendernya",
+          "Nota dan dokumentasi"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "Halaman tetap dengan fon dan imej di dalamnya",
+          "Tetap",
+          "Cetakan dan perkongsian versi akhir"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Pakej ZIP XML dan imej",
+          "Halaman ditentukan oleh pemproses kata",
+          "Dokumen untuk disunting dan disemak"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mengapakah imej tiada dalam pratonton?",
+      "a": "Imej daripada laman lain atau fail di sisi halaman tidak dimuatkan; pratonton menunjukkan teks alternatifnya. Imej yang disimpan di dalam fail sebagai alamat `data:` dipaparkan."
+    },
+    {
+      "q": "Apakah perbezaan antara .html dan .htm?",
+      "a": "Tiada. `.htm` berasal daripada sistem yang hanya membenarkan sambungan tiga huruf. GladOffice membuka kedua-duanya dengan cara yang sama."
+    }
+  ],
+  "related": ["formats/css", "formats/js", "formats/md", "formats/xml"]
+}

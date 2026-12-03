@@ -13,6 +13,8 @@ import type { AiTrackChangesAccess } from './track-mode'
 import type { AiPageSetupAccess } from './page-setup'
 import type { AiWatermarkAccess } from './floating-ops'
 import type { AiStyleAccess } from './style-ops'
+import type { PendingNumberingPort } from '../editor/pending-numbering'
+import { loadMoreOps, needsMoreOps } from './more-op-catalog'
 import type { AiNotesAccess } from './note-ops'
 import type { ParaIdLookup } from './block-ids'
 import {
@@ -64,6 +66,8 @@ export interface AiHeaderFooterAccess {
 /** Document-level stores beyond the PM doc (styles.xml, the page watermark), handed to the tool executor. */
 export interface AiDocExtras {
   styles?: AiStyleAccess
+  /** pending list numbering (docs/spec/docs-shared-agent.md, List numbering) */
+  lists?: PendingNumberingPort
   watermark?: AiWatermarkAccess
   trackChanges?: AiTrackChangesAccess
   design?: AiDesignAccess
@@ -151,9 +155,12 @@ export function executeTool(
           ? fail(t('aiSumSetDesign'), done.error)
           : { output: done.output, mutated: false, summary: t('aiSumSetDesign') }, // document stores, written on save
     )
-  // a 3D op's checks and changes load on use (docs-model3d.md, Laziness and budgets)
-  if (call.name === 'apply_ops' && needsModel3dOps(call.input.ops))
-    return loadModel3dOps().then(() =>
+  // a 3D op's checks and changes load on use (docs-model3d.md, Laziness and budgets), and so
+  // do the list, tab-stop and row-height ops' (docs-shared-agent.md, List numbering)
+  const model3d = needsModel3dOps(call.input.ops)
+  const more = needsMoreOps(call.input.ops)
+  if (call.name === 'apply_ops' && (model3d || more))
+    return Promise.all([model3d && loadModel3dOps(), more && loadMoreOps()]).then(() =>
       executeTool(
         editor,
         call,

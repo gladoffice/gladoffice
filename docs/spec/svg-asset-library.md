@@ -63,7 +63,8 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   `stroke-dasharray`, `opacity`, `fill-opacity`, `stroke-opacity`, `fill-rule`); on
   `<stop>`: `offset`, `stop-color`, `stop-opacity`; on `<linearGradient>`: `id`, `x1`,
   `y1`, `x2`, `y2`, `gradientUnits="userSpaceOnUse"` (required; no `gradientTransform`,
-  no `href` chains); `data-gladoffice-bone`, `data-gladoffice-swatch`. No `style`,
+  no `href` chains); `data-gladoffice-bone`, `data-gladoffice-swatch`, and the shape-only
+  `data-gladoffice-stroke-object` (section 4). No `style`,
   `class`, `on*`, `href`, `xlink:*`.
 - **Colours:** `#rrggbb` only (lower or upper case), `none`, or `url(#id)` of a gradient
   in the same file. No `currentColor`, no CSS variables, no named colours.
@@ -247,18 +248,22 @@ Four styles, the four set styles below and the pixel style of section 15; one as
 packages/templates/AUTHORING.md (recipe 28): real proportions, one view per drawing,
 verticals vertical, the two or three features that make a subject recognisable drawn so
 they read at 240 px, clean arcs and smooth Béziers, every line landing on another line or
-an edge. Stroke widths are in viewBox units (longer side 1000).
+an edge. Stroke widths are in viewBox units (longer side 1000). Where a stroke is the
+object itself (a neon tube or bicycle frame), its physical thickness is exempt from the
+line weights below. Name the object on that individual unfilled shape with
+`data-gladoffice-stroke-object="bicycle-frame"` (a lower-case kebab id) for visual review.
 
 - **`flat-cut` — flat cut-paper.** Solid filled shapes with crisp edges, no outlines
   around filled shapes (a stroke only where a thin line is the object: a bicycle tube, a
   stem, a cord, a spoke), no gradients, at most one flat darker tone for a fold or an
-  underside. At most three stroke widths (14, 8, 4 for tubes, inner lines, details).
+  underside. At most three line weights, capped at 14, 8 and 4 for tubes, inner lines and details.
   Adult proportions. Reference: the five Astra pilot assets (the package's
   `reference/astra/`) and the Larkspur look. Do: big quiet shapes, two or three tones
   per material. Don't: outlines, textures, more than one shading tone, tiny details
   that vanish at 240 px.
-- **`mono-line` — mono-line.** One stroke weight for the whole drawing (8 in a 1000
-  box; 6 for a busy scene), round caps and joins, all lines in the `outline` swatch; fill
+- **`mono-line` — mono-line.** Use one stroke weight for the whole drawing, 24 or 20 for a busy
+  scene, with a hard maximum of 28 (owner decision, 2026-12-01). Use round caps and
+  joins and the `outline` swatch for all lines; fill
   little or none: at most two flat fill swatches as colour patches behind the lines.
   **Paper under-fill on limbs** (owner, 2026-11-17, from the mono-line masters): each limb
   segment of a rigged character may have a stroke-less fill in the paper (background)
@@ -274,7 +279,7 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   (the sleeve and trouser lines continue the body's contour); a limb root is never drawn
   as a circle (it reads as a shoulder pad and closes a loop between the thighs).
 - **`rounded-cartoon` — rounded cartoon.** A thick dark outline (`outline` swatch, 14–18
-  for the silhouette, 8–10 inside) along the silhouette and every part edge (checker
+  for the silhouette, 8–10 inside, maximum 20) along the silhouette and every part edge (checker
   `cartoon-outline`: a part whose visible edge is less than half outlined, or a figure
   under 90 %, warns; a stroke hidden under a fill drawn later does not count; a cast shadow on the
   ground, in a `shadow` or `ground` swatch or a flat ellipse on the lowest edge, needs no
@@ -924,6 +929,10 @@ that a shipped pose takes the hand off (`held-prop-on-body`), a knee drawn bent 
 (`knee-bent-backward`), hair above a worn hat (`hair-above-hat`); a `start` field that is not `"empty"`, not on a `parts`
 asset, or with a painted shape on a bone that does not open from nothing (`start`).
 
+The checker reports `stroke-width` when an inherited or local weight, measured after the
+part matrix on a 1000-unit longer side, exceeds 28 for mono-line, 14/8/4 from widest to
+narrowest for flat-cut, or 20 for rounded-cartoon, except for object strokes (section 4).
+
 Warnings: proportions by style (head ÷ height, legs ÷ height; none for the set styles,
 section 4), limb pair lengths, a
 file over half its size limit, a joint ring of 270–299°; from the asset-craft study: a
@@ -1049,7 +1058,9 @@ document opened from an asset (section 11):
   extra bones (`x-…`) are left alone, except a ball or wheel on the root (section 6, Extra bones
   and other creatures), whose rotation track rolls it with the travel. Keys in the motion's time span on those tracks are
   replaced; samples a straight line between neighbours reproduces within 0.1° or 0.1
-  units are dropped. Linear easing between the kept keys.
+  units are dropped, each track on its own values (2026-12-02: a bone whose y moves no
+  longer keeps a rotation key per frame; found by the `redundant_keys` check,
+  svg-bones.md). Linear easing between the kept keys.
 - The whole application is **one undo step**.
 
 ## 11. Opening an asset in the SVG Vector editor
@@ -1438,6 +1449,8 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   it; an asset in a bundle the index does not know has `batch: null`.
   Acceptance (`samples.test.ts`): `loads the library index with format and schema` and
   `keeps the samples available when the library index has a newer major`.
+  The forest trail snow lip carries the tag "cross-country" in its SVG metadata and index.
+  Acceptance (`samples.test.ts`): `search finds the forest trail snow lip by cross-country`.
   Acceptance (`apps/web/tests/template-site.test.ts`):
   `writes the svg library beside the svg samples with a schema 1 index`.
 - **The import tool** `node tools/svg-assets/import.mjs --approved <file> --from <folder>…
@@ -1567,7 +1580,25 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   language): `searchSvgAssets(assets, query, positions?)` and `filterSvgAssets`'s
   `positions` take the query's positions, whose words and English concepts must each start a
   word of the asset's names or tags; those assets come after the ones the query's own words
-  find, with the same set-style rule. The picker asks for the positions on its first search
+  find, with the same set-style rule. The assets the query names come first
+  (libraries.md, 10, Search order; owner decision, 2026-12-02): by the shared name tiers
+  over the asset's name in the reader's language and in English (the name is the query, starts with it at a word boundary, or holds every query word as a whole word), the set
+  styles' assets first within each tier (owner decision, 2026-12-02); then the rest in the
+  order above. Only the order changes. The fly-through panel's library follows the interface
+  language (its list loaded once per language; a late list of a language left behind is
+  never applied), and the agent tools load each language's list once a session. A list the
+  network left partial (the samples alone, or English names) is used once and loaded again
+  on the next search. The names index is built in slices before a search uses it
+  (`prepareSvgNames`: the picker, the fly-through panels and the agent tools); until then a
+  search keeps the order above. Acceptance
+  (`apps/svg/src/samples.test.ts`): `the asset the query names comes first`,
+  `names first changes only the order of the assets`; `names its assets in the language the
+interface has now` (`packages/artboard/src/components/fly-through/strip/library.test.ts`),
+  `repeated searches in a language reuse one asset list`, `a list without the library is
+loaded again on the next search` (`packages/artboard/src/agent/svg-assets-tools.test.ts`),
+  `a search uses the names index only once it is built, in slices` (`apps/svg/src/samples.test.ts`),
+  `the heroes keep the names of the interface language's list when an older one comes late`
+  (`packages/artboard/src/components/fly-through/strip/Panel.test.ts`). The picker asks for the positions on its first search
   (`watchQueryPositions`), and so do the in-app agent's `svg_asset_search` and the
   fly-through's layer and strip pickers (`queryPositions`). Covered: the assets' English
   tags and names that are lexicon concepts (2,680 distinct tags, 52 % of them concepts, 99 %
@@ -1843,6 +1874,7 @@ pixel tile at a whole scale`.
 - `a size outside the scale class fails`
 - `a humanoid not drawn at 2 mm per unit fails`
 - `mono-line with two stroke widths fails`
+- `the checker accepts the target line weight and rejects an over-heavy drawing`
 - `gradients outside shaded-game fail`
 - `a file over its size limit fails`
 - `the four set styles are styles: a person in each passes`

@@ -8,7 +8,8 @@ export default {
   navPrivacy: '隐私',
   navLicenses: '许可证',
   navStyles: '风格',
-  navKnowledge: '知识库',
+  navHelp: '帮助',
+  navDocs: '开发文档',
   opensInNewTab: '在新标签页中打开',
 
   // Not found (404.html)
@@ -59,7 +60,7 @@ export default {
   templatesText: 'GladOffice的模板由其贡献者借助AI制作。',
   websiteTextHeading: '网站文本与提示词',
   websiteText:
-    '仅在GladOffice网站上发布的文本，如风格站点的风格说明和知识库中的文章，采用{ccBySa}。AI指南、应用内帮助等也随应用或命令行工具分发的文本，与代码一样采用Apache License 2.0。',
+    '仅在GladOffice网站上发布的文字，即风格网站上的风格说明和帮助网站上的文章，采用{ccBySa}许可。同时随应用或命令行工具发布的文字（如AI指南和应用内帮助）与代码一样，采用Apache许可证2.0。',
   promptsText: '风格站点和应用中供你复制的提示词，依照{cc0}捐献至公共领域。',
   promptsCheck: '在使用AI根据提示词生成的内容前，请先检查生成结果，包括是否侵犯他人的权利。',
   picturesHeading: '图片',
@@ -100,6 +101,8 @@ export default {
   builtOn3d: 'three.js（3D模型和场景）；',
   builtOnPictures:
     'ONNX Runtime、U²-Net（用于去除图片背景）和MI-GAN（用于去除物体和瑕疵；该模型使用Places2数据集训练，数据集作者将其提供给学术研究和教育使用）；',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro、CMUdict、jieba和pypinyin（离线文字转语音；Kokoro中文语音的训练数据已获LongMaoData授权）；',
   enginesText: '其许可证和署名见{notices}，其他致谢见{notice}。',

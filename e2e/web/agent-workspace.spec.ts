@@ -47,7 +47,7 @@ test('the dock creates a document in the background and writes in it', async ({ 
   await editor(page, 'code')
   const first = page.locator('.tab[aria-selected="true"]')
   const firstTitle = await first.getAttribute('title')
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   const dock = page.locator('#agent-dock')
   const composer = dock.getByRole('textbox', { name: 'Your message' })
   await composer.fill('Start a new text file and write a line in it.')
@@ -125,7 +125,7 @@ test('the workspace control undoes a Sheets user edit, then the AI edit, and eac
   await editor(page, 'code')
   const workbookTab = page.locator('.tab').nth(0)
   const textTab = page.locator('.tab').nth(1)
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   const ask = async (text: string, answer: string) => {
     const dock = page.locator('#agent-dock')
     const composer = dock.getByRole('textbox', { name: 'Your message' })

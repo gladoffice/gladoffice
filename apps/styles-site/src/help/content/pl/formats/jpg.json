@@ -1,0 +1,112 @@
+{
+  "title": "Plik JPG (JPEG): czym jest i jak go konwertować | GladOffice",
+  "description": "JPG to standardowy format zdjęć. Poznaj stratną kompresję i ograniczenia; edytuj lub konwertuj JPG bezpłatnie w przeglądarce.",
+  "h1": "JPG",
+  "name": "Obraz JPEG",
+  "lead": "JPG, zapisywany też JPEG, to najpopularniejszy format zdjęć. Zmniejsza pliki przez pomijanie szczegółów trudno dostrzegalnych dla oka.",
+  "facts": [
+    {
+      "label": "Rozszerzenia",
+      "value": "`.jpg`, `.jpeg`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`image/jpeg`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Joint Photographic Experts Group"
+    },
+    {
+      "label": "Pierwsze wydanie",
+      "value": "1992"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Stratny obraz rastrowy, bez przezroczystości"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 10918-1, ITU-T T.81"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik JPG",
+      "paragraphs": [
+        "JPEG dzieli obraz na małe bloki i zapisuje kolory każdego w zwartej postaci, zachowując mniej drobnych szczegółów przy spadku jakości. Zdjęcia z łagodnymi gradientami kompresują się bardzo dobrze. Przy ostrych krawędziach i tekście powstają rozmyte obwódki zwane artefaktami.",
+        "Każde otwarcie, zmiana i ponowny zapis JPG traci nieco więcej szczegółów. Zachowaj oryginał, a kopię roboczą zapisuj jako PNG lub PSD, jeśli edytujesz ją wielokrotnie."
+      ]
+    },
+    {
+      "h2": "Co jest w środku",
+      "list": [
+        {
+          "text": "Kolor z 8 bitami na kanał, zwykle zapisany jako jasność i dwa kanały koloru o mniejszej rozdzielczości."
+        },
+        {
+          "text": "Bez przezroczystości i warstw."
+        },
+        {
+          "text": "Dane aparatu w EXIF: data, aparat, ekspozycja, orientacja i często lokalizacja GPS."
+        },
+        {
+          "text": "Opcjonalnie osadzony profil kolorów."
+        }
+      ]
+    },
+    {
+      "h2": "Co aplikacja Obraz robi z JPG",
+      "paragraphs": [
+        "Aplikacja Obraz otwiera JPG dekoderem przeglądarki. Plik › Zapisz jako… JPEG pyta o jakość od 1 do 100 i pokazuje rozmiar wynikowego pliku; zaczyna od 90. Zwykłe Zapisz dla JPG zachowuje ostatnio wybraną dla niego jakość lub 92, jeśli jej nie wybierano. JPEG nie ma przezroczystości, więc przezroczyste obszary są zapisywane na białym tle.",
+        "Przy zapisie zmienionego obrazu zapisywane są tylko piksele: dane EXIF, takie jak data, aparat i lokalizacja, są usuwane. Jeśli obraz nie został zmieniony, Zapisz zachowuje oryginalny plik."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Otwiera i edytuje JPG z warstwami i zapisuje z wybraną jakością. Zapisuje JPG jako PNG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP lub ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kompresja", "Przezroczystość", "Otwiera się w"],
+    "rows": [
+      {
+        "label": "JPG",
+        "cells": ["Stratna", "Nie", "Każda przeglądarka i program"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Bezstratna", "Tak", "Każda przeglądarka i program"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["Stratny lub bezstratny", "Tak", "Aktualne przeglądarki, większość programów"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["Stratny lub bezstratny", "Tak", "Aktualne przeglądarki, mniej programów"]
+      },
+      {
+        "label": "HEIC",
+        "cells": ["Stratna", "Tak", "Urządzenia Apple, niektóre inne systemy"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Czy JPG to to samo co JPEG?",
+      "a": "Tak. `.jpg` i `.jpeg` to dwie pisownie tego samego formatu. Starsze wersje Windows pozwalały tylko na trzy litery, więc `.jpg` stało się popularne."
+    },
+    {
+      "q": "Jak usunąć lokalizację ze zdjęcia?",
+      "a": "Otwórz JPG w aplikacji Obraz, wprowadź dowolną zmianę i zapisz. Zapisany plik zawiera tylko piksele, bez danych EXIF, takich jak lokalizacja GPS."
+    },
+    {
+      "q": "Jak zmniejszyć JPG?",
+      "a": "Zapisz obraz ponownie jako JPEG z niższą jakością. Karta **Opcje JPEG** pokazuje rozmiar pliku podczas przesuwania suwaka. Obraz › Rozmiar obrazu… zmniejsza jego wymiary w pikselach."
+    }
+  ],
+  "related": ["formats/png", "formats/webp", "formats/heic"]
+}

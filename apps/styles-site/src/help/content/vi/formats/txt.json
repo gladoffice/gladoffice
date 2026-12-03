@@ -1,0 +1,102 @@
+{
+  "title": "Tệp TXT: văn bản thuần và cách mở | GladOffice",
+  "description": "Tệp .txt chứa văn bản thuần không định dạng. Mở với mọi bảng mã, sửa ký tự lỗi, đổi LF và CRLF rồi lưu UTF-8 trong trình duyệt.",
+  "h1": "TXT",
+  "name": "Văn bản thuần",
+  "lead": "Tệp văn bản thuần chỉ chứa ký tự và dấu xuống dòng: không phông, không ảnh, không bố trí. Mọi máy tính đều đọc được.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.txt`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`text/plain`"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Ký tự được mã hóa bằng bảng mã như UTF-8"
+    },
+    {
+      "label": "Dấu kết thúc dòng",
+      "value": "LF trên Linux và macOS, CRLF trên Windows"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp văn bản thuần là gì",
+      "paragraphs": [
+        "Tệp văn bản là chuỗi ký tự được lưu theo một bảng mã. Ngày nay phần lớn văn bản dùng UTF-8, hỗ trợ mọi ngôn ngữ. Tệp Windows cũ thường dùng bảng mã khu vực: GBK cho tiếng Trung giản thể, Big5 cho tiếng Trung phồn thể, Shift-JIS cho tiếng Nhật, EUC-KR cho tiếng Hàn hoặc Windows-1252 cho ngôn ngữ phương Tây. Mở sai bảng mã sẽ hiển thị ký tự lỗi.",
+        "Dòng kết thúc bằng ký tự xuống dòng (LF) trên Linux và macOS, còn trên Windows là ký tự về đầu dòng rồi xuống dòng (CRLF). Một số chương trình hiển thị tệp dùng kiểu kết thúc dòng khác thành một dòng dài."
+      ]
+    },
+    {
+      "h2": "Mã và văn bản xử lý tệp văn bản như thế nào",
+      "list": [
+        {
+          "text": "Nhận diện bảng mã: UTF-8, UTF-16 có hoặc không có dấu thứ tự byte, rồi GBK, Big5, Shift-JIS, EUC-KR hoặc Windows-1252. Ngôn ngữ giao diện quyết định khi hai bảng mã phù hợp ngang nhau."
+        },
+        {
+          "text": "Hiển thị bảng mã và dấu kết thúc dòng trên thanh trạng thái. Bấm bảng mã để mở lại tệp bằng bảng mã khác hoặc chọn bảng mã dùng khi Lưu; bấm LF hoặc CRLF để chuyển toàn bộ dấu kết thúc dòng."
+        },
+        {
+          "text": "Tệp đọc bằng bảng mã cũ hoặc UTF-16 không có dấu thứ tự byte sẽ được lưu thành UTF-8, trừ khi bạn chọn bảng mã gốc trong Lưu với bảng mã. Tệp UTF-8 và UTF-16 có dấu thứ tự byte giữ nguyên bảng mã; tệp chưa sửa được lưu lại nguyên từng byte."
+        },
+        {
+          "text": "Có Tìm và thay thế, Tự ngắt dòng, Kiểm tra chính tả (mặc định tắt) và Tệp › In… để in văn bản."
+        },
+        {
+          "text": "Tài liệu văn bản mới có tên `Untitled.txt`. Khi dòng đầu là tiêu đề Markdown, tệp được đặt tên theo tiêu đề và trở thành tệp `.md`."
+        }
+      ]
+    },
+    {
+      "h2": "Tạo tệp văn bản từ ứng dụng khác",
+      "paragraphs": [
+        "[Ứng dụng Tài liệu](apps/doc) lưu mọi tài liệu thành `.txt` qua Tệp › Lưu dưới dạng…; định dạng, ảnh và bố trí bị bỏ, ô bảng được ngăn bằng tab. [Ứng dụng PDF](apps/pdf) ghi văn bản PDF thành tệp `.txt` từ thẻ Chuyển đổi."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Mở và lưu bằng một trong tám bảng mã, với dấu kết thúc dòng LF hoặc CRLF, tìm kiếm, kiểm tra chính tả và in."
+    },
+    {
+      "app": "doc",
+      "text": "Qua Tệp › Mở bằng › Tài liệu: mỗi dòng trở thành một đoạn; Lưu ghi lại văn bản thuần theo bảng mã và dấu kết thúc dòng của tệp. Tệp `.txt` không lưu được định dạng; Tệp › Lưu dưới dạng… có thể ghi `.docx` thay thế."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Định dạng nội dung", "Mở bằng", "Phù hợp nhất cho"],
+    "rows": [
+      {
+        "label": "TXT",
+        "cells": ["Không có", "Mọi trình soạn thảo văn bản", "Ghi chú, nhật ký, dữ liệu, mã"]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Dấu đánh dấu đơn giản trong văn bản",
+          "Mọi trình soạn thảo văn bản, nhiều ứng dụng dựng được",
+          "Ghi chú và tài liệu có tiêu đề, danh sách"
+        ]
+      },
+      {
+        "label": "RTF",
+        "cells": ["Phông, kiểu, bảng", "Trình xử lý văn bản", "Tài liệu có định dạng đơn giản"]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["Bố cục trang đầy đủ", "Trình xử lý văn bản", "Tài liệu để sửa, in và chia sẻ"]
+      }
+    ]
+  },
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
+  "faq": [
+    {
+      "q": "Tôi có thể đổi đuôi tệp .txt không?",
+      "a": "Có. Văn bản thuần có thể lưu dưới bất kỳ tên nào, chẳng hạn `notes.md` hoặc `data.csv`; Mã và văn bản chuyển tô sáng và xem trước theo loại mới."
+    }
+  ]
+}

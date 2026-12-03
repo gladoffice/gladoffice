@@ -651,7 +651,13 @@ export async function mountEditor(
 
   // the shared agent surface, for a shell-minted mount session (docs/spec/agent-editors.md)
   const agent = context.agentSessionId
-    ? createLazyArtboardAgentSurface(context.templates ? { templates: context.templates } : {})
+    ? createLazyArtboardAgentSurface({
+        ...(context.templates ? { templates: context.templates } : {}),
+        // the files the user attached to a message (agent-editors.md, The user's files)
+        ...(context.agentHost?.readAttachment
+          ? { readAttachment: context.agentHost.readAttachment.bind(context.agentHost) }
+          : {}),
+      })
     : undefined
   let disposed = false
   const dispose = () => {
@@ -877,7 +883,8 @@ export async function mountEditor(
         format === 'webp'
       ) {
         if (!playsAsVideo(kind)) throw new Error(`Unknown export format: ${format}`)
-        ;({ blob, file } = await (
+        let told: { notes: string[]; simplified: string[]; skipped: string[]; ext: string }
+        ;({ blob, file, told } = await (
           await dialog()
         ).motionExport(
           doc,
@@ -886,6 +893,20 @@ export async function mountEditor(
           exportSettingsFor(format === 'mp4' || format === 'webm' ? 'video' : 'gif', settings),
           onProgress,
         ))
+        // the dialog's notice (a fallback, Opus sound, sounds left out…), with the Linux
+        // desktop app's install advice where it helps (docs/spec/desktop.md, Linux media)
+        if (told.notes.length) {
+          const [{ needsCodecHelp, videoNotice }, { linuxMediaHelp }] = await Promise.all([
+            import('./components/dialogs/export-formats'),
+            import('@gladoffice/platform/desktop-media'),
+          ])
+          const asked = needsCodecHelp(told.notes) ? await linuxMediaHelp() : null
+          const help = asked && needsCodecHelp(told.notes, asked) ? asked : null
+          const { notes, simplified, skipped, ext } = told
+          const container = format === 'mp4' ? 'mp4' : 'webm'
+          const notice = videoNotice(notes, simplified, skipped, ext, container, help)
+          if (notice !== t('Exported')) motionNotice = notice
+        }
       } else if (format === 'hyperframes' && playsAsVideo(kind)) {
         // the Export dialog's HyperFrames (docs/spec/video.md, 5)
         const { exportHyperFrames } = await import('./export/hyperframes')

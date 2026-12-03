@@ -167,6 +167,7 @@ function accesses(
     return xml
   }
   return {
+    references: file,
     comments: {
       list: () => file.comments,
       add: (range, text, meta) =>
@@ -262,6 +263,12 @@ function accesses(
     extras: {
       // apply_ops { id } targets: the opened file's paragraph ids (agent-editors.md, Docs block ids)
       paraIdOf: (docxIndex) => paraIdsOf(file.doc?.parsed.blocks)(docxIndex),
+      // pending list numbering, carried by the run's store step (docs-shared-agent.md, List numbering)
+      lists: {
+        parsed: () => file.doc?.parsed.numbering,
+        get: () => file.pendingNumbering,
+        set: (next) => file.setPendingNumbering(next),
+      },
       // A mode of the editor, not a document store: it switches at once, outside the
       // run's undo group, like Review › Track Changes (docs/spec/docs-shared-agent.md).
       ...(getTrackMode

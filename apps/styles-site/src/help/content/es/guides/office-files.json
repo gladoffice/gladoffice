@@ -1,0 +1,64 @@
+{
+  "title": "Archivos de Word, Excel y PowerPoint en GladOffice | GladOffice",
+  "description": "Abran y guarden archivos DOCX, XLSX y PPTX en GladOffice. Descubran qué aplicación abre cada formato, cómo se sustituyen e incrustan las fuentes y qué pasa con las macros y los formatos antiguos.",
+  "h1": "Archivos de Word, Excel y PowerPoint",
+  "lead": "Las aplicaciones [Documento](apps/doc), [Hoja de cálculo](apps/sheet) y [Presentación](apps/slides) abren y guardan archivos de Office en su formato original. Esta página explica lo que comparten: fuentes, macros y formatos antiguos.",
+  "glyph": "file-text",
+  "apps": ["doc", "sheet", "slides"],
+  "sections": [
+    {
+      "h2": "Fuentes que no están en su dispositivo",
+      "list": [
+        {
+          "text": "Si una fuente indicada en el archivo se muestra con otra, aparece un aviso encima del documento. La opción **Detalles** muestra, para cada fuente, cuál la sustituye y si los anchos de los caracteres coinciden o cambia el aspecto. Si todas las fuentes sustitutas conservan los anchos, no aparece el aviso, porque la disposición no cambia."
+        },
+        {
+          "text": "Al cerrar el aviso, queda oculto para ese archivo hasta que cambien sus fuentes. El archivo conserva cada nombre de fuente tal como está escrito. Otro programa usará la fuente original si está instalada."
+        },
+        {
+          "text": "Las listas de fuentes muestran las fuentes comunes del dispositivo sin pedir permiso. En Chrome y Edge, la opción **Mostrar todas las fuentes de este dispositivo** pide acceso a todas las fuentes instaladas una sola vez."
+        }
+      ]
+    },
+    {
+      "h2": "Incrustar fuentes al guardar",
+      "list": [
+        {
+          "text": "En las aplicaciones Documento y Presentación, **Guardar como** ofrece el interruptor **Incrustar fuentes**, desactivado de forma predeterminada. La misma opción aparece en **Archivo › Propiedades del documento…**, en **Fuentes**. La elección se guarda en el archivo y se respeta al volver a guardar, sin pedir confirmación."
+        },
+        {
+          "text": "La lista muestra todas las fuentes que usa el documento. Las fuentes de GladOffice y las que ya incluye el archivo están marcadas. Las fuentes del dispositivo nunca se marcan de forma predeterminada y llevan `*`. Si deciden incrustar una, deben tener permiso para hacerlo."
+        },
+        {
+          "text": "Calibri, Cambria y las demás fuentes de Office que GladOffice muestra con una fuente sustituta no se incrustan. Sus nombres se conservan en el archivo."
+        },
+        {
+          "text": "La opción **Qué parte de cada fuente se incrusta** permite elegir **Fuente completa**, **Subconjuntos usados** o **Caracteres usados**. Caracteres usados es la opción predeterminada y produce el archivo más pequeño."
+        },
+        {
+          "text": "Firefox y Safari no pueden leer fuentes instaladas. Por eso, solo pueden incrustarse fuentes del dispositivo en Chrome, Edge o en la aplicación de escritorio."
+        }
+      ]
+    },
+    {
+      "h2": "Macros",
+      "list": [
+        {
+          "text": "Las macros de los archivos `.docm`, `.xlsm` y `.pptm` nunca se ejecutan. Si usan Guardar o Guardar como en el mismo formato compatible con macros, se conservan sin cambios."
+        },
+        {
+          "text": "Si guardan en cualquier otro formato, incluido PDF, se omiten. La lista de formatos muestra **Las macros no se guardan en este formato.** antes de escribir nada."
+        }
+      ]
+    },
+    {
+      "h2": "Archivos antiguos de Office y OpenDocument",
+      "list": [
+        {
+          "text": "Los archivos `.doc`, `.xls`, `.ppt`, `.rtf` y los formatos OpenDocument se abren y guardan con el conversor de documentos, que se ejecuta en su dispositivo. La aplicación web completa y la de escritorio ya lo incluyen. En la aplicación web ligera o en una pestaña del navegador, se descarga la primera vez que se necesita."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/troubleshooting", "guides/getting-started", "guides/shortcuts"]
+}

@@ -1,0 +1,94 @@
+{
+  "title": "RAW z aparatu (DNG, CR2, NEF, ARW): darmowy podgląd | GladOffice",
+  "description": "DNG, CR2, CR3, NEF, ARW i inne pliki RAW z aparatów zawierają dane z matrycy i podgląd JPEG. Otwórz podgląd w przeglądarce i zapisz jako JPG lub PNG.",
+  "h1": "Pliki RAW z aparatów i format DNG",
+  "name": "Obraz RAW z aparatu (Digital Negative i formaty producentów aparatów)",
+  "lead": "Plik RAW zachowuje to, co zarejestrowała matryca, zanim aparat przekształcił te dane w zdjęcie. DNG to otwarty format firmy Adobe. Canon, Nikon, Sony, Olympus, Panasonic i Fujifilm mają własne formaty.",
+  "facts": [
+    {
+      "label": "Rozszerzenia",
+      "value": "`.dng`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.orf`, `.rw2`, `.raf`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`image/x-adobe-dng` dla DNG; dla pozostałych formatów nie ma powszechnie stosowanego typu"
+    },
+    {
+      "label": "Twórca",
+      "value": "Adobe (DNG); Canon (CR2, CR3), Nikon (NEF), Sony (ARW), Olympus (ORF), Panasonic (RW2), Fujifilm (RAF)"
+    },
+    {
+      "label": "DNG od roku",
+      "value": "2004"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Dane z matrycy wraz z ustawieniami aparatu i co najmniej jednym osadzonym podglądem JPEG"
+    },
+    {
+      "label": "Standard",
+      "value": "DNG: Adobe Digital Negative Specification, specyfikacja oparta na TIFF; producenci nie publikują specyfikacji własnych formatów"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co zawiera plik RAW z aparatu?",
+      "paragraphs": [
+        "Plik RAW zawiera po jednej wartości na piksel matrycy, jeszcze przed demozaikowaniem, ustawieniem balansu bieli, wyostrzeniem i zastosowaniem krzywej tonalnej. Program do wywoływania plików RAW, taki jak Lightroom, darktable czy RawTherapee, wykonuje te operacje później. Dzięki temu można jeszcze zmienić ekspozycję i kolory bez utraty jakości.",
+        "Większość plików RAW ma strukturę podobną do TIFF, z katalogami znaczników. CR3 wykorzystuje bloki ISO, tak jak MP4, a RAF ma własny nagłówek. Niemal wszystkie te pliki zawierają też duży podgląd JPEG lub obraz JPEG w pełnej rozdzielczości, utworzony przez aparat na potrzeby jego ekranu i szybkiego przeglądania."
+      ]
+    },
+    {
+      "h2": "Co otwiera aplikacja Obraz?",
+      "list": [
+        {
+          "text": "Największy podgląd JPEG zapisany w pliku. Aplikacja znajduje go w katalogach TIFF i notatkach producenta, blokach ISO (CR3) lub nagłówku (RAF), po czym obraca go zgodnie z orientacją zapisaną w pliku."
+        },
+        {
+          "text": "Po otwarciu wyświetla komunikat: „To podgląd obrazu z aparatu, a nie pełne dane RAW”."
+        },
+        {
+          "text": "Aplikacja nie dekoduje samych danych z matrycy, więc nie pozwala ustawić balansu bieli ani odzyskać szczegółów przez korektę ekspozycji. Dostępne dekodery RAW są na licencji LGPL i projekt ich nie dołącza."
+        },
+        {
+          "text": "Jeśli plik nie zawiera podglądu, nie otworzy się. Aplikacja wyświetli komunikat: „Ten plik RAW z aparatu nie zawiera obrazu podglądu do otwarcia”."
+        },
+        {
+          "text": "Aplikacja nie zapisuje plików RAW. Polecenie Zapisz tworzy plik PNG obok oryginału, a Plik › Zapisz jako pozwala wybrać JPEG i inne formaty obrazów."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "W każdej przeglądarce otwiera osadzony podgląd pliku DNG, CR2, CR3, NEF, ARW, ORF, RW2 lub RAF. Możesz go wykadrować, wyretuszować i zapisać w formacie JPEG, PNG lub innym formacie obrazu."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Zawiera", "Późniejsza edycja", "Otwiera się w"],
+    "rows": [
+      {
+        "label": "RAW z aparatu",
+        "cells": [
+          "Dane z matrycy i podgląd JPEG",
+          "Ekspozycja, balans bieli, kolory",
+          "Programach do wywoływania RAW; podgląd także w wielu przeglądarkach obrazów"
+        ]
+      },
+      {
+        "label": "DNG",
+        "cells": [
+          "Te same dane, w formacie o publicznie opisanej strukturze",
+          "Ekspozycja, balans bieli, kolory",
+          "Większości programów do wywoływania RAW"
+        ]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Gotowe zdjęcie", "Niewiele zmian bez utraty jakości", "Wszystkim"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
+}

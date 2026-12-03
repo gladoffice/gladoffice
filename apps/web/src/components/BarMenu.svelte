@@ -6,7 +6,6 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { htmlDir, htmlLang, type Lang } from '@gladoffice/i18n'
-  import type { Snippet } from 'svelte'
   import { githubMark, icon } from '../icons'
   import { nativeLanguageNames } from '../language-names'
   import type { InfoLink, LanguageLink, SiteLink, TopBarLabels } from '../topbar'
@@ -22,6 +21,7 @@
     siteLinks,
     info,
     aiHref,
+    aiOpen = false,
     installHref,
     installFileHref,
     settingsHref,
@@ -30,7 +30,6 @@
     onAiSettings,
     onInstall,
     onSettings,
-    items,
   }: {
     labels: TopBarLabels
     lang: Lang
@@ -39,6 +38,8 @@
     siteLinks?: SiteLink[]
     info?: InfoLink[]
     aiHref?: string
+    /** whether the agent dock the AI row toggles is open */
+    aiOpen?: boolean
     installHref?: string
     installFileHref?: string
     settingsHref?: string
@@ -47,8 +48,6 @@
     onAiSettings?: (event: MouseEvent) => void
     onInstall?: (event: MouseEvent) => void
     onSettings?: (event: MouseEvent) => void
-    /** the app's own rows, such as the AI assistant's toggle */
-    items?: Snippet
   } = $props()
 
   const wire = (root: HTMLDetailsElement) => ({ destroy: wireBarMenu(root) })
@@ -191,14 +190,14 @@
       <a
         class="bar-menu-item"
         data-bar-item
-        role="menuitem"
+        role="menuitemcheckbox"
+        aria-checked={aiOpen}
         tabindex="-1"
         href={aiHref}
         onclick={(event) => plainClick(event) && onAiSettings?.(event)}
-        >{@html trustedHtml(icon('ai'))}<span>{labels.aiSettings}</span></a
+        >{@html trustedHtml(icon('ai'))}<span>{labels.agentDock}</span></a
       >
     {/if}
-    {@render items?.()}
     {#if installHref}
       <a
         class="bar-menu-item"

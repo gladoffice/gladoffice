@@ -1,0 +1,94 @@
+{
+  "title": "RAW (DNG, CR2, NEF, ARW): apri gratis l’anteprima | GladOffice",
+  "description": "DNG, CR2, CR3, NEF, ARW e altri file RAW contengono i dati del sensore e un’anteprima JPEG. Apri l’anteprima nel browser e salvala in JPG o PNG.",
+  "h1": "File RAW delle fotocamere e DNG",
+  "name": "Immagine RAW della fotocamera (Digital Negative e formati dei produttori)",
+  "lead": "Un file RAW conserva ciò che il sensore ha registrato prima che la fotocamera lo trasformasse in una foto. DNG è la versione aperta di Adobe; Canon, Nikon, Sony, Olympus, Panasonic e Fujifilm hanno ciascuna il proprio formato.",
+  "facts": [
+    {
+      "label": "Estensioni",
+      "value": "`.dng`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.orf`, `.rw2`, `.raf`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`image/x-adobe-dng` per DNG; per gli altri non c’è un tipo di uso comune"
+    },
+    {
+      "label": "Creato da",
+      "value": "Adobe (DNG); Canon (CR2, CR3), Nikon (NEF), Sony (ARW), Olympus (ORF), Panasonic (RW2), Fujifilm (RAF)"
+    },
+    {
+      "label": "DNG disponibile dal",
+      "value": "2004"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Dati del sensore con le impostazioni della fotocamera e una o più anteprime JPEG incorporate"
+    },
+    {
+      "label": "Standard",
+      "value": "DNG: Adobe Digital Negative Specification, basata su TIFF; le specifiche dei formati dei produttori non sono pubbliche"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cosa contiene il file RAW di una fotocamera",
+      "paragraphs": [
+        "Un file RAW contiene un valore per ogni pixel del sensore, prima della demosaicizzazione, del bilanciamento del bianco, dell’aumento della nitidezza e dell’applicazione della curva tonale. Programmi di sviluppo RAW come Lightroom, darktable o RawTherapee eseguono questi passaggi in seguito, lasciandoti regolare esposizione e colore senza perdita di qualità.",
+        "La maggior parte dei file RAW ha una struttura simile a TIFF, con directory di tag. CR3 usa contenitori ISO come MP4, mentre RAF ha una propria intestazione. Quasi tutti includono anche un JPEG a piena risoluzione o di grandi dimensioni, creato dalla fotocamera per il suo schermo e per la visualizzazione rapida."
+      ]
+    },
+    {
+      "h2": "Cosa apre l’app Immagine",
+      "list": [
+        {
+          "text": "Apre l’anteprima JPEG più grande che trova nelle directory TIFF e nelle note del produttore, nei contenitori ISO (CR3) o nell’intestazione (RAF). La ruota secondo l’orientamento indicato nel file."
+        },
+        {
+          "text": "Una volta aperta l’anteprima, compare il messaggio: «Questa è l’anteprima generata dalla fotocamera. Non contiene tutti i dati RAW.»"
+        },
+        {
+          "text": "I dati del sensore non vengono decodificati: non puoi quindi regolare il bilanciamento del bianco né recuperare l’esposizione. I decodificatori RAW disponibili sono distribuiti con licenza LGPL e non sono inclusi nel progetto."
+        },
+        {
+          "text": "Se il file non contiene un’anteprima, non si apre e l’app segnala: «Questo file RAW della fotocamera non contiene un’immagine di anteprima da aprire.»"
+        },
+        {
+          "text": "L’app non salva in RAW. Salva crea un PNG accanto all’originale; File › Salva con nome offre JPEG e gli altri formati di immagine."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Apre in qualsiasi browser l’anteprima incorporata in un file DNG, CR2, CR3, NEF, ARW, ORF, RW2 o RAF. Puoi ritagliarla, ritoccarla e salvarla in JPEG, PNG o in un altro formato di immagine."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Contiene", "Modifiche successive", "Si apre in"],
+    "rows": [
+      {
+        "label": "RAW della fotocamera",
+        "cells": [
+          "Dati del sensore e anteprima JPEG",
+          "Esposizione, bilanciamento del bianco, colore",
+          "Programmi di sviluppo RAW; anteprima in molti visualizzatori"
+        ]
+      },
+      {
+        "label": "DNG",
+        "cells": [
+          "Gli stessi dati, in un formato documentato",
+          "Esposizione, bilanciamento del bianco, colore",
+          "La maggior parte dei programmi di sviluppo RAW"
+        ]
+      },
+      {
+        "label": "JPG",
+        "cells": ["La foto finita", "Poche modifiche senza perdita di qualità", "Ovunque"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
+}

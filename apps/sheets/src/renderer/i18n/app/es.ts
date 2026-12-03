@@ -796,7 +796,6 @@ export const es = {
   appFormatPaneDetail: 'Ejes, ancho del espacio, separación',
   appGroupChartActions: 'Acciones del gráfico',
   appRemoveFromSheet: 'Quitar de la hoja',
-  appGroupAiAssistant: 'Asistente de IA',
   appGroupTables: 'Tablas',
   appFromSelection: 'Desde la selección',
   appEditPivotTable: 'Editar tabla dinámica',

@@ -425,7 +425,7 @@ test('import keeps a declared start: "empty" and refuses it where nothing opens 
     author: 'Test',
     start: 'empty',
   }
-  const check = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000"><metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">${JSON.stringify(meta)}</gladoffice:asset></metadata><g data-gladoffice-bone="check"><circle cx="900" cy="150" r="30" fill="#2F6B57" data-gladoffice-swatch="primary"/><path d="M 100 500 L 400 820 L 900 150" fill="none" stroke="#183E37" stroke-width="40" data-gladoffice-swatch="outline"/></g></svg>`
+  const check = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000"><metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">${JSON.stringify(meta)}</gladoffice:asset></metadata><g data-gladoffice-bone="check"><circle cx="900" cy="150" r="30" fill="#2F6B57" data-gladoffice-swatch="primary"/><path d="M 100 500 L 400 820 L 900 150" fill="none" stroke="#183E37" stroke-width="24" data-gladoffice-swatch="outline"/></g></svg>`
   const person = withMeta(fixture(PERSON), (m) => {
     m.start = 'empty'
   })

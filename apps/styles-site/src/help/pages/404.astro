@@ -1,0 +1,40 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// Not found (docs/spec/help-site.md, Build and hosting › Not found): the static-assets
+// Worker answers a missing path under /help and /<lang>/help with this page (dist-help/404.html,
+// the nearest 404.html of every path) and status 404. English only for now; its words are in
+// i18n/en.ts with the site's other strings.
+import HelpPage from '../layouts/HelpPage.astro'
+import { SITE_URL, absolute, pathOf } from '../lib/site'
+import { neutralTheme } from '../lib/theme'
+import { helpStrings } from '../i18n/strings'
+
+const lang = 'en'
+const s = helpStrings(lang)
+---
+
+<HelpPage
+  lang={lang}
+  id="help"
+  title={`${s.notFoundTitle} · GladOffice`}
+  description={s.notFoundText}
+  languages={['en']}
+  crumbs={[
+    { name: s.crumbHelp, url: absolute(pathOf('help', lang)) },
+    { name: s.notFoundTitle, url: SITE_URL },
+  ]}
+  bodyClass="t-hub not-found"
+  bodyStyle={neutralTheme()}
+  notFound
+>
+  <div class="hero hero-hub">
+    <div class="hero-text">
+      <h1>{s.notFoundTitle}</h1>
+      <p class="lead">{s.notFoundText}</p>
+      <p class="cta">
+        <a class="btn" href={pathOf('help', lang)}>{s.notFoundHub}</a>
+        <a href="/">{s.notFoundApp}</a>
+      </p>
+    </div>
+  </div>
+</HelpPage>

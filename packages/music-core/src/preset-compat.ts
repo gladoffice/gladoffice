@@ -4,7 +4,14 @@
  * File format › Renamed and removed instruments). Add an entry in the change that renames or
  * removes; each entry stays for good, and an old name is never reused for another sound.
  */
-import { PRESETS, defaultParams, defaultTracks, type InstrumentPreset, type Track } from './model'
+import {
+  PRESETS,
+  defaultParams,
+  defaultTracks,
+  paramSpecs,
+  type InstrumentPreset,
+  type Track,
+} from './model'
 
 /** Presets renamed after Alpha: old name → new name. None so far. */
 export const PRESET_RENAMES: Record<string, InstrumentPreset> = {}
@@ -14,6 +21,19 @@ export const PARAM_RENAMES: Partial<Record<InstrumentPreset, Record<string, stri
 
 /** Presets removed after Alpha: old name → the nearest preset left, of the same family. */
 export const REMOVED_PRESETS: Record<string, InstrumentPreset> = {}
+
+/** `value` held inside `range`: how a setting out of its range plays. */
+export const clampTo = (value: number, range: { min: number; max: number }): number =>
+  Math.min(range.max, Math.max(range.min, value))
+
+/**
+ * The tempos a score plays as written: wider than the editor's 20 to 300 (`BPM_RANGE`), as
+ * the classical library writes 10 to 550 and a bar's `tempo` up to 1000.
+ */
+const PLAYED_BPM = { min: 10, max: 1000 }
+
+/** A tempo as it plays. */
+export const playedBpm = (bpm: number): number => clampTo(bpm, PLAYED_BPM)
 
 const own = <T>(table: Record<string, T> | undefined, key: string): T | undefined =>
   table && Object.hasOwn(table, key) ? table[key] : undefined
@@ -42,13 +62,16 @@ export function renamedInstrument<T extends { preset: string; params: Record<str
 }
 
 /**
- * The preset's parameters as they play: the track's values, defaults for any it leaves out.
- * A name the preset does not have is left out, and so are an unknown preset's own.
+ * The preset's parameters as they play: the track's values clamped to their ranges, defaults
+ * for any it leaves out. A name the preset does not have is left out, and so are an unknown
+ * preset's own.
  */
 export function effectiveParams(track: Pick<Track, 'instrument'>): Record<string, number> {
   const { preset, params } = track.instrument
   const out = defaultParams(preset)
-  if (knownPreset(preset)) for (const k in out) if (Object.hasOwn(params, k)) out[k] = params[k]!
+  if (!knownPreset(preset)) return out
+  const specs = paramSpecs(preset)
+  for (const k in out) if (Object.hasOwn(params, k)) out[k] = clampTo(params[k]!, specs[k]!)
   return out
 }
 

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { StyleRules } from './style-never'
 
 export type Severity = 'error' | 'warn' | 'info'
 export const CRITIC_CHECKS = [
@@ -23,6 +24,7 @@ export const CRITIC_CHECKS = [
   'upscaled',
   'empty-frame',
   'unlinked-page',
+  'style',
 ] as const
 export type CriticCheck = (typeof CRITIC_CHECKS)[number]
 
@@ -82,6 +84,8 @@ export interface CriticOptions {
    * most warnings and say so
    */
   estimate?: boolean
+  /** the document's style rules, where the host has them (critic-style.ts) */
+  style?: StyleRules
   /** a picture's source size; default: read from a data URL's header */
   pictureSize?: (src: string) => { width: number; height: number } | undefined
 }

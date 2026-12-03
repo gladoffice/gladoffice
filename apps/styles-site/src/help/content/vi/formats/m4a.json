@@ -1,0 +1,97 @@
+{
+  "title": "Tệp M4A là gì, cách mở và chuyển đổi | GladOffice",
+  "description": "M4A là âm thanh MPEG-4, thường AAC, dùng trên thiết bị Apple và nhiều điện thoại. Tìm hiểu, sửa miễn phí trong trình duyệt, chuyển sang MP3 hoặc WAV.",
+  "h1": "M4A",
+  "name": "MPEG-4 Audio",
+  "lead": "M4A là MP4 chỉ chứa âm thanh, thường nén AAC. Apple Music, iTunes và nhiều ứng dụng ghi âm điện thoại lưu dạng này.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.m4a`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`audio/mp4`, cũng có `audio/x-m4a`"
+    },
+    {
+      "label": "Vỏ chứa",
+      "value": "MP4, định dạng tệp phương tiện cơ sở ISO"
+    },
+    {
+      "label": "Âm thanh bên trong",
+      "value": "Thường AAC (mất dữ liệu), đôi khi Apple Lossless (ALAC)"
+    },
+    {
+      "label": "Tác giả",
+      "value": "MPEG (vỏ chứa và AAC); tên `.m4a` đến từ Apple"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp M4A là gì",
+      "paragraphs": [
+        "M4A dùng cùng vỏ với video MP4 nhưng chỉ có rãnh âm thanh. Đuôi `.m4a` báo trình phát và máy tính rằng không có hình để hiển thị.",
+        "Hầu hết M4A chứa AAC, nghe tốt hơn MP3 ở cùng tốc độ bit. Một số chứa Apple Lossless giữ mọi mẫu, nên chỉ phần mở rộng không cho biết tệp có mất dữ liệu hay không."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "Hộp `ftyp` nêu loại tệp, hộp `moov` mô tả rãnh, hộp `mdat` chứa âm thanh nén."
+        },
+        {
+          "text": "Thường có thẻ trong `moov`: tiêu đề, nghệ sĩ, album và ảnh bìa."
+        },
+        {
+          "text": "Danh sách chỉnh sửa báo trình phát bỏ đoạn im lặng đầu do bộ mã hóa AAC thêm."
+        }
+      ]
+    },
+    {
+      "h2": "GladOffice ghi gì thành M4A",
+      "paragraphs": [
+        "Ứng dụng Âm thanh ghi AAC-LC ở 192 kbit/s, mono hoặc stereo, ở 44.1 hay 48 kHz; tần số khác lấy mẫu lại về 48 kHz. Bộ ghi MP4 riêng đặt mô tả rãnh trước âm thanh để phát trước khi tải hết tệp, thêm danh sách chỉnh sửa bỏ các mẫu khởi động bộ mã hóa.",
+        "Mã hóa AAC do bộ mã hóa WebCodecs trình duyệt thực hiện. Firefox không có bộ mã hóa AAC nên không có M4A. Nếu không ghi được M4A, Lưu chuyển M4A đã mở thành WAV cùng tên; tệp gốc giữ nguyên."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Mở M4A nếu trình duyệt giải mã được, lưu M4A nếu mã hóa AAC được, hoặc MP3, WAV, FLAC, Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Vỏ chứa", "Âm thanh", "Ghi chú"],
+    "rows": [
+      {
+        "label": "M4A",
+        "cells": ["MP4", "AAC hoặc Apple Lossless", "Thẻ và ảnh bìa trong tệp"]
+      },
+      {
+        "label": "AAC",
+        "cells": ["Không có (khung ADTS)", "AAC", "Luồng thô; ít chỗ cho thẻ"]
+      },
+      {
+        "label": "MP4",
+        "cells": ["MP4", "Video có âm thanh", "Cùng vỏ chứa, có rãnh hình"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Không có (khung MP3)", "MP3", "Phát được trên nhiều thiết bị cũ hơn"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Apple Lossless M4A sẽ ra sao khi tôi lưu?",
+      "a": "Nếu trình duyệt mở được và mã hóa AAC được, Lưu ghi lại AAC mất dữ liệu; nếu không mã hóa AAC được, tạo WAV cùng tên. Chọn Tệp › Lưu dưới dạng… rồi FLAC hoặc WAV để không mất dữ liệu."
+    },
+    {
+      "q": "Có giữ ảnh bìa và thẻ không?",
+      "a": "Không sau khi chỉnh sửa. M4A ứng dụng Âm thanh ghi không có tiêu đề, nghệ sĩ hoặc bìa. Lưu không thay đổi thì tệp giữ chúng."
+    }
+  ],
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
+}

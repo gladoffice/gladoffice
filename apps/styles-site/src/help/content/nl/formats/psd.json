@@ -1,0 +1,118 @@
+{
+  "title": "PSD-bestand: gratis openen en bewerken | GladOffice",
+  "description": "PSD is het lagenformaat van Photoshop. Bewerk PSD-lagen, maskers en overvloeimodi gratis in je browser, sla terug op als PSD of zet het om naar PNG.",
+  "h1": "PSD",
+  "name": "Photoshop Document",
+  "lead": "PSD is het bestand waarin Adobe Photoshop werk opslaat. Het bewaart elke laag, elk masker en elke instelling zodat je de afbeelding later opnieuw kunt bewerken.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.psd`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`image/vnd.adobe.photoshop`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "Adobe"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Rasterafbeelding met lagen en een samengevoegde kopie"
+    },
+    {
+      "label": "Maximale afmetingen",
+      "value": "30,000 × 30,000 px; grotere afbeeldingen gebruiken PSB"
+    },
+    {
+      "label": "Standaard",
+      "value": "Adobe Photoshop File Formats Specification (gepubliceerd door Adobe, geen open standaard)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een PSD-bestand?",
+      "paragraphs": [
+        "Een PSD bevat de afbeelding als lagen: pixellagen, tekst, vormen, groepen, maskers, aanpassingslagen en laageffecten zoals schaduwen. Het slaat ook een samengevoegde kopie van de volledige afbeelding op, die programma's zonder lagenondersteuning kunnen tonen.",
+        "Ontwerpers sturen PSD-bestanden wanneer de ontvanger onderdelen moet kunnen wijzigen. Als je de afbeelding alleen wilt bekijken of op een pagina plaatsen, zet je deze om naar PNG of JPG."
+      ]
+    },
+    {
+      "h2": "Wat de app Afbeelding behoudt",
+      "list": [
+        {
+          "text": "Elke pixellaag op zijn positie, met naam, zichtbaarheid en dekking."
+        },
+        {
+          "text": "Groepen, genest en ingeklapt zoals ze waren, met hun overvloeimodus."
+        },
+        {
+          "text": "Laagmaskers, in- of uitgeschakeld, en de 16 overvloeimodi plus Doorlopen."
+        },
+        {
+          "text": "Aanpassingslagen die je nog kunt wijzigen: Helderheid/contrast, Kleurtoon/verzadiging, Curven, Niveaus, Kleurbalans, Zwart-wit, Fotofilter, Kanaalmixer, Selectieve kleur, Drempelwaarde, Verloop toewijzen en Omkeren."
+        },
+        {
+          "text": "Tekstlagen als bewerkbare tekst: elk tekstdeel behoudt het lettertype, de grootte, vet, cursief, onderstreping en kleur. Ook schaling, rotatie en spiegeling blijven behouden."
+        },
+        {
+          "text": "Vectorvormlagen met een effen vulling of lijn blijven vormen waarvan je de stijl kunt wijzigen. Een dynamische rechthoek, afgeronde rechthoek of ellips behoudt zijn vormtype."
+        },
+        {
+          "text": "Vier laageffecten: Slagschaduw, Lijn, Gloed buiten en Kleurbedekking."
+        },
+        {
+          "text": "De vergrendelingsstatus van elke laag en de keuze van de actieve laag."
+        },
+        {
+          "text": "De samengevoegde afbeelding, geschreven in elke PSD die de app Afbeelding opslaat, voor programma's die alleen die lezen."
+        }
+      ]
+    },
+    {
+      "h2": "Wat verandert",
+      "list": [
+        {
+          "text": "Vormlagen met een verloop- of patroonvulling en slimme objecten worden als pixels geopend."
+        },
+        {
+          "text": "Andere laageffecten, zoals Schaduw binnen, Schuine kant, Satijn of Verloopbedekking, worden niet weergegeven en gaan verloren wanneer je het bestand opslaat."
+        },
+        {
+          "text": "Andere aanpassingslagen, zoals Levendigheid of Belichting, worden bij het openen van het bestand weggelaten."
+        },
+        {
+          "text": "16-bits en 32-bits bestanden openen met 8 bits per kanaal; een afbeelding met een lange zijde groter dan 4096 px wordt verkleind."
+        },
+        {
+          "text": "`.psb`-bestanden (Large Document Format) behoren niet tot de bestanden die de app Afbeelding opent."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opent een PSD in elke browser met lagen, groepen, maskers en overvloeimodi. Tekst en vormen blijven bewerkbaar, ook als je het bestand weer als PSD opslaat. Je kunt een PSD opslaan als PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP of ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Lagen", "Verliesloos", "Opent in"],
+    "rows": [
+      {
+        "label": "PSD",
+        "cells": ["Ja", "Ja", "Photoshop en editors met lagenondersteuning"]
+      },
+      {
+        "label": "TIFF",
+        "cells": ["Alleen met Photoshop-uitbreidingen", "Ja", "De meeste afbeeldingsprogramma's"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Nee", "Ja", "Alles"]
+      }
+    ]
+  },
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
+}

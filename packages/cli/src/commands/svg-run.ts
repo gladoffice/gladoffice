@@ -3,9 +3,11 @@ import { basename, extname } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import {
   applySvgOps,
+  assertNotOverNewerDrawing,
   describeSvgObject,
   drawingFile,
   drawingSummary,
+  newChecks,
   newDrawing,
   openDrawing,
   svgChanges,
@@ -175,10 +177,12 @@ async function apply(
   const project = result.project
   const created = result.records.flatMap((record) => record.created ?? [])
   const warnings = result.records.flatMap((record) => record.warnings ?? [])
+  const checks = newChecks(drawing.project, project)
   const detail = {
     ops: ops.length,
     ...aliasedDetail(aliased),
     ...(created.length ? { created } : {}),
+    ...(checks.length ? { checks } : {}),
     changes: svgChanges(drawing.project, project),
     ...(drawing.fromMetadata ? {} : { imported: true }),
   }
@@ -196,6 +200,7 @@ async function apply(
     fresh: out !== undefined,
   })
   svgPath(output, 'a drawing is saved as .svg')
+  assertNotOverNewerDrawing(drawing, path, output)
   await writeChecked(output, await drawingFile(project))
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${created.length ? `; created ${created.join(', ')}` : ''}`,

@@ -20,6 +20,7 @@ import {
   signatureOf,
   unknownFieldMessage,
 } from '@gladoffice/platform/op-catalog'
+import { dbOf } from './db'
 import {
   crossfade,
   eq,
@@ -29,6 +30,7 @@ import {
   loudness,
   matchLoudness,
   normalize,
+  peakOf,
   removeSilence,
   reverse,
 } from './effects'
@@ -284,6 +286,7 @@ export interface AudioOpsApplied {
   clipboard: Clipboard | undefined
   /** whether the batch made an undo step */
   changed: boolean
+  normalization?: { requested: number; measured: number | null }[]
   /** the batch left the document longer than it began (seconds), and what to do about it */
   lengthened?: { from: number; to: number; note: string }
 }
@@ -302,6 +305,7 @@ interface State {
   noiseProfile: Channels | undefined
   modules: AudioOpModules
   progress: ((share: number) => void) | undefined
+  normalization: NonNullable<AudioOpsApplied['normalization']>
 }
 
 const seconds = (frames: number, rate: number) => Math.round((frames / rate) * 1000) / 1000
@@ -584,7 +588,11 @@ function applyOne(state: State, op: AudioOp): string {
       return effect(state, op, `gain ${op.db as number} dB on`, (c) => gain(c, op.db as number))
     case 'normalize': {
       const db = (op.peakDb as number | undefined) ?? -1
-      return effect(state, op, `normalized to ${db} dBFS`, (c) => normalize(c, db))
+      return effect(state, op, `normalized to ${db} dBFS`, (channels) => {
+        const normalized = normalize(channels, db)
+        state.normalization.push({ requested: db, measured: dbOf(peakOf(normalized)) })
+        return normalized
+      })
     }
     case 'fadeIn':
       return effect(state, op, 'faded in', fadeIn)
@@ -767,6 +775,7 @@ export function applyAudioOpsSync(
     noiseProfile: env.noiseProfile,
     modules,
     progress: env.progress,
+    normalization: [],
   }
   const summary: string[] = []
   const before = doc.length
@@ -791,6 +800,7 @@ export function applyAudioOpsSync(
     selection: state.selection,
     clipboard: state.clipboard,
     changed,
+    ...(state.normalization.length ? { normalization: state.normalization } : {}),
     ...(lengthened ? { lengthened } : {}),
   }
 }

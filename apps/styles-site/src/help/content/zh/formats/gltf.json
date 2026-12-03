@@ -1,0 +1,85 @@
+{
+  "title": "glTF文件：格式介绍及.gltf模型的打开方法 | GladOffice",
+  "description": "glTF是用于网页的开放3D格式，以JSON编写。了解.gltf和.bin文件的作用、哪些可在浏览器中打开，以及如何另存为GLB。",
+  "h1": "glTF",
+  "name": "GL传输格式",
+  "lead": "glTF是供应用和网页显示3D模型的开放格式。`.gltf`文件是其JSON形式，数据通常存放在相邻文件中。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.gltf`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`model/gltf+json`"
+    },
+    {
+      "label": "制定者",
+      "value": "The Khronos Group"
+    },
+    {
+      "label": "标准",
+      "value": "glTF 2.0，也发布为ISO/IEC 12113"
+    },
+    {
+      "label": "文件类型",
+      "value": "JSON文本，二进制数据和图像可内嵌或存于相邻文件"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是glTF文件",
+      "paragraphs": [
+        "`.gltf`以JSON描述场景：节点、网格、材质、相机、蒙皮和动画。较大的顶点缓冲区和纹理数据通过URI引用，可以是独立的`.bin`文件和图像，也可以作为base64 `data:` URI嵌入JSON。",
+        "因此，以“glTF Separate”导出的模型包含多个需要放在一起的文件。其二进制形式[GLB](formats/glb)则将全部内容放入一个文件。"
+      ]
+    },
+    {
+      "h2": "哪些glTF文件可在GladOffice中打开",
+      "list": [
+        {
+          "text": "内嵌数据的`.gltf`可以打开，并显示材质和纹理。"
+        },
+        {
+          "text": "缓冲区位于`.bin`文件中的`.gltf`无法打开。应用会列出所需文件，并提示“此模型需要未包含在其中的文件”。"
+        },
+        {
+          "text": "几何数据内嵌但图像位于外部的`.gltf`可打开，但不显示这些图像，并在模型下方将其列为未加载。"
+        },
+        {
+          "text": "应用不会下载模型引用的任何文件，即使它位于网上。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "打开完整内嵌资源的`.gltf`，以3D形式显示，并另存为GLB、OBJ或STL。"
+    }
+  ],
+  "compare": {
+    "columns": ["形式", "文件", "可在3D模型应用中打开"],
+    "rows": [
+      {
+        "label": "glTF，内嵌",
+        "cells": ["一个`.gltf`，数据为base64", "可以"]
+      },
+      {
+        "label": "glTF，分离",
+        "cells": ["`.gltf`、`.bin`和图像", "不可以"]
+      },
+      {
+        "label": "GLB",
+        "cells": ["一个二进制`.glb`", "可以"]
+      }
+    ]
+  },
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
+  "faq": [
+    {
+      "q": "为什么.gltf文件无法打开？",
+      "a": "其几何数据保存在旁边的`.bin`文件中，而应用一次只打开一个文件。提示会列出缺少的文件。请在创建模型的程序中将其导出为GLB，或glTF Embedded。"
+    }
+  ]
+}

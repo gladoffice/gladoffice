@@ -1,0 +1,92 @@
+{
+  "title": "Soubor notace ABC: co je a jak ho otevřít | GladOffice",
+  "description": "Notace ABC zapisuje melodie prostým textem. Jak .abc funguje, přehrávání a úpravy v prohlížeči a převod na partituru PDF, MIDI či MusicXML.",
+  "h1": "ABC",
+  "name": "Hudební notace ABC",
+  "lead": "ABC zapisuje hudbu prostým textem: písmena pro noty, čísla pro délky a taktové čáry pro takty. Melodii můžete napsat v každém textovém editoru a sdílet e-mailem.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.abc`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`text/vnd.abc`"
+    },
+    {
+      "label": "Autor",
+      "value": "Chris Walshaw; současný standard je ABC 2.1"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Prostý text, jedna nebo více melodií"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor ABC",
+      "paragraphs": [
+        "ABC vzniklo jako způsob zápisu lidových a tradičních melodií prostým textem a takto se sdílejí rozsáhlé sbírky irských, skotských a anglických melodií. Melodie je dost krátká na ruční čtení a opravy.",
+        "Soubor může obsahovat mnoho melodií. Každá začíná řádkem `X:` a končí prázdným řádkem."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "Hlavička s `X:` (číslo melodie), `T:` (název), `C:` (skladatel), `M:` (takt), `L:` (výchozí délka noty), `Q:` (tempo) a `K:` (tónina), které hlavičku ukončuje."
+        },
+        {
+          "text": "Noty: `C` je jednočárkované c, malá písmena jsou o oktávu výše, `,` a `'` posouvají oktávy, `^` a `_` jsou křížek a bé a číslo za notou násobí její délku."
+        },
+        {
+          "text": "Taktové čáry a repetice (`|`, `|:`, `:|`, `[1`, `[2`), akordy v závorkách `[CEG]`, akordové značky v uvozovkách `\"Am\"` a texty na řádcích `w:`."
+        },
+        {
+          "text": "Více hlasů s řádky `V:` a nástroje s `%%MIDI program`."
+        }
+      ]
+    },
+    {
+      "h2": "Co ABC nedokáže uchovat",
+      "paragraphs": [
+        "ABC nemá rychlosti úhozu, tremolo ani oktávové čáry a seznam dynamických označení je krátký. Při exportu ABC z GladOffice se tyto údaje ztratí a vypíší ve zprávě o převodu spolu se zvuky nástrojů a mixem.",
+        "GladOffice uchovává tóniny jako durové či mollové. Melodie v modu, například d dórské nebo g mixolydické, se otevře v durové či mollové tónině se stejným předznamenáním, takže noty zůstanou správné, ale název tóniny se změní."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Načte první melodii souboru jako partituru pro přehrávání a úpravy a exportuje ABC, MusicXML, MIDI, audio nebo partituru PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Zapisuje", "Obsahuje", "Vhodné pro"],
+    "rows": [
+      {
+        "label": "ABC",
+        "cells": ["Lidé ručně", "Melodie, akordy a texty", "Lidové melodie a rychlé sdílení"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["Notační programy", "Úplná zapsaná partitura", "Přenos partitur mezi programy"]
+      },
+      {
+        "label": "MIDI",
+        "cells": ["Nástroje a sekvencery", "Noty podle provedení", "Přehrávání"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Můj soubor ABC má mnoho melodií. Která se otevře?",
+      "a": "Otevře se první melodie. Pro otevření jiné ji zkopírujte do samostatného souboru a ten otevřete."
+    },
+    {
+      "q": "Přehrává GladOffice akordové značky v melodii ABC?",
+      "a": "Zobrazuje je nad osnovou, ale samy nezní. Na kartě **Stopy** přidejte doprovodnou stopu, například harmonickou plochu nebo basovou linku, a bude hrát podle těchto akordů."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
+}

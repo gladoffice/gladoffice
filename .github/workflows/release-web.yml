@@ -195,7 +195,8 @@ jobs:
             /tools/release-manifest.mjs
             /wrangler.toml
             /wrangler.styles.toml
-            /wrangler.knowledge.toml
+            /wrangler.help.toml
+            /wrangler.docs.toml
           sparse-checkout-cone-mode: false
       - name: Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -257,11 +258,11 @@ jobs:
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-web.yml"
           node tools/release-manifest.mjs --carry-over previous/gladoffice-web-manifest.txt --folder dist-usercontent
       # docs/deploy-cloudflare.md: the asset sites first, each in the order step 6 gives (the
-      # main site points at them), then the three Workers in the order of the root deploy
+      # main site points at them), then the four Workers in the order of the root deploy
       # script (step 8). A Pages project is named gladoffice-<subdomain>; `--branch main` makes the
       # upload the production deployment (a tag checkout has no branch). Every folder must be
       # there before the first upload.
-      - name: Deploy the asset sites, then the three Workers
+      - name: Deploy the asset sites, then the four Workers
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -269,7 +270,7 @@ jobs:
         run: |
           set -euo pipefail
           sites="dist-font:gladoffice-font0 dist-font1:gladoffice-font1 dist-img:gladoffice-img0 dist-img1:gladoffice-img1 dist-img2:gladoffice-img2 dist-tmpl:gladoffice-tmpl0 dist-styles-thumb:gladoffice-thumb0 dist-styles-preview:gladoffice-preview0 dist-usercontent:gladoffice-usercontent"
-          configs="wrangler.styles.toml wrangler.knowledge.toml wrangler.toml"
+          configs="wrangler.styles.toml wrangler.help.toml wrangler.docs.toml wrangler.toml"
           for site in $sites; do
             test -d "${site%%:*}" || { echo "::error::no folder ${site%%:*} in the build"; exit 1; }
           done

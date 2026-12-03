@@ -1,0 +1,100 @@
+{
+  "title": "Fichier XLSX : le comprendre et le convertir | GladOffice",
+  "description": "XLSX est le format Excel depuis 2007. Découvrez son contenu, ouvrez-le et modifiez-le gratuitement dans le navigateur, puis convertissez en PDF, CSV ou ODS.",
+  "h1": "XLSX",
+  "name": "Classeur Office Open XML",
+  "lead": "XLSX est le format standard de Microsoft Excel. Un fichier contient feuilles de cellules, formules, mises en forme, graphiques et tableaux.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.xlsx`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Microsoft, normalisé par Ecma et l’ISO"
+    },
+    {
+      "label": "Première version",
+      "value": "2007, avec Excel 2007"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Une archive ZIP de parties XML"
+    },
+    {
+      "label": "Dimensions d’une feuille",
+      "value": "1,048,576 lignes sur 16,384 colonnes"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier XLSX ?",
+      "paragraphs": [
+        "XLSX a remplacé le format binaire XLS à la sortie d’Excel 2007. Il fait partie d’Office Open XML, norme ouverte publiée comme ECMA-376 et ISO/IEC 29500 : de nombreux programmes autres qu’Excel savent donc le lire et l’écrire.",
+        "Un XLSX ne peut pas contenir de macros. Un classeur avec macros est enregistré en [XLSM](formats/xlsm)."
+      ]
+    },
+    {
+      "h2": "Ce qu’il contient",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, qui liste le type de chaque partie."
+        },
+        {
+          "text": "`xl/workbook.xml`, la liste des feuilles et noms définis."
+        },
+        {
+          "text": "`xl/worksheets/sheet1.xml`, etc., une partie par feuille avec cellules et formules."
+        },
+        {
+          "text": "`xl/sharedStrings.xml`, le texte des cellules, stocké une fois et partagé."
+        },
+        {
+          "text": "`xl/styles.xml` pour formats numériques, polices, remplissages et bordures, et d’autres parties pour graphiques, images, tableaux et tableaux croisés dynamiques."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Ouvre, modifie et enregistre le classeur en `.xlsx`. Fichier › Enregistrer sous… exporte la feuille active en CSV, TSV ou JSON, ou tout le classeur en `.xls` ou `.ods` via le convertisseur de documents. Fichier › Exporter en PDF… produit un PDF de la feuille active ; Exporter en HTML… crée une page web regroupant toutes les feuilles. Dans l’application PDF, Combiner des fichiers transforme un XLSX (ou un XLSM, XLS, ODS ou CSV) en pages identiques à celles de l’exportation PDF de la feuille active."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Contenu", "Macros", "Idéal pour"],
+    "rows": [
+      {
+        "label": "XLSX",
+        "cells": ["ZIP de parties XML", "Non", "Classeurs à partager et modifier"]
+      },
+      {
+        "label": "XLSM",
+        "cells": ["ZIP de parties XML", "Oui", "Classeurs avec macros VBA"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["Fichier binaire", "Oui", "Excel 97 à 2003"]
+      },
+      {
+        "label": "ODS",
+        "cells": ["ZIP de parties XML", "Oui", "Utilisateurs de LibreOffice et OpenDocument"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Texte brut", "Non", "Transférer des données entre programmes"]
+      }
+    ]
+  },
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
+  "faq": [
+    {
+      "q": "Pourquoi mon XLSX s’ouvre-t-il comme archive ZIP ?",
+      "a": "Certains systèmes l’affichent comme ZIP, son paquet réel, si l’extension est perdue ou modifiée. Renommez-le avec l’extension `.xlsx` et rouvrez-le."
+    }
+  ]
+}

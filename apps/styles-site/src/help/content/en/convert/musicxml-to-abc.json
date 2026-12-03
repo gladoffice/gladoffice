@@ -1,0 +1,103 @@
+{
+  "title": "Convert MusicXML to ABC notation free, no upload | GladOffice",
+  "description": "Turn a MusicXML or MXL score into ABC notation text you can paste, edit and share. Voices, chords, lyrics and repeats carry over. Runs in your browser.",
+  "h1": "Convert MusicXML to ABC",
+  "lead": "Turn a score from a notation program into ABC notation, the plain-text music format used for folk tunes. GladOffice writes ABC 2.1 and reports anything ABC cannot hold.",
+  "app": "music",
+  "why": {
+    "h2": "Why convert MusicXML to ABC",
+    "text": "ABC is plain text: it fits in an email, a forum post or a tune collection, and you can edit it in any text editor. Many folk musicians and tune sites share music this way.",
+    "src": ["general: ABC notation usage"]
+  },
+  "steps": [
+    {
+      "title": "Open the score",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.musicxml` or `.mxl` file. For a MusicXML file named `.xml`, use File › Import….",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts music",
+        "docs/spec/music.md › Editor wiring"
+      ]
+    },
+    {
+      "title": "Check the score",
+      "text": "Read the **Conversion report** and fix anything you need on the staff.",
+      "src": ["docs/spec/music.md › Interchange", "docs/spec/music.md › Editor"]
+    },
+    {
+      "title": "Export ABC",
+      "text": "Choose File › Export › ABC…. A second report lists anything ABC cannot hold.",
+      "src": ["apps/music/src/strings.ts exportAbc", "docs/spec/music.md › Editor wiring"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The notes, rests, chords, ties, slurs, tuplets and grace notes of every part.",
+      "src": ["docs/spec/music.md › ABC"]
+    },
+    {
+      "text": "Each part, or each staff of a piano part, as an ABC voice with its name and a `%%MIDI program` line for its instrument. Extra voices on a staff become overlays (`&`).",
+      "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › MusicXML"]
+    },
+    {
+      "text": "Repeat signs, first and second endings, and segno, coda, D.C., D.S. and Fine.",
+      "src": ["docs/spec/music.md › ABC"]
+    },
+    {
+      "text": "Chord symbols, dynamics, hairpins, articulations, ornaments, pedal marks and expression words.",
+      "src": ["docs/spec/music.md › ABC"]
+    },
+    {
+      "text": "Lyrics as `w:` lines, one per verse.",
+      "src": ["docs/spec/music.md › ABC"]
+    },
+    {
+      "text": "The title, composer, meter, key and tempo, and changes inside the score.",
+      "src": ["docs/spec/music.md › ABC"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Notes are spelled from the key, so an enharmonic spelling such as G flat in a sharp key comes out as F sharp.",
+      "src": [
+        "packages/music-core/src/interchange/abc-export.ts spell",
+        "packages/music-core/src/theory.ts spell"
+      ]
+    },
+    {
+      "text": "Note velocities, tremolo, octave lines, and lyrics of a second voice on the same staff are lost, and the report lists them.",
+      "src": ["docs/spec/music.md › ABC"]
+    },
+    {
+      "text": "A gradual tempo change becomes a tempo change at its end.",
+      "src": ["docs/spec/music.md › ABC"]
+    },
+    {
+      "text": "Fingering, glissando and some rarer ornaments are dropped when the score is read.",
+      "src": ["docs/spec/music.md › MusicXML"]
+    },
+    {
+      "text": "Line breaks are new: bars are written four to a line, voice by voice. The file's layout and fonts are not kept.",
+      "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › MusicXML"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can other ABC programs read the result?",
+      "a": "The file follows the ABC 2.1 standard, with one tune numbered `X:1`. Programs that support several voices (`V:`) read multi-part scores; simpler players may read only the first voice.",
+      "src": ["docs/spec/music.md › ABC", "general: ABC 2.1 standard and player support"]
+    },
+    {
+      "q": "How do I keep only the melody?",
+      "a": "Delete the other tracks in the **Tracks** tab, export ABC, then undo to bring them back.",
+      "src": ["docs/spec/music.md › Tracks in the panel"]
+    }
+  ],
+  "related": [
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "convert/musicxml-to-pdf",
+    "formats/musicxml",
+    "formats/abc"
+  ]
+}

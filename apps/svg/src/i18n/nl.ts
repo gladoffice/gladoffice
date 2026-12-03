@@ -676,6 +676,15 @@ export default {
   'bones.ikDrivenTrack':
     'Opgelost door IK: dit rotatiespoor wordt genegeerd zolang de beperking bestaat',
   'bones.showBones': 'Botten tonen',
+  'menu.view.onionSkin': 'Onion skin',
+  'menu.view.motionPaths': 'Motion paths',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Show or hide the onion skin (Animate mode)',
+  'onion.settings': 'Onion skin',
+  'onion.before': 'Before',
+  'onion.after': 'After',
+  'onion.every': 'Every',
+  'onion.frames': 'frames',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Beweging',
   'bones.motionHint': 'Beweging: animeer het personage vanaf de afspeelkop',
@@ -720,6 +729,9 @@ export default {
   'agent.unchanged': 'Er is niets in de tekening gewijzigd',
   'agent.read': 'Tekening gelezen',
   'agent.readGuide': 'Handleiding gelezen',
+  'agent.traced': 'Afbeelding overgetrokken tot {count} vormen',
+  'agent.foundAssets': 'SVG-assets gevonden ({count})',
+  'agent.insertedAsset': 'SVG-asset ingevoegd',
   'io.lottie.effectsIgnored':
     'Vervaging en slagschaduw zijn weggelaten omdat deze Lottie-export ze niet ondersteunt.',
   'props.effects': 'Effecten',

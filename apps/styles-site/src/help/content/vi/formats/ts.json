@@ -1,0 +1,62 @@
+{
+  "title": "Tệp TS: phân biệt mã TypeScript với video | GladOffice",
+  "description": "Tệp .ts thường là mã nguồn TypeScript nhưng cũng có thể là video luồng truyền tải MPEG. Tìm cách phân biệt và mở TypeScript trong trình duyệt.",
+  "h1": "TS",
+  "name": "TypeScript",
+  "lead": "TypeScript là JavaScript có kiểu dữ liệu. Tệp `.ts` chứa mã nguồn dạng văn bản, được trình biên dịch chuyển thành JavaScript.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.ts`, `.tsx`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Microsoft, phát hành lần đầu năm 2012"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Mã nguồn dạng văn bản thuần"
+    },
+    {
+      "label": "Cùng phần mở rộng",
+      "value": "Video luồng truyền tải MPEG (`.ts`), tệp nhị phân"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp TS là gì",
+      "paragraphs": [
+        "TypeScript bổ sung chú thích kiểu, giao diện và kiểu liệt kê cho JavaScript. Công cụ như `tsc` kiểm tra rồi loại bỏ kiểu dữ liệu, để kết quả chạy được ở mọi nơi JavaScript chạy. Tệp `.tsx` chứa TypeScript kèm thẻ JSX, như các thành phần React sử dụng.",
+        "Phần mở rộng này còn dùng cho video luồng truyền tải MPEG, định dạng của truyền hình và nhiều máy ghi, bản tải video trực tuyến. Tệp video `.ts` là nhị phân, thường hàng trăm megabyte, còn tệp TypeScript là văn bản ngắn đọc được."
+      ]
+    },
+    {
+      "h2": "Mã và văn bản xử lý TypeScript như thế nào",
+      "list": [
+        {
+          "text": "Hiển thị mã với tô sáng TypeScript; tệp `.tsx` được tô sáng cả JSX. Mã không được biên dịch hoặc chạy."
+        },
+        {
+          "text": "Từ chối tệp `.ts` không phải văn bản, như video luồng truyền tải, và thông báo rằng đó không phải tệp văn bản."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Mở và lưu mã nguồn TypeScript với tô sáng. Từ chối tệp video `.ts`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao video .ts của tôi không mở được?",
+      "a": "GladOffice xem `.ts` là TypeScript. Video luồng truyền tải là nhị phân nên Mã và văn bản báo đó không phải tệp văn bản. [Ứng dụng Video](apps/video) không mở video `.ts`; hãy chuyển sang MP4 bằng công cụ video trước."
+    },
+    {
+      "q": "Làm sao biết tệp .ts là mã hay video?",
+      "a": "Xem kích thước và nội dung. TypeScript là văn bản nhỏ có từ như `import`, `function` hoặc `interface`; video thường lớn và trông như các byte ngẫu nhiên trong trình soạn thảo văn bản."
+    }
+  ],
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
+}

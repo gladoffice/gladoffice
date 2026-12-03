@@ -1,0 +1,104 @@
+{
+  "title": "Tệp MIDI (.mid) là gì và cách mở | GladOffice",
+  "description": "MIDI lưu nốt cần phát, không phải âm thanh thu. Tìm hiểu .mid, xem thành bản nhạc trong trình duyệt, chuyển sang MP3, WAV hoặc PDF.",
+  "h1": "MID",
+  "name": "Standard MIDI File",
+  "lead": "MIDI là danh sách sự kiện âm nhạc: nốt nào bắt đầu, nhấn mạnh bao nhiêu, dừng khi nào. Không chứa âm thanh thu nên nhỏ, mọi bộ tổng hợp đều phát được.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.mid`, cũng có `.midi`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`audio/midi`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "MIDI Manufacturers Association, nay là The MIDI Association"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Nhị phân: khối đầu và một hoặc nhiều khối rãnh sự kiện có thời gian"
+    },
+    {
+      "label": "GladOffice đọc",
+      "value": "Loại 0 và 1 dùng thời gian theo phách"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp MIDI là gì",
+      "paragraphs": [
+        "MIDI là ngôn ngữ nhạc cụ điện tử và máy tính dùng trao đổi về nhạc. Standard MIDI File lưu thông điệp cùng thời gian để bài nhạc phát lại trên đàn phím, bộ phối nhạc hoặc bộ tổng hợp phần mềm.",
+        "Vì lưu sự kiện thay âm thanh, bài ba phút thường chỉ vài kilobyte. Âm thanh tùy nhạc cụ phát: cùng tệp nghe khác trên hai bộ tổng hợp."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "Sự kiện bật/tắt nốt với số phím từ 0 đến 127 và lực nhấn, trên một trong 16 kênh. Kênh 10 dành cho trống trong General MIDI."
+        },
+        {
+          "text": "Thay đổi chương trình chọn nhạc cụ, bộ điều khiển như pedal ngân và uốn cao độ."
+        },
+        {
+          "text": "Sự kiện meta cho nhịp độ, số chỉ nhịp, hóa biểu và tên rãnh."
+        },
+        {
+          "text": "Loại 0 đặt mọi thứ trong một rãnh, loại 1 có nhiều rãnh phát cùng, loại 2 chứa mẫu độc lập."
+        }
+      ]
+    },
+    {
+      "h2": "MIDI không chứa gì",
+      "paragraphs": [
+        "MIDI không có cách ghi tên nốt nên không phân biệt Fa thăng và Sol giáng. Không có nhóm móc, dấu luyến, khóa nhạc hoặc trường độ viết, thường không có hóa biểu. Trình diễn thu cũng không nằm đúng lưới: nốt bắt đầu hơi sớm hoặc muộn.",
+        "Để hiển thị MIDI thành bản nhạc, chương trình phải đoán các yếu tố này. Ứng dụng Âm nhạc và bản nhạc đặt nốt trên lưới nốt móc kép hoặc chùm ba móc kép, ghi tên theo giọng và liệt kê mọi nốt bị dịch trong báo cáo chuyển đổi."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Hiển thị MIDI thành bản nhạc phát và sửa được, xuất MIDI, MusicXML, ABC, âm thanh hoặc bản nhạc PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Chứa", "Kích thước", "Âm thanh giống nhau mọi nơi"],
+    "rows": [
+      {
+        "label": "MIDI",
+        "cells": ["Nốt cần phát", "Rất nhỏ", "Không, tùy bộ tổng hợp"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["Bản nhạc viết", "Vừa", "Không, tùy trình phát"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Âm thanh thu, nén", "Lớn", "Có"]
+      },
+      {
+        "label": "WAV",
+        "cells": ["Âm thanh thu, không nén", "Rất lớn", "Có"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Vì sao MIDI nghe khác trong GladOffice?",
+      "a": "MIDI nêu nhạc cụ bằng số General MIDI nhưng không chứa âm thanh. GladOffice phát bằng bộ tổng hợp riêng, ánh xạ mỗi chương trình sang một âm sắc, nên không khớp ngân hàng âm thanh của trình phát khác."
+    },
+    {
+      "q": ".midi có khác .mid không?",
+      "a": "Không, cùng định dạng dưới tên khác. Bản nhạc mở từ `.midi` được xuất lại thành `.midi`."
+    },
+    {
+      "q": "MIDI nào GladOffice không mở được?",
+      "a": "Loại 2 và tệp dùng thời gian theo khung SMPTE bị từ chối kèm thông báo. Tệp trên 200,000 nốt hoặc 64 rãnh cũng vậy; hãy chia nhỏ trước."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/abc", "formats/mp3", "formats/wav"]
+}

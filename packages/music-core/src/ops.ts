@@ -10,6 +10,7 @@ import {
   OpError,
   type OpFailure,
 } from '@gladoffice/platform/op-catalog'
+import type { ImportResult } from './interchange/report'
 import { clone, type MusicDoc } from './model'
 import { keepSounds, keepsSounds } from './played-track'
 import type { MusicOp } from './ops/schemas'
@@ -21,12 +22,15 @@ import { applyEditOp } from './ops/apply-edits'
 import { setBarNotes } from './ops/apply-bar-notes'
 export { MUSIC_OP_NAMES } from './ops/schemas'
 export type { MusicOpName, MusicOp } from './ops/schemas'
-export { musicOpCatalogBody, usageOf } from './ops/catalog'
+export { audioTranscribeOp, musicOpCatalogBody, scoreImportFile, usageOf } from './ops/catalog'
 export { parseDuration, describeDuration, nudgePitch, chordNote } from './ops/helpers'
 
 // ── applying ──────────────────────────────────────────────────────────
 
-function applyOne(doc: MusicDoc, op: MusicOp): string {
+function applyOne(
+  doc: MusicDoc,
+  op: Exclude<MusicOp, { op: 'importScore' | 'transcribeAudio' }>,
+): string {
   switch (op.op) {
     case 'setBarNotes':
       return setBarNotes(doc, op)
@@ -77,23 +81,50 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
   }
 }
 
-export type MusicOpsResult = { doc: MusicDoc; summary: string[] } | { failure: OpFailure }
+export type MusicOpsResult =
+  | {
+      doc: MusicDoc
+      summary: string[]
+      /** the ids of the tracks an op removed, even when a later op made one with that id */
+      retired: string[]
+    }
+  | { failure: OpFailure }
 
 /** Runs a batch on a copy of `doc`. Atomic: the first rejected op returns its index. */
-export function applyMusicOps(doc: MusicDoc, ops: unknown[]): MusicOpsResult {
+export function applyMusicOps(
+  doc: MusicDoc,
+  ops: unknown[],
+  imported?: ImportResult,
+): MusicOpsResult {
   // another casing or an alias is read as the canonical op (docs/spec/agent-editors.md, Op aliases)
   const rawOps = normalizeOps(opAliasIndex(musicOpCatalogBody().ops), ops)
   const copy = clone(doc)
   const summary: string[] = []
   // whether the song keeps its sounds: as before the batch, unless setMaster says otherwise
   let keep = keepsSounds(copy)
+  const retired: string[] = []
   for (let index = 0; index < rawOps.length; index++) {
     const name = String((rawOps[index] as { op?: unknown } | null)?.op ?? '?')
     try {
-      const sigs = barSigs(copy)
       const op = parseOp(rawOps[index])
+      if (op.op === 'importScore') {
+        if (ops.length !== 1 || !imported)
+          throw new OpError('Send importScore alone with a score file.', 'op_rejected')
+        return {
+          doc: imported.doc,
+          summary: [
+            `Imported ${imported.doc.tracks.length} track(s), ${imported.report.length} import note(s).`,
+          ],
+          retired: doc.tracks.map((t) => t.id),
+        }
+      }
+      if (op.op === 'transcribeAudio')
+        throw new OpError('Send transcribeAudio alone with an audio file.', 'op_rejected')
+      const sigs = barSigs(copy)
+      const tracks = copy.tracks.map((t) => t.id)
       summary.push(applyOne(copy, op))
       if (op.op === 'setMaster' && op.keepSounds !== undefined) keep = op.keepSounds
+      for (const id of tracks) if (!copy.tracks.some((t) => t.id === id)) retired.push(id)
       refillChanged(copy, sigs)
     } catch (err) {
       if (!(err instanceof OpError)) throw err
@@ -102,5 +133,5 @@ export function applyMusicOps(doc: MusicDoc, ops: unknown[]): MusicOpsResult {
   }
   // a song that keeps its sounds keeps every track's: a new track's, a new preset's (format-ops.md, Op catalog)
   if (keep) keepSounds(copy, true)
-  return { doc: copy, summary }
+  return { doc: copy, summary, retired }
 }

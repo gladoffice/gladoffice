@@ -8,7 +8,8 @@ export default {
   navPrivacy: 'Quyền riêng tư',
   navLicenses: 'Giấy phép',
   navStyles: 'Phong cách',
-  navKnowledge: 'Kiến thức',
+  navHelp: 'Trợ giúp',
+  navDocs: 'Tài liệu dành cho nhà phát triển',
   opensInNewTab: 'mở trong thẻ mới',
 
   // Not found (404.html)
@@ -65,7 +66,7 @@ export default {
     'Các mẫu của GladOffice được những người đóng góp cho ứng dụng tạo ra với sự hỗ trợ của AI.',
   websiteTextHeading: 'Văn bản trên trang web và câu lệnh',
   websiteText:
-    'Văn bản chỉ xuất hiện trên các trang web của GladOffice, gồm phần mô tả phong cách trên trang Phong cách và các bài viết trên trang Kiến thức, được cấp phép theo {ccBySa}. Những văn bản cũng được phát hành kèm ứng dụng hoặc công cụ dòng lệnh, chẳng hạn như hướng dẫn sử dụng AI và phần trợ giúp trong ứng dụng, được cấp phép theo Apache License 2.0 cùng với mã nguồn.',
+    'Phần văn bản chỉ xuất hiện trên các trang web của GladOffice, gồm phần mô tả phong cách trên trang Phong cách và các bài viết trên trang Trợ giúp, được cấp phép theo {ccBySa}. Phần văn bản cũng được phân phối trong ứng dụng hoặc công cụ dòng lệnh, chẳng hạn như các hướng dẫn về AI và nội dung trợ giúp trong ứng dụng, dùng giấy phép Apache 2.0 như mã nguồn.',
   promptsText:
     'Các câu lệnh bạn có thể sao chép từ trang Phong cách và ứng dụng được đưa vào phạm vi công cộng theo {cc0}.',
   promptsCheck:
@@ -110,6 +111,8 @@ export default {
   builtOn3d: 'three.js (mô hình và cảnh 3D).',
   builtOnPictures:
     'ONNX Runtime, U²-Net (xóa nền ảnh) và MI-GAN (xóa vật thể và khuyết điểm; mô hình được huấn luyện trên bộ dữ liệu Places2 do các tác giả cung cấp cho nghiên cứu học thuật và giáo dục);',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba và pypinyin (chuyển văn bản thành giọng nói ngoại tuyến; dữ liệu huấn luyện cho các giọng tiếng Trung của Kokoro được cấp phép từ LongMaoData).',
   enginesText:

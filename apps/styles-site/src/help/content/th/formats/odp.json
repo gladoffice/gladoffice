@@ -1,0 +1,87 @@
+{
+  "title": "ไฟล์ ODP: คืออะไร เปิดและแปลงอย่างไร | GladOffice",
+  "description": "ODP เป็นรูปแบบงานนำเสนอ OpenDocument ของ LibreOffice Impress เปิดและแก้ไขฟรีในเบราว์เซอร์ เก็บเป็น ODP หรือแปลงเป็น PPTX หรือ PDF",
+  "h1": "ODP",
+  "name": "งานนำเสนอ OpenDocument",
+  "lead": "ODP เป็นรูปแบบมาตรฐานเปิดสำหรับชุดสไลด์ LibreOffice Impress บันทึกเป็นรูปแบบนี้ตามค่าเริ่มต้น",
+  "facts": [
+    {
+      "label": "นามสกุล",
+      "value": "`.odp`"
+    },
+    {
+      "label": "ชนิดสื่อ",
+      "value": "`application/vnd.oasis.opendocument.presentation`"
+    },
+    {
+      "label": "ผู้สร้าง",
+      "value": "OASIS"
+    },
+    {
+      "label": "ชนิดไฟล์",
+      "value": "แพ็กเกจ ZIP ที่มีไฟล์ XML"
+    },
+    {
+      "label": "มาตรฐาน",
+      "value": "OASIS OpenDocument, ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "ไฟล์ ODP คืออะไร",
+      "paragraphs": [
+        "ODP เป็นส่วนงานนำเสนอของ OpenDocument Format ซึ่งเป็นมาตรฐาน OASIS และเป็น ISO/IEC 26300 ด้วย LibreOffice Impress ใช้เป็นค่าเริ่มต้น ส่วน PowerPoint และ Keynote ก็เปิดได้ หน่วยงานรัฐบางแห่งขอไฟล์ OpenDocument เพราะรูปแบบนี้เป็นมาตรฐานเปิด"
+      ]
+    },
+    {
+      "h2": "ภายในมีอะไร",
+      "list": [
+        {
+          "text": "`mimetype` เก็บเป็นรายการแรกโดยไม่บีบอัด ระบุชนิดงานนำเสนอ"
+        },
+        {
+          "text": "`content.xml` เก็บสไลด์ และ `styles.xml` เก็บหน้าต้นแบบกับสไตล์"
+        },
+        {
+          "text": "`meta.xml` เก็บชื่อเรื่องและผู้เขียน และ `Pictures/` เก็บรูปภาพ"
+        }
+      ]
+    },
+    {
+      "h2": "GladOffice เปิด ODP อย่างไร",
+      "paragraphs": [
+        "[แอปงานนำเสนอ](apps/slides) เปิด ODP ผ่านตัวแปลงเอกสารสำนักงาน ซึ่งเป็น LibreOffice ที่สร้างสำหรับเบราว์เซอร์และให้บริการจากเว็บไซต์ของ GladOffice เอง ตัวแปลงดาวน์โหลดครั้งเดียวประมาณ 35 MB เมื่อจำเป็นต้องใช้ครั้งแรก หากตัวแปลงเขียน ODP บนอุปกรณ์ของคุณได้ ชุดสไลด์จะยังเป็น ODP และการบันทึกจะเขียน `.odp` อีกครั้ง มิฉะนั้นจะเปิดเป็นสำเนา `.pptx` ใหม่โดยไม่แตะต้นฉบับ"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "เปิดและแก้ไขชุดสไลด์ผ่านตัวแปลงเอกสารสำนักงาน แล้วบันทึกเป็น ODP หรือเป็น PPTX หรือ PPT ด้วย ไฟล์ › บันทึกเป็น…"
+    }
+  ],
+  "compare": {
+    "columns": ["รูปแบบ", "มาตรฐาน", "เป็นค่าเริ่มต้นใน"],
+    "rows": [
+      {
+        "label": "ODP",
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
+      },
+      {
+        "label": "KEY",
+        "cells": ["ไม่มี เป็นรูปแบบเฉพาะของ Apple", "Keynote"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
+  "faq": [
+    {
+      "q": "ODP จะเก็บทุกอย่างไว้เมื่อแก้ไขใน GladOffice ไหม",
+      "a": "ไม่เสมอไป ตัวแปลงเปลี่ยนเป็น PowerPoint XML เพื่อแก้ไขและแปลงกลับเมื่อบันทึก โดยยังไม่รายงานสิ่งที่ถ่ายโอนไม่ได้ หากชุดสไลด์สำคัญ ให้เก็บต้นฉบับไว้"
+    }
+  ]
+}

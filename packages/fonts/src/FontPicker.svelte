@@ -106,6 +106,7 @@
       limit: 2000,
       script: script === 'all' ? undefined : script,
       cjkStyle: cjkMode && cjkStyle !== 'all' ? cjkStyle : undefined,
+      lang,
     })
     if (query.trim() || filtering) return results
     // no filter: a curated set first, then everything by popularity

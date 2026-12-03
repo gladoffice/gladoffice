@@ -56,12 +56,15 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
 - Several agents may work at once. Give each one its own git worktree and a
   disjoint set of files; merge through commits, not by editing the same tree.
 - **Translations are never written or reviewed by the coordinating model.**
-  Delegate them (owner decisions, 2026-10-14):
-  - the interface (UI dictionaries): Codex `gpt-6.2-sol` at xhigh effort
-    (`codex exec -m gpt-6.2-sol -c model_reasoning_effort=xhigh …`), or Dot when
-    the owner sends it a package (owner decision, 2026-11-01);
-  - template text (`packages/templates/translations/`): Codex `gpt-6.2-sol` at
-    xhigh effort (`codex exec -m gpt-6.2-sol -c model_reasoning_effort=xhigh …`);
+  Delegate them (owner decisions, 2026-10-14 and 2026-12-02):
+  - all sizeable translation (UI dictionaries, template text in
+    `packages/templates/translations/`, style data, guides, help and docs pages):
+    Dot, in a package the owner sends it;
+  - when Codex translates instead (work that cannot wait for Dot): a small set of
+    strings with Codex `gpt-6.2-astra` at high effort
+    (`codex exec -m gpt-6.2-astra -c model_reasoning_effort=high …`), a larger set
+    with Codex `gpt-6.2-sol` at high effort
+    (`codex exec -m gpt-6.2-sol -c model_reasoning_effort=high …`);
   - when the Codex quota is used up: a Claude Sonnet subagent (`model: "sonnet"`)
     translates instead, with the same inputs and checks (owner decision, 2026-10-25).
 
@@ -84,6 +87,7 @@ bun run lint                    # Oxlint for TS and JS, then ESLint for every .s
 bun run format:check            # Prettier on the files your change touches
 bun run check:dead-code         # knip: unused files, exports and dependencies (knip.ts)
 bun run test:affected           # the unit tests, typechecks, checks and E2E specs your change needs (vs next; -- --run runs them)
+bun run test:affected -- --run --cached  # reuse complete local unit passes for unchanged inputs (--no-cache forces a run)
 bun run test:all
 ```
 

@@ -1,0 +1,89 @@
+{
+  "title": "Convert DOCX to ODT free, Word to OpenDocument | GladOffice",
+  "description": "Save a Word DOCX as an OpenDocument Text file for LibreOffice or an ODF requirement. Runs in your browser with no upload. Free, no account.",
+  "h1": "Convert DOCX to ODT",
+  "lead": "Save a Word document in the open OpenDocument format. LibreOffice, built for WebAssembly, writes the ODT inside your browser.",
+  "app": "doc",
+  "why": {
+    "h2": "Why convert DOCX to ODT",
+    "text": "ODT is an ISO standard and the default format of LibreOffice. Some public administrations require OpenDocument for documents they receive or publish, and LibreOffice users get the most faithful result in its own format.",
+    "src": ["general: OpenDocument Format, ISO/IEC 26300, and its use in public administration"]
+  },
+  "steps": [
+    {
+      "title": "Open the Word file",
+      "text": "Press **Open Document** on this page, then choose File › Open…, or drop the `.docx` file on the window.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "docs/spec/shell.md › Dropping files anywhere opens them"
+      ]
+    },
+    {
+      "title": "Save as OpenDocument Text",
+      "text": "Choose File › Save As…. Under **Save as type**, pick OpenDocument Text (.odt). The dialog notes that the document converter writes this format.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_odt, saveFormatNoticeConverter",
+        "apps/docs/src/web/save-as.ts docsSaveFormats"
+      ]
+    },
+    {
+      "title": "Choose where to save",
+      "text": "The first time, the converter downloads about 35 MB and shows its progress. The tab then edits the new `.odt`, and Save keeps that format.",
+      "src": ["docs/spec/architecture.md › Heavy files on use", "docs/spec/docs-format-entry.md"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The text, styles, tables, images, headers and footers, as LibreOffice writes them to ODT.",
+      "src": [
+        "docs/spec/architecture.md › The converter",
+        "general: LibreOffice Writer's ODT export"
+      ]
+    },
+    {
+      "text": "A real OpenDocument file: a ZIP whose `mimetype` is `application/vnd.oasis.opendocument.text`, which opens again with its text.",
+      "src": ["docs/spec/docs-format-entry.md › Browser acceptance with the converter"]
+    },
+    {
+      "text": "The original `.docx`, which is not changed.",
+      "src": ["docs/spec/docs-format-entry.md"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Some formatting may change, as the Save As dialog says, and the converter does not yet list what did not carry over.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormatNoticeConverter",
+        "docs/spec/architecture.md › The converter"
+      ]
+    },
+    {
+      "text": "A Word file with a password to open is saved as an ODT without a password, and the app tells you so.",
+      "src": ["docs/spec/docs-encrypted-files.md › Saving"]
+    },
+    {
+      "text": "Macros in a DOCM are not written to the ODT.",
+      "src": ["apps/docs/src/web/save-as.ts encodeDocsAs (converted from a docx copy)"]
+    },
+    {
+      "text": "Undo history and the tab's AI conversation end at the Save As, because the tab reopens on the new file.",
+      "src": ["docs/spec/docs-format-entry.md"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "When OpenDocument Text is not offered",
+      "paragraphs": [
+        "Save As lists ODT, DOC and RTF only when the document converter can run on the page. If the list does not show them, the converter is not part of this copy of GladOffice or cannot run in this browser; DOCX, the text formats and PDF export still work."
+      ],
+      "src": ["docs/spec/docs-format-entry.md", "apps/docs/src/web/docs-converter.ts canExport"]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/docx-to-rtf",
+    "convert/docx-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ]
+}

@@ -120,7 +120,7 @@ function open(model: BandModel, table: number[][]) {
 export const KIT = {
   clap: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source:
       'Wikimedia Commons CC0: Palmas sevillanas (flamenco clapping), 160 BPM, by Santiago Sánchez Cifuentes',
     data: [CLAP],
@@ -138,7 +138,7 @@ export const KIT = {
   },
   shaker: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source: 'Wikimedia Commons public domain: Caxixi, by Freddythehat',
     data: [SHAKER],
     range: [0, 127],
@@ -155,7 +155,7 @@ export const KIT = {
   },
   tambourine: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source: 'University of Iowa MIS, Tambourines: three tambourines, normal stroke',
     data: [TAMBOURINE],
     range: [0, 127],
@@ -173,7 +173,7 @@ export const KIT = {
   },
   toms: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source:
       'Freesound CC0: Gretsch Catalina Maple 8", 12", 14" floor (bigjoedrummer), Pearl MLX 16" floor (stuntstudio), floor tom (kiddinla), high and low tom (johnnydekk)',
     data: [TOMS],
@@ -205,7 +205,7 @@ export const KIT = {
   },
   kickDrum: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source: 'Freesound CC0: Sonor kick drum, three heads, six pressures (gerudobombshell)',
     data: [KICK],
     range: [0, 127],
@@ -223,7 +223,7 @@ export const KIT = {
   },
   snareDrum: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source:
       'Freesound CC0: Premier Artist Maple tight and loose (bigjoedrummer), acoustic snares (johnnydekk, KEVOY)',
     data: [SNARE],
@@ -242,7 +242,7 @@ export const KIT = {
   },
   crash: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source: 'University of Iowa MIS, Cymbals: 13", 17", 18" and 20" crash, stick',
     data: [CRASH],
     range: [0, 127],
@@ -261,7 +261,7 @@ export const KIT = {
   },
   ride: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source: 'University of Iowa MIS, Cymbals: 21" ride, stick',
     data: [RIDE],
     range: [0, 127],
@@ -278,7 +278,7 @@ export const KIT = {
   },
   hiHat: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source: 'University of Iowa MIS, Cymbals: hi-hat, stick and foot close',
     data: [HIHAT],
     range: [0, 127],
@@ -318,7 +318,7 @@ export const KIT = {
   },
   cowbell: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source: 'Wikimedia Commons public domain: Cowbell, by Freddythehat',
     data: [COWBELL],
     range: [0, 127],
@@ -335,7 +335,7 @@ export const KIT = {
   },
   woodblock: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source: 'University of Iowa MIS, Hand Percussion: 5.5", 6.5", 7", 8.5" and 10" woodblocks',
     data: [WOODBLOCK],
     range: [0, 127],
@@ -353,7 +353,7 @@ export const KIT = {
   },
   triangle: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source: 'University of Iowa MIS, Hand Percussion: 6" and 8" triangles',
     data: [TRIANGLE],
     range: [0, 127],

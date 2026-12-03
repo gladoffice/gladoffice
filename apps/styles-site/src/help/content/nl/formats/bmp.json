@@ -1,0 +1,69 @@
+{
+  "title": "BMP-bestand: wat het is en hoe je het opent of omzet | GladOffice",
+  "description": "BMP is het Windows-bitmapformaat, meestal ongecomprimeerd en groot. Lees wat erin zit en open, bewerk, bewaar en converteer BMP gratis in je browser.",
+  "h1": "BMP",
+  "name": "Windows Bitmap",
+  "lead": "BMP is het eenvoudige bitmapformaat van Windows. Het slaat meestal elke pixel zonder compressie op, dus de bestanden zijn groot maar eenvoudig te lezen.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.bmp`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`image/bmp`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Rasterafbeelding, meestal ongecomprimeerd"
+    },
+    {
+      "label": "Ook genoemd",
+      "value": "DIB (apparaatonafhankelijke bitmap)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een BMP-bestand is",
+      "paragraphs": [
+        "Een BMP begint met een korte bestandsheader en een informatieheader die de grootte en het aantal bits per pixel opgeven, gevolgd door de pixelrijen, meestal van onder naar boven. Pixels kunnen 1, 4 of 8 bits met een kleurentabel gebruiken, of 16, 24 of 32 bits directe kleur. Er bestaat eenvoudige run-length-compressie, maar die wordt zelden gebruikt.",
+        "Omdat niets gecomprimeerd is, is een BMP van 1920 × 1080 px op 24 bits ongeveer 6 MB, terwijl dezelfde afbeelding als PNG meestal veel kleiner is. Sommige oudere Windows-programma's, scanners en machines produceren nog BMP."
+      ]
+    },
+    {
+      "h2": "Wat de Afbeelding-app met BMP doet",
+      "paragraphs": [
+        "De Afbeelding-app opent BMP met de eigen decoder van de browser, die elke actuele browser heeft, en je kunt het als elke andere afbeelding bewerken. Opslaan schrijft opnieuw BMP en Bestand › Opslaan als… biedt **BMP-afbeelding (.bmp)** aan voor elke afbeelding: zie [PNG naar BMP](convert/png-to-bmp) en [JPG naar BMP](convert/jpg-to-bmp).",
+        "De BMP die de Afbeelding-app schrijft is 32-bits met een alfakanaal en ongecomprimeerd, dus transparantie en elke pixel blijven behouden, maar het bestand is groot. Sla op als PNG voor dezelfde pixels in een veel kleiner bestand."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opent en bewerkt BMP, slaat die op als 32-bits BMP en als PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA of ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Compressie", "Transparantie", "Gebruikelijke grootte"],
+    "rows": [
+      {
+        "label": "BMP",
+        "cells": ["Meestal geen", "Alleen in 32-bits varianten", "Grootst"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Verliesvrij", "Ja", "Veel kleiner"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Met verlies", "Nee", "Kleinst voor foto's"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
+}

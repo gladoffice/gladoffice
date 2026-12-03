@@ -1,0 +1,75 @@
+{
+  "title": "Soubor M4V: co je zač a jak ho přehrát či převést | GladOffice",
+  "description": "M4V je varianta MP4 od Apple pro videa iTunes a exporty Apple. Přehrajte M4V v prohlížeči a uložte jako MP4, WebM či GIF. Soubory s DRM se nepřehrají.",
+  "h1": "M4V",
+  "name": "Video Apple MPEG-4",
+  "lead": "M4V je verze formátu MP4 od Apple. Často ho používají videa z iTunes Store a exporty aplikací Apple.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.m4v`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`video/x-m4v`"
+    },
+    {
+      "label": "Autor",
+      "value": "Apple"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Kontejner MP4, někdy s ochranou proti kopírování Apple FairPlay"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor M4V",
+      "paragraphs": [
+        "Soubor M4V má stejnou strukturu jako MP4, obvykle s videem H.264 či H.265 a zvukem AAC. Apple používá příponu pro videa prodávaná v iTunes Store a některé exporty, někdy s kapitolami.",
+        "Filmy a epizody seriálů zakoupené v iTunes Store chrání DRM Apple FairPlay. Takový soubor se přehrává jen v aplikacích Apple na autorizovaném zařízení."
+      ]
+    },
+    {
+      "h2": "M4V v GladOffice",
+      "paragraphs": [
+        "Aplikace [Video](apps/video) předává M4V prohlížeči jako MP4, takže se přehrává všude, kde prohlížeč přehraje kodek uvnitř. Chráněný M4V se nepřehraje: aplikace oznámí „Toto video nelze v tomto prohlížeči přehrát“.",
+        "Při uložení jako MP4 od začátku se video H.264 a zvuk AAC zkopírují beze změny. Video H.265 se znovu zakóduje jako H.264."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "Přehrává nechráněný M4V, vystřihne část a uloží ji jako MP4, WebM nebo animovaný GIF."
+    },
+    {
+      "app": "audio",
+      "text": "Otevírá jeho zvuk přes Soubor › Otevřít v editoru › Zvuk, pokud ho prohlížeč dekóduje."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Struktura", "Ochrana proti kopírování", "Přehrává se v"],
+    "rows": [
+      {
+        "label": "M4V",
+        "cells": ["MP4", "Někdy (FairPlay)", "Aplikace Apple; jiné přehrávače, pokud není chráněný"]
+      },
+      {
+        "label": "MP4",
+        "cells": ["MP4", "V souboru zřídka", "Téměř každé zařízení, prohlížeč a aplikace"]
+      },
+      {
+        "label": "MOV",
+        "cells": ["QuickTime", "Ne", "Zařízení Apple, mnoho přehrávačů a prohlížečů"]
+      }
+    ]
+  },
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
+  "faq": [
+    {
+      "q": "Mohu soubor M4V přejmenovat na MP4?",
+      "a": "Často ano, protože struktura je stejná. Uložením jako MP4 v aplikaci Video vznikne nový soubor MP4. Ani jeden postup neodstraní ochranu proti kopírování."
+    }
+  ]
+}

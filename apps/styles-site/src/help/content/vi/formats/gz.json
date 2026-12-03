@@ -1,0 +1,87 @@
+{
+  "title": "Tệp GZ và TGZ là gì, cách mở | GladOffice",
+  "description": ".gz là một tệp nén bằng gzip; .tar.gz hoặc .tgz là toàn tệp lưu trữ TAR. Mở cả hai trong trình duyệt, giải nén hoặc lưu ZIP. Miễn phí.",
+  "h1": "GZ",
+  "name": "Tệp nén gzip",
+  "lead": "gzip nén một tệp. `.gz` có thể chứa nhật ký hoặc dữ liệu đơn lẻ, hay dưới dạng `.tar.gz`, `.tgz`, chứa TAR với nhiều tệp và thư mục.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.gz`, `.tgz` (cũng có `.tar.gz`)"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/gzip`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Jean-loup Gailly và Mark Adler, cho dự án GNU"
+    },
+    {
+      "label": "Ra mắt lần đầu",
+      "value": "1992"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "RFC 1952"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Một luồng nén Deflate với phần đầu ngắn"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp GZ là gì",
+      "paragraphs": [
+        "gzip nén một luồng byte bằng Deflate, phương thức ZIP cũng dùng. Phần đầu có thể lưu tên và ngày tệp gốc. Vì chỉ chứa một tệp, công cụ Unix gộp các tệp bằng TAR trước rồi nén TAR, tạo `.tar.gz`, thường rút gọn `.tgz`.",
+        "Bạn gặp `.gz` trong tải phần mềm, nhật ký máy chủ (`access.log.gz`), xuất dữ liệu và sao lưu."
+      ]
+    },
+    {
+      "h2": "GladOffice mở GZ thế nào",
+      "list": [
+        {
+          "text": "Giải nén bằng bộ giải mã gzip của trình duyệt."
+        },
+        {
+          "text": "Nếu dữ liệu giải nén là TAR, tệp lưu trữ được liệt kê với mọi tệp và thư mục, bất kể tên."
+        },
+        {
+          "text": "`.gz` khác được liệt kê thành một tệp bên trong, theo tên trong phần đầu hoặc tên bỏ `.gz`. Mở từ đó, chẳng hạn nhật ký trong [Mã và văn bản](apps/text)."
+        },
+        {
+          "text": "Tệp `.tar.gz` hoặc `.tgz` lớn hơn 500 MB sau khi giải nén sẽ bị từ chối. Mỗi tệp riêng lẻ lớn hơn 500 MB chỉ có tên trong danh sách, không được giải nén."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Giải nén, liệt kê các tệp của `.tar.gz`, mở và trích xuất chúng, lưu nội dung thành ZIP."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Chứa", "Nén"],
+    "rows": [
+      {
+        "label": "GZ",
+        "cells": ["Một tệp", "Deflate"]
+      },
+      {
+        "label": "TAR.GZ / TGZ",
+        "cells": ["TAR chứa nhiều tệp", "Deflate trên toàn TAR"]
+      },
+      {
+        "label": "ZIP",
+        "cells": ["Nhiều tệp", "Deflate, mỗi tệp riêng"]
+      },
+      {
+        "label": "TAR.BZ2, TAR.XZ",
+        "cells": ["TAR chứa nhiều tệp", "bzip2 hoặc xz; GladOffice không mở"]
+      }
+    ]
+  },
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
+}

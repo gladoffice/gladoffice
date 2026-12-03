@@ -1,0 +1,89 @@
+{
+  "title": "Berkas VCF: vCard dan cara mengonversinya | GladOffice",
+  "description": "VCF memuat satu atau beberapa kontak dalam format vCard. Buka gratis di browser, lihat nama, telepon, email, dan foto, lalu ekspor ke CSV atau Excel.",
+  "h1": "VCF",
+  "name": "vCard",
+  "lead": "VCF memuat kartu kontak dalam format vCard: nama, nomor telepon, email, alamat, dan terkadang foto. Ponsel dan buku alamat memakainya untuk berbagi serta mencadangkan kontak.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.vcf`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`text/vcard` (berkas lama juga `text/x-vcard`)"
+    },
+    {
+      "label": "Pembuat",
+      "value": "versit Consortium, kemudian IETF"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks biasa: blok `BEGIN:VCARD` dan `END:VCARD` berisi baris `NAME:value`"
+    },
+    {
+      "label": "Versi",
+      "value": "2.1, 3.0 (RFC 2426), dan 4.0 (RFC 6350)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas VCF",
+      "paragraphs": [
+        "Saat berbagi kontak dari ponsel atau mengekspor buku alamat Google Contacts, Apple Contacts, atau Outlook, biasanya Anda mendapatkan VCF. Satu berkas dapat memuat satu kartu atau ribuan kartu secara berurutan.",
+        "Ponsel lama sering menulis vCard 2.1 dengan teks quoted-printable dalam set karakter yang disebutkan. Program baru menulis 3.0 atau 4.0 dalam UTF-8."
+      ]
+    },
+    {
+      "h2": "Isi kartu",
+      "list": [
+        {
+          "text": "`FN` dan `N`: nama lengkap dan bagian-bagiannya."
+        },
+        {
+          "text": "`TEL`, `EMAIL`, dan `ADR`, masing-masing dengan jenis seperti rumah, kantor, atau seluler."
+        },
+        {
+          "text": "`ORG`, `TITLE`, `BDAY`, `NOTE`, dan `URL`."
+        },
+        {
+          "text": "`PHOTO`: gambar di dalam kartu sebagai base64, atau tautan ke gambar di tempat lain."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "calendar",
+      "text": "Menampilkan kontak sebagai daftar dengan panel detail dan foto tersimpan, lalu menyimpan sebagai CSV atau XLSX, satu baris per kontak."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Bidang", "Dibuka di"],
+    "rows": [
+      {
+        "label": "VCF",
+        "cells": ["Bidang kontak tetap dengan jenis", "Ponsel, program email dan kontak"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Kolom berbeda menurut program pengekspor", "Spreadsheet, pengimpor kontak"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Kolom apa pun", "Program spreadsheet"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Apakah foto kontak ditampilkan?",
+      "a": "Ya, jika foto tersimpan di dalam kartu. Foto yang hanya ditautkan ke situs lain tidak diambil. Foto tidak ditulis ke CSV atau XLSX."
+    },
+    {
+      "q": "Mengapa aksen salah dalam VCF lama?",
+      "a": "Aplikasi Kalender & kontak mendekode teks quoted-printable vCard 2.1 dalam set karakter yang disebut kartu, sehingga aksen biasanya benar. Jika tidak disebutkan, aplikasi membaca UTF-8."
+    }
+  ],
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
+}

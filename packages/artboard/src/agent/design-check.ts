@@ -23,6 +23,8 @@ import {
   type GroundSample,
   type TextLayouter,
 } from './critic'
+import { documentStyle, type StyleRules } from './style-never'
+import type { DesignService } from '../restyle/service'
 import { factCheck, pageTexts, reviewErrors, reviewMeasures } from './design-review'
 import { drawPage } from './render'
 import { checkDesign } from './validate'
@@ -201,6 +203,7 @@ function pagesInput(input: Record<string, unknown>, count: number): number[] {
 export async function critiqueInApp(
   doc: ArtboardDocument,
   pages: number[],
+  style?: StyleRules,
 ): Promise<{ issues: CriticIssue[]; estimate: boolean }> {
   await loadTextFonts(pages.map((i) => doc.pages[i]!)).catch(() => undefined)
   const pretext = await pretextLayouter()
@@ -210,6 +213,7 @@ export async function critiqueInApp(
     pages,
     ground,
     ...(pretext ? {} : { estimate: true }),
+    ...(style ? { style } : {}),
   })
   return { issues, estimate: !pretext }
 }
@@ -335,15 +339,37 @@ async function motionOf(doc: ArtboardDocument) {
   return { findings: findings.slice(0, MAX_LISTED), measures }
 }
 
+/**
+ * The rules of the document's style, where it has one and the host gives them; else none.
+ * Rules the host could not read (offline before they were cached) leave the check out and say
+ * so, never a clean result.
+ */
+async function styleRulesOf(
+  doc: ArtboardDocument,
+  design: Pick<DesignService, 'styleRules'> | undefined,
+): Promise<{ rules?: StyleRules; unread?: string }> {
+  const style = documentStyle(doc)
+  if (!style || !design?.styleRules) return {}
+  return design.styleRules(style).then(
+    (rules) => (rules ? { rules } : {}),
+    () => ({
+      unread: `not run: the ${style} style's rules could not be read; check again when online`,
+    }),
+  )
+}
+
 export async function designCheck(
   doc: ArtboardDocument,
   input: Record<string, unknown>,
   /** text that counts as the user's besides the brief: the document before the run */
   given = '',
+  /** the editor's design service: the `style` check's rules (critic-style.ts) */
+  design?: Pick<DesignService, 'styleRules'>,
 ): Promise<ToolExecution> {
   const verdict = checkDesign(withPlacedPictures(doc))
   const pages = pagesInput(input, doc.pages.length)
-  const { issues, estimate } = await critiqueInApp(doc, pages)
+  const styleRules = await styleRulesOf(doc, design)
+  const { issues, estimate } = await critiqueInApp(doc, pages, styleRules.rules)
   const counts = { error: 0, warn: 0, info: 0 }
   for (const i of issues) counts[i.severity]++
   const images = []
@@ -408,6 +434,7 @@ export async function designCheck(
         }
       : {}),
     ...(estimate ? { estimate: true } : {}),
+    ...(styleRules.unread ? { styleCheck: styleRules.unread } : {}),
     ...templatePictures(doc),
     // a fail is the motion checker's, not the validator's: the design stays valid
     ...(motion ? { motion } : {}),

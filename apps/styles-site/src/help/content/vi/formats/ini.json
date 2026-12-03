@@ -1,0 +1,65 @@
+{
+  "title": "Tệp INI: tệp cài đặt là gì và cách chỉnh sửa | GladOffice",
+  "description": ".ini chứa cài đặt chương trình theo phần và dòng key=value. Mở, sửa an toàn trong trình duyệt bằng UTF-8, UTF-16 hoặc bảng mã Windows cũ.",
+  "h1": "INI",
+  "name": "Tệp khởi tạo",
+  "lead": "INI lưu cài đặt dạng văn bản thuần: phần trong ngoặc vuông, tiếp theo là các dòng `name=value`. Chương trình Windows và nhiều game sử dụng nó.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.ini`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Microsoft, cho các phiên bản Windows đầu"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Cài đặt dạng văn bản thuần"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "Không có; mỗi chương trình đọc theo cách riêng"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp INI là gì",
+      "paragraphs": [
+        "Một phần bắt đầu bằng dòng như `[Display]`, các dòng sau đặt giá trị như `width=1920`. Chú thích thường bắt đầu bằng `;` hoặc `#`. Không có chuẩn chính thức nên chương trình khác nhau ở xử lý dấu nháy, khoảng trắng và khóa lặp.",
+        "Chương trình Windows, game, `php.ini`, `desktop.ini` và nhiều công cụ Linux giữ cài đặt kiểu này. Chương trình Windows thường ghi INI bằng UTF-16 có dấu thứ tự byte hoặc bảng mã cũ của hệ thống."
+      ]
+    },
+    {
+      "h2": "Mã và văn bản làm gì với INI",
+      "list": [
+        {
+          "text": "Mở thành văn bản thuần, không tô màu cú pháp, để bạn đổi giá trị rồi lưu."
+        },
+        {
+          "text": "Đọc UTF-8, UTF-16 có hoặc không dấu thứ tự byte, bảng mã cũ như Windows-1252 hoặc GBK."
+        },
+        {
+          "text": "Giữ kết thúc dòng Windows CRLF, lưu tệp chưa sửa nguyên từng byte."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Mở, lưu văn bản thuần, giữ bảng mã và kết thúc dòng."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Lưu có đổi bảng mã INI không?",
+      "a": "UTF-16 hoặc UTF-8 có dấu thứ tự byte giữ bảng mã. Tệp bảng mã cũ lưu thành UTF-8 trừ khi bạn chọn bảng mã trong Lưu với bảng mã; điều này quan trọng với chương trình cũ chỉ đọc bảng mã đó."
+    },
+    {
+      "q": "Tôi có thể chuyển INI sang JSON hoặc YAML không?",
+      "a": "Không. INI không có một chuẩn duy nhất nên Mã và văn bản không có chuyển đổi cho nó. TOML, định dạng chặt chẽ hơn có dạng tương tự, chuyển được sang JSON, YAML và XML."
+    }
+  ],
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
+}

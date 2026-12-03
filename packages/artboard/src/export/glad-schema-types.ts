@@ -9,6 +9,7 @@ import {
   CHART_MARKERS,
   CHART_STYLE_RANGES,
   NAV_STYLES,
+  SKETCH_FILL_STYLES,
   STROKE_KINDS,
   STROKE_PARAMS,
 } from '../types'
@@ -175,6 +176,17 @@ const COMPOUNDS = ['dbl', 'thickThin', 'thinThick', 'tri']
 const strokeParams = obj(Object.fromEntries(STROKE_PARAMS.map((k) => [k, range(0, 1)])), [
   ...STROKE_PARAMS,
 ])
+/** a hand-drawn fill: the reader keeps any finite numbers, the renderers clamp them */
+const sketchFill = obj(
+  {
+    style: oneOf(SKETCH_FILL_STYLES),
+    angle: finite,
+    gap: finite,
+    width: finite,
+    roughness: finite,
+  },
+  ['style'],
+)
 const fourSides = (side: Schema) =>
   obj(Object.fromEntries(['l', 't', 'r', 'b'].map((k) => [k, side])), ['l', 't', 'r', 'b'])
 const posInt = { type: 'integer', exclusiveMinimum: 0, maximum: MAX }
@@ -284,6 +296,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
       'fg',
       'bg',
     ]),
+    fillSketch: sketchFill,
     bevel: obj(
       { width: range(0, 2000), height: range(0, 2000), preset: pattern(/^[a-zA-Z]{1,16}$/) },
       ['width', 'height', 'preset'],
@@ -297,6 +310,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     strokeCompound: oneOf(COMPOUNDS),
     strokeKind: oneOf(STROKE_KINDS),
     strokeParams,
+    strokePasses: { const: 2 },
     strokeFade: range(0, 1),
     flipH: bool,
     flipV: bool,
@@ -320,6 +334,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     strokeCompound: oneOf(COMPOUNDS),
     strokeKind: oneOf(STROKE_KINDS),
     strokeParams,
+    strokePasses: { const: 2 },
     startCap: oneOf(LINE_CAPS),
     endCap: oneOf(LINE_CAPS),
     startCapSize: capSize,
@@ -331,6 +346,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     drawScale: false,
     autoLayout,
     scaleContent: yes,
+    honeycomb: obj({ columns: int(1, 24), gap: atLeast0 }, ['columns', 'gap'], true),
     assetSwatches: array,
     assetRig: object,
     assetFrames: object,

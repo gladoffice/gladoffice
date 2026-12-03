@@ -1,0 +1,116 @@
+{
+  "title": "Berkas DOCX: cara membuka dan mengonversinya | GladOffice",
+  "description": "DOCX adalah format dokumen Word sejak Office 2007. Kenali isinya, buka dan edit gratis di browser, lalu konversi ke PDF, ODT, atau EPUB.",
+  "h1": "DOCX",
+  "name": "Dokumen Word (Office Open XML)",
+  "lead": "DOCX adalah format berkas dokumen Microsoft Word. Format ini berupa paket ZIP berisi bagian XML yang dapat dibaca dan ditulis sebagian besar pengolah kata.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.docx`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.document`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Microsoft, distandarkan oleh Ecma dan ISO"
+    },
+    {
+      "label": "Rilis pertama",
+      "value": "2007, bersama Microsoft Office 2007"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Arsip ZIP berisi bagian XML, gambar, dan media lain"
+    },
+    {
+      "label": "Standar",
+      "value": "ECMA-376, ISO/IEC 29500"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas DOCX",
+      "paragraphs": [
+        "DOCX menggantikan format biner [DOC](formats/doc) sebagai bawaan Word pada Office 2007. Teks, gaya, dan pengaturan halaman disimpan sebagai XML, sehingga program lain dapat membaca dan menulis format ini tanpa Word.",
+        "Format paket yang sama memiliki varian: [DOCM](formats/docm) memuat makro, [DOTX](formats/dotx) adalah templat, dan DOTM adalah templat bermakro. Hanya jenis konten utama di dalam paket yang membedakannya."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, yang menyebut jenis setiap bagian."
+        },
+        {
+          "text": "`word/document.xml`, teks isi, tabel, dan posisi setiap gambar."
+        },
+        {
+          "text": "`word/styles.xml`, `word/numbering.xml`, dan `word/settings.xml` untuk gaya, penomoran daftar, serta pengaturan."
+        },
+        {
+          "text": "Header, footer, catatan kaki, dan komentar sebagai bagian tersendiri."
+        },
+        {
+          "text": "`word/media/` memuat gambar, dan `docProps/` memuat judul, penulis, serta tanggal."
+        }
+      ]
+    },
+    {
+      "h2": "Cara GladOffice menangani DOCX",
+      "paragraphs": [
+        "Aplikasi Dokumen membaca dan menulis DOCX di browser Anda. Saat menyimpan, bagian yang tidak Anda ubah ditulis kembali apa adanya; setiap penyimpanan diakhiri dengan perbaikan agar berkas tetap valid untuk Office.",
+        "DOCX yang meminta kata sandi untuk dibuka didekripsi di browser setelah Anda memasukkan kata sandi. Kata sandi dipertahankan ketika berkas disimpan. Jika Anda menyimpannya sebagai DOC, ODT, RTF, Markdown, teks, atau halaman web, aplikasi membuat salinan tanpa kata sandi dan memberi tahu Anda.",
+        "Beranda › Gabungkan berkas dan Halaman › Sisipkan di aplikasi PDF juga menerima berkas DOCX, DOCM, DOC, ODT, dan RTF. Aplikasi Dokumen menata setiap berkas di latar belakang dan menghasilkan halaman yang sama seperti saat menggunakan Ekspor PDF di aplikasi tersebut."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Membuka dan mengedit DOCX dengan komentar, perubahan terlacak, dan tata letak halaman, lalu menyimpannya kembali. File › Ekspor PDF membuat PDF dengan penanda berdasarkan judul. Ekspor Halaman sebagai Gambar dan File › Ekspor (HTML, EPUB) membuat salinan lain, sedangkan Simpan Sebagai dapat menulis DOC, ODT, RTF, templat, atau Markdown."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Jenis berkas", "Dibuat untuk", "Tata letak dapat diedit"],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": ["ZIP berisi XML", "Word sejak 2007", "Ya"]
+      },
+      {
+        "label": "DOC",
+        "cells": ["Biner", "Word 97 hingga 2003", "Ya"]
+      },
+      {
+        "label": "ODT",
+        "cells": ["ZIP berisi XML", "LibreOffice dan program ODF lain", "Ya"]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Teks biasa dengan kata kontrol",
+          "Pertukaran antarpengolah kata",
+          "Ya, dengan fitur lebih sedikit"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Halaman tetap", "Membaca dan mencetak", "Tidak"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bisakah DOCX memuat makro?",
+      "a": "Tidak. Word menyimpan dokumen bermakro sebagai DOCM dan tidak menjalankan makro dari berkas berekstensi DOCX. GladOffice tidak pernah menjalankan makro dalam berkas Word apa pun; menyimpan DOCM sebagai DOCX menghapusnya."
+    },
+    {
+      "q": "Mengapa DOCX saya terlihat berbeda di komputer lain?",
+      "a": "Biasanya font yang disebut dokumen tidak terpasang di sana dan digantikan font lain. Aplikasi Dokumen memberi tahu font yang hilang dan memakai pengganti berlebar sama untuk font Office umum."
+    }
+  ],
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
+}

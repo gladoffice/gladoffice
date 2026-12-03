@@ -38881,5 +38881,460 @@
     ],
     "avoid": "Isometric 45-degree views and diamond tiles, side-on painted backdrops, four-green screen palettes, characters, monsters, maps and menus from known games, blurred or uneven pixels, more than 16 colours, tiles that do not line up.",
     "prompt": "Top-down pixel art role-playing game map showing the subject described below: orthogonal top-down view on a 16-pixel tile grid, ground seen from above while walls and trees show their fronts, grass, sandy paths and a shoreline, small cottages with red tile roofs and doors facing down, trees and fences, at most 16 colours, crisp square pixels with no anti-aliasing, tiles aligned edge to edge, light from the upper left. No text, no interface, no logos, no faces, no copyrighted characters. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line; the path, house (red tile roof, door facing down), tree and fence are seen in the orthogonal top-down view on grass tiles, and the top fifth of the frame shows the map's far edge: a strip of sky with a few clouds above a row of distant hill tiles. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain grass tiles) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "korean-minimal--still",
+    "style": "korean-minimal",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/korean-minimal--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Natural wood and low furniture as the main subject, layered paint marks, chunky Nordic pastel shapes, cream wool and brass, pure black and white, saturated colour, traditional motifs such as dancheong or minhwa.",
+    "prompt": "Calm contemporary Korean minimal photograph of the subject described below: soft natural daylight from a window, ivory, oat and pale greige surfaces, plaster walls and pale stone, simple ceramics and linen, gentle soft shadows, slightly lifted blacks, matte quiet mood, one muted dusty-blue or sage accent. No text, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, arranged sparsely on a pale plaster ledge with wide empty space between the objects. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (a plain ivory plaster wall) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "korean-minimal--scene",
+    "style": "korean-minimal",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/korean-minimal--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Natural wood and low furniture as the main subject, layered paint marks, chunky Nordic pastel shapes, cream wool and brass, pure black and white, saturated colour, traditional motifs such as dancheong or minhwa.",
+    "prompt": "Calm contemporary Korean minimal photograph of the subject described below: soft natural daylight from a window, ivory, oat and pale greige surfaces, plaster walls and pale stone, simple ceramics and linen, gentle soft shadows, slightly lifted blacks, matte quiet mood, one muted dusty-blue or sage accent. No text, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line; the house is a simple modern house of pale render with a flat or low roof, seen in soft overcast daylight, the hills pale and hazy. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (a pale, almost empty sky) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "e-ink--still",
+    "style": "e-ink",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/e-ink--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Any colour, pure black on pure white, only black and white pixels, glowing backlight, gradients, glossy surfaces, screen bezels with brand marks, readable text.",
+    "prompt": "Image shown on an electronic paper display, the subject described below: matte paper-white ground, soft charcoal and a few grey levels only, low contrast, fine ordered dithering in smooth areas, slightly flattened tones, no backlight glow, a faint ghost of a previous image. No colour, no text, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, drawn as a greyscale picture filling the display edge to edge. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain paper-white display area) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "e-ink--scene",
+    "style": "e-ink",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/e-ink--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Any colour, pure black on pure white, only black and white pixels, glowing backlight, gradients, glossy surfaces, screen bezels with brand marks, readable text.",
+    "prompt": "Image shown on an electronic paper display, the subject described below: matte paper-white ground, soft charcoal and a few grey levels only, low contrast, fine ordered dithering in smooth areas, slightly flattened tones, no backlight glow, a faint ghost of a previous image. No colour, no text, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, drawn as a greyscale picture filling the display edge to edge. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain paper-white sky) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "vhs--still",
+    "style": "vhs",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/vhs--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Dread or something wrong hidden in the frame, a curved tube with phosphor dots, digital blocks and pixel sorting, sharp modern detail, neon cyberpunk colours, readable timestamps or on-screen text, channel logos.",
+    "prompt": "Still frame from a 1980s or 1990s home videotape recording of the subject described below: soft low-resolution picture, colours bleeding slightly sideways, chroma shift, a wobbling band of tracking noise along the bottom edge, fine horizontal lines and grain, warm washed colours with lifted blacks and a slight colour cast, handheld framing with a slight tilt. No text, no timestamps, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, filmed on a kitchen table at home in warm lamp light. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (a soft blurred wall) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "vhs--scene",
+    "style": "vhs",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/vhs--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Dread or something wrong hidden in the frame, a curved tube with phosphor dots, digital blocks and pixel sorting, sharp modern detail, neon cyberpunk colours, readable timestamps or on-screen text, channel logos.",
+    "prompt": "Still frame from a 1980s or 1990s home videotape recording of the subject described below: soft low-resolution picture, colours bleeding slightly sideways, chroma shift, a wobbling band of tracking noise along the bottom edge, fine horizontal lines and grain, warm washed colours with lifted blacks and a slight colour cast, handheld framing with a slight tilt. No text, no timestamps, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, filmed from a garden on a summer afternoon. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (soft hazy sky) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "tokyo-night-street--still",
+    "style": "tokyo-night-street",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/tokyo-night-street--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Readable characters, brand or shop names, daytime, flying cars, holograms and sci-fi technology, hand-drawn animation, wide streets packed with projecting signs in red and green, empty streets without light sources.",
+    "prompt": "Night photograph of the subject described below, set in a narrow Tokyo side street just after rain: wet surfaces reflecting vertical light-box signs, red paper lanterns, glowing vending machines and warm bar windows with cloth curtains, overhead wires, deep blue-black shadows with warm amber and red light and cool cyan glows, soft haze, shallow depth of field and bokeh. Signs as blurred light shapes with no readable characters. No text, no logos, no brand names, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, standing on the counter of a small bar open to the street, lit by a red paper lantern, with the wet street and blurred signs behind. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (a dark, softly blurred wall) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "tokyo-night-street--scene",
+    "style": "tokyo-night-street",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/tokyo-night-street--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Readable characters, brand or shop names, daytime, flying cars, holograms and sci-fi technology, hand-drawn animation, wide streets packed with projecting signs in red and green, empty streets without light sources.",
+    "prompt": "Night photograph of the subject described below, set in a narrow Tokyo side street just after rain: wet surfaces reflecting vertical light-box signs, red paper lanterns, glowing vending machines and warm bar windows with cloth curtains, overhead wires, deep blue-black shadows with warm amber and red light and cool cyan glows, soft haze, shallow depth of field and bokeh. Signs as blurred light shapes with no readable characters. No text, no logos, no brand names, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line; the path is a narrow wet lane between small houses, the house a small two-storey wooden house with a lit window and a lantern by the door, the tree a single street tree, the fence a low bamboo fence, and above the roofs a dark night sky with a few lit clouds over distant city lights at the horizon. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (dark night sky) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "terminal-session--still",
+    "style": "terminal-session",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/terminal-session--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "A curved tube, scanlines, bloom, phosphor dots, pictures drawn with letters and punctuation as in ASCII art, glowing gradients, more than four colours, readable code, product names, credentials.",
+    "prompt": "Flat screen view of a command-line terminal session about the subject described below: a dark window of crisp monospaced lines in light grey with green prompt lines and amber and cyan highlights, the subject shown as a flat, simply drawn picture in the signal colours inside a box-drawn panel of the window, like a terminal's inline image preview and not built from characters, no curvature, no glow. Text as blurred unreadable monospaced lines. No readable words, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, shown in the box-drawn panel above a few unreadable output lines. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (empty dark window area) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No readable text, words, numbers, signatures, seals, watermarks, logos or brand marks anywhere; the terminal lines stay blurred and unreadable. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "terminal-session--scene",
+    "style": "terminal-session",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/terminal-session--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "A curved tube, scanlines, bloom, phosphor dots, pictures drawn with letters and punctuation as in ASCII art, glowing gradients, more than four colours, readable code, product names, credentials.",
+    "prompt": "Flat screen view of a command-line terminal session about the subject described below: a dark window of crisp monospaced lines in light grey with green prompt lines and amber and cyan highlights, the subject shown as a flat, simply drawn picture in the signal colours inside a box-drawn panel of the window, like a terminal's inline image preview and not built from characters, no curvature, no glow. Text as blurred unreadable monospaced lines. No readable words, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, shown in the box-drawn panel above a few unreadable output lines. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (empty dark window area) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No readable text, words, numbers, signatures, seals, watermarks, logos or brand marks anywhere; the terminal lines stay blurred and unreadable. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "marble-gold--still",
+    "style": "marble-gold",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/marble-gold--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Gold lines on deep colour with sunbursts, painted imitation stone, cream wool and brass, black lacquer and mirrors, glitter, large blocks of gold, dark or busy marble, brand logos and monograms.",
+    "prompt": "Luxurious still photograph of the subject described below on polished white marble with soft grey veins, thin accents of brushed and polished gold, bright even light with soft reflections, clean symmetrical composition, cool white and warm gold. No text, no logos, no monograms, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book; the teapot and cups are white porcelain with thin gold rims, standing on a white marble counter with a thin gold inlay strip. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain polished white marble) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "marble-gold--scene",
+    "style": "marble-gold",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/marble-gold--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Gold lines on deep colour with sunbursts, painted imitation stone, cream wool and brass, black lacquer and mirrors, glitter, large blocks of gold, dark or busy marble, brand logos and monograms.",
+    "prompt": "Luxurious still photograph of the subject described below on polished white marble with soft grey veins, thin accents of brushed and polished gold, bright even light with soft reflections, clean symmetrical composition, cool white and warm gold. No text, no logos, no monograms, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line; the house is a small white classical pavilion with marble walls and slim gold details, the path paved in white marble, the fence a low white balustrade with gold caps, in bright clean daylight. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (pale bright sky) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "kinetic-type--still",
+    "style": "kinetic-type",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/kinetic-type--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Physical moving sculptures and rods, calm static grids of small type, hand-drawn letters, digital errors, readable words, thin or script faces, more than three colours.",
+    "prompt": "Bold kinetic typography frame about the subject described below: the subject shown as flat graphic shapes surrounded by huge heavy sans-serif letterforms caught mid-motion, cropped at the edges, tilted, stretched and overlapping, with motion blur along their direction, repeated outlined and solid letter shapes, two or three strong flat colours with a hard colour split. Letter shapes as abstract graphic forms with no readable words. No logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, each object a flat bold silhouette with large abstract letter shapes sweeping past it. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (one flat colour field) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No readable text, words, numbers, signatures, seals, watermarks, logos or brand marks anywhere; the letter shapes stay abstract and unreadable. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "kinetic-type--scene",
+    "style": "kinetic-type",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/kinetic-type--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Physical moving sculptures and rods, calm static grids of small type, hand-drawn letters, digital errors, readable words, thin or script faces, more than three colours.",
+    "prompt": "Bold kinetic typography frame about the subject described below: the subject shown as flat graphic shapes surrounded by huge heavy sans-serif letterforms caught mid-motion, cropped at the edges, tilted, stretched and overlapping, with motion blur along their direction, repeated outlined and solid letter shapes, two or three strong flat colours with a hard colour split. Letter shapes as abstract graphic forms with no readable words. No logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, drawn as flat bold silhouettes with large abstract letter shapes sweeping across the sky. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (one flat colour field) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No readable text, words, numbers, signatures, seals, watermarks, logos or brand marks anywhere; the letter shapes stay abstract and unreadable. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "soft-utility-ui--still",
+    "style": "soft-utility-ui",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/soft-utility-ui--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Shapes extruded from the ground with paired shadows, tile mosaics of many sizes, frosted translucent panels, hard edge-to-edge colour tiles, thin grey text, gradients everywhere, readable words, phone brand hardware.",
+    "prompt": "Clean flat render of a friendly mobile app interface about the subject described below: light grey canvas, white cards with large rounded corners and very soft shadows, the subject shown as a simple soft illustration inside the largest card, big bold numbers as blurred shapes, a progress ring, pill-shaped buttons, small filled icons in tinted circles, one clear blue accent and one soft coral or mint accent. Text as blurred unreadable shapes. No readable words, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, shown as one soft illustration in a large white card on a phone screen, with two small cards below. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain light grey canvas) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "soft-utility-ui--scene",
+    "style": "soft-utility-ui",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/soft-utility-ui--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Shapes extruded from the ground with paired shadows, tile mosaics of many sizes, frosted translucent panels, hard edge-to-edge colour tiles, thin grey text, gradients everywhere, readable words, phone brand hardware.",
+    "prompt": "Clean flat render of a friendly mobile app interface about the subject described below: light grey canvas, white cards with large rounded corners and very soft shadows, the subject shown as a simple soft illustration inside the largest card, big bold numbers as blurred shapes, a progress ring, pill-shaped buttons, small filled icons in tinted circles, one clear blue accent and one soft coral or mint accent. Text as blurred unreadable shapes. No readable words, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, shown as one soft illustration in a large white card on a phone screen, with two small cards below. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain light grey canvas) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "monochrome-ui--still",
+    "style": "monochrome-ui",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/monochrome-ui--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Any hue or tint, glowing gradients, thick outlines with offset shadows, low-contrast soft greys, rounded bubbly shapes, shadows, readable words.",
+    "prompt": "Clean flat render of a monochrome user interface about the subject described below: black, white and neutral greys only, crisp 1px hairlines on a strict grid, the subject shown as a black-and-white photograph in the main panel, square outlined controls, an inverted black block with white shapes for emphasis, high contrast, no colour. Text as blurred unreadable shapes. No readable words, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, shown as a black-and-white photograph in the main panel of a desktop screen layout. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain white interface area) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "monochrome-ui--scene",
+    "style": "monochrome-ui",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/monochrome-ui--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Any hue or tint, glowing gradients, thick outlines with offset shadows, low-contrast soft greys, rounded bubbly shapes, shadows, readable words.",
+    "prompt": "Clean flat render of a monochrome user interface about the subject described below: black, white and neutral greys only, crisp 1px hairlines on a strict grid, the subject shown as a black-and-white photograph in the main panel, square outlined controls, an inverted black block with white shapes for emphasis, high contrast, no colour. Text as blurred unreadable shapes. No readable words, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, shown as a black-and-white photograph in the main panel of a desktop screen layout. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain white interface area) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "academic-paper--still",
+    "style": "academic-paper",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/academic-paper--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Readable words, real titles or author names, journal logos, sans-serif body text, coloured boxes, gradients, icons, large photographs.",
+    "prompt": "Flat scan of a typeset scientific paper page about the subject described below: white paper, a centred title block, two justified columns of fine book serif text as blurred unreadable lines, the subject shown as a numbered figure drawn in thin black lines with a caption line below it, a centred display equation as an unreadable line with a number in the right margin, a table with three horizontal rules. Text as blurred unreadable lines. No readable words, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, drawn as a fine black line drawing in a figure across the right column. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (blurred lines of the left text column) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "academic-paper--scene",
+    "style": "academic-paper",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/academic-paper--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Readable words, real titles or author names, journal logos, sans-serif body text, coloured boxes, gradients, icons, large photographs.",
+    "prompt": "Flat scan of a typeset scientific paper page about the subject described below: white paper, a centred title block, two justified columns of fine book serif text as blurred unreadable lines, the subject shown as a numbered figure drawn in thin black lines with a caption line below it, a centred display equation as an unreadable line with a number in the right margin, a table with three horizontal rules. Text as blurred unreadable lines. No readable words, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, drawn as a fine black line drawing in a figure across the right column. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (blurred lines of the left text column) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "magic-circle--still",
+    "style": "magic-circle",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/magic-circle--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Real religious or group symbols, inverted crosses or pentagrams, skulls and gore, readable letters or real alphabets, wobbly hand-sketched geometry, neon colours, candles and potion bottles.",
+    "prompt": "Esoteric geometric diagram of the subject described below: the subject drawn in fine lines at the centre of concentric circles, nested triangles, squares and star polygons, rings of small invented glyphs and tick marks, radiating lines, crescent moons and small orbiting planets, fine precise antique gold and ivory lines as if drawn with compass and ruler, deep near-black violet ground with faint star dust. Glyphs invented and unreadable. No real religious symbols, no text, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, each object drawn in fine gold lines inside the central circle. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (deep violet ground with faint stars) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "magic-circle--scene",
+    "style": "magic-circle",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/magic-circle--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Real religious or group symbols, inverted crosses or pentagrams, skulls and gore, readable letters or real alphabets, wobbly hand-sketched geometry, neon colours, candles and potion bottles.",
+    "prompt": "Esoteric geometric diagram of the subject described below: the subject drawn in fine lines at the centre of concentric circles, nested triangles, squares and star polygons, rings of small invented glyphs and tick marks, radiating lines, crescent moons and small orbiting planets, fine precise antique gold and ivory lines as if drawn with compass and ruler, deep near-black violet ground with faint star dust. Glyphs invented and unreadable. No real religious symbols, no text, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, drawn in fine gold lines inside a large circle diagram. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (deep violet ground with faint stars) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "mediterranean-terracotta--still",
+    "style": "mediterranean-terracotta",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/mediterranean-terracotta--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Pastel facades and striped umbrellas, white cubic houses with bright blue doors, black-figure vase painting, macramé and boho textiles, glossy surfaces, cool grey light, neon colours, labels on jars.",
+    "prompt": "Warm Mediterranean photograph of the subject described below: unglazed terracotta and clay, rough lime plaster walls in sand and ochre, olive branches, lemons and rosemary, one deep sea-blue accent, strong low afternoon sunlight with crisp warm shadows, matte earthy textures. No text, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book; the teapot and cups are unglazed terracotta, standing on a terracotta-tiled table against a plaster wall, with an olive branch in the vase. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (a plain sunlit plaster wall) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "mediterranean-terracotta--scene",
+    "style": "mediterranean-terracotta",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/mediterranean-terracotta--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Pastel facades and striped umbrellas, white cubic houses with bright blue doors, black-figure vase painting, macramé and boho textiles, glossy surfaces, cool grey light, neon colours, labels on jars.",
+    "prompt": "Warm Mediterranean photograph of the subject described below: unglazed terracotta and clay, rough lime plaster walls in sand and ochre, olive branches, lemons and rosemary, one deep sea-blue accent, strong low afternoon sunlight with crisp warm shadows, matte earthy textures. No text, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line; the house has ochre lime-plaster walls, a curved clay-tile roof and a sea-blue shutter, the tree is an old olive tree, the wall a low dry-stone wall with terracotta pots, the hills dry and golden. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (clear warm sky) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "cutaway-diorama--still",
+    "style": "cutaway-diorama",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/cutaway-diorama--still.webp",
+    "required": [
+      "圆肚陶茶壶",
+      "两只小杯",
+      "切开的柑橘",
+      "插着几枝野花的矮瓶",
+      "一本合上的书"
+    ],
+    "avoid": "Flat three-tone vector drawing, photographed toys with shallow focus, floating islands in misty space, scenes built from cubes, busy backgrounds, dark lighting, brand logos.",
+    "prompt": "Soft 3D render of the subject described below as a cut-away diorama: a square block cut out of the ground and seen from a three-quarter view above, the subject as a detailed miniature scene on top, the cut sides showing layers of grass, soil, rock, roots and pipes in cross-section, a thin base under the block, floating over a plain soft-coloured backdrop with a soft shadow, smooth matte materials, warm sunlight and gentle global illumination. No text, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, set on top of a small square block whose cut sides show a wooden tabletop in cross-section over soil and stone layers. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain soft backdrop) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
+  },
+  {
+    "id": "cutaway-diorama--scene",
+    "style": "cutaway-diorama",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "file": "public/design/stimuli/img/cutaway-diorama--scene.webp",
+    "required": [
+      "蜿蜒小路",
+      "带简单屋顶的小房子",
+      "房子旁一棵大树",
+      "沿路的矮墙或篱笆",
+      "天空和几朵云",
+      "远处的山丘或地平线"
+    ],
+    "avoid": "Flat three-tone vector drawing, photographed toys with shallow focus, floating islands in misty space, scenes built from cubes, busy backgrounds, dark lighting, brand logos.",
+    "prompt": "Soft 3D render of the subject described below as a cut-away diorama: a square block cut out of the ground and seen from a three-quarter view above, the subject as a detailed miniature scene on top, the cut sides showing layers of grass, soil, rock, roots and pipes in cross-section, a thin base under the block, floating over a plain soft-coloured backdrop with a soft shadow, smooth matte materials, warm sunlight and gentle global illumination. No text, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, all on top of one square block whose cut sides show grass, soil, rock, roots and a water pipe in cross-section; the sky is the plain backdrop with a few soft clouds. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain soft backdrop) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork."
   }
 ]

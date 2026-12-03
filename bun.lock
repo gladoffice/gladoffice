@@ -223,6 +223,7 @@
         "vexflow": "5.0.0",
       },
       "devDependencies": {
+        "@gladoffice/ai-web": "*",
         "@gladoffice/file-parse": "*",
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "jsdom": "^30.1.2",
@@ -379,10 +380,16 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/artboard": "*",
+        "@gladoffice/docs": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/image-editor": "*",
+        "@gladoffice/music": "*",
+        "@gladoffice/pdf": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/sheets": "*",
         "@gladoffice/stylepick": "*",
+        "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/ui": "*",
         "@gladoffice/web": "*",
@@ -394,8 +401,10 @@
         "@testing-library/svelte": "^5.4.2",
         "@types/node": "^24.10.1",
         "astro": "7.4.2",
+        "fflate": "^0.8.3",
         "jsdom": "^28.1.0",
         "lucide": "^1.48.0",
+        "marked": "^17.0.6",
         "opentype.js": "^2.0.0",
         "svelte-check": "^4.7.6",
         "typescript": "~6.0.3",
@@ -447,6 +456,7 @@
         "@gladoffice/docs-core": "*",
         "@gladoffice/ebook": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladsheet": "*",
         "@gladoffice/html2docx": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/image-editor": "*",
@@ -692,6 +702,7 @@
       "dependencies": {
         "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/ui": "*",
         "svelte": "^5.57.1",
       },
       "devDependencies": {
@@ -699,6 +710,7 @@
         "@testing-library/svelte": "^5.4.2",
         "@types/node": "^24.10.1",
         "jsdom": "^28.1.0",
+        "onnxruntime-web": "1.31.1",
         "svelte-check": "^4.7.6",
         "typescript": "~6.0.3",
         "vite": "^7.3.7",
@@ -728,6 +740,7 @@
         "@gladoffice/pptx-render": "*",
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/ui": "*",
+        "@gladoffice/zip-gate": "*",
         "@tiptap/core": "3.31.0",
         "@tiptap/extensions": "3.31.0",
         "@tiptap/pm": "3.31.0",
@@ -1006,6 +1019,9 @@
     "packages/model-library": {
       "name": "@gladoffice/model-library",
       "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+      },
       "devDependencies": {
         "@gladoffice/platform": "*",
         "@types/node": "^24.10.1",
@@ -1140,6 +1156,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/agent-core": "*",
+        "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
       },
       "devDependencies": {

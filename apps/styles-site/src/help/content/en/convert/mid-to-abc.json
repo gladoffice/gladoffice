@@ -1,0 +1,102 @@
+{
+  "title": "Convert MIDI to ABC notation free, in your browser | GladOffice",
+  "description": "Turn a MIDI file into ABC notation text. Notes are quantised to a 16th-note grid, every moved note is reported, and nothing is uploaded. Free.",
+  "h1": "Convert MIDI to ABC",
+  "lead": "Turn the notes of a MIDI file into ABC notation, a plain-text score you can read, edit and share. The conversion reports every note it had to move.",
+  "app": "music",
+  "why": {
+    "h2": "Why convert MIDI to ABC",
+    "text": "A MIDI file can only be read by software. ABC writes the same tune as text, with note lengths, bars and a key, so you can read it, fix it by hand and post it where tunes are shared.",
+    "src": ["general: MIDI and ABC notation"]
+  },
+  "steps": [
+    {
+      "title": "Open the MIDI file",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.mid` or `.midi` file. The notes appear on staves, one staff per track and channel.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "docs/spec/music.md › MIDI",
+        "docs/spec/music.md › Editor wiring"
+      ]
+    },
+    {
+      "title": "Tidy up",
+      "text": "Read the **Conversion report**. Set the key in **Song settings** if the file had none, and fix notes on the staff.",
+      "src": [
+        "docs/spec/music.md › Interchange",
+        "docs/spec/music.md › Song settings: key, time, pickup and tempo"
+      ]
+    },
+    {
+      "title": "Export ABC",
+      "text": "Choose File › Export › ABC….",
+      "src": ["apps/music/src/strings.ts exportAbc"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every pitch. The importer never changes a pitch or adds a note.",
+      "src": ["docs/spec/music.md › MIDI"]
+    },
+    {
+      "text": "Tempo, time signature and key signature events, and changes inside the piece.",
+      "src": ["docs/spec/music.md › MIDI", "docs/spec/music.md › ABC"]
+    },
+    {
+      "text": "Each track as an ABC voice with its name and a `%%MIDI program` line for its instrument.",
+      "src": ["docs/spec/music.md › MIDI", "docs/spec/music.md › ABC"]
+    },
+    {
+      "text": "Chords where notes start and end together; other overlapping notes become overlay voices (`&`).",
+      "src": ["docs/spec/music.md › MIDI", "docs/spec/music.md › ABC"]
+    },
+    {
+      "text": "The sustain pedal as `!ped!` and `!ped-up!` marks.",
+      "src": ["docs/spec/music.md › MIDI", "docs/spec/music.md › ABC"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Each beat is quantised to 16th notes or 16th-note triplets, whichever fits better. Notes moved by more than a 32nd are flagged in the report.",
+      "src": ["docs/spec/music.md › MIDI"]
+    },
+    {
+      "text": "Note velocities are lost: ABC has no field for how hard each note is played.",
+      "src": ["docs/spec/music.md › ABC"]
+    },
+    {
+      "text": "A file without a key signature is written in `K:C`, and notes are spelled from the key.",
+      "src": [
+        "docs/spec/music.md › MIDI",
+        "packages/music-core/src/interchange/abc-export.ts spell"
+      ]
+    },
+    {
+      "text": "Kick, snare and hi-hat from the drum channel are written as drum voices on `%%MIDI channel 10`; other drums are not brought in.",
+      "src": ["docs/spec/music.md › MIDI", "docs/spec/music.md › ABC"]
+    },
+    {
+      "text": "Program changes after a track's first note, other controllers and pitch bend are dropped and reported.",
+      "src": ["docs/spec/music.md › MIDI"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why does the ABC look more complicated than the tune I played?",
+      "a": "Played notes rarely last exactly a quarter or an eighth. The importer snaps them to a 16th grid and writes the result as tied notes and rests where needed. Fix the rhythm on the staff before you export for a cleaner result.",
+      "src": ["docs/spec/music.md › MIDI"]
+    },
+    {
+      "q": "Are repeats written as repeat signs?",
+      "a": "No. A MIDI file plays everything out, so the ABC has every pass written in full. You can add repeat signs in the editor before you export.",
+      "src": ["docs/spec/music.md › MIDI", "docs/spec/music.md › Editor"]
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-abc",
+    "formats/mid",
+    "formats/abc"
+  ]
+}

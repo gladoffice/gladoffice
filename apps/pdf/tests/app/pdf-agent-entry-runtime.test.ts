@@ -137,6 +137,7 @@ async function setup(tool: string, input: Record<string, unknown>) {
   fireEvent(layer, new MouseEvent('pointerdown', { bubbles: true, button: 0, ...point(6) }));
   fireEvent(layer, new MouseEvent('pointermove', { bubbles: true, button: 0, ...point(13) }));
   fireEvent(layer, new MouseEvent('pointerup', { bubbles: true, button: 0, ...point(13) }));
+  await vi.dynamicImportSettled();
   await screen.findByRole('button', { name: 'Ask AI' });
   return { fetch, requests, requestAgent, launches, onOpen };
 }

@@ -1,0 +1,69 @@
+{
+  "title": "Convertir PowerPoint a GIF animado gratis | GladOffice",
+  "description": "Convierte diapositivas PPTX en GIF en bucle en tu navegador, con animaciones y transiciones. Elige tamaño y frecuencia. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir PowerPoint a GIF animado",
+  "lead": "Crea un GIF en bucle de tus diapositivas que se reproduzca donde se pueda mostrar una imagen, con sus animaciones.",
+  "app": "slides",
+  "why": {
+    "h2": "Por qué crear un GIF de diapositivas",
+    "text": "Un GIF animado se reproduce solo en correos, chats, documentos y páginas web que no admiten vídeo, y se repite indefinidamente. Es adecuado para una secuencia corta de pocas diapositivas."
+  },
+  "steps": [
+    {
+      "title": "Abre tu presentación",
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona la presentación. Para un GIF corto, ve a una sola diapositiva u oculta las que no necesites."
+    },
+    {
+      "title": "Elige GIF animado",
+      "text": "Elige Archivo › Exportar diseño y selecciona **GIF animado**. Deja **Exportar como** en GIF, ajusta la **Resolución** a 360p, 480p o 720p y la **Frecuencia de fotogramas** a 10 o 15 fps. Después elige los **Segundos por página** y las **Páginas**."
+    },
+    {
+      "title": "Exporta",
+      "text": "Pulsa **Exportar** y elige dónde guardar el `.gif`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Animaciones y transiciones, reproducidas como en la presentación."
+    },
+    {
+      "text": "Las proporciones de diapositiva, con la resolución elegida para su lado corto."
+    },
+    {
+      "text": "Un bucle infinito, como suelen reproducirse los GIF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un GIF tiene como máximo 256 colores por fotograma, así que fotos y degradados muestran bandas."
+    },
+    {
+      "text": "Sin sonido: GIF no admite audio."
+    },
+    {
+      "text": "Los GIF crecen rápido. El cuadro avisa por encima de unos 15 MB y sugiere vídeo."
+    },
+    {
+      "text": "Los fotogramas que no cambian se fusionan en uno más largo, para que las diapositivas fijas ocupen poco."
+    }
+  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
+  "faq": [
+    {
+      "q": "¿Cómo mantengo pequeño el GIF?",
+      "a": "Usa 360p o 480p y 10 fps, exporta solo las diapositivas necesarias y reduce los segundos por página."
+    },
+    {
+      "q": "¿La conversión por lotes utiliza los ajustes del cuadro de diálogo?",
+      "a": "En **Configuración** › **GIF animado**, los valores iniciales son mayores: 720 px de ancho a 15 fps, frente a 480p y 10 fps en el cuadro de diálogo. En la conversión por lotes, el tamaño se refiere a la anchura del GIF, no al lado corto de la diapositiva. Las diapositivas sin duración propia se muestran durante 5 segundos."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "APNG y WebP animado",
+      "paragraphs": [
+        "En el mismo diálogo, **Exportar como** ofrece otros dos formatos de imagen animada. **APNG** conserva todos los colores y la transparencia, pero ocupa más y se guarda con la extensión `.png`. **WebP** conserva todos los colores y ocupa menos. Solo se ofrece si el navegador puede guardar WebP, por lo que no aparece en Safari. Al igual que el GIF, ambos se reproducen en bucle y no tienen sonido."
+      ]
+    }
+  ]
+}

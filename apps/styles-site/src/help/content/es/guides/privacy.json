@@ -1,0 +1,82 @@
+{
+  "title": "Qué envía GladOffice y qué guarda en tu dispositivo | GladOffice",
+  "description": "Qué solicitudes envía GladOffice y cuándo, qué guarda en el navegador o en la aplicación de escritorio y qué botón elimina cada tipo de datos.",
+  "h1": "Qué envía y qué guarda GladOffice",
+  "lead": "Aquí se explica qué solicitudes envía GladOffice y cuándo, qué guarda en tu dispositivo y cómo eliminar cada tipo de datos. La política está en la [página de privacidad](/privacy).",
+  "glyph": "shield-check",
+  "sections": [
+    {
+      "h2": "Solicitudes que envía GladOffice",
+      "list": [
+        {
+          "text": "Sus propios archivos: las aplicaciones se cargan desde gladoffice.com; las fuentes, las plantillas, las imágenes de la biblioteca y la música, desde los sitios de GladOffice bajo el dominio gladoffice.com. Cada recurso se carga al usarlo por primera vez."
+        },
+        {
+          "text": "El conversor de documentos, los datos de reconocimiento de texto, los modelos para eliminar fondos y objetos y las voces de síntesis se descargan desde el sitio de GladOffice la primera vez que los usas, salvo si la aplicación web completa o la de escritorio ya los incluye."
+        },
+        {
+          "text": "Solo se contacta con tu proveedor de IA como se indica en [Configurar la IA](guides/ai)."
+        },
+        {
+          "text": "El contenido incrustado que hayas añadido en Diseño, Sitio web y aplicación o Presentación, como un video o un mapa, no se carga desde su sitio de origen hasta que pulsas **Vista previa**. Si exportas un sitio web, ese sitio carga el contenido con normalidad."
+        },
+        {
+          "text": "No se cargan las imágenes de otros sitios a las que enlaza un documento. En su lugar aparece un marcador de posición o un enlace."
+        },
+        {
+          "text": "Al firmar un PDF con un sello de tiempo, solo se envía una huella digital de la firma al servidor de sellado de tiempo que indiques."
+        },
+        {
+          "text": "La aplicación de escritorio consulta GitHub aproximadamente una vez al día para ver si hay una versión nueva. Solo envía el número de su versión. Puedes desactivar esta comprobación en **Actualizaciones y almacenamiento**."
+        },
+        {
+          "text": "Tras un error, **Informar en GitHub** abre en una pestaña nueva un formulario de incidencia ya completado y copia el mismo texto. El texto incluye la versión de la aplicación, el navegador, el idioma y el error, pero nunca el contenido de los documentos, los nombres de archivo ni las claves. No se envía nada hasta que presentas la incidencia en GitHub."
+        },
+        {
+          "text": "Si usas un agente local o la instrucción que has copiado, tu agente o herramienta de IA se comunica con su propio proveedor según las condiciones de este. GladOffice no tiene acceso a ese tráfico."
+        }
+      ]
+    },
+    {
+      "h2": "Qué se guarda en tu dispositivo",
+      "paragraphs": [
+        "En el navegador, estos datos se guardan en el espacio de almacenamiento del sitio dentro de tu perfil. No se sincroniza nada con otros dispositivos. La aplicación de escritorio guarda estos datos en sus propias carpetas. Si le pediste que recordara una clave de IA, la guarda en el llavero del sistema."
+      ],
+      "list": [
+        {
+          "text": "Una copia de cada archivo que abres, para que puedas volver a abrirlo desde **Archivos recientes** en Inicio."
+        },
+        {
+          "text": "Copias de recuperación de los cambios sin guardar, hasta que los guardas o los descartas, y las versiones guardadas que conserva el **Historial de versiones**."
+        },
+        {
+          "text": "Tus ajustes, la distribución de Inicio, el tema, el idioma y las preferencias de cada aplicación. Tu clave de IA solo se guarda si eliges recordarla."
+        },
+        {
+          "text": "Archivos descargados de las aplicaciones, fuentes, plantillas, imágenes y modelos de procesamiento, para que funcionen sin conexión."
+        }
+      ]
+    },
+    {
+      "h2": "Cómo eliminar estos datos",
+      "list": [
+        {
+          "text": "Para quitar un archivo reciente del historial, usa el botón de eliminación que aparece a su lado en Inicio. **Borrar historial** quita todas las entradas, salvo las de los archivos marcados con una estrella o los que se muestran en una pestaña abierta. Los archivos en sí no se modifican."
+        },
+        {
+          "text": "**Descargas y almacenamiento** muestra cuánto espacio usa GladOffice, desglosado por la aplicación, las plantillas y fuentes, y los archivos de las herramientas. **Borrar descargas sin conexión** elimina lo descargado para usarlo sin conexión. Esos recursos vuelven a descargarse la próxima vez que los usas. Tus documentos, ajustes y claves de IA se conservan."
+        },
+        {
+          "text": "Al confirmar **Borrar todos los datos…**, también se eliminan los ajustes, los archivos recientes, las claves de IA y las copias de recuperación de los documentos sin guardar. Si una pestaña tiene cambios sin guardar, no podrás borrar los datos hasta que guardes esos cambios o cierres la pestaña. Los archivos guardados en tu computadora no se modifican."
+        },
+        {
+          "text": "En la aplicación de escritorio, esos mismos botones están en **Actualizaciones y almacenamiento**. Allí, **Borrar todos los datos…** también desactiva los agentes locales y elimina la clave de IA del llavero."
+        },
+        {
+          "text": "Una ventana de navegación privada no guarda nada una vez cerrada."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/ai", "guides/getting-started", "guides/troubleshooting"]
+}

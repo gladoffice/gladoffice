@@ -4,7 +4,7 @@
   import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import { ArrowLeftRight, RotateCcw } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
-  import { VIEW_GROUPS, type RailGroup } from '../tools/registry'
+  import { hasFlyout, VIEW_GROUPS, type RailGroup } from '../tools/registry'
   import { choose, resetColors, swapColors } from './commands'
   import { openFlyout, pressGroup } from './popups'
   import type { EditorState } from './state.svelte'
@@ -32,7 +32,7 @@
 >
   {#each groups as group (group.group.id)}
     {@const shown = ed.shownTool(group)}
-    {@const menu = group.tools.length > 1}
+    {@const menu = hasFlyout(group)}
     <!-- one button a group: a group with more tools is a menu button (its flyout) and draws
          the corner arrow; command search finds its flyout's tools, not the button, so only a
          group of one tool has a data-command (Tool rail) -->

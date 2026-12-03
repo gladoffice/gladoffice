@@ -1,0 +1,100 @@
+{
+  "title": "XLSX文件：格式介绍与打开、转换方法 | GladOffice",
+  "description": "XLSX是Excel自2007版起使用的工作簿格式。了解文件内容，在浏览器中免费打开和编辑，并转换为PDF、CSV或ODS。",
+  "h1": "XLSX",
+  "name": "Office Open XML工作簿",
+  "lead": "XLSX是Microsoft Excel的标准文件格式。一个文件可存储含单元格、公式、格式、图表和表格的多张工作表。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.xlsx`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`"
+    },
+    {
+      "label": "创建者",
+      "value": "Microsoft，由Ecma和ISO标准化"
+    },
+    {
+      "label": "首次发布",
+      "value": "2007年，随Excel 2007发布"
+    },
+    {
+      "label": "文件类型",
+      "value": "XML部件组成的ZIP压缩包"
+    },
+    {
+      "label": "工作表大小",
+      "value": "1,048,576行、16,384列"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是XLSX文件",
+      "paragraphs": [
+        "Excel 2007推出时，XLSX取代了二进制XLS格式。它属于Office Open XML，该开放标准以ECMA-376和ISO/IEC 29500发布，因此Excel之外的许多程序也能读写。",
+        "XLSX文件不能包含宏。带宏的工作簿需保存为[XLSM](formats/xlsm)。"
+      ]
+    },
+    {
+      "h2": "文件包含什么",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`列出每个部件的类型。"
+        },
+        {
+          "text": "`xl/workbook.xml`列出工作表和定义的名称。"
+        },
+        {
+          "text": "`xl/worksheets/sheet1.xml`等文件，每张工作表对应一个部件，存储其单元格和公式。"
+        },
+        {
+          "text": "`xl/sharedStrings.xml`存储单元格文本，同一文本只存储一次供共享。"
+        },
+        {
+          "text": "`xl/styles.xml`存储数字格式、字体、填充和边框，另有部件存储图表、图像、表格和数据透视表。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "可打开和编辑工作簿，并以`.xlsx`格式保存。“文件 › 另存为…”可将活动工作表写为CSV、TSV或JSON，或通过文档转换器将整个工作簿写为`.xls`或`.ods`。“文件 › 导出PDF…”可将活动工作表导出为PDF；“导出HTML…”可将所有工作表导出到一个网页。在PDF应用中合并文件时，XLSX（或XLSM、XLS、ODS、CSV）所生成的页面与此应用对其活动工作表执行PDF导出的结果相同。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "内部结构", "宏", "适合用途"],
+    "rows": [
+      {
+        "label": "XLSX",
+        "cells": ["XML部件组成的ZIP", "不支持", "需要分享和编辑的工作簿"]
+      },
+      {
+        "label": "XLSM",
+        "cells": ["XML部件组成的ZIP", "支持", "包含VBA宏的工作簿"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["二进制文件", "支持", "Excel 97至2003"]
+      },
+      {
+        "label": "ODS",
+        "cells": ["XML部件组成的ZIP", "支持", "LibreOffice和OpenDocument用户"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["纯文本", "不支持", "在程序之间传递数据"]
+      }
+    ]
+  },
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
+  "faq": [
+    {
+      "q": "为什么我的XLSX文件会作为ZIP压缩包打开？",
+      "a": "扩展名丢失或更改时，有些系统会按其实际的ZIP包形式显示。将扩展名改为`.xlsx`后重新打开。"
+    }
+  ]
+}

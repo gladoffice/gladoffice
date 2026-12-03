@@ -1,0 +1,133 @@
+{
+  "title": "Gratis online audio-editor, offline, zonder upload | GladOffice",
+  "description": "Knip, mix en reinig audio in je browser. Neem op, snijd bij en voeg labels en spraak toe. Open MP3, WAV, M4A, FLAC en OGG; sla op als MP3, WAV, FLAC of M4A.",
+  "h1": "Bewerk en converteer geluid en maak opnamen in je browser",
+  "lead": "Knip en trim opnamen, verwijder ruis, stem de luidheid af, mix sporen en sla op als MP3, WAV, FLAC, M4A of Ogg Opus.",
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
+  "glance": [
+    {
+      "label": "Opent videogeluid",
+      "text": "Het geluid van een `mp4`-, `webm`-, `mov`- of `m4v`-bestand via Bestand › Openen met › Audio"
+    },
+    {
+      "label": "Nieuw document",
+      "text": "Lege stereo op 48 kHz, opgeslagen als WAV"
+    },
+    {
+      "label": "Laadt bij gebruik",
+      "text": "De MP3-, FLAC-, M4A- en Ogg-encoders worden pas geladen als je in dat formaat opslaat"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scissors",
+      "title": "Knippen, kopiëren, plakken, bijsnijden en samenvoegen",
+      "text": "Sleep over een spoor om een tijdsbereik te selecteren. Je kunt dat bereik knippen, kopiëren, plakken, verwijderen, bijsnijden (alleen de selectie behouden), bij de cursor splitsen of stil maken. Met Samenvoegen voeg je een ander audiobestand achter aan het spoor toe. Zo nodig wordt de samplefrequentie aangepast aan die van het document."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Golfvorm met zoom",
+      "text": "Elk spoor toont zijn golfvorm onder een tijdliniaal. Naast de afspeelknoppen staan de speelduur en het begin, het einde en de duur van de selectie. Zoom in of uit, kies **Passend zoomen** of houd Ctrl ingedrukt terwijl je scrolt met het muiswiel. Speel de selectie daarna af, pauzeer of herhaal die."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Menu Effecten",
+      "text": "Pas Versterking, Normaliseren, Infaden, Uitfaden, Overvloeien, EQ met vijf banden, Compressor, Limiter, Galm, Echo, Hoogdoorlaat- en laagdoorlaatfilter, Klikken verwijderen, Stereo naar mono, Links en rechts wisselen, Balans, Snelheid wijzigen, Volume-envelop of Omkeren toe op de selectie of het hele spoor. Elk effect heeft een knop Voorbeeld en kan in één stap ongedaan worden gemaakt."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Spraak invoegen vanuit tekst",
+      "text": "**Bewerken › Spraak invoegen…** zet getypte tekst op de plek van de cursor om in een spraakclip met het ingebouwde spraakmodel Kokoro. Kies uit 12 stemmen, 8 Chinese en 4 Engelse (waarvan één Britse), en een snelheid tussen 0,5× en 2×. Druk op **Voorbeeld** om de eerste zin te horen en daarna op **Invoegen**. Engelse woorden in Chinese tekst worden op zijn Engels uitgesproken."
+    },
+    {
+      "glyph": "volume-2",
+      "title": "Luidheid afstemmen",
+      "text": "Breng een opname naar een doelluidheid in LUFS, van -36 tot -6, gemeten met ITU-R BS.1770-gating. Het standaarddoel is -16 LUFS."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Ruisonderdrukking",
+      "text": "Selecteer een deel met alleen achtergrondruis, neem daarvan het ruisprofiel en verminder die ruis vervolgens in de opname met 6 tot 48 dB."
+    },
+    {
+      "glyph": "timer",
+      "title": "Tempo, toonhoogte en stilte",
+      "text": "Tempo past de afspeelsnelheid aan van 50 tot 200 procent zonder de toonhoogte te wijzigen. Met Toonhoogte verhoog of verlaag je die met maximaal 12 halve tonen. Stilte verwijderen knipt stille stukken weg die langer duren dan je instelt."
+    },
+    {
+      "glyph": "mic",
+      "title": "Opnemen via de microfoon",
+      "text": "Opnemen plaatst een nieuw spoor bij de cursor en toont tijdens het opnemen een niveaumeter. De browser vraagt pas om de microfoon als je op Opnemen drukt."
+    },
+    {
+      "glyph": "layers",
+      "title": "Sporen en ducking",
+      "text": "Voeg sporen toe, importeer audio in een spoor en stel voor elk spoor volume, dempen en solo in. Ducking verlaagt andere sporen terwijl een stemspoor klinkt, met instellingen voor hoeveelheid, aanzet en uitklinktijd."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Labels",
+      "text": "Met **Bewerken › Label toevoegen** (Ctrl+B) markeer je de cursorpositie of geef je de selectie een naam als bereik op de balk onder de liniaal. Sleep een label om het te verplaatsen en druk op Enter of F2 om de naam te wijzigen. **Labelbereiken exporteren** slaat elk bereik op als een eigen WAV in één ZIP."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Ingebouwde geluidseffecten",
+      "text": "De knop **Geluidseffecten** toont 101 ingebouwde geluiden met hun speelduur. Speel er een af om het te beluisteren of voeg het als clip in bij de cursor. Dit kan in één stap ongedaan worden gemaakt. **Bibliotheek met geluidseffecten…** opent de volledige bibliotheek, met acht categorieën en een zoekfunctie."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Omzetten tussen formaten",
+      "text": "Open een bestand en kies Bestand › Opslaan als om het op te slaan als WAV, FLAC, MP3, M4A of Ogg Opus. Opslaan als maakt een kopie. Het tabblad houdt zijn eigen bestand en formaat, zodat je verliesvrije origineel niet wordt vervangen als je daarna op Opslaan drukt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opslaan en exporteren",
+      "list": [
+        {
+          "text": "**WAV**: ongecomprimeerde PCM, 16 of 24 bits, met alle kanalen en de samplefrequentie van het document. Dit is het enige formaat dat labels bewaart als cuepunten die andere audio-editors kunnen lezen."
+        },
+        {
+          "text": "**FLAC**: verliesvrij, 16 of 24 bits. Opslaan behoudt de bitdiepte van het geopende bestand; Opslaan als zet die bitdiepte bovenaan de lijst."
+        },
+        {
+          "text": "**MP3**: stereo op 32, 44,1 of 48 kHz. Opslaan als vraagt om een bitsnelheid tussen 96 en 320 kbit/s, met 192 als beginwaarde."
+        },
+        {
+          "text": "**M4A**: AAC-LC op 192 kbit/s, mono of stereo, op 44.1 of 48 kHz."
+        },
+        {
+          "text": "MP3 en M4A met een andere samplefrequentie worden opnieuw gesampled naar 48 kHz."
+        },
+        {
+          "text": "**Ogg Opus**: stereo op 48 kHz. Opslaan als vraagt om een bitsnelheid tussen 64 en 256 kbit/s, met 160 als beginwaarde."
+        },
+        {
+          "text": "Geen formaat krijgt een titel, artiest, album of hoesafbeelding: de app schrijft alleen geluid. Een bestand dat je opent en ongewijzigd opslaat wordt ongewijzigd teruggeschreven, met de tags."
+        },
+        {
+          "text": "Het opgeslagen bestand bevat de mix die je hoort. Gedempte sporen worden weggelaten. Als een of meer sporen op solo staan, worden alle andere sporen weggelaten. De app toont hoeveel dat er zijn."
+        }
+      ]
+    },
+    {
+      "h2": "Browserondersteuning",
+      "paragraphs": [
+        "De app Audio opent een bestand met de eigen decoder van je browser, behalve WAV, dat de app zelf leest. Als de browser het bestand niet kan decoderen, verschijnt de melding dat deze browser het genoemde bestand niet kan decoderen.",
+        "M4A en Ogg Opus worden weggeschreven met de WebCodecs-audio-encoder van de browser. Een formaat dat niet kan worden weggeschreven, zoals M4A in Firefox of in Chrome op Linux, staat niet in Opslaan als. WAV, FLAC en MP3 blijven beschikbaar.",
+        "Spraak invoegen gebruikt WebAssembly en werkt in elke moderne browser. Bij het eerste gebruik downloadt de app het spraakmodel (42 MB), Chinese en Engelse uitspraakgegevens en één stem van de eigen site van GladOffice. Het dialoogvenster toont vooraf de grootte. Elke andere stem, ongeveer 0,5 MB, wordt gedownload zodra je die voor het eerst kiest. De bestanden blijven daarna in je browser en werken ook offline."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wat gebeurt er als ik een bestand opsla dat de app niet kan terugschrijven?",
+      "a": "Een AAC-bestand of een formaat dat je browser niet kan coderen, wordt omgezet in een WAV met dezelfde naam die als niet opgeslagen wordt getoond. Het origineel verandert niet. Bij Ogg Vorbis of bij M4A met ALAC, FLAC of Opus opent in plaats daarvan Opslaan als met Ogg Opus of M4A geselecteerd. Een melding vertelt wat is gewijzigd."
+    },
+    {
+      "q": "Heb ik voor Spraak invoegen een sleutel van een AI-aanbieder nodig?",
+      "a": "Nee. Het spraakmodel hoort bij GladOffice en draait op je apparaat. Spraak invoegen verstuurt je tekst nergens naartoe. De functie staat los van de AI-assistent. Daarvoor heb je wel een sleutel van je eigen aanbieder nodig. De assistent blijft verborgen totdat je zo'n sleutel instelt."
+    }
+  ],
+  "related": ["apps/music", "apps/video", "apps/movie"]
+}

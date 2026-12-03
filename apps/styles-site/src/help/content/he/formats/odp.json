@@ -1,0 +1,87 @@
+{
+  "title": "קובץ ODP: מהו ואיך פותחים או ממירים אותו | GladOffice",
+  "description": "ODP הוא פורמט מצגות OpenDocument של LibreOffice Impress. פתח וערוך ODP בחינם בדפדפן, שמור כ-ODP או המר ל-PPTX או ל-PDF.",
+  "h1": "ODP",
+  "name": "מצגת OpenDocument",
+  "lead": "ODP הוא פורמט התקן הפתוח למצגות. LibreOffice Impress שומר בו כברירת מחדל.",
+  "facts": [
+    {
+      "label": "סיומת",
+      "value": "`.odp`"
+    },
+    {
+      "label": "סוג מדיה",
+      "value": "`application/vnd.oasis.opendocument.presentation`"
+    },
+    {
+      "label": "נוצר על ידי",
+      "value": "OASIS"
+    },
+    {
+      "label": "סוג הקובץ",
+      "value": "חבילת ZIP של קובצי XML"
+    },
+    {
+      "label": "תקן",
+      "value": "OASIS OpenDocument, ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "מהו קובץ ODP",
+      "paragraphs": [
+        "ODP הוא חלק המצגות של OpenDocument Format, תקן OASIS שהוא גם ISO/IEC 26300. ‏LibreOffice Impress משתמש בו כברירת מחדל, ו-PowerPoint ו-Keynote יכולים לפתוח אותו. גופים ציבוריים מסוימים מבקשים קובצי OpenDocument מפני שהפורמט הוא תקן פתוח."
+      ]
+    },
+    {
+      "h2": "מה יש בפנים",
+      "list": [
+        {
+          "text": "`mimetype`, נשמר ראשון וללא דחיסה, ומציין את סוג המצגת."
+        },
+        {
+          "text": "`content.xml` עם השקופיות, ו-`styles.xml` עם עמודי הבסיס והסגנונות."
+        },
+        {
+          "text": "`meta.xml` עם הכותרת והמחבר, ו-`Pictures/` עם התמונות."
+        }
+      ]
+    },
+    {
+      "h2": "איך GladOffice פותח ODP",
+      "paragraphs": [
+        "[היישום מצגת](apps/slides) פותח ODP דרך ממיר Office, ‏LibreOffice שנבנה לדפדפן ומוגש מאתר GladOffice. הוא יורד פעם אחת, כ-35 מגהבייט, בפעם הראשונה שנדרש. כשהממיר יכול לכתוב ODP במכשיר שלך, המצגת נשארת ODP ושמירה כותבת שוב `.odp`. אחרת היא נפתחת כעותק `.pptx` חדש והמקור אינו משתנה."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "פותח ועורך את המצגת דרך ממיר Office ושומר כ-ODP, או כ-PPTX או PPT באמצעות קובץ › שמירה בשם…."
+    }
+  ],
+  "compare": {
+    "columns": ["פורמט", "תקן", "ברירת מחדל ב-"],
+    "rows": [
+      {
+        "label": "ODP",
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
+      },
+      {
+        "label": "KEY",
+        "cells": ["אין, ייחודי של Apple", "Keynote"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
+  "faq": [
+    {
+      "q": "האם ODP שומר הכול כשעורכים אותו ב-GladOffice?",
+      "a": "לא תמיד. הממיר הופך אותו ל-XML של PowerPoint לעריכה ובחזרה בשמירה, ועדיין אינו מדווח מה לא הועבר. שמור את המקור אם המצגת חשובה."
+    }
+  ]
+}

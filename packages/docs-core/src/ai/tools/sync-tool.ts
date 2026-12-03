@@ -862,6 +862,7 @@ export function executeSyncTool(
         selection: scope,
         dryRun,
         styles: extras?.styles,
+        lists: extras?.lists,
         paraIdOf: extras?.paraIdOf,
         ...(pageSetup
           ? {

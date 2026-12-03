@@ -1,0 +1,115 @@
+{
+  "title": "Archivo JSON: qué es y cómo abrirlo o convertirlo | GladOffice",
+  "description": "JSON es el formato de datos de la web. Abre .json con resaltado, conviértelo a YAML, TOML, XML o CSV, o abre registros como hoja de cálculo.",
+  "h1": "JSON",
+  "name": "Notación de objetos JavaScript",
+  "lead": "JSON guarda datos como texto: objetos con valores nombrados, listas, cadenas, números, true, false y null. Programas y servicios web lo usan para intercambiar datos.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.json`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/json`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Douglas Crockford, a partir de la sintaxis de objetos de JavaScript"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Texto UTF-8"
+    },
+    {
+      "label": "Estándar",
+      "value": "RFC 8259 y ECMA-404"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo JSON",
+      "paragraphs": [
+        "Un JSON contiene un valor, normalmente un objeto entre llaves o una lista entre corchetes. Nombres y cadenas van entre comillas dobles. No admite comentarios ni comas finales, por lo que los lectores estrictos rechazan archivos que los tengan.",
+        "Las API web responden en JSON y muchos programas guardan ajustes así: `package.json` en proyectos JavaScript, ajustes de editores y exportaciones de aplicaciones y bases de datos."
+      ]
+    },
+    {
+      "h2": "Qué hace Código y texto con JSON",
+      "list": [
+        {
+          "text": "Resalta claves, cadenas, números y corchetes, y empareja los corchetes al desplazarte por el archivo."
+        },
+        {
+          "text": "Archivo › Guardar como… convierte a YAML, TOML, XML o CSV. Primero se lee el JSON; si no se puede analizar, no se escribe nada y la barra de estado muestra el mensaje del analizador."
+        },
+        {
+          "text": "CSV necesita una lista de registros: una matriz de objetos o de matrices, o un objeto cuya única lista lo sea. El encabezado reúne todas las claves por orden de aparición, y los valores anidados se escriben como texto JSON."
+        },
+        {
+          "text": "TOML necesita un objeto en el nivel superior y omite valores `null` porque no los admite. En XML, las claves `@name` pasan a atributos y `#text` al texto del elemento."
+        }
+      ]
+    },
+    {
+      "h2": "Abrir JSON como hoja de cálculo",
+      "paragraphs": [
+        "Elige Archivo › Abrir con › Hoja de cálculo para ver una lista de registros JSON como hoja. Una matriz de objetos, una de matrices o un objeto con lista `rows` se convierte en una hoja con encabezados. Guardar vuelve a escribir JSON. Otros JSON no se abren allí y muestran «Este JSON no es una tabla»; sí se abren en Código y texto."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Lo abre de forma predeterminada, con resaltado."
+    },
+    {
+      "app": "sheet",
+      "text": "Muestra una lista de registros como hoja y la guarda como JSON."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Comentarios", "Legibilidad", "Uso habitual"],
+    "rows": [
+      {
+        "label": "JSON",
+        "cells": ["No", "Corchetes y comillas", "API web, intercambio de datos, ajustes"]
+      },
+      {
+        "label": "YAML",
+        "cells": ["Sí", "Sangría y pocas comillas", "Configuración, procesos de CI, Kubernetes"]
+      },
+      {
+        "label": "TOML",
+        "cells": [
+          "Sí",
+          "Secciones y líneas clave = valor",
+          "Archivos de configuración como `pyproject.toml`"
+        ]
+      },
+      {
+        "label": "XML",
+        "cells": [
+          "Sí",
+          "Etiquetas con atributos",
+          "Documentos, fuentes de datos, intercambio antiguo"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": ["No", "Una fila por línea", "Tablas de registros"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "¿Código y texto puede formatear o validar JSON?",
+      "a": "No hay botón de formato. Guardar como en otro formato lee primero el JSON y, si no es válido, muestra el mensaje del analizador con su línea sin escribir nada."
+    },
+    {
+      "q": "¿Por qué mi JSON no se convierte?",
+      "a": "Puede tener un comentario, coma final o comillas simples, que JSON no permite. Para CSV, los datos deben ser una lista de registros; para TOML, un objeto en el nivel superior."
+    }
+  ],
+  "related": ["formats/yaml", "formats/toml", "formats/xml", "formats/csv", "formats/ipynb"]
+}

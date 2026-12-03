@@ -1,0 +1,83 @@
+{
+  "title": "MOV 파일: 형식 안내와 재생 및 변환 방법 | GladOffice",
+  "description": "MOV는 iPhone과 Mac 화면 녹화가 사용하는 Apple QuickTime 동영상 형식입니다. 업로드 없이 브라우저에서 재생하고 MP4나 GIF로 변환하세요.",
+  "h1": "MOV",
+  "name": "QuickTime 동영상",
+  "lead": "MOV는 Apple의 QuickTime 동영상 형식입니다. iPhone과 Mac 화면 녹화기가 이 형식으로 기록합니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.mov`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`video/quicktime`"
+    },
+    {
+      "label": "개발자",
+      "value": "Apple"
+    },
+    {
+      "label": "파일 종류",
+      "value": "영상, 오디오, 타임코드와 기타 트랙을 담는 컨테이너"
+    },
+    {
+      "label": "관련 형식",
+      "value": "같은 구조에 기반한 MP4와 M4V"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "MOV 파일이란",
+      "paragraphs": [
+        "MOV는 MP4처럼 원자라고 하는 중첩된 상자에 트랙을 담습니다. ISO 기본 미디어 파일 형식과 이를 사용하는 MP4는 QuickTime을 바탕으로 하므로 두 형식은 밀접하게 관련되어 있습니다.",
+        "iPhone은 H.264 또는 카메라의 고효율성 설정에서는 H.265(HEVC)를 사용해 MOV로 저장합니다. 카메라와 편집 프로그램도 MOV를 사용하며 Apple ProRes 같은 전문가용 코덱을 쓰는 경우도 있습니다."
+      ]
+    },
+    {
+      "h2": "GladOffice에서 MOV 사용",
+      "paragraphs": [
+        "[동영상 앱](apps/video)은 MOV를 열어 브라우저 자체 플레이어로 재생합니다. 재생 여부는 코덱에 따라 다릅니다. 브라우저가 디코딩할 수 없는 MOV에는 “이 브라우저에서는 이 동영상을 재생할 수 없습니다.”라고 표시됩니다. ProRes처럼 영상만 문제라면 소리는 재생되고 화면을 표시할 수 없다는 안내가 나옵니다.",
+        "재생이 가능하면 MP4, WebM 또는 애니메이션 GIF로 저장할 수 있습니다. 처음부터 MP4로 저장할 때 H.264 영상과 AAC 오디오는 재인코딩 없이 복사하고 H.265 또는 ProRes 영상은 H.264로 다시 인코딩합니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "브라우저가 코덱을 디코딩할 수 있으면 재생하고 구간을 잘라 MP4, WebM 또는 애니메이션 GIF로 저장합니다."
+    },
+    {
+      "app": "audio",
+      "text": "브라우저가 디코딩할 수 있으면 파일 › 다음으로 열기 › 오디오를 통해 소리를 오디오 앱에서 엽니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "개발자", "주요 코덱", "적합한 재생 환경"],
+    "rows": [
+      {
+        "label": "MOV",
+        "cells": ["Apple", "H.264, H.265, ProRes", "Apple 기기와 편집 프로그램"]
+      },
+      {
+        "label": "MP4",
+        "cells": ["ISO와 IEC(MPEG)", "H.264, H.265, AV1", "거의 모든 기기, 브라우저와 앱"]
+      },
+      {
+        "label": "M4V",
+        "cells": ["Apple", "H.264, H.265", "Apple TV, iTunes와 Apple 기기"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "MOV가 재생되지 않는 이유는 무엇인가요?",
+      "a": "브라우저가 MOV의 코덱을 디코딩하지 못하기 때문입니다. iPhone의 H.265(HEVC)는 브라우저와 기기가 지원할 때만 재생되며 ProRes는 브라우저에서 거의 재생되지 않습니다. 동영상 앱은 재생할 수 없는 파일을 변환할 수 없습니다."
+    },
+    {
+      "q": "MOV가 MP4보다 큰가요?",
+      "a": "형식 자체 때문은 아닙니다. 크기는 컨테이너가 아니라 코덱과 설정에 따라 달라집니다. 같은 동영상을 H.264로 담은 MOV와 MP4는 크기가 거의 같습니다."
+    }
+  ],
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
+}

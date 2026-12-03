@@ -1,0 +1,65 @@
+{
+  "title": "MXL फ़ाइल: संपीड़ित MusicXML और खोलने का तरीका | GladOffice",
+  "description": "MXL, ZIP में पैक MusicXML स्वरलिपि है। ब्राउज़र में मुफ़्त खोलें, बजाएँ और सामान्य MusicXML, MIDI या PDF में सहेजें।",
+  "h1": "MXL",
+  "name": "संपीड़ित MusicXML",
+  "lead": "MXL, ZIP आर्काइव में MusicXML है। `.musicxml` वाली वही स्वरलिपि बहुत छोटी फ़ाइल में रखता है।",
+  "facts": [
+    {
+      "label": "एक्सटेंशन",
+      "value": "`.mxl`"
+    },
+    {
+      "label": "मीडिया प्रकार",
+      "value": "`application/vnd.recordare.musicxml`"
+    },
+    {
+      "label": "निर्माता",
+      "value": "Recordare, MusicXML के हिस्से के रूप में; अब W3C Music Notation Community Group"
+    },
+    {
+      "label": "फ़ाइल का प्रकार",
+      "value": "MusicXML स्वरलिपि और उसकी ओर इशारा करता `META-INF/container.xml` रखने वाला ZIP आर्काइव"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "MXL फ़ाइल क्या है",
+      "paragraphs": [
+        "MusicXML विस्तृत है: हर नोट XML की कई पंक्तियाँ है, इसलिए पूरे ऑर्केस्ट्रा की स्वरलिपि कई मेगाबाइट हो सकती है। MXL उस XML को ZIP में पैक करके कई गुना छोटा करता है। MuseScore और कई अन्य स्वरलिपि प्रोग्राम `.mxl` निर्यात कर सकते हैं।",
+        "आर्काइव के अंदर `META-INF/container.xml` सामान्य MusicXML वाली स्वरलिपि फ़ाइल बताता है। MXL स्वरलिपि के पास चित्र जैसी अन्य फ़ाइलें भी रख सकता है।"
+      ]
+    },
+    {
+      "h2": "GladOffice इसे कैसे खोलता है",
+      "paragraphs": [
+        "संगीत और स्वरलिपि ऐप खोलने से पहले आर्काइव जाँचता है, इसलिए खराब या बहुत बड़ा ZIP मेमोरी भरने के बजाय अस्वीकार होता है। फिर `container.xml` की बताई स्वरलिपि पढ़कर बिल्कुल `.musicxml` की तरह बदलता है।",
+        "ऐप `.mxl` नहीं लिखता। फ़ाइल › निर्यात › MusicXML… असंपीड़ित `.musicxml` लिखता है, जिसे हर MXL पढ़ने वाला प्रोग्राम भी पढ़ता है।"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "बजाने और संपादित करने के लिए संपीड़ित स्वरलिपि खोलता है और MusicXML, MIDI, ABC, ऑडियो या PDF स्वरलिपि निर्यात करता है।"
+    }
+  ],
+  "compare": {
+    "columns": ["फ़ॉर्मैट", "सामग्री", "आकार", "GladOffice"],
+    "rows": [
+      {
+        "label": "MXL",
+        "cells": ["ZIP आर्काइव में MusicXML", "छोटा", "खोलता है"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["सादा XML पाठ", "बड़ा", "खोलता और निर्यात करता है"]
+      },
+      {
+        "label": "MSCZ",
+        "cells": ["MuseScore का अपना ZIP फ़ॉर्मैट", "छोटा", "जल्द आ रहा है"]
+      }
+    ]
+  },
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
+}

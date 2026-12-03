@@ -1,0 +1,88 @@
+{
+  "title": "Ouvrir DjVu et XPS et enregistrer en PDF | GladOffice",
+  "description": "Lisez les scans DjVu et documents XPS page par page, puis enregistrez toutes les pages en PDF ou la page actuelle en PNG. Sans logiciel à installer.",
+  "h1": "Lisez les documents DjVu et XPS et enregistrez-les en PDF",
+  "lead": "Ouvrez un livre ou scan DjVu, ou un document XPS imprimé depuis Windows, et parcourez ses pages en défilement continu. Enregistrez tout le document en PDF ou la page actuelle en PNG.",
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
+  "glance": [
+    {
+      "label": "Formats non ouverts",
+      "text": "DjVu dont les pages sont dans des fichiers séparés, et XPS protégé"
+    },
+    {
+      "label": "Nouveau document",
+      "text": "Aucun. L’application DjVu et XPS ouvre un fichier ; son lien vous demande d’en choisir un"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scroll-text",
+      "title": "Pages en défilement continu",
+      "text": "Toutes les pages se suivent verticalement. Une page est dessinée quand elle approche de l’écran et libère sa mémoire lorsqu’elle s’en éloigne : les longs livres restent fluides."
+    },
+    {
+      "glyph": "list-ordered",
+      "title": "Atteindre une page",
+      "text": "**Page précédente** et **Page suivante**, champ de numéro avec le nombre de pages, et touches Page précédente, Page suivante, Début et Fin."
+    },
+    {
+      "glyph": "zoom-in",
+      "title": "Zoom et ajustement à la largeur",
+      "text": "Les pages s’ouvrent en **Ajuster à la largeur** et suivent la largeur de l’onglet. Zoomez et dézoomez avec les boutons ou Ctrl/⌘ + et −."
+    },
+    {
+      "glyph": "book-copy",
+      "title": "Livres et scans DjVu",
+      "text": "Les DjVu d’une page ou de plusieurs pages regroupées s’ouvrent, en couleur ou noir et blanc, y compris les anciens fichiers d’image IW44."
+    },
+    {
+      "glyph": "file-text",
+      "title": "XPS avec ses propres polices",
+      "text": "Les pages XPS et OpenXPS utilisent les polices et images stockées dans le fichier. Aucune ressource externe référencée n’est chargée."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Enregistrer en PDF",
+      "text": "Fichier › Enregistrer sous… › PDF écrit chaque page comme image : XPS à 150 ppp, DjVu à sa résolution jusqu’à 300 ppp. Les photos sont en JPEG ; les pages à deux couleurs, comme texte et dessins au trait, en PNG."
+    },
+    {
+      "glyph": "image",
+      "title": "Enregistrer une page en PNG",
+      "text": "Fichier › Enregistrer sous… › PNG enregistre la page actuelle sous forme d’image."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Ni miniatures, ni recherche, ni sélection de texte, ni rotation."
+        },
+        {
+          "text": "Le plan d’un DjVu (sa table des matières) n’est pas affiché."
+        },
+        {
+          "text": "Les couches DjVu noir et blanc codées en MMR ne sont pas décodées."
+        },
+        {
+          "text": "Les images JPEG XR d’un XPS apparaissent comme des rectangles gris."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je sélectionner ou rechercher le texte du PDF enregistré ?",
+      "a": "Non. La couche de texte cachée d’un DjVu n’est pas transférée dans les images des pages ; un avis le signale à l’enregistrement."
+    },
+    {
+      "q": "Pourquoi mon DjVu indique-t-il que ses pages sont dans d’autres fichiers ?",
+      "a": "Certains livres DjVu sont « indirects » : un petit index renvoie à un fichier par page. L’application n’ouvre que les DjVu contenant leurs pages. Si vous avez l’ensemble, regroupez-le d’abord en un fichier avec un outil DjVu."
+    },
+    {
+      "q": "Les liens d’un XPS fonctionnent-ils ?",
+      "a": "Un lien web s’ouvre dans un nouvel onglet au clic. Les autres types de liens sont ignorés."
+    }
+  ],
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
+}

@@ -1,0 +1,67 @@
+{
+  "title": "Archivo PY: qué es un script Python y cómo abrirlo | GladOffice",
+  "description": "Un .py es código Python. Léelo y edítalo con resaltado en tu navegador sin ejecutarlo, o créalo desde un cuaderno Jupyter. Gratis, sin subir archivos.",
+  "h1": "PY",
+  "name": "Archivo fuente Python",
+  "lead": "Un `.py` es un programa o módulo Python en texto sin formato. Lo ejecuta el intérprete Python y cualquier editor de texto puede leerlo.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.py`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Guido van Rossum; primera versión en 1991"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Código fuente en texto UTF-8"
+    },
+    {
+      "label": "Mantenido por",
+      "value": "Python Software Foundation"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo PY",
+      "paragraphs": [
+        "Python agrupa instrucciones por sangría, así que los espacios iniciales importan. Puede ser un script ejecutado con `python file.py` o un módulo importado por otros archivos. Desde Python 3, el código es UTF-8 salvo que las primeras líneas declaren otra codificación.",
+        "Python se usa en análisis de datos, aprendizaje automático, automatización, servidores web y enseñanza. Un script recibido puede leer, cambiar o borrar tus archivos al ejecutarse; léelo antes de ejecutarlo."
+      ]
+    },
+    {
+      "h2": "Qué hace Código y texto con Python",
+      "list": [
+        {
+          "text": "Muestra código con resaltado Python. Nunca lo ejecuta."
+        },
+        {
+          "text": "Sangra con Tab y mantiene la sangría de la línea anterior, empareja y cierra corchetes y ofrece Buscar y reemplazar con expresiones regulares e Ir a la línea."
+        },
+        {
+          "text": "Un archivo nuevo cuya primera línea sea un `# comment` toma ese nombre como Markdown; elige Archivo › Guardar como… para darle un nombre `.py`."
+        }
+      ]
+    },
+    {
+      "h2": "Python desde un cuaderno Jupyter",
+      "paragraphs": [
+        "[Cuaderno](apps/notebook) abre `.ipynb` y los guarda como `.py` con Archivo › Guardar como…: une las celdas de código, convierte Markdown en comentarios y marca el inicio de cada celda con `# %%`."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Lo abre y guarda con resaltado Python, sin ejecutarlo."
+    }
+  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
+  "faq": [
+    {
+      "q": "¿Por qué deja de funcionar mi Python tras editarlo?",
+      "a": "Python agrupa código por sangría. Mezclar tabuladores y espacios o cambiar la sangría altera el significado. Desactiva Ajustar líneas para ver cada línea tal como es."
+    }
+  ]
+}

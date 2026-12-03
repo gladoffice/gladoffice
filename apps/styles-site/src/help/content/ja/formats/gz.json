@@ -1,0 +1,87 @@
+{
+  "title": "GZ・TGZファイルとは？開き方を解説 | GladOffice",
+  "description": ".gzはgzipで圧縮した1ファイル、.tar.gzや.tgzはTARアーカイブ全体です。どちらもブラウザーで無料で開き、展開やZIP保存ができます。",
+  "h1": "GZ",
+  "name": "gzip圧縮ファイル",
+  "lead": "gzipは1ファイルを圧縮します。`.gz`には単一のログやデータ、または`.tar.gz`や`.tgz`として多数のファイルとフォルダーを含むTARを格納できます。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.gz`、`.tgz`（`.tar.gz`も使用）"
+    },
+    {
+      "label": "メディアタイプ",
+      "value": "`application/gzip`"
+    },
+    {
+      "label": "開発者",
+      "value": "GNUプロジェクト向けにJean-loup GaillyとMark Adlerが開発"
+    },
+    {
+      "label": "初公開",
+      "value": "1992"
+    },
+    {
+      "label": "規格",
+      "value": "RFC 1952"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "短いヘッダー付きのDeflate圧縮ストリーム"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GZファイルとは",
+      "paragraphs": [
+        "gzipはZIPでも使うDeflateで単一のバイト列を圧縮します。ヘッダーには元のファイル名と日付を保存できます。1ファイルしか入らないため、Unixツールは先にTARでまとめてから圧縮し、`.tar.gz`、略して`.tgz`にします。",
+        "`.gz`はソフトウェア配布、サーバーログ（`access.log.gz`）、データ出力、バックアップで見かけます。"
+      ]
+    },
+    {
+      "h2": "GladOfficeによるGZの読み込み",
+      "list": [
+        {
+          "text": "ブラウザー内蔵のgzipデコーダーで展開します。"
+        },
+        {
+          "text": "展開結果がTARなら、ファイル名にかかわらず全ファイルとフォルダーを一覧表示します。"
+        },
+        {
+          "text": "その他の`.gz`は内部の1ファイルを表示し、ヘッダーの名前、または`.gz`を除いた名前を使います。そこから開け、例えばログなら[コードとテキスト](apps/text)で読めます。"
+        },
+        {
+          "text": "展開後に500 MBを超える`.tar.gz`や`.tgz`は大きすぎるため開けません。単独で500 MBを超えるファイルも一覧には表示されますが、展開できません。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "展開し、`.tar.gz`内のファイルを一覧表示して開き、取り出し、内容をZIPとして保存できます。"
+    }
+  ],
+  "compare": {
+    "columns": ["形式", "内容", "圧縮"],
+    "rows": [
+      {
+        "label": "GZ",
+        "cells": ["1ファイル", "Deflate"]
+      },
+      {
+        "label": "TAR.GZ / TGZ",
+        "cells": ["多数のファイルを含むTAR", "TAR全体にDeflate"]
+      },
+      {
+        "label": "ZIP",
+        "cells": ["多数のファイル", "ファイルごとにDeflate"]
+      },
+      {
+        "label": "TAR.BZ2, TAR.XZ",
+        "cells": ["多数のファイルを含むTAR", "bzip2またはxz。GladOfficeでは開けません"]
+      }
+    ]
+  },
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
+}

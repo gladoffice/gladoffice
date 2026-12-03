@@ -21,7 +21,7 @@ export const en = {
   ocrFailed: 'The text could not be recognized. Check the connection and try again.',
   ocrCopied: 'Copied',
   ocrAddLayers: 'Add as text layers',
-  aiFill: 'AI',
+  smartFill: 'Smart',
   aiFillHint:
     'Remove an object or blemish with an AI model. The first use downloads it (about 14 MB).',
   // the same tooltip in the desktop app, which carries the model: nothing to download
@@ -48,10 +48,13 @@ export const en = {
   shapeLayer: 'Shape layer',
   fillColor: 'Fill color',
   rasterize: 'Rasterize',
-  rasterizeQuestion: 'This shape layer must be rasterized before proceeding. Its shape will no longer be editable.',
-  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
+  rasterizeQuestion:
+    'This shape layer must be rasterized before proceeding. Its shape will no longer be editable.',
+  rasterizeTextQuestion:
+    'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
   // the Move tool: the free transform's hint and the Align buttons (Tools › Move, Align)
-  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
+  transformHint:
+    'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
   alignGroup: 'Align',
   alignLeft: 'Align left edges',
   alignHCenter: 'Align horizontal centers',
@@ -61,4 +64,12 @@ export const en = {
   alignBottom: 'Align bottom edges',
   // the notice while a filter runs on the whole layer (Filter menu, OK); {percent}: how much is done, as 40%
   applyingFilter: 'Applying the filter… {percent}',
+  // Image menu and the Crop flyout: the upscale dialog's row, its undo steps and its notice
+  // ("Smart" as Smart fill: a model on the device, no AI provider; owner, 2026-12-02)
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'Upscaling…',
 }

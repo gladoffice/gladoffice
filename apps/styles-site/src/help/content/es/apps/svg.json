@@ -1,0 +1,132 @@
+{
+  "title": "Editor de Vector SVG: dibuja y anima | GladOffice",
+  "description": "Dibuja formas y trazados, anímalos con fotogramas clave, articula personajes con huesos y exporta SVG, PNG, Lottie, MP4 o GIF en tu navegador.",
+  "h1": "Dibuja y anima gráficos SVG en tu navegador",
+  "lead": "Dibuja con formas, trazados y texto y anímalos en una línea de tiempo. El archivo guardado es un `.svg` normal que cualquier navegador muestra y reproduce; el editor de Vector SVG lo reabre con sus fotogramas clave.",
+  "fan": ["png", "gif", "svg", "json", "mp4"],
+  "glance": [
+    {
+      "label": "Modos",
+      "text": "**Diseño** para el dibujo, **Animación** para la línea de tiempo"
+    },
+    {
+      "label": "Dibujo nuevo",
+      "text": "Una mesa de trabajo blanca de 800 × 600 o un recurso de Archivo › Nuevo a partir de recurso…"
+    },
+    {
+      "label": "Zoom",
+      "text": "Del 10 % al 800 % con los controles de zoom de la esquina inferior derecha del lienzo, con Ctrl y la rueda del ratón o con un gesto de pellizco. Ctrl+0 ajusta la mesa de trabajo a la vista y Ctrl+Alt+0 ajusta el ancho. Ctrl+1 o Ctrl+Alt+1 muestra la imagen al 100 %. Si no se ve toda la mesa de trabajo, aparecen barras de desplazamiento."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-tool",
+      "title": "Formas, trazados y texto",
+      "text": "Dibuja y agrupa rectángulos, elipses, líneas, polígonos, trazados con pluma y texto. Con Nodos puedes convertir los nodos de un trazado en nodos de esquina, suaves o simétricos, dividir el trazado, unir dos extremos o abrir un trazado cerrado. En Edición, Simplificar trazado e Invertir dirección del trazado permiten depurarlo."
+    },
+    {
+      "glyph": "squares-unite",
+      "title": "Combina formas",
+      "text": "Unión, Restar, Intersecar y Excluir convierten dos o más formas en un trazado, desde el menú Edición o los botones junto a Alinear."
+    },
+    {
+      "glyph": "magnet",
+      "title": "Ajuste y guías",
+      "text": "Al mover o redimensionar, los bordes y centros se ajustan a otras formas y a la mesa de trabajo, con líneas guía. Mantén Ctrl (⌘ en Mac) para colocar libremente. Ver › Ajuste lo desactiva."
+    },
+    {
+      "glyph": "layers",
+      "title": "Efectos, marcadores y recorte",
+      "text": "En **Efectos** puedes aplicar a una forma un modo de fusión, un desenfoque o una sombra paralela. Las líneas y los trazados admiten flechas, triángulos, círculos, cuadrados o barras como **Marcador inicial** y **Marcador final**. Puedes usar rellenos con degradado lineal o radial. Edición › Crear máscara de recorte muestra una forma solo dentro de otra."
+    },
+    {
+      "glyph": "clock",
+      "title": "Animación con fotogramas clave",
+      "text": "En Animación, un cambio en el cabezal escribe un fotograma clave. Posición, rotación, escala, opacidad, color de relleno y trazo, anchura del trazo, dibujo de líneas y la propia forma del trazado pueden moverse, cada uno con su propia aceleración."
+    },
+    {
+      "glyph": "bone",
+      "title": "Huesos para personajes",
+      "text": "Crea un esqueleto con **Hueso**, vincula las partes de un personaje a sus huesos y coloca un brazo o una pierna arrastrando su objetivo IK."
+    },
+    {
+      "glyph": "library",
+      "title": "Biblioteca de recursos",
+      "text": "Archivo › Nuevo a partir de un recurso… abre una biblioteca con más de 2000 dibujos en cinco estilos: papel recortado plano, dibujo monolineal, caricatura redondeada, juego con sombreado y arte de píxeles. Hay ocho categorías: personas, animales, objetos, vehículos, edificios, naturaleza, símbolos y teselas. Busca, filtra por estilo o muestra solo los recursos **Animados o con esqueleto**. El botón **Recursos** inserta el dibujo como grupo de formas editables. Las personas y animales ya tienen esqueleto: con el menú **Movimiento** del panel Huesos puedes hacer que caminen, corran o se sienten a partir del cabezal de reproducción. En **Muestras** puedes cambiar un color en todo el dibujo."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Bucle o una sola reproducción",
+      "text": "El ajuste **Animación en bucle** decide si la animación del archivo guardado se repite indefinidamente o se reproduce una vez y se detiene en el último fotograma."
+    },
+    {
+      "glyph": "file-json",
+      "title": "Importa y exporta Lottie",
+      "text": "Exporta en Lottie JSON o como archivo `.lottie` (dotLottie) para aplicaciones y sitios web. Archivo › Importar Lottie… convierte una animación Lottie en formas y fotogramas clave editables: capas y precomposiciones, máscaras, mates de seguimiento, recorte de trazados, repetidores, esquinas redondeadas, combinación de trazados, degradados y texto. El aviso de importación indica qué elementos no se han podido conservar. En ese aviso, **Vista previa de la animación original** reproduce el archivo tal como lo mostraría un reproductor Lottie, con las expresiones incluidas, para que puedas comparar ambas versiones."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Los scripts permanecen desactivados",
+      "text": "Un script situado en la raíz de un archivo SVG se conserva con el dibujo, pero nunca se ejecuta en el editor. Un aviso te lo recuerda al guardar o exportar. **Vista › Ejecutar vista previa del script** reproduce el dibujo con su script en una ventana propia. Al igual que la vista previa de la animación original, esa ventana se abre desde otro sitio de GladOffice: no tiene acceso a la página del editor ni a la red y solo carga imágenes y fuentes incluidas en el propio archivo. Los controladores de eventos y los scripts situados en otras partes del dibujo se eliminan al abrirlo, y el editor te avisa."
+    },
+    {
+      "glyph": "file-code",
+      "title": "SVG optimizado",
+      "text": "En el menú Exportar, **SVG optimizado** utiliza SVGO para crear un SVG estándar más ligero para la web. Omite el modelo del editor y abrevia la notación de números y trazados, pero conserva la animación, el título y la descripción. Puedes ajustar la precisión, la optimización en varias pasadas, el formato legible del código y cada optimización de **Opciones avanzadas**. Tus preferencias quedan guardadas. Al volver a abrir el archivo, obtienes un SVG estándar sin línea de tiempo ni huesos de animación."
+    },
+    {
+      "glyph": "film",
+      "title": "Vídeo y GIF",
+      "text": "Una animación se exporta como vídeo MP4 o WebM, GIF animado o ZIP de fotogramas PNG, dibujados uno a uno desde la misma línea de tiempo que ves."
+    },
+    {
+      "glyph": "type",
+      "title": "Texto que conserva su aspecto",
+      "text": "Una exportación SVG puede incrustar las fuentes necesarias o convertir el texto en contornos, para que se vea igual en un dispositivo sin esas fuentes."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Coloca imágenes",
+      "text": "Archivo › Colocar imagen…, soltar una imagen o pegarla añade una imagen PNG, JPEG, WebP, GIF o SVG. Se conserva dentro del dibujo, para que siga siendo un único archivo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Guardar y exportar",
+      "paragraphs": [
+        "Guardar escribe un `.svg` normal. Su animación es CSS, por lo que un navegador, página web o `<img>` la reproduce sin scripts. El modelo propio del editor, con fotogramas clave, aceleración, nombres de capas y huesos, se incluye en los metadatos del archivo.",
+        "Si otro programa o una fusión en git cambia el dibujo y este deja de coincidir con el modelo del editor, el editor de Vector SVG abre el modelo para conservar la animación y te avisa. La opción **Abrir desde el marcado** de ese aviso lee el dibujo tal como está ahora. Usa la opción Deshacer para volver al estado anterior.",
+        "El archivo se guarda en un formato pensado para el control de versiones: un elemento por línea y, en el modelo, un campo por línea, en un orden fijo. Así, un mismo dibujo siempre se guarda con la misma secuencia de bytes y git fusiona sin conflictos los cambios en formas distintas."
+      ]
+    },
+    {
+      "h2": "Con otras aplicaciones",
+      "paragraphs": [
+        "Un dibujo SVG se puede colocar como imagen en un documento de [Diseño](apps/design) o [Vídeo](apps/movie), y su animación se reproduce allí. Haz clic derecho y elige **Editar en el editor de vector SVG** para cambiarlo en su propia pestaña.",
+        "En las aplicaciones Diseño, Presentación, Sitio web y aplicación y Vídeo, la **Biblioteca de recursos vectoriales SVG** del panel Elementos permite insertar los mismos recursos. Se insertan como formas editables, agrupadas por parte; puedes cambiar sus colores a la vez desde la barra de herramientas."
+      ]
+    },
+    {
+      "h2": "Límites",
+      "list": [
+        {
+          "text": "Una mesa de trabajo por archivo; se prevén varias mesas y la exportación solo de la selección."
+        },
+        {
+          "text": "Los degradados se ajustan con un campo de ángulo; se prevén controles de degradado en el lienzo."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Por qué mi SVG se abre en Código y texto o Imagen?",
+      "a": "Un `.svg` se abre en la aplicación que elegiste la última vez para SVG, y en el editor de Vector SVG la primera vez. Archivo › Abrir con alterna entre el editor de Vector SVG, [Código y texto](apps/text) para el código fuente e [Imagen](apps/image) para los píxeles."
+    },
+    {
+      "q": "¿Por qué Vídeo y GIF están desactivados en Exportar?",
+      "a": "Necesitan movimiento. Un dibujo sin fotogramas clave indica «Añade animación para exportar vídeo o GIF.» Cambia a Animación y modifica primero algo en otro momento de la línea de tiempo."
+    }
+  ],
+  "related": ["apps/design", "apps/movie", "apps/image"]
+}

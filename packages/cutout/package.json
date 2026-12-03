@@ -4,12 +4,14 @@
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "description": "Remove background for every editor's pictures: the shared dialog, the colour method and the one-click subject cut-out (U²-Net small in onnxruntime-web, loaded on first use)",
+  "description": "Remove background for every editor's pictures: the shared dialog, the colour method and the one-click subject cut-out (U²-Net small), and the image editor's Smart Upscale & Enhance (Real-ESRGAN general x4v3), both models in one onnxruntime-web worker, loaded on first use",
   "exports": {
     ".": "./src/index.ts",
     "./colour": "./src/colour.ts",
     "./mask": "./src/mask.ts",
     "./subject": "./src/client.ts",
+    "./upscale": "./src/upscale-client.ts",
+    "./upscale-dialog": "./src/upscale-dialog.ts",
     "./folder": "./src/folder.ts",
     "./RemoveBackgroundDialog.svelte": "./src/RemoveBackgroundDialog.svelte"
   },
@@ -20,6 +22,7 @@
   "dependencies": {
     "@gladoffice/heavy-files": "*",
     "@gladoffice/i18n": "*",
+    "@gladoffice/ui": "*",
     "svelte": "^5.57.1"
   },
   "devDependencies": {
@@ -27,6 +30,7 @@
     "@testing-library/svelte": "^5.4.2",
     "@types/node": "^24.10.1",
     "jsdom": "^28.1.0",
+    "onnxruntime-web": "1.31.1",
     "svelte-check": "^4.7.6",
     "typescript": "~6.0.3",
     "vite": "^7.3.7",

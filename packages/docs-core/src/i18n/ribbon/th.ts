@@ -823,8 +823,6 @@ export const th = {
   ribbonWholePage: 'หนึ่งหน้า',
   ribbonWholePageTip: 'ย่อ/ขยายให้ทั้งหน้าพอดีกับหน้าต่าง',
   ribbonGroupZoom: 'ย่อ/ขยาย',
-  ribbonAiPanel: 'แผง AI',
-  ribbonAiPanelTip: 'แสดง/ซ่อนแผง AI',
   ribbonDarkMode: 'โหมดมืด',
   ribbonDarkModeTip: 'แสดงพื้นที่แก้ไขด้วยสีเข้มโดยไม่เปลี่ยนเนื้อหาเอกสาร',
   ribbonGroupShow: 'แสดง',

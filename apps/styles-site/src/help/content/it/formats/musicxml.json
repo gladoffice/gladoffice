@@ -1,0 +1,105 @@
+{
+  "title": "File MusicXML: cos'è e come aprirlo | GladOffice",
+  "description": "MusicXML è il formato di spartiti condiviso tra programmi di notazione. Scopri cosa contiene, aprilo gratis nel browser e converti in MIDI, PDF o MP3.",
+  "h1": "MusicXML",
+  "name": "MusicXML (Music Extensible Markup Language)",
+  "lead": "MusicXML è il formato usato dai programmi di notazione per scambiarsi spartiti. Descrive lo spartito scritto: note, pentagrammi, tonalità e metro, dinamiche, testo cantato e layout.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.musicxml`, a volte `.xml`; compresso come `.mxl`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`application/vnd.recordare.musicxml+xml`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Recordare; ora sviluppato dal W3C Music Notation Community Group"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Testo XML, un elemento per nota"
+    },
+    {
+      "label": "GladOffice scrive",
+      "value": "MusicXML 4.0, per parti"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file MusicXML",
+      "paragraphs": [
+        "Un MusicXML è uno spartito scritto in XML. Quasi tutti i programmi di notazione, come MuseScore, Finale, Sibelius e Dorico, lo salvano e aprono, quindi è il modo abituale per trasferire spartiti tra programmi.",
+        "Memorizza ciò che legge un musicista: altezza di ogni nota come lettera con diesis o bemolle, durata scritta, pentagrammi, chiavi, armature e indicazioni di tempo, dinamiche, legature, testo cantato e sigle degli accordi. Può anche conservare layout di pagina, caratteri e posizioni."
+      ]
+    },
+    {
+      "h2": "Cosa contiene",
+      "list": [
+        {
+          "text": "Un `score-partwise` elenca ogni parte, poi le sue battute. Un `score-timewise` elenca ogni battuta, poi le sue parti. GladOffice legge entrambi."
+        },
+        {
+          "text": "Un valore `divisions` imposta la suddivisione di una semiminima e ogni nota ha una `duration` in quelle unità accanto al `type` scritto."
+        },
+        {
+          "text": "Una parte può indicare lo strumento e un programma General MIDI, usato dai lettori per scegliere un suono."
+        }
+      ]
+    },
+    {
+      "h2": "Come GladOffice lo legge",
+      "paragraphs": [
+        "L'app Musica e spartiti legge MusicXML 3.x e 4.0 senza richieste di rete e lo converte nel proprio spartito. Vengono trasferiti note, voci, legature di valore, gruppi irregolari, abbellimenti, ritornelli e finali, dinamiche, legature di frase, ornamenti, segni di pedale e testo cantato.",
+        "Layout di pagina, interruzioni di sistema, direzioni dei gambi, travature, caratteri, colori e chiavi vengono omessi: l'app reimpagina per schermo e PDF. Diteggiature e glissando vengono scartati ed elencati nel rapporto di conversione."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Apre lo spartito per riprodurlo e modificarlo e lo esporta in MusicXML, MIDI, ABC, audio o spartito PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Contiene", "Testo o binario", "Ideale per"],
+    "rows": [
+      {
+        "label": "MusicXML",
+        "cells": [
+          "Spartito scritto con layout",
+          "Testo XML",
+          "Spostare spartiti tra programmi di notazione"
+        ]
+      },
+      {
+        "label": "MXL",
+        "cells": ["Lo stesso, compresso", "Archivio ZIP", "File più piccoli dello stesso spartito"]
+      },
+      {
+        "label": "MIDI",
+        "cells": ["Cosa suonare e quando", "Binario", "Riprodurre su strumenti e sequencer"]
+      },
+      {
+        "label": "ABC",
+        "cells": ["Melodie in lettere", "Testo semplice", "Melodie popolari digitate a mano"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Il mio MusicXML termina in .xml. Come lo apro?",
+      "a": "Dalla Home un semplice `.xml` si apre in Codice e testo. Nell'app Musica e spartiti scegli File › Importa… e seleziona il file; l'importazione accetta `.xml`."
+    },
+    {
+      "q": "Lo spartito avrà lo stesso aspetto del mio programma di notazione?",
+      "a": "Le note saranno le stesse, non la pagina. GladOffice ignora layout, interruzioni di sistema, direzioni dei gambi e chiavi e impagina da sé. Le note sono scritte in base alla tonalità, così una grafia enarmonica come sol bemolle in una tonalità con diesis appare come fa diesis."
+    },
+    {
+      "q": "Posso aprire un file MuseScore?",
+      "a": "Non ancora: l'apertura di `.mscz` è in arrivo. Nel frattempo esporta MusicXML da MuseScore e apri quello."
+    }
+  ],
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
+}

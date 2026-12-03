@@ -39,7 +39,7 @@ test("the preview bar switches the preview's colour scheme", async ({ page }) =>
   await expect(content.locator('html')).toHaveAttribute('data-theme', 'light')
   // the bar fits a phone: the name truncates, the buttons stay inside the frame
   await page.setViewportSize({ width: 320, height: 640 })
-  await page.goto('/styles/de/vaporwave')
+  await page.goto('/de/styles/vaporwave')
   const bar = page.locator('.frame-bar')
   const box = (await bar.boundingBox())!
   for (const control of ['[data-preview-full]', '[data-preview-scheme]', '.frame-use']) {
@@ -62,7 +62,7 @@ test('the preview language selector swaps the preview and keeps its scheme', asy
   await guard(page)
   await page.emulateMedia({ colorScheme: 'light' })
   // a French template on a German page: English is shown first
-  const { frame, content } = await livePreview(page, '/styles/de/art-nouveau')
+  const { frame, content } = await livePreview(page, '/de/styles/art-nouveau')
   const button = frame.locator('[data-preview-lang]')
   const menu = frame.locator('.frame-lang-list')
   await expect(menu).toHaveAttribute('role', 'menu')
@@ -125,14 +125,14 @@ test('the preview language selector swaps the preview and keeps its scheme', asy
   await expect(content.locator('html')).toHaveAttribute('lang', 'fr')
   await expect(use).toHaveAttribute('href', /lang=de$/)
   // a page in a language the template has shows that language first
-  await page.goto('/styles/ja/art-nouveau')
+  await page.goto('/ja/styles/art-nouveau')
   await expect(page.locator('.frame-lang-list [data-lang="ja"]')).toHaveAttribute(
     'aria-checked',
     'true',
   )
   // on a phone the name truncates first; the selector and the buttons stay in the bar
   await page.setViewportSize({ width: 320, height: 640 })
-  await page.goto('/styles/de/art-nouveau')
+  await page.goto('/de/styles/art-nouveau')
   const box = (await page.locator('.frame-bar').boundingBox())!
   const name = (await page.locator('.frame-name').boundingBox())!
   const picker = (await page.locator('[data-preview-lang]').boundingBox())!

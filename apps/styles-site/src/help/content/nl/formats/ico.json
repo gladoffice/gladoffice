@@ -1,0 +1,75 @@
+{
+  "title": "ICO-bestand: wat het is en hoe je het opent of omzet | GladOffice",
+  "description": "ICO is het Windows-pictogramformaat, ook voor favicons. Lees hoe het meerdere groottes bevat, maak er een van elke afbeelding of zet ICO naar PNG om.",
+  "h1": "ICO",
+  "name": "Windows-pictogram",
+  "lead": "Een ICO-bestand bevat een pictogram in een of meer groottes. Windows gebruikt het voor programma- en mappictogrammen en websites als favicon in browsertabbladen.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.ico`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`image/vnd.microsoft.icon`, vaak verzonden als `image/x-icon`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Een kleine index van afbeeldingen, elk opgeslagen als bitmap of PNG"
+    },
+    {
+      "label": "Grootste afmeting",
+      "value": "256 × 256 px per afbeelding"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een ICO-bestand is",
+      "paragraphs": [
+        "Een ICO begint met een index van de afbeeldingen: de breedte, hoogte en kleurdiepte van elk en de locatie van de gegevens. Windows en browsers kiezen de best passende grootte, zoals 16 px voor een browsertabblad of 256 px voor een groot bureaubladpictogram.",
+        "Oudere pictogrammen slaan elke afbeelding op als bitmap met een apart masker van één bit. Sinds Windows Vista kan een afbeelding ook een volledige PNG zijn, die vloeiende transparantie behoudt en wordt gebruikt voor de grootte van 256 px."
+      ]
+    },
+    {
+      "h2": "Wat de Afbeelding-app met ICO doet",
+      "paragraphs": [
+        "De Afbeelding-app opent een ICO met de eigen decoder van de browser. Een pictogram met meerdere groottes opent als één afbeelding: de grootte die je browser kiest. Je kunt die bewerken en Bestand › Opslaan als… met **PNG-afbeelding (.png)** geeft een PNG met transparantie.",
+        "Opslaan als **Windows-pictogram (.ico)** schrijft een ICO van elke afbeelding: vier PNG-afbeeldingen op 16, 32, 48 en 256 px, elk passend geschaald binnen het vierkant, met de rest transparant. Bestand › Opslaan van een geopend pictogram schrijft het op dezelfde manier."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opent een ICO als één afbeelding, slaat van elke afbeelding ICO-bestanden op in 16, 32, 48 en 256 px en bewaart een pictogram als PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA of BMP."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Groottes in één bestand", "Transparantie", "Gebruikt voor"],
+    "rows": [
+      {
+        "label": "ICO",
+        "cells": ["Meerdere", "Ja", "Windows-pictogrammen, favicons"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Eén", "Ja", "Favicons en apppictogrammen op het web"]
+      },
+      {
+        "label": "SVG",
+        "cells": ["Elke grootte, het schaalt", "Ja", "Pictogrammen die naar elke grootte schalen"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
+  "faq": [
+    {
+      "q": "Kan ik een pictogram pixel voor pixel bewerken?",
+      "a": "Ja. Zoom in tot 3200 %. Boven 200 % tekent de Afbeelding-app elke pixel als een scherp vierkant, zodat je precies ziet wat je schildert."
+    }
+  ]
+}

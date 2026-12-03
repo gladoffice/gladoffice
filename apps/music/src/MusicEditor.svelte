@@ -64,7 +64,7 @@
   import { readMetronome, writeMetronome, type MetronomeSettings } from './metronome'
   import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
   import { isSilent, melodyIsEmpty } from './starter'
-  import { formatIssue, trackName } from './names'
+  import { durationKey, formatIssue, trackName } from './names'
   import { fitOverlay, showPopover } from './overlay'
   import {
     barsOf,
@@ -243,25 +243,6 @@
       duration: t(durationKey(event.dur)),
     })
   }
-  function durationKey(d: Duration): MusicKey {
-    const plain = (
-      {
-        1: 'durWhole',
-        2: 'durHalf',
-        4: 'durQuarter',
-        8: 'durEighth',
-        16: 'dur16th',
-        32: 'dur32nd',
-        64: 'dur64th',
-      } as const
-    )[d.base]
-    return d.dots === 2
-      ? (`${plain}DoubleDotted` as MusicKey)
-      : d.dots
-        ? (`${plain}Dotted` as MusicKey)
-        : plain
-  }
-
   const track = () => controller.track
 
   /** The palette's input value and voice; entered notes sound unless turned off. */

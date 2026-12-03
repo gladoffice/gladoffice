@@ -8,7 +8,8 @@ export default {
   navPrivacy: 'Privacy',
   navLicenses: 'Licenze',
   navStyles: 'Stili',
-  navKnowledge: 'Guide',
+  navHelp: 'Guida',
+  navDocs: 'Documentazione',
   opensInNewTab: 'si apre in una nuova scheda',
 
   // Not found (404.html)
@@ -64,7 +65,7 @@ export default {
     'I modelli di GladOffice sono realizzati dai suoi collaboratori con l’aiuto dell’AI.',
   websiteTextHeading: 'Testi dei siti web e prompt',
   websiteText:
-    'I testi che compaiono solo sui siti web di GladOffice (le descrizioni degli stili sul sito degli stili e gli articoli sul sito delle guide) sono distribuiti con licenza {ccBySa}. I testi distribuiti anche con l’app o lo strumento da riga di comando, come le guide sull’IA e l’aiuto integrato nell’app, sono distribuiti insieme al codice con l’Apache License 2.0.',
+    'I testi presenti esclusivamente sui siti di GladOffice, ossia le descrizioni degli stili sul sito Stili e gli articoli sul sito della Guida, sono distribuiti con licenza {ccBySa}. I testi inclusi anche nell’app o nello strumento da riga di comando, come le guide per l’IA e la guida integrata, sono distribuiti con la licenza Apache 2.0, come il codice.',
   promptsText:
     'I prompt che puoi copiare dal sito degli stili e dall’app sono dedicati al pubblico dominio ai sensi di {cc0}.',
   promptsCheck:
@@ -109,6 +110,8 @@ export default {
   builtOn3d: 'three.js (modelli e scene 3D).',
   builtOnPictures:
     'ONNX Runtime, U²-Net (rimozione dello sfondo delle immagini) e MI-GAN (rimozione di oggetti e imperfezioni; il modello è stato addestrato con il set di dati Places2, che gli autori mettono a disposizione per la ricerca accademica e l’istruzione);',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba e pypinyin (sintesi vocale offline; i dati di addestramento delle voci cinesi di Kokoro sono stati concessi in licenza da LongMaoData).',
   enginesText:

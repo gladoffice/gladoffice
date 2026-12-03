@@ -204,6 +204,8 @@ describe('command search', () => {
       'svg.tool.text',
       'svg.view.animateMode',
       'svg.view.designMode',
+      'svg.view.motionPaths',
+      'svg.view.onionSkin',
       'svg.view.runScriptPreview',
       'svg.view.showBones',
       'svg.view.snap',

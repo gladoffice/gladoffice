@@ -177,6 +177,8 @@ export default {
   'panels.properties': 'Thuộc tính',
   'panels.empty': 'Chưa có gì ở đây',
   'panels.bookmarkDefault': 'Trang {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'Thêm dấu trang cho trang hiện tại',
   'panels.bookmarkRename': 'Đổi tên',
   'panels.bookmarkExpand': 'Mở rộng “{name}”',
@@ -961,4 +963,13 @@ export default {
   'aiSteps.ocr': 'Đã nhận dạng văn bản',
   'aiSteps.render': 'Đã hiển thị {pages}',
   'aiSteps.renderAll': 'Đã hiển thị các trang',
+  'aiSteps.annotationUpdate': 'Đã sửa một chú thích',
+  'aiSteps.linkAdd': 'Đã thêm liên kết',
+  'aiSteps.objectsList': 'Đã đọc các đối tượng trên trang',
+  'aiSteps.objectsDelete': 'Đã xóa các đối tượng trên trang',
+  'aiSteps.objectTransform': 'Đã di chuyển hoặc xoay một đối tượng trên trang',
+  'aiSteps.objectsArrange': 'Đã sắp xếp các đối tượng trên trang',
+  'aiSteps.textStyle': 'Đã đổi kiểu chữ đối tượng trên trang',
+  'aiSteps.redactArea': 'Đã che giấu nội dung trong các vùng',
+  'aiSteps.redactionsApply': 'Đã áp dụng dấu che giấu nội dung',
 } satisfies Record<keyof typeof en, string>;

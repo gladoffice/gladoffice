@@ -140,10 +140,13 @@ export function editorPreload(
   }
   const likelyAssets: Record<string, string[]> = {}
   const onUseAssets: Record<string, string[]> = {}
-  for (const [kind, rules] of Object.entries(likelyAfterOpen)) {
-    const opening = openingAssets[kind]!
-    const likely = lazyParts(rules, opening)
-    likelyAssets[kind] = likely
+  // every kind with likely or on-use parts (an editor may have on-use parts alone, as SVG)
+  for (const kind of new Set([...Object.keys(likelyAfterOpen), ...Object.keys(onUseAfterOpen)])) {
+    const opening = openingAssets[kind]
+    // an editor switched off in this build (SVG, 3D) has no files and no parts
+    if (!opening) continue
+    const likely = lazyParts(likelyAfterOpen[kind] ?? [], opening)
+    if (likelyAfterOpen[kind]) likelyAssets[kind] = likely
     // the on-use parts (`onUseAfterOpen`) also start from the likely ones
     const onUse = lazyParts(onUseAfterOpen[kind] ?? [], [...opening, ...likely])
     if (onUse.length) onUseAssets[kind] = onUse
@@ -226,7 +229,7 @@ export function editorPreload(
       // what an open editor loads on first use, fetched first by the idle preload
       onUse: onUseAssets,
       sizes: Object.fromEntries(
-        [...new Set(Object.values(editorAssets).flat())].map((file) => {
+        [...new Set(Object.values(openingAssets).flat())].map((file) => {
           const entry = bundle[file]!
           const content = entry.type === 'chunk' ? entry.code : entry.source
           return [

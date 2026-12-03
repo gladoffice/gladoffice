@@ -1,0 +1,100 @@
+{
+  "title": "File CSV: cos'è e come aprirlo o convertirlo | GladOffice",
+  "description": "CSV è testo con un record per riga e virgole tra i campi. Apri grandi CSV gratis nel browser, modificali e salva in CSV, XLSX o PDF.",
+  "h1": "CSV",
+  "name": "Valori separati da virgole",
+  "lead": "CSV è il formato tabellare più semplice: testo, una riga per linea, campi separati da virgole. Quasi ogni programma può leggerlo e scriverlo.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.csv`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`text/csv`"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 4180 (2005) descrive la forma comune"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Testo semplice"
+    },
+    {
+      "label": "Contiene",
+      "value": "Una tabella di valori, senza formattazione né formule"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file CSV",
+      "paragraphs": [
+        "Ogni linea di un CSV è una riga e le virgole separano i campi. Un campo che contiene virgole, virgolette o a capo viene racchiuso tra virgolette doppie e una virgoletta al suo interno viene scritta due volte.",
+        "Non c'è un unico standard CSV. RFC 4180 descrive la forma comune, ma i programmi differiscono per delimitatore (punto e virgola in molte versioni europee di Excel), set di caratteri e terminatori di riga."
+      ]
+    },
+    {
+      "h2": "Come GladOffice legge un CSV",
+      "list": [
+        {
+          "text": "Il delimitatore viene rilevato automaticamente: virgola, punto e virgola o tabulazione. Una prima riga `sep=;`, scritta da Excel, lo indica direttamente."
+        },
+        {
+          "text": "Il set di caratteri viene rilevato dal primo megabyte: indicatore dell'ordine dei byte, UTF-8 o UTF-16, poi GB18030, Shift_JIS, Big5, EUC-KR o Windows-1252."
+        },
+        {
+          "text": "I numeri semplici diventano numeri. Zeri iniziali (`007`), segni `+` e interi oltre 15 cifre restano testo, così codici, numeri di telefono e identificativi vengono conservati. Le date restano testo."
+        },
+        {
+          "text": "Si aprono fino a 1,048,576 righe e 16,384 colonne, come in Excel. Se il file è più lungo, l'app apre le prime righe e lo segnala."
+        }
+      ]
+    },
+    {
+      "h2": "Come GladOffice salva un CSV",
+      "paragraphs": [
+        "Salva riscrive il file in CSV: i valori visualizzati del foglio attivo, in UTF-8 con indicatore dell'ordine dei byte e terminatori di riga Windows, letti correttamente da Excel. Se la cartella contiene più di semplici valori (formule, formattazione, altri fogli), l'app chiede prima se mantenere CSV o salvare in `.xlsx`.",
+        "Dati › Da testo/CSV importa un CSV nella selezione corrente di un'altra cartella di lavoro, fino a 50,000 celle."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Apre un CSV come foglio, lo risalva in CSV, lo salva in `.xlsx`, JSON, `.xls` o `.ods` ed esporta PDF, TSV o pagina web. File › Apri con › Codice e testo mostra il testo grezzo."
+    },
+    {
+      "app": "text",
+      "text": "Tramite File › Apri con › Codice e testo: modifica il testo grezzo accanto a un'anteprima tabellare delle prime 2,000 righe (anche CSV con punto e virgola), legge vecchie codifiche come Windows-1252 o Shift-JIS e converte in JSON, YAML o XML con File › Salva con nome…. Vedi [Da CSV a JSON](convert/csv-to-json)."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Delimitatore", "Formattazione e formule", "Tabelle per file"],
+    "rows": [
+      {
+        "label": "CSV",
+        "cells": ["Virgola (a volte punto e virgola)", "No", "Una"]
+      },
+      {
+        "label": "TSV",
+        "cells": ["Tabulazione", "No", "Una"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Nessuno, uno ZIP di XML", "Sì", "Molte"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Perché le lettere accentate sono sbagliate quando apro un CSV?",
+      "a": "Il file è stato scritto in un set di caratteri e letto in un altro. GladOffice controlla il primo megabyte e sceglie la corrispondenza migliore; se vecchie codifiche hanno lo stesso punteggio, preferisce quella della lingua dell'interfaccia, come Shift_JIS per il giapponese."
+    },
+    {
+      "q": "Come apro un CSV troppo grande per il mio foglio di calcolo?",
+      "a": "L'app Foglio di calcolo apre fino a 1,048,576 righe per foglio. Come riferimento, un CSV da 45 MB con un milione di righe ha mostrato le prime celle dopo 6–8 secondi in Chrome."
+    }
+  ],
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
+}

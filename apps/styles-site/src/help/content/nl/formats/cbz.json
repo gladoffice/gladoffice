@@ -1,0 +1,91 @@
+{
+  "title": "CBZ-bestand: wat het is en hoe je het leest of omzet | GladOffice",
+  "description": "Een CBZ is een stripboek: een ZIP met pagina-afbeeldingen. Lees CBZ-strips in je browser en zet ze om naar PDF, EPUB of AZW3. Gratis, zonder upload.",
+  "h1": "CBZ",
+  "name": "ZIP-archief voor stripboeken",
+  "lead": "Een CBZ-bestand is een strip of manga: een ZIP-archief met pagina-afbeeldingen, gelezen in de volgorde van hun bestandsnamen.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.cbz`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/vnd.comicbook+zip`"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Een ZIP met JPEG, PNG of andere afbeeldingen, één per pagina"
+    },
+    {
+      "label": "Verwant",
+      "value": "CBR (RAR), CB7 (7z), CBT (TAR)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een CBZ-bestand is",
+      "paragraphs": [
+        "Een CBZ is een gewoon ZIP-bestand met een andere extensie. Elke pagina is één afbeelding en lezers tonen ze op naamvolgorde, dus pagina's heten meestal `001.jpg`, `002.jpg` enzovoort. Sommige CBZ-bestanden voegen een `ComicInfo.xml` toe met de reeks, het nummer en de schrijvers.",
+        "De andere letters staan voor andere archieftypen: CBR is een RAR-archief, CB7 een 7z-archief en CBT een TAR-archief."
+      ]
+    },
+    {
+      "h2": "Hoe GladOffice een CBZ leest",
+      "list": [
+        {
+          "text": "De [E-book-app](apps/ebook) toont één afbeelding per pagina, op naamvolgorde met getallen als getallen, zodat `page2` vóór `page10` komt."
+        },
+        {
+          "text": "Pagina's kunnen JPEG, PNG, GIF, BMP, WebP, SVG of AVIF zijn. Extensies worden als kleine letters vergeleken, dus een afbeelding met de naam `PAGE01.JPG` wordt overgeslagen."
+        },
+        {
+          "text": "De eerste pagina is de omslag en de bestandsnaam is de titel. `ComicInfo.xml` wordt niet gelezen."
+        },
+        {
+          "text": "Een CBR wordt niet geopend."
+        }
+      ]
+    },
+    {
+      "h2": "Een strip omzetten",
+      "paragraphs": [
+        "Bestand › Opslaan als… zet een CBZ om naar een PDF, een EPUB met vaste opmaak of een AZW3, elk met één afbeelding per pagina. Er is geen Word-optie of **Bewerken als document** voor strips, omdat een strip geen bewerkbare tekst heeft."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Toont de strip pagina voor pagina en slaat die op als PDF, EPUB of AZW3, met één afbeelding per pagina."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Archief erin", "Opent in GladOffice"],
+    "rows": [
+      {
+        "label": "CBZ",
+        "cells": ["ZIP", "Ja"]
+      },
+      {
+        "label": "CBR",
+        "cells": ["RAR", "Nee"]
+      },
+      {
+        "label": "CB7",
+        "cells": ["7z", "Nee"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Geen, pagina's in één document", "Ja, in de PDF-app"]
+      }
+    ]
+  },
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
+  "faq": [
+    {
+      "q": "Hoe bekijk ik de bestanden in een CBZ?",
+      "a": "Een `.cbz` opent altijd in de E-book-app. Hernoem een kopie zodat die eindigt op `.zip` en open die in de [Archief-app](apps/archive) om de afbeeldingen als bestanden te bekijken."
+    }
+  ]
+}

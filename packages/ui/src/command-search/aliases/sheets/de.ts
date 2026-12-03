@@ -118,5 +118,4 @@ export default {
   'ribbon.chart-format-pane': 'diagramm formatieren, diagrammeinstellungen, diagrammoptionen',
   'ribbon.menu:appAddChartElement':
     'diagrammelement hinzufügen, diagrammtitel, legende, achsentitel, datenbeschriftungen',
-  'ribbon.ai:toggle': 'KI-Assistent, KI-Chat, AI-Assistent, assistent öffnen',
 }

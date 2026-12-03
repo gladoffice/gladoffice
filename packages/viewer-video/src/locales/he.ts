@@ -27,4 +27,7 @@ export default {
   saveFailed: 'לא ניתן היה לשמור את הסרטון בפורמט זה',
   noSound: 'דפדפן זה אינו יכול לקודד את האודיו עבור {format}: לסרטון השמור אין אודיו',
   scaledDown: 'דפדפן זה אינו יכול לקודד {format} בגודל סרטון זה: הוא נשמר בגודל {width} × {height}',
+  // English until translated
+  opusSound:
+    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it',
 } satisfies Record<keyof typeof en, string>

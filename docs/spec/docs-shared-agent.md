@@ -116,10 +116,107 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   one undo step and Undo run reverts it. Only the file's tokens are read.
 - `setParagraphFormat.dropCap {type: drop|margin, lines?}|null`: Insert › Drop Cap.
 
+- Lists (apply_ops, 2026-12-01; see List numbering below). Levels are 0-based (0 = the
+  top level), as `docs read` shows `list.level`:
+  - `setListLevel {target, level}`: Home › Change List Level and Tab / Shift+Tab on list
+    items; other blocks are left alone.
+  - `defineList {target, levels}`: Define New Multilevel List, Define New Number Format
+    and the bullet library. Each level is `{format, text?, start?, indentLeft?, hanging?}`
+    (`format` is a number style of the define dialogs or `bullet`; `text` the level text,
+    `%1`… for the counters, default `%n.` or `•`). Levels not given continue the last
+    given one's format one indent step deeper. The target paragraphs become items of the
+    new list: list items keep their level, paragraphs start at level 0, headings stay
+    headings (as `setList`).
+  - `editListLevel {target, level?, format?, text?, start?, indentLeft?, hanging?}`: Adjust
+    List Indents and Define on an existing list: one level (default: the first targeted
+    item's) of the first targeted item's list definition is rewritten, so every list
+    sharing the definition changes, as in Word.
+  - `setNumberingValue {target, mode, value?}`: Restart Numbering, Continue Numbering and
+    Set Numbering Value at the first targeted list item. `restart` starts a new list there
+    at `value` (default 1); `continue` joins the list before it, and a `value` then
+    advances the count to that value. The items after it in the same list follow, as in
+    Word.
+- `setTabStops {target, set?, remove?, clearAll?}` (apply_ops): Format › Tabs and the ruler.
+  `set` adds stops or changes the one at the same position (absent fields kept):
+  `{position, alignment?, leader?}`, alignment `left`, `center`, `right`, `decimal` or
+  `bar`, leader `none`, `dot`, `hyphen`, `underscore`, `heavy` or `middleDot`;
+  `remove` lists positions; `clearAll` removes every stop. Positions are twips or lengths
+  ("3cm") from the text column's left edge, matched within half a point. The paragraph
+  keeps its direct stops as the ruler writes them: a removed stop that comes from the
+  paragraph style is written as a clear (`directTabStops`, shared with the ruler). A
+  position with no stop to remove is an error that lists the paragraph's stops.
+- `setTableRowHeight {target, rows?: {from, to}, height, rule?}` (apply_ops): Table
+  Properties › Row › Specify height (`setRowProps`, the patch the dialog writes): `height`
+  is twips or a length, `null` back to automatic; `rule` is `atLeast` (default) or
+  `exact`; `rows` defaults to every row.
+
+The References tools use the ribbon commands on the staged document. `update_toc`
+refreshes the first existing table of contents with the current headings and page
+numbers. `list_sources` pages through the citation menu's tags and titles.
+`add_source` returns the new source tag. `insert_citation` takes that tag and
+`insert_bibliography` inserts the current source list at the captured selection.
+Both insertions follow the end of the captured selection and preserve its text.
+References edits join the current run. Undo run and one Redo cover its sources and body
+even when the editor prunes older history. Source tags retain whole Unicode characters.
+
+Acceptance in `apps/docs/tests/shared-agent-stores.test.ts`:
+
+- `refreshes the existing table of contents in place and undoes the refresh`
+- `adds a source, cites it and saves the bibliography in the document`
+- `reference insertions preserve the captured selection`
+- `Undo run and one Redo restore references across history pruning`
+- `a generated source tag can be cited after reopening the document`
+
 Captions and cross-references are already covered by `insertField` (SEQ, REF) and
-`insertBookmark`. Not offered yet: numbering restart and Set Numbering Value (their
-pending definitions live in editor storage the staged preparation cannot carry to the
-live editor), shapes, Distribute Rows and alt text of existing pictures.
+`insertBookmark`. Not offered yet: shapes, Distribute Rows and alt text of existing
+pictures.
+
+### List numbering (2026-12-01)
+
+A new list definition, a restart and a level rewrite are not body content: the editor
+keeps them as pending numbering (`PendingNumbering`: new definitions, restarted `w:num`
+entries, level edits and picture bullets) until the save writes `numbering.xml`
+(`SaveOptions.numbering`). The editor shows the markers from an overlay of definitions
+in the editor's storage (`listNumbering.defs`). The ribbon and dialogs wrote both at
+once. The staged preparation runs on a detached editor, so a definition made there never
+reached the live editor's overlay; that is why list definitions were not offered before.
+
+The rules now live in one module, `docs-core/editor/pending-numbering.ts`, shared by the
+ribbon and dialogs (`numbering-actions.ts`), the agent and the command line: the pending
+state, the next free list id, a level rewrite, the forward renumbering of a restart, the
+pruning of unused definitions. The overlay is a function of the file's definitions and
+the pending state (`pendingNumberingDefs`, `editor/numbering-overlay.ts`). The pending
+state is already one of the external stores, so an AI edit carries it to the live editor
+in its store step and Undo run takes it back. The controller derives the overlay from it
+whenever it changes (an AI edit, Undo, Redo or a dialog) and repaints the markers; the
+overlay is never a second source of truth. In the detached editor the draft's
+`numberingDirty` follows its pending state, as the controller's does.
+
+The agent reaches the pending state through `AiDocExtras.lists`, a `PendingNumberingPort`
+(read the file's definitions, read and write the pending state): the in-app adapter over
+the controller's store (a draft copy while a call prepares), the command line over its own
+copy, which also holds the new list ids `setList` and inserted lists take; its save writes
+the definitions some list item uses.
+
+Laziness and budget (2026-12-01, follow-up): none of this is in Docs' first open beyond
+the names. `ai/more-op-catalog.ts` lists the six ops' names and keys (the op list and the
+field checks read them at once). Their signatures, guide recipes, checks and changes
+(`ai/more-ops.ts`: list-ops, tab-ops, table-row-ops) load when an `apply_ops` call holds
+one of them, as the 3D ops do, and before the guide tool answers; the ops guide is built
+on each read (`opsGuide()`), and the command line loads them with its other modules. The
+overlay module loads when the pending numbering is not empty, or the editor shows
+something other than the file's own definitions; the define dialogs' number styles
+(`editor/list-formats.ts`) and the list dialogs' numbering actions (Set Numbering Value,
+Adjust List Indents, a picture bullet: `renderer/numbering-dialog-actions.ts`, with the
+level rewrite `withLevelEdit` they share with the agent) load with the dialogs, and Word's
+multilevel list library
+(`renderer/multilevel-library.ts`) with the Multilevel List gallery or the Define New
+Multilevel List dialog (`a2 Multilevel list gallery turns the paragraph into a list whose
+saved definition is the preset`). All sit in the `docs-text` chunk, fetched while idle. The ops guide has a
+recipe for each (`the ops guide shows the list, tab-stop and row-height recipes`). Without
+that access (a mount with no stores) `defineList`,
+`editListLevel` and `setNumberingValue` fail with "list definitions are not available
+here"; `setListLevel` needs none.
 
 `insert_image` (download a URL) stays CLI-only: in the app, pictures come only from run
 attachments, because a browser fetch of a model-chosen URL is a third-party request the
@@ -243,8 +340,8 @@ An edit the editor makes in reaction to the run's edit joins the run's event: li
 items made where the document had no list get their list (numId) from the
 controller's fill, which appends to the edit that made them. A separate event would
 be undone alone and filled again at once, so neither Undo run nor the editor's Undo
-could get past it. Undo run walks back to the depth before the run's first edit and
-stops at an undo that does not lower the depth, so it never spins.
+could get past it. Undo run counts the run's history events as they are created, including when a
+ribbon refresh closes a group. Pruning older history leaves that count intact.
 
 Layout-only field updates are not later edits. After a repagination the editor
 rewrites the page numbers of the contents lines (`applyTocPageDisplays`) outside the
@@ -419,6 +516,20 @@ Acceptance (`packages/cli/tests/docx-batch-report.test.ts`):
 - `set_design and set_page_setup pageBorder write the Design tab state in the run undo`
 - `importDesignMd applies a theme to a document through the Docs agent in one undo step`
 - `setParagraphFormat dropCap stores what Insert › Drop Cap stores`
+- `setListLevel moves list items to a level like Change List Level, and Undo run restores`
+- `setTabStops sets, changes and removes tab stops like the Tabs dialog, and Undo run restores`
+- `setTabStops writes a removed style stop as a clear and names the stops when nothing is at a position`
+- `setTableRowHeight sets and clears row heights like Table Properties, and Undo run restores`
+- `the ops guide shows the list, tab-stop and row-height recipes`
+- `defineList makes a multilevel list the live editor numbers at once, and Undo run removes it`
+  (`apps/docs/tests/shared-agent-lists.test.ts`, the real controller)
+- `editListLevel rewrites a level of the list definition and the markers follow`
+- `setNumberingValue restarts, continues and sets the value like the numbering dialog`
+- `list definitions are not offered without the store access`
+- `the overlay is a function of the file definitions and the pending numbering`
+  (`packages/docs-core/tests/pending-numbering.test.ts`)
+- `docs apply writes defineList, setNumberingValue and editListLevel into numbering.xml`,
+  `docs apply writes tab stops and row heights` (`packages/cli/tests/docx-list-ops.test.ts`)
 - `one shared batch run keeps ordered display text separate from canonical execution instructions`
 
 Shared panel mount, queue/preset launch UI, trusted attachment/writer injection

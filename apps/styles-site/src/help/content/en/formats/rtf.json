@@ -1,0 +1,114 @@
+{
+  "title": "RTF file: Rich Text Format, open and convert it free | GladOffice",
+  "description": "RTF is a plain-text format for formatted documents that almost every word processor reads. Open, edit and save .rtf in your browser, or convert it to DOCX.",
+  "h1": "RTF",
+  "name": "Rich Text Format",
+  "lead": "RTF stores a formatted document as plain text with control words. Almost every word processor can open it, which made it the common exchange format for decades.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.rtf`",
+      "src": ["apps/web/src/file-kind.ts editors.docs"]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/rtf` or `text/rtf`",
+      "src": [
+        "apps/web/src/file-kind.ts mimeKinds",
+        "docs/spec/docs-format-entry.md › Shell format routing"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Microsoft",
+      "src": ["general: Rich Text Format, Microsoft RTF specification"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Plain text: groups in braces and control words that start with a backslash, beginning with `{\\rtf1`",
+      "src": [
+        "general: Rich Text Format, Microsoft RTF specification 1.9.1",
+        "docs/spec/docs-format-entry.md (saved bytes start with {\\rtf)"
+      ]
+    },
+    {
+      "label": "Last version",
+      "value": "RTF 1.9.1, 2008",
+      "src": ["general: Rich Text Format, Microsoft RTF specification 1.9.1"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What an RTF file is",
+      "paragraphs": [
+        "An RTF file is readable text in which formatting is written as commands: `\\b` turns bold on, `\\par` ends a paragraph, and braces group the text a command applies to. Fonts and colours are listed in tables at the start of the file.",
+        "Because it is plain text, RTF is simple for programs to write. WordPad on Windows and TextEdit on macOS use it, and many programs export reports and letters as RTF. Microsoft no longer develops the format."
+      ],
+      "src": [
+        "general: Rich Text Format, Microsoft RTF specification; RTF use in WordPad and TextEdit"
+      ]
+    },
+    {
+      "h2": "Limits of RTF",
+      "list": [
+        {
+          "text": "Newer Word features have no RTF form, so they are simplified or lost in an RTF file.",
+          "src": ["general: Rich Text Format, frozen at version 1.9.1 (2008)"]
+        },
+        {
+          "text": "Images are written as hexadecimal text, so an RTF with images is much larger than the same DOCX.",
+          "src": ["general: Rich Text Format, Microsoft RTF specification \\pict"]
+        },
+        {
+          "text": "RTF cannot hold macros.",
+          "src": ["general: Rich Text Format, Microsoft RTF specification"]
+        }
+      ]
+    },
+    {
+      "h2": "How GladOffice opens RTF",
+      "paragraphs": [
+        "The Document app opens RTF through the document converter, LibreOffice built for WebAssembly, which runs in your browser. The file becomes DOCX for editing and RTF again when you save. The converter, about 35 MB, is downloaded the first time and then kept for offline use."
+      ],
+      "src": [
+        "docs/spec/architecture.md › The converter",
+        "docs/spec/docs-format-entry.md",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Opens RTF through the document converter, edits it, saves it as RTF, DOCX, DOC or ODT, and exports PDF.",
+      "src": [
+        "docs/spec/docs-format-entry.md",
+        "apps/docs/src/web/save-as.ts docsSaveFormats",
+        "docs/spec/docs-pdf-export.md"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kind of file", "Formatting", "Images"],
+    "rows": [
+      {
+        "label": "RTF",
+        "cells": [
+          "Plain text with control words",
+          "Common formatting, tables",
+          "As hex text, large"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ZIP of XML", "All of Word's", "As files, compressed"]
+      },
+      {
+        "label": "TXT",
+        "cells": ["Plain text", "None", "None"]
+      }
+    ],
+    "src": ["general: Rich Text Format, Office Open XML and plain text"]
+  },
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
+}

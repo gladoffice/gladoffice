@@ -1,0 +1,100 @@
+{
+  "title": "Plik PNG: czym jest, otwieranie i konwersja | GladOffice",
+  "description": "PNG to bezstratny format obrazu z przezroczystością. Poznaj zachowywane dane i zastosowania zamiast JPG; edytuj i konwertuj PNG bezpłatnie w przeglądarce.",
+  "h1": "PNG",
+  "name": "Portable Network Graphics",
+  "lead": "PNG zapisuje obraz bez utraty szczegółów i może zachować przezroczyste obszary. Nadaje się do zrzutów ekranu, logo, diagramów i wszystkiego z ostrymi krawędziami lub tekstem.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.png`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`image/png`"
+    },
+    {
+      "label": "Twórca",
+      "value": "PNG Development Group, obecnie utrzymywany w W3C"
+    },
+    {
+      "label": "Pierwsze wydanie",
+      "value": "1996"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Bezstratny obraz rastrowy, kompresowany DEFLATE"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 15948, specyfikacja PNG W3C"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik PNG",
+      "paragraphs": [
+        "PNG powstał w latach 90. XX wieku jako wolny zamiennik GIF. Kompresuje bezstratnie: każdy zapisany piksel wraca dokładnie. PNG może mieć pełny kolor z kanałem alfa, więc krawędzie mogą łagodnie zanikać w tle.",
+        "Ponieważ nic nie jest odrzucane, zdjęcie zapisane jako PNG jest często kilka razy większe niż to samo JPG. Dla zdjęć JPG, WebP lub AVIF są zwykle lepszym wyborem."
+      ]
+    },
+    {
+      "h2": "Co jest w środku",
+      "list": [
+        {
+          "text": "8-bajtowa sygnatura, potem bloki: `IHDR` z rozmiarem i typem koloru, `IDAT` ze skompresowanymi pikselami, `IEND` na końcu."
+        },
+        {
+          "text": "Kolor jako skala szarości, paleta (do 256 kolorów) lub pełne RGB, do 16 bitów na kanał, z alfą lub bez."
+        },
+        {
+          "text": "Opcjonalne bloki profilu kolorów, gammy i tekstu, np. autora lub programu."
+        },
+        {
+          "text": "Animowany PNG (APNG) dodaje klatki w dodatkowych blokach; programy, które ich nie znają, pokazują pierwszy obraz."
+        }
+      ]
+    },
+    {
+      "h2": "Co aplikacja Obraz robi z PNG",
+      "paragraphs": [
+        "Aplikacja Obraz otwiera PNG dekoderem przeglądarki i zapisuje bezstratnie, z przezroczystością. Nowy obraz zapisuje się jako PNG, chyba że wybierzesz inny format; jako PNG zapisywane są też SVG, HEIC, JPEG XL i pliki RAW aparatu, które aplikacja Obraz otwiera, ale ich nie zapisuje.",
+        "Edytor pracuje w 8 bitach na kanał, więc 16-bitowy PNG otwiera się w 8 bitach. Animowany PNG (APNG) otwiera się jako klatki z czasami wyświetlania, a animacja zapisana jako PNG staje się APNG. Zapisz jako pozwala ograniczyć paletę statycznego PNG do 256–16 kolorów, aby zmniejszyć plik. Po zapisaniu zmienionego obrazu bloki tekstowe i profile kolorów nie są zachowywane."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Otwiera i edytuje PNG z warstwami, zapisuje bezstratnie z przezroczystością. Zapisuje PNG jako JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP lub ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kompresja", "Przezroczystość", "Zastosowanie"],
+    "rows": [
+      {
+        "label": "PNG",
+        "cells": ["Bezstratna", "Tak, płynna", "Zrzuty ekranu, logo, tekst, diagramy"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Stratna", "Nie", "Zdjęcia"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["Stratny lub bezstratny", "Tak, płynna", "Obrazy na stronach internetowych"]
+      },
+      {
+        "label": "GIF",
+        "cells": ["Bezstratny, 256 kolorów", "Tylko włączona lub wyłączona", "Małe animacje"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/webp", "formats/gif"],
+  "faq": [
+    {
+      "q": "Czy mogę zrobić przezroczyste tło PNG?",
+      "a": "Tak. Użyj Obraz › Usuń tło… lub zaznacz tło i naciśnij Delete, a następnie zapisz jako PNG."
+    }
+  ]
+}

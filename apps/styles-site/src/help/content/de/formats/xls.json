@@ -1,0 +1,88 @@
+{
+  "title": "XLS-Datei: alte Excel-Arbeitsmappen öffnen | GladOffice",
+  "description": "XLS ist das binäre Arbeitsmappenformat von Excel 97 bis 2003. .xls gratis im Browser öffnen und bearbeiten, als .xls speichern oder in XLSX umwandeln.",
+  "h1": "XLS",
+  "name": "Excel 97–2003-Arbeitsmappe",
+  "lead": "XLS ist das Arbeitsmappenformat, das Excel vor 2007 verwendete. Viele alte Berichte, Exporte und Archive sind noch `.xls`-Dateien.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.xls`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/vnd.ms-excel`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Verwendet von",
+      "value": "Excel 97 bis Excel 2003 als Standardformat"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Eine Binärdatei (BIFF8) in einer OLE2-Verbunddatei"
+    },
+    {
+      "label": "Blattgröße",
+      "value": "65,536 Zeilen und 256 Spalten"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was ist eine XLS-Datei?",
+      "paragraphs": [
+        "XLS speichert eine Arbeitsmappe im Binary Interchange File Format (BIFF), verpackt in einer OLE2-Verbunddatei. Diesen Container verwenden auch alte Word- und PowerPoint-Dateien. Microsoft hat das Format als Spezifikation [MS-XLS] veröffentlicht.",
+        "Excel 2007 ersetzte es durch [XLSX](formats/xlsx). Jede Excel-Version öffnet aber weiterhin `.xls`-Dateien, und einige Systeme exportieren sie noch."
+      ]
+    },
+    {
+      "h2": "Wie GladOffice XLS öffnet",
+      "paragraphs": [
+        "Die App Tabelle öffnet `.xls` über den Dokumentkonverter, eine im Browser laufende LibreOffice-Version. Ein Kasten über dem Tabellenblatt zeigt Download und Umwandlung sowie die Schaltfläche Abbrechen an. Formatierungen, verbundene Zellen und Spaltenbreiten werden übernommen. Speichern schreibt die Arbeitsmappe wieder als `.xls`.",
+        "Kann der Konverter auf der Seite nicht ausgeführt werden, öffnet ein kleineres integriertes Leseverfahren die Datei als neue `.xlsx`-Kopie mit Werten und Datumsformaten. `.xls` steht dann nicht zum Speichern zur Verfügung. Da das Verfahren die meisten XLS-Formeln nicht auslesen kann, behalten diese Zellen nur ihre Ergebnisse."
+      ]
+    },
+    {
+      "h2": "Grenzen des Formats",
+      "list": [
+        {
+          "text": "Neuere Excel-Funktionen, etwa Formeln mit dynamischen Arrays, gibt es in diesem Format nicht."
+        },
+        {
+          "text": "Der Konverter listet noch nicht auf, was beim Lesen oder Schreiben einer `.xls`-Datei nicht übernommen wurde."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Öffnet und speichert `.xls` über den Dokumentkonverter, speichert die Datei mit Datei › Speichern unter… als `.xlsx`, `.ods` oder JSON und exportiert das aktive Blatt als PDF, CSV oder TSV."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Inhalt", "Zeilen je Blatt", "Geöffnet von"],
+    "rows": [
+      {
+        "label": "XLS",
+        "cells": ["Binäre BIFF8-Datei", "65,536", "Jede Excel-Version, LibreOffice"]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "ZIP mit XML-Bestandteilen",
+          "1,048,576",
+          "Excel 2007 und neuer, die meisten Tabellenkalkulationen"
+        ]
+      },
+      {
+        "label": "XLSB",
+        "cells": ["ZIP mit binären Bestandteilen", "1,048,576", "Excel 2007 und neuer"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
+}

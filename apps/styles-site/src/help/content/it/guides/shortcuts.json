@@ -1,0 +1,53 @@
+{
+  "title": "Scelte rapide da tastiera in tutte le app di GladOffice | GladOffice",
+  "description": "Le scelte rapide da tastiera di ogni app di GladOffice per Windows, Linux e Mac e i tasti per spostarti tra la barra superiore, i pannelli e il documento.",
+  "h1": "Scelte rapide da tastiera",
+  "lead": "La pagina di ogni app riporta le scelte rapide che l'app stessa mostra nel suo elenco. Le scelte rapide di questa pagina funzionano allo stesso modo in tutte le app.",
+  "glyph": "keyboard",
+  "sections": [
+    {
+      "h2": "Usare la tastiera",
+      "list": [
+        {
+          "text": "Il primo elemento raggiungibile con Tab è **Vai all'editor** (nella pagina iniziale, **Vai al contenuto**). Compare solo quando riceve il focus. Ti permette di saltare la barra superiore e porta il focus sul pulsante **File** dell'editor aperto."
+        },
+        {
+          "text": "F6 sposta il focus da qualsiasi punto dell'editor aperto alla scheda corrispondente nella barra superiore. Dalla barra superiore, F6 riporta il focus sul pulsante **File** dell'editor. Se il browser riserva F6 a una propria funzione, premi Ctrl+F6. Usa questa scorciatoia dove Tab ha una funzione specifica: inserisce una tabulazione in una pagina dell'app Documento, passa alla cella successiva in un foglio di calcolo o applica un rientro nell'editor di codice."
+        },
+        {
+          "text": "Tab e Shift+Tab raggiungono tutti i controlli nell'ordine di lettura: la barra superiore, la riga del menu File e la barra degli strumenti o la barra multifunzione dell'editor, i pannelli, il documento e la barra di stato. Dal pulsante **File**, Shift+Tab torna alla barra superiore. I pulsanti che compaiono al passaggio del puntatore, come Duplica, Nascondi ed Elimina sulla miniatura di una diapositiva, compaiono anche quando uno di essi riceve il focus. Nella barra superiore, Canc chiude la scheda con il focus."
+        },
+        {
+          "text": "Esc chiude il menu, il pannello a comparsa o la finestra di dialogo aperta, a partire dall'elemento più interno. Il focus torna al controllo che lo ha aperto."
+        },
+        {
+          "text": "Le schede della barra multifunzione delle app [Documento](apps/doc) e [PDF](apps/pdf), le schede dell'ispettore di [SVG vettoriale](apps/svg) e quelle dei pannelli di [Musica e spartiti](apps/music) formano, in ciascun caso, un unico punto raggiungibile con Tab. Le frecce sinistra e destra spostano il focus tra le schede (i sensi si invertono nelle lingue scritte da destra a sinistra). Home e Fine portano rispettivamente alla prima e all'ultima scheda. Invio o la barra spaziatrice apre la scheda con il focus."
+        },
+        {
+          "text": "Anche le righe su cui puoi fare clic funzionano con la tastiera: per esempio, il nome di un livello in SVG vettoriale e il titolo di un segnalibro o un commento nell'app PDF. Invio o la barra spaziatrice seleziona la riga (un segnalibro porta alla pagina corrispondente). F2 rinomina o modifica l'elemento, come un doppio clic."
+        }
+      ]
+    },
+    {
+      "h2": "Scelte rapide comuni a tutte le app",
+      "list": [
+        {
+          "text": "Negli editor con un elenco di scelte rapide (Documento, Foglio di calcolo, Presentazione, PDF, Design, Sito web e app, Video, Immagine, SVG vettoriale e Musica e spartiti), il pulsante **Scelte rapide da tastiera** si trova nella barra inferiore, subito prima dei controlli dello zoom. Se c'è una scelta rapida per aprire l'elenco, la descrizione del pulsante la indica: `?` oppure Ctrl+/ (⌘/) nell'app Documento."
+        },
+        {
+          "text": "I tasti dello zoom sono gli stessi nell'app PDF e negli editor con un'area di lavoro (Presentazione, Design, Sito web e app, Video, Immagine, SVG vettoriale, Musica e spartiti): Ctrl+= ingrandisce, Ctrl+− riduce, Ctrl+0 adatta l'intera pagina o area di lavoro, Ctrl+Alt+0 adatta alla larghezza e Ctrl+Alt+1 imposta lo zoom al 100 %. Puoi cambiare lo zoom anche con Ctrl e la rotellina del mouse, oppure avvicinando o allontanando due dita sul trackpad. Su Mac, usa ⌘ al posto di Ctrl."
+        },
+        {
+          "text": "In una scheda del browser, Ctrl+N, Ctrl+W, Ctrl+T, Ctrl+Page Down e Ctrl+Page Up sono riservati al browser, quindi non compaiono negli elenchi delle app. Nel browser, in Foglio di calcolo puoi cambiare foglio con Alt+Page Down e Alt+Page Up. Nell'app desktop, Ctrl+N crea un nuovo documento, mentre Ctrl+Page Down e Ctrl+Page Up cambiano foglio."
+        },
+        {
+          "text": "Le pagine delle singole app elencate qui sotto mostrano le scelte rapide per Windows e Linux accanto a quelle per Mac, dove ⌘ sostituisce Ctrl e ⌥ sostituisce Alt."
+        },
+        {
+          "text": "Le app «Codice e testo» e «Audio» non hanno un proprio elenco di scelte rapide."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/troubleshooting"]
+}

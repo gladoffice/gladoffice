@@ -4,10 +4,10 @@
 
 **Name** (owner decision, 2026-11-14): the editor is called **SVG Vector** in the
 interface, "the SVG Vector editor" wherever an editor is named (Home, the New menu, Open
-with, the command palette, the right-click menus of SVG pictures, the CLI, MCP and skill descriptions, the Knowledge page). Other languages keep
+with, the command palette, the right-click menus of SVG pictures, the CLI, MCP and skill descriptions, the Help page). Other languages keep
 "SVG" and translate "Vector" (i18n.md, Glossary). The file format stays **SVG** wherever a
 format is meant. The URL and every internal name stay `svg`: the kind id, the new link
-`#/new/svg` (aliases `vector`, `drawing`), the Knowledge page `/apps/svg`, the package, the
+`#/new/svg` (aliases `vector`, `drawing`), the Help page `/help/apps/svg`, the package, the
 feature switch and the CLI and MCP tool names.
 
 Owner decisions, 2026-10-17 (first version), 2026-11-11 (Beta line) and 2026-11-12 (this
@@ -114,17 +114,34 @@ Alpha ships it on, with no Preview label. With it off:
   written only above 0. The metadata element uses the namespace
   `https://gladoffice.com/ns/svg/1` without a `version` attribute. Pre-Alpha files with
   no `format` and `version: 1` in the JSON or `version="1"` on the element open as schema 1.
-  A higher major refuses to open the drawing: "This drawing was made with a newer
-  GladOffice (file schema N; this version reads 1). Update GladOffice to open it."
-  A higher minor opens the drawing from its model, ignores unknown fields, and tells
-  the shell to show the newer-version notice and make the first Save a Save As.
-  At minor 0 the reader still warns about unknown fields.
+  A higher major does not read the model (the reader's `NewerFormatError`, format
+  `glad-svg`): the drawing opens from its markup alone, read-only, and the editor tells the
+  shell (`onNewerFormat`), which shows the newer-file notice and makes the first Save a Save
+  As (shell.md, A file of a newer version), so the newer model's bones and keyframes are
+  never written over (owner decision, 2026-11-30). A higher minor opens the drawing from its
+  model, ignores unknown fields, and tells the shell to show the newer-version notice and
+  make the first Save a Save As; a model of a higher minor that this version cannot read even
+  so (a later version's node type) opens from its markup in the same read-only way, never as
+  an editable plain SVG. At minor 0 the reader warns about unknown fields and ignores them:
+  the one exception to the strict rule of the formats (docs/format/README.md), since a model
+  refused there would open as its plain markup. The command line refuses a drawing of a
+  higher major (`newer_format`), and never writes one of a newer minor over itself (`svg
+apply` without `--out` is `unsupported`; acceptance: `svg apply never writes over a drawing
+of a newer version; another path gets the result`, `packages/cli/tests/svg.test.ts`).
   Acceptance (`io/svg-file.test.ts`, `mount.test.ts`, `io/svg-roundtrip-corpus.test.ts`):
   `writes format and schema first in the model JSON`,
-  `refuses a drawing from a newer major schema`,
+  `a newer major opens its drawing alone, read-only with the newer-file notice`,
+  `a newer minor whose model cannot be read opens its drawing alone, read-only`,
   `opens a newer minor and ignores its unknown fields`,
   `opens a legacy schema 1 drawing`, `a newer minor opens and asks the shell for Save As`,
+  `a newer major opens its drawing read-only and asks the shell for the newer-file notice`,
   and `has the metadata JSON that the writer produces` for each sample.
+- **Structure check:** a model whose group contains itself, directly or through its
+  descendants, is refused like any unreadable model (no walk up a layer's groups could
+  end); the drawing then opens from its markup. Acceptance: `refuses a group that contains
+itself, directly or through its descendants (review 2026-12-05)`
+  (`io/project-file.test.ts`), `a saved model whose group contains itself is refused, and
+opening it ends (review 2026-12-05)` (`io/svg-file.test.ts`).
 - **Git-friendly layout** (owner decision, 2026-11-24): the same project always saves to
   the same bytes, laid out for git's line diffs and merges (`io/svg-file.ts`,
   `io/svg-pretty.ts`, `@gladoffice/platform/json-lines`):
@@ -157,8 +174,9 @@ Alpha ships it on, with no Preview label. With it off:
   opened from the editor's copy, so its animation is kept; saving rewrites the markup."
   with the action **Open the markup instead**, which replaces the drawing by an import of
   the markup as one undoable step (Undo goes back to the model). A model that does not
-  parse or is not valid opens the markup, as any SVG, except that a newer major refuses
-  to open. A file with unresolved merge
+  parse or is not valid opens the markup, as any SVG, except that a model of a newer
+  version (a higher major, or a higher minor) opens the markup read-only (Model version,
+  above). A file with unresolved merge
   conflict markers is not well-formed XML and does not open. A design or video that
   places such a file draws its markup still (the sampler uses only a model that matches).
   Acceptance (`io/svg-file.test.ts`, `io/svg-git-merge.test.ts`): `the same project saves
@@ -203,7 +221,9 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
   - CSS (`<style>`, `style=""`, the kept stylesheet): `@keyframes`, `animation` and
     every other rule stay; `@import`, `url(…)` to anything but a fragment or an embedded
     picture, `image-set()`, `expression()`, `behavior` and `-moz-binding` go, CSS escapes
-    read first;
+    read first; a `<style>` inside a `<foreignObject>` stays in the file but is never
+    drawn on the canvas or mounted for measuring, where it would style the editor's own
+    controls (`a foreign label's stylesheet never reaches the editor's page`);
   - the import says "Scripts and event handlers were removed" when anything went.
     `<script>` at the top level stays in the file's kept head, never run in the editor
     (owner, option A, 2026-11-24). **View › Run script preview** (enabled when the drawing
@@ -260,6 +280,10 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   says `loop` for its animation; Lottie JSON has no loop field (the player chooses), nor
   do MP4, WebM and frame sequences; placed artwork's clock (Artwork in Design and Video)
   holds the last frame after one pass.
+- **Onion skin and motion paths** (Animate mode; View › Onion skin, Shift+O, and View ›
+  Motion paths): ghosts of the frames around the playhead and the path of the selected
+  bone or layers, drawn on the canvas only, never in the file or an export (svg-bones.md,
+  Onion skin and motion paths).
 - **Auto-key** writes a keyframe at the playhead for each changed animatable value. When it
   creates a track at a time after 0, it also writes a key at 0 with the value before the
   edit, so the change animates from the start (bones the same way, svg-bones.md).
@@ -830,9 +854,9 @@ their colour, at least 80 % (the first version kept 38 %).
 - `Cut out shapes share their edges and leave no gap`
 - `Ignore background by colour clears the corner colour from the trace`
 - `Cancel stops the worker within a second` (E2E)
-- `Trace image makes no network request` (E2E)
-- `the trace chunk loads only when the dialog opens and stays within its size budget`
-  (E2E and `tools/check-web-build.mjs`)
+- `Trace image turns the picture into one group per colour, as one undo step` (E2E): it
+  makes no network request, and the trace chunk loads only when the dialog opens and stays
+  within its size budget (also `tools/check-web-build.mjs`)
 - `a 4000 px picture is scaled to the quality limit and the dialog says so` (E2E)
 - `the logo's star is one polygon of ten straight sides, above the disc`
 - `a graphic's thin line takes its own ink, not a nearer third colour`
@@ -966,10 +990,20 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   opacity, transform, hidden or locked, the bone it is attached to), bones (tree, setup
   pose, length), IK constraints, and the tracks (target, property, each key's time, value
   and easing) — with the current selection and playhead in the app. Path data is cut to a
-  length limit unless the node is asked for by id.
+  length limit unless the node is asked for by id. A read of the whole document adds the
+  animation's `checks` (warnings with a `fix` op) and a next-step `hint` for a half-made
+  rig, and `svg_apply`'s result the `checks` a batch brought in
+  ([svg-bones.md](svg-bones.md), Checks for agents, 2026-12-02).
 - **Op groups** (the `guide` topics; fields are read on demand):
-  - `shapes`: add a rectangle, ellipse, line, polygon, path, text, image (data URL) or
-    group; update geometry and text; remove, duplicate, rename, hide, lock, reorder,
+  - `shapes`: add a rectangle, ellipse, line, polygon, path, text, image (data URL; in
+    the app also a picture the user attached to the message, `addImage {href:
+"attachment:<index>"}`, owner-approved 2026-11-30: a PNG, JPEG or WebP checked by its
+    bytes and decoded, embedded as its data URL, never SVG markup; resolved after the ops
+    are read under their accepted spellings, and nothing is added after a Stop while it
+    decodes; workspace-agent-host.md, Run attachments; `addImage embeds an attached
+picture as its data URL`, `addImage refuses an attachment that is not a picture`,
+    `addImage takes an attachment under any accepted spelling of the op`, `a Stop while
+an attached picture decodes adds nothing`) or group; update geometry and text; remove, duplicate, rename, hide, lock, reorder,
     group, ungroup, move into a group;
   - `style`: fill (none, solid, linear or radial gradient), stroke (paint, width, cap, join,
     dash),
@@ -1007,6 +1041,29 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   editor's dictionaries ("Edited the drawing (5 operations)", "Read the drawing"), never
   the tool name ([ai.md](ai.md)); the prompt sends saving and exporting to the workspace
   tools (`SAVE_THROUGH_WORKSPACE`).
+- **Trace and assets in the app** (2026-12-01, AI gaps item 12). Three more in-app tools,
+  each one undo step in the editor's history like an `svg_apply` batch, undone with the run:
+  - `svg_trace {image, preset?, colors?, keepOriginal?}` traces a picture with the Trace
+    image engine (`@gladoffice/trace-wasm`, its worker) and inserts the result as Trace
+    image › Trace does (`commitTrace`: one group per colour above the picture, named as the
+    dialog names it, the picture hidden unless `keepOriginal`). `image` is an image layer of
+    the drawing. `preset` is `auto` (the default: the settings Automatic picks for the
+    picture), `flat`, `illustration`, `photo` or `lineart` (the dialog's presets); `colors`
+    fixes the colour count (2-32). The answer names the new group and its shape and colour
+    counts. `image: "attachment:<index>"` is the hook for the pictures the Send carries
+    (feat/ai-attachments-design adds attachments to this agent): the surface resolves the
+    source in one function (`traceSource`), which refuses an attachment for now, with a
+    reason that says no attachment can be read here yet; that branch fills it in by placing
+    the attached picture as an image layer and tracing it the same way.
+  - `svg_asset_search {query, limit?}` and `svg_asset_insert {asset}` are the design
+    agent's tools (SVG assets below): the same search (names and tags in the reader's
+    language or English, the lexicon, the set styles' assets first), the same hits and the
+    same description, from one module of `@gladoffice/artboard`
+    (`agent/svg-asset-tools.ts`), which both agents use. Here the insert is the Assets
+    button's (`insertAsset`): one group of editable shapes, centred, at most 80 % of the
+    artboard, selected; the answer gives the group's id for `svg_apply`.
+  - None of the three is an MCP tool: the trace needs the browser's worker and the assets
+    the editor's picker data (`packages/cli/tests/catalog-parity.ts`, in-app only).
 - **Outside agents** (`packages/cli`): MCP tools
   `svg_read {file, ids?, time?}`, `svg_apply {file, ops, dry_run?, out?, force?}` and
   `svg_create {out, width, height, background?, force?}` (`out`, as every create tool
@@ -1014,7 +1071,8 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   `guide {domain: "svg", topic}`; the same as `gladoffice svg read|apply|create` and
   `gladoffice guide svg [group]`. They read and write the editor's own file format (the
   project in `<metadata>`, the artwork playable in any browser), importing plain SVG
-  files as the editor does (the CLI's DOM). `svg_read` returns `describeSvg` (path data
+  files as the editor does (the CLI's DOM). Repeated reads of an unchanged plain SVG
+  return the same layer IDs for use in `svg_apply`. `svg_read` returns `describeSvg` (path data
   in full for the `ids` asked); a rejected op names its index, reason and usage and
   leaves the file's bytes alone. `info` describes an `.svg` (size, layers, bones,
   tracks, and whether the editor's model was in it); `render` and `convert` take no
@@ -1024,6 +1082,7 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   `svg_apply adds, styles, aligns and animates shapes in one undo step`,
   `the change list names each step in the interface language, never by tool name`,
   `a rejected op names its index and usage and changes nothing`,
+  `svg_apply styles a plain SVG using a layer ID from svg_read`,
   `svg_apply rigs a two-bone leg with IK and keys it`,
   `transform of a keyed property is rejected, naming setKeys`,
   `addIk warns about the rotation keys its chain ignores`,
@@ -1035,6 +1094,10 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   `guide svg lists the op groups and a group's fields`,
   `a plain SVG from another tool is imported, edited and saved`,
   `the svg agent surface loads on first use and stays out of the editor's first chunk`,
+  `svg_trace traces an image layer into one group per colour as one undo step`,
+  `svg_trace refuses a layer that is not an image and an attachment for now`,
+  `svg_asset_search finds the same assets as the design agent`,
+  `svg_asset_insert inserts an asset as one group, undone with the run`,
   `the dock is available in an SVG tab once AI is configured` (E2E).
 
 ## Look

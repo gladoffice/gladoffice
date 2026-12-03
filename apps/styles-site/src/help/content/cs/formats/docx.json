@@ -1,0 +1,116 @@
+{
+  "title": "Soubor DOCX: co to je, otevření a převod | GladOffice",
+  "description": "DOCX je formát dokumentů Word od Office 2007. Co obsahuje, otevření a úpravy zdarma v prohlížeči a převod na PDF, ODT či EPUB.",
+  "h1": "DOCX",
+  "name": "Dokument Word (Office Open XML)",
+  "lead": "DOCX je formát souborů dokumentů Microsoft Word. Je to balíček ZIP částí XML, který většina textových procesorů umí číst a zapisovat.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.docx`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.document`"
+    },
+    {
+      "label": "Autor",
+      "value": "Microsoft, standardizováno Ecma a ISO"
+    },
+    {
+      "label": "První vydání",
+      "value": "2007, s Microsoft Office 2007"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Archiv ZIP částí XML, obrázků a dalších médií"
+    },
+    {
+      "label": "Standard",
+      "value": "ECMA-376, ISO/IEC 29500"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor DOCX",
+      "paragraphs": [
+        "DOCX nahradilo binární formát [DOC](formats/doc) jako výchozí formát Wordu v Office 2007. Text, jeho styly a nastavení stránky se ukládají jako XML, takže jiné programy mohou formát číst a zapisovat bez Wordu.",
+        "Stejný formát balíčku má varianty: [DOCM](formats/docm) obsahuje makra, [DOTX](formats/dotx) je šablona a DOTM šablona s makry. Rozlišuje je jen hlavní typ obsahu uvnitř balíčku."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, který uvádí typ každé části."
+        },
+        {
+          "text": "`word/document.xml`, hlavní text, tabulky a umístění každého obrázku."
+        },
+        {
+          "text": "`word/styles.xml`, `word/numbering.xml` a `word/settings.xml` pro styly, číslování seznamů a nastavení."
+        },
+        {
+          "text": "Záhlaví, zápatí, poznámky pod čarou a komentáře jako samostatné části."
+        },
+        {
+          "text": "`word/media/` s obrázky a `docProps/` s názvem, autorem a daty."
+        }
+      ]
+    },
+    {
+      "h2": "Jak GladOffice zachází s DOCX",
+      "paragraphs": [
+        "Aplikace Dokument čte a zapisuje DOCX v prohlížeči. Při uložení se nezměněné části zapíšou zpět tak, jak byly, a každé uložení končí opravou, která udrží soubor platný pro Office.",
+        "DOCX s heslem pro otevření se po zadání hesla dešifruje v prohlížeči a při uložení si heslo zachová. Uložení jako DOC, ODT, RTF, Markdown, prostý text či webová stránka zapíše kopii bez hesla a aplikace vás na to upozorní.",
+        "Domů › Sloučit soubory a Stránky › Vložit v aplikaci PDF přijímají i soubory DOCX, DOCM, DOC, ODT a RTF. Aplikace Dokument na pozadí připraví rozložení každého souboru a vrátí stejné stránky jako při exportu do PDF."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Otevírá, upravuje a znovu ukládá DOCX s komentáři, sledovanými změnami a rozložením stránky. Soubor › Exportovat do PDF zapíše PDF se záložkami podle nadpisů. Exportovat stránky jako obrázky a Soubor › Exportovat (HTML, EPUB) vytvářejí další kopie. Uložit jako zapisuje DOC, ODT, RTF, šablonu nebo Markdown."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Druh souboru", "Určeno pro", "Upravitelné rozvržení"],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": ["ZIP souborů XML", "Word od roku 2007", "Ano"]
+      },
+      {
+        "label": "DOC",
+        "cells": ["Binární", "Word 97 až 2003", "Ano"]
+      },
+      {
+        "label": "ODT",
+        "cells": ["ZIP souborů XML", "LibreOffice a další programy ODF", "Ano"]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Prostý text s řídicími slovy",
+          "Výměna mezi textovými procesory",
+          "Ano, méně funkcí"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Pevné stránky", "Čtení a tisk", "Ne"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Může soubor DOCX obsahovat makra?",
+      "a": "Ne. Word ukládá dokument s makry jako DOCM a makra ze souboru s příponou DOCX nespouští. GladOffice nikdy nespouští makra v žádném souboru Word a uložení DOCM jako DOCX je odstraní."
+    },
+    {
+      "q": "Proč moje DOCX vypadá na jiném počítači jinak?",
+      "a": "Nejčastěji tam není nainstalované písmo uvedené v dokumentu a nahradí ho jiné. Aplikace Dokument oznámí chybějící písma dokumentu a u běžných písem Office zobrazí náhrady se stejnou šířkou."
+    }
+  ],
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
+}

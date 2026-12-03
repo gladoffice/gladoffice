@@ -20,7 +20,8 @@ owner's existing account with its other projects and domains.
    off (both rewrite the bytes of pages, which the release's file manifest check would
    report: [RELEASE.md](RELEASE.md), The web build's manifest and provenance).
 4. Subscribe the new account to **Workers Paid** ($5 a month for each account). The $5 covers
-   all three Workers of gladoffice.com (the app, the style site, the Knowledge site), each a
+   all four Workers of gladoffice.com (the app, the style site, the Help site, the developer
+   docs), each a
    static-assets Worker of up to 100,000 files a version; requests to static assets are free.
 
 ## 2. Move gladoffice.com to the new account
@@ -56,11 +57,11 @@ The desktop release assets and the secrets below need the repository.
 
 - Create a Cloudflare API token for deploys, scoped to the new account only: Workers Scripts
   Edit, Pages Edit, Account Settings Read, and for the zone `gladoffice.com` Workers Routes
-  Edit (the three Workers attach to path routes). CI deploys with it: it goes into the
+  Edit (the four Workers attach to path routes). CI deploys with it: it goes into the
   GitHub Environment `production`, never into the repository's secrets (the next section).
 - Set the desktop secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` and
   `APT_GPG_PRIVATE_KEY` (docs/spec/desktop.md, Owner steps for updates). Back up
-  `../tmp/desktop-updates/keys/` offline first.
+  `../keep/desktop-updates/keys/` offline first.
 
 ### The `production` environment (deploy from GitHub Actions)
 
@@ -130,30 +131,31 @@ node tools/check-web-build.mjs
 Alpha has no media bucket (owner decision, 2026-11-12): without `GLADOFFICE_MUSIC_URL` the music
 library goes to `dist-tmpl/music/` on the template site.
 
-`build:site` runs `build:web`, `build:styles-site` and `build:knowledge-site`, then writes the
-sitemap index `dist/sitemap.xml` listing all three sites' sitemaps. It writes one folder per
-site:
+`build:site` runs `build:web`, `build:styles-site`, `build:help-site` and `build:docs-site`,
+then writes the sitemap index `dist/sitemap.xml` listing all four sites' sitemaps. It writes
+one folder per site:
 
-| Folder                 | Site                                                                   | Kind                                                                    |
-| ---------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `dist/`                | gladoffice.com, every path the two below leave (the app)               | static-assets Worker `gladoffice` (`wrangler.toml`)                     |
-| `dist-styles/`         | gladoffice.com/styles                                                  | static-assets Worker `gladoffice-styles` (`wrangler.styles.toml`)       |
-| `dist-knowledge/`      | gladoffice.com/knowledge, /apps, /formats, /convert, in every language | static-assets Worker `gladoffice-knowledge` (`wrangler.knowledge.toml`) |
-| `dist-tmpl/`           | tmpl0.gladoffice.com                                                   | Pages                                                                   |
-| `dist-img/`            | img0.gladoffice.com                                                    | Pages                                                                   |
-| `dist-img1/`           | img1.gladoffice.com                                                    | Pages                                                                   |
-| `dist-img2/`           | img2.gladoffice.com (new pictures since 2026-11-19)                    | Pages                                                                   |
-| `dist-font/`           | font0.gladoffice.com                                                   | Pages                                                                   |
-| `dist-font1/`          | font1.gladoffice.com (new font families since 2026-11-19)              | Pages                                                                   |
-| `dist-styles-thumb/`   | thumb0.gladoffice.com                                                  | Pages                                                                   |
-| `dist-styles-preview/` | preview0.gladoffice.com                                                | Pages                                                                   |
-| `dist-usercontent/`    | usercontent.gladoffice.com (frames that show outside content)          | Pages                                                                   |
+| Folder                 | Site                                                          | Kind                                                              |
+| ---------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `dist/`                | gladoffice.com, every path the three below leave (the app)    | static-assets Worker `gladoffice` (`wrangler.toml`)               |
+| `dist-styles/`         | gladoffice.com/styles and /&lt;lang&gt;/styles                | static-assets Worker `gladoffice-styles` (`wrangler.styles.toml`) |
+| `dist-help/`           | gladoffice.com/help and /&lt;lang&gt;/help                    | static-assets Worker `gladoffice-help` (`wrangler.help.toml`)     |
+| `dist-docs/`           | gladoffice.com/docs and /&lt;lang&gt;/docs                    | static-assets Worker `gladoffice-docs` (`wrangler.docs.toml`)     |
+| `dist-tmpl/`           | tmpl0.gladoffice.com                                          | Pages                                                             |
+| `dist-img/`            | img0.gladoffice.com                                           | Pages                                                             |
+| `dist-img1/`           | img1.gladoffice.com                                           | Pages                                                             |
+| `dist-img2/`           | img2.gladoffice.com (new pictures since 2026-11-19)           | Pages                                                             |
+| `dist-font/`           | font0.gladoffice.com                                          | Pages                                                             |
+| `dist-font1/`          | font1.gladoffice.com (new font families since 2026-11-19)     | Pages                                                             |
+| `dist-styles-thumb/`   | thumb0.gladoffice.com                                         | Pages                                                             |
+| `dist-styles-preview/` | preview0.gladoffice.com                                       | Pages                                                             |
+| `dist-usercontent/`    | usercontent.gladoffice.com (frames that show outside content) | Pages                                                             |
 
 `check-web-build` must pass. It warns at 90 % of a site's file limit (open the next site
 then) and fails a Pages folder over 20,000 files, and each Worker's
 folder over 99,000 on its own (a Worker version holds at most 100,000 files; on 2026-11-13
-`dist/` held 72,408, `dist-styles/` 48,766 and `dist-knowledge/` 6,220, too many for one
-Worker together). It also fails a file in one Worker's folder at an address another Worker's
+`dist/` held 72,408 and `dist-styles/` 48,766, too many for one Worker together; on
+2026-12-01 `dist-help/` held 6,498 and `dist-docs/` 38). It also fails a file in one Worker's folder at an address another Worker's
 route answers.
 
 ## 6. The asset sites (Pages, free)
@@ -205,14 +207,14 @@ $0.36 a million (Class B), and storage beyond 10 GB $0.015 a GB-month; add a **C
 Everything** cache rule on the bucket's custom domain so most reads come from Cloudflare's
 cache, never from the bucket (docs/spec/architecture.md, Build and hosting, Large media).
 
-## 8. gladoffice.com (three static-assets Workers)
+## 8. gladoffice.com (four static-assets Workers)
 
-The domain is served by three Workers with static assets only (no Worker script), each on
+The domain is served by four Workers with static assets only (no Worker script), each on
 path routes of `gladoffice.com`. Cloudflare picks the most specific route, so the app's
-`gladoffice.com/*` takes only what the style and Knowledge routes leave, and the app keeps its
-converter files under `/convert/` by routes more specific than the Knowledge site's
-`/convert/*`. The routes are in the wrangler files at the repository root; you do not add them
-by hand.
+`gladoffice.com/*` takes only what the style, Help and docs routes leave (`/styles`, `/help`,
+`/docs`, each in English and with a language code first, `/de/help/…`), its converter files
+under `/convert/` among them. The routes are in the wrangler files at the repository root; you
+do not add them by hand.
 
 1. In the gladoffice.com zone, add the DNS record a route needs: `AAAA`, name `@`
    (gladoffice.com), content `100::`, **Proxied**. No server stands behind it; the Workers
@@ -221,24 +223,30 @@ by hand.
 2. From the repository root, with the API token from step 4 in `CLOUDFLARE_API_TOKEN`, run
    `bun run deploy`. It first runs the release gate (`node tools/ci/release-gate.mjs`,
    [RELEASE.md](RELEASE.md)), which stops the deploy unless a recorded green release suite
-   covers the commit, then `tools/check-deploy.mjs` on all three folders, which
+   covers the commit, then `tools/check-deploy.mjs` on all four folders, which
    refuses a `dist/` without its build record, a sparse build or one that fails
-   `check-web-build`; a `dist-styles/` or `dist-knowledge/` that is missing or built for
-   local review (`--local-assets`), and a `dist-styles/` that still holds its thumbnails or
-   previews; and any folder over 99,000 files or with a file at another Worker's address.
-   Then it deploys `wrangler.styles.toml`, `wrangler.knowledge.toml` and `wrangler.toml`, in
-   that order. To deploy one Worker after a change to only its site, run
-   `bun run deploy:styles`, `bun run deploy:knowledge` or `bun run deploy:app`; each checks
-   its own folder first (`deploy:app` after the release gate).
+   `check-web-build`; a `dist-styles/`, `dist-help/` or `dist-docs/` that is missing, a
+   `dist-styles/` or `dist-help/` built for local review (`--local-assets`), and a
+   `dist-styles/` that still holds its thumbnails or previews; and any folder over 99,000
+   files or with a file at another Worker's address. Then it deploys `wrangler.styles.toml`,
+   `wrangler.help.toml`, `wrangler.docs.toml` and `wrangler.toml`, in that order. To deploy
+   one Worker after a change to only its site, run `bun run deploy:styles`,
+   `bun run deploy:help`, `bun run deploy:docs` or `bun run deploy:app`; each checks its own
+   folder first (`deploy:app` after the release gate).
 3. wrangler prints a warning for each route: "The following routes will attempt to serve
    Assets on a configured path". That is expected: a route keeps its path, and each folder
-   holds its files at those paths (`dist-styles/styles/…`, `dist-knowledge/de/apps/…`).
-4. In the dashboard, under Workers & Pages, check that each of the three Workers lists its
-   routes (`gladoffice`: `gladoffice.com/*` and four `/convert/…` routes;
-   `gladoffice-styles`: three; `gladoffice-knowledge`: 149).
-5. `www.gladoffice.com`, if you want it: a proxied DNS record for `www` and a Redirect Rule
+   holds its files at those paths (`dist-styles/de/styles/…`, `dist-help/de/help/apps/…`).
+4. In the dashboard, under Workers & Pages, check that each of the four Workers lists its
+   routes (`gladoffice`: `gladoffice.com/*`; `gladoffice-styles`, `gladoffice-help` and
+   `gladoffice-docs`: 43 each, the section's sitemaps and the section in English and under
+   each of the 20 other language codes).
+5. When the earlier Knowledge Worker (`gladoffice-knowledge`, at `/knowledge`, `/apps`,
+   `/formats`, `/conversions` and their language paths) was ever deployed, delete it and its
+   routes (Workers & Pages › gladoffice-knowledge › Settings › Delete), so those paths fall
+   back to the app (owner decision, 2026-12-01: the section is Help, at /help).
+6. `www.gladoffice.com`, if you want it: a proxied DNS record for `www` and a Redirect Rule
    to the bare domain.
-6. Check what was deployed against the release's manifest: `node tools/release-manifest.mjs
+7. Check what was deployed against the release's manifest: `node tools/release-manifest.mjs
 --check https://gladoffice.com/ --manifest gladoffice-web-manifest.txt`, and each asset
    site by its own address (RELEASE.md, step 8).
 
@@ -250,14 +258,15 @@ by hand.
 
 ## 10. After launch
 
-- Open https://gladoffice.com/, a new document in each editor, /styles, /styles/zh/,
-  /knowledge, /apps/pdf, /de/formats/docx and /convert/docx-to-pdf. Each page should load with
-  no console errors and make no requests to third parties. A missing page under /styles/
-  shows the style site's 404 page; one elsewhere the app's.
+- Open https://gladoffice.com/, a new document in each editor, /styles, /zh/styles/, /help,
+  /help/apps/pdf, /de/help/formats/docx, /help/conversions/docx-to-pdf, /docs and /docs/cli.
+  Each page should load with no console errors and make no requests to third parties. A
+  missing page under /styles/ shows the style site's 404 page, under /help the Help site's,
+  under /docs the docs'; one elsewhere the app's.
 - Open a `.doc` online, so that the converter chunks load. Run
   `curl -I https://gladoffice.com/<a converter chunk>` and check the headers: they must be the
   app's (`Cross-Origin-Embedder-Policy: require-corp`), which shows that the `/convert/…`
-  routes reached the app's Worker and not the Knowledge site's.
+  routes reached the app's Worker.
 - Check the style thumbnails on the real template site.
 - In each Worker's metrics, invocations should stay near zero, because static assets are
   free and unlimited, on path routes too. If the billing page shows invocations charged for

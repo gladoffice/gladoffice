@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { applyPdfOps } from '@/headless/apply';
+import { createBlankDocument } from '@/engine/pdfium/create';
+import { encryptDocument, PERMISSION } from '@/engine/pdfium/security';
 import { PdfDocument } from '@/engine/pdfium/document';
 import {
   addBackground,
@@ -21,6 +24,68 @@ describe('decorations', () => {
     setFallbackFontSource({
       bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),
     });
+  });
+
+  it.each([{ op: 'pdf_pages_add_numbers' }, { op: 'pdf_pages_add_watermark', text: 'COPY' }])(
+    '$op requires modification permission or the owner password',
+    async (op) => {
+      const protectedPdf = async (permissions: number) => {
+        const doc = await PdfDocument.open(await makeFixture('text'));
+        encryptDocument(doc, { userPassword: 'view', ownerPassword: 'owner', permissions });
+        const bytes = doc.save();
+        doc.dispose();
+        return bytes;
+      };
+      const apply = (bytes: Uint8Array, password: string) =>
+        applyPdfOps(bytes, [op], { password, readFile: readFileSync });
+      const restricted = await protectedPdf(0);
+      expect(await apply(restricted, 'view')).toMatchObject({
+        ok: false,
+        failure: { error: expect.stringMatching(/owner password/i) },
+      });
+      expect((await apply(restricted, 'owner')).ok).toBe(true);
+      expect((await apply(await protectedPdf(PERMISSION.MODIFY), 'view')).ok).toBe(true);
+    },
+  );
+
+  it('limits implicit and explicit page selections across decoration operations', async () => {
+    const bytes = await createBlankDocument(1001);
+    const numbers = { op: 'pdf_pages_add_numbers' };
+    const watermark = { op: 'pdf_pages_add_watermark', text: 'OK' };
+    for (const [index, ops] of [
+      [0, [watermark]],
+      [
+        1,
+        [
+          { ...numbers, pages: [1001] },
+          { ...watermark, pages: Array.from({ length: 1000 }, (_, i) => i + 1) },
+        ],
+      ],
+    ] as const) {
+      const result = await applyPdfOps(bytes, ops, { readFile: readFileSync });
+      expect(result.ok ? 'accepted' : result.failure).toMatchObject({
+        index,
+        error: expect.stringContaining('1000'),
+      });
+    }
+  });
+
+  it.each(['A\0B', 'A\nB', 'A\u007fB', 'A\u0085B'])(
+    'refuses watermark control characters in %j',
+    async (text) => {
+      expect(
+        await applyPdfOps(await makeFixture('text'), [{ op: 'pdf_pages_add_watermark', text }], {
+          readFile: readFileSync,
+        }),
+      ).toMatchObject({ ok: false, failure: { error: expect.stringMatching(/text/) } });
+    },
+  );
+
+  it('refuses page numbers whose ink crosses the visible edge of a selected page', async () => {
+    const ops = [{ op: 'pdf_pages_add_numbers', marginPt: 592, fontSizePt: 20 }];
+    expect(
+      await applyPdfOps(await makeFixture('two-pages'), ops, { readFile: readFileSync }),
+    ).toMatchObject({ ok: false, failure: { error: expect.stringMatching(/page 2/i) } });
   });
 
   it('expands macros', () => {
@@ -58,6 +123,7 @@ describe('decorations', () => {
       style,
       pages: [1],
     });
+    expect(doc.loadedPageIndices()).toEqual([]);
     // Cyrillic is outside base-14, so this went through the bundled Noto Sans.
     expect(extractPageText(doc, 1)).toContain('Страница 5');
     expect(extractPageText(doc, 0)).not.toContain('Страница');
@@ -67,6 +133,7 @@ describe('decorations', () => {
   it('adds a rotated, translucent text watermark on every page', async () => {
     const doc = await PdfDocument.open(await makeFixture('text'));
     const before = doc.m.FPDFPage_CountObjects(doc.page(0));
+    doc.releasePage(0);
     await addWatermark(doc, {
       kind: 'text',
       text: 'DRAFT',
@@ -76,6 +143,7 @@ describe('decorations', () => {
       position: 'center',
       pages: [0],
     });
+    expect(doc.loadedPageIndices()).toEqual([]);
     expect(doc.m.FPDFPage_CountObjects(doc.page(0))).toBe(before + 1);
     expect(extractPageText(doc, 0)).toContain('DRAFT');
     const bmp = renderPage(doc, 0, { scale: 0.5 });

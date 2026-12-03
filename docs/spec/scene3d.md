@@ -315,7 +315,13 @@ background, ambient, ambientColor, activeCamera }`. The optional `minor` is writ
   `model` node, a glTF light or camera a `light` or `camera` node. Ids missing in the
   file are minted.
 - Scene extras with `version: 1` and no `format` read as schema 1. A higher major opens
-  the GLB or glTF as plain geometry with its standard glTF lights, cameras and animations.
+  the GLB or glTF as plain geometry with its standard glTF lights, cameras and animations,
+  **read-only** (owner decision, 2026-11-30): `open` calls `onNewer` with the newer-file
+  error's data (`format: "glad-scene3d"`, `fileSchema`, `appSchema`), and the editor tells
+  the shell (`onSaveAsFirst`, `onNewerFormat`), which shows the newer-file notice and makes
+  the first Save a Save As (shell.md, A file of a newer version). The scene is never saved
+  over with its newer extras stripped. The command line refuses such a scene
+  (`newer_format`); a 3D element's clip in a design draws its plain geometry.
   A higher minor of schema 1 skips unknown fields, shows the shell's newer-version
   notice and makes the first Save a Save As.
 - Outside files are never fetched ([viewers.md](viewers.md), 3D model).
@@ -394,7 +400,9 @@ Acceptance (`packages/scene3d-core/tests/doc*.test.ts`):
 - `a saved primitive is plain geometry to a reader that ignores extras`
 - `writes schema 1 scene extras`
 - `opens legacy scene extras with their settings and editable nodes`
-- `opens a newer major as the file's own geometry`
+- `opens a newer major as the file's own geometry` (and reports it through `onNewer`)
+- `a newer major scene opens read-only and asks the shell for the newer-file notice`
+  (`apps/scene3d/tests/save.test.ts`)
 - `reports a newer minor and opens its known scene settings`
 - `a newer minor scene asks the shell for Save As` (`apps/scene3d/tests/save.test.ts`)
 - `a GLB without extras opens as model nodes, lights and cameras`
@@ -815,7 +823,9 @@ Google Drive folders. Unclear, so out until the owner decides otherwise.
     (`thumbs/<id>.webp`). A pack: `id`, `name`, `source`, `url`, `licence: "CC0-1.0"`,
     `licenceFile` (`licences/<pack>.txt`, the pack's own licence text as downloaded),
     `downloaded` (date). Ids are `<source>-<pack short name>-<model name in kebab case>`
-    and never change, so translated names can be keyed by them.
+    and never change, so translated names can be keyed by them. The Poly Haven importer
+    corrects source spellings in English tags, keeping compounds such as "old-fashioned"
+    and "fruit bowl" as single tags.
   - Categories, in display order: `furniture`, `office`, `electronics`, `kitchen`,
     `food`, `buildings`, `street`, `nature`, `vehicles`, `space`, `people`, `animals`,
     `props`, `shapes`.
@@ -851,6 +861,16 @@ Google Drive folders. Unclear, so out until the owner decides otherwise.
     and tags (the same rules: start of a word, any case, Latin accents dropped; a script
     without spaces matches anywhere), so a French user finds the armchair by "fauteuil"
     and by "armchair".
+  - **Names first** (libraries.md, 10, Search order; owner decision, 2026-12-02): the
+    models the query names come first, by the shared name tiers over the localised and the
+    English name (the name is the query, starts with it at a word boundary, or holds every query word as a whole word), then the rest in the ranking above. Only the order changes; `search` does it, so
+    the browser, the agents' `scene_library_search` and the CLI's `model3d_library_search`
+    list them so, before their limit. The in-app agent searches the names of the editor's
+    language at the time (`ownLibrary`), as the browser does. The scene list keeps its
+    order. Acceptance (`packages/model-library/tests/search.test.ts`): `the model the query
+names comes first`, `names first changes only the order of the models`, `an agent's query
+in a language searches that language's names`; `searches the names of the editor's
+language now` (`apps/scene3d/tests/agent.test.ts`).
   - **Any language** (libraries.md, 9, Search in any language): a word of any lexicon
     language finds models too. `search(catalogue, { query, positions })` takes the query's
     positions; a model the words above do not find is found when each position matches
@@ -981,7 +1001,8 @@ URL and an existing pack in SOURCES.md`, `search finds models by name, tag and c
 (`apps/scene3d/tests/library.test.ts`) `a library model is added on the ground as one
 undo step`, `the library browser stays out of the editor's first open`;
 (`packages/model-library/tests/search.test.ts`) `an agent search answers id, name,
-category, size and triangles, best first, within the limit`; (`packages/model-library/tests/`)
+category, size and triangles, best first, within the limit`,
+`corrected English tags find the corresponding Poly Haven models`; (`packages/model-library/tests/`)
 `a localised catalogue falls back to English where a name is missing`, `search finds a
 model by its localised name and by its English name`, `the translation files hold only
 catalogue ids and tags`, `a stale translation is exported again`, `every catalogue id and

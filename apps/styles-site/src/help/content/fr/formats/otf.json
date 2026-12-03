@@ -1,0 +1,78 @@
+{
+  "title": "Fichier OTF : comprendre et voir une police OpenType | GladOffice",
+  "description": "OTF est le format OpenType d’Adobe et Microsoft, souvent à contours PostScript CFF. Prévisualisez les polices OTF gratuitement et convertissez-les en WOFF2.",
+  "h1": "OTF",
+  "name": "Police OpenType",
+  "lead": "Un OTF est une police OpenType, le plus souvent à contours CFF de type PostScript. Il s’installe sur tous les systèmes courants et convient à l’impression et au design.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.otf`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`font/otf`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Microsoft et Adobe"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Une police sfnt aux contours généralement dans une table `CFF ` ou `CFF2` (courbes cubiques)"
+    },
+    {
+      "label": "Norme",
+      "value": "ISO/IEC 14496-22 (Open Font Format)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier OTF ?",
+      "paragraphs": [
+        "OpenType étend TrueType. Il garde la même structure de tables et ajoute contours PostScript et tables de typographie avancée : ligatures, petites capitales, chiffres elzéviriens, lettres alternatives et prise en charge d’écritures complexes.",
+        "L’extension `.otf` indique généralement des contours CFF, faits de courbes cubiques comme les polices PostScript. Un fichier commençant par la marque `OTTO` a des contours CFF ; une police OpenType à contours TrueType se termine souvent plutôt par `.ttf`."
+      ]
+    },
+    {
+      "h2": "Où OTF est utilisé",
+      "paragraphs": [
+        "Les fonderies et logiciels de design fournissent souvent les polices en OTF, et de nombreuses familles open source proposent OTF et TTF. Les navigateurs chargent OTF, mais pour un site, WOFF2 compressé convient mieux : voir [OTF en WOFF2](convert/otf-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Affiche noms, licence, glyphes et axes variables de la police, et l’enregistre en WOFF2 ou de nouveau en OTF. Ne convertit pas les contours CFF en TrueType."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Courbes des contours", "Compressé", "Usage"],
+    "rows": [
+      {
+        "label": "OTF (CFF)",
+        "cells": ["Cubiques", "Non", "Installation sur ordinateur, impression et design"]
+      },
+      {
+        "label": "TTF",
+        "cells": ["Quadratiques", "Non", "Installation sur ordinateur"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Les deux", "Oui, Brotli", "Sites web"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Comment voir les fonctions OpenType d’une police ?",
+      "a": "L’application Police ne liste pas les fonctions OpenType comme les ligatures ou petites capitales. Elle affiche noms, licence, nombre de glyphes, écritures, axes variables et chaque caractère associé."
+    },
+    {
+      "q": "OTF est-il meilleur que TTF ?",
+      "a": "Aucun n’est meilleur pour tous les usages. Les deux contiennent les mêmes types de données ; ils diffèrent par le tracé des contours. Utilisez le fichier fourni par le créateur de la police, et WOFF2 sur le web."
+    }
+  ],
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
+}

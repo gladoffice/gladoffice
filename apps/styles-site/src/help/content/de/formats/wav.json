@@ -1,0 +1,101 @@
+{
+  "title": "WAV-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
+  "description": "WAV enthält unkomprimiertes Audio zum Aufnehmen und Bearbeiten. Bearbeiten Sie WAV gratis im Browser und wandeln Sie es in MP3, FLAC, M4A oder OGG um.",
+  "h1": "WAV",
+  "name": "Waveform Audio File Format",
+  "lead": "WAV ist die einfache unkomprimierte Audiodatei. Jedes Sample wird unverändert gespeichert, sodass nichts verloren geht und die Dateien groß sind.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.wav`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`audio/wav`, auch `audio/x-wav` und `audio/wave`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Microsoft und IBM"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Ein RIFF-Container, meist mit unkomprimierten PCM-Samples"
+    },
+    {
+      "label": "Größe",
+      "value": "Etwa 10 MB pro Minute Stereo in CD-Qualität"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine WAV-Datei ist",
+      "paragraphs": [
+        "Eine WAV speichert Ton als lange Zahlenliste, eine Zahl pro Sample und Kanal. CD-Qualität bedeutet 44.100 Samples pro Sekunde auf zwei Kanälen mit je 16 Bit. Studioaufnahmen verwenden oft 24 Bit und 48 kHz oder mehr.",
+        "Da nichts komprimiert wird, kann jedes Programm sie lesen, und Bearbeitung verliert nichts. Deshalb verwenden Aufnahmegeräte und Editoren WAV; vor dem Teilen wird WAV in MP3 oder FLAC umgewandelt."
+      ]
+    },
+    {
+      "h2": "Was enthalten ist",
+      "list": [
+        {
+          "text": "Ein `RIFF`-Header, dann ein `fmt `-Chunk mit Codierung, Kanälen, Abtastrate und Bits pro Sample."
+        },
+        {
+          "text": "Ein `data`-Chunk mit kanalweise verschachtelten Samples."
+        },
+        {
+          "text": "Manchmal weitere Chunks wie `LIST` mit Titel und Interpret oder Positionsmarken."
+        },
+        {
+          "text": "Größen sind 32-Bit-Zahlen, daher endet eine Standard-WAV bei 4 GB."
+        }
+      ]
+    },
+    {
+      "h2": "Welche WAV-Dateien GladOffice liest und schreibt",
+      "paragraphs": [
+        "Die App Audio liest WAV selbst: ganzzahliges PCM mit 8, 16, 24 und 32 Bit, Gleitkomma mit 32 und 64 Bit sowie den erweiterbaren Header. Andere Codierungen wie ADPCM oder µ-law gehen an den Browserdecoder, der sie je nach Unterstützung öffnen kann oder nicht.",
+        "Geschrieben wird PCM mit 16 oder 24 Bit, allen Kanälen und der ursprünglichen Abtastrate. WAV mit 24 Bit, 32 Bit oder Gleitkommawerten wird mit 24 Bit gespeichert, WAV mit 8 oder 16 Bit mit 16 Bit. Marken bleiben als Cue-Punkte mit Text und Bereichslänge erhalten; beim Öffnen erscheinen vorhandene Cue-Punkte als Marken. Weitere `LIST`-Daten wie der Titel werden nicht geschrieben."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Öffnet und speichert WAV; neue Aufnahmen oder Dateien, deren Ausgangsformat nicht geschrieben werden kann, werden in diesem Format gespeichert."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Komprimierung",
+      "Größe einer Stereo-Minute in CD-Qualität",
+      "Geeignet für"
+    ],
+    "rows": [
+      {
+        "label": "WAV",
+        "cells": ["Keine", "Etwa 10 MB", "Aufnehmen und Bearbeiten"]
+      },
+      {
+        "label": "FLAC",
+        "cells": [
+          "Verlustfrei",
+          "Oft etwa halbe WAV-Größe, abhängig vom Ton",
+          "Eine exakte Kopie bewahren"
+        ]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Verlustbehaftet", "Etwa 1,4 MB bei 192 kbit/s", "Teilen und überall abspielen"]
+      }
+    ]
+  },
+  "related": ["formats/flac", "formats/mp3", "formats/ogg"],
+  "faq": [
+    {
+      "q": "Soll ich WAV mit 16 oder 24 Bit wählen?",
+      "a": "16 Bit entsprechen CD-Qualität und spielen überall. Wählen Sie 24 Bit für Aufnahmen, die Sie weiterverarbeiten, oder wenn die Quelle 24 Bit hatte. Speichern unter… bietet **WAV-Audio, 16 Bit** und **WAV-Audio, 24 Bit**."
+    }
+  ]
+}

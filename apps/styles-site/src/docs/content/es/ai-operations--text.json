@@ -1,0 +1,7 @@
+{
+  "4a605fe8926a847e": "Intervalos de líneas, texto exacto y diferencias en formato unificado.",
+  "07e5faea85ea5c6c": "Sustituye por texto las líneas del intervalo from..to, incluidos ambos extremos.",
+  "4d5cf4211e5bae1d": "Inserta líneas antes de una línea determinada.",
+  "cf2d2d2078e0c553": "Reemplaza el texto exacto. Sin all, debe aparecer una sola vez.",
+  "0ef3ef062b4148c8": "Aplica un parche en formato de diferencias unificado (diff). Cada bloque del parche debe corresponder al texto actual."
+}

@@ -7,13 +7,6 @@
   import type { DocumentController } from '../renderer/document-controller.svelte'
   import { hfLayoutResolved, hfWithPhantom } from '../renderer/hf-phantom'
   import { resolveHf } from '../renderer/hf-sections'
-  import {
-    addPictureBullet,
-    currentListValue,
-    editListLevel,
-    hasPreviousList,
-    setNumberingValue,
-  } from '../renderer/numbering-actions'
   import { setFieldInstr } from '@gladoffice/docs-core/editor/field-codes'
   import { syncLineNumbers } from '@gladoffice/docs-core/editor/line-numbers'
   import { clearMarginAnnotations } from '@gladoffice/docs-core/editor/margin-annotations'
@@ -26,7 +19,6 @@
   } from '@gladoffice/docs-core/editor/pagination-gaps'
   import { customLevelFromNumberingLevel } from '@gladoffice/docx-engine'
   import type { ZoomFitMode } from '../renderer/wheel-zoom'
-  import ContextMenu from './ContextMenu.svelte'
   import type { MarkdownInsertRequest } from '../renderer/markdown-tools'
   import { docsDialogs } from './docs-dialogs'
   import { documentProperties } from '../renderer/document-properties.svelte'
@@ -57,6 +49,23 @@
     currentMarkdownRequest: (request: MarkdownInsertRequest) => boolean
   } = $props()
   // Dialogs load when they first open (editors.md, Docs, First open).
+  const ContextMenu = $derived(docsDialogs.contextMenu.component)
+  // A right-click whose menu is still loading is dropped by the next pointer or key press, so
+  // a late menu never pops up after the user moved on; a newer right-click replaces it.
+  $effect(() => {
+    const pending = vm.ctxMenu
+    if (!pending || ContextMenu) return
+    const page = vm.editor.view.dom.ownerDocument
+    const drop = () => {
+      if (vm.ctxMenu?.seq === pending.seq) vm.setCtxMenu(null)
+    }
+    page.addEventListener('pointerdown', drop, true)
+    page.addEventListener('keydown', drop, true)
+    return () => {
+      page.removeEventListener('pointerdown', drop, true)
+      page.removeEventListener('keydown', drop, true)
+    }
+  })
   const Shortcuts = $derived(docsDialogs.shortcuts.component)
   const InsertDialog = $derived(docsDialogs.insert.component)
   const FieldDialog = $derived(docsDialogs.field.component)
@@ -72,6 +81,8 @@
   const DefineMultilevelDialog = $derived(docsDialogs.defineMultilevel.component)
   const SetNumberingValueDialog = $derived(docsDialogs.setNumberingValue.component)
   const AdjustListIndentsDialog = $derived(docsDialogs.adjustListIndents.component)
+  // the list dialogs' numbering actions load with them (numbering-dialog-actions.ts)
+  const listActions = $derived(docsDialogs.listActions.component)
   const PromptModal = $derived(docsDialogs.prompt.component)
   const PagePreview = $derived(docsDialogs.pagePreview.component)
   const Print = $derived(docsDialogs.print.component)
@@ -146,7 +157,7 @@
         documentKey={vm.doc?.parsed}
         onClose={() => (editing ? vm.setEqEditTarget(null) : vm.setShowEquationModal(false))}
         {lang}
-      />{/if}{/key}{/if}{#if vm.doc && vm.ctxMenu}<ContextMenu
+      />{/if}{/key}{/if}{#if vm.doc && vm.ctxMenu && need(docsDialogs.contextMenu) && ContextMenu}<ContextMenu
     {aiAvailable}
     documentKey={vm.doc?.parsed}
     canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
@@ -233,13 +244,13 @@
         onClose={() => vm.setTableDialog(null)}
         {lang}
         {kind}
-      />{/if}{/key}{/if}{#if vm.doc && vm.listDialog === 'bullet'}{#if need(docsDialogs.defineBullet) && DefineBulletDialog}<DefineBulletDialog
+      />{/if}{/key}{/if}{#if vm.doc && vm.listDialog === 'bullet'}{#if need(docsDialogs.defineBullet) && DefineBulletDialog && need(docsDialogs.listActions) && listActions}<DefineBulletDialog
       editor={editorIdentity}
       canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable && !vm.formatState.sub}
       ilvl={vm.listTarget?.ilvl ?? 0}
       onApply={(levels, picture) => {
         if (picture) {
-          const id = addPictureBullet(vm.numberingCtxRef.current, picture)
+          const id = listActions.addPictureBullet(vm.numberingCtxRef.current, picture)
           const at = vm.listTarget?.ilvl ?? 0
           levels = levels.map((l, i) => (i === at ? { ...l, picBulletId: id } : l))
         }
@@ -261,28 +272,32 @@
       onApply={(levels) => vm.applyDefinedList(levels, 'multi')}
       onClose={() => vm.setListDialog(null)}
       {lang}
-    />{/if}{/if}{#if vm.doc && vm.listDialog === 'value' && vm.listTarget}{#if need(docsDialogs.setNumberingValue) && SetNumberingValueDialog}<SetNumberingValueDialog
+    />{/if}{/if}{#if vm.doc && vm.listDialog === 'value' && vm.listTarget}{#if need(docsDialogs.setNumberingValue) && SetNumberingValueDialog && need(docsDialogs.listActions) && listActions}<SetNumberingValueDialog
       editor={editorIdentity}
       canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable && !vm.formatState.sub}
       numFmt={vm.listTarget.level?.numFmt ?? 'decimal'}
       lvlText={vm.listTarget.level?.lvlText ?? '%1.'}
-      currentValue={currentListValue(vm.editor, vm.listTarget.numId, vm.listTarget.ilvl)}
-      canContinue={hasPreviousList(vm.editor, vm.listTarget.numId)}
+      currentValue={listActions.currentListValue(
+        vm.editor,
+        vm.listTarget.numId,
+        vm.listTarget.ilvl,
+      )}
+      canContinue={listActions.hasPreviousList(vm.editor, vm.listTarget.numId)}
       onApply={(mode, value) => {
-        setNumberingValue(vm.numberingCtxRef.current, { mode, value })
+        listActions.setNumberingValue(vm.numberingCtxRef.current, { mode, value })
         vm.setListDialog(null)
         vm.editor?.commands.focus()
       }}
       onClose={() => vm.setListDialog(null)}
       {lang}
-    />{/if}{/if}{#if vm.doc && vm.listDialog === 'indents' && vm.listTarget}{#if need(docsDialogs.adjustListIndents) && AdjustListIndentsDialog}<AdjustListIndentsDialog
+    />{/if}{/if}{#if vm.doc && vm.listDialog === 'indents' && vm.listTarget}{#if need(docsDialogs.adjustListIndents) && AdjustListIndentsDialog && need(docsDialogs.listActions) && listActions}<AdjustListIndentsDialog
       editor={editorIdentity}
       canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable && !vm.formatState.sub}
       level={vm.listTarget.level
         ? customLevelFromNumberingLevel(vm.listTarget.level)
         : { numFmt: 'decimal', lvlText: '%1.', indentLeft: 720, hanging: 360 }}
       onApply={(patch) => {
-        editListLevel(vm.numberingCtxRef.current, patch)
+        listActions.editListLevel(vm.numberingCtxRef.current, patch)
         vm.setListDialog(null)
         vm.editor?.commands.focus()
       }}

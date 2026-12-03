@@ -1,0 +1,68 @@
+{
+  "title": "Berkas LOG: pengertian dan cara mencari isinya | GladOffice",
+  "description": ".log adalah catatan teks aktivitas program, satu peristiwa per baris. Buka di browser, cari dengan ekspresi reguler, dan salin bagian yang diperlukan.",
+  "h1": "LOG",
+  "name": "Berkas log",
+  "lead": "Log adalah teks biasa yang ditulis program saat berjalan: satu baris per peristiwa, biasanya dengan waktu, level seperti INFO atau ERROR, dan pesan.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.log`"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks biasa, satu peristiwa per baris"
+    },
+    {
+      "label": "Standar",
+      "value": "Tidak ada; setiap program memilih tata letaknya sendiri"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas log",
+      "paragraphs": [
+        "Server, penginstal, game, dan layanan latar belakang menulis log agar masalah dapat ditelusuri nanti. Program terus menambahkan baris di akhir, sehingga log dapat menjadi besar. Tim dukungan sering meminta log saat Anda melaporkan masalah.",
+        "Log dapat memuat nama pengguna, jalur berkas, alamat, atau data pribadi lain. Baca log sebelum membagikannya dan hapus hal yang harus tetap pribadi."
+      ]
+    },
+    {
+      "h2": "Cara Kode & Teks menangani log",
+      "list": [
+        {
+          "text": "Membuka sebagai teks biasa dengan nomor baris. Pencarian dengan ekspresi reguler, kecocokan huruf besar-kecil, dan kata utuh membantu menemukan setiap baris `ERROR`."
+        },
+        {
+          "text": "Buka baris melompat ke nomor baris yang disebut pesan kesalahan. Bungkus baris menampilkan baris panjang secara utuh."
+        },
+        {
+          "text": "Log dengan bidang dipisahkan koma atau tab tetap berupa teks: tampilan tabel hanya tersedia untuk `.csv` dan `.tsv`."
+        },
+        {
+          "text": "Cari dan Ganti memungkinkan penggantian nama atau alamat sebelum log dibagikan; Simpan Sebagai menulis salinan dengan nama baru."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpan sebagai teks biasa, dengan pencarian, ekspresi reguler, serta Buka baris."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bagaimana menemukan semua kesalahan dalam log?",
+      "a": "Buka Cari, ketik `ERROR`, lalu aktifkan Cocokkan huruf besar-kecil jika level log ditulis dengan huruf kapital. Dengan Ekspresi reguler aktif, pola seperti `ERROR|WARN` menemukan keduanya."
+    },
+    {
+      "q": "Apakah log diperbarui saat program menulisnya?",
+      "a": "Tidak. Kode & Teks menampilkan berkas sesuai saat dibuka. Buka ulang untuk melihat baris baru."
+    },
+    {
+      "q": "Bisakah saya membuka log sebagai tabel?",
+      "a": "Jika bidangnya dipisahkan koma atau tab, simpan salinan sebagai `.csv` atau `.tsv`, lalu buka di [aplikasi Spreadsheet](apps/sheet), atau Kode & Teks yang menampilkan pratinjau tabel."
+    }
+  ],
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
+}

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-# Release suite (sites) (docs/testing/ci.md; docs/RELEASE.md): the style site and the
-# Knowledge site alone, their builds, their E2E on three browsers and Lighthouse on their
-# pages (release-suite.yml, level sites). Started by hand after site-only changes (Knowledge
+# Release suite (sites) (docs/testing/ci.md; docs/RELEASE.md): the style site, the Help site
+# and the developer docs alone, their builds, their E2E on three browsers and Lighthouse on
+# their pages (release-suite.yml, level sites). Started by hand after site-only changes (Help
 # text, style pages): when every product change since the last green full or lite record is
 # in the sites' own paths (tools/ci/release-gate.config.json), the gate takes this run.
 name: Release suite (sites)

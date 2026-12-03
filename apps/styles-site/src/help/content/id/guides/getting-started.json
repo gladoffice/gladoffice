@@ -1,0 +1,99 @@
+{
+  "title": "Memulai: file, penyimpanan, dan penggunaan offline | GladOffice",
+  "description": "Cara membuat atau membuka dokumen di GladOffice, cara penyimpanan dan salinan pemulihan bekerja di browser, serta cara menyiapkan aplikasi untuk digunakan tanpa koneksi.",
+  "h1": "Memulai",
+  "lead": "Cara membuat atau membuka dokumen, cara menyimpan dan menangani perubahan yang belum disimpan, serta apa yang perlu disiapkan sebelum bekerja tanpa koneksi.",
+  "glyph": "rocket",
+  "sections": [
+    {
+      "h2": "Buat atau buka dokumen",
+      "list": [
+        {
+          "text": "Setiap kartu di Beranda membuat dokumen baru di aplikasinya. Membuka alamat seperti `gladoffice.com/new/doc` dari penanda atau tautan melakukan hal yang sama. `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text`, dan `music` juga bekerja dengan cara ini."
+        },
+        {
+          "text": "Nama format juga bisa digunakan dalam alamat. `/new/docx`, `/new/xlsx`, dan `/new/pptx` membuat dokumen yang menawarkan format tersebut saat pertama kali disimpan. `/new/md` membuat file Markdown di Kode dan Teks."
+        },
+        {
+          "text": "Buka file dengan Ctrl+O (⌘O di Mac) atau seret dan lepaskan di mana saja dalam jendela. File terbuka di tab tersendiri dalam aplikasi yang sesuai dengan ekstensi file. Jika judul Beranda disembunyikan, tombol **+** setelah deretan tab melakukan hal yang sama."
+        },
+        {
+          "text": "Ctrl+K (⌘K) membuka **Perintah** untuk membuat dokumen baru dari tiap jenis, Konversi batch, membuka atau menyimpan file, berpindah tab, serta mengganti tema dan bahasa. Di Dokumen dan Spreadsheet, Ctrl+K menyisipkan tautan. Di Desain, pintasan itu membuka perintah khusus Desain."
+        },
+        {
+          "text": "**Konversi batch**, kartu terakhir di Beranda, mengonversi banyak file sekaligus. Anda dapat memilih satu format untuk semua file atau format yang berbeda untuk tiap jenis."
+        },
+        {
+          "text": "**Penampil lainnya** di Beranda memuat sepuluh penampil dan **Heksadesimal**, yang menampilkan isi file apa pun sebagai bita (**Buka file sebagai heksadesimal**)."
+        },
+        {
+          "text": "Pustaka templat mendahulukan templat yang kemungkinan dibutuhkan banyak orang. Templat untuk acara tertentu naik urutan saat hari itu mendekat: enam minggu sebelumnya untuk perayaan terbesar seperti Natal, Tahun Baru Imlek, Black Friday atau Diwali; dua minggu untuk kebanyakan hari lain; dan satu minggu untuk hari internasional atau hari penyadaran. Templat untuk perayaan yang hanya berlangsung di wilayah tertentu tidak naik setinggi itu di wilayah lain, berdasarkan bahasa browser Anda. Browser mengurutkannya tanpa mengirim data apa pun."
+        },
+        {
+          "text": "Jika tidak ada kata pencarian, pustaka gambar, pustaka aset SVG, dan pustaka efek suara menampilkan semua item menurut kategori. Dalam tiap kategori, item yang dipakai paling banyak templat muncul lebih dulu, lalu item terbaru. Saat Anda mencari, hasil yang paling sesuai muncul lebih dulu."
+        }
+      ]
+    },
+    {
+      "h2": "Penyimpanan dan perubahan yang belum disimpan",
+      "list": [
+        {
+          "text": "**Simpan** (Ctrl+S, ⌘S di Mac) menimpa file yang Anda buka jika browser mengizinkan halaman menulis file, seperti Chrome dan Edge di komputer. Di browser lain, Simpan mengunduh salinan baru dan memberi tahu Anda. Jika dialog penyimpanan gagal dibuka, aplikasi tetap mengunduh file sebagai gantinya."
+        },
+        {
+          "text": "Perubahan yang belum disimpan disalin ke penyimpanan browser ketika Anda berhenti mengetik selama beberapa detik. Setelah aplikasi macet atau halaman dimuat ulang, tab Anda kembali bersama perubahan itu. Jika tidak ada tab terbuka yang menggunakan suatu salinan, misalnya salinan dari jendela lain, Anda akan ditawari **Pulihkan** atau **Buang** satu kali."
+        },
+        {
+          "text": "Jika Anda menutup tab yang memiliki perubahan belum tersimpan, aplikasi akan bertanya apakah Anda ingin menyimpan, membuang perubahan, atau membatalkan penutupan."
+        },
+        {
+          "text": "Menu File di setiap editor memiliki **Riwayat versi…**. Setiap penyimpanan menyimpan salinan dokumen di browser ini atau di aplikasi desktop: 20 penyimpanan terakhir per dokumen, dengan batas total 200 MiB. Pilih versi dan tekan **Pratinjau** untuk membukanya di tab baru di sebelah dokumen, atau **Pulihkan** untuk membukanya kembali di tab semula dalam keadaan belum disimpan. File tidak akan berubah sampai Anda menyimpannya. Di [Dokumen](apps/doc) dan [PDF](apps/pdf), **Bandingkan dengan versi saat ini** menunjukkan perubahan sejak versi itu disimpan."
+        }
+      ]
+    },
+    {
+      "h2": "Bekerja tanpa koneksi internet",
+      "list": [
+        {
+          "text": "Buka **Unduhan dan penyimpanan** di bilah atas untuk memasang GladOffice dari browser. Aplikasi web tersedia dalam dua versi beserta ukuran unduhannya: versi **lengkap** menyimpan semua fitur di perangkat, sedangkan versi **ringan** mengunduh pengonversi dokumen, pengenalan teks, dan **Hapus latar belakang** saat pertama kali digunakan."
+        },
+        {
+          "text": "Anda bisa beralih antara versi lengkap dan ringan nanti di dialog yang sama. Jika menggunakan koneksi seluler atau koneksi dengan biaya berdasarkan pemakaian data, aplikasi meminta konfirmasi sebelum mulai mengunduh versi lengkap."
+        },
+        {
+          "text": "Aplikasi yang sudah pernah dibuka dapat dibuka lagi tanpa koneksi, baik di tab browser maupun di aplikasi yang terpasang. Beberapa bagian yang jarang digunakan, seperti AI, perlu digunakan sekali saat online terlebih dahulu."
+        },
+        {
+          "text": "Font, templat, gambar pustaka, dan pustaka musik diunduh saat pertama kali digunakan dan tetap tersedia setelahnya. AI selalu memerlukan koneksi ke penyedia Anda."
+        }
+      ]
+    },
+    {
+      "h2": "Beranda, Pengaturan, dan bilah atas",
+      "list": [
+        {
+          "text": "Setiap kartu dan bagian di Beranda bisa disembunyikan atau dipindah. Item yang disembunyikan ada di menu **Tersembunyi**. Pengaturan › **Pulihkan tata letak bawaan Beranda** mengembalikan tata letak seperti saat kunjungan pertama."
+        },
+        {
+          "text": "**Pengaturan**, tombol roda gigi di bilah atas, memuat pilihan yang langsung berlaku: **Nama Anda**, satu nama untuk anotasi PDF dan komentar di Desain dan Presentasi; **Gerakan** (ikuti sistem, penuh, dikurangi, atau tanpa gerakan); tampilkan judul Beranda dan deskripsi kartu atau tidak; dan, di browser, apakah klik tengah membuka tautan di tab browser baru."
+        },
+        {
+          "text": "Pengaturan › **Cadangkan** memiliki **Ekspor pengaturan**, yang menyimpan pilihan Anda, tata letak Beranda, tema, bahasa, dan preferensi tiap editor ke file, serta **Impor pengaturan…**, yang memulihkannya di perangkat ini atau perangkat lain. Kunci penyedia AI tidak pernah diekspor. Di browser, file ekspor juga dapat menyertakan dokumen yang tersimpan di browser itu."
+        },
+        {
+          "text": "**Informasi** di bilah atas menyediakan tautan ke Gaya, Bantuan, Lisensi, Privasi, dan Tentang. Setiap halaman terbuka di tab baru tanpa menutup file yang sudah terbuka."
+        },
+        {
+          "text": "**Unduhan dan penyimpanan** membandingkan aplikasi desktop dengan pemasangan aplikasi web versi lengkap dan ringan, serta menunjukkan ruang yang digunakan file offline GladOffice. Di sana tersedia tombol **Hapus unduhan offline**. Di aplikasi desktop, tombol ini membuka **Pembaruan dan penyimpanan**."
+        },
+        {
+          "text": "Jika layar selebar 650 px atau kurang, semua tombol bilah atas digabung ke satu tombol **Menu**."
+        },
+        {
+          "text": "Di Desain, Situs Web dan Aplikasi, Presentasi, Video, Gambar, dan Vektor SVG, bilah gulir di atas kanvas muncul ketika halaman tidak terlihat sepenuhnya. Seret penggesernya untuk menggeser tampilan, atau klik di samping penggeser untuk memindahkan tampilan sekitar satu layar."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/office-files", "guides/shortcuts", "guides/troubleshooting"]
+}

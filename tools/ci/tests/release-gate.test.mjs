@@ -137,9 +137,12 @@ test('only product files invalidate a record: code, config, data and tests, not 
     assert.ok(!isProduct(path), path)
   // the sites' own paths, and nothing the app also builds from
   for (const path of [
-    'apps/styles-site/src/knowledge/content/en/apps/doc.json',
-    'e2e/styles-site/knowledge.spec.ts',
+    'apps/styles-site/src/help/content/en/apps/doc.json',
+    'apps/styles-site/src/docs/lib/model.ts',
+    'e2e/styles-site/help.spec.ts',
     'wrangler.styles.toml',
+    'wrangler.help.toml',
+    'wrangler.docs.toml',
   ])
     assert.ok(isSiteFile(path), path)
   for (const path of ['apps/web/src/topbar.ts', 'packages/ui/src/tokens.css', 'wrangler.toml'])
@@ -243,7 +246,7 @@ test('site-only changes since the full record are covered by a later green sites
     'full.yml': [run({ head_sha: old })],
     'release-sites.yml': [run({ head_sha: mid })],
   }
-  const site = 'apps/styles-site/src/knowledge/content/en/apps/doc.json'
+  const site = 'apps/styles-site/src/help/content/en/apps/doc.json'
   const compare = {
     [old]: { status: 'ahead', files: [site, 'docs/x.md'] },
     [mid]: { status: 'ahead', files: ['TODO.md'] },
@@ -298,7 +301,10 @@ test('the owner’s skip comes from the release input, passes without a record, 
   const result = await gate(github({ runs: push() }).fetch, { ownerSkip: true })
   assert.equal(result.ok, true, result.lines.join('\n'))
   assert.equal(result.skipped, true)
-  assert.match(result.lines.at(-1), /^WARNING release suite skipped by owner: RELEASE_GATE_OWNER_SKIP/)
+  assert.match(
+    result.lines.at(-1),
+    /^WARNING release suite skipped by owner: RELEASE_GATE_OWNER_SKIP/,
+  )
   const noPush = await gate(github({ runs: { 'ci.yml': push()['ci.yml'] } }).fetch, {
     ownerSkip: true,
   })
@@ -307,7 +313,10 @@ test('the owner’s skip comes from the release input, passes without a record, 
   const gateYml = readFileSync(new URL('.github/workflows/release-gate.yml', root), 'utf8')
   assert.match(gateYml, /RELEASE_GATE_OWNER_SKIP: \$\{\{ inputs\.owner-skip && '1' \|\| '' \}\}/)
   const desktop = readFileSync(new URL('.github/workflows/desktop-release.yml', root), 'utf8')
-  assert.match(desktop, /owner-skip: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.skip-release-suite \}\}/)
+  assert.match(
+    desktop,
+    /owner-skip: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.skip-release-suite \}\}/,
+  )
 })
 
 test('the push tier must have passed on the commit itself: pull-request runs do not count', async () => {

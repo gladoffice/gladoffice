@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // The libraries' addresses (docs/spec/libraries.md, 1): the picture, SVG asset and sound
-// libraries' `#/pictures`, `#/svg-assets` and `#/sounds` with their view (`category`, `q`) and
+// libraries' `#/pictures`, `#/svg-assets` and `#/sounds` with their view (`category`, `q`, and
+// the image library's `type`) and
 // where they were opened (`from`, `insert`, `into`); the template gallery and the music
 // library keep their own parameters and take the same origin after them. Pure, no DOM.
 import { FEATURE_SVG } from '@gladoffice/platform/features'
+import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
 
 /** the libraries that show in the shell's library dialog (LibraryDialog.svelte) */
 export type OverlayLibrary = 'pictures' | 'svg-assets' | 'sounds'
@@ -24,7 +26,13 @@ export interface LibraryView extends LibraryOrigin {
   category?: string
   /** the search words; none is no search */
   query?: string
+  /** the image library's Type filter (packages/templates/IMAGES.md §12, Type filter); none is Any */
+  type?: string
 }
+
+/** an image library type the address may carry */
+const isType = (id: string | null | undefined): id is string =>
+  !!id && (PICTURE_TYPES as readonly string[]).includes(id)
 
 /** a stable id: a subject group, an asset category, a sound category */
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -72,10 +80,13 @@ export function parseLibraryAddress(
   const params = new URLSearchParams(match[2] ?? '')
   const category = params.get('category')
   const query = params.get('q')?.trim()
+  // only the image library has a Type filter; an unknown type is dropped
+  const type = library === 'pictures' ? params.get('type') : null
   return {
     library,
     ...(category && ID.test(category) ? { category } : {}),
     ...(query && query.length <= MAX_QUERY ? { query } : {}),
+    ...(isType(type) ? { type } : {}),
     ...readOrigin(params, isOpen),
   }
 }
@@ -86,6 +97,7 @@ export function libraryAddress(view: LibraryView): string {
   if (view.category) params.append('category', view.category)
   const query = view.query?.trim()
   if (query) params.append('q', query)
+  if (view.library === 'pictures' && isType(view.type)) params.append('type', view.type)
   addOrigin(params, view)
   const search = params.toString()
   return search ? `${libraryRoute(view.library)}?${search}` : libraryRoute(view.library)

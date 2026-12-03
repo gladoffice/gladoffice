@@ -1,0 +1,103 @@
+{
+  "title": "Archivo SRT: qué son los subtítulos y cómo editarlos | GladOffice",
+  "description": "Un .srt guarda subtítulos numerados con tiempos de inicio y fin. Edita texto y tiempos en tu navegador y convierte SRT a WebVTT para la web.",
+  "h1": "SRT",
+  "name": "Subtítulos SubRip",
+  "lead": "SRT es el formato de subtítulos más usado. Cada bloque tiene número, inicio, fin y una o varias líneas de texto.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.srt`"
+    },
+    {
+      "label": "Creado por",
+      "value": "SubRip, programa Windows que leía subtítulos de vídeo"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Bloques de texto sin formato"
+    },
+    {
+      "label": "Estándar",
+      "value": "Ninguno formal; convención muy extendida"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo SRT",
+      "paragraphs": [
+        "Los bloques se separan con una línea vacía. La primera línea es el número; la segunda, tiempos como `00:01:02,500 --> 00:01:05,000` (horas, minutos, segundos y milisegundos tras una coma); después, el texto. Muchos reproductores leen `<i>`, `<b>` y `<u>` como cursiva, negrita y subrayado.",
+        "Reproductores, editores y sitios de vídeo leen SRT, y los sitios de subtítulos lo ofrecen. El vídeo HTML necesita WebVTT, por lo que se suele convertir SRT para usarlo en una web."
+      ]
+    },
+    {
+      "h2": "Qué hace Código y texto con SRT",
+      "list": [
+        {
+          "text": "Abre como texto para corregir erratas, cambiar tiempos o dividir líneas. Buscar y reemplazar con expresiones regulares ayuda a modificar muchos bloques a la vez."
+        },
+        {
+          "text": "Lee UTF-8, UTF-16 y codificaciones antiguas como GBK, Big5 o Windows-1252, habituales en subtítulos antiguos, y guarda como UTF-8 por defecto."
+        },
+        {
+          "text": "Archivo › Guardar como… › Subtítulos WebVTT (.vtt) convierte el archivo. Los tiempos pasan a usar `.` antes de milisegundos; se eliminan los números y se conservan `<i>`, `<b>` y `<u>`, pero se descartan otras etiquetas como `<font>`."
+        }
+      ]
+    },
+    {
+      "h2": "Subtítulos en el editor de vídeo",
+      "paragraphs": [
+        "En el editor de [Vídeo](apps/movie), Importar subtítulos… en el menú de la fila Subtítulos carga un archivo `.srt` como subtítulos del vídeo. Arrastrar el archivo al vídeo da el mismo resultado. Se importan los tiempos, el texto y los saltos de línea, pero no las etiquetas ni los códigos de posición. Exportar subtítulos (.srt), en el mismo menú, vuelve a guardarlos en un archivo."
+      ]
+    },
+    {
+      "h2": "Límites",
+      "list": [
+        {
+          "text": "Sin línea de tiempo ni vista previa de vídeo: editas los tiempos como texto."
+        },
+        {
+          "text": "El reproductor de la [aplicación Vídeo](apps/video) no carga archivos de subtítulos situados junto a un vídeo."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Lo abre y guarda como texto y convierte a WebVTT con Archivo › Guardar como…."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Formato temporal", "Estilo", "Usado por"],
+    "rows": [
+      {
+        "label": "SRT",
+        "cells": [
+          "`00:01:02,500`",
+          "Etiquetas básicas en muchos reproductores",
+          "Reproductores, editores y sitios de subtítulos"
+        ]
+      },
+      {
+        "label": "WebVTT",
+        "cells": [
+          "`00:01:02.500`",
+          "Ajustes de bloques, clases, CSS",
+          "Vídeo HTML en navegadores, transmisión"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "¿Por qué mis subtítulos muestran caracteres extraños?",
+      "a": "Probablemente se guardaron con una codificación regional antigua. Pulsa la codificación en la barra de estado, elige Reabrir con codificación y selecciona la correcta; después guarda como UTF-8."
+    },
+    {
+      "q": "¿Puedo desplazar todos los tiempos a la vez?",
+      "a": "No hay comando para desplazar o estirar tiempos. Puedes cambiarlos uno a uno o con Buscar y reemplazar."
+    }
+  ],
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+}

@@ -241,6 +241,8 @@ export default {
   countInOff: 'Pas de décompte',
   countInOne: 'Décompte d’1 mesure',
   countInTwo: 'Décompte de 2 mesures',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Clavier de piano',
@@ -611,4 +613,7 @@ export default {
   clef_bass: 'Clé de fa',
   clef_alto: 'Clé d’ut (alto)',
   clef_tenor: 'Clé d’ut (ténor)',
+  issueUnknownPreset:
+    'Cette version ne propose pas l’instrument « {preset} ». La piste utilise « {fallback} » à la place.',
+  issueUnusedParam: 'Le réglage « {parameter} » de l’instrument « {preset} » n’est plus utilisé.',
 } satisfies MusicStrings

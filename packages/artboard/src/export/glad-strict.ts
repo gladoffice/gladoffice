@@ -13,6 +13,7 @@ import { MAX_GROUP_DEPTH } from '../utils/group-depth'
 import { model3dProblem } from '../model3d/glad'
 import { FORM_CONTROLS } from '../types'
 import { CHART_TYPES } from '../chart/data'
+import { NewerFormatError } from '@gladoffice/platform/newer-format'
 import {
   GLAD_FORMAT,
   GLAD_SCHEMA_VERSION,
@@ -98,9 +99,11 @@ export function checkSchemaAndFields(
   where: (path: string) => string = (path) => path,
 ): void {
   if (typeof d.schema === 'number' && d.schema > GLAD_SCHEMA_VERSION)
-    throw new Error(
-      `This design was made with a newer GladOffice (file schema ${d.schema}; this version reads ${GLAD_SCHEMA_VERSION}). Update GladOffice to open it.`,
-    )
+    throw new NewerFormatError({
+      format: GLAD_FORMAT,
+      fileSchema: d.schema,
+      appSchema: GLAD_SCHEMA_VERSION,
+    })
   if (d.schema !== GLAD_SCHEMA_VERSION) fail(`schema is not ${GLAD_SCHEMA_VERSION}`)
   // the kind string, checked and not kept (absent in a file from before Alpha)
   if (d.format !== undefined && d.format !== GLAD_FORMAT) fail(`format is not "${GLAD_FORMAT}"`)

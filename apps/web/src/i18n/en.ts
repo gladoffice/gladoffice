@@ -13,8 +13,6 @@ export const en = {
   switchToLight: 'Switch to light theme',
   switchToDark: 'Switch to dark theme',
   language: 'Language',
-  aiSettings: 'AI settings',
-  aiSettingsTip: 'AI with your own API key',
   github: 'GladOffice on GitHub',
   info: 'Information',
   downloadStorage: 'Download & storage',
@@ -273,8 +271,6 @@ export const en = {
   saveFormat_flac: 'FLAC Audio, 16-bit (.flac)',
   saveFormat_flac24: 'FLAC Audio, 24-bit (.flac)',
   saveFormat_ogg: 'Ogg Opus Audio (.ogg)',
-  aiDialogTitle: 'AI with your own key',
-  closeAiSettings: 'Close AI settings',
   aiLoading: 'Loading local AI settings…',
   aiLoadFailed: 'AI settings could not load: {error}',
   agentDock: 'AI assistant',
@@ -504,7 +500,7 @@ export const en = {
   footerAbout: 'About',
   footerLicenses: 'Licenses',
   footerStyles: 'Styles',
-  footerKnowledge: 'Knowledge',
+  footerHelp: 'Help',
   opensInNewTab: 'opens in a new tab',
   installTitle: 'Install GladOffice',
   installIntro:
@@ -737,6 +733,20 @@ export const en = {
   versionsLoadFailed: 'Version history could not load: {error}',
   versionKeepFailed: 'Could not keep a version of {name}: {error}',
   versionMissing: 'This version is no longer stored on this device.',
+  // Git folders (docs/spec/git-folder.md), the desktop app
+  gitFolderEnable: 'Keep history in a folder…',
+  gitFolderPickHolder: 'Pick the folder that holds {name}, or a folder above it.',
+  gitFolderLarge:
+    '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
+  saveWithNoteMenu: 'Save with note…',
+  saveWithNote: 'Save with note',
+  saveNote: 'Note',
+  versionEditNote: 'Edit note…',
+  versionNote: 'Note',
+  settingsAskNote: 'Ask for a note when saving',
+  gitFolderDisable: 'Stop keeping history',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   // Inspect document (docs/spec/office-hidden-data.md, Editors)
   inspectDocumentMenu: 'Inspect document…',
   inspectDocument: 'Inspect document',
@@ -769,6 +779,10 @@ export const en = {
   openElsewhereEditHere: 'Edit here',
   openElsewhereSaveBlocked:
     '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+  // A file of a newer version (docs/spec/shell.md); read-only opening uses importNewer
+  newerFileTitle: '{name} needs a newer GladOffice',
+  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
+  newerFileGet: 'Get the latest GladOffice',
 }
 
 export type ShellKey = keyof typeof en

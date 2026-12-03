@@ -181,4 +181,29 @@ describe('package folders in the platform', () => {
     }).files.save(opened!, { saveAs: true })
     expect(asFile.form).toBeUndefined()
   })
+
+  it("a folder save gives back the folder's entries as written, kept CRLF line ends included", async () => {
+    // docs/spec/git-folder.md: what a git folder commits
+    // a desktop handle carries its path
+    const handle = Object.assign(fsaHandle('Report.gladdoc'), { path: '/w/Report.gladdoc' })
+    await fsaDirectory(handle).write('mimetype', strToU8(DOC))
+    await fsaDirectory(handle).write('body.gdt', strToU8('one\r\n'))
+    const storage = new MemoryStorage()
+    const platform = createPlatform({ storage })
+    const [opened] = await platform.files.openHandles([handle])
+    let entries: ReadonlyMap<string, Uint8Array> | undefined
+    const saved = await platform.files.save(
+      { ...opened!, bytes: zip({ mimetype: DOC, 'body.gdt': 'two\n' }) },
+      { onEntries: (written) => (entries = written) },
+    )
+    // handed to the caller only: the save's result keeps none of them
+    expect(platform.files.lastSaveResult(saved.id)).not.toHaveProperty('entries')
+    expect(strFromU8(entries!.get('body.gdt')!)).toBe('two\r\n')
+    expect(entries!.get('body.gdt')).toEqual(await fsaDirectory(handle).read('body.gdt'))
+    // a later session (a restored tab) recalls the file's handle
+    const later = createPlatform({ storage })
+    expect(later.files.path?.(opened!.id)).toBeUndefined()
+    await later.files.recall!(opened!.id)
+    expect(later.files.path?.(opened!.id)).toBe('/w/Report.gladdoc')
+  })
 })

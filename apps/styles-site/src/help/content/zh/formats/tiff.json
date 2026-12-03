@@ -1,0 +1,101 @@
+{
+  "title": "TIFF文件：格式介绍与打开、转换方法 | GladOffice",
+  "description": "TIFF是扫描、印刷和归档常用的灵活图像格式。了解它的内容，并在任何浏览器中免费打开、编辑或转换TIFF，无需上传。",
+  "h1": "TIFF",
+  "name": "标签图像文件格式",
+  "lead": "TIFF是扫描仪、打印机、出版商和档案机构使用的图像格式。一个文件可存储多页，并保留所有细节。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.tif`、`.tiff`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`image/tiff`"
+    },
+    {
+      "label": "创建者",
+      "value": "Aldus，现属Adobe"
+    },
+    {
+      "label": "首次发布",
+      "value": "1986"
+    },
+    {
+      "label": "文件类型",
+      "value": "由标签描述的栅格图像，可不压缩或使用压缩"
+    },
+    {
+      "label": "标准",
+      "value": "TIFF 6.0（1992）；TIFF/EP和TIFF/IT以此为基础"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是TIFF文件",
+      "paragraphs": [
+        "TIFF通过一系列标签描述一个或多个图像的尺寸、色彩模型、位深和压缩方式。这种灵活性使它成为扫描、传真、印刷和照片归档的常用格式，也是DNG等相机RAW格式的基础。",
+        "大多数网页浏览器不能显示TIFF，因此扫描仪或印刷店提供的TIFF通常需要转换后才能分享。"
+      ]
+    },
+    {
+      "h2": "文件包含什么",
+      "list": [
+        {
+          "text": "一页或多页（图像文件目录），每页有自己的尺寸和设置。"
+        },
+        {
+          "text": "支持黑白二值、灰度、调色板、RGB或CMYK色彩，每通道1至32位。"
+        },
+        {
+          "text": "可不压缩，或使用LZW、Deflate、PackBits、CCITT传真或JPEG压缩。"
+        }
+      ]
+    },
+    {
+      "h2": "图片应用如何处理TIFF",
+      "paragraphs": [
+        "图片应用使用自己的解码器读取TIFF，首次打开时从GladOffice网站加载，因此无论是否压缩，TIFF都能在所有浏览器中打开。多页文件只打开其中最大的页面，其他页面不会打开。编辑器使用每通道8位。",
+        "另存为TIFF时会写入一幅带透明度的RGBA图像，默认不压缩，除非在“另存为”的**压缩**选项中选择LZW或Deflate。无压缩可保留每个像素，但文件较大：4000 × 3000 px的图像约为48 MB。LZW和Deflate同样无损，文件小得多。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "可在任何浏览器中打开TIFF尺寸最大的一页，按无压缩、LZW或Deflate方式保存TIFF。也可将TIFF另存为PNG、JPEG、WebP、AVIF、PSD、GIF、TGA、BMP或ICO。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "页数", "压缩方式", "在浏览器中打开"],
+    "rows": [
+      {
+        "label": "TIFF",
+        "cells": ["一页或多页", "不压缩、无损压缩或JPEG压缩", "仅Safari"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["一页", "无损", "全部"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["多页", "各不相同", "全部，使用PDF查看器"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "TIF和TIFF是同一种格式吗？",
+      "a": "是。`.tif`和`.tiff`是同一种格式的两种扩展名，图片应用都能打开。从其他格式保存为TIFF的图像使用`.tif`。"
+    },
+    {
+      "q": "图片应用会保留16位或CMYK的TIFF吗？",
+      "a": "不会。它使用每通道8位的RGB，因此16位或CMYK的TIFF在打开时会转换，保存时则使用8位RGB。"
+    },
+    {
+      "q": "能直接从电脑打开TIFF文件吗？",
+      "a": "可以。将GladOffice安装为网页App后，即可从系统文件管理器中用它打开`.tif`和`.tiff`文件。"
+    }
+  ],
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
+}

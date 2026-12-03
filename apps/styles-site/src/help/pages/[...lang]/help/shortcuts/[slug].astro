@@ -1,0 +1,109 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// An app's keyboard page, `/help/shortcuts/<slug>` (docs/spec/help-site.md, Guide pages):
+// every row of the app's own Keyboard shortcuts list, by group, with its keys for Windows and
+// Linux and for Mac, generated from the editor's `shortcut-list` module by the data step.
+import EndCall from '../../../../components/EndCall.astro'
+import GladLine from '../../../../components/GladLine.astro'
+import Related from '../../../../components/Related.astro'
+import HelpPage from '../../../../layouts/HelpPage.astro'
+import { LANGS, type HelpLang } from '../../../../lib/content'
+import type { AppSlug } from '../../../../lib/apps'
+import { appTileUse } from '../../../../lib/format-icon'
+import { article } from '../../../../lib/jsonld'
+import { relatedCard } from '../../../../lib/parts'
+import { SHORTCUT_APPS, type ShortcutApp } from '../../../../lib/shortcuts'
+import { APPS, SHORTCUTS, absolute, html, langParam, pathOf } from '../../../../lib/site'
+import { appTheme } from '../../../../lib/theme'
+import { fill, helpStrings } from '../../../../i18n/strings'
+import { escapeMarkup } from '@gladoffice/platform/escape'
+
+export function getStaticPaths() {
+  return SHORTCUT_APPS.flatMap((app) =>
+    LANGS.map((lang) => ({ params: { lang: langParam(lang), slug: app }, props: { lang, app } })),
+  )
+}
+interface Props {
+  lang: HelpLang
+  app: ShortcutApp
+}
+const { lang, app } = Astro.props
+const s = helpStrings(lang)
+const id = `shortcuts/${app}`
+const name = APPS.nameOf(app as AppSlug, lang)
+const url = (page: string) => absolute(pathOf(page, lang))
+const groups = SHORTCUTS[app][lang] ?? SHORTCUTS[app].en!
+const title = fill(s.shortcutsTitle, { app: name })
+const description = fill(s.shortcutsDescription, { app: name })
+const h1 = fill(s.shortcutsH1, { app: name })
+/** a row's keys, each in its own key cap, or a dash where the system has none */
+const caps = (keys: readonly string[]) =>
+  keys.length ? keys.map((k) => `<kbd dir="ltr">${escapeMarkup(k)}</kbd>`).join(' ') : '–'
+---
+
+<HelpPage
+  lang={lang}
+  id={id}
+  title={title}
+  description={description}
+  languages={[...LANGS]}
+  crumbs={[
+    { name: s.crumbHelp, url: url('help') },
+    { name: s.crumbShortcuts, url: url('guides/shortcuts') },
+    { name, url: url(id) },
+  ]}
+  jsonLd={[article({ headline: h1, url: url(id), description, lang })]}
+  bodyClass="t-guide"
+  bodyStyle={appTheme(app as AppSlug)}
+>
+  <div class="hero hero-hub">
+    <div class="hero-text">
+      <h1>{h1}</h1>
+      <p class="lead">{fill(s.shortcutsLead, { app: name })}</p>
+      <p class="batch-line" set:html={html(fill(s.shortcutsOpenButton, { app: name }), lang, id)} />
+    </div>
+  </div>
+  <GladLine lang={lang} />
+  {
+    groups.map((group, g) => (
+      <section aria-labelledby={`g${g}-h`} class="sec sec-split">
+        <div class="sec-h">
+          <h2 id={`g${g}-h`}>{group.title ?? name}</h2>
+        </div>
+        <div class="sec-b">
+          <table class="tbl keys">
+            <thead>
+              <tr>
+                <th scope="col">{s.shortcutsColAction}</th>
+                <th scope="col">{s.shortcutsColWin}</th>
+                <th scope="col">{s.shortcutsColMac}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {group.rows.map((row) => (
+                <tr>
+                  <th scope="row">
+                    {row.label}
+                    {row.ai && <span class="tag">{s.shortcutsNeedsAi}</span>}
+                  </th>
+                  <td>
+                    <Fragment set:html={caps(row.win)} />
+                    {row.app && <span class="note">{fill(s.shortcutsInApp, { keys: row.app.join(', ') })}</span>}
+                  </td>
+                  <td set:html={caps(row.mac)} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))
+  }
+  <Related heading={s.wayGuides} cards={[relatedCard('guides/shortcuts', lang, id), relatedCard(`apps/${app}`, lang, id)]} />
+  <EndCall
+    art={appTileUse({ kind: app, size: 64 })}
+    heading={s.endApp}
+    text={s.endAppText}
+    button={{ href: APPS.newLink(app as AppSlug), label: fill(s.openApp, { app: name }) }}
+  />
+</HelpPage>

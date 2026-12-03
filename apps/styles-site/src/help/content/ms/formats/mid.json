@@ -1,0 +1,104 @@
+{
+  "title": "Fail MIDI (.mid): maksud dan cara membukanya | GladOffice",
+  "description": "Fail MIDI menyimpan not untuk dimainkan, bukan bunyi rakaman. Lihat kandungan .mid sebagai skor muzik dalam pelayar dan tukar kepada MP3, WAV atau PDF.",
+  "h1": "MID",
+  "name": "Standard MIDI File",
+  "lead": "Fail MIDI ialah senarai peristiwa muzik: not yang bermula, kekuatannya dan masa ia berhenti. Ia tidak menyimpan bunyi rakaman, jadi kecil dan boleh dimainkan oleh mana-mana pensintesis.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.mid`, juga `.midi`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`audio/midi`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "MIDI Manufacturers Association, kini The MIDI Association"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Binari: ketulan pengepala dan satu atau lebih ketulan trek dengan peristiwa bermasa"
+    },
+    {
+      "label": "GladOffice membaca",
+      "value": "Jenis 0 dan 1 dengan pemasaan berasaskan detik"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail MIDI",
+      "paragraphs": [
+        "MIDI ialah bahasa yang digunakan oleh alat muzik elektronik dan komputer untuk berkomunikasi tentang muzik. Standard MIDI File menyimpan mesej itu bersama masanya, supaya lagu boleh dimainkan semula pada papan kekunci, dalam penjujuk atau oleh pensintesis perisian.",
+        "Oleh sebab ia menyimpan peristiwa dan bukannya bunyi, lagu tiga minit sering hanya beberapa kilobait. Bunyinya bergantung pada alat muzik yang memainkannya: fail sama kedengaran berbeza pada dua pensintesis."
+      ]
+    },
+    {
+      "h2": "Kandungannya",
+      "list": [
+        {
+          "text": "Peristiwa not hidup dan not mati dengan nombor kekunci antara 0 hingga 127 serta halaju, pada salah satu daripada 16 saluran. Saluran 10 adalah untuk dram dalam General MIDI."
+        },
+        {
+          "text": "Perubahan program yang memilih alat muzik, pengawal seperti pedal sustain, dan lenturan pic."
+        },
+        {
+          "text": "Peristiwa meta untuk tempo, tanda masa, tanda nada dan nama trek."
+        },
+        {
+          "text": "Jenis 0 meletakkan semuanya dalam satu trek, jenis 1 mempunyai beberapa trek yang dimainkan bersama, dan jenis 2 mengandungi corak bebas."
+        }
+      ]
+    },
+    {
+      "h2": "Perkara yang tidak disimpan oleh fail MIDI",
+      "paragraphs": [
+        "MIDI tiada ejaan not, jadi tidak dapat membezakan F syap daripada G flet. Ia tiada palang not, slur, klef atau tempoh not seperti ditulis, dan sering tiada tanda nada. Persembahan rakaman juga tidak mengikut grid: not bermula sedikit awal atau lewat.",
+        "Untuk memaparkan MIDI sebagai skor muzik, program perlu menganggarkan perkara ini. Aplikasi Muzik & skor meletakkan not pada grid not perenam belas atau triplet perenam belas, mengejanya mengikut tonaliti dan menyenaraikan setiap not yang dialihkan dalam laporan penukaran."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Memaparkan fail MIDI sebagai skor yang boleh anda main dan sunting, serta mengeksportnya sebagai MIDI, MusicXML, ABC, audio atau skor PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kandungan", "Saiz", "Bunyi sama di mana-mana"],
+    "rows": [
+      {
+        "label": "MIDI",
+        "cells": ["Not untuk dimainkan", "Sangat kecil", "Tidak, bergantung pada pensintesis"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["Skor bertulis", "Sederhana", "Tidak, bergantung pada pemain"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Bunyi rakaman, termampat", "Besar", "Ya"]
+      },
+      {
+        "label": "WAV",
+        "cells": ["Bunyi rakaman, tidak dimampatkan", "Sangat besar", "Ya"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mengapakah fail MIDI saya kedengaran berbeza dalam GladOffice?",
+      "a": "Fail MIDI menamakan alat muzik melalui nombor General MIDI tetapi tidak mengandungi bunyi. GladOffice memainkannya dengan pensintesis sendiri dan memetakan setiap program kepada salah satu suaranya, jadi ia tidak sepadan dengan bank bunyi pemain lain."
+    },
+    {
+      "q": "Adakah .midi berbeza daripada .mid?",
+      "a": "Tidak, formatnya sama dengan nama lain. Skor yang dibuka daripada fail `.midi` dieksport semula sebagai `.midi`."
+    },
+    {
+      "q": "Fail MIDI manakah yang tidak dapat dibuka oleh GladOffice?",
+      "a": "Fail jenis 2 dan fail dengan pemasaan bingkai SMPTE ditolak dengan mesej. Begitu juga fail dengan lebih daripada 200,000 not atau lebih daripada 64 trek; bahagikannya dahulu."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/abc", "formats/mp3", "formats/wav"]
+}

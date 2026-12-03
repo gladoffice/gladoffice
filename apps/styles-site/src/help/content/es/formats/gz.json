@@ -1,0 +1,87 @@
+{
+  "title": "Archivos GZ y TGZ: qué son y cómo abrirlos | GladOffice",
+  "description": "Un .gz es un archivo comprimido con gzip; un .tar.gz o .tgz es un paquete TAR completo. Abre ambos en tu navegador, extrae o guarda como ZIP. Gratis.",
+  "h1": "GZ",
+  "name": "Archivo comprimido con gzip",
+  "lead": "gzip comprime un archivo. Un `.gz` puede contener un registro o archivo de datos, o, como `.tar.gz` y `.tgz`, un paquete TAR con muchos archivos y carpetas.",
+  "facts": [
+    {
+      "label": "Extensiones",
+      "value": "`.gz`, `.tgz` (también `.tar.gz`)"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/gzip`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Jean-loup Gailly y Mark Adler, para el proyecto GNU"
+    },
+    {
+      "label": "Primera versión",
+      "value": "1992"
+    },
+    {
+      "label": "Estándar",
+      "value": "RFC 1952"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Un flujo comprimido con Deflate y una cabecera corta"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo GZ",
+      "paragraphs": [
+        "gzip comprime un flujo de bytes con Deflate, el método que también usa ZIP. La cabecera puede guardar nombre y fecha originales. Como contiene un archivo, las herramientas Unix agrupan primero con TAR y luego comprimen el TAR, dando `.tar.gz`, a menudo abreviado `.tgz`.",
+        "Encontrarás `.gz` en descargas de software, registros de servidor (`access.log.gz`), exportaciones de datos y copias de seguridad."
+      ]
+    },
+    {
+      "h2": "Cómo abre GladOffice un GZ",
+      "list": [
+        {
+          "text": "Descomprime el archivo con el descodificador gzip del navegador."
+        },
+        {
+          "text": "Si los datos descomprimidos son un TAR, se enumeran todos sus archivos y carpetas, sea cual sea el nombre del archivo."
+        },
+        {
+          "text": "Cualquier otro `.gz` muestra el único archivo que contiene, con el nombre de la cabecera o el nombre sin `.gz`. Ábrelo desde ahí, por ejemplo un registro en [Código y texto](apps/text)."
+        },
+        {
+          "text": "Los archivos `.tar.gz` o `.tgz` que superen los 500 MB al descomprimirse se rechazan por ser demasiado grandes. Un archivo individual de más de 500 MB aparece en la lista, pero no se descomprime."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Lo descomprime, enumera los archivos de un `.tar.gz`, los abre y extrae y guarda el contenido como ZIP."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Contiene", "Compresión"],
+    "rows": [
+      {
+        "label": "GZ",
+        "cells": ["Un archivo", "Deflate"]
+      },
+      {
+        "label": "TAR.GZ / TGZ",
+        "cells": ["Un TAR con muchos archivos", "Deflate sobre todo el TAR"]
+      },
+      {
+        "label": "ZIP",
+        "cells": ["Muchos archivos", "Deflate, cada archivo por separado"]
+      },
+      {
+        "label": "TAR.BZ2, TAR.XZ",
+        "cells": ["Un TAR con muchos archivos", "bzip2 o xz; GladOffice no los abre"]
+      }
+    ]
+  },
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
+}

@@ -1,0 +1,171 @@
+{
+  "hub": {
+    "title": "Aide de GladOffice : applications, formats de fichiers et conversions | GladOffice",
+    "description": "Découvrez les applications GladOffice, les formats de fichiers courants, leur ouverture et leur conversion dans votre navigateur, sans téléversement.",
+    "h1": "Applications, formats de fichiers et conversions",
+    "lead": "Ce que fait chaque application GladOffice, les fichiers qu’elle ouvre et enregistre, ce qu’est un format et comment passer de l’un à l’autre.",
+    "sections": [
+      {
+        "h2": "Travailler d’une application à l’autre",
+        "list": [
+          {
+            "text": "Ouvrez un fichier avec Ctrl+O (⌘O sur Mac) ou déposez-le n’importe où dans la fenêtre. Il s’ouvre dans son propre onglet dans l’application correspondant à son extension. Si vous masquez le titre de l’accueil, le bouton **+** situé après les onglets permet de faire la même chose."
+          },
+          {
+            "text": "Ctrl+K (⌘K) ouvre le menu **Commandes**, qui permet de créer un document de chaque type, de convertir des fichiers par lot, d’ouvrir et d’enregistrer des fichiers, de changer d’onglet, de thème et de langue. Dans Document et Feuille de calcul, Ctrl+K insère un lien. Dans Design, il ouvre les commandes propres à cet éditeur."
+          },
+          {
+            "text": "Dans chaque éditeur, le menu Fichier propose **Historique des versions…**. Chaque enregistrement conserve une copie du document dans ce navigateur ou dans l’application de bureau, dans la limite des 20 derniers enregistrements par document et de 200 Mio au total. Choisissez une version et appuyez sur **Aperçu** pour l’ouvrir dans un nouvel onglet à côté du document, ou sur **Restaurer** pour la rouvrir dans l’onglet actuel. Rien ne change tant que vous ne l’enregistrez pas. Dans les applications [Document](apps/doc) et [PDF](apps/pdf), **Comparer à la version actuelle** montre ce qui a changé depuis cet enregistrement."
+          },
+          {
+            "text": "Les éditeurs qui proposent une liste de raccourcis (Document, Feuille de calcul, Présentation, PDF, Design, Site web et application, Vidéo, Image, SVG vectoriel et Musique et partitions) affichent le bouton **Raccourcis clavier** dans la barre inférieure, juste avant les commandes de zoom. Son infobulle indique le raccourci d’ouverture s’il existe : `?`, ou Ctrl+/ (⌘/) dans Document."
+          },
+          {
+            "text": "Les raccourcis de zoom sont les mêmes dans PDF et les éditeurs à zone de travail (Présentation, Design, Site web et application, Vidéo, Image, SVG vectoriel, Musique et partitions) : Ctrl+= agrandit, Ctrl+− réduit, Ctrl+0 ajuste la page ou la zone de travail entière, Ctrl+Alt+0 l’ajuste à la largeur et Ctrl+Alt+1 l’affiche à 100 %. Ctrl+molette ou un pincement sur le pavé tactile permettent aussi de zoomer. Sur Mac, utilisez ⌘ à la place de Ctrl."
+          },
+          {
+            "text": "Dans Design, Site web et application, Présentation, Vidéo, Image et SVG vectoriel, des barres de défilement apparaissent sur la zone de travail si la page n’est pas entièrement visible. Faites glisser le curseur d’une barre pour déplacer la vue ou cliquez à côté pour avancer ou reculer d’environ un écran."
+          },
+          {
+            "text": "**Convertir par lot**, la dernière carte de l’accueil, convertit plusieurs fichiers à la fois dans un format commun ou dans un format différent selon le type."
+          },
+          {
+            "text": "Sur l’accueil, **Autres visionneuses** répertorie les dix visionneuses et **Hex**, qui affiche les octets de n’importe quel fichier, quel que soit son type (**Ouvrir un fichier en hexadécimal**)."
+          },
+          {
+            "text": "La bibliothèque de modèles affiche d’abord les modèles susceptibles d’intéresser le plus grand nombre. Un modèle lié à une occasion remonte dans la liste à l’approche de la date : six semaines avant les grandes fêtes comme Noël, le Nouvel An chinois, le Black Friday ou Diwali, deux semaines avant la plupart des autres dates, et une semaine avant les journées internationales et de sensibilisation. Une fête propre à certaines régions remonte moins ailleurs, selon la langue de votre navigateur. Le classement est calculé dans votre navigateur ; rien n’est envoyé."
+          },
+          {
+            "text": "Sans recherche, les bibliothèques d’images, de ressources SVG et d’effets sonores affichent tout leur contenu, catégorie par catégorie. Dans chacune, les éléments utilisés par le plus grand nombre de modèles apparaissent en premier, suivis des plus récents. Lors d’une recherche, les résultats les plus pertinents arrivent en tête."
+          },
+          {
+            "text": "Vous pouvez masquer ou déplacer chaque carte et section de l’accueil. Les éléments masqués restent accessibles dans le menu **Masqués**. Paramètres › **Rétablir la disposition par défaut de l’accueil** remet l’accueil dans l’état de la première visite."
+          },
+          {
+            "text": "**Paramètres**, l’icône d’engrenage dans la barre supérieure, présente les options qui s’appliquent immédiatement : **Votre nom**, utilisé pour vos annotations PDF et vos commentaires dans Design et Présentation ; **Animations** (suivre le système, complètes, réduites ou aucune) ; afficher ou non le titre et la description des cartes à l’accueil ; et, dans un navigateur, ouvrir ou non les liens dans un nouvel onglet d’un clic du milieu."
+          },
+          {
+            "text": "Dans Paramètres › **Sauvegarder**, choisissez **Exporter les paramètres** pour enregistrer dans un fichier vos réglages, la disposition de l’accueil, le thème, la langue et les préférences de chaque éditeur. **Importer les paramètres…** les restaure ici ou sur un autre appareil. Les clés de fournisseurs d’IA ne sont jamais exportées. Dans le navigateur, l’export peut aussi inclure les documents qui y sont stockés."
+          },
+          {
+            "text": "Le menu **Informations** de la barre supérieure donne accès aux pages Styles, Aide, Licences, Confidentialité et À propos. Chacune s’ouvre dans un nouvel onglet ; vos fichiers restent ouverts."
+          },
+          {
+            "text": "**Téléchargement et stockage** compare l’application de bureau aux installations complète et légère de l’application web, indique la place occupée par les fichiers hors ligne de GladOffice et propose **Effacer les téléchargements hors ligne**. Dans l’application de bureau, ce bouton ouvre **Mises à jour et stockage**."
+          },
+          {
+            "text": "Sur un écran de 650 px de large ou moins, les boutons de la barre supérieure sont regroupés sous un seul bouton **Menu**."
+          }
+        ]
+      },
+      {
+        "h2": "Utiliser le clavier",
+        "list": [
+          {
+            "text": "Sur chaque page, le premier appui sur Tab sélectionne **Aller à l’éditeur** (sur l’accueil, **Aller au contenu**). Ce lien n’apparaît que lorsqu’il a le focus. Activez-le pour passer la barre supérieure et atteindre le bouton **Fichier** de l’éditeur ouvert."
+          },
+          {
+            "text": "Où que vous soyez dans l’éditeur ouvert, F6 place le focus sur son onglet dans la barre supérieure. Depuis cette barre, la même touche ramène le focus au bouton **Fichier** de l’éditeur. Si le navigateur se réserve F6, appuyez sur Ctrl+F6. Ce raccourci est utile là où Tab a une autre fonction : insérer une tabulation dans une page de document, passer à la cellule suivante dans une feuille de calcul ou mettre du code en retrait dans l’éditeur."
+          },
+          {
+            "text": "Tab et Shift+Tab parcourent toutes les commandes dans l’ordre de lecture : la barre supérieure, la rangée du menu Fichier et la barre d’outils ou le ruban de l’éditeur, ses panneaux, le document et la barre d’état. Depuis le bouton **Fichier**, Shift+Tab ramène à la barre supérieure. Les boutons qui apparaissent au survol, comme Dupliquer, Masquer et Supprimer sur une miniature de diapositive, apparaissent aussi lorsque l’un d’eux a le focus. Dans la barre supérieure, Delete ferme l’onglet qui a le focus."
+          },
+          {
+            "text": "Escape ferme le menu, le volet contextuel ou la boîte de dialogue, en commençant par l’élément le plus imbriqué, puis rend le focus à la commande qui l’a ouvert."
+          },
+          {
+            "text": "Une seule pression sur Tab permet d’atteindre chaque groupe d’onglets : ceux du ruban de [Document](apps/doc) ou de [PDF](apps/pdf), ceux de l’inspecteur de [Dessin vectoriel SVG](apps/svg) ou ceux des panneaux de [Musique et partitions](apps/music). Les flèches Left et Right passent d’un onglet à l’autre (le sens est inversé dans les langues qui s’écrivent de droite à gauche). Home et End vont au premier et au dernier onglet. Enter ou Space ouvre l’onglet sélectionné."
+          },
+          {
+            "text": "Les lignes sur lesquelles vous cliquez sont aussi accessibles au clavier, par exemple le nom d’un calque dans Dessin vectoriel SVG, ou le titre d’un signet ou un commentaire dans l’application PDF. Enter ou Space sélectionne l’élément (un signet mène à sa page). F2 permet de le renommer ou de le modifier, comme un double-clic."
+          }
+        ]
+      },
+      {
+        "h2": "Utiliser votre propre agent de programmation pour l’IA",
+        "paragraphs": [
+          "Dans **Paramètres de l’IA**, le fournisseur **Agent local (ACP)** permet au panneau d’IA d’utiliser un agent de programmation installé sur votre ordinateur et auquel vous vous êtes connecté. C’est l’abonnement de cet agent qui couvre l’utilisation, sans clé API. GladOffice ne lance l’agent que lorsque vous appuyez sur Envoyer. Il modifie le document ouvert via le serveur MCP de GladOffice. Chaque modification peut être annulée, et les demandes d’autorisation de l’agent apparaissent dans le panneau."
+        ],
+        "list": [
+          {
+            "text": "Les agents locaux restent désactivés tant que vous ne les activez pas dans les paramètres, qu’une page web ne peut pas modifier. Sur le web, ouvrez les paramètres de l’extension de navigateur GladOffice (le bouton **Ouvrir les paramètres de l’extension** se trouve dans Paramètres de l’IA) et activez **Autoriser GladOffice à utiliser les agents d’IA locaux**. Dans l’application de bureau, ce réglage se trouve dans Paramètres de l’IA, sous **Agents locaux sur cet ordinateur**. Cochez ensuite les agents que GladOffice peut lancer."
+          },
+          {
+            "text": "À l’activation, un avertissement s’affiche. Confirmez avec **J’ai compris**. Vous devez faire confiance à gladoffice.com : le code de ce site peut lancer les agents que vous cochez et répondre à leurs demandes d’autorisation. Les conditions du fournisseur de l’agent doivent autoriser l’utilisation de votre abonnement par une application tierce. Certains l’interdisent, et les abonnements Claude ne sont pas utilisables ici."
+          },
+          {
+            "text": "La liste comprend Codex (via son adaptateur ACP, `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode et Kimi Code. **Agent personnalisé** accepte la ligne de commande de tout autre agent compatible avec ACP. Si un agent est introuvable, vous trouverez dans les paramètres de l’IA sa commande d’installation et sa commande de connexion, chacune avec le bouton **Copier**."
+          },
+          {
+            "text": "Sur le web, un agent local nécessite l’extension de navigateur GladOffice et le connecteur. Dans l’application de bureau, seul le connecteur est nécessaire. Vous trouverez la commande de configuration dans les paramètres de l’IA : `npx gladoffice setup`. L’application mobile ne prend pas en charge les agents locaux."
+          },
+          {
+            "text": "Les commandes Vérifier l’orthographe et Traduire la diapositive de la barre d’outils des diapositives interrogent directement un fournisseur. Elles sont donc masquées lorsque le fournisseur choisi est un agent local."
+          }
+        ]
+      },
+      {
+        "h2": "Copier l’instruction dans votre propre outil d’IA",
+        "paragraphs": [
+          "Certains abonnements à des outils d’IA ne permettent pas à une autre application de les piloter, mais vous pouvez y coller vous-même une instruction. Dans **Paramètres de l’IA**, choisissez le fournisseur **Copier l’instruction pour mon propre outil d’IA (connecté à GladOffice via MCP)**. GladOffice n’envoie alors aucune requête à l’IA et ne lance aucun agent. Chaque action d’IA, y compris Envoyer dans le panneau IA, copie une instruction à coller dans votre outil d’IA. Celui-ci lit et modifie le document ouvert via le serveur MCP de GladOffice."
+        ],
+        "list": [
+          {
+            "text": "L’instruction indique l’onglet ouvert, la sélection éventuelle et les outils GladOffice à utiliser. Elle se termine par votre demande. Elle ne contient jamais le texte du document : votre outil d’IA le lit lui-même. Chaque modification a lieu dans l’onglet ouvert et peut être annulée avec Annuler."
+          },
+          {
+            "text": "Une fenêtre affiche l’instruction. Vous pouvez la modifier et la recopier avec **Copier à nouveau**. La fenêtre se ferme après 5 secondes, sauf si vous placez le pointeur dessus ou y saisissez du texte. En cas d’échec de la copie, elle vous en avertit et reste ouverte."
+          },
+          {
+            "text": "Votre outil d’IA a besoin du connecteur GladOffice, à configurer avec `npx gladoffice setup`. L’onglet GladOffice doit rester ouvert. Si l’outil ne peut pas y accéder, l’instruction lui demande de vous expliquer comment le connecter. Comme avec un agent local, Vérifier l’orthographe, Traduire la diapositive et Générer le code sémantique sont masqués avec ce fournisseur. L’application mobile ne propose pas ce fournisseur."
+          }
+        ]
+      },
+      {
+        "h2": "Modèles d’IA intégrés",
+        "paragraphs": [
+          "Certains outils exécutent un modèle d’IA sur votre appareil. Dans le navigateur, chaque modèle se télécharge depuis le site de GladOffice à la première utilisation de l’outil et fonctionne ensuite hors ligne. Les modèles sont préinstallés dans l’application de bureau. Ils ne nécessitent pas de fournisseur d’IA et sont indépendants de l’assistant IA."
+        ],
+        "list": [
+          {
+            "text": "**Supprimer l’arrière-plan** détoure le sujet d’une image dans l’[application Image](apps/image), ainsi que dans Document, Feuille de calcul, Présentation, Design et PDF."
+          },
+          {
+            "text": "L’option **IA** dans Remplissage selon le contenu et Correcteur localisé de l’[application Image](apps/image) permet d’effacer un objet ou un défaut."
+          },
+          {
+            "text": "La reconnaissance de texte (OCR) repère le texte d’un document numérisé : **Reconnaître le texte** dans l’[application PDF](apps/pdf) et **Reconnaître le texte (OCR)** dans l’[application Image](apps/image)."
+          },
+          {
+            "text": "La synthèse vocale lit vos textes en chinois ou en anglais : **Insérer une voix de synthèse…** dans l’[application Audio](apps/audio) et **Générer une narration à partir du texte…** sur la piste Voix de l’application [Vidéo](apps/movie)."
+          }
+        ]
+      },
+      {
+        "h2": "Comment ces pages sont rédigées",
+        "paragraphs": [
+          "Chaque page décrit ce que GladOffice fait aujourd’hui. Les fonctions prévues sont marquées **à venir**. Les associations entre applications et fichiers proviennent des applications elles-mêmes : les pages et l’application concordent.",
+          "Découvrez comment GladOffice traite vos fichiers sur la [page de confidentialité](/privacy)."
+        ]
+      }
+    ]
+  },
+  "apps": {
+    "title": "Applications GladOffice : documents, PDF et plus | GladOffice",
+    "description": "Douze éditeurs de documents, diapositives, PDF, designs, dessins, vidéos, code, musique, images et son, et dix visionneuses, dans votre navigateur.",
+    "h1": "Applications",
+    "lead": "Douze éditeurs et dix visionneuses dans votre navigateur. Ouvrez une page pour découvrir une application, les fichiers qu’elle ouvre et enregistre et ses conversions."
+  },
+  "formats": {
+    "title": "Formats de fichiers : définition et ouverture | GladOffice",
+    "description": "Documents, feuilles de calcul, présentations, images, son, vidéo, livres numériques, archives : chaque format expliqué et l’application GladOffice qui l’ouvre.",
+    "h1": "Formats de fichiers",
+    "lead": "Ce qu’est chaque format, ce qu’il contient et l’application GladOffice qui l’ouvre dans votre navigateur."
+  },
+  "convert": {
+    "title": "Convertir gratuitement sans téléversement | GladOffice",
+    "description": "Convertissez documents, PDF, images, son et livres numériques sur votre appareil. Chaque page détaille les étapes, ce qui est conservé et ce qui change.",
+    "h1": "Conversions",
+    "lead": "Chaque page de conversion détaille les étapes dans l’application, ce qui est conservé et ce qui change."
+  }
+}

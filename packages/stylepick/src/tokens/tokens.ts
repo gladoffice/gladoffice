@@ -6,6 +6,7 @@
  * W3C Design Tokens (DTCG) file. Pure: no artboard, no DOM.
  */
 import { contrast, luminance } from '../core/color'
+import { RADIUS_ROLES, type RadiusRole } from '../items/types'
 import type { PromptDesign, StylePromptData } from '../prompt/style-prompt'
 
 export type Scheme = 'light' | 'dark'
@@ -112,6 +113,8 @@ export interface DesignTokens {
   space: number[]
   /** px; `full` is 9999 for a rounded style, 0 for a square one */
   radius: { sm: number; md: number; lg: number; full: number }
+  /** px per kind of element the shape's `radii` names (4.2, Per-element radius) */
+  radii: Partial<Record<RadiusRole, number>>
   /** CSS shorthands; their colours are `var(--color-*)` of the scheme in use */
   border: string
   rule: string
@@ -128,7 +131,8 @@ export function designTokens(d: StylePromptData): DesignTokens {
   const colour = Object.fromEntries(schemes.map((sc) => [sc, schemeColours(d, sc)]))
 
   // type: families, the scale from the density's ratio, weights, line heights
-  const ratio = RATIO[g.density]
+  // the style's own type behaviour where it has one (8.1, Prompt fields), else by density
+  const ratio = d.type?.ratio ?? RATIO[g.density]
   const size = (step: number) => Math.round(16 * ratio ** step)
   const text = Object.fromEntries(LEVELS.map(([level, step]) => [level, size(step)])) as Record<
     TextLevel,
@@ -141,8 +145,8 @@ export function designTokens(d: StylePromptData): DesignTokens {
     return f ? [f.family, f.generic] : ['sans-serif']
   }
   const leading = {
-    heading: { dense: 1.1, medium: 1.15, sparse: 1.2 }[g.density],
-    body: { dense: 1.5, medium: 1.55, sparse: 1.6 }[g.density],
+    heading: d.type?.heading?.lineHeight ?? { dense: 1.1, medium: 1.15, sparse: 1.2 }[g.density],
+    body: d.type?.body?.lineHeight ?? { dense: 1.5, medium: 1.55, sparse: 1.6 }[g.density],
     cjk: 1.7,
   }
 
@@ -160,6 +164,15 @@ export function designTokens(d: StylePromptData): DesignTokens {
     lg: md && Math.min(48, Math.round(md * 1.5)),
     full: md ? 9999 : 0,
   }
+  // a role's own corner: a pill at 0.5, else as `md` from the fraction
+  const roleRadius = (f: number) =>
+    f === 0 ? 0 : f >= 0.5 ? 9999 : Math.min(32, Math.max(1, Math.round(f * 160)))
+  const radii = Object.fromEntries(
+    RADIUS_ROLES.filter((r) => shape.radii?.[r] !== undefined).map((r) => [
+      r,
+      roleRadius(shape.radii![r]!),
+    ]),
+  ) as DesignTokens['radii']
   const border = shape.outline
     ? `${Math.max(1, Math.round(shape.outline.width))}px ${shape.outline.style ?? 'solid'} ${roleColour(shape.outline.role, shape.outline.alpha)}`
     : 'none'
@@ -195,6 +208,7 @@ export function designTokens(d: StylePromptData): DesignTokens {
     leading,
     space: [...SPACE],
     radius,
+    radii,
     border,
     rule: `${ruleWidth}px ${lines.compound ? 'double' : (lines.dash ?? 'solid')} var(--color-border)`,
     // a hard shadow grows by half for dialogs, a soft one doubles
@@ -233,6 +247,9 @@ export const shapeCss = (t: DesignTokens) => [
   `--radius-md: ${px(t.radius.md)};`,
   `--radius-lg: ${px(t.radius.lg)};`,
   `--radius-full: ${px(t.radius.full)};`,
+  ...RADIUS_ROLES.filter((r) => t.radii[r] !== undefined).map(
+    (r) => `--radius-${r}: ${px(t.radii[r]!)};`,
+  ),
   `--border: ${t.border};`,
   `--rule: ${t.rule};`,
   `--shadow-1: ${t.shadow[0]};`,
@@ -322,6 +339,9 @@ export function tokensJson(t: DesignTokens): Record<string, unknown> {
       })),
     },
     space: Object.fromEntries(t.space.map((n, i) => [String(i + 1), dimension(n)])),
-    radius: map(['sm', 'md', 'lg', 'full'] as const, (k) => dimension(t.radius[k])),
+    radius: {
+      ...map(['sm', 'md', 'lg', 'full'] as const, (k) => dimension(t.radius[k])),
+      ...Object.fromEntries(Object.entries(t.radii).map(([r, n]) => [r, dimension(n!)])),
+    },
   }
 }

@@ -89,17 +89,8 @@ export function isRenderableTabStop(stop: TabStop): boolean {
   return stop.val !== 'clear'
 }
 
-/** A ruler edit makes the whole set direct (Word writes style-inherited stops
-    out too). An inherited stop the user removed or moved needs a `clear` at its
-    old position, or the style chain puts it back on reopen. Exported for tests. */
-export function directTabStops(original: TabStop[], edited: TabStop[]): TabStop[] {
-  const clears = original
-    .filter((s) => s.inherited && !edited.some((e) => e.pos === s.pos))
-    .map((s): TabStop => ({ pos: s.pos, val: 'clear' }))
-  return [...edited.map(({ inherited: _inherited, ...s }) => s), ...clears].sort(
-    (a, b) => a.pos - b.pos,
-  )
-}
+/** shared with the agent's setTabStops (docs-core editor/tab-stop-list.ts) */
+export { directTabStops } from '@gladoffice/docs-core/editor/tab-stop-list'
 
 /**
  * Stable identity per stop, carried across renders. The stop list is re-parsed

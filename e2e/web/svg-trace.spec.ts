@@ -85,26 +85,6 @@ test.beforeEach(async ({ page }) => {
 test('Trace image turns the picture into one group per colour, as one undo step', async ({
   page,
 }, testInfo) => {
-  const svg = await openDrawing(
-    page,
-    testInfo.outputPath('logo.svg'),
-    drawing(await logo(page), 400, 400),
-  )
-  const dialog = await openTrace(svg)
-  await traced(dialog)
-  await dialog.locator('[data-trace-apply]').click()
-  await expect(dialog).toBeHidden()
-  await svg.getByRole('tab', { name: 'Layers' }).click()
-  await expect(svg.locator('.layer-row', { hasText: 'Traced image' })).toBeVisible()
-  await expect(svg.locator('.artboard [data-node-id="pic"]')).toHaveCount(0)
-  await page.keyboard.press('ControlOrMeta+z')
-  await expect(svg.locator('.layer-row', { hasText: 'Traced image' })).toHaveCount(0)
-  await expect(svg.locator('.artboard [data-node-id="pic"]')).toHaveCount(1)
-})
-
-test('the trace chunk loads only when the dialog opens and stays within its size budget', async ({
-  page,
-}, testInfo) => {
   const loaded: { url: string; bytes: number }[] = []
   page.on('response', async (response) => {
     if (!/\.(js|wasm|css)(\?|$)/.test(response.url())) return
@@ -127,6 +107,9 @@ test('the trace chunk loads only when the dialog opens and stays within its size
   // its modules and chunks are named trace…: trace-dialog, trace-worker, trace.wasm
   const isTrace = (url: string) => /^trace/i.test(new URL(url).pathname.split('/').pop()!)
   expect(loaded.filter((r) => isTrace(r.url))).toEqual([])
+  const origin = new URL(page.url()).origin
+  const requests: string[] = []
+  page.on('request', (request) => requests.push(request.url()))
   const before = loaded.length
   const dialog = await openTrace(svg)
   await traced(dialog)
@@ -136,25 +119,23 @@ test('the trace chunk loads only when the dialog opens and stays within its size
   testInfo.annotations.push({ type: 'trace bytes', description: String(bytes) })
   // the dev server serves every module on its own: the budget is the build's
   if (!opened.some((r) => r.url.includes('/@fs/'))) expect(bytes).toBeLessThan(BUDGET)
-})
-
-test('Trace image makes no network request', async ({ page }, testInfo) => {
-  const svg = await openDrawing(
-    page,
-    testInfo.outputPath('logo.svg'),
-    drawing(await logo(page), 400, 400),
-  )
-  const origin = new URL(page.url()).origin
-  const requests: string[] = []
-  page.on('request', (request) => requests.push(request.url()))
-  const dialog = await openTrace(svg)
-  await traced(dialog)
   // everything it fetched is the app's own code from its own origin
   expect(
     requests.filter(
       (url) => !url.startsWith(origin) && !url.startsWith('data:') && !url.startsWith('blob:'),
     ),
   ).toEqual([])
+  await dialog.locator('[data-trace-apply]').click()
+  await expect(dialog).toBeHidden()
+  await svg.getByRole('tab', { name: 'Layers' }).click()
+  await expect(svg.locator('.layer-row', { hasText: 'Traced image' })).toBeVisible()
+  await expect(svg.locator('.artboard [data-node-id="pic"]')).toHaveCount(0)
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(svg.locator('.layer-row', { hasText: 'Traced image' })).toHaveCount(0)
+  await expect(svg.locator('.artboard [data-node-id="pic"]')).toHaveCount(1)
+
+  await openTrace(svg)
+  await traced(dialog)
   // a settings change traces again without fetching anything for the trace (the app may
   // load its own idle-time chunks meanwhile)
   requests.length = 0

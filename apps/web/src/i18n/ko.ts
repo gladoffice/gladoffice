@@ -13,8 +13,6 @@ export default {
   switchToLight: '라이트 테마로 전환',
   switchToDark: '다크 테마로 전환',
   language: '언어',
-  aiSettings: 'AI 설정',
-  aiSettingsTip: '내 API 키로 쓰는 AI',
   github: 'GitHub의 GladOffice',
   info: '정보',
   downloadStorage: '다운로드 및 저장 공간',
@@ -249,8 +247,6 @@ export default {
   saveFormat_flac: 'FLAC 오디오, 16비트 (.flac)',
   saveFormat_flac24: 'FLAC 오디오, 24비트 (.flac)',
   saveFormat_ogg: 'Ogg Opus 오디오 (.ogg)',
-  aiDialogTitle: '내 키로 쓰는 AI',
-  closeAiSettings: 'AI 설정 닫기',
   aiLoading: '로컬 AI 설정을 불러오는 중…',
   aiLoadFailed: 'AI 설정을 불러올 수 없습니다: {error}',
   dismiss: '알림 닫기',
@@ -477,7 +473,7 @@ export default {
   footerAbout: '소개',
   footerLicenses: '라이선스',
   footerStyles: '스타일',
-  footerKnowledge: '가이드',
+  footerHelp: '도움말',
   opensInNewTab: '새 탭에서 열립니다',
   installTitle: 'GladOffice 설치',
   installIntro:
@@ -709,6 +705,20 @@ export default {
   versionsLoadFailed: '버전 기록을 불러올 수 없습니다: {error}',
   versionKeepFailed: '“{name}”의 버전을 기록에 보관할 수 없습니다: {error}',
   versionMissing: '이 버전은 더 이상 이 기기에 저장되어 있지 않습니다.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: '폴더에 기록 보관…',
+  gitFolderPickHolder: '“{name}”이 들어 있는 폴더나 그 상위 폴더를 선택하세요.',
+  gitFolderLarge:
+    '“{name}”에는 큰 파일({size})이 있습니다. 기록은 변경할 때마다 파일 전체의 사본을 보관하므로 폴더가 그만큼 커집니다.',
+  saveWithNoteMenu: '메모를 남기고 저장…',
+  saveWithNote: '메모를 남기고 저장',
+  saveNote: '메모',
+  versionEditNote: '메모 편집…',
+  versionNote: '메모',
+  settingsAskNote: '저장할 때 메모를 남길지 묻기',
+  gitFolderDisable: '기록 보관 중지',
+  gitRestoreConfirm:
+    '디스크에 있는 {name} 파일을 {time} 버전으로 바꿀까요? 복원한 버전이 다음 버전이 됩니다.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: '글꼴 포함',
   fontEmbedList: '포함할 글꼴',
@@ -755,9 +765,14 @@ export default {
   hiddenDataExternalLinks: '다른 파일에 대한 링크',
   hiddenDataMacros: '매크로',
   hiddenDataEditProperties: '편집…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: '다른 창에 열려 있음',
+  openElsewhereText: '이 파일은 다른 창에 열려 있습니다. 여기서는 읽기 전용입니다.',
+  openElsewhereEditHere: '여기서 편집',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    '“{name}” 파일이 다른 창에 열려 있어 이 창에서는 저장되지 않았습니다. 먼저 “여기서 편집”을 선택하세요.',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name}을 열려면 더 최신 GladOffice가 필요합니다',
+  newerFile:
+    '이 파일은 더 최신 버전의 GladOffice에서 만들었습니다. 파일을 열려면 GladOffice를 업데이트하세요.',
+  newerFileGet: '최신 GladOffice 받기',
 } satisfies ShellStrings

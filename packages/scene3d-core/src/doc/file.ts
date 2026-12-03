@@ -5,11 +5,12 @@
  * A primitive or a recipe is written as its mesh and built again on opening.
  */
 import type { Camera, Light, Mesh, Object3D } from 'three'
+import type { NewerFormat } from '@gladoffice/platform/newer-format'
 import { bindToUuids, type AnimExtras } from '../anim/model'
 import { disposeObject } from '../io/dispose'
-import { loadModel } from '../io/load'
+import { loadModel, type LoadOptions } from '../io/load'
 import { writeGlb } from '../io/save'
-import type { SceneDoc, SceneDocOptions } from './doc'
+import type { SceneDoc } from './doc'
 import { carryMaterials, toStandard } from './material'
 import { dataOf } from './nodes'
 import { SHAPES, primitiveDefaults, primitiveError, primitiveGeometry } from './primitives'
@@ -22,6 +23,19 @@ const SCENE_VERSION = { schema: 1, minor: 0 } as const
 
 type SceneExtras = Partial<SceneSettings> &
   AnimExtras & { format?: string; schema?: number; minor?: number; version?: number }
+
+export interface SceneDocOptions {
+  /** builds recipe nodes; by default `buildRecipe` of `./recipe`, loaded on first use */
+  buildRecipe?: RecipeBuilder
+  renderer?: LoadOptions['renderer'] // `open`: KTX2 textures' renderer (`./io` loadModel)
+  onNewerMinor?(version: { schema: number; minor: number }): void // `open`: first Save copies
+  /**
+   * `open`: a scene of a newer major. It opens as the file's plain geometry, what this
+   * version reads of it, and must stay read-only: its first Save is a Save As, so the newer
+   * scene's extras are never written over (docs/spec/scene3d.md, Saving and opening).
+   */
+  onNewer?(newer: NewerFormat): void
+}
 
 export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
   const root = doc.root
@@ -99,6 +113,16 @@ export async function openInto(
       if (typeof minor === 'number' && Number.isInteger(minor) && minor > SCENE_VERSION.minor)
         options?.onNewerMinor?.({ schema: SCENE_VERSION.schema, minor })
     } else {
+      if (
+        settings?.format === SCENE_FORMAT &&
+        typeof settings.schema === 'number' &&
+        settings.schema > SCENE_VERSION.schema
+      )
+        options?.onNewer?.({
+          format: SCENE_FORMAT,
+          fileSchema: settings.schema,
+          appSchema: SCENE_VERSION.schema,
+        })
       object.traverse((node) => delete node.userData.gladoffice)
     }
     for (const child of [...object.children]) await adopt(child, doc.root, build)

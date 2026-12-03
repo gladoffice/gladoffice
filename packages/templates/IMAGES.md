@@ -89,6 +89,19 @@ comment at the top of a code-art source):
    macro photograph, isometric illustration…
 6. **Mood** — one or two words.
 
+**Brief conventions** (every artwork brief, ours or one sent to Dot in a package prompt):
+
+- **A picture sent as a style reference**: the brief says "take only the style, not the subject,
+  pose, composition or text". The reference lends medium, line, palette and texture; the
+  subject and the layout come from the brief's own six lines.
+- **Photo to drawing** (a photograph redrawn as an illustration, a line drawing or a cut-out
+  drawing): "redraw from scratch, don't add texture onto the photo". A filtered or textured
+  photo is rejected in review.
+- **Cover and hero art**: design the visual metaphor first. Write in one line what the picture
+  stands for and the object or scene that carries it ("a paper boat made from the annual report"
+  for a first-year review), then the six lines; a cover that only shows the subject's kind (a
+  laptop for a tech deck) goes back.
+
 ## 4. Make it stunning, not stock
 
 - **One visual language per template.** All images in a template share light, medium and colour
@@ -171,6 +184,7 @@ Code art can be gorgeous when it commits to a medium:
 | `createdAt`                  | `YYYY-MM-DD`                                                                                                                                                        |
 | `width` · `height` · `bytes` | measured by the tools; the validator re-checks them                                                                                                                 |
 | `description`                | optional alt-text style description                                                                                                                                 |
+| `medium`                     | optional: how the picture is made, one of the 13 medium ids of section 12 (`medium`); import tools keep a sidecar's `medium`                                        |
 
 The tools fill this in — don't edit sizes by hand. Never pass off a copyrighted image as generated;
 only CC0 or self-generated images go into the store. API keys are never written to the manifest or logs.
@@ -309,7 +323,8 @@ everyday articles; 26 of the 1,339 left out for Dot's rework); 43 of the 47 PX5 
 pictures left out came back redrawn in Dot's package PXR1 the same day (same ids, `pack:
 PXR1`); the seventh, PX7 (2026-11-30), has 2,554 more for 1,267 subjects of the 2026-11-29 gap
 audit (2,633 delivered, 79 left out for Dot's rework; 3 of the 4 earlier redraws came back in
-its batch PX7-R): classic stock and everyday subjects,
+its batch PX7-R; the 79 pictures left out came back redrawn in Dot's package PX7RW the same
+day, same ids, `pack: PX7RW`, all kept): classic stock and everyday subjects,
 animals, plants, food and drink, objects, places, buildings and vehicles, people at work and in
 activities, weather, science and money concepts, holidays, backgrounds and viewpoints, space
 and science fiction, and 74 cartoon, anime, manga and comic illustrations (`kind` `illustration`,
@@ -346,8 +361,8 @@ the new categories `toon` and `cosmos`); each was reviewed by eye before the imp
   already were concepts, the other 682 got terms in the lexicon job TR29 (Dot, 2026-11-30); of PX6's 3,590 tags, 1,268 were
   concepts and the 2,322 others got terms in TR29 too (2,912 distinct tags of PX5 and PX6 in all, now 14,312
   lexicon concepts). The 54 tags that only the PXR1 redraws carry got terms in the lexicon job TR30 (Dot, 2026-11-30;
-  now 14,366 lexicon concepts); only the older concept `spectators` has no terms yet (TODO.md). Of PX7's 8,772 tags, 2,433 were concepts, 39 more became concepts at the import
-  (terms in every language already) and the other 6,300 wait for a Dot lexicon job (TODO.md; now 14,405 lexicon concepts).
+  now 14,366 lexicon concepts); only the older concept `spectators` has no terms yet (TODO.md). Of the 8,989 tags of PX7 and PX7RW, 2,507 were concepts, 39 more became concepts at the imports
+  (terms in every language already) and the other 6,443 wait for a Dot lexicon job (TODO.md; now 14,405 lexicon concepts).
 - **Import**, idempotent, after the visual review:
 
   ```bash
@@ -524,6 +539,64 @@ rules only (no AI at build or run time):
   lexicon (its English concept list, `scripts/build-lexicon.mjs`), each once, in the
   sentence's order. A query in any language reaches them through the lexicon, as the
   template search does.
+- `medium` (owner decision, 2026-12-01): how an illustration (or a 3D render) is rendered,
+  one of 13 ids (`PICTURE_MEDIUMS`, `packages/platform/src/picture-mediums.mjs`):
+  `photo`, `3d-render`, `watercolour`, `gouache-or-painted`, `oil-or-acrylic`,
+  `ink-or-line-art`, `pencil-or-charcoal`, `woodcut-or-linocut`, `risograph-or-screenprint`,
+  `flat-vector`, `paper-cut-or-collage`, `pixel-art`, `mixed-or-other`. What a picture _is_
+  stays its manifest `kind` (photo, illustration, texture, pattern, graphic); no medium is
+  made up for a photo, a texture or a pattern. The first of these that gives one:
+  1. the manifest's `medium` (section 9; a delivery's sidecar carries it; when present it must
+     be one of the 13: `""` or `null` is refused);
+  2. a reviewed label in `assets/picture-mediums.json` (`{ "<asset name>": "<medium>" }`,
+     one per line); a cut-out (section 13) takes its original's (`derivedFrom`);
+  3. rules (`ruleMedium`), for a `kind: illustration` only: an `.svg` file is `flat-vector`;
+     a style sample (`<style>--<theme>`) takes the medium its style implies, where
+     stylepick's style data says it plainly (`STYLE_MEDIUMS`: the style's `category`, e.g.
+     `printmaking/relief-print` → `woodcut-or-linocut`, or the style id, e.g. `watercolor`,
+     `ink-wash`, `pixel`, `lowpoly`); else the medium word the prompt names first
+     (`PROMPT_MEDIUMS`, one small table: watercolour, gouache, oil or acrylic painting, ink,
+     ink-wash or line drawing, pencil or charcoal drawing, woodcut or linocut, risograph or
+     screen print, flat vector, paper cut or collage, pixel art, 3D render). The prompt's
+     `Avoid:` sections never count; its `Medium:` section, where it has one, speaks for the
+     rest; and what it rules out ("no 3D render", "No words, symbols, gradients or 3D
+     rendering") does not count, to the end of that sentence.
+
+  Otherwise it is unset, which is allowed: the Type filter still shows the picture by its kind.
+
+  **Type filter** (owner decisions, 2026-12-01). One filter, derived from both facts, in the
+  browser's Type select, the library address's `type`, `picture_search`'s `type` and
+  `design pictures --type` (`design_pictures.type`). One table (`ofPictureType`,
+  `packages/platform/src/picture-mediums.mjs`); the index carries the kind as form bits
+  (below). The medium decides where it is known, the kind where it is not: a photoreal picture
+  whose manifest kind is `illustration` but whose medium is `photo` is a Photo, where users
+  look for it.
+
+  | type           | label              | pictures                                                                                         |
+  | -------------- | ------------------ | ------------------------------------------------------------------------------------------------ |
+  | (none)         | Any                | every picture                                                                                    |
+  | `photo`        | Photo              | medium `photo`, or kind `photo` with no medium                                                   |
+  | `3d`           | 3D render          | medium `3d-render`, whatever the kind                                                            |
+  | `illustration` | Illustration (all) | an illustration medium (the five below, `mixed-or-other`), or kind `illustration` with no medium |
+  | `painted`      | Painted (indented) | medium `watercolour`, `gouache-or-painted`, `oil-or-acrylic`                                     |
+  | `drawn`        | Drawn (indented)   | medium `ink-or-line-art`, `pencil-or-charcoal`                                                   |
+  | `print`        | Print (indented)   | medium `woodcut-or-linocut`, `risograph-or-screenprint`                                          |
+  | `vector`       | Vector (indented)  | medium `flat-vector`, `pixel-art`                                                                |
+  | `collage`      | Collage (indented) | medium `paper-cut-or-collage`                                                                    |
+  | `texture`      | Texture & pattern  | kind `texture` or `pattern`                                                                      |
+
+  So Illustration (all) is kind `illustration` minus the mediums `photo` and `3d-render`, an
+  illustration of unknown or mixed medium included, and each sub-type is within it. A graphic
+  shows under Any only. Every photo and illustration is under Photo, 3D render or
+  Illustration (all), every texture and pattern under Texture & pattern: none is hidden.
+
+  The reviewed labels come from Codex vision passes (owner decision, 2026-12-01), imported by
+  `tools/images/import-medium-labels.mjs`: a label at confidence 0.8 or more is kept; one
+  below 0.8 is looked at again and kept when both looks agree, the first look's kept when
+  they disagree within one sub-type (painted…collage, or `3d`: the filter is the same), and
+  left unset otherwise. A pass updates only the pictures it covers; the other labels stay
+  (`--replace` starts over). `checkLibrary` refuses a manifest or a label medium that is not
+  one of the 13.
 
 **Browser index** (`src/library/`, served as `library/` beside the template files, never in the
 initial JavaScript or the catalogue index; read for every restyle, since a template's pictures
@@ -539,28 +612,39 @@ shard names, the text sides, the subjects and, for each subject, its similar sub
 list, the text side as a position in `sides`, flags as bits: 1 `crop-square-tight`, 2 cut-out,
 4 thumbnail, 8 not suggested; the subject as a position in `subjects`, or −1), followed by
 three more fields: the kind as a position in `kinds`, the colours as bits in the order of
-`colours` (both lists in `index.json`), and the keywords as positions in `keywords.json`
-(orientation and copy space are read from the aspect and the text side), and two for the
+`colours` (both lists in `index.json`), and the keywords as positions in the index's
+keyword list (orientation and copy space are read from the aspect and the text side), and two for the
 browse order (docs/spec/libraries.md, 8): how many templates use the picture, and its import
-day as a position in `days` (the manifest's `createdAt` dates, newest first; −1 for none).
-Flag 16 marks a typical picture (`origin: "typical"`). The pictures that
+day as a position in `days` (the manifest's `createdAt` dates, newest first; −1 for none),
+and last its medium as a position in `mediums` (`index.json`; −1 for none).
+Flag 16 marks a typical picture (`origin: "typical"`); flags 32, 64 and 128 give its form
+from the manifest's `kind`: photo, illustration, texture or pattern (a graphic has none). The pictures that
 are not suggested are in shards of their own, `extra-1.json`, `extra-2.json`… (in name
 order, as many as keep each within the budget), listed in `index.json` as `extra`; a
 ranking never loads them, browsing and searching load every shard. The subject sentences
 (tooltips) are not in the shards: each shard has a file beside it, `<shard>.text.json`,
 with its rows' sentences in order, loaded when a tooltip of that shard is first needed.
 The keywords are not in `index.json` either (2026-11-30: the typical pictures' tags had
-pushed it over its budget): `keywords.json` lists them, every keyword once in code-point
-order, and is read with the first search (a non-empty query in the browser,
-`picture_search`, `design pictures`), never for a ranking, a restyle or a browse without a
-query. Every file stays within **48 KB gzip** (docs/spec/quality.md, Budgets); a shard the new
+pushed it over its budget), nor in one file (2026-11-30, after PX7: 17,206 keywords, 72 KB
+gzip). The keyword list (every keyword once in code-point order, which the rows' positions
+count in) is written as a token index in hashed shards, `keywords-0.json` …
+`keywords-<n−1>.json` (`index.json` gives `keywordShards`, n): a token is a keyword, folded
+(lower case, without diacritics), or one word of a multi-word keyword, and each shard maps
+its tokens (`lexiconBucket(token, n)`, the lexicon's FNV-1a hash) to the positions of the
+keywords they stand for (one number, or the positions in rising order, each after the first
+as its distance from the one before). n is the fewest shards that keep each within **24 KB
+gzip**, half the file budget, so a search reads little. A search reads only the shards of
+its tokens: the folded concepts of its positions after the lexicon expansion, and their
+singulars (`textures` → `texture`); a picture has a keyword token when one of its keyword
+positions is listed under it. Never for a ranking, a restyle or a browse without a query.
+The CLI reads every shard. Every file stays within **48 KB gzip** (docs/spec/quality.md, Budgets); a shard the new
 fields push over it is split (`<group>-2.json`…, all parts listed for the group). Tests:
 `the browser index lists library pictures in the shard of each of their groups`, `rows
 decode to the record they came from`, `every picture is in the browser index with its
 kind`, `pictures that are not suggested are only in the extra shards`, `colour names come
 from the palette by hue`, `orientation and copy space come from the aspect and the text
-side`, `keywords are the lexicon concepts of the subject sentence`, `the keywords are a file
-of their own, read only by a search`.
+side`, `keywords are the lexicon concepts of the subject sentence`, `the keywords are a token
+index in hashed shards, each within its budget, and a search reads only its tokens' shards`.
 
 **Searching** (2026-11-30). The library browser, the in-app agent's `picture_search` and the
 CLI's `design pictures` (docs/spec/ai.md, Outside agents) score a picture with one matcher,
@@ -581,8 +665,19 @@ the interface language's, English's
 for a query with a Latin letter, every language of the query's writing systems, and every
 Latin-script language once a Latin word is no term of those; so a word of any language is
 found whatever the interface language. Only the subject and style names shown stay in the
-interface language and English. Everything loads on first search: `keywords.json`, the
-lexicon shards the query needs, and for `picture_search` the sentence files. Tests: `picture_search finds a
+interface language and English. Everything loads on first search: the
+keyword shards and the lexicon shards the query needs, and for `picture_search` the sentence files.
+A **type** (2026-12-01, Type filter above) is a filter, not a search word: the browser's Type
+select, the library address's `type` (docs/spec/libraries.md, 1), `picture_search`'s `type`
+and the CLI's `design pictures --type` keep only the pictures of that type; with a type and no
+kinds, a search takes every kind. Tests (`src/picture-medium.test.ts`): `the medium comes from
+the manifest, then the reviewed labels, then the rules`, `the medium is one of the 13 ids,
+and the manifest and the reviewed labels are checked`, `the medium rules: svg, style samples
+and prompt words, for illustrations only`, `the vision labels keep sure first passes,
+agreeing second looks and same-sub-type disagreements`, `a type comes from the kind and the
+medium: a 3D render only under 3D, an unknown illustration under Illustration (all)`, `the
+browser index rows carry the medium and the form, and the browser filters by type`,
+`picture_search keeps only pictures of the type`. Tests: `picture_search finds a
 typical picture by one of its tags`, `picture_search finds pictures for a word in another
 language`, `with a German interface the picture browser finds pictures for a Chinese and a
 Spanish word`, `a query word that names a kind weighs that kind, also inside a lexicon
@@ -598,6 +693,21 @@ twice changes nothing`, `pictures used as logos, decoration or listed are not in
 library record`.
 
 ## 13. Cut-outs
+
+Dot's PX-C01 through PX-C04, PX-D01 through PX-D13 and PX-CR1 deliveries supply native-alpha PNGs for the picture library (section 11a).
+Every PX-D and PX-CR1 sidecar carries the brief's `medium`; the import refuses a missing or unknown value and keeps
+it in the manifest record (section 9). A picture whose WebP stays over 400,000 bytes at the encoder's lowest quality
+step is left out. A PX-D or PX-CR1 record keeps the subject tags of its brief, not the meta tags every brief
+carries (`transparent background`, `isolated subject`, `wide composition`, `vertical composition`,
+`square composition`, `photograph`, `illustration`); a medium label that the picture contradicts is corrected in
+the record, not in the sidecar. Each keyword shard keeps its own gzip budget (section 12) and the builder adds a
+shard when one would pass it: a search reads only the shard of each query token (coordinator decision, 2026-12-02).
+Review the whole subject on light and dark backgrounds and its edges at native size.
+At least 8 % of the pixels must have alpha below 16, with fully transparent padding on
+every side as specified in the brief. Reject baked checkerboards, white or black mattes
+and clipped subjects. Encode accepted PNGs with the cut-out WebP encoder, retaining the
+canvas and alpha. Their manifest records use `method: native`, the delivered `alphaNote`
+and the brief's tags. The library builder measures the alpha and sets the cut-out flag.
 
 **Owner rules (2026-10-25).** Never cut an object out of a complex or scenic ground (a sea,
 a cloth, a wooden board, a desk scene, background props): the model drops content or leaves

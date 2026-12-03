@@ -1,0 +1,62 @@
+{
+  "title": "TSファイルとは？TypeScriptと動画の見分け方 | GladOffice",
+  "description": ".tsは通常TypeScriptのソースコードですが、MPEGトランスポートストリーム動画の場合もあります。種類を見分け、TypeScriptをブラウザーで開く方法を紹介します。",
+  "h1": "TS",
+  "name": "TypeScript",
+  "lead": "TypeScriptはJavaScriptに型を加えた言語です。`.ts`はテキストのソースコードで、コンパイラーがJavaScriptに変換します。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.ts`、`.tsx`"
+    },
+    {
+      "label": "開発元",
+      "value": "Microsoft。初版は2012年"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "プレーンテキストのソースコード"
+    },
+    {
+      "label": "同じ拡張子の別形式",
+      "value": "MPEGトランスポートストリーム動画（`.ts`）。バイナリーファイル"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "TSファイルとは",
+      "paragraphs": [
+        "TypeScriptはJavaScriptに型注釈、インターフェイス、列挙型を追加します。`tsc`などのツールが型を検査して取り除くため、変換結果はJavaScriptが動く環境で実行できます。`.tsx`にはReactコンポーネントなどで使うJSXタグ付きのTypeScriptを格納します。",
+        "同じ拡張子は、テレビ放送、多くの録画機器、ストリーミングのダウンロードで使うMPEGトランスポートストリーム動画にも使われます。動画の`.ts`はバイナリーで、数百メガバイトになることもあります。TypeScriptは短い、読めるテキストです。"
+      ]
+    },
+    {
+      "h2": "コードとテキストでできること",
+      "list": [
+        {
+          "text": "TypeScriptの構文を色分けし、`.tsx`ではJSXも色分けします。コンパイルや実行はしません。"
+        },
+        {
+          "text": "トランスポートストリーム動画など、テキストでない`.ts`は拒否し、テキストファイルではないというメッセージを表示します。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "TypeScriptソースを色分けして開き、保存します。動画の`.ts`は拒否します。"
+    }
+  ],
+  "faq": [
+    {
+      "q": ".ts動画を開けないのはなぜですか？",
+      "a": "GladOfficeは`.ts`をTypeScriptとして扱います。トランスポートストリーム動画はバイナリーなので、コードとテキストはテキストファイルではないと表示します。[ビデオアプリ](apps/video)も`.ts`動画を開けません。先に動画ツールでMP4に変換してください。"
+    },
+    {
+      "q": ".tsがコードか動画かを見分けるには？",
+      "a": "サイズと内容を確認してください。TypeScriptは`import`、`function`、`interface`などの語を含む小さなテキストです。動画は通常大きく、テキストエディターでは不規則なバイト列に見えます。"
+    }
+  ],
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
+}

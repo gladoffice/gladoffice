@@ -1,0 +1,65 @@
+{
+  "title": "Szablon XLTX: czym jest i jak go otworzyć | GladOffice",
+  "description": "XLTX to szablon Excel, punkt wyjścia dla nowych skoroszytów. Otwórz .xltx za darmo w przeglądarce jako nowy skoroszyt XLSX do wypełnienia i zapisania.",
+  "h1": "XLTX",
+  "name": "Szablon programu Excel",
+  "lead": "Plik XLTX to skoroszyt przeznaczony do kopiowania: budżet, faktura lub karta czasu pracy z gotowym układem, formułami i stylami. Jego otwarcie tworzy nowy skoroszyt.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.xltx`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.template`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Microsoft, część Office Open XML"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Ten sam ZIP z częściami XML co XLSX, oznaczony jako szablon"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik XLTX",
+      "paragraphs": [
+        "Plik XLTX to skoroszyt [XLSX](formats/xlsx), którego główna część jest oznaczona jako szablon. Po otwarciu szablonu w programie Excel otrzymujesz nowy skoroszyt bez nazwy, oparty na nim, a sam szablon pozostaje niezmieniony.",
+        "Szablon z makrami używa zamiast tego rozszerzenia `.xltm`."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice otwiera szablony",
+      "paragraphs": [
+        "Aplikacja Arkusz kalkulacyjny działa tak jak Excel. Otwarcie `budget.xltx` daje nowy skoroszyt `budget.xlsx` z tymi samymi arkuszami, formułami i stylami. Pierwszy zapis pyta o miejsce docelowe, więc szablon nigdy nie jest nadpisywany.",
+        "Szablon `.xltm` otwiera się podobnie jako nowy skoroszyt `.xlsm` z zachowaniem makr."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Otwiera `.xltx` jako nowy skoroszyt `.xlsx` oparty na szablonie. Nie zapisuje szablonów."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Otwiera się jako", "Makra"],
+    "rows": [
+      {
+        "label": "XLTX",
+        "cells": ["Nowy skoroszyt", "Nie"]
+      },
+      {
+        "label": "XLTM",
+        "cells": ["Nowy skoroszyt z obsługą makr", "Tak"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Sam plik", "Nie"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
+}

@@ -1,0 +1,122 @@
+{
+  "title": "Soubor ZIP: co je zač a jak ho otevřít či rozbalit | GladOffice",
+  "description": "ZIP je nejběžnější archivní formát. Zjistěte, co ZIP obsahuje, otevřete ho v prohlížeči, otevřete jeho soubory a rozbalte je. Zdarma, bez nahrávání.",
+  "h1": "ZIP",
+  "name": "Archiv ZIP",
+  "lead": "Soubor ZIP obsahuje mnoho souborů a složek v jednom, každý komprimovaný samostatně. Dokumenty Word, knihy EPUB a komiksy jsou soubory ZIP pod jiným názvem.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.zip`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/zip`"
+    },
+    {
+      "label": "Autor",
+      "value": "Phil Katz, PKWARE"
+    },
+    {
+      "label": "První vydání",
+      "value": "1989"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Archiv samostatně komprimovaných souborů s adresářem na konci"
+    },
+    {
+      "label": "Standard",
+      "value": "APPNOTE.TXT od PKWARE"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor ZIP",
+      "paragraphs": [
+        "Soubor ZIP ukládá každý soubor samostatně, obvykle komprimovaný metodou Deflate, a končí centrálním adresářem se seznamem souborů, jejich názvy, velikostmi a daty. Program může vypsat ZIP a vyjmout jeden soubor bez rozbalení zbytku.",
+        "Komprese v ZIP je bezeztrátová: rozbalený soubor je bajt po bajtu stejný jako vložený soubor."
+      ]
+    },
+    {
+      "h2": "Formáty, které jsou uvnitř soubory ZIP",
+      "paragraphs": [
+        "Mnoho formátů jsou archivy ZIP s pevnou sadou souborů: soubory Word, Excel a PowerPoint (`.docx`, `.xlsx`, `.pptx`), soubory OpenDocument, knihy EPUB a komiksy CBZ. GladOffice volí aplikaci podle přípony, takže `.docx` se otevře v aplikaci [Dokument](apps/doc), `.epub` či `.cbz` v aplikaci [E-kniha](apps/ebook) a jen `.zip` v aplikaci [Archiv](apps/archive)."
+      ]
+    },
+    {
+      "h2": "Co GladOffice čte v ZIP",
+      "list": [
+        {
+          "text": "Centrální adresář s názvy, velikostmi, komprimovanými velikostmi a daty, i v archivech Zip64, rozšíření pro velmi velké archivy."
+        },
+        {
+          "text": "Soubory uložené bez komprese nebo komprimované metodou Deflate. Soubory komprimované jinou metodou vypíše, ale nelze je otevřít ani rozbalit."
+        },
+        {
+          "text": "Názvy označené jako UTF-8. Ostatní názvy čte jako UTF-8, pokud jsou platné, jinak jako Latin-1."
+        },
+        {
+          "text": "Žádné šifrované ZIP: archiv s jedním šifrovaným souborem, klasicky nebo pomocí WinZip AES, odmítne."
+        }
+      ]
+    },
+    {
+      "h2": "ZIP bomby a jak se jim GladOffice brání",
+      "paragraphs": [
+        "ZIP bomba je malý archiv, který se rozbalí do obrovského množství dat. V aplikaci Archiv se soubor, který by po rozbalení přesáhl 500 MB nebo posunul součet nad 2 GB, vypíše, ale nikdy nerozbalí, a každý soubor se rozbaluje do bufferu o velikosti uvedené archivem.",
+        "Soubory Word a PowerPoint jsou také ZIP. Aplikace Dokument a Prezentace je před čtením kontrolují: nejvýše 10 000 částí, 512 MB na část a 1,5 GB celkem; část, která se rozbalí na víc, než uvádí, zastaví jeden bajt nad deklarovanou velikostí."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Vypisuje soubory jako strom, otevírá každý v jeho aplikaci a rozbaluje některé či všechny do složky nebo ke stažení."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Komprese", "Obsahuje", "V GladOffice"],
+    "rows": [
+      {
+        "label": "ZIP",
+        "cells": [
+          "Každý soubor samostatně, obvykle Deflate",
+          "Mnoho souborů a složek",
+          "Otevírá se v aplikaci Archiv"
+        ]
+      },
+      {
+        "label": "7z",
+        "cells": [
+          "Soubory společně komprimované v blocích, obvykle LZMA2",
+          "Mnoho souborů a složek",
+          "Otevírá; ukládá jako ZIP"
+        ]
+      },
+      {
+        "label": "TAR",
+        "cells": ["Žádné", "Mnoho souborů s unixovými oprávněními", "Otevírá; ukládá jako ZIP"]
+      },
+      {
+        "label": "GZ",
+        "cells": ["Deflate, jeden proud", "Jeden soubor, často TAR", "Otevírá; ukládá jako ZIP"]
+      },
+      {
+        "label": "RAR",
+        "cells": ["Vlastní metoda", "Mnoho souborů a složek", "Neotevře se"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Umí GladOffice vytvořit ZIP z mých souborů?",
+      "a": "Ne z vybraných souborů. ZIP zapisuje při uložení jiného archivu jako ZIP a při stahování více rozbalených souborů najednou."
+    },
+    {
+      "q": "Proč se DOCX nebo EPUB neotevře jako archiv?",
+      "a": "GladOffice vybírá aplikaci podle přípony. `.docx` se otevře v aplikaci Dokument a `.epub` v aplikaci E-kniha. Chcete-li se dovnitř takového souboru podívat jako do archivu, přejmenujte kopii tak, aby končila na `.zip`."
+    }
+  ],
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
+}

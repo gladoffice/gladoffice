@@ -120,7 +120,14 @@ export async function mountEditor(
   // first asks (docs/spec/svg-editor.md, AI). The editor adds no AI control of its own.
   let aiPictures = false
   const agent = context.agentSessionId
-    ? createLazySvgAgentSurface({ editor, pictures: () => aiPictures })
+    ? createLazySvgAgentSurface({
+        editor,
+        pictures: () => aiPictures,
+        // the files the user attached to a message (svg-editor.md, AI)
+        ...(context.agentHost?.readAttachment
+          ? { readAttachment: context.agentHost.readAttachment.bind(context.agentHost) }
+          : {}),
+      })
     : undefined
 
   // The bytes the last save produced, and the revision they hold.

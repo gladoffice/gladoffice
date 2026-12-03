@@ -27,10 +27,12 @@ import {
   deleteMask,
   groupLayer,
   install,
+  setAdjustment,
   setBlend,
   toggleMask,
 } from '../layers/model'
 import { blank, fitInto, type BlendMode, type Pixels } from '../pixels'
+import { cutAlpha, masksAway } from './cut-out'
 import {
   combine,
   ellipseMask,
@@ -42,8 +44,9 @@ import {
   type SelectMode,
 } from '../selection'
 import { canvasSize, type Anchor } from '../size/canvas'
-import { imageSize } from '../size/resize'
+import { imageSize, ofRatio, type Ratio } from '../size/resize'
 import { turnImage } from '../size/turn'
+import type { UpscaleScale } from '../size/upscale'
 import { en as late } from '../late/locales/en'
 import type { LateKey } from '../late/strings.svelte'
 import { normal, rotateByAngle } from '../rotate/angle'
@@ -76,6 +79,8 @@ import {
   type OpDef,
 } from './catalog'
 import { retouchOp } from './retouch'
+import { STROKE_OP_NAMES, strokeOp } from './strokes'
+import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
 import { layerStyleOp } from './layer-style'
 import type { Fill } from '../patch'
 
@@ -91,9 +96,15 @@ export interface ApplyEnv {
   readsPictures?: boolean
   /** the cut-out model: the subject of `picture` as a 0–255 mask of its size */
   subject?(picture: Pixels): Promise<Uint8Array>
+  /** the upscale model: `picture` at `scale` times its size (1: enhanced at the same size), alpha 255 */
+  upscale?(picture: Pixels, scale: UpscaleScale): Promise<Pixels>
   /** draws a text into a new layer named after it (one step) */
   text?(doc: PictureDoc, spec: TextSpec): Promise<void>
-  /** a library picture by its name from picture_search; null when there is none */
+  /**
+   * a library picture by its name from picture_search, or in the app a picture the user
+   * attached ("attachment:<index>"); null when there is none, throws when an attachment
+   * cannot be used (its message reaches the model)
+   */
   library?(name: string): Promise<{ pixels: Pixels; title: string } | null>
   /** the content-aware fill in this thread (spot healing where there is no Worker: `inProcessFill`) */
   fill?: Fill
@@ -122,8 +133,9 @@ const fail = (
   extra: Partial<OpFailure> = {},
 ) => new OpError(message, reason, { usage: usageOf(def), ...extra })
 
-function hasNeed(env: ApplyEnv, need: Need): boolean {
-  if (need === 'model') return !!env.subject
+function hasNeed(env: ApplyEnv, def: OpDef): boolean {
+  const need = def.needs!
+  if (need === 'model') return def.op === 'upscale' ? !!env.upscale : !!env.subject
   if (need === 'vision') return !!env.readsPictures && !!env.subject
   if (need === 'browser') return !!env.text
   return !!env.library
@@ -139,14 +151,21 @@ const rotateDegrees = (raw: Raw) =>
  */
 function rotateLabel(raw: Raw, env: ApplyEnv): Key {
   const turns: Record<number, Key> = { 90: 'rotateRight', [-90]: 'rotateLeft', 180: 'rotate180' }
-  return turns[normal(rotateDegrees(raw))] ?? ((env.late?.('rotateAngle') ?? late.rotateAngle) as Key)
+  return (
+    turns[normal(rotateDegrees(raw))] ?? ((env.late?.('rotateAngle') ?? late.rotateAngle) as Key)
+  )
 }
 
 /** the history step's name of an op */
 function labelOf(def: OpDef, raw: Raw, env: ApplyEnv): Key {
   if (def.op === 'tone' || def.op === 'focusBrush') return raw.mode as Key
   if (def.op === 'flip') return raw.direction === 'vertical' ? 'flipV' : 'flipH'
+  if (def.op === 'shapeLayer') return shapeLabel(raw)
   if (def.op === 'rotate') return rotateLabel(raw, env)
+  if (def.op === 'upscale') {
+    const key = raw.scale === 1 ? 'enhance' : 'upscale'
+    return (env.late?.(key) ?? late[key]) as Key
+  }
   if (def.op === 'editMask' && raw.fill === undefined && !raw.invert && raw.enabled !== undefined)
     return raw.enabled ? 'enableMask' : 'disableMask'
   if (def.op === 'deleteMask' && raw.apply) return 'applyMask'
@@ -165,11 +184,12 @@ const hex = (color: string): [number, number, number] => [
   parseInt(color.slice(5, 7), 16),
 ]
 
-/** a colour field's value as RGB: a hex colour or the foreground or background colour */
-function rgbOf(env: ApplyEnv, color: string): [number, number, number] {
+/** a colour field's hex value, resolving foreground and background */
+function colorOf(env: ApplyEnv, color: string): string {
   const colors = env.colors ?? { foreground: '#000000', background: '#ffffff' }
-  return hex(color === 'foreground' || color === 'background' ? colors[color] : color)
+  return color === 'foreground' || color === 'background' ? colors[color] : color
 }
+const rgbOf = (env: ApplyEnv, color: string) => hex(colorOf(env, color))
 
 /** the active layer itself: paint ops never paint its mask, whatever the paint target */
 const pixelLayer = (doc: PictureDoc) => doc.layers[doc.active]!
@@ -187,14 +207,19 @@ function pick(doc: PictureDoc, def: OpDef, raw: Raw): number {
   return i
 }
 
-function needPixels(doc: PictureDoc, def: OpDef): void {
+function needUnlocked(doc: PictureDoc, def: OpDef): void {
+  if (doc.lockedLayer(pixelLayer(doc)))
+    throw fail(`layer #${doc.active} is locked: unlock it first`, def)
+}
+
+function needPixels(doc: PictureDoc, def: OpDef, editing = true): void {
   const layer = doc.layers[doc.active]!
   if (layer.kind || !layer.pixels.width)
     throw fail(
       `layer #${doc.active} has no pixels (a ${layer.kind ?? 'empty'} layer): choose a pixel layer`,
       def,
     )
-  if (doc.lockedLayer(layer)) throw fail(`layer #${doc.active} is locked: unlock it first`, def)
+  if (editing) needUnlocked(doc, def)
 }
 
 /** `render` on the active layer (or its mask) inside the selection, one step named `label` */
@@ -285,17 +310,49 @@ async function run(
 ): Promise<string> {
   const name = (key: Key) => env.name?.(key) ?? en[key]
   const at = () => `#${doc.active}`
+  if (LAYER_EXTRA_OP_NAMES.has(def.op))
+    return layerExtraOp(doc, def, raw, {
+      pick: () => pick(doc, def, raw),
+      needPixels: (editing) => needPixels(doc, def, editing),
+      needUnlocked: () => needUnlocked(doc, def),
+      color: (color) => colorOf(env, color),
+      name,
+      late: (key) => env.late?.(key) ?? late[key],
+      fail: (message) => fail(message, def),
+    })
+  if (STROKE_OP_NAMES.has(def.op))
+    return strokeOp(doc, def, raw, {
+      pick: () => pick(doc, def, raw),
+      needPixels: () => needPixels(doc, def),
+      rgb: (color) => rgbOf(env, color),
+      fail: (message, reason) => fail(message, def, reason),
+      ...(env.fill ? { fill: env.fill } : {}),
+    })
   switch (def.group) {
     case 'adjust': {
       const adjust = adjustmentDef(def.op)!
       pick(doc, def, raw)
-      const colors = env.colors ?? { foreground: '#000000', background: '#ffffff' }
-      const fake = { rgb: (which: 'foreground' | 'background') => hex(colors[which]) }
-      const values = merge(adjust.defaults(fake as never), fieldsOf(raw, 'asLayer', 'layer')) as Raw
+      const layer = pixelLayer(doc)
+      const held = raw.asLayer ? undefined : layer.adjustment
+      if (held && held.id !== adjust.id)
+        throw fail(
+          `layer #${doc.active} holds the ${held.id} adjustment: use ${held.id} to edit it, or set asLayer to add a new adjustment layer`,
+          def,
+        )
+      const fake = { rgb: (which: 'foreground' | 'background') => rgbOf(env, which) }
+      const values = merge(
+        held?.values ?? adjust.defaults(fake as never),
+        fieldsOf(raw, 'asLayer', 'layer'),
+      ) as Raw
       if (raw.asLayer) {
         install(doc)
         addAdjustmentLayer(doc, adjust.id, values, name(adjust.name))
         return `${def.op} layer added as ${at()}`
+      }
+      if (held) {
+        needUnlocked(doc, def)
+        setAdjustment(doc, layer, values, adjust.name)
+        return `adjustment layer ${at()} changed`
       }
       needPixels(doc, def)
       renderOn(doc, adjust.name, renderOf(adjust, values))
@@ -429,16 +486,24 @@ async function other(
         height?: number
         percent?: number
       }
-      const k = percent !== undefined ? percent / 100 : undefined
-      const w =
-        width ?? Math.round(k !== undefined ? doc.width * k : (doc.width * height!) / doc.height)
-      const h =
-        height ?? Math.round(k !== undefined ? doc.height * k : (doc.height * width!) / doc.width)
+      // the side given (or the percent) is the master: the other one is rounded from it
+      const ratio: Ratio | undefined =
+        percent !== undefined
+          ? [percent, 100]
+          : width === undefined
+            ? height === undefined
+              ? undefined
+              : [height, doc.height]
+            : height === undefined
+              ? [width, doc.width]
+              : undefined
+      const w = width ?? ofRatio(doc.width, ratio ?? [1, 1])
+      const h = height ?? ofRatio(doc.height, ratio ?? [1, 1])
       if (width === undefined && height === undefined && percent === undefined)
         throw fail('give width, height or percent', def)
       if (w < 1 || h < 1 || w > MAX_SIDE || h > MAX_SIDE)
         throw fail(`${w} × ${h} is out of range (1 to ${MAX_SIDE} px a side)`, def, 'out_of_range')
-      imageSize(doc, w, h)
+      imageSize(doc, w, h, ratio)
       return `resized to ${size()}`
     }
     case 'canvasSize': {
@@ -614,7 +679,8 @@ async function other(
         transformPixels(layer.pixels, null, box, quad)
         if (def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad)) withShape(e, layer)
         doc.commit(e)
-      } else doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)
+      } else
+        doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)
       const selected = !!doc.selection
       if (selected) doc.selection = moved && bounds(moved, doc.width, doc.height) ? moved : null
       const where = selected ? 'the selection' : `layer #${doc.active}`
@@ -790,7 +856,6 @@ async function other(
       return `${raw.shape as string} on #${doc.active}`
     }
     case 'text': {
-      const colors = env.colors ?? { foreground: '#000000', background: '#ffffff' }
       const color = (raw.color as string | undefined) ?? 'foreground'
       await env.text!(doc, {
         x: raw.x as number,
@@ -799,7 +864,7 @@ async function other(
         font: (raw.font as string | undefined) ?? 'sans-serif',
         size: (raw.size as number | undefined) ?? 48,
         bold: raw.bold === true,
-        color: color === 'foreground' || color === 'background' ? colors[color] : color,
+        color: colorOf(env, color),
         box: {
           extra: fieldsOf(raw, 'text', 'x', 'y', 'size', 'color', 'font', 'bold'),
           css: '',
@@ -812,29 +877,41 @@ async function other(
       needPixels(doc, def)
       const layer = doc.layer
       const mask = await env.subject!(layer.pixels)
-      const { data } = layer.pixels
-      let lowered = false
-      for (let q = 0; q < mask.length && !lowered; q++) lowered = mask[q]! < data[q * 4 + 3]!
-      if (!lowered)
+      if (!masksAway(layer.pixels, mask))
         throw fail(
           `the cut-out model found no background to remove in #${doc.active}: nothing changed`,
           def,
         )
       let clear = 0
-      doc.edit(
-        'removeBackground',
-        (p) => {
-          for (let q = 0; q < mask.length; q++) {
-            p.data[q * 4 + 3] = Math.min(p.data[q * 4 + 3]!, mask[q]!)
-            if (!p.data[q * 4 + 3]) clear++
-          }
-        },
-        layer,
-      )
+      doc.edit('removeBackground', (p) => void (clear = cutAlpha(p, mask)), layer)
       return `background removed from #${doc.active}: ${Math.round((clear / mask.length) * 100)}% of it transparent`
     }
+    case 'upscale': {
+      pick(doc, def, raw)
+      needPixels(doc, def)
+      const scale = raw.scale as UpscaleScale
+      if (doc.width * scale > MAX_SIDE || doc.height * scale > MAX_SIDE)
+        throw fail(
+          `${doc.width * scale} × ${doc.height * scale} is too large: at most ${MAX_SIDE} px a side`,
+          def,
+          'out_of_range',
+        )
+      // the stack's layer, never its mask when the mask is the paint target
+      const layer = doc.layers[doc.active]!
+      const result = await env.upscale!(layer.pixels, scale)
+      // with the menu command's chunk, loaded on use (apps/web/config/shared-helpers.ts, upscaleParts);
+      // the batch's group makes its steps one
+      const { upscaleSteps } = await import('../size/upscale')
+      upscaleSteps(doc, layer, scale, result, labelOf(def, raw, env))
+      return scale === 1
+        ? `#${doc.active} enhanced`
+        : `upscaled ${scale}×: now ${doc.width} × ${doc.height}`
+    }
     case 'insertPicture': {
-      const found = await env.library!(raw.name as string)
+      // an attached picture that cannot be used says why (its reader's message)
+      const found = await env.library!(raw.name as string).catch((err: unknown) => {
+        throw fail(err instanceof Error ? err.message : String(err), def)
+      })
       if (!found)
         throw fail(
           `no library picture "${raw.name as string}": use a name from picture_search`,
@@ -880,7 +957,7 @@ export async function applyImageOps(
   try {
     for (; index < ops.length; index++) {
       const def = validateOp(ops[index])
-      if (def.needs && !hasNeed(env, def.needs))
+      if (def.needs && !hasNeed(env, def))
         throw fail(`${def.op} ${env.unavailable?.(def.needs) ?? needText(def.needs)}`, def)
       defs.push(def)
     }

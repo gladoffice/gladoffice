@@ -1,0 +1,105 @@
+{
+  "title": "Buka ZIP, 7z, TAR, dan GZ online tanpa unggah | GladOffice",
+  "description": "Lihat isi ZIP, 7z, TAR, GZ, dan TGZ di browser, buka berkas di aplikasinya, ekstrak folder, dan simpan sebagai ZIP. Gratis, tanpa unggah atau akun.",
+  "h1": "Buka dan ekstrak arsip ZIP, 7z, TAR, dan GZ di browser",
+  "lead": "Lihat semua berkas dalam arsip, buka di aplikasinya dengan klik dua kali, ekstrak sebagian atau semuanya, dan ubah 7z atau TAR menjadi ZIP.",
+  "fan": ["tar", "7z", "zip", "gz"],
+  "glance": [
+    {
+      "label": "Mengekstrak",
+      "text": "Berkas pilihan atau seluruh arsip, ke folder yang Anda pilih atau sebagai unduhan"
+    },
+    {
+      "label": "Batas ekstraksi",
+      "text": "500 MB per berkas dan total 2 GB"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "folder-tree",
+      "title": "Lihat isinya",
+      "text": "Entri ditampilkan sebagai pohon dengan nama, ukuran, ukuran terkompresi, dan tanggal. Folder dapat dilipat, klik judul kolom untuk mengurutkan, dan kotak **Filter** mencari berkas berdasarkan nama."
+    },
+    {
+      "glyph": "external-link",
+      "title": "Buka berkas di aplikasinya",
+      "text": "Klik dua kali berkas, atau tekan Enter, untuk membukanya di tab baru dalam aplikasi yang sesuai sebagai salinan belum disimpan. Berkas yang tidak didukung aplikasi GladOffice hanya menawarkan Ekstrak."
+    },
+    {
+      "glyph": "download",
+      "title": "Ekstrak ke folder",
+      "text": "Pilih berkas dan tekan **Ekstrak**, atau tekan **Ekstrak semua**. Jika browser dapat menulis ke folder, pilih folder tujuan. Berkas diekstrak dengan struktur foldernya. Berkas yang tidak dapat diekstrak dilewati, dan namanya ditampilkan di bilah status."
+    },
+    {
+      "glyph": "file-down",
+      "title": "Unduh di browser apa pun",
+      "text": "Menulis ke folder memerlukan Chrome atau Edge di komputer. Di Firefox dan Safari, satu berkas diunduh dalam format aslinya; beberapa berkas diunduh sebagai satu ZIP bernama seperti arsipnya, dengan jalur folder tetap utuh."
+    },
+    {
+      "glyph": "archive",
+      "title": "ZIP, 7z, TAR, dan GZ",
+      "text": "ZIP (termasuk Zip64), TAR (ustar, nama panjang GNU, pax), GZ dan TGZ, serta 7z yang dikompresi dengan LZMA, LZMA2, Deflate, atau Copy, dengan filter x86 BCJ atau Delta."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Simpan sebagai ZIP",
+      "text": "File › Simpan Sebagai › Arsip ZIP (.zip) menyimpan arsip 7z, TAR, atau GZ sebagai ZIP dengan berkas dan folder yang sama. Berkas yang tidak dapat diekstrak dilewati dan disebutkan dalam pemberitahuan setelah penyimpanan. ZIP disimpan tanpa perubahan."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Perlindungan dari bom ZIP",
+      "text": "Berkas yang hasil ekstraksinya melampaui batas, serta berkas yang membuat total melampaui batas, ditandai **Terlalu besar untuk diekstrak** dan tidak diekstrak; berkas lain tetap dapat dibuka dan diekstrak. Ekstraksi memakai buffer sebesar ukuran yang dinyatakan, sehingga ukuran palsu tidak dapat membuatnya membesar."
+    },
+    {
+      "glyph": "folder-check",
+      "title": "Berkas tetap di dalam folder Anda",
+      "text": "Jalur dibersihkan sebelum penulisan: tanpa jalur absolut, huruf drive, atau `..`, sehingga arsip tidak dapat menaruh berkas di luar folder pilihan Anda."
+    },
+    {
+      "glyph": "list",
+      "title": "Arsip besar tetap responsif",
+      "text": "Hanya baris di layar yang digambar, sehingga arsip berisi ribuan berkas dapat digulir tanpa jeda."
+    },
+    {
+      "glyph": "keyboard",
+      "title": "Dapat dioperasikan dengan keyboard",
+      "text": "Tombol panah menelusuri daftar dan melipat folder; Page Up, Page Down, Home, dan End berpindah posisi; Space menambahkan berkas ke pilihan; Enter membukanya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "Arsip RAR. Aplikasi menampilkan \"Arsip RAR tidak didukung.\" Komik dalam RAR (`.cbr`) juga tidak dibuka."
+        },
+        {
+          "text": "Arsip terenkripsi: ZIP dengan berkas terenkripsi (enkripsi ZIP klasik atau WinZip AES) dan 7z dengan AES, baik nama berkasnya disembunyikan maupun tidak. Tidak ada permintaan kata sandi; aplikasi menampilkan \"Arsip ini terenkripsi dan tidak dapat dibuka.\""
+        },
+        {
+          "text": "Berkas `.bz2` dan `.xz`, sehingga `.tar.bz2` dan `.tar.xz` tidak dapat dibuka."
+        },
+        {
+          "text": "Sebagian berkas di dalam arsip yang didukung: 7z yang dikompresi dengan PPMd, BZip2, atau BCJ2, dan berkas ZIP dengan kompresi selain Deflate atau tanpa kompresi. Berkas tetap tercantum, tetapi saat dibuka muncul \"Entri ini dikompresi dengan cara yang tidak dapat diekstrak GladOffice.\""
+        },
+        {
+          "text": "Berkas `.tar.gz` atau `.tgz` dengan hasil ekstraksi lebih dari 500 MB ditolak dengan pesan “Arsip ini terlalu besar untuk dibuka.” Seluruh TAR harus dimuat selama daftar isinya dibuat."
+        },
+        {
+          "text": "Dalam arsip 7z solid, berkas dikompresi bersama-sama dalam blok. Seluruh blok harus diekstrak untuk mengambil satu berkas. Jika hasil ekstraksi blok melebihi 500 MB, tidak satu pun berkas dalam blok itu dapat diekstrak."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa beberapa nama berkas menampilkan karakter aneh?",
+      "a": "ZIP yang tidak menandai namanya sebagai UTF-8 dibaca sebagai UTF-8 jika byte-nya memungkinkan, atau sebagai Latin-1 jika tidak. Nama yang ditulis dengan halaman kode lain, misalnya oleh alat Windows lama dalam bahasa Mandarin atau Rusia, dapat menampilkan karakter yang salah."
+    },
+    {
+      "q": "Bisakah saya menambah atau menghapus berkas dalam arsip?",
+      "a": "Tidak. Aplikasi Arsip adalah penampil: aplikasi ini tidak pernah mengubah arsip. Anda dapat mengekstrak berkas dan menyimpan seluruh arsip sebagai ZIP."
+    }
+  ],
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
+}

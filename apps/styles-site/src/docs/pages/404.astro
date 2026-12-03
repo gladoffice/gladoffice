@@ -1,0 +1,16 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// Not found (docs/spec/docs-site.md, Build and hosting): the static-assets Worker answers a
+// missing path under /docs and /<lang>/docs, an undelivered language's included, with this page
+// (dist-docs/404.html) and status 404.
+import DocsPage from '../layouts/DocsPage.astro'
+import { docsPathOf } from '../lib/links'
+import { docsStrings } from '../i18n/strings'
+
+const s = docsStrings('en')
+---
+
+<DocsPage lang="en" id="" title={s.notFoundTitle} description={s.notFoundText} notFound>
+  <p class="lead">{s.notFoundText}</p>
+  <p><a href={docsPathOf('', 'en')}>{s.notFoundHome}</a> · <a href="/">GladOffice</a></p>
+</DocsPage>

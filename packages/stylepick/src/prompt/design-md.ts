@@ -28,24 +28,23 @@ import {
   type PromptStrings,
   type StylePromptData,
 } from './style-prompt'
+import { checkSection, LARGE_TEXT, PAIRS, ratioText, shareText, typeLines } from './style-fields'
 
-/** the text pairs checked against AA, foreground first */
-const PAIRS: [ColourToken, ColourToken][] = [
-  ['text', 'bg'],
-  ['text', 'surface'],
-  ['text-muted', 'bg'],
-  ['text-muted', 'surface'],
-  ['primary', 'bg'],
-  ['secondary', 'bg'],
-  ['accent', 'bg'],
-  ['on-primary', 'primary'],
-]
+/** the palette role each colour token shows the share of */
+const TOKEN_ROLE: Partial<Record<ColourToken, string>> = {
+  bg: 'ground',
+  surface: 'surface',
+  text: 'text',
+  'text-muted': 'muted',
+  primary: 'primary',
+  secondary: 'accent',
+  accent: 'accent2',
+  border: 'line',
+}
 
 const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all))
 const rem = (n: number) => `${+(n / 16).toFixed(3)} rem`
-/** a contrast ratio, rounded down so a pair shown at 4.5 really reaches it */
-const ratioText = (r: number) => (Math.floor(r * 10) / 10).toFixed(1)
 const code = (css: string) => `\`${css}\``
 const cssBlock = (lines: string[]) => ['```css', ...lines, '```']
 const indent = (lines: string[], pad: string) => lines.map((l) => pad + l)
@@ -97,7 +96,8 @@ export function composeDesignMd(
     for (const [fg, bg] of PAIRS) {
       const r = contrast(c[fg], c[bg])
       if (r >= AA) ok.push(`- ${fill(t.pair, pairText(fg, bg, r))}`)
-      else fail.push(`- ${fill(t.failing, pairText(fg, bg, r))}`)
+      // a pair from 3:1 is the final check's, for large text only; never forbid it outright
+      else if (!(s.check && r >= LARGE_TEXT)) fail.push(`- ${fill(t.failing, pairText(fg, bg, r))}`)
     }
     if (ok.length)
       pass.push(...(pass.length ? [''] : []), `${schemeName(sc)}${colon.trimEnd()}`, ...ok)
@@ -107,7 +107,10 @@ export function composeDesignMd(
     ...schemes.flatMap((sc) => [
       `### ${schemeName(sc)}`,
       '',
-      ...tokens.map((tk) => `- ${code(`--color-${tk}`)} ${colours[sc][tk]}${colon}${t.tokens[tk]}`),
+      ...tokens.map((tk) => {
+        const share = s.check && TOKEN_ROLE[tk] ? shareText(d, TOKEN_ROLE[tk], s.check) : ''
+        return `- ${code(`--color-${tk}`)} ${colours[sc][tk]}${colon}${t.tokens[tk]}${share && `${open}${share}${close}`}`
+      }),
       '',
     ]),
     ...(d.only ? [t.oneScheme, ''] : []),
@@ -159,6 +162,7 @@ export function composeDesignMd(
     fill(t.weights, { heading: g.weights.heading, body: g.weights.body, bold: strong }),
     ...(g.weights.accent ? [fill(t.accentWeight, { accent: g.weights.accent })] : []),
     fill(t.leading, leading),
+    ...(s.check && d.type ? ['', ...typeLines(d, s.check).slice(1)] : []),
     '',
     ...cssBlock([':root {', ...indent(typeCss(k), '  '), '}']),
   )
@@ -198,7 +202,10 @@ export function composeDesignMd(
     all.every((c) => contrast(c[fg], c[bg]) >= min)
   const linkColour = passes('primary', 'bg') ? 'var(--color-primary)' : 'var(--color-text)'
   const ring = passes('primary', 'bg', 3) ? 'var(--color-primary)' : 'var(--color-text)'
-  const control = shape.pill ? 'var(--radius-full)' : 'var(--radius-md)'
+  // a role the shape gives its own corner takes its token (4.2, Per-element radius)
+  const own = (role: keyof typeof k.radii, otherwise: string) =>
+    k.radii[role] !== undefined ? `var(--radius-${role})` : otherwise
+  const control = own('button', shape.pill ? 'var(--radius-full)' : 'var(--radius-md)')
   const pad = dense ? 'var(--space-2) var(--space-3)' : 'var(--space-3) var(--space-5)'
   const edge = border === 'none' ? 'none' : 'var(--border)'
   const field = border === 'none' ? '1px solid var(--color-border)' : 'var(--border)'
@@ -241,13 +248,13 @@ export function composeDesignMd(
     bold(
       p.input,
       code(
-        `background: var(--color-surface); color: var(--color-text); border: ${field}; border-radius: ${shape.pill ? 'var(--radius-full)' : 'var(--radius-sm)'}; padding: var(--space-2) var(--space-3); font: var(--text-body)/${leading.body} var(--font-body)`,
+        `background: var(--color-surface); color: var(--color-text); border: ${field}; border-radius: ${own('input', shape.pill ? 'var(--radius-full)' : 'var(--radius-sm)')}; padding: var(--space-2) var(--space-3); font: var(--text-body)/${leading.body} var(--font-body)`,
       ),
     ),
     bold(
       p.card,
       code(
-        `background: var(--color-surface); border: ${edge}; border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: ${dense ? 'var(--space-4)' : g.density === 'sparse' ? 'var(--space-6)' : 'var(--space-5)'}${shape.glass ? '; backdrop-filter: blur(16px)' : ''}`,
+        `background: var(--color-surface); border: ${edge}; border-radius: ${own('card', 'var(--radius-lg)')}; box-shadow: var(--shadow-1); padding: ${dense ? 'var(--space-4)' : g.density === 'sparse' ? 'var(--space-6)' : 'var(--space-5)'}${shape.glass ? '; backdrop-filter: blur(16px)' : ''}`,
       ),
     ),
     bold(
@@ -259,7 +266,7 @@ export function composeDesignMd(
     bold(
       p.chip,
       code(
-        `background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); color: var(--color-text); border-radius: ${md ? 'var(--radius-full)' : '0'}; padding: var(--space-1) var(--space-3); font-size: var(--text-small)`,
+        `background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); color: var(--color-text); border-radius: ${own('badge', md ? 'var(--radius-full)' : '0')}; padding: var(--space-1) var(--space-3); font-size: var(--text-small)`,
       ),
     ),
     bold(
@@ -323,6 +330,18 @@ export function composeDesignMd(
 
   // 9. never: the style's avoid list and the pairs below AA
   section(t.never, ...(d.avoid ? [`- ${d.avoid}`] : []), ...fail, `- ${t.tokensOnly}`)
+
+  // 10. the final check (8.1, Final check)
+  if (s.check)
+    out.push(
+      ...checkSection(d, s, s.check, {
+        schemes,
+        names: { light: t.lightScheme, dark: t.darkScheme },
+        // a design guide ends with its own render-and-review request (styles-site.md, Prompt)
+        preview: !o.guide,
+        scripts: o.fonts?.scripts ?? [],
+      }),
+    )
 
   if (s.answerIn) out.push(s.answerIn, '')
   const links = examplesSection(s, o.examples ?? [])

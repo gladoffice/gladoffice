@@ -10,6 +10,7 @@ import { DATA_HASH } from '../engine/data-hash'
 import { briefBucket, type ReadData } from '../picker/brief'
 import { composeDesignMd } from './design-md'
 import { PROMPT_EN } from './strings'
+import type { CheckStrings, StyleFields } from './style-fields'
 import {
   composePrompt,
   examplesSection,
@@ -77,6 +78,22 @@ export const ownPromptStrings = (lang: string): Promise<PromptStrings | undefine
 export const promptPath = (id: string, lang: string) =>
   `${DATA_HASH}/prompt/${promptDataLang(lang)}/${String(briefBucket(id)).padStart(2, '0')}.json`
 
+/**
+ * `<hash>/fields/<bucket>.json`: `{ [styleId]: StyleFields }`, the numeric prompt fields of the
+ * bucket's styles, the same in every language, so the language buckets never carry them
+ * (8.1, Prompt fields). A style without fields is absent.
+ */
+export const fieldsPath = (id: string) =>
+  `${DATA_HASH}/fields/${String(briefBucket(id)).padStart(2, '0')}.json`
+
+/**
+ * `<hash>/never/<lang>/<bucket>.json`: `{ [styleId]: string[] }`, the bucket's never lists as
+ * the final check's sentences in that data language (4.5; 8.1, Final check), outside the
+ * language buckets so those keep their size. A style without a list is absent.
+ */
+export const neverSentencesPath = (id: string, lang: string) =>
+  `${DATA_HASH}/never/${promptDataLang(lang)}/${String(briefBucket(id)).padStart(2, '0')}.json`
+
 /** The prompt from a fetched bucket file; '' for a style the file does not hold. */
 export async function stylePrompt(
   file: Record<string, StylePromptData>,
@@ -133,8 +150,27 @@ async function promptStrings(lang: string): Promise<PromptStrings> {
     examples: strings.examples ?? PROMPT_EN.examples,
     fonts: strings.fonts ?? PROMPT_EN.fonts,
     video: videoWords(strings.video),
+    check: knownCheck(complete(strings.check, PROMPT_EN.check!)),
   }
 }
+
+/** the look-and-fix lines of every check block in use, which `withGuide` drops (8.1, Final check) */
+const PREVIEWS = new Set([PROMPT_EN.check!.preview])
+const knownCheck = (c: CheckStrings) => (PREVIEWS.add(c.preview), c)
+
+/** every key of `en`, nested ones too, has a value in `own` */
+const covers = (en: unknown, own: unknown): boolean =>
+  en && typeof en === 'object'
+    ? !!own &&
+      typeof own === 'object' &&
+      Object.keys(en).every((key) =>
+        covers((en as Record<string, unknown>)[key], (own as Record<string, unknown>)[key]),
+      )
+    : own !== undefined
+
+/** a language's block while it has every key of the English one, nested ones too, else English */
+export const complete = <T extends object>(own: T | undefined, en: T): T =>
+  own && covers(en, own) ? own : en
 
 /**
  * A language's video words, or English while they lack a key the English words have: after the
@@ -166,8 +202,13 @@ export async function withExamples(
  * A full user prompt made without a guide with `guide` added, exactly as `stylePrompt` with
  * `guide` would end it (8.1); a picture prompt stays as it is.
  */
-export const withGuide = (prompt: string, guide: PromptGuide): string =>
-  prompt.startsWith('#') ? `${prompt}\n${guideSection(guide)}` : prompt
+export const withGuide = (prompt: string, guide: PromptGuide): string => {
+  if (!prompt.startsWith('#')) return prompt
+  // the guide ends with its own render-and-review request, so the check list drops its line
+  let text = prompt
+  for (const line of PREVIEWS) text = text.replace(`\n${line}\n`, '\n')
+  return `${text}\n${guideSection(guide)}`
+}
 
 /** the picker's prompt options; the CLI also asks for a DESIGN.md (`designmd`) */
 type PromptOptions = {
@@ -187,8 +228,29 @@ export function createPrompts(
 ): (style: string, options: PromptOptions) => Promise<string> {
   return async (style, options) => {
     const path = promptPath(style, options.lang)
-    const file = (await read(path)) as Record<string, StylePromptData>
-    const text = await stylePrompt(file, style, options)
+    // a missing file only leaves its part out; a corrupt one is an error, never a quiet gap
+    const optional = <T>(file: string): Promise<Record<string, T>> =>
+      (read(file) as Promise<Record<string, T>>).catch((err: unknown) => {
+        if (err instanceof SyntaxError) throw err
+        return {}
+      })
+    const [file, fields, never] = await Promise.all([
+      read(path) as Promise<Record<string, StylePromptData>>,
+      // without the fields file the prompt has no numbers
+      optional<StyleFields>(fieldsPath(style)),
+      // the never sentences only go into the final check, which an AI prompt (not a DESIGN.md,
+      // a user prompt whatever the purpose) leaves out
+      options.purpose === 'ai' && options.kind !== 'designmd'
+        ? ({} as Record<string, string[]>)
+        : optional<string[]>(neverSentencesPath(style, options.lang)),
+    ])
+    const own = never?.[style]
+    const data = file[style] && {
+      ...file[style],
+      ...fields?.[style],
+      ...(own ? { never: own } : {}),
+    }
+    const text = data ? await stylePrompt({ [style]: data }, style, options) : ''
     if (!text) throw new Error(`${path}: no prompt for ${style}`)
     return text
   }

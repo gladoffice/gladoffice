@@ -21,6 +21,18 @@ export const sharedHelpers =
   /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref))\.ts$/
 
 /**
+ * The formats' version rule (`@gladoffice/gladformat/version`) with the newer-file error every
+ * reader throws (`@gladoffice/platform/newer-format`, about 0.4 KB; docs/spec/shell.md, A file
+ * of a newer version) as one chunk, `format-version`: the SVG, Music, Docs and Sheets openings
+ * load the rule already, and the shell loads the error only when an open fails. Left to
+ * Rollup, the error joined a 48 KB shell chunk that the SVG editor's first open then loaded
+ * (1,351 ms of 1,270), and in the `svelte` chunk it put the image editor's first open over
+ * its budget (862 ms of 860). Neither module imports more than the other.
+ */
+export const formatVersion =
+  /\/packages\/(?:gladformat\/src\/version|platform\/src\/newer-format)\.ts$/
+
+/**
  * The reuse helpers that the editors' openings share, each well under 1 KB: markup escaping
  * and base64 (`@gladoffice/platform/escape`, `/base64`), the lazy agent surface, the "does
  * the user type here" check (`@gladoffice/ui/editable-target`), the viewers' lazy
@@ -40,9 +52,37 @@ export const sharedHelpers =
  * the shell's Settings and the editors' late strings and shortcut lists share. The long press
  * that opens a button's menu (`@gladoffice/ui/press-menu`) is not one of them: only the image
  * editor's rail and the view tools use it, so the other editors' first opens do not carry it.
+ * The AI mark's loader and the decorative-part loader under it (`@gladoffice/ui/ai-mark-load`,
+ * `@gladoffice/ui/optional-load`, about 0.2 KB; ai.md, The AI mark) join it too: they must stay
+ * out of the mark's own chunk, whose failed load they survive.
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|user-name|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|user-name|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+
+/** Controls opened on demand share their existing editor chunks (ai.md, The AI mark). */
+export function editorControlChunk(path: string): string | undefined {
+  if (/\/packages\/ui\/src\/(?:ai-mark(?:-locales\/en)?\.ts|svelte\/AiMark\.svelte)$/.test(path))
+    return 'AiMark'
+  // The right-click menu opens formatting dialogs against the captured selection.
+  if (
+    /\/apps\/docs\/src\/(?:web-svelte\/ContextMenu(?:Panel)?\.svelte(?:\?|$)|renderer\/format-dialog-session\.svelte\.ts$)/.test(
+      path,
+    )
+  )
+    return 'format-dialog-session.svelte'
+  if (
+    /\/packages\/artboard\/src\/(?:components\/toolbar\/SlideReview|annotate\/AnnotateBar)\.svelte(?:\?|$)/.test(
+      path,
+    )
+  )
+    return 'AnnotateBar'
+  if (
+    /\/(?:apps\/pdf\/src\/app\/components\/ai\/PdfAgent(?:Actions|Controls)\.svelte(?:\?|$)|packages\/ai-web\/src\/agent-panel-pdf-preset(?:s|-strings)\.ts$)/.test(
+      path,
+    )
+  )
+    return 'agent-panel-pdf-presets'
+}
 
 /**
  * The app's rule for middle, Ctrl and ⌘ clicks (docs/spec/shell.md, Links to routes):
@@ -148,6 +188,17 @@ export const versionHistory =
   /\/apps\/web\/src\/(?:versions\/(?:store|actions)\.ts|components\/VersionHistoryDialog\.svelte)(?:\?|$)/
 
 /**
+ * Git folders (docs/spec/git-folder.md), the desktop app only: ONE lazy chunk, `git-folder`,
+ * loaded only where `platform.gitFolder` exists (a save, a mount, an AI session, Version
+ * history). Apart from `version-history`, so a browser's first save never loads it or the
+ * package-folder code it uses. The platform's native calls (`tauri-git.ts`, imported lazily
+ * by `tauri.ts`) stay a chunk of their own: in this one, the shared `index` chunk that
+ * imports them would list all of this chunk's dependencies, 179 B Brotli in every first open.
+ */
+export const gitFolder =
+  /\/apps\/web\/src\/git-folder\/(?:shell|commit|messages|ai-commits)\.ts(?:\?|$)/
+
+/**
  * Same file in several windows (docs/spec/shell.md): the lock code and its read-only strip as
  * ONE lazy chunk, `file-lock`, loaded with the session's first file once the tab has opened;
  * in no first open and not in the shell's initial JavaScript (`fileLockErrors` in
@@ -206,14 +257,19 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * opening loads; the Markdown reader and writer and the HTML import
  * (`renderer/markdown-files.ts`, `renderer/html-import.ts`), which Save As Markdown, an HTML
  * `w:altChunk` part and the AI's create_document load on use; the HTML export writer
- * (`renderer/html-export.ts`); and the inline save's chart patcher. ONE chunk,
- * `docs-text`, fetched while idle (shell-registry.ts,
- * `likelyAfterOpen`), so they stay out of Docs' first open without waiting for pdf-lib
- * (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were in `docs-print`
- * from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
+ * (`renderer/html-export.ts`); the inline save's chart patcher; and the code of the AI's list,
+ * tab-stop and row-height ops with the list marker overlay they share with the list dialogs
+ * (`ai/more-ops.ts` and what it imports, `editor/numbering-overlay.ts`, the number styles
+ * `editor/list-formats.ts` the define dialogs share, Word's multilevel list library
+ * `renderer/multilevel-library.ts` of the Multilevel List gallery, the list dialogs' numbering
+ * actions `renderer/numbering-dialog-actions.ts`; docs/spec/
+ * docs-shared-agent.md, List numbering). ONE chunk, `docs-text`, fetched while idle
+ * (shell-registry.ts, `likelyAfterOpen`), so they stay out of Docs' first open without
+ * waiting for pdf-lib (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were
+ * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:html-export|markdown-files|html-import)|packages\/docs-core\/src\/(?:chart-part-patches|editor\/protected-render\/chart-(?:svg|axes|plots)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:html-export|markdown-files|html-import|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats)|ai\/(?:more-ops|list-ops|tab-ops|table-row-ops)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,
@@ -235,3 +291,20 @@ export const latexParser =
  */
 export const lexiconExpand =
   /\/packages\/(?:artboard\/src\/search\/(?:expand\.ts|lexicon-shards\.mjs)|templates\/src\/lexicon\.ts)$/
+
+/**
+ * The image editor's Smart Upscale & Enhance (docs/spec/image-editor.md, Smart Upscale & Enhance):
+ * its command, the step that puts the result into the picture, the dialog with its page-side
+ * client and tile maths, as ONE chunk, `upscale`, loaded when the Image menu's or the Crop
+ * flyout's row is chosen or the AI's `upscale` op runs; in no first open. Left to Rollup they
+ * were six chunks of 0.3 to 3 KB, each a request on first use (AGENTS.md pitfall 9).
+ */
+export const upscaleParts =
+  /\/packages\/(?:image-editor\/src\/size\/upscale(?:-command)?\.ts|cutout\/src\/(?:upscale-(?:dialog|client|tiles)\.ts|UpscaleDialog\.svelte))(?:\?|$)/
+
+/**
+ * The models worker's page side that Remove Background and Smart Upscale & Enhance share
+ * (`@gladoffice/cutout`: the one-click cut-out's client and the channel to the worker, under
+ * 1 KB together): one chunk, `cutout-client`, instead of the channel being a chunk of its own.
+ */
+export const cutoutClient = /\/packages\/cutout\/src\/(?:client|channel)\.ts$/

@@ -1,0 +1,88 @@
+{
+  "title": "Archivo XLS: abre, edita y convierte Excel antiguo | GladOffice",
+  "description": "XLS es el libro binario de Excel 97 a 2003. Abre y edita .xls gratis en tu navegador, guárdalo como .xls o conviértelo a XLSX.",
+  "h1": "XLS",
+  "name": "Libro de Excel 97–2003",
+  "lead": "XLS es el formato de libro que Excel usaba antes de 2007. Muchos informes, exportaciones y archivos antiguos siguen como `.xls`.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.xls`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/vnd.ms-excel`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Usado por",
+      "value": "Excel 97 a Excel 2003 como formato predeterminado"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Archivo binario (BIFF8) dentro de un archivo compuesto OLE2"
+    },
+    {
+      "label": "Tamaño de hoja",
+      "value": "65,536 filas por 256 columnas"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo XLS",
+      "paragraphs": [
+        "XLS guarda un libro en Binary Interchange File Format (BIFF), dentro de un archivo compuesto OLE2, el mismo contenedor de Word y PowerPoint antiguos. Microsoft publicó el formato como especificación [MS-XLS].",
+        "Excel 2007 lo sustituyó por [XLSX](formats/xlsx), pero todas las versiones de Excel siguen abriendo `.xls` y algunos sistemas aún lo exportan."
+      ]
+    },
+    {
+      "h2": "Cómo abre GladOffice un XLS",
+      "paragraphs": [
+        "Hoja de cálculo abre `.xls` mediante el conversor, LibreOffice ejecutado en tu navegador; un cuadro muestra descarga y conversión con botón Cancelar. Se trasladan estilos, celdas combinadas y anchos de columnas; Guardar escribe `.xls` de nuevo.",
+        "Si el conversor no puede ejecutarse en la página, el archivo se abre con un lector integrado más sencillo. Obtienes una copia nueva en `.xlsx` con los valores y los formatos de fecha. No se ofrece `.xls` al guardar. El lector no reconoce la mayoría de las fórmulas de XLS, por lo que esas celdas solo conservan sus resultados."
+      ]
+    },
+    {
+      "h2": "Límites del formato",
+      "list": [
+        {
+          "text": "Las funciones nuevas de Excel, como fórmulas de matrices dinámicas, no existen en este formato."
+        },
+        {
+          "text": "El conversor aún no enumera lo que no se trasladó al leer o escribir `.xls`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Abre y guarda `.xls` con el conversor, guarda `.xlsx`, `.ods` o JSON con Archivo › Guardar como… y exporta la hoja activa como PDF, CSV o TSV."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Interior", "Filas por hoja", "Lo abren"],
+    "rows": [
+      {
+        "label": "XLS",
+        "cells": ["Archivo binario BIFF8", "65,536", "Todas las versiones de Excel, LibreOffice"]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "ZIP de partes XML",
+          "1,048,576",
+          "Excel 2007 y posteriores, mayoría de hojas de cálculo"
+        ]
+      },
+      {
+        "label": "XLSB",
+        "cells": ["ZIP de partes binarias", "1,048,576", "Excel 2007 y posteriores"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
+}

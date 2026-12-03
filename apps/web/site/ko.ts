@@ -8,7 +8,8 @@ export default {
   navPrivacy: '개인정보 보호',
   navLicenses: '라이선스',
   navStyles: '스타일',
-  navKnowledge: '가이드',
+  navHelp: '도움말',
+  navDocs: '개발자 문서',
   opensInNewTab: '새 탭에서 열립니다',
 
   // Not found (404.html)
@@ -62,7 +63,7 @@ export default {
   templatesText: 'GladOffice 템플릿은 기여자들이 AI의 도움을 받아 만듭니다.',
   websiteTextHeading: '웹사이트 텍스트와 프롬프트',
   websiteText:
-    '스타일 사이트의 스타일 설명이나 가이드 사이트의 글처럼 GladOffice 웹사이트에만 게시되는 텍스트에는 {ccBySa} 라이선스가 적용됩니다. AI 가이드와 앱 내 도움말처럼 앱이나 명령줄 도구에도 포함되는 텍스트에는 코드와 마찬가지로 Apache License 2.0이 적용됩니다.',
+    'GladOffice 웹사이트에만 게시되는 글, 즉 스타일 사이트의 스타일 설명과 도움말 사이트의 글에는 {ccBySa} 라이선스가 적용됩니다. AI 가이드와 앱 내 도움말처럼 앱이나 명령줄 도구에도 포함되는 글에는 코드와 동일하게 Apache 라이선스 2.0이 적용됩니다.',
   promptsText:
     '스타일 사이트와 앱에서 복사할 수 있도록 제공하는 프롬프트는 {cc0}에 따라 퍼블릭 도메인으로 기증됩니다.',
   promptsCheck:
@@ -106,6 +107,8 @@ export default {
   builtOn3d: 'three.js(3D 모델 및 장면);',
   builtOnPictures:
     'ONNX Runtime, U²-Net(이미지 배경 제거), MI-GAN(개체 및 잡티 제거에 사용하며, 데이터셋 제작자가 학술 연구 및 교육용으로 제공하는 Places2 데이터셋으로 학습됨);',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba 및 pypinyin(오프라인 텍스트 음성 변환; Kokoro 중국어 음성의 학습 데이터는 LongMaoData에서 라이선스를 받음);',
   enginesText: '각 라이선스와 크레딧은 {notices}에 있으며, 기타 감사의 글은 {notice}에 있습니다.',

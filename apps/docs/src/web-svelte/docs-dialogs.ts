@@ -7,6 +7,7 @@ import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
  * apps/web/src/shell-registry.ts), so a first open finds them in the cache.
  */
 export const docsDialogs = {
+  contextMenu: lazyPart(() => import('./ContextMenu.svelte')),
   shortcuts: lazyPart(() => import('./Shortcuts.svelte')),
   insert: lazyPart(() => import('./InsertDialog.svelte')),
   field: lazyPart(() => import('./FieldDialog.svelte')),
@@ -22,6 +23,8 @@ export const docsDialogs = {
   defineMultilevel: lazyPart(() => import('./DefineMultilevelDialog.svelte')),
   setNumberingValue: lazyPart(() => import('./SetNumberingValueDialog.svelte')),
   adjustListIndents: lazyPart(() => import('./AdjustListIndentsDialog.svelte')),
+  // not a dialog: the list dialogs' numbering actions, which load with them
+  listActions: lazyPart(() => import('../renderer/numbering-dialog-actions')),
   prompt: lazyPart(() => import('./PromptModal.svelte')),
   pagePreview: lazyPart(() => import('./PagePreview.svelte')),
   print: lazyPart(() => import('./Print.svelte')),

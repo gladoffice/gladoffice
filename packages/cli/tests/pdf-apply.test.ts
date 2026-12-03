@@ -6,9 +6,11 @@ import { join, resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { PDFDocument, StandardFonts } from 'pdf-lib'
+import { extract } from '@gladoffice/pdf2docx'
 import { PNG } from 'pngjs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { defaultRegistry } from '../src/cli'
+import { loadPdfium } from '../src/formats/pdf'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { run, tempDir, writeMinimalPdf } from './helpers'
@@ -76,6 +78,69 @@ const byName = (list: Field[], name: string, exportValue?: string) =>
   list.find((f) => f.name === name && (exportValue === undefined || f.exportValue === exportValue))!
 
 describe('gladoffice pdf read and apply', () => {
+  it('pdf apply numbers rotated pages in their visible footer', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'numbered.pdf'), ['One', 'Two', 'Three'])
+    const result = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--ops',
+      ops(dir, [
+        { op: 'pdf_pages_rotate', pages: [2], quarterTurns: 1 },
+        { op: 'pdf_pages_add_numbers', start: 17, position: 'bottom-center' },
+      ]),
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    expect(await texts(pdf)).toEqual([
+      expect.stringContaining('17'),
+      expect.stringContaining('18'),
+      expect.stringContaining('19'),
+    ])
+    const saved = await PDFDocument.load(readFileSync(pdf))
+    expect(saved.getPages().map((page) => page.getRotation().angle)).toEqual([0, 90, 0])
+    const pdfium = await loadPdfium()
+    const page = extract.withPdfDocument(pdfium, readFileSync(pdf), (doc) =>
+      extract.extractPage(pdfium, doc, 1),
+    )
+    const digits = page.chars.filter((char) => char.text === '1' || char.text === '8')
+    expect(digits.map((char) => char.text).join('')).toBe('18')
+    const middle = (digits[0]!.box.x0 + digits[1]!.box.x1) / 2
+    expect(Math.abs(middle - page.widthPt / 2)).toBeLessThan(2)
+    expect(digits[0]!.box.y0).toBeLessThan(50)
+  })
+
+  it('pdf apply returns the actual path of a single extracted PDF', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'source.pdf'), ['One', 'Two'])
+    const result = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--out',
+      join(dir, 'last.pdf'),
+      '--ops',
+      ops(dir, [{ op: 'pdf_pages_extract', pages: [2] }]),
+    ])
+    const path = join(dir, 'last-pages.pdf')
+    expect(result.json()).toMatchObject({
+      output_path: path,
+      detail: { outputs: [{ path, pages: [2] }] },
+    })
+    expect(await texts(path)).toEqual(['Two'])
+    expect(await texts(pdf)).toEqual(['One', 'Two'])
+  })
+
+  it('pdf apply points a single unknown op to the PDF guide', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'source.pdf'), ['One'])
+    const result = await cli(['pdf', 'apply', pdf, '--ops', ops(dir, [{ op: 'unknown' }])])
+    expect(result.json()).toMatchObject({
+      code: 'unknown_op',
+      suggestion: 'No supported op with this name. See `guide pdf` for valid operations.',
+    })
+  })
+
   it('pdf read lists form fields with page, index, type, value, options and rect', async () => {
     const pdf = await formPdf(tempDir())
     const r = await cli(['pdf', 'read', pdf])
@@ -396,6 +461,22 @@ describe('mcp pdf tools', () => {
     const content = r.content as { type: string; text?: string }[]
     return { isError: r.isError === true, text: content.find((c) => c.type === 'text')?.text ?? '' }
   }
+
+  it('pdf_apply adds a Unicode text watermark to all pages', async () => {
+    const file = writeMinimalPdf(join(dir, 'watermark.pdf'), ['One', 'Two'])
+    const out = join(dir, 'watermarked.pdf')
+    const result = await call('pdf_apply', {
+      file,
+      out,
+      ops: [{ op: 'pdf_pages_add_watermark', text: '内部资料', opacity: 0.25, rotation: 45 }],
+    })
+    expect(result.isError, result.text).toBe(false)
+    const pages = await texts(out)
+    expect(pages).toHaveLength(2)
+    expect(pages[0]?.replace(/\s/g, '')).toContain('One内部资料')
+    expect(pages[1]?.replace(/\s/g, '')).toContain('Two内部资料')
+    expect(await texts(file)).toEqual(['One', 'Two'])
+  })
 
   it('pdf_apply over MCP edits a PDF with the same ops', async () => {
     const pdf = await formPdf(dir, 'mcp.pdf')

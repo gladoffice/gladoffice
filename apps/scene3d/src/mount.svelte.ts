@@ -27,9 +27,16 @@ export async function mountEditor(
   const strings = await stringsFor(lang)
   const open = async (bytes: Uint8Array, fileName: string): Promise<SceneDocLike> => {
     try {
-      return await openDoc(bytes, fileName, (newer) => {
-        context.onSaveAsFirst?.()
-        context.onImportReport?.({ compat: [], items: [], newer })
+      // a newer GladOffice's scene is never saved over (docs/spec/scene3d.md, Saving and opening)
+      return await openDoc(bytes, fileName, {
+        onNewerMinor: (newer) => {
+          context.onSaveAsFirst?.()
+          context.onImportReport?.({ compat: [], items: [], newer })
+        },
+        onNewer: (newer) => {
+          context.onSaveAsFirst?.()
+          context.onNewerFormat?.(newer)
+        },
       })
     } catch (error) {
       throw new Error(
@@ -111,7 +118,7 @@ export async function mountEditor(
             .filter(Boolean)
             .join(', ') || controller.t('aiChanged'),
         recipes: agentRecipes,
-        library: ownLibrary,
+        library: ownLibrary(() => controller.lang),
         // the render tool only where the shell opens new tabs
         ...(context.openNew
           ? {

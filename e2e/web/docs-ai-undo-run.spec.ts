@@ -59,7 +59,7 @@ test('Undo run after a formatting run restores the document', async ({ page }, i
   const body = frame.locator('.tiptap').first()
   await expect(body).toContainText('Agree budget')
   const before = await body.innerHTML()
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   const composer = dock(page).getByRole('textbox', { name: 'Your message' })
   await composer.fill('Tidy up the formatting.')
   await composer.press('Enter')

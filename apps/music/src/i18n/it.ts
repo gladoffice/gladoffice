@@ -240,6 +240,8 @@ export default {
   countInOff: 'Nessun conteggio iniziale',
   countInOne: 'Conteggio iniziale di 1 battuta',
   countInTwo: 'Conteggio iniziale di 2 battute',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Tastiera del pianoforte',
@@ -610,4 +612,7 @@ export default {
   clef_bass: 'Chiave di basso',
   clef_alto: 'Chiave di contralto',
   clef_tenor: 'Chiave di tenore',
+  issueUnknownPreset:
+    'Questa versione non include lo strumento “{preset}”. Al suo posto, la traccia usa {fallback}.',
+  issueUnusedParam: 'L’impostazione “{parameter}” di {preset} non è più in uso.',
 } satisfies MusicStrings

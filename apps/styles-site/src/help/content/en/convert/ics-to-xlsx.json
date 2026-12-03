@@ -1,0 +1,100 @@
+{
+  "title": "Convert ICS to Excel (XLSX) free, in your browser | GladOffice",
+  "description": "Export ICS calendar events to an Excel workbook: one sheet, bold headings, one row per event, times in your time zone. Free, no upload, no account.",
+  "h1": "Convert ICS to Excel",
+  "lead": "Turn a calendar file into an Excel workbook with one row per event. GladOffice writes the workbook with its own small writer.",
+  "app": "calendar",
+  "why": {
+    "h2": "Why convert ICS to Excel",
+    "text": "A workbook is the easiest way to share a schedule with people who do not use the same calendar, to add columns of your own, or to print a list of dates.",
+    "src": ["general: spreadsheet use for schedules"]
+  },
+  "steps": [
+    {
+      "title": "Open your ICS",
+      "text": "Press **Open Calendar & Contacts** on this page, then choose the `.ics` file. Click an event to check its details.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/new-links.ts viewerKinds",
+        "docs/spec/viewers.md › Calendar and contacts"
+      ]
+    },
+    {
+      "title": "Save as XLSX",
+      "text": "Choose File › Save As, pick **Excel Workbook (.xlsx)** and choose where to save. The workbook writer loads only now.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_xlsx",
+        "docs/spec/viewers.md › Calendar and contacts",
+        "packages/viewer-calendar/src/viewer.svelte.ts import('./xlsx')"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "One sheet named Events, in your interface language, with one row per event.",
+      "src": [
+        "packages/viewer-calendar/src/viewer.svelte.ts state.strings.events",
+        "packages/viewer-calendar/src/xlsx.ts sheetName"
+      ]
+    },
+    {
+      "text": "The columns Title, Start, End, All day, Location, Description and Repeats, with the heading row in bold.",
+      "src": [
+        "packages/viewer-calendar/src/table.ts eventRows",
+        "packages/viewer-calendar/src/xlsx.ts styles.xml"
+      ]
+    },
+    {
+      "text": "Columns sized to their content, up to a fixed maximum width.",
+      "src": ["packages/viewer-calendar/src/xlsx.ts widths"]
+    },
+    {
+      "text": "Times in your time zone, all-day events as dates, and the repeat rule in words.",
+      "src": [
+        "packages/viewer-calendar/src/table.ts eventRows",
+        "docs/spec/viewers.md › Calendar and contacts"
+      ]
+    },
+    {
+      "text": "Multi-line descriptions, kept in one cell.",
+      "src": ["packages/viewer-calendar/src/xlsx.ts xml:space preserve"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Every cell is text. Dates and times are written as `YYYY-MM-DD HH:mm` text, not as Excel dates, so date formulas need them converted first.",
+      "src": [
+        "packages/viewer-calendar/src/xlsx.ts inlineStr",
+        "packages/viewer-calendar/src/table.ts isoDateTime"
+      ]
+    },
+    {
+      "text": "A repeating event is one row with its rule, not one row per date.",
+      "src": ["docs/spec/viewers.md › Calendar and contacts"]
+    },
+    {
+      "text": "Organizer, attendees, reminders and to-dos are not exported.",
+      "src": [
+        "packages/viewer-calendar/src/table.ts eventRows",
+        "packages/viewer-calendar/src/ics.ts parseIcs"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I sort the events by date in Excel?",
+      "a": "Yes. The dates are text in `YYYY-MM-DD HH:mm` form, which sorts in date order as plain text. For date arithmetic, convert the column to dates first.",
+      "src": [
+        "packages/viewer-calendar/src/table.ts isoDateTime",
+        "packages/viewer-calendar/src/xlsx.ts inlineStr"
+      ]
+    }
+  ],
+  "related": [
+    "convert/ics-to-csv",
+    "convert/vcf-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/ics",
+    "formats/xlsx"
+  ]
+}

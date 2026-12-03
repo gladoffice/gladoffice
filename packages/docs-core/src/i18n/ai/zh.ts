@@ -2,12 +2,10 @@
 // Modified by GladOffice.
 /** ai strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
-  aiOpenAssistant: '打开AI助手',
   aiSummarizeBtn: 'AI总结',
   aiSummarizePrompt: '总结这篇文档的主要内容和要点',
   aiPolishBtn: 'AI润色',
   aiPolishPrompt: '润色全文，使表达更清晰流畅',
-  aiPolishSelectionPrompt: '润色选中的内容，使表达更清晰流畅',
   aiAskBtn: '询问AI',
   aiAskTitle: '就选中内容询问AI',
   aiAskEditTitle: '编辑这条修改意见',

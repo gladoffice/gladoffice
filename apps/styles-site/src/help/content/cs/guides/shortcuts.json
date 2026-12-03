@@ -1,0 +1,53 @@
+{
+  "title": "Klávesové zkratky ve všech aplikacích GladOffice | GladOffice",
+  "description": "Klávesové zkratky jednotlivých aplikací GladOffice pro Windows, Linux a Mac a klávesy pro přecházení mezi horní lištou, panely a dokumentem.",
+  "h1": "Klávesové zkratky",
+  "lead": "Na stránce každé aplikace najdete její klávesové zkratky ze seznamu, který aplikace zobrazuje. Zkratky na této stránce fungují ve všech aplikacích stejně.",
+  "glyph": "keyboard",
+  "sections": [
+    {
+      "h2": "Ovládání klávesnicí",
+      "list": [
+        {
+          "text": "První prvek, na který na stránce přejdete klávesou Tab, je **Přejít do editoru** (na domovské stránce **Přejít na obsah**). Zobrazí se, jen když má fokus. Přeskočí horní lištu a přesune fokus na tlačítko **Soubor** v otevřeném editoru."
+        },
+        {
+          "text": "F6 přesune fokus z libovolného místa v otevřeném editoru na jeho kartu v horní liště a z horní lišty zpět na tlačítko **Soubor** editoru. Pokud si prohlížeč klávesu F6 vyhrazuje pro sebe, použijte Ctrl+F6. Tato zkratka se hodí tam, kde má Tab jinou úlohu: na stránce v aplikaci Dokument vloží tabulátor, v tabulce přejde na další buňku a v editoru kódu přidá odsazení."
+        },
+        {
+          "text": "Tab a Shift+Tab umožňují procházet všechny ovládací prvky v pořadí čtení: horní lištu, řádek s tlačítkem Soubor a panel nástrojů nebo pás karet editoru, jeho panely, dokument a stavový řádek. Stisknutím Shift+Tab na tlačítku **Soubor** se vrátíte na horní lištu. Tlačítka, která se objevují po najetí ukazatelem, například Duplikovat, Skrýt a Odstranit u miniatury snímku, se zobrazují také tehdy, když má některé z nich fokus. Na horní liště zavře klávesa Delete kartu, která má fokus."
+        },
+        {
+          "text": "Esc zavře otevřenou nabídku, vyskakovací panel nebo dialogové okno. Nejvíc vnořený prvek se zavře jako první. Fokus se vrátí na ovládací prvek, kterým jste jej otevřeli."
+        },
+        {
+          "text": "Karty na pásu karet v aplikacích [Dokument](apps/doc) a [PDF](apps/pdf), karty inspektoru v aplikaci [Vektorová grafika SVG](apps/svg) a karty panelu v aplikaci [Hudba a noty](apps/music) tvoří v každé skupině jednu zastávku pro klávesu Tab. Mezi kartami přecházíte šipkou doleva nebo doprava (v jazycích psaných zprava doleva je směr obrácený). Home přejde na první kartu, End na poslední. Enter nebo mezerník kartu otevře."
+        },
+        {
+          "text": "Na řádky, na které lze kliknout, se dostanete i z klávesnice. Patří sem název vrstvy v aplikaci Vektorová grafika SVG a název záložky nebo komentář v aplikaci PDF. Enter nebo mezerník položku vybere (výběrem záložky přejdete na označenou stránku). F2 položku přejmenuje nebo upraví stejně jako dvojité kliknutí."
+        }
+      ]
+    },
+    {
+      "h2": "Zkratky společné všem aplikacím",
+      "list": [
+        {
+          "text": "Editory se seznamem zkratek (Dokument, Tabulka, Prezentace, PDF, Design, Weby a aplikace, Video, Obrázek, Vektorová grafika SVG a Hudba a noty) mají na dolní liště těsně před ovládáním přiblížení tlačítko **Klávesové zkratky**. Pokud lze seznam otevřít z klávesnice, najdete příslušnou zkratku v nápovědě k tlačítku: `?` nebo v aplikaci Dokument Ctrl+/ (⌘/)."
+        },
+        {
+          "text": "Zkratky pro změnu přiblížení jsou stejné v aplikaci PDF a v editorech s plátnem (Prezentace, Design, Weby a aplikace, Video, Obrázek, Vektorová grafika SVG a Hudba a noty): Ctrl+= přiblíží, Ctrl+− oddálí, Ctrl+0 přizpůsobí zobrazení celé stránce nebo plátnu, Ctrl+Alt+0 přizpůsobí zobrazení šířce a Ctrl+Alt+1 nastaví přiblížení na 100 %. Přiblížení změníte také kolečkem myši se stisknutým Ctrl nebo sevřením či rozevřením prstů na touchpadu. Na Macu použijte místo Ctrl klávesu ⌘."
+        },
+        {
+          "text": "Zkratky Ctrl+N, Ctrl+W, Ctrl+T a Ctrl+Page Down nebo Ctrl+Page Up jsou na kartě vyhrazené prohlížeči, takže je žádná aplikace ve svém seznamu neuvádí. V aplikaci Tabulka tam listy přepínáte klávesami Alt+Page Down a Alt+Page Up. V počítačové aplikaci založí Ctrl+N nový dokument a Ctrl+Page Down a Ctrl+Page Up přepínají listy."
+        },
+        {
+          "text": "Na stránce každé aplikace najdete klávesové zkratky pro Windows a Linux vedle zkratek pro Mac, kde ⌘ nahrazuje Ctrl a ⌥ nahrazuje Alt."
+        },
+        {
+          "text": "Aplikace Kód a text a Zvuk nemají vlastní seznam klávesových zkratek."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/troubleshooting"]
+}

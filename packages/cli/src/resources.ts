@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { brotliDecompressSync } from 'node:zlib'
 
 /**
  * Two layouts. The published package: the chunks in `dist/` (entry `dist/gladoffice.mjs`)
@@ -73,6 +75,12 @@ export function pdfiumWasmPath(): string {
   throw new Error('pdfium.wasm not found (set GLADOFFICE_PDFIUM_WASM)')
 }
 
+/** The PDF editor's fallback font programs, shipped beside the CLI bundle. */
+export function pdfFallbackFontsDir(): string {
+  const root = workspaceRoot()
+  return root ? join(root, 'apps', 'pdf', 'assets', 'fonts') : join(scriptDir(), 'pdf-fonts')
+}
+
 /** The spreadsheet engine (packages/xlsx-wasm, built by `bun run build:wasm`). */
 export function xlsxWasmPath(): string | null {
   if (process.env.GLADOFFICE_XLSX_WASM) return process.env.GLADOFFICE_XLSX_WASM
@@ -133,10 +141,60 @@ export function subsetWasmPath(): string | null {
   ])
 }
 
+let localFiles = false
+/**
+ * The font core, reading the GladOffice fonts and the subsetter from disk: it fetches
+ * `hosted/<slug>/<file>` and `harfbuzz-subset.wasm` by URL, and Node's fetch has no
+ * `file:` URLs (in a bundle those URLs do not even point at the files). Other URLs go to
+ * Node's own fetch.
+ */
+export function configureLocalFontFiles(): void {
+  if (!localFiles) {
+    localFiles = true
+    const fetchUrl = globalThis.fetch
+    globalThis.fetch = async (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+      if (!url.startsWith('file:')) return fetchUrl(input, init)
+      const path = fileURLToPath(url)
+      const hosted = /[/\\]hosted[/\\]([^/\\]+)[/\\]([^/\\]+)$/.exec(path)
+      const dir = hostedFontsDir()
+      const local = path.endsWith('harfbuzz-subset.wasm')
+        ? subsetWasmPath()
+        : hosted && dir
+          ? join(dir, hosted[1]!, hosted[2]!)
+          : path
+      try {
+        return new Response(await readFile(local ?? path))
+      } catch {
+        if (hosted?.[1] === 'notosanssc') {
+          const bytes = await readFile(join(pdfFallbackFontsDir(), 'notosanssc', hosted[2]!)).catch(
+            () => null,
+          )
+          if (bytes) return new Response(bytes)
+        }
+        return new Response(null, { status: 404 })
+      }
+    }
+  }
+}
+
 /** The checkout's design template library (packages/templates), when there is one. */
 export function templatesDir(): string | null {
   const root = workspaceRoot()
   return firstExisting([root ? join(root, 'packages', 'templates', 'templates') : null])
+}
+
+/** The distilled search lexicon, generated on demand when running the checkout's sources. */
+export async function readGuideLexicon(matcher: () => Promise<(term: string) => boolean>) {
+  type Generator = typeof import('../guide-lexicon.mjs')
+  const bundled = join(scriptDir(), 'guide-lexicon.json.br')
+  if (!workspaceRoot() || existsSync(bundled))
+    return JSON.parse(brotliDecompressSync(readFileSync(bundled)).toString('utf8')) as Awaited<
+      ReturnType<Generator['buildGuideLexicon']>
+    >
+  const builder = pathToFileURL(join(packageRoot(), 'guide-lexicon.mjs')).href
+  const { buildGuideLexicon } = (await import(/* @vite-ignore */ builder)) as Generator
+  return buildGuideLexicon(await matcher())
 }
 
 /** The checkout's image library (docs/spec/ai.md, Outside agents, Library pictures). */

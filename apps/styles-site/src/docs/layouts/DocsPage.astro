@@ -1,0 +1,133 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// Every page of the developer docs (docs/spec/docs-site.md, Layout): the head, the main site's
+// top bar with "/ Docs", the contents beside the page, the site footer and the page script.
+// Plain technical docs in the site's tokens, light and dark.
+import '../styles/docs.css'
+import '../../styles/bar.css'
+import '@gladoffice/web/src/topbar.css'
+import '@gladoffice/web/site/chrome.css'
+import '@gladoffice/ui/wordmark.css'
+import '@gladoffice/web/src/site-footer.css'
+import { htmlDir } from '@gladoffice/i18n'
+import { hreflangOf, ogLocale } from '../../lib/seo'
+import { docsPathOf } from '../lib/links'
+import { pageTitle, type DocsPage } from '../lib/model'
+import {
+  LANGS,
+  PAGES,
+  SCRIPT_SRC,
+  THEME_SCRIPT,
+  TRANSLATIONS,
+  absolute,
+  chromeOf,
+} from '../lib/site'
+import { docsStrings } from '../i18n/strings'
+import { escapeMarkup } from '@gladoffice/platform/escape'
+import { translator } from '../lib/translations'
+// the brand wordmark's fonts, hashed under /docs/_assets/ and preloaded (shell.md, Brand wordmark)
+import wordmarkGlad from '@gladoffice/ui/fonts/wordmark-glad.woff2?url'
+import wordmarkOffice from '@gladoffice/ui/fonts/wordmark-office.woff2?url'
+
+interface Props {
+  lang: string
+  /** the page id (`''`, `cli`, `file-formats/glad`) */
+  id: string
+  title: string
+  description: string
+  /** the not-found page: noindex, no canonical, hreflang or contents */
+  notFound?: boolean
+  toc?: { id: string; text: string }[]
+}
+const { lang, id, title, description, notFound = false, toc = [] } = Astro.props
+const s = docsStrings(lang)
+const chrome = chromeOf(lang, id === '')
+const bar = LANGS.reduce(
+  (html, l) => html.replaceAll(`href="#gladoffice-lang-${l}"`, `href="${docsPathOf(id, l)}"`),
+  chrome.bar,
+)
+const canonical = absolute(docsPathOf(id, lang))
+const alternates = [
+  ...LANGS.map((l) => ({ hreflang: hreflangOf(l), href: absolute(docsPathOf(id, l)) })),
+  { hreflang: 'x-default', href: absolute(docsPathOf(id, 'en')) },
+]
+/** the contents: every page, the current one marked, the page's own sections under it */
+const titleOf = (page: DocsPage) => pageTitle(page, { lang, s, translate: translator(page, lang, TRANSLATIONS) })
+const nav = PAGES.filter((p) => p.id).map((p) => {
+  const depth = p.id.split('/').length
+  const current = p.id === id
+  return `<li class="d${depth}"><a href="${docsPathOf(p.id, lang)}"${current ? ' aria-current="page"' : ''}>${escapeMarkup(titleOf(p))}</a></li>`
+})
+const pageToc = toc.map((t) => `<li><a href="#${t.id}">${escapeMarkup(t.text)}</a></li>`).join('')
+const graph = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  inLanguage: lang,
+  url: canonical,
+  isPartOf: { '@type': 'WebSite', name: 'GladOffice', url: absolute('/') },
+}).replace(/</g, '\\u003c')
+---
+
+<!doctype html>
+<html lang={hreflangOf(lang)} dir={htmlDir(lang as never)}>
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline set:html={THEME_SCRIPT} />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{`${title} | GladOffice Docs`}</title>
+    <meta name="description" content={description} />
+    {notFound && <meta name="robots" content="noindex" />}
+    {!notFound && <link rel="canonical" href={canonical} />}
+    {!notFound && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="GladOffice" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!notFound && <meta property="og:url" content={canonical} />}
+    <meta property="og:locale" content={ogLocale(lang as never)} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={wordmarkGlad} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={wordmarkOffice} as="font" type="font/woff2" crossorigin />
+    {!notFound && <script is:inline type="application/ld+json" set:html={graph} />}
+  </head>
+  <body class="docs">
+    <Fragment set:html={chrome.defs} />
+    <a class="skip" href="#main">{s.skipToContent}</a>
+    <Fragment set:html={bar} />
+    <script is:inline>
+      ;(function () {
+        var button = document.getElementById('theme-button')
+        if (button) button.hidden = false
+      })()
+    </script>
+    <div class="docs-frame wrap">
+      {
+        !notFound && (
+          <nav class="docs-nav" aria-label={s.contents}>
+            <a class="docs-home" href={docsPathOf('', lang)}>{s.homeTitle}</a>
+            <ul set:html={nav.join('')} />
+          </nav>
+        )
+      }
+      <main id="main" class="docs-main">
+        <h1>{title}</h1>
+        {
+          pageToc && (
+            <nav class="docs-toc" aria-label={s.onThisPage}>
+              <h2>{s.onThisPage}</h2>
+              <ul set:html={pageToc} />
+            </nav>
+          )
+        }
+        <slot />
+      </main>
+    </div>
+    <Fragment set:html={chrome.footer} />
+    <Fragment set:html={chrome.hint} />
+    <script is:inline src={SCRIPT_SRC} defer></script>
+  </body>
+</html>

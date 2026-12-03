@@ -1,0 +1,90 @@
+{
+  "title": "Soubor MSG: co je zpráva Outlooku a jak ji otevřít | GladOffice",
+  "description": "MSG je jeden e-mail uložený Microsoft Outlookem. Otevřete MSG zdarma v prohlížeči bez Outlooku, uložte přílohy a převeďte ho na EML nebo PDF.",
+  "h1": "MSG",
+  "name": "Položka Outlooku",
+  "lead": "Soubor MSG je e-mail či jiná položka Outlooku uložená Microsoft Outlookem ve vlastním binárním formátu. Získáte ho přetažením zprávy z Outlooku na plochu.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.msg`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.ms-outlook`"
+    },
+    {
+      "label": "Autor",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Složený soubor (kontejner starých souborů Office) obsahující proudy vlastností MAPI"
+    },
+    {
+      "label": "Specifikace",
+      "value": "[MS-OXMSG], Outlook Item (.msg) File Format"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor MSG",
+      "paragraphs": [
+        "Outlook ukládá zprávu jako soubor vlastností: předmět, odesílatele, příjemce, těla zprávy a přílohy. Soubor MSG zachovává tyto vlastnosti ve složeném souboru, stejném kontejneru, jaký používají soubory `.doc` a `.xls`.",
+        "Na rozdíl od [EML](formats/eml) není MSG internetový standard. Mimo Outlook ho otevírá jen málo poštovních programů, proto lidé často potřebují převést MSG na EML či PDF."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "Předmět, odesílatel, příjemci Komu a Kopie a čas odeslání jako vlastnosti MAPI."
+        },
+        {
+          "text": "Tělo jako prostý text, HTML nebo komprimovaný RTF; Outlook často ukládá více podob."
+        },
+        {
+          "text": "Přílohy, každá ve vlastním úložišti. Přiložený e-mail je celá zpráva vnořená uvnitř."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "email",
+      "text": "Zobrazuje hlavičky, tělo a přílohy bez Outlooku a ukládá zprávu jako EML s přílohami nebo jako PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Standard", "Čitelný jako text", "Otevře se v"],
+    "rows": [
+      {
+        "label": "MSG",
+        "cells": ["Formát Microsoftu", "Ne, binární", "Outlook, aplikace E-mail v GladOffice"]
+      },
+      {
+        "label": "EML",
+        "cells": ["Internetový standard", "Ano", "Většina poštovních programů"]
+      },
+      {
+        "label": "PST",
+        "cells": ["Formát Microsoftu", "Ne, binární", "Outlook (celá poštovní schránka)"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Proč můj soubor MSG nezobrazuje text zprávy?",
+      "a": "Některé zprávy uchovávají tělo jen jako komprimovaný RTF, který aplikace E-mail nečte. Většina zpráv ukládá i tělo v prostém textu či HTML a to se zobrazí."
+    },
+    {
+      "q": "Mohu otevřít schránku PST?",
+      "a": "Ne. Aplikace E-mail otevírá jednotlivé zprávy: soubory `.msg` a `.eml`."
+    },
+    {
+      "q": "Co se stane s e-mailem přiloženým k MSG?",
+      "a": "Aplikace E-mail ho převede na přílohu `.eml`, kterou můžete otevřít na nové kartě nebo uložit."
+    }
+  ],
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
+}

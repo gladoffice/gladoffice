@@ -186,32 +186,21 @@ describe('music editor', () => {
     }
   })
 
-  it('WAV export rejects for a zero-tempo file while the score stays open for correction', async () => {
+  it('WAV export plays a file whose tempo is out of range clamped and keeps its tempo', async () => {
     const doc = parseMusicFile(sample)
-    doc.global.bpm = 0
+    doc.global.bpm = 5000
     const host = document.body.appendChild(document.createElement('div'))
     const handle = await mountEditor(
       host,
       context(musicFile(new TextEncoder().encode(serializeText(doc)))),
     )
     try {
-      const exported = vi.fn()
-      void handle.exportAs!('wav').then(
-        () => exported('resolved'),
-        (error: Error) => exported(error.message),
-      )
-      await vi.waitFor(() => expect(exported).toHaveBeenCalled())
-      expect(exported.mock.calls[0]![0]).toContain('tempo')
-      expect(host.querySelector('.music-message')?.textContent).toContain('Correct')
-      const tempo = host.querySelector<HTMLInputElement>('.music-tempo input')!
-      expect(tempo.value).toBe('0')
-      tempo.value = '120'
-      tempo.dispatchEvent(new Event('change', { bubbles: true }))
       const wav = await handle.exportAs!('wav')
       expect(new TextDecoder().decode(wav.bytes.subarray(0, 4))).toBe('RIFF')
       flushSync()
-      // the render error clears (jsdom cannot load the notation font, which may say so)
       expect(host.querySelector('.music-message')?.textContent ?? '').not.toContain('Correct')
+      const saved = await handle.save()
+      expect(JSON.parse(new TextDecoder().decode(saved.bytes)).global.bpm).toBe(5000)
     } finally {
       handle.dispose()
     }
@@ -260,7 +249,7 @@ describe('music editor', () => {
         context(musicFile(new TextEncoder().encode('{"format":"gladmusic","schema":9}'))),
       ),
     ).rejects.toThrow(
-      /could not be opened as a music score: this song was made with a newer GladOffice \(schema 9; this version reads 2\)/,
+      /could not be opened as a music score: This song was made with a newer GladOffice \(file schema 9; this version reads 2\)/,
     )
   })
 

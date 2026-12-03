@@ -1,0 +1,98 @@
+{
+  "title": "Berkas EML: email tersimpan dan cara membukanya | GladOffice",
+  "description": "EML adalah satu email dalam teks biasa dengan format pesan internet standar. Buka EML gratis di browser, lihat lampiran, dan simpan sebagai PDF.",
+  "h1": "EML",
+  "name": "Pesan email internet",
+  "lead": "EML adalah satu email yang disimpan persis seperti saat dikirim: header, isi, dan lampiran dalam format pesan internet standar. Sebagian besar program email dapat menyimpan dan membukanya.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.eml`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`message/rfc822`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "IETF"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks biasa: baris header, baris kosong, lalu isi, dengan bagian MIME untuk HTML dan lampiran"
+    },
+    {
+      "label": "Standar",
+      "value": "RFC 5322 dengan MIME (RFC 2045 hingga 2049)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas EML",
+      "paragraphs": [
+        "Setiap email yang dikirim melalui internet berupa teks dalam satu format bersama. EML menyimpan satu pesan dalam format itu: baris From, To, Subject, dan Date, lalu isi.",
+        "Thunderbird dan Apple Mail dapat menyimpan pesan sebagai EML, dan banyak layanan email memungkinkan unduhan pesan sebagai `.eml`."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "Header seperti From, To, Cc, Subject, Date, dan Message-ID. Kata di luar ASCII biasa ditulis sebagai kata terenkode."
+        },
+        {
+          "text": "Isi dalam teks biasa, HTML, atau keduanya, sering dienkode sebagai quoted-printable atau base64."
+        },
+        {
+          "text": "Lampiran dan gambar sebagai bagian MIME tambahan, dienkode menjadi teks base64. Gambar dalam isi ditautkan dari HTML melalui ID konten `cid:`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "email",
+      "text": "Menampilkan header, isi tanpa gambar luar, dan lampiran, lalu menyimpan pesan sebagai PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pembuat", "Isi", "Dibuka di"],
+    "rows": [
+      {
+        "label": "EML",
+        "cells": [
+          "Standar IETF",
+          "Teks biasa dalam format pesan internet",
+          "Sebagian besar program email"
+        ]
+      },
+      {
+        "label": "MSG",
+        "cells": [
+          "Microsoft",
+          "Berkas majemuk biner berisi properti Outlook",
+          "Outlook dan beberapa program lain"
+        ]
+      },
+      {
+        "label": "MBOX",
+        "cells": [
+          "Tradisi email Unix",
+          "Banyak pesan dalam satu berkas teks",
+          "Thunderbird, arsip email"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bisakah saya membuka EML di editor teks?",
+      "a": "Bisa, karena berupa teks biasa, tetapi isi HTML dan lampiran tampak sebagai blok terenkode yang sulit dibaca. Aplikasi Email mendekodenya."
+    },
+    {
+      "q": "Bagaimana mengambil lampiran dari EML?",
+      "a": "Buka pesan di aplikasi Email. Setiap lampiran memiliki tombol **Simpan**, serta **Buka** jika GladOffice mendukung formatnya."
+    }
+  ],
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
+}

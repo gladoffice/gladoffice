@@ -293,7 +293,8 @@ test('a site does not serve _headers and _redirects', async () => {
 test('a known site names its folders, an unknown one needs --folder', async () => {
   const entries = [
     entryOf('dist/index.html', 'home'),
-    entryOf('dist-knowledge/knowledge.html', 'knowledge'),
+    entryOf('dist-help/help.html', 'help'),
+    entryOf('dist-docs/docs.html', 'docs'),
     entryOf('dist-styles/styles/index.html', 'styles'),
     entryOf('dist-tmpl/index.json', 'index'),
   ]
@@ -301,14 +302,15 @@ test('a known site names its folders, an unknown one needs --folder', async () =
   const site = {
     'https://gladoffice.com/index.html': 'home',
     'https://gladoffice.com/styles/index.html': 'styles',
-    'https://gladoffice.com/knowledge.html': 'knowledge',
+    'https://gladoffice.com/help.html': 'help',
+    'https://gladoffice.com/docs.html': 'docs',
   }
   const main = await checkManifest(entries, 'https://gladoffice.com/', {
     fetch: fakeFetch(site, requests),
   })
   assert.deepEqual(main.problems, [])
-  assert.deepEqual(main.folders, ['dist', 'dist-knowledge', 'dist-styles'])
-  assert.equal(requests.length, 3, 'nothing of the template site is asked of the main site')
+  assert.deepEqual(main.folders, ['dist', 'dist-docs', 'dist-help', 'dist-styles'])
+  assert.equal(requests.length, 4, 'nothing of the template site is asked of the main site')
 
   const local = 'http://127.0.0.1:4179/'
   await assert.rejects(checkManifest(entries, local, { fetch: fakeFetch({}) }), /--folder/)
@@ -482,7 +484,7 @@ test("the tool's table of deployed folders is the runbook's and the Workers'", (
   const rows = [
     ...runbook.matchAll(/^\| `(dist[a-z0-9-]*)\/`\s*\|\s*([a-z0-9]+(?:\.[a-z0-9-]+)+)/gm),
   ]
-  assert.equal(rows.length, 12, 'the table of step 5 lists twelve folders')
+  assert.equal(rows.length, 13, 'the table of step 5 lists thirteen folders')
   const documented = Object.fromEntries(rows.map((row) => [row[1], `https://${row[2]}/`]))
   assert.deepEqual(SITES, documented)
   assert.deepEqual(DEPLOYED_FOLDERS, Object.keys(SITES))

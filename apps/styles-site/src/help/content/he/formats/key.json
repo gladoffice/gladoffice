@@ -1,0 +1,83 @@
+{
+  "title": "קובץ KEY: פתיחת קובצי Keynote ב-Windows או Linux | GladOffice",
+  "description": "KEY הוא פורמט המצגות של Apple Keynote. פתח קובץ Keynote בחינם בדפדפן בכל מחשב ושמור כ-PowerPoint PPTX או ייצא PDF.",
+  "h1": "KEY",
+  "name": "מצגת Apple Keynote",
+  "lead": "קובץ KEY הוא מצגת שנוצרה ב-Apple Keynote. מחוץ ל-Mac או ל-iPhone, מעט תוכנות יכולות לפתוח אותו.",
+  "facts": [
+    {
+      "label": "סיומת",
+      "value": "`.key`"
+    },
+    {
+      "label": "סוג מדיה",
+      "value": "`application/vnd.apple.keynote`"
+    },
+    {
+      "label": "נוצר על ידי",
+      "value": "Apple"
+    },
+    {
+      "label": "סוג הקובץ",
+      "value": "חבילה של קובצי נתונים ייחודיים של Apple ותמונות תצוגה מקדימה"
+    },
+    {
+      "label": "תקן",
+      "value": "אין; Apple אינה מפרסמת את הפורמט"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "מהו קובץ KEY",
+      "paragraphs": [
+        "Keynote הוא יישום המצגות של Apple ל-macOS, ל-iOS ול-iPadOS, ו-`.key` הוא הפורמט שהוא שומר. Apple לא פרסמה את הפורמט, ולכן תוכנות אחרות קוראות אותו באמצעות מייבאים שפותחו בהנדסה לאחור. Keynote עצמו יכול לייצא מצגת כ-PowerPoint או PDF, וזו הדרך הנאמנה ביותר למקור אם יש לך Mac."
+      ]
+    },
+    {
+      "h2": "איך GladOffice פותח KEY",
+      "paragraphs": [
+        "[היישום מצגת](apps/slides) פותח קובץ Keynote דרך ממיר Office, ‏LibreOffice שנבנה לדפדפן, שמודול המצגות שלו כולל מסנן ייבוא Keynote. המצגת תמיד נפתחת כעותק PowerPoint חדש (`.pptx`); קובץ ה-`.key` שלך לעולם אינו משתנה.",
+        "הממיר יורד פעם אחת, כ-35 מגהבייט, בפתיחה הראשונה של קובץ כזה. אם הוא אינו זמין בסביבה שלך, היישום מציין זאת ושום דבר אינו נפתח."
+      ]
+    },
+    {
+      "h2": "מגבלות",
+      "list": [
+        {
+          "text": "GladOffice אינו יכול לשמור קובצי `.key`. הוא שומר את המצגת כ-PPTX, PPT או ODP."
+        },
+        {
+          "text": "הממיר עדיין אינו מפרט מה לא הועבר מ-Keynote, לכן השווה את התוצאה למקור."
+        },
+        {
+          "text": "קובצי Pages ו-Numbers של Apple עדיין אינם נפתחים; התמיכה תגיע בגרסת Beta.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "פותח את מצגת Keynote כעותק PowerPoint חדש שאפשר לערוך, להציג ולשמור כ-PPTX, או לייצא כ-PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["פורמט", "נוצר על ידי", "תקן מפורסם", "GladOffice שומר אותו"],
+    "rows": [
+      {
+        "label": "KEY",
+        "cells": ["Apple", "לא", "לא, נפתח כ-PPTX"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["Microsoft", "ECMA-376, ISO/IEC 29500", "כן"]
+      },
+      {
+        "label": "ODP",
+        "cells": ["OASIS", "ISO/IEC 26300", "כן, דרך הממיר"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
+}

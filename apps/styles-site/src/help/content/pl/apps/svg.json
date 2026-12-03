@@ -1,0 +1,132 @@
+{
+  "title": "Grafika wektorowa SVG: rysowanie i animacja | GladOffice",
+  "description": "Rysuj kształty i ścieżki, animuj na osi klatek kluczowych, twórz szkielety postaci, eksportuj SVG, PNG, Lottie, MP4 i GIF w przeglądarce.",
+  "h1": "Rysuj i animuj grafikę SVG w przeglądarce",
+  "lead": "Rysuj kształty, ścieżki i tekst, a następnie animuj je na osi czasu. Zapisany plik to zwykły `.svg`, wyświetlany i odtwarzany przez każdą przeglądarkę; edytor grafiki wektorowej SVG otwiera go ponownie z klatkami kluczowymi.",
+  "fan": ["png", "gif", "svg", "json", "mp4"],
+  "glance": [
+    {
+      "label": "Tryby",
+      "text": "**Projektowanie** do grafiki, **Animacja** do osi czasu"
+    },
+    {
+      "label": "Nowy rysunek",
+      "text": "Biały obszar roboczy 800 × 600 lub zasób wybrany poleceniem Plik › Nowy z zasobu…"
+    },
+    {
+      "label": "Powiększenie",
+      "text": "Od 10 % do 800 %. Użyj przycisków powiększenia w prawym dolnym rogu obszaru roboczego, kółka myszy z wciśniętym Ctrl lub gestu zsuwania lub rozsuwania dwóch palców. Ctrl+0 dopasowuje cały obszar rysunku do okna, Ctrl+Alt+0 dopasowuje jego szerokość, a Ctrl+1 lub Ctrl+Alt+1 ustawia 100 %. Gdy nie widać całego obszaru rysunku, pojawiają się paski przewijania."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-tool",
+      "title": "Kształty, ścieżki i tekst",
+      "text": "Rysuj prostokąty, elipsy, linie, wielokąty i ścieżki piórem, dodawaj tekst i grupuj elementy. Narzędzie Węzły zmienia punkty ścieżki na narożne, gładkie lub symetryczne. Pozwala też przerwać ścieżkę, połączyć dwa końce lub otworzyć zamkniętą ścieżkę. Polecenia Edycja › Uprość ścieżkę i Odwróć kierunek ścieżki pomagają ją uporządkować."
+    },
+    {
+      "glyph": "squares-unite",
+      "title": "Łączenie kształtów",
+      "text": "Połącz, Odejmij, Część wspólna i Wyklucz zamieniają co najmniej dwa kształty w jedną ścieżkę. Polecenia znajdziesz w menu Edycja lub przy przyciskach wyrównywania."
+    },
+    {
+      "glyph": "magnet",
+      "title": "Przyciąganie i prowadnice",
+      "text": "Przy przesuwaniu lub skalowaniu krawędzie i środki przyciągają się do innych kształtów i obszaru roboczego, z liniami prowadzącymi. Przytrzymaj Ctrl (⌘ na Mac), aby ustawiać swobodnie. Widok › Przyciąganie wyłącza tę funkcję."
+    },
+    {
+      "glyph": "layers",
+      "title": "Efekty, znaczniki i przycinanie",
+      "text": "W sekcji **Efekty** ustawisz dla kształtu tryb mieszania, rozmycie lub cień. Na końcach linii lub ścieżki można umieścić strzałkę, trójkąt, okrąg, kwadrat lub kreskę za pomocą opcji **Znacznik początku** i **Znacznik końca**. Wypełnienie może być gradientem liniowym lub promienistym. Polecenie Edycja › Utwórz maskę przycinającą pokazuje kształt tylko wewnątrz innego kształtu."
+    },
+    {
+      "glyph": "clock",
+      "title": "Animacja klatek kluczowych",
+      "text": "W trybie Animuj zmiana w pozycji głowicy zapisuje klatkę kluczową. Położenie, obrót, skala, krycie, kolory wypełnienia i obrysu, szerokość obrysu, rysowanie linii i sam kształt ścieżki mogą się zmieniać, każde z własnym wygładzaniem tempa."
+    },
+    {
+      "glyph": "bone",
+      "title": "Kości dla postaci",
+      "text": "Zbuduj szkielet narzędziem **Kość**, przypnij części postaci do kości i ustaw ramię lub nogę, przeciągając jej cel IK."
+    },
+    {
+      "glyph": "library",
+      "title": "Biblioteka zasobów",
+      "text": "Plik › Nowy z zasobu… otwiera bibliotekę ponad 2 000 rysunków w pięciu stylach: płaskie wycinanki, linie o stałej grubości, zaokrąglona kreskówka, cieniowana grafika do gier i grafika pikselowa. Jest osiem kategorii: ludzie, zwierzęta, przedmioty, pojazdy, budynki, przyroda, symbole i kafelki. Wyszukuj, filtruj według stylu lub wyświetl zasoby **Animowane lub ze szkieletem**. Przycisk **Zasoby** wstawia rysunek jako grupę edytowalnych kształtów. Ludzie i zwierzęta mają gotowy szkielet. W panelu Kości menu **Ruch** pozwala od bieżącej pozycji odtwarzania animować chód, bieg lub siadanie. Karta **Próbki kolorów** zmienia kolor wszędzie tam, gdzie występuje w rysunku."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Pętla lub jedno odtworzenie",
+      "text": "Ustawienie **Pętla** określa, czy animacja zapisanego pliku powtarza się bez końca, czy odtwarza raz i zatrzymuje na ostatniej klatce."
+    },
+    {
+      "glyph": "file-json",
+      "title": "Import i eksport Lottie",
+      "text": "Eksportuj animacje do aplikacji i witryn w formacie Lottie JSON lub jako plik `.lottie` (dotLottie). Plik › Importuj Lottie… zamienia animację Lottie w edytowalne kształty i klatki kluczowe. Import obejmuje warstwy i prekompozycje, maski, maski oparte na innych warstwach, przycinanie ścieżek, powielacze, zaokrąglone narożniki, scalanie ścieżek, gradienty i tekst. Komunikat importu wymienia elementy, których nie udało się zachować. Opcja **Podgląd oryginalnej animacji** w tym komunikacie pozwala porównać wynik z tym, jak odtwarzacz Lottie wyświetla plik, łącznie z wyrażeniami."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Skrypty pozostają wyłączone",
+      "text": "Skrypt na najwyższym poziomie pliku SVG jest zachowywany razem z rysunkiem, ale nigdy nie jest wykonywany w edytorze. Przy zapisie lub eksporcie pojawia się o tym informacja. **Widok › Uruchom podgląd ze skryptem** odtwarza rysunek wraz ze skryptem w osobnym oknie. Podobnie jak podgląd oryginalnej animacji, okno to jest wczytywane z osobnej witryny GladOffice. Nie ma dostępu do strony edytora ani do sieci, a obrazy i czcionki wczytuje tylko z samego pliku. Przy otwieraniu rysunku edytor usuwa procedury obsługi zdarzeń i skrypty umieszczone w innych miejscach rysunku oraz informuje cię o tym."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Zoptymalizowany SVG",
+      "text": "Opcja **Zoptymalizowany SVG** w menu Eksportuj tworzy za pomocą SVGO mniejszy, zwykły plik SVG na potrzeby stron internetowych. Pomija model edytora i skraca zapis liczb oraz ścieżek, ale zachowuje animację, tytuł i opis. Możesz ustawić precyzję, włączyć kilka przebiegów optymalizacji i czytelne formatowanie kodu, a także zmienić każdą opcję w sekcji **Zaawansowane**. Edytor zapamiętuje te ustawienia. Po ponownym otwarciu otrzymasz zwykły plik SVG bez osi czasu i kości."
+    },
+    {
+      "glyph": "film",
+      "title": "Wideo i GIF",
+      "text": "Animacja eksportuje się jako wideo MP4 lub WebM, animowany GIF albo ZIP z klatkami PNG, rysowanymi klatka po klatce z tej samej widocznej osi czasu."
+    },
+    {
+      "glyph": "type",
+      "title": "Przenośny tekst",
+      "text": "Eksport SVG może osadzić potrzebne czcionki lub zamienić tekst na obrysy, aby wyglądał tak samo na urządzeniu bez tych czcionek."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Umieszczanie obrazów",
+      "text": "Plik › Umieść obraz…, upuszczenie lub wklejenie dodaje obraz PNG, JPEG, WebP, GIF lub SVG. Jest przechowywany wewnątrz rysunku, więc plik pozostaje pojedynczy."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zapisywanie i eksport",
+      "paragraphs": [
+        "Zapisz tworzy zwykły `.svg`. Animacja to CSS, więc przeglądarka, strona lub `<img>` odtwarza ją bez skryptu. Własny model edytora z klatkami kluczowymi, wygładzaniem, nazwami warstw i kośćmi jest zapisany w metadanych pliku.",
+        "Jeśli po zmianach w innym programie lub po scaleniu zmian w systemie git rysunek nie odpowiada już modelowi edytora, edytor grafiki wektorowej SVG otwiera model, aby zachować animację, i wyświetla komunikat. Wybierz w nim **Otwórz wersję ze znaczników**, aby wczytać rysunek w jego obecnej postaci. Polecenie Cofnij przywraca poprzedni stan.",
+        "Układ zapisanego pliku ułatwia kontrolę wersji: każdy element zajmuje osobny wiersz, a w modelu każdy wiersz zawiera jedno pole. Kolejność jest stała, więc ten sam rysunek jest zawsze zapisywany jako ten sam ciąg bajtów, a git bez konfliktów scala zmiany wprowadzone w różnych kształtach."
+      ]
+    },
+    {
+      "h2": "Współpraca z innymi aplikacjami",
+      "paragraphs": [
+        "Rysunek SVG można umieścić jako obraz w dokumencie [Projekt](apps/design) lub [Wideo](apps/movie), gdzie animacja jest odtwarzana. Kliknij prawym przyciskiem i wybierz **Edytuj w edytorze grafiki wektorowej SVG**, aby zmienić go na osobnej karcie.",
+        "W aplikacjach Projekt, Prezentacja, Witryna i aplikacja oraz Wideo znajdziesz te same zasoby w panelu Elementy, w **Bibliotece zasobów wektorowych SVG**. Zasób wstawia się jako edytowalne kształty pogrupowane według części. Na pasku narzędzi zmienisz ich kolory zbiorczo."
+      ]
+    },
+    {
+      "h2": "Ograniczenia",
+      "list": [
+        {
+          "text": "Jeden obszar roboczy na plik; wiele obszarów i eksport samego zaznaczenia są planowane."
+        },
+        {
+          "text": "Gradienty ustawia się polem kąta; uchwyty gradientu na obszarze roboczym są planowane."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego SVG otwiera się w aplikacji Kod i tekst lub Obraz?",
+      "a": "`.svg` otwiera się w aplikacji wybranej ostatnio dla SVG, a za pierwszym razem w edytorze grafiki wektorowej SVG. Plik › Otwórz w edytorze przełącza między edytorem grafiki wektorowej SVG, [Kod i tekst](apps/text) dla źródła oraz [Obraz](apps/image) dla pikseli."
+    },
+    {
+      "q": "Dlaczego Wideo i GIF są wyszarzone w eksporcie?",
+      "a": "Wymagają ruchu. Rysunek bez klatek kluczowych wyświetla komunikat „Dodaj animację, aby wyeksportować wideo lub GIF.” Najpierw przełącz na tryb Animacja i zmień coś w innym momencie osi czasu."
+    }
+  ],
+  "related": ["apps/design", "apps/movie", "apps/image"]
+}

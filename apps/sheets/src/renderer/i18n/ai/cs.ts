@@ -3,7 +3,6 @@
 import type { zh } from './zh'
 
 export const cs = {
-  aiOpenAssistant: 'Otevřít asistenta AI',
   aiAskBtn: 'Zeptat se AI',
   aiCheckBtn: 'Kontrola AI',
   aiCheckPrompt:

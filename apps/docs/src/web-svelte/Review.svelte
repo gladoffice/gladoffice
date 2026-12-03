@@ -8,6 +8,12 @@
   import { AI_REWRITE_ACK_KEY, type ReviewProps } from './review-props'
   import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
   import Icon from './ReviewIcon.svelte'
+  import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
+  // the decorative AI mark: its width is held while it loads; a failed load leaves the
+  // control without it and shows no toast (ai.md, The AI mark)
+  const mark = lazyPart(loadAiMark)
+  let markFailed = $state(false)
   let props: ReviewProps = $props()
   const t: TFunc = (key, values) => translate(props.lang, key, values)
   const loaded = $derived(props.hasDoc && !props.editor.isDestroyed)
@@ -48,6 +54,11 @@
     }
   }
 </script>
+
+{#snippet aiMark()}{#if mark.need(() => (markFailed = true))}<mark.component
+      lang={props.lang}
+    />{:else if !markFailed}<span style="display:inline-block;width:14px" aria-hidden="true"
+    ></span>{/if}{/snippet}
 
 {#snippet action(
   label: StringKey,
@@ -132,7 +143,7 @@
               /></svg
             ></span
           ></span
-        ><span>{t('ribbonEditorBtn')}</span>
+        ><span>{t('ribbonEditorBtn')}{@render aiMark()}</span>
       </button>
     {/if}
     {@render action(
@@ -182,7 +193,7 @@
                 /></svg
               ></span
             ><Icon kind="Caret" size={10} /></span
-          ><span>{t('ribbonTranslate')}</span>
+          ><span>{t('ribbonTranslate')}{@render aiMark()}</span>
         </button>
         {#if props.dropdown === 'translate'}
           <div data-rb-panel="" class="layout-menu">
@@ -298,7 +309,7 @@
               /></svg
             ></span
           ></span
-        ><span>{t('ribbonAiComments')}</span>
+        ><span>{t('ribbonAiComments')}{@render aiMark()}</span>
       </button>
     {/if}
   </div>
@@ -414,7 +425,7 @@
               /><path d="M19.5 4.5l-7 7-2 .5.5-2 7-7z" /></svg
             ></span
           ></span
-        ><span>{t('ribbonAiRevisions')}</span>
+        ><span>{t('ribbonAiRevisions')}{@render aiMark()}</span>
       </button>
     {/if}
   </div>

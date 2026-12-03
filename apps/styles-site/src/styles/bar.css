@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* The style site's header and footer (docs/spec/styles-site.md, Top bar; Today's style): the
-   main site's top bar with the section ("/ Styles", "/ Knowledge") and search, and the footer,
-   in the page's or today's colours. Shared by the style site (layouts/Page.astro, after
-   site.css) and the Knowledge site (src/knowledge/layouts/KnowledgePage.astro); loaded before
+   main site's top bar with the section ("/ Styles", "/ Help", "/ Docs") and search, and the
+   footer, in the page's or today's colours. Shared by the style site (layouts/Page.astro, after
+   site.css), the Help site (src/help/layouts/HelpPage.astro) and the developer docs
+   (src/docs/layouts/DocsPage.astro); loaded before
    the app's topbar.css. Reads the site's --t, --m, --hair, --gutter and the --s-* of a style
    or an occasion. */
 /* --- header: the main site's top bar (apps/web/src/topbar.css) with the style site's
@@ -13,7 +14,7 @@ body:not(.home) > .shell-bar {
   z-index: 20;
 }
 /* The colours the bar takes from a style or an occasion (--s-*), each falling back to the
-   app's own token. A page with `data-today` but no sheet that defines --s-* (a Knowledge build
+   app's own token. A page with `data-today` but no sheet that defines --s-* (a Help build
    served alone has no /styles/t/ sheet; a sheet that failed to load) must keep the app's solid
    bar and menus: a var() of an undefined property leaves --chrome-bg and --surface invalid, and
    the bar and every dropdown it opens turn transparent. The fallbacks are read here on :root,

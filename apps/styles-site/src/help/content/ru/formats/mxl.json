@@ -1,0 +1,65 @@
+{
+  "title": "Файл MXL: сжатый MusicXML и как открыть | GladOffice",
+  "description": "MXL — партитура MusicXML в ZIP. Открывайте бесплатно в браузере, воспроизводите и сохраняйте несжатый MusicXML, MIDI или PDF.",
+  "h1": "MXL",
+  "name": "Сжатый MusicXML",
+  "lead": "MXL — MusicXML в ZIP-архиве. Та же партитура, что в `.musicxml`, занимает гораздо меньше места.",
+  "facts": [
+    {
+      "label": "Расширение",
+      "value": "`.mxl`"
+    },
+    {
+      "label": "MIME-тип",
+      "value": "`application/vnd.recordare.musicxml`"
+    },
+    {
+      "label": "Разработчик",
+      "value": "Recordare, как часть MusicXML; теперь W3C Music Notation Community Group"
+    },
+    {
+      "label": "Тип файла",
+      "value": "ZIP-архив с партитурой MusicXML и указывающим на неё `META-INF/container.xml`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Что такое файл MXL",
+      "paragraphs": [
+        "MusicXML многословен: каждая нота — несколько строк XML, поэтому оркестровая партитура может занимать много мегабайт. MXL упаковывает XML в ZIP, уменьшая в несколько раз. MuseScore и многие нотные программы экспортируют `.mxl`.",
+        "В архиве `META-INF/container.xml` указывает обычный MusicXML-файл партитуры. MXL может содержать и другие файлы, например изображения рядом с партитурой."
+      ]
+    },
+    {
+      "h2": "Как GladOffice открывает его",
+      "paragraphs": [
+        "Музыка и ноты проверяет архив до распаковки, отклоняя повреждённый или слишком большой ZIP вместо заполнения памяти. Затем читает партитуру из `container.xml` и преобразует так же, как `.musicxml`.",
+        "Приложение не записывает `.mxl`. Файл › Экспорт › MusicXML… создаёт несжатый `.musicxml`, который читают все программы с поддержкой MXL."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Открывает сжатую партитуру для игры и правок, экспортирует MusicXML, MIDI, ABC, аудио или PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Формат", "Оглавление", "Размер", "GladOffice"],
+    "rows": [
+      {
+        "label": "MXL",
+        "cells": ["MusicXML в ZIP-архиве", "Маленький", "Открывает"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["Обычный текст XML", "Большой", "Открывает и экспортирует"]
+      },
+      {
+        "label": "MSCZ",
+        "cells": ["Собственный ZIP-формат MuseScore", "Маленький", "Скоро"]
+      }
+    ]
+  },
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
+}

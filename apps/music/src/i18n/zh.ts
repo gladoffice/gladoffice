@@ -225,6 +225,8 @@ export default {
   countInOff: '无预备拍',
   countInOne: '预备1小节',
   countInTwo: '预备2小节',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: '钢琴键盘',
@@ -591,4 +593,6 @@ export default {
   clef_bass: '低音谱号',
   clef_alto: '中音谱号',
   clef_tenor: '次中音谱号',
+  issueUnknownPreset: '此版本没有乐器“{preset}”，此音轨将改用{fallback}播放。',
+  issueUnusedParam: '乐器{preset}的“{parameter}”设置已不再使用。',
 } satisfies MusicStrings

@@ -1,0 +1,117 @@
+{
+  "title": "Fichier MP3 : le comprendre et le convertir | GladOffice",
+  "description": "Découvrez le MP3, format audio avec perte très répandu. Modifiez-le gratuitement dans le navigateur et convertissez-le en WAV, FLAC, M4A ou Ogg Opus.",
+  "h1": "MP3",
+  "name": "MPEG-1 Audio Layer III",
+  "lead": "MP3 est de l’audio compressé lisible sur presque tous les appareils. Il gagne de la place en omettant les sons les moins audibles : certains détails sont donc définitivement perdus.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.mp3`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`audio/mpeg`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Le Moving Image Experts Group (MPEG), avec Fraunhofer IIS"
+    },
+    {
+      "label": "Norme",
+      "value": "ISO/IEC 11172-3 et ISO/IEC 13818-3"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Audio compressé avec perte, flux de courtes trames"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier MP3 ?",
+      "paragraphs": [
+        "Un MP3 contient du son compressé selon un modèle de l’audition humaine. Les sons faibles proches de sons forts et les très hautes fréquences sont stockés avec moins de détail ou omis. À 128 à 192 kbit/s, un MP3 représente environ un septième à un onzième du même son en audio CD, qui exige 1,411 kbit/s.",
+        "La perte est définitive. Convertir un MP3 en WAV ou FLAC ne restitue pas les détails manquants, et chaque nouvel encodage MP3 en perd un peu plus."
+      ]
+    },
+    {
+      "h2": "Ce qu’il contient",
+      "list": [
+        {
+          "text": "Une série de trames, chacune avec un petit en-tête indiquant débit, fréquence d’échantillonnage et mode des canaux."
+        },
+        {
+          "text": "Souvent une balise ID3 avec titre, artiste, album et pochette, au début du fichier (ID3v2) ou à la fin (ID3v1)."
+        },
+        {
+          "text": "Parfois une trame d’information initiale donnant durée et retard de l’encodeur pour une lecture sans interruption."
+        }
+      ]
+    },
+    {
+      "h2": "Ce que GladOffice écrit en MP3",
+      "paragraphs": [
+        "L’application Audio écrit du MP3 stéréo à débit constant, entre 96 et 320 kbit/s (192 par défaut) dans Enregistrer sous. Les fréquences prises en charge sont 32, 44,1 et 48 kHz. Les autres sont d’abord rééchantillonnées à 48 kHz. Pour un fichier mono, les deux canaux contiennent le même son.",
+        "La première trame indique le retard de l’encodeur et le remplissage final : les lecteurs qui la lisent ramènent le fichier à sa durée exacte. L’application n’écrit pas de balise ID3."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Ouvre le MP3 comme forme d’onde à découper, nettoyer et mixer, et l’enregistre en MP3, WAV, FLAC, M4A ou Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Compression", "Lecture sur", "Idéal pour"],
+    "rows": [
+      {
+        "label": "MP3",
+        "cells": [
+          "Avec perte",
+          "Presque tous les lecteurs et appareils",
+          "Partager musique et parole lisibles partout"
+        ]
+      },
+      {
+        "label": "M4A (AAC)",
+        "cells": [
+          "Avec perte",
+          "Appareils Apple, téléphones et plupart des navigateurs",
+          "Fichiers plus petits que MP3 à qualité égale"
+        ]
+      },
+      {
+        "label": "Ogg Opus",
+        "cells": [
+          "Avec perte",
+          "Navigateurs et Android ; moins de lecteurs de salon et autoradios",
+          "Parole et musique sur le web à faible débit"
+        ]
+      },
+      {
+        "label": "FLAC",
+        "cells": [
+          "Sans perte",
+          "Plupart des lecteurs musicaux ; pas tous les autoradios et anciens appareils",
+          "Copie parfaite à environ moitié de la taille d’un WAV"
+        ]
+      },
+      {
+        "label": "WAV",
+        "cells": ["Aucune", "Tous les programmes audio", "Montage et enregistrement"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Modifier un MP3 réduit-il sa qualité ?",
+      "a": "Enregistrer un MP3 modifié le réencode, ce qui perd un peu plus de détail. Si vous modifiez souvent un fichier, gardez une copie WAV ou FLAC et créez le MP3 à la fin. Enregistrer sans modifications réécrit l’original intact."
+    },
+    {
+      "q": "MP3 est-il encore breveté ?",
+      "a": "Non. Le programme de licences des brevets MP3 s’est terminé en 2017, et chacun peut écrire un encodeur ou décodeur MP3."
+    }
+  ],
+  "related": ["formats/wav", "formats/m4a", "formats/flac"]
+}

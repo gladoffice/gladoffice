@@ -8,8 +8,8 @@ const port = 4263
 export default defineConfig({
   testDir: '.',
   testMatch: '**/*.spec.ts',
-  // the Knowledge site has its own build and server (knowledge.config.ts)
-  testIgnore: '**/knowledge.spec.ts',
+  // the Help site has its own build and server (help.config.ts)
+  testIgnore: '**/help.spec.ts',
   outputDir: '../../test-results/styles-site',
   timeout: 60_000,
   expect: { timeout: 15_000 },

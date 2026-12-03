@@ -1,0 +1,7 @@
+{
+  "4a605fe8926a847e": "intervalos de linhas, texto exato e diferenças no formato unificado",
+  "07e5faea85ea5c6c": "Substitui por texto as linhas do intervalo from..to, incluindo os dois limites",
+  "4d5cf4211e5bae1d": "Insere linhas antes de uma linha",
+  "cf2d2d2078e0c553": "Substitui texto exato; sem all, o texto deve ocorrer exatamente uma vez",
+  "0ef3ef062b4148c8": "Aplica um patch em formato unificado (diff); cada trecho deve corresponder ao texto atual"
+}

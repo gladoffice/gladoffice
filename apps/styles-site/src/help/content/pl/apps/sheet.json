@@ -1,0 +1,127 @@
+{
+  "title": "Darmowy edytor arkuszy Excel i CSV, offline | GladOffice",
+  "description": "Otwieraj, edytuj i zapisuj XLSX, XLS, ODS i CSV w przeglądarce. Formuły, wykresy, tabele przestawne i PDF. Bez wysyłania, bez konta, offline.",
+  "h1": "Edytuj arkusze Excel, ODS i CSV w przeglądarce",
+  "lead": "Pracuj z formułami, wykresami, tabelami i tabelami przestawnymi, potem zapisz ten sam plik lub wyeksportuj PDF, CSV lub TSV.",
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
+  "glance": [
+    {
+      "label": "Starsze formaty",
+      "text": "`.xls` i `.ods` otwierają się i zapisują przez konwerter dokumentów, około 35 MB, pobierany przy pierwszym użyciu lub pełnej instalacji offline."
+    },
+    {
+      "label": "Rozmiar arkusza",
+      "text": "Do 1,048,576 wierszy i 16,384 kolumn na arkusz, jak w programie Excel. Plik skoroszytu może mieć do 128 MiB."
+    },
+    {
+      "label": "Pierwsze pobranie",
+      "text": "Około 13 MB przy pierwszym otwarciu arkusza. Następnie otwiera się z pamięci podręcznej przeglądarki."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "sigma",
+      "title": "Przeliczane formuły",
+      "text": "Wpisuj formuły jak w programie Excel, także tablice dynamiczne, np. FILTER, SORT i UNIQUE. Karta Formuły zawiera Wstaw funkcję, Autosumowanie, Menedżer nazw, Śledź poprzedniki, Śledź zależne i Okno czujki."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Wykresy i wykresy przebiegu w czasie",
+      "text": "Wstawiaj wykresy kolumnowe, słupkowe, liniowe, warstwowe, kołowe, punktowe, radarowe, pierścieniowe lub kombi. Możesz też wybrać Polecane wykresy na podstawie zaznaczonych danych. Karta Projekt wykresu zmienia typ, układ i kolory. W **Okienku formatowania** ustawisz legendę, etykiety danych, linie siatki i wartości graniczne osi. Wykres przebiegu w czasie wyświetla w komórce mały wykres liniowy, kolumnowy lub wygrana/przegrana."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabele i tabele przestawne",
+      "text": "Formatuj zakres jako tabelę Excel, twórz tabelę lub wykres przestawny z zaznaczenia i filtruj fragmentatorami oraz osiami czasu."
+    },
+    {
+      "glyph": "paintbrush",
+      "title": "Formatowanie jak w programie Excel",
+      "text": "Formaty liczb, style komórek, obramowania, wypełnienia, scalanie komórek, Malarz formatów oraz formatowanie warunkowe z paskami danych, skalami kolorów i zestawami ikon. Okno Formatuj komórki ma te same karty co Excel: Liczby, Wyrównanie, Czcionka, Obramowanie, Wypełnienie i Ochrona."
+    },
+    {
+      "glyph": "funnel",
+      "title": "Sortowanie, filtrowanie i czyszczenie danych",
+      "text": "Na karcie Dane dostępne są: Sortuj, Sortowanie niestandardowe, Filtruj, Usuń duplikaty, Tekst jako kolumny, Wypełnianie błyskawiczne, Sprawdzanie poprawności danych, Konsoliduj, Suma częściowa, Grupuj i Szukaj wyniku. **Z tekstu/CSV** importuje plik tekstowy, a **Scal skoroszyty** dodaje arkusze z innych plików Excel do bieżącego."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Duże pliki CSV",
+      "text": "CSV otwiera tyle wierszy, ile mieści arkusz. Zestaw znaków i separator są wykrywane automatycznie, a kody z początkowymi zerami pozostają tekstem."
+    },
+    {
+      "glyph": "braces",
+      "title": "JSON i HTML",
+      "text": "Lista rekordów `.json` otwiera się jako arkusz przez Plik › Otwórz za pomocą. Polecenie Zapisz zapisuje ją z powrotem jako JSON. Zapisz jako zapisuje aktywny arkusz jako JSON, CSV lub TSV. Eksportuj HTML… tworzy jedną stronę z tabelą dla każdego arkusza. Zobacz [XLSX na JSON](convert/xlsx-to-json) i [XLSX na HTML](convert/xlsx-to-html)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Drukowanie i eksport PDF",
+      "text": "Ustaw obszar wydruku, tytuły wydruku, marginesy, papier i Skalowanie do rozmiaru na karcie Układ strony. PDF zawiera prawdziwy, zaznaczalny tekst w czcionkach arkusza."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Ochrona arkuszy i skoroszytów",
+      "text": "Chroń arkusz, Chroń skoroszyt i Zezwalaj na edytowanie zakresów są na karcie Recenzja wraz z notatkami i komentarzami."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Sprawdzanie i usuwanie ukrytych danych",
+      "text": "**Plik › Inspekcja dokumentu…** pokazuje, co oprócz widocznych komórek zawiera skoroszyt: dane autora i inne właściwości, komentarze, ukryte arkusze, komórki w ukrytych wierszach i kolumnach, łącza do innych skoroszytów, niestandardowy kod XML i informacje o lokalizacji zapisane w zdjęciach. Przed wysłaniem skoroszytu zaznacz elementy do usunięcia i kliknij Usuń. Ukryty arkusz zostanie usunięty tylko wtedy, gdy go zaznaczysz."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Obrazy i usuwanie tła",
+      "text": "Wstawiaj obrazy, ikony, pola wyboru, pola tekstowe, linki, równania i symbole. Kliknij obraz prawym przyciskiem i wybierz **Usuń tło**. Opcja **Usuń jednym kliknięciem** wykrywa obiekt za pomocą modelu AI U²-Net na urządzeniu, a **Według koloru** usuwa wybrany kolor. Model (około 5 MB) pobiera się raz z witryny GladOffice i pozostaje dostępny offline. **Edytuj obraz** otwiera go w [aplikacji Obraz](apps/image)."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asystent AI",
+      "text": "Po dodaniu klucza własnego dostawcy AI przycisk AI na górnym pasku otwiera asystenta z poleceniami Sprawdź z AI i Analizuj z AI. Polecenie Tłumacz znajdziesz na karcie Recenzja. Asystent lub agent podłączony przez MCP albo wiersz poleceń może też ustawić odstęp między znacznikami osi wykresu, przenieść serię na oś pomocniczą lub dodać trend liniowy."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Obrazy z innych witryn",
+      "text": "Formuła `IMAGE()` wskazująca inną witrynę pokazuje symbol zastępczy. Skoroszyt nigdy nie nakazuje aplikacji pobierać czegoś z innej witryny."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zapisywanie i eksport",
+      "paragraphs": [
+        "Przy zapisie `.xlsx` zmiany trafiają do oryginalnego pliku. Części, których aplikacja nie zmienia, np. nieedytowalne wykresy, pozostają bez zmian. Zapis kończy się kontrolą zgodności, naprawiającą to, co Excel odrzuciłby lub naprawił.",
+        "Plik `.xls` lub `.ods` zachowuje format: Zapisz zapisuje go jako `.xls` lub `.ods`. `.csv` i `.tsv` też zachowują format. Jeśli skoroszyt zawiera więcej niż wartości, aplikacja najpierw pyta, czy zachować format tekstowy, czy zapisać jako `.xlsx`.",
+        "Skoroszyt `.xlsm` zapisuje się w formacie `.xlsm` z zachowaniem makr. GladOffice nigdy ich nie uruchamia."
+      ]
+    },
+    {
+      "h2": "Ograniczenia",
+      "list": [
+        {
+          "text": "`.xlsb` otwiera się jako nowa kopia `.xlsx` tylko z wartościami, formułami i formatami dat. Pozostałe formatowanie nie jest przenoszone."
+        },
+        {
+          "text": "Jeśli konwerter dokumentów nie może działać, plik `.xls` lub `.ods` otwiera się jako nowa kopia `.xlsx` z zachowaniem wartości i formatów dat. Plik `.ods` zachowuje formuły, a większość formuł `.xls` jest zastępowana ich wartościami."
+        },
+        {
+          "text": "Drukuj i Eksportuj PDF obejmują do 50,000 komórek naraz; dla większych arkuszy ustaw Obszar wydruku."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy formuły po zapisaniu nadal działają w programie Excel?",
+      "a": "Tak. Formuły są przechowywane tak jak zapisuje je Excel, a formuły tablic dynamicznych są oznaczane, aby Excel je rozlewał."
+    },
+    {
+      "q": "Czy mogę wyeksportować wszystkie arkusze do jednego PDF?",
+      "a": "Wyeksportuj każdy arkusz, potem połącz pliki opcją Połącz pliki w [aplikacji PDF](apps/pdf)."
+    },
+    {
+      "q": "Czy mogę zobaczyć CSV jako zwykły tekst?",
+      "a": "Tak. `.csv` lub `.tsv` domyślnie otwiera się w aplikacji Arkusz kalkulacyjny. Wybierz Plik › Otwórz w edytorze i [Kod i tekst](apps/text), aby edytować surowy tekst."
+    }
+  ],
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
+}

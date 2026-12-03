@@ -4,10 +4,14 @@ import { isNumberInput, isResult } from '../calc/model'
 import { isSlot, slotSummary } from '../media/slot'
 import { soundSummary } from '../sound/sounds'
 import type {
+  AutoLayout,
+  LayoutChild,
+  Responsive,
   BackgroundImage,
   CanvasElement,
   ElementAnimation,
   Fill,
+  FormControlElement,
   Shadow,
   TextCalc,
   TextParagraph,
@@ -56,7 +60,17 @@ export interface ElementSummary {
   softEdge?: number
   reflection?: unknown
   pictureFill?: string
-  table?: { rows: number; cols: number; style?: string; cells: string[][] }
+  table?: {
+    rows: number
+    cols: number
+    style?: string
+    columnWidths: number[]
+    rowHeights: number[]
+    cells: string[][]
+  }
+  /** an equation's LaTeX, a QR code's text */
+  equation?: string
+  qr?: string
   chart?: unknown
   /** a 3D model's orbit camera */
   camera?: unknown
@@ -65,8 +79,22 @@ export interface ElementSummary {
   speed?: number
   /** a number input (docs/spec/ai.md, Interactive elements): its name, label and value */
   input?: { name: string; label: string; value: string; step: number; min?: number; max?: number }
+  /** a form control (website-app.md, Form controls): its kind and settings (a number input also input) */
+  form?: {
+    control: FormControlElement['control']
+    label: string
+    name: string
+    value?: string
+    placeholder?: string
+    checked?: boolean
+    options?: string[]
+  }
   /** a calculated result's formula and format; its `text` is the value over the defaults */
   calc?: TextCalc
+  /** websites and apps (auto-layout.md): a group's auto layout, a child's sizing, the breakpoints */
+  autoLayout?: AutoLayout
+  layout?: LayoutChild
+  responsive?: Responsive
   children?: ElementSummary[]
 }
 
@@ -105,6 +133,9 @@ export function summarize(el: CanvasElement): ElementSummary {
     ...(el.locked ? { locked: true } : {}),
     ...(el.hidden ? { hidden: true } : {}),
     ...(el.link ? { link: el.link } : {}),
+    ...(el.type === 'group' && el.autoLayout ? { autoLayout: el.autoLayout } : {}),
+    ...(el.layout ? { layout: el.layout } : {}),
+    ...(el.responsive ? { responsive: el.responsive } : {}),
     // a sound shows as its id, an imported one by its name (never its bytes)
     ...(effectsOf(el).length
       ? {
@@ -128,9 +159,20 @@ export function summarize(el: CanvasElement): ElementSummary {
       out.color = el.color
       if (isResult(el)) out.calc = el.calc
       break
-    case 'form':
+    case 'form': {
+      const { control, label, fieldName: name, value, placeholder, checked, options } = el
+      out.form = {
+        control,
+        label,
+        name,
+        ...(control !== 'button' ? { value } : {}),
+        ...(placeholder ? { placeholder } : {}),
+        ...(control === 'checkbox' || control === 'radio' ? { checked } : {}),
+        ...(control === 'select' ? { options } : {}),
+      }
+      // a number input's calculator settings, as formulas read them
       if (isNumberInput(el)) {
-        const { fieldName: name, label, value, step, min, max } = el
+        const { step, min, max } = el
         out.input = {
           name,
           label,
@@ -141,6 +183,7 @@ export function summarize(el: CanvasElement): ElementSummary {
         }
       }
       break
+    }
     case 'shape':
       out.shape = el.shapeId
       out.fill = el.fill
@@ -159,6 +202,9 @@ export function summarize(el: CanvasElement): ElementSummary {
         ([key, value]) => value !== NEUTRAL_FILTERS[key as keyof typeof NEUTRAL_FILTERS],
       )
       if (filters.length) out.filters = Object.fromEntries(filters)
+      // what setEquation and setQrCode change (picture-ops.ts)
+      if (el.equation !== undefined) out.equation = el.equation
+      if (el.generated?.kind === 'qr') out.qr = el.generated.text
       break
     }
     case 'model3d':
@@ -184,6 +230,8 @@ export function summarize(el: CanvasElement): ElementSummary {
         rows: el.rows.length,
         cols: el.columns.length,
         ...(el.look ? { style: el.look.style } : {}),
+        columnWidths: el.columns.map(round),
+        rowHeights: el.rows.map((r) => round(r.height)),
         cells,
       }
       break

@@ -188,6 +188,20 @@ from one button, in one place, with one look:
   in the editor's own strings, beside its Search commands row.
 - Editors with no shortcuts list (Audio, Code & Text, the 3D editor, the viewers) get no
   button until the owner decides.
+- **The same list for Help** (owner decision, 2026-12-01; help-site.md, Guide pages). Each
+  editor with a list exports `shortcutList(lang)` from a `shortcut-list` module of its package
+  (`@gladoffice/pdf/shortcut-list`, `@gladoffice/artboard/shortcut-list` with the document
+  kind, `@gladoffice/image-editor/shortcut-list`, `@gladoffice/svg/shortcut-list`,
+  `@gladoffice/music/shortcut-list`; Docs and Sheets, which have no `exports` map,
+  `apps/docs/src/shortcut-list.ts` and `apps/sheets/src/chrome/shortcuts/shortcut-list.ts`):
+  the groups and rows the dialog shows in that language, on this system, from the same
+  tables, dictionaries and key formatter, loading the dictionaries with plain imports so the
+  Help data step can run it under Bun (its preload stubs Vite's `import.meta.glob`, which a
+  few string modules call at load). SVG's dialog and its list share one function
+  (`components/ShortcutsModal/groups.ts`, `shortcutGroups`). Acceptance
+  (`apps/styles-site/tests/help-guides.test.ts`): `a shortcuts page lists every row of the
+app's own list, with Windows and Linux and Mac keys`, which counts each list's rows against
+  the editor's own table.
 
 Acceptance: (`packages/ui/tests/shortcuts.test.ts`) `the shortcuts button names the list
 and its key`, `the shortcuts button with no key shows its name alone`, `the shortcuts dialog shows each group's rows with their keys`, `the

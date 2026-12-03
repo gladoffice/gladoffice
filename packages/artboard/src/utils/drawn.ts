@@ -31,6 +31,7 @@ import {
   type DrawnTone,
 } from './drawnKinds'
 import { compoundBands } from './outline'
+import { countPoints, finish } from './drawnOutput'
 import {
   along,
   hashId,
@@ -64,14 +65,12 @@ export interface DrawnStroke {
   rotation?: number
   flipH?: boolean
   flipV?: boolean
+  /** 2: a hand-drawn line drawn twice, the second pass with its own seed (other kinds: once) */
+  passes?: number
 }
 
-export {
-  DRAWN_DEFAULTS,
-  DRAWN_FOOTPRINT,
-  type DrawnGeometry,
-  type DrawnLayer,
-} from './drawnKinds'
+export { DRAWN_DEFAULTS, DRAWN_FOOTPRINT, type DrawnGeometry, type DrawnLayer } from './drawnKinds'
+export { simplifyDrawn } from './drawnOutput'
 
 const LAYERED = new Set<StrokeKind>(LAYERED_STROKE_KINDS)
 
@@ -105,6 +104,7 @@ export function drawnGeometry(stroke: DrawnStroke): DrawnGeometry {
     stroke.dash ?? 'solid',
     stroke.compound ?? '',
     stroke.d,
+    stroke.passes ?? 1,
   ])
   const hit = cache.get(key)
   if (hit) {
@@ -243,11 +243,19 @@ const WANDER: Partial<Record<StrokeKind, [number, number, number, number]>> = {
 }
 
 function generate(stroke: DrawnStroke, p: StrokeParams): DrawnGeometry {
+  const pieces: number[][][] = []
+  if (!(stroke.width > 0)) return plain(pieces, stroke.kind)
+  pass(stroke, p, hashId(stroke.id), pieces)
+  // the two-pass outline: the same line again, wandering its own way
+  if (stroke.kind === 'hand-drawn' && stroke.passes === 2)
+    pass(stroke, p, hashId(`${stroke.id}:pass2`), pieces)
+  return plain(pieces, stroke.kind)
+}
+
+/** one pass of the line, from `seed`, its pieces added to `pieces` */
+function pass(stroke: DrawnStroke, p: StrokeParams, seed: number, pieces: number[][][]): void {
   const w = stroke.width
   const kind = stroke.kind
-  const pieces: number[][][] = []
-  if (!(w > 0)) return plain(pieces, kind)
-  const seed = hashId(stroke.id)
   const rand = prng(seed)
   const step = ROUGH.has(kind)
     ? Math.min(2.5, Math.max(0.8, w * 0.3))
@@ -295,7 +303,6 @@ function generate(stroke: DrawnStroke, p: StrokeParams): DrawnGeometry {
       drawLine(line, stroke.dash ?? 'solid', ctx)
     })
   })
-  return plain(pieces, kind)
 }
 
 /** the bands a compound line keeps: their centre (× width, across) and width (× width) */
@@ -970,32 +977,6 @@ function holeRing(run: Run, hl: number[], hr: number[], h: Hole): number[] | nul
 
 // ───────────────────────────────────────────── output
 
-function finish(raw: number[][][]): { pieces: number[][][]; paths: string[]; points: number } {
-  const pieces: number[][][] = []
-  let points = 0
-  for (const piece of raw) {
-    const rings: number[][] = []
-    for (const ring of piece) {
-      const out = new Array<number>(ring.length)
-      let n = 0
-      for (let i = 0; i < ring.length; i += 2) {
-        const x = Math.round(ring[i]! * 100) / 100
-        const y = Math.round(ring[i + 1]! * 100) / 100
-        if (n && out[n - 2] === x && out[n - 1] === y) continue
-        out[n++] = x
-        out[n++] = y
-      }
-      out.length = n
-      if (out.length >= 6) {
-        rings.push(out)
-        points += out.length / 2
-      }
-    }
-    if (rings.length) pieces.push(rings)
-  }
-  return { pieces, paths: pieces.map(piecePath), points }
-}
-
 /** the plain kinds' geometry: one opaque body layer */
 function plain(raw: number[][][], kind: StrokeKind): DrawnGeometry {
   const { pieces, paths, points } = finish(raw)
@@ -1004,112 +985,4 @@ function plain(raw: number[][][], kind: StrokeKind): DrawnGeometry {
     opacity: kind === 'crayon' ? 0.85 : 1,
     points,
   }
-}
-
-function countPoints(pieces: number[][][]): number {
-  return pieces.reduce((a, p) => a + p.reduce((b, r) => b + r.length / 2, 0), 0)
-}
-
-function piecePath(piece: number[][]): string {
-  let d = ''
-  for (const ring of piece) {
-    d += `M${num(ring[0]!)} ${num(ring[1]!)}`
-    for (let i = 2; i < ring.length; i += 2) d += `L${num(ring[i]!)} ${num(ring[i + 1]!)}`
-    d += 'Z'
-  }
-  return d
-}
-
-/**
- * A number rounded to 0.01 as `String` writes it, from its whole hundredths (integers
- * format much faster than fractions)
- */
-function num(v: number): string {
-  const c = Math.round(v * 100)
-  if (!Number.isSafeInteger(c)) return String(v)
-  const a = c < 0 ? -c : c
-  const whole = Math.floor(a / 100)
-  const frac = a - whole * 100
-  const sign = c < 0 ? '-' : ''
-  if (frac === 0) return c === 0 ? '0' : `${sign}${whole}`
-  return frac % 10 === 0
-    ? `${sign}${whole}.${frac / 10}`
-    : `${sign}${whole}.${frac < 10 ? '0' : ''}${frac}`
-}
-
-/** the layers dropped first, in order, when a drawing is over its point budget */
-const DROP: ((l: DrawnLayer) => boolean)[] = [
-  (l) => l.tone === 'highlight',
-  (l) => l.tone === 'shade' && l.alpha < 1,
-  (l) => l.tone === 'hole',
-  (l) => l.tone === 'shadow',
-]
-
-/**
- * The geometry with at most `max` points (the PowerPoint export's budget): first whole
- * layers go, in order (highlights, translucent shade, holes, shadows; never the body,
- * tint or opaque shade); then each ring is simplified (Ramer–Douglas–Peucker) with a
- * tolerance doubled from 0.25 px until it fits.
- */
-export function simplifyDrawn(g: DrawnGeometry, max: number): DrawnGeometry {
-  if (g.points <= max) return g
-  let layers = g.layers
-  for (const drop of DROP) {
-    if (!layers.some(drop)) continue
-    layers = layers.filter((l) => !drop(l))
-    const points = layers.reduce((a, l) => a + countPoints(l.pieces), 0)
-    if (points <= max) return { layers, opacity: g.opacity, points }
-  }
-  for (let tol = 0.25; ; tol *= 2) {
-    const out = layers.map((l) => {
-      const pieces = l.pieces
-        .map((piece) => piece.map((ring) => simplifyRing(ring, tol)).filter((r) => r.length >= 6))
-        .filter((piece) => piece.length)
-      return { tone: l.tone, alpha: l.alpha, pieces, paths: pieces.map(piecePath) }
-    })
-    const n = out.reduce((a, l) => a + countPoints(l.pieces), 0)
-    if (n <= max || tol > 64) return { layers: out, opacity: g.opacity, points: n }
-  }
-}
-
-function simplifyRing(ring: number[], tol: number): number[] {
-  const n = ring.length / 2
-  if (n <= 4) return ring
-  // split at the point farthest from the first, simplify both halves
-  let far = 0
-  let fd = -1
-  for (let i = 1; i < n; i++) {
-    const d = (ring[2 * i]! - ring[0]!) ** 2 + (ring[2 * i + 1]! - ring[1]!) ** 2
-    if (d > fd) {
-      fd = d
-      far = i
-    }
-  }
-  const keep = new Uint8Array(n + 1)
-  keep[0] = keep[far] = keep[n] = 1
-  const at = (i: number) => (i % n) * 2
-  const rdp = (a: number, b: number) => {
-    const [ax, ay, bx, by] = [ring[at(a)]!, ring[at(a) + 1]!, ring[at(b)]!, ring[at(b) + 1]!]
-    const len = Math.hypot(bx - ax, by - ay) || 1
-    let best = -1
-    let bd = tol
-    for (let i = a + 1; i < b; i++) {
-      const d =
-        Math.abs((bx - ax) * (ay - ring[at(i) + 1]!) - (ax - ring[at(i)]!) * (by - ay)) / len
-      if (d > bd) {
-        bd = d
-        best = i
-      }
-    }
-    if (best >= 0) {
-      keep[best] = 1
-      rdp(a, best)
-      rdp(best, b)
-    }
-  }
-  rdp(0, far)
-  rdp(far, n)
-  const out: number[] = []
-  for (let i = 0; i < n; i++) if (keep[i]) out.push(ring[2 * i]!, ring[2 * i + 1]!)
-  return out
 }

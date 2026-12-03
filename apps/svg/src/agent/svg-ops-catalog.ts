@@ -100,8 +100,7 @@ const radialGradient: JsonSchema = {
 }
 const paint: JsonSchema = {
   anyOf: [{ enum: ['none'] }, color, gradient, radialGradient],
-  description:
-    '"none" (or null), a colour #rrggbb(aa) or a gradient (guide svg style)',
+  description: '"none" (or null), a colour #rrggbb(aa) or a gradient (guide svg style)',
 }
 const strokeFields: JsonSchema = {
   type: 'object',
@@ -302,7 +301,7 @@ export const OPS = {
     note: 'Add an image from a data URL; x, y is its top-left corner',
     fields: {
       ...placement,
-      href: text('a data:image/png, jpeg, gif, webp or svg+xml URL', {
+      href: text('a data:image/png, jpeg, gif, webp or svg+xml URL or "attachment:<n>"', {
         pattern: '^data:image/(png|jpeg|gif|webp|svg\\+xml)[;,]',
       }),
       x: px(),

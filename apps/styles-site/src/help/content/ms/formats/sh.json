@@ -1,0 +1,55 @@
+{
+  "title": "Fail SH: maksud skrip shell dan cara membacanya | GladOffice",
+  "description": "Fail .sh mengandungi arahan shell untuk Linux atau macOS. Baca dan sunting dalam pelayar tanpa menjalankannya, serta kekalkan akhir baris Unix apabila disimpan.",
+  "h1": "SH",
+  "name": "Skrip shell",
+  "lead": "Fail `.sh` ialah senarai arahan untuk shell Unix seperti Bash atau Zsh. Menjalankannya melaksanakan arahan tersebut pada komputer.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.sh`"
+    },
+    {
+      "label": "Berjalan pada",
+      "value": "Linux, macOS dan sistem Unix lain; Windows melalui WSL atau Git Bash"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Arahan teks biasa"
+    },
+    {
+      "label": "Standard",
+      "value": "Shell POSIX (IEEE Std 1003.1)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah skrip shell?",
+      "paragraphs": [
+        "Baris pertama, dipanggil shebang, menamakan program yang menjalankan skrip, contohnya `/bin/bash`. Baris selepasnya ialah arahan, pemboleh ubah, syarat dan gelung, manakala `#` memulakan komen.",
+        "Arahan pemasangan sering meminta anda menjalankan skrip, kadangkala terus daripada alamat web. Skrip boleh memasang perisian, mengubah tetapan atau memadam fail dengan kebenaran anda, jadi baca dahulu sebelum menjalankannya."
+      ]
+    },
+    {
+      "h2": "Cara Kod & Teks mengendalikan skrip shell",
+      "list": [
+        {
+          "text": "Membukanya sebagai teks biasa tanpa warna sintaks, dan tidak pernah menjalankannya."
+        },
+        {
+          "text": "Mengekalkan akhir baris LF. Skrip yang disimpan dengan akhir baris Windows CRLF sering gagal dengan `bad interpreter` atau `\\r: command not found`; pemilih akhir baris dalam bar status menukarnya kepada LF."
+        },
+        {
+          "text": "Cari dan Ganti dengan ungkapan nalar serta Pergi ke baris membantu anda menyemak fungsi skrip panjang."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpannya sebagai teks biasa tanpa menjalankannya, serta menukar akhir barisnya."
+    }
+  ],
+  "related": ["formats/py", "formats/txt", "formats/ini"]
+}

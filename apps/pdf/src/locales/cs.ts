@@ -178,6 +178,8 @@ export default {
   'panels.properties': 'Vlastnosti',
   'panels.empty': 'Zatím tu nic není',
   'panels.bookmarkDefault': 'Stránka {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'Přidat záložku pro aktuální stránku',
   'panels.bookmarkRename': 'Přejmenovat',
   'panels.bookmarkExpand': 'Rozbalit „{name}“',
@@ -967,4 +969,13 @@ export default {
   'aiSteps.ocr': 'Text rozpoznán',
   'aiSteps.render': 'Vykresleno: {pages}',
   'aiSteps.renderAll': 'Stránky vykresleny',
+  'aiSteps.annotationUpdate': 'Změněna anotace',
+  'aiSteps.linkAdd': 'Přidán odkaz',
+  'aiSteps.objectsList': 'Přečteny objekty stránky',
+  'aiSteps.objectsDelete': 'Odstraněny objekty stránky',
+  'aiSteps.objectTransform': 'Objekt stránky přesunut nebo otočen',
+  'aiSteps.objectsArrange': 'Objekty stránky uspořádány',
+  'aiSteps.textStyle': 'Změněn styl textu',
+  'aiSteps.redactArea': 'Začerněny oblasti',
+  'aiSteps.redactionsApply': 'Použity značky pro začernění',
 } satisfies Record<keyof typeof en, string>;

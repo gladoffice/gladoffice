@@ -28,7 +28,7 @@ A `.glad` file is a ZIP archive (any zip library writes one):
 
 A folder that holds these same entries as files (`mimetype`, `kind`, `document.json`,
 `pages/…`, `media/…`) is a `.glad` too: GladOffice opens and saves it as a folder, the form
-to keep in git (https://gladoffice.com/formats/glad).
+to keep in git (https://gladoffice.com/docs/file-formats/glad).
 
 The exact rules GladOffice applies are published as a JSON Schema (2020-12), generated
 from the app's own file reader: https://gladoffice.com/schema/glad.json (this version,
@@ -55,6 +55,20 @@ kind in Design (`"site"` and `"app"` as Website & App). Write the same word in t
 package's `kind` entry.
 Common sizes: a deck 1920 × 1080, a website 1440 wide (each page sets its own `height`
 when it scrolls), an app screen 390 × 844, a square post 1080 × 1080.
+
+### Bulk create and version history
+
+To fill a template page, call `design_apply` with an op such as
+`{"op":"bulkCreate","page":0,"rows":[{"Name":"Ada"},{"Name":"Lin"}]}`.
+A text box containing `{{Name}}` becomes “Ada” on the first new page and “Lin” on the
+second. The new pages replace the template. Use the returned `ids` for later edits.
+Send `bulkCreate` alone with up to 100 rows. The copied template data and filled text
+share a 16 MiB budget. In a video, the visible scenes must fit within 30 minutes.
+
+Call `document_version_history` (MCP `live_document_version_history`) to list an open
+document's saved versions. To restore one, call it again with its `versionId` and the
+same tab. Restore reopens the document as unsaved and keeps a background tab in the
+background. Restoring the conversation's own tab ends the conversation.
 
 ### Pages
 
@@ -146,6 +160,15 @@ them. Use it for a button (a shape and its label) or a card.
 "series": [{ "name": "Sales", "values": [12, 18] }], "legend": "bottom" }`. Types:
 `column`, `bar`, `line`, `pie`, `doughnut`, `area`, `scatter` and others of the editor;
 `legend` is `none`, `bottom`, `top`, `right` or `left`.
+
+**Diagrams** have no element of their own: draw them from shapes, lines and text, and pick
+the form from the content. A hierarchy of levels is a pyramid (stacked bands narrowing
+upwards); filtering or conversion is a funnel (bands narrowing downwards, or a bar chart
+sorted from the largest stage down); a trade-off is a balance or two columns with the same
+rows; an anatomy is the object in the centre with a line from each label to its part; a
+journey or steps is a path of numbered nodes; events in time are a timeline with the gaps in
+proportion. Numbers and formulas go inside the diagram, not in a separate list, and an
+explanatory diagram has no decorative mascots or clip art.
 
 **Media** (`"type": "media"`): `kind` (`video` or `audio`), `src` (the file's `media/…`
 path in the package, or a base64 data URL), `mimeType` (`"video/mp4"`).
@@ -267,6 +290,14 @@ extension.
   ]
 }
 ```
+
+Leave the slide master and layouts out of the file: GladOffice makes them from the slides
+when the deck first needs them. To change them afterwards (a logo on every slide, the
+default title font, a layout's boxes, a new layout), use the command line:
+`gladoffice design read deck.glad --masters` lists the master and its layouts, and
+`gladoffice design apply` with the `masters` ops (`editMasters`, `addLayout`,
+`renameLayout`, `removeLayout`; `gladoffice guide design masters`) edits them, and the
+slides follow.
 
 ### A website (two pages, linked)
 

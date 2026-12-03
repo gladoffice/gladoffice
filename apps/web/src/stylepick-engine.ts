@@ -5,12 +5,14 @@
 // `stylepick/` folder (stylepick.md 5.8.11), fetched here once each. This module is one
 // chunk that knows its own address, so the preview worker imports the very file the page
 // loaded and the second load comes from the HTTP cache.
-import type { DesignEngine, DesignItems } from '@gladoffice/artboard/style-service'
+import type { DesignEngine, DesignItems, StyleNever } from '@gladoffice/artboard/style-service'
 import {
   applyItems,
   designOf,
   schemeOf,
+  neverPath,
   optionPath,
+  stylePath,
   type ColourValues,
   type DesignItem,
   type ItemChoice,
@@ -94,6 +96,20 @@ export function createEngine(read: ReadData): DesignEngine {
         items,
         Object.fromEntries(entries) as Parameters<typeof styleBlank>[3],
       )
+    },
+    // a style's never list and its own option of every item (stylepick.md 4.5): the one
+    // never file, read once, and the style's bucket; undefined for a style without a list. A
+    // never file that cannot be read rejects (design_check then says the check did not run)
+    async styleRules(style) {
+      const lists = await get<Record<string, StyleNever>>(neverPath)
+      const never = (lists as Record<string, StyleNever>)[style]
+      if (!never) return undefined
+      // an unread bucket keeps the check, its fixes saying the style's own could not be loaded
+      const bucket = await get<Record<string, StyleOptionIds>>(stylePath(style)).catch(
+        () => undefined,
+      )
+      if (!bucket) return { style, never, own: {}, ownUnread: true as const }
+      return { style, never, own: (bucket as Record<string, StyleOptionIds>)[style] ?? {} }
     },
     // a DESIGN.md as the document's design (stylepick.md 8.1): the parser is its own chunk,
     // loaded on the import; the recorded options' values are read as for any change

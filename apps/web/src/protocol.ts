@@ -22,6 +22,7 @@ import type { Lang } from '@gladoffice/i18n'
 import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
 import type { FileMenuChoice, SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
 import { isEditorNotReady, isPlatformCancellation } from '@gladoffice/platform'
+import type { NewerFormat } from '@gladoffice/platform/newer-format'
 
 export type ShellToEditor =
   | AgentRpcRequest
@@ -118,6 +119,8 @@ export type ShellToEditor =
       newFrom?: 'asset' | 'imageLibrary'
       openWith: FileMenuChoice[]
       versionHistory?: string
+      /** Save with note…, for a document in a git folder (docs/spec/git-folder.md) */
+      saveWithNote?: string
       openFolder?: string
       saveTypes?: SaveTypeChoice[]
       inspectDocument?: string
@@ -185,7 +188,11 @@ export type EditorToShell =
       stack?: string
       /** a known browser limit, not a fault: no Try again or bug report (shell.md, Opening) */
       limit?: boolean
+      /** made with a newer GladOffice: the newer-file panel (shell.md, A file of a newer version) */
+      newer?: NewerFormat
     }
+  /** a newer major opened read-only (`EditorContext.onNewerFormat`) */
+  | { type: 'newer-format'; newer: NewerFormat }
   | { type: 'dropped-files'; files: File[] }
   /** save an export (a PNG, a zip…) through the shell's platform */
   | { type: 'export'; requestId: string; file: OfficeFile }
@@ -214,6 +221,8 @@ export type EditorToShell =
         /** F6 in the editor: the focus goes to the top bar (accessibility.md, No trap) */
         | 'leave-editor'
         | 'version-history'
+        /** File › Save with note…, in a git folder (docs/spec/git-folder.md) */
+        | 'save-with-note'
         /** File › Open folder… (the desktop app; shell.md, New and Open with) */
         | 'open-folder'
         /** File › Inspect document… (docs/spec/office-hidden-data.md, Editors) */
@@ -290,6 +299,23 @@ export function captureFailure(
     ...(isPlatformCancellation(error) ? { cancelled: true } : {}),
   }
 }
+/**
+ * An open failure's newer file, as plain data for the `failed` message: `{ newer }` or `{}`.
+ * Its code loads with the failure, never in a first open (config/shared-helpers.ts).
+ */
+export async function newerField(error: unknown): Promise<{ newer?: NewerFormat }> {
+  // a code field first: any other failure (a chunk that did not load, offline) needs no import
+  if ((error as { code?: unknown } | null)?.code !== 'newer_format' && !(error as Error)?.cause)
+    return {}
+  try {
+    const { newerFormatOf } = await import('@gladoffice/platform/newer-format')
+    const newer = newerFormatOf(error)
+    return newer ? { newer } : {}
+  } catch {
+    return {}
+  }
+}
+
 /** Call only after the response's tab and request ID have been verified. */
 export function captureFailureError(failure: Extract<EditorToShell, { type: 'failed' }>): Error {
   return failure.cancelled === true

@@ -1,0 +1,99 @@
+{
+  "title": "Berkas GLB: cara melihat dan mengonversinya | GladOffice",
+  "description": "GLB adalah bentuk biner satu berkas dari glTF, format 3D web dan AR. Lihat GLB di browser, konversi ke STL untuk dicetak atau ke OBJ, tanpa unggah.",
+  "h1": "GLB",
+  "name": "glTF Biner",
+  "lead": "GLB mengemas seluruh model 3D, beserta mesh, material, dan teksturnya, ke satu berkas biner. Halaman web, penampil AR, dan mesin game memuatnya.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.glb`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`model/gltf-binary`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Khronos Group"
+    },
+    {
+      "label": "Standar",
+      "value": "glTF 2.0, juga diterbitkan sebagai ISO/IEC 12113"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Biner: deskripsi JSON diikuti data biner"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas GLB",
+      "paragraphs": [
+        "glTF menjelaskan adegan 3D untuk aplikasi penampil: mesh, material dengan warna dan kekasaran berbasis fisika, tekstur, pohon node, skin, dan animasi. GLB adalah wadah biner glTF, sehingga deskripsi, geometri, dan gambar dibawa dalam satu berkas."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "Header 12-byte yang dimulai dengan huruf `glTF`."
+        },
+        {
+          "text": "Blok JSON: adegan, node, mesh, material, dan animasi."
+        },
+        {
+          "text": "Blok biner: posisi titik sudut, normal, koordinat tekstur, serta tekstur berupa gambar PNG atau JPEG."
+        },
+        {
+          "text": "Ekstensi opsional, seperti kompresi mesh Draco atau meshopt, serta tekstur KTX2."
+        }
+      ]
+    },
+    {
+      "h2": "GLB di GladOffice",
+      "paragraphs": [
+        "[Aplikasi Model 3D](apps/model) membuka GLB dengan kontrol orbit, kerangka kawat, kisi, dan sumbu, serta menampilkan ukuran serta jumlah segitiga dan titik sudutnya. GLB dengan kompresi Draco atau meshopt atau tekstur KTX2 juga dapat dibuka. Dekoder hanya dimuat jika diperlukan untuk berkas tersebut. Animasi tidak diputar.",
+        "File › Simpan Sebagai… menulisnya kembali sebagai GLB, atau sebagai OBJ atau STL. OBJ dan STL hanya mempertahankan bentuk, seperti dijelaskan pada halaman konversi."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Menampilkan dalam 3D beserta ukuran dan jumlah segitiga, lalu menyimpan sebagai GLB, OBJ, atau STL."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Berkas", "Material dan tekstur", "Animasi", "Penggunaan umum"],
+    "rows": [
+      {
+        "label": "GLB",
+        "cells": ["Satu berkas biner", "Ya, di dalamnya", "Ya", "Web, AR, game"]
+      },
+      {
+        "label": "glTF",
+        "cells": [
+          "JSON, sering disertai `.bin` dan gambar di sampingnya",
+          "Ya",
+          "Ya",
+          "Web, AR, game"
+        ]
+      },
+      {
+        "label": "OBJ",
+        "cells": [
+          "Teks, dengan `.mtl` di sampingnya",
+          "Dalam berkas `.mtl`",
+          "Tidak",
+          "Pertukaran antarprogram 3D"
+        ]
+      },
+      {
+        "label": "STL",
+        "cells": ["Satu berkas, teks atau biner", "Tidak", "Tidak", "Pencetakan 3D"]
+      }
+    ]
+  },
+  "related": ["formats/gltf", "formats/obj", "formats/stl"]
+}

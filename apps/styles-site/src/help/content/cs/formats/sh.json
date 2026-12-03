@@ -1,0 +1,55 @@
+{
+  "title": "Soubor SH: co je shellový skript a jak ho číst | GladOffice",
+  "description": "Soubor .sh je shellový skript příkazů pro Linux či macOS. Čtěte a upravujte ho v prohlížeči bez spouštění a při uložení zachovejte unixové konce řádků.",
+  "h1": "SH",
+  "name": "Shellový skript",
+  "lead": "Soubor `.sh` je seznam příkazů pro unixový shell jako Bash nebo Zsh. Jeho spuštění provede tyto příkazy na počítači.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.sh`"
+    },
+    {
+      "label": "Běží na",
+      "value": "Linux, macOS a další unixové systémy; Windows přes WSL nebo Git Bash"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Příkazy v prostém textu"
+    },
+    {
+      "label": "Standard",
+      "value": "POSIX shell (IEEE Std 1003.1)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je shellový skript",
+      "paragraphs": [
+        "První řádek, nazývaný shebang, určuje program spouštějící skript, například `/bin/bash`. Další řádky jsou příkazy, proměnné, podmínky a cykly; `#` začíná komentář.",
+        "Instalační pokyny často žádají spuštění skriptu, někdy přímo z webové adresy. Skript může s vašimi oprávněními instalovat software, měnit nastavení či mazat soubory, proto ho před spuštěním přečtěte."
+      ]
+    },
+    {
+      "h2": "Co dělá Kód a text se shellovým skriptem",
+      "list": [
+        {
+          "text": "Otevírá ho jako prostý text bez barevného zvýraznění syntaxe a nikdy ho nespouští."
+        },
+        {
+          "text": "Zachovává konce řádků LF. Skript uložený s konci řádků Windows CRLF často selže s `bad interpreter` nebo `\\r: command not found`; přepínač konců řádků ve stavovém řádku ho převede na LF."
+        },
+        {
+          "text": "Najít a nahradit s regulárními výrazy a Přejít na řádek vám pomohou zjistit, co dlouhý skript dělá."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otevírá a ukládá ho jako prostý text bez spouštění a převádí jeho konce řádků."
+    }
+  ],
+  "related": ["formats/py", "formats/txt", "formats/ini"]
+}

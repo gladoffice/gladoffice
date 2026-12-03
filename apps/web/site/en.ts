@@ -9,8 +9,10 @@ export const en = {
   navLicenses: 'Licenses',
   /** the style site (gladoffice.com/styles): a page per visual style */
   navStyles: 'Styles',
-  /** the Knowledge site (gladoffice.com/knowledge): apps, file formats and conversions */
-  navKnowledge: 'Knowledge',
+  /** the Help site (gladoffice.com/help): apps, file formats and conversions */
+  navHelp: 'Help',
+  /** the developer docs (gladoffice.com/docs): file formats, the CLI, MCP and AI operations */
+  navDocs: 'Docs',
   opensInNewTab: 'opens in a new tab',
 
   // Not found (404.html)
@@ -33,7 +35,7 @@ export const en = {
   versionHeading: 'Version',
   version: 'Version {version}',
   licensesPointer: 'Source code, licences and permissions: {licenses}.',
-  /** the licence line in the Styles and Knowledge sites' footer; each {…} is a licence's link */
+  /** the licence line in the Styles, Help and Docs sites' footer; each {…} is a licence's link */
   footerLicence: 'Text {text} · Pictures {pictures} · Code {code}',
   connectorPointer:
     'AI tools on your computer, such as Claude Code or Codex, can work in GladOffice through the {connector}.',
@@ -64,7 +66,7 @@ export const en = {
   templatesText: 'GladOffice’s templates are made by its contributors with the help of AI.',
   websiteTextHeading: 'Website text and prompts',
   websiteText:
-    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Knowledge site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
+    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Help site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
   promptsText:
     'The prompts that the Styles site and the app give you to copy are dedicated to the public domain under {cc0}.',
   promptsCheck:
@@ -109,6 +111,8 @@ export const en = {
   builtOn3d: 'three.js (3D models and scenes);',
   builtOnPictures:
     'ONNX Runtime, U²-Net (removing image backgrounds) and MI-GAN (removing objects and blemishes; it was trained on the Places2 dataset, which the dataset’s authors offer for academic research and education);',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     "Kokoro, CMUdict, jieba and pypinyin (offline text to speech; the training data of Kokoro's Chinese voices was licensed from LongMaoData);",
   enginesText:
@@ -180,7 +184,7 @@ export const en = {
     'Our other sites under gladoffice.com (the template sites, tmpl…; the font sites, font…; the image sites, img…; the style site’s pictures, thumb… and preview…; the desktop app’s package repository, apt…) and the files of the document converter are hosted the same way.',
   extensionHeading: 'Browser extension and AI tools on your computer',
   extensionText:
-    'The GladOffice browser extension is optional. It runs only on gladoffice.com, asks for a single permission (to talk to a program on your computer), collects nothing and sends nothing to the internet. It only passes messages between the GladOffice page and the GladOffice command-line tool on your computer, through which an AI tool you run yourself can read and edit the documents open in the page. Nothing connects until you allow it on the page; while a tool is connected the page says so, and you can disconnect at any time. The desktop app accepts the same connections, only from your own computer. What such a tool sends on to its AI provider is up to that tool and that provider.',
+    'The GladOffice browser extension is optional. It runs only on gladoffice.com, asks for two permissions (to talk to a program on your computer and to keep its own settings), collects nothing and sends nothing to the internet. It only passes messages between the GladOffice page and the GladOffice command-line tool on your computer, through which an AI tool you run yourself can read and edit the documents open in the page. Nothing connects until you allow it on the page; while a tool is connected the page says so, and you can disconnect at any time. The desktop app accepts the same connections, only from your own computer. What such a tool sends on to its AI provider is up to that tool and that provider.',
   desktopHeading: 'Desktop and mobile apps, command line',
   desktopText:
     'The desktop and mobile apps and the command-line tool collect nothing. In the apps, AI works as described above, except that requests go out from the app rather than from a browser, and keys you choose to remember are kept in the system’s secure storage. The desktop app looks for a new version on GitHub, where its releases are published, about once a day, sending no identifier beyond its version number; in Updates & storage you can choose to be told first or not to check at all. The command-line tool makes no network requests of its own.',

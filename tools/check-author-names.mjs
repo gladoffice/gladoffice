@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Author names of models (docs/spec/author-names.md): every author, composer or maker field
-// that names a Claude model writes it in full, `Claude <Family> <version> <effort>`, unless
-// tools/author-effort-unknown.json names the item with the author it carries.
+// that names a Claude model writes it in full, `Claude <Family> <version> <effort>`.
 //
 //   node tools/check-author-names.mjs    check (exit 1 on a problem)
 //
@@ -17,7 +16,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { authorNameProblem, readUnknownAuthors } from './author-names.mjs'
+import { claudeNameProblem } from './author-names.mjs'
 
 export const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)))
 
@@ -76,12 +75,12 @@ export function readAuthors(root = repoRoot) {
 }
 
 /** Every problem, as `<library> <id>: <reason>`, and the counts read by library. */
-export function checkAll(root = repoRoot, unknown = readUnknownAuthors()) {
+export function checkAll(root = repoRoot) {
   const problems = []
   const counts = {}
   for (const { library, id, author } of readAuthors(root)) {
     counts[library] = (counts[library] ?? 0) + 1
-    const problem = authorNameProblem(library, id, author, unknown)
+    const problem = claudeNameProblem(author)
     if (problem) problems.push(`${library} ${id}: "${author}": ${problem}`)
   }
   return { problems: [...new Set(problems)], counts }

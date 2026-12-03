@@ -1,0 +1,55 @@
+{
+  "title": "Tệp SH: tập lệnh shell và cách đọc | GladOffice",
+  "description": "Tệp .sh chứa lệnh shell cho Linux hoặc macOS. Đọc và sửa trong trình duyệt mà không chạy, đồng thời giữ dấu kết thúc dòng Unix khi lưu.",
+  "h1": "SH",
+  "name": "Tập lệnh shell",
+  "lead": "Tệp `.sh` là danh sách lệnh cho shell Unix như Bash hoặc Zsh. Chạy tệp sẽ thực hiện các lệnh đó trên máy tính.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.sh`"
+    },
+    {
+      "label": "Chạy trên",
+      "value": "Linux, macOS và hệ thống Unix khác; Windows qua WSL hoặc Git Bash"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Lệnh dạng văn bản thuần"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "Shell POSIX (IEEE Std 1003.1)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tập lệnh shell là gì",
+      "paragraphs": [
+        "Dòng đầu, gọi là shebang, nêu chương trình chạy tập lệnh, chẳng hạn `/bin/bash`. Các dòng sau là lệnh, biến, điều kiện và vòng lặp; `#` bắt đầu chú thích.",
+        "Hướng dẫn cài đặt thường yêu cầu chạy tập lệnh, đôi khi trực tiếp từ địa chỉ web. Tập lệnh có thể cài phần mềm, đổi thiết lập hoặc xóa tệp với quyền của bạn, nên hãy đọc trước khi chạy."
+      ]
+    },
+    {
+      "h2": "Mã và văn bản xử lý tập lệnh shell như thế nào",
+      "list": [
+        {
+          "text": "Mở dưới dạng văn bản thuần, không tô màu cú pháp và không bao giờ chạy."
+        },
+        {
+          "text": "Giữ dấu kết thúc dòng LF. Tập lệnh lưu với CRLF của Windows thường báo lỗi `bad interpreter` hoặc `\\r: command not found`; bộ chọn dấu kết thúc dòng trên thanh trạng thái chuyển tệp sang LF."
+        },
+        {
+          "text": "Tìm và thay thế bằng biểu thức chính quy cùng Đi đến dòng giúp bạn kiểm tra hoạt động của tập lệnh dài."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Mở và lưu dưới dạng văn bản thuần mà không chạy, đồng thời chuyển đổi dấu kết thúc dòng."
+    }
+  ],
+  "related": ["formats/py", "formats/txt", "formats/ini"]
+}

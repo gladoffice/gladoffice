@@ -27,15 +27,8 @@ import { isSafeImageHref, isUnsafeAttribute, sanitizeMarkup } from './svg-preser
 
 type JsonObject = Record<string, unknown>
 const SVG_FORMAT = 'glad-svg'
-const SVG_VERSION = { schema: 1, minor: 0 } as const
-
-export class NewerSvgSchemaError extends Error {
-  constructor(schema: number) {
-    super(
-      `This drawing was made with a newer GladOffice (file schema ${schema}; this version reads ${SVG_VERSION.schema}). Update GladOffice to open it.`,
-    )
-  }
-}
+/** the model's version this editor reads and writes (docs/spec/svg-editor.md, Model version) */
+export const SVG_VERSION = { format: SVG_FORMAT, schema: 1, minor: 0 } as const
 
 interface WarningList {
   legacy: string[]
@@ -519,6 +512,35 @@ function validateReferences(project: Project): void {
     if (track.boneId === undefined && !hasNode(track.nodeId))
       fail(`track “${track.id}” references missing node “${track.nodeId}”`)
   }
+  refuseGroupCycles(project)
+}
+
+/** A group may not contain itself, directly or through its descendants (no parent walk ends). */
+function refuseGroupCycles(project: Project): void {
+  const done = new Set<string>()
+  const open = new Set<string>()
+  for (const start of Object.keys(project.nodes)) {
+    if (done.has(start)) continue
+    // depth first, without recursion: each entry is a group and its next child index
+    const stack: [string, number][] = [[start, 0]]
+    open.add(start)
+    while (stack.length > 0) {
+      const top = stack.at(-1)!
+      const node = project.nodes[top[0]]!
+      const childId = node.type === 'group' ? node.children[top[1]] : undefined
+      if (childId === undefined) {
+        stack.pop()
+        open.delete(top[0])
+        done.add(top[0])
+        continue
+      }
+      top[1] += 1
+      if (open.has(childId)) fail(`group “${childId}” contains itself`)
+      if (done.has(childId)) continue
+      open.add(childId)
+      stack.push([childId, 0])
+    }
+  }
 }
 
 function isObject(value: unknown): value is JsonObject {
@@ -741,12 +763,8 @@ export function deserializeProject(
   const legacy = object.format === undefined && (object.version === 1 || legacyAttribute)
   if (object.format !== SVG_FORMAT && !legacy) fail('the project format is not glad-svg')
   const envelope = legacy ? { ...object, schema: object.schema ?? 1 } : object
-  const schema = envelope.schema
-  const newer = readVersion(envelope, SVG_VERSION, 'drawing', (code, message) => {
-    if (code === 'schema' && typeof schema === 'number' && schema > SVG_VERSION.schema)
-      throw new NewerSvgSchemaError(schema)
-    fail(message)
-  })
+  // a newer major is NewerFormatError, which readSvgFile opens as the drawing alone
+  const newer = readVersion(envelope, SVG_VERSION, (_code, message) => fail(message))
   const warnings = createWarningList(newer)
   warnUnknown(
     object,

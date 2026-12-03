@@ -49,6 +49,11 @@ no receipt and no reservation.
 | `pdf_bookmarks_list`                                       | copy            | read                                              |
 | `pdf_bookmarks_set`, `pdf_metadata_remove`, `pdf_compress` | modify          | source edit (panel and Protect/Compress commands) |
 | `pdf_ocr`                                                  | modify          | source edit (Convert › OCR)                       |
+| `pdf_objects_list`                                         | copy            | read                                              |
+| `pdf_objects_delete`, `pdf_object_transform`               | modify          | source edit (edit-mode commands)                  |
+| `pdf_objects_arrange`, `pdf_text_style`                    | modify          | source edit (edit-mode commands)                  |
+| `pdf_annotation_update`, `pdf_link_add`                    | annotate        | source edit (`annotationActions`, Links tool)     |
+| `pdf_redact_area`, `pdf_redactions_apply`                  | modify (+ copy) | source edit (Redact area, Apply redactions)       |
 
 A run started from a captured text selection sees only `pdf_read_selection`,
 and, when the PDF allows modifying and the selection is on one page and at most
@@ -73,7 +78,8 @@ line by line: the replacement must have the same number of lines, each line
 replaces its own line in its run, and all lines change in one history entry; a
 different number of lines is refused with a message that says how many lines to
 give. `pdf_redact_text` takes either one `page` and `find` or a `targets` list
-(at most 50) of them, redacted in one history entry and confirmed once. Redaction refuses pending manual redaction marks, passes the
+(at most 50) of them, redacted in one history entry and confirmed once. Redaction refuses pending manual redaction marks (the model may apply them first
+with `pdf_redactions_apply`, which the user confirms), passes the
 exact phrase as `sensitiveTerms` ([pdf-redaction-text-scope.md](pdf-redaction-text-scope.md)),
 and reopens its output to check that every character outside the phrase is still
 where it was; otherwise nothing changes.
@@ -105,7 +111,16 @@ is one tagged history entry like the tools above.
   (rectangle, ellipse, line, arrow), `pdf_textbox_add` (FreeText) and
   `pdf_stamp_add` (text stamp) create the same annotations as the drawing tools;
   `pdf_annotation_remove` deletes one named, unlocked annotation that is not a
-  form widget, link, popup or redaction mark.
+  form widget, link, popup or redaction mark. `pdf_annotation_update` changes
+  such an annotation as the annotation properties panel does
+  (`annotationActions.update`): stroke `color` (not on notes and stamps), `fill`
+  or `clearFill` (rectangles, ellipses, polygons, lines and text boxes), `width`
+  in points (rectangles, ellipses, lines, polygons, polylines, ink and text
+  boxes, 0 to 40), `opacity` in percent (5 to 100) and `fontSize` (text boxes, 4
+  to 120); a property the annotation's kind does not have is refused and nothing
+  changes. `pdf_link_add` adds a link rectangle to a web address (http, https or
+  mailto) or to a one-based page, as the Links tool and its dialog do (`addLink`
+  through `runDocumentOp('link')`).
 - **Form fields** (`form-field-executor.ts`): `pdf_field_create` makes text,
   checkbox, radio, dropdown, list or signature fields as the Forms tools do
   (`formActions.create`, signature fields through `createSignatureField`; never
@@ -145,6 +160,48 @@ is one tagged history entry like the tools above.
   `ReplaceImageCommand`, keeping its place. Each runs the command in an
   isolated editing session and commits its output with `runBytesOp`, as the
   text tools do.
+- **Page objects** (`object-executor.ts`): the objects of the page content that
+  edit mode selects, text runs and images. `pdf_objects_list` reads them per
+  page: `kind` (`text` or `image`), `index` (zero-based within its kind on that
+  page; an image's index is the `imageIndex` of `pdf_images_list`), `rect` in
+  native points, and for text the text (at most 200 characters), `font`,
+  `fontSize`, `color`, `bold`, `italic` and `outline`. Indices are read from the
+  current PDF and may change after an edit, so the tools say to list again after
+  changing a page. The other tools name objects as `{page, kind, index}` (at most
+  200 per call) and run edit mode's own commands, selected in an isolated editing
+  session as the user selects them, committed with `runBytesOp` as one history
+  entry:
+  - `pdf_objects_delete` is Delete (`DeleteObjectCommand`, `DeleteImageCommand`).
+  - `pdf_object_transform` moves one object by `dx`/`dy` points
+    (`MoveTextRunCommand`, or `SetImageTransformCommand` for an image), gives an
+    image a new `rect` (resize, `SetImageTransformCommand`), and rotates an image a
+    quarter turn (`rotate`: `cw` or `ccw`) or flips it (`flip`: `horizontal` or
+    `vertical`, `TransformImageObjectCommand`). Text cannot be resized, rotated or
+    flipped (edit mode has no such command; its size is `pdf_text_style`'s
+    `fontSize`); asking for it is refused.
+  - `pdf_objects_arrange` is the Arrange menu on the listed objects, one of
+    `zOrder` (`front`, `back`, `forward`, `backward`), `align` (`left`, `center`,
+    `right`, `top`, `middle`, `bottom`: two or more objects on a page, or one
+    multi-line paragraph aligned within itself, horizontally) or `distribute`
+    (`horizontal`, `vertical`: three or more objects on a page), through the
+    toolbar's own handlers. A call that moves nothing is refused with the reason.
+  - `pdf_text_style` restyles the listed text runs: `fontFamily`
+    (`SetFontFamilyCommand`, after preparing the family's face as the font picker
+    does; a family that cannot be embedded falls back to the nearest standard
+    face and the result says so), `fontSize`, `color` (keeping each run's own
+    alpha), `bold` and `italic` (the Bold and Italic buttons' family flip; a face
+    without that style is refused, as the buttons are disabled) and
+    `outlineColor`/`outlineWidth` (`SetTextOutlineCommand`; width 0 removes the
+    outline).
+- **Redaction areas** (`redaction-executor.ts`): `pdf_redact_area` marks one or more
+  rectangles (at most 50, on any pages) as Redact area does and applies them in the
+  same history entry (`markAreaRedaction`, `applyRedactions` on a private copy,
+  without rasterizing); like text redaction it refuses pending manual marks and a
+  signed source. `pdf_redactions_apply` is Apply redactions
+  (`protectActions.applyRedactions`, the dialog's `rasterizePages` choice, default
+  off) on the marks the user drew; it refuses when there are none and on a signed
+  source. Both are confirmed first (`redact`: the area's pages and how many areas,
+  or a plain redaction notice).
 - **Page decorations** (`decoration-executor.ts`): `pdf_page_numbers_add`
   (format with `{page}` and optional `{total}`), `pdf_bates_add` (prefix,
   zero-padded number, suffix, in the order of the listed pages) and
@@ -185,6 +242,11 @@ Not offered (2026-10-17): password protection and removing security, and digital
 signing. Passwords and certificates are secrets the model would have to receive or
 choose; those stay user actions until the owner decides otherwise.
 
+Not offered (2026-12-01): locking page objects. Edit mode's lock is a flag of the open
+editor only (`SetLockCommand`): the PDF does not store it and every document operation,
+the agent's own edits included, drops it when the editor re-attaches. An agent lock
+would protect nothing past its own call.
+
 ### Run attachments
 
 Tools that read a file the user attached to the Send take its zero-based index
@@ -210,10 +272,11 @@ switch is on ([ai-local-attachments.md](ai-local-attachments.md), Pictures).
   "Inserted pages at the start"), never the tool's description (`PDF step summaries
 follow the interface language with one-based pages`). A fill names the field by its
   label (the tooltip the form gives it), else by its name (`a PDF fill step names the
-  field by its label, not its id`).
+field by its label, not its id`).
 - **Confirmations.** The destructive notice of page deletion names the pages
   (`count` and `name`, for example 2 and "4, 5"), redaction names the quoted
-  phrases and how many places (`name` and `count`).
+  phrases and how many places (`name` and `count`); area redaction names the pages
+  and how many areas, and applying the user's marks gives the plain redaction notice.
 - **Authors.** Notes, markup and replies the agent adds carry the user's
   annotation author name, or "AI" when none is set.
 - **Prompt.** The system prompt tells the model to answer questions without
@@ -223,7 +286,7 @@ follow the interface language with one-based pages`). A fill names the field by 
 - **Presets.** Fill form is disabled when the PDF has no form. Summarize without a
   selection covers the whole PDF: when the context holds only the first pages, it reads
   the rest with `pdf_read_pages` without asking (`the PDF Summarize preset reads every
-  page of a long PDF without asking`).
+page of a long PDF without asking`).
 
 ## Render
 
@@ -304,15 +367,21 @@ document's scripts.
 
 **Apply.** `pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force]
 [--password <pw>]` (MCP `pdf_apply`) runs a batch of ops in order on one open document.
-The names and fields are the in-app tools', so an agent writes the same op in the app and
-on a file:
+The page and form ops take the in-app tools' fields, with the file input for insert.
+Numbering and watermarking use file-specific inputs and run the same decoration functions
+as the editor's tools:
 
 | Group        | Ops                                                             | Notes                                                                                                                                                                                                                          |
 | ------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `forms`      | `pdf_fields_set`, `pdf_fields_reset`, `pdf_fields_flatten`      | `pdf_fields_set {page, fieldIndex, name, value}`: text for text fields and dropdowns, `true`/`false` for a checkbox or a radio button (a radio group: `true` on the widget of the choice), text or a list of labels for a list |
 | `pages`      | `pdf_pages_rotate`, `pdf_pages_delete`, `pdf_pages_reorder`     | `pages` and `order` are one-based; delete keeps at least one page; reorder is a full permutation                                                                                                                               |
+| `pages`      | `pdf_pages_add_numbers`, `pdf_pages_add_watermark`              | Omit `pages` to decorate every page. Positions are relative to the visible page. Both ops use the editor's decoration engine and Unicode fallback fonts.                                                                       |
 | `page-files` | `pdf_pages_insert_file`, `pdf_pages_extract`, `pdf_pages_split` | insert takes `file` (a PDF path) where the app takes an attachment; extract and split write new files instead of opening tabs                                                                                                  |
 
+- Decorations require owner access or modification permission. One batch may decorate up to
+  1,000 pages in total, counting each selected page once per operation, including implicit
+  selections. Watermark text must be free of control characters. Each page number must fit
+  inside its visible page at the requested size and margin.
 - **Strict.** Any rejected op writes nothing: exit 1, `detail.failures[0]` with the op's
   `index`, `op`, `code`, `message` (`code`: `op_rejected`, `out_of_range` for a page outside the
   document, `target_not_found` for a field that is not at that page, index and name,
@@ -323,13 +392,15 @@ on a file:
   `<name>-pages.pdf` and split `<name>-<first>-<last>.pdf` per part (at most 20 parts),
   next to the output (`<name>` is the output's stem), from the document as the earlier
   ops left it; an existing file is refused (`output_exists`) unless `--force`.
-  `detail.outputs` lists them with their pages. `--dry-run` runs every op in memory and
+  `detail.outputs` lists them with their pages. An extract-only batch with one output also
+  returns its actual path as `output_path`. `--dry-run` runs every op in memory and
   writes nothing.
 - **Encrypted** sources take `--password`; edits keep the encryption, and a signed
   source is saved incrementally, as in the app. Reorder refuses an encrypted source, as
   the app's Reorder does.
-- **Not here** (Beta): OCR, redaction, annotations, watermarks and the other in-app ops;
-  the guide lists only the ops above (`guide pdf`, `guide("pdf", <group>)`).
+- **Editor-only.** OCR, redaction, annotations, watermarks and the other in-app ops
+  require the PDF editor. `guide pdf pdf_watermark_add` documents the text watermark
+  op and marks it as editor-only.
 
 Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-headless-parity.test.ts`):
 
@@ -342,6 +413,10 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
 - `pdf apply --dry-run validates the whole batch and writes nothing`
 - `pdf apply reports every rejected op at once and applies around them with --mode best-effort`
 - `pdf_apply over MCP edits a PDF with the same ops`
+- `pdf apply numbers rotated pages in their visible footer`
+- `pdf_apply adds a Unicode text watermark to all pages`
+- `pdf apply returns the actual path of a single extracted PDF`
+- `pdf apply points a single unknown op to the PDF guide`
 - `the headless PDF ops have the in-app tools' names and fields`
 
 ## Acceptance
@@ -398,6 +473,24 @@ Operations (`apps/pdf/tests/app/pdf-agent-markup.test.ts`):
 - `PDF agent marks exactly the captured selection`
 - `PDF agent draws shapes, text boxes and stamps and removes a named annotation`
 - `PDF agent offers markup only when the PDF permits annotating`
+- `PDF agent changes an annotation's colour, width, opacity and font size through the properties command`
+- `PDF agent refuses annotation properties the annotation's kind does not have`
+- `PDF agent adds web and page links through the link command`
+
+Page objects (`apps/pdf/tests/app/pdf-agent-objects.test.ts`):
+
+- `PDF agent lists page objects with their indices, boxes and text style`
+- `PDF agent deletes text and images through the edit-mode Delete commands and undoes the run`
+- `PDF agent moves, resizes, rotates and flips an image and moves text`
+- `PDF agent refuses resizing, rotating or flipping text and missing objects without a change`
+- `PDF agent layers, aligns and distributes objects through the Arrange handlers`
+- `PDF agent restyles existing text: family, size, colour, bold, italic and outline`
+
+Redaction areas (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`):
+
+- `PDF agent redacts areas through the redaction commands in one history entry`
+- `PDF agent applies the user's pending redaction marks and refuses when there are none`
+- `PDF agent area redaction refuses pending marks and a signed source`
 
 Form fields (`apps/pdf/tests/app/pdf-agent-form-fields.test.ts`):
 

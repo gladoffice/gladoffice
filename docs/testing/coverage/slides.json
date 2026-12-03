@@ -551,7 +551,7 @@
       "defined": "packages/artboard/src/components/dialogs/WebPresent.svelte",
       "tests": [
         "packages/artboard/src/components/dialogs/WebPresent.test.ts › the theme button switches the page's look",
-        "e2e/web/web-present.spec.ts › a presented website switches light and dark"
+        "e2e/web/web-present.spec.ts › presenting a website shows its exported HTML full screen"
       ],
       "status": "covered",
       "manual": true,

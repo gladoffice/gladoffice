@@ -34,6 +34,14 @@ Browser storage is origin-local, quota-limited and can be evicted or cleared. Pr
 order, a small object on one line, a larger one a field per line, chosen lists always an item
 per line. The SVG editor's saved file uses it (docs/spec/svg-editor.md, Git-friendly layout).
 
+`./newer-format` (`NewerFormatError`, `newerFormatOf`, `NewerFormat`) is the one error every
+GladOffice format reader throws for a file of a newer major version (`code: 'newer_format'`,
+`format`, `fileSchema`, `appSchema`; docs/format/README.md, Versions and extensions). The shell
+finds it behind an editor's own error (`cause`) and across a worker or a frame (its fields
+are plain data; `./timed-worker` carries an error's plain fields back) and words it once
+(docs/spec/shell.md, A file of a newer version). An editor that opens such a file read-only
+from what it reads of it calls `EditorContext.onNewerFormat`.
+
 `./catalog-name` (`CATALOG_NAME`, `isCatalogName`) is what a format reader keeps from a list
 that grows (a role, an effect, an instrument) when it does not know the value
 (docs/format/README.md, Names from a growing list): `.glad` and `.gladmusic` use it.
@@ -46,7 +54,7 @@ visit, never an error.
 
 `./conversions` reads the generated conversion table (docs/spec/conversions.md, 10.1).
 `./format-categories` says which category a file format is in, the categories' order, other
-spellings (`canonical`) and a conversion map's boxes (`mapGroups`); the Knowledge site and
+spellings (`canonical`) and a conversion map's boxes (`mapGroups`); the Help site and
 Batch convert's formats map share it (10.8).
 
 ## Package folders
@@ -95,6 +103,23 @@ Imports nothing.
 editor imports and exports captions through the same functions. `writeAss` writes ASS with a
 karaoke tag per word when a cue has `words`, and `wordsToCues` groups speech's word times
 into cues (docs/spec/tts.md, 5). Pure, no DOM.
+
+## Linux desktop media
+
+`./desktop-media` (`linuxMediaHelp`, `mediaHelpFor`, `distroFamily`, `GSTREAMER_INSTALL`):
+in the Linux desktop app, the command that installs the GStreamer plugins for MP4 and H.264
+clips, by what the app's `linux_distro` command answers (os-release, an image-based system,
+an AppImage); `command: null` for the generic advice, `aac: false` where the advice brings
+no AAC encoder (Fedora); null in a browser, on Windows and macOS, in the mobile app and in an
+app without the command, so notices keep their browser wording (docs/spec/desktop.md, Linux
+media).
+
+`./agent-attachment` is the one copy every editor's agent uses for a file the user
+attached to a message (docs/spec/workspace-agent-host.md, Run attachments):
+`runAttachmentId` resolves `attachment:<index>` or `attachment:<id>`, `readRunAttachment`
+reads it through `AgentHostPort.readAttachment` within a tool's extensions, and
+`attachmentPicture` checks a picture by its signature (PNG, JPEG or WebP, never SVG),
+decodes it and returns its bytes as a data URL with its size.
 
 ## Dialogs
 

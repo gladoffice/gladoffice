@@ -4,6 +4,12 @@
 // in the local browser, and a deck as Slides' project file. Data only, loaded at startup.
 import type { ExportArea } from './types'
 
+export const PICTURE_ONLY_SLIDES =
+  'Each slide becomes one rasterized PDF page. Slide text cannot be selected, copied or searched in the result.'
+export const SLIDES_PDF_NOTE = `When the renderer cannot embed any slide text: ${PICTURE_ONLY_SLIDES} detail.text_in_picture lists families that could not be embedded.`
+export const SINGLE_PNG_NOTE =
+  'For a single 1080×1080 design, `convert poster.glad --to png --scale 1 --out poster.png` writes exactly one 1080×1080 PNG at that path. The default scale, 2, doubles both dimensions.'
+
 export const DESIGN_EXPORTS: ExportArea = {
   name: 'design',
   routes: {

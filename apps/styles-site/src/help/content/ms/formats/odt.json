@@ -1,0 +1,86 @@
+{
+  "title": "Fail ODT: maksud, cara membuka dan menukarnya | GladOffice",
+  "description": "ODT ialah format teks OpenDocument LibreOffice. Buka dan sunting .odt dalam pelayar, simpan semula sebagai ODT atau tukar kepada DOCX atau PDF.",
+  "h1": "ODT",
+  "name": "Teks OpenDocument",
+  "lead": "ODT ialah format standard terbuka untuk dokumen teks. Ia merupakan format lalai LibreOffice Writer dan digunakan oleh banyak pentadbiran awam.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.odt`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.oasis.opendocument.text`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "OASIS, dipiawaikan oleh ISO"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Arkib ZIP yang mengandungi fail XML, dengan entri `mimetype` tanpa mampatan di tempat pertama"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail ODT?",
+      "paragraphs": [
+        "OpenDocument ialah keluarga format pejabat terbuka: ODT untuk teks, [ODS](formats/ods) untuk hamparan dan [ODP](formats/odp) untuk persembahan. Format ini diterbitkan oleh OASIS dan sebagai standard ISO, jadi sesiapa sahaja boleh melaksanakannya tanpa lesen.",
+        "LibreOffice dan Apache OpenOffice menyimpan dokumen teks sebagai ODT secara lalai. Microsoft Word juga boleh membuka dan menyimpannya, walaupun sesetengah pemformatan mungkin berubah antara program."
+      ]
+    },
+    {
+      "h2": "Kandungan fail",
+      "list": [
+        {
+          "text": "`mimetype`, disimpan dahulu tanpa pemampatan, menyatakan jenisnya."
+        },
+        {
+          "text": "`content.xml` mengandungi teks, jadual dan bingkai."
+        },
+        {
+          "text": "`styles.xml` mengandungi gaya dan tataletak halaman, manakala `meta.xml` mengandungi tajuk, pengarang dan tarikh."
+        },
+        {
+          "text": "`META-INF/manifest.xml`, senarai fail, serta folder `Pictures/`."
+        }
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membuka ODT",
+      "paragraphs": [
+        "Aplikasi Dokumen menyunting dokumen sebagai DOCX. ODT melalui penukar dokumen, iaitu LibreOffice yang dibina untuk WebAssembly dan berjalan dalam pelayar anda: ia menjadi DOCX apabila dibuka dan ODT semula apabila disimpan. Simpan mengekalkan format `.odt`.",
+        "Penukar bersaiz kira-kira 35 MB dan dimuat turun dari laman GladOffice sendiri apabila anda mula-mula membuka atau menyimpan fail sedemikian, kemudian disimpan untuk kegunaan luar talian. Sesetengah pemformatan mungkin berubah semasa penukaran pergi balik, dan penukar belum menyenaraikan perkara yang tidak dipindahkan."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Membuka ODT melalui penukar dokumen, menyuntingnya, menyimpannya sebagai ODT, DOCX, DOC atau RTF, dan mengeksport PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Standard", "Lalai dalam", "Dibuka dalam GladOffice"],
+    "rows": [
+      {
+        "label": "ODT",
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "Melalui penukar"]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "Secara terus"]
+      },
+      {
+        "label": "RTF",
+        "cells": ["Spesifikasi Microsoft", "WordPad, TextEdit", "Melalui penukar"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
+}

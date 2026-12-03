@@ -126,6 +126,22 @@
       "idealized anatomy",
       "staged classical scenes"
     ],
+    "academic-paper": [
+      "centred title block",
+      "abstract paragraph",
+      "numbered sections",
+      "two-column justified text",
+      "classic book serif",
+      "numbered display equations",
+      "figure captions",
+      "three-rule tables",
+      "thin-lined plots",
+      "bracketed citations",
+      "reference list",
+      "conference proceedings",
+      "preprint layout",
+      "mathematical typesetting"
+    ],
     "acheik-weave": [
       "Burmese acheik weave",
       "luntaya acheik",
@@ -2444,6 +2460,22 @@
       "Ludwig Mies van der Rohe",
       "steel-and-glass skyscraper"
     ],
+    "cutaway-diorama": [
+      "cross-section block",
+      "soil layers",
+      "underground pipes",
+      "miniature scene on top",
+      "cut-out ground slab",
+      "three-quarter view",
+      "plinth base",
+      "floating block",
+      "soft 3D render",
+      "tiny world",
+      "matte materials",
+      "plain backdrop",
+      "above and below ground",
+      "cross-section illustration"
+    ],
     "cutout-animation": [
       "cut-out animation",
       "paper puppets",
@@ -2895,6 +2927,22 @@
       "gold-leaf squares",
       "red orange yellow blue and green",
       "round-bodied clay figures"
+    ],
+    "e-ink": [
+      "paper-white screen",
+      "greyscale display",
+      "low contrast",
+      "sixteen grey levels",
+      "ghosting",
+      "page refresh flash",
+      "no backlight",
+      "matte screen",
+      "reading device",
+      "charcoal text",
+      "ordered dithering",
+      "calm reading layout",
+      "no colour",
+      "digital paper sign"
     ],
     "early-raytrace": [
       "early ray tracing",
@@ -5028,6 +5076,22 @@
       "viewer-dependent movement",
       "striped relief"
     ],
+    "kinetic-type": [
+      "type in motion",
+      "letter-by-letter animation",
+      "words on the beat",
+      "lyric video",
+      "title sequence",
+      "stretching letters",
+      "rotating words",
+      "huge bold sans",
+      "stacked type",
+      "outlined and solid repeats",
+      "colour swaps",
+      "motion graphics",
+      "text animation",
+      "type-only design"
+    ],
     "kintsugi": [
       "kintsugi",
       "kintsukuroi",
@@ -5099,6 +5163,22 @@
       "worn mint-and-cream walls",
       "open-front coffee shop",
       "morning café light"
+    ],
+    "korean-minimal": [
+      "ivory and oat",
+      "warm greige",
+      "small widely spaced type",
+      "Hangul gothic",
+      "soft daylight photos",
+      "ceramic cup",
+      "plaster wall",
+      "linen",
+      "café branding",
+      "skincare branding",
+      "quiet layout",
+      "muted dusty blue",
+      "lifted blacks",
+      "wide empty margins"
     ],
     "korhogo-cloth": [
       "Korhogo painted cloth",
@@ -6718,6 +6798,22 @@
       "natural-pigment colours",
       "dense ornamental borders"
     ],
+    "magic-circle": [
+      "esoteric diagram",
+      "concentric circles",
+      "star polygons",
+      "nested triangles",
+      "invented glyph ring",
+      "compass and ruler",
+      "crescent moons",
+      "orbit lines",
+      "constellations",
+      "antique gold lines",
+      "night-violet ground",
+      "astrology chart",
+      "fantasy grimoire",
+      "symmetrical seal"
+    ],
     "magic-realism": [
       "magic realism",
       "Franz Roh",
@@ -6851,16 +6947,32 @@
       "silver-brown weathered oak",
       "relief-carved gate pillars"
     ],
+    "marble-gold": [
+      "polished white marble",
+      "grey veins",
+      "brushed gold",
+      "thin gold rules",
+      "gold inlay",
+      "luxury interior",
+      "hotel lobby",
+      "marble bathroom",
+      "jewellery display",
+      "perfume bottle",
+      "high-contrast serif",
+      "soft reflections",
+      "symmetrical layout",
+      "bright and cool"
+    ],
     "marker-sketch": [
       "marker urban sketch",
-      "fountain-pen sketching",
-      "alcohol-marker washes",
+      "product design marker rendering",
+      "chisel-tip marker strokes",
+      "layered transparent marker",
       "marker and ink drawing",
       "loose city sketch",
-      "color spilling over outlines",
+      "white paper highlights",
+      "grey marker ramp",
       "unfinished sketch edges",
-      "white-paper gaps",
-      "limited marker palette",
       "on-location street drawing"
     ],
     "maroon-woodcarving": [
@@ -7020,6 +7132,21 @@
       "hazard-striped armor",
       "stenciled warning symbols",
       "low-angle robot silhouette"
+    ],
+    "mediterranean-terracotta": [
+      "terracotta pots",
+      "clay roof tiles",
+      "terracotta floor tiles",
+      "lime plaster",
+      "sand and ochre",
+      "olive branches",
+      "lemons",
+      "rosemary",
+      "sea blue shutters",
+      "afternoon sun",
+      "crisp shadows",
+      "southern European courtyard",
+      "rustic villa"
     ],
     "memphis": [
       "Memphis design",
@@ -7309,6 +7436,22 @@
       "stone and glass",
       "material relationships",
       "1960s Japanese sculpture"
+    ],
+    "monochrome-ui": [
+      "black white and grey",
+      "no accent colour",
+      "1px hairlines",
+      "strict grid",
+      "inverted blocks",
+      "square controls",
+      "outlined buttons",
+      "black-and-white photos",
+      "hatched charts",
+      "neo-grotesque type",
+      "high contrast",
+      "colourless interface",
+      "dark and light modes",
+      "minimal dashboard"
     ],
     "monoline": [
       "monoline illustration",
@@ -7745,14 +7888,14 @@
     "new-wave": [
       "new wave graphics",
       "Wolfgang Weingart",
-      "April Greiman",
+      "Swiss punk typography",
       "Dan Friedman",
       "1980s experimental typography",
       "broken grid layouts",
+      "stepped type",
+      "overlapping cyan magenta yellow screens",
       "layered halftone strips",
-      "tilted color blocks",
-      "neon accents on black",
-      "overlapping graphic textures"
+      "light paper ground"
     ],
     "new-wave-85": [
       "'85 New Wave rationalist painting",
@@ -11745,6 +11888,22 @@
       "overexposed pastel photos",
       "soft black accents"
     ],
+    "soft-utility-ui": [
+      "white rounded cards",
+      "light grey canvas",
+      "big bold numbers",
+      "progress rings",
+      "pill buttons",
+      "filled icons in circles",
+      "tab bar",
+      "mobile app screens",
+      "everyday app",
+      "fitness app",
+      "banking app",
+      "habit tracker",
+      "friendly geometric sans",
+      "large tap targets"
+    ],
     "solarpunk": [
       "solarpunk",
       "ecological future",
@@ -12412,6 +12571,22 @@
       "dense crossed stitches",
       "Hidalgo highland textiles"
     ],
+    "terminal-session": [
+      "monospaced text",
+      "shell prompt",
+      "blinking block cursor",
+      "command output",
+      "box-drawing panels",
+      "green and amber",
+      "dark window",
+      "typing effect",
+      "progress bar of blocks",
+      "status line",
+      "developer documentation",
+      "code walkthrough",
+      "80-column text",
+      "signal colours"
+    ],
     "terrazzo": [
       "terrazzo",
       "marble chips",
@@ -12567,6 +12742,22 @@
       "engraved landscape vignettes",
       "shepherd and village scenes",
       "single-colour textile print"
+    ],
+    "tokyo-night-street": [
+      "rainy night street",
+      "wet asphalt reflections",
+      "vertical light-box signs",
+      "red paper lanterns",
+      "vending machine glow",
+      "bar curtains",
+      "overhead wires",
+      "narrow alley",
+      "izakaya",
+      "deep blue shadows",
+      "cyan and amber light",
+      "bokeh",
+      "night photography",
+      "Japanese city at night"
     ],
     "tonalism": [
       "tonalism",
@@ -12958,6 +13149,22 @@
       "LucasArts",
       "Sierra On-Line",
       "Monkey Island 2"
+    ],
+    "vhs": [
+      "videotape",
+      "tracking noise",
+      "colour bleed",
+      "chroma shift",
+      "scan lines",
+      "lifted blacks",
+      "warm washed colours",
+      "4:3 frame",
+      "handheld footage",
+      "on-screen display",
+      "play symbol",
+      "1990s home movie",
+      "tape jitter",
+      "analogue video"
     ],
     "victorian": [
       "Victorian ornament",

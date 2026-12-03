@@ -1,0 +1,88 @@
+{
+  "title": "Xem DXF trong trình duyệt, lưu SVG, PNG hoặc PDF | GladOffice",
+  "description": "Xem bản vẽ CAD DXF trong trình duyệt: thu phóng, di chuyển, ẩn lớp, rồi lưu thành SVG, PNG hoặc PDF vectơ. Chỉ đọc, không cần cài đặt.",
+  "h1": "Xem bản vẽ DXF và lưu thành SVG, PNG hoặc PDF",
+  "lead": "Mở bản vẽ `.dxf` từ chương trình CAD, thu phóng và di chuyển, bật tắt các lớp, rồi lưu những gì bạn thấy thành SVG, PNG hoặc PDF một trang.",
+  "fan": ["png", "dxf", "svg", "pdf"],
+  "glance": [
+    {
+      "label": "Đọc",
+      "text": "DXF ASCII và nhị phân, từ R12 đến 2018"
+    },
+    {
+      "label": "Tài liệu mới",
+      "text": "Không có. Ứng dụng Bản vẽ CAD mở tệp; liên kết của ứng dụng yêu cầu bạn chọn tệp"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "move",
+      "title": "Thu phóng và di chuyển",
+      "text": "Con lăn và thao tác chụm ngón tay thu phóng quanh con trỏ, kéo để di chuyển, còn **Vừa khít** hoặc phím `0` hiển thị lại toàn bộ bản vẽ."
+    },
+    {
+      "glyph": "layers",
+      "title": "Bật tắt lớp",
+      "text": "**Lớp** liệt kê mọi lớp kèm hộp kiểm. Các lớp bị đóng băng hoặc tắt trong tệp ban đầu sẽ không được chọn."
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Nền tối hoặc sáng",
+      "text": "Bản vẽ mở trên nền tối như trong các chương trình CAD; một nút chuyển nền sang trắng. Màu 7 và các màu gần với nền được vẽ bằng sắc đối lập để luôn nhìn thấy."
+    },
+    {
+      "glyph": "palette",
+      "title": "Màu gốc của bản vẽ",
+      "text": "Màu lấy từ từng đối tượng, lớp hoặc khối của nó, từ chỉ số màu AutoCAD hoặc màu thực."
+    },
+    {
+      "glyph": "drafting-compass",
+      "title": "Đường, đường cong, văn bản và khối",
+      "text": "Ứng dụng vẽ đường thẳng, đa tuyến, cung, đường tròn, elip, spline, vùng tô và gạch mặt cắt, văn bản, kích thước, đường dẫn chú thích và khối lồng nhau."
+    },
+    {
+      "glyph": "languages",
+      "title": "Văn bản trong bảng mã cũ",
+      "text": "Văn bản lưu bằng bảng mã cũ, được tệp nêu trong phần đầu, được đọc theo bảng mã đó thay vì biến thành ký tự lạ."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Lưu dưới dạng SVG, PNG hoặc PDF",
+      "text": "Lưu dưới dạng ghi các lớp đang hiển thị trên nền bạn chọn, với màu đường thật. PDF là một trang vectơ khổ A3. PNG có cạnh dài 4096 px."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "Chỉ không gian mô hình; không hiển thị bố cục không gian giấy."
+        },
+        {
+          "text": "Bỏ qua khối đặc 3D, lưới, ảnh, khung nhìn và đối tượng proxy."
+        },
+        {
+          "text": "Mọi đường đều được vẽ mảnh như sợi tóc; không vẽ độ dày nét và mẫu kiểu đường."
+        },
+        {
+          "text": "Không đo, không chọn và không chỉnh sửa."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể mở tệp DWG không?",
+      "a": "Không. DWG là định dạng đóng nên không mở được tệp `.dwg`. Hãy lưu bản vẽ thành DXF trong chương trình CAD trước."
+    },
+    {
+      "q": "Vì sao PDF của tôi thiếu một số văn bản?",
+      "a": "PDF ghi văn bản bằng Helvetica, chỉ có các ký tự Tây Âu. Văn bản khác bị bỏ khỏi PDF và có thông báo cho biết. Lưu dưới dạng SVG hoặc PNG để giữ lại."
+    },
+    {
+      "q": "Vì sao bản vẽ báo quá lớn để hiển thị?",
+      "a": "Tệp trên 64 MB hoặc có hơn 2,000,000 đối tượng sau khi bung khối sẽ không được vẽ. Hãy dọn các khối không dùng trong chương trình CAD hoặc chỉ lưu một phần bản vẽ."
+    }
+  ],
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
+}

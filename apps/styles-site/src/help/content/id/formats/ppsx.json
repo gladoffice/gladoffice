@@ -1,0 +1,73 @@
+{
+  "title": "Berkas PPSX: buka dan edit peragaan PowerPoint | GladOffice",
+  "description": "PPSX adalah peragaan slide PowerPoint yang langsung berjalan saat dibuka. Buka, presentasikan, edit gratis di browser, atau ekspor ke PPTX atau PDF.",
+  "h1": "PPSX",
+  "name": "Peragaan slide PowerPoint Open XML",
+  "lead": "PPSX adalah presentasi PowerPoint yang disimpan untuk langsung memulai peragaan slide. Klik dua kali pada komputer dengan PowerPoint, dan presentasi langsung diputar.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.ppsx`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.slideshow`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Microsoft, distandarkan dalam ECMA-376"
+    },
+    {
+      "label": "Rilis pertama",
+      "value": "2007, bersama PowerPoint 2007"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Paket ZIP bagian XML, seperti PPTX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas PPSX",
+      "paragraphs": [
+        "Di dalamnya, PPSX sama dengan [PPTX](formats/pptx). Hanya jenis konten bagian utamanya berbeda, yang memberi tahu PowerPoint untuk memulai peragaan alih-alih editor. Format ini dipakai untuk membagikan paparan, tayangan kios berulang, atau portofolio yang seharusnya diputar, bukan diedit. Versi biner lamanya adalah PPS."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice menangani PPSX",
+      "paragraphs": [
+        "[Aplikasi Presentasi](apps/slides) membuka PPSX untuk diedit, beserta slide, catatan, dan animasinya. Tekan Presentasikan untuk memutar. Saat disimpan, formatnya tetap PPSX: tab mempertahankan nama `.ppsx` dan Simpan menulis jenis peragaan slide, sehingga tetap langsung diputar di PowerPoint."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Membuka, mengedit, dan mempresentasikan peragaan, lalu menyimpan sebagai PPSX. Mengekspor PowerPoint (`.pptx`), PDF, gambar, video, dan HTML."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Dibuka di PowerPoint", "Isi"],
+    "rows": [
+      {
+        "label": "PPSX",
+        "cells": ["Sebagai peragaan slide", "Bagian XML dalam ZIP"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["Dalam editor", "Bagian XML dalam ZIP"]
+      },
+      {
+        "label": "PPS",
+        "cells": ["Sebagai peragaan slide", "Biner, PowerPoint 97 hingga 2003"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
+  "faq": [
+    {
+      "q": "Bisakah saya mengganti ekstensi .ppsx menjadi .pptx?",
+      "a": "Di PowerPoint biasanya bisa karena isinya sama. GladOffice tidak pernah mengganti nama untuk mengonversi: berkas tersimpan selalu memakai ekstensi formatnya."
+    }
+  ]
+}

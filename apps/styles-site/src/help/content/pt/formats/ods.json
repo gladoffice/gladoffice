@@ -1,0 +1,69 @@
+{
+  "title": "Arquivo ODS: o que é e como abrir ou converter | GladOffice",
+  "description": "ODS é o formato de planilha OpenDocument do LibreOffice Calc. Abra e edite .ods grátis no navegador, salve novamente como ODS ou converta em XLSX.",
+  "h1": "ODS",
+  "name": "Planilha OpenDocument",
+  "lead": "ODS é o formato padrão aberto de planilhas e o padrão do LibreOffice Calc. Governos e escolas costumam solicitá-lo.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.ods`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/vnd.oasis.opendocument.spreadsheet`"
+    },
+    {
+      "label": "Criado por",
+      "value": "OASIS, padronizado como ISO/IEC 26300"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Pacote ZIP de arquivos XML, com `content.xml`"
+    },
+    {
+      "label": "Padrão em",
+      "value": "LibreOffice Calc"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo ODS",
+      "paragraphs": [
+        "ODS é o tipo de planilha do OpenDocument Format (ODF), padrão aberto da OASIS também publicado como ISO/IEC 26300. Alguns órgãos públicos exigem ODF em documentos publicados ou recebidos.",
+        "ODS é um pacote ZIP. A primeira entrada, `mimetype`, indica o tipo; `content.xml` contém planilhas e células, `styles.xml`, os estilos, e `meta.xml`, os detalhes do documento."
+      ]
+    },
+    {
+      "h2": "Como o GladOffice abre ODS",
+      "paragraphs": [
+        "O app Planilha abre `.ods` pelo conversor de documentos, o mesmo LibreOffice que cria o formato, então estilos, células mescladas e larguras de coluna são transferidos. A pasta de trabalho permanece `.ods`: Salvar grava `.ods` novamente.",
+        "Sem o conversor, o leitor simplificado integrado cria uma nova cópia `.xlsx`. Fórmulas escritas em OpenFormula são convertidas para a sintaxe do Excel e continuam funcionando. Fórmulas sem equivalente no Excel, como funções exclusivas do ODF ou intervalos que atravessam planilhas, mantêm apenas o valor."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Abre e salva `.ods` pelo conversor, salva como `.xlsx`, `.xls` ou JSON por Arquivo › Salvar Como… e exporta a planilha ativa como PDF, CSV ou TSV."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Padrão", "Padrão em"],
+    "rows": [
+      {
+        "label": "ODS",
+        "cells": ["OASIS ODF, ISO/IEC 26300", "LibreOffice Calc"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "Microsoft Excel"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["RFC 4180 (informativo)", "Nenhum programa; formato de troca em texto simples"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/odt", "formats/odp", "formats/csv"]
+}

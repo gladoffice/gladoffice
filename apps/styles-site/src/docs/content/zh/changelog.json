@@ -1,0 +1,15 @@
+{
+  "7b604664af903420": "# 格式变更记录",
+  "a8323ce4172c165d": "本页按从新到旧的顺序列出GladOffice自有文件格式各版本新增的内容。次版本只能增加主版本相同的旧版读取器可以跳过的内容；主版本变更后的格式会被旧版读取器拒绝（见 [README.md](README.md)的“版本与扩展”）。各项版本写作`<schema>.<minor>`，即文件的`schema`和`minor`两个字段中的数字。每种格式最新一项列出的就是GladOffice当前读写的版本。",
+  "43a847047b9d36ff": "## .glad",
+  "04750ea67e96faba": "### 6.0",
+  "731439469dfed13a": "首个正式发布的版本（Alpha）：包括文件包、文件夹形式、页面、元素、动画与时间、媒体和`extensions`对象，详见 [glad.md](glad.md)。更早的模式版本从未正式发布，读取器不会转换这些版本。",
+  "a3a6c693b149ccc3": "## .gladdoc",
+  "3d23aed13bbfc164": "### 1.0",
+  "07d7c8cd9cd39a54": "首个正式发布的版本（Alpha）：包括`document.json`、`.gdt`文本、ID与符号、命名空间，以及已声明的规范化规则，详见 [gladdoc.md](gladdoc.md)。",
+  "2b457c0ed5f3b71f": "## .gladsheet",
+  "0b8846d83150c3a3": "首个正式发布的版本（Alpha）：包括`workbook.json`、`.gst`工作表文件、样式、名称、布局标记，以及已声明的规范化规则，详见 [gladsheet.md](gladsheet.md)。",
+  "33787e416f2edc18": "## .gladmusic",
+  "8fae139a731ec176": "### 2.0",
+  "dd3bf7bd45bce657": "首个正式发布的版本（Alpha）：包括外层结构、音轨、段落、小节，以及小节字符串、事件字符串和伴奏型字符串，详见 [gladmusic.md](gladmusic.md)。模式版本1是2.0之前的预览版，从未正式发布，GladOffice不读取该版本。"
+}

@@ -12,6 +12,7 @@ import { CLIPS_GUARD, MUSIC_SCORE_URL } from '../video/model'
 import { EASING_IDS } from '../animation/easing'
 import { CAMERA_MOVES } from './glad-transitions'
 import { GLB_DATA_URL } from '../model3d/glb-url'
+import { EASING_MAX, STATE_EASING, STATE_RANGES } from '../utils/states'
 import { FACE_STYLES, FONT_EMBED_SCOPES } from '@gladoffice/platform/font-embed'
 import { DOC_INFO_FIELDS } from '@gladoffice/ooxml-repair/doc-info-fields'
 import {
@@ -48,6 +49,15 @@ import {
 } from './glad-schema-values'
 
 const at = (limit: number) => range(-limit, limit)
+
+/** one hover or press look (utils/states.ts; stylepick.md 5.8.8) */
+const stateLook = obj(
+  {
+    ...Object.fromEntries(Object.entries(STATE_RANGES).map(([k, [lo, hi]]) => [k, range(lo, hi)])),
+    easing: { ...pattern(STATE_EASING), maxLength: EASING_MAX },
+  },
+  ['tint', 'lift', 'shadow', 'duration', 'easing'],
+)
 
 /** a space fly-through's vectors and poses (docs/spec/fly-through.md, 9.1) */
 const spaceDistance = range(0, 10_000_000)
@@ -365,14 +375,19 @@ export const PAGE_VALUES: Record<string, Schema> = {
     ['move'],
   ),
   comments: list(
-    obj({ id: str, author: str, text: str, at: str, x: at(50000), y: at(50000) }, [
-      'id',
-      'author',
-      'text',
-      'at',
-      'x',
-      'y',
-    ]),
+    obj(
+      {
+        id: str,
+        author: str,
+        text: str,
+        at: str,
+        x: at(50000),
+        y: at(50000),
+        parent: str,
+        resolved: yes,
+      },
+      ['id', 'author', 'text', 'at', 'x', 'y'],
+    ),
     { minItems: 1 },
   ),
   grain,
@@ -553,6 +568,7 @@ export const APP_DOC_VALUES: Record<string, Schema> = {
           'values',
         ]),
       },
+      states: obj({ hover: stateLook, press: stateLook }, ['hover', 'press']),
     },
     ['items', 'version'],
   ),

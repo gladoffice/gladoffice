@@ -1,0 +1,198 @@
+{
+  "title": "PSD file: what it is and how to open it free | GladOffice",
+  "description": "PSD is Photoshop's layered file format. Open and edit PSD layers, masks and blend modes free in your browser, save back to PSD or convert it to PNG.",
+  "h1": "PSD",
+  "name": "Photoshop Document",
+  "lead": "PSD is the file Adobe Photoshop saves its work in. It keeps every layer, mask and setting so the image can be edited again later.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.psd`",
+      "src": ["apps/web/src/file-kind.ts picture"]
+    },
+    {
+      "label": "Media type",
+      "value": "`image/vnd.adobe.photoshop`",
+      "src": ["general: IANA media types, image/vnd.adobe.photoshop"]
+    },
+    {
+      "label": "Made by",
+      "value": "Adobe",
+      "src": ["general: Adobe Photoshop File Formats Specification"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Layered raster image with a flattened copy",
+      "src": ["general: Adobe Photoshop File Formats Specification"]
+    },
+    {
+      "label": "Largest size",
+      "value": "30,000 × 30,000 px; larger images use PSB",
+      "src": ["general: Adobe Photoshop File Formats Specification, PSD and PSB size limits"]
+    },
+    {
+      "label": "Standard",
+      "value": "Adobe Photoshop File Formats Specification (published by Adobe, not an open standard)",
+      "src": ["general: Adobe Photoshop File Formats Specification"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a PSD file is",
+      "paragraphs": [
+        "A PSD holds the image as layers: pixel layers, text, shapes, groups, masks, adjustment layers and layer effects such as shadows. It also stores a flattened copy of the whole image, which programs that do not understand layers can show.",
+        "Designers send PSD files when the other side needs to change the parts. If you only need to look at the image or put it on a page, convert it to PNG or JPG."
+      ],
+      "src": [
+        "general: Adobe Photoshop File Formats Specification, layer and mask information and image data sections"
+      ]
+    },
+    {
+      "h2": "What the Image app keeps",
+      "list": [
+        {
+          "text": "Every pixel layer, at its position, with its name, visibility and opacity.",
+          "src": [
+            "packages/image-editor/src/formats/psd.ts decodePsd place",
+            "packages/image-editor/tests/formats.test.ts PSD keeps the layers, their names, visibility and opacity"
+          ]
+        },
+        {
+          "text": "Groups, nested and folded as they were, with their blend mode.",
+          "src": [
+            "packages/image-editor/src/formats/psd.ts decodePsd",
+            "docs/spec/image-editor.md › Layer model"
+          ]
+        },
+        {
+          "text": "Layer masks, turned on or off, and the 16 blend modes plus Pass through.",
+          "src": [
+            "packages/image-editor/src/formats/psd.ts BLENDS placeMask",
+            "e2e/web/image-editor-layers.spec.ts"
+          ]
+        },
+        {
+          "text": "Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Photo filter, Channel mixer, Selective color, Threshold, Gradient map and Invert adjustment layers, which you can still change.",
+          "src": [
+            "packages/image-editor/src/layers/psd.ts fromPsd",
+            "packages/image-editor/src/adjust/registry.ts AdjustmentDef psd",
+            "packages/image-editor/src/adjust/levels.adjustment.ts psd",
+            "packages/image-editor/src/adjust/color-balance.adjustment.ts psd",
+            "packages/image-editor/tests/adjust3.test.ts PSD keeps photo filter, channel mixer and selective colour layers"
+          ]
+        },
+        {
+          "text": "Type layers, as editable text with the font, size, bold, italic, underline and colour of each run, and with their scale, rotation or flip.",
+          "src": [
+            "docs/spec/image-editor.md › Tools Text (Saving, Opening a PSD type layer)",
+            "packages/image-editor/src/formats/psd-text.ts",
+            "packages/image-editor/tests/text-psd.test.ts"
+          ]
+        },
+        {
+          "text": "Vector shape layers with a solid fill or stroke, as shapes you can still restyle. A live rectangle, rounded rectangle or ellipse keeps its kind.",
+          "src": [
+            "docs/spec/image-editor.md › Full image editor › Shape layers (PSD)",
+            "packages/image-editor/src/formats/psd-shape.ts",
+            "packages/image-editor/tests/shape-psd.test.ts PSD keeps shape layers as vector shape layers"
+          ]
+        },
+        {
+          "text": "Four layer effects: drop shadow, stroke, outer glow and colour overlay.",
+          "src": [
+            "docs/spec/image-editor.md › Full image editor › Layer styles (Files)",
+            "packages/image-editor/src/formats/psd-effects.ts",
+            "packages/image-editor/tests/layer-style.test.ts PSD keeps drop shadow, stroke, outer glow and colour overlay"
+          ]
+        },
+        {
+          "text": "Each layer's lock, and which layer was selected.",
+          "src": [
+            "docs/spec/image-editor.md › Full image editor › Layer model (Lock)",
+            "packages/image-editor/tests/layer-lock.test.ts PSD keeps the layer lock",
+            "packages/image-editor/tests/formats.test.ts PSD keeps the active layer, inside a group too"
+          ]
+        },
+        {
+          "text": "The flattened image, written into every PSD the Image app saves, for programs that read only that.",
+          "src": [
+            "packages/image-editor/src/formats/psd.ts encodePsd",
+            "docs/spec/image-editor.md › Formats PSD"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "What changes",
+      "list": [
+        {
+          "text": "Shape layers filled with a gradient or a pattern, and smart objects, open as their pixels.",
+          "src": [
+            "docs/spec/image-editor.md › Full image editor › Shape layers (PSD: gradient or pattern fills are read as pixels only)",
+            "docs/spec/image-editor.md › Formats (PSD: smart objects are not kept, the layer's pixels are)"
+          ]
+        },
+        {
+          "text": "Other layer effects, such as inner shadow, bevel, satin or a gradient overlay, are not drawn and are lost when the file is saved.",
+          "src": [
+            "docs/spec/image-editor.md › Full image editor › Layer styles (Files)",
+            "packages/image-editor/src/formats/psd-effects.ts"
+          ]
+        },
+        {
+          "text": "Other adjustment layers, such as Vibrance or Exposure, are left out when the file opens.",
+          "src": [
+            "packages/image-editor/src/layers/psd.ts fromPsd",
+            "packages/image-editor/src/adjust/*.adjustment.ts psd (the twelve kinds PSD keeps)"
+          ]
+        },
+        {
+          "text": "16-bit and 32-bit files open at 8 bits a channel, and an image larger than 4096 px on the longer side is scaled down.",
+          "src": [
+            "packages/image-editor/src/formats/psd.ts bytes",
+            "packages/image-editor/src/codec.ts decode MAX_SIDE"
+          ]
+        },
+        {
+          "text": "`.psb` files (Large Document Format) are not among the files the Image app opens.",
+          "src": [
+            "apps/web/src/file-kind.ts picture",
+            "packages/image-editor/src/shell.svelte.ts ACCEPT"
+          ]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opens a PSD with its layers, groups, masks and blend modes in every browser, its text and shapes still editable, and saves PSD with them. Saves a PSD as PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP or ICO.",
+      "src": [
+        "apps/web/src/file-kind.ts picture",
+        "packages/image-editor/src/formats/psd.ts",
+        "packages/image-editor/src/shell.svelte.ts FORMATS",
+        "packages/image-editor/src/formats/psd-text.ts",
+        "packages/image-editor/src/formats/psd-shape.ts"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Layers", "Lossless", "Opens in"],
+    "rows": [
+      {
+        "label": "PSD",
+        "cells": ["Yes", "Yes", "Photoshop and layer-aware editors"]
+      },
+      {
+        "label": "TIFF",
+        "cells": ["Only with Photoshop extensions", "Yes", "Most image programs"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["No", "Yes", "Everything"]
+      }
+    ],
+    "src": ["general: PSD, TIFF and PNG feature comparison, format specifications"]
+  },
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
+}

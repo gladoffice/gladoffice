@@ -1,0 +1,72 @@
+{
+  "title": "File ODS: cos'è e come aprirlo o convertirlo | GladOffice",
+  "description": "ODS è il formato OpenDocument di LibreOffice Calc. Apri e modifica .ods gratis nel browser, risalvali in ODS o convertili in XLSX.",
+  "h1": "ODS",
+  "name": "Foglio di calcolo OpenDocument",
+  "lead": "ODS è lo standard aperto per fogli di calcolo e il formato predefinito di LibreOffice Calc. Enti pubblici e scuole lo richiedono spesso.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.ods`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`application/vnd.oasis.opendocument.spreadsheet`"
+    },
+    {
+      "label": "Creato da",
+      "value": "OASIS, standardizzato come ISO/IEC 26300"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Archivio ZIP di XML, con `content.xml`"
+    },
+    {
+      "label": "Predefinito in",
+      "value": "LibreOffice Calc"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file ODS",
+      "paragraphs": [
+        "ODS è il tipo foglio di calcolo dell'OpenDocument Format (ODF), uno standard aperto OASIS che è anche ISO/IEC 26300. Alcuni enti pubblici richiedono ODF per i documenti pubblicati o ricevuti.",
+        "Un ODS è un archivio ZIP. La prima voce, `mimetype`, indica il tipo; `content.xml` contiene fogli e celle, `styles.xml` gli stili e `meta.xml` i dettagli del documento."
+      ]
+    },
+    {
+      "h2": "Come GladOffice apre ODS",
+      "paragraphs": [
+        "L'app Foglio di calcolo apre `.ods` tramite il convertitore di documenti, lo stesso LibreOffice che crea il formato, quindi conserva stili, celle unite e larghezze delle colonne. La cartella di lavoro resta `.ods`: Salva la riscrive in `.ods`.",
+        "Senza il convertitore, l’app usa un lettore integrato più semplice e crea una nuova copia `.xlsx`. Le formule OpenFormula vengono riscritte nella sintassi di Excel e continuano a funzionare. Se una formula non ha un equivalente in Excel, ad esempio per una funzione esclusiva di ODF o un intervallo tra fogli, si conserva solo il valore."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Apre e salva `.ods` tramite il convertitore, salva in `.xlsx`, `.xls` o JSON con File › Salva con nome… ed esporta il foglio attivo in PDF, CSV o TSV."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Standard", "Predefinito in"],
+    "rows": [
+      {
+        "label": "ODS",
+        "cells": ["OASIS ODF, ISO/IEC 26300", "LibreOffice Calc"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "Microsoft Excel"]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "RFC 4180 (informativo)",
+          "Nessun programma; formato di scambio in testo semplice"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/odt", "formats/odp", "formats/csv"]
+}

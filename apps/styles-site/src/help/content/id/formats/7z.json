@@ -1,0 +1,107 @@
+{
+  "title": "Berkas 7z dan cara membukanya tanpa 7-Zip | GladOffice",
+  "description": "7z adalah format arsip 7-Zip dengan kompresi LZMA2 yang kuat. Buka 7z di browser, ekstrak berkasnya, atau simpan sebagai ZIP. Gratis, tanpa unggah.",
+  "h1": "7z",
+  "name": "Arsip 7-Zip",
+  "lead": "Berkas 7z adalah arsip yang dibuat 7-Zip atau program sejenis. Ukurannya sering lebih kecil daripada ZIP karena banyak berkas dikompresi bersama.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.7z`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/x-7z-compressed`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Igor Pavlov, untuk 7-Zip"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Arsip dengan berkas yang dikompresi bersama dalam blok"
+    },
+    {
+      "label": "Kompresi",
+      "value": "Biasanya LZMA2; juga LZMA, PPMd, BZip2, dan Deflate"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas 7z",
+      "paragraphs": [
+        "7z adalah format asli pengarsip gratis 7-Zip. Secara bawaan, arsipnya solid: banyak berkas dikompresi bersama sebagai satu blok, sehingga berkas serupa berbagi pola dan arsip menjadi lebih kecil. Konsekuensinya, membaca satu berkas memerlukan ekstraksi bloknya dari awal.",
+        "7z dapat dienkripsi dengan AES-256 dan juga menyembunyikan nama berkas, sehingga isinya bahkan tidak dapat didaftar tanpa kata sandi."
+      ]
+    },
+    {
+      "h2": "Yang dibaca GladOffice dalam 7z",
+      "list": [
+        {
+          "text": "Header biasa dan terkompresi, nama berkas, ukuran, folder, dan tanggal."
+        },
+        {
+          "text": "Berkas yang dikompresi dengan LZMA, LZMA2, Deflate, atau Copy, juga melalui filter x86 BCJ atau Delta."
+        },
+        {
+          "text": "Berkas yang dikompresi dengan PPMd, BZip2, BCJ2, atau filter cabang lain dicantumkan, tetapi saat dibuka muncul pesan bahwa GladOffice tidak dapat mengekstrak metode kompresinya."
+        },
+        {
+          "text": "7z terenkripsi ditolak, baik namanya disembunyikan maupun tidak."
+        },
+        {
+          "text": "Arsip terbagi (`.7z.001`, `.7z.002`, ...) tidak dapat dibuka."
+        }
+      ]
+    },
+    {
+      "h2": "Cara kerja pembaca 7z",
+      "paragraphs": [
+        "GladOffice membaca 7z dengan kode TypeScript sendiri yang dibuat berdasarkan LZMA SDK domain publik, tanpa WebAssembly. Pembaca hanya dimuat saat Anda membuka 7z pertama.",
+        "Jika hasil ekstraksi sebuah blok melebihi 500 MB, seluruh berkas dalam blok itu tidak dapat diekstrak. Berkas tunggal dengan hasil ekstraksi di atas 500 MB dicantumkan, tetapi tidak diekstrak."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Mencantumkan berkas, membukanya dalam aplikasi masing-masing, mengekstrak, dan menyimpan seluruh arsip sebagai ZIP."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kompresi", "Enkripsi", "Di GladOffice"],
+    "rows": [
+      {
+        "label": "7z",
+        "cells": [
+          "Berkas bersama dalam blok, biasanya LZMA2",
+          "AES-256, nama dapat disembunyikan",
+          "Terbuka jika tidak terenkripsi"
+        ]
+      },
+      {
+        "label": "ZIP",
+        "cells": [
+          "Setiap berkas sendiri-sendiri, biasanya Deflate",
+          "Enkripsi ZIP klasik atau AES",
+          "Terbuka jika tidak terenkripsi"
+        ]
+      },
+      {
+        "label": "RAR",
+        "cells": ["Metodenya sendiri", "AES", "Tidak dibuka"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mengapa muncul pesan bahwa GladOffice tidak dapat mengekstrak kompresi suatu berkas?",
+      "a": "Berkas memakai metode yang tidak dimiliki pembaca, seperti PPMd, BZip2, atau BCJ2. Bagian arsip lainnya tetap terbuka. 7-Zip dapat mengemasnya ulang dengan LZMA2 yang didukung GladOffice."
+    },
+    {
+      "q": "Mengapa berkas pertama lebih lama dibuka?",
+      "a": "Dalam 7z solid, suatu berkas dikompresi bersama berkas lain dalam satu blok; seluruh blok harus diekstrak untuk mengaksesnya. Berkas lain dalam blok yang sama kemudian langsung terbuka karena blok tersebut disimpan."
+    }
+  ],
+  "related": ["formats/zip", "formats/tar", "formats/gz"]
+}

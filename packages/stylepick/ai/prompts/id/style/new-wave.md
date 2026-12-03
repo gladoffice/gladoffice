@@ -1,18 +1,18 @@
 ---
 id: new-wave
 dimension: style
-summary: "Bidang warna berlapis, strip halftone, dan blok miring yang sengaja melanggar kisi, dengan aksen neon di atas hitam."
-source: {"summary":"51c1b761","how":"df3ea59b","accent":"7012c546","avoid":"07e93ccf","prompt":"4722799d"}
+summary: "Tipografi Swiss yang mendobrak aturan: baris bertingkat di atas lapisan sian, magenta, dan kuning yang saling menimpa pada kertas terang."
+source: {"summary":"b76ac1b4","how":"1707996e","accent":"9e12618e","avoid":"b6e53884","prompt":"db33c938"}
 ---
 
 ## How it works
-Lapiskan bidang warna datar, strip foto halftone, kertas berkisi, dan tanda-tanda kecil seperti garis berkelok, titik, dan segitiga. Langgar kisi dengan sengaja: miringkan blok lima sampai lima belas derajat, biarkan elemen saling tumpang tindih dan keluar dari tepi, susun bentuk menurun seperti tangga. Bekerjalah di atas hitam atau putih dengan dua atau tiga aksen neon, merah muda terang, kuning listrik, atau biru cerah. Sebarkan elemen ke seluruh bingkai dengan celah kecil.
+Mulai dari kisi Swiss, lalu sengaja langgar aturannya. Susun huruf seperti anak tangga, renggangkan jarak, campur ukuran dan ketebalan dalam satu baris, lalu kotaki atau garis bawahi kata dengan garis tebal. Tumpuk lapisan tembus pandang sian, magenta, dan kuning agar cetak tindih menghasilkan warna baru. Tambahkan potongan raster kasar dan miringkan sedikit beberapa blok. Pertahankan kertas terang dan huruf hitam, dengan ketidaktepatan register cetak yang terlihat.
 
 ## As an accent
-Ambil hanya setumpuk blok miring yang saling tumpang tindih dengan satu aksen neon.
+Ambil hanya satu baris huruf bertingkat di atas lapisan sian dan magenta yang saling menimpa.
 
 ## Avoid
-Simetri tengah yang rapi, kelembutan pastel, render 3D, matahari terbenam synthwave dan krom, begitu banyak lapisan sehingga subjek menghilang.
+Neon di atas hitam, pendar, gradasi, bayangan jatuh lembut, senja synthwave dan krom, simetri rapi di tengah, lapisan berlebihan sampai teks sulit dibaca.
 
 ## Image prompt template
-`Grafis New wave tahun 1980-an yang menampilkan {subject}: bidang warna datar berlapis, strip halftone dan tekstur kertas berkisi, blok miring yang saling tumpang tindih dan melanggar kisi, garis berkelok dan segitiga kecil, aksen merah muda terang dan kuning listrik di atas hitam. Tanpa teks, tanpa logo, tanpa wajah.`
+`Grafis new wave Swiss 1980-an tentang {subject}: lapisan tembus pandang sian, magenta, dan kuning dicetak tindih, potongan foto beraster kasar, blok bertingkat seperti tangga dan garis tebal pada kisi yang sengaja didobrak, latar kertas putih gading terang, pergeseran register cetak terlihat. Tanpa teks, tanpa huruf, tanpa logo, tanpa wajah.`

@@ -32,6 +32,7 @@ import { resolveKind } from './kind'
 import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 import { responsiveMarkup } from './responsive/emit'
 import { FLOW_CSS, FLOW_REDUCED_MOTION_CSS, flowMarkup } from './flow'
+import { hiveMarkup } from './hive'
 import { linkCss, paintGrounds, retargetTimeline, semanticMarkup } from './semantic'
 import { semanticTags, semanticTagsCss, type SemanticLabels } from './semantic-tags'
 import { postsOf, taxonomiesOf } from '../../site/posts'
@@ -60,7 +61,8 @@ import {
 import { documentLanguage } from '../../template-rules/detect-lang.mjs'
 import { documentText } from '../../layout/direction'
 import { sfxWav } from '@gladoffice/music-core/sfx'
-import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
+import { dataUrlBytes } from '@gladoffice/platform/base64'
+import { documentSounds, soundKey } from '../../sound/sounds'
 import { siteFileName, siteHeadTags, sitePageTitle } from '../../site/settings'
 import { standardExportDoc, taxonomySlugs } from '../../site/standard-export'
 import type { EffectSound } from '../../types'
@@ -206,8 +208,16 @@ export function buildHtmlFiles(
   for (const [key, src] of [
     ['share', site?.shareImage],
     ['favicon', site?.favicon],
-  ] as const)
-    if (src) files.set((sitePictures[key] = siteFileName(key, src)), dataUrlBytes(src))
+  ] as const) {
+    if (!src) continue
+    // an SVG opened by its address would run its own script in the site's origin: the
+    // favicon stays a data URL, and no social site draws an SVG share picture
+    if (/^data:image\/svg\+xml[;,]/i.test(src)) {
+      if (key === 'favicon') sitePictures.favicon = src
+      continue
+    }
+    files.set((sitePictures[key] = siteFileName(key, src)), dataUrlBytes(src))
+  }
   const colors = designPalette(doc)
   // loops play a few periods and rest (docs/spec/motion.md, 1.5)
   const timelines = doc.pages.map((p) => boundLoops(buildTimeline(p, pageContext(doc, p))))
@@ -349,12 +359,15 @@ export function buildHtmlFiles(
                   .map((s) => ({ id: s.id, from: s.stick![0] })),
               },
         })
-        markups[i] = f.markup
+        // a hive's cells as a CSS grid (docs/spec/auto-layout.md, Honeycomb)
+        const hive = hiveMarkup(sem.page, f.markup, { app: kind === 'app' })
+        markups[i] = hive.markup
         css[i] =
           FLOW_CSS +
           (doc.motion?.policy === 'always' ? '' : FLOW_REDUCED_MOTION_CSS) +
           f.css +
-          linkCss(doc.motion?.policy)
+          (hive.css ? `\n${hive.css}` : '') +
+          linkCss(doc.motion?.policy, doc.design?.states)
       } else if (flow)
         markups[i] = responsiveMarkup(p, doc.width, pageHeight(doc, p), markups[i]!, {
           rtl: language.dir === 'rtl',

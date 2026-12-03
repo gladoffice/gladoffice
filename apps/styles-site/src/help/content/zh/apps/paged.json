@@ -1,0 +1,88 @@
+{
+  "title": "在浏览器中打开DjVu和XPS文件，另存为PDF | GladOffice",
+  "description": "在浏览器中逐页阅读DjVu扫描件和XPS文档，将所有页面保存为PDF，或将当前页面保存为PNG。无需安装程序。",
+  "h1": "阅读DjVu和XPS文档，并另存为PDF",
+  "lead": "打开DjVu书籍或扫描件，或Windows打印生成的XPS文档，连续滚动浏览页面。可将整个文档保存为PDF，或将当前页面保存为PNG。",
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
+  "glance": [
+    {
+      "label": "无法打开",
+      "text": "页面分散在多个文件中的DjVu，以及受保护的XPS"
+    },
+    {
+      "label": "新建文档",
+      "text": "不支持。DjVu与XPS应用用于打开文件，点击其链接后会让你选择文件"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scroll-text",
+      "title": "连续滚动页面",
+      "text": "所有页面纵向排列，连续滚动。页面接近屏幕时才会绘制，远离屏幕的页面则释放内存，因此长篇书籍也能快速浏览。"
+    },
+    {
+      "glyph": "list-ordered",
+      "title": "跳转页面",
+      "text": "提供**上一页**和**下一页**、显示总页数的页码输入框，以及PageUp、PageDown、Home和End键。"
+    },
+    {
+      "glyph": "zoom-in",
+      "title": "缩放和适应宽度",
+      "text": "页面以**适应宽度**打开，随标签页宽度调整。使用按钮或Ctrl/⌘ +和−放大、缩小。"
+    },
+    {
+      "glyph": "book-copy",
+      "title": "DjVu书籍和扫描件",
+      "text": "可打开单页和内嵌多页的DjVu文件，支持彩色及黑白，包括旧式IW44图像文件。"
+    },
+    {
+      "glyph": "file-text",
+      "title": "使用内嵌字体的XPS",
+      "text": "XPS和OpenXPS页面使用文件中存储的字体和图片绘制，不获取文件引用的任何外部内容。"
+    },
+    {
+      "glyph": "file-output",
+      "title": "另存为PDF",
+      "text": "文件 › 另存为 › PDF将每页写为图片：XPS为150 dpi，DjVu使用原分辨率，最高300 dpi。照片保存为JPEG，文字和线稿等双色页面保存为PNG。"
+    },
+    {
+      "glyph": "image",
+      "title": "将页面另存为PNG",
+      "text": "文件 › 另存为 › PNG将当前页面保存为图片。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "限制",
+      "list": [
+        {
+          "text": "不支持缩略图、搜索、文本选择或旋转。"
+        },
+        {
+          "text": "不显示DjVu文件的大纲（目录）。"
+        },
+        {
+          "text": "不解码采用MMR编码的DjVu黑白图层。"
+        },
+        {
+          "text": "XPS中的JPEG XR图片显示为灰色方框。"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "可以选择或搜索保存的PDF中的文本吗？",
+      "a": "不可以。DjVu中的隐藏文本层不会带入页面图片，保存时会给出提示。"
+    },
+    {
+      "q": "为什么提示DjVu的页面保存在其他文件中？",
+      "a": "部分DjVu书籍采用“间接”结构：一个小型索引文件指向每页各自的文件。应用只打开自身包含全部页面的DjVu。如果你拥有完整的文件集，请先使用DjVu工具将其合并为一个文件。"
+    },
+    {
+      "q": "XPS文档中的链接可用吗？",
+      "a": "点击网页链接后会在新标签页中打开。其他类型的链接会被忽略。"
+    }
+  ],
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
+}

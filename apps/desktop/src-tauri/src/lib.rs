@@ -33,10 +33,14 @@ mod atomic_save;
 pub use atomic_save::write_atomically;
 
 mod launch_files;
-pub use launch_files::{openable_files, openable_paths, LaunchQueue};
+pub use launch_files::{openable_files, openable_paths, LaunchQueue, Opened};
 
 mod granted_paths;
 mod package_folders;
+// git folders (docs/spec/git-folder.md): the interface, and gitoxide behind it on the desktop
+mod git_folder;
+#[cfg(desktop)]
+mod git_gix;
 pub use granted_paths::GrantedPaths;
 
 #[cfg(desktop)]
@@ -50,6 +54,8 @@ mod fetch;
 // device font bytes (docs/spec/font-embedding.md, 8. Device font bytes)
 mod fonts;
 mod keychain;
+// the Linux webview's environment and distribution (docs/spec/desktop.md, Linux media)
+pub mod linux_webview;
 mod storage;
 mod usercontent;
 pub mod updates;
@@ -159,12 +165,23 @@ impl Grants {
     }
 }
 
+/// Files are granted one by one, document folders with what they hold.
+fn grant_opened(grants: &Grants, opened: &[Opened]) {
+    for item in opened {
+        if item.folder {
+            grants.grant_folder(&item.path);
+        } else {
+            grants.grant(std::slice::from_ref(&item.path));
+        }
+    }
+}
+
 #[cfg(desktop)]
-fn deliver(app: &AppHandle, files: Vec<String>) {
+fn deliver(app: &AppHandle, files: Vec<Opened>) {
     if files.is_empty() {
         return;
     }
-    app.state::<Grants>().grant(&files);
+    grant_opened(&app.state::<Grants>(), &files);
     // A listening page gets the event; a page still starting drains the queue.
     let ready = app.state::<LaunchFiles>().0.lock().unwrap().deliver(files);
     if let Some(files) = ready {
@@ -176,7 +193,7 @@ fn deliver(app: &AppHandle, files: Vec<String>) {
 }
 
 #[tauri::command]
-fn get_launch_files(state: State<'_, LaunchFiles>) -> Vec<String> {
+fn get_launch_files(state: State<'_, LaunchFiles>) -> Vec<Opened> {
     state.0.lock().unwrap().drain()
 }
 
@@ -571,21 +588,6 @@ pub fn percent_decode(text: &str) -> Result<String, String> {
     String::from_utf8(out).map_err(|error| error.to_string())
 }
 
-/// WebKitGTK serves the app under its custom scheme, which it never makes cross-origin
-/// isolated, whatever COOP and COEP say; the office converter's threads need
-/// SharedArrayBuffer, so the webview gets it through JavaScriptCore's option, read from the
-/// environment by the web process the app starts (docs/spec/desktop.md, What the app
-/// carries). Windows' WebView2 isolates the page through the headers.
-pub const LINUX_WEBVIEW_ENV: (&str, &str) = ("JSC_useSharedArrayBuffer", "1");
-
-#[cfg(target_os = "linux")]
-fn enable_shared_memory() {
-    let (name, value) = LINUX_WEBVIEW_ENV;
-    if std::env::var_os(name).is_none() {
-        std::env::set_var(name, value);
-    }
-}
-
 /// What the window-state plugin saves and restores: everything but the decorations. The tab
 /// row is the title bar on Windows and Linux, so a state saved by an earlier build must not
 /// bring the native one back (docs/spec/desktop.md, Window frame).
@@ -598,7 +600,7 @@ pub fn window_state_flags() -> tauri_plugin_window_state::StateFlags {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "linux")]
-    enable_shared_memory();
+    linux_webview::set_webview_env();
     let builder = tauri::Builder::default()
         .manage(LaunchFiles::default())
         .manage(Grants::default())
@@ -651,6 +653,16 @@ pub fn run() {
             package_folders::list_dir,
             package_folders::make_dir,
             package_folders::remove_path,
+            git_folder::git_folders,
+            git_folder::git_folder_enable,
+            git_folder::git_folder_disable,
+            git_folder::git_folder_of,
+            git_folder::git_changes,
+            git_folder::git_commit,
+            git_folder::git_log,
+            git_folder::git_read,
+            git_folder::git_compare,
+            git_folder::git_set_note,
             read_file,
             write_file,
             pick_save_document,
@@ -677,7 +689,8 @@ pub fn run() {
             agents::agent_stop,
             agents::agent_settings_get,
             agents::agent_settings_set,
-            fonts::font_file
+            fonts::font_file,
+            linux_webview::linux_distro
         ])
         .setup(|app| {
             // the app's own settings (local agents, granted paths) are never a document
@@ -685,9 +698,16 @@ pub fn run() {
             app.state::<Grants>().protect(own.into_iter().flatten().collect());
             let file = app.path().app_data_dir().ok().map(|dir| dir.join("granted-paths.json"));
             app.state::<Grants>().load(file);
+            // the folders with history (docs/spec/git-folder.md, Turning it on)
+            let list = app.path().app_config_dir().ok().map(|dir| dir.join("git-folders.json"));
+            #[cfg(desktop)]
+            let store: Box<dyn git_folder::GitStore> = Box::new(git_gix::Gix);
+            #[cfg(mobile)]
+            let store: Box<dyn git_folder::GitStore> = Box::new(git_folder::Unavailable);
+            app.manage(git_folder::GitFolders::new(list, store));
             let cwd = std::env::current_dir().unwrap_or_default();
             let files = openable_paths(std::env::args(), &cwd);
-            app.state::<Grants>().grant(&files);
+            grant_opened(&app.state::<Grants>(), &files);
             app.state::<LaunchFiles>().0.lock().unwrap().deliver(files);
             // updates (docs/spec/desktop.md, Updates): a waiting Windows installer runs
             // first; then a check at start when a day has passed, and daily
@@ -934,15 +954,6 @@ mod tests {
         }
         let source = include_str!("lib.rs");
         assert!(source.contains(".with_state_flags(window_state_flags())"));
-    }
-
-    #[test]
-    fn the_linux_webview_gets_shared_memory_for_the_converter() {
-        assert_eq!(LINUX_WEBVIEW_ENV, ("JSC_useSharedArrayBuffer", "1"));
-        let source = include_str!("lib.rs");
-        let run = source.split("pub fn run() {").nth(1).unwrap();
-        // before Tauri starts the web process, which inherits the environment
-        assert!(run.find("enable_shared_memory();").unwrap() < run.find("tauri::Builder").unwrap());
     }
 
     #[test]

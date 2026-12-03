@@ -15,6 +15,8 @@ const opNames = {
   add_table_column: 'addTableColumn',
   add_table_row: 'addTableRow',
   apply_cell_style: 'applyCellStyle',
+  autofit_col_width: 'autofitColWidth',
+  autofit_row_height: 'autofitRowHeight',
   calculate: 'calculate',
   clear_cell: 'clearCell',
   clear_conditional_formats: 'clearConditionalFormats',

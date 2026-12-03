@@ -333,7 +333,6 @@ export const nl = {
     'Wat zijn betere synoniemen of vergelijkbare uitdrukkingen voor "{text}"? Noem er 3-5 met een korte toelichting op de verschillen; wijzig het document niet.',
   appTranslateSelectionPrompt:
     'Vertaal de geselecteerde tekst naar het {lang}, vervang het origineel door de vertaling en behoud de opmaak: "{text}"',
-  appAiBadgeTip: 'Gebruikt AI',
   appTranslate: 'Vertalen',
   appTranslateTo: 'Vertalen naar {lang}',
   appLangEnglish: 'Engels',

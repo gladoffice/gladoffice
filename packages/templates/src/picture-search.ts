@@ -5,13 +5,17 @@
 // server on the checkout's files.
 import type { PictureChoice, PictureHit } from '@gladoffice/artboard/model'
 import type { Slot } from '@gladoffice/artboard/search/expand'
-import { foldDiacritics } from '@gladoffice/artboard/search/lexicon-shards.mjs'
+import { foldDiacritics, lexiconBucket } from '@gladoffice/artboard/search/lexicon-shards.mjs'
 import {
   INDEX_FLAGS,
+  ofPictureType,
+  type PictureForm,
   type ColourName,
   type IndexHead,
   type IndexNames,
   type IndexRow,
+  type KeywordShard,
+  type PictureMedium,
 } from '../scripts/picture-records.mjs'
 import { STYLE_PICTURE_NAME_RE } from '../scripts/picture-library.mjs'
 import type { PictureEntry } from './picture-rank'
@@ -38,7 +42,7 @@ export interface LibraryEntry extends PictureEntry {
   colours: ColourName[]
   /**
    * its keywords (the lexicon concepts of its sentence, a typical picture's tags) as
-   * positions in `keywords.json`, which only a search reads (`pictureTerms`)
+   * positions in the keyword list, whose token shards only a search reads (`pictureTerms`)
    */
   keywordIds: number[]
   /** the Suggested lists and restyles may offer it (not `library: false`) */
@@ -49,11 +53,18 @@ export interface LibraryEntry extends PictureEntry {
   day: number
   /** a typical picture (`origin: "typical"`) */
   typical: boolean
+  /** how it is rendered (IMAGES.md §12), absent when unknown */
+  medium?: PictureMedium
+  /** what it is, from the manifest's kind (a graphic has none) */
+  form?: PictureForm
 }
+
+const FORMS: readonly PictureForm[] = ['photo', 'illustration', 'texture']
 
 /** A row of an index shard as the entry it stands for (IMAGES.md §12, Browser index). */
 export function decode(row: IndexRow, index: IndexHead): LibraryEntry {
-  const [name, styles, aspect, side, flags, subject, kind, colours, keywords, uses, day] = row
+  const [name, styles, aspect, side, flags, subject, kind, colours, keywords, uses, day, medium] =
+    row
   const entry: LibraryEntry = {
     name,
     styles: styles.map((i) => index.styles[i]!),
@@ -71,6 +82,10 @@ export function decode(row: IndexRow, index: IndexHead): LibraryEntry {
     typical: !!(flags & INDEX_FLAGS.typical),
   }
   if (subject >= 0) entry.subject = index.subjects[subject]
+  const form = FORMS.find((f) => flags & INDEX_FLAGS[f])
+  if (form) entry.form = form
+  const made = medium !== undefined && medium >= 0 ? index.mediums?.[medium] : undefined
+  if (made) entry.medium = made
   return entry
 }
 
@@ -127,6 +142,8 @@ export type DescribedEntry = PictureEntry & {
   /** its keywords, or their positions in `keywords` of `pictureTerms` */
   keywords?: readonly string[]
   keywordIds?: readonly number[]
+  medium?: PictureMedium
+  form?: PictureForm
 }
 
 /** What one picture is searched by (IMAGES.md §12, Searching). */
@@ -145,12 +162,13 @@ export interface PictureTerms {
 /**
  * The terms of each picture, built once per picture: the subject and style ids, with the
  * names of `names` (`names.<lang>.json` files of the index) where given; an entry's
- * `keywordIds` are read in `keywords` (the index's `keywords.json`).
+ * `keywordIds` stand for the tokens `tokens` lists for them (`keywordTokens`: those of the
+ * keyword shards a search read).
  */
 export function pictureTerms(
   index?: Pick<IndexHead, 'subjects' | 'styles'>,
   names: readonly IndexNames[] = [],
-  keywords: readonly string[] = [],
+  tokens: ReadonlyMap<number, readonly string[]> = new Map(),
 ): (entry: DescribedEntry) => PictureTerms {
   const text = (list: string[]) => list.filter(Boolean).map(lower).join(' | ')
   const named = (ids: readonly string[], of: (names: IndexNames, i: number) => string[]) =>
@@ -181,10 +199,9 @@ export function pictureTerms(
         styles: new Set(styles.flatMap((s) => [...s.words])),
         styleText: styles.map((s) => s.text).join(' | '),
         keywords: new Set(
-          (entry.keywords ?? entry.keywordIds?.map((i) => keywords[i]!) ?? []).flatMap((k) => [
-            k,
-            ...k.split(' '),
-          ]),
+          entry.keywords
+            ? entry.keywords.flatMap((k) => [lower(k), ...lower(k).split(' ')])
+            : (entry.keywordIds ?? []).flatMap((i) => tokens.get(i) ?? []),
         ),
       }
       cache.set(entry.name, found)
@@ -195,6 +212,35 @@ export function pictureTerms(
 
 /** A query position: the typed text and the English concepts it stands for (`Slot`, expand.ts). */
 export type QueryPosition = Pick<Slot, 'concepts'>
+
+/**
+ * The keyword tokens a search looks up (IMAGES.md §12, Browser index): the folded concepts of
+ * its positions and their singulars, each once.
+ */
+export function queryTokens(positions: readonly QueryPosition[]): string[] {
+  const terms = positions.flatMap((p) => p.concepts.map(lower))
+  return [...new Set(terms.flatMap((term) => [term, single(term)]))]
+}
+
+/** The keyword shards (`keywords-<n>.json`) that hold `tokens`, of `count`. */
+export const tokenShards = (tokens: readonly string[], count: number): number[] =>
+  count ? [...new Set(tokens.map((token) => lexiconBucket(token, count)))] : []
+
+/** Keyword position → the tokens that stand for it, in the shards read. */
+export function keywordTokens(shards: Iterable<KeywordShard>): Map<number, string[]> {
+  const out = new Map<number, string[]>()
+  for (const shard of shards)
+    for (const [token, at] of Object.entries(shard)) {
+      let id = 0
+      for (const step of typeof at === 'number' ? [at] : at) {
+        id += step
+        const list = out.get(id)
+        if (list) list.push(token)
+        else out.set(id, [token])
+      }
+    }
+  return out
+}
 
 /** a query's words as positions of their own, for a search without the lexicon */
 const plainPositions = (query: string): QueryPosition[] =>
@@ -266,7 +312,8 @@ export function ofKinds(entry: DescribedEntry, kinds?: readonly PictureKind[]): 
  * Pictures matching `query`, best first (`picture_search`, the CLI's `design pictures`):
  * those any position matches, more positions and a higher score first; a slot's shape breaks
  * ties. `positions` are the query's lexicon positions (its plain words without them), `terms`
- * what each picture is searched by (its ids without it).
+ * what each picture is searched by (its ids without it); `type`, a choice of the Type filter,
+ * keeps only the pictures of that type (IMAGES.md §12), of any kind unless `kinds` are given.
  */
 export function searchPictures(
   entries: Iterable<DescribedEntry>,
@@ -276,6 +323,7 @@ export function searchPictures(
     slot?: { width: number; height: number }
     exclude?: string[]
     kinds?: readonly PictureKind[]
+    type?: string
     positions?: readonly QueryPosition[]
     terms?: (entry: DescribedEntry) => PictureTerms
   },
@@ -286,7 +334,14 @@ export function searchPictures(
   const positions = options.positions ?? plainPositions(query)
   const terms = options.terms ?? pictureTerms()
   return [...entries]
-    .filter((e) => !exclude.has(e.name) && ofKinds(e, options.kinds))
+    .filter(
+      (e) =>
+        !exclude.has(e.name) &&
+        (options.type
+          ? ofPictureType(options.type, e.form, e.medium) &&
+            (!options.kinds || ofKinds(e, options.kinds))
+          : ofKinds(e, options.kinds)),
+    )
     .map((entry) => ({ entry, ...matchPicture(entry, terms(entry), positions, query) }))
     .filter((hit) => hit.score > 0)
     .sort(

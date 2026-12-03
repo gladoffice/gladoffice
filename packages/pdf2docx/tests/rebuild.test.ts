@@ -632,7 +632,8 @@ describe('rebuildDocx: sections, spacing, floats (P3)', () => {
     })
     const parsed = await parseDocx(await rebuildDocx([p]))
     const tocPara = parsed.internal.documentXml.match(
-      /<w:p><w:pPr><w:pStyle w:val="TOC1"\/>.*?<\/w:p>/,
+      // every saved paragraph carries a w14:paraId
+      /<w:p(?: [^>]*)?><w:pPr><w:pStyle w:val="TOC1"\/>.*?<\/w:p>/,
     )![0]
     const pos = Number(tocPara.match(/w:leader="dot" w:pos="(\d+)"/)![1])
     // clamped inside the ~half-content-width column, not the full 9360-twip width

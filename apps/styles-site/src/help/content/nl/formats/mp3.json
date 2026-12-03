@@ -1,0 +1,117 @@
+{
+  "title": "MP3-bestand: wat het is en hoe je het opent of omzet | GladOffice",
+  "description": "MP3 is het breedst afspeelbare audioformaat met verlies. Lees wat erin zit, bewerk MP3 gratis in je browser en zet om naar WAV, FLAC, M4A of Ogg Opus.",
+  "h1": "MP3",
+  "name": "MPEG-1 Audio Layer III",
+  "lead": "MP3 is gecomprimeerde audio die op bijna elk apparaat afspeelt. Het bespaart ruimte door geluid weg te laten dat mensen het minst horen, dus sommige details gaan voorgoed verloren.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.mp3`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`audio/mpeg`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "Moving Image Experts Group (MPEG), met Fraunhofer IIS"
+    },
+    {
+      "label": "Standaard",
+      "value": "ISO/IEC 11172-3 en ISO/IEC 13818-3"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Audio gecomprimeerd met verlies, een stroom korte frames"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een MP3-bestand is",
+      "paragraphs": [
+        "Een MP3 bevat geluid dat is gecomprimeerd met een model van het menselijk gehoor. Zachte geluiden naast harde en zeer hoge frequenties worden met minder detail opgeslagen of weggelaten. Op 128 tot 192 kbit/s is een MP3 ongeveer een zevende tot een elfde van hetzelfde geluid als cd-audio, waarvoor 1,411 kbit/s nodig is.",
+        "Het verlies is blijvend. Een MP3 omzetten naar WAV of FLAC brengt de ontbrekende details niet terug en elke nieuwe MP3-codering verliest iets meer."
+      ]
+    },
+    {
+      "h2": "Wat erin zit",
+      "list": [
+        {
+          "text": "Een reeks frames, elk met een kleine header die de bitsnelheid, samplefrequentie en kanaalmodus aangeeft."
+        },
+        {
+          "text": "Vaak een ID3-tag met titel, artiest, album en hoesafbeelding aan het begin van het bestand (ID3v2) of het einde (ID3v1)."
+        },
+        {
+          "text": "Soms een informatieframe aan het begin met de duur en encodervertraging, zodat spelers zonder onderbreking kunnen afspelen."
+        }
+      ]
+    },
+    {
+      "h2": "Wat GladOffice als MP3 schrijft",
+      "paragraphs": [
+        "De Audio-app schrijft stereo-MP3 op 32, 44,1 of 48 kHz met een constante bitsnelheid die je kiest bij Opslaan als: 96 tot 320 kbit/s, met 192 als beginwaarde. Audio met een andere samplefrequentie wordt eerst naar 48 kHz omgezet. Een monobestand wordt met hetzelfde geluid in beide kanalen opgeslagen.",
+        "Het eerste frame registreert de encodervertraging en opvulling aan het einde, zodat spelers die dit lezen het bestand tot de exacte lengte bijsnijden. De app schrijft geen ID3-tag."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Opent de MP3 als golfvorm om te knippen, op te schonen en te mixen en slaat op als MP3, WAV, FLAC, M4A of Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Compressie", "Speelt af op", "Geschikt voor"],
+    "rows": [
+      {
+        "label": "MP3",
+        "cells": [
+          "Met verlies",
+          "Bijna elke speler en elk apparaat",
+          "Muziek en spraak delen die overal moeten afspelen"
+        ]
+      },
+      {
+        "label": "M4A (AAC)",
+        "cells": [
+          "Met verlies",
+          "Apple-apparaten, telefoons en de meeste browsers",
+          "Kleinere bestanden dan MP3 op dezelfde kwaliteit"
+        ]
+      },
+      {
+        "label": "Ogg Opus",
+        "cells": [
+          "Met verlies",
+          "Browsers en Android; minder auto- en huiskamerspelers",
+          "Spraak en muziek op het web bij lage bitsnelheden"
+        ]
+      },
+      {
+        "label": "FLAC",
+        "cells": [
+          "Verliesvrij",
+          "De meeste muziekspelers; niet elke auto of elk ouder apparaat",
+          "Een perfecte kopie bewaren op ongeveer de helft van WAV"
+        ]
+      },
+      {
+        "label": "WAV",
+        "cells": ["Geen", "Elk audioprogramma", "Bewerken en opnemen"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Verlaagt het bewerken van een MP3 de kwaliteit?",
+      "a": "Een bewerkte MP3 opslaan codeert die opnieuw, waardoor iets meer detail verloren gaat. Bewaar een WAV- of FLAC-kopie als je een bestand vaak gaat bewerken en maak de MP3 als laatste. Opslaan zonder wijzigingen schrijft het oorspronkelijke bestand ongewijzigd terug."
+    },
+    {
+      "q": "Rust er nog een patent op MP3?",
+      "a": "Nee. Het licentieprogramma voor de MP3-patenten eindigde in 2017 en iedereen mag een MP3-encoder of -decoder schrijven."
+    }
+  ],
+  "related": ["formats/wav", "formats/m4a", "formats/flac"]
+}

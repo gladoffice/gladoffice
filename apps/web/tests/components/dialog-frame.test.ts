@@ -13,6 +13,7 @@ import {
   askConfirm,
   askGesture,
   askSaveFormat,
+  askText,
   dialogs,
 } from '../../src/lib/dialogs.svelte'
 
@@ -112,12 +113,8 @@ it('shell: the save dialog names the file, Save file runs the save and closing i
   expect(dialogs.saveReady).toBeUndefined()
 })
 
-it('shell: AI settings, Install, App updates and the palette use the shared dialog frame', () => {
-  for (const file of [
-    'components/AiDialog.svelte',
-    'components/InstallDialog.svelte',
-    'components/AppUpdatesDialog.svelte',
-  ]) {
+it('shell: Install, App updates and the palette use the shared dialog frame', () => {
+  for (const file of ['components/InstallDialog.svelte', 'components/AppUpdatesDialog.svelte']) {
     const source = src(file)
     expect(source, file).toMatch(/<dialog[^>]*class="[^"]*\bgladoffice-dialog\b/)
     expect(source, file).toMatch(/class="gladoffice-dialog-header"/)
@@ -132,6 +129,35 @@ it('shell: AI settings, Install, App updates and the palette use the shared dial
     'components/TemplateShelf.svelte',
   ])
     expect(src(file), file).toMatch(/<dialog[^>]*class="[^"]*\bgladoffice-dialog\b/)
+})
+
+it("Enter in a note's field saves the note; the header's close and Cancel cancel it", async () => {
+  // docs/spec/git-folder.md, Save with note: Enter must not submit the header's close
+  const close = HTMLDialogElement.prototype.close
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement, value?: string) {
+    if (value !== undefined) this.returnValue = value
+    this.open = false
+    this.dispatchEvent(new Event('close'))
+  }
+  try {
+    const target = document.body.appendChild(document.createElement('div'))
+    component = mount(Dialogs, { target })
+    const typed = askText({ title: 'Save with note', label: 'Note', confirm: 'Save' })
+    flushSync()
+    const input = target.querySelector<HTMLInputElement>('#confirm-dialog input')!
+    input.value = 'Sent to Anna'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await expect(typed).resolves.toBe('Sent to Anna')
+    // Cancel (the dialog closed without a value) gives nothing
+    const cancelled = askText({ title: 'Save with note', label: 'Note', confirm: 'Save' })
+    flushSync()
+    target.querySelector<HTMLDialogElement>('#confirm-dialog')!.close('cancel')
+    await expect(cancelled).resolves.toBeUndefined()
+  } finally {
+    HTMLDialogElement.prototype.close = close
+  }
 })
 
 it('shell: the shell dialog CSS carries no rule that fights the frame', () => {
@@ -149,5 +175,4 @@ it('shell: the shell dialog CSS carries no rule that fights the frame', () => {
   expect(panels).not.toMatch(/(^|\s)\.dialog-actions\b/m)
   expect(panels).not.toContain('.ai-dialog-heading')
   expect(panels).not.toMatch(/\.install-dialog h2 \{/)
-  expect(rules(panels, '.ai-dialog')).not.toMatch(/padding:/)
 })

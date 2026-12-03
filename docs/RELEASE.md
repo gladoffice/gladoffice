@@ -35,7 +35,7 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    `gh workflow run full.yml --ref main`. Full for a formal release (Alpha, Beta, 1.0.0,
    every minor or major), about 5-8 h; `release-lite.yml` for a patch or a tester build,
    about 2-3 h. Both are estimates until the first real runs. After site-only edits
-   (Knowledge text, style pages) trigger `release-sites.yml` instead, about 30-60 min. A
+   (Help text, style pages) trigger `release-sites.yml` instead, about 30-60 min. A
    failed run opens the issue "Release suite (<level>) failing"; fix, push and trigger again.
 4. **The green run is the record.** After it, a change that touches no product file keeps
    it valid (below); anything else needs a new run of the suite.
@@ -52,7 +52,7 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    for you: open it, check that the tag and commit are the release you meant, and press
    Review deployments › Approve (the Environment `production`, set up once in
    [deploy-cloudflare.md](deploy-cloudflare.md), step 4). The job then verifies the
-   attestation and every file, uploads the nine asset sites and the three Workers in the
+   attestation and every file, uploads the nine asset sites and the four Workers in the
    order of that file's steps 6 and 8, and checks the live sites against the manifest; a red
    job means the release is not (fully) online: read the log, fix, and run the failed job
    again (a deploy of the same files is harmless to repeat; approve it again). To deploy by
@@ -138,7 +138,7 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
       `dist-img` → `dist-img1` → `dist-img2` → `dist-tmpl` → `dist-styles-thumb` →
       `dist-styles-preview` → `dist-usercontent` to the Pages project
       `gladoffice-<subdomain>` with `--branch main` (the production deployment), then
-      `wrangler deploy` the style site's, the Knowledge site's and the app's Worker, the
+      `wrangler deploy` the style site's, the Help site's, the docs' and the app's Worker, the
       order of `bun run deploy` ([deploy-cloudflare.md](deploy-cloudflare.md), steps 6 and 8);
    6. check all ten live hosts against the manifest, up to three times 30 s apart (a site can
       need a moment to serve the new files everywhere); the job fails loudly with the files
@@ -149,7 +149,7 @@ the artifact but attests and deploys nothing; `skip-release-suite` is the owner'
 skip, as for `desktop-release.yml`.
 
 **The manifest.** `gladoffice-web-manifest.txt` has one line for every file of every deployed
-folder (`dist`, `dist-styles`, `dist-knowledge`, the asset sites and `dist-usercontent`,
+folder (`dist`, `dist-styles`, `dist-help`, `dist-docs`, the asset sites and `dist-usercontent`,
 [deploy-cloudflare.md](deploy-cloudflare.md) step 5, `_headers`, `_redirects` and dotfiles
 included): the file's SHA-256 in lower-case hex, two spaces, and its path from the repository
 root (`dist/index.html`, `dist-tmpl/templates/…`), with `/` separators. The lines are sorted by
@@ -257,8 +257,8 @@ tests it. A changed file is a **product file**, which needs a new suite run, whe
 
 Everything else never invalidates a record: `docs/`, `TODO.md`, `README.md`, `AGENTS.md`,
 other Markdown, `.status/` and notes. A product file in the sites' own paths
-(`apps/styles-site/`, `e2e/styles-site/`, `wrangler.styles.toml`,
-`wrangler.knowledge.toml`) is a **site file**: when every product change since the full or
+(`apps/styles-site/`, `e2e/styles-site/`, `wrangler.styles.toml`, `wrangler.help.toml`,
+`wrangler.docs.toml`) is a **site file**: when every product change since the full or
 lite record is one, a green Release suite (sites) on a later commit covers it. Any other
 product change needs full or lite again.
 

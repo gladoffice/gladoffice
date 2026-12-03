@@ -35,7 +35,10 @@ import { addRamp } from '../utils/ramp'
 import { parseColor } from '../utils/color'
 import { PAGE_ROLES_BY_KIND } from '../roles'
 import { pictureSummary, summarize, type ElementSummary } from './element-summary'
+import { bulkCreateGroup } from './bulk-create'
 import * as interactive from './interactive-ops'
+import { FORM_OP_SCHEMAS, applyFormOp } from './form-ops'
+import { LAYOUT_GUIDE, LAYOUT_OP_SCHEMAS, applyLayoutOp } from './layout-ops'
 import {
   designElementFields,
   issueMessage,
@@ -64,7 +67,9 @@ import {
 import { ANIMATION_NOTES, KEYFRAMES_TOPIC, SLIDE_OP_SCHEMAS, applySlideOp } from './slide-ops'
 import { designOpExtras } from './design-examples'
 import { MODEL3D_OP_SCHEMAS, applyModel3dOp } from './model3d-ops'
+import { MASTER_OP_SCHEMAS, applyMasterOp } from './master-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
+import * as more from './more-ops'
 import {
   createEmbed,
   embedSize,
@@ -124,7 +129,11 @@ export interface PageSummary {
   /** the play order: step n of reorderAnimation is entry n (id and index of its effect) */
   animationSteps?: { id: string; index: number; effect: string; on: 'click' | 'auto' }[]
   fields: string[]
+  /** a website's or app's page laid out by auto layout, and its tablet and phone overrides */
+  autoLayout?: Page['autoLayout']
+  responsive?: Page['responsive']
   elements: ElementSummary[]
+  comments?: Record<string, unknown>[]
 }
 
 interface DesignSummary {
@@ -170,7 +179,10 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
       ...(p.advanceAfter !== undefined ? { advanceAfter: p.advanceAfter } : {}),
       ...animationSteps(p),
       fields: pf,
+      ...(p.autoLayout ? { autoLayout: p.autoLayout } : {}),
+      ...(p.responsive ? { responsive: p.responsive } : {}),
       elements: p.elements.map(summarize),
+      ...more.commentsOf(p),
     }
   })
   const sections = sectionRanges(doc)
@@ -365,7 +377,11 @@ const OP_SCHEMAS = {
   ...MODEL3D_OP_SCHEMAS,
   ...TABLE_OP_SCHEMAS,
   ...interactive.INTERACTIVE_OP_SCHEMAS,
+  ...FORM_OP_SCHEMAS,
+  ...LAYOUT_OP_SCHEMAS,
   ...SLIDE_OP_SCHEMAS,
+  ...more.MORE_OP_SCHEMAS,
+  ...MASTER_OP_SCHEMAS,
 } as const
 
 type DesignOpName = keyof typeof OP_SCHEMAS
@@ -384,6 +400,8 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
       'addNumberInput',
       'addResult',
       'setInteractive',
+      'addFormControl',
+      'setFormControl',
       'updateElement',
       'removeElement',
       'setText',
@@ -407,6 +425,11 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
     ],
   },
   {
+    name: 'layout',
+    summary: 'auto layout and breakpoints (websites, apps)',
+    ops: ['setAutoLayout', 'setSizing', 'setConstraints', 'setBreakpoint', 'makePageResponsive'],
+  },
+  {
     name: 'format',
     summary: 'effects, picture fill, links and shades',
     ops: ['setEffects', 'setGrain', 'setImageFill', 'setLink', 'makeRamp'],
@@ -422,6 +445,7 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
       'setTableStyle',
       'addChart',
       'setChartData',
+      ...more.MORE_TABLE_OPS,
     ],
   },
   {
@@ -461,6 +485,12 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
     ],
   },
   { name: 'content', summary: 'template placeholders', ops: ['fillFields'] },
+  ...more.MORE_GROUPS,
+  {
+    name: 'masters',
+    summary: 'slide master and layouts',
+    ops: ['editMasters', 'addLayout', 'renameLayout', 'removeLayout'],
+  },
 ]
 
 /**
@@ -490,7 +520,7 @@ export interface DesignOpGroup {
   prompt?: string
 }
 
-const loaded: DesignOpGroup[] = []
+const loaded: DesignOpGroup[] = [bulkCreateGroup]
 
 /** Adds an op group to the catalog (once; later calls with the same name do nothing). */
 export function registerDesignOpGroup(group: DesignOpGroup): void {
@@ -562,9 +592,12 @@ export function designGuideTopics(): GuideTopic[] {
   const own = {
     elements: designElementFields(),
     animation: ANIMATION_NOTES,
+    layout: LAYOUT_GUIDE,
     pages: (['deck', 'site', 'app'] as const).map(
       (kind) => `${kind} page roles: ${PAGE_ROLES_BY_KIND[kind].join(', ')}.`,
     ),
+    tables: more.TABLE_SIZE_NOTES,
+    ...more.MORE_NOTES,
     ...notes,
   }
   const topics = [...opGroupTopics(designOpCatalogBody(), own), KEYFRAMES_TOPIC]
@@ -617,6 +650,21 @@ function parseOp(raw: unknown, index: number): Op {
   return parsed.data as Op
 }
 
+/**
+ * A video's sound goes on its audio lanes, as Insert › Audio puts it there
+ * (agent-editors.md, The user's files): a `data:audio/…` src that makes an audio element
+ * in a video is refused, naming addAudioClip.
+ */
+function keepSoundOnLanes(doc: ArtboardDocument, el: CanvasElement): void {
+  if (doc.kind !== 'video') return
+  const sound = (e: CanvasElement): boolean =>
+    (e.type === 'media' && e.kind === 'audio') || (e.type === 'group' && e.children.some(sound))
+  if (sound(el))
+    throw new OpError(
+      'in a video, sound goes on a lane: use addAudioClip (in the app, file "attachment:<index>"), not an element src',
+    )
+}
+
 function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRecord {
   const group = loaded.find((g) => op.op in g.schemas)
   if (group) {
@@ -637,6 +685,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
         return raw
       })
       if (typeof el === 'string') throw new OpError(`element: ${el}`)
+      keepSoundOnLanes(doc, el)
       const at =
         op.index === undefined ? page.elements.length : Math.min(op.index, page.elements.length)
       page.elements.splice(at, 0, el)
@@ -670,6 +719,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
     case 'updateElement': {
       const { el } = element(doc, op.id, editsOnlyUnknownBox(op.set))
       updateElementFields(el, op.set)
+      keepSoundOnLanes(doc, el)
       return { op: op.op, id: el.id }
     }
     case 'removeElement': {
@@ -822,8 +872,17 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       if (op.op in ARRANGE_OP_SCHEMAS) return applyArrangeOp(doc, op as never) as DesignOpRecord
       if (op.op in MODEL3D_OP_SCHEMAS) return applyModel3dOp(doc, op as never) as DesignOpRecord
       if (op.op in TABLE_OP_SCHEMAS) return applyTableOp(doc, op as never) as DesignOpRecord
+      if (op.op in more.MORE_OP_SCHEMAS)
+        return more.applyMoreOp(doc, op as never, context) as DesignOpRecord
+      if (op.op in MASTER_OP_SCHEMAS)
+        return applyMasterOp(doc, op as never, {
+          catalog: designOpCatalogBody,
+          run: (view, ops) => applyDesignOpsInPlace(view, ops, context),
+        }) as DesignOpRecord
       if (op.op in interactive.INTERACTIVE_OP_SCHEMAS)
         return interactive.applyInteractiveOp(doc, op as never, newElementOf) as DesignOpRecord
+      if (op.op in FORM_OP_SCHEMAS) return applyFormOp(doc, op as never) as DesignOpRecord
+      if (op.op in LAYOUT_OP_SCHEMAS) return applyLayoutOp(doc, op as never) as DesignOpRecord
       return applySlideOp(doc, op as never, context) as DesignOpRecord
   }
 }
@@ -839,7 +898,13 @@ function targetsOf(doc: ArtboardDocument, op: Op): [string, ReturnType<typeof lo
 }
 
 /** ops whose `id` names something else than an existing element (a new embed, a section) */
-const ID_NOT_ELEMENT = new Set(['addEmbed', 'renameSection', 'removeSection', 'moveSection'])
+const ID_NOT_ELEMENT = new Set([
+  'addEmbed',
+  'addFormControl',
+  'renameSection',
+  'removeSection',
+  'moveSection',
+])
 
 /** An op naming elements by `id`/`ids` and given a `page`: each must be on that page */
 function checkGivenPage(doc: ArtboardDocument, raw: unknown, op: Op) {
@@ -864,6 +929,8 @@ export function applyDesignOpsInPlace(
     const raw = rawOps[index]
     const name = String((raw as { op?: unknown } | null)?.op ?? '?')
     try {
+      if (name === 'bulkCreate' && rawOps.length !== 1)
+        throw new OpError('Send bulkCreate alone in its own batch.')
       const op = parseOp(raw, index)
       checkGivenPage(doc, raw, op)
       // the look an op sets on an element is the user's own, as if set by hand (utils/custom.ts)

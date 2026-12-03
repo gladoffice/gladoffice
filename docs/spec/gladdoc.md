@@ -55,7 +55,107 @@ The `.gladdoc` container follows the conventions decided for `.glad` (2026-11-24
 - **ZIP and an identical unpacked folder form.** The folder holds exactly the entries of the
   ZIP, `mimetype` included. Reading either gives the same entries; writing a folder writes only
   changed files and removes entries the new document no longer has (never dot-files such as
-  `.git`).
+  `.git`). A folder is read within its ZIP form's limits (count, a file's size, the total,
+  checked on disk before any file is read, and again on the bytes read), and a write never
+  goes through a link inside the folder (CLI: acceptance `never writes through a folder of the
+package that is a link out of it`, `reads a folder only within the ZIP form limits`,
+  `counts files against the limits it is given, not a fixed ceiling`). The CLI reads each
+  file through one descriptor that follows no link at its name and checks, once the file is
+  open and again before each write or removal, that its folder is still inside the package
+  (acceptances `a folder swapped for a link after the walk is never read through`, `a folder
+swapped for a link after the checks is never written through`). A folder it creates is
+  checked for links before it is made and again after (`a folder made a link after the read
+never gets folders made through it`). Only a regular file is opened, without waiting (a
+  FIFO put in a file's place is refused, `a file swapped for a FIFO is refused without
+waiting for a writer`; the package sniffer too, `a package file swapped for a FIFO is
+sniffed without waiting for a writer`; the Office sniffer reads all it needs through the one
+  handle it opened, `an Office file swapped for a FIFO after its first bytes is read on, never
+opened again`; `design unpack` probes its destination's `mimetype` the same way, `unpack
+probes a destination whose mimetype is a FIFO without waiting for a writer`), and a file whose size changes while it is read is
+  refused, never cut (`a file that grows while it is read is refused, never cut`). Folders
+  count toward the parts limit as files do (`folders count toward the parts limit`).
+- **The CLI's folder write** (retro review rounds 3 and 4, 2026-12-03) plans, then writes:
+  - **Root.** The folder's real path is resolved once at the start and checked against
+    `GLADOFFICE_ALLOWED_ROOTS`; the folder is made at that path, never the one given, and its
+    real path read again must be the same (`a package folder whose parent becomes a link
+before the folder is made is not written`). Every read, write and removal goes under it;
+    before each the real path of its folder must still be inside it, else the save stops (`a
+package root swapped for a link after the start is never written through`); what is left is
+    under Known limits below.
+  - **Ownership.** GladOffice owns only what the folder's previous manifest of the incoming
+    kind makes its own, read by that codec's real reader. Each codec's rule takes the package's
+    entries and gives the set of paths its manifest makes its own, or null when its reader
+    rejects the manifest: `gladdocListedEntries` (a
+    `.gladdoc`'s `mimetype`, `document.json`, `rels.txt`, only what the decoder reads of each
+    part: a text or xml part's file, an xml part's entities, a set part's folder, never a
+    set part's `file` (`owns only what the decoder reads of a part: a set part its folder, never
+a file field`), the raw
+    fragments its blocks name and the media its text names), `gladsheetListedEntries` (what
+    the workbook reader reads: `mimetype`, `workbook.json`, `names.txt`, `media.txt` and its
+    media, each sheet and the cache of a sheet that is there, the styles and the layout
+    marks) and, for `.glad`, the entries its reader reads (the pages it lists, the media its
+    document names). The verbatim parts under `parts/` (both codecs) and a `.gladsheet`'s
+    styles are owned as the reader reads them: no manifest lists them, and the encoder writes
+    them back (a previous save's styles carry over). A `.gladdoc` save never owns
+    `workbook.json`, nor a `.gladsheet` save `document.json`. Without a manifest its reader
+    reads (a `workbook.json` of `{}`, another package's mimetype) nothing is owned and nothing
+    is removed (`without a previous manifest nothing is removed`, `a workbook.json its reader
+refuses owns nothing: the save is refused, nothing removed`). Every entry the encoder writes
+    is owned by its manifest (`owns every entry the encoder writes`, both codecs, every repo
+    sample). A file the manifest does not make its own is never removed (`a file the previous
+manifest does not list is never removed`, `a .gladdoc save removes only what its manifest
+references, never another manifest`, `a .gladsheet save never removes a cache of a sheet
+that is not there, nor document.json`, `unpack keeps a file the previous design does not list
+(notes.txt beside a .glad)`), and one at an incoming path is refused with "save under
+    another name", even with the same bytes (`a file the previous manifest does not list is
+refused at an incoming path even with the same bytes`).
+  - **A save run again.** A save leaves nothing of its own in the folder. A save that stopped
+    (a removal failed) leaves files the folder's manifest may not own, so running it again is
+    refused with "save under another name" (`a save run again after one that stopped is
+refused over what it wrote, and leaves no marker`, `unpack run again after a save that stopped
+is refused: save under another name`).
+  - **Plan.** Before anything is written it refuses, with "save under another name": a save
+    that needs a file to become a folder or a folder a file (`a file that becomes a folder is
+refused, nothing written`, `a folder where a file now goes is refused, nothing written or
+removed`, `a file that replaces a folder holding dot-files is refused, nothing written`), a
+    case-only or normalisation-only rename of an existing name, file or folder (`a case-only
+or normalisation-only rename of an existing name is refused`, `a folder renamed only in
+letter case is refused`), and a name that folds equal to a different existing name.
+    Folding is NFKC, then upper case, then lower case (`ſ` folds to `s`), in both writers;
+    two entries that fold equal are refused too (`entries
+that differ only in letter case are refused`). A name with an empty, `.`, `..` or dot part,
+    a `\`, a `:`, a drive or UNC prefix, or a part over 255 UTF-8 bytes is refused (`an entry
+name past 255 bytes a part is refused before anything is written`, `a name with a colon, a
+drive or a UNC prefix is refused before anything is written`), as is a file and a folder of
+    one name (`entries where one is a file and a folder at once are refused`). The folder as
+    it will be must open again: its entries, folders and kept entries within the count, and
+    every part as written (its kept CRLF line ends included) within the byte limits (`a save
+the folder could not be read back from is refused before anything is written`, `a part past
+the byte limits, its kept line ends counted, is refused before anything is written`).
+  - **Write.** `mimetype` first, the manifest last, then the removals once every write has
+    succeeded (`writes mimetype first and the manifest last, removals after`). A temporary
+    file's name is short, so a 255-byte name is written (`a name of 255 bytes is written: the
+temporary file name stays short`). A missing folder is made one at a time, never
+    recursively: each is looked at with lstat before and after, and the folder it was made in
+    must still be where it was (`a package folder whose parent becomes a link before the folder
+is made is not written`, which also leaves nothing outside). Right before each write the path
+    holds nothing or the very file the plan read: same device, inode, size and modification
+    time (`a file made at an incoming path after the plan is never written over`, `a package
+file another editor replaced after the plan is never written over`). Each removal is an owned entry that is still a regular
+    file when it is removed (`a manifest entry that is no longer a regular file is not
+removed`), never recursive; a folder goes only when it is left empty (`a folder that gained
+an entry after the listing is left, not removed`, `a folder holding a link is never removed,
+nor the link`).
+  - **Known limits: a folder changed by another program during the save.** The checks above
+    narrow the moments another program can change the folder, but do not close them: Node has
+    no `openat`, so between the last check and a write, removal or folder creation the path
+    is named again, and a file saved in that moment can be overwritten, a folder swapped for a
+    link written through. The save is not transactional either: one that stops leaves the
+    folder part written. Only save a package folder while nothing else is changing it.
+
+  A folder is a package only when its `mimetype` is a
+  regular file (not a link) of at most 256 bytes naming the media type (acceptance `detects a
+package folder only by a small regular mimetype file`).
 
 |              |                                                                            |
 | ------------ | -------------------------------------------------------------------------- |
@@ -193,9 +293,10 @@ starts on the folder type for a file opened from a folder`
   macros) drops them with the `macros` notice. The CLI converts it to `docm` with the macros
   and to `docx` and the docx targets without them (`detail.macros_removed`); a `.gladdoc`
   without macros is refused as `docm`.
-- **Home and Knowledge.** The Docs card's opens and saves lists and the format bubbles come
-  from the registry and show `.gladdoc`; Knowledge has `formats/gladdoc` (structure of
-  `formats/glad.json`).
+- **Home and Help.** The Docs card's opens and saves lists and the format bubbles come
+  from the registry and show `.gladdoc`; Help has `formats/gladdoc` (structure of
+  `formats/glad.json`), with its "Technical specification" link to
+  `/docs/file-formats/gladdoc` (docs-site.md).
 
 ## Package folders (`@gladoffice/platform/package-folder`)
 
@@ -279,9 +380,9 @@ the edits go through the CLI's real Docs engine save path:
 (13 scenarios and 2 genuine conflicts in a temporary repository, the real codec, skipped
 without `git`), `a one-word edit through the Docs engine changes one line and no ids`.
 The Word corpus sweep is a tool, `packages/gladdoc/tools/word-corpus.ts`: `the Word corpus
-round-trips` (the external corpus at `tmp/office-corpus/`, its `MANIFEST.tsv`; nothing when it
-is absent; a table per feature flag; too slow for the unit run, so a fix it leads to gets a
-small synthetic test in `tests/regressions.test.ts`).
+round-trips` (the external corpus at `../fixtures-local/office-corpus/` beside the main checkout,
+its `MANIFEST.tsv`; nothing when it is absent; a table per feature flag; too slow for the unit
+run, so a fix it leads to gets a small synthetic test in `tests/regressions.test.ts`).
 
 Namespaces (`packages/gladdoc/tests/regressions.test.ts`, with the format review's hand-written
 file): `a root that declares only w gets r, and the hyperlink its relationship`, `every prefix

@@ -1,0 +1,69 @@
+{
+  "title": "JS 파일: JavaScript의 의미와 여는 방법 | GladOffice",
+  "description": ".js는 JavaScript 소스 코드 파일입니다. 브라우저에서 실행하지 않고 구문 강조와 함께 읽고 편집하세요. .mjs, .cjs, .jsx도 지원하며 업로드하지 않습니다.",
+  "h1": "JS",
+  "name": "JavaScript",
+  "lead": "JavaScript는 웹페이지의 프로그래밍 언어이며 Node.js 같은 런타임으로 서버와 도구도 실행합니다. `.js` 파일은 텍스트로 된 소스 코드입니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.js`, `.mjs`, `.cjs`, `.jsx`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`text/javascript`"
+    },
+    {
+      "label": "개발자",
+      "value": "1995년 Netscape의 Brendan Eich"
+    },
+    {
+      "label": "파일 종류",
+      "value": "일반 텍스트 소스 코드"
+    },
+    {
+      "label": "표준",
+      "value": "ECMAScript (ECMA-262)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JS 파일이란",
+      "paragraphs": [
+        "`.js`는 스크립트입니다. 웹페이지가 불러오면 브라우저가 실행하며 컴퓨터에서는 Node.js, Deno 또는 Bun이 실행합니다. Node.js에서 `.mjs`는 ES 모듈을, `.cjs`는 CommonJS 모듈을 나타냅니다. `.jsx`는 React 컴포넌트가 사용하는 HTML과 비슷한 JSX 태그를 포함한 JavaScript입니다.",
+        "스크립트는 실행하는 프로그램이 허용하는 모든 작업을 할 수 있으므로 받은 `.js`는 더블클릭하지 말고 편집기에서 여세요. Windows에서는 더블클릭하면 Windows Script Host로 실행될 수 있습니다."
+      ]
+    },
+    {
+      "h2": "코드 및 텍스트의 JavaScript 처리 방식",
+      "list": [
+        {
+          "text": "JavaScript 구문 강조를 적용한 텍스트로 코드를 표시하며 `.jsx`에는 JSX 강조도 적용합니다. 코드는 실행하지 않습니다."
+        },
+        {
+          "text": "괄호 대응과 자동 닫기, Tab 키 들여쓰기, 정규식 찾기 및 바꾸기와 줄로 이동을 제공합니다."
+        },
+        {
+          "text": "맞춤법 검사는 기본적으로 꺼져 있어 코드에 밑줄이 표시되지 않습니다. 켜면 브라우저가 맞춤법이 틀린 단어를 표시합니다."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "실행하지 않고 JavaScript 구문 강조와 함께 열고 저장합니다."
+    }
+  ],
+  "faq": [
+    {
+      "q": ".js, .mjs, .cjs는 어떻게 다른가요?",
+      "a": "모두 JavaScript입니다. Node.js에서 `.mjs`는 항상 ES 모듈, `.cjs`는 CommonJS 모듈로 불러오며 `.js`는 가장 가까운 `package.json`을 따릅니다. 코드 및 텍스트에서는 같은 방식으로 강조합니다."
+    },
+    {
+      "q": "코드 및 텍스트로 코드 서식을 지정하거나 검사할 수 있나요?",
+      "a": "아니요. 서식 지정기, 린터나 자동 완성은 없으며 구문 강조와 괄호 대응만 제공합니다."
+    }
+  ],
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
+}

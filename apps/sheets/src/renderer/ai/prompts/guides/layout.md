@@ -2,8 +2,9 @@
 
 ## Sorting
 
-`{op:"sortRange", sheetId, range:"A1:C10", byColumn:"B", order:"asc"|"desc", hasHeader?:true}`
+`{op:"sortRange", sheetId, range:"A1:C10", byColumn:"B", order:"asc"|"desc", thenBy?:[{column:"A", order:"asc"|"desc"}], hasHeader?:true}`
 
+- Multi-level sort (the Sort dialog's "Then by"): `thenBy` lists up to 63 more keys in order; rows that tie on byColumn are ordered by the first thenBy key, then the next. Every key must be inside range and name a different column. Example: by Region ascending, then Amount descending: `byColumn:"A", order:"asc", thenBy:[{column:"C", order:"desc"}]`.
 - Stable sort by **current values**: numbers < text < booleans; blank cells always sort last regardless of direction; string comparison is number-aware (item2 < item10).
 - byColumn must fall within range; when hasHeader is true the first row does not participate in the sort.
 - Ranges of ≤2000 cells expand into per-cell changes in the preview (with concurrency protection), so the user can see each cell's before/after values; the range must be loaded first (read_range loads it).
@@ -23,7 +24,10 @@
 
 - `{op:"setRowHeight", sheetId, row:2, count?:1, heightPoints:24}` — height in points (2–409).
 - `{op:"setColWidth", sheetId, column:"B", count?:1, widthPx:120}` — width in pixels (10–2000).
-- Give report title rows extra height (e.g. 24–28pt); size data columns so content doesn't overflow, and keep similar columns the same width.
+- `{op:"autofitColWidth", sheetId, column:"A", count?:1}` — Home › Format › AutoFit Column Width: each whole column takes the width of its widest content, measured by the editor (you cannot measure text yourself, so use this instead of guessing a widthPx). Shows that sheet.
+- `{op:"autofitRowHeight", sheetId, row:2, count?:1}` — AutoFit Row Height: the whole rows go back to automatic height, fitted to wrapped text and large fonts.
+- Ops apply in order, so write the values first and autofit after them in the same batch.
+- Give report title rows extra height (e.g. 24–28pt); size data columns so content doesn't overflow (autofitColWidth), and keep similar columns the same width.
 
 ## Hiding rows/columns
 

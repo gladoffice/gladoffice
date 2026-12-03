@@ -179,6 +179,8 @@ export default {
   'panels.properties': 'Свойства',
   'panels.empty': 'Пока ничего нет',
   'panels.bookmarkDefault': 'Страница {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'Добавить закладку для текущей страницы',
   'panels.bookmarkRename': 'Переименовать',
   'panels.bookmarkExpand': 'Развернуть «{name}»',
@@ -971,4 +973,13 @@ export default {
   'aiSteps.ocr': 'Текст распознан',
   'aiSteps.render': 'Отрисовано: {pages}',
   'aiSteps.renderAll': 'Страницы отрисованы',
+  'aiSteps.annotationUpdate': 'Изменена аннотация',
+  'aiSteps.linkAdd': 'Добавлена ссылка',
+  'aiSteps.objectsList': 'Прочитаны объекты страницы',
+  'aiSteps.objectsDelete': 'Удалены объекты страницы',
+  'aiSteps.objectTransform': 'Объект страницы перемещён или повёрнут',
+  'aiSteps.objectsArrange': 'Упорядочены объекты страницы',
+  'aiSteps.textStyle': 'Изменён стиль текста',
+  'aiSteps.redactArea': 'Скрыто содержимое областей',
+  'aiSteps.redactionsApply': 'Применены метки скрытия',
 } satisfies Record<keyof typeof en, string>;

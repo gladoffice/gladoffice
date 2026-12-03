@@ -27,6 +27,15 @@ library view (music-library.md). Nothing is copied (`bun run check:duplicates`).
   labels) and `q` (the search words, `+` for a space). The template gallery keeps its own
   parameters (shell.md, Gallery addresses) and the music library its own (music-library.md,
   Links). Defaults are left out: `#/pictures` is All with no search.
+- The image library also takes **`type`** (owner decision, 2026-12-01): the Type filter's
+  choice, one of `photo`, `3d`, `illustration`, `painted`, `drawn`, `print`, `vector`,
+  `collage`, `texture` (packages/templates/IMAGES.md §12, Type filter), by the same rules
+  (none is Any and is left out; any other value, a fine medium id too, is dropped, checked
+  against the shared list `PICTURE_TYPES` of `@gladoffice/platform/picture-mediums.mjs`; it
+  comes after `q` and before the origin; a change replaces the address; the rail's links keep
+  it). The browser's Type select sits beside Kind and Orientation: Any, Photo, 3D render,
+  Illustration (all) with Painted, Drawn, Print, Vector and Collage indented under it, then
+  Texture & pattern.
 - **Where it was opened** (every library): `from=<tabId>` when an editor opened it in the
   plain way, `insert=<tabId>` when a design editor opened it to insert (5), and with
   `insert`, `into=background` when the picture is for the page's background. These come
@@ -232,7 +241,8 @@ part of the image library browser, which the editor's own Insert from image libr
 uses), `AssetPicker` (`@gladoffice/svg/asset-picker`), `SoundBrowser`
 (`@gladoffice/audio/sound-library`). Each takes `lang`, the address's `category` and `query`,
 `href(category)` for the rail's links, `onView({ category, query })` when they change, and
-`onpick(item)`.
+`onpick(item)`; `PictureBrowser` also takes the address's `type` and reports it in
+`onView`.
 
 ## 8. Browse order (owner decision, 2026-11-23)
 
@@ -331,13 +341,95 @@ Searching). Fonts and icons are not in it yet.
   one): SVG assets 1,402 of 2,680 tags (52 %; 99 % of the assets have one), sound effects
   130 of 292 (45 %; 86 % of the sounds), 3D models 320 of 538 (59 %; every model), 3D
   scenes 57 of 70 (81 %; every scene), music (moods, uses, instruments and tags) 103 of 177
-  (58 %; every piece). Nothing is translated for this; new concepts for the rest go to the
-  lexicon (a package of concepts for Dot) later.
+  (58 %; every piece). Nothing is translated for this; the concepts for the rest went to the
+  lexicon as a package for Dot (LX1, below).
+- **Library tags are concepts** (Dot LX1, 2026-11-30): the English tags of the SVG assets, sound
+  effects, 3D models and scenes and the music library that were no concept went to Dot as a
+  package of concepts (1 to 3 terms in each of the 25 languages). A tag that every language has terms
+  for is listed in `lexicon/sources/library-concepts.json` (written by the import; the folder keeps
+  it apart from the language tables, which are every `.json` file of `lexicon/`) and is a concept
+  as long as it is listed there: `scripts/lexicon-concepts.mjs` reads the file (`libraryTags()`) beside
+  the template tags, the intents, the hubs and the typical pictures' tags, so regenerating
+  `lexicon/concepts.json` never drops one, and the shard build (`catalog-files.mjs`) keeps each
+  even when no template or picture keyword names it (the other concepts stay only when their words
+  occur there). An alias of an existing concept (a number, a
+  synonym or a variant: `balls` for `ball`, `automobile` for `car`) adds its terms to the concept's line,
+  becomes an English term of the concept in `lexicon/en.json` and is a concept line of its own with
+  the same terms, so an item tagged only with the alias is reached from every language. With the
+  import the same measure reads: SVG assets 2,657 of 2,680 tags (99 %; every asset), sound effects 288 of
+  292 (99 %; every sound), 3D models 533 of 538 (99 %; every model), 3D scenes 70 of 70, music 157 of 177
+  (89 %; every piece; the measure also counts the music library's camelCase instrument ids, which the search
+  reads by their English labels instead).
+
+## 10. Search order (owner decision, 2026-11-27)
+
+A search lists first the items its query names: the shared ranking's name tiers
+(`@gladoffice/i18n/search-rank`, the one ranking of command search; command-search.md,
+Ranking) reorder the library's own results, and never drop one (only the templates add those
+the interface language's names file names: editors/design.md, Templates › Names first).
+
+1. An item whose name is the query (case, diacritics, punctuation and spacing aside) comes
+   first; then names that start with the query at a word boundary; then names that hold
+   every query word as a whole word; then the library's other results. Each group keeps the
+   library's own relevance order. A word inside another word never counts ("cat" does not
+   name "Catalogue"). Chinese, Japanese and Korean are written without word boundaries: in
+   a name in these scripts a query word of two characters or more counts anywhere, a word
+   of one character only on its own (the Chinese for "red" and "poster" typed apart do not
+   name a name holding "red-coloured poster" as one run), and every character of such a run
+   is a boundary for the prefix (a Chinese word and "m" do not start the name of that word
+   and "modern"). Where a Latin letter or digit meets one of these characters there is a
+   word boundary, in names and queries alike ("Forma" and the Japanese for "hiring" name
+   "Studio Forma" glued to the Japanese for "hiring notice"). Thai, Lao, Khmer and Myanmar
+   names match by whole words only, as spaced scripts do (a short run inside a Thai word
+   would name nearly everything); their words are written without spaces, so a name's and
+   a query's words there are the platform's dictionary words (`Intl.Segmenter`; second
+   review, 2026-12-03: the Thai for "map" names the template whose Thai title starts "map
+   of sounds after rain"), found in the text as written, before normalizing decomposes
+   some vowels (third review: the Thai for "car" starts the name "police car"). Known and accepted (review of 2026-12-02): a Japanese or
+   Korean name with a space between its parts is not named by the parts typed as one run
+   ("명함카드" does not name "명함 카드"; typed with the space, it names both).
+2. Function words (the shared stop-word lists: "the", "a", "an", "of", "and" and their
+   equivalents in the interface language and English) are never required words, but they
+   count for the whole name and the prefix. A query of one character, or of function words
+   alone, keeps the library's order and builds no index. Every library reads the lists of
+   the interface language (Portuguese "do" alone keeps the fonts' popularity order). The lists cover 12 of the 21
+   interface languages; Chinese (both), Japanese, Korean, Thai, Arabic, Hindi, Vietnamese
+   and Hebrew have none yet, so their function words are still required words (open: lists
+   from the translator, TODO.md).
+3. An item's names are its name, its English name and its name in the interface language
+   (a template's base name may be in another language than English, so its English name in
+   the metadata counts too). `namesIndex` and `namesFirst` (`@gladoffice/i18n/search-rank`)
+   index them by whole word once per library and language, in slices that yield to the
+   event loop (`buildNamesIndex`, which reads its items only as each slice is indexed), so a
+   query costs what the names holding its first word cost, never a pass over every
+   result's names.
+
+Every library does it with the ranking's `namesIndex` (or `buildNamesIndex`) over its items'
+names, built once per item list and language (a library or agent loads its list once per
+language a session, as the fly-through panel and the SVG agent tools do, so its index is
+built once too), and `namesFirst` (or the index's tiers where
+the library orders within a tier, as the SVG set styles). A library that shows only its
+first results (a limit, a page) reorders first and cuts after, so a named item is never cut.
+
+Where it applies (owner decisions, 2026-11-27 and 2026-12-02), in every place that
+searches the library (its panel or picker, the in-app agent, the CLI and MCP):
+
+- the templates (editors/design.md, Templates › Names first);
+- the icons (Elements › Icons; editors/design-objects.md, Icons), by the icon's name;
+- the SVG asset library (svg-asset-library.md, 14, Search), by the asset's name in the
+  reader's language and English; the set styles' assets come first within each group;
+- the 3D model library (scene3d.md, Model library), by the model's name in the interface
+  language and English;
+- the fonts (fonts.md, the picker's GladOffice fonts), by the family name.
+
+The image library (IMAGES.md §12) and the sound effects library (4) keep their own order;
+the music library keeps its own names-first rule (music-library.md); the 3D scene list and
+Sheets' Insert › Icons dialog keep theirs until their specs take this rule up.
 
 ## Acceptance (test names)
 
 Shell (`apps/web/tests/libraries.test.ts`): `each library's address round-trips its category,
-search and origin`, `the default view of a library is its bare address`, `unknown parameters
+search and origin`, `the image library's address round-trips its type`, `the default view of a library is its bare address`, `unknown parameters
 and a tab that is not open are dropped`, `the old library new-links become the library
 addresses`; (`apps/web/tests/library-choose.test.ts`) `an item from Home opens as a new
 document`, `an item from another editor opens as a new document`, `an item from its own
@@ -363,7 +455,10 @@ lexicon loads only for a query with words`, `a search before the shell provides 
 gets its positions once it does`; (`packages/templates/src/lexicon.test.ts`) `the
 lexicon expands a Chinese word to its English concepts whatever the interface language`,
 `the words the libraries' tests stand in for expand to the concepts those tests use` (the
-music, sound and 3D packages, which do not reach templates, test with those words' concepts).
+music, sound and 3D packages, which do not reach templates, test with those words' concepts),
+`every library tag the lexicon lists is a concept with terms in every language`, `the
+generated shards keep every library tag, whatever the catalogue says`, `the first term of a
+library tag in two languages expands to the tag`.
 
 Sounds (`packages/music-core/src/sfx/library.test.ts`): `every sound has one known category
 and tags`, `search matches names, categories and tags and ranks names first`, `with a French
@@ -376,7 +471,8 @@ chooses it`, `the Sound effects popover links to the sound library`.
 Pictures (`packages/templates/src/picture-library.test.ts`): `style sample pictures come
 after real photos and illustrations, each group in its own order`;
 (`packages/image-editor/tests/library.test.ts`) `the picture browser takes its category and
-search from its host and reports changes`.
+search from its host and reports changes`, `the picture browser's Type select filters the grid
+and reports the type`.
 
 Browse order (8): pictures (`packages/templates/src/picture-library.test.ts`) `browse
 without a query lists the subject groups in rail order, most used first, typical then newest

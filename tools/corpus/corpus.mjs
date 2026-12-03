@@ -11,16 +11,29 @@
  */
 import { appendFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { mkdtempSync, rmSync } from 'node:fs'
-import { delimiter, join } from 'node:path'
+import { delimiter, dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
 
 export const corpusDirs = (process.env.CORPUS_DIRS ?? '').split(delimiter).filter(Boolean)
 
+const ROOT = resolve(import.meta.dirname, '../..')
+export const OFFICE_CORPUS = 'fixtures-local/office-corpus'
+
+/** Base for local folders shared by the main checkout and its worktrees. */
+export function mainCheckoutParent() {
+  const common = spawnSync(
+    'git',
+    ['-C', ROOT, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+    { encoding: 'utf8' },
+  )
+  return dirname(common.status === 0 ? dirname(common.stdout.trim()) : ROOT)
+}
+
 /**
- * Files under `dirs` whose name matches `pattern`, sorted, capped at CORPUS_LIMIT. Symlinks are
- * never followed. A `word-pdf` folder below a directory is skipped: those are Word's PDFs of
- * corpus files (fixtures/corpus/README.md), not test input of the sweeps.
+ * Files under `dirs` whose name matches `pattern`, sorted and capped at CORPUS_LIMIT.
+ * Follow links to individual files in a sample. Skip linked directories and word-pdf
+ * folders (Word's reference PDFs, see fixtures/corpus/README.md).
  */
 export function corpusFiles(pattern, dirs = corpusDirs) {
   const out = []
@@ -36,9 +49,14 @@ export function corpusFiles(pattern, dirs = corpusDirs) {
       if (entry.isDirectory() && entry.name === 'word-pdf') continue
       if (entry.isDirectory()) walk(path)
       // ._name (macOS resource forks) and ~$name (Office lock files) are not documents
-      else if (entry.isFile() && pattern.test(entry.name) && !/^(\._|~\$)/.test(entry.name)) {
+      else if (
+        (entry.isFile() || entry.isSymbolicLink()) &&
+        pattern.test(entry.name) &&
+        !/^(\._|~\$)/.test(entry.name)
+      ) {
         try {
-          if (statSync(path).size > 0) out.push(path)
+          const stat = statSync(path)
+          if (stat.isFile() && stat.size > 0) out.push(path)
         } catch {
           // unreadable
         }

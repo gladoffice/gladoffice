@@ -1,0 +1,130 @@
+{
+  "title": "Fichier PDF : comprendre, modifier ou convertir | GladOffice",
+  "description": "PDF garde la mise en page partout. Explorez son contenu, modifiez, remplissez et signez des PDF gratuitement dans le navigateur ; convertissez en Word ou Excel.",
+  "h1": "PDF",
+  "name": "Portable Document Format",
+  "lead": "Un PDF contient des pages finalisées de même aspect sur tout écran et toute imprimante. Vous pouvez lire, modifier, remplir, signer et convertir des PDF dans l’application PDF.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.pdf`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/pdf`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Adobe, désormais maintenu comme norme ISO"
+    },
+    {
+      "label": "Première version",
+      "value": "1993"
+    },
+    {
+      "label": "Norme",
+      "value": "ISO 32000 (PDF 2.0 est ISO 32000-2) ; PDF/A est ISO 19005"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Pages à mise en page fixe avec leurs polices, images et dessins"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier PDF ?",
+      "paragraphs": [
+        "Un PDF décrit des pages finalisées. Chaque caractère, ligne et image a une position fixe, et les polices sont généralement incorporées. C’est pourquoi un PDF a le même aspect sur téléphone, ordinateur et imprimante, et sert habituellement aux formulaires, contrats, factures et documents à imprimer.",
+        "Un PDF stocke la position des glyphes, pas les paragraphes, colonnes ou tableaux. Pour en faire un Word ou Excel modifiable, un programme doit retrouver cette structure à partir des positions sur la page. L’application PDF le fait dans votre navigateur ; voir [PDF en Word](convert/pdf-to-docx).",
+        "**PDF/A** est une forme plus stricte de PDF destinée à l’archivage à long terme, là où les fichiers doivent rester lisibles de nombreuses années. Il exige l’incorporation de toutes les polices et interdit chiffrement, scripts et contenus chargés hors du fichier. L’application PDF ouvre les PDF/A comme tout PDF, mais ne convertit pas en PDF/A et ne vérifie pas la conformité à la norme."
+      ]
+    },
+    {
+      "h2": "Ce que contient un PDF et ce qu’en fait l’application PDF",
+      "list": [
+        {
+          "text": "**Pages avec texte, images et dessins.** Dans l’onglet Modifier, vous changez le texte existant sur place ; il garde sa police incorporée si celle-ci contient les lettres saisies. Vous pouvez aussi déplacer, remplacer, recadrer et faire pivoter les images."
+        },
+        {
+          "text": "**Annotations.** Surlignages, commentaires, dessins à main levée, formes et tampons se placent au-dessus de la page. L’onglet Révision les ajoute."
+        },
+        {
+          "text": "**Signets, liens et pièces jointes.** Pages › Navigation modifie les trois. Un lien ne s’ouvre dans un nouvel onglet que s’il pointe vers une adresse `http`, `https` ou `mailto`."
+        },
+        {
+          "text": "**Champs de formulaire.** L’onglet Formulaires remplit et crée les champs. Voir la section sur les formulaires ci-dessous."
+        },
+        {
+          "text": "**Chiffrement.** Un PDF protégé demande son mot de passe à l’ouverture et le garde à l’enregistrement. Protéger › Mot de passe ajoute un chiffrement AES-256 avec permissions, et Supprimer la sécurité le retire."
+        },
+        {
+          "text": "**Métadonnées.** Titre, auteur et autres propriétés du document. Protéger › Supprimer les métadonnées les efface avant le partage."
+        }
+      ]
+    },
+    {
+      "h2": "PDF texte et PDF numérisés",
+      "paragraphs": [
+        "Un PDF créé depuis un document contient du vrai texte, recherchable, copiable et convertible. Un PDF numérisé ne contient que des images de pages, sans texte à trouver ou copier. Si aucune des premières pages (jusqu’à cinq) n’a de texte et qu’au moins une a une image, l’application PDF indique dans une barre qu’il semble numérisé et propose **Reconnaître le texte**.",
+        "Convertir › Reconnaître le texte lit les images des pages et leur superpose du texte invisible dans lequel vous pouvez effectuer des recherches, dans l’une des 21 langues de l’interface. Le fichier de chaque langue est téléchargé une fois depuis le site de GladOffice, puis disponible hors ligne. La boîte de dialogue propose la dernière langue choisie ici ou dans l’application Image. Convertir › Vers Word et Vers PowerPoint reconnaissent automatiquement les pages numérisées dans la langue de l’interface et en anglais. Vers Excel ne le fait pas : lancez d’abord Reconnaître le texte."
+      ]
+    },
+    {
+      "h2": "Formulaires et signatures",
+      "paragraphs": [
+        "La plupart des formulaires PDF utilisent des champs **AcroForm** : texte, cases à cocher, boutons radio, listes et signatures. L’application PDF les remplit, en crée, importe et exporte leurs données, les réinitialise et les aplatit en contenu de page simple. Les scripts de calcul et validation ne s’exécutent qu’après activation de Formulaires › Exécuter les scripts, dans un environnement isolé. Certains anciens formulaires utilisent **XFA** ; l’application avertit car elle ne gère que les champs AcroForm et l’enregistrement peut perdre les données XFA.",
+        "Une **signature visuelle** est une image de votre signature sur la page : dessinée, saisie ou issue d’une image, avec Accueil › Signer. Une **signature numérique** est un sceau cryptographique créé avec un certificat (Protéger › Signer ou Certifier). Elle indique si le fichier a changé après signature, et Protéger › Valider la vérifie. Vous pouvez créer une identité numérique autosignée et l’enregistrer en `.p12` avec Protéger › Nouvelle identité numérique."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "pdf",
+      "text": "Lit, modifie, annote, remplit, signe et caviarde les PDF, reconnaît le texte numérisé et convertit les PDF en Word, Excel, PowerPoint, images et texte brut. Accueil › Combiner des fichiers crée un PDF à partir d’autres PDF, d’images, de fichiers Word, Excel et PowerPoint, de pages web et de fichiers Markdown."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Mise en page", "Modification", "Idéal pour"],
+    "rows": [
+      {
+        "label": "PDF",
+        "cells": [
+          "Pages fixes",
+          "Possible, mais conçu pour la lecture",
+          "Partager et imprimer des pages finalisées"
+        ]
+      },
+      {
+        "label": "PDF/A",
+        "cells": [
+          "Pages fixes, tout dans le fichier",
+          "Les changements peuvent rompre la conformité",
+          "Archives à ouvrir dans plusieurs décennies"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Le texte se redistribue à la modification",
+          "Conçu pour modifier",
+          "Documents encore en rédaction"
+        ]
+      },
+      {
+        "label": "EPUB",
+        "cells": [
+          "Le texte s’adapte à l’écran",
+          "Conçu pour lire",
+          "Livres sur téléphone et liseuse"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Une signature dessinée est-elle une signature numérique ?",
+      "a": "Non. Une signature dessinée est une image sur la page. Une signature numérique est créée avec un certificat et indique si le fichier a changé après signature. L’application PDF crée les deux."
+    }
+  ],
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
+}

@@ -3,7 +3,6 @@
 import type { zh } from './zh'
 
 export const hi = {
-  aiOpenAssistant: 'AI सहायक खोलें',
   aiAskBtn: 'AI से पूछें',
   aiCheckBtn: 'AI जाँच',
   aiCheckPrompt:

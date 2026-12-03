@@ -686,6 +686,15 @@ export default {
   'bones.ikDrivenTrack':
     'Von IK gelöst: Diese Rotationsspur wird ignoriert, solange die Beschränkung besteht',
   'bones.showBones': 'Knochen anzeigen',
+  'menu.view.onionSkin': 'Onion skin',
+  'menu.view.motionPaths': 'Motion paths',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Show or hide the onion skin (Animate mode)',
+  'onion.settings': 'Onion skin',
+  'onion.before': 'Before',
+  'onion.after': 'After',
+  'onion.every': 'Every',
+  'onion.frames': 'frames',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Bewegung',
   'bones.motionHint': 'Bewegung: Die Figur ab dem Abspielkopf animieren',
@@ -732,6 +741,9 @@ export default {
   'agent.unchanged': 'An der Zeichnung hat sich nichts geändert',
   'agent.read': 'Zeichnung gelesen',
   'agent.readGuide': 'Anleitung gelesen',
+  'agent.traced': 'Bild nachgezeichnet (Formen: {count})',
+  'agent.foundAssets': 'SVG-Assets gefunden ({count})',
+  'agent.insertedAsset': 'SVG-Asset eingefügt',
   'io.lottie.effectsIgnored':
     'Die unterstützten Lottie-Funktionen umfassen weder Weichzeichnung noch Schlagschatten. Beide wurden ausgelassen.',
   'props.effects': 'Effekte',

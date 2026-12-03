@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: Apache-2.0
+# The developer docs (docs/spec/docs-site.md, Build and hosting): a static-assets Worker of its
+# own, no Worker script, on gladoffice.com/docs and, the language first, /<lang>/docs (owner,
+# 2026-12-01). A language has pages only once its translation is delivered; until then its
+# routes answer the docs' 404 page. `bun run build:docs-site` writes dist-docs/ laid out like
+# those paths; its sitemaps sit at the root. tools/tests/wrangler-config.test.mjs checks that the
+# routes are exactly these, every language included (`sectionRoutes`,
+# apps/web/config/site-workers.ts).
+name = "gladoffice-docs"
+compatibility_date = "2026-11-01"
+workers_dev = false
+routes = [
+  { pattern = "gladoffice.com/sitemap-docs-*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/fr/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/fr/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/zh/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/zh/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/zh-TW/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/zh-TW/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/de/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/de/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/es/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/es/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ja/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ja/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ko/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ko/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/pt/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/pt/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/it/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/it/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ru/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ru/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ar/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ar/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/hi/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/hi/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/id/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/id/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/vi/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/vi/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/th/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/th/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/nl/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/nl/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/pl/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/pl/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/cs/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/cs/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ms/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ms/docs/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/he/docs", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/he/docs/*", zone_name = "gladoffice.com" },
+]
+
+[assets]
+directory = "./dist-docs"
+# a missing path answers with the nearest 404.html (dist-docs/404.html) and status 404
+not_found_handling = "404-page"

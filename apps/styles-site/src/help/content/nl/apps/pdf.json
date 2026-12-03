@@ -1,0 +1,142 @@
+{
+  "title": "Gratis PDF-editor, werkt offline, zonder upload | GladOffice",
+  "description": "Bewerk PDF-tekst, vul en onderteken formulieren, voeg samen, splits, comprimeer, herken scans en zet om naar Word, Excel of PowerPoint. In je browser.",
+  "h1": "Bewerk, onderteken en converteer PDF's zonder upload",
+  "lead": "**Gratis PDF-editor.** Wijzig tekst, vul en onderteken formulieren, voeg opmerkingen toe, voeg bestanden samen of splits ze, herken gescande tekst en zet om naar Word, Excel of PowerPoint.",
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
+  "glance": [
+    {
+      "label": "Maakt PDF's van",
+      "text": "Word-bestanden (`docx`, `docm`, `doc`, `odt`, `rtf`), Excel-bestanden (`xlsx`, `xlsm`, `xls`, `ods`, `csv`), PowerPoint-bestanden (`pptx`, `pptm`, `ppsx`, `ppt`, `odp`), afbeeldingen (`jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`), `html` en `md`"
+    },
+    {
+      "label": "Tekstherkenning",
+      "text": "21 talen, herkend op je apparaat; 0,4 tot 3 MB aan gegevens per taal, eenmalig gedownload"
+    },
+    {
+      "label": "Batch",
+      "text": "Maximaal 100 PDF's en in totaal 256 MB tegelijk"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Tekst en afbeeldingen bewerken",
+      "text": "Klik op het tabblad **Bewerken** in bestaande tekst om die op dezelfde plek te wijzigen. Het PDF-lettertype blijft behouden als het de benodigde tekens bevat. Wijzig lettertype, grootte, kleur, uitlijning en hoofd- of kleine letters. Voeg tekst toe, of voeg afbeeldingen in, vervang, draai of spiegel ze. Lijn objecten uit, verdeel en vergrendel ze of wijzig de stapelvolgorde. Bij een geselecteerde afbeelding zie je ook **Afbeelding bijsnijden** en **Dekking van afbeelding**."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Opmerkingen plaatsen, vergelijken en meten",
+      "text": "Op het tabblad **Controleren** kun je markeren, onderstrepen, doorhalen en golvend onderstrepen. Je vindt er ook vastgezette opmerkingen met antwoorden, tekstvakken, toelichtingen, vormen, een pen, een gum en stempels zoals Goedgekeurd of Vertrouwelijk. Van een afbeelding kun je een eigen stempel maken. **Documenten vergelijken** laat zien welke pagina’s van twee PDF’s verschillen. Met Bestand › Versiegeschiedenis… › **Vergelijken met huidige versie** vergelijk je met een eerdere versie van dezelfde PDF. Met **Meten** meet je afstanden, omtrekken en oppervlakten op een schaal die je zelf kalibreert."
+    },
+    {
+      "glyph": "signature",
+      "title": "Invullen en ondertekenen",
+      "text": "Typ in formuliervelden of op een willekeurige plek op een pagina zonder velden. Ga door het formulier met **Vorig veld** en **Volgend veld**. Met **Vinkje** en **Kruisje** plaats je het bijbehorende teken op de pagina. **Invullen voltooien** toont welke verplichte velden nog leeg zijn. Met **Ondertekenen** plaats je een handtekening die je tekent, typt of uit een afbeelding haalt."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Formulieren maken",
+      "text": "Voeg tekstvelden, selectievakjes, keuzerondjes, keuzelijsten en lijstvakken, knoppen en handtekeningvelden toe. Importeer of exporteer formuliergegevens, of maak een ingevuld formulier plat zodat niemand het nog kan wijzigen. Berekenings- en validatiescripts draaien alleen als je **Scripts uitvoeren** inschakelt, in een sandbox met limieten voor tijd en geheugen."
+    },
+    {
+      "glyph": "combine",
+      "title": "Bestanden combineren en pagina's invoegen",
+      "text": "**Bestanden combineren** maakt een nieuwe PDF uit PDF's, afbeeldingen, Office-documenten, HTML en Markdown. Versleep de bestanden om de volgorde te bepalen en kies per bestand een paginabereik. Met **Invoegen** voeg je dezelfde bestandstypen of lege pagina's toe op een plek naar keuze in de geopende PDF."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Pagina's ordenen en opmaken",
+      "text": "Verwijder, extraheer, vervang, draai en snijd pagina's bij of keer hun volgorde om. Splits een PDF op in meerdere bestanden, schaal alle pagina's naar een papierformaat, druk meerdere pagina's per vel af (N-up) of verdeel elke pagina in een raster. Voeg kop- en voetteksten, paginanummers, Bates-nummering, een watermerk of een achtergrond toe. Je kunt ze later selecteren en weer verwijderen."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Gescande tekst herkennen (OCR)",
+      "text": "Converteren › **Tekst herkennen** leest gescande pagina's met Tesseract, dat op je apparaat draait. Het legt er een onzichtbare tekstlaag overheen zodat je de woorden kunt zoeken en kopiëren. Kies een van 21 talen. Bij het eerste gebruik van een taal downloadt de app de gegevens van de eigen site van GladOffice. Daarna werkt de taal ook offline. Je keuze wordt onthouden, ook door Tekstherkenning in de [app Afbeelding](apps/image)."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Achtergronden van afbeeldingen verwijderen",
+      "text": "Selecteer een afbeelding op Bewerken en kies **Achtergrond verwijderen**. **In één klik verwijderen** vindt het onderwerp met U²-Net, een klein AI-model dat op je apparaat draait, en maakt de rest transparant. Met **Op kleur** verwijder je in plaats daarvan de aangeklikte kleur. Het model en de uitvoeringsomgeving worden eenmalig gedownload van de eigen site van GladOffice: ongeveer 5 MB, of 7 MB bij gebruik van de grafische kaart. Daarna werken ze offline."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Beveiligen, gevoelige inhoud verwijderen en digitaal ondertekenen",
+      "text": "Stel een wachtwoord in of verwijder het, verwijder gevoelige tekst of gebieden definitief en wis verborgen metagegevens voordat je het bestand deelt. Onderteken of certificeer het bestand met een digitale ID uit een `.p12`-bestand of maak er zelf een. Je kunt ook bestaande handtekeningen controleren."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Comprimeren en in batches verwerken",
+      "text": "**Comprimeren** verlaagt de resolutie van afbeeldingen naar 300, 150 of 96 dpi en kan metagegevens verwijderen of formulieren plat maken. **Batch** draait, comprimeert of maakt meerdere PDF's tegelijk plat en kan watermerken of Bates-nummers toevoegen. Je krijgt een ZIP met een rapport; de originele bestanden veranderen niet."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Bladwijzers en lezen",
+      "text": "Bewerk bladwijzers, links en bijlagen. Een PDF zonder bladwijzers krijgt een lijst met **Koppen** op basis van de tekstgrootte. Klik erop om te navigeren zonder het bestand te wijzigen. Doorzoek het hele bestand, lees twee pagina's naast elkaar of schakel de nachtweergave in."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Converteren en extraheren",
+      "text": "Via het tabblad **Converteren** sla je de PDF op als Word, Excel, PowerPoint, afbeeldingen of tekst zonder opmaak. **Afbeeldingen extraheren** slaat alle afbeeldingen op behalve kleine pictogrammen en duplicaten. **Tekst extraheren** kopieert of bewaart alle tekst. Klik met het selectiehulpmiddel met rechts op een afbeelding om die apart te kopiëren of op te slaan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PDF-bestanden openen",
+      "paragraphs": [
+        "Een beveiligde PDF opent nadat je het wachtwoord invoert en behoudt dat wachtwoord bij het opslaan. Als geen van de eerste vijf pagina's tekst bevat maar er wel afbeeldingen zijn, meldt een balk dat de PDF gescand lijkt en biedt die **Tekst herkennen** aan.",
+        "Wanneer je voor het eerst Chinese, Japanse of Koreaanse tekst bewerkt, wordt een passend lettertype gedownload van de lettertypesite van GladOffice. Als die download mislukt, blijft de oorspronkelijke tekst behouden."
+      ]
+    },
+    {
+      "h2": "Opslaan en exporteren",
+      "paragraphs": [
+        "**Naar Word** en **Naar PowerPoint** herkennen eerst op een tijdelijke kopie van elke pagina zonder tekst de woorden in de interfacetaal en het Engels op 300 dpi. In het nieuwe bestand vervangen die woorden de afbeeldingen op die pagina. Je PDF verandert niet. **Naar Excel** behoudt gescande pagina's zoals ze zijn.",
+        "Bij het converteren zijn de lettertypen op je apparaat niet toegankelijk. Daarom verwijst het nieuwe bestand naar gangbare lettertypen van Windows en Mac. De regels kunnen elders afbreken."
+      ]
+    },
+    {
+      "h2": "Met andere apps werken",
+      "paragraphs": [
+        "Met **Bestanden combineren** en **Invoegen** worden Word-, Excel- en PowerPoint-bestanden op de achtergrond omgezet in pagina's door hun eigen GladOffice-app. Het resultaat is hetzelfde als bij PDF exporteren in die app.",
+        "Klik tijdens het bewerken met rechts op een afbeelding en kies **Afbeelding bewerken** om die in de [app Afbeelding](apps/image) voor de pagina te openen. Met **Toepassen** plaats je die terug. Dat kan in één stap ongedaan worden gemaakt. **Afbeelding bewerken in een nieuw tabblad** opent een eigen tabblad van Afbeelding. Als je daar opslaat, wordt de afbeelding in de PDF bijgewerkt."
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "XFA-formulieren worden niet ondersteund. De app waarschuwt als je er een opent en opnieuw als bij het opslaan formuliergegevens verloren kunnen gaan."
+        },
+        {
+          "text": "Het resultaat van tekstherkenning hangt af van de scan en de gekozen taal. De oorspronkelijke lettertypen en indeling komen niet terug. Woorden die niet met voldoende zekerheid worden herkend, worden weggelaten."
+        },
+        {
+          "text": "Ingebouwde stempels worden in het Engels op de pagina gezet, ongeacht de interfacetaal. Het standaardlettertype voor PDF dat ze gebruiken, heeft alleen Latijnse letters."
+        },
+        {
+          "text": "Een HTML-bestand van meer dan 5 MB kan niet worden omgezet in PDF."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan de app een gescande PDF bewerken?",
+      "a": "Een scan is een afbeelding van een pagina, dus er is aanvankelijk geen tekst om te bewerken. Met **Tekst herkennen** voeg je een tekstlaag toe waarin je kunt zoeken en waaruit je kunt kopiëren. Converteer de scan naar Word of PowerPoint voor bewerkbare tekst. Die omzetting herkent de woorden automatisch."
+    },
+    {
+      "q": "Welke talen kan tekstherkenning lezen?",
+      "a": "De 21 interfacetalen, waaronder Engels, Chinees (vereenvoudigd en traditioneel), Japans, Koreaans, Arabisch, Hebreeuws, Hindi, Thais en Russisch. Tekst herkennen leest één taal per keer. Heeft je scan een andere taal dan de interface? Voer Tekst herkennen in die taal uit voordat je het bestand omzet naar Word of PowerPoint."
+    },
+    {
+      "q": "Is weglakken veilig?",
+      "a": "Ja. Weglakken verwijdert tekst en afbeeldingen onder het zwarte vak uit het bestand zelf in plaats van ze alleen te bedekken. Je kunt dit controleren door in de opgeslagen PDF naar de verwijderde woorden te zoeken."
+    },
+    {
+      "q": "Is de handtekening van Ondertekenen digitaal?",
+      "a": "Nee. **Ondertekenen** plaatst een afbeelding van je handtekening. Voor een digitale handtekening waarmee een lezer kan nagaan of het bestand is gewijzigd, kies je Beveiligen › **Ondertekenen** en gebruik je een digitale ID."
+    }
+  ],
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
+}

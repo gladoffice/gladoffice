@@ -234,6 +234,8 @@ export default {
   countInOff: 'Tiada kiraan masuk',
   countInOne: 'Kiraan masuk 1 bar',
   countInTwo: 'Kiraan masuk 2 bar',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Papan kekunci piano',
@@ -602,4 +604,7 @@ export default {
   clef_bass: 'Kunci bes',
   clef_alto: 'Kunci alto',
   clef_tenor: 'Kunci tenor',
+  issueUnknownPreset:
+    'Alat muzik “{preset}” tidak tersedia dalam versi ini. Trek ini dimainkan menggunakan {fallback} sebagai ganti.',
+  issueUnusedParam: 'Tetapan “{parameter}” bagi {preset} tidak lagi digunakan.',
 } satisfies MusicStrings

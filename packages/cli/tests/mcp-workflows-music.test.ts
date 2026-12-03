@@ -59,6 +59,22 @@ describe('mcp music workflow', () => {
     return r.json()
   }
 
+  it('writes an MCP score import only to a new output file', async () => {
+    const song = join(dir, 'original.gladmusic')
+    const copy = join(dir, 'imported.gladmusic')
+    await ok('music_create', { out: song })
+    const original = readFileSync(song)
+    const file = join(import.meta.dirname, '../../../e2e/fixtures/conversion-matrix/matrix.abc')
+    const input = { file: song, ops: [{ op: 'importScore', file }] }
+    for (const options of [{}, { force: true }, { out: song, force: true }]) {
+      expect((await call('music_apply', { ...input, ...options })).isError).toBe(true)
+      expect(readFileSync(song)).toEqual(original)
+    }
+    await ok('music_apply', { ...input, out: copy })
+    expect(parseMusicFile(readFileSync(copy)).meta.title).toBe('Matrix Tune')
+    expect(readFileSync(song)).toEqual(original)
+  })
+
   it('mcp music workflow: write, harmonize, check, hear, engrave and exchange a song', async () => {
     const song = join(dir, 'tune.gladmusic')
     await ok('music_create', {

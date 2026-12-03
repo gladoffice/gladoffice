@@ -1,0 +1,64 @@
+{
+  "title": "Fail Word, Excel dan PowerPoint dalam GladOffice | GladOffice",
+  "description": "Buka dan simpan fail DOCX, XLSX dan PPTX dalam GladOffice. Ketahui aplikasi yang membuka setiap jenis fail, cara fon yang tiada dipaparkan dan dibenamkan, dan cara makro serta format lama dikendalikan.",
+  "h1": "Fail Word, Excel dan PowerPoint",
+  "lead": "Aplikasi [Dokumen](apps/doc), [Hamparan](apps/sheet) dan [Persembahan](apps/slides) membuka serta menyimpan fail Office dalam format asalnya. Halaman ini menerangkan perkara yang dikongsi oleh ketiga-tiganya: fon, makro dan format lama.",
+  "glyph": "file-text",
+  "apps": ["doc", "sheet", "slides"],
+  "sections": [
+    {
+      "h2": "Fon yang tiada pada peranti anda",
+      "list": [
+        {
+          "text": "Jika fail menyatakan fon yang dipaparkan menggunakan fon lain, jalur di atas dokumen memaklumkannya. **Butiran** menyenaraikan setiap fon dan fon penggantinya, dengan catatan sama ada lebarnya sama atau rupanya berbeza. Jika semua fon yang diganti mempunyai pengganti dengan lebar yang sama, jalur tidak ditunjukkan kerana susun atur tidak berubah."
+        },
+        {
+          "text": "Menutup jalur menyembunyikannya untuk fail itu sehingga fon dalam fail berubah. Fail menyimpan semua nama fon sebagaimana ditulis. Program lain boleh menggunakan fon asal jika fon itu dipasang."
+        },
+        {
+          "text": "Senarai fon memaparkan fon lazim pada peranti tanpa meminta kebenaran. Dalam Chrome dan Edge, butang **Tunjukkan semua fon pada peranti ini** meminta kebenaran sekali untuk mengakses semua fon yang telah dipasang."
+        }
+      ]
+    },
+    {
+      "h2": "Membenamkan fon ketika menyimpan",
+      "list": [
+        {
+          "text": "Dalam Dokumen dan Persembahan, **Simpan Sebagai** mempunyai suis **Benamkan fon**, yang dimatikan secara lalai. **Fail › Sifat dokumen…** mempunyai pilihan yang sama di bawah **Fon**. Pilihan disimpan dalam fail dan digunakan pada setiap penyimpanan berikutnya tanpa bertanya lagi."
+        },
+        {
+          "text": "Senarai memaparkan setiap fon yang digunakan oleh dokumen. Fon GladOffice dan fon yang sudah terkandung dalam fail ditandakan. Fon daripada peranti anda tidak pernah ditandakan secara lalai dan mempunyai tanda `*`. Anda yang membuat keputusan untuk membenamkan fon dan perlu mempunyai hak untuk berbuat demikian."
+        },
+        {
+          "text": "Calibri, Cambria dan fon Office lain yang dipaparkan oleh GladOffice dengan fon pengganti tidak dibenamkan. Nama fon tersebut kekal dalam fail."
+        },
+        {
+          "text": "**Bahagian setiap fon yang hendak dibenamkan** menawarkan **Seluruh fon**, **Bahagian yang digunakan** dan **Aksara yang digunakan**. Pilihan lalai, Aksara yang digunakan, menghasilkan fail paling kecil."
+        },
+        {
+          "text": "Firefox dan Safari tidak boleh membaca fon yang dipasang, jadi fon daripada peranti anda hanya boleh dibenamkan melalui Chrome, Edge atau aplikasi desktop."
+        }
+      ]
+    },
+    {
+      "h2": "Makro",
+      "list": [
+        {
+          "text": "Makro dalam fail `.docm`, `.xlsm` dan `.pptm` tidak pernah dijalankan. Simpan dan Simpan Sebagai dalam jenis fail berdaya makro yang sama mengekalkan makro tanpa perubahan."
+        },
+        {
+          "text": "Menyimpan dalam jenis fail lain, termasuk PDF, tidak menyertakan makro. Senarai jenis fail menunjukkan **Makro tidak disimpan dalam format ini.** sebelum fail ditulis."
+        }
+      ]
+    },
+    {
+      "h2": "Fail Office lama dan OpenDocument",
+      "list": [
+        {
+          "text": "Fail `.doc`, `.xls`, `.ppt` dan `.rtf` serta format OpenDocument dibuka dan disimpan melalui penukar dokumen yang berjalan pada peranti anda. Aplikasi web penuh dan aplikasi desktop menyertakannya. Dengan aplikasi web ringan atau dalam tab pelayar, penukar dimuat turun apabila diperlukan buat kali pertama."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/troubleshooting", "guides/getting-started", "guides/shortcuts"]
+}

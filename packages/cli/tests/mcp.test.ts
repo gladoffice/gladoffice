@@ -6,6 +6,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { defaultRegistry } from '../src/cli'
+import { PICTURE_TYPES } from '@gladoffice/templates/picture-records'
 import { DECK_TOOLS } from '../src/mcp/deck'
 import { loadCatalog } from '../src/commands/guide-run'
 import type { GuideDomain } from '../src/op-catalog'
@@ -57,7 +58,9 @@ describe('mcp tool table', () => {
     expect(tools.length).toBe(
       TOOLS.filter((t) => t.command !== 'model3d' && !['paged', 'cad'].includes(t.command)).length,
     )
-    expect(JSON.stringify(tools)).not.toMatch(/model3d|\b3d\b|\.glb/)
+    // design_pictures' type "3d" (rendered pictures, IMAGES.md §12) is no 3D feature
+    const groups = JSON.stringify(PICTURE_TYPES)
+    expect(JSON.stringify(tools).replaceAll(groups, '[]')).not.toMatch(/model3d|\b3d\b|\.glb/)
     // the build's switch, off under Vitest
     expect(resolveTools(registry).map((t) => t.name)).toEqual(tools.map((t) => t.name))
     expect(registry.get('model3d')).toBeUndefined()
@@ -367,6 +370,15 @@ describe('mcp server', () => {
     return { isError: r.isError === true, content, text, json: () => JSON.parse(text) }
   }
 
+  it('searches with guide query and opens the returned topic', async () => {
+    const result = await call('guide', { query: '水印' })
+    expect(result.isError).toBe(false)
+    expect(result.text).toContain('guide("pdf", "pdf_watermark_add")')
+    const entry = await call('guide', { domain: 'pdf', topic: 'pdf_watermark_add' })
+    expect(entry.isError).toBe(false)
+    expect(entry.text).toContain('Add a text watermark')
+  })
+
   it('lists the command tools and the deck tools with schemas', async () => {
     const { tools } = await client.listTools()
     const names = tools.map((t) => t.name)
@@ -545,8 +557,13 @@ describe('mcp server', () => {
     // parameters (convert, docs_apply, slides_apply, design_write) put the list 178 bytes over
     // 79 KiB at 81,074; their texts are already a few words and dropping them would leave an
     // agent guessing the value format.
-    expect(bytes).toBeLessThanOrEqual(80 * 1024)
-    expect(with3d).toBeLessThanOrEqual(80 * 1024)
+    // design read's --masters put the list one byte over at 81,921 on; with the masters,
+    // design_read, design_create, create_pptx and pdf_read texts trimmed: 77,406 off, 81,740
+    // on (2026-12-02).
+    // owner decision 2026-12-03: 96 KB, about 4k more tokens; trimming would invalidate 20
+    // translated docs pages (the build-24 merges put the list at 81,975 on, 82,151 with .gladaudio)
+    expect(bytes).toBeLessThanOrEqual(96 * 1024)
+    expect(with3d).toBeLessThanOrEqual(96 * 1024)
     expect(bytes).toBeLessThan(with3d)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })

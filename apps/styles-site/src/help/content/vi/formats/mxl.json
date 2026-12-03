@@ -1,0 +1,65 @@
+{
+  "title": "Tệp MXL: MusicXML nén và cách mở | GladOffice",
+  "description": "MXL là bản nhạc MusicXML đóng trong ZIP. Mở miễn phí trong trình duyệt, phát, lưu thành MusicXML thuần, MIDI hoặc PDF.",
+  "h1": "MXL",
+  "name": "MusicXML nén",
+  "lead": "MXL là MusicXML trong ZIP. Chứa cùng bản nhạc như `.musicxml` nhưng tệp nhỏ hơn nhiều.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.mxl`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.recordare.musicxml`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Recordare, thuộc MusicXML; nay là W3C Music Notation Community Group"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "ZIP có bản nhạc MusicXML và `META-INF/container.xml` trỏ tới nó"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp MXL là gì",
+      "paragraphs": [
+        "MusicXML dài dòng: mỗi nốt vài dòng XML, nên tổng phổ dàn nhạc đầy đủ có thể nhiều megabyte. MXL đóng XML vào ZIP, nhỏ hơn nhiều lần. MuseScore và nhiều chương trình ký âm xuất `.mxl` được.",
+        "Trong tệp lưu trữ, `META-INF/container.xml` nêu tên tệp bản nhạc, là MusicXML thường. MXL cũng có thể chứa tệp khác như ảnh bên cạnh bản nhạc."
+      ]
+    },
+    {
+      "h2": "GladOffice mở thế nào",
+      "paragraphs": [
+        "Ứng dụng Âm nhạc và bản nhạc kiểm tra trước khi giải nén, từ chối ZIP hỏng hoặc quá lớn thay vì làm đầy bộ nhớ. Sau đó đọc bản nhạc `container.xml` nêu, chuyển đúng như với `.musicxml`.",
+        "Ứng dụng không ghi `.mxl`. Tệp › Xuất › MusicXML… ghi `.musicxml` không nén; mọi chương trình đọc MXL cũng đọc được."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Mở bản nhạc nén để phát, sửa, xuất MusicXML, MIDI, ABC, âm thanh hoặc bản nhạc PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Nội dung", "Kích thước", "GladOffice"],
+    "rows": [
+      {
+        "label": "MXL",
+        "cells": ["MusicXML trong ZIP", "Nhỏ", "Mở"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["Văn bản XML thuần", "Lớn", "Mở và xuất"]
+      },
+      {
+        "label": "MSCZ",
+        "cells": ["Định dạng ZIP riêng của MuseScore", "Nhỏ", "Sắp có"]
+      }
+    ]
+  },
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
+}

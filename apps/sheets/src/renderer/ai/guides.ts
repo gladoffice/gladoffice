@@ -38,7 +38,7 @@ const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
   layout: {
     description:
-      'Sorting & layout: sortRange semantics and limits, merge/unmerge, row heights/column widths, hiding rows/columns, group/outline',
+      'Sorting & layout: sortRange semantics, multi-level keys and limits, merge/unmerge, row heights/column widths and autofit, hiding rows/columns, group/outline',
     content: layoutGuide,
   },
   structure: {

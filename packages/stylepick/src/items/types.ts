@@ -31,6 +31,13 @@ export type StrokeKind =
   | 'chain'
   | 'zipper'
 
+/** artboard's hand-drawn fill styles (`SketchFillStyle`), spelled out as StrokeKind is */
+export type SketchFillStyle = 'hachure' | 'cross-hatch' | 'zigzag' | 'dots'
+
+/** a never list's hue families and flags (4.5), as artboard's `NeverHue` and `NeverFlag` */
+export type NeverHue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 'pink'
+export type NeverFlag = 'gradient' | 'shadow' | 'soft-shadow' | 'glow'
+
 export const ITEMS = [
   'colour',
   'fonts',
@@ -107,6 +114,8 @@ export interface LineValues {
   caps: 'butt' | 'round' | 'square'
   role: ColourRole
   glow?: boolean
+  /** accent shapes filled by hand in this style (docs/spec/stylepick.md 5.8.5) */
+  fillSketch?: SketchFillStyle
 }
 
 export interface ShadowValue {
@@ -118,9 +127,15 @@ export interface ShadowValue {
   alpha: number
   inner?: boolean
 }
+/** the kinds of element a shape option can give corners of their own (4.2, Per-element radius) */
+export const RADIUS_ROLES = ['card', 'button', 'input', 'image', 'badge'] as const
+export type RadiusRole = (typeof RADIUS_ROLES)[number]
+
 export interface ShapeValues {
   /** fraction of the shorter side, 0–0.5 (mask options 0) */
   radius: number
+  /** per kind of element, a fraction of its shorter side 0–0.5 over `radius` */
+  radii?: Partial<Record<RadiusRole, number>>
   shadow?: ShadowValue
   glow?: { role: ColourRole; size: number }
   outline?: { width: number; role: ColourRole; style?: 'dashed'; alpha?: number }

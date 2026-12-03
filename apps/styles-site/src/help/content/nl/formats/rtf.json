@@ -1,0 +1,86 @@
+{
+  "title": "RTF-bestand: Rich Text Format openen en omzetten | GladOffice",
+  "description": "RTF bewaart opgemaakte documenten als platte tekst en werkt in vrijwel elke tekstverwerker. Open, bewerk en bewaar .rtf in je browser of zet het om naar DOCX.",
+  "h1": "RTF",
+  "name": "Rich Text Format",
+  "lead": "RTF slaat een opgemaakt document op als platte tekst met besturingswoorden. Vrijwel elke tekstverwerker kan het openen, waardoor het tientallen jaren een gangbaar uitwisselingsformaat was.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.rtf`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/rtf` of `text/rtf`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Platte tekst: groepen tussen accolades en besturingswoorden met een backslash, beginnend met `{\\rtf1`"
+    },
+    {
+      "label": "Laatste versie",
+      "value": "RTF 1.9.1, 2008"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een RTF-bestand?",
+      "paragraphs": [
+        "Een RTF-bestand is leesbare tekst waarin opmaak als opdrachten staat: `\\b` schakelt vet in, `\\par` beëindigt een alinea en accolades groeperen de tekst waarop een opdracht van toepassing is. Lettertypen en kleuren staan in tabellen aan het begin van het bestand.",
+        "Omdat het platte tekst is, kunnen programma's RTF eenvoudig schrijven. WordPad op Windows en TextEdit op macOS gebruiken het, en veel programma's exporteren rapporten en brieven als RTF. Microsoft ontwikkelt het formaat niet meer."
+      ]
+    },
+    {
+      "h2": "Beperkingen van RTF",
+      "list": [
+        {
+          "text": "Nieuwere Word-functies hebben geen RTF-equivalent en worden daarom vereenvoudigd of gaan verloren in een RTF-bestand."
+        },
+        {
+          "text": "Afbeeldingen worden geschreven als hexadecimale tekst, waardoor een RTF met afbeeldingen veel groter is dan dezelfde DOCX."
+        },
+        {
+          "text": "RTF kan geen macro's bevatten."
+        }
+      ]
+    },
+    {
+      "h2": "Hoe GladOffice RTF opent",
+      "paragraphs": [
+        "De app Document opent RTF via de documentconverter, LibreOffice gebouwd voor WebAssembly, die in je browser draait. Het bestand wordt DOCX om te bewerken en opnieuw RTF bij het opslaan. De converter, ongeveer 35 MB, wordt de eerste keer gedownload en daarna bewaard voor offlinegebruik."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Opent RTF via de documentconverter, bewerkt het, slaat het op als RTF, DOCX, DOC of ODT en exporteert PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Bestandstype", "Opmaak", "Afbeeldingen"],
+    "rows": [
+      {
+        "label": "RTF",
+        "cells": [
+          "Platte tekst met besturingswoorden",
+          "Gangbare opmaak, tabellen",
+          "Als hextekst, groot"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ZIP met XML", "Alle Word-opmaak", "Als bestanden, gecomprimeerd"]
+      },
+      {
+        "label": "TXT",
+        "cells": ["Platte tekst", "Geen", "Geen"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
+}

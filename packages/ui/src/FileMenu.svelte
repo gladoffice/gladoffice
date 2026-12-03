@@ -176,6 +176,17 @@
       disabled: !canSaveAs,
       onSelect: onSaveAs,
     },
+    // a document in a git folder: the shell saves and asks for a note (git-folder.md)
+    ...(offer.saveWithNote && !viewer
+      ? [
+          {
+            label: offer.saveWithNote,
+            command: 'file-menu.save-with-note',
+            disabled: !canSave,
+            onSelect: shellRequest('gladoffice-save-with-note-request'),
+          },
+        ]
+      : []),
     // the tab's name is the document's: the shell renames it (docs/spec/shell.md, Tabs › Names)
     ...(viewer
       ? []

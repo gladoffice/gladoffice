@@ -1,0 +1,71 @@
+{
+  "title": "Soubor TEX: co je soubor LaTeX a jak ho otevřít | GladOffice",
+  "description": "Soubor .tex je zdroj LaTeX: text s příkazy pro články, závěrečné práce a vzorce. Otevřete a upravte ho se zvýrazněním LaTeX v prohlížeči. Zdarma, bez nahrávání.",
+  "h1": "TEX",
+  "name": "Zdrojový soubor LaTeX nebo TeX",
+  "lead": "Soubor `.tex` je zdroj dokumentu LaTeX: text s příkazy jako `\\section{}` a vzorci mezi dolary. Program TeX ho převede na PDF.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.tex`"
+    },
+    {
+      "label": "Autor",
+      "value": "TeX od Donalda Knutha; LaTeX od Leslieho Lamporta postavený na něm"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Prostý text s příkazy"
+    },
+    {
+      "label": "Do PDF sestavují",
+      "value": "pdfLaTeX, XeLaTeX, LuaLaTeX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor TEX",
+      "paragraphs": [
+        "Dokument LaTeX začíná `\\documentclass`, načítá balíčky pomocí `\\usepackage` a obsahuje text mezi `\\begin{document}` a `\\end{document}`. Vzorce jsou mezi znaky `$` nebo v prostředích jako `equation`. Projekt často zahrnuje několik souborů `.tex`, bibliografii `.bib` a obrázky.",
+        "V LaTeXu píší matematici, fyzici, informatici a mnoho časopisů a šablony univerzitních závěrečných prací často přicházejí jako soubory `.tex`."
+      ]
+    },
+    {
+      "h2": "Co dělá Kód a text s LaTeXem",
+      "list": [
+        {
+          "text": "Zvýrazňuje příkazy, prostředí, komentáře a matematiku. Zvýrazňovač se načte až při otevření souboru LaTeX nebo výběru LaTeX v nabídce syntaxe."
+        },
+        {
+          "text": "Nabízí Najít a nahradit s regulárními výrazy, Zalamovat řádky pro dlouhé odstavce a Kontrola pravopisu pro běžný text."
+        },
+        {
+          "text": "Dokument nesestavuje: soubor `.tex` nemá náhled PDF."
+        }
+      ]
+    },
+    {
+      "h2": "Vzorce bez instalace TeXu",
+      "paragraphs": [
+        "Pokud potřebujete vzorce místo celého dokumentu LaTeX, napište je do souboru [Markdown](formats/md) mezi `$…$` či `$$…$$`. Kód a text je v náhledu vykreslí pomocí KaTeX a Soubor › Exportovat jako Word… je převede na upravitelné rovnice Wordu."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otevírá a ukládá ho se zvýrazněním LaTeX, hledáním a kontrolou pravopisu. Nesestavuje ho."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Umí GladOffice převést soubor .tex na PDF?",
+      "a": "Ne. K tomu potřebujete nástroj TeX, například pdfLaTeX. Soubor › Tisk… v aplikaci Kód a text tiskne zdrojový text, nikoli vysázený dokument."
+    },
+    {
+      "q": "Umí Kontrola pravopisu přeskakovat příkazy LaTeX?",
+      "a": "Kontrola pravopisu používá kontrolu pravopisu prohlížeče, která LaTeX nezná, takže může označovat názvy příkazů. Je vypnutá, dokud ji nezapnete."
+    }
+  ],
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
+}

@@ -62,7 +62,7 @@ export const TOOLS: ToolSpec[] = [
     plainText: true,
     fixed: ['--surface', 'mcp'],
     description:
-      'The op reference: read an op\'s group (fields, notes, examples) before its first use. guide(domain) lists groups and ops (guide("viewers"): read tools for e-books, email, notebooks, calendars, archives, fonts); topic narrows to a group or op. guide("slides", "design") is the staged deck workflow, guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide for a new design, page or deck. Also gladoffice://guide/* resources.',
+      'The op reference: set query to search for ops and guide topics across domains, then follow the returned guide(domain, topic) call. guide() lists domains; guide(domain) lists groups and ops; topic reads the fields, notes and examples. guide("viewers") lists file readers. guide("slides", "design") is the staged deck workflow, guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide. Also gladoffice://guide/* resources.',
     positionals: [
       {
         key: 'domain',
@@ -71,11 +71,11 @@ export const TOOLS: ToolSpec[] = [
       },
       {
         key: 'topic',
-        description: `a group, an op name, for slides: design | spec, for design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check${GUIDE_TOPICS_3D}`,
+        description: `a group, an op name, for slides: design | spec, for design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts${GUIDE_TOPICS_3D}`,
         optional: true,
       },
     ],
-    options: ['index'],
+    options: ['query', 'index'],
   },
   // the viewers' read tools (docs/spec/viewers.md, AI › CLI and MCP)
   ...VIEWER_TOOLS.map((t): ToolSpec => ({

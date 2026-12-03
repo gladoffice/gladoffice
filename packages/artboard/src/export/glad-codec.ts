@@ -34,6 +34,8 @@ const GLAD_MEDIA: readonly (readonly [type: string, ext: string])[] = [
   ['audio/opus', 'opus'],
   ['audio/flac', 'flac'],
   ['audio/webm', 'weba'],
+  // the sound of an audio-only QuickTime file (media/import.ts); QuickTime's audio extension
+  ['audio/quicktime', 'qta'],
   ['audio/wav', 'wav'],
   ['video/mp4', 'mp4'],
   ['video/webm', 'webm'],
@@ -50,6 +52,8 @@ const TYPE_OF = new Map(GLAD_MEDIA.map(([type, ext]) => [ext, type]))
 const DATA_URL = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]*={0,2})$/
 /** a string that is a media path */
 const MEDIA_PATH = /^media\/[0-9a-f]{16}\.[a-z0-9]{1,10}$/
+/** the package's own entries besides its media (the reader refuses a page file not listed) */
+const OWN = /^(?:mimetype|kind|document\.json|pages\/[^/]+\.json)$/
 
 async function mediaName(bytes: Uint8Array, ext: string): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as BufferSource))
@@ -189,23 +193,35 @@ export async function readGladEntries(
   const { doc, where } = assemblePackage(text, entries.keys(), fail, found)
   // a file is named by its hash: one whose bytes do not match was changed or swapped
   const used = new Set<string>()
+  // one string per medium, however many elements use it (a shared background on every page)
+  const base64 = new Map<string, string>()
+  const dataUrls = new Map<string, string>()
   const fileAt = (value: string) => {
     if (!MEDIA_PATH.test(value)) return undefined
     used.add(value)
     return entries.get(value)
+  }
+  const base64Of = (value: string, file: Uint8Array) => {
+    let text = base64.get(value)
+    if (text === undefined) base64.set(value, (text = toBase64(file)))
+    return text
   }
   const inline = mapStrings(
     doc,
     (value) => {
       const file = fileAt(value)
       const type = file && TYPE_OF.get(value.slice(value.lastIndexOf('.') + 1))
-      return type ? `data:${type};base64,${toBase64(file)}` : value
+      if (!type) return value
+      let url = dataUrls.get(value)
+      if (url === undefined)
+        dataUrls.set(value, (url = `data:${type};base64,${base64Of(value, file)}`))
+      return url
     },
     (el) => {
       const { poster: _poster, ...payload } = el[opaqueElement].original
       mapStrings(payload, (value) => {
         const file = fileAt(value)
-        if (file) (el[opaqueElement].media ??= {})[value] = toBase64(file)
+        if (file) (el[opaqueElement].media ??= {})[value] = base64Of(value, file)
         return value
       })
     },
@@ -215,6 +231,8 @@ export async function readGladEntries(
     if (file && (await mediaName(file, path.slice(path.lastIndexOf('.') + 1))) !== path)
       fail(`${path} does not match its contents`)
   }
+  // what is not part of the package (a note, a media file nothing uses): a save leaves it out
+  notes?.extra?.push(...[...entries.keys()].filter((path) => !used.has(path) && !OWN.test(path)))
   return parseGladModel(inline, { notes, where, newer: !!found.newer })
 }
 

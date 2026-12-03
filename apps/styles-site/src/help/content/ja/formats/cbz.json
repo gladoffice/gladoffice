@@ -1,0 +1,91 @@
+{
+  "title": "CBZファイルとは？読み方と変換方法 | GladOffice",
+  "description": "CBZはページ画像をZIPにまとめたコミック形式です。ブラウザーで読み、PDF、EPUB、AZW3に変換できます。無料、アップロード不要。",
+  "h1": "CBZ",
+  "name": "コミック用ZIPアーカイブ",
+  "lead": "CBZはコミックや漫画のファイルで、ページ画像をZIPにまとめ、ファイル名の順に読みます。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.cbz`"
+    },
+    {
+      "label": "メディアタイプ",
+      "value": "`application/vnd.comicbook+zip`"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "各ページ1枚のJPEG、PNGなどを含むZIP"
+    },
+    {
+      "label": "関連形式",
+      "value": "CBR（RAR）、CB7（7z）、CBT（TAR）"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "CBZファイルとは",
+      "paragraphs": [
+        "CBZは拡張子を変えた通常のZIPです。各ページは1枚の画像で、リーダーは名前順に表示するため、通常`001.jpg`、`002.jpg`のように名前を付けます。シリーズ名、巻数、作者を記した`ComicInfo.xml`を含むものもあります。",
+        "他の文字は別のアーカイブ種別を表します。CBRはRAR、CB7は7z、CBTはTARです。"
+      ]
+    },
+    {
+      "h2": "GladOfficeによるCBZの読み込み",
+      "list": [
+        {
+          "text": "[電子書籍アプリ](apps/ebook)は1ページ1画像で名前順に表示し、数字は数値として並べるため、`page2`が`page10`の前になります。"
+        },
+        {
+          "text": "ページはJPEG、PNG、GIF、BMP、WebP、SVG、AVIFを使えます。拡張子は小文字で照合するため、`PAGE01.JPG`という画像はスキップします。"
+        },
+        {
+          "text": "最初のページを表紙、ファイル名をタイトルとし、`ComicInfo.xml`は読みません。"
+        },
+        {
+          "text": "CBRは開けません。"
+        }
+      ]
+    },
+    {
+      "h2": "コミックを変換",
+      "paragraphs": [
+        "ファイル › 名前を付けて保存…で、CBZを1ページ1画像のPDF、固定レイアウトEPUB、AZW3にできます。コミックには編集する文字がないため、Wordや**ドキュメントとして編集**は選べません。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "コミックをページごとに表示し、1ページ1画像のPDF、EPUB、AZW3に保存できます。"
+    }
+  ],
+  "compare": {
+    "columns": ["形式", "内部のアーカイブ", "GladOfficeで開く"],
+    "rows": [
+      {
+        "label": "CBZ",
+        "cells": ["ZIP", "可能"]
+      },
+      {
+        "label": "CBR",
+        "cells": ["RAR", "不可"]
+      },
+      {
+        "label": "CB7",
+        "cells": ["7z", "不可"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["なし。1つの文書内に各ページを保持", "PDFアプリで可能"]
+      }
+    ]
+  },
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
+  "faq": [
+    {
+      "q": "CBZ内のファイルを見るには？",
+      "a": "`.cbz`は常に電子書籍アプリで開きます。画像をファイルとして確認するには、コピーの拡張子を`.zip`に変え、[アーカイブアプリ](apps/archive)で開いてください。"
+    }
+  ]
+}

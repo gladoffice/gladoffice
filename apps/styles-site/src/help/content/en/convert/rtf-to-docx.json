@@ -1,0 +1,76 @@
+{
+  "title": "Convert RTF to DOCX free, Rich Text to Word online | GladOffice",
+  "description": "Convert Rich Text Format files from WordPad, TextEdit or other programs to Word DOCX in your browser. Free, no upload and no account.",
+  "h1": "Convert RTF to DOCX",
+  "lead": "Turn a Rich Text Format file into a Word document.",
+  "app": "doc",
+  "why": {
+    "h2": "Why convert RTF to DOCX",
+    "text": "Many programs export letters and reports as RTF, and WordPad and TextEdit save it. RTF has not changed since 2008, stores images as long hexadecimal text, and holds fewer of Word's features. A DOCX is usually smaller and is what most people expect.",
+    "src": ["general: Rich Text Format, Microsoft RTF specification 1.9.1 (2008)"]
+  },
+  "steps": [
+    {
+      "title": "Open the .rtf file",
+      "text": "Press **Open Document** on this page, then choose File › Open…, or drop the `.rtf` file on the window. It opens through the document converter, which downloads about 35 MB the first time.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "docs/spec/shell.md › Dropping files anywhere opens them",
+        "docs/spec/docs-format-entry.md",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    },
+    {
+      "title": "Save as Word Document",
+      "text": "Choose File › Save As…. Under **Save as type**, pick Word Document (.docx), then choose where to save.",
+      "src": ["apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_docx"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The text with its fonts, sizes, bold, italic, colours and paragraph formatting, as LibreOffice reads them from RTF.",
+      "src": [
+        "docs/spec/architecture.md › The converter",
+        "general: LibreOffice Writer's RTF import"
+      ]
+    },
+    {
+      "text": "Tables and images. In the DOCX, images are stored as image files, which usually makes the file much smaller.",
+      "src": ["general: Rich Text Format \\pict and Office Open XML media parts"]
+    },
+    {
+      "text": "The original `.rtf`, which is not changed.",
+      "src": ["docs/spec/docs-format-entry.md"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Objects some programs embed in RTF, such as OLE objects, may come out as an image or be dropped.",
+      "src": ["general: OLE objects in Rich Text Format"]
+    },
+    {
+      "text": "The converter does not yet list what did not carry over.",
+      "src": ["docs/spec/architecture.md › The converter"]
+    },
+    {
+      "text": "After Save As the tab edits the DOCX, and the undo history starts again.",
+      "src": ["docs/spec/docs-format-entry.md"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF from WordPad and TextEdit",
+      "paragraphs": [
+        "WordPad on Windows and TextEdit on macOS save formatted text as RTF. These files hold simple formatting, so they usually convert to DOCX without visible changes."
+      ],
+      "src": ["general: RTF as the rich text format of WordPad and TextEdit"]
+    }
+  ],
+  "related": [
+    "convert/docx-to-rtf",
+    "convert/doc-to-docx",
+    "convert/rtf-to-pdf",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

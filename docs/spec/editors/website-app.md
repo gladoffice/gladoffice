@@ -280,6 +280,46 @@ clamp(0, calc((0.56 - l) * 1000), 1) 0 h)`: a label that reads better on white, 
       always, under reduced motion when the viewer's system decides, never under `always`.
       Without motion nothing moves and nothing fades: the tint and the underline are there at
       once, a card or picture brightens (`filter: brightness(1.08)`) instead of lifting.
+    - **Hover and press in the style's numbers** (owner request, 2026-12-02; stylepick.md
+      5.8.8, Interaction states). The default hovers take their numbers from
+      `doc.design.states` (`linkCss(policy, states)`, `export/html/states.ts`): the button
+      tint (`hover.tint`, 12 % by default), the card and picture lift (`hover.lift`, 3 px) and
+      the soft drop shadow it casts (`hover.shadow`, a `drop-shadow` blur in px, none by
+      default; `rgb(0 0 0 / .16)`, which reads in both schemes), over `hover.duration` ms with
+      `hover.easing`. A press (`:active` while hovered or focused, so it outranks the hover)
+      deepens a button's tint to `press.tint` and moves cards and pictures to `press.lift`
+      (negative sinks below rest); a button never rises, it sinks by a negative `press.lift`
+      and otherwise stays still, over `press.duration` ms with
+      `press.easing`. Without `states` the numbers are the `smooth` row (12 %, 3 px, 200 ms,
+      `cubic-bezier(.2,.7,.3,1)`; press 20 %, 1 px, 100 ms, `ease-out`). Still rules
+      (reduced motion, `never`) are as above: no lift, no shadow, no press movement, no
+      transition, the tints kept; their press rules are as specific as the moving ones and
+      come after them. The pointer lift and its shadow wait for a device that hovers
+      (`@media (hover:hover)`), so a tap on a phone does not leave a card lifted; keyboard
+      focus lifts on any device, and the press is outside the query. The still brightening
+      waits for the same query (focus brightens on any device), so a tap leaves no card bright. Each number is clamped
+      (tint 0–0.4, lift −12–24, shadow 0–48, duration 0–1000); an easing is kept only as a
+      keyword, `cubic-bezier()` with both x in 0–1, or `steps()` of 1–999 (2 or more with
+      `jump-none`), at most 64 characters, checked by length first and then by a pattern that
+      reads each number once (`isEasing`, `utils/states.ts`); anything else falls back to the
+      default, so a file cannot write CSS of its own. **Which press wins:** a link or card
+      with a press of its own (`tap-press`, on it, on what it holds, or listening on it) is
+      marked `gl-np` and plays only its own press: the default press (tint and movement)
+      skips it; its default hover stays (a press is not a hover, below). Where presses of
+      their own do not play (the still rules: `never`, reduced motion) the still default press
+      is for every link, `gl-np` included, at the same specificity. A button with a hover of
+      its own (`gl-ohb`) and no press of its own still takes the default press while moving
+      (its hover tint stays its own). Exported CSS only:
+      no script measures or moves anything. Acceptance
+      (`packages/artboard/src/export/html/states.test.ts`): `without states the hovers keep
+the default numbers`, `the style's numbers reach the hover and press rules`, `a press
+outranks the hover`, `a press that does not move leaves a button still`, `reduced motion
+keeps the tints and drops every movement`, `the still brightening waits for a device that
+hovers, focus brightens everywhere`, `under never only the still rules are written`,
+      `an easing that is not a timing function falls back`, `a long easing is refused at once`,
+      `numbers out of range are clamped`, `a button with a hover of its own still takes the
+default press`; `semantic.test.ts`: `a link with a press of its own
+plays only its own press`.
     - **A press is not a hover** (QA scan 3, E1, 2026-11-03). A press (`tap-press`, the apps'
       buttons and tab bars) plays on pointer down only, so a link whose only effect is a press
       still gets its kind's default hover. A press on a box holding links to one place (a
@@ -434,8 +474,8 @@ within its limits`, `a phone-width window has no window button`.
     - Unit (`apps/web/tests/static-headers.test.ts`): `the present frame runs only its
 own bootstrap and blob scripts and loads nothing`.
     - E2E (`e2e/web/web-present.spec.ts`): `presenting a website shows its exported HTML
-full screen and Esc leaves`, `presenting an app shows its clickable prototype
-phone-sized`, `a presented website switches light and dark and resizes in a window`.
+full screen and Esc leaves` (it also switches light and dark and resizes in a window),
+      `presenting an app shows its clickable prototype phone-sized`.
 - **Acceptance:**
   - `web design exports a zip with index.html and assets`
   - `semantic export opens the generated code in Code & Text (mocked provider)`
@@ -685,7 +725,10 @@ documents, and its dialog and the share picture's renderer load only when used.
 lang>` (and `dir` from it), `<meta name="description">`, `og:type` `website`,
   `og:title`, `og:description`, `og:image`, `twitter:card` (`summary_large_image` with a
   picture, else `summary`) and `<link rel="icon">`. The pictures are files beside the pages
-  (`share.<ext>`, `favicon.<ext>`). Without a site address they are named relatively, and
+  (`share.<ext>`, `favicon.<ext>`), except an SVG, which is never a file of the site
+  (opened by its address it would run its own script in the site's origin): an SVG
+  favicon stays a data URL in its link, and an SVG share picture gives no `og:image`
+  (`an SVG favicon or share picture is never a file of the exported site`). Without a site address they are named relatively, and
   there is no `og:url` or canonical link. With one, `og:image` and the favicon link are
   absolute (the address plus the file), and every page adds `og:url` and `<link
 rel="canonical">` with its own absolute address (the home page: the site address
@@ -723,7 +766,9 @@ there is no default service and no built-in endpoint of anyone else. Part of Web
 - **Export (websites):** with an address, every page with form controls gets one
   `<form id="gladoffice-form" action method>` (and `enctype="text/plain"` for `mailto:`),
   every control joins it through its `form` attribute, and a button control becomes
-  `type="submit"`. Without an address nothing changes: the button stays `type="button"`, so
+  `type="submit"`. In a single HTML file, where every page's ids are renamed, the controls'
+  `form` attributes follow their page's form (`a single HTML site's form controls still
+belong to their page's form`). Without an address nothing changes: the button stays `type="button"`, so
   pressing it sends nothing. Every page's head carries a CSP `<meta>` for `form-action`
   (owner decision, 2026-11-19): with an address, `'self' https:` (the post and the
   redirects form services make after it, to any https page), plus the address's own origin
@@ -931,8 +976,8 @@ footer of a generated page links to the list page when List pages is on`;
 is an Open Graph article with its publication day`; E2E
   `e2e/web/site-standard-pages.spec.ts` (Chromium): `standard pages are off by default and
 turning them on shows Auto-generated pages`, `convert to ordinary page makes a generated page
-editable`, `a template's own article page wins over the generated one`, `the export holds only
-the standard pages that are on`.
+editable`, `the export holds only the standard pages that are on` (it opens with Article
+  on, so a template's own article page wins over the generated one).
 
 ## Semantic HTML export
 

@@ -40,13 +40,13 @@ const pointer = (type: string, element: Element, pointerType = 'mouse') => {
 }
 const items = () => [...list.querySelectorAll<HTMLAnchorElement>('[role="menuitem"]')]
 
-it('the Information menu lists Styles, Knowledge, Licenses, Privacy and About in the interface language', () => {
+it('the Information menu lists Styles, Help, Licenses, Privacy and About in the interface language', () => {
   expect(button.getAttribute('aria-label')).toBe('Information')
   expect(button.getAttribute('title')).toBe('Information')
   expect(button.getAttribute('aria-haspopup')).toBe('menu')
   expect(items().map((link) => link.textContent)).toEqual([
     'Styles',
-    'Knowledge',
+    'Help',
     'Licenses',
     'Privacy',
     'About',
@@ -57,22 +57,23 @@ it('the Information menu lists Styles, Knowledge, Licenses, Privacy and About in
   }
   expect(items().map((link) => link.getAttribute('href'))).toEqual([
     'styles/',
-    'knowledge',
+    'help',
     'licenses',
     'privacy',
     'about',
   ])
-  // Chinese: the Chinese labels and pages (the Knowledge site and the style site have zh)
+  // Chinese: the Chinese labels and pages (the Help site and the style site have zh), the
+  // language first (owner, 2026-12-01)
   const chinese = infoLinks((key) => zh[key], 'zh')
   expect(chinese.map((link) => link.label)).toEqual([
     zh.footerStyles,
-    zh.footerKnowledge,
+    zh.footerHelp,
     zh.footerLicenses,
     zh.privacyLink,
     zh.footerAbout,
   ])
-  expect(chinese[0]!.href).toBe('styles/zh/')
-  expect(chinese[1]!.href).toBe('zh/knowledge')
+  expect(chinese[0]!.href).toBe('zh/styles/')
+  expect(chinese[1]!.href).toBe('zh/help')
 })
 
 it('the Information menu opens on hover and stays open while the pointer crosses to it', () => {

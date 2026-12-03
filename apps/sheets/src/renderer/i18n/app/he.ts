@@ -702,7 +702,6 @@ export const he = {
   appFormatPaneDetail: 'צירים, רוחב מרווח, הפרדה',
   appGroupChartActions: 'פעולות תרשים',
   appRemoveFromSheet: 'הסר מהגיליון',
-  appGroupAiAssistant: 'עוזר AI',
   appGroupTables: 'טבלאות',
   appFromSelection: 'מהבחירה',
   appEditPivotTable: 'ערוך טבלת ציר',

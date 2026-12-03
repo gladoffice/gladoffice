@@ -3290,6 +3290,93 @@
       "status": "covered"
     },
     {
+      "id": "ai.pdf_annotation_update",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent changes an annotation's colour, width, opacity and font size through the properties command",
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent refuses annotation properties the annotation's kind does not have"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_link_add",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent adds web and page links through the link command"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_objects_list",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-objects.test.ts › PDF agent lists page objects with their indices, boxes and text style"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_objects_delete",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-objects.test.ts › PDF agent deletes text and images through the edit-mode Delete commands and undoes the run"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_object_transform",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-objects.test.ts › PDF agent moves, resizes, rotates and flips an image and moves text",
+        "apps/pdf/tests/app/pdf-agent-objects.test.ts › PDF agent refuses resizing, rotating or flipping text and missing objects without a change"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_objects_arrange",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-objects.test.ts › PDF agent layers, aligns and distributes objects through the Arrange handlers"
+      ],
+      "status": "covered",
+      "note": "Only zOrder back, align left and distribute vertical are run; the other modes share the toolbar handlers' own tests."
+    },
+    {
+      "id": "ai.pdf_text_style",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-objects.test.ts › PDF agent restyles existing text: family, size, colour, bold, italic and outline"
+      ],
+      "status": "covered",
+      "note": "Standard fonts only; embedding a GladOffice or device family needs the font sites."
+    },
+    {
+      "id": "ai.pdf_redact_area",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-redaction-area.test.ts › PDF agent redacts areas through the redaction commands in one history entry",
+        "apps/pdf/tests/app/pdf-agent-redaction-area.test.ts › PDF agent area redaction refuses pending marks and a signed source"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_redactions_apply",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-redaction-area.test.ts › PDF agent applies the user's pending redaction marks and refuses when there are none",
+        "apps/pdf/tests/app/pdf-agent-redaction-area.test.ts › PDF agent area redaction refuses pending marks and a signed source"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "ai.pdf_pages_insert_file",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
@@ -4518,6 +4605,24 @@
       "defined": "apps/pdf/src/headless/catalog.ts",
       "tests": [
         "packages/cli/tests/pdf-apply.test.ts › pdf apply merges pages of another PDF at a position and deletes, rotates and reorders pages"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_pages_add_numbers",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "packages/cli/tests/pdf-apply.test.ts › pdf apply numbers rotated pages in their visible footer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_pages_add_watermark",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "packages/cli/tests/pdf-apply.test.ts › pdf_apply adds a Unicode text watermark to all pages"
       ],
       "status": "covered"
     },

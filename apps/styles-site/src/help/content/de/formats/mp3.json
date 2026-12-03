@@ -1,0 +1,117 @@
+{
+  "title": "MP3-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
+  "description": "MP3 ist das am weitesten abspielbare verlustbehaftete Audioformat. Bearbeiten Sie MP3 gratis im Browser und wandeln Sie es in WAV, FLAC, M4A oder Ogg Opus um.",
+  "h1": "MP3",
+  "name": "MPEG-1 Audio Layer III",
+  "lead": "MP3 ist komprimiertes Audio, das auf fast jedem Gerät spielt. Es spart Platz, indem es am wenigsten hörbaren Ton weglassen. Manche Details gehen dadurch dauerhaft verloren.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.mp3`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`audio/mpeg`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Moving Image Experts Group (MPEG), mit Fraunhofer IIS"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 11172-3 und ISO/IEC 13818-3"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Verlustbehaftet komprimiertes Audio, ein Strom kurzer Frames"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine MP3-Datei ist",
+      "paragraphs": [
+        "MP3 komprimiert Ton anhand eines Modells des menschlichen Gehörs. Leise Klänge neben lauten und sehr hohe Frequenzen werden mit weniger Details gespeichert oder weggelassen. Bei 128 bis 192 kbit/s benötigt MP3 etwa ein Siebtel bis ein Elftel des Speicherplatzes desselben Tons als CD-Audio mit 1.411 kbit/s.",
+        "Der Verlust ist dauerhaft. Umwandeln von MP3 in WAV oder FLAC bringt fehlende Details nicht zurück, und jede erneute MP3-Codierung verliert weitere."
+      ]
+    },
+    {
+      "h2": "Was enthalten ist",
+      "list": [
+        {
+          "text": "Eine Folge von Frames, jeweils mit kurzem Header für Bitrate, Abtastrate und Kanalmodus."
+        },
+        {
+          "text": "Oft ein ID3-Tag mit Titel, Interpret, Album und Coverbild am Dateianfang (ID3v2) oder Ende (ID3v1)."
+        },
+        {
+          "text": "Manchmal ein Informationsframe am Anfang mit Länge und Encoder-Verzögerung, damit Player lückenlos abspielen können."
+        }
+      ]
+    },
+    {
+      "h2": "Was GladOffice als MP3 schreibt",
+      "paragraphs": [
+        "Die Audio-App schreibt Stereo-MP3 mit einer unter „Speichern unter“ wählbaren konstanten Bitrate von 96 bis 320 kbit/s (Vorgabe: 192) bei 32, 44,1 oder 48 kHz. Abweichende Abtastraten werden zuvor auf 48 kHz umgerechnet. Monodateien werden mit demselben Signal auf beiden Kanälen gespeichert.",
+        "Der erste Frame vermerkt Encoder-Verzögerung und Endauffüllung, damit lesende Player die Datei auf ihre exakte Länge kürzen. Die App schreibt keinen ID3-Tag."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Öffnet MP3 als Wellenform zum Schneiden, Bereinigen und Mischen und speichert als MP3, WAV, FLAC, M4A oder Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Komprimierung", "Spielt auf", "Geeignet für"],
+    "rows": [
+      {
+        "label": "MP3",
+        "cells": [
+          "Verlustbehaftet",
+          "Fast jedem Player und Gerät",
+          "Musik und Sprache teilen, die überall spielen müssen"
+        ]
+      },
+      {
+        "label": "M4A (AAC)",
+        "cells": [
+          "Verlustbehaftet",
+          "Apple-Geräten, Telefonen und den meisten Browsern",
+          "Kleinere Dateien als MP3 bei gleicher Qualität"
+        ]
+      },
+      {
+        "label": "Ogg Opus",
+        "cells": [
+          "Verlustbehaftet",
+          "Browsern und Android; weniger Auto- und Heimplayern",
+          "Sprache und Musik im Web bei niedrigen Bitraten"
+        ]
+      },
+      {
+        "label": "FLAC",
+        "cells": [
+          "Verlustfrei",
+          "Den meisten Musikplayern; nicht jedem Auto- oder Altgerät",
+          "Exakte Kopien bei etwa halber WAV-Größe"
+        ]
+      },
+      {
+        "label": "WAV",
+        "cells": ["Keine", "Jedem Audioprogramm", "Bearbeiten und Aufnehmen"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Verschlechtert das Bearbeiten einer MP3 ihre Qualität?",
+      "a": "Das Speichern einer bearbeiteten MP3 kodiert sie erneut und verliert weitere Details. Wenn Sie eine Datei oft bearbeiten, behalten Sie eine WAV- oder FLAC-Kopie und erstellen Sie die MP3 zuletzt. Speichern ohne Änderungen schreibt die Originaldatei unberührt zurück."
+    },
+    {
+      "q": "Ist MP3 noch patentgeschützt?",
+      "a": "Nein. Das Lizenzprogramm für die MP3-Patente endete 2017, und jeder darf einen MP3-Encoder oder -Decoder schreiben."
+    }
+  ],
+  "related": ["formats/wav", "formats/m4a", "formats/flac"]
+}

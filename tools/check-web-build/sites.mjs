@@ -63,7 +63,7 @@ export function headerFileErrors(source, site = 'dist') {
 }
 
 /**
- * A static-assets Worker's folder (`site`: `dist`, `dist-styles`, `dist-knowledge`; `files`:
+ * A static-assets Worker's folder (`site`: `dist`, `dist-styles`, `dist-help`, `dist-docs`; `files`:
  * every path and size; `headers`: its `_headers`): at most 99,000 files and 25 MiB a file, its
  * `ownSites` folders counted as the sites they deploy to (`siteLimitErrors`), the header
  * file's limits, and no file at an address another Worker's route answers

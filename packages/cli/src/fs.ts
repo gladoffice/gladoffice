@@ -27,7 +27,7 @@ import {
 } from 'node:path'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { assertPackageWithinLimits } from './limits'
-import { assertOfficeInput, packageForm, type OfficeFamily } from './sniff'
+import { assertOfficeInput, folderMimetype, packageForm, type OfficeFamily } from './sniff'
 import { assertNotOpen, noteInput, type OwnTab } from './open-files'
 import { CliError, EXIT, type ErrorHints } from './result'
 
@@ -197,7 +197,8 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
  * CLI's own files (agent configurations) directly.
  */
 export function writeOutput(abs: string, bytes: Uint8Array | string): void {
-  const tmp = join(dirname(abs), `.${basename(abs)}.${randomBytes(6).toString('hex')}.tmp`)
+  // a short name: a 255-byte file name must still leave room for its temporary file
+  const tmp = join(dirname(abs), `.gladoffice-${randomBytes(6).toString('hex')}.tmp`)
   const mode = existsSync(abs) ? statSync(abs).mode & 0o7777 : undefined
   try {
     writeFileSync(tmp, bytes, mode === undefined ? {} : { mode })
@@ -230,8 +231,8 @@ interface OutputOptions {
   fallback?: string
   /** the user passed --force: overwrite an existing output, write a GUI-open file */
   force?: boolean
-  /** refuse an existing output (create/convert) unless forced */
-  fresh?: boolean
+  /** Refuse an existing output unless forced. 'required' always needs a new path. */
+  fresh?: boolean | 'required'
 }
 
 /**
@@ -250,6 +251,10 @@ export function resolveOutput(
   const abs = spec ? absolutePath(spec, ctx) : opts.fallback
   if (!abs) throw new CliError(EXIT.usage, 'missing --out <path>', undefined, MISSING)
   assertAllowed(abs, ctx.env, 'write')
+  if (opts.fresh === 'required' && existsSync(abs))
+    throw new CliError(EXIT.file, `output exists: ${abs}; choose a new --out path`, undefined, {
+      reason: 'output_exists',
+    })
   if (opts.fresh && !opts.force && existsSync(abs)) {
     throw new CliError(EXIT.file, `output exists: ${abs} (use --force to overwrite)`, undefined, {
       reason: 'output_exists',
@@ -275,10 +280,7 @@ export function extension(path: string): string {
 export function isGladFolder(abs: string): boolean {
   try {
     if (!statSync(abs).isDirectory()) return false
-    const mimetype = join(abs, 'mimetype')
-    return (
-      existsSync(mimetype) && readFileSync(mimetype, 'utf8').replace(/\r?\n$/, '') === GLAD_MIMETYPE
-    )
+    return folderMimetype(abs)?.replace(/\r?\n$/, '') === GLAD_MIMETYPE
   } catch {
     return false
   }

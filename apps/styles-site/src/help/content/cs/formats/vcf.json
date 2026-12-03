@@ -1,0 +1,92 @@
+{
+  "title": "Soubor VCF: co je vCard a jak ho otevřít či převést | GladOffice",
+  "description": "VCF obsahuje jeden či více kontaktů ve formátu vCard. Otevřete VCF zdarma v prohlížeči, zobrazte jména, telefony, e-maily i fotky a exportujte do CSV či Excelu.",
+  "h1": "VCF",
+  "name": "vCard",
+  "lead": "Soubor VCF obsahuje kontaktní vizitky ve formátu vCard: jména, telefonní čísla, e-mailové adresy, adresy a někdy fotku. Telefony a adresáře ho používají ke sdílení a zálohování kontaktů.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.vcf`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`text/vcard` (starší soubory také `text/x-vcard`)"
+    },
+    {
+      "label": "Autor",
+      "value": "Konsorcium versit, později IETF"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Prostý text: bloky `BEGIN:VCARD` a `END:VCARD` z řádků `NAME:value`"
+    },
+    {
+      "label": "Verze",
+      "value": "2.1, 3.0 (RFC 2426) a 4.0 (RFC 6350)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor VCF",
+      "paragraphs": [
+        "Když sdílíte kontakt z telefonu nebo exportujete adresář z Google Contacts, Apple Contacts či Outlooku, obvykle dostanete soubor VCF. Jeden soubor může obsahovat jedinou vizitku nebo tisíce za sebou.",
+        "Staré telefony často zapisují vCard 2.1 s textem quoted-printable v uvedené znakové sadě. Novější programy zapisují 3.0 či 4.0 v UTF-8."
+      ]
+    },
+    {
+      "h2": "Co obsahuje vizitka",
+      "list": [
+        {
+          "text": "`FN` a `N`: celé jméno a jeho části."
+        },
+        {
+          "text": "`TEL`, `EMAIL` a `ADR`, každý s typy jako domácí, pracovní či mobilní."
+        },
+        {
+          "text": "`ORG`, `TITLE`, `BDAY`, `NOTE` a `URL`."
+        },
+        {
+          "text": "`PHOTO`: obrázek uložený ve vizitce jako base64 nebo odkaz na obrázek jinde."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "calendar",
+      "text": "Zobrazuje kontakty jako seznam s panelem podrobností a uloženými fotkami a ukládá je jako CSV či XLSX, jeden kontakt na řádek."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Pole", "Otevře se v"],
+    "rows": [
+      {
+        "label": "VCF",
+        "cells": ["Pevná kontaktní pole s typy", "Telefony, poštovní a kontaktní programy"]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Sloupce se liší podle exportujícího programu",
+          "Tabulkové programy, importéry kontaktů"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Libovolné sloupce", "Tabulkové programy"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Zobrazují se fotky kontaktů?",
+      "a": "Ano, pokud je fotka uložená uvnitř vizitky. Fotka, na kterou vizitka jen odkazuje na jiném webu, se nenačítá. Do CSV ani XLSX se fotky nezapisují."
+    },
+    {
+      "q": "Proč je ve starém souboru VCF chybná diakritika?",
+      "a": "Aplikace Kalendář a kontakty dekóduje text quoted-printable ve vCard 2.1 ve znakové sadě uvedené vizitkou, takže diakritika obvykle vyjde správně. Pokud znaková sada není uvedena, čte UTF-8."
+    }
+  ],
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
+}

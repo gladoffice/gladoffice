@@ -1,0 +1,86 @@
+{
+  "title": "Berkas RTF: buka dan konversi Rich Text Format | GladOffice",
+  "description": "RTF adalah teks biasa untuk dokumen berformat yang dibaca hampir semua pengolah kata. Buka, edit, simpan .rtf di browser, atau konversi ke DOCX.",
+  "h1": "RTF",
+  "name": "Rich Text Format",
+  "lead": "RTF menyimpan dokumen berformat sebagai teks biasa dengan kata kontrol. Hampir semua pengolah kata dapat membukanya, sehingga selama puluhan tahun menjadi format pertukaran umum.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.rtf`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/rtf` atau `text/rtf`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks biasa: grup dalam kurung kurawal dan kata kontrol berawalan garis miring terbalik, dimulai dengan `{\\rtf1`"
+    },
+    {
+      "label": "Versi terakhir",
+      "value": "RTF 1.9.1, 2008"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas RTF",
+      "paragraphs": [
+        "RTF adalah teks terbaca dengan pemformatan sebagai perintah: `\\b` mengaktifkan tebal, `\\par` mengakhiri paragraf, dan kurung kurawal mengelompokkan teks yang terkena perintah. Font dan warna dicantumkan dalam tabel di awal berkas.",
+        "Karena berupa teks biasa, RTF mudah ditulis program. WordPad di Windows dan TextEdit di macOS memakainya; banyak program mengekspor laporan dan surat sebagai RTF. Microsoft tidak lagi mengembangkan format ini."
+      ]
+    },
+    {
+      "h2": "Batasan RTF",
+      "list": [
+        {
+          "text": "Fitur Word baru tidak memiliki bentuk RTF, sehingga disederhanakan atau hilang dalam berkas RTF."
+        },
+        {
+          "text": "Gambar ditulis sebagai teks heksadesimal, sehingga RTF bergambar jauh lebih besar daripada DOCX yang sama."
+        },
+        {
+          "text": "RTF tidak dapat memuat makro."
+        }
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membuka RTF",
+      "paragraphs": [
+        "Aplikasi Dokumen membuka RTF melalui konverter dokumen, LibreOffice untuk WebAssembly yang berjalan di browser. Berkas menjadi DOCX untuk diedit dan RTF kembali saat disimpan. Konverter, sekitar 35 MB, diunduh pada penggunaan pertama lalu disimpan untuk penggunaan offline."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Membuka RTF melalui konverter dokumen, mengeditnya, menyimpan sebagai RTF, DOCX, DOC, atau ODT, serta mengekspor PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Jenis berkas", "Pemformatan", "Gambar"],
+    "rows": [
+      {
+        "label": "RTF",
+        "cells": [
+          "Teks biasa dengan kata kontrol",
+          "Pemformatan umum, tabel",
+          "Sebagai teks heksadesimal, besar"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ZIP berisi XML", "Semua pemformatan Word", "Sebagai berkas terkompresi"]
+      },
+      {
+        "label": "TXT",
+        "cells": ["Teks biasa", "Tidak ada", "Tidak ada"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
+}

@@ -16,6 +16,8 @@
   } from '../settings/store'
   import { readUserName, writeUserName } from '@gladoffice/ui/user-name'
   import { middleClickInBrowser } from '../middle-click'
+  import { readLocalPref } from '@gladoffice/platform/local-pref'
+  import { ASK_NOTE_KEY } from '../git-folder/prefs'
   import { notify } from '../lib/notices.svelte'
   import { settingsText as s } from '../settings/strings.svelte'
   import SettingsBackup from './SettingsBackup.svelte'
@@ -25,10 +27,20 @@
   let browserClicks = $state(middleClickInBrowser())
   let name = $state(readUserName())
   let motion = $state(readMotion())
+  /** Ask for a note when saving: shown once a folder keeps history (git-folder.md) */
+  let hasGitFolders = $state(false)
+  let askNote = $state(readLocalPref(ASK_NOTE_KEY) === 'on')
 
   $effect(() => {
     if (ui.settingsOpen && dialog && !dialog.open) dialog.showModal()
     else if (!ui.settingsOpen && dialog?.open) dialog.close()
+  })
+  $effect(() => {
+    if (!ui.settingsOpen || !platform.gitFolder) return
+    platform.gitFolder
+      .folders()
+      .then((folders) => (hasGitFolders = folders.length > 0))
+      .catch(() => (hasGitFolders = false))
   })
 
   /** the layout of a first visit; Undo puts back the stored one it replaced */
@@ -99,6 +111,23 @@
               setSetting('middleClickInBrowser', browserClicks)
             }}
           />{s('settingsMiddleClick')}</label
+        >
+      </section>
+    {/if}
+    <!-- once a folder keeps history, in the desktop app (git-folder.md, Save with note) -->
+    {#if hasGitFolders}
+      <section class="settings-section" aria-labelledby="settings-history">
+        <h3 id="settings-history">{t('versionHistory')}</h3>
+        <label class="settings-choice"
+          ><input
+            type="checkbox"
+            id="settings-ask-note"
+            checked={askNote}
+            onchange={(event) => {
+              askNote = event.currentTarget.checked
+              setSetting('askNoteOnSave', askNote)
+            }}
+          />{t('settingsAskNote')}</label
         >
       </section>
     {/if}

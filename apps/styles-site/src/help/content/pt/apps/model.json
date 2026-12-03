@@ -1,0 +1,106 @@
+{
+  "title": "Visualizador 3D grátis para GLB, glTF, OBJ e STL | GladOffice",
+  "description": "Veja modelos GLB, glTF, OBJ e STL no navegador: órbita, estrutura de arame, tamanho e triângulos. Converta entre GLB, OBJ e STL. Grátis, sem envio.",
+  "h1": "Veja e converta modelos 3D no navegador",
+  "lead": "Abra um arquivo GLB, glTF, OBJ ou STL, gire-o, confira tamanho e triângulos e salve como GLB, OBJ ou STL.",
+  "fan": ["obj", "gltf", "glb", "stl"],
+  "glance": [
+    {
+      "label": "Arquivos glTF",
+      "text": "Só os autocontidos: um `.gltf` cujo `.bin` ou imagens estejam em outros arquivos abre sem eles ou não abre"
+    },
+    {
+      "label": "glTF compactado",
+      "text": "Abre Draco, meshopt e KTX2; cada decodificador só é carregado para arquivos que precisam dele."
+    },
+    {
+      "label": "Requer",
+      "text": "WebGL no navegador"
+    },
+    {
+      "label": "Novo documento",
+      "text": "Nenhum. O app Modelo 3D abre um arquivo; seu link pede que você escolha um"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "rotate-3d",
+      "title": "Órbita, movimentação e zoom",
+      "text": "Arraste para girar o modelo, mova e amplie com o mouse ou toque. No teclado, as setas movem, Shift, Ctrl ou ⌘ com as setas orbitam, e + e - ajustam o zoom."
+    },
+    {
+      "glyph": "rotate-ccw",
+      "title": "Redefina a visualização",
+      "text": "**Redefinir visualização** traz o modelo inteiro de volta ao ângulo inicial."
+    },
+    {
+      "glyph": "box",
+      "title": "Estrutura de arame",
+      "text": "**Estrutura de arame** mostra os triângulos da malha para que você veja sua densidade."
+    },
+    {
+      "glyph": "grid-3x3",
+      "title": "Grade e eixos",
+      "text": "Ao abrir um modelo, a grade de chão está ativada e os eixos, desativados. Ative ou desative qualquer um na linha Arquivo. O fundo e a grade acompanham o tema claro ou escuro."
+    },
+    {
+      "glyph": "ruler",
+      "title": "Tamanho, triângulos e vértices",
+      "text": "Abaixo do modelo você vê largura, altura e profundidade nas unidades do arquivo, o número de triângulos e o número de vértices (posições distintas)."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Converta entre GLB, OBJ e STL",
+      "text": "Arquivo › Salvar Como… grava o modelo como GLB, OBJ ou STL. Cada exportador só carrega quando você o usa."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Nada fora do arquivo é buscado",
+      "text": "Arquivos externos indicados por um modelo nunca são baixados. Imagens externas e o arquivo de materiais `.mtl` de um OBJ aparecem abaixo do modelo como não carregados."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Abrir arquivos de modelo 3D",
+      "list": [
+        {
+          "text": "**GLB** e **glTF** autocontido: malhas, materiais, texturas incorporadas e cores dos vértices, mostrados com iluminação neutra."
+        },
+        {
+          "text": "**OBJ**: geometria, nomes de objetos e materiais e cores dos vértices, quando presentes. As cores e texturas do arquivo `.mtl` não são lidas, então o modelo é mostrado com um material simples."
+        },
+        {
+          "text": "**STL**, binário ou texto: os triângulos, mostrados em cinza neutro com iluminação dos dois lados, ou nas cores do arquivo quando um STL binário as contém."
+        }
+      ]
+    },
+    {
+      "h2": "Salvar e exportar",
+      "list": [
+        {
+          "text": "**GLB**: malhas, materiais, texturas, cores de vértices e árvore de nós. Animações e compactação Draco ou meshopt não são salvas. A malha de arame, a grade e os eixos fazem parte da visualização e não vão para o arquivo."
+        },
+        {
+          "text": "**OBJ**: geometria, coordenadas de textura, normais, nomes dos objetos e cores dos vértices, com as posições transformadas para seu lugar. Nenhum arquivo `.mtl` é gravado, então materiais e texturas são perdidos."
+        },
+        {
+          "text": "**STL**: um STL binário com todos os triângulos do modelo reunidos, e nada mais: sem cores, texturas ou unidades."
+        },
+        {
+          "text": "O app Modelo 3D nunca redimensiona um modelo. Os números são gravados como foram lidos. Arquivos STL e OBJ não têm unidade, e arquivos STL para impressão 3D costumam estar em milímetros, enquanto glTF usa metros. Por isso, um STL salvo como GLB pode parecer 1,000 vezes maior em outro programa; ajuste a escala nele."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "O visualizador reproduz animações?",
+      "a": "Não. Um modelo animado é mostrado parado, na pose armazenada no arquivo."
+    },
+    {
+      "q": "Posso editar o modelo?",
+      "a": "Não. O app Modelo 3D visualiza e converte. Seu menu Arquivo tem Abrir e Salvar Como, mas não Salvar."
+    }
+  ],
+  "related": ["apps/video", "apps/image", "apps/design"]
+}

@@ -176,6 +176,8 @@ export default {
   'panels.properties': '属性',
   'panels.empty': '此处暂无内容',
   'panels.bookmarkDefault': '第{page}页',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': '为当前页添加书签',
   'panels.bookmarkRename': '重命名',
   'panels.bookmarkExpand': '展开“{name}”',
@@ -939,4 +941,13 @@ export default {
   'aiSteps.ocr': '识别文字',
   'aiSteps.render': '渲染{pages}',
   'aiSteps.renderAll': '渲染页面',
+  'aiSteps.annotationUpdate': '更改批注',
+  'aiSteps.linkAdd': '添加链接',
+  'aiSteps.objectsList': '读取页面对象',
+  'aiSteps.objectsDelete': '删除页面对象',
+  'aiSteps.objectTransform': '移动或旋转页面对象',
+  'aiSteps.objectsArrange': '排列页面对象',
+  'aiSteps.textStyle': '调整页面对象的文本样式',
+  'aiSteps.redactArea': '涂黑区域',
+  'aiSteps.redactionsApply': '应用涂黑标记',
 } satisfies Record<keyof typeof en, string>;

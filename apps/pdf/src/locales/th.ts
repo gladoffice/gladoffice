@@ -177,6 +177,8 @@ export default {
   'panels.properties': 'คุณสมบัติ',
   'panels.empty': 'ยังไม่มีรายการ',
   'panels.bookmarkDefault': 'หน้า {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'เพิ่มบุ๊กมาร์กสำหรับหน้าปัจจุบัน',
   'panels.bookmarkRename': 'เปลี่ยนชื่อ',
   'panels.bookmarkExpand': 'ขยาย “{name}”',
@@ -955,4 +957,13 @@ export default {
   'aiSteps.ocr': 'จดจำข้อความ',
   'aiSteps.render': 'เรนเดอร์{pages}',
   'aiSteps.renderAll': 'เรนเดอร์ทุกหน้า',
+  'aiSteps.annotationUpdate': 'แก้ไขคำอธิบายประกอบ',
+  'aiSteps.linkAdd': 'เพิ่มลิงก์',
+  'aiSteps.objectsList': 'อ่านวัตถุในหน้า',
+  'aiSteps.objectsDelete': 'ลบวัตถุในหน้า',
+  'aiSteps.objectTransform': 'ย้ายหรือหมุนวัตถุในหน้า',
+  'aiSteps.objectsArrange': 'จัดเรียงวัตถุในหน้า',
+  'aiSteps.textStyle': 'ปรับรูปแบบข้อความของวัตถุในหน้า',
+  'aiSteps.redactArea': 'ปกปิดข้อมูลในพื้นที่',
+  'aiSteps.redactionsApply': 'ใช้เครื่องหมายปกปิดข้อมูล',
 } satisfies Record<keyof typeof en, string>;

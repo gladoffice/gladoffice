@@ -1,0 +1,105 @@
+{
+  "title": "Arquivo OGG: o que é e como abrir ou converter | GladOffice",
+  "description": "OGG é um contêiner aberto de áudio Vorbis ou Opus. Veja seu conteúdo, edite OGG grátis no navegador e converta em MP3 ou WAV.",
+  "h1": "OGG",
+  "name": "Áudio Ogg (Vorbis ou Opus)",
+  "lead": "Ogg é um contêiner livre e aberto da Xiph.Org Foundation. Um `.ogg` de áudio costuma conter som comprimido com Vorbis ou, nos arquivos mais recentes, Opus.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.ogg`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`audio/ogg`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Xiph.Org Foundation"
+    },
+    {
+      "label": "Padrão",
+      "value": "RFC 3533 (contêiner)"
+    },
+    {
+      "label": "Som interno",
+      "value": "Vorbis ou Opus, ambos com perdas; às vezes FLAC"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo OGG",
+      "paragraphs": [
+        "Ogg envolve som comprimido em páginas, cada uma com soma de verificação, para que o player comece em qualquer ponto e encontre partes danificadas. O contêiner não determina como o som é comprimido: isso cabe ao codec interno.",
+        "Por anos, `.ogg` continha Vorbis, alternativa aberta ao MP3 usada por jogos e software livre. Arquivos mais recentes costumam conter Opus, que soa melhor em taxas de bits baixas. Ambos são livres de taxas de licença."
+      ]
+    },
+    {
+      "h2": "O que há dentro",
+      "list": [
+        {
+          "text": "Páginas Ogg que começam com `OggS`, cada uma com número de sequência, posição e soma de verificação."
+        },
+        {
+          "text": "Pacotes de cabeçalho primeiro: no Vorbis, cabeçalhos de identificação, comentários e configuração; no Opus, `OpusHead` e `OpusTags`."
+        },
+        {
+          "text": "Tags como comentários Vorbis, por exemplo `TITLE` e `ARTIST`, no cabeçalho de comentários."
+        }
+      ]
+    },
+    {
+      "h2": "O que o GladOffice faz com OGG",
+      "paragraphs": [
+        "O aplicativo Áudio abre Ogg Vorbis e Ogg Opus quando o navegador consegue decodificá-los. Grava apenas Ogg Opus, em estéreo a 48 kHz e na taxa de bits escolhida em Salvar como (64 a 256 kbit/s, inicialmente 160). As amostras iniciais do codificador são marcadas para o player ignorá-las. Em um Ogg Vorbis, Salvar abre Salvar como com Ogg Opus selecionado. Assim, o original não é substituído por outro codec sem a sua escolha.",
+        "Assim, ao editar Ogg Vorbis e pressionar Salvar, ele é regravado como Ogg Opus sob o mesmo nome `.ogg`. Ogg Opus é gravado pelo codificador WebCodecs do navegador; quando ele não codifica Opus, Salvar cria um WAV de mesmo nome."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Abre Ogg Vorbis e Ogg Opus e salva Ogg Opus onde o navegador o codifica, ou MP3, WAV, FLAC ou M4A."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Codec", "Ponto forte", "Reproduz em"],
+    "rows": [
+      {
+        "label": "OGG (Vorbis)",
+        "cells": [
+          "Vorbis",
+          "Música em taxas de bits médias",
+          "Maioria dos navegadores, muitos jogos, Android"
+        ]
+      },
+      {
+        "label": "OGG ou OPUS (Opus)",
+        "cells": [
+          "Opus",
+          "Fala e música em taxas de bits baixas",
+          "Maioria dos navegadores atuais e Android"
+        ]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "Compatibilidade", "Quase tudo"]
+      },
+      {
+        "label": "M4A",
+        "cells": [
+          "AAC",
+          "Música em taxas de bits médias",
+          "Dispositivos Apple e maioria dos navegadores"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
+  "faq": [
+    {
+      "q": "As tags são mantidas?",
+      "a": "Não após uma edição. O Ogg Opus gravado pelo app Áudio indica apenas o codificador, GladOffice, nas tags. Um arquivo salvo sem alterações é regravado intacto."
+    }
+  ]
+}

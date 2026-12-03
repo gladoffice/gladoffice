@@ -1,0 +1,91 @@
+{
+  "title": "DOC-Datei: Alte Word-97–2003-Dokumente online öffnen | GladOffice",
+  "description": "DOC ist das Binärformat von Word 97 bis 2003. .doc im Browser öffnen, bearbeiten und speichern oder in DOCX oder PDF umwandeln. Kostenlos, ohne Upload.",
+  "h1": "DOC",
+  "name": "Word-97–2003-Dokument",
+  "lead": "DOC ist das binäre Dateiformat, das Microsoft Word vor Office 2007 verwendete. Alte Dokumente, Formulare und Archive liegen weiterhin darin vor.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.doc`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/msword`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Binäre Datenströme in einer OLE-Verbunddatei"
+    },
+    {
+      "label": "Spezifikation",
+      "value": "Microsoft Open Specifications [MS-DOC]"
+    },
+    {
+      "label": "Ersetzt durch",
+      "value": "[DOCX](formats/docx), in Office 2007"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine DOC-Datei ist",
+      "paragraphs": [
+        "Eine DOC-Datei speichert Text und Formatierung als binäre Datensätze, nicht als lesbaren Text oder XML. Die Datensätze liegen in Datenströmen innerhalb einer OLE-Verbunddatei, demselben Container wie bei alten Excel- und PowerPoint-Dateien.",
+        "Word 97 bis Word 2003 speicherten Dokumente standardmäßig als DOC. Word öffnet und speichert es noch heute unter dem Namen Word-97–2003-Dokument."
+      ]
+    },
+    {
+      "h2": "Wie GladOffice DOC öffnet",
+      "paragraphs": [
+        "Die App Dokument bearbeitet Word-Dateien als DOCX. Eine DOC-Datei wird durch den Dokumentkonverter verarbeitet, LibreOffice für WebAssembly, der in Ihrem Browser läuft. Er wandelt DOC beim Öffnen in DOCX und beim Speichern wieder in DOC um, sodass Speichern das Format `.doc` beibehält.",
+        "Der Konverter ist etwa 35 MB groß. Er wird beim ersten Öffnen oder Speichern einer solchen Datei mit Fortschrittsanzeige von GladOffices eigener Website heruntergeladen und zur Offlinenutzung aufbewahrt. Die vollständige Offline-Installation enthält ihn."
+      ]
+    },
+    {
+      "h2": "Einschränkungen",
+      "list": [
+        {
+          "text": "Bei der Umwandlung können sich Formatierungen ändern, und der Konverter listet noch nicht auf, was nicht übernommen wurde."
+        },
+        {
+          "text": "Makros in einer DOC-Datei werden nicht ausgeführt."
+        },
+        {
+          "text": "Ohne Konverter lässt sich eine DOC-Datei nicht öffnen, etwa in der schlanken Installation offline vor seiner ersten Verwendung."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Öffnet DOC über den Dokumentkonverter, bearbeitet es, speichert als DOC, DOCX, ODT oder RTF und exportiert PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Dateiart", "Öffnet in GladOffice", "Geeignet für"],
+    "rows": [
+      {
+        "label": "DOC",
+        "cells": ["Binär", "Über den Konverter", "Alte Dokumente und Word-Versionen"]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ZIP mit XML", "Direkt", "Heutige Dokumente"]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Reiner Text mit Steuerwörtern",
+          "Über den Konverter",
+          "Einfacher Austausch zwischen Programmen"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
+}

@@ -123,7 +123,7 @@ it('the style page shows its aliases, keywords and tags, all of them, as three r
   expect(keywords.items.every((i) => !i.href)).toBe(true)
   const tags = rows.find((r) => r.key === 'tagsLabel')!
   const fidelity = data.browse.zh.axes.find((a) => a.id === 'fidelity')!
-  expect(tags.items[0]).toEqual({ name: fidelity.high, href: '/styles/zh/?mood=fidelity:1' })
+  expect(tags.items[0]).toEqual({ name: fidelity.high, href: '/zh/styles/?mood=fidelity:1' })
   expect(wordRows(rage, 'en', data.tags, data.browse.en.axes).at(-1)!.items[1]).toEqual({
     name: 'exaggerated',
     href: '/styles/?mood=intensity:1',

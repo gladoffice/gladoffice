@@ -1,0 +1,67 @@
+{
+  "title": "Fail PY: maksud skrip Python dan cara membukanya | GladOffice",
+  "description": "Fail .py ialah kod sumber Python. Baca dan sunting dengan serlahan dalam pelayar tanpa menjalankannya, atau hasilkan daripada Jupyter. Percuma, tanpa muat naik.",
+  "h1": "PY",
+  "name": "Fail sumber Python",
+  "lead": "Fail `.py` ialah program atau modul yang ditulis dalam Python sebagai teks biasa. Pentafsir Python menjalankannya; mana-mana editor teks boleh membacanya.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.py`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Guido van Rossum; mula dikeluarkan pada 1991"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Kod sumber sebagai teks UTF-8"
+    },
+    {
+      "label": "Diselenggara oleh",
+      "value": "Python Software Foundation"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail PY?",
+      "paragraphs": [
+        "Python menggunakan inden untuk mengumpulkan pernyataan, jadi ruang pada awal baris penting. Fail boleh berupa skrip yang anda jalankan dengan `python file.py`, atau modul yang diimport oleh fail lain. Sejak Python 3, fail sumber menggunakan UTF-8 melainkan baris awal mengisytiharkan pengekodan lain.",
+        "Python digunakan untuk analisis data, pembelajaran mesin, automasi, pelayan web dan pengajaran. Skrip yang anda terima boleh membaca, mengubah atau memadam fail anda apabila dijalankan, jadi baca dahulu sebelum menjalankannya."
+      ]
+    },
+    {
+      "h2": "Cara Kod & Teks mengendalikan Python",
+      "list": [
+        {
+          "text": "Memaparkan kod dengan serlahan Python. Kod tidak pernah dijalankan."
+        },
+        {
+          "text": "Menginden dengan kekunci Tab dan mengekalkan inden baris di atas, memadankan serta menutup kurungan, dan menyediakan Cari dan Ganti dengan ungkapan nalar serta Pergi ke baris."
+        },
+        {
+          "text": "Fail baharu yang baris pertamanya ialah `# comment` dinamakan mengikut baris itu sebagai fail Markdown; pilih Fail › Simpan Sebagai… untuk memberinya nama `.py`."
+        }
+      ]
+    },
+    {
+      "h2": "Python daripada buku nota Jupyter",
+      "paragraphs": [
+        "[Aplikasi Buku nota](apps/notebook) membuka buku nota `.ipynb` dan menyimpannya sebagai fail `.py` melalui Fail › Simpan Sebagai…: sel kod digabungkan, sel Markdown menjadi komen, dan `# %%` menandakan permulaan setiap sel."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpannya dengan serlahan Python, tanpa menjalankannya."
+    }
+  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
+  "faq": [
+    {
+      "q": "Mengapakah kod Python saya rosak selepas disunting?",
+      "a": "Python mengumpulkan kod mengikut inden. Mencampurkan tab dengan ruang, atau mengubah jarak inden baris, mengubah maksud kod. Matikan Balut baris untuk melihat setiap baris seperti asal."
+    }
+  ]
+}

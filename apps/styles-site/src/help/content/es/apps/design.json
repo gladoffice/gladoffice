@@ -1,0 +1,109 @@
+{
+  "title": "Diseño gratis de carteles, publicaciones y folletos | GladOffice",
+  "description": "Diseña publicaciones, folletos, carteles, currículums e invitaciones con plantillas en tu navegador. Exporta PNG, JPG, PDF, SVG o vídeo. Sin cuenta.",
+  "h1": "Diseña publicaciones, carteles y folletos en tu navegador",
+  "lead": "Empieza con una plantilla o una página en blanco, coloca texto, imágenes, formas y gráficos y exporta una imagen, un PDF, un SVG o un vídeo.",
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
+  "glance": [
+    {
+      "label": "Tamaño de imagen",
+      "text": "1x, 2x o 3x el tamaño de la página; PNG puede tener fondo transparente"
+    },
+    {
+      "label": "Plantillas",
+      "text": "Plantillas listas para publicaciones, historias, folletos, carteles, currículums, logotipos, invitaciones, tarjetas y más; la tarjeta Diseño de Inicio indica cuántas hay"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Plantillas en todos los idiomas",
+      "text": "Busca plantillas por tema, ocasión o estilo en cualquiera de los 21 idiomas de la interfaz. Al aplicar una plantilla a un diseño se conservan tu texto y tus imágenes."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Cambia a cualquier tamaño",
+      "text": "Un diseño nuevo se abre en A4 vertical y, mientras la página está vacía, también puedes elegir A4 horizontal, Cuadrado y **Más**. Con Archivo › Cambiar tamaño del diseño puedes cambiar el formato de una página, por ejemplo, convertir un folleto A4 en una publicación cuadrada. La lista muestra cada tamaño una sola vez, con los formatos de papel primero y un selector Vertical / Horizontal. Las reglas indican el tamaño real en pulgadas: una página A4 mide 8,27 pulgadas de ancho."
+    },
+    {
+      "glyph": "table",
+      "title": "Crea en lote desde una hoja de cálculo",
+      "text": "Escribe campos como `{{Name}}` en la página, pega o carga un CSV y obtén una página rellenada por fila, hasta 500 filas. Útil para identificaciones, certificados y tarjetas."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Quita el fondo de una imagen",
+      "text": "**Quitar fondo**, en la barra de herramientas o el menú contextual de una imagen, abre un diálogo con dos métodos. **Quitar con un clic** detecta el sujeto con un pequeño modelo integrado (U²-Net) y vuelve transparente el resto. **Por color** elimina el color en el que hagas clic, con un margen de tolerancia. El primer uso de Quitar con un clic descarga unos 5 MB del sitio de GladOffice, que incluyen el modelo y su entorno de ejecución. Después funciona sin conexión."
+    },
+    {
+      "glyph": "images",
+      "title": "Biblioteca de imágenes, iconos y códigos QR",
+      "text": "En Bibliotecas, dentro del panel Elementos, la **Biblioteca de imágenes** y la **Biblioteca de recursos vectoriales SVG** permiten insertar imágenes y dibujos editables. El panel también ofrece conjuntos de iconos con buscador y un código QR para un enlace o texto. La opción **Reemplazar** de una imagen sugiere imágenes de la biblioteca."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Gráficos y tablas",
+      "text": "Inserta gráficos y tablas y cambia los números de un gráfico con **Editar datos**."
+    },
+    {
+      "glyph": "film",
+      "title": "Animación y vídeo",
+      "text": "Anima los elementos y exporta el diseño como vídeo MP4 o WebM a 720p, 1080p o al tamaño original de la página, o como GIF, APNG o WebP animado de hasta 720p."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Dibuja y edita formas",
+      "text": "Dibuja con un lápiz o un resaltador y cambia los rellenos, los contornos, los degradados y las texturas."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Efectos, filtros y grano",
+      "text": "Puedes aplicar sombras, resplandor, bordes suaves, reflejos o contornos a las formas e imágenes, y resplandor al texto. Los **Filtros** de una imagen modifican su brillo, contraste, saturación, desenfoque y color. **Textura** añade **Grano de película** o una **Trama de semitonos** a una imagen o al fondo de la página."
+    },
+    {
+      "glyph": "layers",
+      "title": "Capas y grupos",
+      "text": "El panel Capas enumera todos los elementos. Agrupa, desagrupa y selecciona dentro de los grupos."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Exportación SVG editable",
+      "text": "La exportación SVG escribe las formas como trazados y el texto como texto real."
+    },
+    {
+      "glyph": "type",
+      "title": "Fuentes en cualquier ordenador",
+      "text": "La lista incluye las fuentes de GladOffice, servidas desde nuestro propio sitio, y las de tu dispositivo. Las plantillas solo usan fuentes de GladOffice, por lo que un diseño se ve igual en cualquier ordenador."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Guardar y exportar",
+      "paragraphs": [
+        "Cada página se convierte en una página PDF, a 96 píxeles por pulgada, para que un diseño A4 o US Letter dé una página con las dimensiones reales de A4 o Letter. El texto es real y seleccionable, con su propia fuente si se puede incrustar; de lo contrario, forma parte de la imagen de la página y un aviso indica la fuente. Los enlaces siguen siendo pulsables.",
+        "Las exportaciones HTML y SVG incrustan los archivos de fuente necesarios."
+      ]
+    },
+    {
+      "h2": "Con otras aplicaciones",
+      "paragraphs": [
+        "Haz clic derecho en una imagen y elige **Editar imagen** para abrir el editor de [Imagen](apps/image) sobre el diseño, con capas, retoque, relleno con IA y reconocimiento de texto. Pulsa **Aplicar** para devolver el resultado al diseño. **Editar imagen en una pestaña nueva** abre una pestaña de Imagen; al guardar allí se actualiza el diseño. Para un dibujo SVG, **Editar en el editor de gráficos vectoriales SVG** abre el editor de [Gráficos vectoriales SVG](apps/svg). Para un sonido, **Editar en el editor de Audio** abre el editor de [Audio](apps/audio)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo usar las plantillas para trabajos comerciales?",
+      "a": "Sí. Los trabajos hechos con plantillas, imágenes e iconos de GladOffice no requieren atribución, incluido el uso comercial."
+    },
+    {
+      "q": "¿Puedo copiar un diseño como imagen?",
+      "a": "Sí. El cuadro Exportar tiene **Copiar esta página como imagen** para PNG y JPG, para que puedas pegar la página en otra aplicación."
+    },
+    {
+      "q": "¿Puedo exportar todas las páginas a la vez?",
+      "a": "Sí. Elige **Todas** en Páginas. Un PDF contiene todas las páginas; PNG y JPG se entregan en un ZIP de imágenes numeradas, y SVG en un ZIP de páginas."
+    }
+  ],
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
+}

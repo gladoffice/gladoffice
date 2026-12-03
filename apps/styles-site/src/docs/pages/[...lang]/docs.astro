@@ -1,0 +1,17 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// The docs' home, `/docs` (docs/spec/docs-site.md, Pages): what the docs cover, one card per
+// section. In every published language only (lib/translations.ts).
+import DocsPage from '../../layouts/DocsPage.astro'
+import { LANGS, PAGES, bodyOf, langParam } from '../../lib/site'
+import { docsStrings } from '../../i18n/strings'
+
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang: langParam(lang) }, props: { lang } }))
+const { lang } = Astro.props as { lang: string }
+const s = docsStrings(lang)
+const body = bodyOf(PAGES[0]!, lang)
+---
+
+<DocsPage lang={lang} id="" title={body.title} description={s.homeDescription}>
+  <Fragment set:html={body.html} />
+</DocsPage>

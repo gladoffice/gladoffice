@@ -1,0 +1,74 @@
+{
+  "title": "Arquivo POTX: abra e use modelos PowerPoint grátis | GladOffice",
+  "description": "POTX é um modelo PowerPoint com mestres, layouts e tema. Abra POTX grátis no navegador para iniciar uma apresentação e salvar como PPTX.",
+  "h1": "POTX",
+  "name": "Modelo PowerPoint Open XML",
+  "lead": "POTX é um modelo PowerPoint. Abrir inicia uma nova apresentação com sua aparência, mantendo o próprio modelo intacto.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.potx`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.template`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Microsoft, padronizado em ECMA-376"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Pacote ZIP de partes XML, como PPTX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo POTX",
+      "paragraphs": [
+        "POTX contém slide mestre, layouts, tema e frequentemente slides de exemplo. Empresas usam para dar a todas as apresentações as mesmas fontes, cores e logotipo. O conteúdo é igual ao de [PPTX](formats/pptx); só o tipo de conteúdo da parte principal indica que é modelo."
+      ]
+    },
+    {
+      "h2": "Como o GladOffice abre POTX",
+      "paragraphs": [
+        "O Office abre modelo como novo documento, e o GladOffice também. O [app Apresentação](apps/slides) altera o tipo de conteúdo da parte principal para apresentação e abre o resultado como um novo `.pptx` sem título e com novo nome. O modelo nunca é gravado.",
+        "O GladOffice não salva `.potx`. Para guardar a aparência para depois dentro do GladOffice, use Arquivo › Salvar como modelo, que adiciona a Meus modelos."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Inicia nova apresentação a partir do modelo, que você salva como PPTX."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Ao abrir, obtém", "Salvo pelo GladOffice"],
+    "rows": [
+      {
+        "label": "POTX",
+        "cells": ["Nova apresentação no estilo do modelo", "Não, apenas abre"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["A própria apresentação", "Sim"]
+      },
+      {
+        "label": "Meus modelos",
+        "cells": ["Modelo dentro do app", "Sim, no navegador"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Posso editar o próprio modelo?",
+      "a": "Não como `.potx`: o GladOffice abre modelos, mas não grava nesse formato. Altere os mestres da nova apresentação pelo botão Slide Mestre na barra de status e salve como PPTX."
+    },
+    {
+      "q": "Mestres e layouts são mantidos?",
+      "a": "Sim. A apresentação é salva sobre o pacote do próprio modelo, então mestres, layouts e tema não alterados mantêm seu XML."
+    }
+  ],
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
+}

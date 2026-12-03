@@ -1,0 +1,89 @@
+{
+  "title": "Plik XML: czym jest, otwieranie i konwersja | GladOffice",
+  "description": "XML zapisuje dane i dokumenty w zagnieżdżonych znacznikach. Otwórz .xml z kolorowaniem i konwertuj na JSON lub YAML w przeglądarce. Za darmo, bez konta.",
+  "h1": "XML",
+  "name": "Extensible Markup Language",
+  "lead": "XML oznacza dane samodzielnie nazwanymi znacznikami, takimi jak `<book>` lub `<price>`. Elementy zagnieżdżają się w sobie i mogą mieć atrybuty.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.xml`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/xml`"
+    },
+    {
+      "label": "Twórca",
+      "value": "W3C, XML 1.0 opublikowany w 1998"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Zwykły tekst ze znacznikami"
+    },
+    {
+      "label": "Standard",
+      "value": "XML 1.0 (W3C)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik XML",
+      "paragraphs": [
+        "Plik XML ma jeden element główny zawierający wszystkie pozostałe. Każdy element ma znacznik otwierający i zamykający lub zamyka się sam, jak `<item/>`. Atrybuty dodają nazwane wartości do znacznika, a pierwszy wiersz często deklaruje wersję i kodowanie.",
+        "XML służy do kanałów (RSS i Atom), map witryn, plików konfiguracji, wymiany danych między systemami biznesowymi oraz jako wnętrze wielu formatów dokumentów. Plik `.docx`, `.xlsx` lub `.epub` to archiwum ZIP z plikami XML; obrazy SVG i partytury MusicXML również są XML."
+      ]
+    },
+    {
+      "h2": "Co aplikacja Kod i tekst robi z XML",
+      "list": [
+        {
+          "text": "Koloruje znaczniki, atrybuty i komentarze oraz zamyka nawiasy podczas pisania."
+        },
+        {
+          "text": "Plik › Zapisz jako… konwertuje plik na JSON lub YAML. Każdy element staje się obiektem, atrybuty kluczami `@name`, tekst wartością `#text`, a powtarzające się elementy listą. Element zawierający tylko tekst staje się ciągiem tekstowym."
+        },
+        {
+          "text": "Komentarze i instrukcje przetwarzania nie są zachowywane przy konwersji. Plik niepoprawny składniowo nie jest konwertowany, a wiersz stanu podaje przyczynę."
+        },
+        {
+          "text": "Pliki JSON, YAML, TOML, CSV i TSV można zapisać jako XML. Wartość z jednym kluczem najwyższego poziomu staje się elementem głównym; wszystko inne jest opakowywane w `<root>`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otwiera i zapisuje z kolorowaniem składni."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Atrybuty", "Komentarze", "Typowe użycie"],
+    "rows": [
+      {
+        "label": "XML",
+        "cells": ["Tak", "Tak", "Dokumenty, kanały, dane firmowe"]
+      },
+      {
+        "label": "JSON",
+        "cells": ["Nie", "Nie", "Internetowe API i dane aplikacji"]
+      },
+      {
+        "label": "YAML",
+        "cells": ["Nie", "Tak", "Pliki konfiguracji"]
+      },
+      {
+        "label": "HTML",
+        "cells": ["Tak", "Tak", "Strony internetowe ze stałym zestawem znaczników"]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml"],
+  "faq": [
+    {
+      "q": "Czy mogę tutaj otworzyć plik SVG lub MusicXML?",
+      "a": "Rysunek `.svg` otwiera się w [aplikacji Grafika wektorowa SVG](apps/svg). Plik › Otwórz za pomocą › Kod i tekst wyświetla źródło XML obok podglądu obrazu. Partytura `.musicxml` otwiera się w [aplikacji Muzyka i partytury](apps/music)."
+    }
+  ]
+}

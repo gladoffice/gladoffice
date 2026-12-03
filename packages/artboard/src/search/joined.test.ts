@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { Joined, type TermData } from './joined'
+import { Joined, sortDocuments, type TermData } from './joined'
 import { Stager, toIndexed, type StagedWords } from '@gladoffice/artboard/search/stage-core.mjs'
 import type { TemplateMeta } from '../types'
 
@@ -55,6 +55,56 @@ describe('Joined', () => {
       expect(joined.data(occurrences), word).toEqual(dataOf(single.words, word))
     expect([...joined.lengths]).toEqual([...single.words.lengths])
     expect(joined.docs).toBe(4)
+  })
+
+  it("sorts a word's documents only when it is read", () => {
+    // a file in another order than the scope's: its document j is the scope's document order[j]
+    const order = [2, 0, 3, 1]
+    const stager = new Stager()
+    order.forEach((n, j) => stager.add(toIndexed(metas[n]!), j))
+    const file = stager.packWords()
+    for (let i = 0; i < file.postings.length; i += 3) file.postings[i] = order[file.postings[i]!]!
+    // what the search did before: every word sorted on arrival
+    const sorted = { ...file, postings: Int32Array.from(file.postings) }
+    const words = file.keys.split('\n')
+    expect(words.map((_, k) => sortDocuments(sorted, k))).toContain(true)
+    const eager = new Joined(metas.length)
+    eager.addWords(sorted, order)
+
+    const before = Int32Array.from(file.postings)
+    const joined = new Joined(metas.length)
+    joined.addWords(file, order, true)
+    // nothing is sorted on arrival: a first search reads a few of the catalogue's words
+    expect([...file.postings]).toEqual([...before])
+    expect(joined.ordered().map(([word]) => word)).toEqual(eager.ordered().map(([word]) => word))
+    const [word, occurrences] = joined.ordered().find(([word]) => word === 'birthday')!
+    expect(joined.data(occurrences), word).toEqual(dataOf(single.words, word))
+    expect([...file.postings]).not.toEqual([...before])
+    for (const [word, occurrences] of eager.ordered())
+      expect(joined.data(joined.words.get(word)!), word).toEqual(eager.data(occurrences))
+    expect([...joined.lengths]).toEqual([...eager.lengths])
+  })
+
+  it('orders the words by their first document, then by their place in its category', () => {
+    // three categories in an interleaved scope order, joined in any order
+    const scope = Array.from({ length: 24 }, (_, i) => (i * 7) % 24)
+    const many = scope.map((n) => ({
+      ...metas[n % 4]!,
+      id: `t${n}`,
+      name: `w${n % 5} w${n % 3} w${n}`,
+    }))
+    const joined = new Joined(many.length)
+    for (const part of [1, 2, 0]) {
+      const stager = new Stager()
+      const numbers = scope.filter((n) => n % 3 === part)
+      numbers.forEach((n, j) => stager.add(toIndexed(many[n]!), j))
+      const words = stager.packWords()
+      for (let i = 0; i < words.postings.length; i += 3)
+        words.postings[i] = numbers[words.postings[i]!]!
+      joined.addWords(words, numbers, true)
+    }
+    const expected = [...joined.words].sort((a, b) => a[1].first - b[1].first)
+    expect(joined.ordered()).toEqual(expected)
   })
 
   it('keeps the CJK words until they are asked for', () => {

@@ -12,8 +12,6 @@
     onZoom,
     onZoomFit,
     onZoomDialog,
-    aiAvailable = false,
-    onToggleAi,
     darkPage,
     onDarkPage,
     showRuler,
@@ -201,22 +199,6 @@
 
 <div class="ribbon-group">
   <div class="ribbon-group-items">
-    {#if aiAvailable}
-      <button
-        class="rb-big gladoffice-ai"
-        aria-label={t('ribbonAiPanel')}
-        data-tip={t('ribbonAiPanelTip')}
-        data-command="view.ribbonAiPanel"
-        onclick={() => {
-          if (aiAvailable) onToggleAi()
-        }}
-      >
-        <span class="rb-big-icon">
-          <Icon kind="AiPanel" />
-        </span>
-        <span>{t('ribbonAiPanel')}</span>
-      </button>
-    {/if}
     <button
       class={`rb-big ${darkPage ? 'active' : ''}`}
       aria-pressed={darkPage}

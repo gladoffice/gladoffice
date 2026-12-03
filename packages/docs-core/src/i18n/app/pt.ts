@@ -324,7 +324,6 @@ export const pt = {
     'Quais são sinônimos ou expressões semelhantes melhores para "{text}"? Liste de 3 a 5 com uma breve explicação das diferenças; não modifique o documento.',
   appTranslateSelectionPrompt:
     'Traduza o trecho atualmente selecionado para {lang}, substitua o original pela tradução e mantenha a formatação: "{text}"',
-  appAiBadgeTip: 'Usa IA',
   appTranslate: 'Traduzir',
   appTranslateTo: 'Traduzir para {lang}',
   appLangEnglish: 'Inglês',

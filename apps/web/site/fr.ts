@@ -8,7 +8,8 @@ export default {
   navPrivacy: 'Confidentialité',
   navLicenses: 'Licences',
   navStyles: 'Styles',
-  navKnowledge: 'Guides',
+  navHelp: 'Aide',
+  navDocs: 'Documentation technique',
   opensInNewTab: 's’ouvre dans un nouvel onglet',
 
   // Not found (404.html)
@@ -64,7 +65,7 @@ export default {
     'Les modèles de GladOffice sont réalisés par ses contributeurs avec l’aide de l’IA.',
   websiteTextHeading: 'Textes des sites web et instructions pour l’IA',
   websiteText:
-    'Les textes qui figurent uniquement sur les sites web de GladOffice (les descriptions de styles sur le site de styles et les articles du site de guides) sont publiés sous {ccBySa}. Les textes également distribués avec l’application ou l’outil en ligne de commande, comme les guides sur l’IA et l’aide intégrée à l’application, sont publiés avec le code sous l’Apache License 2.0.',
+    'Les textes publiés uniquement sur les sites de GladOffice, à savoir les descriptions de styles du site Styles et les articles du site d’aide, sont sous licence {ccBySa}. Les textes également fournis avec l’application ou l’outil en ligne de commande, comme les guides pour l’IA et l’aide intégrée, relèvent de la licence Apache 2.0, au même titre que le code.',
   promptsText:
     'Les instructions que le site de styles et l’application vous proposent de copier sont dédiées au domaine public sous {cc0}.',
   promptsCheck:
@@ -109,6 +110,8 @@ export default {
   builtOn3d: 'three.js (modèles et scènes 3D) ;',
   builtOnPictures:
     'ONNX Runtime, U²-Net (suppression de l’arrière-plan des images) et MI-GAN (suppression d’objets et d’imperfections ; entraîné sur le jeu de données Places2, que ses auteurs mettent à disposition pour la recherche universitaire et l’enseignement) ;',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba et pypinyin (synthèse vocale hors ligne ; les données d’entraînement des voix chinoises de Kokoro ont été concédées sous licence par LongMaoData) ;',
   enginesText:

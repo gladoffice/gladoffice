@@ -1,0 +1,87 @@
+{
+  "title": "Archivo STL: qué es y cómo verlo o convertirlo | GladOffice",
+  "description": "STL es el formato de impresión 3D: triángulos sin color ni unidades. Consúltalo en tu navegador, revisa tamaño y triángulos y convierte a GLB u OBJ.",
+  "h1": "STL",
+  "name": "Estereolitografía",
+  "lead": "STL describe la superficie de un objeto como malla de triángulos. Lo leen laminadores de impresión 3D y la mayoría de los programas CAD.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.stl`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`model/stl`"
+    },
+    {
+      "label": "Creado por",
+      "value": "3D Systems, para sus impresoras de estereolitografía"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Texto (ASCII) o binario: lista de triángulos, cada uno con una normal"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué contiene",
+      "paragraphs": [
+        "Un STL es una lista de triángulos. Cada uno tiene tres vértices y una normal que indica la orientación de la superficie. El binario empieza con cabecera de 80 bytes y número de triángulos; el textual escribe lo mismo como líneas `facet` y `vertex`.",
+        "STL no tiene unidades, colores (salvo algunas variantes binarias), texturas ni partes. Un laminador interpreta los números como milímetros salvo que indiques otra cosa."
+      ]
+    },
+    {
+      "h2": "STL en GladOffice",
+      "paragraphs": [
+        "[Modelo 3D](apps/model) abre STL binario y de texto. Muestra la malla en gris neutro iluminado por ambos lados, o con sus colores si un STL binario los incluye, junto a anchura, altura, profundidad, triángulos y vértices.",
+        "Archivo › Guardar como… escribe STL, GLB u OBJ. El STL escrito siempre es binario. Un GLB creado desde STL recibe el material gris uniforme con que se mostraba."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Muestra la malla con tamaño, triángulos y vértices y guarda STL, GLB u OBJ."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Contiene", "Unidades", "Uso habitual"],
+    "rows": [
+      {
+        "label": "STL",
+        "cells": ["Solo triángulos", "Ninguna", "Impresión 3D"]
+      },
+      {
+        "label": "OBJ",
+        "cells": [
+          "Polígonos, coordenadas de textura, normales; materiales en `.mtl`",
+          "Ninguna",
+          "Trasladar modelos entre programas"
+        ]
+      },
+      {
+        "label": "GLB",
+        "cells": ["Mallas, materiales, texturas, animación", "Metros", "Web, RA y juegos"]
+      },
+      {
+        "label": "3MF",
+        "cells": [
+          "Mallas, colores, materiales, ajustes de impresión",
+          "Definidas en el archivo",
+          "Impresión 3D"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "¿La aplicación repara STL defectuosos?",
+      "a": "No. Muestra y convierte la malla tal como está. No cierra agujeros ni corrige triángulos invertidos."
+    },
+    {
+      "q": "¿Por qué mi STL es enorme al abrirlo como GLB en otro programa?",
+      "a": "Los números STL suelen ser milímetros y glTF los lee como metros. La aplicación no cambia la escala: una pieza de 100 mm pasa a 100 m. Aplica escala 0.001 en el otro programa."
+    }
+  ],
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
+}

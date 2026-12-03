@@ -1,0 +1,114 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A conversion map (docs/spec/help-site.md, Conversion diagrams): the formats of the given
+// groups in a dashed box per kind; the shared script (the shared core and
+// lib/convert-map.client.js, one cached file) makes a format a choice that highlights and links what it converts to. Hidden until that
+// script runs. /conversions draws every conversion under its own heading; a format or an app
+// page draws its own inside its Conversions section (`nested`).
+import type { HelpLang } from '../lib/content'
+import CORE from '@gladoffice/ui/convert-map-core?raw'
+import OWN from '../lib/convert-map.client.js?raw'
+import { cachedScriptPath, mapScript } from '../lib/chrome-files.mjs'
+import { formatIconUse } from '../lib/format-icon'
+import type { MapPair } from '../lib/model'
+import { conversionName } from '../lib/parts'
+import { APPS, MODEL, pathOf } from '../lib/site'
+import { categoryTheme } from '../lib/theme'
+import { fill, helpStrings, type HelpKey } from '../i18n/strings'
+
+interface Props {
+  lang: HelpLang
+  /** the language of the apps' names: English on a fallback page (Languages) */
+  names?: HelpLang
+  groups: { category: string; formats: { ext: string; targets: MapPair[] }[] }[]
+  /** inside a page's Conversions section: no heading of its own */
+  nested?: boolean
+  /** the format chosen when the script starts (a format page's own) */
+  start?: string
+  /** the categories with a list on the page, which a box heading links to */
+  listed?: Set<string>
+}
+const { lang, names = lang, groups, nested = false, start, listed = new Set() } = Astro.props
+const s = helpStrings(lang)
+/** a target: its format, where it leads, its name, and whether it opens the app (no page) */
+const target = (p: MapPair) =>
+  p.page
+    ? [p.to, pathOf(p.page, lang), conversionName(p.page.slice(8), lang)]
+    : [
+        p.to,
+        APPS.newLink(p.app),
+        fill(s.mapOpenApp, { from: p.from.toUpperCase(), to: p.to.toUpperCase(), app: APPS.nameOf(p.app, names) }),
+        1,
+      ]
+const data = {
+  t: { chosen: s.mapChosen, cleared: s.mapCleared },
+  to: Object.fromEntries(
+    groups.flatMap((g) => g.formats.filter((f) => f.targets.length).map((f) => [f.ext, f.targets.map(target)])),
+  ),
+}
+// `</` cannot end the data block early
+const json = JSON.stringify(data).replace(/</g, '\\u003c')
+const catName = (category: string) => s[`cat_${category}` as HelpKey] ?? category
+const Tag = nested ? 'div' : 'section'
+/** opened by some app, written by none: marked, and never a target (Conversion diagrams) */
+const openOnly = new Set(groups.flatMap((g) => g.formats.map((f) => f.ext)).filter(MODEL.isOpenOnly))
+---
+
+<Tag
+  aria-labelledby={nested ? undefined : 'map-h'}
+  class={nested ? 'cmap-sec cmap-nested' : 'sec cmap-sec'}
+  data-cmap
+  data-start={start}
+  hidden
+>
+  {!nested && <h2 id="map-h">{s.mapHeading}</h2>}
+  <p class="cmap-hint">
+    {s.mapHint}
+    {openOnly.size > 0 && ` ${s.mapOpenOnly}`}
+  </p>
+  <div class="cmap">
+    <svg class="cmap-arrows" aria-hidden="true" focusable="false">
+      <defs>
+        <marker id="cmap-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 10 5 0 10z" fill="currentColor"></path>
+        </marker>
+      </defs>
+    </svg>
+    {
+      groups.map((g) => (
+        <div
+          class={g.formats.length > 4 ? 'cmap-box kind cmap-wide' : 'cmap-box kind'}
+          role="group"
+          aria-labelledby={`map-${g.category}`}
+          style={categoryTheme(g.category)}
+        >
+          <h3 id={`map-${g.category}`}>
+            {listed.has(g.category) ? <a href={`#c-${g.category}`}>{catName(g.category)}</a> : catName(g.category)}
+          </h3>
+          <ul>
+            {g.formats.map((f) => (
+              <li
+                class={openOnly.has(f.ext) ? 'cmap-node cmap-only' : 'cmap-node'}
+                data-ext={f.ext}
+                title={openOnly.has(f.ext) ? s.mapOpenOnly : undefined}
+              >
+                {f.targets.length ? (
+                  <button type="button" data-ext={f.ext} aria-pressed="false">
+                    <Fragment set:html={formatIconUse({ ext: f.ext, size: 28, label: false })} />.{f.ext}
+                  </button>
+                ) : (
+                  <span>
+                    <Fragment set:html={formatIconUse({ ext: f.ext, size: 28, label: false })} />.{f.ext}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <p class="cmap-live" role="status" aria-live="polite"></p>
+  <script type="application/json" set:html={json} />
+</Tag>
+<script is:inline src={cachedScriptPath('cmap', mapScript(CORE, OWN))} defer></script>

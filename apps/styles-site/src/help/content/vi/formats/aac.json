@@ -1,0 +1,93 @@
+{
+  "title": "Tệp AAC là gì, cách mở và chuyển đổi | GladOffice",
+  "description": "Tệp .aac là luồng âm thanh Advanced Audio Coding thô. Tìm hiểu bên trong, mở miễn phí trong trình duyệt và chuyển AAC sang MP3, WAV hoặc M4A.",
+  "h1": "AAC",
+  "name": "Advanced Audio Coding",
+  "lead": "AAC là codec nén mất dữ liệu của M4A, dịch vụ phát trực tuyến và nhiều điện thoại. Tệp đuôi `.aac` chỉ chứa âm thanh, không có vỏ chứa MP4 bao quanh.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.aac`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`audio/aac`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "MPEG, với các đơn vị phát triển gồm Fraunhofer IIS, Dolby, Sony, Nokia và AT&T"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "ISO/IEC 13818-7 và ISO/IEC 14496-3"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Âm thanh nén mất dữ liệu, thường là khung ADTS"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp AAC là gì",
+      "paragraphs": [
+        "AAC được thiết kế kế nhiệm MP3, cho âm thanh tốt hơn ở cùng tốc độ bit. Hầu hết AAC nằm trong M4A hoặc MP4. Tệp `.aac` thuần là luồng riêng: chuỗi khung ADTS, mỗi khung có phần đầu ngắn.",
+        "AAC thuần đến từ một số máy ghi, luồng radio và công cụ tách âm thanh video. Chúng phát được trong đa số trình phát nhưng ít chỗ cho tiêu đề hoặc ảnh bìa."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "Khung ADTS, mỗi khung bắt đầu bằng từ đồng bộ và cho biết cấu hình, tần số lấy mẫu, số kênh."
+        },
+        {
+          "text": "Thường dùng cấu hình AAC-LC; HE-AAC thêm công cụ cho tốc độ bit thấp."
+        },
+        {
+          "text": "Đôi khi có thẻ ID3 ở đầu, như MP3."
+        }
+      ]
+    },
+    {
+      "h2": "GladOffice làm gì với AAC",
+      "paragraphs": [
+        "Ứng dụng Âm thanh mở `.aac` nếu trình duyệt giải mã được, nhưng không ghi `.aac` thuần. Khi lưu AAC đã sửa, tệp trở thành WAV cùng tên, tệp gốc giữ nguyên.",
+        "Để giữ âm thanh AAC, chọn Tệp › Lưu dưới dạng… và **Âm thanh M4A, AAC**. Tùy chọn ghi AAC-LC ở 192 kbit/s trong M4A, trên trình duyệt có bộ mã hóa AAC. Firefox không có."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Mở luồng AAC thuần nếu trình duyệt giải mã được và lưu thành M4A (AAC), MP3, WAV, FLAC hoặc Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Âm thanh", "Vỏ chứa", "Thẻ và bìa"],
+    "rows": [
+      {
+        "label": "AAC",
+        "cells": ["AAC", "Không có (khung ADTS)", "Hiếm khi"]
+      },
+      {
+        "label": "M4A",
+        "cells": ["AAC hoặc Apple Lossless", "MP4", "Có"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "Không có (khung MP3)", "Có, ID3"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "AAC có tốt hơn MP3 không?",
+      "a": "Ở cùng tốc độ bit, AAC thường nghe tốt hơn, đặc biệt từ 128 kbit/s trở xuống. MP3 phát được trên nhiều thiết bị cũ hơn."
+    },
+    {
+      "q": "Tôi có thể chuyển AAC sang M4A không mã hóa lại không?",
+      "a": "Không trong GladOffice. Ứng dụng Âm thanh giải mã rồi mã hóa lại ở 192 kbit/s khi lưu M4A, làm mất một ít chi tiết."
+    }
+  ],
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
+}

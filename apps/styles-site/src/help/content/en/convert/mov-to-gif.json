@@ -1,0 +1,108 @@
+{
+  "title": "Convert MOV to GIF free, in your browser, no upload | GladOffice",
+  "description": "Turn a Mac screen recording or iPhone MOV into a looping GIF on your device. Mark the seconds you need, save at up to 480 px wide. Free, no upload, no account.",
+  "h1": "Convert MOV to GIF",
+  "lead": "Turn a screen recording or a phone clip into a GIF you can paste into an issue, a chat or a how-to.",
+  "app": "video",
+  "why": {
+    "h2": "Why convert MOV to GIF",
+    "text": "The screen recorder on a Mac and the iPhone camera save MOV files. Issue trackers, chat apps and documentation pages show a GIF inline as an image, with no player and no sound, so a short GIF is the easiest way to show a few steps on screen.",
+    "src": [
+      "general: macOS Screenshot app and iPhone camera save QuickTime MOV, Apple Support",
+      "general: GIF89a, inline animated images"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open your video",
+      "text": "Press **Open Video** on this page and choose your `.mov` file.",
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/file-kind.ts video"]
+    },
+    {
+      "title": "Mark the seconds you need",
+      "text": "Press **Set start** where the action begins and **Set end** where it ends. Leave out the start and end of the recording where you reach for the controls.",
+      "src": [
+        "packages/viewer-video/src/locales/en.ts markStart, markEnd",
+        "packages/viewer-video/src/cut.ts"
+      ]
+    },
+    {
+      "title": "Save as GIF",
+      "text": "Choose File › Save As, pick **Animated GIF (.gif)** under Save as type, and choose where to save.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_video_gif",
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The marked part, one frame every 1/15 of a second, with its real timing.",
+      "src": ["packages/viewer-video/src/gif.ts gifTimes, writeGif delay"]
+    },
+    {
+      "text": "The proportions of the recording, including portrait iPhone video.",
+      "src": ["packages/viewer-video/src/gif.ts gifSize"]
+    },
+    {
+      "text": "Still stretches stay cheap: frames that do not change are stored once, as one longer frame.",
+      "src": [
+        "packages/viewer-video/src/gif.ts same",
+        "packages/viewer-video/tests/gif.test.ts identical frames merge into one longer frame"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Screen recordings on a Retina display are wide, and the GIF is at most 480 px wide: a 2880 × 1800 recording becomes 480 × 300, so small text gets hard to read. Record a smaller area of the screen for readable text.",
+      "src": ["packages/viewer-video/src/gif.ts GIF_MAX_WIDTH, gifSize"]
+    },
+    {
+      "text": "A portrait 1080 × 1920 phone video becomes 480 × 853.",
+      "src": ["packages/viewer-video/src/gif.ts gifSize"]
+    },
+    {
+      "text": "Each frame is reduced to at most 256 colours.",
+      "src": ["packages/viewer-video/src/gif.ts quantize 256"]
+    },
+    {
+      "text": "The sound is dropped, and the GIF loops forever.",
+      "src": ["general: GIF89a specification", "packages/viewer-video/src/gif.ts repeat: 0"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "If the MOV does not open",
+      "paragraphs": [
+        "The Video app makes the GIF from what your browser plays. iPhone video in H.265 (HEVC) plays only where the browser and the device support it, and ProRes rarely plays in a browser. When the tab says \"This video cannot be played in this browser\", try another browser, or set the iPhone camera to Most Compatible to record in H.264."
+      ],
+      "src": [
+        "packages/viewer-video/src/viewer.svelte.ts loaded",
+        "packages/viewer-video/src/locales/en.ts cannotPlay",
+        "general: iPhone camera formats High Efficiency and Most Compatible, Apple Support"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "How long can the GIF be?",
+      "a": "There is no limit, but every second adds up to 15 frames. Keep it to the few seconds that show the point.",
+      "src": ["packages/viewer-video/src/gif.ts gifTimes"]
+    },
+    {
+      "q": "Does the GIF keep the mouse clicks and highlights of my recording?",
+      "a": "Yes, whatever is drawn in the video frames is in the GIF, at 15 frames a second. Very short flashes can fall between two frames.",
+      "src": [
+        "packages/viewer-video/src/encode.ts gifOf drawImage",
+        "packages/viewer-video/src/gif.ts gifTimes"
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mov",
+    "formats/gif"
+  ]
+}

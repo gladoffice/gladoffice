@@ -19,7 +19,6 @@ export const LEGACY_LOCAL_KEYS = new Map([
   ['gladoffice-style-favourites', 'gladoffice.styles.favourites'],
   ['gladoffice-style-prompt', 'gladoffice.styles.promptOptions'],
   ['gladoffice-styles-occasion', 'gladoffice.styles.occasion'],
-  ['gladoffice-knowledge-intro', 'gladoffice.knowledge.intro'],
   ['gladoffice-middle-click', 'gladoffice.shell.middleClick'],
   ['gladoffice-offline-mode', 'gladoffice.shell.offlineMode'],
   ['gladoffice-editor-use', 'gladoffice.shell.editorUse'],

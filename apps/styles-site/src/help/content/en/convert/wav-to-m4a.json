@@ -1,0 +1,106 @@
+{
+  "title": "Convert WAV to M4A (AAC) free, no upload | GladOffice",
+  "description": "Convert WAV to M4A with AAC at 192 kbit/s on your own device, in browsers that encode AAC. Free, no upload, no account. What is kept and what changes.",
+  "h1": "Convert WAV to M4A",
+  "lead": "Compress a WAV into a small AAC file in an M4A container, the format of Apple Music and many phones. Your browser does the encoding.",
+  "app": "audio",
+  "why": {
+    "h2": "Why convert WAV to M4A",
+    "text": "AAC sounds better than MP3 at the same bit rate, and M4A is the usual format on Apple devices. A WAV becomes several times smaller as M4A.",
+    "src": ["general: AAC codec comparisons; M4A in the Apple ecosystem"]
+  },
+  "steps": [
+    {
+      "title": "Open your WAV file",
+      "text": "Press **Open Audio** on this page, then choose File › Open… and pick the `.wav` file.",
+      "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)",
+        "packages/ui/src/strings-file-menu.ts en.open",
+        "apps/audio/src/formats.ts ACCEPT",
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode"
+      ]
+    },
+    {
+      "title": "Save as M4A",
+      "text": "Choose File › Save As, pick **M4A Audio, AAC (.m4a)** under Save as type, and save. If M4A is not in the list, your browser cannot encode AAC.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.saveAs",
+        "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_m4a",
+        "apps/audio/src/mount.svelte.ts save name"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The full length, with an edit list that tells players to skip the encoder's start-up samples.",
+      "src": [
+        "apps/audio/src/encode/mp4-mux.ts moov before mdat, edit list",
+        "apps/audio/src/mount.svelte.ts save mix(doc)",
+        "packages/audio-core/src/mix.ts mix"
+      ]
+    },
+    {
+      "text": "A sample rate of 44.1 or 48 kHz.",
+      "src": [
+        "apps/audio/src/formats.ts aacConfig, AAC_BITRATE = 192000",
+        "apps/audio/src/encode/m4a.ts encodeM4a"
+      ]
+    },
+    {
+      "text": "Mono stays mono and stereo stays stereo.",
+      "src": [
+        "apps/audio/src/formats.ts aacConfig numberOfChannels",
+        "apps/audio/src/encode/m4a.ts remap"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC is lossy. The WAV is encoded as AAC-LC at 192 kbit/s.",
+      "src": [
+        "apps/audio/src/formats.ts aacConfig, AAC_BITRATE = 192000",
+        "apps/audio/src/encode/m4a.ts encodeM4a"
+      ]
+    },
+    {
+      "text": "Other sample rates, such as 96 kHz or 22.05 kHz, are resampled to 48 kHz.",
+      "src": [
+        "apps/audio/src/formats.ts aacConfig, AAC_BITRATE = 192000",
+        "apps/audio/src/encode/m4a.ts encodeM4a"
+      ]
+    },
+    {
+      "text": "A WAV with more than two channels keeps only the first two.",
+      "src": [
+        "apps/audio/src/formats.ts aacConfig Math.min(2, channels)",
+        "packages/audio-core/src/resample.ts remap"
+      ]
+    },
+    {
+      "text": "The bit depth of the WAV does not carry over; AAC has none of its own.",
+      "src": ["general: AAC stores frequency-domain data, ISO/IEC 14496-3"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Which browsers can save M4A",
+      "paragraphs": [
+        "The Audio app asks your browser's WebCodecs encoder for AAC and writes the M4A container itself, with the track description before the sound so playback starts at once. Firefox has no AAC encoder and does not offer M4A. Where M4A is missing, MP3 is the nearest choice."
+      ],
+      "src": [
+        "apps/audio/src/formats.ts availableFormats",
+        "docs/spec/music.md › M4A (AAC)",
+        "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes",
+        "apps/audio/src/encode/mp4-mux.ts moov before mdat, edit list"
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-m4a",
+    "convert/m4a-to-wav",
+    "formats/wav",
+    "formats/m4a"
+  ]
+}

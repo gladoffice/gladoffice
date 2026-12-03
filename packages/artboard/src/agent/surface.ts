@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { produce } from 'immer'
 import type { DecisionQuestion, DecisionQuestions, DecisionValue } from '@gladoffice/ai-web/decide'
-import type { ToolExecution, UndoStatus } from '@gladoffice/platform'
+import type { AgentHostPort, ToolExecution, UndoStatus } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
   createAgentSurface,
@@ -50,17 +50,21 @@ import {
   writeContent,
   type WriteResult,
 } from './content'
-import { readGuide } from '@gladoffice/platform/op-catalog'
-import { queryPositions } from '@gladoffice/platform/search-lexicon'
+import { OpError, readGuide } from '@gladoffice/platform/op-catalog'
+import { findSvgAsset, svgAssetHits } from './svg-asset-tools'
 import { applyDesignOpsInPlace, describeDesign, loadedGroups, newErrors } from './design-ops'
+import { readMasters } from './master-ops'
 import { ui, type ExportPreset } from '../components/uiState.svelte'
 import { DESIGN_GUIDE } from './design-guide'
 import { DESIGN_RULES } from './design-rules'
 import { buildDesign, restyle } from './generate'
 import { measureText } from './measure-text'
+import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
 import { fitScriptFonts } from './script-fonts'
 import { imageTarget, locate, type OpContext, type ResolvedAudio } from './op-common'
+import { needsPictures } from './picture-ops'
 import { designCheck } from './design-check'
+import { attachedSound, giveLengths, inlineAttachments } from './attachments'
 import { sampleTextOf, wordsOf } from './sample-text'
 import { pageTexts } from './design-review'
 import { critiqueDesign, estimateLayouter } from './critic'
@@ -134,7 +138,13 @@ export interface ArtboardSurfaceOptions {
    * 6); replaced in tests. Default: the library and synthesizer the background music picker uses.
    */
   piece?: (id: string, score?: string) => Promise<ResolvedAudio>
+  /** the shell's reader of the files the user attached (agent-editors.md, The user's files) */
+  readAttachment?: AgentHostPort['readAttachment']
 }
+
+/** the user's own files (agent-editors.md, The user's files) */
+const ATTACHMENT_PROMPT =
+  'A file the user attached is "attachment:<index>" in any src: a picture, a video (the image becomes a video) or, outside a video, a sound (an audio element); in a video, a sound goes on a lane with addAudioClip {file: "attachment:<index>"}.'
 
 /** the export_video formats and the Export dialog's choices (docs/spec/video.md, 6) */
 const EXPORT_FORMATS = ['mp4', 'webm', 'gif', 'hyperframes'] as const
@@ -216,7 +226,7 @@ const DECK_PROMPT =
   'This document is a presentation: pages are slides; placeholder boxes take text with setText. On a 1920 px wide slide titles are 56-80 px and body text 28-40 px (scale with the width), never under 24 px.'
 
 const SITE_PROMPT =
-  'A new page of a website or app is reached from its navigation: link it from the nav (and the footer nav when there is one) with setLink in the same batch that adds the page.'
+  'A new page of a website or app is reached from its navigation: link it from the nav (and the footer nav when there is one) with setLink in the same batch that adds the page. Its pages are laid out by auto layout: change spacing, sizing, order and what tablet and phone show with the layout ops (setAutoLayout, setSizing, setConstraints, setBreakpoint; guide layout), not move, resize or fixPositions; put form fields in their section with addFormControl and parent.'
 
 /** Up to 8 style ids whose id, names or keywords hold a word of `query`. */
 async function matchingStyles(service: StylePickerService, query: string): Promise<string[]> {
@@ -548,6 +558,7 @@ export function createArtboardAgentSurface(
               "Swap pictures for GladOffice library ones with picture_search and picture_replace (nothing is generated); replace a template's photos that do not match the topic. Otherwise images stay placeholders.",
             ]
           : []),
+        ...(options.readAttachment ? [ATTACHMENT_PROMPT] : []),
         ...(deck() ? [DECK_PROMPT] : []),
         ...(site() ? [SITE_PROMPT] : []),
         ...(store.documentNow.kind === 'site' ? [WEBSITE_SEMANTICS] : []),
@@ -689,6 +700,15 @@ export function createArtboardAgentSurface(
         }
         case 'design_read': {
           const doc = store.documentNow
+          // a deck's slide master and layouts (agent-editors.md, Slide masters and layouts)
+          if (input.masters === true)
+            try {
+              const output = readMasters(doc, input.page, READ_CHARS)
+              return { output, summary: 'Read the masters' }
+            } catch (error) {
+              if (!(error instanceof OpError)) throw error
+              return rejected({ error: error.message }, 'Masters not read')
+            }
           const page = input.page === undefined ? undefined : pageIndexOf(doc, input.page)
           const text = json(describe(page))
           // too large whole: the page in view in full, the others as an index
@@ -737,6 +757,11 @@ export function createArtboardAgentSurface(
             frame = hit
           }
           if (!query && !frame) return rejected({ error: 'give query or id' }, 'Rejected')
+          // a type (photo, 3d, illustration…) filters a query search (IMAGES.md §12)
+          const type = input.type === undefined ? undefined : String(input.type)
+          if (type !== undefined && !(PICTURE_TYPES as readonly string[]).includes(type))
+            return rejected({ error: `type is one of ${PICTURE_TYPES.join(', ')}` }, 'Rejected')
+          if (type && !query) return rejected({ error: 'type needs a query' }, 'Rejected')
           const exclude = picturesShown(doc)
           let hits: unknown[]
           if (query)
@@ -745,6 +770,7 @@ export function createArtboardAgentSurface(
               lang: locale.current,
               exclude,
               ...(frame ? { slot: { width: frame.el.width, height: frame.el.height } } : {}),
+              ...(type ? { type } : {}),
             })
           else {
             // ranked for the frame as Replace › Suggested ranks them
@@ -815,42 +841,23 @@ export function createArtboardAgentSurface(
           return edited({ applied: true, id, picture: name }, t('Replaced an image'))
         }
         case 'svg_asset_search': {
-          const query = typeof input.query === 'string' ? input.query.trim() : ''
-          if (!query) return rejected({ error: 'give query' }, 'Rejected')
-          const n = Number.isInteger(input.limit)
-            ? Math.min(20, Math.max(1, input.limit as number))
-            : 8
-          const { loadSvgAssets, searchSvgAssets } = await svgSamples()
-          // a word of any language, through the lexicon (docs/spec/libraries.md, 9)
-          const [assets, positions] = await Promise.all([
-            loadSvgAssets(locale.current),
-            queryPositions(query, locale.current),
-          ])
-          const hits = searchSvgAssets(assets, query, positions)
-            .slice(0, n)
-            .map(({ id, name, tags, style, animated, width, height }) => ({
-              id,
-              name,
-              tags,
-              style,
-              animated,
-              aspect: Math.round((width / height) * 100) / 100,
-            }))
+          const found = await svgAssetHits(
+            await svgSamples(),
+            input.query,
+            input.limit,
+            locale.current,
+          )
+          if (!found) return rejected({ error: 'give query' }, 'Rejected')
           return {
-            output: json({ assets: hits }),
-            summary: t('Found {count} SVG assets', { count: hits.length }),
+            output: json(found),
+            summary: t('Found {count} SVG assets', { count: found.assets.length }),
           }
         }
         case 'svg_asset_insert': {
           const stopped = () =>
             rejected({ applied: false, error: 'the run was stopped: nothing changed' }, 'Stopped')
-          const { loadSvgAssets } = await svgSamples()
-          const asset = (await loadSvgAssets(locale.current)).find((a) => a.id === input.asset)
-          if (!asset)
-            return rejected(
-              { error: `no SVG asset "${String(input.asset)}": use an id from svg_asset_search` },
-              'Rejected',
-            )
+          const asset = await findSvgAsset(await svgSamples(), input.asset, locale.current)
+          if ('error' in asset) return rejected(asset, 'Rejected')
           const frameId = input.id === undefined ? undefined : String(input.id)
           const target = frameId === undefined ? undefined : imageTarget(store.documentNow, frameId)
           if (typeof target === 'string') return rejected({ error: target }, 'Rejected')
@@ -929,7 +936,12 @@ export function createArtboardAgentSurface(
           if (input.snapshot === true) snapshots.set(run.id, store.documentNow)
           // the document before the run's first change is the user's too
           const first = runs.get(run.id)?.first ?? store.documentNow
-          return designCheck(store.documentNow, input, pageTexts(first).join('\n'))
+          return designCheck(
+            store.documentNow,
+            input,
+            pageTexts(first).join('\n'),
+            store.designService ?? undefined,
+          )
         }
         case 'design_apply': {
           if (!Array.isArray(input.ops) || !input.ops.length)
@@ -981,11 +993,24 @@ export function createArtboardAgentSurface(
               'Imported a DESIGN.md',
             )
           }
-          // a video's music pieces and speech, made before the batch runs (video-host.ts)
+          // the files the user attached, named in a src, read before the batch runs (attachments.ts)
+          const files = { run, read: options.readAttachment }
+          const attached = await inlineAttachments(input.ops as unknown[], files)
+          if (attached === 'stopped')
+            return rejected(
+              { applied: false, error: 'the run was stopped: nothing changed' },
+              'Stopped',
+            )
+          if ('failure' in attached)
+            return rejected({ applied: false, failure: attached.failure }, 'Design edit rejected')
+          const { ops } = attached
+          // a video's music pieces, attached sounds and speech, made before the batch runs (video-host.ts)
           let context: OpContext = {}
           if (video()) {
             const { videoContext } = await import('./video-host')
-            const read = await videoContext(input.ops as unknown[], run, piece, store.documentNow)
+            const read = await videoContext(ops, run, piece, store.documentNow, (file) =>
+              attachedSound(files, file),
+            )
             if (read === 'stopped')
               return rejected(
                 { applied: false, error: 'the run was stopped: nothing changed' },
@@ -998,7 +1023,7 @@ export function createArtboardAgentSurface(
           // a fly-through's layer preset and a strip's theme copy their SVGs from the asset
           // library (fly-through.md 12.7, 3.1)
           if (
-            (input.ops as { preset?: unknown; kind?: unknown }[]).some(
+            (ops as { preset?: unknown; kind?: unknown }[]).some(
               (op) => op?.preset !== undefined || op?.kind === 'strip',
             )
           ) {
@@ -1006,24 +1031,26 @@ export function createArtboardAgentSurface(
               import('./fly-through-ops'),
               import('../components/fly-through/strip/library'),
             ])
-            const flyThroughPresets = await prepareFlyThroughPresets(
-              input.ops as unknown[],
-              readAsset,
-            )
+            const flyThroughPresets = await prepareFlyThroughPresets(ops, readAsset)
             if (flyThroughPresets) context = { ...context, flyThroughPresets }
+          }
+          // equations drawn and cut-outs made before the batch (picture-host.ts)
+          if (needsPictures(input.ops as unknown[])) {
+            const { pictureContext } = await import('./picture-host')
+            const read = await pictureContext(input.ops as unknown[], store.documentNow)
+            if ('failure' in read)
+              return rejected({ applied: false, failure: read.failure }, 'Design edit rejected')
+            context = { ...context, ...read }
           }
           let outcome: ReturnType<typeof applyDesignOpsInPlace> = { records: [] }
           let sectioned: Sectioned[] = []
           let next: ArtboardDocument
           try {
             next = produce(store.doc, (draft) => {
-              outcome = applyDesignOpsInPlace(
-                draft as ArtboardDocument,
-                input.ops as unknown[],
-                context,
-              )
+              outcome = applyDesignOpsInPlace(draft as ArtboardDocument, ops, context)
               // a rejected batch discards the draft: the document stays as it was
               if ('failure' in outcome) throw REJECTED
+              giveLengths(draft as ArtboardDocument, attached.lengths)
               sectioned = sectionAdded(draft as ArtboardDocument, outcome.records)
             })
           } catch (value) {

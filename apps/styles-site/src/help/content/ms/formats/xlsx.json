@@ -1,0 +1,108 @@
+{
+  "title": "Fail XLSX: maksud, cara membuka dan menukarnya | GladOffice",
+  "description": "XLSX ialah format buku kerja Excel sejak 2007. Ketahui isinya, buka dan sunting percuma dalam pelayar, serta tukar kepada PDF, CSV atau ODS.",
+  "h1": "XLSX",
+  "name": "Buku kerja Office Open XML",
+  "lead": "XLSX ialah format fail standard Microsoft Excel. Satu fail mengandungi helaian sel, formula, pemformatan, carta dan jadual.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.xlsx`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Microsoft, dipiawaikan oleh Ecma dan ISO"
+    },
+    {
+      "label": "Keluaran pertama",
+      "value": "2007, bersama Excel 2007"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Arkib ZIP yang mengandungi bahagian XML"
+    },
+    {
+      "label": "Saiz helaian",
+      "value": "1,048,576 baris × 16,384 lajur"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail XLSX?",
+      "paragraphs": [
+        "XLSX menggantikan format binari XLS apabila Excel 2007 dikeluarkan. Ia sebahagian daripada Office Open XML, standard terbuka yang diterbitkan sebagai ECMA-376 dan ISO/IEC 29500, jadi banyak program selain Excel boleh membaca dan menulisnya.",
+        "Fail XLSX tidak boleh mengandungi makro. Buku kerja dengan makro disimpan sebagai [XLSM](formats/xlsm) sebaliknya."
+      ]
+    },
+    {
+      "h2": "Kandungan fail",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, yang menyenaraikan jenis setiap bahagian."
+        },
+        {
+          "text": "`xl/workbook.xml`, senarai helaian dan nama yang ditakrifkan."
+        },
+        {
+          "text": "`xl/worksheets/sheet1.xml` dan seterusnya, satu bahagian setiap helaian dengan sel serta formulanya."
+        },
+        {
+          "text": "`xl/sharedStrings.xml`, teks sel yang disimpan sekali dan dikongsi."
+        },
+        {
+          "text": "`xl/styles.xml` untuk format nombor, fon, isian dan sempadan, serta bahagian lain untuk carta, imej, jadual dan Jadual Pangsi."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Membuka, menyunting dan menyimpan buku kerja sebagai `.xlsx`. Fail › Simpan Sebagai… menulis helaian aktif sebagai CSV, TSV atau JSON, atau seluruh buku kerja sebagai `.xls` atau `.ods` melalui penukar dokumen. Fail › Eksport PDF… membuat PDF bagi helaian aktif dan Eksport HTML… membuat halaman web dengan semua helaian. Apabila anda menggabungkan fail dalam apl PDF, XLSX (atau XLSM, XLS, ODS atau CSV) menjadi halaman yang dihasilkan oleh eksport PDF apl ini bagi helaian aktifnya."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kandungan", "Makro", "Paling sesuai untuk"],
+    "rows": [
+      {
+        "label": "XLSX",
+        "cells": [
+          "ZIP yang mengandungi bahagian XML",
+          "Tidak",
+          "Buku kerja yang anda kongsi dan sunting"
+        ]
+      },
+      {
+        "label": "XLSM",
+        "cells": ["ZIP yang mengandungi bahagian XML", "Ya", "Buku kerja dengan makro VBA"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["Fail binari", "Ya", "Excel 97 hingga 2003"]
+      },
+      {
+        "label": "ODS",
+        "cells": [
+          "ZIP yang mengandungi bahagian XML",
+          "Ya",
+          "Pengguna LibreOffice dan OpenDocument"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Teks biasa", "Tidak", "Memindahkan data antara program"]
+      }
+    ]
+  },
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
+  "faq": [
+    {
+      "q": "Mengapakah fail XLSX saya dibuka sebagai arkib ZIP?",
+      "a": "Sesetengah sistem menunjukkannya sebagai ZIP, pakej sebenar fail itu, apabila sambungan hilang atau berubah. Namakan semula supaya berakhir dengan `.xlsx` dan buka semula."
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "title": "File SVG: cos'è e come modificarlo o convertirlo | GladOffice",
+  "description": "SVG è il formato vettoriale del web, scritto in XML. Disegnalo e animalo, modifica il codice con anteprima dal vivo o trasformalo in PNG o JPG.",
+  "h1": "SVG",
+  "name": "Scalable Vector Graphics",
+  "lead": "Un SVG descrive un'immagine come forme, tracciati e testo in XML. Resta nitido a ogni dimensione e ogni browser lo mostra.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.svg`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`image/svg+xml`"
+    },
+    {
+      "label": "Creato da",
+      "value": "W3C"
+    },
+    {
+      "label": "Prima versione",
+      "value": "2001, SVG 1.0"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Testo XML che descrive forme vettoriali"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file SVG",
+      "paragraphs": [
+        "SVG disegna con geometria anziché pixel: rettangoli, cerchi, tracciati, sfumature e testo. Essendo testo puoi aprirlo in un editor di codice; essendo vettoriale, un logo o un'icona restano nitidi su schermo e in stampa. I siti usano SVG per loghi, icone e grafici."
+      ]
+    },
+    {
+      "h2": "Quattro modi in cui GladOffice usa SVG",
+      "list": [
+        {
+          "text": "L’app **SVG** apre gli SVG per impostazione predefinita e li modifica come disegni: forme, tracciati, testo e animazioni con fotogrammi chiave. Salva un normale `.svg` ed esporta PNG, PDF, Lottie, video e GIF animate."
+        },
+        {
+          "text": "**Codice e testo** modifica il sorgente SVG con anteprima affiancata. L'anteprima è ripulita e funziona in un ambiente isolato con script disattivati."
+        },
+        {
+          "text": "**Immagine** disegna SVG nelle sue dimensioni come immagine ritoccabile. Salva scrive un PNG accanto e Salva con nome offre PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP e ICO."
+        },
+        {
+          "text": "**Design**, **Presentazione** e **Sito web e app** esportano pagine in SVG con forme come tracciati, testo reale e caratteri necessari incorporati. Più pagine si esportano come ZIP di SVG."
+        }
+      ]
+    },
+    {
+      "h2": "Scegliere l'app",
+      "paragraphs": [
+        "SVG si apre nell'app scelta l'ultima volta per SVG e nell'editor SVG vettoriale la prima volta. File › Apri con lo riapre in una delle altre due."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "svg",
+      "text": "Modifica forme, tracciati e testo, li anima su una timeline e salva un normale `.svg` riprodotto dai browser."
+    },
+    {
+      "app": "text",
+      "text": "Modifica l'XML dell'SVG con evidenziazione e anteprima dal vivo ripulita e stampa l'anteprima."
+    },
+    {
+      "app": "image",
+      "text": "Disegna SVG come immagine da ritoccare."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Tipo", "Nitido ingrandendo", "Ideale per"],
+    "rows": [
+      {
+        "label": "SVG",
+        "cells": ["Vettoriale, testo XML", "Sì", "Loghi, icone, diagrammi"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Pixel, senza perdita", "No", "Schermate, grafica con trasparenza"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Pixel, con perdita", "No", "Foto"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Pagine, vettori e pixel", "Sì per contenuti vettoriali", "Documenti e stampa"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Posso inserire SVG in un progetto grafico o diapositiva?",
+      "a": "Sì. Caricalo come immagine. Esportando la presentazione in PowerPoint, l'SVG viene accompagnato da una copia PNG per i programmi che non sanno disegnarlo."
+    }
+  ],
+  "related": ["formats/png", "formats/glad", "formats/html"]
+}

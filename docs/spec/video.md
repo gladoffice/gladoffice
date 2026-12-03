@@ -921,7 +921,8 @@ their order`, `a bar snaps to the playhead, to edges and to 100 ms`, `rows list 
 elements front first with their effects' times`, `dragging a time bar's edge trims the
 element` (E2E), `dragging a scene's edge sets its length` (E2E), `the playhead shows the
 frame the export draws` (E2E), `Play plays the scenes with their sound and stops at the
-end` (E2E), `one drag is one undo step` (E2E), `the timeline is not loaded in a design`
+end` (E2E), `the time shows beside the pointer while a bar is dragged` (E2E, which also
+checks that one drag is one undo step), `the timeline is not loaded in a design`
 (E2E).
 Audio rows (`video/clips.test.ts`, `components/video/audio/AddClipMenu.test.ts`, E2E
 `e2e/web/video-audio.spec.ts`): `an upload or a recording is a clip at the playhead as long
@@ -987,7 +988,12 @@ duck`, multiplied in `mixWindow`) and by the preview (a second gain node per mus
   the limiter took (`export/video/audio-master.ts`, `masterMix`: the gain folded into
   each sound's volume, the ceiling on `AudioJob.ceiling`). Off (absent), the mix is as
   before. The preview plays without it (it is an export setting). A silent mix is left
-  as it is.
+  as it is. The passes give the page back every few seconds of sound, so progress paints
+  and Cancel stops them (`measuring gives the page back between seconds of sound, and stops
+on Cancel`); a Cancel pressed while the caption font loads ends the export before the
+  frames start (`a Cancel while the caption font loads ends the export before a worker starts`),
+  also when the font request never settles (`a Cancel ends the export while the caption font
+never arrives`).
 - **Per-clip rate** (video gaps, optional item). `AudioClip.rate` (0.25-4 as a media clip's, absent 1) plays
   a clip faster or slower with its pitch (the source resampled, as a media clip's rate):
   a repeated sound effect at 0.94 and 1.06 sounds like two hits, not a machine gun.
@@ -1033,11 +1039,21 @@ not fit`, `setFilm sets and resets loudness`.
   builds without proprietary codecs (Playwright's Chromium on Linux, so every MP4 our
   Linux E2E writes) have no AAC encoder and write Opus. The desktop app (Tauri 2,
   architecture.md → Desktop) encodes AAC on Windows (WebView2, Edge's Chromium) and macOS
-  (WKWebView); on Linux WebKitGTK encodes through GStreamer, so AAC needs an AAC encoder
-  element (gst-libav's `avenc_aac` or `voaacenc`), which desktop distributions usually
-  install with the GStreamer plugins WebKitGTK pulls in (Playwright's WebKit 26.5 here
-  answered yes for AAC and Opus, 2026-11-18); without one the file is Opus. No code
-  differs per shell: the same probe decides. `tools/verify-mp4.mjs` (branch
+  (WKWebView); on Linux WebKitGTK encodes through GStreamer and takes AAC from `voaacenc`
+  (gstreamer1.0-plugins-bad) only: with gst-libav alone (`avenc_aac`) AAC is not encodable,
+  and WebKitGTK pulls in only plugins-base and -good, so a stock Ubuntu desktop has no AAC
+  encoder and no H.264 at all and the app writes WebM (VP9 + Opus), not an MP4 with Opus
+  (WebKitGTK 2.52.6, 2026-12-02; desktop.md, Linux media: the .deb recommends plugins-bad
+  and the Linux desktop app's notices name the install command). No code differs per
+  shell: the same probe decides.
+  Where an MP4's sound is Opus, the export notice says so (owner decision, 2026-12-02): "The
+  sound is Opus because this browser cannot encode AAC; some players and apps may not play
+  it." (note `opus-sound`), with the install advice in the Linux desktop app; on every path
+  that writes an MP4: the Export dialog, Batch convert (the workspace control's `exportAs`
+  returns the dialog's notice in `notices`) and the Video viewer's Save As MP4 (its
+  WebCodecs and MediaRecorder routes, notice `opusSound`, when the file has sound; without
+  the install advice for now, desktop.md, Linux media).
+  `tools/verify-mp4.mjs` (branch
   feat/motion-guide-research) requires AAC by default and takes `--audio-codec opus` for
   files made where AAC is not encoded.
 - **Encode:** Mediabunny's audio source with the browser's WebCodecs `AudioEncoder`: AAC
@@ -1097,7 +1113,15 @@ where the browser encodes AAC` (`apps/music/tests/audio-m4a.test.ts`), `Save As 
 AAC sound where the browser encodes AAC, else Opus` (E2E,
 `e2e/web/viewers-video.nightly.spec.ts`), `a deck with sound effects exports to
 MP4 with an audio track of the planned length` (E2E), `a video document's music clip is in
-the exported WebM` (E2E).
+the exported WebM` (E2E), `names a clip whose sound track cannot be decoded, not a clip
+without sound` (`audio-mix.test.ts`: a video clip whose container has a sound track the
+browser cannot decode is named in "Some sounds could not be read and are left out", read
+with `media/probe.ts`; 2026-12-02), `an MP4 with Opus sound says so, and the Linux desktop
+app adds the advice` (`components/dialogs/export-formats.test.ts`), `the artboard exports
+SVG, HTML, video, GIF and a project file without its dialog` (`mount-exports.test.ts`: the
+notice comes with the file), `an MP4 whose sound stays Opus says so` and `the MediaRecorder
+route says Opus sound when it records MP4 with Opus and sound`
+(`packages/viewer-video/tests/plan.test.ts`).
 
 ## 5. HyperFrames
 
@@ -1523,7 +1547,9 @@ initial JS or another kind's first open.
     duration) on the scene's clock;
   - audio: `addAudioClip` (lane `music` with a music library piece id, lane `sfx` with a
     built-in sound id, lane `voice` or any lane with a local audio file path in the CLI;
-    the in-app agent may use audio the user attached to the chat), `setAudioClip` (start,
+    in the app, `file` is a sound the user attached to the message, `attachment:<index>`
+    (owner-approved 2026-11-30; agent-editors.md, The user's files), and an attached
+    video file in an element's `src` adds a video element), `setAudioClip` (start,
     duration, offset, volume, fades, loop: move and trim; `duck` on a music clip (an object
     sets the numbers, `false` turns it off, `null` returns to the default) and `rate`,
     section 4), `removeAudioClip`; no audio
@@ -1745,13 +1771,17 @@ video-recipes`, the MCP `guide("design", "video-recipes")` and the
     and as the in-app topic `video-recipes` of a video document.
   - **The twin stays one text** (`VIDEO_MOTION_NEUTRAL_SOURCE`): the core sections, then the
     recipes 10-13, so a style prompt carries both and the translations keep one item. It
-    opens with a **How to make it** block for outside AIs only (owner-approved): connect
-    GladOffice (`npx -y gladoffice setup`, or `gladoffice mcp install all`) for editable
-    videos with light fields, music and sound tools, checks and MP4 export; otherwise, with
-    code, one self-contained HTML/Canvas page whose every frame is a pure function of time
-    (seeded randomness, no timers), captured headless and encoded with ffmpeg, the sound on
-    the anchor table; without code, the treatment, shot table and anchor table and what is
-    needed to render them. The twin test compares it after that block with the core and the
+    opens with a **How to make it** block for outside AIs only (owner-approved), tool-neutral
+    (owner rule, 2026-12-02: an exported prompt or guide assumes the user has not installed
+    GladOffice, so the twin names no GladOffice tool, CLI, MCP or check and no product): in a
+    video editor or a motion tool, one composition at the film's length with the beat map and
+    the anchor table on its timeline, every move keyed at the guide's times, eases and
+    lengths; with code (CSS or JS animation), one self-contained HTML/Canvas page whose every
+    frame is a pure function of time (seeded randomness, no timers), captured headless and
+    encoded to video, the sound on the anchor table; without either, the treatment, shot
+    table and anchor table and what is needed to render them. Its sound section names a sound
+    library or a synthesizer, not GladOffice's built-in sounds (`video-motion-guide.test.ts`:
+    `names no GladOffice tool, CLI, MCP or check in the tool-neutral twin`). The twin test compares it after that block with the core and the
     recipes together.
   - **Owner rules**: one film-wide `setFilm` bloom (threshold 0.6, gain 0.15-0.25) for neon,
     light lines or a product lit on dark, never blur on shapes, lifted ×1.4 for 0.2 s by an
@@ -1793,6 +1823,22 @@ guide.test.ts`: `guide design video-recipes returns the recipes guide`;
     The idea of renaming the side-car `.srt` of an MP4 with burned-in captions (item 6) waits
     for a player test and an owner decision. The twin's translations are made again from it
     (styles-site.md, Prompt) (`video-motion-guide.test.ts`: `holds the craft round`).
+    Information films (Alpha borrow round, owner-approved 2026-12-02), both twins, within the
+    same caps: a section **14. Recipes: information films** in the recipes topic with five
+    recipes, each one claim with the user's numbers checked again after export: a data
+    story (the headline number counting up, a push into its chart, a 2-3 point tour, the
+    takeaway held), a spreadsheet film (the user's table as the world, row by row to the
+    cell, then a chart of the same numbers; at most 5 rows and 4 columns readable), a
+    briefing board comparing 2-4 options (same rows, verdicts in words, the recommendation
+    lit last), a product screencast (the software demo cut by task, the outcome in the first
+    3 s) and a silent news short (vertical, works with the sound off: captions of at most 2
+    lines of 32 characters inside the story safe area, the source on screen); the core
+    names them in its recipe line. The acting line (section 12) gets defaults in frames:
+    anticipation over 6-12 frames at 30 fps (80-150 ms for a quick flick), an overshoot of
+    about 5 % past the rest value, and follow-through with the loose parts stopping 3-6
+    frames after the body. The 19 motion translations went stale and were taken out of
+    their guide files until Dot retranslates them (styles-site.md, Prompt)
+    (`video-motion-guide.test.ts`: `holds the information films and the acting defaults`).
 - **Explainer recipe** (video-gaps item 19, 2026-11-18, the rainbow rebuild: a 6 s
   explainer of light through a water drop, one diagram built up under narration).
   `VIDEO_EXPLAINER_GUIDE` (`agent/video-explainer-guide.ts`, English, no imports) is a
@@ -1901,7 +1947,12 @@ passed`).
 - **CLI and MCP** (`packages/cli`): `design_read`, `design_apply`, `design_check` and
   `design_create` cover video documents with the fields and ops above; `design_check`
   reports elements whose time lies outside their scene, clips past the video's end and
-  silent videos longer than 10 s without any audio as a hint.
+  silent videos longer than 10 s without any audio as a hint. With them come the motion
+  checker's findings (motion/checker.md), among them the smoothness pair (B7, 2026-12-02):
+  `motion_jump`, an element that jumps in place, size or opacity within one frame with no
+  cut or deliberate snap (a stepped easing), and `motion_still`, the dead zone where nothing
+  moves outside a marked breath or the end hold; `design_check` reports both as warnings,
+  and no new UI shows them.
 
 - **As built** (`agent/video-ops.ts`, `video-audio.ts`, `design-ops.ts` `DesignOpGroup`;
   `packages/cli/src/formats/design-video.ts`, `design-audio.ts`):
@@ -2105,8 +2156,6 @@ sound plays once whichever window is open`, `the next-slide preview stays still`
 - Cancelled (owner decision, 2026-11-21): the rule "no 3D scenes beyond a 3D model element".
   A video has the 3D model as a clip (section 12) and the light field (section 14). Still
   not in a document: GSAP, or any script channel (a light field is data only).
-- The in-app agent using audio attached to the chat (`addAudioClip`): the artboard surface
-  has no attachment port yet (the shell's `readAttachment` is not wired to it).
 
 ## 9. Order of work
 
@@ -2315,13 +2364,34 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   dropped on an empty scene, the scene takes the video's length, up to the limit). An
   audio file dropped on the timeline's audio rows, or anywhere else in a video, is an audio
   clip (section 3, One place for sound; until 2026-11-14 the canvas made an audio element).
-  A video file the browser cannot read is refused with "Could
-  not import {name}" (in every kind: it would only be a grey box), and so is a file of a
-  kind Uploads does not take (an `.avi`, a document), instead of being skipped silently.
+  A video file the browser cannot read is refused with "Could not add {name}: this browser
+  cannot play its video." (in every kind and on every path: Uploads, Elements, a drop, a
+  paste, an empty frame; it would only be a grey box), and in the Linux desktop app with
+  "Could not add {name}: GladOffice cannot play its video on this computer yet." and the
+  GStreamer install advice with Copy command when its picture is H.264, else "…on this
+  computer." without advice (an AAC sound alone does not bring it; desktop.md, Linux media;
+  2026-12-02). A file that could not be
+  read at all says "Could not import {name}" with the error's details. A video file whose
+  container has sound and no video track (an interview saved as `.mp4`) is added as an audio
+  clip, not as a blank 16:9 video (`an MP4 with sound and no picture is added as audio, not
+as a blank video`): its data URL and type become audio of the container the probe read,
+  never of its name (`audio/mp4`, `audio/webm`, `audio/quicktime`), so a video's Music lane
+  takes it, PowerPoint stores an MP4's sound as `.m4a` and leaves the others out, the
+  `.glad` stores each once (`.weba`, `.qta`; design.md, Media), and Edit in the Audio editor
+  opens it as a `.webm` or `.mov`; a recording whose metadata gives no length (a
+  MediaRecorder WebM, `Infinity`) gets it from its container (`an audio-only recording
+whose metadata has no length gets it from its container`); in an empty picture
+  frame it is refused with "Could not import {name}". A video file whose container has a
+  picture track (named or not, such as MPEG-4 Part 2) of which the browser shows no picture
+  is refused as a video that cannot be played (`a picture track the browser shows no
+picture of is refused, named or not`). A file
+  of a kind Uploads does not take (an `.avi`, a document) is refused with "Could not import
+  {name}", instead of being skipped silently.
   Both are refusals, not errors: a plain toast, without "Copy error details"
   (`media/import.test.ts` `a video file that cannot be decoded is not a video`,
   `components/panels/UploadsPanel.test.ts` `an unsupported file says it could not be
-imported`, `a video the browser cannot read is refused with a plain toast`).
+imported`, `a video the browser cannot read is refused with a plain toast`,
+  `media/codec-help.test.ts` `a video this browser cannot play says so`).
 - **Timeline.** A media element's time bar shows the source's length as a lighter
   extent behind it and, for video, thumbnails of frames along the bar (decoded lazily,
   at most one per 80 px, cached). Dragging the bar's left edge moves `time.start` and

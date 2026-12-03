@@ -1,0 +1,90 @@
+{
+  "title": "MSG-bestand: wat een Outlook-bericht is en openen | GladOffice",
+  "description": "Een MSG-bestand is één e-mail opgeslagen door Microsoft Outlook. Open MSG gratis in je browser zonder Outlook, sla bijlagen op en zet om naar EML of PDF.",
+  "h1": "MSG",
+  "name": "Outlook-item",
+  "lead": "Een MSG-bestand is een e-mail of ander Outlook-item, door Microsoft Outlook opgeslagen in het eigen binaire formaat. Je krijgt er een als je een bericht uit Outlook naar je bureaublad sleept.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.msg`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/vnd.ms-outlook`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Een samengesteld bestand (de container van oude Office-bestanden) met MAPI-eigenschapsstromen"
+    },
+    {
+      "label": "Specificatie",
+      "value": "[MS-OXMSG], Outlook Item (.msg) File Format"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een MSG-bestand is",
+      "paragraphs": [
+        "Outlook slaat een bericht op als een verzameling eigenschappen: onderwerp, afzender, ontvangers, berichtinhoud en bijlagen. Een MSG-bestand bewaart die eigenschappen in een samengesteld bestand, dezelfde container als `.doc`- en `.xls`-bestanden gebruiken.",
+        "Anders dan [EML](formats/eml) is MSG geen internetstandaard. Buiten Outlook openen weinig e-mailprogramma's het, waardoor mensen MSG vaak naar EML of PDF moeten omzetten."
+      ]
+    },
+    {
+      "h2": "Wat erin zit",
+      "list": [
+        {
+          "text": "Het onderwerp, de afzender, Aan- en Cc-ontvangers en de verzendtijd als MAPI-eigenschappen."
+        },
+        {
+          "text": "De berichtinhoud als platte tekst, HTML of gecomprimeerde RTF; Outlook slaat vaak meer dan één vorm op."
+        },
+        {
+          "text": "Bijlagen, elk in een eigen opslagruimte. Een bijgevoegde e-mail is een volledig genest bericht."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "email",
+      "text": "Toont de headers, inhoud en bijlagen zonder Outlook en slaat het bericht op als EML met bijlagen of als PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Standaard", "Leesbaar als tekst", "Opent in"],
+    "rows": [
+      {
+        "label": "MSG",
+        "cells": ["Microsoft-formaat", "Nee, binair", "Outlook, de E-mail-app van GladOffice"]
+      },
+      {
+        "label": "EML",
+        "cells": ["Internetstandaard", "Ja", "De meeste e-mailprogramma's"]
+      },
+      {
+        "label": "PST",
+        "cells": ["Microsoft-formaat", "Nee, binair", "Outlook (een hele mailbox)"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Waarom toont mijn MSG-bestand geen berichttekst?",
+      "a": "Sommige berichten bewaren de inhoud alleen als gecomprimeerde RTF, die de E-mail-app niet leest. De meeste berichten bevatten ook platte tekst of HTML en die versie wordt getoond."
+    },
+    {
+      "q": "Kan ik een PST-mailbox openen?",
+      "a": "Nee. De E-mail-app opent afzonderlijke berichten: `.msg`- en `.eml`-bestanden."
+    },
+    {
+      "q": "Wat gebeurt er met een e-mail die bij een MSG is gevoegd?",
+      "a": "De E-mail-app zet die om naar een `.eml`-bijlage die je in een nieuw tabblad kunt openen of opslaan."
+    }
+  ],
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
+}

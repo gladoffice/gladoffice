@@ -1,0 +1,127 @@
+{
+  "title": "Excel und CSV kostenlos bearbeiten, auch offline | GladOffice",
+  "description": "XLSX, XLS, ODS und CSV im Browser öffnen, bearbeiten und speichern. Formeln, Diagramme, PivotTables und PDF-Export. Ohne Upload oder Konto, auch offline.",
+  "h1": "Excel-, ODS- und CSV-Tabellen im Browser bearbeiten",
+  "lead": "Arbeiten Sie mit Formeln, Diagrammen, Tabellen und PivotTables und speichern Sie in dieselbe Datei zurück oder exportieren Sie PDF, CSV oder TSV.",
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
+  "glance": [
+    {
+      "label": "Alte Formate",
+      "text": "`.xls` und `.ods` werden über den etwa 35 MB großen Dokumentkonverter geöffnet und gespeichert. Er wird bei der ersten Nutzung oder mit der vollständigen Offline-Installation heruntergeladen."
+    },
+    {
+      "label": "Blattgröße",
+      "text": "Bis zu 1,048,576 Zeilen und 16,384 Spalten je Blatt wie in Excel. Eine Arbeitsmappendatei kann bis zu 128 MiB groß sein."
+    },
+    {
+      "label": "Erster Download",
+      "text": "Etwa 13 MB beim ersten Öffnen einer Tabelle. Danach öffnet sie sich aus dem Browsercache."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "sigma",
+      "title": "Formeln mit Neuberechnung",
+      "text": "Geben Sie Formeln wie in Excel ein, auch dynamische Arrays wie FILTER, SORT und UNIQUE. Der Tab Formeln enthält Funktion einfügen, AutoSumme, Namens-Manager, Spur zum Vorgänger, Spur zum Nachfolger und ein Überwachungsfenster."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Diagramme und Sparklines",
+      "text": "Fügen Sie Säulen-, Balken-, Linien-, Flächen-, Kreis-, Punkt-, Netz-, Ring- und Verbunddiagramme ein oder nutzen Sie die für Ihre Auswahl empfohlenen Diagramme. Unter „Diagrammentwurf“ ändern Sie Typ, Layout und Farben. Im **Formatbereich** stellen Sie Legende, Datenbeschriftungen, Gitternetzlinien sowie Minimum und Maximum der Wertachse ein. Sparklines zeigen ein kleines Linien-, Säulen- oder Gewinn/Verlust-Diagramm in einer Zelle."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabellen und PivotTables",
+      "text": "Formatieren Sie einen Bereich als Excel-Tabelle, erstellen Sie eine PivotTable oder ein PivotChart aus der Auswahl und filtern Sie sie mit Datenschnitten und Zeitachsen."
+    },
+    {
+      "glyph": "paintbrush",
+      "title": "Formatierung wie in Excel",
+      "text": "Zahlenformate, Zellformatvorlagen, Rahmen, Füllungen, verbundene Zellen, Format übertragen und bedingte Formatierung mit Datenbalken, Farbskalen und Symbolsätzen. „Zellen formatieren“ enthält wie Excel die Registerkarten Zahlen, Ausrichtung, Schrift, Rahmen, Ausfüllen und Schutz."
+    },
+    {
+      "glyph": "funnel",
+      "title": "Daten sortieren, filtern und bereinigen",
+      "text": "Unter „Daten“ finden Sie Sortieren, benutzerdefiniertes Sortieren, Filter, Duplikate entfernen, Text in Spalten, Blitzvorschau, Datenüberprüfung, Konsolidieren, Teilergebnis, Gruppieren und Zielwertsuche. **Aus Text/CSV** importiert eine Textdatei. **Arbeitsmappen zusammenführen** fügt die Tabellenblätter anderer Excel-Dateien zur aktuellen Mappe hinzu."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Große CSV-Dateien",
+      "text": "Eine CSV-Datei öffnet sich mit so vielen Zeilen, wie ein Blatt aufnehmen kann. Zeichensatz und Trennzeichen werden automatisch erkannt. Codes mit führenden Nullen bleiben Text."
+    },
+    {
+      "glyph": "braces",
+      "title": "JSON und HTML",
+      "text": "Eine Liste von Datensätzen im Format `.json` lässt sich über Datei › Öffnen mit als Tabellenblatt öffnen und als JSON zurückspeichern. „Speichern unter“ schreibt das aktive Blatt als JSON, CSV oder TSV. „HTML exportieren…“ erstellt eine Webseite mit einer Tabelle je Blatt. Siehe [XLSX in JSON](convert/xlsx-to-json) und [XLSX in HTML](convert/xlsx-to-html)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Drucken und PDF exportieren",
+      "text": "Legen Sie Druckbereich, Drucktitel, Ränder, Papiergröße und An Format anpassen im Tab Seitenlayout fest. Das PDF enthält echten, auswählbaren Text in den Schriften des Blatts."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Blätter und Arbeitsmappen schützen",
+      "text": "Blatt schützen, Arbeitsmappe schützen und Bereiche zur Bearbeitung freigeben stehen im Tab Überprüfen, zusammen mit Notizen und Kommentaren."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Verborgene Daten prüfen und entfernen",
+      "text": "**Datei › Dokument prüfen…** zeigt, was die Arbeitsmappe neben den sichtbaren Zellen enthält: Angaben zum Autor und weitere Eigenschaften, Kommentare, ausgeblendete Tabellenblätter, Zellen in ausgeblendeten Zeilen und Spalten, Verknüpfungen zu anderen Arbeitsmappen, benutzerdefiniertes XML und Standortdaten in Fotos. Wählen Sie vor dem Versenden aus, was entfernt werden soll, und klicken Sie auf Entfernen. Ein ausgeblendetes Blatt wird nur gelöscht, wenn Sie es markieren."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Bilder und Hintergrundentfernung",
+      "text": "Fügen Sie Bilder, Symbole, Kontrollkästchen, Textfelder, Links, Formeln und Sonderzeichen ein. Klicken Sie ein Bild rechts an und wählen Sie **Hintergrund entfernen**. **Mit einem Klick entfernen** erkennt das Motiv mit U²-Net, einem KI-Modell auf Ihrem Gerät. **Nach Farbe** entfernt eine ausgewählte Farbe. Das Modell (etwa 5 MB) wird einmalig von der GladOffice-Website geladen und bleibt offline verfügbar. **Bild bearbeiten** öffnet das Bild in der [Bild-App](apps/image)."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "KI-Assistent",
+      "text": "Nachdem Sie den Schlüssel Ihres KI-Anbieters hinzugefügt haben, öffnet die KI-Schaltfläche in der oberen Leiste den Assistenten mit „KI-Prüfung“ und „KI-Analyse“. „Übersetzen“ finden Sie unter „Überprüfen“. Der Assistent oder ein Agent, den Sie über MCP oder die Befehlszeile verbinden, kann auch den Abstand der Teilstriche auf einer Diagrammachse festlegen, eine Datenreihe auf eine Sekundärachse verschieben oder eine lineare Trendlinie hinzufügen."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Bilder von anderen Websites",
+      "text": "Eine `IMAGE()`-Formel mit Verweis auf eine andere Website zeigt einen Platzhalter. Eine Arbeitsmappe veranlasst die App niemals, etwas von einer anderen Website zu laden."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Speichern und exportieren",
+      "paragraphs": [
+        "Beim Speichern einer `.xlsx`-Datei werden Ihre Änderungen in die Originaldatei geschrieben. Unveränderte Bestandteile, etwa Diagramme, die die App nicht bearbeiten kann, bleiben erhalten. Am Ende prüft eine Kompatibilitätsprüfung und korrigiert, was Excel ablehnen oder reparieren würde.",
+        "Eine `.xls`- oder `.ods`-Datei behält ihr Format: Speichern schreibt sie als `.xls` oder `.ods` zurück. Auch `.csv` und `.tsv` werden im eigenen Format gespeichert. Enthält die Arbeitsmappe mehr als Werte, fragt die App zuerst, ob Sie das Textformat behalten oder als `.xlsx` speichern möchten.",
+        "Eine `.xlsm`-Arbeitsmappe wird als `.xlsm` mit unveränderten Makros gespeichert. GladOffice führt diese nie aus."
+      ]
+    },
+    {
+      "h2": "Grenzen",
+      "list": [
+        {
+          "text": "Eine `.xlsb`-Datei öffnet sich als neue `.xlsx`-Kopie nur mit Werten, Formeln und Datumsformaten. Andere Formatierungen werden nicht übernommen."
+        },
+        {
+          "text": "Kann der Dokumentkonverter nicht ausgeführt werden, öffnet sich eine `.xls`- oder `.ods`-Datei als neue `.xlsx`-Kopie mit ihren Werten und Datumsformaten. Bei `.ods` bleiben Formeln erhalten. Bei `.xls` werden die meisten Formeln als Werte übernommen."
+        },
+        {
+          "text": "Drucken und PDF exportieren verarbeiten bis zu 50,000 Zellen auf einmal. Legen Sie für größere Blätter einen Druckbereich fest."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Funktionieren meine Formeln nach dem Speichern weiterhin in Excel?",
+      "a": "Ja. Formeln werden so gespeichert, wie Excel sie schreibt. Formeln mit dynamischen Arrays werden so markiert, dass Excel ihre Ergebnisse über mehrere Zellen ausgibt."
+    },
+    {
+      "q": "Kann ich alle Blätter in ein PDF exportieren?",
+      "a": "Exportieren Sie jedes Blatt und verbinden Sie die Dateien dann mit Kombinieren in der [App PDF](apps/pdf)."
+    },
+    {
+      "q": "Kann ich eine CSV-Datei als Klartext ansehen?",
+      "a": "Ja. Eine `.csv`- oder `.tsv`-Datei öffnet sich standardmäßig in der App Tabelle. Wählen Sie Datei › Öffnen mit und [Code & Text](apps/text), um den Rohtext zu bearbeiten."
+    }
+  ],
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
+}

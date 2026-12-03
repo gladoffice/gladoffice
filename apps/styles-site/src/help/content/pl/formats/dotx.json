@@ -1,0 +1,58 @@
+{
+  "title": "Plik DOTX: szablon Word, otwieranie i edycja | GladOffice",
+  "description": "DOTX to szablon Word: style, ustawienia strony i tekst początkowy nowych dokumentów. Otwieraj i edytuj szablony w przeglądarce, zapisuj jako DOTX.",
+  "h1": "DOTX",
+  "name": "Szablon Word",
+  "lead": "DOTX to szablon Word. Zawiera style, ustawienia strony, nagłówki i tekst początkowy, od których zaczynają się nowe dokumenty.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.dotx` (`.dotm` dla szablonu z makrami)"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.template`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Microsoft, standaryzowany przez Ecma i ISO"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Archiwum ZIP części XML, jak DOCX, ale z typem zawartości szablonu"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest szablon",
+      "paragraphs": [
+        "W Wordzie otwarcie DOTX rozpoczyna nowy dokument na jego podstawie, a szablon pozostaje bez zmian. Firmy używają szablonów papieru firmowego, raportów i formularzy, aby każdy dokument zaczynał się od tych samych stylów i logo.",
+        "Wewnątrz DOTX jest pakietem DOCX. Tylko główny typ zawartości w `[Content_Types].xml` oznacza go jako szablon, dlatego zmiana rozszerzenia DOCX na `.dotx` nie tworzy działającego szablonu."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice obsługuje szablony",
+      "list": [
+        {
+          "text": "Aplikacja Dokument otwiera DOTX jako sam szablon, aby umożliwić jego edycję. Zapisz zapisuje go z powrotem jako DOTX."
+        },
+        {
+          "text": "Aby rozpocząć na jego podstawie dokument, wybierz Plik › Zapisz jako… i Dokument programu Word (.docx). Kopia otrzyma typ zawartości dokumentu."
+        },
+        {
+          "text": "Każdy dokument można zapisać jako szablon przez Plik › Zapisz jako… › Szablon programu Word (.dotx)."
+        },
+        {
+          "text": "DOTM zachowuje makra przy zapisie i nigdy ich nie uruchamia."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Otwiera i edytuje szablony DOTX i DOTM, zapisuje je z powrotem jako szablony i tworzy z nich nowe dokumenty DOCX."
+    }
+  ],
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
+}

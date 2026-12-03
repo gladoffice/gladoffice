@@ -28,7 +28,12 @@ function sources(): [string, Source][] {
   const n = framesIn(SECONDS * 1000)
   const pad = new Float32Array(n).map((_, i) => {
     const t = i / RATE
-    return 0.008 * (Math.sin(2 * Math.PI * 110 * t) + Math.sin(2 * Math.PI * 220 * t) + Math.sin(2 * Math.PI * 330 * t))
+    return (
+      0.008 *
+      (Math.sin(2 * Math.PI * 110 * t) +
+        Math.sin(2 * Math.PI * 220 * t) +
+        Math.sin(2 * Math.PI * 330 * t))
+    )
   })
   let seed = 7
   const voice = new Float32Array(framesIn(3000)).map((_, i) => {
@@ -93,7 +98,7 @@ describe('loudness', () => {
   it('a normalised mix measures -14 LUFS and peaks at most -1 dBTP', async () => {
     const before = mixed(job())
     expect(loudness(before, RATE)).toBeLessThan(-20)
-    const out = masterMix(job(), -14)
+    const out = await masterMix(job(), -14)
     expect(out.ceiling).toBe(MASTER_CEILING)
     const after = mixed(out)
     expect(Math.abs(loudness(after, RATE) + 14)).toBeLessThan(1)
@@ -107,7 +112,19 @@ describe('loudness', () => {
     }
   }, 30_000)
 
-  it('a mix without loudness is unchanged', () => {
+  it('measuring gives the page back between seconds of sound, and stops on Cancel', async () => {
+    const long: AudioJob = { ...job(), frames: framesIn(600_000) }
+    const cancel = new AbortController()
+    let ticked = false
+    setTimeout(() => {
+      ticked = true
+      cancel.abort(new DOMException('Export cancelled', 'AbortError'))
+    }, 0)
+    await expect(masterMix(long, -14, cancel.signal)).rejects.toMatchObject({ name: 'AbortError' })
+    expect(ticked).toBe(true)
+  })
+
+  it('a mix without loudness is unchanged', async () => {
     const doc = { kind: 'video' as const, film: {} }
     expect(loudnessTarget(doc)).toBeNull()
     expect(loudnessTarget({ ...doc, film: { loudness: -14 } })).toBe(-14)
@@ -115,6 +132,6 @@ describe('loudness', () => {
     expect(loudnessTarget({ kind: 'design', film: { loudness: -14 } })).toBeNull()
     // a silent mix is left as it is
     const quiet: AudioJob = { ...job(), sounds: [] }
-    expect(masterMix(quiet, -14)).toBe(quiet)
+    expect(await masterMix(quiet, -14)).toBe(quiet)
   })
 })

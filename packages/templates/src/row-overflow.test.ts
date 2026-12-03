@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Template } from '@gladoffice/artboard/types'
 import { rowOverflowLines, rowOverflows } from '../tools/row-overflow'
+import patchwork from '../templates/website-patchwork-gye-busan-g30082.json'
 
 const box = (id: string, x: number, width: number, extra: Record<string, unknown> = {}) => ({
   id,
@@ -88,6 +89,10 @@ describe('row overflow', () => {
     expect(
       rowOverflows(site([box('card', 80, 700, fill(700)), box('photo', 820, 540, fill(540))])),
     ).toEqual([])
+  })
+
+  it('Patchwork Gye Busan fits its rows below the design width', () => {
+    expect(rowOverflowLines(patchwork as Template)).toEqual([])
   })
 
   it('texts that give way to their longest word keep the row in', () => {

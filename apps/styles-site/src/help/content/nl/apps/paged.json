@@ -1,0 +1,88 @@
+{
+  "title": "DjVu en XPS openen en opslaan als PDF | GladOffice",
+  "description": "Lees DjVu-scans en XPS-documenten pagina voor pagina in je browser. Sla alle pagina's op als PDF of de huidige als PNG. Geen programma nodig.",
+  "h1": "Lees DjVu- en XPS-documenten en sla ze op als PDF",
+  "lead": "Open een DjVu-boek of scan, of een vanuit Windows afgedrukt XPS-document, en scrol door de pagina's. Sla het hele document op als PDF of de huidige pagina als PNG.",
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
+  "glance": [
+    {
+      "label": "Opent niet",
+      "text": "Een DjVu waarvan de pagina's in afzonderlijke bestanden staan en een beveiligde XPS"
+    },
+    {
+      "label": "Nieuw document",
+      "text": "Geen. De app DjVu en XPS opent een bestand; de koppeling vraagt je erom"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scroll-text",
+      "title": "Pagina's in één scrolweergave",
+      "text": "Alle pagina's staan in één verticale scrolweergave. Een pagina wordt getekend als deze het scherm nadert en geeft geheugen vrij als deze ver weg is, zodat lange boeken snel blijven."
+    },
+    {
+      "glyph": "list-ordered",
+      "title": "Naar een pagina gaan",
+      "text": "**Vorige pagina** en **Volgende pagina**, een paginanummerveld met het totaal en de toetsen PageUp, PageDown, Home en End."
+    },
+    {
+      "glyph": "zoom-in",
+      "title": "Zoomen en Aanpassen aan breedte",
+      "text": "Pagina's openen met **Aanpassen aan breedte** en volgen de tabbladbreedte. Zoom in en uit met de knoppen of Ctrl/⌘ + en −."
+    },
+    {
+      "glyph": "book-copy",
+      "title": "DjVu-boeken en scans",
+      "text": "DjVu-bestanden met één pagina en gebundelde bestanden met meerdere pagina's openen in kleur en zwart-wit, ook oude IW44-afbeeldingsbestanden."
+    },
+    {
+      "glyph": "file-text",
+      "title": "XPS met eigen lettertypen",
+      "text": "XPS- en OpenXPS-pagina's worden getekend met de lettertypen en afbeeldingen in het bestand. Niets waarnaar het bestand buiten zichzelf verwijst wordt opgehaald."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Opslaan als PDF",
+      "text": "Bestand › Opslaan als… › PDF schrijft elke pagina als afbeelding: XPS op 150 dpi, DjVu op de eigen resolutie tot 300 dpi. Foto's worden als JPEG bewaard en pagina's met twee kleuren, zoals tekst en lijntekeningen, als PNG."
+    },
+    {
+      "glyph": "image",
+      "title": "Een pagina opslaan als PNG",
+      "text": "Bestand › Opslaan als… › PNG slaat de huidige pagina op als afbeelding."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "Geen miniaturen, zoeken, tekstselectie of rotatie."
+        },
+        {
+          "text": "De inhoudsopgave van een DjVu-bestand wordt niet getoond."
+        },
+        {
+          "text": "MMR-gecodeerde zwart-witlagen in DjVu worden niet gedecodeerd."
+        },
+        {
+          "text": "JPEG XR-afbeeldingen in een XPS verschijnen als grijze vakken."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik tekst in de opgeslagen PDF selecteren of doorzoeken?",
+      "a": "Nee. De verborgen tekstlaag van een DjVu wordt niet overgenomen in de pagina-afbeeldingen; een melding geeft dit aan bij het opslaan."
+    },
+    {
+      "q": "Waarom meldt mijn DjVu-bestand dat de pagina's in andere bestanden staan?",
+      "a": "Sommige DjVu-boeken zijn \"indirect\": één klein indexbestand verwijst naar een afzonderlijk bestand voor elke pagina. De app opent alleen DjVu-bestanden die hun pagina's zelf bevatten. Als je de volledige set hebt, bundel deze eerst met een DjVu-tool tot één bestand."
+    },
+    {
+      "q": "Werken koppelingen in een XPS-document?",
+      "a": "Een koppeling naar een webadres opent in een nieuw tabblad als je erop klikt. Andere soorten koppelingen worden genegeerd."
+    }
+  ],
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
+}

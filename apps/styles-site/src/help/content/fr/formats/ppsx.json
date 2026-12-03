@@ -1,0 +1,73 @@
+{
+  "title": "PPSX : ouvrir et modifier un diaporama PowerPoint | GladOffice",
+  "description": "PPSX est un diaporama PowerPoint qui démarre à l’ouverture. Ouvrez, présentez et modifiez un PPSX gratuitement, ou exportez-le en PPTX ou PDF.",
+  "h1": "PPSX",
+  "name": "Diaporama PowerPoint Open XML",
+  "lead": "Un PPSX est une présentation PowerPoint enregistrée pour démarrer en diaporama. Un double-clic sur un ordinateur avec PowerPoint la lance aussitôt.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.ppsx`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.slideshow`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Microsoft, normalisé dans ECMA-376"
+    },
+    {
+      "label": "Première version",
+      "value": "2007, avec PowerPoint 2007"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Un paquet ZIP de parties XML, comme PPTX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier PPSX ?",
+      "paragraphs": [
+        "À l’intérieur, un PPSX est identique à un [PPTX](formats/pptx). Seul le type de contenu principal diffère ; il indique à PowerPoint de lancer le diaporama plutôt que l’éditeur. Il sert à distribuer une conférence, boucle de borne ou portfolio à lire plutôt qu’à modifier. Son ancien équivalent binaire est PPS."
+      ]
+    },
+    {
+      "h2": "Comment GladOffice traite PPSX",
+      "paragraphs": [
+        "[L’application Présentation](apps/slides) ouvre un PPSX pour modification, avec diapositives, notes et animations. Appuyez sur Présenter pour le lire. À l’enregistrement, il reste un PPSX : l’onglet garde le nom `.ppsx` et Enregistrer écrit le type diaporama, qui démarre donc toujours comme tel dans PowerPoint."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Ouvre, modifie et présente le diaporama, puis l’enregistre en PPSX. Exporte en PowerPoint (`.pptx`), PDF, images, vidéo et HTML."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "S’ouvre dans PowerPoint", "Contenu"],
+    "rows": [
+      {
+        "label": "PPSX",
+        "cells": ["Comme diaporama", "Parties XML dans un ZIP"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["Dans l’éditeur", "Parties XML dans un ZIP"]
+      },
+      {
+        "label": "PPS",
+        "cells": ["Comme diaporama", "Binaire, PowerPoint 97 à 2003"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
+  "faq": [
+    {
+      "q": "Puis-je renommer un .ppsx en .pptx ?",
+      "a": "Dans PowerPoint, cela fonctionne généralement car le contenu est le même. GladOffice ne renomme jamais pour convertir : un fichier enregistré garde toujours l’extension de son format."
+    }
+  ]
+}

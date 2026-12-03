@@ -1,0 +1,100 @@
+{
+  "title": "XLSX-Datei: öffnen, bearbeiten und konvertieren | GladOffice",
+  "description": "XLSX ist seit Excel 2007 das Excel-Arbeitsmappenformat. Was darin steckt: gratis im Browser bearbeiten und in PDF, CSV oder ODS umwandeln.",
+  "h1": "XLSX",
+  "name": "Office Open XML-Arbeitsmappe",
+  "lead": "XLSX ist das Standarddateiformat von Microsoft Excel. Eine Datei enthält Tabellenblätter mit Zellen, Formeln, Formatierungen, Diagrammen und Tabellen.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.xlsx`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Microsoft, standardisiert von Ecma und ISO"
+    },
+    {
+      "label": "Erstveröffentlichung",
+      "value": "2007, mit Excel 2007"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Ein ZIP-Archiv mit XML-Bestandteilen"
+    },
+    {
+      "label": "Blattgröße",
+      "value": "1,048,576 Zeilen und 16,384 Spalten"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was ist eine XLSX-Datei?",
+      "paragraphs": [
+        "XLSX löste mit Excel 2007 das binäre XLS-Format ab. Es gehört zu Office Open XML, einem offenen Standard, der als ECMA-376 und ISO/IEC 29500 veröffentlicht wurde. Deshalb können neben Excel viele weitere Programme das Format lesen und schreiben.",
+        "Eine XLSX-Datei kann keine Makros enthalten. Eine Arbeitsmappe mit Makros wird stattdessen als [XLSM](formats/xlsm) gespeichert."
+      ]
+    },
+    {
+      "h2": "Was steckt darin?",
+      "list": [
+        {
+          "text": "`[Content_Types].xml` listet den Typ jedes Bestandteils auf."
+        },
+        {
+          "text": "`xl/workbook.xml` enthält die Liste der Blätter und definierten Namen."
+        },
+        {
+          "text": "`xl/worksheets/sheet1.xml` und weitere Dateien enthalten je ein Blatt mit seinen Zellen und Formeln."
+        },
+        {
+          "text": "`xl/sharedStrings.xml` enthält die Texte der Zellen, einmalig gespeichert und gemeinsam genutzt."
+        },
+        {
+          "text": "`xl/styles.xml` enthält Zahlenformate, Schriftarten, Füllungen und Rahmen. Weitere Bestandteile speichern Diagramme, Bilder, Tabellen und PivotTables."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Öffnet, bearbeitet und speichert die Arbeitsmappe als `.xlsx`. Datei › Speichern unter… schreibt das aktive Blatt als CSV, TSV oder JSON oder die gesamte Mappe über den Dokumentkonverter als `.xls` oder `.ods`. Datei › PDF exportieren… erstellt ein PDF des aktiven Blatts, „HTML exportieren…“ eine Webseite mit allen Blättern. Beim Zusammenführen in der PDF-App entstehen aus dem aktiven Blatt einer XLSX-, XLSM-, XLS-, ODS- oder CSV-Datei dieselben Seiten wie beim PDF-Export in der Tabellen-App."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Inhalt", "Makros", "Geeignet für"],
+    "rows": [
+      {
+        "label": "XLSX",
+        "cells": ["ZIP mit XML-Bestandteilen", "Nein", "Arbeitsmappen zum Teilen und Bearbeiten"]
+      },
+      {
+        "label": "XLSM",
+        "cells": ["ZIP mit XML-Bestandteilen", "Ja", "Arbeitsmappen mit VBA-Makros"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["Binärdatei", "Ja", "Excel 97 bis 2003"]
+      },
+      {
+        "label": "ODS",
+        "cells": ["ZIP mit XML-Bestandteilen", "Ja", "LibreOffice- und OpenDocument-Nutzer"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Klartext", "Nein", "Datenaustausch zwischen Programmen"]
+      }
+    ]
+  },
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
+  "faq": [
+    {
+      "q": "Warum wird meine XLSX-Datei als ZIP-Archiv geöffnet?",
+      "a": "Manche Systeme zeigen sie als ZIP an, also als das Paket, das sie tatsächlich ist, wenn die Erweiterung fehlt oder geändert wurde. Benennen Sie sie so um, dass sie auf `.xlsx` endet, und öffnen Sie sie erneut."
+    }
+  ]
+}

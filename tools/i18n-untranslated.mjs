@@ -9,7 +9,9 @@
  * outside its placeholders, and it is not in ALLOW_FILE.
  *
  *   node tools/i18n-untranslated.mjs                  counts per dictionary and language
- *   node tools/i18n-untranslated.mjs --list [lang]    every untranslated value
+ *   node tools/i18n-untranslated.mjs --list [lang]    every untranslated value, then every
+ *                                                     English Help page with no file in a
+ *                                                     language (`(page)` rows)
  *   node tools/i18n-untranslated.mjs --batches <dir>  one <dir>/<lang>.json per language:
  *                                                     each value with its English source,
  *                                                     placeholders and context, the rules
@@ -173,8 +175,18 @@ export const SETS = [
     dir: 'packages/image-editor/src/late/locales',
   },
   { en: 'apps/music/src/late/locales/en.ts', dir: 'apps/music/src/late/locales' },
-  // the Knowledge site's own words (docs/spec/knowledge-site.md, Languages)
-  { en: 'apps/styles-site/src/knowledge/i18n/en.ts', dir: 'apps/styles-site/src/knowledge/i18n' },
+  // the Help site's own words (docs/spec/help-site.md, Languages)
+  { en: 'apps/styles-site/src/help/i18n/en.ts', dir: 'apps/styles-site/src/help/i18n' },
+  // the developer docs' own words (docs/spec/docs-site.md, Languages): no language has a file
+  // until its translation is delivered (`--apply` starts each from English)
+  {
+    en: 'apps/styles-site/src/docs/i18n/en.ts',
+    dir: 'apps/styles-site/src/docs/i18n',
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type en from './en'\n\nexport default ",
+      tail: ' satisfies Record<keyof typeof en, string>\n',
+    },
+  },
   // Beta viewers: no language has a file yet (`--apply` starts each from English)
   ...['viewer-paged', 'viewer-cad'].map((name) => ({
     en: `packages/${name}/src/locales/en.ts`,
@@ -607,6 +619,28 @@ function apply(paths) {
   if (errors.length) process.exitCode = 1
 }
 
+/** the Help site's content (docs/spec/help-site.md, Content files, Guide pages) */
+const HELP_CONTENT = 'apps/styles-site/src/help/content'
+
+/**
+ * Every English Help page with no file in a language a translator writes (help-site.md, Guide
+ * pages): `{ lang, file, en }`, the missing file and its English source. The index pages
+ * (`pages.json`) are left out: every language has its file. Listed by `--list`, never refused
+ * by `--check`: such a page is a fallback page until its translation is delivered.
+ */
+export function untranslatedHelpPages(root = ROOT) {
+  const en = join(root, HELP_CONTENT, 'en')
+  const pages = readdirSync(en, { recursive: true })
+    .map(String)
+    .filter((p) => p.endsWith('.json') && p !== 'pages.json')
+    .sort()
+  return TARGETS.flatMap((lang) =>
+    pages
+      .filter((p) => !existsSync(join(root, HELP_CONTENT, lang, p)))
+      .map((p) => ({ lang, file: `${HELP_CONTENT}/${lang}/${p}`, en: `${HELP_CONTENT}/en/${p}` })),
+  )
+}
+
 function main(argv) {
   const arg = (flag) => argv[argv.indexOf(flag) + 1]
   if (argv.includes('--apply')) {
@@ -633,6 +667,10 @@ function main(argv) {
     for (const u of untranslated)
       if (!lang || lang.startsWith('-') || u.lang === lang)
         console.log(`${u.file}\t${u.key}\t${u.en}`)
+    // whole Help pages a language has no file for: the key is the page, the source its file
+    for (const p of untranslatedHelpPages())
+      if (!lang || lang.startsWith('-') || p.lang === lang)
+        console.log(`${p.file}\t(page)\t${p.en}`)
   } else {
     const byDir = new Map()
     for (const u of untranslated) {
@@ -645,6 +683,12 @@ function main(argv) {
     const byLang = new Map(TARGETS.map((l) => [l, 0]))
     for (const u of untranslated) byLang.set(u.lang, /** @type {number} */ (byLang.get(u.lang)) + 1)
     console.log(`untranslated: ${[...byLang].map(([l, n]) => `${l} ${n}`).join(', ')}`)
+    const pages = new Map(TARGETS.map((l) => [l, 0]))
+    for (const p of untranslatedHelpPages())
+      pages.set(p.lang, /** @type {number} */ (pages.get(p.lang)) + 1)
+    console.log(
+      `Help pages without a translation: ${[...pages].map(([l, n]) => `${l} ${n}`).join(', ')}`,
+    )
   }
   for (const p of problems) console.error(p)
   if (argv.includes('--check') && (untranslated.length || problems.length)) process.exit(1)

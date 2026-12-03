@@ -1,0 +1,7 @@
+{
+  "4a605fe8926a847e": "julat baris, teks yang sepadan tepat dan perbezaan dalam format unified diff",
+  "07e5faea85ea5c6c": "Gantikan baris dalam julat from..to dengan teks, termasuk kedua-dua hujung.",
+  "4d5cf4211e5bae1d": "Sisipkan beberapa baris sebelum baris tertentu.",
+  "cf2d2d2078e0c553": "Gantikan teks yang sepadan tepat. Tanpa all, teks mesti muncul sekali sahaja.",
+  "0ef3ef062b4148c8": "Terapkan tampalan dalam format perbezaan bersepadu (diff). Setiap blok perubahan mesti sepadan dengan teks semasa."
+}

@@ -1,0 +1,71 @@
+{
+  "title": "TEX文件：LaTeX文件介绍与打开方法 | GladOffice",
+  "description": ".tex文件是LaTeX源文件，用文字和命令编写论文、学位论文与公式。在浏览器中打开编辑，支持LaTeX语法高亮。免费，无需上传。",
+  "h1": "TEX",
+  "name": "LaTeX或TeX源文件",
+  "lead": "`.tex`文件是LaTeX文档的源文件，其中的文字混合着`\\section{}`等命令，以及美元符号之间的公式。TeX程序可将它转换为PDF。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.tex`"
+    },
+    {
+      "label": "创建者",
+      "value": "TeX由Donald Knuth创建；Leslie Lamport在其基础上创建了LaTeX"
+    },
+    {
+      "label": "文件类型",
+      "value": "带命令的纯文本"
+    },
+    {
+      "label": "生成PDF的工具",
+      "value": "pdfLaTeX、XeLaTeX、LuaLaTeX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是TEX文件",
+      "paragraphs": [
+        "LaTeX文档以`\\documentclass`开头，用`\\usepackage`加载宏包，正文放在`\\begin{document}`与`\\end{document}`之间。公式写在`$`符号之间，或写在`equation`等环境中。一个项目通常包含多个`.tex`文件、一个`.bib`参考文献文件和一些图像。",
+        "数学家、物理学家、计算机科学家及许多期刊都使用LaTeX，大学的学位论文模板也常以`.tex`文件提供。"
+      ]
+    },
+    {
+      "h2": "代码与文本如何处理LaTeX",
+      "list": [
+        {
+          "text": "高亮显示命令、环境、注释和数学公式。仅在打开LaTeX文件或从语法菜单选择LaTeX时加载高亮组件。"
+        },
+        {
+          "text": "提供支持正则表达式的查找与替换、用于长段落的自动换行，以及用于正文的拼写检查。"
+        },
+        {
+          "text": "不编译文档，因此不能预览`.tex`文件的PDF。"
+        }
+      ]
+    },
+    {
+      "h2": "无需安装TeX也能使用公式",
+      "paragraphs": [
+        "如果你只需要公式，而非整篇LaTeX文档，可在[Markdown](formats/md)文件中用`$…$`或`$$…$$`包围公式。代码与文本通过KaTeX在预览中渲染公式，文件 › 导出为Word…可将公式转换为可编辑的Word公式。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "打开和保存文件，支持LaTeX语法高亮、搜索及拼写检查，但不编译文件。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "GladOffice能将.tex文件转换为PDF吗？",
+      "a": "不能。排版需要pdfLaTeX等TeX程序。“代码与文本”中的“文件 › 打印…”打印的是源文本，而不是排版后的文档。"
+    },
+    {
+      "q": "拼写检查能跳过LaTeX命令吗？",
+      "a": "拼写检查使用浏览器的拼写检查器，它不识别LaTeX，因此可能标记命令名。此功能默认关闭，需手动启用。"
+    }
+  ],
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
+}

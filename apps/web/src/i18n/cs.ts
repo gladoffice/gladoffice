@@ -13,8 +13,6 @@ export default {
   switchToLight: 'Přepnout na světlý motiv',
   switchToDark: 'Přepnout na tmavý motiv',
   language: 'Jazyk',
-  aiSettings: 'Nastavení AI',
-  aiSettingsTip: 'AI s vlastním klíčem API',
   github: 'GladOffice na GitHubu',
   info: 'Informace',
   downloadStorage: 'Stažení a úložiště',
@@ -250,8 +248,6 @@ export default {
   saveFormat_flac: 'Zvuk FLAC, 16 bitů (.flac)',
   saveFormat_flac24: 'Zvuk FLAC, 24 bitů (.flac)',
   saveFormat_ogg: 'Zvuk Ogg Opus (.ogg)',
-  aiDialogTitle: 'AI s vlastním klíčem',
-  closeAiSettings: 'Zavřít nastavení AI',
   aiLoading: 'Načítání místního nastavení AI…',
   aiLoadFailed: 'Nastavení AI se nepodařilo načíst: {error}',
   dismiss: 'Zavřít oznámení',
@@ -482,7 +478,7 @@ export default {
   footerAbout: 'O aplikaci',
   footerLicenses: 'Licence',
   footerStyles: 'Styly',
-  footerKnowledge: 'Znalostní báze',
+  footerHelp: 'Nápověda',
   opensInNewTab: 'otevře se na nové kartě',
   installTitle: 'Nainstalovat GladOffice',
   installIntro:
@@ -724,6 +720,21 @@ export default {
   versionsLoadFailed: 'Historii verzí se nepodařilo načíst: {error}',
   versionKeepFailed: 'Verzi dokumentu „{name}“ se nepodařilo uchovat v historii: {error}',
   versionMissing: 'Tato verze už na tomto zařízení není uložená.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Uchovávat historii ve složce…',
+  gitFolderPickHolder:
+    'Vyberte složku obsahující soubor {name} nebo některou z jejích nadřazených složek.',
+  gitFolderLarge:
+    '„{name}“ obsahuje velký soubor ({size}). Historie uchovává úplnou kopii při každé změně, takže se složka pokaždé o tolik zvětší.',
+  saveWithNoteMenu: 'Uložit s poznámkou…',
+  saveWithNote: 'Uložit s poznámkou',
+  saveNote: 'Poznámka',
+  versionEditNote: 'Upravit poznámku…',
+  versionNote: 'Poznámka',
+  settingsAskNote: 'Při ukládání žádat o poznámku',
+  gitFolderDisable: 'Neuchovávat historii',
+  gitRestoreConfirm:
+    'Nahradit soubor {name} na disku verzí z {time}? Stane se další verzí v historii.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Vložit písma',
   fontEmbedList: 'Písma k vložení',
@@ -770,9 +781,14 @@ export default {
   hiddenDataExternalLinks: 'Odkazy na jiné soubory',
   hiddenDataMacros: 'Makra',
   hiddenDataEditProperties: 'Upravit…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'Soubor otevřený v jiném okně',
+  openElsewhereText: 'Tento soubor je otevřený v jiném okně. Zde je jen pro čtení.',
+  openElsewhereEditHere: 'Upravit zde',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    'Soubor „{name}“ je otevřený v jiném okně, proto zde nebyl uložen. Nejprve zvolte „Upravit zde“.',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: 'Soubor {name} vyžaduje novější verzi GladOffice',
+  newerFile:
+    'Tento soubor byl vytvořen v novější verzi GladOffice. Chcete-li jej otevřít, aktualizujte GladOffice.',
+  newerFileGet: 'Stáhnout nejnovější verzi GladOffice',
 } satisfies ShellStrings

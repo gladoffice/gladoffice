@@ -410,29 +410,9 @@ export const kindRegistry = {
   hex: { extensions: [], typical: 0, viewer: true, mimeTypes: [] },
 } satisfies Record<EditorKind, KindEntry>
 
-/**
- * Formats more than one editor opens, the first being the default (file-kind.ts,
- * `editorChoiceFor`, which documents each; docs/spec/editors.md, Code & Text › Editor
- * choice). The conversion table reads them too (docs/spec/conversions.md, 10.1).
- */
-export interface OpenWithChoice {
-  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'json' | 'model' | 'text'
-  extensions: readonly string[]
-  editors: readonly EditorKind[]
-}
-export const openWithChoices: readonly OpenWithChoice[] = [
-  { id: 'markdown', extensions: ['md', 'markdown'], editors: ['code', 'docs'] },
-  { id: 'delimited', extensions: ['csv', 'tsv'], editors: ['sheets', 'code'] },
-  { id: 'html', extensions: ['html', 'htm'], editors: ['code', 'docs'] },
-  { id: 'svg', extensions: ['svg'], editors: ['svg', 'code', 'image'] },
-  // Docs reads plain text (docs/spec/conversions.md, 8. PDF)
-  { id: 'text', extensions: ['txt'], editors: ['code', 'docs'] },
-  // the Video viewer plays it; Audio opens its sound (docs/spec/audio.md, Formats)
-  { id: 'video', extensions: ['mp4', 'webm', 'mov', 'm4v'], editors: ['video', 'audio'] },
-  { id: 'json', extensions: ['json'], editors: ['code', 'sheets'] },
-  // the viewer shows it; the 3D editor edits it (docs/spec/scene3d.md)
-  { id: 'model', extensions: ['glb', 'gltf', 'obj', 'stl'], editors: ['model', 'scene3d'] },
-]
+// the "Open with" table: formats more than one editor opens; with its .ts extension, because
+// Node reads this file directly (tools/check-web-build/first-open-time.mjs)
+export { openWithChoices, type OpenWithChoice } from './open-with-choices.ts'
 
 /** the kinds whose entry has `viewer: true` */
 export type ViewerKindOf<R = typeof kindRegistry> = {
@@ -717,8 +697,8 @@ const docsWorkers: WorkerOnUseRule[] = [
 const artboardOnUse: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/ChartDataDialog|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|MyTemplates)|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/artboard\/src\/annotate\/AnnotateBar\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
-    why: 'the dialogs, the show, the sorter and outline views, the side panels but Templates, the bars of a mode, the colour picker and the wheel pager',
+      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/ChartDataDialog|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|MyTemplates)|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
+    why: 'the dialogs, the show, the sorter and outline views, the side panels but Templates, the mode bars except Annotate for AI, the colour picker and the wheel pager',
   },
 ]
 
@@ -755,6 +735,10 @@ export const kindBuild = {
         module: /\/node_modules\/@noble\/hashes\/sha2\.js$/,
         why: 'SHA-256 for every Save that changes the file (new picture names and drawing ids)',
       },
+      {
+        module: /\/apps\/docs\/src\/web-svelte\/ContextMenu\.svelte$/,
+        why: 'the right-click menu (docs-dialogs.ts), so the first right-click is normally instant; one before the idle fetch loads it on use',
+      },
     ],
     onUseAfterOpen: [
       {
@@ -769,8 +753,8 @@ export const kindBuild = {
       },
       {
         module:
-          /\/apps\/docs\/src\/web-svelte\/(?:NavigationPane|CommentsPanel|StylesPane|ComparePanel|AiAskPopover)\.svelte$/,
-        why: 'the side panels and the Ask AI popover (docs-panels.ts); not Markdown tools, which only a Markdown file shows',
+          /\/apps\/docs\/src\/web-svelte\/(?:NavigationPane|CommentsPanel|StylesPane|ComparePanel)\.svelte$/,
+        why: 'the side panels except Ask AI, which waits for a provider, and Markdown tools, which wait for a Markdown file',
       },
       {
         module: /\/node_modules\/marked\/lib\/marked\.esm\.js$/,
@@ -876,6 +860,12 @@ export const kindBuild = {
       },
       ...pdfOutput,
     ],
+    onUseAfterOpen: [
+      {
+        module: /\/apps\/music\/src\/hum\/HumRecord\.svelte$/,
+        why: 'Record melody: its dialog, capture and analysis, with the Worker its code names (music/hum.md), so a first offline use finds them',
+      },
+    ],
   },
   image: {
     source: '/packages/image-editor/src/shell.svelte.ts',
@@ -889,7 +879,17 @@ export const kindBuild = {
     ],
   },
   // the SVG editor (svg-editor.md, Shell)
-  svg: { source: '/apps/svg/src/index.ts', mount: 'page', firstOpenMs: 1270 },
+  svg: {
+    source: '/apps/svg/src/index.ts',
+    mount: 'page',
+    firstOpenMs: 1270,
+    onUseAfterOpen: [
+      {
+        module: /\/apps\/svg\/src\/anim-overlay\//,
+        why: 'the onion skin and motion paths (View menu; svg-bones.md)',
+      },
+    ],
+  },
   // the viewers and Audio (viewers.md, Budgets)
   audio: {
     source: '/apps/audio/src/index.ts',

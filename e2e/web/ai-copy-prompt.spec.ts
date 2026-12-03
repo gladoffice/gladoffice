@@ -2,7 +2,7 @@
 // Copy prompt (docs/spec/ai-copy-prompt.md): with the copy-prompt provider an AI action
 // sends nothing; it copies a prompt for the user's own MCP-connected AI tool and shows it.
 import { expect, test, type Page } from '@playwright/test'
-import { openAiSettings } from './bar-menu-helpers'
+import { closeAiDock, openAiSettings } from './bar-menu-helpers'
 import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis } from './helpers'
 
 test.use({ ...clipboardTestOptions, serviceWorkers: 'block' })
@@ -25,7 +25,7 @@ async function copyPromptProvider(page: Page) {
   await expect(panel.locator('#key')).toBeHidden()
   await expect(panel.locator('#test')).toBeHidden()
   await panel.getByRole('button', { name: 'Use these settings' }).click()
-  await page.getByRole('button', { name: 'Close AI settings' }).click()
+  await closeAiDock(page)
   return requests
 }
 
@@ -54,8 +54,11 @@ test('copy prompt: an AI action copies the prompt and the dialog closes itself',
 }) => {
   const requests = await copyPromptProvider(page)
   const { frame, tabId } = await docWithText(page)
-  // a Docs ribbon AI action that sends at once
-  await frame.locator('.ai-entry', { hasText: 'AI Summarize' }).click()
+  // a Docs ribbon AI action that sends at once: Review › Editor
+  await frame.getByText('Review', { exact: true }).first().click()
+  // With no selection, Docs asks before proofreading the whole document.
+  page.once('dialog', (confirmation) => void confirmation.accept())
+  await frame.locator('[data-command="review.editor"]').click()
   await expect(dialog(page)).toBeVisible()
   await expect(dialog(page)).toContainText('Prompt copied.')
   await expect(dialog(page).locator('.copy-prompt-countdown')).toContainText(
@@ -64,7 +67,7 @@ test('copy prompt: an AI action copies the prompt and the dialog closes itself',
   const prompt = await dialog(page).locator('textarea').inputValue()
   expect(prompt).toContain(`tab id "${tabId}"`)
   expect(prompt).toContain('live_tab_execute')
-  expect(prompt).toContain('Summarize the main content and key points of this document')
+  expect(prompt).toContain('Proofread the entire document')
   // the AI tool reads the document itself
   expect(prompt).not.toContain(DOC_TEXT)
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(prompt)
@@ -76,7 +79,7 @@ test('copy prompt: an AI action copies the prompt and the dialog closes itself',
 test('copy prompt: touching the dialog stops its countdown', async ({ page }) => {
   await copyPromptProvider(page)
   await docWithText(page)
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   const composer = page.locator('#agent-dock').getByRole('textbox', { name: 'Your message' })
   await composer.fill('Make the first sentence bold.')
   await composer.press('Enter')

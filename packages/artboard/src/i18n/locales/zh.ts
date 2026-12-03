@@ -562,6 +562,8 @@ export default {
   'Distribute H': '水平分布',
   'Distribute vertically': '垂直分布',
   'Distribute V': '垂直分布',
+  'Arrange as hexagons in interlocking rows': '将六边形交错排列成蜂巢',
+  Honeycomb: '蜂巢',
   'Layer order': '图层顺序',
   Transform: '变换',
   Rotate: '旋转',
@@ -1682,8 +1684,7 @@ export default {
   'No uses found': '未找到用途',
   'Search models': '搜索模型',
   'No models found': '未找到模型',
-  // English until translated (docs/spec/author-names.md)
-  'Split by effort': 'Split by effort',
+  'Split by effort': '按推理强度细分',
   'Remove {name}': '移除{name}',
   'Any style': '不限风格',
   Formats: '规格',
@@ -2544,7 +2545,7 @@ export default {
     '音乐会在“演示”中和导出的网站里随页面一起开始播放。',
   'Rendering…': '正在渲染…',
   'The music could not be added.': '无法添加音乐。',
-  'Background music loading… {percent}%': 'Background music loading… {percent}%',
+  'Background music loading… {percent}%': '正在加载背景音乐…{percent}%',
   'Handouts (Word)': '讲义(Word)',
   'Slides with their notes': '幻灯片及其备注',
   Word: 'Word',
@@ -3241,4 +3242,32 @@ export default {
   'Country or region|globe place type': '国家或地区',
   'Continent|globe place type': '大洲',
   'Ocean|globe place type': '海洋',
+  // ── hand-drawn fills and the two-pass outline (English until translated)
+  sketch: '手绘',
+  Hachure: '排线',
+  'Cross-hatch': '交叉排线',
+  Roughness: '粗糙度',
+  'Hand-drawn, two passes': '手绘双线',
+  // ── missing codecs (English until translated)
+  'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
+    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
+  'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
+    'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.',
+  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
+    'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.',
+  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
+    'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.',
+  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
+  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
+    'To add H.264 video, run {command} in a terminal, then restart GladOffice.',
+  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
+  'Copy command': 'Copy command',
+  'Could not add {name}: this browser cannot play its video.':
+    'Could not add {name}: this browser cannot play its video.',
+  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
+    'Could not add {name}: GladOffice cannot play its video on this computer yet.',
+  'Could not add {name}: GladOffice cannot play its video on this computer.':
+    'Could not add {name}: GladOffice cannot play its video on this computer.',
 } satisfies Record<keyof typeof en, string>

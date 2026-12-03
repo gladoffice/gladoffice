@@ -1,0 +1,74 @@
+{
+  "title": "Plik POTX: szablon PowerPoint, otwórz bezpłatnie | GladOffice",
+  "description": "POTX to szablon PowerPoint ze wzorcami, układami i motywem. Otwórz bezpłatnie w przeglądarce, aby zacząć nową prezentację zapisywaną jako PPTX.",
+  "h1": "POTX",
+  "name": "Szablon PowerPoint Open XML",
+  "lead": "POTX to szablon PowerPoint. Otwarcie rozpoczyna nową prezentację w jego stylu, więc sam szablon pozostaje bez zmian.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.potx`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.template`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Microsoft, standaryzowany w ECMA-376"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Pakiet ZIP części XML, jak PPTX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik POTX",
+      "paragraphs": [
+        "POTX zawiera wzorzec slajdów, jego układy i motyw oraz często przykładowe slajdy. Firmy używają go, aby wszystkie prezentacje miały te same czcionki, kolory i logo. Zawartość jest taka sama jak [PPTX](formats/pptx); tylko typ zawartości części głównej wskazuje szablon."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice otwiera POTX",
+      "paragraphs": [
+        "Office otwiera szablon jako nowy dokument i tak samo robi GladOffice. [Aplikacja Prezentacja](apps/slides) zmienia typ zawartości części głównej na prezentację i otwiera wynik jako nowy, nienazwany `.pptx` z nową nazwą. Nigdy nie zapisuje do pliku szablonu.",
+        "GladOffice nie zapisuje `.potx`. Aby zachować wygląd prezentacji na później w GladOffice, użyj Plik › Zapisz jako szablon, co doda ją do Moich szablonów."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Rozpoczyna nową prezentację z szablonu, zapisywaną jako PPTX."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Otwarcie daje", "Zapisywany przez GladOffice"],
+    "rows": [
+      {
+        "label": "POTX",
+        "cells": ["Nowa prezentacja w stylu szablonu", "Nie, tylko otwieranie"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["Sama prezentacja", "Tak"]
+      },
+      {
+        "label": "Moje szablony",
+        "cells": ["Szablon wewnątrz aplikacji", "Tak, w przeglądarce"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Czy mogę edytować sam szablon?",
+      "a": "Nie w formacie `.potx`: GladOffice otwiera szablony, ale nie zapisuje ich w tym formacie. Możesz zmienić wzorce nowej prezentacji przyciskiem Wzorzec slajdów na pasku stanu i zapisać ją jako PPTX."
+    },
+    {
+      "q": "Czy wzorce i układy są zachowywane?",
+      "a": "Tak. Prezentacja zapisuje się na własnym pakiecie szablonu, więc niezmienione wzorce, układy i motyw zachowują XML."
+    }
+  ],
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
+}

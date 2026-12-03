@@ -114,23 +114,11 @@ test('convert to ordinary page makes a generated page editable', async ({ page }
   await expect(frame.locator('[data-page-thumb]')).toHaveCount(4)
 })
 
-test("a template's own article page wins over the generated one", async ({ page }) => {
-  const frame = await open(
-    page,
-    site((d) => {
-      d.site = { standardPages: { article: true } }
-      d.pages[1]!.role = 'article'
-    }),
-  )
-  await expect(generated(frame)).toHaveCount(1)
-  await expect(generated(frame)).toHaveAttribute('data-page-id', 'standard-404')
-  await expect(frame.locator('[data-page-thumb][data-page-id="standard-article"]')).toHaveCount(0)
-})
-
 test('the export holds only the standard pages that are on', async ({ page }) => {
   const frame = await open(
     page,
     site((d) => {
+      d.site = { standardPages: { article: true } }
       const post = createPage()
       post.name = 'First firing'
       post.role = 'article'
@@ -141,11 +129,10 @@ test('the export holds only the standard pages that are on', async ({ page }) =>
       d.pages.push(post)
     }),
   )
-  const off = await exportZip(page, frame)
-  expect(off.sort()).toEqual(['about.html', 'blog/first-firing/index.html', 'index.html'])
   // the post is an article page of its own, so only Page not found is generated
-  await frame.locator('[data-standard-article]').check()
   await expect(generated(frame)).toHaveCount(1)
+  await expect(generated(frame)).toHaveAttribute('data-page-id', 'standard-404')
+  await expect(frame.locator('[data-page-thumb][data-page-id="standard-article"]')).toHaveCount(0)
   const article = await exportZip(page, frame)
   expect(article).toContain('404.html')
   expect(article).not.toContain('blog/index.html')
@@ -161,4 +148,8 @@ test('the export holds only the standard pages that are on', async ({ page }) =>
       'tag/clay/index.html',
     ]),
   )
+  await frame.locator('[data-standard-lists]').uncheck()
+  await frame.locator('[data-standard-article]').uncheck()
+  const off = await exportZip(page, frame)
+  expect(off.sort()).toEqual(['about.html', 'blog/first-firing/index.html', 'index.html'])
 })

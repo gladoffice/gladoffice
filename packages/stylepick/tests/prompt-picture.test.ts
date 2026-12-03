@@ -144,3 +144,18 @@ it('picture prompt output stays stable in all six languages', async () => {
   expect(english).toMatchSnapshot('English picture prompts')
   expect(translated).toMatchSnapshot('Translated picture prompts')
 })
+
+it('a pattern that keeps unreadable letter shapes is not told to avoid all lettering', async () => {
+  expect(statedExclusions('Letter shapes with no readable words.')).toContain('text')
+  const kinetic = await stylePrompt(
+    { 'kinetic-type': promptData('kinetic-type', 'en') },
+    'kinetic-type',
+    {
+      lang: 'en',
+      purpose: 'user',
+      kind: 'picture',
+    },
+  )
+  expect(kinetic).toContain('letterforms')
+  expect(kinetic).not.toContain(PROMPT_EN.picture.exclusions.text)
+})

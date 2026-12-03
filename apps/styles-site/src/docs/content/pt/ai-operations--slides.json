@@ -1,0 +1,9 @@
+{
+  "90fde96dbac52417": "Substitui ou reformata o texto de uma caixa de texto, forma ou tabela: reescreve o corpo inteiro (setText), altera a fonte de um trecho (setFont), ajusta o formato de um parágrafo (setParagraphFormat) ou insere uma equação com notação matemática (insertEquation).",
+  "275e450f87f8b845": "Altera um elemento (element) existente: preenchimento, contorno, posição, tamanho, recorte, opacidade, ordem de empilhamento, agrupamento, geometria da forma, propriedades do corpo de texto, efeitos, hiperlinks e exclusão.",
+  "5142acccb59b8430": "Cria elementos em um slide: caixas de texto, formas e linhas predefinidas (addElement), conectores vinculados às formas, tabelas, gráficos nativos e diagramas no estilo SmartArt.",
+  "74af571dc1b9a971": "Edita uma tabela existente (texto de células, mesclagens, estrutura de linhas e colunas, alturas de linha, larguras de coluna, ancoragem das células, estilos predefinidos e bordas) e os dados e o estilo de um gráfico nativo (setChart).",
+  "1d718ecf2b9eccf8": "Operações em páginas inteiras: excluir, duplicar, inserir em branco ou a partir de um layout, mover, definir o fundo, ocultar, ajustar transições, avanço automático e animações, editar anotações do apresentador e comentários.",
+  "fe20282b9a18a4a3": "Operações para toda a apresentação, sem alvo: tamanho de página, localizar e substituir, cabeçalho e rodapé, tema e seções.",
+  "3ad29c2528ccfd85": "Informações do arquivo (Arquivo › Propriedades do documento): define os campos fornecidos; uma string (string) vazia remove o campo correspondente e os demais permanecem inalterados. `read` retorna as informações em detail.info."
+}

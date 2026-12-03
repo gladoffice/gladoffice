@@ -1,0 +1,130 @@
+{
+  "title": "PDF-bestand: bewerken en omzetten | GladOffice",
+  "description": "PDF behoudt overal dezelfde pagina-indeling. Ontdek de inhoud, bewerk, vul en onderteken PDF's gratis in je browser en zet ze om naar Word of Excel.",
+  "h1": "PDF",
+  "name": "Portable Document Format",
+  "lead": "Een PDF bevat afgewerkte pagina's die er op elk scherm en elke printer hetzelfde uitzien. Je kunt PDF's lezen, bewerken, invullen, ondertekenen en omzetten in de app PDF.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.pdf`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/pdf`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "Adobe, nu onderhouden als ISO-standaard"
+    },
+    {
+      "label": "Eerste uitgave",
+      "value": "1993"
+    },
+    {
+      "label": "Standaard",
+      "value": "ISO 32000 (PDF 2.0 is ISO 32000-2); PDF/A is ISO 19005"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Pagina's met vaste indeling en bijbehorende lettertypen, afbeeldingen en tekeningen"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een PDF-bestand?",
+      "paragraphs": [
+        "Een PDF beschrijft afgewerkte pagina's. Elk teken, elke lijn en elke afbeelding heeft een vaste plaats op de pagina en de lettertypen zijn meestal ingesloten in het bestand. Daarom ziet een PDF er hetzelfde uit op een telefoon, computer en printer en is het de gebruikelijke indeling voor formulieren, contracten, facturen en alles wat naar de drukker gaat.",
+        "Een PDF slaat op waar elke glyph komt, niet waar alinea's, kolommen of tabellen staan. Om er een bewerkbaar Word- of Excel-bestand van te maken, moet een programma die structuur opnieuw afleiden uit de posities op de pagina. De app PDF doet dit in je browser; zie [PDF naar Word](convert/pdf-to-docx).",
+        "**PDF/A** is een strengere vorm van PDF voor langdurige archivering. Het wordt gebruikt wanneer bestanden jarenlang leesbaar moeten blijven. Elk lettertype moet ingesloten zijn; versleuteling, scripts en inhoud van buiten het bestand zijn verboden. De app PDF opent PDF/A-bestanden zoals elke andere PDF, maar zet bestanden niet om naar PDF/A en controleert niet of een bestand aan de standaard voldoet."
+      ]
+    },
+    {
+      "h2": "Wat er in een PDF zit en wat de app PDF ermee doet",
+      "list": [
+        {
+          "text": "**Pagina's met tekst, afbeeldingen en tekeningen.** Op het tabblad Bewerken wijzig je bestaande tekst op zijn plaats. Het ingesloten lettertype blijft behouden als het de letters bevat die je typt. Je kunt ook afbeeldingen verplaatsen, vervangen, bijsnijden en draaien."
+        },
+        {
+          "text": "**Aantekeningen.** Markeringen, opmerkingen, vrije tekeningen, vormen en stempels liggen boven op de pagina. Je voegt ze toe via het tabblad Controleren."
+        },
+        {
+          "text": "**Bladwijzers, koppelingen en bijlagen.** Pagina's › Navigatie bewerkt alle drie. Een koppeling opent alleen in een nieuw tabblad als deze naar een `http`-, `https`- of `mailto`-adres verwijst."
+        },
+        {
+          "text": "**Formuliervelden.** Het tabblad Formulieren vult velden in en maakt ze aan. Zie het gedeelte over formulieren hieronder."
+        },
+        {
+          "text": "**Versleuteling.** Een PDF met wachtwoordbeveiliging vraagt bij het openen om het wachtwoord en behoudt dit bij het opslaan. Beveiligen › Wachtwoord voegt AES-256-versleuteling met machtigingen toe; Beveiliging verwijderen haalt deze weg."
+        },
+        {
+          "text": "**Metagegevens.** De titel, auteur en andere documenteigenschappen. Beveiligen › Metagegevens verwijderen wist ze voordat je een bestand deelt."
+        }
+      ]
+    },
+    {
+      "h2": "PDF's met tekst en gescande PDF's",
+      "paragraphs": [
+        "Een PDF die uit een document is gemaakt bevat echte tekst: je kunt die doorzoeken, kopiëren en omzetten. Een gescande PDF bevat alleen pagina-afbeeldingen, dus er is geen tekst om te zoeken of te kopiëren. Als geen van de eerste pagina's (maximaal vijf) tekst bevat en minstens één een afbeelding heeft, toont de app PDF een balk die meldt dat de PDF gescand lijkt en **Tekst herkennen** aanbiedt.",
+        "Converteren › Tekst herkennen leest de pagina-afbeeldingen en voegt een onzichtbare, doorzoekbare tekstlaag toe in een van de 21 interfacetalen. Het taalbestand komt bij het eerste gebruik van de eigen site van GladOffice en blijft beschikbaar voor offlinegebruik. Het venster opent in de taal die je hier of in de app Afbeelding het laatst koos. Converteren › Naar Word en Naar PowerPoint herkennen gescande pagina's automatisch in je interfacetaal en Engels. Naar Excel doet dat niet. Gebruik daarvoor eerst Tekst herkennen."
+      ]
+    },
+    {
+      "h2": "Formulieren en handtekeningen",
+      "paragraphs": [
+        "De meeste PDF-formulieren gebruiken **AcroForm**-velden: tekstvelden, selectievakjes, keuzerondjes, lijsten en handtekeningvelden. De app PDF vult ze in, maakt nieuwe aan, importeert en exporteert formuliergegevens, stelt ze opnieuw in en maakt ze plat tot gewone pagina-inhoud. Berekenings- en validatiescripts van een formulier worden pas uitgevoerd nadat je Formulieren › Scripts uitvoeren inschakelt, in een geïsoleerde sandbox. Sommige oudere formulieren gebruiken **XFA**; de app waarschuwt je omdat deze alleen AcroForm-velden ondersteunt en bij het opslaan XFA-gegevens verloren kunnen gaan.",
+        "Een **visuele handtekening** is een afbeelding van je handtekening op de pagina: getekend, getypt of uit een afbeelding, via Start › Ondertekenen. Een **digitale handtekening** is een cryptografisch zegel dat met een certificaat wordt gemaakt (Beveiligen › Ondertekenen of Certificeren). Deze toont of het bestand na ondertekening is gewijzigd; Beveiligen › Valideren controleert dit. Je kunt een zelfondertekende digitale ID maken en opslaan als `.p12`-bestand met Beveiligen › Nieuwe digitale ID."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "pdf",
+      "text": "Lees en bewerk PDF's, plaats opmerkingen, vul formulieren in en onderteken documenten. Verwijder gevoelige inhoud definitief, herken gescande tekst en converteer PDF's naar Word, Excel, PowerPoint, afbeeldingen of tekst zonder opmaak. Start › Bestanden combineren maakt een nieuwe PDF van andere PDF's, afbeeldingen, Word-, Excel- en PowerPoint-bestanden, webpagina's en Markdown."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Indeling", "Bewerken", "Geschikt voor"],
+    "rows": [
+      {
+        "label": "PDF",
+        "cells": [
+          "Vaste pagina's",
+          "Mogelijk, maar bedoeld om te lezen",
+          "Afgewerkte pagina's delen en afdrukken"
+        ]
+      },
+      {
+        "label": "PDF/A",
+        "cells": [
+          "Vaste pagina's, alles in het bestand",
+          "Wijzigingen kunnen de conformiteit verbreken",
+          "Archieven die over tientallen jaren nog moeten openen"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Tekst loopt opnieuw door bij bewerken",
+          "Bedoeld om te bewerken",
+          "Documenten waaraan je nog schrijft"
+        ]
+      },
+      {
+        "label": "EPUB",
+        "cells": [
+          "Tekst past zich aan het scherm aan",
+          "Bedoeld om te lezen",
+          "Boeken op telefoons en e-readers"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Is een getekende handtekening hetzelfde als een digitale handtekening?",
+      "a": "Nee. Een getekende handtekening is een afbeelding op de pagina. Een digitale handtekening wordt gemaakt met een certificaat en toont of het bestand na ondertekening is gewijzigd. De app PDF maakt beide."
+    }
+  ],
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
+}

@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { Fragment, type Node as PmNode } from '@tiptap/pm/model'
 import { EditorState } from '@tiptap/pm/state'
-import type { Command, Transaction } from '@tiptap/pm/state'
+import type { Transaction } from '@tiptap/pm/state'
 import {
   CellSelection,
   TableMap,
@@ -17,6 +17,9 @@ import {
 } from '@tiptap/pm/tables'
 import type { CellBorder, CellBorders, StyleInfo, TableLook } from '@gladoffice/docx-engine'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
+import { cellContentWithText } from './inherit-formatting'
+import { runCellCommand } from './table-cells'
+export { describeTable, type TableSummary } from './table-cells'
 import { setTableAutoFit } from '../editor/table-properties'
 import { distributeSelectedColumns } from '../editor/table-sizing'
 import {
@@ -94,7 +97,7 @@ interface TableHit {
   index: number
 }
 
-function resolveTable(op: Op, env: RunEnv, helpers: TableOpHelpers): TableHit | null {
+export function resolveTable(op: Op, env: RunEnv, helpers: TableOpHelpers): TableHit | null {
   const blocks = helpers.matchTarget(env.tr.doc, op.target!, env.sel)
   if (blocks.length === 0) return null
   const tables = blocks.filter((b) => b.node.type.name === 'docTable')
@@ -386,28 +389,6 @@ function tableRect(tr: Transaction, tablePos: number): TableRect {
     right: map.width,
     bottom: map.height,
   }
-}
-
-/**
- * Runs one of the editor's own table commands (the Layout tab's) on a cell selection
- * over `rect` of the table at `tablePos`; its steps join the batch transaction.
- */
-function runCellCommand(env: RunEnv, tablePos: number, rect: Rect, command: Command): boolean {
-  const table = env.tr.doc.nodeAt(tablePos)!
-  const map = TableMap.get(table)
-  const start = tablePos + 1
-  const anchor = start + map.map[rect.top * map.width + rect.left]!
-  const head = start + map.map[(rect.bottom - 1) * map.width + rect.right - 1]!
-  const state = EditorState.create({
-    doc: env.tr.doc,
-    selection: CellSelection.create(env.tr.doc, anchor, head),
-  })
-  let applied = false
-  command(state, (t) => {
-    for (const step of t.steps) env.tr.step(step)
-    applied = true
-  })
-  return applied
 }
 
 /** the body width a table may fill: the section's text column, else Word's Letter default */
@@ -794,7 +775,8 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     },
     {
       name: 'deleteTableRow',
-      signature: rowSig('deleteTableRow', 'count?: n(count 1-100)') + '; cells merged across the row shrink',
+      signature:
+        rowSig('deleteTableRow', 'count?: n(count 1-100)') + '; cells merged across the row shrink',
       keys: ['row', 'count'],
       target: 'required',
       validate(op, where) {
@@ -823,7 +805,9 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     },
     {
       name: 'deleteTableColumn',
-      signature: colSig('deleteTableColumn', 'count?: n(count 1-100)') + '; cells merged across the column shrink',
+      signature:
+        colSig('deleteTableColumn', 'count?: n(count 1-100)') +
+        '; cells merged across the column shrink',
       keys: ['col', 'count'],
       target: 'required',
       validate(op, where) {
@@ -854,6 +838,37 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
         return h.validateShape(op, this, where) ?? checkRange(op.cell, where, 'cell')
       },
       apply: runSplitCell,
+    },
+    {
+      name: 'setTableCell',
+      signature:
+        '{ op: "setTableCell", target, row: n(0-based), col: n(0-based), text: string }  // Replace the text in one native table cell. `row` and `col` are zero-based, and refer to the table after earlier ops in the batch. Other cells keep their content and formatting.',
+      keys: ['row', 'col', 'text'],
+      target: 'required',
+      validate(op, where) {
+        return (
+          h.validateShape(op, this, where) ??
+          checkRange(op, where, 'cell') ??
+          (typeof op.text === 'string' ? null : `${where}: text must be a string`)
+        )
+      },
+      apply(op, env) {
+        const hit = tableTarget(op, env)
+        if (!hit) return noMatch(op.op)
+        const { map, pos, node: table } = hit
+        const { top, left } = rectOf(op as unknown as CellRange, map, op.op)
+        const offset = map.map[top * map.width + left]!
+        const cell = table.nodeAt(offset)!
+        if (cell.attrs.gridGap)
+          throw new Error(
+            `row ${top}, column ${left} is a display-only grid slot. Choose a Word table cell.`,
+          )
+        const content = cellContentWithText(cell, op.text as string)
+        if (!content) return tableResult(op.op, 0)
+        env.tr.replaceWith(pos + 2 + offset, pos + offset + cell.nodeSize, content)
+        h.markChanged(env.tr, pos, env.ctx)
+        return tableResult(op.op, 1)
+      },
     },
     {
       name: 'setTableCellFormat',
@@ -1061,37 +1076,4 @@ function mergeBorders(
     else if (all !== undefined) out[side] = toBorder(side, all)
   }
   return out
-}
-
-export interface TableSummary {
-  rows: number
-  cols: number
-  merged?: Array<{ row: number; col: number; rowSpan: number; colSpan: number }>
-  styleId?: string
-}
-
-/** dimensions and merged cells, for agents that address grid coordinates */
-export function describeTable(table: PmNode): TableSummary {
-  const map = TableMap.get(table)
-  const merged: NonNullable<TableSummary['merged']> = []
-  const seen = new Set<number>()
-  for (let i = 0; i < map.map.length; i++) {
-    const pos = map.map[i]!
-    if (seen.has(pos)) continue
-    seen.add(pos)
-    const cell = table.nodeAt(pos)!
-    const colSpan = Number(cell.attrs.colspan) || 1
-    const rowSpan = Number(cell.attrs.rowspan) || 1
-    if (colSpan > 1 || rowSpan > 1) {
-      const rect = map.findCell(pos)
-      merged.push({ row: rect.top, col: rect.left, rowSpan, colSpan })
-    }
-  }
-  const styleId = table.attrs.tblStyleId as string | null
-  return {
-    rows: map.height,
-    cols: map.width,
-    ...(merged.length ? { merged } : {}),
-    ...(styleId ? { styleId } : {}),
-  }
 }

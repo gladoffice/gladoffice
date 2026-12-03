@@ -1,0 +1,132 @@
+{
+  "title": "SVG: Vektorgrafiken zeichnen und animieren | GladOffice",
+  "description": "Vektorformen und Pfade zeichnen, mit Keyframes animieren, Figuren mit Knochen riggen. SVG, PNG, Lottie, MP4 oder GIF im Browser exportieren.",
+  "h1": "SVG-Grafiken im Browser zeichnen und animieren",
+  "lead": "Zeichnen Sie mit Formen, Pfaden und Text und animieren Sie sie anschließend auf einer Zeitleiste. Die gespeicherte Datei ist eine gewöhnliche `.svg`, die jeder Browser anzeigt und abspielt. Der SVG-Vektorgrafik-Editor öffnet sie wieder mit ihren Keyframes.",
+  "fan": ["png", "gif", "svg", "json", "mp4"],
+  "glance": [
+    {
+      "label": "Modi",
+      "text": "**Gestaltung** für die Grafik, **Animation** für die Zeitleiste"
+    },
+    {
+      "label": "Neue Zeichnung",
+      "text": "Eine weiße Zeichenfläche mit 800 × 600 oder ein Asset aus Datei › Neu aus Asset…"
+    },
+    {
+      "label": "Zoom",
+      "text": "10 % bis 800 % über die Zoomsteuerung unten rechts an der Arbeitsfläche, mit Ctrl und dem Mausrad oder per Zwei-Finger-Geste. Ctrl+0 passt die Zeichenfläche in die Ansicht ein, Ctrl+Alt+0 ihre Breite. Ctrl+1 oder Ctrl+Alt+1 zeigt 100 %. Bildlaufleisten erscheinen, wenn die Zeichenfläche nicht vollständig zu sehen ist."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-tool",
+      "title": "Formen, Pfade und Text",
+      "text": "Zeichnen und gruppieren Sie Rechtecke, Ellipsen, Linien, Polygone, Stiftpfade und Text. Mit dem Knotenwerkzeug bearbeiten Sie Pfadpunkte als spitze, glatte oder symmetrische Knoten. Sie können Pfade auftrennen, zwei Endpunkte verbinden oder einen geschlossenen Pfad öffnen. Unter „Bearbeiten“ helfen „Pfad vereinfachen“ und „Pfadrichtung umkehren“ beim Bereinigen."
+    },
+    {
+      "glyph": "squares-unite",
+      "title": "Formen kombinieren",
+      "text": "Vereinigen, Subtrahieren, Schnittmenge und Ausschließen machen aus zwei oder mehr Formen einen Pfad, über das Menü Bearbeiten oder die Schaltflächen neben Ausrichten."
+    },
+    {
+      "glyph": "magnet",
+      "title": "Einrasten und Hilfslinien",
+      "text": "Beim Verschieben oder Skalieren rasten Kanten und Mittelpunkte mit Hilfslinien an anderen Formen und der Zeichenfläche ein. Halten Sie Strg (⌘ auf dem Mac) zum freien Platzieren. Ansicht › Einrasten schaltet es aus."
+    },
+    {
+      "glyph": "layers",
+      "title": "Effekte, Markierungen und Schnittmasken",
+      "text": "Unter **Effekte** erhält eine Form einen Mischmodus, eine Unschärfe oder einen Schlagschatten. Für Linien und Pfade können Sie Pfeil, Dreieck, Kreis, Quadrat oder Strich als **Startmarkierung** und **Endmarkierung** wählen. Füllungen unterstützen lineare und radiale Verläufe. Bearbeiten › Schnittmaske erstellen zeigt eine Form nur innerhalb einer anderen."
+    },
+    {
+      "glyph": "clock",
+      "title": "Keyframe-Animation",
+      "text": "Im Modus Animation schreibt eine Änderung am Abspielkopf einen Keyframe. Position, Drehung, Skalierung, Deckkraft, Füll- und Konturfarbe, Konturbreite, Linienzeichnung und die Pfadform selbst können sich bewegen, jeweils mit eigener Beschleunigungskurve."
+    },
+    {
+      "glyph": "bone",
+      "title": "Knochen für Figuren",
+      "text": "Bauen Sie mit dem Werkzeug **Knochen** ein Skelett, befestigen Sie die Teile einer Figur an den Knochen und bringen Sie einen Arm oder ein Bein durch Ziehen seines IK-Ziels in Position."
+    },
+    {
+      "glyph": "library",
+      "title": "Asset-Bibliothek",
+      "text": "Datei › Neu aus Grafik… öffnet eine Bibliothek mit über 2.000 Zeichnungen in fünf Stilen: flacher Scherenschnitt, einheitliche Strichstärke, abgerundeter Cartoon, schattierte Spielgrafik und Pixelkunst. Es gibt acht Kategorien: Menschen, Tiere, Gegenstände, Fahrzeuge, Gebäude, Natur, Symbole und Kacheln. Durchsuchen Sie die Bibliothek, filtern Sie nach Stil oder zeigen Sie nur **Animierte Grafiken oder Grafiken mit Skelett** an. **Grafiken** fügt eine Zeichnung als Gruppe bearbeitbarer Formen ein. Menschen und Tiere besitzen ein fertiges Skelett. Über **Bewegung** im Skelettbereich lassen Sie sie ab dem Abspielkopf gehen, laufen oder sich setzen. Unter **Farbfelder** ändern Sie eine Farbe überall, wo sie in der Zeichnung vorkommt."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Schleife oder einmalige Wiedergabe",
+      "text": "Die Einstellung **Wiederholen** legt fest, ob die Animation der gespeicherten Datei endlos wiederholt wird oder einmal läuft und beim letzten Bild stoppt."
+    },
+    {
+      "glyph": "file-json",
+      "title": "Lottie importieren und exportieren",
+      "text": "Exportieren Sie Lottie-JSON oder eine `.lottie`-Datei (dotLottie) für Apps und Websites. Datei › Lottie importieren… wandelt eine Lottie-Animation in bearbeitbare Formen und Keyframes um: Ebenen und Unterkompositionen, Masken, Spurmasken, Pfade trimmen, Verstärker, abgerundete Ecken, Pfade zusammenführen, Verläufe und Text. Der Importhinweis listet auf, was nicht übernommen werden konnte. Dort spielt **Vorschau der Originalanimation** die Datei zum Vergleich so ab, wie ein Lottie-Player sie darstellt, einschließlich der Expressions."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Skripte bleiben deaktiviert",
+      "text": "Ein Skript auf der obersten Ebene einer SVG-Datei bleibt mit der Zeichnung erhalten, wird im Editor aber nie ausgeführt. Darauf weist der Editor beim Speichern und Exportieren hin. **Ansicht › Skriptvorschau ausführen** spielt die Zeichnung samt Skript in einem eigenen Fenster ab. Wie bei der Vorschau der Originalanimation stammt dieses Fenster von einer separaten GladOffice-Website. Es hat weder Zugriff auf die Editorseite noch auf das Netzwerk und lädt Bilder und Schriften nur aus der Datei selbst. Ereignishandler und Skripte an anderen Stellen in der Zeichnung werden beim Öffnen entfernt. Der Editor weist darauf hin."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Optimiertes SVG",
+      "text": "Unter Exportieren erstellt **Optimiertes SVG** mit SVGO eine kleinere Standard-SVG-Datei fürs Web: ohne Editormodell und mit kürzeren Zahlen und Pfadangaben. Animation, Titel und Beschreibung bleiben erhalten. Sie können die Genauigkeit, die Optimierung in mehreren Durchläufen, die lesbare Formatierung und alle Optimierungen unter **Erweitert** einstellen. Ihre Auswahl bleibt gespeichert. Wenn Sie die Datei erneut öffnen, erhalten Sie eine normale SVG-Datei ohne Zeitleiste und ohne Knochen für die Animation."
+    },
+    {
+      "glyph": "film",
+      "title": "Video und GIF",
+      "text": "Eine Animation wird als MP4- oder WebM-Video, animiertes GIF oder ZIP mit PNG-Einzelbildern exportiert. Jedes Bild wird aus derselben sichtbaren Zeitleiste gezeichnet."
+    },
+    {
+      "glyph": "type",
+      "title": "Text zum Weitergeben",
+      "text": "Ein SVG-Export kann die benötigten Schriften einbetten oder Text in Konturen umwandeln, damit er auch auf Geräten ohne diese Schriften gleich aussieht."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Bilder platzieren",
+      "text": "Datei › Bild platzieren…, ein hineingezogenes oder eingefügtes Bild ergänzt ein PNG-, JPEG-, WebP-, GIF- oder SVG-Bild. Es bleibt in der Zeichnung eingebettet, sodass die Datei eine einzige Datei bleibt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Speichern und exportieren",
+      "paragraphs": [
+        "Speichern schreibt eine gewöhnliche `.svg`. Ihre Animation ist CSS, sodass Browser, Webseiten oder ein `<img>` sie ohne Skript abspielen. Das eigene Modell des Editors mit Keyframes, Beschleunigungskurven, Ebenennamen und Knochen wird in den Metadaten der Datei mitgespeichert.",
+        "Ändert ein anderes Programm oder eine Zusammenführung in git die Zeichnung so, dass sie nicht mehr zum Editormodell passt, öffnet der SVG-Vektorgrafik-Editor das Modell. So bleibt die Animation erhalten. Der Editor weist Sie darauf hin. Wählen Sie in diesem Hinweis **Stattdessen Markup öffnen**, um den aktuellen Stand der Zeichnung einzulesen. Mit Rückgängig kehren Sie zum vorherigen Stand zurück.",
+        "Die Datei ist für die Versionsverwaltung aufgebaut: ein Element pro Zeile und im Modell ein Feld pro Zeile, jeweils in fester Reihenfolge. So ergibt dieselbe Zeichnung beim Speichern immer dieselbe Bytefolge. Änderungen an unterschiedlichen Formen lassen sich in git konfliktfrei zusammenführen."
+      ]
+    },
+    {
+      "h2": "Mit anderen Apps",
+      "paragraphs": [
+        "Eine SVG-Zeichnung lässt sich als Bild in ein [Design](apps/design)- oder [Video](apps/movie)-Dokument einfügen. Ihre Animation läuft dort. Klicken Sie mit der rechten Maustaste darauf und wählen Sie **Im SVG-Vektorgrafik-Editor bearbeiten**, um sie in einem eigenen Tab zu ändern.",
+        "In Design, Präsentation, Website & App und Video fügt die **Bibliothek für SVG-Vektorgrafiken** im Bereich „Elemente“ dieselben Grafiken ein. Jede besteht aus bearbeitbaren Formen, für jeden Teil eine Gruppe. Ihre Farben lassen sich gemeinsam in der Symbolleiste ändern."
+      ]
+    },
+    {
+      "h2": "Grenzen",
+      "list": [
+        {
+          "text": "Eine Zeichenfläche je Datei. Mehrere Zeichenflächen und der Export nur der Auswahl sind geplant."
+        },
+        {
+          "text": "Verläufe werden über ein Winkelfeld eingestellt. Verlaufsgriffe auf der Leinwand sind geplant."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Warum öffnet sich mein SVG stattdessen in Code & Text oder Bild?",
+      "a": "Eine `.svg` öffnet sich in der zuletzt für SVG-Dateien gewählten App, beim ersten Mal im SVG-Vektorgrafik-Editor. Datei › Öffnen mit wechselt zwischen dem SVG-Vektorgrafik-Editor, [Code & Text](apps/text) für den Quelltext und [Bild](apps/image) für Pixel."
+    },
+    {
+      "q": "Warum sind Video und GIF im Export ausgegraut?",
+      "a": "Sie benötigen Bewegung. Bei einer Zeichnung ohne Keyframes erscheint „Zum Exportieren als Video oder GIF eine Animation hinzufügen.“ Wechseln Sie zuerst zu Animation und ändern Sie etwas an einem anderen Zeitpunkt auf der Zeitleiste."
+    }
+  ],
+  "related": ["apps/design", "apps/movie", "apps/image"]
+}

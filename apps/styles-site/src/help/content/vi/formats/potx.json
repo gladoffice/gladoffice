@@ -1,0 +1,74 @@
+{
+  "title": "Tệp POTX: mở và dùng mẫu PowerPoint miễn phí | GladOffice",
+  "description": "POTX là mẫu PowerPoint có trang cái, bố cục, chủ đề. Mở miễn phí trong trình duyệt để tạo bản trình bày mới từ mẫu, lưu thành PPTX.",
+  "h1": "POTX",
+  "name": "Mẫu PowerPoint Open XML",
+  "lead": "POTX là mẫu PowerPoint. Mở mẫu tạo bản trình bày mới theo diện mạo của nó, mẫu gốc giữ nguyên.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.potx`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.template`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Microsoft, chuẩn hóa trong ECMA-376"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Gói ZIP gồm các phần XML, như PPTX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp POTX là gì",
+      "paragraphs": [
+        "POTX chứa trang chiếu cái, bố cục, chủ đề, thường có trang chiếu mẫu. Công ty dùng để mọi bản trình bày có cùng phông, màu, logo. Nội dung giống [PPTX](formats/pptx); chỉ loại nội dung của phần chính cho biết đó là mẫu."
+      ]
+    },
+    {
+      "h2": "GladOffice mở POTX thế nào",
+      "paragraphs": [
+        "Office mở mẫu thành tài liệu mới, GladOffice cũng vậy. [Ứng dụng Bản trình bày](apps/slides) đổi loại nội dung phần chính thành bản trình bày, mở kết quả như `.pptx` mới chưa đặt tiêu đề, với tên mới. Không bao giờ ghi vào tệp mẫu.",
+        "GladOffice không lưu `.potx`. Để giữ diện mạo dùng sau trong GladOffice, chọn Tệp › Lưu dưới dạng… mẫu, thêm vào Mẫu của tôi."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Tạo bản trình bày mới từ mẫu để bạn lưu PPTX."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Khi mở sẽ có", "GladOffice lưu được"],
+    "rows": [
+      {
+        "label": "POTX",
+        "cells": ["Bản trình bày mới theo kiểu mẫu", "Không, chỉ mở"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["Chính bản trình bày", "Có"]
+      },
+      {
+        "label": "Mẫu của tôi",
+        "cells": ["Mẫu bên trong ứng dụng", "Có, trong trình duyệt"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Tôi có thể sửa chính mẫu không?",
+      "a": "Không lưu được thành `.potx`: GladOffice mở mẫu nhưng không ghi định dạng này. Bạn có thể thay đổi trang chiếu cái của bản trình bày mới bằng nút Trang chiếu cái trên thanh trạng thái, rồi lưu thành PPTX."
+    },
+    {
+      "q": "Có giữ trang cái và bố cục không?",
+      "a": "Có. Bản trình bày lưu trên gói riêng của mẫu, nên trang cái, bố cục, chủ đề chưa đổi giữ XML."
+    }
+  ],
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
+}

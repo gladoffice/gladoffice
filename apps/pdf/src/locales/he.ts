@@ -177,6 +177,8 @@ export default {
   'panels.properties': 'מאפיינים',
   'panels.empty': 'אין כאן דבר עדיין',
   'panels.bookmarkDefault': 'עמוד {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'הוספת סימנייה לעמוד הנוכחי',
   'panels.bookmarkRename': 'שינוי שם',
   'panels.bookmarkExpand': 'הרחבת הסימנייה “{name}”',
@@ -950,4 +952,13 @@ export default {
   'aiSteps.ocr': 'הטקסט זוהה',
   'aiSteps.render': 'רינדור {pages}',
   'aiSteps.renderAll': 'רינדור העמודים',
+  'aiSteps.annotationUpdate': 'הערה נערכה',
+  'aiSteps.linkAdd': 'נוסף קישור',
+  'aiSteps.objectsList': 'האובייקטים בדף נקראו',
+  'aiSteps.objectsDelete': 'האובייקטים בדף נמחקו',
+  'aiSteps.objectTransform': 'אובייקט הוזז או סובב',
+  'aiSteps.objectsArrange': 'האובייקטים בדף סודרו',
+  'aiSteps.textStyle': 'עיצוב הטקסט שונה',
+  'aiSteps.redactArea': 'אזורים הושחרו',
+  'aiSteps.redactionsApply': 'סימוני ההשחרה הוחלו',
 } satisfies Record<keyof typeof en, string>;

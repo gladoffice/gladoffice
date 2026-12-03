@@ -315,6 +315,8 @@ export const en = {
   countInOff: 'No count-in',
   countInOne: 'Count in 1 bar',
   countInTwo: 'Count in 2 bars',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Piano keyboard',
@@ -626,13 +628,7 @@ export const en = {
 }
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */
-type PendingKey =
-  | 'issueUnknownPreset'
-  | 'issueUnusedParam'
-  | 'keepSounds'
-  | 'issueVoiceSampled'
-  | 'issueVoiceUnplayable'
-  | 'sampledFile'
+type PendingKey = 'keepSounds' | 'issueVoiceSampled' | 'issueVoiceUnplayable' | 'sampledFile'
 export type MusicStrings = Record<Exclude<MusicKey, PendingKey>, string> &
   Partial<Record<PendingKey, string>>
 export interface MusicMessage {

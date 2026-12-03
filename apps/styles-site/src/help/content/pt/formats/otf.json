@@ -1,0 +1,78 @@
+{
+  "title": "Arquivo OTF: o que é fonte OpenType e como ver | GladOffice",
+  "description": "OTF é o formato OpenType da Adobe e Microsoft, geralmente com contornos PostScript (CFF). Veja fontes OTF grátis no navegador e converta em WOFF2.",
+  "h1": "OTF",
+  "name": "Fonte OpenType",
+  "lead": "Um OTF é uma fonte OpenType, geralmente com contornos CFF no estilo PostScript. Instala em todos os sistemas operacionais comuns e atende a trabalhos de impressão e design.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.otf`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`font/otf`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Microsoft e Adobe"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Fonte sfnt cujos contornos geralmente ficam em uma tabela `CFF ` ou `CFF2` (curvas cúbicas)"
+    },
+    {
+      "label": "Padrão",
+      "value": "ISO/IEC 14496-22 (Open Font Format)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo OTF",
+      "paragraphs": [
+        "OpenType amplia TrueType. Mantém a estrutura de tabelas e acrescenta contornos PostScript e tabelas de tipografia avançada: ligaturas, versaletes, algarismos antigos, letras alternativas e suporte a escritas complexas.",
+        "A extensão `.otf` geralmente indica contornos CFF, feitos de curvas cúbicas como nas fontes PostScript. Um arquivo que começa com a tag `OTTO` tem contornos CFF; uma fonte OpenType com contornos TrueType costuma terminar em `.ttf`."
+      ]
+    },
+    {
+      "h2": "Onde OTF é usado",
+      "paragraphs": [
+        "Fundidoras tipográficas e programas de design costumam fornecer fontes OTF, e muitas famílias de código aberto incluem OTF e TTF. Navegadores carregam OTF, mas para sites é melhor escolher WOFF2 comprimido: veja [OTF para WOFF2](convert/otf-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Mostra nomes, licença, glifos e eixos variáveis da fonte e salva como WOFF2 ou novamente como OTF. Não converte contornos CFF em TrueType."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Curvas dos contornos", "Comprimido", "Uso"],
+    "rows": [
+      {
+        "label": "OTF (CFF)",
+        "cells": ["Cúbicas", "Não", "Instalação no computador, impressão e design"]
+      },
+      {
+        "label": "TTF",
+        "cells": ["Quadráticas", "Não", "Instalação no computador"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Ambas", "Sim, Brotli", "Sites"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Como vejo quais recursos OpenType uma fonte tem?",
+      "a": "O app Fonte não lista recursos OpenType como ligaturas ou versaletes. Mostra nomes, licença, número de glifos, sistemas de escrita, eixos variáveis e todos os caracteres mapeados."
+    },
+    {
+      "q": "OTF é melhor que TTF?",
+      "a": "Nenhum é melhor para todos os usos. Ambos contêm os mesmos tipos de dados de fonte; diferem no desenho dos contornos. Use o arquivo fornecido pelo criador da fonte e WOFF2 na web."
+    }
+  ],
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
+}

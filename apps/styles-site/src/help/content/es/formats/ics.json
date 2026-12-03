@@ -1,0 +1,93 @@
+{
+  "title": "Archivo ICS: qué es iCalendar y cómo abrirlo | GladOffice",
+  "description": "Un ICS contiene eventos según el estándar iCalendar. Ábrelo gratis en tu navegador como lista o vista mensual y exporta los eventos a CSV o Excel.",
+  "h1": "ICS",
+  "name": "iCalendar",
+  "lead": "Un ICS contiene datos de calendario en el estándar iCalendar: una invitación o todo un calendario de eventos. Los principales programas de calendario lo leen y escriben.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.ics`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`text/calendar`"
+    },
+    {
+      "label": "Creado por",
+      "value": "IETF"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Texto sin formato: bloques `BEGIN:` y `END:` con líneas `NAME:value`"
+    },
+    {
+      "label": "Estándar",
+      "value": "RFC 5545 (2009), que sustituyó a RFC 2445"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo ICS",
+      "paragraphs": [
+        "Los programas de calendario intercambian eventos como ICS. Una invitación por correo suele ser un adjunto `.ics`; Google Calendar, Apple Calendar y Outlook pueden exportar un calendario completo como un ICS.",
+        "El archivo es texto. Un bloque `VCALENDAR` contiene bloques `VEVENT`, uno por evento, y puede incluir definiciones `VTIMEZONE`, tareas y recordatorios."
+      ]
+    },
+    {
+      "h2": "Qué contiene un evento",
+      "list": [
+        {
+          "text": "`SUMMARY`, `DESCRIPTION` y `LOCATION`: título, notas y lugar."
+        },
+        {
+          "text": "`DTSTART` y `DTEND` o `DURATION`: inicio y fin, con zona horaria `TZID`, en UTC o como fecha para eventos de día completo."
+        },
+        {
+          "text": "`RRULE`: cómo se repite, por ejemplo `FREQ=WEEKLY;BYDAY=MO`, con `EXDATE` para fechas omitidas y `RECURRENCE-ID` para una trasladada."
+        },
+        {
+          "text": "Bloques `ORGANIZER`, `ATTENDEE` y `VALARM` para invitaciones y recordatorios."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "calendar",
+      "text": "Muestra eventos en lista por fecha y vista mensual con repeticiones expandidas; los guarda como CSV o XLSX, con una fila por evento."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Contiene", "Estándar"],
+    "rows": [
+      {
+        "label": "ICS",
+        "cells": ["Eventos, tareas, zonas horarias", "RFC 5545"]
+      },
+      {
+        "label": "VCF",
+        "cells": ["Contactos", "RFC 6350 (vCard 4.0)"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Cualquier tabla, sin campos fijos", "RFC 4180 (informativo)"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "¿Por qué un evento aparece a otra hora que en la invitación?",
+      "a": "Calendario y contactos muestra las horas en tu zona horaria. Un evento fijado a las 15:00 en Londres aparece a las 16:00 en París."
+    },
+    {
+      "q": "¿La aplicación muestra tareas y recordatorios?",
+      "a": "No. Solo muestra eventos. Omite tareas, entradas de diario y alarmas del archivo."
+    },
+    {
+      "q": "¿Qué reglas de repetición admite?",
+      "a": "Reglas diarias, semanales, mensuales y anuales con intervalo, número o fecha final, días de la semana, días del mes y meses elegidos. Las reglas horarias o por minutos solo muestran la primera aparición."
+    }
+  ],
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
+}

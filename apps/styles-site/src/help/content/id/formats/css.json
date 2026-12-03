@@ -1,0 +1,76 @@
+{
+  "title": "Berkas CSS: pengertian stylesheet dan cara edit | GladOffice",
+  "description": "Berkas .css adalah stylesheet yang mengatur warna, font, dan tata letak halaman web. Buka dan edit dengan pewarnaan sintaks di browser, gratis tanpa unggah.",
+  "h1": "CSS",
+  "name": "Cascading Style Sheets",
+  "lead": "CSS menjelaskan tampilan halaman web: warna, font, jarak, dan tata letak. `.css` memuat aturan yang dipakai satu atau banyak halaman HTML.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.css`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`text/css`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Håkon Wium Lie dan Bert Bos; standar W3C"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Aturan dalam teks biasa"
+    },
+    {
+      "label": "Standar",
+      "value": "Modul CSS dari W3C CSS Working Group"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas CSS",
+      "paragraphs": [
+        "Stylesheet adalah daftar aturan. Setiap aturan memiliki pemilih elemen, seperti `h1` atau `.button`, dan deklarasi dalam kurung kurawal, seperti `color: navy;`. Jika beberapa aturan berlaku untuk satu elemen, sistem kaskade menentukan aturan yang diutamakan.",
+        "Situs menyimpan tampilannya dalam `.css` agar semua halaman memakai gaya yang sama. Tema blog dan pembuat situs, gaya buku elektronik, serta gaya pengguna browser juga berupa CSS."
+      ]
+    },
+    {
+      "h2": "Cara Kode & Teks menangani CSS",
+      "list": [
+        {
+          "text": "Mewarnai pemilih, properti, nilai, dan komentar, serta menutup kurung dan tanda kutip saat Anda mengetik."
+        },
+        {
+          "text": "Cari dan Ganti dengan ekspresi reguler, Buka baris, serta posisi baris dan kolom kursor di bilah status."
+        },
+        {
+          "text": "`.css` tidak memiliki pratinjau sendiri. CSS di dalam HTML ditampilkan dalam pratinjau halaman tersebut, tanpa font atau gambar dari situs lain."
+        },
+        {
+          "text": "Membaca UTF-8 dan UTF-16 serta pengodean lama, dan mempertahankan akhir baris LF atau CRLF sesuai berkas."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpan dengan pewarnaan CSS, cari dan ganti, serta nomor baris."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya melihat hasil gayanya?",
+      "a": "Taruh CSS dalam elemen `<style>` pada HTML, atau buka halaman HTML yang memakainya: Kode & Teks menampilkan HTML dengan gaya inline dalam pratinjau. `.css` terpisah yang dirujuk `<link>` tidak dimuat."
+    },
+    {
+      "q": "Mengapa font dan gambar latar CSS saya hilang di pratinjau?",
+      "a": "Pratinjau tidak memuat apa pun dari berkas atau situs lain, sehingga nilai `url()` dan aturan `@import` yang merujuk berkas lain dihapus. Nilai yang disimpan inline sebagai alamat `data:` tetap berfungsi."
+    },
+    {
+      "q": "Apakah Kode & Teks memeriksa kesalahan CSS saya?",
+      "a": "Tidak. Aplikasi mewarnai sintaks dan mencocokkan kurung, tetapi tidak memiliki linter atau pemformat."
+    }
+  ],
+  "related": ["formats/html", "formats/js", "formats/ts"]
+}

@@ -936,8 +936,7 @@ export function readMusicFileText(input: string): { doc: MusicDoc; minor: number
     throw new MusicFileError('not a .gladmusic file ("format" must be "gladmusic")', 'format')
   const newer = readVersion(
     raw,
-    { schema: FILE_SCHEMA, minor: FILE_MINOR },
-    'song',
+    { format: 'gladmusic', schema: FILE_SCHEMA, minor: FILE_MINOR },
     (_code, message) => {
       throw new MusicFileError(message, '')
     },

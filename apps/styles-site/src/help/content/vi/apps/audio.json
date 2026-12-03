@@ -1,0 +1,133 @@
+{
+  "title": "Chỉnh sửa âm thanh miễn phí, dùng ngoại tuyến | GladOffice",
+  "description": "Cắt, xén, thu, làm sạch và trộn âm thanh trong trình duyệt. Thêm nhãn và lời đọc từ văn bản. Mở MP3, WAV, M4A, FLAC, OGG; lưu thành MP3, WAV, FLAC hoặc M4A.",
+  "h1": "Chỉnh sửa, ghi và chuyển đổi âm thanh trong trình duyệt",
+  "lead": "Cắt và tỉa bản ghi, khử nhiễu, cân bằng độ lớn, trộn các rãnh và lưu thành MP3, WAV, FLAC, M4A hoặc Ogg Opus.",
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
+  "glance": [
+    {
+      "label": "Mở âm thanh video",
+      "text": "Âm thanh của tệp `mp4`, `webm`, `mov` hoặc `m4v`, qua Tệp › Mở bằng › Âm thanh"
+    },
+    {
+      "label": "Tài liệu mới",
+      "text": "Âm thanh stereo trống ở 48 kHz, lưu thành WAV"
+    },
+    {
+      "label": "Tải khi sử dụng",
+      "text": "Bộ mã hóa MP3, FLAC, M4A và Ogg chỉ được tải khi bạn lưu ở định dạng đó"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scissors",
+      "title": "Cắt, sao chép, dán, xén và nối",
+      "text": "Kéo trên rãnh để chọn một đoạn. Bạn có thể cắt, sao chép, dán, xóa, xén (chỉ giữ vùng chọn), tách tại con trỏ hoặc tắt tiếng vùng chọn. Nối sẽ thêm tệp âm thanh vào cuối rãnh và lấy mẫu lại theo tần số của tài liệu nếu hai tần số khác nhau."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Dạng sóng có thu phóng",
+      "text": "Mỗi rãnh hiển thị dạng sóng dưới thước thời gian. Bên cạnh nút điều khiển phát có thời lượng của rãnh, điểm đầu, điểm cuối và thời lượng của vùng chọn. Phóng to, thu nhỏ, chọn **Thu phóng vừa khung** hoặc giữ Ctrl và cuộn con lăn. Sau đó, bạn có thể phát, tạm dừng hoặc phát lặp vùng chọn."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Menu Hiệu ứng",
+      "text": "Áp dụng cho vùng chọn hoặc cả rãnh: Khuếch đại, Chuẩn hóa, Tăng dần, Giảm dần, Chuyển âm chéo, Bộ cân bằng năm dải, Nén động, Giới hạn, Âm vang, Tiếng vọng, Lọc thông cao và thông thấp, Khử tiếng lách tách, Chuyển từ stereo sang mono, Đổi kênh trái và phải, Cân bằng kênh, Đổi tốc độ, Đường bao âm lượng và Phát ngược. Mỗi hiệu ứng có nút Nghe thử và có thể hoàn tác trong một bước."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Chèn giọng nói từ văn bản",
+      "text": "**Chỉnh sửa › Chèn giọng nói…** dùng mô hình giọng nói tích hợp Kokoro để chuyển văn bản đã nhập thành một đoạn giọng nói tại con trỏ. Chọn một trong 12 giọng (8 tiếng Trung và 4 tiếng Anh, trong đó có một giọng Anh-Anh) và tốc độ từ 0,5× đến 2×. Bấm **Nghe thử** để nghe câu đầu, rồi bấm **Chèn**. Các từ tiếng Anh trong văn bản tiếng Trung được đọc theo cách phát âm tiếng Anh."
+    },
+    {
+      "glyph": "volume-2",
+      "title": "Cân bằng độ lớn",
+      "text": "Đưa bản ghi về độ lớn mục tiêu theo LUFS, từ -36 đến -6, đo theo ITU-R BS.1770 với cơ chế loại trừ theo ngưỡng. Mục tiêu mặc định là -16 LUFS."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Giảm tiếng ồn",
+      "text": "Chọn đoạn chỉ có tiếng ồn nền, lấy mẫu nhiễu từ đó, rồi giảm nhiễu ấy trên toàn bản ghi từ 6 đến 48 dB."
+    },
+    {
+      "glyph": "timer",
+      "title": "Nhịp độ, cao độ và khoảng lặng",
+      "text": "Nhịp độ thay đổi tốc độ từ 50% đến 200% mà không đổi cao độ. Cao độ có thể tăng hoặc giảm tối đa 12 bán cung. Xóa đoạn im lặng cắt các đoạn yên lặng dài hơn thời lượng bạn đặt."
+    },
+    {
+      "glyph": "mic",
+      "title": "Ghi từ micrô",
+      "text": "Ghi âm đặt rãnh mới tại con trỏ và hiển thị đồng hồ mức âm trong khi ghi. Trình duyệt chỉ xin quyền micrô khi bạn nhấn Ghi âm."
+    },
+    {
+      "glyph": "layers",
+      "title": "Rãnh và tự động hạ âm lượng",
+      "text": "Thêm rãnh, nhập âm thanh vào rãnh, đặt âm lượng, tắt tiếng và phát riêng từng rãnh. Tự động hạ âm lượng giảm các rãnh khác khi rãnh giọng nói phát, với mức giảm, thời gian bắt đầu và thời gian phục hồi."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Nhãn",
+      "text": "**Chỉnh sửa › Thêm nhãn** (Ctrl+B) đánh dấu vị trí con trỏ hoặc đặt tên cho phạm vi đã chọn trên dải dưới thước. Kéo để di chuyển nhãn; nhấn Enter hoặc F2 để đổi tên. **Xuất các phạm vi có nhãn** lưu từng phạm vi thành một tệp WAV riêng trong cùng một ZIP."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Hiệu ứng âm thanh tích hợp",
+      "text": "Nút **Hiệu ứng âm thanh** liệt kê 101 âm thanh tích hợp cùng thời lượng. Phát để nghe hoặc chọn để chèn một đoạn tại con trỏ; có thể hoàn tác trong một bước. **Thư viện hiệu ứng âm thanh…** mở toàn bộ thư viện, có tám danh mục và chức năng tìm kiếm."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Chuyển đổi giữa các định dạng",
+      "text": "Mở tệp rồi chọn Tệp › Lưu dưới dạng để ghi tệp thành WAV, FLAC, MP3, M4A hoặc Ogg Opus. Lưu dưới dạng tạo bản sao; tệp đang mở trong thẻ vẫn giữ nguyên định dạng, nên lần bấm Lưu tiếp theo không ghi đè bản chuyển đổi lên tệp gốc không mất dữ liệu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lưu và xuất",
+      "list": [
+        {
+          "text": "**WAV**: PCM không nén, 16 hoặc 24 bit, giữ mọi kênh và tần số lấy mẫu của tài liệu. Đây là định dạng duy nhất giữ các nhãn dưới dạng điểm đánh dấu mà trình chỉnh sửa âm thanh khác có thể đọc."
+        },
+        {
+          "text": "**FLAC**: không mất dữ liệu, 16 hoặc 24 bit. Lưu giữ nguyên độ sâu bit của tệp đã mở. Lưu dưới dạng đưa độ sâu đó lên đầu danh sách."
+        },
+        {
+          "text": "**MP3**: stereo ở 32, 44,1 hoặc 48 kHz. Lưu dưới dạng cho chọn tốc độ bit từ 96 đến 320 kbit/s, mặc định là 192."
+        },
+        {
+          "text": "**M4A**: AAC-LC ở 192 kbit/s, mono hoặc stereo, ở 44.1 hoặc 48 kHz."
+        },
+        {
+          "text": "MP3 và M4A có tần số lấy mẫu khác đều được lấy mẫu lại về 48 kHz."
+        },
+        {
+          "text": "**Ogg Opus**: stereo ở 48 kHz. Lưu dưới dạng cho chọn tốc độ bit từ 64 đến 256 kbit/s, mặc định là 160."
+        },
+        {
+          "text": "Không định dạng nào được thêm tiêu đề, nghệ sĩ, album hay ảnh bìa: ứng dụng chỉ ghi âm thanh. Tệp bạn mở rồi lưu mà không thay đổi được ghi lại nguyên trạng, cùng các thẻ của nó."
+        },
+        {
+          "text": "Tệp được lưu chứa bản phối mà bạn nghe được: các rãnh tắt tiếng bị bỏ qua, hoặc nếu bạn bật nghe riêng cho một số rãnh thì chỉ giữ các rãnh đó. Ứng dụng cho biết số rãnh bị bỏ qua."
+        }
+      ]
+    },
+    {
+      "h2": "Hỗ trợ trình duyệt",
+      "paragraphs": [
+        "Ứng dụng Âm thanh mở tệp bằng bộ giải mã của trình duyệt, trừ WAV do ứng dụng tự đọc. Tệp trình duyệt không giải mã được sẽ hiện thông báo \"Trình duyệt này không thể giải mã\" kèm tên tệp.",
+        "M4A và Ogg Opus được ghi bằng bộ mã hóa âm thanh WebCodecs của trình duyệt. Định dạng không ghi được, chẳng hạn M4A trên Firefox hoặc Chrome cho Linux, không xuất hiện trong mục Lưu dưới dạng. WAV, FLAC và MP3 vẫn có sẵn.",
+        "Chèn giọng nói chạy trên WebAssembly nên hoạt động trong mọi trình duyệt hiện hành. Lần đầu sử dụng, tính năng tải mô hình giọng nói (42 MB), dữ liệu phát âm tiếng Trung và tiếng Anh, cùng một giọng từ trang của GladOffice. Hộp thoại báo dung lượng trước khi tải. Mỗi giọng khác, khoảng 0,5 MB, chỉ tải khi bạn chọn lần đầu. Sau đó, các tệp được lưu trong trình duyệt để dùng ngoại tuyến."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Điều gì xảy ra khi tôi lưu tệp mà ứng dụng không thể ghi lại?",
+      "a": "Tệp AAC hoặc tệp có định dạng mà trình duyệt không mã hóa được sẽ thành tệp WAV cùng tên ở trạng thái chưa lưu, không thay đổi bản gốc. Với Ogg Vorbis hoặc M4A chứa ALAC, FLAC hay Opus, hộp thoại Lưu dưới dạng chọn sẵn Ogg Opus hoặc M4A tương ứng và thông báo điểm thay đổi."
+    },
+    {
+      "q": "Chèn giọng nói có cần khóa của nhà cung cấp AI không?",
+      "a": "Không. Mô hình giọng nói có sẵn trong GladOffice và chạy trên thiết bị của bạn. Chèn giọng nói không gửi văn bản đi đâu. Tính năng này tách biệt với trợ lý AI, vốn cần khóa của nhà cung cấp do bạn chọn và chỉ xuất hiện sau khi được cấu hình."
+    }
+  ],
+  "related": ["apps/music", "apps/video", "apps/movie"]
+}

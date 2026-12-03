@@ -1,0 +1,92 @@
+{
+  "title": "Plik VCF: co to vCard, otwieranie i konwersja | GladOffice",
+  "description": "Plik VCF zawiera kontakty w formacie vCard. Otwórz go za darmo w przeglądarce, zobacz nazwiska, telefony, e-maile i zdjęcia, eksportuj do CSV lub Excel.",
+  "h1": "VCF",
+  "name": "vCard",
+  "lead": "Plik VCF zawiera wizytówki w formacie vCard: imiona i nazwiska, numery telefonów, adresy e-mail, adresy pocztowe, czasem zdjęcie. Telefony i książki adresowe używają go do udostępniania i tworzenia kopii kontaktów.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.vcf`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`text/vcard` (starsze pliki także `text/x-vcard`)"
+    },
+    {
+      "label": "Twórca",
+      "value": "Konsorcjum versit, później IETF"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Zwykły tekst: bloki `BEGIN:VCARD` i `END:VCARD` z wierszami `NAME:value`"
+    },
+    {
+      "label": "Wersje",
+      "value": "2.1, 3.0 (RFC 2426) i 4.0 (RFC 6350)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik VCF",
+      "paragraphs": [
+        "Gdy udostępniasz kontakt z telefonu lub eksportujesz książkę adresową z Google Contacts, Apple Contacts albo Outlook, zwykle otrzymujesz plik VCF. Jeden plik może zawierać jedną wizytówkę lub tysiące, jedną po drugiej.",
+        "Starsze telefony często zapisują vCard 2.1 z tekstem quoted-printable w podanym zestawie znaków. Nowsze programy zapisują 3.0 lub 4.0 w UTF-8."
+      ]
+    },
+    {
+      "h2": "Co zawiera wizytówka",
+      "list": [
+        {
+          "text": "`FN` i `N`: pełne imię i nazwisko oraz ich części."
+        },
+        {
+          "text": "`TEL`, `EMAIL` i `ADR`, każde z typami takimi jak domowy, służbowy czy komórkowy."
+        },
+        {
+          "text": "`ORG`, `TITLE`, `BDAY`, `NOTE` i `URL`."
+        },
+        {
+          "text": "`PHOTO`: obraz zapisany w wizytówce jako base64 lub odnośnik do obrazu w innym miejscu."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "calendar",
+      "text": "Pokazuje kontakty na liście z panelem szczegółów i zapisanymi zdjęciami oraz zapisuje je jako CSV lub XLSX, jeden wiersz na kontakt."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pola", "Otwiera się w"],
+    "rows": [
+      {
+        "label": "VCF",
+        "cells": ["Stałe pola kontaktu z typami", "Telefony, programy pocztowe i kontakty"]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Kolumny zależne od programu eksportującego",
+          "Arkusze kalkulacyjne, importery kontaktów"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Dowolne kolumny", "Programy arkuszy kalkulacyjnych"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Czy zdjęcia kontaktów są wyświetlane?",
+      "a": "Tak, jeśli zdjęcie jest zapisane wewnątrz wizytówki. Zdjęcie, do którego wizytówka jedynie odsyła w innej witrynie, nie jest pobierane. Zdjęcia nie są zapisywane w CSV ani XLSX."
+    },
+    {
+      "q": "Dlaczego znaki diakrytyczne w starym pliku VCF są niepoprawne?",
+      "a": "Aplikacja Kalendarz i kontakty dekoduje tekst quoted-printable vCard 2.1 w zestawie znaków wskazanym w wizytówce, więc znaki diakrytyczne zwykle są poprawne. Bez wskazanego zestawu odczytuje UTF-8."
+    }
+  ],
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
+}

@@ -1,0 +1,82 @@
+{
+  "title": "Yang dihantar dan disimpan oleh GladOffice pada peranti anda | GladOffice",
+  "description": "Lihat permintaan yang dihantar oleh GladOffice dan bila ia dihantar, apa yang disimpan dalam pelayar atau aplikasi desktop, dan butang untuk membuang setiap bahagian.",
+  "h1": "Yang dihantar dan disimpan oleh GladOffice",
+  "lead": "Lihat permintaan yang dihantar oleh GladOffice dan bila ia dihantar, apa yang disimpan pada peranti anda, serta cara membuang setiap bahagian. Dasar itu sendiri ada di [halaman privasi](/privacy).",
+  "glyph": "shield-check",
+  "sections": [
+    {
+      "h2": "Permintaan yang dihantar oleh GladOffice",
+      "list": [
+        {
+          "text": "Fail milik perkhidmatan ini: aplikasi dari gladoffice.com, serta fon, templat, gambar pustaka dan muzik dari laman milik GladOffice di bawah domain gladoffice.com. Setiap fail dimuatkan apabila pertama kali digunakan."
+        },
+        {
+          "text": "Penukar dokumen, data pengecaman teks, model penyingkiran latar belakang dan objek, serta suara sintetik dimuatkan dari laman milik GladOffice kali pertama anda menggunakannya, kecuali jika aplikasi web penuh atau aplikasi desktop sudah mengandungi fail tersebut."
+        },
+        {
+          "text": "Permintaan hanya dihantar kepada penyedia AI anda seperti yang diterangkan dalam [Menyediakan AI](guides/ai)."
+        },
+        {
+          "text": "Kandungan yang anda benamkan sendiri dalam Reka Bentuk, Laman Web dan Aplikasi, atau Persembahan, seperti video atau peta, hanya dimuatkan dari laman asal selepas anda menekan **Pratonton**. Laman web yang anda eksport memuatkan kandungan itu seperti biasa."
+        },
+        {
+          "text": "Gambar dari laman lain yang dipautkan oleh dokumen tidak dimuatkan. Ruang letak atau pautan dipaparkan sebagai ganti."
+        },
+        {
+          "text": "Apabila anda menandatangani PDF dengan cap masa, aplikasi hanya menghantar cap jari digital tandatangan itu kepada pelayan cap masa yang anda nyatakan."
+        },
+        {
+          "text": "Aplikasi desktop menyemak sama ada terdapat versi baharu di GitHub kira-kira sekali sehari dan hanya menghantar nombor versinya. Anda boleh mematikan semakan ini dalam **Kemas kini dan storan**."
+        },
+        {
+          "text": "Apabila berlaku ralat, **Lapor di GitHub** membuka halaman laporan yang sudah diisi dalam tab baharu dan menyalin teks yang sama. Laporan itu mengandungi versi aplikasi, jenis pelayar, bahasa dan ralat, tetapi tidak pernah mengandungi kandungan dokumen, nama fail atau kunci. Tiada maklumat dihantar sehingga anda menyerahkan laporan di halaman itu."
+        },
+        {
+          "text": "Apabila anda menggunakan ejen setempat atau arahan yang disalin, ejen atau alat AI anda berhubung dengan penyedianya sendiri mengikut terma penyedia tersebut. GladOffice tidak melihat data yang dihantar antara alat itu dengan penyedianya."
+        }
+      ]
+    },
+    {
+      "h2": "Yang disimpan pada peranti anda",
+      "paragraphs": [
+        "Dalam pelayar, semua ini berada dalam storan laman di dalam profil pelayar anda. Tiada apa-apa disegerakkan ke peranti lain. Aplikasi desktop menyimpannya dalam folder datanya sendiri. Jika anda memilih untuk menyimpan kunci AI, aplikasi menyimpan kunci itu dalam stor kelayakan sistem."
+      ],
+      "list": [
+        {
+          "text": "Salinan setiap fail yang anda buka, supaya anda boleh membukanya semula daripada **Fail terkini** di Laman Utama."
+        },
+        {
+          "text": "Salinan pemulihan bagi perubahan yang belum disimpan, sehingga anda menyimpan atau membuang perubahan tersebut, dan versi tersimpan yang dikekalkan oleh **Sejarah versi**."
+        },
+        {
+          "text": "Tetapan anda, susun atur Laman Utama, tema, bahasa dan keutamaan untuk setiap aplikasi, serta kunci AI hanya jika anda memilih untuk menyimpannya."
+        },
+        {
+          "text": "Fail aplikasi, fon, templat, gambar dan model yang dimuat turun supaya boleh digunakan tanpa sambungan internet."
+        }
+      ]
+    },
+    {
+      "h2": "Cara membuang data",
+      "list": [
+        {
+          "text": "Di Laman Utama, butang buang di sebelah fail terkini mengeluarkan fail itu daripada sejarah. **Kosongkan sejarah** mengosongkan senarai kecuali fail bertanda bintang dan fail yang dipaparkan dalam tab terbuka. Fail asal tidak diubah."
+        },
+        {
+          "text": "**Muat turun dan storan** menunjukkan jumlah ruang yang digunakan oleh GladOffice, dipecahkan kepada aplikasi, templat dan fon, serta fail alat. **Kosongkan muat turun luar talian** membuang fail yang dimuat turun untuk digunakan tanpa sambungan internet. Fail itu akan dimuat turun semula apabila anda menggunakannya lagi. Dokumen, tetapan dan kunci AI anda kekal disimpan."
+        },
+        {
+          "text": "Selepas anda mengesahkan, **Kosongkan semua data…** turut membuang tetapan, senarai Fail terkini, kunci AI dan salinan pemulihan dokumen yang belum disimpan. Jika tab yang terbuka mengandungi perubahan yang belum disimpan, aplikasi tidak akan mengosongkan data sehingga anda menyimpan perubahan atau menutup tab itu. Fail yang disimpan pada komputer anda tidak terjejas."
+        },
+        {
+          "text": "Dalam aplikasi desktop, butang yang sama ada dalam **Kemas kini dan storan**. Di situ, **Kosongkan semua data…** juga mematikan ejen setempat dan memadamkan kunci AI daripada stor kelayakan sistem."
+        },
+        {
+          "text": "Tetingkap persendirian tidak menyimpan apa-apa selepas ditutup."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/ai", "guides/getting-started", "guides/troubleshooting"]
+}

@@ -1,0 +1,101 @@
+{
+  "title": "Archivo FLAC: qué es y cómo abrirlo o convertirlo | GladOffice",
+  "description": "FLAC comprime audio sin perder nada. Descubre qué contiene un FLAC, edítalo gratis en tu navegador y conviértelo a MP3, WAV o M4A.",
+  "h1": "FLAC",
+  "name": "Códec de audio libre sin pérdidas",
+  "lead": "FLAC reduce los archivos de audio sin cambiar una sola muestra. Al descodificarlo recuperas exactamente el sonido original.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.flac`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`audio/flac`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Josh Coalson; ahora lo mantiene Xiph.Org Foundation"
+    },
+    {
+      "label": "Estándar",
+      "value": "RFC 9639 (IETF)"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Audio comprimido sin pérdidas, hasta 8 canales"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo FLAC",
+      "paragraphs": [
+        "FLAC predice cada muestra a partir de las anteriores y guarda solo la pequeña diferencia. La música suele reducirse a la mitad de un WAV; la cantidad exacta depende del sonido.",
+        "Al no perder nada, FLAC sirve para conservar colecciones musicales, copias de CD y másteres de estudio. Está libre de patentes y funciona en la mayoría de los reproductores y navegadores actuales."
+      ]
+    },
+    {
+      "h2": "Qué contiene",
+      "list": [
+        {
+          "text": "Los cuatro bytes `fLaC`, seguidos de bloques de metadatos. `STREAMINFO` va primero e indica frecuencia de muestreo, canales, profundidad de bits, duración y suma MD5 del sonido."
+        },
+        {
+          "text": "A menudo, un bloque `VORBIS_COMMENT` con título, artista y álbum y un bloque `PICTURE` con la portada."
+        },
+        {
+          "text": "Tramas de audio, cada una con su suma de comprobación para detectar daños."
+        }
+      ]
+    },
+    {
+      "h2": "Qué escribe GladOffice como FLAC",
+      "paragraphs": [
+        "Audio tiene un codificador FLAC propio, con predictores fijos y LPC y codificación Rice. Conserva todos los canales, hasta ocho, y la frecuencia de muestreo; escribe 16 o 24 bits. Al descodificar recuperas todas las muestras.",
+        "Guardar conserva la profundidad de bits del archivo abierto, 16 o 24 bits, que se lee en su cabecera. Guardar como ofrece **Audio FLAC, 16 bits** y **Audio FLAC, 24 bits**, con la profundidad original en primer lugar. El único bloque de metadatos es `STREAMINFO`, que contiene la suma MD5. No se guardan etiquetas ni carátula."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Abre FLAC si tu navegador lo descodifica y guarda FLAC con su codificador sin pérdidas, o WAV, MP3, M4A u Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Compresión", "Etiquetas", "Ideal para"],
+    "rows": [
+      {
+        "label": "FLAC",
+        "cells": [
+          "Sin pérdidas",
+          "Comentarios Vorbis y portada",
+          "Conservar una copia exacta con menor tamaño"
+        ]
+      },
+      {
+        "label": "WAV",
+        "cells": ["Ninguna", "Compatibilidad limitada", "Grabación y edición"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Con pérdidas", "ID3", "Reproducir en todas partes"]
+      },
+      {
+        "label": "Apple Lossless (M4A)",
+        "cells": ["Sin pérdidas", "Etiquetas MP4", "Música sin pérdidas en dispositivos Apple"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "¿Un FLAC de 24 bits conserva 24 bits en GladOffice?",
+      "a": "Sí. La aplicación Audio lee la profundidad de bits en la cabecera del FLAC porque el decodificador del navegador no la indica. Guardar vuelve a escribir 24 bits. Un FLAC de 16 bits sigue siendo de 16 bits a menos que selecciones **Audio FLAC, 24 bits** en Guardar como."
+    },
+    {
+      "q": "¿Se conservan etiquetas y portada?",
+      "a": "No después de editar. El FLAC que escribe Audio solo tiene el bloque `STREAMINFO`. Guardar sin cambios vuelve a escribir el archivo original."
+    }
+  ],
+  "related": ["formats/wav", "formats/mp3", "formats/ogg"]
+}

@@ -1,0 +1,111 @@
+{
+  "title": "Sửa văn bản và mã miễn phí, xem trước Markdown | GladOffice",
+  "description": "Sửa Markdown, HTML, JSON, YAML, Python và tệp văn bản khác trong trình duyệt. Xem trước trực tiếp, xuất Word, EPUB, mọi bảng mã. Không tải lên hay tài khoản.",
+  "h1": "Sửa văn bản, Markdown và mã trong trình duyệt",
+  "lead": "Mở mọi tệp văn bản, xem Markdown và HTML được kết xuất cạnh mã nguồn, xuất Markdown sang Word hoặc EPUB.",
+  "fan": ["html", "txt", "md", "json", "py"],
+  "glance": [
+    {
+      "label": "Tô màu",
+      "text": "28 ngôn ngữ, từ Markdown, HTML, JSON và Python đến C, Go, Rust, SQL và LaTeX; nhận dạng `Dockerfile` và `Makefile` theo tên"
+    },
+    {
+      "label": "Cũng mở",
+      "text": "Mọi tệp khác có byte là văn bản, bất kể tên"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "code",
+      "title": "Tô màu cú pháp",
+      "text": "Cú pháp được chọn theo tên tệp; bộ chọn trên thanh công cụ đổi cú pháp cho tệp có tên không rõ. Mỗi ngôn ngữ chỉ tải khi tệp ngôn ngữ đó mở."
+    },
+    {
+      "glyph": "eye",
+      "title": "Xem trước Markdown và HTML",
+      "text": "Tệp Markdown, HTML và SVG có bản xem trước đã dựng bên cạnh mã nguồn, cập nhật khi bạn nhập. Nút **Xem trước** tắt phần xem trước. SVG mặc định mở trong [ứng dụng SVG](apps/svg); dùng Tệp › Mở bằng › Mã và văn bản để xem mã nguồn ở đây."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Xem trước an toàn",
+      "text": "Mã lệnh trong HTML hoặc Markdown xem trước không chạy, không tải gì từ trang khác; ghi chú cho biết những gì bị bỏ. Xuất sang Word và in tuân theo cùng quy tắc."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Công thức và sơ đồ trong Markdown",
+      "text": "Công thức `$…$` và `$$…$$` được kết xuất bằng KaTeX. Khối ` ```mermaid ` hiển thị thành sơ đồ, khối ` ```wavedrom ` thành giản đồ thời gian; khối không phân tích được hiện lỗi."
+    },
+    {
+      "glyph": "table",
+      "title": "CSV và TSV dạng bảng",
+      "text": "Mở CSV hoặc TSV ở đây thay vì ứng dụng Bảng tính để sửa văn bản thô với bản xem trước dạng bảng: 2,000 hàng đầu, hàng đầu làm tiêu đề, trường có dấu nháy và CSV dùng dấu chấm phẩy."
+    },
+    {
+      "glyph": "file-down",
+      "title": "Markdown và HTML sang Word, Markdown sang EPUB",
+      "text": "Tệp › Xuất sang Word… chuyển Markdown hoặc HTML sang `.docx` với phương trình chỉnh sửa được và sơ đồ dưới dạng ảnh. Tệp › Xuất sang EPUB… tạo sách điện tử từ cùng tệp."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Chuyển đổi dữ liệu và phụ đề",
+      "text": "Tệp › Lưu dưới dạng… chuyển đổi qua lại JSON, YAML, TOML và XML (XML chỉ sang JSON hoặc YAML), ghi CSV từ JSON hay YAML, đọc CSV và TSV thành JSON, YAML hoặc XML, chuyển phụ đề SRT sang WebVTT và ngược lại. Tệp không phân tích được không được ghi; dòng trạng thái nêu lý do. Xem [CSV sang JSON](convert/csv-to-json) và [XML sang YAML](convert/xml-to-yaml)."
+    },
+    {
+      "glyph": "languages",
+      "title": "Bảng mã và kết thúc dòng",
+      "text": "Tệp GBK, Big5, Shift-JIS, EUC-KR hoặc Windows-1252 mở đọc được. Thanh trạng thái hiển thị bảng mã và LF hoặc CRLF, cả hai đều chọn được: mở lại bằng bảng mã khác, lưu theo một bảng mã hoặc đổi kết thúc dòng."
+    },
+    {
+      "glyph": "replace",
+      "title": "Tìm và thay thế",
+      "text": "Tìm và Thay thế hỗ trợ Phân biệt hoa/thường, Nguyên từ và Biểu thức chính quy, cùng lệnh Đến dòng. Ngắt dòng tự động và Kiểm tra chính tả là các nút bật/tắt trên thanh công cụ."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Dàn ý tệp Markdown",
+      "text": "Menu **Dàn ý** liệt kê tiêu đề của tệp Markdown và chuyển đến tiêu đề bạn chọn. Nếu dòng đầu của tệp mới là tiêu đề, tệp nhận tên đó và trở thành Markdown."
+    },
+    {
+      "glyph": "printer",
+      "title": "In và lưu thành PDF",
+      "text": "Tệp › In… in bản xem trước đã dựng cho Markdown, HTML và SVG; với tệp khác thì in chính nội dung văn bản. Trong hộp thoại in của trình duyệt, bạn có thể chọn lưu thành PDF."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Tệp không đổi giữ nguyên từng byte",
+      "text": "Tệp chưa chỉnh sửa được lưu lại chính xác như khi mở, cùng dấu thứ tự byte và kết thúc dòng."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI đọc và sửa tệp",
+      "text": "Sau khi thêm khóa của nhà cung cấp AI, trợ lý có thể đọc và sửa tệp đang mở. Tác nhân bạn kết nối qua MCP hoặc dòng lệnh cũng có thể làm vậy. Bạn có thể hoàn tác các thay đổi như chỉnh sửa thông thường."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kết hợp ứng dụng khác",
+      "paragraphs": [
+        "Markdown và HTML mở ở đây trước. Tệp › Mở bằng › Tài liệu mở cùng tệp trong [ứng dụng Tài liệu](apps/doc), nơi Markdown được sửa như tài liệu có định dạng và lưu lại thành Markdown. CSV và TSV mở trong [ứng dụng Bảng tính](apps/sheet) trước; Mở bằng › Mã và văn bản hiển thị văn bản của chúng. GladOffice ghi nhớ lựa chọn cho từng định dạng.",
+        "Văn bản thuần, JSON, mã và các định dạng văn bản khác chỉ mở ở đây."
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "Markdown dài hơn khoảng 16.8 triệu ký tự mở và sửa được nhưng không có bản xem trước."
+        },
+        {
+          "text": "Tệp không phải văn bản, như ảnh hoặc tệp Office, không bao giờ mở ở đây."
+        },
+        {
+          "text": "`.sh`, `.ini`, `.toml`, `.log`, `.srt` và `.vtt` mở thành văn bản thuần, không tô màu cú pháp."
+        },
+        {
+          "text": "Không có công cụ định dạng mã, kiểm tra mã tĩnh hoặc cách chạy mã."
+        }
+      ]
+    }
+  ],
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
+}

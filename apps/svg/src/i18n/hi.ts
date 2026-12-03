@@ -668,6 +668,15 @@ export default {
   'bones.ikDrivenTrack':
     'IK द्वारा हल किया गया: जब तक कंस्ट्रेंट मौजूद है, यह रोटेशन ट्रैक अनदेखा किया जाता है',
   'bones.showBones': 'बोन दिखाएँ',
+  'menu.view.onionSkin': 'Onion skin',
+  'menu.view.motionPaths': 'Motion paths',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Show or hide the onion skin (Animate mode)',
+  'onion.settings': 'Onion skin',
+  'onion.before': 'Before',
+  'onion.after': 'After',
+  'onion.every': 'Every',
+  'onion.frames': 'frames',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'मोशन',
   'bones.motionHint': 'मोशन: प्लेहेड से किरदार को ऐनिमेट करें',
@@ -710,6 +719,9 @@ export default {
   'agent.unchanged': 'ड्रॉइंग में कुछ नहीं बदला',
   'agent.read': 'ड्रॉइंग पढ़ी गई',
   'agent.readGuide': 'गाइड पढ़ी गई',
+  'agent.traced': 'इमेज ट्रेस की गई (आकृतियाँ: {count})',
+  'agent.foundAssets': '{count} SVG एसेट मिले',
+  'agent.insertedAsset': 'एक SVG एसेट सम्मिलित किया गया',
   'io.lottie.effectsIgnored':
     'Lottie में निर्यात करने की यह सुविधा धुंधलापन और ड्रॉप शैडो का समर्थन नहीं करती, इसलिए ये प्रभाव शामिल नहीं किए गए।',
   'props.effects': 'प्रभाव',

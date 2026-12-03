@@ -1,0 +1,88 @@
+{
+  "title": "Penampil DXF: simpan sebagai SVG, PNG, atau PDF | GladOffice",
+  "description": "Lihat gambar CAD DXF di browser: zoom, geser, sembunyikan lapisan, lalu simpan sebagai SVG, PNG, atau PDF vektor. Hanya baca, tanpa instalasi.",
+  "h1": "Lihat gambar DXF dan simpan sebagai SVG, PNG, atau PDF",
+  "lead": "Buka gambar `.dxf` dari program CAD, perbesar dan geser, aktifkan atau nonaktifkan lapisan, lalu simpan tampilan sebagai SVG, PNG, atau PDF satu halaman.",
+  "fan": ["png", "dxf", "svg", "pdf"],
+  "glance": [
+    {
+      "label": "Membaca",
+      "text": "DXF ASCII dan biner, dari R12 hingga 2018"
+    },
+    {
+      "label": "Dokumen baru",
+      "text": "Tidak ada. Aplikasi Gambar teknik CAD membuka berkas; tautannya meminta Anda memilih berkas"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "move",
+      "title": "Zoom dan geser",
+      "text": "Roda mouse dan gerakan mencubit memperbesar di sekitar penunjuk; seret untuk menggeser. **Pas** atau tombol `0` menampilkan kembali seluruh gambar."
+    },
+    {
+      "glyph": "layers",
+      "title": "Aktifkan atau nonaktifkan lapisan",
+      "text": "**Lapisan** mencantumkan setiap lapisan dengan kotak centang. Lapisan yang dibekukan atau dinonaktifkan dalam berkas awalnya tidak dicentang."
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Latar gelap atau terang",
+      "text": "Gambar dibuka dengan latar gelap seperti di program CAD, dan satu tombol mengubahnya menjadi putih. Warna 7 dan warna yang mendekati latar digambar dengan rona berlawanan agar tetap terlihat."
+    },
+    {
+      "glyph": "palette",
+      "title": "Warna asli gambar",
+      "text": "Warna berasal dari setiap entitas, lapisan, atau bloknya, dari indeks warna AutoCAD atau warna sejati."
+    },
+    {
+      "glyph": "drafting-compass",
+      "title": "Garis, kurva, teks, dan blok",
+      "text": "Garis, poligaris, busur, lingkaran, elips, spline, isian dan arsiran, teks, dimensi, garis penunjuk, serta blok bersarang ditampilkan."
+    },
+    {
+      "glyph": "languages",
+      "title": "Teks dalam halaman kode lama",
+      "text": "Teks yang disimpan dengan halaman kode lama yang tercantum dalam header berkas dibaca memakai halaman kode itu, bukan berubah menjadi karakter aneh."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Simpan sebagai SVG, PNG, atau PDF",
+      "text": "Simpan Sebagai menulis lapisan yang terlihat dengan latar pilihan Anda dan warna garis sebenarnya. PDF berupa satu halaman vektor berukuran A3. Sisi terpanjang PNG berukuran 4096 px."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "Hanya ruang model; tata letak ruang kertas tidak ditampilkan."
+        },
+        {
+          "text": "Solid 3D, mesh, gambar, viewport, dan objek proxy dilewati."
+        },
+        {
+          "text": "Semua garis digambar setipis rambut; ketebalan garis dan pola jenis garis tidak ditampilkan."
+        },
+        {
+          "text": "Tidak ada pengukuran, pemilihan, atau pengeditan."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya membuka berkas DWG?",
+      "a": "Tidak. DWG merupakan format tertutup, sehingga berkas `.dwg` tidak dibuka. Simpan gambar sebagai DXF di program CAD Anda terlebih dahulu."
+    },
+    {
+      "q": "Mengapa sebagian teks hilang dari PDF saya?",
+      "a": "PDF menulis teks dengan Helvetica yang hanya mendukung karakter Eropa Barat. Teks lainnya tidak dimasukkan ke PDF, dan pemberitahuan menjelaskannya. Simpan sebagai SVG atau PNG untuk mempertahankannya."
+    },
+    {
+      "q": "Mengapa gambar ditandai terlalu besar untuk ditampilkan?",
+      "a": "Berkas di atas 64 MB, atau yang memiliki lebih dari 2,000,000 entitas setelah bloknya diperluas, tidak digambar. Bersihkan blok tak terpakai di program CAD Anda, atau simpan hanya sebagian gambar."
+    }
+  ],
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
+}

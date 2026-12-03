@@ -1,0 +1,265 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Music: hum to score
+
+Part of [music.md](../music.md). Owner approved 2026-12-02 for Alpha, UI included. Built in
+two phases: phase 1 is the analysis (this page's algorithm, a module in `music-core` and a
+script that prints and writes what it hears); phase 2, after the owner has looked at the
+phase 1 results, is the Record melody control, the preview and the `transcribeAudio` op
+(owner decision, 2026-12-02: snapping to the key's scale is on by default, with a switch in
+the preview to write the notes as sung).
+
+The user hums or sings one melody line to the metronome; the app hears it on the device and
+writes it as notes. Nothing is uploaded and nothing is downloaded: the analysis is our own
+code (no model file, no dependency), in `@gladoffice/music-core/hum`, DOM-free so it runs in
+a Worker, in Node and in tests.
+
+## Analysis
+
+`transcribeHum(samples, sampleRate, options)` takes mono PCM and returns the notes it heard,
+in seconds and on the beat grid, the key and the bars to write.
+
+Options: `bpm` (quarter notes per minute), `timeSig`, `downbeat` (seconds into the audio
+of beat 1 of the first bar: the first click after the count-in; without it the grid follows
+the singer, step 5), `grid` (8: eighths, the default; 16: sixteenths), `key` (use this
+key instead of estimating one), `octave` (−2 to 2 octaves added after the analysis),
+`toKey` (transpose the melody from the key it was sung in to this key, by the nearer
+direction) and `inKey` (default on: notes move to the key's scale, step 6).
+
+1. **Resampling.** The audio is low-passed and decimated by a whole factor to 8 to 16 kHz;
+   the pitch range is 60 Hz to 1,200 Hz (a low male hum to a high soprano).
+2. **Pitch (pYIN-style).** Frames of 40 ms every 10 ms. For each frame the YIN cumulative
+   mean normalised difference is computed; every threshold from 0.01 to 1 (step 0.01),
+   weighted by a Beta(2, 18) prior, votes for the first dip below it (parabolic interpolation
+   gives the period), so a frame has several pitch candidates with probabilities, and what
+   is left is the probability that it is unvoiced. Frames quieter than 30 dB below the loudest
+   frame have no candidates.
+3. **Tracking.** A hidden Markov model over 20-cent pitch bins (each voiced and unvoiced)
+   picks the most likely path (Viterbi): pitch moves at most 240 cents per frame, voicing
+   switches with probability 0.01. This removes octave jumps and single-frame errors.
+4. **Notes.** Voiced frames become MIDI values (fractional), smoothed by a 5-frame median.
+   The singer's tuning offset (the duration-weighted circular mean of every frame's distance
+   to the nearest semitone) is removed first, so a singer 30 cents flat is not read as a
+   semitone lower. Within a voiced run a new note starts when the pitch, averaged over one
+   vibrato cycle (170 ms), stays more than 0.75 of a semitone from the current note's recent
+   median for 40 ms (hysteresis: a singer's ±1 semitone vibrato does not split a note; the
+   cut goes to the steepest change nearby), or at an energy dip of 4 dB with a fall before
+   and a rise after it within 150 ms (a repeated note sung on one pitch). A piece shorter
+   than 150 ms that touches a neighbour without a dip is a glide or scoop and joins the
+   neighbour nearer in pitch. A note's pitch is the median of its middle 60 %; a short note
+   (under 150 ms) an octave away from both neighbours is moved to their octave.
+5. **Quantisation.** With the metronome (`bpm` and `downbeat`), onsets and ends are placed on
+   its grid (`downbeat` + n × grid step): an onset to the nearest step, an end to the nearest
+   step after a quarter-step bias towards later (sung notes fade before their written end).
+   A note that starts before the downbeat by less than a step starts on it; earlier ones are
+   dropped. Without it (a recording made without the click, the command line's audio file),
+   the singer's quarter is estimated from the onsets (the inter-onset intervals that fit
+   whole eighths best, with a mild preference for about 100 BPM, so the beat is not halved
+   or doubled), each interval becomes a whole number of steps and the quarter follows the
+   singer (15 % of the way at each note, never more than 15 % from the estimate, so an
+   uneven singer does not walk the beat away); the first bar line goes where the most note
+   length falls on downbeats, the notes before it a pickup. Either way a note shorter than
+   half a grid step is dropped (it cannot be written at that grid), two notes on one step
+   keep the longer, and a note is cut at the next note's onset.
+6. **Key.** The duration-weighted pitch-class histogram (the sung pitches, tried at tunings
+   from −50 to +40 cents) is correlated with the Krumhansl–Kessler major and minor profiles;
+   the best of the 24 keys wins (spelled with the fewest accidentals: Db major, F# minor; a
+   close call between a major key and its relative minor goes to the major). `key` skips
+   this. With `inKey` (the default) each note then moves to the nearest note of the key's
+   scale (minor: natural minor and the leading note) after removing the singer's drift there
+   (the median distance to the scale of the notes within 3 s); a note more than 0.75 of a
+   semitone from the scale stays as sung. Amateur singers drift and compress intervals; on
+   the owner's hums this raised the right intervals from about 50 % to 70–83 %.
+7. **Bars.** Quantised notes become bars of the time signature: rests fill the gaps (the
+   usual fill, Bar integrity), a note crossing a bar line is split and tied, and a length
+   that is not one written value is written as tied values, longest first.
+
+Acceptance:
+
+- `hum tracks a clean sine melody within a semitone on 95 % of voiced frames`
+- `hum tracks a sawtooth melody with vibrato and glides`
+- `hum keeps the octave of a voice with a weak fundamental`
+- `hum survives noise and breath between notes`
+- `hum removes a constant tuning offset`
+- `hum splits a repeated note at an energy dip`
+- `hum quantises early and late onsets to the grid`
+- `hum drops notes shorter than half a grid step`
+- `hum writes sixteenths with the sixteenth grid`
+- `hum ties a note across the bar line`
+- `hum estimates major and minor keys`
+- `hum follows the singer's tempo without a metronome`
+- `hum transposes to the score key and shifts octaves`
+
+The measured accuracy (synthetic set and the CC0 voice recordings) is in the test output and
+in the phase 1 report.
+
+## Record melody
+
+**Record melody** sits in the transport group after the metronome and its count-in. It is
+hidden when the browser cannot open a microphone, and disabled while the score cannot be
+edited (no notes track, read only, or open in another window; the dialog checks again and
+never opens the microphone for such a score). Pressing it stops playback and only then
+asks for the microphone (the browser's prompt); nothing records before that press. A setup
+that fails after the microphone opened releases it at once. The dialog, its capture and
+analysis and the Worker load on the first press and are kept for an offline first use (the
+Music kind's `onUseAfterOpen`, architecture.md › Chunk grouping rules). Music's first open
+holds only the button: its microphone check is inline and where the take goes is taken by
+the controller (`recordTarget`), so the toolbar imports no hum or microphone module.
+
+The dialog (a popover by the button) goes through these states:
+
+1. **Count-in.** The metronome clicks at the tempo, time signature and click unit in force
+   at the insertion bar's beat 1 as playback plays it (`barStartBpm`: a tempo change earlier
+   in a bar, a finished ramp, the first step of a ramp starting there, the played tempo
+   range) for the toolbar's count-in, at least one bar; the dialog shows the clicks left as
+   the singer hears them (output latency included), so it shows the take as started at the
+   downbeat they hear, never before. The latency is read until the downbeat is played and
+   frozen by the first read at or after it, whoever reads it (the cue, the capture, Stop):
+   an output switched during the count-in counts, one switched after it does not, and the
+   cue, the limit and the take's `downbeat` all use that one value. A
+   fermata in the bar is a hold, not a tempo: the count-in clicks the bar's pulse. A
+   tempo or meter a take could not be clicked or written in (`writableTimeSig`) never opens
+   the microphone. Sound in the count-in (a reference pitch) is no part of the melody: notes
+   that start more than a grid step before the downbeat are left out before the key is
+   estimated and before the preview's starting octave is chosen (only the notes on the grid
+   the dialog shows choose it: it follows the grid until the octave is set with − or +),
+   and the take keeps only the count-in's last beat (a click, at least a
+   quarter, so a note cut there starts more than a grid step early and is left out too), so
+   a long count-in never counts against the analysis limit. The input is taken with echo
+   cancellation on (the clicks
+   are not heard back as notes), noise suppression and automatic gain off (they bend a
+   held note).
+2. **Recording.** The clicks go on; the dialog shows a level meter, the time and **Stop**.
+   A take stops by itself 2 minutes after the downbeat the singer hears (output latency
+   included), in the capture itself (a tab in the background draws no frames but keeps
+   capturing): the microphone is released there with the block that crosses the limit kept
+   up to it, and the dialog goes on to the analysis once the capture has ended, never
+   before. Where the take goes (section, bar and track, Insert below) is taken when Record
+   melody is pressed: a selection made while the dialog loads never moves it, and a track
+   deleted meanwhile closes the dialog instead of writing to another track, even one made
+   anew with the same id (the editor gives each track a serial from a counter that only
+   grows; every deletion retires it, even with a track of that id added in the same batch,
+   as `applyMusicOps` reports the ids it removed in `retired`; the history step keeps them,
+   and Undo and Redo of that step retire them again, so the track either brings back is a
+   new one too). Record, Record again and Insert check the destination again before the
+   microphone opens or the notes are written.
+   Beat 1 of the first bar after the
+   count-in is the
+   transcription's `downbeat`, corrected by the output latency the browser reports.
+3. **Analysing.** Steps 1 to 4 run in a Worker loaded on first use (with the dialog, never
+   at the editor's opening); **Cancel** stops it. Steps 5 to 7 run on the page, so a change
+   in the preview shows at once.
+4. **Preview.** The notes as a strip of bars (beat lines, one bar per cell, the pitch
+   height to scale) with their count and key, and the options: **Grid** (Eighths,
+   Sixteenths), **Octave** (− and +, −2 to 2), **As sung** (off by default, so step 6
+   snaps the notes to the key's scale; on writes them as sung, semitone by semitone) and
+   **Transpose to the score's key** (on by default). **Insert**, **Record again** and
+   **Cancel**.
+
+Errors are said in the dialog, with **Close**: the microphone was refused (with how to
+allow it in the browser's site settings), there is no microphone, the browser cannot
+record, or no melody was heard (no voiced note longer than half a grid step).
+
+## Insert
+
+Insert writes the bars at the selected note's bar (beat 1), or the first bar of the
+form's first section when nothing is selected, in the staff's notes track, voice 1,
+over what was there: the `paste` op with a notes clip, after `addBar` ops when the melody
+is longer than the score's bars from there hold, counted in ticks (a later meter change or
+a short last bar holds less; added bars take the last bar's meter, up to the bar limit).
+The rests after the last note are the take's padding: they are dropped, and rests fill
+only to the end of the score's bar the melody ends in, so no bar is added for them and the
+next bar is never touched. It is one batch, so one Undo removes it. The take's
+tempo is the bar's (the metronome's); the score's tempo, time signature and key do not
+change. Acceptance:
+`hum inserts the melody from the bar in one batch and adds the bars it needs`,
+`hum insert keeps a note tied across the bar line`,
+`hum insert adds the bars a shorter bar cannot hold`,
+`hum takes the metronome from the bar's tempo, time and key`,
+`hum setting counts in at the tempo in force at the bar`,
+`hum counts in at the tempo playback starts a ramp with`,
+`hum insert pads only to the end of the bar the melody ends in`,
+`Record melody keeps one beat of a long count-in, not a second`,
+`Record melody counts its limit from the downbeat the singer hears`,
+`Record melody never writes to another track when its track is deleted while it loads`,
+`Record melody writes where it was pressed, whatever is selected while it loads`,
+`Record again chooses the octave with the grid the dialog shows`,
+`Record melody recomputes the automatic octave with the grid until it is set by hand`,
+`Record melody never writes to a new track made with the id of the one it was pressed on`,
+`Record melody takes the output latency in force at the downbeat`,
+`Record melody freezes the output latency at the played downbeat for every reader`,
+`Record melody never writes to a track deleted and made anew in one batch`,
+`Record melody never writes to a track that Undo brings back in place of its own`,
+`Record melody shows the take starting at the downbeat the singer hears`,
+`hum ignores sound before the count-in ends`,
+`hum keeps a short first note an octave from its only neighbour`,
+`Record melody inserts as one undo step`, `Record melody says when the microphone is refused`,
+`Record melody never opens the microphone for a score it cannot edit`,
+`Record melody ends a take at its limit in the capture, with no frames drawn`,
+`Record melody releases the microphone when the take cannot be set up`,
+`editor-preload.json keeps Record melody for a first offline use of Music`,
+`Music's toolbar reaches no hum module statically`.
+
+## Agent and command line
+
+The `transcribeAudio` op (group clipboard) names an audio file and where to write it:
+`{"op":"transcribeAudio","file":"hum.wav","section":"a","bar":1,"track":"melody"}`, with
+`grid`, `octave`, `toKey` (transpose to the key at that bar), `asSung` (no snapping),
+`bpm` and `downbeat` (the click the take was sung to; without them the tempo is estimated
+from the singing). It is sent alone. The command line and MCP server check, in this order:
+the destination (the section, the bar in it, a notes track: `humTargetError`, said as
+such); the file's format by its first bytes, not its name: WAV and FLAC only (MP3, Opus
+and other compressed audio are refused before anything decodes them, since silence in
+them decodes to far more than their size; the user converts them first, and the editor's
+Record melody records directly; its first 12 bytes decide before the rest is read); its
+size (up to 16 MiB), from the same open file whose bytes are then decoded (it is read
+once, at most one byte past the limit); the decoded
+length (at most `MAX_HUM_SECONDS`, 3 minutes: the tracker keeps about 3 KB per 10 ms
+frame) and samples (at most `MAX_HUM_SAMPLES`, every channel counted: 3 minutes of 48 kHz
+stereo), for a FLAC counted from each frame's header before the frame is decoded. They
+read the file to mono PCM in Node (`readHumAudio`, never the browser decoder: a FLAC mixed
+block by block as it decodes into one array, never made from STREAMINFO's length alone (a
+cut file may declare hours): at most 2^20 frames first, doubled as the frames decode, up to
+the limit and the stated length; no array per frame is kept) and run
+`transcribeOps`. A FLAC's frames are trusted, not
+its STREAMINFO: every stream is read to the end of the file (zero padding and an ID3v1 tag,
+the last 128 bytes starting "TAG", after the last frame are ignored, as common files carry
+them), and frames whose channel count, sample rate, bit depth or total length disagree
+with STREAMINFO, any other
+bytes after the frames, a cut frame or a cut metadata block, are errors.
+The caller's one op stays the batch: the ops it stands for land together or not at all, in
+every mode, counted as one applied op with one record; every refusal (a missing file, a
+file outside the allowed roots, audio the analysis cannot hear) names the caller's op and
+keeps the refusal's own code and detail (`outside_allowed_roots` with `allowed_roots`). The
+editor's AI panel refuses it and points to Record melody; `applyMusicOps` refuses it
+without the host. Acceptance:
+`transcribeAudio writes a hummed file into the score, in the score key`,
+`transcribeAudio is refused when no host read its file`, `music run transcribes an audio file`,
+`transcribeAudio checks the destination and the size before it hears anything`,
+`hum target is checked before any audio is heard`, `hum refuses audio longer than its limit`,
+`a FLAC that states no length is read to its end, and a cut one throws`,
+`a FLAC longer than the limit is refused before its samples are held`,
+`a FLAC with more samples than the limit is refused, every channel counted`,
+`a FLAC read as mono is its channels mixed block by block`,
+`a FLAC whose STREAMINFO states fewer samples than its frames hold throws`,
+`a FLAC with no length ending one byte into a frame throws`,
+`a FLAC whose STREAMINFO states less than its last frame holds throws`,
+`a FLAC whose frames have more channels than STREAMINFO states throws`,
+`a FLAC ending in an ID3v1 tag or zero padding is read, and other trailing bytes throw`,
+`a FLAC frame whose sample rate or bit depth differs from STREAMINFO throws`,
+`a FLAC of many tiny blocks decodes into one buffer, its length known or not`,
+`a truncated FLAC declaring two hours allocates little and fails at its end`,
+`transcribeAudio refusals keep the op and their codes, and one op is one record`,
+`hum refuses a time signature it cannot write`.
+
+Repeated notes on one breath: a spectral-change (flux) onset detector was tried on the
+owner's hums and dropped; it found the repeated notes a 4 dB dip misses on one take and
+split held notes on the other two (net fewer right notes). The energy dip stays.
+
+## Script
+
+`bun tools/hum-transcribe.ts <file.wav> [--bpm n] [--time 4/4]
+[--downbeat s] [--grid 8|16] [--key "D major"] [--octave n] [--to-key k] [--out
+file.gladmusic]` prints the notes it heard (seconds, MIDI, cents off, then bar, beat and
+written length) and the key, and writes a one-track `.gladmusic` that
+`gladoffice music render <file> --out score.svg` draws.

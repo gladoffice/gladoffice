@@ -29,6 +29,7 @@ import {
 } from '../formats/design'
 import { applyTemplateTo, searchTemplates, writeContentTo } from '../formats/design-templates'
 import { templateQuery } from '@gladoffice/artboard/agent/templates'
+import { describeMasters, hasMasters } from '@gladoffice/artboard/agent/master-ops'
 import { critiqueDesign } from '@gladoffice/artboard/agent/critic'
 import { cliLayouter } from '../formats/font-layouter'
 import { pageTexts, reviewErrors } from '@gladoffice/artboard/agent/design-review'
@@ -41,6 +42,7 @@ import {
   PictureSourceError,
   searchLibrary,
 } from '../formats/pictures'
+import { PICTURE_TYPES } from '@gladoffice/templates/picture-records'
 import { outputDirectory } from '../formats/render'
 import { AudioSourceError, addTemplateMusic, readAudioSources } from '../formats/design-audio'
 import { templateMusic } from '@gladoffice/artboard/utils/template-sound'
@@ -150,6 +152,7 @@ async function read(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const { path, doc } = await load(file, ctx)
+  if (flagBool(args, 'masters')) return readMasters(path, doc, args)
   const only = pageFlag(args, doc)
   const summary = describeDesign(doc, only)
   const head = `${basename(path)}: "${summary.name}", ${summary.kind}, ${summary.width}x${summary.height}, ${summary.pageCount} page(s), ${summary.elementCount} element(s)${summary.fields.length ? `, fields: ${summary.fields.join(', ')}` : ''}`
@@ -166,6 +169,39 @@ async function read(
       },
     }
   return { summary: [head, ...outline(summary.pages), ...videoOutline(summary)].join('\n') }
+}
+
+/** `read --masters`: a deck's master and layout pages (docs/spec/agent-editors.md, Slide masters and layouts) */
+function readMasters(path: string, doc: ArtboardDocument, args: ParsedArgs): CommandResult {
+  if (!hasMasters(doc))
+    throw new CliError(EXIT.usage, '--masters: only a deck (Slides) has slide masters', undefined, {
+      reason: 'invalid_argument',
+    })
+  const all = describeMasters(doc)
+  const only = flagString(args, 'page')
+  const masters = only === undefined ? all : all.filter((m) => m.index === Number(only))
+  if (!masters.length)
+    throw new CliError(
+      EXIT.usage,
+      `--page out of range (0-${all.length - 1})`,
+      { valid_range: [0, all.length - 1] },
+      { reason: 'out_of_range' },
+    )
+  const head = `${basename(path)}: "${doc.name}", ${all.length - 1} layout(s) on its slide master`
+  if (flagBool(args, 'json')) return { summary: head, detail: { name: doc.name, masters } }
+  // each page's outline, with its placeholders and, for a layout, the slides on it
+  const lines = masters.flatMap((m) => {
+    const [top, ...elements] = outline([
+      { ...m, name: `${m.name}${m.layout ? ` [${m.layout}]` : ''}` } as unknown as PageSummary,
+    ])
+    const roles = m.elements.flatMap((e) => (e.placeholder ? [e.placeholder] : []))
+    const facts = [
+      `placeholders: ${roles.join(', ') || 'none'}`,
+      ...(m.slides ? [`slides: ${m.slides.join(', ') || 'none'}`] : []),
+    ]
+    return [top!, `    ${facts.join('; ')}`, ...elements]
+  })
+  return { summary: [head, ...lines].join('\n') }
 }
 
 function outline(pages: PageSummary[]): string[] {
@@ -366,6 +402,19 @@ async function check(
     })),
   ]
   const result = checkResult(path, drafts, DESIGN_CHECKS, CRITIC_NOTE)
+  const { designFontAvailability } = await import('../formats/design-render')
+  const availability = await designFontAvailability(
+    ctx.env,
+    only === undefined ? doc : { ...doc, pages: [doc.pages[only]!] },
+  )
+  result.detail = { ...result.detail, fonts: availability.report }
+  result.summary += '\nFont names were checked against the design catalogue.'
+  for (const { family, fallback } of availability.report.missing)
+    result.summary += ` This machine cannot render ${family}; export will use ${fallback}.`
+  if (availability.report.missing.length)
+    result.summary += ' Use `guide design fonts` to list locally renderable families.'
+  if (!availability.checked)
+    result.summary += ' A local Chrome, Chromium or Edge is needed to check installed fonts.'
   if (motion.measures) result.detail = { ...result.detail, motion: motion.measures }
   const fonts = scriptFontHint(drafts.map((d) => d.message))
   if (fonts) result.detail = { ...result.detail, script_fonts: fonts }
@@ -429,7 +478,8 @@ const CRITIC_NOTE =
 
 async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const template = flagString(args, 'template')
-  const kind = flagString(args, 'kind')
+  const namedKind = flagString(args, 'kind')
+  const kind = namedKind === 'website' ? 'site' : namedKind
   // a new video without a size is 16:9 (docs/spec/video.md, 1)
   const blank =
     kind === 'video' && template === undefined
@@ -612,6 +662,7 @@ async function search(
     category: flagString(args, 'category'),
     kind: flagString(args, 'kind'),
     limit: flagString(args, 'limit'),
+    lang: flagString(args, 'lang'),
   })
   if (typeof q === 'string')
     throw new CliError(EXIT.usage, q, undefined, {
@@ -666,6 +717,15 @@ async function pictures(query: string, args: ParsedArgs): Promise<CommandResult>
       { supported: ORIENTATIONS },
       { reason: 'invalid_argument' },
     )
+  // a bare --type (no value) is refused too, not read as no filter
+  const type = args.flags.type
+  if (type !== undefined && !(PICTURE_TYPES as readonly unknown[]).includes(type))
+    throw new CliError(
+      EXIT.usage,
+      `--type must be one of: ${PICTURE_TYPES.join(', ')}`,
+      { supported: PICTURE_TYPES },
+      { reason: type === true ? 'missing_argument' : 'invalid_argument' },
+    )
   const kind = flagString(args, 'kind')
   if (kind !== undefined && !(PICTURE_SEARCH_KINDS as readonly string[]).includes(kind))
     throw new CliError(
@@ -685,6 +745,7 @@ async function pictures(query: string, args: ParsedArgs): Promise<CommandResult>
     ...(orientation ? { orientation: orientation as (typeof ORIENTATIONS)[number] } : {}),
     ...(aspect ? { aspect } : {}),
     ...(kind ? { kind: kind as (typeof PICTURE_SEARCH_KINDS)[number] } : {}),
+    ...(typeof type === 'string' ? { type } : {}),
   })
   return {
     summary: pictures.length

@@ -212,12 +212,13 @@ test('only the full suite runs the UI sweep, the app Lighthouse and the axe-core
       name,
     )
   }
-  // the sites job builds and tests both sites, Lighthouse on their pages but in lite
+  // the sites job builds and tests the sites, Lighthouse on their pages but in lite
   const sites = job(text, 'sites')
   assert.match(sites, /bun run build:styles-site/)
-  assert.match(sites, /build-knowledge\.mjs --local-assets/)
+  assert.match(sites, /build-help\.mjs --local-assets/)
+  assert.match(sites, /build-docs\.mjs/)
   assert.match(sites, /-c e2e\/styles-site\/playwright\.config\.ts/)
-  assert.match(sites, /-c e2e\/styles-site\/knowledge\.config\.ts/)
+  assert.match(sites, /-c e2e\/styles-site\/help\.config\.ts/)
   assert.match(sites, /if: \$\{\{ !cancelled\(\) && inputs\.level != 'lite' \}\}/)
   assert.equal(sites.match(/lighthouse-pages\.mjs .*--runs 3/g)?.length, 2)
 })

@@ -22,7 +22,7 @@ export default {
   ocrFailed: 'Không thể nhận dạng văn bản. Kiểm tra kết nối rồi thử lại.',
   ocrCopied: 'Đã sao chép',
   ocrAddLayers: 'Thêm dưới dạng lớp văn bản',
-  aiFill: 'AI',
+  smartFill: 'Thông minh',
   aiFillHint:
     'Xóa vật thể hoặc khuyết điểm bằng mô hình AI. Mô hình được tải xuống ở lần dùng đầu tiên (khoảng 14 MB).',
   aiFillHintInApp: 'Xóa vật thể hoặc khuyết điểm bằng mô hình AI.',
@@ -57,4 +57,10 @@ export default {
   alignVCenter: 'Căn giữa theo chiều dọc',
   alignBottom: 'Căn theo cạnh dưới',
   applyingFilter: 'Đang áp dụng bộ lọc… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'Đang phóng to…',
 } satisfies Record<keyof typeof en, string>

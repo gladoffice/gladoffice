@@ -1,0 +1,89 @@
+{
+  "title": "Fail VCF: maksud vCard, cara membuka dan menukarnya | GladOffice",
+  "description": "VCF mengandungi satu atau lebih kenalan vCard. Buka percuma dalam pelayar, lihat nama, telefon, e-mel dan foto, serta eksport kepada CSV atau Excel.",
+  "h1": "VCF",
+  "name": "vCard",
+  "lead": "Fail VCF menyimpan kad kenalan dalam format vCard: nama, nombor telefon, alamat e-mel, alamat dan kadangkala foto. Telefon dan buku alamat menggunakannya untuk berkongsi serta menyandarkan kenalan.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.vcf`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`text/vcard` (fail lama juga `text/x-vcard`)"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "versit Consortium, kemudian IETF"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Teks biasa: blok `BEGIN:VCARD` dan `END:VCARD` yang mengandungi baris `NAME:value`"
+    },
+    {
+      "label": "Versi",
+      "value": "2.1, 3.0 (RFC 2426) dan 4.0 (RFC 6350)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail VCF?",
+      "paragraphs": [
+        "Apabila anda berkongsi kenalan daripada telefon atau mengeksport buku alamat daripada Google Contacts, Apple Contacts atau Outlook, anda biasanya mendapat fail VCF. Satu fail boleh mengandungi satu kad atau beribu-ribu kad secara berturutan.",
+        "Telefon lama sering menulis vCard 2.1, dengan teks quoted-printable dalam set aksara yang dinyatakan. Program lebih baharu menulis 3.0 atau 4.0 dalam UTF-8."
+      ]
+    },
+    {
+      "h2": "Kandungan kad",
+      "list": [
+        {
+          "text": "`FN` dan `N`: nama penuh dan bahagian namanya."
+        },
+        {
+          "text": "`TEL`, `EMAIL` dan `ADR`, setiap satunya dengan jenis seperti rumah, kerja atau mudah alih."
+        },
+        {
+          "text": "`ORG`, `TITLE`, `BDAY`, `NOTE` dan `URL`."
+        },
+        {
+          "text": "`PHOTO`: imej disimpan dalam kad sebagai base64, atau pautan ke imej di tempat lain."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "calendar",
+      "text": "Memaparkan kenalan sebagai senarai dengan anak tetingkap butiran dan foto tersimpan, serta menyimpannya sebagai CSV atau XLSX, satu baris setiap kenalan."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Medan", "Dibuka dalam"],
+    "rows": [
+      {
+        "label": "VCF",
+        "cells": ["Medan kenalan tetap dengan jenis", "Telefon, program mel dan kenalan"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Lajur yang berbeza mengikut program pengeksport", "Hamparan, pengimport kenalan"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Sebarang lajur", "Program hamparan"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Adakah foto kenalan ditunjukkan?",
+      "a": "Ya, jika foto disimpan di dalam kad. Foto yang hanya dipautkan oleh kad pada laman lain tidak dimuat turun. Foto tidak ditulis ke CSV atau XLSX."
+    },
+    {
+      "q": "Mengapakah aksen salah dalam fail VCF lama?",
+      "a": "Aplikasi Kalendar & kenalan menyahkod teks quoted-printable vCard 2.1 menggunakan set aksara yang dinyatakan oleh kad, jadi aksen biasanya betul. Tanpa set aksara yang dinyatakan, ia membaca UTF-8."
+    }
+  ],
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
+}

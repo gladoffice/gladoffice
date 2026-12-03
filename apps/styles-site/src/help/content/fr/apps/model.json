@@ -1,0 +1,106 @@
+{
+  "title": "Visionneuse 3D gratuite : GLB, glTF, OBJ et STL | GladOffice",
+  "description": "Consultez GLB, glTF, OBJ et STL : rotation, fil de fer, dimensions et triangles. Convertissez entre GLB, OBJ et STL. Gratuit, sans téléversement.",
+  "h1": "Consultez et convertissez des modèles 3D dans votre navigateur",
+  "lead": "Ouvrez un fichier GLB, glTF, OBJ ou STL, faites-le tourner, vérifiez ses dimensions et ses triangles, puis enregistrez-le en GLB, OBJ ou STL.",
+  "fan": ["obj", "gltf", "glb", "stl"],
+  "glance": [
+    {
+      "label": "Fichiers glTF",
+      "text": "Uniquement autonomes : un `.gltf` dont le `.bin` ou les images sont dans d’autres fichiers s’ouvre sans eux, ou ne s’ouvre pas"
+    },
+    {
+      "label": "glTF compressé",
+      "text": "Draco, meshopt et KTX2 sont pris en charge ; chaque décodeur ne se charge que si le fichier l’utilise"
+    },
+    {
+      "label": "Nécessite",
+      "text": "WebGL dans votre navigateur"
+    },
+    {
+      "label": "Nouveau document",
+      "text": "Aucun. L’application Modèle 3D ouvre un fichier ; son lien vous demande d’en choisir un"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "rotate-3d",
+      "title": "Rotation, déplacement et zoom",
+      "text": "Faites glisser pour tourner le modèle, puis déplacez et zoomez avec la souris ou au toucher. Au clavier, les flèches déplacent la vue, Maj, Ctrl ou ⌘ avec les flèches font tourner, et + et - zooment."
+    },
+    {
+      "glyph": "rotate-ccw",
+      "title": "Réinitialiser la vue",
+      "text": "**Réinitialiser la vue** ramène le modèle entier à l’écran, sous son angle initial."
+    },
+    {
+      "glyph": "box",
+      "title": "Fil de fer",
+      "text": "**Fil de fer** affiche les triangles du maillage pour en voir la densité."
+    },
+    {
+      "glyph": "grid-3x3",
+      "title": "Grille et axes",
+      "text": "À l’ouverture, la grille au sol est active et les axes sont masqués. Activez ou désactivez chacun dans la ligne Fichier. Le fond et la grille suivent le thème clair ou sombre."
+    },
+    {
+      "glyph": "ruler",
+      "title": "Dimensions, triangles et sommets",
+      "text": "Sous le modèle figurent sa largeur, sa hauteur et sa profondeur dans les unités du fichier, son nombre de triangles et son nombre de sommets (positions distinctes)."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Convertir entre GLB, OBJ et STL",
+      "text": "Fichier › Enregistrer sous… écrit le modèle en GLB, OBJ ou STL. Chaque module d’exportation ne se charge qu’à l’utilisation."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Aucun chargement extérieur au fichier",
+      "text": "Les fichiers externes référencés par le modèle ne sont jamais téléchargés. Les images externes et le fichier de matériaux `.mtl` d’un OBJ sont indiqués sous le modèle comme non chargés."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ouverture des modèles 3D",
+      "list": [
+        {
+          "text": "**GLB** et **glTF** autonomes : maillages, matériaux, textures intégrées et couleurs des sommets, affichés avec un éclairage neutre."
+        },
+        {
+          "text": "**OBJ** : géométrie, noms des objets et matériaux, et couleurs des sommets si présentes. Les couleurs et textures du `.mtl` ne sont pas lues ; le modèle utilise donc un matériau uni."
+        },
+        {
+          "text": "**STL**, binaire ou texte : triangles affichés en gris neutre éclairé des deux côtés, ou dans les couleurs du fichier si un STL binaire en contient."
+        }
+      ]
+    },
+    {
+      "h2": "Enregistrement et exportation",
+      "list": [
+        {
+          "text": "**GLB** : maillages, matériaux, textures, couleurs des sommets et arborescence des nœuds. Ni les animations ni la compression Draco ou meshopt ne sont enregistrées. Le mode fil de fer, la grille et les axes sont propres à l’affichage et n’apparaissent jamais dans le fichier."
+        },
+        {
+          "text": "**OBJ** : géométrie, coordonnées de texture, normales, noms des objets et couleurs des sommets, avec les positions transformées. Aucun `.mtl` n’est écrit : les matériaux et textures sont perdus."
+        },
+        {
+          "text": "**STL** : un STL binaire regroupant tous les triangles du modèle, sans rien d’autre : ni couleurs, ni textures, ni unités."
+        },
+        {
+          "text": "L’application Modèle 3D ne redimensionne jamais un modèle. Les valeurs sont écrites telles que lues. Les STL et OBJ n’ont pas d’unité ; les STL d’impression 3D sont généralement en millimètres, tandis que glTF utilise les mètres. Un STL enregistré en GLB peut donc paraître 1,000 fois trop grand ailleurs ; ajustez-y son échelle."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "La visionneuse lit-elle les animations ?",
+      "a": "Non. Un modèle animé est affiché immobile, dans la pose stockée dans le fichier."
+    },
+    {
+      "q": "Puis-je modifier le modèle ?",
+      "a": "Non. L’application Modèle 3D sert à consulter et convertir. Son menu Fichier contient Ouvrir et Enregistrer sous, mais pas Enregistrer."
+    }
+  ],
+  "related": ["apps/video", "apps/image", "apps/design"]
+}

@@ -1,0 +1,84 @@
+{
+  "title": "Convert XLSX to XLS free, for old Excel versions | GladOffice",
+  "description": "Save an Excel workbook as an Excel 97-2003 .xls file for old software that cannot read .xlsx. Runs in your browser through LibreOffice. Free, no upload.",
+  "h1": "Convert XLSX to XLS",
+  "lead": "Save a workbook in the old Excel 97–2003 format for programs and systems that only accept `.xls`. LibreOffice, built for the web, writes the file.",
+  "app": "sheet",
+  "why": {
+    "h2": "Why convert XLSX to XLS",
+    "text": "Some older accounting programs, upload forms and machines still read only the binary `.xls` format that Excel used before 2007. For anything else, keep `.xlsx`: it holds more rows and newer features.",
+    "src": ["general: Excel file formats, Microsoft documentation"]
+  },
+  "steps": [
+    {
+      "title": "Open your workbook",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.xlsx` file on the window.",
+      "src": ["docs/spec/shell.md › New links", "docs/spec/shell.md › Files › Opening"]
+    },
+    {
+      "title": "Pick XLS in Save As",
+      "text": "Choose File › Save As…. In the **Save as type** list, pick Excel 97–2003 Workbook (.xls).",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_xls",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats"
+      ]
+    },
+    {
+      "title": "Save the file",
+      "text": "Pick where to save. The first time, the converter downloads (about 35 MB). The tab then works on the `.xls`, and Save keeps writing `.xls`.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every sheet with its values and formulas, in a real Excel 97 file that opens again.",
+      "src": ["e2e/web/sheets-converter.spec.ts Save As xls writes an Excel 97 file that reopens"]
+    },
+    {
+      "text": "Cell formatting, written by LibreOffice into the old format.",
+      "src": ["docs/spec/architecture.md › File formats › The converter"]
+    },
+    {
+      "text": "The original `.xlsx`, which is not changed.",
+      "src": ["docs/spec/shell.md › Save as type"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "An `.xls` sheet holds at most 65,536 rows and 256 columns, so data past that does not fit.",
+      "src": ["general: Excel 97-2003 specifications and limits, Microsoft documentation"]
+    },
+    {
+      "text": "Functions added in Excel 2007 and later, such as dynamic arrays, do not work in old Excel versions.",
+      "src": ["general: Excel function availability by version, Microsoft documentation"]
+    },
+    {
+      "text": "Some formatting may change; the Save As dialog notes that the document converter writes this format.",
+      "src": ["apps/web/src/i18n/en.ts saveFormatNoticeConverter"]
+    },
+    {
+      "text": "The converter does not yet list what it could not carry over.",
+      "src": ["docs/spec/architecture.md › File formats › The converter"]
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-ods",
+    "convert/xlsx-to-csv",
+    "formats/xls",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Why is XLS missing from the Save As list?",
+      "a": "The app offers `.xls` only when the document converter can write it on this page. It asks the converter while the workbook opens, for up to 5 seconds.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "apps/sheets/src/web/sheets-converter.ts writableFormats PROBE_MS"
+      ]
+    }
+  ]
+}

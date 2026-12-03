@@ -8,7 +8,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it('the real render worker reports a zero-tempo failure and renders the corrected score', async () => {
+it('the real render worker reports a tempo that is not a number and renders the corrected score', async () => {
   vi.useFakeTimers()
   let receive!: (event: MessageEvent<RenderRequest>) => void
   vi.stubGlobal('addEventListener', (_type: string, listener: typeof receive) => {
@@ -19,10 +19,11 @@ it('the real render worker reports a zero-tempo failure and renders the correcte
   await import('../src/render-worker')
 
   const score = newScore()
-  score.global.bpm = 0
   score.tracks = score.tracks.filter((track) => track.kind === 'notes')
   score.sections[0]!.bars = [{ notes: { melody: [{ pitch: 60, dur: { base: 1 } }] } }]
   const doc = parseMusicFile(serializeText(score))
+  // only a score changed in memory can hold it: a file's tempo is a number
+  doc.global.bpm = Number.NaN
   receive(new MessageEvent('message', { data: { id: 1, doc } }))
   // rendering waits for the voices' data files first
   await vi.runAllTimersAsync()

@@ -9,7 +9,7 @@
   import NumberField from '../ui/NumberField.svelte'
   import Popover from '../ui/Popover.svelte'
   import Segmented from '../ui/Segmented.svelte'
-  import { isLayeredKind, LINE_KINDS, setLineKind, STROKE_STYLES } from './shared'
+  import { isLayeredKind, LINE_KINDS, lineKindValue, setLineKind, STROKE_STYLES } from './shared'
 
   let { els, ids }: { els: LineElement[]; ids: string[] } = $props()
 
@@ -85,7 +85,7 @@
   aria-label={t('Line kind')}
   data-line-kind
   data-command="toolbar.line.Line kind"
-  value={l.strokeKind ?? ''}
+  value={lineKindValue(l)}
   onchange={(e) => {
     const value = e.currentTarget.value
     editor.updateElements(ids, (el) => {

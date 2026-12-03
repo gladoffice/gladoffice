@@ -62,6 +62,9 @@ installation has is in `features` ([API version and features](#api-version-and-f
   AI). The template, picture and music libraries are not carried; the tools that need one
   are left out of the tool list where it is missing, so the tool list depends on what is
   installed (`tools/list` is authoritative).
+  The package includes the PDF editor's fallback fonts for offline decorations.
+  The Node bundle treats browser worker URLs as asset references. The CLI's browser
+  page bundles the website runtimes it writes on HTML export.
 - **One copy is enough.** When the desktop app is installed, its setup registers the
   sidecar as the native host as well, so the browser extension uses the desktop app's
   connector; the standalone connector is not needed beside it.
@@ -392,8 +395,8 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
 - **MCP.** The envelope is always the first content block (a partial batch's prose summary,
   download links and pictures follow it), and the same object is the result's
   `structuredContent`. No tool declares an `outputSchema`: one per tool would add about
-  9 KB to `tools/list` (it is repeated for every tool), over the 80 KiB budget
-  (`packages/cli/tests/mcp.test.ts`); the envelope's keys above are the contract and
+  9 KB to `tools/list` (it is repeated for every tool), over the 80 KiB budget of the time
+  (96 KiB since 2026-12-03; `packages/cli/tests/mcp.test.ts`); the envelope's keys above are the contract and
   `detail` stays open.
 - **Live errors.** A refusal from the open app is the same envelope with code
   `live_refused` and the app's own code in `detail.app_code` (`invalid`, `forbidden`,
@@ -416,12 +419,18 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
 Every error code has exactly one exit code (`EXIT_CODES`, `packages/cli/src/result.ts`;
 a `CliError` takes its exit code from it, so a code never sits under two):
 
-| Exit          | Codes                                                                                                                                                                                                                                                                                                                               |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 usage       | `unknown_command`, `unknown_option`, `unknown_parameter`, `missing_argument`, `invalid_argument`, `invalid_json`, `invalid_usage`, `unknown_op`, `unknown_field`, `op_rejected`, `unresolved_placeholder`, `target_not_found`, `out_of_range`, `sheet_not_found`, `unsupported`, `file_open_in_app`, `live_refused`, `setup_failed` |
-| 2 file        | `file_not_found`, `invalid_file`, `output_exists`, `outside_allowed_roots`, `resource_limit`                                                                                                                                                                                                                                        |
-| 3 failed      | `conversion_failed`, `restart_required`                                                                                                                                                                                                                                                                                             |
-| 4 unavailable | `unavailable`, `live_unavailable`                                                                                                                                                                                                                                                                                                   |
+| Exit    | Codes                                                                                                                                                                                                                                                                                                                               |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 usage | `unknown_command`, `unknown_option`, `unknown_parameter`, `missing_argument`, `invalid_argument`, `invalid_json`, `invalid_usage`, `unknown_op`, `unknown_field`, `op_rejected`, `unresolved_placeholder`, `target_not_found`, `out_of_range`, `sheet_not_found`, `unsupported`, `file_open_in_app`, `live_refused`, `setup_failed` |
+| 2 file  | `file_not_found`, `invalid_file`, `newer_format`, `output_exists`, `outside_allowed_roots`, `resource_limit`                                                                                                                                                                                                                        |
+
+`newer_format` is a file made with a newer GladOffice: a newer major version of its format
+(docs/format/README.md, Versions and extensions), from any reader (`.glad`, `.gladdoc`,
+`.gladsheet`, `.gladmusic`, the SVG model, the 3D scene's extras). Its `detail` is
+`{ format, file_schema, app_schema }` and its suggestion is to update GladOffice. Before
+2026-11-30 the same file was `invalid_file` or `conversion_failed`.
+| 3 failed | `conversion_failed`, `restart_required` |
+| 4 unavailable | `unavailable`, `live_unavailable` |
 
 0 is success, `partial` included (the human output starts with `partial:`). 5 is a
 checker run with `--fail-on` that found an issue at that level: the output is the success

@@ -1,0 +1,109 @@
+{
+  "title": "Thiết kế áp phích, bài đăng và tờ rơi miễn phí | GladOffice",
+  "description": "Thiết kế bài đăng, tờ rơi, áp phích, CV và thiệp mời từ mẫu trong trình duyệt. Xuất PNG, JPG, PDF, SVG hoặc video. Không tải lên, không tài khoản.",
+  "h1": "Thiết kế bài đăng, áp phích và tờ rơi trong trình duyệt",
+  "lead": "Bắt đầu từ mẫu hoặc trang trắng, đặt văn bản, ảnh, hình dạng và biểu đồ, rồi xuất ảnh, PDF, SVG hoặc video.",
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
+  "glance": [
+    {
+      "label": "Kích thước ảnh",
+      "text": "Gấp 1x, 2x hoặc 3x kích thước trang; PNG có thể dùng nền trong suốt"
+    },
+    {
+      "label": "Mẫu",
+      "text": "Mẫu sẵn có cho bài đăng, tin, tờ rơi, áp phích, CV, logo, thiệp mời, thẻ và nhiều mục khác; thẻ Thiết kế trên Trang chủ hiển thị số lượng"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Mẫu bằng mọi ngôn ngữ",
+      "text": "Tìm mẫu theo chủ đề, dịp hoặc phong cách bằng bất kỳ ngôn ngữ nào trong 21 ngôn ngữ giao diện. Mẫu áp dụng vào thiết kế giữ lại văn bản và ảnh của bạn."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Đổi sang kích thước bất kỳ",
+      "text": "Thiết kế mới có khổ A4 dọc; khi trang còn trống, bạn cũng có thể chọn A4 ngang, Vuông hoặc **Thêm**. Chọn Tệp › Đổi kích thước thiết kế để chuyển trang sang khổ khác, chẳng hạn từ tờ rơi A4 sang bài đăng vuông. Mỗi kích thước chỉ xuất hiện một lần trong danh sách; các khổ giấy nằm ở đầu danh sách và bạn có thể chuyển giữa Dọc và Ngang. Thước hiển thị kích thước thực của trang bằng inch: trang A4 rộng 8,27 inch."
+    },
+    {
+      "glyph": "table",
+      "title": "Tạo hàng loạt từ bảng tính",
+      "text": "Nhập các trường như `{{Name}}` vào trang, dán hoặc tải CSV, rồi nhận một trang đã điền cho mỗi hàng, tối đa 500 hàng. Hữu ích cho thẻ tên, chứng nhận và thiệp."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Xóa nền ảnh",
+      "text": "Chọn **Xóa nền** trên thanh công cụ ảnh hoặc trong menu chuột phải để mở hộp thoại có hai cách. **Xóa bằng một lần bấm** dùng mô hình nhỏ tích hợp (U²-Net) để nhận diện chủ thể và làm trong suốt phần còn lại; **Theo màu** xóa màu bạn bấm, với dung sai có thể chỉnh. Lần đầu xóa bằng một lần bấm, mô hình và môi trường chạy được tải từ trang GladOffice (khoảng 5 MB). Sau đó có thể dùng ngoại tuyến."
+    },
+    {
+      "glyph": "images",
+      "title": "Thư viện ảnh, biểu tượng và mã QR",
+      "text": "Trong mục Thư viện của bảng Thành phần, **Thư viện ảnh** và **Thư viện tài nguyên đồ họa vectơ SVG** cho phép chèn ảnh và bản vẽ có thể chỉnh sửa. Bảng này cũng cho phép tìm trong các bộ biểu tượng và tạo mã QR cho liên kết hoặc văn bản. Nút **Thay thế** của ảnh gợi ý các ảnh trong thư viện."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Biểu đồ và bảng",
+      "text": "Chèn biểu đồ và bảng, thay đổi số liệu biểu đồ bằng **Chỉnh sửa dữ liệu**."
+    },
+    {
+      "glyph": "film",
+      "title": "Hoạt ảnh và video",
+      "text": "Tạo hiệu ứng động cho các thành phần rồi xuất thiết kế thành video MP4 hoặc WebM ở 720p, 1080p hoặc kích thước gốc của trang, hoặc thành ảnh động GIF, APNG hay WebP tối đa 720p."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Vẽ và sửa hình dạng",
+      "text": "Vẽ bằng bút hoặc bút tô sáng; thay đổi màu tô, đường viền, dải chuyển màu và họa tiết."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Hiệu ứng, bộ lọc và hạt phim",
+      "text": "Bạn có thể thêm bóng, ánh sáng, viền mềm, phản chiếu hoặc đường viền vào hình và ảnh; văn bản cũng có thể phát sáng. **Bộ lọc** của ảnh chỉnh độ sáng, tương phản, độ bão hòa, độ nhòe và màu sắc. **Họa tiết** thêm **Hạt phim** hoặc mẫu **Bán sắc** vào ảnh hoặc nền trang."
+    },
+    {
+      "glyph": "layers",
+      "title": "Lớp và nhóm",
+      "text": "Bảng Lớp liệt kê mọi thành phần. Nhóm, bỏ nhóm và chọn thành phần bên trong nhóm."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Xuất SVG chỉnh sửa được",
+      "text": "Xuất SVG ghi hình dạng thành đường dẫn và văn bản thành văn bản thật."
+    },
+    {
+      "glyph": "type",
+      "title": "Phông chữ trên mọi máy tính",
+      "text": "Danh sách phông chữ gồm phông GladOffice được cung cấp từ trang của chúng tôi và phông trên thiết bị của bạn. Mẫu chỉ dùng phông GladOffice nên thiết kế trông giống nhau trên mọi máy tính."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lưu và xuất",
+      "paragraphs": [
+        "Mỗi trang trở thành một trang PDF, với kích thước tính theo 96 pixel mỗi inch, để thiết kế A4 hoặc US Letter tạo ra trang có kích thước thực của A4 hoặc Letter. Văn bản là văn bản thật có thể chọn, dùng đúng phông nếu phông nhúng được; nếu không, văn bản trở thành một phần ảnh trang và thông báo nêu tên phông. Liên kết vẫn nhấp được.",
+        "Bản xuất HTML và SVG nhúng các tệp phông cần dùng."
+      ]
+    },
+    {
+      "h2": "Kết hợp với ứng dụng khác",
+      "paragraphs": [
+        "Bấm chuột phải vào ảnh, chọn **Chỉnh sửa ảnh** để mở trình chỉnh sửa [Ảnh](apps/image) trên thiết kế, với các công cụ lớp, chỉnh ảnh, tô bằng AI và nhận dạng văn bản. Bấm **Áp dụng** để đưa kết quả trở lại thiết kế. **Chỉnh sửa ảnh trong thẻ mới** mở ảnh trong một thẻ Ảnh; lệnh Lưu ở đó cập nhật thiết kế. Với bản vẽ SVG, **Chỉnh sửa trong trình Đồ họa vectơ SVG** mở trình chỉnh sửa [Đồ họa vectơ SVG](apps/svg). Với âm thanh, **Chỉnh sửa trong trình Âm thanh** mở trình chỉnh sửa [Âm thanh](apps/audio)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể dùng mẫu cho công việc thương mại không?",
+      "a": "Có. Tác phẩm tạo từ mẫu, ảnh và biểu tượng GladOffice không cần ghi công, kể cả khi dùng thương mại."
+    },
+    {
+      "q": "Tôi có thể sao chép thiết kế thành ảnh không?",
+      "a": "Có. Hộp thoại Xuất có **Sao chép trang này dưới dạng hình ảnh** cho PNG và JPG để bạn dán trang vào ứng dụng khác."
+    },
+    {
+      "q": "Tôi có thể xuất tất cả trang cùng lúc không?",
+      "a": "Có. Chọn **Tất cả** trong mục Trang. PDF chứa mọi trang; PNG và JPG được đóng thành một ZIP gồm ảnh đánh số, còn SVG thành ZIP gồm các trang."
+    }
+  ],
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
+}

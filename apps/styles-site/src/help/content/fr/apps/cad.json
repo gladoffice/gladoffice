@@ -1,0 +1,88 @@
+{
+  "title": "Visionneuse DXF : enregistrer en SVG, PNG ou PDF | GladOffice",
+  "description": "Consultez des dessins CAO DXF : zoomez, déplacez-vous, masquez des calques et enregistrez en SVG, PNG ou PDF vectoriel. Lecture seule, sans installation.",
+  "h1": "Consultez des dessins DXF et enregistrez-les en SVG, PNG ou PDF",
+  "lead": "Ouvrez un dessin `.dxf` issu d’un logiciel de CAO, zoomez, déplacez-vous, activez ou masquez des calques et enregistrez la vue en SVG, PNG ou PDF d’une page.",
+  "fan": ["png", "dxf", "svg", "pdf"],
+  "glance": [
+    {
+      "label": "Lecture",
+      "text": "DXF ASCII et binaire, de R12 à 2018"
+    },
+    {
+      "label": "Nouveau document",
+      "text": "Aucun. L’application Dessin CAO ouvre un fichier ; son lien vous demande d’en choisir un"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "move",
+      "title": "Zoom et déplacement",
+      "text": "La molette et le pincement zooment autour du pointeur, le glissement déplace la vue et **Ajuster** ou la touche `0` réaffiche le dessin entier."
+    },
+    {
+      "glyph": "layers",
+      "title": "Afficher et masquer des calques",
+      "text": "**Calques** liste tous les calques avec une case à cocher. Ceux qui sont gelés ou désactivés dans le fichier sont décochés au départ."
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Fond sombre ou clair",
+      "text": "Le dessin s’ouvre sur fond sombre, comme dans les logiciels de CAO ; un bouton passe au blanc. La couleur 7 et les couleurs proches du fond sont affichées dans la teinte opposée pour rester visibles."
+    },
+    {
+      "glyph": "palette",
+      "title": "Les couleurs du dessin",
+      "text": "Les couleurs proviennent de chaque entité, de son calque ou de son bloc, selon l’index de couleurs AutoCAD ou les couleurs vraies."
+    },
+    {
+      "glyph": "drafting-compass",
+      "title": "Lignes, courbes, texte et blocs",
+      "text": "Lignes, polylignes, arcs, cercles, ellipses, splines, remplissages, hachures, texte, cotes, lignes de repère et blocs imbriqués sont affichés."
+    },
+    {
+      "glyph": "languages",
+      "title": "Texte dans d’anciennes pages de codes",
+      "text": "Le texte enregistré dans une ancienne page de codes, précisée dans l’en-tête du fichier, est lu avec celle-ci au lieu d’afficher des caractères étranges."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Enregistrer en SVG, PNG ou PDF",
+      "text": "Enregistrer sous écrit les calques visibles sur le fond choisi, avec les vraies couleurs des lignes. Le PDF comporte une page vectorielle A3. Le PNG mesure 4096 px sur son côté le plus long."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Seul l’espace objet est affiché ; les présentations de l’espace papier ne le sont pas."
+        },
+        {
+          "text": "Les solides 3D, maillages, images, fenêtres et objets proxy sont ignorés."
+        },
+        {
+          "text": "Toutes les lignes sont tracées en trait fin ; les épaisseurs et motifs de types de ligne ne sont pas reproduits."
+        },
+        {
+          "text": "Ni mesure, ni sélection, ni modification."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je ouvrir un fichier DWG ?",
+      "a": "Non. DWG est un format fermé : les fichiers `.dwg` ne s’ouvrent pas. Enregistrez d’abord le dessin en DXF dans votre logiciel de CAO."
+    },
+    {
+      "q": "Pourquoi certains textes manquent-ils dans mon PDF ?",
+      "a": "Le PDF écrit le texte en Helvetica, qui ne couvre que les caractères d’Europe occidentale. Les autres textes sont omis et un avis le signale. Enregistrez en SVG ou PNG pour les conserver."
+    },
+    {
+      "q": "Pourquoi mon dessin est-il indiqué comme trop volumineux pour être affiché ?",
+      "a": "Un fichier de plus de 64 Mo ou comptant plus de 2,000,000 entités après développement des blocs n’est pas affiché. Purgez les blocs inutilisés dans votre logiciel de CAO ou n’enregistrez qu’une partie du dessin."
+    }
+  ],
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
+}

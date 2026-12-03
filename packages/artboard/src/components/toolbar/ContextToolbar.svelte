@@ -10,6 +10,7 @@
     ChevronUp,
     Copy,
     Group,
+    Hexagon,
     Lock,
     LockOpen,
     PaintBucket,
@@ -294,27 +295,39 @@
               {/each}
             </div>
 
-            {#if ids.length >= 3}
+            {#if ids.length >= 2}
               <div class="distribute-grid">
+                {#if ids.length >= 3}
+                  <button
+                    type="button"
+                    title={t('Distribute horizontally')}
+                    data-command="toolbar.context.Distribute H"
+                    class={DISTRIBUTE}
+                    onclick={() => editor.distributeSelection('h')}
+                  >
+                    <Icon icon={AlignHorizontalDistributeCenter} size={13} />
+                    {t('Distribute H')}
+                  </button>
+                  <button
+                    type="button"
+                    title={t('Distribute vertically')}
+                    data-command="toolbar.context.Distribute V"
+                    class={DISTRIBUTE}
+                    onclick={() => editor.distributeSelection('v')}
+                  >
+                    <Icon icon={AlignVerticalDistributeCenter} size={13} />
+                    {t('Distribute V')}
+                  </button>
+                {/if}
                 <button
                   type="button"
-                  title={t('Distribute horizontally')}
-                  data-command="toolbar.context.Distribute H"
-                  class={DISTRIBUTE}
-                  onclick={() => editor.distributeSelection('h')}
+                  title={t('Arrange as hexagons in interlocking rows')}
+                  data-command="toolbar.context.Honeycomb"
+                  class="{DISTRIBUTE} hive"
+                  onclick={() => editor.honeycombSelection()}
                 >
-                  <Icon icon={AlignHorizontalDistributeCenter} size={13} />
-                  {t('Distribute H')}
-                </button>
-                <button
-                  type="button"
-                  title={t('Distribute vertically')}
-                  data-command="toolbar.context.Distribute V"
-                  class={DISTRIBUTE}
-                  onclick={() => editor.distributeSelection('v')}
-                >
-                  <Icon icon={AlignVerticalDistributeCenter} size={13} />
-                  {t('Distribute V')}
+                  <Icon icon={Hexagon} size={13} />
+                  {t('Honeycomb')}
                 </button>
               </div>
             {/if}
@@ -470,6 +483,10 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.375rem;
+  }
+
+  .hive {
+    grid-column: 1 / -1;
   }
 
   .spaced {

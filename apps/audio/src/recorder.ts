@@ -3,13 +3,23 @@
  * Recording from the microphone (docs/spec/audio.md, Editor › Record): the browser is asked
  * for the microphone only now; a level meter runs while recording.
  */
+import { openMicrophone, releaseMicrophone } from '@gladoffice/platform/microphone'
+
 export interface Recording {
   /** stop and hand back what was recorded */
   stop(): Promise<Blob>
 }
 
-export async function startRecording(onLevel: (level: number) => void): Promise<Recording> {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+export async function startRecording(
+  onLevel: (level: number) => void,
+  signal?: AbortSignal,
+): Promise<Recording> {
+  const stream = await openMicrophone()
+  // the editor closed while the browser asked: the microphone is released, nothing records
+  if (signal?.aborted) {
+    releaseMicrophone(stream)
+    signal.throwIfAborted()
+  }
   const recorder = new MediaRecorder(stream)
   const chunks: Blob[] = []
   recorder.ondataavailable = (event) => {
@@ -35,7 +45,7 @@ export async function startRecording(onLevel: (level: number) => void): Promise<
       new Promise<Blob>((resolve) => {
         recorder.onstop = () => {
           cancelAnimationFrame(frame)
-          for (const track of stream.getTracks()) track.stop()
+          releaseMicrophone(stream)
           void context.close()
           onLevel(0)
           resolve(new Blob(chunks, { type: recorder.mimeType }))

@@ -131,6 +131,26 @@
   ],
   "commands": [
     {
+      "id": "op.importScore",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "apps/music/tests/surface.test.ts › imports an attached score and restores the previous score with Undo",
+        "packages/cli/tests/music.test.ts › imports a given score file through music apply"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.transcribeAudio",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/cli/tests/music-hum.test.ts › music run transcribes an audio file",
+        "packages/cli/tests/music-hum.test.ts › transcribeAudio checks the destination and the size before it hears anything"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setBarNotes",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
@@ -838,6 +858,16 @@
       "defined": "apps/music/src/MusicToolbar.svelte",
       "tests": [
         "apps/music/tests/mount.test.ts › music editor shows accompaniment by default and remembers the toggle per document"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.recordMelody",
+      "surface": "toolbar",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [
+        "apps/music/tests/hum-record.test.ts › Record melody inserts as one undo step",
+        "apps/music/tests/hum-record.test.ts › Record melody never opens the microphone for a score it cannot edit"
       ],
       "status": "covered"
     },

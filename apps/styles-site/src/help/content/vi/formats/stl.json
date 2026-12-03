@@ -1,0 +1,83 @@
+{
+  "title": "Tệp STL: định dạng, cách xem và chuyển đổi | GladOffice",
+  "description": "STL là định dạng in 3D: lưới tam giác không có màu hay đơn vị. Xem STL trong trình duyệt, kiểm tra kích thước, tam giác và đổi sang GLB hoặc OBJ.",
+  "h1": "STL",
+  "name": "In lập thể",
+  "lead": "STL mô tả bề mặt vật thể bằng lưới tam giác. Phần mềm cắt lớp cho máy in 3D và hầu hết chương trình CAD đọc được.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.stl`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`model/stl`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "3D Systems, dành cho máy in lập thể của hãng"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản (ASCII) hoặc nhị phân: danh sách tam giác, mỗi tam giác có một pháp tuyến"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bên trong có gì",
+      "paragraphs": [
+        "Tệp STL là danh sách tam giác. Mỗi tam giác có ba đỉnh và một pháp tuyến chỉ hướng của bề mặt. STL nhị phân bắt đầu bằng phần đầu 80 byte và số lượng tam giác; STL văn bản ghi cùng dữ liệu bằng các dòng `facet` và `vertex`.",
+        "STL không có đơn vị, màu sắc (trừ vài biến thể nhị phân), ảnh kết cấu hay bộ phận. Phần mềm cắt lớp hiểu các số là milimét trừ khi bạn chỉ định khác."
+      ]
+    },
+    {
+      "h2": "STL trong GladOffice",
+      "paragraphs": [
+        "[Ứng dụng Mô hình 3D](apps/model) mở tệp STL nhị phân và văn bản. Ứng dụng hiện lưới màu xám trung tính được chiếu sáng hai mặt, hoặc màu sẵn có trong STL nhị phân, cùng chiều rộng, cao, sâu, số tam giác và đỉnh.",
+        "Tệp › Lưu dưới dạng… ghi tệp STL, GLB hoặc OBJ. STL do ứng dụng ghi luôn là nhị phân. GLB tạo từ STL nhận vật liệu xám đơn sắc đã dùng để hiển thị."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Hiển thị lưới cùng kích thước, tam giác và đỉnh, rồi lưu thành STL, GLB hoặc OBJ."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Chứa", "Đơn vị", "Công dụng thường gặp"],
+    "rows": [
+      {
+        "label": "STL",
+        "cells": ["Chỉ tam giác", "Không có", "In 3D"]
+      },
+      {
+        "label": "OBJ",
+        "cells": [
+          "Đa giác, tọa độ kết cấu, pháp tuyến; vật liệu trong `.mtl`",
+          "Không có",
+          "Chuyển mô hình giữa các chương trình"
+        ]
+      },
+      {
+        "label": "GLB",
+        "cells": ["Lưới, vật liệu, ảnh kết cấu, hoạt ảnh", "Mét", "Web, AR và trò chơi"]
+      },
+      {
+        "label": "3MF",
+        "cells": ["Lưới, màu, vật liệu, thiết lập in", "Được đặt trong tệp", "In 3D"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Ứng dụng có sửa STL lỗi không?",
+      "a": "Không. Ứng dụng hiển thị và chuyển đổi lưới nguyên trạng. Nó không vá lỗ hoặc sửa tam giác bị lật."
+    },
+    {
+      "q": "Vì sao STL trở nên khổng lồ khi mở dưới dạng GLB ở nơi khác?",
+      "a": "Số trong STL thường tính bằng milimét, còn glTF hiểu là mét. Ứng dụng không đổi tỷ lệ nên bộ phận 100 mm thành 100 m. Hãy thu nhỏ theo hệ số 0.001 trong chương trình kia."
+    }
+  ],
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
+}

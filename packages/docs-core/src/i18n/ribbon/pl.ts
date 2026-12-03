@@ -835,8 +835,6 @@ export const pl = {
   ribbonWholePage: 'Jedna strona',
   ribbonWholePageTip: 'Powiększ tak, aby cała strona mieściła się w oknie',
   ribbonGroupZoom: 'Powiększenie',
-  ribbonAiPanel: 'Panel AI',
-  ribbonAiPanelTip: 'Pokaż/ukryj panel AI',
   ribbonDarkMode: 'Tryb ciemny',
   ribbonDarkModeTip: 'Wyświetl obszar edycji w ciemnych kolorach bez zmiany dokumentu',
   ribbonGroupShow: 'Pokazywanie',

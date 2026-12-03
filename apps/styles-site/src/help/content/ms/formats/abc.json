@@ -1,0 +1,96 @@
+{
+  "title": "Fail notasi ABC: maksud dan cara membukanya | GladOffice",
+  "description": "Notasi ABC menulis lagu sebagai teks. Ketahui cara fail .abc berfungsi, main dan sunting dalam pelayar, serta tukar kepada skor PDF, MIDI atau MusicXML.",
+  "h1": "ABC",
+  "name": "Notasi muzik ABC",
+  "lead": "ABC menulis muzik sebagai teks biasa: huruf untuk not, nombor untuk tempoh dan garis bar untuk bar. Anda boleh menaip lagu dalam mana-mana penyunting teks dan berkongsinya melalui e-mel.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.abc`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`text/vnd.abc`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Chris Walshaw; piawaian semasa ialah ABC 2.1"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Teks biasa, satu atau lebih lagu"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail ABC",
+      "paragraphs": [
+        "ABC bermula sebagai cara menulis lagu rakyat dan tradisional dalam teks biasa, dan koleksi besar lagu Ireland, Scotland dan Inggeris dikongsi dengan cara ini. Sebuah lagu cukup pendek untuk dibaca dan dibetulkan secara manual.",
+        "Satu fail boleh memuatkan banyak lagu. Setiap lagu bermula dengan baris `X:` dan berakhir pada baris kosong."
+      ]
+    },
+    {
+      "h2": "Kandungannya",
+      "list": [
+        {
+          "text": "Pengepala dengan `X:` (nombor lagu), `T:` (tajuk), `C:` (penggubah), `M:` (meter), `L:` (tempoh not lalai), `Q:` (tempo) dan `K:` (tonaliti), yang menamatkan pengepala."
+        },
+        {
+          "text": "Not: `C` ialah C tengah, huruf kecil satu oktaf lebih tinggi, `,` dan `'` mengalihkan oktaf, `^` dan `_` ialah syap dan flet, dan nombor selepas not menggandakan tempohnya."
+        },
+        {
+          "text": "Garis bar dan ulangan (`|`, `|:`, `:|`, `[1`, `[2`), kord dalam kurungan siku `[CEG]`, simbol kord dalam tanda petik `\"Am\"`, dan lirik pada baris `w:`."
+        },
+        {
+          "text": "Beberapa suara dengan baris `V:`, dan alat muzik dengan `%%MIDI program`."
+        }
+      ]
+    },
+    {
+      "h2": "Perkara yang tidak dapat disimpan oleh ABC",
+      "paragraphs": [
+        "ABC tidak mempunyai halaju not, tremolo atau garis oktaf, dan senarai dinamiknya pendek. Apabila GladOffice mengeksport ABC, perkara ini hilang dan disenaraikan dalam laporan penukaran, bersama bunyi alat muzik dan campuran audio.",
+        "GladOffice mengekalkan tonaliti sebagai major atau minor. Lagu dalam mod seperti D dorian atau G mixolydian dibuka dalam tonaliti major atau minor dengan tanda nada yang sama, jadi not kekal betul tetapi nama tonaliti berubah."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Membaca lagu pertama dalam fail sebagai skor yang boleh anda main dan sunting, serta mengeksport ABC, MusicXML, MIDI, audio atau skor PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Ditulis oleh", "Kandungan", "Sesuai untuk"],
+    "rows": [
+      {
+        "label": "ABC",
+        "cells": [
+          "Manusia, secara manual",
+          "Lagu, kord dan lirik",
+          "Lagu rakyat dan perkongsian pantas"
+        ]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["Program notasi", "Skor bertulis lengkap", "Memindahkan skor antara program"]
+      },
+      {
+        "label": "MIDI",
+        "cells": ["Alat muzik dan penjujuk", "Not seperti dimainkan", "Main balik"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Fail ABC saya mempunyai banyak lagu. Yang manakah dibuka?",
+      "a": "Lagu pertama dibuka. Untuk membuka lagu lain, salin lagu itu ke failnya sendiri dan buka fail tersebut."
+    },
+    {
+      "q": "Adakah GladOffice memainkan simbol kord dalam lagu ABC?",
+      "a": "Simbol dipaparkan di atas staf tetapi tidak berbunyi sendiri. Tambah trek iringan pada tab **Trek**, seperti pad atau garis bes, dan trek itu dimainkan berdasarkan kord tersebut."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
+}

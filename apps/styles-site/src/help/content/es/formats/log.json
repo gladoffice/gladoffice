@@ -1,0 +1,68 @@
+{
+  "title": "Archivo LOG: qué es y cómo buscar en un registro | GladOffice",
+  "description": "Un .log registra lo que hizo un programa, con un evento por línea. Ábrelo en tu navegador, busca con expresiones regulares y copia lo que necesites.",
+  "h1": "LOG",
+  "name": "Archivo de registro",
+  "lead": "Un registro es texto que un programa escribe mientras se ejecuta: una línea por evento, normalmente con hora, nivel como INFO o ERROR y mensaje.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.log`"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Texto sin formato, un evento por línea"
+    },
+    {
+      "label": "Estándar",
+      "value": "Ninguno; cada programa elige su estructura"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo LOG",
+      "paragraphs": [
+        "Servidores, instaladores, juegos y servicios en segundo plano escriben registros para investigar problemas después. El programa sigue añadiendo líneas al final, por lo que el registro puede crecer mucho. Los equipos de soporte suelen pedirlo al comunicar un problema.",
+        "Los registros pueden contener nombres de usuario, rutas, direcciones u otros datos personales. Lee un registro antes de compartirlo y elimina lo que deba seguir privado."
+      ]
+    },
+    {
+      "h2": "Qué hace Código y texto con un registro",
+      "list": [
+        {
+          "text": "Lo abre como texto con números de línea. Buscar con expresiones regulares, distinción de mayúsculas y palabras completas ayuda a localizar cada línea `ERROR`."
+        },
+        {
+          "text": "Ir a la línea salta al número indicado en un error. Ajustar líneas muestra completas las líneas largas."
+        },
+        {
+          "text": "Un registro con campos separados por comas o tabuladores sigue como texto: la vista de tabla solo es para `.csv` y `.tsv`."
+        },
+        {
+          "text": "Buscar y reemplazar permite sustituir nombres o direcciones antes de compartir; Guardar como crea una copia con otro nombre."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Lo abre y guarda como texto, con búsqueda, expresiones regulares e Ir a la línea."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Cómo encuentro todos los errores de un registro?",
+      "a": "Abre Buscar, escribe `ERROR` y activa Distinguir mayúsculas si los niveles están en mayúsculas. Con Expresión regular, un patrón como `ERROR|WARN` encuentra ambos."
+    },
+    {
+      "q": "¿El registro se actualiza mientras el programa escribe?",
+      "a": "No. Código y texto muestra el archivo tal como estaba al abrirlo. Reábrelo para ver líneas nuevas."
+    },
+    {
+      "q": "¿Puedo abrir un registro como tabla?",
+      "a": "Si sus campos están separados por comas o tabuladores, guarda una copia como `.csv` o `.tsv` y ábrela en [Hoja de cálculo](apps/sheet) o en Código y texto, que muestra una vista previa de tabla."
+    }
+  ],
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
+}

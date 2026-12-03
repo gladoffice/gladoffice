@@ -1,0 +1,87 @@
+{
+  "title": "AVIF文件：格式介绍、打开与转换方法 | GladOffice",
+  "description": "AVIF是基于AV1的现代图像格式，文件通常比JPG和WebP更小。了解支持它的浏览器，并在设备上免费编辑或转换AVIF。",
+  "h1": "AVIF",
+  "name": "AV1图像文件格式",
+  "lead": "AVIF使用AV1视频编解码器存储图像。在相同质量下，文件通常比JPG小得多，并支持透明度和HDR。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.avif`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`image/avif`"
+    },
+    {
+      "label": "开发者",
+      "value": "开放媒体联盟"
+    },
+    {
+      "label": "首次发布",
+      "value": "2019"
+    },
+    {
+      "label": "文件类型",
+      "value": "HEIF容器中使用AV1压缩的图像"
+    },
+    {
+      "label": "标准",
+      "value": "AV1图像文件格式（AVIF），AOMedia"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是AVIF文件",
+      "paragraphs": [
+        "AVIF与HEIC使用相同容器，但以免版税的AV1编解码器取代HEVC。它可存储每通道8、10或12位、广色域、HDR、Alpha通道和图像序列。",
+        "当前版本的Chrome、Edge、Firefox和Safari都能显示AVIF。许多旧程序和上传表单尚不支持，这是将其转换为JPG或PNG的常见原因。"
+      ]
+    },
+    {
+      "h2": "图片应用如何处理AVIF",
+      "paragraphs": [
+        "图片应用使用浏览器自带的解码器打开AVIF，因此浏览器能显示AVIF时即可打开。应用以每通道8位处理，不保留HDR和超出标准sRGB范围的颜色，动态AVIF仅打开第一帧。",
+        "所有浏览器都支持另存为AVIF：编码器是来自GladOffice自己网站的WebAssembly模块，首次保存时加载，并在后台运行。另存为AVIF时可选择1至100的质量，初始值为60，并显示生成的文件大小。大型图像编码需要几秒。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "浏览器可解码时打开AVIF，并在所有浏览器中按所选质量保存AVIF。也可将AVIF另存为PNG、JPEG、WebP、TIFF、PSD、GIF、TGA、BMP或ICO。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "编解码器", "免版税", "可打开的平台"],
+    "rows": [
+      {
+        "label": "AVIF",
+        "cells": ["AV1", "是", "当前浏览器"]
+      },
+      {
+        "label": "HEIC",
+        "cells": ["HEVC", "否", "Apple设备、Safari"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["VP8或无损", "是", "当前浏览器"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["JPEG", "是", "几乎所有平台"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "为什么无法打开AVIF图像？",
+      "a": "较旧的浏览器，例如16之前的Safari，没有AVIF解码器。请更新浏览器，或使用当前版本的Chrome、Edge或Firefox。"
+    },
+    {
+      "q": "AVIF比WebP好吗？",
+      "a": "在相同质量下，AVIF通常生成更小的文件，但编码更慢，支持打开的程序也更少。WebP的兼容范围更广。"
+    }
+  ],
+  "related": ["formats/webp", "formats/heic", "formats/jpg"]
+}

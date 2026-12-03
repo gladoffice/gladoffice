@@ -8,7 +8,8 @@ export default {
   navPrivacy: 'פרטיות',
   navLicenses: 'רישיונות',
   navStyles: 'סגנונות',
-  navKnowledge: 'ידע',
+  navHelp: 'עזרה',
+  navDocs: 'תיעוד למפתחים',
   opensInNewTab: 'נפתח בכרטיסייה חדשה',
 
   // Not found (404.html)
@@ -60,7 +61,7 @@ export default {
   templatesText: 'התבניות של GladOffice נוצרות בידי התורמים לפרויקט בעזרת AI.',
   websiteTextHeading: 'טקסטים באתרים והנחיות',
   websiteText:
-    'הטקסטים שמופיעים רק באתרי GladOffice (תיאורי הסגנונות באתר הסגנונות והמאמרים במרכז הידע) מופצים ברישיון {ccBySa}. טקסטים שנכללים גם ביישום או בכלי שורת הפקודה, כמו מדריכי ה־AI והעזרה בתוך היישום, מופצים עם הקוד ברישיון Apache License 2.0.',
+    'הטקסטים שמופיעים רק באתרי GladOffice, כלומר תיאורי הסגנונות באתר הסגנונות והמאמרים באתר העזרה, מופצים ברישיון {ccBySa}. טקסטים שנכללים גם ביישום או בכלי שורת הפקודה, כמו המדריכים לבינה מלאכותית והעזרה בתוך היישום, מופצים עם הקוד ברישיון Apache 2.0.',
   promptsText: 'ההנחיות הזמינות להעתקה באתר הסגנונות וביישום מוקדשות לנחלת הכלל לפי {cc0}.',
   promptsCheck:
     'לפני השימוש במה שה־AI מפיק מהנחיה, יש לבדוק את התוצאה ולוודא שאינה מפרה זכויות של אחרים.',
@@ -103,6 +104,8 @@ export default {
   builtOn3d: 'three.js (מודלים וסצנות 3D).',
   builtOnPictures:
     'ONNX Runtime, U²-Net (הסרת רקע מתמונות) ו-MI-GAN (הסרת עצמים ופגמים; המודל אומן על מערך הנתונים Places2, שיוצריו מעמידים לשימוש במחקר אקדמי ולמטרות חינוך);',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba וכן pypinyin (המרת טקסט לדיבור במצב לא מקוון; נתוני האימון של הקולות הסיניים של Kokoro נרכשו ברישיון מאת LongMaoData).',
   enginesText:

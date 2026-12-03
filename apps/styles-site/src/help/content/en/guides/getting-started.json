@@ -1,0 +1,202 @@
+{
+  "title": "Getting started: files, saving and offline use | GladOffice",
+  "description": "How to start or open a document in GladOffice, how saving and recovery copies work in your browser, and how to set it up for use without a connection.",
+  "h1": "Getting started",
+  "lead": "How to start or open a document, how saving and unsaved changes work, and what to set up before you work without a connection.",
+  "glyph": "rocket",
+  "sections": [
+    {
+      "h2": "Start or open a document",
+      "list": [
+        {
+          "text": "Each card on Home starts a new document in its app. An address such as `gladoffice.com/new/doc` does the same from a bookmark or a link: `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` and `music` work the same way.",
+          "src": [
+            "docs/spec/shell.md › New links",
+            "apps/web/src/new-links.ts",
+            "e2e/web/new-links.spec.ts"
+          ]
+        },
+        {
+          "text": "Format names work in the address too: `/new/docx`, `/new/xlsx` and `/new/pptx` start a document whose first Save suggests that format, and `/new/md` starts a Markdown file in Code & Text.",
+          "src": ["docs/spec/shell.md › New links (Format aliases choose the first save)"]
+        },
+        {
+          "text": "Open a file with Ctrl+O (⌘O on a Mac) or by dropping it anywhere on the window; it goes to the app for its extension, in a tab of its own. When you hide the Home heading, a **+** button after the tabs does the same.",
+          "src": [
+            "docs/spec/shell.md › Header (Open), Files (Opening)",
+            "apps/web/src/i18n/en.ts openOrDropFile",
+            "apps/web/src/file-kind.ts kindForFile",
+            "apps/web/tests/components/header-open.test.ts hiding the Home heading shows the top bar's Open button, which opens the file picker"
+          ]
+        },
+        {
+          "text": "Ctrl+K (⌘K) opens **Commands**: a new document of each kind, Batch convert, open, save, switch tab, theme and language. In the Document and Spreadsheet apps Ctrl+K inserts a link, and in Design it opens Design's own commands.",
+          "src": [
+            "docs/spec/shell.md › Command palette",
+            "apps/web/src/i18n/en.ts commandPalette",
+            "apps/web/tests/components/command-palette.test.ts the command palette builds commands when opened and runs the chosen command"
+          ]
+        },
+        {
+          "text": "**Batch convert**, the last card on Home, converts many files at once, to one format for all or to a format per type.",
+          "src": [
+            "docs/spec/shell.md › Batch convert page",
+            "docs/spec/conversions.md › 10",
+            "apps/web/src/i18n/en.ts label_convert, convertOneForAll, convertPerType"
+          ]
+        },
+        {
+          "text": "**Other viewers** on Home lists the ten viewers and **Hex**, which shows any file as bytes, whatever its type (**Open a file as hex**).",
+          "src": [
+            "docs/spec/viewers.md › Shell (Other viewers page)",
+            "apps/web/src/i18n/en.ts label_viewers, label_hex, viewersOpenAsHex",
+            "apps/web/tests/workspace-viewers.test.ts choosing Hex asks for any file and opens it as hex whatever its type"
+          ]
+        },
+        {
+          "text": "The Template library starts with the templates most people are likely to want, and a template made for an occasion moves up as its day comes near: from six weeks before for the biggest holidays, such as Christmas, Chinese New Year, Black Friday or Diwali, from two weeks before for most other days, and from one week before for international and awareness days. An occasion kept only in some regions moves up less elsewhere, judged by your browser's language. The order is worked out in your browser; nothing is sent.",
+          "src": [
+            "docs/spec/template-semantics.md › Importance and the library's order (Effective score, Occasion boost, Tiers, Region)",
+            "packages/templates/src/importance.ts OCCASION_TIERS, occasionBoost, rankTemplates",
+            "packages/templates/src/importance.test.ts the library orders by importance plus boost, ties newest first then by file name",
+            "packages/templates/src/importance.test.ts a regional occasion outside its region gets half the boost"
+          ]
+        },
+        {
+          "text": "With no search words, the image library, the SVG asset library and the sound effects library list everything one category after another, and within a category the items that the most templates use come first, then the newest. A search lists the best matches first.",
+          "src": [
+            "docs/spec/libraries.md › 8. Browse order",
+            "packages/templates/src/picture-library.test.ts browse without a query lists the subject groups in rail order, most used first, typical then newest on ties",
+            "apps/svg/src/library-order.test.ts the SVG browse order is the category rail, then most used, rigged characters, newest batch and id"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Saving and unsaved changes",
+      "list": [
+        {
+          "text": "**Save** (Ctrl+S, ⌘S on a Mac) writes over the file you opened where the browser lets a page write files, as Chrome and Edge on a computer do. In other browsers, Save downloads a new copy and tells you so. A save dialog that fails to open also falls back to a download, never to nothing.",
+          "src": [
+            "docs/spec/shell.md › Files (Saving)",
+            "apps/web/tests (a save picker that aborts at once falls back to a download and says so)",
+            "general: the File System Access API ships in Chromium browsers on desktop, not in Firefox or Safari (MDN, showSaveFilePicker browser compatibility)"
+          ]
+        },
+        {
+          "text": "Changes you have not saved are copied into the browser's storage once you stop typing for a few seconds. After a crash or a reload your tabs come back with those changes. Copies that no open tab claims, for example from another window, are offered once, to **Restore** or **Discard**.",
+          "src": [
+            "docs/spec/quality.md › Recovery copies (an edit gets a recovery copy once input rests 3 seconds; Crash or kill)",
+            "docs/spec/shell.md › Files (Recovery)",
+            "apps/web/tests/workspace-recovery.test.ts recovery copies no tab claims are offered in one notice, to restore or discard"
+          ]
+        },
+        {
+          "text": "Closing a tab with unsaved changes asks whether to save, discard them or cancel.",
+          "src": [
+            "docs/spec/shell.md › Files (Recovery: Closing a tab with unsaved changes asks Save, Discard or Cancel)"
+          ]
+        },
+        {
+          "text": "Every editor's File menu has **Version history…**. Each save keeps a copy of the document in this browser or in the desktop app: the last 20 saves of each document, and 200 MiB for all of them together. Choose a version and press **Preview** to open it in a new tab beside the document, or **Restore** to reopen the tab on it, unsaved, so nothing changes until you save. In the [Document](apps/doc) and [PDF](apps/pdf) apps, **Compare with current** shows what changed since that save.",
+          "src": [
+            "docs/spec/version-history.md › What is kept, Storage and retention, The File menu row, The dialog",
+            "apps/web/src/i18n/en.ts versionHistoryMenu, versionPreview, versionRestore, versionCompare",
+            "apps/web/tests/version-store.test.ts a file keeps its last 20 versions, the oldest pruned first",
+            "e2e/web/version-history.spec.ts two saves list two versions; Restore brings back the first, unsaved; Preview opens a copy"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Working without a connection",
+      "list": [
+        {
+          "text": "Open **Download & storage** in the top bar to install GladOffice from your browser. The web app comes in two sizes, shown with their download size: **full** keeps every feature on your device, while **light** fetches the document converter, text recognition and **Remove background** the first time you use them.",
+          "src": [
+            "docs/spec/shell.md › Install (Entries, The comparison table, Web app · full and light are one install)",
+            "apps/web/src/install-offer.ts",
+            "apps/web/src/i18n/en.ts downloadStorage, installRow_cutout"
+          ]
+        },
+        {
+          "text": "You can switch between full and light later in the same dialog. On a mobile or metered connection the full download asks before it starts.",
+          "src": [
+            "docs/spec/shell.md › Install (The choice: Switch to full, Switch to light; Metered connections)",
+            "apps/web/tests/install-offer.test.ts a metered connection needs a confirmation before the full download"
+          ]
+        },
+        {
+          "text": "An app you have opened once opens again without a connection, in a browser tab or the installed app. A few rarely used parts, such as AI, need one use online first.",
+          "src": [
+            "docs/spec/quality.md › Offline (an editor opened once … opens offline with its likely parts; its rare parts need a first use online)"
+          ]
+        },
+        {
+          "text": "Fonts, templates, library pictures and the music library download when you first use them and then stay available. AI always needs a connection to your provider.",
+          "src": ["docs/spec/shell.md › Install (the comparison table's legend and AI row)"]
+        }
+      ]
+    },
+    {
+      "h2": "Home, Settings and the top bar",
+      "list": [
+        {
+          "text": "Each card and section of Home can be hidden or moved. Hidden ones wait in the **Hidden** menu, and Settings › **Restore default Home layout** brings back the layout of a first visit.",
+          "src": [
+            "docs/spec/shell.md › Home (Home choices), Settings",
+            "apps/web/src/i18n/en.ts hiddenHomeItemsCount, hideHomeItem",
+            "apps/web/src/settings/locales/en.ts settingsRestoreLayout",
+            "apps/web/tests/components/settings-dialog.test.ts Restore default Home layout resets the layout and Undo brings it back"
+          ]
+        },
+        {
+          "text": "**Settings**, the gear in the top bar, holds choices that apply at once: **Your name**, the one name put on your PDF annotations and your Design and Presentation comments; **Motion** (follow the system, full, reduced or none); whether Home shows its heading and the card descriptions; and, in a browser, whether a middle click opens links in a new browser tab.",
+          "src": [
+            "docs/spec/shell.md › Settings",
+            "apps/web/src/settings/locales/en.ts",
+            "apps/web/tests/components/settings-dialog.test.ts the Settings dialog lists Links and Home and applies each change at once",
+            "docs/spec/shell.md › Settings (You, Motion)",
+            "apps/web/src/settings/locales/en.ts settingsName settingsMotion"
+          ]
+        },
+        {
+          "text": "Settings › **Back up** has **Export settings**, which saves your choices, Home layout, theme, language and each editor's preferences to a file, and **Import settings…**, which brings them back here or on another device. AI provider keys are never exported. In a browser, the export can also hold the documents stored in that browser.",
+          "src": [
+            "docs/spec/shell.md › Settings (Back up)",
+            "apps/web/src/settings/locales/en.ts settingsBackup settingsExport settingsImport settingsExportKeys settingsExportDocuments",
+            "apps/web/tests/settings-transfer.test.ts settings export and import round trip by category"
+          ]
+        },
+        {
+          "text": "**Information** in the top bar links to the Styles, Help, Licenses, Privacy and About pages, each in a new tab, so your open files stay.",
+          "src": ["docs/spec/shell.md › Header (Information)", "apps/web/src/i18n/en.ts info"]
+        },
+        {
+          "text": "**Download & storage** compares the desktop app with the web app's full and light installs, and shows how much space GladOffice's offline files take, with **Clear offline downloads**. In the desktop app the button opens **Updates & storage**.",
+          "src": [
+            "docs/spec/shell.md › Install (The comparison table, Storage)",
+            "apps/web/src/i18n/en.ts downloadStorage, installClearOffline, appUpdatesStorage"
+          ]
+        },
+        {
+          "text": "On a screen 650 px wide or narrower, the top bar's buttons fold into one **Menu** button.",
+          "src": [
+            "docs/spec/shell.md › Header (Narrow bar)",
+            "apps/web/src/i18n/en.ts menu",
+            "apps/web/tests/components/bar-menu.test.ts at 650 px and narrower every icon of the bar gives way to the one Menu"
+          ]
+        },
+        {
+          "text": "In Design, Website & App, Presentation, Video, Image and SVG Vector, scrollbars over the canvas show while the page is not wholly in view. Drag one to pan, or click beside its thumb to move about one view.",
+          "src": [
+            "docs/spec/editors.md › Canvas scrollbars",
+            "packages/ui/src/svelte/CanvasScrollbars.svelte",
+            "packages/ui/src/canvas-scroll.ts"
+          ]
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/office-files", "guides/shortcuts", "guides/troubleshooting"]
+}

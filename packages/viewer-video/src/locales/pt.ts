@@ -29,4 +29,7 @@ export default {
     'Este navegador não consegue codificar o áudio para {format}: o vídeo salvo fica sem áudio',
   scaledDown:
     'Este navegador não consegue codificar {format} neste tamanho de vídeo: ele foi salvo em {width} × {height}',
+  // English until translated
+  opusSound:
+    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it',
 } satisfies Record<keyof typeof en, string>

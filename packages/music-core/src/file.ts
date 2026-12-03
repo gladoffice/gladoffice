@@ -277,7 +277,7 @@ const trackSchema = z.strictObject({
   extensions: extensionsSchema,
 })
 
-const musicDocSchema = z.strictObject({
+export const musicDocSchema = z.strictObject({
   format: z.literal('gladmusic'),
   schema: z.literal(FILE_SCHEMA),
   synth: z.number().int().min(1).optional(),
@@ -437,15 +437,18 @@ export function readMusicFile(input: Uint8Array | string): {
       return { doc, newer: lenient ? { schema: FILE_SCHEMA, minor } : null }
     }
     const issues = parsed.error.issues
-    // a newer minor's field: dropped, then the score is checked again
-    const unknown = lenient && issues.find((i) => i.code === 'unrecognized_keys')
-    if (unknown && unknown.code === 'unrecognized_keys') {
-      const issue = unknown
-      const holder = issue.path.reduce<unknown>(
-        (value, key) => (value as Record<PropertyKey, unknown>)[key],
-        raw,
-      ) as Record<string, unknown>
-      for (const key of issue.keys) delete holder[key]
+    // a newer minor's fields: all dropped at once, then the score is checked again (one check
+    // per field made a newer file with a field on each of 32 tracks take 33 checks)
+    const unknown = lenient ? issues.filter((i) => i.code === 'unrecognized_keys') : []
+    if (unknown.length) {
+      for (const issue of unknown) {
+        if (issue.code !== 'unrecognized_keys') continue
+        const holder = issue.path.reduce<unknown>(
+          (value, key) => (value as Record<PropertyKey, unknown>)[key],
+          raw,
+        ) as Record<string, unknown>
+        for (const key of issue.keys) delete holder[key]
+      }
       continue
     }
     const issue = issues[0]!

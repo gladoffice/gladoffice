@@ -13,7 +13,6 @@ describe('Docs dock presets', () => {
       expect.arrayContaining([
         'docs.summarize',
         'docs.polish',
-        'docs.polish-selection',
         'docs.tidy',
         'docs.proofread',
         'docs.proofread-selection',
@@ -25,7 +24,7 @@ describe('Docs dock presets', () => {
         'docs.translate-replace:vi',
       ]),
     )
-    expect(ids).toHaveLength(9 + 3 * TRANSLATE_LANGS.length)
+    expect(ids).toHaveLength(8 + 3 * TRANSLATE_LANGS.length)
     expect(ids.some((id) => id.endsWith(':xx'))).toBe(false)
     for (const lang of LANGS) {
       const presets = await loadDocsAgentPresets(lang)
@@ -38,10 +37,16 @@ describe('Docs dock presets', () => {
         prompt: t('aiSummarizePrompt'),
         requiresSelection: false,
       })
-      expect(byId('docs.polish-selection')).toMatchObject({
-        prompt: t('aiPolishSelectionPrompt'),
-        requiresSelection: true,
-      })
+      // the dock's chips: Summarize, Polish and Format (Tidy) send the whole document
+      for (const [id, label, prompt] of [
+        ['docs.polish', 'aiPolishBtn', 'aiPolishPrompt'],
+        ['docs.tidy', 'aiTidyBtn', 'aiTidyPrompt'],
+      ] as const)
+        expect(byId(id)).toMatchObject({
+          label: t(label),
+          prompt: t(prompt),
+          requiresSelection: false,
+        })
       expect(byId('docs.proofread').prompt).toBe(t('ribbonEditorPrompt'))
       expect(byId('docs.comments').prompt).toBe(t('ribbonAiCommentsPrompt'))
       expect(byId('docs.revisions').prompt).toBe(t('ribbonAiRevisionsPrompt'))

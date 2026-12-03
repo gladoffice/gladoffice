@@ -7,6 +7,8 @@ import { PROMPT_ZH } from '../src/prompt/strings-zh'
 import { composePrompt } from '../src/prompt/style-prompt'
 import { faceDownloads, promptData } from '../tools/prompts/data'
 import {
+  fieldsPath,
+  neverSentencesPath,
   PROMPT_LANGS,
   ownPromptStrings,
   promptPath,
@@ -34,11 +36,19 @@ describe('style prompts', () => {
       expect(strings, lang).toBeDefined()
       expect(promptPath('memphis', lang)).toContain(`/prompt/${lang}/`)
       const file = JSON.parse(files.get(promptPath('memphis', lang))!)
+      // the numeric prompt fields ship once, in their own buckets (8.1, Prompt fields)
+      const fields = JSON.parse(files.get(fieldsPath('memphis'))!)
+      // and so do the never lists' sentences, per language (8.1, Final check)
+      const never = JSON.parse(files.get(neverSentencesPath('memphis', lang))!)
+      file.memphis = { ...file.memphis, ...fields.memphis, never: never.memphis }
       const text = await stylePrompt(file, 'memphis', { lang, purpose: 'user' })
       expect(text, lang).toBe(
-        composePrompt(promptData('memphis', lang as DataLang | 'zh-TW'), strings!, {
-          purpose: 'user',
-        }),
+        composePrompt(
+          promptData('memphis', lang as DataLang | 'zh-TW'),
+          // a language without its own check words uses the English ones
+          { ...strings!, check: strings!.check ?? PROMPT_EN.check },
+          { purpose: 'user' },
+        ),
       )
       expect(text, lang).not.toContain("Answer in the user's language.")
     }
@@ -109,7 +119,8 @@ describe('style prompts', () => {
     const o = { lang: 'zh', purpose: 'user' as const, kind: 'site' as const, plan: true }
     const plain = await stylePrompt(file, 'memphis', { ...o, examples: [...examples] })
     const zh = await stylePrompt(file, 'memphis', { ...o, examples: [...examples], guide })
-    expect(zh).toBe(`${plain}\n${section}`)
+    // the guide's own review request replaces the check list's look-and-fix line (8.1, Final check)
+    expect(zh).toBe(`${plain.replace(`\n${PROMPT_ZH.check!.preview}\n`, '\n')}\n${section}`)
     expect(zh).toBe(withGuide(plain, guide))
     // everything else stays in the prompt's language
     expect(zh).toContain(`## ${PROMPT_ZH.look}`)
@@ -297,7 +308,14 @@ describe('style prompts', () => {
 
   it('ship as static buckets the entry reads, English plus a note for other languages', async () => {
     const files = staticFiles()
-    const file = (lang: string) => JSON.parse(files.get(promptPath('ukiyo-e', lang))!)
+    // the numeric prompt fields ship once, in their own buckets, as `createPrompts` merges them
+    const fields = JSON.parse(files.get(fieldsPath('ukiyo-e'))!)
+    const file = (lang: string) => {
+      const bucket = JSON.parse(files.get(promptPath('ukiyo-e', lang))!)
+      const never = JSON.parse(files.get(neverSentencesPath('ukiyo-e', lang))!)
+      bucket['ukiyo-e'] = { ...bucket['ukiyo-e'], ...fields['ukiyo-e'], never: never['ukiyo-e'] }
+      return bucket
+    }
     const opts = { purpose: 'template', kind: 'poster' } as const
     expect(await stylePrompt(file('en'), 'ukiyo-e', { lang: 'en', ...opts })).toBe(
       composePrompt(promptData('ukiyo-e', 'en'), PROMPT_EN, opts),

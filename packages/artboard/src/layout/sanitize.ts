@@ -6,9 +6,20 @@
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 const nonNeg = (v: unknown) => num(v) && v >= 0
 const insets = (v: unknown) =>
-  typeof v === 'object' && v !== null && ['t', 'r', 'b', 'l'].every((k) => num((v as Record<string, unknown>)[k]))
+  typeof v === 'object' &&
+  v !== null &&
+  ['t', 'r', 'b', 'l'].every((k) => num((v as Record<string, unknown>)[k]))
 const obj = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
+
+/** a hive's `{columns, gap}`: columns an integer 1–24, gap ≥ 0, nothing else */
+const hive = (v: unknown) =>
+  obj(v) &&
+  Object.keys(v).length === 2 &&
+  Number.isInteger(v.columns) &&
+  (v.columns as number) >= 1 &&
+  (v.columns as number) <= 24 &&
+  nonNeg(v.gap)
 
 const DIRECTIONS = new Set(['row', 'column'])
 const ALIGN = new Set(['start', 'center', 'end', 'stretch'])
@@ -45,7 +56,10 @@ const CHILD: Record<string, (v: unknown) => boolean> = {
 }
 
 /** only the known fields that pass their check */
-function clean(v: unknown, checks: Record<string, (v: unknown) => boolean>): Record<string, unknown> | null {
+function clean(
+  v: unknown,
+  checks: Record<string, (v: unknown) => boolean>,
+): Record<string, unknown> | null {
   if (!obj(v)) return null
   const out: Record<string, unknown> = {}
   for (const [k, x] of Object.entries(v)) if (checks[k]?.(x)) out[k] = x
@@ -55,7 +69,8 @@ function clean(v: unknown, checks: Record<string, (v: unknown) => boolean>): Rec
 /** a whole auto layout, or null: every required field valid */
 function validAutoLayout(v: unknown): boolean {
   if (!obj(v)) return false
-  for (const k of ['direction', 'gap', 'padding', 'align', 'justify']) if (!AUTO[k]!(v[k])) return false
+  for (const k of ['direction', 'gap', 'padding', 'align', 'justify'])
+    if (!AUTO[k]!(v[k])) return false
   return Object.entries(v).every(([k, x]) => AUTO[k]?.(x) ?? false)
 }
 
@@ -93,15 +108,26 @@ function cleanOverride(v: unknown, group: boolean): Record<string, unknown> | nu
  * Sanitizes an element's or a page's auto layout fields in place. `kind` says what carries
  * them: a group, another element, or a page.
  */
-export function sanitizeLayout(target: Record<string, unknown>, kind: 'group' | 'element' | 'page'): void {
+export function sanitizeLayout(
+  target: Record<string, unknown>,
+  kind: 'group' | 'element' | 'page',
+): void {
   const container = kind !== 'element'
   // drawn only, never stored
   delete target.drawScale
   if (target.chrome !== undefined && target.chrome !== 'status-bar') delete target.chrome
   if (target.autoLayout !== undefined && !(container && validAutoLayout(target.autoLayout)))
     delete target.autoLayout
-  if (target.scaleContent !== undefined && !(kind === 'group' && target.scaleContent === true && !target.autoLayout))
+  if (
+    target.scaleContent !== undefined &&
+    !(kind === 'group' && target.scaleContent === true && !target.autoLayout)
+  )
     delete target.scaleContent
+  if (
+    target.honeycomb !== undefined &&
+    !(kind === 'group' && !target.autoLayout && hive(target.honeycomb))
+  )
+    delete target.honeycomb
   // a page's `layout` is its slide layout's name: not ours
   if (target.layout !== undefined && kind !== 'page') {
     const l = clean(target.layout, CHILD)

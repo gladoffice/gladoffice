@@ -1,0 +1,89 @@
+{
+  "title": "Pembaca EPUB percuma, juga MOBI dan AZW3 | GladOffice",
+  "description": "Baca EPUB, MOBI, AZW3, FB2 dan CBZ dalam pelayar dengan penanda buku dan nota. Tukar EPUB kepada AZW3 untuk Kindle, PDF atau Word. Luar talian, tanpa akaun.",
+  "h1": "Baca buku EPUB, MOBI dan Kindle dalam pelayar",
+  "lead": "**Pembaca e-buku percuma.** Pembaca tenang dengan kandungan, penanda buku, serlahan dan nota. Ubah saiz fon, jarak baris dan warna halaman, dan tukar buku kepada AZW3 untuk Kindle, PDF untuk cetakan atau Word untuk suntingan.",
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
+  "glance": [
+    {
+      "label": "Komik (CBZ)",
+      "text": "Simpan sebagai EPUB, AZW3 atau PDF, bukan DOCX"
+    },
+    {
+      "label": "Tidak membuka",
+      "text": "Buku dilindungi DRM, KFX, CBR"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "book-open",
+      "title": "Selak halaman mengikut cara anda",
+      "text": "Halaman atau satu tatalan panjang. Selak dengan butang, kekunci anak panah, Page Up dan Page Down, atau leretan pada telefon atau tablet."
+    },
+    {
+      "glyph": "map-pin",
+      "title": "Ketahui kedudukan anda",
+      "text": "Peluncur kemajuan menunjukkan bab dan sejauh mana anda membaca; seret untuk melompat. Buku dibuka semula di tempat anda berhenti."
+    },
+    {
+      "glyph": "list",
+      "title": "Kandungan",
+      "text": "Jadual kandungan buku dalam panel sisi, dengan bab semasa ditandakan."
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Penanda buku, serlahan, nota",
+      "text": "Tandakan halaman. Pilih teks untuk menyerlahkannya atau menambah nota. Setiap nota disenaraikan dalam panel sisi dan membawa anda kembali ke tempatnya."
+    },
+    {
+      "glyph": "a-large-small",
+      "title": "Halaman yang selesa",
+      "text": "Saiz fon, jarak baris dan halaman Cerah, Sepia atau Malam. Pilihan anda diingati untuk setiap buku."
+    },
+    {
+      "glyph": "images",
+      "title": "Komik",
+      "text": "Arkib komik CBZ dibuka sebagai satu imej setiap halaman."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan dan mengeksport",
+      "list": [
+        {
+          "text": "**EPUB** disimpan sebagai EPUB 3 dan turut mempunyai jadual kandungan EPUB 2 supaya peranti pembaca lama dapat menyenaraikan bab. Ia mengandungi kulit buku dan satu fail bagi setiap bab."
+        },
+        {
+          "text": "**AZW3** ialah format Kindle. Kindle membaca AZW3 yang disalin kepadanya melalui kabel dan menyenaraikannya di bawah Buku. EPUB yang disalin dengan cara itu tidak boleh dibaca."
+        },
+        {
+          "text": "**PDF** menyusun buku pada halaman A5 untuk cetakan. Tulisan Cina, Jepun, Korea, Arab, Thai dan tulisan lain kekal sebagai teks yang boleh dicari."
+        },
+        {
+          "text": "**DOCX** memulakan setiap bab dengan Tajuk 1 dan mengekalkan tajuk, perenggan dan imejnya."
+        }
+      ]
+    },
+    {
+      "h2": "Dengan aplikasi lain",
+      "paragraphs": [
+        "Satu butang menukar buku kepada dokumen Word dan membukanya dalam [aplikasi Dokumen](apps/doc). Betulkan kesilapan taip, tulis semula bab atau tambah kulit, kemudian eksport semula sebagai EPUB."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa buku yang saya beli tidak dapat dibuka?",
+      "a": "Kebanyakan buku yang dibeli daripada Kindle, Apple Books, Kobo atau Google Play dilindungi DRM, yang menguncinya kepada aplikasi kedai itu. GladOffice tidak membuka atau membuang DRM. Ia memberitahu anda bahawa buku dilindungi dan bukannya memaparkan halaman rosak. Buku tanpa DRM (banyak penerbit, Project Gutenberg, Standard Ebooks, fail anda sendiri) dibuka seperti biasa."
+    },
+    {
+      "q": "Di manakah penanda buku dan nota saya disimpan?",
+      "a": "Dalam storan pelayar pada peranti ini, sehingga 200 buku (yang paling lama dibuang dahulu). Ia tidak mengikuti anda ke peranti atau pelayar lain. Mengosongkan data laman pelayar membuangnya; fail buku sendiri tidak pernah diubah."
+    },
+    {
+      "q": "Adakah selamat membuka buku daripada sumber tidak dikenali?",
+      "a": "Bab buku dipaparkan dalam kotak pasir yang tidak membenarkan skrip berjalan, dan pembaca tidak pernah memuatkan imej atau kandungan lain dari internet yang dirujuk buku. Pautan buku hanya dibuka apabila anda mengkliknya, dalam tab baharu."
+    }
+  ],
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
+}

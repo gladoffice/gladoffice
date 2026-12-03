@@ -152,6 +152,7 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
       tabs.push(info('song', { kind: 'music', title: 'Song.gladmusic', named: false }))
       return 'song'
     }),
+    versionHistory: vi.fn(async () => ({ versions: [] })),
     save: vi.fn(async () => ({ saved: true, name: 'a.docx', method: 'file-system' as const })),
     capture: vi.fn(async (_id: string, format?: string) => file(`a.${format ?? 'docx'}`, 'DOC')),
     openBytes: vi.fn(async (opened: { name: string; bytes: Uint8Array }, _activate: boolean) => {
@@ -812,6 +813,29 @@ describe('workspace control', () => {
     })
   })
 
+  it("a bridge caller's tab_execute tells the shell of an outside edit; the dock's does not", async () => {
+    // docs/spec/git-folder.md, AI edits
+    const { host } = setup()
+    const outsideEdit = vi.fn()
+    const withHook = { ...host, outsideEdit }
+    const bridge = createWorkspaceControl(withHook, { caller: 'bridge' })
+    expect(
+      await bridge.call('tab_execute', { tabId: 'b', tool: 'append', input: {} }),
+    ).toMatchObject({ ok: true })
+    expect(outsideEdit).toHaveBeenCalledWith('b', 'append')
+    // a call that changed nothing (a read) is no edit
+    const surface = await withHook.surface('b')
+    vi.mocked(surface!.execute).mockResolvedValueOnce({
+      ok: true,
+      value: { output: 'read', summary: 'Read' },
+    })
+    await bridge.call('tab_execute', { tabId: 'b', tool: 'design_read', input: {} })
+    expect(outsideEdit).toHaveBeenCalledTimes(1)
+    const dock = createWorkspaceControl(withHook, { caller: 'dock', tabId: 'b' })
+    await dock.call('tab_execute', { tabId: 'b', tool: 'append', input: {} })
+    expect(outsideEdit).toHaveBeenCalledTimes(1)
+  })
+
   it('a bridge caller gets compact JPEG pictures unless it asks for full ones', async () => {
     const { host, surfaces } = setup()
     const picture = { base64: 'YmlnIHBuZw==', mime: 'image/png' as const }
@@ -967,6 +991,7 @@ describe('workspace control', () => {
     const listed = bridge.listTools().tools
     expect(listed.filter((tool) => tool.destructive).map((tool) => tool.name)).toEqual([
       'tab_close',
+      'document_version_history',
       'document_save',
       'tab_execute',
     ])

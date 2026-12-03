@@ -3,6 +3,8 @@ import type { AiPanelStrings } from './en'
 
 export default {
   settingsSummary: 'AI प्रदाता और लोकल कुंजी सेटिंग',
+  statusKeyRemembered: 'कुंजी सहेजी गई',
+  statusKeySession: 'कुंजी केवल इस सत्र के लिए',
   byokTitle: 'अपनी कुंजी इस्तेमाल करें',
   byokNote:
     'GladOffice का कोई AI सर्वर, खाता या क्रेडिट नहीं है। केवल “भेजें” और “कनेक्शन जाँचें” आपके चुने हुए प्रदाता से संपर्क करते हैं, और प्रदाता अपने उपयोग के लिए शुल्क ले सकता है।',

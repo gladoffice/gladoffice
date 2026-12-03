@@ -1,0 +1,111 @@
+{
+  "title": "Fail IPYNB: cara membuka atau menukarnya | GladOffice",
+  "description": "Fail IPYNB ialah buku nota Jupyter: kod, teks dan output tersimpan dalam satu JSON. Buka dalam pelayar dan tukar kepada HTML, PDF atau skrip Python.",
+  "h1": "IPYNB",
+  "name": "Jupyter Notebook",
+  "lead": "Fail `.ipynb` ialah buku nota Jupyter. Ia mengandungi kod, teks yang ditulis dalam Markdown dan hasil kod, semuanya dalam satu fail JSON.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.ipynb`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/x-ipynb+json`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Project Jupyter, yang berkembang daripada IPython"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Fail teks JSON"
+    },
+    {
+      "label": "Versi semasa",
+      "value": "nbformat 4"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail IPYNB",
+      "paragraphs": [
+        "Buku nota mencampurkan penerangan dan kod. Anda menulis teks dalam sel Markdown, kod dalam sel kod, dan menjalankan kod sel demi sel. Hasil muncul di bawah setiap sel dan disimpan bersamanya dalam fail.",
+        "Namanya berasal daripada IPython Notebook, projek yang menjadi Jupyter. Buku nota lazim dalam analisis data, penyelidikan dan pengajaran, dan banyak menjalankan Python, walaupun kernel Jupyter tersedia untuk R, Julia dan bahasa lain."
+      ]
+    },
+    {
+      "h2": "Kandungannya",
+      "list": [
+        {
+          "text": "`metadata`: kernel dan bahasa sasaran buku nota, contohnya Python 3."
+        },
+        {
+          "text": "`cells`: senarai sel Markdown, kod dan mentah, setiap satunya dengan teks sumber."
+        },
+        {
+          "text": "Bagi setiap sel kod, bilangan pelaksanaan dan outputnya: teks bercetak, ralat dengan jejak balik, dan hasil dalam satu atau lebih bentuk seperti teks biasa, HTML, PNG atau SVG."
+        },
+        {
+          "text": "Imej, seperti carta, disimpan dalam JSON sebagai teks base64. Sebab itulah buku nota dengan banyak plot boleh bersaiz beberapa megabait."
+        }
+      ]
+    },
+    {
+      "h2": "Batasan format",
+      "paragraphs": [
+        "Buku nota menyimpan output pelaksanaan terakhir, bukan hasil langsung. Sesiapa yang membukanya melihat output seperti disimpan, walaupun kod atau data telah berubah sejak itu. Oleh sebab output dan struktur JSON sebahagian daripada fail, perubahan sukar dibaca dalam kawalan versi. Ramai menyimpan salinan `.py` untuk tujuan itu."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "notebook",
+      "text": "Memaparkan sel dengan Markdown dirender, kod diserlahkan dan output tersimpan, tanpa menjalankan apa-apa. Menyimpan buku nota sebagai HTML, PDF atau skrip Python."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Menyimpan kod", "Menyimpan output", "Sesuai untuk"],
+    "rows": [
+      {
+        "label": "IPYNB",
+        "cells": [
+          "Ya, dalam sel",
+          "Ya, disimpan bersama fail",
+          "Analisis yang dikongsi bersama hasilnya"
+        ]
+      },
+      {
+        "label": "PY",
+        "cells": ["Ya, satu skrip", "Tidak", "Menjalankan kod dan kawalan versi"]
+      },
+      {
+        "label": "HTML",
+        "cells": [
+          "Sebagai teks",
+          "Ya, sebagai halaman",
+          "Berkongsi hasil dengan orang yang tidak menggunakan Jupyter"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Sebagai teks", "Teks dan imej", "Cetakan dan laporan tetap"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bolehkah saya membuka fail IPYNB dalam penyunting teks?",
+      "a": "Ya, ia JSON biasa, tetapi sukar dibaca begitu: teks dibahagikan kepada baris dalam senarai, dan imej ialah rentetan base64 panjang. Pemapar buku nota memaparkannya seperti yang dimaksudkan."
+    },
+    {
+      "q": "Adakah fail IPYNB selamat dibuka?",
+      "a": "Membukanya dalam aplikasi Buku nota tidak menjalankan apa-apa: kod tidak pernah dijalankan, output JavaScript tidak pernah dijalankan, dan output HTML dipaparkan dalam bingkai terasing tanpa skrip. Menjalankan buku nota yang tidak anda percayai dalam Jupyter berbeza kerana kodnya berjalan pada komputer anda."
+    },
+    {
+      "q": "Adakah GladOffice membuka buku nota lama?",
+      "a": "Ya. Fail dalam nbformat 3, format buku nota IPython lama, dinaik taraf semasa dibaca."
+    }
+  ],
+  "related": ["formats/py", "formats/json", "formats/md"]
+}

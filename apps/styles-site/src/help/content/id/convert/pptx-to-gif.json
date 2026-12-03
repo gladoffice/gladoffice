@@ -1,0 +1,69 @@
+{
+  "title": "Ubah PowerPoint ke GIF animasi gratis | GladOffice",
+  "description": "Jadikan slide PPTX GIF animasi berulang di browser, dengan animasi dan transisi. Pilih ukuran dan laju bingkai. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah PowerPoint ke GIF animasi",
+  "lead": "Buat GIF berulang dari slide yang diputar di mana pun gambar bisa ditampilkan, beserta animasi slide.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa membuat GIF dari slide",
+    "text": "GIF animasi diputar sendiri dalam surel, percakapan, dokumen, dan halaman web yang tidak menerima video, serta berulang selamanya. Cocok untuk rangkaian singkat beberapa slide."
+  },
+  "steps": [
+    {
+      "title": "Buka presentasi Anda",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas presentasi. Untuk GIF yang singkat, buka satu slide atau sembunyikan slide yang tidak diperlukan."
+    },
+    {
+      "title": "Pilih GIF Animasi",
+      "text": "Pilih File › Ekspor desain, lalu pilih **GIF animasi**. Biarkan **Ekspor sebagai** pada GIF, atur **Resolusi** ke 360p, 480p, atau 720p dan **Laju bingkai** ke 10 atau 15 fps. Lalu atur **Detik per halaman** dan **Halaman**."
+    },
+    {
+      "title": "Ekspor",
+      "text": "Tekan **Ekspor** dan pilih lokasi penyimpanan `.gif`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Animasi dan transisi, dimainkan seperti dalam tayangan."
+    },
+    {
+      "text": "Bentuk slide pada resolusi yang Anda pilih untuk sisi pendeknya."
+    },
+    {
+      "text": "Pengulangan tanpa akhir, seperti pemutaran GIF umumnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "GIF memiliki maksimal 256 warna per bingkai, sehingga foto dan gradien terlihat berjalur."
+    },
+    {
+      "text": "Tanpa suara: GIF tidak bisa memuat audio."
+    },
+    {
+      "text": "Berkas GIF cepat membesar. Dialog memperingatkan di atas sekitar 15 MB dan menyarankan video."
+    },
+    {
+      "text": "Bingkai yang tidak berubah digabung menjadi satu bingkai lebih panjang, sehingga slide diam tetap kecil."
+    }
+  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
+  "faq": [
+    {
+      "q": "Bagaimana menjaga GIF tetap kecil?",
+      "a": "Gunakan 360p atau 480p dan 10 fps. Ekspor hanya slide yang diperlukan dan atur durasi tiap halaman tetap singkat."
+    },
+    {
+      "q": "Apakah Konversi massal menggunakan pengaturan dari dialog ekspor?",
+      "a": "**Pengaturan** › **GIF animasi** menggunakan nilai awal yang lebih besar: lebar 720 px pada 15 fps, dibandingkan dengan 480p dan 10 fps di dialog ekspor. Dalam konversi massal, ukuran merujuk pada lebar GIF, bukan sisi terpendek slide. Slide tanpa pengaturan durasi tampil selama 5 detik."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "APNG dan WebP animasi",
+      "paragraphs": [
+        "Dialog yang sama dapat menyimpan dua format animasi lain di **Ekspor sebagai**. **APNG** mempertahankan warna penuh dan transparansi, tetapi filenya lebih besar dan disimpan dengan ekstensi `.png`. **WebP** juga memakai warna penuh dengan berkas yang lebih kecil. Opsi ini hanya ada jika browser dapat menulis WebP, jadi tidak tersedia di Safari. Seperti GIF, keduanya berulang dan tidak bersuara."
+      ]
+    }
+  ]
+}

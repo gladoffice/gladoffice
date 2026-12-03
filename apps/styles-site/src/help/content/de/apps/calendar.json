@@ -1,0 +1,108 @@
+{
+  "title": "ICS-Kalender und VCF-Kontakte ansehen, ohne Upload | GladOffice",
+  "description": ".ics-Kalender als Liste oder Monat und .vcf-Kontakte mit Details im Browser ansehen. Termine oder Kontakte als CSV oder Excel exportieren. Ohne Konto.",
+  "h1": "ICS-Kalender und VCF-Kontakte ansehen und in eine Tabelle exportieren",
+  "lead": "Öffnen Sie eine Kalenderdatei, um Termine nach Datum oder in einer Monatsansicht zu sehen, oder eine Kontaktdatei, um alle Karten anzuzeigen. Speichern Sie beides als CSV oder XLSX mit einer Zeile je Termin oder Kontakt.",
+  "fan": ["vcf", "csv", "ics", "xlsx", "eml"],
+  "glance": [
+    {
+      "label": "Bearbeitet Termine oder Kontakte",
+      "text": "Nein. Die App Kalender & Kontakte ist ein Betrachter."
+    },
+    {
+      "label": "Zeigt aus Kalendern",
+      "text": "Termine (`VEVENT`). Aufgaben und Journaleinträge werden nicht angezeigt."
+    },
+    {
+      "label": "Liest Kontakte in",
+      "text": "vCard 2.1, 3.0 und 4.0"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "list",
+      "title": "Termine nach Datum",
+      "text": "Die Listenansicht zeigt jeden Termin unter seinem Tag, mit Uhrzeit oder Ganztägig und der Wiederholungsregel in Worten."
+    },
+    {
+      "glyph": "calendar-days",
+      "title": "Monatsansicht",
+      "text": "Die Monatsansicht zeigt jeweils einen Monat mit den Schaltflächen Vorheriger Monat und Nächster Monat. Sie beginnt beim aktuellen Monat oder beim Monat des ersten Termins, wenn der Kalender derzeit nicht läuft."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Wiederkehrende Termine",
+      "text": "Tägliche, wöchentliche, monatliche und jährliche Regeln werden ausgeschrieben, etwa „Alle 2 Wochen am Montag“, und in der Monatsansicht an jedem zutreffenden Tag angezeigt. Ausgelassene und verschobene Termine werden berücksichtigt."
+    },
+    {
+      "glyph": "globe",
+      "title": "Zeitzonen",
+      "text": "Terminzeiten werden in ihrer eigenen Zeitzone gelesen und in Ihrer angezeigt. So erscheint ein in Tokio festgelegtes Treffen in Berlin zur richtigen Uhrzeit."
+    },
+    {
+      "glyph": "mouse-pointer-click",
+      "title": "Termindetails",
+      "text": "Klicken Sie auf einen Termin, um Beginn, Ende, Ort, Organisator, Wiederholungsregel und Beschreibung zu sehen."
+    },
+    {
+      "glyph": "contact",
+      "title": "Kontakte mit Details",
+      "text": "Eine Kontaktdatei öffnet sich als Namensliste. Wählen Sie einen Namen aus, um Position, Organisation, Telefonnummern und E-Mail-Adressen samt Typ, Adressen, Geburtstag, Notiz und Websites zu sehen."
+    },
+    {
+      "glyph": "image",
+      "title": "Kontaktfotos",
+      "text": "Ein in der Karte gespeichertes Foto wird angezeigt. Ein Foto, auf das die Karte nur auf einer anderen Website verweist, wird nicht abgerufen."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Als CSV exportieren",
+      "text": "Datei › Speichern unter… schreibt eine UTF-8-CSV-Datei mit einer Kopfzeile in Ihrer Sprache und einer Zeile je Termin oder Kontakt, bereit für jede Tabellenkalkulation."
+    },
+    {
+      "glyph": "table",
+      "title": "Nach Excel exportieren",
+      "text": "Datei › Speichern unter… › Excel-Arbeitsmappe (.xlsx) schreibt dieselben Zeilen in ein Blatt mit fett gedruckten Überschriften."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Speichern und exportieren",
+      "paragraphs": [
+        "Termine erhalten die Spalten Titel, Beginn, Ende, Ganztägig, Ort, Beschreibung und Wiederholung. Kontakte erhalten Name, Organisation, Position, Telefonnummern, E-Mail-Adressen, Adressen, Geburtstag und Notiz. Mehrere Telefonnummern oder E-Mail-Adressen teilen sich eine Zelle, getrennt durch Semikolons."
+      ]
+    },
+    {
+      "h2": "Grenzen",
+      "list": [
+        {
+          "text": "Stündliche oder minütliche Wiederholungsregeln werden weder aufgelöst noch beschrieben. Bei solchen Terminen erscheint nur der erste Zeitpunkt."
+        },
+        {
+          "text": "Teilnehmer und Erinnerungen werden nicht angezeigt. Der Organisator erscheint in den Details, wird aber nicht exportiert."
+        },
+        {
+          "text": "Nennt ein Kalender eine dem Browser unbekannte Zeitzone, wird deren Standardversatz aus der Datei ohne Sommerzeit verwendet."
+        },
+        {
+          "text": "Kontaktfotos, Typen von Telefonnummern und E-Mail-Adressen sowie Websites werden nicht exportiert."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "In welcher Zeitzone werden Zeiten exportiert?",
+      "a": "In der Zeitzone Ihres Geräts, geschrieben als `YYYY-MM-DD HH:mm`. Ganztägige Termine werden als Datumswerte geschrieben, mit dem letzten vom Termin umfassten Tag als Ende."
+    },
+    {
+      "q": "Wie wird ein wiederkehrender Termin exportiert?",
+      "a": "Als eine Zeile. Die Spalte Wiederholung enthält die Regel in Worten, etwa „Jede Woche am Montag, 10 Mal“. Die einzelnen Termine werden nicht separat aufgelistet."
+    },
+    {
+      "q": "Warum beginnt eine Telefonnummer in der CSV-Datei mit einem Apostroph?",
+      "a": "Ein Wert, der mit `=`, `@` oder einem Plus- oder Minuszeichen gefolgt von einem Buchstaben beginnt, könnte in einer Tabellenkalkulation als Formel ausgeführt werden. Deshalb wird er als Text mit vorangestelltem Apostroph geschrieben. Gewöhnliche Telefonnummern wie `+1 555 0100` werden unverändert geschrieben."
+    }
+  ],
+  "related": ["apps/sheet", "apps/email", "apps/text"]
+}

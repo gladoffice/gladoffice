@@ -1,0 +1,79 @@
+{
+  "title": "XLSM文件：格式介绍与安全打开方法 | GladOffice",
+  "description": "XLSM是包含VBA宏的Excel工作簿。在浏览器中免费打开和编辑.xlsm文件；保存时保留宏，但从不运行。",
+  "h1": "XLSM",
+  "name": "启用宏的Excel工作簿",
+  "lead": "XLSM是内含VBA宏的Excel工作簿。除宏以外，它与XLSX的格式相同。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.xlsm`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.ms-excel.sheet.macroEnabled.12`"
+    },
+    {
+      "label": "创建者",
+      "value": "Microsoft"
+    },
+    {
+      "label": "首次发布",
+      "value": "2007年，随Excel 2007发布"
+    },
+    {
+      "label": "文件类型",
+      "value": "包含XML部件及二进制宏项目的ZIP压缩包"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是XLSM文件",
+      "paragraphs": [
+        "Excel 2007将工作簿分为两类。[XLSX](formats/xlsx)文件不会包含宏，因此可安全打开。XLSM文件则在常规工作表和样式之外，以二进制部件`xl/vbaProject.bin`存储VBA项目。",
+        "由于宏能在电脑上运行代码，Excel打开XLSM文件时会禁用宏，直到你允许；许多邮件系统也会阻止此类文件。"
+      ]
+    },
+    {
+      "h2": "GladOffice如何处理XLSM",
+      "paragraphs": [
+        "表格应用打开`.xlsm`文件，并保存为`.xlsm`。宏项目完整保留原样，因此再次在Excel中打开时，宏仍可使用。GladOffice从不运行宏。",
+        "“文件 › 另存为…”首先列出`.xlsm`，接着是不保留宏的`.xlsx`，然后是CSV、TSV和JSON（仅保留当前工作表中的值），最后是通过文档转换器保存的`.xls`和`.ods`。除了`.xlsm`和`.gladsheet`，其他类型都不保留宏。选择这些不保留宏的类型时，“另存为”对话框会在保存前提示：“此格式不会保存宏。”"
+      ]
+    },
+    {
+      "h2": "XLTM模板",
+      "paragraphs": [
+        "`.xltm`文件是启用宏的模板。打开后会生成新的`.xlsm`工作簿，首次保存时会询问存放位置。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "打开、编辑和保存`.xlsm`，保留宏但从不运行。可将当前工作表导出为PDF、CSV或TSV，将工作簿导出为网页。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "宏", "文件类型"],
+    "rows": [
+      {
+        "label": "XLSM",
+        "cells": ["支持，存于`xl/vbaProject.bin`", "XML部件组成的ZIP"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["不支持", "XML部件组成的ZIP"]
+      },
+      {
+        "label": "XLSB",
+        "cells": ["可以包含", "二进制部件组成的ZIP"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["可以包含", "二进制文件"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
+}

@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: Apache-2.0
+// The notice after a video export (docs/spec/video.md, 4; docs/spec/desktop.md, Linux media).
+import { describe, expect, it } from 'vitest'
+import { needsCodecHelp, videoNotice } from './export-formats'
+
+const APT = { command: 'sudo apt install gstreamer1.0-plugins-bad', aac: true }
+const DNF = {
+  command: 'sudo dnf install gstreamer1-plugins-bad-free gstreamer1-plugin-openh264',
+  aac: false,
+}
+
+describe('videoNotice', () => {
+  it('a browser keeps its wording when MP4 falls back to WebM', () => {
+    expect(videoNotice(['fallback', 'no-h264'], [], [], 'webm', 'mp4')).toBe(
+      'Exported. This browser cannot write MP4, so the video was saved as WebM.',
+    )
+  })
+
+  it('the Linux desktop app names the command that installs MP4 when MP4 falls back to WebM', () => {
+    const text = videoNotice(['fallback', 'no-h264'], [], [], 'webm', 'mp4', APT)
+    expect(text).toContain(
+      'GladOffice cannot write MP4 on this computer yet, so the video was saved as WebM.',
+    )
+    expect(text).toContain(
+      'run sudo apt install gstreamer1.0-plugins-bad in a terminal, then restart GladOffice.',
+    )
+  })
+
+  it('an unknown distribution or an AppImage gets the generic advice', () => {
+    expect(
+      videoNotice(['fallback', 'no-h264'], [], [], 'webm', 'mp4', { command: null, aac: true }),
+    ).toContain('install your distribution’s GStreamer “bad” plugins, then restart GladOffice.')
+  })
+
+  it('an MP4 with Opus sound says so, and the Linux desktop app adds the advice', () => {
+    expect(videoNotice(['opus-sound'], [], [], 'mp4', 'mp4')).toBe(
+      'Exported. The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
+    )
+    expect(videoNotice(['opus-sound'], [], [], 'mp4', 'mp4', APT)).toContain(APT.command)
+  })
+
+  it('Fedora gets no AAC advice for Opus sound, but keeps the H.264 advice', () => {
+    expect(videoNotice(['opus-sound'], [], [], 'mp4', 'mp4', DNF)).toBe(
+      'Exported. The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
+    )
+    expect(needsCodecHelp(['opus-sound'], DNF)).toBe(false)
+    expect(videoNotice(['fallback', 'no-h264'], [], [], 'webm', 'mp4', DNF)).toContain(DNF.command)
+  })
+
+  it('an MP4 refused only at its size or frame rate says so, without install advice', () => {
+    const text = videoNotice(['fallback', 'mp4-size'], [], [], 'webm', 'mp4', APT)
+    expect(text).toBe(
+      'Exported. This browser cannot write MP4 at this size and frame rate, so the video was saved as WebM; a lower resolution or frame rate may give MP4.',
+    )
+    expect(needsCodecHelp(['fallback', 'mp4-size'])).toBe(false)
+  })
+
+  it('the clips whose sound could not be read are named', () => {
+    expect(videoNotice(['sound-skipped'], [], ['Interview'], 'mp4', 'mp4')).toBe(
+      'Exported. Some sounds could not be read and are left out: Interview',
+    )
+  })
+
+  it('advice follows only notes that missing codecs cause', () => {
+    expect(needsCodecHelp(['morph', 'simplified'])).toBe(false)
+    // a WebM asked for and an MP4 written, or MediaRecorder's fallback: no H.264 encoder missing
+    expect(needsCodecHelp(['fallback'])).toBe(false)
+    expect(needsCodecHelp(['fallback', 'no-h264'])).toBe(true)
+    expect(needsCodecHelp(['opus-sound'])).toBe(true)
+    // other causes are possible: no advice
+    for (const n of ['no-sound', 'poster', 'sound-skipped']) expect(needsCodecHelp([n])).toBe(false)
+    expect(videoNotice(['sound-skipped', 'poster'], [], ['Clip'], 'mp4', 'mp4', APT)).not.toContain(
+      'restart GladOffice',
+    )
+    expect(videoNotice(['morph'], [], [], 'mp4', 'mp4', APT)).toBe(
+      'Exported. Morph plays as a fade.',
+    )
+  })
+})

@@ -798,7 +798,6 @@ export const pt = {
   appFormatPaneDetail: 'Eixos, espaçamento, separação',
   appGroupChartActions: 'Ações do gráfico',
   appRemoveFromSheet: 'Remover da planilha',
-  appGroupAiAssistant: 'Assistente de IA',
   appGroupTables: 'Tabelas',
   appFromSelection: 'Da seleção',
   appEditPivotTable: 'Editar Tabela Dinâmica',

@@ -10,6 +10,7 @@ import { TRACK_IGNORE } from '../editor/revisions'
 import { countWords } from '../word-count'
 import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import { opSignatures } from './ops'
+import { moreOpRecipes } from './more-op-catalog'
 import { DESIGN_MD_OP_SIGNATURE } from './design-tool'
 import { HTML_RULES } from './doc-writer-request'
 export { serializeRangeToHtml } from './protocol/serialize'
@@ -53,9 +54,11 @@ export const PREVIEW_TIGHT_CHARS = 20
  * Guide for the apply_ops tool: format, structure and batch operations travel
  * as a flat op list executed atomically by ops.ts. The signature lines come
  * from the op registry, so the guide cannot drift from the implementation.
- * The model reads it on demand (`guide ops`), not in the system prompt.
+ * The model reads it on demand (`guide ops`), not in the system prompt. Built on each read:
+ * the list, tab-stop and row-height ops add their signatures and recipes once their code has
+ * loaded (`loadMoreOps`, which the guide awaits; more-op-catalog.ts).
  */
-export const OPS_GUIDE = [
+const opsGuideLines = (): string[] => [
   'apply_ops runs a list of ops as ONE atomic transaction: every op is validated first and any invalid op rejects the whole batch (the error quotes the op\'s usage line). Each op is a flat object { op, target?, ...fields }. Fields are patches: a present field is set, null clears it, an absent field is left untouched — never repeat properties the user did not ask to change. Colors are "#RRGGBB", font sizes are points, lengths are twips (1 pt = 20 twips). Pass dryRun: true to validate and see the plan without changing the document.',
   '',
   'Target (all conditions are ANDed; provide at least one):',
@@ -82,6 +85,7 @@ export const OPS_GUIDE = [
   '- "Demote the \'Risk Notice\' level-2 heading to level 3" → ops: [{"op":"setHeadingLevel","target":{"nodeType":"docHeading","headingLevel":2,"containsText":"Risk Notice"},"level":3}]',
   '- "Delete blocks 3 to 5" → ops: [{"op":"deleteBlocks","target":{"blockIndexes":[3,4,5]}}]',
   '- "Turn blocks 2 to 4 into a numbered list" → ops: [{"op":"setList","target":{"blockIndexes":[2,3,4]},"kind":"number"}]',
+  ...moreOpRecipes(),
   '- "Center all images" → ops: [{"op":"setImageProperties","target":{"nodeType":"image"},"align":"center"}]',
   '- "In block 5, change 8% to 9%" → ops: [{"op":"findReplace","find":"8%","replace":"9%","target":{"blockIndexes":[5]}}]',
   '- "Bold every TODO:" → ops: [{"op":"setMatchedFont","text":"TODO:","bold":true}]',
@@ -89,20 +93,24 @@ export const OPS_GUIDE = [
   '- "Make the selected words 14 pt blue" (partial selection) → ops: [{"op":"setFont","target":{"scope":"selection"},"fontSize":14,"color":"#1A73E8"}]',
   '- "Two-character first-line indent for the whole document" (11 pt font) → one setParagraphFormat for docParagraph with "indentFirstLine":440',
   '- "Insert a table of contents at the beginning" → ops: [{"op":"insertToc","afterBlockIndex":-1}]; if the user wants the TOC on its own page, also setParagraphFormat the first body block after the TOC with "pageBreakBefore":true',
+  '- "Update the table of contents" → update_toc. For citations, list_sources or add_source to get the tag, then insert_citation. Use insert_bibliography for the source list. See guide references.',
   '- "Number the figures" → one insertField {"type":"SEQ","args":"Figure \\* ARABIC"} per caption paragraph (afterText places the number after the label); "refresh the numbering / the date" → [{"op":"updateFields"}]; a cross-reference is insertBookmark on the target paragraph, then insertField {"type":"REF","args":"Name \\h"} where it is cited',
   '- Cover page recipe: use insert_content to insert one paragraph each for title/subtitle/date at the start of the document, then setFont to enlarge the title (e.g. "fontSize":36), setParagraphFormat to center everything and give the title "spaceBefore":4800, and finally set "pageBreakBefore":true on the first body block after the cover',
+  "- Explaining with a visual: pick the form from the content. Steps or a journey → a numbered list, one step an item; events in time → a two-column table (date, event) in date order; a hierarchy of levels → a table with one row a level, the top level first; filtering or conversion (a funnel) → insert_chart, a bar chart sorted from the largest stage down, each stage's count on its bar; a trade-off → a two-column table with the same rows on both sides; two axes → a 2 × 2 table; numbers over categories or time → insert_chart; an anatomy or a diagram these cannot carry → the user's picture with a numbered caption list of its parts (a pyramid, cycle or Venn shape is drawn in Slides or Design, then inserted as a picture). Numbers and formulas go into the visual itself (the count in its row or bar, the equation as <formula> beside the step it explains), not in a separate list; no decorative mascots or clip art in an explanatory visual",
   '',
   'Discipline:',
   '- Read the "document block list" before issuing ops; anything like "paragraph N / a certain section" must be addressed with block indexes from the list — never guess;',
   '- Only give the fields the user explicitly asked to change;',
-  '- Protected blocks such as images cannot be modified with style ops (they are skipped); to change table content, use read_blocks to get the <table> and rewrite it wholesale with replace_blocks (the table keeps its column widths, borders, shading and cell formatting; cells whose text you leave unchanged keep their content untouched).',
+  '- Protected blocks such as images cannot be modified with style ops (they are skipped). For text in one table cell, use setTableCell with a table target and zero-based row and col. To rewrite a whole table, use read_blocks and replace_blocks (the table keeps its cell formatting and the content of unchanged cells).',
   '',
   'Known error cases (must avoid):',
   'BC-1 Giving fields the user did not ask for, wiping existing formatting by mistake;',
   'BC-2 A "whole document" formatting operation only changed docParagraph and missed docHeading/docListItem;',
   'BC-3 Addressing by word/character position (no such addressing exists); use block indexes, text containment or the selection instead;',
   'BC-4 Using findReplace sentence by sentence for rewrites such as translation/abbreviation; use replace_blocks (or replace_selection for a selected span) instead;',
-].join('\n')
+]
+
+export const opsGuide = (): string => opsGuideLines().join('\n')
 
 export { HTML_RULES }
 

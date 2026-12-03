@@ -178,7 +178,12 @@ const SCHEMAS = {
         .optional()
         .describe(`a built-in sound: ${SFX_IDS.join(', ')}`),
       piece: z.string().optional().describe('a music library piece id'),
-      file: z.string().optional().describe('a local audio file path (the CLI only)'),
+      file: z
+        .string()
+        .optional()
+        .describe(
+          'a local audio file path in the CLI; in the app "attachment:<index>", a sound the user attached',
+        ),
       name: z.string().min(1).max(200).optional(),
       id: z.string().min(1).optional(),
       ...clipFields,
@@ -288,7 +293,7 @@ function addAudioClip(
     throw new OpError(
       op.piece !== undefined
         ? `music piece "${op.piece}" could not be read here`
-        : `the audio file "${op.file}" could not be read here (local files: the CLI only)`,
+        : `the audio file "${op.file}" could not be read here (local files: the CLI only; in the app, an attached sound)`,
       'target_not_found',
     )
   if (op.id !== undefined && doc.audio?.some((c) => c.id === op.id))

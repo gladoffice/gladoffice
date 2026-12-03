@@ -1,0 +1,89 @@
+{
+  "title": "Soubor DOCM: dokument Word s makry, bezpečné čtení | GladOffice",
+  "description": "DOCM je dokument Word, který může obsahovat makra VBA. Otevřete a upravte ho v prohlížeči bez spuštění maker, při uložení je zachovejte nebo odstraňte.",
+  "h1": "DOCM",
+  "name": "Dokument Word s podporou maker",
+  "lead": "DOCM je dokument Word, který může obsahovat makra VBA, malé programy běžící ve Wordu. Kromě maker má stejný formát jako DOCX.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.docm`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.ms-word.document.macroEnabled.12`"
+    },
+    {
+      "label": "Autor",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Archiv ZIP částí XML s makry v `word/vbaProject.bin`"
+    },
+    {
+      "label": "Stejná rodina jako",
+      "value": "[DOCX](formats/docx) a [DOTX](formats/dotx)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor DOCM",
+      "paragraphs": [
+        "Od Office 2007 Word odděluje dokumenty s makry od těch bez maker. Soubor uložený s makry dostane příponu `.docm` a jiný hlavní typ obsahu, takže před otevřením poznáte, že může ve Wordu spouštět kód.",
+        "Makra jsou napsaná ve VBA. Automatizují úkoly, například vyplňování polí, ale lze je použít i k šíření malwaru, proto Word blokuje makra v souborech stažených z internetu."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice zachází s makry",
+      "list": [
+        {
+          "text": "Makra se nikdy nespouštějí. Aplikace Dokument otevírá jen text a rozvržení dokumentu."
+        },
+        {
+          "text": "Makra se uchovávají jako data. Uložení souboru jako DOCM či DOTM je zapíše zpět beze změny."
+        },
+        {
+          "text": "Uložení jako DOCX či DOTX odstraní projekt maker a jeho vazby. Dialog Uložit jako před uložením uvádí „Makra se v tomto formátu neukládají.“"
+        },
+        {
+          "text": "Samotný kód VBA nemůžete prohlížet ani upravovat."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Otevírá a upravuje DOCM bez spuštění maker, ukládá ho zpět s makry nebo ukládá kopii bez nich jako DOCX."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Makra", "Šablona"],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": ["Ne", "Ne"]
+      },
+      {
+        "label": "DOCM",
+        "cells": ["Ano", "Ne"]
+      },
+      {
+        "label": "DOTX",
+        "cells": ["Ne", "Ano"]
+      },
+      {
+        "label": "DOTM",
+        "cells": ["Ano", "Ano"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
+  "faq": [
+    {
+      "q": "Je bezpečné otevřít DOCM v GladOffice?",
+      "a": "GladOffice makra nikdy nespouští, takže otevření souboru nespustí žádný jeho kód. Makra ale v souboru zůstávají, proto buď opatrný při pozdějším otevření ve Wordu."
+    }
+  ]
+}

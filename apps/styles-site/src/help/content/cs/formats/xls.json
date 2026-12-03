@@ -1,0 +1,88 @@
+{
+  "title": "Soubor XLS: otevřete a převeďte staré sešity Excel | GladOffice",
+  "description": "XLS je binární formát sešitů Excel 97 až 2003. Otevřete a upravte .xls zdarma v prohlížeči, uložte zpět jako .xls nebo převeďte na XLSX.",
+  "h1": "XLS",
+  "name": "Sešit Excel 97–2003",
+  "lead": "XLS je formát sešitů používaný Excelem před rokem 2007. Mnoho starých zpráv, exportů a archivů jsou stále soubory `.xls`.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.xls`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.ms-excel`"
+    },
+    {
+      "label": "Autor",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Používají",
+      "value": "Výchozí formát Excel 97 až Excel 2003"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Binární soubor (BIFF8) uvnitř složeného souboru OLE2"
+    },
+    {
+      "label": "Velikost listu",
+      "value": "65 536 řádků × 256 sloupců"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor XLS",
+      "paragraphs": [
+        "XLS ukládá sešit v Binary Interchange File Format (BIFF), zabaleném do složeného souboru OLE2, stejného kontejneru jako staré soubory Word a PowerPoint. Microsoft zveřejnil formát jako specifikaci [MS-XLS].",
+        "Excel 2007 ho nahradil [XLSX](formats/xlsx), ale každá verze Excelu stále otevírá soubory `.xls` a některé systémy je pořád exportují."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice otevírá XLS",
+      "paragraphs": [
+        "Aplikace Tabulka otevírá `.xls` přes převodník dokumentů, sestavení LibreOffice běžící v prohlížeči; rámeček nad listem zobrazuje stahování a převod s tlačítkem Zrušit. Přenesou se styly, sloučené buňky a šířky sloupců a Uložit zapíše sešit zpět jako `.xls`.",
+        "Pokud převodník nemůže na stránce běžet, soubor otevře jednodušší vestavěná čtečka. Vytvoří novou kopii `.xlsx` s hodnotami a formáty kalendářních dat; formát `.xls` k uložení nenabízí. Čtečka neumí načíst většinu vzorců XLS, takže v těchto buňkách zůstanou jen výsledky."
+      ]
+    },
+    {
+      "h2": "Omezení formátu",
+      "list": [
+        {
+          "text": "Novější funkce Excelu, například vzorce dynamických polí, ve formátu neexistují."
+        },
+        {
+          "text": "Převodník zatím nevypisuje, co se při čtení či zápisu `.xls` nepřeneslo."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Otevírá a ukládá `.xls` přes převodník dokumentů, ukládá ho jako `.xlsx`, `.ods` či JSON přes Soubor › Uložit jako… a exportuje aktivní list jako PDF, CSV nebo TSV."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Uvnitř", "Řádky na list", "Otevírají"],
+    "rows": [
+      {
+        "label": "XLS",
+        "cells": ["Binární soubor BIFF8", "65 536", "Každá verze Excelu, LibreOffice"]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "ZIP s částmi XML",
+          "1 048 576",
+          "Excel 2007 a novější, většina tabulkových aplikací"
+        ]
+      },
+      {
+        "label": "XLSB",
+        "cells": ["ZIP s binárními částmi", "1 048 576", "Excel 2007 a novější"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
+}

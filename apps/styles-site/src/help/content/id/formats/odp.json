@@ -1,0 +1,87 @@
+{
+  "title": "Berkas ODP: cara membuka dan mengonversinya | GladOffice",
+  "description": "ODP adalah format presentasi OpenDocument LibreOffice Impress. Buka dan edit ODP gratis di browser, tetap simpan sebagai ODP, atau konversi ke PPTX atau PDF.",
+  "h1": "ODP",
+  "name": "Presentasi OpenDocument",
+  "lead": "ODP adalah format standar terbuka untuk presentasi. LibreOffice Impress menyimpannya secara bawaan.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.odp`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.oasis.opendocument.presentation`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "OASIS"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Paket ZIP berisi berkas XML"
+    },
+    {
+      "label": "Standar",
+      "value": "OASIS OpenDocument, ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas ODP",
+      "paragraphs": [
+        "ODP adalah bagian presentasi dari OpenDocument Format, standar OASIS yang juga menjadi ISO/IEC 26300. LibreOffice Impress memakainya secara bawaan, dan PowerPoint serta Keynote dapat membukanya. Beberapa badan publik meminta OpenDocument karena formatnya standar terbuka."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "`mimetype`, disimpan pertama tanpa kompresi, menyebut jenis presentasi."
+        },
+        {
+          "text": "`content.xml` berisi slide, dan `styles.xml` berisi halaman master serta gaya."
+        },
+        {
+          "text": "`meta.xml` berisi judul dan penulis, serta `Pictures/` berisi gambar."
+        }
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membuka ODP",
+      "paragraphs": [
+        "[Aplikasi Presentasi](apps/slides) membuka ODP melalui konverter dokumen kantor, LibreOffice untuk browser yang disajikan dari situs GladOffice. Konverter diunduh sekali, sekitar 35 MB, saat pertama diperlukan. Jika konverter dapat menulis ODP pada perangkat Anda, presentasi tetap ODP dan Simpan menulis `.odp` kembali. Jika tidak, berkas dibuka sebagai salinan `.pptx` baru, tanpa menyentuh aslinya."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Membuka dan mengedit presentasi melalui konverter dokumen kantor dan menyimpan sebagai ODP, atau sebagai PPTX atau PPT melalui File › Simpan Sebagai…."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Standar", "Format bawaan di"],
+    "rows": [
+      {
+        "label": "ODP",
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
+      },
+      {
+        "label": "KEY",
+        "cells": ["Tidak ada, milik Apple", "Keynote"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
+  "faq": [
+    {
+      "q": "Apakah semua isi ODP tetap utuh saat diedit di GladOffice?",
+      "a": "Tidak selalu. Konverter mengubahnya menjadi XML PowerPoint untuk diedit, lalu mengubahnya kembali saat disimpan, dan belum melaporkan bagian yang tidak dipindahkan. Simpan berkas asli jika presentasinya penting."
+    }
+  ]
+}

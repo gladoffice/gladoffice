@@ -334,7 +334,7 @@ function electric(
 export const GUITARS = {
   nylonGuitar: {
     group: 'plucked',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source: 'University of Iowa MIS, Guitar (Raimundo 118 classical guitar, nylon strings)',
     data: ['body-guitar.json'],
     range: [40, 88],
@@ -344,7 +344,7 @@ export const GUITARS = {
   },
   steelGuitar: {
     group: 'plucked',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source:
       'University of Iowa MIS, Guitar (Raimundo 118 classical guitar), with steel strings: brighter and longer',
     data: ['body-guitar.json'],

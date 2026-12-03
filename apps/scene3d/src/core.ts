@@ -142,7 +142,7 @@ function needsKtx2(bytes: Uint8Array, name: string): boolean {
 export async function openDoc(
   bytes: Uint8Array,
   name: string,
-  onNewerMinor?: SceneDocOptions['onNewerMinor'],
+  newer: Pick<SceneDocOptions, 'onNewerMinor' | 'onNewer'> = {},
 ): Promise<SceneDocLike> {
   let gl: ReturnType<typeof transcoder> | undefined
   if (needsKtx2(bytes, name))
@@ -154,7 +154,7 @@ export async function openDoc(
   try {
     return await SceneDoc.open(bytes, name, {
       ...(gl ? { renderer: gl.renderer } : {}),
-      ...(onNewerMinor ? { onNewerMinor } : {}),
+      ...newer,
     })
   } finally {
     gl?.dispose()

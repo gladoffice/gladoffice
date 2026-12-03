@@ -23,6 +23,11 @@ Many subpath exports (see `package.json`); the ones that matter:
   `commit`) and Cancel; hosts load it on use (docs/spec/font-embedding.md, 2).
 - The gallery frame (docs/spec/gallery-frame.md): `./gallery-dialog.css`, `./svelte/GalleryFrame.svelte`,
   `./svelte/GalleryGrid.svelte`, `./svelte/GalleryFilterSelect.svelte`, `./svelte/GalleryFilterToggle.svelte`.
+- The one AI mark (docs/spec/ai.md, AI mark): `./svelte/AiMark.svelte`, and `./ai-mark`
+  (`aiMarkTip(lang)` and `loadAiMarkStrings(lang)` for the localized tooltip, plus
+  `AI_MARK_PATH`, `AI_MARK_SVG` and `AI_MARK_STYLE`) for React
+  controls: the small star, tooltip "Uses your AI provider", on every control that sends content
+  to the user's AI provider and on no on-device feature.
 - Helpers: `./plain-click`, `./popover-dismiss`, `./menu-position`, `./screentip`,
   `./safe-external-url`, `./wheel-zoom`, `./font-list`, `./shape-library`, `./color-palette`.
 - `./region-keys`: F6, the key between the top bar and the open editor: `isRegionKey` for the
@@ -36,10 +41,10 @@ Many subpath exports (see `package.json`); the ones that matter:
 - `./zoom-keys`: the zoom keys of Music, the image editor and SVG (`zoomKey`, `editorZoomKey`;
   docs/spec/editors.md, Zoom keys); `ZoomGroup` re-exports them, so they load with the group.
 - `./convert-map-core`: `mountConvertMap`, the conversion map's choosing (plain JavaScript, no
-  imports), shared by the Knowledge site's maps and Batch convert's formats map
+  imports), shared by the Help site's maps and Batch convert's formats map
   (docs/spec/conversions.md, 10.8).
 - `./convert-map-route`: `routeToBoxes`, Batch convert's arrows, one per target box routed
-  through the gutters (the core's `route` option; the Knowledge site never loads it).
+  through the gutters (the core's `route` option; the Help site never loads it).
 - `.` (the root barrel): React components for Sheets. Svelte code never imports the root.
 
 ## Layout

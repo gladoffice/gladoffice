@@ -1,0 +1,65 @@
+{
+  "title": "XLSB do XLSX zdarma, binární Excel do XLSX | GladOffice",
+  "description": "Převeďte binární sešit Excel (.xlsb) na .xlsx v prohlížeči. Přenesou se hodnoty, vzorce a data všech listů. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod XLSB na XLSX",
+  "lead": "Získejte data z binárního sešitu Excel do běžného `.xlsx`, které přečte více programů. Kopie vznikne už při otevření souboru.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět XLSB na XLSX",
+    "text": "XLSB je v Excelu rychlý, ale mnoho jiných programů, online služeb a datových nástrojů ho neumí číst. XLSX je otevřený standard přijímaný téměř každým tabulkovým programem."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor XLSB",
+      "text": "Na této stránce stiskněte **Otevřít Tabulku** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.xlsb` do okna. Otevře se jako nový sešit se stejným názvem a příponou `.xlsx`."
+    },
+    {
+      "title": "Uložte XLSX",
+      "text": "Stiskněte Uložit nebo zvolte Soubor › Uložit. První uložení se zeptá, kam umístit nové `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny listy s názvy."
+    },
+    {
+      "text": "Všechny hodnoty: text, čísla a pravdivostní hodnoty."
+    },
+    {
+      "text": "Vzorce, které aplikace přepočítá."
+    },
+    {
+      "text": "Data zobrazená ve standardním krátkém formátu data nebo data a času."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Písma, výplně, ohraničení, číselné formáty kromě dat, šířky sloupců a sloučené buňky se nepřenášejí."
+    },
+    {
+      "text": "Grafy, obrázky, tabulky a kontingenční tabulky se nepřenášejí."
+    },
+    {
+      "text": "Makra se nezachovají a GladOffice neumí ukládat ve formátu `.xlsb`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Proč se formátování ztratí",
+      "paragraphs": [
+        "Staré formáty jako `.xls` a `.ods` procházejí LibreOffice, které zachovává styly. Sestavení LibreOffice v GladOffice nemá filtr XLSB, takže `.xlsb` čte jednodušší čtečka, která přebírá jen data. Pokud potřebujete formátování, uložte soubor jako `.xlsx` v Excelu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Musím pro XLSB stáhnout převodník dokumentů?",
+      "a": "Ne. Čtečka XLSB je součástí jádra aplikace Tabulka, takže se nic dalšího nestahuje."
+    },
+    {
+      "q": "Jak velký soubor XLSB můžu otevřít?",
+      "a": "Až 128 MiB."
+    }
+  ],
+  "related": ["convert/xls-to-xlsx", "convert/xlsx-to-csv", "formats/xlsb", "formats/xlsx"]
+}

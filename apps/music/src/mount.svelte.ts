@@ -33,12 +33,12 @@ import { isSilent, starterScore } from './starter'
 import { MusicController } from './controller.svelte'
 import { Player } from './player.svelte'
 import { dropFinalStop, loadStrings, translate, type MusicMessage } from './strings'
-import { AUDIO_EXPORTS, EXPORT_FORMATS, SAVE_FORMATS } from './formats'
+import { AUDIO_EXPORTS, EXPORT_FORMATS, SAVE_FORMATS, SCORE_IMPORT_EXTENSIONS } from './formats'
 import './music.css'
 import './zoom.css'
 
 const SCORE_EXPORTS = new Set(['pdf', 'svg', 'png'])
-const IMPORT_TYPES = ['.musicxml', '.xml', '.mxl', '.mid', '.midi', '.abc']
+const IMPORT_TYPES = SCORE_IMPORT_EXTENSIONS.map((ext) => '.' + ext)
 const sourceBase = (name: string) => name.replace(/\.[^.]+$/, '')
 /** The format as the export status names it: the menu's own name, not translated. */
 const FORMAT_NAMES: Record<string, string> = { musicxml: 'MusicXML', mid: 'MIDI', ogg: 'Ogg' }
@@ -476,7 +476,11 @@ export async function mountEditor(
   // The agent surface exists only for a shell-minted mount session (docs/spec/music.md).
   if (context.agentSessionId) {
     flushSync()
-    agent = createMusicAgentSurface(controller, () => props.strings)
+    agent = createMusicAgentSurface(
+      controller,
+      () => props.strings,
+      context.agentHost?.readAttachment?.bind(context.agentHost),
+    )
   }
 
   return {

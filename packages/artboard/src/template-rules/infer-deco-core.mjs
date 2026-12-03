@@ -120,7 +120,7 @@ const transparentColor = (c) =>
   /^#[0-9a-f]{3}0$/i.test(String(c))
 
 const filled = (el) => {
-  if (el.fillImage || el.fillPattern) return true
+  if (el.fillImage || el.fillPattern || el.fillSketch) return true
   return typeof el.fill === 'object' && el.fill !== null ? true : !transparentColor(el.fill)
 }
 const stroked = (el) => (el.strokeWidth ?? 0) > 0 && !transparentColor(el.stroke)

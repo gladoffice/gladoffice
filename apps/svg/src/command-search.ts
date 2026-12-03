@@ -5,7 +5,7 @@
 import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
 import { domSource, type CommandSearchSource } from '@gladoffice/ui/command-search'
 import { menusIn } from './components/MenuBar/menus'
-import { GROUPS } from './components/ShortcutsModal/ShortcutsModal.svelte'
+import { GROUPS } from './components/ShortcutsModal/groups'
 import { getLocaleMap } from './i18n'
 import { en } from './i18n/en'
 import type { Editor } from './store/editor.svelte'
@@ -48,7 +48,8 @@ export function source(editor: Editor, header: HTMLElement): CommandSearchSource
           if (row !== 'separator')
             shown.add(row.label).add(('shortcut' in row && row.shortcut) || '')
       // a menu button's key too (Zoom's): its rows are the commands, the key is shown on it
-      for (const control of root()?.querySelectorAll('[data-command], [aria-haspopup="menu"]') ?? [])
+      for (const control of root()?.querySelectorAll('[data-command], [aria-haspopup="menu"]') ??
+        [])
         shown.add(/\(([^()]+)\)$/.exec(control.getAttribute('title') ?? '')?.[1] ?? '')
       for (const key of root()?.querySelectorAll('.gladoffice-file-menu-key') ?? [])
         shown.add(key.textContent?.trim() ?? '')

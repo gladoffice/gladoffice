@@ -1,0 +1,88 @@
+{
+  "title": "Visor DXF: guarda como SVG, PNG o PDF en línea | GladOffice",
+  "description": "Consulta dibujos CAD en DXF en tu navegador: amplía, desplaza y oculta capas; guarda como SVG, PNG o PDF vectorial. Solo lectura, sin instalar nada.",
+  "h1": "Consulta dibujos DXF y guárdalos como SVG, PNG o PDF",
+  "lead": "Abre un dibujo `.dxf` de un programa CAD, amplía y desplázate por él, activa y desactiva capas y guarda lo que ves como SVG, PNG o PDF de una página.",
+  "fan": ["png", "dxf", "svg", "pdf"],
+  "glance": [
+    {
+      "label": "Lee",
+      "text": "DXF ASCII y binario, desde R12 hasta 2018"
+    },
+    {
+      "label": "Documento nuevo",
+      "text": "Ninguno. La aplicación Dibujo CAD abre un archivo; su enlace te pide que elijas uno"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "move",
+      "title": "Zoom y desplazamiento",
+      "text": "La rueda y el gesto de pellizcar amplían alrededor del puntero; arrastrar desplaza; **Ajustar** o la tecla `0` vuelve a mostrar todo el dibujo."
+    },
+    {
+      "glyph": "layers",
+      "title": "Activa y desactiva capas",
+      "text": "**Capas** muestra cada capa con una casilla. Las capas congeladas o desactivadas en el archivo aparecen desmarcadas."
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Fondo oscuro o claro",
+      "text": "El dibujo se abre sobre fondo oscuro, como en los programas CAD, y un botón lo cambia a blanco. El color 7 y los colores cercanos al fondo se dibujan en el tono opuesto para seguir siendo visibles."
+    },
+    {
+      "glyph": "palette",
+      "title": "Los colores del dibujo",
+      "text": "Los colores proceden de cada entidad, su capa o su bloque, del índice de colores de AutoCAD o de color verdadero."
+    },
+    {
+      "glyph": "drafting-compass",
+      "title": "Líneas, curvas, texto y bloques",
+      "text": "Se dibujan líneas, polilíneas, arcos, círculos, elipses, splines, rellenos y sombreados, texto, cotas, directrices y bloques anidados."
+    },
+    {
+      "glyph": "languages",
+      "title": "Texto en páginas de códigos antiguas",
+      "text": "El texto guardado en una página de códigos antigua, indicada en la cabecera del archivo, se lee con ella en vez de convertirse en caracteres extraños."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Guarda como SVG, PNG o PDF",
+      "text": "Guardar como escribe las capas visibles sobre el fondo elegido, con los colores reales de las líneas. El PDF es una página vectorial A3. El PNG tiene 4096 px en el lado más largo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Límites",
+      "list": [
+        {
+          "text": "Solo el espacio modelo; no se muestran las presentaciones del espacio papel."
+        },
+        {
+          "text": "Se omiten sólidos 3D, mallas, imágenes, ventanas gráficas y objetos proxy."
+        },
+        {
+          "text": "Todas las líneas se dibujan con grosor mínimo; no se representan los grosores ni los patrones de tipos de línea."
+        },
+        {
+          "text": "Sin medición, selección ni edición."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo abrir un archivo DWG?",
+      "a": "No. DWG es un formato cerrado, así que los archivos `.dwg` no se abren. Guarda primero el dibujo como DXF en tu programa CAD."
+    },
+    {
+      "q": "¿Por qué falta texto en mi PDF?",
+      "a": "El PDF escribe el texto en Helvetica, que solo incluye caracteres de Europa occidental. El resto del texto se omite del PDF y se muestra un aviso. Guarda como SVG o PNG para conservarlo."
+    },
+    {
+      "q": "¿Por qué se indica que mi dibujo es demasiado grande para mostrarlo?",
+      "a": "No se dibujan archivos de más de 64 MB ni con más de 2,000,000 de entidades tras expandir los bloques. Purga los bloques sin usar en tu programa CAD o guarda solo una parte del dibujo."
+    }
+  ],
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
+}

@@ -1,0 +1,109 @@
+{
+  "title": "Aplikasi desain poster, postingan, dan selebaran | GladOffice",
+  "description": "Desain postingan, selebaran, poster, CV, dan undangan dari templat di browser. Ekspor PNG, JPG, PDF, SVG, atau video. Tanpa unggah atau akun.",
+  "h1": "Desain postingan, poster, dan selebaran di browser",
+  "lead": "Mulai dari templat atau halaman kosong, tempatkan teks, gambar, bentuk, dan bagan, lalu ekspor gambar, PDF, SVG, atau video.",
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
+  "glance": [
+    {
+      "label": "Ukuran gambar",
+      "text": "1x, 2x, atau 3x ukuran halaman; PNG dapat memakai latar transparan"
+    },
+    {
+      "label": "Templat",
+      "text": "Templat siap pakai untuk postingan media sosial, story, selebaran, poster, CV, logo, undangan, kartu, dan lainnya; kartu Desain di Beranda menampilkan jumlahnya"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Templat dalam setiap bahasa",
+      "text": "Cari templat berdasarkan topik, acara, atau gaya dalam salah satu dari 21 bahasa antarmuka. Templat yang diterapkan ke desain mempertahankan teks dan gambar Anda sendiri."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Ubah ke ukuran apa pun",
+      "text": "Desain baru dibuka dalam ukuran A4 potret. Selama halaman masih kosong, Anda juga bisa memilih A4 lanskap, Persegi, atau **Lainnya**. Dengan File › Ubah ukuran desain, Anda dapat mengubah ukuran halaman, misalnya dari selebaran A4 menjadi postingan persegi. Setiap ukuran tercantum satu kali, dengan ukuran kertas di awal daftar dan pilihan orientasi Potret atau Lanskap. Penggaris menunjukkan ukuran sebenarnya dalam inci: lebar halaman A4 adalah 8,27 inci."
+    },
+    {
+      "glyph": "table",
+      "title": "Buat massal dari spreadsheet",
+      "text": "Ketik bidang seperti `{{Name}}` di halaman, tempel atau muat CSV, dan dapatkan satu halaman terisi per baris, hingga 500 baris. Berguna untuk tanda nama, sertifikat, dan kartu."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Hapus latar gambar",
+      "text": "**Hapus latar belakang** pada bilah alat atau menu klik kanan gambar membuka dialog dengan dua metode. **Hapus sekali klik** mendeteksi subjek dengan model bawaan berukuran kecil (U²-Net) dan menjadikan bagian lain transparan. **Menurut warna** menghapus warna yang Anda klik, dengan toleransi yang dapat diatur. Saat pertama digunakan, Hapus sekali klik mengunduh model dan lingkungan eksekusinya, sekitar 5 MB, dari situs GladOffice sendiri. Setelah itu fitur ini berfungsi tanpa koneksi."
+    },
+    {
+      "glyph": "images",
+      "title": "Pustaka gambar, ikon, dan kode QR",
+      "text": "Di bagian Pustaka pada panel Elemen, **Pustaka gambar** dan **Pustaka aset vektor SVG** menyisipkan gambar dan objek vektor yang dapat diedit. Panel ini juga memiliki set ikon yang dapat dicari serta kode QR untuk tautan atau teks. Tombol **Ganti** pada gambar menyarankan gambar dari pustaka."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Bagan dan tabel",
+      "text": "Sisipkan bagan dan tabel, lalu ubah angka bagan dengan **Edit data**."
+    },
+    {
+      "glyph": "film",
+      "title": "Animasi dan video",
+      "text": "Animasikan elemen, lalu ekspor desain sebagai video MP4 atau WebM dengan ukuran 720p, 1080p, atau ukuran asli halaman, atau sebagai GIF, APNG, atau WebP animasi hingga 720p."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Gambar dan edit bentuk",
+      "text": "Gambar dengan pena atau penyorot dan ubah isian, garis luar, gradien, serta tekstur."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Efek, filter, dan butiran",
+      "text": "Bentuk dan gambar dapat diberi bayangan, pijar, tepi lembut, pantulan, atau garis luar. Teks juga dapat diberi pijar. **Filter** pada gambar mengubah kecerahan, kontras, saturasi, keburaman, dan warna; **Tekstur** menambahkan **Butiran film** atau pola **Halftone** pada gambar atau latar belakang halaman."
+    },
+    {
+      "glyph": "layers",
+      "title": "Lapisan dan grup",
+      "text": "Panel Lapisan mencantumkan setiap elemen. Kelompokkan, pisahkan grup, dan pilih elemen di dalam grup."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Ekspor SVG yang dapat diedit",
+      "text": "Ekspor SVG menulis bentuk sebagai jalur dan teks sebagai teks asli."
+    },
+    {
+      "glyph": "type",
+      "title": "Font di setiap komputer",
+      "text": "Daftar font berisi font GladOffice yang disajikan dari situs kami sendiri, serta font di perangkat Anda. Templat hanya memakai font GladOffice, sehingga desain terlihat sama di setiap komputer."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan dan mengekspor",
+      "paragraphs": [
+        "Setiap halaman menjadi satu halaman PDF, dengan skala 96 piksel per inci, sehingga desain A4 atau US Letter menjadi halaman dengan ukuran A4 atau Letter yang sebenarnya. Teks tetap berupa teks asli yang dapat dipilih dalam font-nya jika font dapat disematkan; jika tidak, teks menjadi bagian gambar halaman dan pemberitahuan menyebut font tersebut. Tautan tetap dapat diklik.",
+        "Ekspor HTML dan SVG menyematkan berkas font yang diperlukan."
+      ]
+    },
+    {
+      "h2": "Dengan aplikasi lain",
+      "paragraphs": [
+        "Klik kanan gambar dan pilih **Edit gambar** untuk mengerjakannya di editor [Gambar](apps/image) di atas desain, dengan lapisan, retus, isian AI, dan pengenalan teks. **Terapkan** memasukkan kembali hasilnya. **Edit gambar di tab baru** membukanya di tab Gambar. Menyimpan di sana akan memperbarui desain. Gambar SVG dibuka di editor [Vektor SVG](apps/svg) dengan **Edit di editor Vektor SVG**, dan audio dibuka di editor [Audio](apps/audio) dengan **Edit di editor Audio**."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya memakai templat untuk pekerjaan komersial?",
+      "a": "Bisa. Karya yang dibuat dari templat, gambar, dan ikon GladOffice tidak memerlukan atribusi, termasuk untuk penggunaan komersial."
+    },
+    {
+      "q": "Bisakah saya menyalin desain sebagai gambar?",
+      "a": "Bisa. Dialog Ekspor memiliki **Salin halaman ini sebagai gambar** untuk PNG dan JPG, sehingga Anda dapat menempelkannya ke aplikasi lain."
+    },
+    {
+      "q": "Bisakah saya mengekspor semua halaman sekaligus?",
+      "a": "Bisa. Pilih **Semua** pada Halaman. PDF memuat semua halaman; PNG dan JPG berupa satu ZIP berisi gambar bernomor, dan SVG berupa ZIP berisi halaman."
+    }
+  ],
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
+}

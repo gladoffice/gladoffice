@@ -6,7 +6,8 @@
  * templates share (minus category ids and language names, which have their own
  * handling) plus a fixed list of common search intents, so a template's subject can
  * be found from any UI language, the hubs of the synonym groups (SYNONYM_HUBS) and the tags of
- * the typical pictures that every lexicon language has terms for (pictureTags, IMAGES.md §11a). A concept
+ * the typical pictures that every lexicon language has terms for (pictureTags, IMAGES.md §11a) and the tags
+ * of the libraries listed in lexicon/sources/library-concepts.json (libraryTags). A concept
  * already in lexicon/concepts.json stays while at least two templates share its tag; a new
  * concept needs at least three, so one-off pairs of tags do not grow every language's lexicon
  * shard.
@@ -86,6 +87,17 @@ function pictureTags() {
     .sort((a, b) => a.localeCompare(b))
 }
 
+/**
+ * The English tags of the libraries (SVG assets, sound effects, 3D models and scenes, music) that every lexicon language has terms
+ * for (lexicon/sources/library-concepts.json, written by the import of Dot's lexicon job LX1; docs/spec/libraries.md, 9): such a tag is a
+ * concept, so a search in any language finds the items of those libraries. The file is in a folder of its own because every .json
+ * file of lexicon/ itself is a language's table.
+ */
+function libraryTags() {
+  const file = join(root, 'lexicon', 'sources', 'library-concepts.json')
+  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []
+}
+
 // the current concepts: kept at two templates, new ones need three (see above)
 const conceptsFile = join(root, 'lexicon', 'concepts.json')
 const previous = new Set(
@@ -102,10 +114,12 @@ const top = [...freq.entries()]
   .filter(([k, n]) => n >= (previous.has(k) ? 2 : 3))
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   .map(([k]) => k)
-const concepts = [...new Set([...top, ...INTENTS, ...SYNONYM_HUBS, ...pictureTags()])]
+const concepts = [
+  ...new Set([...top, ...INTENTS, ...SYNONYM_HUBS, ...pictureTags(), ...libraryTags()]),
+]
 writeFileSync(conceptsFile, `${JSON.stringify(concepts, null, 0).replace(/","/g, '",\n"')}\n`)
 const added = concepts.filter((c) => !previous.has(c)).length
 const dropped = [...previous].filter((c) => !concepts.includes(c)).length
 console.log(
-  `✓ ${concepts.length} concepts (${top.length} from tags, ${concepts.length - top.length} extra intents, hubs and picture tags; ${added} new, ${dropped} dropped)`,
+  `✓ ${concepts.length} concepts (${top.length} from tags, ${concepts.length - top.length} extra intents, hubs, picture tags and library tags; ${added} new, ${dropped} dropped)`,
 )

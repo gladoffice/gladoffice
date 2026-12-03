@@ -59,7 +59,7 @@ const docsOnUse = new RegExp(
     /packages\/docx-engine\/src\/(?:metafile|tiff)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\//,
     /apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
     /apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog)\.svelte$/,
-    /apps\/docs\/src\/web-svelte\/(?:PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel|AiAskPopover)\.svelte$/,
+    /apps\/docs\/src\/web-svelte\/(?:PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel|AiAskPopover|ContextMenu)\.svelte$/,
     /apps\/docs\/src\/renderer\/(?:navigation-session|markdown-files|html-import|html-export)\.ts$/,
     /apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)\.ts$/,
     /packages\/docs-core\/src\/editor\/(?:nav-outline|protected-render\/chart-(?:svg|axes|plots))\.ts$/,
@@ -108,7 +108,7 @@ const sheetsDeferred =
   /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|packages\/ui\/src\/shape-library\.ts$|apps\/sheets\/src\/renderer\/(?:shape-draw|plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|print-html|print-visuals|table-export|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
 /**
- * Each static-assets Worker's folder (`dist`, `dist-styles`, `dist-knowledge`): Cloudflare
+ * Each static-assets Worker's folder (`dist`, `dist-styles`, `dist-help`, `dist-docs`): Cloudflare
  * allows 100,000 files a version, checked against 99,000 per folder, never combined
  * (docs/spec/architecture.md, Build and hosting).
  */
@@ -208,21 +208,25 @@ export function checkModuleGraph(report) {
 }
 
 /**
- * editor-preload.json (architecture.md, Build and hosting): every file exists, its recorded
- * size is the file's (the shell's download progress counts against it), and an editor's
+ * editor-preload.json (architecture.md, Build and hosting): every file exists, the opening
+ * sizes match the files (the shell's download progress counts against them), and an editor's
  * opening files are among its prefetched ones, and so are its likely and on-use files
  * (shell.md, No editor before the first open), which its opening does not download, nor a
  * worker it starts only on use (`workersOnUse`). `sizeOf` gives a file's size, or undefined.
  */
 export function preloadErrors(preload, sizeOf, workersOnUse = WORKERS_ON_USE) {
   const errors = []
+  const openingFiles = new Set(Object.values(preload.opening ?? {}).flat())
   for (const [kind, files] of Object.entries(preload.editors))
     for (const file of files) {
       const size = sizeOf(file)
       if (size === undefined) errors.push(`Preload for ${kind} names missing ${file}`)
-      else if (preload.sizes?.[file] !== size)
+      else if (openingFiles.has(file) && preload.sizes?.[file] !== size)
         errors.push(`${file} is ${size} bytes, recorded as ${preload.sizes?.[file]}`)
     }
+  for (const file of Object.keys(preload.sizes ?? {}))
+    if (!openingFiles.has(file))
+      errors.push(`Size recorded for ${file}, which no opening downloads`)
   for (const [kind, files] of Object.entries(preload.opening ?? {}))
     for (const file of files)
       if (!preload.editors[kind]?.includes(file))

@@ -1,0 +1,108 @@
+{
+  "title": "Berkas MP4: cara membuka dan mengonversinya | GladOffice",
+  "description": "MP4 adalah berkas video paling banyak digunakan. Kenali isinya, putar gratis di browser, potong bagian, dan konversi ke WebM, GIF, atau MP3 tanpa unggah.",
+  "h1": "MP4",
+  "name": "MPEG-4 Part 14",
+  "lead": "MP4 adalah wadah video, suara, dan subtitel dalam satu berkas. Ponsel, kamera, situs, dan aplikasi video semuanya memakainya.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.mp4`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`video/mp4`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "MPEG, Moving Image Experts Group dari ISO dan IEC"
+    },
+    {
+      "label": "Standar",
+      "value": "ISO/IEC 14496-14, berdasarkan format berkas media dasar ISO (ISO/IEC 14496-12)"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Wadah untuk trek video, audio, dan subtitel"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas MP4",
+      "paragraphs": [
+        "MP4 adalah wadah trek. Berkas menentukan pengemasan dan waktu trek; trek itu sendiri dikompresi dengan codec. Karena itu ekstensi `.mp4` yang sama dapat memuat video sangat berbeda, dan pemutar harus memiliki codec-nya.",
+        "Format ini berasal dari QuickTime Apple, yang menjadi dasar format berkas media dasar ISO. Karena itu MP4, MOV, dan M4V sangat mirip."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "Video, biasanya H.264 (AVC), juga H.265 (HEVC), AV1, atau VP9."
+        },
+        {
+          "text": "Suara, biasanya AAC, juga MP3, Opus, atau lainnya."
+        },
+        {
+          "text": "Indeks (kotak `moov`) yang menunjukkan lokasi setiap bingkai. Jika berada di awal, video dapat diputar sambil diunduh."
+        },
+        {
+          "text": "Subtitel, bab, judul, tanggal, dan gambar sampul secara opsional."
+        }
+      ]
+    },
+    {
+      "h2": "MP4 di GladOffice",
+      "paragraphs": [
+        "[Aplikasi Video](apps/video) memutar MP4 dengan pemutar browser, sehingga mendukung codec yang dapat didekode browser Anda.",
+        "Untuk menyimpan sebagai MP4, browser memerlukan pengode H.264. Jika tidak ada, MP4 tidak muncul di File › Simpan Sebagai. Audio menggunakan AAC, atau Opus jika browser tidak dapat mengodekan AAC. MP4 yang ditulis melalui WebCodecs di browser menempatkan indeksnya di awal berkas."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "Memutar, menyimpan bingkai sebagai PNG, memotong bagian, dan menyimpan sebagai WebM, MP4, atau GIF animasi."
+    },
+    {
+      "app": "audio",
+      "text": "Membuka suara melalui File › Buka dengan › Audio untuk diedit dan disimpan sebagai MP3, WAV, FLAC, M4A, atau Ogg."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Codec video umum", "Suara", "Cocok untuk"],
+    "rows": [
+      {
+        "label": "MP4",
+        "cells": ["H.264, H.265, AV1", "Ya", "Berbagi video yang dapat diputar hampir di mana saja"]
+      },
+      {
+        "label": "WebM",
+        "cells": ["VP8, VP9, AV1", "Ya", "Video halaman web, bebas royalti"]
+      },
+      {
+        "label": "MOV",
+        "cells": ["H.264, H.265, ProRes", "Ya", "Perangkat Apple dan pengeditan video"]
+      },
+      {
+        "label": "GIF",
+        "cells": [
+          "Tidak ada (format gambar)",
+          "Tidak",
+          "Animasi pendek berulang tanpa suara dalam percakapan dan dokumen"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mengapa MP4 saya tidak dapat diputar di browser?",
+      "a": "MP4 mungkin memakai codec yang tidak dapat didekode browser, seperti H.265 (HEVC) pada beberapa browser. Aplikasi Video menampilkan \"Video ini tidak dapat diputar di browser ini\". Coba browser lain atau konversi pada perangkat yang dapat memutarnya."
+    },
+    {
+      "q": "Apakah MP4 sama dengan MPEG-4?",
+      "a": "Tidak persis. MPEG-4 adalah keluarga standar untuk video, suara, dan berkas. MP4 adalah format berkasnya, Bagian 14. MP4 dapat memuat video MPEG-4, tetapi kini biasanya memuat H.264, yaitu MPEG-4 Bagian 10."
+    }
+  ],
+  "related": ["formats/webm", "formats/mov", "formats/m4v", "formats/gif"]
+}

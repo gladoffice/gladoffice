@@ -1,0 +1,106 @@
+{
+  "title": "Fail TXT: maksud teks biasa dan cara membukanya | GladOffice",
+  "description": "Fail .txt menyimpan teks tanpa pemformatan. Buka dalam sebarang pengekodan, betulkan aksara rosak, tukar LF dan CRLF, simpan sebagai UTF-8 dalam pelayar.",
+  "h1": "TXT",
+  "name": "Teks biasa",
+  "lead": "Fail teks biasa hanya mengandungi aksara dan pemisah baris: tiada fon, imej atau tataletak. Setiap komputer boleh membacanya.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.txt`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`text/plain`"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Aksara dalam pengekodan seperti UTF-8"
+    },
+    {
+      "label": "Akhir baris",
+      "value": "LF pada Linux dan macOS, CRLF pada Windows"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail teks biasa?",
+      "paragraphs": [
+        "Fail teks ialah jujukan aksara yang disimpan dalam sesuatu pengekodan. Kini kebanyakan teks menggunakan UTF-8, yang merangkumi setiap bahasa. Fail Windows lama sering menggunakan pengekodan serantau: GBK untuk bahasa Cina Ringkas, Big5 untuk Cina Tradisional, Shift-JIS untuk Jepun, EUC-KR untuk Korea, atau Windows-1252 untuk bahasa Barat. Jika dibuka dengan pengekodan salah, fail sedemikian memaparkan aksara tidak betul.",
+        "Baris berakhir dengan suapan baris (LF) pada Linux dan macOS, serta pulangan pembawa dan suapan baris (CRLF) pada Windows. Sesetengah program memaparkan fail dengan jenis akhir baris lain sebagai satu baris panjang."
+      ]
+    },
+    {
+      "h2": "Cara Kod & Teks mengendalikan fail teks",
+      "list": [
+        {
+          "text": "Mengesan pengekodan: UTF-8, UTF-16 dengan atau tanpa tanda tertib bait, kemudian GBK, Big5, Shift-JIS, EUC-KR atau Windows-1252. Bahasa antara muka anda menentukan pilihan antara dua pengekodan yang sama sesuai."
+        },
+        {
+          "text": "Memaparkan pengekodan dan akhir baris dalam bar status. Klik pengekodan untuk membuka semula fail dengan pengekodan lain atau memilih pengekodan yang digunakan oleh Simpan; klik LF atau CRLF untuk menukar semua akhir baris."
+        },
+        {
+          "text": "Menyimpan fail yang dibaca dalam pengekodan lama atau UTF-16 tanpa tanda tertib bait sebagai UTF-8 melainkan anda memilih pengekodan asal melalui Simpan dengan pengekodan. Fail UTF-8 dan UTF-16 dengan tanda tertib bait mengekalkannya, dan fail yang tidak disunting disimpan semula tepat bait demi bait."
+        },
+        {
+          "text": "Menyediakan Cari dan Ganti, Balut baris, Semak ejaan (dimatikan sehingga anda menghidupkannya) dan Fail › Cetak… untuk mencetak teks."
+        },
+        {
+          "text": "Dokumen teks baharu dipanggil `Untitled.txt`. Apabila baris pertamanya ialah tajuk Markdown, ia dinamakan mengikut tajuk itu dan menjadi fail `.md`."
+        }
+      ]
+    },
+    {
+      "h2": "Menghasilkan fail teks daripada aplikasi lain",
+      "paragraphs": [
+        "[Aplikasi Dokumen](apps/doc) menyimpan sebarang dokumen sebagai `.txt` melalui Fail › Simpan Sebagai…; pemformatan, imej dan tataletak dibuang, manakala sel jadual dipisahkan dengan tab. [Aplikasi PDF](apps/pdf) menulis teks PDF ke fail `.txt` melalui tab Tukar."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpannya dalam mana-mana lapan pengekodan, dengan akhir baris LF atau CRLF, carian, semakan ejaan dan percetakan."
+    },
+    {
+      "app": "doc",
+      "text": "Melalui Fail › Buka dengan › Dokumen: setiap baris menjadi perenggan, dan Simpan menulis teks biasa semula dalam pengekodan serta akhir baris fail. Pemformatan tidak boleh disimpan dalam fail `.txt`; Fail › Simpan Sebagai… boleh menulis `.docx` sebaliknya."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pemformatan", "Dibuka dalam", "Paling sesuai untuk"],
+    "rows": [
+      {
+        "label": "TXT",
+        "cells": ["Tiada", "Mana-mana editor teks", "Nota, log, data, kod"]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Tanda ringkas dalam teks",
+          "Mana-mana editor teks, dipaparkan berformat oleh banyak aplikasi",
+          "Nota dan dokumentasi dengan tajuk dan senarai"
+        ]
+      },
+      {
+        "label": "RTF",
+        "cells": ["Fon, gaya, jadual", "Pemproses kata", "Dokumen ringkas berformat"]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Tataletak halaman penuh",
+          "Pemproses kata",
+          "Dokumen untuk disunting, dicetak dan dikongsi"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
+  "faq": [
+    {
+      "q": "Bolehkah saya menamakan semula fail .txt kepada sambungan lain?",
+      "a": "Ya. Teks biasa boleh disimpan dengan sebarang nama, contohnya `notes.md` atau `data.csv`, dan Kod & Teks menukar serlahan serta pratontonnya kepada jenis baharu."
+    }
+  ]
+}

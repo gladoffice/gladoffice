@@ -82,7 +82,7 @@ test('each score is the median of the runs, and a median under 95 fails the chec
   assert.deepEqual(below(rows), ['docs mobile seo 94', 'pdf desktop performance ?'])
 })
 
-test('--pages measures other pages, such as the style and Knowledge sites', () => {
+test('--pages measures other pages, such as the style and Help sites', () => {
   assert.deepEqual(parsePages('styles=/styles/,bauhaus=/styles/bauhaus'), [
     ['styles', '/styles/'],
     ['bauhaus', '/styles/bauhaus'],

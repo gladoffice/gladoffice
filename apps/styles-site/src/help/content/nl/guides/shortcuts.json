@@ -1,0 +1,53 @@
+{
+  "title": "Sneltoetsen in elke app van GladOffice | GladOffice",
+  "description": "De sneltoetsen van elke app van GladOffice voor Windows, Linux en Mac, en de toetsen waarmee je tussen de bovenbalk, de panelen en het document beweegt.",
+  "h1": "Sneltoetsen",
+  "lead": "Op de pagina van elke app staan de sneltoetsen uit de lijst die de app zelf toont. De sneltoetsen op deze pagina werken in elke app op dezelfde manier.",
+  "glyph": "keyboard",
+  "sections": [
+    {
+      "h2": "Het toetsenbord gebruiken",
+      "list": [
+        {
+          "text": "Het eerste onderdeel waar je met Tab naartoe gaat, is **Naar de editor** (op de startpagina: **Naar de inhoud**). Je ziet dit alleen wanneer het de focus heeft. Het slaat de bovenbalk over en verplaatst de focus naar de knop **Bestand** in de geopende editor."
+        },
+        {
+          "text": "F6 verplaatst de focus vanaf elke plek in de geopende editor naar het bijbehorende tabblad in de bovenbalk. Vanaf de bovenbalk brengt F6 de focus terug naar de knop **Bestand** in de editor. Als de browser F6 voor zichzelf gebruikt, druk je op Ctrl+F6. Gebruik die sneltoets waar Tab een eigen functie heeft: een tabteken invoegen op een pagina in Document, naar de volgende cel gaan in een spreadsheet, of inspringen in de code-editor."
+        },
+        {
+          "text": "Met Tab en Shift+Tab bereik je elk bedieningselement in leesvolgorde: de bovenbalk, de rij met Bestand en de werkbalk of het lint van de editor, de panelen, het document en de statusbalk. Vanaf de knop **Bestand** ga je met Shift+Tab terug naar de bovenbalk. Knoppen die verschijnen als je ergens naar wijst, zoals Dupliceren, Verbergen en Verwijderen bij een diaminiatuur, verschijnen ook wanneer een ervan de focus heeft. In de bovenbalk sluit Delete het tabblad met de focus."
+        },
+        {
+          "text": "Esc sluit het geopende menu, zwevende venster of dialoogvenster, te beginnen met het binnenste. De focus gaat terug naar het bedieningselement waarmee je het opende."
+        },
+        {
+          "text": "De linttabbladen van [Document](apps/doc) en [PDF](apps/pdf), de inspectortabbladen van [SVG-vector](apps/svg) en de paneeltabbladen van [Muziek en bladmuziek](apps/music) vormen per groep één stop voor Tab. Gebruik de pijltjestoetsen links en rechts om tussen de tabbladen te bewegen (andersom in talen die van rechts naar links worden geschreven). Home en End gaan naar het eerste en laatste tabblad. Met Enter of de spatiebalk open je het tabblad."
+        },
+        {
+          "text": "Rijen waarop je kunt klikken, zijn ook met het toetsenbord te bedienen: de naam van een laag in SVG-vector en de titel van een bladwijzer of een opmerking in de PDF-app. Met Enter of de spatiebalk selecteer je de rij (een bladwijzer brengt je naar de bijbehorende pagina). Met F2 kun je de rij hernoemen of bewerken, net als met dubbelklikken."
+        }
+      ]
+    },
+    {
+      "h2": "Sneltoetsen die in elke app werken",
+      "list": [
+        {
+          "text": "De editors met een sneltoetsenlijst (Document, Spreadsheet, Presentatie, PDF, Ontwerp, Website en app, Video, Afbeelding, SVG-vector en Muziek en bladmuziek) hebben een knop **Sneltoetsen** in de onderbalk, vlak voor de zoomknoppen. Als er een sneltoets is om de lijst te openen, staat die in de knopinfo: `?`, of Ctrl+/ (⌘/) in de app Document."
+        },
+        {
+          "text": "De zoomtoetsen zijn hetzelfde in de PDF-app en de canvaseditors (Presentatie, Ontwerp, Website en app, Video, Afbeelding, SVG-vector en Muziek en bladmuziek): Ctrl+= zoomt in, Ctrl+− zoomt uit, Ctrl+0 past de volledige pagina of het volledige canvas in het venster, Ctrl+Alt+0 past de weergave aan de breedte van het venster aan en Ctrl+Alt+1 stelt het zoomniveau in op 100 %. Je kunt ook zoomen met Ctrl en het muiswiel, of door twee vingers op het trackpad naar elkaar toe of van elkaar af te bewegen. Gebruik op een Mac ⌘ in plaats van Ctrl."
+        },
+        {
+          "text": "In een browsertabblad zijn Ctrl+N, Ctrl+W, Ctrl+T, Ctrl+Page Down en Ctrl+Page Up sneltoetsen van de browser. Daarom staan ze niet in de sneltoetsenlijsten van de apps. In de app Spreadsheet wissel je daar van werkblad met Alt+Page Down en Alt+Page Up. In de desktopapp maak je met Ctrl+N een nieuw document en wissel je met Ctrl+Page Down en Ctrl+Page Up van werkblad."
+        },
+        {
+          "text": "Op de pagina van elke app hieronder staan de sneltoetsen voor Windows en Linux naast die voor Mac. Op Mac gebruik je ⌘ in plaats van Ctrl en ⌥ in plaats van Alt."
+        },
+        {
+          "text": "De apps ‘Code en tekst’ en ‘Audio’ hebben geen eigen sneltoetsenlijst."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/troubleshooting"]
+}

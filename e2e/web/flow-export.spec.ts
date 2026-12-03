@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import type { ArtboardDocument, CanvasElement, Template } from '../../packages/artboard/src/types'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import { pageSlugs } from '../../packages/artboard/src/export/html/assets'
+import { arrangeHoneycomb, HEX_RATIO } from '../../packages/artboard/src/utils/honeycomb'
 
 declare global {
   interface Window {
@@ -427,4 +428,54 @@ test('with no animation but hover effects the shop shows at once and a card play
   const still = await hoverCard('never')
   await expect(still.card).toHaveCSS('filter', 'brightness(1.08)')
   expect(await still.moves()).toBe(still.rest)
+})
+
+test('a hive interlocks in the real layout and collapses to one column on a phone', async ({
+  page,
+}) => {
+  // docs/spec/auto-layout.md, Honeycomb: jsdom has no layout, so the row step is measured here
+  const doc = createDocument({ name: 'Hive', width: 1440, height: 1400 })
+  doc.kind = 'site'
+  const p = doc.pages[0]!
+  const PNG =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+  p.elements = Array.from({ length: 7 }, (_, i) =>
+    Object.assign(createImage({ src: PNG, x: i * 10, y: 0, width: 100, height: 100 }), {
+      id: `cell${i}`,
+    }),
+  )
+  const gap = 14
+  const hive = arrangeHoneycomb(
+    p,
+    p.elements.map((e) => e.id),
+    { columns: 3, gap, box: { x: 120, y: 120, width: 1000, height: 2000 } },
+    'hive',
+  )!
+  hive.layout = { width: 'fixed', height: 'ratio' }
+  p.autoLayout = {
+    direction: 'column',
+    gap: 24,
+    padding: { t: 40, r: 120, b: 40, l: 120 },
+    align: 'start',
+    justify: 'start',
+  }
+  p.responsive = { phone: { autoLayout: { padding: { t: 20, r: 20, b: 20, l: 20 } } } } as never
+  const design = hive.children[0]!.width
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const shown = await openExport(page, doc)
+  const boxes = () =>
+    shown
+      .locator('.gl-hive > [data-el-id]')
+      .evaluateAll((ns) => ns.map((n) => n.getBoundingClientRect().toJSON() as DOMRect))
+  const wide = await boxes()
+  const k = wide[0]!.width / design
+  const step = (HEX_RATIO * design + gap) * k
+  // the next row starts one row pitch lower; the second cell of a row half a row lower
+  expect(Math.abs(wide[3]!.top - wide[0]!.top - step)).toBeLessThan(2)
+  expect(Math.abs(wide[1]!.top - wide[0]!.top - step / 2)).toBeLessThan(2)
+  expect(Math.abs(wide[2]!.top - wide[0]!.top)).toBeLessThan(2)
+  await page.setViewportSize({ width: 390, height: 844 })
+  const narrow = await boxes()
+  expect(new Set(narrow.map((b) => Math.round(b.left))).size).toBe(1)
+  expect(narrow[1]!.top).toBeGreaterThan(narrow[0]!.bottom - narrow[0]!.height * 0.2)
 })

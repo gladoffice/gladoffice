@@ -1,0 +1,58 @@
+{
+  "title": "Soubor DOTX: šablona Word, otevření a úpravy online | GladOffice",
+  "description": "DOTX je šablona Word: styly, nastavení stránky a výchozí text nových dokumentů. Otevřete a upravte šablony v prohlížeči a uložte je zpět jako DOTX.",
+  "h1": "DOTX",
+  "name": "Šablona Word",
+  "lead": "DOTX je šablona Word. Obsahuje styly, nastavení stránky, záhlaví a výchozí text, se kterými začínají nové dokumenty.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.dotx` (`.dotm` pro šablonu s makry)"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.template`"
+    },
+    {
+      "label": "Autor",
+      "value": "Microsoft, standardizováno Ecma a ISO"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Archiv ZIP částí XML, stejný jako DOCX, ale s typem obsahu šablony"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je šablona",
+      "paragraphs": [
+        "Ve Wordu otevření DOTX vytvoří nový dokument podle šablony a šablona zůstane beze změny. Firmy používají šablony pro hlavičkové papíry, zprávy a formuláře, aby každý dokument začínal se stejnými styly a logem.",
+        "Uvnitř je DOTX balíčkem DOCX. Jako šablonu ho označuje pouze hlavní typ obsahu v `[Content_Types].xml`, proto přejmenování DOCX na `.dotx` nevytvoří funkční šablonu."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice zachází se šablonami",
+      "list": [
+        {
+          "text": "Aplikace Dokument otevírá DOTX jako samotnou šablonu, takže ji můžete upravit. Uložit ji zapíše zpět jako DOTX."
+        },
+        {
+          "text": "Chcete-li podle ní začít dokument, zvolte Soubor › Uložit jako… a vyberte Dokument Wordu (.docx). Kopie dostane typ obsahu dokumentu."
+        },
+        {
+          "text": "Libovolný dokument lze uložit jako šablonu přes Soubor › Uložit jako… › Šablona Word (.dotx)."
+        },
+        {
+          "text": "DOTM si při uložení zachová makra a ta se nikdy nespustí."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Otevírá a upravuje šablony DOTX a DOTM, ukládá je zpět jako šablony a nové dokumenty podle nich ukládá jako DOCX."
+    }
+  ],
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
+}

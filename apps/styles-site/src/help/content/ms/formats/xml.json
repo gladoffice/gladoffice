@@ -1,0 +1,89 @@
+{
+  "title": "Fail XML: maksud, cara membuka dan menukarnya | GladOffice",
+  "description": "XML menyimpan data dan dokumen dalam tag tersarang. Buka .xml dengan serlahan dalam pelayar, tukar ke JSON atau YAML. Percuma, tanpa muat naik atau akaun.",
+  "h1": "XML",
+  "name": "Extensible Markup Language",
+  "lead": "XML menandakan data dengan tag yang anda namakan sendiri, seperti `<book>` atau `<price>`. Unsur bersarang antara satu sama lain dan boleh mempunyai atribut.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.xml`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/xml`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "W3C, XML 1.0 diterbitkan pada 1998"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Teks biasa dengan tag"
+    },
+    {
+      "label": "Standard",
+      "value": "XML 1.0 (W3C)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail XML?",
+      "paragraphs": [
+        "Fail XML mempunyai satu unsur akar yang mengandungi semua unsur lain. Setiap unsur mempunyai tag mula dan tamat, atau menutup dirinya seperti `<item/>`. Atribut menambah nilai bernama pada tag, dan baris pertama sering mengisytiharkan versi serta pengekodan.",
+        "XML digunakan untuk suapan (RSS dan Atom), peta laman, fail konfigurasi, pertukaran data antara sistem perniagaan serta kandungan dalaman banyak format dokumen. Fail `.docx`, `.xlsx` atau `.epub` ialah arkib ZIP fail XML, dan imej SVG serta skor MusicXML juga XML."
+      ]
+    },
+    {
+      "h2": "Cara Kod & Teks mengendalikan XML",
+      "list": [
+        {
+          "text": "Menyerlahkan tag, atribut dan komen, serta menutup kurungan semasa anda menaip."
+        },
+        {
+          "text": "Fail › Simpan Sebagai… menukar fail kepada JSON atau YAML. Setiap unsur menjadi objek, atribut menjadi kunci `@name`, teks menjadi `#text`, dan unsur berulang menjadi senarai. Unsur yang hanya mengandungi teks menjadi rentetan."
+        },
+        {
+          "text": "Komen dan arahan pemprosesan tidak dikekalkan dalam penukaran. Fail yang tidak terbentuk dengan betul tidak ditukar, dan baris status menyatakan sebabnya."
+        },
+        {
+          "text": "Fail JSON, YAML, TOML, CSV dan TSV boleh disimpan sebagai XML. Nilai dengan satu kunci aras teratas menjadi unsur akar; yang lain dibungkus dalam `<root>`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpannya dengan serlahan."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Atribut", "Komen", "Kegunaan biasa"],
+    "rows": [
+      {
+        "label": "XML",
+        "cells": ["Ya", "Ya", "Dokumen, suapan, data perusahaan"]
+      },
+      {
+        "label": "JSON",
+        "cells": ["Tidak", "Tidak", "API web dan data aplikasi"]
+      },
+      {
+        "label": "YAML",
+        "cells": ["Tidak", "Ya", "Fail konfigurasi"]
+      },
+      {
+        "label": "HTML",
+        "cells": ["Ya", "Ya", "Halaman web dengan set tag tetap"]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml"],
+  "faq": [
+    {
+      "q": "Bolehkah saya membuka fail SVG atau MusicXML di sini?",
+      "a": "Lukisan `.svg` dibuka dalam [editor Vektor SVG](apps/svg). Fail › Buka dengan › Kod & Teks memaparkan sumber XML di sebelah pratonton imej. Skor `.musicxml` dibuka dalam [apl Muzik & Skor](apps/music)."
+    }
+  ]
+}

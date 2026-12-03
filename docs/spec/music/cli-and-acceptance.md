@@ -499,11 +499,11 @@ Decided by the owner, not built yet:
 - `musicxml reports ninth voices, nested tuplets and ambiguous ramps, and keeps partial chord ties`
 
 - `worker render errors reject pending samples and playback without leaving rendering busy`
-- `the real render worker reports a zero-tempo failure and renders the corrected score`
+- `the real render worker reports a tempo that is not a number and renders the corrected score`
 - `worker error and messageerror events reject pending consumers and allow a later render (error)`
 - `worker error and messageerror events reject pending consumers and allow a later render (messageerror)`
-- `invalid numeric settings block synthesis and recover after correction`
-- `WAV export rejects for a zero-tempo file while the score stays open for correction`
+- `a setting that is not a number blocks synthesis and recovers after correction`
+- `WAV export plays a file whose tempo is out of range clamped and keeps its tempo`
 - `render errors follow the current dictionary and clear after correcting settings`
 - `stop cancels Play waiting for its first render`
 - `stop and disposal cancel Play waiting for audio activation (stop)`

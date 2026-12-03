@@ -20,4 +20,29 @@ export const en = {
   apply: 'Apply',
   cancel: 'Cancel',
   close: 'Close',
+  // Smart Upscale & Enhance (docs/spec/image-editor.md, Smart Upscale & Enhance)
+  upscaleTitle: 'Smart Upscale & Enhance',
+  upscaleScale: 'Mode',
+  upscale2x: 'Upscale 2×',
+  upscale4x: 'Upscale 4×',
+  upscaleKeep: 'Enhance (keep size)',
+  upscaleSizes: '{before} → {after}',
+  upscalePixels: '{width} × {height} px',
+  upscaleTooLarge: 'Too large: at most {max} px a side',
+  upscaleHelp:
+    'It makes edges and textures look sharp; it does not recover detail that is not in the picture.',
+  upscaleBefore: 'Before',
+  upscaleAfter: 'After',
+  upscalePreviewing: 'Making the preview…',
+  // the editor's notice while the job runs in the background, before and after its first tile
+  upscaleWorking: 'Upscaling… {done} of {total}',
+  upscaleProgress: 'Upscaling… {done} of {total}, about {time} left',
+  upscaleFailed: 'Upscale does not work on this device.',
+  // {time}: "3 min" or "40 sec" in the UI language
+  upscaleEstimate: 'About {time} on this device',
+  upscaleDownloadFailed: 'The model could not be downloaded. Check the connection and try again.',
+  retry: 'Try again',
+  // the shell's question when the tab is closed while the job runs (shell.md, Long actions)
+  upscaleCloseStops:
+    'Smart Upscale & Enhance is still running. Closing the tab stops it, and the picture is not changed.',
 }

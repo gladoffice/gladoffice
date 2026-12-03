@@ -30,6 +30,7 @@ import {
   type TimeSig,
   type Track,
 } from './model'
+import { playedBpm } from './preset-compat'
 import { lowestAtOrAbove, parseChord, type ChordInfo } from './theory'
 
 export interface ArrangedEvent {
@@ -88,7 +89,7 @@ export interface Arrangement {
 }
 
 /** a drum step: a 16th */
-const STEP_BEATS = 0.25
+export const STEP_BEATS = 0.25
 
 /**
  * The bars of a section in play order, repeats, voltas and D.C./D.S. written out
@@ -784,36 +785,35 @@ function realise(events: Pending[], tempo: TempoSegment[]): ArrangedEvent[] {
 // ── the tempo map ─────────────────────────────────────────────────────
 
 /** BPM at the start and end of each written bar of a section (linear between), and its mid-bar changes. */
-function sectionTempo(
+export function sectionTempo(
   doc: MusicDoc,
   section: Section,
 ): [number, number, { beat: number; bpm: number }[]?][] {
   const contexts = sectionContexts(doc, section)
   const beats = contexts.map((c) => c.ticks / TICKS_PER_QUARTER)
-  let bpm = doc.global.bpm
+  let bpm = playedBpm(doc.global.bpm)
   let ramp: { from: number; to: number; total: number; done: number } | null = null
   return section.bars.map((bar, b) => {
     const span = barSpan(bar, b)
     if (bar.tempoAt?.length) {
-      const last = bar.tempoAt.at(-1)!.bpm
-      bpm = last
+      bpm = playedBpm(bar.tempoAt.at(-1)!.bpm)
       ramp = null
       return [
         span[0],
         span[1],
-        bar.tempoAt.map((t) => ({ beat: t.at / TICKS_PER_QUARTER, bpm: t.bpm })),
+        bar.tempoAt.map((t) => ({ beat: t.at / TICKS_PER_QUARTER, bpm: playedBpm(t.bpm) })),
       ]
     }
     return span
   })
   function barSpan(bar: Bar, b: number): [number, number] {
     if (bar.tempo !== undefined) {
-      bpm = bar.tempo
+      bpm = playedBpm(bar.tempo)
       ramp = null
     }
     if (bar.ramp) {
       const total = beats.slice(b, b + bar.ramp.bars).reduce((a, x) => a + x, 0)
-      ramp = { from: bpm, to: bar.ramp.bpm, total, done: 0 }
+      ramp = { from: bpm, to: playedBpm(bar.ramp.bpm), total, done: 0 }
     }
     if (!ramp) return [bpm, bpm]
     const r: { from: number; to: number; total: number; done: number } = ramp
@@ -855,7 +855,7 @@ function tempoMap(
     for (const m of mids ?? [])
       if (m.beat < t.beats - EPS) base.push({ beat: t.start + m.beat, spb: 60 / m.bpm })
   }
-  if (!base.length) base.push({ beat: 0, spb: 60 / doc.global.bpm })
+  if (!base.length) base.push({ beat: 0, spb: 60 / playedBpm(doc.global.bpm) })
   const cuts = [
     ...new Set([...base.map((b) => b.beat), ...fermatas.flat().filter((x) => x < end)]),
   ].sort((a, b) => a - b)
@@ -1066,7 +1066,7 @@ export function arrange(doc: MusicDoc): Arrangement {
   }))
   return {
     barBeats: barBeats(doc.global.timeSig),
-    secondsPerBeat: 60 / doc.global.bpm,
+    secondsPerBeat: 60 / playedBpm(doc.global.bpm),
     totalBeats,
     bars,
     chords: spans,

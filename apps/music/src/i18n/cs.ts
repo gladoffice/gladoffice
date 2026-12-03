@@ -237,6 +237,8 @@ export default {
   countInOff: 'Bez počítání',
   countInOne: 'Počítat 1 takt',
   countInTwo: 'Počítat 2 takty',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Klavírní klávesnice',
@@ -605,4 +607,7 @@ export default {
   clef_bass: 'Basový klíč',
   clef_alto: 'Altový klíč',
   clef_tenor: 'Tenorový klíč',
+  issueUnknownPreset:
+    'V této verzi chybí nástroj „{preset}“. Při přehrávání stopy se místo něj použije nástroj „{fallback}“.',
+  issueUnusedParam: 'Nastavení „{parameter}“ nástroje „{preset}“ se už nepoužívá.',
 } satisfies MusicStrings

@@ -804,7 +804,6 @@ export const de = {
   appFormatPaneDetail: 'Achsen, Abstandsbreite, Segmentabstand',
   appGroupChartActions: 'Diagrammaktionen',
   appRemoveFromSheet: 'Vom Blatt entfernen',
-  appGroupAiAssistant: 'KI-Assistent',
   appGroupTables: 'Tabellen',
   appFromSelection: 'Aus der Auswahl',
   appEditPivotTable: 'PivotTable bearbeiten',

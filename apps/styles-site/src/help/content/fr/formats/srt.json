@@ -1,0 +1,103 @@
+{
+  "title": "Fichier SRT : comprendre et modifier les sous-titres | GladOffice",
+  "description": "Un .srt contient des sous-titres numérotés avec début et fin. Modifiez texte et minutage dans le navigateur, puis convertissez SRT en WebVTT pour le web.",
+  "h1": "SRT",
+  "name": "Sous-titres SubRip",
+  "lead": "SRT est le format de sous-titres le plus utilisé. Chaque sous-titre a un numéro, une heure de début et de fin et une ou plusieurs lignes de texte.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.srt`"
+    },
+    {
+      "label": "Créé par",
+      "value": "SubRip, un programme Windows d’extraction des sous-titres vidéo"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Sous-titres en texte brut"
+    },
+    {
+      "label": "Norme",
+      "value": "Aucune norme formelle ; convention largement partagée"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier SRT ?",
+      "paragraphs": [
+        "Les sous-titres sont séparés par une ligne vide. La première ligne d’un bloc est son numéro, la deuxième son minutage comme `00:01:02,500 --> 00:01:05,000` (heures, minutes, secondes, puis millisecondes après une virgule), suivi du texte. De nombreux lecteurs lisent aussi `<i>`, `<b>` et `<u>` pour italique, gras et soulignement.",
+        "Lecteurs vidéo, monteurs et sites vidéo lisent SRT, et les sites de sous-titres le proposent. La vidéo HTML du web exige plutôt WebVTT : les SRT sont donc souvent convertis pour un site."
+      ]
+    },
+    {
+      "h2": "Ce que Code et texte fait avec SRT",
+      "list": [
+        {
+          "text": "Ouvre le fichier comme texte brut pour corriger une faute, changer un horaire ou diviser une ligne. Rechercher et remplacer avec expressions régulières aide à traiter plusieurs sous-titres à la fois."
+        },
+        {
+          "text": "Lit UTF-8, UTF-16 et anciens encodages comme GBK, Big5 ou Windows-1252, fréquents dans les anciens sous-titres, et enregistre par défaut en UTF-8."
+        },
+        {
+          "text": "Fichier › Enregistrer sous… › Sous-titres WebVTT (.vtt) convertit le fichier. Les horaires reçoivent un `.` avant les millisecondes, les numéros sont supprimés et `<i>`, `<b>` et `<u>` sont gardés ; les autres balises comme `<font>` sont supprimées."
+        }
+      ]
+    },
+    {
+      "h2": "Sous-titres dans l’éditeur Vidéo",
+      "paragraphs": [
+        "Dans l’éditeur [Vidéo](apps/movie), la commande Importer des sous-titres… du menu de la piste Sous-titres importe un fichier `.srt` comme sous-titres de la vidéo. Vous pouvez aussi déposer le fichier sur la vidéo. Le minutage, le texte et les sauts de ligne sont conservés, mais pas les balises ni les codes de position. Dans le même menu, Exporter les sous-titres (.srt) permet de les réenregistrer."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Il n’y a ni chronologie ni aperçu vidéo : vous modifiez les horaires comme texte."
+        },
+        {
+          "text": "Le lecteur de l’[application Vidéo](apps/video) ne charge pas les fichiers de sous-titres placés à côté d’une vidéo."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "L’ouvre et l’enregistre comme texte, et le convertit en WebVTT via Fichier › Enregistrer sous…."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Format temporel", "Styles", "Utilisé par"],
+    "rows": [
+      {
+        "label": "SRT",
+        "cells": [
+          "`00:01:02,500`",
+          "Balises simples dans de nombreux lecteurs",
+          "Lecteurs vidéo, monteurs, sites de sous-titres"
+        ]
+      },
+      {
+        "label": "WebVTT",
+        "cells": [
+          "`00:01:02.500`",
+          "Paramètres de sous-titres, classes, CSS",
+          "Vidéo HTML dans les navigateurs, streaming"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Pourquoi mes sous-titres affichent-ils des caractères étranges ?",
+      "a": "Le fichier a probablement été enregistré dans un ancien encodage régional. Cliquez sur l’encodage de la barre d’état, choisissez Rouvrir avec l’encodage puis le bon encodage, et enregistrez ; le fichier est écrit en UTF-8."
+    },
+    {
+      "q": "Puis-je décaler tous les sous-titres d’un coup ?",
+      "a": "Non, aucune commande ne décale ni n’étire le minutage. Modifiez les horaires un à un ou avec Rechercher et remplacer."
+    }
+  ],
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+}

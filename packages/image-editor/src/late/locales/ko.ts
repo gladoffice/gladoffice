@@ -21,7 +21,7 @@ export default {
   ocrFailed: '텍스트를 인식하지 못했습니다. 연결 상태를 확인한 뒤 다시 시도하세요.',
   ocrCopied: '복사됨',
   ocrAddLayers: '텍스트 레이어로 추가',
-  aiFill: 'AI',
+  smartFill: '스마트',
   aiFillHint: 'AI 모델로 물체나 잡티를 제거합니다. 처음 사용할 때 모델(약 14 MB)을 다운로드합니다.',
   aiFillHintInApp: 'AI 모델로 물체나 잡티를 제거합니다.',
   searchCommands: '명령 검색',
@@ -43,8 +43,10 @@ export default {
   rasterize: '래스터화',
   rasterizeQuestion:
     '계속하려면 이 도형 레이어를 래스터화해야 합니다. 래스터화한 뒤에는 도형을 편집할 수 없습니다.',
-  rasterizeTextQuestion: '계속하려면 이 텍스트 레이어를 래스터화해야 합니다. 래스터화한 뒤에는 텍스트를 편집할 수 없습니다.',
-  transformHint: '핸들을 드래그해 크기 조절(⇧로 비율 유지), 모서리 바깥쪽을 드래그해 회전, 프레임 안쪽을 드래그해 이동',
+  rasterizeTextQuestion:
+    '계속하려면 이 텍스트 레이어를 래스터화해야 합니다. 래스터화한 뒤에는 텍스트를 편집할 수 없습니다.',
+  transformHint:
+    '핸들을 드래그해 크기 조절(⇧로 비율 유지), 모서리 바깥쪽을 드래그해 회전, 프레임 안쪽을 드래그해 이동',
   alignGroup: '정렬',
   alignLeft: '왼쪽 가장자리 정렬',
   alignHCenter: '수평 가운데 정렬',
@@ -53,4 +55,10 @@ export default {
   alignVCenter: '수직 가운데 정렬',
   alignBottom: '아래쪽 가장자리 정렬',
   applyingFilter: '필터 적용 중… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: '확대 중…',
 } satisfies Record<keyof typeof en, string>

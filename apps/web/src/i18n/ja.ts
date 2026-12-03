@@ -13,8 +13,6 @@ export default {
   switchToLight: 'ライトテーマに切り替え',
   switchToDark: 'ダークテーマに切り替え',
   language: '言語',
-  aiSettings: 'AI設定',
-  aiSettingsTip: '自分のAPIキーで使うAI',
   github: 'GitHubのGladOffice',
   info: '情報',
   downloadStorage: 'ダウンロードとストレージ',
@@ -249,8 +247,6 @@ export default {
   saveFormat_flac: 'FLACオーディオ、16ビット(.flac)',
   saveFormat_flac24: 'FLACオーディオ、24ビット(.flac)',
   saveFormat_ogg: 'Ogg Opusオーディオ(.ogg)',
-  aiDialogTitle: '自分のキーで使うAI',
-  closeAiSettings: 'AI設定を閉じる',
   aiLoading: 'ローカルのAI設定を読み込んでいます…',
   aiLoadFailed: 'AI設定を読み込めませんでした: {error}',
   dismiss: '通知を閉じる',
@@ -484,7 +480,7 @@ export default {
   footerAbout: '概要',
   footerLicenses: 'ライセンス',
   footerStyles: 'スタイル',
-  footerKnowledge: 'ナレッジ',
+  footerHelp: 'ヘルプ',
   opensInNewTab: '新しいタブで開きます',
   installTitle: 'GladOfficeをインストール',
   installIntro:
@@ -724,6 +720,20 @@ export default {
   versionsLoadFailed: 'バージョン履歴を読み込めませんでした：{error}',
   versionKeepFailed: '「{name}」のバージョンを履歴に保存できませんでした：{error}',
   versionMissing: 'このバージョンはこのデバイスに残っていません。',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: '履歴をフォルダーに保存…',
+  gitFolderPickHolder: '「{name}」が入っているフォルダーか、その上位フォルダーを選んでください。',
+  gitFolderLarge:
+    '「{name}」には大きなファイル（{size}）が含まれています。変更ごとにファイル全体のコピーが履歴に残るため、そのたびにフォルダーの容量が同じ分だけ増えます。',
+  saveWithNoteMenu: 'メモを付けて保存…',
+  saveWithNote: 'メモを付けて保存',
+  saveNote: 'メモ',
+  versionEditNote: 'メモを編集…',
+  versionNote: 'メモ',
+  settingsAskNote: '保存時にメモを入力するか確認',
+  gitFolderDisable: '履歴の保存を停止',
+  gitRestoreConfirm:
+    '{time}のバージョンでディスク上の{name}を置き換えますか？復元した内容が次のバージョンになります。',
   createCardName: '{name}、{description}：{action}',
   fontEmbedToggle: 'フォントを埋め込む',
   fontEmbedList: '埋め込むフォント',
@@ -770,9 +780,14 @@ export default {
   hiddenDataExternalLinks: '他のファイルへのリンク',
   hiddenDataMacros: 'マクロ',
   hiddenDataEditProperties: '編集…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: '別のウィンドウで開いています',
+  openElsewhereText: 'このファイルは別のウィンドウで開いています。ここでは読み取り専用です。',
+  openElsewhereEditHere: 'ここで編集',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    '「{name}」は別のウィンドウで開いているため、このウィンドウでは保存されませんでした。先に「ここで編集」を選んでください。',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name}を開くには新しいGladOfficeが必要',
+  newerFile:
+    'このファイルは、より新しいバージョンのGladOfficeで作成されました。GladOfficeを更新してから開いてください。',
+  newerFileGet: '最新版のGladOfficeを入手',
 } satisfies ShellStrings

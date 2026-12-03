@@ -1,0 +1,86 @@
+{
+  "title": "Soubor ODT: co to je, otevření a převod | GladOffice",
+  "description": "ODT je textový formát OpenDocument z LibreOffice. Otevřete a upravte .odt v prohlížeči, uložte ho zpět jako ODT nebo převeďte na DOCX či PDF.",
+  "h1": "ODT",
+  "name": "Text OpenDocument",
+  "lead": "ODT je otevřený standardní formát textových dokumentů. Je výchozím formátem LibreOffice Writer a používá ho mnoho orgánů veřejné správy.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.odt`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.oasis.opendocument.text`"
+    },
+    {
+      "label": "Autor",
+      "value": "OASIS, standardizovaný ISO"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Archiv ZIP se soubory XML a první nekomprimovanou položkou `mimetype`"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor ODT",
+      "paragraphs": [
+        "OpenDocument je rodina otevřených kancelářských formátů: ODT pro text, [ODS](formats/ods) pro tabulky a [ODP](formats/odp) pro prezentace. Formát zveřejňuje OASIS i jako standard ISO, takže ho může implementovat kdokoli bez licence.",
+        "LibreOffice a Apache OpenOffice ukládají textové dokumenty ve výchozím nastavení jako ODT. Microsoft Word ho také umí otevírat a ukládat, i když se některé formátování může mezi programy změnit."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "`mimetype`, uložený jako první a nekomprimovaný, určující typ."
+        },
+        {
+          "text": "`content.xml` s textem, tabulkami a rámy."
+        },
+        {
+          "text": "`styles.xml` se styly a rozložením stránek a `meta.xml` s názvem, autorem a daty."
+        },
+        {
+          "text": "`META-INF/manifest.xml`, seznam souborů, a složka `Pictures/`."
+        }
+      ]
+    },
+    {
+      "h2": "Jak GladOffice otevírá ODT",
+      "paragraphs": [
+        "Aplikace Dokument upravuje dokumenty jako DOCX. ODT prochází převodníkem dokumentů, LibreOffice sestaveným pro WebAssembly, který běží v prohlížeči: při otevření se změní na DOCX a při uložení zpět na ODT. Uložit zachová formát `.odt`.",
+        "Převodník má asi 35 MB a při prvním otevření či uložení takového souboru se stáhne z vlastního webu GladOffice, pak se uchová pro použití offline. Při převodu tam a zpět se může některé formátování změnit a převodník zatím nevypisuje, co se nepřeneslo."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Otevírá ODT přes převodník dokumentů, upravuje ho, ukládá jako ODT, DOCX, DOC či RTF a exportuje PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Standard", "Výchozí v", "Otevře se v GladOffice"],
+    "rows": [
+      {
+        "label": "ODT",
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "Přes převodník"]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "Přímo"]
+      },
+      {
+        "label": "RTF",
+        "cells": ["Specifikace Microsoftu", "WordPad, TextEdit", "Přes převodník"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
+}

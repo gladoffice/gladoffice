@@ -1,0 +1,98 @@
+{
+  "title": "Visionneuse gratuite de TTF, OTF, WOFF et WOFF2 | GladOffice",
+  "description": "Explorez les polices TTF, OTF, WOFF et WOFF2 : nom, licence, glyphes, axes variables. Convertissez en WOFF2 ou TTF. Sans téléversement ni compte.",
+  "h1": "Consultez les polices et convertissez-les en WOFF2 ou TTF",
+  "lead": "Ouvrez une police TrueType, OpenType, WOFF ou WOFF2 pour lire ses noms et sa licence, l’essayer à sept tailles et voir tous ses caractères. Enregistrez-la en WOFF2 pour le web ou comme police de bureau.",
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
+  "glance": [
+    {
+      "label": "Modification de la police",
+      "text": "Non. L’application Police est une visionneuse."
+    },
+    {
+      "label": "Collections de polices (`.ttc`, `.otc`)",
+      "text": "Seule la première police du fichier s’ouvre et peut être enregistrée avec Enregistrer sous ; les autres ne peuvent pas être sélectionnées"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "info",
+      "title": "Informations sur la police",
+      "text": "La vue Infos affiche la famille, le style, la version, le créateur, le nombre de glyphes, les unités par em et les écritures couvertes."
+    },
+    {
+      "glyph": "scale",
+      "title": "Texte de licence",
+      "text": "Infos affiche la description de licence contenue dans la table des noms, afin de vérifier les usages autorisés avant d’utiliser la police sur un site web."
+    },
+    {
+      "glyph": "type",
+      "title": "Échantillon à sept tailles",
+      "text": "La vue Aperçu dessine une ligne modifiable à 12, 18, 24, 36, 48, 72 et 96 px, dans la police elle-même."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Axes variables",
+      "text": "Pour une police variable, Infos liste chaque axe avec sa plage et sa valeur par défaut ; la vue Aperçu propose un curseur par axe, comme la graisse ou la largeur."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Tous les caractères",
+      "text": "La vue Glyphes affiche tous les caractères associés par la police, groupés par bloc Unicode. Survolez un caractère pour voir son point de code."
+    },
+    {
+      "glyph": "copy",
+      "title": "Copier un caractère",
+      "text": "Cliquez sur un caractère dans la grille pour le copier, par exemple un symbole ou une lettre impossible à saisir au clavier."
+    },
+    {
+      "glyph": "gauge",
+      "title": "Les grandes polices restent fluides",
+      "text": "Seules les lignes visibles de la grille sont dessinées : une police chinoise ou japonaise de plusieurs dizaines de milliers de caractères défile donc sans saccades."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Enregistrer en WOFF2",
+      "text": "Fichier › Enregistrer sous… › Police web (.woff2) écrit une police web compressée avec le générateur WOFF2 et le compresseur Brotli propres à GladOffice."
+    },
+    {
+      "glyph": "download",
+      "title": "Enregistrer en TTF ou OTF",
+      "text": "Une police web WOFF ou WOFF2 est déballée pour retrouver sa police de bureau : TTF pour les contours TrueType, OTF pour les contours CFF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Les fonctions OpenType (comme les ligatures ou petites capitales) et les paires de crénage ne sont pas listées. L’application ne lit que les tables `name`, `head`, `maxp`, `cmap` et `fvar`."
+        },
+        {
+          "text": "Infos affiche la description de licence, pas l’adresse web de licence éventuellement incluse."
+        },
+        {
+          "text": "Un WOFF2 utilisant la transformation facultative `hmtx` ne peut pas s’ouvrir. La plupart des WOFF2 ne l’utilisent pas."
+        },
+        {
+          "text": "Vous ne pouvez pas modifier les glyphes, noms ou métriques. Enregistrer sous convertit le fichier tel quel."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je installer une police avec GladOffice ?",
+      "a": "Non. L’application Police affiche et convertit les polices sans les installer. Pour en installer une, ouvrez-la avec l’outil de polices de votre système d’exploitation."
+    },
+    {
+      "q": "Pourquoi mon WOFF2 est-il plus gros que celui d’un service de polices ?",
+      "a": "Le compresseur Brotli propre à GladOffice n’utilise ni modélisation de contexte ni dictionnaire intégré, et le générateur WOFF2 stocke les tables de contours sans transformation des glyphes WOFF2. Le fichier est valide et lisible par tous les navigateurs, mais moins compact qu’avec l’encodeur Google."
+    },
+    {
+      "q": "Puis-je convertir OTF en TTF ?",
+      "a": "Non. L’application Police ne convertit pas les contours CFF en contours TrueType."
+    }
+  ],
+  "related": ["apps/design", "apps/site", "apps/text"]
+}

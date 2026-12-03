@@ -125,5 +125,4 @@ export default {
   'ribbon.chart-format-pane': 'format carta, anak tetingkap carta, tetapan graf',
   'ribbon.menu:appAddChartElement':
     'tambah elemen carta, tajuk carta, petunjuk, tajuk paksi, label data',
-  'ribbon.ai:toggle': 'pembantu AI, sembang, pembantu hamparan, AI',
 }

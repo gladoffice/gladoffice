@@ -78,7 +78,6 @@ it('at 650 px and narrower every icon of the bar gives way to the one Menu', () 
     '.site-nav',
     '.language-menu',
     '#theme-button',
-    '#agent-dock-button',
     '#ai-button',
     '.info-menu',
     '#download-button',
@@ -124,12 +123,17 @@ it('the Menu lists every icon of the bar as a row with its icon and label', () =
     'Information',
     'Language',
     'Switch to dark themeSwitch to light theme',
-    'AI settings',
+    'AI assistant',
     'Download & storage',
     'Settings',
     'GladOffice on GitHub',
   ])
   for (const item of rows()) expect(item.querySelector('svg'), item.textContent!).not.toBeNull()
+  // the AI button's row toggles the agent dock, as the button does
+  expect(row('AI assistant').getAttribute('role')).toBe('menuitemcheckbox')
+  expect(row('AI assistant').getAttribute('aria-checked')).toBe('false')
+  fireEvent.click(row('AI assistant'))
+  expect(handlers.onAiSettings).toHaveBeenCalledTimes(1)
   // the submenus' rows say so
   expect(row('Information').getAttribute('aria-haspopup')).toBe('menu')
   expect(row('Language').getAttribute('aria-haspopup')).toBe('menu')
@@ -154,7 +158,7 @@ it('the Menu opens on hover and its submenu on hovering its row', () => {
   expect(submenu.hidden).toBe(false)
   expect([...submenu.querySelectorAll('a')].map((link) => link.textContent)).toEqual([
     'Styles',
-    'Knowledge',
+    'Help',
     'Licenses',
     'Privacy',
     'About',
@@ -271,7 +275,7 @@ it("a static page's Menu lists the site's pages first and no app rows", () => {
   const names = rows().map((item) => item.textContent?.trim())
   expect(names.slice(0, 2)).toEqual(['Styles', 'About'])
   expect(names).not.toContain('Information')
-  expect(names).not.toContain('AI settings')
+  expect(names).not.toContain('AI assistant')
   expect(names).not.toContain('Settings')
   expect(row('About').getAttribute('aria-current')).toBe('page')
   // the page's script copies the languages in (site/bar-menu.js)

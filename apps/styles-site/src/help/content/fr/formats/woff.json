@@ -1,0 +1,74 @@
+{
+  "title": "Fichier WOFF : le comprendre et le convertir | GladOffice",
+  "description": "WOFF est le premier format de police web : TrueType ou OpenType aux tables compressées par zlib. Ouvrez-le gratuitement et convertissez-le en TTF ou WOFF2.",
+  "h1": "WOFF",
+  "name": "Web Open Font Format 1.0",
+  "lead": "Un WOFF est une police TrueType ou OpenType préparée pour le web, chaque table compressée avec zlib. Les sites le chargent avec `@font-face` ; les ordinateurs ne l’installent pas.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.woff`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`font/woff`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Groupe de travail Web Fonts du W3C"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Une enveloppe de police sfnt : en-tête, répertoire de tables et tables compressées avec zlib"
+    },
+    {
+      "label": "Norme",
+      "value": "Recommandation du W3C (2012)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier WOFF ?",
+      "paragraphs": [
+        "WOFF enveloppe les mêmes tables qu’un TTF ou OTF. Chaque table est compressée séparément pour que le navigateur décompresse rapidement la police. La police elle-même ne change pas : décompresser un WOFF restitue la police TrueType ou OpenType qu’il contient.",
+        "Un WOFF peut aussi contenir un bloc de métadonnées XML et un bloc de données privées du fournisseur. Les navigateurs ignorent les deux pour dessiner le texte."
+      ]
+    },
+    {
+      "h2": "WOFF aujourd’hui",
+      "paragraphs": [
+        "WOFF2 a remplacé WOFF sur la plupart des sites, car la compression Brotli réduit les fichiers et tous les navigateurs actuels lisent WOFF2. Les sites proposant encore WOFF le gardent généralement comme repli pour les anciens navigateurs. Pour moderniser un site, voir [WOFF en WOFF2](convert/woff-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Décompresse WOFF avec le zlib du navigateur, affiche noms, licence et glyphes de la police, puis l’enregistre en TTF, OTF ou WOFF2."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Compression", "S’installe sur ordinateur", "Lu par les navigateurs"],
+    "rows": [
+      {
+        "label": "WOFF",
+        "cells": ["zlib, par table", "Non", "Tous les navigateurs actuels"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli, police entière", "Non", "Tous les navigateurs actuels"]
+      },
+      {
+        "label": "TTF ou OTF",
+        "cells": ["Aucune", "Oui", "Oui"]
+      }
+    ]
+  },
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "Que devient le bloc de métadonnées WOFF ?",
+      "a": "Il n’est pas gardé. L’application Police ne lit que les tables de la police : le TTF, OTF ou WOFF2 enregistré ne contient donc ni métadonnées WOFF ni données privées."
+    }
+  ]
+}

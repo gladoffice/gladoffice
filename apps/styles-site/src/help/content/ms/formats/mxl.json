@@ -1,0 +1,65 @@
+{
+  "title": "Fail MXL: MusicXML termampat dan cara membukanya | GladOffice",
+  "description": "Fail MXL ialah skor MusicXML dalam arkib ZIP. Buka fail MXL percuma dalam pelayar, mainkannya dan simpan sebagai MusicXML biasa, MIDI atau PDF.",
+  "h1": "MXL",
+  "name": "MusicXML termampat",
+  "lead": "MXL ialah MusicXML dalam arkib ZIP. Ia mengandungi skor muzik yang sama seperti fail `.musicxml` dalam fail jauh lebih kecil.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.mxl`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.recordare.musicxml`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Recordare, sebagai sebahagian daripada MusicXML; kini W3C Music Notation Community Group"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Arkib ZIP dengan skor MusicXML dan `META-INF/container.xml` yang menunjuk kepadanya"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail MXL",
+      "paragraphs": [
+        "MusicXML panjang berjela: setiap not menggunakan beberapa baris XML, jadi skor orkestra penuh boleh bersaiz banyak megabait. MXL membungkus XML itu dalam arkib ZIP, menjadikannya beberapa kali lebih kecil. MuseScore dan banyak program notasi lain boleh mengeksport `.mxl`.",
+        "Dalam arkib, `META-INF/container.xml` menamakan fail skor, yang merupakan MusicXML biasa. Fail MXL juga boleh mengandungi fail lain, seperti imej, di sisi skor."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membukanya",
+      "paragraphs": [
+        "Aplikasi Muzik & skor menyemak arkib sebelum menyahmampatkannya, supaya ZIP rosak atau terlalu besar ditolak dan bukannya memenuhi memori. Kemudian ia membaca skor yang dinamakan oleh `container.xml` dan menukarnya tepat seperti fail `.musicxml`.",
+        "Aplikasi tidak menulis `.mxl`. Fail › Eksport › MusicXML… menulis fail `.musicxml` tidak dimampatkan, yang turut dibaca oleh setiap program yang membaca MXL."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Membuka skor termampat untuk dimainkan dan disunting, serta mengeksportnya sebagai MusicXML, MIDI, ABC, audio atau skor PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kandungan", "Saiz", "GladOffice"],
+    "rows": [
+      {
+        "label": "MXL",
+        "cells": ["MusicXML dalam arkib ZIP", "Kecil", "Boleh dibuka"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["Teks XML biasa", "Besar", "Boleh dibuka dan dieksport"]
+      },
+      {
+        "label": "MSCZ",
+        "cells": ["Format ZIP milik MuseScore", "Kecil", "Akan datang"]
+      }
+    ]
+  },
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
+}

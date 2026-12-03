@@ -178,6 +178,8 @@ export default {
   'panels.properties': 'गुण',
   'panels.empty': 'यहाँ अभी कुछ नहीं है',
   'panels.bookmarkDefault': 'पृष्ठ {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'वर्तमान पृष्ठ के लिए बुकमार्क जोड़ें',
   'panels.bookmarkRename': 'नाम बदलें',
   'panels.bookmarkExpand': '“{name}” बुकमार्क को विस्तृत करें',
@@ -969,4 +971,13 @@ export default {
   'aiSteps.ocr': 'टेक्स्ट पहचाना गया',
   'aiSteps.render': 'रेंडर किया गया: {pages}',
   'aiSteps.renderAll': 'पृष्ठ रेंडर किए गए',
+  'aiSteps.annotationUpdate': 'एनोटेशन बदला गया',
+  'aiSteps.linkAdd': 'लिंक जोड़ा गया',
+  'aiSteps.objectsList': 'पृष्ठ के ऑब्जेक्ट पढ़े गए',
+  'aiSteps.objectsDelete': 'पृष्ठ के ऑब्जेक्ट हटाए गए',
+  'aiSteps.objectTransform': 'ऑब्जेक्ट खिसकाया या घुमाया गया',
+  'aiSteps.objectsArrange': 'पृष्ठ के ऑब्जेक्ट व्यवस्थित किए गए',
+  'aiSteps.textStyle': 'टेक्स्ट की शैली बदली गई',
+  'aiSteps.redactArea': 'क्षेत्र रिडैक्ट किए गए',
+  'aiSteps.redactionsApply': 'रिडैक्शन चिह्न लागू किए गए',
 } satisfies Record<keyof typeof en, string>;

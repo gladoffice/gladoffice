@@ -1,0 +1,69 @@
+{
+  "title": "PowerPoint gratis naar geanimeerde GIF omzetten | GladOffice",
+  "description": "Zet PPTX-dia's in je browser om naar een herhalende GIF met animaties en overgangen. Kies grootte en beeldsnelheid. Gratis, zonder upload of account.",
+  "h1": "PowerPoint naar een geanimeerde GIF omzetten",
+  "lead": "Maak een herhalende GIF van je dia's die overal afspeelt waar een afbeelding past, met de animaties van de dia's.",
+  "app": "slides",
+  "why": {
+    "h2": "Waarom een GIF van dia's maken",
+    "text": "Een geanimeerde GIF speelt vanzelf af in e-mails, chats, documenten en webpagina's die geen video accepteren en blijft eindeloos herhalen. Dit is geschikt voor een korte reeks van enkele dia's."
+  },
+  "steps": [
+    {
+      "title": "Je presentatie openen",
+      "text": "Druk op deze pagina op **Presentatie openen**, kies Bestand › Openen… en selecteer de presentatie. Ga voor een korte GIF naar één dia of verberg de dia's die je niet nodig hebt."
+    },
+    {
+      "title": "Geanimeerde GIF kiezen",
+      "text": "Kies Bestand › Ontwerp exporteren en selecteer **Geanimeerde GIF**. Laat **Exporteren als** op GIF staan en stel **Resolutie** in op 360p, 480p of 720p en **Framesnelheid** op 10 of 15 fps. Kies daarna **Seconden per pagina** en **Pagina's**."
+    },
+    {
+      "title": "Exporteren",
+      "text": "Druk op **Exporteren** en kies waar je de `.gif` wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Animaties en overgangen, afgespeeld zoals in de diavoorstelling."
+    },
+    {
+      "text": "De vorm van de dia op de resolutie die je voor de korte zijde kiest."
+    },
+    {
+      "text": "Een eindeloze herhaling, zoals GIF's doorgaans afspelen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een GIF heeft maximaal 256 kleuren per frame, waardoor foto's en kleurverlopen kleurbanden vertonen."
+    },
+    {
+      "text": "Geen geluid: GIF kan geen audio bevatten."
+    },
+    {
+      "text": "GIF-bestanden worden snel groot. Het dialoogvenster waarschuwt boven ongeveer 15 MB en stelt in plaats daarvan video voor."
+    },
+    {
+      "text": "Frames die niet veranderen, worden samengevoegd tot één langer frame, waardoor stilstaande dia's klein blijven."
+    }
+  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
+  "faq": [
+    {
+      "q": "Hoe houd ik de GIF klein?",
+      "a": "Gebruik 360p of 480p en 10 fps. Exporteer alleen de dia's die je nodig hebt en houd het aantal seconden per pagina laag."
+    },
+    {
+      "q": "Gebruikt Batchconversie de instellingen van het dialoogvenster?",
+      "a": "Bij **Instellingen** › **Geanimeerde GIF** zijn de beginwaarden groter: 720 px breed op 15 fps, tegenover 480p en 10 fps in het dialoogvenster. Bij Batchconversie gaat het om de breedte van de GIF, niet om de korte zijde van de dia. Dia's zonder eigen tijdsinstelling blijven 5 seconden in beeld."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "APNG en geanimeerde WebP",
+      "paragraphs": [
+        "Hetzelfde dialoogvenster biedt bij **Exporteren als** nog twee geanimeerde indelingen. **APNG** behoudt alle kleuren en transparantie, maar is groter en krijgt de extensie `.png`. **WebP** behoudt alle kleuren en is kleiner. Het wordt alleen aangeboden als de browser WebP kan schrijven, dus niet in Safari. Beide herhalen en hebben net als GIF geen geluid."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "title": "GLB文件：格式介绍、查看与转换方法 | GladOffice",
+  "description": "GLB是glTF的单文件二进制形式，用于网页和AR的3D内容。在浏览器中查看GLB，并转换为供打印的STL或OBJ，无需上传。",
+  "h1": "GLB",
+  "name": "glTF二进制格式",
+  "lead": "GLB将完整3D模型及其网格、材质和纹理打包到一个二进制文件中，供网页、AR查看器和游戏引擎加载。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.glb`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`model/gltf-binary`"
+    },
+    {
+      "label": "制定者",
+      "value": "The Khronos Group"
+    },
+    {
+      "label": "标准",
+      "value": "glTF 2.0，也发布为ISO/IEC 12113"
+    },
+    {
+      "label": "文件类型",
+      "value": "二进制：JSON描述后接二进制数据"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是GLB文件",
+      "paragraphs": [
+        "glTF为显示3D场景的应用描述场景内容：网格、具有基于物理的颜色和粗糙度的材质、纹理、节点树、蒙皮和动画。GLB是glTF的二进制容器，让描述、几何数据和图像通过一个文件传递。"
+      ]
+    },
+    {
+      "h2": "文件内部有什么",
+      "list": [
+        {
+          "text": "一个12字节文件头，以字母`glTF`开头。"
+        },
+        {
+          "text": "一个JSON区块：包含场景、节点、网格、材质和动画。"
+        },
+        {
+          "text": "一个二进制区块：包含顶点位置、法线、纹理坐标，以及PNG或JPEG图像形式的纹理。"
+        },
+        {
+          "text": "可选扩展，例如Draco或meshopt网格压缩，以及KTX2纹理。"
+        }
+      ]
+    },
+    {
+      "h2": "在GladOffice中使用GLB",
+      "paragraphs": [
+        "[3D模型应用](apps/model)可打开GLB，支持环绕观察、显示线框、网格和坐标轴，并显示模型尺寸、三角形和顶点数。也可打开使用Draco或meshopt压缩的GLB，以及带KTX2纹理的GLB：只有打开相应文件时才会加载所需的解码器。不播放动画。",
+        "文件 › 另存为可重新写入GLB，或保存为OBJ或STL。OBJ和STL仅保留形状，具体见对应转换页面。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "以3D形式显示模型及其尺寸和三角形数量，并另存为GLB、OBJ或STL。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "文件", "材质和纹理", "动画", "典型用途"],
+    "rows": [
+      {
+        "label": "GLB",
+        "cells": ["一个二进制文件", "支持，内嵌", "支持", "网页、AR、游戏"]
+      },
+      {
+        "label": "glTF",
+        "cells": ["JSON，通常旁边另有`.bin`和图像文件", "支持", "支持", "网页、AR、游戏"]
+      },
+      {
+        "label": "OBJ",
+        "cells": ["文本，旁边另有`.mtl`文件", "在`.mtl`文件中", "不支持", "3D程序间的交换"]
+      },
+      {
+        "label": "STL",
+        "cells": ["一个文件，文本或二进制", "不支持", "不支持", "3D打印"]
+      }
+    ]
+  },
+  "related": ["formats/gltf", "formats/obj", "formats/stl"]
+}

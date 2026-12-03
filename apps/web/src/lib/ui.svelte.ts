@@ -2,6 +2,7 @@
 import { readLocalPref } from '@gladoffice/platform/local-pref'
 import { homePageCards, type HomePageId } from '../shell-registry'
 import { hashOverlay } from './hash-overlay'
+import { openAgentDock } from './agent-dock.svelte'
 
 /** where a Home choice of the Settings dialog is kept, `hidden` when off (docs/spec/shell.md, Settings) */
 export const homeKey = (name: 'heading' | 'descriptions') => `gladoffice.home.${name}`
@@ -11,7 +12,6 @@ export const hiddenHome = (name: 'heading' | 'descriptions') =>
 
 /** Shell-level overlays that editors can also ask for (Ctrl+K inside an editor). */
 export const ui = $state<{
-  aiOpen: boolean
   /** the Settings dialog (docs/spec/shell.md, Settings) and its Home choices, which it writes */
   settingsOpen: boolean
   homeHeading: boolean
@@ -34,7 +34,6 @@ export const ui = $state<{
   /** the tab whose Inspect document is open (docs/spec/office-hidden-data.md, Editors) */
   inspectDocument: string | undefined
 }>({
-  aiOpen: false,
   settingsOpen: false,
   homeHeading: !hiddenHome('heading'),
   homeDescriptions: !hiddenHome('descriptions'),
@@ -80,13 +79,13 @@ export function settingsClosed(): void {
 }
 
 /**
- * The AI settings and Settings addresses open their dialogs over Home, as the header does;
- * any other address closes Settings, as it does the Install dialog.
+ * The Settings address opens its dialog over Home, and the AI settings address the agent dock
+ * over Home with its settings expanded, as the header does; any other address closes
+ * Settings, as it does the Install dialog.
  */
 export function followDialogRoute(route: string): boolean {
   if (route === 'settings') {
     if (!ui.settingsOpen) settingsAddress.followed('#/home')
-    ui.aiOpen = false
     ui.settingsOpen = true
     return true
   }
@@ -95,6 +94,6 @@ export function followDialogRoute(route: string): boolean {
     settingsAddress.left()
   }
   if (route !== 'ai-settings') return false
-  ui.aiOpen = true
+  openAgentDock()
   return true
 }

@@ -1,0 +1,89 @@
+{
+  "title": "Fail DOCM: buka dokumen Word bermakro dengan selamat | GladOffice",
+  "description": "DOCM ialah dokumen Word yang boleh mengandungi makro VBA. Buka dan sunting tanpa menjalankan makro dalam pelayar, kekalkan makro semasa menyimpan atau buangnya.",
+  "h1": "DOCM",
+  "name": "Dokumen Word dengan makro",
+  "lead": "Fail DOCM ialah dokumen Word yang mungkin mengandungi makro VBA, program kecil yang berjalan dalam Word. Selain makro, formatnya sama seperti DOCX.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.docm`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.ms-word.document.macroEnabled.12`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Arkib ZIP bahagian XML, dengan makro dalam `word/vbaProject.bin`"
+    },
+    {
+      "label": "Keluarga yang sama dengan",
+      "value": "[DOCX](formats/docx) dan [DOTX](formats/dotx)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail DOCM",
+      "paragraphs": [
+        "Sejak Office 2007, Word memisahkan dokumen bermakro daripada dokumen tanpa makro. Fail yang disimpan dengan makro mendapat sambungan `.docm` dan jenis kandungan utama berbeza, jadi anda dapat mengetahui sebelum membukanya bahawa fail itu mungkin menjalankan kod dalam Word.",
+        "Makro ditulis dalam VBA. Ia mengautomatikkan tugas seperti mengisi medan, tetapi juga boleh digunakan untuk menyebarkan perisian hasad. Oleh itu, Word menyekat makro daripada fail yang dimuat turun dari internet."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice mengendalikan makro",
+      "list": [
+        {
+          "text": "Makro tidak pernah dijalankan. Aplikasi Dokumen hanya membuka teks dan tataletak dokumen."
+        },
+        {
+          "text": "Makro dikekalkan sebagai data. Menyimpan fail sebagai DOCM atau DOTM menulisnya semula tanpa perubahan."
+        },
+        {
+          "text": "Menyimpan sebagai DOCX atau DOTX membuang projek makro dan pautannya. Dialog Simpan Sebagai menyatakan \"Makro tidak disimpan dalam format ini.\" sebelum menyimpan."
+        },
+        {
+          "text": "Anda tidak boleh melihat atau menyunting kod VBA itu sendiri."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Membuka dan menyunting DOCM tanpa menjalankan makronya, menyimpannya semula bersama makro atau menyimpan salinan tanpa makro sebagai DOCX."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Makro", "Templat"],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": ["Tidak", "Tidak"]
+      },
+      {
+        "label": "DOCM",
+        "cells": ["Ya", "Tidak"]
+      },
+      {
+        "label": "DOTX",
+        "cells": ["Tidak", "Ya"]
+      },
+      {
+        "label": "DOTM",
+        "cells": ["Ya", "Ya"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
+  "faq": [
+    {
+      "q": "Adakah selamat membuka fail DOCM dalam GladOffice?",
+      "a": "GladOffice tidak pernah menjalankan makro, jadi membuka fail tidak menjalankan kod daripadanya. Namun, makro kekal dalam fail, jadi berhati-hati jika anda kemudian membukanya dalam Word."
+    }
+  ]
+}

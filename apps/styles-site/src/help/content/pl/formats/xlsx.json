@@ -1,0 +1,100 @@
+{
+  "title": "Plik XLSX: czym jest, otwieranie i konwersja | GladOffice",
+  "description": "XLSX to format skoroszytów od Excel 2007. Poznaj zawartość, otwieraj i edytuj za darmo w przeglądarce oraz konwertuj na PDF, CSV lub ODS.",
+  "h1": "XLSX",
+  "name": "Skoroszyt Office Open XML",
+  "lead": "XLSX to standardowy format plików Microsoft Excel. Jeden plik zawiera arkusze z komórkami, formułami, formatowaniem, wykresami i tabelami.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.xlsx`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Microsoft, standaryzowany przez Ecma i ISO"
+    },
+    {
+      "label": "Pierwsze wydanie",
+      "value": "2007, wraz z Excel 2007"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Archiwum ZIP z częściami XML"
+    },
+    {
+      "label": "Rozmiar arkusza",
+      "value": "1 048 576 wierszy i 16 384 kolumny"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik XLSX",
+      "paragraphs": [
+        "XLSX zastąpił binarny format XLS wraz z premierą Excel 2007. Należy do Office Open XML, otwartego standardu opublikowanego jako ECMA-376 i ISO/IEC 29500, więc wiele programów poza Excel może go odczytywać i zapisywać.",
+        "Plik XLSX nie może zawierać makr. Skoroszyt z makrami jest zamiast tego zapisywany jako [XLSM](formats/xlsm)."
+      ]
+    },
+    {
+      "h2": "Co jest w środku",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, który podaje typ każdej części."
+        },
+        {
+          "text": "`xl/workbook.xml`, lista arkuszy i nazw zdefiniowanych."
+        },
+        {
+          "text": "`xl/worksheets/sheet1.xml` itd., jedna część na arkusz z jego komórkami i formułami."
+        },
+        {
+          "text": "`xl/sharedStrings.xml`, tekst komórek, zapisany raz i współdzielony."
+        },
+        {
+          "text": "`xl/styles.xml` dla formatów liczb, czcionek, wypełnień i obramowań oraz kolejne części dla wykresów, obrazów, tabel i tabel przestawnych."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Otwiera, edytuje i zapisuje skoroszyt jako `.xlsx`. Plik › Zapisz jako… zapisuje aktywny arkusz jako CSV, TSV lub JSON, a cały skoroszyt jako `.xls` lub `.ods` przez konwerter dokumentów. Plik › Eksportuj PDF… tworzy PDF aktywnego arkusza, a Eksportuj HTML… stronę internetową ze wszystkimi arkuszami. Przy łączeniu w aplikacji PDF pliki XLSX (także XLSM, XLS, ODS i CSV) zamieniają się na strony, jakie eksport PDF w aplikacji Arkusz kalkulacyjny tworzy dla aktywnego arkusza."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Wewnątrz", "Makra", "Zastosowanie"],
+    "rows": [
+      {
+        "label": "XLSX",
+        "cells": ["ZIP z częściami XML", "Nie", "Skoroszyty do udostępniania i edycji"]
+      },
+      {
+        "label": "XLSM",
+        "cells": ["ZIP z częściami XML", "Tak", "Skoroszyty z makrami VBA"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["Plik binarny", "Tak", "Excel 97–2003"]
+      },
+      {
+        "label": "ODS",
+        "cells": ["ZIP z częściami XML", "Tak", "Użytkownicy LibreOffice i OpenDocument"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Zwykły tekst", "Nie", "Przenoszenie danych między programami"]
+      }
+    ]
+  },
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
+  "faq": [
+    {
+      "q": "Dlaczego mój plik XLSX otwiera się jako archiwum ZIP?",
+      "a": "Niektóre systemy pokazują go jako ZIP, którym faktycznie jest, gdy rozszerzenie zostanie utracone lub zmienione. Zmień nazwę tak, by kończyła się na `.xlsx`, i otwórz ponownie."
+    }
+  ]
+}

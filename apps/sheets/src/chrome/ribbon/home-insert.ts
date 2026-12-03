@@ -21,8 +21,6 @@ import {
   box,
   select,
   autoSumOptions,
-  AI_CHECK_ICON,
-  AI_ANALYZE_ICON,
 } from './model'
 
 // ---- Home -------------------------------------------------------------------
@@ -31,32 +29,6 @@ export const HOME: RibbonTab = {
   id: 'Home',
   label: 'appTabHome',
   groups: () => [
-    {
-      label: 'appGroupAiAssistant',
-      items: [
-        {
-          kind: 'ai-button',
-          label: 'appGroupAiAssistant',
-          tip: 'aiOpenAssistant',
-          icon: ICONS.aiMark,
-          run: 'toggle',
-        },
-        {
-          kind: 'ai-button',
-          label: 'aiCheckBtn',
-          tip: 'aiCheckBtn',
-          icon: AI_CHECK_ICON,
-          run: 'sheets.check',
-        },
-        {
-          kind: 'ai-button',
-          label: 'aiAnalyzeBtn',
-          tip: 'aiAnalyzeBtn',
-          icon: AI_ANALYZE_ICON,
-          run: 'sheets.analyze',
-        },
-      ],
-    },
     {
       label: 'appGroupClipboard',
       items: [

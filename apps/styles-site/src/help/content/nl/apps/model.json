@@ -1,0 +1,106 @@
+{
+  "title": "Gratis 3D-modelviewer voor GLB, glTF, OBJ en STL | GladOffice",
+  "description": "Bekijk GLB, glTF, OBJ en STL in je browser: ronddraaien, draadmodel, afmetingen en driehoeken. Zet GLB, OBJ en STL onderling om. Gratis, zonder upload.",
+  "h1": "Bekijk en converteer 3D-modellen in je browser",
+  "lead": "Open een GLB-, glTF-, OBJ- of STL-bestand, draai het rond, controleer afmetingen en driehoeken en sla het op als GLB, OBJ of STL.",
+  "fan": ["obj", "gltf", "glb", "stl"],
+  "glance": [
+    {
+      "label": "glTF-bestanden",
+      "text": "Alleen zelfstandige bestanden: een `.gltf` waarvan de `.bin` of afbeeldingen in andere bestanden staan opent zonder die gegevens of helemaal niet"
+    },
+    {
+      "label": "Gecomprimeerde glTF",
+      "text": "Draco, meshopt en KTX2 worden ondersteund. Een decoder wordt pas geladen bij een bestand dat die nodig heeft."
+    },
+    {
+      "label": "Vereist",
+      "text": "WebGL in je browser"
+    },
+    {
+      "label": "Nieuw document",
+      "text": "Geen. De app 3D-model opent een bestand; de koppeling vraagt je erom"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "rotate-3d",
+      "title": "Ronddraaien, verschuiven en zoomen",
+      "text": "Sleep om het model te draaien; verschuif en zoom met de muis of aanraking. Op het toetsenbord verschuiven de pijlen, Shift, Ctrl of ⌘ met de pijlen draaien rond en + en - zoomen."
+    },
+    {
+      "glyph": "rotate-ccw",
+      "title": "Weergave herstellen",
+      "text": "**Weergave herstellen** brengt het hele model terug in beeld vanuit de beginhoek."
+    },
+    {
+      "glyph": "box",
+      "title": "Draadmodel",
+      "text": "**Draadmodel** toont de driehoeken van de mesh zodat je de dichtheid kunt zien."
+    },
+    {
+      "glyph": "grid-3x3",
+      "title": "Raster en assen",
+      "text": "Bij het openen staat het vloerraster aan en staan de assen uit. Schakel beide in of uit in de rij Bestand. Achtergrond en raster volgen het lichte of donkere thema."
+    },
+    {
+      "glyph": "ruler",
+      "title": "Afmetingen, driehoeken en hoekpunten",
+      "text": "Onder het model zie je breedte, hoogte en diepte in de eigen bestandseenheden, het aantal driehoeken en het aantal hoekpunten (afzonderlijke posities)."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Omzetten tussen GLB, OBJ en STL",
+      "text": "Bestand › Opslaan als… schrijft het model als GLB, OBJ of STL. Elke exporter wordt pas geladen als je die gebruikt."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Niets buiten het bestand wordt opgehaald",
+      "text": "Bestanden waarnaar een model buiten zichzelf verwijst worden nooit gedownload. Externe afbeeldingen en het `.mtl`-materiaalbestand van een OBJ staan onder het model vermeld als niet geladen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "3D-modelbestanden openen",
+      "list": [
+        {
+          "text": "**GLB** en zelfstandige **glTF**: meshes, materialen, ingesloten texturen en vertexkleuren, getoond met neutrale belichting."
+        },
+        {
+          "text": "**OBJ**: geometrie, object- en materiaalnamen en vertexkleuren als het bestand die bevat. Kleuren en texturen uit het `.mtl`-bestand worden niet gelezen, dus het model verschijnt in een eenvoudig materiaal."
+        },
+        {
+          "text": "**STL**, binair of tekst: driehoeken, getoond in neutraal grijs met belichting van beide kanten, of in de bestandskleuren als een binaire STL die bevat."
+        }
+      ]
+    },
+    {
+      "h2": "Opslaan en exporteren",
+      "list": [
+        {
+          "text": "**GLB**: meshes, materialen, texturen, vertexkleuren en de knooppuntenstructuur. Animaties en Draco- of meshopt-compressie worden niet opgeslagen. Draadmodel, raster en assen zijn alleen voor de weergave en komen niet in het bestand."
+        },
+        {
+          "text": "**OBJ**: geometrie, textuurcoördinaten, normaalvectoren, objectnamen en vertexkleuren, met de posities op hun plaats gezet. Er wordt geen `.mtl`-bestand geschreven, dus materialen en texturen gaan verloren."
+        },
+        {
+          "text": "**STL**: één binaire STL met alle driehoeken van het model samengevoegd en verder niets: geen kleuren, texturen of eenheden."
+        },
+        {
+          "text": "De app 3D-model schaalt een model nooit om. Getallen worden geschreven zoals ze zijn gelezen. STL- en OBJ-bestanden hebben geen eenheid; STL-bestanden voor 3D-printen zijn meestal in millimeters, terwijl glTF in meters rekent. Een STL opgeslagen als GLB kan daardoor in een ander programma 1,000 keer te groot lijken; schaal het daar."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Speelt de viewer animaties af?",
+      "a": "Nee. Een geanimeerd model wordt stilstaand getoond, in de pose die in het bestand is opgeslagen."
+    },
+    {
+      "q": "Kan ik het model bewerken?",
+      "a": "Nee. De app 3D-model bekijkt en converteert. Het menu Bestand heeft Openen en Opslaan als, maar geen Opslaan."
+    }
+  ],
+  "related": ["apps/video", "apps/image", "apps/design"]
+}

@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { MusicRenderer, newScore, parseMusicFile, serializeText, type MusicDoc } from '@gladoffice/music-core'
+import {
+  MusicRenderer,
+  newScore,
+  paramSpecs,
+  parseMusicFile,
+  serializeText,
+  type MusicDoc,
+} from '@gladoffice/music-core'
 import { Player } from '../src/player.svelte'
 import type { RenderRequest, WorkerRequest } from '../src/render-worker'
 
@@ -116,16 +123,11 @@ describe('music player render failures', () => {
     },
   )
 
-  it('invalid numeric settings block synthesis and recover after correction', async () => {
-    const invalid = score()
-    invalid.global.bpm = 0
-    const doc = parseMusicFile(serializeText(invalid))
-    // This is the review's real renderer failure, not a mocked synthesis result.
-    expect(() => new MusicRenderer(8000).update(doc)).toThrow(/Invalid typed array length/)
+  it('a setting that is not a number blocks synthesis and recovers after correction', async () => {
     const subject = player()
     for (const broken of [
-      doc,
-      { ...score(), master: { ...doc.master, reverb: { ...doc.master.reverb, decay: -1 } } },
+      { ...score(), global: { ...score().global, bpm: Number.NaN } },
+      { ...score(), master: { ...score().master, gainDb: Number.NaN } },
     ]) {
       subject.render(broken, 0)
       const samples = outcome(subject.current())
@@ -139,6 +141,29 @@ describe('music player render failures', () => {
     await vi.runOnlyPendingTimersAsync()
     RenderWorker.latest.settle()
     expect((await recovered).left.every(Number.isFinite)).toBe(true)
+  })
+})
+
+describe('music player clamped settings', () => {
+  it('the player plays a score whose settings are out of range', async () => {
+    const doc = score()
+    const [name, spec] = Object.entries(paramSpecs(doc.tracks[0]!.instrument.preset))[0]!
+    doc.tracks[0]!.instrument.params[name] = spec.max + 1
+    doc.global.bpm = 5000
+    doc.master.reverb.decay = -1
+    doc.tracks[0]!.mix.pan = 2
+    doc.master.gainDb = 100
+    // the real renderer plays it as the clamped score
+    const audio = new MusicRenderer(8000).update(parseMusicFile(serializeText(doc)))
+    expect(audio.left.length).toBeGreaterThan(0)
+    expect(audio.left.every(Number.isFinite)).toBe(true)
+    const subject = player()
+    subject.render(doc, 0)
+    const samples = subject.current()
+    await vi.runOnlyPendingTimersAsync()
+    expect(RenderWorker.latest.requests).toHaveLength(1)
+    RenderWorker.latest.settle()
+    expect((await samples).left.length).toBeGreaterThan(0)
   })
 })
 

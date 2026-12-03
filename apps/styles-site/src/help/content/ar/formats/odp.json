@@ -1,0 +1,87 @@
+{
+  "title": "ملف ODP: ما هو وكيف تفتحه أو تحوّله | GladOffice",
+  "description": "ODP تنسيق عروض OpenDocument في LibreOffice Impress. افتحه وحرّره مجانًا في متصفحك، واحتفظ به كـODP أو حوّله إلى PPTX أو PDF.",
+  "h1": "ODP",
+  "name": "عرض OpenDocument تقديمي",
+  "lead": "ODP التنسيق المعياري المفتوح لعروض الشرائح. يحفظه LibreOffice Impress افتراضيًا.",
+  "facts": [
+    {
+      "label": "الامتداد",
+      "value": "`.odp`"
+    },
+    {
+      "label": "نوع الوسائط",
+      "value": "`application/vnd.oasis.opendocument.presentation`"
+    },
+    {
+      "label": "الجهة المطوّرة",
+      "value": "OASIS"
+    },
+    {
+      "label": "نوع الملف",
+      "value": "حزمة ZIP من ملفات XML"
+    },
+    {
+      "label": "المعيار",
+      "value": "OASIS OpenDocument, ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "ما ملف ODP؟",
+      "paragraphs": [
+        "ODP هو جزء العروض التقديمية من تنسيق OpenDocument، معيار OASIS الذي يُعدّ أيضًا ISO/IEC 26300. يستخدمه LibreOffice Impress افتراضيًا، ويمكن لـPowerPoint وKeynote فتحه. تطلب بعض الهيئات العامة ملفات OpenDocument لأن التنسيق معيار مفتوح."
+      ]
+    },
+    {
+      "h2": "ما الذي يحتويه؟",
+      "list": [
+        {
+          "text": "`mimetype`، يُخزّن أولًا دون ضغط ويحدّد نوع العرض التقديمي."
+        },
+        {
+          "text": "`content.xml` للشرائح، و`styles.xml` للصفحات الرئيسية والأنماط."
+        },
+        {
+          "text": "`meta.xml` للعنوان والمؤلف، و`Pictures/` للصور."
+        }
+      ]
+    },
+    {
+      "h2": "كيف يفتح GladOffice ملفات ODP",
+      "paragraphs": [
+        "يفتح [تطبيق «عرض تقديمي»](apps/slides) ODP عبر محوّل ملفات المكتب، وهو LibreOffice مبني للمتصفح ويُقدّم من موقع GladOffice نفسه. يُنزّل مرة واحدة، بحجم نحو 35 MB، عند أول حاجة إليه. عندما يستطيع المحوّل كتابة ODP على جهازك، يبقى العرض ODP ويكتب حفظ `.odp` مجددًا. وإلا فيفتح كنسخة `.pptx` جديدة ويُترك الأصل دون مساس."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "يفتح العرض ويحرّره عبر محوّل ملفات المكتب ويحفظه بصيغة ODP، أو PPTX أو PPT من ملف › حفظ باسم…."
+    }
+  ],
+  "compare": {
+    "columns": ["التنسيق", "المعيار", "افتراضي في"],
+    "rows": [
+      {
+        "label": "ODP",
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
+      },
+      {
+        "label": "KEY",
+        "cells": ["لا يوجد، خاص بـApple", "Keynote"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
+  "faq": [
+    {
+      "q": "هل يحتفظ ODP بكل شيء عند تحريره في GladOffice؟",
+      "a": "ليس دائمًا. يحوّله المحوّل إلى PowerPoint XML للتحرير ثم يعيده عند الحفظ، ولا يُبلغ بعدُ عما لم يُنقل. احتفظ بالأصل إذا كان العرض مهمًا."
+    }
+  ]
+}

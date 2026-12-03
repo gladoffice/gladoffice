@@ -178,6 +178,8 @@ export default {
   'panels.properties': '속성',
   'panels.empty': '아직 아무것도 없습니다',
   'panels.bookmarkDefault': '{page}페이지',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': '현재 페이지에 책갈피 추가',
   'panels.bookmarkRename': '이름 바꾸기',
   'panels.bookmarkExpand': '‘{name}’ 펼치기',
@@ -958,4 +960,13 @@ export default {
   'aiSteps.ocr': '텍스트 인식',
   'aiSteps.render': '{pages} 렌더링',
   'aiSteps.renderAll': '페이지 렌더링',
+  'aiSteps.annotationUpdate': '주석 변경',
+  'aiSteps.linkAdd': '링크 추가',
+  'aiSteps.objectsList': '페이지 개체 읽기',
+  'aiSteps.objectsDelete': '페이지 개체 삭제',
+  'aiSteps.objectTransform': '페이지 개체 이동 또는 회전',
+  'aiSteps.objectsArrange': '페이지 개체 배치',
+  'aiSteps.textStyle': '페이지 개체의 텍스트 서식 변경',
+  'aiSteps.redactArea': '영역 가림 처리',
+  'aiSteps.redactionsApply': '가림 처리 표시 적용',
 } satisfies Record<keyof typeof en, string>;

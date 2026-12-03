@@ -1,0 +1,7 @@
+{
+  "4a605fe8926a847e": "regelbereiken, exacte tekst en verschillen in unified-diff-indeling",
+  "07e5faea85ea5c6c": "Vervangt de regels in het bereik from..to, inclusief beide grenzen, door tekst",
+  "4d5cf4211e5bae1d": "Voegt regels in vóór een regel",
+  "cf2d2d2078e0c553": "Vervangt exact overeenkomende tekst; zonder all moet de tekst precies één keer voorkomen",
+  "0ef3ef062b4148c8": "Past een patch in het unified-diff-formaat (diff) toe; elk wijzigingsblok moet overeenkomen met de huidige tekst"
+}

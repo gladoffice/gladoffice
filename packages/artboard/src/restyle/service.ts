@@ -2,7 +2,10 @@
 // What the editor needs from stylepick's item engine (docs/spec/editors.md, Changing
 // design items). Artboard never imports stylepick (docs/spec/stylepick.md §5.7): the host
 // passes a service, and these types mirror the engine's structurally.
+import type { StyleRules } from '../agent/style-never'
 import type { ArtboardDocument, ColorScheme, DesignItem } from '../types'
+
+export type { StyleNever, StyleRules } from '../agent/style-never'
 
 /** design item → option id */
 export type DesignItems = Partial<Record<DesignItem, string>>
@@ -64,6 +67,11 @@ export interface DesignService {
     markdown: string,
     options: DesignMdImportOptions,
   ): Promise<DesignApplied & { report: DesignMdReport }>
+  /**
+   * a style's never list and its own option of every item (stylepick.md 4.5), for
+   * `design_check`'s `style` check; undefined for a style without a list
+   */
+  styleRules?(style: string): Promise<StyleRules | undefined>
 }
 
 /**
@@ -86,4 +94,6 @@ export interface DesignEngine {
     markdown: string,
     options: DesignMdImportOptions,
   ): Promise<DesignApplied & { report: DesignMdReport }>
+  /** a style's never list and own options (`DesignService.styleRules`) */
+  styleRules?(style: string): Promise<StyleRules | undefined>
 }

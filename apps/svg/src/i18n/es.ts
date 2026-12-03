@@ -676,6 +676,15 @@ export default {
   'bones.ikDrivenTrack':
     'Resuelto por IK: esta pista de rotación se ignora mientras exista la restricción',
   'bones.showBones': 'Mostrar huesos',
+  'menu.view.onionSkin': 'Onion skin',
+  'menu.view.motionPaths': 'Motion paths',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Show or hide the onion skin (Animate mode)',
+  'onion.settings': 'Onion skin',
+  'onion.before': 'Before',
+  'onion.after': 'After',
+  'onion.every': 'Every',
+  'onion.frames': 'frames',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Movimiento',
   'bones.motionHint': 'Movimiento: anima el personaje desde el cabezal de reproducción',
@@ -719,6 +728,9 @@ export default {
   'agent.unchanged': 'No cambió nada en el dibujo',
   'agent.read': 'Dibujo leído',
   'agent.readGuide': 'Guía leída',
+  'agent.traced': 'Imagen calcada (formas: {count})',
+  'agent.foundAssets': 'Recursos SVG encontrados ({count})',
+  'agent.insertedAsset': 'Recurso SVG insertado',
   'io.lottie.effectsIgnored':
     'Se omitieron el desenfoque y la sombra paralela porque el subconjunto de Lottie utilizado no los admite.',
   'props.effects': 'Efectos',

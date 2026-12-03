@@ -312,6 +312,13 @@ it('Insert light field adds a page-sized light field at the bottom, selected, in
   title.x = 0
   title.y = 0
   const { click } = await open(doc)
+  // the new field's body draws its still and its poster with the drawing it loads on use;
+  // loaded here, so no load is still under way when this file's environment is torn down
+  await Promise.all([
+    import('../../lightfield/draw'),
+    import('../../lightfield/sample'),
+    import('../../lightfield/refresh'),
+  ])
   const before = editor.past.length
   await click('panel.elements.Insert light field')
   await vi.waitFor(() => expect(elements()).toHaveLength(2))
@@ -327,6 +334,8 @@ it('Insert light field adds a page-sized light field at the bottom, selected, in
   expect(elements()[1]!.id).toBe(title.id)
   expect(editor.selection).toEqual([field.id])
   expect(editor.past).toHaveLength(before + 1)
+  // the body's still and poster finish (jsdom has no 2D canvas, so neither is drawn)
+  await settle()
   editor.undo()
   expect(elements().map((el) => el.id)).toEqual([title.id])
 })

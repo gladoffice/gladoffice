@@ -21,7 +21,7 @@ export default {
   ocrFailed: 'זיהוי הטקסט נכשל. יש לבדוק את החיבור ולנסות שוב.',
   ocrCopied: 'הועתק',
   ocrAddLayers: 'הוספה כשכבות טקסט',
-  aiFill: 'AI',
+  smartFill: 'חכם',
   aiFillHint: 'הסרת אובייקט או פגם בתמונה באמצעות מודל AI. המודל יורד בשימוש הראשון (כ־14 MB).',
   aiFillHintInApp: 'הסרת אובייקט או פגם בתמונה באמצעות מודל AI.',
   searchCommands: 'חיפוש פקודות',
@@ -55,4 +55,10 @@ export default {
   alignVCenter: 'יישור המרכזים האנכיים',
   alignBottom: 'יישור הקצוות התחתונים',
   applyingFilter: 'מחיל את המסנן… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'מגדיל…',
 } satisfies Record<keyof typeof en, string>

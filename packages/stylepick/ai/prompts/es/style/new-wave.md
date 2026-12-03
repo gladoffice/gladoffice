@@ -2,20 +2,20 @@
 id: new-wave
 dimension: style
 name: "New wave"
-summary: "Campos de color superpuestos, tiras de semitonos y bloques inclinados que rompen la cuadrícula a propósito, con acentos neón sobre negro."
-swatch: ["#111111", "#FF3EA5", "#F6E94B", "#3B5BDB", "#EDEDED"]
+summary: "Tipografía suiza fuera de la retícula: líneas escalonadas sobre tramas cian, magenta y amarillas superpuestas en papel claro."
+swatch: ["#F4F1EA", "#E5007D", "#00A0DC", "#FFE500", "#1A1A1A"]
 tier: short
-source: {"prompt":"4722799d"}
+source: {"prompt":"db33c938"}
 ---
 
 ## Cómo funciona
-Superpón campos de color plano, tiras de fotos de semitonos, papel cuadriculado y pequeñas marcas como líneas onduladas, puntos y triángulos. Rompe la cuadrícula a propósito: inclina los bloques entre cinco y quince grados, deja que los elementos se superpongan y salgan del borde, y escalona las formas como una escalera. Trabaja sobre negro o blanco con dos o tres acentos neón, rosa intenso, amarillo eléctrico o azul vivo. Reparte los elementos por todo el encuadre con pequeños espacios entre ellos.
+Parte de una retícula suiza y rómpela a propósito. Dispón el texto en escalones, bien espaciado, combina tamaños y grosores en una misma línea y enmarca o subraya las palabras con filetes gruesos. Superpón tramas transparentes cian, magenta y amarillas que generen colores nuevos al sobreimprimirse, añade fragmentos de semitono grueso e inclina ligeramente algunos bloques. Mantén el fondo de papel claro y la tipografía negra, con desfases de registro visibles.
 
 ## Como acento
-Toma solo una pila inclinada de bloques superpuestos con un acento neón.
+Toma solo una línea de texto escalonada sobre dos tramas superpuestas, una cian y otra magenta.
 
 ## Evita
-Simetría pulcra y centrada, suavidad pastel, renders 3D, puestas de sol y cromo synthwave, tantas capas que desaparezca el motivo.
+Neón sobre negro, halos, degradados, sombras paralelas suaves, atardeceres y cromo synthwave, simetría centrada y ordenada, y tantas capas que el texto resulte ilegible.
 
 ## Plantilla de prompt de imagen
-`Gráfico new wave de los años 80 que muestra {subject}: campos de color plano superpuestos, tiras de trama de medios tonos y texturas de papel cuadriculado, bloques inclinados y superpuestos que rompen la cuadrícula, pequeños garabatos y triángulos, acentos rosa intenso y amarillo eléctrico sobre negro. Sin texto, sin logotipos, sin rostros.`
+`Gráfica suiza de la nueva ola de los años 1980 sobre {subject}: tramas transparentes cian, magenta y amarillas sobreimpresas, fragmentos fotográficos de semitono grueso, bloques escalonados y filetes gruesos sobre una retícula rota a propósito, fondo claro de papel blanco roto, desfases de registro visibles. Sin texto, sin letras, sin logotipos ni rostros.`

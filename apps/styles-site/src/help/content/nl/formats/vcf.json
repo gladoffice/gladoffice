@@ -1,0 +1,89 @@
+{
+  "title": "VCF-bestand: vCards openen en omzetten | GladOffice",
+  "description": "Een VCF-bestand bevat contacten in vCard-formaat. Open VCF gratis in je browser, bekijk namen, telefoons, e-mails en foto's en exporteer naar CSV of Excel.",
+  "h1": "VCF",
+  "name": "vCard",
+  "lead": "Een VCF-bestand bevat contactkaarten in vCard-formaat: namen, telefoonnummers, e-mailadressen, adressen en soms een foto. Telefoons en adresboeken gebruiken het om contacten te delen en er een back-up van te maken.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.vcf`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`text/vcard` (oudere bestanden ook `text/x-vcard`)"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "Het versit Consortium, later de IETF"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Platte tekst: `BEGIN:VCARD`- en `END:VCARD`-blokken met `NAME:value`-regels"
+    },
+    {
+      "label": "Versies",
+      "value": "2.1, 3.0 (RFC 2426) en 4.0 (RFC 6350)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een VCF-bestand?",
+      "paragraphs": [
+        "Als je een contact deelt vanaf een telefoon of een adresboek exporteert uit Google Contacts, Apple Contacts of Outlook, krijg je meestal een VCF-bestand. Eén bestand kan één kaart bevatten of duizenden achter elkaar.",
+        "Oude telefoons schrijven vaak vCard 2.1, met quoted-printable-tekst in een benoemde tekenset. Nieuwere programma's schrijven 3.0 of 4.0 in UTF-8."
+      ]
+    },
+    {
+      "h2": "Wat een kaart bevat",
+      "list": [
+        {
+          "text": "`FN` en `N`: de volledige naam en de naamonderdelen."
+        },
+        {
+          "text": "`TEL`, `EMAIL` en `ADR`, elk met typen zoals thuis, werk of mobiel."
+        },
+        {
+          "text": "`ORG`, `TITLE`, `BDAY`, `NOTE` en `URL`."
+        },
+        {
+          "text": "`PHOTO`: een afbeelding als base64 opgeslagen in de kaart, of een koppeling naar een afbeelding elders."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "calendar",
+      "text": "Toont contacten als lijst met een detailvenster en de opgeslagen foto's en slaat ze op als CSV of XLSX, één rij per contact."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Velden", "Opent in"],
+    "rows": [
+      {
+        "label": "VCF",
+        "cells": ["Vaste contactvelden met typen", "Telefoons, e-mail- en contactprogramma's"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Kolommen die verschillen per exportprogramma", "Spreadsheets, contactimporteurs"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Willekeurige kolommen", "Spreadsheetprogramma's"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Worden contactfoto's getoond?",
+      "a": "Ja, als de foto in de kaart zelf is opgeslagen. Een foto waarnaar de kaart alleen op een andere website verwijst wordt niet opgehaald. Foto's worden niet naar CSV of XLSX geschreven."
+    },
+    {
+      "q": "Waarom kloppen de accenten in een oud VCF-bestand niet?",
+      "a": "De app Agenda en contacten decodeert quoted-printable-tekst van vCard 2.1 in de tekenset die de kaart vermeldt, zodat accenten meestal juist verschijnen. Zonder benoemde tekenset leest de app UTF-8."
+    }
+  ],
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
+}

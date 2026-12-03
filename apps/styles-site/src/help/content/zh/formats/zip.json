@@ -1,0 +1,114 @@
+{
+  "title": "ZIP文件：格式介绍与打开、解压方法 | GladOffice",
+  "description": "ZIP是最常见的压缩包格式。了解ZIP的内容，在浏览器中打开压缩包及其中的文件，并进行解压。免费，无需上传。",
+  "h1": "ZIP",
+  "name": "ZIP压缩包",
+  "lead": "ZIP文件将许多文件和文件夹合并存储，每个文件单独压缩。Word文档、EPUB电子书和漫画书都是使用其他名称的ZIP文件。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.zip`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/zip`"
+    },
+    {
+      "label": "创建者",
+      "value": "Phil Katz，PKWARE"
+    },
+    {
+      "label": "首次发布",
+      "value": "1989"
+    },
+    {
+      "label": "文件类型",
+      "value": "由分别压缩的文件组成的归档，末尾附有目录"
+    },
+    {
+      "label": "标准",
+      "value": "PKWARE的APPNOTE.TXT"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是ZIP文件",
+      "paragraphs": [
+        "ZIP文件分别存储每个文件，通常使用Deflate压缩，末尾的中央目录列出所有文件的名称、大小和日期。程序可以列出ZIP内容并提取其中一个文件，而不必解压其他文件。",
+        "ZIP压缩是无损的：解压出的文件与压缩前的文件逐字节相同。"
+      ]
+    },
+    {
+      "h2": "内部是ZIP的文件格式",
+      "paragraphs": [
+        "许多文件格式是包含固定一组文件的ZIP压缩包：Word、Excel和PowerPoint文件（`.docx`、`.xlsx`、`.pptx`）、OpenDocument文件、EPUB电子书和CBZ漫画。GladOffice按扩展名选择应用，因此`.docx`会在[文档应用](apps/doc)中打开，`.epub`或`.cbz`会在[电子书应用](apps/ebook)中打开，只有`.zip`会在[压缩包应用](apps/archive)中打开。"
+      ]
+    },
+    {
+      "h2": "GladOffice能读取ZIP中的哪些内容",
+      "list": [
+        {
+          "text": "包含名称、大小、压缩后大小和日期的中央目录，也支持用于超大压缩包的Zip64扩展格式。"
+        },
+        {
+          "text": "未压缩存储或使用Deflate压缩的文件。使用其他方法压缩的文件会列出，但不能打开或解压。"
+        },
+        {
+          "text": "标记为UTF-8的名称。其他名称如果是有效UTF-8则按UTF-8读取，否则按Latin-1读取。"
+        },
+        {
+          "text": "不支持加密ZIP：只要有一个文件采用传统加密或WinZip AES加密，整个压缩包就会被拒绝。"
+        }
+      ]
+    },
+    {
+      "h2": "ZIP炸弹及GladOffice的防护方式",
+      "paragraphs": [
+        "ZIP炸弹是解压后会产生海量数据的小型压缩包。在压缩包应用中，单个文件解压后超过500 MB，或会使总量超过2 GB时，只列出而不会解压。每个文件都会解压到按压缩包声明大小分配的缓冲区中。",
+        "Word和PowerPoint文件也是ZIP。文档和演示文稿应用会在读取前检查：最多10,000个部件，每个部件512 MB，总计1.5 GB。如果某个部件解压后超出声明大小，会在超出一个字节时停止。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "以树形结构列出文件，在对应应用中逐个打开，并将部分或全部文件解压到文件夹或下载。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "压缩方式", "存储内容", "GladOffice支持情况"],
+    "rows": [
+      {
+        "label": "ZIP",
+        "cells": ["各文件独立压缩，通常使用Deflate", "多个文件和文件夹", "在压缩包应用中打开"]
+      },
+      {
+        "label": "7z",
+        "cells": ["文件按块一起压缩，通常使用LZMA2", "多个文件和文件夹", "可以打开；保存为ZIP"]
+      },
+      {
+        "label": "TAR",
+        "cells": ["无", "带Unix权限的多个文件", "可以打开；保存为ZIP"]
+      },
+      {
+        "label": "GZ",
+        "cells": ["单个数据流使用Deflate", "单个文件，通常是TAR", "可以打开；保存为ZIP"]
+      },
+      {
+        "label": "RAR",
+        "cells": ["专有方法", "多个文件和文件夹", "不支持打开"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "GladOffice能将我的文件打包为ZIP吗？",
+      "a": "不能从你选择的文件创建。将其他压缩包保存为ZIP，或一次下载多个解压文件时，会写出ZIP。"
+    },
+    {
+      "q": "为什么DOCX或EPUB不作为压缩包打开？",
+      "a": "GladOffice按扩展名选择应用。`.docx`会在文档应用中打开，`.epub`会在电子书应用中打开。要按压缩包查看这类文件的内容，请复制一份，将副本扩展名改为`.zip`。"
+    }
+  ],
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
+}

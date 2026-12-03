@@ -1,15 +1,9 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The desktop app's main window with its own content: its file commands (which run the native dialogs) and package folder commands, its own window buttons and drag region (the tab row is the title bar), the bridge endpoint, the keychain entries for remembered AI settings the outgoing requests (AI, PDF timestamps), and Updates and storage (update checks, the storage it measures and clears), and the agent host for the AI panel's local agent with its settings",
-  "windows": [
-    "main"
-  ],
-  "platforms": [
-    "linux",
-    "macOS",
-    "windows"
-  ],
+  "description": "The desktop app's main window with its own content: its file commands (which run the native dialogs) and package folder commands, its own window buttons and drag region (the tab row is the title bar), the bridge endpoint, the keychain entries for remembered AI settings the outgoing requests (AI, PDF timestamps), and Updates and storage (update checks, the storage it measures and clears), and the agent host for the AI panel's local agent with its settings, and the Linux distribution's ids (the media notices' install command)",
+  "windows": ["main"],
+  "platforms": ["linux", "macOS", "windows"],
   "permissions": [
     "core:default",
     "core:window:allow-minimize",
@@ -25,6 +19,16 @@
     "allow-list-dir",
     "allow-make-dir",
     "allow-remove-path",
+    "allow-git-folders",
+    "allow-git-folder-enable",
+    "allow-git-folder-disable",
+    "allow-git-folder-of",
+    "allow-git-changes",
+    "allow-git-commit",
+    "allow-git-log",
+    "allow-git-read",
+    "allow-git-compare",
+    "allow-git-set-note",
     "allow-read-file",
     "allow-write-file",
     "allow-pick-save-document",
@@ -51,6 +55,7 @@
     "allow-agent-stop",
     "allow-agent-settings-get",
     "allow-agent-settings-set",
-    "allow-font-file"
+    "allow-font-file",
+    "allow-linux-distro"
   ]
 }

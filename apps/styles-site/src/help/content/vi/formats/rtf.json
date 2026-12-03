@@ -1,0 +1,86 @@
+{
+  "title": "Tệp RTF: văn bản có định dạng, mở và đổi miễn phí | GladOffice",
+  "description": "RTF lưu tài liệu có định dạng bằng văn bản thuần, được hầu hết trình xử lý văn bản hỗ trợ. Mở, sửa, lưu .rtf trong trình duyệt hoặc đổi sang DOCX.",
+  "h1": "RTF",
+  "name": "Định dạng văn bản phong phú",
+  "lead": "RTF lưu tài liệu có định dạng bằng văn bản thuần kèm từ điều khiển. Hầu hết trình xử lý văn bản đều mở được, nên nó đã là định dạng trao đổi phổ biến suốt nhiều thập kỷ.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.rtf`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/rtf` hoặc `text/rtf`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản thuần: các nhóm trong ngoặc nhọn và từ điều khiển bắt đầu bằng dấu gạch chéo ngược, mở đầu bằng `{\\rtf1`"
+    },
+    {
+      "label": "Phiên bản cuối",
+      "value": "RTF 1.9.1, 2008"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp RTF là gì",
+      "paragraphs": [
+        "Tệp RTF là văn bản đọc được, trong đó định dạng được ghi bằng lệnh: `\\b` bật chữ đậm, `\\par` kết thúc đoạn, và ngoặc nhọn nhóm văn bản mà lệnh áp dụng. Phông chữ và màu sắc được liệt kê trong các bảng đầu tệp.",
+        "Vì là văn bản thuần, RTF dễ được chương trình tạo ra. WordPad trên Windows và TextEdit trên macOS dùng định dạng này; nhiều chương trình xuất báo cáo và thư dưới dạng RTF. Microsoft không còn phát triển định dạng này."
+      ]
+    },
+    {
+      "h2": "Giới hạn của RTF",
+      "list": [
+        {
+          "text": "Các tính năng Word mới hơn không có dạng tương ứng trong RTF nên bị đơn giản hóa hoặc mất đi trong tệp RTF."
+        },
+        {
+          "text": "Ảnh được ghi thành văn bản thập lục phân, nên RTF có ảnh lớn hơn nhiều so với DOCX tương đương."
+        },
+        {
+          "text": "RTF không thể chứa macro."
+        }
+      ]
+    },
+    {
+      "h2": "Cách GladOffice mở RTF",
+      "paragraphs": [
+        "Ứng dụng Tài liệu mở RTF qua bộ chuyển đổi tài liệu, là LibreOffice được biên dịch cho WebAssembly và chạy trong trình duyệt. Tệp thành DOCX để chỉnh sửa rồi trở lại RTF khi lưu. Bộ chuyển đổi khoảng 35 MB được tải về lần đầu, sau đó giữ lại để dùng ngoại tuyến."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Mở RTF qua bộ chuyển đổi tài liệu, chỉnh sửa, lưu thành RTF, DOCX, DOC hoặc ODT và xuất PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Loại tệp", "Định dạng nội dung", "Ảnh"],
+    "rows": [
+      {
+        "label": "RTF",
+        "cells": [
+          "Văn bản thuần kèm từ điều khiển",
+          "Định dạng thông dụng, bảng",
+          "Dạng văn bản thập lục phân, dung lượng lớn"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ZIP chứa XML", "Mọi định dạng của Word", "Dạng tệp nén"]
+      },
+      {
+        "label": "TXT",
+        "cells": ["Văn bản thuần", "Không có", "Không có"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
+}

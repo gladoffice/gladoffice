@@ -27,7 +27,7 @@ const lockManager = (): LockManager | undefined =>
 function setElsewhere(tab: Tab, elsewhere: boolean): void {
   if (tab.openElsewhere === elsewhere) return
   tab.openElsewhere = elsewhere
-  if (tab.mounted) tab.send({ type: 'read-only', readOnly: elsewhere })
+  if (tab.mounted) tab.send({ type: 'read-only', readOnly: elsewhere || tab.readOnly })
   // unsaved work is in the recovery copy before the other window edits (shell.md, Data safety)
   if (elsewhere && unsavedEdit(tab)) void autosave(tab)
 }

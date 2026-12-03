@@ -1,0 +1,147 @@
+{
+  "title": "HEIC file: what it is and how to open it anywhere | GladOffice",
+  "description": "HEIC is the photo format iPhones use. Learn why many computers cannot open it, which browsers can, and how to convert HEIC to JPG or PNG on your device.",
+  "h1": "HEIC",
+  "name": "High Efficiency Image File Format (HEIF) with HEVC",
+  "lead": "HEIC is the format iPhones and iPads save photos in. The files are about half the size of a JPG of similar quality, but many computers and websites cannot open them.",
+  "facts": [
+    {
+      "label": "Extensions",
+      "value": "`.heic`, `.heif`",
+      "src": ["apps/web/src/file-kind.ts picture"]
+    },
+    {
+      "label": "Media types",
+      "value": "`image/heic`, `image/heif`",
+      "src": [
+        "general: IANA media types, image/heic and image/heif",
+        "apps/web/src/file-kind.ts picture MIME types"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "MPEG (ISO/IEC JTC 1/SC 29); Apple made it the iPhone default",
+      "src": ["general: ISO/IEC 23008-12 (HEIF); Apple iOS 11 camera formats"]
+    },
+    {
+      "label": "On iPhone since",
+      "value": "iOS 11, 2017",
+      "src": ["general: HEIF/HEVC adoption in iOS 11 (2017), Apple documentation"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "HEVC-compressed images in an ISO base media container",
+      "src": ["general: ISO/IEC 23008-12"]
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 23008-12",
+      "src": ["general: ISO/IEC 23008-12"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a HEIC file is",
+      "paragraphs": [
+        "HEIF is a container for images, and HEIC is a HEIF whose images are compressed with HEVC, the codec of H.265 video. An iPhone photo is usually stored as a grid of tiles that together make the full image, plus a thumbnail, EXIF data, and sometimes a depth map or other extra images.",
+        "HEVC is covered by patents, so not every system includes a decoder. Apple devices open HEIC everywhere. Windows needs an extension for it, and most Linux systems and Firefox have none."
+      ],
+      "src": [
+        "general: ISO/IEC 23008-12 items, grid and auxiliary images",
+        "general: HEVC patent licensing and operating-system support for HEIF"
+      ]
+    },
+    {
+      "h2": "Which browsers can open HEIC",
+      "paragraphs": [
+        "Safari opens HEIC by itself. In Chrome and Edge on Windows and macOS, the Image app reads the HEIC container with its own reader and passes the tiles to the browser's video decoder, which uses the system's HEVC support. Firefox and most Linux browsers cannot open HEIC, and the Image app says so: \"Open the image in Safari, or in Chrome or Edge on Windows or macOS.\"",
+        "GladOffice ships no HEVC decoder of its own. The available ones are under the LGPL licence, which the project does not include."
+      ],
+      "src": [
+        "docs/spec/image-editor.md › Formats HEIC in",
+        "packages/image-editor/src/formats/heic.ts readHeif",
+        "packages/image-editor/src/locales/en.ts heicUnsupported",
+        "e2e/web/image-editor.spec.ts a HEIC opens where the browser decodes HEVC, and says why where it does not"
+      ]
+    },
+    {
+      "h2": "What the Image app does with HEIC",
+      "list": [
+        {
+          "text": "It opens the main image at full size, up to 4096 px on the longer side, with the tiles joined and the photo's rotation, mirroring and crop applied.",
+          "src": [
+            "packages/image-editor/src/formats/heic.ts readHeif ispe clap irot imir",
+            "packages/image-editor/src/doc.ts MAX_SIDE"
+          ]
+        },
+        {
+          "text": "It does not write HEIC. Save writes a PNG beside the original; File › Save As offers JPEG and the other formats.",
+          "src": [
+            "apps/web/src/file-kind.ts picture openOnly",
+            "packages/image-editor/src/shell.svelte.ts mountEditor name",
+            "packages/image-editor/src/shell.svelte.ts FORMATS"
+          ]
+        },
+        {
+          "text": "EXIF data such as the date, camera and location is not written to the new file.",
+          "src": ["packages/image-editor/src/codec.ts encode"]
+        },
+        {
+          "text": "Live Photo motion, depth maps and the other images in the file are not opened.",
+          "src": ["packages/image-editor/src/formats/heic.ts readHeif pitm"]
+        },
+        {
+          "text": "The image is edited at 8 bits a channel, so HDR and wide colour are not kept.",
+          "src": ["packages/image-editor/src/pixels.ts Pixels"]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opens HEIC in Safari, and in Chrome or Edge on Windows or macOS, and saves it as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
+      "src": [
+        "docs/spec/image-editor.md › Formats HEIC in",
+        "apps/web/src/file-kind.ts picture openOnly",
+        "packages/image-editor/src/shell.svelte.ts FORMATS"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Codec", "Size for the same photo", "Opens in"],
+    "rows": [
+      {
+        "label": "HEIC",
+        "cells": ["HEVC", "About half of JPG", "Apple devices, Safari, some systems"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["JPEG", "Baseline", "Everything"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["AV1", "About half of JPG or less", "Current browsers"]
+      }
+    ],
+    "src": [
+      "general: HEIF, JPEG and AVIF compression and support, format specifications and MDN image format guide"
+    ]
+  },
+  "faq": [
+    {
+      "q": "How do I stop my iPhone from taking HEIC photos?",
+      "a": "On the iPhone, open Settings › Camera › Formats and choose Most Compatible. New photos are then saved as JPG.",
+      "src": ["general: iPhone camera format setting, Apple support documentation"]
+    },
+    {
+      "q": "Can I open HEIC files from my file manager?",
+      "a": "Yes, once GladOffice is installed as a web app: it registers `.heic` and `.heif` so you can open them with it.",
+      "src": [
+        "docs/spec/image-editor.md › Formats From the system",
+        "apps/web/public/manifest.webmanifest file_handlers"
+      ]
+    }
+  ],
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
+}

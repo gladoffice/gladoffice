@@ -1,0 +1,115 @@
+{
+  "title": "Convert PDF to Excel free in your browser, no upload | GladOffice",
+  "description": "Turn the tables in a PDF into Excel cells on your own device. Numbers, percentages and currency become real numbers. Free, in your browser, no upload.",
+  "h1": "Convert PDF to Excel",
+  "lead": "Get the tables out of a PDF and into an `.xlsx` workbook you can sort and calculate with.",
+  "app": "pdf",
+  "why": {
+    "h2": "Why convert PDF to Excel",
+    "text": "Bank statements, price lists and reports often arrive as PDFs. Copying their tables by hand is slow and error-prone. In a spreadsheet you can sort, filter and add up the numbers.",
+    "src": ["general: PDF as a fixed-layout format for statements and reports, ISO 32000"]
+  },
+  "steps": [
+    {
+      "title": "Open your PDF",
+      "text": "Press **Open PDF** on this page, then choose **Open PDF**, or drop the `.pdf` file on the window.",
+      "src": [
+        "docs/spec/shell.md › New links (PDF)",
+        "apps/pdf/src/locales/en.json welcome.open, welcome.dropHint"
+      ]
+    },
+    {
+      "title": "Convert to Excel",
+      "text": "Choose Convert › To Excel. You see which page is being converted, and you can cancel.",
+      "src": [
+        "apps/pdf/src/app/components/ribbon/tabs/ConvertTab.svelte convert-to-excel",
+        "apps/pdf/src/app/convert/convertActions.ts withCancellableBusy"
+      ]
+    },
+    {
+      "title": "Save the workbook",
+      "text": "Choose where to save `<name>.xlsx`.",
+      "src": ["apps/pdf/src/app/convert/convertActions.ts toOffice"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tables become cell grids, with merged cells, borders and cell fills.",
+      "src": [
+        "packages/pdf2docx/tests/rebuild-xlsx.test.ts maps tables to grids with merges, numbers, fills and borders"
+      ]
+    },
+    {
+      "text": "Numbers, percentages and amounts with a currency sign become real numbers with a matching number format, so formulas work on them.",
+      "src": [
+        "packages/pdf2docx/tests/rebuild-xlsx.test.ts parses plain and grouped numbers, parses percentages as fractions with percent formats, parses currency prefixes and suffixes"
+      ]
+    },
+    {
+      "text": "Codes with leading zeros, phone numbers and dates stay as text, exactly as printed.",
+      "src": [
+        "packages/pdf2docx/tests/rebuild-xlsx.test.ts keeps leading zeros, phone-like and date-like strings as text"
+      ]
+    },
+    {
+      "text": "Text outside the tables, in column A, in page order.",
+      "src": ["packages/pdf2docx/src/rebuild-xlsx/index.ts (non-table text as column-A rows)"]
+    },
+    {
+      "text": "Repeated page headers and footers, as the print header and footer of every sheet.",
+      "src": [
+        "packages/pdf2docx/tests/rebuild-xlsx.test.ts carries dropped furniture as the print header/footer on every sheet"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Each page becomes its own sheet, named Page 1, Page 2 and so on.",
+      "src": [
+        "packages/pdf2docx/tests/rebuild-xlsx.test.ts emits one worksheet per page named Page N"
+      ]
+    },
+    {
+      "text": "A statement whose table continues over several pages with the same columns goes on one sheet, without the repeated header row.",
+      "src": [
+        "packages/pdf2docx/tests/rebuild-xlsx.test.ts merges continuing statement pages into one sheet and drops the restated header"
+      ]
+    },
+    {
+      "text": "Scanned pages are not recognized: such a page gets a one-line note instead of cells. Run Convert › Recognize text first.",
+      "src": [
+        "packages/pdf2docx/tests/rebuild-xlsx.test.ts writes a single notice row for scanned pages",
+        "docs/spec/pdf-office-ocr.md (Excel keeps its existing conversion behavior)",
+        "apps/pdf/src/locales/en.json convert.scannedNotice"
+      ]
+    },
+    {
+      "text": "Images, charts and drawings are left out, and totals are plain numbers, not formulas.",
+      "src": [
+        "packages/pdf2docx/src/rebuild-xlsx/rebuild.ts (images and decor stay out)",
+        "packages/pdf2docx/src/rebuild-xlsx/numbers.ts parseCellValue"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "How tables are found",
+      "paragraphs": [
+        "A PDF has no tables, only text and lines at positions on the page. The converter finds a table from its drawn borders, or from text that lines up in columns when there are no borders. It prefers to miss a table rather than to cut ordinary text into cells, so a loosely laid out table may stay as rows of text in column A.",
+        "If a PDF has no table at all, the workbook holds its text in column A."
+      ],
+      "src": [
+        "packages/pdf2docx/src/analyze/table.ts (lattice detection, miss rather than misfire)",
+        "packages/pdf2docx/tests/rebuild-xlsx.test.ts keeps stream tables borderless and leading zeros as text, adds the no-tables warning on text-only documents"
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-pptx",
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "formats/xlsx",
+    "formats/pdf"
+  ]
+}

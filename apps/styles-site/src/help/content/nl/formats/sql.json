@@ -1,0 +1,65 @@
+{
+  "title": "SQL-bestand: .sql-scripts openen en lezen | GladOffice",
+  "description": "Een .sql-bestand bevat query’s, tabeldefinities of een volledige databasedump. Lees en bewerk het met SQL-markering in je browser, zonder upload.",
+  "h1": "SQL",
+  "name": "SQL-script",
+  "lead": "Een `.sql`-bestand is een tekstbestand met SQL-instructies. Het kan één query zijn, een script dat tabellen maakt of een dump van een volledige database.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.sql`"
+    },
+    {
+      "label": "Taal",
+      "value": "SQL, Structured Query Language"
+    },
+    {
+      "label": "Standaard",
+      "value": "ISO/IEC 9075, met dialecten per database"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Instructies als platte tekst die eindigen op `;`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een SQL-bestand?",
+      "paragraphs": [
+        "SQL-instructies zoals `SELECT`, `INSERT`, `CREATE TABLE` en `UPDATE` lezen en wijzigen gegevens in een relationele database. Een `.sql`-bestand bewaart ze als tekst zodat ze opnieuw uitgevoerd, gedeeld of in versiebeheer bijgehouden kunnen worden.",
+        "Back-uptools zoals `mysqldump` en `pg_dump` schrijven volledige databases als `.sql`-bestanden: tabeldefinities gevolgd door veel `INSERT`-regels. Elke database voegt eigen uitbreidingen toe, dus een dump van het ene systeem werkt mogelijk niet ongewijzigd op een ander."
+      ]
+    },
+    {
+      "h2": "Wat Code en tekst met SQL doet",
+      "list": [
+        {
+          "text": "Markeert trefwoorden, tekenreeksen, getallen en commentaar met een standaard-SQL-syntaxismarkering die pas wordt geladen wanneer een SQL-bestand opent."
+        },
+        {
+          "text": "Zoeken en vervangen met reguliere expressies en Ga naar regel helpen je werken in lange dumps."
+        },
+        {
+          "text": "Het bestand is hier alleen tekst: er wordt geen verbinding met een database gemaakt en geen instructie uitgevoerd."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Opent en bewaart het met SQL-syntaxismarkering, zonder het uit te voeren."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan GladOffice een .db- of .sqlite-databasebestand openen?",
+      "a": "Niet als database. Dit zijn binaire bestanden en ze openen daarom in de hexviewer. Die toont de bytes en herkent een SQLite-bestand als SQLite. Tabellen en rijen worden niet gelezen."
+    },
+    {
+      "q": "Hoe kan ik een tabel uit een SQL-dump als spreadsheet bekijken?",
+      "a": "GladOffice importeert geen SQL-dumps. Exporteer de tabel uit je database als CSV en open die CSV in de [app Spreadsheet](apps/sheet)."
+    }
+  ],
+  "related": ["formats/csv", "formats/json", "formats/txt"]
+}

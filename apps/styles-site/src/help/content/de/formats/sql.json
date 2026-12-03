@@ -1,0 +1,65 @@
+{
+  "title": "SQL-Datei: Bedeutung und Öffnen eines .sql-Skripts | GladOffice",
+  "description": "Eine .sql-Datei enthält Datenbankanweisungen: Abfragen, Tabellendefinitionen oder einen ganzen Dump. Im Browser mit SQL-Hervorhebung lesen und bearbeiten.",
+  "h1": "SQL",
+  "name": "SQL-Skript",
+  "lead": "Eine `.sql`-Datei ist eine Textdatei mit SQL-Anweisungen. Sie kann eine einzelne Abfrage, ein Skript zum Erstellen von Tabellen oder einen Dump einer ganzen Datenbank enthalten.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.sql`"
+    },
+    {
+      "label": "Sprache",
+      "value": "SQL, Structured Query Language"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 9075, mit Datenbankdialekten"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Textanweisungen mit `;` am Ende"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine SQL-Datei ist",
+      "paragraphs": [
+        "SQL-Anweisungen wie `SELECT`, `INSERT`, `CREATE TABLE` und `UPDATE` lesen und ändern Daten einer relationalen Datenbank. Eine `.sql`-Datei speichert sie als Text zum erneuten Ausführen, Teilen oder Aufbewahren in der Versionsverwaltung.",
+        "Backupwerkzeuge wie `mysqldump` und `pg_dump` schreiben ganze Datenbanken als `.sql`: Tabellendefinitionen, gefolgt von vielen `INSERT`-Zeilen. Jede Datenbank ergänzt eigene Erweiterungen, sodass ein Dump eines Systems auf einem anderen möglicherweise nicht unverändert läuft."
+      ]
+    },
+    {
+      "h2": "Was Code & Text mit SQL macht",
+      "list": [
+        {
+          "text": "Hebt Schlüsselwörter, Zeichenfolgen, Zahlen und Kommentare mit einer Standard-SQL-Hervorhebung hervor, die erst beim Öffnen einer SQL-Datei geladen wird."
+        },
+        {
+          "text": "Suchen und Ersetzen mit regulären Ausdrücken und Gehe zu Zeile helfen bei langen Dumps."
+        },
+        {
+          "text": "Die Datei ist hier nur Text: Es wird keine Datenbankverbindung hergestellt und keine Anweisung ausgeführt."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Öffnet und speichert mit SQL-Hervorhebung, ohne Ausführung."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann GladOffice eine .db- oder .sqlite-Datenbank öffnen?",
+      "a": "Nicht als Datenbank. Diese Dateien sind binär und öffnen sich daher in der Hex-Ansicht. Sie zeigt die Bytes an und kennzeichnet SQLite-Dateien als SQLite. Tabellen oder Zeilen werden nicht gelesen."
+    },
+    {
+      "q": "Wie sehe ich eine Tabelle aus einem SQL-Dump als Tabellenblatt?",
+      "a": "GladOffice importiert keine SQL-Dumps. Exportieren Sie die Tabelle aus Ihrer Datenbank als CSV und öffnen Sie sie dann in der [App Tabelle](apps/sheet)."
+    }
+  ],
+  "related": ["formats/csv", "formats/json", "formats/txt"]
+}

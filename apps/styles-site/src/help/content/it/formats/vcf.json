@@ -1,0 +1,92 @@
+{
+  "title": "File VCF: cos'è vCard e come aprirlo o convertirlo | GladOffice",
+  "description": "Un VCF contiene contatti in formato vCard. Aprilo gratis nel browser, vedi nomi, telefoni, email e foto ed esporta in CSV o Excel.",
+  "h1": "VCF",
+  "name": "vCard",
+  "lead": "Un VCF contiene schede contatto in formato vCard: nomi, telefoni, email, indirizzi e a volte una foto. Telefoni e rubriche lo usano per condividere e salvare contatti.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.vcf`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`text/vcard` (nei vecchi file anche `text/x-vcard`)"
+    },
+    {
+      "label": "Creato da",
+      "value": "Consorzio versit, poi IETF"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Testo semplice: blocchi `BEGIN:VCARD` ed `END:VCARD` di righe `NAME:value`"
+    },
+    {
+      "label": "Versioni",
+      "value": "2.1, 3.0 (RFC 2426) e 4.0 (RFC 6350)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file VCF",
+      "paragraphs": [
+        "Condividendo un contatto dal telefono o esportando una rubrica da Contatti Google, Contatti Apple o Outlook, di solito ottieni VCF. Un file può contenere una scheda o migliaia, una dopo l'altra.",
+        "I vecchi telefoni scrivono spesso vCard 2.1 con testo quoted-printable in una codifica indicata. I programmi recenti scrivono 3.0 o 4.0 in UTF-8."
+      ]
+    },
+    {
+      "h2": "Cosa contiene una scheda",
+      "list": [
+        {
+          "text": "`FN` e `N`: nome completo e sue parti."
+        },
+        {
+          "text": "`TEL`, `EMAIL` e `ADR`, ciascuno con tipi come casa, lavoro o cellulare."
+        },
+        {
+          "text": "`ORG`, `TITLE`, `BDAY`, `NOTE` e `URL`."
+        },
+        {
+          "text": "`PHOTO`: immagine nella scheda in base64 o link a un'immagine esterna."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "calendar",
+      "text": "Mostra contatti in elenco con pannello dettagli e foto memorizzate e li salva in CSV o XLSX, una riga per contatto."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Campi", "Si apre in"],
+    "rows": [
+      {
+        "label": "VCF",
+        "cells": ["Campi contatto fissi con tipi", "Telefoni, programmi di posta e contatti"]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Colonne diverse secondo il programma esportatore",
+          "Fogli di calcolo, importatori di contatti"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Qualsiasi colonna", "Programmi di fogli di calcolo"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Le foto dei contatti vengono mostrate?",
+      "a": "Sì, se memorizzate nella scheda. Una foto solo collegata a un altro sito non viene scaricata. Le foto non vengono scritte in CSV o XLSX."
+    },
+    {
+      "q": "Perché gli accenti sono sbagliati in un vecchio VCF?",
+      "a": "L'app Calendario e contatti decodifica il testo quoted-printable vCard 2.1 nel set di caratteri indicato, quindi di solito gli accenti sono corretti. Senza codifica indicata legge UTF-8."
+    }
+  ],
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
+}

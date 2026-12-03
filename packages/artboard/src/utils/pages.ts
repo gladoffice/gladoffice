@@ -159,6 +159,19 @@ export function hiddenNext(pages: Page[], from: number, order?: number[]): numbe
   return next !== undefined && pages[next]?.hidden ? next : null
 }
 
+/** Replace a template slide and keep its place in sections and custom shows. */
+export function replacePage(doc: ArtboardDocument, index: number, pages: Page[]): string[] {
+  const previous = doc.pages[index]!.id
+  doc.pages.splice(index, 1, ...pages)
+  for (const section of doc.sections ?? [])
+    if (section.start === previous) section.start = pages[0]!.id
+  const ids = pages.map((page) => page.id)
+  for (const show of doc.customShows ?? [])
+    if (show.pages.includes(previous))
+      show.pages = show.pages.flatMap((id) => (id === previous ? ids : [id]))
+  return ids
+}
+
 /** A custom show's slides as page indices, each once, in its order (undefined: no such show). */
 export function showOrder(
   doc: Pick<ArtboardDocument, 'pages' | 'customShows'>,

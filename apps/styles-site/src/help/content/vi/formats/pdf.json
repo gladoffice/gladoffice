@@ -1,0 +1,118 @@
+{
+  "title": "Tệp PDF là gì, cách sửa và chuyển đổi | GladOffice",
+  "description": "PDF giữ bố cục trang giống nhau mọi nơi. Tìm hiểu bên trong, sửa, điền, ký miễn phí trong trình duyệt và chuyển sang Word hoặc Excel.",
+  "h1": "PDF",
+  "name": "Portable Document Format",
+  "lead": "PDF chứa trang hoàn chỉnh trông giống nhau trên mọi màn hình và máy in. Bạn có thể đọc, sửa, điền, ký và chuyển đổi trong ứng dụng PDF.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.pdf`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/pdf`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Adobe, nay được duy trì như chuẩn ISO"
+    },
+    {
+      "label": "Ra mắt lần đầu",
+      "value": "1993"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "ISO 32000 (PDF 2.0 là ISO 32000-2); PDF/A là ISO 19005"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Trang bố cục cố định kèm phông, ảnh, hình vẽ"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp PDF là gì",
+      "paragraphs": [
+        "PDF mô tả trang hoàn chỉnh. Mỗi ký tự, đường và ảnh có vị trí cố định; phông thường được nhúng. Vì vậy PDF trông như nhau trên điện thoại, máy tính, máy in, thường dùng cho biểu mẫu, hợp đồng, hóa đơn và mọi thứ gửi đi in.",
+        "PDF lưu vị trí từng glyph, không phải đoạn, cột hay bảng. Để tạo Word hoặc Excel chỉnh sửa được, chương trình phải suy ra cấu trúc từ vị trí trên trang. Ứng dụng PDF làm việc này trong trình duyệt; xem [PDF sang Word](convert/pdf-to-docx).",
+        "**PDF/A** là dạng PDF chặt chẽ hơn cho lưu trữ lâu dài, dùng khi tệp phải đọc được nhiều năm. Yêu cầu nhúng mọi phông, cấm mã hóa, mã lệnh và nội dung tải ngoài. Ứng dụng PDF mở PDF/A như PDF khác nhưng không chuyển sang PDF/A hay kiểm tra tuân thủ chuẩn."
+      ]
+    },
+    {
+      "h2": "Bên trong PDF và cách ứng dụng xử lý",
+      "list": [
+        {
+          "text": "**Trang có văn bản, ảnh, hình vẽ.** Trong tab Sửa, đổi văn bản tại chỗ, giữ phông nhúng nếu có ký tự bạn gõ. Cũng di chuyển, thay, cắt, xoay ảnh được."
+        },
+        {
+          "text": "**Chú thích.** Tô sáng, nhận xét, vẽ tự do, hình dạng, dấu nằm trên trang. Tab Xem lại thêm chúng."
+        },
+        {
+          "text": "**Dấu trang, liên kết, đính kèm.** Trang › Điều hướng sửa cả ba. Liên kết chỉ mở tab mới nếu trỏ tới địa chỉ `http`, `https` hoặc `mailto`."
+        },
+        {
+          "text": "**Trường biểu mẫu.** Tab Biểu mẫu điền và tạo trường. Xem phần biểu mẫu bên dưới."
+        },
+        {
+          "text": "**Mã hóa.** PDF bảo vệ bằng mật khẩu hỏi mật khẩu khi mở, giữ khi lưu. Bảo vệ › Mật khẩu thêm AES-256 kèm quyền; Gỡ bảo mật loại bỏ."
+        },
+        {
+          "text": "**Siêu dữ liệu.** Tiêu đề, tác giả và thuộc tính tài liệu khác. Bảo vệ › Xóa siêu dữ liệu xóa trước khi chia sẻ."
+        }
+      ]
+    },
+    {
+      "h2": "PDF văn bản và PDF quét",
+      "paragraphs": [
+        "PDF tạo từ tài liệu có văn bản thật: tìm, sao chép, chuyển đổi được. PDF quét chỉ có ảnh trang nên không có chữ để tìm, sao chép. Khi không trang đầu nào (tối đa năm) có văn bản và ít nhất một trang có ảnh, ứng dụng hiện thanh báo PDF có vẻ là bản quét, đề xuất **Nhận dạng văn bản**.",
+        "Chuyển đổi › Nhận dạng văn bản đọc ảnh trang và phủ một lớp văn bản vô hình có thể tìm kiếm, bằng một trong 21 ngôn ngữ giao diện. Dữ liệu của mỗi ngôn ngữ được tải từ trang GladOffice khi dùng lần đầu và giữ lại để dùng ngoại tuyến. Hộp thoại chọn sẵn ngôn ngữ dùng lần cuối ở đây hoặc trong ứng dụng Ảnh. Chuyển đổi › Sang Word và Sang PowerPoint tự nhận dạng trang quét theo ngôn ngữ giao diện và tiếng Anh. Sang Excel không tự nhận dạng, nên hãy chạy Nhận dạng văn bản trước."
+      ]
+    },
+    {
+      "h2": "Biểu mẫu và chữ ký",
+      "paragraphs": [
+        "Đa số biểu mẫu PDF dùng trường **AcroForm**: ô văn bản, hộp kiểm, nút chọn, danh sách, trường chữ ký. Ứng dụng PDF điền, tạo mới, nhập/xuất dữ liệu, đặt lại, làm phẳng thành nội dung trang thường. Mã tính toán, xác thực chỉ chạy sau khi bật Biểu mẫu › Chạy mã lệnh, trong vùng cách ly. Một số mẫu cũ dùng **XFA**; ứng dụng cảnh báo vì chỉ hỗ trợ AcroForm, khi lưu có thể mất dữ liệu XFA.",
+        "**Chữ ký trực quan** là ảnh chữ ký đặt trên trang: vẽ, gõ hoặc từ ảnh, qua Trang đầu › Ký. **Chữ ký số** là dấu niêm phong mật mã tạo bằng chứng chỉ (Bảo vệ › Ký hoặc Chứng nhận). Cho biết tệp đổi sau khi ký không; Bảo vệ › Xác thực kiểm tra. Bạn có thể tạo ID số tự ký, lưu `.p12` bằng Bảo vệ › ID số mới."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "pdf",
+      "text": "Đọc, chỉnh sửa, nhận xét, điền, ký và xóa nội dung nhạy cảm trong PDF; nhận dạng văn bản trong bản quét; chuyển PDF sang Word, Excel, PowerPoint, ảnh hoặc văn bản thuần. Trang chủ › Gộp tệp tạo PDF mới từ các PDF khác, ảnh, tệp Word, Excel và PowerPoint, trang web và Markdown."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Bố cục", "Chỉnh sửa", "Phù hợp nhất cho"],
+    "rows": [
+      {
+        "label": "PDF",
+        "cells": ["Trang cố định", "Có thể, nhưng dành để đọc", "Chia sẻ, in trang hoàn chỉnh"]
+      },
+      {
+        "label": "PDF/A",
+        "cells": [
+          "Trang cố định, mọi thứ trong tệp",
+          "Thay đổi có thể phá tuân thủ chuẩn",
+          "Lưu trữ phải mở được sau hàng thập kỷ"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["Văn bản dàn lại khi sửa", "Dành để sửa", "Tài liệu bạn đang viết"]
+      },
+      {
+        "label": "EPUB",
+        "cells": ["Văn bản dàn lại theo màn hình", "Dành để đọc", "Sách trên điện thoại, máy đọc"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Chữ ký tôi vẽ có giống chữ ký số không?",
+      "a": "Không. Chữ ký vẽ là ảnh trên trang. Chữ ký số tạo bằng chứng chỉ, cho biết tệp đổi sau khi ký không. Ứng dụng PDF tạo được cả hai."
+    }
+  ],
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
+}

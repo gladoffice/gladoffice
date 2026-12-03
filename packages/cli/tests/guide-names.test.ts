@@ -9,6 +9,7 @@ import { camelCase, snakeCase } from '@gladoffice/platform/op-catalog'
 import { defaultRegistry } from '../src/cli'
 import { loadCatalog } from '../src/commands/guide-run'
 import { DECK_TOOLS } from '../src/mcp/deck'
+import { LIVE_STATIC_TOOLS } from '../src/mcp/live'
 import { resolveTools } from '../src/mcp/tools'
 import type { GuideDomain, OpCatalog } from '../src/op-catalog'
 import { appToolNames } from './app-tool-names'
@@ -39,9 +40,11 @@ const DOMAINS: GuideDomain[] = [
 const SURFACES = ['cli', 'mcp'] as const
 
 const registry = defaultRegistry(true, true)
+const resolvedTools = resolveTools(registry, true, true)
 const TOOLS = new Set([
-  ...resolveTools(registry, true, true).map((t) => t.name),
+  ...resolvedTools.map((t) => t.name),
   ...DECK_TOOLS.map((t) => t.name),
+  ...LIVE_STATIC_TOOLS,
 ])
 const COMMANDS = new Set(registry.list().map((d) => d.name))
 
@@ -71,6 +74,7 @@ function namedTools(text: string): string[] {
 /** the names a domain's texts may use: its ops and their fields, every MCP tool and command */
 function vocabulary(catalog: OpCatalog): Set<string> {
   const names = new Set<string>([...TOOLS, ...COMMANDS])
+  for (const tool of resolvedTools) for (const param of tool.params) names.add(param.key)
   const walk = (schema: unknown): void => {
     if (Array.isArray(schema)) return schema.forEach(walk)
     if (!schema || typeof schema !== 'object') return

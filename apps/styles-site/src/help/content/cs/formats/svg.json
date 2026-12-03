@@ -1,0 +1,102 @@
+{
+  "title": "Soubor SVG: co je zač a jak ho upravit či převést | GladOffice",
+  "description": "SVG je vektorový obrázkový formát webu zapsaný jako text XML. Kreslete a animujte ho, upravujte kód s živým náhledem nebo ho převeďte na PNG či JPG.",
+  "h1": "SVG",
+  "name": "Scalable Vector Graphics",
+  "lead": "Soubor SVG popisuje obrázek jako tvary, cesty a text v XML. Zůstává ostrý v každé velikosti a zobrazí ho každý prohlížeč.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.svg`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`image/svg+xml`"
+    },
+    {
+      "label": "Autor",
+      "value": "W3C"
+    },
+    {
+      "label": "První vydání",
+      "value": "2001, SVG 1.0"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Text XML popisující vektorové tvary"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor SVG",
+      "paragraphs": [
+        "SVG kreslí pomocí geometrie místo pixelů: obdélníků, kruhů, cest, přechodů a textu. Protože je soubor textový, otevřete ho v editoru kódu, a protože je vektorový, logo či ikona vypadá ostře na každé obrazovce i v tisku. Weby používají SVG pro loga, ikony a grafy."
+      ]
+    },
+    {
+      "h2": "Čtyři způsoby práce se SVG v GladOffice",
+      "list": [
+        {
+          "text": "Aplikace **SVG** standardně otvírá SVG a upravuje ho jako kresbu: tvary, cesty, text a animace s klíčovými snímky. Uloží běžné `.svg` a exportuje PNG, PDF, Lottie, video a animovaný GIF."
+        },
+        {
+          "text": "**Kód a text** upravuje zdroj SVG s náhledem vedle něj. Náhled je očištěný a běží v izolovaném prostředí s vypnutými skripty."
+        },
+        {
+          "text": "**Obrázek** vykreslí SVG v jeho vlastní velikosti jako obrázek k retušování. Uložit zapíše PNG vedle něj a Uložit jako nabízí PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP a ICO."
+        },
+        {
+          "text": "**Design**, **Prezentace** a **Web a aplikace** exportují stránky jako SVG s tvary jako cestami, textem jako skutečným textem a vloženými potřebnými písmy. Více stránek se exportuje jako ZIP souborů SVG."
+        }
+      ]
+    },
+    {
+      "h2": "Výběr aplikace",
+      "paragraphs": [
+        "SVG se otevře v aplikaci, kterou jste pro soubory SVG vybrali minule, a poprvé v editoru SVG vektor. Soubor › Otevřít v editoru ho znovu otevře v jedné ze zbývajících dvou."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "svg",
+      "text": "Upravuje tvary, cesty a text kresby, animuje je na časové ose a ukládá běžný `.svg`, který prohlížeče přehrávají."
+    },
+    {
+      "app": "text",
+      "text": "Upravuje XML souboru SVG se zvýrazněním syntaxe a živým očištěným náhledem a náhled tiskne."
+    },
+    {
+      "app": "image",
+      "text": "Vykresluje SVG jako obrázek k retušování."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Druh", "Ostrý při zvětšení", "Vhodné pro"],
+    "rows": [
+      {
+        "label": "SVG",
+        "cells": ["Vektorový, text XML", "Ano", "Loga, ikony, diagramy"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Pixely, bezeztrátový", "Ne", "Snímky obrazovky, grafika s průhledností"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Pixely, ztrátový", "Ne", "Fotky"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Stránky, vektory a pixely", "Ano, pro vektorový obsah", "Dokumenty a tisk"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mohu vložit SVG do návrhu nebo snímku?",
+      "a": "Ano. Nahrajte ho jako obrázek. Při exportu prezentace do PowerPointu se SVG přenese s kopií PNG pro programy, které SVG neumějí vykreslit."
+    }
+  ],
+  "related": ["formats/png", "formats/glad", "formats/html"]
+}

@@ -254,7 +254,7 @@
       ],
       "pattern": "data-tip=\\{t\\('(ribbon\\w+?)(?:Tip)?'\\)\\}",
       "prefix": "view.",
-      "min": 18
+      "min": 17
     },
     {
       "id": "c-status-views",
@@ -443,11 +443,12 @@
         "packages/docs-core/src/ai/style-ops.ts",
         "packages/docs-core/src/ai/table-ops.ts",
         "packages/docs-core/src/ai/field-ops.ts",
-        "packages/docs-core/src/ai/model3d-op-catalog.ts"
+        "packages/docs-core/src/ai/model3d-op-catalog.ts",
+        "packages/docs-core/src/ai/more-op-catalog.ts"
       ],
       "pattern": "name: '([a-z]+[A-Z]\\w*)',(?:(?!hidden: true)[\\s\\S])*?(?:validate|\\n\\s*\\},)",
       "prefix": "ai.",
-      "min": 29
+      "min": 35
     },
     {
       "id": "e1-design-md-op",
@@ -479,19 +480,12 @@
         "packages/docs-core/src/ai/style-ops.ts",
         "packages/docs-core/src/ai/track-mode.ts",
         "packages/docs-core/src/ai/page-setup.ts",
-        "apps/docs/src/renderer/ai/agent-surface.ts"
+        "apps/docs/src/renderer/ai/agent-surface.ts",
+        "apps/docs/src/renderer/ai/reference-tools.ts"
       ],
       "pattern": "name: '([a-z][a-z_0-9]*)',",
       "prefix": "ai.",
       "min": 38
-    },
-    {
-      "id": "e1-home-ai",
-      "files": [
-        "apps/docs/src/web-svelte/Ribbon.svelte"
-      ],
-      "pattern": "onclick=\\{\\(\\) => ai\\('(\\w+)'\\)\\}",
-      "prefix": "home.ai-"
     },
     {
       "id": "e1-ask-popover",
@@ -518,7 +512,7 @@
       ],
       "pattern": "preset\\(\\s*['`](docs\\.[a-z-]+)",
       "prefix": "ai-preset.",
-      "min": 12
+      "min": 11
     },
     {
       "id": "e2-markdown-tools",
@@ -590,6 +584,51 @@
     }
   ],
   "commands": [
+    {
+      "id": "ai.update_toc",
+      "surface": "ai-op",
+      "defined": "apps/docs/src/renderer/ai/reference-tools.ts",
+      "tests": [
+        "apps/docs/tests/shared-agent-stores.test.ts › refreshes the existing table of contents in place and undoes the refresh"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.list_sources",
+      "surface": "ai-op",
+      "defined": "apps/docs/src/renderer/ai/reference-tools.ts",
+      "tests": [
+        "apps/docs/tests/shared-agent-stores.test.ts › adds a source, cites it and saves the bibliography in the document"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.add_source",
+      "surface": "ai-op",
+      "defined": "apps/docs/src/renderer/ai/reference-tools.ts",
+      "tests": [
+        "apps/docs/tests/shared-agent-stores.test.ts › adds a source, cites it and saves the bibliography in the document"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.insert_citation",
+      "surface": "ai-op",
+      "defined": "apps/docs/src/renderer/ai/reference-tools.ts",
+      "tests": [
+        "apps/docs/tests/shared-agent-stores.test.ts › adds a source, cites it and saves the bibliography in the document"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.insert_bibliography",
+      "surface": "ai-op",
+      "defined": "apps/docs/src/renderer/ai/reference-tools.ts",
+      "tests": [
+        "apps/docs/tests/shared-agent-stores.test.ts › adds a source, cites it and saves the bibliography in the document"
+      ],
+      "status": "covered"
+    },
     {
       "id": "file.print",
       "label": "Print",
@@ -4281,17 +4320,6 @@
       "status": "covered"
     },
     {
-      "id": "view.ribbonAiPanel",
-      "label": "AI Panel",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/View.svelte:186",
-      "tests": [
-        "apps/docs/tests/coverage-c-review-ai.test.ts › Docs View AI Panel opens the dock for composing without sending anything",
-        "apps/docs/tests/svelte-ribbon.test.ts › hides AI without a provider and cancels stale actions after removal in every tab"
-      ],
-      "status": "covered"
-    },
-    {
       "id": "view.ribbonDarkMode",
       "label": "Dark Mode",
       "surface": "ribbon",
@@ -6622,6 +6650,15 @@
       "note": "Block op: headless (docs_apply block group) and in-app (apply_ops); one shared runner (executeOps)."
     },
     {
+      "id": "ai.setTableCell",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/table-ops.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-docs.test.ts › fills a newly inserted native Word table cell through docs_apply"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "ai.setTableCellFormat",
       "surface": "ai-op",
       "defined": "packages/docs-core/src/ai/table-ops.ts:859",
@@ -6651,6 +6688,73 @@
       ],
       "status": "covered",
       "note": "Block op: headless (docs_apply block group) and in-app (apply_ops); one shared runner (executeOps)."
+    },
+    {
+      "id": "ai.setTableRowHeight",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/more-op-catalog.ts:50",
+      "tests": [
+        "apps/docs/tests/ai-tabs-rows-ops.test.ts › setTableRowHeight sets and clears row heights like Table Properties, and Undo run restores",
+        "packages/cli/tests/docx-list-ops.test.ts › docs apply writes tab stops and row heights"
+      ],
+      "status": "covered",
+      "note": "Block op: Table Properties › Row › Specify height through setRowProps; headless (docs_apply) and in-app (apply_ops); one shared runner (executeOps)."
+    },
+    {
+      "id": "ai.setTabStops",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/more-op-catalog.ts:45",
+      "tests": [
+        "apps/docs/tests/ai-tabs-rows-ops.test.ts › setTabStops sets, changes and removes tab stops like the Tabs dialog, and Undo run restores",
+        "apps/docs/tests/ai-tabs-rows-ops.test.ts › setTabStops writes a removed style stop as a clear and names the stops when nothing is at a position",
+        "packages/cli/tests/docx-list-ops.test.ts › docs apply writes tab stops and row heights"
+      ],
+      "status": "covered",
+      "note": "Block op: the Tabs dialog's Set / Clear / Clear All on the paragraph tabStops attr the ruler writes (directTabStops shared with the ruler)."
+    },
+    {
+      "id": "ai.setListLevel",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/more-op-catalog.ts:25",
+      "tests": [
+        "apps/docs/tests/ai-tabs-rows-ops.test.ts › setListLevel moves list items to a level like Change List Level, and Undo run restores"
+      ],
+      "status": "covered",
+      "note": "Block op: Change List Level on list items; headless (docs_apply) and in-app (apply_ops)."
+    },
+    {
+      "id": "ai.defineList",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/more-op-catalog.ts:30",
+      "tests": [
+        "apps/docs/tests/shared-agent-lists.test.ts › defineList makes a multilevel list the live editor numbers at once, and Undo run removes it",
+        "packages/cli/tests/docx-list-ops.test.ts › docs apply writes defineList, setNumberingValue and editListLevel into numbering.xml"
+      ],
+      "status": "covered",
+      "note": "Block op: Define New Multilevel List / Number Format through the pending numbering store (docs-shared-agent.md, List numbering); in-app on the real controller, headless through the CLI's own pending numbering."
+    },
+    {
+      "id": "ai.editListLevel",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/more-op-catalog.ts:35",
+      "tests": [
+        "apps/docs/tests/shared-agent-lists.test.ts › editListLevel rewrites a level of the list definition and the markers follow",
+        "packages/cli/tests/docx-list-ops.test.ts › docs apply writes defineList, setNumberingValue and editListLevel into numbering.xml"
+      ],
+      "status": "covered",
+      "note": "Block op: Adjust List Indents / Define on an existing list (withLevelEdit, shared with numbering-actions)."
+    },
+    {
+      "id": "ai.setNumberingValue",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/more-op-catalog.ts:40",
+      "tests": [
+        "apps/docs/tests/shared-agent-lists.test.ts › setNumberingValue restarts, continues and sets the value like the numbering dialog",
+        "apps/docs/tests/ai-tabs-rows-ops.test.ts › list definitions are not offered without the store access",
+        "packages/cli/tests/docx-list-ops.test.ts › docs apply writes defineList, setNumberingValue and editListLevel into numbering.xml"
+      ],
+      "status": "covered",
+      "note": "Block op: Restart / Continue Numbering and Set Numbering Value (rewriteNumIdForward, shared with numbering-actions)."
     },
     {
       "id": "ai.splitTable",
@@ -7158,11 +7262,11 @@
       "defined": "packages/docs-core/src/ai/agent-presets.ts",
       "tests": [
         "apps/docs/tests/dock-presets.test.ts › %s sends the original instruction and document context",
-        "apps/docs/tests/svelte-ribbon.test.ts › hides AI without a provider and cancels stale actions",
-        "e2e/web/agent-dock.spec.ts › a Docs ribbon AI preset opens the dock and sends its trusted prompt"
+        "apps/web/tests/components/agent-dock.test.ts › the %s dock chips are the whole-document actions and send the prompts the ribbon sent",
+        "e2e/web/agent-dock.spec.ts › the Docs dock chip AI Summarize sends its trusted prompt"
       ],
       "status": "covered",
-      "note": "Home › AI group button (Ribbon.svelte ai(\"summarize\"))."
+      "note": "A suggested-prompt chip of the AI panel on a Docs tab (AgentDock.svelte chipIds; owner decision 2026-11-30, was a Home ribbon button)."
     },
     {
       "id": "ai-preset.docs.polish",
@@ -7170,21 +7274,11 @@
       "surface": "ai-preset",
       "defined": "packages/docs-core/src/ai/agent-presets.ts",
       "tests": [
-        "apps/docs/tests/dock-presets.test.ts › %s sends the original instruction and document context"
+        "apps/docs/tests/dock-presets.test.ts › %s sends the original instruction and document context",
+        "apps/web/tests/components/agent-dock.test.ts › the %s dock chips are the whole-document actions and send the prompts the ribbon sent"
       ],
       "status": "covered",
-      "note": "Home › AI group button with no selection."
-    },
-    {
-      "id": "ai-preset.docs.polish-selection",
-      "label": "AI Polish",
-      "surface": "ai-preset",
-      "defined": "packages/docs-core/src/ai/agent-presets.ts",
-      "tests": [
-        "apps/docs/tests/dock-presets.test.ts › Polish edits only the frozen selection and undoes"
-      ],
-      "status": "covered",
-      "note": "Home › AI Polish with a selection."
+      "note": "A suggested-prompt chip of the AI panel on a Docs tab (the whole document)."
     },
     {
       "id": "ai-preset.docs.tidy",
@@ -7192,10 +7286,11 @@
       "surface": "ai-preset",
       "defined": "packages/docs-core/src/ai/agent-presets.ts",
       "tests": [
-        "apps/docs/tests/dock-presets.test.ts › Tidy formats without rewriting and undoes"
+        "apps/docs/tests/dock-presets.test.ts › Tidy formats without rewriting and undoes",
+        "apps/web/tests/components/agent-dock.test.ts › the %s dock chips are the whole-document actions and send the prompts the ribbon sent"
       ],
       "status": "covered",
-      "note": "Home › AI group button."
+      "note": "A suggested-prompt chip of the AI panel on a Docs tab."
     },
     {
       "id": "ai-preset.docs.proofread",
@@ -7289,18 +7384,6 @@
       ],
       "status": "covered",
       "note": "Context menu › Translate › <language> (21 variants); id and filled prompt asserted."
-    },
-    {
-      "id": "home.ai-open",
-      "label": "AI Panel",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/Ribbon.svelte:735",
-      "tests": [
-        "apps/docs/tests/svelte-ribbon.test.ts › hides AI without a provider and cancels stale actions",
-        "apps/docs/tests/dock-presets.test.ts › the Docs Home AI Panel button opens the dock composer without sending anything"
-      ],
-      "status": "covered",
-      "note": "Home › AI group: ai('open') -> onToggleAi -> launchAgent('compose'); the launcher opens the dock and composes, nothing is sent."
     },
     {
       "id": "ai.ask-aiAskQueue",

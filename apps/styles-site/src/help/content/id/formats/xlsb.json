@@ -1,0 +1,79 @@
+{
+  "title": "Berkas XLSB: buku kerja biner Excel, cara buka | GladOffice",
+  "description": "XLSB adalah format buku kerja biner Excel untuk berkas besar yang cepat. Buka .xlsb gratis di browser sebagai salinan XLSX baru dengan nilai dan rumusnya.",
+  "h1": "XLSB",
+  "name": "Buku kerja biner Excel",
+  "lead": "XLSB adalah format buku kerja Excel 2007 dan setelahnya yang menyimpan lembar sebagai rekaman biner, bukan XML. Format ini lebih cepat dibuka dan disimpan di Excel, terutama untuk berkas besar.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.xlsb`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.ms-excel.sheet.binary.macroEnabled.12`"
+    },
+    {
+      "label": "Dibuat oleh",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Rilis pertama",
+      "value": "2007, bersama Excel 2007"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Arsip ZIP berisi bagian biner, dengan `xl/workbook.bin`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas XLSB",
+      "paragraphs": [
+        "XLSB memakai paket ZIP yang sama dengan [XLSX](formats/xlsx), tetapi lembar, string bersama, dan gayanya berupa rekaman biner (BIFF12), bukan XML. Berkasnya sering lebih kecil dan lebih cepat dibaca Excel. Format ini bisa memuat makro.",
+        "Program yang membaca XLSB lebih sedikit daripada XLSX. Pakai XLSB untuk buku kerja besar yang tetap di Excel; pakai XLSX untuk berbagi."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membuka XLSB",
+      "paragraphs": [
+        "Aplikasi Spreadsheet membaca berkas `.xlsb` dan membukanya sebagai salinan `.xlsx` baru. Semua lembar ikut dibawa beserta nama, nilai, rumus, dan format tanggalnya. Pemformatan lain, grafik, dan gambar tidak ikut dibawa. Berkas asli tidak diubah, dan Simpan pertama meminta lokasi untuk `.xlsx` baru.",
+        "GladOffice tidak bisa menyimpan dalam format `.xlsb`."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Membuka `.xlsb` sebagai salinan `.xlsx` baru dengan nilai, rumus, dan format tanggal. Tidak menyimpan `.xlsb`."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Sel disimpan sebagai", "Dibaca oleh"],
+    "rows": [
+      {
+        "label": "XLSB",
+        "cells": ["Rekaman biner", "Excel dan beberapa program lain"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["XML", "Excel dan sebagian besar program spreadsheet"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["Rekaman biner dalam satu berkas", "Excel dan sebagian besar program spreadsheet"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mengapa XLSB tidak dibuka melalui konverter dokumen, seperti XLS?",
+      "a": "Versi LibreOffice yang dipakai GladOffice tidak memiliki filter XLSB, jadi `.xlsb` selalu memakai pembaca yang lebih sederhana."
+    },
+    {
+      "q": "Apakah makro dalam berkas XLSB dijalankan?",
+      "a": "Tidak. GladOffice tidak pernah menjalankan makro, dan salinan `.xlsx` tidak menyimpannya."
+    }
+  ],
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
+}

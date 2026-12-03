@@ -1,0 +1,97 @@
+{
+  "title": "Soubor M4A: co to je, otevření a převod | GladOffice",
+  "description": "M4A je audio MPEG-4, obvykle AAC, používané zařízeními Apple a mnoha telefony. Zjistěte, co obsahuje, upravte ho zdarma v prohlížeči a převeďte na MP3 či WAV.",
+  "h1": "M4A",
+  "name": "Audio MPEG-4",
+  "lead": "Soubor M4A je soubor MP4 obsahující jen zvuk, nejčastěji komprimovaný AAC. Ukládají ho Apple Music, iTunes a mnoho telefonních záznamníků.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.m4a`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`audio/mp4`, také `audio/x-m4a`"
+    },
+    {
+      "label": "Kontejner",
+      "value": "MP4, formát souborů ISO base media"
+    },
+    {
+      "label": "Zvuk uvnitř",
+      "value": "Obvykle AAC (ztrátový), někdy Apple Lossless (ALAC)"
+    },
+    {
+      "label": "Autor",
+      "value": "MPEG (kontejner a AAC); název `.m4a` pochází od Apple"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor M4A",
+      "paragraphs": [
+        "M4A používá stejný kontejner jako video MP4, ale jen se zvukovou stopou. Přípona `.m4a` říká přehrávačům a počítačům, že není co zobrazit.",
+        "Většina souborů M4A obsahuje AAC, který při stejném datovém toku zní lépe než MP3. Některé obsahují Apple Lossless zachovávající každý vzorek, takže přípona sama neříká, zda je soubor ztrátový."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "Box `ftyp` určující typ souboru, box `moov` popisující stopu a box `mdat` s komprimovaným zvukem."
+        },
+        {
+          "text": "Často tagy v boxu `moov`: název, interpret, album a obrázek obalu."
+        },
+        {
+          "text": "Seznam úprav, který přehrávači říká, aby přeskočil tichý začátek přidaný kodérem AAC."
+        }
+      ]
+    },
+    {
+      "h2": "Co GladOffice zapisuje jako M4A",
+      "paragraphs": [
+        "Aplikace Zvuk zapisuje AAC-LC při 192 kbit/s, mono nebo stereo, při 44,1 či 48 kHz; jiné frekvence převzorkuje na 48 kHz. Vlastní zapisovač MP4 umístí popis stopy před zvuk, aby přehrávání mohlo začít před načtením celého souboru, a přidá seznam úprav přeskakující počáteční vzorky kodéru.",
+        "Kódování AAC provádí kodér WebCodecs vašeho prohlížeče. Firefox nemá kodér AAC, takže M4A nenabízí. Tam, kde nelze M4A zapsat, Uložit převede otevřený M4A na WAV stejného jména a původní soubor zůstane beze změny."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Otevírá M4A v rozsahu, který prohlížeč dekóduje, a ukládá ho jako M4A, pokud prohlížeč kóduje AAC, nebo jako MP3, WAV, FLAC či Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Kontejner", "Zvuk", "Noty"],
+    "rows": [
+      {
+        "label": "M4A",
+        "cells": ["MP4", "AAC nebo Apple Lossless", "Tagy a obrázek obalu v souboru"]
+      },
+      {
+        "label": "AAC",
+        "cells": ["Žádný (rámce ADTS)", "AAC", "Surový proud; málo místa pro tagy"]
+      },
+      {
+        "label": "MP4",
+        "cells": ["MP4", "Video se zvukem", "Stejný kontejner s obrazovou stopou"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Žádný (rámce MP3)", "MP3", "Přehrává se na více starších zařízeních"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Co se stane se souborem M4A v Apple Lossless, když ho uložím?",
+      "a": "Pokud ho prohlížeč otevře a kóduje AAC, Uložit ho zapíše zpět jako AAC, který je ztrátový; pokud AAC kódovat neumí, Uložit vytvoří WAV stejného názvu. Chcete-li zachovat bezeztrátovost, vyberte Soubor › Uložit jako… a FLAC nebo WAV."
+    },
+    {
+      "q": "Zachovají se obrázek obalu a tagy?",
+      "a": "Po úpravě ne. M4A zapsaný aplikací Zvuk nemá název, interpreta ani obal. Při uložení beze změn je soubor zachová."
+    }
+  ],
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
+}

@@ -127,7 +127,6 @@ import {
   autoColorOf,
   colorFrom,
   decodeEntities,
-  decodeNumericCharRefs,
   dropdownResultOf,
   lineTwipsOf,
   mathTokens,
@@ -3437,7 +3436,7 @@ function extractTextboxes(
         for (const r of childrenOf(p)) {
           if (nameOf(r) !== 'a:r') continue
           const t = findChild(r, 'a:t')
-          const text = t ? decodeNumericCharRefs(textOf(t)) : ''
+          const text = t ? textOf(t) : ''
           if (text === '') continue
           const run: Run = { text }
           const rPr = findChild(r, 'a:rPr')
@@ -4254,7 +4253,7 @@ function extractRuns(
   // editable and the field survives regeneration; other instructions keep
   // their cached result as plain runs
   const foldSimpleField = (node: XNode, link: Run['link'] | undefined, rev?: RevCtx) => {
-    const instr = decodeNumericCharRefs(String(attrsOf(node)['w:instr'] ?? ''))
+    const instr = String(attrsOf(node)['w:instr'] ?? '')
     const xe = XE_INSTR_RE.exec(instr)
     const ref = REF_INSTR_RE.exec(instr)
     if (!xe && !ref && !SIMPLE_INLINE_FIELD_RE.test(instr) && !STYLEREF_INSTR_RE.test(instr)) {
@@ -4475,7 +4474,7 @@ function buildRun(
     if (name === 'w:t' || name === 'w:delText') {
       const own = attrsOf(child)['xml:space']
       text += wtText(
-        decodeNumericCharRefs(textOf(child)),
+        textOf(child),
         own === 'preserve' || (own === undefined && partPreserve === true),
       )
     } else if (name === 'w:tab') text += '\t'
@@ -8015,7 +8014,7 @@ function extractLockedCanvas(xml: string, ctx: BuildContext): DiagramDisplay | n
         const parts: string[] = []
         for (const r of findChildren(p, 'a:r')) {
           const t = findChild(r, 'a:t')
-          if (t) parts.push(decodeNumericCharRefs(textOf(t)))
+          if (t) parts.push(textOf(t))
           const rPr = findChild(r, 'a:rPr')
           if (rPr && sizePt === undefined) {
             const sz = parseInt(attrsOf(rPr)['sz'] ?? '', 10)
@@ -8207,7 +8206,7 @@ async function extractDiagramDrawing(
         const parts: string[] = []
         for (const r of findChildren(p, 'a:r')) {
           const t = findChild(r, 'a:t')
-          if (t) parts.push(decodeNumericCharRefs(textOf(t)))
+          if (t) parts.push(textOf(t))
           const rPr = findChild(r, 'a:rPr')
           if (rPr && sizePt === undefined) {
             const sz = parseInt(attrsOf(rPr)['sz'] ?? '', 10)

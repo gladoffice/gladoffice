@@ -1,0 +1,90 @@
+{
+  "title": "MSG文件：Outlook邮件介绍与打开方法 | GladOffice",
+  "description": "MSG是Microsoft Outlook保存的一封邮件。无需Outlook，在浏览器中免费打开MSG，保存附件，并转换为EML或PDF。",
+  "h1": "MSG",
+  "name": "Outlook项目",
+  "lead": "MSG是Microsoft Outlook以自有二进制格式保存的邮件或其他Outlook项目。将邮件从Outlook拖到桌面，就会生成这种文件。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.msg`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.ms-outlook`"
+    },
+    {
+      "label": "开发者",
+      "value": "Microsoft"
+    },
+    {
+      "label": "文件类型",
+      "value": "保存MAPI属性流的复合文件，与旧Office文件使用同一种容器"
+    },
+    {
+      "label": "规范",
+      "value": "[MS-OXMSG]，Outlook项目(.msg)文件格式"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是MSG文件",
+      "paragraphs": [
+        "Outlook将邮件存为一组属性：主题、发件人、收件人、正文和附件。MSG将这些属性保存在复合文件中，与`.doc`和`.xls`使用相同容器。",
+        "与[EML](formats/eml)不同，MSG不是互联网标准。除Outlook外，很少有邮件程序能打开，因此常需将MSG转换为EML或PDF。"
+      ]
+    },
+    {
+      "h2": "文件内部有什么",
+      "list": [
+        {
+          "text": "作为MAPI属性保存的主题、发件人、收件人、抄送和发送时间。"
+        },
+        {
+          "text": "纯文本、HTML或压缩RTF形式的正文，Outlook常同时存储多种形式。"
+        },
+        {
+          "text": "各自保存在独立存储中的附件。邮件附件则是嵌套在内部的完整邮件。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "email",
+      "text": "无需Outlook，显示邮件头、正文和附件，并保存为带附件的EML或PDF。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "标准", "可作为文本阅读", "可打开的程序"],
+    "rows": [
+      {
+        "label": "MSG",
+        "cells": ["Microsoft格式", "不能，为二进制", "Outlook、GladOffice电子邮件应用"]
+      },
+      {
+        "label": "EML",
+        "cells": ["互联网标准", "可以", "大多数邮件程序"]
+      },
+      {
+        "label": "PST",
+        "cells": ["Microsoft格式", "不能，为二进制", "Outlook（整个邮箱）"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "为什么MSG没有显示邮件文本？",
+      "a": "部分邮件仅以压缩RTF保存正文，电子邮件应用不读取这种形式。大多数邮件也存有纯文本或HTML正文，这部分会显示。"
+    },
+    {
+      "q": "可以打开PST邮箱吗？",
+      "a": "不可以。电子邮件应用只打开单封邮件，即`.msg`和`.eml`文件。"
+    },
+    {
+      "q": "MSG中附加的邮件会怎样处理？",
+      "a": "电子邮件应用将其转换为`.eml`附件，可在新标签页中打开或保存。"
+    }
+  ],
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
+}

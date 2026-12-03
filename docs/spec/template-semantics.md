@@ -735,7 +735,7 @@ Architecture refactor K1, 2026-11-15: the shape of a template file is a JSON Sch
   (`src/row-overflow.test.ts`): `a row of fixed boxes that fills the design runs past the window
 below it`, `boxes that fill the row by their design widths fit at every width`, `texts that
 give way to their longest word keep the row in`, `a bleed the design draws on purpose is not
-reported`, `only websites are checked`.
+reported`, `only websites are checked`, `Patchwork Gye Busan fits its rows below the design width`.
 - **Fill shares.** A row's fill children share its free space by `grow`, and an unset `grow`
   is 1, so a fill left without one beside a sibling whose `grow` is its design width (470)
   gets 1/471 of the space whenever the sibling's `maxWidth` does not stop it: Shuttle Index's

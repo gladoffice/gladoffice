@@ -1,0 +1,88 @@
+{
+  "title": "Otwieraj DjVu i XPS online, zapisuj PDF | GladOffice",
+  "description": "Czytaj skany DjVu i dokumenty XPS strona po stronie w przeglądarce; zapisz wszystkie strony jako PDF lub bieżącą jako PNG. Bez instalacji programu.",
+  "h1": "Czytaj dokumenty DjVu i XPS i zapisuj je jako PDF",
+  "lead": "Otwórz książkę lub skan DjVu albo dokument XPS wydrukowany z Windows i przewijaj wszystkie strony. Zapisz cały dokument jako PDF lub bieżącą stronę jako PNG.",
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
+  "glance": [
+    {
+      "label": "Nie otwiera",
+      "text": "DjVu ze stronami w osobnych plikach oraz chroniony XPS"
+    },
+    {
+      "label": "Nowy dokument",
+      "text": "Brak. Aplikacja DjVu i XPS otwiera plik; jej link prosi o wskazanie pliku"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scroll-text",
+      "title": "Strony w jednym przewijanym widoku",
+      "text": "Wszystkie strony tworzą jeden pionowy widok. Strona jest rysowana, gdy zbliża się do ekranu, a odległa zwalnia pamięć, więc długie książki działają płynnie."
+    },
+    {
+      "glyph": "list-ordered",
+      "title": "Przejście do strony",
+      "text": "**Poprzednia strona** i **Następna strona**, pole numeru strony z ich liczbą oraz klawisze PageUp, PageDown, Home i End."
+    },
+    {
+      "glyph": "zoom-in",
+      "title": "Powiększanie i dopasowanie do szerokości",
+      "text": "Strony otwierają się z **Dopasuj do szerokości** i śledzą szerokość karty. Powiększaj i pomniejszaj przyciskami lub Ctrl/⌘ + i −."
+    },
+    {
+      "glyph": "book-copy",
+      "title": "Książki i skany DjVu",
+      "text": "Otwierane są jednostronicowe i scalone wielostronicowe DjVu, kolorowe i czarno-białe, w tym starsze pliki obrazów IW44."
+    },
+    {
+      "glyph": "file-text",
+      "title": "XPS z własnymi czcionkami",
+      "text": "Strony XPS i OpenXPS są rysowane czcionkami i obrazami z pliku. Nic zewnętrznego wskazanego w pliku nie jest pobierane."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Zapisz jako PDF",
+      "text": "Plik › Zapisz jako… › PDF zapisuje każdą stronę jako obraz: XPS w 150 dpi, DjVu w jego rozdzielczości do 300 dpi. Zdjęcia są zapisywane jako JPEG, a dwukolorowe strony, np. tekst i rysunki liniowe, jako PNG."
+    },
+    {
+      "glyph": "image",
+      "title": "Zapis strony jako PNG",
+      "text": "Plik › Zapisz jako… › PNG zapisuje bieżącą stronę jako obraz."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ograniczenia",
+      "list": [
+        {
+          "text": "Bez miniatur, wyszukiwania, zaznaczania tekstu i obracania."
+        },
+        {
+          "text": "Konspekt pliku DjVu (spis treści) nie jest pokazywany."
+        },
+        {
+          "text": "Czarno-białe warstwy DjVu kodowane MMR nie są dekodowane."
+        },
+        {
+          "text": "Obrazy JPEG XR w XPS są szarymi prostokątami."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę zaznaczać lub wyszukiwać tekst w zapisanym PDF?",
+      "a": "Nie. Ukryta warstwa tekstowa DjVu nie jest przenoszona do obrazów stron, o czym informuje powiadomienie przy zapisie."
+    },
+    {
+      "q": "Dlaczego mój DjVu mówi, że strony są w innych plikach?",
+      "a": "Niektóre książki DjVu są „pośrednie”: mały indeks wskazuje osobny plik każdej strony. Aplikacja otwiera tylko DjVu zawierające własne strony. Jeśli masz cały zestaw, najpierw scal go w jeden plik narzędziem DjVu."
+    },
+    {
+      "q": "Czy działają linki w XPS?",
+      "a": "Link do adresu internetowego otwiera się po kliknięciu na nowej karcie. Inne rodzaje linków są ignorowane."
+    }
+  ],
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
+}

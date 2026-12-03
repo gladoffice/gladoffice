@@ -277,7 +277,7 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
             element: {
               type: 'text',
               id: 'body',
-              text: 'Body text',
+              text: 'Body text for {{Name}}',
               x: 420,
               y: 200,
               width: 400,
@@ -295,7 +295,42 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
       ['design', 'create', '--blank', '1920x1080', '--kind', 'deck', '--out', 'deck.glad'],
       dir,
     )
-    return { command: 'design', file: 'd.glad', groupFiles: { flyThrough: 'deck.glad' } }
+    // the layout ops are a website's or an app's: their examples run on a blank website
+    await ok(
+      cli,
+      ['design', 'create', '--blank', '1440x900', '--kind', 'site', '--out', 'site.glad'],
+      dir,
+    )
+    await ok(
+      cli,
+      [
+        'design',
+        'apply',
+        'site.glad',
+        '--ops',
+        ops(dir, [
+          {
+            op: 'addElement',
+            page: 0,
+            element: {
+              type: 'text',
+              id: 'title',
+              text: 'Title',
+              x: 80,
+              y: 60,
+              width: 600,
+              height: 80,
+            },
+          },
+        ]),
+      ],
+      dir,
+    )
+    return {
+      command: 'design',
+      file: 'd.glad',
+      groupFiles: { flyThrough: 'deck.glad', layout: 'site.glad', masters: 'deck.glad' },
+    }
   },
 
   async text(dir) {
@@ -319,7 +354,18 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
       ],
       dir,
     )
-    return { command: 'music', file: 'song.gladmusic' }
+    writeFileSync(join(dir, 'tune.abc'), 'X:1\nT:Tune\nM:4/4\nL:1/4\nK:C\nC D E F |\n')
+    // transcribeAudio's hum: four sung notes, G4 A4 B4 C5, half a second each
+    const rate = 16_000
+    const hum = new Float32Array(rate * 2)
+    ;[67, 69, 71, 72].forEach((midi, n) => {
+      const f = 440 * 2 ** ((midi - 69) / 12)
+      for (let i = 0; i < rate * 0.44; i++)
+        hum[n * (rate / 2) + i] =
+          0.3 * Math.min(1, i / 200) * Math.sin((2 * Math.PI * f * i) / rate)
+    })
+    writeFileSync(join(dir, 'hum.wav'), writeWav([hum], rate))
+    return { command: 'music', file: 'song.gladmusic', ids: { 'attachment:0': 'tune.abc' } }
   },
 
   async '3d'(dir, cli) {

@@ -1,0 +1,79 @@
+{
+  "title": "XLSMファイルとは？安全に開く方法 | GladOffice",
+  "description": "XLSMはVBAマクロ付きのExcelブックです。ブラウザーで.xlsmを無料で開いて編集できます。マクロは実行せず、保存時には保持します。",
+  "h1": "XLSM",
+  "name": "Excelマクロ有効ブック",
+  "lead": "XLSMはVBAマクロを格納したExcelブックです。マクロ以外はXLSXと同じ形式です。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.xlsm`"
+    },
+    {
+      "label": "メディアタイプ",
+      "value": "`application/vnd.ms-excel.sheet.macroEnabled.12`"
+    },
+    {
+      "label": "開発元",
+      "value": "Microsoft"
+    },
+    {
+      "label": "初版公開",
+      "value": "Excel 2007と同時の2007年"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "XMLパーツとバイナリーのマクロプロジェクトを格納するZIPアーカイブ"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "XLSMファイルとは",
+      "paragraphs": [
+        "Excel 2007はブックを2種類に分けました。[XLSX](formats/xlsx)にはマクロが入らないため、安全に開けます。XLSMは通常のシートやスタイルとともに、VBAプロジェクトをバイナリーパーツ`xl/vbaProject.bin`として格納します。",
+        "マクロはコンピューター上でコードを実行できるため、Excelは許可するまでマクロを無効にしてXLSMを開き、多くのメールシステムはファイルをブロックします。"
+      ]
+    },
+    {
+      "h2": "GladOfficeでのXLSMの扱い",
+      "paragraphs": [
+        "スプレッドシートアプリは`.xlsm`を開き、`.xlsm`で保存します。マクロプロジェクトを完全にそのまま保持するため、Excelで再び開くと引き続き使えます。GladOfficeはマクロを実行しません。",
+        "「ファイル › 名前を付けて保存…」の一覧には、まず`.xlsm`、次にマクロを除外する`.xlsx`、続いてアクティブシートの値だけを保存するCSV、TSV、JSON、最後に文書変換ツールを使う`.xls`と`.ods`が並びます。`.xlsm`と`.gladsheet`以外ではマクロは除外され、保存前に「名前を付けて保存」ダイアログに「この形式ではマクロは保存されません。」と表示されます。"
+      ]
+    },
+    {
+      "h2": "XLTMテンプレート",
+      "paragraphs": [
+        "`.xltm`はマクロ有効テンプレートです。新しい`.xlsm`ブックとして開き、最初の「保存」で保存先を確認します。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "マクロを保持して実行せずに、`.xlsm`を開いて編集・保存します。アクティブなシートをPDF、CSV、TSVに、ブックをウェブページに書き出せます。"
+    }
+  ],
+  "compare": {
+    "columns": ["形式", "マクロ", "ファイルの種類"],
+    "rows": [
+      {
+        "label": "XLSM",
+        "cells": ["あり。`xl/vbaProject.bin`に格納", "XMLパーツを格納したZIP"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["なし", "XMLパーツを格納したZIP"]
+      },
+      {
+        "label": "XLSB",
+        "cells": ["格納可能", "バイナリーパーツを格納したZIP"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["格納可能", "バイナリーファイル"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
+}

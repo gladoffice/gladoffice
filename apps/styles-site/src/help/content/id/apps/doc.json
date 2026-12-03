@@ -1,0 +1,111 @@
+{
+  "title": "Editor dokumen Word gratis tanpa unggah | GladOffice",
+  "description": "Tulis dan edit dokumen Word di browser. Buka DOCX, DOC, ODT, RTF, lacak perubahan, dan ekspor PDF, HTML, atau EPUB. Tanpa unggah atau akun.",
+  "h1": "Tulis dan edit dokumen Word di browser",
+  "lead": "Buka berkas DOCX, DOC, ODT, dan RTF, edit dengan komentar dan pelacakan perubahan, lalu ekspor PDF, halaman web, serta buku elektronik.",
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
+  "glance": [
+    {
+      "label": "Format lama",
+      "text": "`doc`, `odt`, dan `rtf` diproses oleh konverter dokumen, sekitar 35 MB, diunduh saat pertama membuka atau menyimpan berkas tersebut dan disimpan untuk penggunaan offline"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Buka dan simpan berkas Word",
+      "text": "DOCX, DOCM, DOTX, dan DOTM dibuka dan disimpan dalam format yang sama. Bagian berkas yang tidak Anda ubah ditulis kembali apa adanya. Setiap penyimpanan diakhiri dengan perbaikan untuk kompatibilitas Office. Makro dalam DOCM atau DOTM dipertahankan saat disimpan tetapi tidak pernah dijalankan. Simpan Sebagai memberi tahu Anda sebelum membuangnya jika Anda memilih DOCX."
+    },
+    {
+      "glyph": "history",
+      "title": "Word lama, OpenDocument, dan RTF",
+      "text": "Berkas DOC, ODT, dan RTF dibuka dan disimpan kembali dalam formatnya sendiri. File › Simpan Sebagai… mengonversi antara format tersebut dan DOCX; DOC, ODT, dan RTF hanya tercantum jika konverter dapat berjalan di browser Anda."
+    },
+    {
+      "glyph": "download",
+      "title": "Ekspor PDF, gambar, halaman web, dan buku elektronik",
+      "text": "File › Ekspor PDF membuat PDF yang berisi teks yang dapat dipilih dan penanda untuk setiap judul. Ekspor Halaman sebagai Gambar… membuat satu PNG per halaman. File › Ekspor membuat halaman HTML, folder situs web, atau buku EPUB."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Komentar, pelacakan perubahan, dan Bandingkan",
+      "text": "Beri komentar dan balasan, catat suntingan dengan Lacak Perubahan, lalu terima atau tolak satu per satu atau sekaligus. Fitur Bandingkan menampilkan perbedaan dengan dokumen lain, paragraf demi paragraf, atau dengan versi terdahulu dari dokumen yang sama. Untuk membandingkan dengan versi terdahulu, pilih versi tersebut di File › Riwayat versi… lalu tekan **Bandingkan dengan versi saat ini**."
+    },
+    {
+      "glyph": "book-open",
+      "title": "Referensi",
+      "text": "Sisipkan daftar isi dari judul, catatan kaki, catatan akhir, keterangan, sitasi beserta daftar pustaka, dan indeks."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Tata letak dan desain halaman",
+      "text": "Setiap bagian dapat memiliki ukuran kertas, margin, dan orientasinya sendiri. Kolom, pemisah, header dan footer dengan nomor halaman, warna halaman, garis batas, serta tanda air ditampilkan sesuai hasil cetak. Tab **Desain** mengubah tema, warna, dan font dokumen, sedangkan **Impor DESIGN.md…** mengambilnya dari berkas desain."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabel, gambar, bentuk, dan persamaan",
+      "text": "Tab **Sisipkan** menambahkan tabel, gambar, bagan, bentuk, WordArt, kotak teks, huruf awal besar, halaman sampul, simbol, tautan, penanda, referensi silang, serta gambar atau ikon dari pustaka **Aset SVG**. Persamaan diketik dalam LaTeX dan ditampilkan dengan Cambria Math jika font itu tersedia di perangkat Anda. Jika tidak, GladOffice menggunakan STIX Two Math, font matematika yang disediakannya sendiri."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Hapus latar belakang dan edit gambar",
+      "text": "Pilih gambar dan buka Format Gambar › **Hapus latar belakang**. **Hapus sekali klik** mendeteksi subjek dengan U²-Net, model AI kecil yang berjalan di perangkat Anda, lalu menjadikan bagian lain transparan. **Menurut warna** menghapus warna yang Anda klik. Model berukuran sekitar 5 MB ini diunduh sekali dari situs GladOffice sendiri, lalu berfungsi secara luring. **Edit gambar** membukanya di [aplikasi Gambar](apps/image) di depan halaman."
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Menggambar dan membaca",
+      "text": "Tab **Gambar** menyediakan pena, penyorot, dan penghapus untuk mencoret halaman. Tab **Tampilan** beralih antara Tata Letak Cetak, Tata Letak Web, Kerangka, Mode Baca, dan Pratinjau Halaman, serta dapat menampilkan Panel Navigasi, penggaris, garis kisi, atau jendela terbagi."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Kata sandi dan pembatasan pengeditan",
+      "text": "Berkas DOCX, DOCM, DOTX, dan DOTM yang dienkripsi oleh Word 2007 atau yang lebih baru, atau oleh LibreOffice, didekripsi di browser setelah Anda memasukkan kata sandi. Kata sandi tetap berlaku saat disimpan; skema enkripsi lain ditolak. Tinjau › Lindungi Dokumen membatasi pengeditan pada perubahan terlacak, komentar, atau pengisian formulir, atau hanya mengizinkan pembacaan. Anda dapat menetapkan kata sandi untuk mengubah dokumen dan menghapus nama penulis serta organisasi dari berkas."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Periksa dan hapus data tersembunyi",
+      "text": "**File › Periksa dokumen…** menampilkan isi berkas selain teks: penulis dan properti lainnya, komentar, perubahan yang dilacak, teks tersembunyi, variabel dokumen, XML kustom, lokasi yang tersimpan dalam foto, serta tautan ke berkas lain. Sebelum berbagi, centang yang ingin dihapus, lalu tekan Hapus. Perubahan yang dilacak akan diterima, bukan dibuang."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML, dan teks sebagai dokumen",
+      "text": "Buka Markdown, HTML, atau teks biasa dengan File › Buka dengan › Dokumen untuk mengeditnya seperti dokumen Word. Simpan menulis berkas dalam formatnya sendiri; halaman HTML ditulis kembali sebagai HTML semantik sederhana."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asisten AI",
+      "text": "Setelah Anda menambahkan kunci penyedia AI sendiri, asisten muncul dan dapat menulis, menerjemahkan, menyelesaikan komentar, dan meringkas revisi. Editannya dapat diurungkan seperti editan Anda. Agen yang Anda jalankan, seperti Claude Code atau Codex, juga dapat mengerjakan dokumen terbuka melalui MCP atau baris perintah. Hapus latar belakang tidak memerlukan keduanya karena modelnya merupakan bagian dari aplikasi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Membuka berkas Word",
+      "paragraphs": [
+        "Aplikasi Dokumen menata halaman sendiri di browser. Pemisah halaman dapat berbeda dari Word, biasanya saat font yang disebut dokumen tidak tersedia di perangkat Anda.",
+        "Calibri, Cambria, dan font Office lain yang tidak tersedia ditampilkan dengan pengganti yang lebarnya sama. Daftar font menampilkan font GladOffice sendiri yang tampak sama di setiap komputer, serta font yang terinstal di perangkat Anda."
+      ]
+    },
+    {
+      "h2": "Menyimpan dan mengekspor",
+      "paragraphs": [
+        "File › Ekspor PDF dan Cetak menulis halaman persis seperti pratinjau halaman. Dokumen 38 halaman diekspor ke PDF dalam sekitar lima detik pada komputer yang sedang tidak sibuk.",
+        "Penanda PDF mengikuti judul tingkat 1 hingga 6, dikelompokkan menurut tingkatnya, dan langsung terlihat saat PDF dibuka. Judul dalam tabel, kotak teks, header, dan footer tidak mendapatkan penanda. Untuk menonaktifkannya di Konversi massal, buka Pengaturan › **Penanda dari judul**.",
+        "Gambar SVG disimpan seperti di Word, yaitu sebagai gambar vektor dengan salinan PNG untuk aplikasi lama. SVG animasi ditampilkan sebagai gambar diam.",
+        "Hanya format Word yang mempertahankan kata sandi. Aplikasi memberi tahu Anda saat menyimpan berkas terlindungi dalam format lain yang tidak mempertahankan kata sandinya."
+      ]
+    },
+    {
+      "h2": "Dengan aplikasi lain",
+      "paragraphs": [
+        "Klik kanan gambar dan pilih **Edit gambar di tab baru** untuk mengeditnya di tab [aplikasi Gambar](apps/image). Simpan di tab itu untuk memasukkan kembali gambar yang baru ke dokumen. Untuk gambar SVG, **Edit di editor Vektor SVG** membuka gambar di [aplikasi SVG](apps/svg) dengan cara yang sama."
+      ]
+    },
+    {
+      "h2": "Batasan",
+      "paragraphs": [
+        "Dokumen sangat besar dibuka dalam Mode Baca; tekan Esc untuk mengedit. Dalam dokumen besar, ejaan tidak diperiksa saat mengetik sampai Anda mengaktifkannya di Tinjau › Ejaan."
+      ]
+    }
+  ],
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
+}

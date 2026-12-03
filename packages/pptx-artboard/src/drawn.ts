@@ -12,6 +12,7 @@ import {
   type DrawnTone,
   scalePath,
   shapeGeometry,
+  shapeSketch,
   simplifyDrawn,
   type LineCap,
   type LineElement,
@@ -60,6 +61,7 @@ export function drawnLineFreeform(el: LineElement): Freeform | null {
       dash: el.strokeStyle,
       compound: el.strokeCompound,
       rotation: el.rotation,
+      passes: el.strokePasses,
     }),
     FREEFORM_POINTS,
   )
@@ -103,6 +105,7 @@ export function drawnOutlineFreeform(el: ShapeElement): Freeform | null {
       rotation: el.rotation,
       flipH: el.flipH,
       flipV: el.flipV,
+      passes: el.strokePasses,
     }),
     FREEFORM_POINTS,
   )
@@ -111,6 +114,23 @@ export function drawnOutlineFreeform(el: ShapeElement): Freeform | null {
     g.layers.map((l) => ({ tone: l.tone, alpha: l.alpha, pieces: l.pieces })),
     g.opacity,
   )
+}
+
+/**
+ * A shape's hand-drawn fill (editors/design-formatting.md, Hand-drawn fills): its pieces as a
+ * freeform in the fill colour, flipped as the shape is; none under a picture or pattern fill.
+ */
+export function sketchFillFreeform(el: ShapeElement): { freeform: Freeform; color: string } | null {
+  if (!el.fillSketch || el.fillImage || el.fillPattern) return null
+  const s = shapeSketch(el, shapeGeometry(el))
+  if (!s) return null
+  const g = simplifyDrawn(s.geometry, FREEFORM_POINTS)
+  const f = grown(
+    el,
+    g.layers.map((l) => ({ tone: l.tone, alpha: l.alpha, pieces: l.pieces })),
+    g.opacity,
+  )
+  return f && { freeform: f, color: s.color }
 }
 
 /** the box grown evenly round the element's to hold every point */

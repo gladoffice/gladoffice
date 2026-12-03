@@ -1,0 +1,93 @@
+{
+  "title": "Arquivo GIF: o que é e como criar ou converter | GladOffice",
+  "description": "GIF é o formato antigo de imagens para pequenas animações, limitado a 256 cores. Veja os limites e crie ou converta GIF grátis no navegador, sem envio.",
+  "h1": "GIF",
+  "name": "Graphics Interchange Format",
+  "lead": "GIF é um formato de imagem dos anos 1980 ainda usado para animações curtas em repetição.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.gif`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`image/gif`"
+    },
+    {
+      "label": "Criado por",
+      "value": "CompuServe"
+    },
+    {
+      "label": "Primeiro lançamento",
+      "value": "1987; a versão atual, GIF89a, em 1989"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Imagem de paleta sem perdas, com compressão LZW e um ou mais quadros"
+    },
+    {
+      "label": "Padrão",
+      "value": "GIF89a"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo GIF",
+      "paragraphs": [
+        "Um GIF armazena cada pixel como índice de uma paleta de até 256 cores e comprime esses números sem perdas. Imagens com poucas cores uniformes permanecem nítidas e pequenas. Fotos perdem cores e mostram faixas ou pontos (pontilhamento).",
+        "GIF89a acrescentou quadros com duração, contagem de repetições e uma cor transparente na paleta. Por isso GIF virou o formato de animações curtas, embora formatos de vídeo e WebP animado gerem arquivos muito menores hoje."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "No máximo 256 cores por quadro."
+        },
+        {
+          "text": "Cada pixel é transparente ou opaco: sem bordas suaves, então um recorte em uma página escura pode mostrar um halo claro."
+        },
+        {
+          "text": "A duração dos quadros é contada em centésimos de segundo."
+        }
+      ]
+    },
+    {
+      "h2": "O que o app Imagem faz com GIF",
+      "paragraphs": [
+        "Um GIF estático abre como uma imagem. Um GIF animado abre como quadros em uma tira sob a tela. Cada quadro mostra a imagem inteira naquele instante, com sua duração; o número de repetições é o do arquivo. Reproduza, altere a duração, reordene, adicione ou exclua quadros. Ative o papel vegetal para ver os quadros vizinhos ao atual. Arquivo › Exportar camadas como imagens… salva os quadros como `frame-001.png`, `frame-002.png` e assim por diante, em um ZIP.",
+        "Ao salvar como GIF, escolha de 256 a 16 cores por quadro e se quer pontilhamento. **Usar tempos originais** mantém a duração de cada quadro. Desative essa opção para definir uma única **Duração dos quadros**; o GIF arredonda para centésimos de segundo. Uma imagem sem quadros, mas com várias camadas visíveis, também vira animação: um quadro por camada, de baixo para cima, cada um desenhado sobre os anteriores. Cada pixel só pode ser totalmente transparente ou opaco."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Abre um GIF animado em quadros com suas durações, permite reproduzi-los e editá-los e salva o GIF mantendo os tempos e o número de repetições."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Cores", "Transparência", "Animação"],
+    "rows": [
+      {
+        "label": "GIF",
+        "cells": ["Até 256 por quadro", "Transparente ou opaco", "Sim"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Milhões", "Suave", "Só como APNG"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["Milhões", "Suave", "Sim"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/webp", "formats/mp4"],
+  "faq": [
+    {
+      "q": "Posso mudar a velocidade da animação?",
+      "a": "Sim. A duração em ms aparece sob cada quadro da tira. **Definir duração** aplica o mesmo valor a todos os quadros selecionados. A **Velocidade** da prévia (0,5×, 1× ou 2×) só altera a reprodução durante a edição. O arquivo mantém as durações definidas."
+    }
+  ]
+}

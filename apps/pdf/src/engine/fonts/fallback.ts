@@ -27,6 +27,10 @@ import {
   getFallbackFontSource,
   getOfficeFaceSource,
   getSubsetWasmSource,
+  setFallbackFontSource,
+  setRareHanFontSource,
+  setRegionalFontSource,
+  type CjkRegion,
   type FallbackFontSource,
 } from '../text/config';
 import { parseTrueTypeCmap } from '../text/charcode/CmapResolver';
@@ -34,14 +38,32 @@ import { isBoldFamily, nearestStandardFont } from '../text/util/fontFamily';
 import { sha256Hex } from '@gladoffice/platform/sha256';
 
 /** The GladOffice families behind the regional CJK fallback. */
-export const REGIONAL_FAMILIES = {
+const REGIONAL_FAMILIES = {
   SC: 'Noto Sans SC',
   TC: 'Noto Sans TC',
   JP: 'Noto Sans JP',
 } as const;
 
+/** The fallback faces used by the editor and the command-line decoration tools. */
+export function configureFallbackFonts(
+  latin: FallbackFontSource,
+  rareHan: FallbackFontSource,
+): void {
+  setFallbackFontSource(latin);
+  for (const region of Object.keys(REGIONAL_FAMILIES) as CjkRegion[]) {
+    setRegionalFontSource(region, { family: REGIONAL_FAMILIES[region] });
+  }
+  setRareHanFontSource({
+    ...rareHan,
+    sha256: '7349b5c24e496755ed5be6148e7d1aa73e7eb21dd67866d4e2fbb5151bfcd058',
+  });
+}
+
 export class FallbackFontError extends Error {
-  constructor(readonly reason: 'download' | 'coverage') {
+  constructor(
+    readonly reason: 'download' | 'coverage',
+    readonly characters: string,
+  ) {
     super(
       reason === 'download'
         ? 'The Chinese/Japanese font could not be loaded. Connect to the internet and try again.'
@@ -358,15 +380,16 @@ export async function ensureFontsForText(text: string): Promise<void> {
     const region = getCjkRegion();
     const source = getRegionalFontSource(region);
     if (await prepare(programShelf(source, REGIONAL_FAMILIES[region]), uncovered()))
-      throw new FallbackFontError('download');
+      throw new FallbackFontError('download', uncovered());
   }
   if (!uncovered()) return;
   const rareHan = getRareHanFontSource();
   if (hasCjk(text) && configured(rareHan)) {
     if (await prepare(programShelf(rareHan, 'GladOffice Rare Han'), uncovered()))
-      throw new FallbackFontError('download');
+      throw new FallbackFontError('download', uncovered());
   }
-  if (uncovered()) throw new FallbackFontError('coverage');
+  const missing = uncovered();
+  if (missing) throw new FallbackFontError('coverage', missing);
 }
 
 /**

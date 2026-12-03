@@ -16,7 +16,8 @@ import type { Extensible } from './types-extensions'
 import type { FontsDoc, InfoDoc } from './types-fonts'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { DocMotion, FilmSettings, PageCamera } from './types-motion'
-export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy, PageCamera } from './types-motion'
+export type * from './types-motion'
+import type { DesignStates, PlateMarks } from './types-style'
 import type { Grainy } from './textures/grain'
 export type { Grain } from './textures/grain'
 import type { PagePost, SiteDoc } from './site/settings'
@@ -32,6 +33,8 @@ import type { FlyThrough, FlyThroughHolder } from './types-fly-through'
 export type * from './types-lightfield'
 import type { ImageFilters, ImageRecolor, ImageZoom, LivingImage } from './types-image'
 export * from './types-image'
+import type { SketchFill } from './types-sketch'
+export * from './types-sketch'
 
 export type Fill = string | GradientFill
 
@@ -967,6 +970,10 @@ export interface PageComment {
   /** where its badge sits, page px */
   x: number
   y: number
+  /** a reply: the id of its thread's first comment (it sits at that comment's place) */
+  parent?: string
+  /** a thread's first comment: the thread is resolved */
+  resolved?: true
 }
 
 /** a section of a deck (PowerPoint's Sections) */
@@ -1079,7 +1086,7 @@ export interface GeneratedQr {
 
 export type GeneratedImage = GeneratedIcon | GeneratedQr
 
-export interface ShapeElement extends ElementBase, Effects {
+export interface ShapeElement extends ElementBase, Effects, PlateMarks {
   type: 'shape'
   /** id into the shape library */
   shapeId: string
@@ -1096,6 +1103,8 @@ export interface ShapeElement extends ElementBase, Effects {
   fillImage?: BackgroundImage
   /** a pattern fill (schema 3), drawn instead of `fill`, which keeps its foreground */
   fillPattern?: PatternFill
+  /** a hand-drawn fill (hachure, …; utils/sketchFill.ts) drawn in the fill's colour instead of it */
+  fillSketch?: SketchFill
   /** PowerPoint's top bevel (schema 3; `a:sp3d/a:bevelT`) in px: a lighting gradient round the edge (approx) */
   bevel?: { width: number; height: number; preset: string }
   stroke?: string
@@ -1113,6 +1122,8 @@ export interface ShapeElement extends ElementBase, Effects {
   /** a drawn line instead of a plain stroke (the dash pattern stays in `strokeStyle`) */
   strokeKind?: StrokeKind
   strokeParams?: StrokeParams
+  /** 2: a hand-drawn line drawn twice, each pass wandering its own way (absent: once) */
+  strokePasses?: 2
   /** 0–1: the stroke fades out over this share of its length at its end (utils/stroke-fade.ts) */
   strokeFade?: number
   shadow?: Shadow
@@ -1174,9 +1185,10 @@ export interface LineElement extends ElementBase, Pick<Effects, 'glow'> {
   strokeDash?: ShapeElement['strokeDash']
   /** a double or triple rule, as on shapes (schema 3) */
   strokeCompound?: StrokeCompound
-  /** a drawn line, as on shapes */
+  /** a drawn line (and its passes), as on shapes */
   strokeKind?: StrokeKind
   strokeParams?: StrokeParams
+  strokePasses?: 2
   startCap: LineCap
   endCap: LineCap
   /** Imported arrow-end dimensions in stroke widths. */
@@ -1191,6 +1203,9 @@ export interface GroupElement extends ElementBase, AssetGroup {
   autoLayout?: AutoLayout
   /** without auto layout: the content scales as one picture with the group's width */
   scaleContent?: true
+  /** without auto layout: a hive, its children the cells of interlocking hexagon rows
+   * (utils/honeycomb.ts; docs/spec/auto-layout.md, Honeycomb) */
+  honeycomb?: { columns: number; gap: number }
   /** drawn only (layout/render.ts, never stored): the factor its content is drawn at */
   drawScale?: number
   /** a native SVG asset (svg-asset-library.md, 11): its swatches and rig; a part's bone pivot (% of its box) */
@@ -1559,7 +1574,7 @@ export interface DocTheme {
  * the design items a document carries (`ArtboardDocument.design`; docs/spec/
  * template-semantics.md, Visual styles): the option of each item the user chose
  */
-export interface DocDesign {
+export interface DocDesign extends DesignStates {
   items: Partial<Record<DesignItem, string>>
   /** the item data's version */
   version: number

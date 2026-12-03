@@ -1,0 +1,79 @@
+{
+  "title": "Fail ICO: cara membuka atau menukarnya | GladOffice",
+  "description": "ICO ialah format ikon Windows dan favicon. Ketahui cara ia menyimpan beberapa saiz, buat daripada imej, atau tukar ICO kepada PNG dalam pelayar.",
+  "h1": "ICO",
+  "name": "Ikon Windows",
+  "lead": "Fail ICO mengandungi ikon pada satu atau lebih saiz. Windows menggunakannya untuk ikon program dan folder, dan laman web menggunakannya sebagai favicon yang dipaparkan pada tab pelayar.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.ico`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`image/vnd.microsoft.icon`, sering dihantar sebagai `image/x-icon`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Direktori imej kecil, setiap satunya disimpan sebagai bitmap atau PNG"
+    },
+    {
+      "label": "Saiz terbesar",
+      "value": "256 × 256 px untuk setiap imej"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail ICO",
+      "paragraphs": [
+        "ICO bermula dengan direktori yang menyenaraikan imejnya: lebar, tinggi dan kedalaman warna setiap imej, serta lokasi datanya. Windows dan pelayar memilih saiz paling sesuai, seperti 16 px untuk tab pelayar atau 256 px untuk ikon desktop besar.",
+        "Ikon lama menyimpan setiap imej sebagai bitmap dengan topeng satu bit berasingan. Sejak Windows Vista, imej juga boleh menjadi PNG lengkap, yang mengekalkan ketelusan licin dan digunakan untuk saiz 256 px."
+      ]
+    },
+    {
+      "h2": "Cara aplikasi Imej mengendalikan ICO",
+      "paragraphs": [
+        "Aplikasi Imej membuka ICO dengan penyahkod pelayar sendiri. Ikon dengan beberapa saiz dibuka sebagai satu imej: saiz yang dipilih oleh pelayar anda. Anda boleh menyuntingnya, dan Fail › Simpan Sebagai… dengan **Imej PNG (.png)** menghasilkan PNG dengan ketelusannya.",
+        "Simpan Sebagai **Ikon Windows (.ico)** menulis ICO daripada sebarang imej: empat imej PNG pada 16, 32, 48 dan 256 px, setiap satunya dilaraskan saiz untuk muat dalam segi empat samanya, dengan bahagian selebihnya dibiarkan lut sinar. Fail › Simpan bagi ikon yang dibuka menulisnya dengan cara yang sama."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Membuka ICO sebagai satu imej, menyimpan fail ICO pada 16, 32, 48 dan 256 px daripada sebarang imej, serta menyimpan ikon sebagai PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA atau BMP."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Saiz dalam satu fail", "Ketelusan", "Kegunaan"],
+    "rows": [
+      {
+        "label": "ICO",
+        "cells": ["Beberapa", "Ya", "Ikon Windows, favicon"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Satu", "Ya", "Favicon dan ikon aplikasi di web"]
+      },
+      {
+        "label": "SVG",
+        "cells": [
+          "Sebarang saiz, boleh diskalakan",
+          "Ya",
+          "Ikon yang boleh diskalakan kepada sebarang saiz"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
+  "faq": [
+    {
+      "q": "Bolehkah saya menyunting ikon piksel demi piksel?",
+      "a": "Ya. Zum masuk sehingga 3200 %. Melebihi 200 %, aplikasi Imej melukis setiap piksel sebagai segi empat sama tajam supaya anda dapat melihat dengan tepat apa yang anda cat."
+    }
+  ]
+}

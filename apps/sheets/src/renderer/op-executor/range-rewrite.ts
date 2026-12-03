@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** Range-level convert-to-values, find/replace and sort ops (op-executor.ts). */
-import {
-  parseRange,
-  formatAddress,
-  columnIndex,
-} from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { parseRange, formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { computeSortedRowOrder } from '@gladoffice/xlsx-gateway/domain/sort-range'
+import { sortKeyOffsets, sortKeys } from '@gladoffice/xlsx-gateway/domain/sort-keys'
 import { replaceOccurrences } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { applyRangeInLoadedChunks } from '../univer-sync'
 import type { PlannedOp, OpRun } from './types'
@@ -228,10 +225,12 @@ export async function executeSortRange(
     { neighborColumns: false },
   )
   const dataRows = sortCells.slice(headerRows)
+  const [primary, ...thenBy] = sortKeyOffsets(sortKeys(op), bounds.startColumn)
   const order = computeSortedRowOrder(
     dataRows.map((row) => row.map((cell) => cell.v)),
-    columnIndex(op.byColumn) - bounds.startColumn,
-    op.order === 'asc',
+    primary!.offset,
+    primary!.ascending,
+    thenBy,
   )
   const movedRows = order
     .map((sourceIndex, target) => ({ sourceIndex, target }))

@@ -1,0 +1,55 @@
+{
+  "title": "SH-bestand: shellscripts lezen | GladOffice",
+  "description": "Een .sh-bestand is een shellscript met opdrachten voor Linux of macOS. Bewerk het in je browser zonder uitvoering en behoud Unix-regeleinden bij het opslaan.",
+  "h1": "SH",
+  "name": "Shellscript",
+  "lead": "Een `.sh`-bestand is een lijst opdrachten voor een Unix-shell zoals Bash of Zsh. Als je het uitvoert, worden die opdrachten op de computer uitgevoerd.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.sh`"
+    },
+    {
+      "label": "Draait op",
+      "value": "Linux, macOS en andere Unix-systemen; Windows via WSL of Git Bash"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Opdrachten als platte tekst"
+    },
+    {
+      "label": "Standaard",
+      "value": "POSIX-shell (IEEE Std 1003.1)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een shellscript?",
+      "paragraphs": [
+        "De eerste regel, de shebang, noemt het programma dat het script uitvoert, bijvoorbeeld `/bin/bash`. De volgende regels bevatten opdrachten, variabelen, voorwaarden en lussen; `#` begint een commentaar.",
+        "Installatie-instructies vragen vaak om een script uit te voeren, soms rechtstreeks vanaf een webadres. Een script kan met jouw machtigingen software installeren, instellingen wijzigen of bestanden verwijderen, dus lees het voordat je het uitvoert."
+      ]
+    },
+    {
+      "h2": "Wat Code en tekst met een shellscript doet",
+      "list": [
+        {
+          "text": "Opent het als platte tekst, zonder syntaxiskleuren, en voert het nooit uit."
+        },
+        {
+          "text": "Behoudt LF-regeleinden. Een script met Windows-CRLF-regeleinden faalt vaak met `bad interpreter` of `\\r: command not found`; via de regeleindekiezer in de statusbalk zet je het om naar LF."
+        },
+        {
+          "text": "Zoeken en vervangen met reguliere expressies en Ga naar regel helpen je controleren wat een lang script doet."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Opent en bewaart het als platte tekst zonder uitvoering en zet de regeleinden om."
+    }
+  ],
+  "related": ["formats/py", "formats/txt", "formats/ini"]
+}

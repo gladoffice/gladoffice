@@ -106,6 +106,10 @@ export class AudioController {
   /** plays a sound effect's preview, apart from the transport */
   #audition = new Player()
   #recording: Recording | undefined
+  /** aborted when the editor closes: a microphone request still pending then never records */
+  #closed = new AbortController()
+  /** Record was pressed and the microphone request has not settled */
+  #starting = false
   #clock: ReturnType<typeof setInterval> | undefined
   #frame = 0
   #mixed: { tracks: unknown; channels: Channels } | undefined
@@ -612,7 +616,9 @@ export class AudioController {
         crossfade ? b : Math.min(b, a + PREVIEW * this.rate),
       )
       // the same op on a copy of the part, outside the document and its history
-      const out = await (await effectRun()).effectOnPart({
+      const out = await (
+        await effectRun()
+      ).effectOnPart({
         part,
         rate: this.rate,
         op: crossfade ? this.#crossfadeOp(values[0]!, cursor - a) : effectOp(effect, values),
@@ -785,16 +791,23 @@ export class AudioController {
       if (channels) this.#recorded(channels)
       return
     }
+    // a second Record while the browser still asks for the microphone does nothing: one
+    // request, one recorder, which Stop or the editor's close then ends
+    if (this.#starting) return
+    this.#starting = true
     this.stop()
     this.message = ''
     try {
       const { startRecording } = await import('./recorder')
-      this.#recording = await startRecording((level) => (this.level = level))
+      this.#recording = await startRecording((level) => (this.level = level), this.#closed.signal)
+      this.#starting = false
       this.recording = true
       const started = performance.now()
       this.elapsed = 0
       this.#clock = setInterval(() => (this.elapsed = (performance.now() - started) / 1000), 100)
     } catch (error) {
+      this.#starting = false
+      if (this.#closed.signal.aborted) return
       // the user or the page's settings said no: say where to allow it
       const blocked = error instanceof DOMException && error.name === 'NotAllowedError'
       this.message = this.t(blocked ? 'microphoneBlocked' : 'noMicrophone')
@@ -802,6 +815,7 @@ export class AudioController {
   }
 
   dispose(): void {
+    this.#closed.abort()
     clearInterval(this.#clock)
     this.stop()
     void this.#recording?.stop()

@@ -1,0 +1,89 @@
+{
+  "title": "Lecteur EPUB gratuit, aussi MOBI et AZW3 | GladOffice",
+  "description": "Lisez EPUB, MOBI, AZW3, FB2 et CBZ avec signets et notes. Convertissez EPUB en AZW3 pour Kindle, PDF ou Word. Hors ligne, sans compte.",
+  "h1": "Lisez des livres EPUB, MOBI et Kindle dans votre navigateur",
+  "lead": "**Lecteur de livres numériques gratuit.** Une lecture paisible avec sommaire, signets, surlignages et notes. Réglez taille de police, interligne et couleur de page ; convertissez en AZW3 pour Kindle, PDF pour imprimer ou Word pour modifier.",
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
+  "glance": [
+    {
+      "label": "Bandes dessinées (CBZ)",
+      "text": "Enregistrement en EPUB, AZW3 ou PDF, pas en DOCX"
+    },
+    {
+      "label": "Formats non ouverts",
+      "text": "Livres protégés par DRM, KFX, CBR"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "book-open",
+      "title": "Tournez les pages à votre façon",
+      "text": "Pages séparées ou défilement continu. Tournez avec les boutons, les flèches, Page précédente et Page suivante, ou d’un glissement sur téléphone ou tablette."
+    },
+    {
+      "glyph": "map-pin",
+      "title": "Repérez votre position",
+      "text": "Un curseur de progression indique le chapitre et votre avancement ; faites-le glisser pour vous déplacer. Le livre se rouvre là où vous l’avez quitté."
+    },
+    {
+      "glyph": "list",
+      "title": "Sommaire",
+      "text": "La table des matières du livre dans un panneau latéral, avec le chapitre actuel indiqué."
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Signets, surlignages et notes",
+      "text": "Ajoutez un signet à une page. Sélectionnez du texte pour le surligner ou l’annoter. Chaque note apparaît dans le panneau latéral et vous ramène à son emplacement."
+    },
+    {
+      "glyph": "a-large-small",
+      "title": "Confort de lecture",
+      "text": "Taille de police, interligne et couleurs de page Clair, Sépia ou Nuit. Votre choix est mémorisé pour tous les livres."
+    },
+    {
+      "glyph": "images",
+      "title": "Bandes dessinées",
+      "text": "Les archives CBZ s’ouvrent avec une image par page."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Enregistrement et exportation",
+      "list": [
+        {
+          "text": "Le fichier **EPUB** utilise EPUB 3 et inclut aussi une table des matières EPUB 2 pour que les anciennes liseuses affichent les chapitres. Il contient la couverture et un fichier par chapitre."
+        },
+        {
+          "text": "**AZW3** est le format Kindle. Une liseuse Kindle peut lire un AZW3 copié par câble et l’affiche dans Livres, mais ne lit pas un EPUB copié de cette façon."
+        },
+        {
+          "text": "Le **PDF** met le livre en pages au format A5 pour l’impression. Le chinois, le japonais, le coréen, l’arabe, le thaï et les autres écritures restent du texte dans lequel vous pouvez effectuer une recherche."
+        },
+        {
+          "text": "En **DOCX**, chaque chapitre commence par un Titre 1 et conserve ses titres, paragraphes et images."
+        }
+      ]
+    },
+    {
+      "h2": "Avec les autres applications",
+      "paragraphs": [
+        "Un bouton transforme le livre en document Word et l’ouvre dans l’[application Document](apps/doc). Corrigez les fautes, réécrivez un chapitre ou ajoutez une couverture, puis exportez de nouveau en EPUB."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi mon livre acheté en boutique ne s’ouvre-t-il pas ?",
+      "a": "La plupart des livres achetés chez Kindle, Apple Books, Kobo ou Google Play sont protégés par DRM, qui les lie aux applications de la boutique. GladOffice n’ouvre ni ne supprime les DRM. Il signale la protection au lieu d’afficher une page défectueuse. Les livres sans DRM (nombreux éditeurs, Project Gutenberg, Standard Ebooks, vos fichiers) s’ouvrent normalement."
+    },
+    {
+      "q": "Où sont conservés mes signets et notes ?",
+      "a": "Dans le stockage de votre navigateur sur cet appareil, pour un maximum de 200 livres (les plus anciens sont supprimés d’abord). Ils ne suivent pas sur un autre appareil ou navigateur. Effacer les données du site les supprime ; le fichier du livre n’est jamais modifié."
+    },
+    {
+      "q": "Est-il sûr d’ouvrir des livres de sources inconnues ?",
+      "a": "Les chapitres s’affichent dans un environnement isolé où les scripts ne peuvent pas s’exécuter ; le lecteur ne charge jamais les images ou autres contenus Internet référencés par un livre. Les liens ne s’ouvrent qu’à votre clic, dans un nouvel onglet."
+    }
+  ],
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
+}

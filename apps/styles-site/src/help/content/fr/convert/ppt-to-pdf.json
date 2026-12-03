@@ -1,0 +1,62 @@
+{
+  "title": "Convertir PPT en PDF gratuitement, sans envoi | GladOffice",
+  "description": "Convertissez vos anciens PowerPoint 97-2003 PPT en PDF dans votre navigateur. Sans compte ni PowerPoint. Une page par diapositive, texte sélectionnable.",
+  "h1": "Convertir PPT en PDF",
+  "lead": "Créez un PDF depuis une ancienne présentation PowerPoint 97-2003. GladOffice lit le PPT avec son convertisseur intégré.",
+  "app": "slides",
+  "why": {
+    "h2": "Pourquoi convertir PPT en PDF",
+    "text": "PPT est le format binaire de PowerPoint 97 à 2003. De nombreuses applications récentes, téléphones et visionneuses en ligne ne l’ouvrent plus correctement, tandis que PDF s’ouvre partout et conserve l’apparence des diapositives."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le PPT",
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.ppt`. À la première utilisation, le convertisseur bureautique se télécharge (environ 35 Mo) ; la progression s’affiche avec un bouton Annuler."
+    },
+    {
+      "title": "Vérifiez les diapositives",
+      "text": "Si l’importation modifie l’apparence d’un élément, la bande au-dessus des diapositives le signale et **Détails** répertorie les changements."
+    },
+    {
+      "title": "Exportez en PDF",
+      "text": "Choisissez Fichier › Exporter le design, puis **PDF**, et appuyez sur **Exporter**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tout ce que le convertisseur lit dans le PPT. Il utilise l’import PowerPoint de LibreOffice compilé pour le navigateur."
+    },
+    {
+      "text": "Une page PDF par diapositive, aux dimensions de la présentation."
+    },
+    {
+      "text": "Le texte sélectionnable dans les polices intégrables au PDF, et les liens cliquables."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le convertisseur ne signale pas encore les éléments non conservés depuis le PPT : vérifiez les diapositives avant l’exportation."
+    },
+    {
+      "text": "Les polices absentes sont remplacées par des polices proches, nommées dans les détails d’importation."
+    },
+    {
+      "text": "Animations, transitions et notes du présentateur ne figurent pas dans le PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Si le convertisseur est indisponible",
+      "paragraphs": [
+        "Ouvrir un PPT exige le convertisseur bureautique. S’il ne peut pas fonctionner, l’application indique « L’ouverture des fichiers .ppt et .odp nécessite le convertisseur bureautique, indisponible ici. ». Une fois téléchargé, il reste en cache dans le navigateur et fonctionne aussi hors connexion."
+      ]
+    }
+  ],
+  "related": ["convert/pptx-to-pdf", "convert/ppt-to-pptx", "convert/odp-to-pdf", "formats/ppt"],
+  "faq": [
+    {
+      "q": "Puis-je réunir plusieurs PPT dans un PDF ?",
+      "a": "Oui. Dans l’[application PDF](apps/pdf), choisissez Accueil › Créer › Combiner et ajoutez les présentations ; PPT fait partie des formats acceptés."
+    }
+  ]
+}

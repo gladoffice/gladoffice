@@ -1,0 +1,86 @@
+{
+  "title": "Berkas ODT: cara membuka dan mengonversinya | GladOffice",
+  "description": "ODT adalah format teks OpenDocument LibreOffice. Buka dan edit .odt di browser, simpan kembali sebagai ODT, atau konversi ke DOCX atau PDF.",
+  "h1": "ODT",
+  "name": "Teks OpenDocument",
+  "lead": "ODT adalah format standar terbuka untuk dokumen teks. Format ini bawaan LibreOffice Writer dan digunakan banyak administrasi publik.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.odt`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.oasis.opendocument.text`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "OASIS, distandarkan oleh ISO"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Arsip ZIP berisi XML, dengan entri `mimetype` pertama tanpa kompresi"
+    },
+    {
+      "label": "Standar",
+      "value": "ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas ODT",
+      "paragraphs": [
+        "OpenDocument adalah keluarga format dokumen kantor terbuka: ODT untuk teks, [ODS](formats/ods) untuk spreadsheet, dan [ODP](formats/odp) untuk presentasi. Format diterbitkan oleh OASIS dan sebagai standar ISO, sehingga siapa pun dapat mengimplementasikannya tanpa lisensi.",
+        "LibreOffice dan Apache OpenOffice menyimpan dokumen teks sebagai ODT secara bawaan. Microsoft Word juga dapat membuka dan menyimpannya, meski sebagian pemformatan mungkin berubah antarprogram."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "`mimetype`, disimpan pertama tanpa kompresi, menyebut jenis berkas."
+        },
+        {
+          "text": "`content.xml` berisi teks, tabel, dan bingkai."
+        },
+        {
+          "text": "`styles.xml` berisi gaya dan tata letak halaman, dan `meta.xml` berisi judul, penulis, serta tanggal."
+        },
+        {
+          "text": "`META-INF/manifest.xml`, daftar berkas, serta folder `Pictures/`."
+        }
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membuka ODT",
+      "paragraphs": [
+        "Aplikasi Dokumen mengedit dokumen sebagai DOCX. ODT melewati konverter dokumen, LibreOffice untuk WebAssembly yang berjalan di browser: menjadi DOCX saat dibuka dan ODT kembali saat disimpan. Simpan mempertahankan format `.odt`.",
+        "Konverter berukuran sekitar 35 MB, diunduh dari situs GladOffice saat pertama membuka atau menyimpan berkas tersebut, lalu disimpan untuk penggunaan offline. Sebagian pemformatan mungkin berubah setelah konversi bolak-balik, dan konverter belum mencantumkan bagian yang tidak dipindahkan."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Membuka ODT melalui konverter dokumen, mengeditnya, menyimpan sebagai ODT, DOCX, DOC, atau RTF, serta mengekspor PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Standar", "Format bawaan di", "Dibuka di GladOffice"],
+    "rows": [
+      {
+        "label": "ODT",
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "Melalui konverter"]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "Langsung"]
+      },
+      {
+        "label": "RTF",
+        "cells": ["Spesifikasi Microsoft", "WordPad, TextEdit", "Melalui konverter"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
+}

@@ -134,6 +134,7 @@ const DIRECT = [
   'image.image.selectiveColor',
   'image.image.temperatureTint',
   'image.image.threshold',
+  'image.image.upscale',
   'image.layer.rasterize',
   'image.layers.add-picture',
   'image.layers.animation',

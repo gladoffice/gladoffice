@@ -1,0 +1,129 @@
+{
+  "title": "Convert HEIC to PNG free, in your browser, no upload | GladOffice",
+  "description": "Convert iPhone HEIC photos to lossless PNG on your own device. Free, no upload, no account. Orientation applied, location data left out. Steps and answers.",
+  "h1": "Convert HEIC to PNG",
+  "lead": "Turn iPhone HEIC photos into PNG files with no further quality loss.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert HEIC to PNG",
+    "text": "Many websites, Windows programs and older apps do not accept HEIC. PNG opens almost everywhere and is lossless, so the image loses nothing more when you save it, edit it and save it again. Choose PNG when you will keep working on the photo; choose JPG when you need a small file.",
+    "src": [
+      "general: HEIF/HEIC support in operating systems and apps; PNG is lossless, W3C PNG specification"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open your photo",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.heic` or `.heif` file. The tab's name ends in `.png` at once, because the Image app opens HEIC but does not write it.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
+        "packages/ui/src/strings-file-menu.ts open",
+        "apps/web/src/file-kind.ts picture openOnly",
+        "packages/image-editor/src/shell.svelte.ts mountEditor name",
+        "e2e/web/image-editor.spec.ts a HEIC opens where the browser decodes HEVC"
+      ]
+    },
+    {
+      "title": "Save it",
+      "text": "Choose File › Save. A HEIC opened in the Image app is saved as PNG. File › Save As… with **PNG Image (.png)** under **Save as type** does the same.",
+      "src": [
+        "docs/spec/image-editor.md › Package (a HEIC saves as PNG beside it)",
+        "packages/image-editor/src/shell.svelte.ts typeFor",
+        "apps/web/src/i18n/en.ts saveFormat_png"
+      ]
+    },
+    {
+      "title": "Choose where it goes",
+      "text": "Where your browser lets GladOffice write files, you pick the place and name. Otherwise the PNG is downloaded.",
+      "src": ["docs/spec/shell.md › Files, Saving"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every pixel of the photo as decoded, with no further loss: PNG is lossless.",
+      "src": [
+        "packages/image-editor/src/codec.ts encode (image/png)",
+        "general: PNG lossless compression, W3C PNG specification"
+      ]
+    },
+    {
+      "text": "The photo's rotation and mirroring, applied to the pixels, so the PNG stands the right way up.",
+      "src": ["packages/image-editor/src/formats/heic.ts decodeHeic (irot, imir)"]
+    },
+    {
+      "text": "The crop the camera stored in the file (the clean aperture).",
+      "src": ["packages/image-editor/src/formats/heic.ts readHeif (clap)"]
+    },
+    {
+      "text": "Photos made of tiles, as iPhones store them, are put back together in order.",
+      "src": [
+        "packages/image-editor/src/formats/heic.ts readHeif (grid)",
+        "packages/image-editor/tests/formats.test.ts the HEIF reader finds the HEVC picture, and the tiles of a grid in order"
+      ]
+    },
+    {
+      "text": "The pixel size, up to 4096 pixels on the longer side. A 12-megapixel iPhone photo (4032 × 3024) keeps its size.",
+      "src": [
+        "packages/image-editor/src/doc.ts MAX_SIDE",
+        "general: 12-megapixel iPhone photos are 4032 × 3024 pixels"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Photos larger than 4096 pixels on the longer side, such as 48-megapixel shots, are scaled down to 4096 when they open.",
+      "src": ["docs/spec/image-editor.md › Document", "packages/image-editor/src/codec.ts decode"]
+    },
+    {
+      "text": "Colours are kept at 8 bits per channel. The extra depth of a 10-bit or HDR photo is not kept.",
+      "src": [
+        "packages/image-editor/src/codec.ts decode (getImageData)",
+        "packages/image-editor/src/pixels.ts Pixels"
+      ]
+    },
+    {
+      "text": "Only the file's primary image opens. Other images stored in the same HEIC, such as a depth map, are left out.",
+      "src": ["packages/image-editor/src/formats/heic.ts readHeif (pitm)"]
+    },
+    {
+      "text": "The photo's metadata (date taken, camera, location) is not copied: the PNG is written from the pixels only.",
+      "src": ["packages/image-editor/src/codec.ts encode"]
+    },
+    {
+      "text": "The PNG is usually several times larger than the HEIC, because lossless files of photos are large.",
+      "src": ["general: lossless PNG versus HEVC-compressed HEIC file sizes"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Which browsers can open HEIC",
+      "paragraphs": [
+        "Safari opens HEIC on its own. Chrome and Edge on Windows and macOS decode it through the system's HEVC support, read by GladOffice's own HEIF reader. Firefox and most Linux browsers have no HEVC decoder. There the photo does not open and the app says: \"This browser cannot open HEIC images. Open the image in Safari, or in Chrome or Edge on Windows or macOS.\"",
+        "GladOffice ships no HEVC decoder of its own, so it cannot open HEIC where the browser cannot."
+      ],
+      "src": [
+        "docs/spec/image-editor.md › Formats (HEIC in)",
+        "packages/image-editor/src/locales/en.ts heicUnsupported",
+        "packages/image-editor/src/formats/heic.ts decodeHeic"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does a transparent PNG come out of an iPhone photo?",
+      "a": "No. A camera photo has no transparent areas, so the PNG is fully opaque. You can erase parts with the Image app's tools before saving.",
+      "src": [
+        "packages/image-editor/src/formats/heic.ts readHeif (hvc1 picture only)",
+        "docs/spec/image-editor.md › Tools"
+      ]
+    }
+  ],
+  "related": [
+    "convert/heic-to-jpg",
+    "convert/png-to-jpg",
+    "formats/heic",
+    "formats/png",
+    "apps/image"
+  ]
+}

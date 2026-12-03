@@ -189,6 +189,25 @@
       ],
       "extra": []
     },
+    "academic-paper": {
+      "tr": [
+        "bloque de título centrado",
+        "párrafo de resumen",
+        "secciones numeradas",
+        "texto justificado a dos columnas",
+        "serif clásica de libro",
+        "ecuaciones centradas numeradas",
+        "pies de figura",
+        "tablas de tres filetes",
+        "gráficas de líneas finas",
+        "citas entre corchetes",
+        "lista de referencias",
+        "actas de congresos",
+        "maquetación de prepublicaciones",
+        "composición matemática"
+      ],
+      "extra": []
+    },
     "acheik-weave": {
       "tr": [
         "tejido acheik birmano",
@@ -3092,6 +3111,25 @@
       ],
       "extra": []
     },
+    "cutaway-diorama": {
+      "tr": [
+        "bloque en sección transversal",
+        "capas del suelo",
+        "tuberías subterráneas",
+        "escena en miniatura encima",
+        "bloque de suelo recortado",
+        "vista de tres cuartos",
+        "base de pedestal",
+        "bloque flotante",
+        "render 3D suave",
+        "mundo diminuto",
+        "materiales mates",
+        "fondo liso",
+        "sobre y bajo el suelo",
+        "ilustración en sección"
+      ],
+      "extra": []
+    },
     "cutout-animation": {
       "tr": [
         "animación de recortes",
@@ -3652,6 +3690,25 @@
         "cuadrados de pan de oro",
         "rojo naranja amarillo azul y verde",
         "figuras de barro de cuerpo redondo"
+      ],
+      "extra": []
+    },
+    "e-ink": {
+      "tr": [
+        "pantalla blanco papel",
+        "pantalla en escala de grises",
+        "contraste bajo",
+        "dieciséis niveles de gris",
+        "imagen residual",
+        "destello al actualizar la página",
+        "sin retroiluminación",
+        "pantalla mate",
+        "lector electrónico",
+        "texto gris carbón",
+        "tramado ordenado",
+        "diseño sereno para lectura",
+        "sin color",
+        "cartel de papel electrónico"
       ],
       "extra": []
     },
@@ -6325,6 +6382,25 @@
       ],
       "extra": []
     },
+    "kinetic-type": {
+      "tr": [
+        "tipografía en movimiento",
+        "animación letra a letra",
+        "palabras al ritmo",
+        "video con letra",
+        "secuencia de títulos",
+        "letras estiradas",
+        "palabras que giran",
+        "sans serif gruesa enorme",
+        "tipografía apilada",
+        "contornos y rellenos repetidos",
+        "cambios de color",
+        "gráficos en movimiento",
+        "animación de texto",
+        "diseño solo tipográfico"
+      ],
+      "extra": []
+    },
     "kintsugi": {
       "tr": [
         "kintsugi",
@@ -6412,6 +6488,25 @@
         "paredes gastadas menta y crema",
         "cafetería de fachada abierta",
         "luz matinal de cafetería"
+      ],
+      "extra": []
+    },
+    "korean-minimal": {
+      "tr": [
+        "marfil y avena",
+        "gris beige cálido",
+        "letra pequeña espaciada",
+        "tipografía gótica hangul",
+        "fotos con luz diurna suave",
+        "taza de cerámica",
+        "pared de yeso",
+        "lino",
+        "identidad visual de cafeterías",
+        "marcas de cuidado de la piel",
+        "composición serena",
+        "azul grisáceo apagado",
+        "negros suavizados",
+        "márgenes amplios vacíos"
       ],
       "extra": []
     },
@@ -8437,6 +8532,25 @@
       ],
       "extra": []
     },
+    "magic-circle": {
+      "tr": [
+        "diagrama esotérico",
+        "círculos concéntricos",
+        "polígonos estrellados",
+        "triángulos inscritos",
+        "anillo de glifos inventados",
+        "compás y regla",
+        "lunas crecientes",
+        "líneas orbitales",
+        "constelaciones",
+        "líneas de oro antiguo",
+        "fondo violeta nocturno",
+        "carta astrológica",
+        "grimorio fantástico",
+        "sello simétrico"
+      ],
+      "extra": []
+    },
     "magic-realism": {
       "tr": [
         "realismo mágico",
@@ -8603,20 +8717,41 @@
       ],
       "extra": []
     },
-    "marker-sketch": {
+    "marble-gold": {
       "tr": [
-        "boceto urbano con marcadores",
-        "boceto con pluma estilográfica",
-        "aguadas de marcadores de alcohol",
-        "dibujo con marcador y tinta",
-        "boceto suelto de ciudad",
-        "color fuera de los contornos",
-        "bordes de boceto inacabados",
-        "huecos de papel blanco",
-        "paleta limitada de marcadores",
-        "dibujo callejero del natural"
+        "mármol blanco pulido",
+        "vetas grises",
+        "oro cepillado",
+        "filetes dorados finos",
+        "incrustaciones de oro",
+        "interior de lujo",
+        "vestíbulo de hotel",
+        "baño de mármol",
+        "expositor de joyas",
+        "frasco de perfume",
+        "serif de alto contraste",
+        "reflejos suaves",
+        "composición simétrica",
+        "luminoso y frío"
       ],
       "extra": []
+    },
+    "marker-sketch": {
+      "tr": [
+        "boceto urbano con rotulador",
+        "render de producto con rotulador",
+        "trazos de rotulador biselado",
+        "capas transparentes de rotulador",
+        "dibujo con rotulador y tinta",
+        "boceto urbano suelto",
+        "luces en reserva de papel blanco",
+        "escala de grises con rotulador",
+        "bordes de boceto inacabados",
+        "dibujo de calle al natural"
+      ],
+      "extra": [
+        "boceto con marcadores de alcohol"
+      ]
     },
     "maroon-woodcarving": {
       "tr": [
@@ -8812,6 +8947,24 @@
         "armadura con franjas de peligro",
         "símbolos de advertencia con plantilla",
         "silueta de robot en contrapicado"
+      ],
+      "extra": []
+    },
+    "mediterranean-terracotta": {
+      "tr": [
+        "macetas de terracota",
+        "tejas de arcilla",
+        "baldosas de terracota",
+        "enlucido de cal",
+        "arena y ocre",
+        "ramas de olivo",
+        "limones",
+        "romero",
+        "contraventanas azul marino",
+        "sol de la tarde",
+        "sombras definidas",
+        "patio del sur de Europa",
+        "villa rústica"
       ],
       "extra": []
     },
@@ -9178,6 +9331,25 @@
         "piedra y vidrio",
         "relaciones entre materiales",
         "escultura japonesa de los años 1960"
+      ],
+      "extra": []
+    },
+    "monochrome-ui": {
+      "tr": [
+        "negro blanco y gris",
+        "sin color de acento",
+        "filetes de 1px",
+        "retícula estricta",
+        "bloques invertidos",
+        "controles cuadrados",
+        "botones con contorno",
+        "fotos en blanco y negro",
+        "gráficos con rayado",
+        "tipografía neogrotesca",
+        "contraste alto",
+        "interfaz sin color",
+        "modo claro y oscuro",
+        "panel minimalista"
       ],
       "extra": []
     },
@@ -9723,19 +9895,20 @@
     },
     "new-wave": {
       "tr": [
-        "gráfica new wave",
+        "gráfica de la nueva ola",
         "Wolfgang Weingart",
-        "April Greiman",
+        "tipografía punk suiza",
         "Dan Friedman",
-        "tipografía experimental de los ochenta",
-        "maquetaciones de retícula rota",
-        "tiras de semitonos superpuestas",
-        "bloques de color inclinados",
-        "acentos neón sobre negro",
-        "texturas gráficas superpuestas"
+        "tipografía experimental de los años 1980",
+        "composiciones de retícula rota",
+        "tipografía escalonada",
+        "tramas cian magenta amarillo solapadas",
+        "franjas de semitono superpuestas",
+        "fondo de papel claro"
       ],
       "extra": [
-        "nueva ola tipográfica"
+        "sobreimpresión",
+        "registro desfasado"
       ]
     },
     "new-wave-85": {
@@ -14731,6 +14904,25 @@
       ],
       "extra": []
     },
+    "soft-utility-ui": {
+      "tr": [
+        "tarjetas blancas redondeadas",
+        "lienzo gris claro",
+        "números grandes en negrita",
+        "anillos de progreso",
+        "botones en forma de cápsula",
+        "iconos rellenos en círculos",
+        "barra de pestañas",
+        "pantallas de aplicación móvil",
+        "aplicación de uso diario",
+        "aplicación de ejercicio",
+        "aplicación bancaria",
+        "registro de hábitos",
+        "sans geométrica amable",
+        "áreas táctiles amplias"
+      ],
+      "extra": []
+    },
     "solarpunk": {
       "tr": [
         "solarpunk",
@@ -15568,6 +15760,25 @@
       ],
       "extra": []
     },
+    "terminal-session": {
+      "tr": [
+        "texto monoespaciado",
+        "indicador de la consola",
+        "cursor de bloque parpadeante",
+        "salida de comandos",
+        "paneles con caracteres de recuadro",
+        "verde y ámbar",
+        "ventana oscura",
+        "efecto de escritura",
+        "barra de progreso de bloques",
+        "línea de estado",
+        "documentación para desarrolladores",
+        "explicación paso a paso de código",
+        "texto de 80 columnas",
+        "colores de señalización"
+      ],
+      "extra": []
+    },
     "terrazzo": {
       "tr": [
         "terrazo",
@@ -15762,6 +15973,25 @@
         "viñetas de paisajes grabadas",
         "escenas de pastores y aldeas",
         "estampado textil a un color"
+      ],
+      "extra": []
+    },
+    "tokyo-night-street": {
+      "tr": [
+        "calle lluviosa de noche",
+        "reflejos en asfalto mojado",
+        "rótulos verticales retroiluminados",
+        "faroles de papel rojo",
+        "luz de máquinas expendedoras",
+        "cortinas de bar",
+        "cables aéreos",
+        "callejón estrecho",
+        "izakaya",
+        "sombras azul oscuro",
+        "luz cian y ámbar",
+        "bokeh",
+        "fotografía nocturna",
+        "ciudad japonesa de noche"
       ],
       "extra": []
     },
@@ -16249,6 +16479,25 @@
         "LucasArts",
         "Sierra On-Line",
         "Monkey Island 2"
+      ],
+      "extra": []
+    },
+    "vhs": {
+      "tr": [
+        "cinta de video",
+        "ruido de seguimiento",
+        "colores corridos",
+        "desfase cromático",
+        "líneas de barrido",
+        "negros levantados",
+        "colores cálidos deslavados",
+        "encuadre 4:3",
+        "grabación cámara en mano",
+        "indicador en pantalla",
+        "símbolo de reproducción",
+        "video casero de los 90",
+        "temblor de cinta",
+        "video analógico"
       ],
       "extra": []
     },

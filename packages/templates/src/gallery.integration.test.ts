@@ -114,12 +114,22 @@ describe('TemplateGallery on the real catalog', () => {
     await renderGallery()
     await fireEvent.click(screen.getByRole('button', { name: 'Made with' }))
     const panel = await screen.findByRole('dialog', { name: 'Made with' })
+    // each model once, its efforts summed (docs/spec/author-names.md)
     await fireEvent.click(
-      panel.querySelector<HTMLInputElement>('[data-model="Opus 4.8 xhigh"] input')!,
+      panel.querySelector<HTMLInputElement>('[data-model="Claude Opus 4.8"] input')!,
     )
-    const opus = TEMPLATE_INDEX.filter((t) => t.author === 'Opus 4.8 xhigh').length
-    expectResults(opus)
-    expect(cards().every((c) => c.getAttribute('data-author') === 'Opus 4.8 xhigh')).toBe(true)
+    const byModel = TEMPLATE_INDEX.filter((t) => t.author?.startsWith('Claude Opus 4.8 ')).length
+    expectResults(byModel)
+    // Split by effort: the chosen model becomes its efforts; keep one of them
+    await fireEvent.click(within(panel).getByRole('button', { name: 'Split by effort' }))
+    await fireEvent.click(
+      panel.querySelector<HTMLInputElement>('[data-model="Claude Opus 4.8 max"] input')!,
+    )
+    const xhigh = TEMPLATE_INDEX.filter((t) => t.author === 'Claude Opus 4.8 xhigh').length
+    expectResults(xhigh)
+    expect(cards().every((c) => c.getAttribute('data-author') === 'Claude Opus 4.8 xhigh')).toBe(
+      true,
+    )
   })
 
   it('shows designs in the user’s language first', async () => {

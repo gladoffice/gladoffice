@@ -64,13 +64,13 @@
       "min": 7
     },
     {
-      "id": "ribbon-ai",
+      "id": "dock-chips",
       "files": [
-        "apps/sheets/src/chrome/ribbon/home-insert.ts"
+        "apps/web/src/components/AgentDock.svelte"
       ],
-      "pattern": "run: '([\\w.]+)'",
-      "prefix": "ai-button.",
-      "min": 3
+      "pattern": "'(sheets\\.[a-z]+)'",
+      "prefix": "chip.",
+      "min": 2
     },
     {
       "id": "file-menu",
@@ -415,42 +415,29 @@
       "status": "covered"
     },
     {
-      "id": "ai-button.sheets.analyze",
-      "label": "aiAnalyzeBtn",
-      "surface": "ribbon",
-      "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
+      "id": "chip.sheets.analyze",
+      "label": "AI Analyze (dock chip)",
+      "surface": "ai-preset",
+      "defined": "apps/web/src/components/AgentDock.svelte",
       "tests": [
-        "e2e/web/agent-dock.spec.ts › a Sheets ribbon AI Check opens the dock and sends its trusted prompt",
+        "apps/web/tests/components/agent-dock.test.ts › the %s dock chips are the whole-document actions and send the prompts the ribbon sent",
         "packages/ai-web/tests/agent-panel-sheets-presets.test.ts › Sheets presets keep the old prompts in every language",
-        "apps/sheets/tests/ribbon-home-ai.test.ts › the Home AI group holds the assistant, AI Check and AI Analyze",
-        "apps/sheets/tests/ribbon-home-ai.test.ts › Home › AI Analyze sends the sheets.analyze preset",
         "apps/sheets/tests/ribbon-home-ai.test.ts › the AI Analyze preset launch asks the dock to send sheets.analyze with the selection"
       ],
-      "status": "covered"
+      "status": "covered",
+      "note": "A suggested-prompt chip of the AI panel on a Sheets tab (owner decision 2026-11-30, was a Home ribbon button)."
     },
     {
-      "id": "ai-button.sheets.check",
-      "label": "aiCheckBtn",
-      "surface": "ribbon",
-      "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
+      "id": "chip.sheets.check",
+      "label": "AI Check (dock chip)",
+      "surface": "ai-preset",
+      "defined": "apps/web/src/components/AgentDock.svelte",
       "tests": [
-        "e2e/web/agent-dock.spec.ts › a Sheets ribbon AI Check opens the dock and sends its trusted prompt",
-        "apps/sheets/tests/shared-agent-binding.test.ts › Sheets AI ribbon actions and the selection Ask launch into the dock"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "ai-button.toggle",
-      "label": "aiOpenAssistant",
-      "surface": "ribbon",
-      "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "tests": [
-        "apps/sheets/tests/shared-agent-binding.test.ts › launches a captured selection through the supplied host without a provider or save action",
-        "apps/sheets/tests/ribbon-home-ai.test.ts › the Home AI group holds the assistant, AI Check and AI Analyze",
-        "apps/sheets/tests/ribbon-home-ai.test.ts › Home › AI assistant (toggle) launches the dock with the selection and no preset"
+        "apps/web/tests/components/agent-dock.test.ts › the %s dock chips are the whole-document actions and send the prompts the ribbon sent",
+        "e2e/web/agent-dock.spec.ts › the Sheets dock chip AI Check sends its trusted prompt"
       ],
       "status": "covered",
-      "note": "Covered for open, the specified behaviour (coordinator, 2026-11-17: the Home AI button opens the dock, as in Docs). Tested at the command layer: run 'toggle' → createChromeActions.toggleAi → launchAi(); launchAi → binding.launch is the binding test."
+      "note": "A suggested-prompt chip of the AI panel on a Sheets tab (owner decision 2026-11-30, was a Home ribbon button)."
     },
     {
       "id": "context.appDeleteChart",
@@ -916,6 +903,24 @@
       "tests": [
         "apps/sheets/tests/editor-ops-objects.test.ts › $op changes table bounds columns and cells in the live sheet and save",
         "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-op.autofit_col_width",
+      "surface": "ai-op",
+      "defined": "apps/sheets/src/renderer/op-executor/autofit.ts",
+      "tests": [
+        "apps/sheets/tests/shared-agent-ops.test.ts › autofitColWidth sends the ribbon's column autofit over whole columns of the op's sheet"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-op.autofit_row_height",
+      "surface": "ai-op",
+      "defined": "apps/sheets/src/renderer/op-executor/autofit.ts",
+      "tests": [
+        "apps/sheets/tests/shared-agent-ops.test.ts › autofitRowHeight turns whole rows back to automatic height and undoes with the run"
       ],
       "status": "covered"
     },
@@ -1393,7 +1398,8 @@
       "tests": [
         "apps/sheets/tests/lazy-plan.test.ts › expands sort_range against live cells into CAS-protected changes",
         "apps/sheets/tests/lazy-plan.test.ts › keeps a large sort_range range-level instead of expanding per cell",
-        "apps/sheets/tests/editor-ops-data.test.ts › sort_range orders rows with a header in a"
+        "apps/sheets/tests/editor-ops-data.test.ts › sort_range orders rows with a header in a",
+        "apps/sheets/tests/editor-ops-data.test.ts › a large sortRange orders rows by every key, as the per-cell path does"
       ],
       "status": "covered"
     },
@@ -1972,6 +1978,26 @@
       "status": "covered"
     },
     {
+      "id": "op.autofit_col_width",
+      "surface": "ai-op",
+      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "tests": [
+        "packages/cli/tests/xlsx-dsl.test.ts › refuses the autofit ops headless: only the editor measures text"
+      ],
+      "status": "exempt",
+      "note": "Refused headless by design (REFUSED_DSL_OPS in packages/cli/src/formats/xlsx-gateway-payloads.ts): only the editor lays out text to measure it; the effect lives in editor-op.autofit_col_width."
+    },
+    {
+      "id": "op.autofit_row_height",
+      "surface": "ai-op",
+      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "tests": [
+        "packages/cli/tests/xlsx-dsl.test.ts › refuses the autofit ops headless: only the editor measures text"
+      ],
+      "status": "exempt",
+      "note": "Refused headless by design (REFUSED_DSL_OPS in packages/cli/src/formats/xlsx-gateway-payloads.ts): only the editor lays out text to measure it; the effect lives in editor-op.autofit_row_height."
+    },
+    {
       "id": "op.calculate",
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
@@ -2515,7 +2541,10 @@
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
         "packages/cli/tests/xlsx.test.ts › sortRange moves row-local formulas with their rows and refuses cross-row ones",
-        "apps/sheets/tests/workbook-transactions.test.ts › sorts a range into per-cell changes with CAS protection"
+        "apps/sheets/tests/workbook-transactions.test.ts › sorts a range into per-cell changes with CAS protection",
+        "packages/xlsx-gateway/tests/sort-range.test.ts › sortRange sorts ties on byColumn by the thenBy keys in order",
+        "packages/xlsx-gateway/tests/sort-range.test.ts › sortRange refuses a thenBy key outside the range or used twice",
+        "packages/cli/tests/xlsx.test.ts › sortRange with thenBy moves row-local formulas with their rows headless"
       ],
       "status": "covered"
     },

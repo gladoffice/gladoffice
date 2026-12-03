@@ -1,0 +1,87 @@
+{
+  "title": "Soubor OPUS: co to je, otevření a převod | GladOffice",
+  "description": "Opus je otevřený zvukový kodek pro řeč a hudbu, používaný hlasovými aplikacemi a webem. Zjistěte, co obsahuje .opus, a převeďte ho zdarma na MP3 či WAV.",
+  "h1": "OPUS",
+  "name": "Audio Opus v kontejneru Ogg",
+  "lead": "Opus je otevřený kodek bez licenčních poplatků, který zní dobře při nízkých datových tocích. Soubor `.opus` je soubor Ogg se zvukem Opus, běžným v hlasových zprávách a podcastech.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.opus`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`audio/ogg`, také `audio/opus`"
+    },
+    {
+      "label": "Autor",
+      "value": "IETF, z CELT od Xiph.Org a SILK od Skype"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 6716 (kodek), RFC 7845 (Opus v Ogg)"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Ztrátově komprimovaný zvuk, vždy dekódovaný při 48 kHz"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor Opus",
+      "paragraphs": [
+        "Opus spojuje kodér řeči a kodér hudby a přepíná mezi nimi. Používá se pro internetové hovory, hlasové zprávy a webový zvuk a funguje dobře od velmi nízkých datových toků pro řeč až po hudbu nerozeznatelnou od originálu.",
+        "V souboru je Opus uložen v kontejneru Ogg. Soubor může mít název `.opus` či `.ogg`; zvuk je stejný."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "Paket `OpusHead` s počtem kanálů, původní vzorkovací frekvencí a hodnotou pre-skip: počátečními vzorky, které přehrávač zahodí."
+        },
+        {
+          "text": "Paket `OpusTags` s názvem kodéru a tagy jako `TITLE` a `ARTIST`."
+        },
+        {
+          "text": "Pakety Opus o délce 2,5 až 60 ms ve stránkách Ogg s pozicemi při 48 kHz."
+        }
+      ]
+    },
+    {
+      "h2": "Co dělá GladOffice s Opus",
+      "paragraphs": [
+        "Aplikace Zvuk otevírá soubory `.opus`, pokud je prohlížeč dokáže dekódovat. Má-li prohlížeč kodér Opus, Uložit zapíše upravený soubor zpět pod názvem s příponou `.opus` jako Ogg Opus: stereo, 48 kHz, rámce po 20 ms a datový tok 160 kbit/s, pokud v Uložit jako nezvolíte jiný. Počet počátečních vzorků k přeskočení přebírá z kodéru. Bez kodéru vytvoří stejnojmenný WAV.",
+        "Soubor › Uložit jako… uvádí formát jako **Zvuk Ogg Opus (.ogg)**. Nový soubor dostane příponu `.ogg`, kterou rozpoznává více přehrávačů."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Otevírá soubory Opus v rozsahu dekódování prohlížeče a ukládá Ogg Opus, pokud ho prohlížeč kóduje, nebo MP3, WAV, FLAC či M4A."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Kodek", "Typické použití"],
+    "rows": [
+      {
+        "label": "OPUS",
+        "cells": ["Opus v Ogg", "Hlasové zprávy, podcasty, webový zvuk"]
+      },
+      {
+        "label": "OGG",
+        "cells": ["Vorbis nebo Opus v Ogg", "Hry, svobodný software, starší otevřené audio"]
+      },
+      {
+        "label": "M4A",
+        "cells": ["AAC v MP4", "Hudba na zařízeních Apple a telefonech"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "Hudba a řeč, které se musí přehrát všude"]
+      }
+    ]
+  },
+  "related": ["formats/ogg", "formats/mp3", "formats/aac"]
+}

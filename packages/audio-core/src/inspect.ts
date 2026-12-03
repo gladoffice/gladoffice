@@ -4,10 +4,13 @@
  * `audio_read` (tracks, clips, selection, loudness and peak, the quiet stretches, the
  * sections; never the samples) and `checkAudio` for `audio_check`. Shared by the editor's agent and the CLI.
  */
+import { dbOf, round } from './db'
 import { loudness, peakOf, quietStretches } from './effects'
 import { mix } from './mix'
 import type { AudioDoc, Channels } from './model'
 import type { AudioSelection } from './ops'
+
+export { dbOf }
 
 /** the stretches `removeSilence` finds with its defaults */
 export const QUIET_DB = -50
@@ -29,11 +32,6 @@ const SMOOTH = 2
 /** a level boundary snaps within, and compares, this many windows each side */
 const SNAP = 4
 
-const round = (x: number, digits = 3) => {
-  const k = 10 ** digits
-  return Math.round(x * k) / k
-}
-const dbOf = (x: number) => (x > 0 ? round(20 * Math.log10(x), 1) : null)
 const lufsOf = (channels: Channels, rate: number) => {
   const value = loudness(channels, rate)
   return Number.isFinite(value) ? round(value, 1) : null
@@ -317,9 +315,11 @@ export interface AudioCheckOptions {
  * The mix as it saves: clipped samples, loudness against the target, leading and trailing
  * silence; per track, a DC offset.
  */
+export const DEFAULT_LOUDNESS_TARGET = -16
+
 export function checkAudio(doc: AudioDoc, options: AudioCheckOptions = {}): AudioIssue[] {
   const rate = doc.sampleRate
-  const target = options.target ?? -16
+  const target = options.target ?? DEFAULT_LOUDNESS_TARGET
   const issues: AudioIssue[] = []
   const out = mix(doc)
   const length = out[0]?.length ?? 0

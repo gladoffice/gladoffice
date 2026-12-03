@@ -90,7 +90,18 @@ results`.
     empty) (`a preset saves its own address even when the endpoint field is empty`).
   - Provider names show as brands ("OpenAI", "Google Gemini"), never derived from ids.
     Changing the provider keeps the key the user typed and clears only the model
-    (`changing the provider keeps the key`).
+    (`changing the provider keeps the key`). A saved key is different (owner decision,
+    2026-12-03): it is bound to the origin it was saved for. Once the provider or the address
+    points to another origin, the key field is cleared and the key must be typed again before
+    Test connection or Save; another path on the same origin keeps it (`a saved key is cleared
+once the address points to another origin`). Test connection and Save never send it to
+    another origin, whatever the dialog did since (a Copy prompt saved in between, a pasted
+    key whose spaces Save trimmed): only a key typed since counts as typed (`a saved key is
+bound to its origin whatever path the dialog took`). A typed key is bound the moment Save
+    is pressed, before the configuration is installed or storage answers, and gets its old
+    binding back if the save fails and no later save or test has started since (`a typed key
+is bound to its origin the moment Save is pressed, before storage answers`, `an older save
+that fails never unbinds the key a later save bound`).
   - A custom base URL loses a pasted `/chat/completions` (and trailing slashes)
     (`a pasted chat/completions suffix is stripped`).
   - **Thinking** (custom endpoints on `api.deepseek.com` only; `thinking` in the
@@ -120,11 +131,13 @@ results`.
     default applies (`DeepSeek thinking follows the editor unless the configuration says
 always`, `the dock tells the transport its editor's domain`).
 
-  - **Test connection** (a button in the settings dialog; the dialog's only request, sent
+  - **Test connection** (a button in the settings; their only request, sent
     only on that click): one cheap request with the form's values, not saved: `GET
 /models/<model>` for Anthropic, OpenAI and Gemini, `GET <base>/models` for custom
     endpoints (a custom endpoint without `/models` gets one completion of at most 16
-    tokens instead). It answers in plain words: connected and the model is available
+    tokens instead; so does every provider in the desktop and mobile apps, whose transport
+    sends only POST: `Test connection sends only a POST through the desktop app's fetch`).
+    It answers in plain words: connected and the model is available
     (and whether it reads pictures, when the provider says), connected but the model is
     not listed, or one of the provider problems below (`Test connection reports key,
 address and model problems in plain words`). Provider response text is never shown.
@@ -158,7 +171,12 @@ them`).
     configuration without the key (`KEY_HELD_BY_SHELL` in its place) and sends its provider
     requests through the shell: `window.__gladofficeAiShell` (frozen, neither replaceable
     nor removable) checks that the request goes to the configured provider's origin and
-    puts the key into its headers; the frame gets the response. Limits, stated plainly:
+    puts the key into its headers; the frame gets the response. A frame that saves the
+    configuration back with `KEY_HELD_BY_SHELL` keeps the shell's key only while the
+    provider's origin stays the same; another provider or endpoint needs the key typed
+    again (`a frame cannot move the shell's key to another provider or endpoint`); the
+    shell checks and saves one plain copy of what the frame sent, read once. On the
+    desktop an editor frame's platform has no keychain. Limits, stated plainly:
     any script running on the app's origin can still use the configured provider through
     the shell, read IndexedDB itself, or read the settings dialog while it is open; this is
     one layer, and the real guard is that no outside markup runs on the origin
@@ -173,10 +191,69 @@ shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
     highlight class `ai-changed`, and the gate (`apps/web/src/ai-gate.css`) leaves it
     visible (`a Docs block an outside client wrote shows at once with no AI provider
 set`).
-  - The settings dialog (`panel.ts`) holds only the provider, model, key, Thinking,
+  - The settings (`panel.ts`) hold only the provider, model, key, Thinking,
     Remember, Forget and Test connection, and, once a provider is configured, the
-    Instructions (below). It has no chat and sends a request only when Test connection is
+    Instructions (below). They have no chat and send a request only when Test connection is
     clicked; conversations run in the agent panel.
+  - **Where they show** (owner decision, 2026-11-30; shell.md, Header and Agent dock): there
+    is no settings modal. The shell's one AI button opens the agent dock; until a provider is
+    configured, and on Home, the dock is these settings, expanded. Once one is configured
+    they sit at the top of the dock over the assistant, collapsed to their summary: "AI
+    provider and local key settings" and one status line, provider · model · whether the
+    key is remembered ("key remembered") or kept for this session only ("key for this session
+    only"); a local agent shows its agent and Copy prompt only its name. Clicking the summary
+    expands the whole form in the dock (`mountAiPanel` option `open`; its handle's `setOpen`,
+    `open` and `focus`). Acceptance (`packages/ai-web/tests/panel-summary.test.ts`): `the
+collapsed AI settings say provider, model and whether the key is remembered`, `a remembered
+key says so`.
+  - **The AI mark** (owner decision, 2026-11-30). Every control that sends content to the
+    user's AI provider shows one small star after its label: the AI button's star (lucide
+    Astroid) filled, in `--color-brand-secondary`, with the tooltip "Uses your AI provider"
+    (`@gladoffice/ui`: `svelte/AiMark.svelte`; `ai-mark` for React; its look is inline, so it
+    adds no CSS to any editor's first open). It
+    is `aria-hidden` and leaves the control's name alone; its class, `gladoffice-ai-mark`, is
+    no `ai-*` class, so the AI gate hides it only with its control. It is on Ask AI on a
+    selection (Docs, Sheets, PDF), the right-click Synonyms and Translate (replacing Docs'
+    "Uses AI" badge), Review › Editor (F7), Translate, AI Resolve Comments and AI Revision
+    Summary, Sheets' Review › Translate, the PDF Ask AI and its presets, Slides' AI review,
+    Annotate for AI, Generate semantic code and Music's AI button. On-device features never
+    show it: background removal, select subject, OCR, local speech, trace, the image
+    editor's Smart fill (MI-GAN; the checkbox called "AI" until this decision,
+    image-editor.md) and its Smart Upscale & Enhance (Real-ESRGAN, on the device; image-editor.md).
+    The mark and its controls load when first shown. Opening an editor or
+    its Review tab without a provider does not fetch the mark, and the idle preload does not
+    fetch it either. The mark is decorative: its width (14 px) is held while it loads, so the
+    control does not grow when it arrives, and a failed load leaves the control without the
+    mark, never hidden or blocked, with no toast, and never reloads the page: every control,
+    Svelte or React, loads it through one loader with one cache (`@gladoffice/ui/ai-mark-load`,
+    `loadAiMark`), whose failed load is marked as optional, and the shell's handler for failed
+    chunks (architecture.md, A release removes the previous release's lazy chunks) skips it.
+    The mark loads once per page: a failed load is remembered and tried again on the next page
+    load (browsers keep a failed module for the page anyway). Sheets' Ask AI measures its place
+    again when the held width goes. Its tooltip loads from the selected language's dictionary
+    (English until it arrives); a dictionary is fetched once per page too, and one that cannot
+    load leaves English until the next page load, again without a reload; the Docs right-click items keep their
+    `data-tip` attribute meanwhile and fill it when the mark arrives.
+    The production build checks `the AI mark and its tooltip dictionaries stay out of every
+editor's first open` and `the AI mark stays out of the idle preload's likely and on-use lists`
+    (`tools/tests/check-web-build-lazy.test.mjs`). Acceptance for a failed load: `PDF Ask AI and
+its presets appear without the AI mark when the mark cannot load`
+    (`apps/pdf/tests/app/pdf-ai-mark-failure.test.ts`), `Slides Check spelling and Translate
+appear without the AI mark when the mark cannot load` (`packages/artboard/src/ai-mark-failure.test.ts`)
+    and `Sheets Ask AI on a selection appears without the AI mark when the mark cannot load`
+    (`apps/sheets/tests/ai-mark-failure.test.ts`; a failed load never takes the Sheets editor down),
+    `Sheets Ask AI is placed for its width without the mark once the mark has failed` (the same
+    file), `the AI mark keeps its English tooltip when the French dictionary cannot load` and
+    `the one AI mark loader gives the Svelte mark and its React parts from one load`
+    (`packages/ui/tests/ai-mark-tooltip.test.ts`), `a failed optional load is remembered for the
+page and marked as optional` (`packages/ui/tests/optional-load.test.ts`) and `a failed load of
+an optional chunk never reloads, a required chunk still does` (`apps/web/tests/stale-build.test.ts`).
+    Browser acceptance (`e2e/web/ai-visibility.spec.ts`): `docs: no AI is visible until a
+provider is configured`, `sheets: no AI is visible until a provider is configured`,
+    `slides: no AI is visible until a provider is configured`.
+    Acceptance (`apps/web/tests/ai-mark.test.ts`): `every control that sends content to the AI
+provider shows the one AI mark`, `no on-device feature shows the AI mark`, `the AI mark is the
+AI button's star, filled, with the tooltip Uses your AI provider`.
   - Its status messages are in the panel's language: a known configuration problem
     names the problem, any other failure says the settings could not be saved, never
     with host exception text. Test: `an unexpected settings failure is shown in the
@@ -1438,7 +1515,9 @@ by its margin`).
     auto layout the flow order stays and an in-flow element moves past its out-of-flow
     siblings (agent-editors.md, Arrange; run D of the same check lost its fixing turn to
     nine refusals "inside a group").
-  - `design search <query> [--category c] [--kind k] [--limit n]`,
+  - `design search <query> [--category c] [--kind k] [--lang code] [--limit n]` (`--lang`: the
+    query's language, whose template names come first; default English: editors/design.md,
+    Names first),
     `design apply-template <file> --template <id|file.json> [--sample-content]` and
     `design write <file> --content <file|-> [--template <id|file.json>]`: the template
     tools above (Content first and template tools); MCP `design_templates`,
@@ -1457,8 +1536,11 @@ file does not validate`). Text that found no slot (`detail.unplaced`) makes the
     result `partial` too, and the summary says how many texts (`design write and
 apply-template report partial when content found no slot`).
   - **Library pictures** (owner request, 2026-11-09): `design pictures <query>
-[--orientation landscape|portrait|square] [--aspect r] [--limit n] [--previews]` and
-    MCP `design_pictures {query, orientation?, aspect?, limit?, previews?}` search the
+[--orientation landscape|portrait|square] [--type t] [--aspect r] [--limit n] [--previews]` and
+    MCP `design_pictures {query, orientation?, type?, aspect?, limit?, previews?}` (`type`:
+    `photo`, `3d`, `illustration`, `painted`, `drawn`, `print`, `vector`, `collage` or
+    `texture`, IMAGES.md §12, Type filter, keeps only pictures of that type; a bare `--type` is
+    refused; 2026-12-01) search the
     GladOffice image library the in-app agent's `picture_search` searches
     ([agent-editors.md](agent-editors.md), Library pictures), with the same ranking
     (`searchPictures` and its matcher `matchPicture`, `packages/templates/src/picture-search.ts`:
@@ -1792,8 +1874,8 @@ file by its bytes when its extension says another kind`). The package limits are
     the op does. Measured 2026-11-24: in the 32 repository fixtures it names 12 lines, all
     set as headings by hand (section labels, enlarged titles, an official document's
     masthead and title); in the first 400 files of the external Word corpus
-    (`tmp/office-corpus/`) 14 lines in 8 files, one of them a bold sentence without a full
-    stop.
+    (`../fixtures-local/office-corpus/`) 14 lines in 8 files, one of them a bold sentence without
+    a full stop.
 - **The header row** of a sheet, for the two checks below: its first row with two filled
   cells (title rows above it are skipped), or its first filled row when no row has two.
 - **`sheet check` `mixed_types`** (warning). A numeric column with stray text: under a

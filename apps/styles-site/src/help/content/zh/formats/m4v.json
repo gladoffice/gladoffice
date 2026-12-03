@@ -1,0 +1,75 @@
+{
+  "title": "M4V文件：格式介绍、播放与转换方法 | GladOffice",
+  "description": "M4V是Apple的MP4变体，用于iTunes视频和Apple应用导出。在浏览器中播放，并另存为MP4、WebM或GIF。无法播放DRM文件。",
+  "h1": "M4V",
+  "name": "Apple MPEG-4视频",
+  "lead": "M4V是Apple版本的MP4格式，iTunes Store视频和Apple应用导出常使用它。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.m4v`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`video/x-m4v`"
+    },
+    {
+      "label": "开发者",
+      "value": "Apple"
+    },
+    {
+      "label": "文件类型",
+      "value": "MP4容器，有时带Apple FairPlay复制保护"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是M4V文件",
+      "paragraphs": [
+        "M4V与MP4结构相同，通常包含H.264或H.265视频及AAC音频。Apple在iTunes Store销售的视频和部分导出中使用此扩展名，有时包含章节。",
+        "从iTunes Store购买的电影和剧集使用Apple FairPlay DRM保护，只能在获得授权的设备上用Apple应用播放。"
+      ]
+    },
+    {
+      "h2": "在GladOffice中使用M4V",
+      "paragraphs": [
+        "[视频应用](apps/video)将M4V作为MP4交给浏览器，因此只要浏览器支持内部编解码器就可播放。受保护的M4V无法播放，应用会提示“此浏览器无法播放这个视频”。",
+        "如果从开头另存为MP4，H.264视频和AAC音频会原样复制；H.265视频则会重新编码为H.264。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "播放未受保护的M4V，剪取片段，并另存为MP4、WebM或动态GIF。"
+    },
+    {
+      "app": "audio",
+      "text": "通过文件 › 打开方式 › 音频打开声音，前提是浏览器能够解码。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "结构", "复制保护", "播放平台"],
+    "rows": [
+      {
+        "label": "M4V",
+        "cells": ["MP4", "有时有（FairPlay）", "Apple应用，未受保护时也可用其他播放器"]
+      },
+      {
+        "label": "MP4",
+        "cells": ["MP4", "文件中很少使用", "几乎所有设备、浏览器和应用"]
+      },
+      {
+        "label": "MOV",
+        "cells": ["QuickTime", "没有", "Apple设备及许多播放器和浏览器"]
+      }
+    ]
+  },
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
+  "faq": [
+    {
+      "q": "可以将M4V重命名为MP4吗？",
+      "a": "通常可以，因为两者结构相同。在视频应用中另存为MP4会写出新的MP4文件。这两种方法都不会解除复制保护。"
+    }
+  ]
+}

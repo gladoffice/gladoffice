@@ -1,0 +1,105 @@
+{
+  "title": "Soubor PPTX: co to je, otevření a převod | GladOffice",
+  "description": "PPTX je prezentační formát PowerPoint. Zjistěte, co obsahuje, otevřete a upravte ho zdarma v prohlížeči a převeďte na PDF, video, obrázky nebo HTML.",
+  "h1": "PPTX",
+  "name": "Prezentace PowerPoint Open XML",
+  "lead": "PPTX je formát prezentací PowerPoint od roku 2007. Většina prezentací, které dostanete, jsou soubory PPTX.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.pptx`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.presentation`"
+    },
+    {
+      "label": "Autor",
+      "value": "Microsoft, standardizovaný Ecma a ISO/IEC"
+    },
+    {
+      "label": "První vydání",
+      "value": "2007, s PowerPoint 2007"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Balíček ZIP s částmi XML a mediálními soubory"
+    },
+    {
+      "label": "Standard",
+      "value": "ECMA-376, ISO/IEC 29500"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor PPTX",
+      "paragraphs": [
+        "Soubor PPTX je prezentace ve formátu Office Open XML. S PowerPoint 2007 nahradil binární formát [PPT](formats/ppt). Otevírají ho PowerPoint, Keynote, LibreOffice Impress a většina online prezentačních nástrojů, takže je obvyklým formátem pro sdílení prezentace, kterou budou ostatní upravovat."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, který určuje typ každé části. Jen tento soubor se liší mezi prezentací, předváděním a šablonou."
+        },
+        {
+          "text": "`ppt/presentation.xml` s rozměry a pořadím snímků."
+        },
+        {
+          "text": "`ppt/slides/slide1.xml` a další, jedna část XML pro každý snímek."
+        },
+        {
+          "text": "Předlohy snímků, rozložení snímků a motiv s barvami a písmy prezentace."
+        },
+        {
+          "text": "`ppt/media/` s obrázky, videi a zvuky a poznámky řečníka jako vlastní části."
+        }
+      ]
+    },
+    {
+      "h2": "Jak GladOffice pracuje s PPTX",
+      "paragraphs": [
+        "Aplikace [Prezentace](apps/slides) otevře PPTX k úpravám a ukládá změny zpět do stejného balíčku. Každý nezměněný snímek a objekt zachová přesné XML, takže předlohy, rozložení, grafy, SmartArt, média a vložené objekty zůstanou. Objekty, které editor zatím neumí upravovat, se zobrazí jako uložený obrázek a zachovají se beze změny.",
+        "Nová prezentace má 1920 × 1080 px, což odpovídá snímku PowerPoint 16:9 při 6350 EMU na pixel. Písma se do souboru nevkládají.",
+        "Soubory PPTX, PPTM, PPSX, PPT a ODP lze také vložit do PDF. Domů › Sloučit soubory a Stránky › Vložit v aplikaci PDF předají prezentaci editoru Prezentace, který vlastním exportem vrátí jednu stránku PDF pro každý snímek."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Otevírá, upravuje a předvádí prezentaci a ukládá ji zpět jako PPTX. Exportuje PDF, PNG, JPG, video, animovaný GIF, HTML, SVG a podklady jako soubor Word; Uložit jako zapisuje `.ppt` nebo `.odp`."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Určeno pro", "Otevírá se v PowerPointu jako", "Druh souboru"],
+    "rows": [
+      {
+        "label": "PPTX",
+        "cells": ["Úpravy a sdílení prezentací", "Prezentace", "ZIP souborů XML"]
+      },
+      {
+        "label": "PPTM",
+        "cells": ["Prezentace s makry", "Prezentace s makry", "ZIP s XML a projektem VBA"]
+      },
+      {
+        "label": "PPSX",
+        "cells": ["Předávání předvádění", "Předvádění, které se ihned spustí", "ZIP souborů XML"]
+      },
+      {
+        "label": "POTX",
+        "cells": ["Vytváření nových prezentací", "Nová nepojmenovaná prezentace", "ZIP souborů XML"]
+      },
+      {
+        "label": "PPT",
+        "cells": [
+          "PowerPoint 97 až 2003",
+          "Prezentace v režimu kompatibility",
+          "Binární složený soubor"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
+}

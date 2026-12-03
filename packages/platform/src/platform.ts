@@ -13,6 +13,7 @@ import {
 import type {
   BrowserFileHandle,
   BrowserPickers,
+  GitFolderHost,
   OfficeFile,
   PlatformApp,
   PlatformKeychain,
@@ -54,6 +55,8 @@ export interface PlatformOptions {
    * a browser picker that failed to open (docs/spec/shell.md, Saving).
    */
   abortIsClose?: boolean
+  /** The desktop app's git folders (`Platform.gitFolder`; docs/spec/git-folder.md). */
+  gitFolder?: GitFolderHost
 }
 
 /** The external write completed, but local recovery/recents could not be committed. */
@@ -327,13 +330,12 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   async function writeTarget(
     handle: BrowserFileHandle | DirectoryHandleLike,
     bytes: Uint8Array,
-  ): Promise<void> {
+  ): Promise<Map<string, Uint8Array> | undefined> {
     await ensureWritable(handle)
-    // a package folder: only the entries that changed are written
-    if (isDirectoryHandle(handle)) {
-      await (await import('./package-folder')).writeFolderHandle(handle, bytes)
-      return
-    }
+    // a package folder: only the entries that changed are written; its entries as it holds
+    // them now come back
+    if (isDirectoryHandle(handle))
+      return (await import('./package-folder')).writeFolderHandle(handle, bytes)
     const writer = await handle.createWritable()
     try {
       await writer.write(new Uint8Array(bytes))
@@ -420,7 +422,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     let method: SaveResult['method']
     saveOptions.onWrite?.()
     if (handle) {
-      await writeTarget(handle, file.bytes)
+      const entries = await writeTarget(handle, file.bytes)
+      if (entries) saveOptions.onEntries?.(entries)
       handles.set(file.id, handle)
       method = 'file-system'
     } else {
@@ -518,6 +521,12 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
           }
           return importHandles([picked])
         }),
+      async recall(id) {
+        // a tab restored from the last session: its file's handle, so `path` knows it again
+        if (handles.has(id)) return
+        const stored = await storage.get<StoredHandle>('handles', id)
+        if (stored) handles.set(id, stored.handle)
+      },
       path(id) {
         // desktop handles hold the path their native picker or launch file gave
         const path = (handles.get(id) as { path?: unknown } | null | undefined)?.path
@@ -622,5 +631,6 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     ...(options.keychain ? { keychain: options.keychain } : {}),
     ...(options.fetch ? { network: { fetch: options.fetch } } : {}),
     ...(options.app ? { app: options.app } : {}),
+    ...(options.gitFolder ? { gitFolder: options.gitFolder } : {}),
   }
 }

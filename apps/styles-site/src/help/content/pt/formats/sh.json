@@ -1,0 +1,55 @@
+{
+  "title": "Arquivo SH: o que é um script de shell e como ler | GladOffice",
+  "description": "Um .sh contém comandos para Linux ou macOS. Leia e edite no navegador sem executar e mantenha finais de linha Unix ao salvar.",
+  "h1": "SH",
+  "name": "Script de shell",
+  "lead": "Um `.sh` é uma lista de comandos para um shell Unix como Bash ou Zsh. Executá-lo realiza esses comandos no computador.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.sh`"
+    },
+    {
+      "label": "Executa em",
+      "value": "Linux, macOS e outros sistemas Unix; Windows por WSL ou Git Bash"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Comandos em texto simples"
+    },
+    {
+      "label": "Padrão",
+      "value": "Shell POSIX (IEEE Std 1003.1)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um script de shell",
+      "paragraphs": [
+        "A primeira linha, chamada shebang, indica o programa que executa o script, por exemplo `/bin/bash`. As linhas seguintes são comandos, variáveis, condições e laços, e `#` inicia um comentário.",
+        "Instruções de instalação costumam pedir a execução de um script, às vezes direto de um endereço web. Um script pode instalar software, alterar ajustes ou excluir arquivos com suas permissões, então leia antes de executar."
+      ]
+    },
+    {
+      "h2": "O que Código e texto faz com scripts de shell",
+      "list": [
+        {
+          "text": "Abre como texto simples, sem cores de sintaxe, e nunca executa."
+        },
+        {
+          "text": "Mantém finais de linha LF. Um script salvo com CRLF do Windows frequentemente falha com `bad interpreter` ou `\\r: command not found`; o seletor de finais de linha na barra de status converte para LF."
+        },
+        {
+          "text": "Localizar e substituir com expressões regulares e Ir para a linha ajudam a verificar o que um script longo faz."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Abre e salva como texto simples, sem executar, e converte finais de linha."
+    }
+  ],
+  "related": ["formats/py", "formats/txt", "formats/ini"]
+}

@@ -42,10 +42,10 @@ import type { OpCatalogBody } from '@gladoffice/platform/op-catalog'
 import { DOC_INFO_OP, docInfoEntry } from './doc-info'
 import { modelLibraryDir, pictureLibrary, templatesDir } from '../resources'
 import { forEachModelSource, modelRefId } from '@gladoffice/artboard/template-rules/model-sources'
-import { CliError, EXIT, unavailable, type Warning } from '../result'
+import { CliError, EXIT, newerFormatError, unavailable, type Warning } from '../result'
 import { didYouMean } from '../suggest'
 import { isEmptyFolder, isGladFolder, readInput, realizedPath, writeChecked } from '../fs'
-import { readPackageFolder, writePackageFolder } from '../package-folder'
+import { GLAD_LIMITS, readPackageFolder, writePackageFolder } from '../package-folder'
 
 /**
  * GladOffice designs (`.glad`, the ZIP package the Design, Slides, Website & App and
@@ -83,6 +83,8 @@ export async function parseDesign(
     embedAssetPictures(entries)
     return await readGladEntries(entries, notes)
   } catch (err) {
+    const newer = newerFormatError(err)
+    if (newer) throw newer
     const message = err instanceof Error ? err.message : String(err)
     const invalid = /^Not a valid \.glad design file: /
     throw new CliError(
@@ -93,12 +95,32 @@ export async function parseDesign(
       undefined,
       {
         reason: 'invalid_file',
-        suggestion: invalid.test(message)
-          ? 'run `gladoffice design check <file>` for the details'
-          : 'update GladOffice (the CLI and the MCP server) to read this file',
+        suggestion: 'run `gladoffice design check <file>` for the details',
       },
     )
   }
+}
+
+/**
+ * The paths of a `.glad` package's entries its design uses (docs/spec/gladdoc.md, Ownership):
+ * the files a folder save may replace or remove, from the package's entries: its own entries
+ * (the reader refuses a page it does not list) and the media its document names. Null unless
+ * the mimetype is a `.glad`'s and its reader opens the design: then none is.
+ */
+export async function gladListedEntries(old: PackageFiles): Promise<Set<string> | null> {
+  const mimetype = old.get('mimetype')
+  if (!mimetype || new TextDecoder().decode(mimetype).trim() !== GLAD_MIMETYPE) return null
+  if (!old.has('document.json')) return null
+  const notes = newNotes()
+  try {
+    // the mimetype without the final newline a checkout may have added, as readFolderEntries
+    const entries = new Map(old).set('mimetype', new TextEncoder().encode(GLAD_MIMETYPE))
+    await readGladEntries(entries, notes)
+  } catch {
+    return null
+  }
+  const extra = new Set(notes.extra)
+  return new Set([...old.keys()].filter((name) => !extra.has(name)))
 }
 
 /** a `.glad` folder's package entries; a folder that is not one is `invalid_file` */
@@ -113,7 +135,7 @@ export async function readFolderEntries(path: string, file = path): Promise<Pack
         suggestion: 'a .glad folder holds a mimetype file naming the package',
       },
     )
-  const entries = readPackageFolder(path)
+  const entries = readPackageFolder(path, GLAD_LIMITS)
   // the entry without the final newline a checkout may have added (isGladFolder allows it)
   entries.set('mimetype', new TextEncoder().encode(GLAD_MIMETYPE))
   return entries
@@ -128,9 +150,15 @@ export async function readDesignFile(
   file = path,
   notes?: GladReadNotes,
 ): Promise<ArtboardDocument> {
-  return isGladFolder(path)
-    ? parseDesign(await readFolderEntries(path, file), file, notes)
-    : parseDesign(readInput(path), file, notes)
+  if (isGladFolder(path)) return parseDesign(await readFolderEntries(path, file), file, notes)
+  if (/\.html?$/i.test(path)) {
+    throw new CliError(EXIT.file, `${file} is not a valid .glad design.`, undefined, {
+      reason: 'invalid_file',
+      suggestion:
+        'For an exact edit to a plain HTML file, use `text_read` and `text_apply`. Design tools open `.glad` projects.',
+    })
+  }
+  return parseDesign(readInput(path), file, notes)
 }
 
 export { newNotes, type GladReadNotes }
@@ -184,6 +212,26 @@ export function readNoteIssues(
         fix: 'set a valid value with design apply (guide design lists each field)',
       }
     }),
+    // a key inside a field that the format does not define: kept, but no version reads it
+    // (docs/format/glad.md, Unknown keys inside a field)
+    ...(notes.unknown ?? []).map((place) => {
+      const page = names.indexOf(/^pages\/(.+)\.json: /.exec(place)?.[1] ?? '')
+      return {
+        code: 'unknown_field',
+        level: 'warning' as const,
+        path: page < 0 ? 'document' : `page ${page}`,
+        message: `${place}: a key the .glad format does not define; GladOffice keeps it but nothing reads it`,
+        fix: 'remove it, or move another tool\'s data into "extensions"',
+      }
+    }),
+    // a file in the package that is not part of it: the next save leaves it out
+    ...(notes.extra ?? []).map((entry) => ({
+      code: 'unknown_entry',
+      level: 'warning' as const,
+      path: 'document',
+      message: `${entry}: not part of the .glad package (a media file nothing uses, or another file); GladOffice leaves it out when it saves`,
+      fix: 'keep other files outside the package, or refer to the media file from the design',
+    })),
   ]
 }
 
@@ -250,7 +298,7 @@ export async function saveDesign(
   folder: boolean,
 ): Promise<void> {
   if (!folder) return writeChecked(output, await serializeDesign(doc))
-  await writePackageFolder(output, await gladEntries(doc))
+  await writePackageFolder(output, await gladEntries(doc), GLAD_LIMITS, gladListedEntries)
 }
 
 // ── validation ─────────────────────────────────────────────────────────
@@ -578,10 +626,25 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
     '',
     ...renderGroups(typed, group),
     ...groupExamples(catalog, group),
+    ...(group === 'pages'
+      ? [
+          '<!-- cli -->Create a website with `design create --kind site --blank 960x640 --out site.glad`. Export one local file with `convert site.glad --to html --html-format single --out site.html`.<!-- /cli --><!-- mcp -->Create a website with `gladoffice design create --kind site --blank 960x640 --out site.glad`. Export one local file with `gladoffice convert site.glad --to html --html-format single --out site.html`.<!-- /mcp -->',
+        ]
+      : []),
+    ...(group === 'arrange'
+      ? [
+          'A fixed artboard scales as a whole on small screens.',
+          ...(catalog.ops.some(({ op }) => op === 'setAutoLayout')
+            ? [
+                'Responsive website stack — group the relevant elements with `groupElements {ids, id: "repair"}`. Enable auto layout with `setAutoLayout {id: "repair", on: true, direction: "row"}`, then use `setAutoLayout {id: "repair", at: "phone", direction: "column"}`. The HTML export keeps your desktop layout and stacks the group below the 640 px phone breakpoint. See `gladoffice guide design layout`.',
+              ]
+            : []),
+        ]
+      : []),
     '',
     ...DESIGN_ELEMENT_FIELDS,
     `  src (an image's, a picture fill's, a page background's) also takes a local image file path${pictures ? ' or a picture id from `gladoffice design pictures`' : ''}: the file is embedded as a data URL. An image's src also takes a video file (mp4, m4v, webm, mov), in addElement as in updateElement: the image becomes a video element (media, kind video, with the file's length) in its box (fills a slot), embedded in the .glad (about 4/3 of the file); design check reports each clip.`,
-    '`gladoffice design check` validates the result (a font that is not a GladOffice font is a warning) and lists layout and type issues with page px and a fix; run it before calling a page done (`gladoffice guide design check`).',
+    '`gladoffice design check` checks font names against the design catalogue and reports whether the renderer has them locally. Use `guide design fonts` to list locally renderable families. It also lists layout and type issues with page px and a fix (`gladoffice guide design check`).',
     ...(group
       ? []
       : [
@@ -596,4 +659,9 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
 export const DESIGN_SCHEMA_CODES = ['schema', 'unknown_element'] as const
 
 /** The codes reading a design gives, as check issues and as command warnings (readNoteIssues). */
-export const GLAD_READ_CODES = ['newer_minor', 'value_reset'] as const
+export const GLAD_READ_CODES = [
+  'newer_minor',
+  'value_reset',
+  'unknown_field',
+  'unknown_entry',
+] as const

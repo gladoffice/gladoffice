@@ -17,6 +17,29 @@ editor yet" state disappears for these editors because the handle now has a surf
   DOM-free and Node-free; the CLI wraps them with file I/O, CLI errors and its
   `node:crypto` fingerprint. The CLI/MCP behaviour, op list and schemas stay as they
   were.
+- `bulkCreate { page, rows }` uses Design's Bulk create on the specified template page.
+  Each of 1–100 rows supplies up to 32 string fields (names of 1–128 characters,
+  values up to 2,048 characters). Each row must match at least one `{{field}}`, ignoring
+  case. The filled pages replace the template in row order. The op returns their `ids`
+  and a single Undo restores the template. Send the op alone so confirmation and replacement
+  address the same page. Generated pages share a 16 MiB budget for template data and
+  substituted text. A video must fit its visible scenes into 30 minutes. In Slides, the
+  first copy starts the template's section and every copy takes its place in custom shows.
+  Acceptance tests in `surface-ops.test.ts` include:
+
+  - `bulkCreate returns the filled page ids in row order and one undo restores the template`
+  - `bulkCreate requires its own batch when a slide moves before replacement`
+  - `bulkCreate budgets copied media and repeated field values across rows`
+  - `bulkCreate keeps the generated slides in their section and custom show`
+  - `bulkCreate keeps visible video scenes within the playback limit`
+
+- The Image editor shares `packages/image-editor/src/agent/catalog.ts` with
+  `gladoffice guide image` and MCP. The `layer` topic documents `layerViaCopy` and
+  `deleteSelected`, `adjust` explains how to update an existing adjustment layer,
+  and `paint` documents `editText` and `shapeLayer`. The latter creates editable
+  geometry, including rounded rectangles, polygons, stars, lines and arrows. For
+  `editText`, the file-based CLI and MCP guide direct the agent to an open Image
+  tab. See [Image editor AI](image-editor.md#ai-owner-delegated-decision-2026-11-12).
 - Generic catalog helpers (`signatureOf`, `didYouMean`, `compactSchema`,
   `opsSchemaFromCatalog` for schema catalogs, the op failure shape) live in
   `packages/platform/src/op-catalog.ts`, a subpath export that the shell index does
@@ -90,8 +113,11 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   descriptions), notes and examples; an unknown topic is refused with the topic list
   and a did-you-mean. Code & Text has four small ops and keeps its typed schema and no
   guide.
-- **Op catalogs by name.** `design_apply` advertises its `ops` as `{op: enum}` items
-  (`opNamesArray`) and lists the ops of each topic in its description; the topics are
+- **Op catalogs by name.** `design_apply` advertises its `ops` as `{op: string}` items
+  and lists the ops of each topic in its description, the one list of its op names (no
+  enum since 2026-12-01, as in the MCP schemas: an unknown name is refused with the
+  supported ops and a guess, `an unknown op name is refused with the supported ops and a
+guess`); the image and 3D agents keep `opNamesArray`. The topics are
   the catalog's groups (`opGroupTopics`; the element fields join `elements`). Sheets'
   `propose_operations` lists its ops by guide in its description as before; its guides
   (writing, formatting, layout, …) are the topics (the tool was `load_guide`).
@@ -101,7 +127,8 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   `object`); the topic holds its full description and schema. Docs: `ops` (the
   apply_ops reference that was in the system prompt: targets, every op signature,
   recipes and known mistakes), `page`, `styles`, `objects` and `review`; PDF: `markup`,
-  `forms`, `signature`, `page-files`, `content`, `decoration` and `file`. Topics list
+  `objects`, `redaction`, `forms`, `signature`, `pages` (the page tools but
+  `pdf_pages_list`), `page-files`, `content`, `decoration` and `file`. Topics list
   only the tools the tab offers now.
 - **Prompts.** Each editor's system prompt tells the model to read the topic before the
   first op or tool of it.
@@ -109,14 +136,14 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   `design_apply`, `music_apply`, `model3d_apply`, `svg_apply`, `audio_apply`,
   `image_apply` and `create_pptx` advertise `ops` as `{op: string}` items, without the op
   names (owner decision, 2026-11-19): the names were the only part of the tool list that
-  grew with every new op (about 7.6 KB of the then 79 KiB cap; 80 KiB since 2026-11-25). Each tool's description says
+  grew with every new op (about 7.6 KB of the then 79 KiB cap; 80 KiB since 2026-11-25; 96 KiB since 2026-12-03, owner decision: about 4k more tokens, as trimming would invalidate 20 translated docs pages). Each tool's description says
   `guide("<domain>")` lists the ops; the MCP `guide` tool and
   `gladoffice guide <domain> [group|op]` list every group with its ops and fields (design
   prints its typed signatures), and `guide <domain> --json` keeps each op's JSON schema.
   The CLI validates every op server-side as before: an unknown op name is the structured
   `unknown_op` failure with `did_you_mean` and the supported names, never a client-side
   schema refusal. No MCP tool schema enumerates op names, so a new op costs no tool-list
-  bytes. The in-app agents keep `opNamesArray` (their own catalogs and budgets). The
+  bytes. The image and 3D agents keep `opNamesArray` (their own catalogs and budgets). The
   `--compact-schemas` option is gone: the default is smaller than it was.
 - **Budgets** (bytes of `JSON.stringify(manifest)` or of the MCP `tools/list` result;
   about 4 bytes a token), measured 2026-10-17 with every optional tool offered:
@@ -129,8 +156,10 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   | with audio, viewers and image (2026-11-12)      |          | 69.5 KB | 71 KiB     |
   | MCP tool list on beta after next (2026-11-12)   |          | 78.3 KB | 79 KiB     |
   | MCP tool list, ops without names (2026-11-19)   | 80.9 KB  | 74.2 KB | 79 KiB     |
+  | MCP tool list with the build-24 tools (12-03)   |          | 82.2 KB | 96 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
+  | PDF with object, link and area tools (12-01)    |          | 26.0 KB | 26,000     |
   | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,250     |
   | the same, styled, with a brief                  | —        | 14.9 KB | 15,500     |
   | Design, with the design rules and guide (11-08) |          | 40.7 KB | 41,000     |
@@ -192,7 +221,7 @@ gets only names it can call (2026-10-28, MCP test pass: the MCP guides named
 - **MCP wording** (`packages/cli/src/mcp/wording.ts`): every result (summary, hints such
   as `hint` and `suggestion`, errors) and guide the server returns has each backticked
   `gladoffice …` command turned into its tool call, found from the tool table
-  (`slides_check {"file":"deck/outline.json"}`; inline ops and specs as `[…]`), and the
+  (`slides_check {"file":"deck/outline.json"}`; inline ops as `[…]` and deck specs as `{"pages":[…]}`), and the
   Docs assistant's `get_document_context` named `docs_read`. Document content (text,
   cells, runs, HTML, Markdown) is never rewritten. A command tool's error names its
   parameters, not the command's flags (`--force` → `` `force` ``), and the file the server
@@ -242,6 +271,39 @@ exist there`.
 
 ## Guide completeness
 
+The Docs block op `setTableCell {target, row, col, text}` replaces the text in one
+native table cell. `row` and `col` are zero-based, and refer to the table after
+earlier ops in the batch. The edit keeps nested tables, anchored boxes and the cell's
+text formatting. A display-only grid slot has no Word cell and rejects the edit.
+Acceptance (`packages/cli/tests/mcp-workflows-docs.test.ts`):
+`fills a newly inserted native Word table cell through docs_apply` and
+`keeps nested content when replacing a cell caption and rejects a display-only slot`.
+
+The Docs `setPageSetup` guide shows how to put one paragraph in a section of its own.
+A continuous break occupies a block index. Acceptance
+(`packages/cli/tests/guide-features.test.ts`): `shows the updated paragraph index in the Docs columns recipe`.
+
+The root guide advertises the CLI's `--index` and MCP's `index: true`, which
+list operation signatures without the full reference. The Slides MCP spec guide
+shows the inline `{pages: […]}` object and `spec_dir` for ordered page files.
+The Design guide reports missing template catalogues as `needs: "library:templates"`
+and lists hosted families with a local font file under `design fonts`. An unpacked design folder opens regardless of its suffix. Design checks report
+the renderer's font availability alongside catalogue validity. The website
+creation example uses the canonical `site` kind (`website` is an alias) and
+exports a single HTML file. The arrange guide explains fixed-artboard scaling
+and shows phone stacking when the auto layout ops are available. The Image
+picture guide and cutout errors point to `live_status` and the connected Image
+tab. The Sheets sort example uses the primary key and `thenBy` tie breakers.
+
+Acceptance (`packages/cli/tests/guide-features.test.ts`):
+`shows the compact index and the installed design capabilities`,
+`shows how to create and export a website`,
+`shows how to use a connected Image tab for cutout`,
+`shows how to break Sheets sort ties with thenBy`.
+Design file acceptance (`packages/cli/tests/design.test.ts`):
+`design check reports export font availability for default text` and
+`creates a website using the website alias and routes HTML edits to text tools`.
+
 Every op catalogue the CLI and MCP guide serves (slides, docs, sheets, design, text, music,
 3d, svg, audio, image, pdf) documents what an agent needs to write a valid op without
 probing it by trial and error (agent Alpha pack, 2026-11-18; audits media-cli U3/U10,
@@ -287,9 +349,34 @@ fraction)` (the range from the schema's bounds or the description's "a to b", th
   `--json`). The Music and Sheets guides resolve former op names to their canonical
   entries. Every domain's guide shares one field-notation line and one examples renderer
   (`FIELD_NOTATION`, `groupExamples` in `packages/cli/src/op-catalog.ts`).
+- **Search.** `gladoffice guide search "<words>"` and MCP `guide` with `query`
+  search the installed domains in one call. Each case-insensitive query word must
+  match a word prefix. The CLI build derives one Brotli-compressed offline table from the
+  shared template lexicon. It keeps all languages for a concept when its English name or
+  an English synonym occurs as a word or phrase in the index, and includes the PDF editor's
+  translated watermark labels.
+  Op and group names rank above descriptions, fields, notes and examples.
+  A group description leads to the group guide.
+  The first ten results give the domain, group, op, one-line summary and
+  `guide(domain, topic)` call. Group matches have no op. Standalone guides and long
+  topics have no op or group.
+  `--json` exposes the list as `detail.matches`. An empty list points back to `guide()`.
+  The index comes from the same catalogues and topics as the browsing guide.
 
 Acceptance includes `music and sheets guides return canonical entries for the former op names`
 (`packages/cli/tests/guide.test.ts`).
+
+Search acceptance (`packages/cli/tests/guide-search.test.ts`):
+`finds the PDF watermark op in English and Chinese and opens its guide`,
+`finds both Sheets AutoFit ops first`,
+`ranks name and group prefixes before guide text and returns at most ten matches`,
+`finds fields, examples and long topics`,
+`returns an empty result with a hint to run guide without arguments`.
+MCP acceptance (`packages/cli/tests/mcp.test.ts`):
+`searches with guide query and opens the returned topic`.
+Packaged acceptance (`packages/cli/tests/dist.test.ts`):
+`ships a current guide lexicon under 1 MiB without the template shards`,
+`searches the shipped guide and lexicon in Chinese`.
 
 Acceptance (`packages/cli/tests/guide-completeness.test.ts`):
 `every numeric op field documents its unit and range` (the failure lists every offender
@@ -645,7 +732,8 @@ say which lines changed, in the interface language`).
 
 ## Design and Slides
 
-- Edits are refused in Slide Master view.
+- Edits are refused in Slide Master view; the agent edits masters from the slides with the
+  master ops (Slide masters and layouts, below).
 - Context: name, kind, size, page count, current page and the selected elements. The
   document context names the selection in a line of its own (page, ids and text) and
   says that "this", "it" or "the selected …" in the request mean those elements, so an
@@ -766,7 +854,12 @@ line`, `a line's ends cannot come with its box`). An arc, block arc, pie or chor
   other shape refuses them (`an arc takes its start and end angles`). A shape takes
   `strokeFade` (0–1): its stroke fades out over that share of its length at its end
   (editors/design-formatting.md, Stroke fade; `an arc's stroke fades out over its last
-part`).
+part`). A shape takes `fillSketch` (`{style: hachure | cross-hatch | zigzag | dots, angle?,
+gap?, width?, roughness?}`, drawn in its fill colour; `null` removes it), and shapes and
+  lines take `strokeKind` (a drawn line kind; `null` a plain stroke, which also drops
+  `strokeParams`) and `strokePasses` (2 draws a hand-drawn line twice; 1 removes it; dropped on any other kind)
+  (editors/design-formatting.md, Hand-drawn fills and the two-pass outline; `updateElement
+sets and removes fillSketch, strokeKind and strokePasses`).
   A picture's `filters` (grayscale, sepia 0..100; brightness, contrast, saturate 0..200 with
   100 unchanged; blur 0..20 px; hueRotate 0..360) change only the filters named, as the
   Filters sliders do, and `design_read` shows the ones that change the picture (owner
@@ -839,6 +932,31 @@ keeps the flow order`).
     hand-computed coordinates. It places once (stored geometry); auto layout
     (`auto-layout.md` on `feat/responsive-web`) is the live layout for websites
     (`arrange places elements in a row, a column and a grid inside a box`).
+    `layout: 'honeycomb'` (owner, 2026-12-02; stylepick.md, The Honeycomb layout) places
+    two or more elements as a hive of hexagon frames (`utils/honeycomb.ts`, the same
+    helper as the Position menu's **Honeycomb** button): rows of `columns` cells (default
+    the square root of the count rounded up), each cell a square box holding the library's
+    flat-topped `hexagon`, every second cell of a row half a cell lower so the rows
+    interlock; `gap` is the px between neighbouring edges (default 8 here). The cells fill
+    the box's width (a given box's height too, whichever is smaller; the lower half row
+    counts only when the last row has a second cell), from its top left. A
+    picture is cut to `mask: 'hexagon'` and a plain shape becomes `shapeId: 'hexagon'`, both
+    sized to the cell; anything else keeps its size, centred in its cell; every cell loses
+    its rotation. Nothing moves, and the op is refused, when the group could not be made
+    (an element already as deep as groups nest) or the gaps leave no room in the box for
+    cells of at least 1 px. The Position button (two or more selected elements, like the
+    op) takes the selection in reading order (rows
+    within half the smallest height of each other count as one row). The elements
+    become one group, in the given order, that carries `honeycomb: {columns, gap}`
+    (auto-layout.md, Honeycomb) and is returned as `created`; `fit` does not apply
+    (`arrange honeycomb cuts pictures and shapes to hexagons in interlocking rows`,
+    `utils/honeycomb.test.ts`: `cells of a hive interlock with the gap between edges`,
+    `a hive fits the box width, and a given box's height`, `a cell loses its turn, and
+nothing moves when the group would be too deep`, `nothing moves when the gap leaves no room
+for the cells`, `a last row of one cell needs no room for a lower half row`, `reading order takes rows within half a
+cell as one row`; `store/editorStore.test.ts`: `Honeycomb arranges the selection in
+reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
+    `agent/surface-ops.test.ts`: `arrange takes a row gap wider than 2,000 px`).
   - `renameDocument {name}`: the document's name, which is the tab's title and, for a
     document never saved, the file name of its first save (`<name>.glad`, or the Save
     As format's extension); a saved document keeps its file name until Save As
@@ -846,6 +964,109 @@ keeps the flow order`).
   - `setSiteSettings {title?, description?, shareImage?, favicon?, lang?, url?, form?}`: a
     website's settings, which its HTML export writes into every page's head, and where its
     forms send (editors/website-app.md › Website settings, Form submission).
+  - **Form controls** (owner decision, 2026-11-30; editors/website-app.md, Form controls),
+    websites and apps only, as Elements offers them (any other document refuses them and
+    says where they are offered): `addFormControl {page, control, parent?, index?, id?}`
+    with the box (`x`, `y`, `width`, `height`) and the control's fields (`label`, `name`,
+    `value`, `placeholder`, `checked`, `step`, `min`, `max`, `options`, `fontFamily`,
+    `fontSize`, `fontWeight`, `color`, `fill`, `stroke`, `strokeWidth`, `radius`) adds one
+    control (`text`, `email`, `number`, `textarea`, `checkbox`, `radio`, `select`,
+    `button`) built by the editor's own factory, with the panel's defaults (a number
+    input is named `input1`, `input2`, … and starts at 0; a select starts with options 1, 2, 3).
+    `parent` puts it inside a group, at `index` of its children (default: last); in a layout
+    frame it joins the flow there, so a form field sits in its section's column instead of
+    over it; without `parent` on a page laid out by auto layout it joins the page's flow at
+    `index`. Either way the stored design is relaid at once, so the CLI saves it as the app
+    does. A new number input starts at 0, or at its nearest bound when 0 is outside `min` and
+    `max`. `setFormControl {id, set}` changes the same fields of an existing control.
+    Each field is checked as the form toolbar checks it, and a field the control does not
+    have is refused with the fields it has: `placeholder` only on text, email, number and
+    textarea; `checked` on checkbox and radio; `step` (> 0), `min` and `max` (null removes
+    one; min ≤ value ≤ max) on number; `options` (1–100 non-empty, unique) on select, whose
+    `value` must be one of them or empty; `value` on everything but button; `fill`,
+    `stroke`, `strokeWidth` and `radius` not on checkbox and radio; a number input's `name`
+    is a formula word, unique (as `setInteractive`), a radio's `name` is shared by its group.
+    Every export draws an op's control as it draws one inserted by hand (the same element),
+    and `design_read` shows each control's kind, label, name, value and settings as `form`
+    (a number input also as `input`, with its step, min and max)
+    (`agent/form-ops.test.ts`: "addFormControl adds every control a website offers, as
+    Elements does", "addFormControl puts a control into a layout frame's flow",
+    "addFormControl takes its place in a laid-out page's flow and the saved design follows",
+    "design read shows a number input as form too, with its calculator settings (it starts
+    at its nearest bound)",
+    "setFormControl changes settings and style, one undo step", "form ops refuse fields a
+    control does not have, with its fields", "form ops are offered on websites and apps
+    only", "controls added by ops export as native labelled controls, as inserted ones do").
+  - **Auto layout, sizing, constraints and breakpoints** (owner decision, 2026-11-30;
+    auto-layout.md; editors/website-app.md, Auto layout and breakpoints), websites and apps
+    only, each the Layout popover's own write (`components/responsive/ops.ts`), so a
+    website `write_design` laid out stays adjustable. `at` is `desktop` (default: the stored
+    design; an app's base phone screen), `tablet` or `phone` (an app has no `phone`: its
+    tablet applies from 600 px). At `desktop` an op writes the element's own fields; at a
+    breakpoint it writes that breakpoint's override, keeping only what differs from what it
+    inherits (`setOverride`). After each op the page's stored geometry is relaid at the
+    document's width (auto-layout.md, Principles 1), in the app, the bridge and the CLI alike.
+    - `setAutoLayout {id, at?, on?}` with `direction`, `gap`, `lineGap`, `padding`, `wrap`,
+      `align` and `justify`: a group's auto layout. `on: true` turns it on as the switch
+      does (the converter, nothing moves), `on: false` removes it as Remove auto layout does
+      (every child stays where it is drawn); both only at `desktop`. `padding` is one number
+      or `{t, r, b, l}` (`l` is the start side: the right on a right-to-left page); `wrap`
+      only on a row; gaps and padding 0–2000 px.
+    - `setSizing {id, at?}` with `width`, `height`, `grow`, `minWidth`, `maxWidth`,
+      `minHeight` and `margin`: a child laid out by its parent's auto layout: `width`
+      fixed, fill or hug, `height` also ratio (hug only for text and groups, ratio not for
+      text, as Sizing offers), `grow` the fill share, min and max px (null removes one; min
+      ≤ max), `margin` `{t, r, b, l}` px outside it (null removes it). A child its parent
+      does not lay out is refused, naming `setConstraints`.
+    - `setConstraints {id, at?, absolute?, h?, v?, pin?}`: `absolute` is Ignore auto layout
+      (only in an auto layout); `h` and `v` the constraints of an element placed absolutely
+      (the other axis keeps its value); `pin` is Fixed when scrolling (`top`, `bottom`,
+      `stay`, null for off).
+    - `setBreakpoint {id, at, reset?}` (`at` tablet or phone) with `hidden`, `index`, `x`,
+      `y`, `width`, `height`, `fontSize`, `align`, `lineHeight`, `collapse`, `accordion`,
+      `swipe`, `ratio` and `stickyCta`: Hide on tablet or phone; `index` its place among
+      the siblings laid out there (Move earlier and later); `x`, `y` for an element placed
+      absolutely there and `width`, `height` for a fixed or absolute one; a text's
+      `fontSize` (1–999), `align` (left, center, right) and `lineHeight` (0.5–4); the
+      mobile patterns: `collapse` (Collapse into a menu, a laid-out group), `accordion` (a
+      column), `swipe` (a row), `ratio` (a picture's crop ratio, 0.25–4, null for its own)
+      and, at phone, `stickyCta` (an element with a link as the page's sticky call to
+      action, false to remove it); `reset` true removes the element's whole override there
+      (Reset to desktop or to tablet), a list of field paths (`fontSize`, `layout.width`,
+      `autoLayout.gap`, …) only those, before the other fields are written.
+    - `makePageResponsive {page}`: Make page responsive on a website page without auto
+      layout (the converter); a page it cannot lay out within 2 px of its design is refused
+      and stays as it is.
+
+    `design_read` shows each element's `autoLayout`, `layout` and `responsive` and each
+    page's, as stored. Tests check the document and the resolved layout at 1440, 768 and 390
+    (`agent/layout-ops.test.ts`: "setAutoLayout writes direction, gap, padding, wrap and
+    alignment at each width", "setAutoLayout turns auto layout on and off as the switch
+    does", "setSizing makes a child fill, hug or keep its size with grow, min and max",
+    "setConstraints takes a child out of the flow and pins it", "setBreakpoint hides,
+    reorders and resizes at tablet and phone", "setBreakpoint writes the mobile patterns
+    where they apply", "setBreakpoint reset removes a whole override or some fields",
+    "makePageResponsive converts a website page", "layout ops refuse what the Layout
+    popover does not offer, with the reason", "layout ops relay out the stored design in the
+    CLI as in the app", "each layout op is one undo step"). The prompt of a website or an
+    app says to adjust a laid-out page with these ops, not with `move`, `resize` or
+    `fixPositions`, which work against the layout (guide layout).
+
+  - **Page structures** (Alpha borrow round, owner-approved 2026-12-02): `guide layout`
+    ends with the bones of common pages, independent of the page's style (colour, type and
+    surface come from the style and never change the structure): dashboard, data table,
+    timeline, auth, pricing, card stack, fixed sidebar, F-pattern, Z-pattern and holy
+    grail, each one line in layout frames with its tablet and phone changes
+    (`agent/page-structures.ts`). Three worked op sequences are the layout group's examples:
+    a fixed sidebar (`setAutoLayout`), pricing (`setSizing`) and a holy grail
+    (`setBreakpoint`); the guide completeness test runs them on a blank website, and
+    `agent/page-structures.test.ts` checks the result: "the layout guide names every page
+    structure, independent of style", "the worked sequences are the layout examples and
+    name only design ops", "a fixed sidebar: a row of a fixed sidebar and a main area that
+    fills; a menu at tablet", "pricing: equal plan columns; at phone a column with the
+    recommended plan first", "holy grail: header, a row of navigation, main and aside,
+    footer; the aside hides at tablet".
+
   - `importDesignMd {markdown}`: a project's DESIGN.md as the design (colour, fonts and
     corners, as the Design panel's Import DESIGN.md…; stylepick.md 8.1); in the app it is
     alone in its batch, one undo step.
@@ -910,7 +1131,102 @@ keeps the flow order`).
   animation's order).
 - An op that removes the page on show (a page, a section with its slides) shows the
   last page left.
-- Slide Master view stays read-only to the agent: there are no master ops yet.
+- **Slide masters and layouts** (owner approval, 2026-12-01; the AI gap report's
+  `view.slide-master`): a deck's agent reads and edits its master and layouts as Slide
+  Master view does (editors/design-editing.md, Slide Master view), with the same model
+  (`masters`) and the same propagation (`propagateMasters`). The ops are in
+  `packages/artboard/src/agent/master-ops.ts`, group `masters`; a document that is not a
+  deck (`resolveKind`, so a file without a kind whose landscape pages read as slides is
+  one) refuses them, and the read and the ops agree on that.
+  - Read: `design_read {masters: true}` (CLI `design read --masters`, MCP
+    `design_read.masters`) answers the deck's masters instead of its slides: page 0 the
+    master, then the layouts in order, each with its page `id`, `kind`, `name`, `layout`
+    (the layout id slides and `setSlideLayout` use), `hidesMaster`, `ownBackground`,
+    `slides` (the 0-based slides on a layout), its background and background picture
+    and its elements as `design_read` shows them, a placeholder with its `placeholder`
+    role. `page` (an index or a master page id) reads one master page. In the app the read keeps `design_read`'s
+    48,000-character limit: too long, it lists the pages with their element counts and
+    says to read one; one page too long is refused. The CLI's plain outline names each
+    page's placeholders and a layout's slides. A deck without
+    masters shows the ones Slide Master view would open with (`withMasters`); their ids
+    are deterministic, so a read and a later apply agree (a blank master's are
+    `glad-master…` and `glad-layout-<layout id>…`, as derived masters' are).
+  - `editMasters {ops}`: runs element ops on the master pages as Slide Master view edits
+    them: the pages of the batch are the master pages in read order (`page` 0 the master,
+    or a page id), and only the `elements`, `arrange` and `format` groups and
+    `setBackground` are taken, without the ops that act on the whole document or link to
+    slides (`makeRamp`, `setLink`, the interactive elements and form controls); another op
+    is refused,
+    naming it. The inner ops are a batch's: aliases resolved (`deleteElement`), a field
+    an op does not take refused, at most 200, a failure keeping its facts
+    (`valid_range`) with its inner index, and the master pages checked by the design
+    validator like the slides (an error they did not have refuses the op). `hideGraphics`
+    on a layout page sets its `hidesMaster` and `reset` clears it (the master page refuses
+    `hideGraphics`); a page an inner op replaces (a relaid-out one) is the master page from
+    then on. Then the
+    slides follow, as when the view closes: a master or layout shape becomes every
+    slide's locked `master` copy (a logo on every slide), a placeholder's box, size and
+    alignment move the slides' placeholders of that role, a master placeholder's font,
+    colour and italic reach the layouts' and slides' placeholders that had the old value
+    (a new default title font), a layout's or master's background fill and picture reach
+    the slides still on the old ones. A slide on a layout of another master of an
+    imported deck, and that master's layouts in `layouts`, stay as they are; a slide on
+    no layout (one `addPage` made) shows the master's shapes (the user's Slide Master view
+    does the same). The record lists the inner ops' records.
+  - `addLayout {name, copy?, placeholders?}`: a new layout page after the others (or
+    after `copy`, a layout it copies with new ids, its connectors and animations on the
+    copies, `clonePageWithNewIds`); without `copy` it has the master's
+    background and a placeholder per role in `placeholders` (default `["title"]`, each
+    role once), each
+    the master's placeholder of that role, else the built-in layouts' box in the master's
+    body font and colour. Its layout id is `custom-<n>` (the record's `created`);
+    `setSlideLayout` and `add_slide` take it at once.
+  - `renameLayout {layout, name}` (a name another layout has is refused);
+    `removeLayout {layout}` deletes a layout no slide is on (else it is refused and names the slides; a
+    deck keeps one layout). `layout` is a layout id or name, as `setSlideLayout` takes
+    it: an exact id first, then an id or name in any case; a name two layouts share is
+    refused (`findLayout`; `setSlideLayout` with `op_rejected`, not `target_not_found`).
+  - `setSlideLayout` is Change Layout (`placeOnLayout`, shared with the editor's Change
+    Layout and New Slide): the layout's background graphics replace the slide's copies,
+    and a placeholder it adds takes its layout page box's font, colour and italic.
+  - Every op is part of its batch's one undo step and works on the editor's draft, so a
+    slide nothing changed keeps its object (a rename copies no slide); the slides'
+    copies, placeholders and `layouts` change exactly as the user's own master edit
+    changes them. The destructive-action check counts the elements an `editMasters`
+    removes and those of a layout `removeLayout` deletes. PowerPoint export writes the
+    edited master and layouts as real slideMaster and slideLayout parts (pptx-mapping.md,
+    Slide master and layouts on export), the slides on them without copies of their
+    shapes. A deck opened from PowerPoint saves onto its file: a renamed layout's name
+    goes into its part, master edits reach PowerPoint as Slide Master view's do, and its
+    layouts, being that file's parts, are never added or deleted: `addLayout` and
+    `removeLayout` refuse such a deck (its layout ids are `ppt/slideLayouts/…` paths) and
+    say to rename, edit or use them instead.
+  - Acceptance (`packages/artboard/src/agent/master-ops.test.ts`): `design_read masters
+lists the master and layouts with their placeholders`, `editMasters adds a logo to the
+master and every slide shows it`, `editMasters changes the default title font and the
+slides' titles follow`, `editMasters moves a layout placeholder and the slides on it
+follow`, `editMasters refuses ops that are not element ops`, `addLayout renameLayout and
+removeLayout change the layouts slides can use`, `removeLayout refuses a layout slides
+are on`, `master ops refuse a document that is not a deck`, `master ops through the
+surface are one undo step`, `a blank deck's masters keep their ids from read to apply`,
+    `the destructive check counts element removals inside editMasters`, `a slide put on a
+layout shows the layout's shapes and placeholder fonts`, `a master background picture
+reaches the slides and hiding graphics hides the master`, `a copied layout keeps its
+connectors glued to the copies`, `editMasters refuses what would break the deck or act
+elsewhere`, `a layout id goes before a layout name, and an ambiguous name is refused`,
+    `a document without a kind that reads as a deck has masters too`, `a layout rename keeps
+the slides as they are`, `a master read too large at once lists the pages, and a page is
+read alone`, `a slide on no layout takes the master shapes too`, `a deck whose layouts are
+a PowerPoint file refuses adding and deleting layouts`, `a rename to a name another layout
+has is refused`, `Reset Background on a layout shows the master shapes again`, `editMasters
+keeps a master page an inner op replaced, and refuses form controls`;
+    (`packages/pptx-artboard/tests/master-ops-export.test.ts`) `a master edited by the
+agent exports as real master and layout parts, not copies on each slide`, `an opened
+PowerPoint file keeps layout renames and master edits over two saves, and refuses adding
+or deleting a layout`, `a layout whose name holds a raw > is renamed whole`, `editing the
+master leaves slides of another master's layout as they are`; CLI
+    (`packages/cli/tests/design-masters.test.ts`) `design read --masters and design apply
+master ops edit a deck's masters`.
 - `write_design {document}` ("Describe a design"): pages of elements built with the
   editor factory (missing fields take the editor defaults, images become
   placeholders), checked with the shared validator. Schema errors reject the call
@@ -960,19 +1276,57 @@ another language`); `id` (an image element) ranks them for that frame as
   has its `name`, `subject`, first styles and `aspect`. `kind` (`picture`, `texture`,
   `pattern`, `graphic`, `decoration`, `logo`, or `any`; default `picture`, the suggested
   pictures as before) reaches the other pictures of the library (2026-11-11;
-  `picture_search with a kind lists textures and decorations`). `picture_replace {id, name}`
+  `picture_search with a kind lists textures and decorations`). `type` (`photo`, `3d`,
+  `illustration`, `painted`, `drawn`, `print`, `vector`, `collage`, `texture`; IMAGES.md §12,
+  Type filter; 2026-12-01) keeps only pictures of that type, of any kind; it filters a `query`
+  search (with only `id` it is refused) (`picture_search keeps only pictures of the type`).
+  The image editor's `picture_search {query, kinds?, type?, limit?}` takes it too. `picture_replace {id, name}`
   (edit) puts a library picture into an image element as Replace › Suggested does (copied
   into the document, `picture` recorded, centred crop), one undo step. Nothing is
   generated; outside harnesses that cannot make pictures swap a template's topic-bound
   art this way, and the system prompt says so (`picture_search finds library pictures by
 subject and for a frame`, `picture_replace puts a library picture into a frame`).
+- **The user's files** (owner-approved 2026-11-30, AI gaps audit item 1). In the app, a
+  file the user attached to the message is `attachment:<index>` (0-based, as the
+  attachment list numbers them; workspace-agent-host.md, Run attachments) wherever a
+  `design_apply` op takes a `src`: an image element's (`addElement`, `updateElement`), a
+  page background's and a picture fill's. Before the batch runs, the surface reads each
+  named file through the shell and puts it in as the CLI puts in a local file
+  (`inlinePictureSources`): a picture (PNG, JPEG or WebP, checked by its bytes and
+  decoded) as its data URL; a video (mp4, m4v, webm, mov) as a `data:video/…` URL, so the
+  image becomes a video element (video.md, 11, Clips from outside) with the length its
+  container gives; a sound (mp3, m4a, wav, ogg) as a `data:audio/…` URL, so the image
+  becomes an audio element as Insert › Audio makes it. Sound and video files are read from
+  their containers by the export's reader (`media/probe.ts`, which also reads mp3, wav and
+  ogg): a sound must hold a sound track of known length and a video a picture track, so a
+  truncated MP3 or a sound-only MP4 is refused, never added as a silent or blank clip
+  (Codex review, 2026-12-01). In a video, sound goes on a lane: the design ops refuse any
+  `addElement` or `updateElement` that makes an audio element there, an attached file or
+  a literal `data:audio/…` URL alike (CLI included), naming `addAudioClip`; and
+  `addAudioClip {file: "attachment:<index>"}` puts an attached sound on a lane (voice by
+  default), with its length. A reference to no attached file, a file of another type or
+  one that cannot be read refuses the batch, naming the op; nothing changes. A Stop while
+  a file is read or decoded leaves the document as it was (here, in the Image tab and in
+  the SVG editor). The same files keep the attachment limits (16 MiB each,
+  ai-local-attachments.md). With the shell's attachment reader the prompt says so in one
+  line. Acceptance (`packages/artboard/src/agent/attachments.test.ts`): `an attached
+picture fills an image element and a page background`, `an attached video becomes a
+video element with its length`, `an attached sound becomes an audio element in a deck`,
+  `a video refuses an attached sound in src and names addAudioClip`, `addAudioClip puts an
+attached sound on a lane`, `an attachment the run does not have refuses the batch`,
+  `a file that is no picture refuses the batch`, `a video refuses an embedded sound in src
+as it refuses an attached one`, `a sound or video the container reader cannot use refuses
+the batch`.
 - **SVG assets** (owner decision, 2026-11-14; svg-editor.md, SVG assets). In every
   build, `svg_asset_search {query, limit?}` (read) finds the SVG assets by name and tag
   (`id`, `name`, `tags`, `style`, `animated`, `aspect`; the four people set styles first, and
   its description says to pick people from them first, owner decision 2026-11-21,
   svg-asset-library.md 4), and `svg_asset_insert {asset, id?, width?}`
   (edit) places one as an SVG picture, into an image element or as a new centred picture,
-  one undo step. In-app only for now (`packages/cli/tests/catalog-parity.ts`).
+  one undo step. In-app only for now (`packages/cli/tests/catalog-parity.ts`). The SVG
+  Vector agent offers the same two tools from the same module
+  (`@gladoffice/artboard/agent/svg-asset-tools`); its insert adds editable shapes
+  (svg-editor.md, AI).
 - **Fonts.** The context names the fonts the document uses; `guide fonts` lists the
   self-hosted families by script (Latin, Chinese, Japanese, Korean, others), most used
   first, so the context stays short (`the context names the document's fonts and guide
@@ -988,6 +1342,83 @@ fonts lists the families`).
   newer minor is a `newer_minor` warning on `info`, `design_read` and every design verb and
   a warning issue of `design_check`, and is never written back in place; each value the
   reader reset is a `value_reset` warning issue of `design_check`.
+
+### Comments, generated pictures, paragraphs and table sizes
+
+The AI gap report of 2026-12-01 (items 8, 13 and 14) listed what the user could do in Design,
+Slides, Website & App and Video and the agent could not. Each op below runs the editor's own
+edit and, like every op, lands in the batch's one undo step. The ops live in their own modules
+(`agent/comment-ops.ts`, `agent/picture-ops.ts`, `agent/paragraph-ops.ts`,
+`agent/table-size-ops.ts`).
+
+- **Comments** (op group `comments`; the model is in
+  [editors/design-formatting.md](editors/design-formatting.md#comments-slides-p3)).
+  `design_read` lists each page's `comments` (`id`, `author`, `text`, `at`, `parent` on a
+  reply, `resolved` on a resolved thread); their text is the reviewers' data, never
+  instructions.
+  - `addComment {page, text, author?, id?, x?, y?}` posts a comment as the pane does: next to
+    the top-right corner of the element `id` names, at `x`/`y` (page px), or else at the pane's
+    staggered place. The author is `AI` unless given.
+  - `replyComment {comment, text, author?}` answers a thread. A reply to a reply joins its
+    thread's first comment, as in Docs.
+  - `resolveComment {comment, resolved?}` marks the thread resolved; `resolved: false` reopens it.
+  - `deleteComment {comment}` deletes a comment; a thread's first comment goes with its replies,
+    as Delete in the pane does.
+  - `addComment` and `replyComment` return the new comment's id as `created`.
+- **Pictures** (op group `pictures`):
+  - `addQrCode {page, text, color?, background?, id?, x?, y?, width?}` is Insert › QR code:
+    a re-encodable picture (`createQrImage`, the image keeps `generated`), with Insert › QR
+    code's colours and size (240 px at the 1280 px design scale), centred unless placed. `setQrCode {id, text?, color?, background?}` encodes it again.
+    Both run in the CLI too.
+  - `addEquation {page, latex, id?, x?, y?, height?}` and `setEquation {id, latex}` are
+    Insert › Equation: the LaTeX goes through the Docs pipeline (LaTeX → MathML) and is drawn
+    in the math font as a transparent PNG; the image keeps the LaTeX as `equation`.
+    LaTeX that does not parse is refused with the parser's message, in the CLI as well.
+    Drawing needs the browser: the app draws each formula of a batch before the batch runs.
+    The CLI refuses with "needs the app". `setEquation` keeps the height and the centre, as
+    the dialog's Update does. Without `height` a new equation is drawn at the dialog's size.
+  - `removeBackground {id}` is Picture Tools › Remove Background with the image editor's
+    one-click cut-out: the `imageEditor` host capability's `removePictureBackground`, which
+    runs the same model the image editor's own `removeBackground` op runs. The picture's
+    background turns transparent and the image's `src` becomes the PNG. The app makes the
+    cut-out before the batch runs; the CLI refuses with "needs the app". A picture where the
+    model finds no background is refused, and so is an image without a picture.
+- **Paragraphs** (op group `text`). `setRichText` paragraphs (and `setTableCell`'s) also
+  take the paragraph's `align`, `spaceBefore` and `spaceAfter` (px, 0–2000) and `level` (0–8,
+  the list indent level), and runs take `baseline` (`super`, `sub` or `none`: superscript
+  and subscript). `formatParagraphs {id, paragraphs?, align?, spaceBefore?, spaceAfter?,
+level?}` changes those of the paragraphs given (0-based indexes, default every paragraph)
+  without rewriting the text, as the paragraph controls do (`formatParagraphs` in
+  `text/runs.ts`); `null` hands a value back to the box. Bullets and numbering stay fields of
+  the box, as in the editor's controls (`listStyle`, `bulletChar`, `bulletColor`,
+  `bulletSize`, `numberStyle`, `numberStart` with `updateElement`), nested by each
+  paragraph's `level`. The editor has no list switch per paragraph, so the agent has none
+  either: only an imported file mixes listed and unlisted paragraphs in one box.
+- **Table sizes and borders** (op group `tables`):
+  - `setTableLayout {id, columnWidths?, rowHeights?}` takes one width per column and one
+    height per row (px, at least 8; `null` keeps that one). The table's box becomes their
+    sum, as dragging a border does.
+  - `setTableBorders {id, edges, color?, width?, rows?, cols?, reset?}` sets the borders of a
+    cell range: `rows` and `cols` are `[first, last]`, 0-based (default every row and
+    column). `edges` is `all`, `outer`, `inner`, `top`, `bottom`, `left`, `right` or
+    `diagonal` (top-left to bottom-right). `width` 0 removes the line; `reset: true` hands the
+    edges back to the table's own border. An edge two cells share is written on both, so it
+    draws as one line.
+  - The toolbar's All borders and No borders stay `updateElement` with `borderColor` and
+    `borderWidth`. `design_read` shows a table's `columnWidths` and `rowHeights`.
+
+Acceptance (`packages/artboard/src/agent/more-ops.test.ts`):
+`the comment ops add, reply, resolve and delete comments, and undo run restores them`,
+`design read lists comments with their threads`,
+`addQrCode adds a re-encodable QR picture and setQrCode encodes it again`,
+`an equation whose LaTeX does not parse is refused`,
+`equations and the cut-out are refused where nothing prepared them`,
+`the app draws an equation before the batch, one undo step`,
+`removeBackground puts the image editor's cut-out into the picture, one undo step`,
+`setRichText writes paragraph spacing, level and superscript runs`,
+`formatParagraphs changes the paragraphs given and keeps the text`,
+`setTableLayout sets column widths and row heights and the box follows`,
+`setTableBorders sets the outer and inner borders of a range`.
 
 ### Slides charts and tables for outside agents (deck spec and slides ops)
 
@@ -1034,6 +1465,20 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
   whole instead of losing the page. The message lists the element types and, for
   connectors and diagrams, the op that adds them after the build (`addConnector`,
   `addSmartArt`). An unknown field on a chart or table element is a warning that names it.
+- **Diagrams from the content** (Alpha borrow round, owner-approved 2026-12-02): the slides
+  design guide (`packages/pipelines/src/slides/guides/design.md`) has a content-type to
+  visual table: a hierarchy of levels → pyramid, reporting lines → tree, filtering or
+  conversion → funnel, a trade-off → balance or two columns, an anatomy → the object in the
+  centre with labels, a journey or steps → a path of numbered nodes, events → timeline,
+  plus cycle, Venn, 2 × 2 matrix, parallel points and charts. Each row names how to draw it
+  on a spec page (shapes and layouts the builder has), the `addSmartArt` layout (list,
+  process, cycle, hierarchy, pyramid, matrix, venn) and what to do when no shape or layout
+  fits (a funnel is flipped trapezoids or a sorted bar chart; a balance two columns). Two
+  rules close it: numbers and formulas go inside the diagram, and an explanatory diagram has
+  no decorative mascots or clip art. The same mapping, shorter, is in the slides op
+  reference's `addSmartArt` (pptx-ops `insert.md`), in the Docs `guide ops` recipes (in
+  Docs terms: numbered lists, tables, `insert_chart`, a picture with a numbered caption) and
+  in `agents.md` under Chart. Guide text only; the guide name and wording tests cover it.
 - **`slides_apply addChart`** takes `legend` (`none`, `bottom`, `top`, `right`, `left`;
   default `bottom`), `dataLabels` (default false) and `fontSize` (chart text, pt, 6 to 72;
   default the chart's own 10 pt) with design_apply's names, plus the chart text's `color`
@@ -1575,6 +2020,38 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     evaluation, 2026-11-13: asked for an FAQ and for a menu page on a three-page café site, the
     model added a page in the site's style that no nav, footer or button linked to, and its own
     reviews found no defects. Designs, decks and videos are never checked.
+  - `style`: an element that uses what the document's style never uses (stylepick.md 4.5,
+    owner decision 2026-12-02) (warn). The style is the one whose own colours the document
+    records (`design.items.colour` is `from-style:<id>`, as a style's defaults and Start blank
+    leave it); a document without one, or whose style has no never list, is not checked. The
+    host gives the rules (`DesignService.styleRules`, loaded on the check's first use; none
+    without a design service, as in the CLI). One finding per page and rule names every element
+    that breaks it (the first 12 ids, as other checks list them; the message counts them all): a
+    recorded design item whose option the list names (the elements that item writes: shapes
+    cards and pictures, lines dividers, borders, ornament lines and connectors, icons, charts,
+    photos pictures, fonts texts; a logo, video or QR code is never a style's), a gradient fill
+    (a shape's or a table cell's), a shadow, a soft shadow, a glow, a corner rounder than
+    `maxRadius` (a `pill` shape's ends count as half its shorter side; a button's or badge's
+    plate keeps its shapes option's control corners and is not counted, stylepick.md 4.5: a
+    plate exactly as stylepick's `platesOf` reads it, one shared predicate in
+    `packages/artboard/src/agent/plates.ts`; a small decoration inside a button covers less
+    than 80 % of it, is no plate and is counted), and a
+    text, fill, stroke or table cell colour in a never hue, each never hue its own finding (a
+    table's cells as drawn: each cell's fill, its table look's included; the colour of each run
+    that draws something (a letter, or an underlined or struck-through space), its own else the
+    look's or the table's; each list marker's own colour, else the same default; each edge's
+    own border, else the table's; a default that every cell overrides is drawn nowhere and is no
+    finding). Rules
+    the host cannot read (offline before they were cached) leave the check out with
+    `styleCheck: "not run: …"` in the output, never a clean result; when only the style's own
+    options cannot be read, every finding's fix says they could not be loaded, so the style's
+    alternative is not named (the page background's gradient finding included). The record holds no texture or ornaments option (`design.items` is the
+    eight design items), so a texture or ornament set kept from an earlier style is not found
+    yet (owner decision pending, 2026-12-02 retro review). The fix
+    names the style's allowed alternative: its own option of that item as a `restyle_design`
+    call, or for a flag the plain edit (a solid fill, no shadow, a hard offset shadow, the
+    radius in px, a colour of the style's palette). The in-app agent fixes them in its usual
+    check rounds; exported prompts never mention the check.
 - **Clipped away** (video-gaps item 16, 2026-11-18: the rainbow rebuild's rings, cut to a bow by
   their group's wipe, were reported running behind labels beyond the cut). `off-page`,
   `overlap` and `crossing` count only what an element's clips leave visible: the clips of its
@@ -1648,6 +2125,10 @@ fixture per check):
 - `empty-frame flags a picture frame with no picture and passes a placed picture`
 - `unlinked-page flags a site page no other page links to and passes one the nav links to`
 - `unlinked-page never flags a deck or a design`
+- `style flags a never item, a gradient, a shadow, a round corner and a never hue, with the style's alternative`
+  and `style passes a document without a style or without a never list`
+  (`packages/artboard/src/agent/critic-style.test.ts`)
+- `design_check reports the style rules the design service gives` (`render.test.ts`)
 - `findings are numbered by severity with page boxes and fixes`
 - `design_check returns findings and an overlay picture`
   (`packages/artboard/src/agent/render.test.ts`)

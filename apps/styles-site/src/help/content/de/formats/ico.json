@@ -1,0 +1,75 @@
+{
+  "title": "ICO-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
+  "description": "ICO ist das Windows-Symbolformat, auch für Favicons. Wie es mehrere Größen speichert: ICO aus Bildern erstellen oder im Browser in PNG umwandeln.",
+  "h1": "ICO",
+  "name": "Windows-Symbol",
+  "lead": "Eine ICO-Datei enthält ein Symbol in einer oder mehreren Größen. Windows verwendet sie für Programm- und Ordnersymbole, Websites als Favicon in Browser-Tabs.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.ico`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`image/vnd.microsoft.icon`, oft als `image/x-icon` gesendet"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Ein kleines Bildverzeichnis, jedes Bild als Bitmap oder PNG gespeichert"
+    },
+    {
+      "label": "Größte Größe",
+      "value": "256 × 256 px je Bild"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine ICO-Datei ist",
+      "paragraphs": [
+        "Eine ICO beginnt mit einem Verzeichnis ihrer Bilder: Breite, Höhe und Farbtiefe jedes Bildes sowie Position seiner Daten. Windows und Browser wählen die passendste Größe, etwa 16 px für einen Browser-Tab oder 256 px für ein großes Desktopsymbol.",
+        "Ältere Symbole speichern jedes Bild als Bitmap mit separater Ein-Bit-Maske. Seit Windows Vista kann ein Bild auch eine vollständige PNG sein, die stufenlose Transparenz bewahrt und für die Größe 256 px verwendet wird."
+      ]
+    },
+    {
+      "h2": "Was die App Bild mit ICO macht",
+      "paragraphs": [
+        "Die App Bild öffnet ICO mit dem eigenen Decoder des Browsers. Ein Symbol mit mehreren Größen öffnet sich als ein Bild in der vom Browser gewählten Größe. Sie können es bearbeiten; Datei › Speichern unter… mit **PNG-Bild (.png)** ergibt eine PNG mit Transparenz.",
+        "Speichern unter… als **Windows-Symbol (.ico)** erstellt aus jedem Bild eine ICO: vier PNG-Bilder mit 16, 32, 48 und 256 px, jeweils in das Quadrat eingepasst, der Rest transparent. Datei › Speichern schreibt ein geöffnetes Symbol auf dieselbe Weise."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Öffnet ICO als einzelnes Bild, erstellt aus jedem Bild ICO-Dateien mit 16, 32, 48 und 256 px und speichert ein Symbol als PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA oder BMP."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Größen pro Datei", "Transparenz", "Verwendung"],
+    "rows": [
+      {
+        "label": "ICO",
+        "cells": ["Mehrere", "Ja", "Windows-Symbole, Favicons"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Eine", "Ja", "Favicons und App-Symbole im Web"]
+      },
+      {
+        "label": "SVG",
+        "cells": ["Beliebig, skalierbar", "Ja", "In jede Größe skalierbare Symbole"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
+  "faq": [
+    {
+      "q": "Kann ich ein Symbol Pixel für Pixel bearbeiten?",
+      "a": "Ja. Vergrößern Sie bis zu 3200 %. Über 200 % zeichnet die App Bild jeden Pixel als scharfes Quadrat, damit Sie genau sehen, was Sie malen."
+    }
+  ]
+}

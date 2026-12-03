@@ -177,6 +177,8 @@ export default {
   'panels.properties': 'Eigenschappen',
   'panels.empty': 'Nog niets aanwezig',
   'panels.bookmarkDefault': 'Pagina {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'Bladwijzer voor de huidige pagina toevoegen',
   'panels.bookmarkRename': 'Naam wijzigen',
   'panels.bookmarkExpand': '‘{name}’ uitvouwen',
@@ -981,4 +983,13 @@ export default {
   'aiSteps.ocr': 'Tekst herkend',
   'aiSteps.render': 'Gerenderd: {pages}',
   'aiSteps.renderAll': 'Pagina’s gerenderd',
+  'aiSteps.annotationUpdate': 'Aantekening gewijzigd',
+  'aiSteps.linkAdd': 'Link toegevoegd',
+  'aiSteps.objectsList': 'Paginaobjecten gelezen',
+  'aiSteps.objectsDelete': 'Paginaobjecten verwijderd',
+  'aiSteps.objectTransform': 'Paginaobject verplaatst of gedraaid',
+  'aiSteps.objectsArrange': 'Paginaobjecten gerangschikt',
+  'aiSteps.textStyle': 'Tekststijl gewijzigd',
+  'aiSteps.redactArea': 'Gebieden weggelakt',
+  'aiSteps.redactionsApply': 'Markeringen voor weglakken toegepast',
 } satisfies Record<keyof typeof en, string>;

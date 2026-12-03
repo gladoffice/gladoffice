@@ -1,0 +1,102 @@
+{
+  "title": "Websites und Apps gestalten und HTML exportieren | GladOffice",
+  "description": "Websites, Landingpages und App-Bildschirme auf einer Leinwand gestalten, responsives HTML und CSS exportieren. Kostenlos im Browser, ohne Upload oder Konto.",
+  "h1": "Eine Website oder App gestalten und als HTML exportieren",
+  "lead": "Gestalten Sie Seiten auf einer Leinwand, prüfen Sie sie in Desktop-, Tablet- und Smartphone-Breite und exportieren Sie einen HTML- und CSS-Ordner für einen beliebigen Webhost.",
+  "fan": ["png", "glad", "html", "css", "pdf"],
+  "glance": [
+    {
+      "label": "Leinwand",
+      "text": "Eine neue Website beginnt mit 1440 × 1024 px; App-Bildschirme gibt es in Smartphone- und Tablet-Größen"
+    },
+    {
+      "label": "Vorlagen",
+      "text": "Fertige Website-Vorlagen und mobile App-Bildschirme. Die Karte Website & App auf der Startseite zeigt die Anzahl"
+    },
+    {
+      "label": "Gemeinsam mit Design",
+      "text": "Dieselben Werkzeuge für Text, Bilder, Effekte, Filter und Bibliotheken wie in der [Design-App](apps/design), einschließlich „Hintergrund entfernen“ und „Bild bearbeiten“"
+    },
+    {
+      "label": "Ansicht einpassen",
+      "text": "**An sichtbaren Bereich anpassen** (Ctrl+Alt+2, ⌘⌥2 auf dem Mac) zeigt einen bildschirmgroßen Ausschnitt der Vorschau; **An Breite und Höhe anpassen** (Ctrl+0) zeigt die gesamte Seite, egal wie lang sie ist"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Vorschau in jeder Breite",
+      "text": "In der oberen Leiste wechseln Sie zwischen An Bildschirm anpassen, Desktop, Laptop, Tablet und Smartphone. Die Zoomstufe bleibt erhalten. Breite und Höhe können Sie auch direkt in die Felder eingeben. Mit dem Griff am rechten Seitenrand stellen Sie die Breite von 320 bis 1920 px ein. Ein kurzer Griff links neben dem Rahmen am unteren Bildschirmrand regelt die Höhe von 320 bis 2400 px. Der Teil der Seite unterhalb der ersten Bildschirmhöhe ist abgedunkelt."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Automatisches Layout und Umbruchpunkte",
+      "text": "Gruppen mit automatischem Layout passen sich wie im Web an. Ändern Sie ein Element bei Tablet- oder Smartphonebreite, betrifft dies nur diese Breite: Blenden Sie es aus, verschieben Sie es in der Reihenfolge oder machen Sie aus einer Zeile eine **Wischleiste** oder ein **Akkordeon**."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Seite responsiv machen",
+      "text": "Ein Befehl wandelt eine feste Seite in ein automatisches Layout um. Kann die Seite nicht ohne Verschiebung ihres Designs umgewandelt werden, bleibt sie unverändert, und eine Meldung weist darauf hin."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Menüs, die auf Smartphones eingeklappt werden",
+      "text": "**Als Menü einklappen** macht aus einer Linkzeile bei kleinen Breiten eine Menüschaltfläche. **Beim Scrollen fixiert** hält Kopf- oder Fußzeilen an Ort und Stelle."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Formularsteuerelemente",
+      "text": "Fügen Sie Text-, E-Mail- und Zahlenfelder, mehrzeilige Textfelder, Kontrollkästchen, Optionsfelder, Auswahllisten und Schaltflächen hinzu. Sie werden als echte HTML-Formularelemente mit Beschriftungen exportiert und senden ihre Daten an die in den Website-Einstellungen festgelegte Adresse. Ein **Berechnetes Ergebnis** berechnet aus den Zahlenfeldern einen Wert und aktualisiert ihn bei der Eingabe."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Website-Einstellungen",
+      "text": "Unter Datei › Website-Einstellungen… legen Sie **Website-Titel**, Adresse, Beschreibung, **Vorschaubild für geteilte Links**, **Favicon** und Sprache fest. Beim Export werden diese Angaben auf jede Seite geschrieben, damit Ihre Website in Suchergebnissen und geteilten Links richtig erscheint. Unter **Formulare senden an** bestimmen Sie Ziel und Methode (POST oder GET)."
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Helle und dunkle Farben",
+      "text": "Eine exportierte Website oder App folgt der Hell- oder Dunkel-Einstellung des Besuchers und hat einen kleinen Umschalter."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Die Website in ihrer späteren Funktion präsentieren",
+      "text": "Präsentieren zeigt die exportierten Seiten im Vollbild: Sie scrollen, spielen Effekte ab und folgen Links zwischen Seiten. Eine App erscheint als klickbarer Prototyp."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Sauberes HTML und CSS",
+      "text": "Responsive Seiten werden mit Flexbox und Media Queries exportiert. Schaltflächen werden zu Links oder `<button>`-Elementen, einfache Formen zu CSS statt Bildern."
+    },
+    {
+      "glyph": "globe",
+      "title": "Eingebettete Videos, Karten und Beiträge",
+      "text": "Fügen Sie einen Einbettungscode für ein Video, eine Karte oder einen Beitrag ein. Er lädt erst nach Drücken von Vorschau und auf der exportierten Website von seinem Anbieter."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Speichern und exportieren",
+      "paragraphs": [
+        "Der Website-Ordner ist ein ZIP mit `index.html`, weiteren Seiten, gemeinsamem CSS und JavaScript, Design-Tokens sowie den verwendeten Schriften und Bildern. Links zwischen Dateien sind relativ, sodass die Website nach dem Entpacken funktioniert. Eine README beschreibt die Seiten für Entwickler oder KI-Agenten.",
+        "Die einzelne HTML-Datei enthält alle Stile, Skripte, Schriften und Bilder in einer Datei. Jede Seite wird zu einem Abschnitt, und Links zwischen Seiten werden zu Links innerhalb der Datei.",
+        "Eine exportierte Seite wird ab der ersten Darstellung durch CSS dimensioniert und springt daher nicht beim Ausführen eines Skripts. Seiten mit automatischem Layout ordnen sich neu an; andere skalieren zum Fenster. Markieren Sie **Exaktes Layout**, um jede Seite pixelgenau zu exportieren."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Senden die Formulare Daten irgendwohin?",
+      "a": "Nur an das von Ihnen festgelegte Ziel. Unter Datei › Website-Einstellungen… geben Sie bei **Formulare senden an** eine Webadresse oder `mailto:`-Adresse und die Methode POST oder GET an. Exportierte Formulare senden dorthin. Ohne Adresse wird nichts gesendet. GladOffice betreibt keinen Formulardienst, und der Editor selbst versendet nie ein Formular."
+    },
+    {
+      "q": "Kann ich mobile App-Bildschirme gestalten?",
+      "a": "Ja. Beginnen Sie mit einer mobilen App-Vorlage. Der Breitenumschalter bietet Kleines Smartphone, Smartphone, Großes Smartphone und Tablet."
+    },
+    {
+      "q": "Kann ich das HTML nach dem Export bearbeiten?",
+      "a": "Ja. Der Export ist gewöhnliches HTML und CSS. Sie können `.html`-Dateien in der [App Code & Text](apps/text) öffnen."
+    }
+  ],
+  "related": ["apps/design", "apps/text", "apps/svg"]
+}

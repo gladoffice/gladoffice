@@ -14,7 +14,7 @@
   import FlipButtons from './FlipButtons.svelte'
   import PictureFillPopover from './PictureFillPopover.svelte'
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
-  import { isLayeredKind, LINE_KINDS, setLineKind, STROKE_STYLES } from './shared'
+  import { isLayeredKind, LINE_KINDS, lineKindValue, setLineKind, STROKE_STYLES } from './shared'
   import { designScale } from '../actions'
   import { fillToCss, setShapeFill } from '../../utils/fills'
   import { themeOf } from '../../utils/theme'
@@ -144,6 +144,7 @@
           el.fillPattern = { ...pattern }
           el.fill = pattern.fg
           delete el.fillImage
+          delete el.fillSketch
         } else delete el.fillPattern
       },
       { transient: true },
@@ -154,10 +155,26 @@
       ids,
       (el) => {
         if (el.type !== 'shape') return
-        // a texture replaces a pattern or picture fill; the fill stays the colour under it
+        // a texture replaces a pattern, picture or hand-drawn fill; the fill stays the colour under it
         delete el.fillPattern
+        delete el.fillSketch
         if (image) el.fillImage = image
         else delete el.fillImage
+      },
+      { transient },
+    )}
+  sketch={s.fillSketch ?? null}
+  onSketch={(sketch, transient) =>
+    editor.updateElements(
+      ids,
+      (el) => {
+        if (el.type !== 'shape') return
+        // a hand-drawn fill replaces a pattern or picture fill; the fill stays its colour
+        if (sketch) {
+          el.fillSketch = { ...sketch }
+          delete el.fillPattern
+          delete el.fillImage
+        } else delete el.fillSketch
       },
       { transient },
     )}
@@ -272,7 +289,7 @@
         <span class="field-label">{t('Line kind')}</span>
         <select
           class="kind-select artboard-select"
-          value={s.strokeKind ?? ''}
+          value={lineKindValue(s)}
           onchange={(e) => {
             const value = e.currentTarget.value
             editor.updateElements(ids, (el) => {

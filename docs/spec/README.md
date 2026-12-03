@@ -16,6 +16,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [map.md](map.md)                               | Where to change X: common changes and the files each one touches                                                  |
 | [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock                                                   |
 | [version-history.md](version-history.md)       | Local version history: a version per save, retention, the dialog, Preview, Restore, Compare                       |
+| [git-folder.md](git-folder.md)                 | Git folders (desktop): a folder's history in git, package folders, generated messages, notes, AI commits          |
 | [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance (index; parts in `editors/`)                                     |
 | [gladdoc.md](gladdoc.md)                       | `.gladdoc`: the git-friendly Docs format, its codec package, Docs Save As, folder form, CLI and MCP               |
 | [gladsheet.md](gladsheet.md)                   | `.gladsheet`: the git-friendly Sheets format, its codec, the merge check, Save As, CLI and MCP                    |
@@ -23,7 +24,8 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [image-editor.md](image-editor.md)             | The image editor: layers, tools, patch, Edit image, the Image kind                                                |
 | [viewers.md](viewers.md)                       | Viewers (e-book, archive, font, email, calendar, notebook, video, 3D), the Other viewers page, more formats       |
 | [conversions.md](conversions.md)               | Conversion gaps: text encodings, unknown files and hex, data and subtitle formats, picture, Sheets, Slides, PDF   |
-| [knowledge-site.md](knowledge-site.md)         | Knowledge site: pages for every app, format and common conversion, inside the styles site's Astro project         |
+| [help-site.md](help-site.md)                   | Help site (`/help`): pages for every app, format and common conversion, inside the styles site's Astro project    |
+| [docs-site.md](docs-site.md)                   | Developer docs (`/docs`): file formats, versions, samples, changelog, CLI, MCP, AI operations, generated          |
 | [audio.md](audio.md)                           | The audio editor: waveform edits, effects, tracks, recording, formats                                             |
 | [video.md](video.md)                           | The Video kind: scenes, element times, audio tracks, timeline, sound, HyperFrames                                 |
 | [fly-through.md](fly-through.md)               | Shared scenes and camera stops for decks, videos and websites, six kinds, editing and exports                     |

@@ -1,0 +1,103 @@
+{
+  "title": "Plik SRT: napisy i jak je edytować | GladOffice",
+  "description": ".srt zawiera napisy wideo jako numerowane wpisy z czasem początku i końca. Edytuj tekst i czasy w przeglądarce, konwertuj SRT na WebVTT do internetu.",
+  "h1": "SRT",
+  "name": "Napisy SubRip",
+  "lead": "SRT to najpowszechniejszy format napisów. Każdy napis ma numer, czas początku i końca oraz co najmniej jeden wiersz tekstu.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.srt`"
+    },
+    {
+      "label": "Twórca",
+      "value": "SubRip, program Windows odczytujący napisy z wideo"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Napisy zapisane zwykłym tekstem"
+    },
+    {
+      "label": "Standard",
+      "value": "Brak formalnego standardu; powszechna konwencja"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik SRT",
+      "paragraphs": [
+        "Napisy są rozdzielone pustym wierszem. Pierwszy wiersz napisu to numer, drugi to czasy w postaci `00:01:02,500 --> 00:01:05,000` (godziny, minuty, sekundy i milisekundy po przecinku), potem tekst. Wiele odtwarzaczy odczytuje też `<i>`, `<b>` i `<u>` jako kursywę, pogrubienie i podkreślenie.",
+        "Odtwarzacze, edytory wideo i serwisy wideo odczytują SRT, a witryny napisów go oferują. Wideo HTML w internecie wymaga WebVTT, więc SRT często konwertuje się do użycia w witrynie."
+      ]
+    },
+    {
+      "h2": "Co Kod i tekst robi z SRT",
+      "list": [
+        {
+          "text": "Otwiera jako zwykły tekst, aby poprawić literówkę, zmienić czas lub podzielić wiersz. Znajdź i zamień z wyrażeniami regularnymi pomaga zmieniać wiele napisów naraz."
+        },
+        {
+          "text": "Odczytuje UTF-8, UTF-16 i starsze kodowania, np. GBK, Big5 lub Windows-1252, często używane w starych napisach, i domyślnie zapisuje jako UTF-8."
+        },
+        {
+          "text": "Plik › Zapisz jako… › Napisy WebVTT (.vtt) konwertuje plik. Czasy otrzymują `.` przed milisekundami, numery napisów znikają, a `<i>`, `<b>` i `<u>` pozostają; inne znaczniki, np. `<font>`, są usuwane."
+        }
+      ]
+    },
+    {
+      "h2": "Napisy w edytorze Wideo",
+      "paragraphs": [
+        "W edytorze [Wideo](apps/movie) polecenie Importuj napisy… w menu wiersza Napisy wczytuje plik `.srt` jako napisy wideo. Tak samo działa upuszczenie pliku na wideo. Czasy, tekst i podziały wierszy są zachowywane, ale tagi i kody położenia nie. Eksportuj napisy (.srt) z tego samego menu zapisuje napisy z powrotem."
+      ]
+    },
+    {
+      "h2": "Ograniczenia",
+      "list": [
+        {
+          "text": "Nie ma osi czasu ani podglądu wideo: czasy edytujesz jako tekst."
+        },
+        {
+          "text": "Odtwarzacz [aplikacji Wideo](apps/video) nie wczytuje plików napisów znajdujących się obok wideo."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otwiera i zapisuje jako tekst oraz konwertuje na WebVTT przez Plik › Zapisz jako…"
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Format czasu", "Stylowanie", "Używany przez"],
+    "rows": [
+      {
+        "label": "SRT",
+        "cells": [
+          "`00:01:02,500`",
+          "Podstawowe znaczniki w wielu odtwarzaczach",
+          "Odtwarzacze, edytory, witryny napisów"
+        ]
+      },
+      {
+        "label": "WebVTT",
+        "cells": [
+          "`00:01:02.500`",
+          "Ustawienia napisów, klasy, CSS",
+          "Wideo HTML w przeglądarkach, strumieniowanie"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Dlaczego napisy pokazują dziwne znaki?",
+      "a": "Plik prawdopodobnie zapisano w starszym kodowaniu regionalnym. Kliknij kodowanie na pasku stanu, wybierz Otwórz ponownie z kodowaniem, wskaż właściwe i zapisz; plik będzie zapisany jako UTF-8."
+    },
+    {
+      "q": "Czy mogę przesunąć wszystkie czasy napisów naraz?",
+      "a": "Nie, nie ma polecenia przesuwania ani rozciągania czasów. Możesz zmieniać je pojedynczo lub przez Znajdź i zamień."
+    }
+  ],
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+}

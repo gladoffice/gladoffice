@@ -1,0 +1,106 @@
+{
+  "title": "Visualizzatore 3D gratis per GLB, glTF, OBJ e STL | GladOffice",
+  "description": "Visualizza modelli GLB, glTF, OBJ e STL nel browser: orbita, reticolo, dimensioni e triangoli. Converti tra GLB, OBJ e STL. Gratis, senza upload.",
+  "h1": "Visualizza e converti modelli 3D nel browser",
+  "lead": "Apri un file GLB, glTF, OBJ o STL, ruotalo, controlla dimensioni e triangoli e salvalo in GLB, OBJ o STL.",
+  "fan": ["obj", "gltf", "glb", "stl"],
+  "glance": [
+    {
+      "label": "File glTF",
+      "text": "Solo autonomi: un `.gltf` con `.bin` o immagini in altri file si apre senza di essi o non si apre affatto"
+    },
+    {
+      "label": "glTF compresso",
+      "text": "Apre i file che usano Draco, meshopt e KTX2; ogni decodificatore viene caricato solo quando il file lo richiede"
+    },
+    {
+      "label": "Richiede",
+      "text": "WebGL nel browser"
+    },
+    {
+      "label": "Nuovo documento",
+      "text": "Nessuno. L'app Modello 3D apre un file; il suo collegamento ti chiede di sceglierne uno"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "rotate-3d",
+      "title": "Orbita, spostamento e zoom",
+      "text": "Trascina per ruotare il modello, spostati e ingrandisci con il mouse o il tocco. Da tastiera, le frecce spostano, Maiusc, Ctrl o ⌘ con le frecce orbitano e + e - regolano lo zoom."
+    },
+    {
+      "glyph": "rotate-ccw",
+      "title": "Reimposta vista",
+      "text": "**Reimposta vista** riporta l'intero modello in vista dall'angolazione iniziale."
+    },
+    {
+      "glyph": "box",
+      "title": "Fil di ferro",
+      "text": "**Fil di ferro** mostra i triangoli della mesh, così puoi valutarne la densità."
+    },
+    {
+      "glyph": "grid-3x3",
+      "title": "Griglia e assi",
+      "text": "All'apertura di un modello la griglia sul piano è attiva e gli assi sono disattivati. Attivali o disattivali nella riga File. Sfondo e griglia seguono il tema chiaro o scuro."
+    },
+    {
+      "glyph": "ruler",
+      "title": "Dimensioni, triangoli e vertici",
+      "text": "Sotto il modello vedi larghezza, altezza e profondità nelle unità del file, il numero di triangoli e quello dei vertici (posizioni distinte)."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Converti tra GLB, OBJ e STL",
+      "text": "File › Salva con nome scrive il modello in GLB, OBJ o STL. Ogni esportatore viene caricato solo quando lo usi."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Nessun contenuto esterno viene scaricato",
+      "text": "I file esterni citati da un modello non vengono mai scaricati. Le immagini esterne e il file dei materiali `.mtl` di un OBJ sono elencati sotto il modello come non caricati."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apertura dei file di modelli 3D",
+      "list": [
+        {
+          "text": "**GLB** e **glTF** autonomi: mesh, materiali, texture incorporate e colori dei vertici, mostrati con un'illuminazione neutra."
+        },
+        {
+          "text": "**OBJ**: geometria, nomi di oggetti e materiali e colori dei vertici, se presenti. Colori e texture del file `.mtl` non vengono letti, quindi il modello è mostrato con un materiale semplice."
+        },
+        {
+          "text": "**STL**, binario o di testo: i triangoli, mostrati in grigio neutro illuminato da entrambi i lati, oppure nei colori del file se uno STL binario li contiene."
+        }
+      ]
+    },
+    {
+      "h2": "Salvataggio ed esportazione",
+      "list": [
+        {
+          "text": "**GLB**: mesh, materiali, texture, colori dei vertici e albero dei nodi. Le animazioni e la compressione Draco o meshopt non vengono salvate. Il reticolo, la griglia e gli assi fanno parte della vista e non vengono mai scritti nel file."
+        },
+        {
+          "text": "**OBJ**: geometria, coordinate delle texture, normali, nomi degli oggetti e colori dei vertici, con le posizioni trasformate nella collocazione finale. Non viene scritto un file `.mtl`, quindi materiali e texture si perdono."
+        },
+        {
+          "text": "**STL**: un solo STL binario con tutti i triangoli del modello uniti e nient'altro: niente colori, texture o unità."
+        },
+        {
+          "text": "L'app Modello 3D non ridimensiona mai un modello. I numeri vengono scritti come sono stati letti. I file STL e OBJ non hanno unità e gli STL per stampa 3D sono di solito in millimetri, mentre glTF usa i metri. Uno STL salvato in GLB può quindi apparire 1,000 volte troppo grande in un altro programma; ridimensionalo lì."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Il visualizzatore riproduce animazioni?",
+      "a": "No. Un modello animato è mostrato fermo, nella posa memorizzata nel file."
+    },
+    {
+      "q": "Posso modificare il modello?",
+      "a": "No. L'app Modello 3D visualizza e converte. Il menu File ha Apri e Salva con nome, ma non Salva."
+    }
+  ],
+  "related": ["apps/video", "apps/image", "apps/design"]
+}

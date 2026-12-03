@@ -1,0 +1,91 @@
+{
+  "title": "Convert CBZ to EPUB free, fixed-layout comics | GladOffice",
+  "description": "Convert CBZ comics to fixed-layout EPUB in your browser: one page per image, images unchanged, first page as cover. Free, no upload, no account.",
+  "h1": "Convert CBZ to EPUB",
+  "lead": "Turn a CBZ comic into a fixed-layout EPUB for e-readers and apps that read EPUB but not CBZ. Each image becomes one page.",
+  "app": "ebook",
+  "why": {
+    "h2": "Why convert CBZ to EPUB",
+    "text": "Many reading apps and e-readers, such as Apple Books, open EPUB but not CBZ. A fixed-layout EPUB keeps every comic page as a whole image instead of reflowing it.",
+    "src": [
+      "general: EPUB fixed layout (EPUB 3 rendition properties), reader support for CBZ and EPUB"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Choose your CBZ",
+      "text": "Press **Open E-book** on this page, then pick the `.cbz` file, or drop it on the GladOffice window.",
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/file-kind.ts ebook"]
+    },
+    {
+      "title": "Save as EPUB",
+      "text": "Choose File › Save As and pick **EPUB E-book (.epub)**.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_epub"
+      ]
+    },
+    {
+      "title": "Choose where to save",
+      "text": "Save the EPUB.",
+      "src": ["docs/spec/viewers.md › The viewer frame"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every page image, stored in the EPUB as the same file, not recompressed.",
+      "src": [
+        "packages/ebook/src/convert/model.ts fileFor",
+        "packages/ebook/tests/convert.test.ts a CBZ becomes an EPUB with a page per picture"
+      ]
+    },
+    {
+      "text": "The page order, by file name with numbers counted as numbers.",
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js sort"]
+    },
+    {
+      "text": "The first page as the cover.",
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/comic-book.js getCover",
+        "packages/ebook/tests/epub-write.test.ts the cover is declared for EPUB 2 and 3 readers"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The EPUB is marked as fixed layout (`rendition:layout` pre-paginated, no spreads), one XHTML page per image.",
+      "src": [
+        "packages/ebook/src/epub-write.ts fixedLayout",
+        "packages/ebook/tests/convert.test.ts a CBZ becomes an EPUB with a page per picture"
+      ]
+    },
+    {
+      "text": "The table of contents lists every page by its image's file name.",
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js toc"]
+    },
+    {
+      "text": "The title is the file name; series, number and creators from `ComicInfo.xml` are not carried over.",
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js metadata"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why are some pages missing?",
+      "a": "Only images whose extension is in lower case are used: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` and `.avif`. A page named `PAGE01.JPG` is skipped.",
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js exts"]
+    },
+    {
+      "q": "Can I convert a CBR?",
+      "a": "No. CBR comics are RAR archives, which GladOffice does not read.",
+      "src": ["docs/spec/viewers.md › Kinds"]
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-azw3",
+    "convert/epub-to-pdf",
+    "formats/cbz",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

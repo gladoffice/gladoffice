@@ -22,6 +22,7 @@ import {
   MAX_INSTRUCTIONS,
   modelReadsPictures,
   onConfigurationChange,
+  providerOrigin,
   setConfiguration,
   setInstructions,
   type AiInstructions,
@@ -118,12 +119,29 @@ export interface AiPanelOptions {
    * extension's), for the Status line's probe; undefined without one (docs/spec/ai-acp.md).
    */
   agentHost?: () => AgentHost | undefined | Promise<AgentHost | undefined>
+  /**
+   * Whether the settings start expanded (the default). The agent dock collapses them to
+   * their summary line once a provider is configured (docs/spec/shell.md, Agent dock).
+   */
+  open?: boolean
+}
+
+export interface AiPanelHandle {
+  dispose(): void
+  /** expand or collapse the settings under their summary line */
+  setOpen(open: boolean): void
+  /** whether the settings are expanded now */
+  readonly open: boolean
+  /** focus the first field (the provider menu) */
+  focus(): void
+  /** the Instructions section follows the active tab's editor; the rest of the form stays */
+  setEditor(editor: string | undefined): void
 }
 
 export async function mountAiPanel(
   container: HTMLElement,
   options: AiPanelOptions = {},
-): Promise<{ dispose(): void }> {
+): Promise<AiPanelHandle> {
   const strings = await aiSettingsStrings(options.lang)
   const wording: Wording = isMobileAi() ? MOBILE : isDesktopAi() ? DESKTOP : {}
   const t = (key: AiPanelKey, params?: Record<string, string>) => {
@@ -144,12 +162,13 @@ export async function mountAiPanel(
     button[type=submit] {border-color:var(--accent,ButtonBorder);background:var(--accent,ButtonFace);color:var(--surface,ButtonText)}
     .buttons {display:flex;gap:8px;flex-wrap:wrap} .muted {font-size:12px;color:var(--text-secondary,GrayText)} [role=status] {white-space:pre-wrap;margin:10px 0}
     details {border-bottom:1px solid var(--border,ButtonBorder)} summary {padding:12px 16px;cursor:pointer}
+    .summary-status {display:block;overflow-wrap:anywhere} .summary-status:empty {display:none}
     fieldset {border:1px solid var(--border,ButtonBorder);border-radius:6px;margin:12px 0;padding:8px 12px} legend {padding:0 4px} fieldset[hidden],label[hidden] {display:none}
     textarea {display:block;width:100%;margin-top:4px;resize:vertical}
     .acp-status p {margin:4px 0} .acp-line {display:flex;gap:8px;align-items:center;flex-wrap:wrap} .acp-line code {overflow-wrap:anywhere} .acp-copy {padding:2px 8px}
     .acp-local h3 {font-size:15px;margin:16px 0 4px} .acp-local label {margin:6px 0} .acp-notice {border:1px solid var(--border,ButtonBorder);border-radius:6px;padding:4px 12px;margin:6px 0} .acp-notice ul {margin:4px 0;padding-inline-start:20px} .acp-local [hidden] {display:none}
   </style>
-  <details open><summary>${h('settingsSummary')}</summary><form id="settings" class="gladoffice-form">
+  <details id="settings-details"${options.open === false ? '' : ' open'}><summary>${h('settingsSummary')}<span id="summary-status" class="muted summary-status"></span></summary><form id="settings" class="gladoffice-form">
     <h2>${h('byokTitle')}</h2>
     <p class="muted">${h('byokNote')}</p>
     <label>${h('provider')}<select id="provider"></select></label>
@@ -257,6 +276,48 @@ export async function mountAiPanel(
     }
   })
   const stopListening = onConfigurationChange(showInstructionsSection)
+  /** The summary's one line: provider · model · whether the key is remembered (docs/spec/ai.md, Settings). */
+  const summaryStatus = get('summary-status')
+  const summaryLine = (saved: AiConfiguration): string => {
+    const choice = choiceOf(saved)
+    const keyless = saved.provider === 'acp' || saved.provider === 'prompt'
+    let host = ''
+    try {
+      host = choice === 'custom' && saved.baseUrl ? new URL(saved.baseUrl).host : ''
+    } catch {
+      /* an address the form refused shows the provider's name */
+    }
+    const name =
+      NAMES[choice] ??
+      (host ||
+        t(
+          choice === 'acp'
+            ? 'localAgent'
+            : choice === 'prompt'
+              ? 'copyPromptProvider'
+              : 'customProvider',
+        ))
+    const detail =
+      saved.provider === 'acp'
+        ? saved.agent === 'custom'
+          ? t('acpCustomAgent')
+          : (acpAgent(saved.agent ?? '')?.name ?? '')
+        : saved.model
+    const kept = keyless ? '' : t(saved.remember ? 'statusKeyRemembered' : 'statusKeySession')
+    return [name, detail, kept].filter(Boolean).join(' · ')
+  }
+  let summaryRevision = 0
+  const refreshSummary = () => {
+    const revision = ++summaryRevision
+    void getConfiguration().then(
+      (saved) => {
+        if (revision === summaryRevision)
+          summaryStatus.textContent = saved ? summaryLine(saved) : ''
+      },
+      () => {},
+    )
+  }
+  const stopSummary = onConfigurationChange(refreshSummary)
   // the mobile app has no agent host and no live tools (docs/spec/ai-acp.md, Settings;
   // docs/spec/ai-copy-prompt.md)
   for (const id of CHOICES) {
@@ -362,18 +423,34 @@ export async function mountAiPanel(
     get('thinking-label').hidden =
       keyless || !isDeepSeekEndpoint(PRESETS[choice]?.baseUrl ?? endpoint.value)
   }
+  // A saved key is bound to the origin it was saved for: no request to another origin takes
+  // it, whatever the dialog did since, and the field empties once the form points elsewhere
+  // (docs/spec/ai.md, Settings). `keyOrigin` is null while the field holds a key the user
+  // typed and has not saved; a typed key follows the provider.
+  let keyOrigin: string | null = null
+  const keyMoved = (configuration: AiConfiguration) => {
+    const origin = providerOrigin(configuration)
+    return keyOrigin !== null && origin !== null && origin !== keyOrigin
+  }
+  const dropMovedKey = () => {
+    if (!keyMoved(formConfiguration())) return
+    key.value = ''
+    keyOrigin = null
+  }
   try {
     const saved = await getConfiguration()
     if (saved) {
       provider.value = choiceOf(saved)
       model.value = saved.model
       key.value = saved.apiKey
+      if (saved.apiKey) keyOrigin = providerOrigin(saved)
       endpoint.value = saved.baseUrl ?? ''
       // absent is Auto (docs/spec/ai.md, Thinking)
       thinking.value = saved.thinking === undefined ? 'auto' : saved.thinking ? 'on' : 'off'
       pictures.checked = modelReadsPictures(saved) !== false
       remember.checked = saved.remember
       acpChosen = saved.agent ?? ''
+      summaryStatus.textContent = summaryLine(saved)
     }
   } catch {
     status.textContent = t('storageUnavailable')
@@ -392,6 +469,7 @@ export async function mountAiPanel(
   provider.addEventListener('change', () => {
     model.value = ''
     endpoint.value = PRESETS[provider.value as Choice]?.baseUrl ?? ''
+    dropMovedKey()
     suggest()
     updateHelp()
     void probe()
@@ -400,7 +478,10 @@ export async function mountAiPanel(
     acpChosen = acpAgentSelect.value
     showAcp()
   })
-  endpoint.addEventListener('input', updateHelp)
+  endpoint.addEventListener('input', () => {
+    dropMovedKey()
+    updateHelp()
+  })
   // a model id the app knows sets the pictures box; the user can still change it
   model.addEventListener('input', () => {
     const reads = KNOWN_MODEL_PICTURES[model.value.trim()]
@@ -409,7 +490,15 @@ export async function mountAiPanel(
   // a preset's address is its own (its field is hidden: a preset picked before the
   // settings finished loading left it empty)
   const baseUrl = () => PRESETS[provider.value as Choice]?.baseUrl ?? endpoint.value
-  const formConfiguration = (): AiConfiguration =>
+  // what Save and Test connection take: never a saved key for another origin
+  const formConfiguration = (): AiConfiguration => {
+    const configuration = formFields()
+    return keyMoved(configuration) ? { ...configuration, apiKey: '' } : configuration
+  }
+  key.addEventListener('input', () => {
+    keyOrigin = null
+  })
+  const formFields = (): AiConfiguration =>
     provider.value === 'prompt'
       ? { provider: 'prompt', apiKey: '', model: '', remember: remember.checked }
       : provider.value === 'acp'
@@ -441,8 +530,15 @@ export async function mountAiPanel(
   get<HTMLFormElement>('settings').addEventListener('submit', async (event) => {
     event.preventDefault()
     const revision = ++settingsRevision
+    // The key is bound to its origin now, before the configuration is installed and storage
+    // awaited: a provider change while the save is pending must not carry it along. A
+    // configuration with no key (Copy prompt, a local agent) leaves the field's binding.
+    const configuration = formConfiguration()
+    const boundBefore = keyOrigin
+    const bound = configuration.apiKey.trim() ? providerOrigin(configuration) : null
+    if (bound) keyOrigin = bound
     try {
-      const result = await setConfiguration(formConfiguration())
+      const result = await setConfiguration(configuration)
       showInstructionsSection()
       if (revision !== settingsRevision) return
       const saved = t(
@@ -456,7 +552,10 @@ export async function mountAiPanel(
       const warning = blocked(result.configuration)
       status.textContent = warning ? `${saved} ${warning}` : saved
     } catch (error) {
+      // a later save or test has started: its binding stands, never this one's old one
       if (revision !== settingsRevision) return
+      // nothing was saved: the field keeps the binding it had (unless it has moved on since)
+      if (bound && keyOrigin === bound) keyOrigin = boundBefore
       // host exception text is never shown: it is not in the panel's language
       status.textContent =
         error instanceof AiConfigurationError ? t(`error_${error.problem}`) : t('saveFailed')
@@ -518,11 +617,28 @@ export async function mountAiPanel(
       status.textContent = t('forgetFailed')
     }
   })
+  const details = get<HTMLDetailsElement>('settings-details')
   return {
     dispose() {
       stopListening()
+      stopSummary()
       key.value = ''
       host.remove()
+    },
+    setOpen(open: boolean) {
+      details.open = open
+    },
+    get open() {
+      return details.open
+    },
+    focus() {
+      provider.focus()
+    },
+    setEditor(editor) {
+      if (!editor || !(INSTRUCTION_EDITORS as readonly string[]).includes(editor)) return
+      if (instructionsEditor.value === editor) return
+      instructionsEditor.value = editor
+      showInstructions()
     },
   }
 }

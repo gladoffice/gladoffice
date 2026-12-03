@@ -418,6 +418,22 @@ describe('line', () => {
     flushSync()
     expect('strokeKind' in get<LineElement>(id)).toBe(false)
   })
+
+  it('the Line kind list sets two passes', async () => {
+    const id = show(createLine())
+    const select = command<HTMLSelectElement>('line.Line kind', 'select')
+    select.value = 'hand-drawn:2'
+    await fireEvent.change(select)
+    flushSync()
+    expect(get<LineElement>(id)).toMatchObject({ strokeKind: 'hand-drawn', strokePasses: 2 })
+    expect(select.value).toBe('hand-drawn:2')
+    // any other choice draws once
+    select.value = 'hand-drawn'
+    await fireEvent.change(select)
+    flushSync()
+    expect(get<LineElement>(id).strokeKind).toBe('hand-drawn')
+    expect('strokePasses' in get<LineElement>(id)).toBe(false)
+  })
 })
 
 describe('form control', () => {

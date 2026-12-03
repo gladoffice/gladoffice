@@ -1,0 +1,133 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The GladOffice intro on every Help page (docs/spec/help-site.md, Rules › The
+   GladOffice intro; components/GladLine.astro), after help.css, in its tokens. */
+
+/* the GladOffice intro (owner, 2026-11-13, 2026-11-16): the lead line with the fold button,
+   then the four cards, open by default; folded (`glad-min` on <html>) the lead line alone; at
+   760 px and narrower it moves to the end of the page (below) */
+.glad {
+  border-top: 1px solid var(--line);
+  padding: 24px 0;
+}
+.glad-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.glad-line {
+  margin: 0;
+  font-family: var(--display);
+  font-stretch: 92%;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+/* the logo and the name: one link home, no underline, the smile redrawn on hover and focus
+   by the top bar's rule (topbar.css, .gladoffice-logo-link) */
+.glad-brand {
+  color: inherit;
+  text-decoration: none;
+  /* the mark never wraps away from its name */
+  white-space: nowrap;
+  /* the name's own font would make its inline box taller than the sentence's line (a pixel
+     with Outfit under Bricolage Grotesque, more under a CJK face): the link adds no height */
+  line-height: 0;
+}
+/* the top bar logo's lockup (apps/web/src/logo.ts) in em, whatever the sentence's size or
+   font: its name is 77 logo units to the em, so the 96-unit mark box is 1.247em, ends 24
+   units (0.312em) before the name and has its centre, the ring's, 27.53 units (0.358em) above
+   the baseline, on the middle of the name's letters as in the bar. The margins leave a box of
+   no height at the mark's centre, so the mark never makes the line taller. */
+.glad-brand .gladoffice-logo-mark {
+  --mark: 1.247em;
+  display: inline-block;
+  width: var(--mark);
+  height: var(--mark);
+  margin-block: calc(var(--mark) / -2);
+  margin-inline-end: 0.312em;
+  vertical-align: 0.358em;
+}
+.glad-toggle {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.glad-toggle[hidden],
+.glad-min .glad-cards {
+  display: none;
+}
+.glad-toggle:hover {
+  border-color: var(--k-ink);
+}
+main .glad-toggle:focus-visible {
+  border-radius: 999px;
+}
+.glad-toggle svg {
+  transition: transform 0.15s ease;
+}
+.glad-min .glad-toggle svg {
+  transform: rotate(180deg);
+}
+.glad-cards {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 32px;
+}
+.glad-cards li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-content: start;
+  gap: 4px 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.glad-cards .gl {
+  grid-row: 1 / 3;
+  margin-top: 2px;
+  color: var(--k-ink);
+}
+.glad-cards b {
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (max-width: 1100px) {
+  .glad-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* a phone: the intro moves to the end of the page, before the end call, its cards in a column */
+@media (max-width: 760px) {
+  main {
+    display: flex;
+    flex-direction: column;
+  }
+  .glad {
+    order: 1;
+    padding: 32px 0;
+  }
+  .endcta {
+    order: 2;
+  }
+  .glad-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .glad-cards li {
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+}

@@ -178,6 +178,8 @@ export default {
   'panels.properties': 'Properti',
   'panels.empty': 'Belum ada apa pun di sini',
   'panels.bookmarkDefault': 'Halaman {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'Tambahkan markah untuk halaman saat ini',
   'panels.bookmarkRename': 'Ubah nama',
   'panels.bookmarkExpand': 'Perluas “{name}”',
@@ -971,4 +973,13 @@ export default {
   'aiSteps.ocr': 'Teks dikenali',
   'aiSteps.render': 'Dirender: {pages}',
   'aiSteps.renderAll': 'Halaman dirender',
+  'aiSteps.annotationUpdate': 'Anotasi diubah',
+  'aiSteps.linkAdd': 'Tautan ditambahkan',
+  'aiSteps.objectsList': 'Objek halaman dibaca',
+  'aiSteps.objectsDelete': 'Objek halaman dihapus',
+  'aiSteps.objectTransform': 'Objek halaman dipindahkan atau diputar',
+  'aiSteps.objectsArrange': 'Objek halaman ditata',
+  'aiSteps.textStyle': 'Gaya teks objek halaman diubah',
+  'aiSteps.redactArea': 'Area disensor',
+  'aiSteps.redactionsApply': 'Tanda sensor diterapkan',
 } satisfies Record<keyof typeof en, string>;

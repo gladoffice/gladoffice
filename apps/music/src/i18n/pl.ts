@@ -240,6 +240,8 @@ export default {
   countInOff: 'Bez odliczania',
   countInOne: 'Odliczanie 1 taktu',
   countInTwo: 'Odliczanie 2 taktów',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Klawiatura fortepianu',
@@ -608,4 +610,7 @@ export default {
   clef_bass: 'Klucz basowy',
   clef_alto: 'Klucz altowy',
   clef_tenor: 'Klucz tenorowy',
+  issueUnknownPreset:
+    'W tej wersji nie ma instrumentu „{preset}”. Zamiast niego na ścieżce słychać instrument „{fallback}”.',
+  issueUnusedParam: 'Ustawienie „{parameter}” instrumentu „{preset}” nie jest już używane.',
 } satisfies MusicStrings

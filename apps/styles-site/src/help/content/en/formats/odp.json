@@ -1,0 +1,110 @@
+{
+  "title": "ODP file: what it is and how to open or convert it | GladOffice",
+  "description": "ODP is the OpenDocument presentation format of LibreOffice Impress. Open and edit ODP free in your browser, keep it as ODP, or convert it to PPTX or PDF.",
+  "h1": "ODP",
+  "name": "OpenDocument Presentation",
+  "lead": "ODP is the open standard format for slide decks. LibreOffice Impress saves it by default.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.odp`",
+      "src": ["apps/web/src/file-kind.ts editors.slides"]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.oasis.opendocument.presentation`",
+      "src": [
+        "packages/artboard/src/mount.ts CONVERTED_TYPES",
+        "general: OpenDocument media types, OASIS"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "OASIS",
+      "src": ["general: OpenDocument Format, OASIS"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A ZIP package of XML files",
+      "src": ["general: OpenDocument packages, OASIS ODF specification"]
+    },
+    {
+      "label": "Standard",
+      "value": "OASIS OpenDocument, ISO/IEC 26300",
+      "src": ["general: ISO/IEC 26300"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What an ODP file is",
+      "paragraphs": [
+        "ODP is the presentation part of the OpenDocument Format, an OASIS standard that is also ISO/IEC 26300. LibreOffice Impress uses it by default, and PowerPoint and Keynote can open it. Some public bodies ask for OpenDocument files because the format is an open standard."
+      ],
+      "src": ["general: OpenDocument Format, OASIS and ISO/IEC 26300"]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        {
+          "text": "`mimetype`, stored first and uncompressed, naming the presentation type.",
+          "src": ["general: OpenDocument packages, OASIS ODF specification"]
+        },
+        {
+          "text": "`content.xml` with the slides, and `styles.xml` with the master pages and styles.",
+          "src": ["general: OpenDocument packages, OASIS ODF specification"]
+        },
+        {
+          "text": "`meta.xml` with the title and author, and `Pictures/` with the images.",
+          "src": ["general: OpenDocument packages, OASIS ODF specification"]
+        }
+      ]
+    },
+    {
+      "h2": "How GladOffice opens ODP",
+      "paragraphs": [
+        "The [Presentation app](apps/slides) opens an ODP through the office converter, LibreOffice built for the browser and served from GladOffice's own site. It downloads once, about 35 MB, the first time you need it. When the converter can write ODP on your device, the deck stays an ODP and Save writes `.odp` again. Otherwise it opens as a new `.pptx` copy and the original is left alone."
+      ],
+      "src": [
+        "docs/spec/editors.md › Presentation › .ppt and .odp",
+        "docs/spec/architecture.md › The converter",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Opens and edits the deck through the office converter and saves it as ODP, or as PPTX or PPT with File › Save As.",
+      "src": [
+        "docs/spec/editors.md › Presentation › .ppt and .odp",
+        "packages/artboard/src/mount.ts saveFormats"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Standard", "Default in"],
+    "rows": [
+      {
+        "label": "ODP",
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
+      },
+      {
+        "label": "KEY",
+        "cells": ["None, Apple's own", "Keynote"]
+      }
+    ],
+    "src": ["general: presentation file formats, OASIS, ECMA and Apple documentation"]
+  },
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
+  "faq": [
+    {
+      "q": "Does an ODP keep everything when I edit it in GladOffice?",
+      "a": "Not always. The converter turns it into PowerPoint XML for editing and back on save, and it does not yet report what did not carry over. Keep the original if the deck matters.",
+      "src": ["docs/spec/architecture.md › The converter (its result has no warnings)"]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "title": "Berkas MSG: pesan Outlook dan cara membukanya | GladOffice",
+  "description": "MSG adalah satu email tersimpan dari Microsoft Outlook. Buka MSG gratis di browser tanpa Outlook, simpan lampiran, konversi ke EML atau PDF.",
+  "h1": "MSG",
+  "name": "Item Outlook",
+  "lead": "MSG adalah email atau item Outlook lain yang disimpan Microsoft Outlook dalam format binernya sendiri. Berkas ini dihasilkan saat pesan diseret dari Outlook ke desktop.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.msg`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.ms-outlook`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Berkas majemuk (wadah berkas Office lama) berisi aliran properti MAPI"
+    },
+    {
+      "label": "Spesifikasi",
+      "value": "[MS-OXMSG], Outlook Item (.msg) File Format"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas MSG",
+      "paragraphs": [
+        "Outlook menyimpan pesan sebagai sekumpulan properti: subjek, pengirim, penerima, isi, dan lampiran. MSG menyimpan properti itu dalam berkas majemuk, wadah yang juga dipakai `.doc` dan `.xls`.",
+        "Berbeda dari [EML](formats/eml), MSG bukan standar internet. Selain Outlook, hanya sedikit program email yang membukanya, sehingga orang sering perlu mengonversi MSG ke EML atau PDF."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "Subjek, pengirim, penerima Kepada dan Cc, serta waktu kirim sebagai properti MAPI."
+        },
+        {
+          "text": "Isi berupa teks biasa, HTML, atau RTF terkompresi; Outlook sering menyimpan lebih dari satu bentuk."
+        },
+        {
+          "text": "Lampiran, masing-masing dalam penyimpanannya sendiri. Email terlampir adalah pesan utuh yang bersarang di dalamnya."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "email",
+      "text": "Menampilkan header, isi, dan lampiran tanpa Outlook, lalu menyimpan pesan sebagai EML beserta lampirannya atau sebagai PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Standar", "Dapat dibaca sebagai teks", "Dibuka di"],
+    "rows": [
+      {
+        "label": "MSG",
+        "cells": ["Format Microsoft", "Tidak, biner", "Outlook, aplikasi Email GladOffice"]
+      },
+      {
+        "label": "EML",
+        "cells": ["Standar internet", "Ya", "Sebagian besar program email"]
+      },
+      {
+        "label": "PST",
+        "cells": ["Format Microsoft", "Tidak, biner", "Outlook (seluruh kotak email)"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mengapa MSG saya tidak menampilkan teks pesan?",
+      "a": "Sebagian pesan hanya menyimpan isi sebagai RTF terkompresi yang tidak dibaca aplikasi Email. Sebagian besar juga menyimpan isi teks biasa atau HTML; versi itulah yang ditampilkan."
+    },
+    {
+      "q": "Bisakah saya membuka kotak email PST?",
+      "a": "Tidak. Aplikasi Email membuka pesan tunggal: berkas `.msg` dan `.eml`."
+    },
+    {
+      "q": "Apa yang terjadi pada email yang dilampirkan ke MSG?",
+      "a": "Aplikasi Email mengubahnya menjadi lampiran `.eml` yang dapat dibuka di tab baru atau disimpan."
+    }
+  ],
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
+}

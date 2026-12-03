@@ -1,0 +1,130 @@
+{
+  "title": "ZIP-Datei: öffnen und entpacken | GladOffice",
+  "description": "ZIP ist das gängigste Archivformat. Was darin steckt: das Archiv und seine Dateien im Browser öffnen und entpacken. Kostenlos, ohne Upload.",
+  "h1": "ZIP",
+  "name": "ZIP-Archiv",
+  "lead": "Eine ZIP-Datei enthält viele Dateien und Ordner in einer Datei, jeweils einzeln komprimiert. Word-Dokumente, EPUB-Bücher und Comics sind ZIP-Dateien unter anderem Namen.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.zip`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/zip`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Phil Katz, PKWARE"
+    },
+    {
+      "label": "Erstveröffentlichung",
+      "value": "1989"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Ein Archiv einzeln komprimierter Dateien mit einem Verzeichnis am Ende"
+    },
+    {
+      "label": "Standard",
+      "value": "APPNOTE.TXT von PKWARE"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was ist eine ZIP-Datei?",
+      "paragraphs": [
+        "Eine ZIP-Datei speichert jede Datei einzeln, meist mit Deflate komprimiert. Am Ende steht ein zentrales Verzeichnis, das jede Datei mit Name, Größen und Datum aufführt. Ein Programm kann den ZIP-Inhalt auflisten und eine einzelne Datei entnehmen, ohne den Rest zu entpacken.",
+        "Die ZIP-Komprimierung ist verlustfrei: Eine entpackte Datei ist bytegenau identisch mit der ursprünglichen Datei."
+      ]
+    },
+    {
+      "h2": "Formate, die intern ZIP-Dateien sind",
+      "paragraphs": [
+        "Viele Dateiformate sind ZIP-Archive mit festgelegtem Inhalt: Word-, Excel- und PowerPoint-Dateien (`.docx`, `.xlsx`, `.pptx`), OpenDocument-Dateien, EPUB-Bücher und CBZ-Comics. GladOffice wählt die App anhand der Erweiterung. Deshalb öffnet sich `.docx` in der [App Dokument](apps/doc), `.epub` oder `.cbz` in der [App E-Book](apps/ebook) und nur `.zip` in der [App Archiv](apps/archive)."
+      ]
+    },
+    {
+      "h2": "Was GladOffice in einer ZIP-Datei liest",
+      "list": [
+        {
+          "text": "Das zentrale Verzeichnis mit Namen, Größen, komprimierten Größen und Datumsangaben, auch in Zip64-Archiven, der Erweiterung für sehr große Archive."
+        },
+        {
+          "text": "Dateien ohne Komprimierung oder mit Deflate. Mit anderen Verfahren komprimierte Dateien werden aufgelistet, lassen sich aber nicht öffnen oder entpacken."
+        },
+        {
+          "text": "Als UTF-8 markierte Namen. Andere Namen werden als UTF-8 gelesen, wenn sie gültig sind, sonst als Latin-1."
+        },
+        {
+          "text": "Keine verschlüsselten ZIP-Dateien: Ein Archiv mit einer einzigen verschlüsselten Datei, klassisch oder mit WinZip AES, wird abgelehnt."
+        }
+      ]
+    },
+    {
+      "h2": "ZIP-Bomben und wie GladOffice davor schützt",
+      "paragraphs": [
+        "Eine ZIP-Bombe ist ein kleines Archiv, das sich zu einer riesigen Datenmenge entpackt. In der App Archiv wird eine Datei aufgelistet, aber niemals entpackt, wenn sie entpackt mehr als 500 MB groß wäre oder die Gesamtmenge über 2 GB erhöhen würde. Jede Datei wird in einen Puffer entpackt, dessen Größe der im Archiv angegebenen Dateigröße entspricht.",
+        "Auch Word- und PowerPoint-Dateien sind ZIPs. Die Apps Dokument und Präsentation prüfen sie vor dem Lesen: höchstens 10,000 Bestandteile, 512 MB je Bestandteil und 1.5 GB insgesamt. Ein Bestandteil, der größer wird als angegeben, wird ein Byte über dieser Angabe gestoppt."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Listet Dateien als Baum auf, öffnet jede in ihrer App und entpackt einige oder alle in einen Ordner oder als Download."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Komprimierung", "Inhalt", "In GladOffice"],
+    "rows": [
+      {
+        "label": "ZIP",
+        "cells": [
+          "Jede Datei einzeln, meist Deflate",
+          "Viele Dateien und Ordner",
+          "Öffnet sich in der App Archiv"
+        ]
+      },
+      {
+        "label": "7z",
+        "cells": [
+          "Dateien gemeinsam in Blöcken, meist LZMA2",
+          "Viele Dateien und Ordner",
+          "Wird geöffnet; speichert als ZIP"
+        ]
+      },
+      {
+        "label": "TAR",
+        "cells": [
+          "Keine",
+          "Viele Dateien mit Unix-Berechtigungen",
+          "Wird geöffnet; speichert als ZIP"
+        ]
+      },
+      {
+        "label": "GZ",
+        "cells": [
+          "Deflate, ein Datenstrom",
+          "Eine Datei, oft ein TAR",
+          "Wird geöffnet; speichert als ZIP"
+        ]
+      },
+      {
+        "label": "RAR",
+        "cells": ["Eigenes Verfahren", "Viele Dateien und Ordner", "Wird nicht geöffnet"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kann GladOffice aus meinen Dateien eine ZIP-Datei erstellen?",
+      "a": "Nicht aus selbst ausgewählten Dateien. Es schreibt eine ZIP-Datei, wenn Sie ein anderes Archiv als ZIP speichern oder mehrere entpackte Dateien gleichzeitig herunterladen."
+    },
+    {
+      "q": "Warum öffnet sich eine DOCX- oder EPUB-Datei nicht als Archiv?",
+      "a": "GladOffice wählt die App anhand der Erweiterung. `.docx` öffnet sich in der App Dokument und `.epub` in der App E-Book. Um eine solche Datei als Archiv zu betrachten, benennen Sie eine Kopie so um, dass sie auf `.zip` endet."
+    }
+  ],
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
+}

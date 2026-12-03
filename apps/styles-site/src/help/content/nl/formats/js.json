@@ -1,0 +1,69 @@
+{
+  "title": "JS-bestand: wat JavaScript is en hoe je het opent | GladOffice",
+  "description": "Een .js-bestand bevat JavaScript-broncode. Lees en bewerk het met markering in je browser zonder het uit te voeren. Ook .mjs, .cjs en .jsx. Zonder upload.",
+  "h1": "JS",
+  "name": "JavaScript",
+  "lead": "JavaScript is de programmeertaal van webpagina's en draait met Node.js en vergelijkbare runtimes ook op servers en in tools. Een `.js`-bestand is de broncode als tekst.",
+  "facts": [
+    {
+      "label": "Extensies",
+      "value": "`.js`, `.mjs`, `.cjs`, `.jsx`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`text/javascript`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "Brendan Eich bij Netscape, 1995"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Broncode als platte tekst"
+    },
+    {
+      "label": "Standaard",
+      "value": "ECMAScript (ECMA-262)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een JS-bestand is",
+      "paragraphs": [
+        "Een `.js`-bestand is een script. Een browser voert het uit wanneer een webpagina het laadt en Node.js, Deno of Bun voeren het op een computer uit. `.mjs` markeert een bestand als ES-module en `.cjs` als CommonJS-module in Node.js. `.jsx` bevat JavaScript met HTML-achtige JSX-tags, zoals React-componenten gebruiken.",
+        "Omdat een script alles kan doen wat het uitvoerende programma toestaat, open je een ontvangen `.js`-bestand in een editor, niet met een dubbelklik. Op Windows kan een dubbelklik het met Windows Script Host uitvoeren."
+      ]
+    },
+    {
+      "h2": "Wat Code en tekst met JavaScript doet",
+      "list": [
+        {
+          "text": "Toont de code als tekst met JavaScript-markering; `.jsx`-bestanden krijgen ook JSX-markering. De code wordt nooit uitgevoerd."
+        },
+        {
+          "text": "Koppelt en sluit haken, springt in met de Tab-toets en biedt Zoeken en vervangen met reguliere expressies en Ga naar regel."
+        },
+        {
+          "text": "Spelling controleren staat standaard uit, zodat code niet wordt onderstreept. Zet de optie aan om de browser verkeerd gespelde woorden te laten markeren."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Opent en bewaart het met JavaScript-markering, zonder het uit te voeren."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wat is het verschil tussen .js, .mjs en .cjs?",
+      "a": "Alle drie zijn JavaScript. In Node.js wordt `.mjs` altijd als ES-module geladen en `.cjs` als CommonJS-module, terwijl `.js` de dichtstbijzijnde `package.json` volgt. Code en tekst markeert ze op dezelfde manier."
+    },
+    {
+      "q": "Kan Code en tekst mijn code opmaken of controleren?",
+      "a": "Nee. Er is geen formatter, linter of automatisch aanvullen; het markeert de syntaxis en koppelt haken."
+    }
+  ],
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
+}

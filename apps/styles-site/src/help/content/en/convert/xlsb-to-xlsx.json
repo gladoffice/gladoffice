@@ -1,0 +1,99 @@
+{
+  "title": "Convert XLSB to XLSX free, Excel binary to XLSX | GladOffice",
+  "description": "Turn an Excel binary workbook (.xlsb) into .xlsx in your browser. Every sheet's values, formulas and dates come along. Free, no upload, no account.",
+  "h1": "Convert XLSB to XLSX",
+  "lead": "Get the data out of an Excel binary workbook into a regular `.xlsx` that more programs can read. Opening the file already makes the copy.",
+  "app": "sheet",
+  "why": {
+    "h2": "Why convert XLSB to XLSX",
+    "text": "XLSB is fast in Excel, but many other programs, online services and data tools cannot read it. XLSX is the open standard almost every spreadsheet program accepts.",
+    "src": ["general: Microsoft Open Specifications [MS-XLSB]; ECMA-376"]
+  },
+  "steps": [
+    {
+      "title": "Open the XLSB file",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.xlsb` file on the window. It opens as a new workbook with the same name and `.xlsx`.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "docs/spec/editors.md › Spreadsheet › Formats and output",
+        "docs/spec/shell.md › Save as type"
+      ]
+    },
+    {
+      "title": "Save the XLSX",
+      "text": "Press Save or choose File › Save. The first save asks where to put the new `.xlsx`.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Formats and output",
+        "packages/ui/src/strings-file-menu.ts save"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every sheet, with its name.",
+      "src": ["apps/sheets/native/xlsx-engine/src/convert.rs convert_workbook"]
+    },
+    {
+      "text": "Every value: text, numbers and true or false.",
+      "src": ["apps/sheets/native/xlsx-engine/src/convert.rs cell_xml"]
+    },
+    {
+      "text": "Formulas, which the app recalculates.",
+      "src": [
+        "apps/sheets/native/xlsx-engine/src/convert.rs convert_workbook",
+        "docs/spec/architecture.md › File formats"
+      ]
+    },
+    {
+      "text": "Dates, shown in a standard short date or date-and-time format.",
+      "src": ["apps/sheets/native/xlsx-engine/src/convert.rs STYLES_XML numFmt 14 22"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fonts, fills, borders, number formats other than dates, column widths and merged cells are not carried over.",
+      "src": [
+        "apps/sheets/native/xlsx-engine/src/convert.rs worksheet_xml",
+        "docs/spec/editors.md › Spreadsheet › Formats and output"
+      ]
+    },
+    {
+      "text": "Charts, images, tables and PivotTables are not carried over.",
+      "src": ["apps/sheets/native/xlsx-engine/src/convert.rs convert_workbook"]
+    },
+    {
+      "text": "Macros are not kept, and GladOffice cannot save in the `.xlsb` format.",
+      "src": [
+        "apps/sheets/native/xlsx-engine/src/convert.rs convert_workbook",
+        "apps/web/src/file-kind.ts editors sheets openOnly"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Why the formatting is lost",
+      "paragraphs": [
+        "Old formats such as `.xls` and `.ods` go through LibreOffice, which keeps styles. The LibreOffice build in GladOffice has no XLSB filter, so `.xlsb` is read by a simpler reader that takes the data only. If you need the formatting, save the file as `.xlsx` in Excel."
+      ],
+      "src": ["docs/spec/editors.md › Spreadsheet › Through the office converter"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do I need the document converter download for XLSB?",
+      "a": "No. The XLSB reader is part of the Spreadsheet app's engine, so nothing extra downloads.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "docs/spec/architecture.md › File formats"
+      ]
+    },
+    {
+      "q": "How large an XLSB file can I open?",
+      "a": "Up to 128 MiB.",
+      "src": [
+        "apps/sheets/native/xlsx-engine/src/convert.rs convert_to_xlsx_bytes MAX_WORKBOOK_BYTES"
+      ]
+    }
+  ],
+  "related": ["convert/xls-to-xlsx", "convert/xlsx-to-csv", "formats/xlsb", "formats/xlsx"]
+}

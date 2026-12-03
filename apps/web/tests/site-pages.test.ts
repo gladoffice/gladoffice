@@ -17,7 +17,7 @@ import {
   CONVERTER_BUILD,
   CONNECTOR_COMMANDS,
   GITHUB,
-  knowledgeChrome,
+  sectionChrome,
   LIBREOFFICE_COMMIT,
   LIBREOFFICE_SOURCE,
   NAV_PAGES,
@@ -144,6 +144,7 @@ const creditDestinations = [
   ['ONNX Runtime', 'https://onnxruntime.ai/'],
   ['U²-Net', 'https://github.com/xuebinqin/U-2-Net'],
   ['MI-GAN', 'https://github.com/Picsart-AI-Research/MI-GAN'],
+  ['Real-ESRGAN', 'https://github.com/xinntao/Real-ESRGAN'],
   ['Kokoro', 'https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh'],
   ['LongMaoData', 'https://www.longmaosoft.com/'],
   ['CMUdict', 'https://github.com/cmusphinx/cmudict'],
@@ -227,9 +228,15 @@ describe('site pages', () => {
               current: false,
             },
             {
-              label: en.navKnowledge,
-              href: `${page === '404' ? '/' : ''}knowledge`,
-              fileHref: 'knowledge.html',
+              label: en.navHelp,
+              href: `${page === '404' ? '/' : ''}help`,
+              fileHref: 'help.html',
+              current: false,
+            },
+            {
+              label: en.navDocs,
+              href: `${page === '404' ? '/' : ''}docs`,
+              fileHref: 'docs.html',
               current: false,
             },
             ...(['licenses', 'privacy', 'about'] as const).map((target) => ({
@@ -290,24 +297,26 @@ describe('site pages', () => {
       // the Information menu's order (shell.md, Header; owner decision 2026-11-20)
       expect(links.map((a) => a.textContent)).toEqual([
         strings.navStyles,
-        strings.navKnowledge,
+        strings.navHelp,
+        strings.navDocs,
         strings.navLicenses,
         strings.navPrivacy,
         strings.navAbout,
         brandText(strings.openApp),
       ])
-      // Styles and Knowledge: the style site and the Knowledge hub in the page language
-      // (docs/spec/styles-site.md, docs/spec/knowledge-site.md)
+      // Styles and Help: the style site and the Help hub in the page language, the language
+      // first; Docs in English (docs/spec/styles-site.md, help-site.md, docs-site.md)
       expect(links.map((a) => new URL(a.href).pathname)).toEqual([
-        `/styles/${lang === 'en' ? '' : `${lang}/`}`,
-        `/${lang === 'en' ? '' : `${lang}/`}knowledge`,
+        `/${lang === 'en' ? '' : `${lang}/`}styles/`,
+        `/${lang === 'en' ? '' : `${lang}/`}help`,
+        '/docs',
         ...(['licenses', 'privacy', 'about'] as const).map(
           (page) => `/${sitePagePath(page, lang, siteLangs())}`,
         ),
         '/',
       ])
       // "Open GladOffice" is the bar's pill (shell.md, Top bar)
-      expect(links.map((a) => a.className)).toEqual(['', '', '', '', '', 'site-nav-open'])
+      expect(links.map((a) => a.className)).toEqual(['', '', '', '', '', '', 'site-nav-open'])
       const current = nav.querySelector('[aria-current="page"]')
       if (file.endsWith('404.html') || file.endsWith('connector.html')) expect(current).toBeNull()
       else
@@ -342,15 +351,15 @@ describe('site pages', () => {
       expect(logo!.dataset.fileHref).toBe(`${lang === 'en' ? '' : '../'}index.html`)
       expect(links.map((a) => a.textContent)).toEqual([
         strings.navStyles,
-        strings.navKnowledge,
+        strings.navHelp,
         strings.navLicenses,
         strings.navPrivacy,
         strings.navAbout,
         'GitHub',
       ])
       expect(links.map((a) => new URL(a.href).pathname)).toEqual([
-        `/styles/${lang === 'en' ? '' : `${lang}/`}`,
-        `/${lang === 'en' ? '' : `${lang}/`}knowledge`,
+        `/${lang === 'en' ? '' : `${lang}/`}styles/`,
+        `/${lang === 'en' ? '' : `${lang}/`}help`,
         ...(['licenses', 'privacy', 'about'] as const).map(
           (page) => `/${sitePagePath(page, lang, siteLangs())}`,
         ),
@@ -358,8 +367,8 @@ describe('site pages', () => {
       ])
       const depth = file.split('/').length - 1
       expect(links.slice(0, -1).map((a) => a.dataset.fileHref)).toEqual([
-        `${'../'.repeat(depth)}styles/${lang === 'en' ? '' : `${lang}/`}index.html`,
-        `${'../'.repeat(depth)}${lang === 'en' ? '' : `${lang}/`}knowledge.html`,
+        `${'../'.repeat(depth)}${lang === 'en' ? '' : `${lang}/`}styles/index.html`,
+        `${'../'.repeat(depth)}${lang === 'en' ? '' : `${lang}/`}help.html`,
         ...(['licenses', 'privacy', 'about'] as const).map(
           (page) => `${'../'.repeat(depth)}${sitePagePath(page, lang, siteLangs())}.html`,
         ),
@@ -382,7 +391,7 @@ describe('site pages', () => {
     }
   })
 
-  it('the Styles and Knowledge footers end with the licence line, its Creative Commons links in a new tab', async () => {
+  it('the Styles, Help and Docs footers end with the licence line, its Creative Commons links in a new tab', async () => {
     const chrome = await siteChrome({
       version: options.version,
       langs: STYLE_SITE_LANGS as Lang[],
@@ -391,17 +400,22 @@ describe('site pages', () => {
       },
       sectionName: () => 'GladOffice Styles',
     })
-    const knowledge = await knowledgeChrome({
-      version: options.version,
-      langs: STYLE_SITE_LANGS as Lang[],
-      labels: () => {
-        throw new Error('every Knowledge language has static pages')
-      },
-      sectionName: () => 'GladOffice Knowledge',
-    })
+    const sections = await Promise.all(
+      (['help', 'docs'] as const).map((section) =>
+        sectionChrome({
+          section,
+          version: options.version,
+          langs: STYLE_SITE_LANGS as Lang[],
+          labels: () => {
+            throw new Error('every language has static pages')
+          },
+          sectionName: () => `GladOffice ${section}`,
+        }),
+      ),
+    )
     for (const [lang, html] of (STYLE_SITE_LANGS as Lang[]).flatMap((code) => [
       [code, chrome.bars[code]!.footer] as const,
-      [code, knowledge.bars[code]!.footer] as const,
+      ...sections.map((s) => [code, s.bars[code]!.footer] as const),
     ])) {
       const footer = JSDOM.fragment(html).querySelector('footer')!
       const line = footer.querySelector('.site-footer-licence')!
@@ -466,7 +480,7 @@ describe('site pages', () => {
       const page = new JSDOM(files[`${prefix}about.html`]!).window.document
       const styles = JSDOM.fragment(chrome.bars[lang]!.footer).querySelector('footer')!
       const footer = page.querySelector('footer')!
-      expect(summary(styles, `https://gladoffice.com/styles/${prefix}x`), lang).toEqual(
+      expect(summary(styles, `https://gladoffice.com/${prefix}styles/x`), lang).toEqual(
         summary(footer, `https://gladoffice.com/${prefix}about`),
       )
       expect(styles.className).toBe(footer.className)
@@ -475,7 +489,7 @@ describe('site pages', () => {
       expect(
         [...current].map((a) => a.getAttribute('href')),
         lang,
-      ).toEqual([`/styles/${prefix}`])
+      ).toEqual([`/${prefix}styles/`])
       expect(styles.querySelector('.site-footer-hint')!.textContent).toBe(
         SITE_DICTIONARIES[lang]!.opensInNewTab,
       )
@@ -489,7 +503,7 @@ describe('site pages', () => {
       expect(
         [
           shell.footerStyles,
-          shell.footerKnowledge,
+          shell.footerHelp,
           shell.footerAbout,
           shell.privacyLink,
           shell.footerLicenses,
@@ -498,7 +512,7 @@ describe('site pages', () => {
         lang,
       ).toEqual([
         site.navStyles,
-        site.navKnowledge,
+        site.navHelp,
         site.navAbout,
         site.navPrivacy,
         site.navLicenses,
@@ -802,7 +816,9 @@ describe('site pages', () => {
       expect(strings.builtOnMusic, `${lang}.builtOnMusic`).toContain('Music')
       for (const key of Object.keys(en) as (keyof SiteStrings)[])
         for (const name of names)
-          if (en[key].includes(name))
+          // navDocs is the top bar's link to the developer docs, translated like navHelp
+          // (styles-site.md, Labels); everywhere else "Docs" is the app's name
+          if (en[key].includes(name) && !(key === 'navDocs' && name === 'Docs'))
             expect(strings[key], `${lang}.${key}: ${name}`).toContain(name)
     }
   })
@@ -1376,9 +1392,9 @@ describe('site pages', () => {
       return main.slice(main.lastIndexOf('<p'))
     }
     expect(last(files['privacy.html']!)).toContain(
-      `<time datetime="${PRIVACY_UPDATED}">November 20, 2026</time>`,
+      `<time datetime="${PRIVACY_UPDATED}">December 1, 2026</time>`,
     )
-    expect(last(files['zh/privacy.html']!)).toContain('2026年11月20日')
+    expect(last(files['zh/privacy.html']!)).toContain('2026年12月1日')
     for (const lang of LANGS) {
       const date = new Intl.DateTimeFormat(htmlLang(lang), {
         dateStyle: 'long',

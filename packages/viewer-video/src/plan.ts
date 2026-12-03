@@ -103,11 +103,23 @@ export async function planAudio(
   return own ? { codec: own } : null
 }
 
-/** what to tell the user after saving, as string keys of the viewer's dictionary */
+type Notice = { key: 'scaledDown' | 'noSound' | 'opusSound'; params: Record<string, string> }
+
+/** an MP4 whose sound is Opus says so (docs/spec/video.md, 4, MP4 sound is AAC) */
+const OPUS: Notice = { key: 'opusSound', params: {} }
+
+/**
+ * what to tell the user after saving, as string keys of the viewer's dictionary; `opus`: the
+ * sound track written is Opus
+ */
 export function saveNotices(
   container: Container,
-  outcome: { scaled: { width: number; height: number } | null; soundDropped: boolean },
-): { key: 'scaledDown' | 'noSound'; params: Record<string, string> }[] {
+  outcome: {
+    scaled: { width: number; height: number } | null
+    soundDropped: boolean
+    opus?: boolean
+  },
+): Notice[] {
   const format = NAMES[container]
   return [
     ...(outcome.scaled
@@ -123,5 +135,10 @@ export function saveNotices(
         ]
       : []),
     ...(outcome.soundDropped ? [{ key: 'noSound' as const, params: { format } }] : []),
+    ...(container === 'mp4' && outcome.opus && !outcome.soundDropped ? [OPUS] : []),
   ]
 }
+
+/** what to tell after MediaRecorder recorded `mime`: Opus sound in an MP4 (`sound`: it had any) */
+export const recorderNotices = (mime: string, sound: boolean): Notice[] =>
+  sound && mime.startsWith('video/mp4') && mime.includes('opus') ? [OPUS] : []

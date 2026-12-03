@@ -1,0 +1,113 @@
+{
+  "title": "Crea video con timeline, musica e sottotitoli | GladOffice",
+  "description": "Crea brevi video da scene nel browser: anima testi e immagini, aggiungi musica, effetti sonori, voce e sottotitoli ed esporta MP4, WebM o GIF.",
+  "h1": "Crea video animati con timeline e audio",
+  "lead": "Costruisci un video con scene di testo, immagini, forme e clip, imposta i tempi sulla timeline, aggiungi musica, effetti sonori, voce e sottotitoli ed esporta in MP4 o WebM.",
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
+  "glance": [
+    {
+      "label": "Nuovo video",
+      "text": "16:9 a 1920 × 1080. Se la prima scena è vuota, puoi scegliere anche 9:16 e 1:1; **Altro** apre Ridimensiona, che offre i formati 4:5, 4:3 e 21:9, ciascuno in verticale o in orizzontale"
+    },
+    {
+      "label": "Durata",
+      "text": "Ogni scena da 0.5 s a 10 minuti, l'intero video al massimo 30 minuti"
+    },
+    {
+      "label": "Esportazione video",
+      "text": "MP4 o WebM a 720p, 1080p o nelle dimensioni originali del video, a 30 o 60 fotogrammi al secondo; anche animazioni GIF, APNG o WebP"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "clapperboard",
+      "title": "Scene su una timeline",
+      "text": "Le scene vengono riprodotte una dopo l'altra. Trascina il bordo di una scena per impostarne la durata e i blocchi per riordinarli. La barra temporale di ogni elemento stabilisce in quale parte della scena compare; per quanto breve, l’intervallo è lo stesso nell’anteprima e nel video esportato."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animazioni e transizioni",
+      "text": "Gli effetti di entrata, enfasi, uscita e ciclo appaiono come segmenti nella riga di ogni elemento, dove puoi trascinarli per cambiarne i tempi. Le scene hanno transizioni e il comando Anima automaticamente questa scena imposta i tempi di un'intera scena."
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Fotogrammi chiave",
+      "text": "**Aggiungi fotogramma chiave**, sulla riga di un elemento, imposta posizione, scala, rotazione, opacità, sfocatura, inclinazione e ritaglio nel punto della testina di riproduzione. Ogni fotogramma chiave ha la propria curva di interpolazione. Il movimento dell’elemento avviene tra un fotogramma chiave e l’altro."
+    },
+    {
+      "glyph": "music",
+      "title": "Musica, effetti sonori e voce",
+      "text": "Ci sono tre tracce audio: Musica, dalla libreria musicale o da un tuo file; Effetti sonori integrati; Voce, registrata dal microfono, caricata o generata da testo. Ogni clip ha volume, dissolvenze, ripetizione in loop e velocità. Su una clip musicale, **Abbassa il volume durante il parlato** attenua la musica quando qualcuno parla."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Narrazione da testo",
+      "text": "Nella traccia Voce, **+** › **Genera narrazione da testo…** legge il copione ad alta voce con il modello integrato Kokoro. Scegli tra 8 voci in cinese e 4 in inglese e imposta la velocità. Premi **Anteprima** per ascoltare l’inizio, poi **Genera**. La narrazione viene inserita nel punto della testina di riproduzione con sottotitoli sincronizzati parola per parola."
+    },
+    {
+      "glyph": "captions",
+      "title": "Sottotitoli",
+      "text": "Aggiungi le righe di sottotitoli nella traccia dedicata o importa un file `.srt` o `.vtt`. Puoi esportare in entrambi i formati. **Stile sottotitoli…** imposta carattere, dimensione e colori. Con **Parole pronunciate** e **Parole rimanenti** i sottotitoli si evidenziano parola per parola. I sottotitoli vengono impressi nel video esportato; **File di sottotitoli (.srt)** salva anche un `.srt` accanto al video."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Clip video",
+      "text": "Un file video inserito in una scena parte da solo quando appare. Puoi ritagliarlo, dividerlo con S nel punto della testina di riproduzione, silenziarlo e regolarne velocità (da 0,25× a 4×), volume e dissolvenze. Se aggiungi un file audio, va nella traccia Musica."
+    },
+    {
+      "glyph": "play",
+      "title": "Anteprima con audio",
+      "text": "La barra spaziatrice riproduce il video dalla testina con l'audio, mostrando gli stessi fotogrammi che verranno esportati."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Modelli con audio",
+      "text": "Parti da un modello video orizzontale, per dispositivi mobili o per storie. Musica, effetti sonori e sottotitoli sono inclusi."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Composizioni HTML per sviluppatori",
+      "text": "Esporta una composizione HyperFrames (HTML) o un progetto Remotion pronto da eseguire per continuare a lavorare al video come codice."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salvataggio ed esportazione",
+      "paragraphs": [
+        "L'esportazione mixa ogni clip, effetto sonoro e traccia musicale in un'unica traccia audio. Il browser la codifica: AAC in MP4 dove possibile, altrimenti Opus. Se il browser non può codificare audio, il video viene salvato senza suono e un avviso lo segnala. Una GIF animata non ha mai audio."
+      ]
+    },
+    {
+      "h2": "Limiti",
+      "list": [
+        {
+          "text": "Un numero illimitato di clip audio, ciascuna fino a 50 MB."
+        },
+        {
+          "text": "Tre corsie audio fisse; non si possono aggiungere, rinominare o riordinare."
+        },
+        {
+          "text": "La velocità di una clip ne cambia anche l'intonazione; non c'è variazione temporale a intonazione costante."
+        },
+        {
+          "text": "Il chroma key non è disponibile. I fotogrammi chiave animano posizione, scala, rotazione, opacità, sfocatura, inclinazione e ritaglio, ma non le altre proprietà, come i colori."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "È la stessa app che riproduce i miei MP4?",
+      "a": "No. Questa app crea nuovi video e li salva come progetti `.glad`. Per riprodurre, tagliare o convertire un video esistente, aprilo in [Video](apps/video), che riproduce i file."
+    },
+    {
+      "q": "Posso aprire un MP4 e modificarlo qui?",
+      "a": "Non come file autonomo. Inserisci l'MP4 in una scena come clip, poi rifilalo, dividilo e acceleralo lì. L'esportazione è un nuovo video; il tuo MP4 non viene modificato."
+    },
+    {
+      "q": "Che cosa scarica la narrazione da testo e in quali lingue parla?",
+      "a": "Parla cinese e inglese. Le parole inglesi in un copione cinese vengono pronunciate in inglese. Al primo utilizzo la finestra indica che verranno scaricati circa 60 MB dal sito di GladOffice per il modello vocale e i dati di pronuncia. I file rimangono nel browser. Ogni ulteriore voce aggiunge circa 0,5 MB. La narrazione funziona sul dispositivo, senza assistente AI o chiave di un fornitore."
+    }
+  ],
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
+}

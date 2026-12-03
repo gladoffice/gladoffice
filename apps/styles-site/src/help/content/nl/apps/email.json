@@ -1,0 +1,83 @@
+{
+  "title": "EML- en MSG-e-mails gratis openen in je browser | GladOffice",
+  "description": "Lees e-mails (.eml) en Outlook-berichten (.msg) zonder mailprogramma. Open bijlagen en sla op als PDF of EML. Zonder upload; externe afbeeldingen geblokkeerd.",
+  "h1": "Lees EML- en Outlook-MSG-bestanden zonder mailprogramma",
+  "lead": "Open een opgeslagen e-mail of Outlook-bericht om de kopteksten en inhoud te lezen en bijlagen te openen. Sla het op als PDF of zet een Outlook-`.msg` om naar een `.eml` die elk mailprogramma leest.",
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
+  "glance": [
+    {
+      "label": "Bewerkt of verstuurt e-mail",
+      "text": "Nee. De app E-mail is een viewer."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "mail",
+      "title": "Kopteksten en inhoud",
+      "text": "Het bericht toont onderwerp, Van, Aan, Cc en datum in jouw taal, gevolgd door de inhoud."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "HTML-e-mail veilig getoond",
+      "text": "Een HTML-bericht wordt ontdaan van scripts en getoond in een sandboxframe dat geen scripts uitvoert. Een bericht met platte tekst wordt als tekst getoond."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Geen externe afbeeldingen",
+      "text": "Afbeeldingen, stijlen en frames die het bericht van internet zou ophalen worden weggelaten, zodat openen de afzender niet vertelt dat je het hebt gelezen. Afbeeldingen die in het bericht zijn meegestuurd blijven zichtbaar."
+    },
+    {
+      "glyph": "external-link",
+      "title": "Koppelingen openen met een klik",
+      "text": "Web- en e-mailkoppelingen in de inhoud openen alleen als je erop klikt, in een nieuw browsertabblad."
+    },
+    {
+      "glyph": "paperclip",
+      "title": "Bijlagen",
+      "text": "Bijlagen worden met hun grootte vermeld. **Openen** stuurt een bijlage die GladOffice kan lezen naar de bijbehorende app in een nieuw tabblad; **Opslaan** bewaart elke bijlage als bestand."
+    },
+    {
+      "glyph": "inbox",
+      "title": "Outlook-MSG-bestanden",
+      "text": "Outlook-`.msg`-bestanden openen met kopteksten, inhoud en bijlagen. Een bericht dat aan een bericht is toegevoegd wordt een `.eml`-bijlage."
+    },
+    {
+      "glyph": "languages",
+      "title": "Elke tekenset",
+      "text": "Gecodeerde kopteksten, quoted-printable- en base64-inhoud en de tekenset van het bericht worden gedecodeerd, zodat accenten en niet-Latijnse schriften correct leesbaar zijn."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Opslaan als PDF",
+      "text": "Bestand › Opslaan als… › PDF-document (.pdf) schrijft een A4-PDF met onderwerp, kopteksten, bijlagenamen en de berichttekst."
+    },
+    {
+      "glyph": "file-output",
+      "title": "MSG omzetten naar EML",
+      "text": "Bestand › Opslaan als… › E-mailbericht (.eml) schrijft een Outlook-bericht als standaard-`.eml`-bestand met bijlagen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "Bcc-ontvangers worden niet getoond."
+        },
+        {
+          "text": "Een Outlook-bericht waarvan de inhoud alleen als gecomprimeerde RTF is opgeslagen toont geen tekst. De meeste berichten bevatten ook platte tekst, die wel wordt getoond."
+        },
+        {
+          "text": "De PDF bevat de berichttekst, geen afbeelding van de HTML-indeling: kleuren, kolommen en afbeeldingen in de inhoud staan niet in de PDF."
+        }
+      ]
+    }
+  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
+  "faq": [
+    {
+      "q": "Opent de app een hele mailbox (.mbox of .pst)?",
+      "a": "Nee. De app E-mail opent één bericht per bestand: `.eml` en `.msg`."
+    }
+  ]
+}

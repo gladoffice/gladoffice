@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // Package-level parts: main document path, relationships, comments,
 // protection settings and numbering definitions.
 import JSZip from 'jszip'
@@ -13,7 +15,7 @@ import {
   type XNode,
 } from './xml-utils'
 import { customEnumItems } from './list-markers'
-import { decodeNumericCharRefs, type RelInfo } from './parse-xml-text'
+import type { RelInfo } from './parse-xml-text'
 import type {
   CommentInfo,
   DocProtection,
@@ -256,7 +258,7 @@ function parseNumberingLevel(lvlNode: XNode): NumberingLevel {
   const { numFmt, customFormat } = numFmtOfLevel(lvlNode)
   const level: NumberingLevel = {
     numFmt: numFmt ?? 'decimal',
-    lvlText: decodeNumericCharRefs(attrsOf(findChild(lvlNode, 'w:lvlText') ?? {})['w:val'] ?? ''),
+    lvlText: attrsOf(findChild(lvlNode, 'w:lvlText') ?? {})['w:val'] ?? '',
     start: Number.isFinite(start) ? start : 0,
   }
   if (customFormat) level.customFormat = customFormat

@@ -22,7 +22,7 @@ export default {
   ocrFailed: 'Teks tidak dapat dicam. Semak sambungan dan cuba lagi.',
   ocrCopied: 'Disalin',
   ocrAddLayers: 'Tambah sebagai lapisan teks',
-  aiFill: 'AI',
+  smartFill: 'Pintar',
   aiFillHint:
     'Buang objek atau cela pada imej menggunakan model AI. Model akan dimuat turun ketika digunakan buat kali pertama (kira-kira 14 MB).',
   aiFillHintInApp: 'Buang objek atau cela pada imej menggunakan model AI.',
@@ -57,4 +57,10 @@ export default {
   alignVCenter: 'Jajarkan ke tengah secara menegak',
   alignBottom: 'Jajarkan tepi bawah',
   applyingFilter: 'Menggunakan penapis… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'Membesarkan…',
 } satisfies Record<keyof typeof en, string>

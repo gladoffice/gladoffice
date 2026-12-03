@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { TMP } from './paths.mjs'
+import { DEFAULT_MANIFEST, TMP } from './paths.mjs'
 
 export function parseRunOptions(argv = process.argv.slice(2)) {
   const { values: args, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
     options: {
-      manifest: { type: 'string', default: join(TMP, 'office-corpus/MANIFEST.tsv') },
+      manifest: { type: 'string', default: DEFAULT_MANIFEST },
       dir: { type: 'string', multiple: true },
       confidence: { type: 'string', default: 'high' },
       flag: { type: 'string', multiple: true },

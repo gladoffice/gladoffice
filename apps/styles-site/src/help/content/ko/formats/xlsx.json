@@ -1,0 +1,100 @@
+{
+  "title": "XLSX 파일: 형식 소개와 열기 및 변환 방법 | GladOffice",
+  "description": "XLSX는 Excel 2007부터 사용한 Excel 통합 문서 형식입니다. 내부 구조를 알아보고 브라우저에서 무료로 열고 편집하며 PDF, CSV 또는 ODS로 변환하세요.",
+  "h1": "XLSX",
+  "name": "Office Open XML 통합 문서",
+  "lead": "XLSX는 Microsoft Excel의 표준 파일 형식입니다. 하나의 파일에 셀로 이루어진 시트, 수식, 서식, 차트, 표를 담습니다.",
+  "facts": [
+    {
+      "label": "확장명",
+      "value": "`.xlsx`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`"
+    },
+    {
+      "label": "개발 주체",
+      "value": "Microsoft, Ecma와 ISO에서 표준화"
+    },
+    {
+      "label": "최초 출시",
+      "value": "2007년, Excel 2007과 함께"
+    },
+    {
+      "label": "파일 유형",
+      "value": "XML 구성 요소를 담은 ZIP 압축 파일"
+    },
+    {
+      "label": "시트 크기",
+      "value": "1,048,576행 × 16,384열"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "XLSX 파일이란",
+      "paragraphs": [
+        "XLSX는 Excel 2007 출시와 함께 바이너리 XLS 형식을 대체했습니다. ECMA-376 및 ISO/IEC 29500으로 발표된 공개 표준인 Office Open XML의 일부이므로 Excel 이외에도 많은 프로그램에서 읽고 쓸 수 있습니다.",
+        "XLSX 파일은 매크로를 담을 수 없습니다. 매크로가 있는 통합 문서는 대신 [XLSM](formats/xlsm)으로 저장합니다."
+      ]
+    },
+    {
+      "h2": "내부 구조",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`: 모든 구성 요소의 유형을 나열합니다."
+        },
+        {
+          "text": "`xl/workbook.xml`: 시트와 정의된 이름의 목록입니다."
+        },
+        {
+          "text": "`xl/worksheets/sheet1.xml` 등: 시트마다 하나씩 있으며 셀과 수식을 담습니다."
+        },
+        {
+          "text": "`xl/sharedStrings.xml`: 셀의 텍스트를 한 번만 저장해 공유합니다."
+        },
+        {
+          "text": "`xl/styles.xml`: 숫자 서식, 글꼴, 채우기, 테두리를 담습니다. 차트, 이미지, 표, 피벗 테이블을 위한 추가 구성 요소도 있습니다."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "통합 문서를 열고 편집해 `.xlsx`로 저장합니다. 파일 › 다른 이름으로 저장…에서 활성 시트를 CSV, TSV, JSON으로, 문서 변환기를 통해 전체 통합 문서를 `.xls` 또는 `.ods`로 저장합니다. 파일 › PDF 내보내기…는 활성 시트의 PDF를, HTML 내보내기…는 모든 시트를 담은 웹페이지를 만듭니다. PDF 앱에서 파일을 결합하면 XLSX(또는 XLSM, XLS, ODS, CSV)의 활성 시트는 스프레드시트 앱에서 PDF로 내보낼 때와 같은 페이지로 들어갑니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "내부 구조", "매크로", "적합한 용도"],
+    "rows": [
+      {
+        "label": "XLSX",
+        "cells": ["XML 구성 요소를 담은 ZIP", "아니요", "공유하고 편집할 통합 문서"]
+      },
+      {
+        "label": "XLSM",
+        "cells": ["XML 구성 요소를 담은 ZIP", "예", "VBA 매크로가 있는 통합 문서"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["바이너리 파일", "예", "Excel 97~2003"]
+      },
+      {
+        "label": "ODS",
+        "cells": ["XML 구성 요소를 담은 ZIP", "예", "LibreOffice 및 OpenDocument 사용자"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["일반 텍스트", "아니요", "프로그램 간 데이터 이동"]
+      }
+    ]
+  },
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
+  "faq": [
+    {
+      "q": "XLSX 파일이 ZIP 압축 파일로 열리는 이유는 무엇인가요?",
+      "a": "일부 시스템은 확장명이 없어지거나 바뀌면 실제 패키지 형식인 ZIP으로 표시합니다. 파일 이름이 `.xlsx`로 끝나도록 바꾼 뒤 다시 여세요."
+    }
+  ]
+}

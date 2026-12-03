@@ -1,0 +1,111 @@
+{
+  "title": "FB2 file: what it is and how to open or convert it | GladOffice",
+  "description": "FB2 (FictionBook) is an XML e-book format common in Russia and Eastern Europe. Read FB2 in your browser and convert it to EPUB, AZW3, PDF or Word.",
+  "h1": "FB2",
+  "name": "FictionBook 2",
+  "lead": "FB2 is an e-book format written as one XML file, with the images stored inside it. It is widespread for Russian and other Eastern European books.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.fb2`",
+      "src": ["apps/web/src/file-kind.ts ebook"]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/x-fictionbook+xml`",
+      "src": ["apps/web/src/file-kind.ts application/x-fictionbook+xml"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "One XML document describing the book's structure",
+      "src": ["general: FictionBook 2.0 schema"]
+    },
+    {
+      "label": "Images",
+      "value": "Stored inside the file as Base64 text",
+      "src": [
+        "general: FictionBook 2.0 schema, binary element",
+        "packages/ebook/src/vendor/foliate-js/fb2.js"
+      ]
+    },
+    {
+      "label": "Often zipped as",
+      "value": "`.fb2.zip` or `.fbz`",
+      "src": [
+        "general: FictionBook distribution practice",
+        "packages/ebook/src/vendor/foliate-js/view.js isFBZ"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What an FB2 file is",
+      "paragraphs": [
+        "FictionBook describes what each part of a book is rather than how it looks: a title block with the author, genre and annotation, sections, titles, paragraphs, poems, epigraphs, citations and notes. The reading app chooses the fonts and the layout.",
+        "Because the whole book, images included, is one XML file, an FB2 is easy to make and check with ordinary tools. Older files are often in a Cyrillic code page such as windows-1251 instead of UTF-8."
+      ],
+      "src": ["general: FictionBook 2.0 description and schema"]
+    },
+    {
+      "h2": "What GladOffice does with FB2",
+      "list": [
+        {
+          "text": "Reads the book in the [E-book app](apps/ebook), also when the XML declares a code page other than UTF-8.",
+          "src": [
+            "docs/spec/viewers.md › E-book",
+            "packages/ebook/src/vendor/foliate-js/fb2.js encoding"
+          ]
+        },
+        {
+          "text": "Saves it as EPUB, AZW3, PDF or DOCX through File › Save As, with the title, authors and language and the images stored in the file.",
+          "src": ["docs/spec/viewers.md › Kinds", "packages/ebook/src/convert/model.ts toModel"]
+        },
+        {
+          "text": "Opens `.fb2` files only. Extract a `.fb2.zip` in the [Archive app](apps/archive) first; rename a `.fbz` to end in `.zip` to open it there.",
+          "src": ["apps/web/src/file-kind.ts ebook, archive"]
+        },
+        {
+          "text": "GladOffice does not write FB2.",
+          "src": ["docs/spec/viewers.md › Kinds"]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Reads the book with contents, bookmarks, highlights and notes, and saves it as EPUB, AZW3, PDF or DOCX.",
+      "src": ["docs/spec/viewers.md › E-book", "docs/spec/viewers.md › Kinds"]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Inside", "Images", "Styling"],
+    "rows": [
+      {
+        "label": "FB2",
+        "cells": ["One XML file", "Base64 inside the XML", "Left to the reading app"]
+      },
+      {
+        "label": "EPUB",
+        "cells": ["A ZIP of XHTML files", "Separate files", "The book's own CSS"]
+      },
+      {
+        "label": "AZW3",
+        "cells": ["A Palm database", "Separate records", "The book's own CSS"]
+      }
+    ],
+    "src": ["general: FictionBook 2.0 schema; EPUB 3, W3C; KF8, MobileRead wiki"]
+  },
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
+  "faq": [
+    {
+      "q": "Why is the Cyrillic text garbled in other programs?",
+      "a": "Older FB2 files use a Cyrillic code page such as windows-1251 and say so in their first line. A program that ignores it shows wrong letters. GladOffice reads the declared code page, and the EPUB it saves is UTF-8.",
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/fb2.js encoding",
+        "general: XML encoding declaration",
+        "packages/ebook/src/book.ts xhtmlDocument"
+      ]
+    }
+  ]
+}

@@ -27,6 +27,7 @@ export const LOCAL_KEYS: Record<Exclude<Category, 'ai' | 'updates'>, readonly Ke
     'gladoffice.home.descriptions',
     'gladoffice.ui.userName',
     'gladoffice.ui.motion',
+    'gladoffice.gitFolder.askNote',
   ],
   home: ['gladoffice.home.layout'],
   appearance: ['gladoffice.ui.theme', 'gladoffice.ui.language'],
@@ -121,13 +122,13 @@ export const EXCLUDED_KEYS: readonly Key[] = [
   'gladoffice-persist-asked',
   'gladoffice.pdf.charcodeStrategy',
   'gladoffice.docs.aiRewriteAcknowledged',
-  // exported web pages' own, and the style and Knowledge sites', not the app's
+  // exported web pages' own, and the style and Help sites', not the app's
   'gladoffice.export.colorScheme',
   'gladoffice.export.motionPaused',
   'gladoffice.styles.occasion',
   'gladoffice.styles.promptOptions',
   'gladoffice-styles-open',
-  'gladoffice.knowledge.intro',
+  'gladoffice.help.intro',
   // the artboard's own documents in the settings store: user content, not preferences
   'artboard.my-templates',
   'artboard.uploads',

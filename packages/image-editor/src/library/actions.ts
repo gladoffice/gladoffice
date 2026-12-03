@@ -23,13 +23,13 @@ export async function insertFromLibrary(ctx: ToolContext): Promise<void> {
     {
       command: 'libraryInsert',
       onChoose: async ({ url, title }: LibraryPick) => {
-        ctx.busy = true
+        ctx.hold('library')
         try {
           const { pixels } = await decode(url)
           ctx.doc.addLayer(fitInto(pixels, ctx.doc.width, ctx.doc.height), title, 'libraryInsert')
           ctx.chooseTool?.('move')
         } finally {
-          ctx.busy = false
+          ctx.release('library')
         }
       },
     },

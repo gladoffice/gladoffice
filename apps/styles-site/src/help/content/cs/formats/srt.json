@@ -1,0 +1,103 @@
+{
+  "title": "Soubor SRT: co je soubor titulků a jak ho upravit | GladOffice",
+  "description": "Soubor .srt obsahuje titulky videa jako číslované úseky s časem začátku a konce. Upravte text a časování v prohlížeči a převeďte SRT na WebVTT pro web.",
+  "h1": "SRT",
+  "name": "Titulky SubRip",
+  "lead": "SRT je nejpoužívanější formát titulků. Každý titulek má číslo, čas začátku a konce a jeden či více řádků textu.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.srt`"
+    },
+    {
+      "label": "Autor",
+      "value": "SubRip, program pro Windows, který četl titulky z videa"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Titulky v prostém textu"
+    },
+    {
+      "label": "Standard",
+      "value": "Žádný formální; široce používaná konvence"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor SRT",
+      "paragraphs": [
+        "Titulky odděluje prázdný řádek. První řádek titulku je jeho číslo, druhý jsou časy jako `00:01:02,500 --> 00:01:05,000` (hodiny, minuty, sekundy a milisekundy za čárkou), pak následuje text. Mnoho přehrávačů čte i `<i>`, `<b>` a `<u>` pro kurzívu, tučné písmo a podtržení.",
+        "SRT čtou přehrávače, střižny i videoweby a nabízejí ho weby pro stahování titulků. Video HTML na webu vyžaduje WebVTT, takže se soubory SRT často převádějí pro použití na webu."
+      ]
+    },
+    {
+      "h2": "Co dělá Kód a text s SRT",
+      "list": [
+        {
+          "text": "Otevírá soubor jako prostý text, takže můžete opravit překlep, změnit čas nebo rozdělit řádek. Najít a nahradit s regulárními výrazy pomáhá upravit mnoho titulků najednou."
+        },
+        {
+          "text": "Čte soubory v UTF-8, UTF-16 i starších kódováních jako GBK, Big5 či Windows-1252, běžných u starších titulků, a ve výchozím nastavení je ukládá jako UTF-8."
+        },
+        {
+          "text": "Soubor › Uložit jako… › Titulky WebVTT (.vtt) soubor převede. Časy dostanou před milisekundy `.`, čísla titulků se odstraní a `<i>`, `<b>` a `<u>` se zachovají; jiné značky jako `<font>` se odstraní."
+        }
+      ]
+    },
+    {
+      "h2": "Titulky v editoru videa",
+      "paragraphs": [
+        "V [editoru videa](apps/movie) otevře příkaz Importovat titulky… z nabídky stopy Titulky soubor `.srt` jako titulky videa. Totéž udělá přetažení souboru na video. Přenesou se časové údaje, text a konce řádků, nikoli značky a kódy polohy. Titulky uložíte příkazem Exportovat titulky (.srt) ve stejné nabídce."
+      ]
+    },
+    {
+      "h2": "Omezení",
+      "list": [
+        {
+          "text": "Není tu časová osa ani náhled videa: časy upravujete jako text."
+        },
+        {
+          "text": "Přehrávač [aplikace Video](apps/video) nenačítá soubory titulků uložené vedle videa."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otevírá a ukládá ho jako text a převádí na WebVTT přes Soubor › Uložit jako…."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Formát času", "Stylování", "Používají"],
+    "rows": [
+      {
+        "label": "SRT",
+        "cells": [
+          "`00:01:02,500`",
+          "Základní značky v mnoha přehrávačích",
+          "Přehrávače videa, střižny, titulkové weby"
+        ]
+      },
+      {
+        "label": "WebVTT",
+        "cells": [
+          "`00:01:02.500`",
+          "Nastavení titulků, třídy, CSS",
+          "Video HTML v prohlížečích, streamování"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Proč moje titulky zobrazují podivné znaky?",
+      "a": "Soubor byl nejspíš uložen ve starším regionálním kódování. Klikněte na kódování ve stavovém řádku, vyberte Znovu otevřít s kódováním a zvolte správné, pak uložte; soubor se zapíše jako UTF-8."
+    },
+    {
+      "q": "Mohu posunout všechny časy titulků najednou?",
+      "a": "Ne, není tu příkaz pro posun či změnu měřítka časování. Časy můžete měnit jednotlivě nebo přes Najít a nahradit."
+    }
+  ],
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+}

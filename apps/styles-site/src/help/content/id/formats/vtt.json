@@ -1,0 +1,92 @@
+{
+  "title": "Berkas VTT: subtitel WebVTT dan cara mengedit | GladOffice",
+  "description": ".vtt memuat subtitel WebVTT untuk video web. Edit teks dan waktu di browser, konversi ke SRT untuk pemutar dan editor video. Tanpa unggah.",
+  "h1": "VTT",
+  "name": "WebVTT (Web Video Text Tracks)",
+  "lead": "WebVTT adalah format subtitel dan takarir video HTML. `.vtt` diawali `WEBVTT` dan mencantumkan entri dengan waktu serta teks.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.vtt`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`text/vtt`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "WHATWG, kini spesifikasi W3C"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Entri teks UTF-8"
+    },
+    {
+      "label": "Standar",
+      "value": "WebVTT (W3C)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas VTT",
+      "paragraphs": [
+        "Berkas dimulai dengan baris `WEBVTT`. Tiap entri memiliki pengenal opsional, waktu seperti `00:01:02.500 --> 00:01:05.000` dengan titik sebelum milidetik, pengaturan posisi dan perataan opsional, serta teks. Blok `NOTE` memuat komentar, dan `STYLE` memuat CSS.",
+        "Browser menampilkan WebVTT melalui elemen HTML `<track>`; platform video dan layanan streaming memakainya untuk takarir. Banyak pemutar desktop dan editor video justru memerlukan SRT."
+      ]
+    },
+    {
+      "h2": "Cara Kode & Teks menangani WebVTT",
+      "list": [
+        {
+          "text": "Membuka sebagai teks biasa untuk memperbaiki teks dan waktu, dengan Cari dan Ganti serta ekspresi reguler."
+        },
+        {
+          "text": "File › Simpan Sebagai… › Subtitel SubRip (.srt) mengonversi berkas. Entri diberi nomor, waktu memakai `,` sebelum milidetik dan selalu menampilkan jam; `&amp;`, `&lt;`, `&gt;`, dan `&nbsp;` menjadi karakter."
+        },
+        {
+          "text": "Dalam konversi ke SRT, header, pengenal dan pengaturan entri, serta blok `NOTE`, `STYLE`, dan `REGION` dibuang. `<i>`, `<b>`, dan `<u>` dipertahankan; tag suara dan kelas dihapus."
+        }
+      ]
+    },
+    {
+      "h2": "WebVTT di editor Video",
+      "paragraphs": [
+        "Berkas `.vtt` dapat menjadi takarir video yang Anda buat di editor [Video](apps/movie). Seret dan lepas berkas pada video atau pilih Impor subtitel… dari menu baris Takarir. Pengaturan dan gaya tiap entri takarir tidak disertakan. Ekspor subtitel (.vtt) di menu itu menyimpan kembali takarir sebagai WebVTT, dan ekspor HyperFrames menyertakan berkas `captions.vtt` dalam ZIP-nya."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpan sebagai teks, serta mengonversi ke SRT melalui File › Simpan Sebagai…."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Header", "Posisi dan gaya", "Digunakan oleh"],
+    "rows": [
+      {
+        "label": "WebVTT",
+        "cells": [
+          "Baris `WEBVTT`",
+          "Pengaturan entri, kelas, CSS",
+          "Video HTML di browser, streaming"
+        ]
+      },
+      {
+        "label": "SRT",
+        "cells": [
+          "Tidak ada",
+          "Tag dasar di banyak pemutar",
+          "Pemutar video, editor, situs subtitel"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
+  "faq": [
+    {
+      "q": "Bisakah saya menonton video dengan subtitel ini di GladOffice?",
+      "a": "Tidak di [aplikasi Video](apps/video), yang memutar berkas video tanpa memuat takarir. Takarir yang Anda impor ke editor Video ditampilkan di atas gambar video yang Anda buat di sana."
+    }
+  ]
+}

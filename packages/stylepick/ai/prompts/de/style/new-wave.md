@@ -1,18 +1,18 @@
 ---
 id: new-wave
 dimension: style
-summary: "Geschichtete Farbflächen, Halbtonstreifen und gekippte Blöcke, die das Raster absichtlich brechen, mit Neonakzenten auf Schwarz."
-source: {"summary":"51c1b761","how":"df3ea59b","accent":"7012c546","avoid":"07e93ccf","prompt":"4722799d"}
+summary: "Aufgebrochene Schweizer Typografie: treppenartig gesetzte Zeilen über überdruckten Rasterflächen in Cyan, Magenta und Gelb auf hellem Papier."
+source: {"summary":"b76ac1b4","how":"1707996e","accent":"9e12618e","avoid":"b6e53884","prompt":"db33c938"}
 ---
 
 ## How it works
-Schichten Sie flache Farbflächen, Halbtonstreifen aus Fotos, Rasterpapier und kleine Zeichen wie Schnörkel, Punkte und Dreiecke. Brechen Sie das Raster absichtlich: Kippen Sie Blöcke um fünf bis fünfzehn Grad, lassen Sie Elemente sich überlappen und über den Rand laufen, stufen Sie Formen wie eine Treppe ab. Arbeiten Sie auf Schwarz oder Weiß mit zwei oder drei Neonakzenten, Knallpink, grellem Gelb oder leuchtendem Blau. Verteilen Sie die Elemente über das ganze Bild, mit kleinen Lücken.
+Beginnen Sie mit einem Schweizer Gestaltungsraster und brechen Sie es absichtlich auf. Setzen Sie weit auseinanderliegende Schriftzeilen treppenartig; mischen Sie Größen und Stärken in einer Zeile und rahmen oder unterstreichen Sie Wörter mit kräftigen Linien. Schichten Sie transparente Rasterflächen in Cyan, Magenta und Gelb, sodass beim Überdrucken neue Farben entstehen. Fügen Sie grobe Halbtonfragmente hinzu und kippen Sie einige Blöcke leicht. Belassen Sie den Untergrund als helles Papier mit schwarzer Schrift und sichtbarem Passerversatz.
 
 ## As an accent
-Übernehmen Sie nur einen gekippten Stapel überlappender Blöcke mit einem Neonakzent.
+Übernehmen Sie nur eine treppenartig gesetzte Schriftzeile über überlappenden Rasterflächen in Cyan und Magenta.
 
 ## Avoid
-Ordentliche mittige Symmetrie, Pastellweichheit, 3D-Renderings, Synthwave-Sonnenuntergänge und Chrom, so viele Ebenen, dass das Motiv verschwindet.
+Neon auf Schwarz, Leuchteffekte, Verläufe, weiche Schlagschatten, Synthwave-Sonnenuntergänge und Chrom, ordentliche zentrierte Symmetrie, so viele Schichten, dass die Schrift unlesbar wird.
 
 ## Image prompt template
-`Grafik im New-Wave-Stil der 1980er mit {subject}: geschichtete flache Farbflächen, Halbtonstreifen und Rasterpapier-Texturen, gekippte überlappende Blöcke, die das Raster brechen, kleine Schnörkel und Dreiecke, Akzente in Knallpink und grellem Gelb auf Schwarz. Kein Text, keine Logos, keine Gesichter.`
+`Schweizer New-Wave-Grafik der 1980er-Jahre mit {subject}: überlappende transparente Rasterflächen in Cyan, Magenta und Gelb im Überdruck, grob gerasterte Fotofragmente, treppenartig versetzte Blöcke und kräftige Linien auf einem bewusst gebrochenen Gestaltungsraster, heller gebrochen weißer Papiergrund und sichtbarer Passerversatz. Kein Text, keine Buchstaben, keine Logos, keine Gesichter.`

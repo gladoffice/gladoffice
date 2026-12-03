@@ -1,0 +1,74 @@
+{
+  "title": "WOFF 파일: 형식 소개와 열기 및 변환 방법 | GladOffice",
+  "description": "WOFF는 최초의 웹 글꼴 형식으로, TrueType 또는 OpenType 글꼴의 테이블을 zlib으로 압축합니다. 브라우저에서 무료로 열고 TTF나 WOFF2로 변환하세요.",
+  "h1": "WOFF",
+  "name": "Web Open Font Format 1.0",
+  "lead": "WOFF 파일은 웹용으로 패키징한 TrueType 또는 OpenType 글꼴로, 각 테이블을 zlib으로 압축합니다. 웹사이트에서는 `@font-face`로 불러오며 컴퓨터에 설치하는 형식은 아닙니다.",
+  "facts": [
+    {
+      "label": "확장명",
+      "value": "`.woff`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`font/woff`"
+    },
+    {
+      "label": "개발 주체",
+      "value": "W3C 웹 글꼴 작업 그룹"
+    },
+    {
+      "label": "파일 유형",
+      "value": "sfnt 글꼴을 감싸는 형식: 헤더, 테이블 디렉터리, zlib으로 압축한 각 테이블"
+    },
+    {
+      "label": "표준",
+      "value": "W3C 권고안(2012)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "WOFF 파일이란",
+      "paragraphs": [
+        "WOFF는 TTF나 OTF에 있는 것과 같은 테이블을 담습니다. 각 테이블을 따로 압축하므로 브라우저가 글꼴의 압축을 빠르게 풀 수 있습니다. 글꼴 자체는 바뀌지 않습니다. WOFF의 압축을 풀면 안에 있는 TrueType 또는 OpenType 글꼴이 복원됩니다.",
+        "WOFF에는 XML 메타데이터 블록과 글꼴 공급업체의 전용 데이터 블록도 담을 수 있습니다. 브라우저는 텍스트를 그릴 때 이 두 블록을 무시합니다."
+      ]
+    },
+    {
+      "h2": "현재의 WOFF",
+      "paragraphs": [
+        "대부분의 웹사이트에서는 WOFF2가 WOFF를 대체했습니다. Brotli 압축으로 파일이 작아지고 현재의 모든 브라우저가 WOFF2를 읽기 때문입니다. WOFF를 여전히 제공하는 사이트는 대개 구형 브라우저의 대체 형식으로 유지합니다. 사이트를 업데이트하려면 [WOFF를 WOFF2로 변환](convert/woff-to-woff2)을 참고하세요."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "브라우저 자체 zlib으로 WOFF의 압축을 풀고 글꼴 이름, 라이선스, 글리프를 표시하며 TTF, OTF 또는 WOFF2로 저장합니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "압축", "컴퓨터에 설치", "브라우저에서 읽기"],
+    "rows": [
+      {
+        "label": "WOFF",
+        "cells": ["테이블별 zlib", "아니요", "현재의 모든 브라우저"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["글꼴 전체에 Brotli", "아니요", "현재의 모든 브라우저"]
+      },
+      {
+        "label": "TTF 또는 OTF",
+        "cells": ["없음", "예", "예"]
+      }
+    ]
+  },
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "WOFF 메타데이터 블록은 어떻게 되나요?",
+      "a": "유지되지 않습니다. 글꼴 앱은 글꼴 테이블만 읽으므로 저장한 TTF, OTF 또는 WOFF2에는 WOFF 메타데이터나 전용 데이터가 없습니다."
+    }
+  ]
+}

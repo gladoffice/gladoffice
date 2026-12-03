@@ -1,0 +1,98 @@
+{
+  "title": "TTF-bestand: TrueType-lettertypen openen | GladOffice",
+  "description": "TTF is het TrueType-lettertypeformaat voor Windows, macOS en Linux. Ontdek de inhoud, bekijk elke glyph gratis in je browser en zet TTF om naar WOFF2.",
+  "h1": "TTF",
+  "name": "TrueType-lettertype",
+  "lead": "Een TTF-bestand is een desktoplettertype met TrueType-contouren. Elk gangbaar besturingssysteem kan het installeren en browsers kunnen het ook tekenen.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.ttf`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`font/ttf`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "Apple, later ook ontwikkeld door Microsoft"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Een sfnt-lettertype: een tabelindex met glyphcontouren opgebouwd uit kwadratische krommen"
+    },
+    {
+      "label": "Standaard",
+      "value": "Onderdeel van OpenType en ISO/IEC 14496-22 (Open Font Format)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een TTF-bestand?",
+      "paragraphs": [
+        "TrueType is het contourlettertypeformaat dat Apple ontwikkelde en begin jaren 1990 met de Mac leverde en dat Microsoft voor Windows overnam. Een TTF-bestand bevat lettervormen als krommen, zodat tekst op elke grootte scherp blijft.",
+        "De meeste lettertypen op Windows en veel gratis gedownloade lettertypen zijn TTF-bestanden. Ze werken ook op macOS, Linux, Android en iOS."
+      ]
+    },
+    {
+      "h2": "Wat zit erin?",
+      "list": [
+        {
+          "text": "`glyf` en `loca`: de contour van elke glyph en waar deze begint."
+        },
+        {
+          "text": "`cmap`: welk teken aan welke glyph is gekoppeld."
+        },
+        {
+          "text": "`name`: familie, stijl, versie, ontwerper en licentieteksten."
+        },
+        {
+          "text": "`head`, `hhea`, `hmtx`, `maxp`, `OS/2`, `post`: afmetingen, spatiëring en het aantal glyphs."
+        },
+        {
+          "text": "Optionele tabellen zoals `GSUB` en `GPOS` voor ligaturen en kerning, en `fvar` en `gvar` in een variabel lettertype."
+        }
+      ]
+    },
+    {
+      "h2": "TTF op het web",
+      "paragraphs": [
+        "Browsers kunnen een TTF laden met `@font-face`, maar het bestand is niet gecomprimeerd. Zet het voor een website om naar WOFF2, dat elke huidige browser leest en veel kleiner is. Zie [TTF naar WOFF2](convert/ttf-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Toont namen, licentie, glyphs en variabele assen van het lettertype, tekent een voorbeeld in zeven groottes en slaat het op als WOFF2."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Contouren", "Gecomprimeerd", "Geschikt voor"],
+    "rows": [
+      {
+        "label": "TTF",
+        "cells": ["TrueType (kwadratische krommen)", "Nee", "Installatie op een computer"]
+      },
+      {
+        "label": "OTF",
+        "cells": [
+          "CFF (kubische krommen) of TrueType",
+          "Nee",
+          "Installatie op een computer, drukwerk"
+        ]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Beide, in een webverpakking", "Ja, Brotli", "Websites"]
+      }
+    ]
+  },
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
+  "faq": [
+    {
+      "q": "Waarom opent mijn TTF-bestand niet?",
+      "a": "Het bestand is beschadigd en de app meldt ‘Het lettertype is beschadigd en kan niet worden gelezen’, of het is geen lettertype: ‘Dit bestand is geen lettertype dat GladOffice kan lezen’. Een lettertypeverzameling met de extensie `.ttf` wordt wel geopend en toont het eerste lettertype."
+    }
+  ]
+}

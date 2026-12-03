@@ -1,0 +1,116 @@
+{
+  "title": "Fail DOCX: cara membuka atau menukarnya | GladOffice",
+  "description": "DOCX ialah format dokumen Word sejak Office 2007. Ketahui kandungannya, buka dan sunting percuma dalam pelayar, serta tukar kepada PDF, ODT atau EPUB.",
+  "h1": "DOCX",
+  "name": "Dokumen Word (Office Open XML)",
+  "lead": "DOCX ialah format fail dokumen Microsoft Word. Ia ialah pakej ZIP bahagian XML yang boleh dibaca dan ditulis oleh kebanyakan pemproses kata.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.docx`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.document`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Microsoft, dipiawaikan oleh Ecma dan ISO"
+    },
+    {
+      "label": "Keluaran pertama",
+      "value": "2007, bersama Microsoft Office 2007"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Arkib ZIP bahagian XML, imej dan media lain"
+    },
+    {
+      "label": "Piawaian",
+      "value": "ECMA-376, ISO/IEC 29500"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail DOCX",
+      "paragraphs": [
+        "DOCX menggantikan format binari [DOC](formats/doc) sebagai format lalai Word dalam Office 2007. Teks, gaya dan persediaan halaman disimpan sebagai XML, jadi program lain boleh membaca dan menulis format ini tanpa Word.",
+        "Format pakej yang sama mempunyai beberapa varian: [DOCM](formats/docm) mengandungi makro, [DOTX](formats/dotx) ialah templat, dan DOTM ialah templat bermakro. Hanya jenis kandungan utama dalam pakej membezakannya."
+      ]
+    },
+    {
+      "h2": "Kandungannya",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, yang menamakan jenis setiap bahagian."
+        },
+        {
+          "text": "`word/document.xml`, teks isi, jadual dan kedudukan setiap imej."
+        },
+        {
+          "text": "`word/styles.xml`, `word/numbering.xml` dan `word/settings.xml` untuk gaya, penomboran senarai dan tetapan."
+        },
+        {
+          "text": "Pengepala, pengaki, nota kaki dan komen sebagai bahagian tersendiri."
+        },
+        {
+          "text": "`word/media/` dengan imej, dan `docProps/` dengan tajuk, pengarang dan tarikh."
+        }
+      ]
+    },
+    {
+      "h2": "Cara GladOffice mengendalikan DOCX",
+      "paragraphs": [
+        "Aplikasi Dokumen membaca dan menulis DOCX dalam pelayar anda. Apabila anda menyimpan, bahagian yang tidak anda ubah ditulis semula seperti asal, dan setiap simpanan berakhir dengan langkah pembaikan yang memastikan fail sah untuk Office.",
+        "DOCX dengan kata laluan untuk dibuka dinyahsulit dalam pelayar selepas anda memasukkan kata laluan, dan kata laluan dikekalkan apabila disimpan. Menyimpannya sebagai DOC, ODT, RTF, Markdown, teks atau halaman web menghasilkan salinan tanpa kata laluan dan apl memberitahu anda.",
+        "Dalam apl PDF, Laman Utama › Gabung fail dan Halaman › Sisipkan turut menerima fail DOCX, DOCM, DOC, ODT dan RTF. Apl Dokumen menyusun tataletak setiap fail di latar belakang dan menghasilkan halaman yang sama seperti Eksport PDF dalam apl tersebut."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Membuka dan menyunting DOCX dengan komen, perubahan dijejak dan tataletak halaman, kemudian menyimpannya semula. Fail › Eksport PDF menghasilkan PDF dengan penanda buku berdasarkan tajuk. Eksport Halaman sebagai Imej dan Fail › Eksport (HTML, EPUB) menghasilkan salinan lain. Simpan Sebagai menulis DOC, ODT, RTF, templat atau Markdown."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Jenis fail", "Dibuat untuk", "Tataletak boleh disunting"],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": ["ZIP yang mengandungi XML", "Word sejak 2007", "Ya"]
+      },
+      {
+        "label": "DOC",
+        "cells": ["Binari", "Word 97 hingga 2003", "Ya"]
+      },
+      {
+        "label": "ODT",
+        "cells": ["ZIP yang mengandungi XML", "LibreOffice dan program ODF lain", "Ya"]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Teks biasa dengan kata kawalan",
+          "Pertukaran antara pemproses kata",
+          "Ya, kurang ciri"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Halaman tetap", "Membaca dan mencetak", "Tidak"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bolehkah fail DOCX mengandungi makro?",
+      "a": "Tidak. Word menyimpan dokumen bermakro sebagai DOCM, dan tidak menjalankan makro daripada fail bersambungan DOCX. GladOffice tidak pernah menjalankan makro dalam mana-mana fail Word, dan menyimpan DOCM sebagai DOCX membuangnya."
+    },
+    {
+      "q": "Mengapakah DOCX saya kelihatan berbeza pada komputer lain?",
+      "a": "Selalunya fon yang dinyatakan oleh dokumen tidak dipasang di komputer itu, lalu diganti dengan fon lain. Aplikasi Dokumen memberitahu anda fon dokumen yang tiada dan memaparkan pengganti dengan lebar yang sama untuk fon Office lazim."
+    }
+  ],
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
+}

@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { executeOps, opCatalog, opNames, opSignatures } from '../src/ai/ops'
 import { AGENT_TOOLS } from '../src/ai/tools'
-import { OPS_GUIDE } from '../src/ai/protocol'
+import { opsGuide } from '../src/ai/protocol'
 import { editorWith, model3d } from './model3d-helpers'
 
 describe('the 3D switch in the Docs op catalog', () => {
@@ -16,7 +16,7 @@ describe('the 3D switch in the Docs op catalog', () => {
     expect(AGENT_TOOLS.find((t) => t.name === 'apply_ops')!.description).not.toContain(
       'insertModel3d',
     )
-    expect([OPS_GUIDE].flat().join('\n')).not.toContain('insertModel3d')
+    expect(opsGuide()).not.toContain('insertModel3d')
     // the camera of an existing 3D picture stays
     expect(opNames(false)).toContain('setModel3dCamera')
     const { editor } = await editorWith([])

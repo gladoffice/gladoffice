@@ -1,0 +1,65 @@
+{
+  "title": "Soubor INI: co je soubor nastavení a jak ho upravit | GladOffice",
+  "description": "Soubor .ini obsahuje nastavení programu v sekcích a řádcích key=value. Bezpečně ho otevřete a upravte v prohlížeči v UTF-8, UTF-16 či starším kódování Windows.",
+  "h1": "INI",
+  "name": "Inicializační soubor",
+  "lead": "Soubor INI ukládá nastavení jako prostý text: sekce v hranatých závorkách následované řádky `name=value`. Používají ho programy Windows a mnoho her.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.ini`"
+    },
+    {
+      "label": "Autor",
+      "value": "Microsoft pro rané verze Windows"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Nastavení v prostém textu"
+    },
+    {
+      "label": "Standard",
+      "value": "Žádný; každý program ho čte po svém"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor INI",
+      "paragraphs": [
+        "Sekce začíná řádkem jako `[Display]` a další řádky nastavují hodnoty jako `width=1920`. Komentáře obvykle začínají `;` nebo `#`. Neexistuje formální standard, takže programy různě zacházejí s uvozovkami, mezerami a opakovanými klíči.",
+        "Programy Windows, hry, `php.ini`, `desktop.ini` a mnoho nástrojů na Linuxu uchovávají nastavení v této podobě. Programy Windows často zapisují soubory INI v UTF-16 se značkou pořadí bajtů nebo ve starším systémovém kódování."
+      ]
+    },
+    {
+      "h2": "Co dělá Kód a text se souborem INI",
+      "list": [
+        {
+          "text": "Otevře ho jako prostý text bez barevného zvýraznění syntaxe, takže můžete změnit hodnotu a uložit ho."
+        },
+        {
+          "text": "Čte UTF-8, UTF-16 se značkou pořadí bajtů i bez ní a starší kódování jako Windows-1252 nebo GBK."
+        },
+        {
+          "text": "Zachovává konce řádků Windows CRLF a nezměněný soubor uloží bajt po bajtu stejně."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otevírá a ukládá ho jako prostý text se zachováním kódování a konců řádků."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Změní uložení kódování mého souboru INI?",
+      "a": "Soubor UTF-16 nebo UTF-8 se značkou pořadí bajtů si kódování zachová. Soubor ve starším kódování se uloží jako UTF-8, pokud jeho kódování nevyberete v Uložit s kódováním, což je důležité pro starší programy, které čtou jen dané kódování."
+    },
+    {
+      "q": "Mohu soubor INI převést na JSON nebo YAML?",
+      "a": "Ne. INI nemá jednotný standard, proto pro něj Kód a text nenabízí převod. TOML, podobně vypadající, ale přísnější formát, se převádí na JSON, YAML a XML."
+    }
+  ],
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
+}

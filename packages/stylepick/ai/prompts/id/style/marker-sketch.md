@@ -1,18 +1,18 @@
 ---
 id: marker-sketch
 dimension: style
-summary: "Garis pena tinta yang cepat dengan beberapa sapuan spidol alkohol yang meluber melewatinya, memudar menjadi kertas polos di tepinya."
-source: {"summary":"fb45a3b7","how":"1cdb7466","accent":"f4fe25d9","avoid":"c49aeb8e","prompt":"3c06aa4f"}
+summary: "Goresan pena cepat dan sapuan spidol berujung pahat dalam lapisan tembus pandang, dengan putih kertas dibiarkan sebagai sorotan."
+source: {"summary":"c160ca64","how":"87144f7c","accent":"1bbcc051","avoid":"7f2ceb1b","prompt":"ea4c0351"}
 ---
 
 ## How it works
-Gambar lebih dulu dengan pena tinta menggunakan garis cepat dan yakin yang melampaui sudut, bergoyang pada garis vertikal yang panjang, dan membiarkan sebagian tepi terbuka. Lalu tambahkan sapuan spidol alkohol dalam tiga atau empat warna ditambah abu-abu hangat, digoreskan dalam sapuan paralel yang cepat dan meluber sedikit melewati garis. Warnai area fokus saja secara padat; ke arah tepi biarkan memudar menjadi garis polos dan kertas putih, sisakan sedikitnya sepertiga halaman tetap putih.
+Gambar dengan pena terlebih dahulu, buat goresan cepat yang melewati sudut; bentuk objek dengan garis bantu ringan dan elips. Sapukan spidol berujung pahat dengan goresan cepat sejajar. Lapis warna tembus pandang yang sama dua atau tiga kali di sisi bayangan, melewati garis. Sisakan putih kertas untuk sorotan, padatkan warna di area fokus, lalu biarkan area lain memudar menjadi garis saja. Pakai tiga atau empat warna plus jenjang abu-abu.
 
 ## As an accent
-Ambil hanya garis pena yang longgar dengan satu warna spidol yang meluber melewatinya.
+Ambil hanya satu garis pena yang lepas dengan satu warna spidol berlapis yang melampaui garis.
 
 ## Avoid
-Garis vektor yang rapi, warna di seluruh halaman, perspektif sempurna dengan penggaris, lebih dari lima warna.
+Garis vektor yang rapi, gradasi semprotan halus, sorotan yang dicat, warna di seluruh halaman.
 
 ## Image prompt template
-`Sketsa kota dengan spidol yang menampilkan {subject}: garis pena tinta yang cepat dan longgar dengan sapuan spidol alkohol yang meluber sedikit keluar garis, tiga atau empat warna spidol ditambah abu-abu hangat, tepi yang enerjik dan belum selesai, kertas putih yang terlihat di baliknya. Tanpa teks, tanpa logo, tanpa wajah.`
+`Sketsa spidol tentang {subject}: garis pena cepat dengan sapuan spidol alkohol berujung pahat yang dilapis tembus pandang dua atau tiga kali, tiga atau empat warna spidol plus jenjang abu-abu, putih kertas untuk sorotan, tepian memudar jadi garis saja. Tanpa teks, tanpa logo, tanpa wajah.`

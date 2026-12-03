@@ -685,6 +685,15 @@ export default {
   'bones.ikDrivenTrack':
     'Résolu par IK : cette piste de rotation est ignorée tant que la contrainte existe',
   'bones.showBones': 'Afficher les os',
+  'menu.view.onionSkin': 'Onion skin',
+  'menu.view.motionPaths': 'Motion paths',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Show or hide the onion skin (Animate mode)',
+  'onion.settings': 'Onion skin',
+  'onion.before': 'Before',
+  'onion.after': 'After',
+  'onion.every': 'Every',
+  'onion.frames': 'frames',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Mouvement',
   'bones.motionHint': 'Mouvement : animez le personnage à partir de la tête de lecture',
@@ -727,6 +736,9 @@ export default {
   'agent.unchanged': 'Rien n’a changé dans le dessin',
   'agent.read': 'Dessin lu',
   'agent.readGuide': 'Guide lu',
+  'agent.traced': 'Image vectorisée (formes : {count})',
+  'agent.foundAssets': 'Ressources SVG trouvées ({count})',
+  'agent.insertedAsset': 'Ressource SVG insérée',
   'io.lottie.effectsIgnored':
     'Le flou et l’ombre portée ont été omis : le sous-ensemble Lottie utilisé ne les prend pas en charge.',
   'props.effects': 'Effets',

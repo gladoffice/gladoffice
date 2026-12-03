@@ -13,8 +13,6 @@ export default {
   switchToLight: 'Cambiar al tema claro',
   switchToDark: 'Cambiar al tema oscuro',
   language: 'Idioma',
-  aiSettings: 'Ajustes de IA',
-  aiSettingsTip: 'IA con tu propia clave de API',
   github: 'GladOffice en GitHub',
   info: 'Información',
   downloadStorage: 'Descargas y almacenamiento',
@@ -252,8 +250,6 @@ export default {
   saveFormat_flac: 'Audio FLAC, 16 bits (.flac)',
   saveFormat_flac24: 'Audio FLAC, 24 bits (.flac)',
   saveFormat_ogg: 'Audio Ogg Opus (.ogg)',
-  aiDialogTitle: 'IA con tu propia clave',
-  closeAiSettings: 'Cerrar los ajustes de IA',
   aiLoading: 'Cargando los ajustes locales de IA…',
   aiLoadFailed: 'No se pudieron cargar los ajustes de IA: {error}',
   dismiss: 'Cerrar notificación',
@@ -487,7 +483,7 @@ export default {
   footerAbout: 'Acerca de',
   footerLicenses: 'Licencias',
   footerStyles: 'Estilos',
-  footerKnowledge: 'Guías',
+  footerHelp: 'Ayuda',
   opensInNewTab: 'se abre en una pestaña nueva',
   installTitle: 'Instalar GladOffice',
   installIntro:
@@ -732,6 +728,20 @@ export default {
   versionsLoadFailed: 'No se pudo cargar el historial de versiones: {error}',
   versionKeepFailed: 'No se pudo conservar una versión de «{name}» en el historial: {error}',
   versionMissing: 'Esta versión ya no está guardada en este dispositivo.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Conservar el historial en una carpeta…',
+  gitFolderPickHolder: 'Elijan la carpeta que contiene «{name}» o una carpeta superior.',
+  gitFolderLarge:
+    '«{name}» contiene un archivo grande ({size}). El historial guarda una copia completa con cada cambio, así que la carpeta crece en esa misma medida cada vez.',
+  saveWithNoteMenu: 'Guardar con nota…',
+  saveWithNote: 'Guardar con nota',
+  saveNote: 'Nota',
+  versionEditNote: 'Editar nota…',
+  versionNote: 'Nota',
+  settingsAskNote: 'Pedir una nota al guardar',
+  gitFolderDisable: 'Dejar de conservar el historial',
+  gitRestoreConfirm:
+    '¿Reemplazar {name} en el disco por la versión de {time}? Pasará a ser la siguiente versión del historial.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Incrustar fuentes',
   fontEmbedList: 'Fuentes para incrustar',
@@ -778,9 +788,14 @@ export default {
   hiddenDataExternalLinks: 'Vínculos a otros archivos',
   hiddenDataMacros: 'Macros',
   hiddenDataEditProperties: 'Editar…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'Archivo abierto en otra ventana',
+  openElsewhereText: 'Este archivo está abierto en otra ventana. Aquí es de solo lectura.',
+  openElsewhereEditHere: 'Editar aquí',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    '«{name}» está abierto en otra ventana, por lo que no se ha guardado aquí. Selecciona primero «Editar aquí».',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name} necesita una versión más reciente de GladOffice',
+  newerFile:
+    'Este archivo se creó con una versión más reciente de GladOffice. Actualiza GladOffice para abrirlo.',
+  newerFileGet: 'Instala la última versión de GladOffice',
 } satisfies ShellStrings

@@ -16,6 +16,7 @@ import {
   type Click,
   type MusicDoc,
 } from '@gladoffice/music-core'
+import type { MusicRenderer } from '@gladoffice/music-core/engine'
 import { clicksIn, type MetronomeSettings } from './metronome'
 import { wrapPosition } from './loop'
 import type { RenderReply, WorkerRequest } from './render-worker'
@@ -162,31 +163,36 @@ export class Player {
       // Svelte state proxies cannot be cloned; the score is plain data
       const plain = $state.snapshot(doc) as MusicDoc
       this.plain = plain
-      const invalid = checkScore(plain).find((issue) => issue.code === 'param-range')
+      // a setting out of range plays clamped; only one that is not a number cannot play
+      const invalid = checkScore(plain).find(
+        (issue) => issue.code === 'param-range' && issue.severity === 'error',
+      )
       if (invalid) {
         this.fail(new Error(invalid.message), { key: 'renderInvalidSettings' })
         return
       }
-      try {
-        if (this.worker)
+      if (this.worker)
+        try {
           this.post({ id, doc: plain, from: this.loop ? this.loop.start : this.position() })
-        else void this.renderHere(plain, id)
-      } catch (error) {
-        this.fail(error instanceof Error ? error : new Error(String(error)))
-      }
+        } catch (error) {
+          this.fail(error instanceof Error ? error : new Error(String(error)))
+        }
+      else void this.renderHere(id, plain)
     }, delay)
   }
 
   /**
-   * Without a Worker the score renders here; the synthesizer's engine loads on that use, so
-   * the first open does not carry it (docs/spec/quality.md, Budgets).
+   * Without a Worker the page renders itself; the synthesizer loads on this first use, off
+   * the editor's first open (docs/spec/quality.md, First-open time).
    */
-  private async renderHere(plain: MusicDoc, id: number): Promise<void> {
+  private async renderHere(id: number, doc: MusicDoc): Promise<void> {
     try {
-      const { MusicRenderer } = await import('@gladoffice/music-core/engine')
+      if (!this.fallback) {
+        const { MusicRenderer } = await import('@gladoffice/music-core/engine')
+        this.fallback ??= new MusicRenderer()
+      }
       if (this.disposed || id !== this.requested) return
-      this.fallback ??= new MusicRenderer()
-      const result = this.fallback.update(plain)
+      const result = this.fallback.update(doc)
       this.receive({
         id,
         ...result,
@@ -195,7 +201,8 @@ export class Player {
         full: result.stats.full,
       })
     } catch (error) {
-      this.fail(error instanceof Error ? error : new Error(String(error)))
+      if (id === this.requested)
+        this.fail(error instanceof Error ? error : new Error(String(error)))
     }
   }
 

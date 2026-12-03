@@ -1,0 +1,113 @@
+{
+  "title": "Videos mit Zeitleiste, Musik und Untertiteln | GladOffice",
+  "description": "Kurze Videos aus Szenen im Browser erstellen: Text und Bilder animieren, Musik, Soundeffekte, Stimme und Untertitel ergänzen, MP4, WebM oder GIF exportieren.",
+  "h1": "Animierte Videos mit Zeitleiste und Ton erstellen",
+  "lead": "Bauen Sie ein Video aus Szenen mit Text, Bildern, Formen und Clips, ordnen Sie deren Zeiten auf einer Zeitleiste an, ergänzen Sie Musik, Soundeffekte, Ihre Stimme und Untertitel und exportieren Sie MP4 oder WebM.",
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
+  "glance": [
+    {
+      "label": "Neues Video",
+      "text": "16:9 bei 1920 × 1080. In der leeren ersten Szene stehen auch 9:16 und 1:1 zur Wahl. **Weitere** öffnet die Größenänderung mit 4:5, 4:3 und 21:9, jeweils im Hoch- oder Querformat"
+    },
+    {
+      "label": "Länge",
+      "text": "Je Szene 0.5 s bis 10 Minuten, das gesamte Video höchstens 30 Minuten"
+    },
+    {
+      "label": "Videoexport",
+      "text": "MP4 oder WebM in 720p, 1080p oder Originalgröße bei 30 oder 60 Bildern pro Sekunde; auch animiertes GIF, APNG oder WebP"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "clapperboard",
+      "title": "Szenen auf einer Zeitleiste",
+      "text": "Die Szenen werden nacheinander abgespielt. Ziehen Sie am Rand einer Szene, um ihre Länge festzulegen, und ziehen Sie die Blöcke zum Umordnen. Der Zeitbalken jedes Elements legt fest, in welchem Abschnitt der Szene es zu sehen ist. Im Export ist es im selben Zeitabschnitt zu sehen wie in der Vorschau, selbst wenn dieser sehr kurz ist."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animation und Übergänge",
+      "text": "Eingangs-, Hervorhebungs-, Ausgangs- und Schleifeneffekte erscheinen als Segmente in der Zeile jedes Elements. Ziehen Sie sie, um ihr Timing zu ändern. Szenen erhalten Übergänge, und Automatisch animieren legt das Timing einer ganzen Szene für Sie fest."
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Keyframes",
+      "text": "**Keyframe hinzufügen** legt in der Zeile eines Elements dessen Position, Skalierung, Drehung, Deckkraft, Unschärfe, Scherung und Beschnitt am Abspielkopf fest. Jeder Keyframe hat eine eigene Übergangskurve. Das Element bewegt sich zwischen den Keyframes."
+    },
+    {
+      "glyph": "music",
+      "title": "Musik, Soundeffekte und Stimme",
+      "text": "Drei Audiospuren: Musik aus der Musikbibliothek oder einer eigenen Datei, integrierte Soundeffekte und Sprache. Sprache können Sie per Mikrofon aufnehmen, hochladen oder aus Text erzeugen. Für jeden Clip lassen sich Lautstärke, Blenden, Schleife und Tempo einstellen. **Bei Sprache absenken** regelt einen Musikclip leiser, während jemand spricht."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Sprechertext erzeugen",
+      "text": "Auf der Sprachspur liest **+** › **Sprechertext aus Text erzeugen…** Ihr Skript mit dem integrierten Sprachmodell Kokoro vor. Wählen Sie eine von 8 chinesischen oder 4 englischen Stimmen und das Tempo. Mit **Vorschau** hören Sie den Anfang. **Erzeugen** fügt den erzeugten Sprechertext am Abspielkopf ein, mit wortgenau synchronisierten Untertiteln."
+    },
+    {
+      "glyph": "captions",
+      "title": "Untertitel",
+      "text": "Fügen Sie Untertitel auf einer eigenen Spur ein oder importieren Sie eine `.srt`- oder `.vtt`-Datei. Beide Formate stehen auch für den Export bereit. **Untertitelstil…** legt Schrift, Größe und Farben fest. **Gesprochene Wörter** und **Kommende Wörter** heben den Text Wort für Wort hervor. Die Untertitel werden ins exportierte Video eingebrannt. **Untertiteldatei (.srt)** speichert daneben zusätzlich eine `.srt`-Datei."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Videoclips",
+      "text": "Eine in einer Szene platzierte Videodatei läuft automatisch, solange sie sichtbar ist. Sie können sie kürzen, mit S am Abspielkopf teilen, stummschalten sowie Geschwindigkeit (0,25× bis 4×), Lautstärke und Blenden einstellen. Eine hinzugefügte Audiodatei landet dagegen auf der Musikspur."
+    },
+    {
+      "glyph": "play",
+      "title": "Vorschau mit Ton",
+      "text": "Die Leertaste spielt das Video ab dem Abspielkopf mit Ton ab und zeigt dieselben Bilder wie der Export."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Vorlagen mit Ton",
+      "text": "Beginnen Sie mit einer Video-Vorlage im Querformat, für Mobilgeräte oder für Storys. Ihre Musik, Soundeffekte und Untertitel werden übernommen."
+    },
+    {
+      "glyph": "file-code",
+      "title": "HTML-Kompositionen für Entwickler",
+      "text": "Exportieren Sie eine HyperFrames-Komposition (HTML) oder ein lauffähiges Remotion-Projekt, um das Video als Code weiterzubearbeiten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Speichern und exportieren",
+      "paragraphs": [
+        "Der Export mischt alle Clips, Effektklänge und Musikspuren zu einer Tonspur. Ihr Browser encodiert sie: AAC in MP4, wenn möglich, sonst Opus. Kann der Browser kein Audio encodieren, wird das Video ohne Ton gespeichert, mit entsprechendem Hinweis. Ein animiertes GIF hat niemals Ton."
+      ]
+    },
+    {
+      "h2": "Grenzen",
+      "list": [
+        {
+          "text": "Beliebig viele Audioclips mit jeweils höchstens 50 MB."
+        },
+        {
+          "text": "Drei feste Tonspuren; Spuren lassen sich nicht hinzufügen, umbenennen oder umordnen."
+        },
+        {
+          "text": "Die Geschwindigkeit eines Clips verändert auch seine Tonhöhe. Es gibt keine Zeitdehnung."
+        },
+        {
+          "text": "Kein Chroma-Key. Keyframes ändern Position, Skalierung, Drehung, Deckkraft, Unschärfe, Scherung und Beschnitt, aber keine anderen Eigenschaften wie Farben."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Ist das dieselbe App, die meine MP4-Dateien abspielt?",
+      "a": "Nein. Diese App erstellt neue Videos und speichert sie als `.glad`-Projekte. Um eine vorhandene Videodatei abzuspielen, zu schneiden oder zu konvertieren, öffnen Sie sie in [Video](apps/video), der App zur Dateiwiedergabe."
+    },
+    {
+      "q": "Kann ich hier ein MP4 öffnen und bearbeiten?",
+      "a": "Nicht als eigenständige Datei. Platzieren Sie das MP4 als Clip in einer Szene und trimmen, teilen oder beschleunigen Sie es dort. Der Export ist ein neues Video. Ihr MP4 bleibt unverändert."
+    },
+    {
+      "q": "Was lädt die Funktion für Sprechertext herunter und welche Sprachen spricht sie?",
+      "a": "Sie spricht Chinesisch und Englisch. Englische Wörter in chinesischen Skripten werden englisch ausgesprochen. Bei der ersten Nutzung zeigt der Dialog einen Download von etwa 60 MB für das Sprachmodell und die Aussprachedaten von der GladOffice-Website an. Die Dateien bleiben für später im Browser; jede weitere Stimme benötigt etwa 0,5 MB. Alles läuft auf Ihrem Gerät, ohne KI-Assistenten oder Anbieterschlüssel."
+    }
+  ],
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
+}

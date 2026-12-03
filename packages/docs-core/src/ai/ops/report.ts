@@ -105,6 +105,12 @@ const FORMAT_OPS = new Set([
   'setTableCellFormat',
   'setTableStyle',
   'setTableLayout',
+  'setTableRowHeight',
+  'setListLevel',
+  'defineList',
+  'editListLevel',
+  'setNumberingValue',
+  'setTabStops',
 ])
 /** More op results than this read as one line in the dock. */
 const RECEIPT_PARTS = 3

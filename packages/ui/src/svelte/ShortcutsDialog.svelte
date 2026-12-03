@@ -6,18 +6,12 @@
 <script module lang="ts">
   import { platformShortcuts, type Lang } from '@gladoffice/i18n'
 
-  /** a row: its name and the keys that do it, each shown in its own key cap */
-  export interface ShortcutRow {
-    /** the row's `data-shortcut-row`, for an editor's tests */
-    id?: string
-    label: string
-    keys: readonly string[]
-  }
-  /** a group of rows under a small heading; a list of one group may leave the heading out */
-  export interface ShortcutGroup {
-    title?: string
-    rows: readonly ShortcutRow[]
-  }
+  import type { ShortcutGroup as Group, ShortcutRow as Row } from '../shortcut-types'
+
+  /** a row: its name and the keys that do it (../shortcut-types.ts) */
+  export type ShortcutRow = Row
+  /** a group of rows under a small heading (../shortcut-types.ts) */
+  export type ShortcutGroup = Group
 
   /**
    * The groups of a list kept as flat rows (Sheets, PDF): each group in `order` with its

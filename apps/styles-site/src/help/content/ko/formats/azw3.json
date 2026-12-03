@@ -1,0 +1,93 @@
+{
+  "title": "AZW3 파일: Kindle 형식 안내와 열기 및 만들기 | GladOffice",
+  "description": "AZW3(KF8)는 케이블로 Kindle에 복사할 수 있는 전자책 형식입니다. 브라우저에서 AZW3와 AZW를 읽거나 EPUB으로 AZW3를 만드세요. 무료이며 업로드하지 않습니다.",
+  "h1": "AZW3",
+  "name": "Kindle Format 8 전자책",
+  "lead": "AZW3는 KF8이라고도 하는 Amazon의 Kindle 형식입니다. Kindle은 EPUB과 달리 케이블로 복사한 AZW3 파일을 읽을 수 있습니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.azw3` 및 `.azw`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`application/vnd.amazon.mobi8-ebook`"
+    },
+    {
+      "label": "개발자",
+      "value": "Amazon"
+    },
+    {
+      "label": "최초 출시",
+      "value": "2011년, Kindle Fire와 함께"
+    },
+    {
+      "label": "파일 종류",
+      "value": "HTML과 CSS를 담는 MOBI와 유사한 Palm 데이터베이스"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "AZW3 파일이란",
+      "paragraphs": [
+        "AZW3는 MOBI의 Palm 데이터베이스 외형을 유지하면서 내부에는 더 새로운 책 형식을 담습니다. 장으로 나눈 HTML과 CSS, 목차 색인과 별도 레코드의 이미지가 들어갑니다. 덕분에 MOBI가 담을 수 없는 글꼴, 표와 레이아웃을 Kindle에서 사용할 수 있습니다.",
+        "`.azw`는 Kindle 스토어 책에 쓰이던 이전 이름입니다. 내부는 MOBI 또는 KF8이며 보통 DRM이 있습니다. 더 새로운 Kindle 스토어 책은 다른 형식인 KFX로 제공됩니다."
+      ]
+    },
+    {
+      "h2": "GladOffice의 AZW3 생성 방식",
+      "paragraphs": [
+        "[전자책 앱](apps/ebook)의 다른 이름으로 저장에서 AZW3를 선택하면 그때만 불러오는 GladOffice 자체 KF8 기록기를 사용합니다. Palm 데이터베이스 헤더, 제목·저자·출판사·설명·날짜·언어·표지가 담긴 MOBI와 EXTH 헤더, PalmDOC로 압축한 텍스트 레코드, 장·조각·목차 색인, 이미지와 종료 레코드를 기록합니다.",
+        "헤더는 책의 문서 유형을 `EBOK`로 표시하고 책 자체 식별자에서 만든 ASIN을 부여합니다."
+      ]
+    },
+    {
+      "h2": "AZW3 기록기가 변경하는 내용",
+      "list": [
+        {
+          "text": "WebP, AVIF와 BMP 이미지는 PNG로 다시 그립니다. JPEG, PNG, GIF와 SVG는 그대로 유지됩니다."
+        },
+        {
+          "text": "책에 포함된 글꼴은 옮겨지지 않습니다."
+        },
+        {
+          "text": "장, 목차와 표지는 유지됩니다."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "DRM이 없는 AZW3와 AZW 책을 읽고 EPUB, PDF 또는 DOCX로 저장하며 EPUB, MOBI, FB2와 CBZ로 AZW3를 만듭니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "케이블로 Kindle에 복사", "GladOffice에서 열기"],
+    "rows": [
+      {
+        "label": "AZW3",
+        "cells": ["가능", "DRM이 없으면 가능"]
+      },
+      {
+        "label": "MOBI",
+        "cells": ["가능", "DRM이 없으면 가능"]
+      },
+      {
+        "label": "EPUB",
+        "cells": ["불가능", "DRM이 없으면 가능"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kindle 스토어 책이 열리지 않는 이유는 무엇인가요?",
+      "a": "스토어 책에는 DRM이 있거나 KFX 형식일 수 있습니다. GladOffice는 “이 책은 DRM으로 보호되어 있어 열 수 없습니다” 또는 “KFX 책은 지원하지 않습니다”라고 표시하며 DRM을 제거하지 않습니다."
+    },
+    {
+      "q": "GladOffice는 어떤 Kindle 형식을 저장하나요?",
+      "a": "KF8이라고도 하는 AZW3를 저장합니다. Kindle 기기는 케이블로 복사한 이 파일을 읽을 수 있습니다. GladOffice는 이전 MOBI 형식이나 KFX를 저장하지 않습니다."
+    }
+  ],
+  "related": ["formats/mobi", "formats/epub", "formats/fb2"]
+}

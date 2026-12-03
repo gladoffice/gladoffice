@@ -1,0 +1,89 @@
+{
+  "title": "Arquivo TSV: o que é e como abrir ou converter | GladOffice",
+  "description": "TSV é uma tabela textual com tabulações entre campos. Abra e edite TSV grátis no navegador, salve como TSV ou converta em CSV ou XLSX.",
+  "h1": "TSV",
+  "name": "Valores separados por tabulações",
+  "lead": "TSV é uma tabela em texto simples: um registro por linha, com tabulação entre campos. É o que você obtém ao copiar células de uma planilha.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.tsv`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`text/tab-separated-values`"
+    },
+    {
+      "label": "Padrão",
+      "value": "Registrado na IANA; sem outra especificação formal"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Texto simples"
+    },
+    {
+      "label": "Contém",
+      "value": "Uma tabela de valores, sem formatação nem fórmulas"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo TSV",
+      "paragraphs": [
+        "TSV funciona como [CSV](formats/csv), mas tabulações separam campos. Textos raramente contêm tabulações, então a maioria dos TSV não precisa de aspas, e vírgulas em números ou endereços não causam problemas.",
+        "Programas de planilha colocam texto separado por tabulações na área de transferência ao copiar células, e muitos bancos e ferramentas de dados exportam TSV. Alguns gravam com extensão `.txt` ou `.tab`."
+      ]
+    },
+    {
+      "h2": "Como o GladOffice lê e grava TSV",
+      "list": [
+        {
+          "text": "Um `.tsv` sempre abre com tabulação como delimitador. O conjunto de caracteres é detectado como no CSV."
+        },
+        {
+          "text": "Salvar grava TSV novamente: valores exibidos da planilha ativa, em UTF-8 com marca de ordem de bytes."
+        },
+        {
+          "text": "Um campo com tabulação, quebra de linha ou aspas fica entre aspas duplas, como CSV."
+        },
+        {
+          "text": "Se a pasta de trabalho contém mais que valores simples, o app pergunta antes de salvar se deve manter TSV ou salvar como `.xlsx`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Abre um TSV como planilha e o salva novamente como TSV. Arquivo › Salvar como… também grava `.xlsx`, CSV, JSON ou, pelo conversor de documentos, `.xls` e `.ods`. Há exportação para PDF ou página da web. Arquivo › Abrir com › Código e Texto exibe o texto bruto."
+    },
+    {
+      "app": "text",
+      "text": "Por Arquivo › Abrir com › Código e texto: edita texto bruto ao lado da prévia das primeiras 2,000 linhas, lê codificações antigas como Windows-1252 ou Shift-JIS e converte em JSON, YAML ou XML por Arquivo › Salvar Como…."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Delimitador", "Precisa de aspas", "Origem comum"],
+    "rows": [
+      {
+        "label": "TSV",
+        "cells": ["Tabulação", "Raramente", "Células copiadas, exportações de banco"]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Vírgula ou ponto e vírgula",
+          "Frequentemente",
+          "Exportações de quase qualquer programa"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
+  "faq": [
+    {
+      "q": "Meu TSV tem extensão .txt. Posso abrir como tabela?",
+      "a": "Renomeie para terminar em `.tsv` e abra novamente. Um `.txt` abre em [Código e texto](apps/text) como texto simples."
+    }
+  ]
+}

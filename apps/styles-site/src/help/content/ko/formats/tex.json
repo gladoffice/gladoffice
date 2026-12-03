@@ -1,0 +1,71 @@
+{
+  "title": "TEX 파일: LaTeX 파일 안내와 여는 방법 | GladOffice",
+  "description": ".tex는 논문과 수식용 텍스트 및 명령을 담은 LaTeX 소스입니다. 브라우저에서 무료로 구문 강조와 함께 열고 편집하세요. 업로드하지 않습니다.",
+  "h1": "TEX",
+  "name": "LaTeX 또는 TeX 소스 파일",
+  "lead": "`.tex`는 `\\section{}` 같은 명령과 달러 기호 사이의 수식을 섞은 LaTeX 문서 소스입니다. TeX 프로그램이 PDF로 바꿉니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.tex`"
+    },
+    {
+      "label": "개발자",
+      "value": "Donald Knuth의 TeX를 바탕으로 Leslie Lamport가 LaTeX 개발"
+    },
+    {
+      "label": "파일 종류",
+      "value": "명령이 있는 일반 텍스트"
+    },
+    {
+      "label": "PDF 생성 도구",
+      "value": "pdfLaTeX, XeLaTeX, LuaLaTeX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "TEX 파일이란",
+      "paragraphs": [
+        "LaTeX 문서는 `\\documentclass`로 시작하고 `\\usepackage`로 패키지를 불러오며 `\\begin{document}`와 `\\end{document}` 사이에 텍스트를 담습니다. 수식은 `$` 사이 또는 `equation` 같은 환경에 넣습니다. 프로젝트에는 여러 `.tex`, `.bib` 참고문헌과 이미지가 있는 경우가 많습니다.",
+        "수학자, 물리학자, 컴퓨터 과학자와 많은 학술지가 LaTeX를 사용하며 대학 학위 논문 템플릿도 흔히 `.tex`로 제공됩니다."
+      ]
+    },
+    {
+      "h2": "코드 및 텍스트의 LaTeX 처리 방식",
+      "list": [
+        {
+          "text": "명령, 환경, 주석과 수식을 강조합니다. LaTeX 파일을 열거나 구문 메뉴에서 LaTeX를 선택할 때만 강조기를 불러옵니다."
+        },
+        {
+          "text": "정규식 찾기 및 바꾸기, 긴 문단용 줄 바꿈과 본문용 맞춤법 검사를 제공합니다."
+        },
+        {
+          "text": "문서를 컴파일하지 않으므로 `.tex`의 PDF 미리 보기는 없습니다."
+        }
+      ]
+    },
+    {
+      "h2": "TeX 설치 없이 수식 사용",
+      "paragraphs": [
+        "전체 LaTeX 문서가 아닌 수식만 필요하면 [Markdown](formats/md)의 `$…$` 또는 `$$…$$` 사이에 작성하세요. 코드 및 텍스트가 KaTeX로 미리 보기에 표시하며 파일 › Word로 내보내기…는 편집 가능한 Word 수식으로 바꿉니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "LaTeX 구문 강조, 찾기와 맞춤법 검사로 열고 저장하며 컴파일하지 않습니다."
+    }
+  ],
+  "faq": [
+    {
+      "q": "GladOffice가 .tex를 PDF로 바꿀 수 있나요?",
+      "a": "아니요. 그러려면 pdfLaTeX 같은 TeX 프로그램이 필요합니다. 코드 및 텍스트의 파일 › 인쇄…는 조판된 문서가 아니라 소스 텍스트를 인쇄합니다."
+    },
+    {
+      "q": "맞춤법 검사에서 LaTeX 명령을 건너뛸 수 있나요?",
+      "a": "맞춤법 검사는 LaTeX를 모르는 브라우저 검사기를 사용하여 명령 이름에도 표시할 수 있습니다. 직접 켜기 전에는 꺼져 있습니다."
+    }
+  ],
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
+}

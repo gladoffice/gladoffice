@@ -165,6 +165,7 @@ export function parseAbcMeter(text: string): AbcMeter | undefined {
   const sum = parts.reduce((a, b) => a + b, 0)
   let upper = sum
   let lower = Number(match[2])
+  if (!Number.isSafeInteger(lower) || lower < 1) return undefined
   const notes: string[] = []
   // only 2, 4 and 8 are lower numbers of ours: rewrite exactly where possible
   while (lower > 8 && upper % 2 === 0) {

@@ -4,7 +4,7 @@
 // entry dist/gladoffice.mjs holds what starts without an engine (the argument parser, the
 // command list, bridge-host, live, mcp install, skill and the MCP server up to tools/list),
 // every other command loads its engine chunks on first use (docs/spec/agent-connector.md#startup).
-// It writes the MCP tools' typed op schemas (dist/mcp-schemas.json), the chunk inputs
+// It writes the MCP tools' typed op schemas, the guide search lexicon, the chunk inputs
 // (dist/build-meta.json, for tests/startup.test.ts) and copies the runtime assets beside it: the PDFium and
 // spreadsheet WASM binaries, onnxruntime-web's speech runtime, the Draco decoder, the music
 // MP3 encoder and synthesizer data, the agent skills, the design catalog, the page script
@@ -16,7 +16,6 @@
 // the package's only runtime dependency.
 import { build } from 'esbuild'
 import {
-  copyFileSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -29,6 +28,7 @@ import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { brotliCompressSync, constants as zlib } from 'node:zlib'
 import { loadCatalog } from '@gladoffice/templates/validate-core'
 import { bundleDiagramPage } from './diagram-page.mjs'
 import { bundleDesignPage, bundleSiteRuntime } from './design-page.mjs'
@@ -99,11 +99,15 @@ const noZhTw = {
   },
 }
 
-// Vite's `?url` asset imports: the CLI reads those files from disk (src/resources.ts)
+// Vite asset and worker URLs: the Node CLI reads assets from disk. Its browser page
+// bundles the website runtimes separately (design-page.mjs).
 const assetUrl = {
   name: 'asset-url',
   setup(b) {
-    b.onResolve({ filter: /\?url$/ }, (args) => ({ path: args.path, namespace: 'asset-url' }))
+    b.onResolve({ filter: /\?(?:worker&)?url$/ }, (args) => ({
+      path: args.path,
+      namespace: 'asset-url',
+    }))
     b.onLoad({ filter: /.*/, namespace: 'asset-url' }, () => ({
       contents: 'export default ""',
       loader: 'js',
@@ -163,8 +167,19 @@ const eagerGlobs = {
 const bravura = (file) =>
   createRequire(join(repo, 'apps/music/package.json')).resolve(`@vexflow-fonts/bravura/${file}`)
 
+const hostedFonts = join(repo, 'packages/fonts/hosted')
+
+function requireFontInput(file) {
+  if (!existsSync(file))
+    throw new Error(
+      `Missing ${file}. Run \`bun run assets:fetch --group fonts\` at the repository root.`,
+    )
+}
+
 /** Files copied next to the bundle: [source, path under dist/]. */
-function assets() {
+export function assets(hosted = hostedFonts) {
+  requireFontInput(join(hosted, 'manifest.json'))
+  const cjk = join(hosted, 'notosanssc')
   const require = createRequire(join(here, 'package.json'))
   const ttsRequire = createRequire(join(repo, 'packages/tts/package.json'))
   return [
@@ -204,6 +219,14 @@ function assets() {
     // its licence
     [join(repo, 'node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm'), 'harfbuzz-subset.wasm'],
     [join(repo, 'node_modules/harfbuzzjs/LICENSE'), 'harfbuzz-subset-LICENSE.txt'],
+    // The PDF editor's own Unicode decoration fonts, used offline.
+    ...['NotoSans-Regular.ttf', 'RareHan.ttf.gz', 'NotoSans-OFL.txt', 'Hanazono-LICENSE.txt'].map(
+      (name) => [join(repo, 'apps/pdf/assets/fonts', name), `pdf-fonts/${name}`],
+    ),
+    ...(existsSync(cjk) ? readdirSync(cjk) : []).map((name) => [
+      join(cjk, name),
+      `pdf-fonts/notosanssc/${name}`,
+    ]),
     // the metric-compatible faces the Word and Excel PDF pages ship in office-files/: Carlito
     // GO and Liberation under SIL OFL 1.1 (this text), Caladea under Apache-2.0 (LICENSE-APACHE)
     [join(repo, 'apps/docs/src/renderer/fonts/LICENSE-OFL.txt'), 'office-fonts-LICENSE.txt'],
@@ -308,6 +331,11 @@ function styleData() {
   const hash = () =>
     /DATA_HASH = '(\w+)'/.exec(readFileSync(join(stylepick, 'src/engine/data-hash.ts'), 'utf8'))[1]
   if (!existsSync(join(stylepick, 'dist/static', hash(), 'prompt', 'en'))) {
+    // The style prompts need each named family's face metadata to list its downloads.
+    const prompts = JSON.parse(readFileSync(join(stylepick, 'data/google-fonts.json'), 'utf8'))
+    const { families } = JSON.parse(readFileSync(join(hostedFonts, 'manifest.json'), 'utf8'))
+    for (const name of Object.keys(prompts))
+      requireFontInput(join(hostedFonts, families[name].slug, 'faces.json'))
     const made = spawnSync('bun', ['tools/engine/build-static.ts'], {
       cwd: stylepick,
       stdio: ['ignore', 'ignore', 'inherit'],
@@ -318,7 +346,8 @@ function styleData() {
 }
 
 async function bundle() {
-  const missing = assets().filter(([from]) => !existsSync(from))
+  const inputs = assets()
+  const missing = inputs.filter(([from]) => !existsSync(from))
   if (missing.length) {
     throw new Error(
       `missing build inputs:\n${missing.map(([from]) => `  ${from}`).join('\n')}\n` +
@@ -339,17 +368,30 @@ async function bundle() {
   for (const name of staleChunks(readdirSync(dist), written, previous))
     rmSync(join(dist, name), { force: true })
   writeFileSync(join(dist, 'build-meta.json'), JSON.stringify(metafile))
-  writeFileSync(join(dist, 'mcp-schemas.json'), JSON.stringify(typedSchemas()))
+  const { schemas, lexicon } = guideData()
+  writeFileSync(join(dist, 'mcp-schemas.json'), JSON.stringify(schemas))
+  writeFileSync(
+    join(dist, 'guide-lexicon.json.br'),
+    brotliCompressSync(JSON.stringify(lexicon), {
+      params: { [zlib.BROTLI_PARAM_QUALITY]: 6 },
+    }),
+  )
+  rmSync(join(dist, 'lexicon'), { recursive: true, force: true })
   for (const [from, to] of assets()) {
     mkdirSync(dirname(join(dist, to)), { recursive: true })
-    copyFileSync(from, join(dist, to))
+    cpSync(from, join(dist, to))
   }
   writeFileSync(join(dist, 'design-catalog.json'), JSON.stringify(designCatalog()))
   rmSync(join(dist, 'stylepick'), { recursive: true, force: true })
-  for (const kind of ['prompt', 'brief'])
+  // with the never lists' sentences for the final check (stylepick.md 8.1, Final check)
+  for (const kind of ['prompt', 'brief', 'never'])
     cpSync(join(styles.dir, kind, 'en'), join(dist, 'stylepick', styles.hash, kind, 'en'), {
       recursive: true,
     })
+  // the numeric prompt fields, the same in every language (stylepick.md 8.1, Prompt fields)
+  cpSync(join(styles.dir, 'fields'), join(dist, 'stylepick', styles.hash, 'fields'), {
+    recursive: true,
+  })
   // Mermaid and WaveDrom for the headless browser that draws diagrams (src/formats/diagrams.ts)
   const page = await bundleDiagramPage()
   writeFileSync(join(dist, 'diagram-page.js'), page.code)
@@ -427,18 +469,27 @@ export function staleChunks(files, written, previous) {
   )
 }
 
-/** The MCP tools' typed op schemas, computed by the built entry (src/mcp/op-schemas.ts). */
-function typedSchemas() {
+/** The guide artifacts computed from the built catalogues and topics. */
+function guideData() {
+  const entry = pathToFileURL(CLI_BUNDLE).href
+  const guide = pathToFileURL(join(dist, 'lazy-commands-guide-run.mjs')).href
+  const generator = new URL('./guide-lexicon.mjs', import.meta.url).href
   const r = spawnSync(
     process.execPath,
     [
+      '--experimental-strip-types',
       '--input-type=module',
       '-e',
-      `const m = await import(${JSON.stringify(pathToFileURL(CLI_BUNDLE).href)}); process.stdout.write(JSON.stringify(await m.computeTypedSchemas()))`,
+      `const { computeTypedSchemas } = await import(${JSON.stringify(entry)});
+       const { guideTermMatcher } = await import(${JSON.stringify(guide)});
+       const { buildGuideLexicon } = await import(${JSON.stringify(generator)});
+       const schemas = await computeTypedSchemas();
+       const lexicon = await buildGuideLexicon(await guideTermMatcher());
+       process.stdout.write(JSON.stringify({ schemas, lexicon }));`,
     ],
     { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   )
-  if (r.status !== 0) throw new Error(`computing the MCP schemas failed:\n${r.stderr}`)
+  if (r.status !== 0) throw new Error(`computing the guide data failed:\n${r.stderr}`)
   return JSON.parse(r.stdout)
 }
 

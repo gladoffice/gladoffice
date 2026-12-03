@@ -1,0 +1,74 @@
+{
+  "title": "Archivo WOFF: qué es y cómo abrirlo o convertirlo | GladOffice",
+  "description": "WOFF es la primera fuente web: TrueType u OpenType con tablas comprimidas con zlib. Ábrelo gratis en tu navegador y conviértelo a TTF o WOFF2.",
+  "h1": "WOFF",
+  "name": "Formato abierto de fuentes web 1.0",
+  "lead": "Un WOFF es una fuente TrueType u OpenType empaquetada para la web, con cada tabla comprimida con zlib. Las webs la cargan con `@font-face`; los equipos no la instalan.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.woff`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`font/woff`"
+    },
+    {
+      "label": "Creado por",
+      "value": "W3C Web Fonts Working Group"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Contenedor de fuente sfnt: cabecera, directorio de tablas y cada tabla comprimida con zlib"
+    },
+    {
+      "label": "Estándar",
+      "value": "Recomendación W3C (2012)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo WOFF",
+      "paragraphs": [
+        "WOFF envuelve las mismas tablas de TTF u OTF. Cada una se comprime por separado para que el navegador descomprima rápido. La fuente no cambia: desempaquetar WOFF recupera la TrueType u OpenType interior.",
+        "WOFF también puede incluir metadatos XML y un bloque privado del proveedor. Los navegadores ignoran ambos al dibujar texto."
+      ]
+    },
+    {
+      "h2": "WOFF hoy",
+      "paragraphs": [
+        "WOFF2 ha sustituido a WOFF en la mayoría de las webs porque Brotli reduce tamaño y todos los navegadores actuales leen WOFF2. Las webs que aún ofrecen WOFF suelen conservarlo para navegadores antiguos. Para actualizar, consulta [WOFF a WOFF2](convert/woff-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Descomprime WOFF con zlib del navegador, muestra nombres, licencia y glifos y guarda TTF, OTF o WOFF2."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Compresión", "Se instala en un ordenador", "Lo leen navegadores"],
+    "rows": [
+      {
+        "label": "WOFF",
+        "cells": ["zlib por tabla", "No", "Todos los actuales"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli, toda la fuente", "No", "Todos los actuales"]
+      },
+      {
+        "label": "TTF u OTF",
+        "cells": ["Ninguna", "Sí", "Sí"]
+      }
+    ]
+  },
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "¿Qué pasa con los metadatos WOFF?",
+      "a": "No se conservan. Fuente solo lee las tablas tipográficas; el TTF, OTF o WOFF2 guardado no incluye metadatos WOFF ni datos privados."
+    }
+  ]
+}

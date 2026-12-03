@@ -8,7 +8,8 @@ export default {
   navPrivacy: 'Privacidad',
   navLicenses: 'Licencias',
   navStyles: 'Estilos',
-  navKnowledge: 'Guías',
+  navHelp: 'Ayuda',
+  navDocs: 'Documentación técnica',
   opensInNewTab: 'se abre en una pestaña nueva',
 
   // Not found (404.html)
@@ -64,7 +65,7 @@ export default {
   templatesText: 'Los colaboradores de GladOffice crean sus plantillas con ayuda de la IA.',
   websiteTextHeading: 'Textos de los sitios web e instrucciones para la IA',
   websiteText:
-    'Los textos que solo aparecen en los sitios web de GladOffice (las descripciones de estilos en el sitio de estilos y los artículos del sitio de guías) están bajo {ccBySa}. Los textos que también se distribuyen con la aplicación o la herramienta de línea de comandos, como las guías de IA y la ayuda integrada, se publican junto con el código bajo la Apache License 2.0.',
+    'Los textos que solo aparecen en los sitios web de GladOffice, es decir, las descripciones de estilos del sitio Estilos y los artículos del sitio de ayuda, se publican bajo la licencia {ccBySa}. Los textos que también se distribuyen con la aplicación o la herramienta de línea de comandos, como las guías de IA y la ayuda integrada, se rigen por la licencia Apache 2.0, al igual que el código.',
   promptsText:
     'Las instrucciones que puedes copiar en el sitio de estilos y en la aplicación se dedican al dominio público bajo {cc0}.',
   promptsCheck:
@@ -109,6 +110,8 @@ export default {
   builtOn3d: 'three.js (modelos y escenas 3D);',
   builtOnPictures:
     'ONNX Runtime, U²-Net (eliminación de fondos de imágenes) y MI-GAN (eliminación de objetos e imperfecciones; se entrenó con el conjunto de datos Places2, que sus autores ofrecen para la investigación académica y la educación);',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba y pypinyin (síntesis de voz sin conexión; los datos de entrenamiento de las voces en chino de Kokoro se obtuvieron bajo licencia de LongMaoData);',
   enginesText:

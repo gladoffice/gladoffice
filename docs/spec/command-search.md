@@ -380,8 +380,9 @@ options and colours and the Draw panel's pen colours carry no ids yet.
 ## Ranking
 
 Owner decision, 2026-11-27: one simple, predictable ranking, the same in every editor, by one
-shared implementation (`packages/i18n/src/search-rank.ts`, `@gladoffice/i18n/search-rank`, also used by the template and library
-searches); no editor sorts its own results. Matching ignores case and diacritics (Normalisation
+shared implementation (`packages/i18n/src/search-rank.ts`, `@gladoffice/i18n/search-rank`, also used by
+the fly-through's place search and, for its name tiers, by the template search: editors/design.md,
+Templates › Names first; libraries.md, 10, Search order); no editor sorts its own results. Matching ignores case and diacritics (Normalisation
 above), in the interface language plus the English names and aliases.
 
 1. **Exact:** the command's name is the query; then one whose other text (its English name,
@@ -499,11 +500,14 @@ End to end (`e2e/web/command-search-<editor>.spec.ts`, one file per editor; the 
 four modes in `command-search-artboard.spec.ts`; run in the final run): `<editor>: search, Enter and the target is
 highlighted` for each editor: open with the button and with the key,
 type a query, press Enter, the target is visible, focused and carries the highlight, and
-nothing ran (the document is unchanged). Spotlight and narrow screens
+nothing ran (the document is unchanged). The artboard's four modes check this in
+`<editor>: search highlights the target, Run duplicates a page and Undo restores it`, which
+then runs Duplicate page and takes it back in the same visit. Spotlight and narrow screens
 (`e2e/web/command-search-spotlight.spec.ts`):
 
 - `the popover looks the same in Docs and Design` (padding, border, field and row metrics)
-- `a File menu row is spotlit inside its open menu`
+- `Docs search spotlights Save As and opens the selected format` (a File menu row spotlit
+  inside its open menu; Enter and Shift+Enter on the Save as types)
 - `<editor>: a closed side panel's control is found, its panel opens and it is spotlit` (Design)
 - `phone: <editor>: a folded command is opened, scrolled into view and spotlit` at 390 × 844
   and `tablet: …` at 820 × 1180 (Docs ribbon, Design side panel and top bar)

@@ -1,0 +1,91 @@
+{
+  "title": "Archivo WebP: qué es y cómo abrirlo o convertirlo | GladOffice",
+  "description": "WebP es el formato de imagen web de Google, menor que JPG y PNG y con transparencia. Conoce su contenido y edita o convierte WebP en tu navegador.",
+  "h1": "WebP",
+  "name": "Imagen WebP",
+  "lead": "WebP es un formato de imagen para páginas web. Suele ocupar menos que JPG o PNG con calidad similar y puede conservar transparencia y animación.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.webp`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`image/webp`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Google"
+    },
+    {
+      "label": "Primera versión",
+      "value": "2010"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Imagen de mapa de bits con o sin pérdidas en contenedor RIFF"
+    },
+    {
+      "label": "Estándar",
+      "value": "RFC 9649"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo WebP",
+      "paragraphs": [
+        "WebP tiene dos modos. Con pérdidas se basa en el códec VP8 y sustituye a JPG para fotos. Sin pérdidas sustituye a PNG para gráficos. Ambos admiten canal alfa y WebP puede contener animación como GIF.",
+        "Muchas webs sirven WebP para cargar más rápido. Al guardar obtienes un `.webp` que algunos programas antiguos y formularios de subida no aceptan."
+      ]
+    },
+    {
+      "h2": "Qué contiene",
+      "list": [
+        {
+          "text": "Una cabecera RIFF con las cuatro letras `WEBP`."
+        },
+        {
+          "text": "Un bloque `VP8 ` para datos con pérdidas o `VP8L` sin pérdidas, a 8 bits por canal."
+        },
+        {
+          "text": "En la variante extendida (`VP8X`): alfa, fotogramas de animación, perfil de color y metadatos EXIF o XMP."
+        }
+      ]
+    },
+    {
+      "h2": "Qué hace Imagen con WebP",
+      "paragraphs": [
+        "La aplicación Imagen abre WebP con el decodificador del navegador y guarda WebP con transparencia, con pérdidas a la calidad que elijas (90 de inicio) o conservando cada píxel si marcas **Sin pérdidas**. Un WebP animado se abre con sus fotogramas y duraciones y vuelve a guardarse como animación. Si guardas una imagen modificada, no se incluyen los metadatos EXIF ni XMP ni el perfil de color.",
+        "El WebP con pérdidas se guarda con el codificador del navegador. Chrome, Edge y Firefox tienen el suyo, así que el resultado puede variar ligeramente entre ellos. El WebP sin pérdidas usa el codificador de GladOffice. Safari no puede guardar WebP: allí el formato se omite de Guardar como y un `.webp` editado se guarda como PNG junto al original."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Abre y edita WebP estáticos o animados y los guarda con transparencia, con o sin pérdidas. Guarda un WebP como PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP o ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Compresión", "Transparencia", "Animación"],
+    "rows": [
+      {
+        "label": "WebP",
+        "cells": ["Con o sin pérdidas", "Sí", "Sí"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Con pérdidas", "No", "No"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Sin pérdidas", "Sí", "Solo como APNG"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["Con o sin pérdidas", "Sí", "Sí"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
+}

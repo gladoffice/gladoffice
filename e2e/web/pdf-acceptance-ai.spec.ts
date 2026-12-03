@@ -8,6 +8,7 @@ import { extractDocumentText } from '../../apps/pdf/src/engine/pdfium/text'
 import { closeActive, fallbackFileApis, saveDownload } from './helpers'
 import { dragPdf, inspectPdf, openPdf, pageCoordinates } from './pdf-helpers'
 import { configureProvider, mockMessages, textReply, toolReply } from './agent-helpers'
+import { closeAiDock, openAiSettings } from './bar-menu-helpers'
 
 // Provider requests must reach the route mock instead of the service worker.
 // The ribbon shows every group at this width; narrower, groups fold into menus.
@@ -52,7 +53,6 @@ test('PDF AI controls appear only with a provider, send presets only on click an
   const frame = await openPdf(page)
   await expect(frame.getByTestId('tab-home')).toBeVisible()
   await expect(frame.getByTestId('pdf-ai-ribbon')).toHaveCount(0)
-  await expect(page.locator('#agent-dock-button')).toBeHidden()
 
   // Configuring a provider shows the PDF entry live, without reopening the file.
   await configureProvider(page)
@@ -84,9 +84,9 @@ test('PDF AI controls appear only with a provider, send presets only on click an
   await expect(transcript(page)).toContainText('Process reply.')
 
   // Forgetting the key hides the PDF entry live.
-  await page.locator('#ai-button').click()
+  await openAiSettings(page)
   await page.locator('#ai-panel').getByRole('button', { name: 'Forget key' }).click()
-  await page.getByRole('button', { name: 'Close AI settings' }).click()
+  await closeAiDock(page)
   await expect(frame.getByTestId('pdf-ai-ribbon')).toHaveCount(0)
   expect(requests).toHaveLength(sent)
 })
@@ -142,7 +142,7 @@ test('PDF agent tools add a note and reverse pages as undoable edits that save a
   ])
   await configureProvider(page)
   await openPdf(page)
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   await expect(composer(page)).toBeFocused()
   await composer(page).fill('Note page one, then reverse the pages.')
   await composer(page).press('Enter')

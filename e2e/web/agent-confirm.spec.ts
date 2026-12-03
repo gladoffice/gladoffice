@@ -23,7 +23,7 @@ test('the dock asks before a destructive call and runs it only when allowed', as
   await configureProvider(page)
   await page.locator('.create-card.code').click()
   const code = await editor(page, 'code')
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   const dock = page.locator('#agent-dock')
   const composer = dock.getByRole('textbox', { name: 'Your message' })
   const conversation = dock.getByRole('log', { name: 'Conversation' })

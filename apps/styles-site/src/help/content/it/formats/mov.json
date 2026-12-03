@@ -1,0 +1,83 @@
+{
+  "title": "File MOV: cos'è e come riprodurlo o convertirlo | GladOffice",
+  "description": "MOV è il video QuickTime Apple, usato da iPhone e registrazioni schermo Mac. Riproducilo nel browser e convertilo in MP4 o GIF senza upload.",
+  "h1": "MOV",
+  "name": "Filmato QuickTime",
+  "lead": "MOV è il formato video QuickTime di Apple. Gli iPhone vi registrano video, così come il registratore dello schermo del Mac.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.mov`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`video/quicktime`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Apple"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Contenitore per video, audio, codice temporale e altre tracce"
+    },
+    {
+      "label": "Formati affini",
+      "value": "MP4 e M4V, basati sulla stessa struttura"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file MOV",
+      "paragraphs": [
+        "Un MOV contiene tracce in blocchi annidati chiamati atomi, come MP4. Il formato ISO base media e quindi MP4 sono derivati da QuickTime, perciò i due sono strettamente imparentati.",
+        "Gli iPhone salvano video in MOV con H.264 o, con l'impostazione fotocamera Alta efficienza, H.265 (HEVC). Anche fotocamere e programmi di montaggio usano MOV, a volte con codec professionali come Apple ProRes."
+      ]
+    },
+    {
+      "h2": "MOV in GladOffice",
+      "paragraphs": [
+        "L’[app Video](apps/video) apre un MOV con il lettore del browser. La riproduzione dipende dal codec: se il browser non può decodificare il MOV, appare «Non è possibile riprodurre questo video nel browser». Se il problema riguarda solo le immagini, come con ProRes, l’audio si riproduce e l’app avvisa che le immagini non possono essere mostrate.",
+        "Se si riproduce, puoi salvarlo come MP4, WebM o GIF animata. Salvando come MP4 dall’inizio, le immagini H.264 e l’audio AAC vengono copiati senza ricodifica. Le immagini H.265 o ProRes vengono ricodificate in H.264."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "Lo riproduce dove il browser decodifica il codec, taglia una parte e la salva in MP4, WebM o GIF animata."
+    },
+    {
+      "app": "audio",
+      "text": "L'audio si apre nell'app Audio tramite File › Apri con › Audio, dove il browser lo decodifica."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Creato da", "Codec comuni", "Si riproduce meglio su"],
+    "rows": [
+      {
+        "label": "MOV",
+        "cells": ["Apple", "H.264, H.265, ProRes", "Dispositivi Apple e programmi di montaggio"]
+      },
+      {
+        "label": "MP4",
+        "cells": ["ISO e IEC (MPEG)", "H.264, H.265, AV1", "Quasi ogni dispositivo, browser e app"]
+      },
+      {
+        "label": "M4V",
+        "cells": ["Apple", "H.264, H.265", "Apple TV, iTunes e dispositivi Apple"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Perché il MOV non si riproduce?",
+      "a": "Il browser non decodifica il codec del MOV. H.265 (HEVC) da iPhone si riproduce solo dove browser e dispositivo lo supportano e ProRes raramente funziona in un browser. L'app Video non può convertire un video che non riesce a riprodurre."
+    },
+    {
+      "q": "Un MOV è più grande di un MP4?",
+      "a": "Non di per sé. Le dimensioni dipendono da codec e impostazioni, non dal contenitore. Un MOV H.264 e un MP4 H.264 dello stesso video hanno dimensioni simili."
+    }
+  ],
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
+}

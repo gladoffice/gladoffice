@@ -693,7 +693,6 @@ export const zh = {
   appGroupChartActions: '图表操作',
   appRemoveFromSheet: '从工作表中删除',
   // AI Tab
-  appGroupAiAssistant: 'AI助手',
   // Insert tab
   appGroupTables: '表格',
   appFromSelection: '基于当前选区',

@@ -119,7 +119,10 @@ export function commandToCall(command: string, tools: ResolvedTool[]): McpCall |
     if (param.kind !== 'string' && param.kind.startsWith('inline')) {
       // over MCP the ops, spec or text go inline, not as a file
       if (hasValue) i++
-      args[param.key] = param.kind === 'inline-json' ? INLINE_JSON : INLINE_TEXT
+      if (tool.name === 'create_pptx' && param.key === 'spec') {
+        if (hasValue && !next.endsWith('.json') && !next.startsWith('<')) args.spec_dir = next
+        else args.spec = { pages: INLINE_JSON }
+      } else args[param.key] = param.kind === 'inline-json' ? INLINE_JSON : INLINE_TEXT
       continue
     }
     if (hasValue) {

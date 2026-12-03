@@ -1,0 +1,142 @@
+{
+  "title": "Éditeur PDF gratuit, hors ligne, sans téléversement | GladOffice",
+  "description": "Modifiez le texte PDF, remplissez et signez, fusionnez, scindez, compressez, lancez l’OCR et convertissez en Word, Excel ou PowerPoint dans le navigateur.",
+  "h1": "Modifiez, signez et convertissez les PDF sans les téléverser",
+  "lead": "**Éditeur PDF gratuit.** Modifiez le texte, remplissez et signez les formulaires, ajoutez des commentaires, fusionnez et scindez des fichiers, reconnaissez le texte numérisé et convertissez en Word, Excel ou PowerPoint.",
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
+  "glance": [
+    {
+      "label": "Création de PDF à partir de",
+      "text": "Fichiers Word (`docx`, `docm`, `doc`, `odt`, `rtf`), Excel (`xlsx`, `xlsm`, `xls`, `ods`, `csv`) et PowerPoint (`pptx`, `pptm`, `ppsx`, `ppt`, `odp`), images (`jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`), `html` et `md`"
+    },
+    {
+      "label": "Reconnaissance de texte",
+      "text": "21 langues reconnues sur votre appareil ; téléchargement unique de 0,4 à 3 Mo de données par langue"
+    },
+    {
+      "label": "Traitement par lots",
+      "text": "Jusqu’à 100 PDF et 256 Mo au total en une seule opération"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Modifiez textes et images",
+      "text": "Dans l’onglet **Modifier**, cliquez dans le texte existant pour le modifier sur place. La police du PDF est conservée pour les caractères qu’elle contient. Modifiez la police, la taille, la couleur, l’alignement et la casse, ajoutez du texte ou insérez, remplacez, faites pivoter et retournez des images. Alignez, répartissez, verrouillez et superposez les objets. Sélectionnez une image pour accéder aussi à **Rogner l’image** et **Opacité de l’image**."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Commenter, comparer et mesurer",
+      "text": "Dans l’onglet **Révision**, vous pouvez surligner, souligner, barrer ou souligner d’un trait ondulé. Vous y trouverez aussi des commentaires épinglés avec leurs réponses, des zones de texte, des bulles, des formes, un stylo, une gomme et des tampons comme Approuvé ou Confidentiel. Vous pouvez créer votre propre tampon à partir d’une image. **Comparer des documents** indique quelles pages diffèrent entre deux PDF. Fichier › Historique des versions… › **Comparer à la version actuelle** lance cette comparaison avec une version antérieure du même PDF. **Mesurer** donne les distances, les périmètres et les aires à l’échelle que vous définissez."
+    },
+    {
+      "glyph": "signature",
+      "title": "Remplissez et signez",
+      "text": "Saisissez du texte dans les champs du formulaire ou, si la page n’en contient pas, à l’endroit voulu. **Champ précédent** et **Champ suivant** parcourent le formulaire. **Coche** et **Croix** apposent le symbole correspondant sur la page. **Terminer la saisie** signale les champs obligatoires encore vides. **Signer** insère une signature dessinée, saisie au clavier ou issue d’une image."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Créez des formulaires",
+      "text": "Ajoutez des champs de texte, cases à cocher, boutons radio, listes déroulantes, zones de liste, boutons et champs de signature. Importez ou exportez les données du formulaire, ou aplatissez le formulaire rempli pour empêcher sa modification. Les scripts de calcul et de validation ne s’exécutent qu’après activation d’**Exécuter les scripts**, dans un environnement isolé avec des limites de temps et de mémoire."
+    },
+    {
+      "glyph": "combine",
+      "title": "Combiner des fichiers et insérer des pages",
+      "text": "**Combiner des fichiers** crée un PDF à partir de PDF, d’images, de documents Office et de fichiers HTML ou Markdown. Faites-les glisser pour choisir leur ordre et indiquez les pages à inclure pour chacun. **Insérer** ajoute ces mêmes types de fichiers ou des pages vierges à l’emplacement choisi dans le PDF ouvert."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Organiser et habiller les pages",
+      "text": "Supprimez, extrayez, remplacez, faites pivoter ou rognez des pages, ou inversez leur ordre. Scindez un PDF en plusieurs fichiers, ajustez toutes ses pages à un format de papier, imprimez plusieurs pages par feuille (N-up) ou découpez chaque page selon une grille. Ajoutez des en-têtes et pieds de page, des numéros de page, une numérotation Bates, un filigrane ou un arrière-plan ; vous pourrez les sélectionner et les supprimer plus tard."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Reconnaissez le texte numérisé (OCR)",
+      "text": "Convertir › **Reconnaître le texte** lit les pages numérisées avec le moteur Tesseract sur votre appareil et leur superpose du texte invisible que vous pouvez rechercher et copier. Choisissez l’une des 21 langues : ses données sont téléchargées depuis le site de GladOffice à sa première utilisation, puis disponibles hors ligne. La langue choisie est aussi mémorisée pour la reconnaissance de texte de l’[application Image](apps/image)."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Supprimer l’arrière-plan des images",
+      "text": "Sélectionnez une image dans l’onglet Modifier et choisissez **Supprimer l’arrière-plan**. **Supprimer en un clic** repère le sujet avec U²-Net, petit modèle d’IA qui s’exécute sur votre appareil, et rend le reste transparent. **Par couleur** efface plutôt la couleur sur laquelle vous cliquez. Le modèle et son moteur sont téléchargés une seule fois depuis le site de GladOffice, soit environ 5 Mo (7 Mo si la carte graphique exécute le modèle), puis fonctionnent hors ligne."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Protéger, caviarder et signer numériquement",
+      "text": "Définissez ou supprimez un mot de passe, effacez définitivement du texte ou des zones sensibles, puis retirez les métadonnées masquées avant le partage. Signez ou certifiez le PDF à l’aide d’une identité numérique provenant d’un fichier `.p12` ou créée sur place, et vérifiez les signatures déjà présentes."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Compression et traitement par lots",
+      "text": "**Compresser** réduit la résolution des images à 300, 150 ou 96 ppp et peut supprimer les métadonnées ou aplatir les formulaires. **Traitement par lots** applique à plusieurs PDF une rotation, un filigrane, une numérotation Bates, un aplatissement ou une compression et produit un ZIP accompagné d’un rapport. Les originaux restent intacts."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Signets et lecture",
+      "text": "Modifiez les signets, les liens et les pièces jointes. Pour un PDF sans signets, la liste **Titres**, établie d’après la taille du texte, permet de naviguer sans modifier le fichier. Recherchez dans tout le document, lisez deux pages côte à côte ou activez l’affichage nocturne."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Convertir et extraire",
+      "text": "L’onglet **Convertir** enregistre le PDF en Word, Excel, PowerPoint, images ou texte brut. **Extraire les images** enregistre toutes les images, hormis les petites icônes et les doublons. **Extraire le texte** copie ou enregistre tout le texte. Avec l’outil Sélection, faites un clic droit sur une image pour la copier ou l’enregistrer séparément."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ouverture des fichiers PDF",
+      "paragraphs": [
+        "Un PDF protégé s’ouvre après la saisie de son mot de passe et conserve celui-ci à l’enregistrement. Si aucune des cinq premières pages ne contient de texte mais que des images sont présentes, un bandeau indique que le PDF semble numérisé et propose **Reconnaître le texte**.",
+        "La première modification de texte chinois, japonais ou coréen télécharge une police adaptée depuis le site de polices de GladOffice. Si le téléchargement échoue, le texte d’origine est conservé."
+      ]
+    },
+    {
+      "h2": "Enregistrement et exportation",
+      "paragraphs": [
+        "**Vers Word** et **Vers PowerPoint** commencent par reconnaître le texte d’une copie temporaire de chaque page sans texte, dans la langue de l’interface et en anglais, à 300 ppp. Dans le nouveau fichier, les mots reconnus remplacent les images de cette page. Le PDF ne change pas. **Vers Excel** conserve les pages numérisées telles quelles.",
+        "Le convertisseur n’a pas accès aux polices installées sur votre appareil. Le nouveau fichier utilise donc les noms de polices courantes sous Windows et Mac ; les retours à la ligne peuvent changer de place."
+      ]
+    },
+    {
+      "h2": "Avec les autres applications",
+      "paragraphs": [
+        "**Combiner des fichiers** et **Insérer** convertissent les fichiers Word, Excel et PowerPoint en pages via l’application GladOffice correspondante, en arrière-plan. Le résultat est le même qu’avec Exporter en PDF dans cette application.",
+        "Pendant la modification, faites un clic droit sur une image et choisissez **Modifier l’image** pour la retoucher dans l’[application Image](apps/image) par-dessus la page. **Appliquer** la réintègre en une étape annulable. **Modifier l’image dans un nouvel onglet** ouvre un onglet Image où l’enregistrement met à jour l’image dans le PDF."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Les formulaires XFA ne sont pas pris en charge. L’application le signale à l’ouverture et vous avertit à nouveau avant un enregistrement qui risquerait de perdre les données du formulaire."
+        },
+        {
+          "text": "Le résultat dépend de la qualité du document numérisé et de la langue choisie. La reconnaissance de texte ne restitue ni les polices ni la mise en page d’origine. Les mots dont la reconnaissance est trop incertaine sont omis."
+        },
+        {
+          "text": "Les tampons intégrés s’affichent en anglais sur la page, quelle que soit la langue de l’interface, car la police PDF standard utilisée ne possède que des caractères latins."
+        },
+        {
+          "text": "Un fichier HTML de plus de 5 Mo ne peut pas être converti en PDF."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Peut-il modifier un PDF numérisé ?",
+      "a": "Une page numérisée est une image : elle ne contient au départ aucun texte modifiable. Lancez **Reconnaître le texte** pour ajouter du texte que vous pourrez rechercher et copier. Pour obtenir du texte modifiable, convertissez la page en Word ou PowerPoint : la conversion reconnaît elle-même les mots."
+    },
+    {
+      "q": "Quelles langues la reconnaissance de texte prend-elle en charge ?",
+      "a": "Les 21 langues de l’interface, notamment l’anglais, le chinois (simplifié et traditionnel), le japonais, le coréen, l’arabe, l’hébreu, l’hindi, le thaï et le russe. La reconnaissance de texte traite une langue à la fois. Si la langue du document numérisé diffère de celle de l’interface, lancez Reconnaître le texte dans cette langue avant de le convertir en Word ou PowerPoint."
+    },
+    {
+      "q": "Le caviardage est-il sûr ?",
+      "a": "Oui. Le caviardage retire du fichier les textes et images sous le rectangle noir au lieu de simplement les couvrir. Vérifiez-le en recherchant les mots retirés dans le PDF enregistré."
+    },
+    {
+      "q": "La commande Signer produit-elle une signature numérique ?",
+      "a": "Non. **Signer** appose une image de votre signature. Pour créer une signature numérique qui permet de vérifier si le fichier a été modifié, utilisez Protéger › **Signer** avec une identité numérique."
+    }
+  ],
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
+}

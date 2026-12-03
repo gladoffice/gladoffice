@@ -616,6 +616,8 @@ track name, measure the voice's 1-based bar in written order).
 
 **Import** (`importAbc`):
 
+- The reader bounds the expanded play order at 256 entries and skips invalid meters.
+  Voice and part IDs stay unique when their source names shorten to the same ID.
 - **Tunes.** A file holds tunes that start at `X:` and end at an empty line; the lines
   before the first `X:` (the file header) apply to every tune. The first tune is
   imported, or the one whose `X:` number is `tune` (an unknown number is an error);
@@ -988,7 +990,8 @@ score and score images`, checks each of the four downloads is non-empty and of i
 - `.midi` is the same format as `.mid` and saves back to itself (owner decision,
   2026-10-26): `exportAs('midi')` writes the MIDI bytes as `<stem>.midi`, and MIDI… writes
   `.midi` instead of `.mid` for a score opened from a `.midi` file. Acceptance:
-  `a score opened from .midi exports MIDI as .midi`.
+  `a score opened from .midi exports MIDI as .midi` opens a real MIDI file and
+  advances the paint before checking the bytes written through the shell.
 - Import uses `platform.files.open` with MusicXML, XML, MXL, MID, MIDI and ABC filters,
   without recording the source in recents. `context.openNew` receives a new unsaved
   `.gladmusic` file; without it, the converted score replaces the current score.

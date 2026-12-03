@@ -5,6 +5,7 @@
  * both call these, so a batch export writes what the dialog writes. The heavy writers load
  * on use.
  */
+import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { pageShot } from '../fly-through/shot'
 import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
@@ -234,10 +235,16 @@ export async function motionExport(
   settings: ExportSettings,
   onProgress: (done: number, total: number) => void,
   signal?: AbortSignal,
-): Promise<Written> {
+): Promise<
+  Written & { told: { notes: string[]; simplified: string[]; skipped: string[]; ext: string } }
+> {
   // an animated picture (GIF, APNG, WebP) is the dialog's Animated GIF: its size, no sound
   const picture = format === 'gif' || format === 'apng' || format === 'webp'
   if (!picture && typeof VideoEncoder === 'undefined') throw new Error(NO_VIDEO_ENCODER)
+  // WebP frames this browser writes as PNG (WebKitGTK's OffscreenCanvas): not offered, as
+  // the dialog does not offer it, instead of failing on the first frame
+  if (format === 'webp' && !(await (await import('./video/webp-probe')).canEncodeWebpFrames()))
+    throw new AgentSurfaceError('unsupported', 'This browser cannot write animated WebP.')
   const [{ exportVideo }, { planAudio }, { planVideo }] = await Promise.all([
     import('./video'),
     import('./video/audio-plan'),
@@ -265,5 +272,7 @@ export async function motionExport(
     },
     { onProgress: (done, total) => onProgress(done, total), ...(signal ? { signal } : {}) },
   )
-  return { blob: out.blob, file: `${name}.${out.ext}` }
+  // what the dialog's notice tells (`videoNotice`), for the caller that shows none of its own
+  const { notes, simplified, skipped, ext } = out
+  return { blob: out.blob, file: `${name}.${ext}`, told: { notes, simplified, skipped, ext } }
 }

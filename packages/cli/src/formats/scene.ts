@@ -26,7 +26,8 @@ import { dracoFiles } from '@gladoffice/scene3d-core/io/decoders'
 import type { IssueDraft } from '../check'
 import { withFingerprint, type OpCatalog } from '../op-catalog'
 import { dracoDecoderFiles, modelLibraryDir } from '../resources'
-import { CliError, EXIT } from '../result'
+import { NewerFormatError } from '@gladoffice/platform/newer-format'
+import { CliError, EXIT, newerFormatError } from '../result'
 
 /** the files `model3d read` and `model3d check` open; `apply` and `create` write GLB */
 export const SCENE_INPUTS = ['glb', 'gltf', 'obj', 'stl'] as const
@@ -78,12 +79,16 @@ export async function openScene(bytes: Uint8Array, path: string): Promise<SceneD
   // three's own relative URLs do not reach the decoder from a bundled chunk
   Object.assign(dracoFiles, dracoDecoderFiles())
   try {
-    return await SceneDoc.open(
-      bytes,
-      basename(path),
-      sceneRecipes.build ? { buildRecipe: sceneRecipes.build } : {},
-    )
+    return await SceneDoc.open(bytes, basename(path), {
+      ...(sceneRecipes.build ? { buildRecipe: sceneRecipes.build } : {}),
+      // a newer major opens as plain geometry, which a write would put over its extras
+      onNewer: (newer) => {
+        throw new NewerFormatError(newer)
+      },
+    })
   } catch (err) {
+    const newer = newerFormatError(err)
+    if (newer) throw newer
     throw new CliError(
       EXIT.conversion,
       `cannot read ${basename(path)} as a 3D scene: ${err instanceof Error ? err.message : String(err)}`,

@@ -1,0 +1,91 @@
+{
+  "title": "Plik OBJ: czym jest, podgląd i konwersja | GladOffice",
+  "description": "OBJ to tekstowy format modeli 3D Wavefront, obsługiwany przez niemal każdy program 3D. Oglądaj w przeglądarce i konwertuj na STL lub GLB bez wysyłania.",
+  "h1": "OBJ",
+  "name": "Wavefront OBJ",
+  "lead": "OBJ to prosty tekstowy format kształtów 3D. Niemal każdy program 3D go odczytuje i zapisuje, więc jest popularnym sposobem wymiany modeli między programami.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.obj`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`model/obj`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Wavefront Technologies"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Zwykły tekst: wierzchołki, współrzędne tekstur, normalne i ściany"
+    },
+    {
+      "label": "Materiały",
+      "value": "W osobnym pliku `.mtl`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co jest w środku",
+      "list": [
+        {
+          "text": "Wiersze `v`: położenia wierzchołków, czasem z kolorem czerwonym, zielonym i niebieskim po nich."
+        },
+        {
+          "text": "Wiersze `vt` i `vn`: współrzędne tekstur i normalne."
+        },
+        {
+          "text": "Wiersze `f`: ściany, każda jako lista numerów wierzchołków."
+        },
+        {
+          "text": "Wiersze `o` i `g` nazywają obiekty i grupy; `usemtl` wskazuje materiał, a `mtllib` plik `.mtl`, który go definiuje."
+        }
+      ]
+    },
+    {
+      "h2": "OBJ w GladOffice",
+      "paragraphs": [
+        "[Aplikacja Model 3D](apps/model) odczytuje geometrię, nazwy obiektów i kolory wierzchołków. Nie odczytuje `.mtl`, ponieważ nigdy nie otwiera plików innych niż wybrany. Model jest pokazywany z prostym materiałem, a `.mtl` wymieniony pod nim jako niewczytany.",
+        "Plik › Zapisz jako… zapisuje model jako OBJ, GLB lub STL. OBJ zapisany przez aplikację nie ma pliku `.mtl`, ale zachowuje nazwy materiałów."
+      ]
+    },
+    {
+      "h2": "Ograniczenia formatu",
+      "paragraphs": [
+        "OBJ nie ma jednostek, animacji, szkieletów deformacji ani świateł i kamer sceny. Tekstowa postać sprawia, że duże pliki są większe i wolniejsze do odczytu niż format binarny, np. GLB lub binarny STL."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Pokazuje kształty w 3D z rozmiarem i liczbą trójkątów oraz zapisuje jako OBJ, GLB lub STL."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Rodzaj", "Kolory i tekstury", "Typowe zastosowanie"],
+    "rows": [
+      {
+        "label": "OBJ",
+        "cells": ["Tekst", "W osobnym pliku `.mtl`", "Przenoszenie modeli między programami 3D"]
+      },
+      {
+        "label": "STL",
+        "cells": ["Tekstowy czy binarny", "Nie", "Druk 3D"]
+      },
+      {
+        "label": "GLB",
+        "cells": ["Binarny", "Wewnątrz pliku", "Internet, AR i gry"]
+      }
+    ]
+  },
+  "related": ["formats/stl", "formats/glb", "formats/gltf"],
+  "faq": [
+    {
+      "q": "Jakich jednostek używa OBJ?",
+      "a": "Żadnych. Liczby oznaczają to, co założył zapisujący program, często metry lub centymetry. Aplikacja Model 3D pokazuje rozmiar w liczbach pliku i nigdy go nie przeskalowuje."
+    }
+  ]
+}

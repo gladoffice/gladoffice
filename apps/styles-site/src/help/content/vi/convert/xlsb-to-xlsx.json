@@ -1,0 +1,65 @@
+{
+  "title": "Đổi XLSB sang XLSX miễn phí, Excel nhị phân | GladOffice",
+  "description": "Đổi sổ làm việc Excel nhị phân (.xlsb) sang .xlsx trong trình duyệt. Giữ giá trị, công thức và ngày tháng mọi trang tính. Miễn phí, không tải lên.",
+  "h1": "Đổi XLSB sang XLSX",
+  "lead": "Lấy dữ liệu từ sổ làm việc Excel nhị phân sang `.xlsx` thông thường mà nhiều chương trình đọc được hơn. Mở tệp là đã tạo bản sao.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao nên đổi XLSB sang XLSX",
+    "text": "XLSB nhanh trong Excel, nhưng nhiều chương trình khác, dịch vụ trực tuyến và công cụ dữ liệu không đọc được. XLSX là chuẩn mở mà gần như mọi chương trình bảng tính chấp nhận."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp XLSB",
+      "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.xlsb` vào cửa sổ. Tệp mở thành sổ làm việc mới cùng tên và phần mở rộng `.xlsx`."
+    },
+    {
+      "title": "Lưu XLSX",
+      "text": "Nhấn Lưu hoặc chọn Tệp › Lưu. Lần lưu đầu tiên hỏi nơi đặt `.xlsx` mới."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi trang tính cùng tên của chúng."
+    },
+    {
+      "text": "Mọi giá trị: văn bản, số và đúng hoặc sai."
+    },
+    {
+      "text": "Công thức, được ứng dụng tính lại."
+    },
+    {
+      "text": "Ngày tháng, hiển thị theo định dạng ngày ngắn hoặc ngày-giờ tiêu chuẩn."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Không chuyển phông chữ, màu tô, đường viền, định dạng số ngoài ngày tháng, độ rộng cột và ô hợp nhất."
+    },
+    {
+      "text": "Không chuyển biểu đồ, ảnh, bảng và PivotTable."
+    },
+    {
+      "text": "Không giữ macro và GladOffice không lưu được định dạng `.xlsb`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vì sao mất định dạng",
+      "paragraphs": [
+        "Định dạng cũ như `.xls` và `.ods` đi qua LibreOffice, giúp giữ kiểu định dạng. Bản LibreOffice trong GladOffice không có bộ lọc XLSB, nên `.xlsb` được đọc bằng bộ đọc đơn giản hơn chỉ lấy dữ liệu. Nếu cần định dạng, hãy lưu tệp thành `.xlsx` trong Excel."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có cần tải bộ chuyển đổi tài liệu cho XLSB không?",
+      "a": "Không. Bộ đọc XLSB thuộc bộ xử lý của ứng dụng Bảng tính, nên không tải thêm gì."
+    },
+    {
+      "q": "Tôi có thể mở tệp XLSB lớn đến đâu?",
+      "a": "Tối đa 128 MiB."
+    }
+  ],
+  "related": ["convert/xls-to-xlsx", "convert/xlsx-to-csv", "formats/xlsb", "formats/xlsx"]
+}

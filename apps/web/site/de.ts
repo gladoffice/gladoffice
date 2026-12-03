@@ -8,7 +8,8 @@ export default {
   navPrivacy: 'Datenschutz',
   navLicenses: 'Lizenzen',
   navStyles: 'Stile',
-  navKnowledge: 'Wissen',
+  navHelp: 'Hilfe',
+  navDocs: 'Entwicklerdokumentation',
   opensInNewTab: 'öffnet sich in einem neuen Tab',
 
   // Not found (404.html)
@@ -64,7 +65,7 @@ export default {
     'Die Vorlagen von GladOffice werden von Mitwirkenden mit KI-Unterstützung erstellt.',
   websiteTextHeading: 'Website-Texte und KI-Anweisungen',
   websiteText:
-    'Texte, die ausschließlich auf den Websites von GladOffice erscheinen, also die Stilbeschreibungen auf der Stil-Website und die Artikel auf der Website „Wissen“, stehen unter {ccBySa}. Texte, die auch mit der App oder dem Befehlszeilenwerkzeug ausgeliefert werden, etwa die KI-Leitfäden und die Hilfe in der App, stehen zusammen mit dem Code unter der Apache License 2.0.',
+    'Texte, die nur auf den Websites von GladOffice erscheinen, also die Stilbeschreibungen auf der Website „Stile“ und die Artikel auf der Hilfeseite, stehen unter {ccBySa}. Texte, die auch mit der App oder dem Kommandozeilenwerkzeug ausgeliefert werden, etwa die KI-Leitfäden und die integrierte Hilfe, stehen wie der Code unter der Apache-Lizenz 2.0.',
   promptsText:
     'Die KI-Anweisungen, die Sie auf der Stil-Website und in der App kopieren können, sind unter {cc0} der Gemeinfreiheit gewidmet.',
   promptsCheck:
@@ -109,6 +110,8 @@ export default {
   builtOn3d: 'three.js (3D-Modelle und 3D-Szenen);',
   builtOnPictures:
     'ONNX Runtime, U²-Net (zum Entfernen von Bildhintergründen) und MI-GAN (zum Entfernen von Objekten und Bildfehlern; trainiert mit dem Datensatz Places2, den seine Autoren für akademische Forschung und Lehre anbieten);',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba und pypinyin (Offline-Sprachsynthese; die Trainingsdaten der chinesischen Kokoro-Stimmen wurden von LongMaoData lizenziert);',
   enginesText:

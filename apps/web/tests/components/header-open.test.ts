@@ -46,7 +46,7 @@ afterEach(async () => {
 })
 
 it("hiding the Home heading shows the top bar's Open button, which opens the file picker", () => {
-  component = mount(Header, { target: document.body, props: { onAiSettings() {} } })
+  component = mount(Header, { target: document.body })
   flushSync()
   expect(document.getElementById('bar-open-button')).toBeNull()
   setSetting('homeHeading', false)

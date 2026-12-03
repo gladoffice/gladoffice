@@ -1,0 +1,91 @@
+{
+  "title": "DOC-bestand: oude Word 97-2003-documenten openen | GladOffice",
+  "description": "DOC is het binaire formaat van Word 97 tot 2003. Open, bewerk en bewaar .doc-bestanden in je browser of zet ze om naar DOCX of PDF. Gratis, zonder upload.",
+  "h1": "DOC",
+  "name": "Word 97-2003-document",
+  "lead": "DOC is het binaire bestandsformaat dat Microsoft Word vóór Office 2007 gebruikte. Oude documenten, formulieren en archieven komen nog in dit formaat.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.doc`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/msword`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Binaire stromen in een samengesteld OLE-bestand"
+    },
+    {
+      "label": "Specificatie",
+      "value": "Microsoft Open Specifications [MS-DOC]"
+    },
+    {
+      "label": "Vervangen door",
+      "value": "[DOCX](formats/docx), in Office 2007"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een DOC-bestand is",
+      "paragraphs": [
+        "Een DOC-bestand slaat tekst en opmaak op als binaire records, niet als leesbare tekst of XML. De records zitten in stromen binnen een samengesteld OLE-bestand, dezelfde container als oude Excel- en PowerPoint-bestanden gebruiken.",
+        "Word 97 tot Word 2003 sloegen documenten standaard op als DOC. Word opent en bewaart het tegenwoordig nog onder de naam Word 97-2003-document."
+      ]
+    },
+    {
+      "h2": "Hoe GladOffice DOC opent",
+      "paragraphs": [
+        "De Document-app bewerkt Word-bestanden als DOCX. Een DOC-bestand gaat door de documentconverter, LibreOffice gebouwd voor WebAssembly, die in je browser draait. Die zet DOC bij het openen om naar DOCX en bij het opslaan terug naar DOC, zodat Opslaan het `.doc`-formaat behoudt.",
+        "De converter is ongeveer 35 MB. Die wordt bij het eerste openen of opslaan van zo'n bestand vanaf de eigen site van GladOffice gedownload, met voortgangsweergave, en bewaard voor offlinegebruik. De volledige offline-installatie bevat die al."
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "Sommige opmaak kan bij het omzetten veranderen en de converter vermeldt nog niet wat niet is overgenomen."
+        },
+        {
+          "text": "Macro's in een DOC-bestand worden niet uitgevoerd."
+        },
+        {
+          "text": "Zonder de converter, bijvoorbeeld offline in de lichte installatie vóór het eerste gebruik, kan een DOC-bestand niet openen."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Opent DOC via de documentconverter, bewerkt het, slaat op als DOC, DOCX, ODT of RTF en exporteert PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Bestandstype", "Opent in GladOffice", "Geschikt voor"],
+    "rows": [
+      {
+        "label": "DOC",
+        "cells": ["Binair", "Via de converter", "Oude documenten en oude Word-versies"]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ZIP met XML", "Direct", "Documenten van nu"]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Platte tekst met besturingswoorden",
+          "Via de converter",
+          "Eenvoudige uitwisseling tussen programma's"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
+}

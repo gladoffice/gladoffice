@@ -1,0 +1,104 @@
+{
+  "title": "Berkas MIDI (.mid): pengertian dan cara membuka | GladOffice",
+  "description": "MIDI menyimpan not untuk dimainkan, bukan rekaman suara. Kenali isi .mid, lihat sebagai partitur di browser, lalu konversi ke MP3, WAV, atau PDF.",
+  "h1": "MID",
+  "name": "Standard MIDI File",
+  "lead": "MIDI adalah daftar peristiwa musik: not yang mulai berbunyi, kekuatannya, dan kapan berhenti. Tidak ada rekaman suara, sehingga kecil dan dapat dimainkan synthesizer apa pun.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.mid`, juga `.midi`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`audio/midi`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "MIDI Manufacturers Association, kini The MIDI Association"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Biner: blok header dan satu atau lebih blok trek berisi peristiwa dengan waktu"
+    },
+    {
+      "label": "Dibaca GladOffice",
+      "value": "Tipe 0 dan 1 dengan waktu berbasis ketukan"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas MIDI",
+      "paragraphs": [
+        "MIDI adalah bahasa yang dipakai instrumen elektronik dan komputer untuk berkomunikasi tentang musik. Standard MIDI File menyimpan pesan itu beserta waktunya, sehingga lagu dapat diputar pada keyboard, sequencer, atau synthesizer perangkat lunak.",
+        "Karena menyimpan peristiwa, bukan suara, lagu tiga menit sering hanya beberapa kilobyte. Bunyinya bergantung pada instrumen pemutar: berkas yang sama terdengar berbeda pada dua synthesizer."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "Peristiwa not mulai dan berhenti dengan nomor tuts dari 0 hingga 127 serta velocity, pada salah satu dari 16 kanal. Kanal 10 digunakan untuk drum dalam General MIDI."
+        },
+        {
+          "text": "Perubahan program untuk memilih instrumen, pengontrol seperti pedal sustain, serta pitch bend."
+        },
+        {
+          "text": "Peristiwa meta untuk tempo, tanda birama, tanda mula, dan nama trek."
+        },
+        {
+          "text": "Tipe 0 menaruh semuanya dalam satu trek, tipe 1 memiliki beberapa trek yang dimainkan bersama, dan tipe 2 memuat pola independen."
+        }
+      ]
+    },
+    {
+      "h2": "Yang tidak dimuat MIDI",
+      "paragraphs": [
+        "MIDI tidak menyimpan ejaan not, sehingga tidak membedakan F kres dan G mol. Tidak ada balok penghubung, slur, kunci, atau durasi not tertulis, dan sering tidak ada tanda mula. Rekaman permainan juga tidak mengikuti kisi: not mulai sedikit lebih awal atau lambat.",
+        "Untuk menampilkan MIDI sebagai partitur, program harus memperkirakan hal-hal itu. Aplikasi Musik & partitur menempatkan not pada kisi not seperenam belas atau triol seperenam belas, mengejanya berdasarkan nada dasar, dan mencatat setiap not yang dipindah dalam laporan konversi."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Menampilkan MIDI sebagai partitur yang dapat diputar dan diedit, lalu mengekspor MIDI, MusicXML, ABC, audio, atau partitur PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Memuat", "Ukuran", "Bunyi sama di mana saja"],
+    "rows": [
+      {
+        "label": "MIDI",
+        "cells": ["Not untuk dimainkan", "Sangat kecil", "Tidak, bergantung pada synthesizer"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["Partitur tertulis", "Sedang", "Tidak, bergantung pada pemutar"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Rekaman suara terkompresi", "Besar", "Ya"]
+      },
+      {
+        "label": "WAV",
+        "cells": ["Rekaman suara tanpa kompresi", "Sangat besar", "Ya"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mengapa MIDI saya terdengar berbeda di GladOffice?",
+      "a": "MIDI menyebut instrumen dengan nomor General MIDI tetapi tidak membawa suara. GladOffice memainkannya dengan synthesizer sendiri dan memetakan setiap program ke salah satu suaranya, sehingga tidak sama dengan bank suara pemutar lain."
+    },
+    {
+      "q": "Apakah .midi berbeda dari .mid?",
+      "a": "Tidak, formatnya sama dengan nama berbeda. Partitur yang dibuka dari `.midi` diekspor kembali sebagai `.midi`."
+    },
+    {
+      "q": "MIDI apa yang tidak dapat dibuka GladOffice?",
+      "a": "Berkas tipe 2 dan berkas dengan waktu dalam bingkai SMPTE ditolak dengan pesan. Begitu juga berkas dengan lebih dari 200,000 not atau lebih dari 64 trek; bagi dahulu berkas tersebut."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/abc", "formats/mp3", "formats/wav"]
+}

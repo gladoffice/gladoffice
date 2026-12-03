@@ -121,7 +121,7 @@
       "files": [
         "packages/image-editor/src/ImageModal.svelte"
       ],
-      "pattern": "onclick=\\{[^}]*\\}[^>\\n]*data-pe-([a-z-]+)",
+      "pattern": "onclick=\\{[^}]*\\}[^>]*data-pe-([a-z-]+)",
       "prefix": "modal."
     },
     {
@@ -192,6 +192,24 @@
       "pattern": "\\bop\\(\\s*'(\\w+)',",
       "prefix": "op.",
       "min": 5
+    },
+    {
+      "id": "stroke-ops",
+      "files": [
+        "packages/image-editor/src/agent/strokes.ts"
+      ],
+      "pattern": "op: '(\\w+)'",
+      "prefix": "op.",
+      "min": 7
+    },
+    {
+      "id": "layer-extra-ops",
+      "files": [
+        "packages/image-editor/src/agent/layer-extras.ts"
+      ],
+      "pattern": "op: '(\\w+)'",
+      "prefix": "op.",
+      "min": 4
     },
     {
       "id": "adjust-ops",
@@ -2936,7 +2954,9 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
-        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer",
+        "packages/image-editor/tests/agent-layer-extras.test.ts › an adjustment op on an adjustment layer of the same kind changes its values",
+        "packages/cli/tests/image.test.ts › image apply updates the settings of an adjustment layer reopened from PSD"
       ],
       "status": "covered"
     },
@@ -3480,12 +3500,25 @@
       "status": "covered"
     },
     {
+      "id": "op.upscale",
+      "label": "upscale",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › upscale doubles the picture through the agent and rejects a result above the largest side"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.insertPicture",
       "label": "insertPicture",
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/agent.test.ts › a library picture is inserted as a layer by its name"
+        "packages/image-editor/tests/agent.test.ts › a library picture is inserted as a layer by its name",
+        "packages/image-editor/tests/agent-attachments.test.ts › insertPicture adds an attached picture as a layer",
+        "packages/image-editor/tests/agent-attachments.test.ts › insertPicture refuses an attachment that is not a picture",
+        "packages/image-editor/tests/agent-attachments.test.ts › a Stop while an attached picture decodes adds nothing"
       ],
       "status": "covered"
     },
@@ -3693,6 +3726,138 @@
       "tests": [
         "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
         "packages/image-editor/tests/agent-retouch.test.ts › dodge, burn, blur brush and sharpen brush change only the pixels under the path"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.brush",
+      "label": "brush",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/strokes.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-strokes.test.ts › brush, eraser and smudge paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-strokes.test.ts › brush paints its colour and opacity inside the selection only",
+        "packages/image-editor/tests/agent-strokes.test.ts › a distant path point is cut to the picture, so the stroke stays bounded and paints the same",
+        "packages/image-editor/tests/agent-strokes.test.ts › a path too long inside the picture is rejected with its length and the limit",
+        "packages/cli/tests/image.test.ts › image apply paints, lassos and content-aware fills a PNG on disk"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.eraser",
+      "label": "eraser",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/strokes.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-strokes.test.ts › brush, eraser and smudge paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-strokes.test.ts › eraser makes the path transparent and undo brings it back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.smudge",
+      "label": "smudge",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/strokes.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-strokes.test.ts › brush, eraser and smudge paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-strokes.test.ts › smudge drags the colour under the first point along the path"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectLasso",
+      "label": "selectLasso",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/strokes.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-strokes.test.ts › lasso and polygonal lasso select the outline as the tools do, with add and subtract",
+        "packages/image-editor/tests/agent-strokes.test.ts › a selection op alone is one undo step named after its tool",
+        "packages/cli/tests/image.test.ts › image apply paints, lassos and content-aware fills a PNG on disk"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectPolygon",
+      "label": "selectPolygon",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/strokes.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-strokes.test.ts › lasso and polygonal lasso select the outline as the tools do, with add and subtract",
+        "packages/image-editor/tests/agent-strokes.test.ts › a selection op alone is one undo step named after its tool"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.quickSelect",
+      "label": "quickSelect",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/strokes.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-strokes.test.ts › quick selection grows from the seed points as the tool does and stops at the edge",
+        "packages/image-editor/tests/agent-strokes.test.ts › a selection op alone is one undo step named after its tool"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.contentAwareFill",
+      "label": "contentAwareFill",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/strokes.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-strokes.test.ts › content-aware fill fills the selection from the rest of the picture",
+        "packages/image-editor/tests/agent-strokes.test.ts › content-aware fill with expand leaves no halo of a soft selection",
+        "packages/image-editor/tests/agent-strokes.test.ts › expand grows the hole by a square of the radius, linear in the picture",
+        "packages/image-editor/tests/agent-strokes.test.ts › the editor takes no input while a batch runs, so no manual edit joins the AI step",
+        "packages/image-editor/tests/agent-strokes.test.ts › content-aware fill after select subject removes the object",
+        "packages/cli/tests/image.test.ts › image apply paints, lassos and content-aware fills a PNG on disk"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.layerViaCopy",
+      "label": "layerViaCopy",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-extras.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-extras.test.ts › layer via copy copies the selected pixels to a new layer above",
+        "packages/cli/tests/image.test.ts › image apply copies a layer, deletes a selection and adds a star shape layer to a PSD"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.deleteSelected",
+      "label": "deleteSelected",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-extras.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-extras.test.ts › delete selected clears the selection and is rejected without one",
+        "packages/cli/tests/image.test.ts › image apply copies a layer, deletes a selection and adds a star shape layer to a PSD"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.editText",
+      "label": "editText",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-extras.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-extras.test.ts › edit text redraws a text layer with the new text and style",
+        "packages/image-editor/tests/agent-layer-extras.test.ts › edit text keeps unedited run styles when changing the font",
+        "packages/image-editor/tests/agent-layer-extras.test.ts › edit text is rejected on a layer that is not text",
+        "packages/cli/tests/image.test.ts › image apply directs editText to a live Image tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.shapeLayer",
+      "label": "shapeLayer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-extras.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-extras.test.ts › shape layer makes editable shape layers of every kind, drawn as the shape tools draw them",
+        "packages/image-editor/tests/agent-layer-extras.test.ts › shape layer rejects a missing box or ends and an empty shape",
+        "packages/cli/tests/image.test.ts › image apply copies a layer, deletes a selection and adds a star shape layer to a PSD"
       ],
       "status": "covered"
     },

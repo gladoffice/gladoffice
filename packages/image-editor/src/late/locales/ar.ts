@@ -21,7 +21,7 @@ export default {
   ocrFailed: 'تعذّر التعرّف على النص. تحقّق من الاتصال وحاول مرة أخرى.',
   ocrCopied: 'تم النسخ',
   ocrAddLayers: 'إضافة كطبقات نصية',
-  aiFill: 'AI',
+  smartFill: 'ذكي',
   aiFillHint:
     'أزل عنصرًا أو عيبًا في الصورة باستخدام نموذج ذكاء اصطناعي. يُنزّل النموذج عند أول استخدام (حوالي 14 MB).',
   aiFillHintInApp: 'أزل عنصرًا أو عيبًا في الصورة باستخدام نموذج ذكاء اصطناعي.',
@@ -56,4 +56,10 @@ export default {
   alignVCenter: 'توسيط عمودي',
   alignBottom: 'محاذاة الحواف السفلية',
   applyingFilter: 'جارٍ تطبيق عامل التصفية… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'جارٍ التكبير…',
 } satisfies Record<keyof typeof en, string>

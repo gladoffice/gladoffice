@@ -1,0 +1,68 @@
+{
+  "title": "Soubor LOG: co je protokol a jak v něm hledat | GladOffice",
+  "description": "Soubor .log je textový záznam činnosti programu, jedna událost na řádku. Otevřete ho v prohlížeči, hledejte regulárními výrazy a zkopírujte, co potřebujete.",
+  "h1": "LOG",
+  "name": "Soubor protokolu",
+  "lead": "Protokol je prostý text, který program zapisuje při běhu: jeden řádek pro každou událost, obvykle s časem, úrovní jako INFO či ERROR a zprávou.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.log`"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Prostý text, jedna událost na řádku"
+    },
+    {
+      "label": "Standard",
+      "value": "Žádný; každý program volí vlastní uspořádání"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor protokolu",
+      "paragraphs": [
+        "Servery, instalátory, hry a služby na pozadí zapisují protokoly, aby bylo možné později dohledat problémy. Program stále přidává řádky na konec, takže protokol může narůst. Týmy podpory často žádají protokol při hlášení problému.",
+        "Protokoly mohou obsahovat uživatelská jména, cesty k souborům, adresy či jiné osobní údaje. Před sdílením protokol přečtěte a odstraňte, co má zůstat soukromé."
+      ]
+    },
+    {
+      "h2": "Co dělá Kód a text s protokolem",
+      "list": [
+        {
+          "text": "Otevírá ho jako prostý text s čísly řádků. Najít s regulárními výrazy, rozlišováním velikosti písmen a celými slovy pomáhá vyhledat každý řádek `ERROR`."
+        },
+        {
+          "text": "Přejít na řádek skočí na číslo řádku uvedené v chybové zprávě. Zalamovat řádky zobrazí dlouhé řádky celé."
+        },
+        {
+          "text": "Protokol s poli oddělenými čárkami či tabulátory zůstává textem: tabulkový náhled je jen pro soubory `.csv` a `.tsv`."
+        },
+        {
+          "text": "Najít a nahradit umožňuje před sdílením protokolu nahradit jména či adresy; Uložit jako zapíše kopii pod novým názvem."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otevírá a ukládá ho jako prostý text s hledáním, regulárními výrazy a Přejít na řádek."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jak v protokolu najdu všechny chyby?",
+      "a": "Otevřete Najít, napište `ERROR` a zapněte Rozlišovat velikost písmen, pokud protokol píše úrovně velkými písmeny. Se zapnutým Regulárním výrazem najde vzor jako `ERROR|WARN` obě."
+    },
+    {
+      "q": "Aktualizuje se protokol, zatímco do něj program zapisuje?",
+      "a": "Ne. Kód a text zobrazuje soubor ve stavu při otevření. Chcete-li vidět nové řádky, otevřete ho znovu."
+    },
+    {
+      "q": "Mohu protokol otevřít jako tabulku?",
+      "a": "Pokud jsou jeho pole oddělena čárkami nebo tabulátory, uložte kopii jako `.csv` či `.tsv` a otevřete ji v aplikaci [Tabulka](apps/sheet) nebo v aplikaci Kód a text, která zobrazuje tabulkový náhled."
+    }
+  ],
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
+}

@@ -1,0 +1,105 @@
+{
+  "title": "Plik MusicXML: czym jest i jak go otworzyć | GladOffice",
+  "description": "MusicXML służy wymianie nut między programami notacyjnymi. Poznaj zawartość, otwieraj bezpłatnie w przeglądarce i konwertuj na MIDI, PDF lub MP3.",
+  "h1": "MusicXML",
+  "name": "MusicXML (Music Extensible Markup Language)",
+  "lead": "MusicXML to format wymiany nut między programami notacyjnymi. Opisuje zapis nutowy: nuty, pięciolinie, tonację i metrum, dynamikę, słowa i układ.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.musicxml`, czasem `.xml`; skompresowany jako `.mxl`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/vnd.recordare.musicxml+xml`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Recordare; obecnie rozwijany przez W3C Music Notation Community Group"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Tekst XML, jeden element na nutę"
+    },
+    {
+      "label": "GladOffice zapisuje",
+      "value": "MusicXML 4.0, według partii"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik MusicXML",
+      "paragraphs": [
+        "MusicXML to partytura zapisana jako XML. Większość programów notacyjnych, np. MuseScore, Finale, Sibelius i Dorico, zapisuje go i otwiera, więc to zwykły sposób przenoszenia partytury między programami.",
+        "Zapisuje to, co czyta muzyk: wysokość każdej nuty jako literę z krzyżykami lub bemolami, jej wartość, pięciolinie, klucze, znaki przykluczowe i metrum, dynamikę, łuki artykulacyjne, słowa i symbole akordów. Może też zawierać układ strony, czcionki i pozycje."
+      ]
+    },
+    {
+      "h2": "Co jest w środku",
+      "list": [
+        {
+          "text": "Plik `score-partwise` wylicza partie, a potem ich takty. `score-timewise` wylicza takty, a potem ich partie. GladOffice odczytuje oba."
+        },
+        {
+          "text": "Wartość `divisions` określa szczegółowość podziału ćwierćnuty, a każda nuta ma `duration` w tych jednostkach obok zapisanej wartości `type`."
+        },
+        {
+          "text": "Partia może wskazać instrument i program General MIDI, używany przez odtwarzacze do wyboru brzmienia."
+        }
+      ]
+    },
+    {
+      "h2": "Jak GladOffice go odczytuje",
+      "paragraphs": [
+        "Aplikacja Muzyka i nuty odczytuje MusicXML 3.x i 4.0 bez żądań sieciowych i konwertuje na własny zapis. Przenosi nuty, głosy, łuki przedłużające, grupy niemiarowe, przednutki, repetycje i wolty, dynamikę, łuki artykulacyjne, ozdobniki, oznaczenia pedału i słowa.",
+        "Układ strony, podziały systemów, kierunki lasek, wiązania, czcionki, kolory i klucze są pomijane: aplikacja ponownie układa nuty dla ekranu i PDF. Palcowanie i glissando są usuwane i wymieniane w raporcie konwersji."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Otwiera zapis nutowy do odtwarzania i edycji oraz eksportuje jako MusicXML, MIDI, ABC, audio lub nuty PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Zawiera", "Tekstowy czy binarny", "Zastosowanie"],
+    "rows": [
+      {
+        "label": "MusicXML",
+        "cells": [
+          "Zapis nutowy z układem",
+          "Tekst XML",
+          "Przenoszenie partytur między programami notacyjnymi"
+        ]
+      },
+      {
+        "label": "MXL",
+        "cells": ["To samo, skompresowane", "Archiwum ZIP", "Mniejsze pliki tej samej partytury"]
+      },
+      {
+        "label": "MIDI",
+        "cells": ["Co grać i kiedy", "Binarny", "Odtwarzanie na instrumentach i w sekwencerach"]
+      },
+      {
+        "label": "ABC",
+        "cells": ["Melodie zapisane literami", "Zwykły tekst", "Melodie ludowe wpisywane ręcznie"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mój MusicXML ma końcówkę .xml. Jak go otworzyć?",
+      "a": "Ze strony głównej zwykły `.xml` otwiera się w aplikacji Kod i tekst. W Muzyka i nuty wybierz Plik › Importuj… i wskaż plik; import przyjmuje `.xml`."
+    },
+    {
+      "q": "Czy nuty będą wyglądały jak w moim programie notacyjnym?",
+      "a": "Nuty będą te same, ale strona nie. GladOffice ignoruje układ pliku, podziały systemów, kierunki lasek i klucze oraz sam układa zapis. Nazwy nut wynikają z tonacji, więc enharmoniczny zapis, np. ges w tonacji krzyżykowej, pokazuje się jako fis."
+    },
+    {
+      "q": "Czy mogę otworzyć plik MuseScore?",
+      "a": "Jeszcze nie: otwieranie `.mscz` jest planowane. Na razie wyeksportuj MusicXML z MuseScore i otwórz go."
+    }
+  ],
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
+}

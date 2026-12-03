@@ -80,13 +80,13 @@ describe('gladformat', () => {
 })
 
 describe('the version rule the formats share', () => {
-  const mine = { schema: 2, minor: 3 }
+  const mine = { format: 'gladdoc', schema: 2, minor: 3 }
   const fail = (code: 'field' | 'schema', message: string): never => {
     throw new Error(`${code}: ${message}`)
   }
-  const read = (v: Record<string, unknown>) => readVersion(v, mine, 'document', fail)
+  const read = (v: Record<string, unknown>) => readVersion(v, mine, fail)
 
-  it('the same schema and a minor up to the reader\'s opens as it is; no minor is 0', () => {
+  it("the same schema and a minor up to the reader's opens as it is; no minor is 0", () => {
     expect(read({ schema: 2 })).toBe(false)
     expect(read({ schema: 2, minor: 0 })).toBe(false)
     expect(read({ schema: 2, minor: 3 })).toBe(false)
@@ -98,9 +98,17 @@ describe('the version rule the formats share', () => {
 
   it('a higher schema is refused as a newer GladOffice, a lower one as not read', () => {
     expect(() => read({ schema: 3 })).toThrowError(
-      'schema: this document was made with a newer GladOffice (schema 3; this version reads 2)',
+      'This document was made with a newer GladOffice (file schema 3; this version reads 2). Update GladOffice to open it.',
     )
-    expect(() => read({ schema: 3, minor: 0 })).toThrowError(/newer GladOffice/)
+    // the one error every format gives for a newer major, which the shell words
+    expect(() => read({ schema: 3, minor: 0 })).toThrowError(
+      expect.objectContaining({
+        code: 'newer_format',
+        format: 'gladdoc',
+        fileSchema: 3,
+        appSchema: 2,
+      }),
+    )
     expect(() => read({ schema: 1 })).toThrowError('schema: schema is not 2')
   })
 

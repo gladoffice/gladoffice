@@ -61,6 +61,10 @@ export function readPermissions(doc: PdfDocument): Permissions {
   };
 }
 
+export function canModifyDocument(doc: PdfDocument): boolean {
+  return isOwnerUnlocked(doc) || readPermissions(doc).modify;
+}
+
 /** Mark the document for AES-256 encryption on the next (full) save. */
 export function encryptDocument(doc: PdfDocument, opts: EncryptOptions): void {
   const owner = opts.ownerPassword || opts.userPassword;

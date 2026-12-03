@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The site-wide header rule of the style site and the Knowledge site (docs/spec/styles-site.md,
- * Header rules; knowledge-site.md, Build and hosting). Each deploys as a static-assets Worker of
+ * The site-wide header rule of the style site, the Help site and the developer docs
+ * (docs/spec/styles-site.md, Header rules; help-site.md and docs-site.md, Build and hosting). Each deploys as a static-assets Worker of
  * its own, so its `_headers` carries the whole set: the app's site-wide headers
  * (`apps/web/public/_headers`, rule `/*`) without the app's policy, its Trusted Types report and
  * its `require-corp`, then the site's own Content-Security-Policy.

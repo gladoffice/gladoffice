@@ -8,6 +8,7 @@ import { historyStore } from '@/app/stores/historyStore';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { encryptDocument, PERMISSION } from '@/engine/pdfium/security';
+import { readLinks } from '@/engine/pdfium/links';
 import { searchPage } from '@/engine/pdfium/textsel';
 import { call, openAgent, saved, send, textPdf, toolNames } from './helpers/agent-ops';
 
@@ -145,4 +146,103 @@ it('PDF agent offers markup only when the PDF permits annotating', async () => {
   ]);
   expect(refused).toMatchObject({ ok: false });
   expect(historyStore.getState().past).toHaveLength(0);
+});
+
+/** A rectangle and a text box on page 1, a stamp on page 2; their names. */
+async function drawn() {
+  const rect = { left: 100, bottom: 300, right: 200, top: 360 };
+  await send(agent!, 'draw', [
+    call('pdf_shape_add', { page: 1, shape: 'rectangle', rect, color: '#000000', width: 1 }),
+    call('pdf_textbox_add', { page: 1, rect, text: 'Reviewed', fontSize: 12 }),
+    call('pdf_stamp_add', { page: 2, rect, text: 'DRAFT' }),
+  ]);
+  const [square, box] = annotations(0);
+  return { square: square!.name, box: box!.name, stamp: annotations(1)[0]!.name };
+}
+
+it("PDF agent changes an annotation's colour, width, opacity and font size through the properties command", async () => {
+  agent = await openAgent(await textPdf());
+  const { square, box } = await drawn();
+  const action = vi.spyOn(annotationActions, 'update');
+  const replies = await send(agent, 'change', [
+    call('pdf_annotation_update', {
+      page: 1,
+      name: square,
+      color: '#ff0000',
+      fill: '#00ff00',
+      width: 3,
+      opacity: 50,
+    }),
+    call('pdf_annotation_update', { page: 1, name: box, fontSize: 20 }),
+  ]);
+  expect(replies.map((reply) => reply.ok)).toEqual([true, true]);
+  expect(action).toHaveBeenCalledTimes(2);
+  const [changed, text] = annotations(0);
+  expect(changed).toMatchObject({
+    color: { r: 255, g: 0, b: 0 },
+    interiorColor: { r: 0, g: 255, b: 0 },
+    strokeWidth: 3,
+  });
+  expect(changed!.opacity).toBeCloseTo(0.5, 1);
+  expect(text!.fontSize).toBe(20);
+  const [cleared] = await send(agent, 'clear', [
+    call('pdf_annotation_update', { page: 1, name: square, clearFill: true }),
+  ]);
+  expect(cleared).toMatchObject({ ok: true, value: { mutated: true } });
+  expect(annotations(0)[0]!.interiorColor).toBeNull();
+  expect(historyStore.getState().past.map((entry) => entry.run)).toEqual([
+    'draw',
+    'draw',
+    'draw',
+    'change',
+    'change',
+    'clear',
+  ]);
+  expect(await agent.undoRun({ runId: 'clear' })).toEqual({ ok: true, value: 'undone' });
+  expect(await agent.undoRun({ runId: 'change' })).toEqual({ ok: true, value: 'undone' });
+  expect(annotations(0)[0]!.color).toEqual({ r: 0, g: 0, b: 0 });
+});
+
+it("PDF agent refuses annotation properties the annotation's kind does not have", async () => {
+  agent = await openAgent(await textPdf());
+  const { square, stamp } = await drawn();
+  const before = documentStore.getState().file!.bytes;
+  const replies = await send(agent, 'refused', [
+    call('pdf_annotation_update', { page: 1, name: square, fontSize: 14 }),
+    call('pdf_annotation_update', { page: 2, name: stamp, color: '#ff0000' }),
+    call('pdf_annotation_update', { page: 2, name: stamp, width: 2 }),
+    call('pdf_annotation_update', { page: 1, name: square, fill: '#ff0000', clearFill: true }),
+    call('pdf_annotation_update', { page: 1, name: square }),
+    call('pdf_annotation_update', { page: 1, name: square, opacity: 2 }),
+    call('pdf_annotation_update', { page: 1, name: 'missing', opacity: 50 }),
+  ]);
+  expect(replies.map((reply) => !reply.ok && reply.code)).toEqual(Array(7).fill('invalid'));
+  expect(documentStore.getState().file!.bytes).toBe(before);
+});
+
+it('PDF agent adds web and page links through the link command', async () => {
+  agent = await openAgent(await textPdf());
+  const rect = { left: 40, bottom: 600, right: 140, top: 620 };
+  const replies = await send(agent, 'links', [
+    call('pdf_link_add', { page: 1, rect, url: 'https://example.com/a' }),
+    call('pdf_link_add', { page: 1, rect, targetPage: 2 }),
+    call('pdf_link_add', { page: 1, rect, url: 'javascript:alert(1)' }),
+    call('pdf_link_add', { page: 1, rect }),
+    call('pdf_link_add', { page: 1, rect, url: 'https://example.com', targetPage: 2 }),
+    call('pdf_link_add', { page: 1, rect, targetPage: 3 }),
+  ]);
+  expect(replies.map((reply) => reply.ok || reply.code)).toEqual([
+    true,
+    true,
+    'invalid',
+    'invalid',
+    'invalid',
+    'invalid',
+  ]);
+  const links = await saved((doc) => readLinks(doc, 0));
+  expect(links.map((link) => link.uri ?? link.pageIndex)).toEqual(['https://example.com/a', 1]);
+  expect(links[0]!.rect.left).toBeCloseTo(40, 0);
+  expect(historyStore.getState().past.map((entry) => entry.run)).toEqual(['links', 'links']);
+  expect(await agent.undoRun({ runId: 'links' })).toEqual({ ok: true, value: 'undone' });
+  expect(await saved((doc) => readLinks(doc, 0))).toEqual([]);
 });

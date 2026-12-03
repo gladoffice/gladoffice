@@ -150,6 +150,9 @@ function warnUnanswered(current: OpenScope | undefined, unanswered: Endpoint[]):
   }
 }
 
+/** The environment of the command being run (its GLADOFFICE_ALLOWED_ROOTS), else the process's. */
+export const scopeEnv = (): NodeJS.ProcessEnv => scope.getStore()?.env ?? process.env
+
 /**
  * Refuse to write a real path a GladOffice tab has open (`file_open_in_app`), except
  * the tab `own` that is being saved. Called by the CLI's only writer.

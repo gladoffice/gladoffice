@@ -1,0 +1,85 @@
+{
+  "title": "Tệp FB2 là gì, cách mở và chuyển đổi | GladOffice",
+  "description": "FB2 (FictionBook) là sách điện tử XML phổ biến ở Nga và Đông Âu. Đọc FB2 trong trình duyệt, chuyển sang EPUB, AZW3, PDF hoặc Word.",
+  "h1": "FB2",
+  "name": "FictionBook 2",
+  "lead": "FB2 là sách điện tử viết thành một tệp XML, chứa cả ảnh bên trong. Phổ biến với sách tiếng Nga và các nước Đông Âu khác.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.fb2`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/x-fictionbook+xml`"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Một tài liệu XML mô tả cấu trúc sách"
+    },
+    {
+      "label": "Ảnh",
+      "value": "Lưu trong tệp dưới dạng văn bản Base64"
+    },
+    {
+      "label": "Thường được nén thành",
+      "value": "`.fb2.zip` hoặc `.fbz`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp FB2 là gì",
+      "paragraphs": [
+        "FictionBook mô tả mỗi phần sách là gì thay vì trông ra sao: khối tiêu đề có tác giả, thể loại, giới thiệu, các phần, tiêu đề, đoạn, thơ, đề từ, trích dẫn và ghi chú. Ứng dụng đọc chọn phông và bố cục.",
+        "Vì toàn bộ sách, kể cả ảnh, là một XML, FB2 dễ tạo và kiểm tra bằng công cụ thông thường. Tệp cũ thường dùng bảng mã Cyrillic như windows-1251 thay UTF-8."
+      ]
+    },
+    {
+      "h2": "GladOffice làm gì với FB2",
+      "list": [
+        {
+          "text": "Đọc sách trong [ứng dụng Sách điện tử](apps/ebook), kể cả khi XML khai báo bảng mã khác UTF-8."
+        },
+        {
+          "text": "Lưu dưới dạng EPUB, AZW3, PDF hoặc DOCX qua Tệp › Lưu dưới dạng…, với tiêu đề, tác giả, ngôn ngữ và ảnh lưu trong tệp."
+        },
+        {
+          "text": "Chỉ mở `.fb2`. Giải nén `.fb2.zip` trong [ứng dụng Tệp nén](apps/archive) trước; đổi đuôi `.fbz` thành `.zip` để mở ở đó."
+        },
+        {
+          "text": "GladOffice không ghi FB2."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Đọc sách với mục lục, dấu trang, đánh dấu và ghi chú, lưu thành EPUB, AZW3, PDF hoặc DOCX."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Bên trong", "Ảnh", "Định kiểu"],
+    "rows": [
+      {
+        "label": "FB2",
+        "cells": ["Một tệp XML", "Base64 trong XML", "Do ứng dụng đọc quyết định"]
+      },
+      {
+        "label": "EPUB",
+        "cells": ["ZIP chứa các tệp XHTML", "Tệp riêng", "CSS riêng của sách"]
+      },
+      {
+        "label": "AZW3",
+        "cells": ["Cơ sở dữ liệu Palm", "Bản ghi riêng", "CSS riêng của sách"]
+      }
+    ]
+  },
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
+  "faq": [
+    {
+      "q": "Vì sao chữ Cyrillic bị lỗi trong chương trình khác?",
+      "a": "FB2 cũ dùng bảng mã Cyrillic như windows-1251 và khai báo ở dòng đầu. Chương trình bỏ qua sẽ hiện sai chữ. GladOffice đọc bảng mã khai báo; EPUB được lưu dùng UTF-8."
+    }
+  ]
+}

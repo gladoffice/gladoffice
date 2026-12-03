@@ -6,6 +6,7 @@
 import type { EngineTaskContext } from '@gladoffice/xlsx-wasm'
 import type { ArchiveEntry, BytesEntry, CsvOpenResult, SheetRows } from '@gladoffice/xlsx-wasm'
 import type { WorkbookSaveRequest } from '../shared/desktop-api'
+import { partCaseTask } from './part-case-task'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 
 /** How a text file opens: its kind, its sheet's name and the UI language's legacy charset. */
@@ -36,6 +37,8 @@ function archiveClient(context: EngineTaskContext) {
 }
 
 export const sheetsTasks = {
+  /** the workbook with its ZIP entries spelled as its relationships spell them (part-case-task.ts) */
+  partCase: partCaseTask,
   /**
    * A CSV, TSV or JSON file from its raw bytes: decoded (the charset rules of the text
    * import), a JSON list turned into its CSV, encoded as UTF-8 and opened on the blank

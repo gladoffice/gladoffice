@@ -109,5 +109,4 @@ export default {
   'ribbon.chart-switch-row-col': '행 열 전환, 차트 행과 열 바꾸기, 차트 계열 방향',
   'ribbon.chart-format-pane': '차트 서식, 차트 설정 창, 차트 옵션',
   'ribbon.menu:appAddChartElement': '차트 요소 추가, 차트 제목, 범례, 축 제목, 데이터 레이블',
-  'ribbon.ai:toggle': 'AI 도우미, AI 채팅, 어시스턴트',
 }

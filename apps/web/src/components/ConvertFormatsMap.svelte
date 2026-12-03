@@ -2,7 +2,7 @@
 <script lang="ts">
   // The Batch convert page's formats map (docs/spec/conversions.md, 10.8): loaded when
   // "Which formats are supported?" first opens. The boxes are the shared format categories
-  // (`mapGroups`), the choosing is the Knowledge site's (`mountConvertMap`); a highlighted
+  // (`mapGroups`), the choosing is the Help site's (`mountConvertMap`); a highlighted
   // target sets the converter's target once files are listed (it draws only their formats);
   // before that it is chosen like any other format.
   import { categoryOf, type ConversionCategory } from '@gladoffice/platform/conversions'

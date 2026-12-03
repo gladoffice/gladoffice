@@ -1,0 +1,86 @@
+{
+  "title": "Fichier RTF : comprendre, ouvrir et convertir | GladOffice",
+  "description": "RTF : format texte avec mise en forme, lu par presque tout traitement de texte. Ouvrez, éditez, enregistrez un .rtf dans le navigateur ou convertissez en DOCX.",
+  "h1": "RTF",
+  "name": "Rich Text Format",
+  "lead": "RTF stocke un document mis en forme comme texte brut avec mots de contrôle. Presque tous les traitements de texte l’ouvrent : il fut le format d’échange courant pendant des décennies.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.rtf`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/rtf` ou `text/rtf`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Texte brut : groupes entre accolades et mots de contrôle commençant par une barre oblique inverse, débutant par `{\\rtf1`"
+    },
+    {
+      "label": "Dernière version",
+      "value": "RTF 1.9.1, 2008"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier RTF ?",
+      "paragraphs": [
+        "Un RTF est du texte lisible dont la mise en forme est écrite en commandes : `\\b` active le gras, `\\par` termine un paragraphe et les accolades regroupent le texte auquel une commande s’applique. Les polices et couleurs sont listées dans des tables en début de fichier.",
+        "Comme c’est du texte brut, RTF est facile à écrire par les programmes. WordPad sous Windows et TextEdit sous macOS l’utilisent, et de nombreux programmes y exportent rapports et lettres. Microsoft ne développe plus ce format."
+      ]
+    },
+    {
+      "h2": "Limites du RTF",
+      "list": [
+        {
+          "text": "Les fonctions Word récentes n’ont pas d’équivalent RTF : elles sont donc simplifiées ou perdues."
+        },
+        {
+          "text": "Les images sont écrites comme texte hexadécimal : un RTF avec images est donc bien plus gros que le même DOCX."
+        },
+        {
+          "text": "RTF ne peut pas contenir de macros."
+        }
+      ]
+    },
+    {
+      "h2": "Comment GladOffice ouvre RTF",
+      "paragraphs": [
+        "L’application Document ouvre RTF via le convertisseur, LibreOffice compilé en WebAssembly et exécuté dans le navigateur. Le fichier devient DOCX pour modification, puis RTF à l’enregistrement. Le convertisseur, environ 35 Mo, est téléchargé la première fois puis gardé pour un usage hors ligne."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Ouvre RTF via le convertisseur, le modifie, l’enregistre en RTF, DOCX, DOC ou ODT et exporte en PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Type de fichier", "Mise en forme", "Images"],
+    "rows": [
+      {
+        "label": "RTF",
+        "cells": [
+          "Texte brut avec mots de contrôle",
+          "Mise en forme courante, tableaux",
+          "Texte hexadécimal, volumineux"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ZIP de XML", "Toute celle de Word", "Fichiers compressés"]
+      },
+      {
+        "label": "TXT",
+        "cells": ["Texte brut", "Aucune", "Aucune"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
+}

@@ -321,7 +321,6 @@ export const vi = {
     'Có những từ đồng nghĩa hoặc cách diễn đạt gần nghĩa nào hay hơn cho "{text}"? Hãy liệt kê 3-5 từ kèm giải thích ngắn gọn về sự khác biệt; không sửa đổi tài liệu.',
   appTranslateSelectionPrompt:
     'Dịch đoạn văn bản đang được chọn sang {lang}, thay thế văn bản gốc bằng bản dịch và giữ nguyên định dạng: "{text}"',
-  appAiBadgeTip: 'Sử dụng AI',
   appTranslate: 'Dịch',
   appTranslateTo: 'Dịch sang {lang}',
   appLangEnglish: 'Tiếng Anh',

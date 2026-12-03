@@ -1,0 +1,99 @@
+{
+  "title": "Fichier GLB : comprendre, visualiser ou convertir | GladOffice",
+  "description": "GLB est la forme binaire en un fichier de glTF, format 3D du web et de la réalité augmentée. Visualisez-le et convertissez-le en STL ou OBJ, sans envoi.",
+  "h1": "GLB",
+  "name": "glTF binaire",
+  "lead": "GLB regroupe tout un modèle 3D, avec maillages, matériaux et textures, dans un fichier binaire. Les pages web, visualiseurs de réalité augmentée et moteurs de jeu le chargent.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.glb`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`model/gltf-binary`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Le Khronos Group"
+    },
+    {
+      "label": "Norme",
+      "value": "glTF 2.0, également publié comme ISO/IEC 12113"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Binaire : une description JSON suivie des données binaires"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier GLB ?",
+      "paragraphs": [
+        "glTF décrit des scènes 3D pour les applications qui les affichent : maillages, matériaux aux couleurs et rugosités physiquement réalistes, textures, arbre de nœuds, habillages et animations. GLB est le conteneur binaire de glTF : description, géométrie et images voyagent donc dans un fichier unique."
+      ]
+    },
+    {
+      "h2": "Ce qu’il contient",
+      "list": [
+        {
+          "text": "Un en-tête de 12 octets commençant par les lettres `glTF`."
+        },
+        {
+          "text": "Un bloc JSON : scène, nœuds, maillages, matériaux et animations."
+        },
+        {
+          "text": "Un bloc binaire : positions des sommets, normales, coordonnées de texture et textures sous forme d’images PNG ou JPEG."
+        },
+        {
+          "text": "Des extensions facultatives, comme la compression de maillage Draco ou meshopt et les textures KTX2."
+        }
+      ]
+    },
+    {
+      "h2": "GLB dans GladOffice",
+      "paragraphs": [
+        "L’[application Modèle 3D](apps/model) ouvre les GLB, avec vue en orbite, mode fil de fer, grille et axes, dimensions et nombres de triangles et de sommets. Elle ouvre aussi les GLB compressés avec Draco ou meshopt ou contenant des textures KTX2 : le décodeur ne se charge que si le fichier en a besoin. Les animations ne sont pas lues.",
+        "Fichier › Enregistrer sous… le réécrit en GLB, ou en OBJ ou STL. OBJ et STL ne gardent que les formes, comme l’expliquent les pages de conversion."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "L’affiche en 3D avec ses dimensions et son nombre de triangles, et l’enregistre en GLB, OBJ ou STL."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Fichiers", "Matériaux et textures", "Animation", "Usage courant"],
+    "rows": [
+      {
+        "label": "GLB",
+        "cells": ["Un fichier binaire", "Oui, intégrés", "Oui", "Web, réalité augmentée, jeux"]
+      },
+      {
+        "label": "glTF",
+        "cells": [
+          "JSON, souvent avec `.bin` et images à côté",
+          "Oui",
+          "Oui",
+          "Web, réalité augmentée, jeux"
+        ]
+      },
+      {
+        "label": "OBJ",
+        "cells": [
+          "Texte, avec un fichier `.mtl` à côté",
+          "Dans le fichier `.mtl`",
+          "Non",
+          "Échanges entre programmes 3D"
+        ]
+      },
+      {
+        "label": "STL",
+        "cells": ["Un fichier, texte ou binaire", "Non", "Non", "Impression 3D"]
+      }
+    ]
+  },
+  "related": ["formats/gltf", "formats/obj", "formats/stl"]
+}

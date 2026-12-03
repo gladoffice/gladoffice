@@ -12,6 +12,7 @@ import { writeEpub } from '../../packages/ebook/src/epub-write'
 import { sampleBook } from '../../packages/ebook/tests/fixtures'
 import {
   dropFile,
+  editor,
   fallbackFileApis,
   feature3d,
   menuEntries as typeEntries,
@@ -744,6 +745,12 @@ async function choose(s: Session, path: string) {
       }),
     })
   const top = byLabel(panels.first(), parent)
+  if (path === 'New' && s.kind === 'docs') {
+    await expect(top).not.toContainText(/Ctrl|⌘/)
+    await expect(panels.first().getByRole('menuitem', { name: /^New from template/ })).toHaveCount(
+      0,
+    )
+  }
   if (!child) return top.click()
   await openSubmenu(s.frame, top)
   await byLabel(panels.nth(1), child).click()
@@ -937,6 +944,12 @@ async function run(s: Session, path: string, outcome: Outcome, choice?: string) 
   else if ('newTab' in outcome) {
     await expect(page.locator('.tab')).toHaveCount(tabs + 1)
     await expect.poll(() => activeTitle(page), { timeout: 60_000 }).toMatch(outcome.newTab)
+    if (s.kind === 'docs' || s.kind === 'code') {
+      await editor(page, s.kind)
+      if (s.kind === 'code')
+        await expect(page.locator('.editor-page[data-editor-kind="code"]')).toHaveCount(2)
+      else await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Untitled')
+    }
   } else if ('reopen' in outcome)
     await expect.poll(() => activeTitle(page), { timeout: 60_000 }).toMatch(outcome.reopen)
   else if ('stays' in outcome) {
@@ -1025,6 +1038,10 @@ for (const [id, target] of Object.entries(targets))
       openSession(await (await browser.newContext({ acceptDownloads: true })).newPage(), target)
     let s = await newSession()
     const failures: string[] = []
+    if (id === 'docs' || id === 'code') {
+      await editor(s.page, id)
+      await expect(s.page.locator('.tab')).toHaveCount(1)
+    }
     const shown = await menuEntries(s)
     if (id === 'slides' || id === 'design' || id === 'website') {
       expect(shown.has('Commands'), `${id} uses the top bar's command search`).toBe(false)

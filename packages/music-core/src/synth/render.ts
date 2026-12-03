@@ -7,7 +7,7 @@
  */
 import { arrange, secondsAt, secondsFor, type Arrangement } from '../arrange'
 import type { MusicDoc, Track } from '../model'
-import { trackVoice } from '../played-track'
+import { playedScore, trackVoice } from '../played-track'
 import type { VoiceData } from './voice-data'
 import { renderVoiceData, voiceDataSeconds } from './voice-render'
 import { applyMaster, compressorFor } from './master'
@@ -250,7 +250,8 @@ export interface StereoBuffer {
 }
 
 /** A score, or part of it, as stereo samples after the master. */
-export function renderScore(doc: MusicDoc, options: RenderOptions = {}): StereoBuffer {
+export function renderScore(score: MusicDoc, options: RenderOptions = {}): StereoBuffer {
+  const doc = playedScore(score) // values out of range play clamped (format-ops.md, File format)
   const sr = options.sampleRate ?? SAMPLE_RATE
   const arrangement = arrange(doc)
   const specs = segmentSpecs(doc, arrangement, sr)

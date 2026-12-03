@@ -330,7 +330,6 @@ export const zh = {
     '“{text}”有哪些更好的同义词或近义表达?请列出3-5个并简要说明差别，不要修改文档。',
   appTranslateSelectionPrompt:
     '将文中当前选中的这段文字翻译成{lang}，用译文替换原文，保持格式不变：“{text}”',
-  appAiBadgeTip: '将调用AI',
   appTranslate: '翻译',
   appTranslateTo: '翻译成{lang}',
   appLangEnglish: '英文',

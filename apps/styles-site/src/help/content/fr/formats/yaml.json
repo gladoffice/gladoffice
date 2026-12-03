@@ -1,0 +1,99 @@
+{
+  "title": "Fichier YAML : le comprendre et le convertir | GladOffice",
+  "description": "YAML est un format de configuration basé sur l’indentation. Ouvrez .yaml et .yml avec coloration et convertissez-les en JSON, TOML, XML ou CSV.",
+  "h1": "YAML",
+  "name": "YAML Ain't Markup Language",
+  "lead": "YAML écrit les données en lignes indentées de `key: value` et listes de `- item`. Il sert aux configurations car il est lisible et autorise les commentaires.",
+  "facts": [
+    {
+      "label": "Extensions",
+      "value": "`.yaml`, `.yml`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/yaml`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Clark Evans, Ingy döt Net et Oren Ben-Kiki, proposé en 2001"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Texte brut structuré par indentation"
+    },
+    {
+      "label": "Norme",
+      "value": "YAML 1.2"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier YAML ?",
+      "paragraphs": [
+        "L’indentation par espaces montre les relations ; les tabulations y sont interdites. Les chaînes n’exigent souvent pas de guillemets, `#` commence un commentaire et `---` sépare plusieurs documents dans un fichier. Tout JSON est aussi du YAML 1.2 valide.",
+        "Les pipelines CI (GitHub Actions, GitLab CI), Docker Compose, Kubernetes, Ansible et de nombreux générateurs de sites statiques lisent YAML. Les métadonnées en tête d’un Markdown sont généralement aussi en YAML."
+      ]
+    },
+    {
+      "h2": "Ce que Code et texte fait avec YAML",
+      "list": [
+        {
+          "text": "Colore clés, valeurs, commentaires et marqueurs de document."
+        },
+        {
+          "text": "Fichier › Enregistrer sous… convertit en JSON, TOML, XML ou CSV. L’analyseur YAML ne se charge qu’à la conversion ; un fichier impossible à analyser n’est pas écrit, et la ligne d’état affiche le message avec la ligne."
+        },
+        {
+          "text": "Un `.yml` garde `.yml` à l’enregistrement en YAML ; les fichiers convertis sont en UTF-8 avec fins de ligne LF."
+        },
+        {
+          "text": "Dans un Markdown, les métadonnées YAML entre lignes `---` sont omises de l’aperçu."
+        }
+      ]
+    },
+    {
+      "h2": "Ce que la conversion garde",
+      "paragraphs": [
+        "Les données sont gardées : clés, listes, chaînes, nombres, vrai, faux et nul. Ni commentaires ni disposition d’origine, car le fichier est lu comme données puis réécrit. CSV exige une liste d’enregistrements, et TOML n’a pas de valeur nulle : elles y sont donc omises."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "L’ouvre et l’enregistre avec coloration."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Commentaires", "Structure", "Usage courant"],
+    "rows": [
+      {
+        "label": "YAML",
+        "cells": ["Oui", "Indentation", "Pipelines CI, Kubernetes, Ansible"]
+      },
+      {
+        "label": "JSON",
+        "cells": ["Non", "Crochets et guillemets", "API web, données d’application"]
+      },
+      {
+        "label": "TOML",
+        "cells": ["Oui", "Sections entre crochets", "Paramètres de projet comme `Cargo.toml`"]
+      },
+      {
+        "label": "INI",
+        "cells": [
+          "Oui",
+          "Sections et lignes clé = valeur",
+          "Anciens paramètres Windows et d’applications"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
+  "faq": [
+    {
+      "q": "Code et texte vérifie-t-il YAML pendant la saisie ?",
+      "a": "Non. Il colore la syntaxe sans la valider ; le fichier n’est analysé qu’à l’enregistrement dans un autre format."
+    }
+  ]
+}

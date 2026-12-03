@@ -1,0 +1,98 @@
+{
+  "title": "Fichier EML : comprendre et ouvrir un e-mail | GladOffice",
+  "description": "Un EML contient un e-mail en texte brut au format Internet standard. Ouvrez-le gratuitement dans le navigateur, consultez les pièces jointes et créez un PDF.",
+  "h1": "EML",
+  "name": "Message électronique Internet",
+  "lead": "Un EML contient un seul e-mail tel qu’il a circulé : en-têtes, corps et pièces jointes au format Internet standard. La plupart des messageries peuvent l’enregistrer et l’ouvrir.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.eml`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`message/rfc822`"
+    },
+    {
+      "label": "Créé par",
+      "value": "IETF"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Texte brut : lignes d’en-tête, ligne vide puis corps, avec parties MIME pour le HTML et les pièces jointes"
+    },
+    {
+      "label": "Norme",
+      "value": "RFC 5322 avec MIME (RFC 2045 à 2049)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier EML ?",
+      "paragraphs": [
+        "Chaque e-mail envoyé sur Internet est du texte dans un format commun. Un EML stocke un message dans ce format : lignes From, To, Subject et Date, puis le corps.",
+        "Thunderbird et Apple Mail peuvent enregistrer un message en EML, et de nombreux services de messagerie permettent de télécharger un message comme fichier `.eml`."
+      ]
+    },
+    {
+      "h2": "Ce qu’il contient",
+      "list": [
+        {
+          "text": "Des en-têtes comme From, To, Cc, Subject, Date et Message-ID. Les mots hors ASCII simple sont écrits sous forme de mots encodés."
+        },
+        {
+          "text": "Un corps en texte brut, HTML ou les deux, souvent encodé en quoted-printable ou base64."
+        },
+        {
+          "text": "Les pièces jointes et images comme parties MIME supplémentaires, encodées en texte base64. Une image affichée dans le corps est liée depuis le HTML par son identifiant de contenu `cid:`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "email",
+      "text": "Affiche les en-têtes, le corps sans images distantes et les pièces jointes, et enregistre le message en PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Créé par", "Contenu", "S’ouvre dans"],
+    "rows": [
+      {
+        "label": "EML",
+        "cells": [
+          "Norme IETF",
+          "Texte brut au format de message Internet",
+          "La plupart des messageries"
+        ]
+      },
+      {
+        "label": "MSG",
+        "cells": [
+          "Microsoft",
+          "Fichier composé binaire de propriétés Outlook",
+          "Outlook et quelques autres"
+        ]
+      },
+      {
+        "label": "MBOX",
+        "cells": [
+          "Tradition de messagerie Unix",
+          "Plusieurs messages dans un fichier texte",
+          "Thunderbird, archives de messagerie"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Puis-je ouvrir un EML dans un éditeur de texte ?",
+      "a": "Oui, c’est du texte brut, mais les corps HTML et pièces jointes apparaissent comme blocs encodés difficiles à lire. L’application E-mail les décode."
+    },
+    {
+      "q": "Comment extraire les pièces jointes d’un EML ?",
+      "a": "Ouvrez le message dans l’application E-mail. Chaque pièce jointe a un bouton **Enregistrer**, et un bouton **Ouvrir** si GladOffice peut ouvrir son format."
+    }
+  ],
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
+}

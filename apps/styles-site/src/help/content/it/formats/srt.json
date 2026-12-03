@@ -1,0 +1,103 @@
+{
+  "title": "File SRT: cos'è e come modificare i sottotitoli | GladOffice",
+  "description": "Un .srt contiene sottotitoli numerati con tempi di inizio e fine. Modifica testo e tempi nel browser e converti SRT in WebVTT per il web.",
+  "h1": "SRT",
+  "name": "Sottotitoli SubRip",
+  "lead": "SRT è il formato di sottotitoli più diffuso. Ogni voce ha numero, inizio, fine e una o più righe di testo.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.srt`"
+    },
+    {
+      "label": "Creato da",
+      "value": "SubRip, programma Windows che leggeva sottotitoli dai video"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Voci in testo semplice"
+    },
+    {
+      "label": "Standard",
+      "value": "Nessuno formale; convenzione molto diffusa"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file SRT",
+      "paragraphs": [
+        "Le voci sono separate da una riga vuota. La prima riga è il numero, la seconda i tempi come `00:01:02,500 --> 00:01:05,000` (ore, minuti, secondi e millisecondi dopo la virgola), poi il testo. Molti lettori leggono anche `<i>`, `<b>` e `<u>` per corsivo, grassetto e sottolineatura.",
+        "Lettori, editor e siti video leggono SRT e i siti di sottotitoli lo offrono. Il video HTML sul web richiede invece WebVTT, quindi gli SRT vengono spesso convertiti per i siti."
+      ]
+    },
+    {
+      "h2": "Cosa fa Codice e testo con SRT",
+      "list": [
+        {
+          "text": "Apre il file come testo semplice, così puoi correggere refusi, cambiare tempi o dividere righe. Trova e sostituisci con espressioni regolari aiuta con molte voci insieme."
+        },
+        {
+          "text": "Legge UTF-8, UTF-16 e vecchie codifiche come GBK, Big5 o Windows-1252, comuni nei vecchi sottotitoli, e salva in UTF-8 per impostazione predefinita."
+        },
+        {
+          "text": "File › Salva con nome… › Sottotitoli WebVTT (.vtt) converte il file. I tempi ricevono un `.` prima dei millisecondi, i numeri vengono eliminati e `<i>`, `<b>` e `<u>` mantenuti; altri tag come `<font>` vengono rimossi."
+        }
+      ]
+    },
+    {
+      "h2": "Sottotitoli nell’editor Video",
+      "paragraphs": [
+        "Nell’editor [Video](apps/movie), Importa sottotitoli… nel menu della traccia Sottotitoli importa un file `.srt` come sottotitoli del video. Puoi anche trascinare il file sul video. Vengono importati tempi, testo e interruzioni di riga, ma non i tag o i codici di posizione. Esporta sottotitoli (.srt), nello stesso menu, salva di nuovo i sottotitoli."
+      ]
+    },
+    {
+      "h2": "Limiti",
+      "list": [
+        {
+          "text": "Non ci sono timeline o anteprima video: modifichi i tempi come testo."
+        },
+        {
+          "text": "Il lettore dell’[app Video](apps/video) non carica i file di sottotitoli accanto al video."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Lo apre e salva come testo e lo converte in WebVTT tramite File › Salva con nome…."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Formato temporale", "Stile", "Usato da"],
+    "rows": [
+      {
+        "label": "SRT",
+        "cells": [
+          "`00:01:02,500`",
+          "Tag di base in molti lettori",
+          "Lettori, editor, siti di sottotitoli"
+        ]
+      },
+      {
+        "label": "WebVTT",
+        "cells": [
+          "`00:01:02.500`",
+          "Impostazioni delle voci, classi, CSS",
+          "Video HTML nei browser, streaming"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Perché i sottotitoli mostrano caratteri strani?",
+      "a": "Il file è probabilmente in una vecchia codifica regionale. Fai clic sulla codifica nella barra di stato, scegli Riapri con codifica e seleziona quella giusta, poi salva: il file viene scritto in UTF-8."
+    },
+    {
+      "q": "Posso spostare tutti i tempi dei sottotitoli insieme?",
+      "a": "No, non c'è un comando per spostare o dilatare i tempi. Puoi cambiarli uno per uno o con Trova e sostituisci."
+    }
+  ],
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+}

@@ -1,0 +1,106 @@
+{
+  "title": "Prohlížeč 3D modelů GLB, glTF, OBJ a STL zdarma | GladOffice",
+  "description": "Prohlížejte GLB, glTF, OBJ a STL v prohlížeči: otáčení, drátěný model, rozměry a počet trojúhelníků. Převádějte mezi GLB, OBJ a STL. Zdarma, bez nahrávání.",
+  "h1": "Prohlížejte a převádějte 3D modely v prohlížeči",
+  "lead": "Otevřete GLB, glTF, OBJ nebo STL, otáčejte jej, zkontrolujte rozměry a trojúhelníky a uložte jako GLB, OBJ nebo STL.",
+  "fan": ["obj", "gltf", "glb", "stl"],
+  "glance": [
+    {
+      "label": "Soubory glTF",
+      "text": "Jen samostatné: `.gltf` s `.bin` či obrázky v dalších souborech se otevře bez nich, nebo vůbec"
+    },
+    {
+      "label": "Komprimované glTF",
+      "text": "Otevřete soubory s kompresí Draco či meshopt nebo s texturami KTX2. Příslušný dekodér se načítá, jen když ho soubor potřebuje."
+    },
+    {
+      "label": "Vyžaduje",
+      "text": "WebGL v prohlížeči"
+    },
+    {
+      "label": "Nový dokument",
+      "text": "Žádný. Aplikace 3D model otevírá soubor; její odkaz vás vyzve k výběru"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "rotate-3d",
+      "title": "Otáčení, posun a přiblížení",
+      "text": "Tažením otáčejte model, myší nebo dotykem jej posouvejte a přibližujte. Na klávesnici šipky posouvají, Shift, Ctrl nebo ⌘ se šipkami otáčejí a + a - mění přiblížení."
+    },
+    {
+      "glyph": "rotate-ccw",
+      "title": "Obnovte pohled",
+      "text": "**Obnovit pohled** znovu zobrazí celý model z výchozího úhlu."
+    },
+    {
+      "glyph": "box",
+      "title": "Drátěný model",
+      "text": "**Drátěný model** ukazuje trojúhelníky sítě, abyste viděli její hustotu."
+    },
+    {
+      "glyph": "grid-3x3",
+      "title": "Mřížka a osy",
+      "text": "Při otevření modelu je podlahová mřížka zapnutá a osy vypnuté. Obojí lze přepnout v řádku Soubor. Pozadí a mřížka sledují světlý či tmavý motiv."
+    },
+    {
+      "glyph": "ruler",
+      "title": "Rozměry, trojúhelníky a vrcholy",
+      "text": "Pod modelem vidíte šířku, výšku a hloubku v jednotkách souboru, počet trojúhelníků a počet vrcholů (odlišných pozic)."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Převádějte mezi GLB, OBJ a STL",
+      "text": "Soubor › Uložit jako… zapíše model jako GLB, OBJ nebo STL. Každý exportér se načte až při použití."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Nic mimo soubor se nestahuje",
+      "text": "Soubory, na které model odkazuje mimo sebe, se nikdy nestahují. Externí obrázky a materiálový soubor `.mtl` pro OBJ jsou pod modelem označeny jako nenačtené."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Otevírání souborů 3D modelů",
+      "list": [
+        {
+          "text": "**GLB** a samostatný **glTF**: sítě, materiály, vložené textury a barvy vrcholů, zobrazené s neutrálním osvětlením."
+        },
+        {
+          "text": "**OBJ**: geometrie, názvy objektů a materiálů a barvy vrcholů, pokud jsou v souboru. Barvy a textury ze souboru `.mtl` se nečtou, takže model má jednoduchý materiál."
+        },
+        {
+          "text": "**STL**, binární nebo textový: trojúhelníky v neutrální šedé, osvětlené z obou stran, nebo v barvách souboru, pokud je binární STL obsahuje."
+        }
+      ]
+    },
+    {
+      "h2": "Ukládání a export",
+      "list": [
+        {
+          "text": "**GLB**: sítě, materiály, textury, barvy vrcholů a strom uzlů. Animace ani komprese Draco nebo meshopt se neukládají. Drátový model, mřížka a osy patří jen do zobrazení a do souboru se nezapisují."
+        },
+        {
+          "text": "**OBJ**: geometrie, souřadnice textur, normály, názvy objektů a barvy vrcholů, s pozicemi přesunutými na místo. Soubor `.mtl` se nezapisuje, takže materiály a textury se ztratí."
+        },
+        {
+          "text": "**STL**: jeden binární STL se všemi sloučenými trojúhelníky modelu a ničím dalším: bez barev, textur či jednotek."
+        },
+        {
+          "text": "Aplikace 3D model nikdy nemění měřítko modelu. Čísla zapisuje tak, jak je přečetla. Soubory STL a OBJ nemají jednotku a STL pro 3D tisk bývá v milimetrech, zatímco glTF počítá v metrech. STL uložený jako GLB proto může v jiném programu vypadat 1000krát větší; upravte měřítko tam."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Přehrává prohlížeč animace?",
+      "a": "Ne. Animovaný model se zobrazí nehybně, v póze uložené v souboru."
+    },
+    {
+      "q": "Mohu model upravovat?",
+      "a": "Ne. Aplikace 3D model prohlíží a převádí. Nabídka Soubor má Otevřít a Uložit jako, ale ne Uložit."
+    }
+  ],
+  "related": ["apps/video", "apps/image", "apps/design"]
+}

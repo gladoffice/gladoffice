@@ -10,4 +10,29 @@
     </magic>
     <glob pattern="*.glad"/>
   </mime-type>
+  <mime-type type="application/vnd.gladoffice.document+zip">
+    <comment>GladOffice text document</comment>
+    <sub-class-of type="application/zip"/>
+    <magic priority="70">
+      <match type="string" offset="0" value="PK\003\004">
+        <match type="string" offset="30" value="mimetypeapplication/vnd.gladoffice.document+zip"/>
+      </match>
+    </magic>
+    <glob pattern="*.gladdoc"/>
+  </mime-type>
+  <mime-type type="application/vnd.gladoffice.spreadsheet+zip">
+    <comment>GladOffice spreadsheet</comment>
+    <sub-class-of type="application/zip"/>
+    <magic priority="70">
+      <match type="string" offset="0" value="PK\003\004">
+        <match type="string" offset="30" value="mimetypeapplication/vnd.gladoffice.spreadsheet+zip"/>
+      </match>
+    </magic>
+    <glob pattern="*.gladsheet"/>
+  </mime-type>
+  <mime-type type="application/vnd.gladoffice.music+json">
+    <comment>GladOffice music score</comment>
+    <sub-class-of type="application/json"/>
+    <glob pattern="*.gladmusic"/>
+  </mime-type>
 </mime-info>

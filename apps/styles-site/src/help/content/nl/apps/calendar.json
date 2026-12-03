@@ -1,0 +1,108 @@
+{
+  "title": "Gratis ICS-kalender- en VCF-contactviewer | GladOffice",
+  "description": "Bekijk .ics-kalenders als lijst of maand en .vcf-contacten met details in je browser. Exporteer afspraken of contacten naar CSV of Excel. Zonder account.",
+  "h1": "Bekijk ICS-kalenders en VCF-contacten en exporteer ze naar een spreadsheet",
+  "lead": "Open een kalenderbestand om afspraken op datum of in een maandoverzicht te zien, of een contactenbestand om elke kaart te bekijken. Sla beide op als CSV of XLSX, één rij per afspraak of contact.",
+  "fan": ["vcf", "csv", "ics", "xlsx", "eml"],
+  "glance": [
+    {
+      "label": "Bewerkt afspraken of contacten",
+      "text": "Nee. De app Agenda en contacten is een viewer."
+    },
+    {
+      "label": "Toont uit kalenders",
+      "text": "Afspraken (`VEVENT`). Taken en dagboekitems worden niet getoond."
+    },
+    {
+      "label": "Leest contacten in",
+      "text": "vCard 2.1, 3.0 en 4.0"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "list",
+      "title": "Afspraken op datum",
+      "text": "De weergave Lijst toont elke afspraak onder de dag, met de tijd of Hele dag en de herhaalregel in woorden."
+    },
+    {
+      "glyph": "calendar-days",
+      "title": "Maandoverzicht",
+      "text": "De weergave Maand toont één maand met de knoppen Vorige maand en Volgende maand. Deze begint bij de huidige maand, of bij de maand van de eerste afspraak als de kalender nu niet loopt."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Terugkerende afspraken",
+      "text": "Dagelijkse, wekelijkse, maandelijkse en jaarlijkse regels worden uitgeschreven, zoals \"Elke 2 weken op maandag\", en in het maandoverzicht op elke betreffende dag getoond. Overgeslagen en verplaatste datums worden gerespecteerd."
+    },
+    {
+      "glyph": "globe",
+      "title": "Tijdzones",
+      "text": "Afspraaktijden worden in hun eigen tijdzone gelezen en in jouw tijdzone getoond, zodat een vergadering in Tokio op de juiste tijd verschijnt in Berlijn."
+    },
+    {
+      "glyph": "mouse-pointer-click",
+      "title": "Afspraakdetails",
+      "text": "Klik op een afspraak om begin- en eindtijd, locatie, organisator, herhaalregel en beschrijving te zien."
+    },
+    {
+      "glyph": "contact",
+      "title": "Contacten met details",
+      "text": "Een contactenbestand opent als namenlijst. Kies een naam om functie, organisatie, telefoons en e-mails met hun typen, adressen, verjaardag, notitie en websites te zien."
+    },
+    {
+      "glyph": "image",
+      "title": "Contactfoto's",
+      "text": "Een foto die in de kaart is opgeslagen wordt getoond. Een foto waarnaar de kaart alleen op een andere site verwijst wordt niet opgehaald."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Exporteren naar CSV",
+      "text": "Bestand › Opslaan als… schrijft een UTF-8-CSV met een koprij in jouw taal en één rij per afspraak of contact, klaar voor elk spreadsheetprogramma."
+    },
+    {
+      "glyph": "table",
+      "title": "Exporteren naar Excel",
+      "text": "Bestand › Opslaan als… › Excel-werkmap (.xlsx) schrijft dezelfde rijen naar één werkblad met vette koppen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opslaan en exporteren",
+      "paragraphs": [
+        "Afspraken krijgen de kolommen Titel, Begin, Einde, Hele dag, Locatie, Beschrijving en Herhaalt. Contacten krijgen Naam, Organisatie, Functie, Telefoonnummers, E-mailadressen, Adressen, Verjaardag en Notitie; meerdere telefoons of e-mails delen één cel, gescheiden door puntkomma's."
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "Regels die elk uur of elke minuut herhalen worden niet uitgebreid of beschreven: zo'n afspraak toont alleen de eerste keer."
+        },
+        {
+          "text": "Deelnemers en herinneringen worden niet getoond. De organisator staat in de details maar wordt niet geëxporteerd."
+        },
+        {
+          "text": "Als een kalender een tijdzone noemt die de browser niet kent, wordt de standaardafwijking uit het bestand gebruikt, zonder zomertijd."
+        },
+        {
+          "text": "Contactfoto's, telefoon- en e-mailtypen en websites worden niet geëxporteerd."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "In welke tijdzone worden tijden geëxporteerd?",
+      "a": "In de tijdzone van je apparaat, geschreven als `YYYY-MM-DD HH:mm`. Afspraken voor hele dagen worden als datums geschreven, met de laatste dag van de afspraak als einddatum."
+    },
+    {
+      "q": "Hoe wordt een terugkerende afspraak geëxporteerd?",
+      "a": "Als één rij. De kolom Herhaalt bevat de regel in woorden, bijvoorbeeld \"Elke week op maandag, 10 keer\". De afzonderlijke datums worden niet één voor één vermeld."
+    },
+    {
+      "q": "Waarom begint een telefoonnummer in de CSV met een apostrof?",
+      "a": "Een waarde die begint met `=`, `@` of een plus- of minteken gevolgd door een letter kan als formule worden uitgevoerd in een spreadsheet. Daarom wordt deze als tekst met een apostrof ervoor geschreven. Gewone telefoonnummers zoals `+1 555 0100` worden ongewijzigd geschreven."
+    }
+  ],
+  "related": ["apps/sheet", "apps/email", "apps/text"]
+}

@@ -200,3 +200,18 @@ describe('the agent surface in the editor', () => {
     expect(drawn.sources.at(-1)!.root).toBe(doc.root)
   })
 })
+
+// second review of names first: the agent finds a model by the editor's language
+describe("the agent's model library", () => {
+  it("searches the names of the editor's language now", async () => {
+    const { ownLibrary } = await import('../src/agent')
+    let lang = 'fr'
+    const library = ownLibrary(() => lang)
+    expect((await library.search('Bol en grès', { limit: 1 }))[0]).toMatchObject({
+      id: 'gladoffice-originals-stoneware-bowl',
+      name: 'Bol en grès',
+    })
+    lang = 'en'
+    expect((await library.search('Stoneware bowl', { limit: 1 }))[0]?.name).toBe('Stoneware bowl')
+  })
+})

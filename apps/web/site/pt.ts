@@ -8,7 +8,8 @@ export default {
   navPrivacy: 'Privacidade',
   navLicenses: 'Licenças',
   navStyles: 'Estilos',
-  navKnowledge: 'Guias',
+  navHelp: 'Ajuda',
+  navDocs: 'Documentação',
   opensInNewTab: 'abre em uma nova aba',
 
   // Not found (404.html)
@@ -64,7 +65,7 @@ export default {
   templatesText: 'Os modelos do GladOffice são feitos por seus colaboradores com a ajuda de IA.',
   websiteTextHeading: 'Textos dos sites e prompts',
   websiteText:
-    'Os textos que aparecem apenas nos sites do GladOffice (as descrições de estilos no site de estilos e os artigos no site de guias) são licenciados sob a {ccBySa}. Os textos distribuídos também com o aplicativo ou a ferramenta de linha de comando, como os guias de IA e a ajuda integrada ao aplicativo, são licenciados junto com o código sob a Apache License 2.0.',
+    'Os textos que aparecem apenas nos sites do GladOffice, ou seja, as descrições de estilos no site Estilos e os artigos no site de Ajuda, são licenciados sob a {ccBySa}. Os textos que também acompanham o aplicativo ou a ferramenta de linha de comando, como os guias de IA e a ajuda do aplicativo, seguem a Licença Apache 2.0, assim como o código.',
   promptsText:
     'Os prompts que você pode copiar no site de estilos e no aplicativo são dedicados ao domínio público sob a {cc0}.',
   promptsCheck:
@@ -109,6 +110,8 @@ export default {
   builtOn3d: 'three.js (modelos e cenas 3D).',
   builtOnPictures:
     'ONNX Runtime, U²-Net (remoção do fundo de imagens) e MI-GAN (remoção de objetos e imperfeições; treinado com o conjunto de dados Places2, que seus autores disponibilizam para pesquisa acadêmica e educação);',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba e pypinyin (conversão de texto em fala offline; os dados de treinamento das vozes em chinês do Kokoro foram licenciados pela LongMaoData).',
   enginesText:

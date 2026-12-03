@@ -1,0 +1,85 @@
+{
+  "title": "Fail glTF: cara membuka model .gltf | GladOffice",
+  "description": "glTF ialah format 3D terbuka untuk web, ditulis sebagai JSON. Ketahui fail .gltf dan .bin, yang boleh dibuka dalam pelayar, serta cara menyimpannya sebagai GLB.",
+  "h1": "glTF",
+  "name": "GL Transmission Format",
+  "lead": "glTF ialah format terbuka untuk model 3D yang dipaparkan oleh aplikasi dan halaman web. Fail `.gltf` ialah bentuk JSON; datanya sering berada dalam fail di sisinya.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.gltf`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`model/gltf+json`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "The Khronos Group"
+    },
+    {
+      "label": "Piawaian",
+      "value": "glTF 2.0, turut diterbitkan sebagai ISO/IEC 12113"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Teks JSON, dengan data binari dan imej di dalam atau di sisinya"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail glTF",
+      "paragraphs": [
+        "Fail `.gltf` ialah perihalan JSON bagi pemandangan: nod, jejaring, bahan, kamera, ikatan rangka dan animasi. Data besar, penimbal bucu dan tekstur, dinamakan oleh URI. Ia boleh berupa fail `.bin` berasingan dan imej berasingan, atau dibenamkan dalam JSON sebagai URI `data:` base64.",
+        "Oleh itu, model yang dieksport sebagai \"glTF Berasingan\" terdiri daripada beberapa fail yang perlu disimpan bersama. Bentuk binari, [GLB](formats/glb), memuatkan semuanya dalam satu fail."
+      ]
+    },
+    {
+      "h2": "Fail glTF yang boleh dibuka dalam GladOffice",
+      "list": [
+        {
+          "text": "`.gltf` dengan data terbenam boleh dibuka, bersama bahan dan teksturnya."
+        },
+        {
+          "text": "`.gltf` yang penimbal datanya berada dalam fail `.bin` tidak boleh dibuka. Aplikasi menamakan fail yang diperlukan: \"Model ini memerlukan fail yang tidak terkandung di dalamnya\"."
+        },
+        {
+          "text": "`.gltf` dengan geometri terbenam tetapi imej luaran dibuka tanpa imej tersebut, dan menyenaraikannya di bawah model sebagai tidak dimuatkan."
+        },
+        {
+          "text": "Aplikasi tidak pernah memuat turun fail yang dinamakan oleh model, walaupun fail di web."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Membuka `.gltf` serba lengkap, memaparkannya dalam 3D dan menyimpannya sebagai GLB, OBJ atau STL."
+    }
+  ],
+  "compare": {
+    "columns": ["Bentuk", "Fail", "Boleh dibuka dalam aplikasi Model 3D"],
+    "rows": [
+      {
+        "label": "glTF, terbenam",
+        "cells": ["Satu `.gltf`, data sebagai base64", "Ya"]
+      },
+      {
+        "label": "glTF, berasingan",
+        "cells": ["`.gltf`, `.bin` dan imej", "Tidak"]
+      },
+      {
+        "label": "GLB",
+        "cells": ["Satu `.glb` binari", "Ya"]
+      }
+    ]
+  },
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
+  "faq": [
+    {
+      "q": "Mengapakah fail .gltf saya tidak dapat dibuka?",
+      "a": "Geometrinya berada dalam fail `.bin` di sisinya, dan aplikasi hanya membuka satu fail pada satu masa. Mesej menamakan fail yang tiada. Eksport model sebagai GLB atau glTF Terbenam dalam program yang membuatnya."
+    }
+  ]
+}

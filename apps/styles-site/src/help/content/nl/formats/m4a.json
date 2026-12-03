@@ -1,0 +1,97 @@
+{
+  "title": "M4A-bestand: wat het is en hoe je het opent of omzet | GladOffice",
+  "description": "M4A is MPEG-4-audio, meestal AAC, gebruikt door Apple-apparaten en veel telefoons. Lees wat erin zit, bewerk gratis in je browser en zet om naar MP3 of WAV.",
+  "h1": "M4A",
+  "name": "MPEG-4 Audio",
+  "lead": "Een M4A-bestand is een MP4-bestand met alleen geluid, meestal gecomprimeerd met AAC. Apple Music, iTunes en veel telefoonrecorders slaan het op.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.m4a`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`audio/mp4`, ook `audio/x-m4a`"
+    },
+    {
+      "label": "Container",
+      "value": "MP4, het ISO-basismediabestandsformaat"
+    },
+    {
+      "label": "Geluid erin",
+      "value": "Meestal AAC (met verlies), soms Apple Lossless (ALAC)"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "MPEG (de container en AAC); de naam `.m4a` komt van Apple"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een M4A-bestand is",
+      "paragraphs": [
+        "M4A gebruikt dezelfde container als MP4-video, met alleen een audiospoor. De extensie `.m4a` vertelt spelers en computers dat er geen beeld te tonen is.",
+        "De meeste M4A-bestanden bevatten AAC, dat beter klinkt dan MP3 op dezelfde bitsnelheid. Sommige bevatten Apple Lossless, dat elke sample behoudt, dus alleen de extensie vertelt niet of een bestand verlies heeft."
+      ]
+    },
+    {
+      "h2": "Wat erin zit",
+      "list": [
+        {
+          "text": "Een `ftyp`-box met het bestandstype, een `moov`-box met de spoorbeschrijving en een `mdat`-box met het gecomprimeerde geluid."
+        },
+        {
+          "text": "Vaak tags in de `moov`-box: titel, artiest, album en een hoesafbeelding."
+        },
+        {
+          "text": "Een bewerkingslijst die de speler aangeeft het stille begin dat de AAC-encoder toevoegt over te slaan."
+        }
+      ]
+    },
+    {
+      "h2": "Wat GladOffice als M4A schrijft",
+      "paragraphs": [
+        "De Audio-app schrijft AAC-LC op 192 kbit/s, mono of stereo, op 44.1 of 48 kHz; andere frequenties worden geresampled naar 48 kHz. De eigen MP4-schrijver zet de spoorbeschrijving vóór het geluid, zodat het afspelen kan beginnen voordat het hele bestand is geladen, en voegt een bewerkingslijst toe die de opstartsamples van de encoder overslaat.",
+        "De WebCodecs-encoder van je browser verzorgt de AAC-codering. Firefox heeft geen AAC-encoder en biedt daarom geen M4A. Waar M4A niet kan worden geschreven, zet Opslaan een geopende M4A om naar WAV met dezelfde naam en blijft het oorspronkelijke bestand ongewijzigd."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Opent M4A voor zover je browser het decodeert en slaat het op als M4A waar je browser AAC codeert of als MP3, WAV, FLAC of Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Container", "Geluid", "Opmerkingen"],
+    "rows": [
+      {
+        "label": "M4A",
+        "cells": ["MP4", "AAC of Apple Lossless", "Tags en hoesafbeelding in het bestand"]
+      },
+      {
+        "label": "AAC",
+        "cells": ["Geen (ADTS-frames)", "AAC", "Een ruwe stroom; weinig ruimte voor tags"]
+      },
+      {
+        "label": "MP4",
+        "cells": ["MP4", "Video met geluid", "Dezelfde container met een beeldspoor"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Geen (MP3-frames)", "MP3", "Speelt op meer oudere apparaten af"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Wat gebeurt er met een Apple Lossless-M4A als ik die opsla?",
+      "a": "Waar je browser die opent en AAC codeert, schrijft Opslaan die terug als AAC, met verlies; waar de browser geen AAC kan coderen, maakt Opslaan een WAV met dezelfde naam. Kies Bestand › Opslaan als… en FLAC of WAV om het verliesvrij te houden."
+    },
+    {
+      "q": "Blijven de hoesafbeelding en tags behouden?",
+      "a": "Niet na een bewerking. De M4A die de Audio-app schrijft heeft geen titel, artiest of hoesafbeelding. Bij opslaan zonder wijzigingen behoudt het bestand die."
+    }
+  ],
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
+}

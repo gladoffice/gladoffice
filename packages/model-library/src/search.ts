@@ -4,8 +4,10 @@
  * query must match the start of a word of the name, a tag, the category or the pack name
  * (a word in a script without spaces matches anywhere); a localised entry's English name
  * and tags match as well as its own. Ranked name first, then tags, then
- * category and pack; ties keep the catalogue order. Filters by category and source.
+ * category and pack; ties keep the catalogue order. Filters by category and source. The models
+ * the query names come first (libraries.md, 10, Search order).
  */
+import { namesFirst, namesIndex, namesQuery, type NamesIndex } from '@gladoffice/i18n/search-rank'
 import type { ModelCatalogue, ModelCategory, ModelEntry, ModelSource } from './catalogue'
 
 export interface ModelQuery {
@@ -14,6 +16,8 @@ export interface ModelQuery {
   source?: ModelSource | null
   /** the query's lexicon positions (`rankEntries`) */
   positions?: QueryPositions
+  /** the interface language, for the query's function words (names first) */
+  lang?: string
 }
 
 /** Lower case, Latin accents dropped, anything but letters and digits a single space. */
@@ -99,10 +103,22 @@ export function search(catalogue: ModelCatalogue, options: ModelQuery = {}): Mod
   const kept = catalogue.models.filter(
     (entry) => (!category || entry.category === category) && (!source || entry.source === source),
   )
-  return rankEntries(
-    kept,
-    options.query ?? '',
-    (entry) => fieldsOf(entry, packNames),
-    options.positions,
-  )
+  const query = options.query ?? ''
+  const ranked = rankEntries(kept, query, (entry) => fieldsOf(entry, packNames), options.positions)
+  const lang = options.lang ?? 'en'
+  if (ranked.length < 2 || !namesQuery(query, lang)) return ranked
+  return namesFirst(ranked, query, namesOf(catalogue.models), lang)
+}
+
+/** each model list's names index (its names in the interface language and English) */
+const namesIndexes = new WeakMap<readonly ModelEntry[], NamesIndex<ModelEntry>>()
+
+function namesOf(models: readonly ModelEntry[]): NamesIndex<ModelEntry> {
+  let index = namesIndexes.get(models)
+  if (!index)
+    namesIndexes.set(
+      models,
+      (index = namesIndex(models.map((entry) => [entry, [entry.name, entry.en?.name ?? '']]))),
+    )
+  return index
 }

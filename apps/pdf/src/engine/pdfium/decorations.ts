@@ -2,6 +2,7 @@
 /** Header & footer, page numbers, watermarks and backgrounds. */
 import type { PdfDocument } from './document';
 import { createDecorationIdentity, markDecorationObject } from './decoration-groups';
+import { DisplayTransform } from '../text/model/DisplayTransform';
 import {
   createImageObject,
   createRectObject,
@@ -10,6 +11,8 @@ import {
   generateContent,
   insertObject,
   isLatin1,
+  objectsBounds,
+  objectsFitPage,
   type ImageSource,
   type RGBA,
   type TextStyle,
@@ -38,6 +41,16 @@ async function prepareFonts(texts: string[]): Promise<void> {
   if (texts.some((t) => t && !isLatin1(t))) await ensureFallbackFontBytes(texts.join(' '));
 }
 
+/** Place objects laid out in visible-page points into PDF user space. */
+function toPageSpace(doc: PdfDocument, display: DisplayTransform, objects: number[]): void {
+  if (display.isIdentity) return;
+  const origin = display.invert(0, 0);
+  const x = display.invertVector(1, 0);
+  const y = display.invertVector(0, 1);
+  for (const obj of objects)
+    doc.m.FPDFPageObj_Transform(obj, x.x, x.y, y.x, y.y, origin.x, origin.y);
+}
+
 export interface HeaderFooterSpec {
   header: { left?: string; center?: string; right?: string };
   footer: { left?: string; center?: string; right?: string };
@@ -51,7 +64,11 @@ export interface HeaderFooterSpec {
   date?: Date;
 }
 
-export async function addHeaderFooter(doc: PdfDocument, spec: HeaderFooterSpec): Promise<void> {
+export async function addHeaderFooter(
+  doc: PdfDocument,
+  spec: HeaderFooterSpec,
+  checkNumberBounds = false,
+): Promise<void> {
   const group = createDecorationIdentity('header-footer');
   const all = [...Object.values(spec.header), ...Object.values(spec.footer)].filter(
     (s): s is string => !!s,
@@ -60,6 +77,7 @@ export async function addHeaderFooter(doc: PdfDocument, spec: HeaderFooterSpec):
   const total = doc.pageCount;
   spec.pages.forEach((pageIndex, k) => {
     const info = doc.pageInfo(pageIndex);
+    const display = DisplayTransform.fromPage(doc.m, doc.page(pageIndex), info.width, info.height);
     const mac: Macros = {
       page: (spec.startNumber ?? 1) + k,
       total,
@@ -87,6 +105,14 @@ export async function addHeaderFooter(doc: PdfDocument, spec: HeaderFooterSpec):
         y,
         anchor,
       });
+      if (checkNumberBounds && !objectsFitPage(doc, objects, info)) {
+        for (const obj of objects) doc.m.FPDFPageObj_Destroy(obj);
+        doc.releasePage(pageIndex);
+        throw new Error(
+          `The number does not fit on page ${pageIndex + 1}. Adjust the margin or font size.`,
+        );
+      }
+      toPageSpace(doc, display, objects);
       for (const obj of objects) {
         markDecorationObject(doc, obj, group);
         insertObject(doc, pageIndex, obj);
@@ -94,6 +120,7 @@ export async function addHeaderFooter(doc: PdfDocument, spec: HeaderFooterSpec):
       }
     }
     if (inserted) generateContent(doc, pageIndex);
+    doc.releasePage(pageIndex);
   });
   doc.invalidatePageInfo();
 }
@@ -114,14 +141,18 @@ export interface PageNumberSpec {
 export function addPageNumbers(doc: PdfDocument, spec: PageNumberSpec): Promise<void> {
   const [v, h] = spec.position.split('-') as ['top' | 'bottom', 'left' | 'center' | 'right'];
   const slot = { [h]: spec.format };
-  return addHeaderFooter(doc, {
-    header: v === 'top' ? slot : {},
-    footer: v === 'bottom' ? slot : {},
-    margin: spec.margin,
-    style: spec.style,
-    pages: spec.pages,
-    startNumber: spec.start,
-  });
+  return addHeaderFooter(
+    doc,
+    {
+      header: v === 'top' ? slot : {},
+      footer: v === 'bottom' ? slot : {},
+      margin: spec.margin,
+      style: spec.style,
+      pages: spec.pages,
+      startNumber: spec.start,
+    },
+    true,
+  );
 }
 
 export interface WatermarkSpec {
@@ -143,9 +174,14 @@ export interface WatermarkSpec {
 
 export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promise<void> {
   const group = createDecorationIdentity('watermark');
-  if (spec.kind === 'text') await prepareFonts([spec.text ?? '']);
+  if (spec.kind === 'text') {
+    const text = spec.text ?? '';
+    if (/\p{Cc}/u.test(text)) throw new Error('Remove control characters from the watermark text.');
+    await prepareFonts([text]);
+  }
   for (const pageIndex of spec.pages) {
     const info = doc.pageInfo(pageIndex);
+    const display = DisplayTransform.fromPage(doc.m, doc.page(pageIndex), info.width, info.height);
     const objs: number[] = [];
     const place = (x: number, y: number) => {
       if (spec.kind === 'text') {
@@ -162,6 +198,27 @@ export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promi
             opacity: spec.opacity,
           },
         );
+        if (objects.length) {
+          const box = objectsBounds(doc, objects);
+          const scale = Math.min(
+            1,
+            x / Math.max(x - box.left, 1),
+            (info.width - x) / Math.max(box.right - x, 1),
+            y / Math.max(y - box.bottom, 1),
+            (info.height - y) / Math.max(box.top - y, 1),
+          );
+          if (scale < 1)
+            for (const obj of objects)
+              doc.m.FPDFPageObj_Transform(
+                obj,
+                scale,
+                0,
+                0,
+                scale,
+                x * (1 - scale),
+                y * (1 - scale),
+              );
+        }
         objs.push(...objects);
       } else if (spec.image) {
         const w = info.width * (spec.scale ?? 0.5);
@@ -196,11 +253,13 @@ export async function addWatermark(doc: PdfDocument, spec: WatermarkSpec): Promi
             : info.height / 2;
       place(info.width / 2, y);
     }
+    toPageSpace(doc, display, objs);
     objs.forEach((obj, k) => {
       markDecorationObject(doc, obj, group);
       insertObject(doc, pageIndex, obj, spec.behind ? k : undefined);
     });
     if (objs.length) generateContent(doc, pageIndex);
+    doc.releasePage(pageIndex);
   }
   doc.invalidatePageInfo();
 }

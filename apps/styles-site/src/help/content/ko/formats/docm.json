@@ -1,0 +1,89 @@
+{
+  "title": "DOCM 파일: 매크로가 있는 Word 문서 안전하게 열기 | GladOffice",
+  "description": "DOCM은 VBA 매크로를 담을 수 있는 Word 문서입니다. 브라우저에서 매크로를 실행하지 않고 열고 편집하며 저장할 때 유지하거나 제거하세요.",
+  "h1": "DOCM",
+  "name": "Word 매크로 사용 문서",
+  "lead": "DOCM은 Word 안에서 실행되는 작은 프로그램인 VBA 매크로가 포함될 수 있는 Word 문서입니다. 매크로 외에는 DOCX와 같은 형식입니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.docm`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`application/vnd.ms-word.document.macroEnabled.12`"
+    },
+    {
+      "label": "개발자",
+      "value": "Microsoft"
+    },
+    {
+      "label": "파일 종류",
+      "value": "XML 부분을 담은 ZIP으로, 매크로는 `word/vbaProject.bin`에 저장"
+    },
+    {
+      "label": "같은 계열",
+      "value": "[DOCX](formats/docx)와 [DOTX](formats/dotx)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "DOCM 파일이란",
+      "paragraphs": [
+        "Office 2007부터 Word는 매크로가 있는 문서와 없는 문서를 구분합니다. 매크로와 함께 저장한 파일에는 `.docm` 확장자와 다른 기본 콘텐츠 유형이 지정되므로 열기 전에 Word에서 코드를 실행할 수 있는 파일임을 알 수 있습니다.",
+        "매크로는 VBA로 작성합니다. 필드 채우기 같은 작업을 자동화하지만 악성코드 유포에도 사용될 수 있어 Word는 인터넷에서 다운로드한 파일의 매크로를 차단합니다."
+      ]
+    },
+    {
+      "h2": "GladOffice의 매크로 처리 방식",
+      "list": [
+        {
+          "text": "매크로는 실행하지 않습니다. 문서 앱은 문서의 텍스트와 레이아웃만 엽니다."
+        },
+        {
+          "text": "매크로는 데이터로 보관됩니다. DOCM 또는 DOTM으로 저장하면 변경 없이 다시 기록됩니다."
+        },
+        {
+          "text": "DOCX 또는 DOTX로 저장하면 매크로 프로젝트와 해당 링크가 제거됩니다. 다른 이름으로 저장 대화상자는 저장 전에 “이 형식에는 매크로가 저장되지 않습니다.”라고 안내합니다."
+        },
+        {
+          "text": "VBA 코드 자체는 보거나 편집할 수 없습니다."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "매크로를 실행하지 않고 DOCM을 열고 편집한 뒤 매크로와 함께 다시 저장하거나 매크로 없는 DOCX 사본으로 저장합니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "매크로", "템플릿"],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": ["없음", "아니요"]
+      },
+      {
+        "label": "DOCM",
+        "cells": ["있음", "아니요"]
+      },
+      {
+        "label": "DOTX",
+        "cells": ["없음", "예"]
+      },
+      {
+        "label": "DOTM",
+        "cells": ["있음", "예"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
+  "faq": [
+    {
+      "q": "GladOffice에서 DOCM 파일을 열어도 안전한가요?",
+      "a": "GladOffice는 매크로를 실행하지 않으므로 파일을 열어도 내부 코드가 실행되지 않습니다. 다만 매크로는 파일에 남아 있으므로 나중에 Word에서 열 때 주의하세요."
+    }
+  ]
+}

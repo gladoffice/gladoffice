@@ -1,0 +1,105 @@
+{
+  "title": "Jupyter-Notebooks: IPYNB im Browser ansehen | GladOffice",
+  "description": "Jupyter-Notebooks mit Ausgaben, Diagrammen und Tabellen ohne Python oder Server lesen. Als HTML, PDF oder Python-Skript speichern. Gratis, offline, ohne Upload.",
+  "h1": "Jupyter-Notebooks ohne Jupyter-Installation lesen",
+  "lead": "Öffnen Sie eine `.ipynb`-Datei und sehen Sie Markdown, hervorgehobenen Code und gespeicherte Ausgaben samt Diagrammen und Tabellen. Speichern Sie sie als Webseite, PDF oder Python-Skript.",
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
+  "glance": [
+    {
+      "label": "Führt Code aus",
+      "text": "Nein. Der Betrachter zeigt die in der Datei gespeicherten Ausgaben."
+    },
+    {
+      "label": "Notebook-Versionen",
+      "text": "nbformat 4 und nbformat-3-Dateien, die beim Lesen aktualisiert werden."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "list-ordered",
+      "title": "Zellen in Reihenfolge mit ihren Zählern",
+      "text": "Jede Zelle erscheint in der Reihenfolge des Notebooks. Codezellen behalten ihre Beschriftungen `In [n]:` und `Out[n]:`, damit Sie ihre Ausführungsreihenfolge erkennen können."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Gerenderte Markdown-Zellen",
+      "text": "Markdown-Zellen erscheinen als formatierter Text mit Überschriften, Listen, Tabellen und Links. An eine Zelle angehängte Bilder erscheinen an ihrer Position."
+    },
+    {
+      "glyph": "code",
+      "title": "Hervorgehobener Code",
+      "text": "Python-, JavaScript- und TypeScript-Code wird mit denselben Parsern eingefärbt wie in Code & Text. Code anderer Sprachen erscheint als Klartext."
+    },
+    {
+      "glyph": "images",
+      "title": "Diagramme und Bilder",
+      "text": "PNG-, JPEG-, GIF- und SVG-Ausgaben, etwa Diagramme, erscheinen als Bilder. Eine SVG-Ausgabe wird als Bild angezeigt, sodass darin enthaltene Skripte niemals laufen."
+    },
+    {
+      "glyph": "table",
+      "title": "HTML-Ausgaben und Tabellen",
+      "text": "HTML-Ausgaben wie Datentabellen werden bereinigt und in einem abgeschotteten Frame angezeigt, der keine Skripte ausführt und nichts von anderen Websites lädt."
+    },
+    {
+      "glyph": "bug",
+      "title": "Fehler in Farbe",
+      "text": "Tracebacks und farbige Protokollausgaben behalten ihre Terminalfarben und Fettschrift. Fehlerausgaben werden gekennzeichnet."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Nichts wird ausgeführt",
+      "text": "JavaScript- und Widget-Ausgaben werden niemals ausgeführt. Wurde zusätzlich eine Klartextfassung gespeichert, erscheint stattdessen dieser Text."
+    },
+    {
+      "glyph": "globe",
+      "title": "Als einzelne Webseite speichern",
+      "text": "Datei › Speichern unter… › Webseite schreibt eine HTML-Datei mit eingebetteten Bildern. Sie lädt nichts von außen und führt keine Skripte aus."
+    },
+    {
+      "glyph": "file-down",
+      "title": "Als PDF speichern",
+      "text": "Die Zellen werden als Text auf A4-Seiten geschrieben, mit PNG- und JPEG-Ausgabebildern."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Als Python-Skript speichern",
+      "text": "Die Codezellen werden zu einer `.py`-Datei mit `# %%`-Zellmarkierungen verbunden. Markdown-Zellen werden zu Kommentaren."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Notebook-Dateien öffnen",
+      "paragraphs": [
+        "Ziehen Sie die `.ipynb`-Datei auf das GladOffice-Fenster oder wählen Sie Datei › Öffnen…. Die Datei öffnet sich direkt in der App Notebook. Sie können auf der Startseite auch **Weitere Viewer** und dann **Notebook** wählen."
+      ]
+    },
+    {
+      "h2": "Grenzen",
+      "list": [
+        {
+          "text": "Es gibt keinen Kernel. Zum Ausführen eines Notebooks brauchen Sie Jupyter, VS Code oder ein anderes Notebook-Programm."
+        },
+        {
+          "text": "Die App bearbeitet das Notebook nicht. Das Dateimenü hat Öffnen und Speichern unter…, aber kein Speichern."
+        },
+        {
+          "text": "LaTeX-Formeln erscheinen als Quelltext, sowohl in Markdown-Zellen als auch in `text/latex`-Ausgaben."
+        },
+        {
+          "text": "Bilder, die eine Markdown-Zelle aus dem Web verlinkt, werden nicht geladen. Links öffnen sich nach einem Klick in einem neuen Tab."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Warum fehlen manche Ausgaben?",
+      "a": "Wurde das Notebook ohne Ausgaben gespeichert, gibt es keine anzuzeigen."
+    },
+    {
+      "q": "Öffnet die App mit R oder Julia erstellte Notebooks?",
+      "a": "Ja. Jedes Notebook im Standardformat öffnet sich mit Markdown und Ausgaben."
+    }
+  ],
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
+}

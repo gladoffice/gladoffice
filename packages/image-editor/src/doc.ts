@@ -9,6 +9,11 @@ import { blank, clone, flatten, flattenBox, isAdvanced, over, type Layer, type P
 import type { Quad } from './transform'
 import type { ShapeSource } from './shape/model'
 
+/** a place in a picture's history (`PictureDoc.savePoint`) */
+export interface SavePoint {
+  readonly at: Step | undefined
+}
+
 export const MAX_SIDE = 4096
 
 let nextId = 1
@@ -87,9 +92,12 @@ export class PictureDoc {
   readonly history = new History()
   /** bumps on every change; the view redraws when it moves */
   version = 0
-  /** history steps since the last save */
-  private savedAt = 0
-  private stepCount = 0
+  /**
+   * the saved picture's place in the history: the step on top of the done ones (undefined:
+   * the opening state). Undoing back to it is unchanged again; a step taken after undoing
+   * past it is a change, whatever the number of steps (never a count)
+   */
+  private savedAt: Step | undefined = undefined
   onChange: () => void = () => {}
   /**
    * Applies what the editor has pending (a free transform, a crop) before another step
@@ -131,10 +139,15 @@ export class PictureDoc {
     return isAdvanced(this.layers)
   }
   get dirty(): boolean {
-    return this.stepCount !== this.savedAt
+    return this.history.top !== this.savedAt
   }
-  markSaved(): void {
-    this.savedAt = this.stepCount
+  /** the picture's place in the history now, for `markSaved` once its bytes are written */
+  savePoint(): SavePoint {
+    return { at: this.history.top }
+  }
+  /** saved at `point` (the place its picture was read at; now by default): a step after it stays a change */
+  markSaved(point = this.savePoint()): void {
+    this.savedAt = point.at
     this.changed()
   }
 
@@ -171,7 +184,6 @@ export class PictureDoc {
     }
     const recorded = this.withSelection(step, this.recordedSelection, this.selection)
     this.history.push(recorded)
-    this.stepCount++
     this.changed()
     return recorded
   }
@@ -218,14 +230,12 @@ export class PictureDoc {
   }
   undo(): void {
     if (this.history.undo()) {
-      this.stepCount--
       this.active = Math.min(this.active, this.layers.length - 1)
       this.changed()
     }
   }
   redo(): void {
     if (this.history.redo()) {
-      this.stepCount++
       this.active = Math.min(this.active, this.layers.length - 1)
       this.changed()
     }

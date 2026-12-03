@@ -4,6 +4,8 @@ import { fireEvent, within } from '@testing-library/dom'
 import { flushSync, mount, unmount } from 'svelte'
 import { createAgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import { fakeSession } from '../agent-dock-fixtures'
+import { loadDocsAgentPresets } from '@gladoffice/docs-core/ai/agent-presets'
+import { loadSheetsAgentPresets } from '@gladoffice/ai-web/agent-panel-sheets-presets'
 import { FakeTab, ai, lang, theme, workspace } from './fake-shell.svelte'
 
 const notify = vi.hoisted(() => vi.fn())
@@ -23,6 +25,9 @@ vi.mock('../../src/components/AgentStylePicker.svelte', async () => ({
   default: (await import('./FakeStylePicker.svelte')).default,
 }))
 vi.mock('../../src/style-service', () => ({ stylePickerService: async () => ({}) }))
+vi.mock('../../src/components/AiSettings.svelte', async () => ({
+  default: (await import('./FakeAiSettings.svelte')).default,
+}))
 
 const { default: AgentDock } = await import('../../src/components/AgentDock.svelte')
 const { agentDock } = await import('../../src/lib/agent-dock.svelte')
@@ -58,11 +63,12 @@ function addTab(id: string, kind = 'docs') {
 function render() {
   const target = document.createElement('div')
   document.body.append(target)
-  component = mount(AgentDock, { target, props: { onAiSettings: vi.fn() } })
+  component = mount(AgentDock, { target })
   flushSync()
   return target
 }
 const dock = () => document.getElementById('agent-dock')!
+const settings = () => dock().querySelector<HTMLElement>('[data-fake-ai-settings]')
 const composer = () => dock().querySelector('textarea')!
 
 describe('AgentDock', () => {
@@ -201,7 +207,7 @@ describe('AgentDock', () => {
     }
   })
 
-  it('without a provider the dock closes unless the tab has a conversation', () => {
+  it('after Forget the dock keeps the conversation under the AI settings, then shows only the settings', () => {
     const a = addTab('a')
     workspace.active = 'a'
     agentDock.open = true
@@ -213,13 +219,17 @@ describe('AgentDock', () => {
     flushSync()
     ai.available = false
     flushSync()
-    // Transcript and runs stay reachable after Forget.
+    // Transcript and runs stay reachable after Forget, the settings open above them.
     expect(dock().hidden).toBe(false)
     expect(within(dock()).getByText('Earlier request')).toBeTruthy()
+    expect(settings()!.dataset.expanded).toBe('true')
     a.fake.emit({ messages: [], displayMessages: [] })
     flushSync()
-    expect(dock().hidden).toBe(true)
-    expect(agentDock.open).toBe(false)
+    // no conversation left: the dock stays open and is its AI settings
+    expect(dock().hidden).toBe(false)
+    expect(agentDock.open).toBe(true)
+    expect(dock().querySelector('aside')).toBeNull()
+    expect(settings()!.dataset.expanded).toBe('true')
   })
 
   it('a tab whose editor has no agent session shows a note, and closing a tab removes its panel', () => {
@@ -319,16 +329,94 @@ describe('AgentDock', () => {
   })
 })
 
-it('the dock footer AI settings button opens the AI settings', () => {
+it.each([
+  ['docs', ['docs.summarize', 'docs.polish', 'docs.tidy']],
+  ['sheets', ['sheets.check', 'sheets.analyze']],
+])(
+  'the %s dock chips are the whole-document actions and send the prompts the ribbon sent',
+  async (kind, ids) => {
+    const { fake } = addTab('a', kind)
+    workspace.active = 'a'
+    agentDock.open = true
+    render()
+    const registry = await (kind === 'docs' ? loadDocsAgentPresets : loadSheetsAgentPresets)('en')
+    const expected = ids.map((id) => registry.find((preset) => preset.id === id)!)
+    const chips = () => [
+      ...(within(dock()).queryByRole('group', { name: 'Suggested prompts' })?.children ?? []),
+    ]
+    await vi.waitFor(() =>
+      expect(chips().map((chip) => chip.textContent)).toEqual(
+        expected.map((preset) => preset.label),
+      ),
+    )
+    for (const [index, preset] of expected.entries()) {
+      fireEvent.click(chips()[index]!)
+      flushSync()
+      // the chip puts the exact trusted prompt in the composer; Send sends it
+      expect(composer().value).toBe(preset.prompt)
+      fireEvent.keyDown(composer(), { key: 'Enter' })
+      await vi.waitFor(() =>
+        expect(fake.session.send).toHaveBeenLastCalledWith(
+          expect.objectContaining({ text: preset.prompt }),
+        ),
+      )
+      fake.emit({ status: 'idle' })
+      flushSync()
+    }
+  },
+)
+
+it('without a provider the dock is the AI settings, expanded, on a tab and on Home', () => {
+  ai.available = false
+  const a = addTab('a')
+  workspace.active = 'a'
+  render()
+  // closed, nothing is mounted
+  expect(dock().hidden).toBe(true)
+  expect(settings()).toBeNull()
+  outside.focus()
+  agentDock.open = true
+  agentDock.focusRequest += 1
+  flushSync()
+  expect(dock().hidden).toBe(false)
+  expect(settings()!.dataset.expanded).toBe('true')
+  // the explicit open asks the settings for the focus
+  expect(Number(settings()!.dataset.focusRequest)).toBeGreaterThan(0)
+  // no assistant, no composer, no New chat: its heading and close button
+  expect(dock().querySelector('aside, textarea')).toBeNull()
+  expect(within(dock()).queryByRole('button', { name: 'shell:agentNewChat' })).toBeNull()
+  expect(within(dock()).getByRole('heading', { name: 'shell:agentDock' })).toBeTruthy()
+  // Home has no editor to assist: the settings there too
+  workspace.active = 'home'
+  flushSync()
+  expect(dock().hidden).toBe(false)
+  expect(settings()!.dataset.expanded).toBe('true')
+  // Escape closes the settings-only dock
+  fireEvent.keyDown(settings()!, { key: 'Escape' })
+  flushSync()
+  expect(agentDock.open).toBe(false)
+  expect(dock().hidden).toBe(true)
+  expect(a.fake.session.send).not.toHaveBeenCalled()
+})
+
+it('with a provider the dock is the assistant under its collapsed AI settings; on Home the settings expand', () => {
   addTab('a')
   workspace.active = 'a'
   agentDock.open = true
-  const onAiSettings = vi.fn()
-  const target = document.body.appendChild(document.createElement('div'))
-  component = mount(AgentDock, { target, props: { onAiSettings } })
+  render()
+  const top = dock().firstElementChild!
+  // at the top, collapsed to their summary line
+  expect(top.matches('[data-fake-ai-settings]')).toBe(true)
+  expect(settings()!.dataset.expanded).toBe('false')
+  expect(dock().querySelector('aside')).not.toBeNull()
+  expect(composer()).not.toBeNull()
+  // the assistant has its own heading and close button
+  expect(within(dock()).queryByRole('heading', { name: 'shell:agentDock' })).toBeNull()
+  workspace.active = 'home'
   flushSync()
-  fireEvent.click(within(dock()).getByRole('button', { name: 'shell:aiSettings' }))
-  expect(onAiSettings).toHaveBeenCalledTimes(1)
+  expect(dock().hidden).toBe(false)
+  expect(settings()!.dataset.expanded).toBe('true')
+  expect(dock().querySelector('aside')).toBeNull()
 })
 
 it('the panel close button and the note close button close the dock', () => {
@@ -357,22 +445,22 @@ it('the dock Style button opens the style picker for the tab, and a pick becomes
   agentDock.open = true
   render()
   fireEvent.click(within(dock()).getByRole('button', { name: 'Style' }))
-  await vi.waitFor(() =>
-    expect(document.querySelector('[data-fake-picker="design"]')).not.toBeNull(),
-  )
-  fireEvent.click(within(document.body).getByRole('button', { name: 'Pick Risograph' }))
+  await vi.dynamicImportSettled()
+  flushSync()
+  const picker = document.querySelector<HTMLElement>('[data-fake-picker="design"]')!
+  expect(picker).not.toBeNull()
+  fireEvent.click(within(picker).getByRole('button', { name: 'Pick Risograph' }))
   flushSync()
   expect(document.querySelector('[data-fake-picker]')).toBeNull()
   expect(within(dock()).getByRole('button', { name: 'Style: Risograph' })).toBeTruthy()
   expect(within(dock()).getByRole('button', { name: 'Clear the style Risograph' })).toBeTruthy()
   fireEvent.input(composer(), { target: { value: 'Design a poster' } })
+  flushSync()
   fireEvent.keyDown(composer(), { key: 'Enter' })
-  await vi.waitFor(() =>
-    expect(fake.session.send).toHaveBeenCalledWith(
-      expect.objectContaining({
-        text: 'Design a poster',
-        style: { id: 'risograph', name: 'Risograph' },
-      }),
-    ),
+  expect(fake.session.send).toHaveBeenCalledWith(
+    expect.objectContaining({
+      text: 'Design a poster',
+      style: { id: 'risograph', name: 'Risograph' },
+    }),
   )
 })

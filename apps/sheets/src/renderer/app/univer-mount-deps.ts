@@ -60,5 +60,4 @@ export interface UniverMountDeps extends Pick<
     dragged: boolean
     selectionChanged: boolean
   } | null>
-  readonly recomputeSheetContent: () => void
 }

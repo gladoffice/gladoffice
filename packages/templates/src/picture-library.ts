@@ -7,8 +7,8 @@
 // of the interface language, the sentence files and the template search lexicon
 // (./lexicon). Loaded on first use, never with the catalogue index.
 import type { PictureLibrary, PictureOptions, PictureSlot } from '@gladoffice/artboard/model'
-import type { IndexHead, IndexNames, IndexRow } from '../scripts/picture-records.mjs'
-import { orientationOf } from '../scripts/picture-records.mjs'
+import type { IndexHead, IndexNames, IndexRow, KeywordShard } from '../scripts/picture-records.mjs'
+import { ofPictureType, orientationOf } from '../scripts/picture-records.mjs'
 import { expandQuery as expand } from './lexicon'
 import { filesBase, pictureUrl } from './pictures'
 import { choosePictures, rankPictures, type PictureEntry, type RankSlot } from './picture-rank'
@@ -16,11 +16,14 @@ import {
   browseOrder,
   choice,
   decode,
+  keywordTokens,
   matchPicture,
   ofKinds,
   pictureTerms,
+  queryTokens,
   samplesLast,
   searchPictures,
+  tokenShards,
   type LibraryEntry,
   type PictureKind,
 } from './picture-search'
@@ -216,21 +219,30 @@ function namesFile(lang: string): Promise<IndexNames> {
   return load()
 }
 
-/** the keywords the index rows name by position (`keywords.json`), read with the first search */
-const keywordList = once(() => readIndexFile<string[]>('keywords.json'))
+const keywordFiles = new Map<number, () => Promise<KeywordShard>>()
+
+/** one shard of the keyword token index (`keywords-<n>.json`), read once */
+function keywordShard(n: number): Promise<KeywordShard> {
+  let load = keywordFiles.get(n)
+  if (!load)
+    keywordFiles.set(n, (load = once(() => readIndexFile<KeywordShard>(`keywords-${n}.json`))))
+  return load()
+}
 
 /**
- * What each picture is searched by: its subject's and styles' ids and their names in
- * English and the interface language (with its subject group's), and its keywords
+ * A query's positions through the lexicon and what each picture is searched by: its
+ * subject's and styles' ids and their names in English and the interface language (with
+ * its subject group's), and its keywords, from the keyword shards of the query's tokens only
+ * (IMAGES.md §12, Browser index)
  */
-async function termsIn(lang: string) {
-  const [index, en, own, keywords] = await Promise.all([
-    head(),
-    namesFile('en'),
-    namesFile(lang),
-    keywordList(),
-  ])
-  return pictureTerms(index, [en, own], keywords)
+async function queryTerms(query: string, lang: string) {
+  const files = Promise.all([head(), namesFile('en'), namesFile(lang)])
+  const positions = await expand(query, lang)
+  const [index, en, own] = await files
+  const shards = await Promise.all(
+    tokenShards(queryTokens(positions), index.keywordShards ?? 0).map(keywordShard),
+  )
+  return { positions, terms: pictureTerms(index, [en, own], keywordTokens(shards)) }
 }
 
 /** a picture's subject group: the part of its subject id before the slash */
@@ -239,7 +251,7 @@ const groupOf = (entry: LibraryEntry) => entry.subject?.split('/')[0]
 /**
  * Every picture of the library for the image editor's library browser
  * (docs/spec/editors.md, Library pictures; image-editor.md, Image library): filtered by
- * kind, orientation, colour and cut-out; with a query, those whose subject, styles,
+ * kind, orientation, colour, cut-out and type (IMAGES.md §12, Type filter); with a query, those whose subject, styles,
  * keywords, colour names or kind match every word (through the lexicon of `lang`), best
  * first; without one, in the browse order (docs/spec/libraries.md, 8); the style samples
  * after the real photos and illustrations either way (docs/spec/libraries.md, 6). With `group`, only the pictures whose subject is in that
@@ -253,12 +265,13 @@ export async function browsePictures(options: BrowseOptions): Promise<BrowsePage
       (!kinds || kinds.includes(e.kind)) &&
       (!options.orientation || orientationOf(e.aspect) === options.orientation) &&
       (!options.colour || e.colours.includes(options.colour as never)) &&
-      (!options.cutout || e.cutout),
+      (!options.cutout || e.cutout) &&
+      (!options.type || ofPictureType(options.type, e.form, e.medium)),
   )
   const query = options.query?.trim()
   if (query) {
     const lang = options.lang ?? 'en'
-    const [positions, terms] = await Promise.all([expand(query, lang), termsIn(lang)])
+    const { positions, terms } = await queryTerms(query, lang)
     // every position must match something
     list = list
       .map((entry) => ({ entry, ...matchPicture(entry, terms(entry), positions, query) }))
@@ -307,18 +320,19 @@ export const pictureLibrary: PictureLibrary = {
   },
   url: (name, options) => pictureUrl(name, options),
   async search(query, options) {
-    // the other kinds and the pictures that are not suggested only for a search with kinds
-    const all = (await allPictures(!!options.kinds)).filter((e) =>
-      ofKinds(e, options.kinds as PictureKind[] | undefined),
+    // the other kinds and the pictures that are not suggested only for a search with kinds or
+    // a type (searchPictures applies them)
+    const wide = !!options.kinds || !!options.type
+    const all = (await allPictures(wide)).filter(
+      (e) => wide || ofKinds(e, options.kinds as PictureKind[] | undefined),
     )
     // a file name (picture_replace checks one) needs no lexicon and no sentences
     const named = all.find((e) => e.name === query.trim())
     if (named) return searchPictures([named], query, options)
     const lang = options.lang ?? 'en'
-    const [positions, terms, sentences] = await Promise.all([
-      expand(query, lang),
-      termsIn(lang),
-      allSentences(!!options.kinds),
+    const [{ positions, terms }, sentences] = await Promise.all([
+      queryTerms(query, lang),
+      allSentences(wide),
     ])
     return searchPictures(
       all.map((e) => ({ ...e, sentence: sentences.get(e.name) })),

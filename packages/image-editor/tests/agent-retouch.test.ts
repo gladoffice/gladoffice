@@ -20,8 +20,10 @@ import { at, boxMask } from './harness'
 /** a picture whose every pixel has its own colour, with a dark spot at (20, 15) */
 function pattern(w = 40, h = 30): Pixels {
   const px = blank(w, h)
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px.data.set([6 * x, 8 * y, 100, 255], (y * w + x) * 4)
-  for (let y = 13; y < 18; y++) for (let x = 18; x < 23; x++) px.data.set([0, 0, 0, 255], (y * w + x) * 4)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) px.data.set([6 * x, 8 * y, 100, 255], (y * w + x) * 4)
+  for (let y = 13; y < 18; y++)
+    for (let x = 18; x < 23; x++) px.data.set([0, 0, 0, 255], (y * w + x) * 4)
   return px
 }
 const picture = () => new PictureDoc(40, 30, pattern())
@@ -40,6 +42,12 @@ function context(doc: PictureDoc, size: number, hardness: number): ToolContext {
     colors: { foreground: '#000000', background: '#ffffff' },
     brush: { size, opacity: 100, hardness, smoothing: 0, strength: 50 },
     busy: false,
+    hold(this: { busy: boolean }) {
+      this.busy = true
+    },
+    release(this: { busy: boolean }) {
+      this.busy = false
+    },
     cancellable: () => new AbortController().signal,
     percent: (share: number) => `${Math.round(share * 100)}%`,
     recomposite() {},
@@ -78,13 +86,17 @@ const PATH: [number, number][] = [
   [20, 15],
   [26, 18],
 ]
-const same = (a: Pixels, b: Pixels) => expect(Buffer.from(a.data).equals(Buffer.from(b.data))).toBe(true)
+const same = (a: Pixels, b: Pixels) =>
+  expect(Buffer.from(a.data).equals(Buffer.from(b.data))).toBe(true)
 
 describe('retouch ops', () => {
   it('the retouch ops paint the same pixels as the tools for the same stroke', async () => {
     const size = 8
     const hardness = 40
-    const inProcess = async (pic: { width: number; height: number; data: Uint8ClampedArray }, hole: Uint8Array) => {
+    const inProcess = async (
+      pic: { width: number; height: number; data: Uint8ClampedArray },
+      hole: Uint8Array,
+    ) => {
       inpaint(pic, hole, 1)
       return pic.data
     }
@@ -115,10 +127,7 @@ describe('retouch ops', () => {
           return stroke(tool, PATH)
         },
       ],
-      [
-        { op: 'tone', mode: 'burn' },
-        (ctx) => stroke(burn(ctx), PATH),
-      ],
+      [{ op: 'tone', mode: 'burn' }, (ctx) => stroke(burn(ctx), PATH)],
       [
         { op: 'focusBrush', mode: 'blur', strength: 90 },
         (ctx) => {
@@ -136,7 +145,10 @@ describe('retouch ops', () => {
       const fields = op.op === 'spotHeal' ? { size } : { size, hardness }
       await ok(agent, [{ ...op, ...fields, points: PATH }])
       same(agent.layers[0]!.pixels, tool.layers[0]!.pixels)
-      expect(agent.layers[0]!.pixels.data.some((v, i) => v !== pattern().data[i]), String(op.op)).toBe(true)
+      expect(
+        agent.layers[0]!.pixels.data.some((v, i) => v !== pattern().data[i]),
+        String(op.op),
+      ).toBe(true)
       // one undo step brings the picture back
       agent.undo()
       same(agent.layers[0]!.pixels, pattern())
@@ -146,7 +158,18 @@ describe('retouch ops', () => {
   it("clone stamp copies from the source at the first point's offset, inside the selection", async () => {
     const doc = picture()
     doc.selection = boxMask(40, 30, [0, 0, 40, 20])
-    await ok(doc, [{ op: 'cloneStamp', source: [5, 5], points: [[30, 10], [30, 22]], size: 6, hardness: 100 }])
+    await ok(doc, [
+      {
+        op: 'cloneStamp',
+        source: [5, 5],
+        points: [
+          [30, 10],
+          [30, 22],
+        ],
+        size: 6,
+        hardness: 100,
+      },
+    ])
     const p = doc.layers[0]!.pixels
     // (30, 10) took (5, 5); the source's offset holds along the path
     expect(at(p, 30, 10)).toEqual([30, 40, 100, 255])
@@ -165,7 +188,17 @@ describe('retouch ops', () => {
         const v = (x < 20 ? 40 : 200) + (y % 2 ? 10 : 0)
         p.data.set([v, v, v, 255], (y * 40 + x) * 4)
       }
-    await ok(doc, [{ op: 'healingBrush', source: [8, 15], points: [[30, 10], [30, 20]], size: 6 }])
+    await ok(doc, [
+      {
+        op: 'healingBrush',
+        source: [8, 15],
+        points: [
+          [30, 10],
+          [30, 20],
+        ],
+        size: 6,
+      },
+    ])
     // the light area stays light: the texture came across, not the dark colour
     expect(at(p, 30, 15)[0]).toBeGreaterThan(150)
     expect(Math.abs(at(p, 30, 15)[0]! - at(p, 30, 16)[0]!)).toBeGreaterThan(4)
@@ -176,16 +209,32 @@ describe('retouch ops', () => {
     const doc = new PictureDoc(40, 30, blank(40, 30))
     const p = doc.layers[0]!.pixels
     for (let q = 0; q < 1200; q++) p.data.set([120, 160, 90, 255], q * 4)
-    for (let y = 13; y < 18; y++) for (let x = 18; x < 23; x++) p.data.set([0, 0, 0, 255], (y * 40 + x) * 4)
+    for (let y = 13; y < 18; y++)
+      for (let x = 18; x < 23; x++) p.data.set([0, 0, 0, 255], (y * 40 + x) * 4)
     const result = await ok(doc, [{ op: 'spotHeal', points: [[20, 15]], size: 10 }])
     expect(at(p, 20, 15)).toEqual([120, 160, 90, 255])
     expect(result.summary[0]).toMatch(/^spotHeal on #0, box /)
   })
 
   it('dodge, burn, blur brush and sharpen brush change only the pixels under the path', async () => {
-    for (const [op, mode] of [['tone', 'dodge'], ['tone', 'burn'], ['focusBrush', 'blur'], ['focusBrush', 'sharpen']]) {
+    for (const [op, mode] of [
+      ['tone', 'dodge'],
+      ['tone', 'burn'],
+      ['focusBrush', 'blur'],
+      ['focusBrush', 'sharpen'],
+    ]) {
       const doc = picture()
-      await ok(doc, [{ op, mode, points: [[10, 11], [30, 11]], size: 6 }])
+      await ok(doc, [
+        {
+          op,
+          mode,
+          points: [
+            [10, 11],
+            [30, 11],
+          ],
+          size: 6,
+        },
+      ])
       expect(doc.history.steps.at(-1)!.label, mode).toBe(mode)
       const p = doc.layers[0]!.pixels
       const before = pattern()
@@ -193,7 +242,8 @@ describe('retouch ops', () => {
       expect(at(p, 2, 2), op).toEqual(at(before, 2, 2))
       // the path's band (it reaches the dark spot's edge, where the ramp bends)
       let changed = false
-      for (let y = 7; y < 14; y++) for (let x = 7; x < 34; x++) changed ||= at(p, x, y).join() !== at(before, x, y).join()
+      for (let y = 7; y < 14; y++)
+        for (let x = 7; x < 34; x++) changed ||= at(p, x, y).join() !== at(before, x, y).join()
       expect(changed, op).toBe(true)
     }
     const lit = picture()
@@ -208,14 +258,20 @@ describe('retouch ops', () => {
     const doc = picture()
     const outside = await applyImageOps(doc, [{ op: 'tone', mode: 'dodge', points: [[200, 200]] }])
     expect(outside).toMatchObject({ failure: { index: 0, reason: 'out_of_range' } })
-    const source = await applyImageOps(doc, [{ op: 'cloneStamp', source: [-5, 3], points: [[10, 10]] }])
+    const source = await applyImageOps(doc, [
+      { op: 'cloneStamp', source: [-5, 3], points: [[10, 10]] },
+    ])
     expect(source).toMatchObject({ failure: { reason: 'out_of_range' } })
     const missing = await applyImageOps(doc, [{ op: 'cloneStamp', points: [[10, 10]] }])
     expect(missing).toMatchObject({ failure: { error: expect.stringMatching(/source: required/) } })
-    const tooBig = await applyImageOps(doc, [{ op: 'focusBrush', mode: 'blur', points: [[10, 10]], size: 400 }])
+    const tooBig = await applyImageOps(doc, [
+      { op: 'focusBrush', mode: 'blur', points: [[10, 10]], size: 400 },
+    ])
     expect(tooBig).toMatchObject({ failure: { error: expect.stringMatching(/size/) } })
     await ok(doc, [{ op: 'brightnessContrast', brightness: 20, asLayer: true }])
-    const noPixels = await applyImageOps(doc, [{ op: 'focusBrush', mode: 'sharpen', points: [[10, 10]] }])
+    const noPixels = await applyImageOps(doc, [
+      { op: 'focusBrush', mode: 'sharpen', points: [[10, 10]] },
+    ])
     expect(noPixels).toMatchObject({ failure: { error: expect.stringMatching(/has no pixels/) } })
     same(doc.layers[0]!.pixels, pattern())
   })
@@ -223,7 +279,8 @@ describe('retouch ops', () => {
   it('the retouch ops are one group of the guide with their fields', () => {
     const body = imageOpCatalogBody()
     const ops = ['spotHeal', 'cloneStamp', 'healingBrush', 'tone', 'focusBrush']
-    expect(body.groups.find((g) => g.name === 'retouch')?.ops).toEqual(ops)
+    // content-aware fill joins the group without a path (AI → Strokes and outlines)
+    expect(body.groups.find((g) => g.name === 'retouch')?.ops).toEqual([...ops, 'contentAwareFill'])
     const guide = readGuide(opGroupTopics(body), { topic: 'retouch' }).output
     for (const op of ops) expect(guide).toContain(`${op}:`)
     expect(guide).toMatch(/cloneStamp: .*\n {2}fields .*"source"/)

@@ -1,0 +1,88 @@
+{
+  "title": "Prohlížeč DXF: uložte jako SVG, PNG nebo PDF | GladOffice",
+  "description": "Prohlížejte výkresy DXF v prohlížeči: přibližujte, posouvejte a skrývejte vrstvy, pak uložte SVG, PNG nebo vektorové PDF. Jen pro čtení, bez instalace.",
+  "h1": "Prohlížejte výkresy DXF a ukládejte je jako SVG, PNG nebo PDF",
+  "lead": "Otevřete výkres `.dxf` z programu CAD, přibližujte a posouvejte jej, zapínejte a vypínejte vrstvy a uložte zobrazený obsah jako SVG, PNG nebo jednostránkové PDF.",
+  "fan": ["png", "dxf", "svg", "pdf"],
+  "glance": [
+    {
+      "label": "Čte",
+      "text": "ASCII a binární DXF, od R12 po 2018"
+    },
+    {
+      "label": "Nový dokument",
+      "text": "Žádný. Aplikace Výkres CAD otevírá soubor; její odkaz vás vyzve k výběru"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "move",
+      "title": "Přiblížení a posun",
+      "text": "Kolečko a gesto sevření přibližují kolem ukazatele, tažením se výkres posouvá a **Přizpůsobit** nebo klávesa `0` znovu zobrazí celý výkres."
+    },
+    {
+      "glyph": "layers",
+      "title": "Zapínání a vypínání vrstev",
+      "text": "**Vrstvy** vypisují všechny vrstvy se zaškrtávacími políčky. Vrstvy zmrazené nebo vypnuté v souboru začínají nezaškrtnuté."
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Tmavé nebo světlé pozadí",
+      "text": "Výkres se otevře na tmavém pozadí jako v programech CAD a jedním tlačítkem lze přepnout na bílé. Barva 7 a barvy blízké pozadí se vykreslí v opačném odstínu, aby zůstaly viditelné."
+    },
+    {
+      "glyph": "palette",
+      "title": "Vlastní barvy výkresu",
+      "text": "Barvy pocházejí z každé entity, její vrstvy nebo bloku, z indexu barev AutoCAD nebo z přímých barev."
+    },
+    {
+      "glyph": "drafting-compass",
+      "title": "Čáry, křivky, text a bloky",
+      "text": "Vykreslují se čáry, křivky z úseček, oblouky, kružnice, elipsy, splajny, výplně a šrafy, text, kóty, odkazové čáry a vnořené bloky."
+    },
+    {
+      "glyph": "languages",
+      "title": "Text ve starších kódových stránkách",
+      "text": "Text uložený ve starší kódové stránce uvedené v záhlaví souboru se v této stránce přečte, místo aby se změnil na podivné znaky."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Uložte jako SVG, PNG nebo PDF",
+      "text": "Uložit jako zapisuje viditelné vrstvy na vybraném pozadí se skutečnými barvami čar. PDF tvoří jedna vektorová stránka A3. PNG má na delší straně 4096 px."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Omezení",
+      "list": [
+        {
+          "text": "Jen modelový prostor; rozvržení výkresového prostoru se nezobrazují."
+        },
+        {
+          "text": "3D tělesa, sítě, obrázky, výřezy a zástupné objekty se vynechávají."
+        },
+        {
+          "text": "Všechny čáry se kreslí vlasovou tloušťkou; tloušťky a vzory typů čar se nevykreslují."
+        },
+        {
+          "text": "Bez měření, výběru a úprav."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu otevřít soubor DWG?",
+      "a": "Ne. DWG je uzavřený formát, proto se soubor `.dwg` neotevře. Nejdříve výkres uložte jako DXF v programu CAD."
+    },
+    {
+      "q": "Proč v PDF chybí část textu?",
+      "a": "PDF zapisuje text písmem Helvetica, které pokrývá jen západoevropské znaky. Jiný text se z PDF vynechá a upozornění to oznámí. Pro jeho zachování uložte SVG nebo PNG."
+    },
+    {
+      "q": "Proč je můj výkres označen jako příliš velký pro zobrazení?",
+      "a": "Soubor přes 64 MB nebo s více než 2 000 000 entitami po rozvinutí bloků se nevykreslí. V programu CAD vyčistěte nepoužívané bloky nebo uložte jen část výkresu."
+    }
+  ],
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
+}

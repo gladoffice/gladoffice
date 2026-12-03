@@ -1,0 +1,116 @@
+{
+  "title": "File DOCX: cos'è e come aprirlo o convertirlo | GladOffice",
+  "description": "DOCX è il formato Word da Office 2007. Scopri cosa contiene, aprilo e modificalo gratis nel browser e convertilo in PDF, ODT o EPUB.",
+  "h1": "DOCX",
+  "name": "Documento Word (Office Open XML)",
+  "lead": "DOCX è il formato dei documenti Microsoft Word. È un pacchetto ZIP di parti XML che quasi tutti gli elaboratori di testi leggono e scrivono.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.docx`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.document`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Microsoft, standardizzato da Ecma e ISO"
+    },
+    {
+      "label": "Prima versione",
+      "value": "2007, con Microsoft Office 2007"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Archivio ZIP di parti XML, immagini e altri contenuti multimediali"
+    },
+    {
+      "label": "Standard",
+      "value": "ECMA-376, ISO/IEC 29500"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file DOCX",
+      "paragraphs": [
+        "DOCX ha sostituito il formato binario [DOC](formats/doc) come predefinito di Word in Office 2007. Testo, stili e impostazione pagina sono memorizzati come XML, così altri programmi possono leggere e scrivere il formato senza Word.",
+        "Lo stesso pacchetto ha varianti: [DOCM](formats/docm) contiene macro, [DOTX](formats/dotx) è un modello e DOTM è un modello con macro. Solo il tipo di contenuto principale nel pacchetto li distingue."
+      ]
+    },
+    {
+      "h2": "Cosa contiene",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, che indica il tipo di ogni parte."
+        },
+        {
+          "text": "`word/document.xml`, testo del corpo, tabelle e posizione di ogni immagine."
+        },
+        {
+          "text": "`word/styles.xml`, `word/numbering.xml` e `word/settings.xml` per stili, numerazione degli elenchi e impostazioni."
+        },
+        {
+          "text": "Intestazioni, piè di pagina, note a piè di pagina e commenti come parti autonome."
+        },
+        {
+          "text": "`word/media/` con le immagini e `docProps/` con titolo, autore e date."
+        }
+      ]
+    },
+    {
+      "h2": "Come GladOffice gestisce DOCX",
+      "paragraphs": [
+        "L'app Documento legge e scrive DOCX nel browser. Al salvataggio, le parti non modificate vengono riscritte com'erano e ogni salvataggio termina con una riparazione che mantiene il file valido per Office.",
+        "Un DOCX con password di apertura viene decifrato nel browser dopo che digiti la password e la conserva al salvataggio. Se lo salvi come DOC, ODT, RTF, Markdown, testo o pagina web, ottieni una copia senza password e l’app te lo segnala.",
+        "Home › Combina file e Pagine › Inserisci nell’app PDF accettano anche file DOCX, DOCM, DOC, ODT e RTF. L’app Documento impagina ciascun file in background, con lo stesso risultato che otterresti con Esporta PDF."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Apre, modifica e salva DOCX con commenti, revisioni e layout di pagina. File › Esporta PDF crea un PDF con segnalibri basati sui titoli; Esporta pagine come immagini e File › Esporta (HTML, EPUB) creano le altre copie. Salva con nome scrive DOC, ODT, RTF, un modello o Markdown."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Tipo di file", "Creato per", "Layout modificabile"],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": ["ZIP di XML", "Word dal 2007", "Sì"]
+      },
+      {
+        "label": "DOC",
+        "cells": ["Binario", "Word da 97 a 2003", "Sì"]
+      },
+      {
+        "label": "ODT",
+        "cells": ["ZIP di XML", "LibreOffice e altri programmi ODF", "Sì"]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Testo semplice con parole di controllo",
+          "Scambio tra elaboratori di testi",
+          "Sì, meno funzioni"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Pagine fisse", "Lettura e stampa", "No"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Un DOCX può avere macro?",
+      "a": "No. Word salva un documento con macro in DOCM e non esegue macro da file con estensione DOCX. GladOffice non esegue mai macro in alcun file Word e salvare DOCM in DOCX le rimuove."
+    },
+    {
+      "q": "Perché il DOCX appare diverso su un altro computer?",
+      "a": "Di solito un carattere richiesto dal documento non è installato e viene sostituito. L'app Documento indica i caratteri mancanti e mostra sostituti della stessa larghezza per i comuni caratteri Office."
+    }
+  ],
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
+}

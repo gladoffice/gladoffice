@@ -211,7 +211,7 @@ const pipaHold = (p: Params, hold: number) => Math.min(hold, p.tremolo! > 0 ? 8 
 export const ASIA = {
   sitar: {
     group: 'plucked',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source:
       'Freesound CC0 recordings: "Raw Sitar Hits" by jonsept (#418063) and a sitar string by #42192',
     range: [48, 84],

@@ -22,7 +22,7 @@ export default {
   ocrFailed: 'Text se nepodařilo rozpoznat. Zkontrolujte připojení a zkuste to znovu.',
   ocrCopied: 'Zkopírováno',
   ocrAddLayers: 'Přidat jako textové vrstvy',
-  aiFill: 'AI',
+  smartFill: 'Chytrá',
   aiFillHint:
     'Pomocí modelu AI odstraňte z obrázku nežádoucí objekt nebo vadu. Při prvním použití se model stáhne (asi 14 MB).',
   aiFillHintInApp: 'Pomocí modelu AI odstraňte z obrázku nežádoucí objekt nebo vadu.',
@@ -57,4 +57,10 @@ export default {
   alignVCenter: 'Zarovnat svislé středy',
   alignBottom: 'Zarovnat dolní okraje',
   applyingFilter: 'Aplikace filtru… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'Zvětšování…',
 } satisfies Record<keyof typeof en, string>

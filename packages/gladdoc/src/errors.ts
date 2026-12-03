@@ -27,6 +27,8 @@ export type GladdocErrorCode =
   | 'duplicate-id'
   /** a `minor` newer than this reader's (a warning): unknown fields are ignored, the file is read-only */
   | 'newer-minor'
+  /** an entry that is not part of the document (a warning): a save leaves it out */
+  | 'unknown-entry'
 
 export interface GladdocIssue {
   code: GladdocErrorCode

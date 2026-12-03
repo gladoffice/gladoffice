@@ -8,7 +8,8 @@ export default {
   navPrivacy: 'الخصوصية',
   navLicenses: 'التراخيص',
   navStyles: 'الأنماط',
-  navKnowledge: 'المعرفة',
+  navHelp: 'المساعدة',
+  navDocs: 'توثيق المطورين',
   opensInNewTab: 'يفتح في علامة تبويب جديدة',
 
   // Not found (404.html)
@@ -61,7 +62,7 @@ export default {
   templatesText: 'ينشئ المساهمون في GladOffice قوالبه بمساعدة الذكاء الاصطناعي.',
   websiteTextHeading: 'نصوص المواقع والتوجيهات',
   websiteText:
-    'النصوص التي تظهر حصرا على مواقع GladOffice، وهي أوصاف الأنماط على موقع الأنماط والمقالات على موقع المعرفة، مرخصة بموجب {ccBySa}. أما النصوص التي تأتي أيضا مع التطبيق أو أداة سطر الأوامر، مثل أدلة الذكاء الاصطناعي والمساعدة داخل التطبيق، فهي مرخصة مع الكود بموجب Apache License 2.0.',
+    'النصوص التي لا تظهر إلا على مواقع GladOffice، وهي أوصاف الأنماط في موقع الأنماط والمقالات في موقع المساعدة، مرخّصة بموجب {ccBySa}. أما النصوص المضمّنة أيضًا في التطبيق أو في أداة سطر الأوامر، مثل أدلة الذكاء الاصطناعي والمساعدة داخل التطبيق، فيشملها ترخيص Apache 2.0 مع الشفرة.',
   promptsText:
     'وضعت التوجيهات التي يتيح موقع الأنماط والتطبيق نسخها في الملكية العامة بموجب {cc0}.',
   promptsCheck:
@@ -106,6 +107,8 @@ export default {
   builtOn3d: 'three.js (نماذج ومشاهد ثلاثية الأبعاد).',
   builtOnPictures:
     'ONNX Runtime وU²-Net (لإزالة خلفيات الصور) وMI-GAN (لإزالة العناصر والشوائب؛ دُرّب هذا النموذج على مجموعة بيانات Places2 التي يتيحها مؤلفوها للبحث الأكاديمي والتعليم)؛',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro و CMUdict و jieba و pypinyin (تحويل النص إلى كلام دون اتصال بالإنترنت؛ بيانات تدريب أصوات Kokoro الصينية مرخّصة من LongMaoData).',
   enginesText:

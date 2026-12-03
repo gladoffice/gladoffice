@@ -232,6 +232,8 @@ export default {
   countInOff: 'Không đếm nhịp vào',
   countInOne: 'Đếm vào 1 ô nhịp',
   countInTwo: 'Đếm vào 2 ô nhịp',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Bàn phím piano',
@@ -598,4 +600,7 @@ export default {
   clef_bass: 'Khóa Fa',
   clef_alto: 'Khóa Đô (alto)',
   clef_tenor: 'Khóa Đô (tenor)',
+  issueUnknownPreset:
+    'Phiên bản này không có nhạc cụ “{preset}”. Khi phát, rãnh nhạc sẽ dùng {fallback} thay thế.',
+  issueUnusedParam: 'Cài đặt “{parameter}” của {preset} không còn được dùng.',
 } satisfies MusicStrings

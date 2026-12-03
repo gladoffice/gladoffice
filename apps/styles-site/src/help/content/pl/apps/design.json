@@ -1,0 +1,109 @@
+{
+  "title": "Darmowe projekty plakatów, postów i ulotek | GladOffice",
+  "description": "Projektuj posty, ulotki, plakaty, CV i zaproszenia z szablonów w przeglądarce. Eksportuj PNG, JPG, PDF, SVG lub wideo. Bez wysyłania i konta.",
+  "h1": "Projektuj posty, plakaty i ulotki w przeglądarce",
+  "lead": "Zacznij od szablonu lub pustej strony, umieść tekst, obrazy, kształty i wykresy, a potem wyeksportuj obraz, PDF, SVG lub wideo.",
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
+  "glance": [
+    {
+      "label": "Rozmiar obrazu",
+      "text": "1x, 2x lub 3x rozmiar strony; PNG może mieć przezroczyste tło"
+    },
+    {
+      "label": "Szablony",
+      "text": "Gotowe szablony postów, relacji, ulotek, plakatów, CV, logo, zaproszeń, kartek i innych projektów; karta Projekt na stronie głównej pokazuje ich liczbę"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Szablony w każdym języku",
+      "text": "Wyszukuj szablony według tematu, okazji lub stylu w dowolnym z 21 języków interfejsu. Szablon zastosowany do projektu zachowuje Twój tekst i obrazy."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Zmiana na dowolny rozmiar",
+      "text": "Nowy projekt otwiera się w formacie A4 pionowo, a dopóki strona jest pusta, dostępne są także opcje A4 poziomo, Kwadratowa i **Więcej**. Polecenie Plik › Zmień rozmiar projektu zmienia format strony, na przykład z ulotki A4 na kwadratowy post. Każdy rozmiar pojawia się na liście tylko raz. Na początku są formaty papieru, a przełącznik orientacji ma dwie opcje: „Pionowa” i „Pozioma”. Linijki pokazują rzeczywiste wymiary strony w calach: strona A4 ma szerokość 8,27 cala."
+    },
+    {
+      "glyph": "table",
+      "title": "Tworzenie zbiorcze z arkusza",
+      "text": "Wpisz na stronie pola, np. `{{Name}}`, wklej lub wczytaj CSV i otrzymaj jedną wypełnioną stronę na wiersz, do 500 wierszy. Przydatne do identyfikatorów, certyfikatów i kartek."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Usuwanie tła obrazu",
+      "text": "**Usuń tło** na pasku narzędzi obrazu lub w menu kontekstowym otwiera okno z dwiema metodami. **Usuń jednym kliknięciem** znajduje obiekt za pomocą małego wbudowanego modelu U²-Net i zamienia resztę obrazu w przezroczyste tło. **Według koloru** usuwa wskazany kolor z wybraną tolerancją. Przy pierwszym użyciu usuwania jednym kliknięciem aplikacja pobiera model i środowisko uruchomieniowe z witryny GladOffice (około 5 MB). Później działa bez połączenia."
+    },
+    {
+      "glyph": "images",
+      "title": "Biblioteka obrazów, ikony i kody QR",
+      "text": "W sekcji Biblioteki panelu Elementy **Biblioteka obrazów** i **Biblioteka zasobów wektorowych SVG** pozwalają wstawiać obrazy i edytowalne rysunki. W panelu można też wyszukiwać zestawy ikon i tworzyć kody QR z linku lub tekstu. Polecenie **Zastąp** przy obrazie proponuje inne obrazy z biblioteki."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Wykresy i tabele",
+      "text": "Wstawiaj wykresy i tabele oraz zmieniaj liczby na wykresie za pomocą **Edytuj dane**."
+    },
+    {
+      "glyph": "film",
+      "title": "Animacja i wideo",
+      "text": "Animuj elementy, a następnie wyeksportuj projekt jako wideo MP4 lub WebM w 720p, 1080p albo w rozmiarze strony. Możesz też zapisać animowany GIF, APNG lub WebP o rozdzielczości do 720p."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Rysowanie i edycja kształtów",
+      "text": "Rysuj piórem lub zakreślaczem i zmieniaj wypełnienia, kontury, gradienty i tekstury."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Efekty, filtry i ziarnistość",
+      "text": "Do kształtów i obrazów możesz dodać cień, poświatę, miękkie krawędzie, odbicie lub kontur. Poświatę można też zastosować do tekstu. **Filtry** zmieniają jasność, kontrast, nasycenie, rozmycie i kolor obrazu. Opcja **Tekstura** dodaje **Ziarno filmowe** lub wzór **Półtony** do obrazu albo tła strony."
+    },
+    {
+      "glyph": "layers",
+      "title": "Warstwy i grupy",
+      "text": "Panel Warstwy wymienia wszystkie elementy. Grupuj, rozgrupowuj i zaznaczaj wewnątrz grup."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Eksport edytowalnego SVG",
+      "text": "Eksport SVG zapisuje kształty jako ścieżki, a tekst jako prawdziwy tekst."
+    },
+    {
+      "glyph": "type",
+      "title": "Czcionki na każdym komputerze",
+      "text": "Lista czcionek zawiera czcionki GladOffice, udostępniane z naszej witryny, oraz czcionki z Twojego urządzenia. Szablony używają tylko czcionek GladOffice, więc projekt wygląda tak samo na każdym komputerze."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zapisywanie i eksport",
+      "paragraphs": [
+        "Każda strona staje się jedną stroną PDF, w skali 96 pikseli na cal, dzięki czemu projekt A4 lub US Letter daje stronę o rzeczywistych wymiarach A4 lub Letter. Tekst pozostaje zaznaczalny i we własnej czcionce, jeśli można ją osadzić; w przeciwnym razie staje się częścią obrazu strony, a powiadomienie wskazuje czcionkę. Linki pozostają klikalne.",
+        "Eksport HTML i SVG osadza potrzebne pliki czcionek."
+      ]
+    },
+    {
+      "h2": "Współpraca z innymi aplikacjami",
+      "paragraphs": [
+        "Kliknij obraz prawym przyciskiem i wybierz **Edytuj obraz**. Nad projektem otworzy się edytor [Obraz](apps/image) z warstwami, retuszem, wypełnianiem przez AI i rozpoznawaniem tekstu. **Zastosuj** wstawia wynik z powrotem do projektu. **Edytuj obraz w nowej karcie** otwiera kartę aplikacji Obraz, a zapis w tej karcie aktualizuje projekt. Rysunek SVG otworzysz w edytorze [Grafika wektorowa SVG](apps/svg) poleceniem **Edytuj w edytorze grafiki wektorowej SVG**, a dźwięk w edytorze [Audio](apps/audio) poleceniem **Edytuj w edytorze audio**."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę używać szablonów komercyjnie?",
+      "a": "Tak. Prace wykonane z szablonów, obrazów i ikon GladOffice nie wymagają podania autora, także w użytku komercyjnym."
+    },
+    {
+      "q": "Czy mogę skopiować projekt jako obraz?",
+      "a": "Tak. Okno Eksportuj ma opcję **Kopiuj tę stronę jako obraz** dla PNG i JPG, aby wkleić stronę do innej aplikacji."
+    },
+    {
+      "q": "Czy mogę wyeksportować wszystkie strony naraz?",
+      "a": "Tak. Wybierz **Wszystkie** w sekcji Strony. PDF zawiera wszystkie strony; PNG i JPG trafiają do jednego ZIP z numerowanymi obrazami, a SVG do ZIP ze stronami."
+    }
+  ],
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
+}

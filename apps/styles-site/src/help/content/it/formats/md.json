@@ -1,0 +1,128 @@
+{
+  "title": "File Markdown (MD): cos'è e come aprirlo | GladOffice",
+  "description": "Un .md è Markdown: testo con semplici marcatori di formato. Aprilo con anteprima dal vivo, modificalo come documento o esporta Word, EPUB o PDF.",
+  "h1": "MD",
+  "name": "Markdown",
+  "lead": "Markdown è testo semplice con pochi marcatori per titoli, elenchi, link ed enfasi. Si legge bene come testo e diventa una pagina formattata.",
+  "facts": [
+    {
+      "label": "Estensioni",
+      "value": "`.md`, `.markdown`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`text/markdown`"
+    },
+    {
+      "label": "Creato da",
+      "value": "John Gruber, con Aaron Swartz, nel 2004"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Testo semplice con marcatori di formattazione"
+    },
+    {
+      "label": "Dialetti comuni",
+      "value": "CommonMark e GitHub Flavored Markdown"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file Markdown",
+      "paragraphs": [
+        "Un Markdown è normale testo. Una riga che inizia con `#` è un titolo, `*` o `-` inizia una voce di elenco, `**word**` è grassetto e un link è il testo tra parentesi quadre seguito dall'indirizzo tra parentesi tonde. Ogni editor di testo lo apre e un renderer Markdown lo trasforma in HTML.",
+        "File README, siti di documentazione, app per note, generatori di siti statici e strumenti di chat usano Markdown. Molti file iniziano con un blocco di metadati tra righe `---`, con titolo e altre impostazioni in YAML."
+      ]
+    },
+    {
+      "h2": "Cosa fa Codice e testo con Markdown",
+      "list": [
+        {
+          "text": "Evidenzia la sintassi Markdown e mostra la pagina renderizzata accanto, aggiornata mentre scrivi. Il pulsante **Anteprima** la disattiva."
+        },
+        {
+          "text": "Renderizza tabelle, elenchi di attività e barrato come GitHub Flavored Markdown. I metadati iniziali YAML (`---`) o TOML (`+++`) sono nascosti nell'anteprima."
+        },
+        {
+          "text": "Renderizza formule `$…$` e `$$…$$` con KaTeX. Un prezzo come `$5 and 10$` resta testo."
+        },
+        {
+          "text": "Disegna blocchi ` ```mermaid ` come diagrammi e ` ```wavedrom ` come diagrammi temporali. Un blocco non interpretabile mostra l'errore sopra il sorgente."
+        },
+        {
+          "text": "Il menu **Struttura** elenca i titoli e passa a quello selezionato. Se la prima riga di un nuovo file è un titolo, il file prende il suo nome, nel formato `<heading>.md`."
+        },
+        {
+          "text": "Esporta in Word (File › Esporta come Word…) e in EPUB (File › Esporta come EPUB…). File › Stampa… (Ctrl+P) stampa la pagina impaginata, non il sorgente."
+        }
+      ]
+    },
+    {
+      "h2": "Cosa conserva l'esportazione Word",
+      "paragraphs": [
+        "Le formule isolate e in linea diventano equazioni Word modificabili. I diagrammi Mermaid e WaveDrom diventano immagini, con SVG e PNG di riserva. Le immagini memorizzate come indirizzi `data:` vengono incorporate; quelle collegate da altri siti diventano testo alternativo, perché non viene scaricato nulla. Il codice delle formule non interpretabile resta come sorgente LaTeX."
+      ]
+    },
+    {
+      "h2": "Limiti",
+      "list": [
+        {
+          "text": "Un file oltre circa 16.8 milioni di caratteri, o annidato troppo profondamente, si apre ed è modificabile ma senza anteprima."
+        },
+        {
+          "text": "L'HTML grezzo dentro Markdown viene mostrato senza script, moduli o contenuti da altri siti."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Lo apre per impostazione predefinita: sorgente con evidenziazione, anteprima in tempo reale con formule e diagrammi ed esportazione in Word ed EPUB."
+    },
+    {
+      "app": "doc",
+      "text": "Scegli File › Apri con › Documento o **Modifica come documento** nella barra sopra il sorgente. Puoi modificare il file come documento formattato e salvarlo di nuovo in Markdown. Puoi anche esportare la pagina formattata come PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Cos'è", "Modifica con", "Ideale per"],
+    "rows": [
+      {
+        "label": "Markdown",
+        "cells": [
+          "Testo con marcatori leggeri",
+          "Qualsiasi editor di testo",
+          "Note, README, documentazione"
+        ]
+      },
+      {
+        "label": "Testo semplice",
+        "cells": ["Testo senza formattazione", "Qualsiasi editor di testo", "Note brevi e dati"]
+      },
+      {
+        "label": "HTML",
+        "cells": [
+          "Testo con tag per pagine web",
+          "Qualsiasi editor di testo",
+          "Pagine web con layout completo"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Pacchetto ZIP di XML",
+          "Elaboratore di testi",
+          "Documenti da stampare, revisionare o condividere in Word"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
+  "faq": [
+    {
+      "q": ".md e .markdown sono uguali?",
+      "a": "Sì. Entrambi sono Markdown e si aprono allo stesso modo. `.md` è l'estensione più comune."
+    }
+  ]
+}

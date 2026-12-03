@@ -1,0 +1,69 @@
+{
+  "title": "PowerPoint kostenlos in animiertes GIF umwandeln | GladOffice",
+  "description": "PPTX-Folien im Browser in ein GIF mit Endlosschleife, Animationen und Übergängen umwandeln. Größe und Bildrate wählen. Kostenlos, ohne Upload oder Konto.",
+  "h1": "PowerPoint in ein animiertes GIF umwandeln",
+  "lead": "Erstellen Sie ein GIF Ihrer Folien in Endlosschleife, das überall abgespielt wird, wo Bilder möglich sind, mit den Animationen der Folien.",
+  "app": "slides",
+  "why": {
+    "h2": "Warum aus Folien ein GIF erstellen?",
+    "text": "Ein animiertes GIF spielt automatisch in E-Mails, Chats, Dokumenten und Webseiten, die kein Video akzeptieren, und wiederholt sich endlos. Es eignet sich für eine kurze Folge aus wenigen Folien."
+  },
+  "steps": [
+    {
+      "title": "Ihre Präsentation öffnen",
+      "text": "Klicken Sie auf dieser Seite auf **Präsentation öffnen** und wählen Sie unter Datei › Öffnen… die Präsentation aus. Für ein kurzes GIF wählen Sie eine einzelne Folie oder blenden nicht benötigte Folien aus."
+    },
+    {
+      "title": "Animiertes GIF wählen",
+      "text": "Wählen Sie Datei › Design exportieren und **Animiertes GIF**. Belassen Sie **Exportieren als** auf GIF, wählen Sie als **Auflösung** 360p, 480p oder 720p und als **Bildrate** 10 oder 15 fps. Legen Sie dann **Sekunden pro Seite** und **Seiten** fest."
+    },
+    {
+      "title": "Exportieren",
+      "text": "Drücken Sie **Exportieren** und wählen Sie den Speicherort für die `.gif`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Animationen und Übergänge, abgespielt wie bei der Vorführung."
+    },
+    {
+      "text": "Die Folienproportionen bei der für die kurze Seite gewählten Auflösung."
+    },
+    {
+      "text": "Eine Endlosschleife, wie GIFs üblicherweise abgespielt werden."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ein GIF hat höchstens 256 Farben pro Einzelbild, sodass bei Fotos und Verläufen Farbstufen sichtbar werden."
+    },
+    {
+      "text": "Kein Ton: GIF kann kein Audio enthalten."
+    },
+    {
+      "text": "GIF-Dateien werden schnell groß. Der Dialog warnt ab etwa 15 MB und schlägt stattdessen ein Video vor."
+    },
+    {
+      "text": "Unveränderte Einzelbilder werden zu einem länger angezeigten Bild zusammengefasst, wodurch statische Folien wenig Speicher benötigen."
+    }
+  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
+  "faq": [
+    {
+      "q": "Wie halte ich das GIF klein?",
+      "a": "Verwenden Sie 360p oder 480p und 10 fps. Exportieren Sie nur die benötigten Folien und wählen Sie eine kurze Anzeigedauer pro Seite."
+    },
+    {
+      "q": "Verwendet die Stapelkonvertierung die Einstellungen des Dialogs?",
+      "a": "Unter **Einstellungen** › **Animiertes GIF** sind höhere Werte voreingestellt: 720 px Breite bei 15 fps statt 480p bei 10 fps im Dialog. Bei der Stapelkonvertierung bezeichnet die Größe die GIF-Breite, nicht die kürzere Folienseite. Folien ohne eigene Zeitvorgabe dauern 5 Sekunden."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "APNG und animiertes WebP",
+      "paragraphs": [
+        "Im selben Dialog stehen unter **Exportieren als** zwei weitere Animationsformate bereit. **APNG** erhält volle Farbtiefe und Transparenz, ist aber größer und wird mit der Endung `.png` gespeichert. **WebP** bietet volle Farbtiefe bei kleinerer Datei. Es ist nur in Browsern mit WebP-Encoder verfügbar, also nicht in Safari. Beide laufen wie GIF in Schleife und ohne Ton."
+      ]
+    }
+  ]
+}

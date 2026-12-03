@@ -21,7 +21,7 @@ export default {
   ocrFailed: 'Не удалось распознать текст. Проверьте подключение и попробуйте ещё раз.',
   ocrCopied: 'Скопировано',
   ocrAddLayers: 'Добавить как текстовые слои',
-  aiFill: 'ИИ',
+  smartFill: 'Умная',
   aiFillHint:
     'Удалите объект или дефект с помощью модели ИИ. При первом использовании модель скачается (около 14 MB).',
   aiFillHintInApp: 'Удалите объект или дефект с помощью модели ИИ.',
@@ -56,4 +56,10 @@ export default {
   alignVCenter: 'Выровнять центры по вертикали',
   alignBottom: 'Выровнять по нижнему краю',
   applyingFilter: 'Применение фильтра… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'Увеличение…',
 } satisfies Record<keyof typeof en, string>

@@ -38,6 +38,7 @@ it('a DESIGN.md has the ten sections in order with CSS tokens for light and dark
     d.pictures,
     d.materials,
     d.never,
+    PROMPT_EN.check!.title,
     PROMPT_EN.examples!.title,
     GUIDE.title,
   ])
@@ -75,12 +76,13 @@ it('a DESIGN.md has the ten sections in order with CSS tokens for light and dark
 it('type scale ratio follows density', async () => {
   const ratios = { dense: 1.2, medium: 1.25, sparse: 1.333 } as const
   const seen = new Set<string>()
+  // a style's own type ratio (8.1, Prompt fields) wins over its density's: swiss, memphis
   for (const id of [...STYLES, 'memphis', 'glassmorphism']) {
     const data = promptData(id, 'en')
     const density = data.design!.density
     seen.add(density)
     const text = await designMd(id)
-    const r = ratios[density]
+    const r = data.type?.ratio ?? ratios[density]
     expect(text).toContain(`${r}`)
     expect(token(text, 'text-body')).toBe('16px')
     expect(token(text, 'text-h4')).toBe(`${Math.round(16 * r)}px`)
@@ -148,8 +150,13 @@ it('on-primary reaches 4.5:1 and failing pairs are listed under Never', async ()
     const ground = data.palette[data.lead].ground!
     const ratio = contrast(accent, ground)
     const line = `${(Math.floor(ratio * 10) / 10).toFixed(1)}:1`
-    if (ratio < 4.5) expect(never, id).toContain(line)
-    else expect(text.split(`## ${d.never}`)[0], id).toContain(line)
+    // a pair from 3:1 is the final check's, for large text only, never a Never line
+    const check = text.slice(text.indexOf('## Before you finish, check'))
+    if (ratio < 3) expect(never, id).toContain(line)
+    else if (ratio < 4.5) {
+      expect(never, id).not.toContain(line)
+      expect(check, id).toContain(line)
+    } else expect(text.split(`## ${d.never}`)[0], id).toContain(line)
   }
 })
 

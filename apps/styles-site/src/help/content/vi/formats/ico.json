@@ -1,0 +1,75 @@
+{
+  "title": "Tệp ICO là gì, cách mở và chuyển đổi | GladOffice",
+  "description": "ICO là biểu tượng Windows, cũng dùng làm favicon. Tìm hiểu cách chứa nhiều kích thước, tạo từ mọi ảnh hoặc chuyển ICO sang PNG trong trình duyệt.",
+  "h1": "ICO",
+  "name": "Biểu tượng Windows",
+  "lead": "ICO chứa biểu tượng ở một hoặc nhiều kích thước. Windows dùng cho biểu tượng chương trình, thư mục; website dùng làm favicon trên tab trình duyệt.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.ico`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`image/vnd.microsoft.icon`, thường gửi dưới dạng `image/x-icon`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Danh mục nhỏ các ảnh, mỗi ảnh lưu dạng bitmap hoặc PNG"
+    },
+    {
+      "label": "Kích thước lớn nhất",
+      "value": "256 × 256 px mỗi ảnh"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp ICO là gì",
+      "paragraphs": [
+        "ICO bắt đầu bằng danh mục ảnh: chiều rộng, cao, độ sâu màu và vị trí dữ liệu từng ảnh. Windows và trình duyệt chọn cỡ phù hợp nhất, như 16 px cho tab hoặc 256 px cho biểu tượng desktop lớn.",
+        "Biểu tượng cũ lưu từng ảnh thành bitmap với mặt nạ một bit riêng. Từ Windows Vista, ảnh cũng có thể là PNG hoàn chỉnh, giữ độ trong suốt mượt và dùng cho cỡ 256 px."
+      ]
+    },
+    {
+      "h2": "Ứng dụng Hình ảnh làm gì với ICO",
+      "paragraphs": [
+        "Ứng dụng Hình ảnh mở ICO bằng bộ giải mã trình duyệt. Biểu tượng nhiều cỡ mở thành một ảnh: cỡ trình duyệt chọn. Bạn sửa được; Tệp › Lưu dưới dạng… với **Hình ảnh PNG (.png)** tạo PNG giữ độ trong suốt.",
+        "Lưu dưới dạng **Biểu tượng Windows (.ico)** ghi ICO từ mọi ảnh: bốn PNG ở 16, 32, 48 và 256 px, mỗi ảnh co giãn vừa hình vuông, phần còn lại trong suốt. Tệp › Lưu với biểu tượng đã mở cũng ghi như vậy."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Mở ICO thành một ảnh, lưu ICO ở 16, 32, 48, 256 px từ mọi ảnh, lưu biểu tượng thành PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA hoặc BMP."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Kích thước trong một tệp", "Độ trong suốt", "Dùng cho"],
+    "rows": [
+      {
+        "label": "ICO",
+        "cells": ["Nhiều", "Có", "Biểu tượng Windows, favicon"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Một", "Có", "Favicon và biểu tượng ứng dụng trên web"]
+      },
+      {
+        "label": "SVG",
+        "cells": ["Bất kỳ, co giãn được", "Có", "Biểu tượng co giãn mọi kích thước"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
+  "faq": [
+    {
+      "q": "Tôi có thể sửa biểu tượng từng pixel không?",
+      "a": "Có. Phóng to tối đa 3200 %. Trên 200 %, ứng dụng Hình ảnh vẽ mỗi pixel thành ô vuông sắc nét để bạn thấy chính xác đang tô gì."
+    }
+  ]
+}

@@ -43,8 +43,10 @@ sound, `instrument.engine` and `instrument.voice`, below) and writes the lowest 
 that holds the song: 2.1 (`"minor": 1`) when a track keeps its sound, else 2.0 with
 `minor` omitted, so a file without kept sounds stays a 2.0 file byte for byte.
 
-- A higher major version is refused. For `"schema": 3`, the message is "this song was made
-  with a newer GladOffice (schema 3; this version reads 2)". A lower major version gives
+- A higher major version is refused with the newer-file error every format gives
+  (`NewerFormatError`, `format: "gladmusic"`; the shell words it, shell.md, A file of a newer
+  version). For `"schema": 3`, its message is "This song was made with a newer GladOffice
+  (file schema 3; this version reads 2). Update GladOffice to open it.". A lower major version gives
   "schema is not 2". A missing or non-integer schema gives "schema is not a number".
 - An absent `minor` reads as 0. A negative or non-integer minor gives "minor is not a whole
   number of 0 or more".
@@ -136,9 +138,28 @@ track added on another merge in git into a valid file`; (`tools/tests/gladmusic-
     `preset`, `parameter`): "parameter “X” of preset Y is no longer used".
   - The editor lists both in its issue list (Check), the CLI's `music check` reports them,
     and the music library's gate refuses a delivery that has them (music-library.md,
-    Gate). Out-of-range values are unchanged: they open, `check` reports `param-range`, and
-    the editor's player does not synthesise until they are corrected (editor.md); the
-    synthesizer itself does not clamp them.
+    Gate).
+  - _A value out of its range_ (owner decisions, 2026-11-30): an instrument parameter, the
+    tempo (the song's, a bar's `tempo`, `tempoAt` or ramp target), a track's gain, pan or
+    reverb send, the reverb or a master setting. The file opens and keeps the value as
+    written; it plays clamped to its range (`clampTo`: instrument parameters in
+    `effectiveParams`, the mix, reverb and master in `playedScore`, which the renderer
+    applies, the tempo in the arranger), and `check` reports `param-range` as a warning,
+    measured on the written value. The tempo plays as written from 10 to 1000 BPM
+    (`playedBpm`), wider than the editor's 20 to 300: the classical library writes 10 to
+    550 and a bar's `tempo` takes up to 1000, so `check` warns outside 20 to 300 while only
+    a tempo past 10 to 1000 (such as 0) plays clamped. The editor's player plays it. Only a value
+    that is not a finite number (which the file gate already refuses, so only a score
+    changed in memory can hold one) is a `param-range` error and keeps the player from
+    synthesising until it is corrected (editor.md). Tests
+    (`packages/music-core/tests/preset-compat.test.ts`): `a parameter out of range plays
+clamped to the range, and the file keeps its value`, `a tempo out of range plays
+clamped, and the file keeps its value`, `a track mix out of range plays clamped, and the
+file keeps its value`, `a reverb setting out of range plays clamped, and the file keeps
+its value`, `a master setting out of range plays clamped, and the file keeps its value`;
+    (`apps/music/tests/player.test.ts`): `the player plays a score whose settings are out
+of range`, `a setting that is not a number blocks synthesis and recovers after
+correction`.
 
   Tests (`packages/music-core/tests/preset-compat.test.ts`): `a file with a parameter the
 preset no longer has opens, drops it and says so`, `a file with a renamed preset opens
@@ -794,7 +815,7 @@ length are in sixteenths), for the UI and phase 2's `music_check`: bars under- o
 time signature (`bar-underfull`, `bar-overfull`), notes outside the instrument's range
 (`out-of-range`), unknown chord symbols (`unknown-chord`), unknown keys, also of a bar's
 key change (`unknown-key`), parameters out of range, also a bar's tempo or ramp
-(`param-range`), an instrument preset this version does not know (`unknown-preset`,
+(`param-range`: a warning, the value plays clamped; an error only for a value that is not a finite number), an instrument preset this version does not know (`unknown-preset`,
 warning) and a parameter its preset no longer has (`unused-param`, warning; File format,
 Renamed and removed instruments), a kept instrument sound this version cannot play
 (`voice-unplayable`, warning; File format, Kept instrument sounds), a form that is empty, a grace note with no note after it

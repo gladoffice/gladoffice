@@ -18,22 +18,12 @@ import mono from '@gladoffice/ui/fonts/LiberationMono-Regular.ttf?url';
 import monoBold from '@gladoffice/ui/fonts/LiberationMono-Bold.ttf?url';
 import latin from '../../assets/fonts/NotoSans-Regular.ttf?url';
 import rareHan from '../../assets/fonts/RareHan.ttf.gz?url';
-import {
-  setFallbackFontSource,
-  setOfficeFaceSource,
-  setRareHanFontSource,
-  setRegionalFontSource,
-  type CjkRegion,
-  type FontProgramCache,
-} from '@/engine/text/config';
-import { REGIONAL_FAMILIES } from '@/engine/fonts/fallback';
+import { setOfficeFaceSource, type FontProgramCache } from '@/engine/text/config';
+import { configureFallbackFonts } from '@/engine/fonts/fallback';
 
 export function configureFonts(cache?: FontProgramCache, baseUrl = document.baseURI): void {
   const absolute = (url: string) => new URL(url, baseUrl).href;
-  setFallbackFontSource({ url: absolute(latin) });
-  for (const region of Object.keys(REGIONAL_FAMILIES) as CjkRegion[]) {
-    setRegionalFontSource(region, { family: REGIONAL_FAMILIES[region] });
-  }
+  configureFallbackFonts({ url: absolute(latin) }, { url: absolute(rareHan), cache });
   for (const [face, regular, bold] of [
     ['Carlito', carlito, carlitoBold],
     ['Caladea', caladea, caladeaBold],
@@ -44,9 +34,4 @@ export function configureFonts(cache?: FontProgramCache, baseUrl = document.base
     setOfficeFaceSource(face, 400, { url: absolute(regular) });
     setOfficeFaceSource(face, 700, { url: absolute(bold) });
   }
-  setRareHanFontSource({
-    url: absolute(rareHan),
-    cache,
-    sha256: '7349b5c24e496755ed5be6148e7d1aa73e7eb21dd67866d4e2fbb5151bfcd058',
-  });
 }

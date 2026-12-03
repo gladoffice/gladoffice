@@ -1,0 +1,93 @@
+{
+  "title": "Convert BMP to PDF free, in your browser, no upload | GladOffice",
+  "description": "Turn BMP bitmaps from Paint, old scanners or Windows tools into a PDF on your own device. One page per image, no JPEG loss. Free, no upload, no account.",
+  "h1": "Convert BMP to PDF",
+  "lead": "Put BMP images into a PDF that is easy to send and print.",
+  "app": "pdf",
+  "why": {
+    "h2": "Why convert BMP to PDF",
+    "text": "BMP is the Windows bitmap format, written by Paint, older scanners and many Windows tools. BMP files are usually stored without compression, so they are large, and many websites and phones do not accept them. A PDF is accepted almost everywhere.",
+    "src": ["general: BMP (Windows device-independent bitmap) format, Microsoft documentation"]
+  },
+  "steps": [
+    {
+      "title": "Open Combine files",
+      "text": "Press **Open PDF** on this page, then choose Home › Combine files. The Combine files into a PDF dialog opens. Remove the open PDF from the list if you do not want it.",
+      "src": [
+        "docs/spec/shell.md › New links (PDF)",
+        "apps/pdf/src/locales/en.json ribbon.home.combine, addFiles.titleCreate, addFiles.remove"
+      ]
+    },
+    {
+      "title": "Add the BMP files",
+      "text": "Press **Add files…** or drop the `.bmp` files on the dialog, then put them in order.",
+      "src": [
+        "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS image bmp",
+        "apps/pdf/src/locales/en.json addFiles.addFiles, addFiles.reorder"
+      ]
+    },
+    {
+      "title": "Create and save",
+      "text": "Choose **Fit the image**, **A4** or **Letter** under Images, press **Create PDF**, then choose File › Save in the new tab.",
+      "src": [
+        "apps/pdf/src/locales/en.json addFiles.imagePage, addFiles.imageFit, addFiles.create",
+        "docs/spec/editors.md › PDF ribbon (Create mode opens it in a new tab)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every pixel of the bitmap: it is stored without JPEG compression, so nothing is lost.",
+      "src": [
+        "apps/pdf/src/engine/pdfium/objects.ts createImageObject (bitmap path for non-JPEG pictures)"
+      ]
+    },
+    {
+      "text": "The full pixel size of each image.",
+      "src": ["apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"]
+    },
+    {
+      "text": "One page per BMP, in the order of the list.",
+      "src": [
+        "docs/spec/editors.md › PDF Acceptance PDF add-files build keeps the list order, ranges and blank pages in a new PDF"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "With **Fit the image**, the page size counts 96 pixels per inch. The print resolution stored in the BMP is not read.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor",
+        "apps/pdf/src/app/add-files/build.ts decodeImageInput (dpi from jpegSize only)"
+      ]
+    },
+    {
+      "text": "Your browser decodes the BMP. Unusual BMP variants that the browser cannot read stop the conversion with a message naming the file.",
+      "src": [
+        "apps/pdf/src/engine/text/util/imagePicking.ts decodeToRgba (Could not decode the selected image)",
+        "docs/spec/editors.md › PDF ribbon (A file that fails stops the whole action and says which file and why)"
+      ]
+    },
+    {
+      "text": "A scanned page in BMP form has no text. Convert › Recognize text makes it searchable.",
+      "src": ["apps/pdf/src/locales/en.json ribbon.convert.ocr, ribbon.hints.ocr"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Will the PDF be smaller than my BMP files?",
+      "a": "It depends on the image. If you need a smaller file, use Home › Compress after creating the PDF; it resamples images to 300, 150 or 96 dpi.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.hints.compress, dialogs.compress.high, dialogs.compress.medium, dialogs.compress.low"
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/jpg-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/bmp",
+    "formats/pdf",
+    "apps/pdf"
+  ]
+}

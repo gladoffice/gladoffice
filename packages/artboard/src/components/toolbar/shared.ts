@@ -18,10 +18,14 @@ export const STROKE_STYLES = [
   { value: 'dash-dot' as const, label: 'Dash dot' },
 ]
 
+/** the Line kind list's two-pass hand-drawn line (design-formatting.md, the two-pass outline) */
+const TWO_PASSES = 'hand-drawn:2'
+
 /** the Line kind list: a plain stroke and every drawn kind (editors.md, Drawn and compound lines) */
-export const LINE_KINDS: { value: StrokeKind | ''; label: string }[] = [
+export const LINE_KINDS: { value: StrokeKind | typeof TWO_PASSES | ''; label: string }[] = [
   { value: '', label: 'Plain' },
   { value: 'hand-drawn', label: 'Hand-drawn' },
+  { value: TWO_PASSES, label: 'Hand-drawn, two passes' },
   { value: 'brush', label: 'Brush stroke' },
   { value: 'crayon', label: 'Crayon' },
   { value: 'chalk', label: 'Chalk' },
@@ -50,14 +54,21 @@ export const LINE_KINDS: { value: StrokeKind | ''; label: string }[] = [
 export const isLayeredKind = (kind?: StrokeKind) =>
   !!kind && (LAYERED_STROKE_KINDS as readonly string[]).includes(kind)
 
-/** a kind picked by hand draws with its own defaults; Plain removes it */
+/** the list's value for an element: its kind, or the two-pass hand-drawn line */
+export const lineKindValue = (el: { strokeKind?: StrokeKind; strokePasses?: 2 }): string =>
+  el.strokeKind === 'hand-drawn' && el.strokePasses === 2 ? TWO_PASSES : (el.strokeKind ?? '')
+
+/** a kind picked by hand draws with its own defaults (and one pass, unless two); Plain removes it */
 export function setLineKind(
-  el: { strokeKind?: StrokeKind; strokeParams?: StrokeParams },
+  el: { strokeKind?: StrokeKind; strokeParams?: StrokeParams; strokePasses?: 2 },
   value: string,
 ): void {
-  if (value) el.strokeKind = value as StrokeKind
+  const twice = value === TWO_PASSES
+  if (value) el.strokeKind = twice ? 'hand-drawn' : (value as StrokeKind)
   else delete el.strokeKind
   delete el.strokeParams
+  if (twice) el.strokePasses = 2
+  else delete el.strokePasses
 }
 
 /** a setting and its value in one key each, since languages order and join them differently */

@@ -4,6 +4,7 @@ import type { ParsedArgs } from './args'
 import type { CommandResult, Warning } from './result'
 
 export interface CommandContext {
+  mcp?: boolean
   cwd: string
   env: NodeJS.ProcessEnv
   /** progress and diagnostics; never part of the machine-readable result */

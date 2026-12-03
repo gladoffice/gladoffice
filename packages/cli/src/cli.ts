@@ -41,6 +41,7 @@ import {
   EXIT,
   formatHuman,
   formatHumanError,
+  newerFormatError,
   toJsonError,
   toJsonOk,
   type ExitCode,
@@ -116,6 +117,7 @@ export interface RunIo {
 }
 
 export interface RunOptions {
+  mcp?: boolean
   cwd?: string
   env?: NodeJS.ProcessEnv
   registry?: CommandRegistry
@@ -216,6 +218,7 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
   tool = commandPath(def, args.positionals[0])
   const warnings: Warning[] = []
   const ctx: CommandContext = {
+    mcp: opts.mcp,
     cwd: opts.cwd ?? process.cwd(),
     env: opts.env ?? process.env,
     log: (m) => io.stderr(m),
@@ -249,7 +252,8 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
     const error =
       err instanceof CliError
         ? err
-        : (staleBundle(err) ??
+        : (newerFormatError(err) ??
+          staleBundle(err) ??
           new CliError(EXIT.conversion, err instanceof Error ? err.message : String(err)))
     audit('error', error.exitCode)
     return fail(error)

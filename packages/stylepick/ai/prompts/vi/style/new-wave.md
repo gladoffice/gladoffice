@@ -1,18 +1,18 @@
 ---
 id: new-wave
 dimension: style
-summary: "Các mảng màu chồng lớp, dải halftone và khối nghiêng cố ý phá lưới, với điểm nhấn neon trên nền đen."
-source: {"summary":"51c1b761","how":"df3ea59b","accent":"7012c546","avoid":"07e93ccf","prompt":"4722799d"}
+summary: "Phá cách chữ Thụy Sĩ: các dòng xếp bậc trên những lớp màu lục lam, đỏ tía và vàng chồng nhau trên giấy sáng."
+source: {"summary":"b76ac1b4","how":"1707996e","accent":"9e12618e","avoid":"b6e53884","prompt":"db33c938"}
 ---
 
 ## How it works
-Chồng các mảng màu phẳng, dải ảnh halftone, giấy kẻ ô và những dấu nhỏ như nét ngoằn ngoèo, chấm và tam giác. Cố ý phá lưới: nghiêng các khối từ năm đến mười lăm độ, để các yếu tố chồng lên nhau và tràn ra mép, xếp các hình bậc thang đi xuống như cầu thang. Làm việc trên nền đen hoặc trắng với hai hoặc ba điểm nhấn neon, hồng rực, vàng điện hay xanh lam sáng. Rải các yếu tố khắp khung với những khoảng hở nhỏ.
+Bắt đầu bằng lưới Thụy Sĩ rồi cố ý phá lưới. Xếp chữ thành bậc thang, giãn rộng khoảng cách, phối nhiều cỡ và độ đậm trong cùng một dòng, đóng khung từ hoặc gạch chân bằng đường kẻ đậm. In chồng các lớp lục lam, đỏ tía và vàng trong suốt để tạo màu mới, thêm các mảng tram thô và nghiêng nhẹ vài khối. Giữ chữ đen trên nền giấy sáng, để lộ độ lệch chồng màu.
 
 ## As an accent
-Chỉ mượn một chồng khối nghiêng đè lên nhau với một điểm nhấn neon.
+Chỉ lấy một dòng chữ xếp bậc trên hai lớp màu lục lam và đỏ tía chồng nhau.
 
 ## Avoid
-Đối xứng ngay ngắn ở giữa, vẻ mềm pastel, ảnh dựng 3D, hoàng hôn synthwave và crôm, quá nhiều lớp đến mức chủ thể biến mất.
+Neon trên nền đen, quầng sáng, chuyển sắc, bóng đổ mềm, hoàng hôn và bề mặt crôm kiểu synthwave, đối xứng căn giữa ngay ngắn, nhiều lớp đến mức không đọc được chữ.
 
 ## Image prompt template
-`Đồ họa new wave thập niên 1980 thể hiện {subject}: các mảng màu phẳng chồng lớp, dải halftone và kết cấu giấy kẻ ô, khối chồng nghiêng phá lưới, những nét ngoằn ngoèo và tam giác nhỏ, điểm nhấn hồng rực và vàng điện trên nền đen. Không chữ, không logo, không khuôn mặt.`
+`Đồ họa new wave Thụy Sĩ thập niên 1980 về {subject}: lớp màu lục lam, đỏ tía và vàng trong suốt in chồng, mảng ảnh tram thô, khối xếp thành bậc thang và đường kẻ đậm trên lưới cố ý phá cách, nền giấy trắng ngà sáng, độ lệch chồng màu thấy rõ. Không văn bản, không chữ cái, không logo, không khuôn mặt.`

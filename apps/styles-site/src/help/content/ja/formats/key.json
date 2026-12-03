@@ -1,0 +1,83 @@
+{
+  "title": "KEYファイル：Windows・LinuxでKeynoteを開く | GladOffice",
+  "description": "KEYはApple Keynoteのプレゼンテーション形式です。どのパソコンでもブラウザーで無料で開き、PowerPoint PPTXで保存したりPDFに出力したりできます。",
+  "h1": "KEY",
+  "name": "Apple Keynoteプレゼンテーション",
+  "lead": "KEYはApple Keynoteで作ったプレゼンテーションです。MacやiPhone以外で開けるプログラムは少数です。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.key`"
+    },
+    {
+      "label": "メディアタイプ",
+      "value": "`application/vnd.apple.keynote`"
+    },
+    {
+      "label": "開発元",
+      "value": "Apple"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "Apple独自のデータとプレビュー画像のパッケージ"
+    },
+    {
+      "label": "規格",
+      "value": "なし。Appleは形式を公開していません"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "KEYファイルとは",
+      "paragraphs": [
+        "KeynoteはmacOS、iOS、iPadOS用のAppleのプレゼンテーションアプリで、`.key`は保存形式です。仕様非公開のため他のソフトは解析に基づくインポーターで読みます。Macがあれば、Keynote自身でPowerPointやPDFに出力するのが最も忠実です。"
+      ]
+    },
+    {
+      "h2": "GladOfficeによるKEYの読み込み",
+      "paragraphs": [
+        "[プレゼンテーションアプリ](apps/slides)はブラウザー向けLibreOfficeのOffice変換器を使います。そのプレゼンテーションモジュールにKeynoteインポート機能があります。必ず新しいPowerPointコピー（`.pptx`）として開き、元の`.key`は変更しません。",
+        "初めて該当ファイルを開く際に、約35MBの変換器を一度ダウンロードします。利用環境で使えない場合は知らせ、何も開きません。"
+      ]
+    },
+    {
+      "h2": "制限",
+      "list": [
+        {
+          "text": "GladOfficeは`.key`で保存できません。PPTX、PPT、ODPで保存します。"
+        },
+        {
+          "text": "変換器はまだKeynoteから引き継げなかった内容を一覧表示しないため、結果を原本と比較してください。"
+        },
+        {
+          "text": "AppleのPagesとNumbersはまだ開けず、Betaリリースで対応予定です。",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Keynoteを新しいPowerPointコピーとして開き、編集、発表、PPTX保存、PDF出力ができます。"
+    }
+  ],
+  "compare": {
+    "columns": ["形式", "開発元", "公開規格", "GladOfficeで保存"],
+    "rows": [
+      {
+        "label": "KEY",
+        "cells": ["Apple", "なし", "不可。PPTXとして開く"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["Microsoft", "ECMA-376、ISO/IEC 29500", "可能"]
+      },
+      {
+        "label": "ODP",
+        "cells": ["OASIS", "ISO/IEC 26300", "変換器を通じて可能"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
+}

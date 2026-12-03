@@ -1,0 +1,89 @@
+{
+  "title": "Berkas XML: pengertian, cara buka dan konversi | GladOffice",
+  "description": "XML menyimpan data dan dokumen dalam tag bersarang. Buka .xml dengan sorotan di browser dan ubah ke JSON atau YAML. Gratis, tanpa unggahan atau akun.",
+  "h1": "XML",
+  "name": "Extensible Markup Language",
+  "lead": "XML menandai data dengan tag yang Anda beri nama sendiri, seperti `<book>` atau `<price>`. Elemen bersarang satu sama lain dan bisa memuat atribut.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.xml`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/xml`"
+    },
+    {
+      "label": "Dibuat oleh",
+      "value": "W3C, XML 1.0 diterbitkan pada 1998"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks biasa dengan tag"
+    },
+    {
+      "label": "Standar",
+      "value": "XML 1.0 (W3C)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas XML",
+      "paragraphs": [
+        "Berkas XML memiliki satu elemen akar yang memuat semua elemen lain. Tiap elemen memiliki tag awal dan tag akhir, atau menutup dirinya sendiri seperti `<item/>`. Atribut menambahkan nilai bernama ke tag, dan baris pertama sering mendeklarasikan versi dan pengodean.",
+        "XML dipakai untuk umpan (RSS dan Atom), peta situs, berkas konfigurasi, pertukaran data antarsistem bisnis, dan sebagai isi berbagai format dokumen. Berkas `.docx`, `.xlsx`, atau `.epub` adalah arsip ZIP berisi berkas XML, dan gambar SVG serta partitur MusicXML juga berupa XML."
+      ]
+    },
+    {
+      "h2": "Yang dilakukan Kode & Teks dengan XML",
+      "list": [
+        {
+          "text": "Menyorot tag, atribut, dan komentar, serta menutup tanda kurung saat Anda mengetik."
+        },
+        {
+          "text": "File › Simpan Sebagai… mengubah berkas menjadi JSON atau YAML. Setiap elemen menjadi objek, atribut menjadi kunci `@name`, teks menjadi `#text`, dan elemen berulang menjadi daftar. Elemen yang hanya berisi teks menjadi string."
+        },
+        {
+          "text": "Komentar dan instruksi pemrosesan tidak dipertahankan dalam konversi. Berkas yang tidak tersusun dengan benar tidak dikonversi, dan baris status menjelaskan alasannya."
+        },
+        {
+          "text": "Berkas JSON, YAML, TOML, CSV, dan TSV bisa disimpan sebagai XML. Nilai dengan satu kunci tingkat atas menjadi elemen akar; yang lain dibungkus dalam `<root>`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpannya dengan sorotan."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Atribut", "Komentar", "Penggunaan umum"],
+    "rows": [
+      {
+        "label": "XML",
+        "cells": ["Ya", "Ya", "Dokumen, umpan, data perusahaan"]
+      },
+      {
+        "label": "JSON",
+        "cells": ["Tidak", "Tidak", "API web dan data aplikasi"]
+      },
+      {
+        "label": "YAML",
+        "cells": ["Tidak", "Ya", "Berkas konfigurasi"]
+      },
+      {
+        "label": "HTML",
+        "cells": ["Ya", "Ya", "Halaman web, dengan kumpulan tag tetap"]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml"],
+  "faq": [
+    {
+      "q": "Bisakah saya membuka berkas SVG atau MusicXML di sini?",
+      "a": "Gambar `.svg` dibuka di [aplikasi Vektor SVG](apps/svg). File › Buka dengan › Kode & Teks menampilkan sumber XML di samping pratinjau gambar. Partitur `.musicxml` dibuka di [aplikasi Musik & Partitur](apps/music)."
+    }
+  ]
+}

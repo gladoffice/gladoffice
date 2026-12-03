@@ -832,8 +832,6 @@ export const hi = {
   ribbonWholePage: 'एक पृष्ठ',
   ribbonWholePageTip: 'इस तरह ज़ूम करें कि पूरा पृष्ठ विंडो में समा जाए',
   ribbonGroupZoom: 'ज़ूम',
-  ribbonAiPanel: 'AI पैनल',
-  ribbonAiPanelTip: 'AI पैनल दिखाएँ/छिपाएँ',
   ribbonDarkMode: 'डार्क मोड',
   ribbonDarkModeTip: 'दस्तावेज़ को बदले बिना संपादन क्षेत्र को गहरे रंगों में दिखाएँ',
   ribbonGroupShow: 'दिखाएँ',

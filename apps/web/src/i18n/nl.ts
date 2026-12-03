@@ -13,8 +13,6 @@ export default {
   switchToLight: 'Overschakelen naar licht thema',
   switchToDark: 'Overschakelen naar donker thema',
   language: 'Taal',
-  aiSettings: 'AI-instellingen',
-  aiSettingsTip: 'AI met je eigen API-sleutel',
   github: 'GladOffice op GitHub',
   info: 'Informatie',
   downloadStorage: 'Downloads en opslag',
@@ -252,8 +250,6 @@ export default {
   saveFormat_flac: 'FLAC-audio, 16-bits (.flac)',
   saveFormat_flac24: 'FLAC-audio, 24-bits (.flac)',
   saveFormat_ogg: 'Ogg Opus-audio (.ogg)',
-  aiDialogTitle: 'AI met je eigen sleutel',
-  closeAiSettings: 'AI-instellingen sluiten',
   aiLoading: 'Lokale AI-instellingen worden geladen…',
   aiLoadFailed: 'AI-instellingen konden niet worden geladen: {error}',
   dismiss: 'Melding sluiten',
@@ -487,7 +483,7 @@ export default {
   footerAbout: 'Over',
   footerLicenses: 'Licenties',
   footerStyles: 'Stijlen',
-  footerKnowledge: 'Kennisbank',
+  footerHelp: 'Help',
   opensInNewTab: 'opent in een nieuw tabblad',
   installTitle: 'GladOffice installeren',
   installIntro:
@@ -735,6 +731,20 @@ export default {
   versionKeepFailed:
     'Er kon geen versie van ‘{name}’ in de versiegeschiedenis worden bewaard: {error}',
   versionMissing: 'Deze versie is niet meer op dit apparaat opgeslagen.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Geschiedenis bewaren in een map…',
+  gitFolderPickHolder: 'Kies de map waarin {name} staat, of een bovenliggende map.',
+  gitFolderLarge:
+    '{name} bevat een groot bestand ({size}). De geschiedenis bewaart bij elke wijziging een volledige kopie. De map groeit dus telkens met die bestandsgrootte.',
+  saveWithNoteMenu: 'Opslaan met notitie…',
+  saveWithNote: 'Opslaan met notitie',
+  saveNote: 'Notitie',
+  versionEditNote: 'Notitie bewerken…',
+  versionNote: 'Notitie',
+  settingsAskNote: 'Bij opslaan om een notitie vragen',
+  gitFolderDisable: 'Geschiedenis niet meer bewaren',
+  gitRestoreConfirm:
+    '{name} op schijf vervangen door de versie van {time}? Dit wordt de volgende versie.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Lettertypen insluiten',
   fontEmbedList: 'In te sluiten lettertypen',
@@ -781,9 +791,14 @@ export default {
   hiddenDataExternalLinks: 'Koppelingen naar andere bestanden',
   hiddenDataMacros: 'Macro’s',
   hiddenDataEditProperties: 'Bewerken…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'Bestand geopend in een ander venster',
+  openElsewhereText: 'Dit bestand is geopend in een ander venster. Hier kun je het alleen lezen.',
+  openElsewhereEditHere: 'Hier bewerken',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    '‘{name}’ is geopend in een ander venster en is daarom hier niet opgeslagen. Kies eerst ‘Hier bewerken’.',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name} vereist een nieuwere versie van GladOffice',
+  newerFile:
+    'Dit bestand is gemaakt met een nieuwere versie van GladOffice. Werk GladOffice bij om het te openen.',
+  newerFileGet: 'Download de nieuwste versie van GladOffice',
 } satisfies ShellStrings

@@ -1,0 +1,126 @@
+{
+  "title": "Fail ZIP: maksud, cara membuka dan mengekstraknya | GladOffice",
+  "description": "ZIP ialah format arkib paling biasa. Ketahui kandungan ZIP, buka dalam pelayar, buka fail di dalamnya dan ekstrak. Percuma, tanpa muat naik.",
+  "h1": "ZIP",
+  "name": "Arkib ZIP",
+  "lead": "Fail ZIP mengandungi banyak fail dan folder dalam satu fail, setiap satunya dimampatkan secara berasingan. Dokumen Word, buku EPUB dan buku komik ialah fail ZIP dengan nama lain.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.zip`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/zip`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Phil Katz, PKWARE"
+    },
+    {
+      "label": "Keluaran pertama",
+      "value": "1989"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Arkib fail yang dimampatkan secara berasingan dengan direktori di penghujung"
+    },
+    {
+      "label": "Standard",
+      "value": "APPNOTE.TXT oleh PKWARE"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail ZIP?",
+      "paragraphs": [
+        "Fail ZIP menyimpan setiap fail secara berasingan, biasanya dimampatkan dengan Deflate, dan berakhir dengan direktori pusat yang menyenaraikan setiap fail bersama nama, saiz dan tarikh. Program boleh menyenaraikan ZIP dan mengeluarkan satu fail tanpa menyahmampat yang lain.",
+        "Pemampatan ZIP tidak menghilangkan data: fail yang diekstrak sama tepat, bait demi bait, dengan fail yang dimasukkan."
+      ]
+    },
+    {
+      "h2": "Format yang di dalamnya ialah fail ZIP",
+      "paragraphs": [
+        "Banyak format fail ialah arkib ZIP dengan set fail tetap: fail Word, Excel dan PowerPoint (`.docx`, `.xlsx`, `.pptx`), fail OpenDocument, buku EPUB dan komik CBZ. GladOffice memilih aplikasi mengikut sambungan, jadi `.docx` dibuka dalam [aplikasi Dokumen](apps/doc), `.epub` atau `.cbz` dalam [aplikasi E-buku](apps/ebook), dan hanya `.zip` dalam [aplikasi Arkib](apps/archive)."
+      ]
+    },
+    {
+      "h2": "Perkara yang dibaca oleh GladOffice dalam ZIP",
+      "list": [
+        {
+          "text": "Direktori pusat dengan nama, saiz, saiz termampat dan tarikh, termasuk dalam arkib Zip64, peluasan untuk arkib sangat besar."
+        },
+        {
+          "text": "Fail yang disimpan tanpa mampatan atau dimampatkan dengan Deflate. Fail yang dimampatkan dengan kaedah lain disenaraikan tetapi tidak boleh dibuka atau diekstrak."
+        },
+        {
+          "text": "Nama yang ditandakan sebagai UTF-8. Nama lain dibaca sebagai UTF-8 jika sah, jika tidak sebagai Latin-1."
+        },
+        {
+          "text": "Tiada ZIP disulitkan: arkib dengan satu fail disulitkan, sama ada klasik atau WinZip AES, ditolak."
+        }
+      ]
+    },
+    {
+      "h2": "Bom ZIP dan perlindungan GladOffice",
+      "paragraphs": [
+        "Bom ZIP ialah arkib kecil yang mengembang menjadi jumlah data amat besar apabila dinyahmampat. Dalam aplikasi Arkib, fail yang akan mengembang melebihi 500 MB atau menjadikan jumlah melebihi 2 GB disenaraikan tetapi tidak pernah dinyahmampat. Setiap fail dinyahmampat ke penimbal mengikut saiz yang dinyatakan oleh arkib.",
+        "Fail Word dan PowerPoint juga ZIP. Aplikasi Dokumen dan Persembahan menyemaknya sebelum membaca: maksimum 10,000 bahagian, 512 MB setiap bahagian dan 1.5 GB keseluruhan. Bahagian yang mengembang melebihi saiz yang dinyatakan dihentikan satu bait selepas had tersebut."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Menyenaraikan fail sebagai pepohon, membuka setiap fail dalam aplikasinya, serta mengekstrak sebahagian atau semuanya ke folder atau sebagai muat turun."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pemampatan", "Kandungan", "Dalam GladOffice"],
+    "rows": [
+      {
+        "label": "ZIP",
+        "cells": [
+          "Setiap fail berasingan, biasanya Deflate",
+          "Banyak fail dan folder",
+          "Dibuka dalam aplikasi Arkib"
+        ]
+      },
+      {
+        "label": "7z",
+        "cells": [
+          "Fail dimampatkan bersama dalam blok, biasanya LZMA2",
+          "Banyak fail dan folder",
+          "Dibuka; disimpan sebagai ZIP"
+        ]
+      },
+      {
+        "label": "TAR",
+        "cells": ["Tiada", "Banyak fail dengan kebenaran Unix", "Dibuka; disimpan sebagai ZIP"]
+      },
+      {
+        "label": "GZ",
+        "cells": [
+          "Deflate, satu aliran",
+          "Satu fail, selalunya TAR",
+          "Dibuka; disimpan sebagai ZIP"
+        ]
+      },
+      {
+        "label": "RAR",
+        "cells": ["Kaedah tersendiri", "Banyak fail dan folder", "Tidak dibuka"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bolehkah GladOffice membuat ZIP daripada fail saya?",
+      "a": "Bukan daripada fail yang anda pilih. Ia menulis ZIP apabila anda menyimpan arkib lain sebagai ZIP dan apabila anda memuat turun beberapa fail yang diekstrak serentak."
+    },
+    {
+      "q": "Mengapakah DOCX atau EPUB tidak dibuka sebagai arkib?",
+      "a": "GladOffice memilih aplikasi mengikut sambungan. `.docx` dibuka dalam aplikasi Dokumen dan `.epub` dalam aplikasi E-buku. Untuk melihat isi fail sedemikian sebagai arkib, namakan semula salinannya supaya berakhir dengan `.zip`."
+    }
+  ],
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
+}

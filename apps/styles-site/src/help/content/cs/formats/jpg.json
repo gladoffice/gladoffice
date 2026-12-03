@@ -1,0 +1,112 @@
+{
+  "title": "Soubor JPG (JPEG): co je zač a jak ho převést | GladOffice",
+  "description": "JPG je standardní formát fotek. Zjistěte, jak funguje jeho ztrátová komprese a co neuchová, a upravte nebo převeďte JPG zdarma v prohlížeči.",
+  "h1": "JPG",
+  "name": "Obrázek JPEG",
+  "lead": "JPG, označovaný také JPEG, je nejběžnější formát fotek. Zmenšuje soubory vypouštěním detailů, které oko sotva rozliší.",
+  "facts": [
+    {
+      "label": "Přípony",
+      "value": "`.jpg`, `.jpeg`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`image/jpeg`"
+    },
+    {
+      "label": "Autor",
+      "value": "The Joint Photographic Experts Group"
+    },
+    {
+      "label": "První vydání",
+      "value": "1992"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Ztrátový rastrový obrázek bez průhlednosti"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 10918-1, ITU-T T.81"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor JPG",
+      "paragraphs": [
+        "JPEG rozděluje obrázek na malé bloky a barvy každého bloku ukládá v úsporné podobě; s klesající kvalitou zachovává méně jemných detailů. Fotky s plynulými přechody se komprimují velmi dobře. U ostrých hran a textu vznikají rozmazané lemy zvané artefakty.",
+        "Při každém otevření, změně a novém uložení JPG se ztratí další drobné detaily. Uchovejte originál a pracovní kopii ukládejte jako PNG nebo PSD, pokud ji upravujete opakovaně."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "Barvy v 8 bitech na kanál, obvykle uložené jako jas a dva barevné kanály s nižším rozlišením."
+        },
+        {
+          "text": "Bez průhlednosti a vrstev."
+        },
+        {
+          "text": "Data fotoaparátu v EXIF: datum, fotoaparát, expozice, orientace a často poloha GPS."
+        },
+        {
+          "text": "Volitelně vložený barevný profil."
+        }
+      ]
+    },
+    {
+      "h2": "Co dělá aplikace Obrázek s JPG",
+      "paragraphs": [
+        "Aplikace Obrázek otevírá JPG vlastním dekodérem prohlížeče. Soubor › Uložit jako… JPEG se zeptá na kvalitu od 1 do 100 a zobrazí velikost výsledného souboru; začíná na 90. Běžné Uložit u JPG zachovává poslední zvolenou kvalitu, nebo 92, pokud jste žádnou nevybrali. JPEG nemá průhlednost, takže průhledné oblasti se ukládají na bílé.",
+        "Při uložení změněného obrázku se zapisují jen pixely: data EXIF jako datum, fotoaparát a poloha se odstraní. Pokud jste obrázek nezměnili, Uložit zachová původní soubor."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Otevírá a upravuje JPG s vrstvami a ukládá ho ve zvolené kvalitě. Ukládá JPG jako PNG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP nebo ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Komprese", "Průhlednost", "Otevře se v"],
+    "rows": [
+      {
+        "label": "JPG",
+        "cells": ["Ztrátová", "Ne", "Každý prohlížeč a program"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Bezeztrátová", "Ano", "Každý prohlížeč a program"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["Ztrátová nebo bezeztrátová", "Ano", "Současné prohlížeče, většina programů"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["Ztrátová nebo bezeztrátová", "Ano", "Současné prohlížeče, méně programů"]
+      },
+      {
+        "label": "HEIC",
+        "cells": ["Ztrátová", "Ano", "Zařízení Apple, některé další systémy"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Je JPG totéž co JPEG?",
+      "a": "Ano. `.jpg` a `.jpeg` jsou dvě podoby přípony stejného formátu. Starší verze Windows dovolovaly jen tři písmena, proto se rozšířilo `.jpg`."
+    },
+    {
+      "q": "Jak z fotky odstraním polohu?",
+      "a": "Otevřete JPG v aplikaci Obrázek, proveďte libovolnou změnu a uložte ho. Uložený soubor obsahuje jen pixely, bez dat EXIF, například polohy GPS."
+    },
+    {
+      "q": "Jak zmenším JPG?",
+      "a": "Uložte obrázek znovu jako JPEG v nižší kvalitě. Panel **Možnosti JPEG** při posunu jezdce ukazuje velikost souboru. Obrázek › Velikost obrázku… zmenší rozměry v pixelech."
+    }
+  ],
+  "related": ["formats/png", "formats/webp", "formats/heic"]
+}

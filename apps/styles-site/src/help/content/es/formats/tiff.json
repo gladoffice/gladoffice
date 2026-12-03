@@ -1,0 +1,101 @@
+{
+  "title": "Archivo TIFF: qué es y cómo abrirlo o convertirlo | GladOffice",
+  "description": "TIFF es el formato flexible de escáneres, impresión y archivos. Conoce su contenido; abre, edita o convierte TIFF gratis en cualquier navegador sin subirlo.",
+  "h1": "TIFF",
+  "name": "Formato de archivo de imagen etiquetado",
+  "lead": "TIFF es un formato usado por escáneres, impresoras, editoriales y archivos. Un archivo puede contener varias páginas y conservar cada detalle.",
+  "facts": [
+    {
+      "label": "Extensiones",
+      "value": "`.tif`, `.tiff`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`image/tiff`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Aldus, ahora Adobe"
+    },
+    {
+      "label": "Primera versión",
+      "value": "1986"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Mapas de bits descritos por etiquetas, comprimidos o no"
+    },
+    {
+      "label": "Estándar",
+      "value": "TIFF 6.0 (1992); TIFF/EP y TIFF/IT se basan en él"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo TIFF",
+      "paragraphs": [
+        "TIFF es una lista de etiquetas que describen imágenes: tamaño, modelo de color, profundidad de bits y compresión. Su flexibilidad lo hizo habitual en escáneres, fax, impresión y archivos fotográficos, y base de RAW como DNG.",
+        "La mayoría de los navegadores no muestra TIFF, por lo que un archivo de escáner o imprenta suele necesitar conversión para compartirlo."
+      ]
+    },
+    {
+      "h2": "Qué contiene",
+      "list": [
+        {
+          "text": "Una o varias páginas (directorios de archivos de imagen), cada una con tamaño y ajustes propios."
+        },
+        {
+          "text": "Color binario, escala de grises, paleta, RGB o CMYK, de 1 a 32 bits por canal."
+        },
+        {
+          "text": "Sin compresión o con LZW, Deflate, PackBits, fax CCITT o JPEG."
+        }
+      ]
+    },
+    {
+      "h2": "Qué hace Imagen con TIFF",
+      "paragraphs": [
+        "Imagen lee TIFF con su lector, cargado del sitio de GladOffice la primera vez, así que se abre en cualquier navegador, comprimido o no. Un archivo multipágina abre su página mayor; las demás no se abren. El editor trabaja con 8 bits por canal.",
+        "Guardar como TIFF crea una imagen RGBA con transparencia, sin comprimir salvo que elijas LZW o Deflate en **Compresión** en Guardar como. Sin compresión se conserva cada píxel, pero los archivos son grandes: una imagen de 4000 × 3000 px ocupa unos 48 MB. LZW y Deflate tampoco tienen pérdidas y ocupan mucho menos."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Abre en cualquier navegador la página más grande de un TIFF y guarda TIFF sin comprimir o con LZW o Deflate. Guarda un TIFF como PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP o ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Páginas", "Compresión", "Se abre en navegadores"],
+    "rows": [
+      {
+        "label": "TIFF",
+        "cells": ["Una o varias", "Ninguna, sin pérdidas o JPEG", "Solo Safari"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Una", "Sin pérdidas", "Todos"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Muchas", "Variable", "Todos, en el visor PDF"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "¿TIF es lo mismo que TIFF?",
+      "a": "Sí. `.tif` y `.tiff` son dos extensiones del mismo formato y ambas se abren en Imagen. Una imagen guardada como TIFF desde otro formato recibe `.tif`."
+    },
+    {
+      "q": "¿Imagen conserva TIFF de 16 bits o CMYK?",
+      "a": "No. Trabaja en RGB a 8 bits por canal: los TIFF de 16 bits o CMYK se convierten al abrir y se guardan como RGB de 8 bits."
+    },
+    {
+      "q": "¿Puedo abrir TIFF directamente desde mi ordenador?",
+      "a": "Sí. Si GladOffice está instalado como aplicación web, puedes abrir `.tif` y `.tiff` con él desde el gestor de archivos del sistema."
+    }
+  ],
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
+}

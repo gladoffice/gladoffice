@@ -1,0 +1,256 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A format page, `/help/formats/<ext>` (docs/spec/help-site.md, Page templates › Format).
+import BatchLink from '../../../../components/BatchLink.astro'
+import ConvertMap from '../../../../components/ConvertMap.astro'
+import EndCall from '../../../../components/EndCall.astro'
+import Faq from '../../../../components/Faq.astro'
+import GladLine from '../../../../components/GladLine.astro'
+import Related from '../../../../components/Related.astro'
+import Sections from '../../../../components/Sections.astro'
+import HelpPage from '../../../../layouts/HelpPage.astro'
+import { LANGS, languagesOf, pageIn, type HelpLang, type PageEntry } from '../../../../lib/content'
+import { ALIASES, appTileUse, formatIconUse } from '../../../../lib/format-icon'
+import { faqPage, techArticle } from '../../../../lib/jsonld'
+import { appLink, conversionRow, faqItems, relatedCard, upper } from '../../../../lib/parts'
+import { APPS, CONTENT, MODEL, absolute, html, langParam, pathOf } from '../../../../lib/site'
+import { escapeMarkup } from '@gladoffice/platform/escape'
+import { plainText } from '../../../../lib/text'
+import { formatTheme } from '../../../../lib/theme'
+import { fill, helpStrings } from '../../../../i18n/strings'
+import { specPathOf } from '../../../../../docs/lib/links'
+// the spec link is English (docs-site.md, Languages): on a translated page it says so
+const specLang = 'en'
+
+export function getStaticPaths() {
+  return MODEL.formats.flatMap((page) =>
+    LANGS.map((lang) => ({ params: { lang: langParam(lang), ext: page.key }, props: { lang, page } })),
+  )
+}
+interface Props {
+  lang: HelpLang
+  page: PageEntry<'formats'>
+}
+const { lang, page } = Astro.props
+const { data, translated } = pageIn(page, lang)
+/** the apps' names in the page's language, English on a fallback page (Languages) */
+const names = translated ? lang : 'en'
+const s = helpStrings(lang)
+const ext = page.key
+const FORMAT = upper(ext)
+const from = page.id
+const url = (id: string) => absolute(pathOf(id, lang))
+
+// the apps that open it, from file-kind (the default first), with the page's line for each
+const opening = APPS.appsOpening(ext)
+const lineFor = new Map(data.apps.map((a) => [a.app, a.text]))
+const first = opening[0]
+const button = first
+  ? { href: APPS.newLink(first), label: fill(s.openFormat, { format: FORMAT }) }
+  : undefined
+const spellings = [ext, ...Object.entries(ALIASES).filter(([, to]) => to === ext).map(([a]) => a)]
+const facts = [
+  ...data.facts.map((f) => ({ label: f.label, html: html(f.value, lang, from) })),
+  ...(opening.length
+    ? [{ label: s.glanceApp, html: opening.map((slug) => appLink(slug, lang, from, names)).join(', ') }]
+    : []),
+]
+const toOthers = MODEL.conversionsFrom(ext)
+const toThis = MODEL.conversionsTo(ext)
+/** what converts to it and what it converts to (Conversion diagrams), drawn when there is any */
+const convMap = MODEL.conversionMap({ format: ext })
+const convertsTo = convMap.some((g) => g.formats.some((f) => f.ext === ext && f.targets.length))
+const faq = faqItems(data.faq, lang, from)
+/** a conversion list, one per line (Conversion diagrams) */
+const convList = (pages: typeof toOthers) =>
+  `<ul class="conv conv-1">${pages.map((c) => conversionRow(c, lang, undefined, false)).join('')}</ul>`
+const mediaType = data.facts.find((f) => /media type|mime/i.test(f.label))?.value.replace(/`/g, '')
+// "On this page": the page's own sections in their order (Page templates › Format)
+const toc = [
+  ...data.sections.map((sec, i) => [`s${i}-h`, sec.h2]),
+  ...(opening.length ? [['apps-h', fill(s.appsThatOpen, { format: FORMAT })]] : []),
+  ...(convMap.length ? [['conv-h', s.conversions]] : []),
+  ...(data.compare ? [['cmp-h', fill(s.compared, { format: FORMAT })]] : []),
+  ...(faq.length ? [['faq-h', s.questions]] : []),
+]
+/** a GladOffice format's specification on the developer docs (docs-site.md, File formats) */
+const specHref = specPathOf(ext)
+const ghost = formatIconUse({ ext, size: 160, label: false, className: 'ghost' })
+/** a comparison row's label linked to its format page when the label names one */
+const rowLabel = (label: string) => {
+  const id = `formats/${label.toLowerCase()}`
+  return label.toLowerCase() !== ext && CONTENT.byId.has(id)
+    ? `<a href="${pathOf(id, lang)}">${escapeMarkup(label)}</a>`
+    : escapeMarkup(label)
+}
+---
+
+<HelpPage
+  lang={lang}
+  id={page.id}
+  title={data.title}
+  description={data.description}
+  languages={languagesOf(page)}
+  crumbs={[
+    { name: s.crumbHelp, url: url('help') },
+    { name: s.crumbFormats, url: url('formats') },
+    { name: FORMAT, url: url(page.id) },
+  ]}
+  jsonLd={[
+    techArticle({
+      headline: data.h1,
+      url: url(page.id),
+      description: data.description,
+      lang,
+      format: { name: data.name, extension: ext, ...(mediaType ? { mediaType } : {}) },
+    }),
+    ...(faq.length ? [faqPage(url(page.id), faq.map((f) => ({ q: f.q, a: plainText(f.plain) })))] : []),
+  ]}
+  bodyClass="t-format"
+  bodyStyle={formatTheme(ext)}
+>
+  <div class="hero">
+    <div class="hero-text">
+      <h1>{data.h1}<span class="fullname">{data.name}</span></h1>
+      <p class="lead" set:html={html(data.lead, lang, from)} />
+      {button && <p class="cta"><a class="btn" href={button.href}>{button.label}</a></p>}
+      {specHref && <p class="batch-line"><a href={specHref} hreflang={specLang}>{s.technicalSpec}</a></p>}
+    </div>
+    <div class="panel">
+      <div class="art art-format" aria-hidden="true">
+        <div class="pile" set:html={ghost + ghost + formatIconUse({ ext, size: 176 })} />
+      </div>
+      <aside class="glance" aria-labelledby="glance-h">
+        <h2 id="glance-h">{s.facts}</h2>
+        <dl>
+          {
+            facts.map((row) => (
+              <>
+                <dt>{row.label}</dt>
+                <dd set:html={row.html} />
+              </>
+            ))
+          }
+        </dl>
+      </aside>
+    </div>
+  </div>
+  <GladLine lang={lang} />
+  <nav class="toc" aria-labelledby="toc-h">
+    <h2 id="toc-h">{s.onThisPage}</h2>
+    <ul>{toc.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
+  </nav>
+
+  <Sections sections={data.sections} lang={lang} from={from} />
+
+  {
+    opening.length > 0 && (
+      <section aria-labelledby="apps-h" class="sec sec-split">
+        <div class="sec-h">
+          <h2 id="apps-h">{fill(s.appsThatOpen, { format: FORMAT })}</h2>
+        </div>
+        <div class="sec-b">
+          <table class="tbl stack">
+            <thead>
+              <tr>
+                <th scope="col">{s.appColumn}</th>
+                <th scope="col">{fill(s.appDoesColumn, { format: FORMAT })}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {opening.map((slug) => (
+                <tr>
+                  <th scope="row" class="app" set:html={appTileUse({ kind: slug, size: 28 }) + appLink(slug, lang, from, names)} />
+                  <td set:html={lineFor.has(slug) ? html(lineFor.get(slug)!, lang, from) : ''} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {spellings.length > 1 && (
+            <p class="intro spellings">
+              {spellings.map((e) => (
+                <code>.{e}</code>
+              ))}
+            </p>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    convMap.length > 0 && (
+      <section aria-labelledby="conv-h" class="sec">
+        <h2 id="conv-h">{s.conversions}</h2>
+        <ConvertMap lang={lang} names={names} groups={convMap} nested start={convertsTo ? ext : undefined} />
+        {/* the lists, folded: in the HTML for every reader, the conversions into this format on the left */}
+        {toThis.length + toOthers.length > 0 && (
+        <details class="conv-more">
+          <summary>{fill(s.moreConversions, { count: toThis.length + toOthers.length }, lang)}</summary>
+          <div class="grid2">
+            {toThis.length > 0 && (
+              <div>
+                <h3>{fill(s.conversionsTo, { format: FORMAT })}</h3>
+                <Fragment set:html={convList(toThis)} />
+              </div>
+            )}
+            {toOthers.length > 0 && (
+              <div>
+                <h3>{fill(s.conversionsFrom, { format: FORMAT })}</h3>
+                <Fragment set:html={convList(toOthers)} />
+              </div>
+            )}
+          </div>
+        </details>
+        )}
+        <BatchLink lang={lang} from={ext} />
+      </section>
+    )
+  }
+
+  {
+    data.compare && (
+      <section aria-labelledby="cmp-h" class="sec sec-split">
+        <div class="sec-h">
+          <h2 id="cmp-h">{fill(s.compared, { format: FORMAT })}</h2>
+        </div>
+        <div class="sec-b">
+          <div class="scroll">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  {data.compare.columns.map((c) => (
+                    <th scope="col">{c}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {data.compare.rows.map((r) => (
+                  <tr>
+                    <th scope="row" set:html={rowLabel(r.label)} />
+                    {r.cells.map((c) => (
+                      <td>{c}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
+  <Related heading={s.relatedFormats} cards={data.related.map((id) => relatedCard(id, lang, from, names))} />
+  {
+    button && (
+      <EndCall
+        art={formatIconUse({ ext, size: 64 })}
+        heading={fill(s.endFormat, { format: FORMAT })}
+        text={s.endFormatText}
+        button={button}
+      />
+    )
+  }
+</HelpPage>

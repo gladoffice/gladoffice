@@ -1,0 +1,87 @@
+{
+  "title": "Soubor AVIF: co to je, otevření a převod | GladOffice",
+  "description": "AVIF je moderní obrazový formát založený na AV1, menší než JPG a WebP. Které prohlížeče ho otevřou, úpravy a převod AVIF zdarma na vašem zařízení.",
+  "h1": "AVIF",
+  "name": "AV1 Image File Format",
+  "lead": "AVIF ukládá obrázky pomocí videokodeku AV1. Při stejné kvalitě často vytváří mnohem menší soubory než JPG a podporuje průhlednost i HDR.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.avif`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`image/avif`"
+    },
+    {
+      "label": "Autor",
+      "value": "The Alliance for Open Media"
+    },
+    {
+      "label": "První vydání",
+      "value": "2019"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Obrázek komprimovaný pomocí AV1 v kontejneru HEIF"
+    },
+    {
+      "label": "Standard",
+      "value": "AV1 Image File Format (AVIF), AOMedia"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor AVIF",
+      "paragraphs": [
+        "AVIF používá stejný kontejner jako HEIC, ale s kodekem AV1 bez licenčních poplatků místo HEVC. Umí ukládat 8, 10 či 12 bitů na kanál, široký barevný gamut, HDR, alfa kanál a sekvence obrázků.",
+        "Současné verze Chrome, Edge, Firefox a Safari zobrazují AVIF. Mnoho starších programů a nahrávacích formulářů ho ještě nepřijímá, což bývá obvyklý důvod převodu na JPG či PNG."
+      ]
+    },
+    {
+      "h2": "Co aplikace Obrázek dělá s AVIF",
+      "paragraphs": [
+        "Aplikace Obrázek otevírá AVIF vlastním dekodérem prohlížeče, takže se otevře tam, kde prohlížeč AVIF zobrazí. Pracuje s 8 bity na kanál: HDR a barvy mimo standardní sRGB se nezachovají a animované AVIF se otevře jako první snímek.",
+        "Ukládání jako AVIF funguje v každém prohlížeči: kodér je modul WebAssembly z vlastního webu GladOffice, načtený při prvním uložení a spuštěný na pozadí. Uložit jako AVIF se ptá na kvalitu od 1 do 100 s výchozí hodnotou 60 a ukazuje výslednou velikost souboru. Kódování velkého obrázku trvá několik sekund."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Otevírá AVIF tam, kde ho prohlížeč dekóduje, a ukládá AVIF v každém prohlížeči při zvolené kvalitě. Ukládá AVIF jako PNG, JPEG, WebP, TIFF, PSD, GIF, TGA, BMP nebo ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Kodek", "Bez licenčních poplatků", "Otevře se v"],
+    "rows": [
+      {
+        "label": "AVIF",
+        "cells": ["AV1", "Ano", "Současné prohlížeče"]
+      },
+      {
+        "label": "HEIC",
+        "cells": ["HEVC", "Ne", "Zařízení Apple, Safari"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["VP8 nebo bezztrátový", "Ano", "Současné prohlížeče"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["JPEG", "Ano", "Všude"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Proč nemůžu otevřít obrázek AVIF?",
+      "a": "Starší prohlížeče, například Safari před verzí 16, nemají dekodér AVIF. Aktualizujte prohlížeč nebo použijte současný Chrome, Edge či Firefox."
+    },
+    {
+      "q": "Je AVIF lepší než WebP?",
+      "a": "AVIF obvykle vytváří menší soubory při stejné kvalitě, ale kóduje se pomaleji a otevře ho méně programů. WebP přijímá více míst."
+    }
+  ],
+  "related": ["formats/webp", "formats/heic", "formats/jpg"]
+}

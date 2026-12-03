@@ -123,7 +123,7 @@ it('Remove takes the chosen categories out of a fresh capture and reopens the ta
   expect(f.reopen).toHaveBeenCalledWith(
     f.tabs[0],
     expect.objectContaining({ id: 'report', bytes: new Uint8Array([2]) }),
-    true,
+    { carried: true },
   )
   await vi.waitFor(() => expect(f.notify).toHaveBeenCalled())
 })

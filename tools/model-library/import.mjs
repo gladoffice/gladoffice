@@ -177,7 +177,7 @@ async function importPolyhaven(limit) {
       putModel(catalogue, glb, {
         id: polyhavenId(catalogue, id),
         name: asset.name,
-        tags: [...(asset.tags ?? []), ...words, 'realistic', 'pbr'],
+        tags: [...(asset.tags ?? []).map(polyhaven.correctTag), ...words, 'realistic', 'pbr'],
         category: polyhavenCategory(path),
         source: 'polyhaven',
         pack: 'polyhaven',

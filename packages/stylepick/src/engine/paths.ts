@@ -16,12 +16,16 @@ export interface OptionFile {
 export const optionPath = (item: Item, id: string) =>
   `${DATA_HASH}/option/${item}/${id.replace(/:/g, '~')}.json`
 
+/** `<hash>/never.json`: `{ [styleId]: StyleNever }`, the styles with a never list (4.5). */
+export const neverPath = `${DATA_HASH}/never.json`
+
 /** the style buckets' count: `style/<NN>.json` */
 const STYLE_BUCKETS = 64
 
 /**
  * `<hash>/style/<NN>.json`: `{ [styleId]: { [item]: optionId } }`, each style's own option of
- * every item (its defaults), for Start blank (5.8.13), bucketed as the briefs are.
+ * every item (its defaults), for Start blank (5.8.13) and the never check (4.5), bucketed as
+ * the briefs are.
  */
 export const stylePath = (id: string) =>
   `${DATA_HASH}/style/${String(fnv1a(id) % STYLE_BUCKETS).padStart(2, '0')}.json`

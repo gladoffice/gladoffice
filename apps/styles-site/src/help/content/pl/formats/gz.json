@@ -1,0 +1,87 @@
+{
+  "title": "Pliki GZ i TGZ: czym są i jak je otworzyć | GladOffice",
+  "description": ".gz to jeden plik skompresowany gzip; .tar.gz lub .tgz to całe archiwum TAR. Otwieraj oba w przeglądarce, wypakuj lub zapisz jako ZIP. Za darmo.",
+  "h1": "GZ",
+  "name": "Plik skompresowany gzip",
+  "lead": "gzip kompresuje jeden plik. `.gz` może zawierać pojedynczy dziennik lub plik danych albo, jako `.tar.gz` i `.tgz`, archiwum TAR z wieloma plikami i folderami.",
+  "facts": [
+    {
+      "label": "Rozszerzenia",
+      "value": "`.gz`, `.tgz` (także `.tar.gz`)"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/gzip`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Jean-loup Gailly i Mark Adler, dla projektu GNU"
+    },
+    {
+      "label": "Pierwsze wydanie",
+      "value": "1992"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 1952"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Jeden strumień skompresowany Deflate z krótkim nagłówkiem"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik GZ",
+      "paragraphs": [
+        "gzip kompresuje pojedynczy strumień bajtów metodą Deflate, używaną także przez ZIP. Nagłówek może zawierać oryginalną nazwę i datę pliku. Ponieważ mieści jeden plik, narzędzia uniksowe najpierw łączą pliki w TAR, a potem kompresują TAR, co daje `.tar.gz`, często skracane do `.tgz`.",
+        "`.gz` spotkasz w oprogramowaniu do pobrania, dziennikach serwerów (`access.log.gz`), eksportach danych i kopiach zapasowych."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice otwiera GZ",
+      "list": [
+        {
+          "text": "Rozpakowuje plik własnym dekoderem gzip przeglądarki."
+        },
+        {
+          "text": "Gdy rozpakowane dane są TAR, archiwum jest pokazywane ze wszystkimi plikami i folderami, niezależnie od nazwy."
+        },
+        {
+          "text": "Każdy inny `.gz` jest pokazywany jako jeden zawarty plik, z nazwą zapisaną w nagłówku lub nazwą pliku bez `.gz`. Możesz stamtąd go otworzyć, np. dziennik w [Kod i tekst](apps/text)."
+        },
+        {
+          "text": "Plik `.tar.gz` lub `.tgz`, który po wypakowaniu przekracza 500 MB, jest za duży do otwarcia. Pojedynczy plik większy niż 500 MB pojawia się na liście, ale nie jest wypakowywany."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Rozpakowuje, wyświetla pliki z `.tar.gz`, otwiera i wypakowuje je oraz zapisuje zawartość jako ZIP."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Zawiera", "Kompresja"],
+    "rows": [
+      {
+        "label": "GZ",
+        "cells": ["Jeden plik", "Deflate"]
+      },
+      {
+        "label": "TAR.GZ / TGZ",
+        "cells": ["TAR z wieloma plikami", "Deflate na całym TAR"]
+      },
+      {
+        "label": "ZIP",
+        "cells": ["Wiele plików", "Deflate, każdy plik osobno"]
+      },
+      {
+        "label": "TAR.BZ2, TAR.XZ",
+        "cells": ["TAR z wieloma plikami", "bzip2 lub xz; nieotwierane przez GladOffice"]
+      }
+    ]
+  },
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
+}

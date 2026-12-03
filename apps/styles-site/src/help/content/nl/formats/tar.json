@@ -1,0 +1,79 @@
+{
+  "title": "TAR-bestand: openen en uitpakken | GladOffice",
+  "description": "TAR is het Unix-archiefformaat: bestanden en mappen in één ongecomprimeerd bestand. Open een TAR in je browser, pak het uit of sla het gratis op als ZIP.",
+  "h1": "TAR",
+  "name": "Tape-archief",
+  "lead": "Een TAR-bestand zet meerdere bestanden en mappen, met hun datums en Unix-machtigingen, achter elkaar in één bestand. Het comprimeert ze niet; dat doet gzip, dat er een `.tar.gz` van maakt.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.tar`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/x-tar`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "Unix (Version 7), later gestandaardiseerd in POSIX"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Een ongecomprimeerd archief met blokken van 512 bytes"
+    },
+    {
+      "label": "Varianten",
+      "value": "ustar, GNU tar, pax"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een TAR-bestand?",
+      "paragraphs": [
+        "TAR begon als het Unix-programma voor tape-archivering. Elk bestand krijgt een header van 512 bytes met naam, grootte, datum, eigenaar en machtigingen, gevolgd door de inhoud. Er is geen inhoudsopgave aan het einde, dus een lezer doorloopt het archief vanaf het begin.",
+        "Omdat TAR zelf niet comprimeert, wordt het vrijwel altijd gecombineerd met een compressor: gzip geeft `.tar.gz` of `.tgz`, bzip2 `.tar.bz2`, xz `.tar.xz`. Broncode en Linux-software worden vaak zo gedeeld."
+      ]
+    },
+    {
+      "h2": "Wat GladOffice in een TAR leest",
+      "list": [
+        {
+          "text": "ustar-headers, lange GNU-namen en pax-records voor lange paden, grote bestandsgroottes en datums."
+        },
+        {
+          "text": "Bestanden en mappen. Symbolische koppelingen, harde koppelingen en apparaten worden weggelaten."
+        },
+        {
+          "text": "`.tar`, `.tar.gz` en `.tgz`. Een `.tar.bz2` of `.tar.xz` opent niet."
+        },
+        {
+          "text": "Eigenaren en machtigingen worden niet getoond en blijven niet behouden bij uitpakken of opslaan als ZIP."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Toont bestanden als boomstructuur, opent elk bestand in zijn app, pakt ze uit op Windows, macOS of Linux en slaat het archief op als ZIP."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Gecomprimeerd", "Behoudt Unix-machtigingen", "Gebruikelijk gebruik"],
+    "rows": [
+      {
+        "label": "TAR",
+        "cells": ["Nee", "Ja", "Bestanden bundelen vóór compressie"]
+      },
+      {
+        "label": "TAR.GZ",
+        "cells": ["Ja, gzip", "Ja", "Broncode en Linux-software"]
+      },
+      {
+        "label": "ZIP",
+        "cells": ["Ja, elk bestand", "Meestal niet", "Bestanden delen op elk systeem"]
+      }
+    ]
+  },
+  "related": ["formats/gz", "formats/zip", "formats/7z"]
+}

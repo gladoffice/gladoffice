@@ -1,0 +1,100 @@
+{
+  "title": "Berkas PNG: cara membuka dan mengonversinya | GladOffice",
+  "description": "PNG adalah format gambar tanpa kehilangan data dengan transparansi. Kenali isinya, kapan memakainya selain JPG, lalu edit atau konversi gratis di browser.",
+  "h1": "PNG",
+  "name": "Portable Network Graphics",
+  "lead": "PNG menyimpan gambar tanpa kehilangan detail dan dapat mempertahankan area transparan. Cocok untuk tangkapan layar, logo, diagram, serta gambar dengan tepi tajam atau teks.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.png`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`image/png`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "PNG Development Group, kini dipelihara di W3C"
+    },
+    {
+      "label": "Rilis pertama",
+      "value": "1996"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Gambar raster tanpa kehilangan data, dikompresi dengan DEFLATE"
+    },
+    {
+      "label": "Standar",
+      "value": "ISO/IEC 15948, spesifikasi PNG W3C"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas PNG",
+      "paragraphs": [
+        "PNG dibuat pada 1990-an sebagai pengganti GIF yang bebas. Kompresinya tanpa kehilangan data: setiap piksel yang disimpan kembali persis. PNG dapat memuat warna penuh dengan kanal alfa, sehingga tepinya dapat memudar ke latar.",
+        "Karena tidak ada yang dibuang, foto PNG sering beberapa kali lebih besar daripada foto yang sama dalam JPG. Untuk foto, JPG, WebP, atau AVIF biasanya lebih sesuai."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "Tanda pengenal 8-byte, lalu blok: `IHDR` berisi ukuran dan jenis warna, `IDAT` berisi piksel terkompresi, serta `IEND` di akhir."
+        },
+        {
+          "text": "Warna berupa abu-abu, palet (hingga 256 warna), atau RGB penuh, hingga 16 bit per kanal, dengan atau tanpa alfa."
+        },
+        {
+          "text": "Blok opsional untuk profil warna, gamma, serta teks seperti penulis atau perangkat lunak."
+        },
+        {
+          "text": "PNG animasi (APNG) menambahkan bingkai dalam blok tambahan; program yang tidak mengenalinya menampilkan gambar pertama."
+        }
+      ]
+    },
+    {
+      "h2": "Cara aplikasi Gambar menangani PNG",
+      "paragraphs": [
+        "Aplikasi Gambar membuka PNG dengan decoder browser dan menyimpannya tanpa kehilangan data, termasuk transparansi. Gambar baru disimpan sebagai PNG kecuali Anda memilih format lain. SVG, HEIC, JPEG XL, dan RAW kamera yang dapat dibuka tetapi tidak dapat ditulis aplikasi juga disimpan sebagai PNG.",
+        "Editor bekerja pada 8 bit per kanal, sehingga PNG 16-bit dibuka pada 8 bit. PNG animasi (APNG) dibuka sebagai rangkaian bingkai beserta jedanya, dan animasi yang disimpan sebagai PNG menjadi APNG. Simpan Sebagai juga dapat membatasi palet PNG diam dari 256 hingga 16 warna agar filenya lebih kecil. Blok teks dan profil warna tidak ditulis saat gambar yang telah diubah disimpan."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Membuka dan mengedit PNG dengan lapisan, lalu menyimpan tanpa kehilangan data beserta transparansi. Menyimpan PNG sebagai JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP, atau ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kompresi", "Transparansi", "Cocok untuk"],
+    "rows": [
+      {
+        "label": "PNG",
+        "cells": ["Tanpa kehilangan data", "Ya, halus", "Tangkapan layar, logo, teks, diagram"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Dengan kehilangan data", "Tidak", "Foto"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["Dengan atau tanpa kehilangan data", "Ya, halus", "Gambar di halaman web"]
+      },
+      {
+        "label": "GIF",
+        "cells": ["Tanpa kehilangan data, 256 warna", "Hanya aktif atau nonaktif", "Animasi kecil"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/webp", "formats/gif"],
+  "faq": [
+    {
+      "q": "Bisakah saya membuat latar PNG transparan?",
+      "a": "Ya. Gunakan Gambar › Hapus latar belakang…, atau pilih latar belakang dan tekan Delete, lalu simpan sebagai PNG."
+    }
+  ]
+}

@@ -21,7 +21,7 @@ Key facts:
 ## Styles
 
 - [GladOffice styles](https://gladoffice.com/styles/): a page for each of more than 1,100 visual styles (woodcut, ink wash, Bauhaus, vaporwave and many more), each with its colours in light and dark, its two fonts, sample pictures, a live website made in the style, a ready prompt that tells an AI how to design in it, similar styles, and every GladOffice template made in it, each opening in the app. Filter by family, era, region, use, complexity and mood.
-- In other languages: [French](https://gladoffice.com/styles/fr/), [Simplified Chinese](https://gladoffice.com/styles/zh/), [Traditional Chinese](https://gladoffice.com/styles/zh-TW/), [German](https://gladoffice.com/styles/de/), [Spanish](https://gladoffice.com/styles/es/), [Japanese](https://gladoffice.com/styles/ja/), [Korean](https://gladoffice.com/styles/ko/), [Portuguese](https://gladoffice.com/styles/pt/), [Italian](https://gladoffice.com/styles/it/)
+- In other languages: [French](https://gladoffice.com/fr/styles/), [Simplified Chinese](https://gladoffice.com/zh/styles/), [Traditional Chinese](https://gladoffice.com/zh-TW/styles/), [German](https://gladoffice.com/de/styles/), [Spanish](https://gladoffice.com/es/styles/), [Japanese](https://gladoffice.com/ja/styles/), [Korean](https://gladoffice.com/ko/styles/), [Portuguese](https://gladoffice.com/pt/styles/), [Italian](https://gladoffice.com/it/styles/)
 
 ## Formats
 

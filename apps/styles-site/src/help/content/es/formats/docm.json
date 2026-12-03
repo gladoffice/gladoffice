@@ -1,0 +1,89 @@
+{
+  "title": "Archivo DOCM: abre Word con macros de forma segura | GladOffice",
+  "description": "DOCM es un documento Word que puede incluir macros VBA. Ábrelo y edítalo en tu navegador sin ejecutarlas; consérvalas al guardar o elimínalas.",
+  "h1": "DOCM",
+  "name": "Documento Word habilitado para macros",
+  "lead": "Un DOCM es un documento Word que puede contener macros VBA, pequeños programas que se ejecutan dentro de Word. Aparte de las macros, usa el mismo formato que DOCX.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.docm`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/vnd.ms-word.document.macroEnabled.12`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "ZIP de partes XML, con las macros en `word/vbaProject.bin`"
+    },
+    {
+      "label": "Misma familia que",
+      "value": "[DOCX](formats/docx) y [DOTX](formats/dotx)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo DOCM",
+      "paragraphs": [
+        "Desde Office 2007, Word separa los documentos con macros de los que no las tienen. Un archivo guardado con macros recibe la extensión `.docm` y otro tipo de contenido principal, para que sepas antes de abrirlo que puede ejecutar código en Word.",
+        "Las macros se escriben en VBA. Automatizan tareas como rellenar campos, pero también pueden propagar malware; por eso Word bloquea las macros de archivos descargados de internet."
+      ]
+    },
+    {
+      "h2": "Cómo trata GladOffice las macros",
+      "list": [
+        {
+          "text": "Las macros nunca se ejecutan. Documento solo abre el texto y el diseño del documento."
+        },
+        {
+          "text": "Las macros se conservan como datos. Guardar como DOCM o DOTM las vuelve a escribir intactas."
+        },
+        {
+          "text": "Guardar como DOCX o DOTX elimina el proyecto de macros y sus enlaces. El cuadro Guardar como avisa «Las macros no se guardan en este formato» antes de guardar."
+        },
+        {
+          "text": "No puedes ver ni editar el propio código VBA."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Abre y edita DOCM sin ejecutar sus macros, lo guarda conservándolas o guarda una copia sin ellas como DOCX."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Macros", "Plantilla"],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": ["No", "No"]
+      },
+      {
+        "label": "DOCM",
+        "cells": ["Sí", "No"]
+      },
+      {
+        "label": "DOTX",
+        "cells": ["No", "Sí"]
+      },
+      {
+        "label": "DOTM",
+        "cells": ["Sí", "Sí"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
+  "faq": [
+    {
+      "q": "¿Es seguro abrir un DOCM en GladOffice?",
+      "a": "GladOffice nunca ejecuta macros, así que abrir el archivo no ejecuta su código. Las macros permanecen en el archivo, por lo que debes tener cuidado si luego lo abres en Word."
+    }
+  ]
+}

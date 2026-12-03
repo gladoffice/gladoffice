@@ -771,7 +771,6 @@ export const ko = {
   appGroupChartActions: '차트 작업',
   appRemoveFromSheet: '시트에서 제거',
   // AI Tab
-  appGroupAiAssistant: 'AI 도우미',
   // Insert tab
   appGroupTables: '표',
   appFromSelection: '현재 선택 영역 기준',

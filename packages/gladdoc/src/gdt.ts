@@ -53,6 +53,16 @@ export const BLOCK_ATTRS: Readonly<Record<string, readonly string[]>> = {
 /** kinds that may have content lines */
 const TEXTUAL = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8', 'h9'])
 export const CONTAINERS = new Set(['comment', 'footnote', 'endnote'])
+/** A table holds rows, a row cells, a cell or a container blocks; a paragraph or raw block none. */
+const holds = (parent: string, kid: string): boolean =>
+  parent === 'tbl'
+    ? kid === 'row'
+    : parent === 'row'
+      ? kid === 'cell'
+      : (parent === 'cell' || CONTAINERS.has(parent)) &&
+        kid !== 'row' &&
+        kid !== 'cell' &&
+        !CONTAINERS.has(kid)
 
 /** a line a git conflict leaves */
 
@@ -128,6 +138,9 @@ export function parseBlocks(lines: string[], path: string, first = 1): Blk[] {
       b.attrs.push([k, v])
     }
     if (depth > stack.length) fail('indented deeper than its parent')
+    const parent = depth ? stack[depth - 1]! : undefined
+    if (parent && !holds(parent.kind, kind))
+      fail(`a ${parent.kind} block cannot hold a ${kind} block`)
     stack.length = depth + 1
     stack[depth] = b
     if (depth === 0) roots.push(b)

@@ -1,0 +1,112 @@
+{
+  "title": "Arquivo JPG (JPEG): o que é e como converter | GladOffice",
+  "description": "JPG é o formato padrão de fotos. Veja como funciona a compressão com perdas, o que não comporta e edite ou converta JPG grátis no navegador.",
+  "h1": "JPG",
+  "name": "Imagem JPEG",
+  "lead": "JPG, também escrito JPEG, é o formato mais comum de fotos. Reduz arquivos descartando detalhes que o olho quase não percebe.",
+  "facts": [
+    {
+      "label": "Extensões",
+      "value": "`.jpg`, `.jpeg`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`image/jpeg`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Joint Photographic Experts Group"
+    },
+    {
+      "label": "Primeiro lançamento",
+      "value": "1992"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Imagem raster com perdas, sem transparência"
+    },
+    {
+      "label": "Padrão",
+      "value": "ISO/IEC 10918-1, ITU-T T.81"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo JPG",
+      "paragraphs": [
+        "JPEG divide a imagem em pequenos blocos e armazena as cores de cada bloco de forma compacta, mantendo menos detalhes finos conforme a qualidade diminui. Fotos com gradientes suaves são muito bem comprimidas. Bordas nítidas e texto mostram halos borrados, chamados artefatos.",
+        "Cada vez que um JPG é aberto, alterado e salvo novamente, perde-se um pouco mais de detalhe. Guarde um original e salve a cópia de trabalho como PNG ou PSD se for editar muitas vezes."
+      ]
+    },
+    {
+      "h2": "O que há dentro",
+      "list": [
+        {
+          "text": "Cor em 8 bits por canal, geralmente armazenada como luminosidade mais dois canais de cor em resolução menor."
+        },
+        {
+          "text": "Sem transparência nem camadas."
+        },
+        {
+          "text": "Dados de câmera em EXIF: data, câmera, exposição, orientação e frequentemente localização GPS."
+        },
+        {
+          "text": "Opcionalmente, um perfil de cor incorporado."
+        }
+      ]
+    },
+    {
+      "h2": "O que o app Imagem faz com JPG",
+      "paragraphs": [
+        "O app Imagem abre JPG com o decodificador do navegador. Arquivo › Salvar Como… JPEG pede qualidade de 1 a 100 e mostra o tamanho resultante; começa em 90. Salvar um JPG mantém a última qualidade escolhida para ele, ou 92 se você não escolheu nenhuma. JPEG não tem transparência, então áreas transparentes são salvas em branco.",
+        "Ao salvar uma imagem alterada, só os pixels são gravados: dados EXIF como data, câmera e localização são removidos. Se você não alterou a imagem, Salvar mantém o arquivo original."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Abre e edita JPG com camadas e salva na qualidade escolhida. Salva JPG como PNG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP ou ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Compressão", "Transparência", "Abre em"],
+    "rows": [
+      {
+        "label": "JPG",
+        "cells": ["Com perdas", "Não", "Todos os navegadores e programas"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Sem perdas", "Sim", "Todos os navegadores e programas"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["Com ou sem perdas", "Sim", "Navegadores atuais, maioria dos programas"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["Com ou sem perdas", "Sim", "Navegadores atuais, menos programas"]
+      },
+      {
+        "label": "HEIC",
+        "cells": ["Com perdas", "Sim", "Dispositivos Apple, alguns outros sistemas"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "JPG é igual a JPEG?",
+      "a": "Sim. `.jpg` e `.jpeg` são duas grafias do mesmo formato. Versões antigas do Windows permitiam apenas três letras, então `.jpg` se popularizou."
+    },
+    {
+      "q": "Como removo a localização de uma foto?",
+      "a": "Abra o JPG no app Imagem, faça qualquer alteração e salve. O arquivo salvo contém apenas pixels, sem dados EXIF como localização GPS."
+    },
+    {
+      "q": "Como reduzo um JPG?",
+      "a": "Salve novamente como JPEG com qualidade menor. O cartão **Opções de JPEG** informa o tamanho do arquivo conforme você move o controle. Imagem › Tamanho da imagem… reduz as dimensões em pixels."
+    }
+  ],
+  "related": ["formats/png", "formats/webp", "formats/heic"]
+}

@@ -1,0 +1,97 @@
+{
+  "title": "File M4A: cos'è e come aprirlo o convertirlo | GladOffice",
+  "description": "M4A è audio MPEG-4, di solito AAC, usato da Apple e molti telefoni. Scopri cosa contiene, modificalo gratis nel browser e convertilo in MP3 o WAV.",
+  "h1": "M4A",
+  "name": "Audio MPEG-4",
+  "lead": "Un M4A è un MP4 contenente solo audio, di solito compresso con AAC. Lo salvano Apple Music, iTunes e molti registratori telefonici.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.m4a`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`audio/mp4`, anche `audio/x-m4a`"
+    },
+    {
+      "label": "Contenitore",
+      "value": "MP4, il formato ISO base media"
+    },
+    {
+      "label": "Audio interno",
+      "value": "Di solito AAC (con perdita), talvolta Apple Lossless (ALAC)"
+    },
+    {
+      "label": "Creato da",
+      "value": "MPEG (contenitore e AAC); il nome `.m4a` viene da Apple"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file M4A",
+      "paragraphs": [
+        "M4A usa lo stesso contenitore del video MP4, con la sola traccia audio. L'estensione `.m4a` indica a lettori e computer che non c'è immagine da mostrare.",
+        "La maggior parte degli M4A contiene AAC, che suona meglio di MP3 allo stesso bitrate. Alcuni contengono Apple Lossless, che conserva ogni campione, quindi l'estensione da sola non indica se il file ha perdite."
+      ]
+    },
+    {
+      "h2": "Cosa contiene",
+      "list": [
+        {
+          "text": "Un blocco `ftyp` che indica il tipo di file, un `moov` che descrive la traccia e un `mdat` con l'audio compresso."
+        },
+        {
+          "text": "Spesso tag nel blocco `moov`: titolo, artista, album e copertina."
+        },
+        {
+          "text": "Una lista di montaggio che indica al lettore di saltare l'inizio silenzioso aggiunto dal codificatore AAC."
+        }
+      ]
+    },
+    {
+      "h2": "Cosa scrive GladOffice in M4A",
+      "paragraphs": [
+        "L'app Audio scrive AAC-LC a 192 kbit/s, mono o stereo, a 44.1 o 48 kHz; altre frequenze vengono ricampionate a 48 kHz. Il generatore MP4 colloca la descrizione della traccia prima dell'audio, così la riproduzione può iniziare prima del caricamento completo, e aggiunge una lista di montaggio che salta i campioni iniziali del codificatore.",
+        "La codifica AAC avviene tramite il codificatore WebCodecs del browser. Firefox non ha un codificatore AAC, quindi non offre M4A. Dove M4A non può essere scritto, Salva trasforma l'M4A aperto in un WAV con lo stesso nome e l'originale resta com'era."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Apre M4A se il browser lo decodifica e lo salva in M4A dove il browser codifica AAC oppure in MP3, WAV, FLAC o Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Contenitore", "Audio", "Note"],
+    "rows": [
+      {
+        "label": "M4A",
+        "cells": ["MP4", "AAC o Apple Lossless", "Tag e copertina nel file"]
+      },
+      {
+        "label": "AAC",
+        "cells": ["Nessuno (frame ADTS)", "AAC", "Flusso grezzo; poco spazio per i tag"]
+      },
+      {
+        "label": "MP4",
+        "cells": ["MP4", "Video con audio", "Stesso contenitore con traccia immagine"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Nessuno (frame MP3)", "MP3", "Si riproduce su più dispositivi vecchi"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Cosa succede a un M4A Apple Lossless quando lo salvo?",
+      "a": "Se il browser lo apre e codifica AAC, Salva lo riscrive in AAC, con perdita; se non può codificare AAC, crea un WAV con lo stesso nome. Scegli File › Salva con nome e FLAC o WAV per mantenerlo senza perdita."
+    },
+    {
+      "q": "Copertina e tag vengono conservati?",
+      "a": "Non dopo una modifica. L'M4A scritto dall'app Audio non ha titolo, artista o copertina. Salvato senza modifiche, li conserva."
+    }
+  ],
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
+}

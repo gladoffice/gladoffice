@@ -20,6 +20,7 @@ import { installFocusGuard } from './focus-guard'
 import { isLang, type Lang } from '@gladoffice/i18n'
 import {
   captureFailure,
+  newerField,
   setAiAvailable,
   setAiDirect,
   setTheme,
@@ -32,7 +33,7 @@ import { createAgentWriterClient } from './agent-writer-rpc'
 import { createEditorAgentEndpoint } from './agent-endpoint'
 import { createEditorFileBridge } from './editor-file-bridge'
 import { designService, stylePickerService } from './style-service'
-import { isStaleChunkError, isStalePreload } from './stale-build'
+import { isStaleChunkError, watchFailedChunks } from './stale-build'
 import {
   copyText,
   errorDetails,
@@ -298,7 +299,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         new CustomEvent('gladoffice-theme-changed', { detail: { theme: data.theme } }),
       )
     } else if (data.type === 'read-only') {
-      handle?.setReadOnly?.(data.readOnly)
+      // an editor with no read-only state of its own takes no input at all (shell.md)
+      if (handle?.setReadOnly) handle.setReadOnly(data.readOnly)
+      else document.body.inert = data.readOnly
     } else if (data.type === 'lang') {
       currentLang = data.lang
       applyDocumentLanguage(data.lang)
@@ -320,6 +323,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         ...(data.newFrom ? { newFrom: data.newFrom } : {}),
         openWith: data.openWith,
         ...(data.versionHistory ? { versionHistory: data.versionHistory } : {}),
+        ...(data.saveWithNote ? { saveWithNote: data.saveWithNote } : {}),
         ...(data.openFolder ? { openFolder: data.openFolder } : {}),
         ...(data.saveTypes ? { saveTypes: data.saveTypes } : {}),
         ...(data.inspectDocument ? { inspectDocument: data.inspectDocument } : {}),
@@ -369,6 +373,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       ...(design ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
       onFontReport: (fonts) => send({ type: 'font-report', fonts }),
       onSaveAsFirst: () => send({ type: 'save-as-first' }),
+      onNewerFormat: (newer) => send({ type: 'newer-format', newer }),
       ...(design
         ? { onCompositionNotes: (notes) => send({ type: 'composition-notes', notes }) }
         : {}),
@@ -439,16 +444,15 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       message: messageForError(error),
       ...(stack ? { stack } : {}),
       ...(isBrowserLimit(error) ? { limit: true } : {}),
+      ...(await newerField(error)),
     })
   }
 })
 
 // A lazy chunk of this frame failed to load (Present, an export): the shell decides
-// whether to reload for a new release; a lazy module that threw is not one. The editor
-// still handles its own failure.
-window.addEventListener('vite:preloadError', (event) => {
-  if (isStalePreload(event)) send({ type: 'stale-build' })
-})
+// whether to reload for a new release; a lazy module that threw is not one, nor a decorative
+// part's failed load (the AI mark). The editor still handles its own failure.
+watchFailedChunks(window, () => send({ type: 'stale-build' }))
 
 // Capture before the upstream renderer shortcuts so a browser save always uses
 // the shell's file handle, and never a legacy desktop IPC action.
@@ -543,6 +547,10 @@ window.addEventListener('gladoffice-rename-request', () =>
 // File › Version history…: the shell's dialog (docs/spec/version-history.md)
 window.addEventListener('gladoffice-version-history-request', () =>
   send({ type: 'command', command: 'version-history' }),
+)
+// File › Save with note…, in a git folder: the shell saves and asks (git-folder.md)
+window.addEventListener('gladoffice-save-with-note-request', () =>
+  send({ type: 'command', command: 'save-with-note' }),
 )
 // File › Open folder…, in the desktop app: the shell picks and opens it (shell.md)
 window.addEventListener('gladoffice-open-folder-request', () =>

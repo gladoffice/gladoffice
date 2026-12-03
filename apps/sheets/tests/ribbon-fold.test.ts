@@ -125,25 +125,6 @@ describe('shrinking in stages', () => {
     expect(ribbon.classList.contains('compact')).toBe(false)
   })
 
-  it('keeps the AI button labels until every other group is folded', async () => {
-    mounted = mountChromePart(Chrome, {})
-    const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
-    layOut(ribbon)
-    const count = groups(mounted.target).length
-    // three groups fold: the AI labels stay
-    available = 160 * count - 200
-    resize!()
-    await settle()
-    expect(ribbon.classList.contains('compact')).toBe(true)
-    expect(ribbon.classList.contains('compact-ai')).toBe(false)
-    expect(groups(mounted.target)[0]!.querySelector('.ai-entry')).not.toBeNull()
-    // too narrow for anything but folded groups: the AI labels go before the AI group folds
-    available = 80 * (count - 1) + 150
-    resize!()
-    await settle()
-    expect(ribbon.classList.contains('compact-ai')).toBe(true)
-  })
-
   it('folds every group when even one is too wide for the window', async () => {
     mounted = mountChromePart(Chrome, {})
     const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
@@ -171,10 +152,10 @@ describe('a folded group of AI controls', () => {
             g.querySelector('.ribbon-group-fold')?.classList.contains('gladoffice-ai') === true,
         )
         .map((g) => g.getAttribute('aria-label'))
-    // Home's AI assistant group folds into an AI button the AI gate hides
-    // (apps/web/src/ai-gate.css, with the group left without another control)
-    expect(aiFolds()).toEqual(['AI assistant'])
-    // Review's Language group holds only Translate, an AI menu
+    // Home has no AI group (the shell's AI button opens the panel)
+    expect(aiFolds()).toEqual([])
+    // Review's Language group holds only Translate, an AI menu: it folds into an AI button
+    // the AI gate hides (apps/web/src/ai-gate.css, the group left without another control)
     const review = [
       ...mounted.target.querySelectorAll<HTMLButtonElement>('.gladoffice-ribbon-tab'),
     ].find((tab) => tab.textContent?.trim() === 'Review')!

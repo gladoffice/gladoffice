@@ -1,0 +1,88 @@
+{
+  "title": "Convert TSV to CSV free, tabs to commas, no upload | GladOffice",
+  "description": "Turn a tab-separated file into a comma-separated CSV in your browser. Fields with commas are quoted correctly, UTF-8 output. Free, no upload, no account.",
+  "h1": "Convert TSV to CSV",
+  "lead": "Change the tabs between fields into commas, with the quoting a CSV needs.",
+  "app": "sheet",
+  "why": {
+    "h2": "Why convert TSV to CSV",
+    "text": "Many import forms accept only `.csv`. Replacing tabs with commas by hand breaks any field that already contains a comma, such as an address or a number with thousands separators. A real conversion quotes those fields.",
+    "src": ["general: RFC 4180"]
+  },
+  "steps": [
+    {
+      "title": "Open the TSV file",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.tsv` file on the window. A `.tsv` always opens with the tab as delimiter.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "docs/spec/shell.md › Files › Opening",
+        "docs/spec/editors.md › Spreadsheet › Large CSVs"
+      ]
+    },
+    {
+      "title": "Export CSV",
+      "text": "Choose File › Export CSV… and pick where to save `<name>.csv`. The `.tsv` stays open and unchanged.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportCsv",
+        "docs/spec/editors.md › Spreadsheet › File › Export CSV"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every row and field, in the same order.",
+      "src": ["apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv"]
+    },
+    {
+      "text": "Fields that contain commas, quotes or line breaks, now quoted so they stay one field.",
+      "src": ["apps/sheets/src/renderer/csv-export.ts csvField"]
+    },
+    {
+      "text": "Leading zeros and long IDs, which were read as text.",
+      "src": ["apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"]
+    },
+    {
+      "text": "Any character set: the TSV is read in its own encoding and the CSV is written as UTF-8 with a byte-order mark.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Large CSVs",
+        "docs/spec/editors.md › Spreadsheet › File › Export CSV"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tabs between fields become commas.",
+      "src": ["apps/sheets/src/renderer/csv-export.ts DELIMITERS"]
+    },
+    {
+      "text": "Rows end with Windows line endings (CRLF), whatever the TSV used.",
+      "src": ["apps/sheets/src/renderer/csv-export.ts csvFromDisplayRows"]
+    },
+    {
+      "text": "Values are written as the sheet displays them: a column you format, for example as currency, is exported in that form.",
+      "src": ["apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "My file is a tab-separated .txt. How do I convert it?",
+      "a": "Rename it to end in `.tsv`, then open it. A `.txt` file opens in [Code & Text](apps/text) as plain text, not as a table.",
+      "src": ["apps/web/src/file-kind.ts editors code"]
+    },
+    {
+      "q": "Can I clean the data before converting?",
+      "a": "Yes. The file is a normal sheet: sort, filter, use Remove Duplicates or edit cells, then export. Save on the `.tsv` itself writes TSV again.",
+      "src": [
+        "apps/sheets/src/chrome/ribbon/layout-to-view.ts DATA",
+        "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"
+      ]
+    }
+  ],
+  "related": [
+    "convert/csv-to-tsv",
+    "convert/tsv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/csv"
+  ]
+}

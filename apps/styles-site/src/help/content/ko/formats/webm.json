@@ -1,0 +1,89 @@
+{
+  "title": "WebM 파일: 형식 안내와 재생 및 변환 방법 | GladOffice",
+  "description": "WebM은 웹의 개방형 무로열티 동영상 형식입니다. 구조를 알아보고 업로드 없이 브라우저에서 재생하며 MP4나 애니메이션 GIF로 변환하세요.",
+  "h1": "WebM",
+  "name": "WebM 동영상",
+  "lead": "WebM은 웹용 개방형 동영상 형식입니다. 브라우저가 플러그인 없이 재생하며 브라우저 화면 녹화기도 자주 저장합니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.webm`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`video/webm`"
+    },
+    {
+      "label": "개발자",
+      "value": "WebM Project의 Google"
+    },
+    {
+      "label": "기반 형식",
+      "value": "Matroska (MKV)"
+    },
+    {
+      "label": "파일 종류",
+      "value": "VP8, VP9, AV1 영상과 Vorbis 또는 Opus 소리의 컨테이너"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "WebM 파일이란",
+      "paragraphs": [
+        "WebM은 Matroska 컨테이너의 제한된 형태입니다. 영상은 VP8, VP9, AV1, 소리는 Vorbis나 Opus 등 로열티 없는 코덱만 허용합니다. 누구나 라이선스 없이 기록하고 재생할 수 있습니다.",
+        "웹페이지가 동영상에 사용하고 브라우저 자체 녹화기(`MediaRecorder`)도 기록하므로 브라우저의 화면·카메라 녹화는 흔히 WebM입니다."
+      ]
+    },
+    {
+      "h2": "GladOffice에서 WebM 사용",
+      "list": [
+        {
+          "text": "[동영상 앱](apps/video)은 브라우저 자체 플레이어로 WebM을 재생합니다. 브라우저 녹화 파일은 헤더에 길이가 없는 경우가 많으며 앱이 재생 전에 길이를 찾습니다."
+        },
+        {
+          "text": "WebM에 VP9 영상(브라우저가 VP9를 인코딩하지 못하면 VP8)과 Opus 또는 Vorbis 오디오를 담아 저장합니다."
+        },
+        {
+          "text": "WebM을 MP4로 저장하면 VP9, VP8 또는 AV1 영상은 H.264로 다시 인코딩하며 브라우저가 AAC를 인코딩할 수 있으면 Opus 오디오는 AAC로 바뀝니다."
+        },
+        {
+          "text": "VP9 또는 VP8 WebM의 투명도는 저장 시 유지되지 않습니다."
+        }
+      ]
+    },
+    {
+      "h2": "WebM의 한계",
+      "paragraphs": [
+        "일부 브라우저 외부 프로그램, 구형 휴대폰과 여러 편집 앱은 WebM을 열지 못합니다. 이런 환경에는 MP4로, 짧은 무음 반복 영상에는 GIF로 변환합니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "재생하고 프레임을 PNG로 저장하며 표시한 구간을 WebM, MP4 또는 애니메이션 GIF로 저장합니다."
+    },
+    {
+      "app": "audio",
+      "text": "파일 › 다음으로 열기 › 오디오나 오디오 앱의 오디오 가져오기로 소리를 열어 MP3, WAV, FLAC, M4A 또는 Ogg로 저장합니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "영상 코덱", "로열티 없음", "재생 환경"],
+    "rows": [
+      {
+        "label": "WebM",
+        "cells": ["VP8, VP9, AV1", "예", "브라우저, 여러 미디어 플레이어"]
+      },
+      {
+        "label": "MP4",
+        "cells": ["H.264, H.265, AV1 등", "코덱에 따라 다름", "거의 모든 기기와 앱"]
+      },
+      {
+        "label": "MKV",
+        "cells": ["제한 없음", "코덱에 따라 다름", "데스크톱 미디어 플레이어"]
+      }
+    ]
+  },
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
+}

@@ -20,7 +20,8 @@ import { sequenceClashes } from '../animation/sequence'
 import { SFX_IDS, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import { replaceAll } from '../find/find'
 import { applyFooter, footerOf, type FooterOptions } from '../footer/footer'
-import { applyLayout, layoutsOf } from '../layouts/layouts'
+import { findLayout, layoutsOf } from '../layouts/layouts'
+import { placeOnLayout } from '../masters/masters'
 import { addSection, moveSection, removeSection, sectionRanges } from '../sections/sections'
 import type {
   AnimationEffect,
@@ -480,15 +481,15 @@ export function applySlideOp(
     case 'setSlideLayout': {
       const page = doc.pages[pageIndex(doc, op.page)]!
       const layouts = layoutsOf(doc)
-      const wanted = op.layout.toLowerCase()
-      const layout = layouts.find(
-        (l) => l.id.toLowerCase() === wanted || l.name.toLowerCase() === wanted,
-      )
-      if (!layout)
-        throw new OpError(`no layout "${op.layout}"`, 'target_not_found', {
-          available: layouts.map((l) => l.id),
-        })
-      applyLayout(page, layout)
+      const layout = findLayout(layouts, op.layout)
+      if (typeof layout !== 'object')
+        throw new OpError(
+          layout ? `two layouts are named "${op.layout}": give its id` : `no layout "${op.layout}"`,
+          layout ? 'op_rejected' : 'target_not_found',
+          { available: layouts.map((l) => l.id) },
+        )
+      // as Change Layout: the layout's shapes and its placeholders' styles come along
+      placeOnLayout(doc, page, layout)
       return { op: op.op, page: page.id }
     }
     case 'moveSlide': {

@@ -722,7 +722,6 @@ export const ar = {
   appFormatPaneDetail: 'المحاور وعرض الفجوة والفصل',
   appGroupChartActions: 'إجراءات المخطط',
   appRemoveFromSheet: 'إزالة من الورقة',
-  appGroupAiAssistant: 'مساعد الذكاء الاصطناعي',
   appGroupTables: 'جداول',
   appFromSelection: 'من التحديد الحالي',
   appEditPivotTable: 'تحرير الجدول المحوري',

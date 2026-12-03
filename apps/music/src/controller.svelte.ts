@@ -10,6 +10,7 @@ import {
   sectionContexts,
   type VoiceNo,
   type Issue,
+  type ImportResult,
   type MusicDoc,
   type NoteEvent,
 } from '@gladoffice/music-core'
@@ -34,6 +35,8 @@ interface Step {
   id: number
   before: MusicDoc
   after: MusicDoc
+  /** the ids of the tracks the step deleted: their serials are renewed by Undo and Redo too */
+  retired: string[]
 }
 
 /** A batch kept as one history step. */
@@ -84,16 +87,55 @@ export class MusicController {
    */
   lockedElsewhere = $state(false)
 
+  /**
+   * each track's serial, from a counter that only grows: a deleted track's is retired (in
+   * a batch too), so a track made later with its id gets a new one
+   */
+  private trackSerials = new Map<string, number>()
+  private nextTrackSerial = 1
+
   constructor(doc: MusicDoc) {
     this.doc = doc
     this.track = notesTracks(doc)[0]?.id ?? ''
+    this.countTracks(doc)
+  }
+
+  /**
+   * Where a Record melody take goes (docs/spec/music/hum.md, Insert): the selected note's
+   * bar, else the form's first section's first bar, in the staff's track, with that track's
+   * serial. Taken when the button is pressed, so nothing done while the dialog loads moves it.
+   */
+  recordTarget(): { section: string; bar: number; track: string; serial: number | undefined } {
+    const focus = this.selection?.focus
+    return {
+      section: focus?.section ?? this.doc.form[0] ?? this.doc.sections[0]!.id,
+      bar: focus?.bar ?? 1,
+      track: this.track,
+      serial: this.trackSerial(this.track),
+    }
+  }
+
+  /** The serial of the track with this id now, so a holder can tell it from a later one. */
+  trackSerial(id: string): number | undefined {
+    return this.trackSerials.get(id)
+  }
+
+  private countTracks(doc: MusicDoc): void {
+    const ids = new Set(doc.tracks.map((t) => t.id))
+    for (const id of [...this.trackSerials.keys()]) if (!ids.has(id)) this.trackSerials.delete(id)
+    for (const id of ids)
+      if (!this.trackSerials.has(id)) this.trackSerials.set(id, this.nextTrackSerial++)
   }
 
   /**
    * Apply a batch as one history step: the step id, or the failure. `accept` may refuse
    * the result before it is kept (`{ refused: true }`, nothing changes).
    */
-  apply(ops: unknown[]): Applied | { failure: OpFailure }
+  apply(
+    ops: unknown[],
+    accept?: undefined,
+    imported?: ImportResult,
+  ): Applied | { failure: OpFailure }
   apply(
     ops: unknown[],
     accept?: (before: MusicDoc, after: MusicDoc) => boolean,
@@ -101,6 +143,7 @@ export class MusicController {
   apply(
     ops: unknown[],
     accept?: (before: MusicDoc, after: MusicDoc) => boolean,
+    imported?: ImportResult,
   ): Applied | { failure: OpFailure } | { refused: true } {
     if (this.readOnly || this.lockedElsewhere)
       return {
@@ -111,13 +154,20 @@ export class MusicController {
           reason: 'op_rejected',
         },
       }
-    const result = applyMusicOps(this.doc, ops)
+    const result = applyMusicOps(this.doc, ops, imported)
     if ('failure' in result) return result
     if (accept && !accept(this.doc, result.doc)) return { refused: true }
-    const step: Step = { id: this.nextStep++, before: this.doc, after: result.doc }
+    const step: Step = {
+      id: this.nextStep++,
+      before: this.doc,
+      after: result.doc,
+      retired: result.retired,
+    }
     this.undoStack.push(step)
     if (this.undoStack.length > 200) this.undoStack.shift()
     this.redoStack = []
+    // a track deleted in the batch is never the one made with its id later in it
+    this.retire(step)
     this.set(result.doc)
     return { step: step.id, summary: result.summary }
   }
@@ -132,8 +182,15 @@ export class MusicController {
     const step = this.undoStack.pop()
     if (!step) return false
     this.redoStack.push(step)
+    // the track Undo brings back is not the one that held its id since
+    this.retire(step)
     this.set(step.before)
     return true
+  }
+
+  /** New serials for the tracks a step deleted, whichever way it is taken. */
+  private retire(step: Step): void {
+    for (const id of step.retired) this.trackSerials.delete(id)
   }
 
   redo(): boolean {
@@ -141,6 +198,7 @@ export class MusicController {
     const step = this.redoStack.pop()
     if (!step) return false
     this.undoStack.push(step)
+    this.retire(step)
     this.set(step.after)
     return true
   }
@@ -151,11 +209,14 @@ export class MusicController {
     this.redoStack = []
     this.selection = null
     this.track = notesTracks(doc)[0]?.id ?? ''
+    // another document: none of its tracks is one held before
+    this.trackSerials.clear()
     this.set(doc)
   }
 
   private set(doc: MusicDoc): void {
     this.doc = doc
+    this.countTracks(doc)
     this.canUndo = this.undoStack.length > 0
     this.canRedo = this.redoStack.length > 0
     if (!doc.tracks.some((t) => t.id === this.track && t.kind === 'notes'))

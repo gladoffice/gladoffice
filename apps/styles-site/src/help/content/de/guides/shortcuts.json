@@ -1,0 +1,53 @@
+{
+  "title": "Tastenkombinationen in allen Apps von GladOffice | GladOffice",
+  "description": "Tastenkombinationen für jede App von GladOffice unter Windows, Linux und auf dem Mac sowie die Tasten zum Wechseln zwischen der oberen Leiste, den Bereichen und dem Dokument.",
+  "h1": "Tastenkombinationen",
+  "lead": "Auf der Seite jeder App stehen die Tastenkombinationen aus der Liste, die die App selbst anzeigt. Die Tastenkombinationen auf dieser Seite funktionieren in allen Apps gleich.",
+  "glyph": "keyboard",
+  "sections": [
+    {
+      "h2": "Mit der Tastatur arbeiten",
+      "list": [
+        {
+          "text": "Der erste Halt beim Drücken der Tabulatortaste auf einer Seite ist **Zum Editor springen** (auf der Startseite **Zum Inhalt springen**). Diese Schaltfläche ist nur sichtbar, wenn sie den Fokus hat. Sie überspringt die obere Leiste und setzt den Fokus auf die Schaltfläche **Datei** des geöffneten Editors."
+        },
+        {
+          "text": "F6 setzt den Fokus von jeder Stelle im geöffneten Editor auf dessen Tab in der oberen Leiste. Von dort führt F6 zurück zur Schaltfläche **Datei** des Editors. Wenn der Browser F6 selbst verwendet, drücken Sie Strg+F6. Nutzen Sie die Tastenkombination, wenn die Tabulatortaste eine andere Aufgabe hat: In der App Dokument fügt sie einen Tabulator ein, in einer Tabelle springt sie zur nächsten Zelle und im Codeeditor rückt sie den Text ein."
+        },
+        {
+          "text": "Mit Tab und Umschalt+Tab erreichen Sie alle Bedienelemente in Lesereihenfolge: die obere Leiste, die Zeile mit dem Dateimenü und die Symbolleiste oder das Menüband des Editors, seine Bereiche, das Dokument und die Statusleiste. Von der Schaltfläche **Datei** führt Umschalt+Tab zurück zur oberen Leiste. Schaltflächen, die sonst erst erscheinen, wenn Sie mit dem Mauszeiger darauf zeigen, erscheinen auch, wenn eine davon den Fokus hat. Dazu gehören etwa Duplizieren, Ausblenden und Löschen auf der Miniatur einer Folie. In der oberen Leiste schließt Entf den Tab mit dem Fokus."
+        },
+        {
+          "text": "Esc schließt das geöffnete Menü, das eingeblendete Fenster oder den Dialog, beginnend mit dem innersten Element. Der Fokus kehrt zum Bedienelement zurück, das es geöffnet hat."
+        },
+        {
+          "text": "Die Registerkarten im Menüband von [Dokument](apps/doc) und [PDF](apps/pdf), im Inspektor von [SVG-Vektorgrafik](apps/svg) und in den Bereichen von [Musik und Noten](apps/music) bilden je einen Halt für die Tabulatortaste. Mit der Pfeiltaste nach links oder rechts wechseln Sie die Registerkarte. In Sprachen mit Leserichtung von rechts nach links ist die Richtung umgekehrt. Pos1 und Ende springen zur ersten und letzten Registerkarte. Mit der Eingabetaste oder der Leertaste öffnen Sie die ausgewählte Registerkarte."
+        },
+        {
+          "text": "Anklickbare Zeilen sind auch über die Tastatur bedienbar: etwa der Ebenenname in SVG-Vektorgrafik, ein Lesezeichentitel oder ein Kommentar in der PDF-App. Eingabe oder Leertaste wählt die Zeile aus (bei einem Lesezeichen öffnet sich dessen Seite). F2 benennt sie um oder bearbeitet sie, genau wie ein Doppelklick."
+        }
+      ]
+    },
+    {
+      "h2": "Tastenkombinationen für alle Apps",
+      "list": [
+        {
+          "text": "Die Editoren mit einer Liste der Tastenkombinationen (Dokument, Tabellenkalkulation, Präsentation, PDF, Design, Website und App, Video, Bild, SVG-Vektorgrafik sowie Musik und Noten) haben in der unteren Leiste direkt vor den Zoom-Bedienelementen die Schaltfläche **Tastenkombinationen**. Der Hinweis nennt die Taste zum Öffnen der Liste, falls es eine gibt: `?` oder in der App Dokument Strg+/ (⌘/)."
+        },
+        {
+          "text": "Die Tastenkombinationen für den Zoom sind in der PDF-App und den Editoren mit Arbeitsfläche gleich (Präsentation, Design, Website und App, Video, Bild, SVG-Vektorgrafik, Musik und Noten). Strg+= vergrößert, Strg+− verkleinert, Strg+0 passt die ganze Seite oder Arbeitsfläche ins Fenster ein, Strg+Alt+0 passt die Ansicht an die Breite an und Strg+Alt+1 zeigt sie mit 100 % an. Sie können auch mit Strg und dem Mausrad zoomen oder zwei Finger auf dem Trackpad zusammen- oder auseinanderziehen. Verwenden Sie auf dem Mac ⌘ statt Strg."
+        },
+        {
+          "text": "In einem Browser-Tab sind Strg+N, Strg+W, Strg+T sowie Strg+Bild-ab und Strg+Bild-auf für den Browser reserviert. Sie stehen deshalb in keiner App-Liste. Die Tabellenkalkulation wechselt dort mit Alt+Bild-ab und Alt+Bild-auf das Tabellenblatt. In der Desktop-App erstellt Strg+N ein neues Dokument; Strg+Bild-ab und Strg+Bild-auf wechseln das Tabellenblatt."
+        },
+        {
+          "text": "Die Seiten der einzelnen Apps unten zeigen die Tasten für Windows und Linux neben denen für den Mac. Auf dem Mac steht ⌘ für Strg und ⌥ für Alt."
+        },
+        {
+          "text": "Code und Text sowie Audio haben keine eigene Liste mit Tastenkombinationen."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/troubleshooting"]
+}

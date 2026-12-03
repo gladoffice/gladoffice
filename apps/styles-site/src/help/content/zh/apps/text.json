@@ -1,0 +1,111 @@
+{
+  "title": "免费在线文本和代码编辑器，支持Markdown预览 | GladOffice",
+  "description": "在浏览器中编辑Markdown、HTML、JSON、YAML、Python和其他文本文件。支持实时预览、Word和EPUB导出及各种编码。无需上传或注册账号。",
+  "h1": "在浏览器中编辑文本、Markdown和代码",
+  "lead": "打开任何文本文件，在源代码旁预览Markdown和HTML，并将Markdown导出为Word或EPUB。",
+  "fan": ["html", "txt", "md", "json", "py"],
+  "glance": [
+    {
+      "label": "语法高亮",
+      "text": "支持28种语言，包括Markdown、HTML、JSON、Python、C、Go、Rust、SQL和LaTeX等；`Dockerfile`和`Makefile`按文件名识别"
+    },
+    {
+      "label": "还可打开",
+      "text": "任何字节内容为文本的其他文件，不限名称"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "code",
+      "title": "语法高亮",
+      "text": "根据文件名选择语法；如果名称无法判断，可用工具栏中的选择器更改。每种语言仅在打开对应文件时加载。"
+    },
+    {
+      "glyph": "eye",
+      "title": "Markdown和HTML预览",
+      "text": "Markdown、HTML和SVG文件会在源码旁显示渲染预览，并随输入实时更新。点击**预览**可将其关闭。SVG默认在[SVG应用](apps/svg)中打开；选择“文件 › 打开方式 › 代码与文本”可在这里查看源码。"
+    },
+    {
+      "glyph": "shield-check",
+      "title": "安全的预览",
+      "text": "预览的HTML或Markdown文件中的脚本不会运行，也不会从其他网站加载内容；提示会说明省略了哪些内容。导出为Word和打印也遵循同样规则。"
+    },
+    {
+      "glyph": "sigma",
+      "title": "Markdown中的公式和图表",
+      "text": "`$…$`和`$$…$$`公式使用KaTeX渲染。` ```mermaid `代码块渲染为图表，` ```wavedrom `代码块渲染为时序图；无法解析的代码块会显示错误。"
+    },
+    {
+      "glyph": "table",
+      "title": "将CSV和TSV预览为表格",
+      "text": "在此应用而非表格应用中打开CSV或TSV，即可编辑原始文本并查看表格预览：显示前2,000行，首行作为标题，支持带引号的字段及分号分隔的CSV。"
+    },
+    {
+      "glyph": "file-down",
+      "title": "Markdown和HTML转Word，Markdown转EPUB",
+      "text": "文件 › 导出为Word…可将Markdown或HTML转换为`.docx`，其中公式可编辑，图表作为图像保留。文件 › 导出为EPUB…可将同一文件制作成电子书。"
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "转换数据和字幕",
+      "text": "文件 › 另存为…可在JSON、YAML、TOML和XML之间互转（XML仅可转为JSON或YAML），将JSON或YAML写为CSV，将CSV和TSV读入JSON、YAML或XML，并在SRT字幕与WebVTT之间转换。无法解析的文件不会写入，状态栏会说明原因。参见[CSV转JSON](convert/csv-to-json)和[XML转YAML](convert/xml-to-yaml)。"
+    },
+    {
+      "glyph": "languages",
+      "title": "编码和换行符",
+      "text": "GBK、Big5、Shift-JIS、EUC-KR或Windows-1252文件打开后可正常阅读。状态栏显示编码及LF或CRLF，两者都可选择：用其他编码重新打开或保存，或转换换行符。"
+    },
+    {
+      "glyph": "replace",
+      "title": "查找和替换",
+      "text": "查找和替换支持区分大小写、全字匹配和正则表达式，并提供转到行。工具栏可切换自动换行和检查拼写。"
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Markdown文件大纲",
+      "text": "**大纲**菜单列出Markdown文件中的标题，选择即可跳转。如果新文件的第一行是标题，应用会用它命名文件，并将文件识别为Markdown。"
+    },
+    {
+      "glyph": "printer",
+      "title": "打印和另存为PDF",
+      "text": "“文件 › 打印…”会打印Markdown、HTML和SVG的渲染预览；其他文件则打印文本本身。在浏览器的打印对话框中，可选择另存为PDF。"
+    },
+    {
+      "glyph": "file-check",
+      "title": "未修改的文件逐字节保持不变",
+      "text": "未编辑的文件会按打开时的原样保存，包括字节顺序标记和换行符。"
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI读取和编辑文件",
+      "text": "加入自己的AI服务商密钥后，助手就能读取和编辑当前文件；通过MCP或命令行接入的智能体也可以这样做。它们所作的修改与普通编辑一样可以撤销。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "与其他应用配合使用",
+      "paragraphs": [
+        "Markdown和HTML文件默认在此打开。文件 › 打开方式 › 文档可改用[文档应用](apps/doc)打开同一文件，将Markdown作为带格式的文档编辑，再保存回Markdown。CSV和TSV默认在[表格应用](apps/sheet)中打开，打开方式 › 代码与文本可显示其文本。GladOffice会记住每种格式的选择。",
+        "纯文本文件、JSON、代码和其他文本格式仅在此应用中打开。"
+      ]
+    },
+    {
+      "h2": "限制",
+      "list": [
+        {
+          "text": "超过约16.8百万字符的Markdown文件可以打开和编辑，但不会显示预览。"
+        },
+        {
+          "text": "图像或Office文件等非文本文件不会在此应用中打开。"
+        },
+        {
+          "text": "`.sh`、`.ini`、`.toml`、`.log`、`.srt`和`.vtt`以纯文本打开，没有语法着色。"
+        },
+        {
+          "text": "没有代码格式化器、代码检查器，也不能运行代码。"
+        }
+      ]
+    }
+  ],
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
+}
