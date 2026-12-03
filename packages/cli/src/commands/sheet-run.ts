@@ -24,7 +24,9 @@ import {
   withInfoPatch,
 } from '../formats/doc-info'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import {
+  gladsheetInfo,
   isGladsheetPath,
   readGladsheet,
   withSheetFile,
@@ -131,10 +133,10 @@ async function read(
   // a .gladsheet stores no cached values: the engine calculates them for the read
   const { rows, formulas, info, ...data } = await withSheetFile(
     path,
-    async (xlsx) => ({
+    async (xlsx, gladsheet) => ({
       ...(await readSheet(xlsx, options)),
-      // the file's Info (docs/spec/document-info.md, CLI and MCP)
-      info: readDocInfo(readInput(xlsx)),
+      // the file's Info (docs/spec/document-info.md, CLI and MCP); a .gladsheet's in full
+      info: sheetInfo({ path, xlsx, gladsheet }),
     }),
     { computed: true },
   )
@@ -219,15 +221,26 @@ interface SheetInput {
 }
 
 /**
+ * The Info of an input (docs/spec/document-info.md): a `.gladsheet`'s with the roles, license
+ * and every language it keeps (docs/spec/gladsheet.md, Info), else the xlsx's.
+ */
+const sheetInfo = (input: SheetInput): DocInfo =>
+  input.gladsheet
+    ? gladsheetInfo(input.gladsheet, input.path)
+    : readDocInfo(readInput(input.xlsx))
+
+/**
  * Write the edited workbook at `output` with `write` (writeWorkbook): an .xlsx as it is; a
  * `.gladsheet` (the input written back in its form, or an --out that names one) through a
- * temporary xlsx, carrying the ids of the files the input held and writing layout marks.
+ * temporary xlsx, carrying the ids of the files the input held and writing layout marks, and
+ * `info` (a setDocumentInfo's) with what Excel cannot hold.
  */
 async function writeSheet<W>(
   input: SheetInput,
   output: string,
   out: string | undefined,
   write: (xlsx: string) => Promise<W>,
+  info?: DocInfo,
 ): Promise<{ written: W; gladsheet?: Record<string, unknown> }> {
   const form =
     out === undefined
@@ -242,6 +255,7 @@ async function writeSheet<W>(
     const gladsheet = await writeGladsheet(output, readInput(xlsx), {
       form,
       previous: input.gladsheet?.files,
+      info,
     })
     return { written, gladsheet }
   })
@@ -285,6 +299,7 @@ async function applyOps(
   const mode = batchMode(args)
   const { outcome: r, failures, applied } = await runBatch(source, ops, mode, args, ctx, input.xlsx)
   const info = docInfoPatch(ops)
+  const rich = info && patchedInfo(sheetInfo(input), info)
   const counts = batchCounts(ops.length, applied, failures.length)
   const detail: Record<string, unknown> = {
     ...aliasedDetail(aliased),
@@ -326,6 +341,7 @@ async function applyOps(
       if (info) writeOutput(target, await withInfoPatch(readInput(target), 'xlsx', info, source))
       return written
     },
+    rich,
   )
   return batchResult(
     {
@@ -336,7 +352,7 @@ async function applyOps(
         formulas: w.formulas,
         cached_values: w.cachedValues,
         ...(gladsheet ? { gladsheet } : {}),
-        ...(info ? { info: patchedInfo(readDocInfo(source), info) } : {}),
+        ...(rich ? { info: rich } : {}),
       },
       ...writeWarnings(w),
     },

@@ -2,6 +2,7 @@
 // xlsxToGladsheet: an Excel package to .gladsheet entries, carrying ids from the previous files
 // and writing layout marks (docs/spec/gladsheet.md).
 import { lfEntries } from '@gladoffice/gladformat'
+import type { Metadata } from '@gladoffice/gladformat/metadata'
 import { assignRowIds, assignSheetIds } from './carry'
 import { filesToWorkbook, isTextEntry, workbookToFiles } from './files'
 import { writeMarks } from './marks'
@@ -18,6 +19,12 @@ export interface EncodeOptions {
   reviewed?: boolean
   /** write the `cache/<sid>.tsv` sidecar from the xlsx's cached values */
   cache?: boolean
+  /**
+   * the workbook's Info as the editor or the CLI holds it: what Excel cannot hold (roles,
+   * license, source, further languages) is kept where the xlsx says the same (default: the
+   * previous version's `info`)
+   */
+  info?: Metadata
 }
 
 /** Encode an xlsx as .gladsheet entries. Throws GladsheetError('xlsx') when it is not an xlsx. */
@@ -31,7 +38,7 @@ export function xlsxToGladsheet(xlsx: Uint8Array, options: EncodeOptions = {}): 
     } catch {
       // previous files that do not read give no ids (a first import)
     }
-  const r = readXlsx(xlsx, !!options.cache, prev?.styles ?? new Map())
+  const r = readXlsx(xlsx, !!options.cache, prev?.styles ?? new Map(), options.info ?? prev?.info)
   assignSheetIds(r.wb.sheets, prev?.sheets ?? []).forEach((p, s) => assignRowIds(s as Sheet, p))
   const sheets = r.wb.sheets as Sheet[]
   const name = options.name ?? prev?.name

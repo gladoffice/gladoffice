@@ -2,8 +2,9 @@
 // document.json: the envelope of a .gladdoc (docs/format/gladdoc.md, document.json). Strict:
 // an unknown field is refused with its path, a newer schema is refused, a newer minor of the
 // same schema opens with the fields it does not know ignored (`@gladoffice/gladformat`'s
-// version rule); `extensions` is kept verbatim.
-import { isObj, readVersion, safePath } from '@gladoffice/gladformat'
+// version rule); `extensions` is kept verbatim; `info` is the common metadata.
+import { isObj, readInfoBlock, readVersion, safePath } from '@gladoffice/gladformat'
+import type { Metadata } from '@gladoffice/gladformat/metadata'
 import { GladdocError } from './errors'
 import {
   DOCUMENT_FIELDS,
@@ -44,6 +45,8 @@ export interface GladdocDocument {
   /** the additions within `schema` the file uses; absent is 0 */
   minor?: number
   name?: string
+  /** the common metadata (docs/format/gladdoc.md, Info); minor 1 */
+  info?: Metadata
   wrap?: boolean
   parts: PartMeta[]
   relTypes?: Record<string, string>
@@ -83,6 +86,8 @@ export function readDocumentJson(text: string): GladdocDocument {
       delete v[k]
     }
   if (v.name !== undefined && typeof v.name !== 'string') fail('field', 'name is not a string')
+  const info = readInfoBlock(v.info, newer, (message) => fail('field', message))
+  if (info) v.info = info
   if (v.wrap !== undefined && typeof v.wrap !== 'boolean')
     fail('field', 'wrap is not true or false')
   if (v.extensions !== undefined && !isObj(v.extensions))

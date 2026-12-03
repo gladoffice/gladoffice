@@ -21,6 +21,8 @@ import {
   type Rel,
   type XEl,
 } from '@gladoffice/gladformat'
+import type { Metadata } from '@gladoffice/gladformat/metadata'
+import { liftCoreInfo } from '@gladoffice/ooxml-repair/doc-info-lift'
 import { colLetters, splitAddr } from './a1'
 import { GladsheetError } from './errors'
 import { encodeFormula, shiftFormula } from './formula'
@@ -63,8 +65,16 @@ interface ReadXlsx {
   names: (Omit<DefinedName, 'scope'> & { scope?: number })[]
 }
 
-/** Read an xlsx; `taken` are the style records of the previous files (names kept apart). */
-export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, string>): ReadXlsx {
+/**
+ * Read an xlsx; `taken` are the style records of the previous files (names kept apart), `rich`
+ * the Info whose values Excel cannot hold are kept (docs/format/gladsheet.md, Info).
+ */
+export function readXlsx(
+  xlsx: Uint8Array,
+  cache: boolean,
+  taken: Map<string, string>,
+  rich?: Metadata,
+): ReadXlsx {
   const pkg = readZip(xlsx, (m) => new GladsheetError('xlsx', m))
   const text = (p: string) => dec(pkg.get(p)!)
   const ctBytes = pkg.get('[Content_Types].xml')
@@ -214,6 +224,8 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
   const appKept = appPart ? typedAppXml(pkg.get(appPart), appPart) : undefined
   if (appKept) parts.set(appPart!, appKept)
   const app = appKept ? undefined : appRel
+  /** the common metadata, lifted out of core.xml (docs/format/gladsheet.md, Info) */
+  let info: Metadata | undefined
   for (const [p, data] of [...pkg].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
     if (handled.has(p)) continue
     if (p === '_rels/.rels') {
@@ -230,8 +242,10 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
             rootRels.find((r) => shortOf(r.type) === 'core-properties')?.target ??
               '/docProps/core.xml',
           )
-        )
+        ) {
           root.kids = root.kids.filter((k) => !(k.t === 'el' && DROP_CORE.has(k.name)))
+          info = liftCoreInfo(root, rich)
+        }
         parts.set(p, prettyXml(root))
         continue
       } catch {
@@ -256,8 +270,10 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
       return k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0
     })
   parts.set('[Content_Types].xml', prettyXml(ct))
+  info ??= liftCoreInfo(undefined, rich)
   return {
     wb: {
+      ...(Object.keys(info).length ? { info } : {}),
       workbookPart: wbPart,
       ...(defaultStyle ? { defaultStyle } : {}),
       sheets,
