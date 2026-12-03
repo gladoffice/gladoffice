@@ -38,11 +38,12 @@ async function projectFile(meta?: Record<string, string>): Promise<OfficeFile> {
       },
     ],
     [{ id: 'l1', at: 0, end: RATE, text: 'Intro' }],
+    meta,
   )
   return {
     id: 'session.gladaudio',
     name: 'session.gladaudio',
-    bytes: await projectBytes(doc, { bits: 24, ...(meta ? { meta } : {}) }),
+    bytes: await projectBytes(doc, { bits: 24 }),
     mimeType: MIME,
     lastModified: 1,
   }

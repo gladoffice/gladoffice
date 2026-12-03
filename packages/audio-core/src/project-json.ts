@@ -5,7 +5,8 @@
  * bytes for the same project and keeps an edit to a few lines. DOM-free.
  */
 import { NewerFormatError } from '@gladoffice/platform/newer-format'
-import { cleanMetadata, readMetadata, type Metadata } from '@gladoffice/gladformat/metadata'
+import { readMetadata } from '@gladoffice/gladformat/metadata'
+import { cleanProjectMeta, type ProjectMeta } from './project-meta'
 import {
   CLIP_FIELDS,
   DUCKING_FIELDS,
@@ -32,8 +33,7 @@ export interface ProjectDucking {
   attack: number
   release: number
 }
-/** the common metadata and a sound's own `album` and `date` (The project's tags) */
-export type ProjectMeta = Metadata & { album?: string; date?: string }
+export type { ProjectMeta }
 export type ProjectExtensions = Record<string, unknown>
 
 export interface ProjectSource {
@@ -239,16 +239,7 @@ function readMeta(r: Reader, v: unknown): ProjectMeta {
     const text = r.optString(m, key, 'meta', LIMITS.text)
     if (text) meta[key] = text
   }
-  return writtenMeta(meta)
-}
-
-/** `meta` as it is written: empty values left out, the fields in `META_FIELDS`' order */
-export function writtenMeta(meta: ProjectMeta): ProjectMeta {
-  return {
-    ...cleanMetadata(meta),
-    ...(meta.album ? { album: meta.album } : {}),
-    ...(meta.date ? { date: meta.date } : {}),
-  }
+  return cleanProjectMeta(meta)
 }
 
 /** a parsed `project.json` */
@@ -505,7 +496,7 @@ export function projectJsonText(project: ProjectJson): string {
       fields.filter((k) => (o as Obj)[k] !== undefined).map((k) => [k, (o as Obj)[k]]),
     ) as T
   const fade = (f?: ProjectFade) => f && order(f, FADE_FIELDS)
-  const meta = project.meta && writtenMeta(project.meta)
+  const meta = project.meta && cleanProjectMeta(project.meta)
   const body = {
     ...order(project, PROJECT_FIELDS),
     meta: meta && Object.keys(meta).length ? meta : undefined,

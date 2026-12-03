@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { decodeProject, projectBytes, readProject, writeProject } from '../src/project'
 import { parseProjectJson, projectJsonText } from '../src/project-json'
+import type { ProjectMeta } from '../src/project-meta'
 import { twoTracks } from './project-helpers'
 
 const META = {
@@ -31,12 +32,23 @@ const minimal = (meta: unknown, minor?: number) =>
     tracks: [],
   })
 
+/** the two-track project with these tags, set as the editor sets them */
+function tagged(meta: ProjectMeta) {
+  const doc = twoTracks()
+  doc.setMeta(meta)
+  return doc
+}
+
 describe('a project meta', () => {
   it('meta keeps the common metadata, album and date through a save and an open', async () => {
-    const bytes = await projectBytes(twoTracks(), { bits: 16, meta: META })
-    const { info } = await decodeProject(await readProject(bytes))
-    expect(info.meta).toEqual(META)
-    const entries = await writeProject(twoTracks(), { bits: 16, meta: META })
+    const bytes = await projectBytes(tagged(META), { bits: 16 })
+    const { doc, info } = await decodeProject(await readProject(bytes))
+    expect(doc.meta).toEqual(META)
+    expect(info).toEqual({ bits: 16 })
+    // opened, the tags are the document's as it is on disk: no unsaved change, no undo step
+    expect(doc.dirty).toBe(false)
+    expect(doc.canUndo).toBe(false)
+    const entries = await writeProject(tagged(META), { bits: 16 })
     const json = new TextDecoder().decode(entries.get('project.json'))
     // the fields in the order of the field list; the version stays 1.0
     expect(Object.keys(JSON.parse(json).meta)).toEqual(Object.keys(META))
@@ -58,9 +70,9 @@ describe('a project meta', () => {
     expect(bad({ comment: 'take 2' })).toThrow('meta.comment: unknown field')
     expect(bad({ album: 'x'.repeat(1001) })).toThrow('meta.album')
     // the writer refuses what the reader would refuse
-    await expect(
-      writeProject(twoTracks(), { bits: 16, meta: { license: 'not a license!' } }),
-    ).rejects.toThrow('meta.license')
+    await expect(writeProject(tagged({ license: 'not a license!' }), { bits: 16 })).rejects.toThrow(
+      'meta.license',
+    )
     // a newer minor's unknown meta key is ignored
     expect(parseProjectJson(minimal({ title: 'T', mood: 'calm' }, 9)).project.meta).toEqual({
       title: 'T',

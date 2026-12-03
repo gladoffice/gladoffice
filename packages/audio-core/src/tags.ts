@@ -7,7 +7,7 @@
  */
 import { artistNames, authorNames, joinList } from '@gladoffice/gladformat/metadata'
 import { oggCrc } from './encoders/ogg-mux'
-import type { ProjectMeta } from './project-json'
+import type { ProjectMeta } from './project-meta'
 
 /** a project's `meta`: the common metadata, `album` and `date` (The project's tags) */
 export type SoundTags = ProjectMeta

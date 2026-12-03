@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: Apache-2.0
+// The catalogue's setDocumentInfo (docs/spec/audio.md, AI): the project's tags as an edit of
+// the document, shared by the editor, the in-app agent, a live tab and the CLI.
+import { describe, expect, it } from 'vitest'
+import { describeAudio } from '../src/inspect'
+import { applyAudioOpsSync, audioOpCatalogBody } from '../src/ops'
+import { twoTracks } from './project-helpers'
+
+const op = (fields: Record<string, unknown>) => ({ op: 'setDocumentInfo', ...fields })
+
+describe('setDocumentInfo in the audio catalogue', () => {
+  it('setDocumentInfo sets the tags as one undo step the editor undoes and redoes', () => {
+    const doc = twoTracks()
+    const tracks = doc.tracks
+    const r = applyAudioOpsSync(doc, [
+      op({ title: 'Interview', authors: [{ name: 'Ana', role: 'artist' }], album: 'Talks' }),
+      op({ keywords: ['radio'], date: '2026-12-02' }),
+    ])
+    expect('failure' in r).toBe(false)
+    expect(doc.meta).toEqual({
+      title: 'Interview',
+      keywords: ['radio'],
+      authors: [{ name: 'Ana', role: 'artist' }],
+      album: 'Talks',
+      date: '2026-12-02',
+    })
+    // the sound is untouched, the document unsaved
+    expect(doc.tracks).toBe(tracks)
+    expect(doc.dirty).toBe(true)
+    // "" and [] remove a field, the others stay
+    applyAudioOpsSync(doc, [op({ album: '', keywords: [] })])
+    expect(doc.meta).toEqual({
+      title: 'Interview',
+      authors: [{ name: 'Ana', role: 'artist' }],
+      date: '2026-12-02',
+    })
+    // each batch is one undo step
+    doc.undo()
+    expect(doc.meta.album).toBe('Talks')
+    doc.undo()
+    expect(doc.meta).toEqual({})
+    expect(doc.dirty).toBe(false)
+    doc.redo()
+    expect(doc.meta.title).toBe('Interview')
+    // the catalogue lists it in its own group
+    const body = audioOpCatalogBody()
+    expect(body.groups.find((g) => g.name === 'info')?.ops).toEqual(['setDocumentInfo'])
+    expect(
+      Object.keys(body.ops.find((e) => e.op === 'setDocumentInfo')!.schema!.properties!),
+    ).toEqual([
+      'op',
+      'title',
+      'description',
+      'keywords',
+      'authors',
+      'license',
+      'licenseText',
+      'source',
+      'language',
+      'album',
+      'date',
+    ])
+  })
+
+  it("setDocumentInfo refuses what every domain's setDocumentInfo refuses", () => {
+    const doc = twoTracks()
+    const refused = (fields: Record<string, unknown>) => {
+      const r = applyAudioOpsSync(doc, [op(fields)])
+      if (!('failure' in r)) throw new Error('not refused')
+      return r.failure
+    }
+    expect(refused({ license: 'not a license!' }).error).toContain('license')
+    expect(refused({ language: ['not a tag!'] }).error).toContain('language')
+    expect(refused({ authors: [{ name: 'A', mail: 'a' }] }).error).toContain('mail')
+    expect(refused({ company: 'Acme' }).error).toContain('company')
+    expect(refused({ artist: 'Ana' }).error).toContain('artist')
+    expect(refused({ album: 'x'.repeat(1001) }).error).toContain('album')
+    expect(refused({ date: 2026 }).error).toContain('date')
+    expect(refused({}).error).toContain('give at least one')
+    // nothing changed: a refused batch is no undo step
+    expect(doc.meta).toEqual({})
+    expect(doc.canUndo).toBe(false)
+  })
+
+  it("the agent's view of the document gives the tags", () => {
+    const doc = twoTracks()
+    expect(describeAudio(doc).meta).toBeUndefined()
+    applyAudioOpsSync(doc, [op({ title: 'Interview', license: 'CC0-1.0' })])
+    expect(describeAudio(doc).meta).toEqual({ title: 'Interview', license: 'CC0-1.0' })
+  })
+
+  it('a read-only project refuses setDocumentInfo', () => {
+    const doc = twoTracks()
+    doc.readOnly = true
+    const r = applyAudioOpsSync(doc, [op({ title: 'T' })])
+    expect('failure' in r && r.failure.error).toContain('read-only')
+    expect(doc.meta).toEqual({})
+  })
+})

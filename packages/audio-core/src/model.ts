@@ -6,6 +6,7 @@
  * of the samples; only an effect allocates, and only for its selection.
  */
 import { remap } from './resample'
+import type { ProjectMeta } from './project-meta'
 
 /** one Float32Array per channel, all the same length */
 export type Channels = Float32Array[]
@@ -102,10 +103,12 @@ export interface Label {
   readonly extensions?: Extensions
 }
 
-/** what an undo step holds: the track list and the labels, both shared by reference */
+/** what an undo step holds: the track list, the labels and the meta, shared by reference */
 interface Snapshot {
   readonly tracks: readonly Track[]
   readonly labels: readonly Label[]
+  /** the project's tags (docs/format/gladaudio.md, The project's tags) */
+  readonly meta: ProjectMeta
 }
 
 export type TrackPatch = Partial<
@@ -196,6 +199,7 @@ export class AudioDoc {
   readOnly = false
   #tracks: readonly Track[]
   #labels: readonly Label[]
+  #meta: ProjectMeta
   #undo: Snapshot[] = []
   #redo: Snapshot[] = []
   #saved: Snapshot
@@ -205,10 +209,12 @@ export class AudioDoc {
     readonly channelCount: number,
     tracks: readonly Track[] = [],
     labels: readonly Label[] = [],
+    meta: ProjectMeta = {},
   ) {
     this.#tracks = tracks
     this.#labels = labels
-    this.#saved = { tracks, labels }
+    this.#meta = meta
+    this.#saved = { tracks, labels, meta }
   }
 
   /** a document of one track holding these channels */
@@ -232,6 +238,11 @@ export class AudioDoc {
     return this.#labels
   }
 
+  /** the project's tags: title, authors, license… (`setMeta`, the setDocumentInfo op) */
+  get meta(): ProjectMeta {
+    return this.#meta
+  }
+
   /** frames up to the end of the last clip */
   get length(): number {
     return this.#tracks.reduce((last, t) => Math.max(last, lastEnd(t.clips)), 0)
@@ -246,12 +257,16 @@ export class AudioDoc {
   }
 
   get dirty(): boolean {
-    return this.#tracks !== this.#saved.tracks || this.#labels !== this.#saved.labels
+    return (
+      this.#tracks !== this.#saved.tracks ||
+      this.#labels !== this.#saved.labels ||
+      this.#meta !== this.#saved.meta
+    )
   }
 
-  /** the tracks and labels now (both immutable), for a save that encodes them later */
+  /** the tracks, labels and meta now (all immutable), for a save that encodes them later */
   get state(): Snapshot {
-    return { tracks: this.#tracks, labels: this.#labels }
+    return { tracks: this.#tracks, labels: this.#labels, meta: this.#meta }
   }
 
   /** the given state (by default the current one) is the one on disk */
@@ -269,13 +284,23 @@ export class AudioDoc {
     return lastEnd(this.track(id).clips)
   }
 
-  /** one undo step: the new track list and labels (an op batch commits its result this way) */
-  commit(tracks: readonly Track[], labels: readonly Label[] = this.#labels): void {
+  /** one undo step: the new track list, labels and meta (an op batch commits its result this way) */
+  commit(
+    tracks: readonly Track[],
+    labels: readonly Label[] = this.#labels,
+    meta: ProjectMeta = this.#meta,
+  ): void {
     if (this.readOnly) throw new Error(READ_ONLY)
-    this.#undo.push({ tracks: this.#tracks, labels: this.#labels })
+    this.#undo.push(this.state)
     this.#redo = []
     this.#tracks = tracks
     this.#labels = labels
+    this.#meta = meta
+  }
+
+  /** one undo step: the project's tags replaced */
+  setMeta(meta: ProjectMeta): void {
+    this.commit(this.#tracks, this.#labels, meta)
   }
 
   /** one undo step: the labels replaced, sorted by time */
@@ -308,19 +333,23 @@ export class AudioDoc {
   undo(): boolean {
     const previous = this.#undo.pop()
     if (!previous) return false
-    this.#redo.push({ tracks: this.#tracks, labels: this.#labels })
-    this.#tracks = previous.tracks
-    this.#labels = previous.labels
+    this.#redo.push(this.state)
+    this.#restore(previous)
     return true
   }
 
   redo(): boolean {
     const next = this.#redo.pop()
     if (!next) return false
-    this.#undo.push({ tracks: this.#tracks, labels: this.#labels })
-    this.#tracks = next.tracks
-    this.#labels = next.labels
+    this.#undo.push(this.state)
+    this.#restore(next)
     return true
+  }
+
+  #restore(state: Snapshot): void {
+    this.#tracks = state.tracks
+    this.#labels = state.labels
+    this.#meta = state.meta
   }
 
   /** the samples of a track's [from, to), as new buffers */
