@@ -132,6 +132,22 @@ function pathHandle(path: string): PathHandle {
       const bytes = await invoke<ArrayBuffer>('read_file', { path })
       return new File([bytes], name, { type: mimeTypeForName(name), lastModified: Date.now() })
     },
+    // a save's check reads only the ranges it needs, never the whole file
+    async ranges() {
+      const size = await invoke<number | null>('file_size', { path })
+      if (size === null) return undefined
+      return {
+        size,
+        read: async (from: number, to: number) =>
+          new Uint8Array(
+            await invoke<ArrayBuffer>('read_file_range', {
+              path,
+              offset: from,
+              length: Math.max(0, to - from),
+            }),
+          ),
+      }
+    },
     async isSameEntry(other) {
       return (other as Partial<PathHandle> | undefined)?.path === path
     },
@@ -169,10 +185,12 @@ interface DocumentHandle extends BrowserFileHandle {
   readonly uri: string
 }
 
-function documentHandle(uri: string, name: string): DocumentHandle {
+function documentHandle(uri: string, name: string, created = false): DocumentHandle {
   return {
     name,
     uri,
+    writeOnly: true,
+    ...(created ? { created: true as const } : {}),
     async getFile() {
       throw new UnsupportedCapabilityError('Reading a saved document')
     },
@@ -240,7 +258,8 @@ export const documentPickers: BrowserPickers = {
       name: suggestedName,
     })
     if (!picked) throw cancelled()
-    return documentHandle(picked.uri, picked.name)
+    // the system's picker makes a new document for every save it picks
+    return documentHandle(picked.uri, picked.name, true)
   },
 }
 

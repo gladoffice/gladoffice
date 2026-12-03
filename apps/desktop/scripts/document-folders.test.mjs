@@ -11,7 +11,7 @@ const plist = readFileSync(
   'utf8',
 )
 
-test('macOS declares the three document folders as packages', () => {
+test('macOS declares the four document folders as packages', () => {
   const types = [
     ...plist.matchAll(/<dict>\s*<key>UTTypeIdentifier<\/key>([\s\S]*?)<\/dict>\s*<\/dict>/g),
   ].map(([type]) => type)
@@ -28,5 +28,7 @@ test('macOS declares the three document folders as packages', () => {
     { extension: 'gladdoc', package: false },
     { extension: 'gladsheet', package: true },
     { extension: 'gladsheet', package: false },
+    { extension: 'gladaudio', package: true },
+    { extension: 'gladaudio', package: false },
   ])
 })

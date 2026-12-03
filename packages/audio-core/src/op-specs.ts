@@ -7,6 +7,7 @@ import type { JsonSchema } from '@gladoffice/platform/op-catalog'
 import { EQ_BANDS } from './effects'
 import { LABEL_OPS } from './ops-labels'
 import { LAZY_EFFECTS, type LazyEffectSpec } from './ops-effects'
+import { COLOURS } from './project-fields'
 import { SOUND_OPS } from './ops-sound'
 
 const num = (description: string, minimum?: number, maximum?: number): JsonSchema => ({
@@ -249,14 +250,20 @@ const BASE_OPS = {
   removeTrack: { group: 'tracks', note: 'Remove a track.', fields: { track } },
   setTrack: {
     group: 'tracks',
-    note: 'Change a track: name, volume (linear, 0 to 2, 1 as recorded), mute, solo, ducking.',
+    note: 'Change a track: name, volume (linear, 0 to 2, 1 as recorded), pan (-1 left to 1 right), mute, solo, ducking, colour.',
     fields: {
       track,
       name: { type: 'string' },
       volume: num('linear gain as a multiple, 0 to 2, 1 as recorded', 0, 2),
+      pan: num('ratio, -1 (left) to 1 (right), 0 centred', -1, 1),
       mute: { type: 'boolean' },
       solo: { type: 'boolean' },
       ducking: DUCKING,
+      colour: {
+        type: 'string',
+        enum: [...COLOURS],
+        description: "the track's colour in the editor",
+      },
     },
     example: '{"op":"setTrack","track":"t1","ducking":{"amount":12,"attack":0.05,"release":0.3}}',
   },

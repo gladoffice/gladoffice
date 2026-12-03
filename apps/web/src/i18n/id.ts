@@ -636,6 +636,14 @@ export default {
   saveFormat_gladsheet: 'Spreadsheet GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Folder spreadsheet GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder desain GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
+  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   saveFormat_lottie: 'Animasi Lottie (.json)',
   saveFormat_dotlottie: 'Animasi dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG Teroptimasi (.svg)',

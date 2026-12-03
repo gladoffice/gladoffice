@@ -31,6 +31,15 @@ The first released version (Alpha): `workbook.json`, the `.gst` sheet files, sty
 the layout marks and the declared normalisations, as [gladsheet.md](gladsheet.md) describes
 them.
 
+## .gladaudio
+
+### 1.0
+
+The first released version (Alpha): the package and its folder form, `project.json` with
+sources, tracks (gain, pan, colour, ducking), clips (gain, fades with curves), labels and the
+project's tags, sounds kept as their bytes under `media/`, as [gladaudio.md](gladaudio.md)
+describes them. The 2026-11-19 JSON draft was never released, and no reader converts it.
+
 ## .gladmusic
 
 ### 2.0

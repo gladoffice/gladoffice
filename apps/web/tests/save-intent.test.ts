@@ -91,6 +91,17 @@ describe('save as type', () => {
     expect(saveFormatList([sheet, sheetFolder], true)).toEqual([sheet, sheetFolder])
     expect(saveFormatList([sheet, sheetFolder])).toEqual([sheet])
   })
+
+  it('a format list keeps the project mark of an editor’s own project (.gladaudio)', () => {
+    const project = {
+      id: 'gladaudio',
+      extensions: ['gladaudio'],
+      mimeType: 'application/vnd.gladoffice.audio+zip',
+      project: true as const,
+    }
+    expect(saveFormatList([project])).toEqual([project])
+    expect(saveFormatList([{ ...project, project: 'yes' }])).toBeUndefined()
+  })
 })
 
 describe('font embedding answers', () => {
