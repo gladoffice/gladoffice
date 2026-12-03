@@ -10,6 +10,7 @@ import {
   safePath,
 } from '@gladoffice/gladformat'
 import { newerFormatOf } from '@gladoffice/platform/newer-format'
+import { ownedBy } from '@gladoffice/platform/package-entries'
 import { decodeChecked } from './decode'
 import { isNewerMinor, readDocumentJson, type GladdocDocument } from './document'
 import { GladdocError, type GladdocIssue } from './errors'
@@ -142,19 +143,11 @@ export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
  * The entries the decoder never reads (a note someone put in the folder), as `unknown-entry`
  * warnings: a save leaves them out (docs/format/gladdoc.md, Validation). The decoder reads
  * `mimetype`, `document.json`, `rels.txt`, every `parts/` and `media/` entry, the raw
- * fragments and each part's entry or folder. Dot-files of the folder form are never entries.
+ * fragments and each part's entry or folder (`ownedBy`, the folder save's rule too). Dot-files
+ * of the folder form are never entries.
  */
 function unknownEntries(files: GladdocFiles, doc: GladdocDocument): GladdocIssue[] {
-  const own = (name: string) =>
-    /^(?:mimetype|document\.json|rels\.txt|raw\/[0-9a-f]{16}\.xml)$|^(?:parts|media)\//.test(
-      name,
-    ) ||
-    doc.parts.some(
-      (m) =>
-        m.file === name ||
-        (!!m.dir && name.startsWith(`${m.dir}/`) && name.endsWith('.gdt')) ||
-        (!!m.entities && name.startsWith(`${m.entities}/`) && name.endsWith('.xml')),
-    )
+  const own = ownedBy(MIMETYPE, doc)
   return [...files.keys()]
     .filter((name) => !own(name))
     .map((name) => ({

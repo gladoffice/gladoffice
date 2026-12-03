@@ -254,12 +254,18 @@ this package keeps every file`). The entries each reader reads (the same rules i
     names (its `file`, the `.gdt` files of its `dir`, the `.xml` files of its `entities`);
     `.gladsheet`, `workbook.json`, `names.txt`, `media.txt`, `sheets/*.gst`, `styles/*.txt`,
     `cache/*.tsv` and everything below `marks/`, `parts/` and `media/`; `.glad`, `kind`,
-    `document.json`, `pages/*.json` and `media/<16 hex>.<ext>`. A file no previous manifest lists is never removed and
+    `document.json`, `pages/*.json` and `media/<16 hex>.<ext>`. These rules have one copy,
+    `@gladoffice/platform/package-entries` (`PACKAGE_ENTRY`, `GLAD_MEDIA`, `ownedBy`), which
+    the gladdoc, gladsheet and `.glad` checkers import for their `unknown-entry` warnings
+    (owner decision, 2026-12-03). A file no previous manifest lists is never removed and
     never written over (`a file the previous manifest does not list is kept, and never written
 over`). Removals happen only after every write has succeeded, each owned file by itself,
     looked at again as it goes (`remove(name, 'file')`), and then the folders that held them
     when they are left empty (`remove(name, 'directory')`): what appears after the listing is
     never removed (`a folder that gained an entry after the listing is left, not removed`).
+    Known limit (owner decision, 2026-12-03): a package root swapped during a save for a link
+    to another folder inside the same granted folder is followed; a link out of the granted
+    folder is refused by the desktop app's grants.
   - **Names.** Every name the plan compares is folded the same way, on every system, in the
     platform and the CLI: Unicode NFC, then lower case. Refused before anything is written:
     two entries whose folded names are equal (`entries that differ only in letter case are

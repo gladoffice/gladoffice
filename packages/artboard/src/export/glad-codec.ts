@@ -7,7 +7,8 @@
  * is saved or opened, never with the editor.
  */
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
-import { isGladPackage } from '@gladoffice/platform/zip-head'
+import { GLAD_MIMETYPE, isGladPackage } from '@gladoffice/platform/zip-head'
+import { GLAD_MEDIA as MEDIA_PATH, PACKAGE_ENTRY } from '@gladoffice/platform/package-entries'
 import { packPackage, unpackPackage, type PackageFiles } from '@gladoffice/platform/package-folder'
 import type { ArtboardDocument } from '../types'
 import { GLADOFFICE_MIME } from './formats'
@@ -48,10 +49,8 @@ const TYPE_OF = new Map(GLAD_MEDIA.map(([type, ext]) => [ext, type]))
 
 /** a whole string that is a base64 `data:` URL */
 const DATA_URL = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]*={0,2})$/
-/** a string that is a media path */
-const MEDIA_PATH = /^media\/[0-9a-f]{16}\.[a-z0-9]{1,10}$/
 /** the package's own entries besides its media (the reader refuses a page file not listed) */
-const OWN = /^(?:mimetype|kind|document\.json|pages\/[^/]+\.json)$/
+const OWN = PACKAGE_ENTRY[GLAD_MIMETYPE]!
 
 async function mediaName(bytes: Uint8Array, ext: string): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as BufferSource))

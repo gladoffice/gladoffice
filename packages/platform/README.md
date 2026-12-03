@@ -61,15 +61,18 @@ Batch convert's formats map share it (10.8).
 
 `@gladoffice/platform/package-folder` (docs/spec/gladdoc.md, Package folders): a ZIP package
 whose first entry is a stored `mimetype` (`.gladdoc`, `.glad`) as the files of a folder.
-`readPackageFolder(dir)` and `writePackageFolder(dir, files)` (only changed entries written,
-entries no longer present removed, dot-files never touched) over `PackageDirectory`;
+`readPackageFolder(dir)` and `writePackageFolder(dir, files)` (only changed entries written
+in place, only what the previous manifest lists removed, dot-files never touched; a save that
+would move an entry is refused) over `PackageDirectory`;
 `fsaDirectory(handle)` adapts a File System Access directory handle, and the desktop app's
 `showDirectoryPicker` (tauri.ts) gives one over native commands confined to the picked
 folder. `packPackage` / `unpackPackage` are the ZIP form; `prepareSaveFolder` chooses where a
 folder Save As writes without ever writing into an unrelated folder. The platform's
 `files.save(file, { saveAs: true, folder: true })` and `files.openHandles([directoryHandle])`
 use them, so editors only ever see the ZIP bytes; `files.canSaveFolders()` says whether
-folders can be written here.
+folders can be written here. `@gladoffice/platform/package-entries` holds the one copy of the
+entries each package's reader reads (`PACKAGE_ENTRY`, `GLAD_MEDIA`, `ownedBy`): the folder
+save's ownership and the gladdoc, gladsheet and `.glad` checkers' `unknown-entry` rule.
 
 ## Animated images
 

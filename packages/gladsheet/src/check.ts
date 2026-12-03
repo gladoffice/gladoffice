@@ -3,6 +3,7 @@
 // line, and the review issues of its layout marks: rows of one sheet moved on two branches, and
 // references written against an older row layout. It reads only the files, never git.
 import { badMedia, conflictLines, dec, lfEntries, safePath } from '@gladoffice/gladformat'
+import { PACKAGE_ENTRY } from '@gladoffice/platform/package-entries'
 import { rowRanges } from './a1'
 import { GladsheetError, type GladsheetIssue } from './errors'
 import { filesToWorkbook, isTextEntry } from './files'
@@ -111,9 +112,9 @@ export function checkGladsheet(entries: GladsheetFiles): GladsheetIssue[] {
   return issues
 }
 
-/** the entries of a package (docs/format/gladsheet.md, The package); `marks/` is checked apart */
-const OWN_ENTRY =
-  /^(?:mimetype|workbook\.json|names\.txt|media\.txt|sheets\/[a-km-z2-9]{6}\.gst|styles\/[0-9a-f]{6,64}\.txt|cache\/[a-km-z2-9]{6}\.tsv)$|^(?:marks|parts|media)\//
+/** the entries of a package (docs/format/gladsheet.md, The package), the folder save's too;
+ * `marks/` is checked apart */
+const OWN_ENTRY = PACKAGE_ENTRY[GLADSHEET_MIMETYPE]!
 
 /**
  * The entries the decoder never reads (a note someone put in the folder), as `unknown-entry`

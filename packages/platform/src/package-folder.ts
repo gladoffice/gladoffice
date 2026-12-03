@@ -12,6 +12,7 @@ import { zipSync, type Zippable } from 'fflate'
 import { PlatformError } from './errors'
 import { unzipCapped } from './unzip-capped'
 import type { DirectoryHandleLike } from './directory-handle'
+import { ownedBy } from './package-entries'
 import { GLAD_MIMETYPE, GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE } from './zip-head'
 
 /** A package's entries by their `/` path, `mimetype` first. */
@@ -293,36 +294,6 @@ const notInPlace = (path: string) =>
     'Save file',
     { params: { detail: `${path}: save under another name` } },
   )
-
-/** What each package's reader reads, by its media type (docs/spec/gladdoc.md, Ownership). */
-const OWNED: Record<string, RegExp> = {
-  [GLADDOC_MIMETYPE]:
-    /^(?:mimetype|document\.json|rels\.txt|raw\/[0-9a-f]{16}\.xml)$|^(?:parts|media)\//,
-  [GLADSHEET_MIMETYPE]:
-    /^(?:mimetype|workbook\.json|names\.txt|media\.txt|sheets\/[a-km-z2-9]{6}\.gst|styles\/[0-9a-f]{6,64}\.txt|cache\/[a-km-z2-9]{6}\.tsv)$|^(?:marks|parts|media)\//,
-  [GLAD_MIMETYPE]:
-    /^(?:mimetype|kind|document\.json|pages\/[^/]+\.json|media\/[0-9a-f]{16}\.[a-z0-9]{1,10})$/,
-}
-
-/** The entries a package's manifest makes GladOffice's: what its reader reads. */
-function ownedBy(mimetype: string, manifest: object): (path: string) => boolean {
-  const own = OWNED[mimetype]
-  if (!own) return () => false
-  // a .gladdoc's parts: each its file, the .gdt files of its folder, the .xml of its entities
-  const listed = mimetype === GLADDOC_MIMETYPE ? (manifest as { parts?: unknown }).parts : []
-  const parts = (Array.isArray(listed) ? listed : []).filter(
-    (part): part is { file?: unknown; dir?: unknown; entities?: unknown } =>
-      typeof part === 'object' && part !== null,
-  )
-  const below = (folder: unknown, path: string, ext: string) =>
-    typeof folder === 'string' && path.startsWith(`${folder}/`) && path.endsWith(ext)
-  return (path) =>
-    own.test(path) ||
-    parts.some(
-      (part) =>
-        part.file === path || below(part.dir, path, '.gdt') || below(part.entities, path, '.xml'),
-    )
-}
 
 /**
  * What the folder's previous manifest owns: none unless its own `mimetype` names `mimetype`
