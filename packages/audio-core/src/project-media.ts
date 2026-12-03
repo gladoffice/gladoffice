@@ -78,7 +78,6 @@ export function mediaExtOf(b: Uint8Array): MediaExt | undefined {
 const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0))
 const VIDE = ascii('vide')
 const HDLR = ascii('hdlr')
-const MATROSKA = ascii('matroska')
 const V_CODEC = ascii('V_')
 
 /** where `needle` first occurs in `b`, from `from`, or -1 */
@@ -186,7 +185,7 @@ function webmHasVideo(b: Uint8Array): boolean | undefined {
 
 /**
  * A video file (docs/format/gladaudio.md, Media): an MP4 or QuickTime file with a video
- * track (a `hdlr` of type `vide`), a Matroska file, or a WebM with a video track. A project
+ * track (a `hdlr` of type `vide`), or a Matroska or WebM file with a video track. A project
  * stores only the sound of one, as a render source.
  */
 export function isVideoBytes(b: Uint8Array): boolean {
@@ -199,8 +198,7 @@ export function isVideoBytes(b: Uint8Array): boolean {
     return false
   }
   if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) {
-    const head = Math.min(b.length, 64)
-    if (find(b, MATROSKA, 0, head) >= 0) return true
+    // the Tracks decide, never the DocType: an audio-only Matroska file is a sound
     const tree = webmHasVideo(b)
     if (tree !== undefined) return tree
     // a tree that does not lead to Tracks: the codec names (CodecID, element 0x86) of the

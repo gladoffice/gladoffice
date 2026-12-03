@@ -71,7 +71,7 @@ fn tree_paths(dir: &Path, id: &str) -> Vec<String> {
     let repo = gix::open(dir).unwrap();
     let tree = repo.find_commit(ObjectId::from_hex(id.as_bytes()).unwrap()).unwrap().tree_id().unwrap().detach();
     let mut out = BTreeMap::new();
-    flatten(&repo, tree, "", &mut out).unwrap();
+    flatten(&repo, tree, "", false, &mut out).unwrap();
     out.into_keys().collect()
 }
 
@@ -651,6 +651,40 @@ fn restoring_an_audio_version_takes_only_the_files_gladoffice_owns() {
     assert_eq!(read(&document, &id), expected, "the version's owned files, not the note");
     let wanted = ["notes.txt".to_string()];
     assert!(Gix.read(&document, &id, Some(&wanted)).unwrap().is_empty());
+    let comparison = Gix.compare(&document, &id).unwrap();
+    assert!(comparison.added.is_empty() && comparison.changed.is_empty() && comparison.removed.is_empty());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn an_audio_version_restores_and_compares_past_a_large_folder_of_the_users() {
+    use gix::objs::{tree::Entry, Tree};
+    let (dir, document, files) = audio_project("audio-references");
+    let saved = Gix.commit(&document, "Save: song.gladaudio", Some(&files)).unwrap().unwrap();
+    let saved = ObjectId::from_hex(saved.as_bytes()).unwrap();
+    let repo = gix::open(&dir).unwrap();
+    // the user tracks a references/ folder past the entry limit: every entry one shared blob
+    let blob = blob_id(&repo, b"a reference of the user's\n").unwrap();
+    let file = |name: String, oid: ObjectId, mode: EntryKind| Entry { mode: mode.into(), filename: name.into(), oid };
+    let references = Tree {
+        entries: (0..=MAX_ENTRIES).map(|index| file(format!("r{index:06}.txt"), blob, EntryKind::Blob)).collect(),
+    };
+    let references = repo.write_object(&references).unwrap().detach();
+    // the saved tree with the references folder added inside the project
+    let with = |tree: ObjectId, name: &str, oid: ObjectId| {
+        let mut tree: Tree = repo.find_tree(tree).unwrap().decode().unwrap().into();
+        tree.entries.retain(|entry| entry.filename != name);
+        tree.entries.push(file(name.into(), oid, EntryKind::Tree));
+        tree.entries.sort();
+        repo.write_object(&tree).unwrap().detach()
+    };
+    let root = repo.find_commit(saved).unwrap().tree_id().unwrap().detach();
+    let project = repo.find_tree(root).unwrap().lookup_entry_by_path("song.gladaudio").unwrap().unwrap().object_id();
+    let root = with(root, "song.gladaudio", with(project, "references", references));
+    let id = commit_object(&repo, "Add references", root, Some(saved)).unwrap().to_string();
+    let mut expected = files.clone();
+    expected.sort();
+    assert_eq!(read(&document, &id), expected, "the version's owned files, not the references");
     let comparison = Gix.compare(&document, &id).unwrap();
     assert!(comparison.added.is_empty() && comparison.changed.is_empty() && comparison.removed.is_empty());
     std::fs::remove_dir_all(&dir).unwrap();

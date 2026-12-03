@@ -56,6 +56,14 @@ describe('WebM video detection', () => {
     )
   })
 
+  it('a Matroska file is a video by its Tracks, never by its DocType', () => {
+    const MKA = element([0x1a, 0x45, 0xdf, 0xa3], element([0x42, 0x82], ascii('matroska')))
+    const audio = join(MKA, segment(false, TRACKS(track(2, 'A_OPUS')), CLUSTER))
+    expect(isVideoBytes(audio)).toBe(false)
+    const video = join(MKA, segment(false, TRACKS(track(2, 'A_OPUS'), track(1, 'V_MPEG4/ISO/AVC'))))
+    expect(isVideoBytes(video)).toBe(true)
+  })
+
   it('a WebM whose clusters come before its Tracks falls back to the bounded codec scan', () => {
     const early = join(EBML, segment(true, CLUSTER, TRACKS(track(1, 'V_VP8'))))
     expect(isVideoBytes(early)).toBe(true)

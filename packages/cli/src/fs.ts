@@ -285,8 +285,11 @@ export function isGladFolder(abs: string): boolean {
   try {
     if (!statSync(abs).isDirectory()) return false
     const mimetype = join(abs, 'mimetype')
+    // a large file that happens to be named mimetype is not read: no package's is over 4 KiB
     return (
-      existsSync(mimetype) && readFileSync(mimetype, 'utf8').replace(/\r?\n$/, '') === GLAD_MIMETYPE
+      existsSync(mimetype) &&
+      statSync(mimetype).size <= 4096 &&
+      readFileSync(mimetype, 'utf8').replace(/\r?\n$/, '') === GLAD_MIMETYPE
     )
   } catch {
     return false

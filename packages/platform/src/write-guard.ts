@@ -7,9 +7,9 @@
  * whole file. A target that is not there passes; one that is there but cannot be read back
  * to learn its version is refused, never passed in silence.
  */
-import { inflateSync } from 'fflate'
-import { AUDIO_PACKAGE_LIMITS, GLADAUDIO_VERSION } from './audio-package'
+import { AUDIO_PACKAGE_LIMITS, isNewerVersion, versionOf } from './audio-package'
 import { PlatformError } from './errors'
+import { inflateWithin } from './unzip-capped'
 import { GLADAUDIO_MIMETYPE, storedMimetype } from './zip-head'
 
 /** a folder as the check reads it (package-folder's PackageDirectory, or the CLI's) */
@@ -35,23 +35,6 @@ export type WriteTarget =
   | { kind: 'file'; name: string; open(): Promise<RangeReader | undefined> }
   | { kind: 'folder'; name: string; dir: GuardedFolder }
 
-/** `project.json`'s schema and minor, or undefined when it is not JSON or names none */
-export function versionOf(json: Uint8Array | undefined): [number, number] | undefined {
-  if (!json) return undefined
-  try {
-    const { schema, minor = 0 } = JSON.parse(new TextDecoder().decode(json)) as {
-      schema?: unknown
-      minor?: unknown
-    }
-    return typeof schema === 'number' && typeof minor === 'number' ? [schema, minor] : undefined
-  } catch {
-    return undefined
-  }
-}
-
-const isNewer = ([schema, minor]: [number, number]) =>
-  schema > GLADAUDIO_VERSION[0] || (schema === GLADAUDIO_VERSION[0] && minor > GLADAUDIO_VERSION[1])
-
 const newer = (target: WriteTarget) =>
   new PlatformError(
     `${target.name} was made by a newer GladOffice; save it ${target.kind === 'file' ? 'under another name' : 'in another folder'}.`,
@@ -72,7 +55,7 @@ const unchecked = (target: WriteTarget, cause?: unknown) =>
 function judge(target: WriteTarget, json: Uint8Array | undefined): void {
   const version = versionOf(json)
   if (!version) throw unchecked(target)
-  if (isNewer(version)) throw newer(target)
+  if (isNewerVersion(version)) throw newer(target)
 }
 
 /**
@@ -150,7 +133,9 @@ async function zipEntryOf(
     const dir = await file.read(offset, offset + size)
     const d = view(dir)
     let found: number | undefined
-    for (let i = 0; i + 46 <= dir.length;) {
+    let records = 0
+    let i = 0
+    for (; i + 46 <= dir.length; records++) {
       if (d.getUint32(i, true) !== 0x02014b50) return undefined
       const nameLength = d.getUint16(i + 28, true)
       if (new TextDecoder().decode(dir.subarray(i + 46, i + 46 + nameLength)) === name) {
@@ -160,6 +145,9 @@ async function zipEntryOf(
       }
       i += 46 + nameLength + d.getUint16(i + 30, true) + d.getUint16(i + 32, true)
     }
+    // the records fill the recorded length exactly, as many as the directory counts: else a
+    // record the length leaves out (an appended project.json) could hide
+    if (i !== dir.length || records !== t.getUint16(eocd + 10, true)) return undefined
     if (found === undefined) return undefined
     const method = d.getUint16(found + 10, true)
     const csize = d.getUint32(found + 20, true)
@@ -170,7 +158,8 @@ async function zipEntryOf(
     if (head.byteLength < 30 || head.getUint32(0, true) !== 0x04034b50) return undefined
     const start = local + 30 + head.getUint16(26, true) + head.getUint16(28, true)
     const data = await file.read(start, start + csize)
-    return method === 0 ? data : inflateSync(data, { out: new Uint8Array(usize) })
+    if (method === 0) return data.length === usize ? data : undefined
+    return inflateWithin(data, usize, name)
   } catch {
     return undefined
   }

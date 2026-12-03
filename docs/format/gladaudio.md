@@ -115,7 +115,10 @@ hash name at the size it should have is the same sound and is not written again;
 another size, a failed write's empty file, or one whose size is not known, is written again),
 checks that every sound it wrote is there whole, writes `project.json` only then, and removes
 the owned sounds the project no longer names last, so a save cut short (a full drive, an
-unplugged disk) leaves the previous save whole and its retry completes it. A folder's own
+unplugged disk) leaves the previous save whole and its retry completes it. One writer at a
+time: two programs saving into the same folder at once (two `audio unpack` runs) can interleave
+and leave a project naming a sound the other removed; this is a known limit, not checked. A
+folder's own
 `mimetype` says its kind: a package of another kind is never written into an audio folder, nor
 an audio project into another package's folder ("X holds another kind of GladOffice document;
 choose another name.", `other-kind`), and a `mimetype` larger than 4 KiB is refused from the
@@ -129,12 +132,18 @@ picked, opened or saved.
 
 **Limits.** GladOffice reads at most 20 000 entries, 2 GiB an entry and 2 GiB in all
 (`mimetype`, `project.json` and the sounds `project.json` names; the writer counts the same).
-The ZIP form is read as the folder is: from its central directory, before anything inflates,
-more than 20 000 entries, a name twice (two `project.json`), `project.json` declaring more than
-64 MiB and `mimetype` more than 4 KiB are refused; then `project.json` alone is inflated, then
-only the sounds it names, held to the limits; no other entry is inflated or counted. A
-deflated entry is inflated into one byte more than it declares, so one that inflates past its
-claim is refused at that byte. One table
+The ZIP form is read from its central directory before anything inflates: a directory whose
+records do not fill exactly the length it records, as many as it counts, more than 20 000
+entries, a name twice (two `project.json`), `project.json` declaring more than 64 MiB and
+`mimetype` more than 4 KiB are refused; then `project.json` alone is inflated. A ZIP of this
+version is strict: every name is checked against what a project owns before anything is left
+out, and any other entry (a `notes.txt`) refuses the open; a newer minor's other entries are
+left unread. Then the 2 GiB in all is checked from the declared sizes (`mimetype`,
+`project.json` and the sounds it names), and only those sounds are inflated; a sound it does not
+name is neither inflated nor counted. A deflated entry is inflated by slices of 1 KiB and
+refused the moment its output passes the size it declares, never inflated whole (an entry that
+understates its size cannot hold the editor). A folder, unlike the ZIP, ignores files it does
+not own. One table
 and one ZIP reader hold for every reader, audio-core's, the platform's, the CLI's and the
 desktop app's (`AUDIO_PACKAGE_LIMITS`, `unzipAudioPackage`, `@gladoffice/platform/audio-package`).
 A folder's files are held to the same limits by the size their listing gives (the desktop
@@ -581,9 +590,12 @@ of the version:
   marks `writeOnly`): there the document the tab opened or last saved (a plain Save; its
   version was checked when it was read or written) and a document its picker made in this save
   (`created`: Android's picker makes a new one for every save) are written, and any other is
-  refused. An audio folder whose `project.json` is missing or unreadable (a sync cut short) is
-  refused and its sounds kept; a target ZIP naming `project.json` twice, or declaring it past
-  64 MiB compressed or not, is refused unread. Export of the mix works. A writer of this version always writes `file`.
+  refused. A known Android limit: Save As over an existing document, its replacement confirmed
+  in the system picker, is not version-checked (the platform cannot read it back). An audio
+  folder whose `project.json` is missing or unreadable (a sync cut short) is refused and its
+  sounds kept; a target ZIP naming `project.json` twice, declaring it past 64 MiB compressed or
+  not, or whose central directory's records do not fill exactly the length and count it
+  records, is refused unread. Export of the mix works. A writer of this version always writes `file`.
 - **The same or a lower minor**: a field the format does not define is an error naming its
   path (`tracks[1].clips[4].gain: unknown field`).
 - **A lower major**: refused (there is none: schema 1 is the first).
@@ -782,7 +794,8 @@ silence at 768 kHz opens with 64 clips and round-trips`, `a silence cut and move
 also past where a shared buffer would end`, `peaks read a silence as zero beside a sound`;
 `packages/audio-core/tests/r3-webm.test.ts`: `a WebM with a video track after 2 MiB of Void
 padding is a video`, `an audio-only WebM with the same padding is not a video`, `a WebM whose
-clusters come before its Tracks falls back to the bounded codec scan`;
+clusters come before its Tracks falls back to the bounded codec scan`, `a Matroska file is a
+video by its Tracks, never by its DocType`;
 `apps/audio/tests/r3-channels.test.ts`: `a mono file into an eight-channel project is resampled
 before it is spread`, `an eight-channel file into a mono project is mixed down before it is
 resampled`; `packages/cli/tests/r3-channels.test.ts`: `an eight-channel file into a mono
@@ -807,7 +820,12 @@ another kind is never written into an audio folder, nor an audio project into an
 package`, `a mimetype larger than a reader reads is refused from the listing, never read`, `the
 ZIP counts only the sounds project.json names, and reads nothing else`, `a target ZIP naming
 project.json twice, or one too large to read for its version, is refused`, `an audio folder
-without a readable project.json is refused and its sounds are kept`;
+without a readable project.json is refused and its sounds are kept`, `an entry that inflates past
+its declared size is refused the moment it passes it, never inflated whole`, `a central
+directory whose record count and length disagree is refused by the reader and the guard`, `a
+1.0 ZIP holding a file that is not an entry of a project is refused; a newer minor's is left
+unread`, `the 2 GiB in all counts mimetype and project.json too, before anything inflates`, `a
+first entry claiming a mimetype larger than 4 KiB is not read as one`;
 `packages/platform/tests/tauri-ai.test.ts`: `Android saves an audio project and a WAV the
 first time: the picker made the document in this save`;
 `packages/audio-core/tests/project-r3-zip.test.ts`: `counts only the sounds project.json names:
@@ -817,7 +835,8 @@ pack refuse a project of a newer minor: what this version does not know would be
 package of another kind is never written into an audio project folder`, `a folder whose
 mimetype file is large is not taken for a package, nor read whole`;
 `apps/desktop/src-tauri/src/git_gix_tests.rs`: `an_audio_folder_capture_never_reads_or_stores_the_users_untracked_files`,
-`restoring_an_audio_version_takes_only_the_files_gladoffice_owns`;
+`restoring_an_audio_version_takes_only_the_files_gladoffice_owns`,
+`an_audio_version_restores_and_compares_past_a_large_folder_of_the_users`;
 `apps/web/tests/workspace-git-folder.test.ts`: `a restored audio project version packs only the
 files GladOffice owns, never the user's tracked notes`;
 `packages/cli/tests/live.test.ts`: `live save never writes over a file holding an audio project

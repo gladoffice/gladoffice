@@ -3,7 +3,7 @@
 // Versions): GladOffice owns only mimetype, project.json and media/<hash>.<ext> of a folder;
 // a reader counts only the sounds project.json names; one check before every write.
 import { describe, expect, it } from 'vitest'
-import { strFromU8, strToU8 } from 'fflate'
+import { deflateSync, strFromU8, strToU8, zipSync } from 'fflate'
 import { checkAudioSizes, unzipAudioPackage } from '../src/audio-package'
 import {
   fsaDirectory,
@@ -252,7 +252,6 @@ describe('an audio project ZIP: one reader for every entry point', () => {
         'project.json': project(0, [A]),
         [A]: 'abcd',
         [left]: 'left behind',
-        'notes.txt': 'mine',
       }),
     )
     // the leftover take declares 2.5 GiB: not named, so neither counted nor read
@@ -479,5 +478,123 @@ describe('one check before every write', () => {
       code: 'unchecked-target',
     })
     expect(writes).toEqual(['Talk.gladaudio', 'New.gladaudio', 'Take.wav'])
+  })
+})
+
+/** a ZIP built by hand: each entry's data as given, its declared size as given */
+function rawZip(entries: { name: string; data: Uint8Array; size: number; deflated?: true }[]) {
+  const parts: Uint8Array[] = []
+  const central: Uint8Array[] = []
+  let offset = 0
+  for (const { name, data, size, deflated } of entries) {
+    const nameBytes = strToU8(name)
+    const local = new Uint8Array(30 + nameBytes.length)
+    const l = new DataView(local.buffer)
+    l.setUint32(0, 0x04034b50, true)
+    l.setUint16(8, deflated ? 8 : 0, true)
+    l.setUint32(18, data.length, true)
+    l.setUint32(22, size, true)
+    l.setUint16(26, nameBytes.length, true)
+    local.set(nameBytes, 30)
+    const record = new Uint8Array(46 + nameBytes.length)
+    const r = new DataView(record.buffer)
+    r.setUint32(0, 0x02014b50, true)
+    r.setUint16(10, deflated ? 8 : 0, true)
+    r.setUint32(20, data.length, true)
+    r.setUint32(24, size, true)
+    r.setUint16(28, nameBytes.length, true)
+    r.setUint32(42, offset, true)
+    record.set(nameBytes, 46)
+    parts.push(local, data)
+    central.push(record)
+    offset += local.length + data.length
+  }
+  const cdSize = central.reduce((n, c) => n + c.length, 0)
+  const end = new Uint8Array(22)
+  const e = new DataView(end.buffer)
+  e.setUint32(0, 0x06054b50, true)
+  e.setUint16(8, entries.length, true)
+  e.setUint16(10, entries.length, true)
+  e.setUint32(12, cdSize, true)
+  e.setUint32(16, offset, true)
+  const out = new Uint8Array(offset + cdSize + 22)
+  let at = 0
+  for (const part of [...parts, ...central, end]) {
+    out.set(part, at)
+    at += part.length
+  }
+  return out
+}
+
+/** the bytes of a ZIP with the central directory's size of `name`'s record set to `size` */
+function declared(zip: Uint8Array, name: string, size: number): Uint8Array {
+  const out = zip.slice()
+  const at = new TextDecoder('latin1').decode(out).lastIndexOf(name) - 46
+  new DataView(out.buffer).setUint32(at + 24, size, true)
+  return out
+}
+
+describe('an audio project ZIP read strictly, and never inflated past what it declares', () => {
+  it('an entry that inflates past its declared size is refused the moment it passes it, never inflated whole', async () => {
+    // 32 MiB of zeros declared as 4 KiB: refused within the first slice of output
+    const bomb = deflateSync(new Uint8Array(32 * 1024 ** 2), { level: 1 })
+    const zip = rawZip([
+      { name: 'mimetype', data: strToU8(AUDIO), size: AUDIO.length },
+      { name: 'project.json', data: bomb, size: 4096, deflated: true },
+    ])
+    const started = performance.now()
+    expect(() => unzipAudioPackage(zip)).toThrow(/project\.json inflates past its declared size/)
+    await expect(assertWritableTarget(fileTarget(zip))).rejects.toMatchObject({
+      code: 'unchecked-target',
+    })
+    expect(performance.now() - started).toBeLessThan(250)
+  })
+
+  it('a central directory whose record count and length disagree is refused by the reader and the guard', async () => {
+    // a newer project.json appended: the count names it, the recorded length ends before it
+    const twice = packPackage(
+      files({ mimetype: AUDIO, 'project.json': project(), 'project.jsoo': project(3) }),
+    )
+    const text = new TextDecoder('latin1').decode(twice)
+    for (let i = text.indexOf('project.jsoo'); i >= 0; i = text.indexOf('project.jsoo', i + 1))
+      twice[i + 11] = 'n'.charCodeAt(0)
+    const view = new DataView(twice.buffer)
+    const eocd = twice.length - 22
+    const last = text.lastIndexOf('PK\x01\x02')
+    view.setUint32(eocd + 12, last - view.getUint32(eocd + 16, true), true)
+    expect(() => unzipAudioPackage(twice)).toThrow(/central directory/)
+    await expect(assertWritableTarget(fileTarget(twice))).rejects.toMatchObject({
+      code: 'unchecked-target',
+    })
+  })
+
+  it("a 1.0 ZIP holding a file that is not an entry of a project is refused; a newer minor's is left unread", () => {
+    const notes = packPackage(
+      files({ mimetype: AUDIO, 'project.json': project(0, [A]), [A]: 'a', 'notes.txt': 'mine' }),
+    )
+    expect(() => unzipAudioPackage(notes)).toThrow(/notes\.txt: not an entry of an audio project/)
+    const newer = packPackage(
+      files({
+        mimetype: AUDIO,
+        'project.json': project(1, [A]),
+        [A]: 'a',
+        'automation.json': '{}',
+      }),
+    )
+    expect([...unzipAudioPackage(newer).keys()].sort()).toEqual([A, 'mimetype', 'project.json'])
+  })
+
+  it('the 2 GiB in all counts mimetype and project.json too, before anything inflates', () => {
+    const zip = packPackage(
+      files({ mimetype: AUDIO, 'project.json': project(0, [B]), [B]: 'b'.repeat(64) }),
+    )
+    expect(() => unzipAudioPackage(declared(zip, B, 2 * 1024 ** 3 - 8))).toThrow(
+      /larger than 2 GiB in all/,
+    )
+  })
+
+  it('a first entry claiming a mimetype larger than 4 KiB is not read as one', () => {
+    const zip = zipSync({ mimetype: [new Uint8Array(8192).fill(0x61), { level: 0 }] })
+    expect(storedMimetype(zip)).toBeUndefined()
   })
 })

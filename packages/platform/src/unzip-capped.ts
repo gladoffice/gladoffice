@@ -6,7 +6,7 @@
  * their count are capped first; fflate never grows an entry past its declared size, so the
  * declared caps bound the memory (security review 2026-11-13).
  */
-import { unzipSync } from 'fflate'
+import { Inflate, unzipSync } from 'fflate'
 
 export interface UnzipCaps {
   /** bytes an entry may declare */
@@ -82,7 +82,8 @@ export function zipDirectory(bytes: Uint8Array): ZipDirectoryEntry[] {
   if (eocd < 0) throw bad('the central directory')
   const out: ZipDirectoryEntry[] = []
   const text = new TextDecoder()
-  let pos = view.getUint32(eocd + 16, true)
+  const start = view.getUint32(eocd + 16, true)
+  let pos = start
   for (let i = view.getUint16(eocd + 10, true); i > 0; i--) {
     if (pos + 46 > bytes.length || view.getUint32(pos, true) !== CENTRAL) throw bad('an entry')
     const nameLength = view.getUint16(pos + 28, true)
@@ -103,5 +104,32 @@ export function zipDirectory(bytes: Uint8Array): ZipDirectoryEntry[] {
     })
     pos += 46 + nameLength + view.getUint16(pos + 30, true) + view.getUint16(pos + 32, true)
   }
+  // the records the count names fill exactly the length the directory records: a record past
+  // it (an appended second entry) or a count short of it is a damaged directory
+  if (pos !== start + view.getUint32(eocd + 12, true))
+    throw new Error('zip rejected: the central directory does not hold the records it counts')
+  return out
+}
+
+/**
+ * Deflated `data` inflated by slices, refused the moment its output passes `size` (the size its
+ * entry declares) or when it ends short of it: an entry that understates its size never
+ * inflates further than one slice past it.
+ */
+export function inflateWithin(data: Uint8Array, size: number, name: string): Uint8Array {
+  const out = new Uint8Array(size)
+  let written = 0
+  const inflate = new Inflate((chunk) => {
+    if (written + chunk.length > size)
+      throw new Error(`zip rejected: ${name} inflates past its declared size`)
+    out.set(chunk, written)
+    written += chunk.length
+  })
+  // a slice of 1 KiB inflates to at most about 1 MiB
+  const SLICE = 1024
+  for (let at = 0; at < data.length; at += SLICE)
+    inflate.push(data.subarray(at, at + SLICE), at + SLICE >= data.length)
+  if (written !== size)
+    throw new Error(`zip rejected: ${name} does not inflate to the size it declares`)
   return out
 }

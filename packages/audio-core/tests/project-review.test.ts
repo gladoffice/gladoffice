@@ -228,6 +228,11 @@ describe('.gladaudio review decisions', () => {
       0x82,
       0x88,
       ...ascii('matroska'),
+      // the DocType alone decides nothing: a video codec names the pictures (r3-webm.test.ts
+      // walks a whole file to its Tracks)
+      0x86,
+      0x8f,
+      ...ascii('V_MPEG4/ISO/AVC'),
     ])
     expect(keepableSource(mkv, 4800)).toBe(false)
   })

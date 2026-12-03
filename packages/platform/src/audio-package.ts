@@ -5,8 +5,7 @@
  * CLI's and the desktop app's. GladOffice owns only `mimetype`, `project.json` and
  * `media/<hash>.<ext>` of a project; a reader counts only the sounds `project.json` names.
  */
-import { inflateSync } from 'fflate'
-import { zipDirectory, type ZipDirectoryEntry } from './unzip-capped'
+import { inflateWithin, zipDirectory, type ZipDirectoryEntry } from './unzip-capped'
 
 /**
  * The project version this build writes: audio-core's GLADAUDIO_SCHEMA and GLADAUDIO_MINOR
@@ -27,6 +26,24 @@ export const AUDIO_PACKAGE_LIMITS = {
   /** bytes of `mimetype` a reader reads */
   mimetypeBytes: 4096,
 } as const
+
+/** `project.json`'s schema and minor, or undefined when it is not JSON or names none */
+export function versionOf(json: Uint8Array | undefined): [number, number] | undefined {
+  if (!json) return undefined
+  try {
+    const { schema, minor = 0 } = JSON.parse(new TextDecoder().decode(json)) as {
+      schema?: unknown
+      minor?: unknown
+    }
+    return typeof schema === 'number' && typeof minor === 'number' ? [schema, minor] : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** whether a version is newer than the one this build writes */
+export const isNewerVersion = ([schema, minor]: readonly [number, number]): boolean =>
+  schema > GLADAUDIO_VERSION[0] || (schema === GLADAUDIO_VERSION[0] && minor > GLADAUDIO_VERSION[1])
 
 /** a sound of a project, of any version: `media/<16 hex>.<extension>` */
 export const AUDIO_MEDIA_PATH = /^media\/[0-9a-f]{16}\.[a-z0-9]{1,10}$/
@@ -102,21 +119,32 @@ export function unzipAudioPackage(bytes: Uint8Array): Map<string, Uint8Array> {
   const mimetype = byName.get('mimetype')
   if (mimetype) out.set('mimetype', entryBytes(mimetype))
   if (json) out.set('project.json', entryBytes(json))
-  let total = 0
-  for (const name of referencedMedia(out.get('project.json'))) {
+  // a project of this version is strict: every entry is one it owns (a newer minor's other
+  // entries are left unread)
+  const version = versionOf(out.get('project.json'))
+  if (!version || !isNewerVersion(version))
+    for (const { name, size } of listed)
+      if (!isOwnedAudioPath(name) && !(name === 'media/' && size === 0))
+        throw new Error(`${name}: not an entry of an audio project`)
+  // the 2 GiB in all, mimetype and project.json counted, before any sound inflates
+  const named = [...referencedMedia(out.get('project.json'))].flatMap((name) => {
     const entry = byName.get(name)
-    if (!entry) continue
-    if (entry.size > AUDIO_PACKAGE_LIMITS.entryBytes) throw new Error(`${name}: larger than 2 GiB`)
+    return entry ? [entry] : []
+  })
+  let total = (mimetype?.size ?? 0) + (json?.size ?? 0)
+  for (const entry of named) {
+    if (entry.size > AUDIO_PACKAGE_LIMITS.entryBytes)
+      throw new Error(`${entry.name}: larger than 2 GiB`)
     total += entry.size
-    if (total > AUDIO_PACKAGE_LIMITS.totalBytes) throw new Error('larger than 2 GiB in all')
-    out.set(name, entryBytes(entry))
   }
+  if (total > AUDIO_PACKAGE_LIMITS.totalBytes) throw new Error('larger than 2 GiB in all')
+  for (const entry of named) out.set(entry.name, entryBytes(entry))
   return out
 }
 
 /**
- * An entry's bytes: a stored one as a view into the ZIP, a deflated one inflated into one byte
- * more than it declares, so one that inflates past its claim is refused at that byte.
+ * An entry's bytes: a stored one as a view into the ZIP, a deflated one inflated by slices
+ * and refused the moment it passes the size it declares (`inflateWithin`).
  */
 function entryBytes(entry: ZipDirectoryEntry): Uint8Array {
   const data = entry.data()
@@ -126,8 +154,5 @@ function entryBytes(entry: ZipDirectoryEntry): Uint8Array {
     return data
   }
   if (entry.method !== 8) throw new Error(`zip rejected: ${entry.name} is compressed another way`)
-  const out = inflateSync(data, { out: new Uint8Array(entry.size + 1) })
-  if (out.length !== entry.size)
-    throw new Error(`zip rejected: ${entry.name} does not inflate to the size it declares`)
-  return out
+  return inflateWithin(data, entry.size, entry.name)
 }

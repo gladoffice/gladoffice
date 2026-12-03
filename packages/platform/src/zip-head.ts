@@ -27,7 +27,10 @@ function stored(b: Uint8Array, at: number, name: string): string | undefined {
     new TextDecoder().decode(b.subarray(from, from + length))
   if (u32(b, at) !== 0x04034b50 || u16(b, at + 6) & 8 || u16(b, at + 8) !== 0) return
   if (u16(b, at + 28) !== 0 || decode(at + 30, u16(b, at + 26)) !== name) return
-  return decode(at + 30 + name.length, u32(b, at + 18))
+  // no package's first entries are larger than 4 KiB: a larger claim is not decoded
+  const size = u32(b, at + 18)
+  if (size > 4096) return
+  return decode(at + 30 + name.length, size)
 }
 
 /** The text of a ZIP's first entry when it is a stored `mimetype` (`.glad`, `.gladdoc`, `.gladsheet`, EPUB). */
