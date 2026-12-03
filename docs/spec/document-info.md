@@ -95,6 +95,10 @@ Older names (read, never written): `.glad` `info.author` (split at `;` into auth
 category?, comments?}` (`docs apply`, `sheet apply`, `slides apply`, `design apply`): the
   fields given are set (an empty string removes one), the others stay. A CLI op, not one the
   app's agent calls: it changes the file's properties, not the document's content.
+- `audio apply` takes the same `setDocumentInfo` with `album` and `date` in place of Office's
+  subject, category and company: it sets a `.gladaudio`'s `meta`, and on a sound file the
+  tags of the file it writes (docs/format/gladaudio.md, The project's tags). `audio read`
+  gives a project's `meta` as `detail.project.meta`.
 
 ## Acceptance
 

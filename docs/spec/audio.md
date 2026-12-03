@@ -154,9 +154,11 @@ label and sound of the document, the sounds kept as the bytes they were imported
   an imported file's own bytes (`keepSourceMedia`, noted where Import, Join, a recording or
   the opening decodes a file), and an effect's result as a 24-bit FLAC (a float WAV past ±1),
   encoded at its first save and kept.
-- **Tags.** The project's `meta` (title, artist, album, date, comment) is written into a
-  rendered WAV (`LIST INFO`), FLAC (Vorbis comment), Ogg Opus (`OpusTags`) and MP3 (ID3v2.4)
-  by `@gladoffice/audio-core/tags`; this version keeps `meta` and has no dialog for it.
+- **Tags.** The project's `meta` (the common metadata of docs/format/README.md, plus album and
+  date; docs/format/gladaudio.md, The project's tags) is written into a rendered WAV
+  (`LIST INFO`), FLAC (Vorbis comment), Ogg Opus (`OpusTags`) and MP3 (ID3v2.4) by
+  `@gladoffice/audio-core/tags`; M4A gets none. This version keeps `meta` and has no dialog
+  for it; the CLI and MCP set it with `setDocumentInfo`.
 - **Import audio and Join** take a `.gladaudio` as its mix (one render source): the mix of
   its tracks at the document's rate and channels.
 - **Recovery** copies of a project tab are projects.
