@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // The folder form of a package (docs/spec/gladdoc.md, Conventions shared with .glad).
 import {
+  chmodSync,
   existsSync,
   lstatSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -133,14 +135,13 @@ describe('package folders', () => {
     expect(readFileSync(join(dir, 'notes', 'a.txt'), 'utf-8')).toBe('a')
   })
 
-  it('a plain file or folder in the way of an entry is replaced', async () => {
+  it('an owned file where a folder now goes is replaced, its backup removed', async () => {
     const dir = join(tempDir(), 'doc.gladdoc')
     await writePackageFolder(
       dir,
       new Map([
         ['mimetype', bytes('m')],
         ['media', bytes('was a file')],
-        ['body/x.gdt', bytes('x')],
       ]),
     )
     await writePackageFolder(
@@ -148,16 +149,119 @@ describe('package folders', () => {
       new Map([
         ['mimetype', bytes('m')],
         ['media/a.png', bytes('a')],
-        ['body', bytes('now a file')],
       ]),
     )
     expect(readPackageFolder(dir)).toEqual(
       new Map([
-        ['body', bytes('now a file')],
         ['media/a.png', bytes('a')],
         ['mimetype', bytes('m')],
       ]),
     )
+    expect(readdirSync(dir).sort()).toEqual(['media', 'mimetype'])
+  })
+
+  it('a folder where a file now goes is refused, nothing written or removed', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', bytes('m')],
+        ['body/x.gdt', bytes('x')],
+      ]),
+    )
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m2')],
+          ['body', bytes('now a file')],
+        ]),
+      ),
+    ).rejects.toThrow(/body/)
+    expect(readFileSync(join(dir, 'mimetype'), 'utf-8')).toBe('m')
+    expect(readFileSync(join(dir, 'body', 'x.gdt'), 'utf-8')).toBe('x')
+  })
+
+  it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
+    'a file that becomes a folder is put back when the save fails',
+    async () => {
+      const dir = join(tempDir(), 'doc.gladdoc')
+      await writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m')],
+          ['media', bytes('was a file')],
+          ['zz/b.txt', bytes('b')],
+        ]),
+      )
+      // a later write fails: its folder takes no new file
+      chmodSync(join(dir, 'zz'), 0o500)
+      try {
+        await expect(
+          writePackageFolder(
+            dir,
+            new Map([
+              ['mimetype', bytes('m')],
+              ['media/a.png', bytes('a')],
+              ['zz/b.txt', bytes('changed')],
+            ]),
+          ),
+        ).rejects.toThrow()
+      } finally {
+        chmodSync(join(dir, 'zz'), 0o700)
+      }
+      expect(readFileSync(join(dir, 'media'), 'utf-8')).toBe('was a file')
+      expect(readdirSync(dir).sort()).toEqual(['media', 'mimetype', 'zz'])
+    },
+  )
+
+  it('entries that differ only in letter case are refused', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m')],
+          ['media/A.png', bytes('a')],
+          ['Media/a.png', bytes('b')],
+        ]),
+      ),
+    ).rejects.toThrow(/letter case/)
+    expect(existsSync(join(dir, 'mimetype'))).toBe(false)
+  })
+
+  it('a case-only rename keeps the file on every volume', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', bytes('m')],
+        ['Notes.txt', bytes('n')],
+      ]),
+    )
+    const r = await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', bytes('m')],
+        ['notes.txt', bytes('n')],
+      ]),
+    )
+    expect(r).toEqual({ written: ['notes.txt'], removed: [] })
+    expect(readdirSync(dir).sort()).toEqual(['mimetype', 'notes.txt'])
+  })
+
+  it('an entry name past 255 bytes a part is refused before anything is written', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m')],
+          [`media/${'é'.repeat(128)}.png`, bytes('a')],
+        ]),
+      ),
+    ).rejects.toThrow(/unsafe package entry/)
+    expect(existsSync(dir)).toBe(false)
   })
 
   it.skipIf(process.platform === 'win32')(

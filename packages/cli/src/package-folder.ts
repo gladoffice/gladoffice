@@ -18,6 +18,7 @@ import {
   readdirSync,
   readSync,
   realpathSync,
+  renameSync,
   rmdirSync,
   rmSync,
   statSync,
@@ -45,7 +46,13 @@ const hidden = (name: string) => name.startsWith('.')
 /** A safe relative entry path: no empty, dot, `..` or absolute segment. */
 function assertEntryPath(name: string): void {
   const parts = name.split('/')
-  if (!name || name.includes('\\') || parts.some((p) => !p || p === '.' || p === '..' || hidden(p)))
+  // a name part at most 255 UTF-8 bytes and the path at most 1,024, as the app's folder save
+  if (
+    !name ||
+    name.includes('\\') ||
+    Buffer.byteLength(name) > 1024 ||
+    parts.some((p) => !p || p === '.' || p === '..' || hidden(p) || Buffer.byteLength(p) > 255)
+  )
     throw new CliError(EXIT.conversion, `unsafe package entry name: ${name}`, undefined, {
       reason: 'invalid_file',
     })
@@ -204,13 +211,28 @@ function assertNoLink(dir: string, name: string): void {
   }
 }
 
-/** Remove `dir` and its parents up to `root` while they are empty. */
+/**
+ * Remove `dir` and its parents up to `root` while they are empty: never recursive, and a
+ * folder that is not empty (something appeared in it) is left without an error.
+ */
 function pruneEmpty(dir: string, root: string): void {
   while (dir.length > root.length && dir.startsWith(root + sep)) {
-    if (readdirSync(dir).length) return
-    rmdirSync(dir)
+    try {
+      rmdirSync(dir)
+    } catch {
+      return
+    }
     dir = dirname(dir)
   }
+}
+
+/** Letter case folded: package names are compared so on every system. */
+const fold = (name: string) => name.toLowerCase()
+
+/** Where an owned file a folder now replaces waits until every write has succeeded. */
+const backupOf = (rel: string) => {
+  const at = rel.lastIndexOf('/') + 1
+  return `${rel.slice(0, at)}.${rel.slice(at)}.gladoffice-backup`
 }
 
 /** the manifests a package's reader starts from: written after every file they name */
@@ -229,28 +251,40 @@ const conflict = (path: string, why: string) =>
 
 /**
  * Write `entries` as the folder `dir`, with the rules of the app's folder save
- * (`@gladoffice/platform/package-folder`, docs/spec/gladdoc.md): plan, then write. The plan
- * lists the folder once and refuses, before anything is written, an entry that is a file and
- * a folder of others at once, a link on an entry's way, a folder holding a dot-entry or a
- * link where a file goes, and a folder the package's reader could not open again (count).
- * Then a file whose bytes are unchanged is not touched, a new or changed one is replaced
- * atomically (`mimetype` first, the manifest last; a plain file or folder in its way is
- * removed just before), and the files the package no longer has are removed after, with the
- * folders left empty; a dot-entry, a link or a folder that holds one is never removed.
- * Refused while a GladOffice tab has the folder open. Returns the paths written and removed.
+ * (`@gladoffice/platform/package-folder`, docs/spec/gladdoc.md, Ownership): plan, then
+ * write, and remove only what GladOffice owns, the regular files this save's listing found
+ * as the package. The plan lists the folder once and refuses, before anything is written, a
+ * bad name (a part over 255 bytes included), two entries that differ only in letter case, an
+ * entry that is a file and a folder of others at once, a link on an entry's way, anything
+ * not owned where a file goes (a folder, a link, a special file), and a folder the package's
+ * reader could not open again (count). Names are compared case-folded. Then a file whose
+ * bytes are unchanged is not touched, a new or changed one is replaced atomically
+ * (`mimetype` first, the manifest last); an owned file where a folder now goes is renamed to
+ * a backup beside it, deleted once every write succeeded and put back if one fails. Owned
+ * files the package no longer has are removed after, one by one, and their folders only when
+ * left empty. Refused while a GladOffice tab has the folder open. Returns the paths written
+ * and removed.
  */
 export async function writePackageFolder(
   dir: string,
   entries: PackageEntries,
   limits: ZipLimits = DEFAULT_ZIP_LIMITS,
 ): Promise<{ written: string[]; removed: string[] }> {
-  for (const name of entries.keys()) assertEntryPath(name)
+  // the entries: safe names, none the same as another but for letter case, none both a
+  // file and a folder of others
+  const byFold = new Map<string, string>()
+  for (const name of entries.keys()) {
+    assertEntryPath(name)
+    const other = byFold.get(fold(name))
+    if (other !== undefined) throw conflict(name, `differs from ${other} only in letter case`)
+    byFold.set(fold(name), name)
+  }
   const folders = new Set<string>()
   for (const name of entries.keys())
     for (let at = name.indexOf('/'); at > 0; at = name.indexOf('/', at + 1))
-      folders.add(name.slice(0, at))
+      folders.add(fold(name.slice(0, at)))
   for (const name of entries.keys())
-    if (folders.has(name)) throw conflict(name, 'both a file and a folder of other entries')
+    if (folders.has(fold(name))) throw conflict(name, 'both a file and a folder of other entries')
   await assertNotOpen(realizedPath(dir))
   if (existsSync(dir) && !lstatSync(dir).isDirectory())
     throw new CliError(EXIT.file, `not a folder: ${dir}`, undefined, {
@@ -261,69 +295,125 @@ export async function writePackageFolder(
   for (const name of entries.keys()) assertNoLink(dir, name)
   // the plan: the folder listed once, every refusal before anything is written
   const { entries: old, listing } = readListed(dir, limits)
-  const writes: { name: string; out: Uint8Array; clear: string[] }[] = []
-  const cleared = new Set<string>()
+  // the folder as listed, case-folded: what is in each name's way
+  const kindOf = new Map<string, 'file' | 'directory' | 'other'>()
+  for (const [path, kind] of listing.kinds)
+    if (!kindOf.has(fold(path))) kindOf.set(fold(path), kind)
+  const keeps = new Set([...listing.keeps].map(fold))
+  // the owned files: what this listing read as the package, by folded name
+  const owned = new Map<string, string>()
+  for (const name of old.keys()) if (!owned.has(fold(name))) owned.set(fold(name), name)
+  const at = (rel: string) => join(dir, ...rel.split('/'))
+
+  const writes: { name: string; out: Uint8Array; backup: string[] }[] = []
+  const backedUp = new Set<string>()
   for (const name of writeOrder(entries.keys())) {
-    const clear: string[] = []
+    const backup: string[] = []
     const parts = name.split('/')
     for (let i = 1; i < parts.length; i++) {
       const prefix = parts.slice(0, i).join('/')
-      // a plain file where a folder goes is an old entry: removed just before, once
-      if (listing.kinds.get(prefix) === 'file' && !cleared.has(prefix)) {
-        cleared.add(prefix)
-        clear.push(prefix)
+      const kind = kindOf.get(fold(prefix))
+      if (kind === 'other') throw conflict(name, `${prefix} is a link or special file`)
+      // an owned file where a folder now goes waits in a backup until every write succeeded
+      if (kind === 'file' && !backedUp.has(fold(prefix))) {
+        const file = owned.get(fold(prefix))!
+        if (lstatSync(at(backupOf(file)), { throwIfNoEntry: false }))
+          throw conflict(name, `${backupOf(file)} is in the way of ${file}'s backup`)
+        backedUp.add(fold(prefix))
+        backup.push(file)
       }
     }
-    const found = listing.kinds.get(name)
+    const found = kindOf.get(fold(name))
     if (found === 'other') throw conflict(name, 'a link or special file is in its place')
-    if (found === 'directory') {
-      if (listing.keeps.has(name)) throw conflict(name, 'a folder holding dot-files or links')
-      clear.push(name)
-    }
+    if (found === 'directory')
+      throw conflict(
+        name,
+        keeps.has(fold(name))
+          ? 'a folder holding dot-files or links is in its place'
+          : 'a folder is in its place',
+      )
     const before = old.get(name)
-    // a text file a checkout gave CRLF line ends is not written again for that alone
-    const out = before ? keepLineEnds(name, before, entries.get(name)!) : entries.get(name)!
-    if (out) writes.push({ name, out, clear })
+    const bytes = entries.get(name)!
+    // a case-only rename is written; a text file a checkout gave CRLF line ends is not
+    // written again for that alone
+    const out = before ? keepLineEnds(name, before, bytes) : bytes
+    if (out) writes.push({ name, out, backup })
   }
   // the folder as it will be, within the limits its reader opens it with
   let kept = 0
   for (const [path, kind] of listing.kinds)
-    if (kind === 'other' || (kind === 'directory' && listing.keeps.has(path) && !folders.has(path)))
+    if (
+      kind === 'other' ||
+      (kind === 'directory' && listing.keeps.has(path) && !folders.has(fold(path)))
+    )
       kept++
   if (entries.size + folders.size + kept > limits.maxParts)
     throw notPackage(dir, `the saved folder would hold more than ${limits.maxParts} entries`)
 
   const root = realpathSync(dir)
   const written: string[] = []
-  const gone = new Set<string>()
-  for (const { name, out, clear } of writes) {
-    for (const rel of clear) {
-      assertNoLink(dir, rel)
-      assertInside(root, join(dir, ...rel.split('/')))
-      rmSync(join(dir, ...rel.split('/')), { recursive: true, force: true })
-      gone.add(rel)
+  const backups: string[] = []
+  try {
+    for (const { name, out, backup } of writes) {
+      for (const file of backup) {
+        assertNoLink(dir, file)
+        assertInside(root, at(file))
+        renameSync(at(file), at(backupOf(file)))
+        backups.push(file)
+      }
+      const path = at(name)
+      // checked before a folder is made and again at the moment of writing: the folder may
+      // have changed since the start (the moment between the last check and the write stays:
+      // docs/spec/gladdoc.md, Known limit)
+      assertNoLink(dir, name)
+      mkdirSync(dirname(path), { recursive: true })
+      assertNoLink(dir, name)
+      assertInside(root, path)
+      writeOutput(path, out)
+      written.push(name)
     }
-    const path = join(dir, ...name.split('/'))
-    // checked before a folder is made and again at the moment of writing: the folder may
-    // have changed since the start (the moment between the last check and the write stays:
-    // docs/spec/gladdoc.md, Known limit)
-    assertNoLink(dir, name)
-    mkdirSync(dirname(path), { recursive: true })
-    assertNoLink(dir, name)
-    assertInside(root, path)
-    writeOutput(path, out)
-    written.push(name)
+  } catch (error) {
+    // each backed-up file goes back: what this save wrote in its place is taken out first
+    for (const file of backups.reverse()) {
+      for (const name of written)
+        if (fold(name).startsWith(`${fold(file)}/`)) {
+          rmSync(at(name), { force: true })
+          pruneEmpty(dirname(at(name)), at(file))
+        }
+      try {
+        rmdirSync(at(file))
+      } catch {
+        // not made, or holding what someone else put there: the backup stays for them
+      }
+      if (!existsSync(at(file))) renameSync(at(backupOf(file)), at(file))
+    }
+    throw error
   }
+  for (const file of backups) rmSync(at(backupOf(file)), { force: true })
+
+  // removals: only owned files, one by one, never recursive; their folders when left empty
   const removed: string[] = []
   for (const name of [...old.keys()].sort()) {
     if (entries.has(name)) continue
+    const renamed = byFold.get(fold(name))
+    if (renamed !== undefined) {
+      // a case-only rename: the old spelling goes only where it is a separate file still
+      const before = lstatSync(at(name), { throwIfNoEntry: false })
+      const now = lstatSync(at(renamed), { throwIfNoEntry: false })
+      if (before?.isFile() && now && before.ino !== now.ino) {
+        assertNoLink(dir, name)
+        assertInside(root, at(name))
+        rmSync(at(name), { force: true })
+        pruneEmpty(dirname(at(name)), dir)
+      }
+      continue
+    }
     removed.push(name)
-    if (gone.has(name) || [...gone].some((rel) => name.startsWith(`${rel}/`))) continue
-    const path = join(dir, ...name.split('/'))
+    if (backedUp.has(fold(name))) continue
     assertNoLink(dir, name)
-    assertInside(root, path)
-    rmSync(path, { force: true })
-    pruneEmpty(dirname(path), dir)
+    assertInside(root, at(name))
+    rmSync(at(name), { force: true })
+    pruneEmpty(dirname(at(name)), dir)
   }
   return { written, removed }
 }
