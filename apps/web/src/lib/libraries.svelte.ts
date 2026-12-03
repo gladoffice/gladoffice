@@ -16,6 +16,7 @@ import {
 import {
   libraryAddress,
   parseLibraryAddress,
+  switchedView,
   withMode,
   withOrigin,
   type LibraryOrigin,
@@ -82,6 +83,16 @@ export function libraryModeChanged(target: string | undefined): void {
   const view = libraries.view
   if (!view) return
   show(withMode(view, target, libraries.opener))
+}
+
+/**
+ * The Pictures | SVG switch (3): the other library with the same search words and mode, its
+ * address in place of this one's.
+ */
+export function librarySwitched(to: OverlayLibrary): void {
+  const view = libraries.view
+  if (!view || view.library === to) return
+  show(switchedView(view, to, (id) => findTab(id)?.kind))
 }
 
 /**

@@ -22,10 +22,37 @@ export interface LibraryOrigin {
   into?: 'background'
 }
 
-/** the tab kinds that insert each library's items: its own editor's and the design editors' */
+/** the libraries the Pictures | SVG switch joins (libraries.md, 3, The library switch) */
+export const SWITCH_LIBRARIES: readonly OverlayLibrary[] = ['pictures', 'svg-assets']
+
+/**
+ * The other library of the switch, as `view` is (3): the search words and the mode stay;
+ * the category and the type are the library's own and go, and so does the background
+ * (pictures only). An insert target of a kind that cannot take the other library's items
+ * becomes New file from that tab. `kindOf` gives an open tab's kind.
+ */
+export function switchedView(
+  view: LibraryView,
+  to: OverlayLibrary,
+  kindOf: (tabId: string) => string | undefined,
+): LibraryView {
+  const query = view.query ? { query: view.query } : {}
+  const insert = view.insert
+  if (insert) {
+    const kind = kindOf(insert)
+    if (kind && canInsertLibrary(to, kind)) return { library: to, ...query, insert }
+    return { library: to, ...query, new: insert }
+  }
+  return { library: to, ...query, ...(view.new ? { new: view.new } : {}) }
+}
+
+/**
+ * the tab kinds that insert each library's items: its own editor's, the design editors' and,
+ * for pictures and SVG assets, Docs' and the PDF editor's (Insert › Picture, Insert image)
+ */
 const INSERTS: Record<OverlayLibrary, readonly string[]> = {
-  pictures: ['image', 'design', 'slides'],
-  'svg-assets': ['svg', 'design', 'slides'],
+  pictures: ['image', 'design', 'slides', 'docs', 'pdf'],
+  'svg-assets': ['svg', 'design', 'slides', 'docs', 'pdf'],
   sounds: ['audio', 'design', 'slides'],
 }
 

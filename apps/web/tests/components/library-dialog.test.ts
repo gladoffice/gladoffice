@@ -33,6 +33,10 @@ const calls = vi.hoisted(() => ({
 vi.mock('@gladoffice/svg/asset-picker', async () => ({
   default: (await import('./AssetPickerStub.svelte')).default,
 }))
+// the picture browser stands in as the same stub (the switch's other library)
+vi.mock('@gladoffice/image-editor/library', async () => ({
+  default: (await import('./AssetPickerStub.svelte')).default,
+}))
 vi.mock('../../src/svg-assets', () => ({
   svgAssetFile: vi.fn(async (asset: { id: string }) => {
     if (calls.fail) throw new Error('HTTP 404')
@@ -68,7 +72,7 @@ beforeEach(() => {
   calls.notices = []
   calls.tabs = [
     { id: 'drawing', kind: 'svg', title: 'Logo', untouched: false, send: vi.fn() },
-    { id: 'notes', kind: 'docs', title: 'Notes', untouched: false, send: vi.fn() },
+    { id: 'notes', kind: 'sheets', title: 'Notes', untouched: false, send: vi.fn() },
     { id: 'poster', kind: 'design', title: 'Poster', untouched: false, send: vi.fn() },
   ]
   history.replaceState(null, '', '#/home')
@@ -155,7 +159,7 @@ it('the mode dropdown lists New file and the tabs that can insert', async () => 
   const { dialog } = await open()
   const select = modeSelect(dialog)
   expect(select.getAttribute('aria-label')).toBe('When you choose an item')
-  // from Home: New file; the SVG drawing and the design insert SVG assets, the document does not
+  // from Home: New file; the SVG drawing and the design insert SVG assets, the sheet does not
   expect(select.value).toBe('')
   expect([...select.options].map((o) => [o.value, o.text])).toEqual([
     ['', 'New file'],
@@ -197,4 +201,23 @@ it('a library opened to insert starts on that tab and New file keeps the tab', a
   expect(modeSelect(dialog).value).toBe('drawing')
   fireEvent.change(modeSelect(dialog), { target: { value: '' } })
   expect(location.hash).toBe('#/svg-assets?new=drawing')
+})
+
+it('the Pictures | SVG switch keeps the search words and the mode', async () => {
+  openLibrary('svg-assets', { insert: 'poster' })
+  libraries.view = { ...libraries.view!, query: 'cat' }
+  const { dialog } = await open()
+  const links = () => [...dialog.querySelectorAll<HTMLAnchorElement>('[data-library-switch] a')]
+  expect(links().map((a) => [a.textContent!.trim(), a.getAttribute('aria-current')])).toEqual([
+    ['Pictures', null],
+    ['SVG', 'page'],
+  ])
+  // a link to the other library's address, for a modified click
+  expect(links()[0]!.getAttribute('href')).toBe('#/pictures?q=cat&insert=poster')
+  links()[0]!.click()
+  expect(libraries.view).toEqual({ library: 'pictures', query: 'cat', insert: 'poster' })
+  expect(location.hash).toBe('#/pictures?q=cat&insert=poster')
+  // the picture library's view, its mode still Insert into the design
+  await vi.waitFor(() => expect(dialog.dataset.library).toBe('pictures'))
+  await vi.waitFor(() => expect(modeSelect(dialog)?.value).toBe('poster'))
 })

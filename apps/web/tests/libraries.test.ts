@@ -7,6 +7,7 @@ import {
   OVERLAY_LIBRARIES,
   parseLibraryAddress,
   splitOrigin,
+  switchedView,
   withMode,
   withOrigin,
   type LibraryView,
@@ -128,9 +129,10 @@ it("the tabs that can insert a library's items", () => {
     ['image', 'svg', 'audio', 'design', 'slides', 'docs', 'sheets', 'music', 'pdf'].filter((kind) =>
       canInsertLibrary(library, kind),
     )
-  // the item's own editor and the design editors (Design, Slides, Website & App, Video)
-  expect(can('pictures')).toEqual(['image', 'design', 'slides'])
-  expect(can('svg-assets')).toEqual(['svg', 'design', 'slides'])
+  // the item's own editor and the design editors (Design, Slides, Website & App, Video);
+  // pictures and SVG assets also Docs and the PDF editor
+  expect(can('pictures')).toEqual(['image', 'design', 'slides', 'docs', 'pdf'])
+  expect(can('svg-assets')).toEqual(['svg', 'design', 'slides', 'docs', 'pdf'])
   expect(can('sounds')).toEqual(['audio', 'design', 'slides'])
 })
 
@@ -150,6 +152,43 @@ it('a mode change replaces the origin', () => {
     ...view,
     new: 'tab-1',
   })
+})
+
+it('the library switch keeps the search words and the mode', () => {
+  const kinds: Record<string, string> = { poster: 'design', photo: 'image', drawing: 'svg' }
+  const kindOf = (id: string) => kinds[id]
+  // the search and the insert target stay; the category and the type are the library's own
+  expect(
+    switchedView(
+      { library: 'pictures', category: 'nature', query: 'fox', type: '3d', insert: 'poster' },
+      'svg-assets',
+      kindOf,
+    ),
+  ).toEqual({ library: 'svg-assets', query: 'fox', insert: 'poster' })
+  expect(
+    switchedView({ library: 'svg-assets', query: 'cat', insert: 'poster' }, 'pictures', kindOf),
+  ).toEqual({ library: 'pictures', query: 'cat', insert: 'poster' })
+  // New file keeps its tab
+  expect(switchedView({ library: 'pictures', new: 'photo' }, 'svg-assets', kindOf)).toEqual({
+    library: 'svg-assets',
+    new: 'photo',
+  })
+  expect(switchedView({ library: 'pictures' }, 'svg-assets', kindOf)).toEqual({
+    library: 'svg-assets',
+  })
+  // a target that cannot take the other library's items: New file from it
+  expect(switchedView({ library: 'pictures', insert: 'photo' }, 'svg-assets', kindOf)).toEqual({
+    library: 'svg-assets',
+    new: 'photo',
+  })
+  // the background is the pictures' only
+  expect(
+    switchedView(
+      { library: 'pictures', insert: 'poster', into: 'background' },
+      'svg-assets',
+      kindOf,
+    ),
+  ).toEqual({ library: 'svg-assets', insert: 'poster' })
 })
 
 it('the old library new-links become the library addresses', () => {

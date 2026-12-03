@@ -93,6 +93,19 @@ question with Overwrite current, New and Cancel is gone):
    stays where it is, now the item's document, named after it and saved nowhere yet; its
    first save asks where). A tab with content is left as it is (2).
 
+### The library switch
+
+The picture and SVG asset libraries share the frame; at the right of the title, before the
+mode dropdown, a **Pictures | SVG** switch (owner decision, 2026-12-03; with SVG on) jumps to
+the other library: two links (`<a href>` to the other library's address, `plainClick`;
+`data-library-switch`, the current one `aria-current="page"`), named "Library" as a group.
+It keeps the **search words** and the **mode**: New file with its `new` tab, or Insert into
+the same tab when that tab can take the other library's items (else New file from that tab:
+an Image tab takes no SVG asset). The category and the image library's type are each
+library's own and are left; `into=background` is the pictures' only. The address is replaced,
+so Back still closes the library in one step. It is no merged library: each keeps its own
+search, rail and filters (`switchedView`, `apps/web/src/libraries.ts`).
+
 ### The mode dropdown
 
 The picture, SVG asset and sound libraries show the mode as a dropdown at the right of the
@@ -102,10 +115,11 @@ gallery filter select (`GalleryFilterSelect`), named "When you choose an item"
 
 - **New file** comes first, always.
 - Then **Insert into ‹tab name›** for every open tab that can insert this library's items,
-  in the tab strip's order: pictures into Image, Design, Slides, Website & App and Video tabs;
-  SVG assets into SVG Vector tabs and the same design tabs (with SVG on); sounds into Audio
-  tabs and the same design tabs (`canInsertLibrary`, `apps/web/src/libraries.ts`, by the
-  tab's kind: `image`, `svg`, `audio`, `design`, `slides`).
+  in the tab strip's order: pictures into Image, Design, Slides, Website & App, Video, Docs
+  and PDF tabs; SVG assets into SVG Vector tabs and the same design, Docs and PDF tabs (with
+  SVG on); sounds into Audio tabs and the same design tabs (`canInsertLibrary`,
+  `apps/web/src/libraries.ts`, by the tab's kind: `image`, `svg`, `audio`, `design`,
+  `slides`, `docs`, `pdf`).
 - It shows the address's mode: Insert into the `insert` tab, else New file.
 - Each entry point preselects a mode; every one opens the same view (owner decisions,
   2026-12-03). Two rows of one editor that the dropdown makes alike (File › New from image
@@ -113,17 +127,19 @@ gallery filter select (`GalleryFilterSelect`), named "When you choose an item"
   different modes. Insert into ‹this file› exists only where there is a document to insert
   into (an open tab that can).
 
-  | Entry point                                                                                                                                                                                        | Library    | Preselected mode                                             |
-  | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------ |
-  | Home's Image, SVG Vector and Audio counts; an address without origin                                                                                                                               | its own    | New file (`#/<library>`)                                     |
-  | Image: File › New from image library…                                                                                                                                                              | Pictures   | New file (`new=` this tab)                                   |
-  | Image: the start card's Image library                                                                                                                                                              | Pictures   | New file (`new=` this blank tab, which the picture replaces) |
-  | Image: the toolbar's Image library button (Insert from image library)                                                                                                                              | Pictures   | Insert into this file                                        |
-  | Image: Image › Insert from image library…                                                                                                                                                          | Pictures   | Insert into this file                                        |
-  | SVG Vector: File › New from asset…                                                                                                                                                                 | SVG assets | New file (`new=` this tab)                                   |
-  | SVG Vector: the toolbar's Assets button (Insert from SVG assets)                                                                                                                                   | SVG assets | Insert into this file                                        |
-  | Audio: the Sound effects popover's Sound effects library…                                                                                                                                          | Sounds     | Insert into this file                                        |
-  | Design editors: Elements panel's Image library, SVG vector asset library, Sound effects library; Format Background's Choose from image library; Video's Add a sound effect › Sound effects library | as named   | Insert into this file (`into=background` for the background) |
+  | Entry point                                                                                                                                                                                        | Library              | Preselected mode                                             |
+  | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------ |
+  | Home's Image, SVG Vector and Audio counts; an address without origin                                                                                                                               | its own              | New file (`#/<library>`)                                     |
+  | Image: File › New from image library…                                                                                                                                                              | Pictures             | New file (`new=` this tab)                                   |
+  | Image: the start card's Image library                                                                                                                                                              | Pictures             | New file (`new=` this blank tab, which the picture replaces) |
+  | Image: the toolbar's Image library button (Insert from image library)                                                                                                                              | Pictures             | Insert into this file                                        |
+  | Image: Image › Insert from image library…                                                                                                                                                          | Pictures             | Insert into this file                                        |
+  | SVG Vector: File › New from asset…                                                                                                                                                                 | SVG assets           | New file (`new=` this tab)                                   |
+  | SVG Vector: the toolbar's Assets button (Insert from SVG assets)                                                                                                                                   | SVG assets           | Insert into this file                                        |
+  | Audio: the Sound effects popover's Sound effects library…                                                                                                                                          | Sounds               | Insert into this file                                        |
+  | Design editors: Elements panel's Image library, SVG vector asset library, Sound effects library; Format Background's Choose from image library; Video's Add a sound effect › Sound effects library | as named             | Insert into this file (`into=background` for the background) |
+  | Docs: Insert › Image › Image library…, SVG library…                                                                                                                                                | Pictures, SVG assets | Insert into this file                                        |
+  | PDF: Edit › Image › Image library…, SVG library…                                                                                                                                                   | Pictures, SVG assets | Insert into this file                                        |
 
 - A change **replaces the address** (`history.replaceState`): New file takes `new=` the tab
   the library was opened with (its `new` or `insert` tab, still open), or no origin from
@@ -203,6 +219,10 @@ operation**, as its own insert controls do. The items' own editors (owner decisi
   selected, as its Assets button does (svg-editor.md, SVG assets);
 - **Audio**: a sound goes in at the cursor (the playhead while playing), as a sound of the
   Sound effects popover does (sound-effects.md).
+- **Docs** (Insert › Image's Image library… and SVG library…): a picture at the caret as an
+  uploaded image; an SVG asset as an SVG picture over its PNG (docs-insert-ui.md, Picture).
+- **PDF** (Edit › Image's Image library… and SVG library…): on the current page as an
+  uploaded image, an SVG asset rasterised (pdf-image-tools.md, Insert image).
 
 The design editors (Design, Slides, Website & App, Video):
 
@@ -481,14 +501,16 @@ Shell (`apps/web/tests/libraries.test.ts`): `each library's address round-trips 
 search and origin`, `the image library's address round-trips its type`, `the default view of a library is its bare address`, `unknown parameters
 and a tab that is not open are dropped`, `the old library new-links become the library
 addresses`, `the former from is read as new`, `the tabs that can insert a library's items`,
-`a mode change replaces the origin`; (`apps/web/tests/library-choose.test.ts`) `an item from
+`a mode change replaces the origin`, `the library switch keeps the search words and the
+mode`; (`apps/web/tests/library-choose.test.ts`) `an item from
 Home opens as a new document`, `an item from another editor opens as a new document`, `an
 item from its own editor applies to an empty document in its tab`, `an item opens beside a
 document with content without asking`, `insert mode sends the item to its tab and closes the
 library`, `a template's editor is the editor it opens in`, `the Templates panel's library
 sends a template to its own editor only`; (`apps/web/tests/components/library-dialog.test.ts`)
 `the mode dropdown lists New file and the tabs that can insert`, `changing the mode replaces
-the address and the item goes to the chosen tab`;
+the address and the item goes to the chosen tab`, `the Pictures | SVG switch keeps the
+search words and the mode`;
 (`apps/web/tests/components/libraries-home.test.ts`) `Home's Image, SVG Vector and Audio
 counts link to their libraries`.
 

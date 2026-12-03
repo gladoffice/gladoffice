@@ -721,6 +721,10 @@ export const en = {
   libraryMode: 'When you choose an item',
   libraryModeNew: 'New file',
   libraryModeInsert: 'Insert into {name}',
+  // the Pictures | SVG switch beside it (docs/spec/libraries.md, 3)
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Version history',
   versionHistoryMenu: 'Version history…',

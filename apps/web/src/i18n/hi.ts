@@ -698,6 +698,9 @@ export default {
   libraryMode: 'When you choose an item',
   libraryModeNew: 'New file',
   libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'वर्शन इतिहास',
   versionHistoryMenu: 'वर्शन इतिहास…',

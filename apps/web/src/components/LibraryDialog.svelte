@@ -12,7 +12,15 @@
   import type { SvgAsset } from '@gladoffice/svg/samples'
   import type { pictureFile } from '@gladoffice/image-editor/library-file'
   import GalleryFilterSelect from '@gladoffice/ui/svelte/GalleryFilterSelect.svelte'
-  import { canInsertLibrary, libraryAddress, type OverlayLibrary } from '../libraries'
+  import { plainClick } from '@gladoffice/ui/plain-click'
+  import { FEATURE_SVG } from '@gladoffice/platform/features'
+  import {
+    canInsertLibrary,
+    libraryAddress,
+    SWITCH_LIBRARIES,
+    switchedView,
+    type OverlayLibrary,
+  } from '../libraries'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { chooseLibraryItem, type LibraryChoice } from '../lib/library-choose'
   import {
@@ -20,11 +28,19 @@
     libraryChosen,
     libraryClosed,
     libraryModeChanged,
+    librarySwitched,
     libraryViewChanged,
   } from '../lib/libraries.svelte'
   import { notify } from '../lib/notices.svelte'
   import { theme } from '../lib/theme.svelte'
-  import { createTab, workspace } from '../lib/workspace.svelte'
+  import { createTab, findTab, workspace } from '../lib/workspace.svelte'
+
+  /** an open tab's kind, for the switch's insert target */
+  const kindOf = (id: string) => findTab(id)?.kind
+  const switchNames: Partial<Record<OverlayLibrary, () => string>> = {
+    pictures: () => t('librarySwitchPictures'),
+    'svg-assets': () => t('librarySwitchSvg'),
+  }
   import { svgAssetFile } from '../svg-assets'
 
   type PicturePick = Parameters<typeof pictureFile>[0]
@@ -173,12 +189,31 @@
 </script>
 
 {#snippet mode()}
-  <span class="library-mode" data-library-mode>
-    <GalleryFilterSelect
-      bind:value={() => view?.insert ?? '', (value) => libraryModeChanged(value || undefined)}
-      options={modes}
-      label={t('libraryMode')}
-    />
+  <span class="library-heading-controls">
+    {#if view && FEATURE_SVG && SWITCH_LIBRARIES.includes(view.library)}
+      <!-- the Pictures | SVG switch: the other library, same search and mode -->
+      <span class="library-switch" role="group" aria-label={t('librarySwitch')} data-library-switch>
+        {#each SWITCH_LIBRARIES as other (other)}
+          <a
+            href={libraryAddress(switchedView(view, other, kindOf))}
+            aria-current={view.library === other ? 'page' : undefined}
+            data-library-switch-to={other}
+            onclick={(event) => {
+              if (!plainClick(event)) return
+              event.preventDefault()
+              librarySwitched(other)
+            }}>{switchNames[other]?.()}</a
+          >
+        {/each}
+      </span>
+    {/if}
+    <span class="library-mode" data-library-mode>
+      <GalleryFilterSelect
+        bind:value={() => view?.insert ?? '', (value) => libraryModeChanged(value || undefined)}
+        options={modes}
+        label={t('libraryMode')}
+      />
+    </span>
   </span>
 {/snippet}
 
@@ -263,3 +298,40 @@
     {/if}
   </div>
 </dialog>
+
+<style>
+  /* the switch and the mode dropdown at the right of the view's title (libraries.md, 3) */
+  .library-heading-controls {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .library-switch {
+    display: inline-flex;
+    border: 1px solid var(--color-ink-200, var(--border-strong));
+    border-radius: 0.75rem;
+    overflow: hidden;
+  }
+  .library-switch a {
+    cursor: pointer;
+    padding-inline: 0.75rem;
+    padding-block: 0.4375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-ink-700, var(--text));
+    text-decoration: none;
+  }
+  .library-switch a + a {
+    border-inline-start: 1px solid var(--color-ink-200, var(--border-strong));
+  }
+  .library-switch a[aria-current='page'] {
+    background-color: var(--color-brand-50, var(--accent-soft, var(--bg-hover-subtle)));
+    color: var(--color-brand-700, var(--accent-dark, var(--text)));
+  }
+  @media (hover: hover) {
+    .library-switch a:not([aria-current='page']):hover {
+      background-color: var(--color-ink-50, var(--bg-hover-subtle));
+    }
+  }
+</style>

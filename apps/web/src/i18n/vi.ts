@@ -701,6 +701,9 @@ export default {
   libraryMode: 'When you choose an item',
   libraryModeNew: 'New file',
   libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Lịch sử phiên bản',
   versionHistoryMenu: 'Lịch sử phiên bản…',

@@ -2602,6 +2602,17 @@
       "manual": true
     },
     {
+      "id": "library-dialog.switch",
+      "label": "Image or SVG vector asset library: Pictures | SVG switch",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/LibraryDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/library-dialog.test.ts › the Pictures | SVG switch keeps the search words and the mode"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
       "id": "library-dialog.open",
       "label": "Image, SVG vector asset or sound effects library: open at its address",
       "surface": "dialog",
