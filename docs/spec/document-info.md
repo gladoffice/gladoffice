@@ -124,7 +124,9 @@ agent-rpc.md, agent-connector.md) and by the CLI and MCP.
 - **One op.** `setDocumentInfo {title?, description?, keywords?, authors?, license?,
 licenseText?, source?, language?, …}` is defined once, `@gladoffice/gladformat/metadata-op`
   (`infoOpEntry`, `infoOpError`, `patchInfo`), and is an op of every domain's shared
-  catalog, so `guide <domain>` and the in-app `guide` print the same entry. The fields given
+  catalog, so `guide <domain>` and the in-app `guide` print the same entry. Docs and Sheets
+  run it through `@gladoffice/ooxml-repair/doc-info-op` (Office's three fields, alone in its
+  call, stored through the host's `DocInfoAccess`, as the dialog's OK). The fields given
   are set (an empty string or list removes one), the others stay; `author` and `comments`
   are refused with the field's name (`authors`, `description`), a field the domain does not
   take with the reason, a malformed value with its path; a refused op changes nothing. A
@@ -218,7 +220,7 @@ Agents:
 fields given, removes the emptied ones and keeps the others`
   (`packages/gladformat/tests/metadata-op.test.ts`)
 - `the agent's setDocumentInfo stores the Info as the dialog does and the context shows it`
-  (Docs: `apps/docs/tests/renderer/agent-doc-info.test.ts`; Sheets:
+  (Docs: `apps/docs/tests/agent-doc-info.test.ts`; Sheets:
   `apps/sheets/tests/agent-doc-info.test.ts`)
 - `setDocumentInfo is one undo step and design_read shows the Info`
   (`packages/artboard/src/agent/surface-ops.test.ts`)
