@@ -274,6 +274,10 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   says `loop` for its animation; Lottie JSON has no loop field (the player chooses), nor
   do MP4, WebM and frame sequences; placed artwork's clock (Artwork in Design and Video)
   holds the last frame after one pass.
+- **Onion skin and motion paths** (Animate mode; View › Onion skin, Shift+O, and View ›
+  Motion paths): ghosts of the frames around the playhead and the path of the selected
+  bone or layers, drawn on the canvas only, never in the file or an export (svg-bones.md,
+  Onion skin and motion paths).
 - **Auto-key** writes a keyframe at the playhead for each changed animatable value. When it
   creates a track at a time after 0, it also writes a key at 0 with the value before the
   edit, so the change animates from the start (bones the same way, svg-bones.md).

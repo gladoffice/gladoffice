@@ -682,6 +682,15 @@ export default {
   'bones.ikDrivenTrack':
     'Risolto dall’IK: questa traccia di rotazione viene ignorata finché il vincolo esiste',
   'bones.showBones': 'Mostra ossa',
+  'menu.view.onionSkin': 'Onion skin',
+  'menu.view.motionPaths': 'Motion paths',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Show or hide the onion skin (Animate mode)',
+  'onion.settings': 'Onion skin',
+  'onion.before': 'Before',
+  'onion.after': 'After',
+  'onion.every': 'Every',
+  'onion.frames': 'frames',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Movimento',
   'bones.motionHint': 'Movimento: anima il personaggio a partire dall’indicatore di riproduzione',

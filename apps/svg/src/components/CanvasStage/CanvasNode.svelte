@@ -11,6 +11,7 @@
   import {
     clipId,
     effectAttributes,
+    GHOST_RENDER,
     polygonPoints,
     preservedAttributes,
     RENDER_ID_PREFIX,
@@ -29,6 +30,8 @@
   } = $props()
 
   const idPrefix = getContext<string | undefined>(RENDER_ID_PREFIX) ?? ''
+  // an onion-skin ghost: no node ids, so nothing finds it as the node (scene.ts)
+  const ghost = getContext<boolean | undefined>(GHOST_RENDER) === true
   const node = $derived(nodes[id])
   const transform = $derived(node && transformToSvg(node.transform))
   const shape = $derived(
@@ -44,8 +47,8 @@
       {...preservedAttributes(node)}
       {...effectAttributes(node, idPrefix)}
       {...clipShapeOf({ nodes }, node) ? { 'clip-path': `url(#${clipId(node.id, idPrefix)})` } : {}}
-      data-node-id={node.id}
-      data-node-type={node.type}
+      data-node-id={ghost ? undefined : node.id}
+      data-node-type={ghost ? undefined : node.type}
       {transform}
       style:pointer-events={node.locked ? 'none' : undefined}
       opacity={node.opacity}
@@ -57,16 +60,16 @@
   {:else if node.type === 'foreign'}
     <g
       {...effectAttributes(node, idPrefix)}
-      data-node-id={node.id}
-      data-node-type={node.type}
+      data-node-id={ghost ? undefined : node.id}
+      data-node-type={ghost ? undefined : node.type}
       {transform}
       style:pointer-events={node.locked ? 'none' : undefined}
       opacity={node.opacity}>{@html trustedHtml(canvasMarkup(node.markup))}</g
     >
   {:else}
     <g
-      data-node-id={node.id}
-      data-node-type={node.type}
+      data-node-id={ghost ? undefined : node.id}
+      data-node-type={ghost ? undefined : node.type}
       {transform}
       style:pointer-events={node.locked ? 'none' : undefined}
     >

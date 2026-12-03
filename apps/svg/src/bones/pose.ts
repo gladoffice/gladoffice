@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Bone poses, IK and the matrices of attached parts (docs/spec/svg-bones.md, Model).
 // The canvas, every exporter and the tests use these numbers.
-import { getNodeParentWorldMatrix, invertMatrix, multiplyMatrices } from '../model/geometry'
+import {
+  getNodeParentWorldMatrix,
+  invertMatrix,
+  multiplyMatrices,
+  parentIndex,
+} from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { NodeId } from '../model/types'
+import { versionCache } from '../model/version-cache'
 import { sampleTrack } from '../engine/sample'
 import { solveOneBone, solveTwoBone } from './ik'
 import type { BoneId, BoneLocal, BoneProject, IkConstraint, Pose, PosePatch } from './types'
@@ -174,11 +180,25 @@ export function poseAt(project: BoneProject, timeMs: number | null, patch?: Pose
   return solveIk(project, pose)
 }
 
+/** sampled poses of the latest document version (the project object; an edit makes a new one) */
+export const poseCache = versionCache<number, Pose>(640)
+
+/**
+ * `poseAt(project, timeMs)` cached for the latest document version and time, for the views
+ * that sample many frames again and again (svg-bones.md, Onion skin and motion paths):
+ * scrubbing never solves the IK of a frame twice. The pose is shared: callers never change it.
+ */
+export function cachedPoseAt(project: BoneProject, timeMs: number): Pose {
+  return poseCache.get(project, timeMs, () => poseAt(project, timeMs))
+}
+
 function partMatrixWith(
   project: BoneProject,
   nodeId: NodeId,
   now: Map<BoneId, Matrix>,
   setup: Map<BoneId, Matrix>,
+  /** the document's groups (`parentIndex`), when many parts are looked up */
+  parents?: () => ReadonlyMap<NodeId, NodeId>,
 ): Matrix {
   const boneId = project.nodes[nodeId]?.boneId
   const current = boneId ? now.get(boneId) : undefined
@@ -186,7 +206,7 @@ function partMatrixWith(
   if (!current || !inverse) return IDENTITY
   const delta = multiplyMatrices(current, inverse)
   if (isIdentityMatrix(delta)) return IDENTITY
-  const parent = getNodeParentWorldMatrix(project, nodeId)
+  const parent = getNodeParentWorldMatrix(project, nodeId, parents?.())
   if (isIdentityMatrix(parent, 0)) return delta
   const parentInverse = invertMatrix(parent)
   if (!parentInverse) return IDENTITY
@@ -216,15 +236,20 @@ export function partMatrices(
   project: BoneProject,
   timeMs: number | null,
   patch?: PosePatch,
+  /** the pose at `timeMs` when the caller has it already (`cachedPoseAt`) */
+  pose?: Pose,
 ): Map<NodeId, Matrix> {
   const result = new Map<NodeId, Matrix>()
   if (!project.bones) return result
   const attached = Object.values(project.nodes).filter((node) => node.boneId)
   if (attached.length === 0) return result
-  const now = boneWorldMatrices(project, poseAt(project, timeMs, patch))
+  const now = boneWorldMatrices(project, pose ?? poseAt(project, timeMs, patch))
   const setup = boneWorldMatrices(project, setupPose(project))
+  // one index of the groups for every moved part, built on the first one
+  let index: Map<NodeId, NodeId> | undefined
+  const parents = () => (index ??= parentIndex(project))
   for (const node of attached) {
-    const matrix = partMatrixWith(project, node.id, now, setup)
+    const matrix = partMatrixWith(project, node.id, now, setup, parents)
     if (!isIdentityMatrix(matrix)) result.set(node.id, matrix)
   }
   return result

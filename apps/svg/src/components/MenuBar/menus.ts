@@ -217,6 +217,22 @@ function actionsFor(editor: Editor, menu: MenuName, tr: Translate): MenuBarRow[]
           disabled: Object.keys(project.bones ?? {}).length === 0,
           run: () => editor.view.setShowBones(!editor.view.showBones),
         },
+        // Animate mode's view aids (svg-bones.md, Onion skin and motion paths)
+        {
+          ...row('view.onionSkin'),
+          shortcut: tr('shortcuts.keys.onionSkin'),
+          checkbox: true,
+          checked: editor.view.onionSkin,
+          disabled: mode !== 'animate',
+          run: () => (editor.view.onionSkin = !editor.view.onionSkin),
+        },
+        {
+          ...row('view.motionPaths'),
+          checkbox: true,
+          checked: editor.view.motionPaths,
+          disabled: mode !== 'animate',
+          run: () => (editor.view.motionPaths = !editor.view.motionPaths),
+        },
         {
           ...row('view.snap'),
           checkbox: true,

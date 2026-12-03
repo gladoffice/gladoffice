@@ -35,6 +35,11 @@
   --svg-thumb-ring: rgb(0 0 0 / 60%);
   --svg-checker-dark: #c9ced6;
   --svg-checker-light: #ffffff;
+  /* Animate mode's view aids (svg-bones.md, Onion skin and motion paths): the ghosts before
+     the playhead warm, after it cool, and the motion path; each theme has its own */
+  --svg-onion-before: #d9480f;
+  --svg-onion-after: #1971c2;
+  --svg-motion-path: #c2255c;
 
   /* Layout: the panels, as in Design; bars and controls are the suite's sizes */
   --svg-tool-rail-width: 40px;
@@ -46,4 +51,8 @@
 /* Dark: the page's shadow on the dark canvas. setTheme mirrors the shell's theme here. */
 .gladoffice-svg[data-theme='dark'] {
   --svg-shadow: #000000;
+  /* a step lighter: still clear on a white page, and on a dark one */
+  --svg-onion-before: #f76707;
+  --svg-onion-after: #339af0;
+  --svg-motion-path: #e64980;
 }
