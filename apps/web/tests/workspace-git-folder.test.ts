@@ -399,6 +399,37 @@ it("closing right after an outside agent's save waits for its version", async ()
   expect(settled).toBe(true)
 })
 
+it("an outside save leaves a later edit's pending version", async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  try {
+    const tab = await mounted()
+    const lookup = f.git.folderOf.getMockImplementation()!
+    const waiting: (() => void)[] = []
+    f.git.folderOf.mockImplementation(
+      (path: string) =>
+        new Promise<void>((resolve) => waiting.push(resolve)).then(() =>
+          lookup(path),
+        ) as ReturnType<typeof lookup>,
+    )
+    const save = vi.fn((edited: Tab, message: string) =>
+      workspace.saveTab(edited, false, { agent: true, message }),
+    )
+    const written = { ...source, bytes: new Uint8Array([9]) }
+    const saving = shell.commitOutsideSave(tab, '/work/report', written, async () => {})
+    await vi.advanceTimersByTimeAsync(0)
+    // another edit arrives after the save captured its bytes, before its folder is known
+    tab.dirty = true
+    shell.noteOutsideEdit(tab, 'design_apply', save)
+    f.git.folderOf.mockImplementation(lookup)
+    waiting.splice(0).forEach((resolve) => resolve())
+    await saving
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(save).toHaveBeenCalledWith(tab, 'AI: outside agent (design_apply)')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it('an AI save outside a git folder writes nothing', async () => {
   f.folders.clear()
   const tab = await mounted()

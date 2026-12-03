@@ -201,13 +201,15 @@ export async function commitOutsideSave(
   markSaved?: () => Promise<void>,
 ): Promise<void> {
   const release = holdVersions()
+  // the edits its bytes cover: one noted after this is a later edit, its version its own
+  const seen = outside.seen()
   try {
     await markSaved?.()
     const git = host()
     if (!git) return
     const plan = await gitSavePlan(git, path).catch(() => undefined)
     if (!plan) return
-    outside.cancel(tab)
+    outside.cancel(tab, seen)
     await commitTabSave(plan, file, { message: outsideAiMessage(agentName(), ['save']) })
   } finally {
     release()
