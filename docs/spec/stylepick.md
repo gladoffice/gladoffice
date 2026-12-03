@@ -419,13 +419,10 @@ type Hue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 
 - **Flags** cover what option ids do not: `gradient` (a gradient fill), `shadow` (any shadow),
   `soft-shadow` (a shadow with blur; hard offset shadows stay allowed), `glow`. An option
   breaks a flag by its values: a shapes option with a shadow or glow, a lines option with a glow,
-  a shapes option whose `radius` or one of whose control `radii` (a button, an input, a badge:
-  `crisp` has pill buttons) is over `maxRadius` (a circle is not a rounded corner: on an
+  a shapes option whose `radius` is over `maxRadius` (a circle is not a rounded corner: on an
   option with `mask: 'circle'`, such as `circle-frame`, a `radius` or `radii` value of 0.5 is the
   circle itself and does not count, while its other `radii` still do; coordinator decision,
-  2026-12-02. Open for the owner: `circle-frame` draws its 0.5 buttons and badges as pills on
-  rectangles, which `design_check` flags under a cap; Bauhaus chose those pill controls under
-  its 2 % cap, owner, 2026-12-02), a colour option whose primary, accent or
+  2026-12-02), a colour option whose primary, accent or
   accent 2 (light or dark set) is in a `hues` family. Hue families are the HSL hue of a colour
   that is not neutral (`hueFamily`, `packages/artboard/src/agent/style-never.ts`; the same
   function the `style` check of `design_check` uses).
@@ -450,6 +447,12 @@ hue keeps its own only` (`packages/stylepick/tests/items-defaults.test.ts`). `e-
   moves smoothly (no fades, slides or springs); where it must move, as in a video, its
   alternatives are the stepped `stop-motion` and `stop-motion-type` (test: `e-ink changes in
 steps: its video moves in stop motion, never with smooth slides`, `tests/prompt-video.test.ts`).
+  A corner cap limits cards and pictures, never controls (coordinator decision, 2026-12-03,
+  with fix/retro-stylepick); control shape is curated per style instead: every capped style
+  but Bauhaus (round medallions with pill controls, owner, 2026-12-02) lists the pill-control
+  shapes `crisp` and `circle-frame` among its never shapes, since no capped definition asks for
+  pill buttons. Test: `only bauhaus offers pill-control shapes among the styles with a corner
+cap` (`tests/items-never.test.ts`).
 - **Defaults never break it.** `build-defaults` drops every option a style's list rules out
   before ranking, so neither the default nor an alternative (`data/defaults.json`) uses one; a
   reviewed override that names one is a test failure. The validator checks that every listed

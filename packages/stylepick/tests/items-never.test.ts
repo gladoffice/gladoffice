@@ -35,6 +35,22 @@ describe('never lists', () => {
     expect(bad).toEqual([])
   })
 
+  // a corner cap counts cards and pictures, not controls; control shape is curated per style
+  test('only bauhaus offers pill-control shapes among the styles with a corner cap', () => {
+    const shapes = optionsOf('shapes')
+    const pillControls = (id: string) => {
+      const values = shapes.get(id)!.values as { radii?: Record<string, number> }
+      const radii = values.radii ?? {}
+      return (radii.button ?? 0) >= 0.5 || (radii.badge ?? 0) >= 0.5
+    }
+    const offering = Object.entries(never)
+      .filter(([, list]) => list.maxRadius !== undefined)
+      .filter(([style]) => (defaults[style]?.shapes ?? []).some(pillControls))
+      .map(([style]) => style)
+    // Bauhaus: round picture medallions with pill controls (owner, 2026-12-02)
+    expect(offering).toEqual(['bauhaus'])
+  })
+
   test('never lists name known styles and options', () => {
     expect(
       checkNever(
@@ -73,9 +89,7 @@ describe('never lists', () => {
     expect(breaks('shapes', shapes.get('brutal')!, { flags: ['soft-shadow'] })).toBeUndefined()
     expect(breaks('shapes', shapes.get('glass')!, { flags: ['soft-shadow'] })).toBe('soft-shadow')
     expect(breaks('shapes', shapes.get('soft')!, { maxRadius: 0.02 })).toBe('radius')
-    expect(breaks('shapes', shapes.get('paper')!, { maxRadius: 0.02 })).toBeUndefined()
-    // a control's own radius counts too: crisp's pill buttons break a small-radius cap
-    expect(breaks('shapes', shapes.get('crisp')!, { maxRadius: 0.04 })).toBe('radius')
+    expect(breaks('shapes', shapes.get('crisp')!, { maxRadius: 0.02 })).toBeUndefined()
     // a circle is not a rounded corner; a rounded rectangle or a pill still is
     expect(breaks('shapes', shapes.get('circle-frame')!, { maxRadius: 0.02 })).toBeUndefined()
     expect(breaks('shapes', shapes.get('pill')!, { maxRadius: 0.02 })).toBe('radius')

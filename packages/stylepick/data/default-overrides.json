@@ -6395,7 +6395,7 @@
       },
       "shapes": {
         "to": "square",
-        "why": "Plain functional product surfaces within the 4 % corner cap (never.json); crisp's pill buttons break it."
+        "why": "Plain functional product surfaces with small corners; crisp's pill buttons are not for it (never.json)."
       }
     },
     "ghadames-interior": {
