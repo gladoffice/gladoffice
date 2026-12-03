@@ -145,7 +145,7 @@ export type IslandKind = Exclude<Kind, PageKind>
 /**
  * A Home create card's accessible name by its action ("New Doc"): the name starts with what the
  * card shows and ends with the action (docs/spec/accessibility.md, Label in name). Chinese and
- * Japanese put a full-width colon with no space before the action ("…：新建文档").
+ * Japanese put a full-width colon (U+FF1A) with no space before the action.
  */
 export function homeCardName(action: string): RegExp {
   return new RegExp(`(?:: |：)${action.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
