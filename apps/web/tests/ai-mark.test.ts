@@ -71,7 +71,8 @@ it('every control that sends content to the AI provider shows the one AI mark', 
   // Sheets' Ask AI on a selection is React: the same span, path and tooltip, loaded when shown
   const ask = src('apps/sheets/src/renderer/ai/AiSelectionAsk.tsx')
   expect(ask).not.toContain("from '@gladoffice/ui/ai-mark'")
-  expect(ask).toContain("import { loadAiMarkModule } from '@gladoffice/ui/ai-mark-load'")
+  // the same loader and cache as every Svelte control
+  expect(ask).toContain("import { loadAiMark } from '@gladoffice/ui/ai-mark-load'")
   expect(ask).toMatch(
     /className="gladoffice-ai-mark"\s+style=\{mark\.style\}\s+aria-hidden\s+title=\{mark\.tip\}/,
   )

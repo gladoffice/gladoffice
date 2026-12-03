@@ -8,7 +8,7 @@
 const OPTIONAL = Symbol.for('gladoffice.optional-load')
 
 /** `load`, whose failure is marked as optional */
-export function optional<T>(load: Promise<T>): Promise<T> {
+function optional<T>(load: Promise<T>): Promise<T> {
   return load.catch((error: unknown) => {
     if (error && typeof error === 'object') Object.assign(error, { [OPTIONAL]: true })
     throw error
