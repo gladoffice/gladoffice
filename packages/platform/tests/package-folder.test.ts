@@ -573,6 +573,23 @@ describe('package folders', () => {
     expect(dir.reads).not.toContain('locked.bin')
   })
 
+  it('two files beside the package that differ only in letter case never fail its open or save', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
+    const notes = (await dir.directory('notes', true)) as MemoryDirectory
+    notes.entries.set('README.md', strToU8('one'))
+    notes.entries.set('readme.md', strToU8('two'))
+    const opened = await openPackageFolder(dir, [DOC])
+    expect([...opened.keys()].sort()).toEqual(['document.json', 'mimetype', 'parts/a.gdt'])
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'b' }))
+    expect(strFromU8(await (await dir.directory('parts')).read('a.gdt'))).toBe('b')
+    expect(notes.entries.size).toBe(2)
+    // a name the save writes that folds like one of them is still refused
+    await expect(
+      writePackageFolder(dir, doc({ 'parts/a.gdt': 'b', 'notes/Readme.md': 'x' })),
+    ).rejects.toThrow(/Save it under another name/)
+  })
+
   it('a folder opens as the entries its package owns: a note beside it is left out, and kept', async () => {
     const dir = new MemoryDirectory()
     await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))

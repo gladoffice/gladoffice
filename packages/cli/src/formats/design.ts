@@ -141,11 +141,7 @@ export async function readDesignFile(
 ): Promise<ArtboardDocument> {
   // a file beside the package is warned about by its name (`notes`), never read
   if (isGladFolder(path))
-    return parseDesign(
-      withUnreadNames(path, await readFolderEntries(path, file), GLAD_LIMITS),
-      file,
-      notes,
-    )
+    return parseDesign(withUnreadNames(path, await readFolderEntries(path, file)), file, notes)
   if (/\.html?$/i.test(path)) {
     throw new CliError(EXIT.file, `${file} is not a valid .glad design.`, undefined, {
       reason: 'invalid_file',
@@ -219,12 +215,13 @@ export function readNoteIssues(
         fix: 'remove it, or move another tool\'s data into "extensions"',
       }
     }),
-    // a file in the package that is not part of it: the next save leaves it out
+    // a file in the package that is not part of it: a .glad file's next save leaves it out, a
+    // folder save keeps a file the package does not own where it is
     ...(notes.extra ?? []).map((entry) => ({
       code: 'unknown_entry',
       level: 'warning' as const,
       path: 'document',
-      message: `${entry}: not part of the .glad package (a media file nothing uses, or another file); GladOffice leaves it out when it saves`,
+      message: `${entry}: not part of the .glad package (a media file nothing uses, or another file); a .glad file save leaves it out, a folder save keeps a file the package does not own in place`,
       fix: 'keep other files outside the package, or refer to the media file from the design',
     })),
   ]

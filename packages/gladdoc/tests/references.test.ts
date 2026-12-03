@@ -51,6 +51,39 @@ describe('the references of a .gladdoc', () => {
     )
   })
 
+  it('a picture description that looks like a reference names no medium', () => {
+    const docx = unzipSync(fixture('06-images-inline.docx'))
+    docx['word/document.xml'] = strToU8(
+      strFromU8(docx['word/document.xml']!)
+        .replace('descr="Report banner"', 'descr="@image:media/logo.png"')
+        .replace('title="Logo"', 'title="@image:media/title.png"'),
+    )
+    const entries = new Map(docxToGladdoc(zipSync(docx)))
+    // the description rides in the package as written
+    expect([...entries.values()].some((bytes) => text(bytes).includes('media/logo.png'))).toBe(true)
+    expect(errors(entries)).toEqual([])
+    // the real pictures still count
+    const media = [...entries.keys()].filter((path) => path.startsWith('media/'))
+    expect(media.length).toBeGreaterThan(0)
+    entries.delete(media[0]!)
+    expect(errors(entries)).toContainEqual(
+      expect.objectContaining({ code: 'missing', message: `no entry ${media[0]}` }),
+    )
+  })
+
+  it('a raw fragment names media only through its relationship attributes', () => {
+    const entries = saying('Logo ⟦x:0123456789abcdef⟧')
+    entries.set(
+      'raw/0123456789abcdef.xml',
+      strToU8(
+        '<w:r><w:drawing><wp:docPr id="1" name="P" descr="@image:media/logo.png"/>' +
+          '<a:blip r:embed="@image:media/real.png"/></w:drawing></w:r>',
+      ),
+    )
+    const missing = errors(entries).filter((issue) => issue.code === 'missing')
+    expect(missing.map((issue) => issue.message)).toEqual(['no entry media/real.png'])
+  })
+
   it('"Example x=0123456789abcdef" opens, edits and saves through the encoder', () => {
     const entries = saying('Example x=0123456789abcdef and {x=fedcba9876543210}')
     expect(errors(entries)).toEqual([])

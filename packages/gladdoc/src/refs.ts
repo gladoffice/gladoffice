@@ -8,6 +8,7 @@ import type { GladdocDocument } from './document'
 import { parseBlocks, type Blk } from './gdt'
 import { linesToItems } from './inline'
 import { dec } from './opc'
+import { relAttr } from './symbolic'
 import { parseFragment, parseXml, walk, type XEl } from './xml'
 
 /** One reference: the entry it names, the file that names it, and the line there (0: none). */
@@ -68,15 +69,22 @@ function internalTarget(value: string): string | undefined {
   return value.slice(colon + 1)
 }
 
-/** the media an XML tree's relationship attributes name */
-function mediaOf(roots: XEl[], add: (target: string) => void) {
-  for (const root of roots)
+/**
+ * The media an XML tree's relationship attributes name: those in the relationships namespace,
+ * and in a raw fragment, which declares none, the `r:` ones the part around it binds. Never
+ * `descr`, `title` or other text that looks like a reference.
+ */
+function mediaOf(roots: XEl[], fragment: boolean, add: (target: string) => void) {
+  for (const root of roots) {
+    const isRel = relAttr(root)
     walk(root, (e) => {
-      for (const [, value] of e.attrs) {
+      for (const [name, value] of e.attrs) {
+        if (!isRel(name) && !(fragment && name.startsWith('r:'))) continue
         const target = internalTarget(value)
         if (target?.startsWith('media/')) add(target)
       }
     })
+  }
 }
 
 /**
@@ -115,7 +123,7 @@ export function referencesOf(
     try {
       const source = dec(bytes)
       const roots = fragment ? parseFragment(source, from) : [parseXml(source, from)]
-      mediaOf(roots, (path) => out.push({ kind: 'media', path, from, line: 0 }))
+      mediaOf(roots, fragment, (path) => out.push({ kind: 'media', path, from, line: 0 }))
     } catch {
       // a fragment or part that does not parse names nothing
     }

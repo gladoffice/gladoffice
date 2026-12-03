@@ -517,7 +517,8 @@ function inlineSharedStrings(e: XEl, sst: XEl[], outer: NsScope, state: InlineSt
  * A sheet kept as one raw part: verbatim, but for shared-string cells made inline. A sheet
  * that does not parse, or whose strings pass the limit, keeps its indexes, and the table.
  */
-const hasSharedStringCell = (text: string) => /\bt\s*=\s*["']s["']/.test(text)
+// a `t` of "s", or one with a reference (`&#115;`) the parser decides on
+const hasSharedStringCell = (text: string) => /\bt\s*=\s*(["'])(?:s|[^"'<]*&[^"'<]*)\1/.test(text)
 
 function rawSheet(text: string, part: string, sst: XEl[], state: InlineState): string {
   if (!hasSharedStringCell(text)) return text

@@ -82,6 +82,8 @@ export function readerReads(mimetype: string, manifest: object): (path: string) 
 export interface PackageListing {
   names: readonly string[]
   read(path: string): Promise<Uint8Array>
+  /** a file's size from the listing, when the listing knows it: checked before it is read */
+  size?(path: string): number | undefined
 }
 
 /**
@@ -114,17 +116,42 @@ export interface CodecFormat {
   check: (entries: Map<string, Uint8Array>) => readonly CheckIssue[]
   /** an entry of text: read; any other is present with no bytes */
   isText: (path: string) => boolean
+  /** entries the reader reads only when the rest names them (`.gladdoc` raw fragments,
+   * `.gladsheet` sheet caches): `named` gives those it reads, from the entries read first */
+  later?: { test: RegExp; named: (entries: Map<string, Uint8Array>) => Iterable<string> }
+}
+
+/** The reader's files over the package's limits by their listed sizes: it reads none. */
+class OverLimits extends Error {}
+
+/** `paths` within the package's limits by their listed sizes (a size the listing lacks: 0). */
+function assertWithin(listing: PackageListing, paths: readonly string[], mimetype: string) {
+  const limits = FOLDER_LIMITS[mimetype]
+  if (!limits) return
+  let total = 0
+  const over = (detail: string) => {
+    throw new OverLimits(`the package is larger than its reader opens (${detail})`)
+  }
+  if (paths.length > limits.maxParts) over(`over ${limits.maxParts} files`)
+  for (const path of paths) {
+    const size = listing.size?.(path) ?? 0
+    if (size > limits.maxPartBytes) over(`${path} is over ${limits.maxPartBytes} bytes`)
+    if ((total += size) > limits.maxTotalBytes) over(`over ${limits.maxTotalBytes} bytes in all`)
+  }
 }
 
 /**
  * The entries of a listing as a codec reads them: only those its reader reads, by the
  * manifest (`readerReads`; a file it does not read is no reference source of the check);
  * of them the text entries read, every other (a medium) present with no bytes, never read.
+ * Before any is read but the manifest, they are held to the package's limits by their listed
+ * sizes; an entry read only when named (`later`) and not named is not there at all.
  */
 async function textEntries(
   listing: PackageListing,
-  { mimetype, manifest, isText }: CodecFormat,
+  { mimetype, manifest, isText, later }: CodecFormat,
 ): Promise<Map<string, Uint8Array>> {
+  if (listing.names.includes(manifest)) assertWithin(listing, [manifest], mimetype)
   let json: object = {}
   if (listing.names.includes(manifest))
     try {
@@ -134,13 +161,23 @@ async function textEntries(
       // a manifest that does not parse names nothing; the check says why
     }
   const reads = readerReads(mimetype, json)
+  const first = listing.names.filter((path) => reads(path) && !later?.test.test(path))
+  assertWithin(listing, first, mimetype)
   const entries = new Map<string, Uint8Array>()
-  for (const path of listing.names)
-    if (reads(path))
-      entries.set(
-        path,
-        isText(path) && !GLAD_MEDIA.test(path) ? await listing.read(path) : NO_BYTES,
-      )
+  const read = async (path: string) =>
+    entries.set(path, isText(path) && !GLAD_MEDIA.test(path) ? await listing.read(path) : NO_BYTES)
+  for (const path of first) await read(path)
+  if (!later) return entries
+  let named: Set<string>
+  try {
+    named = new Set(later.named(entries))
+  } catch {
+    // the rest does not read: it names nothing, and its check says why
+    return entries
+  }
+  const more = listing.names.filter((path) => later.test.test(path) && named.has(path))
+  assertWithin(listing, [...first, ...more], mimetype)
+  for (const path of more) await read(path)
   return entries
 }
 
@@ -165,7 +202,13 @@ const unreadHash = (issue: CheckIssue) =>
 export function checkedFormat(codec: CodecFormat): PackageFormat {
   return {
     async listedEntries(listing) {
-      return codec.listedEntries(await textEntries(listing, codec))
+      try {
+        return codec.listedEntries(await textEntries(listing, codec))
+      } catch (error) {
+        // over its limits by the listed sizes: no package its reader opens, owning nothing
+        if (error instanceof OverLimits) return null
+        throw error
+      }
     },
     async refuses(listing) {
       try {

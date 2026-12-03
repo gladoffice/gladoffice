@@ -91,6 +91,40 @@ describe('the .gladdoc folder format', () => {
     expect(await gladdocFolderFormat.refuses(listingOf(hashed))).toBeUndefined()
   })
 
+  it('a raw fragment no block names is never read, owned or scanned for conflicts', async () => {
+    const stale = 'raw/aaaaaaaaaaaaaaaa.xml'
+    const entries = new Map(files()).set(stale, strToU8('<<<<<<< HEAD\n<w:p/>\n'))
+    const listing = listingOf(entries)
+    const reads: string[] = []
+    const guarded = {
+      names: listing.names,
+      read: (p: string) => {
+        reads.push(p)
+        if (p === stale) throw new Error('unreadable')
+        return listing.read(p)
+      },
+    }
+    expect((await gladdocFolderFormat.listedEntries(guarded))?.has(stale)).toBe(false)
+    expect(await gladdocFolderFormat.refuses(guarded)).toBeUndefined()
+    expect(reads).not.toContain(stale)
+  })
+
+  it('the files its reader reads are held to the total by their listed sizes before any is read', async () => {
+    const entries = new Map(files())
+    const listing = listingOf(entries)
+    const reads: string[] = []
+    // every part 200 MiB by its listing: over a .gladdoc's 512 MiB in all, each under 256 MiB
+    const sized = {
+      names: listing.names,
+      size: (p: string) => (p.startsWith('parts/') ? 200 * 1024 ** 2 : 10),
+      read: (p: string) => (reads.push(p), listing.read(p)),
+    }
+    expect(listing.names.filter((p) => p.startsWith('parts/')).length).toBeGreaterThan(2)
+    expect(await gladdocFolderFormat.listedEntries(sized)).toBeNull()
+    expect(await gladdocFolderFormat.refuses(sized)).toMatch(/larger than|limit/i)
+    expect(reads.filter((p) => p !== 'document.json')).toEqual([])
+  })
+
   it('no medium is read: only the text entries', async () => {
     const entries = docxToGladdoc(
       new Uint8Array(

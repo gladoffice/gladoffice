@@ -43,6 +43,26 @@ describe('the .gladsheet folder format', () => {
     expect(reads).toContain('workbook.json')
   })
 
+  it('a cache of a sheet that is not there is never read, owned or scanned for conflicts', async () => {
+    // `zzzzzz` is a well-formed sheet id no sheet of the book has
+    const stale = 'cache/zzzzzz.tsv'
+    const saved = new Map(book()).set(stale, enc('<<<<<<< HEAD\nA1\tn\t1\n'))
+    expect([...saved.keys()].some((p) => p === 'sheets/zzzzzz.gst')).toBe(false)
+    const listing = listingOf(saved)
+    const reads: string[] = []
+    const guarded = {
+      names: listing.names,
+      read: (p: string) => {
+        reads.push(p)
+        if (p === stale) throw new Error('unreadable')
+        return listing.read(p)
+      },
+    }
+    expect((await gladsheetFolderFormat.listedEntries(guarded))?.has(stale)).toBe(false)
+    expect(await gladsheetFolderFormat.refuses(guarded)).toBeUndefined()
+    expect(reads).not.toContain(stale)
+  })
+
   it('a conflict-marker line in a note beside the workbook never refuses it', () => {
     const saved = new Map(book()).set('notes.txt', enc('Summary\n=======\n'))
     expect(checkGladsheet(saved).filter((issue) => issue.severity === 'error')).toEqual([])

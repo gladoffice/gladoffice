@@ -65,12 +65,12 @@ export async function readGladsheet(abs: string): Promise<GladsheetSource | unde
 /**
  * The entries a `.gladsheet` at an output already holds, for its sheet and row ids
  * (`previous`): a folder's only as far as its workbook owns them, read lazily (a note beside
- * it, readable or not, is never read); a ZIP's whole.
+ * it, readable or not, is never read; a medium is there by name, unread); a ZIP's whole.
  */
 export async function previousGladsheet(abs: string): Promise<GladsheetFiles | undefined> {
   if (packageForm(abs, 'gladsheet') !== 'folder') return (await readGladsheet(abs))?.files
   try {
-    return await readOwnedFolder(abs, gladsheetFolderFormat)
+    return await readOwnedFolder(abs, gladsheetFolderFormat, undefined, { unreadMedia: true })
   } catch (err) {
     return codecError(err, abs)
   }

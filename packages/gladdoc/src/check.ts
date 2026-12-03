@@ -180,7 +180,8 @@ export function gladdocListedEntries(entries: GladdocFiles): Set<string> | null 
 
 /**
  * The entries the decoder never reads (a note someone put in the folder), as `unknown-entry`
- * warnings: a save leaves them out (docs/format/gladdoc.md, Validation). The decoder reads
+ * warnings: a folder save keeps them in place, a ZIP save leaves them out (docs/format/gladdoc.md,
+ * Validation). The decoder reads
  * `mimetype`, `document.json`, `rels.txt`, every `parts/` and `media/` entry, the raw
  * fragments and each part's entry or folder. Dot-files of the folder form are never entries.
  */
@@ -190,7 +191,7 @@ function unknownEntries(files: GladdocFiles, doc: GladdocDocument): GladdocIssue
     .map((name) => ({
       code: 'unknown-entry' as const,
       path: name,
-      message: `${name} is not part of the document: GladOffice leaves it out when it saves`,
+      message: `${name} is not part of the document: GladOffice never reads it; a folder save keeps it in place, a ZIP save leaves it out`,
       severity: 'warning' as const,
     }))
 }
@@ -228,4 +229,14 @@ export const gladdocFolderFormat = checkedFormat({
   listedEntries: gladdocListedEntries,
   check: checkStructure,
   isText: isTextEntry,
+  // a raw fragment is read only when a block names it: a stale one is never read nor scanned
+  later: {
+    test: /^raw\//,
+    named: (entries) => {
+      const files = lfEntries(entries, isTextEntry)
+      return referencesOf(files, readChecked(files))
+        .filter((ref) => ref.kind === 'raw')
+        .map((ref) => ref.path)
+    },
+  },
 })

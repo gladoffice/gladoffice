@@ -24,6 +24,7 @@ import { describe, expect, it } from 'vitest'
 import { isGladFolder } from '../src/fs'
 import {
   GLAD_LIMITS,
+  readOwnedFolder,
   readPackageFolder,
   writePackage,
   writePackageFolder,
@@ -181,6 +182,76 @@ describe('package folders with the production codecs', () => {
       }
     },
   )
+
+  it('a previous package over its limits by the listed sizes owns nothing: refused, nothing removed', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const images = 'fixtures/docs/06-images-inline.docx'
+    expect((await run(['convert', join(REPO, images), `${dir}/`])).code).toBe(0)
+    const picture = readdirSync(join(dir, 'media'))[0]!
+    // over the 256 MiB a file of a .gladdoc, by its size on disk (sparse: nothing is written)
+    truncateSync(join(dir, 'media', picture), 257 * 1024 * 1024)
+    const other = await run([
+      'convert',
+      join(REPO, 'fixtures/docs/02-lists.docx'),
+      `${dir}/`,
+      '--force',
+      '--json',
+    ])
+    expect(other.code).not.toBe(0)
+    expect(existsSync(join(dir, 'media', picture))).toBe(true)
+  })
+
+  it('files beside the package never count against its entry limit', async () => {
+    const dir = join(tempDir(), 'pkg')
+    const limits = { maxParts: 10, maxPartBytes: 1024, maxTotalBytes: 4096 }
+    const own = (names: readonly string[]) => new Set(names.filter((n) => !n.startsWith('notes/')))
+    const entries = new Map([
+      ['mimetype', bytes('application/x-test')],
+      ...[1, 2, 3, 4, 5].map((i) => [`parts/${i}.txt`, bytes(`${i}`)] as [string, Uint8Array]),
+    ])
+    await writePackageFolder(dir, entries, limits, listing(own))
+    mkdirSync(join(dir, 'notes'))
+    for (let i = 0; i < 20; i++) writeFileSync(join(dir, 'notes', `${i}.txt`), 'n')
+    expect([...(await readOwnedFolder(dir, listing(own), limits))!.keys()]).toHaveLength(6)
+    await writePackageFolder(dir, entries.set('parts/1.txt', bytes('one')), limits, listing(own))
+    expect(readFileSync(join(dir, 'parts', '1.txt'), 'utf-8')).toBe('one')
+    expect(readdirSync(join(dir, 'notes'))).toHaveLength(20)
+  })
+
+  it.skipIf(!canChmod)(
+    'convert --force never reads the previous media: an unreadable picture is skipped at its size',
+    async () => {
+      const dir = join(tempDir(), 'doc.gladdoc')
+      const images = join(REPO, 'fixtures/docs/06-images-inline.docx')
+      expect((await run(['convert', images, `${dir}/`])).code).toBe(0)
+      const picture = join(dir, 'media', readdirSync(join(dir, 'media'))[0]!)
+      chmodSync(picture, 0)
+      try {
+        const again = await run(['convert', images, `${dir}/`, '--force', '--json'])
+        expect(again.code, again.stderr || again.stdout).toBe(0)
+      } finally {
+        chmodSync(picture, 0o644)
+      }
+    },
+  )
+
+  it('a check never hashes an unused picture it did not read', async () => {
+    const pictures = join(tempDir(), 'pictures.gladdoc')
+    expect(
+      (await run(['convert', join(REPO, 'fixtures/docs/06-images-inline.docx'), `${pictures}/`]))
+        .code,
+    ).toBe(0)
+    const dir = join(tempDir(), 'doc.gladdoc')
+    expect(
+      (await run(['convert', join(REPO, 'fixtures/docs/02-lists.docx'), `${dir}/`])).code,
+    ).toBe(0)
+    mkdirSync(join(dir, 'media'), { recursive: true })
+    // a picture a merge left behind, under its true name
+    const name = readdirSync(join(pictures, 'media'))[0]!
+    writeFileSync(join(dir, 'media', name), readFileSync(join(pictures, 'media', name)))
+    const r = await run(['gladdoc', 'check', dir, '--json'])
+    expect(r.code, r.stderr || r.stdout).toBe(0)
+  })
 
   it('a .gladsheet save never removes a cache of a sheet that is not there, nor document.json', async () => {
     const dir = join(tempDir(), 'book.gladsheet')

@@ -368,7 +368,10 @@ the table a save writes over nothing and removes nothing`). What a `.gladdoc`'s 
     the decoder: the raw fragments its blocks name (`parseBlocks`, then `linesToItems`: a
     block's `x`, a run's `x`, an `⟦x:…⟧` atom) and the media its relationships name (a symbolic
     internal relationship attribute, `@image:media/…`, of an xml part, an entity or a raw
-    fragment, and a `rels.txt` line). Ownership, the structure check's missing entries and the
+    fragment, and a `rels.txt` line; only an attribute in the relationships namespace, `r:`
+    in a raw fragment, never a picture's `descr`, `title` or other text: `a picture description
+that looks like a reference names no medium`; `a raw fragment names media only through its
+relationship attributes`). Ownership, the structure check's missing entries and the
     encoder's raw entries use only it; no source of the package scans text for `media/`,
     `raw/` or `x=` (retro-desktop review r7; `no source of the package scans text for media/,
 raw/ or x= with a pattern`). A sentence that looks like a reference names nothing: it never
@@ -391,7 +394,15 @@ the reader checks it: format, schema and fields`). What each reader reads (the r
     files of its `entities`); `.gladsheet`, `workbook.json`, `names.txt`, `media.txt`,
     `sheets/*.gst`, `styles/*.txt`, `cache/*.tsv` and everything below `marks/`, `parts/` and
     `media/`; `.glad`, `kind`, `document.json`, `pages/*.json` and the media its pages name
-    (owner decision, 2026-12-03). A file the previous package does not list is never removed
+    (owner decision, 2026-12-03). A raw fragment and a sheet cache are read only when named
+    (`CodecFormat.later`): the raw fragments the blocks name, the cache of a sheet that is
+    there; a stale one is not there at all, never read, owned or scanned for conflicts
+    (`a raw fragment no block names is never read, owned or scanned for conflicts`; `a cache of
+a sheet that is not there is never read, owned or scanned for conflicts`). Before the format
+    reads anything but its manifest, the files its reader reads are held to the package's
+    limits by their listed sizes (`PackageListing.size`); over them, the folder owns nothing
+    and the check refuses it (`the files its reader reads are held to the total by their
+listed sizes before any is read`). A file the previous package does not list is never removed
     and never written over (`a file the previous manifest does not list is kept, and never
 written over`), nor made the package's when the save's bytes are the same (`a file the
 previous package does not list is never adopted, even with the same bytes`, as the CLI). Removals happen only after every write has succeeded, each owned file by
@@ -419,7 +430,10 @@ refused`); an entry whose folded name equals an existing name spelled differentl
     of letter case or of Unicode form, of a file or a folder: `a change of letter case or
 Unicode form of an existing name is refused`); a file where a folder now goes or a folder
     where a file now goes (`a file that becomes a folder, or a folder that becomes a file, is
-refused`); two existing names in one folder that fold to the same name.
+refused`); two existing names in one folder that fold to the same name, when the save writes
+    or keeps one of them or a name below them. Two such names beside the package never refuse
+    its open or a save that touches neither (`two files beside the package that differ only in
+letter case never fail its open or save`).
   - **Save As.** The folder of the name given is the one spelled exactly so; without one, the
     one folded match; several folded matches and no exact one are refused (`save as never
 writes into a folder that differs only in letter case`; `save as picks the folder spelled
@@ -488,7 +502,22 @@ check`, the `design` commands and `design pack`): `an unreadable or oversized fi
 package folder never fails apply, info or check`; `an unreadable or oversized file beside a
 .glad folder never fails its check, read or pack`. A folder its format reads no package in
     is read whole, for the reader to say why. The checks still warn `unknown-entry` about a
-    file beside the package by its listed name alone, never reading it (`withUnreadNames`).
+    file beside the package by its listed name alone, never reading it (`withUnreadNames`);
+    never a medium, which a checker would hash (`a check never hashes an unused picture it did
+not read`). The CLI lists a folder to at most 100,000 files and folders, a bound against a
+    folder that never ends; only the package's own files and their folders count against its
+    entry limit (`files beside the package never count against its entry limit`). A previous
+    package whose own files are over its limits by their listed sizes owns nothing: a save
+    over it is refused and removes nothing (`a previous package over its limits by the listed
+sizes owns nothing: refused, nothing removed`). The previous version a save carries ids from
+    is read without its media, there by name only (`readOwnedFolder`'s `unreadMedia`), so
+    `convert --force` never reads a picture it keeps (`convert --force never reads the previous
+media: an unreadable picture is skipped at its size`).
+  - **Open items** (retro-desktop review r8, hand-authored inputs; not fixed): a manifest that
+    names a text part without a known extension (`text/body`) decodes, but ownership reads that
+    part as no text, so its references are missed and the open can fail on a missing raw
+    fragment; a set part with a `file` that names a present sidecar (`workbook.json`) passes
+    the checker before ownership filters it out, then fails it after.
   - **Line ends** (2026-11-25; retro review round 3): a text entry (`.gdt`, `.gst`, `.json`,
     `.txt`, `.xml`, `.rels`, `.tsv`, `mimetype`) is written with the line ends it had when the
     folder was read (opened or last saved): `lineEnds`, the CRLF entries the platform recorded

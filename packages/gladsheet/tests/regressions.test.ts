@@ -432,6 +432,46 @@ describe('regressions', () => {
     expect(textOf('xl/worksheets/sheet1.xml')).toContain('Old')
   })
 
+  it.each(['&#115;', '&#x73;'])(
+    'a macrosheet whose cell says t="%s" alone keeps its shared-string text',
+    (t) => {
+      // sheet 1 has no string cell: only the macrosheet needs the table
+      const x = unzipSync(
+        withTable(
+          sheetOf('<c r="A1"><v>1</v></c>'),
+          `<sst xmlns="${MAIN_NS}" count="1" uniqueCount="1"><si><t>Macro label</t></si></sst>`,
+        ),
+      )
+      x['xl/workbook.xml'] = strToU8(
+        strFromU8(x['xl/workbook.xml']!).replace(
+          '</sheets>',
+          '<sheet name="Macro1" sheetId="2" r:id="rId7"/></sheets>',
+        ),
+      )
+      x['xl/_rels/workbook.xml.rels'] = strToU8(
+        strFromU8(x['xl/_rels/workbook.xml.rels']!).replace(
+          '</Relationships>',
+          '<Relationship Id="rId7" Type="http://schemas.microsoft.com/office/2006/relationships/xlMacrosheet" Target="macrosheets/sheet1.xml"/></Relationships>',
+        ),
+      )
+      x['[Content_Types].xml'] = strToU8(
+        strFromU8(x['[Content_Types].xml']!).replace(
+          '</Types>',
+          '<Override PartName="/xl/macrosheets/sheet1.xml" ContentType="application/vnd.ms-excel.macrosheet+xml"/></Types>',
+        ),
+      )
+      x['xl/macrosheets/sheet1.xml'] = strToU8(
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xm:macrosheet xmlns="${MAIN_NS}" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><sheetData><row r="1"><c r="A1" t="${t}"><v>0</v></c></row></sheetData></xm:macrosheet>`,
+      )
+      const back = unzipSync(gladsheetToXlsx(xlsxToGladsheet(zipSync(x))))
+      const part = Object.keys(back).find((p) => /^xl\/macrosheets\/.*\.xml$/.test(p))!
+      const cell = /<c r="A1"[^>]*>(.*?)<\/c>/.exec(strFromU8(back[part]!))![1]!
+      const table = back['xl/sharedStrings.xml'] && strFromU8(back['xl/sharedStrings.xml'])
+      const index = /^<v>(\d+)<\/v>$/.exec(cell)
+      expect(index ? table?.split('<si>')[Number(index[1]) + 1] : cell).toContain('Macro label')
+    },
+  )
+
   it('a kept table and modelled string cells export as one table with one relationship', () => {
     // sheet 1 does not parse and keeps its index 0; sheet 2 is modelled and has a string
     const z = unzipSync(

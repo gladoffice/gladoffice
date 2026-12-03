@@ -267,7 +267,7 @@ describe('refusals', () => {
     expect(() => checkGladdoc(bad)).toThrow(expect.objectContaining(error))
   })
 
-  it('an entry that is not part of the document is warned about: a save leaves it out', () => {
+  it('an entry that is not part of the document is warned about: a folder save keeps it, a ZIP save leaves it out', () => {
     expect(checkGladdoc(files)).toEqual([])
     const noted = new Map(files).set('notes.txt', strToU8('to do'))
     noted.set('text/draft.gdt', strToU8('#gdt 1\n'))

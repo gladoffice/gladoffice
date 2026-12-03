@@ -365,7 +365,7 @@ function writeOrder(files: PackageFiles): string[] {
 async function survey(
   folder: PackageDirectory,
   prefix: string,
-  left: { count: number },
+  left: { count: number; clashes: string[] },
 ): Promise<Found> {
   const node: Found = { name: folder.name, kind: 'directory', children: new Map(), dots: 0 }
   for (const entry of await folder.list(LISTED)) {
@@ -375,8 +375,12 @@ async function survey(
     }
     const path = prefix + entry.name
     if (--left.count < 0) throw tooLarge(path)
-    // two names one volume may take for the same: no save there is the same on every volume
-    if (node.children!.has(fold(entry.name))) throw notInPlace(path)
+    // two names one volume may take for the same: the second is set aside, unlisted; a save
+    // refuses only when it writes or owns a name that folds like it (`planWrite`)
+    if (node.children!.has(fold(entry.name))) {
+      left.clashes.push(path)
+      continue
+    }
     let child: Found
     if (entry.kind === 'directory') {
       child = await survey(await folder.directory(entry.name), `${path}/`, left)
@@ -395,8 +399,10 @@ async function survey(
  * file, and a file's size from the listing, else from its metadata (its bytes are not read).
  */
 async function listFolder(dir: PackageDirectory) {
-  const root = await survey(dir, '', { count: LISTED })
+  const left = { count: LISTED, clashes: [] as string[] }
+  const root = await survey(dir, '', left)
   const listed = filesOf(root)
+  const clashes = left.clashes
   const opened = new Map<string, PackageDirectory>([['', dir]])
   const existing = async (prefix: string): Promise<PackageDirectory> => {
     const known = opened.get(prefix)
@@ -410,7 +416,7 @@ async function listFolder(dir: PackageDirectory) {
     (await existing(parentOf(path))).read(baseName(path), max)
   const sizeOf = async (path: string, found: Found) =>
     found.size ?? (await (await existing(parentOf(path))).size?.(found.name))
-  return { root, listed, readListed, sizeOf }
+  return { root, listed, readListed, sizeOf, clashes }
 }
 
 async function planWrite(
@@ -437,7 +443,7 @@ async function planWrite(
   for (const [key, path] of keys) if (folders.has(key)) throw unsafe(path)
   // the folder as it is, listed once, and what its previous package lists: the format reads
   // only the text it needs (a manifest, a page), each file within the entry limit
-  const { root, listed, readListed, sizeOf } = await listFolder(dir)
+  const { root, listed, readListed, sizeOf, clashes } = await listFolder(dir)
   const mimetype = packageMimetype(files)
   const limits = limitsOf(mimetype)
   const format = given ?? (mimetype ? await packageFormat(mimetype) : undefined)
@@ -453,7 +459,8 @@ async function planWrite(
     if ((await listedSize(path)) > limits.entry) throw tooLarge(path, limits)
     return readListed(path)
   }
-  let owns = await previousOwner({ names: [...listed.keys()], read }, mimetype, format)
+  const size = (path: string) => listed.get(path)?.size
+  let owns = await previousOwner({ names: [...listed.keys()], read, size }, mimetype, format)
   const owned = [...listed.keys()].filter(owns)
   let held = 0
   let readable = owned.length <= limits.count
@@ -463,6 +470,17 @@ async function planWrite(
     if (size > limits.entry || held > limits.total) readable = false
   }
   if (!readable) owns = () => false
+  // a name set aside as another's double (`survey`) refuses the save only when the save writes
+  // or keeps a name, or a folder of one, that folds like it
+  if (clashes.length) {
+    const named = new Set<string>()
+    for (const path of [...files.keys(), ...[...listed.keys()].filter(owns)]) {
+      const parts = path.split('/')
+      for (let i = 1; i <= parts.length; i++) named.add(fold(parts.slice(0, i).join('/')))
+    }
+    const clash = clashes.find((path) => named.has(fold(path)))
+    if (clash !== undefined) throw notInPlace(clash)
+  }
   const plan: Plan = { writes: [], removals: [], emptied: [], entries: new Map() }
   let total = 0
   for (const path of writeOrder(files)) {
@@ -575,6 +593,7 @@ async function planWrite(
   const reason = await format?.refuses({
     names: [...plan.entries.keys(), ...kept.map(([path]) => path)],
     read: async (path) => plan.entries.get(path) ?? readListed(path),
+    size: (path) => plan.entries.get(path)?.length ?? size(path),
   })
   if (reason) throw refusedAsLeft(reason)
   return plan
@@ -757,7 +776,8 @@ export async function openPackageFolder(
     await sized(path)
     return readListed(path, limits.entry)
   }
-  const owned = await format.listedEntries({ names: [...listed.keys()], read })
+  const size = (path: string) => listed.get(path)?.size
+  const owned = await format.listedEntries({ names: [...listed.keys()], read, size })
   // no package its reader reads: read as it is, for the reader to say why
   if (!owned) return readPackageFolder(dir)
   const paths = [...listed.keys()].filter((path) => path === 'mimetype' || owned.has(path))

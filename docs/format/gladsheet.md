@@ -524,7 +524,7 @@ calculate needs the values.
   | `duplicate-id` | warning | a row id used twice in a sheet |
   | `sheet-order` | warning | two sheets with the same `order` |
   | `newer-minor` | warning | a `minor` newer than the reader's: unknown fields are ignored and the file is read-only |
-  | `unknown-entry` | warning | an entry that is not part of the workbook (a note put in the folder, a file the table above does not name): a save leaves it out |
+  | `unknown-entry` | warning | an entry that is not part of the workbook (a note put in the folder, a file the table above does not name): never read; a folder save keeps it in place, a ZIP save leaves it out |
   | `rows-moved` | review | both branches moved rows of a sheet |
   | `stale-refs` | review | references written against an older row layout |
 

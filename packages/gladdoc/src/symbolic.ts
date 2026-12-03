@@ -204,7 +204,7 @@ export interface RelSink {
 /** the relationships namespace, transitional and strict */
 const RNS_ALL = new Set([RNS, 'http://purl.oclc.org/ooxml/officeDocument/relationships'])
 /** a test for attributes in the relationships namespace, wherever in the tree it is declared */
-function relAttr(root: XEl): (name: string) => boolean {
+export function relAttr(root: XEl): (name: string) => boolean {
   const prefixes = new Set<string>()
   walk(root, (e) => {
     for (const [k, v] of e.attrs)

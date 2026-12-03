@@ -150,7 +150,8 @@ export function gladsheetListedEntries(entries: GladsheetFiles): Set<string> | n
 
 /**
  * The entries the decoder never reads (a note someone put in the folder), as `unknown-entry`
- * warnings: a save leaves them out (docs/format/gladsheet.md, Validation). Dot-files of the
+ * warnings: a folder save keeps them in place, a ZIP save leaves them out
+ * (docs/format/gladsheet.md, Validation). Dot-files of the
  * folder form are never entries.
  */
 function unknownEntries(entries: GladsheetFiles): GladsheetIssue[] {
@@ -160,7 +161,7 @@ function unknownEntries(entries: GladsheetFiles): GladsheetIssue[] {
       code: 'unknown-entry' as const,
       severity: 'warning' as const,
       path: name,
-      message: `${name} is not part of the workbook: GladOffice leaves it out when it saves`,
+      message: `${name} is not part of the workbook: GladOffice never reads it; a folder save keeps it in place, a ZIP save leaves it out`,
     }))
 }
 
@@ -173,4 +174,9 @@ export const gladsheetFolderFormat = checkedFormat({
   listedEntries: gladsheetListedEntries,
   check: checkGladsheet,
   isText: isTextEntry,
+  // a sheet's cache is read only for a sheet that is there: a stale one is never read nor scanned
+  later: {
+    test: /^cache\//,
+    named: (entries) => filesToWorkbook(entries).wb.sheets.map((s) => `cache/${s.id}.tsv`),
+  },
 })

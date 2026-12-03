@@ -59,12 +59,12 @@ export async function readGladdoc(abs: string): Promise<GladdocSource | undefine
 /**
  * The entries a `.gladdoc` at an output already holds, for its block ids (`previous`): a
  * folder's only as far as its document owns them, read lazily (a note beside it, readable or
- * not, is never read); a ZIP's whole.
+ * not, is never read; a medium is there by name, unread); a ZIP's whole.
  */
 export async function previousGladdoc(abs: string): Promise<GladdocFiles | undefined> {
   if (packageForm(abs, 'gladdoc') !== 'folder') return (await readGladdoc(abs))?.files
   try {
-    return await readOwnedFolder(abs, gladdocFolderFormat)
+    return await readOwnedFolder(abs, gladdocFolderFormat, undefined, { unreadMedia: true })
   } catch (err) {
     return codecError(err, abs)
   }

@@ -44,7 +44,9 @@ namespace takes no shared-string index`). When a raw sheet keeps its indexes (it
 table`; `a kept table and modelled string cells export as one table with one relationship`).
   A macro sheet or dialog sheet rides verbatim and keeps its indexes too, so a shared-string
   cell in it keeps the table the same way (`a macrosheet kept verbatim keeps its shared-string
-text`, `a dialogsheet kept verbatim keeps its shared-string text`; retro review r7).
+text`, `a dialogsheet kept verbatim keeps its shared-string text`; retro review r7), its `t`
+  read as XML decodes it, character references too (`a macrosheet whose cell says t="%s" alone
+keeps its shared-string text`; retro review r8).
   Otherwise its shared-string cells become inline strings (the table is not stored), each `<si>` put
   in the cell's SpreadsheetML prefix with the table's other namespace declarations it uses;
   a declaration that would rebind that prefix moves, with its uses, to a free prefix (`an
