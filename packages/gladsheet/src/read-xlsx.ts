@@ -327,8 +327,12 @@ const inPrefix = (e: XEl, prefix: string): XEl => ({
   kids: e.kids.map((k) => (k.t === 'el' ? inPrefix(k, prefix) : k)),
 })
 
+/** Whether `e` or an element inside it has a prefix (`<si><x:t>` when x names main too). */
+const anyPrefixed = (e: XEl): boolean =>
+  !!prefixOf(e.name) || e.kids.some((k) => k.t === 'el' && anyPrefixed(k))
+
 /** A shared string in the default namespace, as the rebuilt table (`<sst xmlns=main>`) holds it. */
-const unprefixedSi = (si: XEl): XEl => (prefixOf(si.name) ? inPrefix(si, '') : si)
+const unprefixedSi = (si: XEl): XEl => (anyPrefixed(si) ? inPrefix(si, '') : si)
 
 /** SpreadsheetML's namespaces, transitional and strict. */
 const SML_NS = new Set([

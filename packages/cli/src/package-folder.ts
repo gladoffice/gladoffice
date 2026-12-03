@@ -67,8 +67,17 @@ function walk(dir: string, prefix: string, found: string[], maxParts: number): v
   }
 }
 
-/** Opened without following a link at the last step (0 where the system has no such flag). */
-const NO_FOLLOW = fsConstants.O_NOFOLLOW ?? 0
+/**
+ * Opened without following a link at the last step and without waiting (a FIFO put in a
+ * file's place would block the open until a writer came); 0 where the system has no such flag.
+ */
+const READ_FLAGS =
+  fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0) | (fsConstants.O_NONBLOCK ?? 0)
+
+const changed = (path: string) =>
+  new CliError(EXIT.file, `${path} changed while it was read`, undefined, {
+    reason: 'invalid_file',
+  })
 
 /** Refuse `path` unless the folder that holds it is still inside the package's real `root`. */
 function assertInside(root: string, path: string): void {
@@ -80,24 +89,24 @@ function assertInside(root: string, path: string): void {
 }
 
 /**
- * One file of the package, read through one descriptor: a link at its name is not followed,
- * its folder must still be inside the package once it is open (a folder swapped for a link
- * after the walk is refused), and no more than `cap` bytes are read, whatever it has grown to.
+ * One file of the package, read through one descriptor: only a regular file is opened, a link
+ * at its name is not followed, its folder must still be inside the package once it is open (a
+ * folder swapped for a link after the walk is refused), no more than `cap` bytes are read, and
+ * a file whose size changes while it is read is refused rather than cut.
  */
 function readEntry(root: string, path: string, cap: number): Uint8Array {
-  const fd = openSync(path, fsConstants.O_RDONLY | NO_FOLLOW)
+  if (!lstatSync(path).isFile()) throw changed(path)
+  const fd = openSync(path, READ_FLAGS)
   try {
     const opened = fstatSync(fd)
     assertInside(root, path)
     const now = lstatSync(path)
-    if (!opened.isFile() || now.ino !== opened.ino || now.dev !== opened.dev)
-      throw new CliError(EXIT.file, `${path} changed while it was read`, undefined, {
-        reason: 'invalid_file',
-      })
+    if (!opened.isFile() || now.ino !== opened.ino || now.dev !== opened.dev) throw changed(path)
     const buf = Buffer.alloc(Math.min(opened.size, cap) + 1)
     let got = 0
     for (let n; got < buf.length && (n = readSync(fd, buf, got, buf.length - got, got));) got += n
     if (got > cap) throw notPackage(root, `${path} grew past the ${cap} bytes left for it`)
+    if (got !== opened.size) throw changed(path)
     return new Uint8Array(buf.buffer, buf.byteOffset, got)
   } finally {
     closeSync(fd)
@@ -199,8 +208,11 @@ export async function writePackageFolder(
     const out = before ? keepLineEnds(name, before, bytes) : bytes
     if (!out) continue
     const path = join(dir, ...name.split('/'))
+    // checked before a folder is made and again at the moment of writing: the folder may
+    // have changed since the start (the moment between the last check and the write stays:
+    // docs/spec/gladdoc.md, Known limit)
+    assertNoLink(dir, name)
     mkdirSync(dirname(path), { recursive: true })
-    // checked again at the moment of writing: the folder may have changed since the start
     assertNoLink(dir, name)
     assertInside(root, path)
     writeOutput(path, out)

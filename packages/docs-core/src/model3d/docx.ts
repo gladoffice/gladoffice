@@ -78,19 +78,27 @@ function elementAt(xml: string, tag: string, from = 0): { start: number; end: nu
   return null
 }
 
-/** the `<Relationship … Id="id" …/>` element of a relationships part */
-const relationshipOf = (relsXml: string, id: string) =>
-  [...relsXml.matchAll(/<Relationship\b[^>]*\/>/g)].find(
-    (m) => /\bId="([^"]*)"/.exec(m[0])?.[1] === id,
-  )?.[0]
-/** how many times `xml` names relationship `id` (r:embed, r:link, r:id) */
-const namesOf = (xml: string, id: string) =>
-  [...xml.matchAll(/\br:(?:embed|link|id)="([^"]*)"/g)].filter((m) => m[1] === id).length
-/** an rIdN no relationship of the part uses */
-function freeRId(relsXml: string): string {
+/** the `<Relationship>` elements of a relationships part (self-closing or not), by id */
+function relationshipsById(relsXml: string): Map<string, string> {
+  const byId = new Map<string, string>()
+  for (const m of relsXml.matchAll(/<Relationship\b[^>]*?(?:\/>|>[\s\S]*?<\/Relationship>)/g)) {
+    const id = /\bId="([^"]*)"/.exec(m[0])?.[1]
+    if (id !== undefined && !byId.has(id)) byId.set(id, m[0])
+  }
+  return byId
+}
+/** how many times `xml` names each relationship id (r:embed, r:link, r:id) */
+function nameCounts(xml: string): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const m of xml.matchAll(/\br:(?:embed|link|id)="([^"]*)"/g))
+    counts.set(m[1]!, (counts.get(m[1]!) ?? 0) + 1)
+  return counts
+}
+/** the highest N of the part's rIdN ids */
+function lastRId(relsXml: string): number {
   let n = 0
   for (const m of relsXml.matchAll(/\bId="rId(\d+)"/g)) n = Math.max(n, +m[1]!)
-  return `rId${n + 1}`
+  return n
 }
 
 const isAm3d = (xml: string) => xml.includes(AM3D_NS) && /<(?:[\w.-]+:)?model3d\b/.test(xml)
@@ -118,6 +126,9 @@ export function openModel3dDocx(
   const targets = readRelationships(relsXml, DOC)
   const found = new Map<string, FoundModel3d>()
   const dropped = new Set<string>()
+  let names: Map<string, number> | undefined
+  let rels: Map<string, string> | undefined
+  let lastId: number | undefined
   let out = ''
   let at = 0
   for (const el of scanBody(xml).elements) {
@@ -142,10 +153,15 @@ export function openModel3dDocx(
     // another model or any other drawing of the document also names gets one of its own to
     // the same part, so only this picture carries the model
     let rId = shared
-    if (found.has(shared) || namesOf(xml, shared) > namesOf(altXml, shared)) {
-      const rel = relationshipOf(relsXml, shared)
+    // the document's names and the part's relationships are read once, at the first model
+    names ??= nameCounts(xml)
+    const inAlt = nameCounts(altXml).get(shared) ?? 0
+    if (found.has(shared) || (names.get(shared) ?? 0) > inAlt) {
+      rels ??= relationshipsById(relsXml)
+      const rel = rels.get(shared)
       if (!rel) continue
-      rId = freeRId(relsXml)
+      lastId ??= lastRId(relsXml)
+      rId = `rId${++lastId}`
       relsXml = relsXml.replace(
         /<\/Relationships>\s*$/,
         `${rel.replace(`Id="${shared}"`, `Id="${rId}"`)}</Relationships>`,
