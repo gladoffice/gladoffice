@@ -299,6 +299,22 @@ describe('a click on a drum staff', () => {
     }
   })
 
+  it('music notation keeps every note inside its bar when a bar of long syllables cannot fit the system', () => {
+    const doc = score([
+      bar(Array.from({ length: 16 }, () => n(72, 16, { lyric: [{ text: 'wonderful' }] }))),
+      bar([n(72, 1, { lyric: [{ text: 'yes' }] })]),
+    ])
+    for (const full of [false, true]) {
+      const r = render(doc, full, 520)
+      for (const drawn of r.bars) {
+        const barline = drawn.x + drawn.width
+        for (const staff of drawn.staves)
+          for (const e of staff.events)
+            expect(e.box.x + e.box.w, `bar ${drawn.bar} note ${e.note}`).toBeLessThan(barline)
+      }
+    }
+  })
+
   it('music notation draws right-to-left lyrics in time order, each right to left, joined without hyphens', () => {
     const doc = score([
       bar([

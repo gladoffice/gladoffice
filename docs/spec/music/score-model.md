@@ -493,7 +493,11 @@ interface Lyric {
   8 px, and a hyphen after it adds its own width and a little room: the bar's natural
   width counts this room, and the drawing gives each note that room on both sides of its
   notehead (VexFlow spaces notes by their modifiers' widths), so short notes under long
-  syllables spread out.
+  syllables spread out. Systems break on these widths. A single bar whose syllables need
+  more than a whole system gets the room scaled down to the bar: its notes stay inside
+  the barlines, and only then may its words touch. Tests: `music notation spaces short
+notes so no two syllables of a verse touch, in any script`, `music notation keeps every
+note inside its bar when a bar of long syllables cannot fit the system`.
 - **Right-to-left lyrics** (owner request, 2026-12-03, Alpha): Hebrew, Arabic, Persian and
   other right-to-left lyrics follow the engraving of right-to-left vocal scores in Western
   notation. Time still runs left to right, so syllables stay under their notes in score

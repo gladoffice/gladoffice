@@ -82,6 +82,9 @@ export function loadNotationFont(): Promise<void> {
   return fonts
 }
 
+/** What a note without words takes in a bar at the least: its notehead and some space. */
+const NOTE_ROOM = 24
+
 /**
  * Keeps room for a note's syllables beside its notehead (Lyrics on the score): VexFlow's
  * formatter never sets notes closer than their modifiers' widths, so the widths take the
@@ -276,8 +279,16 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         }))
         const main = placed.filter((p) => !p.event.grace)
         const room = lyricRoom(main.map((p) => (isRest(p.event) ? {} : p.event)))
+        // a bar too narrow for its syllables even alone on a system (Room for lyrics): the
+        // room shrinks to the bar, so the notes stay inside it and only the words may touch
+        const need = room.reduce((sum, r) => sum + (r.left ? r.left + r.right : NOTE_ROOM), 0)
+        const fit = Math.max(
+          0,
+          Math.min(1, (staves[0]!.getNoteEndX() - notesX - 10 - NOTE_ROOM) / need),
+        )
         main.forEach((p, i) => {
-          if (room[i]!.left) reserveLyricRoom(p.note, room[i]!)
+          const r = room[i]!
+          if (r.left) reserveLyricRoom(p.note, { left: r.left * fit, right: r.right * fit })
         })
         let grace: StaveNote[] = []
         for (const p of placed) {
