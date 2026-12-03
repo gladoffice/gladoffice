@@ -106,7 +106,9 @@ it('the shell tells each editor whether its tab is in front', async () => {
 
   // a framed editor hears it as the `front` message
   const sent: unknown[] = []
-  third.channel = { postMessage: (message: unknown) => sent.push(message) } as MessagePort
+  third.channel = {
+    postMessage: (message: unknown) => void sent.push(message),
+  } as unknown as MessagePort
   workspace.activate(third.id)
   expect(sent).toContainEqual({ type: 'front', front: true })
   workspace.activate(first.id)
