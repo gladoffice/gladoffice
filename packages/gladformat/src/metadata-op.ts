@@ -136,6 +136,6 @@ export function cleanInfo<T extends Metadata>(info: T, extra: readonly string[] 
 /** `info` with an Info op's fields over it, without its emptied fields. */
 export const patchInfo = <T extends Metadata>(
   info: T | undefined,
-  patch: InfoValues,
+  patch: Metadata,
   extra: readonly string[] = [],
 ): T => cleanInfo({ ...info, ...patch } as T, extra)
