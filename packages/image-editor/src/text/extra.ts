@@ -4,7 +4,7 @@
 
 export interface TextExtra {
   vertical: boolean
-  /** px, 0–50; 0 draws no stroke */
+  /** px, 0–250 (Photoshop's largest stroke, so a stroke scaled up keeps its width in a PSD); 0 draws no stroke */
   strokeWidth: number
   strokeColor: string
   shadow: boolean
@@ -45,7 +45,7 @@ export function textExtra(extra: Record<string, unknown>): TextExtra {
     ...e,
     vertical: e.vertical === true,
     shadow: e.shadow === true,
-    strokeWidth: num(e.strokeWidth, 0, 0, 50),
+    strokeWidth: num(e.strokeWidth, 0, 0, 250),
     shadowX: num(e.shadowX, 0, -1000, 1000),
     shadowY: num(e.shadowY, 0, -1000, 1000),
     shadowBlur: num(e.shadowBlur, 0, 0, 250),

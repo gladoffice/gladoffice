@@ -176,6 +176,8 @@ export default {
   'panels.properties': '属性',
   'panels.empty': '此处暂无内容',
   'panels.bookmarkDefault': '第{page}页',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': '为当前页添加书签',
   'panels.bookmarkRename': '重命名',
   'panels.bookmarkExpand': '展开“{name}”',

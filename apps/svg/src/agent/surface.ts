@@ -30,7 +30,14 @@ import type { Project } from '../model/types'
 import { AgentBatchCommand } from '../store/agent-commands'
 import type { Editor } from '../store/editor.svelte'
 import { describeSvg, UnknownIdError } from './describe'
-import { applySvgOps, canonicalSvgOps, svgChanges, svgGuide, svgOpCatalogBody } from './svg-ops'
+import {
+  applySvgOps,
+  canonicalSvgOps,
+  newChecks,
+  svgChanges,
+  svgGuide,
+  svgOpCatalogBody,
+} from './svg-ops'
 import {
   SVG_ASSET_TOOLS,
   SVG_TRACE_TOOL,
@@ -291,12 +298,14 @@ export function createSvgAgentSurface(
       }
     step(runId)(() => editor.document.execute(AgentBatchCommand(base, result.project)))
     keepViewState(result.project)
+    const checks = newChecks(base, result.project)
     return {
       mutated: true,
       output: JSON.stringify({
         applied: true,
         ...(created.length ? { created } : {}),
         ...(warnings.length ? { warnings } : {}),
+        ...(checks.length ? { checks } : {}),
         changes: svgChanges(base, result.project),
       }),
       summary: said('agent.edited', { count: ops.length }),

@@ -15,6 +15,7 @@
     "./newer-format": "./src/newer-format.ts",
     "./font-embed": "./src/font-embed.ts",
     "./desktop-fonts": "./src/desktop-fonts.ts",
+    "./desktop-media": "./src/desktop-media.ts",
     "./op-catalog": "./src/op-catalog.ts",
     "./agent-surface": "./src/agent-surface.ts",
     "./agent-attachment": "./src/agent-attachment.ts",
@@ -38,9 +39,13 @@
     "./text": "./src/text.ts",
     "./text-legacy": "./src/text-legacy.ts",
     "./magic": "./src/magic.ts",
+    "./zip-names": "./src/zip-names.ts",
     "./zip-head": "./src/zip-head.ts",
     "./package-folder": "./src/package-folder.ts",
+    "./audio-package": "./src/audio-package.ts",
+    "./write-guard": "./src/write-guard.ts",
     "./mobile": "./src/mobile.ts",
+    "./microphone": "./src/microphone.ts",
     "./local-pref": "./src/local-pref.ts",
     "./yield-to-main": "./src/yield-to-main.ts",
     "./worker-task": "./src/worker-task.ts",
@@ -71,6 +76,7 @@
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0",
   "dependencies": {
     "@gladoffice/agent-core": "*",
+    "@gladoffice/zip-gate": "*",
     "fflate": "^0.8.3"
   }
 }

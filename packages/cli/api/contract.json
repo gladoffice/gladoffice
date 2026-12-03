@@ -113,6 +113,7 @@
         "bits": "value",
         "dry-run": "switch",
         "fail-on": "value",
+        "folder": "switch",
         "force": "switch",
         "format": "value",
         "labels": "switch",
@@ -122,7 +123,7 @@
         "quiet": "switch",
         "target": "value"
       },
-      "usage": "audio read <file.wav|flac|mp3|m4a|ogg> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force]"
+      "usage": "audio read <file.wav|flac|mp3|m4a|ogg|gladaudio> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--folder] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force] | audio pack <folder> <file.gladaudio> [--force] | audio unpack <file.gladaudio> <folder>"
     },
     "bridge-host": {
       "options": {},
@@ -204,6 +205,7 @@
         "fail-on": "value",
         "force": "switch",
         "kind": "value",
+        "lang": "value",
         "limit": "value",
         "masters": "switch",
         "mode": "value",
@@ -219,7 +221,7 @@
         "template": "value",
         "type": "value"
       },
-      "usage": "design read <file.glad> [--page n] [--masters] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
+      "usage": "design read <file.glad> [--page n] [--masters] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--lang code] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
     },
     "docs": {
       "options": {
@@ -2366,6 +2368,20 @@
       },
       "setTrack": {
         "fields": {
+          "colour": {
+            "enum": [
+              "teal",
+              "blue",
+              "violet",
+              "pink",
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "grey"
+            ],
+            "type": "string"
+          },
           "ducking": {
             "properties": {
               "amount": {
@@ -2398,6 +2414,11 @@
           },
           "name": {
             "type": "string"
+          },
+          "pan": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number"
           },
           "solo": {
             "type": "boolean"
@@ -13466,6 +13487,25 @@
           }
         },
         "group": "filter"
+      },
+      "upscale": {
+        "fields": {
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "scale": {
+            "enum": [
+              1,
+              2,
+              4
+            ],
+            "required": true,
+            "type": "integer"
+          }
+        },
+        "group": "picture",
+        "needs": "app"
       }
     },
     "music": {
@@ -17393,6 +17433,66 @@
           }
         },
         "group": "sound"
+      },
+      "transcribeAudio": {
+        "aliases": [
+          "transcribe_audio"
+        ],
+        "fields": {
+          "asSung": {
+            "type": "boolean"
+          },
+          "bar": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "required": true,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "bpm": {
+            "maximum": 300,
+            "minimum": 20,
+            "type": "number"
+          },
+          "downbeat": {
+            "maximum": 3600,
+            "minimum": 0,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "file": {
+            "required": true,
+            "type": "string"
+          },
+          "grid": {
+            "anyOf": [
+              {
+                "const": 8,
+                "type": "number"
+              },
+              {
+                "const": 16,
+                "type": "number"
+              }
+            ]
+          },
+          "octave": {
+            "maximum": 2,
+            "minimum": -2,
+            "type": "integer"
+          },
+          "section": {
+            "required": true,
+            "type": "string"
+          },
+          "toKey": {
+            "type": "boolean"
+          },
+          "track": {
+            "type": "string"
+          }
+        },
+        "group": "clipboard"
       },
       "transpose": {
         "fields": {
@@ -26038,6 +26138,9 @@
           "required": true,
           "type": "string"
         },
+        "folder": {
+          "type": "boolean"
+        },
         "force": {
           "type": "boolean"
         },
@@ -26735,6 +26838,9 @@
             "app",
             "video"
           ],
+          "type": "string"
+        },
+        "lang": {
           "type": "string"
         },
         "limit": {

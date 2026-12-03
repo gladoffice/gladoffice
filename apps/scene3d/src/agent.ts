@@ -59,15 +59,18 @@ export function editorAgent(doc: SceneDocLike, hooks: SceneAgentHooks): EditorAg
 /**
  * The model library for the agent's search and its `add` of a library model: the catalogue
  * and the GLBs come from our own host (`modelUrl` of `@gladoffice/model-library`), each
- * loaded on use.
+ * loaded on use. The search reads the names and tags of the editor's language now (`lang`).
  */
-export const ownLibrary: ModelLibrary = {
+export const ownLibrary = (lang: () => string): ModelLibrary => ({
   async search(query, options = {}) {
     const { MODEL_CATEGORIES, searchForAgent } = await import('@gladoffice/model-library')
     const category = options.category as (typeof MODEL_CATEGORIES)[number] | undefined
     if (category !== undefined && !MODEL_CATEGORIES.includes(category))
       throw new Error(`no category "${category}"; the categories: ${MODEL_CATEGORIES.join(', ')}`)
-    return searchForAgent({ query, ...(category ? { category } : {}) }, options.limit ?? 20)
+    return searchForAgent(
+      { query, lang: lang(), ...(category ? { category } : {}) },
+      options.limit ?? 20,
+    )
   },
   async bytes(id) {
     const { loadCatalogue, modelUrl } = await import('@gladoffice/model-library')
@@ -77,7 +80,7 @@ export const ownLibrary: ModelLibrary = {
     if (!response.ok) throw new Error(`the library file of "${id}" could not be loaded`)
     return new Uint8Array(await response.arrayBuffer())
   },
-}
+})
 
 /**
  * The agent's render tool: a picture of the scene as the Render image dialog draws it

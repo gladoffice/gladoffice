@@ -568,8 +568,9 @@ export default {
   'Distribute H': 'Распр. по гориз.',
   'Distribute vertically': 'Распределить по вертикали',
   'Distribute V': 'Распр. по верт.',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows':
+    'Расположить в виде сот: шестиугольники в рядах со смещением',
+  Honeycomb: 'Соты',
   'Layer order': 'Порядок слоёв',
   Transform: 'Преобразовать',
   Rotate: 'Повернуть',
@@ -3376,9 +3377,31 @@ export default {
   'Continent|globe place type': 'Континент',
   'Ocean|globe place type': 'Океан',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: 'набросок',
+  Hachure: 'Штриховка',
+  'Cross-hatch': 'Перекрёстная штриховка',
+  Roughness: 'Неровность штрихов',
+  'Hand-drawn, two passes': 'От руки, двойная линия',
+  // ── missing codecs (English until translated)
+  'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
+    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
+  'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
+    'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.',
+  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
+    'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.',
+  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
+    'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.',
+  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
+  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
+    'To add H.264 video, run {command} in a terminal, then restart GladOffice.',
+  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
+  'Copy command': 'Copy command',
+  'Could not add {name}: this browser cannot play its video.':
+    'Could not add {name}: this browser cannot play its video.',
+  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
+    'Could not add {name}: GladOffice cannot play its video on this computer yet.',
+  'Could not add {name}: GladOffice cannot play its video on this computer.':
+    'Could not add {name}: GladOffice cannot play its video on this computer.',
 } satisfies Record<keyof typeof en, string>

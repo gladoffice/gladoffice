@@ -901,7 +901,7 @@
     {
       "kind": "audio",
       "category": "audio",
-      "opens": ["mp3", "wav", "m4a", "flac", "ogg", "aac", "opus"],
+      "opens": ["mp3", "wav", "m4a", "flac", "ogg", "aac", "opus", "gladaudio"],
       "targets": [
         {
           "id": "wav",
@@ -944,6 +944,11 @@
               "start": 160
             }
           }
+        },
+        {
+          "id": "gladaudio",
+          "ext": "gladaudio",
+          "via": "save"
         }
       ]
     },

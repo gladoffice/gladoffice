@@ -23,6 +23,9 @@ export type {
 } from './host/catalog-types'
 export type { SearchResources } from './search/templateSearch'
 export { parseGladOfficeFile, serializeDoc } from './export/gladoffice-file'
+export { PLATE_SHAPES } from './export/glad-names'
+// button and badge plates: stylepick's shape corners and design_check's style check share them
+export { plateKind, platesOf } from './agent/plates'
 export { normalizeText, resolveStyle, styleRange, textParagraphs } from './text/runs'
 export {
   createDocument,
@@ -112,5 +115,6 @@ export {
 } from './utils/scheme'
 export { SHADER_PAIR, shaderColours, shaderLoop } from './animation/shader-fill'
 export { wcagScale } from './utils/pages'
+export { cleanStates, DEFAULT_STATES, isEasing, STATE_RANGES } from './utils/states'
 export { createModel3d, MODEL3D_MIME, orbitEye, orbitOf, posterKey } from './model3d/camera'
 export { glbBounds, glbBytes } from '@gladoffice/scene3d-core/embed'

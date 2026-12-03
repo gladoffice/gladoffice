@@ -107,6 +107,14 @@
         />
         <span>{t('timeline.loop')}</span>
       </label>
+      {#if editor.view.onionSkin}
+        <!-- the onion skin's settings, with its lazy overlay (svg-bones.md, Onion skin) -->
+        {#await import('../../anim-overlay') then { OnionSettings }}
+          <OnionSettings />
+        {:catch}
+          <!-- offline without the overlay: no settings to show -->
+        {/await}
+      {/if}
       <span
         class="timeline-snap-status"
         role="img"

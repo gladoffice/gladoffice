@@ -638,6 +638,14 @@ export default {
   saveFormat_gladsheet: 'Hamparan GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Folder hamparan GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder reka bentuk GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
+  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   saveFormat_lottie: 'Animasi Lottie (.json)',
   saveFormat_dotlottie: 'Animasi dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG dioptimumkan (.svg)',
@@ -733,7 +741,7 @@ export default {
   settingsAskNote: 'Minta nota ketika menyimpan',
   gitFolderDisable: 'Berhenti menyimpan sejarah',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    'Pulihkan {name} pada cakera kepada versi {time}? Hasilnya menjadi versi seterusnya.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Benamkan fon',
   fontEmbedList: 'Fon untuk dibenamkan',
@@ -787,7 +795,8 @@ export default {
   openElsewhereSaveBlocked:
     'Fail “{name}” sudah dibuka dalam tetingkap lain, jadi fail itu tidak disimpan di sini. Pilih “Edit di sini” dahulu.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name} memerlukan GladOffice yang lebih baharu',
+  newerFile:
+    'Fail ini dibuat dengan versi GladOffice yang lebih baharu. Kemas kini GladOffice untuk membukanya.',
+  newerFileGet: 'Muat turun GladOffice terkini',
 } satisfies ShellStrings

@@ -512,6 +512,35 @@ function validateReferences(project: Project): void {
     if (track.boneId === undefined && !hasNode(track.nodeId))
       fail(`track “${track.id}” references missing node “${track.nodeId}”`)
   }
+  refuseGroupCycles(project)
+}
+
+/** A group may not contain itself, directly or through its descendants (no parent walk ends). */
+function refuseGroupCycles(project: Project): void {
+  const done = new Set<string>()
+  const open = new Set<string>()
+  for (const start of Object.keys(project.nodes)) {
+    if (done.has(start)) continue
+    // depth first, without recursion: each entry is a group and its next child index
+    const stack: [string, number][] = [[start, 0]]
+    open.add(start)
+    while (stack.length > 0) {
+      const top = stack.at(-1)!
+      const node = project.nodes[top[0]]!
+      const childId = node.type === 'group' ? node.children[top[1]] : undefined
+      if (childId === undefined) {
+        stack.pop()
+        open.delete(top[0])
+        done.add(top[0])
+        continue
+      }
+      top[1] += 1
+      if (open.has(childId)) fail(`group “${childId}” contains itself`)
+      if (done.has(childId)) continue
+      open.add(childId)
+      stack.push([childId, 0])
+    }
+  }
 }
 
 function isObject(value: unknown): value is JsonObject {

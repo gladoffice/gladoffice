@@ -7,7 +7,14 @@
  */
 import type { Cut } from './cut'
 import type { FormatId, Route } from './formats'
-import { planAudio, planVideo, saveNotices, type Container, type PlanEnv } from './plan'
+import {
+  planAudio,
+  planVideo,
+  recorderNotices,
+  saveNotices,
+  type Container,
+  type PlanEnv,
+} from './plan'
 
 type Progress = ((done: number, total: number) => void) | undefined
 
@@ -27,8 +34,10 @@ export async function encodeRange(
   onProgress?: Progress,
 ): Promise<Written> {
   if (route.kind === 'gif') return { bytes: await gifOf(url, range, onProgress), notices: [] }
-  if (route.kind === 'recorder')
-    return { bytes: await record(url, route.mime, range, onProgress), notices: [] }
+  if (route.kind === 'recorder') {
+    const { bytes, sound } = await record(url, route.mime, range, onProgress)
+    return { bytes, notices: recorderNotices(route.mime, sound) }
+  }
   return convert(blob, format === 'mp4' ? 'mp4' : 'webm', range, onProgress)
 }
 
@@ -60,6 +69,7 @@ async function convert(
       : new m.WebMOutputFormat()
   const output = new m.Output({ format, target })
   let scaled: { width: number; height: number } | null = null
+  let opus = false
   try {
     const conversion = await m.Conversion.init({
       input,
@@ -86,7 +96,9 @@ async function convert(
           sampleRate: await track.getSampleRate(),
           channels: await track.getNumberOfChannels(),
         }
-        return (await planAudio(container, source, env)) ?? { discard: true }
+        const plan = await planAudio(container, source, env)
+        if (plan?.codec === 'opus') opus = true
+        return plan ?? { discard: true }
       },
       showWarnings: false,
     })
@@ -98,7 +110,7 @@ async function convert(
     const soundDropped = lost.some((t) => t.isAudioTrack())
     return {
       bytes: new Uint8Array(target.buffer!),
-      notices: saveNotices(container, { scaled, soundDropped }),
+      notices: saveNotices(container, { scaled, soundDropped, opus }),
     }
   } finally {
     input.dispose()
@@ -134,6 +146,8 @@ async function record(url: string, mime: string, range: Cut, onProgress: Progres
   try {
     await seek(video, range.start)
     const stream = (video as HTMLVideoElement & { captureStream(): MediaStream }).captureStream()
+    // asked now: when the video ends, Chromium takes the captured tracks away
+    const sound = stream.getAudioTracks().length > 0
     const recorder = new MediaRecorder(stream, { mimeType: mime })
     const chunks: Blob[] = []
     recorder.ondataavailable = (e) => {
@@ -155,7 +169,7 @@ async function record(url: string, mime: string, range: Cut, onProgress: Progres
     recorder.stop()
     for (const track of stream.getTracks()) track.stop()
     await stopped
-    return new Uint8Array(await new Blob(chunks).arrayBuffer())
+    return { bytes: new Uint8Array(await new Blob(chunks).arrayBuffer()), sound }
   } finally {
     video.removeAttribute('src')
     video.load()

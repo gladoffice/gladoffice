@@ -5,7 +5,7 @@ https://gladoffice.com
 This product includes software developed for GladOffice.
 
 Dot created the native-alpha pictures in template library packs PX-C01 through PX-C04,
-PX-D01 through PX-D05 and PX-CR1 for GladOffice and dedicated them to CC0-1.0. Per-picture credits are in
+PX-D01 through PX-D13 and PX-CR1 for GladOffice and dedicated them to CC0-1.0. Per-picture credits are in
 packages/templates/assets/manifest.json.
 
 GenOffice
@@ -162,6 +162,18 @@ Both licences are in packages/cutout/assets. It runs with onnxruntime-web 1.31.1
 served unmodified from our own origin on first use. All three are listed with their full
 licences in licenses/THIRD-PARTY-NOTICES.txt.
 
+Smart Upscale & Enhance model
+
+The image editor's Smart Upscale & Enhance (packages/cutout) runs Real-ESRGAN's small general
+model (realesr-general-x4v3) in the browser, with the same onnxruntime-web files as
+Remove Background. The weights are from Real-ESRGAN by Xintao Wang
+(https://github.com/xinntao/Real-ESRGAN, BSD 3-Clause License, Copyright (c) 2021,
+Xintao Wang), converted by GladOffice to ONNX with fp16 weights (ASSET-MODIFICATIONS.md).
+The licence is in packages/cutout/assets/LICENSE-Real-ESRGAN and in
+licenses/THIRD-PARTY-NOTICES.txt. Training data: its authors trained the model on DF2K
+(DIV2K and Flickr2K) and OST. DIV2K's terms say it is "made available for academic
+research purpose only"; Flickr2K and OST state no licence.
+
 Lottie preview
 
 The SVG Vector editor's Preview original animation plays an imported Lottie file with
@@ -296,10 +308,10 @@ it adapts are in packages/stylepick/LICENSE and packages/stylepick/NOTICE.
 
 SVG library artwork
 
-Dot (GPT-6.2 Astra xhigh) drew the SVG-G01 through SVG-G08 and SVG-H01
-illustrations, icons, decorations, backgrounds and patterns for GladOffice and
-supplied the SVG-GR1 and SVG-GR2 redraws. The artwork is dedicated to the public
-domain under CC0 1.0 Universal.
+Dot (GPT-6.2 Astra xhigh) drew the SVG-G01 through SVG-G08, SVG-H01 and
+SVG-H02v2 through SVG-H07v2 illustrations, icons, decorations, backgrounds and
+patterns for GladOffice and supplied the SVG-GR1 and SVG-GR2 redraws. The
+artwork is dedicated to the public domain under CC0 1.0 Universal.
 
 Phosphor Icons
 

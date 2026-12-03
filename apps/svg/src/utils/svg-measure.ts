@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { neutralizeForMount } from '../io/svg-preserve'
+import { canvasMarkup, neutralizeForMount } from '../io/svg-preserve'
 import type { SvgRect } from '../model/types'
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
@@ -90,7 +90,7 @@ function measureStandalone(markup: string): SvgRect | null {
   try {
     const group = document.createElementNS(SVG_NAMESPACE, 'g')
     host.appendChild(group)
-    group.innerHTML = trustedHtml(markup)
+    group.innerHTML = trustedHtml(canvasMarkup(markup))
     return boxOf(group)
   } finally {
     host.remove()

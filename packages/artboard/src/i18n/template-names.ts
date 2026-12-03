@@ -48,8 +48,15 @@ export function trackCategories(library: TemplateCatalog, categories: string[]):
   fetchNames(library, current)
 }
 
+/**
+ * how many times the UI language has switched: the search forgets its failed names files
+ * at each switch, even one no search saw (catalogSearch.ts)
+ */
+export const languageSwitches = { count: 0 }
+
 /** After a language switch: the names of every category loaded so far. */
 export function fetchNamesFor(lang: string): void {
+  if (lang !== current) languageSwitches.count++
   current = lang
   for (const library of libraries.keys()) fetchNames(library, lang)
 }

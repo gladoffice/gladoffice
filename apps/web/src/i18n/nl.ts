@@ -648,6 +648,14 @@ export default {
   saveFormat_gladsheet: 'GladOffice-spreadsheet (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice-spreadsheetmap (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice-ontwerpmap (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
+  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   saveFormat_lottie: 'Lottie-animatie (.json)',
   saveFormat_dotlottie: 'dotLottie-animatie (.lottie)',
   saveFormat_svg_optimized: 'Geoptimaliseerde SVG (.svg)',
@@ -744,7 +752,7 @@ export default {
   settingsAskNote: 'Bij opslaan om een notitie vragen',
   gitFolderDisable: 'Geschiedenis niet meer bewaren',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    '{name} op schijf vervangen door de versie van {time}? Dit wordt de volgende versie.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Lettertypen insluiten',
   fontEmbedList: 'In te sluiten lettertypen',
@@ -797,7 +805,8 @@ export default {
   openElsewhereSaveBlocked:
     '‘{name}’ is geopend in een ander venster en is daarom hier niet opgeslagen. Kies eerst ‘Hier bewerken’.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name} vereist een nieuwere versie van GladOffice',
+  newerFile:
+    'Dit bestand is gemaakt met een nieuwere versie van GladOffice. Werk GladOffice bij om het te openen.',
+  newerFileGet: 'Download de nieuwste versie van GladOffice',
 } satisfies ShellStrings

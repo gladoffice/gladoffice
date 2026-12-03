@@ -21,7 +21,7 @@ export default {
   ocrFailed: 'Impossibile riconoscere il testo. Controlla la connessione e riprova.',
   ocrCopied: 'Copiato',
   ocrAddLayers: 'Aggiungi come livelli di testo',
-  smartFill: 'Smart',
+  smartFill: 'Intelligente',
   aiFillHint:
     'Rimuove oggetti o imperfezioni con un modello di IA. Il modello viene scaricato al primo utilizzo (circa 14 MB).',
   aiFillHintInApp: 'Rimuove oggetti o imperfezioni con un modello di IA.',
@@ -56,4 +56,10 @@ export default {
   alignVCenter: 'Allinea centri verticali',
   alignBottom: 'Allinea bordi inferiori',
   applyingFilter: 'Applicazione del filtro… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'Ingrandimento…',
 } satisfies Record<keyof typeof en, string>

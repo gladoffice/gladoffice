@@ -381,7 +381,10 @@ the show plays.
   formats, **Video** (MP4 or WebM, chosen in the dialog; MP4 first) and **Animated GIF**,
   whose Export as also writes **APNG** (an animated PNG: full colour and alpha, larger) and
   **WebP** (an animated WebP: full colour, smaller; offered only where the browser can
-  encode WebP, not in Safari), with the GIF's options (owner decision, 2026-11-12).
+  encode WebP frames: its page canvas and its `OffscreenCanvas` both write `image/webp`, not
+  Safari and not WebKitGTK 2.52, whose `convertToBlob` writes a PNG; `export/video/webp-probe.ts`,
+  2026-12-02; Batch convert's WebP there is refused before it starts as not offered,
+  `unsupported`), with the GIF's options (owner decision, 2026-11-12).
   Options: resolution (720p or 1080p: the short side of the frame, the long side follows
   the page's shape; designs also have **Page size**, the page's own pixels capped at
   3840 × 2160), frame rate (30 or 60 fps; a GIF 10 or 15 fps), seconds per page (3, 5, 8
@@ -618,9 +621,14 @@ stroke-draw.ts`; motion craft round 2, 2026-11-16). A Draw on or Route draw step
   MediaRecorder records the frames in real time (MP4 or WebM, whatever it records; the
   progress says it is real time). Without either the dialog says the browser cannot
   export video. Before its first probe the export asks a media element what it plays
-  (`canPlayType`): Linux WebKit browsers (WebKitGTK and WPE, such as Epiphany) start their
-  media stack only then, and until it has started `VideoEncoder.isConfigSupported`
-  answers no to every codec (2026-11-13). GIFs are palette-quantised per frame (gifenc, MIT), loop forever, and
+  (`canPlayType`): on 2026-11-13 Linux WebKit browsers (WebKitGTK and WPE, such as
+  Epiphany) answered no to every `VideoEncoder.isConfigSupported` until their media stack
+  had started; WebKitGTK 2.52.6 answers right on the first call (2026-12-02), and the
+  harmless wake-up stays for older versions. On Linux WebKit the codecs are the system's
+  GStreamer elements: a stock desktop has VP8/VP9 and Opus only, so MP4 needs the
+  distribution's GStreamer "bad" plugins (desktop.md, Linux media). AV1 is not a useful
+  fallback there: stock Ubuntu has no AV1 encoder, libaom's encodes at about 1/8 of H.264's
+  speed, and WebKitGTK plays neither WebCodecs AV1 nor its own AV1 MP4. GIFs are palette-quantised per frame (gifenc, MIT), loop forever, and
   merge identical frames into one longer frame. An APNG or animated WebP is written by our
   own writer (`export/video/animated-image.ts`, loaded only for those formats) from the
   browser's own PNG or WebP encoding of each frame (`convertToBlob`, `toBlob`): an APNG
@@ -646,7 +654,8 @@ transitions`, `the seconds per page apply only to pages without their own time`,
 the sampler's numbers`, `the encoder is MP4 H.264 when supported, else WebM, else
 MediaRecorder, else none`, `the encoder probe wakes the media stack first`, `a deck
 exports to video in Linux WebKit` (E2E), `a GIF merges identical frames and loops`, `an APNG has a frame
-per change with its delay, loops and keeps the size`, `an animated WebP has a frame per change
+per change with its delay, loops and keeps the size`, `WebP is offered only where the page
+canvas and the OffscreenCanvas both write WebP` (`webp-probe.test.ts`), `an animated WebP has a frame per change
 with its duration, loops and keeps the size`, `an animated deck exports to APNG and animated
 WebP of the planned length` (E2E), `a 3-slide animated
 deck exports to MP4 and WebM with the planned duration, frame count and the sampler's

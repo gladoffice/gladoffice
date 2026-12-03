@@ -29,4 +29,7 @@ export default {
     'यह ब्राउज़र {format} के लिए ऑडियो एन्कोड नहीं कर सकता: सहेजे गए वीडियो में ऑडियो नहीं है',
   scaledDown:
     'यह ब्राउज़र इस वीडियो आकार पर {format} एन्कोड नहीं कर सकता: इसे {width} × {height} पर सहेजा गया',
+  // English until translated
+  opusSound:
+    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it',
 } satisfies Record<keyof typeof en, string>

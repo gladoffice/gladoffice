@@ -383,7 +383,8 @@ async function bundle() {
   }
   writeFileSync(join(dist, 'design-catalog.json'), JSON.stringify(designCatalog()))
   rmSync(join(dist, 'stylepick'), { recursive: true, force: true })
-  for (const kind of ['prompt', 'brief'])
+  // with the never lists' sentences for the final check (stylepick.md 8.1, Final check)
+  for (const kind of ['prompt', 'brief', 'never'])
     cpSync(join(styles.dir, kind, 'en'), join(dist, 'stylepick', styles.hash, kind, 'en'), {
       recursive: true,
     })

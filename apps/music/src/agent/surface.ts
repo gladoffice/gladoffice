@@ -273,6 +273,14 @@ export function createMusicAgentSurface(
         isError: true,
         summary: rejected,
       }
+    // hum to score from a file is the command line's and MCP server's (music/hum.md)
+    if (ops.some((op) => (op as { op?: unknown } | null)?.op === 'transcribeAudio'))
+      return {
+        output:
+          'transcribeAudio runs in the gladoffice command line and MCP server; in the editor the user records with Record melody.',
+        isError: true,
+        summary: rejected,
+      }
     const before = controller.doc
     const file = scoreImportFile(ops)
     let imported: ImportResult | undefined

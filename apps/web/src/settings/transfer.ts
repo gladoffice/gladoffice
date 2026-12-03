@@ -4,8 +4,9 @@
  * JSON file of the keys `transfer-keys.ts` lists, by category, or a zip with it and the
  * documents stored in this browser. Loaded with the Settings dialog only.
  */
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { strFromU8, strToU8, zipSync } from 'fflate'
 import type { OfficeFile } from '@gladoffice/platform'
+import { unzipCapped } from '@gladoffice/platform/unzip-capped'
 import { renamedLocalKey } from './stored-keys'
 import {
   CATEGORIES,
@@ -177,13 +178,16 @@ export function backupZip(settings: SettingsFile, documents: Documents): Uint8Ar
   return zipSync(entries)
 }
 
+/** What a backup zip may declare before anything is expanded (as a package folder's zip). */
+const BACKUP_LIMITS = { entry: 1024 ** 3, total: 2 * 1024 ** 3, count: 20_000 }
+
 /** What an import file holds; undefined when it is not a GladOffice settings file. */
 export function readBackup(
   bytes: Uint8Array,
 ): { settings: SettingsFile; documents: Documents } | undefined {
   try {
     if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
-      const entries = unzipSync(bytes)
+      const entries = unzipCapped(bytes, BACKUP_LIMITS)
       const json = entries['settings.json']
       const settings = json && parseSettings(JSON.parse(strFromU8(json)))
       if (!settings) return undefined

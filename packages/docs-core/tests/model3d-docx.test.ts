@@ -1,7 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // 3D pictures in a .docx (docs/spec/docs-model3d.md, Storage in DOCX).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+
+/** how many times a relationships part is parsed (the open pass reads each one once) */
+const reads = vi.hoisted(() => ({ count: 0 }))
+vi.mock('@gladoffice/scene3d-core/am3d', async (actual) => {
+  const am3d = await actual<typeof import('@gladoffice/scene3d-core/am3d')>()
+  return {
+    ...am3d,
+    readRelationships: (...args: Parameters<typeof am3d.readRelationships>) => {
+      reads.count++
+      return am3d.readRelationships(...args)
+    },
+  }
+})
 import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx, type ParsedDocFull } from '@gladoffice/docx-engine'
 import { repairPackage } from '@gladoffice/ooxml-repair'
@@ -10,7 +23,7 @@ import { editorExtensions } from '../src/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
 import { attachModel3d, openModel3dDocx, saveModel3dDocx } from '../src/model3d/docx'
 import { mayHoldModel3d, type DocModel3d } from '../src/model3d/picture'
-import { editorWith, model3d, PNG_A, pictureNode, tinyGlb } from './model3d-helpers'
+import { editorWith, model3d, PNG_A, PNG_B, pictureNode, tinyGlb } from './model3d-helpers'
 
 async function save(editor: Editor, parsed: ParsedDocFull): Promise<Uint8Array> {
   const json = editor.getJSON() as PmNode
@@ -80,6 +93,129 @@ describe('3D pictures in docx', () => {
     again.destroy()
   })
 
+  it('two models whose pictures share one relationship each open with their own model', async () => {
+    const a = model3d()
+    const b = { ...model3d(), camera: { ...a.camera, azimuth: a.camera.azimuth + 1 } }
+    const { editor, parsed } = await editorWith([pictureNode(a), pictureNode(b, PNG_B)])
+    const files = unzipSync(await save(editor, parsed))
+    const doc = strFromU8(files['word/document.xml']!)
+    const embeds = [...doc.matchAll(/<mc:Fallback>[\s\S]*?r:embed="([^"]*)"/g)].map((m) => m[1]!)
+    expect(new Set(embeds).size).toBe(2)
+    // another producer points both fallbacks at one picture
+    const last = doc.lastIndexOf(`r:embed="${embeds[1]}"`)
+    files['word/document.xml'] = strToU8(
+      doc.slice(0, last) +
+        `r:embed="${embeds[0]}"` +
+        doc.slice(last + `r:embed="${embeds[1]}"`.length),
+    )
+    const { pictures } = await open(zipSync(files))
+    const cameras = pictures.map((p) => (p.attrs.model3d as DocModel3d).camera.azimuth)
+    expect(cameras).toHaveLength(2)
+    expect(cameras[0]).toBeCloseTo(a.camera.azimuth, 4)
+    expect(cameras[1]).toBeCloseTo(b.camera.azimuth, 4)
+    editor.destroy()
+  })
+
+  it('a plain picture naming the same picture relationship as a model stays a plain picture', async () => {
+    const { editor, parsed } = await editorWith([pictureNode(model3d())])
+    const files = unzipSync(await save(editor, parsed))
+    const doc = strFromU8(files['word/document.xml']!)
+    const fallback = /<mc:Fallback>([\s\S]*?)<\/mc:Fallback>/.exec(doc)![1]!
+    // another producer shows the poster again as an ordinary picture after the model
+    const sect = doc.lastIndexOf('<w:sectPr')
+    files['word/document.xml'] = strToU8(
+      `${doc.slice(0, sect)}<w:p><w:r>${fallback}</w:r></w:p>${doc.slice(sect)}`,
+    )
+    const { pictures } = await open(zipSync(files))
+    expect(pictures).toHaveLength(2)
+    expect(pictures.map((p) => Boolean(p.attrs.model3d))).toEqual([true, false])
+    editor.destroy()
+  })
+
+  it('a shared picture relationship written with a closing tag keeps the model', async () => {
+    const { editor, parsed } = await editorWith([pictureNode(model3d())])
+    const files = unzipSync(await save(editor, parsed))
+    const doc = strFromU8(files['word/document.xml']!)
+    const fallback = /<mc:Fallback>([\s\S]*?)<\/mc:Fallback>/.exec(doc)![1]!
+    const sect = doc.lastIndexOf('<w:sectPr')
+    files['word/document.xml'] = strToU8(
+      `${doc.slice(0, sect)}<w:p><w:r>${fallback}</w:r></w:p>${doc.slice(sect)}`,
+    )
+    // another producer writes every relationship as <Relationship …></Relationship>
+    const rels = strFromU8(files['word/_rels/document.xml.rels']!)
+    files['word/_rels/document.xml.rels'] = strToU8(
+      rels.replace(/<Relationship\b([^>]*?)\s*\/>/g, '<Relationship$1></Relationship>'),
+    )
+    const re = await open(zipSync(files))
+    expect(re.pictures.map((p) => Boolean(p.attrs.model3d))).toEqual([true, false])
+    // the opened package keeps no old GLB relationship or part: saved again, one model, one GLB
+    const pass = unzipSync(openModel3dDocx(zipSync(files))!.bytes)
+    expect(strFromU8(pass['word/_rels/document.xml.rels']!)).not.toContain('model3d')
+    expect(Object.keys(pass).filter((p) => p.endsWith('.glb'))).toEqual([])
+    const again = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+    })
+    again.commands.setContent(re.json as never)
+    const twice = unzipSync(await save(again, re.parsed))
+    expect(Object.keys(twice).filter((p) => p.endsWith('.glb'))).toHaveLength(1)
+    expect(
+      strFromU8(twice['word/_rels/document.xml.rels']!).match(/relationships\/model3d"/g),
+    ).toHaveLength(1)
+    editor.destroy()
+    again.destroy()
+  })
+
+  it('a GLB another part also names is kept when the body model opens', async () => {
+    const { editor, parsed } = await editorWith([pictureNode(model3d())])
+    const files = unzipSync(await save(editor, parsed))
+    // a header names the same model part through a relationship of its own
+    files['word/_rels/header1.xml.rels'] = strToU8(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.microsoft.com/office/2017/06/relationships/model3d" Target="media/model3d1.glb"></Relationship></Relationships>',
+    )
+    const pass = unzipSync(openModel3dDocx(zipSync(files))!.bytes)
+    expect(strFromU8(pass['word/_rels/document.xml.rels']!)).not.toContain('model3d')
+    expect(pass['word/media/model3d1.glb']).toEqual(tinyGlb())
+    editor.destroy()
+  })
+
+  it('a GLB named by a single-quoted or package-level relationship is kept when the body model opens', async () => {
+    const { editor, parsed } = await editorWith([pictureNode(model3d())])
+    const saved = unzipSync(await save(editor, parsed))
+    const TYPE = 'http://schemas.microsoft.com/office/2017/06/relationships/model3d'
+    const variants: Record<string, string> = {
+      // a header's relationship with single-quoted attributes
+      'word/_rels/header1.xml.rels': `<Relationship Id='rId1' Type='${TYPE}' Target='media/model3d1.glb'/>`,
+      // a package relationship: its target resolves from the package root
+      '_rels/.rels': `<Relationship Id="rId9" Type="${TYPE}" Target="word/media/model3d1.glb"/>`,
+    }
+    for (const [path, relationship] of Object.entries(variants)) {
+      const files = { ...saved }
+      const before = saved[path]
+        ? strFromU8(saved[path])
+        : '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>'
+      files[path] = strToU8(before.replace('</Relationships>', `${relationship}</Relationships>`))
+      const pass = unzipSync(openModel3dDocx(zipSync(files))!.bytes)
+      expect(pass['word/media/model3d1.glb'], path).toEqual(tinyGlb())
+    }
+    editor.destroy()
+  })
+
+  it('each relationships part is read once when many body models open', async () => {
+    const { editor, parsed } = await editorWith(
+      Array.from({ length: 6 }, (_, i) =>
+        pictureNode({ ...model3d(), camera: { ...model3d().camera, azimuth: i } }),
+      ),
+    )
+    const files = unzipSync(await save(editor, parsed))
+    const parts = Object.keys(files).filter((path) => path.endsWith('.rels')).length
+    reads.count = 0
+    openModel3dDocx(zipSync(files))
+    // the body's part once for its targets, then every part once for what it still names
+    expect(reads.count).toBeLessThanOrEqual(parts + 1)
+    editor.destroy()
+  })
+
   it('a 3D picture is a plain picture to a reader that ignores the extension', async () => {
     const { editor, parsed } = await editorWith([pictureNode()])
     const files = unzipSync(await save(editor, parsed))
@@ -135,4 +271,31 @@ describe('3D pictures in docx', () => {
       editor.destroy()
     },
   )
+})
+
+describe('3D open pass on a hostile package', () => {
+  /** a zip whose `word/media/big.glb` declares `declared` bytes in the central directory */
+  function lyingZip(declared: number): Uint8Array {
+    const doc = `<w:document xmlns:am3d="http://schemas.microsoft.com/office/drawing/2017/model3d"><w:body/></w:document>`
+    const zip = zipSync(
+      {
+        'word/document.xml': strToU8(doc),
+        'word/_rels/document.xml.rels': strToU8('<Relationships/>'),
+        'word/media/big.glb': [new Uint8Array(4096), { level: 6 }],
+      },
+      { level: 6 },
+    )
+    const view = new DataView(zip.buffer)
+    for (let i = zip.length - 22; i >= 0; i--) {
+      if (view.getUint32(i, true) !== 0x02014b50) continue
+      const nameLength = view.getUint16(i + 28, true)
+      const name = strFromU8(zip.subarray(i + 46, i + 46 + nameLength))
+      if (name === 'word/media/big.glb') view.setUint32(i + 24, declared, true)
+    }
+    return zip
+  }
+
+  it('a part declaring more than the engine allows is refused before it is unpacked', () => {
+    expect(() => openModel3dDocx(lyingZip(300 * 1024 * 1024))).toThrow(/zip rejected/)
+  })
 })

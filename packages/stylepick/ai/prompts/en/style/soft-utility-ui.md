@@ -23,4 +23,4 @@ Shapes extruded from the ground with paired light and dark shadows (that is neum
 `Clean flat render of a friendly mobile app interface about {subject}: light grey canvas, white cards with large rounded corners and very soft shadows, big bold numbers as blurred shapes, progress rings and simple bars, pill-shaped buttons, small filled icons in tinted circles, one clear blue accent and one soft coral or mint accent, generous spacing. Text as blurred unreadable shapes. No readable words, no logos, no people, no faces.`
 
 ## Code notes
-Use a grey ground with white cards (`border-radius` 20 to 28 px), `box-shadow` no stronger than a 2% to 6% blur, and a rounded geometric sans with tabular figures for numbers. Make buttons full pills with at least 44 px height. Motion is a quick, gentle spring on taps and a short rise for cards entering.
+Use a grey ground with white cards (`border-radius` 20 to 28 px), a soft `box-shadow` at 2% to 6% opacity or none, and a rounded geometric sans with tabular figures for numbers. Make buttons full pills with at least 44 px height. Motion is a quick, gentle spring on taps and a short rise for cards entering.

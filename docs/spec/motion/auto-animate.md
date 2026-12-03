@@ -501,7 +501,10 @@ does.
 
 **Voices (data).** Each family has a `voice` in `data/families.json`: pools of effects per
 element class, merged over its group's voice and the default voice (`voices.<group>`,
-`voices.default`; a family's own pool replaces the group's for that class):
+`voices.default`; a family's own pool replaces the group's for that class, and a member style's
+own `voice` pool replaces the family's, as `soft-utility-ui`'s cards take the gentle
+`squash-pop` (`k` 0.04); test: `a soft-utility-ui deck's cards enter with the gentle squash-pop`,
+`packages/artboard/src/animation/choreograph.test.ts`):
 
 | Pool          | For                                                                                          |
 | ------------- | -------------------------------------------------------------------------------------------- |

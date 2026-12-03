@@ -153,7 +153,12 @@ describe('AI fill: crop, scale, composite', () => {
       }
       postMessage(request: Parameters<RunModel>[0]) {
         this.requests.push(request)
-        if (!this.hold) void greenModel(request).then((data) => this.onmessage?.({ data: { data } }))
+        if (!this.hold && !FakeWorker.holding) void this.answer(this.requests.length - 1)
+      }
+      /** the model's answer to request `i`, sent to whoever listens now */
+      async answer(i: number, model: RunModel = greenModel) {
+        const data = await model(this.requests[i] as Parameters<RunModel>[0])
+        this.onmessage?.({ data: { data } })
       }
       terminate() {
         this.terminated = true
@@ -193,7 +198,13 @@ describe('AI fill: crop, scale, composite', () => {
       const p = solid(64, 64, [200, 0, 0, 255])
       const before = p.data.slice()
       const job = new AbortController()
-      const filling = fillByAi(p, holeOf(64, 64, [10, 10, 20, 20]), undefined, undefined, job.signal)
+      const filling = fillByAi(
+        p,
+        holeOf(64, 64, [10, 10, 20, 20]),
+        undefined,
+        undefined,
+        job.signal,
+      )
       await vi.waitFor(() => expect(FakeWorker.made).toHaveLength(1))
       FakeWorker.holding = false
       job.abort(new DOMException('The action was cancelled.', 'AbortError'))
@@ -203,6 +214,61 @@ describe('AI fill: crop, scale, composite', () => {
       // the next fill starts a new worker
       expect(await fillByAi(p, holeOf(64, 64, [10, 10, 20, 20]))).toBe(true)
       expect(FakeWorker.made).toHaveLength(2)
+    })
+
+    it('two fills at once (two tabs) each get their own answer from the shared worker', async () => {
+      vi.stubGlobal('Worker', FakeWorker)
+      FakeWorker.holding = true
+      // the worker an earlier test kept goes first: a cancelled fill lets it go
+      const job = new AbortController()
+      const asked = () => FakeWorker.made.reduce((n, w) => n + w.requests.length, 0)
+      const before = asked()
+      const gone = fillByAi(
+        solid(8, 8, [0, 0, 0, 255]),
+        holeOf(8, 8, [2, 2, 4, 4]),
+        undefined,
+        undefined,
+        job.signal,
+      )
+      await vi.waitFor(() => expect(asked()).toBe(before + 1))
+      job.abort(new DOMException('The action was cancelled.', 'AbortError'))
+      await expect(gone).rejects.toThrow('cancelled')
+      FakeWorker.made = []
+      const red = solid(64, 64, [200, 0, 0, 255])
+      const blue = solid(64, 64, [0, 0, 200, 255])
+      const a = fillByAi(red, holeOf(64, 64, [10, 10, 20, 20]))
+      await vi.waitFor(() => expect(FakeWorker.made[0]?.requests).toHaveLength(1))
+      const b = fillByAi(blue, holeOf(64, 64, [10, 10, 20, 20]))
+      const worker = FakeWorker.made[0]!
+      FakeWorker.holding = false
+      // a model that fills with the mean colour of the kept pixels (mask 0 = hole): each
+      // picture's own colour, so an answer given to the wrong fill shows
+      const own: RunModel = async ({ size, image, mask }) => {
+        const n = size * size
+        const sum = [0, 0, 0]
+        let kept = 0
+        for (let q = 0; q < n; q++)
+          if (mask[q]) {
+            kept++
+            for (let c = 0; c < 3; c++) sum[c]! += image[c * n + q]!
+          }
+        const out = new Uint8Array(3 * n)
+        for (let c = 0; c < 3; c++)
+          out.fill(Math.round(sum[c]! / Math.max(1, kept)), c * n, (c + 1) * n)
+        return out
+      }
+      // the worker answers in the order it was asked
+      await worker.answer(0, own)
+      expect(await a).toBe(true)
+      await vi.waitFor(() => expect(worker.requests).toHaveLength(2))
+      await worker.answer(1, own)
+      expect(await b).toBe(true)
+      const at = (p: typeof red, x: number, y: number) => [
+        ...p.data.slice((y * 64 + x) * 4, (y * 64 + x) * 4 + 3),
+      ]
+      expect(at(red, 15, 15)[0]).toBeGreaterThan(at(red, 15, 15)[2]!)
+      expect(at(blue, 15, 15)[2]).toBeGreaterThan(at(blue, 15, 15)[0]!)
+      expect(FakeWorker.made).toHaveLength(1)
     })
   })
 

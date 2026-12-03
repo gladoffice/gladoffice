@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "Zoekt in alle domeinen naar bewerkingen en onderwerpen in guide",
   "4bedfbc1df7aecb5": "een groep of naam van een bewerking; voor slides: design | spec; voor design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "Bewerkt een .gladmusic-partituur met een reeks bewerkingen uit guide(\"music\"). Lees eerst guide(\"music\", <group>) voor de velden. De bewerkingen gebruiken de ID’s en indices die het bijbehorende *_read-hulpmiddel toont. detail.check telt de bevindingen van de controle. importScore vereist een nieuw uitvoerpad.",
-  "49ccca92e13eb6f0": "apply, conform apply: schrijf hierheen in plaats van naar het oorspronkelijke bestand (importScore vereist out of force)"
+  "49ccca92e13eb6f0": "apply, conform apply: schrijf hierheen in plaats van naar het oorspronkelijke bestand (importScore vereist out of force)",
+  "89c0df2fc5a07ae1": "alleen afbeeldingen van dit type (photo, illustration, painted, texture, …)",
+  "cc9dea3fa6e06c46": "lees het diamodel en de dia-indelingen van een presentatie (pagina 0 is het model, daarna volgen de indelingen met hun tijdelijke aanduidingen en dia’s) in plaats van de pagina’s; bewerk ze met de masters-bewerkingen"
 }

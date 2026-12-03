@@ -16,7 +16,9 @@ import {
   Presentation,
 } from 'lucide'
 import { playsAsVideo } from '../../export/formats'
+import type { MediaHelp } from '@gladoffice/platform/desktop-media'
 import { t } from '../../i18n'
+import { codecHelpText } from '../../media/codec-help'
 import type { DocKind } from '../../types'
 
 export type Format =
@@ -126,22 +128,55 @@ export function exportTiles(kind: DocKind, video: boolean, toPptx: boolean): For
   return shown
 }
 
-/** the notice after a video export: what it could not do as the show does */
+/**
+ * whether a video export's notes come from an encoder that the Linux desktop app's install
+ * advice brings (docs/spec/desktop.md, Linux media): no H.264 encoder (an MP4 written as
+ * WebM, `no-h264`) or no AAC encoder (Opus sound in an MP4), the latter only where the
+ * advice brings AAC (`help.aac`: not Fedora). Sounds and clips that could not be decoded,
+ * and a video without sound, can have other causes: no advice. Without `help`, whether
+ * asking for it could matter.
+ */
+export const needsCodecHelp = (notes: string[], help?: MediaHelp | null) =>
+  notes.includes('no-h264') || (notes.includes('opus-sound') && (help?.aac ?? true))
+
+/**
+ * the notice after a video export: what it could not do as the show does; `help`, in the
+ * Linux desktop app, names what to install where the system's codecs fell short
+ */
 export const videoNotice = (
   notes: string[],
   simplified: string[],
   skipped: string[],
   ext: string,
   container: 'mp4' | 'webm',
+  help: MediaHelp | null = null,
 ): string => {
   const lines: string[] = []
+  const advise = !!help && needsCodecHelp(notes, help)
   for (const n of notes) {
-    if (n === 'fallback')
+    if (n === 'fallback') {
+      const formats = {
+        format: container === 'mp4' ? 'MP4' : 'WebM',
+        other: ext === 'mp4' ? 'MP4' : 'WebM',
+      }
       lines.push(
-        t('This browser cannot write {format}, so the video was saved as {other}.', {
-          format: container === 'mp4' ? 'MP4' : 'WebM',
-          other: ext === 'mp4' ? 'MP4' : 'WebM',
-        }),
+        advise && notes.includes('no-h264')
+          ? t(
+              'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.',
+              formats,
+            )
+          : notes.includes('mp4-size')
+            ? t(
+                'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.',
+                formats,
+              )
+            : t('This browser cannot write {format}, so the video was saved as {other}.', formats),
+      )
+    } else if (n === 'opus-sound')
+      lines.push(
+        t(
+          'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
+        ),
       )
     else if (n === 'morph') lines.push(t('Morph plays as a fade.'))
     else if (n === 'poster') lines.push(t('Videos in the pages show their poster frame.'))
@@ -167,5 +202,6 @@ export const videoNotice = (
         t('Some motion is simplified in video: {effects}', { effects: simplified.join(', ') }),
       )
   }
+  if (advise) lines.push(codecHelpText(help!))
   return lines.length ? t('Exported. {notes}', { notes: lines.join(' ') }) : t('Exported')
 }

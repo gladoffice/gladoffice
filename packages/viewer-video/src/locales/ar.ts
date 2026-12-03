@@ -28,4 +28,7 @@ export default {
   noSound: 'لا يستطيع هذا المتصفح ترميز الصوت لتنسيق {format}: الفيديو المحفوظ بلا صوت',
   scaledDown:
     'لا يستطيع هذا المتصفح ترميز {format} بحجم الفيديو هذا: تم الحفظ بحجم {width} × {height}',
+  // English until translated
+  opusSound:
+    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it',
 } satisfies Record<keyof typeof en, string>

@@ -3,8 +3,8 @@ import type { AiPanelStrings } from './en'
 
 export default {
   settingsSummary: 'AI服务商与本地密钥设置',
-  statusKeyRemembered: 'key remembered',
-  statusKeySession: 'key for this session only',
+  statusKeyRemembered: '已记住密钥',
+  statusKeySession: '密钥仅限本次会话',
   byokTitle: '使用你自己的密钥',
   byokNote:
     'GladOffice没有AI服务器、账号或额度。只有点击“发送”和“测试连接”时才会联系你选择的服务商，服务商可能会收取使用费用。',

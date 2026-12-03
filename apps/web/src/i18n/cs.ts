@@ -637,6 +637,14 @@ export default {
   saveFormat_gladsheet: 'Sešit GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Složka sešitu GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Složka designu GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
+  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   saveFormat_lottie: 'Animace Lottie (.json)',
   saveFormat_dotlottie: 'Animace dotLottie (.lottie)',
   saveFormat_svg_optimized: 'Optimalizované SVG (.svg)',
@@ -734,7 +742,7 @@ export default {
   settingsAskNote: 'Při ukládání žádat o poznámku',
   gitFolderDisable: 'Neuchovávat historii',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    'Nahradit soubor {name} na disku verzí z {time}? Stane se další verzí v historii.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Vložit písma',
   fontEmbedList: 'Písma k vložení',
@@ -787,7 +795,8 @@ export default {
   openElsewhereSaveBlocked:
     'Soubor „{name}“ je otevřený v jiném okně, proto zde nebyl uložen. Nejprve zvolte „Upravit zde“.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: 'Soubor {name} vyžaduje novější verzi GladOffice',
+  newerFile:
+    'Tento soubor byl vytvořen v novější verzi GladOffice. Chcete-li jej otevřít, aktualizujte GladOffice.',
+  newerFileGet: 'Stáhnout nejnovější verzi GladOffice',
 } satisfies ShellStrings

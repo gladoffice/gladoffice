@@ -58,7 +58,12 @@ import {
 } from '@gladoffice/platform'
 import { version } from './brand'
 import { registerServiceWorker, takeNewestWorker } from './service-worker'
-import { isStalePreload, sessionStore, STALE_BUILD_EVENT, staleChunkHandler } from './stale-build'
+import {
+  sessionStore,
+  STALE_BUILD_EVENT,
+  staleChunkHandler,
+  watchFailedChunks,
+} from './stale-build'
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 import { startTitleBar } from './lib/title-bar.svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
@@ -223,9 +228,7 @@ const onStaleChunk = staleChunkHandler({
       { key: 'new-release' },
     ),
 })
-window.addEventListener('vite:preloadError', (event) => {
-  if (isStalePreload(event)) void onStaleChunk()
-})
+watchFailedChunks(window, () => void onStaleChunk())
 window.addEventListener(STALE_BUILD_EVENT, onStaleChunk)
 
 // Loaded after first paint: the shell bundle never carries the AI client.

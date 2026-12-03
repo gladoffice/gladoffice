@@ -1,5 +1,5 @@
 {
-  "about": "The 64 motion families (docs/spec/motion.md, 3): each style's family is its entry under a family's members, else its stylepick taxonomy category's default. Slots: S signature entrance (the page's hero), title (a title signature: the title takes it and the hero picture takes P), T text, P pictures, card (cards and shapes), X and X2 transitions, L loop, camera. A member's object overrides the family's slots. voice (auto-animate v3, docs/spec/motion.md 7.11): pools per element class over its group's and the default voice (voices).",
+  "about": "The 64 motion families (docs/spec/motion.md, 3): each style's family is its entry under a family's members, else its stylepick taxonomy category's default. Slots: S signature entrance (the page's hero), title (a title signature: the title takes it and the hero picture takes P), T text, P pictures, card (cards and shapes), X and X2 transitions, L loop, camera. A member's object overrides the family's slots, and its voice the family's pools. voice (auto-animate v3, docs/spec/motion.md 7.11): pools per element class over its group's and the default voice (voices).",
   "taxonomy": {
     "photography/light-and-genre": "photo-editorial",
     "photography/camera-technique": "photo-editorial",
@@ -1723,7 +1723,7 @@
       "never": ["spotlight", "text-blur", "blur-in"],
       "members": {
         "memphis": {},
-        "kinetic-type": {},
+        "kinetic-type": { "title": { "effect": "text-pop", "split": "grapheme" } },
         "acrylic-pop": {},
         "dopamine": {},
         "kidcore": {},
@@ -1834,7 +1834,12 @@
         "skeuomorphic": {},
         "bento-grid": {},
         "flat-tile-ui": {},
-        "soft-utility-ui": {},
+        "soft-utility-ui": {
+          "S": { "effect": "squash-pop", "params": { "k": 0.04 } },
+          "appS": { "effect": "squash-pop", "params": { "k": 0.04 } },
+          "card": { "effect": "squash-pop", "params": { "k": 0.04 } },
+          "voice": { "card": [{ "effect": "squash-pop", "params": { "k": 0.04 } }] }
+        },
         "monochrome-ui": {},
         "long-shadow-flat": {},
         "frutiger-aero": { "S": "glass-focus", "card": "glass-focus", "L": "mesh-drift" }

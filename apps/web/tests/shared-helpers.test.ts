@@ -61,6 +61,9 @@ describe("the editors' shared helpers", () => {
       'packages/ui/src/user-name.ts',
       // the lazy dictionary whose labels follow their language (Settings, late strings, lists)
       'packages/ui/src/svelte/reactive-strings.svelte.ts',
+      // the AI mark's loader, which must survive a failed load of the mark's own chunk
+      'packages/ui/src/ai-mark-load.ts',
+      'packages/ui/src/optional-load.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
@@ -76,6 +79,7 @@ describe("the editors' shared helpers", () => {
         imports.every((name) =>
           [
             './index',
+            './optional-load',
             '@gladoffice/ui/toast-bus',
             '@gladoffice/i18n/lazy-strings',
             // in the svelte chunk, which every opening loads
@@ -87,7 +91,7 @@ describe("the editors' shared helpers", () => {
     // the one AI mark (ai.md, AI mark) stays out of this chunk: the image editor, which shows no
     // AI control, loads it at first open
     for (const file of ['packages/ui/src/ai-mark.ts', 'packages/ui/src/svelte/AiMark.svelte'])
-      expect(sharedLibraryChunk(`/repo/${file}`), file).not.toBe('FileMenu')
+      expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('AiMark')
     // the app's rule for middle, Ctrl and ⌘ clicks: one lazy chunk the shell and every editor
     // frame load after their first paint (docs/spec/shell.md, Links to routes; coordinator,
     // owner-delegated, 2026-11-20); it imports only the platform and its own rule
@@ -235,6 +239,27 @@ describe('the version history chunk', () => {
     expect(sharedLibraryChunk('/repo/packages/platform/src/content-digest.ts')).toBeUndefined()
     for (const file of ['content-digest-off-page.ts', 'content-digest-job.ts'])
       expect(sharedLibraryChunk(`/repo/packages/platform/src/${file}`), file).toBe('off-thread')
+  })
+})
+
+describe('Smart Upscale & Enhance', () => {
+  it('its command, dialog, client and tile maths are one chunk on use; the worker side stays out', () => {
+    for (const file of [
+      'image-editor/src/size/upscale-command.ts',
+      'image-editor/src/size/upscale.ts',
+      'cutout/src/upscale-dialog.ts',
+      'cutout/src/upscale-client.ts',
+      'cutout/src/upscale-tiles.ts',
+      'cutout/src/UpscaleDialog.svelte',
+      'cutout/src/UpscaleDialog.svelte?svelte&type=style&lang.css',
+    ])
+      expect(sharedLibraryChunk(`/repo/packages/${file}`), file).toBe('upscale')
+    // the page side Remove Background shares with it is one small chunk of its own
+    for (const file of ['client.ts', 'channel.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/cutout/src/${file}`), file).toBe('cutout-client')
+    for (const file of ['worker.ts', 'protocol.ts', 'RemoveBackgroundDialog.svelte', 'folder.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/cutout/src/${file}`), file).toBeUndefined()
+    expect(sharedLibraryChunk('/repo/packages/image-editor/src/size/resize.ts')).toBeUndefined()
   })
 })
 

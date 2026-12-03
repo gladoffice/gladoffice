@@ -281,6 +281,120 @@ describe('AI settings dialog', () => {
     expect(get<HTMLInputElement>('model').value).toBe('')
   })
 
+  it('a saved key is cleared once the address points to another origin', async () => {
+    await setConfiguration({
+      provider: 'custom',
+      apiKey: 'saved-key',
+      model: 'm',
+      baseUrl: 'https://llm.example/v1',
+      remember: false,
+    })
+    const { get } = await mount()
+    const key = get<HTMLInputElement>('key')
+    const endpoint = get<HTMLInputElement>('endpoint')
+    expect(key.value).toBe('saved-key')
+    // another path on the same origin keeps it
+    endpoint.value = 'https://llm.example/api/v2'
+    endpoint.dispatchEvent(new Event('input'))
+    expect(key.value).toBe('saved-key')
+    // another host clears it, and coming back does not restore it
+    endpoint.value = 'https://other.example/v1'
+    endpoint.dispatchEvent(new Event('input'))
+    expect(key.value).toBe('')
+    endpoint.value = 'https://llm.example/v1'
+    endpoint.dispatchEvent(new Event('input'))
+    expect(key.value).toBe('')
+    // another provider clears a saved key too
+    await setConfiguration({ provider: 'openai', apiKey: 'saved-key', model: 'm', remember: false })
+    dispose?.()
+    const again = await mount()
+    choose(again.get<HTMLSelectElement>('provider'), 'anthropic')
+    expect(again.get<HTMLInputElement>('key').value).toBe('')
+    await forgetConfiguration()
+  })
+
+  it('a saved key is bound to its origin whatever path the dialog took', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response('{}', { status: 401 }))
+    vi.stubGlobal('fetch', fetch)
+    const sentKeys = () =>
+      fetch.mock.calls.map(([url, init]) => {
+        const headers = new Headers((init as RequestInit | undefined)?.headers)
+        return `${String(url)} ${headers.get('authorization') ?? ''}${headers.get('x-goog-api-key') ?? ''}${headers.get('x-api-key') ?? ''}`
+      })
+    // a pasted key with a trailing space: Save trims what it stores
+    await setConfiguration({ provider: 'openai', apiKey: 'saved-key', model: 'm', remember: false })
+    const { get } = await mount()
+    const key = get<HTMLInputElement>('key')
+    key.value = 'saved-key '
+    key.dispatchEvent(new Event('input'))
+    get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.savedSession))
+    // Copy prompt saved in between, then another provider tested
+    choose(get<HTMLSelectElement>('provider'), 'prompt')
+    get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(() =>
+      expect(getConfiguration()).resolves.toMatchObject({ provider: 'prompt' }),
+    )
+    choose(get<HTMLSelectElement>('provider'), 'gemini')
+    get<HTMLInputElement>('model').value = 'gemini-x'
+    get('test').click()
+    await vi.waitFor(() => expect(get('settings-status').textContent).not.toBe(en.testing))
+    expect(key.value).toBe('')
+    expect(sentKeys().join('\n')).not.toContain('saved-key')
+  })
+
+  it('a typed key is bound to its origin the moment Save is pressed, before storage answers', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response('{}', { status: 401 }))
+    vi.stubGlobal('fetch', fetch)
+    const { get } = await mount()
+    choose(get<HTMLSelectElement>('provider'), 'openai')
+    get<HTMLInputElement>('model').value = 'gpt-x'
+    const key = get<HTMLInputElement>('key')
+    key.value = 'typed-key'
+    key.dispatchEvent(new Event('input'))
+    // storage never answers: the session configuration is installed, the save still pending
+    store.set.mockReturnValueOnce(new Promise(() => {}))
+    get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    choose(get<HTMLSelectElement>('provider'), 'gemini')
+    get<HTMLInputElement>('model').value = 'gemini-x'
+    get('test').click()
+    await vi.waitFor(() => expect(get('settings-status').textContent).not.toBe(en.testing))
+    expect(key.value).toBe('')
+    const sent = fetch.mock.calls.map(([, init]) =>
+      JSON.stringify([...new Headers((init as RequestInit | undefined)?.headers)]),
+    )
+    expect(sent.join('\n')).not.toContain('typed-key')
+  })
+
+  it('an older save that fails never unbinds the key a later save bound', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response('{}', { status: 401 }))
+    vi.stubGlobal('fetch', fetch)
+    const { get } = await mount()
+    choose(get<HTMLSelectElement>('provider'), 'openai')
+    get<HTMLInputElement>('model').value = 'gpt-x'
+    get<HTMLInputElement>('remember').checked = true
+    const key = get<HTMLInputElement>('key')
+    key.value = 'typed-key'
+    key.dispatchEvent(new Event('input'))
+    let failFirst!: (error: Error) => void
+    store.set.mockReturnValueOnce(new Promise((_, reject) => (failFirst = reject)))
+    store.set.mockResolvedValueOnce(undefined)
+    get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.savedRemembered))
+    failFirst(new Error('disk full'))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    choose(get<HTMLSelectElement>('provider'), 'gemini')
+    get<HTMLInputElement>('model').value = 'gemini-x'
+    get('test').click()
+    await vi.waitFor(() => expect(get('settings-status').textContent).not.toBe(en.testing))
+    expect(key.value).toBe('')
+    const sent = fetch.mock.calls.map(([, init]) =>
+      JSON.stringify([...new Headers((init as RequestInit | undefined)?.headers)]),
+    )
+    expect(sent.join('\n')).not.toContain('typed-key')
+  })
+
   it('says nothing is sent until Send when saved for the session', async () => {
     const { get } = await mount()
     choose(get<HTMLSelectElement>('provider'), 'openai')

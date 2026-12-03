@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
-import { AudioDoc } from '../src/model'
+import { describe, expect, it, vi } from 'vitest'
+import { AudioDoc, renderClips } from '../src/model'
 import { mix } from '../src/mix'
+
+// a track rendered whole is a buffer the length of the mix: only ducking voices may be
+vi.mock('../src/model', async (original) => {
+  const model = await original<typeof import('../src/model')>()
+  return { ...model, renderClips: vi.fn(model.renderClips) }
+})
 import { sine, tone } from './helpers'
 
 const RATE = 8000
@@ -21,6 +27,25 @@ describe('mix', () => {
     doc.setTrack(b.id, { mute: false, solo: true })
     expect(mix(doc)[0]![50]).toBeCloseTo(0.2, 6)
     expect(mix(doc, 10, 20)[0]).toHaveLength(10)
+  })
+
+  it('renders no whole-length buffer for a track without ducking, empty or not', () => {
+    const doc = AudioDoc.fromChannels([constant(0.1, 100), constant(0.1, 100)], RATE, 'A')
+    for (let i = 0; i < 7; i++) doc.addTrack(`Empty ${i}`)
+    const b = doc.addTrack('B')
+    doc.insert(b.id, 50, [constant(0.2, 100), constant(0.2, 100)])
+    vi.mocked(renderClips).mockClear()
+    const [left] = mix(doc)
+    expect(renderClips).not.toHaveBeenCalled()
+    expect(left).toHaveLength(150)
+    expect(left![10]).toBeCloseTo(0.1, 6)
+    expect(left![75]).toBeCloseTo(0.3, 6)
+    expect(left![120]).toBeCloseTo(0.2, 6)
+    // a voice is rendered (its level drives the others), and only it
+    doc.setTrack(b.id, { ducking: { amount: 12, attack: 0.01, release: 0.1 } })
+    vi.mocked(renderClips).mockClear()
+    mix(doc)
+    expect(renderClips).toHaveBeenCalledTimes(1)
   })
 
   it('ducking lowers the other tracks while the voice sounds', () => {

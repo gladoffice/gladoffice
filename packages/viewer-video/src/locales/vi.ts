@@ -28,4 +28,7 @@ export default {
   noSound: 'Trình duyệt này không thể mã hóa âm thanh cho {format}: video đã lưu không có âm thanh',
   scaledDown:
     'Trình duyệt này không thể mã hóa {format} ở kích thước video này: đã lưu ở {width} × {height}',
+  // English until translated
+  opusSound:
+    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it',
 } satisfies Record<keyof typeof en, string>

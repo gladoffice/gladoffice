@@ -118,5 +118,10 @@
   "0a843fed330264c4": "Đưa phần tử ra khỏi luồng bố cục, đặt ràng buộc hoặc ghim khi cuộn",
   "4a02176984da885c": "Thay đổi trên máy tính bảng hoặc điện thoại: ẩn, thứ tự, kích thước, văn bản, menu, accordion, hàng dạng swipe, ratio cắt xén, nút kêu gọi hành động cố định, reset",
   "c1cb75eba208f790": "Chuyển trang sang bố cục thích ứng: bật bố cục tự động cho trang web chưa dùng bố cục đó (không phần tử nào đổi vị trí)",
-  "6546315a341d537f": "Gửi riêng thao tác này. Thay thế một mẫu (tổng cộng 16 MiB). Trả về ID các trang đã điền theo thứ tự hàng."
+  "6546315a341d537f": "Gửi riêng thao tác này. Thay thế một mẫu (tổng cộng 16 MiB). Trả về ID các trang đã điền theo thứ tự hàng.",
+  "6923bcfbfd8b2ee5": "trang chiếu cái và bố cục",
+  "5de2ca2cc3a9f29b": "Chỉnh sửa trang chiếu cái và bố cục của bài trình chiếu như trong chế độ Trang chiếu cái; các trang chiếu cập nhật theo (hình khối từ trang chiếu cái xuất hiện trên mỗi trang, chỗ dành sẵn đổi vị trí và kiểu, nền được kế thừa)",
+  "becacc265d2d58a6": "Thêm bố cục trang chiếu; trả về mã bố cục vừa tạo (created) để dùng với setSlideLayout",
+  "4ea6ff72ae3647c7": "Đổi tên bố cục trang chiếu (layout)",
+  "784c30ddab6dbd12": "Xóa bố cục trang chiếu (layout) không có trang chiếu nào sử dụng (bài trình chiếu phải giữ lại ít nhất một bố cục)"
 }

@@ -6,7 +6,6 @@
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import EditableMenuSelect from '@gladoffice/ui/svelte/EditableMenuSelect.svelte'
   import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
-  import AiMark from '@gladoffice/ui/svelte/AiMark.svelte'
   import { categoryOptionForPattern, numberFormatCategories } from '../renderer/number-format'
   import type { MenuOption } from '@gladoffice/ui/svelte/menu'
   import type { Command, Label, RibbonItem } from './commands'
@@ -18,6 +17,7 @@
   import type { ChromeKey } from './i18n'
   import { ICONS } from './icons'
   import RibbonItemSelf from './RibbonItem.svelte'
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
 
   let { item }: { item: RibbonItem } = $props()
 
@@ -68,7 +68,7 @@
   const echoSize = $derived(c.s.selectionFormat?.fontSize ?? 11)
 </script>
 
-{#if item.when?.(c) !== false}
+{#if item.when?.(c) !== false && (!item.ai || chrome.aiAvailable)}
   {#if item.kind === 'box'}
     <div class={item.className}>
       {#each item.items as child, index (index)}<RibbonItemSelf item={child} />{/each}
@@ -115,7 +115,12 @@
           ><Glyph symbol={item.glyph} />{@html trustedHtml(ICONS.caret)}</span
         >
         <span
-          ><strong>{text(item.label)}</strong>{#if item.ai}<AiMark lang={c.lang} />{/if}</span
+          ><strong>{text(item.label)}</strong>{#if item.ai}{#await loadAiMark()}<span
+                style="display:inline-block;width:14px"
+                aria-hidden="true"
+              ></span>{:then { default: AiMark }}<AiMark
+                lang={c.lang}
+              />{:catch}<!-- no mark -->{/await}{/if}</span
         >
         <MenuSelect
           cover

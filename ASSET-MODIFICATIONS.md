@@ -449,14 +449,15 @@ native-alpha cut-outs respectively, generated for GladOffice with OpenAI's built
 image generator and dedicated to CC0-1.0. The img2 WebPs retain the source canvas
 and alpha. PX-C03-019 was omitted because its clear tumbler retained a pale matte.
 
-Dot's 2026-12-02 PX-D01 to PX-D05 deliveries added 88, 94, 92, 100 and 102 native-alpha
-cut-outs, and the PX-CR1 redo replaced the omitted PX-C03-019 with a clear tumbler that
+Dot's 2026-12-02 PX-D01 to PX-D13 deliveries added 88, 94, 92, 100, 102, 101, 103, 97,
+100, 99, 99, 97 and 106 native-alpha cut-outs, and the PX-CR1 redo replaced the omitted PX-C03-019 with a clear tumbler that
 shows the page through the glass, all generated for GladOffice with OpenAI's built-in image
 generator and dedicated to CC0-1.0. Each manifest record keeps the sidecar's `medium`
 (three labels were corrected after looking at the pictures: PX-D01-067, 070 and 076 are
 photographs) and the subject tags of its brief. The img2 WebPs retain the source canvas
 and alpha. PX-D02-050 and PX-D05-093 were omitted because their WebPs stayed over the
-400,000-byte limit at the lowest quality step.
+400,000-byte limit at the lowest quality step, and PX-D13-058 and PX-D13-063 because the
+glass jar and the vacuum bag kept a blotchy white haze that shows as a grey cloud on a dark ground.
 
 ### Slot pictures (template frames)
 
@@ -505,8 +506,9 @@ The G01 through G08 imports added 211 drawings. The SVG-GR1 delivery replaced
 15 of those and added 81 previously rejected drawings with revised line weights.
 The SVG-GR2 delivery added 23 more previously rejected drawings and replaced 13
 earlier library drawings with thinner-line redraws. The SVG-H01 delivery added 40
-drawings of the H series. The library includes 315 drawings from the G series and 40
-from the H series and preserves the accepted SVGs byte for byte.
+drawings of the H series, and the SVG-H02v2 through SVG-H07v2 deliveries (line weights
+checked by the role of each line) added 254 more. The library includes 315 drawings
+from the G series and 294 from the H series and preserves the accepted SVGs byte for byte.
 
 The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
 drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2
@@ -679,6 +681,30 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   `ort.wasm.min.mjs`, `ort.webgpu.min.mjs` and their WebAssembly glue and binaries
   unmodified into `cutout/<hash>/`, the WebGPU binary cut into two pieces under the
   host's file limit (docs/spec/architecture.md, Heavy files on use).
+
+## Smart Upscale & Enhance model (packages/cutout/assets)
+
+- `realesr-general-x4v3_fp16.onnx` (2,458,513 bytes, sha256
+  `36846af46bff18f485440a2e1943dd5699dea00fda97efa98ddc4c10f5ccd6cc`): Real-ESRGAN's small
+  general model (realesr-general-x4v3, SRVGGNetCompact), the weights by Xintao Wang
+  (https://github.com/xinntao/Real-ESRGAN, BSD-3-Clause, Copyright (c) 2021, Xintao Wang,
+  `LICENSE-Real-ESRGAN`) from
+  https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth
+  (sha256 `8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292`). Modified by
+  GladOffice: converted to ONNX (opset 17, torch 2.13) by `packages/cutout/tools/convert-upscale.py`,
+  with the weights stored as float16 and cast to float32 for the computation; input
+  `input` and output `output` stay float32 (RGB 0..1, any height and width, the output 4×).
+  Against the original float32 model in torch the largest difference is 5.8e-3, about 1–2 %
+  of 8-bit pixels differ by 1 (2026-11-18). The file is the one converted on 2026-11-18 on
+  branch feat/image-upscale (03e0a27452), carried over unchanged on 2026-12-02 (not
+  re-fetched or re-converted).
+- Training data, disclosed as the owner decided on 2026-11-18 when accepting the model: its
+  authors trained it on DF2K (DIV2K and Flickr2K) and OST. DIV2K's terms say it is "made
+  available for academic research purpose only"; Flickr2K and OST state no licence. The
+  weights themselves are released under BSD-3-Clause.
+- `LICENSE-Real-ESRGAN` from https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE,
+  unmodified. It runs on the same onnxruntime-web files as Remove Background (`ort/<hash>/`)
+  and is served from the models' folder, `cutout/<hash>/`.
 
 ## Offline speech files (packages/tts/files, the `tts` pack)
 

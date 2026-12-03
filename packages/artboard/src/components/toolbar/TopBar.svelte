@@ -12,7 +12,6 @@
   import { locale } from '../../i18n/locale.svelte'
   import { getEditorConfig } from '../config'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import AiMark from '@gladoffice/ui/svelte/AiMark.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
   import { ui } from '../uiState.svelte'
@@ -20,6 +19,7 @@
   import { startShow } from '../actions'
   import { saveAsTemplate } from '../panels/myTemplates.svelte'
   import { annotate } from '../../annotate/state.svelte'
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
 
   /**
    * Top chrome bar: history, save state and the resize/export entry points. The document's
@@ -160,7 +160,12 @@
         class="annotate {annotate.active ? 'active' : ''}"
       >
         <Icon icon={SquarePen} size={14} />
-        <span class="label-lg">{t('Annotate for AI')}</span><AiMark lang={locale.current} />
+        <span class="label-lg">{t('Annotate for AI')}</span>{#await loadAiMark()}<span
+            style="display:inline-block;width:14px"
+            aria-hidden="true"
+          ></span>{:then { default: AiMark }}<AiMark
+            lang={locale.current}
+          />{:catch}<!-- no mark -->{/await}
       </button>
     {/if}
     {#if canResize(resolveKind(editor.doc))}

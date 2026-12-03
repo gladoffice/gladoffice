@@ -56,6 +56,8 @@ test('copy prompt: an AI action copies the prompt and the dialog closes itself',
   const { frame, tabId } = await docWithText(page)
   // a Docs ribbon AI action that sends at once: Review › Editor
   await frame.getByText('Review', { exact: true }).first().click()
+  // With no selection, Docs asks before proofreading the whole document.
+  page.once('dialog', (confirmation) => void confirmation.accept())
   await frame.locator('[data-command="review.editor"]').click()
   await expect(dialog(page)).toBeVisible()
   await expect(dialog(page)).toContainText('Prompt copied.')

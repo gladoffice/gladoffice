@@ -16,7 +16,11 @@ export interface WavAudio {
 const tag = (bytes: Uint8Array, at: number) => String.fromCharCode(...bytes.subarray(at, at + 4))
 
 export function isWav(bytes: Uint8Array): boolean {
-  return bytes.length >= 12 && ['RIFF', 'RF64', 'BW64'].includes(tag(bytes, 0)) && tag(bytes, 8) === 'WAVE'
+  return (
+    bytes.length >= 12 &&
+    ['RIFF', 'RF64', 'BW64'].includes(tag(bytes, 0)) &&
+    tag(bytes, 8) === 'WAVE'
+  )
 }
 
 export function readWav(bytes: Uint8Array): WavAudio {

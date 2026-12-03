@@ -2,6 +2,7 @@
 import {
   artboardShared,
   commandSearch,
+  cutoutClient,
   dialogShared,
   editorHelpers,
   docsPrintParts,
@@ -16,11 +17,13 @@ import {
   middleClick,
   opCatalog,
   pdfIdle,
+  editorControlChunk,
   shapeGeometry,
   sharedHelpers,
   shellEditorShared,
   synthPrng,
   uiShapes,
+  upscaleParts,
   versionHistory,
 } from './shared-helpers'
 import { scene3dChunk } from './scene3d-chunks'
@@ -72,6 +75,9 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (latexParser.test(path)) return 'latex-parser'
   // Inspect document, one chunk on first use (config/shared-helpers.ts)
   if (hiddenData.test(path)) return 'hidden-data'
+  // Smart Upscale & Enhance, one chunk on first use, and the models worker's page side (config/shared-helpers.ts)
+  if (upscaleParts.test(path)) return 'upscale'
+  if (cutoutClient.test(path)) return 'cutout-client'
   // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)
   if (synthPrng.test(path)) return 'reverb'
   // Docs' PDF export with pdf-lib, and its text parts without (config/shared-helpers.ts)
@@ -99,7 +105,7 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // id helper (config/shared-helpers.ts, artboardShared)
   if (exportFonts.test(path) || artboardShared.test(path)) return 'export-fonts'
   // three.js (config/scene3d-chunks.ts)
-  return scene3dChunk(path)
+  return editorControlChunk(path) ?? scene3dChunk(path)
 }
 const svelteRuntime =
   /\/node_modules\/(?:svelte\/src\/(?:internal\/(?:client|shared)\/|internal\/flags\/index\.js|attachments\/|store\/|legacy\/legacy-client\.js|reactivity\/(?:create-subscriber|media-query|reactive-value)\.js|(?:constants|utils|escaping|index-client)\.js)|esm-env\/|clsx\/)/

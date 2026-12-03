@@ -136,7 +136,7 @@ guess`); the image and 3D agents keep `opNamesArray`. The topics are
   `design_apply`, `music_apply`, `model3d_apply`, `svg_apply`, `audio_apply`,
   `image_apply` and `create_pptx` advertise `ops` as `{op: string}` items, without the op
   names (owner decision, 2026-11-19): the names were the only part of the tool list that
-  grew with every new op (about 7.6 KB of the then 79 KiB cap; 80 KiB since 2026-11-25). Each tool's description says
+  grew with every new op (about 7.6 KB of the then 79 KiB cap; 80 KiB since 2026-11-25; 96 KiB since 2026-12-03, owner decision: about 4k more tokens, as trimming would invalidate 20 translated docs pages). Each tool's description says
   `guide("<domain>")` lists the ops; the MCP `guide` tool and
   `gladoffice guide <domain> [group|op]` list every group with its ops and fields (design
   prints its typed signatures), and `guide <domain> --json` keeps each op's JSON schema.
@@ -156,6 +156,7 @@ guess`); the image and 3D agents keep `opNamesArray`. The topics are
   | with audio, viewers and image (2026-11-12)      |          | 69.5 KB | 71 KiB     |
   | MCP tool list on beta after next (2026-11-12)   |          | 78.3 KB | 79 KiB     |
   | MCP tool list, ops without names (2026-11-19)   | 80.9 KB  | 74.2 KB | 79 KiB     |
+  | MCP tool list with the build-24 tools (12-03)   |          | 82.2 KB | 96 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
   | PDF with object, link and area tools (12-01)    |          | 26.0 KB | 26,000     |
@@ -937,20 +938,25 @@ keeps the flow order`).
     the square root of the count rounded up), each cell a square box holding the library's
     flat-topped `hexagon`, every second cell of a row half a cell lower so the rows
     interlock; `gap` is the px between neighbouring edges (default 8 here). The cells fill
-    the box's width (a given box's height too, whichever is smaller), from its top left. A
+    the box's width (a given box's height too, whichever is smaller; the lower half row
+    counts only when the last row has a second cell), from its top left. A
     picture is cut to `mask: 'hexagon'` and a plain shape becomes `shapeId: 'hexagon'`, both
     sized to the cell; anything else keeps its size, centred in its cell; every cell loses
-    its rotation. Nothing moves when the group could not be made (an element already as
-    deep as groups nest). The Position button takes the selection in reading order (rows
+    its rotation. Nothing moves, and the op is refused, when the group could not be made
+    (an element already as deep as groups nest) or the gaps leave no room in the box for
+    cells of at least 1 px. The Position button (two or more selected elements, like the
+    op) takes the selection in reading order (rows
     within half the smallest height of each other count as one row). The elements
     become one group, in the given order, that carries `honeycomb: {columns, gap}`
     (auto-layout.md, Honeycomb) and is returned as `created`; `fit` does not apply
     (`arrange honeycomb cuts pictures and shapes to hexagons in interlocking rows`,
     `utils/honeycomb.test.ts`: `cells of a hive interlock with the gap between edges`,
     `a hive fits the box width, and a given box's height`, `a cell loses its turn, and
-nothing moves when the group would be too deep`, `reading order takes rows within half a
+nothing moves when the group would be too deep`, `nothing moves when the gap leaves no room
+for the cells`, `a last row of one cell needs no room for a lower half row`, `reading order takes rows within half a
 cell as one row`; `store/editorStore.test.ts`: `Honeycomb arranges the selection in
-reading order as one hive, in one undo step`).
+reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
+    `agent/surface-ops.test.ts`: `arrange takes a row gap wider than 2,000 px`).
   - `renameDocument {name}`: the document's name, which is the tab's title and, for a
     document never saved, the file name of its first save (`<name>.glad`, or the Save
     As format's extension); a saved document keeps its file name until Save As
@@ -2020,10 +2026,28 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     leave it); a document without one, or whose style has no never list, is not checked. The
     host gives the rules (`DesignService.styleRules`, loaded on the check's first use; none
     without a design service, as in the CLI). One finding per page and rule names every element
-    that breaks it: a recorded design item whose option the list names (the elements that item
-    writes: shapes cards and pictures, lines dividers, borders, ornament lines and connectors,
-    icons, charts, photos pictures, fonts texts), a gradient fill, a shadow, a soft shadow, a glow,
-    a corner rounder than `maxRadius`, and a text, fill or stroke colour in a never hue. The fix
+    that breaks it (the first 12 ids, as other checks list them; the message counts them all): a
+    recorded design item whose option the list names (the elements that item writes: shapes
+    cards and pictures, lines dividers, borders, ornament lines and connectors, icons, charts,
+    photos pictures, fonts texts; a logo, video or QR code is never a style's), a gradient fill
+    (a shape's or a table cell's), a shadow, a soft shadow, a glow, a corner rounder than
+    `maxRadius` (a `pill` shape's ends count as half its shorter side; a button's or badge's
+    plate keeps its shapes option's control corners and is not counted, stylepick.md 4.5: a
+    plate exactly as stylepick's `platesOf` reads it, one shared predicate in
+    `packages/artboard/src/agent/plates.ts`; a small decoration inside a button covers less
+    than 80 % of it, is no plate and is counted), and a
+    text, fill, stroke or table cell colour in a never hue, each never hue its own finding (a
+    table's cells as drawn: each cell's fill, its table look's included; the colour of each run
+    that draws something (a letter, or an underlined or struck-through space), its own else the
+    look's or the table's; each list marker's own colour, else the same default; each edge's
+    own border, else the table's; a default that every cell overrides is drawn nowhere and is no
+    finding). Rules
+    the host cannot read (offline before they were cached) leave the check out with
+    `styleCheck: "not run: …"` in the output, never a clean result; when only the style's own
+    options cannot be read, every finding's fix says they could not be loaded, so the style's
+    alternative is not named (the page background's gradient finding included). The record holds no texture or ornaments option (`design.items` is the
+    eight design items), so a texture or ornament set kept from an earlier style is not found
+    yet (owner decision pending, 2026-12-02 retro review). The fix
     names the style's allowed alternative: its own option of that item as a `restyle_design`
     call, or for a flag the plain edit (a solid fill, no shadow, a hard offset shadow, the
     radius in px, a colour of the style's palette). The in-app agent fixes them in its usual

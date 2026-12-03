@@ -38,8 +38,8 @@
     typeInShape,
     withDefaultShape,
   } from '../actions'
-  import { errorToast } from '../overlays.svelte'
-  import { mediaFromFile, mediaTypeOf } from '../../media/import'
+  import { mediaTypeOf } from '../../media/import'
+  import { importMedia } from '../import-media'
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
   import { clickedBox, drawnBox } from './drawShape'
@@ -781,11 +781,8 @@
     if (filled && findElement(editor.page, placeholderId)) editor.select([placeholderId])
     // video and audio go in as Insert › Video and Audio make them (docs/spec/editors.md)
     for (const file of dropped.filter((f) => mediaTypeOf(f) && f !== fill)) {
-      const media = await mediaFromFile(file, editor.doc.width).catch(() => null)
-      if (!media) {
-        errorToast(t('Could not import {name}', { name: file.name }))
-        continue
-      }
+      const media = await importMedia(file, editor.doc.width)
+      if (!media) continue
       // a video's sound goes on its Music lane (docs/spec/video.md, 3, One place for sound)
       if (editor.soundToLane?.(media)) continue
       media.x = Math.round(point.x - media.width / 2)
@@ -858,10 +855,8 @@
           e?.preventDefault()
           const frame = mediaTypeOf(clip)?.kind === 'video' && selectedPlaceholderId()
           if (frame) return void (await fillPlaceholder(frame, clip))
-          const media = await mediaFromFile(clip, editor.doc.width).catch(() => null)
-          if (media) {
-            if (!editor.soundToLane?.(media)) insertElements([media])
-          } else errorToast(t('Could not import {name}', { name: clip.name }))
+          const media = await importMedia(clip, editor.doc.width)
+          if (media && !editor.soundToLane?.(media)) insertElements([media])
           return
         }
         const lottie = clip && isJsonFile(clip) && !isPicture(clip)

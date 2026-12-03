@@ -3,35 +3,45 @@
  * Never lists (docs/spec/stylepick.md 4.5): what a style must never use, read from
  * `data/never.json`; whether an option breaks a list; the validator's checks.
  */
-import { existsSync } from 'node:fs'
-import { join } from 'node:path'
 import {
   NEVER_FLAGS,
   NEVER_HUES,
   NEVER_ITEMS,
+  MASK_CORNERS,
   hueFamily,
-  type StyleNever,
 } from '@gladoffice/artboard/agent/style-never'
 import type { ColourValues } from '../../src/items/colour'
 import type { Item, ItemOption } from '../../src/items/types'
 import { readJson } from './data'
 import { loadItem } from './items'
+import { readNever, type StyleNever } from './never-list'
 import type { Issue } from './validate-design'
 
-export type { StyleNever }
-
-/** style id → its never list; a style without one is allowed everything */
-export function readNever(root: string): Record<string, StyleNever> {
-  const rel = 'data/never.json'
-  return existsSync(join(root, rel))
-    ? readJson<{ never: Record<string, StyleNever> }>(rel, root).never
-    : {}
-}
+export { readNever, type StyleNever }
 
 interface Shadowed {
   radius?: number
+  radii?: Record<string, number | undefined>
+  mask?: string
   shadow?: { blur: number }
   glow?: unknown
+}
+
+/**
+ * The roundest corner an option draws on cards (`radii.card ?? radius`) and pictures
+ * (`radii.image ?? radius` without a mask or under a rounded-rect one, a corner mask's own
+ * corner, `MASK_CORNERS`, under pill, arch or squircle) (4.5). A circle is not a rounded
+ * corner: a circle-mask picture's 0.5 is the circle itself. Controls (buttons,
+ * badges, inputs) keep their own `radii` and are not counted (owner, 2026-12-02: Bauhaus has
+ * pill controls); the `style` check leaves their plates out the same way.
+ */
+function cornerRadius(v: Shadowed): number {
+  const r = v.radii ?? {}
+  const all = [r.card ?? v.radius]
+  if (!v.mask || v.mask === 'none' || v.mask === 'rounded-rect') all.push(r.image ?? v.radius)
+  // a corner mask draws its own corner on a picture, as the `style` check reads it
+  else all.push(MASK_CORNERS[v.mask])
+  return Math.max(0, ...all.filter((x): x is number => x !== undefined))
 }
 
 /** Why an option breaks a style's never list, or undefined when it does not. */
@@ -47,7 +57,7 @@ export function breaks(
   if (item === 'shapes') {
     if (v.shadow && flags.has('shadow')) return 'shadow'
     if (v.shadow && v.shadow.blur > 0 && flags.has('soft-shadow')) return 'soft-shadow'
-    if (never.maxRadius !== undefined && (v.radius ?? 0) > never.maxRadius) return 'radius'
+    if (never.maxRadius !== undefined && cornerRadius(v) > never.maxRadius) return 'radius'
   }
   if ((item === 'shapes' || item === 'lines') && v.glow && flags.has('glow')) return 'glow'
   if (item === 'colour' && never.hues?.length) {

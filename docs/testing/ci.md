@@ -177,7 +177,9 @@ record new visual-diff baselines after an intended change:
   with `GLADOFFICE_A11Y_REPORT`; the artifact `a11y` holds its findings. A commit without
   that script (it lands from `feat/a11y-app`) passes the job with the warning
   `This commit has no check:a11y script yet: the axe-core scan was skipped`.
-- `sites`: the style site (`build:styles-site`), the Help site
+- `sites`: the style site (`build:styles-site`), then its built-site tests
+  (`apps/styles-site/tests/build.test.ts` with `GLADOFFICE_STYLES_SITE_BUILT=1`, which
+  fails when no full build is there; a plain run without a build skips them), the Help site
   (`build-help.mjs --local-assets`, `GLADOFFICE_HELP_ALLOW_MISSING=1`) and the developer docs
   (`build-docs.mjs`), the first two's E2E on three browsers
   (`e2e/styles-site/playwright.config.ts` and `help.config.ts`), then
@@ -422,6 +424,7 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flock ../tmp/e2e.lock bun run check:a1
 
 # Release suite (sites)
 bun run build:styles-site && bunx playwright test -c e2e/styles-site/playwright.config.ts --workers=1
+(cd apps/styles-site && GLADOFFICE_STYLES_SITE_BUILT=1 bunx vitest run tests/build.test.ts)
 GLADOFFICE_HELP_ALLOW_MISSING=1 node apps/styles-site/scripts/build-help.mjs --local-assets
 bunx playwright test -c e2e/styles-site/help.config.ts --workers=1
 bun run build:docs-site

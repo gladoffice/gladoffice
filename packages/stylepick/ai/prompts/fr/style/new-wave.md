@@ -2,19 +2,20 @@
 id: new-wave
 dimension: style
 name: "New wave"
-summary: "Aplats superposés, bandes tramées et blocs inclinés qui cassent la grille exprès, quelques accents fluo sur noir."
+summary: "Typographie suisse libérée de sa grille : des lignes en escalier sur des trames cyan, magenta et jaunes superposées, sur papier clair."
 swatch: ["#F4F1EA", "#E5007D", "#00A0DC", "#FFE500", "#1A1A1A"]
 tier: short
+source: {"prompt":"db33c938"}
 ---
 
 ## Technique
-Superposez des aplats de couleur, des bandes de photos tramées, du papier quadrillé et de petits signes : gribouillis, points, triangles. Cassez la grille exprès : inclinez les blocs de cinq à quinze degrés, laissez les éléments se chevaucher et sortir du cadre, faites-les descendre en escalier. Travaillez sur noir ou blanc avec deux ou trois accents fluo, rose vif, jaune électrique ou bleu vif. Répartissez les éléments sur tout le cadre avec de petits intervalles.
+Partez d’une grille suisse et brisez-la délibérément. Disposez les lignes de texte en escalier, avec de grands espacements, mélangez corps et graisses sur une même ligne et encadrez ou soulignez les mots de filets épais. Superposez des trames transparentes cyan, magenta et jaunes dont la surimpression crée de nouvelles couleurs, ajoutez des fragments en trame grossière et inclinez légèrement quelques blocs. Gardez un papier clair et des caractères noirs, avec des décalages de repérage visibles.
 
 ## En appoint
-N’empruntez qu’une pile de blocs inclinés qui se chevauchent, avec un accent fluo.
+N’empruntez qu’une ligne de texte en escalier sur deux trames superposées, l’une cyan, l’autre magenta.
 
 ## À éviter
-Une symétrie centrée et sage, la douceur pastel, les rendus 3D, les couchers de soleil synthwave, tant de couches que le sujet disparaît.
+Néon sur fond noir, halos, dégradés, ombres portées diffuses, couchers de soleil et chrome synthwave, symétrie centrée trop sage, accumulation de couches qui rend le texte illisible.
 
 ## Modèle de prompt d’image
-`Graphisme New Wave des années 1980 montrant {subject} : champs de couleur plats superposés, bandes de demi-teintes et textures de papier quadrillé, blocs inclinés qui se chevauchent et brisent la grille, petits gribouillis et triangles, accents rose vif et jaune électrique sur noir. Pas de texte, pas de logo, pas de visage.`
+`Graphisme suisse nouvelle vague des années 1980 de {subject} : trames transparentes cyan, magenta et jaunes en surimpression, fragments de photos en trame grossière, blocs en escalier et filets épais sur une grille délibérément brisée, fond de papier blanc cassé clair, décalages de repérage visibles. Aucun texte, aucune lettre, aucun logo, aucun visage.`

@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "Rechercher des opérations et des sujets de guide dans tous les domaines",
   "4bedfbc1df7aecb5": "un groupe ou le nom d’une opération ; pour slides : design | spec ; pour design : design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "Modifie une partition .gladmusic avec un lot d’opérations listées dans guide(\"music\"). Consultez d’abord guide(\"music\", <group>) pour connaître leurs champs. Les opérations ciblent les identifiants et indices renvoyés par l’outil *_read correspondant. detail.check compte les problèmes signalés par la vérification. Pour importScore, indiquez un nouveau chemin dans out.",
-  "49ccca92e13eb6f0": "apply, conform apply : écrire ici au lieu de modifier le fichier sur place (importScore nécessite out ou force)"
+  "49ccca92e13eb6f0": "apply, conform apply : écrire ici au lieu de modifier le fichier sur place (importScore nécessite out ou force)",
+  "89c0df2fc5a07ae1": "uniquement les images de ce type (photo, illustration, painted, texture, …)",
+  "cc9dea3fa6e06c46": "le masque des diapositives et les dispositions d’une présentation (le masque est à la page 0, puis viennent les dispositions avec leurs espaces réservés et leurs diapositives) au lieu de ses pages ; modifiez-les à l’aide des opérations masters"
 }

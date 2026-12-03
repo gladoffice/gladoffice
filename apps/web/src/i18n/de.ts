@@ -652,6 +652,14 @@ export default {
   saveFormat_gladsheet: 'GladOffice-Arbeitsmappe (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice-Arbeitsmappenordner (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice-Designordner (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
+  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   saveFormat_lottie: 'Lottie-Animation (.json)',
   saveFormat_dotlottie: 'dotLottie-Animation (.lottie)',
   saveFormat_svg_optimized: 'Optimiertes SVG (.svg)',
@@ -749,7 +757,7 @@ export default {
   settingsAskNote: 'Beim Speichern nach einer Notiz fragen',
   gitFolderDisable: 'Verlauf nicht mehr speichern',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    '{name} auf dem Datenträger durch die Version vom Zeitpunkt {time} ersetzen? Sie wird zur nächsten Version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Schriftarten einbetten',
   fontEmbedList: 'Einzubettende Schriftarten',
@@ -804,7 +812,8 @@ export default {
   openElsewhereSaveBlocked:
     '„{name}“ ist in einem anderen Fenster geöffnet und wurde deshalb hier nicht gespeichert. Wähle zuerst „Hier bearbeiten“.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name} benötigt eine neuere Version von GladOffice',
+  newerFile:
+    'Diese Datei wurde mit einer neueren Version von GladOffice erstellt. Aktualisieren Sie GladOffice, um sie zu öffnen.',
+  newerFileGet: 'Neueste Version von GladOffice installieren',
 } satisfies ShellStrings

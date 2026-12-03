@@ -233,6 +233,8 @@ export default {
   countInOff: 'कोई काउंट-इन नहीं',
   countInOne: '1 बार का काउंट-इन',
   countInTwo: '2 बार का काउंट-इन',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'पियानो कीबोर्ड',

@@ -632,6 +632,14 @@ export default {
   saveFormat_gladsheet: 'Bảng tính GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Thư mục bảng tính GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Thư mục thiết kế GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
+  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   saveFormat_lottie: 'Hoạt ảnh Lottie (.json)',
   saveFormat_dotlottie: 'Hoạt ảnh dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG tối ưu hóa (.svg)',
@@ -727,7 +735,7 @@ export default {
   settingsAskNote: 'Hỏi ghi chú khi lưu',
   gitFolderDisable: 'Ngừng lưu lịch sử',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    'Thay thế {name} trên đĩa bằng phiên bản lúc {time}? Phiên bản đó sẽ trở thành phiên bản kế tiếp.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Nhúng phông chữ',
   fontEmbedList: 'Phông chữ cần nhúng',
@@ -779,7 +787,8 @@ export default {
   openElsewhereSaveBlocked:
     'Tệp “{name}” đang mở trong cửa sổ khác nên chưa được lưu ở đây. Trước tiên, hãy chọn “Chỉnh sửa tại đây”.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: 'Cần GladOffice mới hơn để mở {name}',
+  newerFile:
+    'Tệp này được tạo bằng phiên bản GladOffice mới hơn. Hãy cập nhật GladOffice để mở tệp.',
+  newerFileGet: 'Tải GladOffice mới nhất',
 } satisfies ShellStrings

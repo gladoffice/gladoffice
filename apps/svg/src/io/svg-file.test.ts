@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { bone, makeProject, rect } from '../bones/testing'
+import { bone, group, makeProject, rect } from '../bones/testing'
 import { createDefaultProject, createRect } from '../model/factories'
 import type { Project } from '../model/types'
 import { GLADOFFICE_SVG_NAMESPACE, readSvgFile, serializeSvgFile } from './svg-file'
@@ -40,6 +40,23 @@ describe('SVG file format', () => {
       .getElementsByTagNameNS(GLADOFFICE_SVG_NAMESPACE, 'svg')[0]
     expect(element?.hasAttribute('version')).toBe(false)
     expect(readSvgFile(text, 'a.svg')).toMatchObject({ fromMetadata: true, project })
+  })
+
+  it('a saved model whose group contains itself is refused, and opening it ends (review 2026-12-05)', () => {
+    const project = makeProject({
+      bones: [bone('arm', null, 0, 0, 0, 50)],
+      nodes: [group('box', ['part'], {}), rect('part', {}, 'arm')],
+      rootIds: ['box'],
+    })
+    const saved = serializeSvgFile(project)
+    const json = /<gladoffice:svg [^>]*>([^<]*)<\/gladoffice:svg>/.exec(saved)![1]!
+    const model = JSON.parse(json) as { nodes: Record<string, { children?: string[] }> }
+    model.nodes.box!.children = ['part', 'box']
+    const text = saved.replace(json, JSON.stringify(model))
+    const opened = readSvgFile(text, 'loop.svg')
+    // the model is refused; the drawing itself opens as an import
+    expect(opened.fromMetadata).toBe(false)
+    expect(Object.keys(opened.project.nodes).length).toBeGreaterThan(0)
   })
 
   it('a newer major opens its drawing alone, read-only with the newer-file notice', () => {

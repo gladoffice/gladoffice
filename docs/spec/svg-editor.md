@@ -136,6 +136,12 @@ of a newer version; another path gets the result`, `packages/cli/tests/svg.test.
   `opens a legacy schema 1 drawing`, `a newer minor opens and asks the shell for Save As`,
   `a newer major opens its drawing read-only and asks the shell for the newer-file notice`,
   and `has the metadata JSON that the writer produces` for each sample.
+- **Structure check:** a model whose group contains itself, directly or through its
+  descendants, is refused like any unreadable model (no walk up a layer's groups could
+  end); the drawing then opens from its markup. Acceptance: `refuses a group that contains
+itself, directly or through its descendants (review 2026-12-05)`
+  (`io/project-file.test.ts`), `a saved model whose group contains itself is refused, and
+opening it ends (review 2026-12-05)` (`io/svg-file.test.ts`).
 - **Git-friendly layout** (owner decision, 2026-11-24): the same project always saves to
   the same bytes, laid out for git's line diffs and merges (`io/svg-file.ts`,
   `io/svg-pretty.ts`, `@gladoffice/platform/json-lines`):
@@ -215,7 +221,9 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
   - CSS (`<style>`, `style=""`, the kept stylesheet): `@keyframes`, `animation` and
     every other rule stay; `@import`, `url(…)` to anything but a fragment or an embedded
     picture, `image-set()`, `expression()`, `behavior` and `-moz-binding` go, CSS escapes
-    read first;
+    read first; a `<style>` inside a `<foreignObject>` stays in the file but is never
+    drawn on the canvas or mounted for measuring, where it would style the editor's own
+    controls (`a foreign label's stylesheet never reaches the editor's page`);
   - the import says "Scripts and event handlers were removed" when anything went.
     `<script>` at the top level stays in the file's kept head, never run in the editor
     (owner, option A, 2026-11-24). **View › Run script preview** (enabled when the drawing
@@ -272,6 +280,10 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   says `loop` for its animation; Lottie JSON has no loop field (the player chooses), nor
   do MP4, WebM and frame sequences; placed artwork's clock (Artwork in Design and Video)
   holds the last frame after one pass.
+- **Onion skin and motion paths** (Animate mode; View › Onion skin, Shift+O, and View ›
+  Motion paths): ghosts of the frames around the playhead and the path of the selected
+  bone or layers, drawn on the canvas only, never in the file or an export (svg-bones.md,
+  Onion skin and motion paths).
 - **Auto-key** writes a keyframe at the playhead for each changed animatable value. When it
   creates a track at a time after 0, it also writes a key at 0 with the value before the
   edit, so the change animates from the start (bones the same way, svg-bones.md).
@@ -978,7 +990,10 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   opacity, transform, hidden or locked, the bone it is attached to), bones (tree, setup
   pose, length), IK constraints, and the tracks (target, property, each key's time, value
   and easing) — with the current selection and playhead in the app. Path data is cut to a
-  length limit unless the node is asked for by id.
+  length limit unless the node is asked for by id. A read of the whole document adds the
+  animation's `checks` (warnings with a `fix` op) and a next-step `hint` for a half-made
+  rig, and `svg_apply`'s result the `checks` a batch brought in
+  ([svg-bones.md](svg-bones.md), Checks for agents, 2026-12-02).
 - **Op groups** (the `guide` topics; fields are read on demand):
   - `shapes`: add a rectangle, ellipse, line, polygon, path, text, image (data URL; in
     the app also a picture the user attached to the message, `addImage {href:

@@ -77,16 +77,19 @@ export async function mountEditor(
     ? createSheetsAgentBinding(context.agentSessionId, context.agentHost, context.openNew)
     : undefined
   const root = createRoot(reactHost)
-  root.render(
-    React.createElement(LocaleProvider, {
-      initial: lang,
-      children: React.createElement(App, {
-        queuedWorkbookAtBoot: true,
-        chrome: frame.chrome,
-        ...(agentBinding ? { agentBinding } : {}),
+  const render = (aiAvailable: boolean) =>
+    root.render(
+      React.createElement(LocaleProvider, {
+        initial: lang,
+        children: React.createElement(App, {
+          aiAvailable,
+          queuedWorkbookAtBoot: true,
+          chrome: frame.chrome,
+          ...(agentBinding ? { agentBinding } : {}),
+        }),
       }),
-    }),
-  )
+    )
+  render(false)
   let disposed = false
   return {
     ...(agentBinding ? { agent: agentBinding.surface } : {}),
@@ -97,6 +100,10 @@ export async function mountEditor(
           navigateAgentLink: (href: string) => agentBinding.navigate(href),
         }
       : {}),
+    setAi(available) {
+      frame.chrome.aiAvailable = available
+      render(available)
+    },
     save: bridge.save,
     saveFormats: bridge.saveFormats,
     // Inspect document's Edit… (docs/spec/document-info.md, Editors)

@@ -40,8 +40,12 @@
     if (patch.underline !== undefined) ed.underline = patch.underline
     if (patch.color !== undefined) ed.colors.foreground = patch.color
   }
-  /** a change: to the box's selection or caret, else the text layer's characters, else the defaults */
-  async function apply(patch: StylePatch, refocus = false) {
+  /**
+   * a change: to the box's selection or caret, else the text layer's characters, else the
+   * defaults; under way until drawn (a font loads), so a long action waits for it
+   */
+  const apply = (patch: StylePatch, refocus = false) => ed.track(change(patch, refocus))
+  async function change(patch: StylePatch, refocus: boolean) {
     if (ed.text && ed.textEdit) {
       if (ed.textEdit.apply(patch)) setDefaults(patch)
       // a button takes no change event: the box takes the focus back here

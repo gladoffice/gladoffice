@@ -5,12 +5,18 @@
 // context menu (apps/docs/tests/context-menu.test.ts) and the image editor's Smart fill
 // (packages/image-editor/tests/ai-fill-mode.test.ts).
 import { readFileSync } from 'node:fs'
-import { expect, it } from 'vitest'
+import { resolve } from 'node:path'
+import { expect, it, vi } from 'vitest'
 import { icon } from '../src/icons'
-import { AI_MARK_PATH, AI_MARK_STYLE, AI_MARK_SVG, aiMarkTip } from '@gladoffice/ui/ai-mark'
+import {
+  AI_MARK_PATH,
+  AI_MARK_STYLE,
+  AI_MARK_SVG,
+  aiMarkTip,
+  loadAiMarkStrings,
+} from '@gladoffice/ui/ai-mark'
 
-const root = new URL('../../../', import.meta.url)
-const src = (path: string) => readFileSync(new URL(path, root), 'utf8')
+const src = (path: string) => readFileSync(resolve(__dirname, '../../..', path), 'utf8')
 
 /** each file and how many AI controls in it show the mark */
 const AI_CONTROLS: readonly (readonly [string, number])[] = [
@@ -31,7 +37,7 @@ const AI_CONTROLS: readonly (readonly [string, number])[] = [
   // Generate semantic code
   ['packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte', 1],
 ]
-/** on-device features: background removal, select subject, OCR, trace, local speech, Smart fill */
+/** on-device features: background removal, select subject, OCR, trace, local speech, Smart fill, Smart Upscale & Enhance */
 const LOCAL: readonly string[] = [
   'packages/cutout/src/RemoveBackgroundDialog.svelte',
   'packages/image-editor/src/tools/select2/QuickSelectOptions.svelte',
@@ -40,27 +46,41 @@ const LOCAL: readonly string[] = [
   'packages/artboard/src/components/video/audio/AddClipMenu.svelte',
   'apps/audio/src/AudioEditor.svelte',
   'packages/image-editor/src/tools/ai-fill/AiFillOption.svelte',
+  'packages/cutout/src/UpscaleDialog.svelte',
 ]
 
 it('every control that sends content to the AI provider shows the one AI mark', () => {
   for (const [file, count] of AI_CONTROLS) {
     const source = src(file)
-    expect(source, file).toContain("import AiMark from '@gladoffice/ui/svelte/AiMark.svelte'")
-    expect(source.match(/<AiMark\b/g)?.length ?? 0, file).toBe(count)
+    // loaded apart from its control through the one loader, so a failed load never hides the
+    // control nor reloads the page: an await block with a {:catch}, or a lazy part whose
+    // failure goes to its own quiet report
+    expect(source, file).toContain("import { loadAiMark } from '@gladoffice/ui/ai-mark-load'")
+    expect(source, file).toContain('loadAiMark')
+    expect(source, file).not.toContain('@gladoffice/ui/svelte/AiMark.svelte')
+    expect(source, file).toMatch(/\{:catch\}|\.need\(\(\) => \(markFailed = true\)\)/)
+    // one snippet drawn by every control, or the mark in each control
+    const rendered = source.match(/\{@render aiMark\(\)\}/g)?.length
+    const drawn = source.match(/<(?:AiMark|ai\.default|mark\.component)\b/g)?.length ?? 0
+    expect(rendered ?? drawn, file).toBe(count)
   }
   // Music's AI button, which carries the selected notes into the composer: the same component,
   // loaded with the button (shown only with a provider), so not in Music's first open
   const music = src('apps/music/src/MusicToolbar.svelte')
-  expect(music).toContain("lazyPart(() => import('@gladoffice/ui/svelte/AiMark.svelte'))")
+  expect(music).toContain('lazyPart(loadAiMark)')
   expect(music.match(/<aiMark\.component\b/g)).toHaveLength(1)
-  // Sheets' Ask AI on a selection is React: the same span, path and tooltip
+  // Sheets' Ask AI on a selection is React: the same span, path and tooltip, loaded when shown
   const ask = src('apps/sheets/src/renderer/ai/AiSelectionAsk.tsx')
-  expect(ask).toContain("from '@gladoffice/ui/ai-mark'")
+  expect(ask).not.toContain("from '@gladoffice/ui/ai-mark'")
+  // the same loader and cache as every Svelte control
+  expect(ask).toContain("import { loadAiMark } from '@gladoffice/ui/ai-mark-load'")
   expect(ask).toMatch(
-    /className="gladoffice-ai-mark"\s+style=\{markStyle\}\s+aria-hidden\s+title=\{aiMarkTip\(lang\)\}/,
+    /className="gladoffice-ai-mark"\s+style=\{mark\.style\}\s+aria-hidden\s+title=\{mark\.tip\}/,
   )
+  expect(ask).toContain('loadAiMarkStrings(lang)')
   expect(ask).toContain('AI_MARK_STYLE.split')
-  expect(ask).toContain('<path d={AI_MARK_PATH} />')
+  expect(ask).toContain('<path d={mark.path} />')
+  expect(ask.match(/<AiMark\b/g)).toHaveLength(1)
   // the earlier badges are gone
   for (const [file] of AI_CONTROLS) expect(src(file), file).not.toContain('copilot-badge')
 })
@@ -69,15 +89,17 @@ it('no on-device feature shows the AI mark', () => {
   for (const file of LOCAL) expect(src(file), file).not.toMatch(/AiMark|ai-mark|AI_MARK/)
 })
 
-it("the AI mark is the AI button's star, filled, with the tooltip Uses your AI provider", () => {
+it("the AI mark is the AI button's star, filled, with the tooltip Uses your AI provider", async () => {
   // the star of the shell's AI button
   expect(icon('ai')).toContain(`d="${AI_MARK_PATH}"`)
   expect(AI_MARK_SVG).toContain(`<path d="${AI_MARK_PATH}"/>`)
   expect(AI_MARK_SVG).toContain('fill="currentColor"')
   expect(AI_MARK_SVG).toContain('aria-hidden="true"')
   expect(aiMarkTip('en')).toBe('Uses your AI provider')
-  // English until the next translation package
+  // English until the language's dictionary arrives, then the translation
   expect(aiMarkTip('fr')).toBe('Uses your AI provider')
+  expect((await loadAiMarkStrings('fr')).tip).toBe('Utilise votre fournisseur d’AI')
+  await vi.waitFor(() => expect(aiMarkTip('fr')).toBe('Utilise votre fournisseur d’AI'))
   // its class is not an ai-* class: the AI gate hides it only with its control; its look is
   // inline (no CSS in any first open), in a theme token
   expect(AI_MARK_STYLE).toContain('color:var(--color-brand-secondary)')

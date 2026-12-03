@@ -149,4 +149,14 @@ export default {
     '{count, plural, one {# plage marquée exportée.} many {# plages marquées exportées.} other {# plages marquées exportées.}}',
   labelsNotKept:
     'Seuls les fichiers WAV conservent les marqueurs. Ce fichier a été enregistré sans ses marqueurs.',
+  // English until translated (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+  projectUnknownEntries:
+    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+  projectSourceLength:
+    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+  projectUnplayable:
+    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
+  mixTooLong: 'This project is too long to mix in memory.',
 } satisfies Record<keyof typeof en, string>

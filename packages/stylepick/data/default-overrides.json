@@ -1686,8 +1686,8 @@
         "why": "An asymmetric grid, strong diagonal and generous empty paper are explicit requirements."
       },
       "shapes": {
-        "to": "square",
-        "why": "Flat square geometry removes shadows expressly excluded by the style."
+        "to": "circle-frame",
+        "why": "Round picture medallions on square cards with pill controls, flat and without the shadows the style excludes (owner, 2026-12-02)."
       },
       "texture": {
         "to": "none",
@@ -3646,6 +3646,10 @@
       "photos": {
         "to": "noir",
         "why": "Contrasting grayscale retains photographic midtones that binary thresholding destroys."
+      },
+      "shapes": {
+        "to": "hard-offset",
+        "why": "Square blocks, square controls and hard printed shadows suit constructed poster geometry better than diamond crops (2026-12-02)."
       },
       "texture": {
         "to": "none",
@@ -6390,8 +6394,8 @@
         "why": "Preserves the single signal-red control that grayscale would remove."
       },
       "shapes": {
-        "to": "crisp",
-        "why": "Small consistent radii directly match functional product surfaces."
+        "to": "square",
+        "why": "Plain functional product surfaces with small corners; crisp's pill buttons are not for it (never.json)."
       }
     },
     "ghadames-interior": {
@@ -12600,6 +12604,10 @@
       "photos": {
         "to": "risograph",
         "why": "Palette-based duotones echo clashing colors without cinematic photographic contrast."
+      },
+      "shapes": {
+        "to": "circle-frame",
+        "why": "Circle pictures, square cards and pill controls give the playful round-and-square geometry without star crops (2026-12-02)."
       }
     },
     "mesopotamian": {
@@ -24200,8 +24208,8 @@
         "why": "Soft daylight with lifted blacks."
       },
       "shapes": {
-        "to": "soft",
-        "why": "Softly rounded corners."
+        "to": "crisp",
+        "why": "Small radii with gently rounded controls and no shadow: the definition keeps radii small and avoids drop shadows (soft carries a shadow; owner decision, 2026-12-02)."
       },
       "texture": {
         "to": "paper",
@@ -24212,6 +24220,10 @@
       "charts": {
         "to": "minimal",
         "why": "Grey bars without colour."
+      },
+      "colour": {
+        "to": "from-style:e-ink",
+        "why": "Its own warm paper greys. No palette of the colour library is neutral in every role and the style never uses a hue (never.json); another style's palette would make the style check read the document as that style, so it has no alternatives."
       },
       "fonts": {
         "to": "literata-inter",
@@ -24235,7 +24247,11 @@
       },
       "motion": {
         "to": "none",
-        "why": "Pages change in steps, never in smooth fades."
+        "alts": [
+          "stop-motion",
+          "stop-motion-type"
+        ],
+        "why": "Pages change in steps, never in smooth fades; where it must move (a video), in visible steps."
       },
       "ornaments": {
         "to": "dotted-rule",
@@ -24354,8 +24370,8 @@
         "why": "Precise thin charts like terminal output."
       },
       "fonts": {
-        "to": "jetbrains-mono-inter",
-        "why": "A monospaced face for the session text."
+        "to": "jetbrains-mono-jetbrains-mono",
+        "why": "One monospaced face for everything, headings and session text alike; the style avoids proportional fonts."
       },
       "icons": {
         "to": "line",
@@ -24540,6 +24556,10 @@
         "to": "minimal",
         "why": "Black and grey series without colour."
       },
+      "colour": {
+        "to": "from-style:monochrome-ui",
+        "why": "Its own white, black and neutral greys. No palette of the colour library is neutral in every role and the style never uses a hue (never.json); another style's palette would make the style check read the document as that style, so it has no alternatives."
+      },
       "fonts": {
         "to": "schibsted-grotesk-hanken-grotesk",
         "why": "A precise neo-grotesque."
@@ -24588,8 +24608,8 @@
         "why": "Thin black plots like paper figures."
       },
       "fonts": {
-        "to": "inter-source-serif-4",
-        "why": "A book serif for the body text, with a quiet sans for small labels."
+        "to": "bodoni-moda-newsreader",
+        "why": "Serif on serif: a fine-contrast modern-style serif for the title and a book serif for the justified body; the style avoids sans-serif body text."
       },
       "icons": {
         "to": "line-thin",

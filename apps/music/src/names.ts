@@ -5,6 +5,7 @@
  * standard part names of library pieces.
  */
 import type {
+  Duration,
   InstrumentPreset,
   Issue,
   MusicDoc,
@@ -19,6 +20,26 @@ const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#',
 /** A MIDI pitch as a note name, sharps for the black keys: 124 is "E9", 21 is "A0". */
 export const noteName = (midi: number): string =>
   `${SHARP_NAMES[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`
+
+/** The string key that names a written duration: "Dotted quarter note". */
+export function durationKey(d: Duration): MusicKey {
+  const plain = (
+    {
+      1: 'durWhole',
+      2: 'durHalf',
+      4: 'durQuarter',
+      8: 'durEighth',
+      16: 'dur16th',
+      32: 'dur32nd',
+      64: 'dur64th',
+    } as const
+  )[d.base]
+  return d.dots === 2
+    ? (`${plain}DoubleDotted` as MusicKey)
+    : d.dots
+      ? (`${plain}Dotted` as MusicKey)
+      : plain
+}
 
 /** Major keys around the circle of fifths, then minor keys. */
 const TONICS_MAJOR = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F']

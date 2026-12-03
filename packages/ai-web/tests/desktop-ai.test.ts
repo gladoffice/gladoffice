@@ -5,6 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { complete, ProviderError } from '../src/client'
 import { agentPanelErrorKey } from '../src/agent-panel'
+import { testConnection } from '../src/provider-test'
 import { agentPanelEnglish } from '../src/agent-panel-strings'
 import { mountAiPanel } from '../src/panel'
 import {
@@ -117,6 +118,17 @@ describe('AI requests on the desktop', () => {
     expect(desktop.fetch.mock.calls[0]![0]).toBe('https://api.anthropic.com/v1/messages')
     expect(stub).not.toHaveBeenCalled()
     vi.unstubAllGlobals()
+  })
+
+  it("Test connection sends only a POST through the desktop app's fetch", async () => {
+    // the app's transport sends POST with a body only (docs/spec/desktop-network.md)
+    desktop.fetch.mockImplementation(async (_url: string, init: RequestInit = {}) =>
+      init.method === 'POST' && init.body
+        ? json({ content: [{ type: 'text', text: 'Hi' }], stop_reason: 'end_turn' })
+        : Promise.reject(new TypeError('The desktop app sends only POST requests')),
+    )
+    expect(await testConnection(config)).toEqual({ ok: true, listed: true })
+    expect(desktop.fetch.mock.calls.every(([, init]) => init.method === 'POST')).toBe(true)
   })
 
   it('an unreachable provider is reported without the browser or CORS on the desktop', async () => {

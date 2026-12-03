@@ -67,6 +67,7 @@ import {
   pictureBatchErrors,
   svgArtworkErrors,
   unknownFileErrors,
+  aiMarkErrors,
   versionHistoryErrors,
   fileLockErrors,
   videoFirstOpenErrors,
@@ -161,6 +162,7 @@ export {
   unknownFileErrors,
   pictureBatchErrors,
   convertErrors,
+  aiMarkErrors,
   versionHistoryErrors,
   fileLockErrors,
 } from './check-web-build/viewers.mjs'
@@ -214,6 +216,7 @@ async function main() {
   errors.push(...unknownFileErrors(report))
   errors.push(...pictureBatchErrors(report, previewPreload))
   errors.push(...convertErrors(report, previewPreload))
+  errors.push(...aiMarkErrors(report, previewPreload))
   errors.push(...versionHistoryErrors(report, previewPreload))
   errors.push(...fileLockErrors(report, previewPreload))
   errors.push(...pdfPictureDecoderErrors(report))

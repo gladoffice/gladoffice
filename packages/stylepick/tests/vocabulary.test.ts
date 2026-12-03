@@ -288,6 +288,25 @@ describe('the generated style vocabulary', () => {
     expect(definitionSwatch('academic-paper', ROOT)?.[2]).toBe('#1F4E9C')
   })
 
+  test('batch 7 showcase prompts keep to their style: abstract letters for kinetic type, no character pictures in a terminal', () => {
+    const plan = JSON.parse(readFileSync(join(ROOT, 'stimuli/plan.json'), 'utf8')) as {
+      id: string
+      prompt?: string
+    }[]
+    const prompt = (id: string) => plan.find((p) => p.id === id)?.prompt ?? ''
+    for (const theme of ['still', 'scene']) {
+      const kinetic = prompt(`kinetic-type--${theme}`)
+      expect(kinetic, theme).toContain('letter shapes')
+      expect(kinetic, theme).not.toMatch(/\bNo text, letters\b/)
+      const terminal = prompt(`terminal-session--${theme}`)
+      expect(terminal, theme).toContain('box-drawn panel')
+      expect(terminal, theme).not.toMatch(/block[- ]character/)
+      // its output lines are blurred text: the closing rule forbids only readable text
+      expect(terminal, theme).toContain('Text as blurred unreadable monospaced lines')
+      expect(terminal, theme).not.toMatch(/\bNo text, letters\b/)
+    }
+  })
+
   test('every alias points to a vocabulary id', () => {
     const ids = new Set(rows(built.get('styles.json')!).map((r) => r.id))
     const targets = Object.values(JSON.parse(built.get('aliases.json')!) as Record<string, string>)

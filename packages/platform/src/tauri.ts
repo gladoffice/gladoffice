@@ -132,6 +132,22 @@ function pathHandle(path: string): PathHandle {
       const bytes = await invoke<ArrayBuffer>('read_file', { path })
       return new File([bytes], name, { type: mimeTypeForName(name), lastModified: Date.now() })
     },
+    // a save's check reads only the ranges it needs, never the whole file
+    async ranges() {
+      const size = await invoke<number | null>('file_size', { path })
+      if (size === null) return undefined
+      return {
+        size,
+        read: async (from: number, to: number) =>
+          new Uint8Array(
+            await invoke<ArrayBuffer>('read_file_range', {
+              path,
+              offset: from,
+              length: Math.max(0, to - from),
+            }),
+          ),
+      }
+    },
     async isSameEntry(other) {
       return (other as Partial<PathHandle> | undefined)?.path === path
     },
@@ -169,10 +185,12 @@ interface DocumentHandle extends BrowserFileHandle {
   readonly uri: string
 }
 
-function documentHandle(uri: string, name: string): DocumentHandle {
+function documentHandle(uri: string, name: string, created = false): DocumentHandle {
   return {
     name,
     uri,
+    writeOnly: true,
+    ...(created ? { created: true as const } : {}),
     async getFile() {
       throw new UnsupportedCapabilityError('Reading a saved document')
     },
@@ -240,7 +258,8 @@ export const documentPickers: BrowserPickers = {
       name: suggestedName,
     })
     if (!picked) throw cancelled()
-    return documentHandle(picked.uri, picked.name)
+    // the system's picker makes a new document for every save it picks
+    return documentHandle(picked.uri, picked.name, true)
   },
 }
 
@@ -428,28 +447,31 @@ export function desktopBridgeChannel(): DesktopBridgeChannel {
 }
 
 /**
- * An editor frame inside the app, and the mobile app's shell: the app's keychain and
- * fetch, nothing else. Files open and save as in a browser there.
+ * An editor frame inside the app: the app's fetch, nothing else. No keychain: only the
+ * shell reads the remembered AI key (docs/spec/ai.md, Keys stay in the shell). Files open
+ * and save as in a browser there.
  */
 export function tauriFrameOptions(): PlatformOptions {
-  return {
-    keychain: tauriKeychain,
-    fetch: desktopFetch,
-    app: isTauriMobile() ? 'mobile' : 'desktop',
-  }
+  return { fetch: desktopFetch, app: isTauriMobile() ? 'mobile' : 'desktop' }
 }
+
+/** The mobile app's shell: a frame's options and the keychain. */
+const tauriMobileShellOptions = (): PlatformOptions => ({
+  ...tauriFrameOptions(),
+  keychain: tauriKeychain,
+})
 
 export function tauriPlatformOptions(): PlatformOptions {
   const mobile = tauriMobileSystem()
   // Android saves through its document picker; iOS has none yet and downloads.
   if (mobile === 'android')
     return {
-      ...tauriFrameOptions(),
+      ...tauriMobileShellOptions(),
       pickers: () => documentPickers,
       abortIsClose: true,
       storage: pathHandleStorage(new IndexedDbStorage()),
     }
-  if (mobile) return tauriFrameOptions()
+  if (mobile) return tauriMobileShellOptions()
   return {
     pickers: () => tauriPickers,
     abortIsClose: true,

@@ -8,7 +8,8 @@
  */
 import type { EffectSound } from '../types'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
-import { SFX_RATE, dataUrlBytes, idleSlice, isEffectSound, soundKey } from './sounds'
+import { dataUrlBytes } from '@gladoffice/platform/base64'
+import { SFX_RATE, idleSlice, isEffectSound, soundKey } from './sounds'
 import { effectSounding } from '../media/audible'
 
 /** what the player needs of Web Audio (a test gives its own) */

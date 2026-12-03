@@ -164,14 +164,14 @@ export class Animator {
     const long = model.framesOf(doc.layers).length * doc.width * doc.height > LONG
     let shots: Shot[]
     if (long) {
-      ed.busy = true
+      ed.hold('animation')
       await nextPaint()
     }
     try {
       if (!this.playing) return
       shots = compose(doc)
     } finally {
-      if (long) ed.busy = false
+      if (long) ed.release('animation')
     }
     if (!this.playing) return
     this.stopRun = run(

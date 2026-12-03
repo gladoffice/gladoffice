@@ -86,6 +86,14 @@ export const promptPath = (id: string, lang: string) =>
 export const fieldsPath = (id: string) =>
   `${DATA_HASH}/fields/${String(briefBucket(id)).padStart(2, '0')}.json`
 
+/**
+ * `<hash>/never/<lang>/<bucket>.json`: `{ [styleId]: string[] }`, the bucket's never lists as
+ * the final check's sentences in that data language (4.5; 8.1, Final check), outside the
+ * language buckets so those keep their size. A style without a list is absent.
+ */
+export const neverSentencesPath = (id: string, lang: string) =>
+  `${DATA_HASH}/never/${promptDataLang(lang)}/${String(briefBucket(id)).padStart(2, '0')}.json`
+
 /** The prompt from a fetched bucket file; '' for a style the file does not hold. */
 export async function stylePrompt(
   file: Record<string, StylePromptData>,
@@ -220,14 +228,28 @@ export function createPrompts(
 ): (style: string, options: PromptOptions) => Promise<string> {
   return async (style, options) => {
     const path = promptPath(style, options.lang)
-    const [file, fields] = await Promise.all([
+    // a missing file only leaves its part out; a corrupt one is an error, never a quiet gap
+    const optional = <T>(file: string): Promise<Record<string, T>> =>
+      (read(file) as Promise<Record<string, T>>).catch((err: unknown) => {
+        if (err instanceof SyntaxError) throw err
+        return {}
+      })
+    const [file, fields, never] = await Promise.all([
       read(path) as Promise<Record<string, StylePromptData>>,
-      // a missing fields file only leaves the prompt without the numbers
-      (read(fieldsPath(style)) as Promise<Record<string, StyleFields>>).catch(
-        (): Record<string, StyleFields> => ({}),
-      ),
+      // without the fields file the prompt has no numbers
+      optional<StyleFields>(fieldsPath(style)),
+      // the never sentences only go into the final check, which an AI prompt (not a DESIGN.md,
+      // a user prompt whatever the purpose) leaves out
+      options.purpose === 'ai' && options.kind !== 'designmd'
+        ? ({} as Record<string, string[]>)
+        : optional<string[]>(neverSentencesPath(style, options.lang)),
     ])
-    const data = file[style] && { ...file[style], ...fields?.[style] }
+    const own = never?.[style]
+    const data = file[style] && {
+      ...file[style],
+      ...fields?.[style],
+      ...(own ? { never: own } : {}),
+    }
     const text = data ? await stylePrompt({ [style]: data }, style, options) : ''
     if (!text) throw new Error(`${path}: no prompt for ${style}`)
     return text

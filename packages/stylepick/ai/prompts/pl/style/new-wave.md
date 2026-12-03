@@ -1,17 +1,18 @@
 ---
 id: new-wave
 dimension: style
-summary: "Warstwowe pola koloru, paski rastra półtonowego i przechylone bloki, które celowo łamią siatkę, z neonowymi akcentami na czerni."
+summary: "Przełamanie szwajcarskiej typografii: schodkowe wiersze na nakładających się rastrach cyjanu, magenty i żółci, na jasnym papierze."
+source: {"summary":"b76ac1b4","how":"1707996e","accent":"9e12618e","avoid":"b6e53884","prompt":"db33c938"}
 ---
 
 ## How it works
-Nakładaj warstwami płaskie pola koloru, paski zdjęć w rastrze półtonowym, papier w kratkę i drobne znaki, takie jak szlaczki, kropki i trójkąty. Łam siatkę celowo: przechylaj bloki o pięć do piętnastu stopni, pozwól elementom zachodzić na siebie i wychodzić poza krawędź, układaj kształty schodkowo w dół jak po schodach. Pracuj na czerni lub bieli z dwoma lub trzema neonowymi akcentami: gorącym różem, elektryczną żółcią lub jaskrawym błękitem. Rozłóż elementy na całym kadrze z małymi odstępami.
+Zacznij od szwajcarskiej siatki i celowo ją przełam. Układaj tekst schodkowo, z szerokimi odstępami. Mieszaj rozmiary i grubości w jednym wierszu, zamykaj słowa w ramkach lub podkreślaj je grubymi liniami. Nakładaj przezroczyste rastry cyjanu, magenty i żółci, tak by nadruk tworzył nowe kolory, dodaj fragmenty grubego rastra półtonowego i lekko przechyl kilka bloków. Użyj jasnego papieru i czarnego pisma; zostaw widoczne przesunięcia pasowania barw.
 
 ## As an accent
-Zapożycz tylko przechylony stos nakładających się bloków z jednym neonowym akcentem.
+Zapożycz tylko jeden schodkowy wiersz tekstu na nakładających się rastrach cyjanu i magenty.
 
 ## Avoid
-Uporządkowana wyśrodkowana symetria, pastelowa miękkość, rendery 3D, zachody słońca i chrom w stylu synthwave, tyle warstw, że temat znika.
+Neon na czerni, poświaty, gradienty, miękkie cienie rzucane, synthwave’owe zachody słońca i chrom, uporządkowana symetria wokół środka oraz nadmiar warstw utrudniający odczytanie tekstu.
 
 ## Image prompt template
-`Grafika nowej fali z lat 80. Temat: {subject}. Warstwowe płaskie pola koloru, paski rastra półtonowego i faktury papieru w kratkę, przechylone nakładające się bloki łamiące siatkę, drobne szlaczki i trójkąty, akcenty gorącego różu i elektrycznej żółci na czerni. Bez tekstu, bez logo, bez twarzy.`
+`Szwajcarska grafika nowej fali lat 80. XX wieku na temat {subject}: nakładające się przezroczyste rastry cyjanu, magenty i żółci tworzące nadruk, fragmenty fotografii w grubym rastrze półtonowym, schodkowe bloki i grube linie na celowo przełamanej siatce, jasne tło z papieru w złamanej bieli, widoczne przesunięcia pasowania barw. Bez tekstu, liter, logo i twarzy.`

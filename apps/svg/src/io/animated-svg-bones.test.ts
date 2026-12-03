@@ -2,16 +2,21 @@
 // Bones in the animated SVG and the saved file (docs/spec/svg-bones.md, Save and export).
 import { NO_BACKGROUND } from '../model/background'
 import { describe, expect, it } from 'vitest'
-import { boneAnimation, unbindMatrix } from '../bones/bake'
-import { boneLocalMatrix, poseAt } from '../bones/pose'
+import {
+  boneAnimation,
+  MAX_SAMPLED_FRAMES,
+  PART_ERROR,
+  TooManyFramesError,
+  unbindMatrix,
+} from '../bones/bake'
 import { bone, boneTrack, group, makeProject, rect } from '../bones/testing'
 import { displayProjectAt } from '../engine/apply'
-import { evalEasing } from '../engine/easing'
 import { createGroup, createPath, createRect } from '../model/factories'
 import { applyMatrix, getNodeWorldMatrix, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
-import type { AnimTrack, Easing, Project, SceneNode } from '../model/types'
+import type { AnimTrack, Project, SceneNode } from '../model/types'
 import { exportAnimatedSvg } from './animated-svg-export'
+import { ancestors, parseTransform, readBoneCss, svgWorldMatrix } from './export-testing'
 import { serializeSvgFile } from './svg-file'
 import { prettySvg } from './svg-pretty'
 
@@ -30,6 +35,40 @@ function track(
       value,
       easing: easing ?? { kind: 'linear' },
     })),
+  }
+}
+
+/**
+ * Every frame of the exported CSS (groups, wrappers and bones, as played) draws `ids` where
+ * the editor does.
+ */
+function expectFramesDrawn(project: Project, ids: string[]): void {
+  const svg = exportAnimatedSvg(project, { loop: true })
+  const document = new DOMParser().parseFromString(svg, 'image/svg+xml')
+  const css = readBoneCss(svg)
+  // every frame before the end, and the end itself (where a play-once animation stays)
+  const times: number[] = []
+  for (let frame = 0; (frame * 1000) / project.fps < project.duration - 1e-9; frame += 1)
+    times.push((frame * 1000) / project.fps)
+  times.push(project.duration)
+  for (const time of times) {
+    const displayed = displayProjectAt(project, time)
+    for (const id of ids) {
+      const element = document.querySelector(`rect[data-name="${id}"]`)!
+      const world = svgWorldMatrix(element, css, time / project.duration)
+      const expected = getNodeWorldMatrix(displayed, id)
+      for (const point of [
+        { x: 0, y: 0 },
+        { x: 40, y: 20 },
+      ]) {
+        const actual = applyMatrix(world, point)
+        const wanted = applyMatrix(expected, point)
+        expect(
+          Math.hypot(actual.x - wanted.x, actual.y - wanted.y),
+          `${id} at ${time} ms`,
+        ).toBeLessThan(1e-3)
+      }
+    }
   }
 }
 
@@ -198,10 +237,182 @@ describe('animated SVG with bones', () => {
     }
   })
 
-  it('IK rotations are baked per frame and thinned within tolerance', () => {
+  it('animated SVG puts a part inside an animated group where the sampler draws it (review 2026-12-04)', () => {
+    // the group moves from x 0 to 100; its child, at the group's origin, hangs from a bone
+    // keyed (no IK) to turn 90° down about the artboard origin: the bone acts in artboard
+    // space, so at 1000 ms the editor draws the child at (0, 100), not at (100, 0)
+    const project = {
+      ...makeProject({
+        bones: [bone('arm', null, 0, 0, 0, 50)],
+        nodes: [group('box', ['child'], {}), rect('child', {}, 'arm')],
+        rootIds: ['box'],
+        tracks: [
+          boneTrack('arm', 'rotation', [
+            [0, 0],
+            [500, 90],
+            [1000, 90],
+          ]),
+          track('box', 'x', [
+            [0, 0],
+            [1000, 100],
+          ]),
+        ],
+      }),
+      fps: 10,
+      duration: 1000,
+    }
+    expectFramesDrawn(project, ['child'])
+  })
+
+  it('animated SVG plays an animated group and its parts from one sampled pose, at exact frame times (review 2026-12-05)', () => {
+    const hold = { kind: 'hold' } as const
+    const arm = (time: number) =>
+      boneTrack('arm', 'rotation', [
+        [0, 90],
+        [time, 90],
+      ])
+    // x linear, y held: the group's own CSS must not ease y with x's timing
+    const eased = {
+      ...makeProject({
+        bones: [bone('arm', null, 0, 0, 0, 50)],
+        nodes: [group('box', ['child'], {}), rect('child', {}, 'arm')],
+        rootIds: ['box'],
+        tracks: [
+          arm(1000),
+          track('box', 'x', [
+            [0, 0],
+            [1000, 100],
+          ]),
+          track('box', 'y', [
+            [0, 0, hold],
+            [1000, 100],
+          ]),
+        ],
+      }),
+      fps: 10,
+      duration: 1000,
+    }
+    expectFramesDrawn(eased, ['child'])
+    // a jump at 1000 ms of a 2 s, 60 fps clip falls on frame 60 exactly
+    const jump = {
+      ...makeProject({
+        bones: [bone('arm', null, 0, 0, 0, 50)],
+        nodes: [
+          group('box', ['a', 'b', 'c'], {}),
+          ...['a', 'b', 'c'].map((id) => rect(id, {}, 'arm')),
+        ],
+        rootIds: ['box'],
+        tracks: [
+          arm(2000),
+          track('box', 'x', [
+            [0, 0, hold],
+            [1000, 100],
+            [2000, 100],
+          ]),
+        ],
+      }),
+      fps: 60,
+      duration: 2000,
+    }
+    expectFramesDrawn(jump, ['a', 'b', 'c'])
+    // siblings on one bone in one group share their two conjugation animations
+    const svg = exportAnimatedSvg(jump, { loop: true })
+    expect(new Set(svg.match(/@keyframes bg-[\w-]+/g)).size).toBe(2)
+  })
+
+  it('animated SVG ends on the pose at the duration and keeps tiny matrix entries exact (review 2026-12-06)', () => {
+    const hold = { kind: 'hold' } as const
+    const scene = (tracks: AnimTrack[], fps: number, duration: number, scale = 1) => ({
+      ...makeProject({
+        bones: [bone('arm', null, 0, 0, 0, 50)],
+        nodes: [
+          group('box', ['child'], { scaleX: scale, scaleY: scale }),
+          rect('child', {}, 'arm'),
+        ],
+        rootIds: ['box'],
+        tracks,
+      }),
+      fps,
+      duration,
+    })
+    // 29.97 fps over 1001 ms: the last frame is the end exactly, where x has jumped to 100
+    expectFramesDrawn(
+      scene(
+        [
+          boneTrack('arm', 'rotation', [
+            [0, 90],
+            [1001, 90],
+          ]),
+          track('box', 'x', [
+            [0, 0, hold],
+            [1001, 100],
+          ]),
+        ],
+        29.97002997003,
+        1001,
+      ),
+      ['child'],
+    )
+    // a group scaled 0.0001 and turning, its child's bone moved 100 px: the group's matrix
+    // entries (about 0.00007) need their significant digits
+    expectFramesDrawn(
+      scene(
+        [
+          boneTrack('arm', 'x', [
+            [0, 0],
+            [1000, 100],
+          ]),
+          track('box', 'rotation', [
+            [0, 0],
+            [1000, 45],
+          ]),
+        ],
+        10,
+        1000,
+        0.0001,
+      ),
+      ['child'],
+    )
+  })
+
+  it('animated SVG samples nothing per frame without groups to draw, and refuses too many frames (review 2026-12-06)', () => {
+    // ten days at 240 fps with one opacity key: no frame is sampled, nothing is allocated
+    const still = {
+      ...makeProject({
+        bones: [],
+        nodes: [rect('box', {})],
+        tracks: [track('box', 'opacity', [[0, 0.5]])],
+      }),
+      fps: 240,
+      duration: 864_000_000,
+    }
+    const started = performance.now()
+    exportAnimatedSvg(still, { loop: true })
+    expect(performance.now() - started).toBeLessThan(250)
+    // a part in an animated group over more frames than MAX_SAMPLED_FRAMES: a clear refusal
+    const long = {
+      ...makeProject({
+        bones: [bone('arm', null, 0, 0, 0, 50)],
+        nodes: [group('box', ['child'], {}), rect('child', {}, 'arm')],
+        rootIds: ['box'],
+        tracks: [
+          track('box', 'x', [
+            [0, 0],
+            [1000, 100],
+          ]),
+        ],
+      }),
+      fps: 60,
+      duration: ((MAX_SAMPLED_FRAMES + 60) * 1000) / 60,
+    }
+    expect(() => exportAnimatedSvg(long, { loop: true })).toThrow(TooManyFramesError)
+  })
+
+  it('IK rotations are baked per frame and thinned so every part stays within the part error', () => {
     const project = leg()
     const svg = exportAnimatedSvg(project, { loop: true })
     const css = readBoneCss(svg)
+    const document = new DOMParser().parseFromString(svg, 'image/svg+xml')
     const frames = Math.round((project.duration * project.fps) / 1000)
     for (const id of ['thigh', 'shin']) {
       const animation = boneAnimation(project, id, {
@@ -220,11 +431,28 @@ describe('animated SVG with bones', () => {
       expect(keyframes.slice(0, -1).every((key) => key.timing === 'linear')).toBe(true)
       expect(keyframes.length).toBeLessThan(frames + 1)
       expect(keyframes.length).toBeGreaterThan(2)
-      for (let frame = 0; frame <= frames; frame += 1) {
-        const time = (frame * 1000) / project.fps
-        const exported = boneAt(keyframes, time / project.duration).rotation
-        const solved = poseAt(project, time)[id].rotation
-        expect(turnDifference(exported, solved), `${id} at frame ${frame}`).toBeLessThan(0.0501)
+    }
+    // every part's corners within PART_ERROR of the sampler's at every frame
+    for (let frame = 0; frame <= frames; frame += 1) {
+      const time = (frame * 1000) / project.fps
+      const displayed = displayProjectAt(project, time)
+      for (const id of ['thighPart', 'shinPart']) {
+        const element = document.querySelector(`rect[data-name="${id}"]`)!
+        const world = svgWorldMatrix(element, css, time / project.duration)
+        const expected = getNodeWorldMatrix(displayed, id)
+        for (const point of [
+          { x: 0, y: 0 },
+          { x: 40, y: 0 },
+          { x: 0, y: 20 },
+          { x: 40, y: 20 },
+        ]) {
+          const actual = applyMatrix(world, point)
+          const wanted = applyMatrix(expected, point)
+          expect(
+            Math.hypot(actual.x - wanted.x, actual.y - wanted.y),
+            `${id} at frame ${frame}`,
+          ).toBeLessThanOrEqual(PART_ERROR + 1e-3)
+        }
       }
     }
   })
@@ -291,122 +519,8 @@ function leg(): Project {
   })
 }
 
-function turnDifference(a: number, b: number): number {
-  return Math.abs(((((a - b) % 360) + 540) % 360) - 180)
-}
-
-function ancestors(element: Element): Element[] {
-  const chain: Element[] = []
-  for (let current = element.parentElement; current; current = current.parentElement) {
-    if (current.localName === 'svg') break
-    chain.unshift(current)
-  }
-  return chain
-}
-
 function expectMatrix(actual: Matrix, expected: Matrix): void {
   for (const key of ['a', 'b', 'c', 'd', 'e', 'f'] as const) {
     expect(actual[key]).toBeCloseTo(expected[key], 5)
   }
-}
-
-interface BoneKey {
-  offset: number
-  local: { x: number; y: number; rotation: number }
-  timing: string
-}
-
-function readLocal(css: string): BoneKey['local'] {
-  const match = /^translate\((-?[\d.e-]+)px, (-?[\d.e-]+)px\) rotate\((-?[\d.e-]+)deg\)$/.exec(
-    css.trim(),
-  )
-  if (!match) throw new Error(`unexpected bone transform ${css}`)
-  return { x: Number(match[1]), y: Number(match[2]), rotation: Number(match[3]) }
-}
-
-/** Each bone class's keyframes; a static bone is one key. */
-function readBoneCss(svg: string): Map<string, BoneKey[]> {
-  const result = new Map<string, BoneKey[]>()
-  const rules =
-    /\.(b-[\w-]+)\{transform-box:view-box;transform-origin:0 0;transform:([^;]+);(?:animation-name:([\w-]+);)?/g
-  for (const [, className, transform, name] of svg.matchAll(rules)) {
-    if (!name) {
-      result.set(className, [{ offset: 0, local: readLocal(transform), timing: 'linear' }])
-      continue
-    }
-    const body = new RegExp(`@keyframes ${name}\\{(.*?)\\}\\}`).exec(svg)![1] + '}'
-    const keys = [
-      ...body.matchAll(/([\d.]+)%\{transform:([^;]+);(?:animation-timing-function:([^;]+);)?\}/g),
-    ]
-    result.set(
-      className,
-      keys.map(([, percent, value, timing]) => ({
-        offset: Number(percent) / 100,
-        local: readLocal(value),
-        timing: timing ?? 'linear',
-      })),
-    )
-  }
-  return result
-}
-
-function timingEasing(timing: string): Easing {
-  if (timing === 'linear') return { kind: 'linear' }
-  if (timing === 'steps(1, end)') return { kind: 'hold' }
-  const values = /^cubic-bezier\(([^)]*)\)$/.exec(timing)![1].split(',').map(Number)
-  return { kind: 'bezier', p1: { x: values[0], y: values[1] }, p2: { x: values[2], y: values[3] } }
-}
-
-/** A bone's local values at `offset` (0…1 of the animation), as a browser plays the CSS. */
-function boneAt(keys: BoneKey[], offset: number): BoneKey['local'] {
-  if (keys.length === 1 || offset <= keys[0].offset) return keys[0].local
-  for (let index = 0; index < keys.length - 1; index += 1) {
-    const left = keys[index]
-    const right = keys[index + 1]
-    if (offset > right.offset + 1e-12) continue
-    const progress = (offset - left.offset) / (right.offset - left.offset)
-    const eased = evalEasing(timingEasing(left.timing), progress)
-    const mix = (key: keyof BoneKey['local']) =>
-      left.local[key] + (right.local[key] - left.local[key]) * eased
-    return { x: mix('x'), y: mix('y'), rotation: mix('rotation') }
-  }
-  return keys.at(-1)!.local
-}
-
-/** The transform attribute shapes the serializer writes. */
-function parseTransform(value: string): Matrix {
-  let matrix: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
-  for (const [, name, args] of value.matchAll(/(\w+)\(([^)]*)\)/g)) {
-    const n = args
-      .split(/[\s,]+/)
-      .filter(Boolean)
-      .map(Number)
-    let next: Matrix
-    if (name === 'matrix') next = { a: n[0], b: n[1], c: n[2], d: n[3], e: n[4], f: n[5] }
-    else if (name === 'translate') next = { a: 1, b: 0, c: 0, d: 1, e: n[0], f: n[1] ?? 0 }
-    else if (name === 'scale') next = { a: n[0], b: 0, c: 0, d: n[1] ?? n[0], e: 0, f: 0 }
-    else if (name === 'rotate') next = boneLocalMatrix({ x: 0, y: 0, rotation: n[0] })
-    else throw new Error(`unexpected transform ${name}`)
-    matrix = multiplyMatrices(matrix, next)
-  }
-  return matrix
-}
-
-/** The element's matrix in the artboard at `offset`: every ancestor's static or CSS transform. */
-function svgWorldMatrix(element: Element, css: Map<string, BoneKey[]>, offset: number): Matrix {
-  let matrix: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
-  for (const current of [...ancestors(element), element]) {
-    const boneClass = current
-      .getAttribute('class')
-      ?.split(' ')
-      .find((name) => name.startsWith('b-'))
-    if (boneClass)
-      matrix = multiplyMatrices(matrix, boneLocalMatrix(boneAt(css.get(boneClass)!, offset)))
-    const transform = current.getAttribute('transform')
-    if (transform) matrix = multiplyMatrices(matrix, parseTransform(transform))
-  }
-  // a pure move is written as the rectangle's own x and y
-  const x = Number(element.getAttribute('x') ?? 0)
-  const y = Number(element.getAttribute('y') ?? 0)
-  return multiplyMatrices(matrix, { a: 1, b: 0, c: 0, d: 1, e: x, f: y })
 }

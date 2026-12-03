@@ -636,6 +636,14 @@ export default {
   saveFormat_gladsheet: 'Spreadsheet GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Folder spreadsheet GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder desain GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
+  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   saveFormat_lottie: 'Animasi Lottie (.json)',
   saveFormat_dotlottie: 'Animasi dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG Teroptimasi (.svg)',
@@ -730,8 +738,7 @@ export default {
   versionNote: 'Catatan',
   settingsAskNote: 'Minta catatan saat menyimpan',
   gitFolderDisable: 'Berhenti menyimpan riwayat',
-  gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+  gitRestoreConfirm: 'Pulihkan {name} di disk ke versi {time}? Hasilnya menjadi versi berikutnya.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Sematkan font',
   fontEmbedList: 'Font yang akan disematkan',
@@ -784,7 +791,8 @@ export default {
   openElsewhereSaveBlocked:
     'File “{name}” terbuka di jendela lain sehingga tidak disimpan di sini. Pilih “Edit di sini” terlebih dahulu.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name} memerlukan GladOffice versi lebih baru',
+  newerFile:
+    'File ini dibuat dengan versi GladOffice yang lebih baru. Perbarui GladOffice untuk membukanya.',
+  newerFileGet: 'Unduh GladOffice terbaru',
 } satisfies ShellStrings

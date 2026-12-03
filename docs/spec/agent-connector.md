@@ -395,8 +395,8 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
 - **MCP.** The envelope is always the first content block (a partial batch's prose summary,
   download links and pictures follow it), and the same object is the result's
   `structuredContent`. No tool declares an `outputSchema`: one per tool would add about
-  9 KB to `tools/list` (it is repeated for every tool), over the 80 KiB budget
-  (`packages/cli/tests/mcp.test.ts`); the envelope's keys above are the contract and
+  9 KB to `tools/list` (it is repeated for every tool), over the 80 KiB budget of the time
+  (96 KiB since 2026-12-03; `packages/cli/tests/mcp.test.ts`); the envelope's keys above are the contract and
   `detail` stays open.
 - **Live errors.** A refusal from the open app is the same envelope with code
   `live_refused` and the app's own code in `detail.app_code` (`invalid`, `forbidden`,

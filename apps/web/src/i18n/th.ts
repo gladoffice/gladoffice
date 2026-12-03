@@ -622,6 +622,14 @@ export default {
   saveFormat_gladsheet: 'สเปรดชีต GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'โฟลเดอร์สเปรดชีต GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'โฟลเดอร์ดีไซน์ GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
+  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   saveFormat_lottie: 'ภาพเคลื่อนไหว Lottie (.json)',
   saveFormat_dotlottie: 'ภาพเคลื่อนไหว dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG แบบลดขนาดไฟล์ (.svg)',
@@ -717,7 +725,7 @@ export default {
   settingsAskNote: 'ถามหาหมายเหตุเมื่อบันทึก',
   gitFolderDisable: 'หยุดเก็บประวัติ',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    'แทนที่ {name} บนดิสก์ด้วยเวอร์ชันเมื่อ {time} หรือไม่ เวอร์ชันนี้จะเป็นเวอร์ชันถัดไป',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'ฝังฟอนต์',
   fontEmbedList: 'ฟอนต์ที่จะฝัง',
@@ -770,7 +778,7 @@ export default {
   openElsewhereSaveBlocked:
     'ไฟล์ “{name}” เปิดอยู่ในหน้าต่างอื่น จึงไม่ได้บันทึกในหน้าต่างนี้ ให้เลือก “แก้ไขที่นี่” ก่อน',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: 'ต้องใช้ GladOffice เวอร์ชันใหม่กว่าเพื่อเปิด {name}',
+  newerFile: 'ไฟล์นี้สร้างด้วย GladOffice เวอร์ชันที่ใหม่กว่า อัปเดต GladOffice เพื่อเปิดไฟล์',
+  newerFileGet: 'ดาวน์โหลด GladOffice เวอร์ชันล่าสุด',
 } satisfies ShellStrings

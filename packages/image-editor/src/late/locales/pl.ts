@@ -21,7 +21,7 @@ export default {
   ocrFailed: 'Nie udało się rozpoznać tekstu. Sprawdź połączenie i spróbuj ponownie.',
   ocrCopied: 'Skopiowano',
   ocrAddLayers: 'Dodaj jako warstwy tekstowe',
-  smartFill: 'Smart',
+  smartFill: 'Inteligentne',
   aiFillHint:
     'Usuń obiekt lub drobną niedoskonałość obrazu za pomocą modelu AI. Przy pierwszym użyciu model zostanie pobrany (około 14 MB).',
   aiFillHintInApp: 'Usuń obiekt lub drobną niedoskonałość obrazu za pomocą modelu AI.',
@@ -56,4 +56,10 @@ export default {
   alignVCenter: 'Wyrównaj środki w pionie',
   alignBottom: 'Wyrównaj dolne krawędzie',
   applyingFilter: 'Stosowanie filtra… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'Powiększanie…',
 } satisfies Record<keyof typeof en, string>

@@ -118,5 +118,10 @@
   "0a843fed330264c4": "Tira um elemento do fluxo, define suas restrições ou o mantém fixo ao rolar a página",
   "4a02176984da885c": "Ajustes para tablet ou celular: ocultar, ordem, tamanho, texto, menu, accordion, linha com swipe, ratio de recorte, chamada para ação fixa e reset",
   "c1cb75eba208f790": "Torna a página responsiva: converte uma página de site sem layout automático para esse tipo de layout, sem mover nada",
-  "6546315a341d537f": "Envie separadamente. Substitui um modelo (16 MiB no total). Retorna os IDs das páginas preenchidas na ordem das linhas."
+  "6546315a341d537f": "Envie separadamente. Substitui um modelo (16 MiB no total). Retorna os IDs das páginas preenchidas na ordem das linhas.",
+  "6923bcfbfd8b2ee5": "slide mestre e layouts",
+  "5de2ca2cc3a9f29b": "Edita o slide mestre e os layouts de uma apresentação, como no modo de exibição Slide Mestre. Os slides acompanham as alterações (formas do mestre em todos os slides, espaços reservados reposicionados e reestilizados, planos de fundo herdados)",
+  "becacc265d2d58a6": "Adiciona um layout de slide e retorna seu ID (created) para setSlideLayout",
+  "4ea6ff72ae3647c7": "Renomeia um layout de slide (layout)",
+  "784c30ddab6dbd12": "Exclui um layout de slide (layout) que nenhum slide usa (cada apresentação mantém pelo menos um)"
 }

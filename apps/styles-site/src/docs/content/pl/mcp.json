@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "Szukaj operacji i tematów guide we wszystkich dziedzinach",
   "4bedfbc1df7aecb5": "grupa lub nazwa operacji; dla slides: design | spec, dla design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "Edytuj partyturę .gladmusic za pomocą partii operacji wymienionych w guide(\"music\"). Najpierw sprawdź ich pola w guide(\"music\", <group>). Operacje używają identyfikatorów i indeksów z odpowiedniego narzędzia *_read. detail.check podaje liczbę uwag z weryfikatora. importScore wymaga nowej ścieżki out.",
-  "49ccca92e13eb6f0": "apply, conform apply: zapisz w tym miejscu zamiast nadpisywać plik (importScore wymaga out lub force)"
+  "49ccca92e13eb6f0": "apply, conform apply: zapisz w tym miejscu zamiast nadpisywać plik (importScore wymaga out lub force)",
+  "89c0df2fc5a07ae1": "tylko obrazy podanego typu (photo, illustration, painted, texture, …)",
+  "cc9dea3fa6e06c46": "wzorzec slajdów i układy prezentacji zamiast jej stron (strona 0 to wzorzec, dalej są układy z symbolami zastępczymi i slajdami); edytuj je za pomocą operacji masters"
 }

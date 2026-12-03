@@ -77,6 +77,37 @@ describe('authored libraries', () => {
     expect(COLOUR_ROLES).toContain('line')
   })
 
+  test('the shape checker rejects radii out of range and unknown radius roles', () => {
+    expect(
+      messages(checkShapes, { radius: 0, mask: 'none', radii: { button: 0.9, sofa: 0.1 } }),
+    ).toEqual(['radii.button out of 0–0.5', 'radii.sofa is not a radius role'])
+    expect(
+      messages(checkShapes, { radius: 0, mask: 'none', radii: { card: 0, image: 0.5 } }),
+    ).toEqual([])
+  })
+
+  test('the seeded shape options give elements radii of their own (4.2, Per-element radius)', () => {
+    const radii = (id: string) => SHAPES.find((o) => o.id === id)?.values.radii
+    expect(radii('square')).toEqual({ button: 0, input: 0, badge: 0 })
+    expect(radii('circle-frame')).toMatchObject({ card: 0, button: 0.5 })
+    expect(radii('crisp')).toMatchObject({ button: 0.5 })
+    expect(radii('pill')).toMatchObject({ card: 0.06 })
+  })
+
+  test('the motion checker rejects states out of range and easings that are not timing functions', () => {
+    const motion = MOTION.find((o) => o.id === 'calm-fade')!.values
+    expect(
+      messages(checkMotion, {
+        ...motion,
+        states: { hover: { tint: 2, easing: 'red' }, press: { lift: -1 }, focus: {} },
+      }),
+    ).toEqual([
+      'states.hover.tint out of 0–0.4',
+      'states.hover.easing: not a timing function',
+      'states.focus: only hover and press',
+    ])
+  })
+
   test('the photo checker rejects filter values out of range', () => {
     expect(messages(checkPhotos, { filters: { brightness: 250, sepia: -1 } })).toEqual([
       'filters.brightness out of 0–200',

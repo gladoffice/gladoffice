@@ -104,7 +104,8 @@ export async function convertFiles(
     }
     try {
       const out = await convertOne(job.file, choice, settings, options, batch)
-      const { ext } = choice.target
+      // a video is named by what was written: an MP4 the browser wrote as WebM is a .webm
+      const ext = VIDEO_EXTS[out.mimeType.split(';')[0]!] ?? choice.target.ext
       // several pages as pictures, or a folder, come as a zip: `deck-jpg.zip`;
       // a target whose own file is a zip (a dotLottie) keeps its name
       const zipped = out.mimeType === 'application/zip' && !ZIP_TARGETS.has(ext)
@@ -136,6 +137,9 @@ export async function convertedOutput(files: readonly ConvertedFile[]): Promise<
   })
   return out && { id: crypto.randomUUID(), lastModified: Date.now(), ...out }
 }
+
+/** a video's extension by the type of what was written (`motionExport` falls back to the other) */
+const VIDEO_EXTS: Record<string, string> = { 'video/mp4': 'mp4', 'video/webm': 'webm' }
 
 /** targets whose own file is a zip, named as themselves */
 const ZIP_TARGETS = new Set(['zip', 'lottie'])

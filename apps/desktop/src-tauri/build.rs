@@ -21,6 +21,8 @@ pub const COMMANDS: &[&str] = &[
     "git_compare",
     "git_set_note",
     "read_file",
+    "file_size",
+    "read_file_range",
     "write_file",
     "pick_save_document",
     "write_document",
@@ -47,6 +49,7 @@ pub const COMMANDS: &[&str] = &[
     "agent_settings_get",
     "agent_settings_set",
     "font_file",
+    "linux_distro",
 ];
 
 /// The content origin's pages (docs/spec/architecture.md, Outside content), built by the web

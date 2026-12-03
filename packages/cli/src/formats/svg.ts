@@ -8,6 +8,7 @@
 import { basename } from 'node:path'
 import {
   applySvgOps,
+  newChecks,
   SVG_GUIDE_INTRO,
   svgChanges,
   svgGuideHowTo,
@@ -32,7 +33,7 @@ import {
 import { NewerFormatError } from '@gladoffice/platform/newer-format'
 import { CliError, EXIT, newerFormatError } from '../result'
 
-export { applySvgOps, describeSvgObject, svgChanges, UnknownIdError }
+export { applySvgOps, describeSvgObject, newChecks, svgChanges, UnknownIdError }
 export type { Project as SvgProject }
 
 /** A drawing as the editor opens it, with what the import had to leave out. */

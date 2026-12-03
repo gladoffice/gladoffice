@@ -161,4 +161,12 @@ describe('motion families', () => {
       X: 'fade',
     })
   })
+
+  it('kinetic-type pops its title letter by letter; soft-utility-ui enters with a gentle squash-pop', () => {
+    const kinetic = familySlots(familyOf({ styles: ['kinetic-type'] }, categoryOf))
+    expect(kinetic.title).toEqual({ effect: 'text-pop', split: 'grapheme' })
+    const soft = familySlots(familyOf({ styles: ['soft-utility-ui'] }, categoryOf))
+    const gentle = { effect: 'squash-pop', params: { k: 0.04 } }
+    expect(soft).toMatchObject({ S: gentle, appS: gentle, card: gentle })
+  })
 })

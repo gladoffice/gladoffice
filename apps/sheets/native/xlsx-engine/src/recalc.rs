@@ -10,7 +10,7 @@
 //! or evaluation error surfaces as a normal engine error and the renderer
 //! keeps showing cached values.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use ironcalc::base::Model;
@@ -121,12 +121,17 @@ impl RecalcCache {
         // Take the entry out while working on it: an error mid-apply leaves
         // the model in an unknown state, and a removed entry can never be
         // reused by the next request.
+        // every cell the model holds an edit for is still in the edit set (one lookup each:
+        // a scan of the edit list per key was quadratic in a large paste)
         let resident = self.entries.remove(session_id).filter(|entry| {
-            entry.applied.keys().all(|key| {
-                edits
-                    .iter()
-                    .any(|edit| edit.sheet == key.0 && edit.row == key.1 && edit.column == key.2)
-            })
+            let wanted: HashSet<(&str, u32, u32)> = edits
+                .iter()
+                .map(|edit| (edit.sheet.as_str(), edit.row, edit.column))
+                .collect();
+            entry
+                .applied
+                .keys()
+                .all(|key| wanted.contains(&(key.0.as_str(), key.1, key.2)))
         });
         let cached = resident.is_some();
         // IronCalc can panic on input it does not expect. `load` refuses the

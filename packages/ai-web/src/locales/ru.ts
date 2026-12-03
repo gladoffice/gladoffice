@@ -3,8 +3,8 @@ import type { AiPanelStrings } from './en'
 
 export default {
   settingsSummary: 'Поставщик ИИ и настройки локального ключа',
-  statusKeyRemembered: 'key remembered',
-  statusKeySession: 'key for this session only',
+  statusKeyRemembered: 'ключ сохранён',
+  statusKeySession: 'ключ только на этот сеанс',
   byokTitle: 'Используйте свой ключ',
   byokNote:
     'У GladOffice нет сервера ИИ, аккаунта или кредитов. С выбранным поставщиком связываются только кнопки «Отправить» и «Проверить подключение», и он может брать плату за использование.',

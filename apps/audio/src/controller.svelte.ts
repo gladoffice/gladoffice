@@ -7,7 +7,10 @@
  */
 import {
   type AudioDoc,
+  fitChannels,
+  isSilent,
   mix,
+  MixTooLongError,
   remap,
   resample,
   type Channels,
@@ -106,6 +109,10 @@ export class AudioController {
   /** plays a sound effect's preview, apart from the transport */
   #audition = new Player()
   #recording: Recording | undefined
+  /** aborted when the editor closes: a microphone request still pending then never records */
+  #closed = new AbortController()
+  /** Record was pressed and the microphone request has not settled */
+  #starting = false
   #clock: ReturnType<typeof setInterval> | undefined
   #frame = 0
   #mixed: { tracks: unknown; channels: Channels } | undefined
@@ -408,15 +415,30 @@ export class AudioController {
           bytes = new Uint8Array(await file.arrayBuffer())
           const decoded = await decodeAudio(bytes, { signal })
           signal.throwIfAborted()
-          return remap(
-            resample(decoded.channels, decoded.sampleRate, this.rate),
-            this.doc.channelCount,
+          // only the fewer channels are resampled: mixed down first, spread after
+          const channels = fitChannels(decoded.channels, this.doc.channelCount, (c) =>
+            resample(c, decoded.sampleRate, this.rate),
           )
+          // a project keeps the file's own bytes when its reader takes them back the same
+          // (docs/format/gladaudio.md, Media), judged by the bytes, never the name; a
+          // project's mix and a video's sound are written as render sources
+          const name = (file as File).name ?? ''
+          if (!decoded.mixed)
+            (await import('@gladoffice/audio-core/source-keep')).keepImported(channels, {
+              bytes,
+              rate: decoded.sampleRate,
+              channels: decoded.channels.length,
+              frames: decoded.channels[0]?.length ?? 0,
+              ...(name ? { name } : { origin: 'recording' }),
+            })
+          return channels
         },
         cancellable,
       )
     } catch (error) {
-      if (!cancelled(error))
+      // a project imported as its mix may be too long to mix in memory
+      if (error instanceof MixTooLongError) this.message = this.t('mixTooLong')
+      else if (!cancelled(error))
         this.message = this.t(decodeFailure(bytes), { name: (file as File).name ?? '' })
       return undefined
     }
@@ -612,7 +634,9 @@ export class AudioController {
         crossfade ? b : Math.min(b, a + PREVIEW * this.rate),
       )
       // the same op on a copy of the part, outside the document and its history
-      const out = await (await effectRun()).effectOnPart({
+      const out = await (
+        await effectRun()
+      ).effectOnPart({
         part,
         rate: this.rate,
         op: crossfade ? this.#crossfadeOp(values[0]!, cursor - a) : effectOp(effect, values),
@@ -649,8 +673,14 @@ export class AudioController {
       track.clips.length !== 1 ||
       track.mute ||
       track.volume !== 1 ||
+      track.pan ||
       track.ducking ||
+      (clip.volume ?? 1) !== 1 ||
+      clip.fadeIn ||
+      clip.fadeOut ||
       clip.at !== 0 ||
+      // a silence holds no samples: mixed, as zeros
+      isSilent(clip.source) ||
       clip.source.length !== this.doc.channelCount
     )
       return undefined
@@ -695,16 +725,23 @@ export class AudioController {
     if (range && !loop && (from < range[0] || from >= range[1])) from = range[0]
     this.player.stop()
     const request = ++this.#request
-    if (!this.#ready()) {
-      this.busy = true
-      try {
-        await nextPaint()
+    try {
+      if (!this.#ready()) {
+        this.busy = true
+        try {
+          await nextPaint()
+          if (request !== this.#request) return
+          this.#mix()
+        } finally {
+          this.busy = false
+        }
         if (request !== this.#request) return
-        this.#mix()
-      } finally {
-        this.busy = false
       }
-      if (request !== this.#request) return
+    } catch (error) {
+      // a timeline longer than memory mixes: said, and the project stays open to edit
+      if (!(error instanceof MixTooLongError)) throw error
+      this.message = this.t('mixTooLong')
+      return
     }
     this.#play(
       this.#mix(),
@@ -785,16 +822,23 @@ export class AudioController {
       if (channels) this.#recorded(channels)
       return
     }
+    // a second Record while the browser still asks for the microphone does nothing: one
+    // request, one recorder, which Stop or the editor's close then ends
+    if (this.#starting) return
+    this.#starting = true
     this.stop()
     this.message = ''
     try {
       const { startRecording } = await import('./recorder')
-      this.#recording = await startRecording((level) => (this.level = level))
+      this.#recording = await startRecording((level) => (this.level = level), this.#closed.signal)
+      this.#starting = false
       this.recording = true
       const started = performance.now()
       this.elapsed = 0
       this.#clock = setInterval(() => (this.elapsed = (performance.now() - started) / 1000), 100)
     } catch (error) {
+      this.#starting = false
+      if (this.#closed.signal.aborted) return
       // the user or the page's settings said no: say where to allow it
       const blocked = error instanceof DOMException && error.name === 'NotAllowedError'
       this.message = this.t(blocked ? 'microphoneBlocked' : 'noMicrophone')
@@ -802,6 +846,7 @@ export class AudioController {
   }
 
   dispose(): void {
+    this.#closed.abort()
     clearInterval(this.#clock)
     this.stop()
     void this.#recording?.stop()

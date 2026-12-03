@@ -613,6 +613,14 @@ export default {
   saveFormat_gladsheet: 'גיליון אלקטרוני GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'תיקיית גיליון אלקטרוני GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'תיקיית עיצוב של GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
+  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   saveFormat_lottie: 'אנימציית Lottie (.json)',
   saveFormat_dotlottie: 'אנימציית dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG ממוטב (.svg)',
@@ -706,8 +714,7 @@ export default {
   versionNote: 'הערה',
   settingsAskNote: 'לבקש הערה בזמן השמירה',
   gitFolderDisable: 'הפסקת שמירת ההיסטוריה',
-  gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+  gitRestoreConfirm: 'להחליף את {name} בכונן בגרסה מ־{time}? היא תירשם כגרסה הבאה.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'הטבעת גופנים',
   fontEmbedList: 'גופנים להטבעה',
@@ -758,7 +765,7 @@ export default {
   openElsewhereSaveBlocked:
     'הקובץ “{name}” פתוח בחלון אחר ולכן לא נשמר כאן. תחילה יש לבחור באפשרות “ערוך כאן”.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: 'לפתיחת {name} דרושה גרסה חדשה יותר של GladOffice',
+  newerFile: 'הקובץ נוצר בגרסה חדשה יותר של GladOffice. עדכנו את GladOffice כדי לפתוח אותו.',
+  newerFileGet: 'הורידו את הגרסה העדכנית של GladOffice',
 } satisfies ShellStrings

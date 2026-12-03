@@ -623,6 +623,14 @@ export default {
   saveFormat_gladsheet: 'جدول بيانات GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'مجلد جدول بيانات GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'مجلد تصميم GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
+  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   saveFormat_lottie: 'رسوم Lottie المتحركة (.json)',
   saveFormat_dotlottie: 'رسوم dotLottie المتحركة (.lottie)',
   saveFormat_svg_optimized: 'SVG محسّن (.svg)',
@@ -718,8 +726,7 @@ export default {
   versionNote: 'ملاحظة',
   settingsAskNote: 'طلب ملاحظة عند الحفظ',
   gitFolderDisable: 'إيقاف الاحتفاظ بالمحفوظات',
-  gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+  gitRestoreConfirm: 'استبدال {name} على القرص بإصدار {time}؟ سيصبح هذا الإصدار هو الإصدار التالي.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'تضمين الخطوط',
   fontEmbedList: 'الخطوط المراد تضمينها',
@@ -772,7 +779,7 @@ export default {
   openElsewhereSaveBlocked:
     'الملف «{name}» مفتوح في نافذة أخرى، لذلك لم يُحفظ هنا. اختر «تحرير هنا» أولًا.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: 'يتطلب {name} إصدارًا أحدث من GladOffice',
+  newerFile: 'أُنشئ هذا الملف بإصدار أحدث من GladOffice. حدّث GladOffice لفتحه.',
+  newerFileGet: 'احصل على أحدث إصدار من GladOffice',
 } satisfies ShellStrings

@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "חיפוש פעולות ונושאי guide בכל התחומים",
   "4bedfbc1df7aecb5": "קבוצה, שם פעולה, או עבור slides: האפשרויות design | spec; עבור design: האפשרויות design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "עריכת תווים בקובץ .gladmusic באמצעות אצווה של פעולות שמפורטות ב-guide(\"music\"). תחילה יש לקרוא את guide(\"music\", <group>) כדי להכיר את השדות שלהן. הפעולות מכוונות למזהים ולאינדקסים שמציג הכלי *_read המתאים. detail.check סופר את הממצאים של כלי הבדיקה. importScore דורש נתיב פלט חדש ב-out.",
-  "49ccca92e13eb6f0": "apply, conform apply: כתיבה לנתיב זה במקום לעדכן את הקובץ המקורי (importScore מחייב out או force)"
+  "49ccca92e13eb6f0": "apply, conform apply: כתיבה לנתיב זה במקום לעדכן את הקובץ המקורי (importScore מחייב out או force)",
+  "89c0df2fc5a07ae1": "רק תמונות מהסוג הזה (photo, illustration, painted, texture, …)",
+  "cc9dea3fa6e06c46": "תבנית הבסיס לשקופיות והפריסות של המצגת במקום עמודיה (עמוד 0 הוא תבנית הבסיס, ואחריו הפריסות, עם מצייני המיקום והשקופיות שלהן); ערכו אותן באמצעות הפעולות masters"
 }

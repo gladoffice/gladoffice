@@ -9,6 +9,7 @@ import type {
   NavigateTarget,
 } from './agent'
 import type { ExportSettings } from './export-settings'
+import type { RangeReader } from './write-guard'
 import type { FontEmbedSetting, FontEmbedState } from './font-embed'
 import type { DirectoryHandleLike } from './directory-handle'
 import type { NewerFormat } from './newer-format'
@@ -328,6 +329,13 @@ export interface SaveFormat {
   folder?: true
   /** the format embeds fonts: Save As shows the Embed fonts row (docs/spec/font-embedding.md, 2) */
   fonts?: true
+  /**
+   * the editor's own project, which holds the whole document (`.gladaudio`): in an editor that
+   * otherwise writes another format as a copy (Image, Audio, Music), a Save As in it makes the
+   * written file the tab's own, without reopening (docs/spec/shell.md, Save as type; owner
+   * decision, 2026-12-02)
+   */
+  project?: true
 }
 
 /** The shell's libraries (docs/spec/libraries.md, 1). */
@@ -690,7 +698,16 @@ export interface BrowserFileHandle {
   getFile(): Promise<File>
   /** Chromium: rename the file in its folder */
   move?(name: string): Promise<void>
+  /**
+   * the desktop app: the file read by ranges without transferring it whole, undefined when
+   * it is not there (what a save checks before writing over it)
+   */
+  ranges?(): Promise<RangeReader | undefined>
   isSameEntry?(other: unknown): Promise<boolean>
+  /** the platform never reads this document back (Android's saved documents) */
+  readonly writeOnly?: true
+  /** the picker made this file in the save that picked it (Android's document picker) */
+  readonly created?: true
   queryPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
   requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
   createWritable(): Promise<{

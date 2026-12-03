@@ -58,6 +58,12 @@ function setup() {
     doc,
     version: 0,
     busy: false,
+    hold(this: { busy: boolean }) {
+      this.busy = true
+    },
+    release(this: { busy: boolean }) {
+      this.busy = false
+    },
     view: { zoom: 1, x: 0, y: 0 },
     lang: 'en',
     setLastFilter() {},

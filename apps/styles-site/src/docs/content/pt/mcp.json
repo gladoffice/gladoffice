@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "Busca operações e tópicos de guide em todos os domínios",
   "4bedfbc1df7aecb5": "um grupo ou nome de operação; para slides: design | spec; para design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "Edita uma partitura .gladmusic com um lote de operações listadas em guide(\"music\"). Consulte guide(\"music\", <group>) antes para saber os campos. As operações usam os IDs e índices fornecidos pela ferramenta *_read correspondente. detail.check contabiliza os resultados da verificação. importScore exige um novo caminho de saída.",
-  "49ccca92e13eb6f0": "apply, conform apply: grava aqui em vez de alterar o arquivo de origem (importScore exige out ou force)"
+  "49ccca92e13eb6f0": "apply, conform apply: grava aqui em vez de alterar o arquivo de origem (importScore exige out ou force)",
+  "89c0df2fc5a07ae1": "apenas imagens deste tipo (photo, illustration, painted, texture, …)",
+  "cc9dea3fa6e06c46": "o slide mestre e os layouts de uma apresentação em vez de suas páginas (a página 0 é o mestre; depois vêm os layouts, com seus espaços reservados e slides). Use as operações de masters para editá-los"
 }

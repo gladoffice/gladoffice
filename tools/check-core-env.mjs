@@ -101,6 +101,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/sha256',
   '@gladoffice/platform/unzip-capped',
   '@gladoffice/platform/zip-head',
+  // the .gladaudio package's limits and ZIP reader, one for every reader (gladaudio.md, Limits)
+  '@gladoffice/platform/audio-package',
   // the font-embedding types and their setting comparison (docs/spec/font-embedding.md)
   '@gladoffice/platform/font-embed',
   '@gladoffice/platform/json-lines',
@@ -114,6 +116,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/ui/pasted-html',
   '@gladoffice/ui/safe-external-url',
   '@gladoffice/ui/scroll-into-view',
+  // colour conversions and swatch data, no imports and no globals (style-never's hue families)
+  '@gladoffice/ui/swatches',
   '@gladoffice/ui/shape-clip',
   '@gladoffice/ui/shape-paths',
   '@gladoffice/ui/wordart-presets',

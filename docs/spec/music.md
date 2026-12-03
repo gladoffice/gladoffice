@@ -71,6 +71,8 @@ heading and its acceptance test names; the anchors below keep old links to this 
     - <a id="phone-listen-layout"></a>[Phone listen layout](music/editor.md#phone-listen-layout)
     - <a id="agent-surface"></a>[Agent surface](music/editor.md#agent-surface)
     - <a id="shell"></a>[Shell](music/editor.md#shell)
+- [Music: hum to score](music/hum.md)
+  - <a id="hum-to-score"></a>[Analysis](music/hum.md#analysis)
 - [Music: command line, performance, release and acceptance](music/cli-and-acceptance.md)
   - <a id="command-line-and-mcp-phase-2"></a>[Command line and MCP (phase 2)](music/cli-and-acceptance.md#command-line-and-mcp-phase-2)
   - <a id="performance-measured"></a>[Performance (measured)](music/cli-and-acceptance.md#performance-measured)

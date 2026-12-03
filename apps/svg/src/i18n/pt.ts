@@ -678,6 +678,15 @@ export default {
   'bones.ikDrivenTrack':
     'Resolvido por IK: esta faixa de rotação é ignorada enquanto a restrição existir',
   'bones.showBones': 'Mostrar ossos',
+  'menu.view.onionSkin': 'Onion skin',
+  'menu.view.motionPaths': 'Motion paths',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Show or hide the onion skin (Animate mode)',
+  'onion.settings': 'Onion skin',
+  'onion.before': 'Before',
+  'onion.after': 'After',
+  'onion.every': 'Every',
+  'onion.frames': 'frames',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Movimento',
   'bones.motionHint': 'Movimento: anime o personagem a partir do indicador de reprodução',

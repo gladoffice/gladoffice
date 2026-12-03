@@ -37,6 +37,9 @@ class MemoryDirectory implements PackageDirectory {
     if (!(value instanceof Uint8Array)) throw new Error(`no file ${name}`)
     return value.slice()
   }
+  async size(name: string) {
+    return (await this.read(name)).length
+  }
   async write(name: string, bytes: Uint8Array) {
     this.writes.push(name)
     this.entries.set(name, bytes.slice())
@@ -101,13 +104,58 @@ describe('package folders', () => {
     second.set('styles/Heading1.json', strToU8('{}'))
     const result = await writePackageFolder(dir, second)
     expect(result).toMatchObject({
-      written: ['body.gdt', 'styles/Heading1.json'],
+      // the subfolders' files before the top-level ones (a manifest is written last)
+      written: ['styles/Heading1.json', 'body.gdt'],
       removed: ['comments/0001.json', 'comments'],
     })
     // the dot-files and the dot-folder are never touched or read
     expect(dir.entries.has('.git')).toBe(true)
     expect(dir.entries.has('.gitignore')).toBe(true)
     expect([...(await readPackageFolder(dir)).keys()].sort()).toEqual([...second.keys()].sort())
+  })
+
+  it('a system file in a folder (Thumbs.db, desktop.ini) is not an entry, and a save never removes it', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, files({ mimetype: DOC, 'body.gdt': 'x\n' }))
+    await dir.write('Thumbs.db', strToU8('thumbs'))
+    await dir.write('desktop.ini', strToU8('[x]'))
+    await dir.write('.DS_Store', strToU8('ds'))
+    expect([...(await readPackageFolder(dir)).keys()].sort()).toEqual(['body.gdt', 'mimetype'])
+    const result = await writePackageFolder(dir, files({ mimetype: DOC, 'body.gdt': 'y\n' }))
+    expect(result.removed).toEqual([])
+    expect([...dir.entries.keys()].sort()).toEqual(
+      ['.DS_Store', 'Thumbs.db', 'body.gdt', 'desktop.ini', 'mimetype'].sort(),
+    )
+  })
+
+  it('an audio project folder save removes the owned sounds it no longer names and keeps every other file', async () => {
+    const AUDIO = 'application/vnd.gladoffice.audio+zip'
+    const dir = new MemoryDirectory()
+    await writePackageFolder(
+      dir,
+      files({
+        mimetype: AUDIO,
+        'project.json': '{}',
+        'media/0123456789abcdef.wav': 'a',
+        'media/fedcba9876543210.flac': 'b',
+      }),
+    )
+    await dir.write('notes.txt', strToU8('mine'))
+    const media = await dir.directory('media')
+    await media.write('0000000000000000.xyz', strToU8('newer'))
+    const result = await writePackageFolder(
+      dir,
+      files({ mimetype: AUDIO, 'project.json': '{"a":1}', 'media/0123456789abcdef.wav': 'a' }),
+    )
+    // media/<hash>.<ext> is GladOffice's, of any extension; nothing else in the folder is
+    expect(result.removed.sort()).toEqual([
+      'media/0000000000000000.xyz',
+      'media/fedcba9876543210.flac',
+    ])
+    expect(dir.entries.has('notes.txt')).toBe(true)
+    await media.write('notes.txt', strToU8('mine too'))
+    await writePackageFolder(dir, files({ mimetype: AUDIO, 'project.json': '{"a":2}' }))
+    expect(media.entries.has('notes.txt')).toBe(true)
   })
 
   it('a text file given CRLF line ends by a checkout is left as it is, and one that changes keeps them', async () => {
@@ -168,6 +216,31 @@ describe('package folders', () => {
     expect([...back.keys()]).toEqual(['mimetype', 'a/c.json', 'b.txt'])
     expect(strFromU8(back.get('b.txt')!)).toBe('b')
     expect(packPackage(back)).toEqual(zip)
+  })
+
+  it('a Save As never writes over an audio project folder of a newer version', async () => {
+    const AUDIO = 'application/vnd.gladoffice.audio+zip'
+    const project = (json: string) =>
+      files({ mimetype: AUDIO, 'project.json': json, 'notes/new.txt': 'x' })
+    const newer = new MemoryDirectory('session.gladaudio')
+    await writePackageFolder(newer, project('{"format":"gladaudio","schema":1,"minor":3}'))
+    await expect(prepareSaveFolder(newer, 'session.gladaudio', AUDIO)).rejects.toMatchObject({
+      code: 'newer-package',
+      params: { name: 'session.gladaudio' },
+    })
+    // in a parent folder: its subfolder of that name is the same project
+    const parent = new MemoryDirectory('Music')
+    await writePackageFolder(
+      await parent.directory('session.gladaudio', true),
+      project('{"format":"gladaudio","schema":1,"minor":3}'),
+    )
+    await expect(prepareSaveFolder(parent, 'session.gladaudio', AUDIO)).rejects.toMatchObject({
+      code: 'newer-package',
+    })
+    // one of this version is written over as before
+    const same = new MemoryDirectory('session.gladaudio')
+    await writePackageFolder(same, project('{"format":"gladaudio","schema":1}'))
+    expect(await prepareSaveFolder(same, 'session.gladaudio', AUDIO)).toBe(same)
   })
 
   it('a folder save never writes into a folder that is not a package', async () => {

@@ -6,12 +6,26 @@ import { dirname, join, relative, sep } from 'node:path'
 import type {
   AnimationEffect,
   SketchFillStyle as ArtboardSketchFillStyle,
+  StateLook as ArtboardStateLook,
   StrokeKind as ArtboardStrokeKind,
   TransitionEffect,
 } from '@gladoffice/artboard/model'
+import {
+  NEVER_ITEMS,
+  type NeverFlag as ArtboardNeverFlag,
+  type NeverHue as ArtboardNeverHue,
+  type StyleNever as ArtboardStyleNever,
+} from '@gladoffice/artboard/agent/style-never'
 import { expect, expectTypeOf, it } from 'vitest'
-import { EMPHASIS, ENTRANCE, TRANSITIONS } from '../src/items/motion'
-import type { SketchFillStyle, StrokeKind } from '../src/items/types'
+import { EMPHASIS, ENTRANCE, TRANSITIONS, type StateLook } from '../src/items/motion'
+import {
+  ITEMS,
+  type NeverFlag,
+  type NeverHue,
+  type SketchFillStyle,
+  type StrokeKind,
+} from '../src/items/types'
+import type { StyleNever } from '../tools/lib/never-list'
 
 const PKG = join(import.meta.dirname, '..')
 /** the artboard-free entries: every subpath but the engine's, and the bundle export */
@@ -103,8 +117,14 @@ it('the engine still reaches artboard, so the scan sees an import when there is 
   ).toBe(true)
 })
 
-it("the data's stroke kinds and motion effects are artboard's", () => {
+it("the data's stroke kinds, never hues and flags, and motion effects are artboard's", () => {
   expectTypeOf<StrokeKind>().toEqualTypeOf<ArtboardStrokeKind>()
+  expectTypeOf<NeverHue>().toEqualTypeOf<ArtboardNeverHue>()
+  expectTypeOf<NeverFlag>().toEqualTypeOf<ArtboardNeverFlag>()
+  expectTypeOf<StyleNever>().toEqualTypeOf<ArtboardStyleNever>()
+  // the prompt bundle lists a never list's items in stylepick's order, which is artboard's
+  expect(ITEMS).toEqual(NEVER_ITEMS)
+  expectTypeOf<StateLook>().toEqualTypeOf<ArtboardStateLook>()
   expectTypeOf<SketchFillStyle>().toEqualTypeOf<ArtboardSketchFillStyle>()
   expectTypeOf<(typeof ENTRANCE)[number]>().toExtend<AnimationEffect>()
   expectTypeOf<(typeof EMPHASIS)[number]>().toExtend<AnimationEffect>()

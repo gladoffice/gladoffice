@@ -287,5 +287,7 @@
   "cb949c8d68a93565": "create --blank/search: האפשרויות הן design, deck, site, app או video (הבחירה קובעת איך מייצאים ומציגים; ברירת המחדל היא design). ב-create אפשר לכתוב website במקום site.",
   "443578dc1c5a6a11": "apply, conform --apply: כתיבה לנתיב זה במקום לעדכן את הקובץ המקורי (importScore מחייב --out או --force); create/open: קובץ .gladmusic החדש (חובה); render: קובץ השמע או התווים (חובה)",
   "d6e46d5e3ec79234": "מדפיס את מדריך הפעולות ומדריכי העיצוב שהסוכן צריך לפני כתיבת פעולות או מפרטים. `guide` בלי ארגומנטים מציג את כל התחומים והקבוצות שלהם. אפשר להשתמש ב-`guide search \"<words>\"` למציאת פעולות ונושאים, או ב-`guide style <style-id>` לקריאת תקציר של סגנון חזותי או הנחיית AI לסגנון הזה. נושאים מחוץ לקבוצות: slides design|spec, design design|video-motion|fly-through-recipes|check|fonts.",
-  "4894dcdb30b357f1": "חיפוש פעולות ונושאי guide בכל התחומים"
+  "4894dcdb30b357f1": "חיפוש פעולות ונושאי guide בכל התחומים",
+  "6abe9c3e8a0c0129": "read: תבנית הבסיס לשקופיות והפריסות של המצגת במקום עמודיה (עמוד 0 הוא תבנית הבסיס, ואחריו הפריסות, עם מצייני המיקום והשקופיות שלהן); ערכו אותן באמצעות הפעולות masters",
+  "3429e42c3aa48c5e": "pictures: רק תמונות מהסוג הזה (photo, illustration, painted, texture, …)"
 }

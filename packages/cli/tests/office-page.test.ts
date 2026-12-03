@@ -75,7 +75,7 @@ describe('office page modules', () => {
     const sources = Object.keys(worker![1].inputs ?? {})
     expect(sources.some((p) => /xlsx-wasm[\\/]src[\\/]host\.ts$/.test(p))).toBe(true)
     // the CSV open, the save plan and the repair are never run by the export; only the hash
-    // the opening asks for is left (office-page.mjs)
+    // and the part-name repair the opening asks for are left (office-page.mjs)
     expect(
       sources.filter((p) =>
         /engine-tasks\.ts|save-plan|archive-source|ooxml-repair|csv-import|json-table|xlsx-core/.test(
@@ -84,6 +84,7 @@ describe('office page modules', () => {
       ),
     ).toEqual([])
     expect(sources.some((p) => /platform[\\/]src[\\/]content-digest\.ts$/.test(p))).toBe(true)
+    expect(sources.some((p) => /sheets[\\/]src[\\/]web[\\/]part-case-task\.ts$/.test(p))).toBe(true)
   })
 
   it('office pages leave out the Docs .docx save worker', () => {

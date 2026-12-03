@@ -170,7 +170,7 @@ export function providerFetch(): typeof fetch {
 }
 
 /** The origin a configuration's requests go to; null without an endpoint. */
-function providerOrigin(configuration: AiConfiguration): string | null {
+export function providerOrigin(configuration: AiConfiguration): string | null {
   switch (configuration.provider) {
     case 'anthropic':
       return 'https://api.anthropic.com'
@@ -480,10 +480,19 @@ function offerToFrames(): void {
       const configuration = await getConfiguration()
       return configuration && keyFree(configuration)
     },
-    set: async (input: AiConfiguration) => {
-      // a frame re-saving what it was given keeps the key the shell holds
-      const apiKey =
-        input.apiKey === KEY_HELD_BY_SHELL ? (session.configuration?.apiKey ?? '') : input.apiKey
+    set: async (given: AiConfiguration) => {
+      // one plain copy, read once: the check and the save see the same values
+      const input = JSON.parse(JSON.stringify(given)) as AiConfiguration
+      // a frame re-saving what it was given keeps the key the shell holds, for the same
+      // provider origin only: a key never moves to another provider or endpoint
+      let apiKey = input.apiKey
+      if (apiKey === KEY_HELD_BY_SHELL) {
+        const held = session.configuration
+        const origin = held && providerOrigin(held)
+        if (!held || !origin || providerOrigin(input) !== origin)
+          throw new AiConfigurationError('key')
+        apiKey = held.apiKey
+      }
       const result = await setConfiguration({ ...input, apiKey })
       return { ...result, configuration: keyFree(result.configuration) }
     },

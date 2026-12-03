@@ -110,6 +110,8 @@ export default {
   builtOn3d: 'three.js (model dan adegan 3D).',
   builtOnPictures:
     'ONNX Runtime, U²-Net (untuk menghapus latar belakang gambar), dan MI-GAN (untuk menghapus objek dan noda; MI-GAN dilatih dengan set data Places2 yang disediakan oleh pembuatnya untuk penelitian akademis dan pendidikan);',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba, dan pypinyin (teks ke suara luring; data pelatihan suara Mandarin Kokoro dilisensikan dari LongMaoData).',
   enginesText:

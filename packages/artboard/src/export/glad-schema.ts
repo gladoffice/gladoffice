@@ -72,6 +72,7 @@ export const APP_FIELDS = {
     'ornamentKind',
     'picture',
     'pictureOrigin',
+    'plateCorners',
     'role',
     'section',
     'slot',

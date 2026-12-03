@@ -35,11 +35,11 @@ export async function startMode(ed: EditorState, def: ModeDef) {
   if (ed.tool !== def.tool) await choose(ed, def.tool)
   if (ed.tool !== def.tool) return
   commitTransform(ed)
-  ed.busy = true
+  ed.loadingTool = true
   try {
     enterMode(ed, (await def.load())(ed.ctx))
   } finally {
-    ed.busy = false
+    ed.loadingTool = false
   }
 }
 
@@ -171,11 +171,11 @@ export async function choose(ed: EditorState, next: ToolId) {
   if (!made) {
     let factory = 'create' in def ? def.create : null
     if ('load' in def) {
-      ed.busy = true
+      ed.loadingTool = true
       try {
         factory = await def.load()
       } finally {
-        ed.busy = false
+        ed.loadingTool = false
       }
     }
     if (!factory || ed.tool !== next) return
