@@ -1077,7 +1077,8 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     with the attribute reader (a `>` inside a quoted value never ends a tag), range lists
     split on any whitespace, and `xm:sqref` (sparklines, x14 rules) moves like `sqref`
     under the same grid-edge rule; a sparkline or x14 rule whose cells are all deleted goes
-    with them before the others move. A range written high to low is ordered only to decide
+    with them before the others move; its list keeps a count equal to its children (an
+    emptied list goes, an emptied sparkline list with its group). A range written high to low is ordered only to decide
     what a shift does: one the shift leaves in place keeps its text. The validation writer
     reads existing anchors with the attribute reader and never drops a rule it cannot read.
     A CLI link bound when its tab appears moves only with the shifts after that. A part too large to rewrite is scanned for the name in
@@ -1269,6 +1270,7 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a range written high to low survives a deletion elsewhere as written`,
     `a row move that would split a link destination is still refused`,
     `appending a validation keeps a rule whose anchor is single-quoted`,
+    `an x14 rule list keeps its count equal to its rules when one goes with a row`,
     `a sparkline moves with its row`,
     `anchors are read quote by quote and their range lists split on any whitespace`,
     `a defined name written by a rename keeps a carriage return as a reference`,

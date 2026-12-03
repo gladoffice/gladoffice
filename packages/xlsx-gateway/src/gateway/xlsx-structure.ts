@@ -11,6 +11,7 @@ import {
   decodeXml,
   escapeElementText,
   scanElements,
+  type ScannedElement,
   setAttribute,
   spliceSpans,
   strictTagAttributes,
@@ -1556,27 +1557,42 @@ function moveRangeList(value: string, shift: Shift, axis: Axis): string | null {
 }
 
 const SQREF_OWNERS = new Set(['sparkline', 'dataValidation', 'conditionalFormatting'])
+// an owner's list element (x14:dataValidations count="…"), and what a list left empty takes
+// with it: an empty sparkline list goes with its sparklineGroup
+const OWNER_LISTS = new Map([
+  ['sparklines', 'sparkline'],
+  ['dataValidations', 'dataValidation'],
+  ['conditionalFormattings', 'conditionalFormatting'],
+])
 
 function shiftSqrefElements(xml: string, shift: Shift, axis: Axis): string {
   const elements =
-    scanElements(xml, (local) => local === 'sqref' || SQREF_OWNERS.has(local), true) ?? []
+    scanElements(
+      xml,
+      (local) =>
+        local === 'sqref' ||
+        local === 'sparklineGroup' ||
+        SQREF_OWNERS.has(local) ||
+        OWNER_LISTS.has(local),
+      true,
+    ) ?? []
+  const endOf = (element: ScannedElement) =>
+    element.contentEnd === element.tagEnd && element.tag.endsWith('/>')
+      ? element.tagEnd
+      : xml.indexOf('>', element.contentEnd) + 1
+  const inside = (outer: ScannedElement, start: number) =>
+    outer.start < start && endOf(outer) > start
   const owners = elements.filter((element) => SQREF_OWNERS.has(element.local))
   const spans: { start: number; end: number; text: string }[] = []
-  const removed: { start: number; end: number }[] = []
+  const removed: ScannedElement[] = []
   for (const element of elements) {
     if (element.local !== 'sqref' || element.text === undefined) continue
-    if (removed.some((span) => span.start <= element.start && element.start < span.end)) continue
+    if (removed.some((gone) => inside(gone, element.start))) continue
     const moved = moveRangeList(element.text, shift, axis)
     if (moved === null) {
       // the innermost sparkline or rule holding it
-      const owner = owners
-        .filter(
-          (candidate) => candidate.start < element.start && candidate.contentEnd > element.start,
-        )
-        .at(-1)
-      if (owner === undefined) continue
-      const end = xml.indexOf('>', owner.contentEnd) + 1
-      removed.push({ start: owner.start, end })
+      const owner = owners.filter((candidate) => inside(candidate, element.start)).at(-1)
+      if (owner !== undefined) removed.push(owner)
       continue
     }
     if (moved === element.text.trim()) continue
@@ -1586,11 +1602,43 @@ function shiftSqrefElements(xml: string, shift: Shift, axis: Axis): string {
       text: escapeElementText(moved),
     })
   }
+  // each list that lost owners keeps a count equal to its children, or goes when empty
+  const cut: { start: number; end: number; text: string }[] = []
+  for (const list of elements.filter((element) => OWNER_LISTS.has(element.local))) {
+    const child = OWNER_LISTS.get(list.local)
+    const lost = removed.filter((owner) => owner.local === child && inside(list, owner.start))
+    if (lost.length === 0) continue
+    const kept =
+      owners.filter((owner) => owner.local === child && inside(list, owner.start)).length -
+      lost.length
+    if (kept === 0) {
+      const holder =
+        list.local === 'sparklines'
+          ? (elements.filter((e) => e.local === 'sparklineGroup' && inside(e, list.start)).at(-1) ??
+            list)
+          : list
+      cut.push({ start: holder.start, end: endOf(holder), text: '' })
+      continue
+    }
+    const attributes = strictTagAttributes(list.tag)
+    if (attributes?.has('count')) {
+      cut.push({
+        start: list.start,
+        end: list.tagEnd,
+        text: setAttribute(list.tag, 'count', String(kept)),
+      })
+    }
+  }
+  const dropped = cut.filter((span) => span.text === '')
+  const outside = (span: { start: number }) =>
+    !dropped.some((gone) => gone.start <= span.start && span.start < gone.end)
   return spliceSpans(xml, [
-    ...removed.map((span) => ({ ...span, text: '' })),
-    ...spans.filter(
-      (span) => !removed.some((gone) => gone.start <= span.start && span.start < gone.end),
-    ),
+    ...dropped,
+    ...cut.filter((span) => span.text !== '' && outside(span)),
+    ...removed
+      .map((owner) => ({ start: owner.start, end: endOf(owner), text: '' }))
+      .filter(outside),
+    ...spans.filter((span) => outside(span) && !removed.some((gone) => inside(gone, span.start))),
   ])
 }
 

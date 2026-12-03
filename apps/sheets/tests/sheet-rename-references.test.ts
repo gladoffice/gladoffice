@@ -658,6 +658,36 @@ describe('final regression check (Codex r11)', () => {
     ).rejects.toThrow(/partially overlaps/)
   })
 
+  it('an x14 rule list keeps its count equal to its rules when one goes with a row', async () => {
+    const rule = (cell: string) =>
+      '<x14:dataValidation type="list"><x14:formula1><xm:f>Other!$A$1:$A$2</xm:f></x14:formula1>' +
+      `<xm:sqref>${cell}</xm:sqref></x14:dataValidation>`
+    const withRules = (cells: string[]) =>
+      dataWith((sheet) =>
+        sheet.replace(
+          '</worksheet>',
+          ext(
+            `<x14:dataValidations count="${cells.length}">${cells.map(rule).join('')}</x14:dataValidations>`,
+          ),
+        ),
+      )
+    const one = await dataXml(
+      (await applyCellEditsToXlsx(await withRules(['B3', 'B5']), [], onData('remove-rows', 2)))
+        .buffer,
+    )
+    const group = /<x14:dataValidations count="([0-9]+)">([\s\S]*?)<\/x14:dataValidations>/.exec(
+      one,
+    )
+    expect(group?.[1]).toBe('1')
+    expect(group?.[2]?.match(/<x14:dataValidation\b/g)).toHaveLength(1)
+    expect(one).toContain('<xm:sqref>B4</xm:sqref>')
+
+    const none = await dataXml(
+      (await applyCellEditsToXlsx(await withRules(['B3']), [], onData('remove-rows', 2))).buffer,
+    )
+    expect(none).not.toContain('x14:dataValidations')
+  })
+
   it('appending a validation keeps a rule whose anchor is single-quoted', () => {
     const sheet =
       '<worksheet><sheetData/><dataValidations count="1">' +
