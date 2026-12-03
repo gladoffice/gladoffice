@@ -64,7 +64,12 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   told from it: such a folder is refused too ("This folder's git data is kept elsewhere"),
   unless the repository names its folder (`core.worktree`, as a submodule's does). A `.git`
   that is a symbolic link (to a folder or a file) is git data kept elsewhere as well, and
-  refused the same way: a copy that links the original's `.git` would move its branch.
+  refused the same way: a copy that links the original's `.git` would move its branch. It
+  is the `.git` of the worktree git discovery opened that is checked, never only the first
+  one found walking up (an empty `drafts/.git` below a linked one is skipped by git).
+- **Names git cannot hold as they are.** The walk of the document on disk skips a name that
+  is not UTF-8, as the folder save keeps it as `other` and never reads it: it is never
+  committed under a lossy name, nor merged with a file of that spelling.
 - **Then** the document on disk is committed **as it is**: turning on writes nothing to the
   document, so the first version is exactly what the disk holds and unsaved changes stay in
   the tab for the user's own next save.
@@ -135,10 +140,11 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   files' entries are replaced: a tracked link (or a submodule) in a package, which the package
   code never writes, stays in the index as it stays in the tree, unless a committed file now
   has its name, its name is now a folder of them, or a folder above it is now a committed
-  file: one path never has two entries, and never a file and an entry below it. Only the
-  index entries under the document's path are looked at (a range found by prefix), each
-  checked against the saved names by its own name and its folders, never against every
-  saved name.
+  file: one path never has two entries, and never a file and an entry below it, a tracked
+  dot-entry included (a folder above it now a file goes before the dot-entry rule keeps it).
+  Only the index entries under the document's path are looked at (a range found by prefix),
+  for the conflict check as for the update, each checked against the saved names by its own
+  name and its folders, never against every saved name.
 - **Git's own work under way.** While the repository is in the middle of a merge, rebase,
   cherry-pick, revert or bisect, or the index holds the document's conflict entries, a save
   makes no version and says so: a single-parent commit would mark the conflict resolved.
@@ -155,7 +161,7 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   their git work runs on the blocking pool: a long walk never freezes the window or holds up
   the app's other requests. A command takes its place in the queue before it decodes its
   request (a save's framed files), so a history request sent after a large save is answered
-  after it.
+  after it; the decoded files are moved to the blocking pool, never copied again.
 - **The version a save is making** is made before the window closes, however the close is
   asked for (the shell's Close button, Alt+F4, the macOS window button, the taskbar): the
   tab is clean once the save has written, before its version is committed. The page arms
@@ -165,7 +171,10 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   The wait covers a save from its write until its version is queued (`holdVersions`), so a
   close right after Saved, while the destination's folder is still looked up, waits too; so
   does a close right after an outside agent's `live save`, which holds the close the same way
-  until its version is queued. A
+  until its version is queued (from before the tab is marked saved, in the control host's
+  own path: `an outside agent's save marks the tab saved only inside the close hold`), and
+  cancels only the pending version of the edits its bytes cover, never a later edit's
+  (`an outside save leaves a later edit's pending version`). A
   page that never answers is closed by the app after 12 s; a reloaded page arms the guard
   again.
 - **The author** is git's `user.name` and `user.email` when the repository's or the user's
@@ -461,6 +470,9 @@ Native, on real repositories in temporary folders (`cargo test`; `git_folder.rs`
 - `a_missing_parent_is_an_error_not_the_start_of_history`
 - `a_merge_that_begins_while_the_save_waits_for_the_index_lock_is_seen`
 - `a_note_is_never_set_on_a_branch_the_history_does_not_hold`
+- `a_copy_whose_git_is_a_link_above_an_empty_git_folder_makes_no_version`
+- `a_tracked_dot_entry_below_a_new_file_leaves_the_index`
+- `a_name_that_is_not_utf8_is_never_committed`
 
 Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 
@@ -476,6 +488,9 @@ Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 - `an outside agent's edits are a version only while the folder keeps history and no save covered them`
 - `an outside agent's own save is committed as the bytes it wrote`
 - `closing right after an outside agent's save waits for its version`
+- `an outside save leaves a later edit's pending version`
+- `an outside agent's save marks the tab saved only inside the close hold`
+  (`apps/web/tests/control-host-outside-save.test.ts`)
 - `an AI save outside a git folder writes nothing`
 - `Stop keeping history: later saves keep local versions and the history stays`
 - `a version Restore reopened still asks before its Save after history stopped`

@@ -203,20 +203,26 @@ starts on the folder type for a file opened from a folder`
 Shared by `.gladdoc` and `.glad` (any ZIP whose first entry is a stored `mimetype`):
 
 - `PackageDirectory`: `list(limit?)` (names and whether each is a file, a folder or
-  `other`), `read(name)`, `write(name, bytes)`, `remove(name)` (a file, or a folder with what
-  it holds) and `directory(name, create?)`. Implementations: `fsaDirectory(handle)` (File
-  System Access API), the desktop app's path directory (`tauri.ts`, native commands confined
-  to granted folders), and Node's in the CLI. **`other`** is an entry the package code never
-  reads, writes or removes: a symbolic link, a device or pipe, and (desktop) a name that is
-  not UTF-8, listed by its lossy name so it is never silently missing
-  (`a_link_or_a_name_that_is_not_utf8_is_listed_as_other`). A folder that holds an `other` or
-  a dot-entry at any depth is never removed (`a folder holding a link or an unreadable name
-is never removed`). **`limit`**: a package folder is
-  listed with one, and the listing is refused past it while it is read (the desktop app's
-  `list_dir` counts every entry, links and odd names too:
-  `a_folder_with_more_entries_than_a_package_holds_is_refused_while_it_is_listed`); the
-  folder picked for Save As is listed without one, as it is the user's folder, not a package
-  (`a save as into a folder of many files lists it without the package limit`).
+  `other`), `read(name, max?)`, `write(name, bytes)`, `remove(name)` and
+  `directory(name, create?)`. Implementations: `fsaDirectory(handle)` (File System Access
+  API), the desktop app's path directory (`tauri.ts`, native commands confined to granted
+  folders), and Node's in the CLI.
+  - **`other`** is an entry the package code never reads, writes or removes: a symbolic
+    link, a device or pipe, and (desktop) a name that is not UTF-8, listed by its lossy name
+    so it is never silently missing (`a_link_or_a_name_that_is_not_utf8_is_listed_as_other`;
+    `a folder holding a link or an unreadable name is never removed`).
+  - **`limit`**: a package folder is listed with one, and the listing is refused past it
+    while it is read (the desktop app's `list_dir` counts every entry, dot-entries, links and
+    odd names too: `a_folder_with_more_entries_than_a_package_holds_is_refused_while_it_is_listed`);
+    the folder picked for Save As is listed without one, as it is the user's folder, not a
+    package (`a save as into a folder of many files lists it without the package limit`).
+  - **`max`**: a read is refused past it on the file as opened, never on a size listed
+    earlier (the desktop app's `read_file` reads at most `max + 1` bytes:
+    `a_read_past_its_limit_is_refused_on_the_opened_file`; a browser checks the opened
+    `File`).
+  - **`remove(name)` is never recursive** (retro review round 3, 2026-12-03): a file, or a
+    folder only when it is empty; a folder that is not empty is left as it is, without an
+    error (`a_folder_that_is_not_empty_is_left_by_remove_path`).
 - `readPackageFolder(dir): Promise<Map<string, Uint8Array>>`: every file below the folder by
   its `/` path, dot-files and dot-folders skipped, within the limits the ZIP form is read
   within (20,000 files, 1 GiB a file, 2 GiB in all): each file's size comes from the
@@ -224,35 +230,56 @@ is never removed`). **`limit`**: a package folder is
   read, and a folder over a limit is refused with an `io-error` before it fills memory
   (retro review, 2026-12-02; acceptance `a folder over the package limits is refused before
 its files are read`). Folders and `other` entries count toward the 20,000 too (an empty
-  folder costs a listing). A folder's `mimetype` file over 256 bytes names no package and is
-  never read, on open and in Save As (`a folder whose mimetype file is huge is not a package
-and is never read`).
-- `writePackageFolder(dir, files): Promise<{ written: string[]; removed: string[] }>`:
-  **plan, then write** (retro review round 2, 2026-12-03). A save that is refused has
+  folder costs a listing), and every folder is listed within 20,064 entries, its dot-entries
+  counted. A folder's `mimetype` file over 256 bytes names no package and is never read, on
+  open and in Save As (`a folder whose mimetype file is huge is not a package and is never
+read`).
+- `writePackageFolder(dir, files, lineEnds?): Promise<{ written: string[]; removed: string[] }>`:
+  **plan, then write**, under one **ownership** rule (retro review rounds 2 and 3,
+  2026-12-03; the rule the `.gladaudio` folder save follows too). A save that is refused has
   written and removed nothing.
+  - **Ownership.** GladOffice may write any entry of the package, but removes only what it
+    owns: the files the save's own listing found as the package (the regular files the reader
+    reads: never a dot-entry, an `other`, or anything in a dot-folder), each by itself, and a
+    folder only when it is left empty. What appears after the listing is not owned and is
+    never removed (`a folder that gained an entry after the listing is left, not removed`;
+    `a folder the document no longer uses keeps a subfolder that holds only dot-files`).
+  - **Letter case.** Every name the plan compares (the destination, the entries, writes
+    against removals) is compared case-folded, on every system: two entries that differ only
+    in case are refused (`entries that differ only in letter case are refused`), and a
+    case-only rename is one write and no removal, unless the folder still lists the old
+    spelling beside the new one after the write (a case-sensitive volume), which is then
+    removed (`a case-only rename keeps the file on every volume`). Save As into a folder whose
+    case-folded name is taken by a folder that is neither empty nor such a package is refused
+    (`save as never writes into a folder that differs only in letter case`).
   - **Plan.** The destination is listed once, every folder within the package limits
-    (dot-entries are kept whole and not entered). The entry set is checked: every name (no
-    empty, `.`, `..` or dot-name part, no `\`: `an entry name that leaves the folder or names
-a dot-file is refused before anything is written`), no name that is both a file and a
-    folder of others (`assets` and `assets/cover.png`: `entries where one is a file and a
-folder at once are refused`), and the folder as it will be after the save within the
-    reader's limits, its folders and the `other` entries it keeps counted (`a save the reader
-could not open again is refused before anything is written`). Then every write and removal
-    is computed: an entry whose name is an `other`, or a folder holding a dot-entry or an
-    `other` at any depth, is refused (`a file that replaces a folder holding dot-files is
-refused, nothing written`). A destination file is read to compare only when its size
-    allows the new bytes (at most twice their length, for CRLF), so a huge file is replaced
-    unread (`a huge file the save replaces is never read`).
-  - **Write.** The new and changed files, the manifest last (`document.json`,
-    `workbook.json`; `mimetype` first), a plain file in the way of a folder removed just
-    before its folder is made; then the removals: files and folders left empty that are not
-    entries, never a dot-entry, an `other`, or a folder that still holds one (acceptance `a
-folder the document no longer uses keeps a subfolder that holds only dot-files`).
-    **Line ends**
-    (2026-11-25, `keepLineEnds`; the CLI's folder writer uses it too): a text entry (`.gdt`,
-    `.gst`, `.json`, `.txt`, `.xml`, `.rels`, `.tsv`, `mimetype`) that a checkout gave CRLF line
-    ends and that differs from the new bytes only in them is not written; one that does change is
-    written with CRLF again, so a save shows the lines it changed and never rewrites every line.
+    (dot-entries counted, kept and not entered). The entry set is checked: every name (no
+    empty, `.`, `..` or dot-name part, no `\`, each part at most 255 UTF-8 bytes and the path
+    at most 1,024: `an entry name that leaves the folder or names a dot-file is refused before
+anything is written`), and no name both a file and a folder of others (`entries where one
+is a file and a folder at once are refused`). The folder as it will be must open again:
+    every folder within 20,064 entries, its dot-entries and `other` entries counted, at most
+    20,000 visible entries, 1 GiB a file and 2 GiB in all on the bytes as they will be
+    written (`a save the reader could not open again is refused before anything is written`).
+    An entry whose name is an `other`, or a folder holding a dot-entry or an `other` at any
+    depth, is refused (`a file that replaces a folder holding dot-files is refused, nothing
+written`).
+  - **Write.** The new and changed files in order, `mimetype` first and the manifest last
+    (`document.json`, `workbook.json`), then the removals (`the manifest is written after every
+file and before any removal`). An owned file where a folder now goes is first copied to a
+    backup beside it (`.<name>.gladoffice-backup`), which is removed only once every write has
+    succeeded and put back if one fails (`a file that becomes a folder is put back when the
+save fails`). A file is compared with what is there only when the sizes are the same, and
+    read no further than that size; otherwise it is written unread (`a huge file the save
+replaces is never read`).
+  - **Line ends** (2026-11-25; retro review round 3): a text entry (`.gdt`, `.gst`, `.json`,
+    `.txt`, `.xml`, `.rels`, `.tsv`, `mimetype`) is written with the line ends it had when the
+    folder was read (opened or last saved): `lineEnds`, the CRLF entries the platform recorded
+    for the folder's handle, never found by reading the old file again (`a text file given
+CRLF line ends by a checkout is left as it is, and one that changes keeps them`; `a shorter
+text file keeps the CRLF line ends it was opened with`). A folder whose read was not recorded
+    (a handle restored after a restart) has its text entries read again, within the file
+    limit. The CLI's folder writer compares with the old file (`keepLineEnds`).
 - `packPackage(files)` / `unpackPackage(bytes)`: the ZIP form of the entries
   (`mimetype` first and stored, without a final newline a checkout gave it: acceptance `the
 ZIP form of entries read from git keeps no final newline in mimetype`) and back, within the
