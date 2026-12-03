@@ -282,6 +282,23 @@ describe('audio editor commands', () => {
     expect(readWav(again.bytes).channels[0]![500]).toBeCloseTo(left[500]! * 0.25, 3)
   })
 
+  it('a save the shell adopts after its snapshot was dropped never comes back as the unchanged file', async () => {
+    const left = await rampOpen(1)
+    setVolume('0.5')
+    const agentFile = await ui.handle!.save({ agent: true })
+    setVolume('0.25')
+    // two Duplicate tab copies push the agent's snapshot out
+    await ui.handle!.save()
+    await ui.handle!.save()
+    // back to the sound as opened: clean against the old baseline
+    click('quick.undo')
+    click('quick.undo')
+    ui.handle!.saved!({ ...agentFile, bytes: agentFile.bytes.slice() })
+    expect(ui.ctx.onDirty).toHaveBeenLastCalledWith(true)
+    const again = await ui.handle!.save()
+    expect(readWav(again.bytes).channels[0]![500]).toBeCloseTo(left[500]!, 3)
+  })
+
   it('the Ducking button turns ducking on with settings and off again', async () => {
     await rampOpen(1)
     click('toolbar.addTrack')

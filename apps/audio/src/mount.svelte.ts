@@ -24,6 +24,7 @@ import {
 } from './formats'
 import { stringsFor, text, uiLang } from './i18n'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { sameBytes } from '@gladoffice/platform/same-bytes'
 
 function pickFile(): Promise<File | null> {
   return new Promise((resolve) => {
@@ -125,8 +126,9 @@ export async function mountEditor(
   const handOut = (bytes: Uint8Array, state = doc.state) => {
     handedOut = [{ bytes, state }, ...handedOut.filter((h) => h.bytes !== bytes)].slice(0, 2)
   }
-  const sameBytes = (a: Uint8Array, b: Uint8Array) =>
-    a === b || (a.length === b.length && a.every((v, i) => v === b[i]))
+  // the shell adopted a file whose sound no snapshot names: it is not the saved state, so
+  // Save never hands it back as the unchanged file and the tab stays unsaved
+  let adoptedUnknown = false
 
   const props = $state({
     controller: undefined as unknown as AudioController,
@@ -301,7 +303,7 @@ export async function mountEditor(
         chosen && !chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`))
           ? `${base(name)}.${chosen.extensions[0]}`
           : name
-      if (original && !doc.dirty && !converted && !chosen) {
+      if (original && !doc.dirty && !converted && !adoptedUnknown && !chosen) {
         handOut(original.bytes)
         return original
       }
@@ -359,6 +361,7 @@ export async function mountEditor(
       // no AI controls of its own: the shell's dock offers the agent
     },
     saved(file: OfficeFile) {
+      const before = original
       original = file
       name = file.name
       // the format of the save the shell adopted (wav and wav24 share a type, so the last
@@ -372,10 +375,13 @@ export async function mountEditor(
       converted = false
       foreign = undefined
       // the state this file was mixed from; a file no recent save handed out marks nothing
-      // clean (the tab stays as dirty as the sound is)
+      // clean, and unless it is the file already held it is no saved state at all
       const mixed = handedOut.find((h) => sameBytes(h.bytes, file.bytes))
       if (mixed) doc.markSaved(mixed.state)
-      props.unsaved = doc.dirty
+      adoptedUnknown = mixed
+        ? false
+        : adoptedUnknown || !before || !sameBytes(before.bytes, file.bytes)
+      props.unsaved = doc.dirty || adoptedUnknown
       if (props.unsaved) context.onDirty(true)
       props.title = name
       context.onTitle(name)

@@ -302,7 +302,10 @@ height; a click on the ruler seeks; Zoom to fit shows it all`.
   holds for an unchanged file handed back as it is (`an edit made while an unchanged file is
 saved stays unsaved`) and for a file the shell adopts as a copy of its bytes, matched by
   content (`a save the shell adopts as a copy of its bytes (an outside agent) still marks
-only what it mixed`); a file no recent save handed out marks nothing clean. The
+only what it mixed`); a file no recent save handed out marks nothing clean, and unless it
+  is the file already held the tab stays unsaved and Save writes the sound again rather than
+  handing that file back (`a save the shell adopts after its snapshot was dropped never comes
+back as the unchanged file`). The
   mix adds each track's clips straight into the output; only a ducking track is rendered
   whole (its level drives the others), so a long mix holds no buffer per track.
   - **Effects** (`applyingEffect`, "Applying {effect}…"): Apply runs the effect's op on a
