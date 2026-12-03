@@ -134,6 +134,14 @@ fn convert_workbook<R: Read + Seek, W: Write + Seek>(
     if names.is_empty() {
         return Err(SidecarError::Workbook("The workbook has no sheets.".into()));
     }
+    // two sheets of one name (Excel compares names without case): a damaged workbook whose
+    // sheets cannot be told apart, so a populated sheet never converts blank
+    let mut seen = std::collections::HashSet::new();
+    if let Some(name) = names.iter().find(|name| !seen.insert(name.to_lowercase())) {
+        return Err(SidecarError::Workbook(format!(
+            "The workbook has two sheets named {name}."
+        )));
+    }
 
     let mut sheet_xmls: Vec<String> = Vec::new();
     for name in &names {
@@ -663,7 +671,7 @@ mod tests {
     }
 
     fn xlsx_fixture(sheet: &str) -> Vec<u8> {
-        xlsx_book(sheet, false)
+        xlsx_book(sheet, None)
     }
 
     /// A data sheet and a chart sheet: the chart sheet has no cells and the data converts.
@@ -671,7 +679,7 @@ mod tests {
     fn a_chart_sheet_converts_as_an_empty_sheet_beside_its_data() {
         let target = convert_to_xlsx_bytes(&xlsx_book(
             r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>7</v></c></row></sheetData></worksheet>"#,
-            true,
+            Some("Chart"),
         ))
         .unwrap();
         let data = read_entry(&target, "xl/worksheets/sheet1.xml");
@@ -690,7 +698,18 @@ mod tests {
         assert!(result.is_err());
     }
 
-    fn xlsx_book(sheet: &str, chart_sheet: bool) -> Vec<u8> {
+    /// Two sheets of one name (a damaged workbook) are refused: which one is the chart sheet
+    /// cannot be told, and a populated sheet must never convert blank.
+    #[test]
+    fn a_workbook_with_two_sheets_of_one_name_is_refused() {
+        let result = convert_to_xlsx_bytes(&xlsx_book(
+            r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>7</v></c></row></sheetData></worksheet>"#,
+            Some("data"),
+        ));
+        assert!(result.is_err());
+    }
+
+    fn xlsx_book(sheet: &str, chart_sheet: Option<&str>) -> Vec<u8> {
         let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
         let options = SimpleFileOptions::default();
         let mut add = |name: &str, content: &str| {
@@ -705,13 +724,12 @@ mod tests {
             "_rels/.rels",
             r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>"#,
         );
-        let (chart_entry, chart_rel) = if chart_sheet {
-            (
-                r#"<sheet name="Chart" sheetId="2" r:id="rId2"/>"#,
+        let (chart_entry, chart_rel) = match chart_sheet {
+            Some(name) => (
+                format!(r#"<sheet name="{name}" sheetId="2" r:id="rId2"/>"#),
                 r#"<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chartsheet" Target="chartsheets/sheet1.xml"/>"#,
-            )
-        } else {
-            ("", "")
+            ),
+            None => (String::new(), ""),
         };
         add(
             "xl/workbook.xml",
@@ -726,7 +744,7 @@ mod tests {
             ),
         );
         add("xl/worksheets/sheet1.xml", sheet);
-        if chart_sheet {
+        if chart_sheet.is_some() {
             add(
                 "xl/chartsheets/sheet1.xml",
                 r#"<?xml version="1.0"?><chartsheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr/><sheetViews><sheetView workbookViewId="0"/></sheetViews></chartsheet>"#,
