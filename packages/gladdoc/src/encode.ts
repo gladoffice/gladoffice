@@ -5,8 +5,8 @@ import { lfEntries, stableJson } from '@gladoffice/gladformat'
 import type { Metadata } from '@gladoffice/gladformat/metadata'
 import { liftCoreInfo } from '@gladoffice/ooxml-repair/doc-info-lift'
 import { isTextEntry } from './check'
-import { INFO_MINOR } from './fields'
 import {
+  GLADDOC_MINOR,
   GLADDOC_SCHEMA,
   readDocumentJson,
   type GladdocDocument,
@@ -300,8 +300,7 @@ function encodeWithStats(
   const doc: GladdocDocument = {
     format: 'gladdoc',
     schema: GLADDOC_SCHEMA,
-    // the lowest minor the file uses
-    minor: Object.keys(info).length ? INFO_MINOR : 0,
+    minor: GLADDOC_MINOR,
     ...(name ? { name } : {}),
     ...(Object.keys(info).length ? { info } : {}),
     wrap,

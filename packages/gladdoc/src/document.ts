@@ -45,7 +45,7 @@ export interface GladdocDocument {
   /** the additions within `schema` the file uses; absent is 0 */
   minor?: number
   name?: string
-  /** the common metadata (docs/format/gladdoc.md, Info); minor 1 */
+  /** the common metadata (docs/format/gladdoc.md, Info) */
   info?: Metadata
   wrap?: boolean
   parts: PartMeta[]

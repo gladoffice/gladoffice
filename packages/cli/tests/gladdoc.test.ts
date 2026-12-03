@@ -185,8 +185,7 @@ describe('gladoffice and .gladdoc', () => {
     const json = join(folder, 'document.json')
     writeFileSync(
       json,
-      // a minor above this reader's 1 (a file is written at 0 or, with info, 1)
-      readFileSync(json, 'utf-8').replace(/"minor": [01],/, '"minor": 2,\n  "colour": "red",'),
+      readFileSync(json, 'utf-8').replace('"minor": 0,', '"minor": 1,\n  "colour": "red",'),
     )
     const snapshot = readPackageFolder(folder)
     const check = await run(['gladdoc', 'check', folder])
@@ -212,15 +211,14 @@ describe('gladoffice and .gladdoc', () => {
     expect(refused.stdout + refused.stderr).toContain('newer GladOffice')
     expect((await run(['convert', DOCX, `${folder}/`, '--force'])).code).toBe(2)
     expect(readPackageFolder(folder)).toEqual(snapshot)
-    // a copy elsewhere is the Save As: it opens, carries the ids and is of this reader's minor
-    // (1: the fixture's title is in info)
+    // a copy elsewhere is the Save As: it opens, carries the ids and is minor 0
     const copy = join(dir, 'copy.gladdoc')
     const saved = await run(['docs', 'apply', folder, '--ops', ops, '--out', copy, '--json'])
     expect(saved.code, saved.stderr).toBe(0)
     const copied = unpackGladdoc(new Uint8Array(readFileSync(copy)))
     expect(JSON.parse(Buffer.from(copied.get('document.json')!).toString('utf-8'))).toMatchObject({
       schema: 1,
-      minor: 1,
+      minor: 0,
     })
     expect((await blockTexts(copy)).includes('Fire extinguishers in-date')).toBe(true)
   })

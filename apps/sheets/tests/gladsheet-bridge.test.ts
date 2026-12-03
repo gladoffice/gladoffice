@@ -300,7 +300,7 @@ describe('.gladsheet in Sheets (docs/spec/gladsheet.md)', () => {
       if (newer) {
         // a newer GladOffice's minor, with an envelope field this reader does not know
         const json = strFromU8(files.get('workbook.json')!)
-        const changed = json.replace(/"minor": [01],/, '"minor": 2,\n  "colour": "red",')
+        const changed = json.replace('"minor": 0,', '"minor": 1,\n  "colour": "red",')
         expect(changed).not.toBe(json)
         files.set('workbook.json', strToU8(changed))
       }
@@ -332,7 +332,7 @@ describe('.gladsheet in Sheets (docs/spec/gladsheet.md)', () => {
       license: 'CC0-1.0',
       language: ['fr', 'en'],
     }
-    files.set('workbook.json', strToU8(JSON.stringify({ ...json, minor: 1, info })))
+    files.set('workbook.json', strToU8(JSON.stringify({ ...json, info })))
     const { bridge } = await mount({ ...gladsheet(), bytes: real.packGladsheet(files) })
     // File › Document properties gets what Excel cannot hold (docs/spec/gladsheet.md, Info)
     expect(await bridge.docInfo.read()).toMatchObject(info)

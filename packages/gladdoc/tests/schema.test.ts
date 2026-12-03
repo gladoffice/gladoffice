@@ -66,14 +66,14 @@ describe('the .gladdoc JSON Schema', () => {
     for (const json of [
       minimal,
       { ...minimal, minor: 0, name: 'A', wrap: true },
-      { ...minimal, minor: 1, info },
+      { ...minimal, minor: 0, info },
       realJson,
     ]) {
       expect(validate(json), ajv.errorsText(validate.errors)).toBe(true)
       // the real envelope names parts the minimal file around it does not have
       if (json !== realJson) expect(opens(json)).toBe(true)
     }
-    expect(realJson.minor).toBe(1)
+    expect(realJson.minor).toBe(0)
     expect(realJson.info.title).toBe('Comments')
   })
 
@@ -117,7 +117,7 @@ describe('the .gladdoc JSON Schema', () => {
   })
 
   it('a field of a newer minor is the one thing the schema rejects and the reader opens', () => {
-    const newer = mutate((j) => ((j.minor = 2), (j.colour = 'red')))
+    const newer = mutate((j) => ((j.minor = 1), (j.colour = 'red')))
     expect(validate(newer)).toBe(false)
     expect(opens(newer)).toBe(true)
   })

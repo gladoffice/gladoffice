@@ -67,12 +67,11 @@ describe('the strict reader', () => {
   })
 
   it("a minor newer than the reader's opens with unknown fields ignored, with a warning", () => {
-    expect(GLADSHEET_MINOR).toBe(1)
-    // a workbook without info is written at minor 0, the lowest it uses
+    expect(GLADSHEET_MINOR).toBe(0)
     expect(JSON.parse(dec(book().get('workbook.json')!)).minor).toBe(0)
     expect(checkGladsheet(book())).toEqual([])
     const newer = edit(book(), 'workbook.json', (s) =>
-      s.replace('"minor": 0,', '"minor": 2,\n  "colour": "red",'),
+      s.replace('"minor": 0,', '"minor": 1,\n  "colour": "red",'),
     )
     expect(checkGladsheet(newer)).toEqual([
       expect.objectContaining({

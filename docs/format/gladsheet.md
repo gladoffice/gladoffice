@@ -16,8 +16,8 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Extension       | `.gladsheet` (a ZIP file, or a folder conventionally named `<name>.gladsheet`) |
 | Media type      | `application/vnd.gladoffice.spreadsheet+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
-| Version field   | `"schema": 1` and an optional `"minor"` in `workbook.json` (this version: schema 1, minor 1) |
-| JSON Schema     | [gladoffice.com/schema/gladsheet.json](https://gladoffice.com/schema/gladsheet.json) (this version, pinned: [gladsheet-1.1.json](https://gladoffice.com/schema/gladsheet-1.1.json)) |
+| Version field   | `"schema": 1` and an optional `"minor"` in `workbook.json` (this version: schema 1, minor 0) |
+| JSON Schema     | [gladoffice.com/schema/gladsheet.json](https://gladoffice.com/schema/gladsheet.json) (this version, pinned: [gladsheet-1.0.json](https://gladoffice.com/schema/gladsheet-1.0.json)) |
 | Reader, writer  | `gladsheetToXlsx`, `xlsxToGladsheet` (`packages/gladsheet/src/decode.ts`, `encode.ts`) |
 | The two forms   | `packGladsheet`, `unpackGladsheet`, `isGladsheetZip` (`packages/gladsheet/src/container.ts`) |
 | Checker         | `checkGladsheet` (`packages/gladsheet/src/check.ts`) |
@@ -84,9 +84,9 @@ saves that leave the Info alone never conflict on it.
 | -------------- | -------- | ------- |
 | `format`       | yes | `"gladsheet"` |
 | `schema`       | yes | `1`: the major version |
-| `minor`        | no  | the additions within `schema` the file uses, a whole number (0 when absent); GladOffice writes `1` when the file has `info`, else `0`. A reader that has a lower minor still opens the file, read-only ([Versions and extensions](#versions-and-extensions)) |
+| `minor`        | no  | the additions within `schema` the file uses, a whole number (0 when absent); GladOffice writes `0`. A reader that has a lower minor still opens the file, read-only ([Versions and extensions](#versions-and-extensions)) |
 | `name`         | no  | a label for people, set by a program that has one. GladOffice never takes it from the file or folder name (renaming a file or a folder changes no byte of it) and keeps what the file has |
-| `info`         | no  | the workbook's metadata: the common metadata of every GladOffice format ([README.md](README.md), Common metadata), see [Info](#info). Minor 1 |
+| `info`         | no  | the workbook's metadata: the common metadata of every GladOffice format ([README.md](README.md), Common metadata), see [Info](#info) |
 | `workbookPart` | yes | where the main part lives in the xlsx: `xl/workbook.xml` (its shell is `parts/xl/workbook.xml`) |
 | `defaultStyle` | no  | the style name of the default cell format; a cell in it has no style on its line |
 | `activeSheet`  | no  | the id of the sheet the workbook opens on, when it is not the first |
@@ -121,8 +121,6 @@ stay in `parts/docProps/core.xml` and its company in `parts/docProps/app.xml`.
   Excel's say the same: the roles when the names are the same, the keywords, the further
   languages when the primary one is the same, and `license`, `licenseText` and `source`. A
   value the `.xlsx` changed wins ([README.md](README.md), Common metadata, In other formats).
-- **Older files.** A file without `info` (minor 0) keeps its metadata in
-  `parts/docProps/core.xml`. It reads with the same meaning, and its next save writes `info`.
 - **No times.** `info` has no created or modified time; `core.xml`'s created time stays where
   it is, and its modified time is not stored (normalisation 3).
 
@@ -264,7 +262,7 @@ An order book after a save that inserted a row, and a summary sheet. `workbook.j
 {
   "format": "gladsheet",
   "schema": 1,
-  "minor": 1,
+  "minor": 0,
   "name": "Order book",
   "info": {
     "title": "Order book 2026",
@@ -397,7 +395,7 @@ cell 6bme9k s97ik9 B
   formula's cell (`cell 6bme9k s97ik9 B`: the Summary sheet, the row `s97ik9`, column B)
   (below).
 - Three formats, each a file; the bold header and the money format are on the cell lines.
-- `info` is the workbook's metadata (minor 1). Its `.xlsx` has the title, the authors `Lena
+- `info` is the workbook's metadata. Its `.xlsx` has the title, the authors `Lena
   Fischer; Ravi Shah` and the language `de-DE` in `docProps/core.xml`; the editor's role, the
   license and the second language stay here.
 - `extensions` carries another program's data, kept and written back unchanged.
@@ -486,9 +484,8 @@ not survive; encrypted workbooks cannot be read.
 ## Versions and extensions
 
 `schema` is the major version and `minor` counts the additions within it. This version is
-schema 1, minor 1; a file without `minor` is minor 0. Minor 1 added `info`
-([CHANGELOG.md](CHANGELOG.md)). The rule is the one all the formats share
-([README.md](README.md)):
+schema 1, minor 0; a file without `minor` is minor 0. The rule is the one all the formats
+share ([README.md](README.md)):
 
 - **A higher `schema`** is refused as a whole with the `newer_format` error of every format
   ("This workbook was made with a newer GladOffice (file schema N; this version reads 1).

@@ -58,10 +58,10 @@ higher major is refused; the same major with a higher minor opens with the `work
 it does not know ignored and is **read-only until Save As** (the editor says "made by a newer
 GladOffice", the CLI never writes over it); an unknown field at the reader's own minor or lower
 stays an error. A minor adds only fields of `workbook.json` and new entries; a change to the
-`.gst` text or to what a field means is a new major. GladOffice publishes minor 1 (`info`,
-below) and writes the lowest minor the file uses: `"minor": 1` with `info`, else `"minor": 0`.
+`.gst` text or to what a field means is a new major. GladOffice publishes minor 0 and writes
+`"minor": 0`.
 
-**Info** (owner decision, 2026-12-03, Alpha; minor 1). `workbook.json`'s `info` is the common
+**Info** (owner decision, 2026-12-03, Alpha; part of 1.0, as nothing was released). `workbook.json`'s `info` is the common
 metadata, as `.gladdoc`'s `document.json` holds it ([gladdoc.md](gladdoc.md), Info;
 docs/format/gladsheet.md, Info): the encoder lifts the core.xml metadata into it, keeps what
 Excel cannot hold from the `info` option or the previous version, and the decoder writes it back
@@ -192,7 +192,7 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
 - `hasNewerMinor(files)` — whether the file is of a newer minor (read-only); `checkGladsheet`
   also returns the `newer-minor` warning.
 - `gladsheetSchema(id)` (`schema.ts`, from the table in `fields.ts`) — the JSON Schema of
-  `workbook.json`, published at `gladoffice.com/schema/gladsheet.json` and `gladsheet-1.1.json`
+  `workbook.json`, published at `gladoffice.com/schema/gladsheet.json` and `gladsheet-1.0.json`
   (`apps/web/config/site-meta.ts`; Site metadata in architecture.md). It describes the fields of
   the reader's minor.
 - `GladsheetError` (`code`, `path`, `line`, `detail`), `GLADSHEET_SCHEMA`, `GLADSHEET_MINOR`;
@@ -306,8 +306,8 @@ current schema and one pinned to its version, each with its own address`,
 `a merge of value edits and a row insert raises no review issue`,
 `reviewed collapses the marks`, and the Info tests (`tests/info.test.ts`): `info round-trips
 every field and the xlsx holds what Excel can`, `an xlsx's core.xml metadata is lifted into info
-and written back`, `minor 0 without info, 1 with`, `an old file without info reads the core.xml
-values and its next save writes info`, `a bad or unknown info field is refused with its path`,
+and written back`, `a workbook without metadata has no info`, `a bad or unknown info field is
+refused with its path`,
 `the previous version's or the given info keeps what Excel cannot hold`, `a decoded file without
 core.xml gets one with its relationship and content type`.
 In `packages/cli/tests/gladsheet-merge.test.ts` (real CLI edits through the engine, a
