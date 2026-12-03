@@ -101,7 +101,7 @@ export function mountEditor(
     doc?: PictureDoc
     packs?: readonly Pack[]
     target?: HTMLElement
-    start?: { open(): void; library?(): void }
+    start?: { open(): void; library?(): void; libraryHref?: string }
     /** the host's Add image as layer picker */
     openPicture?: () => Promise<{ width: number; height: number; data: Uint8ClampedArray } | null>
     /** the tab's long action closing would stop (EditorContext.onBusy) */

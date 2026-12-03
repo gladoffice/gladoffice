@@ -54,6 +54,7 @@ import { errorDetails } from '@gladoffice/platform/error-report'
 import { errorDetailsCopied } from '../bug-report'
 import { messageForError } from '../error-message'
 import { openLibrary } from '../libraries.svelte'
+import { libraryAddress } from '../../libraries'
 import { openMusicLibrary } from '../music-library.svelte'
 import { pageBridge } from '../page-bridge.svelte'
 import { prefetchEditor, watchActivity } from '../../prefetch'
@@ -521,6 +522,8 @@ export async function mountInPage(
       // the SVG Vector editor's Assets button (svg-editor.md, SVG assets)
       ...(tab.kind === 'svg' ? { pickSvgAsset: () => pickSvgAsset(tab.id) } : {}),
       openLibrary: (library, options) => openTabLibrary(tab, library, options),
+      libraryHref: (library, options) =>
+        libraryAddress({ library, ...(options?.insert ? { insert: tab.id } : { new: tab.id }) }),
       canOpen: (name, mimeType) => fileKind(name, mimeType) !== undefined,
       openLinked: (file, link) => void linkBridge().then((bridge) => bridge.open(file, link)),
       exportFile: (file) =>

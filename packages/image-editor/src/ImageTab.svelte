@@ -54,7 +54,7 @@
      */
     openLibrary?: () => void
     /** a new, blank image: the start card (docs/spec/image-editor.md, Start card) */
-    start?: { open(): void; library?(): void }
+    start?: { open(): void; library?(): void; libraryHref?: string }
     /** a long action closing the tab would stop (`EditorContext.onBusy`) */
     onBusy?: (message: string | null) => void
     editor?:

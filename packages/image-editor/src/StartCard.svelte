@@ -18,6 +18,7 @@
 </script>
 
 <script lang="ts">
+  import { plainClick } from '@gladoffice/ui/plain-click'
   import { MAX_SIDE } from './doc'
   import type { Key } from './i18n'
 
@@ -31,12 +32,15 @@
     t,
     onOpen,
     onLibrary,
+    libraryHref = '#/pictures',
     onDraw,
   }: {
     t: (key: Key, params?: Record<string, string | number>) => string
     onOpen: () => void
-    /** the host's image library for this blank tab; none: no Image library button */
+    /** the host's image library for this blank tab; none: no Image library link */
     onLibrary?: () => void
+    /** that library's address (`#/pictures?new=<tab>`): the control is a link to it */
+    libraryHref?: string
     onDraw: (width: number, height: number, transparent: boolean) => void
   } = $props()
 
@@ -69,11 +73,16 @@
     <button type="button" class="pe-text-button" onclick={onOpen} data-pe-start-open
       >{t('openImage')}</button
     >
-    {#if onLibrary}<button
-        type="button"
-        class="pe-text-button"
-        onclick={onLibrary}
-        data-pe-start-library>{t('libraryButton')}</button
+    <!-- a link to the library's address; a modified click is the browser's (a new tab) -->
+    {#if onLibrary}<a
+        href={libraryHref}
+        class="pe-text-button pe-start-link"
+        onclick={(event) => {
+          if (!plainClick(event)) return
+          event.preventDefault()
+          onLibrary()
+        }}
+        data-pe-start-library>{t('libraryButton')}</a
       >{/if}
   </div>
   <div class="pe-start-size">
@@ -158,6 +167,21 @@
   .pe-start-actions {
     display: flex;
     gap: 8px;
+  }
+  /* the Image library link looks as the card's buttons do (ImageEditor.svelte's button rule) */
+  .pe-start-link {
+    cursor: pointer;
+    color: inherit;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-6, 6px);
+  }
+  .pe-start-link:hover {
+    background: var(--bg-hover);
   }
   .pe-start-size {
     display: grid;

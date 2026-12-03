@@ -181,7 +181,13 @@ export async function mountEditor(
       : {
           start: {
             open: () => context.request?.('open-here'),
-            ...(openLibrary ? { library: () => openLibrary('pictures') } : {}),
+            ...(openLibrary
+              ? {
+                  library: () => openLibrary('pictures'),
+                  // its address, so the control is a link (shell.md, Links to routes)
+                  libraryHref: context.libraryHref?.('pictures') ?? '#/pictures',
+                }
+              : {}),
           },
         }),
   })

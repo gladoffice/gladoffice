@@ -79,8 +79,12 @@ test("Home's image count opens the image library", async ({ page }) => {
 // whose place the picture takes; no second tab is left behind
 test("the start card's Image library replaces the blank tab with the picture", async ({ page }) => {
   await page.goto('/#/new/image')
-  const root = await editor(page, 'image')
-  await root.locator('[data-pe-start-library]').click()
+  // the card itself: the `editor` helper would press Start drawing and take it away
+  const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="image"]')
+  const library = root.locator('[data-pe-start] [data-pe-start-library]')
+  await expect(library).toBeVisible({ timeout: 30_000 })
+  await expect(library).toHaveAttribute('href', /^#\/pictures\?new=/)
+  await library.click()
   const browser = page.locator('#library-dialog')
   await expect(page).toHaveURL(/#\/pictures\?new=/)
   await expect(browser.locator('[data-library-mode] select')).toHaveValue('')

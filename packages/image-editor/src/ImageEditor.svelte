@@ -85,7 +85,7 @@
      * each putting its choice in this blank tab's place (Start card); without `library` the
      * card has no Image library
      */
-    start?: { open(): void; library?(): void }
+    start?: { open(): void; library?(): void; libraryHref?: string }
     /** a long action closing the tab would stop, or null when it ended (`EditorContext.onBusy`) */
     onBusy?: (message: string | null) => void
   } = $props()
@@ -410,6 +410,7 @@
                 start.open()
               }}
               onLibrary={start.library ? () => start.library?.() : undefined}
+              libraryHref={start.libraryHref}
               onDraw={(width, height, transparent) =>
                 card.startDrawing(ed, width, height, transparent)}
             />

@@ -70,7 +70,8 @@ hint and no way to choose its size.
   blank, so the chosen picture **replaces** this blank tab's document and becomes its image at
   the picture's own size, never a second tab and never a layer on the blank sheet; owner
   decisions, 2026-12-03, which replaced the card's Paste button, while Edit › Paste stays;
-  without the shell there is no Image library button) and the new picture's size:
+  without the shell there is no Image library button; it is a link, `<a href>` to that
+  address with `plainClick`, from `EditorContext.libraryHref`) and the new picture's size:
   **Width** and **Height** (1–4096 px), a **Size** list of presets
   (1200 × 800, 1920 × 1080, 1080 × 1080, 1080 × 1920, 800 × 600) that fills them, and
   **Background** (White or Transparent), with **Start drawing**. Start drawing makes the

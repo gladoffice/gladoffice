@@ -33,6 +33,7 @@ describe('start card', () => {
       onTitle() {},
       request,
       openLibrary,
+      libraryHref: () => '#/pictures?new=tab-1',
     } as unknown as EditorContext
     const handle = await mountTab(container, context)
     const card = await vi.waitFor(() => {
@@ -48,7 +49,13 @@ describe('start card', () => {
     expect(card.querySelector('[data-pe-start-draw]')!.textContent).toBe('Start drawing')
     // Image library: the shell's image library in New file mode for this blank tab, whose
     // choice takes the tab's place (libraries.md, 3); never Insert, never a layer
-    await fireEvent.click(card.querySelector('[data-pe-start-library]')!)
+    const library = card.querySelector<HTMLAnchorElement>('[data-pe-start-library]')!
+    // a link to that address (shell.md, Links to routes): a modified click is the browser's
+    expect(library.tagName).toBe('A')
+    expect(library.getAttribute('href')).toBe('#/pictures?new=tab-1')
+    await fireEvent.click(library, { ctrlKey: true })
+    expect(openLibrary).not.toHaveBeenCalled()
+    await fireEvent.click(library)
     expect(openLibrary).toHaveBeenCalledWith('pictures')
     // Open image is File › Open into this blank tab (open-here: the file takes its place)
     await fireEvent.click(card.querySelector('[data-pe-start-open]')!)

@@ -155,6 +155,12 @@ export interface EditorContext {
    */
   openLibrary?(library: LibraryId, options?: LibraryOpenOptions): void
   /**
+   * The address `openLibrary` opens for the picture, SVG asset or sound library (an editor's
+   * link to it: `<a href>` with `plainClick`, docs/spec/shell.md, Links to routes); in-page
+   * editors only.
+   */
+  libraryHref?(library: 'pictures' | 'svg-assets' | 'sounds', options?: LibraryOpenOptions): string
+  /**
    * Open a part of this document (a picture, a page's music) in a new tab of its kind
    * whose Save writes back here (docs/spec/shell.md, Linked tabs).
    */
