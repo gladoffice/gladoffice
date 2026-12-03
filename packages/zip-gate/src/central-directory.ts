@@ -184,6 +184,9 @@ export function readCentralDirectory(bytes: Uint8Array, maxEntries = Infinity): 
 
   // The local header's own lengths win: they may differ from the central copy. Its name,
   // flags and method may not: JSZip opens the local name, the caps checked the central one.
+  // Writers differ on the data-descriptor (bit 3) and UTF-8 (bit 11) bits between the two
+  // copies, and the name bytes are compared anyway: those two bits may differ (owner
+  // decision, 2026-12-03).
   for (const entry of entries) {
     const header = entry.dataStart
     if (header + 30 > bytes.length || u32(header) !== LOCAL_SIG)
@@ -191,7 +194,7 @@ export function readCentralDirectory(bytes: Uint8Array, maxEntries = Infinity): 
     const nameLength = u16(header + 26)
     const start = header + 30 + nameLength + u16(header + 28)
     if (
-      u16(header + 6) !== entry.flags ||
+      (u16(header + 6) ^ entry.flags) & ~0x808 ||
       u16(header + 8) !== entry.method ||
       nameLength !== entry.rawName.length ||
       header + 30 + nameLength > bytes.length ||

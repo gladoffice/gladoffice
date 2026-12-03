@@ -175,7 +175,7 @@ field only in a ZIP64 archive, so inconsistency is refused rather than reconcile
 2026-12-03): a locator before an end record without a marker, an entry ZIP64 field in an
 archive without ZIP64 end records, two such fields, a field whose record does not mark all
 three of its sizes and offset (or marks them with no field). A local header that differs from
-its central record in name, flags or method is refused too: JSZip opens the local name. The
+its central record in name, flags or method is refused too: JSZip opens the local name. Only the data-descriptor and UTF-8 flag bits (3 and 11) may differ, as real writers do (owner decision, 2026-12-03; `tolerates the data-descriptor and UTF-8 flag bits differing between the two records`). The
 gate caps the part count, directory entries included, from the end record before it reads
 any record (`packages/zip-gate/tests/zip64.test.ts`; `packages/platform/tests/unzip-capped.test.ts`:
 `a small zip written as ZIP64 opens within the same caps`, `a directory with records past

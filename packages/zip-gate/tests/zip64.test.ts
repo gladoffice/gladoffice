@@ -170,10 +170,20 @@ describe('central and local records', () => {
     const renamed = Buffer.from(plain)
     renamed.write('X', local + 30)
     const flagged = Buffer.from(plain)
-    flagged.writeUInt16LE(flagged.readUInt16LE(local + 6) ^ 0x800, local + 6)
+    flagged.writeUInt16LE(flagged.readUInt16LE(local + 6) ^ 0x2, local + 6)
     const stored = Buffer.from(plain)
     stored.writeUInt16LE(0, local + 8)
     for (const zip of [renamed, flagged, stored])
       await expect(assertZipInflatesWithinLimits(zip, LIMITS)).rejects.toThrow(/local header/)
+  })
+
+  it('tolerates the data-descriptor and UTF-8 flag bits differing between the two records', async () => {
+    const plain = await onePart(300)
+    const local = plain.indexOf(Buffer.from(NAME)) - 30
+    for (const bit of [0x8, 0x800, 0x808]) {
+      const zip = Buffer.from(plain)
+      zip.writeUInt16LE(zip.readUInt16LE(local + 6) ^ bit, local + 6)
+      await expect(assertZipInflatesWithinLimits(zip, LIMITS)).resolves.toBeUndefined()
+    }
   })
 })
