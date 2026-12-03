@@ -17,6 +17,7 @@
   import type { ChromeKey } from './i18n'
   import { ICONS } from './icons'
   import RibbonItemSelf from './RibbonItem.svelte'
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
 
   let { item }: { item: RibbonItem } = $props()
 
@@ -114,8 +115,7 @@
           ><Glyph symbol={item.glyph} />{@html trustedHtml(ICONS.caret)}</span
         >
         <span
-          ><strong>{text(item.label)}</strong
-          >{#if item.ai}{#await import('@gladoffice/ui/svelte/AiMark.svelte')}<span
+          ><strong>{text(item.label)}</strong>{#if item.ai}{#await loadAiMark()}<span
                 style="display:inline-block;width:14px"
                 aria-hidden="true"
               ></span>{:then { default: AiMark }}<AiMark

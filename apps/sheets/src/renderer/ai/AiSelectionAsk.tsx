@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { loadAiMarkModule } from '@gladoffice/ui/ai-mark-load'
 import { useI18n } from '../i18n/locale'
 import {
   selectionAskPosition,
@@ -26,14 +27,14 @@ interface Mark {
   tip: string
 }
 
-/** The one AI mark (docs/spec/ai.md, AI mark), as packages/ui's AiMark.svelte draws it. It is
- * decorative, so it loads when first shown: its width is held while it loads, and a failed load
- * leaves the control without it (tried again on the next mount). */
-function AiMark({ lang }: { lang: string }): React.JSX.Element | null {
+/** The one AI mark (docs/spec/ai.md, AI mark): undefined while it loads, null once its load
+ * failed. It is decorative, so it loads when first shown, once per page: a failed load leaves
+ * the control without it until the next page load and never reloads the page. */
+function useAiMark(lang: string): Mark | null | undefined {
   const [mark, setMark] = useState<Mark | null | undefined>(undefined)
   useEffect(() => {
     let current = true
-    import('@gladoffice/ui/ai-mark').then(
+    loadAiMarkModule().then(
       ({ AI_MARK_PATH, AI_MARK_STYLE, aiMarkTip, loadAiMarkStrings }) => {
         if (!current) return
         // the mark's inline look as React takes it
@@ -56,6 +57,11 @@ function AiMark({ lang }: { lang: string }): React.JSX.Element | null {
       current = false
     }
   }, [lang])
+  return mark
+}
+
+/** the mark as packages/ui's AiMark.svelte draws it; its width is held while it loads */
+function AiMark({ mark }: { mark: Mark | null | undefined }): React.JSX.Element | null {
   if (mark === null) return null
   if (!mark) return <span style={{ display: 'inline-block', width: 14 }} aria-hidden />
   return (
@@ -81,7 +87,10 @@ export function AiSelectionAsk({ anchor, range, onSend, onDismiss }: Props): Rea
   const boxRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const askLabel = t('aiAskBtn')
+  const mark = useAiMark(lang)
+  const markFailed = mark === null
 
+  // measured again when the mark's held space goes with a failed load
   useLayoutEffect(() => {
     if (open || !triggerRef.current) return
     const width = triggerRef.current.offsetWidth
@@ -91,7 +100,7 @@ export function AiSelectionAsk({ anchor, range, onSend, onDismiss }: Props): Rea
       width,
       height,
     })
-  }, [anchor, askLabel, open])
+  }, [anchor, askLabel, open, markFailed])
 
   useEffect(() => {
     if (!open) return
@@ -118,7 +127,7 @@ export function AiSelectionAsk({ anchor, range, onSend, onDismiss }: Props): Rea
         onClick={() => setOpen(true)}
       >
         {askLabel}
-        <AiMark lang={lang} />
+        <AiMark mark={mark} />
       </button>
     )
   }

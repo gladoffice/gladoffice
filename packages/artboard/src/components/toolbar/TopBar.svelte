@@ -19,6 +19,7 @@
   import { startShow } from '../actions'
   import { saveAsTemplate } from '../panels/myTemplates.svelte'
   import { annotate } from '../../annotate/state.svelte'
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
 
   /**
    * Top chrome bar: history, save state and the resize/export entry points. The document's
@@ -159,8 +160,7 @@
         class="annotate {annotate.active ? 'active' : ''}"
       >
         <Icon icon={SquarePen} size={14} />
-        <span class="label-lg">{t('Annotate for AI')}</span
-        >{#await import('@gladoffice/ui/svelte/AiMark.svelte')}<span
+        <span class="label-lg">{t('Annotate for AI')}</span>{#await loadAiMark()}<span
             style="display:inline-block;width:14px"
             aria-hidden="true"
           ></span>{:then { default: AiMark }}<AiMark

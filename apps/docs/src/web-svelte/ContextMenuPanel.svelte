@@ -13,6 +13,7 @@
   import type { EditorContextMenuProps } from '../renderer/context-menu-props'
   import { contextMenuItems, type ContextMenuItem } from '../renderer/context-menu-model'
   import { menuAt, submenuOf } from '@gladoffice/ui/menu-position'
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
 
   let { props }: { props: EditorContextMenuProps & { lang: Lang } } = $props()
   const source = untrack(() => props.editor)
@@ -55,7 +56,7 @@
       : contextMenuItems({ ...props, editor: source }, props.lang, writable)
   })
   const mark = lazyPart(async () => ({
-    default: await import('@gladoffice/ui/svelte/AiMark.svelte'),
+    default: await loadAiMark(),
   }))
   // the decorative AI mark: its width is held while it loads; a failed load leaves the items
   // without it and shows no toast (ai.md, The AI mark)

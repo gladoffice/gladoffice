@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { AgentPanelLaunchPreset } from '@gladoffice/ai-web/agent-panel-launch';
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load';
   let {
     mode,
     lang,
@@ -24,7 +25,7 @@
     onPrepare(): void;
     onAction(action: { intent: 'compose' | 'send-preset'; presetId?: string }): void;
   } = $props();
-  const markModule = import('@gladoffice/ui/svelte/AiMark.svelte');
+  const markModule = loadAiMark();
   let root: HTMLDivElement;
   let menu: HTMLDetailsElement;
   let trigger: HTMLButtonElement;

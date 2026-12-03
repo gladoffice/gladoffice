@@ -15,6 +15,7 @@
   import type { MusicController } from './controller.svelte'
   import type { Player } from './player.svelte'
   import type { MusicKey } from './strings'
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
 
   /** The editor's File row (docs/spec/music.md, Editor wiring): File, quick access, view, transport, marks, bars. */
   let {
@@ -114,7 +115,7 @@
   let row = $state<HTMLElement>()
   // the one AI mark (docs/spec/ai.md, AI mark), loaded with the AI button, which shows only
   // once a provider is configured: not in Music's first open
-  const aiMark = lazyPart(() => import('@gladoffice/ui/svelte/AiMark.svelte'))
+  const aiMark = lazyPart(loadAiMark)
 
   const fileItems: FileMenuItem[] = $derived([
     {

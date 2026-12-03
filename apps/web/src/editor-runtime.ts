@@ -33,7 +33,7 @@ import { createAgentWriterClient } from './agent-writer-rpc'
 import { createEditorAgentEndpoint } from './agent-endpoint'
 import { createEditorFileBridge } from './editor-file-bridge'
 import { designService, stylePickerService } from './style-service'
-import { isStaleChunkError, isStalePreload } from './stale-build'
+import { isStaleChunkError, watchFailedChunks } from './stale-build'
 import {
   copyText,
   errorDetails,
@@ -450,11 +450,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
 })
 
 // A lazy chunk of this frame failed to load (Present, an export): the shell decides
-// whether to reload for a new release; a lazy module that threw is not one. The editor
-// still handles its own failure.
-window.addEventListener('vite:preloadError', (event) => {
-  if (isStalePreload(event)) send({ type: 'stale-build' })
-})
+// whether to reload for a new release; a lazy module that threw is not one, nor a decorative
+// part's failed load (the AI mark). The editor still handles its own failure.
+watchFailedChunks(window, () => send({ type: 'stale-build' }))
 
 // Capture before the upstream renderer shortcuts so a browser save always uses
 // the shell's file handle, and never a legacy desktop IPC action.

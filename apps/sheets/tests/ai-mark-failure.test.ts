@@ -37,3 +37,31 @@ it('Sheets Ask AI on a selection appears without the AI mark when the mark canno
   expect(host.querySelector('.ai-ask-pop')).not.toBeNull()
   act(() => root.unmount())
 })
+
+it('Sheets Ask AI is placed for its width without the mark once the mark has failed', async () => {
+  // the label is 80 px; the held space for the mark adds 19 px
+  const width = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return this.matches('.ai-ask-trigger') ? 80 + (this.querySelector('span') ? 19 : 0) : 0
+  })
+  const { AiSelectionAsk } = await import('../src/renderer/ai/AiSelectionAsk')
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+  // 80 px fit to the right of the drag's end, 99 px would not
+  const anchor = {
+    pointer: { x: 705, y: 80 },
+    bounds: { left: 0, top: 0, right: 800, bottom: 600 },
+  }
+  await act(async () => {
+    root.render(
+      createElement(AiSelectionAsk, { anchor, range: 'A1:B4', onSend() {}, onDismiss() {} }),
+    )
+  })
+  await vi.dynamicImportSettled()
+  await act(async () => {})
+  const trigger = host.querySelector<HTMLButtonElement>('.ai-ask-trigger')!
+  expect(trigger.style.left).toBe('713px')
+  act(() => root.unmount())
+  width.mockRestore()
+})

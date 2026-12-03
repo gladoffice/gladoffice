@@ -52,9 +52,12 @@ export const formatVersion =
  * the shell's Settings and the editors' late strings and shortcut lists share. The long press
  * that opens a button's menu (`@gladoffice/ui/press-menu`) is not one of them: only the image
  * editor's rail and the view tools use it, so the other editors' first opens do not carry it.
+ * The AI mark's loader and the decorative-part loader under it (`@gladoffice/ui/ai-mark-load`,
+ * `@gladoffice/ui/optional-load`, about 0.2 KB; ai.md, The AI mark) join it too: they must stay
+ * out of the mark's own chunk, whose failed load they survive.
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|user-name|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|user-name|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
 
 /** Controls opened on demand share their existing editor chunks (ai.md, The AI mark). */
 export function editorControlChunk(path: string): string | undefined {

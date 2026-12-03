@@ -205,8 +205,14 @@ key says so`.
     its Review tab without a provider does not fetch the mark, and the idle preload does not
     fetch it either. The mark is decorative: its width (14 px) is held while it loads, so the
     control does not grow when it arrives, and a failed load leaves the control without the
-    mark, never hidden or blocked, with no toast. Its tooltip loads from the selected
-    language's dictionary (English until it arrives); the Docs right-click items keep their
+    mark, never hidden or blocked, with no toast, and never reloads the page: every control
+    loads it through one loader (`@gladoffice/ui/ai-mark-load`), whose failed load is marked
+    as optional, and the shell's handler for failed chunks (architecture.md, A release removes
+    the previous release's lazy chunks) skips it. The mark loads once per page: a failed load
+    is remembered and tried again on the next page load (browsers keep a failed module for the
+    page anyway). Sheets' Ask AI measures its place again when the held width goes. Its
+    tooltip loads from the selected language's dictionary (English until it arrives, and
+    English when it cannot load, again without a reload); the Docs right-click items keep their
     `data-tip` attribute meanwhile and fill it when the mark arrives.
     The production build checks `the AI mark and its tooltip dictionaries stay out of every
 editor's first open` and `the AI mark stays out of the idle preload's likely and on-use lists`
@@ -215,7 +221,12 @@ its presets appear without the AI mark when the mark cannot load`
     (`apps/pdf/tests/app/pdf-ai-mark-failure.test.ts`), `Slides Check spelling and Translate
 appear without the AI mark when the mark cannot load` (`packages/artboard/src/ai-mark-failure.test.ts`)
     and `Sheets Ask AI on a selection appears without the AI mark when the mark cannot load`
-    (`apps/sheets/tests/ai-mark-failure.test.ts`; a failed load never takes the Sheets editor down).
+    (`apps/sheets/tests/ai-mark-failure.test.ts`; a failed load never takes the Sheets editor down),
+    `Sheets Ask AI is placed for its width without the mark once the mark has failed` (the same
+    file), `Sheets Ask AI keeps the English mark tooltip when the French dictionary cannot load`
+    (`apps/sheets/tests/ai-mark-tooltip.test.ts`), `a failed optional load is remembered for the
+page and marked as optional` (`packages/ui/tests/optional-load.test.ts`) and `a failed load of
+an optional chunk never reloads, a required chunk still does` (`apps/web/tests/stale-build.test.ts`).
     Browser acceptance (`e2e/web/ai-visibility.spec.ts`): `docs: no AI is visible until a
 provider is configured`, `sheets: no AI is visible until a provider is configured`,
     `slides: no AI is visible until a provider is configured`.

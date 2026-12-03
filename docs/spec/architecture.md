@@ -931,7 +931,10 @@ opens offline after the converter was used once`.
     then threw while it ran: only a failed load counts (`isStaleChunkError`), since a reload
     brings such an error back and the notice below would then stay after every reload
     (`apps/web/tests/stale-build.test.ts`: `an error a lazy module throws is not a new
-release`). Before reloading
+release`). Nor does a decorative part's failed load (the AI mark, ai.md): its loader marks
+    the error as optional, and the handler checks a task after the event, once the loader has
+    seen it (`a failed load of an optional chunk never reloads, a required chunk still does`).
+    Before reloading
     it asks the browser for the newest service worker and lets a new one take over
     (`APPLY_UPDATE`): the worker in control answers page loads with its own release's
     shell, so a plain reload would bring back the old page. A reload is claimed in

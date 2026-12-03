@@ -8,7 +8,9 @@ import {
   isStaleChunkError,
   isStalePreload,
   staleChunkHandler,
+  watchFailedChunks,
 } from '../src/stale-build'
+import { optionalOnce } from '@gladoffice/ui/optional-load'
 
 function memoryStorage() {
   const items = new Map<string, string>()
@@ -150,5 +152,30 @@ describe('stale chunks', () => {
     ).toBe(false)
     expect(isStalePreload(preloadError(new TypeError('x is not a function')))).toBe(false)
     expect(isStalePreload(new Event('vite:preloadError'))).toBe(false)
+  })
+
+  it('a failed load of an optional chunk never reloads, a required chunk still does', async () => {
+    const page = new EventTarget()
+    const act = vi.fn()
+    watchFailedChunks(page, act)
+    // Vite's import(): it reports the failure, then rejects with the same error
+    const viteImport = (url: string) =>
+      Promise.reject(new TypeError(`Failed to fetch dynamically imported module: ${url}`)).catch(
+        (error: unknown) => {
+          page.dispatchEvent(
+            Object.assign(new Event('vite:preloadError', { cancelable: true }), { payload: error }),
+          )
+          throw error
+        },
+      )
+    const settled = () => new Promise((resolve) => setTimeout(resolve, 5))
+    // the AI mark is decorative (docs/spec/ai.md, The AI mark)
+    const mark = optionalOnce(() => viteImport('https://x/assets/AiMark-1.js'))
+    await expect(mark()).rejects.toThrow()
+    await settled()
+    expect(act).not.toHaveBeenCalled()
+    await expect(viteImport('https://x/assets/present-1.js')).rejects.toThrow()
+    await settled()
+    expect(act).toHaveBeenCalledOnce()
   })
 })
