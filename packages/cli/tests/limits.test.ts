@@ -19,6 +19,7 @@ const DOCX = join(REPO, 'apps/docs/tests/pagination-corpus/docx/01-simple-englis
 
 interface Declared {
   name: string
+  method?: number
   compressed?: number
   uncompressed?: number
 }
@@ -32,10 +33,12 @@ function rawZip(entries: Declared[], zip64 = false): Buffer {
     const name = Buffer.from(e.name, 'utf8')
     const local = Buffer.alloc(30 + name.length)
     local.writeUInt32LE(0x04034b50, 0)
+    local.writeUInt16LE(e.method ?? 0, 8)
     local.writeUInt16LE(name.length, 26)
     name.copy(local, 30)
     const central = Buffer.alloc(46 + name.length)
     central.writeUInt32LE(0x02014b50, 0)
+    central.writeUInt16LE(e.method ?? 0, 10)
     central.writeUInt32LE(e.compressed ?? 0, 20)
     central.writeUInt32LE(e.uncompressed ?? 0, 24)
     central.writeUInt16LE(name.length, 28)
@@ -82,6 +85,18 @@ function file(name: string, bytes: Buffer): string {
 const MB = 1024 * 1024
 
 describe('package limits', () => {
+  it('the CLI refuses a directory with a nonzero declaration before inflating parts', async () => {
+    const path = file(
+      'folder.docx',
+      rawZip([
+        { name: 'word/document.xml', method: 8 },
+        { name: 'word/', uncompressed: 1 },
+      ]),
+    )
+    const result = (await run(['info', path, '--json'])).json()
+    expect(result).toMatchObject({ code: 'resource_limit', detail: { entry: 'word/', limit: 0 } })
+  })
+
   it('reads declared sizes from the central directory, zip64 included', () => {
     const entries = [
       { name: 'word/document.xml', compressed: 10, uncompressed: 100 },
@@ -89,7 +104,7 @@ describe('package limits', () => {
     ]
     const expected = {
       count: 2,
-      entries: [{ name: 'word/document.xml', compressed: 10, uncompressed: 100 }],
+      entries: [{ name: 'word/document.xml', csize: 10, usize: 100 }],
     }
     expect(readZipDirectory(file('a.docx', rawZip(entries)))).toMatchObject(expected)
     expect(readZipDirectory(file('b.docx', rawZip(entries, true)))).toMatchObject(expected)
@@ -102,27 +117,24 @@ describe('package limits', () => {
       rawZip([{ name: '../evil.xml' }, { name: 'word/document.xml' }]),
     )
     const r = (await run(['info', path, '--json'])).json()
-    expect(r).toMatchObject({ status: 'error', exit_code: 2, code: 'resource_limit' })
+    expect(r, r.message).toMatchObject({ status: 'error', exit_code: 2, code: 'resource_limit' })
     expect(r.detail.entry).toBe('../evil.xml')
   })
 
   it('refuses too many parts without reading the directory', async () => {
     const entries = Array.from({ length: 10001 }, (_, i) => ({ name: `p/${i}.xml` }))
     const many = file('many.xlsx', rawZip(entries))
-    expect(readZipDirectory(many, 10000)).toEqual({ count: 10001, entries: [] })
+    expect(() => readZipDirectory(many)).toThrow(/10001 parts exceeds the 10000 limit/)
     const r = (await run(['sheet', 'read', many, '--json'])).json()
-    expect(r).toMatchObject({ code: 'resource_limit' })
+    expect(r, r.message).toMatchObject({ code: 'resource_limit' })
     expect(r.detail).toMatchObject({ entries: 10001, limit: 10000 })
 
     const hostile = rawZip([{ name: 'a.xml' }], true)
     hostile.writeBigUInt64LE(50_000_000n, hostile.length - 22 - 20 - 56 + 32)
-    expect(readZipDirectory(file('hostile.pptx', hostile), 10000)).toEqual({
-      count: 50_000_000,
-      entries: [],
-    })
+    expect(() => readZipDirectory(file('hostile.pptx', hostile))).toThrow(/differ from the total/)
   })
 
-  it('ignores a zip64 locator whose record is missing and keeps checking', async () => {
+  it('refuses a zip64 locator whose record is missing', async () => {
     const bomb = rawZip([{ name: 'word/document.xml', compressed: 1024, uncompressed: 200 * MB }])
     const fakeLocator = Buffer.alloc(20)
     fakeLocator.writeUInt32LE(0x07064b50, 0)
@@ -133,12 +145,12 @@ describe('package limits', () => {
       bomb.subarray(-22),
     ])
     const r = (await run(['docs', 'read', file('fake64.docx', crafted), '--json'])).json()
-    expect(r).toMatchObject({ code: 'resource_limit' })
+    expect(r, r.message).toMatchObject({ code: 'invalid_file' })
   })
 
-  it('ignores a zip64 locator when the end record has no overflow sentinel (JSZip rule)', async () => {
+  it('refuses a zip64 locator when the end record has no overflow sentinel', async () => {
     // A valid zip64 record pointing at an innocent one-entry directory sits in front of a
-    // plain end record that still points at the bomb: the engine reads the bomb, so must we.
+    // plain end record pointing elsewhere. The shared reader refuses the ambiguous layout.
     const bomb = rawZip([{ name: 'word/document.xml', compressed: 1024, uncompressed: 200 * MB }])
     const body = bomb.subarray(0, bomb.length - 22)
     const innocent = rawZip([{ name: 'a.xml' }])
@@ -156,21 +168,15 @@ describe('package limits', () => {
     loc.writeUInt32LE(1, 16)
     const crafted = Buffer.concat([body, innocentCd, rec, loc, bomb.subarray(-22)])
     const path = file('decoy64.docx', crafted)
-    expect(readZipDirectory(path)!.entries).toMatchObject([
-      { name: 'word/document.xml', compressed: 1024, uncompressed: 200 * MB },
-    ])
+    expect(() => readZipDirectory(path)).toThrow(/zip64 locator/)
     const r = (await run(['docs', 'read', path, '--json'])).json()
-    expect(r).toMatchObject({ code: 'resource_limit' })
+    expect(r, r.message).toMatchObject({ code: 'invalid_file' })
   })
 
-  it('treats 0xFFFF without a zip64 locator as a plain 16-bit count', () => {
+  it('refuses a zip64 marker without its locator', () => {
     const plain = rawZip([{ name: 'a.xml' }])
     plain.writeUInt16LE(0xffff, plain.length - 22 + 10)
-    expect(readZipDirectory(file('ffff.docx', plain), 10000)).toEqual({
-      count: 0xffff,
-      entries: [],
-    })
-    expect(readZipDirectory(file('ffff2.docx', plain))!.entries).toHaveLength(1)
+    expect(() => readZipDirectory(file('ffff.docx', plain))).toThrow(/zip64 locator/)
   })
 
   it('refuses oversized parts and totals', async () => {
@@ -193,7 +199,8 @@ describe('package limits', () => {
       ),
     )
     // each part under the 256 MiB part limit, together past the 512 MiB total
-    expect((await run(['slides', 'read', total, '--json'])).json()).toMatchObject({
+    const result = (await run(['slides', 'read', total, '--json'])).json()
+    expect(result, result.message).toMatchObject({
       code: 'resource_limit',
       detail: { bytes: 800 * MB },
     })
@@ -205,7 +212,10 @@ describe('package limits', () => {
       rawZip([{ name: 'word/document.xml', compressed: 100 * 1024, uncompressed: 100 * MB }]),
     )
     const r = (await run(['docs', 'read', path, '--json'])).json()
-    expect(r).toMatchObject({ code: 'resource_limit', detail: { limit: MAX_COMPRESSION_RATIO } })
+    expect(r, r.message).toMatchObject({
+      code: 'resource_limit',
+      detail: { limit: MAX_COMPRESSION_RATIO },
+    })
     expect(r.suggestion).toContain('bomb')
   })
 
@@ -251,7 +261,7 @@ describe('package limits', () => {
     const path = file('liar.docx', Buffer.concat([local, name, body, central, name, eocd]))
     expect(() => assertPackageWithinLimits(path, 'docx')).toThrow(/inflates past the 1000 bytes/)
     const r = (await run(['docs', 'read', path, '--json'])).json()
-    expect(r).toMatchObject({ code: 'resource_limit' })
+    expect(r, r.message).toMatchObject({ code: 'resource_limit' })
   })
 
   it('lets a real document through untouched', async () => {

@@ -24,8 +24,11 @@
  * Free of Node builtins and of any other package: the engines' renderer bundles reach it.
  */
 
-/** One entry of the central directory, its data located through its local header. */
-export interface CentralEntry {
+/** A central record, before following its local header. */
+export interface CentralRecord {
+  header: Uint8Array
+  extra: Uint8Array
+  localOffset: number
   /** the name as latin1, byte for byte; only for messages and the gate's directory test */
   name: string
   /** the name's bytes (UTF-8 when bit 11 of `flags` is set) */
@@ -34,14 +37,30 @@ export interface CentralEntry {
   method: number
   csize: number
   usize: number
-  /** first byte of the entry's data, after the local header's own name and extra field */
-  dataStart: number
   /**
    * a directory as JSZip takes it: a name ending in '/' or the DOS directory attribute
    * (external attributes & 0x10, whatever the system that made it)
    */
   directory: boolean
 }
+
+export interface CentralEntry extends CentralRecord {
+  /** First byte of the entry's data, after the local name and extra field. */
+  dataStart: number
+}
+
+interface DirectoryLocation {
+  count: number
+  offset: number
+  size: number
+  zip64: boolean
+}
+
+/** Longest ZIP comment, classic end record, locator and fixed ZIP64 end record. */
+export const ZIP_TAIL_BYTES = 0xffff + 22 + 20 + 56
+
+/** Bound a file-backed directory read before allocating its buffer. */
+const MAX_DIRECTORY_BYTES = 64 * 1024 * 1024
 
 const EOCD_SIG = 0x06054b50
 const ZIP64_EOCD_SIG = 0x06064b50
@@ -55,11 +74,7 @@ const ZIP64_FIELD = 0x0001
 
 const corrupt = (why = 'corrupt central directory'): Error => new Error(`zip: ${why}`)
 
-/**
- * Reads the central directory of `bytes`; more than `maxEntries` entries is refused from the
- * end record's count, before any record is read.
- */
-export function readCentralDirectory(bytes: Uint8Array, maxEntries = Infinity): CentralEntry[] {
+function fields(bytes: Uint8Array) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const u16 = (at: number) => view.getUint16(at, true)
   const u32 = (at: number) => view.getUint32(at, true)
@@ -68,13 +83,23 @@ export function readCentralDirectory(bytes: Uint8Array, maxEntries = Infinity): 
     if (u32(at + 4) !== 0 || low >= 0x80000000) throw corrupt('zip64 value out of range')
     return low
   }
+  return { u16, u32, u64 }
+}
+
+/** Locate the directory using either the complete archive or its tail from disk. */
+function locateCentralDirectory(
+  bytes: Uint8Array,
+  maxEntries: number,
+  tailOffset = 0,
+): DirectoryLocation | null {
+  const { u16, u32, u64 } = fields(bytes)
   const last = (signature: number) => {
     for (let at = bytes.length - 4; at >= 0; at--) if (u32(at) === signature) return at
     return -1
   }
 
   const eocd = last(EOCD_SIG)
-  if (eocd < 0) throw new Error('zip: end of central directory not found')
+  if (eocd < 0) return null
   if (eocd + 22 > bytes.length) throw corrupt('truncated end of central directory')
   let disk = u16(eocd + 4)
   let cdDisk = u16(eocd + 6)
@@ -96,8 +121,13 @@ export function readCentralDirectory(bytes: Uint8Array, maxEntries = Infinity): 
       throw corrupt('zip64 locator is not just before the end record')
     if (u32(locator + 4) !== 0 || u32(locator + 16) > 1)
       throw new Error('zip: multi-disk archives are not supported')
-    const record = u64(locator + 8)
-    if (record + 56 !== locator || u32(record) !== ZIP64_EOCD_SIG || u64(record + 4) !== 44)
+    const record = u64(locator + 8) - tailOffset
+    if (
+      record < 0 ||
+      record + 56 !== locator ||
+      u32(record) !== ZIP64_EOCD_SIG ||
+      u64(record + 4) !== 44
+    )
       throw corrupt('zip64 end record is not where the locator points')
     const zip64 = {
       disk: u32(record + 16),
@@ -125,16 +155,38 @@ export function readCentralDirectory(bytes: Uint8Array, maxEntries = Infinity): 
   const isZip64 = directoryEnd !== eocd
   if (disk !== 0 || cdDisk !== 0) throw new Error('zip: multi-disk archives are not supported')
   if (onDisk !== count) throw corrupt('the entries on this disk differ from the total')
-  if (count > maxEntries)
-    throw new Error(`zip rejected: ${count} parts exceeds the ${maxEntries} limit`)
+  assertZipEntryCount(count, maxEntries)
+  directoryEnd += tailOffset
   if (offset > directoryEnd || size > directoryEnd - offset) throw corrupt()
   // JSZip takes a gap before the end records as prepended data and resolves every offset
   // from another base; the gate would then check records JSZip never reads.
   if (offset + size !== directoryEnd)
     throw new Error('zip: the central directory does not end where the end record starts')
 
-  const entries: CentralEntry[] = []
-  let at = offset
+  return { count, size, offset, zip64: isZip64 }
+}
+
+/** File-backed readers cap the allocation for the directory itself before reading it. */
+export function locateFileCentralDirectory(tail: Uint8Array, fileSize: number, maxEntries: number) {
+  const location = locateCentralDirectory(tail, maxEntries, fileSize - tail.length)
+  if (location && location.size > MAX_DIRECTORY_BYTES)
+    throw new ZipLimitError(`central directory exceeds the ${MAX_DIRECTORY_BYTES} byte limit`, {
+      bytes: location.size,
+      limit: MAX_DIRECTORY_BYTES,
+    })
+  return location
+}
+
+/** Read exactly the central records announced by the end record. */
+export function readCentralRecords(
+  bytes: Uint8Array,
+  location: DirectoryLocation,
+): CentralRecord[] {
+  const { u16, u32, u64 } = fields(bytes)
+  const { count, size: directoryEnd, zip64: isZip64 } = location
+  if (bytes.length !== directoryEnd) throw corrupt()
+  const entries: CentralRecord[] = []
+  let at = 0
   for (let index = 0; index < count; index++) {
     if (at + 46 > directoryEnd || u32(at) !== CENTRAL_SIG) throw corrupt()
     const flags = u16(at + 8)
@@ -183,13 +235,15 @@ export function readCentralDirectory(bytes: Uint8Array, maxEntries = Infinity): 
     }
     const rawName = bytes.subarray(at + 46, extraStart)
     entries.push({
+      header: bytes.subarray(at, at + 46),
+      extra: bytes.subarray(extraStart, extraEnd),
       name: latin1(rawName),
       rawName,
       flags,
       method: u16(at + 10),
       csize,
       usize,
-      dataStart: local,
+      localOffset: local,
       directory: rawName.at(-1) === 0x2f || (u32(at + 38) & 0x10) !== 0,
     })
     at = next
@@ -198,33 +252,65 @@ export function readCentralDirectory(bytes: Uint8Array, maxEntries = Infinity): 
   // the directory is read to its last byte, so no record past the count reaches it unchecked.
   if (at !== directoryEnd) throw corrupt('the central directory holds more than it counts')
 
-  // The local header's own lengths win: they may differ from the central copy. Its name,
-  // flags and method may not: JSZip opens the local name, the caps checked the central one.
-  // Writers differ on the data-descriptor (bit 3) and UTF-8 (bit 11) bits between the two
-  // copies, and the name bytes are compared anyway: those two bits may differ (owner
-  // decision, 2026-12-03).
-  for (const entry of entries) {
-    const header = entry.dataStart
-    if (header + 30 > bytes.length || u32(header) !== LOCAL_SIG)
-      throw corrupt(`corrupt local header for ${entry.name}`)
-    const nameLength = u16(header + 26)
-    const start = header + 30 + nameLength + u16(header + 28)
-    if (
-      (u16(header + 6) ^ entry.flags) & ~0x808 ||
-      u16(header + 8) !== entry.method ||
-      nameLength !== entry.rawName.length ||
-      header + 30 + nameLength > bytes.length ||
-      bytes.subarray(header + 30, header + 30 + nameLength).some((b, i) => b !== entry.rawName[i])
-    )
-      throw corrupt(`local header for ${entry.name} differs from its central record`)
-    if (start > bytes.length || entry.csize > bytes.length - start)
-      throw corrupt(
-        `entry ${entry.name} declares ${entry.csize} bytes at ${start}, ` +
-          `outside the ${bytes.length}-byte archive`,
-      )
-    entry.dataStart = start
-  }
   return entries
+}
+
+/** Resolve the payload through the local header after checking it against the central record. */
+export function zipEntryDataStart(
+  entry: CentralRecord,
+  local: Uint8Array,
+  archiveSize: number,
+): number {
+  const { u16, u32 } = fields(local)
+  if (local.length < 30 || u32(0) !== LOCAL_SIG)
+    throw corrupt(`corrupt local header for ${entry.name}`)
+  const nameLength = u16(26)
+  // Writers can disagree on the descriptor and UTF-8 bits. The name bytes must match.
+  if (
+    (u16(6) ^ entry.flags) & ~0x808 ||
+    u16(8) !== entry.method ||
+    nameLength !== entry.rawName.length ||
+    30 + nameLength > local.length ||
+    local.subarray(30, 30 + nameLength).some((b, i) => b !== entry.rawName[i])
+  )
+    throw corrupt(`local header for ${entry.name} differs from its central record`)
+  const start = entry.localOffset + 30 + nameLength + u16(28)
+  if (start > archiveSize || entry.csize > archiveSize - start)
+    throw corrupt(
+      `entry ${entry.name} declares ${entry.csize} bytes at ${start}, outside the ${archiveSize}-byte archive`,
+    )
+  return start
+}
+
+export function assertZipEntryCount(count: number, maxEntries: number): void {
+  if (count > maxEntries)
+    throw new ZipLimitError(`${count} parts exceeds the ${maxEntries} limit`, {
+      entries: count,
+      limit: maxEntries,
+    })
+}
+
+export class ZipLimitError extends Error {
+  constructor(
+    message: string,
+    readonly detail: { limit: number; entries?: number; entry?: string; bytes?: number },
+  ) {
+    super(`zip rejected: ${message}`)
+  }
+}
+
+/** Count every entry before reading any record, and locate each checked entry's payload. */
+export function readCentralDirectory(bytes: Uint8Array, maxEntries = Infinity): CentralEntry[] {
+  const location = locateCentralDirectory(bytes, maxEntries)
+  if (!location) throw new Error('zip: end of central directory not found')
+  const records = readCentralRecords(
+    bytes.subarray(location.offset, location.offset + location.size),
+    location,
+  )
+  return records.map((entry) => ({
+    ...entry,
+    dataStart: zipEntryDataStart(entry, bytes.subarray(entry.localOffset), bytes.length),
+  }))
 }
 
 /** The bytes as latin1, preserved one for one (JSZip's raw name before decoding). */

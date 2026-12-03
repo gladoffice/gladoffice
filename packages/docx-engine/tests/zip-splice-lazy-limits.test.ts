@@ -4,11 +4,18 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { crc32 } from 'node:zlib'
-import { describe, expect, it, afterAll } from 'vitest'
+import { crc32, deflateRawSync } from 'node:zlib'
+import { describe, expect, it, afterAll, vi } from 'vitest'
 import { DOCX_ZIP_LIMITS } from '../src/zip-load'
 import { lazyMediaPlaceholder } from '../src/lazy-media'
-import { bufferSource, openZipFile, readZipEntries, slimDocx, writeZip } from '../src/zip-splice'
+import {
+  bufferSource,
+  lazyMediaHashesIn,
+  openZipFile,
+  readZipEntries,
+  slimDocx,
+  writeZip,
+} from '../src/zip-splice'
 
 const tempDirs: string[] = []
 afterAll(() => {
@@ -101,13 +108,23 @@ describe('the lazy-media entry reader inherits the shared zip limits', () => {
     expect(entries.map((e) => e.name)).toEqual(['word/document.xml', 'word/media/a.png'])
   })
 
-  it('does not count directory entries against the part limit', async () => {
+  it('the lazy DOCX reader counts directories before reading the central directory', async () => {
     const archive = writeZip([
       docEntry(),
-      ...Array.from({ length: LIMITS.maxParts }, (_, i) => docEntry(`word/d${i}/`)),
+      ...Array.from({ length: LIMITS.maxParts }, (_, i) => entry(`word/d${i}/`, Buffer.alloc(0))),
     ])
-    const entries = await readZipEntries(bufferSource(archive), LIMITS)
-    expect(entries.length).toBe(LIMITS.maxParts + 1)
+    const source = bufferSource(archive)
+    const reads = vi.spyOn(source, 'read')
+    await expect(readZipEntries(source, LIMITS)).rejects.toThrow(/9 parts exceeds the 8 limit/)
+    expect(reads).toHaveBeenCalledTimes(1)
+  })
+
+  it('refuses a lazy placeholder that expands beyond its declared length', async () => {
+    const placeholder = lazyMediaPlaceholder('a'.repeat(64))
+    const payload = deflateRawSync(Buffer.concat([placeholder, Buffer.from('x')]))
+    const part = entry('word/media/image.png', payload, { usize: placeholder.length })
+    part.meta.method = 8
+    await expect(lazyMediaHashesIn(writeZip([part]))).rejects.toThrow(/inflates past/)
   })
 
   it('refuses a file-backed archive the default limits reject', async () => {

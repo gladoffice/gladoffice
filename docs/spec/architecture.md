@@ -200,6 +200,18 @@ before unzipping`. A directory entry carries no data; one that inflates to any b
     since an unzip would inflate it outside the gate's count (`refuses a directory name
 that carries data, which an unzip would still inflate`, `accepts ordinary empty
 directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
+    The ZIP gate reserves each regular entry's declared uncompressed size before inflation.
+    A shorter result still consumes that reservation, and a longer result is refused. The
+    CLI package reader and both DOCX readers use the same directory checks, counting
+    directories toward the entry limit. The file-backed readers check the directory before
+    reading part data, and cap each inflate at the entry's declaration.
+
+    Acceptance tests
+
+    - `charges short deflated entries their full declarations against the total`
+    - `the CLI refuses a directory with a nonzero declaration before inflating parts`
+    - `the lazy DOCX reader counts directories before reading the central directory`
+    - `the DOCX loader refuses an over-budget total before inflating the first part`
 - **The converter:** LibreOffice built for WebAssembly, served from our own origin,
   loaded in a hidden same-origin frame (not a worker; see below) only when such a file
   is opened or saved. It turns doc, ppt, xls, odt, odp, ods and rtf into OOXML for the

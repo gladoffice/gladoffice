@@ -15,7 +15,7 @@
  * own size and a liar is caught at `declared + 1` bytes, so the cost of the
  * attack tracks the claim rather than the payload the claim hides. Stored parts
  * (every image in a real docx/pptx) are verified by length without inflating at
- * all, and summing verified lengths makes the total cap honest.
+ * all. Every declaration is reserved before inflation, including any unused bytes.
  *
  * Deliberately free of Node builtins and of jszip: every caller reaches either
  * a renderer bundle (where `node:*` imports fail Vite's externalized stubs) or
@@ -24,10 +24,24 @@
  */
 
 import { decompressionStream, streamBytes } from './byte-stream'
-import { readCentralDirectory } from './central-directory'
+import {
+  assertZipEntryCount,
+  readCentralDirectory,
+  ZipLimitError,
+  type CentralEntry,
+} from './central-directory'
 
 export { decompressionStream, streamBytes } from './byte-stream'
-export { readCentralDirectory, type CentralEntry } from './central-directory'
+export {
+  locateFileCentralDirectory,
+  readCentralDirectory,
+  readCentralRecords,
+  ZIP_TAIL_BYTES,
+  zipEntryDataStart,
+  ZipLimitError,
+  type CentralEntry,
+  type CentralRecord,
+} from './central-directory'
 
 /** What the gates enforce; `DEFAULT_ZIP_LIMITS` is the default policy. */
 export interface ZipLimits {
@@ -47,6 +61,7 @@ export const DEFAULT_ZIP_LIMITS = {
 export interface DeclaredPart {
   name: string
   usize: number
+  directory?: boolean
 }
 
 /**
@@ -62,37 +77,29 @@ export function assertDeclaredSizesWithinLimits(
   parts: readonly DeclaredPart[],
   limits: ZipLimits = DEFAULT_ZIP_LIMITS,
 ): void {
-  if (parts.length > limits.maxParts) {
-    throw new Error(`zip rejected: ${parts.length} parts exceeds the ${limits.maxParts} limit`)
-  }
+  assertZipEntryCount(parts.length, limits.maxParts)
   let total = 0
   for (const part of parts) {
+    if (part.directory && part.usize !== 0)
+      throw new ZipLimitError(
+        `directory entry ${part.name} declares ${part.usize} uncompressed bytes`,
+        { entry: part.name, bytes: part.usize, limit: 0 },
+      )
     if (part.usize > limits.maxPartBytes) {
-      throw new Error(
-        `zip rejected: part ${part.name} declares ${part.usize} uncompressed bytes ` +
+      throw new ZipLimitError(
+        `part ${part.name} declares ${part.usize} uncompressed bytes ` +
           `(limit ${limits.maxPartBytes})`,
+        { entry: part.name, bytes: part.usize, limit: limits.maxPartBytes },
       )
     }
     if (part.usize > 0) total += part.usize
   }
   if (total > limits.maxTotalBytes) {
-    throw new Error(
-      `zip rejected: total uncompressed size ${total} exceeds the ` +
-        `${limits.maxTotalBytes} limit`,
+    throw new ZipLimitError(
+      `total uncompressed size ${total} exceeds the ` + `${limits.maxTotalBytes} limit`,
+      { bytes: total, limit: limits.maxTotalBytes },
     )
   }
-}
-
-/** Everything the metered gate needs to know about one part. */
-interface ScannedPart {
-  name: string
-  method: number
-  csize: number
-  usize: number
-  /** first byte of the (compressed) data inside the archive */
-  dataStart: number
-  /** a trailing slash or the DOS directory attribute, as JSZip reads it */
-  directory: boolean
 }
 
 /**
@@ -107,55 +114,35 @@ export async function assertZipInflatesWithinLimits(
   bytes: Uint8Array,
   limits: ZipLimits = DEFAULT_ZIP_LIMITS,
 ): Promise<void> {
-  // read as JSZip reads it, ZIP64 included (central-directory.ts); the part count, directory
-  // entries included, is capped from the end record before any record is read
-  const scanned: ScannedPart[] = readCentralDirectory(bytes, limits.maxParts)
-  const parts = scanned.filter((part) => !part.directory)
-  if (parts.length > limits.maxParts) {
-    throw new Error(`zip rejected: ${parts.length} parts exceeds the ${limits.maxParts} limit`)
-  }
-  let total = 0
-  for (const part of parts) {
-    if (part.usize > limits.maxPartBytes) {
-      throw new Error(
-        `zip rejected: part ${part.name} declares ${part.usize} uncompressed bytes ` +
-          `(limit ${limits.maxPartBytes})`,
-      )
-    }
-    total += await verifiedSize(bytes, part)
-    if (total > limits.maxTotalBytes) {
-      throw new Error(
-        `zip rejected: total uncompressed size ${total} exceeds the ` +
-          `${limits.maxTotalBytes} limit`,
-      )
-    }
-  }
-  // Directories carry no payload and JSZip's own gate does not count them. One that
-  // declares or inflates to anything is refused: other unzippers inflate it all the same,
-  // and fflate's unzipSync allocates what it declares (templates, compressed MusicXML), so
-  // a directory may declare 0 bytes only and adds nothing to the declared limits.
-  for (const part of scanned) {
-    if (!part.directory) continue
-    if (part.usize !== 0)
-      throw new Error(
-        `zip rejected: directory entry ${part.name} declares ${part.usize} uncompressed bytes`,
-      )
-    if (part.csize > 0 && !(await inflatesToNothing(bytes, part)))
+  await readVerifiedZipDirectory(bytes, limits)
+}
+
+/** The checked records for readers that also need central metadata. */
+export async function readVerifiedZipDirectory(
+  bytes: Uint8Array,
+  limits: ZipLimits = DEFAULT_ZIP_LIMITS,
+): Promise<CentralEntry[]> {
+  const entries = readCentralDirectory(bytes, limits.maxParts)
+  assertDeclaredSizesWithinLimits(entries, limits)
+  for (const part of entries) {
+    if (!part.directory) await verifiedSize(bytes, part)
+    else if (part.csize > 0 && !(await inflatesToNothing(bytes, part)))
       throw new Error(`zip rejected: directory entry ${part.name} carries data`)
   }
+  return entries
 }
 
 /** A directory entry is empty only if it inflates to no byte, whatever it declares. */
-async function inflatesToNothing(bytes: Uint8Array, part: ScannedPart): Promise<boolean> {
+async function inflatesToNothing(bytes: Uint8Array, part: CentralEntry): Promise<boolean> {
   try {
-    return (await verifiedSize(bytes, { ...part, usize: 0 })) === 0
+    return (await verifiedSize(bytes, part)) === 0
   } catch {
     return false
   }
 }
 
 /** The part's real length, refusing to inflate past what it declared. */
-async function verifiedSize(bytes: Uint8Array, part: ScannedPart): Promise<number> {
+async function verifiedSize(bytes: Uint8Array, part: CentralEntry): Promise<number> {
   const raw = bytes.subarray(part.dataStart, part.dataStart + part.csize)
   if (part.method === 0) {
     if (raw.length > part.usize) throw underDeclared(part)
@@ -173,7 +160,7 @@ async function verifiedSize(bytes: Uint8Array, part: ScannedPart): Promise<numbe
  * the gzip cap in the docx engine's metafile module, which is there for the
  * same renderer reason.
  */
-async function inflateRawBounded(raw: Uint8Array, part: ScannedPart): Promise<number> {
+async function inflateRawBounded(raw: Uint8Array, part: CentralEntry): Promise<number> {
   let seen = 0
   try {
     const reader = streamBytes(raw).pipeThrough(decompressionStream('deflate-raw')).getReader()
@@ -198,7 +185,7 @@ async function inflateRawBounded(raw: Uint8Array, part: ScannedPart): Promise<nu
 }
 
 /** Claims less than the bytes deliver: that gap is exactly where bombs live. */
-function underDeclared(part: ScannedPart, cause?: unknown): Error {
+function underDeclared(part: CentralEntry, cause?: unknown): Error {
   const error = new Error(
     `zip rejected: part ${part.name} declares ${part.usize} uncompressed bytes ` +
       'but inflates past that',

@@ -83,9 +83,21 @@ describe('assertZipInflatesWithinLimits', () => {
     await expect(assertZipInflatesWithinLimits(big, LIMITS)).rejects.toThrow(/limit 2097152/)
   })
 
-  it('rejects excess totals from verified lengths, not claims', async () => {
-    // Two stored 3 MB parts honestly declaring 3 MB each: the verified total
-    // busts the 4 MB budget even though no single part is over maxPartBytes.
+  it('charges short deflated entries their full declarations against the total', async () => {
+    const zip = new JSZip()
+    const names = ['one.txt', 'two.txt', 'three.txt']
+    for (const name of names) zip.file(name, 'x')
+    const bytes = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
+    for (const name of names) bytes.writeUInt32LE(64, bytes.lastIndexOf(name) - 46 + 24)
+    const limits = { maxParts: 3, maxPartBytes: 64, maxTotalBytes: 192 }
+    await expect(assertZipInflatesWithinLimits(bytes, limits)).resolves.toBeUndefined()
+    await expect(
+      assertZipInflatesWithinLimits(bytes, { ...limits, maxTotalBytes: 191 }),
+    ).rejects.toThrow(/total uncompressed size 192 exceeds the 191 limit/)
+  })
+
+  it('rejects excess totals for honest stored parts', async () => {
+    // Each stored part fits the part limit. Together they exceed the 5 MiB total.
     const zip = new JSZip()
     zip.file('a.bin', Buffer.alloc(3 * MB), { compression: 'STORE' })
     zip.file('b.bin', Buffer.alloc(3 * MB), { compression: 'STORE' })
