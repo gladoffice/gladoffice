@@ -4445,3 +4445,43 @@ fn linked_pictures_with_embedded_copies_use_package_media() {
         Some("xl/media/image1.png"),
     );
 }
+
+#[test]
+fn an_empty_logical_or_error_value_is_no_value() {
+    let (_dir, path) = open_fixture(&[
+        (
+            "xl/workbook.xml",
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+        ),
+        (
+            "xl/worksheets/sheet1.xml",
+            r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="b"><f t="array" ref="A1">TRUE()</f><v/></c><c r="B1" t="b"><f>TRUE()</f><v></v></c><c r="C1" t="e"><f>NA()</f><v/></c><c r="D1" t="b"><v>0</v></c></row></sheetData></worksheet>"#,
+        ),
+    ]);
+    let mut sessions = WorkbookSessions::new();
+    let metadata = sessions.open(&path).unwrap();
+    let range = CellRange {
+        start_row: 0,
+        end_row: 0,
+        start_column: 0,
+        end_column: 3,
+    };
+    let result = sessions
+        .read_range(&metadata.session_id, "sheet-1", &range)
+        .unwrap();
+    let value = |column: usize| {
+        result
+            .cells
+            .iter()
+            .find(|cell| cell.column == column)
+            .and_then(|cell| cell.value.clone())
+    };
+    assert!(value(0).is_none(), "{:?}", value(0));
+    assert!(value(1).is_none(), "{:?}", value(1));
+    assert!(value(2).is_none(), "{:?}", value(2));
+    assert!(matches!(value(3), Some(CellValue::Boolean(false))));
+}

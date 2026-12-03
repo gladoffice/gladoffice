@@ -24,6 +24,7 @@ use crate::{
         format::{format_number, parse_formatted_number},
         lexer::is_likely_date_number_format,
     },
+    functions::gladoffice::{text_too_long, MAX_TEXT},
     functions::util::compare_values,
     implicit_intersection::implicit_intersection,
     language::{get_default_language, get_language, Language},
@@ -391,6 +392,10 @@ impl<'a> Model<'a> {
                         return s;
                     }
                 };
+                // GladOffice: Excel's text limit, checked before the text is built
+                if l.chars().count() + r.chars().count() > MAX_TEXT {
+                    return text_too_long(cell);
+                }
                 let result = format!("{l}{r}");
                 CalcResult::String(result)
             }
@@ -409,7 +414,11 @@ impl<'a> Model<'a> {
             OpPowerKind { left, right } => {
                 self.handle_arithmetic(left, right, cell, &|f1, f2| Ok(f1.powf(f2)))
             }
-            FunctionKind { kind, args } => self.evaluate_function(kind, args, cell),
+            // GladOffice: no function returns a text past Excel's limit
+            FunctionKind { kind, args } => match self.evaluate_function(kind, args, cell) {
+                CalcResult::String(s) if s.chars().count() > MAX_TEXT => text_too_long(cell),
+                result => result,
+            },
             InvalidFunctionKind { name, args: _ } => {
                 CalcResult::new_error(Error::NAME, cell, format!("Invalid function: {name}"))
             }

@@ -2828,7 +2828,9 @@ function serializeRunProperties(run: WorkbookRichRun): string {
   return parts.length === 0 ? '' : `<rPr>${parts.join('')}</rPr>`
 }
 
-function ensureFullCalcOnLoad(workbookXml: string): string {
+/** `xl/workbook.xml` asking Excel to recalculate every formula on open (also the CLI's, for a
+ * save that touched no part: a workbook with array formulas, xlsx-write.ts). */
+export function ensureFullCalcOnLoad(workbookXml: string): string {
   if (/<calcPr\b[^>]*\bfullCalcOnLoad="1"/.test(workbookXml)) return workbookXml
   if (/<calcPr\b/.test(workbookXml)) {
     return workbookXml.replace(

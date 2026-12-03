@@ -82,20 +82,53 @@ thread_local! {
 /// the results so far, each with whether it met something not computed.
 struct LetValue {
     expression: Rc<Node>,
+    shape: LetShape,
     results: Vec<((bool, Option<i32>), CalcResult, bool)>,
 }
 
-/// The expression behind a computed LET value's name.
-fn let_expression(node: &Node) -> Option<Rc<Node>> {
+/// What SUMPRODUCT and ISREF read from a computed LET value's expression, worked out once
+/// when it is bound, so a name read twice in the next value is not walked twice
+/// (`t2,t1+t1`: walking the expressions again would double at every name).
+#[derive(Clone, Copy)]
+struct LetShape {
+    calls_function: bool,
+    whole_columns_only: bool,
+    has_whole_column: bool,
+    is_reference: bool,
+}
+
+impl LetShape {
+    fn of(expression: &Node) -> Self {
+        LetShape {
+            calls_function: calls_function(expression),
+            whole_columns_only: whole_columns_only(expression),
+            has_whole_column: has_whole_column(expression),
+            is_reference: is_reference(expression),
+        }
+    }
+}
+
+/// The shape of a computed LET value's name (None for any other node).
+fn let_shape(node: &Node) -> Option<LetShape> {
     let Node::WrongVariableKind(name) = node else {
         return None;
     };
-    LET_VALUES.with(|values| {
-        values
-            .borrow()
-            .get(name)
-            .map(|value| value.expression.clone())
-    })
+    LET_VALUES.with(|values| values.borrow().get(name).map(|value| value.shape))
+}
+
+/// ISREF's reading of an expression, without evaluating it (`information.rs`).
+fn is_reference(node: &Node) -> bool {
+    match node {
+        Node::ReferenceKind { .. } | Node::RangeKind { .. } | Node::OpRangeKind { .. } => true,
+        Node::FunctionKind { kind, .. } => kind.returns_reference(),
+        Node::WrongVariableKind(_) => let_shape(node).is_some_and(|shape| shape.is_reference),
+        _ => false,
+    }
+}
+
+/// ISREF of a computed LET value's name: what its expression would answer.
+pub(crate) fn let_is_reference(node: &Node) -> Option<bool> {
+    let_shape(node).map(|shape| shape.is_reference)
 }
 
 /// A LET's computed values leave scope when it returns, however it returns.
@@ -110,6 +143,18 @@ impl Drop for LetValues {
             }
         });
     }
+}
+
+/// Excel's longest text in a cell or a formula's value, in characters.
+pub(crate) const MAX_TEXT: usize = 32_767;
+
+/// A text past `MAX_TEXT`: #VALUE!, as Excel answers (`REPT`, `&`, any function's result).
+pub(crate) fn text_too_long(cell: CellReferenceIndex) -> CalcResult {
+    CalcResult::new_error(
+        Error::VALUE,
+        cell,
+        "Text longer than 32,767 characters".to_string(),
+    )
 }
 
 /// #NAME?, "not computed here": the formula keeps the value the file stores.
@@ -143,7 +188,7 @@ fn let_name(node: &Node) -> Option<String> {
 fn calls_function(node: &Node) -> bool {
     match node {
         Node::FunctionKind { .. } | Node::InvalidFunctionKind { .. } => true,
-        Node::WrongVariableKind(_) => let_expression(node).is_some_and(|e| calls_function(&e)),
+        Node::WrongVariableKind(_) => let_shape(node).is_some_and(|shape| shape.calls_function),
         _ => children(node).into_iter().any(calls_function),
     }
 }
@@ -355,9 +400,7 @@ fn is_whole_column(node: &Node) -> bool {
 fn whole_columns_only(node: &Node) -> bool {
     match node {
         Node::RangeKind { .. } => is_whole_column(node),
-        Node::WrongVariableKind(_) => {
-            let_expression(node).is_some_and(|expression| whole_columns_only(&expression))
-        }
+        Node::WrongVariableKind(_) => let_shape(node).is_some_and(|shape| shape.whole_columns_only),
         Node::DefinedNameKind(_) | Node::OpRangeKind { .. } => false,
         Node::ArrayKind(rows) => rows.len() <= 1,
         _ => children(node).into_iter().all(whole_columns_only),
@@ -366,7 +409,7 @@ fn whole_columns_only(node: &Node) -> bool {
 
 fn has_whole_column(node: &Node) -> bool {
     is_whole_column(node)
-        || let_expression(node).is_some_and(|expression| has_whole_column(&expression))
+        || let_shape(node).is_some_and(|shape| shape.has_whole_column)
         || children(node).into_iter().any(has_whole_column)
 }
 
@@ -427,11 +470,13 @@ impl Model<'_> {
             };
             if is_computed(&value) {
                 let fresh = fresh_name();
+                let shape = LetShape::of(&value);
                 LET_VALUES.with(|values| {
                     values.borrow_mut().insert(
                         fresh.clone(),
                         LetValue {
                             expression: Rc::new(value),
+                            shape,
                             results: Vec::new(),
                         },
                     )
@@ -656,7 +701,10 @@ impl Model<'_> {
             sxy += dx * ((py - mean_y) / scale_y);
             sxx += dx * dx;
         }
-        let value = mean_y + sxy / sxx * ((x - mean_x) / scale_x) * scale_y;
+        // the slope in the lists' own units first, then the distance from the mean:
+        // dividing the distance by a tiny `scale_x` alone could overflow (`x` = 1E300)
+        let slope = sxy / sxx * (scale_y / scale_x);
+        let value = mean_y + slope * (x - mean_x);
         if !value.is_finite() {
             return CalcResult::new_error(Error::NUM, cell, "The forecast overflows".to_string());
         }
@@ -815,6 +863,10 @@ impl Model<'_> {
             // every row cut away is blank like the last row kept
             let blank_row: f64 = product.last().map(|row| row.iter().sum()).unwrap_or(0.0);
             total += blank_row * f64::from(LAST_ROW - rows);
+        }
+        // an overflow (or one infinity cancelling another) is #NUM!, as in arithmetic
+        if !total.is_finite() {
+            return CalcResult::new_error(Error::NUM, cell, "SUMPRODUCT overflows".to_string());
         }
         CalcResult::Number(total)
     }

@@ -294,7 +294,8 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
     let notEvaluated: NotEvaluated | undefined
     let warnings: Warning[] | undefined
     // a workbook with array formulas gets no recomputed result: its formulas show what it stores
-    const arrays = pending.length ? await arrayFormulaCells(client, wb) : []
+    // (always: a stored value may be stale after an edit even where every formula has one)
+    const arrays = await arrayFormulaCells(client, wb)
     if (arrays.length) warnings = [arrayFormulasWarning(arrays, 'read')]
     else if (pending.length) {
       const box = boundingBox(pending)

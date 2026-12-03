@@ -198,8 +198,12 @@ function quantifier(
   let max: number | null = min
   if (chars[i] === ',') {
     i += 1
-    max = chars[i] === '}' ? null : number()
-    if (max === null && chars[i] !== '}') return null
+    if (chars[i] === '}') max = null
+    else {
+      // a bound that does not read (five digits) is refused, never taken as omitted
+      max = number()
+      if (max === null) return null
+    }
   }
   if (chars[i] !== '}') return null
   if (min > MAX_COUNT || (max !== null && (max > MAX_COUNT || max < min))) return null

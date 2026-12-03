@@ -125,9 +125,17 @@ export async function arrayFormulaCells(
   wb: { sessionId: string; sheets: readonly { id: string; name: string }[] },
 ): Promise<string[]> {
   const out: string[] = []
-  for (const sheet of wb.sheets)
-    for (const cell of await sheetFormulaCells(client, wb.sessionId, sheet))
-      if (cell.arrayRef) out.push(a1(sheet.name, cell))
+  for (const sheet of wb.sheets) {
+    let cells: FormulaCellsResult['cells']
+    try {
+      cells = await sheetFormulaCells(client, wb.sessionId, sheet)
+    } catch {
+      // an index too large or too slow to read may hold arrays: no recompute, never a failure
+      out.push(`${sheet.name} (its formulas could not all be checked)`)
+      continue
+    }
+    for (const cell of cells) if (cell.arrayRef) out.push(a1(sheet.name, cell))
+  }
   return out
 }
 
@@ -307,6 +315,27 @@ export async function recalcRangeForRead(
   }
 }
 
+/**
+ * `computedValues` for one op: its refusal of a workbook with array formulas (detail
+ * `arrayFormulas`) becomes that op's own rejection, its index pinned, so best-effort goes on
+ * with the other ops.
+ */
+export async function computedForOp<T>(
+  values: Promise<T>,
+  reject: (message: string) => never,
+): Promise<T> {
+  try {
+    return await values
+  } catch (err) {
+    if (refusesArrays(err)) return reject(err.message)
+    throw err
+  }
+}
+
+/** The refusal `computedValues` gives a workbook with array formulas. */
+const refusesArrays = (err: unknown): err is CliError =>
+  err instanceof CliError && Array.isArray(err.detail?.arrayFormulas)
+
 /** What the workbook engine computes for a range of the file on disk, keyed `row|column` (0-based). */
 export async function computedValues(
   path: string,
@@ -320,7 +349,7 @@ export async function computedValues(
       throw new CliError(
         EXIT.usage,
         `the workbook holds array formulas (${list(arrays)}), which the local engine does not compute; convert or sort by these formula results in Excel`,
-        undefined,
+        { arrayFormulas: arrays },
         { reason: 'unsupported' },
       )
     for (const cell of await recalcRange(client, path, sheet, bounds)) {

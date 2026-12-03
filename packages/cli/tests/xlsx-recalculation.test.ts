@@ -209,6 +209,98 @@ it('convertToValues refuses a workbook with an array formula rather than store e
   expect(grid.get('D1')).toEqual({ formula: 'A1+1', value: 99 })
 })
 
+it('a refused convertToValues in an array workbook leaves best-effort mode to apply the other ops', async () => {
+  const file = await b1Book(DYNAMIC_ARRAY)
+  const path = join(tempDir(), 'ops.json')
+  writeFileSync(
+    path,
+    JSON.stringify([
+      { op: 'convertToValues', sheet: 'table', range: 'C1:D1' },
+      { op: 'setCell', sheet: 'table', address: 'A3', value: 7 },
+    ]),
+  )
+  const result = await run([
+    'sheet',
+    'apply',
+    file,
+    '--ops',
+    path,
+    '--mode',
+    'best-effort',
+    '--json',
+  ])
+  expect(result.code, result.stdout).toBe(0)
+  expect(result.json().detail.failures[0]).toMatchObject({ index: 0 })
+  const grid = await cells(file, 'xl/worksheets/sheet1.xml')
+  expect(grid.get('A3')?.value).toBe(7)
+  expect(grid.get('D1')).toEqual({ formula: 'A1+1', value: 99 })
+})
+
+it('reads and exports of an array workbook warn even when every formula in reach is cached', async () => {
+  const file = await b1Book(DYNAMIC_ARRAY)
+  const read = await run(['sheet', 'read', file, '--range', 'A1:B1', '--json'])
+  expect(read.code, read.stdout).toBe(0)
+  expect(read.json().detail.rows[0]).toEqual([1, 2])
+  expect(arrayWarnings(read.json().warnings)).toHaveLength(1)
+  // C1 given its stored result: every formula of the sheet is cached
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const name = 'xl/worksheets/sheet1.xml'
+  const xml = (await zip.file(name)!.async('string')).replace(
+    /(<c r="C1"[^>]*>[\s\S]*?<\/f>)/,
+    '$1<v>20</v>',
+  )
+  zip.file(name, xml)
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  const csv = join(tempDir(), 'book.csv')
+  const converted = await run(['convert', file, '--to', 'csv', '--out', csv, '--json'])
+  expect(converted.code, converted.stdout).toBe(0)
+  expect(readFileSync(csv, 'utf8').split('\r\n')[0]).toBe('﻿1,2,20,99')
+  expect(arrayWarnings(converted.json().warnings)).toHaveLength(1)
+})
+
+it('an empty stored logical of an array formula is no result in read and CSV', async () => {
+  const file = await b1Book('<c r="B1" t="b"><f t="array" ref="B1">TRUE()</f><v/></c>')
+  const read = await run(['sheet', 'read', file, '--range', 'A1:D1', '--json'])
+  expect(read.code, read.stdout).toBe(0)
+  expect(read.json().detail.rows[0]).toEqual([1, null, null, 99])
+  const csv = join(tempDir(), 'book.csv')
+  expect((await run(['convert', file, '--to', 'csv', '--out', csv])).code).toBe(0)
+  expect(readFileSync(csv, 'utf8').split('\r\n')[0]).toBe('﻿1,,,99')
+})
+
+it('a metadata-only apply on an array workbook still sets fullCalcOnLoad', async () => {
+  const file = await b1Book(DYNAMIC_ARRAY)
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const workbook = (await zip.file('xl/workbook.xml')!.async('string'))
+    .replace(/<calcPr\b[^>]*\/>/, '')
+    .replace('</sheets>', '</sheets><calcPr calcId="191029" fullCalcOnLoad="0"/>')
+  zip.file('xl/workbook.xml', workbook)
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  const detail = await apply(file, [{ op: 'setDocumentInfo', title: 'Plan' }])
+  expect(arrayWarnings(detail.warnings)).toHaveLength(1)
+  expect(await part(file, 'xl/workbook.xml')).toMatch(/<calcPr\b[^>]*\bfullCalcOnLoad="1"/)
+})
+
+it('a formula index too large to check counts as holding array formulas, never as a failure', async () => {
+  const file = await b1Book('<c r="B1"><f>A2</f><v>2</v></c>')
+  // 100,001 more formulas below: more than the engine's formula index holds
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const name = 'xl/worksheets/sheet1.xml'
+  const rows = Array.from(
+    { length: 100_001 },
+    (_, i) => `<row r="${i + 10}"><c r="A${i + 10}"><f>1+1</f><v>2</v></c></row>`,
+  ).join('')
+  const xml = (await zip.file(name)!.async('string'))
+    .replace('</sheetData>', `${rows}</sheetData>`)
+    .replace(/<dimension [^>]*\/>/, '')
+  zip.file(name, xml)
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  const read = await run(['sheet', 'read', file, '--range', 'A1:D1', '--json'])
+  expect(read.code, read.stdout).toBe(0)
+  expect(read.json().detail.rows[0]).toEqual([1, 2, null, 99])
+  expect(arrayWarnings(read.json().warnings)).toHaveLength(1)
+}, 120_000)
+
 it('a workbook without array formulas still recomputes on read and apply', async () => {
   const file = await b1Book('<c r="B1"><f>A2</f><v>2</v></c>')
   const read = await run(['sheet', 'read', file, '--range', 'A1:D1', '--json'])

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use crate::{
     calc_result::CalcResult,
     constants::{LAST_COLUMN, LAST_ROW},
@@ -769,7 +771,8 @@ impl<'a> Model<'a> {
 
         // We normally don't follow Excel's sometimes archaic size's restrictions
         // But this might be a security issue
-        if text_len * number_times > 32767 {
+        // GladOffice: multiplied in 64 bits (`REPT("xx",2E9)` wrapped past the check in 32)
+        if text_len as i64 * number_times as i64 > 32767 {
             return CalcResult::Error {
                 error: Error::VALUE,
                 origin: cell,

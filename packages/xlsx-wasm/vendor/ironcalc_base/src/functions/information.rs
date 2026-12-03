@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use crate::{
     calc_result::CalcResult,
     expressions::{parser::Node, token::Error, types::CellReferenceIndex, utils::number_to_column},
@@ -117,6 +119,10 @@ impl<'a> Model<'a> {
                 CalcResult::Boolean(true)
             }
             Node::FunctionKind { kind, args: _ } => CalcResult::Boolean(kind.returns_reference()),
+            // GladOffice: a computed LET value answers as its expression would
+            node @ Node::WrongVariableKind(_) => {
+                CalcResult::Boolean(super::gladoffice::let_is_reference(node).unwrap_or(false))
+            }
             _ => CalcResult::Boolean(false),
         }
     }

@@ -200,6 +200,12 @@ async function evaluateWorkbook(
     }
     const out: Evaluated = new Map()
     if (sheets.length === 0) return out
+    // An array formula saved without a result would read as #NAME?, and a formula over it
+    // could still give a plausible value (`IFERROR(A1,42)`): no result is cached, and the
+    // save's fullCalcOnLoad leaves every one to Excel.
+    const uncachedArray = (cell: StoredFormula) =>
+      cell.arrayRef !== undefined && (cell.value === null || cell.value === undefined)
+    if (sheets.some((sheet) => sheet.formulas.some(uncachedArray))) return null
     options.progress?.()
     // Array formulas keep what they have; the engine reads them as their stored values.
     const arraySheets = sheets.filter((sheet) => sheet.formulas.some((cell) => cell.arrayRef))

@@ -64,7 +64,9 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
     let chars = 0
     let formulas = 0
     let notEvaluated: NotEvaluated | undefined
-    let arrays: string[] | undefined
+    // a workbook with array formulas gets no recomputed result: its formulas show what it
+    // stores, and the export warns even where every one is stored (it may be stale)
+    const arrays = await arrayFormulaCells(client, wb)
     if (meta.rowCount > 0 && meta.columnCount > 0) {
       const whole = {
         startRow: 0,
@@ -91,9 +93,7 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
           const format = styleIndex === undefined ? undefined : styles[styleIndex]?.numberFormat
           grid[c.row - band.startRow]![c.column] = displayText(c.value, format, date1904)
         }
-        // a workbook with array formulas gets no recomputed result: its formulas show what it stores
-        arrays ??= pending.length ? await arrayFormulaCells(client, wb) : undefined
-        if (pending.length && !arrays?.length) {
+        if (pending.length && !arrays.length) {
           const evaluated = await recalcRangeForRead(
             client,
             path,
@@ -130,7 +130,7 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
       columns: meta.columnCount,
       formulas,
       ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
-      ...(arrays?.length ? { warnings: [arrayFormulasWarning(arrays, 'read')] } : {}),
+      ...(arrays.length ? { warnings: [arrayFormulasWarning(arrays, 'read')] } : {}),
       csv: lines.join(''),
     }
   })

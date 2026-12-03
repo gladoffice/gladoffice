@@ -430,3 +430,70 @@ fn an_overflow_compares_as_an_error_not_as_equal() {
     assert_eq!(model._get_text("A1"), *"#NUM!");
     assert_eq!(model._get_text("A2"), *"TRUE");
 }
+
+#[test]
+fn sumproduct_over_doubling_let_names_reads_each_name_once() {
+    let mut model = new_empty_model();
+    model._set("A1", "1");
+    let mut formula = "=LET(t_0,A1*1".to_string();
+    for i in 1..=60 {
+        formula += &format!(",t_{i},t_{}+t_{}", i - 1, i - 1);
+    }
+    formula += ",SUMPRODUCT(t_60))";
+    model._set("B1", &formula);
+    let start = Instant::now();
+    model.evaluate();
+    assert!(
+        start.elapsed() < Duration::from_secs(5),
+        "{:?}",
+        start.elapsed()
+    );
+    assert_eq!(model._get_text("B1"), *"1.15292E+18");
+}
+
+#[test]
+fn no_text_grows_past_excels_32767_characters() {
+    let mut model = new_empty_model();
+    model._set("A1", r#"=LET(a_0,REPT("x",16384),a_1,a_0&a_0,LEN(a_1))"#);
+    model._set("A2", r#"=LEN(REPT("x",16383)&REPT("x",16384))"#);
+    model._set("A3", r#"=LEN(CONCAT(REPT("x",30000),REPT("x",30000)))"#);
+    model._set("A4", r#"=REPT("xx",2E9)"#);
+    let mut doubling = r#"=LET(s_0,REPT("x",32767)"#.to_string();
+    for i in 1..=40 {
+        doubling += &format!(",s_{i},s_{}&s_{}", i - 1, i - 1);
+    }
+    doubling += ",LEN(s_40))";
+    model._set("A5", &doubling);
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"#VALUE!");
+    assert_eq!(model._get_text("A2"), *"32767");
+    assert_eq!(model._get_text("A3"), *"#VALUE!");
+    assert_eq!(model._get_text("A4"), *"#VALUE!");
+    assert_eq!(model._get_text("A5"), *"#VALUE!");
+}
+
+#[test]
+fn forecast_far_along_a_line_fitted_from_tiny_steps() {
+    let mut model = new_empty_model();
+    model._set("A1", "=FORECAST(1E300,{0,1E-10},{0,1E-10})");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"1E+300");
+}
+
+#[test]
+fn an_overflow_inside_sumproduct_is_an_error() {
+    let mut model = new_empty_model();
+    model._set("A1", "=SUMPRODUCT({1E200},{1E200})=0");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"#NUM!");
+}
+
+#[test]
+fn isref_of_a_computed_let_value_answers_as_its_expression() {
+    let mut model = new_empty_model();
+    model._set("A1", "=LET(rg,OFFSET(B1,0,0,2,1),ISREF(rg))");
+    model._set("A2", "=LET(n,SUM(1,2),ISREF(n))");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"TRUE");
+    assert_eq!(model._get_text("A2"), *"FALSE");
+}

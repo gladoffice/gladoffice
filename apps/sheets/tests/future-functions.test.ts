@@ -119,10 +119,12 @@ describe('spillsDynamicArray', () => {
     expect(spillsDynamicArray('REGEXTEST(A1&COUNTA(B:B),"a")')).toBe(false)
   })
 
-  it('reads TEXTJOIN as an array when its delimiter or ignore_empty is one', () => {
-    // those two take one value, so an array there lifts the whole call
+  it('reads TEXTJOIN as an array when its ignore_empty is one', () => {
+    // ignore_empty takes one value, so an array there lifts the whole call
     expect(spillsDynamicArray('REGEXTEST(TEXTJOIN(",",{TRUE;FALSE},"a","","b"),",,")')).toBe(true)
-    expect(spillsDynamicArray('REGEXTEST(TEXTJOIN(B1:B2,TRUE,"a","b"),"a")')).toBe(true)
+    // the delimiter may be a list Excel cycles through: still one value
+    expect(spillsDynamicArray('REGEXTEST(TEXTJOIN(A1:B1,TRUE,"a","b","c"),"/")')).toBe(false)
+    expect(spillsDynamicArray('REGEXTEST(TEXTJOIN({",","/"},TRUE,"a","b","c"),"/")')).toBe(false)
     // its texts may be ranges: still one value
     expect(spillsDynamicArray('REGEXTEST(TEXTJOIN(",",TRUE,A1:A9,{1,2}),"a")')).toBe(false)
   })

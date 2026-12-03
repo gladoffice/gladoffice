@@ -410,8 +410,12 @@ function callEnd(formula: string, call: FormulaCall): number {
 /// INDIRECT, INDEX, IF, a dynamic-array function, a function of the workbook's own) may be.
 function callMayBeArray(formula: string, call: FormulaCall): boolean {
   const name = call.name.toUpperCase()
-  // TEXTJOIN's delimiter and ignore_empty take one value: an array there lifts the call
-  if (name === 'TEXTJOIN') return callArguments(formula, call).slice(0, 2).some(mayBeArray)
+  // TEXTJOIN's ignore_empty takes one value: an array there lifts the call (its delimiter
+  // may be a list Excel cycles through, `TEXTJOIN(A1:B1,…)`, still one value)
+  if (name === 'TEXTJOIN') {
+    const ignoreEmpty = callArguments(formula, call)[1]
+    return ignoreEmpty !== undefined && mayBeArray(ignoreEmpty)
+  }
   if (SCALAR_FUNCTIONS.has(name)) return false
   if (!LIFTED_FUNCTIONS.has(name)) return true
   const args = callArguments(formula, call)

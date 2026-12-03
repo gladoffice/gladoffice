@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // Writing a workbook: cell inputs, CSV tables, a blank workbook and writeWorkbook (xlsx.ts).
+import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import {
   blankXlsxBuffer,
@@ -13,6 +14,7 @@ import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   assembleWithJsZip,
   createBufferEntrySource,
+  ensureFullCalcOnLoad,
   planCellEditsToXlsx,
   toA1Address,
   type CellEdit,
@@ -421,13 +423,16 @@ export async function writeWorkbook(
     const { cells: formulaCells, date1904, arrays } = await storedFormulaCells(outputPath, renames)
     if (formulaCells.length === 0) return { ...base, cachedValues: true }
     // no recomputed result in a workbook with array formulas: the first write keeps what the
-    // file stores, leaves the formulas it wrote without one and sets fullCalcOnLoad
-    if (arrays.length)
+    // file stores, leaves the formulas it wrote without one and sets fullCalcOnLoad (here
+    // too when the save touched no part the gateway marks, a metadata-only batch)
+    if (arrays.length) {
+      await askFullCalcOnLoad(outputPath)
       return {
         ...base,
         cachedValues: false,
         notes: [...notes, arrayFormulasWarning(arrays, 'write')],
       }
+    }
     const evaluated = await evaluateFormulas(outputPath, formulaCells, renames)
     if (evaluated.values.length === 0) {
       return {
@@ -534,6 +539,18 @@ export async function writeWorkbook(
       warning: `formula results not cached (${message}); the file is complete and recalculates on open`,
     }
   }
+}
+
+/** The written file asks Excel to recalculate on open, whatever parts the save touched. */
+async function askFullCalcOnLoad(outputPath: string): Promise<void> {
+  const zip = await JSZip.loadAsync(await readFile(outputPath))
+  const entry = zip.file('xl/workbook.xml')
+  if (!entry) return
+  const before = await entry.async('string')
+  const after = ensureFullCalcOnLoad(before)
+  if (after === before) return
+  zip.file('xl/workbook.xml', after)
+  await writeChecked(outputPath, await zip.generateAsync({ type: 'uint8array' }))
 }
 
 /** An error result Excel can store (a text result that spells one is rare enough to count). */

@@ -35,6 +35,9 @@
   { "textFormula": "REPT(\"a\",900)", "pattern": "a{0,1000}b", "expect": false },
   { "textFormula": "REPT(\"a\",5000)", "pattern": "a*a*b", "expect": "refused" },
   { "text": "aaaab", "pattern": "(a+)+b", "expect": "refused" },
+  { "text": "a", "pattern": "a{1,99999}", "expect": "refused" },
+  { "text": "a", "pattern": "a{99999}", "expect": "refused" },
+  { "text": "a", "pattern": "a{1,1000}", "expect": true },
   { "text": "ab", "pattern": "(a|b)*", "expect": "refused" },
   {
     "text": "aaaaaaaaaaaaaaaaaaaaab",

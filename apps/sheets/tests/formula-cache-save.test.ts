@@ -212,6 +212,34 @@ describe('formula results in the saved file', () => {
     expect(await cacheFormulaResults(client, garbage, { name: 'x.xlsx' })).toBe(garbage)
   }, 60_000)
 
+  it('an array formula saved without a result leaves every formula result to Excel', async () => {
+    // a sheet of plain text with row 20 added: A20 an array formula, B20 reads it under IFERROR
+    const name = '31-distributed-alignment.xlsx'
+    const book = (a20: string) => {
+      const files = unzipSync(fixture(name))
+      const sheet = 'xl/worksheets/sheet1.xml'
+      const row = `<row r="20">${a20}<c r="B20"><f>IFERROR(A20,42)</f></c><c r="C20"><f>1+1</f></c></row>`
+      files[sheet] = strToU8(strFromU8(files[sheet]!).replace('</sheetData>', `${row}</sheetData>`))
+      return zipSync(files)
+    }
+    // A20 holds no result: IFERROR would read the engine's #NAME? and cache 42 (Excel: 3)
+    for (const a20 of [
+      '<c r="A20"><f t="array" ref="A20">SUM(1,2)</f><v/></c>',
+      '<c r="A20"><f t="array" ref="A20">SUM(1,2)</f></c>',
+    ])
+      expect(await computeFormulaResults(client, book(a20), { name })).toEqual([])
+    // with its result stored, the dependents are cached as before
+    const stored = await computeFormulaResults(
+      client,
+      book('<c r="A20"><f t="array" ref="A20">SUM(1,2)</f><v>3</v></c>'),
+      { name },
+    )
+    expect(stored[0]?.cells).toEqual([
+      { row: 19, column: 1, value: 3 },
+      { row: 19, column: 2, value: 2 },
+    ])
+  }, 60_000)
+
   it('a worksheet relationships part with whitespace between its elements, as LibreOffice writes it, still evaluates', async () => {
     const name = '17-tables.xlsx'
     const original = fixture(name)

@@ -1315,6 +1315,9 @@ impl CellBuilder {
                 normalize_cell_text(&mut inline_text);
                 Some(CellValue::String(inline_text))
             }
+            // an empty logical or error (`<v/>`) is no stored result, not FALSE or "" (an empty
+            // text, `t="str"`, is a formula's real "" result)
+            Some("b") | Some("e") if self.raw_value.trim().is_empty() => None,
             Some("str") | Some("e") => {
                 let mut raw_value = std::mem::take(&mut self.raw_value);
                 normalize_cell_text(&mut raw_value);
