@@ -3,7 +3,7 @@
 // entries declare (security review 2026-11-13).
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
-import { unzipCapped } from '../src/unzip-capped'
+import { inflateWithin, unzipCapped } from '../src/unzip-capped'
 
 /** `zip` with every entry's declared size set to `size` (both headers) */
 function declaring(zip: Uint8Array, size: number): Uint8Array {
@@ -47,4 +47,9 @@ test('a small zip is read whole only within what its entries may declare', () =>
   )
   expect(() => unzipCapped(many, { entry: 1024, total: 4096, count: 100 })).toThrow(/zip rejected/)
   expect(() => unzipCapped(many, { entry: 1024, total: 1 << 20, count: 8 })).toThrow(/zip rejected/)
+})
+
+test('a deflated entry with no stream at all is refused; an empty stream (03 00) is read', () => {
+  expect(() => inflateWithin(new Uint8Array(), 0, 'empty')).toThrow(/does not inflate/)
+  expect(inflateWithin(new Uint8Array([0x03, 0x00]), 0, 'empty')).toEqual(new Uint8Array())
 })

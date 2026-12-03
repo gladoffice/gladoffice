@@ -181,7 +181,8 @@ export function inflateWithin(data: Uint8Array, size: number, name: string): Uin
   const state = inflate as unknown as FflateState
   // a slice of 1 KiB inflates to at most about 1 MiB
   const SLICE = 1024
-  let ended = data.length === 0 && size === 0
+  // no stream at all never reaches a final block: an empty entry is 03 00
+  let ended = false
   for (let at = 0; at < data.length && !ended; at += SLICE) {
     inflate.push(data.subarray(at, at + SLICE), at + SLICE >= data.length)
     ended = streamEnded(state)
