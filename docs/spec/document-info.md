@@ -38,9 +38,6 @@ languages) is kept by `.glad`, `.gladdoc` and `.gladsheet` and is not written in
 xlsx or pptx. Last modified by, dates, revision, statistics and custom properties are not
 part of Info and are never changed by it.
 
-Older names (read, never written): `.glad` `info.author` (split at `;` into authors),
-`info.keywords` as one string (split at `;` or `,`) and `info.comments` (description).
-
 ## Core (`@gladoffice/ooxml-repair/doc-info`)
 
 `packages/ooxml-repair/src/doc-info.ts`, DOM-free:
@@ -102,12 +99,10 @@ Older names (read, never written): `.glad` `info.author` (split at `;` into auth
   The artboard's dialog shows the common fields for every kind and Office's three for a
   deck. An OK that changes Info is one undo step and marks the document unsaved.
 - **`.glad` schema.** `info` is a field of `document.json` (docs/format/glad.md, Info),
-  written only when one of its fields is not empty, with only the new fields; it makes the
-  file minor 1 when it has a field or shape minor 0 lacked. It is read through
-  `readMetadata` (`@gladoffice/gladformat/metadata`), tolerantly: a malformed `info` (not an
-  object) is dropped, a value of the wrong shape or empty is dropped, a string is cut at its
-  limit. Minor 0's `author`, `keywords` as one string and `comments` are moved into
-  `authors`, `keywords` and `description` (`glad-info.ts`).
+  written only when one of its fields is not empty. It is read through `readMetadata`
+  (`@gladoffice/gladformat/metadata`; `glad-info.ts`), tolerantly: a malformed `info` (not an
+  object) is dropped, a value of the wrong shape or empty and a key that is not a field are
+  dropped, a string is cut at its limit.
 - **Exports.** A deck's PowerPoint export writes `core.xml` (Fields, above); a video's MP4
   export (WebCodecs) writes `©nam`, `©ART`, `©wrt`, `desc` and `cprt` (docs/format/README.md,
   In other formats; `packages/artboard/src/export/video/tags.ts`). Acceptance: `a video’s
@@ -124,8 +119,8 @@ Info becomes its MP4 tags` (`tags.test.ts`).
 - One op per domain, `setDocumentInfo {title?, description?, keywords?, authors?, license?,
 licenseText?, source?, language?, subject?, category?, company?}` (`docs apply`, `sheet
 apply`, `slides apply`, `design apply`): the fields given are set (an empty string or list
-  removes one), the others stay; the older `author` and `comments` are refused with the new
-  name. `design read` gives an older file's Info migrated. A CLI op, not one the
+  removes one), the others stay; `author` and `comments` are refused with the field's name
+  (`authors`, `description`). A CLI op, not one the
   app's agent calls: it changes the file's properties, not the document's content.
 
 ## Acceptance
@@ -156,8 +151,8 @@ Editors:
 - `a deck's Info is read from PowerPoint and written back` (`packages/pptx-artboard`)
 - `a .glad with info writes it and reads it back` (`packages/artboard`)
 - `a .glad with an empty info writes none` (`packages/artboard`)
-- `a .glad of minor 0 has its author, keywords and comments moved` (`packages/artboard`)
-- `info with a field minor 0 lacked makes the file minor 1` (`packages/artboard`)
+- `a malformed info is dropped` (`packages/artboard`)
+- `names that are not Info fields are dropped, and a file with info stays minor 0` (`packages/artboard`)
 - `a workbook's company survives the gladsheet round trip` (`packages/gladsheet`)
 - `Edit… opens Document properties in the tab` (`apps/web/tests/components/hidden-data-dialog.test.ts`)
 

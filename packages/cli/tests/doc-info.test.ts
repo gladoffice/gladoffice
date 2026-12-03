@@ -56,12 +56,14 @@ it('read reports the Info of docx, xlsx, pptx and .glad', async () => {
   const glad = await run([
     'design',
     'read',
-    await design(dir, { title: 'Poster', author: 'Ann' }),
+    await design(dir, { title: 'Poster', authors: [{ name: 'Ann', role: 'illustrator' }] }),
     '--json',
   ])
   expect(glad.code, glad.stdout).toBe(0)
-  // an older file's author reads as authors
-  expect(glad.json().detail.info).toEqual({ title: 'Poster', authors: [{ name: 'Ann' }] })
+  expect(glad.json().detail.info).toEqual({
+    title: 'Poster',
+    authors: [{ name: 'Ann', role: 'illustrator' }],
+  })
   const bare = await run(['design', 'read', await design(tempDir()), '--json'])
   expect(bare.json().detail.info).toEqual({})
 }, 180_000)
@@ -108,7 +110,7 @@ it('setDocumentInfo writes the Info and leaves the other fields', async () => {
       expect(readFileSync(path).equals(before), command).toBe(true)
     }
   }
-  const glad = await design(dir, { title: 'Poster', author: 'Ann', company: 'Acme' })
+  const glad = await design(dir, { title: 'Poster', authors: [{ name: 'Ann' }], company: 'Acme' })
   const ops = [
     { op: 'setDocumentInfo', title: 'Big poster', company: '' },
     {
@@ -120,7 +122,6 @@ it('setDocumentInfo writes the Info and leaves the other fields', async () => {
   ]
   const r = await run(['design', 'apply', glad, '--ops', opsFile(dir, ops), '--json'])
   expect(r.code, r.stdout).toBe(0)
-  // the older author is written as authors: only the new fields are written
   expect((await readGladFile(glad)).info).toEqual({
     title: 'Big poster',
     authors: [{ name: 'Ann' }],

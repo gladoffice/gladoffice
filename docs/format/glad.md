@@ -18,7 +18,7 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Media type      | `application/vnd.gladoffice.design+zip`  |
 | Container       | ZIP, or a folder with the same files     |
 | Version fields  | `"format": "glad"`, `"schema": 6` and `"minor"` (absent: 0) in `document.json` |
-| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-6.1.json](https://gladoffice.com/schema/glad-6.1.json)) |
+| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-6.0.json](https://gladoffice.com/schema/glad-6.0.json)) |
 | Reader, writer  | `readGlad`, `writeGlad` (`packages/artboard/src/export/glad-package.ts`) |
 | The JSON files  | `packageJson`, `assemblePackage` (`packages/artboard/src/export/glad-files.ts`) |
 | Folder form     | `readPackageFolder`, `writePackageFolder`, `packPackage` (`packages/platform/src/package-folder.ts`) |
@@ -323,12 +323,8 @@ writes `info` only when one of its fields is not empty, and leaves empty fields 
 
 `info` is read tolerantly, as an object nested in a field (Unknown keys inside a field): a
 value of the wrong shape is dropped, a string over its limit is cut, and `gladoffice design
-check` names each (`value_reset`); an `info` that is not an object is dropped. Minor 0 had
-other shapes, which a reader moves into the fields above and a writer never writes:
-`author`, a string (split at `;` into authors), `keywords`, one string (split at `;` or
-`,`), and `comments` (the `description`). A file whose `info` has `description`,
-`keywords` as a list, `authors`, `license`, `licenseText`, `source` or `language` is a
-minor 1 file (Versions and extensions).
+check` names each (`value_reset`), a key that is not one of the fields above included; an
+`info` that is not an object is dropped.
 
 ### Pages
 
@@ -839,7 +835,7 @@ Each JSON file exactly as GladOffice writes it (Layout, above). `document.json`:
 ## Versions and extensions
 
 The version is `schema`, the major version, 6, and `minor`, the minor version (absent: 0;
-GladOffice writes it only above 0). This version of the format is schema 6, minor 1. The
+GladOffice writes it only above 0). This version of the format is schema 6, minor 0. The
 rule, the same for all four GladOffice formats, is in
 [README.md](README.md) (Versions and extensions):
 
@@ -850,15 +846,7 @@ rule, the same for all four GladOffice formats, is in
   and extensions). Another major is refused too ("Not a valid .glad design file: schema is
   not 6"); nothing was released before schema 6.
 - A writer writes the lowest minor the file actually uses (README.md, Versions and
-  extensions): `"minor": 1` when the document's `info` has a field or shape minor 0 lacked
-  (Info, above), else none. A file of minor 0 opens editable in every version, and a file
-  whose `info` holds only `title`, `subject`, `category` or `company` stays minor 0 when
-  this version saves it.
-- Minor 1 (6.1) added the common metadata to `info` (Info, above); minor 0's `author`,
-  `keywords` as one string and `comments` are read and moved, never written. A 6.0 reader
-  opens a 6.1 file read-only; it keeps the `info` fields it knows (`title`, `subject`,
-  `category`, `company`) and drops the rest, as it drops any value of `info` of the wrong
-  shape.
+  extensions); GladOffice leaves `minor` out, since this version adds nothing above minor 0.
 - A file of schema 6 and a higher minor opens: the reader drops the fields it does not
   know (except inside an element of an unknown type), at every level and inside `app`,
   says that the file was made by a newer GladOffice, and keeps the file read-only:
@@ -867,7 +855,7 @@ rule, the same for all four GladOffice formats, is in
   dropped, and the command line refuses to write such a file in place.
 - A later minor may add element types; a reader keeps them (Element types added later,
   above).
-- In a file of minor 0 or 1, a field schema 6 does not define on the document, a page (master
+- In a file of minor 0, a field schema 6 does not define on the document, a page (master
   pages included) or an element of a known type, or inside an `app` object, is refused, and
   the error names its file and path.
 

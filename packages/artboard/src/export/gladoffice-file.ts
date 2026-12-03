@@ -64,7 +64,7 @@ import { isCatalogName } from '@gladoffice/platform/catalog-name'
 import { checkSchemaAndFields, dropStrays, elementProblem, isFiniteNumber } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
 import { fontsEntry, sanitizeFonts } from './glad-fonts'
-import { infoEntries, migrateInfo, sanitizeInfo } from './glad-info'
+import { infoEntry, sanitizeInfo } from './glad-info'
 import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
 import { unknownNestedKeys } from './glad-nested'
 import { formatGladJson } from './glad-json'
@@ -92,8 +92,7 @@ export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
     ...(layouts && !hasLayoutPages(doc) ? { layouts } : {}),
     ...prunedFlyThroughs(doc),
     ...fontsEntry(fonts),
-    // and the lowest minor the file uses (docs/format/glad.md, Versions and extensions)
-    ...infoEntries(info),
+    ...infoEntry(info),
     format: GLAD_FORMAT,
     schema: GLAD_SCHEMA_VERSION,
   })
@@ -103,10 +102,9 @@ const hasLayoutPages = (doc: Pick<ArtboardDocument, 'masters'>) =>
   !!doc.masters?.some((m) => m.kind === 'layout')
 
 /** The document as the model's JSON text, every page inline (what `parseGladOfficeFile`
- * reads back): a round trip through the reader's checks without a package, so no `minor`. */
+ * reads back): a round trip through the reader's checks without a package. */
 export function serializeDoc(doc: ArtboardDocument): string {
-  const { minor: _, ...model } = documentObject(doc)
-  return formatGladJson(model)
+  return formatGladJson(documentObject(doc))
 }
 
 /** background music's trim: five finite numbers, start before end within length, fades not negative */
@@ -1125,7 +1123,6 @@ export function parseGladModel(raw: unknown, options: GladModelOptions = {}): Ar
 
   const doc = raw as ArtboardDocument
   // what the checks below reset or drop is named in the notes (`gladoffice design check`)
-  migrateInfo(d)
   const before = options.notes?.resets ? structuredClone(d) : undefined
   sanitizeExtras(doc)
   sanitizeFonts(d)

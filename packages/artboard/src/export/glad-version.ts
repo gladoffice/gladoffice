@@ -11,6 +11,6 @@ export const GLAD_SCHEMA_VERSION = 6
  * the minor version this version knows (`minor`, absent: 0, not written when 0); a file of
  * a higher minor opens with the fields this version does not know dropped, read-only
  */
-export const GLAD_MINOR = 1
+export const GLAD_MINOR = 0
 /** the kind string a `.glad` document.json carries (`format`) */
 export const GLAD_FORMAT = 'glad'

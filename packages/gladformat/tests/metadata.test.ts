@@ -16,7 +16,6 @@ import {
   sameMetadata,
   splitKeywords,
   splitNames,
-  withLegacyAuthor,
   type Metadata,
 } from '../src/metadata'
 
@@ -112,20 +111,6 @@ describe('common metadata', () => {
     expect(problems({ language: ['en', 'zh-Hant-TW', 'x-klingon', 'not a tag'] }).out).toEqual([
       'language[3]',
     ])
-  })
-
-  it('moves an older field into authors with its role, once', () => {
-    expect(withLegacyAuthor({}, 'Ana; Bo', 'author', { split: true }).authors).toEqual([
-      { name: 'Ana' },
-      { name: 'Bo' },
-    ])
-    expect(withLegacyAuthor({}, 'Lennon & McCartney', 'composer').authors).toEqual([
-      { name: 'Lennon & McCartney', role: 'composer' },
-    ])
-    const both: Metadata = { authors: [{ name: 'Ana', role: 'artist' }] }
-    expect(withLegacyAuthor(both, 'Ana', 'artist')).toEqual(both)
-    expect(withLegacyAuthor(both, undefined, 'artist')).toEqual(both)
-    expect(withLegacyAuthor(both, '', 'artist')).toEqual(both)
   })
 
   it('names by role, the artist names falling back to every author', () => {

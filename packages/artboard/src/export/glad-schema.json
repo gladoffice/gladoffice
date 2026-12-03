@@ -3787,7 +3787,7 @@
       "const": "glad"
     },
     "minor": {
-      "description": "the minor version (absent: 0); this schema describes minor 1",
+      "description": "the minor version (absent: 0); this schema describes minor 0",
       "type": "integer",
       "minimum": 0
     },

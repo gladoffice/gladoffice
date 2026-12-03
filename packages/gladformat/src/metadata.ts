@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The common metadata every GladOffice format carries (docs/format/README.md, Common
-// metadata): its fields, the one reader every format calls, the older fields' migration and
-// the joins and splits of the export mappings. DOM-free.
+// metadata): its fields, the one reader every format calls and the joins and splits of the
+// export mappings. DOM-free.
 
 /** the author roles this version names; `author` is the default and is never written */
 export const AUTHOR_ROLES = [
@@ -203,26 +203,6 @@ const split = (s: string, at: RegExp) =>
 export const splitNames = (s: string): string[] => split(s, /;/)
 /** Keywords from one string: split at `;` or `,`. */
 export const splitKeywords = (s: string): string[] => split(s, /[;,]/)
-
-/**
- * `meta` with an older field's value (`.glad` `info.author`, `.gladmusic` `meta.composer`,
- * `.gladaudio` `meta.artist`) moved into `authors` with `role`; a name already there with
- * that role is not added again. `split` splits a `"; "`-separated value into names.
- */
-export function withLegacyAuthor(
-  meta: Metadata,
-  value: unknown,
-  role: AuthorRole,
-  options: { split?: boolean } = {},
-): Metadata {
-  if (typeof value !== 'string' || !value.trim()) return meta
-  const names = options.split ? splitNames(value) : [value.slice(0, METADATA_LIMITS.text)]
-  const authors = [...(meta.authors ?? [])]
-  for (const name of names)
-    if (!authors.some((a) => a.name === name && roleOf(a) === role))
-      authors.push(role === 'author' ? { name } : { name, role })
-  return { ...meta, authors }
-}
 
 /**
  * The metadata of a target that holds lists as one string and no license or source (a
