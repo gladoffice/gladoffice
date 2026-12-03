@@ -318,17 +318,21 @@ async function transcribe(
   // the destination first: a mistyped section or track is said before any audio is read
   const target = hum.humTargetError(doc, hum.transcribeTarget(doc, op))
   if (target) throw refuse(target)
-  const { isLosslessAudio, readHumAudio } = await import('../formats/audio')
-  // the file read once from one open handle (at most a byte past the limit), its format
-  // told by its first bytes (WAV and FLAC only: compressed audio is never decoded here),
-  // then the same bytes decoded within the length and sample limits (a FLAC mixed to mono
-  // as it decodes), then heard; any failure is this op's refusal
+  const { isLosslessAudio, notHumAudio, readHumAudio } = await import('../formats/audio')
+  // the file read once from one open handle: its first bytes tell its format (WAV and FLAC
+  // only: anything else is refused before more is read, and compressed audio is never
+  // decoded here), then its size, then at most a byte past the limit, decoded within the
+  // length and sample limits (a FLAC mixed to mono as it decodes), then heard; any failure
+  // is this op's refusal
   let written: unknown[]
   try {
     const input = resolveInput(op.file, ctx)
-    const bytes = readBounded(input, MAX_HUM_BYTES)
-    if (bytes.length > MAX_HUM_BYTES && isLosslessAudio(bytes))
-      throw new Error(`${basename(input)} is larger than ${MAX_HUM_BYTES / 2 ** 20} MiB.`)
+    const too = () => new Error(`${basename(input)} is larger than ${MAX_HUM_BYTES / 2 ** 20} MiB.`)
+    const bytes = readBounded(input, MAX_HUM_BYTES, (head, size) => {
+      if (!isLosslessAudio(head)) throw notHumAudio(input)
+      if (size > MAX_HUM_BYTES) throw too()
+    })
+    if (bytes.length > MAX_HUM_BYTES) throw too()
     const { samples, sampleRate } = readHumAudio(bytes, input, {
       maxSeconds: hum.MAX_HUM_SECONDS,
       maxSamples: hum.MAX_HUM_SAMPLES,
@@ -345,18 +349,31 @@ async function transcribe(
   return written
 }
 
-/** a file's bytes from one open handle, at most `max + 1` of them (one more says "too large") */
-function readBounded(path: string, max: number): Uint8Array {
+/**
+ * A file's bytes from one open handle, at most `max + 1` of them (one more says "too
+ * large"); `check` sees its first 12 bytes and its size before the rest is read, and may
+ * refuse it there.
+ */
+function readBounded(
+  path: string,
+  max: number,
+  check: (head: Uint8Array, size: number) => void,
+): Uint8Array {
   const fd = openSync(path, 'r')
   try {
     const size = fstatSync(fd).size
     const bytes = new Uint8Array(Math.min(size, max + 1))
     let at = 0
-    while (at < bytes.length) {
-      const n = readSync(fd, bytes, at, bytes.length - at, at)
-      if (!n) break
-      at += n
+    const fill = (to: number) => {
+      while (at < to) {
+        const n = readSync(fd, bytes, at, to - at, at)
+        if (!n) return
+        at += n
+      }
     }
+    fill(Math.min(12, bytes.length))
+    check(bytes.subarray(0, at), size)
+    fill(bytes.length)
     return bytes.subarray(0, at)
   } finally {
     closeSync(fd)

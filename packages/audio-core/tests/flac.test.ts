@@ -16,7 +16,105 @@ function pcmBytes(channels: Int32Array[], bits: number): Uint8Array {
   return out
 }
 
+function crc8(bytes: number[]): number {
+  let crc = 0
+  for (const byte of bytes) {
+    crc ^= byte
+    for (let i = 0; i < 8; i++) crc = crc & 0x80 ? ((crc << 1) ^ 0x07) & 0xff : (crc << 1) & 0xff
+  }
+  return crc
+}
+
+function crc16(bytes: number[]): number {
+  let crc = 0
+  for (const byte of bytes) {
+    crc ^= byte << 8
+    for (let i = 0; i < 8; i++)
+      crc = crc & 0x8000 ? ((crc << 1) ^ 0x8005) & 0xffff : (crc << 1) & 0xffff
+  }
+  return crc
+}
+
+/** the UTF-8-style frame number of a FLAC frame header */
+function frameNumber(n: number): number[] {
+  if (n < 0x80) return [n]
+  if (n < 0x800) return [0xc0 | (n >> 6), 0x80 | (n & 0x3f)]
+  return [0xe0 | (n >> 12), 0x80 | ((n >> 6) & 0x3f), 0x80 | (n & 0x3f)]
+}
+
+/**
+ * A mono 16-bit FLAC built by hand: the STREAMINFO of an encoded file (with `total`), then
+ * one CONSTANT frame per value, `block` samples each (at most 256), whose header may carry
+ * an explicit sample rate (`rate`: code 12 to 14 and its bytes) or bit depth (`bitsCode`).
+ */
+function handmadeFlac(
+  values: number[],
+  {
+    block = 16,
+    total = values.length * block,
+    rate,
+    bitsCode = 0,
+  }: { block?: number; total?: number; rate?: [number, number[]]; bitsCode?: number } = {},
+): Uint8Array {
+  const base = encodeFlacFile([new Float32Array(block)], RATE, 16)
+  let end = 4
+  for (;;) {
+    const last = base[end]! & 0x80
+    end += 4 + ((base[end + 1]! << 16) | (base[end + 2]! << 8) | base[end + 3]!)
+    if (last) break
+  }
+  const head = [...base.subarray(0, end)]
+  head[21] = (head[21]! & 0xf0) | ((total / 2 ** 32) & 0x0f)
+  head.splice(22, 4, (total >>> 24) & 0xff, (total >> 16) & 0xff, (total >> 8) & 0xff, total & 0xff)
+  const frames = values.flatMap((value, k) => {
+    const header = [
+      0xff,
+      0xf8,
+      (6 << 4) | (rate?.[0] ?? 0),
+      bitsCode << 1,
+      ...frameNumber(k),
+      block - 1,
+      ...(rate?.[1] ?? []),
+    ]
+    const frame = [...header, crc8(header), 0x00, (value >> 8) & 0xff, value & 0xff]
+    const crc = crc16(frame)
+    return [...frame, crc >> 8, crc & 0xff]
+  })
+  return new Uint8Array([...head, ...frames])
+}
+
 describe('flac', () => {
+  it('a FLAC of many tiny blocks decodes into one buffer, its length known or not', () => {
+    const values = Array.from({ length: 3000 }, (_, k) => (k % 200) - 100)
+    const expected = values.flatMap((v) => new Array<number>(16).fill(v / 32768))
+    for (const total of [values.length * 16, 0]) {
+      const file = handmadeFlac(values, { total })
+      const [mono] = readFlac(file, { mono: true }).channels
+      expect(mono).toHaveLength(expected.length)
+      for (const i of [0, 15, 16, 17_000, expected.length - 1]) expect(mono![i]).toBe(expected[i])
+      // one buffer at most twice the samples (a length not stated grows by doubling)
+      expect(mono!.buffer.byteLength).toBeLessThanOrEqual(2 * 4 * expected.length)
+      const [ints] = decodeFlac(file).channels
+      expect(ints![17_000]).toBe(values[Math.floor(17_000 / 16)])
+      expect(ints!.buffer.byteLength).toBeLessThanOrEqual(2 * 4 * expected.length)
+    }
+    // the limit holds for a stream that grows: refused, not held
+    expect(() =>
+      readFlac(handmadeFlac(values, { total: 0 }), { mono: true, maxSamples: 20_000 }),
+    ).toThrow(/more than 20000 samples/)
+  })
+
+  it('a FLAC frame whose sample rate or bit depth differs from STREAMINFO throws', () => {
+    // 44.1 kHz in STREAMINFO; the frames say so in Hz (code 13), then 24 kHz (code 12, kHz)
+    const same = handmadeFlac([100, 200], { rate: [13, [RATE >> 8, RATE & 0xff]] })
+    expect(decodeFlac(same).info.total).toBe(32)
+    expect(() => decodeFlac(handmadeFlac([100, 200], { rate: [12, [24]] }))).toThrow(/rate/)
+    expect(() => decodeFlac(handmadeFlac([100, 200], { rate: [14, [0x09, 0x60]] }))).toThrow(/rate/)
+    // 16 bits in STREAMINFO (code 4); a frame of 24 bits (code 6)
+    expect(decodeFlac(handmadeFlac([100], { bitsCode: 4 })).info.total).toBe(16)
+    expect(() => decodeFlac(handmadeFlac([100], { bitsCode: 6 }))).toThrow(/bit/)
+  })
+
   it('the FLAC stream has a valid STREAMINFO and frame CRCs', () => {
     const left = sine(440, 1, RATE, 0.4)
     const right = noise(left.length, 0.2)

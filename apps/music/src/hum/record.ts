@@ -99,10 +99,12 @@ function capture(stream: MediaStream, context: AudioContext, setting: HumSetting
   const clickBar = barOfClicks(context, setting.bpm, setting.timeSig)
   const start = context.currentTime + LEAD
   const downbeatAt = start + countIn * barSeconds
-  // a click is heard this much after it is played, and the singer follows what is heard:
-  // the take's limit counts from the downbeat the singer hears
-  const heardLate = context.outputLatency || context.baseLatency || 0
-  const endAt = downbeatAt + heardLate + MAX_TAKE_SECONDS
+  // a click is heard this much after it is played, and the singer follows what is heard.
+  // It is read until the downbeat is played and kept from then on (an output switched in the
+  // count-in, wired to Bluetooth, counts): the cue, the limit and the take's origin all use it
+  let latched: number | undefined
+  const heardLate = () => latched ?? (context.outputLatency || context.baseLatency || 0)
+  const endAt = () => downbeatAt + heardLate() + MAX_TAKE_SECONDS
   // one beat of the count-in is kept (a note sung a little early): a click, at least a quarter
   const kept = Math.max(unitSeconds, spq)
 
@@ -134,14 +136,15 @@ function capture(stream: MediaStream, context: AudioContext, setting: HumSetting
     // the block just captured ended about now
     const now = context.currentTime
     firstSample ??= now - input.length / rate
+    if (latched === undefined && now >= downbeatAt) latched = heardLate()
     // the block that crosses the limit is kept only up to it
-    const over = Math.max(0, Math.round((now - endAt) * rate))
+    const over = Math.max(0, Math.round((now - endAt()) * rate))
     chunks.push(input.slice(0, Math.max(0, input.length - over)))
     let sum = 0
     for (const v of input) sum += v * v
     // a normal voice's RMS is about 0.05 to 0.3: scaled so it fills most of the meter
     loudness = Math.min(1, Math.sqrt(sum / input.length) * 4)
-    if (now >= endAt) end()
+    if (now >= endAt()) end()
   }
   try {
     source.connect(processor)
@@ -162,12 +165,11 @@ function capture(stream: MediaStream, context: AudioContext, setting: HumSetting
       const now = ended ? endedAt : context.currentTime
       // counted from the first click as the singer hears it: the lead before it is no beat,
       // and the take shows as started only at the downbeat they hear
-      const left = Math.ceil(
-        (downbeatAt + heardLate - Math.max(now, start + heardLate)) / unitSeconds - 1e-6,
-      )
+      const late = heardLate()
+      const left = Math.ceil((downbeatAt + late - Math.max(now, start + late)) / unitSeconds - 1e-6)
       return {
         beatsLeft: Math.max(0, left),
-        seconds: ended ? MAX_TAKE_SECONDS : Math.max(0, now - downbeatAt - heardLate),
+        seconds: ended ? MAX_TAKE_SECONDS : Math.max(0, now - downbeatAt - late),
         ended,
       }
     },
@@ -176,7 +178,7 @@ function capture(stream: MediaStream, context: AudioContext, setting: HumSetting
       if (!ended) end()
       // the count-in is no part of the take: only its last beat stays, so a long count-in
       // never counts against the analysis limit
-      const downbeat = downbeatAt + heardLate - (firstSample ?? start)
+      const downbeat = downbeatAt + heardLate() - (firstSample ?? start)
       const cut = Math.max(0, Math.floor((downbeat - kept) * rate))
       let skip = cut
       let length = -cut

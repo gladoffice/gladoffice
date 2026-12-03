@@ -111,13 +111,16 @@ The dialog (a popover by the button) goes through these states:
    in a bar, a finished ramp, the first step of a ramp starting there, the played tempo
    range) for the toolbar's count-in, at least one bar; the dialog shows the clicks left as
    the singer hears them (output latency included), so it shows the take as started at the
-   downbeat they hear, never before. A
+   downbeat they hear, never before. The latency is read until the downbeat is played and
+   kept from then on (an output switched during the count-in counts), and the cue, the
+   limit and the take's `downbeat` all use that one value. A
    fermata in the bar is a hold, not a tempo: the count-in clicks the bar's pulse. A
    tempo or meter a take could not be clicked or written in (`writableTimeSig`) never opens
    the microphone. Sound in the count-in (a reference pitch) is no part of the melody: notes
    that start more than a grid step before the downbeat are left out before the key is
    estimated and before the preview's starting octave is chosen (only the notes on the grid
-   the dialog shows choose it, on Record again too), and the take keeps only the count-in's last beat (a click, at least a
+   the dialog shows choose it: it follows the grid until the octave is set with − or +),
+   and the take keeps only the count-in's last beat (a click, at least a
    quarter, so a note cut there starts more than a grid step early and is left out too), so
    a long count-in never counts against the analysis limit. The input is taken with echo
    cancellation on (the clicks
@@ -130,8 +133,10 @@ The dialog (a popover by the button) goes through these states:
    up to it, and the dialog goes on to the analysis once the capture has ended, never
    before. Where the take goes (section, bar and track, Insert below) is taken when Record
    melody is pressed: a selection made while the dialog loads never moves it, and a track
-   deleted meanwhile closes the dialog instead of writing to another track. Record and Record
-   again check the destination again (its track may be gone) before the microphone opens.
+   deleted meanwhile closes the dialog instead of writing to another track, even one made
+   anew with the same id (the editor gives each track a serial, renewed when its id appears
+   again). Record, Record again and Insert check the destination again before the
+   microphone opens or the notes are written.
    Beat 1 of the first bar after the
    count-in is the
    transcription's `downbeat`, corrected by the output latency the browser reports.
@@ -173,6 +178,9 @@ change. Acceptance:
 `Record melody never writes to another track when its track is deleted while it loads`,
 `Record melody writes where it was pressed, whatever is selected while it loads`,
 `Record again chooses the octave with the grid the dialog shows`,
+`Record melody recomputes the automatic octave with the grid until it is set by hand`,
+`Record melody never writes to a new track made with the id of the one it was pressed on`,
+`Record melody takes the output latency in force at the downbeat`,
 `Record melody shows the take starting at the downbeat the singer hears`,
 `hum ignores sound before the count-in ends`,
 `hum keeps a short first note an octave from its only neighbour`,
@@ -193,16 +201,20 @@ the destination (the section, the bar in it, a notes track: `humTargetError`, sa
 such); the file's format by its first bytes, not its name: WAV and FLAC only (MP3, Opus
 and other compressed audio are refused before anything decodes them, since silence in
 them decodes to far more than their size; the user converts them first, and the editor's
-Record melody records directly); its size (up to 16 MiB), from the same open file whose
-bytes are then decoded (it is read once, at most one byte past the limit); the decoded
+Record melody records directly; its first 12 bytes decide before the rest is read); its
+size (up to 16 MiB), from the same open file whose bytes are then decoded (it is read
+once, at most one byte past the limit); the decoded
 length (at most `MAX_HUM_SECONDS`, 3 minutes: the tracker keeps about 3 KB per 10 ms
 frame) and samples (at most `MAX_HUM_SAMPLES`, every channel counted: 3 minutes of 48 kHz
 stereo), for a FLAC counted from each frame's header before the frame is decoded. They
 read the file to mono PCM in Node (`readHumAudio`, never the browser decoder: a FLAC mixed
-block by block as it decodes) and run `transcribeOps`. A FLAC's frames are trusted, not
+block by block as it decodes into one array, made at the stated length or, for a stream
+that states none, doubled as it grows up to the limit; no array per frame is kept) and run
+`transcribeOps`. A FLAC's frames are trusted, not
 its STREAMINFO: every stream is read to the end of the file (zero padding and an ID3v1 tag,
 the last 128 bytes starting "TAG", after the last frame are ignored, as common files carry
-them), and frames whose channel count or total length disagree with STREAMINFO, any other
+them), and frames whose channel count, sample rate, bit depth or total length disagree
+with STREAMINFO, any other
 bytes after the frames, a cut frame or a cut metadata block, are errors.
 The caller's one op stays the batch: the ops it stands for land together or not at all, in
 every mode, counted as one applied op with one record; every refusal (a missing file, a
@@ -223,6 +235,8 @@ without the host. Acceptance:
 `a FLAC whose STREAMINFO states less than its last frame holds throws`,
 `a FLAC whose frames have more channels than STREAMINFO states throws`,
 `a FLAC ending in an ID3v1 tag or zero padding is read, and other trailing bytes throw`,
+`a FLAC frame whose sample rate or bit depth differs from STREAMINFO throws`,
+`a FLAC of many tiny blocks decodes into one buffer, its length known or not`,
 `transcribeAudio refusals keep the op and their codes, and one op is one record`,
 `hum refuses a time signature it cannot write`.
 

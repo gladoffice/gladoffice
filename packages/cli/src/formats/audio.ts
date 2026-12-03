@@ -57,6 +57,12 @@ const isFlac = (bytes: Uint8Array) =>
 /** a WAV or FLAC by its first bytes (12 are enough): what `readHumAudio` reads */
 export const isLosslessAudio = (head: Uint8Array): boolean => isWav(head) || isFlac(head)
 
+/** the refusal of a file transcribeAudio does not read: compressed audio and the rest */
+export const notHumAudio = (file: string): Error =>
+  new Error(
+    `${basename(file)} is not a WAV or FLAC file; convert it to WAV or FLAC first (Record melody in the Music editor records directly).`,
+  )
+
 /**
  * A hummed take for transcribeAudio, as mono samples (docs/spec/music/hum.md, Agent and
  * command line): WAV and FLAC only, read here, never in a browser. A FLAC is held to
@@ -73,10 +79,7 @@ export function readHumAudio(
     const { channels, sampleRate } = readFlac(bytes, { maxSeconds, maxSamples, mono: true })
     return { samples: channels[0] ?? new Float32Array(0), sampleRate }
   }
-  if (!isWav(bytes))
-    throw new Error(
-      `${basename(file)} is not a WAV or FLAC file; convert it to WAV or FLAC first (Record melody in the Music editor records directly).`,
-    )
+  if (!isWav(bytes)) throw notHumAudio(file)
   const { channels, sampleRate } = readWav(bytes)
   const length = channels[0]?.length ?? 0
   if (length * channels.length > maxSamples)

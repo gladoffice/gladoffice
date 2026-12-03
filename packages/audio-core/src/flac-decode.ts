@@ -168,35 +168,47 @@ export function decodeFlac(
   channels: Int32Array[]
   frames: number
 } {
-  const parts: Int32Array[][] = []
-  const { info, done, frames } = decodeBlocks(file, limits, (sub) =>
-    sub.forEach((s, c) => (parts[c] ??= []).push(s)),
+  const count = streamInfo(file).channels
+  let channels: Int32Array[] = []
+  const { info, done, frames } = decodeBlocks(
+    file,
+    limits,
+    (capacity) =>
+      (channels = Array.from({ length: count }, (_, c) =>
+        grown(Int32Array, channels[c], capacity),
+      )),
+    (sub, _n, at) => sub.forEach((s, c) => channels[c]!.set(s, at)),
   )
-  const channels = Array.from({ length: info.channels }, (_, c) =>
-    concat(Int32Array, parts[c] ?? [], done),
-  )
-  return { info, channels, frames }
+  return {
+    info,
+    channels: Array.from({ length: count }, (_, c) =>
+      (channels[c] ?? new Int32Array(0)).subarray(0, done),
+    ),
+    frames,
+  }
 }
 
-function concat<T extends Int32Array | Float32Array>(
+/** `old`'s samples in a new array of `capacity` */
+function grown<T extends Int32Array | Float32Array>(
   Kind: new (length: number) => T,
-  list: T[],
-  length: number,
+  old: T | undefined,
+  capacity: number,
 ): T {
-  const out = new Kind(length)
-  let to = 0
-  for (const part of list) {
-    out.set(part, to)
-    to += part.length
-  }
+  const out = new Kind(capacity)
+  if (old) out.set(old)
   return out
 }
 
-/** the frames in order, each block's channels as the frame holds them */
+/**
+ * The frames in order into the caller's arrays: `grow` is told the frames they must hold
+ * before a block lands past them (once, at the stated length, for a stream that states it;
+ * doubling up to the limit for one that does not), so no array per frame is ever kept.
+ */
 function decodeBlocks(
   file: Uint8Array,
   { maxSeconds = Infinity, maxSamples = Infinity }: FlacLimits,
-  block: (sub: Int32Array[], n: number) => void,
+  grow: (capacity: number) => void,
+  put: (sub: Int32Array[], n: number, at: number) => void,
 ): { info: StreamInfo; done: number; frames: number } {
   const info = streamInfo(file)
   const bySamples = maxSamples / info.channels < maxSeconds * info.sampleRate
@@ -238,6 +250,7 @@ function decodeBlocks(
   r.pos = at * 8
   let done = 0
   let frames = 0
+  let capacity = 0
   while (r.pos >> 3 < file.length && !trailing(r.pos >> 3)) {
     const start = r.pos >> 3
     if (r.read(14) !== 0x3ffe) throw new Error('frame sync')
@@ -262,10 +275,25 @@ function decodeBlocks(
             : sizeCode === 7
               ? r.read(16) + 1
               : 256 * 2 ** (sizeCode - 8)
-    if (rateCode === 12) r.read(8)
-    else if (rateCode === 13 || rateCode === 14) r.read(16)
-    else if (rateCode && RATES[rateCode] !== info.sampleRate) throw new Error('frame rate')
+    // a frame's own sample rate or bit depth must be the stream's: the samples are heard
+    // at STREAMINFO's rate, so another would put every pitch and length wrong
+    const rate =
+      rateCode === 12
+        ? r.read(8) * 1000
+        : rateCode === 13
+          ? r.read(16)
+          : rateCode === 14
+            ? r.read(16) * 10
+            : rateCode === 0
+              ? info.sampleRate
+              : (RATES[rateCode] ?? -1)
+    if (rate !== info.sampleRate)
+      throw new Error(
+        `a FLAC frame's sample rate is not the ${info.sampleRate} Hz STREAMINFO states`,
+      )
     const bits = bitsCode ? SIZES[bitsCode]! : info.bits
+    if (bits !== info.bits)
+      throw new Error(`a FLAC frame's bit depth is not the ${info.bits} bits STREAMINFO states`)
     const headerEnd = r.pos >> 3
     if (r.read(8) !== crc8(file.subarray(start, headerEnd))) throw new Error('header CRC-8')
     const count = assignment < 8 ? assignment + 1 : 2
@@ -273,6 +301,12 @@ function decodeBlocks(
       throw new Error(`a FLAC frame has ${count} channels; STREAMINFO states ${info.channels}`)
     if (done + n > maxFrames) throw tooLong()
     if (known && done + n > info.total) throw mismatch('more samples')
+    if (done + n > capacity) {
+      capacity = known
+        ? info.total
+        : Math.floor(Math.min(maxFrames, Math.max(done + n, 2 * capacity, 65536)))
+      grow(capacity)
+    }
     const sub: Int32Array[] = []
     for (let c = 0; c < count; c++) {
       const side =
@@ -296,7 +330,7 @@ function decodeBlocks(
     r.align()
     const end = r.pos >> 3
     if (r.read(16) !== crc16(file.subarray(start, end))) throw new Error('frame CRC-16')
-    block(sub, n)
+    put(sub, n, done)
     done += n
     frames++
   }
@@ -327,15 +361,14 @@ export function readFlac(
   }
   const head = streamInfo(file)
   const scale = 2 ** (head.bits - 1) * head.channels
-  const parts: Float32Array[] = []
-  const { done } = decodeBlocks(file, limits, (sub, n) => {
-    const out = new Float32Array(n)
-    for (const s of sub) for (let i = 0; i < n; i++) out[i] = out[i]! + s[i]! / scale
-    parts.push(out)
-  })
-  return {
-    channels: [concat(Float32Array, parts, done)],
-    sampleRate: head.sampleRate,
-    bits: head.bits,
-  }
+  let out = new Float32Array(0)
+  const { done } = decodeBlocks(
+    file,
+    limits,
+    (capacity) => (out = grown(Float32Array, out, capacity)),
+    (sub, n, at) => {
+      for (const s of sub) for (let i = 0; i < n; i++) out[at + i] = out[at + i]! + s[i]! / scale
+    },
+  )
+  return { channels: [out.subarray(0, done)], sampleRate: head.sampleRate, bits: head.bits }
 }

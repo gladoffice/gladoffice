@@ -6,6 +6,7 @@ import HumRecord from '../src/hum/HumRecord.svelte'
 import { MusicController } from '../src/controller.svelte'
 import { en, translate, type MusicKey } from '../src/strings'
 import type { HumAudio, HumTake } from '../src/hum/record'
+import { humTargetAt } from '../src/hum/target'
 
 const { startHumTake } = vi.hoisted(() => ({ startHumTake: vi.fn<() => Promise<HumTake>>() }))
 vi.mock('../src/hum/record', () => ({ MAX_TAKE_SECONDS: 120, startHumTake }))
@@ -159,7 +160,9 @@ it('Record melody writes where it was pressed, whatever is selected while it loa
   const doc = newScore()
   doc.global = { ...doc.global, bpm: 120, key: 'C major', timeSig: [4, 4] }
   const controller = new MusicController(doc)
-  const pressed = { section: doc.sections[0]!.id, bar: 1, track: controller.track }
+  // pressed with nothing selected: the first bar of the staff's track
+  const pressed = humTargetAt(controller)
+  expect(pressed).toMatchObject({ section: doc.sections[0]!.id, bar: 1, track: controller.track })
   // another bar selected after the press, before the dialog has loaded
   flushSync(() => controller.select({ section: pressed.section, bar: 3, note: 0 }))
   startHumTake.mockResolvedValue(fakeTake(sung([67, 69, 71, 72, 74, 72, 71, 69])))
@@ -224,16 +227,59 @@ it('Record again chooses the octave with the grid the dialog shows', async () =>
   unmount(app)
 })
 
-it('Record melody never writes to another track when its track is deleted while it loads', async () => {
+it('Record melody recomputes the automatic octave with the grid until it is set by hand', async () => {
+  const doc = newScore()
+  doc.global = { ...doc.global, bpm: 60, key: 'C major', timeSig: [4, 4] }
+  const controller = new MusicController(doc)
+  startHumTake.mockResolvedValue(fakeTake(short([57, 57, 57, 57], 60, 0.18)))
+  const app = open(controller)
+  await vi.waitFor(() =>
+    expect(document.querySelector<HTMLButtonElement>('.music-hum-stop')!.disabled).toBe(false),
+  )
+  click('.music-hum-stop')
+  await vi.waitFor(
+    () => expect(document.querySelector('.music-hum-octave output')).not.toBeNull(),
+    {
+      timeout: 20_000,
+    },
+  )
+  const shown = () => document.querySelector('.music-hum-octave output')!.textContent
+  const grid = (value: string) => {
+    const select = document.querySelector<HTMLSelectElement>('.music-hum-options select')!
+    select.value = value
+    flushSync(() => select.dispatchEvent(new Event('change')))
+  }
+  // Eighths drop the 180 ms notes: no octave; Sixteenths keep them: A3 goes up to the staff
+  expect(shown()).toBe('0')
+  grid('16')
+  expect(shown()).toBe('+1')
+  // set by hand, the octave stays when the grid changes again
+  click('.music-hum-octave button:last-of-type')
+  expect(shown()).toBe('+2')
+  grid('8')
+  expect(shown()).toBe('+2')
+  grid('16')
+  expect(shown()).toBe('+2')
+  // Insert writes with the octave shown: A3 two octaves up (not transposed to the score's key)
+  click('.music-hum-to-key')
+  click('.music-hum-insert')
+  const written = controller.doc.sections[0]!.bars[0]!.notes[controller.track] ?? []
+  expect(written.map((e) => e.pitch).filter((p) => p !== null)).toEqual([81, 81, 81, 81])
+  unmount(app)
+})
+
+it('Record melody never writes to a new track made with the id of the one it was pressed on', async () => {
   const controller = new MusicController(newScore())
   expect(
     'failure' in controller.apply([{ op: 'addTrack', kind: 'notes', id: 'lead', name: 'Lead' }]),
   ).toBe(false)
-  // the staff shows the lead when Record melody is pressed; the lead is deleted before the
-  // dialog has loaded, and the controller shows the other notes track
-  const pressed = 'lead'
-  expect('failure' in controller.apply([{ op: 'deleteTrack', track: pressed }])).toBe(false)
-  expect(controller.track).not.toBe(pressed)
+  flushSync(() => (controller.track = 'lead'))
+  // pressed on the lead; while the dialog loads the lead is deleted and a new one made
+  const pressed = humTargetAt(controller)
+  expect('failure' in controller.apply([{ op: 'deleteTrack', track: 'lead' }])).toBe(false)
+  expect(
+    'failure' in controller.apply([{ op: 'addTrack', kind: 'notes', id: 'lead', name: 'Lead' }]),
+  ).toBe(false)
   let closed = false
   const host = document.body.appendChild(document.createElement('div'))
   const app = mount(HumRecord, {
@@ -244,7 +290,37 @@ it('Record melody never writes to another track when its track is deleted while 
       lang: 'en',
       countIn: 1,
       at: { x: 0, y: 0 },
-      target: { section: controller.doc.sections[0]!.id, bar: 1, track: pressed },
+      target: pressed,
+      onClose: () => (closed = true),
+    },
+  })
+  await vi.waitFor(() => expect(closed).toBe(true))
+  expect(startHumTake).not.toHaveBeenCalled()
+  unmount(app)
+})
+
+it('Record melody never writes to another track when its track is deleted while it loads', async () => {
+  const controller = new MusicController(newScore())
+  expect(
+    'failure' in controller.apply([{ op: 'addTrack', kind: 'notes', id: 'lead', name: 'Lead' }]),
+  ).toBe(false)
+  // the staff shows the lead when Record melody is pressed; the lead is deleted before the
+  // dialog has loaded, and the controller shows the other notes track
+  flushSync(() => (controller.track = 'lead'))
+  const pressed = humTargetAt(controller)
+  expect('failure' in controller.apply([{ op: 'deleteTrack', track: 'lead' }])).toBe(false)
+  expect(controller.track).not.toBe('lead')
+  let closed = false
+  const host = document.body.appendChild(document.createElement('div'))
+  const app = mount(HumRecord, {
+    target: host,
+    props: {
+      controller,
+      t: (key: MusicKey) => translate(en, key),
+      lang: 'en',
+      countIn: 1,
+      at: { x: 0, y: 0 },
+      target: pressed,
       onClose: () => (closed = true),
     },
   })

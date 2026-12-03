@@ -107,6 +107,28 @@ it('Record melody shows the take starting at the downbeat the singer hears', asy
   expect(take.position().seconds).toBeCloseTo(0.01, 6)
 })
 
+it('Record melody takes the output latency in force at the downbeat', async () => {
+  // a wired output (20 ms) at the start, a Bluetooth one (220 ms) from 1 s into the count-in
+  FakeContext.latency = 0.02
+  const take = await startHumTake({ bpm: 120, timeSig: [4, 4], countIn: 1 })
+  const context = FakeContext.last
+  context.feed()
+  context.feed()
+  context.outputLatency = 0.22
+  // the downbeat is played at 2.2 s and heard at 2.42 s: the cue waits for it
+  context.currentTime = 2.3
+  expect(take.position().beatsLeft).toBe(1)
+  context.currentTime = 2.43
+  expect(take.position().beatsLeft).toBe(0)
+  context.currentTime = 2 * (BLOCK / RATE)
+  const fed = 12
+  for (let i = 0; i < fed - 2; i++) context.feed()
+  const audio = take.stop()
+  // the take keeps one beat (0.5 s) before the downbeat heard at 2.42 s
+  expect(audio.downbeat).toBeCloseTo(0.5, 3)
+  expect(audio.samples.length / RATE).toBeCloseTo((fed * BLOCK) / RATE - (2.42 - 0.5), 3)
+})
+
 it('Record melody keeps one beat of a long count-in, not a second', async () => {
   // two bars of 12/4 at 20 BPM: 72 s of count-in, a beat of 3 s
   const take = await startHumTake({ bpm: 20, timeSig: [12, 4], countIn: 2 })

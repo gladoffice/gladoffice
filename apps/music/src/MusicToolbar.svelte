@@ -9,8 +9,7 @@
   import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import type { Params } from '@gladoffice/i18n'
   import { BPM_RANGE } from '@gladoffice/music-core'
-  import type { HumTarget } from '@gladoffice/music-core/hum'
-  import { humTargetAt } from './hum/target'
+  import { humTargetAt, type PressedTarget } from './hum/target'
   import { LIBRARY_ICON } from './music-library-icon'
   import { MP3_EXPORT_ENABLED, type AudioFormat } from './audio-encode'
   import type { MetronomeSettings } from './metronome'
@@ -122,7 +121,7 @@
   // dialog and analysis loaded on the first press
   const canHum = canOpenMicrophone() && typeof AudioContext !== 'undefined'
   const humRecord = lazyPart(() => import('./hum/HumRecord.svelte'))
-  let humAt = $state<{ x: number; y: number; target: HumTarget } | null>(null)
+  let humAt = $state<{ x: number; y: number; target: PressedTarget } | null>(null)
 
   const fileItems: FileMenuItem[] = $derived([
     {

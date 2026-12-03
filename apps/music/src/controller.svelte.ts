@@ -80,9 +80,26 @@ export class MusicController {
    */
   lockedElsewhere = $state(false)
 
+  /** each track's serial: new when a track id appears again (a deleted track made anew) */
+  private trackSerials = new Map<string, number>()
+  private nextTrackSerial = 1
+
   constructor(doc: MusicDoc) {
     this.doc = doc
     this.track = notesTracks(doc)[0]?.id ?? ''
+    this.countTracks(doc)
+  }
+
+  /** The serial of the track with this id now, so a holder can tell it from a later one. */
+  trackSerial(id: string): number | undefined {
+    return this.trackSerials.get(id)
+  }
+
+  private countTracks(doc: MusicDoc): void {
+    const ids = new Set(doc.tracks.map((t) => t.id))
+    for (const id of [...this.trackSerials.keys()]) if (!ids.has(id)) this.trackSerials.delete(id)
+    for (const id of ids)
+      if (!this.trackSerials.has(id)) this.trackSerials.set(id, this.nextTrackSerial++)
   }
 
   /**
@@ -152,11 +169,14 @@ export class MusicController {
     this.redoStack = []
     this.selection = null
     this.track = notesTracks(doc)[0]?.id ?? ''
+    // another document: none of its tracks is one held before
+    this.trackSerials.clear()
     this.set(doc)
   }
 
   private set(doc: MusicDoc): void {
     this.doc = doc
+    this.countTracks(doc)
     this.canUndo = this.undoStack.length > 0
     this.canRedo = this.redoStack.length > 0
     if (!doc.tracks.some((t) => t.id === this.track && t.kind === 'notes'))

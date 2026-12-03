@@ -9,7 +9,6 @@
     humTargetError,
     writeHum,
     type HumNote,
-    type HumTarget,
   } from '@gladoffice/music-core/hum'
   import { canOpenMicrophone, deniedMicrophone } from '@gladoffice/platform/microphone'
   import { fitOverlay, showPopover } from '../overlay'
@@ -18,7 +17,7 @@
   import type { MusicKey } from '../strings'
   import { hearTake } from './hear'
   import { startHumTake, type HumTake } from './record'
-  import { humTargetAt } from './target'
+  import { humTargetAt, trackReplaced, type PressedTarget } from './target'
 
   /** Record melody (docs/spec/music/hum.md): count-in, take, analysis, preview, Insert. */
   let {
@@ -39,7 +38,7 @@
      * where the take goes, taken when Record melody was pressed (`humTargetAt`): a selection
      * made while this loads never moves it, and a track deleted meanwhile closes it
      */
-    target?: HumTarget
+    target?: PressedTarget
     onClose: () => void
   } = $props()
 
@@ -47,7 +46,7 @@
   const l = (key: LateKey, params?: Params) => lateText(lang, key, params)
   const titleId = $props.id()
 
-  function settle(at: MusicController, given: HumTarget | undefined) {
+  function settle(at: MusicController, given: PressedTarget | undefined) {
     const target = given ?? humTargetAt(at)
     const clef = at.doc.tracks.find((track) => track.id === target.track)?.clef
     return { target, setting: humSetting(at.doc, target), clef }
@@ -68,7 +67,22 @@
   let seconds = $state(0)
   let level = $state(0)
   let grid = $state<8 | 16>(8)
-  let octave = $state(0)
+  /** the octave set with − and +; until then the automatic one, which follows the grid */
+  let handOctave = $state<number | null>(null)
+  // the octave that puts the melody's middle on the staff (treble B4, bass D3): only the
+  // notes the take writes (sound in the count-in chooses none), on the grid the dialog shows
+  const autoOctave = $derived.by(() => {
+    if (phase.kind !== 'preview') return 0
+    const sung = writeHum(
+      { notes: phase.notes },
+      { bpm: setting.bpm, timeSig: setting.timeSig, downbeat: phase.downbeat, grid, inKey: false },
+    ).quantized
+    const sorted = sung.map((n) => n.midi).sort((a, b) => a - b)
+    const middle = sorted[sorted.length >> 1]
+    const centre = clef === 'bass' ? 50 : 71
+    return middle === undefined ? 0 : Math.max(-2, Math.min(2, Math.round((centre - middle) / 12)))
+  })
+  const octave = $derived(handOctave ?? autoOctave)
   let asSung = $state(false)
   let toKey = $state(true)
 
@@ -101,8 +115,8 @@
     seconds = 0
     // a score that cannot take the notes never asks for the microphone
     // nor for a destination gone since the dialog opened (its track deleted): again on Record again
-    if (controller.readOnly || controller.lockedElsewhere || humTargetError(controller.doc, target))
-      return close()
+    // nor for a track made anew with the pressed one's id
+    if (controller.readOnly || controller.lockedElsewhere || gone()) return close()
     if (!canOpenMicrophone() || typeof AudioContext === 'undefined')
       return void (phase = { kind: 'error', message: l('humUnsupported') })
     try {
@@ -133,24 +147,8 @@
     try {
       const notes = await hearTake(audio.samples, audio.sampleRate, analysis.signal)
       if (closed) return
-      // the octave that puts the melody's middle on the staff (treble B4, bass D3)
-      // only the notes the take writes: sound in the count-in chooses no octave
-      // and only those on the grid the dialog shows (one too short to write chooses none)
-      const sung = writeHum(
-        { notes },
-        {
-          bpm: setting.bpm,
-          timeSig: setting.timeSig,
-          downbeat: audio.downbeat,
-          grid,
-          inKey: false,
-        },
-      ).quantized
-      const sorted = sung.map((n) => n.midi).sort((a, b) => a - b)
-      const middle = sorted[sorted.length >> 1]
-      const centre = clef === 'bass' ? 50 : 71
-      octave =
-        middle === undefined ? 0 : Math.max(-2, Math.min(2, Math.round((centre - middle) / 12)))
+      // a new take's octave is the automatic one again
+      handOctave = null
       phase = { kind: 'preview', notes, downbeat: audio.downbeat }
     } catch (error) {
       if (!closed) phase = { kind: 'error', message: failed(error) }
@@ -218,8 +216,13 @@
     }
   })
 
+  /** the destination is no longer the one pressed (its track deleted, or made anew) */
+  const gone = () =>
+    humTargetError(controller.doc, target) !== undefined || trackReplaced(controller, target)
+
   function insert() {
     if (!ops.length) return
+    if (gone()) return close()
     const applied = controller.apply(ops)
     if ('failure' in applied) phase = { kind: 'error', message: failed(applied.failure.error) }
     else close()
@@ -328,14 +331,14 @@
             type="button"
             aria-label={l('humOctaveDown')}
             disabled={octave <= -2}
-            onclick={() => (octave -= 1)}>−</button
+            onclick={() => (handOctave = octave - 1)}>−</button
           >
           <output dir="ltr">{octave > 0 ? `+${octave}` : octave}</output>
           <button
             type="button"
             aria-label={l('humOctaveUp')}
             disabled={octave >= 2}
-            onclick={() => (octave += 1)}>+</button
+            onclick={() => (handOctave = octave + 1)}>+</button
           >
         </span>
       </div>
