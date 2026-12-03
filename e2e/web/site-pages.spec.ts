@@ -431,7 +431,10 @@ test('Licences opens from About and its licence files remain accessible beside t
       const text = await response.text()
       expect(text).toContain(content)
       expect(text).not.toMatch(INTERNAL_NAMES)
-      if (file !== 'NOTICE') expect(text).not.toMatch(/genoffice|genspark/i)
+      // GenOffice only as attribution: NOTICE, and LICENSE's owner-approved line on the code
+      // derived from it (2026-11-28)
+      if (file === 'LICENSE') expect(text).not.toMatch(/genspark/i)
+      else if (file !== 'NOTICE') expect(text).not.toMatch(/genoffice|genspark/i)
     }
   }
 })
