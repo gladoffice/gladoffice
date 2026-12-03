@@ -415,7 +415,13 @@ it("an outside save leaves a later edit's pending version", async () => {
       workspace.saveTab(edited, false, { agent: true, message }),
     )
     const written = { ...source, bytes: new Uint8Array([9]) }
-    const saving = shell.commitOutsideSave(tab, '/work/report', written, async () => {})
+    const saving = shell.commitOutsideSave(
+      tab,
+      '/work/report',
+      written,
+      async () => {},
+      shell.outsideEditsSeen(),
+    )
     await vi.advanceTimersByTimeAsync(0)
     // another edit arrives after the save captured its bytes, before its folder is known
     tab.dirty = true
@@ -425,6 +431,27 @@ it("an outside save leaves a later edit's pending version", async () => {
     await saving
     await vi.advanceTimersByTimeAsync(20_000)
     expect(save).toHaveBeenCalledWith(tab, 'AI: outside agent (design_apply)')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('an edit between the capture and the mark keeps its own version', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  try {
+    const tab = await mounted()
+    const save = vi.fn((edited: Tab, message: string) =>
+      workspace.saveTab(edited, false, { agent: true, message }),
+    )
+    // the agent takes the bytes (revision A) ...
+    const captured = shell.outsideEditsSeen()
+    // ... another edit B lands before the agent marks A saved
+    tab.dirty = true
+    shell.noteOutsideEdit(tab, 'design_set', save)
+    const written = { ...source, bytes: new Uint8Array([9]) }
+    await shell.commitOutsideSave(tab, '/work/report', written, async () => {}, captured)
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(save).toHaveBeenCalledWith(tab, 'AI: outside agent (design_set)')
   } finally {
     vi.useRealTimers()
   }

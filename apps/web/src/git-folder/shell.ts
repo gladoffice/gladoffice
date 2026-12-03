@@ -199,17 +199,18 @@ export async function commitOutsideSave(
   file: OfficeFile,
   /** marks the tab saved: a close from then on waits for the version, as after the app's save */
   markSaved?: () => Promise<void>,
+  /** `outsideEditsSeen()` when the agent took the bytes: the edits they cover, and no later one */
+  seen?: number,
 ): Promise<void> {
   const release = holdVersions()
-  // the edits its bytes cover: one noted after this is a later edit, its version its own
-  const seen = outside.seen()
   try {
     await markSaved?.()
     const git = host()
     if (!git) return
     const plan = await gitSavePlan(git, path).catch(() => undefined)
     if (!plan) return
-    outside.cancel(tab, seen)
+    // not knowing what the bytes cover, every pending edit keeps its own version
+    if (seen !== undefined) outside.cancel(tab, seen)
     await commitTabSave(plan, file, { message: outsideAiMessage(agentName(), ['save']) })
   } finally {
     release()

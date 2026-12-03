@@ -175,8 +175,10 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   until its version is queued (from before the tab is marked saved, in the control host's
   own path: `an outside agent's save marks the tab saved only inside the close hold`), and
   cancels only the pending version of the edits its bytes cover, never a later edit's: each
-  pending version keeps the tab revision of its last edit, and a save cancels it only when it
-  captured that revision or a later one (`an outside save leaves a later edit's pending
+  pending version keeps the number of its last outside edit, the agent's bytes carry the
+  number read before they were captured (kept with the delivered revision), and the save
+  cancels the pending version only when that number covers it; without one it cancels
+  nothing (`an outside save leaves a later edit's pending
 version`; `an edit between the capture and the mark keeps its own version`). A
   page that never answers is closed by the app after 12 s; a reloaded page arms the guard
   again.

@@ -281,7 +281,11 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     },
     capture: (tabId, format) => captureTab(tabOf(tabId), format, true),
     revision: (tabId) => tabOf(tabId).generation,
-    async markSaved(tabId, file, revision, path) {
+    async outsideEditsSeen() {
+      if (!platform.gitFolder) return undefined
+      return (await import('../git-folder/shell')).outsideEditsSeen()
+    },
+    async markSaved(tabId, file, revision, path, seen) {
       const tab = tabOf(tabId)
       if (tab.saveRunning) throw new ControlError('busy', 'This tab is saving already.')
       const mark = async () => {
@@ -292,7 +296,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       // after the tab shows Saved waits for it (git-folder.md)
       if (path !== undefined && platform.gitFolder)
         await import('../git-folder/shell').then((git) =>
-          git.commitOutsideSave(tab, path, file, mark),
+          git.commitOutsideSave(tab, path, file, mark, seen),
         )
       else await mark()
       return { dirty: tab.dirty }
