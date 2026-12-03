@@ -475,6 +475,7 @@ describe('image command', () => {
       'paint',
       'picture',
       'frames',
+      'document',
     ])
       expect(r.stdout).toMatch(new RegExp(`^ {2}${group}: `, 'm'))
     const filter = await run(['guide', 'image', 'filter'], { cwd: dir, env })

@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: Apache-2.0
+// A picture's Info on the command line (docs/spec/document-info.md, Agents; image-editor.md,
+// Formats › Info): image apply's setDocumentInfo, the PNG's iTXt chunks and image read.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { PNG } from 'pngjs'
+import { describe, expect, it } from 'vitest'
+import { run, tempDir } from './helpers'
+
+const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
+
+describe('image Info', () => {
+  it('image apply sets the Info and a PNG keeps it through image read', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'harbour.png')
+    const p = new PNG({ width: 8, height: 6 })
+    p.data.fill(200)
+    writeFileSync(file, PNG.sync.write(p))
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        {
+          op: 'setDocumentInfo',
+          title: 'Harbour',
+          authors: [{ name: 'Ada' }, { name: 'Bo' }],
+          license: 'CC0-1.0',
+          source: 'https://example.org/h',
+        },
+      ]),
+    )
+    const r = await cli(['image', 'apply', file, '--ops', ops], dir)
+    expect(r.code, r.stdout).toBe(0)
+    const bytes = readFileSync(file)
+    expect(bytes.includes(Buffer.from('iTXtTitle\0'))).toBe(true)
+    expect(bytes.includes(Buffer.from('Author\0\0\0\0\0Ada; Bo'))).toBe(true)
+    const read = await cli(['image', 'read', file], dir)
+    expect(read.code, read.stdout).toBe(0)
+    expect(read.json().detail.info).toEqual({
+      title: 'Harbour',
+      authors: [{ name: 'Ada' }, { name: 'Bo' }],
+      license: 'CC0-1.0',
+      source: 'https://example.org/h',
+    })
+    expect(read.json().detail.text).toContain('Info: {"title":"Harbour"')
+    // a field a PNG cannot hold is refused and the file is left alone
+    writeFileSync(ops, JSON.stringify([{ op: 'setDocumentInfo', keywords: ['sea'] }]))
+    const bad = await cli(['image', 'apply', file, '--ops', ops], dir)
+    expect(bad.code).not.toBe(0)
+    expect(bad.stdout).toContain('a PNG cannot hold it')
+    expect(readFileSync(file).equals(bytes)).toBe(true)
+  })
+})

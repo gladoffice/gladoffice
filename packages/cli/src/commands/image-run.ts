@@ -91,6 +91,8 @@ async function read(
     width: doc.width,
     height: doc.height,
     layers: doc.layers.length,
+    // the picture's Info (docs/spec/document-info.md, Agents)
+    ...(doc.info ? { info: doc.info } : {}),
     text: body,
     preview: {
       path: preview.path,
