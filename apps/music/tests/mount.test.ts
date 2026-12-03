@@ -443,6 +443,12 @@ describe('music editor', () => {
         false,
         expect.objectContaining({ paused: true, length: 20, seekable: true }),
       )
+      // a second pause changes nothing: still paused, at the same place
+      const at = player.at
+      handle.playback!({ action: 'pause' })
+      flushSync()
+      expect(player.paused).toBe(true)
+      expect(player.at).toBe(at)
       handle.playback!({ action: 'seek', position: 7 })
       expect(player.at).toBe(7)
       expect(player.paused).toBe(true)

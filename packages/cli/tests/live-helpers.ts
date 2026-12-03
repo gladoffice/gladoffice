@@ -110,6 +110,19 @@ export const FAKE_TOOLS: ToolInfo[] = [
     inputSchema: object({ tabId: str, name: str, revision: str }, ['tabId', 'name', 'revision']),
   },
   {
+    name: 'tab_playback',
+    effect: 'edit',
+    description: 'Play, pause, stop or seek what a tab plays.',
+    inputSchema: object(
+      {
+        tabId: str,
+        action: { type: 'string', enum: ['play', 'pause', 'stop', 'seek'] },
+        position: { type: 'number', minimum: 0 },
+      },
+      ['action'],
+    ),
+  },
+  {
     name: 'tab_inspect',
     effect: 'read',
     description: "Read a tab's AI context.",

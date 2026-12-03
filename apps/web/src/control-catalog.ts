@@ -60,7 +60,9 @@ const id = (description: string): Schema => ({
   maxLength: 256,
   description,
 })
-const tabId = id('A tab id from tabs_list. Defaults to the tab of this conversation.')
+const tabId = id(
+  "A tab id from tabs_list. Without it: in the app's AI panel, the tab of this conversation; for an outside agent, the tab active when the call runs (give tabId to be sure).",
+)
 const bridgeTabId = id('A tab id from tabs_list.')
 const deliver: Schema = {
   type: 'string',

@@ -600,10 +600,15 @@ make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
     - The AI does what the speaker does (everything a user can do, AI can do): the
       workspace control's `tab_playback` sends the same commands, and `tabs_list` shows each
       tab's `playback` ([agent-rpc.md](agent-rpc.md), Workspace control; outside agents
-      reach it as `live_tab_playback`). Tests: `tab_playback controls a tab's playback as
+      reach it as `live_tab_playback`). The dock asks before it controls another tab's
+      playback (`use-other-tab`, as for the other cross-tab tools), and a command that is
+      already so (a pause while paused, a play while playing) changes nothing. Tests: `tab_playback controls a tab's playback as
 its speaker does, and tabs_list shows it` (`apps/web/tests/control.test.ts`), `the shell
 control lists a tab's playback and drives the editor's own transport`
-      (`apps/web/tests/control-host.test.ts`).
+      (`apps/web/tests/control-host.test.ts`), `the dock asks before controlling another
+tab's playback, and a no leaves it playing` (`apps/web/tests/control.test.ts`),
+      `live_tab_playback forwards a seek in seconds to the app's tab_playback`
+      (`packages/cli/tests/mcp-coverage.test.ts`).
     - Tests: `a playback report keeps its detail and a command reaches the editor`
       (`apps/web/tests/workspace-playing.test.ts`), `an editor frame sends the playback
 detail and passes the tab's commands` (`apps/web/tests/editor-runtime-playback.test.ts`),

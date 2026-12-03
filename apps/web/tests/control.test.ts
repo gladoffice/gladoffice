@@ -769,6 +769,12 @@ describe('workspace control', () => {
     expect(playbackCalls).toHaveBeenLastCalledWith('a', { action: 'pause' })
     value(await control.call('tab_playback', { tabId: 'a', action: 'seek', position: 7.5 }))
     expect(playbackCalls).toHaveBeenLastCalledWith('a', { action: 'seek', position: 7.5 })
+    // what is already so is not sent again: play while playing, pause while paused
+    value(await control.call('tab_playback', { tabId: 'a', action: 'play' }))
+    tabs[0]!.playback = { ...playback, playing: false, paused: true }
+    value(await control.call('tab_playback', { tabId: 'a', action: 'pause' }))
+    expect(playbackCalls).toHaveBeenCalledTimes(2)
+    tabs[0]!.playback = playback
     // a seek needs a position within the length, and an editor that can seek
     expect(await control.call('tab_playback', { tabId: 'a', action: 'seek' })).toMatchObject({
       ok: false,
@@ -1119,6 +1125,31 @@ describe('workspace control', () => {
       { kind: 'use-other-tab', name: 'b.docx' },
       { kind: 'use-other-tab', name: 'b.docx' },
     ])
+  })
+
+  it("the dock asks before controlling another tab's playback, and a no leaves it playing", async () => {
+    const playing = {
+      playing: true,
+      paused: false,
+      position: 1,
+      length: 9,
+      seekable: true,
+      controls: true,
+    }
+    const { host } = setup([info('a'), info('b', { kind: 'music', playback: playing })])
+    const control = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    const asked: unknown[] = []
+    let answer = false
+    const confirm = async (_call: unknown, notice: unknown) => (asked.push(notice), answer)
+    const skill = createControlSkill(control, () => true, [], undefined, confirm, 'a')
+    const stop = () =>
+      skill.executeTool({ id: 's', name: 'tab_playback', input: { tabId: 'b', action: 'stop' } })
+    expect(await stop()).toMatchObject({ isError: true, output: DECLINED })
+    expect(asked).toEqual([{ kind: 'use-other-tab', name: 'b.docx' }])
+    expect(host.playback).not.toHaveBeenCalled()
+    answer = true
+    await stop()
+    expect(host.playback).toHaveBeenCalledWith('b', { action: 'stop' })
   })
 
   it('the dock skill says other tabs hold untrusted data', () => {

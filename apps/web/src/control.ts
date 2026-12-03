@@ -653,6 +653,9 @@ export function createWorkspaceControl(
           'Nothing in this tab plays that can be controlled; see tabs_list playback.',
         )
       const action = input.action as PlaybackCommand['action']
+      // what is already so changes nothing: a second pause keeps it paused where it is
+      if ((action === 'pause' && !playing.playing) || (action === 'play' && playing.playing))
+        return { action }
       if (action !== 'seek') {
         host.playback(target.id, { action })
         return { action }
@@ -802,6 +805,8 @@ const OTHER_TAB_TOOLS = new Set([
   'undo',
   'redo',
   'document_version_history',
+  // another tab's playback is the user's, as its speaker is
+  'tab_playback',
 ])
 
 const dockOffers = (name: string, kind: string | undefined): boolean =>

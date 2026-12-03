@@ -584,7 +584,8 @@ export class Player {
   /** Silence playback and any pending start, keeping the exact cursor position. */
   pause(): void {
     this.cursorVisible = true
-    this.paused = this.playing
+    // a pause while paused stays paused (shell.md, Playback control on the tab)
+    this.paused = this.playing || this.paused
     this.at = this.position()
     this.playRequest++
     this.playing = false
