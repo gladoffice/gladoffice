@@ -24,8 +24,11 @@ export interface HumAudio {
 }
 
 export interface HumTake {
-  /** count-in beats still to come (0 once the take has started), and seconds sung */
-  position(): { beatsLeft: number; seconds: number }
+  /**
+   * count-in beats still to come (0 once the take has started), seconds sung, and whether
+   * the take ended itself at its limit (then `stop` hands back all of it)
+   */
+  position(): { beatsLeft: number; seconds: number; ended: boolean }
   /** the input's loudness now, 0 to 1 */
   level(): number
   /** end the take and hand back what was recorded */
@@ -39,8 +42,6 @@ export const MAX_TAKE_SECONDS = 120
 const BLOCK = 4096
 /** the first click comes this long after the take opens, so it is not cut short */
 const LEAD = 0.2
-/** seconds of the count-in kept before the downbeat */
-const COUNT_IN_KEPT = 1
 
 /** the length of a bar in quarter notes */
 const barQuarters = ([n, d]: TimeSig) => (n * 4) / d
@@ -98,7 +99,12 @@ function capture(stream: MediaStream, context: AudioContext, setting: HumSetting
   const clickBar = barOfClicks(context, setting.bpm, setting.timeSig)
   const start = context.currentTime + LEAD
   const downbeatAt = start + countIn * barSeconds
-  const endAt = downbeatAt + MAX_TAKE_SECONDS
+  // a click is heard this much after it is played, and the singer follows what is heard:
+  // the take's limit counts from the downbeat the singer hears
+  const heardLate = context.outputLatency || context.baseLatency || 0
+  const endAt = downbeatAt + heardLate + MAX_TAKE_SECONDS
+  // one beat of the count-in is kept (a note sung a little early): a click, at least a quarter
+  const kept = Math.max(unitSeconds, spq)
 
   const source = context.createMediaStreamSource(stream)
   // a ScriptProcessor (not a worklet module) keeps the take one plain file, loaded on use
@@ -151,9 +157,6 @@ function capture(stream: MediaStream, context: AudioContext, setting: HumSetting
     processor.disconnect()
     throw error
   }
-  // a click is heard this much after it is played, and the singer follows what is heard
-  const heardLate = context.outputLatency || context.baseLatency || 0
-
   return {
     position() {
       const now = ended ? endedAt : context.currentTime
@@ -161,16 +164,17 @@ function capture(stream: MediaStream, context: AudioContext, setting: HumSetting
       const left = Math.ceil((downbeatAt - Math.max(now, start)) / unitSeconds - 1e-6)
       return {
         beatsLeft: Math.max(0, left),
-        seconds: ended ? MAX_TAKE_SECONDS : Math.max(0, now - downbeatAt),
+        seconds: ended ? MAX_TAKE_SECONDS : Math.max(0, now - downbeatAt - heardLate),
+        ended,
       }
     },
     level: () => (ended ? 0 : loudness),
     stop() {
       if (!ended) end()
-      // the count-in is no part of the take: only its last second stays (a note sung a
-      // little early), so a long count-in never counts against the analysis limit
+      // the count-in is no part of the take: only its last beat stays, so a long count-in
+      // never counts against the analysis limit
       const downbeat = downbeatAt + heardLate - (firstSample ?? start)
-      const cut = Math.max(0, Math.floor((downbeat - COUNT_IN_KEPT) * rate))
+      const cut = Math.max(0, Math.floor((downbeat - kept) * rate))
       let skip = cut
       let length = -cut
       for (const c of chunks) length += c.length

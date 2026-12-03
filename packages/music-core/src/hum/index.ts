@@ -22,7 +22,7 @@ import type { HumNote } from './notes'
 import type { PitchTrack } from './pitch'
 import { estimateBeat, quantizeFree, quantizeToClicks, toBars, type QuantNote } from './quantize'
 
-export { hearHum, MAX_HUM_SECONDS, type Heard } from './hear'
+export { hearHum, MAX_HUM_SAMPLES, MAX_HUM_SECONDS, type Heard } from './hear'
 export { estimateKey } from './key'
 export type { HumNote } from './notes'
 export type { PitchTrack } from './pitch'

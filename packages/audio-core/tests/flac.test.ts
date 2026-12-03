@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { encodeFlacFile, quantize } from '../src/flac'
-import { decodeFlac, streamInfo } from '../src/flac-decode'
+import { decodeFlac, readFlac, streamInfo } from '../src/flac-decode'
 import { noise, sine } from './helpers'
 
 const RATE = 44100
@@ -53,6 +53,55 @@ describe('flac', () => {
     expect(() => decodeFlac(streamed.slice(0, 40))).toThrow(/metadata/)
     expect(() => decodeFlac(streamed.slice(0, streamed.length - 1))).toThrow()
     expect(() => decodeFlac(streamed.slice(0, streamed.length - 10))).toThrow()
+  })
+
+  it('a FLAC with no length ending one byte into a frame throws', () => {
+    // one whole frame (under one block), then only the first byte of the next
+    const file = encodeFlacFile([sine(330, 0.02, RATE, 0.4)], RATE, 16)
+    const streamed = file.slice()
+    streamed[21] = streamed[21]! & 0xf0
+    streamed.fill(0, 22, 26)
+    expect(decodeFlac(streamed).frames).toBe(1)
+    for (const tail of [[0xff], [0xff, 0xf8]]) {
+      const cut = new Uint8Array(streamed.length + tail.length)
+      cut.set(streamed)
+      cut.set(tail, streamed.length)
+      expect(() => decodeFlac(cut)).toThrow()
+    }
+  })
+
+  it('a FLAC whose STREAMINFO states fewer samples than its frames hold throws', () => {
+    const file = encodeFlacFile([sine(330, 3, RATE, 0.4)], RATE, 16)
+    // total samples: 36 bits from byte 21's low nibble; one second of the three
+    const short = file.slice()
+    short[21] = short[21]! & 0xf0
+    short.set([0, 0, RATE >> 8, RATE & 0xff], 22)
+    expect(streamInfo(short).total).toBe(RATE)
+    expect(() => decodeFlac(short, { maxSeconds: 2 })).toThrow(/STREAMINFO/)
+  })
+
+  it('a FLAC with more samples than the limit is refused, every channel counted', () => {
+    const eight = Array.from({ length: 8 }, () => new Float32Array(RATE))
+    const file = encodeFlacFile(eight, RATE, 16)
+    expect(() => decodeFlac(file, { maxSeconds: 180, maxSamples: RATE * 4 })).toThrow(
+      /more than 176400 samples \(8 channels/,
+    )
+    const streamed = file.slice()
+    streamed[21] = streamed[21]! & 0xf0
+    streamed.fill(0, 22, 26)
+    expect(() => readFlac(streamed, { maxSamples: RATE * 4, mono: true })).toThrow(/samples/)
+    expect(decodeFlac(file, { maxSamples: RATE * 8 }).info.total).toBe(RATE)
+  })
+
+  it('a FLAC read as mono is its channels mixed block by block', () => {
+    const left = sine(220, 0.5, RATE, 0.4)
+    const right = noise(left.length, 0.2)
+    const file = encodeFlacFile([left, right], RATE, 24)
+    const both = readFlac(file).channels
+    const [mono] = readFlac(file, { mono: true }).channels
+    expect(mono).toHaveLength(left.length)
+    for (const i of [0, 1, 500, 4096, left.length - 1])
+      expect(mono![i]).toBeCloseTo((both[0]![i]! + both[1]![i]!) / 2, 6)
   })
 
   it('a FLAC longer than the limit is refused before its samples are held', () => {

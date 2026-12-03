@@ -17,7 +17,7 @@
   import type { MusicController } from '../controller.svelte'
   import type { MusicKey } from '../strings'
   import { hearTake } from './hear'
-  import { MAX_TAKE_SECONDS, startHumTake, type HumTake } from './record'
+  import { startHumTake, type HumTake } from './record'
 
   /** Record melody (docs/spec/music/hum.md): count-in, take, analysis, preview, Insert. */
   let {
@@ -26,6 +26,7 @@
     lang,
     countIn,
     at,
+    track,
     onClose,
   }: {
     controller: MusicController
@@ -33,6 +34,8 @@
     lang: string
     countIn: number
     at: { x: number; y: number }
+    /** the track shown when Record melody was pressed (deleted while this loaded: closes) */
+    track?: string
     onClose: () => void
   } = $props()
 
@@ -46,7 +49,7 @@
     const target: HumTarget = {
       section: focus?.section ?? at.doc.form[0] ?? at.doc.sections[0]!.id,
       bar: focus?.bar ?? 1,
-      track: at.track,
+      track: track ?? at.track,
     }
     const clef = at.doc.tracks.find((track) => track.id === target.track)?.clef
     return { target, setting: humSetting(at.doc, target), clef }
@@ -89,7 +92,8 @@
     beatsLeft = now.beatsLeft
     seconds = now.seconds
     level = take.level()
-    if (now.seconds >= MAX_TAKE_SECONDS) return void stop()
+    // the take ends itself at its limit with its last block kept, then is handed over
+    if (now.ended) return void stop()
     frame = requestAnimationFrame(watch)
   }
 
@@ -133,10 +137,11 @@
       if (closed) return
       // the octave that puts the melody's middle on the staff (treble B4, bass D3)
       // only the notes the take writes: sound in the count-in chooses no octave
+      // and only those on the grid (one too short to write chooses none either)
       const sung = writeHum(
         { notes },
         { bpm: setting.bpm, timeSig: setting.timeSig, downbeat: audio.downbeat, inKey: false },
-      ).notes
+      ).quantized
       const sorted = sung.map((n) => n.midi).sort((a, b) => a - b)
       const middle = sorted[sorted.length >> 1]
       const centre = clef === 'bass' ? 50 : 71

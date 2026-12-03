@@ -130,3 +130,61 @@ it('transcribeAudio checks the destination and the size before it hears anything
   const doc = parseMusicFile(readFileSync(path))
   expect(doc.sections[0]!.bars[0]!.notes.melody!.map((e) => e.pitch)).toEqual([67, 69, 71, 72])
 })
+
+it('transcribeAudio refusals keep the op and their codes, and one op is one record', async () => {
+  const dir = tempDir()
+  const create = await cli(['music', 'create', '--out', 'song.gladmusic', '--bpm', '120'], dir)
+  expect(create.code, create.stdout).toBe(0)
+  const path = join(dir, 'song.gladmusic')
+  const bars = parseMusicFile(readFileSync(path)).sections[0]!.bars.length
+  const send = async (op: Record<string, unknown>, runEnv: NodeJS.ProcessEnv = env) => {
+    writeFileSync(
+      join(dir, 'ops.json'),
+      JSON.stringify([{ op: 'transcribeAudio', section: 'a', bar: 1, track: 'melody', ...op }]),
+    )
+    return run(['music', 'apply', path, '--ops', 'ops.json', '--force', '--json'], {
+      cwd: dir,
+      env: runEnv,
+    })
+  }
+  const before = readFileSync(path)
+  // a short FLAC of many channels at a high rate: refused by its samples, every channel counted
+  const many = encodeFlacFile(
+    Array.from({ length: 8 }, () => new Float32Array(12 * 192_000)),
+    192_000,
+    16,
+  )
+  expect(many.length).toBeLessThan(16 * 2 ** 20)
+  writeFileSync(join(dir, 'many.flac'), many)
+  const manyRefusal = (await send({ file: 'many.flac' })).json()
+  expect(manyRefusal.message).toMatch(/more than 17280000 samples/)
+  expect(manyRefusal.detail.failures[0]).toMatchObject({ op: 'transcribeAudio', index: 0 })
+  // audio the tracker cannot hear (a 40 Hz sample rate) is the op's refusal
+  writeFileSync(join(dir, 'low.wav'), writeWav([new Float32Array(400).fill(0.2)], 40))
+  const low = (await send({ file: 'low.wav' })).json()
+  expect(low.detail.failures[0]).toMatchObject({ op: 'transcribeAudio', index: 0 })
+  // outside the allowed roots: the op, with the file code and the roots to recover with
+  const elsewhere = tempDir()
+  writeFileSync(join(elsewhere, 'hum.wav'), sungWav([67, 69, 71, 72]))
+  const outside = await send(
+    { file: join(elsewhere, 'hum.wav') },
+    { ...env, GLADOFFICE_ALLOWED_ROOTS: dir },
+  )
+  const refusal = outside.json()
+  expect(refusal.code).toBe('outside_allowed_roots')
+  expect(refusal.detail.failures[0]).toMatchObject({
+    op: 'transcribeAudio',
+    index: 0,
+    code: 'outside_allowed_roots',
+  })
+  expect(refusal.detail.allowed_roots).toBeDefined()
+  expect(readFileSync(path)).toEqual(before)
+
+  // two bars at the last bar add one: still one op applied and one record
+  writeFileSync(join(dir, 'hum.wav'), sungWav([67, 69, 71, 72, 74, 72, 71, 69]))
+  const two = await send({ file: 'hum.wav', bar: bars, bpm: 120, downbeat: 0 })
+  expect(two.code, two.stdout).toBe(0)
+  expect(two.json().detail.batch).toMatchObject({ total: 1, applied: 1 })
+  expect(two.json().detail.records).toHaveLength(1)
+  expect(parseMusicFile(readFileSync(path)).sections[0]!.bars).toHaveLength(bars + 1)
+})

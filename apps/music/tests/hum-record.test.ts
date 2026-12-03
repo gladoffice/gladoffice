@@ -31,7 +31,7 @@ function sung(pitches: number[]): HumAudio {
 
 function fakeTake(audio: HumAudio): HumTake {
   return {
-    position: () => ({ beatsLeft: 0, seconds: 1 }),
+    position: () => ({ beatsLeft: 0, seconds: 1, ended: false }),
     level: () => 0.5,
     stop: () => audio,
     cancel: () => {},
@@ -135,6 +135,35 @@ it('Record melody never opens the microphone for a score it cannot edit', async 
     expect(startHumTake).not.toHaveBeenCalled()
     unmount(app)
   }
+})
+
+it('Record melody never writes to another track when its track is deleted while it loads', async () => {
+  const controller = new MusicController(newScore())
+  expect(
+    'failure' in controller.apply([{ op: 'addTrack', kind: 'notes', id: 'lead', name: 'Lead' }]),
+  ).toBe(false)
+  // the staff shows the lead when Record melody is pressed; the lead is deleted before the
+  // dialog has loaded, and the controller shows the other notes track
+  const pressed = 'lead'
+  expect('failure' in controller.apply([{ op: 'deleteTrack', track: pressed }])).toBe(false)
+  expect(controller.track).not.toBe(pressed)
+  let closed = false
+  const host = document.body.appendChild(document.createElement('div'))
+  const app = mount(HumRecord, {
+    target: host,
+    props: {
+      controller,
+      t: (key: MusicKey) => translate(en, key),
+      lang: 'en',
+      countIn: 1,
+      at: { x: 0, y: 0 },
+      track: pressed,
+      onClose: () => (closed = true),
+    },
+  })
+  await vi.waitFor(() => expect(closed).toBe(true))
+  expect(startHumTake).not.toHaveBeenCalled()
+  unmount(app)
 })
 
 it('Record melody says when the microphone is refused', async () => {

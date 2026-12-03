@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { LIBRARY_SORTS, type LibrarySort } from '@gladoffice/music-library/sort'
-import { closeSync, openSync, readSync, statSync } from 'node:fs'
+import { closeSync, fstatSync, openSync, readSync, statSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
@@ -221,9 +221,10 @@ async function apply(
       }
       if (written && some.length) {
         const r = applyMusicOps(doc, written)
+        // one op sent is one record, whatever ops it stands for
         return 'failure' in r
           ? { failure: { ...r.failure, index: 0, op: 'transcribeAudio' } }
-          : { ok: r }
+          : { ok: { ...r, summary: [`transcribeAudio: ${r.summary.join('; ')}`] } }
       }
       const r = applyMusicOps(doc, some, imported)
       return 'failure' in r ? { failure: r.failure } : { ok: r }
@@ -295,6 +296,16 @@ async function transcribe(
       ops.length,
       suggest,
     )
+  // a file refusal (outside the allowed roots, unreadable…) keeps its code and detail
+  const refuseError = (error: unknown) =>
+    error instanceof CliError
+      ? rejectedBatch(
+          [{ index, op: 'transcribeAudio', code: error.reason, message: error.message }],
+          ops.length,
+          suggest,
+          error.detail,
+        )
+      : refuse(error instanceof Error ? error.message : String(error))
   const op = audioTranscribeOp(ops)
   if (!op) {
     // alone and valid it is resolved here; an invalid one gets the op's own refusal
@@ -308,53 +319,53 @@ async function transcribe(
   const target = hum.humTargetError(doc, hum.transcribeTarget(doc, op))
   if (target) throw refuse(target)
   const { decodeAudioFile, isLosslessAudio } = await import('../formats/audio')
-  // the file before it is read (its format by its first bytes, as the decoder tells it),
-  // the length while it is decoded, then before it is heard
-  let input: string
-  let size: number
-  let head: Uint8Array
+  // the file read once from one open handle: its format by its first bytes (as the decoder
+  // tells it) and its size, then the same bytes decoded within the length and sample limits
+  // (mixed to mono as they decode), then heard; any failure is this op's refusal
+  let written: unknown[]
   try {
-    input = resolveInput(op.file, ctx)
-    size = statSync(input).size
-    head = new Uint8Array(12)
-    const fd = openSync(input, 'r')
-    try {
-      readSync(fd, head, 0, 12, 0)
-    } finally {
-      closeSync(fd)
-    }
-  } catch (error) {
-    throw refuse(error instanceof Error ? error.message : String(error))
-  }
-  const compressed = !isLosslessAudio(head)
-  const limit = compressed ? MAX_COMPRESSED_HUM_BYTES : MAX_HUM_BYTES
-  if (size > limit)
-    throw refuse(
-      `${basename(input)} is larger than ${limit / 2 ** 20} MiB${compressed ? ' (compressed audio)' : ''}.`,
-    )
-  let samples: Float32Array
-  let sampleRate: number
-  try {
-    const decoded = await decodeAudioFile(readInput(input), input, ctx.env, {
+    const input = resolveInput(op.file, ctx)
+    const bytes = readBounded(input, MAX_HUM_BYTES)
+    const compressed = !isLosslessAudio(bytes.subarray(0, 12))
+    const limit = compressed ? MAX_COMPRESSED_HUM_BYTES : MAX_HUM_BYTES
+    if (bytes.length > limit)
+      throw new Error(
+        `${basename(input)} is larger than ${limit / 2 ** 20} MiB${compressed ? ' (compressed audio)' : ''}.`,
+      )
+    const decoded = await decodeAudioFile(bytes, input, ctx.env, {
+      mono: true,
       maxSeconds: hum.MAX_HUM_SECONDS,
+      maxSamples: hum.MAX_HUM_SAMPLES,
     })
-    sampleRate = decoded.sampleRate
-    const channels = decoded.channels
-    const frames = channels[0]?.length ?? 0
-    if (frames > hum.MAX_HUM_SECONDS * sampleRate)
+    const samples = decoded.channels[0] ?? new Float32Array(0)
+    if (samples.length > hum.MAX_HUM_SECONDS * decoded.sampleRate)
       throw new Error(
         `${basename(input)} is longer than ${hum.MAX_HUM_SECONDS / 60} minutes; hum to score hears one melody line at a time.`,
       )
-    samples = new Float32Array(frames)
-    for (const channel of channels)
-      for (let i = 0; i < samples.length; i++)
-        samples[i] = samples[i]! + channel[i]! / channels.length
+    written = hum.transcribeOps(doc, op, samples, decoded.sampleRate).ops
+    if (!written.length) throw new Error(`No melody was heard in ${basename(input)}.`)
   } catch (error) {
-    throw refuse(error instanceof Error ? error.message : String(error))
+    throw refuseError(error)
   }
-  const { ops: written } = hum.transcribeOps(doc, op, samples, sampleRate)
-  if (!written.length) throw refuse(`No melody was heard in ${basename(input)}.`)
   return written
+}
+
+/** a file's bytes from one open handle, at most `max + 1` of them (one more says "too large") */
+function readBounded(path: string, max: number): Uint8Array {
+  const fd = openSync(path, 'r')
+  try {
+    const size = fstatSync(fd).size
+    const bytes = new Uint8Array(Math.min(size, max + 1))
+    let at = 0
+    while (at < bytes.length) {
+      const n = readSync(fd, bytes, at, bytes.length - at, at)
+      if (!n) break
+      at += n
+    }
+    return bytes.subarray(0, at)
+  } finally {
+    closeSync(fd)
+  }
 }
 
 /** the largest audio file transcribeAudio reads: WAV and FLAC, and compressed audio */

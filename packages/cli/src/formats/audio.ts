@@ -11,7 +11,7 @@ import {
   type Channels,
 } from '@gladoffice/audio-core'
 import { encodeAudio } from '@gladoffice/audio-core/encoders/encode'
-import { readFlac } from '@gladoffice/audio-core/flac-decode'
+import { readFlac, type FlacLimits } from '@gladoffice/audio-core/flac-decode'
 import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
@@ -59,18 +59,39 @@ export const isLosslessAudio = (head: Uint8Array): boolean => isWav(head) || isF
 
 /**
  * The samples of a sound file: WAV and FLAC here, the rest in the local browser. A FLAC
- * longer than `maxSeconds` is refused before its samples are held (it compresses silence
- * far below its decoded size).
+ * past `maxSeconds` or `maxSamples` is refused before its samples are held (it compresses
+ * silence far below its decoded size); with `mono` a FLAC is mixed block by block as it is
+ * decoded, and any other file once decoded.
  */
 export async function decodeAudioFile(
   bytes: Uint8Array,
   file: string,
   env?: NodeJS.ProcessEnv,
-  { maxSeconds }: { maxSeconds?: number } = {},
+  { mono = false, ...limits }: FlacLimits & { mono?: boolean } = {},
+): Promise<{ channels: Channels; sampleRate: number; bits: 16 | 24; format: AudioFileFormat }> {
+  const decoded = await decodeAny(bytes, file, env, mono, limits)
+  return mono ? { ...decoded, channels: mixed(decoded.channels) } : decoded
+}
+
+/** one channel, the mean of all */
+function mixed(channels: Channels): Channels {
+  if (channels.length < 2) return channels
+  const out = new Float32Array(channels[0]!.length)
+  for (const c of channels) for (let i = 0; i < out.length; i++) out[i] = out[i]! + c[i]!
+  for (let i = 0; i < out.length; i++) out[i] = out[i]! / channels.length
+  return [out]
+}
+
+async function decodeAny(
+  bytes: Uint8Array,
+  file: string,
+  env: NodeJS.ProcessEnv | undefined,
+  mono: boolean,
+  limits: FlacLimits,
 ): Promise<{ channels: Channels; sampleRate: number; bits: 16 | 24; format: AudioFileFormat }> {
   if (isWav(bytes) || isFlac(bytes)) {
     try {
-      const decoded = isWav(bytes) ? readWav(bytes) : readFlac(bytes, { maxSeconds })
+      const decoded = isWav(bytes) ? readWav(bytes) : readFlac(bytes, { ...limits, mono })
       return {
         channels: decoded.channels,
         sampleRate: decoded.sampleRate,

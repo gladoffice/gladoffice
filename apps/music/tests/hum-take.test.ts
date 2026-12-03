@@ -18,10 +18,11 @@ const BLOCK = 4096
 /** The audio graph a take builds, with a clock the test moves and a microphone it feeds. */
 class FakeContext {
   static failClicks = false
+  static latency = 0
   static last: FakeContext
   sampleRate = RATE
   currentTime = 0
-  outputLatency = 0
+  outputLatency = FakeContext.latency
   baseLatency = 0
   destination = {}
   closed = false
@@ -55,6 +56,7 @@ class FakeContext {
 
 beforeEach(() => {
   FakeContext.failClicks = false
+  FakeContext.latency = 0
   vi.stubGlobal('AudioContext', FakeContext)
 })
 afterEach(() => {
@@ -73,22 +75,36 @@ it('Record melody ends a take at its limit in the capture, with no frames drawn'
   for (let i = 0; i < blocks; i++) context.feed()
   expect(mic.release).toHaveBeenCalledTimes(1)
   expect(context.closed).toBe(true)
-  expect(take.position().seconds).toBe(MAX_TAKE_SECONDS)
+  expect(take.position()).toMatchObject({ seconds: MAX_TAKE_SECONDS, ended: true })
   const audio = take.stop()
-  // one second of the count-in, then the take up to its limit, not a sample more
-  expect(audio.downbeat).toBeCloseTo(1, 3)
-  expect(audio.samples.length / RATE).toBeCloseTo(1 + MAX_TAKE_SECONDS, 3)
+  // one beat of the count-in, then the take up to its limit, not a sample more
+  expect(audio.downbeat).toBeCloseTo(0.5, 3)
+  expect(audio.samples.length / RATE).toBeCloseTo(0.5 + MAX_TAKE_SECONDS, 3)
 })
 
-it('Record melody keeps a long count-in out of the take', async () => {
-  // two bars of 12/4 at 20 BPM: 72 s of count-in
+it('Record melody counts its limit from the downbeat the singer hears', async () => {
+  // the clicks are heard a quarter of a second late: the singer still gets the whole limit
+  FakeContext.latency = 0.25
+  const take = await startHumTake({ bpm: 120, timeSig: [4, 4], countIn: 1 })
+  const context = FakeContext.last
+  const blocks = Math.ceil(((MAX_TAKE_SECONDS + 4) * RATE) / BLOCK)
+  for (let i = 0; i < blocks; i++) context.feed()
+  expect(take.position().ended).toBe(true)
+  const audio = take.stop()
+  expect(audio.downbeat).toBeCloseTo(0.5, 3)
+  expect(audio.samples.length / RATE - audio.downbeat).toBeCloseTo(MAX_TAKE_SECONDS, 3)
+})
+
+it('Record melody keeps one beat of a long count-in, not a second', async () => {
+  // two bars of 12/4 at 20 BPM: 72 s of count-in, a beat of 3 s
   const take = await startHumTake({ bpm: 20, timeSig: [12, 4], countIn: 2 })
   const context = FakeContext.last
   const blocks = Math.ceil(((72.2 + 110) * RATE) / BLOCK)
   for (let i = 0; i < blocks; i++) context.feed()
+  expect(take.position().ended).toBe(false)
   const audio = take.stop()
-  expect(audio.downbeat).toBeCloseTo(1, 3)
-  expect(audio.samples.length / RATE).toBeLessThan(1 + 111)
+  expect(audio.downbeat).toBeCloseTo(3, 3)
+  expect(audio.samples.length / RATE).toBeLessThan(3 + 111)
 })
 
 it('Record melody releases the microphone when the take cannot be set up', async () => {

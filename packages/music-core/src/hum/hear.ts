@@ -19,6 +19,12 @@ export interface Heard {
  */
 export const MAX_HUM_SECONDS = 180
 
+/**
+ * The most samples an audio file may decode to, every channel counted: 3 minutes of 48 kHz
+ * stereo (a short FLAC of many channels at a high rate would otherwise decode to gigabytes).
+ */
+export const MAX_HUM_SAMPLES = MAX_HUM_SECONDS * 48000 * 2
+
 /** Hear a take: pitch tracking and notes. Throws a RangeError past `MAX_HUM_SECONDS`. */
 export function hearHum(samples: Float32Array, sampleRate: number): Heard {
   if (samples.length > MAX_HUM_SECONDS * sampleRate)

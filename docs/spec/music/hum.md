@@ -110,19 +110,26 @@ The dialog (a popover by the button) goes through these states:
    at the insertion bar's beat 1 as playback plays it (`barStartBpm`: a tempo change earlier
    in a bar, a finished ramp, the first step of a ramp starting there, the played tempo
    range) for the toolbar's count-in, at least one bar; the dialog shows the clicks left. A
+   fermata in the bar is a hold, not a tempo: the count-in clicks the bar's pulse. A
    tempo or meter a take could not be clicked or written in (`writableTimeSig`) never opens
    the microphone. Sound in the count-in (a reference pitch) is no part of the melody: notes
    that start more than a grid step before the downbeat are left out before the key is
-   estimated and before the preview's starting octave is chosen, and the take keeps only
-   the count-in's last second, so a long count-in never counts against the analysis limit. The input is taken with echo cancellation on (the clicks
+   estimated and before the preview's starting octave is chosen (only the notes on the grid
+   choose it), and the take keeps only the count-in's last beat (a click, at least a
+   quarter, so a note cut there starts more than a grid step early and is left out too), so
+   a long count-in never counts against the analysis limit. The input is taken with echo
+   cancellation on (the clicks
    are not heard back as notes), noise suppression and automatic gain off (they bend a
    held note).
 2. **Recording.** The clicks go on; the dialog shows a level meter, the time and **Stop**.
-   A take stops by itself 2 minutes after the downbeat, in the capture itself (a tab in the
-   background draws no frames but keeps capturing): the microphone is released there and
-   the dialog goes on to the analysis when it is shown again; the block that crosses the
-   limit is kept only up to it. Record and Record again check the destination again (its
-   track may be gone) before the microphone opens. Beat 1 of the first bar after the
+   A take stops by itself 2 minutes after the downbeat the singer hears (output latency
+   included), in the capture itself (a tab in the background draws no frames but keeps
+   capturing): the microphone is released there with the block that crosses the limit kept
+   up to it, and the dialog goes on to the analysis once the capture has ended, never
+   before. The track is the one shown when Record melody was pressed: deleted while the
+   dialog loads, the dialog closes instead of writing to another track. Record and Record
+   again check the destination again (its track may be gone) before the microphone opens.
+   Beat 1 of the first bar after the
    count-in is the
    transcription's `downbeat`, corrected by the output latency the browser reports.
 3. **Analysing.** Steps 1 to 4 run in a Worker loaded on first use (with the dialog, never
@@ -158,7 +165,9 @@ change. Acceptance:
 `hum setting counts in at the tempo in force at the bar`,
 `hum counts in at the tempo playback starts a ramp with`,
 `hum insert pads only to the end of the bar the melody ends in`,
-`Record melody keeps a long count-in out of the take`,
+`Record melody keeps one beat of a long count-in, not a second`,
+`Record melody counts its limit from the downbeat the singer hears`,
+`Record melody never writes to another track when its track is deleted while it loads`,
 `hum ignores sound before the count-in ends`,
 `hum keeps a short first note an octave from its only neighbour`,
 `Record melody inserts as one undo step`, `Record melody says when the microphone is refused`,
@@ -175,16 +184,21 @@ The `transcribeAudio` op (group clipboard) names an audio file and where to writ
 `bpm` and `downbeat` (the click the take was sung to; without them the tempo is estimated
 from the singing). It is sent alone. The command line and MCP server check, in this order:
 the destination (the section, the bar in it, a notes track: `humTargetError`, said as
-such); the file's size before reading it, by its format as the decoder tells it from the
-first bytes, not its name (WAV and FLAC up to 16 MiB, anything else is compressed audio,
-up to 4 MiB); the decoded length (at most `MAX_HUM_SECONDS`, 3 minutes: the tracker keeps
-about 3 KB per 10 ms frame), for a FLAC from its STREAMINFO or while it decodes, before its
+such); the file's size, by its format as the decoder tells it from the first bytes, not
+its name (WAV and FLAC up to 16 MiB, anything else is compressed audio, up to 4 MiB), from
+the same open file whose bytes are then decoded (it is read once, at most one byte past
+the limit); the decoded length (at most `MAX_HUM_SECONDS`, 3 minutes: the tracker keeps
+about 3 KB per 10 ms frame) and samples (at most `MAX_HUM_SAMPLES`, every channel counted:
+3 minutes of 48 kHz stereo), for a FLAC from its STREAMINFO or while it decodes, before its
 samples are held (silence compresses far below its decoded size). They decode the file to
-mono PCM (`decodeAudioFile`: WAV and FLAC in Node, a FLAC with no length in its header read
-to its end, where a cut frame or metadata block is an error, MP3 and other compressed audio
-in the local browser) and run `transcribeOps`. The caller's one op stays the batch: the
-ops it stands for land together or not at all, in every mode, counted as one applied op;
-every refusal (a missing file too) names the caller's op. The
+mono PCM (`decodeAudioFile` with `mono`: WAV and FLAC in Node, a FLAC mixed block by block
+as it decodes; a FLAC with no length in its header read to its end, where a cut frame or
+metadata block is an error, and one whose frames run past the length its header states an
+error too; MP3 and other compressed audio in the local browser) and run `transcribeOps`.
+The caller's one op stays the batch: the ops it stands for land together or not at all, in
+every mode, counted as one applied op with one record; every refusal (a missing file, a
+file outside the allowed roots, audio the analysis cannot hear) names the caller's op and
+keeps the refusal's own code and detail (`outside_allowed_roots` with `allowed_roots`). The
 editor's AI panel refuses it and points to Record melody; `applyMusicOps` refuses it
 without the host. Acceptance:
 `transcribeAudio writes a hummed file into the score, in the score key`,
@@ -193,6 +207,11 @@ without the host. Acceptance:
 `hum target is checked before any audio is heard`, `hum refuses audio longer than its limit`,
 `a FLAC that states no length is read to its end, and a cut one throws`,
 `a FLAC longer than the limit is refused before its samples are held`,
+`a FLAC with more samples than the limit is refused, every channel counted`,
+`a FLAC read as mono is its channels mixed block by block`,
+`a FLAC whose STREAMINFO states fewer samples than its frames hold throws`,
+`a FLAC with no length ending one byte into a frame throws`,
+`transcribeAudio refusals keep the op and their codes, and one op is one record`,
 `hum refuses a time signature it cannot write`.
 
 Repeated notes on one breath: a spectral-change (flux) onset detector was tried on the

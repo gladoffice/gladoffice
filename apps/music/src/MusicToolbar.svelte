@@ -120,7 +120,7 @@
   // dialog and analysis loaded on the first press
   const canHum = canOpenMicrophone() && typeof AudioContext !== 'undefined'
   const humRecord = lazyPart(() => import('./hum/HumRecord.svelte'))
-  let humAt = $state<{ x: number; y: number } | null>(null)
+  let humAt = $state<{ x: number; y: number; track: string } | null>(null)
 
   const fileItems: FileMenuItem[] = $derived([
     {
@@ -412,7 +412,8 @@
         onclick={(event) => {
           const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
           if (player.playing) player.pause()
-          humAt = humAt ? null : { x: box.left, y: box.bottom }
+          // the track shown now: one deleted while the dialog loads is never swapped for another
+          humAt = humAt ? null : { x: box.left, y: box.bottom, track: controller.track }
         }}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true"
@@ -429,6 +430,7 @@
           {lang}
           countIn={metronome.countIn}
           at={humAt}
+          track={humAt.track}
           onClose={() => (humAt = null)}
         />
       {/if}
