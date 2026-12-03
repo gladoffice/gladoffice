@@ -11,7 +11,13 @@
  * fill exactly what it declared (security reviews 2026-11-13, 2026-12-02 and 2026-12-03).
  */
 import { Inflate, strFromU8 } from 'fflate'
-import { DEFAULT_ZIP_LIMITS, readCentralDirectory, ZipLimitError } from '@gladoffice/zip-gate'
+import {
+  DEFAULT_ZIP_LIMITS,
+  readCentralDirectory,
+  ZipPayloadReader,
+  ZipLimitError,
+  type CentralEntry,
+} from '@gladoffice/zip-gate'
 
 export interface UnzipCaps {
   /** bytes an entry may declare */
@@ -21,9 +27,6 @@ export interface UnzipCaps {
   /** entries */
   count: number
 }
-
-/** Compressed bytes inflated per step: DEFLATE expands at most about 1,032 times. */
-const STEP = 4096
 
 const refuse = (why: string): never => {
   throw new Error(`zip rejected: ${why}`)
@@ -38,54 +41,41 @@ interface InflateState {
   p: Uint8Array
 }
 
-/**
- * `data` inflated into exactly `size` bytes; one byte more, or fewer, is refused, and so is
- * input left after the end of the DEFLATE stream (fflate would copy that tail again on every
- * later step).
- */
-export function inflateExactly(
+/** Read a checked entry, forwarding output only when the caller needs it. */
+export function readZipPayload(
   read: (offset: number, length: number) => Uint8Array,
-  compressed: number,
-  size: number,
-  name: string,
-): Uint8Array {
-  const out = new Uint8Array(size)
-  let filled = 0
-  let over = false
-  const inflate = new Inflate((chunk) => {
-    if (over || filled + chunk.length > size) over = true
-    else {
-      out.set(chunk, filled)
-      filled += chunk.length
-    }
-  })
-  const state = inflate as unknown as InflateState
-  let left = 0
-  try {
-    for (let at = 0; ;) {
-      const length = Math.min(STEP, compressed - at)
-      const chunk = read(at, length)
-      if (chunk.length !== length) throw new Error('unexpected end of file')
-      at += chunk.length
-      inflate.push(chunk, at >= compressed)
-      if (over) break
-      if (state.s.f && !state.s.l) {
-        left = state.p.length - (state.s.p & 7 ? 1 : 0) + (compressed - at)
-        break
-      }
-      if (at >= compressed) break
-    }
-  } catch (error) {
-    refuse(`${name} cannot be inflated (${error instanceof Error ? error.message : error})`)
+  entry: Pick<CentralEntry, 'name' | 'method' | 'usize' | 'csize' | 'dataStart'>,
+  output?: (chunk: Uint8Array) => void,
+): number {
+  const meter = new ZipPayloadReader(entry)
+  const accept = (chunk: Uint8Array) => {
+    meter.accept(chunk)
+    if (chunk.length) output?.(chunk)
   }
-  if (over)
-    throw new ZipLimitError(`${name} holds more bytes than it declares`, {
-      entry: name,
-      limit: size,
-    })
-  if (filled !== size) refuse(`${name} holds fewer bytes than it declares`)
-  if (left > 0) refuse(`${name} keeps ${left} compressed bytes after its end`)
-  return out
+  const inflater = entry.method === 8 ? new Inflate(accept) : undefined
+  const state = inflater as unknown as InflateState
+  let at = 0
+  if (inflater && !entry.csize) refuse(`${entry.name} has an empty DEFLATE stream`)
+  for (const chunk of meter.chunks(read, entry.dataStart)) {
+    at += chunk.length
+    if (!inflater) accept(chunk)
+    else {
+      try {
+        inflater.push(chunk, at === entry.csize)
+      } catch (error) {
+        if (error instanceof ZipLimitError) throw error
+        refuse(
+          `${entry.name} cannot be inflated (${error instanceof Error ? error.message : error})`,
+        )
+      }
+      if (state.s.f && !state.s.l) {
+        const left = state.p.length - (state.s.p & 7 ? 1 : 0) + entry.csize - at
+        if (left > 0) refuse(`${entry.name} keeps ${left} compressed bytes after its end`)
+      }
+    }
+  }
+  if (at !== entry.csize) refuse(`${entry.name} ends before its compressed size`)
+  return meter.size
 }
 
 const DEFAULT_CAPS = {
@@ -122,22 +112,27 @@ export function unzipCapped(
     const name = strFromU8(entry.rawName, !(entry.flags & 0x800))
     const selected = !select || select(name, entry.usize)
     if (!selected && !entry.directory) continue
-    const data = bytes.subarray(entry.dataStart, entry.dataStart + entry.csize)
-    let out: Uint8Array
     if (entry.method === 0) {
-      if (data.length !== entry.usize)
+      if (entry.csize !== entry.usize)
         refuse(
-          `${name} holds ${data.length > entry.usize ? 'more' : 'fewer'} bytes than it declares`,
+          `${name} holds ${entry.csize > entry.usize ? 'more' : 'fewer'} bytes than it declares`,
         )
-      out = new Uint8Array(data)
-    } else if (entry.method === 8)
-      out = inflateExactly(
-        (at, length) => data.subarray(at, at + length),
-        data.length,
-        entry.usize,
-        name,
-      )
-    else return refuse(`${name} uses compression method ${entry.method}`)
+      if (selected)
+        files[name] = new Uint8Array(bytes.subarray(entry.dataStart, entry.dataStart + entry.csize))
+      continue
+    }
+    if (entry.method !== 8) refuse(`${name} uses compression method ${entry.method}`)
+    const out = new Uint8Array(entry.usize)
+    let offset = 0
+    const size = readZipPayload(
+      (at, len) => bytes.subarray(at, at + len),
+      entry,
+      (chunk) => {
+        out.set(chunk, offset)
+        offset += chunk.length
+      },
+    )
+    if (size !== entry.usize) refuse(`${name} holds fewer bytes than it declares`)
     if (selected) files[name] = out
   }
   return files

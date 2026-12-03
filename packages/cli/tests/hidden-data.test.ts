@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // `inspect` and `clean` (docs/spec/office-hidden-data.md, Acceptance).
-import { copyFileSync, readFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, renameSync, writeFileSync, openSync, readSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { PACKAGE_LIMITS } from '../src/limits'
-import * as fs from '../src/fs'
+import { readCentralDirectory } from '@gladoffice/zip-gate'
 import { run, tempDir } from './helpers'
 
 const FIXTURES = join(__dirname, '../../ooxml-repair/tests/fixtures')
@@ -97,46 +97,57 @@ describe('gladoffice inspect and clean', () => {
   })
 })
 
-it('inspects the checked snapshot without rereading the path', async () => {
+vi.mock('node:fs', async (original) => {
+  const fs = await original<typeof import('node:fs')>()
+  return { ...fs, openSync: vi.fn(fs.openSync), readSync: vi.fn(fs.readSync) }
+})
+
+it('inspects the workbook through one open handle and one payload pass', async () => {
   const path = copy('hidden-data.xlsx')
-  const read = vi.spyOn(fs, 'readInput')
+  const original = readFileSync(path)
+  const entries = readCentralDirectory(original).filter((entry) => !entry.directory)
+  const real = await vi.importActual<typeof import('node:fs')>('node:fs')
+  let opens = 0
+  let fd = -1
+  const swap = vi.mocked(openSync).mockImplementation((name, flags, mode) => {
+    const handle = real.openSync(name, flags, mode)
+    if (name === path && ++opens === 1) {
+      fd = handle
+      renameSync(path, path + '.old')
+      writeFileSync(path, 'replacement')
+    }
+    return handle
+  })
+  vi.mocked(readSync).mockClear()
   try {
     expect(await ids(path)).toContain('hidden-sheets')
-    expect(read.mock.calls.filter(([name]) => name === path)).toHaveLength(1)
+    expect(opens).toBe(1)
+    const reads: readonly unknown[][] = vi.mocked(readSync).mock.calls
+    for (const entry of entries.filter((e) => e.csize > 0)) {
+      const starts = reads.filter(([file, , , , at]) => file === fd && at === entry.dataStart)
+      expect(starts, entry.name).toHaveLength(1)
+    }
   } finally {
-    read.mockRestore()
+    swap.mockImplementation(real.openSync)
   }
 })
 
-it('enforces the workbook budget on the snapshot passed to inspect', async () => {
+it('enforces the workbook budget on the input passed to inspect', async () => {
   const path = copy('hidden-data.xlsx')
   const limit = PACKAGE_LIMITS.xlsx.maxTotalBytes
-  const readInput = fs.readInput
-  const read = vi.spyOn(fs, 'readInput').mockImplementation((name) => {
-    const bytes = readInput(name)
-    // Only the in-memory check sees this budget.
-    PACKAGE_LIMITS.xlsx.maxTotalBytes = 1
-    return bytes
-  })
+  PACKAGE_LIMITS.xlsx.maxTotalBytes = 1
   try {
     expect((await run(['inspect', path, '--json'])).json().code).toBe('resource_limit')
   } finally {
     PACKAGE_LIMITS.xlsx.maxTotalBytes = limit
-    read.mockRestore()
   }
 })
 
-it('checks the Office family of the inspection snapshot', async () => {
+it('checks the Office family of the inspection input', async () => {
   const path = copy('hidden-data.xlsx')
-  const read = vi
-    .spyOn(fs, 'readInput')
-    .mockReturnValue(readFileSync(join(FIXTURES, 'hidden-data.pptx')))
-  try {
-    expect((await run(['inspect', path, '--json'])).json()).toMatchObject({
-      code: 'invalid_file',
-      detail: { found: 'pptx', expected: 'xlsx' },
-    })
-  } finally {
-    read.mockRestore()
-  }
+  copyFileSync(join(FIXTURES, 'hidden-data.pptx'), path)
+  expect((await run(['inspect', path, '--json'])).json()).toMatchObject({
+    code: 'invalid_file',
+    detail: { found: 'pptx', expected: 'xlsx' },
+  })
 })

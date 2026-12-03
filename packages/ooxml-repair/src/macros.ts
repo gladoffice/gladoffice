@@ -49,10 +49,10 @@ function cut(el: El): void {
  */
 export async function dropMacros(
   bytes: Uint8Array,
-  { asDocument = false } = {},
+  { asDocument = false, generated = false } = {},
 ): Promise<Uint8Array> {
   const { unzipSync, zipSync } = await import('fflate')
-  await assertZipInflatesWithinLimits(bytes)
+  if (!generated) await assertZipInflatesWithinLimits(bytes)
   const parts = unzipSync(bytes)
   const removed = new Set<string>()
   const rewritten = new Map<string, Uint8Array>()

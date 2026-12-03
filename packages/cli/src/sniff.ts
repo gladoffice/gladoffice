@@ -17,7 +17,7 @@ import { basename, join } from 'node:path'
 import { GLADDOC_MIMETYPE, isGladdocZip } from '@gladoffice/gladdoc/sniff'
 import { GLADSHEET_MIMETYPE, isGladsheetZip } from '@gladoffice/gladsheet/sniff'
 import { isGladPackage } from '@gladoffice/platform/zip-head'
-import { FAMILY, PACKAGE_LIMITS, readZipDirectory, readZipEntryText } from './limits'
+import { FAMILY, PACKAGE_LIMITS, readPartBytes, readZipDirectory, readZipEntryText } from './limits'
 import { CliError, EXIT } from './result'
 
 export type OfficeFamily = 'docx' | 'xlsx' | 'pptx'
@@ -43,7 +43,7 @@ const MAIN_PART: Record<string, OfficeFamily> = {
  * regular file. A FIFO put in a file's place after its check is never waited on, and nothing
  * after the open names the path again.
  */
-function withOpen<T>(path: string, read: (fd: number, size: number) => T): T | undefined {
+export function withOpen<T>(path: string, read: (fd: number, size: number) => T): T | undefined {
   const fd = openSync(path, fsConstants.O_RDONLY | (fsConstants.O_NONBLOCK ?? 0))
   try {
     const stat = fstatSync(fd)
@@ -54,9 +54,7 @@ function withOpen<T>(path: string, read: (fd: number, size: number) => T): T | u
 }
 
 /** The first `length` bytes of an open file. */
-function headOf(fd: number | Uint8Array, length: number): Buffer {
-  if (typeof fd !== 'number')
-    return Buffer.from(fd.buffer, fd.byteOffset, Math.min(length, fd.byteLength))
+function headOf(fd: number, length: number): Buffer {
   const buf = Buffer.alloc(length)
   return buf.subarray(0, readSync(fd, buf, 0, length, 0))
 }
@@ -114,14 +112,14 @@ const MAIN_TYPE: [RegExp, OfficeFamily][] = [
  * the engines resolve it (docx-engine resolveMainDocumentPath).
  */
 function mainPartByRelationship(
-  fd: number | Uint8Array,
   entries: NonNullable<ReturnType<typeof readZipDirectory>>['entries'],
+  text: (entry: (typeof entries)[number]) => string | null,
 ): OfficeFamily | undefined {
   const find = (name: string) => entries.find((e) => e.name === name)
   const relsEntry = find('_rels/.rels')
   const typesEntry = find('[Content_Types].xml')
-  const rels = relsEntry && readZipEntryText(fd, relsEntry)
-  const types = typesEntry && readZipEntryText(fd, typesEntry)
+  const rels = relsEntry && text(relsEntry)
+  const types = typesEntry && text(typesEntry)
   if (!rels || !types) return undefined
   for (const rel of rels.match(/<Relationship\b[^>]*>/g) ?? []) {
     if (!/Type="[^"]*\/officeDocument"/.test(rel) || /TargetMode="External"/.test(rel)) continue
@@ -144,7 +142,12 @@ const sniffOffice = (path: string): Sniffed =>
   withOpen(path, sniffOpen) ?? { problem: 'is not a regular file' }
 
 /** `sniffOffice` on the open file `fd` of `size` bytes. */
-function sniffOpen(fd: number | Uint8Array, size: number, family?: OfficeFamily): Sniffed {
+function sniffOpen(
+  fd: number,
+  size: number,
+  family?: OfficeFamily,
+  parts?: Record<string, Buffer>,
+): Sniffed {
   if (size === 0) return { problem: 'is empty (0 bytes)' }
   const start = headOf(fd, 512)
   if (isGladPackage(start))
@@ -169,11 +172,14 @@ function sniffOpen(fd: number | Uint8Array, size: number, family?: OfficeFamily)
         problem:
           'is cut off: its ZIP directory is missing (an incomplete download or copy); get the whole file again',
       }
+    if (parts) for (const entry of dir.entries) parts[entry.name] = readPartBytes(fd, entry)
     for (const entry of dir.entries) {
       const family = MAIN_PART[entry.name]
       if (family) return { family }
     }
-    const named = mainPartByRelationship(fd, dir.entries)
+    const named = mainPartByRelationship(dir.entries, (entry) =>
+      readZipEntryText(fd, entry, parts?.[entry.name]),
+    )
     if (named) return { family: named }
     return {
       problem:
@@ -244,16 +250,16 @@ export function assertOfficeInput(
   path: string,
   ext: string,
   expected?: OfficeFamily,
-  bytes?: Uint8Array,
+  opened?: { fd: number; size: number; parts: Record<string, Buffer> },
 ): void {
   const named = FAMILY[ext]
   const want = expected ?? named
   if (!want) return
   // a .gladdoc under any name is a Word document to the docs commands (formats/gladdoc.ts),
   // a .gladsheet a workbook to the sheet commands (formats/gladsheet.ts)
-  if (!bytes && want === 'docx' && packageForm(path, 'gladdoc')) return
-  if (!bytes && want === 'xlsx' && packageForm(path, 'gladsheet')) return
-  const found = bytes ? sniffOpen(bytes, bytes.length, want) : sniffOffice(path)
+  if (!opened && want === 'docx' && packageForm(path, 'gladdoc')) return
+  if (!opened && want === 'xlsx' && packageForm(path, 'gladsheet')) return
+  const found = opened ? sniffOpen(opened.fd, opened.size, want, opened.parts) : sniffOffice(path)
   const name = basename(path)
   if ('problem' in found) {
     if (!named) return

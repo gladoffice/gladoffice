@@ -2,11 +2,10 @@
 // Modified by GladOffice.
 /**
  * Raw zip splicing for lazy media (Node only): entries are copied between
- * archives as stored bytes, never inflated or re-deflated, so a 1 GB document
- * costs the reads of its XML parts and nothing else.
+ * archives through a bounded reader. Slimming skips the media it replaces.
  */
 import { open, type FileHandle } from 'node:fs/promises'
-import { crc32, createInflateRaw, inflateRawSync } from 'node:zlib'
+import { crc32, createInflateRaw } from 'node:zlib'
 import { pipeline } from 'node:stream/promises'
 import {
   LAZY_MEDIA_PLACEHOLDER_BYTES,
@@ -19,6 +18,7 @@ import {
   DEFAULT_ZIP_LIMITS,
   locateFileCentralDirectory,
   readCentralRecords,
+  ZipPayloadReader,
   ZIP_TAIL_BYTES,
   zipEntryDataStart,
   type ZipLimits,
@@ -100,22 +100,8 @@ export async function readZipEntries(
     const dataOffset = zipEntryDataStart(record, local, src.size)
     if (method === 0 && csize > usize)
       throw new Error(`zip rejected: part ${name} inflates past the ${usize} bytes it declares`)
-    if (record.directory && csize > 0) {
-      if (method !== 8) throw new Error(`zip: unsupported compression method ${method} for ${name}`)
-      await pipeline(
-        async function* () {
-          for (let at = 0; at < csize; at += 4096) {
-            yield await src.read(dataOffset + at, Math.min(4096, csize - at))
-          }
-        },
-        createInflateRaw(),
-        async (output) => {
-          for await (const chunk of output) {
-            if (chunk.length) throw new Error(`zip rejected: directory entry ${name} carries data`)
-          }
-        },
-      )
-    }
+    if (record.directory && (csize || method !== 0))
+      await readPayload(src, { name, method, csize, usize, dataOffset })
     const { header } = record
     const view = new DataView(header.buffer, header.byteOffset, header.byteLength)
     entries.push({
@@ -251,30 +237,65 @@ export async function slimDocx(
         data: placeholder,
       })
     } else {
-      out.push({ meta: e, data: await zip.read(e.dataOffset, e.csize) })
+      out.push(await spliceEntry(zip, e))
     }
   }
   return { bytes: writeZip(out), lazyParts: lazy.map((e) => e.name) }
 }
 
-function inflated(e: Pick<ZipEntry, 'name' | 'method' | 'usize'>, raw: Buffer): Buffer {
-  if (e.method === 0) return raw
-  if (e.method === 8) {
-    try {
-      const data = inflateRawSync(raw, { maxOutputLength: Math.max(1, e.usize) })
-      if (data.length <= e.usize) return data
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ERR_BUFFER_TOO_LARGE') throw error
+type PayloadEntry = Pick<ZipEntry, 'name' | 'method' | 'csize' | 'usize' | 'dataOffset'>
+
+/** Check the bytes as they are read. Splicing keeps compressed chunks only within the reservation. */
+async function readPayload(
+  src: ByteSource,
+  entry: PayloadEntry,
+  output?: (data: Buffer) => void,
+  compressed?: (data: Buffer) => void,
+): Promise<void> {
+  const meter = new ZipPayloadReader(entry)
+  async function* chunks() {
+    for await (const chunk of meter.chunks((at, len) => src.read(at, len), entry.dataOffset)) {
+      compressed?.(chunk)
+      yield chunk
     }
-    throw new Error(`zip rejected: part ${e.name} inflates past the ${e.usize} bytes it declares`)
   }
-  throw new Error(`zip: unsupported compression method ${e.method} for ${e.name}`)
+  const consume = async (stream: AsyncIterable<Buffer>) => {
+    for await (const chunk of stream) {
+      meter.accept(chunk)
+      output?.(chunk)
+    }
+  }
+  if (entry.method === 0) await consume(chunks())
+  else {
+    const inflate = createInflateRaw()
+    await pipeline(chunks(), inflate, consume)
+    if (inflate.bytesWritten !== entry.csize)
+      throw new Error(`zip: ${entry.name} keeps compressed bytes after its end`)
+  }
+}
+
+async function spliceEntry(src: ByteSource, e: ZipEntry): Promise<OutEntry> {
+  const chunks: Buffer[] = []
+  const keep = (chunk: Buffer) => {
+    chunks.push(chunk)
+  }
+  const deflated = e.method === 8 && e.csize <= e.usize
+  await readPayload(src, e, deflated ? undefined : keep, deflated ? keep : undefined)
+  const data = Buffer.concat(chunks)
+  return { data, meta: deflated ? e : { ...e, method: 0, csize: data.length, usize: data.length } }
+}
+
+/** The uncompressed bytes of a part requested from a lazy archive. */
+export async function readZipPart(src: ByteSource, e: ZipEntry): Promise<Buffer> {
+  const chunks: Buffer[] = []
+  await readPayload(src, e, (chunk) => chunks.push(chunk))
+  return Buffer.concat(chunks)
 }
 
 /** the placeholder hash when the entry is one, else null */
-async function placeholderHash(src: ByteSource, e: ZipEntry, raw?: Buffer): Promise<string | null> {
+async function placeholderHash(src: ByteSource, e: ZipEntry): Promise<string | null> {
   if (e.usize !== LAZY_MEDIA_PLACEHOLDER_BYTES) return null
-  return lazyMediaHashOf(inflated(e, raw ?? (await src.read(e.dataOffset, e.csize))))
+  return lazyMediaHashOf(await readZipPart(src, e))
 }
 
 /** hashes named by the placeholders in a saved archive (empty when none) */
@@ -309,10 +330,9 @@ export async function materializeDocx(
   const owned = new Set<ZipFile>()
   try {
     for (const e of entries) {
-      const raw = await src.read(e.dataOffset, e.csize)
-      const hash = await placeholderHash(src, e, raw)
+      const hash = await placeholderHash(src, e)
       if (!hash) {
-        out.push({ meta: e, data: raw })
+        out.push({ meta: e, data: bytes.subarray(e.dataOffset, e.dataOffset + e.csize) })
         continue
       }
       let source = cache.get(hash)
@@ -323,10 +343,8 @@ export async function materializeDocx(
       }
       const original = source?.entries.get(e.name)
       if (!source || !original) throw new Error(`lazy media source unavailable for ${e.name}`)
-      out.push({
-        meta: { ...original, nameBytes: e.nameBytes },
-        data: await source.read(original.dataOffset, original.csize),
-      })
+      const restored = await spliceEntry(source, original)
+      out.push({ data: restored.data, meta: { ...restored.meta, nameBytes: e.nameBytes } })
       swapped = true
     }
     return swapped ? writeZip(out) : bytes

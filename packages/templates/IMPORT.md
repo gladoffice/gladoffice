@@ -18,7 +18,8 @@ a dry run of 20 templates in two deliveries (one split into 11 parts), and extra
 summary.json then says `"delivery": "A01", "series": "A"`. Deliveries are imported in
 order: the numbered ones, then series A, then B, each by number. Above 500 MB a zip is split into
 `<zip>.part001…` with a merge note (`<name>-` plus "merge note" in Chinese, `.txt`; each part's and the whole file's
-size and SHA-256). Inside:
+size and SHA-256). The importer checks expanded sizes from disk. A split delivery may
+expand to 4 GiB in total, with the same 256 MiB per-entry limit as a standalone delivery. Inside:
 
 - `files/packages/templates/templates/*.json`, `files/packages/templates/assets/img/*`,
   `files/packages/templates/assets/src/*`: new templates, pictures and picture sources (in

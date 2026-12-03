@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { writeZip } from '@gladoffice/docx-engine/zip-splice'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { DOCX_ZIP_LIMITS } from '@gladoffice/docx-engine'
@@ -286,15 +286,20 @@ describe('package limits', () => {
   })
 })
 
-it('reads an empty deflated directory in bounded chunks', () => {
+vi.mock('node:fs', async (original) => {
+  const fs = await original<typeof import('node:fs')>()
+  return { ...fs, readSync: vi.fn(fs.readSync) }
+})
+
+it.each(['word/', 'word/document.xml'])('reads the payload of %s in bounded chunks', (name) => {
   const data = Buffer.alloc(80 * 1024, Buffer.from([0, 0, 0, 255, 255]))
   data[data.length - 5] = 1
   const bytes = writeZip([
     {
       data,
       meta: {
-        name: 'word/',
-        nameBytes: Buffer.from('word/'),
+        name,
+        nameBytes: Buffer.from(name),
         method: 8,
         flags: 0,
         crc: 0,
@@ -310,11 +315,18 @@ it('reads an empty deflated directory in bounded chunks', () => {
     },
   ])
   const path = file('empty-folder.zip', bytes)
-  const allocations = vi.spyOn(Buffer, 'alloc')
-  try {
-    expect(readZipDirectory(path)).toMatchObject({ count: 1, entries: [] })
-    expect(Math.max(...allocations.mock.calls.map(([size]) => size))).toBeLessThan(data.length)
-  } finally {
-    allocations.mockRestore()
-  }
+  vi.mocked(readSync).mockClear()
+  assertPackageWithinLimits(path, 'docx')
+  // Node also accepts an options object. The file reader uses the five-argument overload.
+  const reads: readonly unknown[][] = vi.mocked(readSync).mock.calls
+  const payload = reads.filter(
+    ([, , , , offset]) =>
+      Number(offset) >= 30 + name.length && Number(offset) < 30 + name.length + data.length,
+  )
+  // The tail starts inside this payload, but ends at EOF.
+  const chunks = payload.filter(
+    ([, , , length, offset]) => Number(offset) + Number(length) !== bytes.length,
+  )
+  expect(chunks.reduce((sum, [, , , length]) => sum + Number(length), 0)).toBe(data.length)
+  expect(Math.max(...chunks.map(([, , , length]) => Number(length)))).toBeLessThanOrEqual(4096)
 })

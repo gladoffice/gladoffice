@@ -48,7 +48,7 @@ import {
 import { carryCreated } from '../../packages/templates/tools/lib/created.mjs'
 import { writeComparison } from './compare.mjs'
 import { decideRedo, decisionFile, signalsOf, subjectKept } from './lib/decide.mjs'
-import { pictureFrames, readDelivery, readZip, sha256, unpack } from './lib/delivery.mjs'
+import { pictureFrames, readDelivery, readZip, sha256 } from './lib/delivery.mjs'
 import {
   PKG,
   REPO,
@@ -78,10 +78,9 @@ const writeJson = (p, v) => {
 export async function importDelivery(zipPath, options = {}) {
   const out = resolve(options.out ?? join(REPO, '..', 'tmp', 'dot-templates'))
   const now = options.now ?? new Date()
-  const zip = readZip(zipPath)
-  const unpacked = unpack(zip.bytes)
+  const unpacked = await readZip(zipPath, out)
   const d = readDelivery(unpacked.files)
-  const problems = [...zip.problems, ...unpacked.problems, ...d.problems]
+  const problems = [...unpacked.problems, ...d.problems]
   const label = d.label || 'unlabelled'
   const dir = join(out, label)
   rmSync(join(dir, 'unpacked'), { recursive: true, force: true })

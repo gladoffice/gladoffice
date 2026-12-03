@@ -15,7 +15,7 @@ loaded on use only (never in an editor's first open):
 - `inspectHiddenData(bytes, kind)` (`kind`: `docx`, `xlsx` or `pptx`; the macro and template
   variants count as their kind) returns the categories found, each with a count and short
   items (a property's name and value, a sheet's name, a slide's number). A category with
-  nothing in it is left out; a file that is not a readable package has none.
+  nothing in it is left out. An unreadable package fails inspection and the dialog reports the error.
 - `removeHiddenData(bytes, kind, categories)` returns the package without the chosen
   categories. Minimal changes: every part it does not need to change keeps its content
   byte for byte and the entries keep their order and times (as every save, architecture.md,
@@ -91,7 +91,7 @@ in every editor that offers it` (a new tab holds the shell's background copy of 
   as its file, which is no saved package until a save or a file names it: `Tab.named` or
   `Tab.fromFile`), `a file that carries the unsaved changes reopens the tab
 in its place without asking` (`apps/web/tests/workspace-versions.test.ts`); the dialog's
-  (`apps/web/tests/components/hidden-data-dialog.test.ts`).
+  (`apps/web/tests/components/hidden-data-dialog.test.ts`), including `reports a failed ZIP check in the dialog notice`.
 
 ## CLI and MCP
 

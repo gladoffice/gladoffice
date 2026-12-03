@@ -112,6 +112,14 @@ export function absolutePath(path: string, ctx: PathContext): string {
   return isAbsolute(expanded) ? expanded : resolve(ctx.cwd, expanded)
 }
 
+export function resolveInputPath(path: string | undefined, ctx: PathContext): string {
+  if (!path) throw new CliError(EXIT.usage, 'missing <file> argument', undefined, MISSING)
+  const abs = absolutePath(path, ctx)
+  assertAllowed(abs, ctx.env, 'read')
+  if (!existsSync(abs)) throw new CliError(EXIT.file, `file not found: ${abs}`)
+  return abs
+}
+
 /**
  * An input file, checked: inside the allowed roots, present, and within the package
  * limits. A command that reads an Office file passes `office`: its kind (`docx`, `xlsx`,
@@ -124,10 +132,7 @@ export function resolveInput(
   ctx: PathContext,
   office?: OfficeFamily | 'any',
 ): string {
-  if (!path) throw new CliError(EXIT.usage, 'missing <file> argument', undefined, MISSING)
-  const abs = absolutePath(path, ctx)
-  assertAllowed(abs, ctx.env, 'read')
-  if (!existsSync(abs)) throw new CliError(EXIT.file, `file not found: ${abs}`)
+  const abs = resolveInputPath(path, ctx)
   // the folder form of a .gladdoc is a Word document's input (docs/spec/gladdoc.md), of a
   // .gladsheet a workbook's (docs/spec/gladsheet.md); a `.glad` folder is a design wherever a
   // `.glad` file is (docs/spec/ai.md, The folder form)

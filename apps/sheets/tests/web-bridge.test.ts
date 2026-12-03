@@ -10,7 +10,7 @@ import type { OfficeFile } from '@gladoffice/platform'
 import type { SheetsConvertApi } from '../src/web/sheets-converter'
 import { repairPackage } from '@gladoffice/ooxml-repair'
 
-import { XlsxTestEngine } from './xlsx-wasm-engine'
+import { loadXlsxEngine, XlsxTestEngine } from './xlsx-wasm-engine'
 
 const archive = new XlsxTestEngine()
 const checkedEntries = vi.fn(async (bytes: Uint8Array, names: string[]) =>
@@ -23,6 +23,7 @@ const worker = vi.hoisted(() => ({
   failOpen: new Set<string>(),
   files: [] as { name: string; bytes: Uint8Array }[],
   calamine: [] as Uint8Array[],
+  csvWorkbook: new Uint8Array([7, 7]) as Uint8Array,
   csv: [] as {
     text: string
     skeleton: Uint8Array
@@ -99,7 +100,7 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       worker.opened.push(sessionId)
       return {
         metadata: { sessionId, name, sheets: [] },
-        bytes: new Uint8Array([7, 7]),
+        bytes: worker.csvWorkbook,
         truncatedRows: 3,
         truncatedColumns: false,
       }
@@ -190,10 +191,14 @@ const noConverter = () =>
   fakeConverter({ writes: [], run: () => Promise.reject(new Unavailable()) })
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes)
 
+const officeInput = await new JSZip()
+  .file('[Content_Types].xml', '<Types/>')
+  .file('xl/workbook.xml', '<workbook/>')
+  .generateAsync({ type: 'uint8array' })
 const book = (name = 'Book.xlsx') => ({
   id: name,
   name,
-  bytes: new Uint8Array([1, 2, 3]),
+  bytes: /\.xl[st][xm]$/i.test(name) ? officeInput : new Uint8Array([1, 2, 3]),
   mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   lastModified: 1,
 })
@@ -204,8 +209,10 @@ async function mount({
   container,
   onOpeningProgress = vi.fn(),
   delimited,
+  unchanged = false,
 }: {
   file?: OfficeFile
+  unchanged?: boolean
   delimited?: import('../src/web/bridge').SheetsBridgeOptions['delimited']
   converter?: Converter
   container?: HTMLElement
@@ -240,9 +247,11 @@ async function mount({
   api.onCloseSaveRequest(async (request: { background?: boolean }) => {
     requests.push(request)
     const web = (window as any).gladofficeWeb
-    await web.runSave(() =>
-      api.saveWorkbookEdits({ sessionId: metadata.sessionId, reopen, edits: [edits] }),
-    )
+    if (unchanged) web.useOriginalBytes()
+    else
+      await web.runSave(() =>
+        api.saveWorkbookEdits({ sessionId: metadata.sessionId, reopen, edits: [edits] }),
+      )
     api.reportCloseSaveResult(true)
   })
   return {
@@ -268,6 +277,7 @@ beforeEach(() => {
   worker.files.length = 0
   worker.calamine.length = 0
   worker.csv.length = 0
+  worker.csvWorkbook = new Uint8Array([7, 7])
   worker.failOpen.clear()
   worker.planned = new Uint8Array([9, 9])
   worker.writes = 0
@@ -329,6 +339,40 @@ describe('saving through the shell', () => {
       '<cols><col min="1" max="1" width="9"/></cols><sheetData/>',
     )
     bridge.dispose()
+  })
+
+  it('Save As and recovery repair a generated CSV workbook above the Office input limit', async () => {
+    const { DEFAULT_ZIP_LIMITS } = await import('@gladoffice/zip-gate')
+    const csv = new TextEncoder().encode('Name,Count\nTea,42')
+    const { blankXlsxBuffer } = await vi.importActual<
+      typeof import('@gladoffice/xlsx-gateway/gateway/csv-import')
+    >('@gladoffice/xlsx-gateway/gateway/csv-import')
+    const engine = await loadXlsxEngine()
+    try {
+      worker.csvWorkbook = engine.open_csv(
+        csv,
+        await blankXlsxBuffer('Data'),
+        'Data.csv',
+        'en',
+      ).bytes
+    } finally {
+      engine.free()
+    }
+    const { bridge } = await mount({ file: { ...book('Data.csv'), bytes: csv }, unchanged: true })
+    const before = DEFAULT_ZIP_LIMITS.maxPartBytes
+    Object.assign(DEFAULT_ZIP_LIMITS, { maxPartBytes: 1 })
+    try {
+      await expect(repairPackage(worker.csvWorkbook, 'xlsx')).rejects.toThrow(/limit/)
+      for (const options of [{ background: true }, { format: 'xlsx' }]) {
+        const saved = await bridge.save(options)
+        const out = await JSZip.loadAsync(saved.bytes)
+        expect(saved.name).toBe('Data.xlsx')
+        expect(await out.file('xl/worksheets/sheet1.xml')!.async('string')).toContain('<v>42</v>')
+      }
+    } finally {
+      Object.assign(DEFAULT_ZIP_LIMITS, { maxPartBytes: before })
+      bridge.dispose()
+    }
   })
 
   it('a save opens no worker session unless it is the first phase of a split save', async () => {

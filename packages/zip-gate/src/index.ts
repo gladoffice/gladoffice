@@ -31,6 +31,7 @@ import {
   type CentralEntry,
 } from './central-directory'
 
+export { ZipPayloadReader } from './payload'
 export { decompressionStream, streamBytes } from './byte-stream'
 export {
   locateFileCentralDirectory,

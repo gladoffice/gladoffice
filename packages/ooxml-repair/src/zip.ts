@@ -5,17 +5,11 @@
 import { assertZipInflatesWithinLimits, DEFAULT_ZIP_LIMITS } from '@gladoffice/zip-gate'
 import type { Kind } from './package'
 
-/** False for unreadable ZIP metadata. A package that exceeds its budget reports the limit. */
-export async function checkedOfficeZip(bytes: Uint8Array, kind: Kind): Promise<boolean> {
+/** Check original Office input before a reader unpacks it. */
+export function assertOfficeZip(bytes: Uint8Array, kind: Kind): Promise<void> {
   const limits =
     kind === 'xlsx' ? { ...DEFAULT_ZIP_LIMITS, maxTotalBytes: 256 * 1024 ** 2 } : DEFAULT_ZIP_LIMITS
-  try {
-    await assertZipInflatesWithinLimits(bytes, limits)
-    return true
-  } catch (error) {
-    if (error instanceof Error && error.message.startsWith('zip:')) return false
-    throw error
-  }
+  return assertZipInflatesWithinLimits(bytes, limits)
 }
 
 /**

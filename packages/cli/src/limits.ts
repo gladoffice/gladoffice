@@ -1,15 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { closeSync, constants as fsConstants, fstatSync, openSync, readSync } from 'node:fs'
-import { inflateRawSync } from 'node:zlib'
-import { inflateExactly } from '@gladoffice/platform/unzip-capped'
+import { closeSync, constants as fsConstants, fstatSync, openSync } from 'node:fs'
+import { fileZipDirectory, readAt, type ZipSource } from '@gladoffice/platform/file-zip'
+import { readZipPayload } from '@gladoffice/platform/unzip-capped'
 import {
-  assertDeclaredSizesWithinLimits,
   DEFAULT_ZIP_LIMITS,
-  locateFileCentralDirectory,
-  readCentralRecords,
-  ZIP_TAIL_BYTES,
-  zipEntryDataStart,
   ZipLimitError,
   type CentralEntry,
   type CentralRecord,
@@ -47,24 +42,6 @@ export const FAMILY: Record<string, keyof typeof PACKAGE_LIMITS> = {
 export const MAX_COMPRESSION_RATIO = 200
 const RATIO_FLOOR_BYTES = 64 * 1024 * 1024
 
-type ZipSource = number | Uint8Array
-
-function readAt(input: ZipSource, offset: number, length: number): Buffer {
-  if (typeof input !== 'number')
-    return Buffer.from(input.buffer, input.byteOffset, input.byteLength).subarray(
-      offset,
-      offset + length,
-    )
-  const buf = Buffer.alloc(length)
-  let done = 0
-  while (done < length) {
-    const n = readSync(input, buf, done, length - done, offset + done)
-    if (n === 0) break
-    done += n
-  }
-  return done === length ? buf : buf.subarray(0, done)
-}
-
 /** Read checked metadata from an open file or an in-memory snapshot, including for an unknown family. */
 export function readZipDirectory(
   source: string | ZipSource,
@@ -72,42 +49,15 @@ export function readZipDirectory(
 ) {
   const input = typeof source === 'string' ? openSync(source, 'r') : source
   try {
-    const size = typeof input === 'number' ? fstatSync(input).size : input.byteLength
-    const tailSize = Math.min(size, ZIP_TAIL_BYTES)
-    const location = locateFileCentralDirectory(
-      readAt(input, size - tailSize, tailSize),
-      size,
-      limits.maxParts,
-    )
-    if (!location) return null
-    const records = readCentralRecords(readAt(input, location.offset, location.size), location)
-    for (const record of records) record.name = Buffer.from(record.rawName).toString('utf8')
-    assertDeclaredSizesWithinLimits(records, limits)
-    checkNamesAndRatios(records)
-    const entries: CentralEntry[] = []
-    for (const record of records) {
-      const head = readAt(input, record.localOffset, 30 + record.rawName.length)
-      const dataStart = zipEntryDataStart(record, head, size)
-      if (record.method === 0 && record.csize > record.usize) throw pastDeclaration(record)
-      const entry = { ...record, dataStart }
+    const records = fileZipDirectory(input, limits, checkNamesAndRatios)
+    if (!records) return null
+    const entries = []
+    for (const entry of records) {
+      if (entry.method === 0 && entry.csize > entry.usize) throw pastDeclaration(entry)
       if (!entry.directory) entries.push(entry)
-      else if (entry.csize) {
-        if (entry.method !== 8)
-          throw new Error(`zip: unsupported compression method ${entry.method} for ${entry.name}`)
-        try {
-          inflateExactly(
-            (at, length) => readAt(input, dataStart + at, length),
-            entry.csize,
-            0,
-            entry.name,
-          )
-        } catch (error) {
-          if (error instanceof ZipLimitError) throw pastDeclaration(entry)
-          throw new Error(`zip: cannot inflate directory ${entry.name}`, { cause: error })
-        }
-      }
+      else readPart(input, entry)
     }
-    return { count: location.count, entries }
+    return { count: records.length, entries }
   } catch (error) {
     if (error instanceof CliError) throw error
     if (error instanceof ZipLimitError)
@@ -160,16 +110,15 @@ export function assertPackageWithinLimits(path: string | Uint8Array, ext: string
       ? openSync(path, fsConstants.O_RDONLY | (fsConstants.O_NONBLOCK ?? 0))
       : path
   try {
-    if (typeof input === 'number' && !fstatSync(input).isFile())
+    const stat = typeof input === 'number' ? fstatSync(input) : undefined
+    if (stat && !stat.isFile())
       throw new CliError(EXIT.file, `${path} is not a regular file`, undefined, {
         reason: 'invalid_file',
       })
     const dir = readZipDirectory(input, PACKAGE_LIMITS[family])
     if (dir) {
-      for (const entry of dir.entries) {
-        if (entry.method !== 0) readPart(input, entry)
-      }
-    } else if (readAt(input, 0, 2).toString('latin1') === 'PK') {
+      for (const entry of dir.entries) readPart(input, entry)
+    } else if ((!stat || stat.size >= 2) && readAt(input, 0, 2).toString('latin1') === 'PK') {
       throw new CliError(
         EXIT.file,
         `${typeof path === 'string' ? path : 'package'} is cut off: its ZIP directory is missing`,
@@ -226,10 +175,11 @@ function checkNamesAndRatios(entries: CentralRecord[]): void {
 export function readZipEntryText(
   input: ZipSource,
   entry: CentralEntry,
-  maxBytes = 1024 * 1024,
+  checked?: Buffer,
 ): string | null {
+  const maxBytes = 1024 * 1024
   if (entry.usize > maxBytes || entry.csize > maxBytes) return null
-  return readPart(input, entry).toString('utf8')
+  return (checked ?? readPartBytes(input, entry)).toString('utf8')
 }
 
 function pastDeclaration(entry: CentralRecord): CliError {
@@ -240,30 +190,30 @@ function pastDeclaration(entry: CentralRecord): CliError {
   )
 }
 
-/** Only checked ranges reach this read. zlib stops producing output at the reservation. */
-function readPart(input: ZipSource, entry: CentralEntry): Buffer {
-  if (entry.method === 0) return readAt(input, entry.dataStart, entry.csize)
-  if (entry.method === 8) {
-    const raw = readAt(input, entry.dataStart, entry.csize)
-    try {
-      const data = inflateRawSync(raw, { maxOutputLength: Math.max(1, entry.usize) })
-      if (data.length <= entry.usize) return data
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ERR_BUFFER_TOO_LARGE')
-        throw new CliError(EXIT.file, `zip: cannot inflate ${entry.name}`, undefined, {
-          reason: 'invalid_file',
-          suggestion: 'repair or re-save the package in Office',
-        })
-    }
-    throw pastDeclaration(entry)
+/** Read or discard the metered output, including for stored parts. */
+function readPart(
+  input: ZipSource,
+  entry: CentralEntry,
+  output?: (bytes: Uint8Array) => void,
+): void {
+  try {
+    readZipPayload((at, len) => readAt(input, at, len), entry, output)
+  } catch (error) {
+    if (error instanceof ZipLimitError) throw pastDeclaration(entry)
+    throw new CliError(
+      EXIT.file,
+      error instanceof Error ? error.message : String(error),
+      undefined,
+      {
+        reason: 'invalid_file',
+        suggestion: 'repair or re-save the package in Office',
+      },
+    )
   }
-  throw new CliError(
-    EXIT.file,
-    `zip: unsupported compression method ${entry.method} for ${entry.name}`,
-    undefined,
-    {
-      reason: 'invalid_file',
-      suggestion: 're-save the package using stored or deflated parts',
-    },
-  )
+}
+
+export function readPartBytes(input: ZipSource, entry: CentralEntry): Buffer {
+  const chunks: Uint8Array[] = []
+  readPart(input, entry, (chunk) => chunks.push(chunk))
+  return Buffer.concat(chunks)
 }

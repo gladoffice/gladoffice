@@ -11,6 +11,7 @@ import { lazyMediaPlaceholder } from '../src/lazy-media'
 import {
   bufferSource,
   lazyMediaHashesIn,
+  materializeDocx,
   openZipFile,
   readZipEntries,
   slimDocx,
@@ -187,14 +188,35 @@ it('opens a ZIP64 document for lazy media', async () => {
   }
 })
 
-it('reads an empty deflated directory in bounded chunks', async () => {
-  // Legal empty stored DEFLATE blocks, followed by the final empty block.
-  const data = Buffer.alloc(80 * 1024, Buffer.from([0, 0, 0, 255, 255]))
-  data[data.length - 5] = 1
-  const directory = entry('word/', data, { usize: 0 })
-  directory.meta.method = 8
-  const source = bufferSource(writeZip([directory, docEntry()]))
-  const reads = vi.spyOn(source, 'read')
-  expect((await readZipEntries(source, LIMITS)).map((e) => e.name)).toContain('word/document.xml')
-  expect(Math.max(...reads.mock.calls.map(([, length]) => length))).toBeLessThan(data.length)
+it.each(['word/', 'word/document.xml'])(
+  'reads the payload of %s in bounded chunks',
+  async (name) => {
+    // Legal empty stored DEFLATE blocks, followed by the final empty block.
+    const data = Buffer.alloc(80 * 1024, Buffer.from([0, 0, 0, 255, 255]))
+    data[data.length - 5] = 1
+    const directory = entry(name, data, { usize: 0 })
+    directory.meta.method = 8
+    const source = bufferSource(writeZip([directory, pngEntry('word/media/p.png', 1)]))
+    const reads = vi.spyOn(source, 'read')
+    const entries = new Map((await readZipEntries(source, LIMITS)).map((e) => [e.name, e]))
+    await slimDocx({ ...source, entries, close: async () => {} }, 'a'.repeat(64), 1)
+    const start = 30 + name.length
+    const payload = reads.mock.calls.filter(
+      ([at, len]) => at >= start && at + len <= start + data.length,
+    )
+    expect(payload.reduce((sum, [, length]) => sum + length, 0)).toBe(data.length)
+    expect(Math.max(...payload.map(([, length]) => length))).toBeLessThanOrEqual(4096)
+  },
+)
+
+it('checks deferred media when restoring it from its file', async () => {
+  const name = 'word/media/image.png'
+  const placeholder = entry(name, Buffer.from(lazyMediaPlaceholder('a'.repeat(64))))
+  const data = deflateRawSync(Buffer.from('picture'))
+  const media = entry(name, data, { usize: 6 })
+  media.meta.method = 8
+  const path = await tempDocx(writeZip([media]))
+  await expect(materializeDocx(writeZip([placeholder]), () => openZipFile(path))).rejects.toThrow(
+    /inflates past the 6 bytes/,
+  )
 })

@@ -3,12 +3,9 @@
  * Kenney kits (kenney.nl, CC0): the kit's zip through the site's own download link, its
  * License.txt checked, and the picked models packed into self-contained GLBs.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { closeSync, existsSync, openSync } from 'node:fs'
 import { dirname, join, posix } from 'node:path'
-import '../../../packages/templates/tools/lib/ts-imports.mjs'
 import { download, getJson, getText } from '../lib/net.mjs'
-
-const { unzipCapped } = await import('@gladoffice/platform/unzip-capped')
 
 export const kitUrl = (kit) => `https://kenney.nl/assets/${kit}`
 
@@ -28,17 +25,31 @@ export async function downloadKit(kit, dir) {
 }
 
 /** The zip's entries we may read: the licence and the GLB/glTF models and their files. */
-export function readKit(zipPath, caps) {
+export async function readKit(zipPath, caps) {
+  const { registerHooks } = await import('node:module')
+  if (typeof registerHooks !== 'function')
+    throw new Error('Opening a Kenney ZIP needs Node.js 22.15 or later for module.registerHooks.')
+  await import('../../../packages/templates/tools/lib/ts-imports.mjs')
+  const { readZipFile } = await import('@gladoffice/platform/file-zip')
   const wanted = (name) =>
     /(^|\/)License\.txt$/i.test(name) ||
     /\/(GLB|GLTF) format\//i.test(name) ||
     /^Models\/.*\.(glb|gltf|bin|png|jpe?g|webp)$/i.test(name)
-  const files = unzipCapped(
-    readFileSync(zipPath),
-    caps,
-    (name, size) => wanted(name) && size < 64 * 1024 * 1024,
-  )
-  return new Map(Object.entries(files).map(([name, bytes]) => [name, Buffer.from(bytes)]))
+  const fd = openSync(zipPath, 'r')
+  try {
+    const limits = caps
+      ? { maxParts: caps.count, maxPartBytes: caps.entry, maxTotalBytes: caps.total }
+      : undefined
+    const files = readZipFile(fd, limits, (name, size) => wanted(name) && size < 64 * 1024 * 1024)
+    return new Map(
+      Object.entries(files).map(([name, bytes]) => [
+        name,
+        Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength),
+      ]),
+    )
+  } finally {
+    closeSync(fd)
+  }
 }
 
 /** The kit's licence text, when it dedicates the kit to the public domain with CC0. */

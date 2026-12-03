@@ -107,9 +107,13 @@ export const sheetsTasks = {
     return written
   },
   /** The Office compatibility repair; null when the package needed none. */
-  async repair(_context: EngineTaskContext, bytes: Uint8Array): Promise<Uint8Array | null> {
+  async repair(
+    _context: EngineTaskContext,
+    bytes: Uint8Array,
+    input: Uint8Array | null,
+  ): Promise<Uint8Array | null> {
     const { repairPackage } = await import('@gladoffice/ooxml-repair')
-    const repaired = await repairPackage(bytes, 'xlsx')
+    const repaired = await repairPackage(bytes, 'xlsx', { input })
     return repaired === bytes ? null : repaired
   },
 }

@@ -101,11 +101,12 @@ async function importable(
   if (isGladsheet(file)) {
     const { openGladsheet } = await import('./gladsheet-format')
     const { xlsx, review, newer } = openGladsheet(file.bytes)
-    return { file: { ...file, bytes: xlsx }, review, ...(newer ? { newer } : {}) }
+    return { file: { ...file, bytes: xlsx }, generated: true, review, ...(newer ? { newer } : {}) }
   }
   if (isConvertedFormat(extension)) {
     const converted = await toXlsx(file.bytes, extension)
-    if (converted && (await keeps(extension))) return { file: { ...file, bytes: converted } }
+    if (converted && (await keeps(extension)))
+      return { file: { ...file, bytes: converted }, generated: true }
     bytes = converted ?? (await client.convertWorkbook(file.bytes))
   } else if (extension === 'numbers') bytes = (await toXlsx(file.bytes, 'numbers')) ?? undefined
   else if (extension === 'xlsb') bytes = await client.convertWorkbook(file.bytes)
@@ -131,6 +132,7 @@ async function importable(
   }
   if (!bytes) return { file }
   return {
+    generated: true,
     file: {
       id: crypto.randomUUID(),
       name: `${stem}.xlsx`,
@@ -148,6 +150,7 @@ interface CsvSource {
 }
 /** What a workbook opens from: its file, or for a CSV the text it is built from. */
 interface Source {
+  generated?: boolean
   file: OfficeFile
   csv?: CsvSource | undefined
   /** a merged .gladsheet's cells to review (docs/spec/gladsheet.md, The check on open) */
@@ -157,6 +160,7 @@ interface Source {
 }
 
 type Session = {
+  officeInput: Uint8Array | null
   file: OfficeFile
   metadata: WorkbookFile
   sheetNames: Map<string, string>
@@ -324,7 +328,11 @@ export async function createSheetsBridge(
   let chosenInfo: DocInfo | null = null
   /** The bytes a split save started from, until its last phase. */
   let splitSaveOriginal: Uint8Array | undefined
-  const open = async ({ file, csv, review, newer }: Source, isNew = false): Promise<Session> => {
+  const open = async (
+    { file, csv, review, newer, generated }: Source,
+    isNew = false,
+  ): Promise<Session> => {
+    const officeInput = csv || generated || isNew ? null : file.bytes
     let raw: Record<string, unknown>
     let sha256: string
     if (csv) {
@@ -356,6 +364,7 @@ export async function createSheetsBridge(
     if (newer) raw = { ...raw, newerMinor: true }
     const metadata = await workbookMetadata(raw, file, isNew, sha256)
     const session = {
+      officeInput,
       file,
       metadata,
       sheetNames: new Map(metadata.sheets.map((sheet) => [sheet.id, sheet.name])),
@@ -521,7 +530,7 @@ export async function createSheetsBridge(
       const file = original?.file ?? (await context.platform.files.get(id))
       if (!file) return null
       const reopened = await open(
-        { file, csv: original?.csv },
+        { file, csv: original?.csv, generated: original?.officeInput === null },
         original?.metadata.unsavedNew === true,
       )
       if (original === current) {
@@ -787,6 +796,7 @@ export async function createSheetsBridge(
         // in the engine worker, on the bytes it already holds (spreadsheet.md, Off the page)
         const changed = await client.run<Uint8Array | null>('repair', [
           client.hold(from ?? captured.bytes),
+          current.officeInput ? client.hold(current.officeInput) : null,
         ])
         repaired = changed ?? captured.bytes
         lastRepair = from ? { from, changed: changed?.slice() } : undefined
@@ -796,12 +806,12 @@ export async function createSheetsBridge(
       // shows the macros notice)
       if ((target === 'xlsx' || isConvertedFormat(target)) && hasMacros(repaired)) {
         const { dropMacros } = await import('@gladoffice/ooxml-repair')
-        repaired = await dropMacros(repaired)
+        repaired = await dropMacros(repaired, { generated: true })
       }
       // the Info chosen in this session, after the repair (docs/spec/document-info.md, Editors)
       if (chosenInfo) {
         const { writeDocInfo } = await import('@gladoffice/ooxml-repair/doc-info-write')
-        repaired = await writeDocInfo(repaired, 'xlsx', chosenInfo)
+        repaired = await writeDocInfo(repaired, 'xlsx', chosenInfo, true)
       }
       const file = { ...captured, bytes: repaired }
       const name = `${file.name.replace(/\.[^.]+$/, '')}.${target}`

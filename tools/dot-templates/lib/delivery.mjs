@@ -6,15 +6,25 @@
  * the file reads of `readZip`; a delivered file is data, never run.
  */
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+} from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import '../../../packages/templates/tools/lib/ts-imports.mjs'
+import {
+  hashDeliveryFile,
+  joinDeliveryParts,
+  readDeliveryZip,
+} from '../../../packages/templates/tools/lib/unpack-delivery.mjs'
 import {
   assetName,
   forEachPictureSource,
 } from '../../../packages/templates/scripts/picture-sources.mjs'
-
-const { unzipCapped } = await import('@gladoffice/platform/unzip-capped')
 
 export const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 
@@ -38,23 +48,21 @@ const ALLOWED = [
 ]
 
 /**
- * The zip's bytes: the file itself, or a split delivery (`<zip>.part001` …, IMPORT.md)
- * joined in order. Checks the outer `<label>-SHA256.txt` beside it when there is one
+ * Read the allowed files from disk, joining a split delivery in the work folder first. Checks the outer `<label>-SHA256.txt` beside it when there is one
  * (`sha  name  size` per line); returns the problems found with it.
  */
-export function readZip(path) {
+export async function readZip(path, work) {
   const problems = []
-  let bytes
   let name = basename(path)
   const part = /^(.*\.zip)\.part\d{3}$/.exec(name)
   const dir = dirname(path)
+  let parts = []
   if (part) {
     name = part[1]
-    const parts = readdirSync(dir)
+    parts = readdirSync(dir)
       .filter((f) => f.startsWith(`${name}.part`) && /\.part\d{3}$/.test(f))
       .sort()
-    bytes = Buffer.concat(parts.map((p) => readFileSync(join(dir, p))))
-  } else bytes = readFileSync(path)
+  }
   const label = /gladoffice-templates-(T[12]-B\d{2}(?:-r\d+)?)-/.exec(name)?.[1]
   const sums = label && join(dir, `${label}-SHA256.txt`)
   if (sums && existsSync(sums)) {
@@ -65,27 +73,33 @@ export function readZip(path) {
         problems.push(`${file} (named in ${basename(sums)}) is missing`)
         continue
       }
-      const got = readFileSync(at)
-      if (sha256(got) !== hash) problems.push(`${file}: SHA-256 differs from ${basename(sums)}`)
-      if (size && Number(size) !== got.length)
+      if ((await hashDeliveryFile(at)) !== hash)
+        problems.push(`${file}: SHA-256 differs from ${basename(sums)}`)
+      if (size && Number(size) !== statSync(at).size)
         problems.push(`${file}: size differs from ${basename(sums)}`)
     }
   }
-  return { bytes, name, problems }
-}
-
-/** The zip's entries as `{ path: Uint8Array }`; refuses names outside the delivery layout. */
-export function unpack(bytes, caps) {
-  const problems = []
-  const files = unzipCapped(bytes, caps, (path) => {
+  const select = (path) => {
     if (path.endsWith('/')) return false
     if (path.includes('..') || path.startsWith('/') || !ALLOWED.some((re) => re.test(path))) {
       problems.push(`unexpected file in the delivery: ${path}`)
       return false
     }
     return true
-  })
-  return { files, problems }
+  }
+  if (!part) return { files: await readDeliveryZip(path, false, select), name, problems }
+  mkdirSync(work, { recursive: true })
+  const temp = mkdtempSync(join(work, 'join-'))
+  try {
+    const joined = join(temp, name)
+    await joinDeliveryParts(
+      parts.map((part) => join(dir, part)),
+      joined,
+    )
+    return { files: await readDeliveryZip(joined, true, select), name, problems }
+  } finally {
+    rmSync(temp, { recursive: true, force: true })
+  }
 }
 
 const text = (data) => Buffer.from(data).toString('utf8')
