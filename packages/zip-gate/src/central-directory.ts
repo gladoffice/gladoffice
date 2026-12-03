@@ -1,17 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * The central directory as JSZip reads it, ZIP64 included, shared by the zip bomb gate and
  * by `unzipCapped` (@gladoffice/platform), so the entries a cap checks are the entries a
- * reader opens (retro-hardening review r2, 2026-12-03; docs/spec/quality.md, Malformed files).
+ * reader opens (retro-hardening reviews r2 and r3, 2026-12-03; docs/spec/quality.md,
+ * Malformed files). The local-header pass and the latin1 names come from the gate's own
+ * reader.
  *
  * JSZip takes the last end-record signature in the file, switches to ZIP64 when any of six
  * end-record fields holds its marker, takes the last locator signature in the file and
- * resolves offsets from a moved base when the records leave a gap. Every layout where those
- * choices could land on other records than the plain reading is refused: the locator must sit
- * just before the end record, the ZIP64 record where it points, with no extensible data; the
- * directory must end where the ZIP64 record (or the end record) starts and be read to its last
- * byte; a classic field without its marker must equal the ZIP64 one; one disk only. JSZip reads
- * numbers through 32-bit shifts, so a ZIP64 value from 2^31 up is refused too.
+ * resolves offsets from a moved base when the records leave a gap. fflate's `unzipSync`
+ * (templates, compressed MusicXML) switches to ZIP64 whenever a locator sits just before the
+ * end record and reads an entry's ZIP64 field only then. Every layout where these readers
+ * could land on other records or sizes is refused rather than reconciled: the locator must sit
+ * just before the end record exactly when a marker announces ZIP64, the ZIP64 record where it
+ * points, with no extensible data; the directory must end where the ZIP64 record (or the end
+ * record) starts and be read to its last byte; a classic field without its marker must equal
+ * the ZIP64 one; one disk only; an entry's ZIP64 field appears only in a ZIP64 archive, once,
+ * with all three of its record's fields marked; the local header names the same name, flags
+ * and method. JSZip reads numbers through 32-bit shifts, so a ZIP64 value from 2^31 up is
+ * refused too.
  *
  * Free of Node builtins and of any other package: the engines' renderer bundles reach it.
  */
@@ -105,11 +113,15 @@ export function readCentralDirectory(bytes: Uint8Array, maxEntries = Infinity): 
       throw corrupt('the end record and the zip64 end record disagree')
     ;({ disk, cdDisk, onDisk, count, size, offset } = zip64)
     directoryEnd = record
+  } else if (eocd >= 20 && u32(eocd - 20) === ZIP64_LOCATOR_SIG) {
+    // fflate follows a locator whatever the end record says
+    throw corrupt('zip64 locator before an end record that announces no zip64')
   }
+  const isZip64 = directoryEnd !== eocd
   if (disk !== 0 || cdDisk !== 0) throw new Error('zip: multi-disk archives are not supported')
   if (onDisk !== count) throw corrupt('the entries on this disk differ from the total')
   if (count > maxEntries)
-    throw new Error(`zip rejected: ${count} entries exceeds the ${maxEntries} limit`)
+    throw new Error(`zip rejected: ${count} parts exceeds the ${maxEntries} limit`)
   if (offset > directoryEnd || size > directoryEnd - offset) throw corrupt()
   // JSZip takes a gap before the end records as prepended data and resolves every offset
   // from another base; the gate would then check records JSZip never reads.
@@ -130,26 +142,29 @@ export function readCentralDirectory(bytes: Uint8Array, maxEntries = Infinity): 
     let csize = u32(at + 20)
     let usize = u32(at + 24)
     let local = u32(at + 42)
-    if (usize === M32 || csize === M32 || local === M32) {
-      // JSZip reads them in this order from the last ZIP64 field, only where marked
-      let field = -1
-      let fieldEnd = -1
-      for (let pos = extraStart; pos + 4 < extraEnd;) {
-        const end = pos + 4 + u16(pos + 2)
-        if (end > extraEnd) throw corrupt('an extra field runs past its record')
-        if (u16(pos) === ZIP64_FIELD) [field, fieldEnd] = [pos + 4, end]
-        pos = end
+    // JSZip takes the last ZIP64 field and fflate the first: there must be one at most
+    let field = -1
+    let fieldLength = 0
+    for (let pos = extraStart; pos + 4 < extraEnd;) {
+      const end = pos + 4 + u16(pos + 2)
+      if (end > extraEnd) throw corrupt('an extra field runs past its record')
+      if (u16(pos) === ZIP64_FIELD) {
+        if (field >= 0) throw corrupt('two zip64 fields in one record')
+        field = pos + 4
+        fieldLength = end - field
       }
-      if (field < 0) throw corrupt('zip64 sizes without a zip64 field')
-      const take = () => {
-        if (field + 8 > fieldEnd) throw corrupt('zip64 field too short')
-        const value = u64(field)
-        field += 8
-        return value
-      }
-      if (usize === M32) usize = take()
-      if (csize === M32) csize = take()
-      if (local === M32) local = take()
+      pos = end
+    }
+    const marked = [usize, csize, local].filter((value) => value === M32).length
+    if (field >= 0 || marked) {
+      // a size both readers resolve alike, or none: a ZIP64 archive, all three fields
+      // marked, read in JSZip's and fflate's order
+      if (!isZip64) throw corrupt('zip64 field in an archive without zip64 end records')
+      if (field < 0 || marked !== 3 || fieldLength < 24)
+        throw corrupt('zip64 field and record disagree')
+      usize = u64(field)
+      csize = u64(field + 8)
+      local = u64(field + 16)
     }
     const rawName = bytes.subarray(at + 46, extraStart)
     entries.push({
@@ -167,12 +182,22 @@ export function readCentralDirectory(bytes: Uint8Array, maxEntries = Infinity): 
   // the directory is read to its last byte, so no record past the count reaches it unchecked.
   if (at !== directoryEnd) throw corrupt('the central directory holds more than it counts')
 
-  // The local header's own lengths win: they may differ from the central copy.
+  // The local header's own lengths win: they may differ from the central copy. Its name,
+  // flags and method may not: JSZip opens the local name, the caps checked the central one.
   for (const entry of entries) {
     const header = entry.dataStart
     if (header + 30 > bytes.length || u32(header) !== LOCAL_SIG)
       throw corrupt(`corrupt local header for ${entry.name}`)
-    const start = header + 30 + u16(header + 26) + u16(header + 28)
+    const nameLength = u16(header + 26)
+    const start = header + 30 + nameLength + u16(header + 28)
+    if (
+      u16(header + 6) !== entry.flags ||
+      u16(header + 8) !== entry.method ||
+      nameLength !== entry.rawName.length ||
+      header + 30 + nameLength > bytes.length ||
+      bytes.subarray(header + 30, header + 30 + nameLength).some((b, i) => b !== entry.rawName[i])
+    )
+      throw corrupt(`local header for ${entry.name} differs from its central record`)
     if (start > bytes.length || entry.csize > bytes.length - start)
       throw corrupt(
         `entry ${entry.name} declares ${entry.csize} bytes at ${start}, ` +

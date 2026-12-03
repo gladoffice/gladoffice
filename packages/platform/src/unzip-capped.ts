@@ -29,7 +29,20 @@ const refuse = (why: string): never => {
   throw new Error(`zip rejected: ${why}`)
 }
 
-/** `data` inflated into exactly `size` bytes; one byte more, or fewer, is refused. */
+/**
+ * fflate's streaming state (fflate 0.8): `s.f` the last block begun, `s.l` a block still
+ * open, `p` the input not yet consumed, `s.p` the bits already read of its first byte.
+ */
+interface InflateState {
+  s: { f?: number; l?: unknown; p: number }
+  p: Uint8Array
+}
+
+/**
+ * `data` inflated into exactly `size` bytes; one byte more, or fewer, is refused, and so is
+ * input left after the end of the DEFLATE stream (fflate would copy that tail again on every
+ * later step).
+ */
 function inflateExactly(data: Uint8Array, size: number, name: string): Uint8Array {
   const out = new Uint8Array(size)
   let filled = 0
@@ -41,14 +54,26 @@ function inflateExactly(data: Uint8Array, size: number, name: string): Uint8Arra
       filled += chunk.length
     }
   })
+  const state = inflate as unknown as InflateState
+  let left = 0
   try {
-    for (let at = 0; !over && (at < data.length || at === 0); at += STEP)
-      inflate.push(data.subarray(at, at + STEP), at + STEP >= data.length)
+    for (let at = 0; ;) {
+      const chunk = data.subarray(at, at + STEP)
+      at += chunk.length
+      inflate.push(chunk, at >= data.length)
+      if (over) break
+      if (state.s.f && !state.s.l) {
+        left = state.p.length - (state.s.p & 7 ? 1 : 0) + (data.length - at)
+        break
+      }
+      if (at >= data.length) break
+    }
   } catch (error) {
     refuse(`${name} cannot be inflated (${error instanceof Error ? error.message : error})`)
   }
   if (over || filled !== size)
     refuse(`${name} holds ${over ? 'more' : 'fewer'} bytes than it declares`)
+  if (left > 0) refuse(`${name} keeps ${left} compressed bytes after its end`)
   return out
 }
 

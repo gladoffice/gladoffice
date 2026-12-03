@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // A small zip (a dotLottie, a HyperFrames composition) read whole with caps on what its
 // entries declare (security review 2026-11-13).
-import { strToU8, zipSync } from 'fflate'
+import { deflateSync, strToU8, zipSync } from 'fflate'
 import { expect, test, vi } from 'vitest'
 import { unzipCapped } from '../src/unzip-capped'
+
+const CAPS = { entry: 4 << 20, total: 4 << 20, count: 8 }
 
 /** Bytes fflate produced while inflating, the work an under-declared entry costs. */
 const work = vi.hoisted(() => ({ bytes: 0 }))
@@ -97,13 +99,56 @@ test('an entry that declares too little stops inflating just past its claim', ()
   expect(work.bytes).toBeLessThan(8 << 20)
 })
 
+/** A one-entry deflated zip whose compressed extent is `data`, declaring `size`. */
+function oneDeflated(data: Uint8Array, size: number): Uint8Array {
+  const name = strToU8('a.bin')
+  const out = new Uint8Array(30 + name.length + data.length + 46 + name.length + 22)
+  const view = new DataView(out.buffer)
+  const header = (at: number, signature: number, central: boolean) => {
+    view.setUint32(at, signature, true)
+    const shift = central ? 2 : 0
+    view.setUint16(at + 8 + shift, 8, true)
+    view.setUint32(at + 18 + shift, data.length, true)
+    view.setUint32(at + 22 + shift, size, true)
+    view.setUint16(at + 26 + shift, name.length, true)
+    out.set(name, at + (central ? 46 : 30))
+  }
+  header(0, 0x04034b50, false)
+  out.set(data, 30 + name.length)
+  const central = 30 + name.length + data.length
+  header(central, 0x02014b50, true)
+  const end = central + 46 + name.length
+  view.setUint32(end, 0x06054b50, true)
+  view.setUint16(end + 8, 1, true)
+  view.setUint16(end + 10, 1, true)
+  view.setUint32(end + 12, 46 + name.length, true)
+  view.setUint32(end + 16, central, true)
+  return out
+}
+
+test('a DEFLATE stream that ends before its compressed extent is refused, and not read on', () => {
+  const content = strToU8('hello hello hello')
+  const stream = deflateSync(content)
+  expect(unzipCapped(oneDeflated(stream, content.length), CAPS)['a.bin']).toEqual(content)
+  // 1 MiB left after the end of the stream: refused, without feeding the tail on
+  const tail = new Uint8Array(stream.length + (1 << 20))
+  tail.set(stream)
+  expect(() => unzipCapped(oneDeflated(tail, content.length), CAPS)).toThrow(/after its end/)
+  // one byte left
+  const one = new Uint8Array(stream.length + 1)
+  one.set(stream)
+  expect(() => unzipCapped(oneDeflated(one, content.length), CAPS)).toThrow(/after its end/)
+})
+
 test('the entry count is capped from the end record before any name is read', () => {
   const end = new Uint8Array(22)
   const view = new DataView(end.buffer)
   view.setUint32(0, 0x06054b50, true)
   view.setUint16(8, 50000, true)
   view.setUint16(10, 50000, true)
-  expect(() => unzipCapped(end, { entry: 1024, total: 4096, count: 8 })).toThrow(/50000 entries/)
+  expect(() => unzipCapped(end, { entry: 1024, total: 4096, count: 8 })).toThrow(
+    /50000 parts exceeds/,
+  )
 })
 
 /** `zip` with every entry's declared size set to `size` (both headers) */
