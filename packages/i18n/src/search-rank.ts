@@ -150,8 +150,33 @@ const MEET = new RegExp(
   'gu',
 )
 
-/** a normalized text with a word boundary wherever CJK meets another script */
-const apart = (text: string) => (UNSPACED.test(text) ? text.replace(MEET, '$1$2 ') : text)
+/** Thai, Lao, Myanmar and Khmer letters, written without spaces between words */
+const DICTIONARY = '\\p{Script=Thai}\\p{Script=Lao}\\p{Script=Myanmar}\\p{Script=Khmer}'
+const DICTIONARY_LETTER = new RegExp(`[${DICTIONARY}]`, 'u')
+const DICTIONARY_RUN = new RegExp(`[${DICTIONARY}]+`, 'gu')
+/** the platform's word dictionaries for these scripts (none: a run stays one word) */
+const dictionaryWords =
+  typeof Intl === 'object' && typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter('th', { granularity: 'word' })
+    : null
+
+/**
+ * a normalized text with a word boundary wherever CJK meets another script, and between the
+ * dictionary words of a Thai, Lao, Myanmar or Khmer run
+ */
+function apart(text: string) {
+  let out = UNSPACED.test(text) ? text.replace(MEET, '$1$2 ') : text
+  if (dictionaryWords && DICTIONARY_LETTER.test(out))
+    out = out
+      .replace(
+        DICTIONARY_RUN,
+        (run) =>
+          ` ${Array.from(dictionaryWords.segment(run), ({ segment }) => segment).join(' ')} `,
+      )
+      .replace(/ +/g, ' ')
+      .trim()
+  return out
+}
 
 /** a CJK word long enough to count inside a longer run */
 const insideWord = (word: string) => UNSPACED.test(word) && [...word].length >= 2
@@ -248,8 +273,22 @@ export function* buildNamesIndex<K>(
     if (!list) map.set(part, [at])
     else if (list[list.length - 1] !== at) list.push(at)
   }
-  const raw: string[] = []
-  const owner: number[] = []
+  // a slice's names, read from `entries` only as the slice is indexed
+  let raw: string[] = []
+  let owner: number[] = []
+  const indexSlice = () => {
+    normalizeNames(raw).forEach((normalized, i) => {
+      const text = apart(normalized)
+      const at = owner[i]!
+      const own = texts[at]!
+      if (!text || own.includes(text)) return
+      own.push(text)
+      for (const word of text.split(' ')) add(byWord, word, at)
+      if (UNSPACED.test(text)) for (const char of text) if (char !== ' ') add(byChar, char, at)
+    })
+    raw = []
+    owner = []
+  }
   for (const [key, names] of entries) {
     for (const name of names) {
       if (!name) continue
@@ -258,19 +297,12 @@ export function* buildNamesIndex<K>(
     }
     keys.push(key)
     texts.push([])
+    if (raw.length >= slice) {
+      indexSlice()
+      yield
+    }
   }
-  for (let from = 0; from < raw.length; from += slice) {
-    if (from) yield
-    normalizeNames(raw.slice(from, from + slice)).forEach((normalized, i) => {
-      const text = apart(normalized)
-      const at = owner[from + i]!
-      const own = texts[at]!
-      if (!text || own.includes(text)) return
-      own.push(text)
-      for (const word of text.split(' ')) add(byWord, word, at)
-      if (UNSPACED.test(text)) for (const char of text) if (char !== ' ') add(byChar, char, at)
-    })
-  }
+  indexSlice()
   return {
     tiers(query, lang = 'en') {
       const out = new Map<K, number>()
@@ -280,7 +312,9 @@ export function* buildNamesIndex<K>(
       // the items with a name holding the first word: whole, or inside a CJK run
       const first = wanted[0]!
       const candidates = new Set(byWord.get(first))
-      if (insideWord(first)) for (const at of byChar.get([...first][0]!) ?? []) candidates.add(at)
+      // a CJK word, even of one character, may end a prefix of a name (after a stop word)
+      if (UNSPACED.test(first))
+        for (const at of byChar.get([...first][0]!) ?? []) candidates.add(at)
       for (const at of candidates) {
         let best = 0
         for (const text of texts[at]!) {

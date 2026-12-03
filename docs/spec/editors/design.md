@@ -279,15 +279,19 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     holding its first word cost), so the gallery's All view, a category, the Templates panel,
     the agent and the CLI all list them so. The results never wait for the names files: when
     they are not in by the time the search has its results, that search keeps the search's
-    order, and a file that fails is not asked for again until the interface language changes
-    or the page reloads. The CLI's and MCP's `design search` take the query's language
+    order, and a file that fails (one category's, in one language) is not asked for again,
+    in any scope, until the interface language changes (to English too) or the page
+    reloads; a query typed over while the names index builds ranks no names. The CLI's and MCP's `design search` take the query's language
     (`--lang`, `lang`; default English). A template the query names by id still comes
     before them.
     Acceptance: `a template named by the query comes first, then names holding the phrase`,
     `a name matches without its function words required`, `names first changes only the
 order`, `a short query does not promote names that only contain it inside a word`, `a
-one-letter query keeps the engine order`, `a name from the names files counts`
-    (`packages/artboard/src/gallery/catalogSearch.test.ts`), `"The Lantern Below" typed into
+one-letter query keeps the engine order`, `a name from the names files counts`, `a failed
+names file is asked for again after a change to English and back, not for another scope`,
+    `a search replaced while its names index builds ranks no names`
+    (`packages/artboard/src/gallery/catalogSearch.test.ts`), `CLI search names a template by
+its name in --lang first` (`packages/cli/tests/catalog-search.test.ts`), `"The Lantern Below" typed into
 the gallery shows its template first` (`packages/artboard/src/gallery/names-first-gallery.test.ts`),
     `"The Lantern Below" lists its
 template first` and `a name in another language comes first`
@@ -485,9 +489,10 @@ names file of another language adds nothing` (`packages/artboard/src/gallery/cat
         text; a query typed again while the files load waits for the same files and shows
         only its own results, and the query it replaced reads no index once its files are in
         (reading a word sorts its postings on the main thread; `searchCatalog`'s `replaced`).
-        A `.cjk` file carries the fingerprint of the ids it was built for, as its `.idx` does:
-        one from another build (the site updated after the words arrived) is answered from
-        the text (retro review, 2026-12-02). A category file's documents are in the summary's file order,
+        A category's `.idx` and `.cjk` both carry the fingerprint of its build (its ids in
+        order and each one's indexed text, `buildFingerprint`): a `.cjk` from another build
+        (the site updated after the words arrived, even by a title alone) is answered from
+        the text (retro review, 2026-12-02; second review, 2026-12-03). A category file's documents are in the summary's file order,
         the scope's in the ranked order, so a word's documents come out of order once
         renumbered. They are sorted when a search first reads the word (`Joined.data`,
         `sortDocuments`), never all at once on arrival: sorting each of the catalogue's
@@ -533,7 +538,8 @@ Fast 4G too` (`packages/artboard/src/gallery/catalogSearch.test.ts`, structural,
 text`, `a query typed again while the first one loads shows only its own results`
           (`e2e/web/template-search-time.spec.ts`), `a search whose query was replaced reads no
 index` (`packages/artboard/src/gallery/catalogSearch.test.ts`), `a CJK file built for other
-templates or another order is staged from the text` (`packages/artboard/src/search/templateSearch.test.ts`),
+templates or another order is staged from the text`, `a CJK file built from other text for
+the same templates is staged from the text` (`packages/artboard/src/search/templateSearch.test.ts`),
           `sorts a word's documents only when it
 is read` (`packages/artboard/src/search/joined.test.ts`), `a loaded category can be
 searched again offline` (`e2e/web/catalog-split.spec.ts`).

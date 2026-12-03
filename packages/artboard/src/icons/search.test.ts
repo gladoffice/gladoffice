@@ -27,6 +27,13 @@ describe('searchIconNames', () => {
     )
   })
 
+  // second review: a stop word of the interface language alone keeps the set's order
+  it("a query of the interface language's stop words alone keeps the order", () => {
+    const set = ['yang-yin', 'yang']
+    expect(searchIconNames(set, 'yang', 'id')).toEqual(['yang-yin', 'yang'])
+    expect(searchIconNames(set, 'yang')).toEqual(['yang', 'yang-yin'])
+  })
+
   it('names first changes only the order of the icons', () => {
     // the hits: the query in the name's words, or without spaces in the name without hyphens
     expect(new Set(searchIconNames(lucide, 'arrowup'))).toEqual(

@@ -237,49 +237,71 @@ export async function searchCatalog(
   if (replaced?.aborted) return []
   const ranked = engine.search(query)
   // names files still on their way never hold the results back: the search's order
-  if (!prepared || !files.in) return withNamed(ranked)
+  if (!prepared || !files.in) return replaced?.aborted ? [] : withNamed(ranked)
   await prepared
+  // a query typed over while its names index built ranks no names
+  if (replaced?.aborted) return []
   return withNamed((await pending).namesFirst(ranked, query, lang, files.names))
 }
 
-/** each library's names files of a scope and language, merged (one object while it lasts) */
+/**
+ * each library's names files by language and category, the files that failed in the interface
+ * language last asked for, and each scope's merged names (the names index keys on that object)
+ */
 const scopeNamesCache = new WeakMap<
   TemplateCatalog,
-  { lang: string; byKey: Map<string, Promise<TemplateNames>>; failed: Set<string> }
+  {
+    lang: string
+    files: Map<string, Promise<TemplateNames>>
+    failed: Set<string>
+    merged: Map<string, Promise<TemplateNames>>
+  }
 >()
 
 /**
  * The names in `lang` of the templates in `categories` from the catalogue's names files
  * (`loadNames`: the languages whose names are not in the metadata), loaded beside the search;
  * undefined without a loader. A file that fails leaves its names out until the interface
- * language changes (or the page reloads): every keystroke would ask for it again otherwise.
+ * language changes (English included) or the page reloads: every keystroke, or another
+ * scope, would ask for it again otherwise. One merged object per scope while its files last.
  */
 async function scopeNames(
   library: TemplateCatalog,
   categories: string[],
   lang: string,
 ): Promise<TemplateNames | undefined> {
-  if (!library.loadNames || lang === 'en') return undefined
+  if (!library.loadNames) return undefined
   let cache = scopeNamesCache.get(library)
-  if (!cache) scopeNamesCache.set(library, (cache = { lang, byKey: new Map(), failed: new Set() }))
+  if (!cache)
+    scopeNamesCache.set(
+      library,
+      (cache = { lang, files: new Map(), failed: new Set(), merged: new Map() }),
+    )
   if (cache.lang !== lang) {
-    for (const key of cache.failed) cache.byKey.delete(key)
+    for (const key of cache.failed) cache.files.delete(key)
     cache.failed.clear()
+    cache.merged.clear()
     cache.lang = lang
   }
-  const { byKey, failed } = cache
-  const key = `${lang}:${[...categories].sort().join(',')}`
-  let pending = byKey.get(key)
-  if (!pending) {
-    pending = Promise.all(
-      categories.map((category) =>
-        library.loadNames!(category, lang).catch(() => {
+  if (lang === 'en') return undefined
+  const { files, failed, merged } = cache
+  const scope = `${lang}:${[...categories].sort().join(',')}`
+  const known = merged.get(scope)
+  if (known) return known
+  const names = Promise.all(
+    categories.map((category) => {
+      const key = `${lang}:${category}`
+      let file = files.get(key)
+      if (!file) {
+        file = library.loadNames!(category, lang).catch(() => {
           failed.add(key)
           return {}
-        }),
-      ),
-    ).then((files) => Object.assign({}, ...files) as TemplateNames)
-    byKey.set(key, pending)
-  }
-  return pending
+        })
+        files.set(key, file)
+      }
+      return file
+    }),
+  ).then((all) => Object.assign({}, ...all) as TemplateNames)
+  merged.set(scope, names)
+  return names
 }

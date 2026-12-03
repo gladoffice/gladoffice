@@ -456,6 +456,54 @@ describe('names first', () => {
     expect(engine.search('gato').length).toBeGreaterThan(0)
   })
 
+  // second review: a failure is per file and per language, forgotten on any language change
+  it('a failed names file is asked for again after a change to English and back, not for another scope', async () => {
+    let offline = true
+    const loadNames = vi.fn(
+      async (_category: string, lang: string): Promise<Record<string, string>> => {
+        if (lang === 'en' || !offline) return {}
+        throw new Error('offline')
+      },
+    )
+    const asked = (category: string) =>
+      loadNames.mock.calls.filter(([c, lang]) => c === category && lang === 'es').length
+    const flyer = { ...short[0]!, id: 'flyer-gato', name: 'Gato Flyer', category: 'flyer' }
+    const all = [...short, flyer]
+    const library = shortLibrary({
+      loadNames,
+      index: all,
+      loadCategory: async (category: string) => all.filter((m) => m.category === category),
+    })
+    await searchCatalog(library, 'gato', 'es')
+    expect(asked('poster')).toBe(1)
+    // another scope in the same language asks for no file again
+    await searchCatalog(library, 'gato', 'es', ['poster'])
+    expect(asked('poster')).toBe(1)
+    // English, then Spanish again: the failed file is asked for again
+    offline = false
+    await searchCatalog(library, 'gato', 'en')
+    await searchCatalog(library, 'gato', 'es')
+    expect(asked('poster')).toBe(2)
+    expect(asked('flyer')).toBe(2)
+  })
+
+  it('a search replaced while its names index builds ranks no names', async () => {
+    const loadNames = vi.fn(
+      async (_category: string, _lang: string): Promise<Record<string, string>> => ({}),
+    )
+    const library = shortLibrary({ loadNames })
+    const engine = await getCatalogSearch(library)
+    const replaced = new AbortController()
+    const search = engine.search.bind(engine)
+    const spy = vi.spyOn(engine, 'search').mockImplementation((query) => {
+      const ids = search(query)
+      replaced.abort()
+      return ids
+    })
+    expect(await searchCatalog(library, 'gato', 'es', undefined, replaced.signal)).toEqual([])
+    spy.mockRestore()
+  })
+
   it('a one-character query or one of stop words alone loads no names', async () => {
     const loadNames = vi.fn(
       async (_category: string, _lang: string): Promise<Record<string, string>> => ({}),

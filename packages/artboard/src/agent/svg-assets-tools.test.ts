@@ -6,6 +6,7 @@ import type { Reply, ToolExecution } from '@gladoffice/platform'
 import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, ImageElement } from '../types'
 import { createDocument, createImage, createText } from '../utils/factory'
+import { svgAssetHits } from './svg-asset-tools'
 import { createArtboardAgentSurface } from './surface'
 
 function design(): ArtboardDocument {
@@ -96,5 +97,21 @@ describe('the SVG assets tools', () => {
     } finally {
       spy.mockRestore()
     }
+  })
+
+  // second review of names first: the names index keys on the list, built once a language
+  it('repeated searches in a language reuse one asset list', async () => {
+    const asset = { id: 'dog', name: 'Dog', tags: [], width: 1, height: 1 }
+    const samples = {
+      loadSvgAssets: vi.fn(async (_lang: string) => [asset]),
+      searchSvgAssets: vi.fn((assets: unknown[]) => assets),
+    } as unknown as Parameters<typeof svgAssetHits>[0]
+    await svgAssetHits(samples, 'dog', 1, 'en')
+    await svgAssetHits(samples, 'dog', 1, 'en')
+    const calls = vi.mocked(samples.searchSvgAssets).mock.calls
+    expect(calls[1]![0]).toBe(calls[0]![0])
+    expect(samples.loadSvgAssets).toHaveBeenCalledTimes(1)
+    await svgAssetHits(samples, 'chien', 1, 'fr')
+    expect(vi.mocked(samples.loadSvgAssets).mock.calls.map(([lang]) => lang)).toEqual(['en', 'fr'])
   })
 })

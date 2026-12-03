@@ -12,7 +12,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { QrCode, Search } from 'lucide'
-  import { t } from '../../i18n'
+  import { locale, t } from '../../i18n'
   import { ICON_WEIGHTS } from '../../types'
   import {
     ICON_WEIGHT_LABELS,
@@ -71,7 +71,7 @@
       const featured = FEATURED_ICONS.map((n) => (choice.library === 'lucide' ? n : kebab(n)))
       return featured.filter((n) => have.has(n)).slice(0, expanded ? undefined : 18)
     }
-    return searchIconNames(all, q).slice(0, MAX_RESULTS)
+    return searchIconNames(all, q, locale.current).slice(0, MAX_RESULTS)
   })
 
   /** a Phosphor icon drawn in the panel: the duotone layer at 0.2 */

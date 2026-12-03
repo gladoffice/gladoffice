@@ -205,6 +205,29 @@ describe('namesFirst', () => {
     const thai = namesIndex([['map', ['แผนที่เสียงหลังฝน']]])
     expect(thai.tiers('ผน').has('map')).toBe(false)
     expect(thai.tiers('แผนที่เสียงหลังฝน').get('map')).toBe(TIER.EXACT)
+    // second review: a Thai name's words are its dictionary words, written without spaces
+    expect(thai.tiers('แผนที่').get('map')).toBe(TIER.PREFIX)
+    expect(thai.tiers('เสียง').get('map')).toBe(TIER.ALL_IN_NAME)
+  })
+
+  it('a one-character CJK word can end a prefix of a name after a stop word', () => {
+    const poster = namesIndex([['poster', ['The 海報']]])
+    expect(poster.tiers('the 海').get('poster')).toBe(TIER.PREFIX)
+    // and it is still no whole word of its own
+    expect(poster.tiers('海').has('poster')).toBe(false)
+  })
+
+  it('the first slice reads no more entries than a slice holds', () => {
+    let read = 0
+    function* entries() {
+      for (let i = 0; i < 100; i++) {
+        read++
+        yield [i, [`name ${i}`]] as const
+      }
+    }
+    const steps = buildNamesIndex(entries(), 10)
+    steps.next()
+    expect(read).toBeLessThanOrEqual(10)
   })
 
   it('names the fast path keeps as written are exact matches of themselves', () => {

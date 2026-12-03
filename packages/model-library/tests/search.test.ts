@@ -253,4 +253,10 @@ describe('search for agents', () => {
     expect(hits.length).toBeLessThanOrEqual(5)
     expect(Object.keys(hits[0]!).sort()).toEqual(['category', 'id', 'name', 'size', 'triangles'])
   })
+
+  // second review of names first: a query's own language loads that catalogue
+  it("an agent's query in a language searches that language's names", async () => {
+    const [hit] = await searchForAgent({ query: 'Bol en grès', lang: 'fr' }, 1)
+    expect(hit).toMatchObject({ id: 'gladoffice-originals-stoneware-bowl', name: 'Bol en grès' })
+  })
 })

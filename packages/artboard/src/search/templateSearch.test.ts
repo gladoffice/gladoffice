@@ -14,7 +14,13 @@ import {
 } from './templateSearch'
 import { Stager, styleWords, toIndexed } from './stage'
 import { Joined } from './joined'
-import { decodeCjk, encodeStaged, idsFingerprint } from './staged-file.mjs'
+import {
+  buildFingerprint,
+  decodeCjk,
+  decodeWords,
+  encodeStaged,
+  idsFingerprint,
+} from './staged-file.mjs'
 import type { TemplateMeta } from '../types'
 
 /** a promise and its resolve */
@@ -377,21 +383,23 @@ describe('lazyTemplateSearch', () => {
 
     function prebuilt(rows: TemplateMeta[], data: SearchResources) {
       const stager = new Stager()
-      rows.forEach((m, i) => {
+      const texts = rows.map((m, i) => {
         const text = toIndexed(m, data.extras?.[m.id], data.styleWords)
         stager.add(text, i)
         stager.cjk(text, i)
+        return text
       })
       const docs = rows.length
+      const ids = rows.map((m) => m.id)
+      const build = buildFingerprint(ids, texts)
       return {
         index: encodeStaged(stager.packWords(), {
           docs,
           styles: [...styleWords(rows, data)],
-          ids: idsFingerprint(rows.map((m) => m.id)),
+          ids: idsFingerprint(ids),
+          build,
         }),
-        cjk: vi.fn(async () =>
-          encodeStaged(stager.packCjk(), { docs, ids: idsFingerprint(rows.map((m) => m.id)) }),
-        ),
+        cjk: vi.fn(async () => encodeStaged(stager.packCjk(), { docs, build })),
       }
     }
     const rows = metas.filter((m) => m.category === 'flyer')
@@ -533,11 +541,25 @@ describe('lazyTemplateSearch', () => {
       expect(fallback).toHaveBeenCalledTimes(1)
     })
 
-    it('a CJK file carries the fingerprint of its templates', () => {
+    // second review: the same ids in the same order, a title changed
+    it('a CJK file built from other text for the same templates is staged from the text', async () => {
       const staged = prebuilt(rows, resources)
-      return staged
-        .cjk()
-        .then((bytes) => expect(decodeCjk(bytes).ids).toBe(idsFingerprint(rows.map((m) => m.id))))
+      const retitled = rows.map((m, i) =>
+        i ? m : { ...m, i18n: { zh: { name: '茶会', tags: ['茶会标签'] } } },
+      ) as TemplateMeta[]
+      staged.cjk.mockImplementation(prebuilt(retitled, resources).cjk)
+      const fallback = text()
+      const search = source(staged, fallback)
+      await search.prepare('夜市')
+      expect(search.search('夜市')).toEqual(expected.search('夜市'))
+      expect(fallback).toHaveBeenCalledTimes(1)
+    })
+
+    it('a CJK file carries the fingerprint of its build, as its words file does', async () => {
+      const staged = prebuilt(rows, resources)
+      const build = decodeWords(staged.index).build
+      expect(build).toMatch(/\S/)
+      expect(decodeCjk(await staged.cjk()).build).toBe(build)
     })
 
     it("a category's search data that fails fails the search", async () => {

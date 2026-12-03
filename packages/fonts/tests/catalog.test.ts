@@ -24,6 +24,15 @@ describe('searchFonts', () => {
     expect(families('pt', 1)).toEqual([families('pt')[0]])
   })
 
+  // second review: a stop word of the interface language alone keeps the popularity order
+  it("a query of the interface language's stop words alone keeps the order", () => {
+    const popular = FONT_CATALOG.filter((font) => font.f.toLowerCase().includes('do')).map(
+      (font) => font.f,
+    )
+    expect(searchFonts('do', 'all', { limit: 5000, lang: 'pt' }).map((f) => f.f)).toEqual(popular)
+    expect(families('do', 5000)).not.toEqual(popular)
+  })
+
   it('names first changes only the order of the fonts', () => {
     for (const query of ['sans', 'serif', 'mono', 'pt', 'noto', 'zzz']) {
       const expected = FONT_CATALOG.filter((font) => font.f.toLowerCase().includes(query))

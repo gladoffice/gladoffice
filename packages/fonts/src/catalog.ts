@@ -86,6 +86,8 @@ export interface SearchFontsOptions {
   script?: string
   /** CJK style (fonts/cjkStyles) — when set, the western category is ignored */
   cjkStyle?: CjkStyle
+  /** the interface language: a query of its stop words alone names no family */
+  lang?: string
 }
 
 /** the catalogue's family names, indexed on the first search that can name one */
@@ -119,9 +121,10 @@ export function searchFonts(
   }
   if (hasCjkQuery) list = list.filter(supportsCjk)
   else if (q) list = list.filter((f) => f.f.toLowerCase().includes(q))
-  if (q && list.length > 1 && namesQuery(q)) {
+  const lang = o.lang ?? 'en'
+  if (q && list.length > 1 && namesQuery(q, lang)) {
     familyNames ??= namesIndex(FONT_CATALOG.map((font) => [font, [font.f]] as const))
-    list = namesFirst(list, q, familyNames)
+    list = namesFirst(list, q, familyNames, lang)
   }
   return list.slice(0, limit)
 }

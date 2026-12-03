@@ -18,6 +18,15 @@ export function idsFingerprint(ids) {
   return hex(forward) + hex(reverse)
 }
 
+/**
+ * A category build's fingerprint: its ids in order and each one's indexed text. Its `.idx`
+ * and `.cjk` both carry it, so a `.cjk` from another build (a site update between the two
+ * fetches, even one that only changes a title) is refused.
+ */
+export function buildFingerprint(ids, texts) {
+  return idsFingerprint(ids.map((id, i) => id + '\t' + JSON.stringify(texts[i])))
+}
+
 function append(out, n) {
   while (n >= 128) {
     out.push((n % 128) + 128)
@@ -177,6 +186,7 @@ function decode(bytes, words) {
     sizes,
     ids,
     styles,
+    build,
   } = JSON.parse(text.decode(bytes.subarray(0, newline)))
   if (
     v !== 1 ||
@@ -190,7 +200,7 @@ function decode(bytes, words) {
       (typeof ids !== 'string' ||
         !Array.isArray(styles) ||
         !styles.every((s) => typeof s === 'string'))) ||
-    (!words && ids !== undefined && typeof ids !== 'string')
+    (build !== undefined && typeof build !== 'string')
   )
     invalid()
   let at = newline + 1
@@ -219,8 +229,9 @@ function decode(bytes, words) {
     keys,
     offsets,
     postings,
-    // a CJK file names its templates too: it may arrive from a later build than the words
-    ...(words ? { lengths, styles, ids } : ids === undefined ? {} : { ids }),
+    ...(words ? { lengths, styles, ids } : {}),
+    // both files name their build: a CJK file may arrive from a later one than the words
+    ...(build === undefined ? {} : { build }),
   }
 }
 

@@ -11,6 +11,23 @@ import type { SvgAsset, SvgSamplesModule } from '../host/capabilities'
 
 type AssetSearch = Pick<SvgSamplesModule, 'loadSvgAssets' | 'searchSvgAssets'>
 
+/**
+ * each samples module's asset list per language, loaded once a session: the search's names
+ * index keys on the list, so a fresh list each call would build it again
+ */
+const lists = new WeakMap<object, Map<string, Promise<SvgAsset[]>>>()
+function assetsOf(samples: Pick<SvgSamplesModule, 'loadSvgAssets'>, lang: string) {
+  let byLang = lists.get(samples)
+  if (!byLang) lists.set(samples, (byLang = new Map()))
+  let list = byLang.get(lang)
+  if (!list) {
+    list = samples.loadSvgAssets(lang)
+    byLang.set(lang, list)
+    list.catch(() => byLang.delete(lang))
+  }
+  return list
+}
+
 /** One search hit as the model sees it */
 export interface SvgAssetHit {
   id: string
@@ -71,7 +88,7 @@ export async function svgAssetHits(
   if (!text) return null
   const n = Number.isInteger(limit) ? Math.min(20, Math.max(1, limit as number)) : 8
   const [assets, positions] = await Promise.all([
-    samples.loadSvgAssets(lang),
+    assetsOf(samples, lang),
     queryPositions(text, lang),
   ])
   const hits = samples
@@ -94,6 +111,6 @@ export async function findSvgAsset(
   id: unknown,
   lang: string,
 ): Promise<SvgAsset | { error: string }> {
-  const asset = (await samples.loadSvgAssets(lang)).find((a) => a.id === id)
+  const asset = (await assetsOf(samples, lang)).find((a) => a.id === id)
   return asset ?? { error: `no SVG asset "${String(id)}": use an id from svg_asset_search` }
 }

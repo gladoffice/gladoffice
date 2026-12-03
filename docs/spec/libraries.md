@@ -381,13 +381,17 @@ the interface language's names file names: editors/design.md, Templates › Name
    word boundary, in names and queries alike ("Forma" and the Japanese for "hiring" name
    "Studio Forma" glued to the Japanese for "hiring notice"). Thai, Lao, Khmer and Myanmar
    names match by whole words only, as spaced scripts do (a short run inside a Thai word
-   would name nearly everything). Known and accepted (review of 2026-12-02): a Japanese or
+   would name nearly everything); their words are written without spaces, so a name's and
+   a query's words there are the platform's dictionary words (`Intl.Segmenter`; second
+   review, 2026-12-03: the Thai for "map" names the template whose Thai title starts "map
+   of sounds after rain"). Known and accepted (review of 2026-12-02): a Japanese or
    Korean name with a space between its parts is not named by the parts typed as one run
    ("명함카드" does not name "명함 카드"; typed with the space, it names both).
 2. Function words (the shared stop-word lists: "the", "a", "an", "of", "and" and their
    equivalents in the interface language and English) are never required words, but they
    count for the whole name and the prefix. A query of one character, or of function words
-   alone, keeps the library's order and builds no index. The lists cover 12 of the 21
+   alone, keeps the library's order and builds no index. Every library reads the lists of
+   the interface language (Portuguese "do" alone keeps the fonts' popularity order). The lists cover 12 of the 21
    interface languages; Chinese (both), Japanese, Korean, Thai, Arabic, Hindi, Vietnamese
    and Hebrew have none yet, so their function words are still required words (open: lists
    from the translator, TODO.md).
@@ -395,11 +399,14 @@ the interface language's names file names: editors/design.md, Templates › Name
    (a template's base name may be in another language than English, so its English name in
    the metadata counts too). `namesIndex` and `namesFirst` (`@gladoffice/i18n/search-rank`)
    index them by whole word once per library and language, in slices that yield to the
-   event loop (`buildNamesIndex`), so a query costs what the names holding its first word
-   cost, never a pass over every result's names.
+   event loop (`buildNamesIndex`, which reads its items only as each slice is indexed), so a
+   query costs what the names holding its first word cost, never a pass over every
+   result's names.
 
 Every library does it with the ranking's `namesIndex` (or `buildNamesIndex`) over its items'
-names, built once per item list and language, and `namesFirst` (or the index's tiers where
+names, built once per item list and language (a library or agent loads its list once per
+language a session, as the fly-through panel and the SVG agent tools do, so its index is
+built once too), and `namesFirst` (or the index's tiers where
 the library orders within a tier, as the SVG set styles). A library that shows only its
 first results (a limit, a page) reorders first and cuts after, so a named item is never cut.
 

@@ -55,8 +55,8 @@ export function loadCatalogue(lang = 'en'): Promise<ModelCatalogue> {
 
 /**
  * `scene_library_search` for agents: the best `limit` models (at most 100) for a text or a
- * query with filters, each its id, name (English unless `lang` is given), category, size in
- * metres and triangles.
+ * query with filters, each its id, name (in the query's `lang`, else `lang`, else English),
+ * category, size in metres and triangles.
  */
 export async function searchForAgent(
   query: string | ModelQuery,
@@ -64,5 +64,6 @@ export async function searchForAgent(
   lang = 'en',
 ): Promise<AgentModelHit[]> {
   const options = typeof query === 'string' ? { query } : query
-  return searchCatalogueForAgent(await loadCatalogue(lang), { lang, ...options }, limit)
+  const own = options.lang ?? lang
+  return searchCatalogueForAgent(await loadCatalogue(own), { ...options, lang: own }, limit)
 }

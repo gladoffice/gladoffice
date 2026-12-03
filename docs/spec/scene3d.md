@@ -865,9 +865,12 @@ Google Drive folders. Unclear, so out until the owner decides otherwise.
     models the query names come first, by the shared name tiers over the localised and the
     English name (the name is the query, starts with it at a word boundary, or holds every query word as a whole word), then the rest in the ranking above. Only the order changes; `search` does it, so
     the browser, the agents' `scene_library_search` and the CLI's `model3d_library_search`
-    list them so, before their limit. The scene list keeps its order. Acceptance
-    (`packages/model-library/tests/search.test.ts`): `the model the query names comes
-first`, `names first changes only the order of the models`.
+    list them so, before their limit. The in-app agent searches the names of the editor's
+    language at the time (`ownLibrary`), as the browser does. The scene list keeps its
+    order. Acceptance (`packages/model-library/tests/search.test.ts`): `the model the query
+names comes first`, `names first changes only the order of the models`, `an agent's query
+in a language searches that language's names`; `searches the names of the editor's
+language now` (`apps/scene3d/tests/agent.test.ts`).
   - **Any language** (libraries.md, 9, Search in any language): a word of any lexicon
     language finds models too. `search(catalogue, { query, positions })` takes the query's
     positions; a model the words above do not find is found when each position matches

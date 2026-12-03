@@ -5,6 +5,7 @@ import {
   namesQuery,
   type NamesIndex,
 } from '@gladoffice/i18n/search-rank'
+import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import type { TemplateMeta } from '../types'
 
 type Named = Pick<TemplateMeta, 'id' | 'name' | 'i18n'>
@@ -32,9 +33,6 @@ interface Built {
   file?: NamesIndex<string>
 }
 
-/** a macrotask's pause: the page paints and takes input between slices */
-const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
-
 /**
  * The templates the query names first (docs/spec/editors/design.md, Templates › Names first),
  * for one catalogue: a names index over each template's name, its English name and its name in
@@ -51,21 +49,22 @@ export function templateNamesFirst(metas: readonly Named[]): TemplateNamesFirst 
 
   function* build(lang: string, names?: TemplateNames): Generator<void, Built, void> {
     const own = lang === 'en' ? undefined : names
-    const index = yield* buildNamesIndex(
-      metas.map((meta) => {
+    // each template's names are read as its slice is indexed, never the catalogue's at once
+    function* entries() {
+      for (const meta of metas) {
         const all = [meta.name, meta.i18n?.en?.name]
         if (lang !== 'en') all.push(own?.[meta.id], meta.i18n?.[lang]?.name)
-        return [meta.id, all.filter((name): name is string => !!name)] as const
-      }),
-    )
-    const file = own
-      ? yield* buildNamesIndex(
-          metas.flatMap((meta) => {
-            const name = own[meta.id]
-            return name ? [[meta.id, [name]] as const] : []
-          }),
-        )
-      : undefined
+        yield [meta.id, all.filter((name): name is string => !!name)] as const
+      }
+    }
+    function* fileEntries(names: TemplateNames) {
+      for (const meta of metas) {
+        const name = names[meta.id]
+        if (name) yield [meta.id, [name]] as const
+      }
+    }
+    const index = yield* buildNamesIndex(entries())
+    const file = own ? yield* buildNamesIndex(fileEntries(own)) : undefined
     return { index, file }
   }
   /** the build of `lang` and `names`, started if another is under way or done */
@@ -106,7 +105,8 @@ export function templateNamesFirst(metas: readonly Named[]): TemplateNamesFirst 
       while (built === own && !done) {
         const step = own.steps.next()
         if (step.done) done = step.value
-        else await pause()
+        // the page paints and takes input between slices
+        else await yieldToMain()
       }
     },
   })

@@ -6,11 +6,17 @@ import { svgSamples, type SvgAsset } from '../../../host/capabilities'
 import { locale } from '../../../i18n/locale.svelte'
 import type { StripStyle } from '../../../fly-through/strip/themes'
 
-let list: Promise<SvgAsset[]> | null = null
+const lists = new Map<string, Promise<SvgAsset[]>>()
 
-/** every library asset, names in the reader's language (once per session) */
+/** every library asset, names in the reader's language now (once per language a session) */
 export function libraryAssets(): Promise<SvgAsset[]> {
-  list ??= svgSamples().then((m) => m.loadSvgAssets(locale.current))
+  const lang = locale.current
+  let list = lists.get(lang)
+  if (!list) {
+    list = svgSamples().then((m) => m.loadSvgAssets(lang))
+    lists.set(lang, list)
+    list.catch(() => lists.delete(lang))
+  }
   return list
 }
 
