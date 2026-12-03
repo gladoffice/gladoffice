@@ -6,6 +6,12 @@
  */
 import { NewerFormatError } from '@gladoffice/platform/newer-format'
 import {
+  cleanMetadata,
+  readMetadata,
+  withLegacyAuthor,
+  type Metadata,
+} from '@gladoffice/gladformat/metadata'
+import {
   CLIP_FIELDS,
   DUCKING_FIELDS,
   FADE_FIELDS,
@@ -16,7 +22,9 @@ import {
   LIMITS,
   MEDIA_FILE,
   META_FIELDS,
+  MINOR0_META_FIELDS,
   NEWER_MEDIA_FILE,
+  OLDER_META_FIELDS,
   PROJECT_FIELDS,
   SOURCE_FIELDS,
   TRACK_FIELDS,
@@ -31,7 +39,8 @@ export interface ProjectDucking {
   attack: number
   release: number
 }
-export type ProjectMeta = Partial<Record<(typeof META_FIELDS)[number], string>>
+/** the common metadata and a sound's own `album` and `date` (The project's tags) */
+export type ProjectMeta = Metadata & { album?: string; date?: string }
 export type ProjectExtensions = Record<string, unknown>
 
 export interface ProjectSource {
@@ -224,6 +233,42 @@ class Reader {
 
 const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
 
+/**
+ * `meta` (The project's tags): the common metadata by the shared reader, strict at this minor
+ * (a newer one's malformed values are left out), minor 0's `artist` and `comment` moved into
+ * an artist author and the description, then `album` and `date`.
+ */
+function readMeta(r: Reader, v: unknown): ProjectMeta {
+  const m = r.object(v, 'meta', [...META_FIELDS, ...OLDER_META_FIELDS])
+  let meta: ProjectMeta = readMetadata(m, (path) => {
+    if (!r.newer) fail(`meta.${path}: not valid`)
+  })
+  meta = withLegacyAuthor(meta, r.optString(m, 'artist', 'meta', LIMITS.text), 'artist')
+  const comment = r.optString(m, 'comment', 'meta', LIMITS.text)
+  if (comment && !meta.description) meta.description = comment
+  for (const key of ['album', 'date'] as const) {
+    const text = r.optString(m, key, 'meta', LIMITS.text)
+    if (text) meta[key] = text
+  }
+  return writtenMeta(meta)
+}
+
+/** `meta` as it is written: empty values left out, the fields in `META_FIELDS`' order */
+export function writtenMeta(meta: ProjectMeta): ProjectMeta {
+  return {
+    ...cleanMetadata(meta),
+    ...(meta.album ? { album: meta.album } : {}),
+    ...(meta.date ? { date: meta.date } : {}),
+  }
+}
+
+/** the minor `meta` needs: 1 when it holds a field minor 0 did not have, else 0 */
+export const metaMinor = (meta: ProjectMeta | undefined): number =>
+  meta &&
+  Object.keys(writtenMeta(meta)).some((k) => !(MINOR0_META_FIELDS as readonly string[]).includes(k))
+    ? 1
+    : 0
+
 /** a parsed `project.json` */
 interface ParsedProject {
   project: ProjectJson
@@ -279,15 +324,7 @@ export function parseProjectJson(text: string): ParsedProject {
   const timeline = LIMITS.timelineSeconds * sampleRate
   const unplayable = new Set<string>()
   const name = r.optString(p, 'name', 'project', LIMITS.text)
-  let meta: ProjectMeta | undefined
-  if (p.meta !== undefined) {
-    const m = r.object(p.meta, 'meta', META_FIELDS)
-    meta = {}
-    for (const key of META_FIELDS) {
-      const v = r.optString(m, key, 'meta', LIMITS.text)
-      if (v !== undefined) meta[key] = v
-    }
-  }
+  const meta = p.meta === undefined ? undefined : readMeta(r, p.meta)
 
   const sources: ProjectSource[] = []
   const files = new Map<string, ProjectSource>()
@@ -460,7 +497,7 @@ function inline(v: unknown): string {
 /**
  * Layout's rules: the project and each track one field a line; `sources`, `tracks`, `clips`
  * and `labels` one item a line; any other object on one line when it fits in 160 columns,
- * else one field a line; `extensions` and `meta` keep their own key order.
+ * else one field a line; `extensions` keeps its own key order.
  */
 function pretty(v: unknown, indent: string, spread: boolean): string {
   const next = `${indent}  `
@@ -486,9 +523,13 @@ export function projectJsonText(project: ProjectJson): string {
       fields.filter((k) => (o as Obj)[k] !== undefined).map((k) => [k, (o as Obj)[k]]),
     ) as T
   const fade = (f?: ProjectFade) => f && order(f, FADE_FIELDS)
+  const meta = project.meta && writtenMeta(project.meta)
+  // the lowest minor the file uses (Versions and extensions)
+  const minor = Math.max(project.minor ?? 0, metaMinor(meta))
   const body = {
     ...order(project, PROJECT_FIELDS),
-    ...(project.meta ? { meta: project.meta } : {}),
+    minor: minor || undefined,
+    meta: meta && Object.keys(meta).length ? meta : undefined,
     sources: project.sources.map((s) => order(s, SOURCE_FIELDS)),
     tracks: project.tracks.map((t) =>
       order(

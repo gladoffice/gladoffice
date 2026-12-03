@@ -25,6 +25,7 @@
     "./sound-clip": "./src/sound-clip.ts",
     "./synth-clip": "./src/synth-clip.ts",
     "./project": "./src/project.ts",
+    "./project-fields": "./src/project-fields.ts",
     "./project-check": "./src/project-check.ts",
     "./source-keep": "./src/source-keep.ts",
     "./tags": "./src/tags.ts"
@@ -34,6 +35,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/gladformat": "*",
     "@gladoffice/music-core": "*",
     "@gladoffice/platform": "*",
     "fflate": "^0.8.3"

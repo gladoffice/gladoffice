@@ -57,7 +57,7 @@ of a newer minor version opens read-only ([README.md](README.md), Status).
 | Media type      | `application/vnd.gladoffice.audio+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
 | Version field   | `"schema": 1` and an optional `"minor"` in `project.json` (this version: schema 1, minor 1) |
-| JSON Schema     | gladoffice.com/schema/gladaudio.json (pinned: gladaudio-1.0.json), generated from the reader's tables (`packages/audio-core/src/project-schema.ts`) |
+| JSON Schema     | gladoffice.com/schema/gladaudio.json (pinned: gladaudio-1.1.json), generated from the reader's tables (`packages/audio-core/src/project-schema.ts`) |
 | Reader, writer  | `readProject`, `decodeProject`, `writeProject`, `packProject` (`@gladoffice/audio-core/project`, DOM-free, loaded on use) |
 | The two forms   | `packPackage`, `unpackPackage`, `readPackageFolder`, `writePackageFolder` (`@gladoffice/platform/package-folder`, shared with `.glad`, `.gladdoc` and `.gladsheet`) |
 | Checker         | `checkProject` (`@gladoffice/audio-core/project-check`); `gladoffice audio check` |

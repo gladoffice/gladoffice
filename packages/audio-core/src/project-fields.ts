@@ -7,7 +7,8 @@
  */
 
 export const GLADAUDIO_SCHEMA = 1
-export const GLADAUDIO_MINOR = 0
+/** minor 1: `meta` holds the common metadata (docs/format/gladaudio.md, The project's tags) */
+export const GLADAUDIO_MINOR = 1
 
 /** each strict level's fields, in the order of the format's tables (Layout) */
 export const PROJECT_FIELDS = [
@@ -24,7 +25,27 @@ export const PROJECT_FIELDS = [
   'labels',
   'extensions',
 ] as const
-export const META_FIELDS = ['title', 'artist', 'album', 'date', 'comment'] as const
+/**
+ * `meta`'s fields in the order GladOffice writes them: the common metadata's
+ * (`METADATA_FIELDS`, @gladoffice/gladformat/metadata; a test keeps them equal), then a sound's
+ * own `album` and `date`
+ */
+export const META_FIELDS = [
+  'title',
+  'description',
+  'keywords',
+  'authors',
+  'license',
+  'licenseText',
+  'source',
+  'language',
+  'album',
+  'date',
+] as const
+/** minor 0's fields, read with their meaning and never written: `artist` and `comment` */
+export const OLDER_META_FIELDS = ['artist', 'comment'] as const
+/** the fields minor 0 had and still writes; any other field of `meta` makes a file minor 1 */
+export const MINOR0_META_FIELDS = ['title', 'album', 'date'] as const
 export const SOURCE_FIELDS = [
   'file',
   'rate',

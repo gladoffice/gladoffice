@@ -14,6 +14,7 @@ import {
   LIMITS,
   MEDIA_FILE,
   META_FIELDS,
+  OLDER_META_FIELDS,
   PROJECT_FIELDS,
   SOURCE_FIELDS,
   TRACK_FIELDS,
@@ -37,11 +38,25 @@ const FADE = object(FADE_FIELDS, { length: { type: 'integer', minimum: 1 }, curv
   'length',
 ])
 
-/** The schema; `id` is the address it is published at. */
-export function gladaudioSchema(id: string): Record<string, unknown> {
+/**
+ * The schema; `id` is the address it is published at, `metadata` the common metadata's schema
+ * (`METADATA_JSON_SCHEMA`, @gladoffice/gladformat/metadata), passed in so that this module
+ * imports no package and the web build's site metadata loads it in Node.
+ */
+export function gladaudioSchema(
+  id: string,
+  metadata: { properties: Record<string, object> },
+): Record<string, unknown> {
+  const older = (words: string) => ({ ...text(LIMITS.text), description: `minor 0; ${words}` })
   const meta = object(
-    META_FIELDS,
-    Object.fromEntries(META_FIELDS.map((k) => [k, text(LIMITS.text)])),
+    [...META_FIELDS, ...OLDER_META_FIELDS],
+    {
+      ...metadata.properties,
+      album: text(LIMITS.text),
+      date: text(LIMITS.text),
+      artist: older('read as an author with role artist, never written'),
+      comment: older('read as the description, never written'),
+    },
     [],
   )
   const source = object(

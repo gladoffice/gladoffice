@@ -5,8 +5,11 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import Ajv2020 from 'ajv/dist/2020'
 import { parseProjectJson } from '../src/project-json'
-import { gladaudioSchema } from '../src/project-schema'
+import { METADATA_JSON_SCHEMA } from '@gladoffice/gladformat/metadata'
+import { gladaudioSchema as schemaOf } from '../src/project-schema'
 import { PROJECT_FIELDS } from '../src/project-fields'
+
+const gladaudioSchema = (id: string) => schemaOf(id, METADATA_JSON_SCHEMA)
 
 const page = readFileSync(new URL('../../../docs/format/gladaudio.md', import.meta.url), 'utf8')
 const examples = [...page.matchAll(/```json\n([\s\S]*?)```/g)]
@@ -26,6 +29,13 @@ describe('the gladaudio page', () => {
     for (const text of examples)
       expect(validate(JSON.parse(text)), JSON.stringify(validate.errors)).toBe(true)
     expect(validate({ ...JSON.parse(examples[0]!), loop: true })).toBe(false)
+    // meta: the common metadata, album, date and minor 0's two fields, nothing else
+    const meta = (m: object) => validate({ ...JSON.parse(examples[0]!), meta: m })
+    expect(meta({ authors: [{ name: 'A', role: 'composer' }], artist: 'B', comment: 'c' })).toBe(
+      true,
+    )
+    expect(meta({ composer: 'A' })).toBe(false)
+    expect(meta({ authors: [{ name: 'A', mail: 'a' }] })).toBe(false)
   })
 
   it('the JSON Schema refuses a playing clip without in and a silent clip with one, as the reader does', () => {

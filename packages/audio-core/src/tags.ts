@@ -5,14 +5,56 @@
  * Ogg Opus's `OpusTags` packet and an ID3v2.4 tag before an MP3. Small writers of our own; a
  * file of another format (M4A) comes back as it was. DOM-free, loaded with the save.
  */
+import { artistNames, authorNames, joinList } from '@gladoffice/gladformat/metadata'
 import { oggCrc } from './encoders/ogg-mux'
+import type { ProjectMeta } from './project-json'
 
-export interface SoundTags {
-  title?: string
-  artist?: string
-  album?: string
-  date?: string
-  comment?: string
+/** a project's `meta`: the common metadata, `album` and `date` (The project's tags) */
+export type SoundTags = ProjectMeta
+
+/** a format's tags in the order written: its tag id and the text, empty ones left out */
+type Items = [id: string, value: string][]
+type Kind = 'wav' | 'vorbis' | 'id3'
+
+/** The README's mapping (docs/format/README.md, In other formats) in each format's tag ids. */
+function tagItems(meta: SoundTags, kind: Kind): Items {
+  const names = (role: 'composer' | 'lyricist') => joinList(authorNames(meta, role))
+  const rights = meta.license || meta.licenseText
+  const ids = {
+    wav: ['INAM', 'IART', '', '', 'ICMT', 'IKEY', 'ICOP', 'IPRD', 'ICRD'],
+    vorbis: [
+      'TITLE',
+      'ARTIST',
+      'COMPOSER',
+      'LYRICIST',
+      'DESCRIPTION',
+      '',
+      'LICENSE',
+      'ALBUM',
+      'DATE',
+    ],
+    id3: ['TIT2', 'TPE1', 'TCOM', 'TEXT', 'COMM', '', 'TCOP', 'TALB', 'TDRC'],
+  }[kind]
+  const values = [
+    meta.title,
+    joinList(artistNames(meta)),
+    names('composer'),
+    names('lyricist'),
+    meta.description,
+    joinList(meta.keywords ?? []),
+    rights,
+    meta.album,
+    meta.date,
+  ]
+  const items: Items = []
+  ids.forEach((id, i) => {
+    const value = values[i]
+    if (id && value) items.push([id, value])
+    // one LANGUAGE comment a tag, after LICENSE
+    if (kind === 'vorbis' && id === 'LICENSE')
+      for (const tag of meta.language ?? []) items.push(['LANGUAGE', tag])
+  })
+  return items
 }
 
 const utf8 = (s: string) => new TextEncoder().encode(s)
@@ -28,25 +70,13 @@ function concat(parts: Uint8Array[]): Uint8Array {
   return out
 }
 
-const filled = (tags: SoundTags) =>
-  (Object.entries(tags) as [keyof SoundTags, string | undefined][]).filter(
-    (e): e is [keyof SoundTags, string] => !!e[1],
-  )
-
-/** WAV: a `LIST` chunk of type `INFO` appended (INAM, IART, IPRD, ICRD, ICMT), the RIFF size grown */
+/** WAV: a `LIST` chunk of type `INFO` appended, the RIFF size grown */
 function wavTags(wav: Uint8Array, tags: SoundTags): Uint8Array {
-  const ids: Record<keyof SoundTags, string> = {
-    title: 'INAM',
-    artist: 'IART',
-    album: 'IPRD',
-    date: 'ICRD',
-    comment: 'ICMT',
-  }
-  const subchunks = filled(tags).map(([key, value]) => {
+  const subchunks = tagItems(tags, 'wav').map(([id, value]) => {
     const text = utf8(value)
     const size = text.length + 1
     const chunk = new Uint8Array(8 + size + (size % 2))
-    chunk.set(utf8(ids[key]))
+    chunk.set(utf8(id))
     new DataView(chunk.buffer).setUint32(4, size, true)
     chunk.set(text, 8)
     return chunk
@@ -64,15 +94,8 @@ function wavTags(wav: Uint8Array, tags: SoundTags): Uint8Array {
 
 /** the Vorbis comment structure (vendor, then `KEY=value` items), shared by FLAC and Opus */
 function vorbisComments(tags: SoundTags): Uint8Array {
-  const names: Record<keyof SoundTags, string> = {
-    title: 'TITLE',
-    artist: 'ARTIST',
-    album: 'ALBUM',
-    date: 'DATE',
-    comment: 'COMMENT',
-  }
   const vendor = utf8('GladOffice')
-  const items = filled(tags).map(([key, value]) => utf8(`${names[key]}=${value}`))
+  const items = tagItems(tags, 'vorbis').map(([id, value]) => utf8(`${id}=${value}`))
   const u32 = (n: number) => {
     const b = new Uint8Array(4)
     new DataView(b.buffer).setUint32(0, n, true)
@@ -145,24 +168,17 @@ function opusTags(ogg: Uint8Array, tags: SoundTags): Uint8Array {
   return concat([ogg.subarray(0, second), page, ogg.subarray(end)])
 }
 
-/** ID3v2.4, UTF-8 text frames (TIT2, TPE1, TALB, TDRC, COMM), before the MP3 frames */
+/** ID3v2.4, UTF-8 text frames and a COMM, before the MP3 frames */
 function id3Tags(mp3: Uint8Array, tags: SoundTags): Uint8Array {
-  const ids: Record<keyof SoundTags, string> = {
-    title: 'TIT2',
-    artist: 'TPE1',
-    album: 'TALB',
-    date: 'TDRC',
-    comment: 'COMM',
-  }
   const syncsafe = (n: number) =>
     Uint8Array.of((n >> 21) & 0x7f, (n >> 14) & 0x7f, (n >> 7) & 0x7f, n & 0x7f)
-  const frames = filled(tags).map(([key, value]) => {
+  const frames = tagItems(tags, 'id3').map(([id, value]) => {
     // encoding 3 (UTF-8); a comment has its language and an empty description first
     const body =
-      key === 'comment'
+      id === 'COMM'
         ? concat([Uint8Array.of(3), utf8('XXX'), Uint8Array.of(0), utf8(value)])
         : concat([Uint8Array.of(3), utf8(value)])
-    return concat([utf8(ids[key]), syncsafe(body.length), Uint8Array.of(0, 0), body])
+    return concat([utf8(id), syncsafe(body.length), Uint8Array.of(0, 0), body])
   })
   const body = concat(frames)
   const header = concat([utf8('ID3'), Uint8Array.of(4, 0, 0), syncsafe(body.length)])
@@ -175,13 +191,14 @@ function id3Tags(mp3: Uint8Array, tags: SoundTags): Uint8Array {
 
 /** The sound file with the tags written in its own format's way; unchanged with no tag. */
 export function withTags(bytes: Uint8Array, tags: SoundTags | undefined): Uint8Array {
-  if (!tags || !filled(tags).length || bytes.length < 12) return bytes
+  if (!tags || bytes.length < 12) return bytes
   const head = ascii(bytes, 0)
+  const has = (kind: Kind) => tagItems(tags, kind).length > 0
   if ((head === 'RIFF' || head === 'RF64' || head === 'BW64') && ascii(bytes, 8) === 'WAVE')
-    return wavTags(bytes, tags)
-  if (head === 'fLaC') return flacTags(bytes, tags)
-  if (head === 'OggS') return opusTags(bytes, tags)
+    return has('wav') ? wavTags(bytes, tags) : bytes
+  if (head === 'fLaC') return has('vorbis') ? flacTags(bytes, tags) : bytes
+  if (head === 'OggS') return has('vorbis') ? opusTags(bytes, tags) : bytes
   if (ascii(bytes, 0, 3) === 'ID3' || (bytes[0] === 0xff && (bytes[1]! & 0xe0) === 0xe0))
-    return id3Tags(bytes, tags)
+    return has('id3') ? id3Tags(bytes, tags) : bytes
   return bytes
 }
