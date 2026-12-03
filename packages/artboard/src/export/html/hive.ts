@@ -6,14 +6,13 @@
  * CSS lays it out.
  */
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { APP, BREAKPOINTS, overrideAt } from '../../layout/breakpoints'
+import { APP, BREAKPOINTS } from '../../layout/breakpoints'
 import type { CanvasElement, GroupElement, Page } from '../../types'
 import { HEX_RATIO, hivePitch, isHiveTile } from '../../utils/honeycomb'
 import { elSel } from './flow'
 
 const HIVE_CSS = `.gl-hive{display:grid!important;align-items:start;justify-items:start;position:relative!important;height:auto!important}
-.gl-hive>[data-el-id],.gl-hive>.gl-hive-gap{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;height:auto!important;aspect-ratio:1;box-sizing:border-box}
-.gl-hive>.gl-hive-gap{visibility:hidden}`
+.gl-hive>[data-el-id]{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;height:auto!important;aspect-ratio:1;box-sizing:border-box}`
 
 const r4 = (n: number) => Math.round(n * 1e4) / 1e4
 
@@ -48,10 +47,11 @@ function cellSize(g: GroupElement, C: number): number {
   return Number.isFinite(size) && size >= 1 ? size : widest
 }
 
-type Bp = 'desktop' | 'tablet' | 'phone'
-
-/** the CSS of one hive, its grid the group node's inner `div`; `app`: an app's breakpoints */
-function hiveCss(g: GroupElement, grid: string, app: boolean): string {
+/**
+ * The CSS of one hive, its grid the group node's inner `div`; `drawn`: the ids of the cells
+ * that have a node; `app`: an app's breakpoints (its tablet range, no phone).
+ */
+function hiveCss(g: GroupElement, grid: string, drawn: Set<string>, app: boolean): string {
   const C = Math.min(g.honeycomb!.columns, g.children.length)
   const w = cellSize(g, C)
   const gap = g.honeycomb!.gap
@@ -65,35 +65,57 @@ function hiveCss(g: GroupElement, grid: string, app: boolean): string {
   // reaches past the hive when the pitch is wider than a cell (a wide gap), short of its
   // right edge when the cell is wider; never squeezed into equal parts of the box
   const cols = (n: number) => `repeat(${n},${r4((dx / across(n)) * 100)}%)`
-  // room under the grid for the lower cells' half row: padding resolves against the
-  // containing block (the group's box), `base` design px of it
+  // every cell has its own slot, `n` a row, so a hidden one (no node, or display:none by
+  // the flow's rules) leaves its slot empty and the cells after it stay put
+  const count = g.children.length
+  const rows = (n: number) => Math.ceil(count / n)
+  const isLast = (i: number, n: number) => Math.floor(i / n) === rows(n) - 1
+  const odd = (i: number, n: number) => n > 1 && (i % n) % 2 === 1
+  // room under the grid for the last row's lower cells' half row (none when that row has
+  // only its first cell): padding resolves against the containing block (the group's
+  // box), `base` design px of it
   const below = (n: number, base: number) =>
-    n > 1 ? `${r4(((dy / 2) * 100) / Math.max(base, 1e-4))}%` : '0'
+    n > 1 && count - (rows(n) - 1) * n >= 2
+      ? `${r4(((dy / 2) * 100) / Math.max(base, 1e-4))}%`
+      : '0'
   const down = `translate:0 ${r4((b / 2) * 100)}%`
-  const lower = (n: number) =>
-    Array.from(
-      { length: Math.floor(n / 2) },
-      (_, i) => `${grid}>:nth-child(${n}n+${2 * i + 2}){${down}}`,
-    )
+  const shown = g.children.flatMap((c, i) => (drawn.has(c.id) ? [{ c, i }] : []))
+  // a cell's slot; a picture or shape lower in its row moves down half a row, and a last
+  // row's has no bottom margin (the hive ends with its cells, as in the editor)
+  const place = (n: number) =>
+    shown.map(({ c, i }) => {
+      const tile = isHiveTile(c)
+      const at = `grid-area:${Math.floor(i / n) + 1}/${(i % n) + 1}`
+      const move = tile ? `;${odd(i, n) ? down : 'translate:none'}` : ''
+      // (a tablet gives back the bottom margin a desktop's last row took away)
+      const end = !tile
+        ? ''
+        : isLast(i, n)
+          ? ';margin-bottom:0!important'
+          : n !== C && isLast(i, C)
+            ? `;margin-bottom:${ofTrack((b - 1) * w)}!important`
+            : ''
+      return `${grid}>${elSel(c.id)}{${at}${move}${end}}`
+    })
   const tablet = Math.min(C, 2)
   // a share of a track (one column pitch) of `n` design px, for widths and margins
   const ofTrack = (n: number) => `${r4((n / w / a) * 100)}%`
   // anything but a picture or a shape keeps its size, centred in its cell (as the editor);
   // a lower one moves down by its margins, as a translate would move it by its own height
-  const others = g.children.flatMap((c, i) => (isHiveTile(c) ? [] : [{ c, i }]))
-  const margins = (c: CanvasElement, lower: boolean) => {
+  const others = shown.filter(({ c }) => !isHiveTile(c))
+  const margins = (c: CanvasElement, i: number, n: number) => {
+    const lower = odd(i, n)
     const side = (w - c.width) / 2
     const top = (w - c.height) / 2 + (lower ? dy / 2 : 0)
-    const bottom = (b - 1) * w + (w - c.height) / 2 - (lower ? dy / 2 : 0)
+    const bottom = (isLast(i, n) ? 0 : (b - 1) * w) + (w - c.height) / 2 - (lower ? dy / 2 : 0)
     return `margin:${ofTrack(top)} 0 ${ofTrack(bottom)} ${ofTrack(side)}!important`
   }
-  const odd = (i: number, n: number) => n > 1 && (i % n) % 2 === 1
   // a text's height follows its lines; anything else keeps its designed proportions
   const ratio = (c: CanvasElement) =>
     c.type === 'text' ? 'auto' : `${r4(c.width)}/${r4(Math.max(c.height, 1e-4))}`
   const centred = others.map(
     ({ c, i }) =>
-      `${grid}>${elSel(c.id)}{width:${ofTrack(c.width)}!important;aspect-ratio:${ratio(c)};translate:none!important;${margins(c, odd(i, C))}}`,
+      `${grid}>${elSel(c.id)}{width:${ofTrack(c.width)}!important;aspect-ratio:${ratio(c)};translate:none!important;${margins(c, i, C)}}`,
   )
   // the grid spans the whole hive from its first cell, whatever box its cells' content
   // left the group (labels are narrower than their cells); below desktop it fits that box
@@ -108,71 +130,39 @@ function hiveCss(g: GroupElement, grid: string, app: boolean): string {
         ]
       : []
   const unspan = span.length ? [`${grid}{width:100%!important;margin:0!important}`] : []
-  // a cell hidden at a breakpoint but drawn at another keeps its slot unseen where the
-  // rows interlock (desktop, tablet) and is gone where the hive is one column; a shown cell
-  // inherits its visibility, so nothing inside a hidden cell (a hive in a hive) shows
-  const hiddenAt = (c: CanvasElement, bp: 'desktop' | 'tablet' | 'phone') =>
-    bp === 'desktop' ? !!c.hidden : (overrideAt(c.responsive, bp).hidden ?? !!c.hidden)
-  const states: Bp[] = app ? ['desktop', 'tablet'] : ['desktop', 'tablet', 'phone']
-  const unseen = g.children.filter((c) => states.some((bp) => hiddenAt(c, bp)))
-  const show = (bp: Bp, slot: boolean) =>
-    unseen.map(
-      (c) =>
-        `${grid}>${elSel(c.id)}{${
-          hiddenAt(c, bp) && !slot
-            ? 'display:none!important'
-            : `display:block!important;visibility:${hiddenAt(c, bp) ? 'hidden' : 'inherit'}!important`
-        }}`,
-    )
-  // the widths each state holds, after the hive's own rules: a site's desktop, tablet and
-  // phone; an app's base layout above and below its tablet range (flow.ts, app breakpoints)
-  const block = (media: string, rules: string[]) => (rules.length ? [media, ...rules, '}'] : [])
-  const phoneTo = BREAKPOINTS.phone.below - 0.02
-  const unseenRules = app
-    ? [
-        ...block(
-          `@media (min-width:${APP.tabletFrom}px) and (max-width:${APP.desktopFrom - 0.02}px){`,
-          show('tablet', true),
-        ),
-        ...block(
-          `@media (min-width:${APP.tabletFrom}px) and (max-width:${phoneTo}px){`,
-          show('tablet', false),
-        ),
-        ...block(`@media (max-width:${APP.tabletFrom - 0.02}px){`, show('desktop', false)),
-      ]
-    : [
-        ...block(`@media (max-width:${BREAKPOINTS.tablet.below - 0.02}px){`, show('tablet', true)),
-        ...block(`@media (max-width:${phoneTo}px){`, show('phone', false)),
-      ]
-  const centredTablet = others.map(
-    ({ c, i }) => `${grid}>${elSel(c.id)}{${margins(c, odd(i, tablet))}}`,
-  )
+  const centredTablet = others.map(({ c, i }) => `${grid}>${elSel(c.id)}{${margins(c, i, tablet)}}`)
   const phone = others.map(
     ({ c }) =>
       `${grid}>${elSel(c.id)}{width:min(100%,${r4(c.width)}px)!important;margin:0 0 ${r4(gap)}px!important}`,
   )
+  // a site collapses to two columns on a tablet and one on a phone; an app has two in its
+  // tablet range and its design's columns above and below it (flow.ts, app breakpoints)
+  const phoneTo = BREAKPOINTS.phone.below - 0.02
+  const tabletMedia = app
+    ? `@media (min-width:${APP.tabletFrom}px) and (max-width:${APP.desktopFrom - 0.02}px){`
+    : `@media (max-width:${BREAKPOINTS.tablet.below - 0.02}px){`
   return [
     `${elSel(g.id)}{height:auto!important;aspect-ratio:auto!important}`,
     `${grid}{grid-template-columns:${cols(C)};padding-bottom:${below(C, g.width)}}`,
     `${grid}>*{width:${r4(100 / a)}%!important;margin:0 0 ${ofTrack((b - 1) * w)}!important}`,
     ...centred,
-    ...lower(C),
+    ...place(C),
     ...span,
-    ...show('desktop', true),
-    `@media (max-width:${BREAKPOINTS.tablet.below - 0.02}px){`,
+    tabletMedia,
     `${grid}{grid-template-columns:${cols(tablet)};padding-bottom:${below(tablet, across(tablet))}}`,
-    `${grid}>:nth-child(n){translate:none}`,
-    ...lower(tablet),
+    ...place(tablet),
     ...centredTablet,
     ...unspan,
     '}',
-    `@media (max-width:${phoneTo}px){`,
-    `${grid}{grid-template-columns:minmax(0,1fr);padding-bottom:0;justify-items:center}`,
-    `${grid}>:nth-child(n){translate:none;width:min(100%,${r4(w)}px)!important;margin:0 0 calc(${r4(gap)}px - ${r4(1 - HEX_RATIO)} * min(100%,${r4(w)}px))!important}`,
-    ...phone,
-    `${grid}>.gl-hive-gap{display:none!important}`,
-    '}',
-    ...unseenRules,
+    ...(app
+      ? []
+      : [
+          `@media (max-width:${phoneTo}px){`,
+          `${grid}{grid-template-columns:minmax(0,1fr);padding-bottom:0;justify-items:center}`,
+          `${grid}>:nth-child(n){grid-area:auto;translate:none;width:min(100%,${r4(w)}px)!important;margin:0 0 calc(${r4(gap)}px - ${r4(1 - HEX_RATIO)} * min(100%,${r4(w)}px))!important}`,
+          ...phone,
+          '}',
+        ]),
   ].join('\n')
 }
 
@@ -200,21 +190,18 @@ export function hiveMarkup(
     }
     if (!n || !grid || grid === n) continue
     grid.classList.add('gl-hive')
-    // the cells in the hive's order, whatever their paint order; an empty slot for a
-    // hidden one, so the others keep their columns and rows
+    // the cells in the hive's order, whatever their paint order (each has its own slot;
+    // one hidden everywhere has no node)
+    const drawn = new Set<string>()
     for (const c of g.children) {
-      let cn = grid.querySelector<HTMLElement>(`:scope>${elSel(c.id)}`)
-      if (!cn) {
-        cn = document.createElement('div')
-        cn.className = 'gl-hive-gap'
-        cn.setAttribute('aria-hidden', 'true')
-      }
+      const cn = grid.querySelector<HTMLElement>(`:scope>${elSel(c.id)}`)
+      if (!cn) continue
+      drawn.add(c.id)
       grid.appendChild(cn)
     }
     // a hive inside it has its own rules: only this hive's grid is matched
-    css.push(
-      hiveCss(g, `${elSel(g.id)}${grid.parentElement === n ? '>' : ' '}.gl-hive`, !!opts.app),
-    )
+    const sel = `${elSel(g.id)}${grid.parentElement === n ? '>' : ' '}.gl-hive`
+    css.push(hiveCss(g, sel, drawn, !!opts.app))
   }
   if (!css.length) return { markup, css: '' }
   return { markup: tpl.innerHTML, css: [HIVE_CSS, ...css].join('\n') }
