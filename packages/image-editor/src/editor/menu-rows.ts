@@ -32,7 +32,13 @@ function rasterizeRow(ed: EditorState): Row {
   return {
     id: 'rasterize',
     label: ed.t('rasterizeLayer'),
-    run: () => void import('../shape/rasterize').then((m) => m.rasterizeLayer(ed.doc)),
+    // after what is still landing (a restyle waiting for its font), so it rasterizes that
+    run: () =>
+      void ed.track(
+        Promise.allSettled([...ed.pending])
+          .then(() => import('../shape/rasterize'))
+          .then((m) => m.rasterizeLayer(ed.doc)),
+      ),
     disabled: ed.busy || !(layer?.shape || layer?.text),
     mark: 'data-pe-rasterize-layer',
   }

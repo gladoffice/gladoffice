@@ -108,23 +108,28 @@ export function resizeUniform(
     })
 }
 
+/** a factor as a fraction, `by` / `of` (Keep proportions: the side typed over the picture's) */
+export type Ratio = readonly [by: number, of: number]
+/** side `n` scaled by `ratio`, rounded: the one expression the dialog, the AI and the check use */
+export const ofRatio = (n: number, [by, of]: Ratio): number => Math.round((n * by) / of)
+
 /**
  * every layer and mask of `doc` resized to `width` × `height`, as one undo step; with the
- * proportions kept, text and shape layers keep their sources, scaled by `k`: the factor of the
- * side the person gave (Keep proportions: the side typed, the other one rounded from it).
- * Without `k`, the proportions are kept when the height is the width's, rounded. Uniform only
- * when `k` gives both sides, rounded and never capped (a side clamped at the largest one, or a
- * percent that disagrees with the sides given, is a resize that changes the proportions).
+ * proportions kept, text and shape layers keep their sources, scaled by `ratio`: the factor of
+ * the side the person gave (Keep proportions: the side typed, the other one rounded from it;
+ * by default the width). Uniform only when `ratio` gives both sides (`ofRatio`) and neither is
+ * capped (a side clamped at the largest one, or a percent that disagrees with the sides given,
+ * is a resize that changes the proportions).
  */
 export function imageSize(
   doc: PictureDoc,
   width: number,
   height: number,
-  k = width / doc.width,
+  ratio: Ratio = [width, doc.width],
 ): void {
   if (width === doc.width && height === doc.height) return
   const resize = (p: Pixels) => resizePixels(p, width, height)
-  if (Math.round(doc.width * k) === width && Math.round(doc.height * k) === height)
-    resizeUniform(doc, width, height, resize, 'imageSize', k)
+  if (ofRatio(doc.width, ratio) === width && ofRatio(doc.height, ratio) === height)
+    resizeUniform(doc, width, height, resize, 'imageSize', ratio[0] / ratio[1])
   else doc.resize(width, height, resize, 'imageSize')
 }

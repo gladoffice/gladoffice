@@ -28,6 +28,8 @@
     onPointerMove,
     onPointerUp,
     onWheel,
+    held as heldNow,
+    landed as landedNow,
     quiesce as quiesceNow,
     refreshCursor,
   } from './editor/pointer'
@@ -207,11 +209,15 @@
   }
   /** a press on the canvas is held (a stroke, a drag): a recovery capture waits for its release */
   export function held() {
-    return ed.pressing || !!ed.stroke || !!ed.pointerTool
+    return heldNow(ed)
+  }
+  /** what is under way ends and lands (Apply, Save: before the picture is read; `landed`) */
+  export function landed(options?: { press?: boolean }) {
+    return landedNow(ed, options)
   }
   /** what is under way ends and lands, then `owner` holds the editor (an agent's batch) */
-  export function quiesce(owner: string) {
-    return quiesceNow(ed, owner)
+  export function quiesce(owner: string, signal?: AbortSignal) {
+    return quiesceNow(ed, owner, signal)
   }
   doc.settle = () => settle(ed)
   // while busy the whole editor takes no input but the job's notice and the Upscale dialog

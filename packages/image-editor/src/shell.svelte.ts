@@ -147,7 +147,8 @@ export async function mountEditor(
           finishPending(): void
           editing(): boolean
           held(): boolean
-          quiesce(owner: string): Promise<void>
+          landed(options?: { press?: boolean }): Promise<void>
+          quiesce(owner: string, signal?: AbortSignal): Promise<void>
           command(id: string): void
           openDialog: OpenDialog
           context(): ToolContext
@@ -242,8 +243,8 @@ export async function mountEditor(
         finishPending: () => props.editor?.finishPending(),
         undo: () => (props.editor ? props.editor.undo() : doc.undo()),
         // the batch starts once what is under way has ended and landed (quiesce)
-        busy: async (on) => {
-          if (on) await props.editor?.quiesce('agent')
+        busy: async (on, signal) => {
+          if (on) await props.editor?.quiesce('agent', signal)
           else props.editor?.context().release('agent')
         },
         name: (key) => text(strings, uiLang(props.lang), key),
@@ -331,9 +332,11 @@ export async function mountEditor(
     type: SaveType,
     fileName: string,
     options?: SaveOptions,
+    background = false,
   ): Promise<OfficeFile> {
-    props.editor?.finishPending()
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    // what is under way lands first (a text waiting for its font); a background copy never
+    // ends a held press (it waits for its release instead)
+    if (props.editor) await props.editor.landed({ press: !background })
     const blob = await (
       await codec()
     ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
@@ -387,7 +390,7 @@ export async function mountEditor(
       // written under the format's name; the picture takes it only in `saved`, which a copy
       // in another format (an export, shell.md › Save as type) never calls
       if (original && !doc.dirty && !converted && !format) return original
-      return capture(type, named(name), picked)
+      return capture(type, named(name), picked, options?.background)
     },
     saveFormats: () => formats,
     saved(file) {

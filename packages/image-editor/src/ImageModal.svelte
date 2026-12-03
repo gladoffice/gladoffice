@@ -79,9 +79,8 @@
   /** Apply, or Open in a new tab (`newTab`) with the changes made here (Linked tab) */
   async function apply(newTab = false) {
     if (!doc) return
-    editor?.finishPending()
-    // the text box commits asynchronously (it waits for its font)
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    // what is under way lands before the picture is read (a text waiting for its font)
+    await editor?.landed()
     const flat = doc.flatten()
     const jpeg = type === 'image/jpeg' && !hasTransparency(flat)
     const blob = await encode(flat, jpeg ? 'image/jpeg' : 'image/png')

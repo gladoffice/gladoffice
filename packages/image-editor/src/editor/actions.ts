@@ -17,21 +17,25 @@ import type { EditorState } from './state.svelte'
 export function finishPatch(ed: EditorState) {
   const drag = ed.patchDrag
   ed.patchDrag = null
-  return import('./long-actions').then((m) => m.finishPatch(ed, drag))
+  return ed.track(import('./long-actions').then((m) => m.finishPatch(ed, drag)))
 }
 /** Content-aware fill of the selection (or `mask`), loaded on first use (long-actions.ts) */
 export const contentAwareFill = (ed: EditorState, mask = ed.doc.selection) =>
   import('./long-actions').then((m) => m.contentAwareFill(ed, mask))
 
-export async function addPicture(ed: EditorState) {
-  const picture = await ed.host.openPicture?.()
-  if (!picture) return
-  ed.doc.addLayer(
-    fitInto(picture, ed.doc.width, ed.doc.height),
-    ed.t('layerName', { n: ed.doc.layers.length + 1 }),
-    'addPicture',
+/** Add picture as layer; under way until placed (`pending`), as every edit that awaits */
+export const addPicture = (ed: EditorState) =>
+  ed.track(
+    (async () => {
+      const picture = await ed.host.openPicture?.()
+      if (!picture) return
+      ed.doc.addLayer(
+        fitInto(picture, ed.doc.width, ed.doc.height),
+        ed.t('layerName', { n: ed.doc.layers.length + 1 }),
+        'addPicture',
+      )
+    })(),
   )
-}
 export const newLayer = (ed: EditorState) =>
   ed.doc.addLayer(
     blank(ed.doc.width, ed.doc.height),
@@ -63,7 +67,7 @@ export function onDrop(ed: EditorState, e: DragEvent) {
   const file = droppedPicture(ed, e)
   if (!file) return
   e.preventDefault()
-  return import('./long-actions').then((m) => m.dropPicture(ed, file))
+  return ed.track(import('./long-actions').then((m) => m.dropPicture(ed, file)))
 }
 /**
  * Edit › Paste: the async Clipboard API, its read started inside the user's gesture; what it
@@ -71,7 +75,7 @@ export function onDrop(ed: EditorState, e: DragEvent) {
  */
 export function pasteFromMenu(ed: EditorState, inPlace = false) {
   const found = readClipboardPicture()
-  return import('./long-actions').then((m) => m.pasteFound(ed, found, inPlace))
+  return ed.track(import('./long-actions').then((m) => m.pasteFound(ed, found, inPlace)))
 }
 /** whether a clipboard event is the editor's: visible, no dialog, not in a text field */
 function ours(ed: EditorState, e: ClipboardEvent) {
@@ -100,14 +104,16 @@ async function copyPixels(ed: EditorState, cut: boolean, refused: string) {
   if (cut) doc.edit('cut', (p) => clearSelected(p, mask), layer)
 }
 export const copyFromMenu = (ed: EditorState, cut: boolean) =>
-  void copyPixels(ed, cut, ed.t('copyPressKeys', { keys: ed.keyHint(cut ? 'cut' : 'copy') }))
+  void ed.track(
+    copyPixels(ed, cut, ed.t('copyPressKeys', { keys: ed.keyHint(cut ? 'cut' : 'copy') })),
+  )
 /** Ctrl/⌘+C, Ctrl/⌘+X: text selected on the page stays the browser's */
 export function onCopy(ed: EditorState, e: ClipboardEvent) {
   const text = window.getSelection()
   if (!ours(ed, e) || (text && !text.isCollapsed)) return
   e.preventDefault()
   e.stopImmediatePropagation()
-  void copyPixels(ed, e.type === 'cut', ed.t('copyFailed'))
+  void ed.track(copyPixels(ed, e.type === 'cut', ed.t('copyFailed')))
 }
 /** Ctrl/⌘+V: a picture on the clipboard; anything else, or a paste into a field, is left alone */
 export function onPaste(ed: EditorState, e: ClipboardEvent) {
@@ -119,5 +125,5 @@ export function onPaste(ed: EditorState, e: ClipboardEvent) {
   // Ctrl/⌘+Shift+V (its key press noted by editor/keys.ts): Paste in place
   const inPlace = ed.pasteInPlace
   ed.pasteInPlace = false
-  void pastePicture(ed, file, inPlace)
+  void ed.track(pastePicture(ed, file, inPlace))
 }

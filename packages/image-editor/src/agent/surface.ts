@@ -61,7 +61,7 @@ export interface PictureAgentHost {
    * resolves once what was under way has ended and landed (a held stroke, a text commit
    * waiting for its font, another long action), so none of it joins the batch
    */
-  busy?(on: boolean): void | Promise<void>
+  busy?(on: boolean, signal?: AbortSignal): void | Promise<void>
   /** a dictionary string in the interface language (English without it) */
   name?(key: Key): string
   /** the interface language (an `@gladoffice/i18n` code; English without it): late step names */
@@ -204,13 +204,16 @@ export function createPictureAgentSurface(
     const runId = run.id
     // the late strings' language arrives first, so a step named by one is in it
     const late = await lateTexts(host.lang?.() ?? 'en')
-    host.finishPending()
-    // no manual edit while the batch runs: it would join the batch's open step (and its undo)
-    await host.busy?.(true)
+    // no manual edit while the batch runs: it would join the batch's open step (and its undo);
+    // `busy` ends the held press and applies what is open first, in that order (a Move drag is
+    // rendered before its frame is applied), and a run stopped meanwhile applies nothing
+    if (host.busy) await host.busy(true, run.signal)
+    else host.finishPending()
     const doc = host.doc()
     const selection = doc.selection
     let result: Awaited<ReturnType<typeof applyImageOps>>
     try {
+      run.signal.throwIfAborted()
       result = await applyImageOps(doc, ops, { ...env(run), late })
     } finally {
       host.busy?.(false)

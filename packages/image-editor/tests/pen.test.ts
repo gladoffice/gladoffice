@@ -18,6 +18,9 @@ function context(doc: PictureDoc): ToolContext {
     brush: { size: 4, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    async quiesce(this: { busy: boolean }) {
+      this.busy = true
+    },
     hold(this: { busy: boolean }) {
       this.busy = true
     },
@@ -71,14 +74,20 @@ function click(tool: PenHandler, x: number, y: number, extra: Partial<ToolPointe
 }
 
 /** a press at one point, a drag to another and the release there */
-function drag(tool: PenHandler, from: [number, number], to: [number, number], extra: Partial<ToolPointer> = {}) {
+function drag(
+  tool: PenHandler,
+  from: [number, number],
+  to: [number, number],
+  extra: Partial<ToolPointer> = {},
+) {
   tool.down(p(...from, extra))
   tool.move(p((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, extra))
   tool.move(p(...to, extra))
   tool.up(p(...to, { ...extra, buttons: 0 }))
 }
 
-const key = (k: string, init: KeyboardEventInit = {}) => new KeyboardEvent('keydown', { key: k, ...init })
+const key = (k: string, init: KeyboardEventInit = {}) =>
+  new KeyboardEvent('keydown', { key: k, ...init })
 
 /** a closed path: a corner, a smooth point pulled straight down, a corner, closed on the first */
 function triangle(tool: PenHandler) {

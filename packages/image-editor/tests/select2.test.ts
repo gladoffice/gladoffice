@@ -15,7 +15,8 @@ import { boxMask } from './harness'
 type Progress = (loaded: number, total: number) => void
 const model = {
   sent: [] as Pixels[],
-  answer: async (_: Pixels, _progress?: Progress, _signal?: AbortSignal) => new Uint8ClampedArray(0),
+  answer: async (_: Pixels, _progress?: Progress, _signal?: AbortSignal) =>
+    new Uint8ClampedArray(0),
 }
 vi.mock('@gladoffice/cutout/subject', () => ({
   findSubject: (p: Pixels, progress?: Progress, signal?: AbortSignal) => {
@@ -24,7 +25,11 @@ vi.mock('@gladoffice/cutout/subject', () => ({
   },
 }))
 
-function context(doc: PictureDoc, notices: string[] = [], job = new AbortController()): ToolContext {
+function context(
+  doc: PictureDoc,
+  notices: string[] = [],
+  job = new AbortController(),
+): ToolContext {
   return {
     doc,
     view: { zoom: 1, x: 0, y: 0 },
@@ -32,6 +37,9 @@ function context(doc: PictureDoc, notices: string[] = [], job = new AbortControl
     brush: { size: 4, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    async quiesce(this: { busy: boolean }) {
+      this.busy = true
+    },
     hold(this: { busy: boolean }) {
       this.busy = true
     },
@@ -169,7 +177,8 @@ describe('quick selection', () => {
     // the active layer is transparent but for a square; below it the two halves
     const doc = new PictureDoc(40, 30, twoHalves())
     const top = { width: 40, height: 30, data: new Uint8ClampedArray(40 * 30 * 4) }
-    for (let y = 5; y < 15; y++) for (let x = 5; x < 15; x++) top.data.set([0, 200, 0, 255], (y * 40 + x) * 4)
+    for (let y = 5; y < 15; y++)
+      for (let x = 5; x < 15; x++) top.data.set([0, 200, 0, 255], (y * 40 + x) * 4)
     doc.addLayer(top, 'top')
     const tool = quickSelect(context(doc)) as QuickSelectHandler
     tool.down(p(25, 20))

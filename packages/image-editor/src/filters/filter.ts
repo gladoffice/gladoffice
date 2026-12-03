@@ -31,8 +31,14 @@ function hasPixels(ctx: ToolContext): boolean {
  * first (shell.md, Long actions), the notice shows the share done, and its Cancel and Escape
  * stop the run with no step recorded.
  */
-async function runOnLayer(ctx: ToolContext, def: FilterDef, values: FilterValues, session: Session): Promise<void> {
-  ctx.hold('filter')
+async function runOnLayer(
+  ctx: ToolContext,
+  def: FilterDef,
+  values: FilterValues,
+  session: Session,
+  held = false,
+): Promise<void> {
+  if (!held) ctx.hold('filter')
   const signal = ctx.cancellable()
   const say = (share: number) =>
     ctx.notice(lateText(ctx.lang ?? 'en', 'applyingFilter', { percent: ctx.percent(share) }))
@@ -54,7 +60,10 @@ async function runOnLayer(ctx: ToolContext, def: FilterDef, values: FilterValues
 /** applies the filter as one undo step and remembers it for Ctrl/⌘+Alt+F */
 export async function applyFilter(ctx: ToolContext, def: FilterDef, values: FilterValues): Promise<void> {
   if (!hasPixels(ctx)) return
-  await runOnLayer(ctx, def, values, new Session(ctx, def.name))
+  // Repeat Filter (Ctrl/⌘+Alt+F) starts as every long action does: a stroke held, a text
+  // waiting for its font land first, so the filter's step never cuts into them
+  await ctx.quiesce('filter')
+  await runOnLayer(ctx, def, values, new Session(ctx, def.name), true)
 }
 
 function remember(ctx: ToolContext, def: FilterDef, values: FilterValues): void {

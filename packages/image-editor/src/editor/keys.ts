@@ -171,6 +171,18 @@ export function keyHandlers(ed: EditorState) {
       // a key that runs a command stops an animation's playback (Animation, Playback)
       ed.anim?.edited()
     }
+    // a long action is under way (Busy): first of all, before a dialog's Enter or a menu's
+    // keys; the keys come to the window, past the editor's inert parts, so they wait here.
+    // Smart Upscale & Enhance's dialog keeps its own; only the view's keys and Escape (its
+    // Cancel) work
+    if (ed.busy) {
+      if (target?.closest('[data-upscale]')) return
+      if (ed.zoomKey?.(e)?.()) return used()
+      const row = findRow(ed.keyRows, e)
+      if (!row || row.passive) return
+      if (!(row.section === 'view' || row.id === 'cancel') || act(ed, actions, row, e)) used()
+      return
+    }
     // the menu bar's open menu takes its own keys (the shared MenuBar: arrows, Escape)
     if (ed.barMenu) return
     if (ed.flyout || ed.menu) {
@@ -208,9 +220,7 @@ export function keyHandlers(ed: EditorState) {
     // Edit image modal that holds the editor is aria-modal too, and keeps every shortcut)
     if (target?.closest('[data-upscale]')) return
     if (e.key === 'Alt') ed.altDown = true
-    // a long action is under way (Busy): the keys come to the window, past the editor's inert
-    // parts, so they wait here; only the view's keys and Escape (its Cancel) work
-    if (!ed.busy && ed.handler?.key?.(e)) return used()
+    if (ed.handler?.key?.(e)) return used()
     // the Ctrl/⌘ zoom keys by key or key code, so any layout works (editors.md, Zoom keys)
     if (ed.zoomKey?.(e)?.()) return used()
     const row = findRow(ed.keyRows, e)
@@ -218,8 +228,7 @@ export function keyHandlers(ed: EditorState) {
     if (row?.id === 'paste' || row?.id === 'pasteInPlace')
       ed.pasteInPlace = row.id === 'pasteInPlace'
     if (!row || row.passive) return
-    if ((ed.busy && row.section !== 'view' && row.id !== 'cancel') || act(ed, actions, row, e))
-      used()
+    if (act(ed, actions, row, e)) used()
   }
   function onKeyUp(e: KeyboardEvent) {
     if (e.key === ' ') ed.held = null

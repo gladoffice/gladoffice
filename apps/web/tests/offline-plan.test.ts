@@ -277,4 +277,39 @@ describe('offline plan', () => {
     const missing = onUse.filter((path) => !MODEL_ENTRIES.some((start) => path.includes(start)))
     expect(missing).toEqual([])
   })
+
+  it('a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept', () => {
+    // the decode (and its large-picture drawing) loads modules on use; those a PNG or a JPEG
+    // reaches are entries, those of other formats only are named here with their format
+    const root = fileURLToPath(new URL('../../../', import.meta.url))
+    const codec = readFileSync(join(root, 'packages/image-editor/src/codec.ts'), 'utf8')
+    const body = (name: string) => {
+      const start = codec.indexOf(`function ${name}(`)
+      return codec.slice(start, codec.indexOf('\n}\n', start))
+    }
+    const otherFormats = new Set([
+      'formats/tga', // TGA
+      'formats/pdf-page', // a PDF page
+      'formats/raw-preview', // camera RAW
+      'formats/heic', // HEIC
+      'size/fit-editor', // TGA
+      'animation/frames', // GIF
+      'animation/decode', // an animated WebP
+      'formats/orient', // a HEIC or a camera RAW turned upright
+    ])
+    const used = [...(body('decode') + body('drawn')).matchAll(/import\('\.\/([^']+)'\)/g)].map(
+      (m) => m[1]!,
+    )
+    expect(used).toContain('formats/sniff')
+    const missing = [...new Set(used)].filter(
+      (path) =>
+        !otherFormats.has(path) &&
+        !MODEL_ENTRIES.some((start) => start === `/packages/image-editor/src/${path}.ts`),
+    )
+    expect(missing).toEqual([])
+  })
+
+  it("the agent's surface, which opens a picture for the AI, is kept too", () => {
+    expect(MODEL_ENTRIES).toContain('/packages/image-editor/src/agent/open.ts')
+  })
 })

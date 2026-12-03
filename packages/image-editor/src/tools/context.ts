@@ -105,6 +105,11 @@ export interface ToolContext {
   /** ends `owner`'s hold only: another owner's hold goes on */
   release(owner: string): void
   /**
+   * a long action's start: what is under way ends and lands (a held press, a text waiting for
+   * its font), no other long action runs, then `owner` holds the editor (Busy)
+   */
+  quiesce(owner: string): Promise<void>
+  /**
    * makes the long job just started (`hold`) one that the notice's Cancel and Escape stop:
    * the signal aborts then; it ends with the last release
    */

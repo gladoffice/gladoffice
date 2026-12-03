@@ -6,7 +6,7 @@
   import { MAX_SIDE } from '../doc'
   import DialogHeader from '../DialogHeader.svelte'
   import type { DialogProps } from '../tools/context'
-  import { imageSize } from './resize'
+  import { imageSize, ofRatio, type Ratio } from './resize'
 
   let { ctx, close }: DialogProps = $props()
 
@@ -17,26 +17,26 @@
   let percent = $state(100)
   let keep = $state(true)
   /** with Keep proportions, the factor of the side last typed (the other is rounded from it) */
-  let factor = 1
+  let ratio: Ratio = [1, 1]
 
   const side = (n: number) => Math.min(MAX_SIDE, Math.max(1, Math.round(Number(n) || 1)))
   function setWidth(value: number) {
     width = side(value)
-    factor = width / start.width
-    percent = Math.round(factor * 1000) / 10
-    if (keep) height = side((width * start.height) / start.width)
+    ratio = [width, start.width]
+    percent = Math.round((width / start.width) * 1000) / 10
+    if (keep) height = side(ofRatio(start.height, ratio))
   }
   function setHeight(value: number) {
     height = side(value)
-    factor = height / start.height
-    percent = Math.round(factor * 1000) / 10
-    if (keep) width = side((height * start.width) / start.height)
+    ratio = [height, start.height]
+    percent = Math.round((height / start.height) * 1000) / 10
+    if (keep) width = side(ofRatio(start.width, ratio))
   }
   function setPercent(value: number) {
     percent = Math.max(0.1, Number(value) || 100)
-    factor = percent / 100
-    width = side((start.width * percent) / 100)
-    height = side((start.height * percent) / 100)
+    ratio = [percent, 100]
+    width = side(ofRatio(start.width, ratio))
+    height = side(ofRatio(start.height, ratio))
   }
 
   /** a number typed in a field (an empty or half-typed field changes nothing) */
@@ -47,7 +47,7 @@
 
   export function ok() {
     // the factor only with Keep proportions; imageSize checks that it gives both sides
-    imageSize(ctx.doc, width, height, keep ? factor : undefined)
+    imageSize(ctx.doc, width, height, keep ? ratio : undefined)
   }
   export function cancel() {}
 

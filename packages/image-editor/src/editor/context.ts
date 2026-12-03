@@ -3,6 +3,7 @@
 // (docs/spec/image-editor.md, Code layout).
 import type { CommandDef, ToolContext } from '../tools/context'
 import { draw, recomposite } from './canvas'
+import { quiesce } from './pointer'
 import { choose, enterMode, exitMode, pendingOp, redo, settle, undo } from './commands'
 import { hexRgb, select, setSelection } from './select'
 import type { EditorState } from './state.svelte'
@@ -23,6 +24,7 @@ export function makeContext(ed: EditorState): ToolContext {
       return ed.busy
     },
     hold: ed.hold,
+    quiesce: (owner) => quiesce(ed, owner),
     release: (owner) => {
       ed.release(owner)
       // the stoppable job ends with the last hold

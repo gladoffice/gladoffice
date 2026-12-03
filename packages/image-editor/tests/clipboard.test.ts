@@ -62,6 +62,19 @@ function opaque(p: { width: number; height: number; data: Uint8ClampedArray }) {
 }
 
 describe('paste', () => {
+  it('a paste still decoding when a run starts lands before it (Busy)', async () => {
+    const { doc, root, component } = mountEditor()
+    expect(paste(root, [png(10, 6)]).defaultPrevented).toBe(true)
+    const ctx = (
+      component as {
+        context(): { quiesce(owner: string): Promise<void>; release(owner: string): void }
+      }
+    ).context()
+    await ctx.quiesce('agent')
+    expect(doc.layers).toHaveLength(2)
+    ctx.release('agent')
+  })
+
   it('a pasted picture becomes a new layer centred on the canvas in one undo step', async () => {
     const { doc, root } = mountEditor()
     const steps = doc.history.steps.length
@@ -232,7 +245,7 @@ describe('where a paste lands', () => {
     expect(pasteBox(other, 13, 11)).toEqual([0, 0, 50, 40])
   })
 
-  it('Paste in place keeps the copy\'s coordinates in another picture too', () => {
+  it("Paste in place keeps the copy's coordinates in another picture too", () => {
     noteCopy(doc, [60, 50, 73, 61])
     expect(pasteBox(other, 13, 11, true)).toEqual([60, 50, 73, 61])
   })
@@ -244,7 +257,11 @@ describe('where a paste lands', () => {
     expect(view.x + 220 * 2).toBe(400 - 16)
     expect(view.y).toBe(0)
     // a box in view leaves the view as it is
-    expect(reveal({ zoom: 2, x: 0, y: 0 }, [10, 10, 20, 20], 400, 300)).toEqual({ zoom: 2, x: 0, y: 0 })
+    expect(reveal({ zoom: 2, x: 0, y: 0 }, [10, 10, 20, 20], 400, 300)).toEqual({
+      zoom: 2,
+      x: 0,
+      y: 0,
+    })
   })
 
   it('a piece larger than the view zooms out to fit', () => {

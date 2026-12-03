@@ -10,6 +10,7 @@ import { makeLayer, PictureDoc } from '../src/doc'
 import { paint } from '../src/packs/paint'
 import { pen } from '../src/packs/pen'
 import { select } from '../src/packs/select'
+import { size } from '../src/packs/size'
 import { blank, type Pixels } from '../src/pixels'
 import { at, clickMenu, found, mountEditor, stubBrowser } from './harness'
 
@@ -128,7 +129,7 @@ const text = vi.hoisted(() => ({
 vi.mock('../src/text/open', () => ({
   textClick: async (ed: { text: unknown; textLayer: unknown; doc: PictureDoc }) => {
     ed.textLayer = ed.doc.layers[0]
-    ed.text = { x: 0, y: 0, value: 'Hi there', runs: [], base: {} }
+    ed.text = { x: 0, y: 0, value: 'Hi there', runs: [{ text: 'Hi there', style: {} }], base: {} }
   },
   commitBox: async (_: unknown, __: unknown, ___: unknown, layer: { text: unknown }) => {
     await text.gate
@@ -826,5 +827,120 @@ describe('Smart Upscale & Enhance', () => {
     expect(doc.layers[1]!.text!.spec.size).toBe(24)
     doc.undo()
     expect(doc.layers[1]!.text).toBe(caption)
+  })
+})
+
+describe('Busy: a long action starts after what is under way, and the editor waits while it runs', () => {
+  type Editor = {
+    quiesce(owner: string, signal?: AbortSignal): Promise<void>
+    landed(options?: { press?: boolean }): Promise<void>
+    finishPending(): void
+  }
+  const point = { clientX: 199, clientY: 149, pointerId: 1, button: 0 }
+
+  it('Apply and Save read the picture only after a text waiting for its font has landed (landed)', async () => {
+    const doc = picture()
+    type Text = NonNullable<(typeof doc.layers)[0]['text']>
+    doc.layers[0]!.text = {
+      spec: {
+        value: 'Hi',
+        x: 0,
+        y: 0,
+        size: 12,
+        font: 'Arial',
+        bold: false,
+        color: '#000000',
+        box: { extra: {}, css: '' },
+      },
+      box: [0, 0, 4, 3],
+    } as unknown as Text
+    const { $, root, component } = mountEditor({ doc })
+    const editor = component as unknown as Editor & { held(): boolean }
+    let fontLoaded = () => {}
+    text.gate = new Promise<void>((resolve) => (fontLoaded = resolve))
+    text.edited = {
+      ...doc.layers[0]!.text,
+      spec: { ...doc.layers[0]!.text!.spec, value: 'Hi there' },
+    }
+    root.focus()
+    await fireEvent.keyDown(root, { key: 't' })
+    const canvas = $('[data-pe-canvas]')!
+    await waitFor(async () => {
+      await fireEvent.pointerDown(canvas, { ...point, buttons: 1 })
+      expect(editor.held()).toBe(true)
+    }, slow)
+    await fireEvent.pointerUp(canvas, { ...point, buttons: 0 })
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    let done = false
+    const landing = editor.landed().then(() => (done = true))
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    expect(done).toBe(false)
+    fontLoaded()
+    await landing
+    expect(doc.layers[0]!.text).toBe(text.edited)
+    text.gate = null
+  })
+
+  it('a run stopped while it waits for another long action applies nothing and holds nothing', async () => {
+    const { component } = mountEditor({ doc: picture() })
+    const editor = component as unknown as Editor
+    const ctx = contextOf(component)
+    ctx.hold('upscale-dialog')
+    const stop = new AbortController()
+    const starting = editor.quiesce('agent', stop.signal)
+    stop.abort()
+    await expect(starting).rejects.toBeDefined()
+    ctx.release('upscale-dialog')
+    expect(ctx.busy).toBe(false)
+  })
+
+  it('a Move drag held when a run starts is rendered where it was dragged before its frame is applied', async () => {
+    // a 40 × 30 picture at 100 % sits at (180, 135); a red square at 4–10 on the layer above
+    const doc = new PictureDoc(40, 30, blank(40, 30))
+    const square = blank(40, 30)
+    for (let y = 4; y < 10; y++)
+      for (let x = 4; x < 10; x++) square.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
+    doc.addLayer(square, 'red')
+    const { $, root, component } = mountEditor({ doc })
+    const editor = component as unknown as Editor & { held(): boolean }
+    root.focus()
+    await fireEvent.keyDown(root, { key: 'v' })
+    const canvas = $('[data-pe-canvas]')!
+    const from = { clientX: 185, clientY: 140, pointerId: 1, button: 0, buttons: 1 }
+    // the Move tool's code is in once a press takes
+    await waitFor(async () => {
+      await fireEvent.pointerDown(canvas, from)
+      expect(editor.held()).toBe(true)
+    }, slow)
+    // dragged 10 px right, the button still down
+    await fireEvent.pointerMove(canvas, { ...from, clientX: 195 })
+    await editor.quiesce('agent')
+    expect(at(doc.layers[1]!.pixels, 15, 5)).toEqual([255, 0, 0, 255])
+    expect(at(doc.layers[1]!.pixels, 5, 5)[3]).toBe(0)
+    contextOf(component).release('agent')
+  })
+
+  it('a control mounted while the editor is busy takes no input either', async () => {
+    const { $, component } = mountEditor({ doc: picture() })
+    contextOf(component).hold('agent')
+    await tick()
+    const late = document.createElement('button')
+    $('.pe-stage')!.append(late)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(late.closest('[inert]')).not.toBeNull()
+    contextOf(component).release('agent')
+  })
+
+  it("Enter never applies a dialog's OK while the editor is busy", async () => {
+    const doc = picture()
+    const { $, root, component } = mountEditor({ doc, packs: [size] })
+    await clickMenu($, 'image')
+    await fireEvent.click($('[data-pe-command-imageSize]')!)
+    await waitFor(() => expect($('[data-pe-size-width]')).not.toBeNull(), slow)
+    await fireEvent.input($('[data-pe-size-width]')!, { target: { value: '8' } })
+    contextOf(component).hold('agent')
+    await fireEvent.keyDown(root, { key: 'Enter' })
+    expect([doc.width, doc.height]).toEqual([4, 3])
+    contextOf(component).release('agent')
   })
 })

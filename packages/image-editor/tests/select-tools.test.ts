@@ -23,6 +23,9 @@ function context(doc: PictureDoc): ToolContext {
     brush: { size: 10, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    async quiesce(this: { busy: boolean }) {
+      this.busy = true
+    },
     hold(this: { busy: boolean }) {
       this.busy = true
     },
@@ -66,7 +69,12 @@ const p = (x: number, y: number, extra: Partial<ToolPointer> = {}): ToolPointer 
 })
 
 /** a drag from one point to another */
-function drag(tool: ToolHandler, from: [number, number], to: [number, number], extra: Partial<ToolPointer> = {}) {
+function drag(
+  tool: ToolHandler,
+  from: [number, number],
+  to: [number, number],
+  extra: Partial<ToolPointer> = {},
+) {
   tool.down(p(...from, extra))
   tool.move(p(...to, extra))
   void tool.up(p(...to, { ...extra, buttons: 0 }))
@@ -99,7 +107,12 @@ describe('selection tools', () => {
     // the 40 × 30 picture sits at (180, 135) at 100 %: a triangle (5, 5), (35, 5), (35, 25)
     const at = (x: number, y: number) => ({ clientX: 180 + x, clientY: 135 + y, pointerId: 1 })
     await fireEvent.pointerDown(canvas, { ...at(5, 5), button: 0, buttons: 1 })
-    for (const [x, y] of [[20, 5], [35, 5], [35, 15], [35, 25]] as const)
+    for (const [x, y] of [
+      [20, 5],
+      [35, 5],
+      [35, 15],
+      [35, 25],
+    ] as const)
       await fireEvent.pointerMove(canvas, { ...at(x, y), buttons: 1 })
     await fireEvent.pointerUp(canvas, { ...at(35, 25), button: 0 })
     const sel = doc.selection!
@@ -200,7 +213,7 @@ describe('selection tools', () => {
     expect(tool.cancel!()).toBe(false)
   })
 
-  it('Ctrl+Shift+Z puts back an outline\'s last corner', () => {
+  it("Ctrl+Shift+Z puts back an outline's last corner", () => {
     const doc = new PictureDoc(40, 30)
     const lasso = polygonLasso(context(doc))
     click(lasso, 5, 5)
@@ -234,7 +247,8 @@ describe('selection tools', () => {
     // black on the left of x = 20, white on the right
     const picture = blank(40, 30)
     for (let y = 0; y < 30; y++)
-      for (let x = 0; x < 40; x++) picture.data.set(x < 20 ? [0, 0, 0, 255] : [255, 255, 255, 255], (y * 40 + x) * 4)
+      for (let x = 0; x < 40; x++)
+        picture.data.set(x < 20 ? [0, 0, 0, 255] : [255, 255, 255, 255], (y * 40 + x) * 4)
     const doc = new PictureDoc(40, 30, picture)
     const tool = magnetic(context(doc)) as MagneticHandler
     expect(tool.state.width).toBe(10)
@@ -292,7 +306,9 @@ describe('crop', () => {
     expect(doc.history.steps.length).toBe(steps + 1)
     expect(doc.history.steps.at(-1)!.label).toBe('crop')
     expect([...doc.layers[0]!.pixels.data.subarray(0, 4)]).toEqual([50, 35, 100, 255])
-    expect([...doc.layers[1]!.pixels.data.subarray((1 * 20 + 1) * 4, (1 * 20 + 1) * 4 + 4)]).toEqual([9, 8, 7, 200])
+    expect([
+      ...doc.layers[1]!.pixels.data.subarray((1 * 20 + 1) * 4, (1 * 20 + 1) * 4 + 4),
+    ]).toEqual([9, 8, 7, 200])
     // the frame starts again on the whole new picture
     expect(tool.state.frame).toEqual([0, 0, 20, 15])
     doc.undo()
@@ -312,7 +328,7 @@ describe('crop', () => {
     expect(tool.state.frame).toEqual([0, 0, 40, 30])
   })
 
-  it('crop aspect presets keep the frame\'s ratio', () => {
+  it("crop aspect presets keep the frame's ratio", () => {
     const doc = new PictureDoc(40, 30)
     const tool = crop(context(doc)) as CropHandler
     tool.activate!()
@@ -367,16 +383,32 @@ describe('crop', () => {
       const v = (x - 20) * Math.sin(a) + (y - 15) * Math.cos(a)
       return Math.abs(u) <= 20 + 1e-6 && Math.abs(v) <= 15 + 1e-6
     }
-    for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] as const) expect(inside(x, y)).toBe(true)
+    for (const [x, y] of [
+      [x0, y0],
+      [x1, y0],
+      [x1, y1],
+      [x0, y1],
+    ] as const)
+      expect(inside(x, y)).toBe(true)
     // a drag past the turned picture's edge stops at it
     drag(tool, [x1, y1], [40, 30])
     const f = tool.state.frame
-    for (const [x, y] of [[f[0], f[1]], [f[2], f[1]], [f[2], f[3]], [f[0], f[3]]] as const) expect(inside(x, y)).toBe(true)
+    for (const [x, y] of [
+      [f[0], f[1]],
+      [f[2], f[1]],
+      [f[2], f[3]],
+      [f[0], f[3]],
+    ] as const)
+      expect(inside(x, y)).toBe(true)
     tool.setAngle(99)
     expect(tool.state.angle).toBe(45)
     tool.setAngle(20)
     const g = tool.state.frame
-    for (const [x, y] of [[g[0], g[1]], [g[2], g[3]]] as const) expect(inside(x, y)).toBe(true)
+    for (const [x, y] of [
+      [g[0], g[1]],
+      [g[2], g[3]],
+    ] as const)
+      expect(inside(x, y)).toBe(true)
     expect(tool.commit!()).toBe(true)
     const [w, h] = [doc.width, doc.height]
     expect(w).toBeLessThan(40)
@@ -455,12 +487,14 @@ describe('marching ants', () => {
     expect(paths).toHaveLength(2)
     const length = (p: number[]) => {
       let sum = 0
-      for (let i = 2; i < p.length; i += 2) sum += Math.hypot(p[i]! - p[i - 2]!, p[i + 1]! - p[i - 1]!)
+      for (let i = 2; i < p.length; i += 2)
+        sum += Math.hypot(p[i]! - p[i - 2]!, p[i + 1]! - p[i - 1]!)
       return sum
     }
     const edges = outline(mask, width, height)
     let total = 0
-    for (let i = 0; i < edges.length; i += 4) total += Math.hypot(edges[i + 2]! - edges[i]!, edges[i + 3]! - edges[i + 1]!)
+    for (let i = 0; i < edges.length; i += 4)
+      total += Math.hypot(edges[i + 2]! - edges[i]!, edges[i + 3]! - edges[i + 1]!)
     expect(paths.reduce((sum, p) => sum + length(p), 0)).toBe(total)
     // each closes where it starts
     for (const p of paths) expect(p.slice(-2)).toEqual(p.slice(0, 2))

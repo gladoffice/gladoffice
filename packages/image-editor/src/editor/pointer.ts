@@ -13,7 +13,7 @@ import { closePopups } from './popups'
 import { deselect, endPress, insideSelection, select } from './select'
 import type { EditorState } from './state.svelte'
 import { commitText, textClick } from './text.svelte'
-import { selectLayer } from './commands'
+import { finishPending, selectLayer } from './commands'
 import { cancelTransform, commitTransform, layerAt, renderTransform, startTransform } from './transform'
 
 function fingers(ed: EditorState): Fingers {
@@ -43,21 +43,49 @@ export function dropGesture(ed: EditorState) {
   draw(ed)
 }
 
+/** `work`, or `signal`'s abort, whichever comes first */
+const untilAborted = (work: Promise<unknown>, signal?: AbortSignal) =>
+  signal
+    ? Promise.race([work, new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true }))])
+    : work
+
+/** a press on the canvas is held (a stroke, a drag, a tool's own press) */
+export const held = (ed: EditorState) =>
+  ed.pressing || !!(ed.stroke || ed.pointerTool || ed.grab || ed.marquee || ed.lasso || ed.patchDrag)
+
 /**
- * Before a long action starts (an agent's batch, a long action's own start; docs/spec/
- * image-editor.md, Busy): the press under way ends as its release would end it, through the
- * tool's own path (a stroke committed as painted so far, a tool's `up`, the press's selection
- * step), the edits still landing (`pending`) are in and no other long action holds the
- * editor; only then does `owner` hold it, so nothing before joins what it does.
+ * What is under way ends and lands (docs/spec/image-editor.md, Busy): a release already
+ * running and every edit still landing (`pending`: a decode, a text commit waiting for its
+ * font) are awaited; with `press`, the press held ends as its release would end it, through the
+ * tool's own path (a stroke committed as painted so far, a tool's `up`, Move's drag rendered,
+ * the press's selection step); then what is open is applied (`finishPending`: a text box, the
+ * Move frame, a mode), and with `holders` no other long action holds the editor. Apply, Save
+ * and a long action's start (`quiesce`) read the picture after it. `signal` stops the wait.
  */
-export async function quiesce(ed: EditorState, owner: string): Promise<void> {
+export async function landed(
+  ed: EditorState,
+  { press = true, holders = false, signal }: { press?: boolean; holders?: boolean; signal?: AbortSignal } = {},
+): Promise<void> {
   for (;;) {
-    if (ed.lastPointer && (ed.pressing || ed.stroke || ed.pointerTool || ed.grab || ed.marquee || ed.lasso || ed.patchDrag))
-      await onPointerUp(ed, ed.lastPointer)
-    if (ed.pending.size) await Promise.allSettled([...ed.pending])
-    else if (ed.busy) await new Promise((resolve) => setTimeout(resolve, 100))
-    else break
+    signal?.throwIfAborted()
+    if (ed.pending.size) await untilAborted(Promise.allSettled([...ed.pending]), signal)
+    else if (press && ed.lastPointer && held(ed)) await onPointerUp(ed, ed.lastPointer)
+    else {
+      finishPending(ed)
+      if (ed.pending.size) continue
+      if (!holders || !ed.busy) return
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
   }
+}
+
+/**
+ * A long action's start (an agent's batch, a filter): what is under way ends and lands and no
+ * other long action holds the editor (`landed`); only then does `owner` hold it, so nothing
+ * before joins what it does. Stopped by `signal` while it waits: nothing is held.
+ */
+export async function quiesce(ed: EditorState, owner: string, signal?: AbortSignal): Promise<void> {
+  await landed(ed, { holders: true, signal })
   ed.hold(owner)
 }
 
@@ -227,9 +255,10 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   }
   if (tool === 'selectColor') return select(ed, selectByColor(doc.layer.pixels, px, py, ed.tolerance, ed.contiguous), mode)
   if (tool === 'text') {
-    // keep the focus from moving to the canvas, which would close the new text box
+    // keep the focus from moving to the canvas, which would close the new text box; the box
+    // is under way until it is open (`pending`), so what waits for edits finds and applies it
     e.preventDefault()
-    return void textClick(ed, px, py)
+    return void ed.track(textClick(ed, px, py))
   }
   if (tool === 'move') {
     if (ed.moving?.framed) {
@@ -345,13 +374,18 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
   draw(ed)
 }
 
-export async function onPointerUp(ed: EditorState, e: PointerEvent) {
-  try {
-    await release(ed, e)
-  } finally {
-    // a selection the press made (Quick selection, a closed outline) is one step
-    endPress(ed)
-  }
+/** the release, under way until it has landed (`pending`: Patch's work loads, a fill runs) */
+export function onPointerUp(ed: EditorState, e: PointerEvent) {
+  return ed.track(
+    (async () => {
+      try {
+        await release(ed, e)
+      } finally {
+        // a selection the press made (Quick selection, a closed outline) is one step
+        endPress(ed)
+      }
+    })(),
+  )
 }
 
 async function release(ed: EditorState, e: PointerEvent) {

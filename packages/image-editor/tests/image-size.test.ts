@@ -318,7 +318,7 @@ describe('Image size and the text and shape sources', () => {
       stroke: null,
     }
     doc.addLayer(blank(3000, 100), 'Shape').shape = shape
-    imageSize(doc, 4096, 200, 2)
+    imageSize(doc, 4096, 200, [200, 100])
     expect([doc.width, doc.height]).toEqual([4096, 200])
     expect(doc.layers[1]!.shape).toBeUndefined()
   })
@@ -331,5 +331,25 @@ describe('Image size and the text and shape sources', () => {
     const scaled = doc.layers[1]!.text!
     expect(textExtra(scaled.spec.box.extra).strokeWidth).toBe(80)
     expect(JSON.stringify(textToPsd(scaled))).toContain('"outlineWidth":80')
+  })
+
+  it('Keep proportions: the check rounds as the dialog does (640 × 480, width 338 is 338 × 254, uniform)', async () => {
+    // 480 × 338 / 640 is 253.5 (254); 480 × (338 / 640) is 253.49999999999997 (253)
+    const doc = new PictureDoc(640, 480, solid(640, 480, [255, 255, 255, 255]))
+    const shape: ShapeSource = {
+      geometry: { kind: 'rect', box: [0, 0, 64, 48] },
+      fill: '#ff0000',
+      stroke: null,
+    }
+    doc.addLayer(blank(640, 480), 'Shape').shape = shape
+    const { $ } = mountEditor({ doc, packs: [size] })
+    await clickMenu($, 'image')
+    await fireEvent.click($('[data-pe-command-imageSize]')!)
+    await waitFor(() => expect($('[data-pe-size-width]')).not.toBeNull(), { timeout: 10_000 })
+    await fireEvent.input($('[data-pe-size-width]')!, { target: { value: '338' } })
+    expect($<HTMLInputElement>('[data-pe-size-height]')!.value).toBe('254')
+    await fireEvent.click($('[data-pe-size-ok]')!)
+    expect([doc.width, doc.height]).toEqual([338, 254])
+    expect(doc.layers[1]!.shape).toBeDefined()
   })
 })

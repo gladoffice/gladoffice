@@ -59,6 +59,7 @@ const contextOf = (doc: PictureDoc) =>
     t: (k: string) => k,
     hold() {},
     release() {},
+    quiesce: async () => {},
     cancellable: () => new AbortController().signal,
     percent: (share: number) => `${Math.round(share * 100)}%`,
   }) as unknown as ToolContext
@@ -88,20 +89,27 @@ describe('filters', () => {
 
     // Unsharp mask: the edge overshoots on both sides; a high threshold leaves it alone
     const grey = solid(40, 2, [60, 60, 60, 255])
-    for (let y = 0; y < 2; y++) for (let x = 20; x < 40; x++) grey.data.set([180, 180, 180, 255], (y * 40 + x) * 4)
+    for (let y = 0; y < 2; y++)
+      for (let x = 20; x < 40; x++) grey.data.set([180, 180, 180, 255], (y * 40 + x) * 4)
     const sharp = run(unsharpMask, { amount: 100, radius: 2, threshold: 0 }, grey)
     expect(at(sharp, 19, 0)[0]).toBeLessThan(60)
     expect(at(sharp, 20, 0)[0]).toBeGreaterThan(180)
     expect(at(sharp, 0, 0)).toEqual([60, 60, 60, 255])
-    expect([...run(unsharpMask, { amount: 100, radius: 2, threshold: 255 }, grey).data]).toEqual([...grey.data])
+    expect([...run(unsharpMask, { amount: 100, radius: 2, threshold: 255 }, grey).data]).toEqual([
+      ...grey.data,
+    ])
 
     // Add noise: seeded (the same twice), alpha kept, monochromatic moves r, g and b together
     const flat = solid(16, 16, [128, 128, 128, 200])
     const noisy = run(addNoise, { amount: 30, distribution: 'uniform', monochromatic: false }, flat)
-    expect([...run(addNoise, { amount: 30, distribution: 'uniform', monochromatic: false }, flat).data]).toEqual([...noisy.data])
+    expect([
+      ...run(addNoise, { amount: 30, distribution: 'uniform', monochromatic: false }, flat).data,
+    ]).toEqual([...noisy.data])
     expect(spread(noisy, 0, 0, 16, 16)).toBeGreaterThan(20)
     expect(at(noisy, 3, 3)[3]).toBe(200)
-    expect(at(noisy, 3, 3)[0] === at(noisy, 3, 3)[1] && at(noisy, 3, 4)[0] === at(noisy, 3, 4)[1]).toBe(false)
+    expect(
+      at(noisy, 3, 3)[0] === at(noisy, 3, 3)[1] && at(noisy, 3, 4)[0] === at(noisy, 3, 4)[1],
+    ).toBe(false)
     const mono = run(addNoise, { amount: 30, distribution: 'gaussian', monochromatic: true }, flat)
     for (let i = 0; i < mono.data.length; i += 4) {
       expect(mono.data[i]).toBe(mono.data[i + 1])
@@ -111,7 +119,11 @@ describe('filters', () => {
     expect([...run(addNoise, { amount: 0 }, flat).data]).toEqual([...flat.data])
 
     // Reduce noise: a noisy flat area evens out, a hard edge stays hard
-    const speckled = run(addNoise, { amount: 12, distribution: 'gaussian', monochromatic: true }, halves(32, 16))
+    const speckled = run(
+      addNoise,
+      { amount: 12, distribution: 'gaussian', monochromatic: true },
+      halves(32, 16),
+    )
     const calm = run(reduceNoise, { strength: 8, preserveDetails: 60 }, speckled)
     expect(spread(calm, 2, 2, 12, 14)).toBeLessThan(spread(speckled, 2, 2, 12, 14) / 2)
     expect(at(calm, 14, 8)[0]).toBeLessThan(40)
@@ -119,7 +131,8 @@ describe('filters', () => {
 
     // Pixelate: each cell is the average of its pixels
     const ramp = blank(4, 2)
-    for (let x = 0; x < 4; x++) for (let y = 0; y < 2; y++) ramp.data.set([x * 60, 0, 0, 255], (y * 4 + x) * 4)
+    for (let x = 0; x < 4; x++)
+      for (let y = 0; y < 2; y++) ramp.data.set([x * 60, 0, 0, 255], (y * 4 + x) * 4)
     const cells = run(pixelate, { cellSize: 2 }, ramp)
     expect(at(cells, 0, 0)).toEqual([30, 0, 0, 255])
     expect(at(cells, 1, 1)).toEqual([30, 0, 0, 255])
@@ -127,8 +140,13 @@ describe('filters', () => {
 
     // on the layer: inside the selection only (weighted by its mask), one named undo step each
     const grain = solid(40, 4, [60, 60, 60, 255])
-    for (let y = 0; y < 4; y++) for (let x = 20; x < 40; x++) grain.data.set([180, 180, 180, 255], (y * 40 + x) * 4)
-    const picture = run(addNoise, { amount: 6, distribution: 'uniform', monochromatic: true }, grain)
+    for (let y = 0; y < 4; y++)
+      for (let x = 20; x < 40; x++) grain.data.set([180, 180, 180, 255], (y * 40 + x) * 4)
+    const picture = run(
+      addNoise,
+      { amount: 6, distribution: 'uniform', monochromatic: true },
+      grain,
+    )
     for (const def of [gaussianBlur, unsharpMask, addNoise, reduceNoise, pixelate]) {
       const doc = new PictureDoc(40, 4, structuredClone(picture))
       doc.selection = boxMask(40, 4, [10, 0, 30, 2])
@@ -137,27 +155,36 @@ describe('filters', () => {
       const values = { ...def.defaults(), ...(def === pixelate ? { cellSize: 8 } : {}) }
       await applyFilter(contextOf(doc), def, values as FilterValues)
       expect(doc.history.steps.map((s) => s.label)).toEqual([def.name])
-      const changed = (x: number, y: number) => at(doc.layer.pixels, x, y).join() !== at(before, x, y).join()
+      const changed = (x: number, y: number) =>
+        at(doc.layer.pixels, x, y).join() !== at(before, x, y).join()
       let inside = 0
       for (let y = 0; y < 2; y++) for (let x = 10; x < 30; x++) if (changed(x, y)) inside++
       expect(inside).toBeGreaterThan(4)
-      for (let y = 0; y < 4; y++) for (let x = 0; x < 40; x++) if (y >= 2 || x < 10 || x >= 30) expect(changed(x, y)).toBe(false)
+      for (let y = 0; y < 4; y++)
+        for (let x = 0; x < 40; x++)
+          if (y >= 2 || x < 10 || x >= 30) expect(changed(x, y)).toBe(false)
       doc.undo()
       expect([...doc.layer.pixels.data]).toEqual([...before.data])
     }
   })
 
   it('the last filter repeats', async () => {
-    const { doc, $ } = mountEditor({ doc: new PictureDoc(40, 30, halves(40, 30)), packs: [filters] })
+    const { doc, $ } = mountEditor({
+      doc: new PictureDoc(40, 30, halves(40, 30)),
+      packs: [filters],
+    })
     // nothing to repeat yet
     await press('f', { ctrlKey: true, altKey: true })
     expect(doc.history.steps.length).toBe(0)
 
     await clickMenu($, 'filter')
     expect($('[data-pe-command-gaussianBlur]')!.textContent!.trim()).toBe('Gaussian blur…')
-    for (const id of ['unsharpMask', 'addNoise', 'reduceNoise', 'pixelate']) expect($(`[data-pe-command-${id}]`)).not.toBeNull()
+    for (const id of ['unsharpMask', 'addNoise', 'reduceNoise', 'pixelate'])
+      expect($(`[data-pe-command-${id}]`)).not.toBeNull()
     await fireEvent.click($('[data-pe-command-gaussianBlur]')!)
-    await waitFor(() => expect($('[data-pe-dialog] [data-pe-filter-field="radius"]')).not.toBeNull())
+    await waitFor(() =>
+      expect($('[data-pe-dialog] [data-pe-filter-field="radius"]')).not.toBeNull(),
+    )
     // Escape leaves the layer
     await press('Escape')
     expect($('[data-pe-dialog]')).toBeNull()
@@ -165,8 +192,12 @@ describe('filters', () => {
 
     await clickMenu($, 'filter')
     await fireEvent.click($('[data-pe-command-gaussianBlur]')!)
-    await waitFor(() => expect($('[data-pe-dialog] [data-pe-filter-field="radius"]')).not.toBeNull())
-    await fireEvent.input($('[data-pe-dialog] [data-pe-filter-field="radius"]')!, { target: { value: '2' } })
+    await waitFor(() =>
+      expect($('[data-pe-dialog] [data-pe-filter-field="radius"]')).not.toBeNull(),
+    )
+    await fireEvent.input($('[data-pe-dialog] [data-pe-filter-field="radius"]')!, {
+      target: { value: '2' },
+    })
     await fireEvent.click($('[data-pe-dialog] [data-pe-adjust-ok]')!)
     expect($('[data-pe-dialog]')).toBeNull()
     // the full run starts after the busy state has painted
@@ -176,7 +207,9 @@ describe('filters', () => {
 
     // Ctrl/⌘+Alt+F: the same filter with the same values, no dialog, one more step
     await press('f', { ctrlKey: true, altKey: true })
-    await waitFor(() => expect(doc.history.steps.map((s) => s.label)).toEqual(['gaussianBlur', 'gaussianBlur']))
+    await waitFor(() =>
+      expect(doc.history.steps.map((s) => s.label)).toEqual(['gaussianBlur', 'gaussianBlur']),
+    )
     expect($('[data-pe-dialog]')).toBeNull()
     expect(at(doc.layer.pixels, 18, 10)[0]).toBeGreaterThan(once)
     doc.undo()
@@ -197,7 +230,8 @@ describe('filters', () => {
         dst.data.set(src.data)
       },
     })
-    let props: { session: { show(v: FilterValues): void; ok(v: FilterValues): unknown } } | undefined
+    let props:
+      { session: { show(v: FilterValues): void; ok(v: FilterValues): unknown } } | undefined
     let busy = false
     const ctx = {
       ...contextOf(doc),
@@ -238,9 +272,28 @@ describe('filters', () => {
       },
     })
     let props: { session: { show(v: FilterValues): void } } | undefined
-    const ctx = { ...contextOf(doc), view: { zoom: 0.25, x: 0, y: 0 }, dialog: (_: unknown, p: typeof props) => (props = p) } as unknown as ToolContext
+    const ctx = {
+      ...contextOf(doc),
+      view: { zoom: 0.25, x: 0, y: 0 },
+      dialog: (_: unknown, p: typeof props) => (props = p),
+    } as unknown as ToolContext
     openFilter(ctx, def)
     props!.session.show({ radius: 8 })
     expect(sizes).toEqual([400])
+  })
+})
+
+describe('Repeat Filter', () => {
+  it('starts as every long action does: what is under way lands first (quiesce)', async () => {
+    const doc = new PictureDoc(40, 4, solid(40, 4, [60, 60, 60, 255]))
+    const events: string[] = []
+    const ctx = {
+      ...contextOf(doc),
+      quiesce: async (owner: string) => void events.push(`quiesce ${owner}`),
+      hold: (owner: string) => void events.push(`hold ${owner}`),
+      release: (owner: string) => void events.push(`release ${owner}`),
+    } as unknown as ToolContext
+    await applyFilter(ctx, gaussianBlur, { radius: 1 } as FilterValues)
+    expect(events).toEqual(['quiesce filter', 'release filter'])
   })
 })

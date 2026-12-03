@@ -26,6 +26,9 @@ function context(doc: PictureDoc, foreground = '#ff0000', background = '#ffffff'
     brush: { size: 10, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    async quiesce(this: { busy: boolean }) {
+      this.busy = true
+    },
     hold(this: { busy: boolean }) {
       this.busy = true
     },
@@ -239,7 +242,12 @@ describe('shapes', () => {
     // Shift keeps it square
     expect(draw('shapeRect', [5, 5], [15, 25], {}, { shift: true }).area).toBeCloseTo(400, 0)
     // a stroke without a fill: a ring of the width inside the box
-    const ring = draw('shapeRect', [5, 5], [25, 25], { fill: false, stroke: true, strokeColor: '#0000ff', width: 2 })
+    const ring = draw('shapeRect', [5, 5], [25, 25], {
+      fill: false,
+      stroke: true,
+      strokeColor: '#0000ff',
+      width: 2,
+    })
     expect(ring.alpha(15, 15)).toBe(0)
     expect(ring.alpha(5, 15)).toBe(255)
     expect(ring.alpha(6, 15)).toBe(255)

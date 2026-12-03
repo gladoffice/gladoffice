@@ -44,7 +44,7 @@ import {
   type SelectMode,
 } from '../selection'
 import { canvasSize, type Anchor } from '../size/canvas'
-import { imageSize } from '../size/resize'
+import { imageSize, ofRatio, type Ratio } from '../size/resize'
 import { turnImage } from '../size/turn'
 import type { UpscaleScale } from '../size/upscale'
 import { en as late } from '../late/locales/en'
@@ -486,23 +486,24 @@ async function other(
         height?: number
         percent?: number
       }
-      const k = percent !== undefined ? percent / 100 : undefined
-      const w =
-        width ?? Math.round(k !== undefined ? doc.width * k : (doc.width * height!) / doc.height)
-      const h =
-        height ?? Math.round(k !== undefined ? doc.height * k : (doc.height * width!) / doc.width)
+      // the side given (or the percent) is the master: the other one is rounded from it
+      const ratio: Ratio | undefined =
+        percent !== undefined
+          ? [percent, 100]
+          : width === undefined
+            ? height === undefined
+              ? undefined
+              : [height, doc.height]
+            : height === undefined
+              ? [width, doc.width]
+              : undefined
+      const w = width ?? ofRatio(doc.width, ratio ?? [1, 1])
+      const h = height ?? ofRatio(doc.height, ratio ?? [1, 1])
       if (width === undefined && height === undefined && percent === undefined)
         throw fail('give width, height or percent', def)
       if (w < 1 || h < 1 || w > MAX_SIDE || h > MAX_SIDE)
         throw fail(`${w} × ${h} is out of range (1 to ${MAX_SIDE} px a side)`, def, 'out_of_range')
-      // the side given is the master: the other one is rounded from it
-      imageSize(
-        doc,
-        w,
-        h,
-        k ??
-          (height === undefined ? w / doc.width : width === undefined ? h / doc.height : undefined),
-      )
+      imageSize(doc, w, h, ratio)
       return `resized to ${size()}`
     }
     case 'canvasSize': {

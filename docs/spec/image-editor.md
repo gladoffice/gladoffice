@@ -1794,7 +1794,10 @@ decodes to the same pixels and a Deflate TIFF opens again`.
   shape's geometry and stroke. The side typed last is the master (Keep proportions on): its
   factor scales the sources and the other side is rounded from it, so 100 × 300 with the height
   200 is 67 × 200 and still a uniform resize (the factor is the dialog's, never worked out again
-  from the rounded side). A resize is uniform only when its factor gives both sides, rounded:
+  from the rounded side). The factor is a fraction (the side typed over the picture's, or the
+  percent over 100) and every side is rounded from it by one expression (`ofRatio`), the
+  dialog's, the AI's and the uniform check's, so 640 × 480 with the width 338 is 338 × 254 and
+  uniform. A resize is uniform only when its factor gives both sides, rounded:
   a side capped at the largest one (`MAX_SIDE`), or an AI's percent that disagrees with its
   sides, changes the proportions, and the sources are handled as for such a resize. The dialog
   loads on use.
@@ -2007,16 +2010,25 @@ one chunk on use; the worker side stays out`.
       `release(owner)`: an agent's run, the Upscale dialog and its result going in, a fill, a
       filter…); one owner's release never ends another's hold, and a tool's or a mode's code
       loading has its own flag (`loadingTool`, which also refuses a press), never the lock.
-      *Start:* an agent's batch first **quiesces** (`quiesce`): the press under way ends as its
-      release would, through the tool's own path (a stroke committed as painted so far, a
-      tool's `up` such as Blur's, the press's selection step such as the wand's), every edit
-      still landing is in (`pending`: a text commit or restyle waiting for its font), and no
-      other long action holds the editor; only then does it hold the lock and open its undo
-      group, so nothing earlier joins it. *While held:* the whole editor is inert but the job's
-      notice with its Cancel and Smart Upscale & Enhance's dialog (`inertExcept`), which covers
-      every control (menus and Feather, options, mode buttons, Layers column, frame strip,
-      canvas); the keys, which come to the window, wait too (only the view's and Escape work),
-      and paste and drops are refused.
+      *Landed* (`landed`): every edit that awaits is tracked while it lands (`pending`: a
+      text commit or restyle waiting for its font, the Text tool's box opening, a paste's or a
+      drop's decode, Add picture,
+      a release still running such as Patch's, Rasterize after the restyles before it); in
+      this order, the tracked edits land, the press held ends as its release would, through the
+      tool's own path (a stroke committed as painted so far, a tool's `up` such as Blur's, the
+      press's selection step such as the wand's, Move's drag rendered), and only then is what
+      is open applied (`finishPending`: a text box, the Move frame, a mode). Apply and Open in a
+      new tab in Edit image and every Save read the picture after it (a recovery copy never
+      ends a held press). *Start:* a long action first **quiesces** (`quiesce`: landed, and no
+      other long action holds the editor; an agent's batch and Repeat Filter alike); only then
+      does it hold the lock and open its undo group, so nothing earlier joins it. A run stopped
+      while it waits holds nothing and applies nothing. *While held:* the whole editor is inert
+      but the job's notice with its Cancel and Smart Upscale & Enhance's dialog
+      (`inertExcept`), which covers every control (menus and Feather, options, mode buttons,
+      Layers column, frame strip, canvas), mounted then or later (an agent's `makeAnimation`
+      mounts the frame strip during the batch); the keys, which come to the window, are checked
+      first of all, before a dialog's Enter (only the view's and Escape work), and paste and
+      drops are refused.
   - **Engine** (`packages/cutout/src/upscale-tiles.ts`, pure): the model is native ×4. The
     picture is cut into tiles of 256 px, each run with a 34 px margin of real neighbours
     (the model's whole receptive field: 34 3×3 convolutions), and only the tile's own part of
@@ -2092,7 +2104,7 @@ person does changes the picture`, `a tool's code loading during an agent's run n
 hold: the canvas stays shut`, `a press held when an agent's edit starts ends as its release would:
 a stroke, Blur's, the wand's selection`, `an agent's edit starts after a text commit waiting for
 its font: the text never joins it`, `a press held is a reason for a recovery copy to wait: held()
-until its release`, `a text commit still drawing (its font loading) when Enhance ends:
+until its release`, `Apply and Save read the picture only after a text waiting for its font has landed (landed)`, `a run stopped while it waits for another long action applies nothing and holds nothing`, `a Move drag held when a run starts is rendered where it was dragged before its frame is applied`, `a paste still decoding when a run starts lands before it`, `a control mounted while the editor is busy takes no input either`, `Enter never applies a dialog's OK while the editor is busy`, `starts as every long action does: what is under way lands first (quiesce)` (Repeat Filter, `filters.test.ts`), `a text commit still drawing (its font loading) when Enhance ends:
 the result is a new layer, the text kept`, `while the dialog is open, no key or paste outside it reaches the picture`,
     `a group's layer changed meanwhile gets the result inside its group`, `a text whose source
 changed meanwhile, with the same pixels, keeps its source: the result is a new layer`, `the
@@ -2127,7 +2139,8 @@ text and shape sources with the picture, in one step` (the Text options' lengths
 resize that changes the proportions keeps the text source and rasterizes the shapes, as
 before`, `Keep proportions with the height typed: the height is the master, the sources still
 scale`, `a resize capped at the largest side is not uniform: the sources are handled as for one
-that changes the proportions`, `a text stroke scaled up keeps its width when drawn again and in a
+that changes the proportions`, `Keep proportions: the check rounds as the dialog does (640 × 480,
+width 338 is 338 × 254, uniform)`, `a text stroke scaled up keeps its width when drawn again and in a
 PSD (up to 250 px)` (`image-size.test.ts`), `the quality slider
 changes the encoded size` (`quality.test.ts`), `ICO holds PNG pictures at 16, 32, 48 and
 256` (`ico.test.ts`), `BMP is 32-bit BGRA and reads back` (`bmp.test.ts`), `an animated GIF
