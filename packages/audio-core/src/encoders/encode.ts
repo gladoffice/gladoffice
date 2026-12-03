@@ -50,7 +50,7 @@ export async function encodeAudio(
     return (await import('../flac')).encodeFlacFile(channels, rate, bits, progress)
   if (format === 'm4a') {
     // AAC-LC at 192 kbit/s, mono or stereo at 44.1 or 48 kHz (others resampled to 48 kHz)
-    const { AAC_MAX_CHANNELS, AAC_RATES } = await import('./fdk-aac')
+    const { AAC_MAX_CHANNELS, AAC_RATES } = await import('./aac-choice')
     const to = AAC_RATES.includes(rate) ? rate : 48000
     const count = Math.min(Math.max(1, channels.length), AAC_MAX_CHANNELS)
     const pcm = resample(remap(channels, count), rate, to)

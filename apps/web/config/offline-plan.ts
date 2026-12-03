@@ -96,25 +96,50 @@ export function modelCode(bundle: OutputBundle): string[] {
  * has no AAC encoder: the page's chunk with what it imports, and the emitted files of the
  * Workers' copies, the encoder's own Worker and its WebAssembly, by name; sorted
  */
-export function aacCode(bundle: OutputBundle): string[] {
+export function aacCode(
+  bundle: OutputBundle,
+  workers: {
+    /** each Worker chunk's modules, as `worker:<file>` (capture-worker-graph.ts) */
+    modules: Record<string, string[]>
+    /** each Worker chunk's static imports */
+    imports: Record<string, string[]>
+  } = { modules: {}, imports: {} },
+): string[] {
   const files = new Set<string>()
+  // page modules are absolute, Worker modules relative to the repository
+  const isAac = (id: string) =>
+    AAC_MODULES.some((path) => `/${id.replaceAll('\\', '/')}`.endsWith(path))
   for (const entry of Object.values(bundle))
-    if (
-      entry.type === 'chunk' &&
-      Object.keys(entry.modules).some((id) =>
-        id.replaceAll('\\', '/').endsWith('/packages/audio-core/src/encoders/aac-fallback.ts'),
-      )
-    )
+    if (entry.type === 'chunk' && Object.keys(entry.modules).some(isAac))
       chunksFor(bundle, entry.fileName, files)
-    else if (
-      entry.type === 'asset' &&
-      /(?:^|\/)(?:aac-fallback|aac-worker|fdk-aac|fdk_aac)-[^/]+\.(?:m?js|wasm)$/.test(
-        entry.fileName,
-      )
-    )
+    else if (entry.type === 'asset' && /(?:^|\/)fdk_aac-[^/]+\.wasm$/.test(entry.fileName))
       files.add(entry.fileName)
+  // the Workers' own chunks with those modules, and what they import statically
+  const pending = Object.entries(workers.modules)
+    .filter(([, modules]) => modules.some(isAac))
+    .map(([key]) => key.slice('worker:'.length))
+  while (pending.length) {
+    const file = pending.pop()!
+    if (files.has(file)) continue
+    files.add(file)
+    pending.push(...(workers.imports[`worker:${file}`] ?? []))
+  }
   return [...files].sort()
 }
+
+/**
+ * The modules of the bundled AAC encoder and of the M4A writers that load it, on the page or
+ * in a Worker (the Audio editor's encode Worker, Music's, the video export's)
+ */
+const AAC_MODULES = [
+  '/packages/audio-core/src/encoders/aac-fallback.ts',
+  '/packages/audio-core/src/encoders/aac-worker.ts',
+  '/packages/audio-core/src/encoders/fdk-aac.ts',
+  '/packages/audio-core/src/encoders/m4a.ts',
+  '/packages/audio-core/src/encoders/mp4-mux.ts',
+  '/apps/audio/src/encode/m4a.ts',
+  '/apps/music/src/aac-encode.ts',
+]
 
 export function writeOfflinePlan(
   outDir: string,

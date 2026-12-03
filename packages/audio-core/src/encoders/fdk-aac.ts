@@ -21,10 +21,6 @@ type FdkExports = {
   glad_aac_close(): void
 }
 
-/** the rates and channel counts the encoder is used for (others are resampled or mixed first) */
-export const AAC_RATES: readonly number[] = [44100, 48000]
-export const AAC_MAX_CHANNELS = 2
-
 const wasi = {
   clock_time_get: () => 0,
   fd_close: () => 0,

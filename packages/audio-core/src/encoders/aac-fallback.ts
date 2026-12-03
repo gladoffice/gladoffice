@@ -10,17 +10,9 @@
  * place. Loaded only on such a save (quality.md, Budgets: on use).
  */
 import { CustomAudioEncoder, EncodedPacket, registerEncoder, type AudioSample } from 'mediabunny'
-import {
-  AAC_MAX_CHANNELS,
-  AAC_RATES,
-  aacModule,
-  createAacStream,
-  unitSpan,
-  type AacInfo,
-  type AacSettings,
-} from './fdk-aac'
+import { aacModule, createAacStream, unitSpan, type AacInfo, type AacSettings } from './fdk-aac'
 import type { FromAacWorker, ToAacWorker } from './aac-worker'
-import { AAC_BITRATE, nativeAac } from './aac-choice'
+import { AAC_BITRATE, AAC_MAX_CHANNELS, AAC_RATES, nativeAac } from './aac-choice'
 
 /** the AAC configuration asked of the browser's encoder */
 const AAC_CODEC = 'mp4a.40.2'
@@ -224,17 +216,16 @@ class FdkAacEncoder extends CustomAudioEncoder {
     const backend = this.backend
     if (!backend) return
     if (this.origin === null) {
-      // sound that starts after zero is preceded by silence from zero, so the timeline starts
-      // with the priming and the edit list hides it: Mediabunny's edit list can either delay
-      // the media or cut its start, not both (docs/spec/video.md, 4 › The bundled AAC encoder)
-      this.origin = Math.min(0, sample.timestamp)
-      const lead = Math.round(Math.max(0, sample.timestamp) * this.config.sampleRate)
-      const chunk = this.config.sampleRate
-      for (let done = 0; done < lead; done += chunk) {
-        const frames = Math.min(chunk, lead - done)
-        this.frames += frames
-        await backend.encode(new Float32Array(frames * this.config.numberOfChannels))
-      }
+      // sound that starts after zero is preceded by up to a second of silence: Mediabunny's
+      // edit list can either delay the media or cut its start, not both, so the priming before
+      // a late sound is either cut (a lead under a second, from zero) or decodes from that
+      // silence, well before the sound's onset; a longer lead is never encoded whole, so a
+      // cancel waits for at most a second (docs/spec/video.md, 4 › The bundled AAC encoder)
+      const { sampleRate, numberOfChannels } = this.config
+      const lead = Math.round(Math.min(Math.max(0, sample.timestamp), 1) * sampleRate)
+      this.origin = sample.timestamp - lead / sampleRate
+      this.frames += lead
+      if (lead) await backend.encode(new Float32Array(lead * numberOfChannels))
     }
     const options = { format: 'f32', planeIndex: 0 } as const
     const pcm = new Float32Array(sample.allocationSize(options) / 4)

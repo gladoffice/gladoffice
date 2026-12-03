@@ -3183,8 +3183,9 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   (`pdf/tessdata/<hash>/`) and Remove Background's list and model (`cutout/<hash>/`) with
   the shared runtime's WebAssembly build (`ort/<hash>/`: `files.json`, `ort.wasm.min.mjs`
   and its glue and binary pieces), and the bundled AAC encoder's code, Worker and
-  WebAssembly where no editor's list holds them (`aacCode`; video.md, 4 › The bundled AAC
-  encoder). Speech's files are not in the plan (they download on first use). The WebGPU runtime is left out: without it the cut-out falls back to
+  WebAssembly with the M4A writers' chunks, on the page and in the Workers (found by their
+  modules in the Workers' graphs, with their static imports), where no editor's list holds
+  them (`aacCode`; video.md, 4 › The bundled AAC encoder). Speech's files are not in the plan (they download on first use). The WebGPU runtime is left out: without it the cut-out falls back to
   WebAssembly, so it works offline everywhere, and a device with a GPU still fetches it
   on first use. The dialog reads the plan when it opens and rounds each size: to the
   megabyte under 10 MB, to 5 MB under 100 MB, to 10 MB above (`roundedMegabytes`). A

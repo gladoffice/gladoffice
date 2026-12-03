@@ -118,14 +118,27 @@ export async function chooseAudioCodec(
 /**
  * Readies the chosen sound codec in the context that encodes (webCodecsSink's, often the
  * export's Worker, whose Mediabunny is its own): AAC the browser's encoder refuses there is
- * the bundled encoder's, loaded and registered only then (docs/spec/video.md, 4).
+ * the bundled encoder's, loaded and registered only then (docs/spec/video.md, 4). Resolves the
+ * codec the sound is written in there: AAC that cannot be written there (its code not
+ * loadable offline) is Opus where that context encodes Opus, else there is no sound.
  */
-export async function readySoundCodec(codec: AudioCodecId): Promise<void> {
-  if (codec !== 'aac') return
-  await aacWritable(
+export async function readySoundCodec(codec: AudioCodecId): Promise<AudioCodecId | null> {
+  if (codec !== 'aac') return codec
+  const aac = await aacWritable(
     () => nativeAac(RATE, 2),
     () => import('@gladoffice/audio-core/encoders/aac-fallback'),
   )
+  if (aac) return 'aac'
+  if (typeof AudioEncoder === 'undefined') return null
+  const opus = await AudioEncoder.isConfigSupported({
+    codec: 'opus',
+    sampleRate: RATE,
+    numberOfChannels: 2,
+  }).then(
+    (support) => support.supported === true,
+    () => false,
+  )
+  return opus ? 'opus' : null
 }
 
 /**
@@ -227,6 +240,8 @@ export async function webCodecsSink(
   fps: number,
   audio?: AudioJob,
   quality: VideoQuality = 'high',
+  /** hears a notice the sink adds (`opus-sound`, `no-sound`: AAC not writable here) */
+  onNote?: (note: string) => void,
 ): Promise<FrameSink> {
   const {
     AudioSample,
@@ -262,8 +277,11 @@ export async function webCodecsSink(
     latencyMode: 'quality',
   })
   output.addVideoTrack(source, { frameRate: fps })
-  if (audio) await readySoundCodec(audio.codec)
-  const sound = audio ? new AudioSampleSource({ codec: audio.codec, quality: QUALITY_HIGH }) : null
+  // the codec this context writes the sound in, which says so when it is not the page's choice
+  const codec = audio ? await readySoundCodec(audio.codec) : null
+  // (only AAC, an MP4's, changes: to Opus or to no sound)
+  if (audio && codec !== audio.codec) onNote?.(codec ? 'opus-sound' : 'no-sound')
+  const sound = audio && codec ? new AudioSampleSource({ codec, quality: QUALITY_HIGH }) : null
   if (sound) output.addAudioTrack(sound)
   const sources = new Map(audio?.sources)
   /** frames of the mix handed over */

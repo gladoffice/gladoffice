@@ -41,8 +41,38 @@ export function mp4Audio(
 ): PlanEnv['audio'] {
   return (codec, sampleRate, channels) =>
     codec === 'aac'
-      ? aacWritable(() => base(codec, sampleRate, channels), load)
+      ? aacWritable(() => base(codec, sampleRate, channels), load, { sampleRate, channels })
       : base(codec, sampleRate, channels)
+}
+
+/**
+ * The writer's copy rule: a track is copied from a packet at most this far (s) before the
+ * part's start. Sound copies start a packet or two early, the decoder's warm-up (an AAC
+ * priming packet before zero, the Opus packet before a cut; two 1,024-sample AAC packets at
+ * 8 kHz are 0.256 s), which a copy must allow, or the sound is re-encoded, and sound the
+ * browser cannot decode is lost. The picture of a cut is always re-encoded
+ * (`videoTrackOptions`), so this never copies frames from before the cut.
+ */
+export const COPY = { boundaryTolerance: 0.3 }
+
+/** the writer's options for the video track planned as `plan`; a cut is re-encoded */
+export function videoTrackOptions(
+  plan: VideoPlan,
+  fromStart: boolean,
+): {
+  codec: TargetVideo
+  width?: number
+  height?: number
+  fit?: 'contain'
+  forceTranscode?: true
+} {
+  return {
+    codec: plan.codec,
+    ...(plan.width !== undefined && plan.height !== undefined
+      ? { width: plan.width, height: plan.height, fit: 'contain' as const }
+      : {}),
+    ...(fromStart ? {} : { forceTranscode: true as const }),
+  }
 }
 
 interface VideoSource {
@@ -119,8 +149,13 @@ export async function planAudio(
 ): Promise<{ codec: TargetAudio } | null> {
   const targets = TARGETS[container].audio
   const own = targets.find((c) => c === source.codec)
-  if (own && (container !== 'mp4' || own === 'aac' || source.decodable === false))
+  if (own === 'aac' && container === 'mp4') {
+    // kept, but the writer re-encodes what it cannot copy: ready the AAC encoder for it (the
+    // bundled one where the browser has none), or such a track would be lost
+    await yes(env.audio(own, source.sampleRate, source.channels))
     return { codec: own }
+  }
+  if (own && (container !== 'mp4' || source.decodable === false)) return { codec: own }
   for (const codec of targets)
     if (await yes(env.audio(codec, source.sampleRate, source.channels))) return { codec }
   return own ? { codec: own } : null

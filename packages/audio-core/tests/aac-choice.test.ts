@@ -3,7 +3,7 @@
 // needed (docs/spec/video.md, 4 › The bundled AAC encoder).
 import { Quality, canEncodeAudio } from 'mediabunny'
 import { afterEach, expect, it, vi } from 'vitest'
-import { AAC_BITRATE, aacWritable } from '../src/encoders/aac-choice'
+import { AAC_BITRATE, AAC_MAX_CHANNELS, AAC_RATES, aacWritable } from '../src/encoders/aac-choice'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -39,6 +39,19 @@ it('the bundled encoder is loaded only where the browser encoder refuses, and a 
       async () => ({ registerAacFallback: async () => false }),
     ),
   ).toBe(false)
+})
+
+it('a rate or channel count the bundled encoder does not take answers no without loading it', async () => {
+  const load = vi.fn(async () => ({ registerAacFallback: async () => true }))
+  const refused = async () => false
+  expect(await aacWritable(refused, load, { sampleRate: 48000, channels: 6 })).toBe(false)
+  expect(await aacWritable(refused, load, { sampleRate: 22050, channels: 2 })).toBe(false)
+  expect(load).not.toHaveBeenCalled()
+  // the browser's own encoder may take them
+  expect(await aacWritable(async () => true, load, { sampleRate: 48000, channels: 6 })).toBe(true)
+  for (const sampleRate of AAC_RATES)
+    for (let channels = 1; channels <= AAC_MAX_CHANNELS; channels++)
+      expect(await aacWritable(refused, load, { sampleRate, channels })).toBe(true)
 })
 
 it("every AAC the app writes is 192 kbit/s: Mediabunny's high quality is that bitrate", async () => {

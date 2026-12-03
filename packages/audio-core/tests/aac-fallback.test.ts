@@ -266,6 +266,24 @@ describe('registerAacFallback', () => {
     input.dispose()
   })
 
+  it('audio that starts long after zero is preceded by at most a second of silence', async () => {
+    // 30 s of lead is not encoded as silence (a cancel would wait for it): one second is, and
+    // the priming before it decodes from silence; the sound still starts at 30 s
+    await registerAacFallback({ wasm, native: false })
+    const frames = 4800
+    const bytes = await writeM4a(frames, 48000, 4096, 30)
+    const { list } = await packets(bytes)
+    expect(list.length).toBeLessThanOrEqual(Math.ceil((48000 + frames + 1600) / 1024) + 1)
+    expect(list[0]!.timestamp).toBeCloseTo(29 - 1600 / 48000, 6)
+    // the timeline: the first packet's start, then one second of silence and the priming
+    const at = list[0]!.timestamp + (1600 + 48000) / 48000
+    expect(at).toBeCloseTo(30, 6)
+    const input = new Input({ source: new BufferSource(bytes), formats: ALL_FORMATS })
+    const track = (await input.getPrimaryAudioTrack())!
+    expect(await track.computeDuration()).toBeCloseTo(30 + frames / 48000, 2)
+    input.dispose()
+  })
+
   it('a cancelled MP4 frees the encoder', async () => {
     await registerAacFallback({ wasm, native: false, bitrate: 128000 })
     const output = new Output({ format: new Mp4OutputFormat(), target: new BufferTarget() })

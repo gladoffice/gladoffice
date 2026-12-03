@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, test, vi } from 'vitest'
 import {
+  COPY,
   fitWithin,
   mp4Audio,
+  videoTrackOptions,
   planAudio,
   planVideo,
   recorderNotices,
@@ -99,6 +101,59 @@ describe('Save As codecs', () => {
     expect(asked).toEqual([])
     // decodable: it becomes AAC as before
     expect(await planAudio('mp4', { ...opus, decodable: true }, aac)).toEqual({ codec: 'aac' })
+  })
+
+  test('an AAC track kept in the MP4 readies the AAC encoder for the writer, who may re-encode it', async () => {
+    // the writer re-encodes what it cannot copy (a priming packet before zero, a cut): the
+    // bundled encoder must be registered then, or the sound is lost
+    const asked: string[] = []
+    const env: PlanEnv = {
+      video: async () => true,
+      audio: async (codec) => (asked.push(codec), false),
+    }
+    const aac = { codec: 'aac', sampleRate: 44100, channels: 2 }
+    expect(await planAudio('mp4', aac, env)).toEqual({ codec: 'aac' })
+    expect(asked).toEqual(['aac'])
+  })
+
+  test('the writer copies sound from its warm-up packet and re-encodes the picture of a cut', () => {
+    // AAC and Opus copies start a packet early (the decoder's warm-up: an AAC priming packet
+    // 23 ms before zero, an Opus packet 39 ms before a cut at 0.2 s); a copy refused there
+    // needs a decoder, and sound the browser cannot decode would be lost
+    expect(COPY.boundaryTolerance).toBeGreaterThanOrEqual(2 * (1024 / 8000))
+    // the picture of a cut is re-encoded, never copied from a key frame before the cut
+    expect(videoTrackOptions({ codec: 'avc' }, false)).toEqual({
+      codec: 'avc',
+      forceTranscode: true,
+    })
+    expect(videoTrackOptions({ codec: 'avc' }, true)).toEqual({ codec: 'avc' })
+    expect(videoTrackOptions({ codec: 'vp9', width: 1920, height: 1080 }, true)).toEqual({
+      codec: 'vp9',
+      width: 1920,
+      height: 1080,
+      fit: 'contain',
+    })
+  })
+
+  test('surround sound the bundled AAC encoder cannot keep stays Opus', async () => {
+    // the bundled encoder writes mono and stereo at 44.1 and 48 kHz only: 5.1 Opus would be
+    // mixed down to stereo AAC, so it stays Opus (copied or encoded)
+    const load = vi.fn(async () => ({ registerAacFallback: async () => true }))
+    const audio = mp4Audio(async (codec) => codec === 'opus', load)
+    expect(await audio('aac', 48000, 6)).toBe(false)
+    expect(await audio('aac', 22050, 2)).toBe(false)
+    expect(load).not.toHaveBeenCalled()
+    expect(
+      await planAudio(
+        'mp4',
+        { codec: 'opus', sampleRate: 48000, channels: 6 },
+        {
+          video: async () => true,
+          audio,
+        },
+      ),
+    ).toEqual({ codec: 'opus' })
+    expect(await audio('aac', 48000, 2)).toBe(true)
   })
 
   test('MP4 Save As asks for the bundled AAC encoder only when a sound track is re-encoded as AAC', async () => {

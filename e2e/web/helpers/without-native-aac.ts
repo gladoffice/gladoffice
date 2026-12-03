@@ -6,16 +6,21 @@
  * so does every Worker's (the same lines put before each Worker script, which the export and
  * the editors' encode Workers probe again in their own scope). The test file blocks the
  * service worker (`test.use({ serviceWorkers: 'block' })`), so the routes see each Worker
- * script. Returns whether the bundled encoder's `.wasm` was fetched, which tells that it
- * wrote the sound.
+ * script. A Worker that refused AAC says so with a request for `/__without-native-aac`
+ * (answered 404 by the preview, harmless), so a test can tell that the Worker that wrote the
+ * sound could not have used a browser encoder; the page's fetch of the encoder's `.wasm` tells
+ * that the bundled encoder was loaded.
  */
 import type { Page } from '@playwright/test'
 
 const REFUSE_AAC = `;(() => {
   if (typeof AudioEncoder === 'undefined' || AudioEncoder.withoutNativeAac) return
   const ask = AudioEncoder.isConfigSupported.bind(AudioEncoder)
-  AudioEncoder.isConfigSupported = async (config) =>
-    config.codec.startsWith('mp4a') ? { supported: false, config } : ask(config)
+  AudioEncoder.isConfigSupported = async (config) => {
+    if (!config.codec.startsWith('mp4a')) return ask(config)
+    if (typeof document === 'undefined') fetch('/__without-native-aac').catch(() => {})
+    return { supported: false, config }
+  }
   AudioEncoder.withoutNativeAac = true
 })();
 `
@@ -23,15 +28,20 @@ const REFUSE_AAC = `;(() => {
 /** a built Worker script: `worker-…`, `audio-worker-…`, `video.worker-…`, `aac-worker-…` */
 const WORKER_SCRIPT = /(?:^|[/.-])worker-[^/]+\.js(?:\?.*)?$/
 
-export async function withoutNativeAac(page: Page): Promise<{ bundledAacRan(): boolean }> {
+export async function withoutNativeAac(
+  page: Page,
+): Promise<{ bundledAacRan(): boolean; workerRefusedAac(): boolean }> {
   let fetched = false
+  let refused = false
   page.context().on('request', (request) => {
-    if (/\/fdk_aac[^/]*\.wasm(?:\?.*)?$/.test(request.url())) fetched = true
+    const url = request.url()
+    if (/\/fdk_aac[^/]*\.wasm(?:\?.*)?$/.test(url)) fetched = true
+    if (url.endsWith('/__without-native-aac')) refused = true
   })
   await page.addInitScript(REFUSE_AAC)
   await page.context().route(WORKER_SCRIPT, async (route) => {
     const response = await route.fetch()
     await route.fulfill({ response, body: REFUSE_AAC + (await response.text()) })
   })
-  return { bundledAacRan: () => fetched }
+  return { bundledAacRan: () => fetched, workerRefusedAac: () => refused }
 }

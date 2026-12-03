@@ -84,11 +84,30 @@ it('the export loads the bundled AAC encoder only where the browser refuses AAC'
   // the encoding context (webCodecsSink's, often a Worker) with the browser's AAC: not loaded
   browser(['mp4a', 'opus'])
   bundled.asked = 0
-  await readySoundCodec('aac')
-  await readySoundCodec('opus')
+  expect(await readySoundCodec('aac')).toBe('aac')
+  expect(await readySoundCodec('opus')).toBe('opus')
   expect(bundled.asked).toBe(0)
   // without it: loaded and registered there
   browser(['opus'])
-  await readySoundCodec('aac')
+  expect(await readySoundCodec('aac')).toBe('aac')
   expect(bundled.asked).toBe(1)
+})
+
+it('an encoding context that cannot load the bundled AAC encoder writes Opus, else no sound', async () => {
+  // the page chose AAC, but the export Worker cannot fetch the encoder's code (offline): the
+  // MP4 is written with Opus and says so, never failing on its first audio sample
+  vi.stubGlobal('AudioEncoder', {
+    isConfigSupported: async (config: AudioEncoderConfig) => ({
+      supported: config.codec.startsWith('opus'),
+      config,
+    }),
+  })
+  bundled.loads = false
+  try {
+    expect(await readySoundCodec('aac')).toBe('opus')
+    vi.stubGlobal('AudioEncoder', undefined)
+    expect(await readySoundCodec('aac')).toBeNull()
+  } finally {
+    bundled.loads = true
+  }
 })

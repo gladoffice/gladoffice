@@ -73,8 +73,9 @@ for (const [format, title] of [
     const { bytes } = await saveDownload(page, testInfo, `tone.${format}`, format)
     if (format === 'm4a') {
       expect(bytes.subarray(4, 8).toString('latin1')).toBe('ftyp')
-      // the bundled encoder wrote it, not a browser encoder
+      // the bundled encoder wrote it, not a browser encoder: the encode Worker refused AAC
       expect(aac!.bundledAacRan()).toBe(true)
+      expect(aac!.workerRefusedAac()).toBe(true)
     } else expect(bytes.subarray(0, 4).toString('latin1')).toBe('OggS')
     const sound = await decoded(page, bytes)
     expect(sound.duration).toBeGreaterThan(1.95)

@@ -8,11 +8,13 @@
 import type { Cut } from './cut'
 import type { FormatId, Route } from './formats'
 import {
+  COPY,
   mp4Audio,
   planAudio,
   planVideo,
   recorderNotices,
   saveNotices,
+  videoTrackOptions,
   type Container,
   type PlanEnv,
 } from './plan'
@@ -27,7 +29,8 @@ interface Written {
 
 /**
  * the part `range` of `blob` as `format`, written the way `route` says; `stop` (the viewer
- * closing) cancels a WebM or MP4 conversion, and with it the AAC encoder's Worker
+ * closing) cancels it: a WebM or MP4 conversion with the AAC encoder's Worker, a recording
+ * with its hidden video, a GIF between frames
  */
 export async function encodeRange(
   blob: Blob,
@@ -38,9 +41,9 @@ export async function encodeRange(
   onProgress?: Progress,
   stop?: AbortSignal,
 ): Promise<Written> {
-  if (route.kind === 'gif') return { bytes: await gifOf(url, range, onProgress), notices: [] }
+  if (route.kind === 'gif') return { bytes: await gifOf(url, range, onProgress, stop), notices: [] }
   if (route.kind === 'recorder') {
-    const { bytes, sound } = await record(url, route.mime, range, onProgress)
+    const { bytes, sound } = await record(url, route.mime, range, onProgress, stop)
     return { bytes, notices: recorderNotices(route.mime, sound) }
   }
   return convert(blob, format === 'mp4' ? 'mp4' : 'webm', range, onProgress, stop)
@@ -90,19 +93,20 @@ async function convert(
       output,
       tracks: 'primary',
       trim: { start: range.start, end: range.end },
-      // copy only what starts exactly at the part's start; re-encode the rest
-      copy: { boundaryTolerance: 0 },
+      // sound copies from its decoder's warm-up packet; the picture of a cut is re-encoded
+      copy: COPY,
       video: async (track) => {
         const source = {
           codec: track.codec,
           width: await track.getDisplayWidth(),
           height: await track.getDisplayHeight(),
         }
-        const plan = await planVideo(container, source, range.start <= 0, env)
+        const fromStart = range.start <= 0
+        const plan = await planVideo(container, source, fromStart, env)
         if (!plan) return { discard: true }
-        if (plan.width === undefined || plan.height === undefined) return { codec: plan.codec }
-        scaled = { width: plan.width, height: plan.height }
-        return { codec: plan.codec, width: plan.width, height: plan.height, fit: 'contain' }
+        if (plan.width !== undefined && plan.height !== undefined)
+          scaled = { width: plan.width, height: plan.height }
+        return videoTrackOptions(plan, fromStart)
       },
       audio: async (track) => {
         const source = {
@@ -162,20 +166,30 @@ function seek(video: HTMLVideoElement, t: number): Promise<void> {
   })
 }
 
-/** MediaRecorder: the part recorded in real time as a hidden copy plays it */
-async function record(url: string, mime: string, range: Cut, onProgress: Progress) {
+/** MediaRecorder: the part recorded in real time as a hidden copy plays it; `stop` ends it */
+async function record(
+  url: string,
+  mime: string,
+  range: Cut,
+  onProgress: Progress,
+  stop?: AbortSignal,
+) {
+  stop?.throwIfAborted()
   const video = await hiddenVideo(url)
+  let recorder: MediaRecorder | null = null
+  let stream: MediaStream | null = null
   try {
     await seek(video, range.start)
-    const stream = (video as HTMLVideoElement & { captureStream(): MediaStream }).captureStream()
+    stream = (video as HTMLVideoElement & { captureStream(): MediaStream }).captureStream()
     // asked now: when the video ends, Chromium takes the captured tracks away
     const sound = stream.getAudioTracks().length > 0
-    const recorder = new MediaRecorder(stream, { mimeType: mime })
+    const rec = new MediaRecorder(stream, { mimeType: mime })
+    recorder = rec
     const chunks: Blob[] = []
-    recorder.ondataavailable = (e) => {
+    rec.ondataavailable = (e) => {
       if (e.data.size) chunks.push(e.data)
     }
-    const stopped = new Promise<void>((resolve) => (recorder.onstop = () => resolve()))
+    const stopped = new Promise<void>((resolve) => (rec.onstop = () => resolve()))
     const total = range.end - range.start
     await new Promise<void>((resolve, reject) => {
       const tick = () => {
@@ -184,22 +198,35 @@ async function record(url: string, mime: string, range: Cut, onProgress: Progres
       }
       video.ontimeupdate = tick
       video.onended = tick
-      recorder.start()
+      stop?.addEventListener('abort', () => reject(stop.reason), { once: true })
+      rec.start()
       video.play().catch(reject)
     })
     video.pause()
-    recorder.stop()
+    rec.stop()
     for (const track of stream.getTracks()) track.stop()
     await stopped
     return { bytes: new Uint8Array(await new Blob(chunks).arrayBuffer()), sound }
+  } catch (error) {
+    // stopped (the viewer closed) or failed: nothing keeps playing or recording
+    video.pause()
+    if (recorder && recorder.state !== 'inactive') recorder.stop()
+    for (const track of stream?.getTracks() ?? []) track.stop()
+    throw error
   } finally {
     video.removeAttribute('src')
     video.load()
   }
 }
 
-/** GIF: a frame every 1/15 s of the part, drawn at most 480 px wide */
-async function gifOf(url: string, range: Cut, onProgress: Progress): Promise<Uint8Array> {
+/** GIF: a frame every 1/15 s of the part, drawn at most 480 px wide; `stop` ends it */
+async function gifOf(
+  url: string,
+  range: Cut,
+  onProgress: Progress,
+  stop?: AbortSignal,
+): Promise<Uint8Array> {
+  stop?.throwIfAborted()
   const [{ gifSize, writeGif }, video] = await Promise.all([import('./gif'), hiddenVideo(url)])
   try {
     const size = gifSize(video.videoWidth, video.videoHeight)
@@ -211,6 +238,7 @@ async function gifOf(url: string, range: Cut, onProgress: Progress): Promise<Uin
       range,
       size,
       async (t) => {
+        stop?.throwIfAborted()
         await seek(video, t)
         ctx.drawImage(video, 0, 0, size.width, size.height)
         return ctx.getImageData(0, 0, size.width, size.height).data

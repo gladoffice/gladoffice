@@ -658,14 +658,17 @@ the tab closes); a file the browser cannot decode says so.
 - What a WebM or MP4 holds (`plan.ts`, DOM-free): an MP4 H.264 video and AAC sound (what
   players expect; video.md, 4 → MP4 sound is AAC: an Opus track is re-encoded as AAC, by
   the browser's encoder or else the bundled one, which Save As MP4 loads and registers with
-  Mediabunny only when the plan asks for AAC for a track it re-encodes (`mp4Audio`); Opus is
-  kept only where neither encodes the track: no WebAssembly, the bundled encoder not
-  loadable, a rate other than 44.1 or 48 kHz or more than two channels; and an Opus track the
+  Mediabunny only when the plan asks for AAC for a track it re-encodes (`mp4Audio`), or keeps
+  an AAC track that the writer may re-encode; Opus is kept only where neither encodes the
+  track: no WebAssembly, the bundled encoder not loadable, a rate other than 44.1 or 48 kHz or
+  more than two channels (5.1 Opus is not mixed down to stereo AAC); and an Opus track the
   browser cannot decode is copied as Opus, never dropped to re-encode it), a WebM
   VP9 or VP8 and Opus or Vorbis. A stream already in a codec of
-  the container keeps it and is copied where the cut allows (a part from the video's start;
-  else it is re-encoded in that codec where the browser encodes it); any other stream is
-  re-encoded (a WebM's VP9 or AV1 becomes H.264 in an MP4, never copied). MediaRecorder
+  the container keeps it and is copied where the cut allows (a picture from the video's start;
+  the picture of a cut is re-encoded in that codec where the browser encodes it; sound is
+  copied from its decoder's warm-up packet, up to 0.3 s before the part, `COPY`, so a cut or
+  an AAC priming packet before zero needs no re-encoding); any other stream is re-encoded (a
+  WebM's VP9 or AV1 becomes H.264 in an MP4, never copied). MediaRecorder
   writes an MP4 only as `video/mp4;codecs=avc1,mp4a.40.2`, else as
   `video/mp4;codecs=avc1,opus`.
 - Encoder limits: the video codec is probed (`VideoEncoder.isConfigSupported`, through
@@ -681,8 +684,9 @@ the tab closes); a file the browser cannot decode says so.
   is Opus because this browser cannot encode AAC; some players and apps may not play it";
   video.md, 4). Notices go back with the converted file (the viewer frame's
   converter `notices`) and the shell shows them once the file is written.
-- Closing the viewer cancels a WebM or MP4 Save As still converting, and with it the
-  bundled AAC encoder's Worker.
+- Closing the viewer cancels a Save As still running: a WebM or MP4 conversion with the
+  bundled AAC encoder's Worker, a MediaRecorder recording with its hidden video, a GIF
+  between frames.
 - The tab reports playing sound to the shell (`onPlaying`).
 
 Format ids: `webm`, `mp4`, `gif`.
@@ -700,7 +704,12 @@ right for the container is kept (copied where the cut allows)`,
 `sound the browser cannot encode is dropped and said`, `a video larger than the encoder
 takes is scaled down to fit 1920 × 1080`, `an Opus track the browser cannot decode is copied
 into the MP4, never dropped for AAC`, `MP4 Save As asks for the bundled AAC encoder only when a
-sound track is re-encoded as AAC`, `closing the viewer cancels a Save As in progress`. E2E (`e2e/web/video.spec.ts`): `a WebM plays, grabs a
+sound track is re-encoded as AAC`, `closing the viewer cancels a Save As in progress`, `an AAC
+track kept in the MP4 readies the AAC encoder for the writer, who may re-encode it`, `the
+writer copies sound from its warm-up packet and re-encodes the picture of a cut`, `surround
+sound the bundled AAC encoder cannot keep stays Opus`, `closing the viewer stops a
+MediaRecorder Save As and its hidden video`, `closing the viewer stops a GIF Save As between
+frames`. E2E (`e2e/web/video.spec.ts`): `a WebM plays, grabs a
 frame as a PNG and saves a cut`; (`e2e/web/viewers-video.nightly.spec.ts`): `Save As MP4
 writes AAC sound, with the bundled encoder where the browser has none`.
 

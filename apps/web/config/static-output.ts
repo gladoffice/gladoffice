@@ -13,7 +13,12 @@ import { converterFolders } from './convert-files'
 import { aacCode, modelCode, writeOfflinePlan } from './offline-plan'
 import { chunksFor, walk } from './bundle-files'
 import { compressedSizes, sizedFile } from './compressed-sizes'
-import { moduleProvenance, workerImportGraph, workerModuleGraph } from './capture-worker-graph'
+import {
+  moduleProvenance,
+  workerImportGraph,
+  workerModuleGraph,
+  workerStaticImports,
+} from './capture-worker-graph'
 import { editorPreload } from './editor-preload'
 import { writeAssetSites, writeLastFiles } from './asset-sites'
 import { writeLicenses } from './licenses-output'
@@ -85,7 +90,7 @@ export function staticOutput(): Plugin {
         const preload = editorPreload(bundle, chunks, initialAssets, this.error.bind(this))
         editorAssets = preload.editorAssets
         modelFiles = modelCode(bundle)
-        aacFiles = aacCode(bundle)
+        aacFiles = aacCode(bundle, { modules: workerModuleGraph, imports: workerStaticImports })
         firstOpenAssets = preload.firstOpenAssets
         this.emitFile({
           type: 'asset',
