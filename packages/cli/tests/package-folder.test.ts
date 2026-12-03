@@ -300,6 +300,51 @@ describe('package folders with the production codecs', () => {
     expect(existsSync(join(dir, 'parts', 'word／extra.bin'))).toBe(true)
   })
 
+  it('a save whose own name reads as a path separator is refused, nothing written', async () => {
+    const dir = join(tempDir(), 'pkg')
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('application/x-test')],
+          ['parts/customXml/invoice／2026.bin', bytes('x')],
+        ]),
+        undefined,
+        everyFile,
+      ),
+    ).rejects.toThrow(/reads as a path separator: parts\/customXml\/invoice／2026\.bin/)
+    expect(existsSync(join(dir, 'mimetype'))).toBe(false)
+  })
+
+  it('a part whose UTF-8 name holds a real U+FFFD is the package’s like any other', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const files = docxToGladdoc(fixture('fixtures/docs/02-lists.docx'))
+    await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
+    mkdirSync(join(dir, 'parts', 'customXml'), { recursive: true })
+    writeFileSync(join(dir, 'parts', 'customXml', 'copy�.bin'), 'kept')
+    const owned = await readOwnedFolder(dir, gladdocFolderFormat)
+    expect(owned?.has('parts/customXml/copy�.bin')).toBe(true)
+  })
+
+  it.skipIf(process.platform === 'win32')(
+    'a link whose name reads as a path separator, or folds like a file, is ignored',
+    async () => {
+      const dir = join(tempDir(), 'doc.gladdoc')
+      const files = docxToGladdoc(fixture('fixtures/docs/02-lists.docx'))
+      await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
+      symlinkSync(join(dir, 'mimetype'), join(dir, 'notes／old'))
+      // a case-insensitive volume has no room for MIMETYPE beside mimetype
+      try {
+        symlinkSync(join(dir, 'mimetype'), join(dir, 'MIMETYPE'))
+      } catch {
+        // EEXIST there: the separator link alone is checked
+      }
+      expect(await readOwnedFolder(dir, gladdocFolderFormat)).toBeDefined()
+      await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
+      expect(lstatSync(join(dir, 'notes／old')).isSymbolicLink()).toBe(true)
+    },
+  )
+
   it.skipIf(process.platform !== 'linux')(
     'names that are not UTF-8 are never twins, never read and never removed',
     async () => {

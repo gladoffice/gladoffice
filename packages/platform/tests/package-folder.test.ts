@@ -610,6 +610,48 @@ describe('package folders', () => {
     expect(dir.log()).toEqual({ writes: [], removes: [] })
   })
 
+  it('a save whose own name reads as a path separator is refused, nothing written', async () => {
+    const dir = new MemoryDirectory()
+    await expect(
+      writePackageFolder(dir, doc({ 'parts/customXml/invoice／2026.bin': 'x' })),
+    ).rejects.toThrow(/reads as a path separator/)
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+  })
+
+  it('a link whose name reads as a path separator, or folds like a file, is ignored', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
+    for (const name of ['notes／old', 'MIMETYPE']) {
+      dir.others.add(name)
+      dir.entries.set(name, strToU8('link'))
+    }
+    const opened = await openPackageFolder(dir, [DOC])
+    expect([...opened.keys()].sort()).toEqual(['document.json', 'mimetype', 'parts/a.gdt'])
+    dir.reset()
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'b' }))
+    expect(dir.log().removes).toEqual([])
+  })
+
+  it('links that fold alike count as the open lists them: a save never passes its limit', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
+    const parts = (await dir.directory('parts')) as MemoryDirectory
+    // 20,064 entries in parts/: a.gdt, two links NOTES and notes, the rest dot-files
+    for (const name of ['NOTES', 'notes']) {
+      parts.others.add(name)
+      parts.entries.set(name, strToU8('link'))
+    }
+    for (let i = 0; parts.entries.size < 20_064; i++) parts.entries.set(`.d${i}`, strToU8('d'))
+    await openPackageFolder(dir, [DOC])
+    // one more file would leave 20,065 in parts/: refused, nothing written, and it still opens
+    dir.reset()
+    await expect(
+      writePackageFolder(dir, doc({ 'parts/a.gdt': 'a', 'parts/new.gdt': 'b' })),
+    ).rejects.toMatchObject({ code: 'io-error' })
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+    await openPackageFolder(dir, [DOC])
+  })
+
   it('entries that are no package file (lossy names, links) are never twins, nor touched', async () => {
     const dir = new MemoryDirectory()
     await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))

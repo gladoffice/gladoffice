@@ -13,11 +13,15 @@ import { PlatformError } from './errors'
 import { unzipCapped } from './unzip-capped'
 import type { DirectoryHandleLike } from './directory-handle'
 import {
+  classifyListing,
   entryCount,
   FOLDER_LIMITS,
+  foldName,
   GLAD_MEDIA,
+  namesOf,
   packageFormat,
   PackageOverLimits,
+  type ListedName,
   type PackageFormat,
   type PackageListing,
 } from './package-entries'
@@ -284,6 +288,9 @@ interface Found {
   children?: Map<string, Found>
   /** a folder's dot-entries: counted and kept, never entered */
   dots?: number
+  /** a folder's entries the tree holds under another of their folded name (a link beside a
+   * file of that name): counted as listed, never entered */
+  extra?: number
   /** a file this save writes, or a folder it makes */
   planned?: boolean
 }
@@ -297,12 +304,8 @@ interface Plan {
   entries: PackageFiles
 }
 
-/**
- * A name as every volume may compare it, in the platform and the CLI alike: Unicode NFKC (a
- * normalisation-insensitive volume), then upper and lower case (a case-insensitive or
- * case-folding one: `ſ` and `s`, the Kelvin sign and `k`, fold alike).
- */
-const fold = (name: string) => name.normalize('NFKC').toUpperCase().toLowerCase()
+/** A name as every volume may compare it, in the platform and the CLI alike (`foldName`). */
+const fold = foldName
 
 /** What a save could only make by moving an entry or changing its kind: refused. */
 const notInPlace = (path: string) =>
@@ -367,8 +370,7 @@ function writeOrder(files: PackageFiles): string[] {
 async function survey(
   folder: PackageDirectory,
   prefix: string,
-  left: { count: number },
-  operation: string,
+  left: { count: number; names: ListedName[] },
 ): Promise<Found> {
   const node: Found = { name: folder.name, kind: 'directory', children: new Map(), dots: 0 }
   for (const entry of await folder.list(LISTED)) {
@@ -378,18 +380,18 @@ async function survey(
     }
     const path = prefix + entry.name
     if (--left.count < 0) throw tooLarge(path)
-    // a name that reads as a path separator, and case twins (docs/spec/gladdoc.md, Names): two
-    // entries anywhere whose full paths fold alike refuse the open and the save, from the
-    // listing, before anything is read. With no separator in a folded name, two full paths
-    // fold alike only where two names of one folder do. An `other` (a link, a name that is not
-    // UTF-8, shown as its lossy spelling) is never a package file: no twin of anything.
-    if (/[/\\]/.test(entry.name.normalize('NFKC'))) throw separatorName(path, operation)
+    // every entry for the name rule (`classifyListing`, after the listing); the tree holds
+    // one per folded name, the rest counted as listed (`extra`), never entered
+    left.names.push({ path, kind: entry.kind })
     const twin = node.children!.get(fold(entry.name))
-    if (twin && entry.kind === 'other') continue
-    if (twin && twin.kind !== 'other') throw caseTwins(prefix + twin.name, path, operation)
+    if (twin && (entry.kind === 'other' || twin.kind !== 'other')) {
+      node.extra = (node.extra ?? 0) + 1
+      continue
+    }
+    if (twin) node.extra = (node.extra ?? 0) + 1
     let child: Found
     if (entry.kind === 'directory') {
-      child = await survey(await folder.directory(entry.name), `${path}/`, left, operation)
+      child = await survey(await folder.directory(entry.name), `${path}/`, left)
       child.name = entry.name
     } else {
       child = { name: entry.name, kind: entry.kind }
@@ -404,8 +406,19 @@ async function survey(
  * A folder listed once, nothing read: its tree, its files by path, a bounded reader of one
  * file, and a file's size from the listing, else from its metadata (its bytes are not read).
  */
-async function listFolder(dir: PackageDirectory, operation: string) {
-  const root = await survey(dir, '', { count: LISTED }, operation)
+async function listFolder(
+  dir: PackageDirectory,
+  operation: string,
+  incoming: Iterable<string> = [],
+) {
+  const left = { count: LISTED, names: [] as ListedName[] }
+  const root = await survey(dir, '', left)
+  // the name rule over the listing and the names a save writes, before anything is read
+  // (a save's names among themselves: one that folds like a listed name is the plan's
+  // "save under another name", `planWrite`)
+  const problem = classifyListing(left.names) ?? classifyListing(namesOf(incoming))
+  if (problem?.reason === 'separator') throw separatorName(problem.path, operation)
+  if (problem?.reason === 'twins') throw caseTwins(problem.twin, problem.path, operation)
   const listed = filesOf(root)
   const opened = new Map<string, PackageDirectory>([['', dir]])
   const existing = async (prefix: string): Promise<PackageDirectory> => {
@@ -447,7 +460,7 @@ async function planWrite(
   for (const [key, path] of keys) if (folders.has(key)) throw unsafe(path)
   // the folder as it is, listed once, and what its previous package lists: the format reads
   // only the text it needs (a manifest, a page), each file within the entry limit
-  const { root, listed, readListed, sizeOf } = await listFolder(dir, 'Save file')
+  const { root, listed, readListed, sizeOf } = await listFolder(dir, 'Save file', files.keys())
   const mimetype = packageMimetype(files)
   const limits = limitsOf(mimetype)
   const format = given ?? (mimetype ? await packageFormat(mimetype) : undefined)
@@ -557,10 +570,13 @@ async function planWrite(
   }
   sweep(root, '', '')
   // the folder as it will be must open again: every folder within its listing limit, its
-  // dot-entries counted, and the visible entries within the package's
+  // dot-entries and the entries the tree holds under another's folded name counted as the
+  // open lists them, and the visible entries within the package's
   let visible = 0
   const count = (node: Found, path: string) => {
-    if (node.children!.size + (node.dots ?? 0) > LISTED) throw tooLarge(path || dir.name)
+    const extra = node.extra ?? 0
+    if (node.children!.size + (node.dots ?? 0) + extra > LISTED) throw tooLarge(path || dir.name)
+    visible += extra
     for (const child of node.children!.values()) {
       visible++
       if (child.kind === 'directory') count(child, `${path}${child.name}/`)

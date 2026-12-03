@@ -467,8 +467,17 @@ the convert, nothing removed`). An entry that is no package file (a link, a name
     UTF-8, which a listing shows by a lossy spelling) is never a twin, never read and never
     removed (`entries that are no package file (lossy names, links) are never twins, nor
 touched`; the CLI's `names that are not UTF-8 are never twins, never read and never removed`).
-    A save never leaves the folder over what its open lists (`a save never leaves the folder
-over what its open lists`).
+    One function holds the rule for the app and the CLI, on open, save planning and a save's
+    own names alike (`classifyListing`, retro-desktop review r14), in order: an `other` (a
+    link, a name that is not UTF-8; the CLI reads names as bytes, so a real U+FFFD in a UTF-8
+    name is a name like any other) is ignored by every later rule; the separator and twin
+    rules apply to the rest and to every name a save writes and the folders it needs (`a save
+whose own name reads as a path separator is refused, nothing written`; `a part whose UTF-8 name
+holds a real U+FFFD is the package’s like any other`; `a link whose name reads as a path
+separator, or folds like a file, is ignored`). Entries are counted for the limits as listed,
+    each once, on open and save alike, links among them (`links that fold alike count as the
+open lists them: a save never passes its limit`). A save never leaves the folder over what its
+    open lists (`a save never leaves the folder over what its open lists`).
   - **Save As.** The folder of the name given is the one spelled exactly so; without one, the
     one folded match; several folded matches and no exact one are refused (`save as never
 writes into a folder that differs only in letter case`; `save as picks the folder spelled
@@ -552,7 +561,11 @@ that leaves the folder exactly at what a listing walks is made, emptied folders 
     parent's permissions (`a folder the save keeps is never tried, whatever its parent’s
 permissions`); each folder a removal touched is looked at once, deepest first, after all
     removals, and one it cannot list fails the save, named (`an emptied folder the save cannot
-list fails the save, named`).
+list fails the save, named`). Right before a folder is listed or removed, every folder from
+    the package down to it is looked at again with `lstat`, not followed: one that became a
+    link stops the save, and nothing outside the package is listed or removed (`a folder that
+became a link after the removals is never listed or removed through it`); any other concurrent
+    change stays a known limit.
     Every path counts a package's entries one way, its files and the folders that hold
     them (`entryCount`: `a previous package over its entry limit with its folders counted owns
 nothing: nothing removed`). A previous

@@ -74,6 +74,55 @@ export function readerReads(mimetype: string, manifest: object): (path: string) 
     )
 }
 
+/** What a listing holds at a path: a file, a folder, or `other` (a link, a name that is not
+ * UTF-8): never a package file. */
+export type ListedKind = 'file' | 'directory' | 'other'
+
+/** One listed entry, or one a save will write (a file, and each folder it needs). */
+export interface ListedName {
+  path: string
+  kind: ListedKind
+}
+
+/** Why a listing is no folder a package can be in (docs/spec/gladdoc.md, Names). */
+export type NameProblem =
+  { reason: 'separator'; path: string } | { reason: 'twins'; path: string; twin: string }
+
+/** A name as a case-insensitive or normalising volume sees it (NFKC, then upper, then lower). */
+export const foldName = (name: string) => name.normalize('NFKC').toUpperCase().toLowerCase()
+
+/**
+ * The one name rule of every listing, the app's and the CLI's, on open, save planning and the
+ * save's own names alike (docs/spec/gladdoc.md, Names), in order: an `other` is ignored by
+ * every rule; a name whose NFKC form holds `/` or `\` reads as a path separator; two full
+ * paths that fold alike are case twins (the same path twice is one entry). The first problem,
+ * or none.
+ */
+export function classifyListing(entries: Iterable<ListedName>): NameProblem | undefined {
+  const folded = new Map<string, string>()
+  for (const { path, kind } of entries) {
+    if (kind === 'other') continue
+    if (/[/\\]/.test(path.slice(path.lastIndexOf('/') + 1).normalize('NFKC')))
+      return { reason: 'separator', path }
+    const key = foldName(path)
+    const twin = folded.get(key)
+    if (twin !== undefined && twin !== path) return { reason: 'twins', path, twin }
+    folded.set(key, path)
+  }
+  return undefined
+}
+
+/** A save's names as listed entries: each file and every folder it needs. */
+export function namesOf(paths: Iterable<string>): ListedName[] {
+  const out: ListedName[] = []
+  for (const path of paths) {
+    for (let i = path.indexOf('/'); i > 0; i = path.indexOf('/', i + 1))
+      out.push({ path: path.slice(0, i), kind: 'directory' })
+    out.push({ path, kind: 'file' })
+  }
+  return out
+}
+
 /**
  * A package folder as a save sees it: the paths of its files (from the save's one listing)
  * and a reader of one file's bytes, bounded, which a format calls only for the text it reads

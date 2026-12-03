@@ -22,12 +22,16 @@ import {
   rmSync,
   statSync,
 } from 'node:fs'
-import { basename, dirname, extname, join, sep } from 'node:path'
+import { basename, dirname, extname, join, relative, sep } from 'node:path'
 import {
+  classifyListing,
   entryCount,
   FOLDER_LIMITS,
+  foldName,
   GLAD_MEDIA,
+  namesOf,
   PackageOverLimits,
+  type ListedName,
   type PackageFormat,
 } from '@gladoffice/platform/package-entries'
 import { keepLineEnds, TEXT_ENTRY } from '@gladoffice/platform/package-folder'
@@ -79,8 +83,10 @@ interface Listing {
   keeps: Set<string>
   /** each file as it was read: a write checks it is still that file */
   stamps: Map<string, Stamp>
-  /** each listed path by its folded form: a second one is a case twin */
-  folded: Map<string, string>
+  /** every entry for the name rule (`classifyListing`) */
+  names: ListedName[]
+  /** every entry as listed, each once (two `other`s may show one lossy name) */
+  count: number
 }
 
 const emptyListing = (): Listing => ({
@@ -88,8 +94,33 @@ const emptyListing = (): Listing => ({
   kinds: new Map(),
   keeps: new Set(),
   stamps: new Map(),
-  folded: new Map(),
+  names: [],
+  count: 0,
 })
+
+/** a name's bytes as UTF-8, or undefined when they are not UTF-8 */
+const utf8 = new TextDecoder('utf-8', { fatal: true })
+const nameOf = (bytes: Buffer): string | undefined => {
+  try {
+    return utf8.decode(bytes)
+  } catch {
+    return undefined
+  }
+}
+
+/** The name rule over a listing and the names a save writes (`classifyListing`): refused. */
+function assertNames(dir: string, listing: Listing, incoming: Iterable<string> = []) {
+  // (a save's names among themselves: one that folds like a listed name is the writer's
+  // "save under another name", `place`)
+  const problem = classifyListing(listing.names) ?? classifyListing(namesOf(incoming))
+  if (problem?.reason === 'separator')
+    throw notPackage(dir, `a name that reads as a path separator: ${problem.path} — rename it`)
+  if (problem?.reason === 'twins')
+    throw notPackage(
+      dir,
+      `two files differ only in letter case: ${problem.twin} and ${problem.path} — rename one`,
+    )
+}
 
 /** A file as read: its device, inode, size and modification time. */
 interface Stamp {
@@ -102,44 +133,35 @@ interface Stamp {
 /** List `dir` into `found`; whether it holds a dot-entry or an `other`. */
 function walk(dir: string, prefix: string, found: Listing, maxParts: number): boolean {
   let keeps = false
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (hidden(entry.name)) {
+  // names as bytes: one that is not UTF-8 is never a package file (an `other`, like a link),
+  // while a real U+FFFD in a UTF-8 name is a name like any other
+  for (const entry of readdirSync(dir, { withFileTypes: true, encoding: 'buffer' })) {
+    const name = nameOf(entry.name)
+    const shown = name ?? entry.name.toString('utf-8')
+    if (hidden(shown)) {
       keeps = true
       continue
     }
-    const rel = prefix ? `${prefix}/${entry.name}` : entry.name
-    // a name that is not UTF-8 (shown with U+FFFD) is never a package file: kept untouched,
-    // like a link, and no twin of anything
-    if (entry.name.includes('�')) {
-      found.kinds.set(rel, 'other')
-      keeps = true
-      continue
-    }
-    // a name that reads as a path separator, and case twins (docs/spec/gladdoc.md, Names):
-    // two entries anywhere whose full paths fold alike refuse the read and the save, from the
-    // listing
-    if (/[/\\]/.test(entry.name.normalize('NFKC')))
-      throw notPackage(dir, `a name that reads as a path separator: ${rel} — rename it`)
-    const twin = found.folded.get(fold(rel))
-    if (twin !== undefined)
-      throw notPackage(dir, `two files differ only in letter case: ${twin} and ${rel} — rename one`)
-    found.folded.set(fold(rel), rel)
-    if (entry.isDirectory()) {
+    const rel = prefix ? `${prefix}/${shown}` : shown
+    found.count++
+    if (name !== undefined && entry.isDirectory()) {
       found.kinds.set(rel, 'directory')
-      if (walk(join(dir, entry.name), rel, found, maxParts)) {
+      found.names.push({ path: rel, kind: 'directory' })
+      if (walk(join(dir, name), rel, found, maxParts)) {
         found.keeps.add(rel)
         keeps = true
       }
-    } else if (entry.isFile()) {
+    } else if (name !== undefined && entry.isFile()) {
       found.kinds.set(rel, 'file')
+      found.names.push({ path: rel, kind: 'file' })
       found.files.push(rel)
     } else {
+      // a link, a FIFO, a device, a name that is not UTF-8: ignored by the name rule
       found.kinds.set(rel, 'other')
       keeps = true
     }
     // folders and links count too: a tree of empty folders is refused while it is listed
-    if (found.kinds.size > maxParts)
-      throw notPackage(dir, `more than ${maxParts} files and folders`)
+    if (found.count > maxParts) throw notPackage(dir, `more than ${maxParts} files and folders`)
   }
   return keeps
 }
@@ -287,6 +309,7 @@ export function readPackageFolder(
 function listFolder(dir: string, limits: ZipLimits): Listing {
   const listing = emptyListing()
   walk(dir, '', listing, limits.maxParts)
+  assertNames(dir, listing)
   stampAll(dir, listing)
   assertSizes(dir, listing, listing.files, limits)
   return listing
@@ -301,9 +324,11 @@ const LISTED_MAX = 100_000
 type FolderLimits = ZipLimits & { maxListed?: number }
 
 /** A folder listed once, each file's identity and size from its metadata, nothing read. */
-function listStamps(dir: string, limits?: FolderLimits): Listing {
+function listStamps(dir: string, limits?: FolderLimits, incoming?: Iterable<string>): Listing {
   const listing = emptyListing()
   walk(dir, '', listing, limits?.maxListed ?? LISTED_MAX)
+  // the name rule, over what a save writes too, before anything is read or written
+  assertNames(dir, listing, incoming)
   stampAll(dir, listing)
   return listing
 }
@@ -416,6 +441,9 @@ function pruneEmpty(folders: Iterable<string>, root: string): void {
   while (pending.size) {
     const dir = [...pending].reduce((a, b) => (b.length > a.length ? b : a))
     pending.delete(dir)
+    // every folder from the package down to it looked at again (not followed) right before:
+    // one that became a link meanwhile stops the save, nothing outside is listed or removed
+    assertNoLink(root, relative(root, dir).split(sep).join('/'))
     // only a folder seen empty is removed: one that is not (the plan kept it, or something
     // appeared in it) is left alone, whatever its parent's permissions; one that cannot be
     // listed fails the save, named
@@ -438,11 +466,9 @@ function pruneEmpty(folders: Iterable<string>, root: string): void {
   }
 }
 
-/**
- * A name folded as a case-insensitive or normalising volume may see it (NFKC, then upper and
- * lower case, so `ſ` folds to `s`): names that fold equal are one file there.
- */
-const fold = (name: string) => name.normalize('NFKC').toUpperCase().toLowerCase()
+/** A name folded as a case-insensitive or normalising volume may see it (`foldName`, the
+ * platform's): names that fold equal are one file there. */
+const fold = foldName
 
 /** the manifests a package's reader starts from: written after every file they name */
 const MANIFESTS = ['document.json', 'workbook.json']
@@ -613,7 +639,7 @@ export async function writePackageFolder(
   // the plan: the folder listed once, its sizes checked before anything is read; a file is
   // read only when the format asks for its text or a write over it compares, never retained,
   // and only while it is still the file the listing found
-  const listing = listStamps(root, limits)
+  const listing = listStamps(root, limits, entries.keys())
   const read = async (name: string): Promise<Uint8Array> => {
     assertSizes(root, listing, [name], limits)
     const { data, stamp } = readEntry(root, at(name), limits.maxPartBytes)
@@ -643,10 +669,10 @@ export async function writePackageFolder(
     }
   }
   const owns = (name: string) => !!listed?.has(name)
-  // the folder as listed, by folded name
+  // the folder as listed, by folded name (an `other` ignored, as by every name rule)
   const named = new Map<string, string[]>()
-  for (const path of listing.kinds.keys())
-    named.set(fold(path), [...(named.get(fold(path)) ?? []), path])
+  for (const [path, kind] of listing.kinds)
+    if (kind !== 'other') named.set(fold(path), [...(named.get(fold(path)) ?? []), path])
   /** What is at `path` now; refused when another existing name folds equal to it. */
   const place = (path: string, entry: string) => {
     const other = named.get(fold(path))?.find((p) => p !== path)
@@ -710,9 +736,11 @@ export async function writePackageFolder(
       `the saved package would hold more than ${limits.maxParts} files and folders`,
     )
   // and the folder as the save leaves it, everything in it, still within what a listing walks
-  const visible = finalListing(listing, removals, sizes.keys())
+  // (entries listed under one shown name, two lossy names of `other`s, counted each)
+  const visible =
+    finalListing(listing, removals, sizes.keys()).size + (listing.count - listing.kinds.size)
   const maxListed = limits.maxListed ?? LISTED_MAX
-  if (visible.size > maxListed)
+  if (visible > maxListed)
     throw notPackage(root, `the folder would hold more than ${maxListed} files and folders`)
   // and opened by the format's structural check, over the text its reader reads
   const reason = await format?.refuses(
