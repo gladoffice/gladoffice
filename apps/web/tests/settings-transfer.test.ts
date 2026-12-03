@@ -371,6 +371,16 @@ describe('settings transfer', () => {
       expect(readBackup(bytes)).toBeUndefined()
   })
 
+  it('a backup zip is read within the zip limits', async () => {
+    const { zipSync } = await import('fflate')
+    const settings = strToU8(JSON.stringify({ 'gladoffice-settings': 1, categories: {} }))
+    const entries: Record<string, Uint8Array> = { 'settings.json': settings }
+    // more entries than any backup holds: refused before anything is expanded
+    for (let index = 0; index <= 20_000; index++) entries[`x/${index}`] = new Uint8Array(0)
+    expect(readBackup(zipSync(entries, { level: 0 }))).toBeUndefined()
+    expect(readBackup(zipSync({ 'settings.json': settings }))).toBeDefined()
+  })
+
   it('a backup zip carries settings and documents and restores them beside existing ones', async () => {
     const from = host()
     from.local.setItem('gladoffice.ui.theme', 'dark')

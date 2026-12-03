@@ -4,7 +4,13 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, it } from 'vitest'
 import { strFromU8, unzipSync } from 'fflate'
-import { createDocument, createImage, createPage, createText } from '../../utils/factory'
+import {
+  createDocument,
+  createFormControl,
+  createImage,
+  createPage,
+  createText,
+} from '../../utils/factory'
 import { createMedia } from '../../media/media'
 import { createEmbed, parseEmbedCode } from '../../embed/embed'
 import { buildHtmlFiles, exportHtml, folderHtmlFiles, htmlPageFiles } from './bundle'
@@ -164,4 +170,20 @@ it('single HTML exports keep embeds live while Present keeps placeholders', asyn
       'iframe',
     ),
   ).toBeNull()
+})
+
+it("a single HTML site's form controls still belong to their page's form", () => {
+  const doc = project('site')
+  doc.site = { form: { action: 'https://example.com/send' } }
+  for (const page of doc.pages)
+    page.elements.push(createFormControl('text'), createFormControl('button', { label: 'Send' }))
+  const html = parse(singleHtmlFile(buildHtmlFiles(doc, 'site'), htmlPageFiles(doc, 'site')))
+  const controls = [...html.querySelectorAll('[form]')]
+  expect(controls).toHaveLength(4)
+  for (const control of controls) {
+    const form = html.getElementById(control.getAttribute('form')!)
+    expect(form?.localName).toBe('form')
+    // each page's controls go with that page's form
+    expect(form!.closest('[data-html-page]')).toBe(control.closest('[data-html-page]'))
+  }
 })

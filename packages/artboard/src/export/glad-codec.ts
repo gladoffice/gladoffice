@@ -191,23 +191,35 @@ export async function readGladEntries(
   const { doc, where } = assemblePackage(text, entries.keys(), fail, found)
   // a file is named by its hash: one whose bytes do not match was changed or swapped
   const used = new Set<string>()
+  // one string per medium, however many elements use it (a shared background on every page)
+  const base64 = new Map<string, string>()
+  const dataUrls = new Map<string, string>()
   const fileAt = (value: string) => {
     if (!MEDIA_PATH.test(value)) return undefined
     used.add(value)
     return entries.get(value)
+  }
+  const base64Of = (value: string, file: Uint8Array) => {
+    let text = base64.get(value)
+    if (text === undefined) base64.set(value, (text = toBase64(file)))
+    return text
   }
   const inline = mapStrings(
     doc,
     (value) => {
       const file = fileAt(value)
       const type = file && TYPE_OF.get(value.slice(value.lastIndexOf('.') + 1))
-      return type ? `data:${type};base64,${toBase64(file)}` : value
+      if (!type) return value
+      let url = dataUrls.get(value)
+      if (url === undefined)
+        dataUrls.set(value, (url = `data:${type};base64,${base64Of(value, file)}`))
+      return url
     },
     (el) => {
       const { poster: _poster, ...payload } = el[opaqueElement].original
       mapStrings(payload, (value) => {
         const file = fileAt(value)
-        if (file) (el[opaqueElement].media ??= {})[value] = toBase64(file)
+        if (file) (el[opaqueElement].media ??= {})[value] = base64Of(value, file)
         return value
       })
     },

@@ -738,6 +738,7 @@
         "@gladoffice/pptx-render": "*",
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/ui": "*",
+        "@gladoffice/zip-gate": "*",
         "@tiptap/core": "3.31.0",
         "@tiptap/extensions": "3.31.0",
         "@tiptap/pm": "3.31.0",
@@ -1150,6 +1151,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/agent-core": "*",
+        "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
       },
       "devDependencies": {

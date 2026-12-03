@@ -720,7 +720,10 @@ documents, and its dialog and the share picture's renderer load only when used.
 lang>` (and `dir` from it), `<meta name="description">`, `og:type` `website`,
   `og:title`, `og:description`, `og:image`, `twitter:card` (`summary_large_image` with a
   picture, else `summary`) and `<link rel="icon">`. The pictures are files beside the pages
-  (`share.<ext>`, `favicon.<ext>`). Without a site address they are named relatively, and
+  (`share.<ext>`, `favicon.<ext>`), except an SVG, which is never a file of the site
+  (opened by its address it would run its own script in the site's origin): an SVG
+  favicon stays a data URL in its link, and an SVG share picture gives no `og:image`
+  (`an SVG favicon or share picture is never a file of the exported site`). Without a site address they are named relatively, and
   there is no `og:url` or canonical link. With one, `og:image` and the favicon link are
   absolute (the address plus the file), and every page adds `og:url` and `<link
 rel="canonical">` with its own absolute address (the home page: the site address
@@ -758,7 +761,9 @@ there is no default service and no built-in endpoint of anyone else. Part of Web
 - **Export (websites):** with an address, every page with form controls gets one
   `<form id="gladoffice-form" action method>` (and `enctype="text/plain"` for `mailto:`),
   every control joins it through its `form` attribute, and a button control becomes
-  `type="submit"`. Without an address nothing changes: the button stays `type="button"`, so
+  `type="submit"`. In a single HTML file, where every page's ids are renamed, the controls'
+  `form` attributes follow their page's form (`a single HTML site's form controls still
+belong to their page's form`). Without an address nothing changes: the button stays `type="button"`, so
   pressing it sends nothing. Every page's head carries a CSP `<meta>` for `form-action`
   (owner decision, 2026-11-19): with an address, `'self' https:` (the post and the
   redirects form services make after it, to any https page), plus the address's own origin

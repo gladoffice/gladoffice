@@ -428,28 +428,31 @@ export function desktopBridgeChannel(): DesktopBridgeChannel {
 }
 
 /**
- * An editor frame inside the app, and the mobile app's shell: the app's keychain and
- * fetch, nothing else. Files open and save as in a browser there.
+ * An editor frame inside the app: the app's fetch, nothing else. No keychain: only the
+ * shell reads the remembered AI key (docs/spec/ai.md, Keys stay in the shell). Files open
+ * and save as in a browser there.
  */
 export function tauriFrameOptions(): PlatformOptions {
-  return {
-    keychain: tauriKeychain,
-    fetch: desktopFetch,
-    app: isTauriMobile() ? 'mobile' : 'desktop',
-  }
+  return { fetch: desktopFetch, app: isTauriMobile() ? 'mobile' : 'desktop' }
 }
+
+/** The mobile app's shell: a frame's options and the keychain. */
+const tauriMobileShellOptions = (): PlatformOptions => ({
+  ...tauriFrameOptions(),
+  keychain: tauriKeychain,
+})
 
 export function tauriPlatformOptions(): PlatformOptions {
   const mobile = tauriMobileSystem()
   // Android saves through its document picker; iOS has none yet and downloads.
   if (mobile === 'android')
     return {
-      ...tauriFrameOptions(),
+      ...tauriMobileShellOptions(),
       pickers: () => documentPickers,
       abortIsClose: true,
       storage: pathHandleStorage(new IndexedDbStorage()),
     }
-  if (mobile) return tauriFrameOptions()
+  if (mobile) return tauriMobileShellOptions()
   return {
     pickers: () => tauriPickers,
     abortIsClose: true,

@@ -97,7 +97,10 @@ round-trip through PowerPoint`.
   larger one is scaled down, as PowerPoint compresses pictures), so every change
   previews at once. Opening it moves focus into the dialog once; closing returns focus
   to the opener. Its pixels are kept only while the dialog is open; a picture or a
-  result that arrives after it closed is dropped.
+  result that arrives after it closed is dropped, and closing it (Cancel, Apply, or the
+  editor closing: the Image editor passes a signal its teardown aborts) stops the
+  one-click model's download and run (`closing the dialog stops the one-click model it
+started`, `closing the editor closes an open Remove background dialog`).
 - **One-click remove** starts by itself when the dialog opens: U²-Net small (`u2netp`,
   fp16 weights, 2.4 MB) finds the subject and everything else becomes transparent. It
   runs in a Web Worker with onnxruntime-web (1.31.1), on WebGPU when the device has a

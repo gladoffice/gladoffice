@@ -7,6 +7,7 @@
   import type { NodeId, Project } from '../../model/types'
   import CanvasNode from './CanvasNode.svelte'
   import { clipShapeOf, drawnChildren } from '../../model/clip'
+  import { canvasMarkup } from '../../io/svg-preserve'
   import {
     clipId,
     effectAttributes,
@@ -60,7 +61,7 @@
       data-node-type={node.type}
       {transform}
       style:pointer-events={node.locked ? 'none' : undefined}
-      opacity={node.opacity}>{@html trustedHtml(node.markup)}</g
+      opacity={node.opacity}>{@html trustedHtml(canvasMarkup(node.markup))}</g
     >
   {:else}
     <g

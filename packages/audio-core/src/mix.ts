@@ -46,18 +46,37 @@ export function mix(doc: AudioDoc, from = 0, to = doc.length): Channels {
   const length = Math.max(0, to - from)
   const out = Array.from({ length: doc.channelCount }, () => new Float32Array(length))
   const solo = doc.tracks.some((t) => t.solo)
-  const heard = doc.tracks
-    .filter((t) => !t.mute && (!solo || t.solo))
+  const heard = doc.tracks.filter((t) => !t.mute && (!solo || t.solo))
+  // only a ducking track is rendered whole (its level drives the others); every other track
+  // adds its clips straight into the mix, so a long mix holds no buffer per track
+  const voices = heard
+    .filter((t) => t.ducking && t.ducking.amount)
     .map((track) => ({ track, samples: renderClips(track.clips, doc.channelCount, from, to) }))
-  const voices = heard.filter((h) => h.track.ducking && h.track.ducking.amount)
   const duck = voices.length ? duckGain(voices, doc.sampleRate, length) : undefined
-  for (const { track, samples } of heard) {
-    const ducked = duck && !track.ducking
-    for (let c = 0; c < out.length; c++) {
-      const target = out[c]!
-      const source = samples[c]!
-      for (let i = 0; i < length; i++)
-        target[i]! += source[i]! * track.volume * (ducked ? duck[i]! : 1)
+  const rendered = new Map(voices.map((v) => [v.track, v.samples]))
+  for (const track of heard) {
+    const samples = rendered.get(track)
+    if (samples) {
+      for (let c = 0; c < out.length; c++) {
+        const target = out[c]!
+        const source = samples[c]!
+        for (let i = 0; i < length; i++) target[i]! += source[i]! * track.volume
+      }
+      continue
+    }
+    const ducked = duck && !track.ducking ? duck : undefined
+    for (const clip of track.clips) {
+      const a = Math.max(from, clip.at)
+      const b = Math.min(to, clip.at + clip.length)
+      if (a >= b) continue
+      for (let c = 0; c < out.length; c++) {
+        const source = clip.source[Math.min(c, clip.source.length - 1)]!
+        const span = source.subarray(clip.offset + a - clip.at, clip.offset + b - clip.at)
+        const target = out[c]!
+        const at = a - from
+        for (let i = 0; i < span.length; i++)
+          target[at + i]! += span[i]! * track.volume * (ducked ? ducked[at + i]! : 1)
+      }
     }
   }
   return out

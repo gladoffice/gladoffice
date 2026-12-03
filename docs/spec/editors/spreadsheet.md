@@ -614,6 +614,12 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       `an ods whose content.xml is indented opens in Sheets`; Rust (`convert.rs`):
       `indented_ods_reads_like_unindented_ods`,
       `an_ods_without_content_xml_names_the_missing_part`.
+    - An xlsx sheet the workbook names a chart sheet (its relationship type) converts as
+      an empty sheet beside the others; any other sheet calamine cannot read, such as a
+      worksheet without `sheetData`, fails the conversion rather than becoming a blank
+      tab. Acceptance: Rust (`convert.rs`):
+      `a_chart_sheet_converts_as_an_empty_sheet_beside_its_data`,
+      `a_worksheet_without_sheet_data_is_an_error_not_an_empty_sheet`.
     - Formulas and dates the converter carries over (2026-11-19, found by the Sheets
       corpus; `convert_formula.rs`). An ods formula is OpenFormula (`of:=[.A1]*3`,
       `;` between arguments, `[$'Sheet'.A1:.B2]`, `{1;2|3;4}`); it is written in Excel

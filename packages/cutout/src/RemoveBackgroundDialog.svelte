@@ -54,10 +54,13 @@
   let panel = $state<HTMLDivElement>()
   const headingId = $props.id()
 
-  // a picture or a mask that arrives after the dialog closed is dropped
+  // a picture or a mask that arrives after the dialog closed is dropped, and the model's
+  // download and run stop (the worker goes when no other cut-out waits on it)
   let open = true
+  const closed = new AbortController()
   $effect(() => () => {
     open = false
+    closed.abort()
   })
 
   $effect(() => {
@@ -107,9 +110,13 @@
     void isStored().then((yes) => {
       if (open) stored = yes
     })
-    findSubject(from, (loaded, total) => {
-      if (open) progress = { loaded, total }
-    }).then(
+    findSubject(
+      from,
+      (loaded, total) => {
+        if (open) progress = { loaded, total }
+      },
+      closed.signal,
+    ).then(
       (found) => {
         if (!open || original !== from) return
         mask = found

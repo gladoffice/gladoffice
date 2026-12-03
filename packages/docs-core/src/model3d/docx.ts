@@ -8,6 +8,8 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { scanBody, type Block } from '@gladoffice/docx-engine'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
+import { unzipCapped } from '@gladoffice/platform/unzip-capped'
+import { DEFAULT_ZIP_LIMITS } from '@gladoffice/zip-gate'
 import {
   AM3D_NS,
   am3dModelMatrix,
@@ -76,6 +78,57 @@ function elementAt(xml: string, tag: string, from = 0): { start: number; end: nu
   return null
 }
 
+/** a `<Relationship>` element of a relationships part, self-closing or not */
+const RELATIONSHIP = /<Relationship\b[^>]*?(?:\/>|>[\s\S]*?<\/Relationship>)/g
+/** a relationship's Id attribute, in double or single quotes */
+const ID_ATTR = /\bId\s*=\s*(?:"([^"]*)"|'([^']*)')/
+const idOf = (relationship: string) => {
+  const m = ID_ATTR.exec(relationship)
+  return m ? (m[1] ?? m[2]) : undefined
+}
+
+/** the `<Relationship>` elements of a relationships part (self-closing or not), by id */
+function relationshipsById(relsXml: string): Map<string, string> {
+  const byId = new Map<string, string>()
+  for (const m of relsXml.matchAll(RELATIONSHIP)) {
+    const id = idOf(m[0])
+    if (id !== undefined && !byId.has(id)) byId.set(id, m[0])
+  }
+  return byId
+}
+/** how many times `xml` names each relationship id (r:embed, r:link, r:id) */
+function nameCounts(xml: string): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const m of xml.matchAll(/\br:(?:embed|link|id)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+    const id = (m[1] ?? m[2])!
+    counts.set(id, (counts.get(id) ?? 0) + 1)
+  }
+  return counts
+}
+/** the highest N of the part's rIdN ids */
+function lastRId(relsXml: string): number {
+  let n = 0
+  for (const m of relsXml.matchAll(/\bId="rId(\d+)"/g)) n = Math.max(n, +m[1]!)
+  return n
+}
+
+/**
+ * Every part a relationship still names: the body's (`relsXml`, as edited) or any other
+ * part's (a header's model may share the body's GLB). Each relationships part is read once.
+ */
+function namedParts(files: Record<string, Uint8Array>, relsXml: string): Set<string> {
+  const named = new Set<string>()
+  for (const [path, data] of Object.entries(files)) {
+    if (!path.endsWith('.rels')) continue
+    const xml = path === RELS ? relsXml : strFromU8(data)
+    // word/_rels/header1.xml.rels holds the relationships of word/header1.xml, and
+    // _rels/.rels those of the package, whose targets resolve from its root
+    const source = path === '_rels/.rels' ? '' : path.replace(/(^|\/)_rels\/([^/]+)\.rels$/, '$1$2')
+    for (const part of readRelationships(xml, source).values()) named.add(part)
+  }
+  return named
+}
+
 const isAm3d = (xml: string) => xml.includes(AM3D_NS) && /<(?:[\w.-]+:)?model3d\b/.test(xml)
 const embedOf = (xml: string) => /<a:blip\b[^>]*\br:embed="([^"]*)"/.exec(xml)?.[1]
 
@@ -87,7 +140,13 @@ const embedOf = (xml: string) => /<a:blip\b[^>]*\br:embed="([^"]*)"/.exec(xml)?.
 export function openModel3dDocx(
   bytes: Uint8Array,
 ): { bytes: Uint8Array; found: Map<string, FoundModel3d> } | null {
-  const files = unzipSync(bytes)
+  // the engine's own zip limits, before a part is unpacked: this pass runs on the page,
+  // ahead of the engine's gate (docs/spec/quality.md, Malformed files)
+  const files = unzipCapped(bytes, {
+    entry: DEFAULT_ZIP_LIMITS.maxPartBytes,
+    total: DEFAULT_ZIP_LIMITS.maxTotalBytes,
+    count: DEFAULT_ZIP_LIMITS.maxParts,
+  })
   if (!files[DOC] || !files[RELS]) return null
   const xml = strFromU8(files[DOC])
   if (!xml.includes(AM3D_NS)) return null
@@ -95,6 +154,9 @@ export function openModel3dDocx(
   const targets = readRelationships(relsXml, DOC)
   const found = new Map<string, FoundModel3d>()
   const dropped = new Set<string>()
+  let names: Map<string, number> | undefined
+  let rels: Map<string, string> | undefined
+  let lastId: number | undefined
   let out = ''
   let at = 0
   for (const el of scanBody(xml).elements) {
@@ -109,12 +171,32 @@ export function openModel3dDocx(
     if (!isAm3d(altXml) || /<w:(?:t|drawing|pict|object)\b|<mc:AlternateContent\b/.test(rest))
       continue
     const fallback = elementAt(altXml, 'mc:Fallback')
-    const read = readModel3d(altXml, { slidePath: DOC, relsXml })
+    const read = readModel3d(altXml, { slidePath: DOC, relsXml, targets })
     const picture = fallback ? altXml.slice(fallback.start, fallback.end) : ''
-    const rId = embedOf(picture)
+    const shared = embedOf(picture)
     const glb = read && files[read.glbPartPath]
-    if (!read || !rId || !glb || !/<w:drawing\b/.test(picture)) continue
-    const inner = picture.slice(picture.indexOf('>') + 1, picture.lastIndexOf('</'))
+    if (!read || !shared || !glb || !/<w:drawing\b/.test(picture)) continue
+    let inner = picture.slice(picture.indexOf('>') + 1, picture.lastIndexOf('</'))
+    // the models are keyed by their picture's relationship: a picture whose relationship
+    // another model or any other drawing of the document also names gets one of its own to
+    // the same part, so only this picture carries the model
+    let rId = shared
+    // the document's names and the part's relationships are read once, at the first model
+    names ??= nameCounts(xml)
+    const inAlt = nameCounts(altXml).get(shared) ?? 0
+    if (found.has(shared) || (names.get(shared) ?? 0) > inAlt) {
+      rels ??= relationshipsById(relsXml)
+      const rel = rels.get(shared)
+      if (!rel) continue
+      lastId ??= lastRId(relsXml)
+      rId = `rId${++lastId}`
+      relsXml = relsXml.replace(
+        /<\/Relationships>\s*$/,
+        `${rel.replace(ID_ATTR, `Id="${rId}"`)}</Relationships>`,
+      )
+      targets.set(rId, targets.get(shared)!)
+      inner = inner.replace(`r:embed="${shared}"`, `r:embed="${rId}"`)
+    }
     out += xml.slice(at, el.start + alt.start) + inner
     at = el.start + alt.end
     const matrix = Object.keys(read.transform).length ? am3dModelMatrix(read.transform) : undefined
@@ -149,13 +231,29 @@ export function openModel3dDocx(
   }
   if (!found.size) return null
   out += xml.slice(at)
+  // the document and every relationships part are read once, whatever the number of models
+  const stillNamed = nameCounts(out)
+  const removed = new Set<string>()
+  const orphans = new Set<string>()
   for (const id of dropped) {
     // still named by a block kept as it came (a model inside a line of text)
-    if (out.includes(`r:embed="${id}"`)) continue
+    if (stillNamed.has(id)) continue
+    removed.add(id)
     const part = targets.get(id)
-    relsXml = relsXml.replace(new RegExp(`<Relationship\\b[^>]*\\bId="${id}"[^>]*/>`), '')
-    const still = [...readRelationships(relsXml, DOC).values()].includes(part ?? '')
-    if (part && !still) delete files[part]
+    if (part) orphans.add(part)
+  }
+  if (removed.size) {
+    // self-closing or closed with its own tag, as relationshipsById reads them; the first
+    // of an id only, as it is the one read
+    const seen = new Set<string>()
+    relsXml = relsXml.replace(RELATIONSHIP, (rel) => {
+      const id = idOf(rel)
+      if (id === undefined || seen.has(id)) return rel
+      seen.add(id)
+      return removed.has(id) ? '' : rel
+    })
+    const named = namedParts(files, relsXml)
+    for (const part of orphans) if (!named.has(part)) delete files[part]
   }
   files[DOC] = strToU8(out)
   files[RELS] = strToU8(relsXml)
