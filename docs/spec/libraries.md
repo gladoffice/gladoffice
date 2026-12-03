@@ -64,13 +64,13 @@ library view (music-library.md). Nothing is copied (`bun run check:duplicates`).
 
 ## 2. Where each library opens
 
-| Library    | From Home                                     | From its editor                                                                                                                                         |
-| ---------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Templates  | the template counts and See all (as before)   | the Templates panel's **Open template library** button (Design, Slides, Website & App, Video; insert), and File › New from template… (`new`)            |
-| Pictures   | the Image card's picture count                | the Image editor's File › New from image library… (`new`); Image › Insert from image library… and the library button (insert; image-editor.md)          |
-| SVG assets | the SVG Vector card's asset count             | the SVG Vector editor's File › New from asset… (`new`); its Assets button (insert; svg-editor.md, SVG assets)                                           |
-| Sounds     | the Audio card's sound count                  | **Sound effects library…** in the Audio editor's Sound effects popover (insert, at the cursor as the popover's sounds)                                  |
-| Music      | the Music card's piece count, search, See all | File › Music library…, the toolbar's Library control (as before; `new`)                                                                                 |
+| Library    | From Home                                     | From its editor                                                                                                                                |
+| ---------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Templates  | the template counts and See all (as before)   | the Templates panel's **Open template library** button (Design, Slides, Website & App, Video; insert), and File › New from template… (`new`)   |
+| Pictures   | the Image card's picture count                | the Image editor's File › New from image library… (`new`); Image › Insert from image library… and the library button (insert; image-editor.md) |
+| SVG assets | the SVG Vector card's asset count             | the SVG Vector editor's File › New from asset… (`new`); its Assets button (insert; svg-editor.md, SVG assets)                                  |
+| Sounds     | the Audio card's sound count                  | **Sound effects library…** in the Audio editor's Sound effects popover (insert, at the cursor as the popover's sounds)                         |
+| Music      | the Music card's piece count, search, See all | File › Music library…, the toolbar's Library control (as before; `new`)                                                                        |
 
 Every control above is an `<a href>` to the library's address handled on an unmodified
 primary click only (`plainClick`), except File menu items, which ask the shell as before.
@@ -107,9 +107,24 @@ gallery filter select (`GalleryFilterSelect`), named "When you choose an item"
   tabs and the same design tabs (`canInsertLibrary`, `apps/web/src/libraries.ts`, by the
   tab's kind: `image`, `svg`, `audio`, `design`, `slides`).
 - It shows the address's mode: Insert into the `insert` tab, else New file.
-- Opened by a control that inserts (5; the Image editor's Insert from image library, the SVG
-  Vector editor's Assets button, the Audio editor's Sound effects library…), that tab is the
-  choice; opened from Home or by a File › New from… item, New file is.
+- Each entry point preselects a mode; every one opens the same view (owner decisions,
+  2026-12-03). Two rows of one editor that the dropdown makes alike (File › New from image
+  library… and Image › Insert from image library…) both stay: they open the same view with
+  different modes. Insert into ‹this file› exists only where there is a document to insert
+  into (an open tab that can).
+
+  | Entry point                                                                                                                                                                                        | Library    | Preselected mode                                             |
+  | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------ |
+  | Home's Image, SVG Vector and Audio counts; an address without origin                                                                                                                               | its own    | New file (`#/<library>`)                                     |
+  | Image: File › New from image library…                                                                                                                                                              | Pictures   | New file (`new=` this tab)                                   |
+  | Image: the start card's Image library                                                                                                                                                              | Pictures   | New file (`new=` this blank tab, which the picture replaces) |
+  | Image: the toolbar's Image library button (Insert from image library)                                                                                                                              | Pictures   | Insert into this file                                        |
+  | Image: Image › Insert from image library…                                                                                                                                                          | Pictures   | Insert into this file                                        |
+  | SVG Vector: File › New from asset…                                                                                                                                                                 | SVG assets | New file (`new=` this tab)                                   |
+  | SVG Vector: the toolbar's Assets button (Insert from SVG assets)                                                                                                                                   | SVG assets | Insert into this file                                        |
+  | Audio: the Sound effects popover's Sound effects library…                                                                                                                                          | Sounds     | Insert into this file                                        |
+  | Design editors: Elements panel's Image library, SVG vector asset library, Sound effects library; Format Background's Choose from image library; Video's Add a sound effect › Sound effects library | as named   | Insert into this file (`into=background` for the background) |
+
 - A change **replaces the address** (`history.replaceState`): New file takes `new=` the tab
   the library was opened with (its `new` or `insert` tab, still open), or no origin from
   Home; Insert into a tab takes `insert=` that tab, and `into=background` only when it is the
@@ -480,7 +495,7 @@ counts link to their libraries`.
 Editors (5): `Insert from image library opens the shell's image library to insert here` and
 `a library picture sent to the Image tab is a fitted layer, one undo step, Move chosen`
 (`packages/image-editor/tests/library.test.ts`); `a library asset sent to the SVG editor
-joins the drawing as one group` (`apps/svg/tests/library-insert.test.ts`); `a library sound
+joins the drawing as one group` (`apps/svg/src/store/insert-asset.test.ts`); `a library sound
 sent to the Audio editor goes in at the cursor` and `the Sound effects popover links to the
 sound library` (`apps/audio/tests/sound-library.test.ts`).
 

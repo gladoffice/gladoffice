@@ -3,7 +3,9 @@
 // canvas size; owner decision 2026-11-14, #15).
 import { expect, test } from '@playwright/test'
 
-test('a new image starts at a chosen size from the start card and Canvas size extends it', async ({ page }) => {
+test('a new image starts at a chosen size from the start card and Canvas size extends it', async ({
+  page,
+}) => {
   await page.goto('/#/new/image')
   // not the shared `editor` helper: it starts drawing at once
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="image"]')

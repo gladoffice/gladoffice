@@ -63,21 +63,23 @@ Usability review I-N2a and I-N2b: a new image was a fixed white 1200 × 800 shee
 hint and no way to choose its size.
 
 - **Start card.** A new Image tab (File › New, Home's card, `#/new/image`: a tab without a
-  file) shows a card in the middle of the canvas: **New image**, then **Open image…** (the
-  shared File › Open), **Image library** (it runs the Image menu's Insert from image
-  library command, whatever picker that opens, and the chosen picture is placed as that
-  command places it, a layer on the blank picture; owner decision, 2026-12-03, which
-  replaced the card's Paste button, while Edit › Paste stays) and the new picture's size:
+  file) shows a card in the middle of the canvas: **New image**, then **Open image…** (File ›
+  Open into this tab: the shell's `open-here` request; the first file chosen takes this blank
+  tab's place, never a second tab beside it), **Image library** (the shell's image library in
+  its **New file** mode for this tab, `#/pictures?new=<tabId>`: the card means the tab is
+  blank, so the chosen picture **replaces** this blank tab's document and becomes its image at
+  the picture's own size, never a second tab and never a layer on the blank sheet; owner
+  decisions, 2026-12-03, which replaced the card's Paste button, while Edit › Paste stays;
+  without the shell there is no Image library button) and the new picture's size:
   **Width** and **Height** (1–4096 px), a **Size** list of presets
   (1200 × 800, 1920 × 1080, 1080 × 1080, 1080 × 1920, 800 × 600) that fills them, and
   **Background** (White or Transparent), with **Start drawing**. Start drawing makes the
   blank picture that size and background and hides the card; it is the creation of the
   picture, not an edit, so it records no undo step and the tab stays clean. The card goes
   for good at the first edit of any kind (a stroke, a paste, a library picture, an AI op),
-  at the first press on the canvas, and when Open image is chosen; Image library only runs
-  the command, so leaving its picker without a choice leaves the card, and the picture's
-  placing is the edit that takes the card away. The command's own module loads on that
-  click, never with the card. The card's whole surface takes the
+  at the first press on the canvas, and when Open image is chosen; Image library only asks
+  the shell, so leaving the library without a choice leaves the card (a choice replaces the
+  whole tab). No library code loads with the card. The card's whole surface takes the
   pointer: a press on its blank parts does nothing (the card stays and no tool acts), and
   only a press on the canvas outside the card reaches the tool (owner decision, 2026-11-20),
   so a user who simply starts painting beside the card paints at once on the white
@@ -101,7 +103,10 @@ hint and no way to choose its size.
 Acceptance (`tests/start.test.ts`): `a new image shows the start card and a file does
 not`, `Start drawing makes the picture the chosen size and background without an undo
 step`, `the start card goes at the first edit`, `the start card's Open image and Image
-library run File › Open and Insert from image library`; (`tests/image-size.test.ts`): `canvas size extends and cuts
+library put their choice in this blank tab`; (`apps/web/tests/workspace-file-menu.test.ts`)
+`a blank tab's own Open puts the file in its place, no extra tab left behind`;
+(`apps/web/tests/library-choose.test.ts`) `an item from its own editor applies to an empty
+document in its tab`; (`tests/image-size.test.ts`): `canvas size extends and cuts
 every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-editor-start.spec.ts`):
 `a new image starts at a chosen size from the start card and Canvas size extends it`.
 
@@ -2029,7 +2034,7 @@ one chunk on use; the worker side stays out`.
       `release(owner)`: an agent's run, the Upscale dialog and its result going in, a fill, a
       filter…); one owner's release never ends another's hold, and a tool's or a mode's code
       loading has its own flag (`loadingTool`, which also refuses a press), never the lock.
-      *Landed* (`landed`): every edit that awaits is tracked while it lands (`pending`: a
+      _Landed_ (`landed`): every edit that awaits is tracked while it lands (`pending`: a
       text commit or restyle waiting for its font, the Text tool's box opening, a paste's or a
       drop's decode, Add picture, Make shape, a release still running such as Patch's,
       Rasterize, which acts on the layer active at the click after the restyles before it); a
@@ -2040,7 +2045,7 @@ one chunk on use; the worker side stays out`.
       Blur's, the press's selection step such as the wand's, Move's drag rendered before a
       paste landing can apply its frame); the tracked edits land; then what is open is applied
       (`finishPending`: a text box, the Move frame, a mode). Apply and Open in a new tab in Edit
-      image read the picture after it. *Save* never runs during a long action, and is one
+      image read the picture after it. _Save_ never runs during a long action, and is one
       itself: every Save (Ctrl/⌘+S, the menu, an AI's, a copy in another format) is landed
       first, before the picture is known to be unchanged, and waits while any long action
       holds the editor (an agent's batch until it ends or rolls back, Smart Upscale & Enhance's
@@ -2052,11 +2057,11 @@ one chunk on use; the worker side stays out`.
       the place its picture was read at, so an edit made while the bytes are written stays
       unsaved. A recovery copy is declined while busy and taken once it ends, and never ends a
       held press. The Brush's Rasterize question, like the Layer menu's row, acts on the layer
-      it was asked for. *Start:* a long action
+      it was asked for. _Start:_ a long action
       first **quiesces** (`quiesce`: landed, and no other long action holds the editor; an
       agent's batch and Repeat Filter alike, Repeat Filter one after another); only then does
       it hold the lock and open its undo group, so nothing earlier joins it. A run stopped while
-      it waits (for a held tool's release too) holds nothing and applies nothing. *While held:*
+      it waits (for a held tool's release too) holds nothing and applies nothing. _While held:_
       the whole editor is inert but what is marked `data-busy-exempt` (the job's notice with its
       Cancel, Smart Upscale & Enhance's and Remove Background's dialogs; `inertExcept`), which
       covers every control (menus and Feather, options, mode buttons, Layers column, frame
@@ -2120,7 +2125,7 @@ disabled with the reason`, `Cancel and Escape close it and change nothing`, `App
 with the scale chosen and the estimate`, `the preview shows the alpha the job keeps`, `a failed
 download offers a retry`, `the first-use note keeps its size while the download runs, whatever
 the worker counts` (one number, `firstUseMegabytes`; the progress bar is a share of the
-worker's own count); (`packages/cutout/tests/upscale-model.test.ts`, onnxruntime-web
+    worker's own count); (`packages/cutout/tests/upscale-model.test.ts`, onnxruntime-web
     WebAssembly in Node) `the model upscales a small picture 4x and tiled equals whole` (with
     colours hidden under transparency changing no visible pixel); (`tests/upscale.test.ts`)
     `upscaling 2x resizes every layer and replaces the active one in one undo step`, `keep size
