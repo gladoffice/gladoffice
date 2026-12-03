@@ -45,6 +45,21 @@ pub fn utf8_relaunch<I: IntoIterator<Item = std::ffi::OsString>>(args: I) -> Opt
     (odd_program || !dropped.is_empty()).then(|| kept.into_iter().flatten().collect())
 }
 
+/// The command that starts the app again with `args`: the program by its path, named
+/// `gladoffice` (`arg0`), so a program path that is not UTF-8 never reaches the next start's
+/// arguments. Elsewhere such a path cannot be named otherwise: refused, never a loop.
+pub fn relaunch_command(exe: &Path, args: Vec<String>) -> Result<std::process::Command, String> {
+    let mut command = std::process::Command::new(exe);
+    #[cfg(unix)]
+    std::os::unix::process::CommandExt::arg0(&mut command, "gladoffice");
+    #[cfg(not(unix))]
+    if exe.to_str().is_none() {
+        return Err(format!("GladOffice cannot start from {}: its folder's name cannot be read.", exe.display()));
+    }
+    command.args(args);
+    Ok(command)
+}
+
 /// A path with `..` in it, its folder resolved and its own name kept (a link not followed):
 /// `drafts/../Report.gladdoc` names `Report.gladdoc`, so it is one document, not two.
 fn without_parent_segments(path: PathBuf) -> PathBuf {
@@ -403,6 +418,11 @@ mod tests {
         let program = std::ffi::OsString::from_vec(b"/opt/gl\xffdoffice".to_vec());
         let args = vec![program, "report.docx".into()];
         assert_eq!(utf8_relaunch(args), Some(vec!["report.docx".to_string()]));
+        // installed under a folder whose name is not UTF-8: started by its path, named plainly
+        let exe = PathBuf::from(std::ffi::OsString::from_vec(b"/opt/gl\xffd/gladoffice".to_vec()));
+        let command = relaunch_command(&exe, vec!["report.docx".into()]).unwrap();
+        assert_eq!(command.get_program(), exe.as_os_str());
+        assert_eq!(command.get_args().collect::<Vec<_>>(), ["report.docx"]);
     }
 
     #[test]

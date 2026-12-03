@@ -3,6 +3,8 @@
 //! dialog, which grants the folder it returns, and the listing, folder making and removal
 //! a package save needs. Reading and writing files go through `read_file` and `write_file`;
 //! every command here is confined to granted folders as they are.
+use std::path::Path;
+
 use serde::Serialize;
 use tauri::State;
 
@@ -87,20 +89,28 @@ pub fn make_dir(grants: State<'_, Grants>, path: String) -> Result<(), String> {
     std::fs::create_dir_all(&path).map_err(|error| format!("Cannot make {path}: {error}"))
 }
 
-/// A file, or a folder with what it holds, inside a granted folder; never the folder itself.
+/// A file, or an empty folder, inside a granted folder; never the folder itself. Never
+/// recursive: a folder that is not empty (something came into it after the save listed it)
+/// is left as it is, without an error (docs/spec/gladdoc.md, Ownership).
 #[tauri::command]
 pub fn remove_path(grants: State<'_, Grants>, path: String) -> Result<(), String> {
     grants.check_folder(&path)?;
     if grants.is_granted_folder(&path) {
         return Err("A granted folder is not removed.".into());
     }
-    let meta = std::fs::symlink_metadata(&path).map_err(|error| format!("Cannot remove {path}: {error}"))?;
-    if meta.is_dir() {
-        std::fs::remove_dir_all(&path)
-    } else {
-        std::fs::remove_file(&path)
+    remove_entry(Path::new(&path))
+}
+
+fn remove_entry(path: &Path) -> Result<(), String> {
+    let failed = |error: std::io::Error| format!("Cannot remove {}: {error}", path.display());
+    let meta = std::fs::symlink_metadata(path).map_err(failed)?;
+    if !meta.is_dir() {
+        return std::fs::remove_file(path).map_err(failed);
     }
-    .map_err(|error| format!("Cannot remove {path}: {error}"))
+    match std::fs::remove_dir(path) {
+        Err(_) if std::fs::read_dir(path).is_ok_and(|mut inside| inside.next().is_some()) => Ok(()),
+        done => done.map_err(failed),
+    }
 }
 
 #[cfg(test)]
@@ -121,6 +131,22 @@ mod tests {
         assert!(entries_of(&path, Some(3)).is_err());
         // the folder picked for Save As is the user's: listed whole
         assert_eq!(entries_of(&path, None).unwrap().len(), 4);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_folder_that_is_not_empty_is_left_by_remove_path() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-remove-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("old")).unwrap();
+        std::fs::create_dir_all(dir.join("empty")).unwrap();
+        std::fs::write(dir.join("old/.keep"), b"a sync client's").unwrap();
+        std::fs::write(dir.join("a.png"), b"x").unwrap();
+        remove_entry(&dir.join("old")).unwrap();
+        assert!(dir.join("old/.keep").exists(), "never recursive");
+        remove_entry(&dir.join("empty")).unwrap();
+        remove_entry(&dir.join("a.png")).unwrap();
+        assert!(!dir.join("empty").exists() && !dir.join("a.png").exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

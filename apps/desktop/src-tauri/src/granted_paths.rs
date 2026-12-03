@@ -182,9 +182,12 @@ impl GrantedPaths {
             .any(|folder| resolved == Path::new(folder))
     }
 
-    /// Inside a granted folder, compared resolved: a link inside it that leads out is not.
+    /// Inside a granted folder, compared resolved: a link inside it that leads out is not, and
+    /// a link that leads nowhere is nothing (never its own name in its folder).
     fn in_folder(&self, given: &Path) -> bool {
-        let Some(resolved) = resolve(given) else { return false };
+        let link = std::fs::symlink_metadata(given).is_ok_and(|meta| meta.file_type().is_symlink());
+        let resolved = if link { std::fs::canonicalize(given).ok() } else { resolve(given) };
+        let Some(resolved) = resolved else { return false };
         self.entries
             .iter()
             .filter_map(|entry| entry.strip_prefix(FOLDER))
@@ -399,6 +402,19 @@ mod tests {
         std::fs::remove_file(&report).unwrap();
         std::os::unix::fs::symlink(scratch.0.join("missing.docx"), &report).unwrap();
         assert!(!granted.allows(&report), "a save would replace the user's link");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_grant_does_not_match_a_link_inside_it_that_leads_nowhere() {
+        let scratch = Scratch::new();
+        let mut granted = GrantedPaths::default();
+        granted.grant_folder(&scratch.0.to_string_lossy());
+        let report = scratch.path("report.docx");
+        std::os::unix::fs::symlink(scratch.0.join("missing.docx"), &report).unwrap();
+        assert!(!granted.allows(&report), "a save would replace the user's link");
+        // a file in the folder still counts
+        assert!(granted.allows(&scratch.file("notes.txt")));
     }
 
     #[test]
