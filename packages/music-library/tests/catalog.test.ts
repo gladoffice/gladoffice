@@ -70,7 +70,7 @@ describe('library files', () => {
     const metas = readdirSync(folder)
       .filter((file) => file.endsWith('.json') && !file.endsWith('.repairs.json'))
       .map((file) => JSON.parse(readFileSync(join(folder, file), 'utf8')))
-    expect(metas).toHaveLength(232)
+    expect(metas).toHaveLength(233)
     const report = readFileSync(join(root, '..', 'reports', 'popularity.md'), 'utf8')
     const scores = new Map(metas.map((meta) => [meta.id, meta.popularity]))
     const reviewed = report

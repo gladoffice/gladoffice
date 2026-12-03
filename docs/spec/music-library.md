@@ -283,7 +283,28 @@ names changed (owner, 2026-11-02)`). The editor shows the standard part names in
   edition credits or publication details in list names; source records retain them.
   The catalogue, opened score title and popularity report use the same name.
 - The script replaces the piece's entry in `library/` (file, catalogue, search text)
-  and leaves every other piece as it is.
+  and leaves every other piece as it is. `--only <id>[,<id>…]` adds or replaces only the
+  named pieces; every other piece, classical or not, keeps its file and entry (the way to add
+  one piece while the older ready encodings in the source folder no longer read under the
+  current format).
+- **Happy Birthday to You (owner decision, 2026-12-03).** `classical-hill-happy-birthday`,
+  "Happy Birthday to You", composer Mildred J. Hill (died 1916), Folk and traditional,
+  popularity 99. Melody and piano part are transcribed by hand, note for note, from her
+  Good-Morning to All in _Song Stories for the Kindergarten_ (Chicago: Clayton F. Summy Co.,
+  1896, p. 3; first edition 1893), the public-domain scan at the Internet Archive; no modern
+  engraving or arrangement. It is the one piece read by eye rather than converted or OMR-read
+  (music/interchange.md, Which pieces), by the owner's order; the repair record lists the print
+  bar by bar. As the song is sung, and only there: the four upbeats
+  are two eighths instead of a quarter (voice and the right hand that doubles it), the name
+  (bar 6, beat 2) has a fermata, and the voice carries the traditional birthday words in verse 1
+  with the neutral name "friend" held over two notes; each change is a `corrected` deviation that
+  names the owner decision. Key G major (the print's), 112 BPM for "Brightly". The words are
+  traditional (Marya v. Warner/Chappell, 2015, settled 2016); a few countries with terms longer
+  than life plus 70 years (Mexico, life plus 100) may protect the melody until about 2046, which
+  the owner accepted. Tags `birthday` and `party`. Its name, description and composer name show in
+  English until the translators' next package (`tests/awaiting-translators.ts`). Acceptance
+  (`tests/classical.test.ts`): `Happy Birthday is the 1896 print's melody and piano part, split
+only at the upbeats (owner, 2026-12-03)`.
 - **The Canon's structure** is checked in the tests: Violin II repeats Violin I four
   bars later and Violin III eight bars later, and the cello repeats the four-bar ground,
   in every bar except the **final cadence** (bars 113–114). The cadence is exempt because
