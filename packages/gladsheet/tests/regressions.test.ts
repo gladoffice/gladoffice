@@ -213,8 +213,18 @@ describe('regressions', () => {
     expect(sheet).toMatch(/<x:c r="A1" t="inlineStr"><x:is><x:r><x:rPr><x:b\/>/)
   })
 
-  it('a prefixed shared-string table comes back as valid XML', () => {
-    const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+  const MAIN_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+  it.each([
+    [
+      'prefixed',
+      `<x:sst xmlns:x="${MAIN_NS}" count="1" uniqueCount="1"><x:si><x:t>Hello</x:t></x:si></x:sst>`,
+    ],
+    // the default namespace and x name the same URI: an unprefixed si with a prefixed t
+    [
+      'mixed-prefix',
+      `<sst xmlns="${MAIN_NS}" xmlns:x="${MAIN_NS}" count="1" uniqueCount="1"><si><x:t>Hello</x:t></si></sst>`,
+    ],
+  ])('a %s shared-string table comes back as valid XML', (_, sst) => {
     const z = unzipSync(xlsxOf({ sheets: [{ name: 'S', cells: { A1: 1 } }] }))
     z['xl/worksheets/sheet1.xml'] = strToU8(
       strFromU8(z['xl/worksheets/sheet1.xml']!).replace(
@@ -223,7 +233,7 @@ describe('regressions', () => {
       ),
     )
     z['xl/sharedStrings.xml'] = strToU8(
-      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><x:sst xmlns:x="${MAIN}" count="1" uniqueCount="1"><x:si><x:t>Hello</x:t></x:si></x:sst>`,
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>${sst}`,
     )
     z['xl/_rels/workbook.xml.rels'] = strToU8(
       strFromU8(z['xl/_rels/workbook.xml.rels']!).replace(
