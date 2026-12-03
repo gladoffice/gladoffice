@@ -71,7 +71,7 @@ Body text only in these colour pairs (4.5:1):
 - #1B1B1B on #FFF7EC (16.2:1)
 - #1B1B1B on #EFE8DE (14.1:1)
 - #1B1B1B on #F04E7E (5.0:1)
-Headings and large text may also use these pairs of at least 3:1:
+Text of at least 24 px, or 18.7 px bold, may also use these pairs of at least 3:1 (smaller headings may not):
 - #797375 on #FFF7EC (4.3:1)
 - #797375 on #EFE8DE (3.8:1)
 - #F04E7E on #FFF7EC (3.2:1)
@@ -141,7 +141,7 @@ Body text only in these colour pairs (4.5:1):
 - #1B1B1B on #FFF7EC (16.2:1)
 - #1B1B1B on #EFE8DE (14.1:1)
 - #1B1B1B on #F04E7E (5.0:1)
-Headings and large text may also use these pairs of at least 3:1:
+Text of at least 24 px, or 18.7 px bold, may also use these pairs of at least 3:1 (smaller headings may not):
 - #797375 on #FFF7EC (4.3:1)
 - #797375 on #EFE8DE (3.8:1)
 - #F04E7E on #FFF7EC (3.2:1)
@@ -152,25 +152,25 @@ If you can preview or render your result, look at it and fix anything that break
 
 exports[`style prompt output > new prompt languages keep their output across every purpose, kind and option 1`] = `
 {
-  "ar ink-wash": "138107661131ee59",
-  "ar memphis": "f256e56f4c41fd31",
-  "ar pixel-8bit": "b080c0930f50ca25",
-  "ar prof-record-label": "b592deeefd87322b",
-  "de ink-wash": "1f141625b229f6fc",
-  "de memphis": "bbea128b50251a1f",
-  "de pixel-8bit": "a8535f807947e76b",
-  "de prof-record-label": "30f5df8b75950d76",
-  "ru ink-wash": "217a84f1130a359a",
-  "ru memphis": "cc388d21dd17ae38",
-  "ru pixel-8bit": "ed56bb2769a60a07",
-  "ru prof-record-label": "df2a997a64f1e37e",
-  "th ink-wash": "0d4bf4edf1cde7aa",
-  "th memphis": "33f00f88de09a4e8",
-  "th pixel-8bit": "10481c47d1daa15a",
-  "th prof-record-label": "2dcce2e1886f6a8b",
-  "zh-TW ink-wash": "2b7db132baab0d1f",
-  "zh-TW memphis": "9a2560bbe023f480",
-  "zh-TW pixel-8bit": "25fe439a86513a37",
-  "zh-TW prof-record-label": "20b98174ee4df935",
+  "ar ink-wash": "9c8d932bafecbc22",
+  "ar memphis": "b8ac7f19693f5699",
+  "ar pixel-8bit": "7a18e929b984d28b",
+  "ar prof-record-label": "c08bf2c95e954d52",
+  "de ink-wash": "adb2a187116db00a",
+  "de memphis": "de2796d621c36e0c",
+  "de pixel-8bit": "c8d3739127388808",
+  "de prof-record-label": "2e70f9cd73afff1e",
+  "ru ink-wash": "5310c5b3183a42ea",
+  "ru memphis": "96f34ef567a57f4b",
+  "ru pixel-8bit": "1f446c9ab8b0c20f",
+  "ru prof-record-label": "0fa0781aa23f78af",
+  "th ink-wash": "00ee79b166416359",
+  "th memphis": "345f422c52da7b3b",
+  "th pixel-8bit": "cfa54d7a7e43f1d4",
+  "th prof-record-label": "f01d5619740781cb",
+  "zh-TW ink-wash": "ee455fd1eba90290",
+  "zh-TW memphis": "709fb7bb107fa835",
+  "zh-TW pixel-8bit": "9028dd33805f1048",
+  "zh-TW prof-record-label": "49ba8dc99d0b8051",
 }
 `;

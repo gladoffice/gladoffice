@@ -5,13 +5,23 @@
 import { describe, expect, it } from 'vitest'
 import { createPrompts, neverSentencesPath, promptPath, stylePrompt } from '../src/prompt'
 import { PROMPT_EN } from '../src/prompt/strings'
-import type { StylePromptData } from '../src/prompt/style-prompt'
+import { composePrompt, type StylePromptData } from '../src/prompt/style-prompt'
 import { staticFiles } from '../tools/engine/build-static'
 import { ROOT, readJson } from '../tools/lib/data'
 import { readNever } from '../tools/lib/never'
 import { promptData } from '../tools/prompts/data'
 
 const TITLE = '## Before you finish, check\n'
+/** words by which an English prompt asks for a shapes option */
+const ASKS: Record<string, RegExp> = {
+  'circle-frame':
+    /\b(?:photo|picture|image|portrait)s?\b[^.;]*\b(?:cut|cropped|set|framed|in)\b[^.;]*\b(?:circles?|circular|round)\b/i,
+  pill: /\bpills?\b|\bpill-shaped\b/i,
+  heart: /\bhearts?\b/i,
+  hexagon: /\bhexagon(?:s|al)?\b/i,
+  squircle: /\bsquircles?\b/i,
+  polaroid: /\bpolaroids?\b|\binstant photos?\b/i,
+}
 const names = (item: string) =>
   new Map(
     readJson<{ id: string; name: Record<string, string> }[]>(`data/items/${item}.json`).map((o) => [
@@ -60,6 +70,24 @@ describe('never lists in the final check', () => {
     expect(ja.some((x) => x.includes('、') && !x.includes('; '))).toBe(true)
   })
 
+  it("no style's prompt asks for a shape its never list forbids", () => {
+    const asked: string[] = []
+    for (const [id, list] of Object.entries(readNever(ROOT))) {
+      const text = composePrompt(promptData(id, 'en'), PROMPT_EN, { purpose: 'ai', kind: 'poster' })
+      // what the prompt asks for: everything but its Avoid section and its final check
+      const asking = text
+        .split(/\n(?=## )/)
+        .filter((s) => !s.startsWith(`## ${PROMPT_EN.avoid}\n`) && !s.startsWith(TITLE))
+        .join('\n')
+      for (const shape of list.shapes ?? [])
+        if (ASKS[shape]?.test(asking))
+          asked.push(`${id} ${shape}: ${asking.match(ASKS[shape])![0]}`)
+    }
+    expect(asked).toEqual([])
+    // constructivism's photos cut into circles are a picture mask, not a corner (coordinator, 2026-12-03)
+    expect(readNever(ROOT).constructivism?.shapes).not.toContain('circle-frame')
+  })
+
   it('a style without a never list gets no never items', async () => {
     expect(readNever(ROOT)['photo-studio']).toBeUndefined()
     const d = promptData('photo-studio', 'en')
@@ -91,5 +119,28 @@ describe('never lists in the final check', () => {
     })('de-stijl', { lang: 'en', purpose: 'user' })
     expect(without).toContain(TITLE)
     expect(check(without)).not.toContain(hexagon.en)
+    // Bauhaus's pill buttons and its corner limit agree: the limit names cards and pictures
+    const bauhaus = await createPrompts(read)('bauhaus', {
+      lang: 'en',
+      purpose: 'user',
+      kind: 'designmd',
+    })
+    expect(bauhaus).toContain('--radius-button: 9999px')
+    expect(check(bauhaus)).toContain('Card and picture corners rounded more than 2 %')
+    expect(check(bauhaus)).not.toMatch(/(?<!picture )Corners rounded more/)
+    // an AI prompt has no final check, so it never waits for the never file
+    const asked: string[] = []
+    await createPrompts(async (path) => (asked.push(path), read(path)))('de-stijl', {
+      lang: 'en',
+      purpose: 'ai',
+    })
+    expect(asked).not.toContain(neverSentencesPath('de-stijl', 'en'))
+    // a corrupt optional file is an error, not a prompt with a quiet gap
+    await expect(
+      createPrompts(async (path) => {
+        if (path === neverSentencesPath('de-stijl', 'en')) return JSON.parse('{"de-stijl": [')
+        return read(path)
+      })('de-stijl', { lang: 'en', purpose: 'user' }),
+    ).rejects.toThrow(SyntaxError)
   })
 })

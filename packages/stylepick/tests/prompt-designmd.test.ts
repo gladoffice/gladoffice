@@ -150,8 +150,13 @@ it('on-primary reaches 4.5:1 and failing pairs are listed under Never', async ()
     const ground = data.palette[data.lead].ground!
     const ratio = contrast(accent, ground)
     const line = `${(Math.floor(ratio * 10) / 10).toFixed(1)}:1`
-    if (ratio < 4.5) expect(never, id).toContain(line)
-    else expect(text.split(`## ${d.never}`)[0], id).toContain(line)
+    // a pair from 3:1 is the final check's, for large text only, never a Never line
+    const check = text.slice(text.indexOf('## Before you finish, check'))
+    if (ratio < 3) expect(never, id).toContain(line)
+    else if (ratio < 4.5) {
+      expect(never, id).not.toContain(line)
+      expect(check, id).toContain(line)
+    } else expect(text.split(`## ${d.never}`)[0], id).toContain(line)
   }
 })
 

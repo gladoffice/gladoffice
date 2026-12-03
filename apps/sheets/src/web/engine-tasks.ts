@@ -6,7 +6,7 @@
 import type { EngineTaskContext } from '@gladoffice/xlsx-wasm'
 import type { ArchiveEntry, BytesEntry, CsvOpenResult, SheetRows } from '@gladoffice/xlsx-wasm'
 import type { WorkbookSaveRequest } from '../shared/desktop-api'
-import { zipNames } from '@gladoffice/platform/magic'
+import { zipNames } from '@gladoffice/platform/zip-names'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 
 /** How a text file opens: its kind, its sheet's name and the UI language's legacy charset. */

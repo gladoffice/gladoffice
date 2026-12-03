@@ -38,6 +38,7 @@
     "./text": "./src/text.ts",
     "./text-legacy": "./src/text-legacy.ts",
     "./magic": "./src/magic.ts",
+    "./zip-names": "./src/zip-names.ts",
     "./zip-head": "./src/zip-head.ts",
     "./package-folder": "./src/package-folder.ts",
     "./mobile": "./src/mobile.ts",

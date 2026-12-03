@@ -1,11 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
-import { promptPath, stylePrompt } from '@gladoffice/stylepick/prompt'
+import {
+  fieldsPath,
+  neverSentencesPath,
+  promptPath,
+  stylePrompt,
+} from '@gladoffice/stylepick/prompt'
 import { staticFiles } from '../../../packages/stylepick/tools/engine/build-static'
 import { createPrompts } from '../src/stylepick-prompt'
 
 const files = staticFiles()
 const bucket = (path: string) => JSON.parse(files.get(path)!)
+/** a style's prompt data as the adapter merges it: the language bucket, its fields and never items */
+const merged = (id: string, lang: string) => {
+  const optional = (path: string) => (files.has(path) ? bucket(path)[id] : undefined)
+  const never = optional(neverSentencesPath(id, lang))
+  return {
+    [id]: {
+      ...bucket(promptPath(id, lang))[id],
+      ...optional(fieldsPath(id)),
+      ...(never ? { never } : {}),
+    },
+  }
+}
 
 describe('the prompt adapter', () => {
   it('the prompt adapter reads the requested language, purpose and kind', async () => {
@@ -15,9 +32,7 @@ describe('the prompt adapter', () => {
     for (const purpose of ['user', 'ai'] as const) {
       const options = { lang: 'fr', purpose, kind: 'poster' as const }
       const result = await prompt('woodcut', options)
-      expect(result).toBe(
-        await stylePrompt(bucket(promptPath('woodcut', 'fr')), 'woodcut', options),
-      )
+      expect(result).toBe(await stylePrompt(merged('woodcut', 'fr'), 'woodcut', options))
       expect(result).toMatch(/^# /)
       expect(result.includes('{subject}')).toBe(purpose === 'user')
     }
@@ -32,7 +47,7 @@ describe('the prompt adapter', () => {
     expect(result).toContain('Linol- und Holzschnitt')
     expect(result).not.toContain("Answer in the user's language.")
     expect(result).toBe(
-      await stylePrompt(bucket(promptPath('woodcut', 'de')), 'woodcut', {
+      await stylePrompt(merged('woodcut', 'de'), 'woodcut', {
         lang: 'de',
         purpose: 'user',
       }),

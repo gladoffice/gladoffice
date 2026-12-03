@@ -14,6 +14,7 @@ const HC = String.raw`:is\(:hover,:focus-visible,:has\(\.gl-stretch:focus-visibl
 const FC = String.raw`\.gl-hc:is\(:focus-visible,:has\(\.gl-stretch:focus-visible\)\)`
 const HB = String.raw`:is\(:hover,:focus-visible\)`
 const NP = String.raw`:not\(\.gl-np\)`
+const ANY = String.raw`:is\(\.gl-np,:not\(\.gl-np\)\)`
 /** the rules outside and inside the reduced-motion block */
 const split = (css: string) => {
   const at = css.indexOf('@media (prefers-reduced-motion:reduce)')
@@ -44,9 +45,9 @@ describe('hover and press in the style numbers', () => {
       expect(moving).toMatch(re)
     expect(moving).toContain('transition:translate 320ms steps(2,end),filter 320ms steps(2,end)')
     expect(moving).toMatch(
-      new RegExp(`\\.gl-hb${NP}${HB}:active::before\\{opacity:0.3;transition-duration:90ms`),
+      new RegExp(`\\.gl-ohb\\)${NP}${HB}:active::before\\{opacity:0.3;transition-duration:90ms`),
     )
-    expect(moving).toMatch(new RegExp(`\\.gl-hb${NP}${HB}:active\\{translate:0 2px\\}`))
+    expect(moving).toMatch(new RegExp(`\\.gl-ohb\\)${NP}${HB}:active\\{translate:0 2px\\}`))
     expect(moving).toMatch(
       new RegExp(`\\.gl-hc${NP}${HC}:active\\{translate:0 2px;transition-duration:90ms`),
     )
@@ -56,7 +57,22 @@ describe('hover and press in the style numbers', () => {
     // the press selector is the hover selector with :active added, so it wins while both hold
     const { moving } = split(linkCss(undefined, STYLE))
     expect(moving).toMatch(new RegExp(`\\.gl-hc${NP}${HC}:active\\{`))
-    expect(moving).toMatch(new RegExp(`\\.gl-hb${NP}${HB}:active::before\\{`))
+    expect(moving).toMatch(new RegExp(`\\.gl-ohb\\)${NP}${HB}:active::before\\{`))
+  })
+
+  it('a button with a hover of its own still takes the default press', () => {
+    const OHB = String.raw`:is\(\.gl-hb,\.gl-ohb\)`
+    for (const css of [split(linkCss(undefined, STYLE)).moving, linkCss('always', STYLE)]) {
+      expect(css).toMatch(new RegExp(`${OHB}::before\\{content:""`))
+      expect(css).toMatch(new RegExp(`${OHB}${NP}${HB}:active::before\\{opacity:0.3`))
+      expect(css).toMatch(new RegExp(`${OHB}${NP}${HB}:active\\{translate:0 2px\\}`))
+      // its hover tint stays its own
+      expect(css).not.toMatch(new RegExp(`${OHB}${HB}::before`))
+    }
+    // under never no press of its own plays: the still default press is for every button
+    expect(linkCss('never', STYLE)).toMatch(
+      new RegExp(`${OHB}${ANY}${HB}:active::before\\{opacity:0.3`),
+    )
   })
 
   it('a press that does not move leaves a button still', () => {
@@ -71,13 +87,15 @@ describe('hover and press in the style numbers', () => {
     expect(still).toContain('opacity:0.2')
     expect(still).toContain('opacity:0.3')
     expect(still).toContain('transition:none')
-    // as specific as the moving press rules, and after them
+    // as specific as the moving press rules, and after them; a press of its own does not play
+    // here, so the default press is for every link
     expect(still).toMatch(
-      new RegExp(`:is\\(\\.gl-hc,\\.gl-ohc\\)${NP}${HC}:active\\{translate:none\\}`),
+      new RegExp(`:is\\(\\.gl-hc,\\.gl-ohc\\)${ANY}${HC}:active\\{translate:none\\}`),
     )
     expect(still).toMatch(
-      new RegExp(`:is\\(\\.gl-hb,\\.gl-ohb\\)${NP}${HB}:active\\{translate:none\\}`),
+      new RegExp(`:is\\(\\.gl-hb,\\.gl-ohb\\)${ANY}${HB}:active\\{translate:none\\}`),
     )
+    expect(still).not.toContain(':not(.gl-np):is(')
     expect(still).not.toContain('drop-shadow')
     expect(still).not.toContain('translate:0 ')
   })
