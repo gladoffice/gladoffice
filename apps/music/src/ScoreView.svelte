@@ -34,6 +34,7 @@
     controller,
     player,
     strings,
+    front = true,
     onChord,
     onBarMenu,
     onWrite,
@@ -102,6 +103,8 @@
     fitted?: boolean
     /** the UI language, for the key names in the key summary */
     lang?: Lang
+    /** the tab is in front; behind, the score neither draws nor follows the song (shell.md) */
+    front?: boolean
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
@@ -360,7 +363,8 @@
   // Systems draw one per frame, so no long task holds the page; unchanged ones are kept.
   $effect(() => {
     const list = systems
-    if (!ready) return
+    // behind, nothing draws; in front again the drawing goes on where it was
+    if (!ready || !front) return
     let frame = 0
     let index = 0
     untrack(() => {
@@ -1001,6 +1005,8 @@
       cursor = player.cursorVisible ? cursorAt(at) : null
       return
     }
+    // behind, the song sounds on but the cursor waits (shell.md, Background tabs rest)
+    if (!front) return
     let frame = 0
     const tick = () => {
       cursor = cursorAt(player.position())

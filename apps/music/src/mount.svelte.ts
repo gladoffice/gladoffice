@@ -290,6 +290,8 @@ export async function mountEditor(
     player,
     strings,
     lang: context.lang,
+    /** the tab is in front (docs/spec/shell.md, Background tabs rest) */
+    front: context.front?.front ?? true,
     aiAvailable: false,
     onAi() {
       const selectionId = agent!.captureSelection()
@@ -437,6 +439,7 @@ export async function mountEditor(
     },
   })
   const app = mount(MusicEditor, { target: container, props })
+  const unwatchFront = context.front?.watch((front) => (props.front = front))
   // the shell's tab shows a speaker while the song sounds (docs/spec/shell.md, Tabs › Playing)
   let sounding = false
   // an export stops with the tab: closing it asks first (shell.md, Long actions)
@@ -527,6 +530,7 @@ export async function mountEditor(
     showAccompaniment: () => props.accompaniment,
     dispose() {
       agent?.dispose()
+      unwatchFront?.()
       stopSounding()
       if (sounding) context.onPlaying?.((sounding = false))
       if (exporting) {

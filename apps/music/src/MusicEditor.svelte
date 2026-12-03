@@ -105,6 +105,7 @@
     onAi,
     failure = null,
     busy = null,
+    front = true,
   }: {
     controller: MusicController
     player: Player
@@ -138,6 +139,8 @@
     failure?: MusicMessage | null
     /** an export or import in progress: the status line shows it until it ends (shell.md, Long actions) */
     busy?: MusicMessage | null
+    /** the tab is in front (docs/spec/shell.md, Background tabs rest) */
+    front?: boolean
   } = $props()
   /** an accompaniment note was clicked: its track ("drums" for the kit) */
   let hint = $state<{ track: string } | null>(null)
@@ -1018,7 +1021,7 @@
   let now = $state(0)
   $effect(() => {
     void player.at
-    if (!player.playing || player.waiting) {
+    if (!player.playing || player.waiting || !front) {
       now = player.position()
       return
     }
@@ -1348,6 +1351,7 @@
         {controller}
         {player}
         {strings}
+        {front}
         lang={normalizeLang(lang)}
         onChord={(section, bar, beat, at) => {
           if (!listening) chord = { section, bar, beat, at }
