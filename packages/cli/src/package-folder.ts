@@ -179,18 +179,50 @@ export async function readOwnedFolder(
   limits: ZipLimits = DEFAULT_ZIP_LIMITS,
 ): Promise<PackageEntries | undefined> {
   const root = realpathSync(dir)
-  const listing = listFolder(root, limits)
+  // listed, nothing read; only the files the format reads or owns are held to the limits (an
+  // oversized backup beside the package is not its)
+  const listing = listStamps(root, limits)
   const read = async (name: string): Promise<Uint8Array> => {
+    assertSizes(root, listing, [name], limits)
     const { data, stamp } = readEntry(root, join(root, ...name.split('/')), limits.maxPartBytes)
     if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
     return data
   }
   const owned = await format.listedEntries({ names: listing.files, read })
   if (!owned) return undefined
+  const names = [...listing.files].filter((name) => owned.has(name)).sort()
+  assertSizes(root, listing, names, limits)
   const entries: PackageEntries = new Map()
-  for (const name of [...listing.files].sort())
-    if (owned.has(name)) entries.set(name, await read(name))
+  for (const name of names) entries.set(name, await read(name))
   return entries
+}
+
+/**
+ * `entries` with every other file of the folder at `dir` by name, empty and never read: what a
+ * check needs to warn about a note beside the package (`unknown-entry` goes by name alone).
+ */
+export function withUnreadNames(
+  dir: string,
+  entries: PackageEntries,
+  limits: ZipLimits = DEFAULT_ZIP_LIMITS,
+): PackageEntries {
+  const all = new Map(entries)
+  for (const name of listStamps(realpathSync(dir), limits).files)
+    if (!all.has(name)) all.set(name, new Uint8Array())
+  return all
+}
+
+/**
+ * A package folder given as input: the entries its document owns (`readOwnedFolder`: a note
+ * or backup beside it, readable or not, oversized or not, is never read), or, when its format
+ * reads no package there, every file, for the reader to say why.
+ */
+export async function readFolderInput(
+  dir: string,
+  format: PackageFormat,
+  limits: ZipLimits = DEFAULT_ZIP_LIMITS,
+): Promise<PackageEntries> {
+  return (await readOwnedFolder(dir, format, limits)) ?? readPackageFolder(dir, limits)
 }
 
 /**
@@ -210,19 +242,33 @@ export function readPackageFolder(
  * (`stamps`), held to `limits` (a file, the bytes in all, the entries) before any is read.
  */
 function listFolder(dir: string, limits: ZipLimits): Listing {
+  const listing = listStamps(dir, limits)
+  assertSizes(dir, listing, listing.files, limits)
+  return listing
+}
+
+/** A folder listed once, each file's identity and size from its metadata, nothing read. */
+function listStamps(dir: string, limits: ZipLimits): Listing {
   const listing: Listing = { files: [], kinds: new Map(), keeps: new Set(), stamps: new Map() }
   walk(dir, '', listing, limits.maxParts)
-  let total = 0
   for (const name of listing.files) {
     const { dev, ino, size, mtimeMs } = lstatSync(join(dir, ...name.split('/')))
     listing.stamps.set(name, { dev, ino, size, mtimeMs })
+  }
+  return listing
+}
+
+/** `names` held to `limits` by their listed sizes: a file, and the bytes in all. */
+function assertSizes(dir: string, listing: Listing, names: readonly string[], limits: ZipLimits) {
+  let total = 0
+  for (const name of names) {
+    const size = listing.stamps.get(name)?.size ?? 0
     total += size
     if (size > limits.maxPartBytes)
       throw notPackage(dir, `${name} is ${size} bytes (limit ${limits.maxPartBytes} a file)`)
     if (total > limits.maxTotalBytes)
       throw notPackage(dir, `its files are over ${limits.maxTotalBytes} bytes in all`)
   }
-  return listing
 }
 
 const sameStamp = (a: Stamp | undefined, b: Stamp | undefined) =>
@@ -442,8 +488,9 @@ export async function writePackageFolder(
   // the plan: the folder listed once, its sizes checked before anything is read; a file is
   // read only when the format asks for its text or a write over it compares, never retained,
   // and only while it is still the file the listing found
-  const listing = listFolder(root, limits)
+  const listing = listStamps(root, limits)
   const read = async (name: string): Promise<Uint8Array> => {
+    assertSizes(root, listing, [name], limits)
     const { data, stamp } = readEntry(root, at(name), limits.maxPartBytes)
     if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
     return data
@@ -503,26 +550,19 @@ export async function writePackageFolder(
   }
   // removals: the owned files the package no longer has
   const removals = listing.files.filter((name) => !entries.has(name) && owns(name)).sort()
-  for (const [name, stamp] of listing.stamps)
-    if (!entries.has(name) && !owns(name)) {
-      if (stamp.size > limits.maxPartBytes)
-        throw notPackage(
-          root,
-          `${name} is ${stamp.size} bytes (limit ${limits.maxPartBytes} a file)`,
-        )
-      sizes.set(name, stamp.size)
-    }
-  // the folder as it will be, within the limits its reader opens it with
+  // the package as it will be, within the limits its reader opens it with; a file beside it
+  // that it does not own stays, unread and never held to them (its reader leaves it out)
   let total = 0
   for (const size of sizes.values()) total += size
   if (total > limits.maxTotalBytes)
     throw notPackage(root, `its files would be over ${limits.maxTotalBytes} bytes in all`)
+  const others = listing.files.filter((name) => !entries.has(name) && !owns(name))
   const final = new Set<string>()
   const add = (path: string) => {
     final.add(path)
     addParents(path, final)
   }
-  for (const name of sizes.keys()) add(name)
+  for (const name of [...sizes.keys(), ...others]) add(name)
   const emptied = new Set<string>()
   for (const name of removals) addParents(name, emptied)
   for (const [path, kind] of listing.kinds)
@@ -538,7 +578,7 @@ export async function writePackageFolder(
     )
   // and opened by the format's structural check, over the text its reader reads
   const reason = await format?.refuses({
-    names: [...sizes.keys()],
+    names: [...sizes.keys(), ...others],
     read: async (name) => entries.get(name) ?? read(name),
   })
   if (reason) throw notPackage(root, `its reader would refuse it as the save leaves it (${reason})`)

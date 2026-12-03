@@ -15,7 +15,6 @@ import type { DirectoryHandleLike } from './directory-handle'
 import {
   FOLDER_LIMITS,
   GLAD_MEDIA,
-  listingOf,
   packageFormat,
   type PackageFormat,
   type PackageListing,
@@ -391,6 +390,29 @@ async function survey(
   return node
 }
 
+/**
+ * A folder listed once, nothing read: its tree, its files by path, a bounded reader of one
+ * file, and a file's size from the listing, else from its metadata (its bytes are not read).
+ */
+async function listFolder(dir: PackageDirectory) {
+  const root = await survey(dir, '', { count: LISTED })
+  const listed = filesOf(root)
+  const opened = new Map<string, PackageDirectory>([['', dir]])
+  const existing = async (prefix: string): Promise<PackageDirectory> => {
+    const known = opened.get(prefix)
+    if (known) return known
+    const parent = prefix.slice(0, prefix.lastIndexOf('/', prefix.length - 2) + 1)
+    const found = await (await existing(parent)).directory(prefix.slice(parent.length, -1))
+    opened.set(prefix, found)
+    return found
+  }
+  const readListed = async (path: string, max = LIMITS.entry) =>
+    (await existing(parentOf(path))).read(baseName(path), max)
+  const sizeOf = async (path: string, found: Found) =>
+    found.size ?? (await (await existing(parentOf(path))).size?.(found.name))
+  return { root, listed, readListed, sizeOf }
+}
+
 async function planWrite(
   dir: PackageDirectory,
   files: PackageFiles,
@@ -415,42 +437,32 @@ async function planWrite(
   for (const [key, path] of keys) if (folders.has(key)) throw unsafe(path)
   // the folder as it is, listed once, and what its previous package lists: the format reads
   // only the text it needs (a manifest, a page), each file within the entry limit
-  const root = await survey(dir, '', { count: LISTED })
-  const listed = filesOf(root)
-  const opened = new Map<string, PackageDirectory>([['', dir]])
-  const existing = async (prefix: string): Promise<PackageDirectory> => {
-    const known = opened.get(prefix)
-    if (known) return known
-    const parent = prefix.slice(0, prefix.lastIndexOf('/', prefix.length - 2) + 1)
-    const found = await (await existing(parent)).directory(prefix.slice(parent.length, -1))
-    opened.set(prefix, found)
-    return found
-  }
-  const readListed = async (path: string, max = LIMITS.entry) =>
-    (await existing(parentOf(path))).read(baseName(path), max)
-  // a file's size from the listing, else from the file's metadata: its bytes are not read
-  const sizeOf = async (path: string, found: Found) =>
-    found.size ?? (await (await existing(parentOf(path))).size?.(found.name))
+  const { root, listed, readListed, sizeOf } = await listFolder(dir)
   const mimetype = packageMimetype(files)
   const limits = limitsOf(mimetype)
   const format = given ?? (mimetype ? await packageFormat(mimetype) : undefined)
-  // before anything is read: a folder its reader would refuse by the listed sizes (a file
-  // over the limit, more files or bytes than a package holds) is no package, and owns nothing
+  // what the previous package owns, as its reader opens it (`openPackageFolder`): each text
+  // file the format reads held to the limit by its listed size before it is read; a package
+  // its reader would refuse by the owned files' listed sizes owns nothing. A file beside it
+  // is never read nor held to the limits.
+  const listedSize = async (path: string) => {
+    const found = listed.get(path)
+    return (found && (await sizeOf(path, found))) ?? 0
+  }
+  const read = async (path: string) => {
+    if ((await listedSize(path)) > limits.entry) throw tooLarge(path, limits)
+    return readListed(path)
+  }
+  let owns = await previousOwner({ names: [...listed.keys()], read }, mimetype, format)
+  const owned = [...listed.keys()].filter(owns)
   let held = 0
-  let readable = listed.size <= limits.count
-  for (const [path, found] of listed) {
-    const size = (await sizeOf(path, found)) ?? 0
+  let readable = owned.length <= limits.count
+  for (const path of owned) {
+    const size = await listedSize(path)
     held += size
     if (size > limits.entry || held > limits.total) readable = false
-    if (!readable) break
   }
-  const owns = readable
-    ? await previousOwner(
-        { names: [...listed.keys()], read: (path) => readListed(path) },
-        mimetype,
-        format,
-      )
-    : () => false
+  if (!readable) owns = () => false
   const plan: Plan = { writes: [], removals: [], emptied: [], entries: new Map() }
   let total = 0
   for (const path of writeOrder(files)) {
@@ -545,16 +557,18 @@ async function planWrite(
   }
   count(root, '')
   if (visible > LIMITS.count) throw tooLarge(dir.name)
-  // the folder as it will be, the files the save keeps included, by their names and listed
-  // sizes (no medium read): within the limits its reader opens it with (`FOLDER_LIMITS`: a
-  // file, the files, the bytes in all), and opened by the format's structural check, which
-  // reads only the text its reader reads
+  // the package as it will be, the owned files the save keeps included, by their names and
+  // listed sizes (no medium read): within the limits its reader opens it with
+  // (`FOLDER_LIMITS`: a file, the files, the bytes in all; a file beside the package is not
+  // its reader's), and opened by the format's structural check, which reads only the text
+  // its reader reads
   const removed = new Set(plan.removals)
   const kept = [...listed].filter(([path]) => !plan.entries.has(path) && !removed.has(path))
-  if (plan.entries.size + kept.length > limits.count) throw tooLarge(dir.name, limits)
+  const keptOwned = kept.filter(([path]) => owns(path))
+  if (plan.entries.size + keptOwned.length > limits.count) throw tooLarge(dir.name, limits)
   let all = 0
   for (const bytes of plan.entries.values()) all += bytes.length
-  for (const [path, found] of kept) {
+  for (const [path, found] of keptOwned) {
     const size = (await sizeOf(path, found)) ?? 0
     if (size > limits.entry || (all += size) > limits.total) throw tooLarge(path, limits)
   }
@@ -727,10 +741,33 @@ export async function openPackageFolder(
 ): Promise<PackageFiles> {
   const mimetype = await folderMimetype(dir)
   if (!mimetype || !accept.includes(mimetype)) throw notAPackage(dir.name)
-  const files = await readPackageFolder(dir)
-  const owned = await (await packageFormat(mimetype))?.listedEntries(listingOf(files))
-  if (!owned) return files
-  return new Map([...files].filter(([path]) => path === 'mimetype' || owned.has(path)))
+  const format = await packageFormat(mimetype)
+  if (!format) return readPackageFolder(dir)
+  // listed once; the format reads only the text it needs, each file held to the package's
+  // limit by its listed size before it is read; a file it does not own is never read
+  const limits = limitsOf(mimetype)
+  const { listed, readListed, sizeOf } = await listFolder(dir)
+  const sized = async (path: string) => {
+    const found = listed.get(path)
+    const size = found && (await sizeOf(path, found))
+    if (size !== undefined && size > limits.entry) throw tooLarge(path, limits)
+    return size ?? 0
+  }
+  const read = async (path: string) => {
+    await sized(path)
+    return readListed(path, limits.entry)
+  }
+  const owned = await format.listedEntries({ names: [...listed.keys()], read })
+  // no package its reader reads: read as it is, for the reader to say why
+  if (!owned) return readPackageFolder(dir)
+  const paths = [...listed.keys()].filter((path) => path === 'mimetype' || owned.has(path))
+  if (paths.length > limits.count) throw tooLarge(dir.name, limits)
+  let total = 0
+  for (const path of paths)
+    if ((total += await sized(path)) > limits.total) throw tooLarge(path, limits)
+  const files: PackageFiles = new Map()
+  for (const path of paths) files.set(path, await read(path))
+  return sortedEntries(files)
 }
 
 /** The packages whose folder form opens (docs/spec/gladdoc.md, Folder form). */

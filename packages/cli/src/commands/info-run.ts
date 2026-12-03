@@ -99,7 +99,7 @@ async function describe(
 async function describeGladdoc(path: string, named: string) {
   const { checkGladdoc, hasNewerMinor } = await import('@gladoffice/gladdoc')
   const { gladdocDocx, readGladdoc } = await import('../formats/gladdoc')
-  const source = readGladdoc(path)!
+  const source = (await readGladdoc(path))!
   const { files, form } = source
   const issues = checkGladdoc(files)
   const errors = issues.filter((i) => i.severity === 'error').length

@@ -437,12 +437,15 @@ is a file and a folder at once are refused`). The folder as it will be must open
     (`FOLDER_LIMITS` in `@gladoffice/platform/package-entries`, one table for the platform and
     the CLI: a `.gladdoc` or `.gladsheet` opens as its ZIP form, 10,000 files, 256 MiB a file,
     512 MiB in all; a `.glad`, 20,000 files, 1 GiB a file, 2 GiB in all) on the bytes as they
-    will be written, the files the save keeps counted by their listed sizes, each file and the
-    total (`a save the reader could not open again is refused before anything is written`;
-    `the files a save keeps are held to the limits the package is read again within`). Before
-    anything is read, the folder as listed is held to the same limits by its listed sizes:
-    one over them is no package, owns nothing, and is not read (`a folder over its reader
-limits by the listed sizes is read not at all`). The format's structural check reads the
+    will be written, the owned files the save keeps counted by their listed sizes, each file
+    and the total (`a save the reader could not open again is refused before anything is
+written`; `the media a save keeps are held to the limits the package is read again within`).
+    Only the package's own files count: a file beside it is never held to the limits, as its
+    reader never reads it (2026-12-03). The previous package is found as its reader opens it:
+    each text file the format reads is held to the limit by its listed size before it is read,
+    and a package whose owned files are over the limits by their listed sizes owns nothing,
+    its media unread (`a package over its reader limits by the listed sizes owns nothing, its
+media unread`). The format's structural check reads the
     folder as the save leaves it: the manifest and the text entries its reader reads
     (`readerReads`), never a medium; a file the reader does not read is no reference source
     (the `.gladdoc` checker's media references, on open too: `a file the reader does not read
@@ -473,6 +476,19 @@ never reads a medium it keeps or a file it does not own`). `convert --force` int
     reads the previous document the same way (`readOwnedFolder`: only the files it owns), so
     an unreadable note beside it does not matter (`convert --force over a folder never reads a
 file the document does not own`).
+  - **Open and folder inputs** (2026-12-03). Opening a folder lists it first, then reads only
+    what its package owns: the format reads the manifest and the text it needs, each file held
+    to the package's limit by its listed size before it is read, then the owned files, held to
+    the limits by their listed sizes, are read; a file beside the package is never read, so an
+    unreadable or oversized one never fails the open (`an unreadable or oversized file beside
+the package never fails its open, and is not read`; the platform's `openPackageFolder`). Every
+    CLI folder input does the same (`readFolderInput`, over `readOwnedFolder`: `docs` and
+    `sheet` read and apply, `info`, `convert` from a folder, `gladdoc check`, `gladsheet
+check`, the `design` commands and `design pack`): `an unreadable or oversized file beside a
+package folder never fails apply, info or check`; `an unreadable or oversized file beside a
+.glad folder never fails its check, read or pack`. A folder its format reads no package in
+    is read whole, for the reader to say why. The checks still warn `unknown-entry` about a
+    file beside the package by its listed name alone, never reading it (`withUnreadNames`).
   - **Line ends** (2026-11-25; retro review round 3): a text entry (`.gdt`, `.gst`, `.json`,
     `.txt`, `.xml`, `.rels`, `.tsv`, `mimetype`) is written with the line ends it had when the
     folder was read (opened or last saved): `lineEnds`, the CRLF entries the platform recorded

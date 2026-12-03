@@ -235,7 +235,7 @@ async function fromGladdoc(
   ctx: CommandContext,
 ): Promise<Produced> {
   // the package as it was: a .docm's when it holds macros (docs/spec/gladdoc.md, Macros)
-  const docx = gladdocDocx(readGladdoc(input)!, input)
+  const docx = gladdocDocx((await readGladdoc(input))!, input)
   const { dropMacros, hasMacros } = await import('@gladoffice/ooxml-repair')
   const macros = hasMacros(docx)
   if (to === 'docm') {
@@ -329,7 +329,7 @@ async function fromGladsheet(
 ): Promise<Produced> {
   const { withSheetFile, writeComputed, readGladsheet, gladsheetXlsx } =
     await import('../formats/gladsheet')
-  let xlsx = gladsheetXlsx(readGladsheet(input)!, input)
+  let xlsx = gladsheetXlsx((await readGladsheet(input))!, input)
   const { hasMacros } = await import('@gladoffice/ooxml-repair/has-macros')
   const macros = hasMacros(xlsx)
   if (to === 'xlsx' || to === 'xlsm') {

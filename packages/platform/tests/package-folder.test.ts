@@ -458,7 +458,7 @@ describe('package folders', () => {
     expect(new Set(dir.reads)).toEqual(new Set(['mimetype', 'document.json']))
   })
 
-  it('the files a save keeps are held to the limits the package is read again within', async () => {
+  it('the media a save keeps are held to the limits the package is read again within', async () => {
     // a .gladdoc opens as its ZIP form: 256 MiB a file; a .glad's folder reader: 1 GiB a file
     for (const [entries, size] of [
       [doc({}), 300 * MIB],
@@ -466,14 +466,16 @@ describe('package folders', () => {
     ] as const) {
       const dir = new MemoryDirectory()
       await writePackageFolder(dir, entries)
-      // the user's file, kept: counted by its listed size, never read
-      dir.entries.set('reference.bin', strToU8('x'))
-      sized(dir, { 'reference.bin': size })
+      // a medium of the package, kept: counted by its listed size, never read; over the
+      // limit, the folder is no package its reader opens, and owns nothing
+      const media = (await dir.directory('media', true)) as MemoryDirectory
+      media.entries.set('0123456789abcdef.bin', strToU8('x'))
+      sized(media, { '0123456789abcdef.bin': size })
       dir.reset()
-      dir.reads.length = 0
-      await expect(writePackageFolder(dir, entries)).rejects.toMatchObject({ code: 'io-error' })
+      media.reads.length = 0
+      await expect(writePackageFolder(dir, entries)).rejects.toThrow(/Save it under another name/)
       expect(dir.log()).toEqual({ writes: [], removes: [] })
-      expect(dir.reads).not.toContain('reference.bin')
+      expect(media.reads).toEqual([])
     }
   })
 
@@ -546,6 +548,31 @@ describe('package folders', () => {
     expect(strFromU8(await media.read(`${HASH}.png`))).toBe('pixels')
   })
 
+  it('an unreadable or oversized file beside the package never fails its open, and is not read', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
+    dir.entries.set('backup.bin', strToU8('x'))
+    dir.entries.set('locked.bin', strToU8('x'))
+    // 3 GiB by its listing: over every package limit
+    sized(dir, { 'backup.bin': 3 * 1024 * MIB })
+    const read = dir.read.bind(dir)
+    dir.read = async (name: string, max?: number) => {
+      if (name === 'locked.bin') throw new DOMException('locked', 'NotReadableError')
+      return read(name, max)
+    }
+    dir.reads.length = 0
+    const opened = await openPackageFolder(dir, [DOC])
+    expect([...opened.keys()].sort()).toEqual(['document.json', 'mimetype', 'parts/a.gdt'])
+    expect(dir.reads).not.toContain('backup.bin')
+    expect(dir.reads).not.toContain('locked.bin')
+    // and a save over it changes the package's own file, leaving both where they are
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'b' }))
+    expect(strFromU8(await (await dir.directory('parts')).read('a.gdt'))).toBe('b')
+    expect(dir.entries.has('backup.bin') && dir.entries.has('locked.bin')).toBe(true)
+    expect(dir.reads).not.toContain('backup.bin')
+    expect(dir.reads).not.toContain('locked.bin')
+  })
+
   it('a folder opens as the entries its package owns: a note beside it is left out, and kept', async () => {
     const dir = new MemoryDirectory()
     await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
@@ -560,16 +587,18 @@ describe('package folders', () => {
     expect((await openPackageFolder(dir, [DOC])).has('notes.txt')).toBe(false)
   })
 
-  it('a folder over its reader limits by the listed sizes is read not at all', async () => {
+  it('a package over its reader limits by the listed sizes owns nothing, its media unread', async () => {
     const dir = new MemoryDirectory()
     await writePackageFolder(dir, doc({}))
-    // three notes of 200 MiB by their sizes: over a .gladdoc's 512 MiB in all
-    for (const name of ['a.txt', 'b.txt', 'c.txt']) dir.entries.set(name, strToU8('x'))
-    sized(dir, { 'a.txt': 200 * MIB, 'b.txt': 200 * MIB, 'c.txt': 200 * MIB })
+    // three media of 200 MiB by their sizes: over a .gladdoc's 512 MiB in all
+    const media = (await dir.directory('media', true)) as MemoryDirectory
+    for (const name of ['a.jpg', 'b.jpg', 'c.jpg']) media.entries.set(name, strToU8('x'))
+    sized(media, { 'a.jpg': 200 * MIB, 'b.jpg': 200 * MIB, 'c.jpg': 200 * MIB })
     dir.reset()
     dir.reads.length = 0
-    await expect(writePackageFolder(dir, doc({}))).rejects.toMatchObject({ code: 'io-error' })
-    expect(dir.reads).toEqual([])
+    media.reads.length = 0
+    await expect(writePackageFolder(dir, doc({}))).rejects.toThrow(/Save it under another name/)
+    expect(media.reads).toEqual([])
     expect(dir.log()).toEqual({ writes: [], removes: [] })
   })
 

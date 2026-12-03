@@ -25,6 +25,7 @@ import {
   isPackagePath,
   packageError,
   readOnlyPackage,
+  readFolderInput,
   readOwnedFolder,
   readPackage,
   writePackage,
@@ -43,12 +44,19 @@ function codecError(err: unknown, path: string): never {
   throw packageError(err, path, '.gladsheet', 'gladsheet check')
 }
 
-/** The entries of a `.gladsheet` at `abs`, or undefined when it is not one. */
-export function readGladsheet(abs: string): GladsheetSource | undefined {
+/**
+ * The entries of a `.gladsheet` at `abs`, or undefined when it is not one: a folder's as far
+ * as its workbook owns them (a note beside it, readable or not, is never read), a ZIP's whole.
+ */
+export async function readGladsheet(abs: string): Promise<GladsheetSource | undefined> {
   const form = packageForm(abs, 'gladsheet')
   if (!form) return undefined
   try {
-    return { form, files: readPackage(abs, form, unpackGladsheet) }
+    const files =
+      form === 'folder'
+        ? await readFolderInput(abs, gladsheetFolderFormat)
+        : readPackage(abs, form, unpackGladsheet)
+    return { form, files }
   } catch (err) {
     return codecError(err, abs)
   }
@@ -60,7 +68,7 @@ export function readGladsheet(abs: string): GladsheetSource | undefined {
  * it, readable or not, is never read); a ZIP's whole.
  */
 export async function previousGladsheet(abs: string): Promise<GladsheetFiles | undefined> {
-  if (packageForm(abs, 'gladsheet') !== 'folder') return readGladsheet(abs)?.files
+  if (packageForm(abs, 'gladsheet') !== 'folder') return (await readGladsheet(abs))?.files
   try {
     return await readOwnedFolder(abs, gladsheetFolderFormat)
   } catch (err) {
@@ -112,7 +120,7 @@ export async function withSheetFile<T>(
   fn: (xlsx: string, gladsheet?: GladsheetSource) => Promise<T>,
   options: { computed?: boolean } = {},
 ): Promise<T> {
-  const gladsheet = readGladsheet(abs)
+  const gladsheet = await readGladsheet(abs)
   if (!gladsheet) return fn(abs)
   return withTempDir(async (dir) => {
     const copy = join(dir, `${workbookName(abs)}.xlsx`)

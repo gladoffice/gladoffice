@@ -11,6 +11,7 @@ import {
   rmSync,
   statSync,
   symlinkSync,
+  truncateSync,
   writeFileSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -132,6 +133,51 @@ describe('package folders with the production codecs', () => {
           chmodSync(join(dir, 'notes.bin'), 0o644)
         }
         expect(readFileSync(join(dir, 'notes.bin'), 'utf-8')).toBe('mine')
+      }
+    },
+  )
+
+  it.skipIf(!canChmod)(
+    'an unreadable or oversized file beside a package folder never fails apply, info or check',
+    async () => {
+      const ops = join(tempDir(), 'ops.json')
+      writeFileSync(
+        ops,
+        JSON.stringify([{ op: 'insertContent', afterBlockIndex: -1, html: '<p>Hi</p>' }]),
+      )
+      const cells = join(tempDir(), 'cells.json')
+      writeFileSync(cells, JSON.stringify([{ cell: 'A1', value: 7 }]))
+      for (const [input, name, apply, check] of [
+        ['fixtures/docs/02-lists.docx', 'doc.gladdoc', ['docs', 'apply', '--ops', ops], 'gladdoc'],
+        [
+          'fixtures/sheets/01-number-formats.xlsx',
+          'book.gladsheet',
+          ['sheet', 'apply', '--cells', cells],
+          'gladsheet',
+        ],
+      ] as const) {
+        const dir = join(tempDir(), name)
+        expect((await run(['convert', join(REPO, input), `${dir}/`])).code).toBe(0)
+        writeFileSync(join(dir, 'notes.bin'), 'mine')
+        chmodSync(join(dir, 'notes.bin'), 0)
+        // over the folder's 256 MiB a file, by its size on disk (sparse: nothing is written)
+        writeFileSync(join(dir, 'backup.bin'), '')
+        truncateSync(join(dir, 'backup.bin'), 257 * 1024 * 1024)
+        try {
+          // (info reads a .gladdoc; it has no .gladsheet form)
+          for (const args of [
+            [apply[0], apply[1], dir, ...apply.slice(2), '--json'],
+            ...(check === 'gladdoc' ? [['info', dir, '--json']] : []),
+            [check, 'check', dir, '--json'],
+          ]) {
+            const r = await run(args)
+            expect(r.code, `${args.join(' ')}: ${r.stderr || r.stdout}`).toBe(0)
+          }
+        } finally {
+          chmodSync(join(dir, 'notes.bin'), 0o644)
+        }
+        expect(readFileSync(join(dir, 'notes.bin'), 'utf-8')).toBe('mine')
+        expect(statSync(join(dir, 'backup.bin')).size).toBe(257 * 1024 * 1024)
       }
     },
   )

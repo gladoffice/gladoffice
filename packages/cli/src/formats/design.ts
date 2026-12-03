@@ -46,7 +46,12 @@ import { forEachModelSource, modelRefId } from '@gladoffice/artboard/template-ru
 import { CliError, EXIT, newerFormatError, unavailable, type Warning } from '../result'
 import { didYouMean } from '../suggest'
 import { isEmptyFolder, isGladFolder, readInput, realizedPath, writeChecked } from '../fs'
-import { GLAD_LIMITS, readPackageFolder, writePackageFolder } from '../package-folder'
+import {
+  GLAD_LIMITS,
+  readFolderInput,
+  withUnreadNames,
+  writePackageFolder,
+} from '../package-folder'
 
 /**
  * GladOffice designs (`.glad`, the ZIP package the Design, Slides, Website & App and
@@ -118,7 +123,8 @@ export async function readFolderEntries(path: string, file = path): Promise<Pack
         suggestion: 'a .glad folder holds a mimetype file naming the package',
       },
     )
-  const entries = readPackageFolder(path, GLAD_LIMITS)
+  // as far as the design owns them: a note beside it, readable or not, is never read
+  const entries = await readFolderInput(path, gladFolderFormat, GLAD_LIMITS)
   // the entry without the final newline a checkout may have added (isGladFolder allows it)
   entries.set('mimetype', new TextEncoder().encode(GLAD_MIMETYPE))
   return entries
@@ -133,7 +139,13 @@ export async function readDesignFile(
   file = path,
   notes?: GladReadNotes,
 ): Promise<ArtboardDocument> {
-  if (isGladFolder(path)) return parseDesign(await readFolderEntries(path, file), file, notes)
+  // a file beside the package is warned about by its name (`notes`), never read
+  if (isGladFolder(path))
+    return parseDesign(
+      withUnreadNames(path, await readFolderEntries(path, file), GLAD_LIMITS),
+      file,
+      notes,
+    )
   if (/\.html?$/i.test(path)) {
     throw new CliError(EXIT.file, `${file} is not a valid .glad design.`, undefined, {
       reason: 'invalid_file',

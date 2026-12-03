@@ -19,6 +19,7 @@ import {
   isPackagePath,
   packageError,
   readOnlyPackage,
+  readFolderInput,
   readOwnedFolder,
   readPackage,
   writePackage,
@@ -37,12 +38,19 @@ function codecError(err: unknown, path: string): never {
   throw packageError(err, path, '.gladdoc', 'docs check')
 }
 
-/** The entries of a `.gladdoc` at `abs`, or undefined when it is not one. */
-export function readGladdoc(abs: string): GladdocSource | undefined {
+/**
+ * The entries of a `.gladdoc` at `abs`, or undefined when it is not one: a folder's as far as
+ * its document owns them (a note beside it, readable or not, is never read), a ZIP's whole.
+ */
+export async function readGladdoc(abs: string): Promise<GladdocSource | undefined> {
   const form = packageForm(abs, 'gladdoc')
   if (!form) return undefined
   try {
-    return { form, files: readPackage(abs, form, unpackGladdoc) }
+    const files =
+      form === 'folder'
+        ? await readFolderInput(abs, gladdocFolderFormat)
+        : readPackage(abs, form, unpackGladdoc)
+    return { form, files }
   } catch (err) {
     return codecError(err, abs)
   }
@@ -54,7 +62,7 @@ export function readGladdoc(abs: string): GladdocSource | undefined {
  * not, is never read); a ZIP's whole.
  */
 export async function previousGladdoc(abs: string): Promise<GladdocFiles | undefined> {
-  if (packageForm(abs, 'gladdoc') !== 'folder') return readGladdoc(abs)?.files
+  if (packageForm(abs, 'gladdoc') !== 'folder') return (await readGladdoc(abs))?.files
   try {
     return await readOwnedFolder(abs, gladdocFolderFormat)
   } catch (err) {
@@ -72,8 +80,10 @@ export function gladdocDocx(source: GladdocSource, abs: string): Uint8Array {
 }
 
 /** The docx bytes of a docs input: decoded when it is a `.gladdoc`, else the file itself. */
-export function docsInput(abs: string): { docx: Uint8Array; gladdoc?: GladdocSource } {
-  const gladdoc = readGladdoc(abs)
+export async function docsInput(
+  abs: string,
+): Promise<{ docx: Uint8Array; gladdoc?: GladdocSource }> {
+  const gladdoc = await readGladdoc(abs)
   return gladdoc ? { docx: gladdocDocx(gladdoc, abs), gladdoc } : { docx: readInput(abs) }
 }
 
