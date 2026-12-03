@@ -552,9 +552,10 @@ export async function mountAiPanel(
       const warning = blocked(result.configuration)
       status.textContent = warning ? `${saved} ${warning}` : saved
     } catch (error) {
+      // a later save or test has started: its binding stands, never this one's old one
+      if (revision !== settingsRevision) return
       // nothing was saved: the field keeps the binding it had (unless it has moved on since)
       if (bound && keyOrigin === bound) keyOrigin = boundBefore
-      if (revision !== settingsRevision) return
       // host exception text is never shown: it is not in the panel's language
       status.textContent =
         error instanceof AiConfigurationError ? t(`error_${error.problem}`) : t('saveFailed')

@@ -366,6 +366,35 @@ describe('AI settings dialog', () => {
     expect(sent.join('\n')).not.toContain('typed-key')
   })
 
+  it('an older save that fails never unbinds the key a later save bound', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response('{}', { status: 401 }))
+    vi.stubGlobal('fetch', fetch)
+    const { get } = await mount()
+    choose(get<HTMLSelectElement>('provider'), 'openai')
+    get<HTMLInputElement>('model').value = 'gpt-x'
+    get<HTMLInputElement>('remember').checked = true
+    const key = get<HTMLInputElement>('key')
+    key.value = 'typed-key'
+    key.dispatchEvent(new Event('input'))
+    let failFirst!: (error: Error) => void
+    store.set.mockReturnValueOnce(new Promise((_, reject) => (failFirst = reject)))
+    store.set.mockResolvedValueOnce(undefined)
+    get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.savedRemembered))
+    failFirst(new Error('disk full'))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    choose(get<HTMLSelectElement>('provider'), 'gemini')
+    get<HTMLInputElement>('model').value = 'gemini-x'
+    get('test').click()
+    await vi.waitFor(() => expect(get('settings-status').textContent).not.toBe(en.testing))
+    expect(key.value).toBe('')
+    const sent = fetch.mock.calls.map(([, init]) =>
+      JSON.stringify([...new Headers((init as RequestInit | undefined)?.headers)]),
+    )
+    expect(sent.join('\n')).not.toContain('typed-key')
+  })
+
   it('says nothing is sent until Send when saved for the session', async () => {
     const { get } = await mount()
     choose(get<HTMLSelectElement>('provider'), 'openai')
