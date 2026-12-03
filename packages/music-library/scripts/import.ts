@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { parseMusicFile } from '@gladoffice/music-core'
-import type { LibraryPiece } from '../src/catalog'
+import type { LibraryLyrics, LibraryPiece } from '../src/catalog'
 import { pieceFile } from '../src/catalog'
 import { LIBRARY_BUDGETS } from './budgets.mjs'
 import {
@@ -37,7 +37,7 @@ import {
 } from './import-core'
 import { addClassical } from './classical'
 import { readIndex, writeIndex, type IndexSizes } from './library-files'
-import { PACKAGE, SOURCES } from './names'
+import { PACKAGE, SOURCES, loadLyricsDeliveries } from './names'
 
 const DEFAULT_SOURCE = SOURCES
 const STYLE_FILES = ['styles.json', 'styles-2.json', 'styles-3.json', 'styles-4.json']
@@ -100,7 +100,7 @@ function readDefinitions(source: string): Map<string, StyleDefinition> {
 }
 
 /** `--add`: the named jobs' pieces join the library as it stands (Adding jobs). */
-function add(source: string, jobs: string[]): void {
+function add(source: string, jobs: string[], lyrics: ReadonlyMap<string, LibraryLyrics>): void {
   const library = join(PACKAGE, 'library')
   for (const job of jobs)
     if (!existsSync(join(source, 'out', job))) throw new Error(`No job ${job} in ${source}/out`)
@@ -113,7 +113,7 @@ function add(source: string, jobs: string[]): void {
     definitions,
   )
   for (const { id, bytes } of result.files) writeFileSync(join(library, pieceFile(id)), bytes)
-  const sizes = writeIndex(result.catalog, result.descriptions, library)
+  const sizes = writeIndex(result.catalog, result.descriptions, library, lyrics)
   console.log(`Source: ${source}; jobs ${jobs.join(', ')}`)
   console.log(
     `Added ${result.files.length}: ${result.files.map((f) => f.id).join(', ') || 'none'}; dropped ${failing.length} failing, ${result.dropped.length} near-duplicates.`,
@@ -149,12 +149,15 @@ function overBudget(sizes: IndexSizes): boolean {
 }
 
 function main(): void {
+  // the lyrics deliveries, checked before anything is removed or written, and written with
+  // as checked (Lyrics)
+  const lyrics = loadLyricsDeliveries()
   const args = process.argv.slice(2)
   const at = args.indexOf('--source')
   const source = at >= 0 ? args[at + 1]! : DEFAULT_SOURCE
   const out = join(source, 'out')
   const adding = args.indexOf('--add')
-  if (adding >= 0) return add(source, args[adding + 1]!.split(','))
+  if (adding >= 0) return add(source, args[adding + 1]!.split(','), lyrics)
 
   const definitions = readDefinitions(source)
   // 1. the gate
@@ -220,11 +223,11 @@ function main(): void {
     pieces.push({ ...piece, author: authors.indexOf(author) })
     descriptions[piece.id] = description
   }
-  writeIndex({ authors, styles, pieces }, descriptions, library)
+  writeIndex({ authors, styles, pieces }, descriptions, library, lyrics)
   // the restored public-domain pieces (Classical pieces)
-  const classical = addClassical()
+  const classical = addClassical(undefined, library, undefined, PACKAGE, lyrics)
   const index = readIndex(library)
-  const sizes = writeIndex(index.catalog, index.descriptions, library)
+  const sizes = writeIndex(index.catalog, index.descriptions, library, lyrics)
 
   // the report
   console.log(`Source: ${source}`)

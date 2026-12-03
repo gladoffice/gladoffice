@@ -13,6 +13,7 @@ import { join } from 'node:path'
 import type { LibraryPiece } from '../src/catalog'
 import { STYLE_TAGS, TAGS } from '../src/tags'
 import { readIndex, writeIndex } from './library-files'
+import { loadLyricsDeliveries } from './names'
 
 /** the uses a piece may carry (the dictionary's `use_<id>`) */
 export const USES = [
@@ -106,6 +107,8 @@ function extract(out: string, size: number, only?: Set<string>): void {
 }
 
 function apply(dir: string): void {
+  // the lyrics deliveries are checked before anything is written (Lyrics)
+  const lyrics = loadLyricsDeliveries()
   const { catalog, descriptions } = readIndex()
   const ids = new Set(catalog.pieces.map((piece) => piece.id))
   const labels = new Map<string, TagLabel>()
@@ -125,7 +128,12 @@ function apply(dir: string): void {
     const label = labels.get(piece.id)
     return label ? labelled(piece, label) : piece
   })
-  writeIndex({ authors: catalog.authors, styles: catalog.styles, pieces }, descriptions)
+  writeIndex(
+    { authors: catalog.authors, styles: catalog.styles, pieces },
+    descriptions,
+    undefined,
+    lyrics,
+  )
   const missing = catalog.pieces.length - labels.size
   console.log(
     `${labels.size} pieces labelled${missing ? `; ${missing} not in these batches` : ''}.`,

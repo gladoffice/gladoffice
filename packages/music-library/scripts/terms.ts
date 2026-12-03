@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import { toTraditional } from '../../../tools/zh-tw.mjs'
 import type { LibraryTerms } from '../src/catalog'
 import { TAGS } from '../src/tags'
-import { PACKAGE } from './names'
+import { PACKAGE, loadLyricsDeliveries } from './names'
 
 /** the dictionary keys a terms file may give words to besides tags (tests check they exist) */
 const VALUE_KEY = /^(style|mood|use|instrument|place|people|region|group)_\S+$/
@@ -91,6 +91,8 @@ export function writeTerms(
 }
 
 if (import.meta.main) {
+  // the lyrics deliveries are checked before anything is written (Lyrics)
+  loadLyricsDeliveries()
   const sizes = writeTerms()
   console.log(sizes.map(({ lang, bytes }) => `${lang} ${(bytes / 1024).toFixed(1)} KiB`).join(', '))
 }

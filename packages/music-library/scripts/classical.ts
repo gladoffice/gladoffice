@@ -2,7 +2,7 @@
 /**
  * Classical pieces (docs/spec/music-library.md, Classical pieces):
  *
- *   bun scripts/classical.ts [--source <dir>]
+ *   bun scripts/classical.ts [--source <dir>] [--only <id>[,<id>…]]
  *
  * Adds the public-domain pieces listed in `classical/<id>.json` to `library/`: each
  * score is read from `<source>/<from>`, gated (parses, checks, names its sources, every
@@ -13,7 +13,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checkScore, parseKey, type MusicDoc } from '@gladoffice/music-core'
-import type { LibraryPiece, LibraryStyle } from '../src/catalog'
+import type { LibraryLyrics, LibraryPiece, LibraryStyle } from '../src/catalog'
 import { CLASSICAL_PERIODS, classicalStyleId, pieceFile } from '../src/catalog'
 import {
   libraryFile,
@@ -25,7 +25,7 @@ import {
 import { composerNames } from '../src/composers'
 import { readRegistry } from './composers'
 import { readIndex, writeIndex } from './library-files'
-import { PACKAGE, SOURCES } from './names'
+import { PACKAGE, SOURCES, loadLyricsDeliveries } from './names'
 import { partNames } from './part-names'
 
 export const CLASSICAL_SOURCE = join(SOURCES, 'classical')
@@ -187,12 +187,23 @@ export function classicalStyles(styles: LibraryStyle[], metas: ClassicalMeta[]):
   return sortStyles([...originals, ...periods])
 }
 
-/** Adds every classical piece to `library`; throws, writing nothing, when one fails the gate. */
+/**
+ * Adds every classical piece to `library`, or only the ids in `only` (every other piece,
+ * classical or not, keeps its file and entry); throws, writing nothing, when one fails the gate.
+ */
 export function addClassical(
   source = CLASSICAL_SOURCE,
   library = join(PACKAGE, 'library'),
+  only?: readonly string[],
+  translations = PACKAGE,
+  // the lyrics deliveries, checked before any score is written; the full import passes the
+  // ones it checked first (Lyrics)
+  lyrics: ReadonlyMap<string, LibraryLyrics> = loadLyricsDeliveries(translations),
 ): string[] {
-  const metas = classicalMetas()
+  const all = classicalMetas()
+  const metas = only ? all.filter((meta) => only.includes(meta.id)) : all
+  const missing = only?.filter((id) => !metas.some((meta) => meta.id === id)) ?? []
+  if (missing.length) throw new Error(`No classical meta for ${missing.join(', ')}`)
   const { catalog, descriptions } = readIndex(library)
   const ids = new Set(metas.map((meta) => meta.id))
   const others = catalog.pieces.filter((piece) => !ids.has(piece.id))
@@ -268,13 +279,18 @@ export function addClassical(
     )
     kept[meta.id] = meta.description.trim()
   }
-  writeIndex({ authors: authorNames, styles, pieces }, kept, library)
+  writeIndex({ authors: authorNames, styles, pieces }, kept, library, lyrics)
   return ready.map(({ meta }) => meta.id)
 }
 
 if (import.meta.main) {
   const args = process.argv.slice(2)
   const at = args.indexOf('--source')
-  const added = addClassical(at >= 0 ? args[at + 1]! : CLASSICAL_SOURCE)
+  const onlyAt = args.indexOf('--only')
+  const added = addClassical(
+    at >= 0 ? args[at + 1]! : CLASSICAL_SOURCE,
+    undefined,
+    onlyAt >= 0 ? args[onlyAt + 1]!.split(',') : undefined,
+  )
   console.log(`Classical pieces: ${added.join(', ') || 'none'}`)
 }

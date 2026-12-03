@@ -671,6 +671,8 @@ export async function searchLibrary(
 export async function libraryPiece(
   env: NodeJS.ProcessEnv,
   id: string,
+  /** a song's words in this language when the library has them (music-library.md, Lyrics) */
+  lang?: string,
 ): Promise<{ text: string; doc: MusicDoc; entry: LibraryPiece }> {
   const { files } = await libraryFiles(env)
   // the main catalogue, else the shards' (docs/spec/music-library.md, Lookup by id)
@@ -685,7 +687,7 @@ export async function libraryPiece(
         : 'run `gladoffice music search <words>` for piece ids',
     })
   }
-  const text = await files.piece(id)
+  const text = await files.piece(id, lang)
   return { text, doc: parseMusic(text, `library piece ${id}`), entry: found.piece }
 }
 

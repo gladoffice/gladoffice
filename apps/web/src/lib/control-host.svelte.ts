@@ -188,7 +188,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         )
       const tab = createTab(
         'music',
-        libraryPieceFile(piece.name, await files.piece(id)),
+        libraryPieceFile(piece.name, await files.piece(id, currentLang())),
         undefined,
         show,
       )

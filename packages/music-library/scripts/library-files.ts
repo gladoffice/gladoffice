@@ -4,15 +4,17 @@
  * catalogue, the search data and the names files of the current translations, the main
  * library's and each shard's (`video/`). The import and `translations.ts apply` both end here.
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import {
   COLLECTIONS,
   SHARDS,
   isShardPiece,
+  pieceFile,
   type Collection,
   type LibraryCatalog,
+  type LibraryLyrics,
   type LibraryPiece,
   type LibrarySearchData,
   type LibraryShardRef,
@@ -21,9 +23,10 @@ import {
   withShardSearch,
   withShards,
 } from '../src/catalog'
+import { sungText } from '../src/lyrics'
 import { moodTags, pieceMoods } from '../src/moods'
 import { pieceTags } from '../src/tags'
-import { LICENSE, PACKAGE, namesFiles } from './names'
+import { CONTENT_LICENSE, LICENSE, PACKAGE, loadLyricsDeliveries, namesFiles } from './names'
 import { writeTerms } from './terms'
 
 /** one piece per line, so a re-import's diff shows what changed */
@@ -92,6 +95,7 @@ function writeFolder(
   pieces: { piece: LibraryPiece; author: string }[],
   styles: LibraryStyle[],
   descriptions: Record<string, string>,
+  allLyrics: ReadonlyMap<string, LibraryLyrics>,
   shards: LibraryShardRef[] = [],
 ): FolderSizes {
   mkdirSync(folder, { recursive: true })
@@ -104,6 +108,14 @@ function writeFolder(
       ]),
     ),
   )
+  // this folder's songs in each language (Lyrics in the interface language)
+  const ids = new Set(pieces.map(({ piece }) => piece.id))
+  const lyrics = new Map<string, LibraryLyrics['pieces']>()
+  for (const [lang, file] of allLyrics) {
+    const own = Object.entries(file.pieces).filter(([id]) => ids.has(id))
+    if (own.length) lyrics.set(lang, Object.fromEntries(own))
+  }
+  const sung = (id: string) => [...lyrics].filter(([, own]) => own[id]).map(([lang]) => lang)
   const catalogText = linesJson(
     {
       license: LICENSE,
@@ -115,9 +127,10 @@ function writeFolder(
     },
     'pieces',
     // the tags go to search.json (Served files)
-    pieces.map(({ piece: { tags: _, ...piece }, author }) => ({
+    pieces.map(({ piece: { tags: _, lyrics: _old, ...piece }, author }) => ({
       ...piece,
       author: authors.indexOf(author),
+      ...(sung(piece.id).length ? { lyrics: sung(piece.id) } : {}),
     })),
   )
   writeFileSync(join(folder, 'catalog.json'), catalogText)
@@ -135,7 +148,34 @@ function writeFolder(
     writeFileSync(join(folder, 'i18n', `${lang}.json`), text)
     sizes.names.push({ lang, pieces: Object.keys(file.pieces).length, brotli: brotli(text) })
   }
+  rmSync(join(folder, 'lyrics'), { recursive: true, force: true })
+  if (lyrics.size) mkdirSync(join(folder, 'lyrics'))
+  for (const [lang, own] of lyrics)
+    writeFileSync(
+      join(folder, 'lyrics', `${lang}.json`),
+      linesObject({ license: CONTENT_LICENSE }, 'pieces', own),
+    )
   return sizes
+}
+
+/**
+ * The songs of each language whose words fit their score as the app writes them in
+ * (`sungText`: every section with words given, as many syllables as notes, the result opens);
+ * a song they do not fit is left out of that language, so it is not offered in it (Lyrics).
+ */
+export function fittingLyrics(
+  lyrics: ReadonlyMap<string, LibraryLyrics>,
+  library: string,
+): Map<string, LibraryLyrics> {
+  const out = new Map<string, LibraryLyrics>()
+  for (const [lang, file] of lyrics) {
+    const pieces = Object.entries(file.pieces).filter(([id, words]) => {
+      const path = join(library, pieceFile(id))
+      return existsSync(path) && sungText(readFileSync(path, 'utf8'), words) !== null
+    })
+    if (pieces.length) out.set(lang, { ...file, pieces: Object.fromEntries(pieces) })
+  }
+  return out
 }
 
 /**
@@ -147,7 +187,11 @@ export function writeIndex(
   catalog: Omit<LibraryCatalog, 'nameLangs' | 'license' | 'version' | 'shards'>,
   descriptions: Record<string, string>,
   library = join(PACKAGE, 'library'),
+  // read and checked before any served file is removed (a bad delivery changes nothing); a
+  // script that writes before this reads them first and passes them (Lyrics)
+  delivered: ReadonlyMap<string, LibraryLyrics> = loadLyricsDeliveries(),
 ): IndexSizes {
+  const lyrics = fittingLyrics(delivered, library)
   const styleOrder = new Map(catalog.styles.map((style, i) => [style.id, i]))
   const category = (piece: LibraryPiece) =>
     piece.collection ? COLLECTIONS.indexOf(piece.collection) : COLLECTIONS.length
@@ -169,10 +213,13 @@ export function writeIndex(
     if (!own.length) continue
     const ref = { collection, path, pieces: own.length }
     shards.push(ref)
-    shardSizes.push({ ...ref, ...writeFolder(join(library, path), own, [], descriptions) })
+    shardSizes.push({
+      ...ref,
+      ...writeFolder(join(library, path), own, [], descriptions, lyrics),
+    })
   }
   const main = pieces.filter(({ piece }) => !isShardPiece(piece))
-  const sizes = writeFolder(library, main, catalog.styles, descriptions, shards)
+  const sizes = writeFolder(library, main, catalog.styles, descriptions, lyrics, shards)
   writeTerms(library)
   return { ...sizes, shards: shardSizes }
 }

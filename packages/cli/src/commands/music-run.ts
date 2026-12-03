@@ -704,7 +704,7 @@ async function open(
     force: flagBool(args, 'force'),
     fresh: true,
   })
-  const { text, doc } = await libraryPiece(ctx.env, id)
+  const { text, doc } = await libraryPiece(ctx.env, id, flagString(args, 'lang'))
   await writeChecked(output, text)
   const s = musicSummary(doc)
   return {
