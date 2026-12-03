@@ -58,13 +58,9 @@ preview before 2.0, was never released, and GladOffice does not read it.
 
 ## glad-svg (the SVG editor's model)
 
-### 1.1
-
-`info`, the common metadata ([README.md](README.md), Common metadata), carried in the markup
-too as Dublin Core RDF ([docs/spec/svg-editor.md](../spec/svg-editor.md), File format, Info).
-A model without `info` is still written as 1.0.
-
 ### 1.0
 
 The first released version (Alpha): the project model in `<metadata><gladoffice:svg>`, laid
-out for git, as [docs/spec/svg-editor.md](../spec/svg-editor.md), File format, describes it.
+out for git, with its `info`, the common metadata ([README.md](README.md), Common metadata),
+also carried in the markup as Dublin Core RDF, as
+[docs/spec/svg-editor.md](../spec/svg-editor.md), File format, describes it.

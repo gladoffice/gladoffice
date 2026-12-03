@@ -28,11 +28,8 @@ import { isSafeImageHref, isUnsafeAttribute, sanitizeMarkup } from './svg-preser
 
 type JsonObject = Record<string, unknown>
 const SVG_FORMAT = 'glad-svg'
-/**
- * the model's version this editor reads and writes (docs/spec/svg-editor.md, Model version);
- * a file is written with the lowest minor it uses: 1 with `info`, else 0
- */
-export const SVG_VERSION = { format: SVG_FORMAT, schema: 1, minor: 1 } as const
+/** the model's version this editor reads and writes (docs/spec/svg-editor.md, Model version) */
+export const SVG_VERSION = { format: SVG_FORMAT, schema: 1, minor: 0 } as const
 
 interface WarningList {
   legacy: string[]
@@ -742,7 +739,7 @@ export function serializeProject(project: Project, layout?: JsonLinesLayout): st
   const model = {
     format: SVG_FORMAT,
     schema,
-    ...(info ? { minor: 1 } : {}),
+    ...(SVG_VERSION.minor > 0 ? { minor: SVG_VERSION.minor } : {}),
     ...fields,
     ...(info ? { info } : {}),
   }

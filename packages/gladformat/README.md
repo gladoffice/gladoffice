@@ -28,6 +28,11 @@ imports it from here and never keeps its own.
   `mine.format`, which the shell words in the user's language; a higher minor opens with unknown envelope fields ignored and the file read-only,
   an unknown field at the reader's own minor stays an error) and `newerMinorNotice`
   (docs/spec/gladdoc.md, one forward-compatibility rule).
+- Dublin Core (`@gladoffice/gladformat/metadata-dc`): `dublinCoreMarkup(meta)`, the common
+  metadata as the `<metadata>` RDF `cc:Work` an SVG carries (the form Inkscape reads), and
+  `readDublinCore(root)`, the same read back from a parsed SVG root as data, with a plain
+  `<title>`/`<desc>` as fallbacks (docs/spec/svg-editor.md, File format, Info). The SVG
+  editor's exports write it; its tests (`apps/svg/src/io/svg-info.test.ts`) cover it.
 
 ## Tests
 

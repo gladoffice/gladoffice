@@ -38,7 +38,7 @@ not a format of its own. It adds its project model (layers, keyframes, bones) as
 `<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1">`
 element right after the root's start tag. The JSON starts with `"format": "glad-svg"`,
 `"schema": 1` and, above 0, `"minor"`; its optional `info` is the common metadata (Common
-metadata, below; minor 1, written only when there is info), which the markup also carries as
+metadata, below), which the markup also carries as
 Dublin Core RDF in a second `<metadata>`, the form Inkscape reads, and an imported plain SVG's
 Dublin Core is read into `info` (the model wins when both are there). A higher major opens the drawing from its markup
 alone, read-only, with the shell's newer-file notice: the model is not read, so its first
@@ -100,10 +100,10 @@ puts it.
   `role` is a name from a growing list (Names from a growing list, below): a role a reader
   does not know is kept verbatim and written back, and counts as `author` wherever roles
   choose a tag (below).
-- **Older fields** are read and moved into `authors`, and a writer writes only the new
-  fields: `.glad` `info.author` (role `author`; a `"; "`-separated value is split into
-  names), `.gladmusic` `meta.composer` (role `composer`) and `.gladaudio` `meta.artist`
-  (role `artist`). An old file opens with the same meaning; its next save writes `authors`.
+- **No older fields.** The fields these replace (`.glad` `info.author` and `info.comments`,
+  `.gladmusic` `meta.composer`, `.gladaudio` `meta.artist` and `meta.comment`) are not read:
+  nothing was released with them, and GladOffice's own files were rewritten (owner decision,
+  2026-12-03). The block is part of each format's current version, with no minor of its own.
 
 The block is laid out like the rest of its file (a field or an item a line where the format
 lays JSON out for git) in the order of the table above, so the same metadata always gives
@@ -239,9 +239,8 @@ How a reader treats a version:
 - **A lower major:** refused; nothing was released before the current majors, so no reader
   converts an older one.
 
-The current versions are `.glad` schema 6 (minor 1), `.gladmusic` schema 2 ([gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
-schema 1 (minor 1), `.gladsheet` schema 1 (minor 1) and the SVG editor's model `glad-svg`
-schema 1 (minor 1).
+The current versions are `.glad` schema 6, `.gladmusic` schema 2 ([gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
+schema 1, `.gladsheet` schema 1 and the SVG editor's model `glad-svg` schema 1.
 
 ### Files inside files
 
@@ -268,8 +267,8 @@ The `.glad` and `.gladdoc` pages link to the JSON Schema GladOffice publishes fo
 from the reader's own tables. The `.gladmusic` page links to the JSON Schema of its
 envelope; the strings inside follow the grammar the page gives. Each schema is published at
 `gladoffice.com/schema/<name>.json` (the current version) and pinned at
-`gladoffice.com/schema/<name>-<major>.<minor>.json` (`glad-6.1.json`, `gladmusic-2.0.json`,
-`gladdoc-1.1.json`, `gladsheet-1.1.json`).
+`gladoffice.com/schema/<name>-<major>.<minor>.json` (`glad-6.0.json`, `gladmusic-2.0.json`,
+`gladdoc-1.0.json`, `gladsheet-1.0.json`).
 
 For an AI agent that makes files for a person to open, the shorter guide
 [gladoffice.com/agents.md](https://gladoffice.com/agents.md) (`apps/web/public/agents.md`)
