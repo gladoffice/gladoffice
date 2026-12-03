@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // The Pen (docs/spec/image-editor.md, Full image editor › More selection tools), driven
 // through its handler with a small context.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { blank } from '../src/pixels'
 import { bounds, combine } from '../src/selection'
@@ -18,6 +18,7 @@ function context(doc: PictureDoc): ToolContext {
     brush: { size: 4, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    track: <T>(work: Promise<T>) => work,
     async quiesce(this: { busy: boolean }) {
       this.busy = true
     },
@@ -203,5 +204,27 @@ describe('pen', () => {
     // Backspace on the last point drops the path
     expect(tool.key!(key('Backspace'))).toBe(true)
     expect(tool.state.path).toBeNull()
+  })
+})
+
+describe('Make shape (Busy)', () => {
+  it('is under way until its layer is made: Apply and Save wait for it (ctx.track)', async () => {
+    const { render, fireEvent } = await import('@testing-library/svelte')
+    const { default: PenOptions } = await import('../src/tools/pen/PenOptions.svelte')
+    const made = Promise.resolve()
+    const track = vi.fn((work: Promise<unknown>) => work)
+    const handler = {
+      state: { count: 3 },
+      makeShape: () => made,
+      makeSelection() {},
+      fill() {},
+      stroke() {},
+    }
+    const { container } = render(PenOptions, {
+      ctx: { t: (k: string) => k, track } as never,
+      handler: handler as never,
+    })
+    await fireEvent.click(container.querySelector('[data-pe-pen-shape]')!)
+    expect(track).toHaveBeenCalledWith(made)
   })
 })

@@ -55,6 +55,8 @@ export const MODEL_ENTRIES = [
   '/packages/ui/src/press-menu.ts', // a PNG or JPEG's decode: the format sniff, and the format worker that draws a large one
   '/packages/image-editor/src/formats/sniff.ts',
   '/packages/image-editor/src/formats/run.ts',
+  // an animated PNG's (and WebP's) frames
+  '/packages/image-editor/src/animation/decode.ts',
   // the agent's surface, which opens the picture for the AI's Smart Upscale & Enhance
   '/packages/image-editor/src/agent/open.ts',
 ]

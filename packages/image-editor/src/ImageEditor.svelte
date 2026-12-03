@@ -212,7 +212,7 @@
     return heldNow(ed)
   }
   /** what is under way ends and lands (Apply, Save: before the picture is read; `landed`) */
-  export function landed(options?: { press?: boolean }) {
+  export function landed(options?: { press?: boolean; holders?: boolean }) {
     return landedNow(ed, options)
   }
   /** what is under way ends and lands, then `owner` holds the editor (an agent's batch) */
@@ -222,7 +222,7 @@
   doc.settle = () => settle(ed)
   // while busy the whole editor takes no input but the job's notice and the Upscale dialog
   $effect(() => {
-    if (ed.busy && ed.root) return inertExcept(ed.root, '.pe-notices, [data-upscale]')
+    if (ed.busy && ed.root) return inertExcept(ed.root, '[data-busy-exempt]')
   })
 
   /** Ctrl/⌘+Z, Edit › Undo and the hosts' Undo: inside a pending operation its last adjustment, else the last step */
@@ -436,7 +436,7 @@
           </div>
         {/if}
         <!-- a standing live region, so a screen reader hears its first message too -->
-        <div class="pe-notices">
+        <div class="pe-notices" data-busy-exempt>
           <p class="pe-notice" role="status" hidden={!ed.notice}>{ed.notice}</p>
           {#if ed.longJob && ed.notice}
             <button

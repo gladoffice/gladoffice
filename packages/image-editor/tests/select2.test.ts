@@ -37,6 +37,7 @@ function context(
     brush: { size: 4, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    track: <T>(work: Promise<T>) => work,
     async quiesce(this: { busy: boolean }) {
       this.busy = true
     },

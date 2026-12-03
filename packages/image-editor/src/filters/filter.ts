@@ -57,8 +57,20 @@ async function runOnLayer(
   }
 }
 
+/** each editor's Repeat Filter runs one after another: each filters what the one before left */
+const queues = new WeakMap<ToolContext, Promise<void>>()
+
 /** applies the filter as one undo step and remembers it for Ctrl/⌘+Alt+F */
-export async function applyFilter(ctx: ToolContext, def: FilterDef, values: FilterValues): Promise<void> {
+export function applyFilter(ctx: ToolContext, def: FilterDef, values: FilterValues): Promise<void> {
+  const run = (queues.get(ctx) ?? Promise.resolve()).then(() => applyNow(ctx, def, values))
+  queues.set(
+    ctx,
+    run.catch(() => {}),
+  )
+  return run
+}
+
+async function applyNow(ctx: ToolContext, def: FilterDef, values: FilterValues): Promise<void> {
   if (!hasPixels(ctx)) return
   // Repeat Filter (Ctrl/⌘+Alt+F) starts as every long action does: a stroke held, a text
   // waiting for its font land first, so the filter's step never cuts into them
@@ -92,7 +104,8 @@ class FilterSession implements AdjustSession {
   /** the values with their pixel distances scaled by `k`, for a preview on a scaled copy */
   private scaled(values: FilterValues, k: number): FilterValues {
     const scaled = { ...values }
-    for (const f of this.def.fields) if (f.kind === 'range' && f.px) scaled[f.key] = Number(values[f.key]) * k
+    for (const f of this.def.fields)
+      if (f.kind === 'range' && f.px) scaled[f.key] = Number(values[f.key]) * k
     return scaled
   }
   show(values: FilterValues): void {
@@ -102,7 +115,9 @@ class FilterSession implements AdjustSession {
     }
     if (!inWorker(this.def)) {
       // a large image previews on a copy at the zoom: its pixel distances scale with it
-      return this.session.show(this.def.render(values), (k) => this.def.render(this.scaled(values, k)))
+      return this.session.show(this.def.render(values), (k) =>
+        this.def.render(this.scaled(values, k)),
+      )
     }
     // latest wins: one run at a time, then the newest values
     this.waiting = values
@@ -115,7 +130,12 @@ class FilterSession implements AdjustSession {
       const run = (this.running = new AbortController())
       const k = this.session.previewScale()
       try {
-        const result = await filtered(this.def, this.scaled(values, k), this.session.layerAt(k), run.signal)
+        const result = await filtered(
+          this.def,
+          this.scaled(values, k),
+          this.session.layerAt(k),
+          run.signal,
+        )
         if (!run.signal.aborted) this.session.showResult(result)
       } catch (error) {
         if (!isPlatformCancellation(error)) throw error

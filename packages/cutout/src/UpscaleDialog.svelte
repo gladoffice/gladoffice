@@ -279,6 +279,7 @@
     tabindex="-1"
     class="gladoffice-dialog upscale-panel"
     data-upscale
+    data-busy-exempt
     onkeydown={(e) => wrapTab(e.currentTarget, e)}
   >
     <div class="gladoffice-dialog-header upscale-head">

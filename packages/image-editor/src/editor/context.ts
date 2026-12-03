@@ -25,6 +25,7 @@ export function makeContext(ed: EditorState): ToolContext {
     },
     hold: ed.hold,
     quiesce: (owner) => quiesce(ed, owner),
+    track: ed.track,
     release: (owner) => {
       ed.release(owner)
       // the stoppable job ends with the last hold

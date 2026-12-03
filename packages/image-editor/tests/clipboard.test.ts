@@ -5,12 +5,16 @@
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { noteCopy, selectedPixels } from '../src/clipboard'
+import { PictureDoc } from '../src/doc'
 import { pasteBox, reveal } from '../src/paste'
 import { at, boxMask, clickMenu, mountEditor, solid, stubBrowser } from './harness'
 
 // the decoder stands in for the browser's: a blob 'W×H' is a red picture of that size
+// with `decoding.gate` set, a decode waits for it (a large picture's)
+const decoding = vi.hoisted(() => ({ gate: null as Promise<void> | null }))
 vi.mock('../src/codec', () => ({
   decode: async (blob: Blob) => {
+    await decoding.gate
     const [w, h] = (await blob.text()).split('x').map(Number)
     return { pixels: solid(w!, h!, [255, 0, 0, 255]), type: blob.type }
   },
@@ -62,6 +66,41 @@ function opaque(p: { width: number; height: number; data: Uint8ClampedArray }) {
 }
 
 describe('paste', () => {
+  it('a Move drag held while a paste decodes is rendered first, then the paste lands (Busy)', async () => {
+    // a red square at 4–10 on a layer of the 40 × 30 picture, which sits at (180, 135) at 100 %
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+    const square = solid(40, 30, [0, 0, 0, 0])
+    for (let y = 4; y < 10; y++)
+      for (let x = 4; x < 10; x++) square.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
+    doc.addLayer(square, 'red')
+    const { $, root, component } = mountEditor({ doc })
+    const editor = component as {
+      held(): boolean
+      quiesce(owner: string): Promise<void>
+      context(): { release(owner: string): void }
+    }
+    let decoded = () => {}
+    decoding.gate = new Promise<void>((resolve) => (decoded = resolve))
+    expect(paste(root, [png(10, 6)]).defaultPrevented).toBe(true)
+    root.focus()
+    await fireEvent.keyDown(root, { key: 'v' })
+    const canvas = $('[data-pe-canvas]')!
+    const from = { clientX: 185, clientY: 140, pointerId: 1, button: 0, buttons: 1 }
+    await waitFor(async () => {
+      await fireEvent.pointerDown(canvas, from)
+      expect(editor.held()).toBe(true)
+    })
+    await fireEvent.pointerMove(canvas, { ...from, clientX: 195 })
+    const starting = editor.quiesce('agent')
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    decoded()
+    await starting
+    decoding.gate = null
+    expect(doc.layers).toHaveLength(3)
+    expect(at(doc.layers[1]!.pixels, 15, 5)).toEqual([255, 0, 0, 255])
+    editor.context().release('agent')
+  })
+
   it('a paste still decoding when a run starts lands before it (Busy)', async () => {
     const { doc, root, component } = mountEditor()
     expect(paste(root, [png(10, 6)]).defaultPrevented).toBe(true)

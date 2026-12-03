@@ -56,7 +56,7 @@
           finishPending(): void
           editing(): boolean
           held(): boolean
-          landed(options?: { press?: boolean }): Promise<void>
+          landed(options?: { press?: boolean; holders?: boolean }): Promise<void>
           quiesce(owner: string, signal?: AbortSignal): Promise<void>
           command(id: string): void
           openDialog: ToolContext['dialog']

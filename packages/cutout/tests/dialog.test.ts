@@ -169,3 +169,10 @@ it('says so when one-click remove cannot run', async () => {
     'failed',
   )
 })
+
+it('stays usable over a busy editor: the panel is marked data-busy-exempt', () => {
+  open()
+  expect(
+    document.body.querySelector('[data-remove-background]')!.hasAttribute('data-busy-exempt'),
+  ).toBe(true)
+})

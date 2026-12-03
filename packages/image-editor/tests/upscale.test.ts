@@ -920,6 +920,52 @@ describe('Busy: a long action starts after what is under way, and the editor wai
     contextOf(component).release('agent')
   })
 
+  it('the PDF page chooser, replaced by another or closed, answers Cancel: no import waits for it', async () => {
+    const { render } = await import('@testing-library/svelte')
+    const { default: PdfPage } = await import('../src/formats/PdfPage.svelte')
+    const pages = { count: 2, render: () => blank(2, 2) }
+    const ctx = { t: (k: string) => k } as never
+    const first = vi.fn()
+    const second = vi.fn()
+    const view = render(PdfPage, { ctx, close() {}, pages: pages as never, done: first })
+    await view.rerender({ ctx, close() {}, pages: pages as never, done: second })
+    expect(first).toHaveBeenCalledWith(null)
+    view.unmount()
+    expect(second).toHaveBeenCalledWith(null)
+  })
+
+  it('a dialog marked data-busy-exempt that mounts while the editor is busy takes input (Remove Background)', async () => {
+    const { root, component } = mountEditor({ doc: picture() })
+    contextOf(component).hold('agent')
+    await tick()
+    const panel = document.createElement('div')
+    panel.setAttribute('data-busy-exempt', '')
+    const apply = document.createElement('button')
+    panel.append(apply)
+    root.append(panel)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(apply.closest('[inert]')).toBeNull()
+    contextOf(component).release('agent')
+  })
+
+  it('Rasterize acts on the layer active at the click, after the edits before it land', async () => {
+    const doc = picture()
+    const shape = { geometry: { kind: 'rect', box: [0, 0, 2, 2] }, fill: '#ff0000', stroke: null }
+    doc.layers[0]!.shape = structuredClone(shape) as never
+    doc.layers[1]!.shape = structuredClone(shape) as never
+    doc.active = 0
+    const { $, component } = mountEditor({ doc })
+    const ctx = contextOf(component) as unknown as { track<T>(work: Promise<T>): Promise<T> }
+    let landed = () => {}
+    ctx.track(new Promise<void>((resolve) => (landed = resolve)))
+    await clickMenu($, 'layer')
+    await fireEvent.click($('[data-pe-rasterize-layer]')!)
+    doc.active = 1
+    landed()
+    await waitFor(() => expect(doc.layers[0]!.shape).toBeUndefined(), slow)
+    expect(doc.layers[1]!.shape).toBeDefined()
+  })
+
   it('a control mounted while the editor is busy takes no input either', async () => {
     const { $, component } = mountEditor({ doc: picture() })
     contextOf(component).hold('agent')
@@ -942,5 +988,98 @@ describe('Busy: a long action starts after what is under way, and the editor wai
     await fireEvent.keyDown(root, { key: 'Enter' })
     expect([doc.width, doc.height]).toEqual([4, 3])
     contextOf(component).release('agent')
+  })
+})
+
+describe('Save never runs during a long action (the Image tab)', () => {
+  /** the Image tab on a 40 × 30 PNG, with the AI's surface; the canvas's PNG stands in */
+  async function openTab() {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+    Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 40, height: 30, close() {} }))
+    vi.stubGlobal(
+      'OffscreenCanvas',
+      class {
+        getContext() {
+          return {
+            putImageData() {},
+            fillRect() {},
+            drawImage() {},
+            getImageData: (_x: number, _y: number, w: number, h: number) => ({
+              width: w,
+              height: h,
+              data: new Uint8ClampedArray(w * h * 4).fill(255),
+            }),
+          }
+        }
+        async convertToBlob() {
+          return new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' })
+        }
+      },
+    )
+    const { mountEditor: mountTab } = await import('../src/shell.svelte')
+    const container = document.createElement('div')
+    document.body.append(container)
+    const file = {
+      id: 'f',
+      name: 'a.png',
+      bytes: new Uint8Array([137, 80, 78, 71]),
+      mimeType: 'image/png',
+      lastModified: 1,
+    }
+    const context = {
+      platform: {},
+      lang: 'en',
+      file,
+      agentSessionId: 's',
+      onDirty() {},
+      onTitle() {},
+      exportFile: async () => {},
+    } as never
+    const handle = await mountTab(container, context)
+    const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
+    await waitFor(() => expect($('[data-pe-canvas]')).not.toBeNull(), slow)
+    return { handle, file, $ }
+  }
+
+  it('Save with a stroke still held on an unchanged file saves the stroke, not the file as opened', async () => {
+    const { handle, file, $ } = await openTab()
+    $('[data-image-editor]')!.focus()
+    await fireEvent.keyDown($('[data-image-editor]')!, { key: 'b' })
+    const canvas = $('[data-pe-canvas]')!
+    const point = { clientX: 200, clientY: 150, pointerId: 1, button: 0, buttons: 1 }
+    await waitFor(async () => {
+      await fireEvent.pointerDown(canvas, point)
+      expect(
+        canvas
+          .closest('[data-image-editor]')!
+          .querySelector('[data-pe-group="brush"][aria-pressed="true"]'),
+      ).not.toBeNull()
+    }, slow)
+    await fireEvent.pointerMove(canvas, { ...point, clientX: 210 })
+    const saved = await handle.save()
+    expect(saved).not.toBe(file)
+    handle.dispose()
+  })
+
+  it("Save during an agent's batch waits until it has ended, and saves what is left (stopped: rolled back)", async () => {
+    model.hold = true
+    const { handle } = await openTab()
+    const agent = handle.agent!
+    await agent.beginRun({ runId: 'r', attachmentIds: [] } as never)
+    const batch = agent.execute({
+      runId: 'r',
+      call: { id: 'c', name: 'image_apply', input: { ops: [{ op: 'upscale', scale: 2 }] } },
+    } as never)
+    await waitFor(() => expect(model.signals).toHaveLength(1), slow)
+    let saved = false
+    const saving = handle.save().then(() => (saved = true))
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(saved).toBe(false)
+    await agent.endRun({ runId: 'r' } as never)
+    await batch
+    await saving
+    expect(saved).toBe(true)
+    handle.dispose()
   })
 })

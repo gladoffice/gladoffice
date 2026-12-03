@@ -294,7 +294,6 @@ describe('offline plan', () => {
       'formats/heic', // HEIC
       'size/fit-editor', // TGA
       'animation/frames', // GIF
-      'animation/decode', // an animated WebP
       'formats/orient', // a HEIC or a camera RAW turned upright
     ])
     const used = [...(body('decode') + body('drawn')).matchAll(/import\('\.\/([^']+)'\)/g)].map(

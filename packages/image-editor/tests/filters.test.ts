@@ -60,6 +60,7 @@ const contextOf = (doc: PictureDoc) =>
     hold() {},
     release() {},
     quiesce: async () => {},
+    track: <T>(work: Promise<T>) => work,
     cancellable: () => new AbortController().signal,
     percent: (share: number) => `${Math.round(share * 100)}%`,
   }) as unknown as ToolContext
@@ -295,5 +296,21 @@ describe('Repeat Filter', () => {
     } as unknown as ToolContext
     await applyFilter(ctx, gaussianBlur, { radius: 1 } as FilterValues)
     expect(events).toEqual(['quiesce filter', 'release filter'])
+  })
+
+  it('pressed twice, the second waits for the first: each blurs what the one before left', async () => {
+    const doc = new PictureDoc(40, 4, solid(40, 4, [60, 60, 60, 255]))
+    const events: string[] = []
+    const ctx = {
+      ...contextOf(doc),
+      quiesce: async (owner: string) => void events.push(`quiesce ${owner}`),
+      hold: (owner: string) => void events.push(`hold ${owner}`),
+      release: (owner: string) => void events.push(`release ${owner}`),
+    } as unknown as ToolContext
+    await Promise.all([
+      applyFilter(ctx, gaussianBlur, { radius: 1 } as FilterValues),
+      applyFilter(ctx, gaussianBlur, { radius: 1 } as FilterValues),
+    ])
+    expect(events).toEqual(['quiesce filter', 'release filter', 'quiesce filter', 'release filter'])
   })
 })

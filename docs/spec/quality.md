@@ -1912,7 +1912,9 @@ drafts of its own.
   Mesh warp, Liquify, a Move frame or a text box is open (a capture would apply it; acceptance:
   `a background capture waits while a picture warp is open`) or a press is held (a stroke, a
   drag: the capture never cuts it, however long it lasts; `a press held is a reason for a
-  recovery copy to wait: held() until its release`). Design never
+  recovery copy to wait: held() until its release`), or while a long action holds the editor
+  (an agent's batch, Smart Upscale & Enhance's dialog: the copy would hold what may roll back).
+  Design never
   waits. A text box being typed in on a slide or a design is captured as typed and stays
   open (the capture reads `documentNow`, which holds the open edit), so a long text edit is
   never only in memory. Leaving the window or the edit lets it run; until then a crash

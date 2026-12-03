@@ -201,3 +201,8 @@ it('the first-use note keeps its size while the download runs, whatever the work
   await settle()
   expect($('[data-upscale-first-use]')!.textContent).toContain('2.4 MB')
 })
+
+it('stays usable over a busy editor: the panel is marked data-busy-exempt', () => {
+  const { $ } = open(8, 6)
+  expect($('[data-upscale]')!.hasAttribute('data-busy-exempt')).toBe(true)
+})

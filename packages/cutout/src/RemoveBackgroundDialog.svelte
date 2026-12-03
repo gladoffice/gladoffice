@@ -252,6 +252,7 @@
     tabindex="-1"
     class="gladoffice-dialog cutout-panel"
     data-remove-background
+    data-busy-exempt
   >
     <div class="gladoffice-dialog-header cutout-head">
       <h2 id={headingId} class="gladoffice-dialog-title">{t('title')}</h2>

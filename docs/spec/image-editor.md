@@ -2012,23 +2012,31 @@ one chunk on use; the worker side stays out`.
       loading has its own flag (`loadingTool`, which also refuses a press), never the lock.
       *Landed* (`landed`): every edit that awaits is tracked while it lands (`pending`: a
       text commit or restyle waiting for its font, the Text tool's box opening, a paste's or a
-      drop's decode, Add picture,
-      a release still running such as Patch's, Rasterize after the restyles before it); in
-      this order, the tracked edits land, the press held ends as its release would, through the
-      tool's own path (a stroke committed as painted so far, a tool's `up` such as Blur's, the
-      press's selection step such as the wand's, Move's drag rendered), and only then is what
-      is open applied (`finishPending`: a text box, the Move frame, a mode). Apply and Open in a
-      new tab in Edit image and every Save read the picture after it (a recovery copy never
-      ends a held press). *Start:* a long action first **quiesces** (`quiesce`: landed, and no
-      other long action holds the editor; an agent's batch and Repeat Filter alike); only then
-      does it hold the lock and open its undo group, so nothing earlier joins it. A run stopped
-      while it waits holds nothing and applies nothing. *While held:* the whole editor is inert
-      but the job's notice with its Cancel and Smart Upscale & Enhance's dialog
-      (`inertExcept`), which covers every control (menus and Feather, options, mode buttons,
-      Layers column, frame strip, canvas), mounted then or later (an agent's `makeAnimation`
-      mounts the frame strip during the batch); the keys, which come to the window, are checked
-      first of all, before a dialog's Enter (only the view's and Escape work), and paste and
-      drops are refused.
+      drop's decode, Add picture, Make shape, a release still running such as Patch's,
+      Rasterize, which acts on the layer active at the click after the restyles before it); a
+      PDF page chooser replaced or closed answers Cancel, so no import waits for it. In this
+      order, again until nothing is left: the press held ends first, as its release would,
+      through the tool's own path (a stroke committed as painted so far, a tool's `up` such as
+      Blur's, the press's selection step such as the wand's, Move's drag rendered before a
+      paste landing can apply its frame); the tracked edits land; then what is open is applied
+      (`finishPending`: a text box, the Move frame, a mode). Apply and Open in a new tab in Edit
+      image read the picture after it. *Save* never runs during a long action: every Save
+      (Ctrl/⌘+S, the menu, an AI's, a copy in another format) is landed first, before the
+      picture is known to be unchanged, and waits while any long action holds the editor (an
+      agent's batch until it ends or rolls back, Smart Upscale & Enhance's dialog and its
+      result going in), so the document saved is the settled one; a recovery copy is declined
+      while busy and taken once it ends, and never ends a held press. *Start:* a long action
+      first **quiesces** (`quiesce`: landed, and no other long action holds the editor; an
+      agent's batch and Repeat Filter alike, Repeat Filter one after another); only then does
+      it hold the lock and open its undo group, so nothing earlier joins it. A run stopped while
+      it waits (for a held tool's release too) holds nothing and applies nothing. *While held:*
+      the whole editor is inert but what is marked `data-busy-exempt` (the job's notice with its
+      Cancel, Smart Upscale & Enhance's and Remove Background's dialogs; `inertExcept`), which
+      covers every control (menus and Feather, options, mode buttons, Layers column, frame
+      strip, canvas), mounted then or later (an agent's `makeAnimation` mounts the frame strip
+      during the batch); the keys, which come to the window, are checked first of all, before a
+      dialog's Enter (only the view's and Escape work; such a dialog keeps its own), and paste
+      and drops are refused.
   - **Engine** (`packages/cutout/src/upscale-tiles.ts`, pure): the model is native ×4. The
     picture is cut into tiles of 256 px, each run with a 34 px margin of real neighbours
     (the model's whole receptive field: 34 3×3 convolutions), and only the tile's own part of
@@ -2104,7 +2112,7 @@ person does changes the picture`, `a tool's code loading during an agent's run n
 hold: the canvas stays shut`, `a press held when an agent's edit starts ends as its release would:
 a stroke, Blur's, the wand's selection`, `an agent's edit starts after a text commit waiting for
 its font: the text never joins it`, `a press held is a reason for a recovery copy to wait: held()
-until its release`, `Apply and Save read the picture only after a text waiting for its font has landed (landed)`, `a run stopped while it waits for another long action applies nothing and holds nothing`, `a Move drag held when a run starts is rendered where it was dragged before its frame is applied`, `a paste still decoding when a run starts lands before it`, `a control mounted while the editor is busy takes no input either`, `Enter never applies a dialog's OK while the editor is busy`, `starts as every long action does: what is under way lands first (quiesce)` (Repeat Filter, `filters.test.ts`), `a text commit still drawing (its font loading) when Enhance ends:
+until its release`, `Save with a stroke still held on an unchanged file saves the stroke, not the file as opened`, `Save during an agent's batch waits until it has ended, and saves what is left (stopped: rolled back)`, `the PDF page chooser, replaced by another or closed, answers Cancel: no import waits for it`, `a dialog marked data-busy-exempt that mounts while the editor is busy takes input (Remove Background)`, `Rasterize acts on the layer active at the click, after the edits before it land`, `a Move drag held while a paste decodes is rendered first, then the paste lands (Busy)` (`clipboard.test.ts`), `pressed twice, the second waits for the first: each blurs what the one before left` (Repeat Filter, `filters.test.ts`), `is under way until its layer is made: Apply and Save wait for it (ctx.track)` (Make shape, `pen.test.ts`), `Apply and Save read the picture only after a text waiting for its font has landed (landed)`, `a run stopped while it waits for another long action applies nothing and holds nothing`, `a Move drag held when a run starts is rendered where it was dragged before its frame is applied`, `a paste still decoding when a run starts lands before it`, `a control mounted while the editor is busy takes no input either`, `Enter never applies a dialog's OK while the editor is busy`, `starts as every long action does: what is under way lands first (quiesce)` (Repeat Filter, `filters.test.ts`), `a text commit still drawing (its font loading) when Enhance ends:
 the result is a new layer, the text kept`, `while the dialog is open, no key or paste outside it reaches the picture`,
     `a group's layer changed meanwhile gets the result inside its group`, `a text whose source
 changed meanwhile, with the same pixels, keeps its source: the result is a new layer`, `the

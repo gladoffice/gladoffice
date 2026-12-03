@@ -28,10 +28,18 @@ export function dropSource(doc: PictureDoc, layer: Layer): void {
   })
 }
 
-/** the active layer's shape or text source dropped, its pixels kept: one undo step 'rasterizeLayer' */
-export function rasterizeLayer(doc: PictureDoc): void {
-  const layer = doc.layers[doc.active]
-  if (!layer || !(layer.shape || layer.text) || doc.lockedLayer(layer)) return
+/**
+ * `layer`'s shape or text source dropped (by default the active layer's), its pixels kept:
+ * one undo step 'rasterizeLayer'; a layer no longer in the picture is left alone
+ */
+export function rasterizeLayer(doc: PictureDoc, layer = doc.layers[doc.active]): void {
+  if (
+    !layer ||
+    !doc.layers.includes(layer) ||
+    !(layer.shape || layer.text) ||
+    doc.lockedLayer(layer)
+  )
+    return
   doc.settle()
   dropSource(doc, layer)
 }

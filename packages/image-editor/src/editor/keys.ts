@@ -149,7 +149,11 @@ function act(
   return actions[row.id]?.(e) !== false
 }
 
+/** a dialog over the editor that takes its own keys, busy or not (the job's notice is not one) */
+const OWN_KEYS = '[role="dialog"][data-busy-exempt]'
+
 /** the window's keydown (capture phase) and keyup */
+
 export function keyHandlers(ed: EditorState) {
   const actions = keyActions(ed)
   function onKey(e: KeyboardEvent) {
@@ -173,10 +177,10 @@ export function keyHandlers(ed: EditorState) {
     }
     // a long action is under way (Busy): first of all, before a dialog's Enter or a menu's
     // keys; the keys come to the window, past the editor's inert parts, so they wait here.
-    // Smart Upscale & Enhance's dialog keeps its own; only the view's keys and Escape (its
-    // Cancel) work
+    // a dialog over the busy editor keeps its own (Smart Upscale & Enhance's, Remove
+    // Background's); only the view's keys and Escape (the job's Cancel) work
     if (ed.busy) {
-      if (target?.closest('[data-upscale]')) return
+      if (target?.closest(OWN_KEYS)) return
       if (ed.zoomKey?.(e)?.()) return used()
       const row = findRow(ed.keyRows, e)
       if (!row || row.passive) return
@@ -216,9 +220,9 @@ export function keyHandlers(ed: EditorState) {
       }
       return
     }
-    // Smart Upscale & Enhance's dialog over the editor takes its own keys (by its mark: the
-    // Edit image modal that holds the editor is aria-modal too, and keeps every shortcut)
-    if (target?.closest('[data-upscale]')) return
+    // a dialog over the editor takes its own keys (by its mark: the Edit image modal that
+    // holds the editor is aria-modal too, and keeps every shortcut)
+    if (target?.closest(OWN_KEYS)) return
     if (e.key === 'Alt') ed.altDown = true
     if (ed.handler?.key?.(e)) return used()
     // the Ctrl/⌘ zoom keys by key or key code, so any layout works (editors.md, Zoom keys)

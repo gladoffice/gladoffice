@@ -109,6 +109,8 @@ export interface ToolContext {
    * its font), no other long action runs, then `owner` holds the editor (Busy)
    */
   quiesce(owner: string): Promise<void>
+  /** an edit that awaits (a module loading, a decode) is under way until it lands (Busy) */
+  track<T>(work: Promise<T>): Promise<T>
   /**
    * makes the long job just started (`hold`) one that the notice's Cancel and Escape stop:
    * the signal aborts then; it ends with the last release

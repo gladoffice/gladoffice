@@ -147,7 +147,7 @@ export async function mountEditor(
           finishPending(): void
           editing(): boolean
           held(): boolean
-          landed(options?: { press?: boolean }): Promise<void>
+          landed(options?: { press?: boolean; holders?: boolean }): Promise<void>
           quiesce(owner: string, signal?: AbortSignal): Promise<void>
           command(id: string): void
           openDialog: OpenDialog
@@ -332,11 +332,7 @@ export async function mountEditor(
     type: SaveType,
     fileName: string,
     options?: SaveOptions,
-    background = false,
   ): Promise<OfficeFile> {
-    // what is under way lands first (a text waiting for its font); a background copy never
-    // ends a held press (it waits for its release instead)
-    if (props.editor) await props.editor.landed({ press: !background })
     const blob = await (
       await codec()
     ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
@@ -353,7 +349,9 @@ export async function mountEditor(
   // waits while one is open or held in the focused window, and the end of the edit asks for it
   // again (docs/spec/quality.md, Deferred captures)
   let waiting: ReturnType<typeof setInterval> | undefined
-  const busy = () => !!(props.editor?.editing() || props.editor?.held()) && document.hasFocus()
+  const busy = () =>
+    !!props.editor?.context().busy ||
+    (!!(props.editor?.editing() || props.editor?.held()) && document.hasFocus())
   function captureAfterEdit() {
     waiting ??= setInterval(() => {
       if (busy()) return
@@ -369,6 +367,12 @@ export async function mountEditor(
         captureAfterEdit()
         throw new EditorNotReadyError()
       }
+      // Save never runs during a long action (docs/spec/image-editor.md, Busy): what is under
+      // way lands first (a held stroke, a text waiting for its font), before the picture is
+      // known to be unchanged, and a long action (an agent's batch, Smart Upscale & Enhance's
+      // result going in) ends first, so the document saved is the settled one (a stopped
+      // batch rolled back). A background copy never ends a held press.
+      if (props.editor) await props.editor.landed({ press: !options?.background, holders: true })
       const format = formats.find((f) => f.id === options?.format)
       const type = format ? (format.mimeType as SaveType) : typeFor(name)
       // a plain Save takes the options chosen last for the file's type (the codec's defaults
@@ -390,7 +394,7 @@ export async function mountEditor(
       // written under the format's name; the picture takes it only in `saved`, which a copy
       // in another format (an export, shell.md › Save as type) never calls
       if (original && !doc.dirty && !converted && !format) return original
-      return capture(type, named(name), picked, options?.background)
+      return capture(type, named(name), picked)
     },
     saveFormats: () => formats,
     saved(file) {
