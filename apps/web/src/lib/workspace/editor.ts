@@ -455,8 +455,7 @@ export async function mountInPage(
       else if (message.type === 'library-insert') {
         if (!tab.openElsewhere && !tab.readOnly && !container.inert)
           void handle?.insertLibraryItem?.(message.item)
-      }
-      else if (message.type === 'rename') handle?.rename?.(message.name)
+      } else if (message.type === 'rename') handle?.rename?.(message.name)
       else if (message.type === 'compare') handle?.compareWith?.(message.file)
       else if (message.type === 'document-properties') handle?.documentProperties?.()
       else if (message.type === 'lang') handle?.setLang?.(message.lang)
