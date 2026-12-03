@@ -155,7 +155,9 @@ the caps before any entry is expanded`, `an entry that inflates to more or fewer
 it declares is refused, never cut`). The entry count is capped from the end record before
 any name is read (`the entry count is capped from the end record before any name is read`),
 and an entry is inflated 4 KiB of input at a time, stopping as soon as it passes its claim
-(`an entry that declares too little stops inflating just past its claim`).
+(`an entry that declares too little stops inflating just past its claim`) or its DEFLATE
+stream ends; compressed bytes left after that end are refused (`a DEFLATE stream that ends
+before its compressed extent is refused, and not read on`).
 
 The directory is read once, the way JSZip (the docx and pptx engines' reader) reads it, by
 `readCentralDirectory` in `@gladoffice/zip-gate`, which the zip bomb gate and `unzipCapped`
@@ -167,9 +169,17 @@ signature in the file, a locator not just before the end record, a ZIP64 record 
 points or with extensible data, a classic field without its marker that differs from the
 ZIP64 one, another disk, a per-disk count that differs from the total, a directory that does
 not end where the end records start or holds bytes past its counted records, and a ZIP64
-value from 2^31 up (`packages/zip-gate/tests/zip64.test.ts`; `a small zip written as ZIP64
-opens within the same caps`, `a directory with records past its count, or another count on
-this disk, is refused`).
+value from 2^31 up. fflate's `unzipSync`, which reads templates and compressed MusicXML
+after the gate, follows a locator whatever the end record says and reads an entry's ZIP64
+field only in a ZIP64 archive, so inconsistency is refused rather than reconciled (r3,
+2026-12-03): a locator before an end record without a marker, an entry ZIP64 field in an
+archive without ZIP64 end records, two such fields, a field whose record does not mark all
+three of its sizes and offset (or marks them with no field). A local header that differs from
+its central record in name, flags or method is refused too: JSZip opens the local name. The
+gate caps the part count, directory entries included, from the end record before it reads
+any record (`packages/zip-gate/tests/zip64.test.ts`; `packages/platform/tests/unzip-capped.test.ts`:
+`a small zip written as ZIP64 opens within the same caps`, `a directory with records past
+its count, or another count on this disk, is refused`).
 
 | Kind                                    | Parser (where it runs)                                                                                                                                                                                     | Protections                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

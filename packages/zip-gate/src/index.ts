@@ -105,8 +105,9 @@ export async function assertZipInflatesWithinLimits(
   bytes: Uint8Array,
   limits: ZipLimits = DEFAULT_ZIP_LIMITS,
 ): Promise<void> {
-  // read as JSZip reads it, ZIP64 included (central-directory.ts)
-  const scanned: ScannedPart[] = readCentralDirectory(bytes)
+  // read as JSZip reads it, ZIP64 included (central-directory.ts); the part count, directory
+  // entries included, is capped from the end record before any record is read
+  const scanned: ScannedPart[] = readCentralDirectory(bytes, limits.maxParts)
   const parts = scanned.filter((part) => !part.name.endsWith('/'))
   if (parts.length > limits.maxParts) {
     throw new Error(`zip rejected: ${parts.length} parts exceeds the ${limits.maxParts} limit`)

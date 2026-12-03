@@ -92,6 +92,88 @@ describe('ZIP64', () => {
     many.writeUInt32LE(0x06054b50, 0)
     many.writeUInt16LE(50000, 8)
     many.writeUInt16LE(50000, 10)
-    expect(() => readCentralDirectory(many, 8)).toThrow(/50000 entries/)
+    expect(() => readCentralDirectory(many, 8)).toThrow(/50000 parts exceeds/)
+  })
+
+  it('the gate counts every entry, directories included, before reading them', async () => {
+    const zip = new JSZip()
+    for (let i = 0; i <= LIMITS.maxParts; i++) zip.folder(`d${i}`)
+    zip.file(NAME, 'x')
+    const bytes = await zip.generateAsync({ type: 'uint8array' })
+    await expect(assertZipInflatesWithinLimits(bytes, LIMITS)).rejects.toThrow(/102 parts exceeds/)
+  })
+})
+
+describe('ZIP64 fields the other readers would take differently', () => {
+  it('refuses an entry ZIP64 field the end records do not announce', async () => {
+    // the template case: fflate's unzipSync reads a ZIP64 field only in a ZIP64 archive, so
+    // it would take the marker itself, almost 4 GiB, as the size
+    const plain = await onePart(300)
+    const zip64 = toZip64(plain)
+    const { record } = zip64Records(zip64)
+    const offset = plain.readUInt32LE(plain.length - 6)
+    const end = Buffer.alloc(22)
+    end.writeUInt32LE(0x06054b50, 0)
+    end.writeUInt16LE(1, 8)
+    end.writeUInt16LE(1, 10)
+    end.writeUInt32LE(record - offset, 12)
+    end.writeUInt32LE(offset, 16)
+    const classic = Buffer.concat([zip64.subarray(0, record), end])
+    await expect(assertZipInflatesWithinLimits(classic, LIMITS)).rejects.toThrow(/zip64/i)
+  })
+
+  it('refuses an entry whose ZIP64 field and record disagree', async () => {
+    const zip64 = toZip64(await onePart(300))
+    const central = zip64.lastIndexOf(Buffer.from(NAME)) - 46
+    // a real size next to a ZIP64 value
+    const partial = Buffer.from(zip64)
+    partial.writeUInt32LE(300, central + 24)
+    await expect(assertZipInflatesWithinLimits(partial, LIMITS)).rejects.toThrow(/zip64/i)
+    // a ZIP64 field with no marker at all
+    const unmarked = Buffer.from(partial)
+    unmarked.writeUInt32LE(
+      zip64.readUInt32LE(zip64.indexOf(Buffer.from(NAME)) - 30 + 18),
+      central + 20,
+    )
+    unmarked.writeUInt32LE(0, central + 42)
+    await expect(assertZipInflatesWithinLimits(unmarked, LIMITS)).rejects.toThrow(/zip64/i)
+  })
+
+  it('refuses a locator just before a plain end record, which fflate would follow', async () => {
+    // the locator and a ZIP64 record hidden in the last central record's comment
+    const plain = await onePart(300)
+    const eocd = plain.length - 22
+    const size = plain.readUInt32LE(eocd + 12)
+    const offset = plain.readUInt32LE(eocd + 16)
+    const hidden = Buffer.alloc(76)
+    hidden.writeUInt32LE(0x06064b50, 0)
+    hidden.writeBigUInt64LE(44n, 4)
+    hidden.writeBigUInt64LE(1n, 24)
+    hidden.writeBigUInt64LE(1n, 32)
+    hidden.writeBigUInt64LE(BigInt(size + 76), 40)
+    hidden.writeBigUInt64LE(BigInt(offset), 48)
+    hidden.writeUInt32LE(0x07064b50, 56)
+    hidden.writeBigUInt64LE(BigInt(eocd), 64)
+    hidden.writeUInt32LE(1, 72)
+    const zip = Buffer.concat([plain.subarray(0, eocd), hidden, plain.subarray(eocd)])
+    zip.writeUInt16LE(76, offset + 32)
+    zip.writeUInt32LE(size + 76, zip.length - 10)
+    await expect(assertZipInflatesWithinLimits(zip, LIMITS)).rejects.toThrow(/zip64/i)
+  })
+})
+
+describe('central and local records', () => {
+  it('refuses central and local records that disagree on name, flags or method', async () => {
+    const plain = await onePart(300)
+    const local = plain.indexOf(Buffer.from(NAME)) - 30
+    await expect(assertZipInflatesWithinLimits(plain, LIMITS)).resolves.toBeUndefined()
+    const renamed = Buffer.from(plain)
+    renamed.write('X', local + 30)
+    const flagged = Buffer.from(plain)
+    flagged.writeUInt16LE(flagged.readUInt16LE(local + 6) ^ 0x800, local + 6)
+    const stored = Buffer.from(plain)
+    stored.writeUInt16LE(0, local + 8)
+    for (const zip of [renamed, flagged, stored])
+      await expect(assertZipInflatesWithinLimits(zip, LIMITS)).rejects.toThrow(/local header/)
   })
 })
