@@ -9,8 +9,11 @@
 // (docs/spec/editors/spreadsheet.md, Part names in any letter case). Only the names in the
 // ZIP headers change: same length, nothing recompressed.
 import { partPath } from '@gladoffice/platform/part-path'
-import { normalizeOoxmlPartPrefix } from '@gladoffice/xlsx-gateway/gateway/xlsx-namespace'
-import { parseRelationships } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import {
+  officeRelationshipKind,
+  readOverrides,
+  readRelationships,
+} from '@gladoffice/ooxml-repair/opc'
 import { FIXED_PARTS } from './fixed-parts'
 
 const CONTENT_TYPES = '[Content_Types].xml'
@@ -59,14 +62,11 @@ export async function partCaseRenames(
   const relsEntries = files.filter((name) => /\.rels$/i.test(name))
   const contentTypes = find(CONTENT_TYPES)
   const texts = await read(contentTypes ? [...relsEntries, contentTypes] : relsEntries)
-  /** the fixed name a relationship of `type` to `target` gives its part, else `target` */
+  /** the fixed name Office's relationship of `type` to `target` gives its part, else `target` */
   const wantedFor = (target: string, type: string) => {
+    const kind = officeRelationshipKind(type)
     for (const [name, fixedType] of FIXED_PARTS) {
-      if (
-        fixedType &&
-        type.endsWith(`/${fixedType}`) &&
-        name.toLowerCase() === target.toLowerCase()
-      )
+      if (fixedType && kind === fixedType && name.toLowerCase() === target.toLowerCase())
         return name
     }
     return target
@@ -79,7 +79,7 @@ export async function partCaseRenames(
     const rels = find(relsOf(source))
     const text = rels && texts.get(rels)
     if (!text) continue
-    for (const rel of parseRelationships(normalizeOoxmlPartPrefix(text))) {
+    for (const rel of readRelationships(text)) {
       if (rel.external) continue
       const target = partPath(source, rel.target.split('#', 1)[0] ?? '')
       if (!target || seen.has(target)) continue
@@ -97,8 +97,7 @@ export async function partCaseRenames(
   // a fixed-name part no relationship reached (a workbook without a styles relationship)
   for (const [name, type] of FIXED_PARTS) if (type !== null) find(name)
   const types = contentTypes && texts.get(contentTypes)
-  for (const [, name] of types?.matchAll(/<(?:\w+:)?Override\b[^>]*\bPartName="\/([^"]+)"/g) ?? [])
-    if (name) find(name)
+  for (const { partName } of types ? readOverrides(types) : []) if (partName) find(partName)
   return new Map([...spelled].filter(([entry, name]) => entry !== name))
 }
 

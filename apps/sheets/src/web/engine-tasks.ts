@@ -7,6 +7,7 @@ import type { EngineTaskContext } from '@gladoffice/xlsx-wasm'
 import type { ArchiveEntry, BytesEntry, CsvOpenResult, SheetRows } from '@gladoffice/xlsx-wasm'
 import type { WorkbookSaveRequest } from '../shared/desktop-api'
 import { zipNames } from '@gladoffice/platform/zip-names'
+import { partPath } from '@gladoffice/platform/part-path'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 import { FIXED_PARTS } from './fixed-parts'
 
@@ -37,17 +38,14 @@ function archiveClient(context: EngineTaskContext) {
   }
 }
 
-/** Office's own camel-case spellings, which carry capitals in a well-spelled package. */
-const STANDARD_SPELLINGS =
-  /\[Content_Types\]|docProps\/|sharedStrings|calcChain|customXml|itemProps|vbaProject|pivot(?:Table|Cache(?:Definition|Records)?)s?|threadedComments?|printerSettings|externalLinks?|ctrlProps?|vmlDrawing|richData|rdRichValue\w*|richValue\w*|slicerCaches?|timelineCaches?|queryTables?|webExtensions?|activeX|featurePropertyBag|namedSheetViews?/g
-/** a capital letter beyond the standard spellings: the mark of a part name spelled otherwise */
-const oddCapital = (name: string) => /[A-Z]/.test(name.replace(STANDARD_SPELLINGS, ''))
-
 /**
  * The workbook with each ZIP entry spelled as the reader opens it (part-case.ts); null
- * when no entry needed it. Only a package without the exact content-types name, or with
- * an odd capital in an entry name or in a target of its root or workbook relationships,
- * reads its relationship parts (the two relationship parts are read for the check).
+ * when no entry needed it. The check reads the package's relationship parts: only a
+ * package without the exact content-types name, with a fixed-name part spelled otherwise,
+ * or with a relationship target that names an entry only in another letter case loads the
+ * part-name pass. The scan for targets is a quick one (a target in a comment counts too,
+ * and one with an XML escape always sends the package on): it only decides whether the
+ * exact pass, which reads the parts as XML, runs.
  */
 export async function partCaseFixed(
   bytes: Uint8Array,
@@ -61,23 +59,29 @@ export async function partCaseFixed(
     new Map(
       (await readEntries(bytes, wanted)).map((entry) => [entry.name, decoder.decode(entry.bytes)]),
     )
-  // a fixed-name part spelled otherwise (`xl/sharedstrings.xml`): the standard spellings
-  // oddCapital passes over are exactly the capitals it lacks
+  const exact = new Set(names)
+  const folded = new Set(names.map((name) => name.toLowerCase()))
+  // a fixed-name part spelled otherwise (`xl/sharedstrings.xml`)
   const fixedFolded = new Map([...FIXED_PARTS.keys()].map((name) => [name.toLowerCase(), name]))
   let mayDiffer =
-    !names.includes('[Content_Types].xml') ||
-    names.some(oddCapital) ||
+    !exact.has('[Content_Types].xml') ||
     names.some((name) => {
       const fixed = fixedFolded.get(name.toLowerCase())
       return fixed !== undefined && fixed !== name
     })
   if (!mayDiffer) {
-    // lowercase entries a relationship names with capitals (`worksheets/Sheet1.xml`)
-    const top = ['_rels/.rels', 'xl/_rels/workbook.xml.rels'].filter((name) => names.includes(name))
-    const targets = [...(await read(top)).values()].flatMap((xml) =>
-      [...xml.matchAll(/\bTarget\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => m[1] ?? m[2] ?? ''),
-    )
-    mayDiffer = targets.some(oddCapital)
+    // an entry a relationship names only in another letter case (`calcChain.xml` stored
+    // as `xl/calcchain.xml`), from any relationship part
+    const relsParts = names.filter((name) => /(^|\/)_rels\/[^/]*\.rels$/i.test(name))
+    for (const [rels, xml] of await read(relsParts)) {
+      const source = rels.replace(/(^|\/)_rels\/([^/]*)\.rels$/i, '$1$2')
+      for (const match of xml.matchAll(/\sTarget\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+        const raw = match[1] ?? match[2] ?? ''
+        const target = partPath(source, raw.split('#', 1)[0]!)
+        if (raw.includes('&') || (target && !exact.has(target) && folded.has(target.toLowerCase())))
+          mayDiffer = true
+      }
+    }
   }
   if (!mayDiffer) return null
   const { partCaseRenames, renameZipEntries } = await import('./part-case')

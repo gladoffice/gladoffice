@@ -155,7 +155,7 @@ async function fixed(bytes: Uint8Array) {
   return { out, reads }
 }
 
-it('a well-spelled workbook reads only its root and workbook relationships', async () => {
+it('a well-spelled workbook reads only its relationship parts', async () => {
   const { out, reads } = await fixed(new Uint8Array(await blankXlsxBuffer('Data')))
   expect(out).toBeNull()
   expect(reads).toEqual([['_rels/.rels', 'xl/_rels/workbook.xml.rels']])
@@ -181,4 +181,66 @@ it('lowercase entries a relationship names with capitals are renamed', async () 
   )
   const { out } = await fixed(bytes)
   expect(Object.keys(unzipSync(out!))).toContain('xl/worksheets/Sheet1.xml')
+})
+
+it('an entry its relationship names with standard capitals is renamed to them', async () => {
+  // `calcChain` is a standard spelling, yet this entry is `xl/calcchain.xml`
+  const bytes = await blankWith((parts) => {
+    parts['xl/calcchain.xml'] = parts['xl/worksheets/sheet1.xml']!
+    delete parts['xl/worksheets/sheet1.xml']
+    replaceIn(
+      parts,
+      'xl/_rels/workbook.xml.rels',
+      'Target="worksheets/sheet1.xml"',
+      'Target="calcChain.xml"',
+    )
+  })
+  const { out } = await fixed(bytes)
+  expect(Object.keys(unzipSync(out!))).toContain('xl/calcChain.xml')
+})
+
+it('an entry a deeper relationship names with other capitals is renamed', async () => {
+  const bytes = await blankWith((parts) => {
+    parts['xl/drawings/drawing1.xml'] = new TextEncoder().encode('<xdr:wsDr/>')
+    parts['xl/worksheets/_rels/sheet1.xml.rels'] = new TextEncoder().encode(
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/Drawing1.xml"/></Relationships>',
+    )
+  })
+  const { out } = await fixed(bytes)
+  expect(Object.keys(unzipSync(out!))).toContain('xl/drawings/Drawing1.xml')
+})
+
+it('a vendor relationship type never claims a fixed part name', async () => {
+  const { renames } = await renamed(
+    await blankWith((parts) => {
+      parts['xl/Styles.xml'] = new TextEncoder().encode('<vendor/>')
+      delete parts['xl/styles.xml']
+      const rels = text(parts['xl/_rels/workbook.xml.rels'])
+      parts['xl/_rels/workbook.xml.rels'] = new TextEncoder().encode(
+        rels.replace(
+          /<Relationship\b[^>]*\/styles"[^>]*\/>/,
+          '<Relationship Id="rV" Type="https://vendor.example/relationships/styles" Target="Styles.xml"/>',
+        ),
+      )
+    }),
+  )
+  expect(renames.size).toBe(0)
+})
+
+it('a relationship in a processing instruction or a comment names no part', async () => {
+  const { renames } = await renamed(
+    await blankWith((parts) => {
+      // before the live relationship, so either would spell the part first
+      const rels = text(parts['xl/_rels/workbook.xml.rels'])
+      parts['xl/_rels/workbook.xml.rels'] = new TextEncoder().encode(
+        rels.replace(
+          /<Relationships\b[^>]*>/,
+          (root) =>
+            `${root}<?old <Relationship Id="rP" Type="t" Target="Worksheets/sheet1.xml"/> ?>` +
+            '<!-- <Relationship Id="rC" Type="t" Target="WORKSHEETS/sheet1.xml"/> -->',
+        ),
+      )
+    }),
+  )
+  expect(renames.size).toBe(0)
 })
