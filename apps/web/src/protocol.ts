@@ -213,6 +213,8 @@ export type EditorToShell =
         | 'save'
         | 'save-as'
         | 'open'
+        /** a blank tab's own Open (the Image start card): the file takes this tab's place */
+        | 'open-here'
         | 'palette'
         | 'music-library'
         | 'rename'

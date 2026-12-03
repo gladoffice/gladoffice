@@ -16,6 +16,7 @@ import {
 import {
   libraryAddress,
   parseLibraryAddress,
+  withMode,
   withOrigin,
   type LibraryOrigin,
   type LibraryView,
@@ -26,8 +27,14 @@ import { openMusicLibrary } from './music-library.svelte'
 import { ui } from './ui.svelte'
 import { activate, findTab } from './workspace.svelte'
 
-/** the picture, SVG asset or sound library's view while it shows */
-export const libraries = $state<{ view: LibraryView | undefined }>({ view: undefined })
+/**
+ * the picture, SVG asset or sound library's view while it shows, and the origin it was
+ * opened with (the mode dropdown's New file names its tab again, 3)
+ */
+export const libraries = $state<{ view: LibraryView | undefined; opener: LibraryOrigin }>({
+  view: undefined,
+  opener: {},
+})
 
 const parse = (hash: string) => parseLibraryAddress(hash, (id) => !!findTab(id))
 const onLibrary = () => parseLibraryAddress(location.hash) !== undefined
@@ -45,14 +52,21 @@ export function deliverInsert(tabId: string, item: LibraryInsertItem | null): bo
 }
 
 /**
- * Open a library (docs/spec/libraries.md, 2): from Home with no origin, from an editor with
- * `from` its tab, or to insert into a tab (`insert`, and `into` for a page's background).
+ * Open a library (docs/spec/libraries.md, 2 and 3): from Home with no origin (New file), from
+ * an editor for a new file with `new` its tab, or to insert into a tab (`insert`, and `into`
+ * for a page's background).
  */
 export function openLibrary(library: LibraryId, origin: LibraryOrigin = {}): void {
-  const tabId = origin.from ?? origin.insert
+  const tabId = origin.new ?? origin.insert
   if (library === 'music') return openMusicLibrary(tabId ? { from: tabId } : {})
   if (library === 'templates') return openTemplates(origin)
   const view: LibraryView = { library, ...origin }
+  show(view)
+  libraries.opener = origin
+}
+
+/** Show a view: a waiting tab that is no longer the target stops waiting; the address follows. */
+function show(view: LibraryView): void {
   const previous = libraries.view
   if (previous?.insert && previous.insert !== view.insert) deliverInsert(previous.insert, null)
   libraries.view = view
@@ -61,16 +75,26 @@ export function openLibrary(library: LibraryId, origin: LibraryOrigin = {}): voi
 }
 
 /**
+ * The mode dropdown's choice (3): `target` a tab to insert into, undefined for New file. The
+ * address is replaced, so Back still closes the library in one step.
+ */
+export function libraryModeChanged(target: string | undefined): void {
+  const view = libraries.view
+  if (!view) return
+  show(withMode(view, target, libraries.opener))
+}
+
+/**
  * The template gallery on the tab's editor's entry: over Home, its address after the tab's,
  * so closing it returns to the tab (shell.md, Home › Templates). File › New from template…
- * opens it from the tab (`from`), the Templates panel's Open template library to use a
- * template there (`insert`, libraries.md, 5).
+ * opens it for a new file from the tab (`new`), the Templates panel's Open template library
+ * to use a template there (`insert`, libraries.md, 5).
  */
-function openTemplates({ from, insert }: LibraryOrigin): void {
-  const tabId = from ?? insert
+function openTemplates({ new: fresh, insert }: LibraryOrigin): void {
+  const tabId = fresh ?? insert
   const tab = tabId ? findTab(tabId) : undefined
   const route = (tab && categoryGalleryRoute(tileKind(tab.kind, tab.docKind))) ?? galleryRoute()
-  const origin: LibraryOrigin = !tab ? {} : insert ? { insert: tab.id } : { from: tab.id }
+  const origin: LibraryOrigin = !tab ? {} : insert ? { insert: tab.id } : { new: tab.id }
   activate('home', false)
   ui.templateLink = templateRoute(readHashRoute(withOrigin(route, origin)))
 }
@@ -156,7 +180,11 @@ export function followLibraryRoute(hash: string, under = '#/home'): boolean {
   const previous = libraries.view
   if (previous?.insert && previous.insert !== view.insert) deliverInsert(previous.insert, null)
   libraries.view = view
-  if (!previous) address.followed(under)
+  if (!previous) {
+    address.followed(under)
+    const { new: fresh, insert, into } = view
+    libraries.opener = insert ? { insert, ...(into ? { into } : {}) } : fresh ? { new: fresh } : {}
+  }
   const normal = libraryAddress(view)
   if (normal !== hash) history.replaceState(history.state, '', normal)
   return true

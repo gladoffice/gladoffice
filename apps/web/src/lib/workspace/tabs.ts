@@ -325,6 +325,18 @@ export async function openFileWith(file: OfficeFile, kind: EditorKind): Promise<
   await openFile(file)
 }
 
+/**
+ * `next` takes `old`'s place in the strip and `old` closes without asking about its changes:
+ * a blank tab a library item or the Image start card's Open image… reuses
+ * (docs/spec/libraries.md, 3; image-editor.md, Start card).
+ */
+export async function replaceTab(old: Tab, next: Tab): Promise<void> {
+  if (old === next) return
+  const index = workspace.tabs.indexOf(old)
+  await closeTab(old, { discard: true })
+  moveTab(next, index)
+}
+
 /** File › New and New from template… (new-link.svelte.ts, loaded with Home). */
 export async function fileMenuNew(tab: Tab | undefined, fromTemplate: boolean): Promise<void> {
   // a viewer has no new document (docs/spec/viewers.md, The viewer frame)

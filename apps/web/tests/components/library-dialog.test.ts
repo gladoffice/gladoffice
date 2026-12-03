@@ -21,6 +21,8 @@ const calls = vi.hoisted(() => ({
   opened: [] as { name: string; kind: string }[],
   fail: false,
   notices: [] as boolean[],
+  /** the open tabs: an SVG drawing, a document and a design */
+  tabs: [] as { id: string; kind: string; title: string; untouched: boolean; send(m: unknown): void }[],
 }))
 vi.mock('@gladoffice/svg/asset-picker', async () => ({
   default: (await import('./AssetPickerStub.svelte')).default,
@@ -36,14 +38,17 @@ vi.mock('../../src/lib/workspace.svelte', () => ({
     calls.opened.push({ name: file.name, kind })
     return { id: 'new', saveAsFirst: false }
   }),
+  findTab: (id: string) => calls.tabs.find((tab) => tab.id === id),
+  activate: vi.fn(),
+  get workspace() {
+    return { tabs: calls.tabs }
+  },
 }))
 vi.mock('../../src/lib/workspace/state.svelte', () => ({
-  findTab: () => undefined,
+  findTab: (id: string) => calls.tabs.find((tab) => tab.id === id),
   activate: vi.fn(),
-  moveTab: vi.fn(),
-  workspace: { tabs: [] },
 }))
-vi.mock('../../src/lib/workspace/tabs', () => ({ closeTab: vi.fn() }))
+vi.mock('../../src/lib/workspace/tabs', () => ({ replaceTab: vi.fn() }))
 vi.mock('../../src/lib/notices.svelte', () => ({
   notify: vi.fn((_message: unknown, error = false) => calls.notices.push(error)),
 }))
@@ -55,6 +60,11 @@ beforeEach(() => {
   calls.opened = []
   calls.fail = false
   calls.notices = []
+  calls.tabs = [
+    { id: 'drawing', kind: 'svg', title: 'Logo', untouched: false, send: vi.fn() },
+    { id: 'notes', kind: 'docs', title: 'Notes', untouched: false, send: vi.fn() },
+    { id: 'poster', kind: 'design', title: 'Poster', untouched: false, send: vi.fn() },
+  ]
   history.replaceState(null, '', '#/home')
   // jsdom has no modal dialogs: open and close as a browser does
   HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
@@ -129,4 +139,56 @@ it('Close and a click on the backdrop close the dialog', async () => {
   fireEvent.click(second.dialog, { clientX: 20, clientY: 20 })
   expect(second.dialog.open).toBe(false)
   expect(libraries.view).toBeUndefined()
+})
+
+/** the mode dropdown at the right of the view's title */
+const modeSelect = (dialog: HTMLDialogElement) =>
+  dialog.querySelector<HTMLSelectElement>('[data-library-mode] select')!
+
+it('the mode dropdown lists New file and the tabs that can insert', async () => {
+  const { dialog } = await open()
+  const select = modeSelect(dialog)
+  expect(select.getAttribute('aria-label')).toBe('When you choose an item')
+  // from Home: New file; the SVG drawing and the design insert SVG assets, the document does not
+  expect(select.value).toBe('')
+  expect([...select.options].map((o) => [o.value, o.text])).toEqual([
+    ['', 'New file'],
+    ['drawing', 'Insert into Logo'],
+    ['poster', 'Insert into Poster'],
+  ])
+  // there and back: from Home, New file is the bare address
+  fireEvent.change(select, { target: { value: 'drawing' } })
+  expect(location.hash).toBe('#/svg-assets?insert=drawing')
+  fireEvent.change(select, { target: { value: '' } })
+  expect(location.hash).toBe('#/svg-assets')
+})
+
+it('changing the mode replaces the address and the item goes to the chosen tab', async () => {
+  const { dialog, asset } = await open()
+  const replace = vi.spyOn(history, 'replaceState')
+  const push = vi.spyOn(history, 'pushState')
+  fireEvent.change(modeSelect(dialog), { target: { value: 'poster' } })
+  expect(location.hash).toBe('#/svg-assets?insert=poster')
+  expect(replace).toHaveBeenCalled()
+  expect(push).not.toHaveBeenCalled()
+  flushSync()
+  expect(modeSelect(dialog).value).toBe('poster')
+  // never a question: the asset goes into the design, no new tab
+  asset('Dog').click()
+  const poster = calls.tabs[2]!
+  await vi.waitFor(() =>
+    expect(poster.send).toHaveBeenCalledWith({
+      type: 'library-insert',
+      item: { library: 'svg-assets', file: { name: 'svg-dog.svg' } },
+    }),
+  )
+  expect(calls.opened).toEqual([])
+})
+
+it('a library opened to insert starts on that tab and New file keeps the tab', async () => {
+  openLibrary('svg-assets', { insert: 'drawing' })
+  const { dialog } = await open()
+  expect(modeSelect(dialog).value).toBe('drawing')
+  fireEvent.change(modeSelect(dialog), { target: { value: '' } })
+  expect(location.hash).toBe('#/svg-assets?new=drawing')
 })

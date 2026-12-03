@@ -701,10 +701,10 @@ export default {
   libraryPictures: 'Pustaka gambar',
   librarySvgAssets: 'Pustaka aset vektor SVG',
   librarySounds: 'Pustaka efek suara',
-  libraryUseTitle: 'Gunakan {name}?',
-  libraryUseMessage: '{document} sudah berisi konten.',
-  libraryUseOverwrite: 'Timpa yang ada',
-  libraryUseNew: 'Baru',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Riwayat versi',
   versionHistoryMenu: 'Riwayat versi…',

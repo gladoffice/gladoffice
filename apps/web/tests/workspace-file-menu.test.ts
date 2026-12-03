@@ -24,6 +24,7 @@ const f = vi.hoisted(() => ({
     get: vi.fn(async () => undefined),
     rename: vi.fn(async (): Promise<'moved' | 'save-as' | 'none'> => 'none'),
     openFolder: vi.fn(async (): Promise<unknown[]> => []),
+    open: vi.fn(async (): Promise<unknown[]> => []),
   },
   app: undefined as 'desktop' | 'mobile' | undefined,
   askClose: vi.fn(async (): Promise<string> => 'discard'),
@@ -130,7 +131,7 @@ it("File New opens a blank document of the tab's kind; Open with reopens and rem
   // New from template: the gallery on its category, over Home, from this tab (libraries.md, 2)
   context.request!('new-from-template')
   await vi.waitFor(() =>
-    expect(ui.templateLink).toEqual({ params: `category=website-app&from=${site.id}` }),
+    expect(ui.templateLink).toEqual({ params: `category=website-app&new=${site.id}` }),
   )
   expect(workspace.workspace.active).toBe('home')
   // the Templates panel's Open template library: the same gallery, to use a template here (5)
@@ -193,7 +194,7 @@ it('File New in a video tab makes a new blank video, and New from template opens
   // New from template: the gallery on the Video entry, over Home
   context.request!('new-from-template')
   await vi.waitFor(() =>
-    expect(ui.templateLink).toEqual({ params: `category=videos&from=${video.id}` }),
+    expect(ui.templateLink).toEqual({ params: `category=videos&new=${video.id}` }),
   )
 })
 
@@ -248,9 +249,9 @@ it('File New from asset and New from image library open their libraries from the
   const { libraries } = await import('../src/lib/libraries.svelte')
   context.request!('new-from-template')
   await vi.waitFor(() =>
-    expect(libraries.view).toEqual({ library: 'svg-assets', from: drawing.id }),
+    expect(libraries.view).toEqual({ library: 'svg-assets', new: drawing.id }),
   )
-  expect(location.hash).toBe(`#/svg-assets?from=${drawing.id}`)
+  expect(location.hash).toBe(`#/svg-assets?new=${drawing.id}`)
   // no new tab and never the gallery over Home
   expect(workspace.workspace.tabs).toHaveLength(1)
   expect(ui.templateLink).toBeUndefined()
@@ -261,7 +262,7 @@ it('File New from asset and New from image library open their libraries from the
   const imageContext = await mount(image)
   expect(workspace.fileMenuState(image)).toMatchObject({ newFrom: 'imageLibrary' })
   imageContext.request!('new-from-template')
-  await vi.waitFor(() => expect(libraries.view).toEqual({ library: 'pictures', from: image.id }))
+  await vi.waitFor(() => expect(libraries.view).toEqual({ library: 'pictures', new: image.id }))
   expect(workspace.workspace.tabs).toHaveLength(2)
 })
 
@@ -314,6 +315,36 @@ it('the File menu offers Open folder… only in the desktop app', async () => {
   )
   context.request!('open-folder')
   await vi.waitFor(() => expect(f.notify).toHaveBeenCalled())
+})
+
+it("a blank tab's own Open puts the file in its place, no extra tab left behind", async () => {
+  // the Image start card's Open image… (docs/spec/image-editor.md, Start card)
+  const photo: OfficeFile = {
+    id: 'photo',
+    name: 'Photo.png',
+    bytes: new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
+    mimeType: 'image/png',
+    lastModified: 1,
+  }
+  const other = workspace.createTab('docs', csv)
+  const blank = workspace.createTab('image')
+  expect(blank.untouched).toBe(true)
+  const context = await mount(blank)
+  f.files.open.mockResolvedValueOnce([photo])
+  context.request!('open-here')
+  await vi.waitFor(() =>
+    expect(workspace.workspace.tabs.map((tab) => tab.file?.name)).toEqual(['sales.csv', 'Photo.png']),
+  )
+  expect(blank.closed).toBe(true)
+  expect(workspace.workspace.tabs[0]).toBe(other)
+  // a tab that was edited meanwhile is kept: the file opens beside it
+  const used = workspace.createTab('image')
+  used.untouched = false
+  const usedContext = await mount(used)
+  f.files.open.mockResolvedValueOnce([{ ...photo, id: 'photo-2', name: 'Other.png' }])
+  usedContext.request!('open-here')
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(4))
+  expect(used.closed).toBeFalsy()
 })
 
 it('the shell offers the Save As types of an editor that writes more than one', async () => {

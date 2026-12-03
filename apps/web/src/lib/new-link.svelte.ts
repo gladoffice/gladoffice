@@ -50,10 +50,10 @@ export function newFromTemplateLike(tab: Tab): void {
   const { id } = categoryOf(tab)
   if (id === 'scene3d') return openSceneList()
   // File › New from asset… in the SVG Vector editor (svg-editor.md, SVG assets)
-  if (id === 'svg') return openLibrary('svg-assets', { from: tab.id })
+  if (id === 'svg') return openLibrary('svg-assets', { new: tab.id })
   // File › New from image library… in the Image editor (image-editor.md, Image library)
-  if (id === 'image') return openLibrary('pictures', { from: tab.id })
-  openLibrary('templates', { from: tab.id })
+  if (id === 'image') return openLibrary('pictures', { new: tab.id })
+  openLibrary('templates', { new: tab.id })
 }
 
 /**

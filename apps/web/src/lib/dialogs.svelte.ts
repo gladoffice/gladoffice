@@ -4,14 +4,11 @@ import { platform } from '@gladoffice/platform'
 import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
 
 export type CloseAnswer = 'cancel' | 'discard' | 'save'
-/** a library item for a document with content (docs/spec/libraries.md, 3) */
-export type LibraryUseAnswer = 'overwrite' | 'new' | 'cancel'
 
 /** The shell dialogs; their components show whichever request is pending. */
 export const dialogs = $state<{
   /** `kind`: the tab's kind, whose colour fills the primary button */
   close?: { name: string; kind?: string; answer(value: CloseAnswer): void }
-  libraryUse?: { name: string; document: string; answer(value: LibraryUseAnswer): void }
   saveReady?: { name: string; kind?: string; start(): void; cancel(): void }
   confirm?: {
     title: string
@@ -158,22 +155,6 @@ export function askClose(name: string, kind?: string): Promise<CloseAnswer> {
         resolve(value)
       },
     }
-  })
-}
-
-/**
- * A library item chosen from its own editor whose document has content (docs/spec/libraries.md,
- * 3): Overwrite current, New (the default) or Cancel; Escape is Cancel.
- */
-export function askLibraryUse(name: string, document: string): Promise<LibraryUseAnswer> {
-  dialogs.libraryUse?.answer('cancel')
-  return new Promise((resolve) => {
-    // $state stores a proxy of the request, so it is recognized by its function
-    function answer(value: LibraryUseAnswer): void {
-      if (dialogs.libraryUse?.answer === answer) dialogs.libraryUse = undefined
-      resolve(value)
-    }
-    dialogs.libraryUse = { name, document, answer }
   })
 }
 

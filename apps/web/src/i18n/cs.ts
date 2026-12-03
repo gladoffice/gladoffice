@@ -703,10 +703,10 @@ export default {
   libraryPictures: 'Knihovna obrázků',
   librarySvgAssets: 'Knihovna vektorových SVG grafik',
   librarySounds: 'Knihovna zvukových efektů',
-  libraryUseTitle: 'Použít {name}?',
-  libraryUseMessage: 'Dokument {document} již není prázdný.',
-  libraryUseOverwrite: 'Přepsat aktuální',
-  libraryUseNew: 'Nový',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Historie verzí',
   versionHistoryMenu: 'Historie verzí…',

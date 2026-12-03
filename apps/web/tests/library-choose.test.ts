@@ -1,26 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Choosing a library item (docs/spec/libraries.md, 3 and 5).
+// Choosing a library item (docs/spec/libraries.md, 3 and 5): it never asks.
 import { expect, it, vi } from 'vitest'
 import type { LibraryInsertItem } from '@gladoffice/platform'
 
 // the rule runs on the host each test gives it, not on the workspace
-vi.mock('../src/lib/dialogs.svelte', () => ({ askLibraryUse: vi.fn() }))
 vi.mock('../src/lib/libraries.svelte', () => ({ deliverInsert: vi.fn() }))
 vi.mock('../src/lib/workspace/state.svelte', () => ({
-  workspace: { tabs: [] },
   findTab: vi.fn(),
-  moveTab: vi.fn(),
   activate: vi.fn(),
 }))
-vi.mock('../src/lib/workspace/tabs', () => ({ closeTab: vi.fn() }))
+vi.mock('../src/lib/workspace/tabs', () => ({ replaceTab: vi.fn() }))
 
 import {
   chooseLibraryItem,
   type ChooseHost,
   type LibraryChoice,
 } from '../src/lib/library-choose'
-import type { LibraryUseAnswer } from '../src/lib/dialogs.svelte'
 import type { Tab } from '../src/lib/workspace.svelte'
 import { tileKind } from '../src/file-kind'
 import { templateEditor } from '../src/template-counts'
@@ -33,12 +29,11 @@ interface FakeTab {
   untouched: boolean
 }
 
-function setup(tabs: FakeTab[], answer: LibraryUseAnswer = 'new') {
+function setup(tabs: FakeTab[]) {
   const strip = [...tabs] as unknown as Tab[]
   const sent: [string, LibraryInsertItem][] = []
   const host: ChooseHost = {
     findTab: (id) => strip.find((tab) => tab.id === id),
-    ask: vi.fn(async () => answer),
     insert: (tab, item) => void sent.push([tab.id, item]),
     async replace(old, next) {
       const index = strip.indexOf(old)
@@ -67,55 +62,36 @@ const blankImage: FakeTab = { id: 'img', kind: 'image', title: 'Untitled image',
 const usedImage: FakeTab = { id: 'img', kind: 'image', title: 'Holiday.png', untouched: false }
 
 it('an item from Home opens as a new document', async () => {
-  const { host, close, choice, ids } = setup([blankImage])
+  const { close, choice, ids, host } = setup([blankImage])
   expect(await chooseLibraryItem(choice('image'), {}, close, host)).toBe('new')
   expect(ids()).toEqual(['img', 'new-1'])
   expect(close).toHaveBeenCalledWith()
-  expect(host.ask).not.toHaveBeenCalled()
 })
 
 it('an item from another editor opens as a new document', async () => {
   const slides: FakeTab = { id: 'deck', kind: 'design', docKind: 'deck', title: 'Deck', untouched: true }
   const { host, close, choice, ids } = setup([slides])
-  expect(await chooseLibraryItem(choice('image'), { from: 'deck' }, close, host)).toBe('new')
+  expect(await chooseLibraryItem(choice('image'), { new: 'deck' }, close, host)).toBe('new')
   expect(ids()).toEqual(['deck', 'new-1'])
-  expect(host.ask).not.toHaveBeenCalled()
   // a tab that is gone counts as Home
-  expect(await chooseLibraryItem(choice('image'), { from: 'closed' }, close, host)).toBe('new')
+  expect(await chooseLibraryItem(choice('image'), { new: 'closed' }, close, host)).toBe('new')
 })
 
 it('an item from its own editor applies to an empty document in its tab', async () => {
   const other: FakeTab = { id: 'doc', kind: 'docs', title: 'Notes', untouched: false }
   const { host, close, choice, ids } = setup([blankImage, other])
-  expect(await chooseLibraryItem(choice('image'), { from: 'img' }, close, host)).toBe('applied')
+  expect(await chooseLibraryItem(choice('image'), { new: 'img' }, close, host)).toBe('applied')
   // the item's tab takes the empty tab's place
   expect(ids()).toEqual(['new-1', 'doc'])
   expect(close).toHaveBeenCalledOnce()
-  expect(host.ask).not.toHaveBeenCalled()
 })
 
-it('an item from its own editor asks before overwriting a document with content', async () => {
-  const overwrite = setup([usedImage], 'overwrite')
-  expect(
-    await chooseLibraryItem(overwrite.choice('image'), { from: 'img' }, overwrite.close, overwrite.host),
-  ).toBe('applied')
-  expect(overwrite.host.ask).toHaveBeenCalledWith('Red fox', 'Holiday.png')
-  expect(overwrite.ids()).toEqual(['new-1'])
-  const fresh = setup([usedImage], 'new')
-  expect(await chooseLibraryItem(fresh.choice('image'), { from: 'img' }, fresh.close, fresh.host)).toBe(
-    'new',
-  )
-  expect(fresh.ids()).toEqual(['img', 'new-1'])
-})
-
-it('Cancel leaves the document and the library as they were', async () => {
-  const { host, close, choice, ids } = setup([usedImage], 'cancel')
-  const picture = choice('image')
-  const load = vi.spyOn(picture, 'load')
-  expect(await chooseLibraryItem(picture, { from: 'img' }, close, host)).toBe('cancelled')
-  expect(ids()).toEqual(['img'])
-  expect(close).not.toHaveBeenCalled()
-  expect(load).not.toHaveBeenCalled()
+it('an item opens beside a document with content without asking', async () => {
+  const { host, close, choice, ids } = setup([usedImage])
+  expect(await chooseLibraryItem(choice('image'), { new: 'img' }, close, host)).toBe('new')
+  // the document is left as it is; nothing to answer
+  expect(ids()).toEqual(['img', 'new-1'])
+  expect(close).toHaveBeenCalledOnce()
 })
 
 it('insert mode sends the item to its tab and closes the library', async () => {
@@ -140,14 +116,14 @@ it("a template's editor is the editor it opens in", async () => {
   expect(tileKind('design', 'video')).toBe(templateEditor('social-story'))
   const video: FakeTab = { id: 'v', kind: 'design', docKind: 'video', title: 'Clip', untouched: true }
   const { host, close, choice, ids } = setup([video])
-  expect(await chooseLibraryItem(choice('movie', 'design'), { from: 'v' }, close, host)).toBe(
+  expect(await chooseLibraryItem(choice('movie', 'design'), { new: 'v' }, close, host)).toBe(
     'applied',
   )
   expect(ids()).toEqual(['new-1'])
   // a Design template is another editor's for a video tab
   const clip: FakeTab = { id: 'c', kind: 'design', docKind: 'video', title: 'Clip', untouched: true }
   const other = setup([clip])
-  expect(await chooseLibraryItem(other.choice('design'), { from: 'c' }, other.close, other.host)).toBe(
+  expect(await chooseLibraryItem(other.choice('design'), { new: 'c' }, other.close, other.host)).toBe(
     'new',
   )
   expect(other.ids()).toEqual(['c', 'new-1'])
@@ -162,17 +138,15 @@ it("the Templates panel's library sends a template to its own editor only", asyn
     insert: async () => item,
     ownEditorOnly: true,
   })
-  // a presentation: to the deck's editor, which asks how to use it; never the shell's question
+  // a presentation: to the deck's editor, which asks how to use it
   expect(await chooseLibraryItem(template('slides'), { insert: 'deck' }, close, host)).toBe(
     'inserted',
   )
   expect(sent).toEqual([['deck', item]])
   expect(close).toHaveBeenCalledWith('deck')
   expect(host.activate).toHaveBeenCalledWith('deck')
-  expect(host.ask).not.toHaveBeenCalled()
   // a website template is another editor's: a new document beside the deck
   expect(await chooseLibraryItem(template('web'), { insert: 'deck' }, close, host)).toBe('new')
   expect(sent).toHaveLength(1)
   expect(ids()).toEqual(['deck', 'new-1'])
-  expect(host.ask).not.toHaveBeenCalled()
 })

@@ -12,7 +12,7 @@
   import GalleryFrame from '@gladoffice/ui/svelte/GalleryFrame.svelte'
   import GalleryGrid from '@gladoffice/ui/svelte/GalleryGrid.svelte'
   import { watchQueryPositions, type QueryPositions } from '@gladoffice/platform/search-lexicon'
-  import { untrack } from 'svelte'
+  import { untrack, type Snippet } from 'svelte'
   import {
     SVG_ASSET_CATEGORIES,
     SVG_ASSET_STYLES,
@@ -64,6 +64,8 @@
     href?: (category: string | undefined) => string
     /** the user changed the category or the search */
     onView?: (view: { category?: string; query: string }) => void
+    /** the host's control at the right of the heading (the shell's mode dropdown) */
+    headingAside?: Snippet
   }
   let {
     lang,
@@ -75,6 +77,7 @@
     query: wantedQuery,
     href,
     onView,
+    headingAside,
   }: Props = $props()
 
   /** a category id of the library's, or All for anything else */
@@ -221,6 +224,7 @@
       report()
     }}
     heading={category ? labels.categories[category] : labels.title}
+    {headingAside}
     labels={{
       categories: labels.categoriesTitle,
       all: labels.all,

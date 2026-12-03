@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// The libraries' addresses (docs/spec/libraries.md, 1): the picture, SVG asset and sound
+// The libraries' addresses (docs/spec/libraries.md, 1 and 3): the picture, SVG asset and sound
 // libraries' `#/pictures`, `#/svg-assets` and `#/sounds` with their view (`category`, `q`, and
-// the image library's `type`) and
-// where they were opened (`from`, `insert`, `into`); the template gallery and the music
-// library keep their own parameters and take the same origin after them. Pure, no DOM.
+// the image library's `type`) and what choosing does (`new`, or `insert` and `into`; the
+// former `from` is read as `new`); the template gallery and the music library keep their own
+// parameters and take the same origin after them. Pure, no DOM.
 import { FEATURE_SVG } from '@gladoffice/platform/features'
 import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
 
@@ -11,12 +11,47 @@ import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
 export type OverlayLibrary = 'pictures' | 'svg-assets' | 'sounds'
 export const OVERLAY_LIBRARIES: readonly OverlayLibrary[] = ['pictures', 'svg-assets', 'sounds']
 
-/** Where a library was opened: plainly from a tab, or to insert into one (5). */
+/**
+ * What choosing an item does (3): New file (no origin, or `new`, the tab it was opened from,
+ * reused when empty), or Insert into the `insert` tab (5).
+ */
 export interface LibraryOrigin {
-  from?: string
+  new?: string
   insert?: string
   /** with `insert`: the picture is for the page's background */
   into?: 'background'
+}
+
+/** the tab kinds that insert each library's items: its own editor's and the design editors' */
+const INSERTS: Record<OverlayLibrary, readonly string[]> = {
+  pictures: ['image', 'design', 'slides'],
+  'svg-assets': ['svg', 'design', 'slides'],
+  sounds: ['audio', 'design', 'slides'],
+}
+
+/** Whether a tab of `kind` inserts `library`'s items (the mode dropdown's tabs, 3). */
+export const canInsertLibrary = (library: OverlayLibrary, kind: string): boolean =>
+  INSERTS[library].includes(kind)
+
+/**
+ * The view with the mode dropdown's choice (3): `target` a tab to insert into, undefined for
+ * New file. `opener` is the origin the library was opened with: New file names its tab (to
+ * reuse when empty), and only its tab keeps `into`.
+ */
+export function withMode(
+  view: LibraryView,
+  target: string | undefined,
+  opener: LibraryOrigin,
+): LibraryView {
+  const { new: _new, insert: _insert, into: _into, ...rest } = view
+  if (target)
+    return {
+      ...rest,
+      insert: target,
+      ...(target === opener.insert && opener.into ? { into: opener.into } : {}),
+    }
+  const tab = opener.new ?? opener.insert
+  return tab ? { ...rest, new: tab } : rest
 }
 
 /** A view of the picture, SVG asset or sound library, and where it was opened. */
@@ -44,24 +79,27 @@ const OVERLAY_ADDRESS = /^#\/?(pictures|svg-assets|sounds)\/?(?:\?(.*))?$/
 /** The library's bare address: its default view, opened from Home. */
 export const libraryRoute = (library: OverlayLibrary): string => `#/${library}`
 
+/** the origin's parameters; `from` is the former name of `new` */
+const ORIGIN_PARAMS = ['new', 'from', 'insert', 'into']
+
 /**
- * `from`, `insert` and `into` read from an address's parameters; a tab `isOpen` does not know
- * is dropped, and `into` only goes with `insert`.
+ * `new` (or the former `from`), `insert` and `into` read from an address's parameters; a tab
+ * `isOpen` does not know is dropped, and `into` only goes with `insert`.
  */
 function readOrigin(params: URLSearchParams, isOpen: (tabId: string) => boolean): LibraryOrigin {
   const insert = params.get('insert')
   if (insert && isOpen(insert))
     return { insert, ...(params.get('into') === 'background' ? { into: 'background' } : {}) }
-  const from = params.get('from')
-  return from && isOpen(from) ? { from } : {}
+  const tab = params.get('new') ?? params.get('from')
+  return tab && isOpen(tab) ? { new: tab } : {}
 }
 
-/** Add an origin's parameters, in their order (`from`, or `insert` then `into`). */
+/** Add an origin's parameters, in their order (`new`, or `insert` then `into`). */
 function addOrigin(params: URLSearchParams, origin: LibraryOrigin): void {
   if (origin.insert) {
     params.append('insert', origin.insert)
     if (origin.into) params.append('into', origin.into)
-  } else if (origin.from) params.append('from', origin.from)
+  } else if (origin.new) params.append('new', origin.new)
 }
 
 /**
@@ -127,7 +165,7 @@ export function splitOrigin(
 ): { params: string; origin: LibraryOrigin } {
   const search = new URLSearchParams(params)
   const origin = readOrigin(search, isOpen)
-  if (!['from', 'insert', 'into'].some((name) => search.has(name))) return { params, origin }
-  for (const name of ['from', 'insert', 'into']) search.delete(name)
+  if (!ORIGIN_PARAMS.some((name) => search.has(name))) return { params, origin }
+  for (const name of ORIGIN_PARAMS) search.delete(name)
   return { params: search.toString(), origin }
 }

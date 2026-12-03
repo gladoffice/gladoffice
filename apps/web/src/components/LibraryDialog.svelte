@@ -2,7 +2,8 @@
 <script lang="ts">
   // The picture, SVG asset and sound libraries over the shell (docs/spec/libraries.md, 1 and
   // 7): one dialog in the gallery frame that loads the view it shows when it first shows it.
-  // A chosen item follows the libraries' rule (library-choose.ts). Loaded on first open; the
+  // A chosen item does what the mode dropdown at the right of the view's title says (New file
+  // or Insert into a tab; libraries.md, 3; library-choose.ts). Loaded on first open; the
   // template gallery's dialog frame, in the artboard chrome's colours.
   import '@gladoffice/artboard/styles.css'
   import '@gladoffice/ui/gallery-dialog.css'
@@ -10,18 +11,20 @@
   import type { OfficeFile } from '@gladoffice/platform'
   import type { SvgAsset } from '@gladoffice/svg/samples'
   import type { pictureFile } from '@gladoffice/image-editor/library-file'
-  import { libraryAddress, type OverlayLibrary } from '../libraries'
+  import GalleryFilterSelect from '@gladoffice/ui/svelte/GalleryFilterSelect.svelte'
+  import { canInsertLibrary, libraryAddress, type OverlayLibrary } from '../libraries'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { chooseLibraryItem, type LibraryChoice } from '../lib/library-choose'
   import {
     libraries,
     libraryChosen,
     libraryClosed,
+    libraryModeChanged,
     libraryViewChanged,
   } from '../lib/libraries.svelte'
   import { notify } from '../lib/notices.svelte'
   import { theme } from '../lib/theme.svelte'
-  import { createTab } from '../lib/workspace.svelte'
+  import { createTab, workspace } from '../lib/workspace.svelte'
   import { svgAssetFile } from '../svg-assets'
 
   type PicturePick = Parameters<typeof pictureFile>[0]
@@ -81,6 +84,7 @@
         insert: async () => ({
           library: 'pictures',
           file: await file(),
+          ...(pick.title ? { name: pick.title } : {}),
           ...(into ? { into } : {}),
         }),
       }
@@ -132,7 +136,20 @@
           type: view.type,
         })
       : ''
+  /** the mode dropdown's choices: New file, then every open tab that inserts these items */
+  const modes = $derived(
+    view
+      ? [
+          { value: '', label: t('libraryModeNew') },
+          ...workspace.tabs
+            .filter((tab) => canInsertLibrary(view.library, tab.kind))
+            .map((tab) => ({ value: tab.id, label: t('libraryModeInsert', { name: tab.title }) })),
+        ]
+      : [],
+  )
+
   const common = $derived({
+    headingAside: mode,
     lang: currentLang(),
     category: view?.category,
     query: view?.query,
@@ -154,6 +171,16 @@
     )
   }
 </script>
+
+{#snippet mode()}
+  <span class="library-mode" data-library-mode>
+    <GalleryFilterSelect
+      bind:value={() => view?.insert ?? '', (value) => libraryModeChanged(value || undefined)}
+      options={modes}
+      label={t('libraryMode')}
+    />
+  </span>
+{/snippet}
 
 <!-- Escape closes it from the keyboard; the backdrop click is the pointer's way out -->
 <dialog

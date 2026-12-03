@@ -17,7 +17,7 @@ import {
   supportedExtensions,
 } from '../../file-kind'
 import { contentDigest } from './editor'
-import { createTab, openFileWith } from './tabs'
+import { createTab, openFileWith, replaceTab } from './tabs'
 import { fromTemplate, isTemplate } from '../../templates'
 import { hasRecoveryChanges } from '../../recovery'
 import { messageForError } from '../error-message'
@@ -158,12 +158,22 @@ export async function openFile(
 
 let opening = false
 
-export async function openFiles(accept = supportedExtensions): Promise<void> {
+export async function openFiles(
+  accept = supportedExtensions,
+  /**
+   * a blank tab the first file takes the place of while it is still blank (the Image start
+   * card's Open image…, docs/spec/image-editor.md, Start card)
+   */
+  into?: Tab,
+): Promise<void> {
   if (opening) return
   opening = true
   try {
     const files = await platform.files.open({ accept, multiple: true })
-    for (const file of files) await openFile(file)
+    for (const [index, file] of files.entries()) {
+      const tab = await openFile(file)
+      if (index === 0 && tab && into?.untouched && !into.closed) await replaceTab(into, tab)
+    }
     await refreshRecent()
   } catch (error) {
     if (!isPlatformCancellation(error))

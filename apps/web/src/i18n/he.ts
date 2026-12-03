@@ -678,10 +678,10 @@ export default {
   libraryPictures: 'ספריית תמונות',
   librarySvgAssets: 'ספריית משאבי SVG וקטוריים',
   librarySounds: 'ספריית אפקטים קוליים',
-  libraryUseTitle: 'להשתמש ב-{name}?',
-  libraryUseMessage: '{document} כבר מכיל תוכן.',
-  libraryUseOverwrite: 'דריסת הנוכחי',
-  libraryUseNew: 'חדש',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'היסטוריית גרסאות',
   versionHistoryMenu: 'היסטוריית גרסאות…',

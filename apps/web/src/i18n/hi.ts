@@ -694,10 +694,10 @@ export default {
   libraryPictures: 'इमेज लाइब्रेरी',
   librarySvgAssets: 'SVG वेक्टर एसेट लाइब्रेरी',
   librarySounds: 'ध्वनि प्रभाव लाइब्रेरी',
-  libraryUseTitle: '{name} का उपयोग करें?',
-  libraryUseMessage: '{document} में पहले से सामग्री है।',
-  libraryUseOverwrite: 'मौजूदा को ओवरराइट करें',
-  libraryUseNew: 'नया',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'वर्शन इतिहास',
   versionHistoryMenu: 'वर्शन इतिहास…',

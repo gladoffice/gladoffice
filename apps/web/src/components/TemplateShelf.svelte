@@ -269,7 +269,7 @@
       }
       return tab
     }
-    if (!origin.from && !origin.insert) {
+    if (!origin.new && !origin.insert) {
       close()
       make()
       return

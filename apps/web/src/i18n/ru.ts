@@ -709,10 +709,10 @@ export default {
   libraryPictures: 'Библиотека изображений',
   librarySvgAssets: 'Библиотека векторных ресурсов SVG',
   librarySounds: 'Библиотека звуковых эффектов',
-  libraryUseTitle: 'Использовать {name}?',
-  libraryUseMessage: 'Документ «{document}» уже не пуст.',
-  libraryUseOverwrite: 'Перезаписать текущий',
-  libraryUseNew: 'Создать',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'История версий',
   versionHistoryMenu: 'История версий…',

@@ -711,10 +711,10 @@ export default {
   libraryPictures: 'Biblioteca de imágenes',
   librarySvgAssets: 'Biblioteca de recursos vectoriales SVG',
   librarySounds: 'Biblioteca de efectos de sonido',
-  libraryUseTitle: '¿Usar {name}?',
-  libraryUseMessage: '{document} ya tiene contenido.',
-  libraryUseOverwrite: 'Sobrescribir el actual',
-  libraryUseNew: 'Nuevo',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Historial de versiones',
   versionHistoryMenu: 'Historial de versiones…',

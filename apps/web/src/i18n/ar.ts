@@ -689,10 +689,10 @@ export default {
   libraryPictures: 'مكتبة الصور',
   librarySvgAssets: 'مكتبة موارد SVG المتجهة',
   librarySounds: 'مكتبة المؤثرات الصوتية',
-  libraryUseTitle: 'استخدام {name}؟',
-  libraryUseMessage: '{document} يحتوي بالفعل على محتوى.',
-  libraryUseOverwrite: 'الكتابة فوق الحالي',
-  libraryUseNew: 'جديد',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'محفوظات الإصدارات',
   versionHistoryMenu: 'محفوظات الإصدارات…',

@@ -26,7 +26,7 @@ const address = hashOverlay((hash) => musicLibraryParams(hash) !== undefined)
 const libraryAddress = () =>
   withOrigin(
     musicLibrary.params ? `${MUSIC_LIBRARY_ROUTE}?${musicLibrary.params}` : MUSIC_LIBRARY_ROUTE,
-    musicLibrary.from ? { from: musicLibrary.from } : {},
+    musicLibrary.from ? { new: musicLibrary.from } : {},
   )
 
 /**
@@ -71,7 +71,7 @@ export function followMusicLibraryRoute(hash: string, under = '#/home'): boolean
     // a tab that is not open (a reload, a shared link) is dropped (libraries.md, 1)
     const own = splitOrigin(params, (id) => !!findTab(id))
     musicLibrary.params = own.params
-    musicLibrary.from = own.origin.from ?? ''
+    musicLibrary.from = own.origin.new ?? ''
     if (!musicLibrary.open) address.followed(under)
     musicLibrary.open = true
     return true
@@ -124,7 +124,7 @@ export async function openLibraryPiece(piece: { name: string; text: string }): P
   const { chooseLibraryItem } = await import('./library-choose')
   await chooseLibraryItem(
     { editor: 'music', name: piece.name, load: async () => make },
-    { from: musicLibrary.from },
+    { new: musicLibrary.from },
     close,
   )
 }

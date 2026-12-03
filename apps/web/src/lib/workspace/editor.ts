@@ -224,6 +224,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     // File › Save with note… in a git folder (docs/spec/git-folder.md)
     else if (data.command === 'save-with-note') void saveTab(tab, false, { askNote: true })
     else if (data.command === 'open') void openFiles()
+    else if (data.command === 'open-here') void openFiles(undefined, tab)
     else if (data.command === 'open-folder') void openFolder()
     else if (data.command === 'palette') ui.paletteOpen = true
     // the music editor's File › Music library (docs/spec/music-library.md, Shell)
@@ -247,15 +248,15 @@ function keepNewerFile(tab: Tab): void {
 }
 
 /**
- * A library over the tab (docs/spec/libraries.md, 2 and 5): plainly, from this tab, or to
- * insert into it.
+ * A library over the tab (docs/spec/libraries.md, 2, 3 and 5): New file from this tab (`new`,
+ * reused when empty), or to insert into it.
  */
 function openTabLibrary(tab: Tab, library: LibraryId, options: LibraryOpenOptions = {}): void {
   openLibrary(
     library,
     options.insert
       ? { insert: tab.id, ...(options.into === 'background' ? { into: 'background' } : {}) }
-      : { from: tab.id },
+      : { new: tab.id },
   )
 }
 

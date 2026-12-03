@@ -689,10 +689,10 @@ export default {
   libraryPictures: '이미지 라이브러리',
   librarySvgAssets: 'SVG 벡터 에셋 라이브러리',
   librarySounds: '효과음 라이브러리',
-  libraryUseTitle: '{name}을(를) 사용하시겠습니까?',
-  libraryUseMessage: '{document}에 이미 내용이 있습니다.',
-  libraryUseOverwrite: '현재 문서 덮어쓰기',
-  libraryUseNew: '새로 만들기',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
   // Version history (docs/spec/version-history.md)
   versionHistory: '버전 기록',
   versionHistoryMenu: '버전 기록…',

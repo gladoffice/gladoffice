@@ -121,6 +121,8 @@ export interface EditorContext {
       | 'save'
       | 'save-as'
       | 'open'
+      /** Open, the first file in this tab's place while it is still blank (a start card) */
+      | 'open-here'
       | 'music-library'
       | 'rename'
       | 'new'
@@ -146,9 +148,10 @@ export interface EditorContext {
    */
   pickSvgAsset?(): Promise<OfficeFile | null>
   /**
-   * Open one of the shell's libraries over this editor (docs/spec/libraries.md, 2 and 5):
-   * plainly (`from` this tab: a chosen item follows the new, apply or ask rule) or, with
-   * `insert`, to insert the chosen item here (`insertLibraryItem`).
+   * Open one of the shell's libraries over this editor (docs/spec/libraries.md, 2, 3 and 5):
+   * in its New file mode (`new` this tab: a chosen item takes an empty tab's place, else
+   * opens in a new tab) or, with `insert`, to insert the chosen item here
+   * (`insertLibraryItem`).
    */
   openLibrary?(library: LibraryId, options?: LibraryOpenOptions): void
   /**
@@ -339,8 +342,11 @@ export interface LibraryOpenOptions {
 }
 /** An item a library in insert mode hands its editor (docs/spec/libraries.md, 5). */
 export type LibraryInsertItem =
-  /** a picture's bytes; `into: 'background'` for the page's background */
-  | { library: 'pictures'; file: OfficeFile; into?: 'background' }
+  /**
+   * a picture's bytes and its title in the interface language (the Image editor's layer
+   * name); `into: 'background'` for the page's background
+   */
+  | { library: 'pictures'; file: OfficeFile; name?: string; into?: 'background' }
   /** an SVG asset's file and, for a library asset, its pack (svg-asset-library.md, 13 Provenance) */
   | { library: 'svg-assets'; file: OfficeFile; pack?: string }
   /** a built-in sound (an SfxId) and its name in the interface language */
