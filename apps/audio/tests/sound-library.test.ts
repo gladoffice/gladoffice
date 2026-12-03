@@ -196,8 +196,24 @@ describe('the sound effects library', () => {
     const plain = new MouseEvent('click', { bubbles: true, cancelable: true })
     link.dispatchEvent(plain)
     expect(plain.defaultPrevented).toBe(true)
-    expect(openLibrary).toHaveBeenCalledWith('sounds')
+    // to insert here, at the cursor (libraries.md, 3 and 5)
+    expect(openLibrary).toHaveBeenCalledWith('sounds', { insert: true })
     flushSync()
     expect(ui.host.querySelector('[data-command="audio.Sound effects library"]')).toBeNull()
+  })
+
+  it('a library sound sent to the Audio editor goes in at the cursor', async () => {
+    const ctx = await open()
+    const handle = ui.handle!
+    // another library's item is not this editor's: nothing to undo
+    await handle.insertLibraryItem!({ library: 'templates', id: 'x', lang: 'en' })
+    expect(handle.undo!()).toBe(false)
+    await handle.insertLibraryItem!({ library: 'sounds', sound: 'pop', name: 'Pop' })
+    // an edit of this document (the pop's 0.15 s), one undo step
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    flushSync()
+    expect(ui.host.textContent).toContain('Length 0:00.150')
+    expect(handle.undo!()).toBe(true)
+    expect(handle.undo!()).toBe(false)
   })
 })

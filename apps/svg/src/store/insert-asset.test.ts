@@ -6,7 +6,7 @@ import { exportStaticSvg } from '../io/svg-export'
 import { makeProject, rect } from '../bones/testing'
 import type { GroupNode } from '../model/types'
 import { Editor, type EditorHost } from './editor.svelte'
-import { insertAsset, insertAssetFromPicker } from './insert-asset'
+import { insertAsset, insertAssetFromPicker, insertLibraryItem } from './insert-asset'
 import { enterMode } from './mode'
 
 /** a library-style asset with a gradient `g-1` in the given colours */
@@ -92,5 +92,29 @@ describe('insert an SVG asset', () => {
     const none = editorWith()
     await insertAssetFromPicker(none)
     expect(none.document.canUndo()).toBe(false)
+  })
+
+  it('a library asset sent to the SVG editor joins the drawing as one group', () => {
+    // the shell library's Insert into this drawing (docs/spec/libraries.md, 3 and 5)
+    const editor = editorWith()
+    const roots = editor.document.project.rootIds.length
+    const file = {
+      id: 'star',
+      name: 'Star.svg',
+      bytes: STAR,
+      mimeType: 'image/svg+xml',
+      lastModified: 1,
+    }
+    insertLibraryItem(editor, { library: 'svg-assets', file })
+    const project = editor.document.project
+    expect(project.rootIds).toHaveLength(roots + 1)
+    const group = project.nodes[project.rootIds.at(-1)!] as GroupNode
+    expect(group.name).toBe('Star')
+    expect(editor.selection.selectedIds).toEqual([group.id])
+    // one undo step; another library's item is not this editor's
+    editor.document.undo()
+    expect(editor.document.project.rootIds).toHaveLength(roots)
+    insertLibraryItem(editor, { library: 'sounds', sound: 'pop', name: 'Pop' })
+    expect(editor.document.canUndo()).toBe(false)
   })
 })

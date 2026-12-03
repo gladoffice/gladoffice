@@ -86,13 +86,16 @@
     void c.insertSound(id, label)
   }
 
-  /** the library opens in the shell; a modified click is the browser's (a new tab) */
+  /**
+   * the library opens in the shell, to insert here at the cursor as the popover's sounds do
+   * (libraries.md, 3 and 5); a modified click is the browser's (a new tab)
+   */
   function library(event: MouseEvent) {
     const open = c.openLibrary
     if (!open || !plainClick(event)) return
     event.preventDefault()
     onclose()
-    open('sounds')
+    open('sounds', { insert: true })
   }
 </script>
 

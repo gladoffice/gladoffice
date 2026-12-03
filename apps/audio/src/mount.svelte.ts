@@ -7,6 +7,7 @@ import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import type { Zippable } from 'fflate'
 import { AudioDoc, mix } from '@gladoffice/audio-core'
+import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
@@ -400,6 +401,11 @@ export async function mountEditor(
     async setLang(code) {
       controller.strings = await stringsFor(uiLang(code))
       controller.lang = code
+    },
+    // a sound the shell's library chose for this tab: in at the cursor, as the Sound
+    // effects popover puts it (docs/spec/libraries.md, 3 and 5)
+    async insertLibraryItem(item) {
+      if (item.library === 'sounds') await controller.insertSound(item.sound as SfxId, item.name)
     },
     dispose() {
       agent?.dispose()
