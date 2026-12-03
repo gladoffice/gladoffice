@@ -8,6 +8,7 @@ import type { Key } from './i18n'
 import { blank, clone, flatten, flattenBox, isAdvanced, over, type Layer, type Pixels } from './pixels'
 import type { Quad } from './transform'
 import type { ShapeSource } from './shape/model'
+import type { ImageInfo } from './agent/info'
 
 /** a place in a picture's history (`PictureDoc.savePoint`) */
 export interface SavePoint {
@@ -113,6 +114,8 @@ export class PictureDoc {
    * `layer` follows it, so every tool works on the mask unchanged.
    */
   target: 'pixels' | 'mask' = 'pixels'
+  /** the picture's Info, read from and saved into a PNG (formats/png-info.ts; agent/info.ts sets it) */
+  info?: ImageInfo
 
   /** the picture's size; every layer has it (`resize` changes it as one step) */
   width: number
@@ -546,6 +549,7 @@ export class PictureDoc {
 export function docFrom(decoded: Decoded, background: string): PictureDoc {
   const { width, height } = decoded.pixels
   const doc = new PictureDoc(width, height, decoded.pixels, background)
+  if (decoded.info) doc.info = decoded.info
   if (decoded.layers?.length) {
     // the file's group ids become this document's
     const ids = new Map<number, number>()

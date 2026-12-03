@@ -7,6 +7,7 @@ import { MAX_SIDE } from './doc'
 import { canvasEncode, drawnPixels } from './formats/canvas-codec'
 import type { SaveOptions } from './formats/save-options'
 import type { LayeredReply } from './formats/formats.worker'
+import type { ImageInfo } from './agent/info'
 import { blank, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
 // the save formats' small facts live with the format list, which the tab loads at once
 export { canvasWrites, QUALITY_START, typeFor } from './save-formats'
@@ -48,6 +49,8 @@ export interface Decoded {
   scaled?: { width: number; height: number }
   /** a PNG or JPEG without its end marker: the file was cut short */
   truncated?: true
+  /** a PNG's Info, from its text chunks (formats/png-info.ts) */
+  info?: ImageInfo
 }
 
 /** the file's own size, when `width` × `height` is larger than MAX_SIDE */
@@ -161,8 +164,30 @@ async function drawn(source: CanvasImageSource & { width: number; height: number
  * others, as a camera RAW is a TIFF too.
  */
 export async function decode(src: string | Blob, options: DecodeOptions = {}): Promise<Decoded> {
-  let blob = typeof src === 'string' ? await readSource(src) : src
+  const blob = typeof src === 'string' ? await readSource(src) : src
   const all = new Uint8Array(await blob.arrayBuffer())
+  const decoded = await decodeFile(blob, all, options)
+  // a PNG's Info (docs/spec/image-editor.md, Formats › Info): the reader loads for a PNG with text only
+  if (pngText(all)) {
+    const info = (await import('./formats/png-info')).readPngInfo(all)
+    if (info) decoded.info = info
+  }
+  return decoded
+}
+
+/** whether a PNG has a tEXt or iTXt chunk (the chunks' heads only) */
+function pngText(b: Uint8Array): boolean {
+  if (b[0] !== 0x89 || b[1] !== 0x50 || b[2] !== 0x4e || b[3] !== 0x47) return false
+  for (let at = 8; at + 8 <= b.length; at += 12 + (((b[at]! << 24) | (b[at + 1]! << 16) | (b[at + 2]! << 8) | b[at + 3]!) >>> 0)) {
+    const type = String.fromCharCode(...b.subarray(at + 4, at + 8))
+    if (type === 'tEXt' || type === 'iTXt') return true
+    if (type === 'IEND') return false
+  }
+  return false
+}
+
+async function decodeFile(src: Blob, all: Uint8Array, options: DecodeOptions): Promise<Decoded> {
+  let blob = src
   const extra = (await import('./formats/sniff')).sniffExtra(all, (blob as Partial<File>).name)
   if (extra === 'tga') {
     const pixels = (await import('./formats/tga')).decodeTga(all)

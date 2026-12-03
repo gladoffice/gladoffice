@@ -25,6 +25,7 @@ import { RETOUCH_OPS } from './retouch'
 import { STROKE_OPS } from './strokes'
 import { LAYER_EXTRA_OPS } from './layer-extras'
 import { LAYER_STYLE_OP } from './layer-style'
+import { INFO_OP_DEF } from './info'
 import { COORD, int, LAYER, num, POINT, req } from './fields'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
@@ -49,6 +50,7 @@ const GROUPS = [
   'retouch',
   'picture',
   'frames',
+  'document',
 ] as const
 export type Group = (typeof GROUPS)[number]
 
@@ -69,6 +71,9 @@ export interface OpDef {
   examples?: string[]
   /** alias field → the field it stands for (docs/spec/agent-editors.md, Op aliases) */
   fieldAliases?: Record<string, string>
+  /** a shared op's own schema and check, in place of `fields` (setDocumentInfo, agent/info.ts) */
+  schema?: JsonSchema
+  check?(raw: Record<string, unknown>): string | null
 }
 
 const GROUP_SUMMARY: Record<Group, string> = {
@@ -86,6 +91,7 @@ const GROUP_SUMMARY: Record<Group, string> = {
   picture: 'remove background, upscale or enhance, insert a library picture',
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
+  document: "the picture's Info (title, authors, description, license, source), saved into a PNG",
 }
 
 // ── fields ──────────────────────────────────────────────────────────
@@ -775,6 +781,7 @@ export function imageOps(): OpDef[] {
     ...RETOUCH_OPS,
     ...STROKE_OPS,
     ...LAYER_EXTRA_OPS,
+    INFO_OP_DEF,
   ].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
   return ops
 }
@@ -840,6 +847,7 @@ function objectSchema(fields: Record<string, Field>): JsonSchema {
 
 /** an op's input schema, with its `op` */
 function opSchema(def: OpDef): JsonSchema {
+  if (def.schema) return def.schema
   const schema = objectSchema(def.fields)
   return {
     ...schema,
@@ -973,7 +981,9 @@ export function validateOp(raw: unknown): OpDef {
   }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw))
     throw new OpError('an op is an object', 'op_rejected', { usage: usageOf(def) })
-  const why = checkFields(def.fields, raw as Record<string, unknown>, '')
+  const why = (def.check ?? ((op) => checkFields(def.fields, op, '')))(
+    raw as Record<string, unknown>,
+  )
   if (why) throw rejectedOp(why, { usage: usageOf(def) })
   return def
 }

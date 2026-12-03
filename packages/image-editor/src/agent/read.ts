@@ -214,6 +214,8 @@ export function readImage(
   if (section === 'pixels') return `${head}\n${pixelsText(doc)}`
   const lines = [
     head,
+    // the picture's Info (agent/info.ts), as data
+    ...(doc.info ? [`Info: ${JSON.stringify(doc.info)}`] : []),
     layersText(doc),
     ...(frames ? [frames] : []),
     selectionText(doc),
