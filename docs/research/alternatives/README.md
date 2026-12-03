@@ -95,8 +95,11 @@ the method.
   its output is watermarked (for example Canva Free marks premium elements with a criss-cross
   watermark until they are bought; Adobe Express marks or blocks the export of premium content in a
   free design); where the pages we read do not mention watermarks, the cell does not say there is
-  none. GladOffice's libraries are free, CC0 or public domain, carry no watermarks, need no account
-  and work offline. The big commercial suites (Canva, Adobe, Microsoft) hold far larger paid libraries; GladOffice's
+  none. GladOffice's libraries are free, carry no watermarks, need no account and work offline;
+  its templates are MIT, and its pictures, SVG assets and music are CC0 or public domain. Its counts
+  are the owner's audit of 2026-12-03, taken after the import branches queued for the next build,
+  and the table in [office-suite.md](office-suite.md) says which numbers are not on the branch yet.
+  The big commercial suites (Canva, Adobe, Microsoft) hold far larger paid libraries; GladOffice's
   lead is among free, open-source and offline tools, and in CC0 licensing: its pictures, SVG assets
   and music may be used for any purpose without attribution. The free parts of Canva, Pixabay and
   Pexels (both owned by Canva) and Adobe Stock are not CC0: each has its own licence. Counts are not
