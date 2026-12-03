@@ -974,8 +974,23 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     tokenizer: comments, processing instructions and CDATA name nothing, attributes read
     in either quote with their escapes decoded, elements may close with an end tag and
     carry any prefix, and an element is removed as the span it covers, never by a
-    pattern that could match a commented copy. The workbook's sheets and relationships
-    are parsed once per save. Worksheets and charts are the parts relationships of those
+    pattern that could match a commented copy. Elements are matched by namespace and
+    path from the root (a sheet is `workbook/sheets/sheet` in the SpreadsheetML
+    namespace, transitional or strict; a relationship `Relationships/Relationship`, an
+    override `Types/Override` in the package namespaces; a part that declares no
+    namespace reads as if it did), so a sheet list in workbook extension data names no
+    sheet. Every write to `xl/workbook.xml`'s sheet list, a relationships part or
+    `[Content_Types].xml` goes through those spans: an element is added inside its parent
+    with the parent's prefix, removed by its span, and a relationships part is empty only
+    when the reader finds no relationship in it. A save adds, duplicates and deletes
+    sheets before it renames, and a rename rewrites every surviving part, the
+    duplicates included. One part-name lookup serves every caller (worksheet and chart
+    lookups, the parts a deleted sheet takes with it and those another part keeps): a
+    target resolves to the stored entry of that name, an exact spelling before one in
+    another letter case, its percent escapes decoded, else as written. The workbook's
+    relationships are parsed once per save; a sheet deletion removes the overrides of
+    every part it takes with it in one pass over the content types, and a note edit
+    that adds or removes no part never reads them. Worksheets and charts are the parts relationships of those
     Office types name, under any name, extension and letter case, never a file name: a
     row or column change shifts references in a sheet stored as `xl/WorkSheets/…`,
     `xl/charts/…` or `xl/custom/data.part`, a vendor part in a worksheets folder is left
@@ -1009,14 +1024,21 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     exact content-types name, with an entry differing from a fixed name only in case
     (`xl/sharedstrings.xml`), or with a relationship target (in any relationship part)
     that names an entry only in another letter case, `calcChain.xml` for
-    `xl/calcchain.xml` included, loads the exact pass; no file-name spelling decides it.
+    `xl/calcchain.xml` included, or a relationship part spelled otherwise than its part
+    (`xl/worksheets/_rels/Sheet1.xml.rels` for `xl/worksheets/sheet1.xml`), loads the exact
+    pass; no file-name spelling decides it. A relationship part over 4 MiB is never read
+    by the check or the pass (Office's own are far smaller; the open validates it as a
+    stream), so it cannot stop an open the engine accepts.
     Case variants of one name are grouped in one pass. The Office compatibility
     repair compares part names without letter case too (and finds the text of a
     mis-cased source part, a target stored with its percent escapes as written, keyed
     under that stored spelling for its override, and a target written with XML escapes
     such as `R&amp;D.png`), and a source that names the id in either quote keeps its
     relationship, so it never drops a live relationship or an override whose part
-    differs only in case.
+    differs only in case. It decodes both sides of a reference with one decoder
+    (`Id="rId&#49;"` is `rId1` wherever it is written), XML-escapes every name it writes
+    back, and gives an override only for Office's own relationship types, never another
+    producer's type that ends the same way.
     The open session, its saves and an
     unedited export carry the corrected names; nothing is refused. Where
     (`apps/sheets/src/web/part-case.ts`, `partCaseFixed` and task `partCase` in
@@ -1041,9 +1063,13 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     `keeps a relationship and an override whose part differs only in letter case`,
     `keeps a mis-cased part's referenced relationship and a literally escaped target`,
     `a target spelled with an XML escape names the part stored with that character`,
-    `a reference in single quotes keeps its relationship` and
-    `a part stored with a literal percent escape gets the override its relationship needs`
-    (ooxml-repair) and `the corpus file with mis-cased parts opens, saves an edit and
+    `a reference in single quotes keeps its relationship`,
+    `a part stored with a literal percent escape gets the override its relationship needs`,
+    `an override for a part stored with an ampersand stays well-formed`,
+    `a vendor relationship type never gets an Office content type` and
+    `an id written with a character reference keeps its relationship`
+    (ooxml-repair), `a relationship part spelled in other capitals than its part loads the exact pass`,
+    `an oversized relationship part never stops the open` (part-case) and `the corpus file with mis-cased parts opens, saves an edit and
 reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gateway
     tests (`apps/sheets/tests/xlsx-package-parts.test.ts`)
     `a processing instruction names no relationship`,
@@ -1053,7 +1079,16 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a worksheet stored under any name and extension is shifted`,
     `a part in the worksheets folder no relationship names is left alone`,
     `deleting a sheet a worksheet its relationship names in another letter case references is refused`,
-    `worksheet lookups parse the workbook relationships once per save`,
+    `a save parses the workbook relationships once`,
+    `deleting a sheet parses the content types once`,
+    `deleting a sheet from a prefixed workbook with a comment removes its sheet element`,
+    `deleting the last chart keeps a prefixed relationships part that still holds a hyperlink`,
+    `a duplicated sheet takes the renames made in the same save`,
+    `a sheet list inside workbook extension data never redirects an edit`,
+    `deleting a sheet keeps a picture another sheet names in other capitals`,
+    `an exact part name wins over a case variant stored after it`,
+    `a chart stored with a literal percent escape follows a sheet rename`,
+    `editing a note's text never reads the content types`,
     `a save never adds a part whose name differs from an existing one only in letter case`,
     `a new sheet is never given the name of a part spelled with other capitals`,
     `a sheet added next to single-quoted sheet ids gets an id of its own`,
