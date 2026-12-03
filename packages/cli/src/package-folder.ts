@@ -25,8 +25,8 @@ import {
 import { basename, dirname, extname, join, sep } from 'node:path'
 import { keepLineEnds } from '@gladoffice/platform/package-folder'
 import { DEFAULT_ZIP_LIMITS, type ZipLimits } from '@gladoffice/zip-gate'
-import { assertNotOpen } from './open-files'
-import { readInput, realizedPath, writeChecked, writeOutput } from './fs'
+import { assertNotOpen, scopeEnv } from './open-files'
+import { assertAllowed, readInput, realizedPath, writeChecked, writeOutput } from './fs'
 import { CliError, EXIT } from './result'
 import type { PackageForm } from './sniff'
 
@@ -241,10 +241,10 @@ function pruneEmpty(dir: string, root: string): void {
 }
 
 /**
- * A name folded as a case-insensitive or normalising volume may see it (NFC, then lower case):
- * names that fold equal are one file there.
+ * A name folded as a case-insensitive or normalising volume may see it (NFKC, then upper and
+ * lower case, so `ſ` folds to `s`): names that fold equal are one file there.
  */
-const fold = (name: string) => name.normalize('NFC').toLowerCase()
+const fold = (name: string) => name.normalize('NFKC').toUpperCase().toLowerCase()
 
 /** the manifests a package's reader starts from: written after every file they name */
 const MANIFESTS = ['document.json', 'workbook.json']
@@ -267,24 +267,40 @@ const anotherName = (path: string, why: string) =>
     suggestion: 'save under another name (a new folder), then remove the old one',
   })
 
-/** Which entries of a folder's previous package GladOffice owns, from its old entries. */
-type OwnTest = (name: string) => boolean
-
 /**
  * The codec's ownership rule (docs/spec/gladdoc.md, the CLI's folder write, Ownership): from
- * the folder's old entries, a test for the entries its previous manifest lists, or undefined
- * when it holds no readable manifest (then nothing is owned).
+ * the folder's old entries, the paths its previous manifest makes its own, or null when the
+ * codec's reader rejects it (then nothing is owned).
  */
-export type PackageOwner = (
-  old: PackageEntries,
-) => OwnTest | undefined | Promise<OwnTest | undefined>
+export type PackageOwner = (old: PackageEntries) => Set<string> | null | Promise<Set<string> | null>
 
-/** The parent folders of `path`, nearest last (`a/b/c` gives `a`, `a/b`). */
-function parentsOf(path: string): string[] {
-  const out: string[] = []
-  for (let at = path.indexOf('/'); at > 0; at = path.indexOf('/', at + 1))
-    out.push(path.slice(0, at))
-  return out
+/**
+ * Add the parent folders of `path` to `into`, nearest first, stopping at one already there
+ * (its own parents are too): files sharing a deep folder add it once, not once each.
+ */
+function addParents(path: string, into: Set<string>): void {
+  for (let at = path.lastIndexOf('/'); at > 0; at = path.lastIndexOf('/', at - 1)) {
+    const folder = path.slice(0, at)
+    if (into.has(folder)) return
+    into.add(folder)
+  }
+}
+
+/**
+ * What a save leaves in the folder while it runs, removed when it is done: the paths it writes
+ * and removes, one a line. A save run again after one that stopped (a removal failed) treats
+ * them as the package's, so it can finish (docs/spec/gladdoc.md, the CLI's folder write).
+ */
+const MARKER = '.gladoffice-save'
+
+/** The paths a stopped save's marker names; none without one. */
+function readMarker(root: string, limits: ZipLimits): Set<string> {
+  const path = join(root, MARKER)
+  const stat = lstatSync(path, { throwIfNoEntry: false })
+  if (!stat) return new Set()
+  if (!stat.isFile()) throw conflict(MARKER, 'a link or special file is in its place')
+  const text = new TextDecoder().decode(readEntry(root, path, (limits.maxParts + 1) * 1025))
+  return new Set(text.split('\n').filter(Boolean))
 }
 
 /**
@@ -306,7 +322,7 @@ export async function writePackageFolder(
   dir: string,
   entries: PackageEntries,
   limits: ZipLimits = DEFAULT_ZIP_LIMITS,
-  owner: PackageOwner = () => undefined,
+  owner: PackageOwner = () => null,
 ): Promise<{ written: string[]; removed: string[] }> {
   // the entries: safe names, no two files or folders that fold equal, none both a file and a
   // folder of others
@@ -321,29 +337,41 @@ export async function writePackageFolder(
     assertEntryPath(name)
     claim(name)
   }
-  const folders = new Set(
-    [...entries.keys()].flatMap(parentsOf).filter((folder) => !entries.has(folder)),
-  )
-  for (const folder of folders) claim(folder)
-  for (const name of entries.keys())
-    if (parentsOf(name).some((folder) => entries.has(folder)))
-      throw conflict(name, 'its folder is also a file of the package')
-  await assertNotOpen(realizedPath(dir))
-  if (existsSync(dir) && !lstatSync(dir).isDirectory())
+  const folders = new Set<string>()
+  for (const name of entries.keys()) addParents(name, folders)
+  for (const folder of folders) {
+    if (entries.has(folder)) throw conflict(folder, 'both a file and a folder of other entries')
+    claim(folder)
+  }
+  // the package root, resolved once and checked against the allowed roots: mkdir and every
+  // read, write and removal below go under that path, never the one given
+  const real = realizedPath(dir)
+  assertAllowed(real, scopeEnv(), 'write')
+  await assertNotOpen(real)
+  if (existsSync(real) && !lstatSync(real).isDirectory())
     throw new CliError(EXIT.file, `not a folder: ${dir}`, undefined, {
       reason: 'output_exists',
       suggestion: 'write the ZIP form to a file, or choose a folder path',
     })
-  mkdirSync(dir, { recursive: true })
-  // the package root, resolved once: every read, write and removal below goes under it
-  const root = realpathSync(dir)
+  mkdirSync(real, { recursive: true })
+  const root = realpathSync(real)
+  if (root !== real)
+    throw new CliError(
+      EXIT.file,
+      `${dir} moved while it was saved; nothing was written`,
+      undefined,
+      {
+        reason: 'invalid_file',
+      },
+    )
   const at = (rel: string) => join(root, ...rel.split('/'))
   for (const name of entries.keys()) assertNoLink(root, name)
   // the plan: the folder listed once, every refusal before anything is written
   const { entries: old, listing } = readListed(root, limits, root)
   const listed = await owner(old)
-  const owns = (name: string) =>
-    !!listed && (name === 'mimetype' || MANIFESTS.includes(name) || listed(name))
+  // a stopped save's paths are the package's too, so the save can be finished
+  const trusted = readMarker(root, limits)
+  const owns = (name: string) => trusted.has(name) || !!listed?.has(name)
   // the folder as listed, by folded name
   const named = new Map<string, string[]>()
   for (const path of listing.kinds.keys())
@@ -356,15 +384,16 @@ export async function writePackageFolder(
     return listing.kinds.get(path)
   }
 
+  // each folder of the package, once
+  for (const folder of folders) {
+    const kind = place(folder, folder)
+    if (kind === 'file') throw anotherName(folder, 'the file would become a folder')
+    if (kind === 'other') throw conflict(folder, 'a link or special file is in its place')
+  }
   const writes: { name: string; out: Uint8Array }[] = []
   // every file of the folder as it will be, by its size then
   const sizes = new Map<string, number>()
   for (const name of writeOrder(entries.keys())) {
-    for (const folder of parentsOf(name)) {
-      const kind = place(folder, name)
-      if (kind === 'file') throw anotherName(name, `the file ${folder} would become a folder`)
-      if (kind === 'other') throw conflict(name, `${folder} is a link or special file`)
-    }
     const kind = place(name, name)
     if (kind === 'directory')
       throw anotherName(
@@ -377,10 +406,10 @@ export async function writePackageFolder(
     const before = old.get(name)
     // a text file a checkout gave CRLF line ends keeps them, and is not written for them alone
     const out = before ? keepLineEnds(name, before, entries.get(name)!) : entries.get(name)!
-    // a file the previous manifest does not list is never written over (the same bytes are
-    // left: a save that stopped before its manifest can be run again)
-    if (before && out && !owns(name))
-      throw conflict(name, 'a file the package does not list is in its place')
+    // a file the previous manifest does not list is never written over nor made the
+    // package's, even with the same bytes
+    if (before && !owns(name))
+      throw anotherName(name, "a file the folder's previous manifest does not list is in its place")
     const size = (out ?? before!).byteLength
     if (size > limits.maxPartBytes)
       throw notPackage(root, `${name} would be ${size} bytes (limit ${limits.maxPartBytes} a file)`)
@@ -399,10 +428,11 @@ export async function writePackageFolder(
   const final = new Set<string>()
   const add = (path: string) => {
     final.add(path)
-    for (const folder of parentsOf(path)) final.add(folder)
+    addParents(path, final)
   }
   for (const name of sizes.keys()) add(name)
-  const emptied = new Set(removals.flatMap(parentsOf))
+  const emptied = new Set<string>()
+  for (const name of removals) addParents(name, emptied)
   for (const [path, kind] of listing.kinds)
     if (
       kind === 'other' ||
@@ -418,6 +448,16 @@ export async function writePackageFolder(
   // checked before a folder is made and again at the moment of writing: the folder may have
   // changed since the start (the moment between the last check and the write stays:
   // docs/spec/gladdoc.md, Known limit)
+  // the marker first: a save that stops on the way can be run again to finish
+  const marker = new Set([...entries.keys(), ...removals])
+  const markerPath = join(root, MARKER)
+  const writeMarker = () => {
+    assertInside(root, markerPath)
+    const stat = lstatSync(markerPath, { throwIfNoEntry: false })
+    if (stat && !stat.isFile()) throw conflict(MARKER, 'a link or special file is in its place')
+    writeOutput(markerPath, `${[...marker].sort().join('\n')}\n`)
+  }
+  if (writes.length || removals.length) writeMarker()
   const written: string[] = []
   for (const { name, out } of writes) {
     const path = at(name)
@@ -426,6 +466,14 @@ export async function writePackageFolder(
     mkdirSync(dirname(path), { recursive: true })
     assertNoLink(root, name)
     assertInside(root, path)
+    // right before the write: nothing there, or the package's file the plan read
+    const now = lstatSync(path, { throwIfNoEntry: false })
+    if (now && !(now.isFile() && old.has(name))) {
+      // not the package's: a later run must not trust the path either
+      marker.delete(name)
+      writeMarker()
+      throw conflict(name, 'another file appeared in its place while the save was planned')
+    }
     writeOutput(path, out)
     written.push(name)
   }
@@ -434,14 +482,16 @@ export async function writePackageFolder(
   const removed: string[] = []
   for (const name of removals) {
     const path = at(name)
-    const folders = parentsOf(name)
-    if (folders.length) assertNoLink(root, folders.at(-1)!)
+    const slash = name.lastIndexOf('/')
+    if (slash > 0) assertNoLink(root, name.slice(0, slash))
     assertInside(root, path)
     if (!lstatSync(path, { throwIfNoEntry: false })?.isFile()) continue
     rmSync(path, { force: true })
     removed.push(name)
     pruneEmpty(dirname(path), root)
   }
+  // done: the marker goes (a stopped save's too)
+  if (lstatSync(markerPath, { throwIfNoEntry: false })?.isFile()) rmSync(markerPath)
   return { written, removed }
 }
 

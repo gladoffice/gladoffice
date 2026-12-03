@@ -68,26 +68,52 @@ swapped for a link after the checks is never written through`). A folder it crea
 never gets folders made through it`). Only a regular file is opened, without waiting (a
   FIFO put in a file's place is refused, `a file swapped for a FIFO is refused without
 waiting for a writer`; the package sniffer too, `a package file swapped for a FIFO is
-sniffed without waiting for a writer`), and a file whose size changes while it is read is
+sniffed without waiting for a writer`; the Office sniffer reads all it needs through the one
+  handle it opened, `an Office file swapped for a FIFO after its first bytes is read on, never
+opened again`; `design unpack` probes its destination's `mimetype` the same way, `unpack
+probes a destination whose mimetype is a FIFO without waiting for a writer`), and a file whose size changes while it is read is
   refused, never cut (`a file that grows while it is read is refused, never cut`). Folders
   count toward the parts limit as files do (`folders count toward the parts limit`).
-- **The CLI's folder write** (retro review round 3, 2026-12-03) plans, then writes:
-  - **Root.** The folder's real path is resolved once at the start and every read, write
-    and removal goes under it; before each write or removal the real path of its folder must
-    still be inside it, else the save stops (`a package root swapped for a link after the
-start is never written through`). Known limit: Node has no `openat`, so a write or removal
-    names its path again after the last check; a folder another program swaps for a link in
-    that moment can still be written through. Only change a package folder while nothing
-    else is changing it.
-  - **Ownership.** GladOffice owns only `mimetype`, the manifest (`document.json`,
-    `workbook.json`) and the entries the folder's previous manifest lists (the codec's own
-    rule: `gladdocListedEntries`, `gladsheetListedEntries`, and for `.glad` the entries its
-    reader uses). Without a readable previous manifest nothing is owned and nothing is
-    removed (`without a previous manifest nothing is removed`). A file the previous manifest
-    does not list is never removed (`a file the previous manifest does not list is never
-removed`; `unpack keeps a file the previous design does not list (notes.txt beside a
-.glad)`), and one at an incoming path is refused (`a file the previous manifest does not
-list at an incoming path is refused`).
+- **The CLI's folder write** (retro review rounds 3 and 4, 2026-12-03) plans, then writes:
+  - **Root.** The folder's real path is resolved once at the start and checked against
+    `GLADOFFICE_ALLOWED_ROOTS`; the folder is made at that path, never the one given, and its
+    real path read again must be the same (`a package folder whose parent becomes a link
+before the folder is made is not written`). Every read, write and removal goes under it;
+    before each the real path of its folder must still be inside it, else the save stops (`a
+package root swapped for a link after the start is never written through`). Known limit:
+    Node has no `openat`, so a write or removal names its path again after the last check; a
+    folder another program swaps for a link in that moment can still be written through. Only
+    change a package folder while nothing else is changing it.
+  - **Ownership.** GladOffice owns only what the folder's previous manifest of the incoming
+    kind makes its own, read by that codec's real reader. Each codec's rule takes the package's
+    entries and gives the set of paths its manifest makes its own, or null when its reader
+    rejects the manifest: `gladdocListedEntries` (a
+    `.gladdoc`'s `mimetype`, `document.json`, `rels.txt`, each part's file and folder, the raw
+    fragments its blocks name and the media its text names), `gladsheetListedEntries` (what
+    the workbook reader reads: `mimetype`, `workbook.json`, `names.txt`, `media.txt` and its
+    media, each sheet and the cache of a sheet that is there, the styles and the layout
+    marks) and, for `.glad`, the entries its reader reads (the pages it lists, the media its
+    document names). The verbatim parts under `parts/` (both codecs) and a `.gladsheet`'s
+    styles are owned as the reader reads them: no manifest lists them, and the encoder writes
+    them back (a previous save's styles carry over). A `.gladdoc` save never owns
+    `workbook.json`, nor a `.gladsheet` save `document.json`. Without a manifest its reader
+    reads (a `workbook.json` of `{}`, another package's mimetype) nothing is owned and nothing
+    is removed (`without a previous manifest nothing is removed`, `a workbook.json its reader
+refuses owns nothing: the save is refused, nothing removed`). Every entry the encoder writes
+    is owned by its manifest (`owns every entry the encoder writes`, both codecs, every repo
+    sample). A file the manifest does not make its own is never removed (`a file the previous
+manifest does not list is never removed`, `a .gladdoc save removes only what its manifest
+references, never another manifest`, `a .gladsheet save never removes a cache of a sheet
+that is not there, nor document.json`, `unpack keeps a file the previous design does not list
+(notes.txt beside a .glad)`), and one at an incoming path is refused with "save under
+    another name", even with the same bytes (`a file the previous manifest does not list is
+refused at an incoming path even with the same bytes`).
+  - **A save run again.** Before its first write a save leaves `.gladoffice-save` in the
+    folder, the paths it writes and removes one a line, and removes it when it is done. A
+    save that stopped (a removal failed) leaves it, and the next save treats those paths as
+    the package's too, so it can finish; without the marker it refuses, "save under another
+    name" (`a save that stopped is run again: the paths its marker lists are trusted, and only
+those`, `unpack run again after a save that stopped finishes it only with its marker`).
   - **Plan.** Before anything is written it refuses, with "save under another name": a save
     that needs a file to become a folder or a folder a file (`a file that becomes a folder is
 refused, nothing written`, `a folder where a file now goes is refused, nothing written or
@@ -95,7 +121,8 @@ removed`, `a file that replaces a folder holding dot-files is refused, nothing w
     case-only or normalisation-only rename of an existing name, file or folder (`a case-only
 or normalisation-only rename of an existing name is refused`, `a folder renamed only in
 letter case is refused`), and a name that folds equal to a different existing name.
-    Folding is NFC, then lower case; two entries that fold equal are refused too (`entries
+    Folding is NFKC, then upper case, then lower case (`ſ` folds to `s`), in both writers;
+    two entries that fold equal are refused too (`entries
 that differ only in letter case are refused`). A name with an empty, `.`, `..` or dot part,
     a `\`, a `:`, a drive or UNC prefix, or a part over 255 UTF-8 bytes is refused (`an entry
 name past 255 bytes a part is refused before anything is written`, `a name with a colon, a
@@ -108,7 +135,9 @@ the byte limits, its kept line ends counted, is refused before anything is writt
   - **Write.** `mimetype` first, the manifest last, then the removals once every write has
     succeeded (`writes mimetype first and the manifest last, removals after`). A temporary
     file's name is short, so a 255-byte name is written (`a name of 255 bytes is written: the
-temporary file name stays short`). Each removal is an owned entry that is still a regular
+temporary file name stays short`). Right before each write the path holds nothing or the
+    package's file the plan read (`a file made at an incoming path after the plan is never
+written over`). Each removal is an owned entry that is still a regular
     file when it is removed (`a manifest entry that is no longer a regular file is not
 removed`), never recursive; a folder goes only when it is left empty (`a folder that gained
 an entry after the listing is left, not removed`, `a folder holding a link is never removed,
