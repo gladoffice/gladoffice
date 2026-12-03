@@ -8,6 +8,7 @@ import {
   createControlSkill,
   createWorkspaceControl,
   type ControlCaller,
+  type ControlPlayback,
   type ControlTabInfo,
   type Json,
   type WorkspaceControl,
@@ -23,6 +24,7 @@ import {
   activate,
   captureTab,
   closeTab,
+  controlPlayback,
   createTab,
   createTemplateTab,
   currentTabFormat,
@@ -46,6 +48,19 @@ function tabOf(tabId: string): Tab {
   const tab = findTab(tabId)
   if (!tab || tab.closed) throw new ControlError('stale', 'The tab was closed.')
   return tab
+}
+
+/** What a tab plays, as `tabs_list` shows it (docs/spec/shell.md, Playback control on the tab). */
+export function playbackOf(tab: Pick<Tab, 'playing' | 'playback'>): ControlPlayback {
+  const detail = tab.playback
+  return {
+    playing: tab.playing,
+    paused: !tab.playing && !!detail?.paused,
+    ...(detail?.position !== undefined ? { position: detail.position } : {}),
+    ...(detail?.length !== undefined ? { length: detail.length } : {}),
+    seekable: !!detail?.seekable,
+    controls: !!detail,
+  }
 }
 
 /** Wait until `done` answers something other than undefined; it may throw to stop. */
@@ -95,7 +110,9 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         ai: tab.agentMount?.available === true,
         saveFormats: tab.saveFormats?.map((format) => format.id) ?? [],
         ...(tab.saveFormats ? { format: currentTabFormat(tab)?.id } : {}),
+        ...(tab.playing || tab.playback ? { playback: playbackOf(tab) } : {}),
       })),
+    playback: (tabId, command) => controlPlayback(tabOf(tabId), command),
     activeTab: () => (workspace.active === 'home' ? undefined : workspace.active),
     activate,
     async close(tabId, discard) {

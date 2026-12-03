@@ -542,6 +542,36 @@
         "type": "object"
       }
     },
+    "live_tab_playback": {
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "play",
+              "pause",
+              "stop",
+              "seek"
+            ],
+            "type": "string"
+          },
+          "position": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      }
+    },
     "live_tab_undo_run": {
       "effect": "edit",
       "inputSchema": {

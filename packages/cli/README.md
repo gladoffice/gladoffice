@@ -569,7 +569,7 @@ the user's settings, and an npm `.cmd` wrapper on Windows as node and its script
 Over MCP, `live_status` lists the apps and tabs without asking the user and
 `live_connect [app] [page_id]` connects, then adds one `live_<tool>` per control tool
 (the live catalog, announced with `tools/list_changed`): `live_tabs_list`,
-`live_tab_activate`, `live_tab_close`, `live_recent_list`, `live_templates_search`,
+`live_tab_activate`, `live_tab_close`, `live_tab_playback`, `live_recent_list`, `live_templates_search`,
 `live_music_library_search`, `live_music_library_open`, `live_document_new`,
 `live_file_open`, `live_document_version_history`, `live_document_save`, `live_document_save_as`,
 `live_document_export`, `live_document_mark_saved`, `live_undo`, `live_redo`,

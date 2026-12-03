@@ -30,7 +30,7 @@ export const newKinds = (withSvg = FEATURE_SVG): NewKind[] =>
 // ---- the catalog ----
 
 export type Schema = {
-  type: 'object' | 'string' | 'integer' | 'boolean' | 'array'
+  type: 'object' | 'string' | 'integer' | 'number' | 'boolean' | 'array'
   items?: Schema
   maxItems?: number
   description?: string
@@ -107,8 +107,24 @@ export const TOOLS: ToolSpec[] = [
     name: 'tabs_list',
     effect: 'read',
     description:
-      'List the open tabs: id, kind (docs, sheets, slides, pdf, design, code), title, unsaved changes, whether the editor has started and has AI tools, and its Save As formats.',
+      'List the open tabs: id, kind (docs, sheets, slides, pdf, design, code), title, unsaved changes, whether the editor has started and has AI tools, its Save As formats, and, while it plays sound or is paused part-way, playback: { playing, paused, position?, length? (seconds), seekable, controls } (controls false: a sound tab_playback cannot control).',
     properties: {},
+  },
+  {
+    name: 'tab_playback',
+    effect: 'edit',
+    description:
+      "Control what a tab plays, as the tab's speaker does: play, pause, stop, or seek to a position in seconds. Only a tab whose tabs_list playback has controls: true; seek only when seekable. The new state shows in tabs_list a moment later.",
+    properties: {
+      tabId,
+      action: { type: 'string', enum: ['play', 'pause', 'stop', 'seek'] },
+      position: {
+        type: 'number',
+        minimum: 0,
+        description: 'For seek: seconds from the start, at most the length.',
+      },
+    },
+    required: ['action'],
   },
   {
     name: 'tab_activate',
@@ -436,8 +452,11 @@ export function problem(schema: Schema, value: unknown, path: string): string | 
   }
   if (schema.type === 'boolean')
     return typeof value === 'boolean' ? undefined : `${path} must be true or false.`
-  if (schema.type === 'integer') {
-    if (!Number.isSafeInteger(value)) return `${path} must be a whole number.`
+  if (schema.type === 'integer' || schema.type === 'number') {
+    if (schema.type === 'integer' ? !Number.isSafeInteger(value) : !Number.isFinite(value))
+      return schema.type === 'integer'
+        ? `${path} must be a whole number.`
+        : `${path} must be a number.`
     const number = value as number
     if (schema.minimum !== undefined && number < schema.minimum)
       return `${path} must be at least ${schema.minimum}.`

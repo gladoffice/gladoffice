@@ -18,6 +18,7 @@ import type {
   EditorKind,
   NavigateTarget,
   OfficeFile,
+  PlaybackCommand,
   Reply,
   SaveFormat,
 } from '@gladoffice/platform'
@@ -60,6 +61,19 @@ export interface ControlTabInfo {
   saveFormats: string[]
   /** The format the tab is in now, when the editor offers several. */
   format?: string
+  /**
+   * What the tab plays, while it plays or is paused part-way (docs/spec/shell.md, Playback
+   * control on the tab): seconds; `controls` false for a sound `tab_playback` cannot control.
+   */
+  playback?: ControlPlayback
+}
+export interface ControlPlayback {
+  playing: boolean
+  paused: boolean
+  position?: number
+  length?: number
+  seekable: boolean
+  controls: boolean
 }
 export interface ControlRecentFile {
   id: string
@@ -176,6 +190,8 @@ export interface WorkspaceControlHost {
   surface(tabId: string, signal?: AbortSignal): Promise<AgentSurface | undefined>
   /** The tab's own dock conversation is running. */
   conversing(tabId: string): boolean
+  /** The tab's playback control, as its speaker sends it (docs/spec/shell.md). */
+  playback(tabId: string, command: PlaybackCommand): void
   /**
    * An outside agent (a bridge caller) ran `tool` in the tab: in a git folder its edits
    * become their own version (docs/spec/git-folder.md, AI edits).
@@ -625,6 +641,29 @@ export function createWorkspaceControl(
         )
       await endRun(target.id)
       return { changed: unwrap(await editor(target).undo({})) }
+    },
+    async tab_playback(input) {
+      // the tab's speaker and its popover, for the AI (docs/spec/shell.md, Playback control
+      // on the tab): only what the tab itself can control
+      const target = tab(input.tabId)
+      const playing = target.playback
+      if (!playing?.controls)
+        throw new ControlError(
+          'unsupported',
+          'Nothing in this tab plays that can be controlled; see tabs_list playback.',
+        )
+      const action = input.action as PlaybackCommand['action']
+      if (action !== 'seek') {
+        host.playback(target.id, { action })
+        return { action }
+      }
+      if (typeof input.position !== 'number')
+        throw new ControlError('invalid', 'A seek needs position, in seconds.')
+      if (!playing.seekable)
+        throw new ControlError('unsupported', 'What this tab plays cannot be sought.')
+      const position = Math.max(0, Math.min(input.position, playing.length ?? input.position))
+      host.playback(target.id, { action, position })
+      return { action }
     },
     async redo(input) {
       const target = tab(input.tabId)

@@ -169,6 +169,7 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
     editor: vi.fn((id: string) => editors.get(id)),
     surface: vi.fn(async (id: string) => surfaces.get(id)),
     conversing: vi.fn((id: string) => conversing.has(id)),
+    playback: vi.fn(),
   } satisfies WorkspaceControlHost
   return { host, tabs, surfaces, editors, conversing, edit }
 }
@@ -285,6 +286,7 @@ describe('workspace control', () => {
     expect(names).toEqual(
       expect.arrayContaining([
         'tabs_list',
+        'tab_playback',
         'tab_activate',
         'tab_close',
         'document_new',
@@ -737,6 +739,59 @@ describe('workspace control', () => {
     })
     conversing.add('b')
     expect(await dock.call('redo', { tabId: 'b' })).toMatchObject({ ok: false, code: 'busy' })
+  })
+
+  it("tab_playback controls a tab's playback as its speaker does, and tabs_list shows it", async () => {
+    // docs/spec/shell.md, Playback control on the tab: what the user can do, the AI can do
+    const playback = {
+      playing: true,
+      paused: false,
+      position: 3,
+      length: 12,
+      seekable: true,
+      controls: true,
+    }
+    const { host, tabs } = setup([info('a', { kind: 'music', playback }), info('b')])
+    const playbackCalls = vi.fn()
+    const control = createWorkspaceControl(
+      { ...host, playback: playbackCalls },
+      { caller: 'bridge' },
+    )
+    const listed = value(await control.call('tabs_list', {})) as {
+      tabs: { id: string; playback?: unknown }[]
+    }
+    expect(listed.tabs[0]!.playback).toEqual(playback)
+    expect(listed.tabs[1]!.playback).toBeUndefined()
+
+    expect(value(await control.call('tab_playback', { tabId: 'a', action: 'pause' }))).toEqual({
+      action: 'pause',
+    })
+    expect(playbackCalls).toHaveBeenLastCalledWith('a', { action: 'pause' })
+    value(await control.call('tab_playback', { tabId: 'a', action: 'seek', position: 7.5 }))
+    expect(playbackCalls).toHaveBeenLastCalledWith('a', { action: 'seek', position: 7.5 })
+    // a seek needs a position within the length, and an editor that can seek
+    expect(await control.call('tab_playback', { tabId: 'a', action: 'seek' })).toMatchObject({
+      ok: false,
+      code: 'invalid',
+    })
+    expect(
+      await control.call('tab_playback', { tabId: 'a', action: 'seek', position: 'x' }),
+    ).toMatchObject({ ok: false, code: 'invalid' })
+    tabs[0]!.playback = { ...playback, seekable: false }
+    expect(
+      await control.call('tab_playback', { tabId: 'a', action: 'seek', position: 1 }),
+    ).toMatchObject({ ok: false, code: 'unsupported' })
+    // a tab that plays nothing, or only a sound the tab cannot control, is refused
+    expect(await control.call('tab_playback', { tabId: 'b', action: 'play' })).toMatchObject({
+      ok: false,
+      code: 'unsupported',
+    })
+    tabs[0]!.playback = { playing: true, paused: false, seekable: false, controls: false }
+    expect(await control.call('tab_playback', { tabId: 'a', action: 'stop' })).toMatchObject({
+      ok: false,
+      code: 'unsupported',
+    })
+    expect(playbackCalls).toHaveBeenCalledTimes(2)
   })
 
   it('control routes navigation to the editor hook or its citation link', async () => {

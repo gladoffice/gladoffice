@@ -597,6 +597,13 @@ make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
         stop together; `seek`, `stop` and the position follow the clip heard latest (it
         started, or was unmuted or turned up), never a muted one. A paused clip plays on only while it is still on the page; a play the
         browser refuses leaves the tab paused, to try again.
+    - The AI does what the speaker does (everything a user can do, AI can do): the
+      workspace control's `tab_playback` sends the same commands, and `tabs_list` shows each
+      tab's `playback` ([agent-rpc.md](agent-rpc.md), Workspace control; outside agents
+      reach it as `live_tab_playback`). Tests: `tab_playback controls a tab's playback as
+its speaker does, and tabs_list shows it` (`apps/web/tests/control.test.ts`), `the shell
+control lists a tab's playback and drives the editor's own transport`
+      (`apps/web/tests/control-host.test.ts`).
     - Tests: `a playback report keeps its detail and a command reaches the editor`
       (`apps/web/tests/workspace-playing.test.ts`), `an editor frame sends the playback
 detail and passes the tab's commands` (`apps/web/tests/editor-runtime-playback.test.ts`),
