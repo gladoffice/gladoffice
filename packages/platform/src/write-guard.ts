@@ -120,7 +120,8 @@ async function zipEntryOf(
 ): Promise<Uint8Array | undefined> {
   const view = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength)
   try {
-    const tail = await file.read(Math.max(0, file.size - 22 - 0xffff), file.size)
+    const base = Math.max(0, file.size - 22 - 0xffff)
+    const tail = await file.read(base, file.size)
     const t = view(tail)
     let eocd = -1
     for (let i = tail.length - 22; i >= 0 && eocd < 0; i--)
@@ -130,6 +131,8 @@ async function zipEntryOf(
     const offset = t.getUint32(eocd + 16, true)
     // the central directory of the most entries a project holds, at its longest names
     if (offset + size > file.size || size > AUDIO_PACKAGE_LIMITS.entries * 512) return undefined
+    // the directory ends where its end record starts: nothing hides between them
+    if (offset + size !== base + eocd) return undefined
     const dir = await file.read(offset, offset + size)
     const d = view(dir)
     let found: number | undefined

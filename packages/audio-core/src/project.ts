@@ -45,7 +45,7 @@ import {
 import {
   extensionAgrees,
   headerFrames,
-  isVideoBytes,
+  keepsNoPictures,
   mediaExtOf,
   mediaHash,
   renderSourceBytes,
@@ -446,7 +446,7 @@ async function mediaFor(channels: Channels, rate: number): Promise<SourceMedia> 
   // an opened project's source was read back already; a video among them is still left out
   if (
     known &&
-    (known.file ? !isVideoBytes(known.bytes) : keepableSource(known.bytes, known.frames))
+    (known.file ? keepsNoPictures(known.bytes) : keepableSource(known.bytes, known.frames))
   )
     return known
   // a render keeps the name and the extensions of the source it replaces

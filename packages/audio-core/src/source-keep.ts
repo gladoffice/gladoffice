@@ -7,18 +7,19 @@
  */
 import { readFlac, streamInfo } from './flac-decode'
 import type { Channels } from './model'
-import { headerFrames, isVideoBytes, mediaExtOf } from './project-media'
+import { headerFrames, keepsNoPictures, mediaExtOf } from './project-media'
 import { keepSourceMedia, type SourceMedia } from './source-media'
 
 /**
  * Whether a project may keep `bytes` for a sound its decoder gave `frames` frames of: a format
- * of the media table, not a video, and a WAV or FLAC that audio-core's own reader decodes to
- * those frames (the reader decodes them itself when the project opens): a WAV's header says
- * so; a FLAC is decoded once more.
+ * of the media table, not a video (a Matroska or WebM file only when its Tracks prove it
+ * audio-only), and a WAV or FLAC that audio-core's own reader decodes to those frames (the
+ * reader decodes them itself when the project opens): a WAV's header says so; a FLAC is
+ * decoded once more.
  */
 export function keepableSource(bytes: Uint8Array, frames: number): boolean {
   const ext = mediaExtOf(bytes)
-  if (!ext || isVideoBytes(bytes)) return false
+  if (!ext || !keepsNoPictures(bytes)) return false
   if (ext !== 'wav' && ext !== 'flac') return true
   try {
     // a WAV by its header, which is all readWav needs to read the same frames

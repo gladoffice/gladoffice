@@ -184,6 +184,21 @@ function webmHasVideo(b: Uint8Array): boolean | undefined {
 }
 
 /**
+ * Whether a Matroska or WebM file is proven audio-only: its element tree leads to Tracks and
+ * they name no video track. A damaged tree, or a Cluster first, proves nothing.
+ */
+export function matroskaAudioOnly(b: Uint8Array): boolean {
+  return mediaExtOf(b) === 'weba' && webmHasVideo(b) === false
+}
+
+/**
+ * Whether a file holds no pictures, so a project may keep it as it is: a Matroska or WebM file
+ * only when its Tracks prove it audio-only, any other file when it is not a video.
+ */
+export const keepsNoPictures = (b: Uint8Array): boolean =>
+  mediaExtOf(b) === 'weba' ? matroskaAudioOnly(b) : !isVideoBytes(b)
+
+/**
  * A video file (docs/format/gladaudio.md, Media): an MP4 or QuickTime file with a video
  * track (a `hdlr` of type `vide`), or a Matroska or WebM file with a video track. A project
  * stores only the sound of one, as a render source.

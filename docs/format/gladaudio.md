@@ -132,17 +132,10 @@ picked, opened or saved.
 
 **Limits.** GladOffice reads at most 20 000 entries, 2 GiB an entry and 2 GiB in all
 (`mimetype`, `project.json` and the sounds `project.json` names; the writer counts the same).
-The ZIP form is read from its central directory before anything inflates: a directory whose
-records do not fill exactly the length it records, as many as it counts, more than 20 000
-entries, a name twice (two `project.json`), `project.json` declaring more than 64 MiB and
-`mimetype` more than 4 KiB are refused; then `project.json` alone is inflated. A ZIP of this
-version is strict: every name is checked against what a project owns before anything is left
-out, and any other entry (a `notes.txt`) refuses the open; a newer minor's other entries are
-left unread. Then the 2 GiB in all is checked from the declared sizes (`mimetype`,
+The ZIP form is read from its central directory before anything inflates: a directory counting more than 20 000 entries or longer than 20 000 × 512 bytes is refused before a name is read, and one that does not end where its end record starts, or whose records do not fill exactly the length it records, as many as it counts, is refused; then a name twice (two `project.json`), `project.json` declaring more than 64 MiB and
+`mimetype` more than 4 KiB are refused; then `project.json` alone is inflated. A ZIP of this version is strict: every name is checked against what a project owns before anything is left out (`mimetype`, `project.json` and sounds of the extensions audio-core reads: wav, flac, mp3, m4a, aac, ogg, opus, weba, one list kept equal by a test), and any other entry (a `notes.txt`, a `media/<hash>.cue`) refuses the open; a newer minor's other entries are left unread, and so is a source of an extension no reader reads (its clips are silent): it is never inflated. Then the 2 GiB in all is checked from the declared sizes (`mimetype`,
 `project.json` and the sounds it names), and only those sounds are inflated; a sound it does not
-name is neither inflated nor counted. A deflated entry is inflated by slices of 1 KiB and
-refused the moment its output passes the size it declares, never inflated whole (an entry that
-understates its size cannot hold the editor). A folder, unlike the ZIP, ignores files it does
+name is neither inflated nor counted. A deflated entry is inflated by slices of 1 KiB and refused the moment its output passes the size it declares, when it ends short of it, or when its stream has ended with data left after it (a slice past the whole output, or one that gives no output), never inflated whole: an entry that understates its size, or hides a tail after its stream, cannot hold the editor. A folder, unlike the ZIP, ignores files it does
 not own. One table
 and one ZIP reader hold for every reader, audio-core's, the platform's, the CLI's and the
 desktop app's (`AUDIO_PACKAGE_LIMITS`, `unzipAudioPackage`, `@gladoffice/platform/audio-package`).
@@ -418,21 +411,25 @@ reads it back to the same sound: a format of the table below, not a video, and a
 that audio-core's own reader decodes to the frames the editor's decoder gave (a WAV judged by
 its header; a FLAC decoded once more, and only with a total length in its header). Any other
 file (a µ-law, A-law or ADPCM WAV the browser decodes, a FLAC whose header gives no length,
-an MP4, WebM or Matroska file with a video track) is written as a render source of the sound
+an MP4, WebM or Matroska file with a video track, a WebM or Matroska file whose Tracks do not
+prove it audio-only) is written as a render source of the sound
 the editor decoded. The writer makes this check on every save (`keepableSource`); the editor
 also makes it when a file is imported, joined, recorded or added by the in-app agent from an
 attachment, so one that fails is not held at all (the file a tab opened is held by the tab
-anyway). A source an opened project brought is kept without decoding it again, unless it is a
-video (an MP4 with a video track under an `.m4a` name): that one is written as a render
+anyway). A source an opened project brought is kept without decoding it again, unless it may
+hold pictures (an MP4 with a video track under an `.m4a` name, a `.weba` whose Tracks do not
+prove it audio-only): that one is written as a render
 source that keeps the original's `name` and `extensions`. Whether a source is kept or rendered
 is decided once per source, however many clips play it, and by its bytes, never its file name
 (an audio-only WebM named `take.webm` is kept, imported or added by the agent). An MP4's video
 track is looked for in its `moov` box, found by the top-level boxes' sizes wherever it sits. A
 WebM's or Matroska file's video track (TrackType 1, or a `V_` codec) is looked for in its
 Tracks element, found by walking the element tree, each element skipped by its declared size
-however much padding (Void, Cues…) precedes Tracks, within the file; when the tree does not
-lead to Tracks (damaged, cut short, or a Cluster first, which a valid file never has), the
-codec names of the first MiB decide. Only the fewer channels are resampled: a file with more
+however much padding (Void, Cues…) precedes Tracks, within the file. A WebM or Matroska file
+is kept only when this walk reaches its Tracks and finds no video track (`keepsNoPictures`);
+when the tree does not lead to Tracks (damaged, cut short, or a Cluster first, which a valid
+file never has) it is written as a render source of its sound, never kept. Only to tell a video
+apart (`isVideoBytes`) do the codec names of the first MiB decide then. Only the fewer channels are resampled: a file with more
 channels than the project is mixed down to the project's channels before it is resampled,
 one with fewer is resampled before it is spread to them, when a project is read and when a
 file is imported, joined or added (the editor, the agent and the CLI alike). FLAC sources are read
@@ -836,7 +833,18 @@ package of another kind is never written into an audio project folder`, `a folde
 mimetype file is large is not taken for a package, nor read whole`;
 `apps/desktop/src-tauri/src/git_gix_tests.rs`: `an_audio_folder_capture_never_reads_or_stores_the_users_untracked_files`,
 `restoring_an_audio_version_takes_only_the_files_gladoffice_owns`,
-`an_audio_version_restores_and_compares_past_a_large_folder_of_the_users`;
+`an_audio_version_restores_and_compares_past_a_large_folder_of_the_users`,
+`a_single_file_version_compares_and_restores_without_loading_its_blob`;
+`packages/audio-core/tests/r3-webm.test.ts` (the fifth review): `a Cluster before Tracks with a
+video codec past the first MiB is not kept`, `a damaged or cut-short tree is not kept`, `a proven
+audio-only WebM or Matroska file is kept`; `packages/platform/tests/package-folder-audio.test.ts`:
+`a DEFLATE stream that ends before its compressed data does is refused at once, its tail never
+copied`, `a central directory that does not end where its end record starts is refused by the
+reader and the guard`, `a 1.0 ZIP holding a media file of an extension no reader reads is
+refused`, `a newer minor's source of an extension no reader reads is never inflated`, `a central
+directory counting more entries than the limit is refused before a name is read`;
+`packages/cli/tests/audio-project.test.ts`: `a folder whose mimetype is a FIFO is not taken for a
+package, and nothing waits on it`;
 `apps/web/tests/workspace-git-folder.test.ts`: `a restored audio project version packs only the
 files GladOffice owns, never the user's tracked notes`;
 `packages/cli/tests/live.test.ts`: `live save never writes over a file holding an audio project

@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { describe, expect, it, vi } from 'vitest'
 import { unzipSync } from 'fflate'
 import { AudioDoc, keepSourceMedia } from '@gladoffice/audio-core'
@@ -387,6 +388,22 @@ describe('audio projects in the CLI', () => {
     expect(readFileSync(join(named, 'notes.txt'), 'utf8')).toBe('mine')
     expect(readdirSync(named).sort()).toEqual(['media', 'mimetype', 'notes.txt', 'project.json'])
   })
+
+  // a FIFO needs a POSIX system; Windows has none to name mimetype
+  it.skipIf(process.platform === 'win32')(
+    'a folder whose mimetype is a FIFO is not taken for a package, and nothing waits on it',
+    async () => {
+      const dir = tempDir()
+      for (const name of ['Pipe.gladaudio', 'Pipe.glad']) {
+        const folder = join(dir, name)
+        mkdirSync(folder)
+        execFileSync('mkfifo', [join(folder, 'mimetype')])
+        const r = await cli(['audio', 'read', folder], dir)
+        expect(r.code, r.stdout).not.toBe(0)
+      }
+    },
+    20_000,
+  )
 
   it('a folder whose mimetype file is large is not taken for a package, nor read whole', async () => {
     const dir = tempDir()

@@ -27,7 +27,7 @@ import {
 } from 'node:path'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { assertPackageWithinLimits } from './limits'
-import { assertOfficeInput, packageForm, type OfficeFamily } from './sniff'
+import { assertOfficeInput, packageForm, smallFile, type OfficeFamily } from './sniff'
 import { assertNotOpen, noteInput, type OwnTab } from './open-files'
 import { CliError, EXIT, type ErrorHints } from './result'
 import { assertWritable } from './write-guard'
@@ -284,13 +284,9 @@ export function extension(path: string): string {
 export function isGladFolder(abs: string): boolean {
   try {
     if (!statSync(abs).isDirectory()) return false
-    const mimetype = join(abs, 'mimetype')
-    // a large file that happens to be named mimetype is not read: no package's is over 4 KiB
-    return (
-      existsSync(mimetype) &&
-      statSync(mimetype).size <= 4096 &&
-      readFileSync(mimetype, 'utf8').replace(/\r?\n$/, '') === GLAD_MIMETYPE
-    )
+    // a large file or a FIFO named mimetype is not read: no package's is over 4 KiB
+    const mimetype = smallFile(join(abs, 'mimetype'), 4096)?.toString('utf8')
+    return mimetype?.replace(/\r?\n$/, '') === GLAD_MIMETYPE
   } catch {
     return false
   }

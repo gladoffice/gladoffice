@@ -48,13 +48,20 @@ export const isNewerVersion = ([schema, minor]: readonly [number, number]): bool
 /** a sound of a project, of any version: `media/<16 hex>.<extension>` */
 export const AUDIO_MEDIA_PATH = /^media\/[0-9a-f]{16}\.[a-z0-9]{1,10}$/
 
+/**
+ * a sound of this version, of an extension audio-core reads: `media/<16 hex>.<extension>`
+ * (audio-core's MEDIA_FILE, kept equal by a test)
+ */
+export const AUDIO_SOURCE_PATH = /^media\/[0-9a-f]{16}\.(?:wav|flac|mp3|m4a|aac|ogg|opus|weba)$/
+
 /** a path GladOffice owns in an audio project; every other file is someone else's */
 export const isOwnedAudioPath = (path: string): boolean =>
   path === 'mimetype' || path === 'project.json' || AUDIO_MEDIA_PATH.test(path)
 
 /**
- * The sounds a `project.json` names (its sources' `file`), read leniently: what is not JSON,
- * or names no sound, names none (the strict reader says why).
+ * The sounds a `project.json` names (its sources' `file`) that a reader reads, read leniently:
+ * what is not JSON, or names no sound, names none (the strict reader says why); a newer
+ * minor's source of an extension no reader reads is never read (its clips are silent).
  */
 export function referencedMedia(json: Uint8Array | undefined): Set<string> {
   const files = new Set<string>()
@@ -64,7 +71,7 @@ export function referencedMedia(json: Uint8Array | undefined): Set<string> {
     if (Array.isArray(sources))
       for (const source of sources) {
         const file = (source as { file?: unknown } | null)?.file
-        if (typeof file === 'string' && AUDIO_MEDIA_PATH.test(file)) files.add(file)
+        if (typeof file === 'string' && AUDIO_SOURCE_PATH.test(file)) files.add(file)
       }
   } catch {
     // not JSON: no sound is read
@@ -102,9 +109,11 @@ export function checkAudioSizes(entries: Map<string, Uint8Array>): void {
  * Throws the sentence of the refusal.
  */
 export function unzipAudioPackage(bytes: Uint8Array): Map<string, Uint8Array> {
-  const listed = zipDirectory(bytes)
-  if (listed.length > AUDIO_PACKAGE_LIMITS.entries)
-    throw new Error(`more than ${AUDIO_PACKAGE_LIMITS.entries} entries`)
+  // the count and the directory's length checked before a name is read
+  const listed = zipDirectory(bytes, {
+    entries: AUDIO_PACKAGE_LIMITS.entries,
+    bytes: AUDIO_PACKAGE_LIMITS.entries * 512,
+  })
   const byName = new Map<string, ZipDirectoryEntry>()
   for (const entry of listed) {
     if (byName.has(entry.name)) throw new Error(`${entry.name}: the entry is there twice`)
@@ -119,12 +128,14 @@ export function unzipAudioPackage(bytes: Uint8Array): Map<string, Uint8Array> {
   const mimetype = byName.get('mimetype')
   if (mimetype) out.set('mimetype', entryBytes(mimetype))
   if (json) out.set('project.json', entryBytes(json))
-  // a project of this version is strict: every entry is one it owns (a newer minor's other
-  // entries are left unread)
+  // a project of this version is strict: every entry is one it owns, a sound of an extension
+  // a reader reads (a newer minor's other entries are left unread)
   const version = versionOf(out.get('project.json'))
+  const ours = (name: string) =>
+    name === 'mimetype' || name === 'project.json' || AUDIO_SOURCE_PATH.test(name)
   if (!version || !isNewerVersion(version))
     for (const { name, size } of listed)
-      if (!isOwnedAudioPath(name) && !(name === 'media/' && size === 0))
+      if (!ours(name) && !(name === 'media/' && size === 0))
         throw new Error(`${name}: not an entry of an audio project`)
   // the 2 GiB in all, mimetype and project.json counted, before any sound inflates
   const named = [...referencedMedia(out.get('project.json'))].flatMap((name) => {

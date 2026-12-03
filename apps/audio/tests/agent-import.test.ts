@@ -32,7 +32,8 @@ vi.mock('../src/decode', async (original) => {
     ...real,
     decodeAudio: async (bytes: Uint8Array, options?: Parameters<typeof real.decodeAudio>[1]) => {
       if (bytes[0] !== 0x1a) return real.decodeAudio(bytes, options)
-      const count = bytes[4]!
+      // the channel count, in the WebM's last byte (audioOnlyWebm)
+      const count = bytes[bytes.length - 1]!
       const rate = count === 8 ? 8000 : RATE
       return {
         channels: Array.from({ length: count }, () => new Float32Array(rate).fill(0.1)),
@@ -45,14 +46,16 @@ vi.mock('../src/decode', async (original) => {
 
 /** a WebM naming only an audio codec (Opus) */
 function audioOnlyWebm(count: number): Uint8Array {
-  const b = new Uint8Array(4096)
-  b.set([0x1a, 0x45, 0xdf, 0xa3, count])
-  b.set(
-    [...'webm'].map((c) => c.charCodeAt(0)),
-    8,
-  )
-  b.set([0x86, 0x86, ...[...'A_OPUS'].map((c) => c.charCodeAt(0))], 64)
-  return b
+  const el = (id: number[], body: number[]) => [...id, 0x80 | body.length, ...body]
+  const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0))
+  const track = el([0xae], [...el([0x83], [2]), ...el([0x86], ascii('A_OPUS'))])
+  return new Uint8Array([
+    ...el([0x1a, 0x45, 0xdf, 0xa3], el([0x42, 0x82], ascii('webm'))),
+    ...el(
+      [0x18, 0x53, 0x80, 0x67],
+      [...el([0x16, 0x54, 0xae, 0x6b], track), ...el([0xec], [count])],
+    ),
+  ])
 }
 
 let handle: EditorHandle | undefined

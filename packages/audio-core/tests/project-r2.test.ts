@@ -15,9 +15,9 @@ vi.mock('../src/project-media', async (original) => {
   const real = await original<typeof import('../src/project-media')>()
   return {
     ...real,
-    isVideoBytes: (bytes: Uint8Array) => {
+    keepsNoPictures: (bytes: Uint8Array) => {
       videoChecks.count++
-      return real.isVideoBytes(bytes)
+      return real.keepsNoPictures(bytes)
     },
   }
 })
@@ -36,15 +36,14 @@ interface Written {
 const tracksOf = (json: string) => (JSON.parse(json) as { tracks: { clips: Written[] }[] }).tracks
 
 /** an EBML (WebM) file of `size` bytes naming only an audio codec */
-function audioOnlyWebm(size = 4096): Uint8Array {
-  const b = new Uint8Array(size)
-  b.set([0x1a, 0x45, 0xdf, 0xa3])
-  b.set(
-    [...'webm'].map((c) => c.charCodeAt(0)),
-    8,
-  )
-  b.set([0x86, 0x86, ...[...'A_OPUS'].map((c) => c.charCodeAt(0))], 64)
-  return b
+function audioOnlyWebm(): Uint8Array {
+  const el = (id: number[], body: number[]) => [...id, 0x80 | body.length, ...body]
+  const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0))
+  const track = el([0xae], [...el([0x83], [2]), ...el([0x86], ascii('A_OPUS'))])
+  return new Uint8Array([
+    ...el([0x1a, 0x45, 0xdf, 0xa3], el([0x42, 0x82], ascii('webm'))),
+    ...el([0x18, 0x53, 0x80, 0x67], el([0x16, 0x54, 0xae, 0x6b], track)),
+  ])
 }
 
 /** an MP4 with a video track (`hdlr` of type `vide`) */

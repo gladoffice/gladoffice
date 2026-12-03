@@ -689,3 +689,27 @@ fn an_audio_version_restores_and_compares_past_a_large_folder_of_the_users() {
     assert!(comparison.added.is_empty() && comparison.changed.is_empty() && comparison.removed.is_empty());
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn a_single_file_version_compares_and_restores_without_loading_its_blob() {
+    let dir = temp("single-file-blob");
+    Gix.open_or_init(&dir).unwrap();
+    let song = dir.join("song.wav");
+    write(&song, "RIFF one");
+    let first = Gix.commit(&song, "one", None).unwrap().unwrap();
+    write(&song, "RIFF two");
+    let second = Gix.commit(&song, "two", None).unwrap().unwrap();
+    let repo = gix::open(&dir).unwrap();
+    // both blobs gone from the object store: any load of them would fail
+    for bytes in [&b"RIFF one"[..], b"RIFF two"] {
+        let hex = blob_id(&repo, bytes).unwrap().to_string();
+        std::fs::remove_file(dir.join(".git/objects").join(&hex[..2]).join(&hex[2..])).unwrap();
+    }
+    assert_eq!(Gix.compare(&song, &second).unwrap(), Comparison { changed: vec![String::new()], ..Comparison::default() });
+    // restore picks its entries by id and mode alone, before its limit check reads a header
+    for version in [&first, &second] {
+        let id = ObjectId::from_hex(version.as_bytes()).unwrap();
+        assert_eq!(owned_at(&repo, Some(id), "song.wav").unwrap().into_keys().collect::<Vec<_>>(), ["song.wav"]);
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}

@@ -69,8 +69,14 @@ export interface ZipDirectoryEntry {
   data(): Uint8Array
 }
 
-/** A ZIP's central directory, read without inflating anything. Throws when it is damaged. */
-export function zipDirectory(bytes: Uint8Array): ZipDirectoryEntry[] {
+/**
+ * A ZIP's central directory, read without inflating anything. Throws when it is damaged, and,
+ * with `caps`, when it counts more entries or is longer than they allow, before a name is read.
+ */
+export function zipDirectory(
+  bytes: Uint8Array,
+  caps?: { entries: number; bytes: number },
+): ZipDirectoryEntry[] {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const bad = (name: string) => new Error(`zip rejected: ${name} lies outside the file`)
   let eocd = -1
@@ -83,8 +89,16 @@ export function zipDirectory(bytes: Uint8Array): ZipDirectoryEntry[] {
   const out: ZipDirectoryEntry[] = []
   const text = new TextDecoder()
   const start = view.getUint32(eocd + 16, true)
+  const length = view.getUint32(eocd + 12, true)
+  const count = view.getUint16(eocd + 10, true)
+  if (caps && count > caps.entries) throw new Error(`more than ${caps.entries} entries`)
+  if (caps && length > caps.bytes)
+    throw new Error('zip rejected: the central directory is longer than the limit')
+  // the directory ends where its end record starts: nothing hides between them
+  if (start + length !== eocd)
+    throw new Error('zip rejected: the central directory does not end where its end record starts')
   let pos = start
-  for (let i = view.getUint16(eocd + 10, true); i > 0; i--) {
+  for (let i = count; i > 0; i--) {
     if (pos + 46 > bytes.length || view.getUint32(pos, true) !== CENTRAL) throw bad('an entry')
     const nameLength = view.getUint16(pos + 28, true)
     const name = text.decode(bytes.subarray(pos + 46, pos + 46 + nameLength))
@@ -106,15 +120,17 @@ export function zipDirectory(bytes: Uint8Array): ZipDirectoryEntry[] {
   }
   // the records the count names fill exactly the length the directory records: a record past
   // it (an appended second entry) or a count short of it is a damaged directory
-  if (pos !== start + view.getUint32(eocd + 12, true))
+  if (pos !== start + length)
     throw new Error('zip rejected: the central directory does not hold the records it counts')
   return out
 }
 
 /**
  * Deflated `data` inflated by slices, refused the moment its output passes `size` (the size its
- * entry declares) or when it ends short of it: an entry that understates its size never
- * inflates further than one slice past it.
+ * entry declares), when it ends short of it, or when its stream has ended with data left after
+ * it: no more than one slice is pushed past the output's end or past a slice that gives
+ * nothing, so neither an understated size nor a tail after the stream's end costs more than
+ * a slice.
  */
 export function inflateWithin(data: Uint8Array, size: number, name: string): Uint8Array {
   const out = new Uint8Array(size)
@@ -127,8 +143,16 @@ export function inflateWithin(data: Uint8Array, size: number, name: string): Uin
   })
   // a slice of 1 KiB inflates to at most about 1 MiB
   const SLICE = 1024
-  for (let at = 0; at < data.length; at += SLICE)
-    inflate.push(data.subarray(at, at + SLICE), at + SLICE >= data.length)
+  const afterEnd = () => new Error(`zip rejected: ${name} has data after its end`)
+  for (let at = 0; at < data.length; at += SLICE) {
+    const last = at + SLICE >= data.length
+    // the output is whole: at most the stream's last bits are left, never another slice
+    if (written === size && size > 0 && !last) throw afterEnd()
+    const before = written
+    inflate.push(data.subarray(at, at + SLICE), last)
+    // a slice of a stream gives output; one that gives none lies past the stream's end
+    if (!last && written === before) throw afterEnd()
+  }
   if (written !== size)
     throw new Error(`zip rejected: ${name} does not inflate to the size it declares`)
   return out

@@ -69,3 +69,26 @@ describe('WebM video detection', () => {
     expect(isVideoBytes(early)).toBe(true)
   })
 })
+
+describe('WebM and Matroska originals are kept only when their Tracks prove them audio-only', () => {
+  it('a Cluster before Tracks with a video codec past the first MiB is not kept', () => {
+    const late = join(EBML, segment(true, CLUSTER, VOID(PAD), TRACKS(track(1, 'V_VP9'))))
+    expect(keepableSource(late, 4800)).toBe(false)
+    // nor an audio-only one in that order: its Tracks are never reached
+    const audio = join(EBML, segment(true, CLUSTER, TRACKS(track(2, 'A_OPUS'))))
+    expect(keepableSource(audio, 4800)).toBe(false)
+  })
+
+  it('a damaged or cut-short tree is not kept', () => {
+    const whole = join(EBML, segment(false, TRACKS(track(2, 'A_OPUS')), CLUSTER))
+    expect(keepableSource(whole.subarray(0, whole.length - 10), 4800)).toBe(false)
+  })
+
+  it('a proven audio-only WebM or Matroska file is kept', () => {
+    const webm = join(EBML, segment(false, VOID(PAD), TRACKS(track(2, 'A_OPUS')), CLUSTER))
+    expect(keepableSource(webm, 4800)).toBe(true)
+    const MKA = element([0x1a, 0x45, 0xdf, 0xa3], element([0x42, 0x82], ascii('matroska')))
+    const mka = join(MKA, segment(true, TRACKS(track(2, 'A_VORBIS')), CLUSTER))
+    expect(keepableSource(mka, 4800)).toBe(true)
+  })
+})

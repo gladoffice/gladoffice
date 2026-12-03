@@ -341,15 +341,17 @@ fn is_audio(bytes: &[u8]) -> bool {
 /// A version's entries of the document that history gives back: in an audio project (its
 /// `mimetype` at that version names one) only the owned ones, chosen before the folder is
 /// walked, so a file or folder of the user's that git tracks in it is never counted, read,
-/// restored or compared; else all the visible ones.
+/// restored or compared; else all the visible ones. The document's own entry is told a file
+/// or a folder by its mode: a single file's blob is never loaded here, however large.
 fn owned_at(repo: &gix::Repository, commit: Option<ObjectId>, rel: &str) -> Result<BTreeMap<String, Blob>, String> {
-    let mimetype = match commit {
-        Some(commit) => {
-            let tree = repo.find_commit(commit).map_err(err)?.tree().map_err(err)?;
-            tree.lookup_entry_by_path(format!("{rel}/mimetype")).map_err(err)?.filter(|entry| entry.mode().is_blob())
+    let mut mimetype = None;
+    if let Some(commit) = commit {
+        let tree = repo.find_commit(commit).map_err(err)?.tree().map_err(err)?;
+        if let Some(entry) = tree.lookup_entry_by_path(rel).map_err(err)?.filter(|entry| entry.mode().is_tree()) {
+            let folder = repo.find_tree(entry.object_id()).map_err(err)?;
+            mimetype = folder.lookup_entry_by_path("mimetype").map_err(err)?.filter(|entry| entry.mode().is_blob());
         }
-        None => None,
-    };
+    }
     let audio = match mimetype.map(|entry| entry.object_id()) {
         Some(id) if repo.find_header(id).map_err(err)?.size() <= 256 => is_audio(&repo.find_blob(id).map_err(err)?.data),
         _ => false,

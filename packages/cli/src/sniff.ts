@@ -3,7 +3,7 @@
 // truncated file, a text file renamed .docx, a legacy or encrypted file and a workbook given
 // to a Word command each get one sentence saying so (docs/spec/ai.md, Outside agents),
 // instead of the parser's "end of central directory not found".
-import { closeSync, existsSync, openSync, readSync, statSync } from 'node:fs'
+import { closeSync, constants, existsSync, fstatSync, openSync, readSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { GLADDOC_MIMETYPE, isGladdocZip } from '@gladoffice/gladdoc/sniff'
 import { GLADSHEET_MIMETYPE, isGladsheetZip } from '@gladoffice/gladsheet/sniff'
@@ -31,6 +31,29 @@ const MAIN_PART: Record<string, OfficeFamily> = {
   'word/document.xml': 'docx',
   'xl/workbook.xml': 'xlsx',
   'ppt/presentation.xml': 'pptx',
+}
+
+/**
+ * A small file's bytes, at most `max`: opened without waiting (a FIFO named `mimetype` never
+ * blocks), read only when the opened handle is a regular file no larger than `max`; else
+ * undefined. A package's `mimetype` probe reads through it.
+ */
+export function smallFile(path: string, max: number): Buffer | undefined {
+  let fd: number
+  try {
+    // O_NONBLOCK is POSIX's; Windows has no FIFO to wait on
+    fd = openSync(path, constants.O_RDONLY | (constants.O_NONBLOCK ?? 0))
+  } catch {
+    return undefined
+  }
+  try {
+    const stat = fstatSync(fd)
+    if (!stat.isFile() || stat.size > max) return undefined
+    const buf = Buffer.alloc(max)
+    return buf.subarray(0, readSync(fd, buf, 0, max, 0))
+  } finally {
+    closeSync(fd)
+  }
 }
 
 function head(path: string, length: number): Buffer {
@@ -158,12 +181,8 @@ export function packageForm(
   const { mimetype, isZip } = GIT_PACKAGES[kind]
   const stat = statSync(path)
   if (stat.isDirectory()) {
-    const entry = join(path, 'mimetype')
-    const file = existsSync(entry) ? statSync(entry) : undefined
-    // a large file that happens to be named mimetype is not read: no package's is over 4 KiB
-    return file?.isFile() &&
-      file.size <= 4096 &&
-      head(entry, 4096).toString('latin1').trim() === mimetype
+    // a large file or a FIFO named mimetype is not read: no package's is over 4 KiB
+    return smallFile(join(path, 'mimetype'), 4096)?.toString('latin1').trim() === mimetype
       ? 'folder'
       : undefined
   }

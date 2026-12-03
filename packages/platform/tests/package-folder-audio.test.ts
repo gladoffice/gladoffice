@@ -598,3 +598,66 @@ describe('an audio project ZIP read strictly, and never inflated past what it de
     expect(storedMimetype(zip)).toBeUndefined()
   })
 })
+
+describe('an audio project ZIP: the fifth review', () => {
+  it('a DEFLATE stream that ends before its compressed data does is refused at once, its tail never copied', async () => {
+    const json = strToU8(project())
+    const stream = deflateSync(json)
+    const data = new Uint8Array(stream.length + 32 * 1024 ** 2)
+    data.set(stream)
+    const zip = rawZip([
+      { name: 'mimetype', data: strToU8(AUDIO), size: AUDIO.length },
+      { name: 'project.json', data, size: json.length, deflated: true },
+    ])
+    const started = performance.now()
+    expect(() => unzipAudioPackage(zip)).toThrow(/project\.json has data after its end/)
+    expect(performance.now() - started).toBeLessThan(250)
+    // the guard reads the compressed data within its 64 MiB, then refuses it the same way
+    await expect(assertWritableTarget(fileTarget(zip))).rejects.toMatchObject({
+      code: 'unchecked-target',
+    })
+  })
+
+  it('a central directory that does not end where its end record starts is refused by the reader and the guard', async () => {
+    // count and length agree, and both leave out the appended newer project.json
+    const twice = packPackage(
+      files({ mimetype: AUDIO, 'project.json': project(), 'project.jsoo': project(3) }),
+    )
+    const text = new TextDecoder('latin1').decode(twice)
+    for (let i = text.indexOf('project.jsoo'); i >= 0; i = text.indexOf('project.jsoo', i + 1))
+      twice[i + 11] = 'n'.charCodeAt(0)
+    const view = new DataView(twice.buffer)
+    const eocd = twice.length - 22
+    const last = text.lastIndexOf('PK\x01\x02')
+    view.setUint16(eocd + 8, view.getUint16(eocd + 8, true) - 1, true)
+    view.setUint16(eocd + 10, view.getUint16(eocd + 10, true) - 1, true)
+    view.setUint32(eocd + 12, last - view.getUint32(eocd + 16, true), true)
+    expect(() => unzipAudioPackage(twice)).toThrow(/central directory/)
+    await expect(assertWritableTarget(fileTarget(twice))).rejects.toMatchObject({
+      code: 'unchecked-target',
+    })
+  })
+
+  it('a 1.0 ZIP holding a media file of an extension no reader reads is refused', () => {
+    const cue = 'media/0123456789abcdef.cue'
+    const zip = packPackage(files({ mimetype: AUDIO, 'project.json': project(), [cue]: 'TITLE x' }))
+    expect(() => unzipAudioPackage(zip)).toThrow(/\.cue: not an entry of an audio project/)
+  })
+
+  it("a newer minor's source of an extension no reader reads is never inflated", () => {
+    const xyz = 'media/0123456789abcdef.xyz'
+    const zip = rawZip([
+      { name: 'mimetype', data: strToU8(AUDIO), size: AUDIO.length },
+      { name: 'project.json', data: strToU8(project(1, [xyz])), size: project(1, [xyz]).length },
+      { name: xyz, data: deflateSync(new Uint8Array(16)), size: 1024 ** 3, deflated: true },
+    ])
+    expect([...unzipAudioPackage(zip).keys()].sort()).toEqual(['mimetype', 'project.json'])
+  })
+
+  it('a central directory counting more entries than the limit is refused before a name is read', () => {
+    const zip = packPackage(files({ mimetype: AUDIO, 'project.json': project() }))
+    const view = new DataView(zip.buffer)
+    view.setUint16(zip.length - 22 + 10, 60_000, true)
+    expect(() => unzipAudioPackage(zip)).toThrow(/more than 20000 entries/)
+  })
+})
