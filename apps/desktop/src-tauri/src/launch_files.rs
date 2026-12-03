@@ -36,9 +36,13 @@ where
 /// The arguments to start again with when some are not UTF-8 (those left out), or None when
 /// all are: the single-instance plugin hands a second launch's arguments over with
 /// `std::env::args`, which panics on such a name, so the other documents would never arrive.
+/// The program's own name (`argv[0]`, an executable reached through a link with an odd name)
+/// counts too, and is never passed on: the relaunch names the program by `current_exe()`.
 pub fn utf8_relaunch<I: IntoIterator<Item = std::ffi::OsString>>(args: I) -> Option<Vec<String>> {
-    let (kept, dropped): (Vec<_>, Vec<_>) = args.into_iter().skip(1).map(|arg| arg.into_string()).partition(Result::is_ok);
-    (!dropped.is_empty()).then(|| kept.into_iter().flatten().collect())
+    let mut args = args.into_iter();
+    let odd_program = args.next().is_some_and(|program| program.to_str().is_none());
+    let (kept, dropped): (Vec<_>, Vec<_>) = args.map(|arg| arg.into_string()).partition(Result::is_ok);
+    (odd_program || !dropped.is_empty()).then(|| kept.into_iter().flatten().collect())
 }
 
 /// A path with `..` in it, its folder resolved and its own name kept (a link not followed):
@@ -390,6 +394,15 @@ mod tests {
         let args = vec!["gladoffice".into(), odd, "report.docx".into(), "--flag".into()];
         assert_eq!(utf8_relaunch(args), Some(vec!["report.docx".to_string(), "--flag".to_string()]));
         assert_eq!(utf8_relaunch(vec!["gladoffice".into(), "report.docx".into()]), None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_launch_through_a_program_name_that_is_not_utf8_relaunches_without_parsing_it() {
+        use std::os::unix::ffi::OsStringExt;
+        let program = std::ffi::OsString::from_vec(b"/opt/gl\xffdoffice".to_vec());
+        let args = vec![program, "report.docx".into()];
+        assert_eq!(utf8_relaunch(args), Some(vec!["report.docx".to_string()]));
     }
 
     #[test]

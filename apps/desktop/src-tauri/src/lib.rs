@@ -531,8 +531,10 @@ pub fn run() {
     // without it (launch_files.rs, utf8_relaunch)
     #[cfg(desktop)]
     if let Some(args) = launch_files::utf8_relaunch(std::env::args_os()) {
-        let again = std::env::current_exe().and_then(|exe| std::process::Command::new(exe).args(args).spawn());
-        if again.is_ok() {
+        // only under a UTF-8 program path, which becomes the new `argv[0]`: never a loop
+        let exe = std::env::current_exe().ok().filter(|exe| exe.to_str().is_some());
+        let again = exe.map(|exe| std::process::Command::new(exe).args(args).spawn());
+        if again.is_some_and(|spawned| spawned.is_ok()) {
             std::process::exit(0);
         }
     }
