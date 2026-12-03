@@ -119,6 +119,25 @@ describe('3D pictures in docx', () => {
     editor.destroy()
   })
 
+  it('a shared picture relationship written with a closing tag keeps the model', async () => {
+    const { editor, parsed } = await editorWith([pictureNode(model3d())])
+    const files = unzipSync(await save(editor, parsed))
+    const doc = strFromU8(files['word/document.xml']!)
+    const fallback = /<mc:Fallback>([\s\S]*?)<\/mc:Fallback>/.exec(doc)![1]!
+    const sect = doc.lastIndexOf('<w:sectPr')
+    files['word/document.xml'] = strToU8(
+      `${doc.slice(0, sect)}<w:p><w:r>${fallback}</w:r></w:p>${doc.slice(sect)}`,
+    )
+    // another producer writes every relationship as <Relationship …></Relationship>
+    const rels = strFromU8(files['word/_rels/document.xml.rels']!)
+    files['word/_rels/document.xml.rels'] = strToU8(
+      rels.replace(/<Relationship\b([^>]*?)\s*\/>/g, '<Relationship$1></Relationship>'),
+    )
+    const { pictures } = await open(zipSync(files))
+    expect(pictures.map((p) => Boolean(p.attrs.model3d))).toEqual([true, false])
+    editor.destroy()
+  })
+
   it('a 3D picture is a plain picture to a reader that ignores the extension', async () => {
     const { editor, parsed } = await editorWith([pictureNode()])
     const files = unzipSync(await save(editor, parsed))
