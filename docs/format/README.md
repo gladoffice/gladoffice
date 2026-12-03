@@ -37,12 +37,15 @@ The **SVG Vector editor** saves an ordinary `.svg` that every browser shows and 
 not a format of its own. It adds its project model (layers, keyframes, bones) as JSON in a
 `<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1">`
 element right after the root's start tag. The JSON starts with `"format": "glad-svg"`,
-`"schema": 1` and, above 0, `"minor"`. A higher major opens the drawing from its markup
+`"schema": 1` and, above 0, `"minor"`; its optional `info` is the common metadata (Common
+metadata, below; minor 1, written only when there is info), which the markup also carries as
+Dublin Core RDF in a second `<metadata>`, the form Inkscape reads, and an imported plain SVG's
+Dublin Core is read into `info` (the model wins when both are there). A higher major opens the drawing from its markup
 alone, read-only, with the shell's newer-file notice: the model is not read, so its first
 Save is a Save As and the newer model (bones, keyframes) is never written over. A higher
 minor opens from its model, read-only, ignoring the fields it does not know; when even that
-model cannot be read, the markup opens alone, read-only, as for a higher major. At minor 0
-the reader warns about unknown fields and ignores them: the one exception to the strict
+model cannot be read, the markup opens alone, read-only, as for a higher major. At its own
+minor or a lower one the reader warns about unknown fields and ignores them: the one exception to the strict
 rule below, because a drawing whose model is refused would open as its plain markup and
 lose its animation. Pre-Alpha
 drawings with version 1 and no `format` read as schema 1. The file is laid out for git:
@@ -237,7 +240,7 @@ How a reader treats a version:
   converts an older one.
 
 The current versions are `.glad` schema 6 (minor 0), `.gladmusic` schema 2 ([gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
-schema 1 and `.gladsheet` schema 1.
+schema 1, `.gladsheet` schema 1 and the SVG editor's model `glad-svg` schema 1 (minor 1).
 
 ### Files inside files
 
