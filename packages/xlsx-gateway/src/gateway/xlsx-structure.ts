@@ -5,6 +5,7 @@
 /// safely throws — the save must fail closed rather than corrupt references.
 
 import type { WorkbookStyleEdit } from '../shared/edit-schemas'
+import { editDefinedNameBodies } from './xlsx-workbook-xml'
 
 /// Excel grid bounds, mirrored from gateway/xlsx-gateway.ts: importing them
 /// would close a cycle, and this file already needs the row count to clamp.
@@ -589,12 +590,9 @@ export function shiftDefinedNames(
   for (const op of rowColumnOps(ops)) {
     const axis: Axis = axisOf(op)
     const shift = toShift(op)
-    xml = xml.replace(
-      /(<definedName\b[^>]*>)([\s\S]*?)(<\/definedName>)/g,
-      (_full, open: string, body: string, close: string) =>
-        `${open}${escapeXmlText(
-          shiftFormulaText(decodeEntities(body), editedSheetName, shift, axis, true),
-        )}${close}`,
+    // bodies found by path and replaced by span (any prefix; extension data untouched)
+    xml = editDefinedNameBodies(xml, (body) =>
+      escapeXmlText(shiftFormulaText(decodeEntities(body), editedSheetName, shift, axis, true)),
     )
   }
   return xml

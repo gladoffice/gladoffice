@@ -4,7 +4,12 @@
 /// External targets live as TargetMode="External" relationships referenced by
 /// r:id; internal anchors use the `location` attribute and need no rel.
 
-import { addRelationship, readRelationships, withoutSpans } from '@gladoffice/ooxml-repair/opc'
+import {
+  addRelationship,
+  EMPTY_RELATIONSHIPS,
+  readRelationships,
+  withoutSpans,
+} from '@gladoffice/ooxml-repair/opc'
 import { nextFreeRelationshipId } from './xlsx-sheets'
 
 export { ensureRelationshipNamespace } from './xlsx-namespace'
@@ -28,10 +33,6 @@ export interface HyperlinkPatch {
 
 const HYPERLINK_REL_TYPE =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink'
-const EMPTY_RELS =
-  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-  '</Relationships>'
 
 export function applyHyperlinkEdits(
   worksheetXml: string,
@@ -64,7 +65,7 @@ export function applyHyperlinkEdits(
   }
   const allocateRel = (target: string): string => {
     if (rels === null) {
-      rels = EMPTY_RELS
+      rels = EMPTY_RELATIONSHIPS
       relsChanged = true
     }
     const relId = nextFreeRelationshipId(rels)

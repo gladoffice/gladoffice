@@ -987,8 +987,9 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     sheet-scoped names renumbered or cloned by a sheet plan, references renamed or
     shifted), workbook protection, the active tab, `calcPr` and pivot caches are found by
     path (`workbook/definedNames/definedName`, …) and written by span; a new workbook
-    child goes before the first child that follows it in CT_Workbook's order, else at the
-    end, with the workbook's prefix, so a prefixed workbook with a comment (which the
+    child goes right after the child it follows in CT_Workbook's order (just before the
+    next one when another element, such as `mc:AlternateContent`, stands between them),
+    else at the end, with the workbook's prefix, so a prefixed workbook with a comment (which the
     read-time prefix pass leaves as it is) never silently loses one of those writes. A
     guard test refuses a literal workbook, relationships or content-types tag (such as
     `</sheets>` or `</Relationships>`) anywhere in the gateway's code, a new-package

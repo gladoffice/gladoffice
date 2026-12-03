@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { readRelationships } from '@gladoffice/ooxml-repair/opc'
+import { definedNameSpans } from './xlsx-workbook-xml'
 import { columnLabel } from '../domain/cell-address'
 import {
   allocatePartPath,
@@ -140,8 +141,8 @@ async function tablePartPaths(pkg: MutablePackage): Promise<string[]> {
 /// Table names share Excel's defined-name namespace.
 async function assertNameNotDefined(pkg: MutablePackage, name: string): Promise<void> {
   const workbookXml = await pkg.readText('xl/workbook.xml')
-  for (const match of workbookXml.matchAll(/<definedName\b[^>]*\bname="([^"]+)"/g)) {
-    if (match[1]?.toLowerCase() === name.toLowerCase()) {
+  for (const defined of definedNameSpans(workbookXml)) {
+    if (defined.name.toLowerCase() === name.toLowerCase()) {
       throw new TableAddError(`Table name "${name}" collides with a defined name in the workbook.`)
     }
   }

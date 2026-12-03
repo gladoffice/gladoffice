@@ -4,6 +4,14 @@ import { FORMULA_REFERENCE_PATTERN, qualifierMatches } from './xlsx-structure'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { isUnmodeledDefinedName } from './xlsx-defined-names'
 import {
+  definedNameSpans,
+  editDefinedNameBodies,
+  editOpenTag,
+  withAttribute,
+  withoutEmptyWorkbookChild,
+  workbookElements,
+} from './xlsx-workbook-xml'
+import {
   addOverride,
   addRelationship,
   decodePartName,
@@ -177,10 +185,8 @@ export function renameSheetReferencesInDefinedNames(
   oldName: string,
   newName: string,
 ): string {
-  return workbookXml.replace(
-    /(<definedName\b[^>]*>)([\s\S]*?)(<\/definedName>)/g,
-    (_full, open: string, body: string, close: string) =>
-      `${open}${escapeXmlText(renameSheetInFormula(decodeEntities(body), oldName, newName))}${close}`,
+  return editDefinedNameBodies(workbookXml, (body) =>
+    escapeXmlText(renameSheetInFormula(decodeEntities(body), oldName, newName)),
   )
 }
 
@@ -264,13 +270,8 @@ export function assertCloneableSheetScopedDefinedNames(
 ): void {
   const index = parseSheetElements(workbookXml).findIndex((sheet) => sheet.name === sourceName)
   if (index < 0) throw new SheetEditError(`Sheet "${sourceName}" was not found in the workbook.`)
-  for (const match of workbookXml.matchAll(
-    new RegExp(
-      `<definedName\\b${TAG_ATTRIBUTES}\\blocalSheetId="${index}"${TAG_ATTRIBUTES}/?>`,
-      'g',
-    ),
-  )) {
-    if (isUnmodeledDefinedName(match[0])) continue
+  for (const defined of definedNameSpans(workbookXml)) {
+    if (defined.localSheetId !== index || isUnmodeledDefinedName(defined)) continue
     throw new SheetEditError(
       `Sheet "${sourceName}" has sheet-scoped defined names — duplicating it is ` +
         'not supported yet.',
@@ -460,42 +461,45 @@ export function applySheetPlanToWorkbookXml(
     copies.push(addition.name)
     copiesBySource.set(addition.sourceSheetName, copies)
   }
-  result = result.replace(
-    new RegExp(
-      `<definedName\\b(${TAG_ATTRIBUTES})\\blocalSheetId="([0-9]+)"(${TAG_ATTRIBUTES})` +
-        '(?:/>|>([\\s\\S]*?)</definedName>)',
-      'g',
-    ),
-    (_full, before: string, localId: string, after: string, body: string | undefined) => {
-      const element = (index: number, text: string | undefined): string =>
-        `<definedName${before}localSheetId="${index}"${after}` +
-        (text === undefined ? '/>' : `>${text}</definedName>`)
-      const mapped = oldIndexToNew(Number(localId))
-      const kept = mapped === null ? '' : element(mapped, body)
-      const sourceName = originalNames[Number(localId)]
-      if (sourceName === undefined) return kept
-      const finalSourceName = renameByOriginal.get(sourceName) ?? sourceName
-      const clones = (copiesBySource.get(sourceName) ?? []).map((copyName) =>
-        element(
-          plan.order.indexOf(copyName),
-          body === undefined
-            ? undefined
-            : escapeXmlText(renameSheetInFormula(decodeEntities(body), finalSourceName, copyName)),
-        ),
+  // each scoped name re-pointed by span (any prefix; names in extension data untouched)
+  result = spliceSpans(
+    result,
+    definedNameSpans(result).flatMap((defined) => {
+      const localId = defined.localSheetId
+      if (localId === undefined) return []
+      const open = result.slice(defined.start, defined.contentStart)
+      const close = result.slice(defined.contentEnd, defined.end)
+      const element = (index: number, body: string): string =>
+        withAttribute(open, 'localSheetId', String(index)) +
+        (defined.selfClosing ? '' : body + close)
+      const mapped = oldIndexToNew(localId)
+      const kept = mapped === null ? '' : element(mapped, defined.body)
+      const sourceName = originalNames[localId]
+      const finalSourceName =
+        sourceName === undefined ? undefined : (renameByOriginal.get(sourceName) ?? sourceName)
+      const clones = (sourceName === undefined ? [] : (copiesBySource.get(sourceName) ?? [])).map(
+        (copyName) =>
+          element(
+            plan.order.indexOf(copyName),
+            escapeXmlText(
+              renameSheetInFormula(decodeEntities(defined.body), finalSourceName!, copyName),
+            ),
+          ),
       )
-      return kept + clones.join('')
-    },
+      return [{ start: defined.start, end: defined.end, text: kept + clones.join('') }]
+    }),
   )
-  result = result.replace(/<definedNames>\s*<\/definedNames>/, '')
+  result = withoutEmptyWorkbookChild(result, 'definedNames', 'definedName')
 
-  result = result.replace(
-    /(<workbookView\b[^>]*?\bactiveTab=")([0-9]+)(")/,
-    (_full, prefix: string, activeTab: string, suffix: string) => {
-      const mapped = oldIndexToNew(Number(activeTab))
-      const fallback = plan.order.findIndex((name) => !finalElements.get(name)?.hidden)
-      return `${prefix}${mapped ?? Math.max(fallback, 0)}${suffix}`
-    },
-  )
+  const view = workbookElements(result, ['bookViews', 'workbookView'])[0]
+  const activeTab = view?.attributes.get('activeTab')
+  if (view && activeTab !== undefined && /^\d+$/.test(activeTab)) {
+    const mapped = oldIndexToNew(Number(activeTab))
+    const fallback = plan.order.findIndex((name) => !finalElements.get(name)?.hidden)
+    result = editOpenTag(result, view, (tag) =>
+      withAttribute(tag, 'activeTab', String(mapped ?? Math.max(fallback, 0))),
+    )
+  }
 
   // Added <sheet> elements carry r:id; hosts that bind r per element only
   // would leave the new element's prefix undeclared.
@@ -636,17 +640,19 @@ export function definedNamesUseToken(
   removedLocalIds: ReadonlySet<number>,
 ): boolean {
   const needle = token.toLowerCase()
-  for (const match of workbookXml.matchAll(/<definedName\b([^>]*)>([\s\S]*?)<\/definedName>/g)) {
-    const localId = readAttribute(`<definedName${match[1] ?? ''}/>`, 'localSheetId')
-    if (localId !== undefined && removedLocalIds.has(Number(localId))) continue
-    if (
-      decodeEntities(match[2] ?? '')
-        .toLowerCase()
-        .includes(needle)
-    )
-      return true
-  }
-  return false
+  return survivingDefinedNameBodies(workbookXml, removedLocalIds).some((body) =>
+    body.toLowerCase().includes(needle),
+  )
+}
+
+/// The decoded bodies of the defined names that survive the removal, read by path.
+function survivingDefinedNameBodies(
+  workbookXml: string,
+  removedLocalIds: ReadonlySet<number>,
+): string[] {
+  return definedNameSpans(workbookXml).flatMap(({ localSheetId, body }) =>
+    localSheetId !== undefined && removedLocalIds.has(localSheetId) ? [] : [decodeEntities(body)],
+  )
 }
 
 /// True when a pivotCacheDefinition part reads its source rows from the
@@ -686,12 +692,9 @@ export function definedNamesReferenceSheet(
   sheetName: string,
   removedLocalIds: ReadonlySet<number>,
 ): boolean {
-  for (const match of workbookXml.matchAll(/<definedName\b([^>]*)>([\s\S]*?)<\/definedName>/g)) {
-    const localId = readAttribute(`<definedName${match[1] ?? ''}/>`, 'localSheetId')
-    if (localId !== undefined && removedLocalIds.has(Number(localId))) continue
-    if (formulaReferencesSheet(decodeEntities(match[2] ?? ''), sheetName)) return true
-  }
-  return false
+  return survivingDefinedNameBodies(workbookXml, removedLocalIds).some((body) =>
+    formulaReferencesSheet(body, sheetName),
+  )
 }
 
 function readAttribute(elementXml: string, name: string): string | undefined {

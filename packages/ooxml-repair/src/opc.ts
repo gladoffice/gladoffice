@@ -236,7 +236,8 @@ export function appendChild(
   return xml.slice(0, parent.start) + open + child + `</${name}>` + xml.slice(parent.end)
 }
 
-const EMPTY_RELATIONSHIPS =
+/** A relationships part with no relationship, for a part that has none yet. */
+export const EMPTY_RELATIONSHIPS =
   '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
   `<Relationships xmlns="${RELATIONSHIPS_NAMESPACES[0]}"></Relationships>`
 

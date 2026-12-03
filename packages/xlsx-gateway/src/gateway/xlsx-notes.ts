@@ -11,6 +11,7 @@ import {
   addDefault,
   addOverride,
   addRelationship,
+  EMPTY_RELATIONSHIPS,
   readDefaultExtensions,
   readOverrides,
   readRelationships,
@@ -175,11 +176,6 @@ function removeRel(relsXml: string, type: string): string {
   return found ? withoutSpans(relsXml, [found]) : relsXml
 }
 
-const EMPTY_RELS =
-  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
-  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-  '</Relationships>'
-
 /// CT_Worksheet order: legacyDrawing follows drawing and precedes these.
 const AFTER_LEGACY_DRAWING =
   /<legacyDrawingHF\b|<picture\b|<oleObjects\b|<controls\b|<webPublishItems\b|<tableParts\b|<extLst\b/
@@ -206,7 +202,7 @@ export async function applySheetNotes(
 ): Promise<void> {
   const relsPath = worksheetRelsPath(worksheetPath)
   const hasRels = await pkg.has(relsPath)
-  let relsXml = hasRels ? await pkg.readText(relsPath) : EMPTY_RELS
+  let relsXml = hasRels ? await pkg.readText(relsPath) : EMPTY_RELATIONSHIPS
   const existingCommentsTarget = relTarget(relsXml, COMMENTS_REL_TYPE)
   const existingCommentsPath =
     existingCommentsTarget === null ? null : resolveRelTarget(worksheetPath, existingCommentsTarget)

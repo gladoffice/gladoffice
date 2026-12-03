@@ -7,6 +7,7 @@
 /// always consistent on disk — an unupdated ref would confuse Excel about
 /// which cells belong to the pivot.
 
+import { officeRelationshipKind, readRelationships } from '@gladoffice/ooxml-repair/opc'
 import { columnIndex, columnLabel } from '../domain/cell-address'
 import { resolveRelTarget, type MutablePackage } from './xlsx-drawing-add'
 import { buildCacheDefinitionXml, buildPivotTableXml, type PivotAddition } from './xlsx-pivot-add'
@@ -80,18 +81,19 @@ async function findPivotTablePathForCache(
   for (const relsPath of allPaths) {
     if (!tableRelsPattern.test(relsPath)) continue
     const relsXml = await pkg.readText(relsPath)
-    // Each pivot table rels file has exactly one pivotCacheDefinition relationship
-    const targetMatch =
-      /Target="([^"]+)"[^>]*Type="[^"]*pivotCacheDefinition[^"]*"/.exec(relsXml) ??
-      /Type="[^"]*pivotCacheDefinition[^"]*"[^>]*Target="([^"]+)"/.exec(relsXml)
-    if (!targetMatch?.[1]) continue
+    // Each pivot table rels file has exactly one pivotCacheDefinition relationship (read
+    // as XML: either quote, any prefix, Office's type only)
+    const target = readRelationships(relsXml).find(
+      (rel) => officeRelationshipKind(rel.type) === 'pivotCacheDefinition',
+    )?.target
+    if (!target) continue
     // Resolve the target relative to the rels file's directory
     // rels path: xl/pivotTables/_rels/pivotTable1.xml.rels
     // Target: ../pivotCache/pivotCacheDefinition1.xml
     // Resolved: xl/pivotCache/pivotCacheDefinition1.xml
     const relsDir = relsPath.replace(/\/_rels\/[^/]+$/, '')
     const sourcePart = relsPath.replace(/\/_rels\/([^/]+)\.rels$/, '/$1')
-    const resolved = resolveRelTarget(sourcePart, targetMatch[1])
+    const resolved = resolveRelTarget(sourcePart, target)
     if (resolved !== cachePath) continue
     // The pivot table path: strip _rels/ and .rels suffix
     const tableFilename = relsPath.replace(/.*\/_rels\//, '').replace(/\.rels$/, '')
@@ -304,9 +306,9 @@ async function applyPivotRelayout(
   const cacheRelsPath = update.cachePath.replace(/\/([^/]+)$/, '/_rels/$1.rels')
   if (await pkg.has(cacheRelsPath)) {
     const relsXml = await pkg.readText(cacheRelsPath)
-    const target =
-      /Target="([^"]+)"[^>]*Type="[^"]*pivotCacheRecords[^"]*"/.exec(relsXml)?.[1] ??
-      /Type="[^"]*pivotCacheRecords[^"]*"[^>]*Target="([^"]+)"/.exec(relsXml)?.[1]
+    const target = readRelationships(relsXml).find(
+      (rel) => officeRelationshipKind(rel.type) === 'pivotCacheRecords',
+    )?.target
     if (target) {
       const recordsPath = resolveRelTarget(update.cachePath, target)
       pkg.write(

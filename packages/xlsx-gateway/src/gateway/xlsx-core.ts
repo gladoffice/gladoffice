@@ -49,12 +49,16 @@ import {
   elementMarkup,
   officeRelationshipKind,
   readOverrides,
-  SPREADSHEETML_NAMESPACES,
   spliceSpans,
   withoutSpans,
-  xmlElements,
 } from '@gladoffice/ooxml-repair/opc'
 import { PartNames } from './xlsx-part-names'
+import {
+  editOpenTag,
+  insertWorkbookChild,
+  withAttribute,
+  workbookElements,
+} from './xlsx-workbook-xml'
 import type {
   ParsedRelationship,
   SheetAllocation,
@@ -923,9 +927,7 @@ export async function planCellEditsToXlsx(
   // Only shifting ops desync a pivot cache's recorded source range; sizing,
   // visibility, and outline ops on the source sheet are safe to save.
   const pivotCacheDefinitionPaths = structuralOps.some(({ ops }) => ops.some(isShiftingOp))
-    ? (await pkg.paths()).filter((path) =>
-        /^xl\/pivotCache\/pivotCacheDefinition[^/]*\.xml$/.test(path),
-      )
+    ? [...(await partsNamedBy(pkg, 'pivotCacheDefinition'))]
     : []
   for (const { sheetName, ops } of structuralOps) {
     if (ops.length === 0) continue
@@ -1491,9 +1493,8 @@ async function applySheetPlanToPackage(
     ...additions.map((addition) => addition.path).filter((path) => !sheetParts.has(path)),
   ]
   const chartPaths = [...(await partsNamedBy(pkg, 'chart'))].filter((path) => !sheetParts.has(path))
-  const pivotCacheDefinitionPaths = packagePaths.filter((path) =>
-    /^xl\/pivotCache\/pivotCacheDefinition[^/]*\.xml$/.test(path),
-  )
+  // pivot caches too are the parts their Office relationship names, under any name
+  const pivotCacheDefinitionPaths = [...(await partsNamedBy(pkg, 'pivotCacheDefinition'))]
 
   // Satellite parts owned by the removed sheets — drawings with their images
   // and charts, legacy VML, comments, tables — die with the sheet. The
@@ -2069,12 +2070,12 @@ async function resolveWorksheetPath(reader: WorkbookReader, sheetName: string): 
 function replaceSheetName(workbookXml: string, before: string, after: string): string {
   const element = findSheetElement(workbookXml, before)
   if (!element) throw new Error(`Sheet "${before}" was not found.`)
-  // the name in either quote
+  // the name in either quote, the element replaced by its span
   const renamedXml = element.xml.replace(
     /(?:^|(?<=\s))name\s*=\s*(?:"[^"]*"|'[^']*')/,
     () => `name="${escapeXmlAttribute(after)}"`,
   )
-  return workbookXml.replace(element.xml, () => renamedXml)
+  return spliceSpans(workbookXml, [{ start: element.start, end: element.end, text: renamedXml }])
 }
 
 function patchCell(worksheetXml: string, address: string, cell: CellState): string {
@@ -2977,30 +2978,19 @@ function serializeRunProperties(run: WorkbookRichRun): string {
 
 function ensureFullCalcOnLoad(workbookXml: string): string {
   // workbook/calcPr found by path (any prefix, either quote; a comment names nothing)
-  const after = (local: string) =>
-    xmlElements(workbookXml, SPREADSHEETML_NAMESPACES, ['workbook', local])[0]
-  const calcPr = after('calcPr')
+  const calcPr = workbookElements(workbookXml, ['calcPr'])[0]
   if (calcPr) {
     if (calcPr.attributes.get('fullCalcOnLoad') === '1') return workbookXml
-    const open = workbookXml.slice(calcPr.start, calcPr.contentStart)
-    const patched = open
-      .replace(/\s+fullCalcOnLoad\s*=\s*(?:"[^"]*"|'[^']*')/, '')
-      .replace(/\s*(\/?>)$/, ' fullCalcOnLoad="1"$1')
-    return spliceSpans(workbookXml, [
-      { start: calcPr.start, end: calcPr.contentStart, text: patched },
-    ])
+    return editOpenTag(workbookXml, calcPr, (tag) => withAttribute(tag, 'fullCalcOnLoad', '1'))
   }
-  // Schema order places calcPr after definedNames (or after sheets), written with the
+  // A new calcPr goes in schema order (after definedNames or sheets), written with the
   // workbook's own prefix, so a prefixed workbook with comments gets it too.
-  const anchor = after('definedNames') ?? after('sheets')
-  if (!anchor) return workbookXml
-  return spliceSpans(workbookXml, [
-    {
-      start: anchor.end,
-      end: anchor.end,
-      text: elementMarkup(anchor.prefix, 'calcPr', [['fullCalcOnLoad', '1']]),
-    },
-  ])
+  if (workbookElements(workbookXml, ['sheets']).length === 0) return workbookXml
+  return (
+    insertWorkbookChild(workbookXml, 'calcPr', (prefix) =>
+      elementMarkup(prefix, 'calcPr', [['fullCalcOnLoad', '1']]),
+    ) ?? workbookXml
+  )
 }
 
 function parseA1Column(address: string): number {
