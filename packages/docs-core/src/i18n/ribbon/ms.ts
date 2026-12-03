@@ -938,6 +938,8 @@ export const ms = {
   ribbonSvgAssetsStyleMonoLine: 'Garisan seragam',
   ribbonSvgAssetsStyleRoundedCartoon: 'Kartun bulat',
   ribbonSvgAssetsStyleShadedGame: 'Seni permainan berlorek',
+  ribbonSvgAssetsStyleIsometric: 'Isometric',
+  ribbonSvgAssetsStyleHandDrawn: 'Hand-drawn',
   ribbonSvgAssetsStyleHumaaans: 'Humaaans',
   ribbonSvgAssetsStyleOpenPeeps: 'Open Peeps',
   ribbonSvgAssetsStyleKenneyToon: 'Kenney Toon',

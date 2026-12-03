@@ -942,6 +942,8 @@ export const nl = {
   ribbonSvgAssetsStyleMonoLine: 'Eén lijndikte',
   ribbonSvgAssetsStyleRoundedCartoon: 'Ronde cartoonstijl',
   ribbonSvgAssetsStyleShadedGame: 'Gamekunst met schaduw',
+  ribbonSvgAssetsStyleIsometric: 'Isometric',
+  ribbonSvgAssetsStyleHandDrawn: 'Hand-drawn',
   ribbonSvgAssetsStyleHumaaans: 'Humaaans',
   ribbonSvgAssetsStyleOpenPeeps: 'Open Peeps',
   ribbonSvgAssetsStyleKenneyToon: 'Kenney Toon',

@@ -948,6 +948,8 @@ export const ko = {
   ribbonSvgAssetsStyleMonoLine: '모노라인',
   ribbonSvgAssetsStyleRoundedCartoon: '둥근 만화풍',
   ribbonSvgAssetsStyleShadedGame: '음영이 있는 게임풍',
+  ribbonSvgAssetsStyleIsometric: 'Isometric',
+  ribbonSvgAssetsStyleHandDrawn: 'Hand-drawn',
   ribbonSvgAssetsStyleHumaaans: 'Humaaans',
   ribbonSvgAssetsStyleOpenPeeps: 'Open Peeps',
   ribbonSvgAssetsStyleKenneyToon: 'Kenney Toon',

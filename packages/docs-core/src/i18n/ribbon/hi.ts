@@ -936,6 +936,8 @@ export const hi = {
   ribbonSvgAssetsStyleMonoLine: 'एकसमान मोटाई की रेखाएँ',
   ribbonSvgAssetsStyleRoundedCartoon: 'गोल किनारों वाले कार्टून',
   ribbonSvgAssetsStyleShadedGame: 'छायांकित गेम आर्ट',
+  ribbonSvgAssetsStyleIsometric: 'Isometric',
+  ribbonSvgAssetsStyleHandDrawn: 'Hand-drawn',
   ribbonSvgAssetsStyleHumaaans: 'Humaaans',
   ribbonSvgAssetsStyleOpenPeeps: 'Open Peeps',
   ribbonSvgAssetsStyleKenneyToon: 'Kenney Toon',

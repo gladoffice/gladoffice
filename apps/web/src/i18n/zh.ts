@@ -640,6 +640,8 @@ export default {
   svgAssetsStyleMonoLine: '单线描',
   svgAssetsStyleRoundedCartoon: '圆润卡通',
   svgAssetsStyleShadedGame: '游戏光影',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',

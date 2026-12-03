@@ -935,6 +935,8 @@ export const zh = {
   ribbonSvgAssetsStyleMonoLine: '单线描',
   ribbonSvgAssetsStyleRoundedCartoon: '圆润卡通',
   ribbonSvgAssetsStyleShadedGame: '游戏光影',
+  ribbonSvgAssetsStyleIsometric: 'Isometric',
+  ribbonSvgAssetsStyleHandDrawn: 'Hand-drawn',
   ribbonSvgAssetsStyleHumaaans: 'Humaaans',
   ribbonSvgAssetsStyleOpenPeeps: 'Open Peeps',
   ribbonSvgAssetsStyleKenneyToon: 'Kenney Toon',

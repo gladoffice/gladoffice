@@ -48,12 +48,21 @@ function pathPoints(d) {
   let startY = 0
   let lastCtrl = null
   let lastQuad = null
+  const lines = []
+  let curves = 0
+  /** A straight segment from the last point to (x, y). */
+  const line = () => {
+    const [px, py] = points[points.length - 1] ?? [x, y]
+    lines.push([px, py, x, y])
+    points.push([x, y])
+  }
   const num = () => {
     const value = Number(tokens[i++])
     if (!Number.isFinite(value)) throw new Error(`bad number in path data near token ${i}`)
     return value
   }
   const cubic = (x1, y1, x2, y2, ex, ey) => {
+    curves++
     for (let s = 1; s <= STEPS; s++) {
       const t = s / STEPS
       const u = 1 - t
@@ -64,6 +73,7 @@ function pathPoints(d) {
     }
   }
   const quad = (x1, y1, ex, ey) => {
+    curves++
     for (let s = 1; s <= STEPS; s++) {
       const t = s / STEPS
       const u = 1 - t
@@ -95,17 +105,17 @@ function pathPoints(d) {
       case 'L':
         x = ox + num()
         y = oy + num()
-        points.push([x, y])
+        line()
         lastCtrl = lastQuad = null
         break
       case 'H':
         x = ox + num()
-        points.push([x, y])
+        line()
         lastCtrl = lastQuad = null
         break
       case 'V':
         y = oy + num()
-        points.push([x, y])
+        line()
         lastCtrl = lastQuad = null
         break
       case 'C': {
@@ -169,6 +179,7 @@ function pathPoints(d) {
         const ex = ox + num(),
           ey = oy + num()
         arcPoints(points, x, y, rx, ry, phi, large, sweep, ex, ey)
+        curves++
         x = ex
         y = ey
         lastCtrl = lastQuad = null
@@ -177,7 +188,7 @@ function pathPoints(d) {
       case 'Z':
         x = startX
         y = startY
-        points.push([x, y]) // the closing edge is drawn
+        line() // the closing edge is drawn
         lastCtrl = lastQuad = null
         cmd = ''
         break
@@ -187,6 +198,9 @@ function pathPoints(d) {
   }
   // Indices where a subpath starts (no line drawn into them), for outline measures.
   points.starts = starts
+  // The straight segments [x1, y1, x2, y2] and the count of curved ones (style rules, section 4).
+  points.lines = lines
+  points.curves = curves
   return points
 }
 
@@ -279,7 +293,12 @@ export function shapeBox(element) {
 // Matrices are [a, b, c, d, e, f] as in SVG's matrix().
 
 // The matrix maths of posing is one copy, the rigs' own.
-export { IDENTITY, multiply, rotateAbout, translate } from '../../../packages/artboard/src/rig/pose.ts'
+export {
+  IDENTITY,
+  multiply,
+  rotateAbout,
+  translate,
+} from '../../../packages/artboard/src/rig/pose.ts'
 
 export function applyMatrix(m, x, y) {
   return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]
@@ -344,6 +363,24 @@ export function shapePoints(element) {
     default:
       return []
   }
+}
+
+/**
+ * A shape's drawn segments: `lines`, its straight edges as [x1, y1, x2, y2], and `curves`, how
+ * many curved ones it has (a circle or an ellipse is one curve).
+ */
+export function shapeSegments(element) {
+  if (element.name === 'path') {
+    const { lines, curves } = pathPoints(element.attrs.get('d') ?? '')
+    return { lines, curves }
+  }
+  if (element.name === 'circle' || element.name === 'ellipse') return { lines: [], curves: 1 }
+  const points = shapePoints(element)
+  if ((element.name === 'rect' || element.name === 'polygon') && points.length)
+    points.push(points[0])
+  const lines = []
+  for (let i = 1; i < points.length; i++) lines.push([...points[i - 1], ...points[i]])
+  return { lines, curves: 0 }
 }
 
 /** The geometry box of a shape after the matrix `m` (curves and round shapes sampled). */

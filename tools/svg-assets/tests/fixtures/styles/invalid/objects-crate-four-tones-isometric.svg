@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{"format":"glad-svg-asset","schema":1,"id":"objects-crate-four-tones-isometric","name":"Crate in four tones","tags":["crate","box","wooden","cargo","storage"],"category":"objects","style":"isometric","view":"three-quarter","rig":"none","ground":960,"size":{"class":"box","height":600},"swatches":[{"id":"wood","color":"#D9A45B","tones":{"light":"#F0C987","shade":"#B98540","deep":"#8C5E2B"}},{"id":"metal","color":"#9AA3AD","tones":{"shade":"#6F7882","deep":"#4D545C"}},{"id":"primary","color":"#2F6B57"},{"id":"accent","color":"#E4E0D2"}],"bones":{},"poses":{},"author":"Claude Opus 5.5 medium"}</gladoffice:asset></metadata>
+<path d="M500 40 L898.4 270 L500 500 L101.6 270 Z" fill="#D9A45B" data-gladoffice-swatch="wood"/>
+<path d="M629.9 115 L638.6 120 L240.2 350 L231.5 345 Z" fill="#F0C987" data-gladoffice-swatch="wood.light"/>
+<path d="M759.8 190 L768.5 195 L370.1 425 L361.4 420 Z" fill="#F0C987" data-gladoffice-swatch="wood.light"/>
+<path d="M101.6 270 L500 500 L500 960 L101.6 730 Z" fill="#B98540" data-gladoffice-swatch="wood.shade"/>
+<path d="M500 500 L898.4 270 L898.4 730 L500 960 Z" fill="#8C5E2B" data-gladoffice-swatch="wood.deep"/>
+<path d="M101.6 470 L500 700 L500 740 L101.6 510 Z" fill="#6F7882" data-gladoffice-swatch="metal.shade"/>
+<path d="M500 700 L898.4 470 L898.4 510 L500 740 Z" fill="#4D545C" data-gladoffice-swatch="metal.deep"/>
+<path d="M170.9 610 L378.7 730 L378.7 770 L170.9 650 Z" fill="#2F6B57" data-gladoffice-swatch="primary"/>
+<path d="M603.9 730 L759.8 640 L759.8 730 L603.9 820 Z" fill="#E4E0D2" data-gladoffice-swatch="accent"/>
+</svg>

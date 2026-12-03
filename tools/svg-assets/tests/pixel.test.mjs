@@ -129,8 +129,8 @@ test('two touching materials that fall to one moss shade warn', () => {
   )
 })
 
-test('pixel bundles and the tiles category raise the library to 86 files', () => {
-  assert.equal(MAX_LIBRARY_FILES, 86)
+test('pixel bundles and the tiles category raise the library to 100 files', () => {
+  assert.equal(MAX_LIBRARY_FILES, 100)
 })
 
 test('import requires the .px beside a pixel SVG, refuses a mismatch and copies the .px to the sources', async () => {

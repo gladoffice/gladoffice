@@ -929,6 +929,8 @@ export const ar = {
   ribbonSvgAssetsStyleMonoLine: 'خطوط موحدة السماكة',
   ribbonSvgAssetsStyleRoundedCartoon: 'كرتون مستدير',
   ribbonSvgAssetsStyleShadedGame: 'رسوم ألعاب مظللة',
+  ribbonSvgAssetsStyleIsometric: 'Isometric',
+  ribbonSvgAssetsStyleHandDrawn: 'Hand-drawn',
   ribbonSvgAssetsStyleHumaaans: 'Humaaans',
   ribbonSvgAssetsStyleOpenPeeps: 'Open Peeps',
   ribbonSvgAssetsStyleKenneyToon: 'Kenney Toon',

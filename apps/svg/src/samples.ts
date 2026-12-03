@@ -133,6 +133,8 @@ export const SVG_ASSET_STYLES = [
   'mono-line',
   'rounded-cartoon',
   'shaded-game',
+  'isometric',
+  'hand-drawn',
   ...SET_STYLES,
   'pixel',
 ] as const

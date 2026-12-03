@@ -932,6 +932,8 @@ export const vi = {
   ribbonSvgAssetsStyleMonoLine: 'Nét đều',
   ribbonSvgAssetsStyleRoundedCartoon: 'Hoạt hình bo tròn',
   ribbonSvgAssetsStyleShadedGame: 'Trò chơi có đổ bóng',
+  ribbonSvgAssetsStyleIsometric: 'Isometric',
+  ribbonSvgAssetsStyleHandDrawn: 'Hand-drawn',
   ribbonSvgAssetsStyleHumaaans: 'Humaaans',
   ribbonSvgAssetsStyleOpenPeeps: 'Open Peeps',
   ribbonSvgAssetsStyleKenneyToon: 'Kenney Toon',

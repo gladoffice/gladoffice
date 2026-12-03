@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{"format":"glad-svg-asset","schema":1,"id":"objects-mug-many-colours-hand-drawn","name":"Mug in nine colours","tags":["mug","tea","coffee","hot","drink"],"category":"objects","style":"hand-drawn","view":"side","rig":"none","ground":null,"size":{"class":"mug","height":100},"swatches":[{"id":"outline","color":"#2B2A33"},{"id":"primary","color":"#E9B44C","tones":{"shade":"#C99530","light":"#F5D48A"}},{"id":"accent","color":"#D96C4F","tones":{"shade":"#B24F36"}},{"id":"secondary","color":"#6FA0C8","tones":{"shade":"#4F7FA6"}},{"id":"light","color":"#FBF4E4"}],"bones":{},"poses":{},"author":"Claude Opus 5.5 medium"}</gladoffice:asset></metadata>
+<path d="M280 360 C380 380 600 380 690 350 C688 500 680 700 660 820 C600 880 380 888 320 840 C296 700 286 520 280 360 Z" fill="#E9B44C" data-gladoffice-swatch="primary"/>
+<path d="M290 380 C330 500 330 700 330 830 C310 700 300 520 290 380 Z" fill="#C99530" data-gladoffice-swatch="primary.shade"/>
+<path d="M640 380 C650 500 650 700 640 800 C630 700 630 520 640 380 Z" fill="#F5D48A" data-gladoffice-swatch="primary.light"/>
+<path d="M276 560 C400 585 560 585 694 555 C694 575 692 590 690 600 C560 628 400 626 280 602 C279 590 277 575 276 560 Z" fill="#D96C4F" data-gladoffice-swatch="accent"/>
+<path d="M276 610 C400 635 560 635 694 605 C694 615 692 625 690 630 C560 658 400 656 280 642 C279 630 277 620 276 610 Z" fill="#B24F36" data-gladoffice-swatch="accent.shade"/>
+<path d="M276 660 C400 685 560 685 694 655 C694 665 692 675 690 680 C560 708 400 706 280 692 C279 680 277 670 276 660 Z" fill="#6FA0C8" data-gladoffice-swatch="secondary"/>
+<path d="M276 710 C400 735 560 735 694 705 C694 715 692 725 690 730 C560 758 400 756 280 742 C279 730 277 720 276 710 Z" fill="#4F7FA6" data-gladoffice-swatch="secondary.shade"/>
+<path d="M300 330 C400 350 560 350 680 330 C560 340 400 342 300 330 Z" fill="#FBF4E4" data-gladoffice-swatch="light"/>
+<path d="M262 318 C258 420 270 640 288 790 C300 880 340 905 470 908 C600 910 668 890 682 800 C700 660 708 430 702 318" fill="none" stroke="#2B2A33" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M704 420 C800 400 850 470 830 560 C812 650 760 690 690 680" fill="none" stroke="#2B2A33" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M420 240 C396 196 452 160 428 110 M520 230 C496 180 552 140 530 80" fill="none" stroke="#2B2A33" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</svg>

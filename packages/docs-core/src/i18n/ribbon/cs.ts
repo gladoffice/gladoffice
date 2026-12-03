@@ -931,6 +931,8 @@ export const cs = {
   ribbonSvgAssetsStyleMonoLine: 'Monoline',
   ribbonSvgAssetsStyleRoundedCartoon: 'Oblý kreslený styl',
   ribbonSvgAssetsStyleShadedGame: 'Stínovaná herní grafika',
+  ribbonSvgAssetsStyleIsometric: 'Isometric',
+  ribbonSvgAssetsStyleHandDrawn: 'Hand-drawn',
   ribbonSvgAssetsStyleHumaaans: 'Humaaans',
   ribbonSvgAssetsStyleOpenPeeps: 'Open Peeps',
   ribbonSvgAssetsStyleKenneyToon: 'Kenney Toon',

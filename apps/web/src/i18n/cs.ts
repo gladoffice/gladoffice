@@ -681,6 +681,8 @@ export default {
   svgAssetsStyleMonoLine: 'Monoline',
   svgAssetsStyleRoundedCartoon: 'Oblý kreslený styl',
   svgAssetsStyleShadedGame: 'Stínovaná herní grafika',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',

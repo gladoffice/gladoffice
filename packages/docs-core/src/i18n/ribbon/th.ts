@@ -924,6 +924,8 @@ export const th = {
   ribbonSvgAssetsStyleMonoLine: 'เส้นน้ำหนักเดียว',
   ribbonSvgAssetsStyleRoundedCartoon: 'การ์ตูนทรงมน',
   ribbonSvgAssetsStyleShadedGame: 'เกมแบบมีแสงเงา',
+  ribbonSvgAssetsStyleIsometric: 'Isometric',
+  ribbonSvgAssetsStyleHandDrawn: 'Hand-drawn',
   ribbonSvgAssetsStyleHumaaans: 'Humaaans',
   ribbonSvgAssetsStyleOpenPeeps: 'Open Peeps',
   ribbonSvgAssetsStyleKenneyToon: 'Kenney Toon',

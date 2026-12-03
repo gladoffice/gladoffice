@@ -682,6 +682,8 @@ export default {
   svgAssetsStyleMonoLine: 'Garisan seragam',
   svgAssetsStyleRoundedCartoon: 'Kartun bulat',
   svgAssetsStyleShadedGame: 'Seni permainan berlorek',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',

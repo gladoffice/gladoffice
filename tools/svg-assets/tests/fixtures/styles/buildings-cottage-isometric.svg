@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{"format":"glad-svg-asset","schema":1,"id":"buildings-cottage-isometric","name":"Cottage","tags":["cottage","house","home","building","roof"],"category":"buildings","style":"isometric","view":"three-quarter","rig":"none","ground":960,"size":{"class":"house","height":7000},"swatches":[{"id":"wall","color":"#F2E6D0","tones":{"shade":"#D9C7A6","deep":"#B8A27E"}},{"id":"primary","color":"#C8553D","tones":{"shade":"#A13F2B"}},{"id":"accent","color":"#3E5C76","tones":{"shade":"#2C4559"}},{"id":"glass","color":"#A9D3E0","tones":{"shade":"#86B4C4","deep":"#6A97A8"}}],"bones":{},"poses":{},"author":"Claude Opus 5.5 medium"}</gladoffice:asset></metadata>
+<path d="M110.3 340 L560.6 600 L560.6 960 L110.3 700 Z" fill="#D9C7A6" data-gladoffice-swatch="wall.shade"/>
+<path d="M560.6 600 L889.7 410 L889.7 770 L560.6 960 Z" fill="#B8A27E" data-gladoffice-swatch="wall.deep"/>
+<path d="M560.6 600 L725.2 285 L889.7 410 Z" fill="#B8A27E" data-gladoffice-swatch="wall.deep"/>
+<path d="M110.3 340 L560.6 600 L725.2 285 L274.9 25 Z" fill="#C8553D" data-gladoffice-swatch="primary"/>
+<path d="M370.1 670 L456.7 720 L456.7 900 L370.1 850 Z" fill="#2C4559" data-gladoffice-swatch="accent.shade"/>
+<path d="M179.6 490 L283.5 550 L283.5 660 L179.6 600 Z" fill="#86B4C4" data-gladoffice-swatch="glass.shade"/>
+<path d="M655.9 655 L794.4 575 L794.4 685 L655.9 765 Z" fill="#6A97A8" data-gladoffice-swatch="glass.deep"/>
+</svg>

@@ -946,6 +946,8 @@ export const es = {
   ribbonSvgAssetsStyleMonoLine: 'Trazo uniforme',
   ribbonSvgAssetsStyleRoundedCartoon: 'Cartoon redondeado',
   ribbonSvgAssetsStyleShadedGame: 'Arte de juego sombreado',
+  ribbonSvgAssetsStyleIsometric: 'Isometric',
+  ribbonSvgAssetsStyleHandDrawn: 'Hand-drawn',
   ribbonSvgAssetsStyleHumaaans: 'Humaaans',
   ribbonSvgAssetsStyleOpenPeeps: 'Open Peeps',
   ribbonSvgAssetsStyleKenneyToon: 'Kenney Toon',

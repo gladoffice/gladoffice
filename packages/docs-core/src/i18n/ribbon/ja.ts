@@ -948,6 +948,8 @@ export const ja = {
   ribbonSvgAssetsStyleMonoLine: 'モノライン',
   ribbonSvgAssetsStyleRoundedCartoon: '丸みのあるカートゥーン',
   ribbonSvgAssetsStyleShadedGame: '陰影付きゲーム風',
+  ribbonSvgAssetsStyleIsometric: 'Isometric',
+  ribbonSvgAssetsStyleHandDrawn: 'Hand-drawn',
   ribbonSvgAssetsStyleHumaaans: 'Humaaans',
   ribbonSvgAssetsStyleOpenPeeps: 'Open Peeps',
   ribbonSvgAssetsStyleKenneyToon: 'Kenney Toon',

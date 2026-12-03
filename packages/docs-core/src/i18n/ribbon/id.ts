@@ -938,6 +938,8 @@ export const id = {
   ribbonSvgAssetsStyleMonoLine: 'Garis seragam',
   ribbonSvgAssetsStyleRoundedCartoon: 'Kartun membulat',
   ribbonSvgAssetsStyleShadedGame: 'Seni gim berbayang',
+  ribbonSvgAssetsStyleIsometric: 'Isometric',
+  ribbonSvgAssetsStyleHandDrawn: 'Hand-drawn',
   ribbonSvgAssetsStyleHumaaans: 'Humaaans',
   ribbonSvgAssetsStyleOpenPeeps: 'Open Peeps',
   ribbonSvgAssetsStyleKenneyToon: 'Kenney Toon',

@@ -939,6 +939,8 @@ export const ru = {
   ribbonSvgAssetsStyleMonoLine: 'Линии одной толщины',
   ribbonSvgAssetsStyleRoundedCartoon: 'Округлый мультстиль',
   ribbonSvgAssetsStyleShadedGame: 'Игровая графика с тенями',
+  ribbonSvgAssetsStyleIsometric: 'Isometric',
+  ribbonSvgAssetsStyleHandDrawn: 'Hand-drawn',
   ribbonSvgAssetsStyleHumaaans: 'Humaaans',
   ribbonSvgAssetsStyleOpenPeeps: 'Open Peeps',
   ribbonSvgAssetsStyleKenneyToon: 'Kenney Toon',

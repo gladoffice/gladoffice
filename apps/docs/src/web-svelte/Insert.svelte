@@ -549,6 +549,8 @@
                     'mono-line': t('ribbonSvgAssetsStyleMonoLine'),
                     'rounded-cartoon': t('ribbonSvgAssetsStyleRoundedCartoon'),
                     'shaded-game': t('ribbonSvgAssetsStyleShadedGame'),
+                    isometric: t('ribbonSvgAssetsStyleIsometric'),
+                    'hand-drawn': t('ribbonSvgAssetsStyleHandDrawn'),
                     humaaans: t('ribbonSvgAssetsStyleHumaaans'),
                     'open-peeps': t('ribbonSvgAssetsStyleOpenPeeps'),
                     'kenney-toon': t('ribbonSvgAssetsStyleKenneyToon'),

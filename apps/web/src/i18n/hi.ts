@@ -673,6 +673,8 @@ export default {
   svgAssetsStyleMonoLine: 'एकसमान मोटाई की रेखाएँ',
   svgAssetsStyleRoundedCartoon: 'गोल किनारों वाले कार्टून',
   svgAssetsStyleShadedGame: 'छायांकित गेम आर्ट',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',

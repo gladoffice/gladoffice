@@ -96,6 +96,17 @@ CC0-1.0 (section 14 there).
 | `kenney-toon-characters-1` | Kenney, Toon Characters 1  | `cc0`   | The kit's `License.txt` reads Creative Commons Zero.                                                                  | `kenney-toon-characters-1` |
 | `kenney-shape-characters`  | Kenney, Shape Characters   | `cc0`   | The kit's `License.txt` reads Creative Commons Zero.                                                                  | `kenney-shape-characters`  |
 
+## Map data
+
+The SVG library's map outlines (owner decision, 2026-12-03; `docs/spec/svg-asset-library.md`,
+14, Map outlines) are drawn by `tools/svg-assets/natural-earth.mjs` from these datasets, read
+from a local download with GladOffice's own shapefile reader. Land only: no country border,
+name, flag or claim is drawn. Not read by the guard (the assets name it in their `author`).
+
+| Id              | Source                                                                                                                                                                                                 | Licence         | Condition                                                                                                                                                                                                                                                                                       | Recorded as                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `natural-earth` | Natural Earth (naturalearthdata.com), version 4.1.0 of 1:50m Land (`ne_50m_land.zip`) and 5.0.0 of 1:110m Geography Regions (`ne_110m_geography_regions_polys.zip`), from `naciscdn.org/naturalearth/` | `public-domain` | Natural Earth is in the public domain ("No permission is needed to use Natural Earth"). Used: the land polygons (coastlines) and, to assign land to a continent, the continent and island-group areas' `REGION` field. The admin-0 country layer is not used. The derived outlines are CC0-1.0. | `GladOffice (Natural Earth data)` |
+
 ## 3D models
 
 Not read by the guard yet (`packages/model-library/SOURCES.md` records them).
