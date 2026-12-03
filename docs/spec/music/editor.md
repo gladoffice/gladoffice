@@ -821,6 +821,22 @@ step: the whole song runs `transposePiece` (notes, chord symbols and keys); sele
 notes run `transpose {semitones}` over their range; selected bars run `transpose` over
 those bars of every notes track (chords and keys stay).
 
+**Note values** (owner decision, 2026-12-03): a small second section of the same dialog,
+"Note values: **Double** / **Halve**", with the same Whole song / Selection choice. A
+button applies at once, as one undo step: the whole song runs `stretchRhythm {factor}`
+(factor 2 or 0.5), the selection runs it over the selected bars (bars clicked, or the
+bars of the selected notes), every notes track together, one op per span, the last span
+first so the bar numbers of the others hold. The time signature and the tempo stay; the
+music is re-barred (`stretchRhythm` in format-ops.md, Song ops). A refusal keeps the
+dialog open and says why in it (`role="alert"`): "Some notes are already as short as
+they can be written (64ths), so the note values cannot be halved." (`noteValuesTooShort`),
+"A tuplet would cross a bar line. Change the tuplet first." (`noteValuesTuplet`), or
+"The note values cannot be changed here." (`noteValuesRefused`). The dialog loads on its
+first use, with its words (the late dictionary), so the editor's first open does not
+carry it. Tests (`apps/music/tests/ui2.test.ts`): `music transpose dialog doubles or
+halves note values for the whole song or the selection`, `music transpose dialog says
+why note values cannot be halved`.
+
 ### Song settings: key, time, pickup and tempo
 
 - **Tempo lives in the transport** (owner, 2026-10-25): the BPM field there is the
@@ -828,7 +844,13 @@ those bars of every notes track (chords and keys stay).
   20–300 (`BPM_RANGE`), or none, is refused: the field shows the song's tempo again and
   the status line says "Tempo must be between 20 and 300." (`tempoRange`). Test
   (`apps/music/tests/editor.test.ts`): `the tempo field refuses a value out of range,
-names the limits and shows the tempo in use`. The score shows no
+names the limits and shows the tempo in use`. **The written tempos follow**
+  (owner decision, 2026-12-03; until then the field changed the song's tempo only): a
+  new tempo scales every tempo written in the score (bar tempos, ramps, mid-bar tempos)
+  by the same ratio, new over old, as `setGlobal {bpm}` does (format-ops.md, Song ops),
+  in the same undo step, so a piece with a ritardando or a faster middle section keeps
+  its shape. Test (`apps/music/tests/editor.test.ts`): `the tempo field scales the
+written tempos with the song's tempo as one undo step`. The score shows no
   opening tempo mark unless **Show tempo on the score** (Song tab, off by default) is
   on; tempo changes written in bars (`tempo`, ramps, mid-bar tempos) always show. The
   choice is remembered per document in this browser

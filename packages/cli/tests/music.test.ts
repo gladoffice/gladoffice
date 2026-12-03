@@ -292,6 +292,32 @@ describe('music command', () => {
     expect(written.sections[0].bars[0].glow).toBeUndefined()
   })
 
+  it('music apply stretches the rhythm and scales the written tempos', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    const before = parseMusicFile(readFileSync(path))
+    const bars = before.sections[0]!.bars.length
+    const bpm = before.global.bpm
+    const ops = writeOps(dir, [
+      { op: 'setBar', section: 'a', bar: 2, tempo: 60 },
+      { op: 'setGlobal', bpm: bpm + 20 },
+      { op: 'stretchRhythm', factor: 2 },
+    ])
+    const r = await cli(['music', 'apply', path, '--ops', ops], dir)
+    expect(r.code, r.stdout).toBe(0)
+    const after = parseMusicFile(readFileSync(path))
+    expect(after.global.bpm).toBe(bpm + 20)
+    expect(after.sections[0]!.bars).toHaveLength(bars * 2)
+    // bar 2 now starts at bar 3, its tempo scaled with the song's
+    expect(after.sections[0]!.bars[2]!.tempo).toBe(Math.round((60 * (bpm + 20)) / bpm))
+    const halve = writeOps(dir, [
+      { op: 'stretchRhythm', factor: 0.5, section: 'a', bar: 1, toBar: 2 },
+    ])
+    const back = await cli(['music', 'apply', path, '--ops', halve], dir)
+    expect(back.code, back.stdout).toBe(0)
+    expect(parseMusicFile(readFileSync(path)).sections[0]!.bars).toHaveLength(bars * 2 - 1)
+  })
+
   it('music check lists the checker findings', async () => {
     const dir = tempDir()
     const path = await song(dir)

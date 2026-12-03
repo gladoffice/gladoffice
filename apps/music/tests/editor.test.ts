@@ -165,6 +165,28 @@ describe('music editor interaction fixes', () => {
     expect(host.querySelector('.music-message')).toBeNull()
   })
 
+  it("the tempo field scales the written tempos with the song's tempo as one undo step", async () => {
+    const { controller, host } = await open()
+    const section = controller.doc.sections[0]!.id
+    const bpm = controller.doc.global.bpm
+    controller.apply([
+      { op: 'setBar', section, bar: 2, tempo: Math.round(bpm / 2) },
+      { op: 'setBar', section, bar: 3, ramp: { bpm: bpm * 2, bars: 1 } },
+    ])
+    const field = host.querySelector<HTMLInputElement>(`input[aria-label="${en.tempo}"]`)!
+    field.value = String(bpm * 1.5)
+    field.dispatchEvent(new Event('change', { bubbles: true }))
+    flushSync()
+    const bars = () => controller.doc.sections[0]!.bars
+    expect(controller.doc.global.bpm).toBe(bpm * 1.5)
+    expect(bars()[1]!.tempo).toBe(Math.round(Math.round(bpm / 2) * 1.5))
+    expect(bars()[2]!.ramp!.bpm).toBe(Math.min(300, bpm * 3))
+    controller.undo()
+    expect(controller.doc.global.bpm).toBe(bpm)
+    expect(bars()[1]!.tempo).toBe(Math.round(bpm / 2))
+    expect(bars()[2]!.ramp!.bpm).toBe(bpm * 2)
+  })
+
   it('bar toolbar actions use the selected bar and disable without a selection', async () => {
     for (const action of [en.deleteBar, en.duplicateBar, en.addBarAfter]) {
       const { controller, pick, button, key } = await open()

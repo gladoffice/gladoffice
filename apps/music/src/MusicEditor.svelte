@@ -56,7 +56,6 @@
   let zoomKeys = $state.raw<Awaited<typeof zoomGroup>>()
   void zoomGroup.then((group) => (zoomKeys = group))
   import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomStep, zoomTo } from './zoom'
-  import Transpose from './Transpose.svelte'
   import NotePalette from './NotePalette.svelte'
   import BarMenu, { BAR_MENU_KEYS, besideBarNumber, type BarMenuAt } from './BarMenu.svelte'
   import MusicToolbar from './MusicToolbar.svelte'
@@ -1215,6 +1214,18 @@
     }
   }
 
+  /** Note values ×2 or ×0.5 as one step (spans last first); the refusal's reason, or null. */
+  function stretch(scope: 'piece' | 'selection', factor: 2 | 0.5): string | null {
+    const spans = scope === 'selection' ? (selectedSpans() ?? []) : []
+    const unique = [...new Map(spans.map((s) => [`${s.section}:${s.bar}`, s])).values()]
+    unique.sort((a, b) => a.section.localeCompare(b.section) || b.bar - a.bar)
+    const op = { op: 'stretchRhythm', factor }
+    const result = controller.apply(unique.length ? unique.map((s) => ({ ...op, ...s })) : [op])
+    if ('failure' in result) return result.failure.error
+    ;[message, hint, summary, transposeAt] = [null, null, result.summary, null]
+    return null
+  }
+
   /** The on-screen piano: a key writes its note at the cursor; Shift adds it to the chord. */
   const PIANO_KEY = 'gladoffice.music.piano'
   let piano = $state(
@@ -1546,13 +1557,18 @@
   {/if}
 
   {#if transposeAt}
-    <Transpose
-      {strings}
-      hasSelection={selected.length > 0 || !!selectedSpans()}
-      at={transposeAt}
-      onApply={transpose}
-      onClose={() => (transposeAt = null)}
-    />
+    <!-- the dialog loads when first opened, never in the first open (quality.md, Budgets) -->
+    {#await import('./Transpose.svelte') then { default: Transpose }}
+      <Transpose
+        {strings}
+        {lang}
+        hasSelection={selected.length > 0 || !!selectedSpans()}
+        at={transposeAt}
+        onApply={transpose}
+        onStretch={stretch}
+        onClose={() => (transposeAt = null)}
+      />
+    {/await}
   {/if}
 
   {#if issuesAt}

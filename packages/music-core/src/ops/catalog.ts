@@ -88,8 +88,9 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
   },
   {
     name: 'song',
-    summary: 'tempo, key, time signature, title, transposing the whole piece',
-    ops: ['setGlobal', 'setMeta', 'transposePiece', 'importScore'],
+    summary:
+      'tempo (written tempos follow), key, time signature, title, transposing the whole piece, doubling or halving note values',
+    ops: ['setGlobal', 'setMeta', 'transposePiece', 'stretchRhythm', 'importScore'],
   },
 ]
 
@@ -137,6 +138,10 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
   setLyrics: ['{"op":"setLyrics","section":"a","bar":1,"text":"Hel-lo my friend"}'],
   harmonize: ['{"op":"harmonize","section":"a"}'],
   transposePiece: ['{"op":"transposePiece","semitones":-2}'],
+  stretchRhythm: [
+    '{"op":"stretchRhythm","factor":2}',
+    '{"op":"stretchRhythm","factor":0.5,"section":"a","bar":1,"toBar":2}',
+  ],
 }
 
 const opSchemaJson = (name: MusicOpName) =>

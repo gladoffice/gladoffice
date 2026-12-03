@@ -466,11 +466,22 @@ export const OP_SCHEMAS = {
   setGlobal: z
     .strictObject({
       op: z.literal('setGlobal'),
-      bpm: z.number().min(BPM_RANGE.min).max(BPM_RANGE.max).optional().describe('BPM'),
+      bpm: z
+        .number()
+        .min(BPM_RANGE.min)
+        .max(BPM_RANGE.max)
+        .optional()
+        .describe('BPM; every tempo written in bars is scaled by the same ratio'),
+      keepTempos: z
+        .boolean()
+        .optional()
+        .describe('true: set the song tempo only, leaving the written bar tempos as they are'),
       key: z.string().max(20).optional().describe('"D major", "B minor"'),
       timeSig: timeSig.optional(),
     })
-    .describe('Tempo, key or time signature (bars are re-filled to the new length)'),
+    .describe(
+      'Tempo, key or time signature (bars are re-filled to the new length; written tempos follow the tempo)',
+    ),
   setTrackInstrument: z
     .strictObject({
       op: z.literal('setTrackInstrument'),
@@ -817,6 +828,21 @@ export const OP_SCHEMAS = {
     })
     .describe(
       'Transpose the whole piece: every note of the notes tracks (not drum voices), every chord symbol and every key',
+    ),
+  stretchRhythm: z
+    .strictObject({
+      op: z.literal('stretchRhythm'),
+      factor: z
+        .union([z.literal(2), z.literal(0.5)])
+        .describe('2 doubles every note value, 0.5 halves it'),
+      section: sectionRef
+        .optional()
+        .describe('only these bars of one section (default: the whole song)'),
+      bar: barNo.optional().describe('first bar (default 1)'),
+      toBar: barNo.optional().describe('last bar (default: bar, or the last bar without bar)'),
+    })
+    .describe(
+      'Double or halve every note value of the notes tracks (rests, chords, grace notes, tuplets) in the whole song or a bar range; time signature and tempo stay, the music is re-barred and later bars move',
     ),
 } as const
 

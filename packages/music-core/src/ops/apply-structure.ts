@@ -3,6 +3,7 @@
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import { MAX_BARS, MAX_FORM, MAX_SECTIONS, MAX_TRACKS } from '../file'
 import {
+  BPM_RANGE,
   DEFAULT_COMPRESSION,
   barSteps,
   clone,
@@ -156,8 +157,9 @@ export function applyStructureOp(
     case 'setGlobal': {
       const parts: string[] = []
       if (op.bpm !== undefined) {
+        const scaled = op.keepTempos ? 0 : scaleTempos(doc, op.bpm / doc.global.bpm)
         doc.global.bpm = op.bpm
-        parts.push(`${op.bpm} BPM`)
+        parts.push(`${op.bpm} BPM${scaled ? ` (${scaled} written tempos scaled)` : ''}`)
       }
       if (op.key !== undefined) {
         const key = parseKey(op.key)
@@ -399,6 +401,27 @@ export function applyStructureOp(
       }
     }
   }
+}
+
+/**
+ * Every written tempo (bar tempos, ramp targets, mid-bar tempos) times `ratio`, rounded and
+ * kept in 20–300 (format-ops.md, Song ops › setGlobal); returns how many changed.
+ */
+function scaleTempos(doc: MusicDoc, ratio: number): number {
+  if (ratio === 1) return 0
+  let changed = 0
+  const scale = (bpm: number) => {
+    const next = Math.min(BPM_RANGE.max, Math.max(BPM_RANGE.min, Math.round(bpm * ratio)))
+    if (next !== bpm) changed++
+    return next
+  }
+  for (const section of doc.sections)
+    for (const bar of section.bars) {
+      if (bar.tempo !== undefined) bar.tempo = scale(bar.tempo)
+      if (bar.ramp) bar.ramp.bpm = scale(bar.ramp.bpm)
+      for (const change of bar.tempoAt ?? []) change.bpm = scale(change.bpm)
+    }
+  return changed
 }
 
 /** `setSectionMix {section, cutTails}` without a track: the section's own cut (format-ops.md). */

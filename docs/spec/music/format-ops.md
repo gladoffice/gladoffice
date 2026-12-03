@@ -402,7 +402,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | structure  | `setBar` (key, time, tempo, ramp, repeats, ending), `addBar`, `deleteBar`, `duplicateBar`, `addSection`, `renameSection`, `deleteSection`, `duplicateSection`, `setForm` |
 | tracks     | `addTrack`, `deleteTrack`, `duplicateTrack`, `moveTrack`, `setTrackName`, `freezeTrack`                                                                                  |
 | sound      | `setTrackInstrument`, `setTrackMix`, `setSectionMix`, `setTrackPattern`, `setMaster`                                                                                     |
-| song       | `setGlobal` (bpm, key, time signature), `setMeta`, `transposePiece`                                                                                                      |
+| song       | `setGlobal` (bpm, key, time signature), `setMeta`, `transposePiece`, `stretchRhythm`                                                                                     |
 
 - `setBarNotes {section, bar, track?, voice?, notes}` writes whole bars from the text
   `music_read` prints for a track's bar (owner, 2026-11-18; audit M1): `notes` is the
@@ -542,6 +542,53 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
   bar's key change. A new key takes the tonic with the fewest accidentals: C, D♭, D, E♭,
   E, F, F♯, G, A♭, A, B♭, B in major and C, C♯, D, E♭, E, F, F♯, G, G♯, A, B♭, B in minor.
   Auto tracks follow the chords. A note moved outside MIDI 0–127 rejects the batch.
+- `setGlobal {bpm}` scales the written tempos (owner decision, 2026-12-03; until then it
+  set the song's tempo only): every bar `tempo`, ramp target (`ramp.bpm`) and mid-bar
+  tempo (`tempoAt`) in every section is multiplied by new ÷ old, rounded to the nearest
+  whole BPM and clamped to 20–300, so a ritardando or a faster section keeps its
+  proportion to the song's tempo. `keepTempos: true` sets the song's tempo alone. The
+  summary counts the tempos it changed. Tests
+  (`packages/music-core/tests/scale-tempo.test.ts`): `music ops setGlobal bpm scales
+every written tempo by the same ratio`, `music ops setGlobal bpm rounds scaled tempos and
+clamps them to 20-300`, `music ops setGlobal with keepTempos leaves the written tempos`.
+- `stretchRhythm {factor, section?, bar?, toBar?}` (owner decision, 2026-12-03) doubles
+  (`factor: 2`) or halves (`0.5`) every note value of every notes track (all voices,
+  rests, chords, grace notes and tuplet groups: a triplet of eighths becomes a triplet
+  of quarters) in the whole song, or with `section` in bars `bar` (default 1) to
+  `toBar` (default `bar`, or the section's last bar without `bar`). The time signature
+  and the tempo stay; the music is re-barred under Bar integrity:
+  - **Doubling** turns each bar into two bars of its length (a pickup of p ticks into
+    one bar of 2p, or a pickup and a full bar when 2p is longer than a bar). A note
+    that now crosses a bar line is split into tied notes (the first keeps its lyric,
+    dynamics and other marks, the last its own tie), and a value longer than a whole
+    note is written as tied notes.
+  - **Halving** merges bars in pairs. A pair never spans a change that only a bar's
+    start can hold (key, time signature, pickup, ramp, start of a repeat, segno, coda,
+    another ending or another accompaniment pattern) nor a bar that ends a repeat or
+    jumps; a bar left without a partner becomes a bar of the same length whose second
+    half is rests, and a pickup becomes a pickup of half its length. A tempo change at
+    the start of a pair's second bar becomes a mid-bar tempo (`tempoAt`). Tied notes
+    stay tied notes (a note that doubling split across a bar line comes back as tied
+    halves, never merged).
+  - Bar marks travel with the music: changes at a bar's start go to the new bar where
+    that bar now starts, the end of a repeat, a jump, Fine and To Coda to the new bar
+    where it ends, an ending (volta) and accompaniment pattern overrides to every new bar
+    it covers; mid-bar tempos and chord symbols move to their new place (a chord that
+    lands between beats moves to the next beat), ramps last twice or half as many bars
+    (at least one), and the bars after the range move along.
+  - Nothing is silently lost; the batch is refused when halving a value shorter than
+    the shortest written one (a 64th, a dotted 32nd or a double-dotted 16th:
+    "… cannot be halved: the shortest value is a 64th"), when doubling a whole note
+    inside a tuplet or a grace note, when a tuplet group would cross a new bar line,
+    when two chord symbols would land on one beat, or when a section would pass its
+    bar limit.
+    Tests (`packages/music-core/tests/stretch-rhythm.test.ts`): `music ops stretchRhythm
+doubles every note value and re-bars the song`, `music ops stretchRhythm halves note
+values, merging bars in pairs`, `music ops stretchRhythm keeps ties, lyrics, chords and
+tuplets consistent`, `music ops stretchRhythm on a bar range moves the bars after it`,
+    `music ops stretchRhythm refuses to halve values shorter than a 64th`, `music ops
+stretchRhythm refuses a tuplet that would cross a bar line`, `music ops stretchRhythm
+halving after doubling gives the song back`.
 - The track ops are in Tracks; `paste`, `deleteNotes` and `clearBars` in Clipboard.
 
 ## Tracks

@@ -545,6 +545,15 @@
       "status": "covered"
     },
     {
+      "id": "op.stretchRhythm",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/stretch-rhythm.test.ts › music ops stretchRhythm doubles every note value and re-bars the song"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "agent.music_read",
       "surface": "ai-tool",
       "defined": "apps/music/src/agent/surface.ts",

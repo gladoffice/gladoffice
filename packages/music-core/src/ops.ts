@@ -19,6 +19,7 @@ import { applyNoteOp } from './ops/apply-notes'
 import { applyStructureOp } from './ops/apply-structure'
 import { applyEditOp } from './ops/apply-edits'
 import { setBarNotes } from './ops/apply-bar-notes'
+import { stretchRhythm } from './ops/stretch'
 export { MUSIC_OP_NAMES } from './ops/schemas'
 export type { MusicOpName, MusicOp } from './ops/schemas'
 export { audioTranscribeOp, musicOpCatalogBody, scoreImportFile, usageOf } from './ops/catalog'
@@ -77,6 +78,8 @@ function applyOne(
     case 'harmonize':
     case 'transposePiece':
       return applyEditOp(doc, op)
+    case 'stretchRhythm':
+      return stretchRhythm(doc, op)
   }
 }
 
