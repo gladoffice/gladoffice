@@ -487,13 +487,23 @@ interface Lyric {
   syllable and the next one of its verse (after the syllable at the end of a line); an
   `extend` syllable draws its melisma line to the last note before the verse's next
   syllable. Verses stack in increasing order.
+- **Room for lyrics** (owner, 2026-12-03, Alpha): syllables never touch or overlap, in
+  any script. Before the bars are justified, each sung note's column is at least as wide
+  as its widest syllable over all verses (as drawn, tatweels included), plus a gap of
+  8 px, and a hyphen after it adds its own width and a little room: the bar's natural
+  width counts this room, and the drawing gives each note that room on both sides of its
+  notehead (VexFlow spaces notes by their modifiers' widths), so short notes under long
+  syllables spread out.
 - **Right-to-left lyrics** (owner request, 2026-12-03, Alpha): Hebrew, Arabic, Persian and
   other right-to-left lyrics follow the engraving of right-to-left vocal scores in Western
   notation. Time still runs left to right, so syllables stay under their notes in score
   order; only each syllable's own text runs right to left. A syllable whose first strong
   letter is right-to-left is drawn with `direction="rtl"`, centred on its notehead
   (`text-anchor="middle"`), so its punctuation lands on the correct side; the editor, the
-  SVG and PNG images and the PDF draw the same text. No hyphen follows a right-to-left
+  SVG and PNG images and the PDF draw the same text. The PDF shapes these words in the
+  GladOffice font of their script (each run of one face shaped, runs laid right to left)
+  and keeps them as real text, also from the CLI (`music render`), which reads the fonts
+  from disk; its other words stay in the standard Times faces. No hyphen follows a right-to-left
   syllable. An Arabic-script word split over notes keeps its joined letters: when a
   syllable continues (`begin` or `middle`) into the next and its last letter joins on to
   the next letter (a dual-joining letter, such as س or ل, not ا, د, ر or و) and the next

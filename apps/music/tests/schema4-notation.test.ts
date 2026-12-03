@@ -255,6 +255,50 @@ describe('a click on a drum staff', () => {
     })
   })
 
+  it('music notation spaces short notes so no two syllables of a verse touch, in any script', () => {
+    const verse = (words: [string, ('begin' | 'end')?][]) => {
+      const pickup = bar(
+        words
+          .slice(0, 2)
+          .map(([text, syllabic]) =>
+            n(67, 8, { lyric: [{ text, ...(syllabic ? { syllabic } : {}) }] }),
+          ),
+        { partial: TICKS_PER_QUARTER },
+      )
+      const rest = words
+        .slice(2)
+        .map(([text, syllabic]) =>
+          n(69, 8, { lyric: [{ text, ...(syllabic ? { syllabic } : {}) }] }),
+        )
+      return score([pickup, bar([...rest, n(71, 4)])])
+    }
+    const docs = [
+      verse([['Hap', 'begin'], ['piness', 'end'], ['wonderful'], ['birthday'], ['to'], ['you']]),
+      verse([['יום'], ['הו', 'begin'], ['לדתכם', 'end'], ['שמח'], ['מאוד'], ['חבר']]),
+      verse([['س', 'begin'], ['نتكم', 'end'], ['حلوة'], ['جميلة'], ['يا'], ['صديقي']]),
+    ]
+    for (const doc of docs) {
+      doc.global.timeSig = [3, 4]
+      views(doc, (r) => {
+        const group = r.target.querySelector('.vf-music-lyrics')!
+        const boxes = all(group, 'text')
+          .map((t) => {
+            const x = Number(t.getAttribute('x'))
+            const width = 8 * (t.textContent ?? '').length
+            const left = t.getAttribute('text-anchor') === 'middle' ? x - width / 2 : x
+            return { text: t.textContent, left, right: left + width }
+          })
+          .sort((a, b) => a.left - b.left)
+        expect(boxes.length).toBeGreaterThanOrEqual(6)
+        for (let i = 1; i < boxes.length; i++)
+          expect(
+            boxes[i]!.left,
+            `${boxes[i - 1]!.text} | ${boxes[i]!.text}`,
+          ).toBeGreaterThanOrEqual(boxes[i - 1]!.right + 2)
+      })
+    }
+  })
+
   it('music notation draws right-to-left lyrics in time order, each right to left, joined without hyphens', () => {
     const doc = score([
       bar([

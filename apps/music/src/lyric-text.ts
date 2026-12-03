@@ -82,3 +82,46 @@ export function drawnSyllables(syllables: readonly LyricSyllable[]): DrawnSyllab
     return { text, rtl, hyphen: continues(syllable) && !rtl }
   })
 }
+
+/** The lyrics' font size (VexFlow's points, as drawn: `12pt serif`). */
+export const LYRIC_SIZE = 12
+/** The least space between two syllables of a verse, and around a hyphen, in px. */
+export const SYLLABLE_GAP = 8
+const HYPHEN_PAD = 3
+
+let measuring: { measureText(text: string): { width: number }; font: string } | null | undefined
+/** A lyric's drawn width: measured where the score is drawn, estimated without a canvas. */
+export function lyricWidth(text: string): number {
+  measuring ??=
+    typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d')
+  if (!measuring) return text.length * LYRIC_SIZE * 0.75
+  measuring.font = `${LYRIC_SIZE}pt serif`
+  return measuring.measureText(text).width
+}
+
+interface Lyrical {
+  lyric?: readonly (LyricSyllable & { verse?: number })[]
+}
+/**
+ * The room each sung note's syllables need left and right of its centre, widest verse
+ * first, a hyphen after it included, half a gap each side (docs/spec/music/score-model.md,
+ * Lyrics on the score): spacing from these keeps a verse's syllables apart.
+ */
+export function lyricRoom(notes: readonly Lyrical[]): { left: number; right: number }[] {
+  const room = notes.map(() => ({ left: 0, right: 0 }))
+  const verses = new Set(notes.flatMap((n) => (n.lyric ?? []).map((l) => l.verse ?? 1)))
+  for (const verse of verses) {
+    const sung = notes.flatMap((n, i) => {
+      const lyric = n.lyric?.find((l) => (l.verse ?? 1) === verse)
+      return lyric ? [{ i, lyric }] : []
+    })
+    const shown = drawnSyllables(sung.map((s) => s.lyric))
+    sung.forEach(({ i }, k) => {
+      const half = lyricWidth(shown[k]!.text) / 2 + SYLLABLE_GAP / 2
+      const dash = shown[k]!.hyphen ? lyricWidth('-') + 2 * HYPHEN_PAD : 0
+      room[i]!.left = Math.max(room[i]!.left, half)
+      room[i]!.right = Math.max(room[i]!.right, half + dash)
+    })
+  }
+  return room
+}

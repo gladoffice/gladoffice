@@ -38,7 +38,7 @@ import {
   timeStaff,
   type OttavaLine,
 } from './staff-events'
-import { drawnSyllables } from './lyric-text'
+import { drawnSyllables, lyricRoom } from './lyric-text'
 import type { SystemSpec, DrawnBar, Rect } from './notation-types'
 import {
   LIGHT_INK,
@@ -80,6 +80,26 @@ export function loadNotationFont(): Promise<void> {
     VexFlow.setFonts('Bravura')
   })()
   return fonts
+}
+
+/**
+ * Keeps room for a note's syllables beside its notehead (Lyrics on the score): VexFlow's
+ * formatter never sets notes closer than their modifiers' widths, so the widths take the
+ * syllables' room once the real modifiers (accidentals, dots, marks) have been placed.
+ */
+function reserveLyricRoom(note: StaveNote, room: { left: number; right: number }) {
+  const preFormat = note.preFormat.bind(note)
+  note.preFormat = () => {
+    preFormat()
+    const context = note.getModifierContext()
+    if (!context) return
+    const state = context.getState()
+    const half = note.getGlyphWidth() / 2
+    state.leftShift = Math.max(state.leftShift, room.left - half)
+    state.rightShift = Math.max(state.rightShift, room.right - half)
+    // the context's width is the sum of both, read as part of the note's width
+    ;(context as unknown as { width: number }).width = state.leftShift + state.rightShift
+  }
 }
 
 /** Draw one system with one formatter for all voices on all staves. */
@@ -255,6 +275,10 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           multi,
         }))
         const main = placed.filter((p) => !p.event.grace)
+        const room = lyricRoom(main.map((p) => (isRest(p.event) ? {} : p.event)))
+        main.forEach((p, i) => {
+          if (room[i]!.left) reserveLyricRoom(p.note, room[i]!)
+        })
         let grace: StaveNote[] = []
         for (const p of placed) {
           p.note.setStave(staves[s]!)

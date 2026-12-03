@@ -15,6 +15,7 @@ import {
   type TimeSig,
 } from '@gladoffice/music-core'
 import type { BarSpec, DrawnBar, StaffSpec, SystemSpec } from './notation'
+import { lyricRoom } from './lyric-text'
 import {
   CLEF_TOP,
   drumStroke,
@@ -127,15 +128,22 @@ function natural(bar: FlowBar): number {
     ...bar.events.map((events) =>
       Math.max(
         0,
-        ...staffVoices(events).map((v) =>
-          timeStaff(events, v).reduce(
-            (sum, { event: e }) =>
+        ...staffVoices(events).map((v) => {
+          const timed = timeStaff(events, v)
+          // a sung note is at least as wide as its widest syllable (Lyrics on the score)
+          const sung = timed.map(({ event: e }) => (isRest(e) || e.grace ? {} : { lyric: e.lyric }))
+          const room = sung.some((e) => e.lyric?.length) ? lyricRoom(sung) : []
+          return timed.reduce(
+            (sum, { event: e }, i) =>
               sum +
-              SPACE[e.dur.base]! * (e.grace ? 0.65 : 1) * (e.dur.dots ? 1.15 : 1) +
+              Math.max(
+                SPACE[e.dur.base]! * (e.grace ? 0.65 : 1) * (e.dur.dots ? 1.15 : 1),
+                (room[i]?.left ?? 0) + (room[i]?.right ?? 0),
+              ) +
               (e.pitches && e.pitches.length > 1 ? 6 : 0),
             0,
-          ),
-        ),
+          )
+        }),
       ),
     ),
   )

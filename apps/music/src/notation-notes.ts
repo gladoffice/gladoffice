@@ -31,7 +31,7 @@ export const STAVE_Y = 144
 /** From one staff's top to the next one's, with room for ledger lines between them. */
 export const STAFF_GAP = 152
 /** Lyrics: the words' size, a verse's line height, and their baseline below the staff. */
-export const LYRIC_SIZE = 12
+export { LYRIC_SIZE } from './lyric-text'
 export const LYRIC_LINE = 20
 export const LYRIC_GAP = 26
 /** below the dynamics and hairpins a staff has, and below its pedal marks */
