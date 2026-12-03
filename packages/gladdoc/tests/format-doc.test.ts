@@ -141,12 +141,11 @@ describe('docs/format/gladdoc.md', () => {
   })
 
   it('says what the writer publishes and how to keep the files LF in git', () => {
-    expect(workedJson).toContain('"minor": 1')
-    expect(minimalJson).not.toContain('"minor"')
+    expect(workedJson).toContain('"minor": 0')
     expect(page).toContain('gladoffice.com/schema/gladdoc.json')
-    expect(page).toContain('gladoffice.com/schema/gladdoc-1.1.json')
+    expect(page).toContain('gladoffice.com/schema/gladdoc-1.0.json')
     expect(fenced('gitattributes')).toEqual(['**/*.gladdoc/** text=auto eol=lf\n'])
-    // the writer's own envelope has what the page's tables list: minor 1 with info
+    // the writer's own envelope has what the page's tables list, minor 0 and info included
     const docx = new Uint8Array(
       readFileSync(new URL('../../../fixtures/docs/13-comments.docx', import.meta.url)),
     )
@@ -160,6 +159,6 @@ describe('docs/format/gladdoc.md', () => {
       'parts',
       'relTypes',
     ])
-    expect(written).toMatchObject({ schema: 1, minor: 1, info: { title: 'Comments' } })
+    expect(written).toMatchObject({ schema: 1, minor: 0, info: { title: 'Comments' } })
   })
 })

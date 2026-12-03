@@ -46,7 +46,7 @@ describe('the Info of a .gladsheet', () => {
   it('info round-trips every field and the xlsx holds what Excel can', async () => {
     const office = await writeDocInfo(xlsx, 'xlsx', { ...FULL, ...OWN })
     const files = xlsxToGladsheet(office, { info: FULL })
-    expect(json(files)).toMatchObject({ minor: 1, info: FULL })
+    expect(json(files)).toMatchObject({ minor: 0, info: FULL })
     expect(core(files)).not.toMatch(/dc:title|dc:creator|cp:keywords|dc:description|dc:language/)
     expect(core(files)).toContain('<dc:subject>Takeover</dc:subject>')
     expect(readGladsheetInfo(files)).toEqual({ ...FULL, ...OWN })
@@ -78,26 +78,12 @@ describe('the Info of a .gladsheet', () => {
     expect(readDocInfo(gladsheetToXlsx(files))).toEqual(readDocInfo(xlsx))
   })
 
-  it('minor 0 without info, 1 with', () => {
+  it('a workbook without metadata has no info', () => {
     // the generated order book has no core.xml
     const bare = xlsxToGladsheet(xlsxOf(orders({ rows: 2 })))
     expect(json(bare).minor).toBe(0)
     expect(json(bare).info).toBeUndefined()
-    expect(json(xlsxToGladsheet(xlsx)).minor).toBe(1)
-  })
-
-  it('an old file without info reads the core.xml values and its next save writes info', () => {
-    const files = xlsxToGladsheet(xlsx)
-    const old = withJson(
-      new Map([...files, [CORE, strToU8(coreOfXlsx(xlsx))]]),
-      (j) => ((j.minor = 0), delete j.info),
-    )
-    expect(checkGladsheet(old).filter((i) => i.severity === 'error')).toEqual([])
-    expect(readGladsheetInfo(old)).toEqual(readDocInfo(xlsx))
-    expect(readDocInfo(gladsheetToXlsx(old))).toEqual(readDocInfo(xlsx))
-    const saved = xlsxToGladsheet(gladsheetToXlsx(old), { previous: old })
-    expect(json(saved)).toMatchObject({ minor: 1, info: json(files).info })
-    expect(core(saved)).toBe(core(files))
+    expect(json(xlsxToGladsheet(xlsx)).minor).toBe(0)
   })
 
   it('a bad or unknown info field is refused with its path', () => {
@@ -114,7 +100,7 @@ describe('the Info of a .gladsheet', () => {
     )
     expect(refused((j) => (j.info.language = 'en'))?.message).toContain('info.language is not valid')
     expect(() => readGladsheetInfo(withJson(files, (j) => (j.info = 'x')))).toThrow(/info/)
-    const newer = withJson(files, (j) => ((j.minor = 2), (j.info.colour = 'red')))
+    const newer = withJson(files, (j) => ((j.minor = 1), (j.info.colour = 'red')))
     expect(checkGladsheet(newer).filter((i) => i.severity === 'error')).toEqual([])
     expect(readGladsheetInfo(newer).title).toBe('Secret plan')
   })
@@ -147,7 +133,6 @@ describe('the Info of a .gladsheet', () => {
   it('a decoded file without core.xml gets one with its relationship and content type', () => {
     const bare = xlsxToGladsheet(xlsxOf(orders({ rows: 2 })))
     const files = withJson(bare, (j) => {
-      j.minor = 1
       j.info = { title: 'Hand made', authors: [{ name: 'Ann', role: 'editor' }], license: 'MIT' }
     })
     expect(checkGladsheet(files).filter((i) => i.severity === 'error')).toEqual([])

@@ -7,10 +7,10 @@
 import { isObj, readInfoBlock, readVersion, safePath, stableJson } from '@gladoffice/gladformat'
 import type { Metadata } from '@gladoffice/gladformat/metadata'
 import { GladsheetError } from './errors'
-import { GLADSHEET_MINOR, GLADSHEET_SCHEMA, INFO_MINOR, WORKBOOK_FIELDS } from './fields'
+import { GLADSHEET_MINOR, GLADSHEET_SCHEMA, WORKBOOK_FIELDS } from './fields'
 import { ID } from './ids'
 
-export { GLADSHEET_MINOR, GLADSHEET_SCHEMA, INFO_MINOR, WORKBOOK_FIELDS }
+export { GLADSHEET_MINOR, GLADSHEET_SCHEMA, WORKBOOK_FIELDS }
 
 interface WorkbookJson {
   format: 'gladsheet'
@@ -19,7 +19,7 @@ interface WorkbookJson {
   minor?: number
   /** the workbook's name */
   name?: string
-  /** the common metadata (docs/format/gladsheet.md, Info); minor 1 */
+  /** the common metadata (docs/format/gladsheet.md, Info) */
   info?: Metadata
   /** where the main part lives in the xlsx (`xl/workbook.xml`) */
   workbookPart: string

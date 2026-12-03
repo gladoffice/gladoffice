@@ -41,7 +41,7 @@ describe('the .gladsheet JSON Schema', () => {
       { ...realJson, name: 'Book', extensions: { 'com.x': 1 } },
       {
         ...realJson,
-        minor: 1,
+        minor: 0,
         info: { title: 'T', authors: [{ name: 'Ann', role: 'editor' }], language: ['fr', 'en'] },
       },
     ]) {
@@ -75,7 +75,7 @@ describe('the .gladsheet JSON Schema', () => {
   })
 
   it('a field of a newer minor is the one thing the schema rejects and the reader opens', () => {
-    const newer = mutate((j) => ((j.minor = 2), (j.colour = 'red')))
+    const newer = mutate((j) => ((j.minor = 1), (j.colour = 'red')))
     expect(validate(newer)).toBe(false)
     expect(opens(newer)).toBe(true)
   })

@@ -21,7 +21,6 @@ import { recordOfFile, styleFileText } from './styles'
 import {
   GLADSHEET_MINOR,
   GLADSHEET_SCHEMA,
-  INFO_MINOR,
   isNewerMinor,
   readWorkbookJson,
   workbookJsonText,
@@ -125,8 +124,7 @@ export function workbookToFiles(wb: Workbook, withCache: boolean): GladsheetFile
     workbookJsonText({
       format: 'gladsheet',
       schema: GLADSHEET_SCHEMA,
-      // the lowest minor the file uses
-      minor: wb.info && Object.keys(wb.info).length ? INFO_MINOR : 0,
+      minor: GLADSHEET_MINOR,
       ...(wb.name ? { name: wb.name } : {}),
       ...(wb.info && Object.keys(wb.info).length ? { info: wb.info } : {}),
       workbookPart: wb.workbookPart,
