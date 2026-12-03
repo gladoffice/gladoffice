@@ -36,7 +36,7 @@ describe('PDF headless ops', () => {
       } else expect(headless, tool.name).toEqual(own);
     }
     const body = pdfOpCatalogBody();
-    expect(body.groups.map((g) => g.name)).toEqual(['forms', 'pages', 'page-files']);
+    expect(body.groups.map((g) => g.name)).toEqual(['forms', 'pages', 'page-files', 'document']);
     expect(body.ops.every((op) => op.examples?.length)).toBe(true);
   });
 });

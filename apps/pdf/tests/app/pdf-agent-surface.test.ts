@@ -121,7 +121,7 @@ it('PDF agent refuses invalid input and tools outside the catalog without a chan
     call('pdf_pages_rotate', { pages: [1], quarterTurns: 1, extra: true }),
     call('pdf_pages_reorder', { order: [1] }),
     call('pdf_pages_delete', { pages: [1, 2] }),
-    call('pdf_metadata_set', { values: { title: 7 } }),
+    call('pdf_metadata_set', { title: 7 }),
     call('pdf_save', {}),
   ]);
   expect(replies.slice(0, 5).map((reply) => !reply.ok && reply.code)).toEqual([
@@ -426,8 +426,9 @@ it('the PDF manifest stays within its byte budget', async () => {
   const bytes = JSON.stringify(manifest).length;
   // 23.7 KB (35.2 KB before the guide, 2026-10-17); 26.0 KB with the nine object, link,
   // annotation and area-redaction tools of 2026-12-01, the page tools and pdf_redact_text
-  // guided and the guided tools' first sentences short
-  expect(bytes).toBeLessThanOrEqual(26_000);
+  // guided and the guided tools' first sentences short; 26.2 KB with pdf_metadata_set as the
+  // shared Info op (authors, keywords and language lists, 2026-12-03)
+  expect(bytes).toBeLessThanOrEqual(26_200);
 });
 
 it('PDF agent context of a long PDF gives the page count and says which pages are left out', async () => {
