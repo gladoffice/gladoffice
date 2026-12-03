@@ -117,10 +117,15 @@ interface Frame {
 }
 
 function frames(project: Project): Frame[] {
-  const keyTimes = project.tracks
-    .filter((track) => track.boneId !== undefined)
-    .flatMap((track) => track.keyframes.map((key) => key.time))
-  return sampleTimes(project, keyTimes).map((time) => {
+  const keyTimes = new Set(
+    project.tracks
+      .filter((track) => track.boneId !== undefined)
+      .flatMap((track) => track.keyframes.map((key) => key.time)),
+  )
+  // each frame poses every track, so dense tracks are seen at the frames alone (work stays
+  // linear in the keys)
+  const extra = keyTimes.size <= MAX_SAMPLES ? [...keyTimes] : []
+  return sampleTimes(project, extra).map((time) => {
     const pose = poseAt(project, time)
     return { time, pose, world: boneWorldMatrices(project, pose) }
   })
@@ -187,6 +192,8 @@ function slides(project: Project, list: Frame[]): AnimationCheck[] {
  * the thinned keys a motion writes (kept for changes of 0.1) are never flagged.
  */
 const TOLERANCE = 0.001
+/** The most keys redundant_keys drops in a row. */
+const RUN = 32
 
 /**
  * Inner keys a track can lose together without any sampled value moving beyond the
@@ -196,21 +203,55 @@ function redundantKeys(track: AnimTrack, times: number[]): Keyframe[] {
   const keys = sorted(track.keyframes)
   if (keys.length < 3 || keys.some((key) => typeof key.value !== 'number')) return []
   const grid = [...new Set([...times, ...keys.map((key) => key.time)])].sort((a, b) => a - b)
-  const original = new Map(grid.map((t) => [t, sampleTrack(track, t) as number]))
-  const dropped = new Set<Keyframe>()
+  const original = sweep(track, keys, grid)
+  // removeKeys names a key by its time, so a key that shares its time is never named
+  const counts = new Map<number, number>()
+  for (const key of keys) counts.set(key.time, (counts.get(key.time) ?? 0) + 1)
+  const dropped: Keyframe[] = []
   // Keys are tried in order and the next key is still kept, so dropping one changes only the
   // span from the last kept key before it to the next key: one segment between those two.
   let previous = keys[0]!
+  let from = after(grid, previous.time)
+  let run = 0
   for (let i = 1; i < keys.length - 1; i += 1) {
     const [key, next] = [keys[i]!, keys[i + 1]!]
+    // a run of dropped keys is rechecked from its start, so a run is kept short (work stays
+    // linear); a key kept at the end of a run is one the agent is simply not told about
+    let same = counts.get(key.time) === 1 && run < RUN
     const trial = { ...track, keyframes: [previous, next] }
-    const same = grid
-      .filter((t) => t > previous.time && t < next.time)
-      .every((t) => Math.abs((sampleTrack(trial, t) as number) - original.get(t)!) <= TOLERANCE)
-    if (same) dropped.add(key)
-    else previous = key
+    for (let g = from; same && g < grid.length && grid[g]! < next.time; g += 1)
+      same = Math.abs((sampleTrack(trial, grid[g]!) as number) - original[g]!) <= TOLERANCE
+    if (same) {
+      dropped.push(key)
+      run += 1
+    } else [previous, from, run] = [key, after(grid, key.time), 0]
   }
-  return keys.filter((key) => dropped.has(key))
+  return dropped
+}
+
+/** The index of the first grid time past `time`. */
+function after(grid: number[], time: number): number {
+  let [low, high] = [0, grid.length]
+  while (low < high) {
+    const middle = (low + high) >> 1
+    if (grid[middle]! <= time) low = middle + 1
+    else high = middle
+  }
+  return low
+}
+
+/** sampleTrack at every (sorted) grid time in one pass over the keys. */
+function sweep(track: AnimTrack, keys: Keyframe[], grid: number[]): number[] {
+  const [first, last] = [keys[0]!, keys.at(-1)!]
+  let i = 0
+  return grid.map((t) => {
+    if (t <= first.time) return first.value as number
+    if (t >= last.time) return last.value as number
+    while (t > keys[i + 1]!.time) i += 1
+    const [left, right] = [keys[i]!, keys[i + 1]!]
+    if (t === right.time) return right.value as number
+    return sampleTrack({ ...track, keyframes: [left, right] }, t) as number
+  })
 }
 
 function redundancy(project: Project, list: Frame[]): AnimationCheck[] {
@@ -227,7 +268,13 @@ function redundancy(project: Project, list: Frame[]): AnimationCheck[] {
       ...target,
       property: track.property,
       message: `"${name}" ${track.property} has ${extra.length} key${extra.length === 1 ? '' : 's'} that change${extra.length === 1 ? 's' : ''} nothing (at ${at.join(', ')} ms): a straight line or the neighbouring keys already give ${extra.length === 1 ? 'its value' : 'their values'}`,
-      fix: JSON.stringify({ op: 'removeKeys', ...target, property: track.property, times: at }),
+      // exact times: removeKeys finds a key by its time as stored
+      fix: JSON.stringify({
+        op: 'removeKeys',
+        ...target,
+        property: track.property,
+        times: extra.map((key) => key.time),
+      }),
     })
   }
   return out

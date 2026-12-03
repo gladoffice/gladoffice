@@ -638,6 +638,16 @@ describe('svg op catalog', () => {
       [{ op: 'setKeys', node: 'box', bone: 'foot', property: 'x', keys: [key] }, /one of them/],
       [{ op: 'setKeys', property: 'rotation', keys: [key] }, /one of them/],
       [{ op: 'setKeys', bone: 'foot', property: 'opacity', keys: [key] }, /x, y and rotation only/],
+      // a value the suggested property cannot take is replaced (review 2026-12-03)
+      [
+        {
+          op: 'setKeys',
+          bone: 'foot',
+          property: 'fillColor',
+          keys: [{ time: 0, value: '#ff0000' }],
+        },
+        /x, y and rotation only/,
+      ],
       [
         {
           op: 'setKeys',

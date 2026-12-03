@@ -311,6 +311,21 @@ function keyOpExample(op: Fields, fields: Record<string, unknown>): Record<strin
   return { ...rest, ...fields }
 }
 
+/** The example with a number (0) for every key value that is not one, as a rotation takes. */
+function numericValues(example: Record<string, unknown>): Record<string, unknown> {
+  const number = (value: unknown) => (typeof value === 'number' ? value : 0)
+  const keys = Array.isArray(example.keys)
+    ? example.keys.map((key) =>
+        key && typeof key === 'object' ? { ...key, value: number((key as Fields).value) } : key,
+      )
+    : example.keys
+  return {
+    ...example,
+    ...('value' in example ? { value: number(example.value) } : {}),
+    ...(keys !== undefined ? { keys } : {}),
+  }
+}
+
 function keyTarget(project: Project, op: Fields): TrackTarget {
   const node = s(op, 'node')
   const bone = s(op, 'bone')
@@ -325,7 +340,7 @@ function keyTarget(project: Project, op: Fields): TrackTarget {
     boneOf(project, bone)
     if (!BONE_PROPERTIES.includes(op.property as AnimatableProperty))
       throw new OpError(
-        `a bone animates x, y and rotation only, not ${String(op.property)}; to change a part, key its layer.${tryOp(keyOpExample(op, { bone, property: 'rotation' }))}`,
+        `a bone animates x, y and rotation only, not ${String(op.property)}; to change a part, key its layer.${tryOp(numericValues(keyOpExample(op, { bone, property: 'rotation' })))}`,
       )
     return { boneId: bone }
   }

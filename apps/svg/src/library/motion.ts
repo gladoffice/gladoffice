@@ -249,10 +249,11 @@ export function footSlides(
       })
       return { delta, lowest, depth }
     })
-    // on the ground: near the floor and near the lowest the foot goes in the animation
+    // on the ground: near the floor (not far below it: a foot sunk into the ground is not
+    // standing on it) and near the lowest the foot goes in the animation
     const deepest = Math.max(...placed.map((at) => at.depth))
     const grounded = placed.map(
-      (at) => at.depth >= deepest - GROUNDED && at.depth >= s.ground - GROUNDED,
+      (at) => at.depth >= deepest - GROUNDED && Math.abs(at.depth - s.ground) <= GROUNDED,
     )
     // each step's movement of the contact point; a fast one is the foot leaving (a toe drag
     // as it swings off), not a stance that slides

@@ -160,6 +160,68 @@ describe('animation checks for agents', () => {
     expect(codes(fixed)).toEqual([])
   })
 
+  it('redundant_keys never names a key that shares its time, and its fix keeps exact times (review 2026-12-03)', () => {
+    const box = rect('box', { x: 0, y: 0 })
+    // a jump at 500 with its second key repeated: removeKeys at 500 would take the first
+    const jump = boneTrack('arm', 'x', [
+      [0, 0],
+      [500, 10],
+      [500, 100],
+      [500, 100],
+      [1000, 100],
+    ])
+    // a key on a frame of 24 fps lies on a straight line
+    const third = 1000 / 24
+    const line = boneTrack('arm', 'rotation', [
+      [0, 0],
+      [third, third],
+      [1000, 1000],
+    ])
+    const project = makeProject({
+      bones: [bone('arm', null, 10, 100, 0, 50)],
+      nodes: [box],
+      tracks: [jump, line],
+    })
+    const checks = checkAnimation(project)
+    expect(checks.map((check) => check.property)).toEqual(['rotation'])
+    expect(JSON.parse(checks[0]!.fix!)).toMatchObject({ times: [third] })
+    expect(checks[0]!.message).toMatch(/at 41\.67 ms/)
+    const fixed = run(
+      project,
+      checks.map((check) => JSON.parse(check.fix!)),
+    )
+    expect(codes(fixed)).toEqual([])
+  })
+
+  it('redundant_keys stays linear on a dense track (review 2026-12-03)', () => {
+    const count = 20_000
+    const keys = (value: (i: number) => number) =>
+      Array.from({ length: count }, (_, i) => [i, value(i)] as [number, number])
+    // a zigzag (no key redundant) and a straight line (every inner key redundant)
+    const zigzag = boneTrack(
+      'arm',
+      'rotation',
+      keys((i) => i % 2),
+    )
+    const line = boneTrack(
+      'arm',
+      'x',
+      keys((i) => i / 1000),
+    )
+    const project = {
+      ...makeProject({ bones: [bone('arm', null, 10, 100, 0, 50)], tracks: [zigzag, line] }),
+      duration: count,
+    }
+    const started = performance.now()
+    const checks = checkAnimation(project)
+    // quadratic work over 20,000 keys took 14 s; linear work (600 frames, one sweep) about
+    // 0.7 s, mostly posing the frames; the bound leaves room for a loaded machine
+    expect(performance.now() - started).toBeLessThan(3000)
+    expect(checks.map((check) => check.property)).toEqual(['x'])
+    // runs are cut short, so most but not all of the line's inner keys are named
+    expect(JSON.parse(checks[0]!.fix!).times.length).toBeGreaterThan(count * 0.9)
+  })
+
   it('foot_slide finds a planted foot moving along the ground on a standard rig', () => {
     const walk = applied(open(PERSON), 'walk')
     expect(codes(walk)).not.toContain('foot_slide')
@@ -184,6 +246,41 @@ describe('animation checks for agents', () => {
     expect(slides[0]!.message).toMatch(/"foot-l" slides [\d.]+ px along the ground from/)
     // a document without a standard rig has no feet to check
     expect(codes({ ...drift, asset: undefined })).not.toContain('foot_slide')
+  })
+
+  it('foot_slide does not count a foot far below the ground as standing (review 2026-12-03)', () => {
+    const person = open(PERSON)
+    // the whole figure sunk 100 px into the ground and carried 20 px forward in a second
+    const tracks = Object.values(person.bones!)
+      .filter((item) => item.parentId === null)
+      .flatMap((item) => [
+        boneTrack(item.id, 'x', [
+          [0, item.x],
+          [1000, item.x + 20],
+        ]),
+        boneTrack(item.id, 'y', [
+          [0, item.y + 100],
+          [1000, item.y + 100],
+        ]),
+      ])
+    const sunk = { ...person, duration: 1000, tracks }
+    expect(codes(sunk)).not.toContain('foot_slide')
+    // the same move on the ground is a slide
+    const level = {
+      ...sunk,
+      tracks: tracks.map((track) =>
+        track.property === 'y'
+          ? {
+              ...track,
+              keyframes: track.keyframes.map((key) => ({
+                ...key,
+                value: (key.value as number) - 100,
+              })),
+            }
+          : track,
+      ),
+    }
+    expect(codes(level)).toContain('foot_slide')
   })
 
   it('every motion of the library on the pilot assets passes the checks', () => {
