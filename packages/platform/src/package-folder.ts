@@ -13,6 +13,7 @@ import { PlatformError } from './errors'
 import { unzipCapped } from './unzip-capped'
 import type { DirectoryHandleLike } from './directory-handle'
 import {
+  entryCount,
   FOLDER_LIMITS,
   GLAD_MEDIA,
   packageFormat,
@@ -363,11 +364,7 @@ function writeOrder(files: PackageFiles): string[] {
 }
 
 /** The folder listed once, within the package limits, dot-entries counted and not entered. */
-async function survey(
-  folder: PackageDirectory,
-  prefix: string,
-  left: { count: number; clashes: string[] },
-): Promise<Found> {
+async function survey(folder: PackageDirectory, prefix: string, left: Surveyed): Promise<Found> {
   const node: Found = { name: folder.name, kind: 'directory', children: new Map(), dots: 0 }
   for (const entry of await folder.list(LISTED)) {
     if (isDotName(entry.name)) {
@@ -376,10 +373,21 @@ async function survey(
     }
     const path = prefix + entry.name
     if (--left.count < 0) throw tooLarge(path)
-    // two names one volume may take for the same: the second is set aside, unlisted; a save
-    // refuses only when it writes or owns a name that folds like it (`planWrite`)
+    // two names one volume may take for the same: the second is set aside, out of the tree,
+    // its files kept by their exact names (`aside`) so ownership sees the manifest's
+    // spelling whichever came first; a save refuses only when it writes or owns a name that
+    // folds like it (`planWrite`)
     if (node.children!.has(fold(entry.name))) {
       left.clashes.push(path)
+      if (entry.kind === 'directory') {
+        const sub = await survey(await folder.directory(entry.name), `${path}/`, left)
+        filesOf(sub, `${path}/`, left.aside)
+      } else if (entry.kind === 'file')
+        left.aside.set(path, {
+          name: entry.name,
+          kind: 'file',
+          ...(entry.size !== undefined ? { size: entry.size } : {}),
+        })
       continue
     }
     let child: Found
@@ -400,10 +408,10 @@ async function survey(
  * file, and a file's size from the listing, else from its metadata (its bytes are not read).
  */
 async function listFolder(dir: PackageDirectory) {
-  const left = { count: LISTED, clashes: [] as string[] }
+  const left: Surveyed = { count: LISTED, clashes: [], aside: new Map() }
   const root = await survey(dir, '', left)
   const listed = filesOf(root)
-  const clashes = left.clashes
+  const { clashes, aside } = left
   const opened = new Map<string, PackageDirectory>([['', dir]])
   const existing = async (prefix: string): Promise<PackageDirectory> => {
     const known = opened.get(prefix)
@@ -417,7 +425,15 @@ async function listFolder(dir: PackageDirectory) {
     (await existing(parentOf(path))).read(baseName(path), max)
   const sizeOf = async (path: string, found: Found) =>
     found.size ?? (await (await existing(parentOf(path))).size?.(found.name))
-  return { root, listed, readListed, sizeOf, clashes }
+  return { root, listed, readListed, sizeOf, clashes, aside }
+}
+
+/** What a survey keeps beside the tree: the entries left to list, the names set aside as
+ * another's double, and the files below them by their exact paths. */
+interface Surveyed {
+  count: number
+  clashes: string[]
+  aside: Map<string, Found>
 }
 
 async function planWrite(
@@ -464,7 +480,7 @@ async function planWrite(
   let owns = await previousOwner({ names: [...listed.keys()], read, size }, mimetype, format)
   const owned = [...listed.keys()].filter(owns)
   let held = 0
-  let readable = owned.length <= limits.count
+  let readable = entryCount(owned) <= limits.count
   for (const path of owned) {
     const size = await listedSize(path)
     held += size
@@ -584,7 +600,8 @@ async function planWrite(
   const removed = new Set(plan.removals)
   const kept = [...listed].filter(([path]) => !plan.entries.has(path) && !removed.has(path))
   const keptOwned = kept.filter(([path]) => owns(path))
-  if (plan.entries.size + keptOwned.length > limits.count) throw tooLarge(dir.name, limits)
+  if (entryCount([...plan.entries.keys(), ...keptOwned.map(([path]) => path)]) > limits.count)
+    throw tooLarge(dir.name, limits)
   let all = 0
   for (const bytes of plan.entries.values()) all += bytes.length
   for (const [path, found] of keptOwned) {
@@ -710,6 +727,14 @@ async function folderMimetype(
 
 const MIMETYPE_MAX = 256
 
+const caseTwins = (a: string, b: string) =>
+  new PlatformError(
+    `The document cannot be opened: ${a} and ${b} differ only in letter case.`,
+    'io-error',
+    'Open file',
+    { params: { detail: `${a} and ${b}: two files differ only in letter case` } },
+  )
+
 const notAPackage = (name: string) =>
   new PlatformError(`${name} is not a GladOffice document folder.`, 'not-a-package', 'Save file', {
     params: { name },
@@ -766,7 +791,9 @@ export async function openPackageFolder(
   // listed once; the format reads only the text it needs, each file held to the package's
   // limit by its listed size before it is read; a file it does not own is never read
   const limits = limitsOf(mimetype)
-  const { listed, readListed, sizeOf } = await listFolder(dir)
+  const { listed: tree, aside, readListed, sizeOf } = await listFolder(dir)
+  // the tree's files and those set aside as another name's double, each by its exact name
+  const listed = new Map([...tree, ...aside])
   const sized = async (path: string) => {
     const found = listed.get(path)
     const size = found && (await sizeOf(path, found))
@@ -792,7 +819,15 @@ export async function openPackageFolder(
   // no package its reader reads: read as it is, for the reader to say why
   if (!owned) return readPackageFolder(dir)
   const paths = [...listed.keys()].filter((path) => path === 'mimetype' || owned.has(path))
-  if (paths.length > limits.count) throw tooLarge(dir.name, limits)
+  // the manifest's spelling is the file: two it names that fold alike are no package one
+  // volume holds the same everywhere
+  const spelled = new Map<string, string>()
+  for (const path of paths) {
+    const other = spelled.get(fold(path))
+    if (other !== undefined) throw caseTwins(other, path)
+    spelled.set(fold(path), path)
+  }
+  if (entryCount(paths) > limits.count) throw tooLarge(dir.name, limits)
   let total = 0
   for (const path of paths)
     if ((total += await sized(path)) > limits.total) throw tooLarge(path, limits)

@@ -84,6 +84,38 @@ describe('the references of a .gladdoc', () => {
     expect(missing.map((issue) => issue.message)).toEqual(['no entry media/real.png'])
   })
 
+  it('pictures under another relationships prefix are owned, checked and exported', () => {
+    const source = unzipSync(fixture('06-images-inline.docx'))
+    const main = strFromU8(source['word/document.xml']!)
+    expect(main).toContain('xmlns:r=')
+    source['word/document.xml'] = strToU8(
+      main.replace(/xmlns:r=/g, 'xmlns:rel=').replace(/(\s)r:(\w+=)/g, '$1rel:$2'),
+    )
+    const images = (zip: Record<string, Uint8Array>) =>
+      Object.keys(zip).filter((p) => p.startsWith('word/media/') && !p.endsWith('/'))
+    const pictures = images(source)
+    expect(pictures.length).toBeGreaterThan(0)
+    const entries = new Map(docxToGladdoc(zipSync(source)))
+    const media = [...entries.keys()].filter((path) => path.startsWith('media/'))
+    const listed = gladdocListedEntries(entries)!
+    for (const path of media) expect(listed.has(path), path).toBe(true)
+    expect(errors(entries)).toEqual([])
+    const back = unzipSync(gladdocToDocx(entries))
+    expect(images(back)).toHaveLength(pictures.length)
+  })
+
+  it('a fragment whose r: is bound to another namespace names no medium', () => {
+    const entries = saying('Logo ⟦x:0123456789abcdef⟧')
+    entries.set(
+      'raw/0123456789abcdef.xml',
+      strToU8(
+        '<w:r xmlns:r="urn:example:vendor"><w:drawing>' +
+          '<a:blip r:embed="@image:media/vendor.png"/></w:drawing></w:r>',
+      ),
+    )
+    expect(errors(entries).filter((issue) => issue.code === 'missing')).toEqual([])
+  })
+
   it('"Example x=0123456789abcdef" opens, edits and saves through the encoder', () => {
     const entries = saying('Example x=0123456789abcdef and {x=fedcba9876543210}')
     expect(errors(entries)).toEqual([])

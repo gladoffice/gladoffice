@@ -9,9 +9,11 @@
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { GLAD_MIMETYPE, isGladPackage } from '@gladoffice/platform/zip-head'
 import {
+  assertWithin,
   GLAD_MEDIA as MEDIA_PATH,
   listingOf,
   PACKAGE_ENTRY,
+  PackageOverLimits,
   type PackageFormat,
   type PackageListing,
 } from '@gladoffice/platform/package-entries'
@@ -273,6 +275,8 @@ const NO_BYTES = new Uint8Array()
  * the package holds by its own names and the media its JSON names. Throws as the reader does.
  */
 async function gladStructure(listing: PackageListing): Promise<Set<string>> {
+  // the manifest and the pages, by their listed sizes, before any is read
+  await assertWithin(listing, listing.names.filter(STRUCTURE), GLAD_MIMETYPE)
   const entries: PackageFiles = new Map()
   for (const path of listing.names)
     entries.set(path, STRUCTURE(path) ? await listing.read(path) : NO_BYTES)
@@ -287,9 +291,12 @@ export const gladFolderFormat: PackageFormat = {
   async listedEntries(listing) {
     if (!listing.names.includes('mimetype') || !listing.names.includes('document.json')) return null
     try {
+      await assertWithin(listing, ['mimetype'], GLAD_MIMETYPE)
       const mimetype = new TextDecoder().decode(await listing.read('mimetype')).trim()
       return mimetype === GLAD_MIMETYPE ? await gladStructure(listing) : null
-    } catch {
+    } catch (error) {
+      // over its limits: the save owns nothing and the open refuses it
+      if (error instanceof PackageOverLimits) throw error
       return null
     }
   },

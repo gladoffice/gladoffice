@@ -137,15 +137,37 @@ export class PackageOverLimits extends Error {
   }
 }
 
-/** `paths` within the package's limits by their listed sizes (a size the listing lacks: 0). */
-async function assertWithin(listing: PackageListing, paths: readonly string[], mimetype: string) {
+/**
+ * A package's entries as every path counts them against its limit (open, save, convert, the
+ * CLI and the platform alike): its files and the folders that hold them.
+ */
+export function entryCount(paths: Iterable<string>): number {
+  const all = new Set<string>()
+  for (const path of paths) {
+    all.add(path)
+    for (let i = path.indexOf('/'); i > 0; i = path.indexOf('/', i + 1))
+      all.add(path.slice(0, i + 1))
+  }
+  return all.size
+}
+
+/**
+ * `paths` within the package's limits by their listed sizes (a size the listing lacks: 0),
+ * before any is read: their entries (`entryCount`), each file and the bytes in all; else
+ * `PackageOverLimits`. Only the paths given count: a file beside the package never does.
+ */
+export async function assertWithin(
+  listing: PackageListing,
+  paths: readonly string[],
+  mimetype: string,
+) {
   const limits = FOLDER_LIMITS[mimetype]
   if (!limits) return
   let total = 0
   const over = (path: string, detail: string) => {
     throw new PackageOverLimits(path, detail)
   }
-  if (paths.length > limits.maxParts) over('', `over ${limits.maxParts} files`)
+  if (entryCount(paths) > limits.maxParts) over('', `over ${limits.maxParts} entries`)
   for (const path of paths) {
     const size = (await listing.size?.(path)) ?? 0
     if (size > limits.maxPartBytes) over(path, `${path} is over ${limits.maxPartBytes} bytes`)
@@ -176,10 +198,13 @@ async function textEntries(
     }
   const reads = readerReads(mimetype, json)
   const first = listing.names.filter((path) => reads(path) && !later?.test.test(path))
-  await assertWithin(listing, first, mimetype)
+  // only what is read is held to the limits here: a medium, read never, is held to them only
+  // once it is known to be the package's (by the open and the save, from the listing)
+  const isRead = (path: string) => isText(path) && !GLAD_MEDIA.test(path)
+  await assertWithin(listing, first.filter(isRead), mimetype)
   const entries = new Map<string, Uint8Array>()
   const read = async (path: string) =>
-    entries.set(path, isText(path) && !GLAD_MEDIA.test(path) ? await listing.read(path) : NO_BYTES)
+    entries.set(path, isRead(path) ? await listing.read(path) : NO_BYTES)
   for (const path of first) await read(path)
   if (!later) return entries
   let named: Set<string>
@@ -190,7 +215,7 @@ async function textEntries(
     return entries
   }
   const more = listing.names.filter((path) => later.test.test(path) && named.has(path))
-  await assertWithin(listing, [...first, ...more], mimetype)
+  await assertWithin(listing, [...first, ...more].filter(isRead), mimetype)
   for (const path of more) await read(path)
   return entries
 }

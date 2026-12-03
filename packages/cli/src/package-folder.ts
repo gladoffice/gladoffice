@@ -24,6 +24,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, extname, join, sep } from 'node:path'
 import {
+  entryCount,
   FOLDER_LIMITS,
   GLAD_MEDIA,
   PackageOverLimits,
@@ -181,13 +182,13 @@ function readEntry(root: string, path: string, cap: number): { data: Uint8Array;
 export async function readOwnedFolder(
   dir: string,
   format: PackageFormat,
-  limits: ZipLimits = DEFAULT_ZIP_LIMITS,
+  limits: FolderLimits = DEFAULT_ZIP_LIMITS,
   options: { unreadMedia?: boolean } = {},
 ): Promise<PackageEntries | undefined> {
   const root = realpathSync(dir)
   // listed, nothing read; only the files the format reads or owns are held to the limits (an
   // oversized backup beside the package is not its), by their listed sizes before any read
-  const listing = listStamps(root)
+  const listing = listStamps(root, limits)
   const read = async (name: string): Promise<Uint8Array> => {
     assertSizes(root, listing, [name], limits)
     const { data, stamp } = readEntry(root, join(root, ...name.split('/')), limits.maxPartBytes)
@@ -204,6 +205,14 @@ export async function readOwnedFolder(
   }
   if (!owned) return undefined
   const names = [...listing.files].filter((name) => owned.has(name)).sort()
+  // the manifest's spelling is the file: two it names that fold alike are refused
+  const spelled = new Map<string, string>()
+  for (const name of names) {
+    const other = spelled.get(fold(name))
+    if (other !== undefined)
+      throw notPackage(root, `${other} and ${name}: two files differ only in letter case`)
+    spelled.set(fold(name), name)
+  }
   assertSizes(root, listing, names, limits)
   const entries: PackageEntries = new Map()
   // `unreadMedia`: a medium is there by name, its bytes unread (a previous version's ids need
@@ -266,13 +275,17 @@ function listFolder(dir: string, limits: ZipLimits): Listing {
 }
 
 /** How many files and folders a listing walks at most, the package's and others': a bound
- * against a folder that never ends, not a package limit (only the package's own count). */
+ * against a folder that never ends, not a package limit (only the package's own count). A
+ * save never leaves a folder over it (`writePackageFolder`). */
 const LISTED_MAX = 100_000
 
+/** A package's limits, and the walk's bound (`LISTED_MAX`; lower only in tests). */
+type FolderLimits = ZipLimits & { maxListed?: number }
+
 /** A folder listed once, each file's identity and size from its metadata, nothing read. */
-function listStamps(dir: string): Listing {
+function listStamps(dir: string, limits?: FolderLimits): Listing {
   const listing: Listing = { files: [], kinds: new Map(), keeps: new Set(), stamps: new Map() }
-  walk(dir, '', listing, LISTED_MAX)
+  walk(dir, '', listing, limits?.maxListed ?? LISTED_MAX)
   stampAll(dir, listing)
   return listing
 }
@@ -298,7 +311,8 @@ const formatListing = (
 
 /** `names` held to `limits` by their listed sizes: the files, a file, and the bytes in all. */
 function assertSizes(dir: string, listing: Listing, names: readonly string[], limits: ZipLimits) {
-  if (names.length > limits.maxParts) throw notPackage(dir, `more than ${limits.maxParts} files`)
+  if (entryCount(names) > limits.maxParts)
+    throw notPackage(dir, `more than ${limits.maxParts} files and folders`)
   let total = 0
   for (const name of names) {
     const size = listing.stamps.get(name)?.size ?? 0
@@ -480,7 +494,7 @@ function makeFolders(base: string, parts: string[]): void {
 export async function writePackageFolder(
   dir: string,
   entries: PackageEntries,
-  limits: ZipLimits = DEFAULT_ZIP_LIMITS,
+  limits: FolderLimits = DEFAULT_ZIP_LIMITS,
   format?: PackageFormat,
 ): Promise<{ written: string[]; removed: string[] }> {
   // the entries: safe names, no two files or folders that fold equal, none both a file and a
@@ -527,7 +541,7 @@ export async function writePackageFolder(
   // the plan: the folder listed once, its sizes checked before anything is read; a file is
   // read only when the format asks for its text or a write over it compares, never retained,
   // and only while it is still the file the listing found
-  const listing = listStamps(root)
+  const listing = listStamps(root, limits)
   const read = async (name: string): Promise<Uint8Array> => {
     assertSizes(root, listing, [name], limits)
     const { data, stamp } = readEntry(root, at(name), limits.maxPartBytes)
@@ -617,18 +631,22 @@ export async function writePackageFolder(
   if (total > limits.maxTotalBytes)
     throw notPackage(root, `its files would be over ${limits.maxTotalBytes} bytes in all`)
   const others = listing.files.filter((name) => !entries.has(name) && !owns(name))
-  const final = new Set<string>()
-  const add = (path: string) => {
-    final.add(path)
-    addParents(path, final)
-  }
   // the package's files and their folders only: a file beside it is not its reader's
-  for (const name of sizes.keys()) add(name)
-  if (final.size > limits.maxParts)
+  if (entryCount(sizes.keys()) > limits.maxParts)
     throw notPackage(
       root,
       `the saved package would hold more than ${limits.maxParts} files and folders`,
     )
+  // and the folder as the save leaves it, everything in it, still within what a listing walks
+  const visible = new Set(listing.kinds.keys())
+  for (const name of removals) visible.delete(name)
+  for (const name of sizes.keys()) {
+    visible.add(name)
+    addParents(name, visible)
+  }
+  const maxListed = limits.maxListed ?? LISTED_MAX
+  if (visible.size > maxListed)
+    throw notPackage(root, `the folder would hold more than ${maxListed} files and folders`)
   // and opened by the format's structural check, over the text its reader reads
   const reason = await format?.refuses(
     formatListing(listing, read, [...sizes.keys(), ...others], entries),

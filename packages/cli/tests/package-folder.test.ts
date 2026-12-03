@@ -201,6 +201,58 @@ describe('package folders with the production codecs', () => {
     expect(existsSync(join(dir, 'media', picture))).toBe(true)
   })
 
+  it('a previous package over its entry limit with its folders counted owns nothing: nothing removed', async () => {
+    const dir = join(tempDir(), 'pkg')
+    const big = { maxParts: 100, maxPartBytes: 1024, maxTotalBytes: 4096 }
+    // 4 files and 3 folders: 7 entries, over 6, though only 4 files
+    const first = new Map([
+      ['mimetype', bytes('application/x-test')],
+      ['a/1.txt', bytes('1')],
+      ['b/1.txt', bytes('1')],
+      ['c/1.txt', bytes('1')],
+    ])
+    await writePackageFolder(dir, first, big, everyFile)
+    const limits = { ...big, maxParts: 6 }
+    const smaller = new Map([['mimetype', bytes('application/x-test')]])
+    await expect(writePackageFolder(dir, smaller, limits, everyFile)).rejects.toThrow()
+    expect(existsSync(join(dir, 'b', '1.txt'))).toBe(true)
+  })
+
+  it('a save never leaves the folder over what a listing walks', async () => {
+    const dir = join(tempDir(), 'pkg')
+    const limits = { maxParts: 100, maxPartBytes: 1024, maxTotalBytes: 4096, maxListed: 12 }
+    const own = (names: readonly string[]) => new Set(names.filter((n) => !n.startsWith('notes/')))
+    const entries = new Map([
+      ['mimetype', bytes('application/x-test')],
+      ['a.txt', bytes('a')],
+    ])
+    await writePackageFolder(dir, entries, limits, listing(own))
+    mkdirSync(join(dir, 'notes'))
+    // 2 files, a folder and 9 notes: 12, the walk's bound
+    for (let i = 0; i < 9; i++) writeFileSync(join(dir, 'notes', `${i}.txt`), 'n')
+    await expect(
+      writePackageFolder(dir, new Map(entries).set('b.txt', bytes('b')), limits, listing(own)),
+    ).rejects.toThrow(/more than 12/)
+    expect(existsSync(join(dir, 'b.txt'))).toBe(false)
+    expect(await readOwnedFolder(dir, listing(own), limits)).toBeDefined()
+  })
+
+  it('two files the manifest both names that differ only in letter case refuse the read', async () => {
+    const dir = join(tempDir(), 'pkg')
+    await writePackageFolder(
+      dir,
+      new Map([['mimetype', bytes('application/x-test')]]),
+      undefined,
+      everyFile,
+    )
+    writeFileSync(join(dir, 'Note.txt'), 'a')
+    // a case-insensitive volume holds one file under both names: nothing to refuse there
+    if (readdirSync(dir).includes('note.txt')) return
+    writeFileSync(join(dir, 'note.txt'), 'b')
+    if (readdirSync(dir).length < 3) return
+    await expect(readOwnedFolder(dir, everyFile)).rejects.toThrow(/letter case/)
+  })
+
   it('files beside the package never count against its entry limit', async () => {
     const dir = join(tempDir(), 'pkg')
     const limits = { maxParts: 10, maxPartBytes: 1024, maxTotalBytes: 4096 }

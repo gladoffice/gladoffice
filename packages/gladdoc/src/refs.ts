@@ -4,12 +4,13 @@
 // relationships name (a symbolic relationship attribute of its XML, a line of `rels.txt`).
 // Never a scan of text: a sentence that looks like a path or a raw reference names nothing.
 // Ownership, the structure check and the encoder use this one reader.
-import type { GladdocDocument } from './document'
+import type { GladdocDocument, PartMeta } from './document'
 import { parseBlocks, type Blk } from './gdt'
 import { linesToItems } from './inline'
+import { KNOWN_NAMESPACES } from './known'
 import { dec } from './opc'
-import { relAttr } from './symbolic'
-import { parseFragment, parseXml, walk, type XEl } from './xml'
+import { nsScope, walkRels, type NsScope } from './symbolic'
+import { parseFragment, parseXml, type XEl } from './xml'
 
 /** One reference: the entry it names, the file that names it, and the line there (0: none). */
 export interface Reference {
@@ -49,16 +50,21 @@ export function rawNamed(text: string, path: string): Map<string, number> {
   return out
 }
 
+/** the `.gdt` files a text or set part gives the decoder */
+function gdtOf(files: ReadonlyMap<string, Uint8Array>, m: PartMeta): string[] {
+  if (m.kind === 'text' && m.file) return [m.file]
+  if (m.kind === 'set' && m.dir)
+    return [...files.keys()].filter((f) => f.startsWith(`${m.dir}/`) && f.endsWith('.gdt'))
+  return []
+}
+
 /** the `.gdt` files the manifest's text and set parts give the decoder */
 export function gdtFiles(files: ReadonlyMap<string, Uint8Array>, doc: GladdocDocument): string[] {
-  const out: string[] = []
-  for (const m of doc.parts) {
-    if (m.kind === 'text' && m.file) out.push(m.file)
-    if (m.kind === 'set' && m.dir)
-      out.push(...[...files.keys()].filter((f) => f.startsWith(`${m.dir}/`) && f.endsWith('.gdt')))
-  }
-  return out
+  return doc.parts.flatMap((m) => gdtOf(files, m))
 }
+
+/** around a part's root: Word's own prefixes, which the decoder declares where nothing does */
+const WORD_SCOPE: NsScope = new Map(Object.entries(KNOWN_NAMESPACES))
 
 /** an internal relationship's target, from a symbolic attribute value (`@image:media/…`) */
 function internalTarget(value: string): string | undefined {
@@ -70,21 +76,23 @@ function internalTarget(value: string): string | undefined {
 }
 
 /**
- * The media an XML tree's relationship attributes name: those in the relationships namespace,
- * and in a raw fragment, which declares none, the `r:` ones the part around it binds. Never
- * `descr`, `title` or other text that looks like a reference.
+ * The media an XML tree's relationship attributes name: those whose prefix the declarations in
+ * scope (`outer`: the part's around a raw fragment or an entity) bind to the relationships
+ * namespace, as the decoder resolves them. Never `descr`, `title` or other text.
  */
-function mediaOf(roots: XEl[], fragment: boolean, add: (target: string) => void) {
-  for (const root of roots) {
-    const isRel = relAttr(root)
-    walk(root, (e) => {
-      for (const [name, value] of e.attrs) {
-        if (!isRel(name) && !(fragment && name.startsWith('r:'))) continue
-        const target = internalTarget(value)
-        if (target?.startsWith('media/')) add(target)
-      }
-    })
-  }
+function mediaOf(roots: XEl[], outer: NsScope, add: (target: string) => void) {
+  for (const root of roots)
+    walkRels(
+      root,
+      (e, isRel) => {
+        for (const [name, value] of e.attrs) {
+          if (!isRel(name)) continue
+          const target = internalTarget(value)
+          if (target?.startsWith('media/')) add(target)
+        }
+      },
+      outer,
+    )
 }
 
 /**
@@ -98,35 +106,45 @@ export function referencesOf(
   doc: GladdocDocument,
 ): Reference[] {
   const out: Reference[] = []
-  const xml: [string, boolean][] = []
-  for (const from of gdtFiles(files, doc)) {
+  // each file with the declarations around it: a fragment's are those of the part it joins
+  const xml: [from: string, fragment: boolean, outer: NsScope][] = []
+  const parse = (from: string, fragment: boolean): XEl[] | undefined => {
     const bytes = files.get(from)
-    if (!bytes) continue
-    for (const [hash, line] of rawNamed(dec(bytes), from)) {
-      const path = `raw/${hash}.xml`
-      out.push({ kind: 'raw', path, from, line })
-      xml.push([path, true])
+    if (!bytes) return undefined
+    try {
+      return fragment ? parseFragment(dec(bytes), from) : [parseXml(dec(bytes), from)]
+    } catch {
+      return undefined // a fragment or part that does not parse names nothing
     }
   }
   for (const m of doc.parts) {
-    if (m.kind !== 'xml') continue
-    if (m.file) xml.push([m.file, false])
-    if (m.entities)
-      for (const f of files.keys())
-        if (f.startsWith(`${m.entities}/`) && f.endsWith('.xml')) xml.push([f, false])
-  }
-  const done = new Set<string>()
-  for (const [from, fragment] of xml) {
-    const bytes = files.get(from)
-    if (!bytes || done.has(from)) continue
-    done.add(from)
-    try {
-      const source = dec(bytes)
-      const roots = fragment ? parseFragment(source, from) : [parseXml(source, from)]
-      mediaOf(roots, fragment, (path) => out.push({ kind: 'media', path, from, line: 0 }))
-    } catch {
-      // a fragment or part that does not parse names nothing
+    if (m.kind === 'xml') {
+      const root = m.file && m.entities ? parse(m.file, false)?.[0] : undefined
+      if (m.file) xml.push([m.file, false, WORD_SCOPE])
+      const around = root ? nsScope(root.attrs, WORD_SCOPE) : WORD_SCOPE
+      if (m.entities)
+        for (const f of files.keys())
+          if (f.startsWith(`${m.entities}/`) && f.endsWith('.xml')) xml.push([f, false, around])
+      continue
     }
+    const around = nsScope(m.root?.attrs ?? [], WORD_SCOPE)
+    for (const from of gdtOf(files, m)) {
+      const bytes = files.get(from)
+      if (!bytes) continue
+      for (const [hash, line] of rawNamed(dec(bytes), from)) {
+        const path = `raw/${hash}.xml`
+        out.push({ kind: 'raw', path, from, line })
+        xml.push([path, true, around])
+      }
+    }
+  }
+  const done = new Map<string, Set<NsScope>>()
+  for (const [from, fragment, outer] of xml) {
+    const seen = done.get(from) ?? new Set()
+    if (seen.has(outer)) continue
+    done.set(from, seen.add(outer))
+    const roots = parse(from, fragment)
+    if (roots) mediaOf(roots, outer, (path) => out.push({ kind: 'media', path, from, line: 0 }))
   }
   const rels = files.get('rels.txt')
   if (rels)

@@ -368,10 +368,14 @@ the table a save writes over nothing and removes nothing`). What a `.gladdoc`'s 
     the decoder: the raw fragments its blocks name (`parseBlocks`, then `linesToItems`: a
     block's `x`, a run's `x`, an `⟦x:…⟧` atom) and the media its relationships name (a symbolic
     internal relationship attribute, `@image:media/…`, of an xml part, an entity or a raw
-    fragment, and a `rels.txt` line; only an attribute in the relationships namespace, `r:`
-    in a raw fragment, never a picture's `descr`, `title` or other text: `a picture description
-that looks like a reference names no medium`; `a raw fragment names media only through its
-relationship attributes`). Ownership, the structure check's missing entries and the
+    fragment, and a `rels.txt` line; only an attribute whose prefix resolves, in scope, to the
+    relationships namespace, whatever the prefix: a raw fragment in its part's root
+    declarations over Word's own prefixes, as the decoder splices it, an entity in its xml
+    part's root (`walkRels`); never a picture's `descr`, `title` or other text: `a picture
+description that looks like a reference names no medium`; `a raw fragment names media only
+through its relationship attributes`; `pictures under another relationships prefix are owned,
+checked and exported`; `a fragment whose r: is bound to another namespace names no medium`).
+    Ownership, the structure check's missing entries and the
     encoder's raw entries use only it; no source of the package scans text for `media/`,
     `raw/` or `x=` (retro-desktop review r7; `no source of the package scans text for media/,
 raw/ or x= with a pattern`). A sentence that looks like a reference names nothing: it never
@@ -387,7 +391,9 @@ entries its package owns: a note beside it is left out, and kept`; `a note besid
 package is never the editor’s: an unchanged save and the reopen work`). The `.glad` format
     runs the reader itself on the JSON, every check but the media hashes, so a manifest the
     reader refuses (its `format`, `schema` or a field) owns nothing (`a manifest is checked as
-the reader checks it: format, schema and fields`). What each reader reads (the rules its checker warns `unknown-entry` by) has
+the reader checks it: format, schema and fields`); its `mimetype`, manifest and pages are
+    held to its limits by their listed sizes (`assertWithin`, the platform's) before any is
+    read (`pages over the limits by their listed sizes are refused before any is read`). What each reader reads (the rules its checker warns `unknown-entry` by) has
     one copy there too (`PACKAGE_ENTRY`, `GLAD_MEDIA`, `readerReads`): `.gladdoc`,
     `document.json`, `rels.txt`, `raw/<16 hex>.xml`, everything below `parts/` and `media/`,
     and each part `document.json` names (its `file`, the `.gdt` files of its `dir`, the `.xml`
@@ -399,8 +405,10 @@ the reader checks it: format, schema and fields`). What each reader reads (the r
     there; a stale one is not there at all, never read, owned or scanned for conflicts
     (`a raw fragment no block names is never read, owned or scanned for conflicts`; `a cache of
 a sheet that is not there is never read, owned or scanned for conflicts`). Before the format
-    reads anything but its manifest, the files its reader reads are held to the package's
-    limits by their listed sizes (`PackageListing.size`: the listing's, else the file's
+    reads anything but its manifest, the text files its reader reads are held to the package's
+    limits by their listed sizes; a medium, never read, is held to them only once it is the
+    package's (`an unused medium of any listed size never refuses ownership: only what is read
+is held to the limits`) (`PackageListing.size`: the listing's, else the file's
     metadata, never its bytes); over them, `listedEntries` throws `PackageOverLimits`: a save
     takes the folder as owning nothing, the check refuses it, and an open refuses it with the
     size error from the listing, never reading the folder whole (`the files its reader reads
@@ -436,7 +444,12 @@ Unicode form of an existing name is refused`); a file where a folder now goes or
 refused`); two existing names in one folder that fold to the same name, when the save writes
     or keeps one of them or a name below them. Two such names beside the package never refuse
     its open or a save that touches neither (`two files beside the package that differ only in
-letter case never fail its open or save`).
+letter case never fail its open or save`). Such a name never hides a file the manifest names:
+    ownership sees both spellings, and the one the manifest spells is the package's whichever
+    the volume lists first (`a name that differs only in letter case never hides a file the
+manifest names`); two the manifest both names refuse the open (`two files the manifest both
+names, differing only in letter case, refuse the open`; the CLI's `two files the manifest both
+names that differ only in letter case refuse the read`).
   - **Save As.** The folder of the name given is the one spelled exactly so; without one, the
     one folded match; several folded matches and no exact one are refused (`save as never
 writes into a folder that differs only in letter case`; `save as picks the folder spelled
@@ -509,7 +522,11 @@ package folder never fails apply, info or check`; `an unreadable or oversized fi
     never a medium, which a checker would hash (`a check never hashes an unused picture it did
 not read`). The CLI lists a folder to at most 100,000 files and folders, a bound against a
     folder that never ends; only the package's own files and their folders count against its
-    entry limit (`files beside the package never count against its entry limit`). A previous
+    entry limit (`files beside the package never count against its entry limit`), and a save
+    never leaves the folder over that bound (`a save never leaves the folder over what a listing
+walks`). Every path counts a package's entries one way, its files and the folders that hold
+    them (`entryCount`: `a previous package over its entry limit with its folders counted owns
+nothing: nothing removed`). A previous
     package whose own files are over its limits by their listed sizes owns nothing: a save
     over it is refused and removes nothing (`a previous package over its limits by the listed
 sizes owns nothing: refused, nothing removed`). The previous version a save carries ids from

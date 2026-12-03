@@ -203,17 +203,41 @@ export interface RelSink {
 
 /** the relationships namespace, transitional and strict */
 const RNS_ALL = new Set([RNS, 'http://purl.oclc.org/ooxml/officeDocument/relationships'])
-/** a test for attributes in the relationships namespace, wherever in the tree it is declared */
-export function relAttr(root: XEl): (name: string) => boolean {
-  const prefixes = new Set<string>()
-  walk(root, (e) => {
-    for (const [k, v] of e.attrs)
-      if (k.startsWith('xmlns:') && RNS_ALL.has(v)) prefixes.add(k.slice(6))
-  })
-  return (name) => {
-    const i = name.indexOf(':')
-    return i > 0 && prefixes.has(name.slice(0, i))
+/** prefix -> namespace, as declared in scope */
+export type NsScope = ReadonlyMap<string, string>
+
+/** the scope inside an element with `attrs`, around which `outer` is in scope */
+export function nsScope(attrs: [string, string][], outer: NsScope): NsScope {
+  if (!attrs.some(([k]) => k.startsWith('xmlns:'))) return outer
+  const own = new Map(outer)
+  for (const [k, v] of attrs) if (k.startsWith('xmlns:')) own.set(k.slice(6), v)
+  return own
+}
+
+/**
+ * `walk`, with a test for the element's attributes in the relationships namespace: their prefix
+ * bound to it by the declarations in scope there (`outer`: those around `root`).
+ */
+export function walkRels(
+  root: XEl,
+  f: (e: XEl, isRel: (name: string) => boolean) => void,
+  outer: NsScope = new Map(),
+): void {
+  const tests = new Map<NsScope, (name: string) => boolean>()
+  const visit = (e: XEl, around: NsScope) => {
+    const scope = nsScope(e.attrs, around)
+    let isRel = tests.get(scope)
+    if (!isRel) {
+      isRel = (name) => {
+        const i = name.indexOf(':')
+        return i > 0 && RNS_ALL.has(scope.get(name.slice(0, i)) ?? '')
+      }
+      tests.set(scope, isRel)
+    }
+    f(e, isRel)
+    for (const k of e.kids) if (k.t === 'el') visit(k, scope)
   }
+  visit(root, outer)
 }
 
 const ID_MAPS: [names: string[], key: keyof SymCtx][] = [
@@ -231,14 +255,13 @@ export function normalize(
   media: Map<string, string>,
   sink: RelSink,
 ): void {
-  const isRel = relAttr(root)
   const scoped = inMainTree(owner)
   const byId = new Map(rels.map((r) => [r.id, r]))
   const bmNames = new Map<string, string>()
   walk(root, (e) => {
     if (e.name === 'w:bookmarkStart') bmNames.set(attr(e, 'w:id') ?? '', attr(e, 'w:name') ?? '')
   })
-  walk(root, (e) => {
+  walkRels(root, (e, isRel) => {
     for (const a of e.attrs) {
       if (!isRel(a[0])) continue
       const r = byId.get(a[1])
@@ -358,10 +381,9 @@ interface RelOut {
 
 /** symbolic tree -> docx tree (in place). */
 export function denormalize(root: XEl, owner: string, ctx: OutCtx, rel: RelOut): void {
-  const isRel = relAttr(root)
   const scoped = inMainTree(owner)
   const bm = new Map<string, string>()
-  walk(root, (e) => {
+  walkRels(root, (e, isRel) => {
     for (const a of e.attrs) {
       if (!isRel(a[0])) continue
       const m = /^@([^:!]+)([:!])([\s\S]*)$/.exec(a[1])

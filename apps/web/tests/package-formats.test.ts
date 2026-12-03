@@ -138,6 +138,33 @@ describe("the shell's package formats", () => {
     expect(folder.log.reads.filter((path) => path !== 'mimetype')).toEqual(['document.json'])
   })
 
+  it('a name that differs only in letter case never hides a file the manifest names', async () => {
+    const book = xlsxToGladsheet(fixture('sheets/08-formulas-basic-shared.xlsx'))
+    const folder = new Folder()
+    await writePackageFolder(folder, book)
+    const sheets = (await folder.directory('sheets')) as Folder
+    const real = [...sheets.entries.keys()][0]!
+    // the other spelling listed first, as a case-sensitive volume may list it
+    const held = [...sheets.entries]
+    sheets.entries.clear()
+    sheets.entries.set(real.toUpperCase(), encoded('#sheet name=Stray\n'))
+    for (const [name, value] of held) sheets.entries.set(name, value)
+    const opened = await openPackageFolder(folder, FOLDER_KINDS)
+    expect(opened.has(`sheets/${real}`)).toBe(true)
+    expect(opened.has(`sheets/${real.toUpperCase()}`)).toBe(false)
+    for (const path of book.keys()) expect(opened.has(path), path).toBe(true)
+  })
+
+  it('two files the manifest both names, differing only in letter case, refuse the open', async () => {
+    const folder = new Folder()
+    await writePackageFolder(folder, docxToGladdoc(fixture('docs/01-styles-headings.docx')))
+    const text = (await folder.directory('parts', true)) as Folder
+    // everything below parts/ is the document's: both spellings are named
+    text.entries.set('Note.gdt', encoded('a\n'))
+    text.entries.set('note.gdt', encoded('b\n'))
+    await expect(openPackageFolder(folder, FOLDER_KINDS)).rejects.toThrow(/letter case/)
+  })
+
   it('a note beside the package is never the editor’s: an unchanged save and the reopen work', async () => {
     const kinds: PackageFiles[] = [
       docxToGladdoc(fixture('docs/06-images-inline.docx')),

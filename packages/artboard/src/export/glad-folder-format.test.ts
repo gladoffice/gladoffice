@@ -4,9 +4,13 @@
 // design's JSON alone: no medium is read.
 import { describe, expect, it } from 'vitest'
 import { strToU8 } from 'fflate'
-import { listingOf, type PackageListing } from '@gladoffice/platform/package-entries'
+import {
+  listingOf,
+  PackageOverLimits,
+  type PackageListing,
+} from '@gladoffice/platform/package-entries'
 import { gladEntries, gladFolderFormat, gladListedEntries, readGladEntries } from './glad-codec'
-import { createDocument, createImage } from '../utils/factory'
+import { createDocument, createImage, createPage } from '../utils/factory'
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo='
 
@@ -75,5 +79,26 @@ describe('the .glad folder format', () => {
     await gladFolderFormat.refuses(recorded(entries, reads))
     expect(reads.length).toBeGreaterThan(0)
     expect(reads.filter((path) => path.startsWith('media/'))).toEqual([])
+  })
+
+  it('pages over the limits by their listed sizes are refused before any is read', async () => {
+    const doc = createDocument({ name: 'Big', width: 100, height: 100 })
+    doc.pages.push(createPage(), createPage())
+    const entries = await gladEntries(doc)
+    const pages = [...entries.keys()].filter((path) => path.startsWith('pages/'))
+    expect(pages).toHaveLength(3)
+    const reads: string[] = []
+    const listing = (): PackageListing => ({
+      ...recorded(entries, reads),
+      size: (path) =>
+        path.startsWith('pages/')
+          ? Promise.resolve(750 * 1024 ** 2)
+          : entries.get(path)?.byteLength,
+    })
+    await expect(gladFolderFormat.listedEntries(listing())).rejects.toBeInstanceOf(
+      PackageOverLimits,
+    )
+    expect(await gladFolderFormat.refuses(listing())).toMatch(/larger than its reader opens/)
+    expect(reads.filter((path) => path.startsWith('pages/'))).toEqual([])
   })
 })

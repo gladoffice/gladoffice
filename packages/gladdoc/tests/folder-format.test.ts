@@ -109,6 +109,19 @@ describe('the .gladdoc folder format', () => {
     expect(reads).not.toContain(stale)
   })
 
+  it('an unused medium of any listed size never refuses ownership: only what is read is held to the limits', async () => {
+    const unused = 'media/0123456789abcdef.png'
+    const entries = new Map(files()).set(unused, strToU8('x'))
+    const listing = listingOf(entries)
+    const sized = {
+      ...listing,
+      size: (p: string) => (p === unused ? 257 * 1024 ** 2 : 10),
+    }
+    const owned = await gladdocFolderFormat.listedEntries(sized)
+    expect(owned?.has('document.json')).toBe(true)
+    expect(owned?.has(unused)).toBe(false)
+  })
+
   it('the files its reader reads are held to the total by their listed sizes before any is read', async () => {
     const entries = new Map(files())
     const listing = listingOf(entries)
