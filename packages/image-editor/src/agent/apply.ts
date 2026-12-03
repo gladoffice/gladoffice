@@ -74,10 +74,10 @@ import {
   imageOpCatalogBody,
   needText,
   usageOf,
-  validateOp,
   type Need,
   type OpDef,
 } from './catalog'
+import { validateOp } from './validate-op'
 import { retouchOp } from './retouch'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
