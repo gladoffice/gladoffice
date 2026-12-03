@@ -596,6 +596,39 @@ describe('package folders', () => {
     await openPackageFolder(dir, [DOC])
   })
 
+  it('a name that reads as a path separator refuses open and save, nothing removed', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/word/extra.gdt': 'a' }))
+    // U+FF0F reads as `/`: `parts/word／extra.gdt` folds to the same path as the part
+    ;((await dir.directory('parts')) as MemoryDirectory).entries.set(
+      'word／extra.gdt',
+      strToU8('b'),
+    )
+    dir.reset()
+    await expect(openPackageFolder(dir, [DOC])).rejects.toThrow(/reads as a path separator/)
+    await expect(writePackageFolder(dir, doc({}))).rejects.toThrow(/reads as a path separator/)
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+  })
+
+  it('entries that are no package file (lossy names, links) are never twins, nor touched', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
+    // two names that are not UTF-8 show the same lossy spelling: both listed as `other`
+    dir.others.add('caf�.txt')
+    dir.entries.set('caf�.txt', strToU8('one'))
+    const list = dir.list.bind(dir)
+    dir.list = async (limit?: number) => {
+      const listed = await list(limit)
+      return [...listed, ...listed.filter((entry) => entry.kind === 'other')]
+    }
+    const opened = await openPackageFolder(dir, [DOC])
+    expect([...opened.keys()].sort()).toEqual(['document.json', 'mimetype', 'parts/a.gdt'])
+    dir.reset()
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'b' }))
+    expect(dir.log().removes).toEqual([])
+    expect(dir.entries.has('caf�.txt')).toBe(true)
+  })
+
   it('case twins anywhere in the folder refuse its open and save, before anything is read', async () => {
     for (const nested of [false, true]) {
       const dir = new MemoryDirectory()

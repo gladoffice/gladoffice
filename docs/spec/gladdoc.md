@@ -459,8 +459,16 @@ the open, never drops the part`; `unrelated twins beside the package refuse the 
 listing, nothing read`; `two files the manifest both names, differing only in letter case,
 refuse the open`; the CLI's `case twins anywhere in the folder refuse the read and the save,
 naming both` and `a convert into a folder holding case twins is refused, before its mimetype
-exists`). A save never leaves the folder over what its open lists (`a save never leaves the
-folder over what its open lists`).
+exists`). Twins are full paths that fold alike; a name whose NFKC form holds `/` or `\` (such
+    as U+FF0F) reads as a path separator and refuses the same way, "a name that reads as a path
+    separator: A — rename it" (r13: `a name that reads as a path separator refuses open and
+save, nothing removed`; the CLI's `a name that reads as a path separator refuses the read and
+the convert, nothing removed`). An entry that is no package file (a link, a name that is not
+    UTF-8, which a listing shows by a lossy spelling) is never a twin, never read and never
+    removed (`entries that are no package file (lossy names, links) are never twins, nor
+touched`; the CLI's `names that are not UTF-8 are never twins, never read and never removed`).
+    A save never leaves the folder over what its open lists (`a save never leaves the folder
+over what its open lists`).
   - **Save As.** The folder of the name given is the one spelled exactly so; without one, the
     one folded match; several folded matches and no exact one are refused (`save as never
 writes into a folder that differs only in letter case`; `save as picks the folder spelled
@@ -542,7 +550,9 @@ that leaves the folder exactly at what a listing walks is made, emptied folders 
     success (`a folder the save leaves empty but cannot remove fails the save, named`); a folder
     is removed only once it is seen empty, so one the save keeps is never tried, whatever its
     parent's permissions (`a folder the save keeps is never tried, whatever its parent’s
-permissions`).
+permissions`); each folder a removal touched is looked at once, deepest first, after all
+    removals, and one it cannot list fails the save, named (`an emptied folder the save cannot
+list fails the save, named`).
     Every path counts a package's entries one way, its files and the folders that hold
     them (`entryCount`: `a previous package over its entry limit with its folders counted owns
 nothing: nothing removed`). A previous

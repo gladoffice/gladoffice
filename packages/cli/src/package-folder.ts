@@ -79,7 +79,17 @@ interface Listing {
   keeps: Set<string>
   /** each file as it was read: a write checks it is still that file */
   stamps: Map<string, Stamp>
+  /** each listed path by its folded form: a second one is a case twin */
+  folded: Map<string, string>
 }
+
+const emptyListing = (): Listing => ({
+  files: [],
+  kinds: new Map(),
+  keeps: new Set(),
+  stamps: new Map(),
+  folded: new Map(),
+})
 
 /** A file as read: its device, inode, size and modification time. */
 interface Stamp {
@@ -92,19 +102,28 @@ interface Stamp {
 /** List `dir` into `found`; whether it holds a dot-entry or an `other`. */
 function walk(dir: string, prefix: string, found: Listing, maxParts: number): boolean {
   let keeps = false
-  // case twins (docs/spec/gladdoc.md, Names): two entries anywhere whose names fold alike (two
-  // in one folder, or below two such folders) refuse the read and the save, from the listing
-  const siblings = new Map<string, string>()
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (hidden(entry.name)) {
       keeps = true
       continue
     }
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name
-    const twin = siblings.get(fold(entry.name))
+    // a name that is not UTF-8 (shown with U+FFFD) is never a package file: kept untouched,
+    // like a link, and no twin of anything
+    if (entry.name.includes('�')) {
+      found.kinds.set(rel, 'other')
+      keeps = true
+      continue
+    }
+    // a name that reads as a path separator, and case twins (docs/spec/gladdoc.md, Names):
+    // two entries anywhere whose full paths fold alike refuse the read and the save, from the
+    // listing
+    if (/[/\\]/.test(entry.name.normalize('NFKC')))
+      throw notPackage(dir, `a name that reads as a path separator: ${rel} — rename it`)
+    const twin = found.folded.get(fold(rel))
     if (twin !== undefined)
       throw notPackage(dir, `two files differ only in letter case: ${twin} and ${rel} — rename one`)
-    siblings.set(fold(entry.name), rel)
+    found.folded.set(fold(rel), rel)
     if (entry.isDirectory()) {
       found.kinds.set(rel, 'directory')
       if (walk(join(dir, entry.name), rel, found, maxParts)) {
@@ -266,7 +285,7 @@ export function readPackageFolder(
  * (`stamps`), held to `limits` (a file, the bytes in all, the entries) before any is read.
  */
 function listFolder(dir: string, limits: ZipLimits): Listing {
-  const listing: Listing = { files: [], kinds: new Map(), keeps: new Set(), stamps: new Map() }
+  const listing = emptyListing()
   walk(dir, '', listing, limits.maxParts)
   stampAll(dir, listing)
   assertSizes(dir, listing, listing.files, limits)
@@ -283,7 +302,7 @@ type FolderLimits = ZipLimits & { maxListed?: number }
 
 /** A folder listed once, each file's identity and size from its metadata, nothing read. */
 function listStamps(dir: string, limits?: FolderLimits): Listing {
-  const listing: Listing = { files: [], kinds: new Map(), keeps: new Set(), stamps: new Map() }
+  const listing = emptyListing()
   walk(dir, '', listing, limits?.maxListed ?? LISTED_MAX)
   stampAll(dir, listing)
   return listing
@@ -383,33 +402,39 @@ function assertNoLink(dir: string, name: string): void {
  * that is not empty is left without an error, never tried; one that is empty but cannot be
  * removed fails the save, named: the save counted it gone (`finalListing`).
  */
-function pruneEmpty(dir: string, root: string): void {
-  while (dir.length > root.length && dir.startsWith(root + sep)) {
+function pruneEmpty(folders: Iterable<string>, root: string): void {
+  const failed = (folder: string, error: unknown, what: string) =>
+    new CliError(
+      EXIT.file,
+      `${folder}: the folder the save emptied could not be ${what} (${(error as NodeJS.ErrnoException).code ?? 'error'})`,
+      undefined,
+      { reason: 'conversion_failed', suggestion: 'check the folder permissions, then save again' },
+    )
+  const inside = (dir: string) => dir.length > root.length && dir.startsWith(root + sep)
+  // each folder looked at once, deepest first, after everything below it was
+  const pending = new Set([...folders].filter(inside))
+  while (pending.size) {
+    const dir = [...pending].reduce((a, b) => (b.length > a.length ? b : a))
+    pending.delete(dir)
     // only a folder seen empty is removed: one that is not (the plan kept it, or something
-    // appeared in it) is left alone, whatever its parent's permissions
+    // appeared in it) is left alone, whatever its parent's permissions; one that cannot be
+    // listed fails the save, named
     let left: string[]
     try {
       left = readdirSync(dir)
-    } catch {
-      return
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue
+      throw failed(dir, error, 'listed')
     }
-    if (left.length) return
+    if (left.length) continue
     try {
       rmdirSync(dir)
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code
-      if (code === 'ENOTEMPTY' || code === 'EEXIST' || code === 'ENOENT') return
-      throw new CliError(
-        EXIT.file,
-        `${dir}: the folder the save left empty could not be removed (${code ?? 'error'})`,
-        undefined,
-        {
-          reason: 'conversion_failed',
-          suggestion: 'check the folder permissions, then save again',
-        },
-      )
+      if (code === 'ENOTEMPTY' || code === 'EEXIST' || code === 'ENOENT') continue
+      throw failed(dir, error, 'removed')
     }
-    dir = dirname(dir)
+    if (inside(dirname(dir))) pending.add(dirname(dir))
   }
 }
 
@@ -727,6 +752,7 @@ export async function writePackageFolder(
   // then the removals: each still a regular file, one by one, never recursive; their folders
   // only when left empty
   const removed: string[] = []
+  const emptied = new Set<string>()
   for (const name of removals) {
     const path = at(name)
     const slash = name.lastIndexOf('/')
@@ -735,8 +761,10 @@ export async function writePackageFolder(
     if (!lstatSync(path, { throwIfNoEntry: false })?.isFile()) continue
     rmSync(path, { force: true })
     removed.push(name)
-    pruneEmpty(dirname(path), root)
+    emptied.add(dirname(path))
   }
+  // then each folder a removal touched, once, deepest first
+  pruneEmpty(emptied, root)
   return { written, removed }
 }
 

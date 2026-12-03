@@ -378,11 +378,15 @@ async function survey(
     }
     const path = prefix + entry.name
     if (--left.count < 0) throw tooLarge(path)
-    // case twins (docs/spec/gladdoc.md, Names): two entries anywhere in the folder whose
-    // names fold alike (two in one folder, or below two such folders) refuse the open and the
-    // save, from the listing, before anything is read
+    // a name that reads as a path separator, and case twins (docs/spec/gladdoc.md, Names): two
+    // entries anywhere whose full paths fold alike refuse the open and the save, from the
+    // listing, before anything is read. With no separator in a folded name, two full paths
+    // fold alike only where two names of one folder do. An `other` (a link, a name that is not
+    // UTF-8, shown as its lossy spelling) is never a package file: no twin of anything.
+    if (/[/\\]/.test(entry.name.normalize('NFKC'))) throw separatorName(path, operation)
     const twin = node.children!.get(fold(entry.name))
-    if (twin) throw caseTwins(prefix + twin.name, path, operation)
+    if (twin && entry.kind === 'other') continue
+    if (twin && twin.kind !== 'other') throw caseTwins(prefix + twin.name, path, operation)
     let child: Found
     if (entry.kind === 'directory') {
       child = await survey(await folder.directory(entry.name), `${path}/`, left, operation)
@@ -705,6 +709,14 @@ const caseTwins = (a: string, b: string, operation: string) =>
     'io-error',
     operation,
     { params: { detail: `two files differ only in letter case: ${a} and ${b} — rename one` } },
+  )
+
+const separatorName = (path: string, operation: string) =>
+  new PlatformError(
+    `A name reads as a path separator: ${path}. Rename it.`,
+    'io-error',
+    operation,
+    { params: { detail: `a name that reads as a path separator: ${path} — rename it` } },
   )
 
 const notAPackage = (name: string) =>

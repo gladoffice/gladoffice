@@ -281,6 +281,72 @@ describe('package folders with the production codecs', () => {
     ).rejects.toThrow(/differ only in letter case/)
   })
 
+  it('a name that reads as a path separator refuses the read and the convert, nothing removed', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const files = docxToGladdoc(fixture('fixtures/docs/02-lists.docx'))
+    await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
+    mkdirSync(join(dir, 'parts', 'word'), { recursive: true })
+    writeFileSync(join(dir, 'parts', 'word', 'extra.bin'), 'a')
+    // U+FF0F reads as `/`: the same path as the file above, on a normalising volume
+    writeFileSync(join(dir, 'parts', 'word／extra.bin'), 'b')
+    await expect(readOwnedFolder(dir, gladdocFolderFormat)).rejects.toThrow(
+      /reads as a path separator: parts\/word／extra\.bin — rename it/,
+    )
+    const other = docxToGladdoc(fixture('fixtures/docs/01-styles-headings.docx'))
+    await expect(
+      writePackage(dir, other, 'folder', packGladdoc, gladdocFolderFormat),
+    ).rejects.toThrow(/reads as a path separator/)
+    expect(existsSync(join(dir, 'parts', 'word', 'extra.bin'))).toBe(true)
+    expect(existsSync(join(dir, 'parts', 'word／extra.bin'))).toBe(true)
+  })
+
+  it.skipIf(process.platform !== 'linux')(
+    'names that are not UTF-8 are never twins, never read and never removed',
+    async () => {
+      const dir = join(tempDir(), 'doc.gladdoc')
+      const files = docxToGladdoc(fixture('fixtures/docs/02-lists.docx'))
+      await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
+      // `caf\xE8.txt` and `caf\xE9.txt` (Latin-1): both read as `caf�.txt` in UTF-8
+      const raw = (byte: number) =>
+        Buffer.concat([Buffer.from(`${dir}/caf`), Buffer.from([byte]), Buffer.from('.txt')])
+      writeFileSync(raw(0xe8), 'one')
+      writeFileSync(raw(0xe9), 'two')
+      expect(await readOwnedFolder(dir, gladdocFolderFormat)).toBeDefined()
+      const other = docxToGladdoc(fixture('fixtures/docs/01-styles-headings.docx'))
+      await writePackage(dir, other, 'folder', packGladdoc, gladdocFolderFormat)
+      expect(readFileSync(raw(0xe8), 'utf-8')).toBe('one')
+      expect(readFileSync(raw(0xe9), 'utf-8')).toBe('two')
+    },
+  )
+
+  it.skipIf(!canChmod)('an emptied folder the save cannot list fails the save, named', async () => {
+    const dir = join(tempDir(), 'pkg')
+    const own = (names: readonly string[]) => new Set(names)
+    const mime = bytes('application/x-test')
+    await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', mime],
+        ['parts/old/last.bin', bytes('x')],
+      ]),
+      undefined,
+      listing(own),
+    )
+    // old/ can be written and entered, not listed: last.bin goes, old/ cannot be looked at
+    const old = join(dir, 'parts', 'old')
+    const plan = listing((names) => {
+      chmodSync(old, 0o300)
+      return own(names)
+    })
+    try {
+      await expect(
+        writePackageFolder(dir, new Map([['mimetype', mime]]), undefined, plan),
+      ).rejects.toThrow(/parts\/old: the folder the save emptied could not be listed/)
+    } finally {
+      chmodSync(old, 0o755)
+    }
+  })
+
   it('a convert into a folder holding case twins is refused, before its mimetype exists', async () => {
     const dir = join(tempDir(), 'out.gladdoc')
     mkdirSync(join(dir, 'raw'), { recursive: true })
