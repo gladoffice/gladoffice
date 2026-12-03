@@ -7,7 +7,7 @@ import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { decodeFlac } from '@gladoffice/audio-core/flac-decode'
 import { mountEditor } from '../src/index'
 import { decodeAudio } from '../src/decode'
-import { clipEdges, clock, fitZoom, rulerLabel, waveBars } from '../src/view'
+import { clipEdges, clock, fitZoom, rulerLabel, seconds, waveBars } from '../src/view'
 import type { Track } from '@gladoffice/audio-core'
 import { SFX } from '@gladoffice/music-core/sfx-ids'
 
@@ -1113,16 +1113,77 @@ describe('audio editor usability', () => {
     }
   })
 
-  it("the transport shows the length and the selection's range", async () => {
+  it("the transport row sits above the tracks with position / length and the selection's range", async () => {
     await open(wavFile())
-    const transport = () =>
-      host.querySelector('[aria-label="Playback"]')!.textContent!.replace(/\s+/g, ' ')
-    expect(transport()).toContain('Length 0:02.000')
-    expect(transport()).not.toContain('Selection')
+    const transport = host.querySelector<HTMLElement>('[aria-label="Playback"]')!
+    // its own row under the toolbar row and above the tracks, never in the More menu
+    expect(transport.parentElement).toBe(host.querySelector('.au-editor'))
+    expect(transport.previousElementSibling!.classList).toContain('au-file-row')
+    expect(transport.nextElementSibling!.classList).toContain('au-main')
+    expect(host.querySelector('.au-file-row [aria-label="Playback"]')).toBeNull()
+    // the buttons take the shared toolbar look, as Music's transport does
+    for (const name of ['Play', 'Stop', 'Loop the selection']) {
+      expect(button(name).classList).toContain('gladoffice-tool-button')
+    }
+    // the time reads "position / length", left to right in every language (as Music's clock);
+    // the full words are the tooltip and the name, in the dictionary's translated wording
+    const visible = (el: Element) =>
+      [...el.querySelectorAll('[aria-hidden="true"], .au-time')]
+        .map((part) => part.textContent)
+        .join(' ')
+        .replace(/\s+/g, ' ')
+    const clock = transport.querySelector('.au-clock')!
+    expect(clock.getAttribute('dir')).toBe('ltr')
+    expect(visible(clock)).toBe('0:00.000 / 0:02.000')
+    const time = transport.querySelector('.au-time')!
+    expect(time.getAttribute('aria-label')).toBe('Position')
+    expect(time.getAttribute('title')).toBe('Position')
+    const length = transport.querySelector('.au-length')!
+    expect(length.getAttribute('title')).toBe('Length 0:02.000')
+    expect(length.querySelector('.visually-hidden')!.textContent).toBe('Length 0:02.000')
+    // nothing on the right without a selection
+    expect(transport.querySelector('.au-selection')).toBeNull()
     selectFrames(1000, 3000)
-    expect(transport()).toContain('Selection 0:00.125 – 0:00.375 (0:00.250)')
+    const selection = transport.querySelector('.au-selection')!
+    // the visible, translated summary is also what a screen reader reads
+    expect(selection.querySelector('[aria-hidden]')).toBeNull()
+    expect(selection.textContent).toBe('Selection 0:00.125 – 0:00.375 (0.250 s)')
+    expect(selection.getAttribute('title')).toBe(
+      'Selection start 0:00.125, end 0:00.375, length 0.250 s',
+    )
     press('Escape')
-    expect(transport()).not.toContain('Selection')
+    expect(transport.querySelector('.au-selection')).toBeNull()
+    // the length is the end less the start as they show, rounded to the millisecond:
+    // 36 frames at 8 kHz end at 0:00.005 (4.5 ms), so the length reads 0.005 s
+    selectFrames(0, 36)
+    expect(transport.querySelector('.au-selection')!.textContent).toBe(
+      'Selection 0:00.000 – 0:00.005 (0.005 s)',
+    )
+  })
+
+  it('the selection length takes the UI language number format', () => {
+    expect(seconds(0, 36 / RATE, 'en')).toBe('0.005')
+    expect(seconds(0.125, 0.375, 'de')).toBe('0,250')
+    expect(seconds(0, 1234.5, 'en')).toBe('1,234.500')
+  })
+
+  it('the transport row stays one line: the selection cuts short, the buttons and time never', async () => {
+    const editor = (await import('../src/AudioEditor.svelte?raw')).default
+    const rule = (selector: string) =>
+      editor
+        .slice(editor.indexOf(selector))
+        .slice(0, editor.slice(editor.indexOf(selector)).indexOf('}'))
+    expect(rule('.au-transport {')).toContain('flex-wrap: nowrap')
+    expect(rule('.au-clock {')).toContain('flex: none')
+    expect(rule('.au-selection {')).toMatch(/min-width: 0[\s\S]*text-overflow: ellipsis/)
+    expect(rule('.au-selection {')).toContain('margin-inline-start: auto')
+    // too narrow for both times: the length goes first, the position stays
+    expect(rule('.au-transport {')).toContain('container-type: inline-size')
+    const narrow = editor.slice(editor.indexOf('@container (max-width:'))
+    expect(narrow.slice(0, narrow.indexOf('}'))).toMatch(/\.au-length \{\s*display: none/)
+    // the buttons keep 44 px on touch
+    const touch = editor.slice(editor.indexOf('@media (pointer: coarse)'))
+    expect(touch).toMatch(/\.au-transport \.gladoffice-tool-button \{\s*width: 44px/)
   })
 
   it('with a selection Play stops at its end', async () => {

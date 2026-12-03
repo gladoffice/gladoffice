@@ -94,6 +94,8 @@ export default {
   emptyTrack: 'เปิดไฟล์เสียง นำเข้าเสียงลงในแทร็ก หรือบันทึกเสียง',
   totalLength: 'ความยาว {time}',
   selectionRange: 'ส่วนที่เลือก {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'พอดีความกว้าง',
   crossfade: 'ครอสเฟด',
   crossfadeLength: 'ความยาว (วินาที)',

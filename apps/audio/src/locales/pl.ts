@@ -96,6 +96,8 @@ export default {
   emptyTrack: 'Otwórz plik dźwiękowy, zaimportuj audio do ścieżki lub nagraj dźwięk.',
   totalLength: 'Długość {time}',
   selectionRange: 'Zaznaczenie {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'Dopasuj do szerokości',
   crossfade: 'Przenikanie',
   crossfadeLength: 'Długość (s)',

@@ -95,6 +95,8 @@ export default {
   emptyTrack: 'Otevřete zvukový soubor, importujte zvuk do stopy nebo začněte nahrávat.',
   totalLength: 'Délka {time}',
   selectionRange: 'Výběr {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'Přizpůsobit šířce',
   crossfade: 'Křížové prolnutí',
   crossfadeLength: 'Délka (s)',

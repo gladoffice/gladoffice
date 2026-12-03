@@ -95,6 +95,8 @@ export default {
   emptyTrack: 'Apri un file audio, importa audio in una traccia o registra.',
   totalLength: 'Lunghezza {time}',
   selectionRange: 'Selezione {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'Adatta alla larghezza',
   crossfade: 'Dissolvenza incrociata',
   crossfadeLength: 'Lunghezza (s)',

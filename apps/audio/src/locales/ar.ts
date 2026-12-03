@@ -95,6 +95,8 @@ export default {
   emptyTrack: 'افتح ملفًا صوتيًا، أو استورد صوتًا إلى مسار، أو سجّل.',
   totalLength: 'الطول {time}',
   selectionRange: 'التحديد {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'ملاءمة العرض',
   crossfade: 'مزج متقاطع',
   crossfadeLength: 'الطول (ث)',

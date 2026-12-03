@@ -96,6 +96,8 @@ export default {
   emptyTrack: 'サウンドファイルを開くか、トラックにオーディオを読み込むか、録音してください。',
   totalLength: '長さ{time}',
   selectionRange: '選択範囲{from} – {to}({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: '幅に合わせる',
   crossfade: 'クロスフェード',
   crossfadeLength: '長さ(秒)',

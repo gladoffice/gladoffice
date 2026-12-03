@@ -96,6 +96,8 @@ export default {
   emptyTrack: 'Eine Audiodatei öffnen, Audio in eine Spur importieren oder aufnehmen.',
   totalLength: 'Länge {time}',
   selectionRange: 'Auswahl {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'An Breite anpassen',
   crossfade: 'Überblenden',
   crossfadeLength: 'Länge (s)',

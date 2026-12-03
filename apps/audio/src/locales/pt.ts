@@ -96,6 +96,8 @@ export default {
   emptyTrack: 'Abra um arquivo de som, importe áudio para uma faixa ou grave.',
   totalLength: 'Duração {time}',
   selectionRange: 'Seleção {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'Ajustar à largura',
   crossfade: 'Crossfade',
   crossfadeLength: 'Duração (s)',

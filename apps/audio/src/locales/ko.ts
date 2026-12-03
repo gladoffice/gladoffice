@@ -95,6 +95,8 @@ export default {
   emptyTrack: '사운드 파일을 열거나, 트랙으로 오디오를 가져오거나, 녹음하세요.',
   totalLength: '길이 {time}',
   selectionRange: '선택 영역 {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: '너비에 맞추기',
   crossfade: '크로스페이드',
   crossfadeLength: '길이(초)',

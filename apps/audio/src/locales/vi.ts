@@ -94,6 +94,8 @@ export default {
   emptyTrack: 'Hãy mở tệp âm thanh, nhập âm thanh vào một rãnh hoặc ghi âm.',
   totalLength: 'Độ dài {time}',
   selectionRange: 'Vùng chọn {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'Vừa chiều rộng',
   crossfade: 'Hòa trộn chéo',
   crossfadeLength: 'Độ dài (giây)',

@@ -96,6 +96,8 @@ export default {
   emptyTrack: 'Buka fail bunyi, import audio ke dalam trek, atau rakam.',
   totalLength: 'Panjang {time}',
   selectionRange: 'Pilihan {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'Muat pada lebar',
   crossfade: 'Pudar silang',
   crossfadeLength: 'Panjang (s)',
