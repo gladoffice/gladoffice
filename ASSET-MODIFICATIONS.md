@@ -486,15 +486,15 @@ The G01 through G08 imports added 211 drawings. The SVG-GR1 delivery replaced
 The SVG-GR2 delivery added 23 more previously rejected drawings and replaced 13
 earlier library drawings with thinner-line redraws. The SVG-H01 delivery added 40
 drawings of the H series, and the SVG-H02v2 through SVG-H07v2 deliveries (line weights
-checked by the role of each line) added 254 more. The SVG-H08v2 through SVG-H64v2
-deliveries added 2,255 more. The SVG-H76v2 through SVG-H85v2 deliveries added 411 more,
+checked by the role of each line) added 254 more. The SVG-H08v2 through SVG-H65v2
+deliveries added 2,295 more. The SVG-H76v2 through SVG-H85v2 deliveries added 411 more,
 drawn by Duet (Claude Opus 5.5, medium effort; the `author` of each drawing) for Dot's
 briefs. The storage those files were saved to had added a C2PA provenance record to every
 SVG (an `xmlns:c2pa` declaration on the root and one `<c2pa:manifest>` element inside
 `<metadata>`); the stock checker refuses it, so a copy of each delivery without that record
 was gated and imported. Removing the record is the only change; every other byte of the 411
 SVGs is as Duet delivered it. The library includes 315 drawings from the G series and
-2,960 from the H series and preserves the accepted SVGs byte for byte, except for that record.
+3,000 from the H series and preserves the accepted SVGs byte for byte, except for that record.
 
 The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
 drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2
