@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'ズーム',
   'canvas.fitWidth': '幅に合わせる',
   'canvas.fitPage': '幅・高さに合わせる',
-  'canvas.emptyTitle': '空のキャンバス',
-  'canvas.emptyHint': 'シェイプツールを選択して、最初のレイヤーを描きます。',
   'canvas.hint.shape': 'ドラッグして描画します。Shiftキーを押すと縦横比を維持します。',
   'canvas.hint.line':
     'ドラッグして直線を描画します。Shiftキーを押すと角度が45°刻みにスナップします。',

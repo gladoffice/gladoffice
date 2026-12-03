@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The empty-canvas card (docs/spec/svg-editor.md, Empty canvas).
+// The canvas stage: text in place, focus and the artboard background (docs/spec/svg-editor.md).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -92,22 +92,7 @@ describe('canvas focus', () => {
   })
 })
 
-describe('the empty canvas card', () => {
-  it('the empty canvas card hides while a drawing tool is active', () => {
-    const editor = new Editor({ project: createBlankProject() })
-    const view = render(CanvasStage, { context: editorContext(editor) })
-    const card = () => view.container.querySelector('.canvas-empty-state')
-    expect(card()?.textContent).toContain('Empty canvas')
-    for (const tool of ['pen', 'rect', 'polygon', 'hand'] as const) {
-      editor.tool.setTool(tool)
-      flushSync()
-      expect(card(), tool).toBeNull()
-    }
-    editor.tool.setTool('select')
-    flushSync()
-    expect(card()).not.toBeNull()
-  })
-
+describe('the artboard background', () => {
   it('shows a checkerboard for a background of None', () => {
     const editor = new Editor({ project: { ...createBlankProject(), background: NO_BACKGROUND } })
     const view = render(CanvasStage, { context: editorContext(editor) })

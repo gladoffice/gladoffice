@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': '缩放',
   'canvas.fitWidth': '适应宽度',
   'canvas.fitPage': '适应宽高',
-  'canvas.emptyTitle': '画布为空',
-  'canvas.emptyHint': '选择一个形状工具，绘制第一个图层。',
   'canvas.hint.shape': '拖动以绘制。按住Shift键可保持比例。',
   'canvas.hint.line': '拖动以绘制直线。按住Shift键可将角度吸附到45°。',
   'canvas.hint.polygon':

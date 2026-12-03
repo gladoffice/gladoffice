@@ -66,8 +66,6 @@ export const en = {
   'canvas.zoomSlider': 'Zoom',
   'canvas.fitWidth': 'Fit width',
   'canvas.fitPage': 'Fit width & height',
-  'canvas.emptyTitle': 'Empty canvas',
-  'canvas.emptyHint': 'Choose a shape tool to draw your first layer.',
   'canvas.hint.shape': 'Drag to draw. Shift keeps the proportions.',
   'canvas.hint.line': 'Drag to draw a line. Shift snaps the angle to 45°.',
   'canvas.hint.polygon':

@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'Zoom',
   'canvas.fitWidth': 'Ajustar al ancho',
   'canvas.fitPage': 'Ajustar al ancho y al alto',
-  'canvas.emptyTitle': 'Lienzo vacío',
-  'canvas.emptyHint': 'Elige una herramienta de formas para dibujar tu primera capa.',
   'canvas.hint.shape': 'Arrastra para dibujar. Mayús mantiene las proporciones.',
   'canvas.hint.line': 'Arrastra para dibujar una línea. Mayús ajusta el ángulo a 45°.',
   'canvas.hint.polygon':

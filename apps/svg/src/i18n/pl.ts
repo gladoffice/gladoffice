@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'Powiększenie',
   'canvas.fitWidth': 'Dopasuj do szerokości',
   'canvas.fitPage': 'Dopasuj do szerokości i wysokości',
-  'canvas.emptyTitle': 'Puste płótno',
-  'canvas.emptyHint': 'Wybierz narzędzie kształtu, aby narysować pierwszą warstwę.',
   'canvas.hint.shape': 'Przeciągnij, aby narysować. Klawisz Shift zachowuje proporcje.',
   'canvas.hint.line': 'Przeciągnij, aby narysować linię. Klawisz Shift przyciąga kąt do 45°.',
   'canvas.hint.polygon':

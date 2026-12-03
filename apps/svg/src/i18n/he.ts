@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'זום',
   'canvas.fitWidth': 'התאמה לרוחב',
   'canvas.fitPage': 'התאמה לרוחב ולגובה',
-  'canvas.emptyTitle': 'בד ריק',
-  'canvas.emptyHint': 'בחר כלי צורה כדי לצייר את השכבה הראשונה שלך.',
   'canvas.hint.shape': 'גרור כדי לצייר. Shift שומר על הפרופורציות.',
   'canvas.hint.line': 'גרור כדי לצייר קו. Shift מצמיד את הזווית ל-45°.',
   'canvas.hint.polygon':

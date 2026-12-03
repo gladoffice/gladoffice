@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'Zoom',
   'canvas.fitWidth': 'Adatta alla larghezza',
   'canvas.fitPage': 'Adatta alla larghezza e all’altezza',
-  'canvas.emptyTitle': 'Canvas vuoto',
-  'canvas.emptyHint': 'Scegli uno strumento forma per disegnare il tuo primo livello.',
   'canvas.hint.shape': 'Trascina per disegnare. Maiusc mantiene le proporzioni.',
   'canvas.hint.line': 'Trascina per disegnare una linea. Maiusc aggancia l’angolo a 45°.',
   'canvas.hint.polygon':

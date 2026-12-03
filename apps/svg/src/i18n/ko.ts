@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': '확대/축소',
   'canvas.fitWidth': '너비에 맞추기',
   'canvas.fitPage': '너비와 높이에 맞추기',
-  'canvas.emptyTitle': '빈 캔버스',
-  'canvas.emptyHint': '도형 도구를 선택하여 첫 레이어를 그려 보세요.',
   'canvas.hint.shape': '드래그하여 그립니다. Shift 키를 누르면 비율이 유지됩니다.',
   'canvas.hint.line': '드래그하여 선을 그립니다. Shift 키를 누르면 각도가 45° 단위로 스냅됩니다.',
   'canvas.hint.polygon':

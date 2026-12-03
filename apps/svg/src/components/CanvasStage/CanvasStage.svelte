@@ -119,17 +119,6 @@
     text: 'canvas.hint.text',
   }
   const toolHint = $derived(TOOL_HINTS[activeTool])
-  // The empty-canvas card steps aside as soon as a tool or a draft is in use, so it never
-  // covers what is being drawn (docs/spec/svg-editor.md, Empty canvas).
-  const showEmptyCard = $derived(
-    Object.keys(project.nodes).length === 0 &&
-      activeTool === 'select' &&
-      !interaction.shapeDraft &&
-      !interaction.textDraft &&
-      !interaction.boneDraft &&
-      interaction.polygonPoints.length === 0 &&
-      interaction.penAnchors.length === 0,
-  )
   const polygonPreview = $derived(
     interaction.polygonPointer
       ? [...interaction.polygonPoints, interaction.polygonPointer]
@@ -452,13 +441,6 @@
         }}
         {@attach (input) => input.focus()}
       />
-    {/if}
-
-    {#if showEmptyCard}
-      <div class="canvas-empty-state">
-        <strong>{t('canvas.emptyTitle')}</strong>
-        <span>{t('canvas.emptyHint')}</span>
-      </div>
     {/if}
 
     {#if editor.timeline.autoKey}<div class="auto-key-canvas-status">

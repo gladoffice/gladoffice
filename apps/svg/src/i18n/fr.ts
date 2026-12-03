@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'Zoom',
   'canvas.fitWidth': 'Ajuster à la largeur',
   'canvas.fitPage': 'Ajuster à la page',
-  'canvas.emptyTitle': 'Canevas vide',
-  'canvas.emptyHint': 'Choisissez un outil de forme pour dessiner votre premier calque.',
   'canvas.hint.shape': 'Faites glisser pour dessiner. Maj conserve les proportions.',
   'canvas.hint.line': 'Faites glisser pour tracer une ligne. Maj aligne l’angle sur 45°.',
   'canvas.hint.polygon':

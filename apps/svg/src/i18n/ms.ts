@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'Zum',
   'canvas.fitWidth': 'Suaikan mengikut lebar',
   'canvas.fitPage': 'Suaikan mengikut lebar dan tinggi',
-  'canvas.emptyTitle': 'Kanvas kosong',
-  'canvas.emptyHint': 'Pilih alat bentuk untuk melukis lapisan pertama anda.',
   'canvas.hint.shape': 'Seret untuk melukis. Shift mengekalkan perkadaran.',
   'canvas.hint.line': 'Seret untuk melukis garis. Shift melekapkan sudut pada 45°.',
   'canvas.hint.polygon':
