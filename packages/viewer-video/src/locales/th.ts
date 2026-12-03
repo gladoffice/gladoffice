@@ -28,4 +28,7 @@ export default {
   noSound: 'เบราว์เซอร์นี้ไม่สามารถเข้ารหัสเสียงสำหรับ {format} ได้ วิดีโอที่บันทึกจะไม่มีเสียง',
   scaledDown:
     'เบราว์เซอร์นี้ไม่สามารถเข้ารหัส {format} ที่ขนาดวิดีโอนี้ได้ จึงบันทึกที่ {width} × {height}',
+  // English until translated
+  opusSound:
+    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it',
 } satisfies Record<keyof typeof en, string>

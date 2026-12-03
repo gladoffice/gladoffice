@@ -364,6 +364,43 @@ it("an Export target passes the chosen settings and reports the export's progres
   expect(hosts[2]!.exportAs).toHaveBeenCalledWith('gif', undefined, { width: 720, fps: 15 })
 })
 
+it('an MP4 written as WebM is named .webm and keeps its notice', async () => {
+  openHidden.mockImplementationOnce(async (file: { name: string }, kind: EditorKind) => {
+    const host: FakeHost = {
+      name: file.name,
+      kind,
+      pageEditor: false,
+      save: vi.fn(),
+      exportAs: vi.fn(async () => ({
+        id: 'x',
+        name: 'deck.webm',
+        bytes: new Uint8Array([1]),
+        mimeType: 'video/webm',
+        notices: ['Exported. This browser cannot write MP4, so the video was saved as WebM.'],
+      })),
+    }
+    hosts.push(host)
+    return {
+      notes: [],
+      ...host,
+      saveFormats: () => [],
+      exportFormats: async () => [],
+      dispose: async () => {},
+    }
+  })
+  const mp4 = {
+    kind: 'slides' as const,
+    target: target({ id: 'mp4', options: 'video', needs: 'video-encoder' }),
+  }
+  vi.stubGlobal('VideoEncoder', class {})
+  const result = await convertFiles([job('deck.pptx', mp4)])
+  expect(result.files[0]).toMatchObject({
+    name: 'deck.webm',
+    mimeType: 'video/webm',
+    notes: ['Exported. This browser cannot write MP4, so the video was saved as WebM.'],
+  })
+})
+
 it('a video target is skipped where the browser has no video encoder', async () => {
   expect(typeof (globalThis as { VideoEncoder?: unknown }).VideoEncoder).toBe('undefined')
   const webm = {

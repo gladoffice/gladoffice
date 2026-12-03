@@ -34,6 +34,8 @@ const GLAD_MEDIA: readonly (readonly [type: string, ext: string])[] = [
   ['audio/opus', 'opus'],
   ['audio/flac', 'flac'],
   ['audio/webm', 'weba'],
+  // the sound of an audio-only QuickTime file (media/import.ts); QuickTime's audio extension
+  ['audio/quicktime', 'qta'],
   ['audio/wav', 'wav'],
   ['video/mp4', 'mp4'],
   ['video/webm', 'webm'],

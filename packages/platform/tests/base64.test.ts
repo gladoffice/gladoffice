@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { blobOf, blobToDataUrl, bytesToDataUrl, fromBase64, toBase64 } from '../src/base64'
+import {
+  blobOf,
+  blobToDataUrl,
+  bytesToDataUrl,
+  dataUrlBytes,
+  fromBase64,
+  parseDataUrl,
+  toBase64,
+} from '../src/base64'
 
 describe('base64', () => {
   it('encodes like Node, across the chunk boundary', () => {
@@ -64,6 +72,55 @@ describe('base64', () => {
     const svg = await blobOf('data:image/svg+xml,%3Csvg%3E%E2%9C%93%3C%2Fsvg%3E')
     expect(svg.type).toBe('image/svg+xml')
     expect(await svg.text()).toBe('<svg>✓</svg>')
+  })
+
+  it('blobOf decodes a data URL with media type parameters, never fetching it', async () => {
+    const fetch = vi.fn(async () => {
+      throw new Error('a data URL must not be fetched (the Content-Security-Policy)')
+    })
+    vi.stubGlobal('fetch', fetch)
+    try {
+      const clip = await blobOf('data:video/mp4;codecs=avc1;base64,AQID+g==')
+      expect(clip.type).toBe('video/mp4')
+      expect([...new Uint8Array(await clip.arrayBuffer())]).toEqual([1, 2, 3, 250])
+      // a codecs list with a comma, quoted, as `bytesToDataUrl` writes it
+      const both = await blobOf(
+        bytesToDataUrl(new Uint8Array([0, 1, 2]), 'video/mp4;codecs="avc1,mp4a.40.2"'),
+      )
+      expect([...new Uint8Array(await both.arrayBuffer())]).toEqual([0, 1, 2])
+      const text = await blobOf('data:text/plain;charset=utf-8,%E2%9C%93')
+      expect(await text.text()).toBe('✓')
+      // an escaped quote inside a quoted value does not end it
+      const escaped = await blobOf('data:audio/mp4;name="take\\"1,left";base64,AQID')
+      expect([...new Uint8Array(await escaped.arrayBuffer())]).toEqual([1, 2, 3])
+      expect(fetch).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('parseDataUrl reads RFC 2397 with quoted values and escapes', () => {
+    expect(parseDataUrl('data:video/mp4;codecs="avc1,mp4a.40.2";base64,AQID')).toEqual({
+      type: 'video/mp4',
+      base64: true,
+      data: 'AQID',
+    })
+    expect(parseDataUrl('data:audio/mp4;name="take\\"1,left";base64,AQID')).toEqual({
+      type: 'audio/mp4',
+      base64: true,
+      data: 'AQID',
+    })
+    expect(parseDataUrl('data:,hello')).toEqual({ type: '', base64: false, data: 'hello' })
+    expect(parseDataUrl('data:text/plain;charset=utf-8,%E2%9C%93')).toMatchObject({
+      base64: false,
+      data: '%E2%9C%93',
+    })
+    // `base64` as a parameter's value is not the base64 flag
+    expect(parseDataUrl('data:text/plain;x=base64,AQID')).toMatchObject({ base64: false })
+    expect(parseDataUrl('blob:https://example/1')).toBeNull()
+    expect(dataUrlBytes('data:video/mp4;codecs="avc1,mp4a.40.2";base64,AQID')).toEqual(
+      new Uint8Array([1, 2, 3]),
+    )
   })
 })
 

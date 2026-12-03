@@ -8,7 +8,7 @@
 import { isSfxId } from '@gladoffice/music-core/sfx-ids'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import type { AudioClip } from '../types'
-import { dataUrlBytes } from '../sound/sounds'
+import { dataUrlBytes } from '@gladoffice/platform/base64'
 import { duckEnvelope, duckGain } from './duck'
 import { clipSource, validRate } from './model'
 import { clipStream, keptSamples, waitsForPiece, type MusicStream } from './music-stream'

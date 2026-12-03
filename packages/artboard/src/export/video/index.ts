@@ -17,6 +17,7 @@ import {
   browserEncoders,
   chooseAudioCodec,
   chooseEncoder,
+  mp4FallbackNote,
   soundNote,
   gifSink,
   recorderSink,
@@ -32,7 +33,8 @@ import type { FromWorker, ToWorker } from './video.worker'
 import { planAudio, type PlannedSound } from './audio-plan'
 import { RATE, framesIn, sourceKey, type AudioJob } from './audio-mix'
 import { readSources, type Decoded } from './audio-read'
-import { dataUrlBytes } from '../../sound/sounds'
+import { dataUrlBytes } from '@gladoffice/platform/base64'
+import { probeSound } from '../../media/probe'
 import { captionMeasurer, captionPicture, captionSpans } from './captions'
 import type { ExportChoice } from './animated-image'
 import { filmJob } from './look'
@@ -63,6 +65,9 @@ interface VideoExportOptions {
  * (recorded in real time), `morph` (played as a fade), `poster` (a clip showed its poster),
  * `no-sound` (the browser could not write the sound), `gif-no-sound` (a GIF of a document
  * with sound), `image-no-sound` (an APNG or animated WebP of a document with sound), `sound-skipped` (sounds that could not be read, listed in `skipped`),
+ * `opus-sound` (an MP4 whose sound is Opus: the browser encodes no AAC), `no-h264` (WebCodecs
+ * has no H.264 encoder, so an MP4 became WebM; says nothing itself, it tells `fallback`'s cause),
+ * `mp4-size` (its H.264 encoder refuses only this size or frame rate; tells `fallback`'s cause),
  * `simplified` (effects and transitions turning in 3-D, drawn flat, listed in `simplified`),
  * `artwork-still` (an animated picture from another app is drawn still), `living-still` (a
  * living picture is drawn still: no WebGL in the worker or on the page).
@@ -76,6 +81,9 @@ type VideoNote =
   | 'gif-no-sound'
   | 'image-no-sound'
   | 'sound-skipped'
+  | 'opus-sound'
+  | 'no-h264'
+  | 'mp4-size'
   | 'simplified'
   | 'artwork-still'
   | 'living-still'
@@ -135,6 +143,8 @@ async function audioJob(
     sfx: (id, rate) => renderSfx(id, rate),
     synth: async (s, rate) =>
       (await import('@gladoffice/audio-core/sound-clip')).renderSynthClip(s, rate),
+    // a clip whose sound track the browser cannot decode is named in the notice
+    hasSound: probeSound,
   })
   const playing = sounds.filter((s) => sources.has(sourceKey(s)))
   if (!playing.length) return { job: null, skipped }
@@ -187,6 +197,13 @@ export async function exportVideo(
   const notes = new Set<VideoNote>(plan.notes as VideoNote[])
   if ((choice.kind === 'webcodecs' || choice.kind === 'recorder') && choice.fallback)
     notes.add('fallback')
+  // an MP4 written as WebM: no H.264 encoder even at 720p30 (what the Linux desktop app's
+  // advice fixes), or one that refuses only this size or frame rate
+  const why =
+    opts.format === 'mp4' && choice.kind !== 'image'
+      ? await mp4FallbackNote(opts.format, choice, env)
+      : null
+  if (why) notes.add(why)
   if (choice.kind === 'recorder') notes.add('recorder')
   const simplified = simplifiedEffects(plan)
   if (simplified.length) notes.add('simplified')
@@ -211,6 +228,9 @@ export async function exportVideo(
         hooks.signal,
       ))
       if (skipped.length) notes.add('sound-skipped')
+      // MP4 sound is AAC where the browser encodes it (docs/spec/video.md, 4)
+      if (audio && choice.kind === 'webcodecs' && choice.container === 'mp4' && codec !== 'aac')
+        notes.add('opus-sound')
     }
   }
   if (hooks.signal?.aborted) throw abortError()

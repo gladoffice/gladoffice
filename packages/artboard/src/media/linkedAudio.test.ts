@@ -66,6 +66,18 @@ it("Edit in the Audio editor opens the clip's own bytes named after it", async (
   expect(voice.link.label).toBe('Greeting')
 })
 
+it('an audio-only clip from a MOV or WebM opens as a .mov or .webm the shell knows', async () => {
+  for (const [mimeType, ext] of [
+    ['audio/quicktime', 'mov'],
+    ['audio/webm', 'webm'],
+  ] as const) {
+    const clip = createMedia({ kind: 'audio', src: `data:${mimeType};base64,AQI=`, mimeType })
+    clip.name = 'Interview'
+    editor.addElements([clip])
+    expect((await open(clip.id)).file).toMatchObject({ name: `Interview.${ext}`, mimeType })
+  }
+})
+
 it('Save in the linked Audio tab replaces the clip in one undo step and keeps its music record', async () => {
   const clip = withMusic()
   const { file, link } = await open(clip.id)

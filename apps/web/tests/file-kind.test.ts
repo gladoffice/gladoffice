@@ -202,6 +202,18 @@ describe('file routing', () => {
   })
 })
 
+describe('linked tabs of a design', () => {
+  it('an audio-only clip from a MOV or WebM opens in the Audio editor (Edit in the Audio editor)', () => {
+    const bytes = new Uint8Array([0, 0, 0, 0x20, 0x66, 0x74, 0x79, 0x70])
+    expect(linkedKindFor({ name: 'Interview.mov', mimeType: 'audio/quicktime', bytes })).toBe(
+      'audio',
+    )
+    expect(
+      linkedKindFor({ name: 'Interview.webm', mimeType: 'audio/webm', bytes: new Uint8Array() }),
+    ).toBe('audio')
+  })
+})
+
 describe('the 3D switch (scene3d.md, Feature switch)', () => {
   const model = { name: 'car.glb', mimeType: '', bytes: new Uint8Array([0x67, 0x6c, 0x54, 0x46]) }
 

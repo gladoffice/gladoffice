@@ -28,4 +28,6 @@ export const en = {
   noSound: 'This browser cannot encode the sound for {format}: the saved video has no sound',
   scaledDown:
     'This browser cannot encode {format} at this video size: it was saved at {width} × {height}',
+  opusSound:
+    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it',
 }

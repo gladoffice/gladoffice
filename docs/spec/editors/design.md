@@ -630,7 +630,9 @@ Video).
      `media/<first 16 hex of the SHA-256 of the bytes>.<ext>`, one per distinct embedded
      file (picture, audio, video, 3D model, music score), deduplicated by hash, in name
      order (so a folder's files zip to the same bytes, The folder form, below). A format that is already compressed (WebP, JPEG, PNG, GIF, AVIF, MP3, M4A,
-     AAC, Ogg, Opus, FLAC, MP4, WebM, QuickTime) is stored; the others (SVG, WAV, GLB,
+     AAC, Ogg, Opus, FLAC, MP4, WebM, QuickTime; the sound of an audio-only WebM or
+     QuickTime clip as `audio/webm` `.weba` and `audio/quicktime` `.qta`, video.md, 11) is
+     stored; the others (SVG, WAV, GLB,
      `.gladmusic`, and the fonts' TTF and OTF) are deflated. A document names fonts by family;
      it carries their files only when its user chose to embed them (`fonts.files`).
      The reader checks every name it uses against its bytes and refuses a mismatch

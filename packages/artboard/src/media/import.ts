@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A video or audio file as a media element (docs/spec/editors.md, Video and audio), with its
 // length (docs/spec/video.md, 11).
-import { blobToDataUrl } from '@gladoffice/platform/base64'
+import { blobToDataUrl, parseDataUrl } from '@gladoffice/platform/base64'
 import type { MediaElement } from '../types'
 import { createMedia, MEDIA_TYPES } from './media'
 
@@ -82,28 +82,46 @@ export function mediaTypeOf(file: Pick<File, 'name' | 'type'>) {
   )
 }
 
+/** a video file this browser cannot play, met where a throw carries it to `refuseMedia` (overlays) */
+export class UnplayableVideoError extends Error {
+  constructor(name: string) {
+    super(`${name} is not a video this browser can read`)
+    this.name = 'UnplayableVideoError'
+  }
+}
+
 /** The media element for a file, sized for a page `pageWidth` wide; null if not media, or a
- *  video the browser cannot read. */
+ *  video the browser cannot read. A video file with sound and no picture is an audio clip. */
 export async function mediaFromFile(file: File, pageWidth: number): Promise<MediaElement | null> {
   const type = mediaTypeOf(file)
   if (!type) return null
   const src = await blobToDataUrl(file)
   const name = file.name.replace(/\.[^.]+$/, '')
-  if (type.kind === 'audio') {
-    const audio = createMedia({
-      kind: 'audio',
-      src,
-      mimeType: type.mime,
-      name,
-      width: 128,
-      height: 128,
-    })
-    const duration = await audioLength(src)
+  const asAudio = async (src: string, mimeType: string) => {
+    const audio = createMedia({ kind: 'audio', src, mimeType, name, width: 128, height: 128 })
+    // a recording whose metadata gives no length (MediaRecorder's WebM: Infinity) gets its
+    // container's, so the video's Music lane takes it
+    const duration =
+      (await audioLength(src)) ?? (await (await import('./probe')).probeMedia(src))?.duration
     return duration ? { ...audio, duration } : audio
   }
+  if (type.kind === 'audio') return asAudio(src, type.mime)
   const probe = await videoFrame(src)
   // a file the browser cannot read is no video (it would be a grey box until the export)
   if (probe === 'broken') return null
+  if (!probe) {
+    const codecs = await (await import('./probe')).probeCodecs(file)
+    // a picture track (named or not) the browser shows nothing of: a video it cannot play
+    if (codecs?.video) return null
+    // sound and no video track (an `.mp4` interview): an audio clip of the container the probe
+    // read, never of the file's name, its data URL audio too (the video's Music lane takes
+    // only audio), not a blank video
+    const data = parseDataUrl(src)
+    if (codecs?.audio && data?.base64) {
+      const mime = codecs.container.replace(/^video\//, 'audio/')
+      return asAudio(`data:${mime};base64,${data.data}`, mime)
+    }
+  }
   const frame = probe
   const width = Math.round(pageWidth * 0.5)
   const height = Math.round(width / (frame?.aspect || 16 / 9))
