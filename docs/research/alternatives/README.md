@@ -91,8 +91,12 @@ the method.
   The form is "free: N (account and licence terms) · paid: M": free means usable without paying
   (the cell says if an account is needed); "?" means the vendor publishes no number or no free
   and paid split. A few counts are ours, made by counting listings or files on the date given, and
-  say so. GladOffice's libraries are free, CC0 or public domain, need no account and work offline.
-  The big commercial suites (Canva, Adobe, Microsoft) hold far larger paid libraries; GladOffice's
+  say so. A free tier's terms are part of the cell: an account, an online-only editor, and whether
+  its output is watermarked (for example Canva Free marks premium elements with a criss-cross
+  watermark until they are bought; Adobe Express marks or blocks the export of premium content in a
+  free design); where the pages we read do not mention watermarks, the cell does not say there is
+  none. GladOffice's libraries are free, CC0 or public domain, carry no watermarks, need no account
+  and work offline. The big commercial suites (Canva, Adobe, Microsoft) hold far larger paid libraries; GladOffice's
   lead is among free, open-source and offline tools, and in CC0 licensing: its pictures, SVG assets
   and music may be used for any purpose without attribution. The free parts of Canva, Pixabay and
   Pexels (both owned by Canva) and Adobe Stock are not CC0: each has its own licence. Counts are not

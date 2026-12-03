@@ -194,11 +194,24 @@ profile of GladOffice's first-open budgets (`docs/spec/quality.md`): 204,800 byt
     Pixabay (<https://pixabay.com/service/about/>: 6.4M+ images, videos and music) and Pexels
     (<https://pexels.com/terms-of-service>: a Canva Germany GmbH brand; no total published). Canva
     publishes no font count (6,056+ comes from a third-party page of 2026-10-21) and does not say whether
-    its template count includes size or language variants.
-  - Adobe: <https://www.adobe.com/express/pricing> (Express free 345,000+ and Premium 730,000+ templates,
-    stock and fonts), <https://www.adobe.com/creativecloud/stock.html> (900M+ assets), the free collection
+    its template count includes size or language variants. Watermarks: the Canva help pages
+    <https://www.canva.com/help/watermarks-design/>, <https://www.canva.com/help/premium-elements/> and
+    <https://www.canva.com/help/preview-designs-with-premium-elements/> (premium elements show criss-cross
+    watermarks on a Free account until bought per element or with Pro; a watermarked draft can be
+    downloaded; read as search excerpts, the site returned 403). Pexels and Pixabay: no watermark is
+    stated on the pages read, and each has its own licence.
+  - Adobe: <https://www.adobe.com/express/pricing> (read 2026-12-03, UK page: Express free 100,000+ templates
+    on the plan card and 345,000+ in the comparison table, Premium 730,000+; stock and fonts as in
+    design.md; "The Adobe Stock photo collection does not include Premium or editorial content"), the
+    watermark rule in its comparison ("Watermark when premium content present", a search excerpt) and Adobe's
+    help page that says the free plan cannot export files with premium assets
+    (<https://helpx.adobe.com/lu_en/express/adobe-express-subscription/subscription-options/premium.html>, search
+    excerpt; the two statements differ), <https://www.adobe.com/creativecloud/stock.html> (900M+ assets), the free
+    collection
     <https://community.adobe.com/questions-438/boost-your-creativity-access-1-million-free-adobe-stock-assets-with-your-membership-736341>
-    (2024-05-28), <https://fonts.adobe.com/about> (36,000+ fonts), <https://www.adobe.com/products/audition/free-sound-effects>,
+    (2024-05-28) and its licence ("commercial standard license", Adobe help:
+    <https://helpx.adobe.com/stock/contributor/help/free-collection-contributor-information.html>; no page read
+    says whether licensed free downloads carry a watermark), <https://fonts.adobe.com/about> (36,000+ fonts), <https://www.adobe.com/products/audition/free-sound-effects>,
     <https://blog.adobe.com/en/publish/2023/10/18/adobe-stock-introduces-video-templates-help-creatives-elevate-their-multimedia-projects>.
   - Figma: <https://www.figma.com/templates/> and the licence
     <https://help.figma.com/hc/en-us/articles/360042296374>. Penpot: <https://penpot.app/penpothub/libraries-templates>.
