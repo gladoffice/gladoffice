@@ -3331,7 +3331,9 @@ language and the cut-out's WebAssembly build with their sizes`, `the full web ap
 upscale model` (the image editor's Smart Upscale & Enhance, 2.4 MB, beside Remove Background's
   model; owner decision, 2026-12-02), `the full web app keeps the models' code: Smart Upscale &
 Enhance runs offline on first use` (the cut-out's and the upscale's chunks and the models
-  worker, which no editor's list holds). Home storage acceptance:
+  worker, which no editor's list holds), `the full web app keeps the Image menu and the Crop
+flyout that reach Smart Upscale & Enhance` (each loads on use, `MODEL_ENTRIES`), `every module
+that imports Smart Upscale & Enhance is one of the entries the plan keeps`. Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
   (`apps/web/tests/components/storage-section.test.ts`) `Storage shows the used size, the
 breakdown without empty parts and an explanation under each button`, `without the Cache API

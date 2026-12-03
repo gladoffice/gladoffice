@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/shell.md, Install: the files the full web app keeps for offline use.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it, afterAll } from 'vitest'
-import { modelCode, writeOfflinePlan } from '../config/offline-plan'
+import { MODEL_ENTRIES, modelCode, writeOfflinePlan } from '../config/offline-plan'
 
 const tempDirs: string[] = []
 afterAll(() => {
@@ -182,5 +191,62 @@ describe('offline plan', () => {
       code: modelCode(bundle as never),
     }).files.map((f) => f.path)
     expect(paths).toEqual(['assets/cutout-client.js', 'assets/upscale.js', 'assets/worker-abc.js'])
+  })
+
+  it('the full web app keeps the Image menu and the Crop flyout that reach Smart Upscale & Enhance', () => {
+    // each control loads on use, in its own chunk: both are kept with the command they run
+    const chunk = (fileName: string, modules: string[], imports: string[] = []) => ({
+      type: 'chunk' as const,
+      fileName,
+      modules: Object.fromEntries(modules.map((id) => [id, {}])),
+      imports,
+      code: '',
+    })
+    const bundle = {
+      'assets/ImageEditor.js': chunk('assets/ImageEditor.js', [
+        '/repo/packages/image-editor/src/ImageEditor.svelte',
+      ]),
+      'assets/menu-rows.js': chunk('assets/menu-rows.js', [
+        '/repo/packages/image-editor/src/editor/menu-rows.ts',
+      ]),
+      'assets/PopupMenus.js': chunk('assets/PopupMenus.js', [
+        '/repo/packages/image-editor/src/editor/PopupMenus.svelte',
+      ]),
+      'assets/upscale-command.js': chunk('assets/upscale-command.js', [
+        '/repo/packages/image-editor/src/size/upscale-command.ts',
+      ]),
+    }
+    expect(modelCode(bundle as never)).toEqual([
+      'assets/PopupMenus.js',
+      'assets/menu-rows.js',
+      'assets/upscale-command.js',
+    ])
+  })
+
+  it('every module that imports Smart Upscale & Enhance is one of the entries the plan keeps', () => {
+    const root = fileURLToPath(new URL('../../../', import.meta.url))
+    const reaches = /upscale-command'|@gladoffice\/cutout\/upscale/
+    const found: string[] = []
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, entry.name)
+        if (entry.isDirectory()) {
+          if (entry.name !== 'node_modules' && entry.name !== 'tests' && entry.name !== 'dist')
+            walk(path)
+        } else if (/\.(ts|svelte)$/.test(entry.name) && !/\.test\.ts$/.test(entry.name))
+          if (reaches.test(readFileSync(path, 'utf8')))
+            found.push('/' + relative(root, path).replaceAll('\\', '/'))
+      }
+    }
+    // every workspace's own source
+    for (const dir of ['packages', 'apps'])
+      for (const name of readdirSync(join(root, dir))) {
+        const src = join(root, dir, name, 'src')
+        if (existsSync(src)) walk(src)
+      }
+    // the command itself and the cut-out package are entries too
+    const missing = found.filter((path) => !MODEL_ENTRIES.some((start) => path.includes(start)))
+    expect(found.length).toBeGreaterThanOrEqual(4)
+    expect(missing).toEqual([])
   })
 })

@@ -187,3 +187,17 @@ it('a failed download offers a retry', async () => {
   expect(client.upscale).toHaveBeenCalledTimes(2)
   expect(($('[data-upscale-apply]') as HTMLButtonElement).disabled).toBe(false)
 })
+
+it('the first-use note keeps its size while the download runs, whatever the worker counts', async () => {
+  // WebGPU with its runtime stored: only the model travels; the worker counts the runtime it reads
+  client.firstUseMegabytes.mockImplementationOnce(async () => 2.4)
+  client.upscale.mockImplementationOnce(
+    (_: never, __: number, o: { onDownload(loaded: number, total: number): void }) => {
+      o.onDownload(1_000_000, 30_000_000)
+      return new Promise(() => {})
+    },
+  )
+  const { $ } = open(64, 48)
+  await settle()
+  expect($('[data-upscale-first-use]')!.textContent).toContain('2.4 MB')
+})

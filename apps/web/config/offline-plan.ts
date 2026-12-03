@@ -40,18 +40,32 @@ const converterFile = (path: string) =>
   !/\/(?:LICENSE|NOTICE|COPYING|SOURCE)[^/]*$/i.test(path)
 
 /**
- * The models' code (Remove Background and Smart Upscale & Enhance, `packages/cutout`): every
- * chunk holding a module of it with what it imports, and the models worker its client names
- * (an emitted script); sorted
+ * The modules that reach the models from the app (the image editor's Image menu, Crop flyout
+ * and the command they run), each loaded on use: their chunks are in the full copy too, or
+ * a control would not open offline. Every file that imports the command is here (the plan's test).
+ */
+export const MODEL_ENTRIES = [
+  '/packages/cutout/src/',
+  '/packages/image-editor/src/editor/menu-rows.ts',
+  '/packages/image-editor/src/editor/PopupMenus.svelte',
+  '/packages/image-editor/src/size/upscale-command.ts',
+  '/packages/image-editor/src/agent/upscale.ts',
+]
+
+/**
+ * The models' code (Remove Background and Smart Upscale & Enhance, `packages/cutout`) and the
+ * controls that reach it (`MODEL_ENTRIES`): every chunk holding one of those modules with what
+ * it imports, and the models worker its client names (an emitted script); sorted
  */
 export function modelCode(bundle: OutputBundle): string[] {
   const files = new Set<string>()
   for (const entry of Object.values(bundle))
     if (
       entry.type === 'chunk' &&
-      Object.keys(entry.modules).some((id) =>
-        id.replaceAll('\\', '/').includes('/packages/cutout/src/'),
-      )
+      Object.keys(entry.modules).some((id) => {
+        const path = id.replaceAll('\\', '/')
+        return MODEL_ENTRIES.some((start) => path.includes(start))
+      })
     )
       chunksFor(bundle, entry.fileName, files)
   const code = [...files]

@@ -243,13 +243,16 @@
     panel?.querySelector<HTMLElement>(`[data-upscale-scale="${scale}"]`)?.focus()
   }
 
-  /** what the first use downloads, as it travels compressed (firstUseMegabytes) */
+  /**
+   * what the first use downloads, as it travels compressed (firstUseMegabytes): one number from
+   * one source; the progress is a share of the worker's own count and never changes it
+   */
   const firstUseSize = $derived(
     new Intl.NumberFormat(code, {
       style: 'unit',
       unit: 'megabyte',
       maximumFractionDigits: 1,
-    }).format(download && download.total > 25_000_000 ? 7 : firstUse),
+    }).format(firstUse),
   )
   const percent = $derived(
     download ? Math.min(100, Math.floor((download.loaded / Math.max(download.total, 1)) * 100)) : 0,
