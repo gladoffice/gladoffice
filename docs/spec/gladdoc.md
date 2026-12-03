@@ -443,27 +443,24 @@ refused`); an entry whose folded name equals an existing name spelled differentl
     of letter case or of Unicode form, of a file or a folder: `a change of letter case or
 Unicode form of an existing name is refused`); a file where a folder now goes or a folder
     where a file now goes (`a file that becomes a folder, or a folder that becomes a file, is
-refused`); two existing names in one folder that fold to the same name, when the save writes
-    or keeps one of them or a name below them. Two such names beside the package never refuse
-    its open or a save that touches neither (`two files beside the package that differ only in
-letter case never fail its open or save`).
-    **Case twins** (owner decision, 2026-12-03, retro-desktop review r11: one rule in place of
-    choosing a spelling): two names that fold alike inside the space the package's reader
-    reads (`reservedTwins`: the names `readerReads` gives by the manifest and the format's
-    patterns, `mimetype`, the manifest, `text/`, `sheets/`, `pages/`, `media/`, `raw/`,
-    `cache/`, `parts/`, `styles/`…, a name tried as listed and as folded, a folder by any name
-    below it) refuse the open and the save: "two files differ only in letter case: A and B —
-    rename one" (`a sheet twin inside the reader’s space refuses the open, in either listing
-order`; `a page twin inside the reader’s space refuses the open, in either listing order`; `a
-twin of the manifest or of a part folder refuses the open, never drops the body`; `two files the
-manifest both names, differing only in letter case, refuse the open`; the CLI's `case twins
-inside the reader’s space refuse the read and the save; outside it they are unrelated`). Twins
-    outside it (`Notes/` and `notes/`, a backup's two spellings) are unrelated: never given to
-    the reader, never the package's, no extra ownership pass (`unrelated twins beside the
-package cost no extra ownership pass`), each path counted once like any other file (`nested
-twins beside the package are counted once: an unchanged save works`). A save counts them as
-    the open lists them, so it never leaves a folder its open refuses (`a save never leaves the
-folder over what its open lists, a set-aside twin counted`).
+refused`).
+    **Case twins** (owner decisions, 2026-12-03, retro-desktop reviews r11 and r12: the
+    simplest rule, no reader involved): any two entries anywhere in the package folder, files
+    or folders, whose names fold alike (two in one folder, or below two such folders; the
+    destination of a CLI `convert` or `design unpack` too) refuse the open and the save:
+    "two files differ only in letter case: A and B — rename one". It is found from the listing
+    in one pass, before anything is read, so a size refusal from the listing is never preceded
+    by a read of the manifest. Twins beside the package (`Notes/` and `notes/`, a backup's two
+    spellings) refuse too: rare, and a clear refusal beats a silent loss (`case twins anywhere
+in the folder refuse its open and save, before anything is read`; `a sheet twin inside the
+reader’s space refuses the open, in either listing order`; `a page twin inside the reader’s
+space refuses the open, in either listing order`; `an empty folder twin of a part folder refuses
+the open, never drops the part`; `unrelated twins beside the package refuse the open from the
+listing, nothing read`; `two files the manifest both names, differing only in letter case,
+refuse the open`; the CLI's `case twins anywhere in the folder refuse the read and the save,
+naming both` and `a convert into a folder holding case twins is refused, before its mimetype
+exists`). A save never leaves the folder over what its open lists (`a save never leaves the
+folder over what its open lists`).
   - **Save As.** The folder of the name given is the one spelled exactly so; without one, the
     one folded match; several folded matches and no exact one are refused (`save as never
 writes into a folder that differs only in letter case`; `save as picks the folder spelled
@@ -542,7 +539,10 @@ not read`). The CLI lists a folder to at most 100,000 files and folders, a bound
     and their new folders; `a save never leaves the folder over what a listing walks`; `a save
 that leaves the folder exactly at what a listing walks is made, emptied folders taken off`). A
     folder the save leaves empty but cannot remove fails the save, named, never a silent
-    success (`a folder the save leaves empty but cannot remove fails the save, named`).
+    success (`a folder the save leaves empty but cannot remove fails the save, named`); a folder
+    is removed only once it is seen empty, so one the save keeps is never tried, whatever its
+    parent's permissions (`a folder the save keeps is never tried, whatever its parent’s
+permissions`).
     Every path counts a package's entries one way, its files and the folders that hold
     them (`entryCount`: `a previous package over its entry limit with its folders counted owns
 nothing: nothing removed`). A previous

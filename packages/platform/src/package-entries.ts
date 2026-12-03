@@ -74,62 +74,6 @@ export function readerReads(mimetype: string, manifest: object): (path: string) 
     )
 }
 
-/** The manifest each package's reader starts from, by its media type. */
-export const PACKAGE_MANIFEST: Readonly<Record<string, string>> = {
-  [GLADDOC_MIMETYPE]: 'document.json',
-  [GLADSHEET_MIMETYPE]: 'workbook.json',
-  [GLAD_MIMETYPE]: 'document.json',
-}
-
-/** `readerReads` from a manifest's bytes; one that does not parse names only fixed entries. */
-export function readerReadsFrom(mimetype: string, manifest: Uint8Array | undefined) {
-  let json: object = {}
-  try {
-    const parsed: unknown = manifest && JSON.parse(new TextDecoder().decode(manifest))
-    if (parsed && typeof parsed === 'object') json = parsed
-  } catch {
-    // names only the fixed entries
-  }
-  return readerReads(mimetype, json)
-}
-
-/** A name as a case-insensitive or normalising volume sees it (NFKC, then upper, then lower). */
-const foldName = (name: string) => name.normalize('NFKC').toUpperCase().toLowerCase()
-
-/**
- * Case twins (docs/spec/gladdoc.md, Names): two of `names` (files and folders, `/` paths)
- * that fold alike inside the space the package's reader reads (`reads`, tried on a name as
- * listed and as folded, or on any name below a folder): no package every volume holds the
- * same, so its open and save refuse it. A pair outside that space (`Notes/` and `notes/`, a
- * backup's two spellings) is unrelated: never refused, never the package's.
- */
-export function reservedTwins(
-  names: readonly string[],
-  reads: (path: string) => boolean,
-): [string, string] | undefined {
-  const spellings = new Map<string, Set<string>>()
-  const add = (path: string) => {
-    const key = foldName(path)
-    const set = spellings.get(key) ?? new Set<string>()
-    spellings.set(key, set.add(path))
-  }
-  for (const name of names) {
-    add(name)
-    for (let i = name.indexOf('/'); i > 0; i = name.indexOf('/', i + 1)) add(name.slice(0, i))
-  }
-  const inside = (path: string) => reads(path) || reads(foldName(path))
-  for (const [key, set] of spellings) {
-    if (set.size < 2) continue
-    const reserved =
-      inside(key) || names.some((name) => foldName(name).startsWith(`${key}/`) && inside(name))
-    if (reserved) {
-      const [a, b] = [...set]
-      return [a!, b!]
-    }
-  }
-  return undefined
-}
-
 /**
  * A package folder as a save sees it: the paths of its files (from the save's one listing)
  * and a reader of one file's bytes, bounded, which a format calls only for the text it reads

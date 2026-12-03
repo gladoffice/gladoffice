@@ -8,7 +8,7 @@ import { GLADDOC_MIMETYPE } from '../src/zip-head'
 /** the paths the stand-in checker refuses in a folder as a save leaves it */
 export const refusing = new Set<string>()
 
-export const docFormat: PackageFormat = {
+const docFormat: PackageFormat = {
   async listedEntries(listing) {
     if (!listing.names.includes('document.json')) return null
     try {

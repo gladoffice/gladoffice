@@ -573,12 +573,9 @@ describe('package folders', () => {
     expect(dir.reads).not.toContain('locked.bin')
   })
 
-  it('a save never leaves the folder over what its open lists, a set-aside twin counted', async () => {
+  it('a save never leaves the folder over what its open lists', async () => {
     const dir = new MemoryDirectory()
     await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
-    // `Notes/` listed first, `notes/` set aside as its twin: its entries count on open
-    const upper = (await dir.directory('Notes', true)) as MemoryDirectory
-    upper.entries.set('one.txt', strToU8('1'))
     const lower = (await dir.directory('notes', true)) as MemoryDirectory
     const visible = (folder: MemoryDirectory): number =>
       [...folder.entries.values()].reduce<number>(
@@ -599,36 +596,32 @@ describe('package folders', () => {
     await openPackageFolder(dir, [DOC])
   })
 
-  it('nested twins beside the package are counted once: an unchanged save works', async () => {
-    const dir = new MemoryDirectory()
-    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
-    ;(await dir.directory('Notes', true)) as MemoryDirectory
-    const notes = (await dir.directory('notes', true)) as MemoryDirectory
-    ;(await notes.directory('Backup', true)) as MemoryDirectory
-    const backup = (await notes.directory('backup', true)) as MemoryDirectory
-    // 10,000 files: once is within the 20,000 a save allows, twice is not
-    for (let i = 0; i < 10_000; i++) backup.entries.set(`${i}.txt`, strToU8('n'))
-    const opened = await openPackageFolder(dir, [DOC])
-    dir.reset()
-    await writePackageFolder(dir, opened)
-    expect(dir.log()).toEqual({ writes: [], removes: [] })
-  })
-
-  it('two files beside the package that differ only in letter case never fail its open or save', async () => {
-    const dir = new MemoryDirectory()
-    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
-    const notes = (await dir.directory('notes', true)) as MemoryDirectory
-    notes.entries.set('README.md', strToU8('one'))
-    notes.entries.set('readme.md', strToU8('two'))
-    const opened = await openPackageFolder(dir, [DOC])
-    expect([...opened.keys()].sort()).toEqual(['document.json', 'mimetype', 'parts/a.gdt'])
-    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'b' }))
-    expect(strFromU8(await (await dir.directory('parts')).read('a.gdt'))).toBe('b')
-    expect(notes.entries.size).toBe(2)
-    // a name the save writes that folds like one of them is still refused
-    await expect(
-      writePackageFolder(dir, doc({ 'parts/a.gdt': 'b', 'notes/Readme.md': 'x' })),
-    ).rejects.toThrow(/Save it under another name/)
+  it('case twins anywhere in the folder refuse its open and save, before anything is read', async () => {
+    for (const nested of [false, true]) {
+      const dir = new MemoryDirectory()
+      await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
+      const notes = (await dir.directory('notes', true)) as MemoryDirectory
+      if (nested) {
+        // Notes/ and notes/ themselves fold alike, wherever their files are
+        ;((await dir.directory('Notes', true)) as MemoryDirectory).entries.set(
+          'one.txt',
+          strToU8('1'),
+        )
+      } else {
+        notes.entries.set('README.md', strToU8('one'))
+        notes.entries.set('readme.md', strToU8('two'))
+      }
+      dir.reset()
+      dir.reads.length = 0
+      await expect(openPackageFolder(dir, [DOC])).rejects.toThrow(
+        /differ only in letter case: .+ and .+\. Rename one/,
+      )
+      expect(dir.reads.filter((name) => name !== 'mimetype')).toEqual([])
+      await expect(writePackageFolder(dir, doc({ 'parts/a.gdt': 'b' }))).rejects.toThrow(
+        /differ only in letter case/,
+      )
+      expect(dir.log()).toEqual({ writes: [], removes: [] })
+    }
   })
 
   it('a folder opens as the entries its package owns: a note beside it is left out, and kept', async () => {

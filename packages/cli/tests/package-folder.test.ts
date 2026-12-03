@@ -264,7 +264,7 @@ describe('package folders with the production codecs', () => {
     expect(await readOwnedFolder(dir, listing(own), limits)).toBeDefined()
   })
 
-  it('case twins inside the reader’s space refuse the read and the save; outside it they are unrelated', async () => {
+  it('case twins anywhere in the folder refuse the read and the save, naming both', async () => {
     const dir = join(tempDir(), 'doc.gladdoc')
     const files = docxToGladdoc(fixture('fixtures/docs/02-lists.docx'))
     await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
@@ -273,18 +273,61 @@ describe('package folders with the production codecs', () => {
     writeFileSync(join(dir, 'notes', 'Backup.txt'), 'a')
     if (existsSync(join(dir, 'notes', 'backup.txt'))) return
     writeFileSync(join(dir, 'notes', 'backup.txt'), 'b')
-    // unrelated twins: the read and the save work
-    expect(await readOwnedFolder(dir, gladdocFolderFormat)).toBeDefined()
-    await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
-    // a twin of the package's own part folder: both refused, naming the two
-    mkdirSync(join(dir, 'PARTS'))
     await expect(readOwnedFolder(dir, gladdocFolderFormat)).rejects.toThrow(
-      /differ only in letter case: .*parts.* — rename one/i,
+      /differ only in letter case: notes\/Backup\.txt and notes\/backup\.txt — rename one/,
     )
     await expect(
       writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat),
     ).rejects.toThrow(/differ only in letter case/)
   })
+
+  it('a convert into a folder holding case twins is refused, before its mimetype exists', async () => {
+    const dir = join(tempDir(), 'out.gladdoc')
+    mkdirSync(join(dir, 'raw'), { recursive: true })
+    writeFileSync(join(dir, 'raw', '0123456789abcdef.xml'), '<w:p/>')
+    if (existsSync(join(dir, 'raw', '0123456789ABCDEF.xml'))) return
+    writeFileSync(join(dir, 'raw', '0123456789ABCDEF.xml'), '<w:p/>')
+    const files = docxToGladdoc(fixture('fixtures/docs/02-lists.docx'))
+    await expect(
+      writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat),
+    ).rejects.toThrow(/differ only in letter case/)
+    expect(existsSync(join(dir, 'mimetype'))).toBe(false)
+  })
+
+  it.skipIf(!canChmod)(
+    'a folder the save keeps is never tried, whatever its parent’s permissions',
+    async () => {
+      const dir = join(tempDir(), 'pkg')
+      const own = (names: readonly string[]) => new Set(names)
+      const mime = bytes('application/x-test')
+      await writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', mime],
+          ['parts/word/a.txt', bytes('a')],
+          ['parts/word/b.txt', bytes('b')],
+        ]),
+        undefined,
+        listing(own),
+      )
+      // parts/ read-only, parts/word/ writable: b.txt goes, word/ stays
+      chmodSync(join(dir, 'parts'), 0o555)
+      try {
+        await writePackageFolder(
+          dir,
+          new Map([
+            ['mimetype', mime],
+            ['parts/word/a.txt', bytes('a')],
+          ]),
+          undefined,
+          listing(own),
+        )
+      } finally {
+        chmodSync(join(dir, 'parts'), 0o755)
+      }
+      expect(readdirSync(join(dir, 'parts', 'word'))).toEqual(['a.txt'])
+    },
+  )
 
   it.skipIf(!canChmod)(
     'a folder the save leaves empty but cannot remove fails the save, named',

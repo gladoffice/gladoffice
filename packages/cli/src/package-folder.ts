@@ -27,10 +27,7 @@ import {
   entryCount,
   FOLDER_LIMITS,
   GLAD_MEDIA,
-  PACKAGE_MANIFEST,
   PackageOverLimits,
-  readerReadsFrom,
-  reservedTwins,
   type PackageFormat,
 } from '@gladoffice/platform/package-entries'
 import { keepLineEnds, TEXT_ENTRY } from '@gladoffice/platform/package-folder'
@@ -95,12 +92,19 @@ interface Stamp {
 /** List `dir` into `found`; whether it holds a dot-entry or an `other`. */
 function walk(dir: string, prefix: string, found: Listing, maxParts: number): boolean {
   let keeps = false
+  // case twins (docs/spec/gladdoc.md, Names): two entries anywhere whose names fold alike (two
+  // in one folder, or below two such folders) refuse the read and the save, from the listing
+  const siblings = new Map<string, string>()
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (hidden(entry.name)) {
       keeps = true
       continue
     }
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name
+    const twin = siblings.get(fold(entry.name))
+    if (twin !== undefined)
+      throw notPackage(dir, `two files differ only in letter case: ${twin} and ${rel} — rename one`)
+    siblings.set(fold(entry.name), rel)
     if (entry.isDirectory()) {
       found.kinds.set(rel, 'directory')
       if (walk(join(dir, entry.name), rel, found, maxParts)) {
@@ -198,7 +202,6 @@ export async function readOwnedFolder(
     if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
     return data
   }
-  await assertNoReservedTwins(root, listing, read)
   let owned: ReadonlySet<string> | null
   try {
     owned = await format.listedEntries(formatListing(listing, read))
@@ -219,39 +222,6 @@ export async function readOwnedFolder(
 }
 
 const MEDIA = /^media\//
-
-/**
- * Case twins inside the space the package's reader reads (`reservedTwins`, by the mimetype
- * and manifest on disk) refuse the read and the save; twins outside it are unrelated and cost
- * nothing (the manifest is read for this only when two listed names fold alike).
- */
-async function assertNoReservedTwins(
-  root: string,
-  listing: Listing,
-  read: (name: string) => Promise<Uint8Array>,
-) {
-  const folded = new Set<string>()
-  let twins = false
-  for (const path of listing.kinds.keys()) {
-    if (folded.has(fold(path))) twins = true
-    folded.add(fold(path))
-  }
-  if (!twins) return
-  const mimetype = listing.stamps.has('mimetype')
-    ? new TextDecoder().decode(await read('mimetype')).trim()
-    : ''
-  const manifest = PACKAGE_MANIFEST[mimetype]
-  const reads = readerReadsFrom(
-    mimetype,
-    manifest && listing.stamps.has(manifest) ? await read(manifest) : undefined,
-  )
-  const twin = reservedTwins([...listing.kinds.keys()], reads)
-  if (twin)
-    throw notPackage(
-      root,
-      `two files differ only in letter case: ${twin[0]} and ${twin[1]} — rename one`,
-    )
-}
 
 /**
  * `entries` with every other file of the folder at `dir` by name, empty and never read: what a
@@ -410,11 +380,20 @@ function assertNoLink(dir: string, name: string): void {
 
 /**
  * Remove `dir` and its parents up to `root` while they are empty: never recursive. A folder
- * that is not empty (something appeared in it) is left without an error; one that is empty
- * but cannot be removed fails the save, named: the save counted it gone (`finalListing`).
+ * that is not empty is left without an error, never tried; one that is empty but cannot be
+ * removed fails the save, named: the save counted it gone (`finalListing`).
  */
 function pruneEmpty(dir: string, root: string): void {
   while (dir.length > root.length && dir.startsWith(root + sep)) {
+    // only a folder seen empty is removed: one that is not (the plan kept it, or something
+    // appeared in it) is left alone, whatever its parent's permissions
+    let left: string[]
+    try {
+      left = readdirSync(dir)
+    } catch {
+      return
+    }
+    if (left.length) return
     try {
       rmdirSync(dir)
     } catch (error) {
@@ -616,7 +595,6 @@ export async function writePackageFolder(
     if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
     return data
   }
-  await assertNoReservedTwins(root, listing, read)
   let listed: ReadonlySet<string> | null = null
   try {
     if (format) listed = await format.listedEntries(formatListing(listing, read))

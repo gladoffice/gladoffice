@@ -178,32 +178,37 @@ describe("the shell's package formats", () => {
     }
   })
 
-  it('a twin of the manifest or of a part folder refuses the open, never drops the body', async () => {
-    const folder = new Folder()
-    await writePackageFolder(folder, docxToGladdoc(fixture('docs/01-styles-headings.docx')))
-    // an empty TEXT/ listed before text/, then DOCUMENT.JSON before document.json
-    listedWith(folder, 'TEXT', new Folder('TEXT', 'TEXT/', folder.log), true)
-    listedWith(folder, 'DOCUMENT.JSON', encoded('{}'), true)
-    await expect(openPackageFolder(folder, FOLDER_KINDS)).rejects.toThrow(
-      /differ only in letter case/,
-    )
+  it('an empty folder twin of a part folder refuses the open, never drops the part', async () => {
+    for (const [fixturePath, twin] of [
+      ['docs/01-styles-headings.docx', 'DOCUMENT.JSON'],
+      ['docs/13-comments.docx', 'COMMENTS'],
+    ] as const) {
+      const folder = new Folder()
+      await writePackageFolder(folder, docxToGladdoc(fixture(fixturePath)))
+      const named = [...folder.entries.keys()].find((name) => name.toUpperCase() === twin)
+      expect(named, twin).toBeDefined()
+      // listed before the real one: an empty folder, or a stray manifest
+      const stray = twin.endsWith('.JSON')
+        ? encoded('{}')
+        : new Folder(twin, `${twin}/`, folder.log)
+      listedWith(folder, twin, stray, true)
+      await expect(openPackageFolder(folder, FOLDER_KINDS)).rejects.toThrow(
+        /differ only in letter case/,
+      )
+    }
   })
 
-  it('unrelated twins beside the package cost no extra ownership pass', async () => {
-    const manifestReads = async (twins: number) => {
-      const folder = new Folder()
-      await writePackageFolder(folder, docxToGladdoc(fixture('docs/01-styles-headings.docx')))
-      const notes = (await folder.directory('notes', true)) as Folder
-      for (let i = 0; i < twins; i++) {
-        notes.entries.set(`Backup${i}.txt`, encoded('a'))
-        notes.entries.set(`backup${i}.txt`, encoded('b'))
-      }
-      folder.log.reads.length = 0
-      expect((await openPackageFolder(folder, FOLDER_KINDS)).has('document.json')).toBe(true)
-      return folder.log.reads.filter((path) => path === 'document.json').length
-    }
-    // the twin check reads the manifest once more, whatever the number of twins
-    expect(await manifestReads(100)).toBe((await manifestReads(0)) + 1)
+  it('unrelated twins beside the package refuse the open from the listing, nothing read', async () => {
+    const folder = new Folder()
+    await writePackageFolder(folder, docxToGladdoc(fixture('docs/01-styles-headings.docx')))
+    const notes = (await folder.directory('notes', true)) as Folder
+    notes.entries.set('Backup.txt', encoded('a'))
+    notes.entries.set('backup.txt', encoded('b'))
+    folder.log.reads.length = 0
+    await expect(openPackageFolder(folder, FOLDER_KINDS)).rejects.toThrow(
+      /differ only in letter case: notes\/Backup\.txt and notes\/backup\.txt\. Rename one/,
+    )
+    expect(folder.log.reads.filter((path) => path !== 'mimetype')).toEqual([])
   })
 
   it('two files the manifest both names, differing only in letter case, refuse the open', async () => {

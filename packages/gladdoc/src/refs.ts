@@ -13,7 +13,7 @@ import { nsScope, walkRels, type NsScope } from './symbolic'
 import { parseFragment, parseXml, type XEl } from './xml'
 
 /** One reference: the entry it names, the file that names it, and the line there (0: none). */
-export interface Reference {
+interface Reference {
   kind: 'raw' | 'media'
   path: string
   from: string
