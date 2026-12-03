@@ -61,7 +61,7 @@ async function start(job: VideoJob, choice: Exclude<ExportChoice, { kind: 'recor
         ? gifSink(canvas, job.fps)
         : choice.kind === 'image'
           ? (await import('./animated-image')).animatedImageSink(canvas, choice.format, job.fps)
-          : await webCodecsSink(canvas, choice, job.fps, job.audio, job.quality)
+          : await webCodecsSink(canvas, choice, job.fps, job.audio, job.quality, job.tags)
     const notes = new Set<string>()
     await runFrames(
       job,
