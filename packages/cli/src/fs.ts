@@ -30,6 +30,7 @@ import { assertPackageWithinLimits } from './limits'
 import { assertOfficeInput, packageForm, type OfficeFamily } from './sniff'
 import { assertNotOpen, noteInput, type OwnTab } from './open-files'
 import { CliError, EXIT, type ErrorHints } from './result'
+import { assertWritable } from './write-guard'
 
 const MISSING: ErrorHints = { reason: 'missing_argument' }
 
@@ -163,6 +164,8 @@ export async function writeChecked(
   options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
 ): Promise<void> {
   await assertNotOpen(realizedPath(abs), options)
+  // never over an audio project of a newer version, whatever is written (write-guard.ts)
+  await assertWritable(abs, bytes)
   writeOutput(abs, await officeRepaired(abs, bytes))
 }
 

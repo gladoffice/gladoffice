@@ -3,7 +3,7 @@ import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browse
 import { IndexedDbStorage } from './storage'
 import { isTextFile } from './text'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
-import { isGladaudioPackage } from './zip-head'
+import type { RangeReader } from './write-guard'
 import {
   isPlatformCancellation,
   PlatformError,
@@ -107,6 +107,23 @@ const spellings: Record<string, string[]> = {
   htm: ['html'],
   md: ['markdown'],
   markdown: ['md'],
+}
+
+/**
+ * A save target read for the check before writing over it: by ranges (the desktop app's), or
+ * as the browser's File; undefined when it is not there.
+ */
+async function openTarget(
+  handle: BrowserFileHandle,
+  blobReader: (blob: Blob) => RangeReader,
+): Promise<RangeReader | undefined> {
+  if (handle.ranges) return handle.ranges()
+  try {
+    return blobReader(await handle.getFile())
+  } catch (error) {
+    if ((error as { name?: unknown } | null)?.name === 'NotFoundError') return undefined
+    throw error
+  }
 }
 
 function extensionOf(name: string): string {
@@ -337,9 +354,13 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     // them now come back
     if (isDirectoryHandle(handle))
       return (await import('./package-folder')).writeFolderHandle(handle, bytes)
-    // an audio project is never written over one of a newer version (gladaudio.md, Versions)
-    if (isGladaudioPackage(bytes))
-      await (await import('./package-folder')).refuseNewerFile(handle, bytes)
+    // no file is written over an audio project of a newer version, in any format
+    // (gladaudio.md, Versions): only its project.json is read, by ranges
+    const guard = await import('./write-guard')
+    await guard.assertWritableTarget(
+      { kind: 'file', name: handle.name, open: () => openTarget(handle, guard.blobReader) },
+      bytes,
+    )
     const writer = await handle.createWritable()
     try {
       await writer.write(new Uint8Array(bytes))

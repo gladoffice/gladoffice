@@ -101,14 +101,8 @@ export type MediaExt = keyof typeof MEDIA_TYPES
 
 /** the limits (Limits, Security) */
 export const LIMITS = {
-  entries: 20_000,
-  /**
-   * bytes of one entry: the whole package (a ZIP is one buffer for fflate and the browser), so
-   * a 2 GiB 16-bit WAV, which decodes to the 4 GiB of `decodedBytes`, fits; ZIP32-safe
-   */
-  entryBytes: 2 * 1024 ** 3,
-  totalBytes: 2 * 1024 ** 3,
-  jsonBytes: 64 * 1024 ** 2,
+  // the package's sizes (entries, bytes) are one table for every reader, audio-core's, the
+  // platform's, the CLI's and the desktop app's: AUDIO_PACKAGE_LIMITS, @gladoffice/platform/audio-package
   depth: 32,
   tracks: 64,
   clips: 10_000,

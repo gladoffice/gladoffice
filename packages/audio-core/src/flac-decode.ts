@@ -7,13 +7,19 @@
  */
 
 class Bits {
-  pos = 0
+  /** the byte being read, a plain number (no 32-bit narrowing, so past 256 MiB too) */
+  at = 0
+  /** the next bit within it, 0 (the highest) to 7 */
+  #bit = 0
   constructor(readonly bytes: Uint8Array) {}
   bit(): number {
     // a damaged or cut file fails here, never reads zeros past its end
-    if (this.pos >> 3 >= this.bytes.length) throw new Error('FLAC: past the end of the file')
-    const b = (this.bytes[this.pos >> 3]! >> (7 - (this.pos & 7))) & 1
-    this.pos++
+    if (this.at >= this.bytes.length) throw new Error('FLAC: past the end of the file')
+    const b = (this.bytes[this.at]! >> (7 - this.#bit)) & 1
+    if (++this.#bit === 8) {
+      this.#bit = 0
+      this.at++
+    }
     return b
   }
   read(n: number): number {
@@ -31,7 +37,9 @@ class Bits {
     return n
   }
   align(): void {
-    this.pos = (this.pos + 7) & ~7
+    if (!this.#bit) return
+    this.#bit = 0
+    this.at++
   }
 }
 
@@ -163,11 +171,11 @@ export function decodeFlac(file: Uint8Array): {
   }
   const channels = Array.from({ length: info.channels }, () => new Int32Array(info.total))
   const r = new Bits(file)
-  r.pos = at * 8
+  r.at = at
   let done = 0
   let frames = 0
   while (done < info.total) {
-    const start = r.pos >> 3
+    const start = r.at
     if (r.read(14) !== 0x3ffe) throw new Error('frame sync')
     r.read(2)
     const sizeCode = r.read(4)
@@ -194,7 +202,8 @@ export function decodeFlac(file: Uint8Array): {
     else if (rateCode === 13 || rateCode === 14) r.read(16)
     else if (rateCode && RATES[rateCode] !== info.sampleRate) throw new Error('frame rate')
     const bits = bitsCode ? SIZES[bitsCode]! : info.bits
-    const headerEnd = r.pos >> 3
+    // the header is whole bytes
+    const headerEnd = r.at
     if (r.read(8) !== crc8(file.subarray(start, headerEnd))) throw new Error('header CRC-8')
     const count = assignment < 8 ? assignment + 1 : 2
     const sub: Int32Array[] = []
@@ -218,7 +227,7 @@ export function decodeFlac(file: Uint8Array): {
       }
     }
     r.align()
-    const end = r.pos >> 3
+    const end = r.at
     if (r.read(16) !== crc16(file.subarray(start, end))) throw new Error('frame CRC-16')
     n = Math.min(n, info.total - done)
     sub.forEach((s, c) => channels[c]!.set(s.subarray(0, n), done))

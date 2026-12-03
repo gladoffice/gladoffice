@@ -101,6 +101,9 @@ export type TrackPatch = Partial<
 
 const end = (clip: Clip) => clip.at + clip.length
 
+/** where the last clip ends, or 0; a loop, as a day of silence is 250,000 clips and more */
+const lastEnd = (clips: readonly Clip[]) => clips.reduce((last, c) => Math.max(last, end(c)), 0)
+
 /** a fade cut to `room` frames, or none */
 const fadeWithin = (fade: Fade | undefined, room: number): Fade | undefined =>
   fade && (fade.length <= room ? fade : room > 0 ? { ...fade, length: room } : undefined)
@@ -145,18 +148,22 @@ function without(clips: readonly Clip[], from: number, to: number, close: boolea
 
 /** frames in the one buffer of zeros every silent clip points at */
 export const SILENT_BLOCK = 65536
-let zeros: Channels | undefined
+let zeros: Float32Array | undefined
 
 /** whether a clip's source is the shared buffer of zeros (a silent stretch) */
-export const isSilent = (source: Channels) => source === zeros
+export const isSilent = (source: Channels) => source.length === 1 && source[0] === zeros
 
-/** silent clips covering [at, at + length): slices of one shared buffer of zeros */
+/**
+ * silent clips covering [at, at + length): slices of one shared buffer of zeros, under a
+ * source of their own, so a save tells this silence's blocks from another's (`writeProject`)
+ */
 export function silentClips(at: number, length: number): Clip[] {
-  zeros ??= [new Float32Array(SILENT_BLOCK)]
+  zeros ??= new Float32Array(SILENT_BLOCK)
+  const source = [zeros]
   const out: Clip[] = []
   for (let done = 0; done < length; done += SILENT_BLOCK)
     out.push({
-      source: zeros,
+      source,
       offset: 0,
       length: Math.min(SILENT_BLOCK, length - done),
       at: at + done,
@@ -166,7 +173,7 @@ export function silentClips(at: number, length: number): Clip[] {
 
 /** the clips ending at `frames` at the latest; a track that ends sooner gets silence up to it */
 export function clipsTo(clips: readonly Clip[], frames: number): Clip[] {
-  const last = Math.max(0, ...clips.map(end))
+  const last = lastEnd(clips)
   if (last > frames) return without(clips, frames, last, false)
   return [...clips, ...silentClips(last, frames - last)]
 }
@@ -223,7 +230,7 @@ export class AudioDoc {
 
   /** frames up to the end of the last clip */
   get length(): number {
-    return Math.max(0, ...this.#tracks.map((t) => this.trackEnd(t.id)))
+    return this.#tracks.reduce((last, t) => Math.max(last, lastEnd(t.clips)), 0)
   }
 
   get canUndo(): boolean {
@@ -249,7 +256,7 @@ export class AudioDoc {
   }
 
   trackEnd(id: string): number {
-    return Math.max(0, ...this.track(id).clips.map(end))
+    return lastEnd(this.track(id).clips)
   }
 
   /** one undo step: the new track list and labels (an op batch commits its result this way) */

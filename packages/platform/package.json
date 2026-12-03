@@ -41,6 +41,8 @@
     "./zip-names": "./src/zip-names.ts",
     "./zip-head": "./src/zip-head.ts",
     "./package-folder": "./src/package-folder.ts",
+    "./audio-package": "./src/audio-package.ts",
+    "./write-guard": "./src/write-guard.ts",
     "./mobile": "./src/mobile.ts",
     "./local-pref": "./src/local-pref.ts",
     "./yield-to-main": "./src/yield-to-main.ts",

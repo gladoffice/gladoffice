@@ -30,6 +30,8 @@
     "allow-git-compare",
     "allow-git-set-note",
     "allow-read-file",
+    "allow-file-size",
+    "allow-read-file-range",
     "allow-write-file",
     "allow-pick-save-document",
     "allow-write-document",

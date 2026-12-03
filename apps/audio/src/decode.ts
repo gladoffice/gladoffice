@@ -22,9 +22,6 @@ import { untilAborted } from '@gladoffice/platform/worker-task'
  * stored `mimetype` says so. The ZIP reader loads only for a ZIP, never in a sound file's
  * first open (check-web-build's first-open budget).
  */
-/** a video file by its name: a project keeps only its sound (docs/format/gladaudio.md, Media) */
-export const VIDEO = /\.(?:mp4|m4v|mov|webm|mkv)$/i
-
 export async function isProject(bytes: Uint8Array): Promise<boolean> {
   if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) return false
   return (await import('@gladoffice/platform/zip-head')).isGladaudioPackage(bytes)

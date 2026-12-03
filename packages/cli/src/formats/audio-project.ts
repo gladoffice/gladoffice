@@ -5,13 +5,11 @@
  * here and every other source in the local browser; written back in its own form; packed and
  * unpacked. Loaded only when a command meets a project.
  */
-import { readFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
-import { unzipSync } from 'fflate'
+import { basename } from 'node:path'
 import type { AudioDoc } from '@gladoffice/audio-core'
+import { readPackageFolder } from '@gladoffice/platform/package-folder'
 import {
   decodeProject,
-  isNewerProject,
   packProject,
   ProjectError,
   readProject,
@@ -24,9 +22,10 @@ import {
   type SourceDecoder,
 } from '@gladoffice/audio-core/project'
 import { readInput } from '../fs'
-import { readOnlyPackage, readPackageFolder, writePackage } from '../package-folder'
+import { nodeDirectory } from '../node-directory'
+import { writePackage } from '../package-folder'
 import { BROWSER_INSTALL_HINT, CliError, EXIT, unavailable } from '../result'
-import { packageForm, type PackageForm } from '../sniff'
+import type { PackageForm } from '../sniff'
 import { findBrowser } from './diagrams'
 
 interface OpenedProject {
@@ -66,37 +65,12 @@ export function projectError(err: unknown, path: string): CliError | undefined {
 export async function projectEntries(path: string, form: PackageForm): Promise<ProjectEntries> {
   try {
     if (form === 'zip') return await unpackProject(readInput(path))
-    const entries = readPackageFolder(path)
-    // a final newline a person or a checkout gave `mimetype` is not part of the entry
-    const mimetype = entries.get('mimetype')
-    if (mimetype)
-      entries.set('mimetype', new TextEncoder().encode(new TextDecoder().decode(mimetype).trim()))
-    return entries
+    // only what GladOffice owns, each size checked before it is read (the app's reader);
+    // `mimetype`'s final newline a checkout gave it trimmed
+    return await readPackageFolder(nodeDirectory(path))
   } catch (err) {
     throw projectError(err, path) ?? err
   }
-}
-
-/**
- * Refuse to write over a project of a newer version at `abs`, even with --force: this
- * version would lose what it does not know (docs/format/gladaudio.md, Versions and
- * extensions). Only its `project.json` is read.
- */
-export function refuseNewerTarget(abs: string): void {
-  const form = packageForm(abs, 'gladaudio')
-  if (!form) return
-  let json: Uint8Array | undefined
-  try {
-    json =
-      form === 'folder'
-        ? readFileSync(join(abs, 'project.json'))
-        : unzipSync(readInput(abs), {
-            filter: (file) => file.name === 'project.json' && file.originalSize <= 64 << 20,
-          })['project.json']
-  } catch {
-    return
-  }
-  if (json && isNewerProject(new TextDecoder().decode(json))) throw readOnlyPackage(abs)
 }
 
 /** a decoder of the sources Node cannot read, when a browser is there */
@@ -116,8 +90,7 @@ export async function openProject(
 ): Promise<OpenedProject> {
   const entries = await projectEntries(path, form)
   try {
-    // a folder's files beside the project (a note) are left alone, with a warning
-    const pkg = await readProject(entries, { folder: form === 'folder' })
+    const pkg = await readProject(entries)
     const decode = browserDecoder(env)
     const { doc, info, warnings } = await decodeProject(pkg, decode ? { decode } : {})
     return { doc, info, form, warnings }

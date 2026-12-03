@@ -28,7 +28,7 @@ import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EditorContext } from '@gladoffice/platform'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { decodeAudio, decodeFailure, VIDEO } from './decode'
+import { decodeAudio, decodeFailure } from './decode'
 import { effectOp, type Effect } from './effects'
 import { en, text, uiLang, type Key, type Strings } from './i18n'
 import { Player } from './player'
@@ -409,15 +409,18 @@ export class AudioController {
           bytes = new Uint8Array(await file.arrayBuffer())
           const decoded = await decodeAudio(bytes, { signal })
           signal.throwIfAborted()
-          const channels = remap(
-            resample(decoded.channels, decoded.sampleRate, this.rate),
-            this.doc.channelCount,
+          // mixed down to the document's channels first, then resampled: no buffer per
+          // channel the document drops (as the project reader does)
+          const channels = resample(
+            remap(decoded.channels, this.doc.channelCount),
+            decoded.sampleRate,
+            this.rate,
           )
           // a project keeps the file's own bytes when its reader takes them back the same
-          // (docs/format/gladaudio.md, Media); a project's mix and a video's sound are written
-          // as render sources
+          // (docs/format/gladaudio.md, Media), judged by the bytes, never the name; a
+          // project's mix and a video's sound are written as render sources
           const name = (file as File).name ?? ''
-          if (!decoded.mixed && !VIDEO.test(name))
+          if (!decoded.mixed)
             (await import('@gladoffice/audio-core/source-keep')).keepImported(channels, {
               bytes,
               rate: decoded.sampleRate,

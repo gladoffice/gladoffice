@@ -290,6 +290,11 @@ One line each; the details are in the spec named, and the open questions are in
   warning; the ZIP form stays strict (docs/format/gladaudio.md, The package). The length of
   a mix is no format limit: the operations that mix the whole timeline refuse one past 4 GiB
   ("This project is too long to mix in memory"), and the project still opens and edits.
+  Codex round 2: in a project folder GladOffice owns only `mimetype`, `project.json` and
+  `media/<hash>.<ext>`, and never reads, writes, removes or commits any other file (this
+  replaces the note warning); one check before every write refuses a newer project and one
+  whose version cannot be read, and passes only a target that is not there; one limits table
+  and one ZIP reader for every reader, which counts only the sounds `project.json` names.
 
 ### Decided by the agent (change if you disagree)
 

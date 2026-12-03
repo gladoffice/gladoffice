@@ -12,7 +12,7 @@ import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
-import { decodeAudio, decodeFailure, isProject, VIDEO } from './decode'
+import { decodeAudio, decodeFailure, isProject } from './decode'
 import {
   ACCEPT,
   availableFormats,
@@ -131,10 +131,9 @@ export async function mountEditor(
   if (original && (await isProject(original.bytes))) {
     // the project with its tracks, clips and labels; its reader loads only now
     const bytes = original.bytes
-    // a folder's own files beside the project (a note) are left alone, with a warning
-    const folder = original.form === 'folder'
+    // a folder's files GladOffice does not own (a note) never reach the editor (The package)
     const opened = await opening(original, async (signal, decoding) =>
-      (await import('./project')).openProject(bytes, { signal, decoding, folder }),
+      (await import('./project')).openProject(bytes, { signal, decoding }),
     )
     doc = opened.doc
     info = opened.info
@@ -148,17 +147,16 @@ export async function mountEditor(
     bits = decoded.bits
     codec = decoded.codec
     // a project saved from this tab keeps the file's own bytes (docs/format/gladaudio.md,
-    // Media), never a video's; the tab holds them anyway, and the project writer keeps them
-    // only when its reader takes them back the same (`keepableSource`), so the first open
-    // loads none of that code
-    if (!VIDEO.test(file.name))
-      keepSourceMedia(decoded.channels, {
-        bytes: file.bytes,
-        rate: decoded.sampleRate,
-        channels: decoded.channels.length,
-        frames: decoded.channels[0]?.length ?? 0,
-        name: file.name,
-      })
+    // Media), never a video's, judged by its bytes; the tab holds them anyway, and the project
+    // writer keeps them only when they are no video and its reader takes them back the same
+    // (`keepableSource`), so the first open loads none of that code
+    keepSourceMedia(decoded.channels, {
+      bytes: file.bytes,
+      rate: decoded.sampleRate,
+      channels: decoded.channels.length,
+      frames: decoded.channels[0]?.length ?? 0,
+      name: file.name,
+    })
     doc = AudioDoc.fromChannels(decoded.channels, decoded.sampleRate, base(original.name))
     if (decoded.labels)
       doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels)

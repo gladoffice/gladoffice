@@ -641,6 +641,8 @@ export default {
   saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
   errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
   errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   saveFormat_lottie: 'Animasi Lottie (.json)',
   saveFormat_dotlottie: 'Animasi dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG Teroptimasi (.svg)',

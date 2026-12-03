@@ -9,6 +9,7 @@ import type {
   NavigateTarget,
 } from './agent'
 import type { ExportSettings } from './export-settings'
+import type { RangeReader } from './write-guard'
 import type { FontEmbedSetting, FontEmbedState } from './font-embed'
 import type { DirectoryHandleLike } from './directory-handle'
 import type { NewerFormat } from './newer-format'
@@ -697,6 +698,11 @@ export interface BrowserFileHandle {
   getFile(): Promise<File>
   /** Chromium: rename the file in its folder */
   move?(name: string): Promise<void>
+  /**
+   * the desktop app: the file read by ranges without transferring it whole, undefined when
+   * it is not there (what a save checks before writing over it)
+   */
+  ranges?(): Promise<RangeReader | undefined>
   isSameEntry?(other: unknown): Promise<boolean>
   queryPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
   requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>

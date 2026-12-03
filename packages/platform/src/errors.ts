@@ -12,6 +12,7 @@ export type PlatformErrorCode =
   | 'not-a-package'
   | 'newer-package'
   | 'newer-file'
+  | 'unchecked-target'
 
 export class PlatformError extends Error {
   readonly code: PlatformErrorCode

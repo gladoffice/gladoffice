@@ -371,6 +371,8 @@ export const en = {
   errorNotAPackage: '{name} is not a GladOffice document folder.',
   errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
   errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',

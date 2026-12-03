@@ -223,6 +223,8 @@ describe('audio projects in the CLI', () => {
     }
     const packed = await cli(['audio', 'pack', folder, zipped, '--force'], dir)
     expect(packed.json().message).toContain('read-only')
+    const unpacked = await cli(['audio', 'unpack', newer, folder], dir)
+    expect(unpacked.json().message).toContain('read-only')
     expect(JSON.parse(readFileSync(join(folder, 'project.json'), 'utf8')).minor).toBe(5)
     expect(existsSync(newer)).toBe(true)
   })
@@ -275,15 +277,22 @@ describe('audio projects in the CLI', () => {
     expect(readdirSync(outside)).toEqual([])
   })
 
-  it('a 1.0 project folder with a note beside it opens, and pack leaves the note out', async () => {
+  it('a project folder never reads, writes or removes a file it does not own; pack leaves it out', async () => {
     const dir = tempDir()
     const voice = tone(dir, 'voice.wav', 1, 0.25)
     const folder = join(dir, 'talk.gladaudio')
     const make = ['audio', 'apply', voice, '--ops', ops(dir, 'o.json', KEEP), '--out', folder]
     expect((await cli([...make, '--folder'], dir)).code).toBe(0)
     writeFileSync(join(folder, 'notes.txt'), 'mine')
+    writeFileSync(join(folder, '1'), 'a numeric name')
     const read = await cli(['audio', 'read', folder], dir)
     expect(read.code, read.stdout).toBe(0)
+    // edited in place: the note, edited meanwhile, stays as its owner left it
+    writeFileSync(join(folder, 'notes.txt'), 'edited')
+    const applied = await cli(['audio', 'apply', folder, '--ops', ops(dir, 'o.json', KEEP)], dir)
+    expect(applied.code, applied.stdout).toBe(0)
+    expect(readFileSync(join(folder, 'notes.txt'), 'utf8')).toBe('edited')
+    expect(existsSync(join(folder, '1'))).toBe(true)
     const zipped = join(dir, 'talk-zip.gladaudio')
     const packed = await cli(['audio', 'pack', folder, zipped], dir)
     expect(packed.code, packed.stdout).toBe(0)

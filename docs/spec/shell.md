@@ -2471,9 +2471,13 @@ never shows a download bar`.
   (`EditorCapture.saveAsFormat`); the shell then uses Save As and reopens the resulting
   file, as for an explicit type choice.
   Save As then first shows a dialog with a "Save as type" list, preselected on the
-  current format (the one the editor's title names, else the tab's file's: an editor
-  that opened a file as a new copy in another format, such as Sheets' `.xlsx` copy of
-  an `.xlsb`, edits that copy), and the selected type's caution (macros removed, formatting lost,
+  current format: the format the open file's bytes are (a GladOffice package's stored
+  `mimetype`, with its folder form: an Audio project named `Interview.wav` or a folder named
+  `Interview` is the project, not a WAV), else the one the editor's title names, else the tab's
+  file name's (an editor that opened a file as a new copy in another format, such as Sheets'
+  `.xlsx` copy of an `.xlsb`, edits that copy); "the same format" of a Save As is judged the
+  same way. Acceptance: `Save As judges the format by the document's bytes, not its name`
+  (`apps/web/tests/workspace-save-as.test.ts`). The dialog also shows the selected type's caution (macros removed, formatting lost,
   converted). A command search entry "Save as <type>" (command-search.md › Save as and export
   types) starts the same dialog on its type instead: `saveTab(tab, true, { preselect: id })`,
   fed by the `gladoffice-save-as-request` event (`detail: { format }`) that an editor in this

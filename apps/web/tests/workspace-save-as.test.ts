@@ -257,11 +257,99 @@ it('a linked Audio tab’s Save As in its project drops the link: its next Save 
   tab.saveFormats = [...formats, project]
   tab.link = { hostId: 'host', linkId: 'clip1', label: 'Voice' }
   tab.dirty = true
+  // the host's document, open in its own tab: what the linked tab sends it is recorded
+  const host = await mounted({ ...source, id: 'host', name: 'Host.docx' })
+  expect(host).not.toBe(tab)
+  const toHost: unknown[] = []
+  host.send = (message) => void toHost.push(message)
+  tab.link = { hostId: host.id, linkId: 'clip1', label: 'Voice' }
   f.askSaveFormat.mockResolvedValueOnce(project)
   expect(await workspace.saveTab(tab, true)).toBe(true)
   expect(tab.file?.name).toBe('Report.gladaudio')
   expect(tab.link).toBeUndefined()
+  // the next Save writes the project where Save As put it, and nothing reaches the host
+  f.files.save.mockClear()
+  save.mockImplementation(async () => ({ ...source, name: 'Report.gladaudio' }))
+  tab.dirty = true
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ id: source.id, name: 'Report.gladaudio' }),
+    { ...phases, saveAs: false },
+  )
+  expect(toHost).not.toContainEqual(expect.objectContaining({ type: 'linked-save' }))
 })
+
+/** an Audio project's formats: a flat sound first, then the project as a file and a folder */
+const audioFormats: SaveFormat[] = [
+  { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' },
+  {
+    id: 'gladaudio',
+    extensions: ['gladaudio'],
+    mimeType: 'application/vnd.gladoffice.audio+zip',
+    project: true,
+  },
+  {
+    id: 'gladaudio_folder',
+    extensions: ['gladaudio'],
+    mimeType: 'application/vnd.gladoffice.audio+zip',
+    folder: true,
+    project: true,
+  },
+]
+
+/** the first bytes of a `.gladaudio` package: a ZIP whose first entry is its stored `mimetype` */
+function audioProjectBytes(): Uint8Array {
+  const name = new TextEncoder().encode('mimetype')
+  const body = new TextEncoder().encode('application/vnd.gladoffice.audio+zip')
+  const header = new Uint8Array(30)
+  const view = new DataView(header.buffer)
+  view.setUint32(0, 0x04034b50, true)
+  view.setUint16(4, 20, true)
+  view.setUint32(18, body.length, true)
+  view.setUint32(22, body.length, true)
+  view.setUint16(26, name.length, true)
+  return Uint8Array.from([...header, ...name, ...body])
+}
+
+for (const [label, file, own] of [
+  [
+    'an Audio project named like a sound (Interview.wav)',
+    { name: 'Interview.wav', mimeType: 'audio/wav' },
+    'gladaudio',
+  ],
+  [
+    'an Audio project folder named without an extension (Interview)',
+    { name: 'Interview', mimeType: '', form: 'folder' as const },
+    'gladaudio_folder',
+  ],
+] as const)
+  it(`Save As judges the format by the document's bytes, not its name: ${label} preselects the project, and Save As WAV writes a copy`, async () => {
+    const project: OfficeFile = { ...source, ...file, id: 'interview', bytes: audioProjectBytes() }
+    const tab = await mounted(project, 'audio')
+    tab.saveFormats = audioFormats
+    tab.dirty = true
+    // the editor's own capture (Save and recovery copies) is the project, or the flat sound
+    save.mockImplementation(async (options) =>
+      options?.format === 'wav'
+        ? { ...project, name: 'Interview.wav', mimeType: 'audio/wav', bytes: new Uint8Array([1]) }
+        : project,
+    )
+    f.askSaveFormat.mockResolvedValueOnce(audioFormats[0])
+    expect(await workspace.saveTab(tab, true)).toBe(true)
+    expect(f.askSaveFormat).toHaveBeenCalledWith(
+      file.name,
+      audioFormats,
+      audioFormats.find((format) => format.id === own),
+      'audio',
+    )
+    // the flattened sound is a copy under its own id: the tab keeps its project
+    const [copy] = f.files.save.mock.calls[0] as [OfficeFile]
+    expect(copy.id).not.toBe(project.id)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(workspace.workspace.tabs.includes(tab)).toBe(true)
+    expect(tab.file).toMatchObject({ id: project.id, name: file.name })
+    expect(tab.dirty).toBe(true)
+  })
 
 it('a music-library piece’s first Save As in another format takes the written file as the tab’s own', async () => {
   // a library piece opens on a seeded file that was never saved (music-library.svelte.ts)

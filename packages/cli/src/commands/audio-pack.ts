@@ -10,7 +10,7 @@ import { basename } from 'node:path'
 import { readProject, type ProjectEntries } from '@gladoffice/audio-core/project'
 import { packPackage } from '@gladoffice/platform/package-folder'
 import { flagBool, type ParsedArgs } from '../args'
-import { projectEntries, projectError, refuseNewerTarget } from '../formats/audio-project'
+import { projectEntries, projectError } from '../formats/audio-project'
 import {
   absolutePath,
   assertAllowed,
@@ -31,27 +31,12 @@ const missing = (what: string) =>
   })
 
 /**
- * The project checked by the strict reader: its track count, and the entries a ZIP holds. A
- * folder's own files beside a project of this version (a note) stay out of the ZIP, whose
- * reader would refuse them (docs/format/gladaudio.md, The package).
+ * The project checked by the strict reader: its track count. A folder's entries are already
+ * only what GladOffice owns (docs/format/gladaudio.md, The package).
  */
-async function checked(
-  entries: ProjectEntries,
-  path: string,
-  folder = false,
-): Promise<{ tracks: number; entries: ProjectEntries }> {
+async function checked(entries: ProjectEntries, path: string): Promise<number> {
   try {
-    const pkg = await readProject(entries, { folder })
-    const kept =
-      folder && !pkg.newer
-        ? new Map(
-            [...entries].filter(
-              ([name]) =>
-                name === 'mimetype' || name === 'project.json' || name.startsWith('media/'),
-            ),
-          )
-        : entries
-    return { tracks: pkg.project.tracks.length, entries: kept }
+    return (await readProject(entries)).project.tracks.length
   } catch (err) {
     throw projectError(err, path) ?? err
   }
@@ -74,9 +59,9 @@ export async function pack(
       { reason: 'invalid_file', suggestion: 'pack the folder that holds the mimetype file' },
     )
   resolveInput(path, ctx)
-  const { tracks, entries } = await checked(await projectEntries(path, 'folder'), path, true)
+  const entries = await projectEntries(path, 'folder')
+  const tracks = await checked(entries, path)
   const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
-  refuseNewerTarget(output)
   await writeChecked(output, packPackage(entries))
   return {
     summary: `packed ${basename(path)} into ${basename(output)} (${tracks} track(s))`,
@@ -93,9 +78,9 @@ export async function unpack(
   if (!file) throw missing('<file.gladaudio>')
   if (!folder) throw missing('<folder>')
   const path = resolveInput(file, ctx)
-  const { tracks, entries } = await checked(await projectEntries(path, 'zip'), path)
+  const entries = await projectEntries(path, 'zip')
+  const tracks = await checked(entries, path)
   const output = resolveOutput(folder, ctx)
-  refuseNewerTarget(output)
   const update = packageForm(output, 'gladaudio') === 'folder'
   if (existsSync(output) && !update && !isEmptyFolder(output))
     throw new CliError(

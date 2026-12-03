@@ -19,15 +19,17 @@ import {
 } from 'node:fs'
 import { basename, dirname, extname, join, sep } from 'node:path'
 import {
-  GLADAUDIO_MEDIA,
   isFolderJunk,
   keepLineEnds,
   packageMimetype,
+  writeAudioFolder,
 } from '@gladoffice/platform/package-folder'
 import { GLADAUDIO_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { assertNotOpen } from './open-files'
 import { readInput, realizedPath, writeChecked, writeOutput } from './fs'
+import { assertNoLink, nodeDirectory } from './node-directory'
 import { CliError, EXIT } from './result'
+import { assertWritable } from './write-guard'
 import type { PackageForm } from './sniff'
 
 /** A package's entries by their `/`-separated path. */
@@ -47,29 +49,6 @@ function assertEntryPath(name: string): void {
     throw new CliError(EXIT.conversion, `unsafe package entry name: ${name}`, undefined, {
       reason: 'invalid_file',
     })
-}
-
-/**
- * Refuse an entry whose folders below `dir` (or the entry itself) include a link: the write
- * would land outside the package folder, and outside the allowed roots.
- */
-function assertNoLink(dir: string, name: string): void {
-  const parts = name.split('/')
-  for (let at = 1; at <= parts.length; at++) {
-    let link: boolean
-    try {
-      link = lstatSync(join(dir, ...parts.slice(0, at))).isSymbolicLink()
-    } catch {
-      return // not there yet: nothing below it is either
-    }
-    if (link)
-      throw new CliError(
-        EXIT.file,
-        `${parts.slice(0, at).join('/')} in ${dir} is a link: a package folder is written only into its own folders`,
-        undefined,
-        { reason: 'output_exists', suggestion: 'remove the link, or write into a new folder' },
-      )
-  }
 }
 
 /** Every regular file under `dir` (dot-entries and links left out), by its relative path. */
@@ -113,8 +92,8 @@ function pruneEmpty(dir: string, root: string): void {
 /**
  * Write `entries` as the folder `dir`: a file whose bytes are unchanged is not touched,
  * a new or changed one is replaced atomically, and a file the package no longer has is
- * removed (dot-entries and system files stay; of an audio project only the sounds of the
- * shape it writes go, docs/format/gladaudio.md). Refused while a GladOffice tab has the folder open.
+ * removed (dot-entries and system files stay; of an audio project only what GladOffice owns is
+ * written or removed, docs/format/gladaudio.md). Refused while a GladOffice tab has the folder open.
  * Returns the paths written and removed.
  */
 export async function writePackageFolder(
@@ -128,7 +107,14 @@ export async function writePackageFolder(
       reason: 'output_exists',
       suggestion: 'write the ZIP form to a file, or choose a folder path',
     })
+  // never over an audio project of a newer version (write-guard.ts)
+  await assertWritable(dir)
   mkdirSync(dir, { recursive: true })
+  // an audio project's: only what GladOffice owns (the platform's writer, as the app's)
+  if (packageMimetype(entries) === GLADAUDIO_MIMETYPE) {
+    const { written, removed } = await writeAudioFolder(nodeDirectory(dir, writeOutput), entries)
+    return { written, removed }
+  }
   // every folder an entry goes into is a real folder below `dir`, never a link out of it
   for (const name of entries.keys()) assertNoLink(dir, name)
   const old = readPackageFolder(dir)
@@ -144,13 +130,14 @@ export async function writePackageFolder(
     const out = before ? keepLineEnds(name, before, bytes) : bytes
     if (!out) continue
     const path = join(dir, ...name.split('/'))
+    // checked again right before the write: a checkout may have made a folder a link since
+    assertNoLink(dir, name)
     mkdirSync(dirname(path), { recursive: true })
     writeOutput(path, out)
     written.push(name)
   }
-  const audio = packageMimetype(entries) === GLADAUDIO_MIMETYPE
   for (const name of old.keys()) {
-    if (entries.has(name) || (audio && !GLADAUDIO_MEDIA.test(name))) continue
+    if (entries.has(name)) continue
     const path = join(dir, ...name.split('/'))
     rmSync(path, { force: true })
     pruneEmpty(dirname(path), dir)
@@ -159,20 +146,7 @@ export async function writePackageFolder(
   return { written, removed }
 }
 
-/**
- * The refusal to write over a package of a newer minor (docs/format/README.md, Versions and
- * extensions): this version ignored fields of it, and saving would lose them.
- */
-export const readOnlyPackage = (abs: string): CliError =>
-  new CliError(
-    EXIT.file,
-    `${basename(abs.replace(/[\\/]+$/, ''))} was made by a newer GladOffice and is read-only: this version never writes over it`,
-    undefined,
-    {
-      reason: 'output_exists',
-      suggestion: 'write a copy with --out <path> (Save As), or update GladOffice',
-    },
-  )
+export { readOnlyPackage } from './write-guard'
 
 /** Whether an output path names a package of this extension (`.gladdoc`, `.gladsheet`). */
 export const isPackagePath = (path: string, ext: string) =>

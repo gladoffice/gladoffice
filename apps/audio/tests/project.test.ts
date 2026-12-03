@@ -238,25 +238,6 @@ describe('the audio project file', () => {
       expect((await reopen(saved.bytes)).tracks).toHaveLength(3)
     }
   })
-
-  it("a project folder's own files beside it (a note) open with a warning", async () => {
-    const file = await projectFile()
-    const entries = unzipSync(file.bytes)
-    const bytes = zipSync({
-      mimetype: [entries.mimetype!, { level: 0 }],
-      ...Object.fromEntries(
-        Object.entries(entries)
-          .filter(([n]) => n !== 'mimetype')
-          .map(([n, b]) => [n, [b, { level: 0 }] as const]),
-      ),
-      'notes.txt': strToU8('mine'),
-    })
-    await open({ ...file, bytes, form: 'folder' })
-    await vi.waitFor(() =>
-      expect(ui.host.textContent).toContain('1 file in the project is not part of it'),
-    )
-    expect(ui.host.querySelectorAll('.au-track')).toHaveLength(2)
-  })
 })
 
 describe('a project too long to mix in memory', () => {

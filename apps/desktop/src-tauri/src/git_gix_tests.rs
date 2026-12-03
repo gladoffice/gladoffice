@@ -543,3 +543,47 @@ fn saves_one_after_another_each_commit_their_own_bytes() {
     }
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[cfg(unix)]
+#[test]
+fn turning_on_never_writes_through_a_dangling_gitattributes_link() {
+    let dir = temp("attributes-dangling");
+    let outside = temp("attributes-dangling-target");
+    let target = outside.join("missing");
+    std::os::unix::fs::symlink(&target, dir.join(".gitattributes")).unwrap();
+    Gix.open_or_init(&dir).unwrap();
+    assert!(std::fs::symlink_metadata(&target).is_err(), "the link's target is never made");
+    assert!(std::fs::symlink_metadata(dir.join(".gitattributes")).unwrap().file_type().is_symlink());
+    std::fs::remove_dir_all(&dir).unwrap();
+    std::fs::remove_dir_all(&outside).unwrap();
+}
+
+#[test]
+fn an_audio_folder_commit_stages_only_the_files_gladoffice_owns() {
+    let dir = temp("audio-owned");
+    Gix.open_or_init(&dir).unwrap();
+    let document = dir.join("song.gladaudio");
+    let media = "media/0123456789abcdef.wav";
+    // the user tracked a note of their own inside the folder
+    write(&document.join("notes.txt"), "the user's own\n");
+    let repo = gix::open(&dir).unwrap();
+    commit_path(&repo, &document.join("notes.txt"), "song.gladaudio/notes.txt", "Add notes", None).unwrap().unwrap();
+    let first: Files = vec![
+        ("mimetype".into(), b"application/vnd.gladoffice.audio+zip".to_vec()),
+        ("project.json".into(), b"{\"a\": 1}\n".to_vec()),
+        (media.into(), b"RIFF".to_vec()),
+    ];
+    for (name, bytes) in &first {
+        std::fs::create_dir_all(document.join(name).parent().unwrap()).unwrap();
+        std::fs::write(document.join(name), bytes).unwrap();
+    }
+    Gix.commit(&document, "Save: song.gladaudio", Some(&first)).unwrap().unwrap();
+    // the next save no longer plays the sound; the note was never one of its entries
+    let second: Files = vec![first[0].clone(), ("project.json".into(), b"{\"a\": 2}\n".to_vec())];
+    assert_eq!(Gix.changes(&document, &second).unwrap(), [media, "project.json"]);
+    let id = Gix.commit(&document, "Save: song.gladaudio", Some(&second)).unwrap().unwrap();
+    let tracked = [".gitattributes", "song.gladaudio/mimetype", "song.gladaudio/notes.txt", "song.gladaudio/project.json"];
+    assert_eq!(tree_paths(&dir, &id), tracked, "the note stays, the sound goes");
+    assert_eq!(index_paths(&dir), tracked);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

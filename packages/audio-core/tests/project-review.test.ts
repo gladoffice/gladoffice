@@ -3,12 +3,12 @@
 // version read first, one limits table for the reader and the writer, extensions on labels and
 // sources, the bytes a project keeps, and its sounds as views into the file.
 import { describe, expect, it } from 'vitest'
-import { GLADAUDIO_MEDIA } from '@gladoffice/platform/package-folder'
+import { AUDIO_MEDIA_PATH, GLADAUDIO_VERSION } from '@gladoffice/platform/audio-package'
 import { AudioDoc, READ_ONLY, silentClips } from '../src/model'
 import { applyAudioOps, applyAudioOpsSync } from '../src/ops'
 import { decodeProject, projectBytes, readProject, writeProject } from '../src/project'
 import { encodeFlacFile } from '../src/flac'
-import { MEDIA_FILE } from '../src/project-fields'
+import { GLADAUDIO_MINOR, GLADAUDIO_SCHEMA, NEWER_MEDIA_FILE } from '../src/project-fields'
 import { mediaExtOf } from '../src/project-media'
 import { keepSourceMedia, sourceMediaOf } from '../src/source-media'
 import { keepableSource } from '../src/source-keep'
@@ -255,10 +255,14 @@ describe('.gladaudio review decisions', () => {
     for (const note of notes) expect(note.bytes.buffer).toBe(saved.buffer)
   })
 
-  it('a folder save removes only sounds of the shape the reader takes', () => {
-    expect(GLADAUDIO_MEDIA.source).toBe(
-      MEDIA_FILE.source.replace(/\((?!\?)/g, '(?:').replace('(?:[0-9a-f]{16})', '[0-9a-f]{16}'),
+  it('the platform owns the sounds the reader takes, of any version, and writes this version', () => {
+    expect(AUDIO_MEDIA_PATH.source).toBe(
+      NEWER_MEDIA_FILE.source
+        .replace(/\((?!\?)/g, '(?:')
+        .replace('(?:[0-9a-f]{16})', '[0-9a-f]{16}')
+        .replace('(?:[a-z0-9]{1,10})', '[a-z0-9]{1,10}'),
     )
+    expect(GLADAUDIO_VERSION).toEqual([GLADAUDIO_SCHEMA, GLADAUDIO_MINOR])
   })
 
   it('a read-only document (a newer minor) refuses every edit, a batch of ops included', async () => {

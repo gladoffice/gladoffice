@@ -101,14 +101,20 @@ describe('.gladaudio limits and damaged input', () => {
     await expect(readProject(zip)).rejects.toThrow('project.json declares more than 64 MiB')
   })
 
-  it('a 1.0 folder ignores a file it does not know, with a warning; its ZIP form and a bad sound name still refuse', async () => {
+  it('a file the project does not own is refused; a sound project.json does not name is warned about, never counted', async () => {
     const entries = await writeProject(twoTracks(), INFO)
     const note = new Map(entries).set('notes.txt', new Uint8Array([104, 105]))
-    const pkg = await readProject(note, { folder: true })
-    expect(pkg.warnings.map((w) => [w.code, w.file])).toContainEqual(['unknown_entry', 'notes.txt'])
     await expect(readProject(note)).rejects.toThrow('notes.txt: not an entry of an audio project')
+    // a sound a save cut short left behind: not counted against the 2 GiB, and named
+    const left = new Uint8Array(8)
+    Object.defineProperty(left, 'length', { value: 2 * 1024 ** 3 - 1 })
+    const pkg = await readProject(new Map(entries).set('media/00000000000000ff.wav', left))
+    expect(pkg.warnings.map((w) => [w.code, w.file])).toContainEqual([
+      'unknown_entry',
+      'media/00000000000000ff.wav',
+    ])
     const badSound = new Map(entries).set('media/take.wav', new Uint8Array(12))
-    await expect(readProject(badSound, { folder: true })).rejects.toThrow(
+    await expect(readProject(badSound)).rejects.toThrow(
       'media/take.wav: not an entry of an audio project',
     )
   })

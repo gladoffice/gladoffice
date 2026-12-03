@@ -47,8 +47,13 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   history"). A `.gitattributes` GladOffice wrote (it holds the first of those lines) that
   lacks lines a later format added gets them at the next save, committed alone ("Update file
   settings") before the save's commit; its other lines stay, and a `.gitattributes` of the
-  user's own, or one that is a link (to a shared file outside the repository, say), is never
-  changed.
+  user's own, or one that is a link (to a shared file outside the repository, say, or a
+  dangling one when history is turned on), is never changed, and its target never made.
+- **What a save commits of an audio project folder.** GladOffice owns only `mimetype`,
+  `project.json` and `media/<16 hex>.<ext>` of a `.gladaudio` folder (gladaudio.md, The
+  package): a commit stages additions, changes and deletions of those paths only, and every
+  other path in the folder (a note the user tracked) keeps its tree and index entry. Other
+  packages commit their serialized entries as the folder's whole subtree.
 - **Remembered.** The app keeps the folders turned on in `git-folders.json` in its config
   folder. A document is in a git folder when its path is in one of them; its repository is
   the one git finds from the document. A tab restored from the last session takes its file's

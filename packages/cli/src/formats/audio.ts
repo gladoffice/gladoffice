@@ -56,12 +56,10 @@ export interface OpenedAudio {
   project?: Awaited<ReturnType<typeof import('./audio-project').openProject>>
 }
 
-/** the sound of a video is a render source, never the video (docs/format/gladaudio.md, Media) */
-const VIDEO = /\.(?:mp4|m4v|mov|webm|mkv)$/i
-
 /**
  * Note a decoded file's bytes by the channels its clips hold, so a project saved from it
- * keeps the file as it is (docs/format/gladaudio.md, Media)
+ * keeps the file as it is (docs/format/gladaudio.md, Media); judged by its bytes, never its
+ * name: the sound of a video is a render source, never the video
  */
 function noted(
   channels: Channels,
@@ -69,7 +67,6 @@ function noted(
   file: string,
   decoded: { channels: Channels; sampleRate: number },
 ): Channels {
-  if (VIDEO.test(file)) return channels
   // kept only when the project reader takes the bytes back the same, never a video's
   return keepImported(channels, {
     bytes,

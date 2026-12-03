@@ -677,6 +677,8 @@ pub fn run() {
             git_folder::git_compare,
             git_folder::git_set_note,
             read_file,
+            package_folders::file_size,
+            package_folders::read_file_range,
             write_file,
             pick_save_document,
             write_document,
