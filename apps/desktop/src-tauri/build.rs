@@ -10,7 +10,6 @@ pub const COMMANDS: &[&str] = &[
     "list_dir",
     "make_dir",
     "remove_path",
-    "rename_entry",
     "git_folders",
     "git_folder_enable",
     "git_folder_disable",

@@ -919,6 +919,30 @@ fn a_tracked_dot_entry_below_a_new_file_leaves_the_index() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
+#[test]
+fn a_staged_name_that_is_not_utf8_keeps_its_index_entry() {
+    let (dir, document) = project("staged-odd");
+    let repo = gix::open(&dir).unwrap();
+    let blob = repo.write_blob(b"staged by the user").unwrap().detach();
+    let odd: &[u8] = b"report.gladdoc/n\xffte.txt";
+    let mut index = repo.open_index().unwrap();
+    index.dangerously_push_entry(
+        Default::default(),
+        blob,
+        gix::index::entry::Flags::empty(),
+        gix::index::entry::Mode::FILE,
+        odd.as_bstr(),
+    );
+    index.sort_entries();
+    index.write(Default::default()).unwrap();
+    write(&document.join("text/document.gdt"), "an edit\n");
+    Gix.commit(&document, "Save", Some(&saved(&document))).unwrap().unwrap();
+    let index = gix::open(&dir).unwrap().open_index().unwrap();
+    let kept = index.entries().iter().find(|entry| entry.path(&index) == odd.as_bstr());
+    assert_eq!(kept.map(|entry| entry.id), Some(blob), "the staged contents stay");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 #[cfg(unix)]
 #[test]
 fn a_name_that_is_not_utf8_is_never_committed() {

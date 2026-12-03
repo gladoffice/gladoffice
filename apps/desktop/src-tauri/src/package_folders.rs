@@ -93,41 +93,28 @@ pub fn make_dir(grants: State<'_, Grants>, path: String) -> Result<(), String> {
 /// recursive: a folder that is not empty (something came into it after the save listed it)
 /// is left as it is, without an error (docs/spec/gladdoc.md, Ownership).
 #[tauri::command]
-pub fn remove_path(grants: State<'_, Grants>, path: String) -> Result<(), String> {
+pub fn remove_path(grants: State<'_, Grants>, path: String, kind: Option<String>) -> Result<(), String> {
     grants.check_folder(&path)?;
     if grants.is_granted_folder(&path) {
         return Err("A granted folder is not removed.".into());
     }
-    remove_entry(Path::new(&path))
+    remove_entry(Path::new(&path), kind.as_deref())
 }
 
-/// A file in a granted folder renamed within that folder (a save's backup), never over an
-/// existing entry (docs/spec/gladdoc.md, Package folders).
-#[tauri::command]
-pub fn rename_entry(grants: State<'_, Grants>, folder: String, from: String, to: String) -> Result<(), String> {
-    grants.check_folder(&folder)?;
-    rename_within(Path::new(&folder), &from, &to)
-}
-
-fn rename_within(folder: &Path, from: &str, to: &str) -> Result<(), String> {
-    let plain = |name: &str| !name.is_empty() && name != "." && name != ".." && !name.contains(['/', '\\']);
-    if !plain(from) || !plain(to) {
-        return Err(format!("{from} cannot be renamed to {to} inside its folder."));
-    }
-    let (source, target) = (folder.join(from), folder.join(to));
-    let failed = |error: std::io::Error| format!("Cannot rename {}: {error}", source.display());
-    if !std::fs::symlink_metadata(&source).map_err(failed)?.is_file() {
-        return Err(format!("{} is not a file.", source.display()));
-    }
-    if std::fs::symlink_metadata(&target).is_ok() {
-        return Err(format!("{} exists already.", target.display()));
-    }
-    std::fs::rename(&source, &target).map_err(failed)
-}
-
-fn remove_entry(path: &Path) -> Result<(), String> {
+/// `kind` (`file`, `directory`): the entry is looked at again and removed only when it still
+/// is a regular file (never a link) or a folder; anything else, or nothing there, is left.
+fn remove_entry(path: &Path, kind: Option<&str>) -> Result<(), String> {
     let failed = |error: std::io::Error| format!("Cannot remove {}: {error}", path.display());
-    let meta = std::fs::symlink_metadata(path).map_err(failed)?;
+    let meta = match std::fs::symlink_metadata(path) {
+        Err(error) if kind.is_some() && error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        meta => meta.map_err(failed)?,
+    };
+    match kind {
+        Some("file") if !meta.is_file() => return Ok(()),
+        Some("directory") if !meta.is_dir() => return Ok(()),
+        Some("file" | "directory") | None => {}
+        Some(other) => return Err(format!("{other} is not a kind of entry.")),
+    }
     if !meta.is_dir() {
         return std::fs::remove_file(path).map_err(failed);
     }
@@ -135,6 +122,32 @@ fn remove_entry(path: &Path) -> Result<(), String> {
         Err(_) if std::fs::read_dir(path).is_ok_and(|mut inside| inside.next().is_some()) => Ok(()),
         done => done.map_err(failed),
     }
+}
+
+/// A file's bytes, refused past `max` on the file as opened: opened without waiting (a pipe
+/// put where a file was never blocks), read only when it is a regular file, and at most
+/// `max + 1` bytes, whatever size was listed before (docs/spec/gladdoc.md, Package folders).
+pub fn read_at_most(path: &Path, max: Option<u64>) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+    let failed = |error: std::io::Error| format!("Cannot read {}: {error}", path.display());
+    let mut options = std::fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::custom_flags(&mut options, libc::O_NONBLOCK);
+    let file = options.open(path).map_err(failed)?;
+    if !file.metadata().map_err(failed)?.is_file() {
+        return Err(format!("{} is not a file.", path.display()));
+    }
+    let mut bytes = Vec::new();
+    let Some(max) = max else {
+        (&file).read_to_end(&mut bytes).map_err(failed)?;
+        return Ok(bytes);
+    };
+    file.take(max + 1).read_to_end(&mut bytes).map_err(failed)?;
+    if bytes.len() as u64 > max {
+        return Err(format!("{} is larger than the {max} bytes a document may hold.", path.display()));
+    }
+    Ok(bytes)
 }
 
 #[cfg(test)]
@@ -159,21 +172,61 @@ mod tests {
     }
 
     #[test]
-    fn a_file_is_renamed_within_its_folder_and_never_over_another() {
-        let dir = std::env::temp_dir().join(format!("gladoffice-rename-{}", std::process::id()));
+    fn an_entry_that_changed_kind_is_left_by_remove_path() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-kind-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("y.png")).unwrap();
+        std::fs::write(dir.join("old"), b"theirs").unwrap();
+        // a file planned for removal is now a folder, a folder now a file: both are left
+        remove_entry(&dir.join("y.png"), Some("file")).unwrap();
+        remove_entry(&dir.join("old"), Some("directory")).unwrap();
+        assert!(dir.join("y.png").is_dir());
+        assert_eq!(std::fs::read(dir.join("old")).unwrap(), b"theirs");
+        // a link is never a regular file to remove
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(dir.join("old"), dir.join("link")).unwrap();
+            remove_entry(&dir.join("link"), Some("file")).unwrap();
+            assert!(std::fs::symlink_metadata(dir.join("link")).is_ok());
+        }
+        // gone meanwhile: nothing to do
+        remove_entry(&dir.join("missing"), Some("file")).unwrap();
+        remove_entry(&dir.join("old"), Some("file")).unwrap();
+        remove_entry(&dir.join("y.png"), Some("directory")).unwrap();
+        assert!(!dir.join("old").exists() && !dir.join("y.png").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_read_past_its_limit_is_refused_on_the_opened_file() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-read-max-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("cover.png");
+        // listed small, grown before it is read
+        std::fs::write(&file, vec![7u8; 4096]).unwrap();
+        assert!(read_at_most(&file, Some(16)).unwrap_err().contains("larger"));
+        assert_eq!(read_at_most(&file, Some(4096)).unwrap().len(), 4096);
+        assert_eq!(read_at_most(&file, None).unwrap().len(), 4096);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_pipe_put_where_a_file_was_is_refused_without_waiting() {
+        use std::os::unix::ffi::OsStrExt;
+        let dir = std::env::temp_dir().join(format!("gladoffice-fifo-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("assets"), b"old").unwrap();
-        std::fs::write(dir.join("taken"), b"theirs").unwrap();
-        rename_within(&dir, "assets", ".assets.gladoffice-backup").unwrap();
-        assert_eq!(std::fs::read(dir.join(".assets.gladoffice-backup")).unwrap(), b"old");
-        assert!(!dir.join("assets").exists());
-        // never over an existing entry, never out of the folder
-        assert!(rename_within(&dir, ".assets.gladoffice-backup", "taken").is_err());
-        assert_eq!(std::fs::read(dir.join("taken")).unwrap(), b"theirs");
-        for to in ["../out", "a/b", "..", ""] {
-            assert!(rename_within(&dir, ".assets.gladoffice-backup", to).is_err(), "{to}");
-        }
+        let fifo = dir.join("cover.png");
+        let name = std::ffi::CString::new(fifo.as_os_str().as_bytes()).unwrap();
+        assert_eq!(unsafe { libc::mkfifo(name.as_ptr(), 0o600) }, 0);
+        // a blocking open would wait for a writer forever: the read runs aside, with a deadline
+        let (done, result) = std::sync::mpsc::channel();
+        let path = fifo.clone();
+        std::thread::spawn(move || {
+            let _ = done.send((read_at_most(&path, Some(16)).is_err(), read_at_most(&path, None).is_err()));
+        });
+        assert_eq!(result.recv_timeout(std::time::Duration::from_secs(5)), Ok((true, true)));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -185,10 +238,10 @@ mod tests {
         std::fs::create_dir_all(dir.join("empty")).unwrap();
         std::fs::write(dir.join("old/.keep"), b"a sync client's").unwrap();
         std::fs::write(dir.join("a.png"), b"x").unwrap();
-        remove_entry(&dir.join("old")).unwrap();
+        remove_entry(&dir.join("old"), Some("directory")).unwrap();
         assert!(dir.join("old/.keep").exists(), "never recursive");
-        remove_entry(&dir.join("empty")).unwrap();
-        remove_entry(&dir.join("a.png")).unwrap();
+        remove_entry(&dir.join("empty"), Some("directory")).unwrap();
+        remove_entry(&dir.join("a.png"), None).unwrap();
         assert!(!dir.join("empty").exists() && !dir.join("a.png").exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }

@@ -209,21 +209,7 @@ pub fn body_bytes(body: &InvokeBody) -> Option<Cow<'_, [u8]>> {
 #[tauri::command]
 fn read_file(grants: State<'_, Grants>, path: String, max: Option<u64>) -> Result<Response, String> {
     grants.check(&path)?;
-    read_at_most(Path::new(&path), max).map(Response::new)
-}
-
-/// A file's bytes, refused past `max` on the file as opened: at most `max + 1` bytes are
-/// read, whatever size was listed before (docs/spec/gladdoc.md, Package folders).
-fn read_at_most(path: &Path, max: Option<u64>) -> Result<Vec<u8>, String> {
-    use std::io::Read;
-    let failed = |error: std::io::Error| format!("Cannot read {}: {error}", path.display());
-    let Some(max) = max else { return std::fs::read(path).map_err(failed) };
-    let mut bytes = Vec::new();
-    std::fs::File::open(path).map_err(failed)?.take(max + 1).read_to_end(&mut bytes).map_err(failed)?;
-    if bytes.len() as u64 > max {
-        return Err(format!("{} is larger than the {max} bytes a document may hold.", path.display()));
-    }
-    Ok(bytes)
+    package_folders::read_at_most(Path::new(&path), max).map(Response::new)
 }
 
 /// The bytes are the request body; the percent-encoded path is a header.
@@ -612,7 +598,6 @@ pub fn run() {
             package_folders::list_dir,
             package_folders::make_dir,
             package_folders::remove_path,
-            package_folders::rename_entry,
             git_folder::git_folders,
             git_folder::git_folder_enable,
             git_folder::git_folder_disable,
@@ -737,19 +722,6 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_read_past_its_limit_is_refused_on_the_opened_file() {
-        let dir = std::env::temp_dir().join(format!("gladoffice-read-max-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let file = dir.join("cover.png");
-        // listed small, grown before it is read
-        std::fs::write(&file, vec![7u8; 4096]).unwrap();
-        assert!(read_at_most(&file, Some(16)).unwrap_err().contains("larger"));
-        assert_eq!(read_at_most(&file, Some(4096)).unwrap().len(), 4096);
-        assert_eq!(read_at_most(&file, None).unwrap().len(), 4096);
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
 
     #[test]
     fn grants_are_saved_and_restored_so_in_place_save_survives_a_restart() {

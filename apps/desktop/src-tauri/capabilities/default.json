@@ -19,7 +19,6 @@
     "allow-list-dir",
     "allow-make-dir",
     "allow-remove-path",
-    "allow-rename-entry",
     "allow-git-folders",
     "allow-git-folder-enable",
     "allow-git-folder-disable",

@@ -518,7 +518,8 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
         if !mine.contains(&at) {
             return false;
         }
-        let path = path.to_str_lossy();
+        // a name that is not UTF-8 is never the document's: its entry stays as staged
+        let Ok(path) = path.to_str() else { return false };
         if !(path == rel || path.starts_with(&folder)) {
             return false;
         }
