@@ -115,16 +115,63 @@ Info becomes its MP4 tags` (`tags.test.ts`).
   closes Inspect document and asks the tab's editor to open File › Document properties
   (`ShellToEditor` `document-properties`, `EditorHandle.documentProperties()`), Info first.
 
-## CLI and MCP
+## Agents (CLI, MCP and the app)
 
-- `docs read`, `sheet read`, `slides read` and `design read` (and their MCP tools) give
-  `detail.info`, the document's Info (fields with a value only).
-- One op per domain, `setDocumentInfo {title?, description?, keywords?, authors?, license?,
-licenseText?, source?, language?, subject?, category?, company?}` (`docs apply`, `sheet
-apply`, `slides apply`, `design apply`): the fields given are set (an empty string or list
-  removes one), the others stay; `author` and `comments` are refused with the field's name
-  (`authors`, `description`). A CLI op, not one the
-  app's agent calls: it changes the file's properties, not the document's content.
+Owner rule, 2026-12-03: everything a user can do, the in-app agent can do. Info is read and
+set the same way by the app's agents (the AI panel, and the live tab of `live_connect`:
+agent-rpc.md, agent-connector.md) and by the CLI and MCP.
+
+- **One op.** `setDocumentInfo {title?, description?, keywords?, authors?, license?,
+licenseText?, source?, language?, …}` is defined once, `@gladoffice/gladformat/metadata-op`
+  (`infoOpEntry`, `infoOpError`, `patchInfo`), and is an op of every domain's shared
+  catalog, so `guide <domain>` and the in-app `guide` print the same entry. The fields given
+  are set (an empty string or list removes one), the others stay; `author` and `comments`
+  are refused with the field's name (`authors`, `description`), a field the domain does not
+  take with the reason, a malformed value with its path; a refused op changes nothing. A
+  domain takes the fields its file can hold: Office's three (`subject`, `category`,
+  `company`) in Docs, Sheets, Slides and Design; the common metadata only in SVG; the PDF
+  and image fields below.
+- **Read.** Each domain's read gives the Info, fields with a value only: `detail.info` of
+  `docs read`, `sheet read`, `slides read`, `design read`, `pdf read` and `image read`, and
+  `info` of `svg read` (and their MCP tools); in the app, the read below.
+- **In the app** the op goes through the same path as the dialog's OK, so it is saved,
+  marked unsaved and undone exactly as the user's own change:
+
+| Domain                                                 | In-app op                                                    | Path (as the dialog's OK)                                                               | Read in the app                       |
+| ------------------------------------------------------ | ------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ------------------------------------- |
+| Docs                                                   | `apply_ops` op `setDocumentInfo`, alone in its call          | the session's `docInfo` choice: unsaved, not an undo step                               | `get_document_context`'s `Info:` line |
+| Sheets                                                 | `propose_operations` op `setDocumentInfo`, alone in its call | the bridge's `docInfo.choose`: unsaved, not an undo step                                | `get_workbook_context`'s `Info:` line |
+| Design, Website & App, Video, decks (`.glad` and pptx) | `design_apply` op `setDocumentInfo` (group `document`)       | the document's `info`, in the batch's one undo step; unsaved                            | `design_read`'s `info`                |
+| SVG                                                    | `svg_apply` op `setDocumentInfo` (group `document`)          | the model's `info`, in the batch's one step of the editor's history; unsaved            | `svg_read`'s `info`                   |
+| Image                                                  | `image_apply` op `setDocumentInfo` (group `document`)        | the picture's `info`, in the batch's one undo step; unsaved                             | `image_read`'s `Info:` line           |
+| PDF                                                    | `pdf_metadata_set`                                           | `runDocumentOp('properties')`, as Properties' OK: one history entry, ModDate set to now | `pdf_metadata_read`                   |
+
+Docs and Sheets keep Info out of the document's history (Editors, above), so a run that
+set it is not undone by the run's Undo; the dialog shows the new values and the next save
+writes them. A design, a drawing and a picture undo it with the run's other changes.
+
+- **On the command line** `docs apply`, `sheet apply` and `slides apply` write the fields
+  into the file they save (`withInfoPatch`, after the Office repair); `design apply`, `svg
+apply` and `image apply` run the op on the document like any other; `pdf apply` runs it on
+  the open PDF and leaves ModDate as it was (the same batch on the same file gives the same
+  bytes).
+- **PDF** (the PDF prefix, agent-editors.md: `pdf_metadata_set`, group `document`): the
+  Info dictionary and the catalog's `/Lang`. `title` ↔ `Title`; `authors` ↔ `Author`, the
+  names joined with `"; "` (read: split at `;`, role `author`); `description` ↔ `Subject`;
+  `keywords` ↔ `Keywords` joined with `"; "` (read: split at `;` or `,`); `language` ↔
+  `/Lang`, the primary language only (an emptied language writes an empty `/Lang`, which
+  reads as none: PDFium cannot remove the key); and the PDF's own `creator` ↔ `Creator` (the
+  Properties dialog's Creator). `license`, `licenseText` and `source` are refused: the PDF
+  editor writes no XMP. `pdf_metadata_read` gives these fields and, read-only, `producer`,
+  `creationDate` and `modDate`.
+- **Image** (`setDocumentInfo` in `image_apply`, group `document`): `title`, `description`,
+  `authors`, `license`, `licenseText` and `source`, the fields a PNG holds; `keywords` and
+  `language` are refused (no PNG keyword holds them). A PNG save writes them as `iTXt`
+  chunks (UTF-8, after `IHDR`): `Title` ← `title`, `Author` ← the names joined with `"; "`,
+  `Description` ← `description`, `Copyright` ← `license`, else `licenseText`, `Source` ←
+  `source`. Opening a PNG reads them back (`tEXt` and `iTXt`; `Author` split at `;`;
+  `Copyright` is `license` when it is an SPDX expression, else `licenseText`). The other
+  formats save without Info (no metadata writer); the info stays with the open picture.
 
 ## Acceptance
 
@@ -160,7 +207,26 @@ Editors:
 - `Edit… opens Document properties in the tab` (`apps/web/tests/components/hidden-data-dialog.test.ts`)
 
 CLI (`packages/cli/tests/doc-info.test.ts`): `read reports the Info of docx, xlsx, pptx and
-.glad`, `setDocumentInfo writes the Info and leaves the other fields`, `a .gladdoc and a .gladsheet keep the Info setDocumentInfo writes`.
+.glad`, `setDocumentInfo writes the Info and leaves the other fields`, `a .gladdoc and a .gladsheet keep the Info setDocumentInfo writes`,
+`every domain's catalog lists the shared Info op`, `pdf apply sets the Info and pdf read
+reports it`, `image apply sets the Info and a PNG keeps it through image read`.
+
+Agents:
+
+- `older names and misspellings are refused with the field to use`, `a patch sets the
+fields given, removes the emptied ones and keeps the others`
+  (`packages/gladformat/tests/metadata-op.test.ts`)
+- `the agent's setDocumentInfo stores the Info as the dialog does and the context shows it`
+  (Docs: `apps/docs/tests/renderer/agent-doc-info.test.ts`; Sheets:
+  `apps/sheets/tests/agent-doc-info.test.ts`)
+- `setDocumentInfo is one undo step and design_read shows the Info`
+  (`packages/artboard/src/agent/surface-ops.test.ts`)
+- `svg_apply setDocumentInfo is one history step and svg_read shows it`
+  (`apps/svg/src/agent/surface.test.ts`)
+- `image_apply setDocumentInfo is one undo step and image_read shows it`, `a PNG save
+carries the Info and opening it reads it back` (`packages/image-editor`)
+- `pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it`
+  (`apps/pdf/tests/app/`)
 
 E2E (`e2e/web/document-info.spec.ts`, Chromium): `Docs keeps edited Info through save and
 reopen`, `Sheets keeps edited Info through save and reopen`, `Slides keeps edited Info through

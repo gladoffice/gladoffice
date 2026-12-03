@@ -2013,7 +2013,7 @@ one chunk on use; the worker side stays out`.
       `release(owner)`: an agent's run, the Upscale dialog and its result going in, a fill, a
       filter…); one owner's release never ends another's hold, and a tool's or a mode's code
       loading has its own flag (`loadingTool`, which also refuses a press), never the lock.
-      *Landed* (`landed`): every edit that awaits is tracked while it lands (`pending`: a
+      _Landed_ (`landed`): every edit that awaits is tracked while it lands (`pending`: a
       text commit or restyle waiting for its font, the Text tool's box opening, a paste's or a
       drop's decode, Add picture, Make shape, a release still running such as Patch's,
       Rasterize, which acts on the layer active at the click after the restyles before it); a
@@ -2024,7 +2024,7 @@ one chunk on use; the worker side stays out`.
       Blur's, the press's selection step such as the wand's, Move's drag rendered before a
       paste landing can apply its frame); the tracked edits land; then what is open is applied
       (`finishPending`: a text box, the Move frame, a mode). Apply and Open in a new tab in Edit
-      image read the picture after it. *Save* never runs during a long action, and is one
+      image read the picture after it. _Save_ never runs during a long action, and is one
       itself: every Save (Ctrl/⌘+S, the menu, an AI's, a copy in another format) is landed
       first, before the picture is known to be unchanged, and waits while any long action
       holds the editor (an agent's batch until it ends or rolls back, Smart Upscale & Enhance's
@@ -2036,11 +2036,11 @@ one chunk on use; the worker side stays out`.
       the place its picture was read at, so an edit made while the bytes are written stays
       unsaved. A recovery copy is declined while busy and taken once it ends, and never ends a
       held press. The Brush's Rasterize question, like the Layer menu's row, acts on the layer
-      it was asked for. *Start:* a long action
+      it was asked for. _Start:_ a long action
       first **quiesces** (`quiesce`: landed, and no other long action holds the editor; an
       agent's batch and Repeat Filter alike, Repeat Filter one after another); only then does
       it hold the lock and open its undo group, so nothing earlier joins it. A run stopped while
-      it waits (for a held tool's release too) holds nothing and applies nothing. *While held:*
+      it waits (for a held tool's release too) holds nothing and applies nothing. _While held:_
       the whole editor is inert but what is marked `data-busy-exempt` (the job's notice with its
       Cancel, Smart Upscale & Enhance's and Remove Background's dialogs; `inertExcept`), which
       covers every control (menus and Feather, options, mode buttons, Layers column, frame
@@ -2104,7 +2104,7 @@ disabled with the reason`, `Cancel and Escape close it and change nothing`, `App
 with the scale chosen and the estimate`, `the preview shows the alpha the job keeps`, `a failed
 download offers a retry`, `the first-use note keeps its size while the download runs, whatever
 the worker counts` (one number, `firstUseMegabytes`; the progress bar is a share of the
-worker's own count); (`packages/cutout/tests/upscale-model.test.ts`, onnxruntime-web
+    worker's own count); (`packages/cutout/tests/upscale-model.test.ts`, onnxruntime-web
     WebAssembly in Node) `the model upscales a small picture 4x and tiled equals whole` (with
     colours hidden under transparency changing no visible pixel); (`tests/upscale.test.ts`)
     `upscaling 2x resizes every layer and replaces the active one in one undo step`, `keep size
@@ -2537,7 +2537,14 @@ an attached picture decodes adds nothing`). Remove
     only, since the CLI opens and saves no animation;
   - **retouch**: spot healing, healing brush, clone stamp, dodge or burn, blur or
     sharpen brush as strokes along a list of points (Retouch ops, below), and
-    **content-aware fill** of the selection (Strokes and outlines, below).
+    **content-aware fill** of the selection (Strokes and outlines, below);
+  - **document:** `setDocumentInfo {title?, description?, authors?, license?, licenseText?,
+source?}`, the picture's Info (owner decision, 2026-12-03; the shared op of
+    document-info.md, Agents, with the fields a PNG holds): it sets the picture's `info`
+    in the batch's one undo step and the picture is unsaved; `image_read` gives an `Info:`
+    line, and on the command line `detail.info`. A PNG save writes it and opening a PNG
+    reads it (Formats, Info). The editor has no dialog for it. Acceptance:
+    `image_apply setDocumentInfo is one undo step and image_read shows it`.
 - **Retouch ops** (audit P3; no switch: they ship in Alpha (owner decision, 2026-11-19)
   and reach the agent through the existing `image_apply`). Each op is one stroke of the
   tool of the same name (Paint tools, Retouch tools), run by the tool's own pixel code: the
@@ -2900,6 +2907,15 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   editor → Formats, Save options). Apply in the
   modal hands back PNG, or JPEG when the picture came in as JPEG and has no transparency (so
   a photo does not grow tenfold in the document).
+- **Info** (owner decision, 2026-12-03; document-info.md, Agents): a PNG save of a picture
+  with `info` (still, animated or with a palette) carries it as `iTXt` chunks (UTF-8,
+  uncompressed, no language tag) right after `IHDR`: `Title` ← `title`, `Author` ← the
+  authors' names joined with `"; "`, `Description` ← `description`, `Copyright` ←
+  `license`, else `licenseText`, `Source` ← `source`; nothing without info, so a picture
+  without it saves byte for byte as before. Opening a PNG reads those keywords from `tEXt`
+  and `iTXt` into `info` (`Author` split at `;`, role `author`; `Copyright` is `license`
+  when it is an SPDX expression, else `licenseText`). The other formats save no Info (no
+  metadata writer). Acceptance: `a PNG save carries the Info and opening it reads it back`.
 - **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
   really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
   WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for
