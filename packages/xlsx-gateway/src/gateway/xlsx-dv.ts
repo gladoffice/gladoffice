@@ -4,7 +4,12 @@
 /// rule set of a dirty sheet and this module rewrites the worksheet's
 /// `<dataValidations>` section from it (mirroring the CF/filter recipe).
 /// Mappings are the exact inverse of the read-side install in App.tsx.
-import { escapeAttribute, escapeElementText } from '@gladoffice/ooxml-repair/opc'
+import {
+  escapeAttribute,
+  escapeElementText,
+  setAttribute,
+  strictTagAttributes,
+} from '@gladoffice/ooxml-repair/opc'
 
 export class DvEditError extends Error {}
 
@@ -80,7 +85,8 @@ export function applyDvRules(
 
 const DV_SECTION_RE =
   /<dataValidations\b[^>]*>([\s\S]*?)<\/dataValidations>|<dataValidations\b[^>]*\/>/
-const DV_ENTRY_RE = /<dataValidation\b[^>]*?\/>|<dataValidation\b[^>]*>[\s\S]*?<\/dataValidation>/g
+const DV_ENTRY_RE =
+  /<dataValidation\b(?:[^>"']|"[^"]*"|'[^']*')*?\/>|<dataValidation\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/dataValidation>/g
 
 function appendDvRules(
   worksheetXml: string,
@@ -94,16 +100,21 @@ function appendDvRules(
   // an existing rule loses the areas the batch takes over; a multi-area sqref keeps the rest
   const kept: string[] = []
   for (const entry of section?.[1] ? [...section[1].matchAll(DV_ENTRY_RE)].map((m) => m[0]) : []) {
-    const sqref = /\bsqref="([^"]*)"/.exec(entry)?.[1] ?? ''
+    // the anchor read with the package's attribute reader (either quote); a rule whose
+    // anchor cannot be read is kept as written, never dropped
+    const open = /^<(?:[^>"']|"[^"]*"|'[^']*')*>/.exec(entry)?.[0]
+    const sqref = open === undefined ? undefined : strictTagAttributes(open)?.get('sqref')
+    if (open === undefined || sqref === undefined) {
+      kept.push(entry)
+      continue
+    }
     const areas = sqref.split(/\s+/).filter(Boolean)
     const remaining = areas.filter((area) => !replaced.has(normalizeRef(area)))
     if (remaining.length === 0) continue
     kept.push(
       remaining.length === areas.length
         ? entry
-        : // function replacer: a surviving area's text is document-controlled and a
-          // string replacement would expand $& / $1 / $` in it (xlsx-gateway.ts:2152)
-          entry.replace(/\bsqref="[^"]*"/, () => `sqref="${remaining.join(' ')}"`),
+        : setAttribute(open, 'sqref', remaining.join(' ')) + entry.slice(open.length),
     )
   }
   const entries = [...kept, ...rules.map(serializeRule)]

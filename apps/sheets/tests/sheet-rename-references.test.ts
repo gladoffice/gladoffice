@@ -4,6 +4,7 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
+import { applyDvRules } from '@gladoffice/xlsx-gateway/gateway/xlsx-dv'
 import { applyCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   renameSheetInFormula,
@@ -574,5 +575,106 @@ describe('anchors, grid edges and writers (Codex r10)', () => {
     const saved = await applyCellEditsToXlsx(source, [], insertRowOn('Data'))
     expect(performance.now() - started).toBeLessThan(4000)
     expect(await dataXml(saved.buffer)).toContain('<f>A8020*2</f>')
+  })
+})
+
+describe('final regression check (Codex r11)', () => {
+  const ext = (body: string) =>
+    '<extLst><ext uri="{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}" ' +
+    'xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" ' +
+    'xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main">' +
+    body +
+    '</ext></extLst></worksheet>'
+  const dataWith = (edit: (sheet: string) => string) =>
+    reshaped((parts) => {
+      dropChain(parts)
+      parts.set('xl/worksheets/sheet1.xml', edit(parts.get('xl/worksheets/sheet1.xml')!))
+    })
+  const dataXml = async (buffer: Buffer) => (await text(buffer, 'xl/worksheets/sheet1.xml'))!
+  const onData = (kind: 'insert-rows' | 'remove-rows', index: number) => [
+    { sheetName: 'Data', ops: [{ kind, index, count: 1 }] },
+  ]
+
+  it('an x14 range ending at the last row stays inside the grid', async () => {
+    const source = await dataWith((sheet) =>
+      sheet.replace(
+        '</worksheet>',
+        ext(
+          '<x14:dataValidations count="1"><x14:dataValidation type="list"><x14:formula1>' +
+            '<xm:f>Other!$A$1:$A$2</xm:f></x14:formula1><xm:sqref>B2:B1048576</xm:sqref>' +
+            '</x14:dataValidation></x14:dataValidations>',
+        ),
+      ),
+    )
+    const saved = await applyCellEditsToXlsx(source, [], onData('insert-rows', 0))
+    expect(await dataXml(saved.buffer)).toContain('<xm:sqref>B3:B1048576</xm:sqref>')
+  })
+
+  it('a deleted row takes its sparklines with it before the others move', async () => {
+    const sparkline = (cell: string, source: string) =>
+      `<x14:sparkline><xm:f>${source}</xm:f><xm:sqref>${cell}</xm:sqref></x14:sparkline>`
+    const source = await dataWith((sheet) =>
+      sheet.replace(
+        '</worksheet>',
+        ext(
+          '<x14:sparklineGroups><x14:sparklineGroup><x14:sparklines>' +
+            sparkline('D2', 'Other!A2:C2') +
+            sparkline('D3', 'Other!A3:C3') +
+            '</x14:sparklines></x14:sparklineGroup></x14:sparklineGroups>',
+        ),
+      ),
+    )
+    const saved = await applyCellEditsToXlsx(source, [], onData('remove-rows', 2))
+    const sheet = await dataXml(saved.buffer)
+    expect(sheet).toContain(sparkline('D2', 'Other!A2:C2'))
+    expect(sheet).not.toContain('Other!A3:C3')
+    expect(sheet.match(/<xm:sqref>D2<\/xm:sqref>/g)).toHaveLength(1)
+  })
+
+  it('a range written high to low survives a deletion elsewhere as written', async () => {
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      replaceIn(
+        parts,
+        'xl/worksheets/sheet2.xml',
+        '<v>1</v>',
+        '<f>SUM(Data!A10:Data!A5)</f><v>1</v>',
+      )
+    })
+    const saved = await applyCellEditsToXlsx(source, [], onData('remove-rows', 19))
+    expect(await otherXml(saved.buffer)).toContain('<f>SUM(Data!A10:Data!A5)</f>')
+  })
+
+  it('a row move that would split a link destination is still refused', async () => {
+    const source = await otherWith(
+      '<hyperlinks><hyperlink ref="B1" location="Data!A2:A4"/></hyperlinks>',
+    )
+    await expect(
+      applyCellEditsToXlsx(
+        source,
+        [],
+        [{ sheetName: 'Data', ops: [{ kind: 'move-rows', index: 2, count: 1, before: 5 }] }],
+      ),
+    ).rejects.toThrow(/partially overlaps/)
+  })
+
+  it('appending a validation keeps a rule whose anchor is single-quoted', () => {
+    const sheet =
+      '<worksheet><sheetData/><dataValidations count="1">' +
+      "<dataValidation type='list' sqref='B2'><formula1>\"a,b\"</formula1></dataValidation>" +
+      '</dataValidations></worksheet>'
+    const saved = applyDvRules(
+      sheet,
+      [
+        {
+          ranges: [{ startRow: 2, endRow: 2, startColumn: 2, endColumn: 2 }],
+          rule: { type: 'list', formula1: '"x,y"', allowBlank: true },
+        },
+      ],
+      { append: true },
+    )
+    expect(saved).toContain("sqref='B2'")
+    expect(saved).toContain('sqref="C3"')
+    expect(saved).toContain('<dataValidations count="2">')
   })
 })

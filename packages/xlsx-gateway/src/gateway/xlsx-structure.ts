@@ -679,7 +679,9 @@ function shiftLocation(location: string, sheetName: string, shift: Shift, axis: 
   try {
     target = shiftFormulaText(split.target, sheetName, shift, axis)
   } catch (error) {
-    if (error instanceof StructuralShiftError) return location
+    // only a deletion leaves the text; a move whose destination cannot be one range
+    // still refuses, so a link is never silently retargeted
+    if (error instanceof StructuralShiftError && !shift.swap && shift.deleted) return location
     throw error
   }
   return target === split.target ? location : `${formatSheetQualifier(split.sheet)}!${target}`
@@ -1547,9 +1549,49 @@ function moveRangeList(value: string, shift: Shift, axis: Axis): string | null {
   const moved = value
     .split(/\s+/)
     .filter((ref) => ref !== '')
-    .map((ref) => moveRefRange(ref, shift, axis))
+    // the one grid-edge rule: a far end stops at the last row or column
+    .map((ref) => clampToGrid(moveRefRange(ref, shift, axis)))
     .filter((ref): ref is string => ref !== null)
   return moved.length === 0 ? null : moved.join(' ')
+}
+
+const SQREF_OWNERS = new Set(['sparkline', 'dataValidation', 'conditionalFormatting'])
+
+function shiftSqrefElements(xml: string, shift: Shift, axis: Axis): string {
+  const elements =
+    scanElements(xml, (local) => local === 'sqref' || SQREF_OWNERS.has(local), true) ?? []
+  const owners = elements.filter((element) => SQREF_OWNERS.has(element.local))
+  const spans: { start: number; end: number; text: string }[] = []
+  const removed: { start: number; end: number }[] = []
+  for (const element of elements) {
+    if (element.local !== 'sqref' || element.text === undefined) continue
+    if (removed.some((span) => span.start <= element.start && element.start < span.end)) continue
+    const moved = moveRangeList(element.text, shift, axis)
+    if (moved === null) {
+      // the innermost sparkline or rule holding it
+      const owner = owners
+        .filter(
+          (candidate) => candidate.start < element.start && candidate.contentEnd > element.start,
+        )
+        .at(-1)
+      if (owner === undefined) continue
+      const end = xml.indexOf('>', owner.contentEnd) + 1
+      removed.push({ start: owner.start, end })
+      continue
+    }
+    if (moved === element.text.trim()) continue
+    spans.push({
+      start: element.contentStart,
+      end: element.contentEnd,
+      text: escapeElementText(moved),
+    })
+  }
+  return spliceSpans(xml, [
+    ...removed.map((span) => ({ ...span, text: '' })),
+    ...spans.filter(
+      (span) => !removed.some((gone) => gone.start <= span.start && span.start < gone.end),
+    ),
+  ])
 }
 
 function elementsNamed(tag: string): RegExp {
@@ -1580,19 +1622,10 @@ function transformRangedFeatures(xml: string, shift: Shift, axis: Axis): string 
       editAnchor(element, attribute, (value) => moveRangeList(value, shift, axis)),
     )
   }
-  // x14 sparklines, validation and formatting keep their cells in <xm:sqref> text
-  const sqrefs = scanElements(result, (local) => local === 'sqref', true) ?? []
-  result = spliceSpans(
-    result,
-    sqrefs.flatMap((element) => {
-      if (element.text === undefined) return []
-      const moved = moveRangeList(element.text, shift, axis)
-      if (moved === null || moved === element.text.trim()) return []
-      return [
-        { start: element.contentStart, end: element.contentEnd, text: escapeElementText(moved) },
-      ]
-    }),
-  )
+  // x14 sparklines, validation and formatting keep their cells in <xm:sqref> text (read
+  // only when the sheet has one: a values-only sheet is not scanned twice); one whose cells
+  // are all deleted goes with its sparkline or rule, before the survivors move
+  if (result.includes('sqref>')) result = shiftSqrefElements(result, shift, axis)
   result = result.replace(
     /(<dataValidations\b[^>]*\bcount=")[0-9]+("[^>]*>)([\s\S]*?)(<\/dataValidations>)/g,
     (_full, prefix: string, mid: string, inner: string, close: string) => {
@@ -1746,8 +1779,11 @@ export function shiftFormulaText(
   for (const { first, second, separator, start, end } of scanSheetRanges(formula)) {
     if (!applies(first)) continue
     const token = second === undefined ? first.address : `${first.address}:${second.address}`
-    const upper = token.toUpperCase()
+    // A10:A5 is read as A5:A10, so only a shift that really deletes its cells refuses it,
+    // and one that leaves it in place leaves its text as written
+    const upper = orderedRange(token.toUpperCase())
     const shifted = clampToGrid(shiftReferenceToken(upper, shift, axis))
+    if (shifted === upper) continue
     if (shifted === null) {
       throw new StructuralShiftError(
         `A formula references the deleted range (${token}) — deletion aborted.`,
@@ -1763,6 +1799,17 @@ export function shiftFormulaText(
     at = end
   }
   return at === 0 ? formula : result + formula.slice(at)
+}
+
+/// A cell range with its ends ordered low to high in rows and columns (an anchor mark
+/// travels with its row or column); any other address as given.
+function orderedRange(token: string): string {
+  const cells = token.split(':').map((end) => /^(\$?)([A-Z]{1,3})(\$?)([0-9]+)$/.exec(end))
+  const [a, b] = cells
+  if (cells.length !== 2 || !a || !b) return token
+  const [left, right] = lettersToColumn(a[2]!) <= lettersToColumn(b[2]!) ? [a, b] : [b, a]
+  const [top, bottom] = Number(a[4]) <= Number(b[4]) ? [a, b] : [b, a]
+  return `${left[1]}${left[2]}${top[3]}${top[4]}:${right[1]}${right[2]}${bottom[3]}${bottom[4]}`
 }
 
 function shiftReferenceToken(token: string, shift: Shift, axis: Axis): string | null {
