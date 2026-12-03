@@ -569,7 +569,9 @@ make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
       both, or on Escape wherever the focus is while it is open (the focus goes back to
       the speaker only from inside the popover), an editor frame's too: the frame tells the
       shell of an Escape (the `escape` message) and keeps the key. Its code is a chunk of its own, loaded on
-      the first hover or focus of a speaker, never with the shell or a file's opening.
+      the first hover or focus of a speaker, never with the shell or a file's opening; the
+      service worker precaches that chunk with the shell, so the popover opens offline too
+      (coordinator, 2026-12-03; `tools/check-web-build.mjs` checks it).
     - Sources with a transport take the commands:
       - Music (`seek` within the score). A first Play still preparing its audio is
         silent; a later wait for audio (a resume, a seek) keeps the tab playing.
@@ -583,7 +585,10 @@ make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
       - The Video editor's timeline while it plays or is paused part-way: the commands
         drive the timeline, which drives its clips and audio tracks (a timeline that plays
         only an audio track shows the speaker too). A seek to the end stops there, and a
-        timeline played to its end is over, not paused.
+        timeline played to its end is over, not paused. The timeline counts as sounding only
+        when the video has something to hear (`documentHasSound`: an audio track, a shown
+        clip neither muted nor at volume 0, or a transition or effect sound); a text-only
+        video plays without a speaker.
       - Otherwise the artboard's clips (Slides, Design): the heard clips pause, play on and
         stop together; `seek`, `stop` and the position follow the clip heard latest (it
         started, or was unmuted or turned up), never a muted one. A paused clip plays on only while it is still on the page; a play the
@@ -601,6 +606,10 @@ paused until a clip plays on, a refused play can be retried, a removed clip neve
 another plays becomes the one the tab follows`, `a transport (the video
 timeline) takes the commands, not the clips under it`, `the video timeline is the tab's
 transport: pause, seek, play and stop` (`packages/artboard/src/media/audible.test.ts`),
+      `a video has sound from an unmuted clip, an audio track or an effect sound, and none
+from text` (`packages/artboard/src/sound/sounds.test.ts`), `the tab's playback popover
+chunk is in the shell precache, so it opens offline`
+      (`tools/tests/check-web-build-lazy.test.mjs`),
       `the speaker button pauses and
 resumes without switching the tab`, `the tab's progress line follows the position`,
       `the playback popover opens on hover and focus and closes on Escape`, `the slider is

@@ -35,6 +35,7 @@
   import ElementRows from './ElementRows.svelte'
   import SceneStrip from './SceneStrip.svelte'
   import { addClipMenu } from './addClip'
+  import { documentHasSound } from '../../sound/sounds'
   import { getEditorConfig } from '../config'
   import { drag } from './drag'
   import { clock, rulerLabel, timeline, TIMELINE, timelineRoom } from './state.svelte'
@@ -75,6 +76,11 @@
 
   $effect(() => {
     timeline.length = length
+  })
+  // a text-only video plays without a speaker on the shell's tab (shell.md, Playback control)
+  const audible = $derived(documentHasSound(editor.doc))
+  $effect(() => {
+    timeline.audible = audible
   })
 
   const px = (ms: number) => (ms * timeline.zoom) / 1000

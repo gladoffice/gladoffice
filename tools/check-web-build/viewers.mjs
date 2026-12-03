@@ -474,6 +474,23 @@ const fileLockModules = [
   },
 ]
 
+/**
+ * The tab's playback popover loads on first hover, but opens offline too: its chunk is in the
+ * service worker's shell precache (docs/spec/shell.md, Playback control on the tab).
+ */
+export function playbackPrecacheErrors(report, shellFiles) {
+  const precached = new Set(shellFiles)
+  const chunks = Object.entries(report.modules)
+    .filter(([, modules]) =>
+      modules.some((id) => /apps\/web\/src\/components\/TabPlaybackPanel\.svelte/.test(id)),
+    )
+    .map(([chunk]) => chunk.replace(/^worker:/, ''))
+  if (!chunks.length) return ["The tab's playback popover is in no chunk"]
+  return chunks
+    .filter((file) => !precached.has(file))
+    .map((file) => `The tab's playback popover (${file}) is not in the shell precache`)
+}
+
 /** The same-file lock loads after a file opens: none of it is in the initial shell or a first open. */
 export function fileLockErrors(report, preload = {}) {
   return onUseErrors(report, preload, fileLockModules)

@@ -69,6 +69,24 @@ export function documentSounds(doc: Pick<ArtboardDocument, 'pages'>): Map<string
   return out
 }
 
+/**
+ * Whether the document has anything to hear: an audio track not at volume 0, a shown clip
+ * neither muted nor at volume 0, or a transition or effect sound. A video without one shows
+ * no speaker on the shell's tab while it plays (docs/spec/shell.md, Playback control on the tab).
+ */
+export function documentHasSound(doc: Pick<ArtboardDocument, 'pages' | 'audio'>): boolean {
+  if (doc.audio?.some((clip) => clip.volume !== 0)) return true
+  const heard = (els: readonly CanvasElement[]): boolean =>
+    els.some((el) =>
+      el.hidden
+        ? false
+        : el.type === 'group'
+          ? heard(el.children)
+          : el.type === 'media' && el.volume !== 0 && el.clip?.muted !== true,
+    )
+  return doc.pages.some((page) => heard(page.elements)) || documentSounds(doc).size > 0
+}
+
 /** the sounds of page `index` and of the next page, which a show readies as it shows the page */
 export function nearSounds(doc: Pick<ArtboardDocument, 'pages'>, index: number): EffectSound[] {
   const out = new Map<string, EffectSound>()

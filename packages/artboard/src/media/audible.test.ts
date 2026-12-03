@@ -240,6 +240,15 @@ it("the video timeline is the tab's transport: pause, seek, play and stop", asyn
   const report = vi.fn()
   watch = watchSound(root, report)
   timeline.length = 20_000
+  // a video with nothing to hear (text only) shows no speaker while it plays
+  timeline.audible = false
+  timeline.play()
+  flushSync()
+  expect(report).not.toHaveBeenCalled()
+  timeline.pause()
+  flushSync()
+  expect(report).not.toHaveBeenCalled()
+  timeline.audible = true
   timeline.play()
   flushSync()
   expect(report).toHaveBeenLastCalledWith(true, expect.objectContaining({ length: 20 }))
