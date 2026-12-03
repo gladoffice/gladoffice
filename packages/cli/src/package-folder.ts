@@ -56,15 +56,42 @@ const notPackage = (dir: string, what: string) =>
     reason: 'invalid_file',
   })
 
-/** Every regular file under `dir` (dot-entries and links left out), by its relative path. */
-function walk(dir: string, prefix: string, found: string[], maxParts: number): void {
+/**
+ * A folder listed once: its regular files (the package's entries), every other entry by kind
+ * (`other`: a link, a FIFO, a device, never read, written or removed), and the folders that
+ * hold a dot-entry or an `other` at any depth, which a save never removes.
+ */
+interface Listing {
+  files: string[]
+  kinds: Map<string, 'file' | 'directory' | 'other'>
+  keeps: Set<string>
+}
+
+/** List `dir` into `found`; whether it holds a dot-entry or an `other`. */
+function walk(dir: string, prefix: string, found: Listing, maxParts: number): boolean {
+  let keeps = false
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (hidden(entry.name)) continue
+    if (hidden(entry.name)) {
+      keeps = true
+      continue
+    }
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name
-    if (entry.isDirectory()) walk(join(dir, entry.name), rel, found, maxParts)
-    else if (entry.isFile()) found.push(rel)
-    if (found.length > maxParts) throw notPackage(dir, `more than ${maxParts} files`)
+    if (entry.isDirectory()) {
+      found.kinds.set(rel, 'directory')
+      if (walk(join(dir, entry.name), rel, found, maxParts)) {
+        found.keeps.add(rel)
+        keeps = true
+      }
+    } else if (entry.isFile()) {
+      found.kinds.set(rel, 'file')
+      found.files.push(rel)
+    } else {
+      found.kinds.set(rel, 'other')
+      keeps = true
+    }
+    if (found.files.length > maxParts) throw notPackage(dir, `more than ${maxParts} files`)
   }
+  return keeps
 }
 
 /**
@@ -122,8 +149,14 @@ export function readPackageFolder(
   dir: string,
   limits: ZipLimits = DEFAULT_ZIP_LIMITS,
 ): PackageEntries {
-  const names: string[] = []
-  walk(dir, '', names, limits.maxParts)
+  return readListed(dir, limits).entries
+}
+
+/** The entries of a package folder and the listing they were read from. */
+function readListed(dir: string, limits: ZipLimits): { entries: PackageEntries; listing: Listing } {
+  const listing: Listing = { files: [], kinds: new Map(), keeps: new Set() }
+  walk(dir, '', listing, limits.maxParts)
+  const names = listing.files
   let total = 0
   for (const name of names) {
     const size = lstatSync(join(dir, ...name.split('/'))).size
@@ -142,7 +175,7 @@ export function readPackageFolder(
     left -= data.byteLength
     entries.set(name, data)
   }
-  return entries
+  return { entries, listing }
 }
 
 /**
@@ -166,6 +199,8 @@ function assertNoLink(dir: string, name: string): void {
           reason: 'invalid_file',
         },
       )
+    // a plain file on the way: nothing below it (the plan clears it before writing)
+    if (!stat.isDirectory()) return
   }
 }
 
@@ -178,11 +213,31 @@ function pruneEmpty(dir: string, root: string): void {
   }
 }
 
+/** the manifests a package's reader starts from: written after every file they name */
+const MANIFESTS = ['document.json', 'workbook.json']
+
+/** `mimetype` first, the manifests last, the rest by name (as the app's folder save) */
+function writeOrder(names: Iterable<string>): string[] {
+  const rank = (path: string) => (path === 'mimetype' ? 0 : MANIFESTS.includes(path) ? 2 : 1)
+  return [...names].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0))
+}
+
+const conflict = (path: string, why: string) =>
+  new CliError(EXIT.file, `${path}: ${why}; the package is not written`, undefined, {
+    reason: 'invalid_file',
+  })
+
 /**
- * Write `entries` as the folder `dir`: a file whose bytes are unchanged is not touched,
- * a new or changed one is replaced atomically, and a file the package no longer has is
- * removed (dot-entries stay). Refused while a GladOffice tab has the folder open.
- * Returns the paths written and removed.
+ * Write `entries` as the folder `dir`, with the rules of the app's folder save
+ * (`@gladoffice/platform/package-folder`, docs/spec/gladdoc.md): plan, then write. The plan
+ * lists the folder once and refuses, before anything is written, an entry that is a file and
+ * a folder of others at once, a link on an entry's way, a folder holding a dot-entry or a
+ * link where a file goes, and a folder the package's reader could not open again (count).
+ * Then a file whose bytes are unchanged is not touched, a new or changed one is replaced
+ * atomically (`mimetype` first, the manifest last; a plain file or folder in its way is
+ * removed just before), and the files the package no longer has are removed after, with the
+ * folders left empty; a dot-entry, a link or a folder that holds one is never removed.
+ * Refused while a GladOffice tab has the folder open. Returns the paths written and removed.
  */
 export async function writePackageFolder(
   dir: string,
@@ -190,6 +245,12 @@ export async function writePackageFolder(
   limits: ZipLimits = DEFAULT_ZIP_LIMITS,
 ): Promise<{ written: string[]; removed: string[] }> {
   for (const name of entries.keys()) assertEntryPath(name)
+  const folders = new Set<string>()
+  for (const name of entries.keys())
+    for (let at = name.indexOf('/'); at > 0; at = name.indexOf('/', at + 1))
+      folders.add(name.slice(0, at))
+  for (const name of entries.keys())
+    if (folders.has(name)) throw conflict(name, 'both a file and a folder of other entries')
   await assertNotOpen(realizedPath(dir))
   if (existsSync(dir) && !lstatSync(dir).isDirectory())
     throw new CliError(EXIT.file, `not a folder: ${dir}`, undefined, {
@@ -198,15 +259,50 @@ export async function writePackageFolder(
     })
   mkdirSync(dir, { recursive: true })
   for (const name of entries.keys()) assertNoLink(dir, name)
-  const old = readPackageFolder(dir, limits)
-  const root = realpathSync(dir)
-  const written: string[] = []
-  const removed: string[] = []
-  for (const [name, bytes] of entries) {
+  // the plan: the folder listed once, every refusal before anything is written
+  const { entries: old, listing } = readListed(dir, limits)
+  const writes: { name: string; out: Uint8Array; clear: string[] }[] = []
+  const cleared = new Set<string>()
+  for (const name of writeOrder(entries.keys())) {
+    const clear: string[] = []
+    const parts = name.split('/')
+    for (let i = 1; i < parts.length; i++) {
+      const prefix = parts.slice(0, i).join('/')
+      // a plain file where a folder goes is an old entry: removed just before, once
+      if (listing.kinds.get(prefix) === 'file' && !cleared.has(prefix)) {
+        cleared.add(prefix)
+        clear.push(prefix)
+      }
+    }
+    const found = listing.kinds.get(name)
+    if (found === 'other') throw conflict(name, 'a link or special file is in its place')
+    if (found === 'directory') {
+      if (listing.keeps.has(name)) throw conflict(name, 'a folder holding dot-files or links')
+      clear.push(name)
+    }
     const before = old.get(name)
     // a text file a checkout gave CRLF line ends is not written again for that alone
-    const out = before ? keepLineEnds(name, before, bytes) : bytes
-    if (!out) continue
+    const out = before ? keepLineEnds(name, before, entries.get(name)!) : entries.get(name)!
+    if (out) writes.push({ name, out, clear })
+  }
+  // the folder as it will be, within the limits its reader opens it with
+  let kept = 0
+  for (const [path, kind] of listing.kinds)
+    if (kind === 'other' || (kind === 'directory' && listing.keeps.has(path) && !folders.has(path)))
+      kept++
+  if (entries.size + folders.size + kept > limits.maxParts)
+    throw notPackage(dir, `the saved folder would hold more than ${limits.maxParts} entries`)
+
+  const root = realpathSync(dir)
+  const written: string[] = []
+  const gone = new Set<string>()
+  for (const { name, out, clear } of writes) {
+    for (const rel of clear) {
+      assertNoLink(dir, rel)
+      assertInside(root, join(dir, ...rel.split('/')))
+      rmSync(join(dir, ...rel.split('/')), { recursive: true, force: true })
+      gone.add(rel)
+    }
     const path = join(dir, ...name.split('/'))
     // checked before a folder is made and again at the moment of writing: the folder may
     // have changed since the start (the moment between the last check and the write stays:
@@ -218,14 +314,16 @@ export async function writePackageFolder(
     writeOutput(path, out)
     written.push(name)
   }
-  for (const name of old.keys()) {
+  const removed: string[] = []
+  for (const name of [...old.keys()].sort()) {
     if (entries.has(name)) continue
+    removed.push(name)
+    if (gone.has(name) || [...gone].some((rel) => name.startsWith(`${rel}/`))) continue
     const path = join(dir, ...name.split('/'))
     assertNoLink(dir, name)
     assertInside(root, path)
     rmSync(path, { force: true })
     pruneEmpty(dirname(path), dir)
-    removed.push(name)
   }
   return { written, removed }
 }
