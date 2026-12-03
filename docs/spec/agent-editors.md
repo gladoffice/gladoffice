@@ -944,7 +944,14 @@ keeps the flow order`).
     sized to the cell; anything else keeps its size, centred in its cell; every cell loses
     its rotation. Nothing moves, and the op is refused, when the group could not be made
     (an element already as deep as groups nest) or the gaps leave no room in the box for
-    cells of at least 1 px. The Position button (two or more selected elements, like the
+    cells of at least 1 px. A refused op is a rejection whose reason names the rules ("a
+    honeycomb takes two or more top-level elements, no element already nested as deep as
+    groups go, and a box with room for cells of at least 1 px after the gaps"), so the agent
+    can change its input (`arrange-ops.test.ts`: `a refused honeycomb names the rule an
+element as deep as groups nest breaks`). From the Position button
+    a refused arrangement is silent: nothing changes, no undo step is added and the selection
+    stays as it was; there is no message (owner decision, 2026-12-04: no new UI). The
+    Position button (two or more selected elements, like the
     op) takes the selection in reading order (rows
     within half the smallest height of each other count as one row). The elements
     become one group, in the given order, that carries `honeycomb: {columns, gap}`
