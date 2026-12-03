@@ -2,11 +2,7 @@
 // Document properties: Info (docs/spec/document-info.md): its fields, without any reader, so
 // a dialog, the `.glad` format and the CLI can name them at no cost. Info is the common
 // metadata (docs/format/README.md, Common metadata) and three fields of Office's own.
-import {
-  METADATA_FIELDS,
-  cleanMetadata,
-  type Metadata,
-} from '@gladoffice/gladformat/metadata'
+import { METADATA_FIELDS, cleanMetadata, type Metadata } from '@gladoffice/gladformat/metadata'
 
 /** Office's fields beside the common metadata: `dc:subject`, `cp:category`, `Company` */
 export const OFFICE_INFO_FIELDS = ['subject', 'category', 'company'] as const
