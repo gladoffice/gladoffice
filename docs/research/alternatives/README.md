@@ -86,6 +86,18 @@ the method.
   example the download size of a web port that does not exist), the cell or the note says
   'estimate' and gives its basis. 'Measured' means a byte count of a public file fetched on the
   date given; 'vendor' and 'claim' mean the project's own statement, not checked by us.
+- **Templates / assets** (added 2026-12-03). Each table with a templates, assets or library row gives
+  published COUNTS where a vendor states them, with the date and the source in the file's Sources.
+  The form is "free: N (account and licence terms) · paid: M": free means usable without paying
+  (the cell says if an account is needed); "?" means the vendor publishes no number or no free
+  and paid split. A few counts are ours, made by counting listings or files on the date given, and
+  say so. GladOffice's libraries are free, CC0 or public domain, need no account and work offline.
+  The big commercial suites (Canva, Adobe, Microsoft) hold far larger paid libraries; GladOffice's
+  lead is among free, open-source and offline tools, and in CC0 licensing: its pictures, SVG assets
+  and music may be used for any purpose without attribution. The free parts of Canva, Pixabay and
+  Pexels (both owned by Canva) and Adobe Stock are not CC0: each has its own licence. Counts are not
+  comparable one to one: a template can be a whole deck, a page or a size variant, and no vendor
+  we read says how it counts.
 - **Tone.** Facts only, no ranking. "Leads" and "lags" in the overview are relative to the
   alternatives in the same table, not absolute judgements.
 - **Added 2026-12-03.** ibisOffice, Ely Office (both Rust apps on GPUI), Puter, Collabora Online and
