@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import { parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
 import { nameTracksByInstrument, type Rename } from './instrument-names'
 import { readIndex, writeIndex } from './library-files'
-import { PACKAGE } from './names'
+import { PACKAGE, loadLyricsDeliveries } from './names'
 
 /** The file's text with only the renamed tracks' names replaced. */
 export function renameInFile(text: string, renames: Rename[]): string {
@@ -70,6 +70,8 @@ export function generatedPieces(library = join(PACKAGE, 'library')) {
 if (import.meta.main) {
   const library = join(PACKAGE, 'library')
   const write = process.argv.includes('--write')
+  // the lyrics deliveries are checked before any score is written (Lyrics)
+  const lyrics = write ? loadLyricsDeliveries() : undefined
   const index = readIndex(library)
   const changed: { id: string; renames: Rename[]; doc: MusicDoc }[] = []
   for (const id of generatedPieces(library)) {
@@ -90,7 +92,7 @@ if (import.meta.main) {
   console.log(`${tracks} tracks in ${changed.length} pieces.`)
   // a second pass renames nothing and keeps the record of the first
   if (write && changed.length) {
-    writeIndex(index.catalog, index.descriptions, library)
+    writeIndex(index.catalog, index.descriptions, library, lyrics)
     writeFileSync(join(PACKAGE, 'TRACK-NAMES.md'), renamesReport(changed))
   }
 }

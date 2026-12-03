@@ -26,7 +26,7 @@ import {
 import { sungText } from '../src/lyrics'
 import { moodTags, pieceMoods } from '../src/moods'
 import { pieceTags } from '../src/tags'
-import { CONTENT_LICENSE, LICENSE, PACKAGE, namesFiles, readLyrics } from './names'
+import { CONTENT_LICENSE, LICENSE, PACKAGE, loadLyricsDeliveries, namesFiles } from './names'
 import { writeTerms } from './terms'
 
 /** one piece per line, so a re-import's diff shows what changed */
@@ -189,7 +189,7 @@ export function writeIndex(
   library = join(PACKAGE, 'library'),
   // read and checked before any served file is removed (a bad delivery changes nothing); a
   // script that writes before this reads them first and passes them (Lyrics)
-  delivered: ReadonlyMap<string, LibraryLyrics> = readLyrics(),
+  delivered: ReadonlyMap<string, LibraryLyrics> = loadLyricsDeliveries(),
 ): IndexSizes {
   const lyrics = fittingLyrics(delivered, library)
   const styleOrder = new Map(catalog.styles.map((style, i) => [style.id, i]))

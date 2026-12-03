@@ -103,11 +103,13 @@ test('a one-item source admits only its exact item and its one piece', () => {
   const other = checkPiece('classical-hill-other-song', { source: item }, sources)
   assert.equal(other.length, 1)
   assert.match(other[0], /only for classical-hill-happy-birthday/)
-  const volume = { ...item, url: `${item.url}-volume-2` }
-  assert.match(
-    checkPiece('classical-hill-happy-birthday', { source: volume }, sources)[0],
-    /not on the approved list/,
-  )
+  for (const url of [`${item.url}-volume-2`, `${item.url}#imslp.org`, `${item.url}?x=imslp.org`])
+    for (const piece of ['classical-hill-happy-birthday', 'classical-hill-other-song'])
+      assert.match(
+        checkPiece(piece, { source: { ...item, url } }, sources)[0] ?? '',
+        /not on the approved list/,
+        `${piece} ${url}`,
+      )
 })
 
 test('a PDMX score without its MuseScore id fails', () => {

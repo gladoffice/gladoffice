@@ -11,7 +11,7 @@ import { LibraryFiles } from '../src/files'
 import { withLyrics, withVerseOne } from '../src/lyrics'
 import { addClassical } from '../scripts/classical'
 import { fittingLyrics, readIndex, writeIndex } from '../scripts/library-files'
-import { CONTENT_LICENSE, PACKAGE, readLyrics } from '../scripts/names'
+import { CONTENT_LICENSE, PACKAGE, loadLyricsDeliveries } from '../scripts/names'
 
 const ID = 'classical-hill-happy-birthday'
 const library = join(PACKAGE, 'library')
@@ -67,6 +67,11 @@ describe('lyrics', () => {
     const newer = text.replace('"schema": 2,', '"schema": 2,\n  "minor": 1,')
     expect(newer).not.toBe(text)
     expect(withLyrics(newer, LA)).toBe(newer)
+    // a stale or all-held entry would erase the words; a malformed one is no song
+    expect(withLyrics(text, { score: 'la' })).toBe(text)
+    expect(withLyrics(text, { score: Array(25).fill('_').join(' ') })).toBe(text)
+    expect(withLyrics(text, { score: 42 } as never)).toBe(text)
+    expect(withLyrics(text, null as never)).toBe(text)
   })
 
   it("the English lyrics source is the pieces' own verse 1", () => {
@@ -79,8 +84,8 @@ describe('lyrics', () => {
     expect(words(parseMusicFile(text))).toBe(
       'Hap py birth day to you Hap py birth day to you Hap py birth day dear friend  Hap py birth day to you',
     )
-    // every served language is checked against it (readLyrics throws otherwise)
-    expect(() => readLyrics()).not.toThrow()
+    // every served language is checked against it (the loader throws otherwise)
+    expect(() => loadLyricsDeliveries()).not.toThrow()
   })
 
   it('words across sections follow a note tied over the section break', () => {
@@ -106,6 +111,18 @@ describe('lyrics', () => {
     // a section with words that the delivery leaves out keeps the song as it is
     expect(withVerseOne(doc, { a: 'w1 w2 w3' })).toBeNull()
     expect(withVerseOne(doc, {})).toBeNull()
+    // the form's order decides: stored a, b, c but played a, c, b, the tie goes into c
+    doc.sections.push(section('c', 'G4/4 D4/4;lyric=six E4/4;lyric=seven'))
+    doc.form = ['a', 'c', 'b']
+    doc.sections[1] = section('b', 'A4/4;lyric=four B4/4;lyric=five C5/4;lyric=eight')
+    const played = withVerseOne(doc, { a: 'w1 w2 w3', b: 'w4 w5 w8', c: 'w6 w7' })!
+    const line = (s: number) =>
+      played.sections[s]!.bars[0]!.notes.track1!.map((e) => e.lyric?.[0]?.text)
+    expect(line(1)).toEqual(['w4', 'w5', 'w8'])
+    expect(line(2)).toEqual([undefined, 'w6', 'w7'])
+    // a bar without the track is a full-bar rest: no tie runs through it
+    doc.sections[0]!.bars.push({ ...bar, notes: {} })
+    expect(withVerseOne(doc, { a: 'w1 w2 w3', b: 'w4 w5 w8', c: 'w0 w6 w7' })).not.toBeNull()
   })
 
   it('a song opens with the words of the interface language from the files writeIndex wrote, and only a song waits for them', async () => {
@@ -165,25 +182,36 @@ describe('lyrics', () => {
     expect(readdirSync(join(out, 'pieces'))).toEqual([])
   })
 
-  it('a lyrics delivery is checked before anything is written; zh-TW is converted line by line', () => {
-    root = mkdtempSync(join(tmpdir(), 'lyrics-'))
-    const folder = join(root, 'translations', 'lyrics')
+  it('a lyrics delivery is checked before anything is written; zh-TW is converted word by word', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'lyrics-'))
+    root = dir
+    const folder = join(dir, 'translations', 'lyrics')
     mkdirSync(folder, { recursive: true })
     const write = (lang: string, pieces: unknown, license = CONTENT_LICENSE) =>
       writeFileSync(join(folder, `${lang}.json`), JSON.stringify({ license, pieces }))
+    const load = () => loadLyricsDeliveries(dir)
     write('en', english.pieces)
     // made-up words in simplified characters, only to see the conversion keep word context
     write('zh', { [ID]: { score: `${Array(12).fill('头-发').join(' ')} 头` } })
     write('fr', { [ID]: { score: 'la' } })
-    expect(() => readLyrics(root)).toThrow(/fr\.json.*1 notes, English 25/)
+    expect(load).toThrow(/fr\.json.*1 notes and 1 syllables, English 25 and 24/)
+    write('fr', { [ID]: { score: Array(25).fill('_').join(' ') } })
+    expect(load).toThrow(/fr\.json.*25 notes and 0 syllables/)
+    write('fr', { [ID]: null })
+    expect(load).toThrow(/fr\.json: .* is not sections of text/)
+    write('fr', { [ID]: { score: 42 } })
+    expect(load).toThrow(/fr\.json: .* section score is not text/)
     write('fr', { [ID]: LA }, 'SPDX-License-Identifier: Apache-2.0')
-    expect(() => readLyrics(root)).toThrow(/fr\.json: licence must be CC0/)
+    expect(load).toThrow(/fr\.json: licence must be CC0/)
     writeFileSync(join(folder, 'fr.json'), '{')
-    expect(() => readLyrics(root)).toThrow()
+    expect(load).toThrow(SyntaxError)
     write('fr', { [ID]: LA })
-    const files = readLyrics(root)
+    const files = load()
     expect([...files.keys()]).toEqual(['fr', 'zh', 'zh-TW'])
     // a word sung over two notes keeps its context
     expect(files.get('zh-TW')!.pieces[ID]!.score).toMatch(/^頭-髮 頭-髮 /)
+    // a word whose zh-TW form has another length is refused, not guessed
+    write('zh', { [ID]: { score: `互-联-网 ${Array(11).fill('头-发').join(' ')}` } })
+    expect(load).toThrow(/zh-TW changes the length of "互联网"/)
   })
 })

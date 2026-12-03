@@ -94,11 +94,14 @@ export function checkScoreSource(src, sources, where, piece = where) {
   if (!src || typeof src !== 'object') return [`${where}: no source record`]
   const problems = []
   const url = typeof src.url === 'string' ? src.url : ''
-  const lowerUrl = url.toLowerCase()
+  // a host-and-path token is looked for before any query or fragment, so text there cannot
+  // make another row match
+  const lowerUrl = url.split(/[?#]/)[0].toLowerCase()
+  const exact = sources.some((s) => s.recordedAs.includes(url))
   const matches = (token) =>
     token.startsWith('https://')
       ? url === token
-      : !token.startsWith('piece:') && lowerUrl.includes(token.toLowerCase())
+      : !exact && !token.startsWith('piece:') && lowerUrl.includes(token.toLowerCase())
   const found = sources.filter((s) => s.kind === 'music').find((s) => s.recordedAs.some(matches))
   const only = found?.recordedAs.filter((t) => t.startsWith('piece:')).map((t) => t.slice(6))
   if (!found) {

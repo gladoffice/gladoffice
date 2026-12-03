@@ -914,17 +914,22 @@ interface language, so the eight verses of a note are never used for languages.
   hyphens split syllables, an underscore holds the syllable over one more note (`Hap-py
 birth-day dear friend_ Hap-py …`). `en.json` is the English source the translators get;
   written into the piece, it gives the piece's own verse 1 exactly. Other languages come only
-  from the translators (AGENTS.md); zh-TW is generated from zh, each section's text converted
-  without the marks that split it into notes (hyphens, spaces, underscores) and the marks put
-  back, so a word sung over two notes keeps its context (头-发 → 頭-髮).
-- **Served.** Every script that writes the library (the import, `--add`, `classical.ts`,
-  `translations.ts apply`, `tags.ts apply`) and `writeIndex` read and check every lyrics file
-  first, before they remove or write anything: a file that does not parse, is not CC0, names a
-  piece or section `en.json` lacks, or has a section whose syllables and held notes are not as
-  many as the English ones stops it with the reason. A song is offered in a language only when
-  its words fit it as the app writes them in (`sungText`: every section with words in the piece
-  given, as many syllables as notes, a result that opens, so no syllable is over the file's
-  limits); otherwise it is left out of that language. `writeIndex` then writes, per folder (the
+  from the translators (AGENTS.md); zh-TW is generated from zh word by word (the text between
+  spaces, its syllables joined, so a word sung over several notes keeps its context: 头-发 →
+  頭-髮), the hyphens and underscores put back; a word whose zh-TW form has another length
+  stops the load with its name, as the marks could not be put back (it is never guessed).
+- **Served.** `loadLyricsDeliveries()` reads and checks every lyrics file; every script that
+  writes the library calls it first, before it removes or writes anything, and writes with what
+  it returned (the import, `--add`, `classical.ts`, `translations.ts apply`, `tags.ts apply`,
+  `terms.ts`, `track-names.ts --write`, `rebalance.ts --write`, `reorchestrate.ts`; `writeIndex`
+  loads them itself when not given). A file that does not parse, is not CC0, has a song entry
+  that is not sections of text, names a piece or section `en.json` lacks, or has a section
+  whose notes (syllables and held notes) differ from the English or that sings fewer syllables
+  than the English stops it with the reason. A song is offered in a language only when its
+  words fit it as the app writes them in (`sungText`: every section with words in the piece
+  given, as many syllables as notes, at least as many sung syllables as its own verse 1, a
+  result that opens, so no syllable is over the file's limits); otherwise it is left out of
+  that language. `writeIndex` then writes, per folder (the
   main library and each shard), `lyrics/<lang>.json` of every language but English for that
   folder's songs, and each such song's catalogue entry lists its languages in `lyrics` (absent
   when none).
@@ -935,9 +940,11 @@ birth-day dear friend_ Hap-py …`). `en.json` is the English source the transla
   words loads only then. The words go in with the `setLyrics` op on the voice of the piece's
   first verse 1 syllable, after its old verse 1 is cleared, so grace notes, tied notes and
   rests are skipped as when a person types them, a note tied over a section break too (each
-  section's words start at its first note not tied in from the section before); other verses
-  stay. Words that do not fit (a section with words left out or empty, a section the piece
-  lacks, more syllables than notes, a result that would not open) and a file of a newer minor
+  section's words start at its first note not tied in from the section played before it, in
+  the form's order; a bar without the track is a full-bar rest, which ends a tie); other verses
+  stay. Words that do not fit (an entry that is not sections of text, a section with words left
+  out or empty, a section the piece lacks, more syllables than notes, fewer sung syllables than
+  the piece's own verse 1, a result that would not open) and a file of a newer minor
   version (which this version would rewrite without what it cannot read) leave the piece as
   stored.
   Every way a library piece opens passes the interface language: the library view and Home's
@@ -950,7 +957,7 @@ the pieces' own verse 1`, `words across sections follow a note tied over the sec
 song opens with the words of the interface language from the files writeIndex wrote, and only a
 song waits for them`, `a language is offered only for songs its words fit as the app writes
 them`, `a bad lyrics delivery stops the classical step before it writes a score`, `a lyrics
-delivery is checked before anything is written; zh-TW is converted line by line`.
+delivery is checked before anything is written; zh-TW is converted word by word`.
 
 ## Re-orchestration
 

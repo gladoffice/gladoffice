@@ -13,7 +13,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checkScore, parseKey, type MusicDoc } from '@gladoffice/music-core'
-import type { LibraryPiece, LibraryStyle } from '../src/catalog'
+import type { LibraryLyrics, LibraryPiece, LibraryStyle } from '../src/catalog'
 import { CLASSICAL_PERIODS, classicalStyleId, pieceFile } from '../src/catalog'
 import {
   libraryFile,
@@ -25,7 +25,7 @@ import {
 import { composerNames } from '../src/composers'
 import { readRegistry } from './composers'
 import { readIndex, writeIndex } from './library-files'
-import { PACKAGE, SOURCES, readLyrics } from './names'
+import { PACKAGE, SOURCES, loadLyricsDeliveries } from './names'
 import { partNames } from './part-names'
 
 export const CLASSICAL_SOURCE = join(SOURCES, 'classical')
@@ -196,9 +196,10 @@ export function addClassical(
   library = join(PACKAGE, 'library'),
   only?: readonly string[],
   translations = PACKAGE,
+  // the lyrics deliveries, checked before any score is written; the full import passes the
+  // ones it checked first (Lyrics)
+  lyrics: ReadonlyMap<string, LibraryLyrics> = loadLyricsDeliveries(translations),
 ): string[] {
-  // the lyrics deliveries are checked before any score is written (Lyrics)
-  const lyrics = readLyrics(translations)
   const all = classicalMetas()
   const metas = only ? all.filter((meta) => only.includes(meta.id)) : all
   const missing = only?.filter((id) => !metas.some((meta) => meta.id === id)) ?? []
