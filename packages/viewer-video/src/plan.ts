@@ -7,6 +7,7 @@
  * other is re-encoded. A video larger than the encoder takes is scaled down to fit
  * 1920 × 1080; sound the browser cannot encode is dropped. Both are said after saving.
  */
+import { aacWritable } from '@gladoffice/audio-core/encoders/aac-choice'
 
 export type Container = 'mp4' | 'webm'
 type TargetVideo = 'avc' | 'vp9' | 'vp8'
@@ -29,6 +30,21 @@ export interface PlanEnv {
   audio(codec: TargetAudio, sampleRate: number, channels: number): Promise<boolean>
 }
 
+/**
+ * An MP4's sound probe (docs/spec/video.md, 4 › MP4 sound is AAC): `base` is the browser's
+ * answer; AAC it refuses is the bundled encoder's, whose code `load` imports only then, and
+ * offline before it was ever fetched the answer is no, so the plan keeps or writes Opus.
+ */
+export function mp4Audio(
+  base: PlanEnv['audio'],
+  load: Parameters<typeof aacWritable>[1],
+): PlanEnv['audio'] {
+  return (codec, sampleRate, channels) =>
+    codec === 'aac'
+      ? aacWritable(() => base(codec, sampleRate, channels), load)
+      : base(codec, sampleRate, channels)
+}
+
 interface VideoSource {
   /** Mediabunny's codec name; null when unknown */
   codec: string | null
@@ -37,6 +53,11 @@ interface VideoSource {
 }
 interface AudioSource {
   codec: string | null
+  /**
+   * whether this browser decodes the track (Mediabunny's `canDecode`): a track it cannot
+   * decode is never re-encoded, only copied; unknown counts as yes
+   */
+  decodable?: boolean
   sampleRate: number
   channels: number
 }
@@ -88,7 +109,8 @@ export async function planVideo(
  * the sound track's codec: its own when the container holds it (copied, or re-encoded in
  * it), else the first codec of the container this browser encodes; null drops the sound.
  * MP4 sound is AAC wherever the browser encodes it (owner decision, 2026-11-18): Opus
- * sound becomes AAC there, and stays Opus only where AAC is not encoded.
+ * sound becomes AAC there, and stays Opus only where AAC is not encoded, or where the browser
+ * cannot decode the Opus (re-encoding would drop the sound it can copy).
  */
 export async function planAudio(
   container: Container,
@@ -97,7 +119,8 @@ export async function planAudio(
 ): Promise<{ codec: TargetAudio } | null> {
   const targets = TARGETS[container].audio
   const own = targets.find((c) => c === source.codec)
-  if (own && (container !== 'mp4' || own === 'aac')) return { codec: own }
+  if (own && (container !== 'mp4' || own === 'aac' || source.decodable === false))
+    return { codec: own }
   for (const codec of targets)
     if (await yes(env.audio(codec, source.sampleRate, source.channels))) return { codec }
   return own ? { codec: own } : null

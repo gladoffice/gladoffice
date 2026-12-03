@@ -13,6 +13,7 @@ import {
   AudioSampleSource,
   BufferSource,
   BufferTarget,
+  EncodedPacketSink,
   Input,
   Mp4OutputFormat,
   Output,
@@ -20,7 +21,8 @@ import {
   canEncodeAudio,
 } from 'mediabunny'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { aacFallbackRuns, nativeAac, registerAacFallback } from '../src/encoders/aac-fallback'
+import { nativeAac } from '../src/encoders/aac-choice'
+import { aacFallbackRuns, registerAacFallback } from '../src/encoders/aac-fallback'
 import {
   aacModule,
   createAacStream,
@@ -44,11 +46,15 @@ function tone(frames: number, sampleRate: number): [Float32Array, Float32Array] 
   return [left, right]
 }
 
-/** an M4A of `frames` samples of the tone, written by Mediabunny in chunks of `chunk` */
-async function writeM4a(frames: number, sampleRate: number, chunk = 4096) {
+/**
+ * an M4A of `frames` samples of the tone, written by Mediabunny in chunks of `chunk`, the
+ * sound starting at `start` s
+ */
+async function writeM4a(frames: number, sampleRate: number, chunk = 4096, start = 0) {
   const target = new BufferTarget()
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target })
-  const source = new AudioSampleSource({ codec: 'aac', quality: new Quality(192000) })
+  // a bitrate (a bare number would be a quality level)
+  const source = new AudioSampleSource({ codec: 'aac', quality: new Quality({ bitrate: 192000 }) })
   output.addAudioTrack(source)
   await output.start()
   const channels = tone(frames, sampleRate)
@@ -59,13 +65,36 @@ async function writeM4a(frames: number, sampleRate: number, chunk = 4096) {
       format: 'f32',
       numberOfChannels: 2,
       sampleRate,
-      timestamp: from / sampleRate,
+      timestamp: start + from / sampleRate,
     })
     await source.add(sample)
     sample.close()
   }
   await output.finalize()
   return new Uint8Array(target.buffer!)
+}
+
+/** the sound track's packets: bytes, times and the decoder configuration, not the file's clock */
+async function packets(bytes: Uint8Array) {
+  const input = new Input({ source: new BufferSource(bytes), formats: ALL_FORMATS })
+  try {
+    const track = (await input.getPrimaryAudioTrack())!
+    const list: { data: number[]; timestamp: number; duration: number }[] = []
+    for await (const packet of new EncodedPacketSink(track).packets())
+      list.push({ data: [...packet.data], timestamp: packet.timestamp, duration: packet.duration })
+    const config = (await track.getDecoderConfig())!
+    const d = config.description!
+    const asc = ArrayBuffer.isView(d)
+      ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength)
+      : new Uint8Array(d)
+    return {
+      list,
+      config: { ...config, description: [...asc] },
+      duration: await track.computeDuration(),
+    }
+  } finally {
+    input.dispose()
+  }
 }
 
 /** the first box of `type` in `bytes` (a plain search: the boxes this test needs are unique) */
@@ -177,9 +206,10 @@ describe('registerAacFallback', () => {
     expect(aacFallbackRuns()).toBe(true)
     expect(await nativeAac(48000, 2)).toBe(false)
     await registerAacFallback({ wasm, native: false })
-    expect(await canEncodeAudio('aac', { sampleRate: 48000, numberOfChannels: 2 })).toBe(true)
+    const at192 = { numberOfChannels: 2, bitrate: 192000 }
+    expect(await canEncodeAudio('aac', { sampleRate: 48000, ...at192 })).toBe(true)
     // rates the encoder does not take are left to the browser (and the callers resample)
-    expect(await canEncodeAudio('aac', { sampleRate: 22050, numberOfChannels: 2 })).toBe(false)
+    expect(await canEncodeAudio('aac', { sampleRate: 22050, ...at192 })).toBe(false)
     const frames = 48000 + 123
     const bytes = await writeM4a(frames, 48000)
     const input = new Input({ source: new BufferSource(bytes), formats: ALL_FORMATS })
@@ -198,10 +228,51 @@ describe('registerAacFallback', () => {
     input.dispose()
   })
 
-  it('a cancelled MP4 frees the encoder', async () => {
+  it('is probed and registered at the bitrate the export writes', async () => {
+    // a browser encoder that takes AAC at 96 kbit/s only
+    vi.stubGlobal('AudioEncoder', {
+      isConfigSupported: async (config: AudioEncoderConfig) => ({
+        supported: config.codec === 'mp4a.40.2' && config.bitrate === 96000,
+      }),
+    })
+    expect(await nativeAac(44100, 1, 96000)).toBe(true)
+    expect(await nativeAac(44100, 1, 160000)).toBe(false)
+    // 160 kbit/s is refused, so the bundled encoder takes it
+    expect(await registerAacFallback({ wasm, bitrate: 160000 })).toBe(true)
+    // 96 kbit/s stays the browser's: the bundled encoder never takes it over
+    expect(await registerAacFallback({ wasm, bitrate: 96000 })).toBe(true)
+    vi.unstubAllGlobals()
+    const mono = { sampleRate: 44100, numberOfChannels: 1 }
+    expect(await canEncodeAudio('aac', { ...mono, bitrate: 160000 })).toBe(true)
+    // Node's Mediabunny has no AudioEncoder of its own: only the bundled one could answer
+    expect(await canEncodeAudio('aac', { ...mono, bitrate: 96000 })).toBe(false)
+  })
+
+  it('audio that starts after zero keeps its 1,600 priming samples hidden', async () => {
     await registerAacFallback({ wasm, native: false })
+    const frames = 24000
+    const bytes = await writeM4a(frames, 48000, 4096, 1)
+    // the priming is cut from the media's start and the sound plays from 1 s: silence before
+    const elst = box(bytes, 'elst')!
+    expect(elst.getUint32(12)).toBe(1)
+    expect(elst.getInt32(20)).toBe(1600)
+    const mvhdScale = box(bytes, 'mvhd')!.getUint32(20)
+    expect(elst.getUint32(16) / mvhdScale).toBeCloseTo(1 + frames / 48000, 3)
+    const input = new Input({ source: new BufferSource(bytes), formats: ALL_FORMATS })
+    const track = (await input.getPrimaryAudioTrack())!
+    // the media starts with the priming, which the edit list cuts, as for sound from zero
+    expect(await track.getFirstTimestamp()).toBeCloseTo(-1600 / 48000, 6)
+    expect(await track.computeDuration()).toBeCloseTo(1 + frames / 48000, 3)
+    input.dispose()
+  })
+
+  it('a cancelled MP4 frees the encoder', async () => {
+    await registerAacFallback({ wasm, native: false, bitrate: 128000 })
     const output = new Output({ format: new Mp4OutputFormat(), target: new BufferTarget() })
-    const source = new AudioSampleSource({ codec: 'aac', quality: new Quality(128000) })
+    const source = new AudioSampleSource({
+      codec: 'aac',
+      quality: new Quality({ bitrate: 128000 }),
+    })
     output.addAudioTrack(source)
     await output.start()
     const [left, right] = tone(8192, 44100)
@@ -219,20 +290,32 @@ describe('registerAacFallback', () => {
   })
 })
 
-/** a page: `document` and a Worker that runs aac-worker.ts on this thread, or fails to start */
-function page({ starts = true } = {}) {
+/** aac-worker.ts's message handler, which it adds once, when first imported */
+let listener: ((event: MessageEvent) => void) | null = null
+
+/**
+ * a page: `document` and a Worker that runs aac-worker.ts on this thread, or fails to start;
+ * `hold`: its answers wait until `release()`
+ */
+function page({ starts = true, hold = false } = {}) {
   const made: string[] = []
-  let listener: ((event: MessageEvent) => void) | null = null
-  const workers: { onmessage: ((event: MessageEvent) => void) | null }[] = []
+  const workers: {
+    onmessage: ((event: MessageEvent) => void) | null
+    terminated: boolean
+  }[] = []
+  const held: (() => void)[] = []
+  let holding = hold
   vi.stubGlobal('document', {})
   // aac-worker.ts fetches the encoder by its URL, as in a browser
   vi.stubGlobal('fetch', async () => new Response(wasm))
   vi.stubGlobal('addEventListener', (_: string, f: (event: MessageEvent) => void) => {
     listener = f
   })
-  vi.stubGlobal('postMessage', (data: unknown) =>
-    queueMicrotask(() => workers.at(-1)?.onmessage?.({ data } as MessageEvent)),
-  )
+  vi.stubGlobal('postMessage', (data: unknown) => {
+    const answer = () => workers.at(-1)?.onmessage?.({ data } as MessageEvent)
+    if (holding) held.push(answer)
+    else queueMicrotask(answer)
+  })
   vi.stubGlobal(
     'Worker',
     class {
@@ -253,18 +336,56 @@ function page({ starts = true } = {}) {
       }
     },
   )
-  return made
+  /** delivers the held answers, and those after them at once */
+  const release = () => {
+    holding = false
+    for (const answer of held.splice(0)) answer()
+  }
+  return Object.assign(made, { workers, release, held })
 }
 
 describe('on a page', () => {
-  it('the bundled encoder runs in its own Worker and writes the same MP4', async () => {
+  it('the bundled encoder runs in its own Worker and writes the same packets', async () => {
     expect(await registerAacFallback({ wasm, native: false })).toBe(true)
     const inPlace = await writeM4a(48000 + 5, 48000, 1000)
     const made = page()
     const inWorker = await writeM4a(48000 + 5, 48000, 1000)
     expect(made).toHaveLength(1)
     expect(made[0]).toMatch(/\/aac-worker\.ts$/)
-    expect(inWorker).toEqual(inPlace)
+    // the packets, their times and the decoder configuration (the files' headers carry the
+    // clock, which may tick between the two)
+    expect(await packets(inWorker)).toEqual(await packets(inPlace))
+  })
+
+  it('cancelling while the Worker starts terminates it', async () => {
+    await registerAacFallback({ wasm, native: false })
+    const made = page({ hold: true })
+    const output = new Output({ format: new Mp4OutputFormat(), target: new BufferTarget() })
+    const source = new AudioSampleSource({
+      codec: 'aac',
+      quality: new Quality({ bitrate: 192000 }),
+    })
+    output.addAudioTrack(source)
+    await output.start()
+    const sample = new AudioSample({
+      data: interleave(tone(4096, 48000), 0, 4096),
+      format: 'f32',
+      numberOfChannels: 2,
+      sampleRate: 48000,
+      timestamp: 0,
+    })
+    // the encoder waits for its Worker's `ready`
+    const adding = source.add(sample).catch(() => {})
+    await vi.waitFor(() => expect(made.held.length).toBeGreaterThan(0))
+    await output.cancel()
+    expect(output.state).toBe('canceled')
+    expect(made.workers[0]!.terminated).toBe(true)
+    // the late answer starts nothing and changes nothing
+    made.release()
+    await adding
+    sample.close()
+    expect(made.workers).toHaveLength(1)
+    expect(made.workers[0]!.terminated).toBe(true)
   })
 
   it('a page whose Worker cannot start encodes in place', async () => {

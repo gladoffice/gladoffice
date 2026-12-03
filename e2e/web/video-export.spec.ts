@@ -34,6 +34,7 @@ import {
   repoRoot,
 } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
+import { withoutNativeAac } from './helpers/without-native-aac'
 
 test.skip(!featureVideo, featureVideoOff)
 
@@ -791,57 +792,60 @@ async function readAudio(page: Page, bytes: Buffer) {
   }, bytes.toString('base64'))
 }
 
-test('a deck with sound effects exports to MP4 with an audio track of the planned length', async ({
-  page,
-}, testInfo) => {
-  test.setTimeout(240_000)
-  // the page's AAC encoder refuses, as in Firefox and Chromium without proprietary codecs:
-  // the export still chooses AAC, which the bundled encoder writes (docs/spec/video.md, 4)
-  await page.addInitScript(() => {
-    if (typeof AudioEncoder === 'undefined') return
-    const ask = AudioEncoder.isConfigSupported.bind(AudioEncoder)
-    AudioEncoder.isConfigSupported = async (config) =>
-      config.codec.startsWith('mp4a') ? { supported: false, config } : ask(config)
+test.describe(() => {
+  // the routes that refuse AAC in Workers see each Worker script (helpers/without-native-aac.ts)
+  test.use({ serviceWorkers: 'block' })
+
+  test('a deck with sound effects exports to MP4 with an audio track of the planned length', async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(240_000)
+    // neither the page's nor the export Worker's AAC encoder takes it, as in Firefox and
+    // Chromium without proprietary codecs: the export still chooses AAC, which the bundled
+    // encoder writes (docs/spec/video.md, 4)
+    const aac = await withoutNativeAac(page)
+    const doc = createDocument({ name: 'Sound deck', width: 1920, height: 1080 })
+    doc.kind = 'deck'
+    const one = createPage(WHITE)
+    one.transitionSound = 'chime'
+    one.elements = [
+      createShape({
+        id: 'red',
+        x: 160,
+        y: 140,
+        width: 600,
+        height: 600,
+        fill: RED,
+        animation: fx('fade', { sound: 'whoosh' }),
+      }),
+    ]
+    const two = createPage(GREEN)
+    two.transition = { effect: 'fade', duration: 500 }
+    two.transitionSound = 'pop'
+    two.advanceAfter = 2000
+    doc.pages = [one, two]
+    const dialog = await openExport(page, doc)
+    await dialog.getByTitle('Export as Video').click()
+    await choose(dialog, ['MP4', '720p', '30 fps', '3 s', 'All (2)'])
+    // a document with sound exports it by default
+    await expect(dialog.getByRole('checkbox', { name: 'Sound' })).toBeChecked()
+    const plan = planVideo(doc, { pages: [0, 1], perPage: 3000 })
+    const bytes = await exportFile(page, dialog, testInfo)
+
+    const got = await readAudio(page, bytes)
+
+    expect(got).not.toBeNull()
+    // MP4 sound is AAC: the browser's encoder, else the bundled one (docs/spec/video.md, 4)
+    expect(got!.codec).toBe('aac')
+    // here the bundled one, not a browser encoder
+    expect(aac.bundledAacRan()).toBe(true)
+    expect(got!.channels).toBe(2)
+    expect(got!.rate).toBe(48_000)
+    // the planned length, give or take the codec's frame (AAC 1024, Opus 960 samples)
+    expect(Math.abs(got!.duration - plan.duration / 1000)).toBeLessThan(0.1)
+    expect(got!.peak).toBeGreaterThan(0.01)
+    expect(got!.peak).toBeLessThan(1)
   })
-  const doc = createDocument({ name: 'Sound deck', width: 1920, height: 1080 })
-  doc.kind = 'deck'
-  const one = createPage(WHITE)
-  one.transitionSound = 'chime'
-  one.elements = [
-    createShape({
-      id: 'red',
-      x: 160,
-      y: 140,
-      width: 600,
-      height: 600,
-      fill: RED,
-      animation: fx('fade', { sound: 'whoosh' }),
-    }),
-  ]
-  const two = createPage(GREEN)
-  two.transition = { effect: 'fade', duration: 500 }
-  two.transitionSound = 'pop'
-  two.advanceAfter = 2000
-  doc.pages = [one, two]
-  const dialog = await openExport(page, doc)
-  await dialog.getByTitle('Export as Video').click()
-  await choose(dialog, ['MP4', '720p', '30 fps', '3 s', 'All (2)'])
-  // a document with sound exports it by default
-  await expect(dialog.getByRole('checkbox', { name: 'Sound' })).toBeChecked()
-  const plan = planVideo(doc, { pages: [0, 1], perPage: 3000 })
-  const bytes = await exportFile(page, dialog, testInfo)
-
-  const got = await readAudio(page, bytes)
-
-  expect(got).not.toBeNull()
-  // MP4 sound is AAC: the browser's encoder, else the bundled one (docs/spec/video.md, 4)
-  expect(got!.codec).toBe('aac')
-  expect(got!.channels).toBe(2)
-  expect(got!.rate).toBe(48_000)
-  // the planned length, give or take the codec's frame (AAC 1024, Opus 960 samples)
-  expect(Math.abs(got!.duration - plan.duration / 1000)).toBeLessThan(0.1)
-  expect(got!.peak).toBeGreaterThan(0.01)
-  expect(got!.peak).toBeLessThan(1)
 })
 
 test("a video document's music clip is in the exported WebM", async ({ page }, testInfo) => {

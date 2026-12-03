@@ -247,16 +247,18 @@ describe('audio editor', () => {
 
   it('Save As lists only the formats this browser encodes', async () => {
     await open()
+    // M4A by the bundled AAC encoder where the browser has none (docs/spec/audio.md, Formats)
     expect(handle!.saveFormats!().map((f) => f.id)).toEqual([
       'wav',
       'wav24',
       'flac',
       'flac24',
       'mp3',
+      'm4a',
     ])
     handle!.dispose()
     document.body.replaceChildren()
-    // a browser that encodes Opus and not AAC
+    // a browser that encodes Opus and not AAC: M4A by the bundled encoder still
     vi.stubGlobal('AudioData', class {})
     vi.stubGlobal('AudioEncoder', {
       isConfigSupported: async (config: AudioEncoderConfig) => ({
@@ -270,6 +272,7 @@ describe('audio editor', () => {
       'flac',
       'flac24',
       'mp3',
+      'm4a',
       'ogg',
     ])
     // Save As FLAC renames the file and writes a FLAC stream
@@ -472,6 +475,7 @@ describe('audio editor', () => {
       'flac24',
       'flac',
       'mp3',
+      'm4a',
     ])
     doubleByPaste()
     const saved = await handle!.save()
@@ -1326,6 +1330,8 @@ describe('audio editor usability', () => {
 
   it('a file this browser cannot save opens with a note that it saves as WAV', async () => {
     stubDecoder([new Float32Array(RATE).fill(0.25)])
+    // no AAC encoder and no WebAssembly for the bundled one: M4A cannot be saved
+    vi.stubGlobal('WebAssembly', undefined)
     const ctx = await open({
       id: 'm1',
       name: 'speech.m4a',

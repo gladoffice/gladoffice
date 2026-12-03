@@ -8,6 +8,7 @@
 import type { Cut } from './cut'
 import type { FormatId, Route } from './formats'
 import {
+  mp4Audio,
   planAudio,
   planVideo,
   recorderNotices,
@@ -24,7 +25,10 @@ interface Written {
   notices: ReturnType<typeof saveNotices>
 }
 
-/** the part `range` of `blob` as `format`, written the way `route` says */
+/**
+ * the part `range` of `blob` as `format`, written the way `route` says; `stop` (the viewer
+ * closing) cancels a WebM or MP4 conversion, and with it the AAC encoder's Worker
+ */
 export async function encodeRange(
   blob: Blob,
   url: string,
@@ -32,13 +36,14 @@ export async function encodeRange(
   route: Route,
   range: Cut,
   onProgress?: Progress,
+  stop?: AbortSignal,
 ): Promise<Written> {
   if (route.kind === 'gif') return { bytes: await gifOf(url, range, onProgress), notices: [] }
   if (route.kind === 'recorder') {
     const { bytes, sound } = await record(url, route.mime, range, onProgress)
     return { bytes, notices: recorderNotices(route.mime, sound) }
   }
-  return convert(blob, format === 'mp4' ? 'mp4' : 'webm', range, onProgress)
+  return convert(blob, format === 'mp4' ? 'mp4' : 'webm', range, onProgress, stop)
 }
 
 /**
@@ -51,16 +56,21 @@ async function convert(
   container: Container,
   range: Cut,
   onProgress: Progress,
+  stop?: AbortSignal,
 ): Promise<Written> {
+  stop?.throwIfAborted()
   const m = await import('./media')
-  // MP4 sound is AAC: the bundled encoder where the browser has none (docs/spec/video.md, 4),
-  // registered with Mediabunny before the plan asks what it can encode
-  if (container === 'mp4')
-    await (await import('@gladoffice/audio-core/encoders/aac-fallback')).registerAacFallback()
+  // the browser's encoders, asked at the conversion's high quality (192 kbit/s for AAC)
+  const audio: PlanEnv['audio'] = (codec, sampleRate, numberOfChannels) =>
+    m.canEncodeAudio(codec, { sampleRate, numberOfChannels, quality: m.QUALITY_HIGH })
   const env: PlanEnv = {
     video: (codec, width, height) => m.canEncodeVideo(codec, { width, height }),
-    audio: (codec, sampleRate, numberOfChannels) =>
-      m.canEncodeAudio(codec, { sampleRate, numberOfChannels }),
+    // MP4 sound is AAC: the bundled encoder where the browser has none, loaded and registered
+    // with Mediabunny only when a sound track is to be encoded as AAC (docs/spec/video.md, 4)
+    audio:
+      container === 'mp4'
+        ? mp4Audio(audio, () => import('@gladoffice/audio-core/encoders/aac-fallback'))
+        : audio,
   }
   const input = new m.Input({
     source: new m.BlobSource(blob),
@@ -97,6 +107,7 @@ async function convert(
       audio: async (track) => {
         const source = {
           codec: track.codec,
+          decodable: await track.canDecode().catch(() => false),
           sampleRate: await track.getSampleRate(),
           channels: await track.getNumberOfChannels(),
         }
@@ -110,7 +121,14 @@ async function convert(
     if (!conversion.isValid || lost.some((t) => t.isVideoTrack()))
       throw new Error('This video cannot be written in this format')
     conversion.onProgress = (p) => onProgress?.(Math.round(p * 100), 100)
-    await conversion.execute()
+    const cancel = () => void conversion.cancel()
+    stop?.throwIfAborted()
+    stop?.addEventListener('abort', cancel, { once: true })
+    try {
+      await conversion.execute()
+    } finally {
+      stop?.removeEventListener('abort', cancel)
+    }
     const soundDropped = lost.some((t) => t.isAudioTrack())
     return {
       bytes: new Uint8Array(target.buffer!),

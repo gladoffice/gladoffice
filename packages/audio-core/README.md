@@ -24,10 +24,14 @@ is `apps/audio`; decoding compressed formats is the browser's job there.
 - `./wav-labels` (labels as WAV cue points), `./label-parts` (one part of the mix per range
   label): the labels' files (`src/ops-labels.ts` holds their ops).
 - `./encoders/*`: browser encoders (MP3 via WebAssembly, Opus, the Ogg muxer) and `./encoders/encode`: `encodeAudio` (WAV, FLAC, MP3: the one encode path of the Audio and Music editors and the CLI) and `stereo()`.
-- `./encoders/aac-fallback`: `registerAacFallback()` registers the bundled AAC-LC encoder
-  with Mediabunny where the browser's `AudioEncoder` refuses AAC (resolves whether AAC can
-  be written), `nativeAac`, `aacFallbackRuns`; on a page it encodes in its own Worker
-  (`aac-worker.ts`). `./encoders/fdk-aac`: the encoder itself (`createAacStream`,
+- `./encoders/aac-choice` (imports nothing): `AAC_BITRATE` (192 kbit/s, every AAC the app
+  writes), `nativeAac` (the browser's encoder at a rate, channel count and bitrate) and
+  `aacWritable(native, load)`, which imports the fallback only where the browser refuses and
+  answers no when it cannot load.
+- `./encoders/aac-fallback`: `registerAacFallback({ bitrate })` registers the bundled AAC-LC
+  encoder with Mediabunny for the configurations the browser's `AudioEncoder` refuses at
+  that bitrate (resolves whether AAC can be written), `aacFallbackRuns`; on a page it
+  encodes in its own Worker (`aac-worker.ts`). `./encoders/fdk-aac`: the encoder itself (`createAacStream`,
   `encodeAacPcm` for a whole sound, `aacModule`), docs/spec/video.md 4 › The bundled AAC
   encoder.
 

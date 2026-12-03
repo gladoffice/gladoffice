@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it, afterAll } from 'vitest'
-import { MODEL_ENTRIES, modelCode, writeOfflinePlan } from '../config/offline-plan'
+import { MODEL_ENTRIES, aacCode, modelCode, writeOfflinePlan } from '../config/offline-plan'
 
 const tempDirs: string[] = []
 afterAll(() => {
@@ -133,6 +133,57 @@ describe('offline plan', () => {
     expect(paths).toContain('cutout/c0ffee/u2netp_fp16.onnx')
     expect(paths).toContain('cutout/c0ffee/realesr-general-x4v3_fp16.onnx')
     expect(paths).not.toContain('cutout/c0ffee/migan_pipeline_fp16.onnx')
+  })
+
+  it('the full web app keeps the bundled AAC encoder: its code, its Worker and its WebAssembly', () => {
+    // docs/spec/video.md, 4 › The bundled AAC encoder: loaded on use by the Video viewer's
+    // Save As, the video export and the Audio and Music M4A, on the page and in their Workers
+    const chunk = (fileName: string, modules: string[], imports: string[] = []) => ({
+      type: 'chunk' as const,
+      fileName,
+      modules: Object.fromEntries(modules.map((id) => [id, {}])),
+      imports,
+      code: '',
+    })
+    const asset = (fileName: string) => ({ type: 'asset' as const, fileName })
+    const bundle = {
+      'assets/viewer.js': chunk('assets/viewer.js', ['/repo/packages/viewer-video/src/encode.ts']),
+      'assets/aac-fallback-a1.js': chunk(
+        'assets/aac-fallback-a1.js',
+        ['/repo/packages/audio-core/src/encoders/aac-fallback.ts'],
+        ['assets/mediabunny.js'],
+      ),
+      'assets/mediabunny.js': chunk('assets/mediabunny.js', ['/repo/node_modules/mediabunny/x.js']),
+      // the Workers' own copies are emitted assets, as is the encoder's Worker and binary
+      'assets/aac-fallback-b2.js': asset('assets/aac-fallback-b2.js'),
+      'assets/aac-worker-c3.js': asset('assets/aac-worker-c3.js'),
+      'assets/fdk_aac-d4.wasm': asset('assets/fdk_aac-d4.wasm'),
+      'assets/worker-e5.js': asset('assets/worker-e5.js'),
+    }
+    const code = aacCode(bundle as never)
+    expect(code).toEqual([
+      'assets/aac-fallback-a1.js',
+      'assets/aac-fallback-b2.js',
+      'assets/aac-worker-c3.js',
+      'assets/fdk_aac-d4.wasm',
+      'assets/mediabunny.js',
+    ])
+    const out = tempDir('gladoffice-offline-plan-')
+    for (const path of code) file(out, path, 10)
+    // without the models in this build too, and what the light copy holds is not added
+    const paths = writeOfflinePlan(out, {
+      light: ['assets/mediabunny.js'],
+      ocr: '',
+      cutout: '',
+      ort: '',
+      aac: code,
+    }).files.map((f) => f.path)
+    expect(paths).toEqual([
+      'assets/aac-fallback-a1.js',
+      'assets/aac-fallback-b2.js',
+      'assets/aac-worker-c3.js',
+      'assets/fdk_aac-d4.wasm',
+    ])
   })
 
   it("the full web app keeps the models' code: Smart Upscale & Enhance runs offline on first use", () => {

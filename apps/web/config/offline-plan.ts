@@ -90,6 +90,30 @@ export function modelCode(bundle: OutputBundle): string[] {
   return [...files].sort()
 }
 
+/**
+ * The bundled AAC encoder (docs/spec/video.md, 4 › The bundled AAC encoder), which the Video
+ * viewer's Save As, the video export and the Audio and Music M4A load on use where the browser
+ * has no AAC encoder: the page's chunk with what it imports, and the emitted files of the
+ * Workers' copies, the encoder's own Worker and its WebAssembly, by name; sorted
+ */
+export function aacCode(bundle: OutputBundle): string[] {
+  const files = new Set<string>()
+  for (const entry of Object.values(bundle))
+    if (
+      entry.type === 'chunk' &&
+      Object.keys(entry.modules).some((id) =>
+        id.replaceAll('\\', '/').endsWith('/packages/audio-core/src/encoders/aac-fallback.ts'),
+      )
+    )
+      chunksFor(bundle, entry.fileName, files)
+    else if (
+      entry.type === 'asset' &&
+      /(?:^|\/)(?:aac-fallback|aac-worker|fdk_aac)-[^/]+\.(?:m?js|wasm)$/.test(entry.fileName)
+    )
+      files.add(entry.fileName)
+  return [...files].sort()
+}
+
 export function writeOfflinePlan(
   outDir: string,
   {
@@ -98,7 +122,16 @@ export function writeOfflinePlan(
     cutout,
     ort,
     code = [],
-  }: { light: string[]; ocr: string; cutout: string; ort: string; code?: string[] },
+    aac = [],
+  }: {
+    light: string[]
+    ocr: string
+    cutout: string
+    ort: string
+    code?: string[]
+    /** the bundled AAC encoder's files (`aacCode`) */
+    aac?: string[]
+  },
 ): OfflinePlan {
   const size = (path: string) => statSync(join(outDir, path)).size
   const files: string[] = [
@@ -130,6 +163,12 @@ export function writeOfflinePlan(
   const held = new Set(light)
   if (cutout)
     files.push(...code.filter((path) => !held.has(path) && existsSync(join(outDir, path))))
+  // the bundled AAC encoder's, likewise
+  files.push(
+    ...aac.filter(
+      (path) => !held.has(path) && !files.includes(path) && existsSync(join(outDir, path)),
+    ),
+  )
   const plan: OfflinePlan = {
     light: [...new Set(light)].reduce(
       (sum, path) => sum + (existsSync(join(outDir, path)) ? size(path) : 0),

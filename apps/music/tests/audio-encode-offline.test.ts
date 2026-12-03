@@ -12,5 +12,6 @@ afterEach(() => vi.unstubAllGlobals())
 it('the export formats are listed without Ogg when the Opus probe cannot load', async () => {
   vi.stubGlobal('Worker', class {})
   vi.stubGlobal('AudioEncoder', undefined)
-  expect(await audioExportFormats()).toEqual(['mp3', 'flac'])
+  // M4A by the bundled AAC encoder, which needs only WebAssembly
+  expect(await audioExportFormats()).toEqual(['mp3', 'm4a', 'flac'])
 })

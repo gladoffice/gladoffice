@@ -20,31 +20,20 @@ import {
   type AacSettings,
 } from './fdk-aac'
 import type { FromAacWorker, ToAacWorker } from './aac-worker'
+import { AAC_BITRATE, nativeAac } from './aac-choice'
 
 /** the AAC configuration asked of the browser's encoder */
 const AAC_CODEC = 'mp4a.40.2'
 
-/** whether the browser's own encoder writes AAC-LC at this rate and channel count */
-export async function nativeAac(sampleRate: number, numberOfChannels: number): Promise<boolean> {
-  if (typeof AudioEncoder === 'undefined') return false
-  try {
-    const support = await AudioEncoder.isConfigSupported({
-      codec: AAC_CODEC,
-      sampleRate,
-      numberOfChannels,
-      bitrate: 128000,
-    })
-    return support.supported === true
-  } catch {
-    return false
-  }
-}
-
 /** whether the bundled encoder can run here */
 export const aacFallbackRuns = (): boolean => typeof WebAssembly !== 'undefined'
 
-const key = (sampleRate: number, channels: number) => `${sampleRate}/${channels}`
-/** the configurations the browser's encoder refused, which the bundled one takes */
+const key = (sampleRate: number, channels: number, bitrate: number | undefined) =>
+  `${sampleRate}/${channels}/${bitrate ?? AAC_BITRATE}`
+/**
+ * the configurations (rate, channels, bitrate) the browser's encoder refused, which the
+ * bundled one takes: a bitrate the browser takes stays the browser's
+ */
 const refused = new Set<string>()
 let registered = false
 let wasmBytes: BufferSource | undefined
@@ -73,11 +62,15 @@ async function inPlace(settings: AacSettings, onUnits: OnUnits): Promise<Backend
 /** how many chunks may wait in the Worker before `encode` waits for it */
 const IN_FLIGHT = 8
 
-/** in a Worker of its own, so the page stays responsive */
+/**
+ * in a Worker of its own, so the page stays responsive; `starting` hears how to stop the
+ * Worker before it has answered (a cancel while it starts)
+ */
 function inWorker(
   settings: AacSettings,
   onUnits: OnUnits,
   onError: (e: Error) => void,
+  starting: (stop: () => void) => void,
 ): Promise<Backend> {
   if (typeof Worker === 'undefined') return Promise.reject(new Error('no Worker'))
   const worker = new Worker(new URL('./aac-worker.ts', import.meta.url), { type: 'module' })
@@ -114,6 +107,10 @@ function inWorker(
   const post = (message: ToAacWorker, transfer: Transferable[] = []) =>
     worker.postMessage(message, transfer)
   const info = new Promise<AacInfo>((resolve, reject) => (ready = { resolve, reject }))
+  starting(() => {
+    worker.terminate()
+    fail(new Error('The AAC encoder was closed.'))
+  })
   post({ open: settings })
   return info.then(
     (info) => ({
@@ -151,11 +148,15 @@ class FdkAacEncoder extends CustomAudioEncoder {
       config.numberOfChannels >= 1 &&
       config.numberOfChannels <= AAC_MAX_CHANNELS &&
       AAC_RATES.includes(config.sampleRate) &&
-      refused.has(key(config.sampleRate, config.numberOfChannels))
+      refused.has(key(config.sampleRate, config.numberOfChannels, config.bitrate))
     )
   }
 
   private backend: Backend | null = null
+  /** closed (a cancel), maybe while the backend was still starting */
+  private closed = false
+  /** stops a Worker that has not answered yet */
+  private stopStarting: (() => void) | null = null
   /** access units handed on so far */
   private units = 0
   /** the first sample's timestamp, s */
@@ -164,6 +165,7 @@ class FdkAacEncoder extends CustomAudioEncoder {
   private frames = 0
 
   async init() {
+    if (this.closed) return
     const { sampleRate, numberOfChannels, bitrate } = this.config
     const settings: AacSettings = {
       sampleRate,
@@ -173,11 +175,18 @@ class FdkAacEncoder extends CustomAudioEncoder {
     const onUnits: OnUnits = (units, ended) => this.emit(units, ended)
     // a page whose Worker cannot start (the CLI's headless page serves no Worker script)
     // encodes in place, as a Worker does
-    this.backend = onPage()
-      ? await inWorker(settings, onUnits, (error) => this.onError(error)).catch(() =>
-          inPlace(settings, onUnits),
-        )
+    const backend = onPage()
+      ? await inWorker(
+          settings,
+          onUnits,
+          (error) => this.onError(error),
+          (stop) => (this.stopStarting = stop),
+        ).catch(() => (this.closed ? null : inPlace(settings, onUnits)))
       : await inPlace(settings, onUnits)
+    this.stopStarting = null
+    // closed while it started: nothing is left running
+    if (this.closed) backend?.close()
+    else this.backend = backend
   }
 
   /**
@@ -187,7 +196,9 @@ class FdkAacEncoder extends CustomAudioEncoder {
    */
   private emit(units: Uint8Array[], ended: boolean) {
     const { sampleRate, numberOfChannels } = this.config
-    const { frameLength, delay, asc } = this.backend!.info
+    // nothing after a close
+    if (!this.backend) return
+    const { frameLength, delay, asc } = this.backend.info
     for (const unit of units) {
       const span = unitSpan(this.units, frameLength, delay, ended ? this.frames : undefined)
       const packet = new EncodedPacket(
@@ -210,19 +221,35 @@ class FdkAacEncoder extends CustomAudioEncoder {
   }
 
   async encode(sample: AudioSample) {
-    this.origin ??= sample.timestamp
+    const backend = this.backend
+    if (!backend) return
+    if (this.origin === null) {
+      // sound that starts after zero is preceded by silence from zero, so the timeline starts
+      // with the priming and the edit list hides it: Mediabunny's edit list can either delay
+      // the media or cut its start, not both (docs/spec/video.md, 4 › The bundled AAC encoder)
+      this.origin = Math.min(0, sample.timestamp)
+      const lead = Math.round(Math.max(0, sample.timestamp) * this.config.sampleRate)
+      const chunk = this.config.sampleRate
+      for (let done = 0; done < lead; done += chunk) {
+        const frames = Math.min(chunk, lead - done)
+        this.frames += frames
+        await backend.encode(new Float32Array(frames * this.config.numberOfChannels))
+      }
+    }
     const options = { format: 'f32', planeIndex: 0 } as const
     const pcm = new Float32Array(sample.allocationSize(options) / 4)
     sample.copyTo(pcm, options)
     this.frames += sample.numberOfFrames
-    await this.backend!.encode(pcm)
+    await backend.encode(pcm)
   }
 
   async flush() {
-    await this.backend!.flush()
+    await this.backend?.flush()
   }
 
   close() {
+    this.closed = true
+    this.stopStarting?.()
     this.backend?.close()
     this.backend = null
   }
@@ -236,19 +263,23 @@ class FdkAacEncoder extends CustomAudioEncoder {
  * browser's encoder takes every configuration, or the bundled one loaded (not without
  * WebAssembly, nor offline before its file was ever fetched). `wasm`: the encoder's bytes
  * where its URL cannot be fetched (Node, the tests); `native: false` treats the browser's
- * encoder as absent (the tests).
+ * encoder as absent (the tests); `bitrate`: the one the export writes, which the browser's
+ * encoder is asked about (`AAC_BITRATE`, every AAC the app writes).
  */
 export async function registerAacFallback(
-  options: { wasm?: BufferSource; native?: boolean } = {},
+  options: { wasm?: BufferSource; native?: boolean; bitrate?: number } = {},
 ): Promise<boolean> {
   if (options.wasm) wasmBytes = options.wasm
-  const refuses = new Set<string>()
+  const bitrate = options.bitrate ?? AAC_BITRATE
+  const refuses: string[] = []
   for (const rate of AAC_RATES)
-    for (let channels = 1; channels <= AAC_MAX_CHANNELS; channels++)
-      if (options.native === false || !(await nativeAac(rate, channels)))
-        refuses.add(key(rate, channels))
-  refused.clear()
-  if (!refuses.size) return true
+    for (let channels = 1; channels <= AAC_MAX_CHANNELS; channels++) {
+      const k = key(rate, channels, bitrate)
+      if (options.native === false || !(await nativeAac(rate, channels, bitrate))) refuses.push(k)
+      // the browser's encoder takes it: it stays the browser's
+      else refused.delete(k)
+    }
+  if (!refuses.length) return true
   if (!aacFallbackRuns()) return false
   try {
     await aacModule(wasmBytes)

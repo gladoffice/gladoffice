@@ -51,9 +51,9 @@ bun run --filter @gladoffice/audio-core test tests/aac-fallback.test.ts
 
 The Fraunhofer licence (`LICENSE-FDK-AAC.txt`, the archive's `NOTICE` unchanged) asks:
 
-- its complete text with every binary: NOTICE and the web build's
-  `licenses/THIRD-PARTY-NOTICES.txt` (`tools/gen-web-notices.mjs` adds it when the build
-  carries `fdk_aac*.wasm`); the CLI copies it beside its `fdk_aac.wasm`;
+- its complete text with every binary: the web build's `licenses/THIRD-PARTY-NOTICES.txt`
+  (`tools/gen-web-notices.mjs` adds it when the build carries `fdk_aac*.wasm`), to which
+  NOTICE points; the CLI copies it beside its `fdk_aac.wasm`;
 - the complete source free of charge to everyone who gets the binary: NOTICE offers the
   archive (a GladOffice release asset, `source-fdk-aac-free-2.0.3`, and Fedora's lookaside
   cache) and this folder; the release runbook uploads the asset (docs/RELEASE.md);

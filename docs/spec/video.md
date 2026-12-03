@@ -1068,36 +1068,59 @@ not fit`, `setFilm sets and resets loudness`.
   WebAssembly file by `tools/aac-wasm/` (wasi-sdk 34, `-Oz`, no Emscripten runtime; about
   290 KB, 135 KB Brotli) as `packages/audio-core/src/encoders/fdk_aac.wasm`.
   `@gladoffice/audio-core/encoders/aac-fallback` registers it with Mediabunny as a custom
-  audio encoder (`registerAacFallback`) only for the rates and channel counts the browser's
-  `AudioEncoder` refuses, since Mediabunny prefers a registered encoder: 44.1 and 48 kHz,
-  mono and stereo; other rates are resampled first by the callers (the Audio and Music
-  editors) or, in the Video viewer, keep the source's Opus. It registers only once the
-  `.wasm` has loaded, so offline before it was ever fetched the export falls back to Opus
-  instead of failing. Settings: constant bitrate (the caller's: 192 kbit/s for M4A,
-  Mediabunny's high quality for video), the afterburner always on (7 to 14 dB less noise
-  below 2 kHz for about 2.5 times the time; about 4 times real time on a busy machine).
-  Timing: 1,024 samples an access unit and 1,600 samples of encoder priming, so unit k
-  starts at (k·1024 − 1600)/rate s; Mediabunny writes the edit list that hides the priming,
-  and the last units' durations are cut at the last input sample, so the track lasts
-  exactly as long as the input (FFmpeg's command line decodes the last unit whole, browsers
-  honour the edit list). Where it runs: in place inside a Worker (the video export's, the
-  Audio editor's encode Worker, Music's encode Worker) and in Node; on a page (the Video
-  viewer's Save As, a video export without OffscreenCanvas) in a Worker of its own
-  (`aac-worker.ts`), which falls back to in place where no Worker starts (the CLI's
-  headless page). Cancel terminates that Worker or the Worker it runs in. Loading: on use
-  only (quality.md, Budgets), never in a first open. The CLI ships the `.wasm` and its
-  licence beside its bundle and serves it to its headless page. Licence: the Fraunhofer FDK
-  AAC licence (`tools/aac-wasm/LICENSE-FDK-AAC.txt`), its full text in NOTICE and in
-  `licenses/THIRD-PARTY-NOTICES.txt`; the source is offered (NOTICE, tools/aac-wasm/README.md);
-  Fraunhofer's name is not used to promote GladOffice; no fee is charged. Acceptance
-  (`packages/audio-core/tests/aac-fallback.test.ts`): `the bundled encoder writes AAC-LC with
-a 1,600-sample priming`, `the last access units are cut at the last real sample`,
-  `registers nothing where the browser encodes AAC`, `offline before the encoder was ever
-loaded, AAC is not offered`, `writes an MP4 with AAC-LC where the browser has no AAC
-encoder`, `a cancelled MP4 frees the encoder`, `the bundled encoder runs in its own Worker
-and writes the same MP4`, `a page whose Worker cannot start encodes in place`, `FFmpeg
-decodes the M4A to the input length and tone`; `MP4 sound is AAC with the bundled encoder
-where the browser has none` (`export/video/encoder-probe.test.ts`).
+  audio encoder (`registerAacFallback`) only for the configurations the browser's
+  `AudioEncoder` refuses, rate, channel count and bitrate together, since Mediabunny prefers
+  a registered encoder: 44.1 and 48 kHz, mono and stereo, at the bitrate the export writes
+  (`AAC_BITRATE`, 192 kbit/s: the M4A export asks it outright, and Mediabunny's high quality,
+  which the video export and the Video viewer's conversion use, is that bitrate for AAC); a
+  bitrate the browser's encoder takes stays the browser's. Other rates are resampled first by
+  the callers (the Audio and Music editors) or, in the Video viewer, keep the source's Opus.
+  Whether AAC can be written is decided by `aacWritable`
+  (`@gladoffice/audio-core/encoders/aac-choice`, which imports nothing): the browser's
+  encoder first; only where it refuses is `aac-fallback` imported and the `.wasm` loaded, and
+  a failed import or load (offline before it was ever fetched) answers no, so the export or
+  Save As goes on with Opus instead of failing. The video export asks again in the context
+  that encodes (`readySoundCodec`, often its Worker) and loads nothing there where the
+  browser's encoder takes AAC; the Video viewer asks only for a sound track it re-encodes as
+  AAC (`mp4Audio`, viewers.md, Video › Save As: a track it copies loads nothing, and an Opus
+  track the browser cannot decode is copied as Opus, never dropped). Settings: constant
+  bitrate, the afterburner always on (7 to 14 dB less noise below 2 kHz for about 2.5 times
+  the time; about 4 times real time on a busy machine). Timing: 1,024 samples an access unit
+  and 1,600 samples of encoder priming, so unit k starts at (k·1024 − 1600)/rate s;
+  Mediabunny writes the edit list that hides the priming, and the last units' durations are
+  cut at the last input sample, so the track lasts exactly as long as the input (FFmpeg's
+  command line decodes the last unit whole, browsers honour the edit list). Sound whose first
+  sample comes after zero is preceded by silence from zero, so the edit list still cuts the
+  1,600 samples of priming (Mediabunny's edit list either delays the media or cuts its start,
+  not both). Where it runs: in place inside a Worker (the video export's, the Audio editor's
+  encode Worker, Music's encode Worker) and in Node; on a page (the Video viewer's Save As, a
+  video export without OffscreenCanvas) in a Worker of its own (`aac-worker.ts`), which falls
+  back to in place where no Worker starts (the CLI's headless page). Cancel terminates that
+  Worker or the Worker it runs in, also while it is still starting; closing the Video viewer
+  cancels its conversion. Loading: on use only (quality.md, Budgets), never in a first open
+  and in no editor's prefetch list; the full offline copy keeps it (shell.md, Install:
+  `aacCode` in `apps/web/config/offline-plan.ts`). The CLI ships the `.wasm` and its licence
+  beside its bundle and serves it to its headless page. Licence: the Fraunhofer FDK AAC
+  licence, its full text in `tools/aac-wasm/LICENSE-FDK-AAC.txt` and in
+  `licenses/THIRD-PARTY-NOTICES.txt`, which NOTICE names and points to; the source is offered
+  (NOTICE, tools/aac-wasm/README.md); Fraunhofer's name is not used to promote GladOffice; no
+  fee is charged. Acceptance (`packages/audio-core/tests/aac-fallback.test.ts`): `the bundled
+encoder writes AAC-LC with a 1,600-sample priming`, `the last access units are cut at the last
+real sample`, `registers nothing where the browser encodes AAC`, `offline before the encoder
+was ever loaded, AAC is not offered`, `writes an MP4 with AAC-LC where the browser has no AAC
+encoder`, `is probed and registered at the bitrate the export writes`, `audio that starts
+after zero keeps its 1,600 priming samples hidden`, `a cancelled MP4 frees the encoder`, `the
+bundled encoder runs in its own Worker and writes the same packets`, `cancelling while the
+Worker starts terminates it`, `a page whose Worker cannot start encodes in place`, `FFmpeg
+decodes the M4A to the input length and tone`; (`aac-choice.test.ts`) `the bundled encoder is
+loaded only where the browser encoder refuses, and a failed load answers no`, `every AAC the
+app writes is 192 kbit/s: Mediabunny's high quality is that bitrate`; `MP4 sound is AAC with
+the bundled encoder where the browser has none` and `the export loads the bundled AAC encoder
+only where the browser refuses AAC` (`export/video/encoder-probe.test.ts`); `the full web app
+keeps the bundled AAC encoder: its code, its Worker and its WebAssembly`
+  (`apps/web/tests/offline-plan.test.ts`); E2E: the M4A, deck MP4 and Video viewer tests refuse
+  AAC in the page and in its Workers (`e2e/web/helpers/without-native-aac.ts`) and check that
+  the bundled encoder's `.wasm` was fetched.
 - **Encode:** Mediabunny's audio source with the browser's WebCodecs `AudioEncoder`, else
   the bundled AAC encoder: AAC in MP4, else Opus (MP4 or WebM). No other encoder is
   bundled (no LGPL AAC or MP3 package). Where no audio codec can be encoded,

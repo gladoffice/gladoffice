@@ -4,12 +4,16 @@
 // export › Encoding): WebKitGTK and WPE answer no to every codec until their media stack
 // has started, which asking a media element what it plays does.
 import { afterEach, expect, it, vi } from 'vitest'
-import { browserEncoders, chooseAudioCodec } from './encoder'
+import { browserEncoders, chooseAudioCodec, readySoundCodec } from './encoder'
 
 /** whether the bundled AAC encoder loads (it does not offline before it was ever fetched) */
-const bundled = vi.hoisted(() => ({ loads: true }))
+const bundled = vi.hoisted(() => ({ loads: true, asked: 0 }))
 vi.mock('@gladoffice/audio-core/encoders/aac-fallback', () => ({
-  registerAacFallback: async () => bundled.loads,
+  registerAacFallback: async () => {
+    bundled.asked++
+    if (!bundled.loads) throw new TypeError('Failed to fetch dynamically imported module')
+    return true
+  },
 }))
 
 afterEach(() => {
@@ -67,4 +71,24 @@ it('MP4 sound is AAC with the bundled encoder where the browser has none', async
   env = await browserEncoders(1280, 720, 30)
   expect(env.canEncodeAudio).toBeUndefined()
   expect(await chooseAudioCodec('mp4', env)).toBeNull()
+})
+
+it('the export loads the bundled AAC encoder only where the browser refuses AAC', async () => {
+  const browser = (codecs: string[]) =>
+    vi.stubGlobal('AudioEncoder', {
+      isConfigSupported: async (config: AudioEncoderConfig) => ({
+        supported: codecs.some((c) => config.codec.startsWith(c)),
+        config,
+      }),
+    })
+  // the encoding context (webCodecsSink's, often a Worker) with the browser's AAC: not loaded
+  browser(['mp4a', 'opus'])
+  bundled.asked = 0
+  await readySoundCodec('aac')
+  await readySoundCodec('opus')
+  expect(bundled.asked).toBe(0)
+  // without it: loaded and registered there
+  browser(['opus'])
+  await readySoundCodec('aac')
+  expect(bundled.asked).toBe(1)
 })

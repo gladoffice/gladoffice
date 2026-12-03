@@ -6,6 +6,10 @@ import { writeFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { writeWav } from '../../packages/audio-core/src/wav'
 import { fallbackFileApis, openFile, saveDownload } from './helpers'
+import { withoutNativeAac } from './helpers/without-native-aac'
+
+// the routes that refuse AAC in Workers see each Worker script (helpers/without-native-aac.ts)
+test.use({ serviceWorkers: 'block' })
 
 test.setTimeout(120_000)
 
@@ -59,22 +63,19 @@ for (const [format, title] of [
     const pitches = format === 'm4a' ? [440, 880] : [440, 440]
     const path = testInfo.outputPath('tone.wav')
     await writeFile(path, writeWav(pitches.map(tone), RATE))
-    // M4A where the page's AAC encoder refuses, as in Firefox and Chromium without
-    // proprietary codecs: the bundled encoder writes it in the encode Worker (formats.ts)
-    if (format === 'm4a')
-      await page.addInitScript(() => {
-        if (typeof AudioEncoder === 'undefined') return
-        const ask = AudioEncoder.isConfigSupported.bind(AudioEncoder)
-        AudioEncoder.isConfigSupported = async (config) =>
-          config.codec.startsWith('mp4a') ? { supported: false, config } : ask(config)
-      })
+    // M4A where neither the page's nor the encode Worker's AAC encoder takes it, as in Firefox
+    // and Chromium without proprietary codecs: the bundled encoder writes it (formats.ts)
+    const aac = format === 'm4a' ? await withoutNativeAac(page) : null
     await page.goto('/')
     await openFile(page, path)
     const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="audio"]')
     await expect(root.locator('canvas.au-wave')).toBeVisible()
     const { bytes } = await saveDownload(page, testInfo, `tone.${format}`, format)
-    if (format === 'm4a') expect(bytes.subarray(4, 8).toString('latin1')).toBe('ftyp')
-    else expect(bytes.subarray(0, 4).toString('latin1')).toBe('OggS')
+    if (format === 'm4a') {
+      expect(bytes.subarray(4, 8).toString('latin1')).toBe('ftyp')
+      // the bundled encoder wrote it, not a browser encoder
+      expect(aac!.bundledAacRan()).toBe(true)
+    } else expect(bytes.subarray(0, 4).toString('latin1')).toBe('OggS')
     const sound = await decoded(page, bytes)
     expect(sound.duration).toBeGreaterThan(1.95)
     expect(sound.duration).toBeLessThan(2.1)

@@ -6,8 +6,8 @@
  */
 import type { StereoBuffer } from '@gladoffice/music-core'
 import { resampleStereo } from '@gladoffice/audio-core/encoders/resample-stereo'
-
-const AAC_BITRATE = 192000
+// the bitrate the bundled encoder is registered at, so it takes exactly this export's AAC
+import { AAC_BITRATE } from '@gladoffice/audio-core/encoders/aac-choice'
 
 /** AAC takes the synthesizer's rate when it is one of these; others resample to 48 kHz */
 const AAC_RATES = [44100, 48000]

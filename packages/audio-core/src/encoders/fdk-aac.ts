@@ -5,6 +5,7 @@
  * where the browser's own encoder cannot write AAC (`aac-fallback.ts`). No Emscripten runtime:
  * the module imports a few WASI calls the encoder never makes while encoding.
  */
+import { AAC_BITRATE } from './aac-choice'
 
 type FdkExports = {
   memory: WebAssembly.Memory
@@ -23,9 +24,6 @@ type FdkExports = {
 /** the rates and channel counts the encoder is used for (others are resampled or mixed first) */
 export const AAC_RATES: readonly number[] = [44100, 48000]
 export const AAC_MAX_CHANNELS = 2
-
-/** the bitrate when none is asked, bit/s */
-const DEFAULT_BITRATE = 192000
 
 const wasi = {
   clock_time_get: () => 0,
@@ -87,7 +85,8 @@ export interface AacStream extends AacInfo {
 /** a new encoder on `module` (each its own instance: the C side keeps one encoder) */
 export async function createAacStream(
   module: WebAssembly.Module,
-  { sampleRate, channels, bitrate = DEFAULT_BITRATE }: AacSettings,
+  // the bitrate when none is asked: the app's
+  { sampleRate, channels, bitrate = AAC_BITRATE }: AacSettings,
 ): Promise<AacStream> {
   const instance = await WebAssembly.instantiate(module, { wasi_snapshot_preview1: wasi })
   const x = instance.exports as unknown as FdkExports

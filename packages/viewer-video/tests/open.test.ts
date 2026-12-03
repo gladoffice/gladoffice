@@ -2,7 +2,7 @@
 // Why a video does not open, and a picture the browser cannot decode (docs/spec/viewers.md,
 // Video): the container reader (Mediabunny, mocked here) tells a damaged file from a browser
 // limit; the browser's <video> is a stand-in that loads or fails as told (jsdom plays nothing).
-import type { EditorContext, OfficeFile, Platform } from '@gladoffice/platform'
+import type { EditorContext, EditorHandle, OfficeFile, Platform } from '@gladoffice/platform'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { mountEditor } from '../src/index'
@@ -28,6 +28,18 @@ vi.mock('../src/media', () => ({
       }))
     }
     dispose() {}
+  },
+}))
+
+/** the stop signals Save As conversions were given, each answered only when stopped */
+const conversions: AbortSignal[] = []
+vi.mock('../src/encode', () => ({
+  encodeRange: (...args: unknown[]) => {
+    const signal = args.at(-1) as AbortSignal
+    conversions.push(signal)
+    return new Promise((_, reject) =>
+      signal.addEventListener('abort', () => reject(new Error('cancelled'))),
+    )
   },
 }))
 
@@ -86,13 +98,28 @@ async function open() {
   }
   container = document.createElement('div')
   document.body.append(container)
+  let handle: EditorHandle | null = null
   const opened = await mountEditor(container, context).then(
-    () => true,
+    (h) => ((handle = h), true),
     () => false,
   )
   flushSync()
-  return { context, opened }
+  return { context, opened, handle: handle as EditorHandle | null }
 }
+
+test('closing the viewer cancels a Save As in progress', async () => {
+  reader.tracks = [{ type: 'video' }, { type: 'audio' }]
+  video = stubVideo('load', 64)
+  const { handle } = await open()
+  // jsdom encodes nothing, so GIF is the format offered; Save As hears the viewer's stop,
+  // which cancels a WebM or MP4 conversion (encode.ts)
+  const saving = handle!.save({ format: 'gif' }).catch(() => 'stopped')
+  await vi.waitFor(() => expect(conversions).toHaveLength(1))
+  expect(conversions[0]!.aborted).toBe(false)
+  handle!.dispose()
+  expect(conversions[0]!.aborted).toBe(true)
+  expect(await saving).toBe('stopped')
+})
 
 test('a file the reader cannot read or that has no track fails as damaged, not as a browser limit', async () => {
   for (const tracks of ['unreadable', []] as (typeof reader)['tracks'][]) {

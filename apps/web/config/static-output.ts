@@ -10,7 +10,7 @@ import type { OutputChunk } from 'rollup'
 import { findSourceChunk } from './chunk-graph'
 import { serviceWorkerSource } from './service-worker'
 import { converterFolders } from './convert-files'
-import { modelCode, writeOfflinePlan } from './offline-plan'
+import { aacCode, modelCode, writeOfflinePlan } from './offline-plan'
 import { chunksFor, walk } from './bundle-files'
 import { compressedSizes, sizedFile } from './compressed-sizes'
 import { moduleProvenance, workerImportGraph, workerModuleGraph } from './capture-worker-graph'
@@ -48,6 +48,7 @@ export function staticOutput(): Plugin {
   let firstOpenAssets: Record<string, string[]> = {}
   /** Remove Background's and Smart Upscale & Enhance's code, for the full offline download */
   let modelFiles: string[] = []
+  let aacFiles: string[] = []
   let bundleWritten = false
   return {
     name: 'gladoffice-static-output',
@@ -84,6 +85,7 @@ export function staticOutput(): Plugin {
         const preload = editorPreload(bundle, chunks, initialAssets, this.error.bind(this))
         editorAssets = preload.editorAssets
         modelFiles = modelCode(bundle)
+        aacFiles = aacCode(bundle)
         firstOpenAssets = preload.firstOpenAssets
         this.emitFile({
           type: 'asset',
@@ -219,6 +221,7 @@ export function staticOutput(): Plugin {
         cutout: cutoutFiles.folder(),
         ort: ortFiles.folder(),
         code: modelFiles,
+        aac: aacFiles,
       })
       console.log(`Offline plan: light ${plan.light} bytes, full adds ${plan.files.length} files`)
     },
