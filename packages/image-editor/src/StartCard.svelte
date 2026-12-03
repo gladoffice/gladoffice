@@ -18,19 +18,19 @@
 
   /**
    * The start card of a new image (docs/spec/image-editor.md, Start card and canvas size):
-   * Open image, Paste, and the new picture's size and background with Start drawing. Its
-   * whole surface takes the pointer, so a press on its blank parts does nothing; only a press
-   * on the canvas outside it reaches the tool. Loaded when a new image first opens.
+   * Open image, Image library, and the new picture's size and background with Start drawing.
+   * Its whole surface takes the pointer, so a press on its blank parts does nothing; only a
+   * press on the canvas outside it reaches the tool. Loaded when a new image first opens.
    */
   let {
     t,
     onOpen,
-    onPaste,
+    onLibrary,
     onDraw,
   }: {
     t: (key: Key, params?: Record<string, string | number>) => string
     onOpen: () => void
-    onPaste: () => void
+    onLibrary: () => void
     onDraw: (width: number, height: number, transparent: boolean) => void
   } = $props()
 
@@ -59,7 +59,7 @@
   <h2 id={headingId}>{t('newImage')}</h2>
   <div class="pe-start-actions">
     <button type="button" class="pe-text-button" onclick={onOpen} data-pe-start-open>{t('openImage')}</button>
-    <button type="button" class="pe-text-button" onclick={onPaste} data-pe-start-paste>{t('paste')}</button>
+    <button type="button" class="pe-text-button" onclick={onLibrary} data-pe-start-library>{t('libraryButton')}</button>
   </div>
   <div class="pe-start-size">
     <label

@@ -1,14 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The start card of a new image (docs/spec/image-editor.md, Start card and canvas size;
-// owner decision 2026-11-14, #15): Open image, Paste and the new picture's size with
-// Start drawing; it goes at the first edit.
+// owner decisions 2026-11-14, #15, and 2026-12-03): Open image, Image library and the new
+// picture's size with Start drawing; it goes at the first edit.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
 import { mountEditor as mountTab } from '../src/shell.svelte'
 import startCard from '../src/StartCard.svelte?raw'
-import { at, mountEditor, stubBrowser } from './harness'
+import type { Pack, ToolContext } from '../src/tools/context'
+import { at, mountEditor, solid, stubBrowser } from './harness'
+
+/**
+ * A stand-in for the Image menu's Insert from image library, which is whatever the `libraryInsert`
+ * command is (tests/library.test.ts covers its browser): the start card must only run that command.
+ */
+const insert = vi.fn(async (_ctx: ToolContext) => {})
+const libraryInsert: Pack = {
+  tools: [],
+  commands: [{ id: 'libraryInsert', name: 'libraryInsert', menu: 'image', dialog: true, run: insert }],
+  panels: [],
+}
 
 beforeEach(() => {
   stubBrowser()
@@ -34,7 +46,9 @@ describe('start card', () => {
     })
     expect(card.textContent).toContain('New image')
     expect(card.querySelector('[data-pe-start-open]')!.textContent).toBe('Open image…')
-    expect(card.querySelector('[data-pe-start-paste]')!.textContent).toBe('Paste')
+    expect(card.querySelector('[data-pe-start-library]')!.textContent).toBe('Image library')
+    // Paste is Edit › Paste's, no longer a button of the card
+    expect(card.querySelector('[data-pe-start-paste]')).toBeNull()
     expect(card.querySelector('[data-pe-start-draw]')!.textContent).toBe('Start drawing')
     // Open image is the shared File › Open
     await fireEvent.click(card.querySelector('[data-pe-start-open]')!)
@@ -118,24 +132,38 @@ describe('start card', () => {
     await waitFor(() => expect($('[data-pe-start]')).toBeNull())
   })
 
-  it("the start card's Open image and Paste run File › Open and Edit › Paste", async () => {
-    const read = vi.fn(async () => {
-      throw new DOMException('denied', 'NotAllowedError')
-    })
-    vi.stubGlobal('navigator', { ...navigator, clipboard: { read } })
+  it("the start card's Open image and Image library run File › Open and Insert from image library", async () => {
     const open = vi.fn()
-    const { root, $ } = mountEditor({ start: { open } })
-    await waitFor(() => expect($('[data-pe-start-open]')).not.toBeNull())
-    await fireEvent.click($('[data-pe-start-open]')!)
+    const first = mountEditor({ start: { open }, packs: [libraryInsert] })
+    await waitFor(() => expect(first.$('[data-pe-start-open]')).not.toBeNull())
+    await fireEvent.click(first.$('[data-pe-start-open]')!)
     expect(open).toHaveBeenCalledOnce()
-    expect($('[data-pe-start]')).toBeNull()
-    const again = mountEditor({ start: { open } })
-    await waitFor(() => expect(again.$('[data-pe-start-paste]')).not.toBeNull())
-    await fireEvent.click(again.$('[data-pe-start-paste]')!)
-    expect(read).toHaveBeenCalled()
-    // Edit › Paste's own message when the browser refuses
-    await waitFor(() => expect(again.root.querySelector('.pe-notice')?.textContent).toContain('Ctrl+V'))
-    expect(again.$('[data-pe-start]')).toBeNull()
-    expect(root).toBeTruthy()
+    expect(first.$('[data-pe-start]')).toBeNull()
+    expect(insert).not.toHaveBeenCalled()
+
+    // Image library runs the Image menu's libraryInsert command, with the editor's own context
+    const { $, doc } = mountEditor({ start: { open }, packs: [libraryInsert] })
+    await waitFor(() => expect($('[data-pe-start-library]')).not.toBeNull())
+    await fireEvent.click($('[data-pe-start-library]')!)
+    await vi.waitFor(() => expect(insert).toHaveBeenCalledOnce())
+    expect(insert.mock.calls[0]![0].doc).toBe(doc)
+    expect(open).toHaveBeenCalledOnce()
+    // the browser closed without a choice: the card stays and nothing was edited
+    expect($('[data-pe-start]')).not.toBeNull()
+    expect(doc.history.steps).toHaveLength(0)
+    // a chosen picture is placed by the command as a layer, an edit, and the card goes
+    insert.mockImplementationOnce(async (ctx) => {
+      ctx.doc.addLayer(solid(40, 30, [255, 0, 0, 255]), 'Flowers · Woodcut', 'libraryInsert')
+    })
+    await fireEvent.click($('[data-pe-start-library]')!)
+    await vi.waitFor(() => expect(doc.layers).toHaveLength(2))
+    await vi.waitFor(() => expect($('[data-pe-start]')).toBeNull())
+  })
+
+  it('the start card has no Paste button and imports no library module', () => {
+    expect(startCard).not.toMatch(/paste/i)
+    // the card only runs the Image menu's command, so the browser's module is the command's
+    // lazy import and never loads with the card, whatever the browser becomes
+    expect(startCard).not.toMatch(/\bimport\b[^\n]*library/i)
   })
 })
