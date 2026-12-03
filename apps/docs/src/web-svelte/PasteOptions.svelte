@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import ClipboardIcon from './ClipboardIcon.svelte'
   import type { Editor } from '@tiptap/core'
   import type { EditorState, Transaction } from '@tiptap/pm/state'
@@ -161,14 +162,17 @@
         if (!current.isDestroyed) current.commands.focus()
       }
     }
-    const outside = (event: MouseEvent) => {
-      if (root && !root.contains(event.target as Node)) open = false
-    }
     window.addEventListener('keydown', keydown)
-    window.addEventListener('mousedown', outside)
+    const offPress = onPressOutside(
+      () => root,
+      () => {
+        if (root) open = false
+      },
+      { event: 'mousedown', capture: false },
+    )
     return () => {
       window.removeEventListener('keydown', keydown)
-      window.removeEventListener('mousedown', outside)
+      offPress()
     }
   })
 

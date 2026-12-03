@@ -2,6 +2,7 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
   import { closeHistory } from '@tiptap/pm/history'
   import { htmlDir, platformShortcuts, type Lang } from '@gladoffice/i18n'
@@ -95,9 +96,6 @@
     closed = true
     if (focus) restoreFocus()
     props.onClose()
-  }
-  function outside(event: MouseEvent) {
-    if (!root.contains(event.target as Node)) close()
   }
   const isVisible = (element: HTMLElement) => {
     for (let node: HTMLElement | null = element; node && node !== root; node = node.parentElement) {
@@ -235,10 +233,12 @@
     source.on('update', refresh)
     source.on('destroy', refresh)
     const offSub = subscribeSubEditorState(refresh)
-    const blur = () => close()
-    window.addEventListener('mousedown', outside)
+    const offPress = onPressOutside(
+      () => root,
+      () => close(),
+      { event: 'mousedown', capture: false, blur: true },
+    )
     window.addEventListener('keydown', keydown)
-    window.addEventListener('blur', blur)
     void tick().then(() => {
       if (!disposed && !closed) buttons(root)[0]?.focus()
     })
@@ -248,9 +248,8 @@
       source.off('update', refresh)
       source.off('destroy', refresh)
       offSub()
-      window.removeEventListener('mousedown', outside)
+      offPress()
       window.removeEventListener('keydown', keydown)
-      window.removeEventListener('blur', blur)
       if (
         !closed &&
         (root.contains(document.activeElement) || document.activeElement === document.body)

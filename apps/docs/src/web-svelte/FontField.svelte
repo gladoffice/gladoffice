@@ -4,6 +4,7 @@
      box takes focus; a pick or Escape closes it and returns focus to the field, and
      Escape never reaches the dialog. -->
 <script lang="ts">
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { onMount } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'
   import FontPicker from '@gladoffice/fonts/FontPicker.svelte'
@@ -57,13 +58,13 @@
   $effect(() => {
     if (disabled) open = false
   })
-  onMount(() => {
-    const outside = (event: MouseEvent) => {
-      if (!wrap.contains(event.target as Node)) open = false
-    }
-    wrap.ownerDocument.addEventListener('mousedown', outside, true)
-    return () => wrap.ownerDocument.removeEventListener('mousedown', outside, true)
-  })
+  onMount(() =>
+    onPressOutside(
+      () => wrap,
+      () => (open = false),
+      { event: 'mousedown', doc: wrap.ownerDocument },
+    ),
+  )
 </script>
 
 <span class="gs-dd font-field" bind:this={wrap}>
