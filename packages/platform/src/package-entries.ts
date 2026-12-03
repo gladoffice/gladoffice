@@ -74,8 +74,8 @@ export function readerReads(mimetype: string, manifest: object): (path: string) 
     )
 }
 
-/** What a listing holds at a path: a file, a folder, or `other` (a link, a name that is not
- * UTF-8): never a package file. */
+/** What a listing holds at a path: a file, a folder, or `other` (a link, a special file, a
+ * name that is not UTF-8), which no package folder may hold. */
 export type ListedKind = 'file' | 'directory' | 'other'
 
 /** One listed entry, or one a save will write (a file, and each folder it needs). */
@@ -86,22 +86,25 @@ export interface ListedName {
 
 /** Why a listing is no folder a package can be in (docs/spec/gladdoc.md, Names). */
 export type NameProblem =
-  { reason: 'separator'; path: string } | { reason: 'twins'; path: string; twin: string }
+  | { reason: 'other'; path: string }
+  | { reason: 'separator'; path: string }
+  | { reason: 'twins'; path: string; twin: string }
 
 /** A name as a case-insensitive or normalising volume sees it (NFKC, then upper, then lower). */
 export const foldName = (name: string) => name.normalize('NFKC').toUpperCase().toLowerCase()
 
 /**
  * The one name rule of every listing, the app's and the CLI's, on open, save planning and the
- * save's own names alike (docs/spec/gladdoc.md, Names), in order: an `other` is ignored by
- * every rule; a name whose NFKC form holds `/` or `\` reads as a path separator; two full
- * paths that fold alike are case twins (the same path twice is one entry). The first problem,
- * or none.
+ * save's own names alike (docs/spec/gladdoc.md, Names): a package folder holds only regular
+ * files and folders with UTF-8 names (dot-entries apart, never listed here), so an `other` is
+ * refused; a name whose NFKC form holds `/` or `\` reads as a path separator; two full paths
+ * that fold alike are case twins (the same path twice is one entry). The first problem, or
+ * none.
  */
 export function classifyListing(entries: Iterable<ListedName>): NameProblem | undefined {
   const folded = new Map<string, string>()
   for (const { path, kind } of entries) {
-    if (kind === 'other') continue
+    if (kind === 'other') return { reason: 'other', path }
     if (/[/\\]/.test(path.slice(path.lastIndexOf('/') + 1).normalize('NFKC')))
       return { reason: 'separator', path }
     const key = foldName(path)

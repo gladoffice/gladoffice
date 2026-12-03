@@ -389,18 +389,20 @@ describe('package folders', () => {
     const old = await (await dir.directory('media')).directory('old')
     old.others.add('link')
     dir.reset()
-    // the document no longer uses media/old: its file goes, the link and its folder stay
-    await writePackageFolder(dir, doc({ 'media/a.png': 'a' }))
-    expect([...old.entries.keys()]).toEqual(['link'])
-    expect((await dir.directory('media')).entries.has('old')).toBe(true)
-    // a file in its place, or over the link itself, is refused before anything is written
-    dir.reset()
-    for (const name of ['media/old', 'media/old/link']) {
+    // a link in the folder refuses the save (r15, Folder contents): nothing goes, the link
+    // and its folder stay; a file in its place, or over the link itself, the same
+    for (const name of [undefined, 'media/old', 'media/old/link']) {
       await expect(
-        writePackageFolder(dir, files({ mimetype: DOC, 'media/a.png': 'b', [name]: 'f' })),
+        writePackageFolder(
+          dir,
+          name
+            ? files({ mimetype: DOC, 'media/a.png': 'b', [name]: 'f' })
+            : doc({ 'media/a.png': 'a' }),
+        ),
       ).rejects.toMatchObject({ code: 'io-error' })
       expect(dir.log()).toEqual({ writes: [], removes: [] })
     }
+    expect([...old.entries.keys()].sort()).toEqual(['link', 'x.png'])
   })
 
   it('entries where one is a file and a folder at once are refused', async () => {
@@ -618,57 +620,29 @@ describe('package folders', () => {
     expect(dir.log()).toEqual({ writes: [], removes: [] })
   })
 
-  it('a link whose name reads as a path separator, or folds like a file, is ignored', async () => {
-    const dir = new MemoryDirectory()
-    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
-    for (const name of ['notes／old', 'MIMETYPE']) {
-      dir.others.add(name)
-      dir.entries.set(name, strToU8('link'))
+  it('a link, a special file or an unreadable name anywhere in the folder refuses open and save', async () => {
+    // a link beside the package, one where a save writes, and one in a folder a save empties
+    for (const [at, name] of [
+      ['', 'notes／old'],
+      ['parts', 'COVER.gdt'],
+      ['parts/old', 'A.GDT'],
+    ] as const) {
+      const dir = new MemoryDirectory()
+      await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a', 'parts/old/a.gdt': 'o' }))
+      let folder = dir
+      for (const part of at ? at.split('/') : [])
+        folder = (await folder.directory(part)) as MemoryDirectory
+      folder.others.add(name)
+      folder.entries.set(name, strToU8('link'))
+      dir.reset()
+      await expect(openPackageFolder(dir, [DOC])).rejects.toThrow(
+        /is a link, a special file or has a name GladOffice can't read\. Move it out/,
+      )
+      await expect(
+        writePackageFolder(dir, doc({ 'parts/a.gdt': 'a', 'parts/cover.gdt': 'c' })),
+      ).rejects.toThrow(/Move it out of the folder/)
+      expect(dir.log()).toEqual({ writes: [], removes: [] })
     }
-    const opened = await openPackageFolder(dir, [DOC])
-    expect([...opened.keys()].sort()).toEqual(['document.json', 'mimetype', 'parts/a.gdt'])
-    dir.reset()
-    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'b' }))
-    expect(dir.log().removes).toEqual([])
-  })
-
-  it('links that fold alike count as the open lists them: a save never passes its limit', async () => {
-    const dir = new MemoryDirectory()
-    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
-    const parts = (await dir.directory('parts')) as MemoryDirectory
-    // 20,064 entries in parts/: a.gdt, two links NOTES and notes, the rest dot-files
-    for (const name of ['NOTES', 'notes']) {
-      parts.others.add(name)
-      parts.entries.set(name, strToU8('link'))
-    }
-    for (let i = 0; parts.entries.size < 20_064; i++) parts.entries.set(`.d${i}`, strToU8('d'))
-    await openPackageFolder(dir, [DOC])
-    // one more file would leave 20,065 in parts/: refused, nothing written, and it still opens
-    dir.reset()
-    await expect(
-      writePackageFolder(dir, doc({ 'parts/a.gdt': 'a', 'parts/new.gdt': 'b' })),
-    ).rejects.toMatchObject({ code: 'io-error' })
-    expect(dir.log()).toEqual({ writes: [], removes: [] })
-    await openPackageFolder(dir, [DOC])
-  })
-
-  it('entries that are no package file (lossy names, links) are never twins, nor touched', async () => {
-    const dir = new MemoryDirectory()
-    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
-    // two names that are not UTF-8 show the same lossy spelling: both listed as `other`
-    dir.others.add('caf�.txt')
-    dir.entries.set('caf�.txt', strToU8('one'))
-    const list = dir.list.bind(dir)
-    dir.list = async (limit?: number) => {
-      const listed = await list(limit)
-      return [...listed, ...listed.filter((entry) => entry.kind === 'other')]
-    }
-    const opened = await openPackageFolder(dir, [DOC])
-    expect([...opened.keys()].sort()).toEqual(['document.json', 'mimetype', 'parts/a.gdt'])
-    dir.reset()
-    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'b' }))
-    expect(dir.log().removes).toEqual([])
-    expect(dir.entries.has('caf�.txt')).toBe(true)
   })
 
   it('case twins anywhere in the folder refuse its open and save, before anything is read', async () => {

@@ -288,9 +288,6 @@ interface Found {
   children?: Map<string, Found>
   /** a folder's dot-entries: counted and kept, never entered */
   dots?: number
-  /** a folder's entries the tree holds under another of their folded name (a link beside a
-   * file of that name): counted as listed, never entered */
-  extra?: number
   /** a file this save writes, or a folder it makes */
   planned?: boolean
 }
@@ -380,15 +377,10 @@ async function survey(
     }
     const path = prefix + entry.name
     if (--left.count < 0) throw tooLarge(path)
-    // every entry for the name rule (`classifyListing`, after the listing); the tree holds
-    // one per folded name, the rest counted as listed (`extra`), never entered
+    // every entry for the name rule (`classifyListing`, after the listing, which refuses an
+    // `other` and a twin): the tree is never built past either
     left.names.push({ path, kind: entry.kind })
-    const twin = node.children!.get(fold(entry.name))
-    if (twin && (entry.kind === 'other' || twin.kind !== 'other')) {
-      node.extra = (node.extra ?? 0) + 1
-      continue
-    }
-    if (twin) node.extra = (node.extra ?? 0) + 1
+    if (entry.kind === 'other' || node.children!.has(fold(entry.name))) continue
     let child: Found
     if (entry.kind === 'directory') {
       child = await survey(await folder.directory(entry.name), `${path}/`, left)
@@ -417,6 +409,7 @@ async function listFolder(
   // (a save's names among themselves: one that folds like a listed name is the plan's
   // "save under another name", `planWrite`)
   const problem = classifyListing(left.names) ?? classifyListing(namesOf(incoming))
+  if (problem?.reason === 'other') throw notPackageFile(problem.path, operation)
   if (problem?.reason === 'separator') throw separatorName(problem.path, operation)
   if (problem?.reason === 'twins') throw caseTwins(problem.twin, problem.path, operation)
   const listed = filesOf(root)
@@ -570,13 +563,11 @@ async function planWrite(
   }
   sweep(root, '', '')
   // the folder as it will be must open again: every folder within its listing limit, its
-  // dot-entries and the entries the tree holds under another's folded name counted as the
-  // open lists them, and the visible entries within the package's
+  // dot-entries counted, and the visible entries within the package's (the tree holds every
+  // entry: the name rule refused a twin and an `other`)
   let visible = 0
   const count = (node: Found, path: string) => {
-    const extra = node.extra ?? 0
-    if (node.children!.size + (node.dots ?? 0) + extra > LISTED) throw tooLarge(path || dir.name)
-    visible += extra
+    if (node.children!.size + (node.dots ?? 0) > LISTED) throw tooLarge(path || dir.name)
     for (const child of node.children!.values()) {
       visible++
       if (child.kind === 'directory') count(child, `${path}${child.name}/`)
@@ -725,6 +716,18 @@ const caseTwins = (a: string, b: string, operation: string) =>
     'io-error',
     operation,
     { params: { detail: `two files differ only in letter case: ${a} and ${b} — rename one` } },
+  )
+
+const notPackageFile = (path: string, operation: string) =>
+  new PlatformError(
+    `${path} is a link, a special file or has a name GladOffice can't read. Move it out of the folder.`,
+    'io-error',
+    operation,
+    {
+      params: {
+        detail: `${path} is a link, a special file or has a name GladOffice can't read — move it out of the folder`,
+      },
+    },
   )
 
 const separatorName = (path: string, operation: string) =>

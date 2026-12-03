@@ -59,4 +59,32 @@ describe('folder save cleanup', () => {
       expect(fs.existsSync(join(outside, 'old'))).toBe(true)
     },
   )
+
+  it.skipIf(process.platform === 'win32')(
+    'a package folder that itself became a link is never cleaned up through it',
+    async () => {
+      const dir = join(tempDir(), 'pkg')
+      const mime = bytes('application/x-test')
+      await writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', mime],
+          ['a/old/last.bin', bytes('x')],
+        ]),
+        undefined,
+        everyFile,
+      )
+      // outside the package: a real, empty a/old/ the link would lead to
+      const outside = join(tempDir(), 'outside')
+      fs.mkdirSync(join(outside, 'a', 'old'), { recursive: true })
+      swap.run = () => {
+        fs.renameSync(dir, `${dir}-moved`)
+        fs.symlinkSync(outside, dir)
+      }
+      await expect(
+        writePackageFolder(dir, new Map([['mimetype', mime]]), undefined, everyFile),
+      ).rejects.toThrow(/is a link/)
+      expect(fs.existsSync(join(outside, 'a', 'old'))).toBe(true)
+    },
+  )
 })

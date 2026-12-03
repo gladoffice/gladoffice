@@ -327,42 +327,61 @@ describe('package folders with the production codecs', () => {
   })
 
   it.skipIf(process.platform === 'win32')(
-    'a link whose name reads as a path separator, or folds like a file, is ignored',
+    'a link anywhere in the folder refuses the read and the save, nothing removed',
     async () => {
       const dir = join(tempDir(), 'doc.gladdoc')
       const files = docxToGladdoc(fixture('fixtures/docs/02-lists.docx'))
       await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
       symlinkSync(join(dir, 'mimetype'), join(dir, 'notes／old'))
-      // a case-insensitive volume has no room for MIMETYPE beside mimetype
-      try {
-        symlinkSync(join(dir, 'mimetype'), join(dir, 'MIMETYPE'))
-      } catch {
-        // EEXIST there: the separator link alone is checked
-      }
-      expect(await readOwnedFolder(dir, gladdocFolderFormat)).toBeDefined()
-      await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
+      await expect(readOwnedFolder(dir, gladdocFolderFormat)).rejects.toThrow(
+        /notes／old is a link, a special file or has a name GladOffice can't read — move it out of the folder/,
+      )
+      const other = docxToGladdoc(fixture('fixtures/docs/01-styles-headings.docx'))
+      await expect(
+        writePackage(dir, other, 'folder', packGladdoc, gladdocFolderFormat),
+      ).rejects.toThrow(/move it out of the folder/)
       expect(lstatSync(join(dir, 'notes／old')).isSymbolicLink()).toBe(true)
+      expect(existsSync(join(dir, 'document.json'))).toBe(true)
     },
   )
 
   it.skipIf(process.platform !== 'linux')(
-    'names that are not UTF-8 are never twins, never read and never removed',
+    'a name that is not UTF-8 refuses the read and the save, nothing removed',
     async () => {
       const dir = join(tempDir(), 'doc.gladdoc')
       const files = docxToGladdoc(fixture('fixtures/docs/02-lists.docx'))
       await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
-      // `caf\xE8.txt` and `caf\xE9.txt` (Latin-1): both read as `caf�.txt` in UTF-8
-      const raw = (byte: number) =>
-        Buffer.concat([Buffer.from(`${dir}/caf`), Buffer.from([byte]), Buffer.from('.txt')])
-      writeFileSync(raw(0xe8), 'one')
-      writeFileSync(raw(0xe9), 'two')
-      expect(await readOwnedFolder(dir, gladdocFolderFormat)).toBeDefined()
-      const other = docxToGladdoc(fixture('fixtures/docs/01-styles-headings.docx'))
-      await writePackage(dir, other, 'folder', packGladdoc, gladdocFolderFormat)
-      expect(readFileSync(raw(0xe8), 'utf-8')).toBe('one')
-      expect(readFileSync(raw(0xe9), 'utf-8')).toBe('two')
+      // beside a real `copy�.bin`, a `copy\xFF.bin` (not UTF-8), listed after it or not
+      mkdirSync(join(dir, 'parts'), { recursive: true })
+      writeFileSync(join(dir, 'parts', 'copy�.bin'), 'real')
+      const raw = Buffer.concat([
+        Buffer.from(`${dir}/parts/copy`),
+        Buffer.from([0xff]),
+        Buffer.from('.bin'),
+      ])
+      writeFileSync(raw, 'raw')
+      await expect(readOwnedFolder(dir, gladdocFolderFormat)).rejects.toThrow(
+        /can't read — move it out of the folder/,
+      )
+      await expect(
+        writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat),
+      ).rejects.toThrow(/move it out of the folder/)
+      expect(readFileSync(raw, 'utf-8')).toBe('raw')
+      expect(readFileSync(join(dir, 'parts', 'copy�.bin'), 'utf-8')).toBe('real')
     },
   )
+
+  it('a name with a leading U+FEFF is its own name, never another file’s', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const files = docxToGladdoc(fixture('fixtures/docs/02-lists.docx'))
+    await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
+    mkdirSync(join(dir, 'parts', 'customXml'), { recursive: true })
+    writeFileSync(join(dir, 'parts', 'customXml', 'invoice.bin'), 'plain')
+    writeFileSync(join(dir, 'parts', 'customXml', '﻿invoice.bin'), 'marked')
+    const owned = (await readOwnedFolder(dir, gladdocFolderFormat))!
+    expect(new TextDecoder().decode(owned.get('parts/customXml/invoice.bin'))).toBe('plain')
+    expect(new TextDecoder().decode(owned.get('parts/customXml/﻿invoice.bin'))).toBe('marked')
+  })
 
   it.skipIf(!canChmod)('an emptied folder the save cannot list fails the save, named', async () => {
     const dir = join(tempDir(), 'pkg')
@@ -902,13 +921,11 @@ describe('package folders', () => {
         ]),
       )
       symlinkSync(join(root, 'elsewhere'), join(dir, 'media', 'link'))
-      const r = await writePackageFolder(
-        dir,
-        new Map([['mimetype', bytes('m')]]),
-        undefined,
-        everyFile,
-      )
-      expect(r.removed).toEqual(['media/a.png'])
+      // a link in the folder refuses the save (r15, Folder contents): nothing goes
+      await expect(
+        writePackageFolder(dir, new Map([['mimetype', bytes('m')]]), undefined, everyFile),
+      ).rejects.toThrow(/media\/link is a link.*move it out of the folder/)
+      expect(existsSync(join(dir, 'media', 'a.png'))).toBe(true)
       expect(lstatSync(join(dir, 'media', 'link')).isSymbolicLink()).toBe(true)
     },
   )
