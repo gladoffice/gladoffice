@@ -4,6 +4,7 @@
 // folder as the save leaves it opens.
 import { enc } from '@gladoffice/gladformat'
 import { describe, expect, it } from 'vitest'
+import { listingOf } from '@gladoffice/platform/package-entries'
 import { gladsheetFolderFormat, gladsheetListedEntries, xlsxToGladsheet } from '../src/index'
 import { orders, xlsxOf } from './book'
 
@@ -20,8 +21,8 @@ describe('the .gladsheet folder format', () => {
 
   it('the folder as a save leaves it opens, and a broken one is refused', async () => {
     const saved = new Map(book()).set('notes.txt', enc('mine'))
-    expect(await gladsheetFolderFormat.refuses(saved)).toBeUndefined()
+    expect(await gladsheetFolderFormat.refuses(listingOf(saved))).toBeUndefined()
     saved.set('workbook.json', enc('[]'))
-    expect(await gladsheetFolderFormat.refuses(saved)).toMatch(/workbook\.json/)
+    expect(await gladsheetFolderFormat.refuses(listingOf(saved))).toMatch(/workbook\.json/)
   })
 })

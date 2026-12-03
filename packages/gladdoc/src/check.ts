@@ -229,5 +229,6 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
 }
 
 /** What a folder save asks the `.gladdoc` format (`registerPackageFormat`): what the previous
- * package lists, and the first error the checker finds in the folder as the save leaves it. */
-export const gladdocFolderFormat = checkedFormat(gladdocListedEntries, checkGladdoc)
+ * package lists, and the first error the structural check finds in the folder as the save
+ * leaves it; both from the text entries, never a medium. */
+export const gladdocFolderFormat = checkedFormat(gladdocListedEntries, checkStructure, isTextEntry)

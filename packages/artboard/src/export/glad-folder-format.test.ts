@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // What a folder save asks the .glad format (docs/spec/gladdoc.md, Ownership): the entries the
-// previous design uses, read with the real reader, and whether the folder as the save leaves
-// it opens.
+// previous design uses and whether the folder as the save leaves it opens, both from the
+// design's JSON alone: no medium is read.
 import { describe, expect, it } from 'vitest'
 import { strToU8 } from 'fflate'
+import { listingOf, type PackageListing } from '@gladoffice/platform/package-entries'
 import { gladEntries, gladFolderFormat, gladListedEntries } from './glad-package'
 import { createDocument, createImage } from '../utils/factory'
 
@@ -13,6 +14,12 @@ async function design() {
   const doc = createDocument({ name: 'Poster', width: 100, height: 100 })
   doc.pages[0]!.elements.push(createImage({ src: PNG }))
   return gladEntries(doc)
+}
+
+/** the listing of `entries`, recording each path read */
+function recorded(entries: Map<string, Uint8Array>, reads: string[]): PackageListing {
+  const listing = listingOf(entries)
+  return { names: listing.names, read: (path) => (reads.push(path), listing.read(path)) }
 }
 
 describe('the .glad folder format', () => {
@@ -35,8 +42,17 @@ describe('the .glad folder format', () => {
 
   it('a kept file the reader would refuse, such as pages/notes.txt, refuses the save', async () => {
     const saved = await design()
-    expect(await gladFolderFormat.refuses(saved)).toBeUndefined()
+    expect(await gladFolderFormat.refuses(listingOf(saved))).toBeUndefined()
     saved.set('pages/notes.txt', strToU8('mine'))
-    expect(await gladFolderFormat.refuses(saved)).toMatch(/pages\/notes\.txt/)
+    expect(await gladFolderFormat.refuses(listingOf(saved))).toMatch(/pages\/notes\.txt/)
+  })
+
+  it('no medium is read: only the manifest and the pages', async () => {
+    const entries = await design()
+    const reads: string[] = []
+    expect(await gladFolderFormat.listedEntries(recorded(entries, reads))).not.toBeNull()
+    await gladFolderFormat.refuses(recorded(entries, reads))
+    expect(reads.length).toBeGreaterThan(0)
+    expect(reads.filter((path) => path.startsWith('media/'))).toEqual([])
   })
 })

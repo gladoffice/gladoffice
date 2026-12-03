@@ -45,44 +45,79 @@ export function readerReads(mimetype: string, manifest: object): (path: string) 
     )
 }
 
-/** A package's entries by their `/` path. */
-type Entries = ReadonlyMap<string, Uint8Array>
+/**
+ * A package folder as a save sees it: the paths of its files (from the save's one listing)
+ * and a reader of one file's bytes, bounded, which a format calls only for the text it reads
+ * (a manifest, a page, an index), never a medium.
+ */
+export interface PackageListing {
+  names: readonly string[]
+  read(path: string): Promise<Uint8Array>
+}
 
 /**
  * What a folder save asks the package's own format (docs/spec/gladdoc.md, Ownership):
  * `listedEntries`, the paths of the folder's previous entries its package references, read
- * with the format's own reader (`gladdocListedEntries`, `gladsheetListedEntries`,
- * `gladListedEntries`; null when they are no package it reads: then nothing is the
- * package's); `refuses`, why its reader would refuse the folder as the save leaves it
- * (undefined when it opens).
+ * with the format's own reader from its text alone (`gladdocListedEntries`,
+ * `gladsheetListedEntries`, `gladListedEntries`; null when they are no package it reads: then
+ * nothing is the package's); `refuses`, why its structural checker would refuse the folder as
+ * the save leaves it (undefined when it opens).
  */
 export interface PackageFormat {
-  listedEntries(
-    old: Map<string, Uint8Array>,
-  ): ReadonlySet<string> | null | Promise<ReadonlySet<string> | null>
-  refuses(files: Entries): string | undefined | Promise<string | undefined>
+  listedEntries(listing: PackageListing): Promise<ReadonlySet<string> | null>
+  refuses(listing: PackageListing): Promise<string | undefined>
+}
+
+const NO_BYTES = new Uint8Array()
+
+/** A package's entries already in memory (the CLI's unpacked ones) as a listing. */
+export const listingOf = (entries: ReadonlyMap<string, Uint8Array>): PackageListing => ({
+  names: [...entries.keys()],
+  read: async (path) => entries.get(path) ?? NO_BYTES,
+})
+
+/**
+ * The entries of a listing as a codec reads them: every name, the text entries (`isText`)
+ * read, every other entry (a medium) present with no bytes, never read.
+ */
+export async function textEntries(
+  listing: PackageListing,
+  isText: (path: string) => boolean,
+): Promise<Map<string, Uint8Array>> {
+  const entries = new Map<string, Uint8Array>()
+  for (const path of listing.names)
+    entries.set(path, isText(path) ? await listing.read(path) : NO_BYTES)
+  return entries
 }
 
 /** An issue a package's checker reports. */
 interface CheckIssue {
   severity: string
+  code?: string
   path?: string
   message: string
 }
 
 /**
- * A format from its listing function and its checker: the folder as a save leaves it is
- * refused with the checker's first error (or the error the checker throws).
+ * A format from its listing function and its structural checker, over the text entries
+ * (`isText`): the folder as a save leaves it is refused with the checker's first error (or
+ * the error it throws). A medium is never read, so the checker's `media` hash errors are not
+ * the save's to find.
  */
 export function checkedFormat(
-  listedEntries: PackageFormat['listedEntries'],
-  check: (files: Map<string, Uint8Array>) => readonly CheckIssue[],
+  listedEntries: (entries: Map<string, Uint8Array>) => ReadonlySet<string> | null,
+  check: (entries: Map<string, Uint8Array>) => readonly CheckIssue[],
+  isText: (path: string) => boolean,
 ): PackageFormat {
   return {
-    listedEntries,
-    refuses(files) {
+    async listedEntries(listing) {
+      return listedEntries(await textEntries(listing, isText))
+    },
+    async refuses(listing) {
       try {
-        const error = check(new Map(files)).find((issue) => issue.severity === 'error')
+        const error = check(await textEntries(listing, isText)).find(
+          (issue) => issue.severity === 'error' && issue.code !== 'media',
+        )
         return error && (error.path ? `${error.path}: ${error.message}` : error.message)
       } catch (error) {
         return error instanceof Error ? error.message : String(error)

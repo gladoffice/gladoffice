@@ -247,8 +247,9 @@ read`).
     review round 5, 2026-12-03). GladOffice may write the entries of the package, but removes
     or writes over only what the folder's **previous package** lists, as the package's own
     format reads it: the folder's own `mimetype` must name the package being saved, and the
-    format's `listedEntries(old)` reads the folder's entries with its real reader and gives
-    the set of paths the package references (`gladdocListedEntries` in `@gladoffice/gladdoc`,
+    format's `listedEntries({ names, read })` (the listing's names and a bounded reader; the
+    format reads only its text entries) gives the set of paths the package references, read
+    with its real reader (`gladdocListedEntries` in `@gladoffice/gladdoc`,
     `gladsheetListedEntries` in `@gladoffice/gladsheet`, `gladListedEntries` in the artboard's
     `export/glad-package`: the same functions the CLI's folder writer uses). Everything below
     `parts/`, and the `.gladsheet` styles its reader reads, stay owned (owner decision,
@@ -309,19 +310,24 @@ anything is written`), and no name both a file and a folder of others (`entries 
 is a file and a folder at once are refused`). The folder as it will be must open again:
     every folder within 20,064 entries, its dot-entries and `other` entries counted, at most
     20,000 visible entries, 1 GiB a file and 2 GiB in all on the bytes as they will be
-    written, the files the save keeps counted (`a save the reader could not open again is
-refused before anything is written`; `the files a save keeps count toward the 2 GiB`). The
-    format's own checker reads the folder as the save leaves it, the new entries and the files
-    it keeps, and a folder its reader would refuse is refused with "save under another name"
-    (`a kept file the reader would refuse, such as pages/notes.txt, refuses the save`).
+    written, the files the save keeps counted by their listed sizes (`a save the reader could
+not open again is refused before anything is written`; `the files a save keeps count toward
+the 2 GiB`). The format's structural check reads the folder as the save leaves it, by its
+    names and its text entries (the `.gladdoc` structure check and the `.gladsheet` checker,
+    their media hash checks left to the reader; the `.glad` reader's assembly of the manifest
+    and its pages, no medium hashed), and a folder it would refuse is refused with "save under
+    another name" (`a kept file the reader would refuse, such as pages/notes.txt, refuses the
+save`).
     An entry whose name is an `other`, or a folder holding a dot-entry or an `other` at any
     depth, is refused (`a file that replaces a folder holding dot-files is refused, nothing
 written`).
   - **Write.** The new and changed files in order, `mimetype` first and the manifest last
     (`document.json`, `workbook.json`), then the removals (`the manifest is written after every
-file and before any removal`). The plan reads every file the listing found, within the
-    package limits, once: the format reads the previous package from them, the checker the
-    folder as it will be, and a file the same as the entry is not written again.
+file and before any removal`). A file is compared with what is there only when the sizes
+    are the same, and read no further than that size; otherwise it is written unread (`a huge
+file the save replaces is never read`). No medium is ever read by a save: the format is
+    given the listing's names and a bounded reader, and reads only the text it needs (the
+    manifest, the pages, the index files: `a save reads no medium, kept or replaced`).
   - **Line ends** (2026-11-25; retro review round 3): a text entry (`.gdt`, `.gst`, `.json`,
     `.txt`, `.xml`, `.rels`, `.tsv`, `mimetype`) is written with the line ends it had when the
     folder was read (opened or last saved): `lineEnds`, the CRLF entries the platform recorded

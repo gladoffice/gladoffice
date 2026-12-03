@@ -61,7 +61,16 @@ class MemoryDirectory implements PackageDirectory {
     if (limit !== undefined && listed.length > limit) throw new Error(`${this.name}: too many`)
     return listed
   }
+  /** every file read, by its path */
+  readonly reads: string[] = []
+  /** a file's size, as a browser's `File` gives it without reading it */
+  async size(name: string) {
+    const value = this.entries.get(this.key(name))
+    if (!(value instanceof Uint8Array)) throw new Error(`no file ${name}`)
+    return value.length
+  }
   async read(name: string, max?: number) {
+    this.reads.push(`${this.prefix}${name}`)
     const value = this.entries.get(this.key(name))
     if (!(value instanceof Uint8Array)) throw new Error(`no file ${name}`)
     if (max !== undefined && value.length > max) throw new Error(`${name} is too large`)
@@ -410,15 +419,40 @@ describe('package folders', () => {
     expect(full.log()).toEqual({ writes: [], removes: [] })
   })
 
+  it('a huge file the save replaces is never read', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'media/a.png': 'old' }))
+    const media = await dir.directory('media')
+    const list = media.list.bind(media)
+    media.list = async (limit?: number) =>
+      (await list(limit)).map((entry) =>
+        entry.name === 'a.png' ? { ...entry, size: 3 * 1024 ** 3 } : entry,
+      )
+    media.reads.length = 0
+    const saved = await writePackageFolder(dir, doc({ 'media/a.png': 'new' }))
+    expect(media.reads).toEqual([])
+    expect(saved.written).toEqual(['media/a.png'])
+    expect(strFromU8(await media.read('a.png'))).toBe('new')
+  })
+
+  it('a save reads no medium, kept or replaced: only the text its format asks for', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'media/a.png': 'aaa', 'media/b.png': 'bbb' }))
+    await (await dir.directory('media')).write('theirs.png', strToU8('mine'))
+    const media = await dir.directory('media')
+    media.reads.length = 0
+    dir.reads.length = 0
+    await writePackageFolder(dir, doc({ 'media/a.png': 'AAAA' }))
+    expect(media.reads).toEqual([])
+    // the format's manifest, and the text files of the same size compared
+    expect(new Set(dir.reads)).toEqual(new Set(['mimetype', 'document.json']))
+  })
+
   it('the files a save keeps count toward the 2 GiB', async () => {
     const dir = new MemoryDirectory()
     await writePackageFolder(dir, doc({}))
-    // a user's 900 MiB file, kept: read as it is, never copied
-    const reference = new Uint8Array(900 * 1024 ** 2)
-    dir.entries.set('reference.bin', reference)
-    const read = dir.read.bind(dir)
-    dir.read = async (name: string, max?: number) =>
-      name === 'reference.bin' ? reference : read(name, max)
+    // a user's 900 MiB file, kept: counted by its size, never read
+    dir.entries.set('reference.bin', new Uint8Array(900 * 1024 ** 2))
     dir.reset()
     // two 600 MiB media: 1,200 MiB written, 2,100 MiB in the folder as the save would leave it
     const media = new Uint8Array(600 * 1024 ** 2)

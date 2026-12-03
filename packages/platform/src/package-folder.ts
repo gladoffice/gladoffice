@@ -12,7 +12,7 @@ import { zipSync, type Zippable } from 'fflate'
 import { PlatformError } from './errors'
 import { unzipCapped } from './unzip-capped'
 import type { DirectoryHandleLike } from './directory-handle'
-import { packageFormat, type PackageFormat } from './package-entries'
+import { packageFormat, type PackageFormat, type PackageListing } from './package-entries'
 import { GLAD_MIMETYPE, GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE } from './zip-head'
 
 /** A package's entries by their `/` path, `mimetype` first. */
@@ -181,6 +181,8 @@ const sameBytes = (a: Uint8Array, b: Uint8Array) =>
 const TEXT_ENTRY = /\.(?:gdt|gst|json|txt|xml|rels|tsv)$|^mimetype$/
 
 const baseName = (path: string) => path.slice(path.lastIndexOf('/') + 1)
+/** the folder part of a path, with its final `/` (`''` at the top) */
+const parentOf = (path: string) => path.slice(0, path.lastIndexOf('/') + 1)
 
 /** a file whose every line ends CRLF (and that has a line end) */
 function isCrlf(bytes: Uint8Array): boolean {
@@ -312,46 +314,30 @@ const refusedAsLeft = (reason: string) =>
  * registered for it, and its reader reads the old entries as a package.
  */
 async function previousOwner(
-  old: PackageFiles,
+  listing: PackageListing,
   mimetype: string | undefined,
   format: PackageFormat | undefined,
 ): Promise<(path: string) => boolean> {
   const none = () => false
-  const own = old.get('mimetype')
-  if (!format || !mimetype || !own || new TextDecoder().decode(own).trim() !== mimetype) return none
+  if (!format || !mimetype || !listing.names.includes('mimetype')) return none
   try {
-    const listed = await format.listedEntries(new Map(old))
+    const own = await listing.read('mimetype')
+    if (own.length > MIMETYPE_MAX || new TextDecoder().decode(own).trim() !== mimetype) return none
+    const listed = await format.listedEntries(listing)
     return listed ? (path) => listed.has(path) : none
   } catch {
     return none
   }
 }
 
-/**
- * Every file the save's listing found, read once within the package limits: the previous
- * package its format reads, the files a save keeps, and what a written file is compared with.
- */
-async function readListed(dir: PackageDirectory, root: Found): Promise<PackageFiles> {
-  const old: PackageFiles = new Map()
-  let total = 0
-  const walk = async (folder: PackageDirectory, node: Found, prefix: string) => {
-    for (const child of node.children!.values()) {
-      const path = prefix + child.name
-      if (child.kind === 'directory') {
-        await walk(await folder.directory(child.name), child, `${path}/`)
-        continue
-      }
-      if (child.kind !== 'file') continue
-      const fits = (size: number) => size <= LIMITS.entry && total + size <= LIMITS.total
-      if (!fits(child.size ?? 0)) throw tooLarge(path)
-      const bytes = await folder.read(child.name, Math.min(LIMITS.entry, LIMITS.total - total))
-      if (!fits(bytes.length)) throw tooLarge(path)
-      total += bytes.length
-      old.set(path, bytes)
-    }
+/** The files of a surveyed folder by their `/` path, as the listing found them. */
+function filesOf(node: Found, prefix = '', out = new Map<string, Found>()): Map<string, Found> {
+  for (const child of node.children!.values()) {
+    const path = prefix + child.name
+    if (child.kind === 'directory') filesOf(child, `${path}/`, out)
+    else if (child.kind === 'file') out.set(path, child)
   }
-  await walk(dir, root, '')
-  return old
+  return out
 }
 
 /** the manifests a package's reader starts from: written after every file they name */
@@ -414,12 +400,31 @@ async function planWrite(
       folders.set(fold(folder), folder)
     }
   for (const [key, path] of keys) if (folders.has(key)) throw unsafe(path)
-  // the folder as it is, listed and read once, and what its previous package lists
+  // the folder as it is, listed once, and what its previous package lists: the format reads
+  // only the text it needs (a manifest, a page), each file within the entry limit
   const root = await survey(dir, '', { count: LISTED })
-  const old = await readListed(dir, root)
+  const listed = filesOf(root)
+  const opened = new Map<string, PackageDirectory>([['', dir]])
+  const existing = async (prefix: string): Promise<PackageDirectory> => {
+    const known = opened.get(prefix)
+    if (known) return known
+    const parent = prefix.slice(0, prefix.lastIndexOf('/', prefix.length - 2) + 1)
+    const found = await (await existing(parent)).directory(prefix.slice(parent.length, -1))
+    opened.set(prefix, found)
+    return found
+  }
+  const readListed = async (path: string, max = LIMITS.entry) =>
+    (await existing(parentOf(path))).read(baseName(path), max)
+  // a file's size from the listing, else from the file's metadata: its bytes are not read
+  const sizeOf = async (path: string, found: Found) =>
+    found.size ?? (await (await existing(parentOf(path))).size?.(found.name))
   const mimetype = packageMimetype(files)
   const format = given ?? (mimetype ? packageFormat(mimetype) : undefined)
-  const owns = await previousOwner(old, mimetype, format)
+  const owns = await previousOwner(
+    { names: [...listed.keys()], read: (path) => readListed(path) },
+    mimetype,
+    format,
+  )
   const plan: Plan = { writes: [], removals: [], emptied: [], entries: new Map() }
   let total = 0
   for (const path of writeOrder(files)) {
@@ -449,14 +454,21 @@ async function planWrite(
     let out = text && lineEnds?.has(path) ? toCrlf(bytes, LIMITS.entry, path) : bytes
     let same = false
     if (found) {
-      // every file the listing found was read
-      const before = old.get(path)!
       if (!lineEnds && text) {
-        // a folder whose read was not recorded: its text file's line ends kept
+        // a folder whose read was not recorded: its text file read again, within the limit
+        const before = await readListed(path)
         const kept = keepLineEnds(name, before, bytes, LIMITS.entry)
         same = kept === undefined
         out = kept ?? before
-      } else same = sameBytes(before, out)
+      } else {
+        // compared only at the same size, and read no further than it: a huge file the save
+        // replaces is never read
+        const size = await sizeOf(path, found)
+        if (size === undefined || size === out.length) {
+          const before = await readListed(path, out.length).catch(() => undefined)
+          same = before !== undefined && sameBytes(before, out)
+        }
+      }
       // a file the previous package does not list is never written over
       if (!same && !owns(path)) throw notInPlace(path)
     }
@@ -503,14 +515,19 @@ async function planWrite(
   }
   count(root, '')
   if (visible > LIMITS.count) throw tooLarge(dir.name)
-  // the folder as it will be, the files the save keeps included: within the reader's 2 GiB,
-  // and opened by the format's own checker
-  const left = new Map(plan.entries)
+  // the folder as it will be, the files the save keeps included, by their names and listed
+  // sizes (no medium read): within the reader's 2 GiB, and opened by the format's structural
+  // check, which reads only the text it needs
   const removed = new Set(plan.removals)
-  for (const [path, bytes] of old) if (!left.has(path) && !removed.has(path)) left.set(path, bytes)
+  const kept = [...listed].filter(([path]) => !plan.entries.has(path) && !removed.has(path))
   let all = 0
-  for (const [path, bytes] of left) if ((all += bytes.length) > LIMITS.total) throw tooLarge(path)
-  const reason = await format?.refuses(left)
+  for (const bytes of plan.entries.values()) all += bytes.length
+  for (const [path, found] of kept)
+    if ((all += (await sizeOf(path, found)) ?? 0) > LIMITS.total) throw tooLarge(path)
+  const reason = await format?.refuses({
+    names: [...plan.entries.keys(), ...kept.map(([path]) => path)],
+    read: async (path) => plan.entries.get(path) ?? readListed(path),
+  })
   if (reason) throw refusedAsLeft(reason)
   return plan
 }
@@ -531,7 +548,6 @@ async function carryOut(
     folders.set(prefix, found)
     return found
   }
-  const parentOf = (path: string) => path.slice(0, path.lastIndexOf('/') + 1)
   const written: string[] = []
   for (const write of plan.writes) {
     await (await folderAt(parentOf(write.path), true)).write(baseName(write.path), write.bytes)

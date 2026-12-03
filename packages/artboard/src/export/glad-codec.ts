@@ -10,8 +10,10 @@ import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { GLAD_MIMETYPE, isGladPackage } from '@gladoffice/platform/zip-head'
 import {
   GLAD_MEDIA as MEDIA_PATH,
+  listingOf,
   PACKAGE_ENTRY,
   type PackageFormat,
+  type PackageListing,
 } from '@gladoffice/platform/package-entries'
 import { packPackage, unpackPackage, type PackageFiles } from '@gladoffice/platform/package-folder'
 import type { ArtboardDocument } from '../types'
@@ -231,29 +233,62 @@ export async function readGladEntries(
  * (the reader refuses a page it does not list) and the media its document names. Null unless
  * the mimetype is a `.glad`'s and its reader opens the design: then none is.
  */
-export async function gladListedEntries(old: PackageFiles): Promise<Set<string> | null> {
-  const mimetype = old.get('mimetype')
-  if (!mimetype || new TextDecoder().decode(mimetype).trim() !== GLAD_MIMETYPE) return null
-  if (!old.has('document.json')) return null
-  const notes = newNotes()
-  try {
-    // the mimetype without the final newline a checkout may have added, as readFolderEntries
-    const entries = new Map(old).set('mimetype', new TextEncoder().encode(GLAD_MIMETYPE))
-    await readGladEntries(entries, notes)
-  } catch {
-    return null
-  }
-  const extra = new Set(notes.extra)
-  return new Set([...old.keys()].filter((name) => !extra.has(name)))
+export function gladListedEntries(old: PackageFiles): Promise<Set<string> | null> {
+  return gladFolderFormat.listedEntries(listingOf(old)) as Promise<Set<string> | null>
 }
 
-/** What a folder save asks the `.glad` format (`registerPackageFormat`): what the previous
- * design uses, and why its reader would refuse the folder as the save leaves it. */
+/** the media paths a design's assembled JSON names, its unknown elements' too, that `has` */
+function namedMedia(doc: unknown, has: (path: string) => boolean): Set<string> {
+  const used = new Set<string>()
+  const note = (value: string) => {
+    if (MEDIA_PATH.test(value) && has(value)) used.add(value)
+    return value
+  }
+  mapStrings(doc, note, (el) => {
+    const { poster: _poster, ...payload } = el[opaqueElement].original
+    mapStrings(payload, note)
+  })
+  return used
+}
+
+/** the entries a design's structure is read from: its manifest and its pages */
+const STRUCTURE = (path: string) => path === 'document.json' || /^pages\/[^/]+\.json$/.test(path)
+
+/**
+ * The design's structure from its JSON alone (no medium read or hashed): the reader's
+ * assembly, which refuses a page file the list does not name, then the entries the package
+ * holds by its own names and the media its JSON names. Throws as the reader does.
+ */
+async function gladStructure(listing: PackageListing): Promise<Set<string>> {
+  const texts = new Map<string, string>()
+  const decoder = new TextDecoder()
+  for (const path of listing.names)
+    if (STRUCTURE(path)) texts.set(path, decoder.decode(await listing.read(path)))
+  const fail = (reason: string): never => {
+    throw new Error(`Not a valid .glad design file: ${reason}`)
+  }
+  const { doc } = assemblePackage((path) => texts.get(path), listing.names, fail, newNotes())
+  const names = new Set(listing.names)
+  const used = namedMedia(doc, (path) => names.has(path))
+  return new Set(listing.names.filter((path) => used.has(path) || OWN.test(path)))
+}
+
+/** What a folder save asks the `.glad` format (`registerPackageFormat`), from the design's
+ * JSON alone: what the previous design uses, and why the reader's assembly would refuse the
+ * folder as the save leaves it (a page file the list does not name). */
 export const gladFolderFormat: PackageFormat = {
-  listedEntries: gladListedEntries,
-  async refuses(files) {
+  async listedEntries(listing) {
+    if (!listing.names.includes('mimetype') || !listing.names.includes('document.json')) return null
     try {
-      await readGladEntries(new Map(files))
+      const mimetype = new TextDecoder().decode(await listing.read('mimetype')).trim()
+      return mimetype === GLAD_MIMETYPE ? await gladStructure(listing) : null
+    } catch {
+      return null
+    }
+  },
+  async refuses(listing) {
+    try {
+      await gladStructure(listing)
       return undefined
     } catch (error) {
       return error instanceof Error ? error.message : String(error)
