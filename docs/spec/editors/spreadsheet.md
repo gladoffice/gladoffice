@@ -1067,14 +1067,19 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     into formula text or an attribute stays a character reference. A formula location
     whose attributes cannot be read fails the save. On the edited sheet, anchored items in
     deleted rows or columns are removed before destinations move, and a link whose
-    destination is deleted keeps its text. A range written as two qualified ends
+    destination is deleted keeps its text (a row move that would split it is still refused).
+    A range written as two qualified ends
     (spaces around the `:` allowed) moves as one range. One grid-edge rule serves the save writer and the
     CLI (`clampToGrid`): a range's far end pushed past the last row or column stops there,
     as Excel keeps `$B$2:$B$1048576` as `$B$3:$B$1048576` when a row goes in above it;
     only a single cell or a range's near end pushed off the grid becomes `#REF!` (in the
     save writer, a deleted reference that fails the save). A range written high to low is read low to high. Anchors are read
     with the attribute reader (a `>` inside a quoted value never ends a tag), range lists
-    split on any whitespace, and `xm:sqref` (sparklines, x14 rules) moves like `sqref`.
+    split on any whitespace, and `xm:sqref` (sparklines, x14 rules) moves like `sqref`
+    under the same grid-edge rule; a sparkline or x14 rule whose cells are all deleted goes
+    with them before the others move. A range written high to low is ordered only to decide
+    what a shift does: one the shift leaves in place keeps its text. The validation writer
+    reads existing anchors with the attribute reader and never drops a rule it cannot read.
     A CLI link bound when its tab appears moves only with the shifts after that. A part too large to rewrite is scanned for the name in
     any letter case, in text, CDATA and attribute values; when it may name the sheet the save is refused. Repair indexes the relationship ids its source references once per
     part. A package-root part's relationships part is `_rels/<name>.rels`, and its targets
@@ -1259,6 +1264,11 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a range ending at the last row stays inside the grid`,
     `keeps a range ending at the last row or column clamped there, as Excel does` (CLI),
     `turns a cell or near end pushed past the last row or column into #REF!` (CLI),
+    `an x14 range ending at the last row stays inside the grid`,
+    `a deleted row takes its sparklines with it before the others move`,
+    `a range written high to low survives a deletion elsewhere as written`,
+    `a row move that would split a link destination is still refused`,
+    `appending a validation keeps a rule whose anchor is single-quoted`,
     `a sparkline moves with its row`,
     `anchors are read quote by quote and their range lists split on any whitespace`,
     `a defined name written by a rename keeps a carriage return as a reference`,
