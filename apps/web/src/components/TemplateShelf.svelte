@@ -47,7 +47,7 @@
   import { theme } from '../lib/theme.svelte'
   import { ui } from '../lib/ui.svelte'
   import { activate, createTemplateTab, findTab } from '../lib/workspace.svelte'
-  import { back } from '../lib/hash-overlay'
+  import { historyBack, historyPush, historyReplace, historyStep } from '../lib/history-queue'
   import {
     galleryEntries,
     hiddenCategory,
@@ -181,9 +181,15 @@
   function leaveLink(): void {
     if (!templateRoute(readHashRoute(location.hash))) return
     // the gallery added this entry: Back returns to where it was opened
-    if (galleryEntry) history.back()
-    else history.replaceState(null, '', '#/home')
+    if (galleryEntry) void historyBack()
+    else historyReplace('#/home', null)
   }
+  /**
+   * How many entries the gallery and its preview pushed up to the current one: each records
+   * its depth in its own history state, so Back and Forward between them keep it right
+   */
+  const templateDepth = (): number =>
+    (history.state as { templateDepth?: number } | null)?.templateDepth ?? 0
   /** whether opening the gallery added the history entry its address is in */
   let galleryEntry = false
 
@@ -203,9 +209,9 @@
     const address = galleryAddress()
     untrack(() => {
       if (location.hash === address) return
-      if (templateRoute(readHashRoute(location.hash))) history.replaceState(null, '', address)
+      if (templateRoute(readHashRoute(location.hash))) historyReplace(address)
       else {
-        history.pushState(null, '', address)
+        historyPush(address, { templateDepth: templateDepth() + 1 })
         galleryEntry = true
       }
     })
@@ -228,7 +234,7 @@
   function showPreview(meta: TemplateMeta): void {
     // Keep the current preview while the user acts on it.
     if (linked) return
-    history.pushState(null, '', templateHref(meta.id))
+    historyPush(templateHref(meta.id), { templateDepth: templateDepth() + 1 })
     previewEntry = true
     linked = meta
   }
@@ -238,8 +244,8 @@
     if (!templateRoute(readHashRoute(location.hash))?.id) return
     if (previewEntry) {
       previewEntry = false
-      history.back()
-    } else if (galleryOpen) history.replaceState(null, '', galleryAddress())
+      void historyBack()
+    } else if (galleryOpen) historyReplace(galleryAddress())
     else leaveLink()
   }
   /**
@@ -258,23 +264,25 @@
       if (insertedInto && !origin.insert) return closeOnto(insertedInto)
       const named = !!templateRoute(readHashRoute(location.hash))?.id
       ownEntry = named && previewEntry
-      if (named && !ownEntry)
-        history.replaceState(null, '', galleryOpen ? galleryAddress() : '#/home')
-      else if (ownEntry && insertedInto) history.replaceState(null, '', `#/${insertedInto}`)
+      if (named && !ownEntry) historyReplace(galleryOpen ? galleryAddress() : '#/home', null)
+      else if (ownEntry && insertedInto) historyReplace(`#/${insertedInto}`, null)
       dialog?.close()
       linked = undefined
       previewEntry = false
     }
     const closeOnto = async (tabId: string) => {
-      const steps = (previewEntry ? 1 : 0) + (galleryEntry ? 1 : 0)
       ownEntry = false
       previewEntry = false
       galleryEntry = false
       linked = undefined
-      if (steps) await back(steps)
+      // the entries the gallery and the preview pushed, as the current entry records them
+      // (once every pending traversal has landed): Back and Forward between them included
+      let steps = 0
+      await historyStep(() => (steps = templateDepth()))
+      if (steps) await historyBack(steps)
       else {
         // opened by its address: no entry of its own, the empty tab's address takes it
-        history.replaceState(null, '', `#/${tabId}`)
+        historyReplace(`#/${tabId}`, null)
         activate(tabId, false)
       }
       // landed off the gallery's address: closing it no longer touches the history
@@ -285,7 +293,7 @@
       // in the language the preview chose (docs/spec/shell.md, Home › Templates › Preview language)
       const tab = createTemplateTab(meta, show && !ownEntry, lang)
       if (ownEntry) {
-        history.replaceState(null, '', `#/${tab.id}`)
+        historyReplace(`#/${tab.id}`, null)
         activate(tab.id)
       }
       return tab

@@ -16,6 +16,7 @@ import {
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
 import type { NewerFormat } from '@gladoffice/platform/newer-format'
 import type { RecentSort } from '../../recent-order'
+import { historyStep } from '../history-queue'
 import { RecoveryQueue, hasRecoveryChanges } from '../../recovery'
 import type { EditorToShell, ShellToEditor } from '../../protocol'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
@@ -350,7 +351,11 @@ export function activate(id: string, updateRoute = true): void {
   const tab = findTab(id)
   tab?.send({ type: 'focus' })
   if (id === 'home') void refreshRecent()
-  if (updateRoute && location.hash !== `#/${id}`) history.pushState(null, '', `#/${id}`)
+  // through the shell's history queue: never pushed onto an entry a Back is still leaving
+  if (updateRoute)
+    void historyStep(() => {
+      if (location.hash !== `#/${id}`) history.pushState(null, '', `#/${id}`)
+    })
   scheduleSession()
 }
 

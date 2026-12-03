@@ -33,7 +33,10 @@ it('another address is not a dialog route and opens nothing', () => {
 })
 
 it('settings opens at #/settings and closing returns to the previous route', () => {
-  const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+  // a Back that lands (its popstate), as the shell's history queue waits for one
+  const back = vi
+    .spyOn(history, 'back')
+    .mockImplementation(() => dispatchEvent(new PopStateEvent('popstate')))
   openSettings()
   expect(ui.settingsOpen).toBe(true)
   expect(location.hash).toBe('#/settings')
@@ -43,7 +46,10 @@ it('settings opens at #/settings and closing returns to the previous route', () 
 })
 
 it('the #/settings address opens Settings over Home, and closing it leaves Home', () => {
-  const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+  // a Back that lands (its popstate), as the shell's history queue waits for one
+  const back = vi
+    .spyOn(history, 'back')
+    .mockImplementation(() => dispatchEvent(new PopStateEvent('popstate')))
   history.replaceState(null, '', '#/settings')
   expect(followDialogRoute('settings')).toBe(true)
   expect(ui.settingsOpen).toBe(true)

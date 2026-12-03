@@ -18,6 +18,7 @@ import {
 } from '../../file-kind'
 import { contentDigest } from './editor'
 import { createTab, openFileWith, replaceTab } from './tabs'
+import { historyStep } from '../history-queue'
 import { fromTemplate, isTemplate } from '../../templates'
 import { hasRecoveryChanges } from '../../recovery'
 import { messageForError } from '../error-message'
@@ -177,9 +178,14 @@ export async function openFiles(
       if (!here || !tab) continue
       // its entry only while the blank tab was still the one shown (replaceTab then shows the
       // file); another tab shown meanwhile keeps its entry, and the file gets one of its own
+      // ("shown": the active tab with its own address current, no overlay such as Settings on
+      // top), checked once every pending traversal has landed
       const replaced = tab !== here && (await replaceTab(here, tab))
-      if (replaced && workspace.active === tab.id) history.replaceState(null, '', `#/${tab.id}`)
-      else activate(tab.id)
+      await historyStep(() => {
+        if (replaced && workspace.active === tab.id && location.hash === `#/${here.id}`)
+          history.replaceState(null, '', `#/${tab.id}`)
+        else activate(tab.id)
+      })
     }
     await refreshRecent()
   } catch (error) {

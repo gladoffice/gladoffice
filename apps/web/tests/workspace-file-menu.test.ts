@@ -389,6 +389,31 @@ it("a blank tab's own Open puts the file in its place, no extra tab left behind"
   busy.closing = false
 })
 
+it("Open image never rewrites an overlay's entry, Settings on top of the blank tab (review r3)", async () => {
+  const photo: OfficeFile = {
+    id: 'photo',
+    name: 'Photo.png',
+    bytes: new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
+    mimeType: 'image/png',
+    lastModified: 1,
+  }
+  const blank = workspace.createTab('image')
+  const context = await mount(blank)
+  workspace.activate(blank.id)
+  let pick!: (files: OfficeFile[]) => void
+  f.files.open.mockReturnValueOnce(new Promise((done) => (pick = done)))
+  context.request!('open-here')
+  // Settings opens over the blank tab while the file is read
+  history.pushState(null, '', '#/settings')
+  pick([photo])
+  await vi.waitFor(() => expect(blank.closed).toBe(true))
+  const opened = workspace.workspace.tabs.find((tab) => tab.file?.name === 'Photo.png')!
+  await vi.waitFor(() => expect(location.hash).toBe(`#/${opened.id}`))
+  // the Settings entry is left as it was, under the picture's own
+  history.back()
+  await vi.waitFor(() => expect(location.hash).toBe('#/settings'))
+})
+
 it("Open image never rewrites another tab's history entry (review r2 P2-4)", async () => {
   const photo: OfficeFile = {
     id: 'photo',
