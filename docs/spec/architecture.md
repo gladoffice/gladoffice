@@ -1960,8 +1960,8 @@ the picture site`, `a picture's name gives its picture site`).
     per kind (design, deck, site, app), the shortest file that opens, and how the user
     opens it. For Word, Excel and PowerPoint it says to write standard Office files.
   - **The `.glad` JSON Schema** of a package's JSON files (`document.json` at its root, a page
-    file `pages/<name>.json` at `#/$defs/page`; `schema/glad.json`, and `schema/glad-6.1.json`
-    pinned to the format's version; `application/schema+json`), JSON Schema 2020-12, made
+    file `pages/<name>.json` at `#/$defs/page`; `schema/glad.json`, and `schema/glad-6.0.json`
+    pinned to the format's major version; `application/schema+json`), JSON Schema 2020-12, made
     by `gladSchema()` (`packages/artboard/src/export/glad-schema.ts`) and kept as data in
     `glad-schema.json` (`bun run gen:glad-schema`; a test keeps it current), which the build
     publishes (the schema's code reaches packages Node cannot load with the Vite config), from the
