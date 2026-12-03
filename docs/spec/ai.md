@@ -91,10 +91,13 @@ results`.
   - Provider names show as brands ("OpenAI", "Google Gemini"), never derived from ids.
     Changing the provider keeps the key the user typed and clears only the model
     (`changing the provider keeps the key`). A saved key is different (owner decision,
-    2026-12-03): once the provider or the address points to another origin, the key field
-    is cleared and the key must be typed again before Test connection or Save; another
-    path on the same origin keeps it (`a saved key is cleared once the address points to
-another origin`).
+    2026-12-03): it is bound to the origin it was saved for. Once the provider or the address
+    points to another origin, the key field is cleared and the key must be typed again before
+    Test connection or Save; another path on the same origin keeps it (`a saved key is cleared
+once the address points to another origin`). Test connection and Save never send it to
+    another origin, whatever the dialog did since (a Copy prompt saved in between, a pasted
+    key whose spaces Save trimmed): only a key typed since counts as typed (`a saved key is
+bound to its origin whatever path the dialog took`).
   - A custom base URL loses a pasted `/chat/completions` (and trailing slashes)
     (`a pasted chat/completions suffix is stripped`).
   - **Thinking** (custom endpoints on `api.deepseek.com` only; `thinking` in the

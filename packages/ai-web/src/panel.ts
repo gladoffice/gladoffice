@@ -423,16 +423,19 @@ export async function mountAiPanel(
     get('thinking-label').hidden =
       keyless || !isDeepSeekEndpoint(PRESETS[choice]?.baseUrl ?? endpoint.value)
   }
-  // A saved key belongs to its provider's origin: once the form points elsewhere it is
-  // cleared and must be typed again (docs/spec/ai.md, Settings). A typed key stays.
-  let savedKey = ''
-  let savedOrigin: string | null = null
+  // A saved key is bound to the origin it was saved for: no request to another origin takes
+  // it, whatever the dialog did since, and the field empties once the form points elsewhere
+  // (docs/spec/ai.md, Settings). `keyOrigin` is null while the field holds a key the user
+  // typed and has not saved; a typed key follows the provider.
+  let keyOrigin: string | null = null
+  const keyMoved = (configuration: AiConfiguration) => {
+    const origin = providerOrigin(configuration)
+    return keyOrigin !== null && origin !== null && origin !== keyOrigin
+  }
   const dropMovedKey = () => {
-    if (!savedKey) return
-    const origin = providerOrigin(formConfiguration())
-    if (origin === null || origin === savedOrigin) return
-    if (key.value === savedKey) key.value = ''
-    savedKey = ''
+    if (!keyMoved(formConfiguration())) return
+    key.value = ''
+    keyOrigin = null
   }
   try {
     const saved = await getConfiguration()
@@ -440,8 +443,7 @@ export async function mountAiPanel(
       provider.value = choiceOf(saved)
       model.value = saved.model
       key.value = saved.apiKey
-      savedKey = saved.apiKey
-      savedOrigin = providerOrigin(saved)
+      if (saved.apiKey) keyOrigin = providerOrigin(saved)
       endpoint.value = saved.baseUrl ?? ''
       // absent is Auto (docs/spec/ai.md, Thinking)
       thinking.value = saved.thinking === undefined ? 'auto' : saved.thinking ? 'on' : 'off'
@@ -488,7 +490,15 @@ export async function mountAiPanel(
   // a preset's address is its own (its field is hidden: a preset picked before the
   // settings finished loading left it empty)
   const baseUrl = () => PRESETS[provider.value as Choice]?.baseUrl ?? endpoint.value
-  const formConfiguration = (): AiConfiguration =>
+  // what Save and Test connection take: never a saved key for another origin
+  const formConfiguration = (): AiConfiguration => {
+    const configuration = formFields()
+    return keyMoved(configuration) ? { ...configuration, apiKey: '' } : configuration
+  }
+  key.addEventListener('input', () => {
+    keyOrigin = null
+  })
+  const formFields = (): AiConfiguration =>
     provider.value === 'prompt'
       ? { provider: 'prompt', apiKey: '', model: '', remember: remember.checked }
       : provider.value === 'acp'
@@ -523,8 +533,8 @@ export async function mountAiPanel(
     try {
       const result = await setConfiguration(formConfiguration())
       showInstructionsSection()
-      savedKey = result.configuration.apiKey
-      savedOrigin = providerOrigin(result.configuration)
+      // a configuration with no key (Copy prompt, a local agent) leaves the field's binding
+      if (result.configuration.apiKey) keyOrigin = providerOrigin(result.configuration)
       if (revision !== settingsRevision) return
       const saved = t(
         result.warning

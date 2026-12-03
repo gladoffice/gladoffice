@@ -313,6 +313,36 @@ describe('AI settings dialog', () => {
     await forgetConfiguration()
   })
 
+  it('a saved key is bound to its origin whatever path the dialog took', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response('{}', { status: 401 }))
+    vi.stubGlobal('fetch', fetch)
+    const sentKeys = () =>
+      fetch.mock.calls.map(([url, init]) => {
+        const headers = new Headers((init as RequestInit | undefined)?.headers)
+        return `${String(url)} ${headers.get('authorization') ?? ''}${headers.get('x-goog-api-key') ?? ''}${headers.get('x-api-key') ?? ''}`
+      })
+    // a pasted key with a trailing space: Save trims what it stores
+    await setConfiguration({ provider: 'openai', apiKey: 'saved-key', model: 'm', remember: false })
+    const { get } = await mount()
+    const key = get<HTMLInputElement>('key')
+    key.value = 'saved-key '
+    key.dispatchEvent(new Event('input'))
+    get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.savedSession))
+    // Copy prompt saved in between, then another provider tested
+    choose(get<HTMLSelectElement>('provider'), 'prompt')
+    get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(() =>
+      expect(getConfiguration()).resolves.toMatchObject({ provider: 'prompt' }),
+    )
+    choose(get<HTMLSelectElement>('provider'), 'gemini')
+    get<HTMLInputElement>('model').value = 'gemini-x'
+    get('test').click()
+    await vi.waitFor(() => expect(get('settings-status').textContent).not.toBe(en.testing))
+    expect(key.value).toBe('')
+    expect(sentKeys().join('\n')).not.toContain('saved-key')
+  })
+
   it('says nothing is sent until Send when saved for the session', async () => {
     const { get } = await mount()
     choose(get<HTMLSelectElement>('provider'), 'openai')
