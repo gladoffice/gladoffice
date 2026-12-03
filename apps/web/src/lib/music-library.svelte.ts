@@ -107,15 +107,18 @@ export async function openLibraryPiece(piece: { name: string; text: string }): P
     import('./workspace/state.svelte'),
     import('./workspace/tabs'),
   ])
-  const make = () => {
+  const make = (show = true) => {
     const tab = createTab('music', libraryPieceFile(piece.name, piece.text), undefined, false)
     // as a template: the first save asks where
     tab.saveAsFirst = true
-    activate(tab.id)
+    // unshown when it takes an empty score's place and history entry (libraries.md, 3)
+    if (show) activate(tab.id)
     return tab
   }
-  const close = () => {
+  /** `onto`: the empty score the copy replaces: back onto its history entry (libraries.md, 3) */
+  const close = (onto?: string) => {
     musicLibrary.open = false
+    if (onto) return address.closedOn(`#/${onto}`)
     address.replaced()
   }
   if (!musicLibrary.from) {

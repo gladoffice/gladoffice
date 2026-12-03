@@ -175,12 +175,13 @@ export function libraryClosed(): void {
  * A chosen item closes the library. Inserted into a tab: back to that tab. Opened as a
  * document: the library's history entry gives way to the tab's.
  */
-export function libraryChosen(insertedInto?: string): void {
+export function libraryChosen(onto?: string): Promise<void> | void {
   end()
-  if (!insertedInto) return address.replaced()
-  // Back to the opener when it is the target; another tab's address in its place otherwise
-  // (Home's count, then Insert into a design: the design shows, never Home again)
-  address.closedOn(`#/${insertedInto}`)
+  if (!onto) return address.replaced()
+  // onto a tab (inserted into, or an empty tab the item replaces): Back to the opener when it
+  // is that tab; that tab's address in its place otherwise (Home's count, then Insert into a
+  // design: the design shows, never Home again)
+  return address.closedOn(`#/${onto}`)
 }
 
 /**

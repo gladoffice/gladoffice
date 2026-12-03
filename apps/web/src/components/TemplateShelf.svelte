@@ -260,9 +260,10 @@
       linked = undefined
       previewEntry = false
     }
-    const make = () => {
+    // `show` false: unshown, to take an empty tab's place and entry (libraries.md, 3)
+    const make = (show = true) => {
       // in the language the preview chose (docs/spec/shell.md, Home › Templates › Preview language)
-      const tab = createTemplateTab(meta, !ownEntry, lang)
+      const tab = createTemplateTab(meta, show && !ownEntry, lang)
       if (ownEntry) {
         history.replaceState(null, '', `#/${tab.id}`)
         activate(tab.id)

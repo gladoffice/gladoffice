@@ -73,8 +73,8 @@
   })
 
   /** A chosen item as a new document: its tab, named after it, whose first save asks where. */
-  function newDocument(kind: 'image' | 'svg' | 'audio', file: OfficeFile) {
-    const tab = createTab(kind, file)
+  function newDocument(kind: 'image' | 'svg' | 'audio', file: OfficeFile, show = true) {
+    const tab = createTab(kind, file, undefined, show)
     tab.saveAsFirst = true
     return tab
   }
@@ -89,7 +89,7 @@
         name: pick.title ?? pick.name,
         load: async () => {
           const picture = await file()
-          return () => newDocument('image', picture)
+          return (show?: boolean) => newDocument('image', picture, show)
         },
         insert: async () => ({
           library: 'pictures',
@@ -104,7 +104,7 @@
       name: asset.name,
       load: async () => {
         const file = await svgAssetFile(asset)
-        return () => newDocument('svg', file)
+        return (show?: boolean) => newDocument('svg', file, show)
       },
       insert: async () => ({
         library: 'svg-assets',
@@ -118,7 +118,7 @@
       load: async () => {
         const { soundFile } = await import('@gladoffice/audio/sound-file')
         const file = await soundFile(id as Parameters<typeof soundFile>[0], name)
-        return () => newDocument('audio', file)
+        return (show?: boolean) => newDocument('audio', file, show)
       },
       insert: async () => ({ library: 'sounds', sound: id, name }),
     }),

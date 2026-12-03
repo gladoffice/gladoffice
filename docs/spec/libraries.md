@@ -96,7 +96,10 @@ question with Overwrite current, New and Cancel is gone):
    item is ready, not when it is chosen (review, 2026-12-03): a tab edited (or closed) while
    the item loaded, or a library closed meanwhile (Escape), keeps its document and the item
    opens beside it; nothing is ever discarded (`replaceTab` refuses a tab that is no longer
-   blank).
+   blank). The item also takes the empty tab's **history entry**, as the Image start card's
+   Open image does: the library closes back onto that entry (Back, waited for, when the tab
+   opened it), the item's tab is made unshown, takes the tab's place and then that entry
+   (`replaceState`), so Back never shows the closed tab's address.
 
 ### The library switch
 
@@ -515,7 +518,8 @@ and a tab that is not open are dropped`, `the old library new-links become the l
 addresses`, `the former from is read as new`, `the tabs that can insert a library's items`,
 `a mode change replaces the origin`, `the library switch keeps the search words and the
 mode`, `an insert target that cannot take the items now falls back to New file`;
-(`apps/web/tests/library-choose.test.ts`) `an empty tab edited while the item loaded is
+(`apps/web/tests/library-choose.test.ts`) `an item that replaces an empty tab takes that
+tab's history entry`, `an empty tab edited while the item loaded is
 kept, the item opens beside it`, `an item ready after its library closed never takes the
 empty tab`, `a target that cannot take items gets nothing; the item opens as a new
 document`; (`apps/web/tests/components/library-dialog.test.ts`) `an address naming a tab

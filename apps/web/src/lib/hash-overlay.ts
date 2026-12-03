@@ -24,13 +24,21 @@ export function hashOverlay(isOwn: (hash: string) => boolean) {
       returnTo = under
       ownEntry = false
     },
-    /** It closed: Back to the address it was opened over, or that address in its place. */
-    closed(): void {
-      if (isOwn(location.hash)) {
-        if (ownEntry) history.back()
-        else history.replaceState(null, '', returnTo)
-      }
+    /**
+     * It closed: Back to the address it was opened over, or that address in its place. The
+     * promise resolves once Back has landed (or at once).
+     */
+    closed(): Promise<void> {
+      const back = isOwn(location.hash) && ownEntry
+      if (isOwn(location.hash) && !ownEntry) history.replaceState(null, '', returnTo)
       ownEntry = false
+      if (!back) return Promise.resolve()
+      return new Promise((done) => {
+        // Back lands with a popstate; a browser that never sends one does not hold it up
+        const timer = setTimeout(done, 1000)
+        addEventListener('popstate', () => (clearTimeout(timer), done()), { once: true })
+        history.back()
+      })
     },
     /** It gave way without a history step: its entry becomes the address it was opened over. */
     replaced(): void {
@@ -41,13 +49,13 @@ export function hashOverlay(isOwn: (hash: string) => boolean) {
      * It closed on `address`: Back when that is the address it was opened over, else its
      * entry becomes `address` (a library item inserted into another tab than its opener's).
      */
-    closedOn(address: string): void {
+    closedOn(address: string): Promise<void> {
       if (isOwn(location.hash) && address !== returnTo) {
         history.replaceState(null, '', address)
         ownEntry = false
-        return
+        return Promise.resolve()
       }
-      this.closed()
+      return this.closed()
     },
     /** Another address took its place (Back, Forward): nothing to restore. */
     left(): void {

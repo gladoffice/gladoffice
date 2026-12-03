@@ -43,22 +43,27 @@ function setup(tabs: FakeTab[]) {
       return true
     },
     activate: vi.fn(),
+    show: vi.fn(),
+    takeEntry: vi.fn(),
   }
   const close = vi.fn()
   let made = 0
   const choice = (editor: string, kind = editor): LibraryChoice => ({
     editor,
     name: 'Red fox',
-    load: async () => () => {
-      const tab = {
-        id: `new-${++made}`,
-        kind,
-        title: 'Red fox',
-        untouched: false,
-      } as unknown as Tab
-      strip.push(tab)
-      return tab
-    },
+    load:
+      async () =>
+      (show = true) => {
+        const tab = {
+          id: `new-${++made}`,
+          kind,
+          title: 'Red fox',
+          untouched: false,
+          shown: show,
+        } as unknown as Tab
+        strip.push(tab)
+        return tab
+      },
     insert: async () => ({ library: 'sounds', sound: 'pop', name: 'Pop' }),
   })
   const ids = () => strip.map((tab) => tab.id)
@@ -97,6 +102,34 @@ it('an item from its own editor applies to an empty document in its tab', async 
   // the item's tab takes the empty tab's place
   expect(ids()).toEqual(['new-1', 'doc'])
   expect(close).toHaveBeenCalledOnce()
+})
+
+it("an item that replaces an empty tab takes that tab's history entry", async () => {
+  // as Open image does (libraries.md, 3): Back never shows the closed tab's address
+  const { host, close, choice, ids } = setup([{ ...blankImage }])
+  expect(await chooseLibraryItem(choice('image'), { new: 'img' }, close, host)).toBe('applied')
+  // the library closes back onto the empty tab's entry, the item's tab is made unshown and
+  // takes that entry over, without one of its own
+  expect(close).toHaveBeenCalledWith('img')
+  expect(host.findTab('new-1')).toMatchObject({ shown: false })
+  expect(host.takeEntry).toHaveBeenCalledWith('new-1')
+  expect(host.show).not.toHaveBeenCalled()
+  expect(ids()).toEqual(['new-1'])
+  // edited at the last moment: the item opens beside it, in an entry of its own
+  const late = setup([{ ...blankImage }])
+  const picture = late.choice('image')
+  const load = picture.load
+  picture.load = async () => {
+    const make = await load()
+    return (show) => {
+      ;(late.host.findTab('img') as unknown as FakeTab).untouched = false
+      return make(show)
+    }
+  }
+  expect(await chooseLibraryItem(picture, { new: 'img' }, late.close, late.host)).toBe('new')
+  expect(late.host.show).toHaveBeenCalledWith('new-1')
+  expect(late.host.takeEntry).not.toHaveBeenCalled()
+  expect(late.ids()).toEqual(['img', 'new-1'])
 })
 
 it('an item opens beside a document with content without asking', async () => {

@@ -24,9 +24,10 @@ export interface LibraryChoice {
   name: string
   /**
    * Fetch what the new document needs (while the library still shows), then give the step
-   * that makes its tab, as from Home (the tab is shown).
+   * that makes its tab, as from Home (the tab is shown in a history entry of its own; with
+   * `show` false it is made unshown, to take an empty tab's place and entry)
    */
-  load(): Promise<() => Tab | undefined>
+  load(): Promise<(show?: boolean) => Tab | undefined>
   /** the item for insert mode (pictures, SVG assets, sounds, templates) */
   insert?(): Promise<LibraryInsertItem>
   /**
@@ -48,7 +49,12 @@ export interface ChooseHost {
    * once it was edited or closed): it never discards an edit
    */
   replace(old: Tab, next: Tab): Promise<boolean>
+  /** show the tab without a history entry of its own (the library closed back to it) */
   activate(id: string): void
+  /** show the tab in a history entry of its own */
+  show(id: string): void
+  /** the current history entry becomes the tab's address (the empty tab's entry it replaced) */
+  takeEntry(id: string): void
 }
 
 type ChooseOutcome = 'inserted' | 'new' | 'applied'
@@ -62,6 +68,11 @@ const workspaceHost: ChooseHost = {
   replace: replaceTab,
   // the library closed back to the tab's address
   activate: (id) => activate(id, false),
+  show: (id) => activate(id),
+  takeEntry(id) {
+    activate(id, false)
+    history.replaceState(null, '', `#/${id}`)
+  },
 }
 
 /**
@@ -73,7 +84,8 @@ const workspaceHost: ChooseHost = {
 export async function chooseLibraryItem(
   choice: LibraryChoice,
   origin: LibraryOrigin,
-  close: (insertedInto?: string) => void,
+  /** closes the library onto that tab's entry when given (done when it resolves) */
+  close: (onto?: string) => void | Promise<void>,
   host: ChooseHost = workspaceHost,
   stillChosen: () => boolean = () => true,
 ): Promise<ChooseOutcome> {
@@ -94,8 +106,21 @@ export async function chooseLibraryItem(
   const make = await choice.load()
   // decided now, not when chosen: the tab may have been edited or the library left meanwhile
   const reuse = blank && stillChosen() && blank.untouched && !blank.dirty && !blank.closed
-  close()
-  const tab = make()
-  if (!reuse || !tab || tab === blank) return 'new'
-  return (await host.replace(blank, tab)) ? 'applied' : 'new'
+  if (!reuse) {
+    close()
+    make()
+    return 'new'
+  }
+  // the item takes the empty tab's place and its history entry (as Open image does): the
+  // library closes back onto that entry, the item's tab is made unshown and takes it over
+  await close(blank.id)
+  const tab = make(false)
+  if (!tab || tab === blank) return 'new'
+  if (await host.replace(blank, tab)) {
+    host.takeEntry(tab.id)
+    return 'applied'
+  }
+  // edited at the last moment: the item opens beside it, in an entry of its own
+  host.show(tab.id)
+  return 'new'
 }
