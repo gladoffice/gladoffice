@@ -142,7 +142,9 @@ export function editorPreload(
   const onUseAssets: Record<string, string[]> = {}
   // every kind with likely or on-use parts (an editor may have on-use parts alone, as SVG)
   for (const kind of new Set([...Object.keys(likelyAfterOpen), ...Object.keys(onUseAfterOpen)])) {
-    const opening = openingAssets[kind]!
+    const opening = openingAssets[kind]
+    // an editor switched off in this build (SVG, 3D) has no files and no parts
+    if (!opening) continue
     const likely = lazyParts(likelyAfterOpen[kind] ?? [], opening)
     if (likelyAfterOpen[kind]) likelyAssets[kind] = likely
     // the on-use parts (`onUseAfterOpen`) also start from the likely ones

@@ -27,34 +27,47 @@ export function clampOnionSetting(name: keyof OnionSettings, value: number): num
   return Math.min(max, Math.max(min, Math.round(value)))
 }
 
+/** within float noise of each other (ms) */
+const same = (a: number, b: number) => Math.abs(a - b) < 1e-6
+
+/**
+ * The index of the last whole frame inside `duration` (ms): a last frame shorter than the
+ * others still counts (10 fps, 1,040 ms: frame 10 at 1,000 ms).
+ */
+export function lastWholeFrame(duration: number, frameMs: number): number {
+  return Math.max(0, Math.floor(duration / frameMs + 1e-9))
+}
+
 /**
  * The ghost times around `currentTime` (ms): `before` and `after` of them, `step` frames apart,
- * counted from the playhead's frame. Past either end a time wraps round when the document
- * loops and is left out when it plays once; a time on the playhead's frame is left out.
+ * counted from the playhead's frame. Past either end a time wraps round by the duration when
+ * the document loops, as playback does (the end is the start), and is left out when it plays
+ * once; a time on the playhead's own is left out.
  */
 export function onionTimes(
   currentTime: number,
   settings: OnionSettings,
   document: { fps: number; duration: number; loop?: boolean },
 ): GhostTime[] {
-  const fps = Math.max(1, document.fps)
-  const frameMs = 1000 / fps
-  const lastFrame = Math.max(0, Math.round(document.duration / frameMs))
-  if (lastFrame === 0) return []
+  const { duration } = document
+  if (!(duration > 0)) return []
+  const frameMs = 1000 / Math.max(1, document.fps)
   const loop = document.loop !== false
-  const playhead = Math.min(lastFrame, Math.max(0, Math.round(currentTime / frameMs)))
+  const last = lastWholeFrame(duration, frameMs)
+  const playhead = Math.min(last, Math.max(0, Math.round(currentTime / frameMs))) * frameMs
   const step = clampOnionSetting('step', settings.step)
-  // a looping document's last frame is its first: the period is `lastFrame` frames
-  const wrap = (frame: number) => ((frame % lastFrame) + lastFrame) % lastFrame
+  const wrap = (time: number) => {
+    const inside = ((time % duration) + duration) % duration
+    return same(inside, duration) ? 0 : inside
+  }
   const result: GhostTime[] = []
   const add = (side: GhostSide, count: number, sign: number) => {
     for (let index = 1; index <= clampOnionSetting(side, count); index += 1) {
-      let frame = playhead + sign * index * step
-      // looping, the end is the start, as playback wraps it; playing once, the end holds
-      if (loop) frame = wrap(frame)
-      else if (frame < 0 || frame > lastFrame) continue
-      if (loop ? frame === wrap(playhead) : frame === playhead) continue
-      result.push({ time: Math.min(document.duration, frame * frameMs), side, index })
+      let time = playhead + sign * index * step * frameMs
+      if (loop) time = wrap(time)
+      else if (time < -1e-6 || time > duration + 1e-6) continue
+      if (same(time, loop ? wrap(playhead) : playhead)) continue
+      result.push({ time: Math.min(duration, Math.max(0, time)), side, index })
     }
   }
   add('before', settings.before, -1)

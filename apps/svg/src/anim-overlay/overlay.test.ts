@@ -2,8 +2,11 @@
 // View › Onion skin and Motion paths in the editor (docs/spec/svg-bones.md, Onion skin and
 // motion paths): the toggles, the shortcut, the overlays' place on the canvas and that the
 // document, its undo history and its exports never see them.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
+import { compile } from 'svelte/compiler'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from '../App.svelte'
 import { bone, boneTrack, makeProject, rect } from '../bones/testing'
@@ -202,6 +205,19 @@ describe('onion skin and motion paths', { timeout: 30_000 }, () => {
       expect(filter?.querySelector(`feFlood.onion-flood-${side}`)).toBeTruthy()
       expect(filter?.querySelector('feComposite')?.getAttribute('in2')).toBe('SourceAlpha')
     }
+
+    // playback ending by itself seeks to the end and pauses in one step: the end's ghosts show
+    editor.playback.play()
+    flushSync()
+    editor.playback.seek(1000)
+    editor.playback.pause()
+    flushSync()
+    // around frame 30, the start's frame in a loop: 26 and 28 before, 2 and 4 after
+    expect(
+      times()
+        .map((time) => Math.round(time / frame))
+        .sort((a, b) => a - b),
+    ).toEqual([2, 4, 26, 28])
   })
 
   it('imported markup in a ghost takes no focus, no pointer and no node id', async () => {
@@ -224,9 +240,13 @@ describe('onion skin and motion paths', { timeout: 30_000 }, () => {
     expect(skin.querySelectorAll('.onion-ghost a')).toHaveLength(4)
     for (const link of skin.querySelectorAll('a')) expect(link.getAttribute('tabindex')).toBe('-1')
     expect(skin.querySelector('[data-node-id]')).toBeNull()
-    expect(skin.querySelector('[pointer-events]:not(.onion-skin)')).toBeNull()
-    for (const element of skin.querySelectorAll<SVGElement>('[style]'))
-      expect(element.style.pointerEvents).toBe('')
+    // nothing inside a ghost is hit, whatever its own attributes or an imported stylesheet say:
+    // the ghost is inert and its every element takes no pointer events (an important rule)
+    for (const ghost of skin.querySelectorAll('.onion-ghost'))
+      expect(ghost.hasAttribute('inert')).toBe(true)
+    const source = readFileSync(join(import.meta.dirname, 'OnionGhost.svelte'), 'utf8')
+    const { css } = compile(source, { filename: 'OnionGhost.svelte', css: 'external' })
+    expect(css?.code).toMatch(/\.onion-ghost\.svelte-\w+ \*\s*\{\s*pointer-events: none !important/)
   })
 
   it('motion paths draw the selected bone tip over the artwork', async () => {

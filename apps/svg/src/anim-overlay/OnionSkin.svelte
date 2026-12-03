@@ -12,7 +12,7 @@
   import { createRenderIdScope } from '../io/render-ids'
   import { getEditor } from '../store/editor.svelte'
   import OnionGhost from './OnionGhost.svelte'
-  import { ghostProjectAt, releaseOverlaySamples } from './sampling'
+  import { advanceOverlaySamples, ghostProjectAt, releaseOverlaySamples } from './sampling'
   import { ghostOpacity, onionTimes, type GhostSide } from './times'
 
   let { width, height }: { width: number; height: number } = $props()
@@ -33,11 +33,16 @@
 
   // While the playhead moves, the ghosts wait: they follow it once it has rested for two frames,
   // so a scrub never waits for four more copies of the drawing (svg-bones.md, Cost). While
-  // playing they are hidden and keep the time, so a pause shows the paused frame's ghosts.
+  // playing they are hidden and keep the time, and a stop (a pause, or the end, which seeks
+  // and pauses at once) shows the stopped frame's ghosts at once.
   let ghostTime = $state(untrack(() => editor.playback.currentTime))
+  let wasPlaying = untrack(() => editor.playback.playing)
   $effect(() => {
     const time = editor.playback.currentTime
-    if (editor.playback.playing) {
+    const playing = editor.playback.playing
+    const stopped = wasPlaying && !playing
+    wasPlaying = playing
+    if (playing || stopped) {
       ghostTime = time
       return
     }
@@ -48,8 +53,10 @@
   })
 
   const ghosts = $derived.by(() => {
-    if (editor.playback.playing) return []
     const project = editor.document.project
+    // an edit drops the older version's samples, even while no ghost is drawn
+    advanceOverlaySamples(project)
+    if (editor.playback.playing) return []
     const settings = editor.view.onion
     // the farthest first, so the nearer ghosts lie over them
     return onionTimes(ghostTime, settings, project)

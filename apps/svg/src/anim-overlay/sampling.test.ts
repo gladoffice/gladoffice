@@ -17,7 +17,7 @@ import {
 import { displayProjectAt } from '../engine/apply'
 import { readSvgFile } from '../io/svg-file'
 import { createPolygon } from '../model/factories'
-import type { AnimatableProperty, AnimTrack, Keyframe, NodeId } from '../model/types'
+import type { AnimatableProperty, AnimTrack, Keyframe, NodeId, Project } from '../model/types'
 import { DEFAULT_ONION } from '../store/editor.svelte'
 import {
   ghostProjectAt,
@@ -352,4 +352,138 @@ describe('cost', () => {
     motionPaths(project, { boneId: null, nodeIds: nodes.slice(100).map((node) => node.id) })
     expect(performance.now() - still).toBeLessThan(200)
   }, 30_000)
+
+  it('bone-attached layers find their groups without searching the document per sample', () => {
+    // 50 parts on a turning bone, 11 samples (1 s at 10 fps): counted by the node table's reads
+    const parts = Array.from({ length: 50 }, (_, index) => rect(`p${index}`, { x: index }, 'arm'))
+    const { project, reads } = counted({
+      ...makeProject({
+        bones: [bone('arm', null, 0, 0, 0, 50)],
+        nodes: parts,
+        tracks: [
+          boneTrack('arm', 'rotation', [
+            [0, 0],
+            [1000, 90],
+          ]),
+        ],
+      }),
+      fps: 10,
+    })
+    expect(motionPaths(project, { boneId: null, nodeIds: ['p0'] })).toHaveLength(1)
+    // a few reads per sample, never one per part
+    expect(reads()).toBeLessThan(11 * 5)
+  })
+
+  it('selected layers share each sampled document, however many keys they have', () => {
+    // five children of a group keyed on 641 times: each time is sampled once for all five
+    const children = Array.from({ length: 5 }, (_, index) => rect(`c${index}`, { y: index * 30 }))
+    const keys = Array.from({ length: 641 }, (_, index): [number, number] => [
+      (index * 1000) / 640,
+      index % 2,
+    ])
+    const { project, reads } = counted({
+      ...makeProject({
+        bones: [],
+        nodes: [
+          group(
+            'g',
+            children.map((child) => child.id),
+            {},
+          ),
+          ...children,
+        ],
+      }),
+      tracks: [nodeTrack('g', 'x', keys)],
+    })
+    const paths = motionPaths(project, { boneId: null, nodeIds: children.map(({ id }) => id) })
+    expect(paths).toHaveLength(5)
+    // 641 keys and 31 frames, a few shared: one read of the node table per sampled time
+    expect(reads()).toBeLessThan(700)
+  })
+})
+
+/** The project with its node table counting the reads of all its keys (a search or a copy). */
+function counted<P extends Project>(project: P): { project: P; reads: () => number } {
+  let reads = 0
+  const nodes = new Proxy(project.nodes, {
+    ownKeys(target) {
+      reads += 1
+      return Reflect.ownKeys(target)
+    },
+  })
+  return { project: { ...project, nodes }, reads: () => reads }
+}
+
+describe('what moves a target', () => {
+  it("a group moves with its contents' keys", () => {
+    const project = {
+      ...makeProject({ bones: [], nodes: [group('g', ['r'], {}), rect('r', { x: 0, y: 0 })] }),
+      tracks: [
+        nodeTrack('r', 'x', [
+          [0, 0],
+          [1000, 100],
+        ]),
+      ],
+    }
+    const [path] = motionPaths(project, { boneId: null, nodeIds: ['g'] })
+    expect(path?.key).toBe('node:g')
+    expectPoint(path.points[0], { x: 20, y: 10 })
+    expectPoint(path.points.at(-1)!, { x: 120, y: 10 })
+    expect(path.keys).toHaveLength(2)
+  })
+
+  it('an IK chain moves with the offsets of its bones, not the rotation keys the solver overrides', () => {
+    const chain = (tracks: ReturnType<typeof boneTrack>[]) =>
+      makeProject({
+        bones: [
+          bone('upper', null, 0, 0, 0, 50),
+          bone('lower', 'upper', 50, 0, 0, 50),
+          bone('target', null, 60, 40),
+        ],
+        ik: [{ id: 'ik', name: 'ik', boneIds: ['upper', 'lower'], targetId: 'target', bend: 1 }],
+        tracks,
+      })
+    // the lower bone's offset changes the upper bone's solved angle
+    const offset = chain([
+      boneTrack('lower', 'x', [
+        [0, 50],
+        [1000, 75],
+      ]),
+    ])
+    expect(motionPaths(offset, { boneId: 'upper', nodeIds: [] })).toHaveLength(1)
+    // a rotation key on a driven bone does nothing, so it has no dot
+    const target = chain([
+      boneTrack('target', 'y', [
+        [0, 40],
+        [1000, 0],
+      ]),
+      boneTrack('upper', 'rotation', [[500, 30]]),
+    ])
+    expect(motionPaths(target, { boneId: 'upper', nodeIds: [] })[0].keys).toHaveLength(2)
+  })
+
+  it('a last frame shorter than the others is still a frame', () => {
+    const clip = { fps: 10, duration: 1040, loop: true }
+    expect(onionTimes(900, { before: 0, after: 1, step: 1 }, clip).map(({ time }) => time)).toEqual(
+      [1000],
+    )
+    expect(pathSampleTimes(1040, 10).slice(-3)).toEqual([900, 1000, 1040])
+  })
+
+  it('a layer that stops moving lets the old samples go', () => {
+    const project = {
+      ...makeProject({ bones: [], nodes: [rect('box', { x: 0, y: 0 })] }),
+      tracks: [
+        nodeTrack('box', 'x', [
+          [0, 0],
+          [1000, 100],
+        ]),
+      ],
+    }
+    motionPaths(project, { boneId: null, nodeIds: ['box'] })
+    const sample = ghostProjectAt(project, 500)
+    // its track deleted: the new version draws nothing and keeps nothing of the old one
+    expect(motionPaths({ ...project, tracks: [] }, { boneId: null, nodeIds: ['box'] })).toEqual([])
+    expect(ghostProjectAt(project, 500)).not.toBe(sample)
+  })
 })

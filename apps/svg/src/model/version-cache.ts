@@ -9,6 +9,8 @@
 interface VersionCache<K, V> {
   /** the value for `key` in `version`, made by `make` once */
   get(version: object, key: K, make: () => V): V
+  /** `version` is the latest: an older one's values go, even if nothing is asked of it */
+  advance(version: object): void
   /** forget everything (the overlays that used it are off) */
   clear(): void
 }
@@ -16,12 +18,15 @@ interface VersionCache<K, V> {
 export function versionCache<K, V>(limit: number): VersionCache<K, V> {
   let current: object | null = null
   let values = new Map<K, V>()
+  const advance = (version: object) => {
+    if (version === current) return
+    current = version
+    values = new Map()
+  }
   return {
+    advance,
     get(version, key, make) {
-      if (version !== current) {
-        current = version
-        values = new Map()
-      }
+      advance(version)
       if (values.has(key)) return values.get(key)!
       const value = make()
       if (values.size >= limit) values.delete(values.keys().next().value!)
