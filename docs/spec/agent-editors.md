@@ -502,7 +502,7 @@ with its index`).
   `spnew_1_…`) that no read lists (`created ids are the durable ids slides read shows,
 and later batches target them`, `packages/cli/tests/slides-apply-batch.test.ts`).
 - **Render outputs**: `render` (PDF; `.pptx` and its `.pptm`, `.ppsx` and `.potx` forms, `.glad`, `.docx` and `.xlsx` when a local browser is found) and
-  `music_render` (WAV, MP3, FLAC, PDF, SVG, PNG) are checked by magic bytes, page or
+  `music_render` (WAV, MP3, M4A, FLAC, PDF, SVG, PNG) are checked by magic bytes, page or
   image count, pixel size, and audio length from the WAV and FLAC headers.
 
 Acceptance (`packages/cli/tests/mcp-coverage.test.ts`):

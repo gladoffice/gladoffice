@@ -12,7 +12,7 @@ const BROWSER_DECODED = ['mp3', 'm4a', 'aac', 'ogg', 'opus']
 /** every sound file `audio` and convert read; a new decoder adds its extension and its routes follow */
 export const AUDIO_SOURCES: readonly string[] = [...NODE_DECODED, ...BROWSER_DECODED]
 /** what `audio render` writes (formats/audio.ts, RENDER_FORMATS) */
-export const AUDIO_TARGETS: readonly string[] = ['wav', 'flac', 'mp3']
+export const AUDIO_TARGETS: readonly string[] = ['wav', 'flac', 'mp3', 'm4a']
 
 /** the options of a sound output, also `audio render`'s and `music render`'s */
 export const AUDIO_OPTIONS: readonly OptionDef[] = [
@@ -24,7 +24,8 @@ export const AUDIO_OPTIONS: readonly OptionDef[] = [
   {
     name: 'bitrate',
     value: 'kbps',
-    description: 'sound: MP3 bitrate, an MPEG-1 rate from 32 to 320 (default 192)',
+    description:
+      'sound: MP3 bitrate, an MPEG-1 rate from 32 to 320 (default 192); M4A is AAC-LC at 192',
   },
 ]
 

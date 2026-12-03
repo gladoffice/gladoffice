@@ -23,7 +23,7 @@ is `apps/audio`; decoding compressed formats is the browser's job there.
   balance, speed, volume envelope).
 - `./wav-labels` (labels as WAV cue points), `./label-parts` (one part of the mix per range
   label): the labels' files (`src/ops-labels.ts` holds their ops).
-- `./encoders/*`: browser encoders (MP3 via WebAssembly, Opus, the Ogg muxer) and `./encoders/encode`: `encodeAudio` (WAV, FLAC, MP3: the one encode path of the Audio and Music editors and the CLI) and `stereo()`.
+- `./encoders/*`: browser encoders (MP3 via WebAssembly, Opus, the Ogg muxer) and `./encoders/encode`: `encodeAudio` (WAV, FLAC, MP3 and M4A by the bundled AAC encoder: the one encode path of the Audio and Music editors and the CLI) and `stereo()`. `./encoders/m4a`: `encodeM4aPcm` (a whole sound by the bundled AAC encoder) and `muxAac`, over `./encoders/mp4-mux` (our M4A writer, also the Audio editor's).
 - `./encoders/aac-choice` (imports nothing): `AAC_BITRATE` (192 kbit/s, every AAC the app
   writes), `nativeAac` (the browser's encoder at a rate, channel count and bitrate) and
   `aacWritable(native, load)`, which imports the fallback only where the browser refuses and

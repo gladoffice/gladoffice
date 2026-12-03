@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { aacConfigBytes, muxM4a } from '../src/encode/mp4-mux'
+import { aacConfigBytes, muxM4a } from '@gladoffice/audio-core/encoders/mp4-mux'
 import { runEncoder } from '../src/encode/webcodecs'
 import { encode } from '../src/formats'
 

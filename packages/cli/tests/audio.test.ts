@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { ALL_FORMATS, BufferSource, Input } from 'mediabunny'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { readWav, writeWav } from '@gladoffice/audio-core/wav'
 import { readFlac } from '@gladoffice/audio-core/flac-decode'
@@ -321,6 +322,31 @@ describe('audio command', () => {
     // an MPEG audio frame sync, or an ID3 tag before it
     expect(bytes[0] === 0xff || bytes.subarray(0, 3).toString() === 'ID3').toBe(true)
     expect(bytes.length).toBeGreaterThan(1000)
+  })
+
+  it('audio_render writes M4A (AAC-LC) with the bundled encoder, without a browser', async () => {
+    // docs/spec/audio.md, Formats: the app's own M4A, by the same fdk-aac encoder
+    const path = voice(dir, 'aac.wav')
+    const out = join(dir, 'aac.m4a')
+    const r = await call('audio_render', { file: path, out })
+    expect(r.isError, r.text).toBe(false)
+    expect(JSON.parse(r.text).detail).toMatchObject({ format: 'm4a', bitrate: 192, seconds: 3 })
+    const bytes = readFileSync(out)
+    expect(bytes.subarray(4, 8).toString()).toBe('ftyp')
+    const input = new Input({ source: new BufferSource(bytes), formats: ALL_FORMATS })
+    const track = (await input.getPrimaryAudioTrack())!
+    expect((await track.getDecoderConfig())?.codec).toBe('mp4a.40.2')
+    // 8 kHz is not an AAC rate here: resampled to 48 kHz; the priming is skipped
+    expect(await track.getSampleRate()).toBe(48000)
+    expect(await track.computeDuration()).toBeGreaterThanOrEqual(3)
+    expect(await track.computeDuration()).toBeLessThan(3 + 1024 / 48000)
+    input.dispose()
+    // the CLI's own --format, and no --bitrate: AAC is written at 192 kbit/s
+    const flagged = await cli(['audio', 'render', path, '--out', 'x.m4a', '--format', 'm4a'], dir)
+    expect(flagged.code, flagged.stdout).toBe(0)
+    const rate = await call('audio_render', { file: path, out: join(dir, 'y.m4a'), bitrate: 128 })
+    expect(rate.isError).toBe(true)
+    expect(rate.text).toContain('is for MP3 only')
   })
 
   it('audio_render writes MP3 at the bitrate asked, 192 kbit/s by default', async () => {

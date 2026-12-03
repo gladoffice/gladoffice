@@ -40,7 +40,8 @@ export const ACCEPT = '.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.webm,audio/*'
 /** the AAC encoder takes these rates; others are resampled to 48 kHz */
 const aacRate = (rate: number) => (rate === 44100 || rate === 48000 ? rate : 48000)
 
-export const AAC_BITRATE = 192000
+/** `AAC_BITRATE` of `@gladoffice/audio-core/encoders/aac-choice`, kept out of the first open */
+const AAC_BITRATE = 192000
 
 export function aacConfig(rate: number, channels: number): AudioEncoderConfig {
   return {

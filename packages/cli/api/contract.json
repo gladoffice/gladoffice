@@ -122,7 +122,7 @@
         "quiet": "switch",
         "target": "value"
       },
-      "usage": "audio read <file.wav|flac|mp3|m4a|ogg> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force]"
+      "usage": "audio read <file.wav|flac|mp3|m4a|ogg> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3|m4a] [--bits 16|24] [--bitrate kbps] [--labels] [--force]"
     },
     "bridge-host": {
       "options": {},
@@ -434,7 +434,7 @@
         "use": "value",
         "voice": "value"
       },
-      "usage": "music read <file.gladmusic> [--section id] [--timeline] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | music conform [file.gladmusic] --anchors <file|-> [--pulse s] [--tempo bpm] [--apply] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords \"C G | Am F\"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--tail] [--no-accompaniment] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--tag l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]"
+      "usage": "music read <file.gladmusic> [--section id] [--timeline] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | music conform [file.gladmusic] --anchors <file|-> [--pulse s] [--tempo bpm] [--apply] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords \"C G | Am F\"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|m4a|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--tail] [--no-accompaniment] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--tag l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]"
     },
     "notebook": {
       "options": {
@@ -631,7 +631,8 @@
         "enum": [
           "wav",
           "flac",
-          "mp3"
+          "mp3",
+          "m4a"
         ],
         "type": "string"
       },
@@ -920,6 +921,7 @@
         "enum": [
           "wav",
           "mp3",
+          "m4a",
           "flac",
           "pdf",
           "svg",
@@ -4634,7 +4636,6 @@
             "type": "boolean"
           },
           "gap": {
-            "maximum": 2000,
             "minimum": 0,
             "type": "number",
             "unit": "px"
@@ -26205,7 +26206,8 @@
           "enum": [
             "wav",
             "flac",
-            "mp3"
+            "mp3",
+            "m4a"
           ],
           "type": "string"
         },
@@ -27692,6 +27694,7 @@
           "enum": [
             "wav",
             "mp3",
+            "m4a",
             "flac",
             "pdf",
             "svg",

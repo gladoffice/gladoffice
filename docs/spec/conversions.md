@@ -1463,9 +1463,9 @@ MCP tool and the options it passes through).
   own result comes back. A format nothing makes is refused with `detail.supported` (the
   formats of that file).
 - **Audio and music routes.** `convert` writes sound files and scores with the code of the
-  dedicated commands: `wav`/`flac` → `wav`, `flac`, `mp3` through `audio render`
-  (`exports/audio-routes.ts`, `--bits`, `--bitrate`), `gladmusic` → `wav`, `mp3`, `flac`,
-  `pdf`, `svg`, `png` through `music render` (`exports/music-routes.ts`, `--bits`, `--start`,
+  dedicated commands: `wav`/`flac` → `wav`, `flac`, `mp3`, `m4a` through `audio render`
+  (`exports/audio-routes.ts`, `--bits`, `--bitrate`), `gladmusic` → `wav`, `mp3`, `m4a`,
+  `flac`, `pdf`, `svg`, `png` through `music render` (`exports/music-routes.ts`, `--bits`, `--start`,
   `--end`, `--no-accompaniment`). An option of the other area is refused, not ignored. The
   sources the audio area reads are `AUDIO_SOURCES`, the formats the CLI decodes: WAV and FLAC
   in Node (`formats/audio.ts`), MP3, M4A, AAC, Ogg and Opus by the Audio editor's decoder in

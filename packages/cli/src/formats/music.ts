@@ -352,13 +352,13 @@ export function newSong(options: NewSongOptions): MusicDoc {
 
 // ── render ─────────────────────────────────────────────────────────────
 
-export const RENDER_FORMATS = ['wav', 'mp3', 'ogg', 'flac', 'pdf', 'svg', 'png'] as const
+export const RENDER_FORMATS = ['wav', 'mp3', 'm4a', 'ogg', 'flac', 'pdf', 'svg', 'png'] as const
 export type RenderFormat = (typeof RENDER_FORMATS)[number]
 
 /** Why a render format is not available here (null: it is). */
 export function unavailableReason(format: RenderFormat): string | null {
   if (format === 'ogg')
-    return 'Ogg Opus needs the WebCodecs AudioEncoder, which Node does not have; render MP3, FLAC or WAV, or export Ogg from the GladOffice app'
+    return 'Ogg Opus needs the WebCodecs AudioEncoder, which Node does not have; render MP3, M4A, FLAC or WAV, or export Ogg from the GladOffice app'
   return null
 }
 
@@ -405,7 +405,7 @@ const dbfs = (x: number) => (x > 0 ? Math.round(20 * Math.log10(x) * 10) / 10 : 
 
 export async function renderMusic(
   doc: MusicDoc,
-  format: 'wav' | 'mp3' | 'flac',
+  format: 'wav' | 'mp3' | 'm4a' | 'flac',
   options: RenderOptions,
 ): Promise<{ bytes: Uint8Array; detail: Record<string, unknown> }> {
   await loadMusicData(doc)
@@ -442,14 +442,19 @@ export async function renderMusic(
       ? encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
       : format === 'flac'
         ? encodeFlacAudio(buffer, bits)
-        : await encodeSound([buffer.left, buffer.right], buffer.sampleRate, 'mp3', {
-            kbps: options.kbps,
+        : // MP3 at `kbps`; M4A as the app writes it (AAC-LC, 192 kbit/s)
+          await encodeSound([buffer.left, buffer.right], buffer.sampleRate, format, {
+            ...(format === 'mp3' ? { kbps: options.kbps } : {}),
           })
   return {
     bytes,
     detail: {
       format,
-      ...(format === 'mp3' ? { bitrate: options.kbps ?? 192 } : { bits }),
+      ...(format === 'mp3'
+        ? { bitrate: options.kbps ?? 192 }
+        : format === 'm4a'
+          ? { bitrate: 192 }
+          : { bits }),
       seconds: Math.round((frames / buffer.sampleRate) * 1000) / 1000,
       sampleRate: buffer.sampleRate,
       peakDb: dbfs(peak),

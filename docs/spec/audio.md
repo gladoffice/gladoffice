@@ -646,10 +646,20 @@ wasm, progress })` (`@gladoffice/audio-core/encoders/encode`, loaded on use; the
   the CLI hands the MP3 WASM's bytes in as `wasm` (`encodeSound`, `formats/audio.ts`, for
   `audio render` and `music render` alike), and an MP3 encoder failure there is
   `conversion_failed` (exit 3; `packages/cli/tests/audio.test.ts`: `an MP3 encoder failure
-exits with the conversion code`). Ogg Opus and M4A stay in the browser
-  (WebCodecs). The bytes are those of the earlier separate paths. Acceptance:
-  `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the same WAV, FLAC and
-MP3 bytes as before`, `stereo keeps an MPEG-1 rate and resamples others to 48 kHz`.
+exits with the conversion code`). M4A there is the bundled AAC encoder's (video.md, 4 › The
+  bundled AAC encoder; AI parity, 2026-12-03): `encodeAudio(…, 'm4a', { wasm })` mixes down
+  to at most two channels, resamples a rate other than 44.1 or 48 kHz to 48 kHz and writes
+  AAC-LC at 192 kbit/s with our own MP4 writer (`encoders/m4a.ts` with `mp4-mux.ts`, which
+  the editor's M4A uses too), no browser needed; the CLI hands in `fdk_aac.wasm` (`audio
+render` and `music render` write `.m4a`, also through `convert`; `--bitrate` stays MP3's).
+  The editor's own Save As M4A asks the browser's AAC encoder first. Ogg Opus stays in the
+  browser (WebCodecs). The WAV, FLAC and MP3 bytes are those of the earlier separate paths.
+  Acceptance: `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the same WAV,
+FLAC and MP3 bytes as before`, `stereo keeps an MPEG-1 rate and resamples others to 48 kHz`,
+  `encodeAudio writes M4A with the bundled AAC encoder, no browser needed`;
+  `packages/cli/tests/audio.test.ts`: `audio_render writes M4A (AAC-LC) with the bundled
+encoder, without a browser`. The live tab's `document_export` lists the Audio and Music
+  editors' own formats, so it offers M4A wherever the app writes it.
 
 Acceptance: `packages/audio-core/tests/ops.test.ts`: `every op validates its input and
 names the fault`, `a batch applies as one undo step or not at all`;

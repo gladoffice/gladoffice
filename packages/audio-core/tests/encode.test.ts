@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { ALL_FORMATS, BufferSource, Input } from 'mediabunny'
 import { describe, expect, it } from 'vitest'
 import { encodeAudio, stereo } from '../src/encoders/encode'
 import type { Channels } from '../src/model'
@@ -60,5 +61,44 @@ describe('encode', () => {
     expect(moved.sampleRate).toBe(48000)
     expect(moved.left.length).toBe(4800)
     expect(moved.right).toEqual(moved.left)
+  })
+
+  it('encodeAudio writes M4A with the bundled AAC encoder, no browser needed', async () => {
+    // docs/spec/audio.md, One encode path: the CLI's M4A, AAC-LC at 192 kbit/s
+    const aac = readFileSync(new URL('../src/encoders/fdk_aac.wasm', import.meta.url))
+    const read = async (bytes: Uint8Array) => {
+      const input = new Input({ source: new BufferSource(bytes), formats: ALL_FORMATS })
+      try {
+        const track = (await input.getPrimaryAudioTrack())!
+        return {
+          codec: (await track.getDecoderConfig())?.codec,
+          rate: await track.getSampleRate(),
+          channels: await track.getNumberOfChannels(),
+          seconds: await track.computeDuration(),
+        }
+      } finally {
+        input.dispose()
+      }
+    }
+    // stereo at 44.1 kHz stays as it is; the priming is skipped (the edit list, which the
+    // muxer's own tests check, also cuts the last packet to the input's length; Mediabunny
+    // counts that packet whole)
+    const pair = await encodeAudio(signal(2, 22050, 44100), 44100, 'm4a', { wasm: aac })
+    expect(new TextDecoder().decode(pair.subarray(4, 8))).toBe('ftyp')
+    const got = await read(pair)
+    expect(got).toMatchObject({ codec: 'mp4a.40.2', rate: 44100, channels: 2 })
+    expect(got.seconds).toBeGreaterThanOrEqual(0.5)
+    expect(got.seconds).toBeLessThan(0.5 + 1024 / 44100)
+    // about 192 kbit/s
+    expect((pair.length * 8) / 0.5).toBeGreaterThan(150_000)
+    expect((pair.length * 8) / 0.5).toBeLessThan(260_000)
+    // mono stays mono; a rate AAC is not written at here is resampled to 48 kHz; surround is
+    // mixed down to stereo
+    expect(
+      await read(await encodeAudio(signal(1, 11025, 22050), 22050, 'm4a', { wasm: aac })),
+    ).toMatchObject({ rate: 48000, channels: 1 })
+    expect(
+      await read(await encodeAudio(signal(6, 4800, 48000), 48000, 'm4a', { wasm: aac })),
+    ).toMatchObject({ rate: 48000, channels: 2 })
   })
 })

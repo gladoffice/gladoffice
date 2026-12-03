@@ -100,7 +100,7 @@ function bitrateFlag(args: ParsedArgs, format: string): number | undefined {
   if (format !== 'mp3')
     throw new CliError(EXIT.usage, '--bitrate is for MP3 only', undefined, {
       reason: 'invalid_argument',
-      suggestion: 'use --bits for WAV or FLAC',
+      suggestion: 'use --bits for WAV or FLAC; M4A is AAC-LC at 192 kbit/s, as the app writes it',
     })
   const kbps = Number(raw)
   if (!(MP3_BITRATES as readonly number[]).includes(kbps))
@@ -310,7 +310,8 @@ async function render(
     outputPath: output,
     detail: {
       format,
-      ...(format === 'mp3' ? { bitrate: kbps ?? 192 } : { bits: depth }),
+      // M4A: AAC-LC at 192 kbit/s, as the app writes it
+      ...(format === 'mp3' || format === 'm4a' ? { bitrate: kbps ?? 192 } : { bits: depth }),
       seconds: Math.round((doc.length / doc.sampleRate) * 1000) / 1000,
       sampleRate: doc.sampleRate,
     },

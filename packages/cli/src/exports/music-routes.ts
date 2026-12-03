@@ -6,7 +6,7 @@ import type { OptionDef } from '../registry'
 import type { ExportArea } from './types'
 
 /** what `music render` writes outside the app (formats/music.ts, RENDER_FORMATS without ogg) */
-export const MUSIC_TARGETS: readonly string[] = ['wav', 'mp3', 'flac', 'pdf', 'svg', 'png']
+export const MUSIC_TARGETS: readonly string[] = ['wav', 'mp3', 'm4a', 'flac', 'pdf', 'svg', 'png']
 
 /** `music render`'s own options beside --bits */
 export const MUSIC_OPTIONS: readonly OptionDef[] = [
@@ -30,7 +30,7 @@ export const MUSIC_EXPORTS: ExportArea = {
   name: 'music',
   routes: { gladmusic: MUSIC_TARGETS },
   notes: [
-    'gladmusic → wav, mp3, flac (the mix; --bits, --start, --end), pdf, svg, png (the score, png in a local Chrome; --no-accompaniment), as `music render` writes them',
+    'gladmusic → wav, mp3, m4a, flac (the mix; --bits, --start, --end), pdf, svg, png (the score, png in a local Chrome; --no-accompaniment), as `music render` writes them',
   ],
   load: () => import('./music'),
 }

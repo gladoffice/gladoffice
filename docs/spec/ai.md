@@ -1617,7 +1617,7 @@ path goes into a deck with addPicture and into a design as an image src`).
     `guide("music", <group>)` (music/cli-and-acceptance.md › Command line and MCP).
   - `audio read|apply|check|render` for WAV and FLAC files (Node has no other decoder;
     other inputs say so); MCP `audio_read`, `audio_apply`, `audio_check`,
-    `audio_render` (WAV, FLAC, MP3) and `guide("audio", <group>)` (audio.md › AI).
+    `audio_render` (WAV, FLAC, MP3, M4A) and `guide("audio", <group>)` (audio.md › AI).
   - **Viewers** (read-only; [viewers.md](viewers.md), AI): `ebook read`, `email read`,
     `notebook read`, `calendar read`, `archive read`, `font read`, and in Beta `paged read`
     (DjVu, XPS) and `cad read` (DXF; only with `FEATURE_BETA_FORMATS` on,
