@@ -30,6 +30,7 @@ import {
 import type { Command } from '../store/commands'
 import { Editor } from '../store/editor.svelte'
 import { RemoveKeyframesCommand, SetKeyframeCommand } from '../store/track-commands'
+import { PART_ERROR } from './bake'
 import { partMatrices, poseAt, setupPose } from './pose'
 
 const LONG = process.env.GLADOFFICE_BONES_FUZZ === 'long'
@@ -253,14 +254,16 @@ function drawStep(rng: Random, project: Project, step: number) {
   return null
 }
 
-/** Each frame-aligned check time: the start, two inner frames and the end. */
+/** Each frame-aligned check time: the start, six inner frames and the end. */
 function checkTimes(project: Project): number[] {
   const frame = 1000 / project.fps
   const last = Math.floor(project.duration / frame)
-  return [...new Set([0, Math.round(last / 3), Math.round((2 * last) / 3), last])].map(
-    (index) => index * frame,
-  )
+  const indices = Array.from({ length: 8 }, (_, i) => Math.round((i * last) / 7))
+  return [...new Set(indices)].map((index) => index * frame)
 }
+
+/** The exports' bound: the bake's part error, with room for rounding in the written numbers. */
+const EXPORT_ERROR = PART_ERROR + 0.01
 
 /** The corners of a path's own box, to compare where two matrices draw it. */
 function boxCorners(node: SceneNode): Vec2[] {
@@ -317,7 +320,7 @@ function expectExportsMatch(given: Project, label: string) {
       expect(
         distance(drawn, expected, corners),
         `${label}: SVG ${node.id} at ${time} ms`,
-      ).toBeLessThan(0.5)
+      ).toBeLessThan(EXPORT_ERROR)
       // Lottie draws an attached group as one layer and ignores attachments inside it
       // (svg-bones.md, Save and export): only a single attachment on the chain is compared
       if (attachments(project, node.id) > 1) continue
@@ -325,7 +328,7 @@ function expectExportsMatch(given: Project, label: string) {
       expect(
         distance(played, expected, corners),
         `${label}: Lottie ${node.id} at ${time} ms`,
-      ).toBeLessThan(0.5)
+      ).toBeLessThan(EXPORT_ERROR)
     }
   }
 }

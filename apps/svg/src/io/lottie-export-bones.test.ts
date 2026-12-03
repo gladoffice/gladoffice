@@ -378,6 +378,44 @@ describe('Lottie export with bones', () => {
     }
   })
 
+  it('a jump on a frame shows the value arriving before it on that frame (review 2026-12-03)', () => {
+    for (const fps of [24, 30]) {
+      const project = {
+        ...makeProject({
+          bones: [bone('arm', null, 100, 100, 0, 50)],
+          nodes: [rect('part', { x: 90, y: 90 }, 'arm'), rect('box', { x: 10, y: 10 })],
+          tracks: [
+            boneTrack('arm', 'y', [
+              [0, 100],
+              [500, 120],
+              [500, 160],
+              [1000, 170],
+            ]),
+            {
+              id: 'box-x',
+              nodeId: 'box',
+              property: 'x',
+              keyframes: [
+                keyframe('b0', 0, 0, { kind: 'linear' }),
+                keyframe('b1', 500, 10, { kind: 'linear' }),
+                keyframe('b2', 500, 100, { kind: 'linear' }),
+                keyframe('b3', 1000, 100, { kind: 'linear' }),
+              ],
+            },
+          ],
+        }),
+        fps,
+      }
+      const layers = exportedLayers(project)
+      // 500 ms is frame 12 at 24 fps and frame 15 at 30 fps
+      for (let frame = 0; frame <= fps; frame += 1) {
+        const time = (frame * 1000) / fps
+        for (const id of ['part', 'box'])
+          expect(partError(project, layers, id, time), `${id} at ${time}`).toBeLessThan(1e-3)
+      }
+    }
+  })
+
   it('a project without bones exports no bone layers and no extra nulls', () => {
     for (const project of [importSvg(fixture).project, plainProject()]) {
       const layers = exportLottie(project).lottie.layers as Layer[]

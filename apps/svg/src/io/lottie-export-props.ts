@@ -182,17 +182,30 @@ function easingHandles(easing: Easing): JsonObject {
   }
 }
 
+/**
+ * How far apart (frames) the keys of a jump are written: small enough that the segment after
+ * the jump, one millionth of a frame shorter, moves nothing visibly.
+ */
+const JUMP_FRAMES = 1e-6
+
 export function animatedProperty<T>(
   points: TimedValue<T>[],
   context: ExportContext,
   encode: (value: T) => unknown,
   wrapShape = false,
 ): JsonObject {
+  const lastTime = points.at(-1)?.time
+  let repeat = 0
   const keyframes = points.map((point, index) => {
     const encoded = encode(point.value)
     const value = wrapShape ? [encoded] : encoded
+    // A jump (keys at one time) shows its first value at that time, as `sampleTrack` does,
+    // so each later key there starts a millionth of a frame after the one before; at the
+    // last time the sampler shows the last value, as players do with keys at one time.
+    repeat = index > 0 && points[index - 1]!.time === point.time ? repeat + 1 : 0
+    const shift = point.time === lastTime ? 0 : repeat * JUMP_FRAMES
     const result: JsonObject = {
-      t: (point.time * context.project.fps) / 1000,
+      t: (point.time * context.project.fps) / 1000 + shift,
       s: value,
     }
     const next = points[index + 1]
