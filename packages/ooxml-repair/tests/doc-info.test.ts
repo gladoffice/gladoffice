@@ -44,9 +44,9 @@ describe('document Info', () => {
     const bytes = hiddenDocx()
     expect(await writeDocInfo(bytes, 'docx', { ...HELD })).toBe(bytes)
     // what core.xml cannot hold changes nothing
-    expect(
-      await writeDocInfo(bytes, 'docx', { ...HELD, license: 'MIT', source: 'here' }),
-    ).toBe(bytes)
+    expect(await writeDocInfo(bytes, 'docx', { ...HELD, license: 'MIT', source: 'here' })).toBe(
+      bytes,
+    )
     const clean = cleanDocx()
     expect(await writeDocInfo(clean, 'docx', { title: '' })).toBe(clean)
   })
