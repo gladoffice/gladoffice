@@ -52,7 +52,9 @@
         disabled={ed.busy || !!ed.doc.layers[ed.doc.active]?.kind}
         onclick={() => {
           closePopups(ed)
-          void import('../size/upscale-command').then((m) => m.upscalePicture(ed))
+          // the layer active at the click, whatever is chosen while the command's code loads
+          const layer = ed.doc.layers[ed.doc.active]
+          void import('../size/upscale-command').then((m) => m.upscalePicture(ed, layer))
         }}
         data-pe-flyout-command="upscale"
         ><span class="gladoffice-menu-label"

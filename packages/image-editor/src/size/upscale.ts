@@ -13,6 +13,11 @@ import { resizePixels } from './resize'
 
 export type UpscaleScale = 1 | 2 | 4
 
+/** the layer when the job started: the canvas's size, its pixels and its text or shape source */
+export interface UpscaleBefore extends Pixels {
+  source?: unknown
+}
+
 /**
  * `layer` (a pixel layer of `doc`) replaced by `result`, the model's output at `scale`, as
  * steps named `label` (a late string, "Smart Upscale" or "Smart Enhance", in the user's
@@ -66,16 +71,17 @@ function same(a: Uint8ClampedArray, b: Uint8ClampedArray): boolean {
 
 /**
  * A finished background job's result put into the picture as it is now (Running in the
- * background, What it changes): `layer` and `before` (its bytes and the canvas's size when the
- * job started) unchanged and the layer not locked, the layer takes it (`applyUpscale`); else the
- * result never overwrites anything: it is a new layer named `label` above the layer (at the top
- * when the layer is gone), the canvas grown for 2× or 4× when it kept its size, the result fitted
- * into it when it changed size. One undo step either way; `'added'` says it is a new layer.
+ * background, What it changes): `layer` and `before` (its bytes, its text or shape source and
+ * the canvas's size when the job started) unchanged and the layer not locked, the layer takes it
+ * (`applyUpscale`); else the result never overwrites anything: it is a new layer named `label`
+ * above the layer, in its group (at the top when the layer is gone), the canvas grown for 2× or
+ * 4× when it kept its size, the result fitted into it when it changed size. One undo step either
+ * way; `'added'` says it is a new layer.
  */
 export function placeUpscale(
   doc: PictureDoc,
   layer: Layer,
-  before: { width: number; height: number; data: Uint8ClampedArray },
+  before: UpscaleBefore,
   scale: UpscaleScale,
   result: Pixels,
   label: string,
@@ -87,6 +93,7 @@ export function placeUpscale(
     at >= 0 &&
     !layer.kind &&
     !doc.lockedLayer(layer) &&
+    (layer.text ?? layer.shape) === before.source &&
     same(layer.pixels.data, before.data)
   )
     return applyUpscale(doc, layer, scale, result, label).then(() => 'replaced' as const)
@@ -98,7 +105,9 @@ export function placeUpscale(
       const height = doc.height * scale
       doc.resize(width, height, (p) => resizePixels(p, width, height), label as Key)
     }
-    doc.addLayer(pixels, label, label as Key, at >= 0 ? at + 1 : doc.layers.length)
+    const fresh = doc.addLayer(pixels, label, label as Key, at >= 0 ? at + 1 : doc.layers.length)
+    // right above the layer is inside its group (a group's layers lie below its header)
+    if (at >= 0 && layer.parent !== undefined) fresh.parent = layer.parent
   })
   return added.then(() => 'added' as const)
 }

@@ -93,6 +93,22 @@ function picture(): PictureDoc {
   return doc
 }
 
+/** a paste event on `target` with a picture, as the browser sends it for Ctrl/⌘+V */
+function paste(target: Element) {
+  const event = new Event('paste', { bubbles: true, cancelable: true })
+  const file = new File(['4x3'], 'image.png', { type: 'image/png' })
+  Object.defineProperty(event, 'clipboardData', {
+    value: {
+      files: [file],
+      items: [{ kind: 'file', type: file.type, getAsFile: () => file }],
+      types: ['Files'],
+      getData: () => '',
+    },
+  })
+  target.dispatchEvent(event)
+  return event
+}
+
 async function upscaleFromMenu($: (s: string) => Element | null) {
   await clickMenu($, 'image')
   await fireEvent.click(await found($, '[data-pe-command-upscale]'))
@@ -403,5 +419,146 @@ describe('Smart Upscale & Enhance', () => {
     expect(doc.layers[0]!.text).toBeUndefined()
     doc.undo()
     expect(doc.layers[0]!.text).toBe(text)
+  })
+
+  it('a stroke held while the job ends is never cut: the result waits for its release', async () => {
+    dialog.scale = 2
+    model.hold = true
+    const doc = picture()
+    const { $ } = mountEditor({ doc })
+    await upscaleFromMenu($)
+    await waitFor(() => expect(model.signals).toHaveLength(1), slow)
+    // the 4 × 3 picture at 100 %, its top-left corner at (198, 148.5): the brush is down on it
+    const canvas = $('[data-pe-canvas]')!
+    const point = { clientX: 199, clientY: 149, pointerId: 1, button: 0 }
+    await fireEvent.pointerDown(canvas, { ...point, buttons: 1 })
+    model.release()
+    await new Promise((resolve) => setTimeout(resolve, 700))
+    expect([doc.width, doc.history.steps.length]).toEqual([4, 0])
+    await fireEvent.pointerUp(canvas, { ...point, buttons: 0 })
+    await waitFor(() => expect(doc.width).toBe(8), slow)
+    // the stroke is its own step, and it changed the layer: the result is a new layer
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['brush', 'Smart Upscale'])
+    expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Smart Upscale', 'Layer 2'])
+    expect(doc.layers[0]!.pixels.width).toBe(8)
+    doc.undo()
+    expect([doc.width, doc.layers.length]).toEqual([4, 2])
+  })
+
+  it("while a long action runs (an agent's upscale), no key and no paste edits the picture", async () => {
+    const doc = picture()
+    const { root, component } = mountEditor({ doc })
+    const ctx = (component as unknown as { context(): { busy: boolean } }).context()
+    ctx.busy = true
+    root.focus()
+    await fireEvent.keyDown(root, { key: 'Delete' })
+    await fireEvent.keyDown(root, { key: 'a', ctrlKey: true })
+    expect(doc.history.steps).toHaveLength(0)
+    expect(doc.selection).toBeNull()
+    expect(paste(root).defaultPrevented).toBe(false)
+    // once it is over, the same key edits again
+    ctx.busy = false
+    await fireEvent.keyDown(root, { key: 'Delete' })
+    expect(doc.history.steps).toHaveLength(1)
+  })
+
+  it('while the dialog is open, no key or paste outside it reaches the picture', async () => {
+    const doc = picture()
+    const before = [...doc.layers[0]!.pixels.data]
+    let close = () => {}
+    dialog.open = (target) => {
+      const modal = document.createElement('div')
+      modal.setAttribute('role', 'dialog')
+      modal.setAttribute('aria-modal', 'true')
+      modal.toggleAttribute('data-upscale', true)
+      target.append(modal)
+      return new Promise<void>((resolve) => (close = resolve))
+    }
+    dialog.scale = 1
+    const { $, root } = mountEditor({ doc })
+    await upscaleFromMenu($)
+    await found($, '[data-upscale]')
+    // the focus left the dialog (a click on the page around it): the editor's keys stay off
+    root.focus()
+    await fireEvent.keyDown(root, { key: 'Delete' })
+    expect(paste(root).defaultPrevented).toBe(false)
+    expect(doc.history.steps).toHaveLength(0)
+    expect([...doc.layers[0]!.pixels.data]).toEqual(before)
+    close()
+    await waitFor(() => expect(doc.history.steps).toHaveLength(1), slow)
+  })
+
+  it("a group's layer changed meanwhile gets the result inside its group", async () => {
+    dialog.scale = 1
+    model.hold = true
+    const doc = picture()
+    // Layer 2 is the group's only layer, below its header
+    doc.layers[1]!.parent = 999
+    doc.layers.push({
+      id: 999,
+      name: 'Group',
+      visible: true,
+      opacity: 1,
+      kind: 'group',
+      pixels: blank(0, 0),
+    })
+    doc.active = 1
+    const { $ } = mountEditor({ doc })
+    await upscaleFromMenu($)
+    await waitFor(() => expect(model.signals).toHaveLength(1), slow)
+    doc.edit('brush', (p) => p.data.set([1, 2, 3, 255], 0), doc.layers[1])
+    model.release()
+    await waitFor(() => expect(doc.history.steps).toHaveLength(2), slow)
+    expect(doc.layers.map((l) => [l.name, l.parent])).toEqual([
+      ['Background', undefined],
+      ['Layer 2', 999],
+      ['Smart Enhance', 999],
+      ['Group', undefined],
+    ])
+  })
+
+  it('a text whose source changed meanwhile, with the same pixels, keeps its source: the result is a new layer', async () => {
+    dialog.scale = 1
+    model.hold = true
+    const doc = picture()
+    type Text = NonNullable<(typeof doc.layers)[0]['text']>
+    doc.layers[0]!.text = { value: 'Hi' } as unknown as Text
+    const { $ } = mountEditor({ doc })
+    await upscaleFromMenu($)
+    await waitFor(() => expect(model.signals).toHaveLength(1), slow)
+    // a trailing space typed and committed: a new source, the same pixels
+    const edited = { value: 'Hi ' } as unknown as Text
+    doc.layers[0]!.text = edited
+    model.release()
+    await waitFor(() => expect(doc.history.steps).toHaveLength(1), slow)
+    expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Smart Enhance', 'Layer 2'])
+    expect(doc.layers[0]!.text).toBe(edited)
+  })
+
+  it('the layer active at the click is the one upscaled, whatever is chosen while the code loads', async () => {
+    dialog.scale = 1
+    const doc = picture()
+    const second = [...doc.layers[1]!.pixels.data]
+    const { $ } = mountEditor({ doc })
+    await clickMenu($, 'image')
+    ;(await found($, '[data-pe-command-upscale]')).click()
+    // another layer chosen before the command's code has loaded
+    doc.active = 1
+    await waitFor(() => expect(doc.history.steps).toHaveLength(1), slow)
+    expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([0, 255, 0, 255])
+    expect([...doc.layers[1]!.pixels.data]).toEqual(second)
+  })
+
+  it('an editor closed just before the result arrives is never changed', async () => {
+    dialog.scale = 2
+    model.hold = true
+    const doc = picture()
+    const { $, unmount } = mountEditor({ doc })
+    await upscaleFromMenu($)
+    await waitFor(() => expect(model.signals).toHaveLength(1), slow)
+    unmount()
+    model.release()
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    expect([doc.width, doc.history.steps.length, doc.layers.length]).toEqual([4, 0, 2])
   })
 })

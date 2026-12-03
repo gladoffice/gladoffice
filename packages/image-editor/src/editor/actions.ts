@@ -2,7 +2,13 @@
 // The image editor's actions: the calls of the long ones (src/editor/long-actions.ts, loaded on
 // first use), new layers, cut, copy and paste, and a dropped picture (docs/spec/image-editor.md, Code layout).
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
-import { noteCopy, pictureIn, readClipboardPicture, selectedPixels, writePicture } from '../clipboard'
+import {
+  noteCopy,
+  pictureIn,
+  readClipboardPicture,
+  selectedPixels,
+  writePicture,
+} from '../clipboard'
 import { blank, fitInto } from '../pixels'
 import { bounds, clearSelected } from '../selection'
 import type { EditorState } from './state.svelte'
@@ -20,9 +26,17 @@ export const contentAwareFill = (ed: EditorState, mask = ed.doc.selection) =>
 export async function addPicture(ed: EditorState) {
   const picture = await ed.host.openPicture?.()
   if (!picture) return
-  ed.doc.addLayer(fitInto(picture, ed.doc.width, ed.doc.height), ed.t('layerName', { n: ed.doc.layers.length + 1 }), 'addPicture')
+  ed.doc.addLayer(
+    fitInto(picture, ed.doc.width, ed.doc.height),
+    ed.t('layerName', { n: ed.doc.layers.length + 1 }),
+    'addPicture',
+  )
 }
-export const newLayer = (ed: EditorState) => ed.doc.addLayer(blank(ed.doc.width, ed.doc.height), ed.t('layerName', { n: ed.doc.layers.length + 1 }))
+export const newLayer = (ed: EditorState) =>
+  ed.doc.addLayer(
+    blank(ed.doc.width, ed.doc.height),
+    ed.t('layerName', { n: ed.doc.layers.length + 1 }),
+  )
 
 // ---- Cut, copy and paste (docs/spec/image-editor.md) ----
 /** the picture as a new layer where it lands, the view then showing it (long-actions.ts, loaded on first use) */
@@ -34,7 +48,10 @@ function droppedPicture(ed: EditorState, e: DragEvent): File | null {
   const files = [...(e.dataTransfer?.files ?? [])]
   if (files.length !== 1 || ed.busy || ed.dialog || ed.mode) return null
   const [file] = files as [File]
-  return file.type.startsWith('image/') || /\.(heic|heif|tiff?|psd|tga|jxl|dng|cr2|cr3|nef|arw|orf|rw2|raf)$/i.test(file.name) ? file : null
+  return file.type.startsWith('image/') ||
+    /\.(heic|heif|tiff?|psd|tga|jxl|dng|cr2|cr3|nef|arw|orf|rw2|raf)$/i.test(file.name)
+    ? file
+    : null
 }
 export function onDragOver(e: DragEvent) {
   if (!e.dataTransfer?.types.includes('Files')) return
@@ -58,7 +75,8 @@ export function pasteFromMenu(ed: EditorState, inPlace = false) {
 }
 /** whether a clipboard event is the editor's: visible, no dialog, not in a text field */
 function ours(ed: EditorState, e: ClipboardEvent) {
-  if (!ed.root || ed.root.closest('[hidden]') || ed.dialog || ed.mode) return false
+  // a long action under way (an agent's run, Smart Upscale & Enhance's dialog): no cut or paste
+  if (!ed.root || ed.root.closest('[hidden]') || ed.dialog || ed.mode || ed.busy) return false
   return !isEditableTarget(e.target)
 }
 /**

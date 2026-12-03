@@ -215,7 +215,10 @@ export function keyHandlers(ed: EditorState) {
     // the paste event after Ctrl/⌘+Shift+V is Paste in place (Cut, copy and paste)
     if (row?.id === 'paste' || row?.id === 'pasteInPlace')
       ed.pasteInPlace = row.id === 'pasteInPlace'
-    if (!row || row.passive || !act(ed, actions, row, e)) return
+    // a long action is under way (an agent's run, a fill, Smart Upscale & Enhance's dialog): a
+    // key that edits the picture is used and does nothing; the tools' and the view's keys work
+    const waits = ed.busy && row?.section !== 'tools' && row?.section !== 'view'
+    if (!row || row.passive || !(waits || act(ed, actions, row, e))) return
     used()
   }
   function onKeyUp(e: KeyboardEvent) {

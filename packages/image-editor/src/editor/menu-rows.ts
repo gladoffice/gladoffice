@@ -114,7 +114,11 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
   const upscale: Row = {
     id: 'upscale',
     label: `${lateText(ed.code, 'upscaleEnhance')}…`,
-    run: () => void import('../size/upscale-command').then((m) => m.upscalePicture(ed)),
+    run: () => {
+      // the layer active at the click, whatever is chosen while the command's code loads
+      const layer = ed.doc.layers[ed.doc.active]
+      void import('../size/upscale-command').then((m) => m.upscalePicture(ed, layer))
+    },
     disabled: ed.busy || !!ed.doc.layers[ed.doc.active]?.kind,
     mark: 'data-pe-command-upscale',
   }

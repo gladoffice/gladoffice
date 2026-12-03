@@ -17,7 +17,7 @@ import type { EditorState } from '../editor/state.svelte'
 import { commitText } from '../editor/text.svelte'
 import { lateText } from '../late/strings.svelte'
 import type { Layer } from '../pixels'
-import { placeUpscale } from './upscale'
+import { placeUpscale, type UpscaleBefore } from './upscale'
 
 /** a background job's Cancel: the notice's, never Escape's (keys.ts, `escape`) */
 type JobControl = AbortController & { keep: true }
@@ -35,38 +35,48 @@ function whileOpen(ed: EditorState, control: AbortController): () => void {
   return () => clearInterval(timer)
 }
 
-/** resolves once no edit is under way (a text box, a pending operation, a mode, a long action) */
+/**
+ * resolves once no edit is under way (a text box, a pending operation, a mode, a long action,
+ * a press on the canvas: a stroke or a drag writes into the layer until its release)
+ */
 async function idle(ed: EditorState, signal: AbortSignal) {
-  while (ed.busy || editing(ed) || ed.dialog) {
+  while (ed.busy || editing(ed) || ed.dialog || ed.pressing || ed.stroke || ed.pointerTool) {
     await new Promise((resolve) => setTimeout(resolve, 250))
     signal.throwIfAborted()
   }
 }
 
-export async function upscalePicture(ed: EditorState): Promise<void> {
+/**
+ * `layer`: the stack's layer active when the row was chosen (never its mask when the mask is
+ * the paint target), whatever is chosen while this code loads
+ */
+export async function upscalePicture(
+  ed: EditorState,
+  layer = ed.doc.layers[ed.doc.active],
+): Promise<void> {
   const running = jobs.get(ed)
   if (running) return running.show()
-  if (opening.has(ed) || ed.busy || ed.doc.layers[ed.doc.active]?.kind) return
+  if (opening.has(ed) || ed.busy || !layer || layer.kind) return
   opening.add(ed)
   try {
-    await openDialog(ed)
+    await openDialog(ed, layer)
   } finally {
     opening.delete(ed)
   }
 }
 
-async function openDialog(ed: EditorState) {
+async function openDialog(ed: EditorState, layer: Layer) {
   if (ed.text) await commitText(ed)
   finishPending(ed)
   const { doc } = ed
-  // the stack's layer, never its mask when the mask is the paint target
-  const layer = doc.layers[doc.active]
-  if (!layer || layer.kind || doc.lockedLayer(layer)) return
+  if (!doc.layers.includes(layer) || layer.kind || doc.lockedLayer(layer)) return
   const code = ed.code
   const before = {
     width: doc.width,
     height: doc.height,
     data: new Uint8ClampedArray(layer.pixels.data),
+    // a text or shape edit that leaves the same pixels changes its source
+    source: layer.text ?? layer.shape,
   }
   // the dialog loads: the notice shows at once, and its Cancel and Escape stop the loading
   ed.notice = lateText(code, 'upscaling')
@@ -74,6 +84,9 @@ async function openDialog(ed: EditorState) {
   const dialogClosed = new AbortController()
   const stopWatching = whileOpen(ed, dialogClosed)
   let chosen: UpscaleResult | null
+  // while it loads and is open, the editor is busy: no key, paste, drop or press edits the
+  // picture behind it (the dialog takes its own keys)
+  ed.busy = true
   try {
     const [{ openUpscale }] = await untilAborted(
       Promise.all([import('@gladoffice/cutout/upscale-dialog'), nextPaint()]),
@@ -93,6 +106,7 @@ async function openDialog(ed: EditorState) {
     // cancelled while the dialog loaded, or its code could not load: nothing changes
     return
   } finally {
+    ed.busy = false
     stopWatching()
     if (ed.longJob?.signal === loading) ed.longJob = null
     if (!jobs.has(ed)) ed.notice = ''
@@ -104,7 +118,7 @@ async function openDialog(ed: EditorState) {
 async function runInBackground(
   ed: EditorState,
   layer: Layer,
-  before: { width: number; height: number; data: Uint8ClampedArray },
+  before: UpscaleBefore,
   scale: 1 | 2 | 4,
   estimateMs: number,
 ) {
@@ -140,6 +154,9 @@ async function runInBackground(
       signal: control.signal,
     })
     await idle(ed, control.signal)
+    // the editor may have closed since its last check (once a second): nothing goes into it
+    if (!ed.root?.isConnected) control.abort()
+    control.signal.throwIfAborted()
     const label = lateText(code, scale === 1 ? 'enhance' : 'upscale')
     if ((await placeUpscale(ed.doc, layer, before, scale, result, label)) === 'added') {
       // why the result did not go into the layer; the line is free again after a while
