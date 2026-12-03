@@ -2015,13 +2015,31 @@ one chunk on use; the worker side stays out`.
       captures the destination once and reaches it in one turn. Undo run checks the actual
       history tail inside its turn and undoes only the steps belonging to that run.
       A different tail leaves the document and the run's undo record intact.
-      History destinations use step identity across eviction. Layer commands, including Repeat
+      History destinations use document revisions across eviction. Layer commands, including Repeat
       Filter and Move arrows, keep their requested layer. Masks and Pen paths keep the geometry
       at the gesture and are discarded if the canvas geometry changes. Delete closes an open
       polygon before taking its mask. A command settles open transforms, crops, text boxes and
       polygons on their own layer before changing it. Drop commits an open text box first.
 
-      Pointer gestures stay interactive. Before a command needs settled pixels, a held
+      Every write to an editor document belongs to a queue turn, including edits from tool
+      options, layer panels, dialogs and pointer gestures. The model rejects a write outside
+      a turn in development and tests. In production it logs and ignores that write.
+      Agent requests validate their run before settling a gesture or mode. Inspection and
+      reads observe all earlier applies from the run.
+
+      A canvas press during a running command is ignored through its imports and workers.
+      Selecting another layer or starting a document mutation ends Free Transform, Crop,
+      Liquify, Warp (the Move tool’s mesh), text or polygon editing on its original layer by
+      that mode's commit or cancel rule. A selection command closes an open polygon before
+      capturing its mask. Successive arrow nudges move from the preceding nudge's result.
+
+      A second PDF import cancels the first unanswered page chooser. Cancelling a new
+      adjustment layer's dialog removes that layer by identity. Consecutive text colour
+      or size changes render the latest waiting style before the following command.
+      Save compares document revisions. Undo to the oldest retained state still includes
+      evicted edits and requires encoding when that revision differs from the saved one.
+
+      Pointer gestures stay interactive between commands. Before a command needs settled pixels, a held
       press ends through the tool's own release, including rendering a Move drag and
       recording a stroke or selection. Undo inside an open polygonal lasso removes one
       corner immediately, even while Copy is pending. Other tool-local undo adjustments
@@ -2066,13 +2084,29 @@ one chunk on use; the worker side stays out`.
       - `Add picture opens the picker during the click and places the result after Paste`
       - `a paste keeps its requested selection while the file decodes`
       - `queued Undo ends Free Transform before removing its layer`
-      - `Delete closes the polygon and clears only its inside`
+      - `Delete closes the polygon and changes only its inside`
+      - `Invert Colors closes the polygon and changes only its inside`
+      - `Cut closes the polygon and changes only its inside`
       - `a Move arrow stays on the layer selected at the keypress`
       - `a History click follows its step when a paste evicts the oldest edit`
       - `queued recovery declines a Move drag started after the request`
       - `agent Read sees the preceding Apply while Paste is decoding`
       - `dropping a picture commits the earlier text underneath it`
       - `A fill outline finishes a Brush stroke started while Copy is pending`
+      - `a direct model write outside a turn leaves pixels and history intact`
+      - `a brush press during Invert Colors cannot enter its undo snapshot`
+      - `selecting another layer ends Liquify on its original layer`
+      - `selecting another layer ends Mesh Warp on its original layer`
+      - `two queued Move arrows move the selection twice`
+      - `two queued Marquee arrows move the selection twice`
+      - `a stale Apply leaves the pending crop open and cancellable`
+      - `a displaced adjustment dialog removes only its own layer`
+      - `the second PDF page chooser replaces the first and imports its chosen page`
+      - `Save at the oldest retained history row encodes the evicted stroke`
+      - `a later capture cannot mark an earlier saved file at its revision`
+      - `a shape fill changed after Save enters the next save`
+      - `requesting Save As again cancels the first options and opens the second`
+      - `the text color slider renders only its latest value before capture`
       - `the text size slider renders only its latest value before capture`
       - `closing the tab cancels an unanswered Save As request`
       - `replacing Remove Background closes its modal and releases the next edit`

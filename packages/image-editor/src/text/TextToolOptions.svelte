@@ -59,7 +59,7 @@
    * a change: to the box's selection or caret, else the text layer's characters, else the
    * defaults; under way until drawn (a font loads), so a long action waits for it
    */
-  let sizing:
+  let restyling:
     { layer: NonNullable<typeof layer>; patch: StylePatch; turn: Promise<void> } | undefined
   function apply(patch: StylePatch, refocus = false) {
     if (ed.text && ed.textEdit) {
@@ -70,8 +70,9 @@
     }
     const target = layer
     if (!target?.text) return setDefaults(patch)
-    if (patch.size !== undefined && sizing?.layer === target && sizing.turn === ed.queue.lastTurn) {
-      sizing.patch.size = patch.size
+    const continuous = patch.size !== undefined || patch.color !== undefined
+    if (continuous && restyling?.layer === target && restyling.turn === ed.queue.lastTurn) {
+      Object.assign(restyling.patch, patch)
       return
     }
     const work = ed.enqueue(async () => {
@@ -83,10 +84,10 @@
         return { ...at, ...fromRuns(runs, { ...baseStyle(at), ...patch }) }
       })
     })
-    if (patch.size === undefined || !ed.queue.lastTurn) return work
-    sizing = { layer: target, patch, turn: ed.queue.lastTurn }
+    if (!continuous || !ed.queue.lastTurn) return work
+    restyling = { layer: target, patch, turn: ed.queue.lastTurn }
     return work.finally(() => {
-      if (sizing?.patch === patch) sizing = undefined
+      if (restyling?.patch === patch) restyling = undefined
     })
   }
   const pressed = (on: boolean | undefined) => (on === undefined ? 'mixed' : on)

@@ -67,8 +67,11 @@ function truncated(bytes: Uint8Array): boolean {
 }
 
 export interface DecodeOptions {
+  bytes?: Uint8Array
+
   /** a PDF with more than one page: the page to open (from 0), null to open none */
-  choosePage?: ((pages: import('./formats/pdf-page').PdfPages) => Promise<number | null>) | undefined
+  choosePage?:
+    ((pages: import('./formats/pdf-page').PdfPages) => Promise<number | null>) | undefined
 }
 
 /** an error with a name the Image tab tells apart (its message comes from the dictionary) */
@@ -162,7 +165,7 @@ async function drawn(source: CanvasImageSource & { width: number; height: number
  */
 export async function decode(src: string | Blob, options: DecodeOptions = {}): Promise<Decoded> {
   let blob = typeof src === 'string' ? await readSource(src) : src
-  const all = new Uint8Array(await blob.arrayBuffer())
+  const all = options.bytes ?? new Uint8Array(await blob.arrayBuffer())
   const extra = (await import('./formats/sniff')).sniffExtra(all, (blob as Partial<File>).name)
   if (extra === 'tga') {
     const pixels = (await import('./formats/tga')).decodeTga(all)

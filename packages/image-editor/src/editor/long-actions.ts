@@ -9,12 +9,11 @@ import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { dialogAnswer } from '../tools/context'
 import type { Point } from '../transform'
-import { fitInto, type Layer, type Pixels } from '../pixels'
+import { fitInto, type Layer } from '../pixels'
 import { bounds } from '../selection'
 import type { Turn } from '../size/turn'
-import { releaseHeld } from './pointer'
 import { draw } from './canvas'
-import { choose, selectLayer } from './commands'
+import { choose } from './commands'
 import type { EditorState } from './state.svelte'
 import { textClick } from './text.svelte'
 
@@ -36,6 +35,7 @@ export async function finishPatch(
     const [{ patchSelection }] = await Promise.all([import('../patch'), nextPaint()])
     signal.throwIfAborted()
     const edit = doc.begin('patch', layer)
+    if (!edit) return
     edit.touch(...box)
     await patchSelection(
       layer.pixels,
@@ -79,6 +79,7 @@ export async function contentAwareFill(
     const box = bounds(mask, doc.width, doc.height)
     if (!box) return
     const edit = doc.begin('contentAwareFill', layer)
+    if (!edit) return
     edit.touch(...box)
     await fillSelection(
       layer.pixels,
@@ -192,7 +193,7 @@ async function removeLayerBackground(ed: EditorState, layer: Layer) {
 /** Place a clipboard picture in its requested selection or explain an unsuccessful read. */
 export async function pasteFound(
   ed: EditorState,
-  found: Blob | 'none' | 'refused',
+  found: { blob: Blob; bytes: Uint8Array } | 'none' | 'refused' | 'unreadable',
   inPlace: boolean,
   geometry: number,
   selection: Uint8Array | null,
@@ -201,6 +202,7 @@ export async function pasteFound(
     return void (ed.notice = ed.t('pastePressKeys', {
       keys: ed.keyHint(inPlace ? 'pasteInPlace' : 'paste'),
     }))
+  if (found === 'unreadable') return void (ed.notice = ed.t('cannotOpen'))
   if (found === 'none') return void (ed.notice = ed.t('pasteNoPicture'))
   const { pastePicture } = await import('../paste')
   const view = await pastePicture(
@@ -211,7 +213,6 @@ export async function pasteFound(
     ed.vw,
     ed.vh,
     inPlace,
-    () => releaseHeld(ed),
     geometry,
     selection,
   )
@@ -219,36 +220,36 @@ export async function pasteFound(
   else ed.notice = ed.t('cannotOpen')
 }
 /** a dropped picture as Add picture as layer: centred, scaled down to fit, one undo step */
-export async function dropPicture(ed: EditorState, file: File) {
-  const { doc } = ed
+export async function dropPicture(ed: EditorState, file: File, signal: AbortSignal) {
   const { decode } = await import('../codec')
-  let picture: Pixels
   try {
-    picture = (
+    const picture = (
       await decode(file, {
         choosePage: async (pages) => {
           const { default: PdfPage } = await import('../formats/PdfPage.svelte')
           return dialogAnswer<number>((done, replaced) =>
-            ed.ctx.dialog(PdfPage, { pages, done }, { replaced }),
+            ed.ctx.dialog(PdfPage, { pages, done }, { replaced, signal }),
           )
         },
       })
     ).pixels
+    if (!ed.lifetime.signal.aborted)
+      ed.doc.addLayer(
+        fitInto(picture, ed.doc.width, ed.doc.height),
+        ed.t('layerName', { n: ed.doc.layers.length + 1 }),
+        'addPicture',
+      )
   } catch (error) {
     if (!isPlatformCancellation(error)) ed.notice = ed.t('cannotOpen')
     return
   }
-  await releaseHeld(ed)
-  doc.addLayer(
-    fitInto(picture, doc.width, doc.height),
-    ed.t('layerName', { n: doc.layers.length + 1 }),
-    'addPicture',
-  )
 }
 
 /** the Move tool's double-click on text layer `i`: the Text tool opens its box (Tools › Move, Double-click on a text) */
 export async function editTextFromMove(ed: EditorState, i: number, px: number, py: number) {
-  if (i !== ed.doc.active || ed.doc.target !== 'pixels') selectLayer(ed, i)
+  ed.doc.active = i
+  ed.doc.target = 'pixels'
+  ed.version++
   await choose(ed, 'text')
   if (ed.tool !== 'text') return
   ed.backToMove = true

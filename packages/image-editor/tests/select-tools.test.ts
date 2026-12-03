@@ -436,13 +436,13 @@ describe('leaving crop', () => {
     root.querySelector<HTMLElement>('[data-pe-group][aria-pressed="true"]')?.dataset.peTool
   it('an untouched crop frame switches tools silently', async () => {
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
-    const { root, $ } = mountEditor({ doc, packs: [select] })
+    const { edit, root, $ } = mountEditor({ doc, packs: [select] })
     // a frame on the whole picture
     await press('c')
     await press('b')
     expect(pressed(root)).toBe('brush')
     // a frame that only started on the selection's box
-    doc.selection = boxMask(40, 30, [4, 3, 20, 15])
+    await edit(() => (doc.selection = boxMask(40, 30, [4, 3, 20, 15])))
     await press('c')
     expect(pressed(root)).toBe('crop')
     await press('b')

@@ -106,23 +106,21 @@ export function reveal(
  */
 export async function pastePicture(
   doc: PictureDoc,
-  blob: Blob,
+  input: { blob: Blob; bytes: Uint8Array },
   name: string,
   view: View,
   vw: number,
   vh: number,
   inPlace: boolean,
-  beforePlace: () => Promise<void> | undefined,
   geometry: number,
   selection: Uint8Array | null,
 ): Promise<View | null> {
   let picture: Pixels
   try {
-    picture = (await decode(blob)).pixels
+    picture = (await decode(input.blob, { bytes: input.bytes })).pixels
   } catch {
     return null
   }
-  await beforePlace()
   doc.settle()
   if (selection && doc.geometry !== geometry) return view
   const box =

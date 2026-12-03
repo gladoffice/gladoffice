@@ -56,6 +56,7 @@ export function spotHeal(ctx: ToolContext, fill?: Fill): RetouchHandler {
           // the notice's Cancel and Escape stop it: no step, the layer as it was
           const signal = ctx.cancellable()
           const edit = doc.begin('spotHeal', layer)
+          if (!edit) return
           edit.touch(...box)
           await fillSelection(
             layer.pixels,

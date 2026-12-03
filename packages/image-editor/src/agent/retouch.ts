@@ -176,6 +176,7 @@ export async function retouchOp(
   const brush = { size, hardness, smoothing: 0 }
   // tone and focusBrush: the step is named after the mode (Dodge, Burn, Blur, Sharpen)
   const edit = doc.begin((raw.mode as Key | undefined) ?? def.name, layer)
+  if (!edit) return ''
   let box: number[] | null
   switch (def.op) {
     case 'spotHeal': {

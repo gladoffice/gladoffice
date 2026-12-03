@@ -196,9 +196,9 @@ describe('shape layers', () => {
 
   it('moving a shape layer moves its geometry', async () => {
     const doc = withShape()
-    const { $ } = mountEditor({ doc })
+    const { $, edit } = mountEditor({ doc })
     await press('v')
-    doc.active = 0
+    await edit(() => (doc.active = 0))
     // auto-select picks the shape layer under the pointer and the drag moves its geometry
     await canvasDrag($('[data-pe-canvas]')!, [15, 10], [20, 12])
     expect(doc.active).toBe(1)
@@ -209,15 +209,15 @@ describe('shape layers', () => {
     // nudges move it too
     await press('ArrowLeft')
     expect(doc.layer.shape!.geometry).toEqual({ kind: 'rect', box: [14, 7, 24, 17] })
-    doc.undo()
-    doc.undo()
+    await edit(() => doc.undo())
+    await edit(() => doc.undo())
     expect(doc.layer.shape!.geometry).toEqual({ kind: 'rect', box: [10, 5, 20, 15] })
     expect(at(doc.layer.pixels, 10, 5)).toEqual(RED)
   })
 
   it('a free transform maps the geometry', async () => {
     const doc = withShape()
-    const { $ } = mountEditor({ doc })
+    const { $, edit } = mountEditor({ doc })
     await press('v')
     // a flip keeps the rectangle a rectangle, mirrored about its own centre (Tools › Move, Layer bounds)
     await fireEvent.click(await found($, '[data-pe-flip-h]', 3000))
@@ -243,7 +243,7 @@ describe('shape layers', () => {
       [20, 5],
     ])
     expect(at(doc.layer.pixels, 25, 10)).toEqual(RED)
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layer.shape!.geometry).toEqual({ kind: 'rect', box: [20, 5, 30, 15] })
   })
 
@@ -251,11 +251,11 @@ describe('shape layers', () => {
     const doc = withShape()
     addShapeLayer(doc, rect([1, 1, 5, 5]), 'Rectangle 2', 'shapeRect')
     doc.active = 1
-    const { $ } = mountEditor({ doc })
+    const { $, edit } = mountEditor({ doc })
     await press('b')
     await canvasDrag($('[data-pe-canvas]')!, [15, 10], [17, 10])
     const question = await found($, '[data-pe-rasterize-question]', 3000)
-    doc.active = 2
+    await edit(() => (doc.active = 2))
     await fireEvent.click(question.querySelector('[data-pe-question-primary]')!)
     await waitFor(() => expect(doc.layers[1]!.shape).toBeUndefined())
     expect(doc.layers[2]!.shape).toBeDefined()
@@ -263,7 +263,7 @@ describe('shape layers', () => {
 
   it('a pixel tool asks to rasterize and Rasterize is one undo step', async () => {
     const doc = withShape()
-    const { $ } = mountEditor({ doc })
+    const { $, edit } = mountEditor({ doc })
     await press('b')
     const steps = doc.history.steps.length
     const canvas = $('[data-pe-canvas]')!
@@ -282,8 +282,8 @@ describe('shape layers', () => {
     // the next press paints
     await canvasDrag(canvas, [2, 2], [4, 2])
     expect(labels(doc).at(-1)).toBe('brush')
-    doc.undo()
-    doc.undo()
+    await edit(() => doc.undo())
+    await edit(() => doc.undo())
     expect(doc.layer.shape?.geometry.kind).toBe('rect')
     // Cancel leaves the shape layer as it was
     await canvasDrag(canvas, [15, 10], [17, 10])
@@ -336,7 +336,7 @@ describe('shape layers', () => {
     }
     doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'Hi')
     doc.layer.text = text
-    const { $ } = mountEditor({ doc })
+    const { $, edit } = mountEditor({ doc })
     const open = () => clickMenu($, 'layer')
     await open()
     const row = () => $<HTMLButtonElement>('[data-pe-rasterize-layer]')!
@@ -345,7 +345,7 @@ describe('shape layers', () => {
     await waitFor(() => expect(doc.layer.text).toBeUndefined())
     expect(labels(doc).at(-1)).toBe('rasterizeLayer')
     // the shape layer
-    doc.active = 1
+    await edit(() => (doc.active = 1))
     await open()
     await fireEvent.click(row())
     await waitFor(() => expect(doc.layers[1]!.shape).toBeUndefined())
@@ -355,7 +355,7 @@ describe('shape layers', () => {
     expect(row().getAttribute('aria-disabled') === 'true' || row().hasAttribute('disabled')).toBe(
       true,
     )
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers[1]!.shape?.geometry.kind).toBe('rect')
   })
 
@@ -401,15 +401,15 @@ describe('shape layers', () => {
   it('a shape layer row has the shape badge and its blend mode and opacity work', async () => {
     const doc = withShape()
     doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'Plain')
-    const { $ } = mountEditor({ doc, packs: [paint] })
+    const { $, edit } = mountEditor({ doc, packs: [paint] })
     const badge = await found($, '[data-pe-layer="1"] [data-pe-shape-badge]', 3000)
     expect(badge.getAttribute('title')).toBe('Shape layer')
     expect($('[data-pe-layer="2"] [data-pe-shape-badge]')).toBeNull()
     // opacity and a blend mode act on its pixels, the shape kept
-    doc.setLayer(1, { opacity: 0.5 })
+    await edit(() => doc.setLayer(1, { opacity: 0.5 }))
     expect(at(doc.flatten(), 15, 10)).toEqual([255, 128, 128, 255])
-    setBlend(doc, 1, 'multiply')
-    doc.setLayer(1, { opacity: 1 })
+    await edit(() => setBlend(doc, 1, 'multiply'))
+    await edit(() => doc.setLayer(1, { opacity: 1 }))
     expect(at(doc.flatten(), 15, 10)).toEqual(RED)
     expect(doc.layers[1]!.shape?.geometry.kind).toBe('rect')
   })

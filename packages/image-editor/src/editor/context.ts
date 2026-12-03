@@ -3,7 +3,7 @@
 // (docs/spec/image-editor.md, Code layout).
 import type { CommandDef, ToolContext } from '../tools/context'
 import { draw, recomposite } from './canvas'
-import { choose, enterMode, exitMode, pendingOp, redo, undo } from './commands'
+import { captureSelection, choose, enterMode, exitMode, pendingOp, redo, undo } from './commands'
 import { hexRgb, select, setSelection } from './select'
 import type { DialogComponent, EditorState } from './state.svelte'
 
@@ -49,13 +49,22 @@ export function makeContext(ed: EditorState): ToolContext {
     },
     dialog: (component, props, options) => {
       // the request this one replaces is answered (cancelled) now, mounted or not
-      if (ed.lifetime.signal.aborted) return options?.replaced?.()
+      if (ed.lifetime.signal.aborted || options?.signal?.aborted) return options?.replaced?.()
       closeDialog(ed, 'cancel')
-      ed.dialog = {
+      const signal = options?.signal
+      const cancel = () => {
+        if (ed.dialog === request) closeDialog(ed, 'cancel')
+      }
+      const request = {
         component: component as unknown as DialogComponent,
         props: typeof props === 'function' ? props() : props,
-        replaced: options?.replaced,
+        replaced: () => {
+          signal?.removeEventListener('abort', cancel)
+          options?.replaced?.()
+        },
       }
+      ed.dialog = request
+      signal?.addEventListener('abort', cancel, { once: true })
       ed.dialogCentred = options?.centred ?? false
       ed.dialogModal = options?.modal ?? false
       // on a phone the Layers sheet would cover a dialog opened from it (Layer style, adjustment layers)
@@ -109,6 +118,7 @@ export async function modalAnswer<T>(
 }
 export function runCommand(ed: EditorState, command: CommandDef) {
   if (command.enabled && !command.enabled(ed.ctx)) return
+  captureSelection(ed)
   const surface = ed.doc.captureSurface()
   void ed.enqueue(() => command.run(ed.ctx, surface))
 }

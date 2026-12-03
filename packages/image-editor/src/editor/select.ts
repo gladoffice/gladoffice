@@ -14,7 +14,7 @@ import { draw, rebuildAnts } from './canvas'
 import type { Key } from '../i18n'
 import { capturePaintTarget } from './lock'
 import { releaseHeld } from './pointer'
-import { settle } from './commands'
+import { captureSelection } from './commands'
 import type { EditorState } from './state.svelte'
 
 /**
@@ -57,12 +57,10 @@ export function select(
 // setSelection directly because it is the tool's release.
 export const selectAll = (ed: EditorState) =>
   ed.enqueue(() => {
-    settle(ed)
     setSelection(ed, new Uint8Array(ed.doc.width * ed.doc.height).fill(255), true, 'selectAll')
   })
 export const deselect = (ed: EditorState) =>
   ed.enqueue(() => {
-    settle(ed)
     setSelection(ed, null, true, 'deselect')
   })
 export function reselect(ed: EditorState) {
@@ -72,7 +70,7 @@ export function reselect(ed: EditorState) {
   })
 }
 export function invert(ed: EditorState) {
-  settle(ed)
+  captureSelection(ed)
   const { selection, geometry } = ed.doc
   return ed.enqueue(() => {
     if (ed.doc.geometry === geometry)
@@ -80,7 +78,7 @@ export function invert(ed: EditorState) {
   })
 }
 export function feather(ed: EditorState) {
-  settle(ed)
+  captureSelection(ed)
   const radius = ed.featherRadius
   const { selection, geometry, width, height } = ed.doc
   return ed.enqueue(() => {
@@ -90,9 +88,8 @@ export function feather(ed: EditorState) {
 }
 export function deleteSelected(ed: EditorState) {
   releaseHeld(ed)
-  settle(ed)
   const target = ed.doc.captureTarget()
-  const mask = ed.doc.selection
+  const mask = captureSelection(ed)
   return ed.enqueue(() => {
     const layer = target()
     if (layer) ed.doc.edit('stepDelete', (p) => clearSelected(p, mask), layer)
@@ -106,7 +103,7 @@ export const hexRgb = (hex: string): [number, number, number] => [
 /** Alt+Backspace and Ctrl+Backspace: the selection (or the layer) filled with a colour */
 export function fillWith(ed: EditorState, which: 'foreground' | 'background') {
   releaseHeld(ed)
-  settle(ed)
+  captureSelection(ed)
   const target = capturePaintTarget(ed.ctx)
   const selection = ed.doc.selection
   const color = ed.ctx.rgb(which)
@@ -117,7 +114,7 @@ export function fillWith(ed: EditorState, which: 'foreground' | 'background') {
 }
 export function layerViaCopy(ed: EditorState) {
   const target = ed.doc.captureTarget()
-  const mask = ed.doc.selection
+  const mask = captureSelection(ed)
   return ed.enqueue(() => {
     const layer = target()
     if (layer)

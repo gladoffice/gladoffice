@@ -169,7 +169,7 @@ describe('filters', () => {
   })
 
   it('the last filter repeats', async () => {
-    const { doc, $ } = mountEditor({
+    const { edit, doc, $ } = mountEditor({
       doc: new PictureDoc(40, 30, halves(40, 30)),
       packs: [filters],
     })
@@ -212,7 +212,7 @@ describe('filters', () => {
     )
     expect($('[data-pe-dialog]')).toBeNull()
     expect(at(doc.layer.pixels, 18, 10)[0]).toBeGreaterThan(once)
-    doc.undo()
+    await edit(() => doc.undo())
     expect(at(doc.layer.pixels, 18, 10)[0]).toBe(once)
   })
 
@@ -286,7 +286,7 @@ describe('filters', () => {
 describe('Repeat Filter', () => {
   it('Repeat Filter reads the pixels left by the preceding command', async () => {
     const doc = new PictureDoc(40, 4)
-    const { component } = mountEditor({ doc })
+    const { edit, component } = mountEditor({ doc })
     const ctx = (component as unknown as { context(): ToolContext }).context()
     let paint!: () => void
     void ctx.enqueue(async () => {
@@ -300,13 +300,13 @@ describe('Repeat Filter', () => {
     paint()
     await filter
     expect(doc.layer.pixels.data).toEqual(run(gaussianBlur, { radius: 3 }, halves(40, 4)).data)
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layer.pixels.data).toEqual(halves(40, 4).data)
   })
 
   it('pressed twice, the second waits for the first: each blurs what the one before left', async () => {
     const doc = new PictureDoc(40, 4, halves(40, 4))
-    const { component } = mountEditor({ doc })
+    const { edit, component } = mountEditor({ doc })
     const ctx = (component as unknown as { context(): ToolContext }).context()
     const values = { radius: 3 } as FilterValues
     const once = run(gaussianBlur, values, doc.layer.pixels)
@@ -316,7 +316,7 @@ describe('Repeat Filter', () => {
       applyFilter(ctx, gaussianBlur, values),
     ])
     expect(doc.layer.pixels.data).toEqual(twice.data)
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layer.pixels.data).toEqual(once.data)
   })
 })
@@ -326,16 +326,27 @@ it('Repeat Filter keeps the layer and selection from the request', async () => {
   const original = doc.layer
   const other = doc.addLayer(halves(40, 4), 'Other')
   doc.active = 0
-  const { component } = mountEditor({ doc })
+  const { edit, component } = mountEditor({ doc })
   const ctx = component.context()
   const mask = new Uint8Array(160).fill(255, 0, 40)
-  doc.selection = mask
+  await edit(() => (doc.selection = mask))
   const values = { radius: 3 } as FilterValues
   const expected = run(gaussianBlur, values, original.pixels)
-  void ctx.enqueue(() => Promise.resolve())
+  let release!: () => void
+  const changed = ctx.enqueue(
+    () => {
+      doc.active = 1
+      doc.selection = null
+    },
+    {
+      ready: new Promise<void>((r) => {
+        release = r
+      }),
+    },
+  )
   const applied = applyFilter(ctx, gaussianBlur, values)
-  doc.active = 1
-  doc.selection = null
+  release()
+  await changed
   await applied
   expect(original.pixels.data.slice(0, 160)).toEqual(expected.data.slice(0, 160))
   expect(original.pixels.data.slice(160)).toEqual(halves(40, 4).data.slice(160))

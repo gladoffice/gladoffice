@@ -77,12 +77,12 @@ describe('start card', () => {
   })
 
   it('the start card goes at the first edit', async () => {
-    const { doc, $ } = mountEditor({ start: { open() {} } })
+    const { edit, doc, $ } = mountEditor({ start: { open() {} } })
     await waitFor(() => expect($('[data-pe-start]')).not.toBeNull())
-    doc.edit('stepFill', (p) => p.data.fill(0))
+    await edit(() => doc.edit('stepFill', (p) => p.data.fill(0)))
     await waitFor(() => expect($('[data-pe-start]')).toBeNull())
     // undoing the edit does not bring it back
-    doc.undo()
+    await edit(() => doc.undo())
     await new Promise((resolve) => setTimeout(resolve, 10))
     expect($('[data-pe-start]')).toBeNull()
     // a press on the canvas starts the picture as it is

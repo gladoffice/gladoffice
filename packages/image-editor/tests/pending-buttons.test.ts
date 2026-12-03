@@ -51,7 +51,7 @@ async function dragOn(canvas: HTMLElement, from: [number, number], to: [number, 
 describe('free transform buttons', () => {
   it('Flip vertically and Apply mirror the layer as one Free transform step', async () => {
     const doc = picture()
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     await press('v')
     await fireEvent.click(await found($, '.pe-options [aria-label="Flip vertically"]'))
     expect($('[data-pe-transform-apply]')).not.toBeNull()
@@ -60,7 +60,7 @@ describe('free transform buttons', () => {
     expect(at(doc.layer.pixels, 0, 29)).toEqual(RED)
     expect(at(doc.layer.pixels, 0, 0)).toEqual(WHITE)
     expect(labels(doc)).toEqual(['freeTransform'])
-    doc.undo()
+    await edit(() => doc.undo())
     expect(at(doc.layer.pixels, 0, 0)).toEqual(RED)
   })
 

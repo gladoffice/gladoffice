@@ -389,7 +389,7 @@ describe('the library browser', () => {
 
 describe('insert and open', () => {
   it('insert from the image library adds a fitted layer as one undo step and chooses Move', async () => {
-    const { $, doc } = mountEditor({ packs: [library] })
+    const { edit, $, doc } = mountEditor({ packs: [library] })
     await openBrowser($)
     const steps = doc.history.steps.length
     await fireEvent.click(items($)[1]!)
@@ -406,7 +406,7 @@ describe('insert and open', () => {
     await vi.waitFor(() =>
       expect($('[data-pe-tool][aria-pressed="true"]')!.getAttribute('data-pe-tool')).toBe('move'),
     )
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers).toHaveLength(1)
   })
 

@@ -110,7 +110,7 @@
         row.layer,
       )
     else if (e.shiftKey) void enqueueLayer(ctx, (i) => toggleMask(doc, i), row.layer)
-    else if (e.altKey) showMaskAlone(doc, row.layer)
+    else if (e.altKey) void enqueueLayer(ctx, () => showMaskAlone(doc, row.layer), row.layer)
     else onSelect(row.index, 'mask')
   }
 
@@ -152,7 +152,7 @@
           aria-label={ctx.t(row.folded ? 'unfoldGroup' : 'foldGroup')}
           title={ctx.t(row.folded ? 'unfoldGroup' : 'foldGroup')}
           aria-expanded={!row.folded}
-          onclick={() => setFolded(doc, layer, !row.folded)}
+          onclick={() => enqueueLayer(ctx, () => setFolded(doc, layer, !row.folded), layer)}
           data-pe-fold><Icon icon={row.folded ? ChevronRight : ChevronDown} size={12} /></button
         >
       {/if}

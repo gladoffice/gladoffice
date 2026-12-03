@@ -97,7 +97,7 @@ describe('text layers', () => {
     await commitText(context(doc), spec('Hi'))
     const layer = doc.layers[1]!
     // moved 5 px right and 3 px down (as Move does: the pixels only, the text kept)
-    const edit = doc.begin('move', layer, true)
+    const edit = doc.begin('move', layer, true)!
     edit.touchAll()
     const p = layer.pixels
     const copy = new Uint8ClampedArray(p.data)
@@ -243,14 +243,15 @@ describe('the Text tool on a text layer', () => {
   })
 
   /** a text layer whose lettering covers [10, 10, 30, 20) of the 40 × 30 picture */
-  function withText() {
-    const { doc, $ } = mountEditor()
+  function withText(transformed = false) {
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     const layer = doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'Hello', 'text')
     layer.text = {
       spec: { ...spec('Hello', 10, 10), size: 16, font: 'Georgia', color: '#00ff00' },
       box: [10, 10, 30, 20],
     }
-    return { doc, $, layer }
+    if (transformed) layer.text.transform = [-1, 0, 0, 1, 40, 0]
+    return { doc, $: mountEditor({ doc }).$, layer }
   }
   /** a click on the 40 × 30 picture at 100 % (its top-left corner at (180, 135)) */
   const click = (canvas: Element, x: number, y: number) =>
@@ -301,9 +302,8 @@ describe('the Text tool on a text layer', () => {
   })
 
   it('the box of a transformed text opens transformed', async () => {
-    const { $, layer } = withText()
     // flipped about x = 20: its lettering still covers [10, 10, 30, 20]
-    layer.text!.transform = [-1, 0, 0, 1, 40, 0]
+    const { $ } = withText(true)
     await press('t')
     await click($('[data-pe-canvas]')!, 15, 15)
     const box = await waitFor(() => {
@@ -350,7 +350,7 @@ describe('a text layer holds only its text', () => {
 
   it('a pixel tool on a text layer asks to rasterize it', async () => {
     const { doc, layer } = withText()
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     await press('b')
     const steps = doc.history.steps.length
     await drag($('[data-pe-canvas]')!, [12, 12], [14, 12])
@@ -363,7 +363,7 @@ describe('a text layer holds only its text', () => {
     await waitFor(() => expect($('[data-pe-rasterize-question]')).toBeNull())
     expect(doc.history.steps.at(-1)!.label).toBe('rasterizeLayer')
     expect(layer.text).toBeUndefined()
-    doc.undo()
+    await edit(() => doc.undo())
     expect(layer.text!.spec.value).toBe('Hello')
   })
 

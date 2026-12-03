@@ -70,8 +70,8 @@ function keyActions(ed: EditorState): Record<string, (e: KeyboardEvent) => unkno
       brush.hardness = Math.min(100, Math.max(0, brush.hardness + (eventKey(e) === ']' ? 25 : -25)))
     },
     amount: (e) => setAmount(ed, Number(eventKey(e)) * 10 || 100),
-    commit: () => commitKey(ed),
-    cancel: () => escape(ed),
+    commit: () => ed.queue.input(() => commitKey(ed)),
+    cancel: () => ed.queue.input(() => escape(ed)),
     swapColors: () => swapColors(ed),
     resetColors: () => resetColors(ed),
     fillForeground: () => fillWith(ed, 'foreground'),
@@ -84,7 +84,7 @@ function keyActions(ed: EditorState): Record<string, (e: KeyboardEvent) => unkno
     nudge: (e) => nudge(ed, e, 1),
     nudgeMore: (e) => nudge(ed, e, 10),
     freeTransform: () => {
-      void choose(ed, 'move').then(() => ed.moving || startTransform(ed))
+      void choose(ed, 'move').then(() => ed.interact(() => ed.moving || startTransform(ed)))
     },
     layerViaCopy: () => layerViaCopy(ed),
     mergeDown: () => enqueueLayer(ed.ctx, (i) => doc.mergeDown(i)),
@@ -207,7 +207,7 @@ export function keyHandlers(ed: EditorState) {
     if (e.key === 'Enter' && target?.closest('button, a')) {
       const own =
         !target.closest('.pe-options') || target.closest('[aria-haspopup], [data-pe-cancel]')
-      if (!own && !ed.dialog && !e.repeat && commitKey(ed)) {
+      if (!own && !ed.dialog && !e.repeat && ed.queue.input(() => commitKey(ed))) {
         draw(ed)
         used()
       }

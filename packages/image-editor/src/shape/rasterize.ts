@@ -11,6 +11,7 @@ import Question from '../Question.svelte'
 
 /** `layer`'s shape or text source dropped, its pixels kept, as one undo step 'rasterizeLayer' */
 export function dropSource(doc: PictureDoc, layer: Layer): void {
+  if (!doc.mayWrite()) return
   const { shape, text } = layer
   const drop = () => {
     delete layer.shape

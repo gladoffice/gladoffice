@@ -117,7 +117,9 @@ export class Session {
     this.at = at
     if (this.frame) return
     this.frame = -1
-    const id = requestAnimationFrame(() => this.draw())
+    const id = requestAnimationFrame(() => {
+      void this.ctx.enqueue(() => this.draw(), { finish: false, press: false })
+    })
     // (a frame that ran at once has already cleared it)
     if (this.frame === -1) this.frame = id
   }
@@ -152,6 +154,7 @@ export class Session {
   private stop(): void {
     if (this.frame > 0) cancelAnimationFrame(this.frame)
     this.frame = 0
+    this.next = null
     this.copy = {}
   }
 }

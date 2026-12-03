@@ -70,6 +70,7 @@ export interface DialogProps {
  * and Enter is left to its focused control
  */
 export interface DialogOptions {
+  signal?: AbortSignal | undefined
   centred?: boolean
   modal?: boolean
   /**
@@ -77,6 +78,16 @@ export interface DialogOptions {
    * unanswered dialog can resolve as cancelled
    */
   replaced?: () => void
+}
+
+/** Replacing an unanswered request frees its turn, including while its component is loading. */
+export function dialogRequests() {
+  let previous: AbortController | undefined
+  return () => {
+    previous?.abort()
+    previous = new AbortController()
+    return previous.signal
+  }
 }
 
 /** A command waiting on a dialog gets Cancel whenever the editor dismisses the request. */
@@ -119,7 +130,7 @@ export interface ToolContext {
   /** Run a command after all earlier commands have finished. */
   enqueue<T>(
     command: () => T | Promise<T>,
-    options?: { finish?: boolean; press?: boolean; check?: () => void },
+    options?: { ready?: Promise<unknown>; finish?: boolean; press?: boolean; check?: () => void },
   ): Promise<T>
   /**
    * makes the long job just started (`hold`) one that the notice's Cancel and Escape stop:

@@ -200,11 +200,11 @@ describe('more adjustments', () => {
 
   it('Image › Brightness/Contrast and Colour balance apply what their dialog shows as one step that undoes and redoes', async () => {
     const grey = [128, 128, 128, 255]
-    const { $, doc } = mountEditor({
+    const { edit, $, doc } = mountEditor({
       doc: new PictureDoc(40, 30, solid(40, 30, grey)),
       packs: [adjust],
     })
-    doc.selection = boxMask(40, 30, [0, 0, 10, 10])
+    await edit(() => (doc.selection = boxMask(40, 30, [0, 0, 10, 10])))
     const bc = adjustmentDef('brightnessContrast')!
     const before = [...doc.layer.pixels.data]
     await clickMenu($, 'image')
@@ -227,7 +227,7 @@ describe('more adjustments', () => {
     expect(doc.history.steps.map((s) => s.label)).toEqual(['brightnessContrast'])
 
     // Ctrl+B on another part, the midtones towards red: a reddened grey inside the selection only
-    doc.selection = boxMask(40, 30, [20, 0, 30, 10])
+    await edit(() => (doc.selection = boxMask(40, 30, [20, 0, 30, 10])))
     await press('b', { ctrlKey: true })
     await waitFor(() => expect($('[data-pe-dialog] [data-pe-slider="cyanRed"]')).not.toBeNull())
     await fireEvent.input($('[data-pe-dialog] [data-pe-slider="cyanRed"]')!, {
@@ -241,17 +241,17 @@ describe('more adjustments', () => {
     expect(at(doc.layer.pixels, 5, 5)).toEqual(at(want, 5, 5))
     expect(at(doc.layer.pixels, 20, 20)).toEqual(grey)
     const balanced = [...doc.layer.pixels.data]
-    doc.undo()
+    await edit(() => doc.undo())
     expect(at(doc.layer.pixels, 5, 5)).toEqual(at(want, 5, 5))
-    doc.undo()
+    await edit(() => doc.undo())
     expect([...doc.layer.pixels.data]).toEqual(before)
-    doc.redo()
-    doc.redo()
+    await edit(() => doc.redo())
+    await edit(() => doc.redo())
     expect([...doc.layer.pixels.data]).toEqual(balanced)
   })
 
   it('the Image menu lists them, Ctrl+L opens Levels and Ctrl+B Colour balance', async () => {
-    const { $, doc } = mountEditor({
+    const { edit, $, doc } = mountEditor({
       doc: new PictureDoc(40, 30, solid(40, 30, [200, 200, 200, 255])),
       packs: [adjust],
     })
@@ -265,7 +265,7 @@ describe('more adjustments', () => {
     await press('Escape')
 
     // Levels: the output's light end down to 100, inside the selection; OK is one step
-    doc.selection = boxMask(40, 30, [0, 0, 10, 10])
+    await edit(() => (doc.selection = boxMask(40, 30, [0, 0, 10, 10])))
     await press('l', { ctrlKey: true })
     await waitFor(() => expect($('[data-pe-dialog] [data-pe-levels-output="high"]')).not.toBeNull())
     await fireEvent.input($('[data-pe-dialog] [data-pe-levels-output="high"]')!, {

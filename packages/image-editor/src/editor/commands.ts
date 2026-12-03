@@ -35,10 +35,13 @@ export async function startMode(ed: EditorState, def: ModeDef) {
   if (ed.mode) return
   if (ed.tool !== def.tool) await choose(ed, def.tool)
   if (ed.tool !== def.tool) return
-  commitTransform(ed)
   ed.loadingTool = true
   try {
-    enterMode(ed, (await def.load())(ed.ctx))
+    const target = ed.doc.captureTarget()
+    await ed.enqueue(async () => {
+      const create = await def.load()
+      if (ed.tool === def.tool && target() === ed.doc.layer) enterMode(ed, create(ed.ctx))
+    })
   } finally {
     ed.loadingTool = false
   }
@@ -54,16 +57,22 @@ export async function layersModel(ed: EditorState) {
   return model
 }
 export function selectLayer(ed: EditorState, index: number, target: 'pixels' | 'mask' = 'pixels') {
-  if (ed.grab) releaseHeld(ed)
-  if (ed.text) void commitText(ed)
-  settle(ed)
-  ed.doc.active = index
-  ed.doc.target = target
-  ed.version++
-  // the Move tool's outline follows the active layer
-  draw(ed)
+  const layer = ed.doc.layers[index]
+  const select = () => {
+    const at = layer ? ed.doc.layers.indexOf(layer) : -1
+    if (at < 0) return
+    ed.doc.active = at
+    ed.doc.target = target
+    ed.version++
+    draw(ed)
+  }
+  if (editing(ed) || ed.grab) {
+    releaseHeld(ed)
+    void ed.enqueue(select)
+  } else ed.interact(select)
 }
 export async function newAdjustmentLayer(ed: EditorState, id: string) {
+  captureSelection(ed)
   const surface = ed.doc.captureSurface()
   await ed.enqueue(async () => {
     await layersModel(ed)
@@ -97,6 +106,14 @@ export function settle(ed: EditorState) {
   } finally {
     ed.settling = false
   }
+}
+
+/** Close a selection outline in its own input turn before capturing the requested mask. */
+export function captureSelection(ed: EditorState) {
+  if (!ed.mode && (ed.tool === 'lassoPolygon' || ed.tool === 'lassoMagnetic')) {
+    ed.queue.input(() => ed.handler?.commit?.())
+  }
+  return ed.doc.selection
 }
 
 /** what Undo and Redo can do now: they follow a pending operation (the Edit menu, the hosts' buttons, the command search) */
@@ -139,14 +156,13 @@ function stepHistory(ed: EditorState, direction: 'undo' | 'redo') {
   if (ed.busy) return
   const pending = pendingOp(ed)
   if (pending) {
-    if (direction === 'undo' || pending.canRedo) pending[direction]()
+    if (direction === 'undo' || pending.canRedo) ed.queue.input(() => pending[direction]())
     return draw(ed)
   }
   if (gesture(ed)) {
-    if (direction === 'undo') dropGesture(ed)
+    if (direction === 'undo') ed.queue.input(() => dropGesture(ed))
     return
   }
-  ed.handler?.cancel?.()
   return ed.enqueue(() => ed.doc[direction]())
 }
 export const undo = (ed: EditorState) => stepHistory(ed, 'undo')
@@ -162,10 +178,12 @@ export async function choose(ed: EditorState, next: ToolId) {
   const release = releaseHeld(ed)
   if (release) await release
   if (ed.text) void commitText(ed)
-  commitTransform(ed)
+  ed.queue.input(() => commitTransform(ed))
   if (ed.handler) {
     // a tool that says what it has pending is committed only when something is
-    if (!ed.handler.pending || ed.handler.pending()) ed.handler.commit?.()
+    ed.queue.input(() => {
+      if (!ed.handler?.pending || ed.handler.pending()) ed.handler?.commit?.()
+    })
     ed.handler.deactivate?.()
   }
   ed.patchDrag = ed.marquee = ed.lasso = null

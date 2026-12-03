@@ -16,9 +16,9 @@
     void ctx.version
     const { steps, position } = ctx.doc.history
     return {
-      base: ctx.doc.history.base,
+      base: ctx.doc.history.baseRevision,
       steps: steps.map((s) => ({
-        step: s,
+        step: ctx.doc.history.revisionOf(s),
         label: (s.prefix ? `${s.prefix}: ` : '') + ctx.t(s.label),
         icon: toolIcon(s.label),
       })),

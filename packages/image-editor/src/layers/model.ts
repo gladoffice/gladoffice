@@ -28,6 +28,7 @@ export function restructure(
   change: () => Step | null | void,
   bytes = 0,
 ): void {
+  if (!doc.mayWrite()) return
   doc.settle()
   const snapshot = () => ({
     layers: [...doc.layers],
@@ -206,6 +207,7 @@ function mergeDown(doc: PictureDoc, i: number): void {
     'mergeDown',
     () => {
       const edit = doc.begin('mergeDown', below)
+      if (!edit) return
       edit.touchAll()
       if (top.visible) mergeInto(below.pixels, top)
       doc.layers.splice(i, 1)
@@ -327,6 +329,7 @@ export function applyMask(doc: PictureDoc, i = doc.active): void {
   if (!mask || layer.kind) return deleteMask(doc, i)
   restructure(doc, 'applyMask', () => {
     const edit = doc.begin('applyMask', layer)
+    if (!edit) return
     edit.touchAll()
     if (mask.visible) {
       const d = layer.pixels.data
@@ -393,6 +396,7 @@ export function setAdjustment(
 
 /** folds or unfolds a group in the panel (a view change, not an undo step) */
 export function setFolded(doc: PictureDoc, group: Layer, folded: boolean): void {
+  if (!doc.mayWrite()) return
   group.folded = folded
   doc.changed()
 }
@@ -400,6 +404,7 @@ export function setFolded(doc: PictureDoc, group: Layer, folded: boolean): void 
 /** the canvas shows a mask alone while it is set (Alt-click on its thumbnail) */
 const shown = new WeakMap<PictureDoc, Layer>()
 export function showMaskAlone(doc: PictureDoc, layer: Layer | null): void {
+  if (!doc.mayWrite()) return
   if (layer?.mask && shown.get(doc) !== layer) shown.set(doc, layer)
   else shown.delete(doc)
   doc.changed()

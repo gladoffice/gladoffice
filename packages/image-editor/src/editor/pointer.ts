@@ -56,6 +56,7 @@ export const held = (ed: EditorState) =>
   !!(ed.stroke || ed.pointerTool || ed.grab || ed.marquee || ed.lasso || ed.patchDrag)
 
 export interface CommandOptions {
+  ready?: Promise<unknown>
   check?: () => void
   press?: boolean
   finish?: boolean
@@ -232,6 +233,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   }
   if (tool === 'brush' || tool === 'eraser' || tool === 'smudge') {
     const edit = doc.begin(tool)
+    if (!edit) return
     const s = new Stroke(doc.layer.pixels, edit, {
       mode: tool,
       size: brush.size,
@@ -393,15 +395,16 @@ const releasing = new WeakMap<EditorState, Promise<void>>()
 export function onPointerUp(ed: EditorState, e: PointerEvent): Promise<void> {
   const running = releasing.get(ed)
   if (running) return running
+  if (!held(ed) && !ed.pan && !ed.touches.has(e.pointerId)) return Promise.resolve()
   let start!: () => void
   const work = new Promise<void>((resolve, reject) => {
     start = () => void release(ed, e).then(resolve, reject)
   }).finally(() => {
-    endPress(ed)
+    ed.queue.input(() => endPress(ed))
     releasing.delete(ed)
   })
   releasing.set(ed, work)
-  start()
+  ed.queue.input(start)
   return work
 }
 

@@ -20,7 +20,7 @@ import type { ShapeSource } from './shape/model'
 
 /** a place in a picture's history (`PictureDoc.savePoint`) */
 export interface SavePoint {
-  readonly at: Step | undefined
+  readonly revision: number
 }
 
 export const MAX_SIDE = 4096
@@ -101,23 +101,39 @@ export function withShape(
 
 export class PictureDoc {
   layers: Layer[] = []
-  active = 0
+  private _active = 0
+  get active() {
+    return this._active
+  }
+  set active(value: number) {
+    if (this.mayWrite()) this._active = value
+  }
   /**
    * 0–255 a pixel, or null for no selection (everything). A mask is never changed in place:
    * a change sets a new one, so the history's steps can hold the old ones by reference.
    */
-  selection: Uint8Array | null = null
+  private _selection: Uint8Array | null = null
+  get selection() {
+    return this._selection
+  }
+  set selection(value: Uint8Array | null) {
+    if (this.mayWrite()) this._selection = value
+  }
   /** the selection of the history's current state (the selection is part of each step) */
   private recordedSelection: Uint8Array | null = null
-  readonly history = new History()
+  readonly history = new History(undefined, undefined, () => this.mayWrite())
   /** bumps on every change; the view redraws when it moves */
   version = 0
-  /**
-   * the saved picture's place in the history: the step on top of the done ones (undefined:
-   * the opening state). Undoing back to it is unchanged again; a step taken after undoing
-   * past it is a change, whatever the number of steps (never a count)
-   */
-  private savedAt: Step | undefined = undefined
+  private savedRevision = 0
+  /** Headless documents have one caller. A mounted editor supplies its queue's ownership check. */
+  inTurn?: () => boolean
+  mayWrite(): boolean {
+    if (!this.inTurn || this.inTurn()) return true
+    const message = 'Image document mutation outside a queue turn'
+    if (import.meta.env?.DEV) throw new Error(message)
+    console.error(message)
+    return false
+  }
   onChange: () => void = () => {}
   /**
    * Applies what the editor has pending (a free transform, a crop) before another step
@@ -132,7 +148,13 @@ export class PictureDoc {
    * What the tools change on the active layer: its pixels, or its mask (painted in greys).
    * `layer` follows it, so every tool works on the mask unchanged.
    */
-  target: 'pixels' | 'mask' = 'pixels'
+  private _target: 'pixels' | 'mask' = 'pixels'
+  get target() {
+    return this._target
+  }
+  set target(value: 'pixels' | 'mask') {
+    if (this.mayWrite()) this._target = value
+  }
 
   /** the picture's size; every layer has it (`resize` changes it as one step) */
   width: number
@@ -145,6 +167,7 @@ export class PictureDoc {
   }
 
   changed = (): void => {
+    if (!this.mayWrite()) return
     this.version++
     this.onChange()
   }
@@ -181,15 +204,16 @@ export class PictureDoc {
     return isAdvanced(this.layers)
   }
   get dirty(): boolean {
-    return this.history.top !== this.savedAt
+    return this.history.revision !== this.savedRevision
   }
   /** the picture's place in the history now, for `markSaved` once its bytes are written */
   savePoint(): SavePoint {
-    return { at: this.history.top }
+    return { revision: this.history.revision }
   }
   /** saved at `point` (the place its picture was read at; now by default): a step after it stays a change */
   markSaved(point = this.savePoint()): void {
-    this.savedAt = point.at
+    if (!this.mayWrite()) return
+    this.savedRevision = point.revision
     this.changed()
   }
 
@@ -198,6 +222,7 @@ export class PictureDoc {
    * history yet starts again at another size, as one layer; the creation, not an undo step.
    */
   restart(first: Pixels): void {
+    if (!this.mayWrite()) return
     if (this.history.steps.length) throw new Error('only a picture without history starts again')
     this.width = first.width
     this.height = first.height
@@ -218,6 +243,7 @@ export class PictureDoc {
    * recorded.
    */
   record(step: Step | null): Step | null {
+    if (!this.mayWrite()) return null
     if (!step) return null
     if (this.grouped) {
       this.grouped.push(step)
@@ -261,6 +287,7 @@ export class PictureDoc {
    * before. Returns the step the change is in.
    */
   selectionStep(label: Key, join?: Step | null): Step | null {
+    if (!this.mayWrite()) return null
     const after = this.selection
     if (after === this.recordedSelection) return null
     const none = { label, bytes: 0, undo() {}, redo() {} }
@@ -271,12 +298,14 @@ export class PictureDoc {
     return joined
   }
   undo(): void {
+    if (!this.mayWrite()) return
     if (this.history.undo()) {
       this.active = Math.min(this.active, this.layers.length - 1)
       this.changed()
     }
   }
   redo(): void {
+    if (!this.mayWrite()) return
     if (this.history.redo()) {
       this.active = Math.min(this.active, this.layers.length - 1)
       this.changed()
@@ -294,6 +323,7 @@ export class PictureDoc {
     change: () => void | Promise<void>,
     prefix?: string,
   ): Promise<Step | null> {
+    if (!this.mayWrite()) return null
     if (this.grouped) throw new Error('one group at a time')
     this.settle()
     const steps: Step[] = (this.grouped = [])
@@ -348,7 +378,8 @@ export class PictureDoc {
    * a shape layer's shape or a text layer's source (rasterizes it) unless `keep` (the shape's
    * and the text's own redraws, a move)
    */
-  begin(label: Key, layer: Layer = this.layer, keep = false): TileEdit {
+  begin(label: Key, layer: Layer = this.layer, keep = false): TileEdit | null {
+    if (!this.mayWrite()) return null
     if (this.lockedLayer(layer)) throw new LockedLayerError(`layer "${layer.name}" is locked`)
     this.settle()
     const edit = new TileEdit(() => layer.pixels, label, this.changed)
@@ -357,6 +388,7 @@ export class PictureDoc {
   }
   /** the edit as one undo step, named as `begin` named it */
   commit(edit: TileEdit): void {
+    if (!this.mayWrite()) return
     this.record(edit.finish())
   }
   /**
@@ -365,6 +397,7 @@ export class PictureDoc {
    * the edit is now in.
    */
   commitInto(edit: TileEdit, step?: Step | null): Step | null {
+    if (!this.mayWrite()) return null
     const next = edit.finish()
     if (!next) return null
     if (!step || this.grouped || this.history.last !== step) return this.record(next)
@@ -392,6 +425,7 @@ export class PictureDoc {
   edit(label: Key, change: (p: Pixels) => void, layer: Layer = this.layer, box?: number[]): void {
     if (this.lockedLayer(layer)) return
     const e = this.begin(label, layer)
+    if (!e) return
     if (box) e.touch(box[0]!, box[1]!, box[2]!, box[3]!)
     else e.touchAll()
     change(layer.pixels)
@@ -400,6 +434,7 @@ export class PictureDoc {
 
   /** a structural change as one step: `apply` does it, `revert` undoes it */
   private structural(label: Key, apply: () => void, revert: () => void, bytes = 0): void {
+    if (!this.mayWrite()) return
     this.settle()
     apply()
     this.record({
@@ -507,6 +542,7 @@ export class PictureDoc {
     const top = this.layers[i]!
     const below = this.layers[i - 1]!
     const e = this.begin('mergeDown', below)
+    if (!e) return
     e.touchAll()
     const step = (() => {
       if (top.visible) over(below.pixels, top.pixels, top.opacity)
@@ -545,6 +581,7 @@ export class PictureDoc {
     label: Key,
     selection?: Uint8Array | null,
   ): void {
+    if (!this.mayWrite()) return
     this.settle()
     // every buffer of the picture's size: the pixel layers and the masks
     const layers = this.layers.flatMap((l) => [...(l.kind ? [] : [l]), ...(l.mask ? [l.mask] : [])])

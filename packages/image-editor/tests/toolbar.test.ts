@@ -325,8 +325,8 @@ describe('tool rail', () => {
 
 describe('history names and size', () => {
   it('every undo step has a name', async () => {
-    const { doc, $ } = mountEditor()
-    doc.selection = boxMask(40, 30, [0, 0, 10, 10])
+    const { edit, doc, $ } = mountEditor()
+    await edit(() => (doc.selection = boxMask(40, 30, [0, 0, 10, 10])))
     await press('Backspace', { altKey: true })
     await press('Delete')
     await press('j', { ctrlKey: true })
@@ -335,16 +335,18 @@ describe('history names and size', () => {
     await press('h')
     await press('5')
     await fireEvent.click($('[data-pe-new-layer]')!)
-    doc.duplicateLayer()
-    doc.moveLayer(doc.active, 0)
-    doc.setLayer(0, { visible: false })
-    doc.setLayer(0, { name: 'Renamed' })
-    doc.removeLayer()
-    doc.resize(
-      20,
-      10,
-      doc.layers.map(() => blank(20, 10)),
-      'crop',
+    await edit(() => doc.duplicateLayer())
+    await edit(() => doc.moveLayer(doc.active, 0))
+    await edit(() => doc.setLayer(0, { visible: false }))
+    await edit(() => doc.setLayer(0, { name: 'Renamed' }))
+    await edit(() => doc.removeLayer())
+    await edit(() =>
+      doc.resize(
+        20,
+        10,
+        doc.layers.map(() => blank(20, 10)),
+        'crop',
+      ),
     )
     const steps = doc.history.steps
     expect(steps.length).toBe(13)
@@ -359,8 +361,8 @@ describe('history names and size', () => {
     ])
     expect(steps.at(-1)!.label).toBe('crop')
     // the undone steps stay after the done ones
-    doc.undo()
-    doc.undo()
+    await edit(() => doc.undo())
+    await edit(() => doc.undo())
     expect(doc.history.position).toBe(11)
     expect(doc.history.steps.map((s) => s.label).slice(-2)).toEqual(['deleteLayer', 'crop'])
   })
@@ -369,11 +371,11 @@ describe('history names and size', () => {
     const doc = new PictureDoc(4, 2, solid(4, 2, [255, 0, 0, 255]))
     doc.addLayer(solid(4, 2, [0, 0, 255, 128]), 'Top')
     doc.selection = new Uint8Array(8).fill(255)
-    const { root } = mountEditor({ doc })
+    const { edit, root } = mountEditor({ doc })
     expect(root.textContent).toContain('4 × 2 px')
     const cropped = doc.layers.map((l) => solid(2, 1, at(l.pixels, 0, 0)))
-    expect(() => doc.resize(2, 2, cropped, 'crop')).toThrow()
-    doc.resize(2, 1, cropped, 'crop')
+    await expect(edit(() => doc.resize(2, 2, cropped, 'crop'))).rejects.toThrow()
+    await edit(() => doc.resize(2, 1, cropped, 'crop'))
     expect([doc.width, doc.height, doc.selection]).toEqual([2, 1, null])
     expect(doc.layers.map((l) => [l.pixels.width, l.pixels.height])).toEqual([
       [2, 1],
@@ -381,15 +383,15 @@ describe('history names and size', () => {
     ])
     await waitFor(() => expect(root.textContent).toContain('2 × 1 px'))
     expect(doc.flatten().width).toBe(2)
-    doc.undo()
+    await edit(() => doc.undo())
     expect([doc.width, doc.height]).toEqual([4, 2])
     expect(at(doc.layers[1]!.pixels, 3, 1)).toEqual([0, 0, 255, 128])
     await waitFor(() => expect(root.textContent).toContain('4 × 2 px'))
-    doc.redo()
+    await edit(() => doc.redo())
     expect([doc.width, doc.height, doc.layers[0]!.pixels.width]).toEqual([2, 1, 2])
     // the steps before the crop still undo
-    doc.undo()
-    doc.undo()
+    await edit(() => doc.undo())
+    await edit(() => doc.undo())
     expect(doc.layers.length).toBe(1)
   })
 })

@@ -43,6 +43,7 @@ export function setShape(
 ): Step | null {
   if (doc.lockedLayer(layer)) return null
   const edit = doc.begin(label, layer, true)
+  if (!edit) return null
   edit.touchAll()
   layer.pixels.data.set(drawShape(shape, doc.width, doc.height).data)
   withShape(edit, layer, shape)

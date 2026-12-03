@@ -29,6 +29,7 @@
     onWheel,
     held as heldNow,
     releaseHeld,
+    prepareCommand,
     refreshCursor,
   } from './editor/pointer'
   import HeadMenus from './editor/HeadMenus.svelte'
@@ -212,7 +213,13 @@
     if (press) releaseHeld(ed)
     return untilAborted(ed.enqueue(command, { press, finish: press, signal }), signal)
   }
-  doc.settle = () => settle(ed)
+  /** Settle inside the turn reserved for a validated agent Undo run. */
+  export function finishPending() {
+    return prepareCommand(ed, () => {}, { finish: true })
+  }
+  doc.settle = () => {
+    if (doc.mayWrite()) settle(ed)
+  }
   // while busy the whole editor takes no input but the job's notice and the Upscale dialog
   $effect(() => {
     if (ed.busy && ed.root) return inertExcept(ed.root, '[data-busy-exempt]')
@@ -268,7 +275,7 @@
 
   /** what the host's Escape should do first: true when the editor used it */
   export function escape(): boolean {
-    return escapeNow(ed)
+    return ed.queue.input(() => escapeNow(ed))
   }
 
   const layersId = $props.id()
@@ -351,10 +358,13 @@
           data-pe-canvas
           tabindex="-1"
           onpointerdown={(e) => {
+            if (ed.queue.running) return
             ed.anim?.edited()
-            onPointerDown(ed, e)
+            ed.queue.input(() => onPointerDown(ed, e))
           }}
-          onpointermove={(e) => onPointerMove(ed, e)}
+          onpointermove={(e) => {
+            if (!ed.queue.running) ed.queue.input(() => onPointerMove(ed, e))
+          }}
           onpointerup={(e) => onPointerUp(ed, e)}
           onpointercancel={(e) => onPointerUp(ed, e)}
           onpointerleave={() => {
@@ -402,7 +412,7 @@
                 void pasteFromMenu(ed)
               }}
               onDraw={(width, height, transparent) =>
-                card.startDrawing(ed, width, height, transparent)}
+                ed.enqueue(() => card.startDrawing(ed, width, height, transparent))}
             />
           {/await}
         {/if}

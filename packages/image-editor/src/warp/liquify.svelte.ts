@@ -33,7 +33,16 @@ const CELL = 4
 export function liquify(ctx: ToolContext): LiquifyHandler {
   const { doc } = ctx
   const state = $state<LiquifyState>({ tool: 'push', size: 100, strength: 50 })
-  let session: { base: Pixels; edit: TileEdit; mask: Uint8Array | null; fw: number; fh: number; dx: Float32Array; dy: Float32Array } | null = null
+  let session: {
+    pixels: Pixels
+    base: Pixels
+    edit: TileEdit
+    mask: Uint8Array | null
+    fw: number
+    fh: number
+    dx: Float32Array
+    dy: Float32Array
+  } | null = null
   /** the box to redraw at the next frame */
   let dirty: Box | null = null
   let pending = 0
@@ -68,7 +77,7 @@ export function liquify(ctx: ToolContext): LiquifyHandler {
   function render([x0, y0, x1, y1]: Box) {
     const { base, mask } = session!
     const { width, height } = base
-    const data = doc.layer.pixels.data
+    const data = session!.pixels.data
     const d: [number, number] = [0, 0]
     for (let y = Math.max(0, y0); y < Math.min(height, y1); y++)
       for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
@@ -94,7 +103,9 @@ export function liquify(ctx: ToolContext): LiquifyHandler {
     dirty = dirty ? [Math.min(dirty[0], box[0]), Math.min(dirty[1], box[1]), Math.max(dirty[2], box[2]), Math.max(dirty[3], box[3])] : box
     if (pending) return
     if (typeof requestAnimationFrame !== 'function') return flush()
-    pending = requestAnimationFrame(flush)
+    pending = requestAnimationFrame(() => {
+      void ctx.enqueue(flush, { finish: false, press: false })
+    })
   }
 
   /** one dab of the current tool at (cx, cy); `vx`, `vy`: the push's move */
@@ -186,10 +197,12 @@ export function liquify(ctx: ToolContext): LiquifyHandler {
       }
       if (doc.lockedLayer()) return ctx.exitMode?.()
       const edit = doc.begin('liquify')
+      if (!edit) return
       edit.touchAll()
       const fw = Math.ceil(p.width / CELL) + 1
       const fh = Math.ceil(p.height / CELL) + 1
       session = {
+        pixels: p,
         base: { width: p.width, height: p.height, data: new Uint8ClampedArray(p.data) },
         edit,
         mask: doc.selection,
@@ -256,7 +269,7 @@ export function liquify(ctx: ToolContext): LiquifyHandler {
     },
     cancel() {
       if (!session) return false
-      doc.layer.pixels.data.set(session.base.data)
+      session.pixels.data.set(session.base.data)
       end()
       ctx.recomposite()
       return true

@@ -47,25 +47,25 @@ describe('keys', () => {
 
   it('Alt+Backspace fills the selection with the foreground and Ctrl+Backspace with the background', async () => {
     const doc = new PictureDoc(4, 2, solid(4, 2, [0, 0, 255, 255]))
-    const { $ } = mountEditor({ doc })
-    doc.selection = boxMask(4, 2, [0, 0, 2, 2])
+    const { edit, $ } = mountEditor({ doc })
+    await edit(() => (doc.selection = boxMask(4, 2, [0, 0, 2, 2])))
     await fireEvent.input($('[data-pe-foreground]')!, { target: { value: '#ff0000' } })
     await press('Backspace', { altKey: true })
     expect(at(doc.layer.pixels, 0, 0)).toEqual([255, 0, 0, 255])
     expect(at(doc.layer.pixels, 3, 0)).toEqual([0, 0, 255, 255])
-    doc.selection = boxMask(4, 2, [2, 0, 4, 1])
+    await edit(() => (doc.selection = boxMask(4, 2, [2, 0, 4, 1])))
     await press('Backspace', { ctrlKey: true })
     expect(at(doc.layer.pixels, 3, 0)).toEqual([255, 255, 255, 255])
     expect(at(doc.layer.pixels, 3, 1)).toEqual([0, 0, 255, 255])
     expect(at(doc.layer.pixels, 0, 0)).toEqual([255, 0, 0, 255])
     // each is one undo step
-    doc.undo()
+    await edit(() => doc.undo())
     expect(at(doc.layer.pixels, 3, 0)).toEqual([0, 0, 255, 255])
   })
 
   it('arrow keys move the selection by 1 px and by 10 px with Shift', async () => {
-    const { doc } = mountEditor()
-    doc.selection = boxMask(40, 30, [5, 5, 6, 6])
+    const { edit, doc } = mountEditor()
+    await edit(() => (doc.selection = boxMask(40, 30, [5, 5, 6, 6])))
     await press('ArrowRight')
     expect(doc.selection![5 * 40 + 6]).toBe(255)
     expect(doc.selection![5 * 40 + 5]).toBe(0)
@@ -81,9 +81,9 @@ describe('keys', () => {
 
   it('Ctrl+J makes a layer from the selection and Ctrl+E merges it down', async () => {
     const doc = new PictureDoc(4, 2, solid(4, 2, [200, 0, 0, 255]))
-    mountEditor({ doc })
-    const look = doc.flatten()
     doc.selection = boxMask(4, 2, [0, 0, 2, 2])
+    const { edit } = mountEditor({ doc })
+    const look = doc.flatten()
     await press('j', { ctrlKey: true })
     expect(doc.layers.length).toBe(2)
     expect(doc.active).toBe(1)
@@ -93,7 +93,7 @@ describe('keys', () => {
     expect(doc.layers.length).toBe(1)
     expect(doc.flatten().data).toEqual(look.data)
     // without a selection, the whole layer
-    doc.selection = null
+    await edit(() => (doc.selection = null))
     await press('j', { metaKey: true })
     expect(at(doc.layer.pixels, 3, 1)).toEqual([200, 0, 0, 255])
     expect(doc.history.steps.map((s) => s.label)).toEqual([
@@ -201,7 +201,7 @@ describe('keys after the usability review', () => {
     vi.spyOn(performance, 'now').mockImplementation(() => now)
     const picture = solid(40, 30, [0, 0, 0, 0])
     picture.data.set([255, 0, 0, 255], (10 * 40 + 10) * 4)
-    const { doc } = mountEditor({ doc: new PictureDoc(40, 30, picture) })
+    const { edit, doc } = mountEditor({ doc: new PictureDoc(40, 30, picture) })
     await press('v')
     await press('ArrowRight')
     now += 400
@@ -214,12 +214,12 @@ describe('keys after the usability review', () => {
     now += 1500
     await press('ArrowRight')
     expect(doc.history.steps.length).toBe(2)
-    doc.undo()
+    await edit(() => doc.undo())
     expect(at(doc.layer.pixels, 12, 11)).toEqual([255, 0, 0, 255])
-    doc.undo()
+    await edit(() => doc.undo())
     expect(at(doc.layer.pixels, 10, 10)).toEqual([255, 0, 0, 255])
     expect(at(doc.layer.pixels, 12, 11)).toEqual([0, 0, 0, 0])
-    doc.redo()
+    await edit(() => doc.redo())
     expect(at(doc.layer.pixels, 12, 11)).toEqual([255, 0, 0, 255])
   })
 })

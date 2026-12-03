@@ -19,10 +19,21 @@ export function createLazyPictureAgentSurface(
   // Reserve the editor turn at the public call, before even the lazy agent import.
   // Stop can decline a waiting call immediately. Once started, the agent owns cancellation
   // and its reply includes the completed rollback.
+  let activeRun: string | null = null
+  let disposed = false
   const waiting = new Map<AbortController, string>()
   return {
     ...surface,
+    async beginRun(request) {
+      const result = await surface.beginRun(request)
+      if (result.ok) activeRun = request.runId
+      return result
+    },
+    inspect: (request) => enqueue(() => surface.inspect(request), undefined, true),
     execute(request, options) {
+      if (disposed) return surface.execute(request, options)
+      if (request.runId !== activeRun)
+        return Promise.resolve({ ok: false, code: 'stale', message: 'The run has ended.' })
       const stop = new AbortController()
       waiting.set(stop, request.runId)
       const stopped = { ok: false, code: 'stale', message: 'The run was stopped.' } as const
@@ -41,6 +52,7 @@ export function createLazyPictureAgentSurface(
       })
     },
     endRun(request) {
+      if (activeRun === request.runId) activeRun = null
       for (const [stop, id] of waiting) {
         if (request.runId === id) {
           stop.abort()
@@ -49,8 +61,9 @@ export function createLazyPictureAgentSurface(
       }
       return surface.endRun(request)
     },
-    undoRun: (request) => enqueue(() => surface.undoRun(request)),
+    undoRun: (request) => enqueue(() => surface.undoRun(request), undefined, true),
     dispose() {
+      disposed = true
       for (const stop of waiting.keys()) stop.abort()
       waiting.clear()
       surface.dispose()

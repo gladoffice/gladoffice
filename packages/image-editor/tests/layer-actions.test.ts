@@ -33,8 +33,8 @@ describe('the Layers column', () => {
   it('Move up and Move down reorder the active layer, Delete layer removes it, each one undo step', async () => {
     const doc = twoLayers()
     doc.addLayer(solid(40, 30, [0, 0, 255, 255]), 'Blue')
-    const { root } = mountEditor({ doc })
-    doc.active = 1
+    const { edit, root } = mountEditor({ doc })
+    await edit(() => (doc.active = 1))
     doc.onChange?.()
     await fireEvent.click(button(root, 'Move up'))
     expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Blue', 'Top'])
@@ -43,19 +43,19 @@ describe('the Layers column', () => {
     await fireEvent.click(button(root, 'Move down'))
     expect(doc.layers.map((l) => l.name)).toEqual(['Top', 'Background', 'Blue'])
     expect(doc.active).toBe(0)
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Top', 'Blue'])
-    doc.active = 2
+    await edit(() => (doc.active = 2))
     doc.onChange?.()
     await fireEvent.click(button(root, 'Delete layer'))
     expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Top'])
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Top', 'Blue'])
   })
 
   it("the opacity field sets the active layer's opacity in one undo step", async () => {
     const doc = twoLayers()
-    const { root } = mountEditor({ doc })
+    const { edit, root } = mountEditor({ doc })
     // the slider field loads right after the first paint (Budgets)
     const field = await waitFor(() => {
       const found = root.querySelector<HTMLInputElement>('[data-pe-opacity-field]')
@@ -69,21 +69,21 @@ describe('the Layers column', () => {
     // half-covered red over white
     expect(at(doc.flatten(), 12, 8)).toEqual([255, 153, 153, 255])
     expect(doc.history.steps.at(-1)!.label).toBe('stepLayerOpacity')
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers[1]!.opacity).toBe(1)
   })
 
   it('Add image as layer puts the chosen picture, fitted, on a new layer in one undo step', async () => {
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     const file = new File([encodeTga(solid(80, 60, [0, 255, 0, 255])).slice()], 'green.tga')
-    const { root, component } = mountEditor({ doc, openPicture: async () => file })
+    const { edit, root, component } = mountEditor({ doc, openPicture: async () => file })
     await fireEvent.click(button(root, 'Add image as layer'))
     await component.enqueue(() => {})
     expect(doc.layers).toHaveLength(2)
     expect(at(doc.layers[1]!.pixels, 20, 15)).toEqual([0, 255, 0, 255])
     expect([doc.layers[1]!.pixels.width, doc.layers[1]!.pixels.height]).toEqual([40, 30])
     expect(doc.history.steps.at(-1)!.label).toBe('addPicture')
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers).toHaveLength(1)
     // without a host picker there is no button
     document.body.innerHTML = ''
@@ -95,7 +95,7 @@ describe('the Layers column', () => {
 
   it("Ctrl/⌘-click on a layer's name selects its opaque pixels", async () => {
     const doc = twoLayers()
-    const { root } = mountEditor({ doc })
+    const { edit, root } = mountEditor({ doc })
     await fireEvent.click(root.querySelector('[data-pe-layer="1"] .pe-layer-name')!, {
       ctrlKey: true,
     })
@@ -103,7 +103,7 @@ describe('the Layers column', () => {
     expect(doc.selection![0]).toBe(0)
     // the active layer stays
     expect(doc.active).toBe(1)
-    doc.active = 1
+    await edit(() => (doc.active = 1))
     await fireEvent.click(root.querySelector('[data-pe-layer="0"] .pe-layer-name')!, {
       metaKey: true,
     })
@@ -146,7 +146,7 @@ describe('the full Layers panel', () => {
     const doc = twoLayers()
     model.install(doc)
     model.groupLayer(doc, 'Group')
-    const { $ } = mountEditor({ doc, packs: [(await import('../src/packs/layers')).layers] })
+    const { edit, $ } = mountEditor({ doc, packs: [(await import('../src/packs/layers')).layers] })
     await waitFor(() => expect($('[data-pe-full-layers]')).not.toBeNull(), { timeout: 10_000 })
     const look = [...doc.flatten().data]
     await press('g', { ctrlKey: true, shiftKey: true })
@@ -155,7 +155,7 @@ describe('the full Layers panel', () => {
     expect(doc.layers[1]!.parent).toBeUndefined()
     expect([...doc.flatten().data]).toEqual(look)
     expect(doc.history.steps.at(-1)!.label).toBe('ungroupLayers')
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers.some((l) => l.kind === 'group')).toBe(true)
   })
 })

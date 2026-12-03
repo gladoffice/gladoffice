@@ -13,7 +13,7 @@ import { blank } from '../pixels'
 import { fillMode } from '../fill-mode'
 import { releaseHeld } from './pointer'
 import { commitText } from './text.svelte'
-import { settle } from './commands'
+import { captureSelection } from './commands'
 import { capturePaintTarget } from './lock'
 import { bounds, clearSelected } from '../selection'
 import type { EditorState } from './state.svelte'
@@ -25,11 +25,8 @@ export function contentAwareFill(
   target = capturePaintTarget(ed.ctx),
 ) {
   if (ed.busy) return
-  if (!outline) {
-    releaseHeld(ed)
-    settle(ed)
-  }
-  const mask = outline ?? ed.doc.selection
+  if (!outline) releaseHeld(ed)
+  const mask = outline ?? captureSelection(ed)
   if (!mask) return
   const smart = fillMode.ai
   return ed.enqueue(async () => {
@@ -50,7 +47,8 @@ export async function addPicture(ed: EditorState) {
 
 function placeFile(ed: EditorState, file: File) {
   if (ed.text) void commitText(ed)
-  return ed.enqueue(() => import('./long-actions').then((m) => m.dropPicture(ed, file)))
+  const signal = ed.nextPageRequest()
+  return ed.enqueue(() => import('./long-actions').then((m) => m.dropPicture(ed, file, signal)))
 }
 
 export async function smartUpscale(ed: EditorState) {
@@ -83,9 +81,18 @@ function queuePaste(
   read: Blob | ReturnType<typeof readClipboardPicture>,
   inPlace: boolean,
 ) {
-  const { geometry, selection } = ed.doc
-  return ed.enqueue(async () =>
-    (await import('./long-actions')).pasteFound(ed, await read, inPlace, geometry, selection),
+  const geometry = ed.doc.geometry
+  const selection = captureSelection(ed)
+  // Reserve the order now. File/clipboard I/O precedes the turn that decodes and places it.
+  const input = Promise.resolve(read)
+    .then(async (blob) =>
+      typeof blob === 'string' ? blob : { blob, bytes: new Uint8Array(await blob.arrayBuffer()) },
+    )
+    .catch(() => 'unreadable' as const)
+  return ed.enqueue(
+    async () =>
+      (await import('./long-actions')).pasteFound(ed, await input, inPlace, geometry, selection),
+    { ready: input },
   )
 }
 // ---- a picture dropped on the canvas (docs/spec/image-editor.md, Menus beside File) ----
@@ -142,7 +149,7 @@ function copyPixels(ed: EditorState, cut: boolean, refused: string) {
   releaseHeld(ed)
   const { doc } = ed
   const target = doc.captureTarget()
-  const mask = doc.selection
+  const mask = captureSelection(ed)
   const layer = target()
   if (!layer) return
   if (layer.kind) {
@@ -162,7 +169,7 @@ function copyPixels(ed: EditorState, cut: boolean, refused: string) {
       const current = target()
       if (current) doc.edit('cut', (p) => clearSelected(p, mask), current)
     },
-    { finish: cut },
+    { ready: written, finish: cut, press: cut },
   )
 }
 export const copyFromMenu = (ed: EditorState, cut: boolean) =>

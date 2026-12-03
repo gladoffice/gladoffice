@@ -49,7 +49,8 @@ class StyleSession implements AdjustSession {
     else delete this.layer.style
   }
   show(values: Values): void {
-    this.set(this.preview ? styleOf(values as StyleValues) : this.original)
+    const style = this.preview ? styleOf(values as StyleValues) : this.original
+    void enqueueLayer(this.ctx, () => this.set(style), this.layer)
     if (this.frame) return
     this.frame = requestAnimationFrame(() => {
       this.frame = 0
@@ -58,11 +59,11 @@ class StyleSession implements AdjustSession {
   }
   ok(values: Values): void {
     this.stop()
-    this.set(this.original)
     const style = styleOf(values as StyleValues)
     void enqueueLayer(
       this.ctx,
       (i) => {
+        this.set(this.original)
         setStyle(this.ctx.doc, i, style)
         this.original = this.layer.style
         this.ctx.recomposite()
@@ -72,8 +73,14 @@ class StyleSession implements AdjustSession {
   }
   cancel(): void {
     this.stop()
-    this.set(this.original)
-    this.ctx.recomposite()
+    void enqueueLayer(
+      this.ctx,
+      () => {
+        this.set(this.original)
+        this.ctx.recomposite()
+      },
+      this.layer,
+    )
   }
   private stop(): void {
     if (this.frame) cancelAnimationFrame(this.frame)

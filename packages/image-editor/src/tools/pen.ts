@@ -232,6 +232,7 @@ export const pen: ToolFactory = (ctx) => {
         if (!layer || doc.lockedLayer(layer)) return
         if (layer.kind) return ctx.notice(ctx.t('noPixels'))
         const edit = doc.begin('strokePath', layer)
+        if (!edit) return
         const stroke = new Stroke(layer.pixels, edit, options)
         for (const [x, y] of points) stroke.to(x, y)
         doc.commit(edit)

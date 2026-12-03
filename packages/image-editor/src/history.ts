@@ -2,6 +2,7 @@
 // Undo and redo (docs/spec/image-editor.md, Document): pixel edits keep only the 64 × 64
 // tiles they touched, before and after; layer changes are steps of their own. At most
 // `maxSteps` steps and `maxBytes` of tiles are kept; the oldest go first.
+import type { PictureDoc } from './doc'
 import type { Key } from './i18n'
 import type { Pixels } from './pixels'
 
@@ -22,12 +23,21 @@ export interface Step {
 
 export class History {
   /** The state before the oldest retained step, without keeping evicted pixel tiles alive. */
-  base: WeakRef<Step> | undefined
+  private nextRevision = 0
+  baseRevision = 0
+  private readonly revisions = new WeakMap<Step, number>()
+  get revision(): number {
+    return this.revisionOf(this.top)
+  }
+  revisionOf(step?: Step): number {
+    return step ? this.revisions.get(step)! : this.baseRevision
+  }
   private done: Step[] = []
   private undone: Step[] = []
   constructor(
     readonly maxSteps = 100,
     readonly maxBytes = 256 * 1024 * 1024,
+    private readonly mayWrite = () => true,
   ) {}
 
   get canUndo(): boolean {
@@ -61,20 +71,27 @@ export class History {
   }
   /** puts `step` in the place of the last done step */
   replaceLast(step: Step): void {
-    if (this.done.length) this.done[this.done.length - 1] = step
+    if (!this.mayWrite()) return
+    if (this.done.length) {
+      this.revisions.set(step, ++this.nextRevision)
+      this.done[this.done.length - 1] = step
+    }
   }
 
   push(step: Step): void {
+    if (!this.mayWrite()) return
+    this.revisions.set(step, ++this.nextRevision)
     this.done.push(step)
     this.undone = []
     let bytes = this.bytes
     while (this.done.length > this.maxSteps || (bytes > this.maxBytes && this.done.length > 1)) {
       const evicted = this.done.shift()!
       bytes -= evicted.bytes
-      this.base = new WeakRef(evicted)
+      this.baseRevision = this.revisions.get(evicted)!
     }
   }
   undo(): boolean {
+    if (!this.mayWrite()) return false
     const step = this.done.pop()
     if (!step) return false
     step.undo()
@@ -82,14 +99,23 @@ export class History {
     return true
   }
   redo(): boolean {
+    if (!this.mayWrite()) return false
     const step = this.undone.pop()
     if (!step) return false
     step.redo()
     this.done.push(step)
     return true
   }
+  /** Withdraw this exact provisional step only while it is still the history tail. */
+  cancelLast(step: Step | undefined): boolean {
+    if (!step || this.last !== step || !this.mayWrite()) return false
+    this.done.pop()
+    step.undo()
+    return true
+  }
   clear(): void {
-    this.base = undefined
+    if (!this.mayWrite()) return
+    this.baseRevision = this.revision
     this.done = []
     this.undone = []
   }
@@ -194,18 +220,14 @@ export class TileEdit {
 }
 
 /** Reach the clicked history position within a single document command. */
-export function jump(
-  doc: { history: History; undo(): void; redo(): void },
-  step: Step | WeakRef<Step> | undefined,
-): void {
+export function jump(doc: PictureDoc, revision: number): void {
+  if (!doc.mayWrite()) return
   const history = doc.history
-  const atBase = step === history.base || (step !== undefined && step === history.base?.deref())
-  let target = 0
-  if (!atBase) {
-    if (!step || step instanceof WeakRef) return
-    target = history.steps.indexOf(step) + 1
-    if (!target) return
-  }
+  const target =
+    revision === history.baseRevision
+      ? 0
+      : history.steps.findIndex((step) => history.revisionOf(step) === revision) + 1
+  if (!target && revision !== history.baseRevision) return
   while (doc.history.position > target) doc.undo()
   while (doc.history.position < target) doc.redo()
 }

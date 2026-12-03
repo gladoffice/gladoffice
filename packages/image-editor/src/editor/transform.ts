@@ -10,6 +10,7 @@ import { bounds, shiftMask } from '../selection'
 import { boxQuad, contentBox, transformPixels, type Box, type Quad } from '../transform'
 import { rebuildAnts, recomposite } from './canvas'
 import { setSelection } from './select'
+import { captureSelection } from './commands'
 import type { EditorState } from './state.svelte'
 
 /**
@@ -68,6 +69,7 @@ export function startTransform(
   // a shape layer keeps its shape when the step maps it (shapeMoves); a text layer its text
   // when the step only moves it (mapShape)
   const edit = doc.begin(label, layer, !mask && (!!layer.text || !!shapeMoves.map))
+  if (!edit) return null
   edit.touchAll()
   const quad = boxQuad(box)
   return (ed.moving = {
@@ -171,15 +173,18 @@ export function nudge(ed: EditorState, e: KeyboardEvent, by: number): boolean {
     e.key
   ]
   if (!d) return false
+  captureSelection(ed)
   const [dx, dy] = d as [number, number]
   if (ed.tool === 'move') {
     const shift = (q: Quad) => q.map(([x, y]) => [x + dx, y + dy]) as Quad
     const now = performance.now()
     if (ed.moving?.framed) {
       // inside the pending free transform: its frame moves, a run of nudges as one adjustment
-      ed.moving = { ...ed.moving, quad: shift(ed.moving.quad) }
-      ed.moving.steps.push(ed.moving.quad, now - ed.frameNudged < 1000)
-      renderTransform(ed)
+      ed.queue.input(() => {
+        ed.moving = { ...ed.moving!, quad: shift(ed.moving!.quad) }
+        ed.moving.steps.push(ed.moving.quad, now - ed.frameNudged < 1000)
+        renderTransform(ed)
+      })
       // the second counts from the end of this nudge: a slow one still joins the next
       ed.frameNudged = performance.now()
       return true
@@ -187,11 +192,10 @@ export function nudge(ed: EditorState, e: KeyboardEvent, by: number): boolean {
     // a drag under way keeps the pixels
     if (ed.moving) return true
     const target = doc.captureTarget()
-    const mask = doc.selection
     void ed.enqueue(() => {
       const layer = target()
       if (!layer) return
-      const started = startTransform(ed, 'move', false, false, layer, mask)
+      const started = startTransform(ed, 'move', false, false, layer, doc.selection)
       if (!started) return
       const quad = shift(started.quad)
       ed.moving = { ...started, quad }
@@ -209,11 +213,11 @@ export function nudge(ed: EditorState, e: KeyboardEvent, by: number): boolean {
     })
     return true
   }
-  const mask = doc.selection
   const geometry = doc.geometry
-  if (!mask) return false
+  if (!doc.selection) return false
   void ed.enqueue(() => {
-    if (doc.geometry !== geometry) return
+    const mask = doc.selection
+    if (!mask || doc.geometry !== geometry) return
     setSelection(ed, shiftMask(mask, doc.width, doc.height, dx, dy))
     // one step a run of nudges less than a second apart, counted from the end of the last
     const { time, step } = ed.outlineNudged

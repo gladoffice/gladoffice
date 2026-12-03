@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { resolve } from 'node:path'
 import { ensureFont } from '@gladoffice/fonts'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { fireEvent } from '@testing-library/svelte'
@@ -280,7 +283,7 @@ it.each(['Layer menu', 'Brush confirmation'])(
       },
     )
     const layer = doc.layer
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     let loaded = () => {}
     const load = vi.fn(() => new Promise<void>((resolve) => (loaded = resolve)))
     vi.mocked(ensureFont).mockImplementationOnce(load)
@@ -296,16 +299,22 @@ it.each(['Layer menu', 'Brush confirmation'])(
     } else {
       await press('b')
       clickPixel($('[data-pe-canvas]')!, 20, 15)
+      expect($('[data-pe-rasterize-question]')).toBeNull()
+      loaded()
+      await vi.waitFor(() => expect(layer.text?.spec.size).toBe(12))
+      clickPixel($('[data-pe-canvas]')!, 20, 15)
       await fireEvent.click(
         await found($, '[data-pe-rasterize-question] [data-pe-question-primary]'),
       )
     }
-    expect(layer.text?.spec.size).toBe(4)
-    expect(at(layer.pixels, 12, 8)[3]).toBe(0)
-    loaded()
+    if (via === 'Layer menu') {
+      expect(layer.text?.spec.size).toBe(4)
+      expect(at(layer.pixels, 12, 8)[3]).toBe(0)
+      loaded()
+    }
     await vi.waitFor(() => expect(layer.text).toBeUndefined())
     expect(at(layer.pixels, 12, 8)).toEqual(red)
-    doc.undo()
+    await edit(() => doc.undo())
     expect(layer.text?.spec.size).toBe(12)
   },
 )
@@ -374,7 +383,14 @@ function pictureEditor(picture = speck()) {
   const doc = new PictureDoc(picture.width, picture.height, picture)
   const { $, component } = mountEditor({ doc, packs: PACKS })
   const canvas = $('[data-pe-canvas]')!
-  return { $, canvas, doc, settled: () => component.enqueue(() => {}) }
+  return {
+    $,
+    canvas,
+    doc,
+    component,
+    edit: component.context().enqueue,
+    settled: () => component.enqueue(() => {}),
+  }
 }
 
 it('Spot healing cancels after a quarter turn while paste decodes', async () => {
@@ -387,12 +403,19 @@ it('Spot healing cancels after a quarter turn while paste decodes', async () => 
   await found(tab.$, '[data-pe-size]')
   const paste = solid(128, 256, blue)
   paste.data.set(red, (61 * 128 + 72) * 4)
+  let rotate!: () => void
+  const rotatedTurn = tab.edit(() => turnImage(doc, 'right'), {
+    ready: new Promise<void>((r) => {
+      rotate = r
+    }),
+  })
   const decode = await pendingPaste(canvas, paste)
   // At 100% in the 400 × 300 viewport, this is (200, 30) on the original canvas.
   const dab = { clientX: 272, clientY: 116, pointerId: 1, button: 0 }
   await fireEvent.pointerDown(canvas, { ...dab, buttons: 1 })
   await fireEvent.pointerUp(canvas, { ...dab, buttons: 0 })
-  turnImage(doc, 'right')
+  rotate()
+  await rotatedTurn
   const rotated = doc.layer.pixels.data.slice()
   decode()
   await settled()
@@ -403,7 +426,7 @@ it('Spot healing cancels after a quarter turn while paste decodes', async () => 
 })
 
 it('a half turn cancels a waiting Rasterize', async () => {
-  const { $, doc, canvas, settled } = pictureEditor()
+  const { $, doc, canvas, component, settled } = pictureEditor()
   const layer = doc.layer
   layer.text = {
     spec: {
@@ -419,10 +442,17 @@ it('a half turn cancels a waiting Rasterize', async () => {
     box: [20, 15, 21, 16],
   }
   const text = layer.text
+  let rotate!: () => void
+  const rotated = component.context().enqueue(() => turnImage(doc, 'half'), {
+    ready: new Promise<void>((r) => {
+      rotate = r
+    }),
+  })
   const finish = pendingCopy(canvas)
   await clickMenu($, 'layer')
   await fireEvent.click($('[data-pe-rasterize-layer]')!)
-  turnImage(doc, 'half')
+  rotate()
+  await rotated
   finish()
   await settled()
   expect(layer.text).toBe(text)
@@ -430,11 +460,18 @@ it('a half turn cancels a waiting Rasterize', async () => {
 })
 
 it('removing the requested layer cancels a waiting fill', async () => {
-  const { doc, canvas, settled } = pictureEditor()
-  const target = doc.addLayer(solid(40, 30, white), 'Top')
+  const { edit, doc, canvas, settled } = pictureEditor()
+  const target = await edit(() => doc.addLayer(solid(40, 30, white), 'Top'))
+  let remove!: () => void
+  const removed = edit(() => doc.removeLayer(), {
+    ready: new Promise<void>((r) => {
+      remove = r
+    }),
+  })
   const finish = pendingCopy(canvas)
   await press('Backspace', { altKey: true })
-  doc.removeLayer()
+  remove()
+  await removed
   finish()
   await settled()
   expect(at(doc.layer.pixels, 20, 15)).toEqual(red)
@@ -443,10 +480,10 @@ it('removing the requested layer cancels a waiting fill', async () => {
 })
 
 it('Content-aware fill finishes a Brush stroke started while Copy is pending', async () => {
-  const { doc, canvas, settled, $ } = pictureEditor()
+  const { edit, doc, canvas, settled, $ } = pictureEditor()
   const worker = patchWorker()
   await press('b')
-  doc.selection = boxMask(40, 30, [14, 10, 26, 20])
+  await edit(() => (doc.selection = boxMask(40, 30, [14, 10, 26, 20])))
   const finish = pendingCopy(canvas)
   await clickMenu($, 'select')
   await fireEvent.click($('[data-pe-menu-fill]')!)
@@ -510,15 +547,31 @@ it('Redo waits for a pending fill before stepping', async () => {
 
 it('Paint bucket asks about its original layer when it becomes editable before the fill', async () => {
   const tab = pictureEditor()
-  const { doc, $, canvas, settled } = tab
+  const { edit, doc, $, canvas, settled } = tab
   await choose(tab, 'fill', 'bucket')
   await found($, '[data-pe-tolerance]')
   const target = doc.layer
+  let change!: () => void
+  const changed = edit(
+    () => {
+      target.shape = {
+        geometry: { kind: 'rect', box: [1, 1, 4, 4] },
+        fill: '#ff0000',
+        stroke: null,
+      }
+      doc.addLayer(solid(40, 30, white), 'Other')
+    },
+    {
+      ready: new Promise<void>((r) => {
+        change = r
+      }),
+    },
+  )
   const finish = pendingCopy(canvas)
   pointer(canvas, 'pointerdown', 20, 15, 1)
   pointer(canvas, 'pointerup', 20, 15, 1)
-  target.shape = { geometry: { kind: 'rect', box: [1, 1, 4, 4] }, fill: '#ff0000', stroke: null }
-  doc.addLayer(solid(40, 30, white), 'Other')
+  change()
+  await changed
   finish()
   await settled()
   expect(at(doc.layer.pixels, 20, 15)).toEqual(white)
@@ -601,13 +654,13 @@ it('a waiting colour fill records the pixels of a Brush stroke started during Co
 
 it('a held Spot healing dab queues behind the fill that releases it', async () => {
   const tab = pictureEditor()
-  const { $, doc, canvas, settled } = tab
+  const { edit, $, doc, canvas, settled } = tab
   await choose(tab, 'healing', 'spotHeal')
   await found($, '[data-pe-size]')
-  doc.selection = boxMask(40, 30, [1, 1, 25, 20])
+  await edit(() => (doc.selection = boxMask(40, 30, [1, 1, 25, 20])))
   doc.layer.pixels.data.set(red, (2 * 40 + 2) * 4)
   const firstLayer = doc.layer
-  const secondLayer = doc.addLayer(speck(), 'Second')
+  const secondLayer = await edit(() => doc.addLayer(speck(), 'Second'))
   await fireEvent.click($('[data-pe-layer="0"] .pe-thumb')!)
   const finish = pendingCopy(canvas)
   const worker = patchWorker(true)
@@ -708,9 +761,9 @@ it('Undo run after a pending paste preserves the paste and the agent edit', asyn
 it.each(['before decode', 'during the worker'])(
   'Cut after content-aware fill clears the filled pixels in its own step (%s)',
   async (when) => {
-    const { $, canvas, doc, settled } = pictureEditor()
+    const { edit, $, canvas, doc, settled } = pictureEditor()
     const original = doc.layer
-    doc.selection = boxMask(40, 30, [14, 10, 26, 20])
+    await edit(() => (doc.selection = boxMask(40, 30, [14, 10, 26, 20])))
     const worker = patchWorker()
     const decode = when === 'before decode' ? await pendingPaste(canvas) : undefined
     await clickMenu($, 'select')
@@ -745,8 +798,8 @@ it.each(['before decode', 'during the worker'])(
 )
 
 it('Colour fill releases a held Move drag before painting', async () => {
-  const { doc, canvas, settled } = pictureEditor()
-  doc.selection = boxMask(40, 30, [14, 9, 26, 21])
+  const { edit, doc, canvas, settled } = pictureEditor()
+  await edit(() => (doc.selection = boxMask(40, 30, [14, 9, 26, 21])))
   await press('v')
   await vi.dynamicImportSettled()
   const finish = pendingCopy(canvas)
@@ -911,8 +964,8 @@ it('Add picture opens the picker during the click and places the result after Pa
 })
 
 it('queued Undo ends Free Transform before removing its layer', async () => {
-  const { doc, canvas, $ } = pictureEditor(solid(40, 30, red))
-  doc.addLayer(solid(40, 30, blue), 'Blue')
+  const { edit, doc, canvas, $ } = pictureEditor(solid(40, 30, red))
+  await edit(() => doc.addLayer(solid(40, 30, blue), 'Blue'))
   const finish = pendingCopy(canvas)
   await press('z', { ctrlKey: true })
   await press('t', { ctrlKey: true })
@@ -924,29 +977,40 @@ it('queued Undo ends Free Transform before removing its layer', async () => {
   expect(doc.history.position).toBe(0)
 })
 
-it('Delete closes the polygon and clears only its inside', async () => {
-  const tab = pictureEditor()
-  await choose(tab, 'lasso', 'lassoPolygon')
-  await vi.dynamicImportSettled()
-  for (const [x, y] of [
-    [4, 4],
-    [30, 4],
-    [4, 24],
-  ] as const) {
-    pointer(tab.canvas, 'pointerdown', x, y, 1)
-    pointer(tab.canvas, 'pointerup', x, y, 1)
-    await nextPaint()
-  }
-  await press('Delete')
-  await tab.settled()
-  expect(at(tab.doc.layer.pixels, 6, 6)[3]).toBe(0)
-  expect(at(tab.doc.layer.pixels, 34, 24)).toEqual(blue)
-})
+it.each(['Delete', 'Invert Colors', 'Cut'])(
+  '%s closes the polygon and changes only its inside',
+  async (action) => {
+    const tab = pictureEditor()
+    await choose(tab, 'lasso', 'lassoPolygon')
+    await vi.dynamicImportSettled()
+    for (const [x, y] of [
+      [4, 4],
+      [30, 4],
+      [4, 24],
+    ] as const) {
+      pointer(tab.canvas, 'pointerdown', x, y, 1)
+      pointer(tab.canvas, 'pointerup', x, y, 1)
+      await nextPaint()
+    }
+    if (action === 'Cut') {
+      vi.stubGlobal('navigator', { clipboard: { write: async () => {} } })
+      vi.stubGlobal('ClipboardItem', class {})
+      vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => done(new Blob()))
+      tab.canvas.dispatchEvent(new Event('cut', { bubbles: true, cancelable: true }))
+    } else if (action === 'Invert Colors') await press('i', { ctrlKey: true })
+    else await press('Delete')
+    await tab.settled()
+    if (action === 'Invert Colors')
+      expect(at(tab.doc.layer.pixels, 6, 6)).toEqual([255, 255, 0, 255])
+    else expect(at(tab.doc.layer.pixels, 6, 6)[3]).toBe(0)
+    expect(at(tab.doc.layer.pixels, 34, 24)).toEqual(blue)
+  },
+)
 
 it('a Move arrow stays on the layer selected at the keypress', async () => {
-  const { doc, canvas, $, settled } = pictureEditor()
+  const { edit, doc, canvas, $, settled } = pictureEditor()
   const first = doc.layer
-  doc.addLayer(solid(40, 30, white), 'Other')
+  await edit(() => doc.addLayer(solid(40, 30, white), 'Other'))
   await press('v')
   const row = (i: number) => found($, `[data-pe-layer="${i}"] [data-pe-layer-thumb]`)
   await fireEvent.click(await row(0))
@@ -960,8 +1024,10 @@ it('a Move arrow stays on the layer selected at the keypress', async () => {
 })
 
 it('a History click follows its step when a paste evicts the oldest edit', async () => {
-  const { doc, canvas, $, settled } = pictureEditor()
-  for (let i = 0; i < doc.history.maxSteps; i++) doc.edit('brush', (p) => (p.data[0] = i))
+  const { doc, canvas, $, settled, component } = pictureEditor()
+  await component.enqueue(() => {
+    for (let i = 0; i < doc.history.maxSteps; i++) doc.edit('brush', (p) => (p.data[0] = i))
+  })
   const clicked = doc.history.steps[49]
   const decode = await pendingPaste(canvas)
   await fireEvent.click(await found($, '[data-pe-history-step="50"]'))
@@ -997,10 +1063,13 @@ it('agent Read sees the preceding Apply while Paste is decoding', async () => {
     ...run,
     call: { id: 'a', name: 'image_apply', input: { ops: [{ op: 'addLayer', name: 'Ink' }] } },
   })
+  const inspected = agent.inspect({})
   const read = agent.execute({ ...run, call: { id: 'b', name: 'image_read', input: {} } })
   await nextPaint()
   decode()
   expect(await apply).toMatchObject({ ok: true })
+  const context = await inspected
+  expect(context.ok && context.value.document).toContain('"Ink"')
   const reply = await read
   expect(reply.ok && reply.value.output).toContain('"Ink"')
   await agent.endRun(run)
@@ -1059,53 +1128,61 @@ it('A fill outline finishes a Brush stroke started while Copy is pending', async
   expect(at(doc.layer.pixels, 20, 15)).toEqual(red)
 })
 
-it('the text size slider renders only its latest value before capture', async () => {
-  const renders: string[] = []
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
-    this: HTMLCanvasElement,
-  ) {
-    const ctx = boxes(this)
-    return new Proxy(ctx, {
-      get(target, key) {
-        if (key === 'fillText')
-          return (...args: Parameters<typeof ctx.fillText>) => {
-            renders.push(args[0])
-            target.fillText(...args)
-          }
-        return Reflect.get(target, key)
-      },
-    }) as unknown as CanvasRenderingContext2D
-  })
-  const { handle, $, canvas } = await openTab()
-  await press('t')
-  clickPixel(canvas, 2, 2)
-  const box = await found($, '[data-pe-text]', slow.timeout)
-  box.textContent = 'A'
-  await fireEvent.input(box)
-  await press('Enter', { ctrlKey: true }, box)
-  await handle.save()
-  renders.length = 0
-  let loaded!: () => void
-  vi.mocked(ensureFont).mockImplementationOnce(
-    () =>
-      new Promise<void>((r) => {
-        loaded = r
-      }),
-  )
-  await press('t')
-  const size = await found<HTMLInputElement>($, '[data-pe-font-size]')
-  for (const n of [6, 8, 12]) {
-    size.value = String(n)
-    await fireEvent.input(size)
-    if (n === 6) await vi.waitFor(() => expect(loaded).toBeDefined())
-  }
-  const saving = handle.save()
-  loaded()
-  const saved = decodeTga((await saving).bytes)
-  expect(at(saved, 12, 8)).toEqual(red)
-  expect(at(saved, 20, 8)).toEqual(white)
-  expect(renders).toEqual(['A'])
-})
+it.each(['size', 'color'])(
+  'the text %s slider renders only its latest value before capture',
+  async (field) => {
+    const renders: { text: string; color: string }[] = []
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
+      const ctx = boxes(this)
+      return new Proxy(ctx, {
+        get(target, key) {
+          if (key === 'fillText')
+            return (...args: Parameters<typeof ctx.fillText>) => {
+              renders.push({ text: args[0], color: String(Reflect.get(target, 'fillStyle')) })
+              target.fillText(...args)
+            }
+          return Reflect.get(target, key)
+        },
+      }) as unknown as CanvasRenderingContext2D
+    })
+    const { handle, $, canvas } = await openTab()
+    await press('t')
+    clickPixel(canvas, 2, 2)
+    const box = await found($, '[data-pe-text]', slow.timeout)
+    box.textContent = 'A'
+    await fireEvent.input(box)
+    await press('Enter', { ctrlKey: true }, box)
+    await handle.save()
+    renders.length = 0
+    let loaded!: () => void
+    vi.mocked(ensureFont).mockImplementationOnce(
+      () =>
+        new Promise<void>((r) => {
+          loaded = r
+        }),
+    )
+    await press('t')
+    const size = await found<HTMLInputElement>(
+      $,
+      field === 'size' ? '[data-pe-font-size]' : '[data-pe-text-color]',
+    )
+    const values = field === 'size' ? ['6', '8', '12'] : ['#990000', '#009900', '#000099']
+    for (const n of values) {
+      size.value = String(n)
+      await fireEvent.input(size)
+      if (n === values[0]) await vi.waitFor(() => expect(loaded).toBeDefined())
+    }
+    const saving = handle.save()
+    loaded()
+    const saved = decodeTga((await saving).bytes)
+    expect(at(saved, 12, 8)).toEqual(red)
+    if (field === 'size') expect(at(saved, 20, 8)).toEqual(white)
+    else expect(renders[0]?.color).toBe('#000099')
+    expect(renders.map((r) => r.text)).toEqual(['A'])
+  },
+)
 
 it('closing the tab cancels an unanswered Save As request', async () => {
   const { handle, $ } = await openTab()
@@ -1131,10 +1208,22 @@ it('replacing Layer Style restores its uncommitted preview', async () => {
 })
 
 it('a paste keeps its requested selection while the file decodes', async () => {
-  const { doc, canvas, settled } = pictureEditor()
-  doc.selection = boxMask(40, 30, [2, 4, 6, 8])
+  const { edit, doc, canvas, settled } = pictureEditor()
+  await edit(() => (doc.selection = boxMask(40, 30, [2, 4, 6, 8])))
+  let change!: () => void
+  const changed = edit(
+    () => {
+      doc.selection = boxMask(40, 30, [22, 14, 26, 18])
+    },
+    {
+      ready: new Promise<void>((r) => {
+        change = r
+      }),
+    },
+  )
   const decode = await pendingPaste(canvas, solid(2, 2, white))
-  doc.selection = boxMask(40, 30, [22, 14, 26, 18])
+  change()
+  await changed
   decode()
   await settled()
   expect(at(doc.layer.pixels, 3, 5)).toEqual(white)
@@ -1170,4 +1259,179 @@ it('replacing Remove Background closes its modal and releases the next edit', as
   await component.enqueue(() => {})
   expect(doc.layers).toHaveLength(2)
   expect(doc.history.steps.map((step) => step.label)).toEqual(['newLayer'])
+})
+
+it('a direct model write outside a turn leaves pixels and history intact', () => {
+  const { doc } = pictureEditor()
+  expect(() => doc.edit('brush', (p) => p.data.fill(0))).toThrow(/turn/i)
+  expect(() => doc.addLayer(solid(40, 30, blue), 'Rejected')).toThrow(/turn/i)
+  expect(() => (doc.selection = boxMask(40, 30, [0, 0, 4, 4]))).toThrow(/turn/i)
+  expect(doc.layers).toHaveLength(1)
+  expect(doc.selection).toBeNull()
+  expect(at(doc.layer.pixels, 20, 15)).toEqual(red)
+  expect(doc.history.size).toBe(0)
+})
+
+it('a brush press during Invert Colors cannot enter its undo snapshot', async () => {
+  const { component, doc, canvas, settled } = pictureEditor()
+  component.command('invertColors')
+  pointer(canvas, 'pointerdown', 20, 15, 1)
+  await vi.waitFor(() => expect(doc.history.last?.label).toBe('invertColors'))
+  pointer(canvas, 'pointerup', 20, 15, 1)
+  await settled()
+  expect(doc.history.size).toBe(1)
+  await press('z', { ctrlKey: true })
+  expect(at(doc.layer.pixels, 20, 15)).toEqual(red)
+})
+
+it.each(['Liquify', 'Mesh Warp'])(
+  'selecting another layer ends %s on its original layer',
+  async (mode) => {
+    const { doc, $, component } = pictureEditor()
+    await component.enqueue(() => doc.addLayer(solid(40, 30, red), 'Red'))
+    await press(mode === 'Liquify' ? 'x' : 'r', { ctrlKey: true, shiftKey: true })
+    const ok = mode === 'Liquify' ? '[data-pe-liquify-ok]' : '[data-pe-warp-apply]'
+    await found($, ok)
+    await fireEvent.click(await found($, '[data-pe-layer="0"] [data-pe-layer-thumb]'))
+    await press('Escape')
+    expect(at(doc.layer.pixels, 0, 0)).toEqual(blue)
+    expect($(ok)).toBeNull()
+  },
+)
+
+it.each(['Move', 'Marquee'])('two queued %s arrows move the selection twice', async (tool) => {
+  const { doc, component, canvas, settled } = pictureEditor()
+  await component.enqueue(() => {
+    doc.selection = boxMask(40, 30, [18, 12, 24, 19])
+  })
+  if (tool === 'Move') await press('v')
+  const finish = pendingCopy(canvas)
+  await press('ArrowRight')
+  await press('ArrowRight')
+  finish()
+  await settled()
+  expect(doc.selection?.[15 * 40 + 19]).toBe(0)
+  expect(doc.selection?.[15 * 40 + 25]).toBe(255)
+  if (tool === 'Move') expect(at(doc.layer.pixels, 22, 15)).toEqual(red)
+})
+
+it('a stale Apply leaves the pending crop open and cancellable', async () => {
+  const { handle, canvas, $ } = await openTab(speck())
+  const agent = handle.agent!
+  const run = { runId: 'old', attachmentIds: [] }
+  await agent.beginRun(run)
+  await agent.endRun(run)
+  await press('c')
+  await found($, '[data-pe-crop-apply]')
+  pointer(canvas, 'pointerdown', 40, 30)
+  pointer(canvas, 'pointermove', 25, 20)
+  pointer(canvas, 'pointerup', 25, 20)
+  await nextPaint()
+  expect(($('[data-pe-crop-apply]') as HTMLButtonElement).disabled).toBe(false)
+  expect(
+    await agent.execute({ ...run, call: { id: 'late', name: 'image_apply', input: { ops: [] } } }),
+  ).toMatchObject({ ok: false, code: 'stale' })
+  expect(await agent.undoRun({ runId: run.runId })).toMatchObject({ ok: true, value: 'gone' })
+  await press('Escape')
+  expect(decodeTga((await handle.save()).bytes).width).toBe(40)
+})
+
+it('a displaced adjustment dialog removes only its own layer', async () => {
+  const { doc, $, settled } = pictureEditor()
+  for (const id of ['levels', 'curves']) {
+    await fireEvent.click(await found($, '[data-pe-new-adjustment]'))
+    await fireEvent.click(await found($, `[data-pe-adjustment-${id}]`))
+    await found($, `[data-pe-adjust="${id}"]`)
+  }
+  await press('Enter')
+  await settled()
+  expect(doc.layers.map((l) => l.adjustment?.id)).toEqual([undefined, 'curves'])
+})
+
+it('the second PDF page chooser replaces the first and imports its chosen page', async () => {
+  const { colourPdf } = await import('./pdf-fixture')
+  const { openPdf } = await import('../src/formats/pdf-page')
+  const pdf = (count: number) =>
+    colourPdf(
+      Array.from({ length: count }, (_, i) => ({
+        width: 20,
+        height: 15,
+        rgb: [i === 2 ? 0 : 1, 0, i === 2 ? 1 : 0] as [number, number, number],
+      })),
+    )
+  const wasm = readFileSync(
+    createRequire(resolve('package.json')).resolve('@embedpdf/pdfium/pdfium.wasm'),
+  )
+  ;(await openPdf(pdf(2), wasm)).close()
+  const files = [2, 3].map(
+    (n) => new File([pdf(n).slice()], 'pages.pdf', { type: 'application/pdf' }),
+  )
+  const { $, component, doc } = mountEditor({ openPicture: async () => files.shift()! })
+  const add = await found($, '[data-command="image.layers.add-picture"]')
+  await fireEvent.click(add)
+  await found($, '[data-pe-pdf-page-number][max="2"]')
+  await fireEvent.click(add)
+  const page = await found($, '[data-pe-pdf-page-number][max="3"]', slow.timeout)
+  await fireEvent.input(page, { target: { value: '3' } })
+  await fireEvent.click(await found($, '[data-pe-pdf-page-ok]'))
+  await component.enqueue(() => {})
+  expect(doc.layers).toHaveLength(2)
+  expect(at(doc.layer.pixels, 20, 15)).toEqual(blue)
+})
+
+it('Save at the oldest retained history row encodes the evicted stroke', async () => {
+  const { handle, $, canvas } = await openTab()
+  for (let i = 0; i < 101; i++) {
+    clickPixel(canvas, i ? 30 : 3, 5)
+    await nextPaint()
+  }
+  await fireEvent.click(await found($, '[data-pe-history-step="0"]'))
+  const saved = decodeTga((await handle.save()).bytes)
+  expect(at(saved, 3, 5)).toEqual(black)
+  expect(at(saved, 30, 5)).toEqual(white)
+})
+
+it('a later capture cannot mark an earlier saved file at its revision', async () => {
+  const { handle, canvas } = await openTab()
+  clickPixel(canvas, 3, 5)
+  const first = await handle.save()
+  clickPixel(canvas, 30, 5)
+  await nextPaint()
+  await handle.save({ background: true })
+  handle.saved!({ ...first })
+  const saved = decodeTga((await handle.save()).bytes)
+  expect(at(saved, 3, 5)).toEqual(black)
+  expect(at(saved, 30, 5)).toEqual(black)
+})
+
+it('a shape fill changed after Save enters the next save', async () => {
+  const { handle, canvas, $ } = await openTab()
+  await press('u')
+  const color = await found<HTMLInputElement>($, '[data-pe-shape-fill-color]')
+  pointer(canvas, 'pointerdown', 5, 5)
+  pointer(canvas, 'pointermove', 20, 20)
+  pointer(canvas, 'pointerup', 20, 20)
+  await nextPaint()
+  const finish = pendingCopy(canvas)
+  const saving = handle.save()
+  color.value = '#ff0000'
+  await fireEvent.input(color)
+  finish()
+  expect(at(decodeTga((await saving).bytes), 10, 10)).toEqual(black)
+  expect(at(decodeTga((await handle.save()).bytes), 10, 10)).toEqual(red)
+})
+
+it('requesting Save As again cancels the first options and opens the second', async () => {
+  const { handle, $ } = await openTab()
+  const cancel = () =>
+    expect(handle.save({ format: 'png' })).rejects.toMatchObject({ name: 'AbortError' })
+  const firstSave = cancel()
+  const first = await found($, '[data-pe-quality-ok]')
+  const secondSave = cancel()
+  await firstSave
+  await vi.waitFor(() => expect(first.isConnected).toBe(false))
+  await found($, '[data-pe-quality-ok]')
+  await press('Escape')
+  await secondSave
+  expect(decodeTga((await handle.save()).bytes).width).toBe(40)
 })

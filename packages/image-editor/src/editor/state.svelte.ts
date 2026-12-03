@@ -2,6 +2,7 @@
 // The image editor's state (docs/spec/image-editor.md, Code layout): what `ImageEditor.svelte`
 // keeps for its life, created once by the component. The modules beside it act on it.
 import { untrack, type Component } from 'svelte'
+import { dialogRequests } from '../tools/context'
 import { prepareCommand, type CommandOptions } from './pointer'
 import { CommandQueue } from './command-queue.svelte'
 import { IS_MAC } from '@gladoffice/i18n'
@@ -189,9 +190,15 @@ export class EditorState {
   releaseCommand = false
   /** the last pointer event on the canvas: a press a long action ends is released with it */
   lastPointer: PointerEvent | null = null
+  /** Tool-local input may run between requests while their external input is outstanding. */
+  interact = (action: () => void) => {
+    if (this.queue.running) void this.enqueue(action, { finish: false })
+    else this.queue.input(action)
+  }
+  readonly nextPageRequest = dialogRequests()
   readonly queue = new CommandQueue()
   enqueue = <T>(command: () => T | Promise<T>, options?: CommandOptions): Promise<T> =>
-    this.queue.run(() => prepareCommand(this, command, options))
+    this.queue.run(() => prepareCommand(this, command, options), options?.ready)
   /** the name of the selection step the press under way made (recorded when it ends) */
   selectionLabel: Key | null = null
   /** the last run of outline nudges: one history step while they are less than a second apart */
@@ -415,6 +422,7 @@ export class EditorState {
     )
     this.host = host
     this.doc = untrack(() => host.doc)
+    this.doc.inTurn = () => this.queue.ownsDocument
     this.added = untrack(() => host.packs)
     const added = this.added
     this.rail = railGroups([...BUILTIN, ...added.flatMap((pack) => pack.tools)])

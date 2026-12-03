@@ -99,12 +99,25 @@ export function shape(kind: ShapeKind): ToolFactory {
         Object.assign(state, change)
         if (!current) return
         const { doc } = ctx
-        const now = performance.now()
-        const last = lastEdit.get(ctx)
-        const join = last && now - last.time < 1000 ? last.step : null
-        const step = setShape(doc, doc.layers[doc.active]!, changed(current, change, state, ctx.colors.foreground), 'editShape', join)
-        lastEdit.set(ctx, { time: performance.now(), step })
-        ctx.recomposite()
+        const target = doc.captureTarget()
+        const settings = { ...state }
+        const foreground = ctx.colors.foreground
+        void ctx.enqueue(() => {
+          const layer = target()
+          if (!layer?.shape) return
+          const now = performance.now()
+          const last = lastEdit.get(ctx)
+          const join = last && now - last.time < 1000 ? last.step : null
+          const step = setShape(
+            doc,
+            layer,
+            changed(layer.shape, change, settings, foreground),
+            'editShape',
+            join,
+          )
+          lastEdit.set(ctx, { time: performance.now(), step })
+          ctx.recomposite()
+        })
       },
       ...dragTool(ctx, {
         end: (a, b, shift) => (!shift ? b : isLine(kind) ? snap45(a, b) : square(a, b)),

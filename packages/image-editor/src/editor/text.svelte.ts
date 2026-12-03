@@ -9,10 +9,15 @@ export async function textClick(ed: EditorState, px: number, py: number) {
   await (await open()).textClick(ed, px, py)
 }
 /** closes the text box without a change; a text layer being edited shows again */
-export function dropText(ed: EditorState) {
+export function dropText(ed: EditorState, inCommand = false) {
   if (ed.textLayer) {
-    ed.textLayer.visible = true
-    recomposite(ed)
+    const layer = ed.textLayer
+    const reveal = () => {
+      layer.visible = true
+      recomposite(ed)
+    }
+    if (inCommand) reveal()
+    else ed.interact(reveal)
   }
   ed.textLayer = null
   ed.text = null
@@ -25,7 +30,7 @@ export function dropText(ed: EditorState) {
 export function commitText(ed: EditorState, inCommand = false) {
   const current = ed.text
   const layer = ed.textLayer
-  dropText(ed)
+  dropText(ed, inCommand)
   if (!current || !current.value.trim()) return
   // Capture the closed box now. Its turn includes loading the font and drawing the layer.
   const box = $state.snapshot(ed.textBox)

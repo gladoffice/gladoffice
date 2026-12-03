@@ -21,7 +21,7 @@ import type { SaveOptions } from './formats/save-options'
 import type { Params } from '@gladoffice/i18n'
 import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import ImageTab from './ImageTab.svelte'
-import { dialogAnswer, type OpenDialog, type ToolContext } from './tools/context'
+import { dialogRequests, dialogAnswer, type OpenDialog, type ToolContext } from './tools/context'
 import type { FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
 
 /**
@@ -129,6 +129,7 @@ export async function mountEditor(
           redo(): void
           editing(): boolean
           held(): boolean
+          finishPending(): void | Promise<void>
           enqueue<T>(
             command: () => T | Promise<T>,
             press?: boolean,
@@ -229,6 +230,12 @@ export async function mountEditor(
           readsPictures: () => readsPictures,
           selectionChanged: () => props.editor?.context().setSelection(doc.selection),
           undo: () => doc.undo(),
+          finishPending: () => props.editor?.finishPending(),
+          busy: (on) => {
+            const ctx = props.editor?.context()
+            if (on) ctx?.hold('agent')
+            else ctx?.release('agent')
+          },
 
           name: (key) => text(strings, uiLang(props.lang), key),
           lang: () => props.lang,
@@ -237,20 +244,7 @@ export async function mountEditor(
         },
         (command, signal, readOnly) => {
           const editor = props.editor
-          if (!editor) return command()
-          if (readOnly) return editor.enqueue(command, false, signal)
-          return editor.enqueue(
-            async () => {
-              editor.context().hold('agent')
-              try {
-                return await command()
-              } finally {
-                editor.context().release('agent')
-              }
-            },
-            true,
-            signal,
-          )
+          return editor ? editor.enqueue(command, !readOnly, signal) : command()
         },
       )
     : undefined
@@ -298,7 +292,12 @@ export async function mountEditor(
     )
   }
   /** Save As with options: the card with the file size they make; null on Cancel */
-  async function askOptions(type: SaveType, onProgress?: () => void): Promise<SaveOptions | null> {
+  const nextSaveRequest = dialogRequests()
+  async function askOptions(
+    type: SaveType,
+    signal: AbortSignal,
+    onProgress?: () => void,
+  ): Promise<SaveOptions | null> {
     const editor = props.editor
     if (!editor) return optionsFor(type)
     const [{ default: Quality }, start] = await Promise.all([
@@ -320,7 +319,7 @@ export async function mountEditor(
               (await (await codec()).encodeLayers(doc.layers, doc.width, doc.height, type, o)).size,
             done,
           },
-          { centred: true, replaced },
+          { centred: true, replaced, signal },
         ),
       )
     } finally {
@@ -328,8 +327,8 @@ export async function mountEditor(
     }
   }
 
-  /** where the picture last handed to the host as a save was read; `saved` marks it */
-  let written: SavePoint | null = null
+  /** The shell returns the bytes of the capture it wrote, even after a later recovery capture. */
+  const written = new WeakMap<Uint8Array, SavePoint>()
   /**
    * The picture encoded as a long action of its own (docs/spec/image-editor.md, Busy): it
    * starts once what is under way has landed and no other holds the editor (after a Save As's
@@ -344,11 +343,12 @@ export async function mountEditor(
     editor?.context().hold('save')
     let bytes: Uint8Array
     try {
-      written = doc.savePoint()
+      const point = doc.savePoint()
       const blob = await (
         await codec()
       ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
       bytes = new Uint8Array(await blob.arrayBuffer())
+      written.set(bytes, point)
     } finally {
       editor?.context().release('save')
     }
@@ -387,6 +387,8 @@ export async function mountEditor(
         }
       }
       checkRecovery()
+      const request =
+        options?.format && !options.background && !options.agent ? nextSaveRequest() : undefined
       const perform = async () => {
         const format = formats.find((f) => f.id === options?.format)
         const type = format ? (format.mimeType as SaveType) : typeFor(name)
@@ -397,7 +399,7 @@ export async function mountEditor(
           // an AI's save asks nothing (agent-rpc.md, No editor dialog on an AI save)
           const answer = options?.agent
             ? await optionsFor(type)
-            : await askOptions(type, options?.onProgress)
+            : await askOptions(type, request!, options?.onProgress)
           if (answer === null) throw new DOMException('Save canceled', 'AbortError')
           if (!options?.agent) chosen.set(type, answer)
           picked = answer
@@ -409,7 +411,7 @@ export async function mountEditor(
         // written under the format's name; the picture takes it only in `saved`, which a copy
         // in another format (an export, shell.md › Save as type) never calls
         if (original && !doc.dirty && !converted && !format) {
-          written = doc.savePoint()
+          written.set(original.bytes, doc.savePoint())
           return original
         }
         return capture(type, named(name), picked)
@@ -421,13 +423,16 @@ export async function mountEditor(
     },
     saveFormats: () => formats,
     saved(file) {
-      original = file
-      name = file.name
-      converted = false
-      // saved as it was read: an edit made while the bytes were written stays unsaved
-      doc.markSaved(written ?? undefined)
-      props.unsaved = false
-      context.onTitle(name)
+      const point = written.get(file.bytes) ?? doc.savePoint()
+      const adopt = () => {
+        original = file
+        name = file.name
+        converted = false
+        doc.markSaved(point)
+        context.onTitle(name)
+      }
+      if (props.editor) void props.editor.enqueue(adopt, false)
+      else adopt()
       // a layered image saved to a flat format: said once that only a PSD keeps the layers
       if (
         !saidFlat &&

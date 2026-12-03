@@ -196,7 +196,7 @@ describe('warps', () => {
       const doc = new PictureDoc(40, 10, solid(40, 10, [255, 255, 255, 255]))
       smudgeFeel.finger = finger
       try {
-        const stroke = new Stroke(doc.layer.pixels, doc.begin('smudge'), {
+        const stroke = new Stroke(doc.layer.pixels, doc.begin('smudge')!, {
           mode: 'smudge',
           size: 6,
           opacity: 1,

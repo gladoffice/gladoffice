@@ -52,7 +52,7 @@ export interface PictureAgentHost {
   /** the selection changed: the editor redraws its outline */
   selectionChanged(): void
   /** finishes what a tool has under way (a text box, a transform) before the AI edits */
-  finishPending?(): void
+  finishPending?(): void | Promise<void>
   /** Undo one document step synchronously within Undo run's reserved turn. */
   undo(): void
   /**
@@ -207,7 +207,7 @@ export function createPictureAgentSurface(
     // `busy` ends the held press and applies what is open first, in that order (a Move drag is
     // rendered before its frame is applied), and a run stopped meanwhile applies nothing
     if (host.busy) await host.busy(true, run.signal)
-    else host.finishPending?.()
+    else await host.finishPending?.()
     const doc = host.doc()
     const selection = doc.selection
     let result: Awaited<ReturnType<typeof applyImageOps>>
@@ -309,9 +309,10 @@ export function createPictureAgentSurface(
         return { ...readGuide(topics, call.input), summary: 'Read the guide' }
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
     },
-    undoRun(runId): UndoStatus {
+    async undoRun(runId): Promise<UndoStatus> {
       const steps = runs.get(runId)
       if (!steps) return 'gone'
+      await host.finishPending?.()
       const { history } = host.doc()
       const done = history.steps.slice(0, history.position)
       const latest = done.slice(-steps.length)

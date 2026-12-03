@@ -104,6 +104,7 @@ describe('adjustment dialogs', () => {
     const ctx = {
       doc,
       version: 0,
+      enqueue: (command: () => void) => command(),
       recomposite: () => seen.push(at(doc.layer.pixels, 1, 0).concat(at(doc.layer.pixels, 3, 0))),
     } as unknown as ToolContext
     vi.stubGlobal('requestAnimationFrame', (f: () => void) => (f(), 1))
@@ -120,7 +121,7 @@ describe('adjustment dialogs', () => {
     const mounted = mountEditor({ doc: new PictureDoc(40, 30, solid(40, 30, [100, 100, 100, 255])), packs: [adjust] })
     const { $ } = mounted
     const edited = mounted.doc
-    edited.selection = boxMask(40, 30, [0, 0, 10, 10])
+    await mounted.edit(() => (edited.selection = boxMask(40, 30, [0, 0, 10, 10])))
     await clickMenu($, 'image')
     await openSubmenu($, 'adjustments')
     expect($('[data-pe-command-curves]')!.textContent!.trim()).toBe('Curves… Ctrl+M')
@@ -142,11 +143,11 @@ describe('adjustment dialogs', () => {
     expect(edited.history.steps.map((s) => s.label)).toEqual(['hueSaturation'])
     expect(at(edited.layer.pixels, 5, 5)[0]).toBeGreaterThan(150)
     expect(at(edited.layer.pixels, 20, 20)).toEqual([100, 100, 100, 255])
-    edited.undo()
+    await mounted.edit(() => edited.undo())
     expect(at(edited.layer.pixels, 5, 5)).toEqual([100, 100, 100, 255])
 
     // invert colours and desaturate act at once, one named step each
-    edited.selection = null
+    await mounted.edit(() => (edited.selection = null))
     await press('i', { ctrlKey: true })
     await waitFor(() => expect(edited.history.steps.at(-1)?.label).toBe('invertColors'))
     expect(at(edited.layer.pixels, 20, 20)).toEqual([155, 155, 155, 255])

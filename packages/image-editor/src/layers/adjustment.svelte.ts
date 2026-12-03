@@ -9,14 +9,16 @@ import {
   type AdjustSession,
   type Values,
 } from '../adjust/registry'
+import { enqueueLayer } from '../editor/command-queue.svelte'
 import type { Layer } from '../pixels'
 import type { ToolContext } from '../tools/context'
-import { addAdjustmentLayer, install, setAdjustment } from './model'
+import { addAdjustmentLayer, install, restructure, setAdjustment } from './model'
 
 class AdjustmentLayerSession implements AdjustSession {
   preview = $state(true)
   private original: NonNullable<Layer['adjustment']>
   private frame = 0
+  private closed = false
 
   constructor(
     private ctx: ToolContext,
@@ -29,10 +31,14 @@ class AdjustmentLayerSession implements AdjustSession {
   }
 
   show(values: Values): void {
-    this.layer.adjustment = {
-      id: this.def.id,
-      values: this.preview ? values : this.original.values,
-    }
+    const adjustment = { id: this.def.id, values: this.preview ? values : this.original.values }
+    void enqueueLayer(
+      this.ctx,
+      () => {
+        this.layer.adjustment = adjustment
+      },
+      this.layer,
+    )
     if (this.frame) return
     this.frame = requestAnimationFrame(() => {
       this.frame = 0
@@ -40,15 +46,31 @@ class AdjustmentLayerSession implements AdjustSession {
     })
   }
   ok(values: Values): void {
+    if (this.closed) return
+    this.closed = true
     this.stop()
-    this.layer.adjustment = this.original
-    void this.ctx.enqueue(() => setAdjustment(this.ctx.doc, this.layer, values, this.def.name))
+    void enqueueLayer(
+      this.ctx,
+      () => {
+        this.layer.adjustment = this.original
+        setAdjustment(this.ctx.doc, this.layer, values, this.def.name)
+      },
+      this.layer,
+    )
   }
   cancel(): void {
+    if (this.closed) return
+    this.closed = true
     this.stop()
-    this.layer.adjustment = this.original
-    this.ctx.recomposite()
-    this.onCancel()
+    void enqueueLayer(
+      this.ctx,
+      () => {
+        this.layer.adjustment = this.original
+        this.onCancel()
+        this.ctx.recomposite()
+      },
+      this.layer,
+    )
   }
   private stop(): void {
     if (this.frame) cancelAnimationFrame(this.frame)
@@ -65,11 +87,16 @@ export async function editAdjustment(
   const def = layer.adjustment && adjustmentDef(layer.adjustment.id)
   if (!def?.dialog) return
   const { default: Dialog } = await def.dialog()
-  ctx.dialog(Dialog, {
-    def,
-    values: structuredClone(layer.adjustment!.values),
-    session: new AdjustmentLayerSession(ctx, layer, def, onCancel),
-  })
+  const session = new AdjustmentLayerSession(ctx, layer, def, onCancel)
+  ctx.dialog(
+    Dialog,
+    {
+      def,
+      values: structuredClone(layer.adjustment!.values),
+      session,
+    },
+    { replaced: () => session.cancel() },
+  )
 }
 
 /** New adjustment layer: the layer (one step), then its dialog; Cancel takes the layer back */
@@ -90,5 +117,18 @@ export async function newAdjustmentLayer(
     index,
     surface.selection,
   )
-  await editAdjustment(ctx, layer, () => ctx.undo())
+  const creation = ctx.doc.history.last
+  await editAdjustment(ctx, layer, () => {
+    if (ctx.doc.history.cancelLast(creation)) return ctx.doc.changed()
+    const active = ctx.doc.layers[ctx.doc.active]
+    const at = ctx.doc.layers.indexOf(layer)
+    restructure(ctx.doc, 'deleteLayer', () => {
+      ctx.doc.layers.splice(at, 1)
+      if (active && active !== layer) ctx.doc.active = ctx.doc.layers.indexOf(active)
+      else {
+        ctx.doc.active = Math.min(at, ctx.doc.layers.length - 1)
+        ctx.doc.target = 'pixels'
+      }
+    })
+  })
 }

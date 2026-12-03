@@ -23,7 +23,7 @@ describe('the selection in the history', () => {
     doc.selection = before
     doc.selectionStep('selectRect')
     const moved = mask(8, 8, [2, 2, 6, 6])
-    const e = doc.begin('move')
+    const e = doc.begin('move')!
     e.touchAll()
     doc.layer.pixels.data[0] = 9
     doc.selection = moved
@@ -38,7 +38,7 @@ describe('the selection in the history', () => {
     doc.selection = mask(8, 8, [0, 0, 4, 4])
     doc.selectionStep('selectRect')
     const moved = mask(8, 8, [2, 2, 6, 6])
-    const e = doc.begin('move')
+    const e = doc.begin('move')!
     e.touchAll()
     doc.layer.pixels.data[0] = 9
     doc.selection = moved
