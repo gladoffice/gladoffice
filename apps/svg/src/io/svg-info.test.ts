@@ -70,19 +70,18 @@ const INKSCAPE = `<?xml version="1.0" encoding="UTF-8"?>
 </svg>`
 
 describe('SVG Info', () => {
-  it('a model without info writes minor 0 and no Dublin Core', () => {
+  it('a model without info writes no info and no Dublin Core', () => {
     const text = serializeSvgFile(drawing())
     const model = modelJson(text)
-    expect(model.minor).toBeUndefined()
     expect(model.info).toBeUndefined()
     expect(text).not.toMatch(/rdf:RDF|dc:/)
     // empty fields are no info
     const empty = serializeSvgFile(drawing({ title: '', keywords: [] }))
-    expect(modelJson(empty).minor).toBeUndefined()
+    expect(modelJson(empty).info).toBeUndefined()
     expect(empty).not.toMatch(/rdf:RDF/)
   })
 
-  it('info round-trips through the model at minor 1 in field order', () => {
+  it('info round-trips through the model in field order', () => {
     const project = drawing({
       language: ['en'],
       title: 'T',
@@ -90,7 +89,8 @@ describe('SVG Info', () => {
     })
     const text = serializeSvgFile(project)
     const model = modelJson(text)
-    expect(model.minor).toBe(1)
+    // info is part of glad-svg 1.0: no minor
+    expect(model.minor).toBeUndefined()
     expect(Object.keys(model.info as object)).toEqual(['title', 'authors', 'language'])
     // a field per line
     expect(text).toMatch(
