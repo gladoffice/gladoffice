@@ -233,9 +233,10 @@ export const tauriPickers: BrowserPickers = {
     if (!picked.length) throw cancelled()
     return picked.map(pathHandle)
   },
-  async showSaveFilePicker({ suggestedName, types }) {
+  async showSaveFilePicker({ suggestedName, types, currentPath }) {
     const path = await invoke<string | null>('pick_save_file', {
       suggestedName: suggestedName ?? null,
+      currentPath: currentPath ?? null,
       filters: filters(types) ?? [],
     })
     if (!path) throw cancelled()

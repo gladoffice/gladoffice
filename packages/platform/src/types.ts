@@ -729,6 +729,8 @@ export interface BrowserPickers {
   showSaveFilePicker?(options: {
     suggestedName: string
     types?: PickerType[]
+    /** The desktop app: the path of the file a Save As started from, where the dialog starts */
+    currentPath?: string
   }): Promise<BrowserFileHandle>
   /** Chromium and the desktop app: a folder for a package's folder form (gladdoc.md) */
   showDirectoryPicker?(options: { mode: 'readwrite' }): Promise<DirectoryHandleLike>

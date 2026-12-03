@@ -136,6 +136,7 @@ mod run {
             updates.forget();
         }
         app.state::<crate::Grants>().forget();
+        crate::start_folder::forget(app);
         // the folders with history are forgotten; their repositories stay (git-folder.md)
         if let Some(git) = app.try_state::<crate::git_folder::GitFolders>() {
             git.forget();

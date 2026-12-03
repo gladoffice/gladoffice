@@ -164,6 +164,70 @@ describe('desktop files', () => {
     expect(calls[0]!.args).toMatchObject({ multiple: true, filters: [{ extensions: ['md'] }] })
     expect(calls[1]!.args).toMatchObject({ suggestedName: 'new.md' })
   })
+
+  // docs/spec/desktop.md, Dialog start folder
+  describe('where the dialogs start', () => {
+    const bytes = new TextEncoder().encode('# Changed')
+    const savedAs = (calls: { command: string; args: unknown }[]) =>
+      calls.find((call) => call.command === 'pick_save_file')!.args as Record<string, unknown>
+
+    it("Save As of a document with a file asks the native dialog to start in that file's folder", async () => {
+      const calls: { command: string; args: unknown }[] = []
+      fakeDesktop(
+        { '/home/me/notes/today.md': '# Hello' },
+        { open: ['/home/me/notes/today.md'], save: '/home/me/other/copy.md' },
+        calls,
+      )
+      const platform = createPlatform({
+        pickers: () => tauriPickers,
+        storage: pathHandleStorage(new MemoryStorage()),
+      })
+      const [opened] = await platform.files.open({ accept: ['.md'] })
+      await platform.files.save({ ...opened!, bytes }, { saveAs: true })
+      expect(savedAs(calls)).toMatchObject({ currentPath: '/home/me/notes/today.md' })
+      // the copy is now the document's file: the next Save As starts beside it
+      await platform.files.save({ ...opened!, bytes }, { saveAs: true })
+      expect(
+        calls.filter((call) => call.command === 'pick_save_file').map((call) => call.args),
+      ).toMatchObject([
+        { currentPath: '/home/me/notes/today.md' },
+        { currentPath: '/home/me/other/copy.md' },
+      ])
+    })
+
+    it("a new document's Save As and an export send no current path", async () => {
+      const calls: { command: string; args: unknown }[] = []
+      fakeDesktop({}, { save: '/home/me/new.md' }, calls)
+      const platform = createPlatform({
+        pickers: () => tauriPickers,
+        storage: pathHandleStorage(new MemoryStorage()),
+      })
+      const file = {
+        id: 'n',
+        name: 'new.md',
+        bytes,
+        mimeType: 'text/markdown',
+        lastModified: 0,
+      }
+      await platform.files.save(file, { saveAs: true })
+      await platform.files.export({ ...file, id: 'x' })
+      const asked = calls.filter((call) => call.command === 'pick_save_file')
+      expect(asked).toHaveLength(2)
+      for (const call of asked) expect(call.args).toMatchObject({ currentPath: null })
+    })
+
+    it('the open dialog sends no current path', async () => {
+      const calls: { command: string; args: unknown }[] = []
+      fakeDesktop({ '/home/me/notes.md': '# Hello' }, { open: ['/home/me/notes.md'] }, calls)
+      const platform = createPlatform({
+        pickers: () => tauriPickers,
+        storage: pathHandleStorage(new MemoryStorage()),
+      })
+      await platform.files.open({ accept: ['.md'] })
+      expect(calls[0]!.command).toBe('pick_open_files')
+      expect(calls[0]!.args).not.toHaveProperty('currentPath')
+    })
+  })
 })
 
 describe('opening from the system (docs/spec/desktop.md, Opening a file from the system)', () => {

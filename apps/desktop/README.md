@@ -13,7 +13,8 @@ and UI belong in `apps/web` and the editor packages. The mobile app is the same 
 
 ## Layout
 
-- `src-tauri/`: the Rust crate (`src/lib.rs`, atomic save, granted paths, documents,
+- `src-tauri/`: the Rust crate (`src/lib.rs`, atomic save, granted paths, the dialogs'
+  start folder (`start_folder.rs`), documents,
   bridge server, agent host, keychain, fetch, updates, storage, mobile), `tauri*.conf.json`,
   `capabilities/`, `icons/`, `resources/`; `gen/android/`: the Android project, with the
   mobile app's own Kotlin plugins.

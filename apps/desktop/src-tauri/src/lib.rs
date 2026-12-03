@@ -27,6 +27,9 @@ mod agent_confirm;
 mod agents;
 #[cfg(desktop)]
 mod local_agents;
+// where the open and save dialogs start (docs/spec/desktop.md, Dialog start folder)
+#[cfg(desktop)]
+mod start_folder;
 #[cfg(desktop)]
 mod user_path;
 mod atomic_save;
@@ -208,8 +211,12 @@ struct DialogFilter {
 fn file_dialog(
     app: &AppHandle,
     filters: Vec<DialogFilter>,
+    current_path: Option<&str>,
 ) -> tauri_plugin_dialog::FileDialogBuilder<tauri::Wry> {
     let mut dialog = app.dialog().file();
+    if let Some(folder) = start_folder::start_in(app, current_path) {
+        dialog = dialog.set_directory(folder);
+    }
     for filter in filters {
         let extensions: Vec<&str> = filter.extensions.iter().map(String::as_str).collect();
         dialog = dialog.add_filter(filter.name, &extensions);
@@ -232,7 +239,7 @@ async fn pick_open_files(
     multiple: bool,
     filters: Vec<DialogFilter>,
 ) -> Result<Vec<String>, String> {
-    let dialog = file_dialog(&app, filters);
+    let dialog = file_dialog(&app, filters, None);
     // Parented like the dialog plugin's own open command: not on Linux.
     #[cfg(any(windows, target_os = "macos"))]
     let dialog = dialog.set_parent(&window);
@@ -245,6 +252,9 @@ async fn pick_open_files(
     };
     let paths: Vec<String> = picked.into_iter().filter_map(chosen).collect();
     grants.grant(&paths);
+    if let Some(first) = paths.first() {
+        start_folder::remember(&app, first);
+    }
     Ok(paths)
 }
 
@@ -255,15 +265,18 @@ async fn pick_save_file(
     window: tauri::Window,
     grants: State<'_, Grants>,
     suggested_name: Option<String>,
+    // the file a Save As started from: only where the dialog starts, never a grant
+    current_path: Option<String>,
     filters: Vec<DialogFilter>,
 ) -> Result<Option<String>, String> {
-    let mut dialog = file_dialog(&app, filters).set_parent(&window);
+    let mut dialog = file_dialog(&app, filters, current_path.as_deref()).set_parent(&window);
     if let Some(name) = suggested_name {
         dialog = dialog.set_file_name(name);
     }
     let path = dialog.blocking_save_file().and_then(chosen);
     if let Some(path) = &path {
         grants.grant(std::slice::from_ref(path));
+        start_folder::remember(&app, path);
     }
     Ok(path)
 }

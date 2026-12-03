@@ -335,6 +335,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     name: string,
     operation: string,
     extensions?: string[],
+    /** the file a Save As started from: the desktop dialog starts in its folder */
+    currentPath?: string,
   ): Promise<BrowserFileHandle | undefined> {
     const types = pickerTypes(extensions?.map((extension) => `.${extension}`))
     const opened = now()
@@ -342,6 +344,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       return await pickers().showSaveFilePicker!.call(pickers(), {
         suggestedName: name,
         ...(types ? { types } : {}),
+        ...(currentPath ? { currentPath } : {}),
       })
     } catch (error) {
       if (!isPlatformCancellation(error)) throw error
@@ -424,7 +427,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     const picker = pickers().showSaveFilePicker
     const selectTarget = () => {
       saveOptions.onPick?.()
-      return chooseTarget(input.name, 'Save file', saveOptions.extensions)
+      return chooseTarget(input.name, 'Save file', saveOptions.extensions, pathOf(input.id))
     }
     let pickerFailed = false
     const pick = async () => {
@@ -504,6 +507,12 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return file
   }
 
+  /** Desktop handles hold the path their native picker or launch file gave. */
+  function pathOf(id: string): string | undefined {
+    const path = (handles.get(id) as { path?: unknown } | null | undefined)?.path
+    return typeof path === 'string' ? path : undefined
+  }
+
   /** The file's handle and stored copy take the new name (docs/spec/shell.md, Tabs › Names). */
   async function renameFile(id: string, name: string): Promise<RenameOutcome> {
     const handle = handles.has(id)
@@ -567,11 +576,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         const stored = await storage.get<StoredHandle>('handles', id)
         if (stored) handles.set(id, stored.handle)
       },
-      path(id) {
-        // desktop handles hold the path their native picker or launch file gave
-        const path = (handles.get(id) as { path?: unknown } | null | undefined)?.path
-        return typeof path === 'string' ? path : undefined
-      },
+      path: pathOf,
       save(file, saveOptions = {}) {
         // Snapshot immediately, before the caller can mutate a view into engine-owned memory.
         const snapshot = copyOfficeFile(file)
