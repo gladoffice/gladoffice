@@ -50,7 +50,6 @@ export default {
   'insert.table': 'inserisci tabella, griglia tabella, righe e colonne',
   'insert.table-dialog': 'inserisci tabella, tabella personalizzata, imposta righe e colonne',
   'insert.Picture': 'inserisci immagine, aggiungi foto, importa immagine, PNG, JPG',
-  'insert.svgAssets': 'clipart, illustrazioni, icone, adesivi, risorse SVG',
   'insert.Chart': 'inserisci grafico, aggiungi grafico, diagramma',
   'insert.shape': 'inserisci forma, aggiungi forma, rettangolo, cerchio, freccia',
   'insert.textBox': 'casella di testo, riquadro di testo, testo flottante',

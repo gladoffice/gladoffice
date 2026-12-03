@@ -48,7 +48,6 @@ export default {
   'insert.table': 'insérer un tableau, grille de tableau, lignes et colonnes',
   'insert.table-dialog': 'tableau personnalisé, dimensions du tableau, choisir lignes et colonnes',
   'insert.Picture': 'insérer une image, ajouter une photo, png, jpg',
-  'insert.svgAssets': 'banque d’illustrations, clipart, icônes, autocollants',
   'insert.Chart': 'insérer un graphique, diagramme, tracer un graphique',
   'insert.shape': 'insérer une forme, dessin, rectangle, cercle, flèche',
   'insert.textBox': 'zone de texte, bloc de texte, texte flottant',

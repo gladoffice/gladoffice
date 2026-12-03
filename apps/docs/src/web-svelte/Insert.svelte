@@ -41,9 +41,8 @@
   import EquationGallery from './InsertEquationGallery.svelte'
   import { pickModelFile } from './model3d-pick'
   import { loadModel3dActions } from './model3d-load'
-  import { FEATURE_3D } from '@gladoffice/platform/features'
-  import { nextPaint } from '@gladoffice/platform/yield-to-main'
-  import type { SvgAsset } from '@gladoffice/svg/samples'
+  import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
+  import { linkHost } from './link-host'
   import { subscribeEditorChanges } from './subscribe-editor-changes'
   import Icon from './InsertIcon.svelte'
   import Shape from './InsertShapePreview.svelte'
@@ -226,34 +225,20 @@
   function close() {
     props.setDropdown(() => null)
   }
-  // Insert › SVG assets (docs/spec/docs-insert-ui.md, SVG pictures): the shared picker
-  // loads when its panel first opens, never in Docs' first open
-  type AssetPicker = typeof import('@gladoffice/svg/asset-picker').default
-  let assetPicker = $state.raw<AssetPicker | null>(null)
-  let assetPickerFailed = $state(false)
-  let assetBusy = $state<string | null>(null)
-  $effect(() => {
-    if (props.dropdown !== 'svgAssets' || assetPicker) return
-    assetPickerFailed = false
-    import('@gladoffice/svg/asset-picker')
-      .then((module) => (assetPicker = module.default))
-      .catch(() => (assetPickerFailed = true))
-  })
-  async function pickSvgAsset(asset: SvgAsset) {
-    if (assetBusy || !writable || (menuValid && !menuValid())) return
+  // Insert › Picture (docs/spec/docs-insert-ui.md, Picture): Upload image, or the shell's
+  // image or SVG library to insert here (the item comes back as `insertLibraryItem`)
+  function uploadPicture() {
     const valid = capture(true, true, true)
-    assetBusy = asset.id
-    try {
-      await nextPaint()
-      const { insertSvgAsset } = await import('./svg-assets')
-      // the insert itself changes the document, so the panel closes on its result
-      const inserted = valid() && (await insertSvgAsset(props.editor, asset, valid))
-      if (inserted || valid()) close()
-    } catch (error) {
+    close()
+    void insertImageViaDialog(props.editor, valid, props.pickImage).catch((error) => {
       if (valid()) props.onError?.(error)
-    } finally {
-      assetBusy = null
-    }
+    })
+  }
+  /** the shell's libraries (set when Docs mounts in the shell; absent elsewhere) */
+  const openLibrary = linkHost.openLibrary
+  function pictureLibrary(library: 'pictures' | 'svg-assets') {
+    close()
+    if (writable) openLibrary?.(library, { insert: true })
   }
   function toggle(id: string) {
     if (!writable) return
@@ -500,81 +485,27 @@
   <div class="ribbon-sep"></div>
   <div class="ribbon-group">
     <div class="ribbon-group-items">
-      {@render action(
-        'ribbonPicture',
-        'Picture',
-        () => {
-          const valid = capture(true, true, true)
-          void insertImageViaDialog(props.editor, valid, props.pickImage).catch((error) => {
-            if (valid()) props.onError?.(error)
-          })
-        },
-        'ribbonPictureTip',
-      )}
       <div class="rb-split-wrap">
         {@render opener(
-          'svgAssets',
-          'ribbonSvgAssets',
-          'SvgAssets',
-          'ribbonSvgAssetsTip',
-        )}{#if props.dropdown === 'svgAssets'}<!-- svelte-ignore a11y_no_static_element_interactions -->
-          <div
-            data-rb-panel=""
-            class="shape-palette rb-svg-assets"
-            onkeydown={(event) => {
-              // the search field keeps its own arrows, Home and End
-              if (event.target instanceof HTMLInputElement && event.key !== 'Escape')
-                event.stopPropagation()
-            }}
-          >
-            {#if assetPicker}
-              {@const Picker = assetPicker}
-              <Picker
-                lang={props.lang}
-                labels={{
-                  title: t('ribbonSvgAssets'),
-                  search: t('ribbonSvgAssetsSearch'),
-                  clear: t('ribbonSvgAssetsClearSearch'),
-                  empty: t('ribbonSvgAssetsEmpty'),
-                  failed: t('ribbonSvgAssetsFailed'),
-                  loading: t('ribbonSvgAssetsLoading'),
-                  categoriesTitle: t('ribbonSvgAssetsCategories'),
-                  all: t('ribbonSvgAssetsAll'),
-                  moving: t('ribbonSvgAssetsMoving'),
-                  count: (count) => t('ribbonSvgAssetsCount', { count }),
-                  style: t('ribbonSvgAssetsStyle'),
-                  allStyles: t('ribbonSvgAssetsAllStyles'),
-                  styles: {
-                    'flat-cut': t('ribbonSvgAssetsStyleFlatCut'),
-                    'mono-line': t('ribbonSvgAssetsStyleMonoLine'),
-                    'rounded-cartoon': t('ribbonSvgAssetsStyleRoundedCartoon'),
-                    'shaded-game': t('ribbonSvgAssetsStyleShadedGame'),
-                    humaaans: t('ribbonSvgAssetsStyleHumaaans'),
-                    'open-peeps': t('ribbonSvgAssetsStyleOpenPeeps'),
-                    'kenney-toon': t('ribbonSvgAssetsStyleKenneyToon'),
-                    'kenney-shape': t('ribbonSvgAssetsStyleKenneyShape'),
-                    pixel: t('ribbonSvgAssetsStylePixel'),
-                  },
-                  categories: {
-                    people: t('ribbonSvgAssetsCategoryPeople'),
-                    animals: t('ribbonSvgAssetsCategoryAnimals'),
-                    objects: t('ribbonSvgAssetsCategoryObjects'),
-                    vehicles: t('ribbonSvgAssetsCategoryVehicles'),
-                    buildings: t('ribbonSvgAssetsCategoryBuildings'),
-                    nature: t('ribbonSvgAssetsCategoryNature'),
-                    symbols: t('ribbonSvgAssetsCategorySymbols'),
-                    tiles: t('ribbonSvgAssetsCategoryTiles'),
-                  },
-                }}
-                busy={assetBusy}
-                compact
-                onpick={(asset) => void pickSvgAsset(asset)}
-              />
-            {:else}
-              <p class="rb-svg-assets-note" aria-busy={!assetPickerFailed}>
-                {t(assetPickerFailed ? 'ribbonSvgAssetsFailed' : 'ribbonSvgAssetsLoading')}
-              </p>
-            {/if}
+          'Picture',
+          'ribbonPicture',
+          'Picture',
+          'ribbonPictureTip',
+        )}{#if props.dropdown === 'Picture'}<div data-rb-panel="" class="layout-menu">
+            <button
+              disabled={!writable}
+              data-command="insert.Picture.upload"
+              onclick={uploadPicture}>{t('ribbonPictureUpload')}</button
+            >{#if openLibrary}<button
+                disabled={!writable}
+                data-command="insert.Picture.imageLibrary"
+                onclick={() => pictureLibrary('pictures')}>{t('ribbonPictureImageLibrary')}</button
+              >{#if FEATURE_SVG}<button
+                  disabled={!writable}
+                  data-command="insert.Picture.svgLibrary"
+                  onclick={() => pictureLibrary('svg-assets')}
+                  >{t('ribbonPictureSvgLibrary')}</button
+                >{/if}{/if}
           </div>{/if}
       </div>
       {#if props.with3d ?? FEATURE_3D}

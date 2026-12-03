@@ -47,7 +47,6 @@ export default {
   'insert.table': 'cuadrícula, insertar tabla, filas y columnas',
   'insert.table-dialog': 'tamaño de tabla, tabla personalizada, elegir filas y columnas',
   'insert.Picture': 'imagen, foto, insertar imagen, png, jpg',
-  'insert.svgAssets': 'ilustraciones, iconos, pegatinas, clip art, svg',
   'insert.Chart': 'gráfico, gráfica, diagrama, insertar gráfico',
   'insert.shape': 'figura, rectángulo, círculo, flecha, dibujar forma',
   'insert.textBox': 'cuadro de texto, caja de texto, marco de texto, texto flotante',

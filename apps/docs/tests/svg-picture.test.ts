@@ -21,7 +21,7 @@ import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-doc
 import { contextMenuItems } from '../src/renderer/context-menu-model'
 import { openLinkedSvgPicture } from '../src/web-svelte/linked-picture'
 import { linkHost, svgEditing } from '../src/web-svelte/link-host'
-import { insertSvgAsset } from '../src/web-svelte/svg-assets'
+import { insertLibraryItem } from '../src/web-svelte/library-insert'
 
 // jsdom has no canvas: the PNG fallback is a stand-in that records what it was drawn from
 const PNG = 'iVBORw0KGgo='
@@ -195,18 +195,28 @@ it('a copied svg picture pastes with its SVG', async () => {
   expect(attrs.imageDataUrl).toBe(`data:image/png;base64,${PNG}`)
 })
 
-it('an SVG asset is inserted as an svg picture fitted to the column', async () => {
+it('an SVG asset from the SVG library is inserted as an svg picture fitted to the column', async () => {
+  // Insert › Picture › SVG library (docs/spec/docs-insert-ui.md, Picture; libraries.md, 5)
   const { editor } = await blankDocument()
   const wide = ICON.replace('width="40" height="20"', 'width="1240" height="620"')
-  const fetcher = vi.fn(async () => new Response(wide)) as unknown as typeof fetch
-  const asset = { id: 'rocket', name: 'Rocket', url: 'https://example.invalid/rocket.svg' }
-  expect(await insertSvgAsset(editor, asset, () => true, { fetcher, rasterize })).toBe(true)
+  const file: OfficeFile = {
+    id: 'rocket',
+    name: 'Rocket.svg',
+    bytes: new TextEncoder().encode(wide),
+    mimeType: 'image/svg+xml',
+    lastModified: 1,
+  }
+  const item = { library: 'svg-assets', file } as const
+  expect(await insertLibraryItem(editor, item, () => true, { rasterize })).toBe(true)
   const { attrs } = pictureAt(editor)!
   expect(attrs).toMatchObject({ imageWidthPx: 620, imageHeightPx: 310 })
-  expect(attrs.label).toContain('Rocket.svg')
+  expect(attrs.label).toContain('Rocket')
   expect(svgTextOf(String(attrs.imageSvg))).toBe(wide)
-  // a stale insert does nothing
-  expect(await insertSvgAsset(editor, asset, () => false, { fetcher, rasterize })).toBe(false)
+  // a stale insert does nothing, nor an item that is no picture
+  expect(await insertLibraryItem(editor, item, () => false, { rasterize })).toBe(false)
+  expect(
+    await insertLibraryItem(editor, { library: 'sounds', sound: 'pop', name: 'Pop' }, () => true),
+  ).toBe(false)
 })
 
 it('the menu offers Edit in the SVG Vector editor only on svg pictures with linked tabs and the SVG switch', async () => {

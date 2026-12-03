@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SVG pictures in Docs (docs/spec/docs-insert-ui.md, SVG pictures): an SVG asset inserted
-// from Insert › SVG assets shows as an SVG picture, and a plain SVG icon edited in the SVG
+// from Insert › Image › SVG library shows as an SVG picture, and a plain SVG icon edited in the SVG
 // Vector editor through a linked tab comes back changed.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, featureSvg, featureSvgOff } from './helpers'
@@ -33,15 +33,20 @@ async function newDoc(page: Page): Promise<FrameLocator> {
 test('an SVG asset inserted in Docs appears as an svg picture', async ({ page }) => {
   const docs = await newDoc(page)
   await docs.locator('.ribbon-tabs').getByRole('tab', { name: 'Insert', exact: true }).click()
-  await docs.getByRole('button', { name: 'SVG assets', exact: true }).click()
-  const tiles = docs.locator('[data-svg-asset]')
+  // Insert › Image › SVG library: the shell's SVG library, to insert into this document
+  // (docs/spec/docs-insert-ui.md, Picture)
+  await docs.locator('[data-command="insert.Picture"]').click()
+  await docs.locator('[data-command="insert.Picture.svgLibrary"]').click()
+  const library = page.locator('#library-dialog')
+  await expect(library).toHaveAttribute('data-library', 'svg-assets')
+  await expect(page).toHaveURL(/#\/svg-assets\?insert=/)
+  const tiles = library.locator('[data-svg-asset]')
   await expect(tiles.first()).toBeVisible({ timeout: 30_000 })
   await tiles.first().click()
+  await expect(library).toHaveCount(0)
   const picture = docs.locator('img.doc-protected-img')
   await expect(picture).toHaveCount(1, { timeout: 30_000 })
   await expect(picture).toHaveAttribute('src', /^data:image\/svg\+xml;base64,/)
-  // the panel closed after the insert
-  await expect(docs.locator('[data-svg-assets]')).toHaveCount(0)
 })
 
 test('a plain SVG icon in Docs is edited in the SVG Vector editor and the page shows the change', async ({

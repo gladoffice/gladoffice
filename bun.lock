@@ -156,7 +156,6 @@
         "@gladoffice/platform": "*",
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/stylepick": "*",
-        "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
         "@noble/hashes": "^2.0.1",
         "cfb": "^1.2.2",

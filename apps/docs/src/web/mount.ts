@@ -92,7 +92,7 @@ import '@gladoffice/ui/dropdown.css'
 import '@gladoffice/ui/ribbon-collapse.css'
 import '@gladoffice/ui/ai-panel-prefs.css'
 import '@gladoffice/ui/image-viewer.css'
-import { linkHost } from '../web-svelte/link-host'
+import { useHostLinks } from '../web-svelte/link-host'
 import '../renderer/tiptap.css'
 import '../renderer/styles.css'
 import '../renderer/styles-table-dialogs.css'
@@ -131,11 +131,8 @@ export async function mountEditor(
       : error
   let disposed = false
   const cleanups: Array<() => void> = []
-  // the shell's linked tabs (docs/spec/image-editor.md, Linked tab)
-  linkHost.openLinked = context.openLinked
-  cleanups.push(() => {
-    if (linkHost.openLinked === context.openLinked) linkHost.openLinked = undefined
-  })
+  // the shell's linked tabs and libraries (link-host.ts)
+  cleanups.push(useHostLinks(context))
   let agent: ReturnType<typeof createDocsAgentMount>
   const dispose = () => {
     if (disposed) return
@@ -862,6 +859,11 @@ export async function mountEditor(
       get agentTrack() {
         return agent?.track
       },
+      insertLibraryItem: async (item) =>
+        void (await import('../web-svelte/library-insert')).insertInto(
+          () => (disposed ? undefined : controller?.editor),
+          item,
+        ),
       // the workspace control's Undo and Redo (agent-rpc.md), without moving focus out of the dock
       undo() {
         const editor = controller?.editor

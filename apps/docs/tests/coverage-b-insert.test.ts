@@ -11,6 +11,7 @@ import { htmlLang } from '@gladoffice/i18n'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import Insert from '../src/web-svelte/Insert.svelte'
+import { linkHost } from '../src/web-svelte/link-host'
 import { nativeRetirementDocs } from './helpers/native-retirement-docs'
 
 type View = Awaited<ReturnType<typeof nativeRetirementDocs>>
@@ -133,7 +134,12 @@ it('Insert › Image inserts the picked picture into the document, one undo step
   const component = mount(Insert, { target, props })
   try {
     flushSync()
+    // Insert › Picture › Upload image (docs/spec/docs-insert-ui.md, Picture); without the
+    // shell's libraries the menu has only Upload image
     click(button(target, 'insert.Picture'))
+    flushSync()
+    expect(target.querySelector('[data-command="insert.Picture.imageLibrary"]')).toBeNull()
+    click(button(target, 'insert.Picture.upload'))
     let picture: Record<string, unknown> | null = null
     await vi.waitFor(() => {
       editor.state.doc.forEach((node) => {
@@ -155,6 +161,61 @@ it('Insert › Image inserts the picked picture into the document, one undo step
     })
     expect(left).toBe(0)
   } finally {
+    await unmount(component)
+    editor.destroy()
+    target.remove()
+  }
+})
+
+it("Insert › Image's Image library and SVG library open the shell's libraries to insert here", async () => {
+  const openLibrary = vi.fn()
+  linkHost.openLibrary = openLibrary
+  const editor = new Editor({
+    element: document.body.appendChild(document.createElement('div')),
+    extensions: editorExtensions,
+    content: '<p>Alpha paragraph</p>',
+  })
+  const props: ComponentProps<typeof Insert> = createComponentProps({
+    editor,
+    lang: 'en',
+    hasDoc: true,
+    dropdown: null,
+    setDropdown: (updater: (previous: string | null) => string | null) => {
+      props.dropdown = updater(props.dropdown)
+    },
+    header: null,
+    onHeader: vi.fn(),
+    footer: null,
+    onFooter: vi.fn(),
+    onPageNumFormat: vi.fn(),
+    onInsertField: vi.fn(),
+    onHfEdit: vi.fn(),
+    canComment: true,
+    onNewComment: vi.fn(),
+    isProtected: false,
+    commentsAllowed: false,
+    onTableInserted: vi.fn(),
+    pickImage: vi.fn(async () => null),
+    onError: vi.fn(),
+  })
+  const target = document.body.appendChild(document.createElement('div'))
+  const component = mount(Insert, { target, props })
+  try {
+    flushSync()
+    for (const [row, library] of [
+      ['insert.Picture.imageLibrary', 'pictures'],
+      ['insert.Picture.svgLibrary', 'svg-assets'],
+    ] as const) {
+      click(button(target, 'insert.Picture'))
+      flushSync()
+      click(button(target, row))
+      expect(openLibrary).toHaveBeenLastCalledWith(library, { insert: true })
+    }
+    // the menu has no SVG assets panel of its own any more
+    expect(target.querySelector('[data-command="insert.svgAssets"]')).toBeNull()
+    expect(props.pickImage).not.toHaveBeenCalled()
+  } finally {
+    linkHost.openLibrary = undefined
     await unmount(component)
     editor.destroy()
     target.remove()

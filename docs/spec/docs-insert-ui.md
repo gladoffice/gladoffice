@@ -125,14 +125,20 @@ Vector editor). Docs keeps an SVG picture as SVG, the way Word does.
   (Edit in the SVG Vector editor) the save re-points `a:blip` at the new PNG and writes a
   new svgBlip on the new SVG (`replaceImage.svg`); a raster replacement drops the svgBlip,
   as before.
-- **SVG assets.** The Insert ribbon's Illustrations group has an **SVG assets** button
-  after Picture. It opens a ribbon panel (like the Shapes gallery) holding the shared
-  picker (`@gladoffice/svg/asset-picker`, loaded with `import()` when the panel first
-  opens; nothing of it is in Docs' first open, `tools/check-web-build.mjs`). Choosing an
-  asset fetches its file (`fetchSvgAsset`), closes the panel and inserts it at the caret
-  as an SVG picture named after the asset; an animated asset is a still picture (above).
-  It is offered in every build, `FEATURE_SVG` on or off (svg-editor.md, Feature switch),
-  and like Picture it needs an editable document.
+- **Picture** (owner decision, 2026-12-03): the Insert ribbon's **Image** button
+  (`data-command="insert.Picture"`) opens a menu of three: **Upload image…** (the file
+  picker, as the button did before; `insert.Picture.upload`), **Image library…** and **SVG
+  library…** (`insert.Picture.imageLibrary`, `insert.Picture.svgLibrary`). The two
+  libraries are the shell's (libraries.md), opened to insert into this document
+  (`EditorContext.openLibrary(…, { insert: true })`, kept in `linkHost.openLibrary`); they
+  show only where the host has them, and SVG library only with `FEATURE_SVG` on. The chosen
+  item comes back as `insertLibraryItem` (`web-svelte/library-insert.ts`, loaded on the
+  first insert): a picture is inserted at the caret as an uploaded image is, named after
+  it; an SVG asset as an SVG picture over its PNG fallback (above), an animated asset as a
+  still picture. Like every insert it needs an editable document.
+- The former **SVG assets** button after Picture and its ribbon panel (the shared picker in
+  a shape-palette card) are removed, with their strings; the shell's SVG library replaces
+  them.
 - **Edit in the SVG Vector editor.** The right-click menu of an SVG picture offers it after
   Edit image in a new tab, when the document can be edited, the host has linked tabs
   (`linkHost.openLinked`) and `FEATURE_SVG` is on; raster pictures do not offer it. It
@@ -149,7 +155,10 @@ svgBlip over the new PNG`, `a resized picture keeps its svgBlip`; (`apps/docs/te
   `an svg picture saves as an svgBlip over its PNG`, `an opened svgBlip picture keeps its
 SVG through open and save`, `an animated svg picture shows and rasterises still`,
   `a raster replacement drops the picture's SVG`, `a copied svg picture pastes with its
-SVG`, `an SVG asset is inserted as an svg picture fitted to the column`,
+SVG`, `an SVG asset from the SVG library is inserted as an svg picture fitted to the
+column`; (`apps/docs/tests/coverage-b-insert.test.ts`) `Insert › Image inserts the picked
+picture into the document, one undo step`, `Insert › Image's Image library and SVG library
+open the shell's libraries to insert here`;
   `the menu offers Edit in the SVG Vector editor only on svg pictures with linked tabs and
 the SVG switch`, `saving the linked svg replaces the picture's SVG and PNG as one undo
 step`; E2E (`e2e/web/docs-svg.spec.ts`) `an SVG asset inserted in Docs appears as an svg

@@ -77,11 +77,6 @@
     <rect x="3.02" y="3.85" width="9.96" height="8.3" rx="0.66" />
     <circle cx="5.84" cy="6.51" r="0.91" />
     <path d="M 3.44 11.32 6.76 8 l 2.49 2.49 1.66 -1.66 1.66 1.66" />
-  {:else if kind === 'SvgAssets'}
-    <path d="M 3.5 12.5 C 4.5 5, 11.5 11, 12.5 3.5" />
-    <rect x="2.5" y="11.5" width="2" height="2" />
-    <rect x="11.5" y="2.5" width="2" height="2" />
-    <path d="M 3.5 12.5 L 8 9.5" stroke-dasharray="1 1" />
   {:else if kind === 'Model3d'}
     <path d="M 8 2.4 L 13 5.2 V 10.8 L 8 13.6 L 3 10.8 V 5.2 Z" />
     <path d="M 3 5.2 L 8 8 L 13 5.2 M 8 8 V 13.6" />

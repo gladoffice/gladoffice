@@ -46,7 +46,6 @@ export default {
   'insert.table': '표 삽입, 표 그리드, 행과 열',
   'insert.table-dialog': '표 삽입, 표 크기 지정, 표 행 열 수',
   'insert.Picture': '이미지 삽입, 그림 넣기, 사진 추가, PNG, JPG',
-  'insert.svgAssets': '클립아트, 일러스트, 아이콘, 스티커, SVG 자료',
   'insert.Chart': '차트 삽입, 그래프 넣기, 도표',
   'insert.shape': '도형 삽입, 사각형, 원, 화살표',
   'insert.textBox': '텍스트 상자, 글상자, 떠 있는 글상자',

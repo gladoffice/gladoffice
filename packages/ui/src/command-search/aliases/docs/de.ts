@@ -46,7 +46,6 @@ export default {
   'insert.table': 'tabelle einfügen, tabellenraster, zeilen und spalten',
   'insert.table-dialog': 'tabellengröße wählen, tabelle erstellen, tabelle konfigurieren',
   'insert.Picture': 'bild einfügen, foto einfügen, PNG, JPG',
-  'insert.svgAssets': 'illustrationen, icons, clipart, sticker, SVG-Bibliothek',
   'insert.Chart': 'diagramm einfügen, grafik, schaubild',
   'insert.shape': 'form einfügen, rechteck, kreis, pfeil, zeichnung',
   'insert.textBox': 'textfeld einfügen, textrahmen, frei platzierbarer text',
