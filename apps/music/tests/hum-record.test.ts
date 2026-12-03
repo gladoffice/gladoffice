@@ -6,7 +6,9 @@ import HumRecord from '../src/hum/HumRecord.svelte'
 import { MusicController } from '../src/controller.svelte'
 import { en, translate, type MusicKey } from '../src/strings'
 import type { HumAudio, HumTake } from '../src/hum/record'
-import { humTargetAt } from '../src/hum/target'
+
+/** where the take goes, as the toolbar takes it when Record melody is pressed */
+const humTargetAt = (controller: MusicController) => controller.recordTarget()
 
 const { startHumTake } = vi.hoisted(() => ({ startHumTake: vi.fn<() => Promise<HumTake>>() }))
 vi.mock('../src/hum/record', () => ({ MAX_TAKE_SECONDS: 120, startHumTake }))

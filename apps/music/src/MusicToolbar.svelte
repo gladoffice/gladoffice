@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { canOpenMicrophone } from '@gladoffice/platform/microphone'
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import FileMenu, { type FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
@@ -9,7 +8,6 @@
   import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import type { Params } from '@gladoffice/i18n'
   import { BPM_RANGE } from '@gladoffice/music-core'
-  import { humTargetAt, type PressedTarget } from './hum/target'
   import { LIBRARY_ICON } from './music-library-icon'
   import { MP3_EXPORT_ENABLED, type AudioFormat } from './audio-encode'
   import type { MetronomeSettings } from './metronome'
@@ -117,11 +115,19 @@
   // the one AI mark (docs/spec/ai.md, AI mark), loaded with the AI button, which shows only
   // once a provider is configured: not in Music's first open
   const aiMark = lazyPart(() => import('@gladoffice/ui/svelte/AiMark.svelte'))
-  // Record melody (docs/spec/music/hum.md): shown where a microphone can be opened, its
-  // dialog and analysis loaded on the first press
-  const canHum = canOpenMicrophone() && typeof AudioContext !== 'undefined'
+  // Record melody (docs/spec/music/hum.md): shown where a microphone can be opened (checked
+  // here inline: the first open loads no hum or microphone module), its dialog, capture and
+  // analysis loaded on the first press
+  const canHum =
+    typeof navigator !== 'undefined' &&
+    !!navigator.mediaDevices?.getUserMedia &&
+    typeof AudioContext !== 'undefined'
   const humRecord = lazyPart(() => import('./hum/HumRecord.svelte'))
-  let humAt = $state<{ x: number; y: number; target: PressedTarget } | null>(null)
+  let humAt = $state<{
+    x: number
+    y: number
+    target: ReturnType<MusicController['recordTarget']>
+  } | null>(null)
 
   const fileItems: FileMenuItem[] = $derived([
     {
@@ -415,7 +421,7 @@
           if (player.playing) player.pause()
           // where the take goes is taken now: a selection made or a track deleted while the
           // dialog loads never sends it elsewhere
-          humAt = humAt ? null : { x: box.left, y: box.bottom, target: humTargetAt(controller) }
+          humAt = humAt ? null : { x: box.left, y: box.bottom, target: controller.recordTarget() }
         }}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true"

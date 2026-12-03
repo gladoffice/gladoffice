@@ -102,7 +102,9 @@ never opens the microphone for such a score). Pressing it stops playback and onl
 asks for the microphone (the browser's prompt); nothing records before that press. A setup
 that fails after the microphone opened releases it at once. The dialog, its capture and
 analysis and the Worker load on the first press and are kept for an offline first use (the
-Music kind's `onUseAfterOpen`, architecture.md › Chunk grouping rules).
+Music kind's `onUseAfterOpen`, architecture.md › Chunk grouping rules). Music's first open
+holds only the button: its microphone check is inline and where the take goes is taken by
+the controller (`recordTarget`), so the toolbar imports no hum or microphone module.
 
 The dialog (a popover by the button) goes through these states:
 
@@ -195,7 +197,8 @@ change. Acceptance:
 `Record melody never opens the microphone for a score it cannot edit`,
 `Record melody ends a take at its limit in the capture, with no frames drawn`,
 `Record melody releases the microphone when the take cannot be set up`,
-`editor-preload.json keeps Record melody for a first offline use of Music`.
+`editor-preload.json keeps Record melody for a first offline use of Music`,
+`Music's toolbar reaches no hum module statically`.
 
 ## Agent and command line
 

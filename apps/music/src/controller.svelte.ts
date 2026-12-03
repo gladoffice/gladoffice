@@ -95,6 +95,21 @@ export class MusicController {
     this.countTracks(doc)
   }
 
+  /**
+   * Where a Record melody take goes (docs/spec/music/hum.md, Insert): the selected note's
+   * bar, else the form's first section's first bar, in the staff's track, with that track's
+   * serial. Taken when the button is pressed, so nothing done while the dialog loads moves it.
+   */
+  recordTarget(): { section: string; bar: number; track: string; serial: number | undefined } {
+    const focus = this.selection?.focus
+    return {
+      section: focus?.section ?? this.doc.form[0] ?? this.doc.sections[0]!.id,
+      bar: focus?.bar ?? 1,
+      track: this.track,
+      serial: this.trackSerial(this.track),
+    }
+  }
+
   /** The serial of the track with this id now, so a holder can tell it from a later one. */
   trackSerial(id: string): number | undefined {
     return this.trackSerials.get(id)

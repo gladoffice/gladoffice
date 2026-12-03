@@ -17,7 +17,7 @@
   import type { MusicKey } from '../strings'
   import { hearTake } from './hear'
   import { startHumTake, type HumTake } from './record'
-  import { humTargetAt, trackReplaced, type PressedTarget } from './target'
+  import { trackReplaced, type PressedTarget } from './target'
 
   /** Record melody (docs/spec/music/hum.md): count-in, take, analysis, preview, Insert. */
   let {
@@ -35,7 +35,7 @@
     countIn: number
     at: { x: number; y: number }
     /**
-     * where the take goes, taken when Record melody was pressed (`humTargetAt`): a selection
+     * where the take goes, taken when Record melody was pressed (`recordTarget`): a selection
      * made while this loads never moves it, and a track deleted meanwhile closes it
      */
     target?: PressedTarget
@@ -47,7 +47,7 @@
   const titleId = $props.id()
 
   function settle(at: MusicController, given: PressedTarget | undefined) {
-    const target = given ?? humTargetAt(at)
+    const target = given ?? at.recordTarget()
     const clef = at.doc.tracks.find((track) => track.id === target.track)?.clef
     return { target, setting: humSetting(at.doc, target), clef }
   }
