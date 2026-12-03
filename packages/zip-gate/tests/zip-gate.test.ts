@@ -206,6 +206,21 @@ describe('directory entries', () => {
     }
   })
 
+  it('takes an entry with the DOS directory attribute as a directory, as JSZip does', async () => {
+    // no trailing slash: JSZip still reads it as a directory and never inflates it, while
+    // fflate's unzipSync allocates every byte it declares
+    const zip = new JSZip()
+    for (let i = 0; i < 8; i++) zip.file(`d${i}`, '', { compression: 'DEFLATE' })
+    const bytes = (await zip.generateAsync({ type: 'nodebuffer' })) as Buffer
+    for (let at = bytes.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02])); at >= 0;) {
+      bytes.writeUInt32LE(0x10, at + 38)
+      bytes.writeUInt32LE(1536 * KB, at + 24)
+      at = bytes.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]), at + 4)
+    }
+    expect((await JSZip.loadAsync(bytes)).file(/d0/)).toEqual([])
+    await expect(assertZipInflatesWithinLimits(bytes, LIMITS)).rejects.toThrow(/directory/)
+  })
+
   it('accepts ordinary empty directory entries', async () => {
     const zip = new JSZip()
     zip.folder('word/media')

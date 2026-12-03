@@ -91,6 +91,8 @@ interface ScannedPart {
   usize: number
   /** first byte of the (compressed) data inside the archive */
   dataStart: number
+  /** a trailing slash or the DOS directory attribute, as JSZip reads it */
+  directory: boolean
 }
 
 /**
@@ -108,7 +110,7 @@ export async function assertZipInflatesWithinLimits(
   // read as JSZip reads it, ZIP64 included (central-directory.ts); the part count, directory
   // entries included, is capped from the end record before any record is read
   const scanned: ScannedPart[] = readCentralDirectory(bytes, limits.maxParts)
-  const parts = scanned.filter((part) => !part.name.endsWith('/'))
+  const parts = scanned.filter((part) => !part.directory)
   if (parts.length > limits.maxParts) {
     throw new Error(`zip rejected: ${parts.length} parts exceeds the ${limits.maxParts} limit`)
   }
@@ -133,7 +135,7 @@ export async function assertZipInflatesWithinLimits(
   // and fflate's unzipSync allocates what it declares (templates, compressed MusicXML), so
   // a directory may declare 0 bytes only and adds nothing to the declared limits.
   for (const part of scanned) {
-    if (!part.name.endsWith('/')) continue
+    if (!part.directory) continue
     if (part.usize !== 0)
       throw new Error(
         `zip rejected: directory entry ${part.name} declares ${part.usize} uncompressed bytes`,
