@@ -116,6 +116,24 @@ const OWN_ENTRY =
   /^(?:mimetype|workbook\.json|names\.txt|media\.txt|sheets\/[a-km-z2-9]{6}\.gst|styles\/[0-9a-f]{6,64}\.txt|cache\/[a-km-z2-9]{6}\.tsv)$|^(?:marks|parts|media)\//
 
 /**
+ * The entries a package with a readable `workbook.json` holds by the format's own names, as a
+ * test (docs/spec/gladdoc.md, the CLI's folder write, Ownership): the files a folder save may
+ * replace or remove. Undefined without one: then none is the package's.
+ */
+export function gladsheetListedEntries(
+  entries: GladsheetFiles,
+): ((name: string) => boolean) | undefined {
+  const manifest = entries.get('workbook.json')
+  try {
+    const json: unknown = manifest && JSON.parse(new TextDecoder().decode(manifest))
+    if (!json || typeof json !== 'object') return undefined
+  } catch {
+    return undefined
+  }
+  return (name) => OWN_ENTRY.test(name)
+}
+
+/**
  * The entries the decoder never reads (a note someone put in the folder), as `unknown-entry`
  * warnings: a save leaves them out (docs/format/gladsheet.md, Validation). Dot-files of the
  * folder form are never entries.

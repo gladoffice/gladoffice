@@ -18,7 +18,6 @@ import {
   readdirSync,
   readSync,
   realpathSync,
-  renameSync,
   rmdirSync,
   rmSync,
   statSync,
@@ -43,13 +42,15 @@ export const GLAD_LIMITS: ZipLimits = {
 
 const hidden = (name: string) => name.startsWith('.')
 
-/** A safe relative entry path: no empty, dot, `..` or absolute segment. */
+/**
+ * A safe relative entry path: no empty, dot, `..` or absolute segment, no `\` or `:` (so no
+ * drive or UNC prefix either), a part at most 255 UTF-8 bytes and the path at most 1,024.
+ */
 function assertEntryPath(name: string): void {
   const parts = name.split('/')
-  // a name part at most 255 UTF-8 bytes and the path at most 1,024, as the app's folder save
   if (
     !name ||
-    name.includes('\\') ||
+    /[\\:]/.test(name) ||
     Buffer.byteLength(name) > 1024 ||
     parts.some((p) => !p || p === '.' || p === '..' || hidden(p) || Buffer.byteLength(p) > 255)
   )
@@ -96,7 +97,9 @@ function walk(dir: string, prefix: string, found: Listing, maxParts: number): bo
       found.kinds.set(rel, 'other')
       keeps = true
     }
-    if (found.files.length > maxParts) throw notPackage(dir, `more than ${maxParts} files`)
+    // folders and links count too: a tree of empty folders is refused while it is listed
+    if (found.kinds.size > maxParts)
+      throw notPackage(dir, `more than ${maxParts} files and folders`)
   }
   return keeps
 }
@@ -113,9 +116,14 @@ const changed = (path: string) =>
     reason: 'invalid_file',
   })
 
-/** Refuse `path` unless the folder that holds it is still inside the package's real `root`. */
+/**
+ * Refuse `path` unless the folder that holds it (its nearest folder that exists, before one is
+ * made) is still inside the package's real `root`.
+ */
 function assertInside(root: string, path: string): void {
-  const parent = realpathSync(dirname(path))
+  let folder = dirname(path)
+  while (!existsSync(folder) && dirname(folder) !== folder) folder = dirname(folder)
+  const parent = realpathSync(folder)
   if (parent !== root && !parent.startsWith(root + sep))
     throw new CliError(EXIT.file, `${path} is outside the package folder`, undefined, {
       reason: 'invalid_file',
@@ -156,11 +164,18 @@ export function readPackageFolder(
   dir: string,
   limits: ZipLimits = DEFAULT_ZIP_LIMITS,
 ): PackageEntries {
-  return readListed(dir, limits).entries
+  return readListed(dir, limits, realpathSync(dir)).entries
 }
 
-/** The entries of a package folder and the listing they were read from. */
-function readListed(dir: string, limits: ZipLimits): { entries: PackageEntries; listing: Listing } {
+/**
+ * The entries of a package folder and the listing they were read from; `root` is the folder's
+ * real path, resolved before the listing, that every file read must still be inside.
+ */
+function readListed(
+  dir: string,
+  limits: ZipLimits,
+  root: string,
+): { entries: PackageEntries; listing: Listing } {
   const listing: Listing = { files: [], kinds: new Map(), keeps: new Set() }
   walk(dir, '', listing, limits.maxParts)
   const names = listing.files
@@ -174,7 +189,6 @@ function readListed(dir: string, limits: ZipLimits): { entries: PackageEntries; 
       throw notPackage(dir, `its files are over ${limits.maxTotalBytes} bytes in all`)
   }
   // the checks above hold for what is read: one descriptor per file, inside the package
-  const root = realpathSync(dir)
   const entries: PackageEntries = new Map()
   let left = limits.maxTotalBytes
   for (const name of names.sort()) {
@@ -226,14 +240,11 @@ function pruneEmpty(dir: string, root: string): void {
   }
 }
 
-/** Letter case folded: package names are compared so on every system. */
-const fold = (name: string) => name.toLowerCase()
-
-/** Where an owned file a folder now replaces waits until every write has succeeded. */
-const backupOf = (rel: string) => {
-  const at = rel.lastIndexOf('/') + 1
-  return `${rel.slice(0, at)}.${rel.slice(at)}.gladoffice-backup`
-}
+/**
+ * A name folded as a case-insensitive or normalising volume may see it (NFC, then lower case):
+ * names that fold equal are one file there.
+ */
+const fold = (name: string) => name.normalize('NFC').toLowerCase()
 
 /** the manifests a package's reader starts from: written after every file they name */
 const MANIFESTS = ['document.json', 'workbook.json']
@@ -249,42 +260,74 @@ const conflict = (path: string, why: string) =>
     reason: 'invalid_file',
   })
 
+/** A save this folder cannot take in place (a file↔folder change, a rename by case alone). */
+const anotherName = (path: string, why: string) =>
+  new CliError(EXIT.file, `${path}: ${why}; save under another name`, undefined, {
+    reason: 'output_exists',
+    suggestion: 'save under another name (a new folder), then remove the old one',
+  })
+
+/** Which entries of a folder's previous package GladOffice owns, from its old entries. */
+type OwnTest = (name: string) => boolean
+
 /**
- * Write `entries` as the folder `dir`, with the rules of the app's folder save
- * (`@gladoffice/platform/package-folder`, docs/spec/gladdoc.md, Ownership): plan, then
- * write, and remove only what GladOffice owns, the regular files this save's listing found
- * as the package. The plan lists the folder once and refuses, before anything is written, a
- * bad name (a part over 255 bytes included), two entries that differ only in letter case, an
- * entry that is a file and a folder of others at once, a link on an entry's way, anything
- * not owned where a file goes (a folder, a link, a special file), and a folder the package's
- * reader could not open again (count). Names are compared case-folded. Then a file whose
- * bytes are unchanged is not touched, a new or changed one is replaced atomically
- * (`mimetype` first, the manifest last); an owned file where a folder now goes is renamed to
- * a backup beside it, deleted once every write succeeded and put back if one fails. Owned
- * files the package no longer has are removed after, one by one, and their folders only when
- * left empty. Refused while a GladOffice tab has the folder open. Returns the paths written
- * and removed.
+ * The codec's ownership rule (docs/spec/gladdoc.md, the CLI's folder write, Ownership): from
+ * the folder's old entries, a test for the entries its previous manifest lists, or undefined
+ * when it holds no readable manifest (then nothing is owned).
+ */
+export type PackageOwner = (
+  old: PackageEntries,
+) => OwnTest | undefined | Promise<OwnTest | undefined>
+
+/** The parent folders of `path`, nearest last (`a/b/c` gives `a`, `a/b`). */
+function parentsOf(path: string): string[] {
+  const out: string[] = []
+  for (let at = path.indexOf('/'); at > 0; at = path.indexOf('/', at + 1))
+    out.push(path.slice(0, at))
+  return out
+}
+
+/**
+ * Write `entries` as the folder `dir`, with the rules of docs/spec/gladdoc.md (the CLI's
+ * folder write): plan, then write. The folder's real path is resolved once and every step
+ * goes under it. GladOffice owns `mimetype`, the manifest and what `owner` says the previous
+ * manifest lists; nothing when there is none. The plan lists the folder once and refuses,
+ * before anything is written, a bad name, two entries (or folders) that fold equal, an entry
+ * that is a file and a folder of others at once, a link on an entry's way, a file↔folder
+ * change, a name that folds equal to a different existing one (a case-only or
+ * normalisation-only rename included), a file not owned where a file goes, and a folder its
+ * reader could not open again (count, a part's bytes as written, the total). Then a new or
+ * changed file is replaced atomically (`mimetype` first, the manifest last), and after every
+ * write the owned files the package no longer has are removed, each still a regular file, and
+ * their folders only when left empty. Refused while a GladOffice tab has the folder open.
+ * Returns the paths written and removed.
  */
 export async function writePackageFolder(
   dir: string,
   entries: PackageEntries,
   limits: ZipLimits = DEFAULT_ZIP_LIMITS,
+  owner: PackageOwner = () => undefined,
 ): Promise<{ written: string[]; removed: string[] }> {
-  // the entries: safe names, none the same as another but for letter case, none both a
-  // file and a folder of others
+  // the entries: safe names, no two files or folders that fold equal, none both a file and a
+  // folder of others
   const byFold = new Map<string, string>()
-  for (const name of entries.keys()) {
-    assertEntryPath(name)
+  const claim = (name: string) => {
     const other = byFold.get(fold(name))
-    if (other !== undefined) throw conflict(name, `differs from ${other} only in letter case`)
+    if (other !== undefined && other !== name)
+      throw conflict(name, `differs from ${other} only in letter case or normalisation`)
     byFold.set(fold(name), name)
   }
-  const folders = new Set<string>()
+  for (const name of entries.keys()) {
+    assertEntryPath(name)
+    claim(name)
+  }
+  const folders = new Set(
+    [...entries.keys()].flatMap(parentsOf).filter((folder) => !entries.has(folder)),
+  )
+  for (const folder of folders) claim(folder)
   for (const name of entries.keys())
-    for (let at = name.indexOf('/'); at > 0; at = name.indexOf('/', at + 1))
-      folders.add(fold(name.slice(0, at)))
-  for (const name of entries.keys())
-    if (folders.has(fold(name))) throw conflict(name, 'both a file and a folder of other entries')
+    if (parentsOf(name).some((folder) => entries.has(folder)))
+      throw conflict(name, 'its folder is also a file of the package')
   await assertNotOpen(realizedPath(dir))
   if (existsSync(dir) && !lstatSync(dir).isDirectory())
     throw new CliError(EXIT.file, `not a folder: ${dir}`, undefined, {
@@ -292,128 +335,112 @@ export async function writePackageFolder(
       suggestion: 'write the ZIP form to a file, or choose a folder path',
     })
   mkdirSync(dir, { recursive: true })
-  for (const name of entries.keys()) assertNoLink(dir, name)
+  // the package root, resolved once: every read, write and removal below goes under it
+  const root = realpathSync(dir)
+  const at = (rel: string) => join(root, ...rel.split('/'))
+  for (const name of entries.keys()) assertNoLink(root, name)
   // the plan: the folder listed once, every refusal before anything is written
-  const { entries: old, listing } = readListed(dir, limits)
-  // the folder as listed, case-folded: what is in each name's way
-  const kindOf = new Map<string, 'file' | 'directory' | 'other'>()
-  for (const [path, kind] of listing.kinds)
-    if (!kindOf.has(fold(path))) kindOf.set(fold(path), kind)
-  const keeps = new Set([...listing.keeps].map(fold))
-  // the owned files: what this listing read as the package, by folded name
-  const owned = new Map<string, string>()
-  for (const name of old.keys()) if (!owned.has(fold(name))) owned.set(fold(name), name)
-  const at = (rel: string) => join(dir, ...rel.split('/'))
-
-  const writes: { name: string; out: Uint8Array; backup: string[] }[] = []
-  const backedUp = new Set<string>()
-  for (const name of writeOrder(entries.keys())) {
-    const backup: string[] = []
-    const parts = name.split('/')
-    for (let i = 1; i < parts.length; i++) {
-      const prefix = parts.slice(0, i).join('/')
-      const kind = kindOf.get(fold(prefix))
-      if (kind === 'other') throw conflict(name, `${prefix} is a link or special file`)
-      // an owned file where a folder now goes waits in a backup until every write succeeded
-      if (kind === 'file' && !backedUp.has(fold(prefix))) {
-        const file = owned.get(fold(prefix))!
-        if (lstatSync(at(backupOf(file)), { throwIfNoEntry: false }))
-          throw conflict(name, `${backupOf(file)} is in the way of ${file}'s backup`)
-        backedUp.add(fold(prefix))
-        backup.push(file)
-      }
-    }
-    const found = kindOf.get(fold(name))
-    if (found === 'other') throw conflict(name, 'a link or special file is in its place')
-    if (found === 'directory')
-      throw conflict(
-        name,
-        keeps.has(fold(name))
-          ? 'a folder holding dot-files or links is in its place'
-          : 'a folder is in its place',
-      )
-    const before = old.get(name)
-    const bytes = entries.get(name)!
-    // a case-only rename is written; a text file a checkout gave CRLF line ends is not
-    // written again for that alone
-    const out = before ? keepLineEnds(name, before, bytes) : bytes
-    if (out) writes.push({ name, out, backup })
+  const { entries: old, listing } = readListed(root, limits, root)
+  const listed = await owner(old)
+  const owns = (name: string) =>
+    !!listed && (name === 'mimetype' || MANIFESTS.includes(name) || listed(name))
+  // the folder as listed, by folded name
+  const named = new Map<string, string[]>()
+  for (const path of listing.kinds.keys())
+    named.set(fold(path), [...(named.get(fold(path)) ?? []), path])
+  /** What is at `path` now; refused when another existing name folds equal to it. */
+  const place = (path: string, entry: string) => {
+    const other = named.get(fold(path))?.find((p) => p !== path)
+    if (other !== undefined)
+      throw anotherName(entry, `${other} and ${path} differ only in letter case or normalisation`)
+    return listing.kinds.get(path)
   }
+
+  const writes: { name: string; out: Uint8Array }[] = []
+  // every file of the folder as it will be, by its size then
+  const sizes = new Map<string, number>()
+  for (const name of writeOrder(entries.keys())) {
+    for (const folder of parentsOf(name)) {
+      const kind = place(folder, name)
+      if (kind === 'file') throw anotherName(name, `the file ${folder} would become a folder`)
+      if (kind === 'other') throw conflict(name, `${folder} is a link or special file`)
+    }
+    const kind = place(name, name)
+    if (kind === 'directory')
+      throw anotherName(
+        name,
+        listing.keeps.has(name)
+          ? 'a folder holding dot-files or links would become a file'
+          : 'a folder would become a file',
+      )
+    if (kind === 'other') throw conflict(name, 'a link or special file is in its place')
+    const before = old.get(name)
+    // a text file a checkout gave CRLF line ends keeps them, and is not written for them alone
+    const out = before ? keepLineEnds(name, before, entries.get(name)!) : entries.get(name)!
+    // a file the previous manifest does not list is never written over (the same bytes are
+    // left: a save that stopped before its manifest can be run again)
+    if (before && out && !owns(name))
+      throw conflict(name, 'a file the package does not list is in its place')
+    const size = (out ?? before!).byteLength
+    if (size > limits.maxPartBytes)
+      throw notPackage(root, `${name} would be ${size} bytes (limit ${limits.maxPartBytes} a file)`)
+    sizes.set(name, size)
+    if (out) writes.push({ name, out })
+  }
+  // removals: the owned files the package no longer has
+  const removals = [...old.keys()].filter((name) => !entries.has(name) && owns(name)).sort()
+  for (const [name, data] of old)
+    if (!entries.has(name) && !owns(name)) sizes.set(name, data.byteLength)
   // the folder as it will be, within the limits its reader opens it with
-  let kept = 0
+  let total = 0
+  for (const size of sizes.values()) total += size
+  if (total > limits.maxTotalBytes)
+    throw notPackage(root, `its files would be over ${limits.maxTotalBytes} bytes in all`)
+  const final = new Set<string>()
+  const add = (path: string) => {
+    final.add(path)
+    for (const folder of parentsOf(path)) final.add(folder)
+  }
+  for (const name of sizes.keys()) add(name)
+  const emptied = new Set(removals.flatMap(parentsOf))
   for (const [path, kind] of listing.kinds)
     if (
       kind === 'other' ||
-      (kind === 'directory' && listing.keeps.has(path) && !folders.has(fold(path)))
+      (kind === 'directory' && (listing.keeps.has(path) || !emptied.has(path)))
     )
-      kept++
-  if (entries.size + folders.size + kept > limits.maxParts)
-    throw notPackage(dir, `the saved folder would hold more than ${limits.maxParts} entries`)
+      add(path)
+  if (final.size > limits.maxParts)
+    throw notPackage(
+      root,
+      `the saved folder would hold more than ${limits.maxParts} files and folders`,
+    )
 
-  const root = realpathSync(dir)
+  // checked before a folder is made and again at the moment of writing: the folder may have
+  // changed since the start (the moment between the last check and the write stays:
+  // docs/spec/gladdoc.md, Known limit)
   const written: string[] = []
-  const backups: string[] = []
-  try {
-    for (const { name, out, backup } of writes) {
-      for (const file of backup) {
-        assertNoLink(dir, file)
-        assertInside(root, at(file))
-        renameSync(at(file), at(backupOf(file)))
-        backups.push(file)
-      }
-      const path = at(name)
-      // checked before a folder is made and again at the moment of writing: the folder may
-      // have changed since the start (the moment between the last check and the write stays:
-      // docs/spec/gladdoc.md, Known limit)
-      assertNoLink(dir, name)
-      mkdirSync(dirname(path), { recursive: true })
-      assertNoLink(dir, name)
-      assertInside(root, path)
-      writeOutput(path, out)
-      written.push(name)
-    }
-  } catch (error) {
-    // each backed-up file goes back: what this save wrote in its place is taken out first
-    for (const file of backups.reverse()) {
-      for (const name of written)
-        if (fold(name).startsWith(`${fold(file)}/`)) {
-          rmSync(at(name), { force: true })
-          pruneEmpty(dirname(at(name)), at(file))
-        }
-      try {
-        rmdirSync(at(file))
-      } catch {
-        // not made, or holding what someone else put there: the backup stays for them
-      }
-      if (!existsSync(at(file))) renameSync(at(backupOf(file)), at(file))
-    }
-    throw error
+  for (const { name, out } of writes) {
+    const path = at(name)
+    assertNoLink(root, name)
+    assertInside(root, path)
+    mkdirSync(dirname(path), { recursive: true })
+    assertNoLink(root, name)
+    assertInside(root, path)
+    writeOutput(path, out)
+    written.push(name)
   }
-  for (const file of backups) rmSync(at(backupOf(file)), { force: true })
-
-  // removals: only owned files, one by one, never recursive; their folders when left empty
+  // then the removals: each still a regular file, one by one, never recursive; their folders
+  // only when left empty
   const removed: string[] = []
-  for (const name of [...old.keys()].sort()) {
-    if (entries.has(name)) continue
-    const renamed = byFold.get(fold(name))
-    if (renamed !== undefined) {
-      // a case-only rename: the old spelling goes only where it is a separate file still
-      const before = lstatSync(at(name), { throwIfNoEntry: false })
-      const now = lstatSync(at(renamed), { throwIfNoEntry: false })
-      if (before?.isFile() && now && before.ino !== now.ino) {
-        assertNoLink(dir, name)
-        assertInside(root, at(name))
-        rmSync(at(name), { force: true })
-        pruneEmpty(dirname(at(name)), dir)
-      }
-      continue
-    }
+  for (const name of removals) {
+    const path = at(name)
+    const folders = parentsOf(name)
+    if (folders.length) assertNoLink(root, folders.at(-1)!)
+    assertInside(root, path)
+    if (!lstatSync(path, { throwIfNoEntry: false })?.isFile()) continue
+    rmSync(path, { force: true })
     removed.push(name)
-    if (backedUp.has(fold(name))) continue
-    assertNoLink(dir, name)
-    assertInside(root, at(name))
-    rmSync(at(name), { force: true })
-    pruneEmpty(dirname(at(name)), dir)
+    pruneEmpty(dirname(path), root)
   }
   return { written, removed }
 }
@@ -462,12 +489,13 @@ export async function writePackage(
   entries: PackageEntries,
   form: PackageForm,
   pack: (entries: PackageEntries) => Uint8Array,
+  owner: PackageOwner,
 ): Promise<Record<string, unknown>> {
   if (form === 'zip') {
     await writeChecked(abs, pack(entries))
     return { form: 'zip', entries: entries.size }
   }
-  const { written, removed } = await writePackageFolder(abs, entries)
+  const { written, removed } = await writePackageFolder(abs, entries, undefined, owner)
   return { form: 'folder', entries: entries.size, written, removed }
 }
 

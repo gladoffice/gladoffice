@@ -207,7 +207,9 @@ export function openModel3dDocx(
     // still named by a block kept as it came (a model inside a line of text)
     if (out.includes(`r:embed="${id}"`)) continue
     const part = targets.get(id)
-    relsXml = relsXml.replace(new RegExp(`<Relationship\\b[^>]*\\bId="${id}"[^>]*/>`), '')
+    // self-closing or closed with its own tag, as relationshipsById reads them
+    const rel = relationshipsById(relsXml).get(id)
+    if (rel) relsXml = relsXml.replace(rel, '')
     const still = [...readRelationships(relsXml, DOC).values()].includes(part ?? '')
     if (part && !still) delete files[part]
   }

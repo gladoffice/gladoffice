@@ -38,9 +38,14 @@ const MAIN_PART: Record<string, OfficeFamily> = {
   'ppt/presentation.xml': 'pptx',
 }
 
+/**
+ * The first `length` bytes of `path`, opened without waiting: a FIFO put in a file's place
+ * after its check is never waited on and gives no bytes.
+ */
 function head(path: string, length: number): Buffer {
-  const fd = openSync(path, 'r')
+  const fd = openSync(path, fsConstants.O_RDONLY | (fsConstants.O_NONBLOCK ?? 0))
   try {
+    if (!fstatSync(fd).isFile()) return Buffer.alloc(0)
     const buf = Buffer.alloc(length)
     return buf.subarray(0, readSync(fd, buf, 0, length, 0))
   } finally {

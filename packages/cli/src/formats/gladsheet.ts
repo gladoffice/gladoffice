@@ -12,6 +12,7 @@ import {
   checkGladsheet,
   gladsheetToXlsx,
   GladsheetError,
+  gladsheetListedEntries,
   hasNewerMinor,
   packGladsheet,
   unpackGladsheet,
@@ -108,7 +109,7 @@ export async function withSheetFile<T>(
 }
 
 /** The issues a person should check (a git merge the text could not see), for a result. */
-const reviewIssues =(files: GladsheetFiles): GladsheetIssue[] =>
+const reviewIssues = (files: GladsheetFiles): GladsheetIssue[] =>
   checkGladsheet(files).filter((i) => i.severity === 'review')
 
 /**
@@ -134,7 +135,13 @@ export async function writeGladsheet(
   } catch (err) {
     return codecError(err, abs)
   }
-  const written = await writePackage(abs, files, options.form, packGladsheet)
+  const written = await writePackage(
+    abs,
+    files,
+    options.form,
+    packGladsheet,
+    gladsheetListedEntries,
+  )
   const review = reviewIssues(files)
   return review.length ? { ...written, review } : written
 }

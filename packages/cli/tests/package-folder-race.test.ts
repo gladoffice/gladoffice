@@ -7,8 +7,11 @@ import * as fs from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readPackageFolder, writePackageFolder } from '../src/package-folder'
-import { folderMimetype } from '../src/sniff'
+import { folderMimetype, packageForm } from '../src/sniff'
 import { tempDir } from './helpers'
+
+/** a previous manifest that lists every file the folder holds */
+const everyFile = () => () => true
 
 /** Runs once after the next listing of a folder whose path ends with `suffix`. */
 let after: { suffix: string; run: () => void } | undefined
@@ -16,6 +19,10 @@ let after: { suffix: string; run: () => void } | undefined
 let afterFstat: (() => void) | undefined
 /** Runs once after the next `lstatSync` of a path ending with `suffix`. */
 let afterLstat: { suffix: string; run: () => void } | undefined
+/** Runs once after the next `statSync` of a path ending with `suffix`. */
+let afterStat: { suffix: string; run: () => void } | undefined
+/** Runs once after the next `renameSync` (a write put in place). */
+let afterRename: (() => void) | undefined
 
 vi.mock('node:fs', async (importOriginal) => {
   const real = await importOriginal<typeof import('node:fs')>()
@@ -44,7 +51,22 @@ vi.mock('node:fs', async (importOriginal) => {
     }
     return out
   }) as typeof real.lstatSync
-  const own = { readdirSync, fstatSync, lstatSync }
+  const statSync = ((path: fs.PathLike, options?: unknown) => {
+    const out = (real.statSync as (p: fs.PathLike, o?: unknown) => unknown)(path, options)
+    const hook = afterStat
+    if (hook && String(path).endsWith(hook.suffix)) {
+      afterStat = undefined
+      hook.run()
+    }
+    return out
+  }) as typeof real.statSync
+  const renameSync = ((from: fs.PathLike, to: fs.PathLike) => {
+    real.renameSync(from, to)
+    const hook = afterRename
+    afterRename = undefined
+    hook?.()
+  }) as typeof real.renameSync
+  const own = { readdirSync, fstatSync, lstatSync, statSync, renameSync }
   return { ...real, default: { ...real, ...own }, ...own }
 })
 
@@ -66,6 +88,8 @@ afterEach(() => {
   after = undefined
   afterFstat = undefined
   afterLstat = undefined
+  afterStat = undefined
+  afterRename = undefined
 })
 
 describe.skipIf(process.platform === 'win32')('package folders that change underway', () => {
@@ -114,6 +138,8 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
           ['media/a.png', bytes('ours')],
           ['media/b.png', bytes('b')],
         ]),
+        undefined,
+        everyFile,
       ),
     ).rejects.toThrow()
     expect(fs.readFileSync(join(outside, 'a.png'), 'utf-8')).toBe('theirs')
@@ -134,9 +160,68 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
           ['mimetype', bytes('m')],
           ['media/deep/a.png', bytes('ours')],
         ]),
+        undefined,
+        everyFile,
+      ),
+    ).rejects.toThrow(/link/)
+    expect(fs.readdirSync(outside)).toEqual([])
+  })
+
+  it('a package root swapped for a link after the start is never written through', async () => {
+    const root = tempDir()
+    const dir = join(root, 'doc.gladdoc')
+    const outside = join(root, 'outside')
+    fs.mkdirSync(outside)
+    await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', bytes('m')],
+        ['old.txt', bytes('o')],
+      ]),
+    )
+    // the same files as the package's, so reading through the swapped root alone fails nothing
+    fs.writeFileSync(join(outside, 'mimetype'), 'm')
+    fs.writeFileSync(join(outside, 'old.txt'), 'o')
+    // the whole folder is swapped while the save lists it
+    after = {
+      suffix: 'doc.gladdoc',
+      run: () => {
+        fs.renameSync(dir, `${dir}-moved`)
+        fs.symlinkSync(outside, dir)
+      },
+    }
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m2')],
+          ['new.txt', bytes('ours')],
+        ]),
+        undefined,
+        everyFile,
       ),
     ).rejects.toThrow()
-    expect(fs.readdirSync(outside)).toEqual([])
+    expect(fs.readdirSync(outside).sort()).toEqual(['mimetype', 'old.txt'])
+    expect(fs.readFileSync(join(outside, 'mimetype'), 'utf-8')).toBe('m')
+  })
+
+  it('a manifest entry that is no longer a regular file is not removed', async () => {
+    const root = tempDir()
+    const dir = join(root, 'doc.gladdoc')
+    await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', bytes('m')],
+        ['old.txt', bytes('o')],
+      ]),
+    )
+    // once the writes are done, old.txt became a link
+    afterRename = () => {
+      fs.rmSync(join(dir, 'old.txt'))
+      fs.symlinkSync(join(root, 'elsewhere'), join(dir, 'old.txt'))
+    }
+    await writePackageFolder(dir, new Map([['mimetype', bytes('m2')]]), undefined, everyFile)
+    expect(fs.lstatSync(join(dir, 'old.txt')).isSymbolicLink()).toBe(true)
   })
 
   it('a folder that gained an entry after the listing is left, not removed', async () => {
@@ -149,7 +234,12 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
       ]),
     )
     after = { suffix: 'old', run: () => fs.writeFileSync(join(dir, 'old', 'new.txt'), 'theirs') }
-    const r = await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))
+    const r = await writePackageFolder(
+      dir,
+      new Map([['mimetype', bytes('m')]]),
+      undefined,
+      everyFile,
+    )
     expect(r.removed).toEqual(['old/a.txt'])
     expect(fs.readFileSync(join(dir, 'old', 'new.txt'), 'utf-8')).toBe('theirs')
   })
@@ -179,5 +269,12 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
     fs.writeFileSync(join(dir, 'mimetype'), 'application/vnd.gladoffice.document+zip')
     afterLstat = { suffix: 'mimetype', run: () => swapForFifo(join(dir, 'mimetype')) }
     expect(folderMimetype(dir)).toBeUndefined()
+  })
+
+  it('a package file swapped for a FIFO is sniffed without waiting for a writer', () => {
+    const file = join(tempDir(), 'doc.gladdoc')
+    fs.writeFileSync(file, 'PK\u0003\u0004 not much of a package')
+    afterStat = { suffix: 'doc.gladdoc', run: () => swapForFifo(file) }
+    expect(packageForm(file, 'gladdoc')).toBeUndefined()
   })
 })

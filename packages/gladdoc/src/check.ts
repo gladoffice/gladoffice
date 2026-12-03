@@ -138,6 +138,30 @@ export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
   return issues
 }
 
+/** Whether `name` is an entry of the package whose `document.json` is `doc`. */
+const listedIn = (doc: GladdocDocument, name: string) =>
+  /^(?:mimetype|document\.json|rels\.txt|raw\/[0-9a-f]{16}\.xml)$|^(?:parts|media)\//.test(name) ||
+  doc.parts.some(
+    (m) =>
+      m.file === name ||
+      (!!m.dir && name.startsWith(`${m.dir}/`) && name.endsWith('.gdt')) ||
+      (!!m.entities && name.startsWith(`${m.entities}/`) && name.endsWith('.xml')),
+  )
+
+/**
+ * The entries a package's `document.json` lists, as a test (docs/spec/gladdoc.md, the CLI's
+ * folder write, Ownership): the files a folder save may replace or remove. Undefined when the
+ * entries hold no readable `document.json`: then none is the package's.
+ */
+export function gladdocListedEntries(files: GladdocFiles): ((name: string) => boolean) | undefined {
+  try {
+    const doc = readChecked(files)
+    return (name) => listedIn(doc, name)
+  } catch {
+    return undefined
+  }
+}
+
 /**
  * The entries the decoder never reads (a note someone put in the folder), as `unknown-entry`
  * warnings: a save leaves them out (docs/format/gladdoc.md, Validation). The decoder reads
@@ -145,18 +169,8 @@ export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
  * fragments and each part's entry or folder. Dot-files of the folder form are never entries.
  */
 function unknownEntries(files: GladdocFiles, doc: GladdocDocument): GladdocIssue[] {
-  const own = (name: string) =>
-    /^(?:mimetype|document\.json|rels\.txt|raw\/[0-9a-f]{16}\.xml)$|^(?:parts|media)\//.test(
-      name,
-    ) ||
-    doc.parts.some(
-      (m) =>
-        m.file === name ||
-        (!!m.dir && name.startsWith(`${m.dir}/`) && name.endsWith('.gdt')) ||
-        (!!m.entities && name.startsWith(`${m.entities}/`) && name.endsWith('.xml')),
-    )
   return [...files.keys()]
-    .filter((name) => !own(name))
+    .filter((name) => !listedIn(doc, name))
     .map((name) => ({
       code: 'unknown-entry' as const,
       path: name,

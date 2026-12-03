@@ -10,7 +10,7 @@ import { basename } from 'node:path'
 import { packPackage, unpackPackage } from '@gladoffice/platform/package-folder'
 import { isGladPackage } from '@gladoffice/platform/zip-head'
 import { flagBool, type ParsedArgs } from '../args'
-import { parseDesign, readFolderEntries } from '../formats/design'
+import { gladListedEntries, parseDesign, readFolderEntries } from '../formats/design'
 import {
   absolutePath,
   assertAllowed,
@@ -90,7 +90,7 @@ export async function unpack(
       undefined,
       { reason: 'output_exists', suggestion: 'choose a new folder' },
     )
-  await writePackageFolder(output, entries, GLAD_LIMITS)
+  await writePackageFolder(output, entries, GLAD_LIMITS, gladListedEntries)
   return {
     summary: `${update ? 'updated' : 'unpacked into'} ${basename(output)} (${doc.pages.length} page(s))`,
     outputPath: output,
