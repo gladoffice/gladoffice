@@ -29,7 +29,8 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     description:
       'Edit a .gladmusic score with a batch of ops, listed in guide("music"): read guide("music", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'detail.check counts the checker findings. importScore requires a new out path.',
+      'detail.check counts the checker findings. importScore requires a new out path. ' +
+      'transcribeAudio, sent alone, writes a hummed or sung melody from a WAV or FLAC file at a bar.',
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       {

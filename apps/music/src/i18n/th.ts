@@ -230,6 +230,8 @@ export default {
   countInOff: 'ไม่นับนำ',
   countInOne: 'นับนำ 1 ห้อง',
   countInTwo: 'นับนำ 2 ห้อง',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'คีย์บอร์ดเปียโน',

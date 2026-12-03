@@ -116,6 +116,19 @@
   // the one AI mark (docs/spec/ai.md, AI mark), loaded with the AI button, which shows only
   // once a provider is configured: not in Music's first open
   const aiMark = lazyPart(loadAiMark)
+  // Record melody (docs/spec/music/hum.md): shown where a microphone can be opened (checked
+  // here inline: the first open loads no hum or microphone module), its dialog, capture and
+  // analysis loaded on the first press
+  const canHum =
+    typeof navigator !== 'undefined' &&
+    !!navigator.mediaDevices?.getUserMedia &&
+    typeof AudioContext !== 'undefined'
+  const humRecord = lazyPart(() => import('./hum/HumRecord.svelte'))
+  let humAt = $state<{
+    x: number
+    y: number
+    target: ReturnType<MusicController['recordTarget']>
+  } | null>(null)
 
   const fileItems: FileMenuItem[] = $derived([
     {
@@ -395,6 +408,42 @@
       <option value="1">{t('countInOne')}</option>
       <option value="2">{t('countInTwo')}</option>
     </select>
+    {#if canHum}
+      <button
+        type="button"
+        class="music-tool music-record-melody"
+        data-command="music.recordMelody"
+        aria-expanded={!!humAt}
+        aria-label={t('recordMelody')}
+        title={t('recordMelodyTooltip')}
+        disabled={!editable || controller.readOnly || controller.lockedElsewhere}
+        onclick={(event) => {
+          const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
+          if (player.playing) player.pause()
+          // where the take goes is taken now: a selection made or a track deleted while the
+          // dialog loads never sends it elsewhere
+          humAt = humAt ? null : { x: box.left, y: box.bottom, target: controller.recordTarget() }
+        }}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path
+            d="M8 1.5a2 2 0 0 0-2 2V8a2 2 0 0 0 4 0V3.5a2 2 0 0 0-2-2zM4 7.5a4 4 0 0 0 8 0M8 11.5v3"
+          /></svg
+        >
+        <span class="music-tool-label">{t('recordMelody')}</span>
+      </button>
+      {#if humAt && humRecord.need()}
+        <humRecord.component
+          {controller}
+          {t}
+          {lang}
+          countIn={metronome.countIn}
+          at={humAt}
+          target={humAt.target}
+          onClose={() => (humAt = null)}
+        />
+      {/if}
+    {/if}
     <label class="music-tempo" title={t('tempo')}>
       <span>{t('bpm')}</span>
       <input
