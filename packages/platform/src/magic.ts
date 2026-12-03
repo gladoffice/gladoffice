@@ -153,6 +153,9 @@ function zipFormat(bytes: Uint8Array): MagicFormat {
   // a .gladsheet package (docs/spec/gladsheet.md), which Sheets opens by its bytes
   if (mimetype === 'application/vnd.gladoffice.spreadsheet+zip')
     return format('gladsheet', 'GladOffice spreadsheet')
+  // a .gladaudio package (docs/format/gladaudio.md), which Audio opens by its bytes
+  if (mimetype === 'application/vnd.gladoffice.audio+zip')
+    return format('gladaudio', 'GladOffice audio project')
   const od = /^application\/vnd\.oasis\.opendocument\.(text|spreadsheet|presentation)$/.exec(
     mimetype ?? '',
   )

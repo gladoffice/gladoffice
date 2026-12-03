@@ -20,7 +20,7 @@ export const CATEGORY_FORMATS: Readonly<Record<string, readonly string[]>> = Obj
     picture:
       'jpg png heic webp gif avif tiff bmp psd ico raw jxl tga dng cr2 cr3 nef arw orf rw2 raf apng',
     vector: 'svg glad ai eps dxf vsdx vsd pub',
-    audio: 'mp3 wav flac ogg opus m4a aac',
+    audio: 'mp3 wav flac ogg opus m4a aac gladaudio',
     music: 'gladmusic musicxml mid mxl abc',
     video: 'mp4 webm mov mkv avi m4v lottie',
     ebook: 'epub azw3 mobi fb2 cbz cbr fbz',

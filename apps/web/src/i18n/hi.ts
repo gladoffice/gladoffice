@@ -629,6 +629,14 @@ export default {
   saveFormat_gladsheet: 'GladOffice स्प्रेडशीट (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice स्प्रेडशीट फ़ोल्डर (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice डिज़ाइन फ़ोल्डर (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
+  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   saveFormat_lottie: 'Lottie एनिमेशन (.json)',
   saveFormat_dotlottie: 'dotLottie एनिमेशन (.lottie)',
   saveFormat_svg_optimized: 'अनुकूलित SVG (.svg)',

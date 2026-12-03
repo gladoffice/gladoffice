@@ -134,6 +134,47 @@
         <string>application/vnd.gladoffice.spreadsheet+zip</string>
       </dict>
     </dict>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>com.gladoffice.gladaudio</string>
+      <key>UTTypeDescription</key>
+      <string>GladOffice audio project</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>com.apple.package</string>
+        <string>public.composite-content</string>
+      </array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>gladaudio</string>
+        </array>
+        <key>public.mime-type</key>
+        <string>application/vnd.gladoffice.audio+zip</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>com.gladoffice.gladaudio.zip</string>
+      <key>UTTypeDescription</key>
+      <string>GladOffice audio project</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.zip-archive</string>
+        <string>public.data</string>
+        <string>public.composite-content</string>
+      </array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>gladaudio</string>
+        </array>
+        <key>public.mime-type</key>
+        <string>application/vnd.gladoffice.audio+zip</string>
+      </dict>
+    </dict>
   </array>
 </dict>
 </plist>

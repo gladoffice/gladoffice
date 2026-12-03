@@ -6,7 +6,7 @@
 ; "<class>_backup"; for each type GladOffice did not invent, put that default back (none:
 ; remove ours, so the machine-wide default such as Office's applies) and list GladOffice's
 ; class under the type's OpenWithProgids. GladOffice's own formats (.glad, .gladdoc,
-; .gladsheet, .gladmusic) stay GladOffice's.
+; .gladsheet, .gladaudio, .gladmusic) stay GladOffice's.
 ; Tauri's installer runs NSIS_HOOK_PREINSTALL before APP_ASSOCIATE, NSIS_HOOK_POSTINSTALL
 ; after it, NSIS_HOOK_PREUNINSTALL before APP_UNASSOCIATE (which writes "<class>_backup"
 ; back as the default) and NSIS_HOOK_POSTUNINSTALL after it.
@@ -17,6 +17,7 @@
   !insertmacro ${MACRO} "glad" "GladOffice document"
   !insertmacro ${MACRO} "gladdoc" "GladOffice text document"
   !insertmacro ${MACRO} "gladsheet" "GladOffice spreadsheet"
+  !insertmacro ${MACRO} "gladaudio" "GladOffice audio project"
   !insertmacro ${MACRO} "gladmusic" "GladOffice music score"
 !macroend
 

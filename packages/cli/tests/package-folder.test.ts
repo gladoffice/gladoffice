@@ -138,7 +138,7 @@ describe('package folders', () => {
         ]),
       )
       const next = new Map([
-        ['mimetype', bytes('m2')],
+        ['mimetype', bytes('m\n')],
         ['b.txt', bytes('b')],
       ])
       // the removal of old/a.txt fails: the writes are done
@@ -192,7 +192,12 @@ describe('package folders', () => {
       ['body/a.gdt', bytes('one\n')],
       ['comments/c1.json', bytes('{}\n')],
     ])
-    expect((await writePackageFolder(dir, first)).written).toEqual([...first.keys()])
+    // `mimetype` first, the parts by name, a manifest (none here) last
+    expect((await writePackageFolder(dir, first)).written).toEqual([
+      'mimetype',
+      'body/a.gdt',
+      'comments/c1.json',
+    ])
     mkdirSync(join(dir, '.git'))
     writeFileSync(join(dir, '.git', 'HEAD'), 'ref\n')
     const kept = statSync(join(dir, 'mimetype')).mtimeMs
@@ -291,7 +296,7 @@ describe('package folders', () => {
       writePackageFolder(
         dir,
         new Map([
-          ['mimetype', bytes('m2')],
+          ['mimetype', bytes('m\n')],
           ['notes', bytes('now a file')],
         ]),
         undefined,
@@ -315,7 +320,7 @@ describe('package folders', () => {
       writePackageFolder(
         dir,
         new Map([
-          ['mimetype', bytes('m2')],
+          ['mimetype', bytes('m\n')],
           ['media/a.png', bytes('a')],
         ]),
         undefined,
@@ -340,7 +345,7 @@ describe('package folders', () => {
       writePackageFolder(
         dir,
         new Map([
-          ['mimetype', bytes('m2')],
+          ['mimetype', bytes('m\n')],
           ['body', bytes('now a file')],
         ]),
         undefined,
@@ -401,7 +406,7 @@ describe('package folders', () => {
         writePackageFolder(
           dir,
           new Map([
-            ['mimetype', bytes('m2')],
+            ['mimetype', bytes('m\n')],
             [after!, bytes('n')],
           ]),
           undefined,
@@ -459,7 +464,7 @@ describe('package folders', () => {
       writePackageFolder(
         dir,
         new Map([
-          ['mimetype', bytes('m2')],
+          ['mimetype', bytes('m\n')],
           ['a/b/c.txt', bytes('c')],
         ]),
         limits,
@@ -511,7 +516,7 @@ describe('package folders', () => {
       writePackageFolder(
         dir,
         new Map([
-          ['mimetype', bytes('m2')],
+          ['mimetype', bytes('m\n')],
           ['media.png', bytes('ours')],
         ]),
         undefined,
@@ -537,7 +542,7 @@ describe('package folders', () => {
       writePackageFolder(
         dir,
         new Map([
-          ['mimetype', bytes('m2')],
+          ['mimetype', bytes('m\n')],
           ['big.bin', new Uint8Array(1025)],
         ]),
         limits,
@@ -549,7 +554,7 @@ describe('package folders', () => {
       writePackageFolder(
         dir,
         new Map([
-          ['mimetype', bytes('m2')],
+          ['mimetype', bytes('m\n')],
           ['a.txt', bytes('b\n'.repeat(400))],
         ]),
         limits,
