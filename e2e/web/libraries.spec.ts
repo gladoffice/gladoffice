@@ -124,8 +124,12 @@ test('an image library picture inserts into a design as one undo step', async ({
 test("the image library's mode inserts into another open tab", async ({ page }) => {
   // a design open, then the image library from Home: New file, or Insert into the design
   const frame = await newDesign(page, 'New Design')
-  const title = (await page.locator('.tab[aria-selected="true"] .tab-title').textContent())!
-  await page.goto('/#/pictures')
+  const tab = page.locator('.tab[aria-selected="true"]')
+  const title = (await tab.locator('.tab-title').textContent())!
+  const designAddress = page.url()
+  // Home's image count, a control: the library adds a history entry over Home
+  await page.goto('/#/home')
+  await page.locator('.create-slot:has(.create-card.image) a.card-templates').click()
   const mode = library(page).locator('[data-library-mode] select')
   await expect(mode).toHaveValue('')
   await expect(mode.locator('option')).toHaveText(['New file', `Insert into ${title}`])
@@ -136,6 +140,9 @@ test("the image library's mode inserts into another open tab", async ({ page }) 
   await expect(library(page)).toHaveCount(0)
   await expect(page.locator('.tab')).toHaveCount(1)
   await expect(elements(frame, 'image')).toHaveCount(1)
+  // it closes on the design, never Back to Home (libraries.md, 3)
+  await expect(page).toHaveURL(designAddress)
+  await expect(page.locator('.tab').first()).toHaveAttribute('aria-selected', 'true')
 })
 
 test('a sound effects library sound inserts into a slide', async ({ page }) => {
