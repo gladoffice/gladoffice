@@ -300,10 +300,26 @@ export function spliceSpans(
   xml: string,
   edits: readonly { readonly start: number; readonly end: number; readonly text: string }[],
 ): string {
-  let out = xml
-  for (const { start, end, text } of [...edits].sort((a, b) => b.start - a.start))
-    out = out.slice(0, start) + text + out.slice(end)
-  return out
+  if (edits.length === 0) return xml
+  // one pass in document order: a worksheet with thousands of edits is built once
+  const parts: string[] = []
+  let at = 0
+  for (const { start, end, text } of [...edits].sort((a, b) => a.start - b.start)) {
+    parts.push(xml.slice(at, start), text)
+    at = end
+  }
+  parts.push(xml.slice(at))
+  return parts.join('')
+}
+
+/** `value` as element text; a carriage return is a character reference, since XML reads
+ *  a raw one as a line feed (a formula's string would change). */
+export function escapeElementText(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\r/g, '&#13;')
 }
 
 /** `value` as an attribute value in double quotes; a tab, line feed or carriage return is

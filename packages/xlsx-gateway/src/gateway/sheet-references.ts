@@ -86,7 +86,11 @@ function inGrid(address: string): boolean {
 /// The address at `index` (ADDRESS, never followed by '!', inside the grid), or null.
 function readAddress(text: string, index: number): string | null {
   const match = matchAt(ADDRESS_AT, text, index)
-  return match && inGrid(match[0]) ? match[0] : null
+  if (!match) return null
+  if (inGrid(match[0])) return match[0]
+  // A2:YTD2025 — the second end is a name: the first end is still an address
+  const first = match[0].split(':')[0] ?? ''
+  return match[0].includes(':') && /[0-9]$/.test(first) && inGrid(first) ? first : null
 }
 
 function readTarget(text: string, index: number): [string, string, number] {
@@ -180,6 +184,45 @@ export function scanSheetReferences(formula: string): SheetReference[] {
     }
   }
   return found
+}
+
+/// A reference, or a range written as two qualified ends on one sheet (`Data!A1:Data!A10`,
+/// spaces around the ':' allowed), which a shift must move as one range.
+export interface SheetRange {
+  readonly first: SheetReference
+  readonly second?: SheetReference
+  /** the text between the two ends, ':' and any spaces */
+  readonly separator: string
+  readonly start: number
+  readonly end: number
+}
+
+/// The formula's references with each two-ended qualified range joined.
+export function scanSheetRanges(formula: string): SheetRange[] {
+  const references = scanSheetReferences(formula)
+  const ranges: SheetRange[] = []
+  for (let index = 0; index < references.length; index++) {
+    const first = references[index]!
+    const second = references[index + 1]
+    const separator = second === undefined ? '' : formula.slice(first.end, second.start)
+    const joined =
+      second !== undefined &&
+      /^\s*:\s*$/.test(separator) &&
+      first.qualifier !== undefined &&
+      second.qualifier !== undefined &&
+      first.qualifier.last === undefined &&
+      second.qualifier.last === undefined &&
+      sameSheetName(first.qualifier.first, second.qualifier.first) &&
+      /^\$?[A-Za-z]+\$?[0-9]+$/.test(first.address) &&
+      /^\$?[A-Za-z]+\$?[0-9]+$/.test(second.address)
+    if (joined) {
+      ranges.push({ first, second, separator, start: first.start, end: second.end })
+      index++
+    } else {
+      ranges.push({ first, separator: '', start: first.start, end: first.end })
+    }
+  }
+  return ranges
 }
 
 /// Rebuilds the formula with `edit`'s replacement for each reference it returns one for.

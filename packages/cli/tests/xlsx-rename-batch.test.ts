@@ -199,3 +199,42 @@ describe('sheet apply: ranges and link destinations (Codex r9)', () => {
     expect(other).toContain('location="table!D:D"')
   })
 })
+
+describe('sheet apply: spaced ranges and link timing (Codex r10)', () => {
+  it('a range with spaces around its colon shrinks as one range', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a']])
+    expect((await apply(out, dir, [{ op: 'addSheet', name: 'Other' }])).code).toBe(0)
+    const r = await apply(out, dir, [
+      { op: 'setFormula', sheet: 'Other', address: 'B4', formula: '=SUM(table!A1 : table!A10)' },
+      { op: 'deleteRows', sheet: 'table', row: 1, count: 1 },
+    ])
+    expect(r.code).toBe(0)
+    expect(await part(out, 'xl/worksheets/sheet2.xml')).toContain('<f>SUM(table!A1 : table!A9)</f>')
+  })
+
+  it('a link bound when its tab appears moves only with the shifts after that', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a'], [1]])
+    expect((await apply(out, dir, [{ op: 'addSheet', name: 'Other' }])).code).toBe(0)
+    const r = await apply(out, dir, [
+      { op: 'setHyperlink', sheet: 'Other', address: 'A1', target: 'Forecast!A2' },
+      { op: 'insertRows', sheet: 'table', row: 1, count: 1 },
+      { op: 'renameSheet', sheet: 'table', name: 'Forecast' },
+    ])
+    expect(r.code).toBe(0)
+    expect(await part(out, 'xl/worksheets/sheet2.xml')).toContain('location="Forecast!A2"')
+  })
+
+  it('a link to a range written high to low keeps only the cells it covered', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a']])
+    expect((await apply(out, dir, [{ op: 'addSheet', name: 'Other' }])).code).toBe(0)
+    const r = await apply(out, dir, [
+      { op: 'setHyperlink', sheet: 'Other', address: 'A1', target: 'table!A10:A5' },
+      { op: 'deleteRows', sheet: 'table', row: 5, count: 1 },
+    ])
+    expect(r.code).toBe(0)
+    expect(await part(out, 'xl/worksheets/sheet2.xml')).toContain('location="table!A5:A9"')
+  })
+})

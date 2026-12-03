@@ -9,6 +9,7 @@
 import {
   appendChild,
   elementMarkup,
+  escapeElementText,
   SPREADSHEETML_NAMESPACES,
   spliceSpans,
   withoutSpans,
@@ -163,7 +164,7 @@ export function editDefinedNameBodies(xml: string, edit: (formula: string) => st
       if (element.selfClosing) return []
       const formula = edit(element.text)
       if (formula === element.text) return []
-      const text = formula.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      const text = escapeElementText(formula)
       return [{ start: element.contentStart, end: element.contentEnd, text }]
     }),
   )

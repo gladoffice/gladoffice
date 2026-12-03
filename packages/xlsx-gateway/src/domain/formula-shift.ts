@@ -2,11 +2,7 @@
 // Modified by GladOffice.
 import { columnIndex, columnLabel } from './cell-address'
 import type { StructuralOperation } from './workbook-dsl'
-import {
-  sameSheetName,
-  scanSheetReferences,
-  type SheetReference,
-} from '../gateway/sheet-references'
+import { sameSheetName, scanSheetRanges, type SheetReference } from '../gateway/sheet-references'
 
 /**
  * Rewrites A1-style references in a formula after rows/columns shift, the way
@@ -246,43 +242,28 @@ export function shiftFormulaRefs(
   }
   const prefixOf = (reference: SheetReference) =>
     reference.qualifier === undefined ? '' : `${reference.qualifier.text}!`
-  const references = scanSheetReferences(formula)
   let rewritten = ''
   let at = 0
-  for (let index = 0; index < references.length; index++) {
-    const reference = references[index]!
-    if (!applies(reference)) continue
-    // Data!A1:Data!A10 is one range: both ends name the sheet, so it shrinks as one
-    const next = references[index + 1]
-    const pair =
-      next !== undefined &&
-      reference.qualifier !== undefined &&
-      next.start === reference.end + 1 &&
-      formula[reference.end] === ':' &&
-      applies(next) &&
-      next.qualifier !== undefined &&
-      !reference.address.includes(':') &&
-      !next.address.includes(':')
-    const end = pair ? next : reference
+  // Data!A1:Data!A10 (spaces around the ':' allowed) is one range: it shrinks as one
+  for (const { first, second, separator, start, end } of scanSheetRanges(formula)) {
+    if (!applies(first)) continue
     const shifted = shiftAddress(
-      pair ? `${reference.address}:${next.address}` : reference.address,
+      second === undefined ? first.address : `${first.address}:${second.address}`,
       spec,
     )
     let text: string
     if (shifted === null) {
       hasRefError = true
-      text = `${prefixOf(reference)}#REF!`
-    } else if (pair) {
-      const [first, second] = shifted.split(':')
-      text = `${prefixOf(reference)}${first}:${prefixOf(next)}${second}`
+      text = `${prefixOf(first)}#REF!`
+    } else if (second !== undefined) {
+      const [from, to] = shifted.split(':')
+      text = `${prefixOf(first)}${from}${separator}${prefixOf(second)}${to}`
     } else {
-      text = prefixOf(reference) + shifted
+      text = prefixOf(first) + shifted
     }
-    const original = formula.slice(reference.start, end.end)
-    if (shifted === null || text !== original) changed = true
-    rewritten += formula.slice(at, reference.start) + text
-    at = end.end
-    if (pair) index++
+    if (shifted === null || text !== formula.slice(start, end)) changed = true
+    rewritten += formula.slice(at, start) + text
+    at = end
   }
   rewritten += formula.slice(at)
   return { formula: rewritten, changed, hasRefError }
@@ -319,8 +300,25 @@ export function shiftAddress(address: string, spec: ShiftSpec): string | null {
       : rowsOnly
         ? `${part.rowAbs}${part.row + 1}`
         : formatRef(part)
-  const [first, second] = parts
+  let [first, second] = parts
   if (!first || parts.some((part) => part === undefined)) return address
+  // A10:A5 is A5:A10: the near end first, so a shrink keeps the cells it covered
+  if (second !== undefined) {
+    const rows = first.row <= second.row ? [first, second] : [second, first]
+    const columns = first.col <= second.col ? [first, second] : [second, first]
+    first = {
+      colAbs: columns[0]!.colAbs,
+      col: columns[0]!.col,
+      rowAbs: rows[0]!.rowAbs,
+      row: rows[0]!.row,
+    }
+    second = {
+      colAbs: columns[1]!.colAbs,
+      col: columns[1]!.col,
+      rowAbs: rows[1]!.rowAbs,
+      row: rows[1]!.row,
+    }
+  }
   let shiftedFirst = shiftRefPart(first, spec)
   if (second === undefined) {
     if (!shiftedFirst) return null

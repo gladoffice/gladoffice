@@ -4,6 +4,7 @@
 /// rule set of a dirty sheet and this module rewrites the worksheet's
 /// `<dataValidations>` section from it (mirroring the CF/filter recipe).
 /// Mappings are the exact inverse of the read-side install in App.tsx.
+import { escapeAttribute, escapeElementText } from '@gladoffice/ooxml-repair/opc'
 
 export class DvEditError extends Error {}
 
@@ -337,15 +338,7 @@ function columnToLetters(column: number): string {
   return letters
 }
 
-function escapeXmlText(input: string): string {
-  return input.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-}
-
-function escapeXmlAttribute(input: string): string {
-  return input
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll('\n', '&#10;')
-}
+// formula text and attribute values through the package's escapers: a carriage return,
+// tab or line feed stays a character reference
+const escapeXmlText = escapeElementText
+const escapeXmlAttribute = escapeAttribute

@@ -440,3 +440,139 @@ describe('row shifts and renames read formula text as XML everywhere (Codex r9)'
     )
   })
 })
+
+describe('anchors, grid edges and writers (Codex r10)', () => {
+  const insertRowOn = (sheetName: string) => [
+    { sheetName, ops: [{ kind: 'insert-rows' as const, index: 0, count: 1 }] },
+  ]
+  /** the structure fixture with `edit` applied to Data's worksheet text */
+  const dataWith = (edit: (sheet: string) => string) =>
+    reshaped((parts) => {
+      dropChain(parts)
+      parts.set('xl/worksheets/sheet1.xml', edit(parts.get('xl/worksheets/sheet1.xml')!))
+    })
+  const dataXml = async (buffer: Buffer) => (await text(buffer, 'xl/worksheets/sheet1.xml'))!
+  const beforeMerges = (xml: string) => (sheet: string) =>
+    sheet.replace('<mergeCells', `${xml}<mergeCells`)
+
+  it('deleting a row that holds a link and its destination removes the link', async () => {
+    const source = await dataWith(
+      beforeMerges('<hyperlinks><hyperlink ref="A3" location="Data!B3"/></hyperlinks>'),
+    )
+    const saved = await applyCellEditsToXlsx(
+      source,
+      [],
+      [{ sheetName: 'Data', ops: [{ kind: 'remove-rows', index: 2, count: 1 }] }],
+    )
+    expect(await dataXml(saved.buffer)).not.toContain('<hyperlink ')
+  })
+
+  it('a range whose second end is a name keeps its first end', async () => {
+    const source = await dataWith((sheet) =>
+      sheet.replace('<c r="C1"><v>7</v></c>', '<c r="C1"><f>SUM(A2:YTD2025)</f><v>7</v></c>'),
+    )
+    const saved = await applyCellEditsToXlsx(source, [], insertRowOn('Data'))
+    expect(await dataXml(saved.buffer)).toContain('<f>SUM(A3:YTD2025)</f>')
+  })
+
+  it('a range written as two qualified ends shrinks as one range when its first row goes', async () => {
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      replaceIn(
+        parts,
+        'xl/worksheets/sheet2.xml',
+        '<v>1</v>',
+        '<f>SUM(Data!A1:Data!A10)</f><v>1</v>',
+      )
+    })
+    const saved = await applyCellEditsToXlsx(
+      source,
+      [],
+      [{ sheetName: 'Data', ops: [{ kind: 'remove-rows', index: 0, count: 1 }] }],
+    )
+    expect(await otherXml(saved.buffer)).toContain('<f>SUM(Data!A1:Data!A9)</f>')
+  })
+
+  it('a range ending at the last row stays inside the grid', async () => {
+    const source = await reshaped((parts) => {
+      replaceIn(
+        parts,
+        'xl/tables/table1.xml',
+        '<tableColumn id="1" name="Amt"/>',
+        '<tableColumn id="1" name="Amt"><calculatedColumnFormula>SUM($B$2:$B$1048576)' +
+          '</calculatedColumnFormula></tableColumn>',
+      )
+    }, buildSatelliteSheetFixture)
+    const saved = await applyCellEditsToXlsx(source, [], insertRowOn('Deco'))
+    expect(await text(saved.buffer, 'xl/tables/table1.xml')).toContain(
+      '<calculatedColumnFormula>SUM($B$3:$B$1048576)</calculatedColumnFormula>',
+    )
+  })
+
+  it('a sparkline moves with its row', async () => {
+    const source = await dataWith((sheet) =>
+      sheet.replace(
+        '</worksheet>',
+        '<extLst><ext uri="{05C60535-1F16-4fd2-B633-F4F36F0B64E0}" ' +
+          'xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main">' +
+          '<x14:sparklineGroups xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main">' +
+          '<x14:sparklineGroup><x14:sparklines><x14:sparkline><xm:f>Data!A2:C2</xm:f>' +
+          '<xm:sqref>D2</xm:sqref></x14:sparkline></x14:sparklines></x14:sparklineGroup>' +
+          '</x14:sparklineGroups></ext></extLst></worksheet>',
+      ),
+    )
+    const sheet = await dataXml(
+      (await applyCellEditsToXlsx(source, [], insertRowOn('Data'))).buffer,
+    )
+    expect(sheet).toContain('<xm:f>Data!A3:C3</xm:f>')
+    expect(sheet).toContain('<xm:sqref>D3</xm:sqref>')
+  })
+
+  it('anchors are read quote by quote and their range lists split on any whitespace', async () => {
+    const source = await dataWith((sheet) =>
+      sheet
+        .replace('<mergeCell ref="A5:B6"/>', "<mergeCell ref='A5:B6'/>")
+        .replace(
+          '<dataValidation type="list" sqref="B2:B3">',
+          '<dataValidation type="list" sqref="A2&#10;B3">',
+        )
+        .replace(
+          '<mergeCells',
+          '<hyperlinks><hyperlink ref="B2" tooltip="Values > 0" location="Data!A2"/></hyperlinks><mergeCells',
+        ),
+    )
+    const sheet = await dataXml(
+      (await applyCellEditsToXlsx(source, [], insertRowOn('Data'))).buffer,
+    )
+    expect(sheet).toContain('<mergeCell ref="A6:B7"/>')
+    expect(sheet).toContain('sqref="A3 B4"')
+    expect(sheet).toMatch(/<hyperlink ref="B3" tooltip="Values > 0" location="Data!A3"\/>/)
+  })
+
+  it('a defined name written by a rename keeps a carriage return as a reference', async () => {
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      replaceIn(
+        parts,
+        'xl/workbook.xml',
+        '</sheets>',
+        '</sheets><definedNames><definedName name="Note">Data!A1&amp;"&#13;"</definedName></definedNames>',
+      )
+    })
+    const saved = await applyCellEditsToXlsx(source, [], [], [], dataToArchive)
+    expect(await text(saved.buffer, 'xl/workbook.xml')).toContain('Archive!A1&amp;"&#13;"')
+  })
+
+  it('a row insert on a sheet of thousands of formulas stays fast', async () => {
+    const rows = Array.from(
+      { length: 8000 },
+      (_, i) =>
+        `<row r="${i + 20}"><c r="A${i + 20}"><v>1</v></c><c r="B${i + 20}"><f>A${i + 20}*2</f><v>2</v></c></row>`,
+    ).join('')
+    const source = await dataWith((sheet) => sheet.replace('</sheetData>', `${rows}</sheetData>`))
+    const started = performance.now()
+    const saved = await applyCellEditsToXlsx(source, [], insertRowOn('Data'))
+    expect(performance.now() - started).toBeLessThan(4000)
+    expect(await dataXml(saved.buffer)).toContain('<f>A8020*2</f>')
+  })
+})

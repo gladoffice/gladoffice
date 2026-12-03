@@ -72,6 +72,8 @@ export function renamePendingReferences(ops: BatchOp[], before: string, after: s
 const LINK_SHEET = '__linkSheetId'
 const LINK_PENDING = '__linkSheetName'
 const LINK_CELL = '__linkCell'
+/** the batch position the link was bound at: only the shifts after it move its destination */
+const LINK_FROM = '__linkFrom'
 
 /**
  * A link into the workbook is bound to its tab by identity when the op is read, so a
@@ -79,20 +81,25 @@ const LINK_CELL = '__linkCell'
  * it opens (resolveLinkTargets writes the final target). A link to a tab the batch has
  * not made yet binds when a tab of that name first appears (bindPendingLinks).
  */
-export function bindLinkTarget(op: BatchOp, idsByName: ReadonlyMap<string, string>): void {
+export function bindLinkTarget(
+  op: BatchOp,
+  idsByName: ReadonlyMap<string, string>,
+  position: number,
+): void {
   if (op.op !== 'setHyperlink' || typeof op.target !== 'string') return
   if (/^[a-z][a-z0-9+.-]*:/i.test(op.target)) return
   const split = splitSheetLocation(op.target.replace(/^#/, ''))
   if (split === undefined) return
   op[LINK_CELL] = split.target
   op[LINK_PENDING] = split.sheet
-  bindPendingLinks([op], idsByName)
+  bindPendingLinks([op], idsByName, position)
 }
 
 /** Links whose tab did not exist yet bind to a tab of that name now there. */
 export function bindPendingLinks(
   ops: readonly BatchOp[],
   idsByName: ReadonlyMap<string, string>,
+  position: number,
 ): void {
   for (const op of ops) {
     const pending = op[LINK_PENDING]
@@ -100,6 +107,7 @@ export function bindPendingLinks(
     const id = [...idsByName].find(([name]) => sameSheetName(name, pending))?.[1]
     if (id === undefined) continue
     op[LINK_SHEET] = id
+    op[LINK_FROM] = position
     delete op[LINK_PENDING]
   }
 }
@@ -135,7 +143,8 @@ export function resolveLinkTargets(ops: BatchOp[], namesById: ReadonlyMap<string
       only.address !== ''
     let target = cell
     if (isAddress) {
-      for (const spec of shiftsAfter(ops, position, id)) {
+      const from = typeof op[LINK_FROM] === 'number' ? op[LINK_FROM] : position
+      for (const spec of shiftsAfter(ops, from, id)) {
         target =
           shiftAddress(target, spec) ??
           refuse('the cells it links to are deleted later in the batch')

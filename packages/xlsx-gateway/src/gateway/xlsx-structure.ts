@@ -9,16 +9,18 @@
 import type { WorkbookStyleEdit } from '../shared/edit-schemas'
 import {
   decodeXml,
+  escapeElementText,
   scanElements,
   setAttribute,
   spliceSpans,
   strictTagAttributes,
 } from '@gladoffice/ooxml-repair/opc'
 import {
-  editSheetReferences,
   formatSheetQualifier,
   sameSheetName,
+  scanSheetRanges,
   splitSheetLocation,
+  type SheetReference,
 } from './sheet-references'
 import { editDefinedNameBodies } from './xlsx-workbook-xml'
 
@@ -217,8 +219,10 @@ export function applyStructuralOps(
       xml = transformColumnOperation(xml, sheetName, shift)
     } else {
       xml = transformSheetRows(xml, shift)
-      xml = transformFormulas(xml, sheetName, shift, axis)
+      // anchored items in deleted rows go first, so a link and its destination deleted
+      // together never reach the destination shift
       xml = transformRangedFeatures(xml, shift, axis)
+      xml = transformFormulas(xml, sheetName, shift, axis)
     }
   }
   if (outlineTouched) xml = syncOutlineSummaryLevels(xml)
@@ -664,11 +668,19 @@ export function someFormulaLocation(
   return found
 }
 
-/// A hyperlink location on sheetName with its cell moved by the shift.
+/// A hyperlink location on sheetName with its cell moved by the shift. A destination the
+/// shift deletes keeps its text, as before locations moved: a link is not a formula, and
+/// deleting the cells it opens must not fail the save.
 function shiftLocation(location: string, sheetName: string, shift: Shift, axis: Axis): string {
   const split = splitSheetLocation(location)
   if (split === undefined || !sameSheetName(split.sheet, sheetName)) return location
-  const target = shiftFormulaText(split.target, sheetName, shift, axis)
+  let target: string
+  try {
+    target = shiftFormulaText(split.target, sheetName, shift, axis)
+  } catch (error) {
+    if (error instanceof StructuralShiftError) return location
+    throw error
+  }
   return target === split.target ? location : `${formatSheetQualifier(split.sheet)}!${target}`
 }
 
@@ -1330,8 +1342,8 @@ function transformColumnOperation(xml: string, sheetName: string, shift: Shift):
   const closeIndex = xml.lastIndexOf('</sheetData>')
   if (!sheetDataOpen || closeIndex < sheetDataOpen.index) {
     let fallback = transformSheetColumns(xml, shift)
-    fallback = transformFormulas(fallback, sheetName, shift, 'column')
     fallback = transformRangedFeatures(fallback, shift, 'column')
+    fallback = transformFormulas(fallback, sheetName, shift, 'column')
     return transformColDefinitions(fallback, shift)
   }
   const bodyStart = sheetDataOpen.index + sheetDataOpen[0].length
@@ -1339,11 +1351,11 @@ function transformColumnOperation(xml: string, sheetName: string, shift: Shift):
   const body = xml.slice(bodyStart, closeIndex)
   const originalSuffix = xml.slice(closeIndex)
 
-  let prefix = transformFormulas(originalPrefix, sheetName, shift, 'column')
-  prefix = transformRangedFeatures(prefix, shift, 'column')
+  let prefix = transformRangedFeatures(originalPrefix, shift, 'column')
+  prefix = transformFormulas(prefix, sheetName, shift, 'column')
   prefix = transformColDefinitions(prefix, shift)
-  let suffix = transformFormulas(originalSuffix, sheetName, shift, 'column')
-  suffix = transformRangedFeatures(suffix, shift, 'column')
+  let suffix = transformRangedFeatures(originalSuffix, shift, 'column')
+  suffix = transformFormulas(suffix, sheetName, shift, 'column')
 
   // Cursor walk with a per-row early exit: a row whose rightmost cell sits
   // left of the shift and that holds no formulas cannot change, so it stays
@@ -1508,57 +1520,78 @@ function transformFormulas(xml: string, sheetName: string, shift: Shift, axis: A
 
 /// Shifts merges and range-scoped feature elements. Elements whose every
 /// range is deleted are removed outright.
+// an open tag read quote by quote, so a '>' inside an attribute value never ends it
+const TAG_BODY = String.raw`(?:[^>"']|"[^"]*"|'[^']*')*`
+const OPEN_TAG = new RegExp(`^<${TAG_BODY}>`)
+
+/// An element whose open tag's `name` attribute (read with the package's attribute
+/// reader, either quote) is replaced by `edit`; null from `edit` drops the element.
+function editAnchor(element: string, name: string, edit: (value: string) => string | null): string {
+  const open = OPEN_TAG.exec(element)?.[0]
+  if (open === undefined) return element
+  const attributes = strictTagAttributes(open)
+  if (attributes === null) {
+    throw new StructuralShiftError(`An element with a ${name} cannot be read — aborted.`)
+  }
+  const value = attributes.get(name)
+  if (!value) return element
+  const edited = edit(value)
+  if (edited === null) return ''
+  return edited === value ? element : setAttribute(open, name, edited) + element.slice(open.length)
+}
+
+/// A space-separated range list (any XML whitespace) after the shift; null when every
+/// range is deleted.
+function moveRangeList(value: string, shift: Shift, axis: Axis): string | null {
+  const moved = value
+    .split(/\s+/)
+    .filter((ref) => ref !== '')
+    .map((ref) => moveRefRange(ref, shift, axis))
+    .filter((ref): ref is string => ref !== null)
+  return moved.length === 0 ? null : moved.join(' ')
+}
+
+function elementsNamed(tag: string): RegExp {
+  return new RegExp(`<${tag}\\b${TAG_BODY}/>|<${tag}\\b${TAG_BODY}>[\\s\\S]*?</${tag}>`, 'g')
+}
+
+/// Shifts merges and range-scoped feature elements. Elements whose every
+/// range is deleted are removed outright.
 function transformRangedFeatures(xml: string, shift: Shift, axis: Axis): string {
-  let result = xml.replace(/<mergeCell\b[^>]*\bref="([^"]+)"[^>]*\/>/g, (full, ref: string) => {
-    const moved = moveRefRange(ref, shift, axis)
-    return moved === null ? '' : full.replace(/ref="[^"]+"/, () => `ref="${moved}"`)
+  let result = xml.replace(new RegExp(`<mergeCell\\b${TAG_BODY}/>`, 'g'), (full) =>
+    editAnchor(full, 'ref', (ref) => moveRefRange(ref, shift, axis)),
+  )
+  result = result.replace(elementsNamed('mergeCells'), (full) => {
+    const count = (full.match(/<mergeCell\b/g) ?? []).length
+    if (count === 0) return ''
+    return editAnchor(full, 'count', () => String(count))
   })
-  result = result.replace(
-    /<mergeCells\b[^>]*>([\s\S]*?)<\/mergeCells>|<mergeCells\b[^>]*\/>/g,
-    (full, inner: string | undefined) => {
-      const count = ((inner ?? '').match(/<mergeCell\b/g) ?? []).length
-      if (count === 0) return ''
-      return full.replace(
-        /(<mergeCells\b[^>]*\bcount=")[0-9]+(")/,
-        (_m, prefix: string, suffix: string) => `${prefix}${count}${suffix}`,
-      )
-    },
-  )
   // dimension shifts in place (kept even when degenerate).
-  result = result.replace(
-    /(<dimension\b[^>]*?\bref=")([^"]+)(")/g,
-    (full, prefix: string, ref: string, suffix: string) => {
-      const moved = moveRefRange(ref, shift, axis)
-      return moved === null ? full : `${prefix}${moved}${suffix}`
-    },
+  result = result.replace(new RegExp(`<dimension\\b${TAG_BODY}>`, 'g'), (full) =>
+    editAnchor(full, 'ref', (ref) => moveRefRange(ref, shift, axis) ?? ref),
   )
-  result = result.replace(
-    /<autoFilter\b[^>]*\/>|<autoFilter\b[^>]*>[\s\S]*?<\/autoFilter>/g,
-    (element) => shiftAutoFilterCriteria(element, shift, axis),
+  result = result.replace(elementsNamed('autoFilter'), (element) =>
+    shiftAutoFilterCriteria(element, shift, axis),
   )
   for (const tag of ['hyperlink', 'dataValidation', 'conditionalFormatting']) {
     const attribute = tag === 'hyperlink' ? 'ref' : 'sqref'
-    result = result.replace(
-      new RegExp(`<${tag}\\b[^>]*/>|<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, 'g'),
-      (element) => {
-        // the anchor read with the package's attribute reader (either quote)
-        const open = /^<(?:[^>"']|"[^"]*"|'[^']*')*>/.exec(element)?.[0]
-        if (open === undefined) return element
-        const attributes = strictTagAttributes(open)
-        if (attributes === null) {
-          throw new StructuralShiftError(`A ${tag} element cannot be read — aborted.`)
-        }
-        const value = attributes.get(attribute)
-        if (!value) return element
-        const moved = value
-          .split(' ')
-          .map((ref) => moveRefRange(ref, shift, axis))
-          .filter((ref): ref is string => ref !== null)
-        if (moved.length === 0) return ''
-        return setAttribute(open, attribute, moved.join(' ')) + element.slice(open.length)
-      },
+    result = result.replace(elementsNamed(tag), (element) =>
+      editAnchor(element, attribute, (value) => moveRangeList(value, shift, axis)),
     )
   }
+  // x14 sparklines, validation and formatting keep their cells in <xm:sqref> text
+  const sqrefs = scanElements(result, (local) => local === 'sqref', true) ?? []
+  result = spliceSpans(
+    result,
+    sqrefs.flatMap((element) => {
+      if (element.text === undefined) return []
+      const moved = moveRangeList(element.text, shift, axis)
+      if (moved === null || moved === element.text.trim()) return []
+      return [
+        { start: element.contentStart, end: element.contentEnd, text: escapeElementText(moved) },
+      ]
+    }),
+  )
   result = result.replace(
     /(<dataValidations\b[^>]*\bcount=")[0-9]+("[^>]*>)([\s\S]*?)(<\/dataValidations>)/g,
     (_full, prefix: string, mid: string, inner: string, close: string) => {
@@ -1570,11 +1603,12 @@ function transformRangedFeatures(xml: string, shift: Shift, axis: Axis): string 
 }
 
 function shiftAutoFilterCriteria(element: string, shift: Shift, axis: Axis): string {
-  const ref = /\bref="([^"]+)"/.exec(element)?.[1]
+  const open = OPEN_TAG.exec(element)?.[0]
+  const ref = open === undefined ? undefined : strictTagAttributes(open)?.get('ref')
   if (ref === undefined) return element
   const movedRef = moveRefRange(ref, shift, axis)
   if (movedRef === null) return element
-  let result = element.replace(/\bref="[^"]+"/, () => `ref="${movedRef}"`)
+  let result = editAnchor(element, 'ref', () => movedRef)
   if (result.endsWith('/>')) return result
 
   const from = refFirstColumn(ref)
@@ -1697,22 +1731,64 @@ export function shiftFormulaText(
   axis: Axis,
   qualifiedOnly = false,
 ): string {
-  return editSheetReferences(formula, (reference) => {
-    if (reference.address === '') return undefined
+  const applies = (reference: SheetReference): boolean => {
+    if (reference.address === '') return false
     const qualifier = reference.qualifier
-    if (qualifier === undefined ? qualifiedOnly : qualifier.last !== undefined) return undefined
-    if (qualifier !== undefined && !sameSheetName(qualifier.first, sheetName)) return undefined
-    const token = reference.address
+    if (qualifier === undefined) return !qualifiedOnly
+    return qualifier.last === undefined && sameSheetName(qualifier.first, sheetName)
+  }
+  const prefix = (reference: SheetReference) =>
+    reference.qualifier === undefined ? '' : `${reference.qualifier.text}!`
+  let result = ''
+  let at = 0
+  // a range written as two qualified ends (Data!A1:Data!A10) moves as one range
+  for (const { first, second, separator, start, end } of scanSheetRanges(formula)) {
+    if (!applies(first)) continue
+    const token = second === undefined ? first.address : `${first.address}:${second.address}`
     const upper = token.toUpperCase()
-    const shifted = shiftReferenceToken(upper, shift, axis)
+    const shifted = clampToGrid(shiftReferenceToken(upper, shift, axis))
     if (shifted === null) {
       throw new StructuralShiftError(
         `A formula references the deleted range (${token}) — deletion aborted.`,
       )
     }
-    const prefix = qualifier === undefined ? '' : `${qualifier.text}!`
-    return prefix + (token === upper ? shifted : shifted.toLowerCase())
+    const cased = token === upper ? shifted : shifted.toLowerCase()
+    const [from, to] = cased.split(':')
+    result +=
+      formula.slice(at, start) +
+      (second === undefined
+        ? prefix(first) + cased
+        : `${prefix(first)}${from}${separator}${prefix(second)}${to}`)
+    at = end
+  }
+  return at === 0 ? formula : result + formula.slice(at)
+}
+
+/// A shifted address inside Excel's grid: a range's far end past the last row or column
+/// stops there, as Excel keeps `$B$2:$B$1048576` ending at the last row; a cell or a
+/// range's near end pushed off the grid is a deleted reference (null).
+function clampToGrid(token: string | null): string | null {
+  if (token === null) return null
+  const ends = token.split(':')
+  const clamped = ends.map((end, index) => {
+    const match = /^(\$?)([A-Z]*)(\$?)([0-9]*)$/.exec(end)
+    if (!match) return end
+    const letters = match[2] ?? ''
+    const digits = match[4] ?? ''
+    const column = letters === '' ? 0 : lettersToColumn(letters)
+    const row = digits === '' ? 0 : Number(digits) - 1
+    const offColumn = column > SHARED_MAX_COLUMN - 1
+    const offRow = row > SHARED_MAX_ROW - 1
+    if (!offColumn && !offRow) return end
+    if (index === 0) return null
+    return (
+      (letters === ''
+        ? ''
+        : `${match[1]}${columnToLetters(Math.min(column, SHARED_MAX_COLUMN - 1))}`) +
+      (digits === '' ? '' : `${match[3]}${Math.min(row, SHARED_MAX_ROW - 1) + 1}`)
+    )
   })
+  return clamped.some((end) => end === null) ? null : clamped.join(':')
 }
 
 function shiftReferenceToken(token: string, shift: Shift, axis: Axis): string | null {
@@ -1886,11 +1962,5 @@ function columnToLetters(column: number): string {
 // named and numeric character references (`&#233;`), as the package reader decodes them
 const decodeEntities = decodeXml
 
-// a carriage return stays a reference: XML reads a raw one as a line feed
-function escapeXmlText(input: string): string {
-  return input
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('\r', '&#13;')
-}
+// the package's text escaper: a carriage return stays a reference
+const escapeXmlText = escapeElementText

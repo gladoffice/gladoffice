@@ -308,8 +308,8 @@ export async function runWorkbookDsl(
     const labelsBefore = labels.length
     for (const op of expanded) {
       ops.push(op)
-      bindLinkTarget(op as BatchOp, live)
       const position = ops.length - 1
+      bindLinkTarget(op as BatchOp, live, position)
       const engineOp = toEngineSheetOp(op)
       // the adapter's plan() rehearses every op on its snapshot, which has nowhere
       // to keep links, rules or visuals: gateway ops are validated by schema only
@@ -395,7 +395,7 @@ export async function runWorkbookDsl(
       )
       if (plan.structuralChanges.length || plan.sheetRenames.length) {
         live = new Map(adapter.getSnapshot().sheets.map((s) => [s.name, s.id]))
-        bindPendingLinks(ops as BatchOp[], live)
+        bindPendingLinks(ops as BatchOp[], live, position)
       }
     }
     // a sort expanded into cell writes is still one sort in the plan
