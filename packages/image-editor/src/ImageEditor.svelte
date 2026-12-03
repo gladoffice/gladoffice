@@ -8,7 +8,7 @@
   import type { Pixels } from './pixels'
   import type { OpenDialog, Pack, ToolContext } from './tools/context'
   import { FIT_UP_TO } from './view'
-  import { onCopy, onDragOver, onDrop, onPaste, pasteFromMenu } from './editor/actions'
+  import { onCopy, onDragOver, onDrop, onPaste } from './editor/actions'
   import { docChanged, draw, recomposite } from './editor/canvas'
   import {
     editing as editingNow,
@@ -268,7 +268,7 @@
   /** the command search's adapter (docs/spec/command-search.md), loaded on use */
   export const search = () => import('./editor/command-search').then((m) => m.source(ed))
 
-  /** runs a menu command by its id, as its menu row does (the tab's library button: libraryInsert) */
+  /** runs a menu command by its id, as its menu row does (the tab's library button and the start card's Image library: libraryInsert) */
   export function command(id: string) {
     const found = ed.commands.find((c) => c.id === id)
     if (found) runCommand(ed, found)
@@ -405,10 +405,7 @@
                 ed.starting = false
                 start.open()
               }}
-              onPaste={() => {
-                ed.starting = false
-                void pasteFromMenu(ed)
-              }}
+              onLibrary={() => command('libraryInsert')}
               onDraw={(width, height, transparent) =>
                 card.startDrawing(ed, width, height, transparent)}
             />

@@ -64,14 +64,20 @@ hint and no way to choose its size.
 
 - **Start card.** A new Image tab (File › New, Home's card, `#/new/image`: a tab without a
   file) shows a card in the middle of the canvas: **New image**, then **Open image…** (the
-  shared File › Open), **Paste** (Edit › Paste: the clipboard's picture as a new layer) and
-  the new picture's size: **Width** and **Height** (1–4096 px), a **Size** list of presets
+  shared File › Open), **Image library** (it runs the Image menu's Insert from image
+  library command, whatever picker that opens, and the chosen picture is placed as that
+  command places it, a layer on the blank picture; owner decision, 2026-12-03, which
+  replaced the card's Paste button, while Edit › Paste stays) and the new picture's size:
+  **Width** and **Height** (1–4096 px), a **Size** list of presets
   (1200 × 800, 1920 × 1080, 1080 × 1080, 1080 × 1920, 800 × 600) that fills them, and
   **Background** (White or Transparent), with **Start drawing**. Start drawing makes the
   blank picture that size and background and hides the card; it is the creation of the
   picture, not an edit, so it records no undo step and the tab stays clean. The card goes
-  for good at the first edit of any kind (a stroke, a paste, an AI op), at the first press
-  on the canvas, and when Open image or Paste is chosen. The card's whole surface takes the
+  for good at the first edit of any kind (a stroke, a paste, a library picture, an AI op),
+  at the first press on the canvas, and when Open image is chosen; Image library only runs
+  the command, so leaving its picker without a choice leaves the card, and the picture's
+  placing is the edit that takes the card away. The command's own module loads on that
+  click, never with the card. The card's whole surface takes the
   pointer: a press on its blank parts does nothing (the card stays and no tool acts), and
   only a press on the canvas outside the card reaches the tool (owner decision, 2026-11-20),
   so a user who simply starts painting beside the card paints at once on the white
@@ -94,8 +100,8 @@ hint and no way to choose its size.
 
 Acceptance (`tests/start.test.ts`): `a new image shows the start card and a file does
 not`, `Start drawing makes the picture the chosen size and background without an undo
-step`, `the start card goes at the first edit`, `the start card's Open image and Paste run
-File › Open and Edit › Paste`; (`tests/image-size.test.ts`): `canvas size extends and cuts
+step`, `the start card goes at the first edit`, `the start card's Open image and Image
+library run File › Open and Insert from image library`; (`tests/image-size.test.ts`): `canvas size extends and cuts
 every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-editor-start.spec.ts`):
 `a new image starts at a chosen size from the start card and Canvas size extends it`.
 

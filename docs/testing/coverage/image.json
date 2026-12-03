@@ -2472,17 +2472,17 @@
       "surface": "dialog",
       "defined": "packages/image-editor/src/StartCard.svelte",
       "tests": [
-        "packages/image-editor/tests/start.test.ts › Open image and Paste run File › Open and Edit › Paste"
+        "packages/image-editor/tests/start.test.ts › Open image and Image library run File › Open and Insert from image library"
       ],
       "status": "covered"
     },
     {
-      "id": "start.paste",
-      "label": "paste",
+      "id": "start.library",
+      "label": "libraryButton",
       "surface": "dialog",
       "defined": "packages/image-editor/src/StartCard.svelte",
       "tests": [
-        "packages/image-editor/tests/start.test.ts › Open image and Paste run File › Open and Edit › Paste"
+        "packages/image-editor/tests/start.test.ts › Open image and Image library run File › Open and Insert from image library"
       ],
       "status": "covered"
     },
