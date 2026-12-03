@@ -2,8 +2,109 @@
 // A small zip (a dotLottie, a HyperFrames composition) read whole with caps on what its
 // entries declare (security review 2026-11-13).
 import { strToU8, zipSync } from 'fflate'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { unzipCapped } from '../src/unzip-capped'
+
+/** Bytes fflate produced while inflating, the work an under-declared entry costs. */
+const work = vi.hoisted(() => ({ bytes: 0 }))
+vi.mock('fflate', async (actual) => {
+  const fflate = await actual<typeof import('fflate')>()
+  class Inflate extends fflate.Inflate {
+    constructor(handler: (chunk: Uint8Array, final: boolean) => void) {
+      super((chunk, final) => {
+        work.bytes += chunk.length
+        handler(chunk, final)
+      })
+    }
+  }
+  return {
+    ...fflate,
+    Inflate,
+    // inflateSync runs the whole stream whatever buffer it is given
+    inflateSync: (data: Uint8Array, options?: { out?: Uint8Array }) => {
+      work.bytes += fflate.inflateSync(data).length
+      return fflate.inflateSync(data, options)
+    },
+  }
+})
+
+/** `zip` (no comment, no extra fields) as a writer that always emits ZIP64 lays it out. */
+function toZip64(zip: Uint8Array): Uint8Array {
+  const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength)
+  const eocd = zip.length - 22
+  const count = view.getUint16(eocd + 10, true)
+  const offset = view.getUint32(eocd + 16, true)
+  const parts: Uint8Array[] = [zip.subarray(0, offset)]
+  let size = 0
+  for (let at = offset, i = 0; i < count; i++) {
+    const name = view.getUint16(at + 28, true)
+    const record = new Uint8Array(46 + name + 28)
+    record.set(zip.subarray(at, at + 46 + name))
+    const out = new DataView(record.buffer)
+    out.setUint16(30, 28, true)
+    out.setUint16(46 + name, 1, true)
+    out.setUint16(48 + name, 24, true)
+    out.setUint32(50 + name, view.getUint32(at + 24, true), true)
+    out.setUint32(58 + name, view.getUint32(at + 20, true), true)
+    out.setUint32(66 + name, view.getUint32(at + 42, true), true)
+    for (const field of [20, 24, 42]) out.setUint32(field, 0xffffffff, true)
+    parts.push(record)
+    size += record.length
+    at += 46 + name
+  }
+  const tail = new Uint8Array(56 + 20 + 22)
+  const end = new DataView(tail.buffer)
+  end.setUint32(0, 0x06064b50, true)
+  end.setUint32(4, 44, true)
+  end.setUint32(24, count, true)
+  end.setUint32(32, count, true)
+  end.setUint32(40, size, true)
+  end.setUint32(48, offset, true)
+  end.setUint32(56, 0x07064b50, true)
+  end.setUint32(64, offset + size, true)
+  end.setUint32(72, 1, true)
+  end.setUint32(76, 0x06054b50, true)
+  for (const field of [84, 86]) end.setUint16(field, 0xffff, true)
+  for (const field of [88, 92]) end.setUint32(field, 0xffffffff, true)
+  parts.push(tail)
+  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0))
+  parts.reduce((at, part) => (out.set(part, at), at + part.length), 0)
+  return out
+}
+
+test('a small zip written as ZIP64 opens within the same caps', () => {
+  const zip = toZip64(zipSync({ 'a.json': strToU8('{"a":1}'), 'b.txt': strToU8('hello') }))
+  const files = unzipCapped(zip, { entry: 1024, total: 4096, count: 8 })
+  expect(new TextDecoder().decode(files['b.txt'])).toBe('hello')
+  expect(() => unzipCapped(zip, { entry: 1024, total: 4096, count: 1 })).toThrow(/zip rejected/)
+})
+
+test('a directory with records past its count, or another count on this disk, is refused', () => {
+  // a backup whose end record counts only its settings would restore no documents
+  const zip = zipSync({ 'settings.json': strToU8('{}'), 'documents/a.txt': strToU8('a') })
+  const total = zip.slice()
+  new DataView(total.buffer).setUint16(total.length - 12, 1, true)
+  expect(() => unzipCapped(total, { entry: 1024, total: 4096, count: 8 })).toThrow(/zip/)
+  const both = total.slice()
+  new DataView(both.buffer).setUint16(both.length - 14, 1, true)
+  expect(() => unzipCapped(both, { entry: 1024, total: 4096, count: 8 })).toThrow(/zip/)
+})
+
+test('an entry that declares too little stops inflating just past its claim', () => {
+  const bomb = declaring(zipSync({ 'bomb.bin': new Uint8Array(32 << 20) }), 10)
+  work.bytes = 0
+  expect(() => unzipCapped(bomb, { entry: 1024, total: 4096, count: 8 })).toThrow(/zip rejected/)
+  expect(work.bytes).toBeLessThan(8 << 20)
+})
+
+test('the entry count is capped from the end record before any name is read', () => {
+  const end = new Uint8Array(22)
+  const view = new DataView(end.buffer)
+  view.setUint32(0, 0x06054b50, true)
+  view.setUint16(8, 50000, true)
+  view.setUint16(10, 50000, true)
+  expect(() => unzipCapped(end, { entry: 1024, total: 4096, count: 8 })).toThrow(/50000 entries/)
+})
 
 /** `zip` with every entry's declared size set to `size` (both headers) */
 function declaring(zip: Uint8Array, size: number): Uint8Array {
