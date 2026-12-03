@@ -57,7 +57,7 @@
           editing(): boolean
           held(): boolean
           landed(options?: { press?: boolean; holders?: boolean }): Promise<void>
-          quiesce(owner: string, signal?: AbortSignal): Promise<void>
+          quiesce(owner: string, signal?: AbortSignal, press?: boolean): Promise<void>
           command(id: string): void
           openDialog: ToolContext['dialog']
           /** the command search's adapter (docs/spec/command-search.md) */

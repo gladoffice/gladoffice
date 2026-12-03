@@ -46,6 +46,8 @@ export function rasterizeLayer(doc: PictureDoc, layer = doc.layers[doc.active]):
 
 /** "This shape (or text) layer must be rasterized before proceeding…" with Cancel and Rasterize, centred */
 export function askRasterize(ed: EditorState): void {
+  // the layer asked for: Rasterize acts on it, whichever is chosen while the question is open
+  const layer = ed.doc.layers[ed.doc.active]
   ed.ctx.dialog(Question, {
     kind: 'rasterize',
     title: ed.t('rasterizeLayer'),
@@ -54,7 +56,7 @@ export function askRasterize(ed: EditorState): void {
     no: ed.t('cancel'),
     primary: 'yes',
     done: (yes: boolean) => {
-      if (yes) rasterizeLayer(ed.doc)
+      if (yes) rasterizeLayer(ed.doc, layer)
     },
   })
   ed.dialogCentred = true

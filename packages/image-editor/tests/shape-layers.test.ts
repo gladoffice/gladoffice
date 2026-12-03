@@ -250,6 +250,20 @@ describe('shape layers', () => {
     expect(doc.layer.shape!.geometry).toEqual({ kind: 'rect', box: [20, 5, 30, 15] })
   })
 
+  it("the question's Rasterize acts on the layer it was asked for, whichever is chosen meanwhile", async () => {
+    const doc = withShape()
+    addShapeLayer(doc, rect([1, 1, 5, 5]), 'Rectangle 2', 'shapeRect')
+    doc.active = 1
+    const { $ } = mountEditor({ doc })
+    await press('b')
+    await canvasDrag($('[data-pe-canvas]')!, [15, 10], [17, 10])
+    const question = await found($, '[data-pe-rasterize-question]', 3000)
+    doc.active = 2
+    await fireEvent.click(question.querySelector('[data-pe-question-primary]')!)
+    await waitFor(() => expect(doc.layers[1]!.shape).toBeUndefined())
+    expect(doc.layers[2]!.shape).toBeDefined()
+  })
+
   it('a pixel tool asks to rasterize and Rasterize is one undo step', async () => {
     const doc = withShape()
     const { $ } = mountEditor({ doc })

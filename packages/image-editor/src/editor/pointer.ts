@@ -86,9 +86,9 @@ export async function landed(
  * other long action holds the editor (`landed`); only then does `owner` hold it, so nothing
  * before joins what it does. Stopped by `signal` while it waits: nothing is held.
  */
-export async function quiesce(ed: EditorState, owner: string, signal?: AbortSignal): Promise<void> {
+export async function quiesce(ed: EditorState, owner: string, signal?: AbortSignal, press = true): Promise<void> {
   // two starts waiting together: the first to resume holds, the other waits for it
-  do await landed(ed, { holders: true, signal })
+  do await landed(ed, { press, holders: true, signal })
   while (ed.busy || ed.pending.size)
   ed.hold(owner)
 }
@@ -152,7 +152,8 @@ export function refreshCursor(ed: EditorState) {
 export function onPointerDown(ed: EditorState, e: PointerEvent) {
   const { doc, canvas, brush } = ed
   // a tool's code loading takes no press either: it would go to the tool before it
-  if (ed.busy || ed.loadingTool || ed.dialog || !canvas) return
+  // nor while a release still runs (Patch's work loading): its press would be half taken
+  if (ed.busy || ed.loadingTool || ed.dialog || !canvas || releasing.has(ed)) return
   ed.lastPointer = e
   // a press on the canvas starts the picture as it is: the start card goes
   ed.starting = false

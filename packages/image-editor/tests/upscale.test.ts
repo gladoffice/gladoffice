@@ -934,6 +934,52 @@ describe('Busy: a long action starts after what is under way, and the editor wai
     expect(second).toHaveBeenCalledWith(null)
   })
 
+  it('a dialog request replaced before it shows is answered as cancelled at once (a second PDF page chooser)', async () => {
+    const { component } = mountEditor({ doc: picture() })
+    const ctx = contextOf(component) as unknown as {
+      dialog(component: unknown, props: object, options?: { replaced?: () => void }): void
+    }
+    const { default: PdfPage } = await import('../src/formats/PdfPage.svelte')
+    const pages = { count: 2, render: () => blank(2, 2) }
+    const replaced = vi.fn()
+    ctx.dialog(PdfPage, { pages, done() {} }, { replaced })
+    ctx.dialog(PdfPage, { pages, done() {} })
+    expect(replaced).toHaveBeenCalledOnce()
+  })
+
+  it('a press while a release is still running is not taken: no half-started press', async () => {
+    let downs = 0
+    let landed = () => {}
+    const gated: import('../src/tools/context').Pack = {
+      tools: [
+        (await import('../src/tools/registry')).defineTool('pen', {
+          create: () => ({
+            down: () => void downs++,
+            move() {},
+            up: () => new Promise<void>((resolve) => (landed = resolve)),
+          }),
+        }),
+      ],
+      commands: [],
+      panels: [],
+    }
+    const { $, root, component } = mountEditor({ doc: picture(), packs: [gated] })
+    const editor = component as unknown as { held(): boolean }
+    root.focus()
+    await fireEvent.keyDown(root, { key: 'p' })
+    const canvas = $('[data-pe-canvas]')!
+    const point = { clientX: 199, clientY: 149, pointerId: 1, button: 0 }
+    await waitFor(async () => {
+      await fireEvent.pointerDown(canvas, { ...point, buttons: 1 })
+      expect(editor.held()).toBe(true)
+    }, slow)
+    await fireEvent.pointerUp(canvas, { ...point, buttons: 0 })
+    const before = downs
+    await fireEvent.pointerDown(canvas, { ...point, buttons: 1 })
+    expect(downs).toBe(before)
+    landed()
+  })
+
   it('a dialog marked data-busy-exempt that mounts while the editor is busy takes input (Remove Background)', async () => {
     const { root, component } = mountEditor({ doc: picture() })
     contextOf(component).hold('agent')
@@ -1059,6 +1105,29 @@ describe('Save never runs during a long action (the Image tab)', () => {
     await fireEvent.pointerMove(canvas, { ...point, clientX: 210 })
     const saved = await handle.save()
     expect(saved).not.toBe(file)
+    handle.dispose()
+  })
+
+  it('Save As encodes under its own hold, after its options are confirmed: nothing changes the picture meanwhile', async () => {
+    const { handle, $ } = await openTab()
+    let inertWhileEncoding: boolean | undefined
+    const convert = OffscreenCanvas.prototype as unknown as { convertToBlob(): Promise<Blob> }
+    const own = convert.convertToBlob
+    convert.convertToBlob = async function (this: unknown) {
+      inertWhileEncoding ??= !!$('[data-pe-canvas]')!.closest('[inert]')
+      return own.call(this)
+    }
+    const saving = handle.save({ format: 'png' })
+    const ok = await waitFor(() => {
+      const found = $('[data-pe-quality-ok]')
+      expect(found).not.toBeNull()
+      return found!
+    }, slow)
+    ok.click()
+    await saving
+    expect(inertWhileEncoding).toBe(true)
+    // the hold ends with the bytes
+    expect($('[data-pe-canvas]')!.closest('[inert]')).toBeNull()
     handle.dispose()
   })
 

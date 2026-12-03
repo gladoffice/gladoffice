@@ -15,7 +15,7 @@ import {
 import type { Decoded, DecodeOptions, SaveType } from './codec'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { createLazyPictureAgentSurface } from './agent/lazy'
-import { docFrom, PictureDoc } from './doc'
+import { docFrom, PictureDoc, type SavePoint } from './doc'
 import { canvasWrites, FORMATS, typeFor } from './save-formats'
 import type { SaveOptions } from './formats/save-options'
 import type { Params } from '@gladoffice/i18n'
@@ -73,7 +73,9 @@ function pageChooser(openDialog: ToolContext['dialog'] | undefined): DecodeOptio
   if (!openDialog) return undefined
   return async (pages) => {
     const { default: PdfPage } = await import('./formats/PdfPage.svelte')
-    return new Promise((done) => openDialog(PdfPage, { pages, done }))
+    return new Promise((done) =>
+      openDialog(PdfPage, { pages, done }, { replaced: () => done(null) }),
+    )
   }
 }
 
@@ -148,7 +150,7 @@ export async function mountEditor(
           editing(): boolean
           held(): boolean
           landed(options?: { press?: boolean; holders?: boolean }): Promise<void>
-          quiesce(owner: string, signal?: AbortSignal): Promise<void>
+          quiesce(owner: string, signal?: AbortSignal, press?: boolean): Promise<void>
           command(id: string): void
           openDialog: OpenDialog
           context(): ToolContext
@@ -328,18 +330,35 @@ export async function mountEditor(
     }
   }
 
+  /** where the picture last handed to the host as a save was read; `saved` marks it */
+  let written: SavePoint | null = null
+  /**
+   * The picture encoded as a long action of its own (docs/spec/image-editor.md, Busy): it
+   * starts once what is under way has landed and no other holds the editor (after a Save As's
+   * options are confirmed), and nothing changes the picture until its bytes are made
+   */
   async function capture(
     type: SaveType,
     fileName: string,
     options?: SaveOptions,
+    background = false,
   ): Promise<OfficeFile> {
-    const blob = await (
-      await codec()
-    ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
+    const editor = props.editor
+    if (editor) await editor.quiesce('save', undefined, !background)
+    let bytes: Uint8Array
+    try {
+      written = doc.savePoint()
+      const blob = await (
+        await codec()
+      ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
+      bytes = new Uint8Array(await blob.arrayBuffer())
+    } finally {
+      editor?.context().release('save')
+    }
     return {
       id: original?.id ?? untitledId,
       name: fileName,
-      bytes: new Uint8Array(await blob.arrayBuffer()),
+      bytes,
       mimeType: type,
       lastModified: Date.now(),
     }
@@ -393,15 +412,19 @@ export async function mountEditor(
           : file
       // written under the format's name; the picture takes it only in `saved`, which a copy
       // in another format (an export, shell.md › Save as type) never calls
-      if (original && !doc.dirty && !converted && !format) return original
-      return capture(type, named(name), picked)
+      if (original && !doc.dirty && !converted && !format) {
+        written = doc.savePoint()
+        return original
+      }
+      return capture(type, named(name), picked, options?.background)
     },
     saveFormats: () => formats,
     saved(file) {
       original = file
       name = file.name
       converted = false
-      doc.markSaved()
+      // saved as it was read: an edit made while the bytes were written stays unsaved
+      doc.markSaved(written ?? undefined)
       props.unsaved = false
       context.onTitle(name)
       // a layered image saved to a flat format: said once that only a PSD keeps the layers

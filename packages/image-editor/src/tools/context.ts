@@ -72,6 +72,11 @@ export interface DialogProps {
 export interface DialogOptions {
   centred?: boolean
   modal?: boolean
+  /**
+   * called when another dialog takes this one's place, shown yet or not: a request that waits
+   * for an answer (a PDF page chooser) is answered as cancelled then
+   */
+  replaced?: () => void
 }
 
 /** opens a dialog from outside the editor (the Image tab) */
@@ -143,7 +148,7 @@ export interface ToolContext {
   dialog<P extends Record<string, unknown>>(
     component: Component<DialogProps & P, DialogExports>,
     props: P,
-    options?: Pick<DialogOptions, 'modal'>,
+    options?: Pick<DialogOptions, 'modal' | 'replaced'>,
   ): void
   /** the editor's undo and redo: inside a pending operation they step through its adjustments */
   undo(): void

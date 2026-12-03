@@ -191,7 +191,11 @@ export class EditorState {
   outlineNudged: { time: number; step: Step | null } = { time: -Infinity, step: null }
 
   // ---- the context tools, commands and panels get ----
-  dialog = $state.raw<{ component: DialogComponent; props: Record<string, unknown> } | null>(null)
+  dialog = $state.raw<{
+    component: DialogComponent
+    props: Record<string, unknown>
+    replaced?: (() => void) | undefined
+  } | null>(null)
   dialogApi = $state<DialogExports>()
   /** the dialog sits in the middle of the canvas (a save's questions) instead of beside it */
   dialogCentred = $state(false)

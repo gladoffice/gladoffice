@@ -216,8 +216,8 @@
     return landedNow(ed, options)
   }
   /** what is under way ends and lands, then `owner` holds the editor (an agent's batch) */
-  export function quiesce(owner: string, signal?: AbortSignal) {
-    return quiesceNow(ed, owner, signal)
+  export function quiesce(owner: string, signal?: AbortSignal, press = true) {
+    return quiesceNow(ed, owner, signal, press)
   }
   doc.settle = () => settle(ed)
   // while busy the whole editor takes no input but the job's notice and the Upscale dialog

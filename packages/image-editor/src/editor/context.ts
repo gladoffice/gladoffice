@@ -50,9 +50,12 @@ export function makeContext(ed: EditorState): ToolContext {
       return [grey, grey, grey]
     },
     dialog: (component, props, options) => {
+      // the request this one replaces is answered (cancelled) now, mounted or not
+      ed.dialog?.replaced?.()
       ed.dialog = {
         component: component as unknown as NonNullable<EditorState['dialog']>['component'],
         props,
+        replaced: options?.replaced,
       }
       ed.dialogCentred = false
       ed.dialogModal = options?.modal ?? false
