@@ -19,11 +19,14 @@ import {
   OFFICE_RELATIONSHIPS_NAMESPACES,
   readOverrides,
   readRelationships,
+  rootStartTag,
   setAttribute,
   SPREADSHEETML_NAMESPACES,
   spliceSpans,
+  tagAttributes,
   withoutSpans,
   xmlElements,
+  type XmlElementSpan,
 } from '@gladoffice/ooxml-repair/opc'
 import { PartNames } from './xlsx-part-names'
 
@@ -38,6 +41,20 @@ const TAG_ATTRIBUTES = `(?:"[^"]*"|'[^']*'|[^>"'])*?`
 /// the caller-provided final tab order.
 
 export class SheetEditError extends Error {}
+
+/// A save's payloads address a sheet the plan adds by its place in the plan's
+/// additions, never by name: its name may be the file name of a sheet the same save
+/// renames or deletes. Brackets cannot appear in a sheet name, so the address never
+/// meets a real one. A sheet in the file is addressed by its file name.
+export function addedSheetRef(index: number): string {
+  return `[added:${index}]`
+}
+
+/// The place in the plan's additions an address names, or undefined for a file name.
+export function addedSheetIndex(ref: string): number | undefined {
+  const match = /^\[added:(\d+)\]$/.exec(ref)
+  return match ? Number(match[1]) : undefined
+}
 
 export interface SheetEditPlan {
   /// original file name → new name, for sheets already in the package
@@ -137,7 +154,7 @@ export function renameSheetReferencesInWorksheet(
   /** cells whose formula this save typed: they keep the text the user typed */
   typedCells: ReadonlySet<string> = new Set(),
 ): string {
-  // the spans of the typed cells, whose formulas stay as written
+  // the spans of the typed cells, whose formulas stay as written, in document order
   const kept: { start: number; end: number }[] = []
   if (typedCells.size > 0) {
     for (const cell of worksheetXml.matchAll(/<c\b([^>]*?)(?:\/>|>[\s\S]*?<\/c>)/g)) {
@@ -146,7 +163,12 @@ export function renameSheetReferencesInWorksheet(
         kept.push({ start: cell.index, end: cell.index + cell[0].length })
     }
   }
-  const typed = (at: number) => kept.some((span) => span.start <= at && at < span.end)
+  // formulas are met in document order too, so one cursor walks both lists once
+  let next = 0
+  const typed = (at: number) => {
+    while (next < kept.length && kept[next]!.end <= at) next++
+    return next < kept.length && kept[next]!.start <= at
+  }
   // Self-closing `<f .../>` (shared-formula followers) must not match, or
   // the XML up to the next `</f>` would be swallowed as a formula body.
   let xml = worksheetXml.replace(
@@ -435,19 +457,27 @@ export function applySheetPlanToWorkbookXml(
           )
     finalElements.set(newName ?? element.name, { xml, hidden: element.hidden })
   }
+  // the new r:id under the prefix the sheet list binds to the Office namespace, declared
+  // on the root when it binds none
+  const relationships =
+    additions.length > 0 ? officeRelationshipPrefix(workbookXml, container.scope) : undefined
   for (const addition of additions) {
     // written with the sheet list's own prefix
     finalElements.set(addition.name, {
       xml: elementMarkup(container.prefix, 'sheet', [
         ['name', addition.name],
         ['sheetId', String(addition.sheetId)],
-        ['r:id', addition.relationshipId],
+        [`${relationships!.prefix}:id`, addition.relationshipId],
       ]),
       hidden: false,
     })
   }
   for (const change of plan.hiddenChanges ?? []) {
-    const finalName = renameByOriginal.get(change.sheetName) ?? change.sheetName
+    const added = addedSheetIndex(change.sheetName)
+    const finalName =
+      added !== undefined
+        ? (plan.additions[added]?.name ?? change.sheetName)
+        : (renameByOriginal.get(change.sheetName) ?? change.sheetName)
     const element = finalElements.get(finalName)
     if (!element) {
       throw new SheetEditError(`Sheet "${change.sheetName}" was not found for a visibility change.`)
@@ -528,9 +558,27 @@ export function applySheetPlanToWorkbookXml(
     )
   }
 
-  // Added <sheet> elements carry r:id; hosts that bind r per element only
-  // would leave the new element's prefix undeclared.
-  return additions.length > 0 ? ensureRelationshipNamespace(result) : result
+  // Added <sheet> elements carry the relationship id; a prefix the root does not bind
+  // yet is declared there.
+  return relationships?.declare ? relationships.declare(result) : result
+}
+
+/// The prefix bound to the Office relationships namespace where `scope` holds, or a
+/// free one (`r` unless something else holds it) with the root declaration to add.
+function officeRelationshipPrefix(
+  xml: string,
+  scope: ReadonlyMap<string, string>,
+): { prefix: string; declare?: (xml: string) => string } {
+  for (const [prefix, uri] of scope) {
+    if (prefix !== '' && (OFFICE_RELATIONSHIPS_NAMESPACES as readonly string[]).includes(uri))
+      return { prefix }
+  }
+  const root = rootStartTag(xml)
+  const declared = root ? tagAttributes(xml.slice(root.start, root.end)) : new Map()
+  const taken = (prefix: string) => scope.has(prefix) || declared.has(`xmlns:${prefix}`)
+  let prefix = 'r'
+  for (let n = 2; taken(prefix); n++) prefix = `r${n}`
+  return { prefix, declare: (text) => ensureRelationshipNamespace(text, prefix) }
 }
 
 /// Toggles a `<sheet>` element's state attribute. Unhiding also clears
@@ -692,44 +740,64 @@ function survivingDefinedNameBodies(
   )
 }
 
-/// A pivot cache's worksheet sources, read by namespace and path (any prefix; a comment
-/// or extension data names none).
-function worksheetSources(cacheXml: string) {
-  return xmlElements(cacheXml, SPREADSHEETML_NAMESPACES, [
-    'pivotCacheDefinition',
-    'cacheSource',
-    'worksheetSource',
-  ])
+/// A pivot cache's sources in this workbook, read by namespace and path (any prefix; a
+/// comment or extension data names none): its worksheetSource and each consolidation
+/// rangeSet. One with an r:id lives in another workbook, so local sheets never meet it.
+function localPivotSources(cacheXml: string): XmlElementSpan[] {
+  const source = ['pivotCacheDefinition', 'cacheSource']
+  return [
+    ...xmlElements(cacheXml, SPREADSHEETML_NAMESPACES, [...source, 'worksheetSource']),
+    ...xmlElements(cacheXml, SPREADSHEETML_NAMESPACES, [
+      ...source,
+      'consolidation',
+      'rangeSets',
+      'rangeSet',
+    ]),
+  ].filter((element) => attributeIn(element, OFFICE_RELATIONSHIPS_NAMESPACES, 'id') === undefined)
 }
 
-/// True when a pivotCacheDefinition part reads its source rows from the
-/// sheet (cacheSource/worksheetSource@sheet). Sheet names compare
-/// case-insensitively, matching Excel.
-export function pivotCacheReadsFromSheet(cacheXml: string, sheetName: string): boolean {
+/// The local sources that name the sheet (worksheetSource@sheet, rangeSet@sheet). Sheet
+/// names compare case-insensitively, matching Excel.
+function sourcesOnSheet(cacheXml: string, sheetName: string): XmlElementSpan[] {
   const target = sheetName.toLowerCase()
-  return worksheetSources(cacheXml).some(
+  return localPivotSources(cacheXml).filter(
     (source) => source.attributes.get('sheet')?.toLowerCase() === target,
   )
 }
 
-/// Rewrites worksheetSource@sheet in a pivotCacheDefinition part when the
-/// pivot's source sheet is renamed — the attribute holds the plain sheet
-/// name, so the formula-oriented rename helpers never see it.
+/// True when a pivotCacheDefinition part reads its source rows from the sheet: a
+/// worksheetSource or consolidation rangeSet that names it.
+export function pivotCacheReadsFromSheet(cacheXml: string, sheetName: string): boolean {
+  return sourcesOnSheet(cacheXml, sheetName).length > 0
+}
+
+/// True when a pivotCacheDefinition part reads from one of the tables (worksheetSource@name;
+/// table names compare case-insensitively, matching Excel).
+export function pivotCacheReadsFromTable(
+  cacheXml: string,
+  tableNames: ReadonlySet<string>,
+): boolean {
+  return localPivotSources(cacheXml).some((source) => {
+    const name = source.attributes.get('name')
+    return name !== undefined && tableNames.has(name.toLowerCase())
+  })
+}
+
+/// Rewrites worksheetSource@sheet and rangeSet@sheet in a pivotCacheDefinition part when
+/// the pivot's source sheet is renamed — the attribute holds the plain sheet name, so the
+/// formula-oriented rename helpers never see it.
 export function renameSheetInPivotCacheSource(
   cacheXml: string,
   oldName: string,
   newName: string,
 ): string {
-  const target = oldName.toLowerCase()
   return spliceSpans(
     cacheXml,
-    worksheetSources(cacheXml)
-      .filter((source) => source.attributes.get('sheet')?.toLowerCase() === target)
-      .map((source) => ({
-        start: source.start,
-        end: source.contentStart,
-        text: setAttribute(cacheXml.slice(source.start, source.contentStart), 'sheet', newName),
-      })),
+    sourcesOnSheet(cacheXml, oldName).map((source) => ({
+      start: source.start,
+      end: source.contentStart,
+      text: setAttribute(cacheXml.slice(source.start, source.contentStart), 'sheet', newName),
+    })),
   )
 }
 

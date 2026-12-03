@@ -97,6 +97,24 @@ describe('sheet apply: structural and content ops in one batch', () => {
     )
   })
 
+  it('a formula entered before a rename follows the renamed sheet', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a'], ['b']])
+    const r = await apply(out, dir, [
+      { op: 'addSheet', name: 'Summary' },
+      { op: 'setFormula', sheet: 'Summary', address: 'Z1', formula: '=table!A2' },
+      { op: 'renameSheet', sheet: 'table', name: 'Archive' },
+      { op: 'addSheet', name: 'table' },
+      { op: 'setFormula', sheet: 'Summary', address: 'Z2', formula: '=table!A1' },
+    ])
+    expect(r.code).toBe(0)
+    const summary = await cells(out, 'xl/worksheets/sheet2.xml')
+    // entered while table was the old tab: it follows that tab to its new name
+    expect(summary.get('Z1')?.formula).toBe('Archive!A2')
+    // entered after the new table was added: it reads the new tab
+    expect(summary.get('Z2')?.formula).toBe('table!A1')
+  })
+
   it('refuses writes to a renamed sheet and a new sheet that took its file name', async () => {
     const dir = tempDir()
     const out = await book(dir, [['a']])

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // One part-name lookup for every caller of the save planner (worksheet and chart lookups,
 // the parts a deleted sheet takes with it and those another part keeps): part names ignore
 // letter case (Open Packaging Conventions), so a name finds its stored entry spelled exactly,

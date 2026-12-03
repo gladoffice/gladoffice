@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Structural row/column transforms for worksheet XML. Operations replay in
 /// order; each rewrites row/cell addresses, same-sheet formula references,
 /// merges, and range-scoped features (hyperlinks, autoFilter, data

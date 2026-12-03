@@ -739,6 +739,8 @@ export async function allocatePartPath(
 
 export function relsPathFor(partPath: string): string {
   const slash = partPath.lastIndexOf('/')
+  // a part at the package root keeps its relationships in the root's _rels folder
+  if (slash < 0) return `_rels/${partPath}.rels`
   return `${partPath.slice(0, slash)}/_rels/${partPath.slice(slash + 1)}.rels`
 }
 

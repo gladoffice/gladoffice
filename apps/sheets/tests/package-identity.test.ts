@@ -8,6 +8,14 @@ import { describe, expect, it } from 'vitest'
 import { repairPackage } from '@gladoffice/ooxml-repair'
 import { readRelationships, xmlElements } from '@gladoffice/ooxml-repair/opc'
 import { applyCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import {
+  assembleWithJsZip,
+  createBufferEntrySource,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
+import { relsPathFor } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
+import { addedSheetRef } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { planWorkbookChanges } from '../src/web/save-plan'
+import { workbookSaveRequestSchema } from '../src/shared/desktop-api'
 import { buildSatelliteSheetFixture } from './fixture-builder'
 import { dropChain, RELS, replaceIn, reshaped, TYPES } from './helpers/reshaped-fixture'
 
@@ -332,7 +340,8 @@ describe('a rename rewrites only the formulas that were there before it', () => 
       source,
       [
         {
-          sheetName: 'Data',
+          // the new tab, by its place in the additions: "Data" is the renamed tab's address
+          sheetName: addedSheetRef(0),
           row: 0,
           column: 1,
           writeValue: true,
@@ -350,5 +359,202 @@ describe('a rename rewrites only the formulas that were there before it', () => 
     )
     expect(await text(saved.buffer, 'xl/worksheets/sheet3.xml')).toContain('<f>Data!A1</f>')
     expect(await text(saved.buffer, 'xl/worksheets/sheet2.xml')).toContain('<f>Archive!A10</f>')
+  })
+
+  it('a renamed tab and a new tab given its old name keep their own edits', async () => {
+    // as the browser saves: the renderer's request through the save planner
+    const source = await reshaped(dropChain)
+    const edit = (sheetId: string, formula: string) => ({
+      sheetId,
+      row: 0,
+      column: 0,
+      writeValue: true,
+      value: null,
+      formula,
+    })
+    const request = workbookSaveRequestSchema.parse({
+      sessionId: '00000000-0000-0000-0000-000000000000',
+      mode: 'save',
+      edits: [edit('s1', '=42'), edit('n1', '=99')],
+      structuralOps: [],
+      chartEdits: [],
+      visualEdits: [],
+      visualAdditions: [],
+      tableAdditions: [],
+      pivotAdditions: [],
+      sheetOps: [
+        { kind: 'rename-sheet', sheetId: 's1', newName: 'Archive' },
+        { kind: 'add-sheet', sheetId: 'n1', name: 'Data' },
+        { kind: 'set-sheet-hidden', sheetId: 'n1', hidden: true },
+      ],
+      sheetOrder: ['s1', 's2', 'n1'],
+      filterStates: [],
+      hyperlinkEdits: [],
+      cfStates: [],
+      dvStates: [],
+      pageSetupStates: [],
+      noteStates: [],
+      pivotCacheRefreshPaths: [],
+      pivotRefreshUpdates: [],
+      sheetProtections: [],
+      definedNamesState: null,
+      formulaValues: [],
+    })
+    const session = {
+      sheetNames: new Map([
+        ['s1', 'Data'],
+        ['s2', 'Other'],
+      ]),
+    }
+    const plan = await planWorkbookChanges(await createBufferEntrySource(source), session, request)
+    const saved = await assembleWithJsZip(source, plan)
+    expect(await text(saved.buffer, 'xl/worksheets/sheet1.xml')).toMatch(
+      /<c r="A1"[^>]*><f>42<\/f>/,
+    )
+    expect(await text(saved.buffer, 'xl/worksheets/sheet3.xml')).toMatch(
+      /<c r="A1"[^>]*><f>99<\/f>/,
+    )
+    // the visibility change reaches the new tab, not the renamed one
+    const sheets = xmlElements(
+      (await text(saved.buffer, 'xl/workbook.xml'))!,
+      [MAIN],
+      ['workbook', 'sheets', 'sheet'],
+    )
+    const state = (name: string) =>
+      sheets.find((sheet) => sheet.attributes.get('name') === name)?.attributes.get('state')
+    expect(state('Data')).toBe('hidden')
+    expect(state('Archive')).toBeUndefined()
+  })
+
+  it('a hidden change on a new tab named like a renamed one hides the new tab', async () => {
+    const saved = await applyCellEditsToXlsx(await reshaped(dropChain), [], [], [], {
+      renames: [{ sheetName: 'Data', newName: 'Archive' }],
+      additions: [{ name: 'Data' }],
+      removals: [],
+      order: ['Archive', 'Other', 'Data'],
+      hiddenChanges: [{ sheetName: addedSheetRef(0), hidden: true }],
+    })
+    const sheets = xmlElements(
+      (await text(saved.buffer, 'xl/workbook.xml'))!,
+      [MAIN],
+      ['workbook', 'sheets', 'sheet'],
+    )
+    const state = (name: string) =>
+      sheets.find((sheet) => sheet.attributes.get('name') === name)?.attributes.get('state')
+    expect(state('Data')).toBe('hidden')
+    expect(state('Archive')).toBeUndefined()
+  })
+})
+
+describe('pivot sources in every local form', () => {
+  /** the fixture with a pivot cache part holding `source`, linked from the workbook */
+  const withCache = (source: string, build?: () => Promise<Buffer>) =>
+    reshaped((parts) => {
+      if (parts.has('xl/calcChain.xml')) dropChain(parts)
+      parts.set(
+        'xl/pivotCache/pivotCacheDefinition1.xml',
+        `<pivotCacheDefinition xmlns="${MAIN}" xmlns:r="${OFFICE}">${source}</pivotCacheDefinition>`,
+      )
+      replaceIn(
+        parts,
+        RELS,
+        '</Relationships>',
+        `<Relationship Id="rId9" Type="${OFFICE}/pivotCacheDefinition" Target="pivotCache/pivotCacheDefinition1.xml"/></Relationships>`,
+      )
+    }, build)
+  const cache = (buffer: Buffer) => text(buffer, 'xl/pivotCache/pivotCacheDefinition1.xml')
+  const renameData = {
+    renames: [{ sheetName: 'Data', newName: 'Sales' }],
+    additions: [],
+    removals: [],
+    order: ['Sales', 'Other'],
+  }
+
+  it('deleting the sheet of a table a pivot reads from is refused', async () => {
+    const source = await withCache(
+      '<cacheSource type="worksheet"><worksheetSource name="decotable"/></cacheSource>',
+      () => buildSatelliteSheetFixture(),
+    )
+    await expect(applyCellEditsToXlsx(source, [], [], [], removeDeco)).rejects.toThrow(
+      /source data from table "DecoTable"/,
+    )
+  })
+
+  it('a rename rewrites consolidation range sets and deleting their sheet is refused', async () => {
+    const consolidation =
+      '<cacheSource type="consolidation"><consolidation><rangeSets count="2">' +
+      '<rangeSet ref="A1:B4" sheet="Data"/><rangeSet ref="A1:B4" sheet="Other"/>' +
+      '</rangeSets></consolidation></cacheSource>'
+    const renamed = await applyCellEditsToXlsx(
+      await withCache(consolidation),
+      [],
+      [],
+      [],
+      renameData,
+    )
+    const xml = (await cache(renamed.buffer))!
+    expect(xml).toContain('<rangeSet ref="A1:B4" sheet="Sales"/>')
+    expect(xml).toContain('<rangeSet ref="A1:B4" sheet="Other"/>')
+    await expect(
+      applyCellEditsToXlsx(await withCache(consolidation), [], [], [], removeData),
+    ).rejects.toThrow(/source data/)
+  })
+
+  it('a pivot reading from another workbook ignores a local tab of the same name', async () => {
+    const external =
+      '<cacheSource type="worksheet"><worksheetSource ref="A1:B4" sheet="Data" r:id="rId1"/></cacheSource>'
+    const renamed = await applyCellEditsToXlsx(await withCache(external), [], [], [], renameData)
+    expect(await cache(renamed.buffer)).toContain('sheet="Data" r:id="rId1"')
+    const removed = await applyCellEditsToXlsx(await withCache(external), [], [], [], removeData)
+    expect(await cache(removed.buffer)).toContain('sheet="Data" r:id="rId1"')
+  })
+})
+
+describe('relationships of parts in any place', () => {
+  it("a package-root worksheet's relationships part is _rels/<name>.rels", async () => {
+    expect(relsPathFor('data.xml')).toBe('_rels/data.xml.rels')
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      parts.set('data.xml', parts.get('xl/worksheets/sheet1.xml')!)
+      parts.delete('xl/worksheets/sheet1.xml')
+      replaceIn(parts, TYPES, '/xl/worksheets/sheet1.xml', '/data.xml')
+      replaceIn(parts, RELS, 'Target="worksheets/sheet1.xml"', 'Target="/data.xml"')
+      parts.set(
+        '_rels/data.xml.rels',
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+          `<Relationship Id="rId1" Type="${OFFICE}/hyperlink" Target="https://example.com/" TargetMode="External"/></Relationships>`,
+      )
+    })
+    const saved = await applyCellEditsToXlsx(source, [], [], [], {
+      renames: [],
+      additions: [{ name: 'Copy', sourceSheetName: 'Data' }],
+      removals: [],
+      order: ['Data', 'Other', 'Copy'],
+    })
+    expect(await text(saved.buffer, 'xl/worksheets/_rels/sheet3.xml.rels')).toContain(
+      'https://example.com/',
+    )
+  })
+
+  it("a new sheet's relationship id uses the prefix bound to the Office namespace", async () => {
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      parts.set(
+        'xl/workbook.xml',
+        workbookWith(
+          `<workbook xmlns="${MAIN}" xmlns:r="urn:vendor" xmlns:o="${OFFICE}">`,
+          '<sheet name="Data" sheetId="1" o:id="rId1"/><sheet name="Other" sheetId="2" o:id="rId2"/>',
+        ),
+      )
+    })
+    const saved = await applyCellEditsToXlsx(source, [], [], [], {
+      renames: [],
+      additions: [{ name: 'New' }],
+      removals: [],
+      order: ['Data', 'Other', 'New'],
+    })
+    const workbook = (await text(saved.buffer, 'xl/workbook.xml'))!
+    expect(workbook).toMatch(/<sheet name="New" sheetId="\d+" o:id="rId\d+"\/>/)
+    expect(workbook).toContain('xmlns:r="urn:vendor"')
   })
 })

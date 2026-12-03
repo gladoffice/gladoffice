@@ -88,7 +88,17 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
   private readonly committedTransactions = new Set<string>()
   private readonly auditLog: AuditRecord[] = []
 
-  constructor(snapshot: WorkbookSnapshot) {
+  /**
+   * `renameInFormula`: a rename rewrites every formula that names the sheet with it, as
+   * Excel and the grid do, so a formula follows the renames made after it was entered
+   * and keeps the names it was given for any made before (the CLI's batch replay).
+   */
+  constructor(
+    snapshot: WorkbookSnapshot,
+    private readonly options: {
+      readonly renameInFormula?: (formula: string, before: string, after: string) => string
+    } = {},
+  ) {
     this.snapshot = structuredClone(snapshot)
   }
 
@@ -411,6 +421,9 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
     for (const rename of plan.sheetRenames) {
       const sheet = findSheet(next, rename.sheetId)
       replaceSheet(next, { ...sheet, name: rename.after })
+      const rewrite = this.options.renameInFormula
+      if (rewrite)
+        renameSheetInFormulas(next, (formula) => rewrite(formula, rename.before, rename.after))
     }
     for (const change of plan.structuralChanges) {
       if (isLayoutOp(change.op)) applyLayoutOp(next, change.op)
@@ -935,6 +948,24 @@ function replaceSheet(snapshot: WorkbookSnapshot, replacement: WorksheetState): 
   const sheets = snapshot.sheets as WorksheetState[]
   const index = sheets.findIndex((sheet) => sheet.id === replacement.id)
   sheets[index] = replacement
+}
+
+/** every formula in the workbook passed through `rewrite` */
+function renameSheetInFormulas(
+  snapshot: WorkbookSnapshot,
+  rewrite: (formula: string) => string,
+): void {
+  for (const sheet of snapshot.sheets) {
+    let cells: Record<string, CellState> | undefined
+    for (const [address, cell] of Object.entries(sheet.cells)) {
+      if (cell.formula === undefined) continue
+      const formula = rewrite(cell.formula)
+      if (formula === cell.formula) continue
+      cells ??= { ...sheet.cells }
+      cells[address] = { ...cell, formula }
+    }
+    if (cells) replaceSheet(snapshot, { ...sheet, cells })
+  }
 }
 
 function replaceCell(

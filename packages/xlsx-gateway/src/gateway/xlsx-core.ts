@@ -62,6 +62,8 @@ import type {
   SheetElement,
 } from './xlsx-sheets'
 import {
+  addedSheetIndex,
+  addedSheetRef,
   addWorksheetOverride,
   addWorksheetRelationship,
   applySheetPlanToWorkbookXml,
@@ -78,6 +80,7 @@ import {
   parseSheetElements,
   partPathForRels,
   pivotCacheReadsFromSheet,
+  pivotCacheReadsFromTable,
   prepareClonedSheetRels,
   removePartOverrides,
   removeRelationshipById,
@@ -809,7 +812,20 @@ export async function planCellEditsToXlsx(
           pkg,
           sheetPlan.additions.map((addition) => addition.name),
         )
-  const additionPaths = new Map(additions.map((addition) => [addition.name, addition.path]))
+  // An added sheet is addressed by addedSheetRef(index); its plain name reaches it too
+  // unless a sheet in the file is renamed away from that name in this save and lives on,
+  // when the name stays that file sheet's address (a deleted sheet is addressed by nothing).
+  const renamedAway = new Set((sheetPlan?.renames ?? []).map((rename) => rename.sheetName))
+  const additionPaths = new Map<string, string>()
+  for (const [index, addition] of additions.entries()) {
+    additionPaths.set(addedSheetRef(index), addition.path)
+    if (!renamedAway.has(addition.name)) additionPaths.set(addition.name, addition.path)
+  }
+  /// the name a payload's address stands for: an added sheet's final name, else the file name
+  const sheetLabel = (ref: string): string => {
+    const index = addedSheetIndex(ref)
+    return index === undefined ? ref : (additions[index]?.name ?? ref)
+  }
   for (const [index, addition] of additions.entries()) {
     const sourceSheetName = sheetPlan?.additions[index]?.sourceSheetName
     if (sourceSheetName === undefined) {
@@ -941,17 +957,19 @@ export async function planCellEditsToXlsx(
     : []
   for (const { sheetName, ops } of structuralOps) {
     if (ops.length === 0) continue
+    // references in the parts name the sheet, not its address
+    const label = sheetLabel(sheetName)
     for (const cachePath of ops.some(isShiftingOp) ? pivotCacheDefinitionPaths : []) {
-      if (pivotCacheReadsFromSheet(await pkg.readText(cachePath), sheetName)) {
+      if (pivotCacheReadsFromSheet(await pkg.readText(cachePath), label)) {
         throw new StructuralShiftError(
-          `A pivot table reads its source data from "${sheetName}" — ` +
+          `A pivot table reads its source data from "${label}" — ` +
             'row/column changes there cannot be saved.',
         )
       }
     }
     worksheetXmls.set(
       sheetName,
-      applyStructuralOps(worksheetXmls.get(sheetName) ?? '', ops, sheetName, resolveColStyle),
+      applyStructuralOps(worksheetXmls.get(sheetName) ?? '', ops, label, resolveColStyle),
     )
     const editedPath = worksheetPaths.get(sheetName)
     if (editedPath !== undefined) {
@@ -981,9 +999,9 @@ export async function planCellEditsToXlsx(
       if (trackedName === undefined && !(await pkg.canPatch(path))) {
         // Too large to rewrite: safe to leave alone unless it references the
         // shifted sheet — an unshifted qualified reference would corrupt it.
-        if (await pkg.containsText(path, sheetName)) {
+        if (await pkg.containsText(path, label)) {
           throw new Error(
-            `${path} references "${sheetName}" but is too large to rewrite — ` +
+            `${path} references "${label}" but is too large to rewrite — ` +
               'this structural change cannot be saved.',
           )
         }
@@ -994,8 +1012,8 @@ export async function planCellEditsToXlsx(
           ? (worksheetXmls.get(trackedName) ?? '')
           : await pkg.readText(path)
       const shifted = isChart
-        ? shiftChartReferences(xml, sheetName, ops)
-        : shiftCrossSheetFormulas(xml, sheetName, ops)
+        ? shiftChartReferences(xml, label, ops)
+        : shiftCrossSheetFormulas(xml, label, ops)
       if (shifted === xml) continue
       if (trackedName !== undefined) {
         worksheetXmls.set(trackedName, shifted)
@@ -1004,7 +1022,7 @@ export async function planCellEditsToXlsx(
         touchedEntries.add(path)
       }
     }
-    const shiftedWorkbook = shiftDefinedNames(workbookXml, sheetName, ops)
+    const shiftedWorkbook = shiftDefinedNames(workbookXml, label, ops)
     if (shiftedWorkbook !== workbookXml) {
       workbookXml = shiftedWorkbook
       pkg.write(workbookPath, workbookXml)
@@ -1150,7 +1168,7 @@ export async function planCellEditsToXlsx(
     const worksheetPath = worksheetPaths.get(sheet.sheetName)
     const worksheetXml = worksheetXmls.get(sheet.sheetName)
     if (!worksheetPath || worksheetXml === undefined) continue
-    const relsPath = worksheetPath.replace(/^(xl\/worksheets\/)([^/]+)$/, '$1_rels/$2.rels')
+    const relsPath = relsPathFor(worksheetPath)
     const relsExisted = await pkg.has(relsPath)
     const relsXml = relsExisted ? await pkg.readText(relsPath) : null
     const patch = applyHyperlinkEdits(worksheetXml, relsXml, sheet.edits)
@@ -1379,7 +1397,7 @@ export async function planCellEditsToXlsx(
   const printAreas = pageSetupStates
     .filter((state) => state.printArea !== undefined || state.printTitles !== undefined)
     .map((state) => ({
-      sheetName: state.sheetName,
+      sheetName: sheetLabel(state.sheetName),
       printArea: state.printArea,
       printTitles: state.printTitles,
     }))
@@ -1641,6 +1659,16 @@ async function applySheetPlanToPackage(
       if (!removedOwnedParts.has(part) || !/^xl\/tables\/[^/]+\.xml$/.test(part)) continue
       const name = tableDisplayName(await pkg.readText(part))
       if (name === undefined) continue
+      // a pivot whose cache reads the table by name (worksheetSource@name)
+      for (const cachePath of pivotCacheDefinitionPaths) {
+        if (
+          pivotCacheReadsFromTable(await pkg.readText(cachePath), new Set([name.toLowerCase()]))
+        ) {
+          throw new SheetEditError(
+            `A pivot table reads its source data from table "${name}" on "${removal}" — deleting it is not allowed.`,
+          )
+        }
+      }
       const needle = `${name}[`
       const needleLower = needle.toLowerCase()
       for (const path of survivingWorksheetPaths) {

@@ -7,7 +7,7 @@ import {
   type CellEdit,
   type SheetStructuralOps,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
-import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { addedSheetRef, type SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
 import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
 
@@ -26,7 +26,7 @@ export async function planWorkbookChanges(
   const duplicateSources = new Map<string, string>()
   const renames: { sheetName: string; newName: string }[] = []
   const removals: string[] = []
-  const hiddenChanges: { sheetName: string; hidden: boolean }[] = []
+  const hiddenChanges: { sheetId: string; hidden: boolean }[] = []
   let orderChanged = false
   for (const op of request.sheetOps) {
     if (op.kind === 'add-sheet') {
@@ -50,15 +50,23 @@ export async function planWorkbookChanges(
     if (!sheetName) throw new Error(`Unknown worksheet ${op.sheetId}.`)
     if (op.kind === 'rename-sheet') renames.push({ sheetName, newName: op.newName })
     else if (op.kind === 'set-sheet-hidden') {
-      hiddenChanges.push({ sheetName, hidden: op.hidden })
+      hiddenChanges.push({ sheetId: op.sheetId, hidden: op.hidden })
     } else removals.push(sheetName)
   }
   const renameByOriginal = new Map(renames.map((rename) => [rename.sheetName, rename.newName]))
+  /// the sheet's name: an added sheet's final name, else its file name
   const resolveSheetName = (sheetId: string): string => {
     const sheetName = addedSheetNames.get(sheetId) ?? session.sheetNames.get(sheetId)
     if (!sheetName) throw new Error(`Unknown worksheet ${sheetId}.`)
     return sheetName
   }
+  // Payloads address a sheet by identity, never by a name another tab may take in this
+  // save: an added sheet by its place in the plan's additions, a file sheet by file name.
+  const addedRefs = new Map(
+    [...addedSheetNames.keys()].map((id, index) => [id, addedSheetRef(index)]),
+  )
+  const sheetAddress = (sheetId: string): string =>
+    addedRefs.get(sheetId) ?? resolveSheetName(sheetId)
   let sheetPlan: SheetEditPlan | undefined
   if (request.sheetOps.length > 0) {
     sheetPlan = {
@@ -68,7 +76,10 @@ export async function planWorkbookChanges(
         sourceSheetName: duplicateSources.get(sheetId),
       })),
       removals,
-      hiddenChanges,
+      hiddenChanges: hiddenChanges.map(({ sheetId, hidden }) => ({
+        sheetName: sheetAddress(sheetId),
+        hidden,
+      })),
       orderChanged,
       order: request.sheetOrder.map((sheetId) => {
         const original = resolveSheetName(sheetId)
@@ -80,7 +91,7 @@ export async function planWorkbookChanges(
   }
 
   const edits: CellEdit[] = request.edits.map((edit) => ({
-    sheetName: resolveSheetName(edit.sheetId),
+    sheetName: sheetAddress(edit.sheetId),
     row: edit.row,
     column: edit.column,
     writeValue: edit.writeValue,
@@ -90,12 +101,12 @@ export async function planWorkbookChanges(
     styleReset: edit.styleReset,
   }))
   const bulkConstantFills = (request.bulkConstantFills ?? []).map(({ sheetId, ...fill }) => ({
-    sheetName: resolveSheetName(sheetId),
+    sheetName: sheetAddress(sheetId),
     ...fill,
   }))
   const opsBySheet = new Map<string, SheetStructuralOps['ops'][number][]>()
   for (const op of request.structuralOps) {
-    const sheetName = resolveSheetName(op.sheetId)
+    const sheetName = sheetAddress(op.sheetId)
     const sheetOps = opsBySheet.get(sheetName) ?? []
     if ('range' in op) {
       sheetOps.push({ kind: op.kind, range: op.range })
@@ -125,14 +136,14 @@ export async function planWorkbookChanges(
     ops,
   }))
   const filterStates = request.filterStates.map((state) => ({
-    sheetName: resolveSheetName(state.sheetId),
+    sheetName: sheetAddress(state.sheetId),
     filter: state.filter,
     hiddenRows: state.hiddenRows,
     visibilityRange: state.visibilityRange,
   }))
   const linksBySheet = new Map<string, { row: number; column: number; target: string | null }[]>()
   for (const link of request.hyperlinkEdits) {
-    const sheetName = resolveSheetName(link.sheetId)
+    const sheetName = sheetAddress(link.sheetId)
     const sheetLinks = linksBySheet.get(sheetName) ?? []
     sheetLinks.push({ row: link.row, column: link.column, target: link.target })
     linksBySheet.set(sheetName, sheetLinks)
@@ -142,38 +153,38 @@ export async function planWorkbookChanges(
     edits: links,
   }))
   const cfStates = request.cfStates.map((state) => ({
-    sheetName: resolveSheetName(state.sheetId),
+    sheetName: sheetAddress(state.sheetId),
     rules: state.rules,
   }))
   const dvStates = request.dvStates.map((state) => ({
-    sheetName: resolveSheetName(state.sheetId),
+    sheetName: sheetAddress(state.sheetId),
     rules: state.rules,
   }))
   const sheetProtections = request.sheetProtections.map((state) => ({
-    sheetName: resolveSheetName(state.sheetId),
+    sheetName: sheetAddress(state.sheetId),
     protected: state.protected,
   }))
   const protectedRangeStates = request.protectedRangeStates.map((state) => ({
-    sheetName: resolveSheetName(state.sheetId),
+    sheetName: sheetAddress(state.sheetId),
     ranges: state.ranges,
   }))
   const pageSetupStates = request.pageSetupStates.map(({ sheetId, ...state }) => ({
-    sheetName: resolveSheetName(sheetId),
+    sheetName: sheetAddress(sheetId),
     ...state,
   }))
   const noteStates = request.noteStates.map(({ sheetId, notes }) => ({
-    sheetName: resolveSheetName(sheetId),
+    sheetName: sheetAddress(sheetId),
     notes,
   }))
   const visualAdditions = request.visualAdditions.map((addition) => ({
-    sheetName: resolveSheetName(addition.sheetId),
+    sheetName: sheetAddress(addition.sheetId),
     anchor: addition.anchor,
     chart: addition.chart,
     shape: addition.shape,
     image: addition.image,
   }))
   const tableAdditions = request.tableAdditions.map((table) => ({
-    sheetName: resolveSheetName(table.sheetId),
+    sheetName: sheetAddress(table.sheetId),
     area: table.area,
     name: table.name,
     columnNames: table.columnNames,
@@ -181,6 +192,7 @@ export async function planWorkbookChanges(
     bandedRows: table.bandedRows,
   }))
   const pivotAdditions = request.pivotAdditions.map((pivot) => ({
+    // a new pivot never shares a save with sheet changes, so its sheets are file names
     sheetName: resolveSheetName(pivot.sheetId),
     sourceSheetName: resolveSheetName(pivot.sourceSheetId),
     sourceArea: pivot.sourceArea,
@@ -204,7 +216,7 @@ export async function planWorkbookChanges(
     values: pivot.values,
   }))
   const sparklineAdditions = request.sparklineAdditions.map(({ sheetId, ...group }) => ({
-    sheetName: resolveSheetName(sheetId),
+    sheetName: sheetAddress(sheetId),
     ...group,
   }))
   // Recalculated formula values: sheetId → file sheet name, the same
@@ -214,7 +226,7 @@ export async function planWorkbookChanges(
     { row: number; column: number; value: string | number | boolean | null | { error: string } }[]
   >()
   for (const cell of request.formulaValues) {
-    const sheetName = resolveSheetName(cell.sheetId)
+    const sheetName = sheetAddress(cell.sheetId)
     const list = formulaValuesBySheet.get(sheetName) ?? []
     list.push({ row: cell.row, column: cell.column, value: cell.value })
     formulaValuesBySheet.set(sheetName, list)

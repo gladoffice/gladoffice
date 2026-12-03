@@ -18,7 +18,7 @@ import {
   withoutSpans,
 } from '@gladoffice/ooxml-repair/opc'
 import { encodeXlsxEscapes } from './xlsx-escapes'
-import { resolveRelTarget } from './xlsx-drawing-add'
+import { relsPathFor, resolveRelTarget } from './xlsx-drawing-add'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { nextFreeRelationshipId } from './xlsx-sheets'
 
@@ -62,10 +62,6 @@ function columnName(index: number): string {
     label = String.fromCharCode(65 + (i % 26)) + label
   }
   return label
-}
-
-function worksheetRelsPath(worksheetPath: string): string {
-  return worksheetPath.replace(/^(xl\/worksheets\/)([^/]+)$/, '$1_rels/$2.rels')
 }
 
 function relTarget(relsXml: string, type: string): string | null {
@@ -200,7 +196,7 @@ export async function applySheetNotes(
   notes: readonly SheetNote[],
   touchedEntries: Set<string>,
 ): Promise<void> {
-  const relsPath = worksheetRelsPath(worksheetPath)
+  const relsPath = relsPathFor(worksheetPath)
   const hasRels = await pkg.has(relsPath)
   let relsXml = hasRels ? await pkg.readText(relsPath) : EMPTY_RELATIONSHIPS
   const existingCommentsTarget = relTarget(relsXml, COMMENTS_REL_TYPE)

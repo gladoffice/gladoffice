@@ -35,6 +35,7 @@ import { chartPathsById, computedValues } from './xlsx'
 import {
   assertDuplicateSourceUntouched,
   assertPayloadsFollowShifts,
+  BATCH_WORKBOOK,
   REPLAYED_OPS,
   replayStructure,
   shiftBounds,
@@ -261,7 +262,7 @@ export async function runWorkbookDsl(
   const fallback = defaultSheet ?? active ?? snapshot.sheets[0]?.name
   const convertWarnings: string[] = []
   const frozen = new Map<string, unknown>()
-  const adapter = new InMemoryWorkbookAdapter(snapshot)
+  const adapter = new InMemoryWorkbookAdapter(snapshot, BATCH_WORKBOOK)
   const before = adapter.getSnapshot()
   // one plan per op, applied before the next is planned: sortRange / findReplace
   // expand against the workbook as the previous ops left it, not the file's snapshot,
@@ -484,7 +485,10 @@ export async function runWorkbookDsl(
   const key = (e: CellEdit) => `${e.sheetName}|${e.row}|${e.column}`
   // the gateway replays row/column and sheet ops before it writes cells, so the
   // edits are diffed against that replayed state and carry post-shift addresses
-  const base = ops.some((op) => REPLAYED_OPS.has(op.op)) ? replayStructure(before, ops) : before
+  // (renames too: the formulas they rewrite in the file are the save's rename pass, not edits)
+  const base = ops.some((op) => REPLAYED_OPS.has(op.op) || op.op === 'renameSheet')
+    ? replayStructure(before, ops)
+    : before
   for (const e of diffCells(base, after, namesById)) edits.set(key(e), e)
   for (const { position, change } of formatChanges) {
     if (!namesById.has(change.sheetId)) continue

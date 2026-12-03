@@ -29,15 +29,15 @@ const ROOT_START_TAG = /<(?![?!])(?:[^>"']|"[^"]*"|'[^']*')*?\/?>/
 /// conventional binding before such an element is inserted.
 /// The root is the parser's (comments and declarations before it skipped, so markup inside
 /// a leading comment is never taken for it), and the declaration is set on its real tag.
-export function ensureRelationshipNamespace(partXml: string): string {
+export function ensureRelationshipNamespace(partXml: string, prefix = 'r'): string {
   const root = rootStartTag(partXml)
   if (!root) return partXml
   const tag = partXml.slice(root.start, root.end)
-  if (tagAttributes(tag).has('xmlns:r')) return partXml
+  if (tagAttributes(tag).has(`xmlns:${prefix}`)) return partXml
   // right after the element name, as before
   const bound = tag.replace(
     /^<[^\s/>]+/,
-    (name) => `${name} xmlns:r="${OFFICE_RELATIONSHIPS_NAMESPACE}"`,
+    (name) => `${name} xmlns:${prefix}="${OFFICE_RELATIONSHIPS_NAMESPACE}"`,
   )
   return partXml.slice(0, root.start) + bound + partXml.slice(root.end)
 }

@@ -7,12 +7,20 @@ import {
   type ShiftSpec,
 } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
+import { renameSheetInFormula } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import type { StructuralOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'
 import { CliError, EXIT, type ErrorHints } from '../result'
 
 export type BatchOp = Record<string, unknown> & { op: string; __index?: number }
+
+/**
+ * A batch's renames rewrite the formulas already in the workbook, as Excel and the grid
+ * do: a formula follows the renames made after it was entered and keeps the names it was
+ * given for those made before, so the save receives every formula in final names.
+ */
+export const BATCH_WORKBOOK = { renameInFormula: renameSheetInFormula } as const
 
 /** Row/column ops move every address after them; the batch is read in post-shift coordinates. */
 const SHIFTING_OPS = new Set(['insertRows', 'deleteRows', 'insertCols', 'deleteCols'])
@@ -40,7 +48,7 @@ export function replayStructure(
   before: WorkbookSnapshot,
   ops: readonly BatchOp[],
 ): WorkbookSnapshot {
-  const adapter = new InMemoryWorkbookAdapter(before)
+  const adapter = new InMemoryWorkbookAdapter(before, BATCH_WORKBOOK)
   for (const [index, op] of ops.entries()) {
     // renames keep the replay's name space in step so addSheet may take a freed name
     if (!REPLAYED_OPS.has(op.op) && op.op !== 'renameSheet') continue

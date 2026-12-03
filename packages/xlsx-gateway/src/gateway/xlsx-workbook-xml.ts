@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // workbook.xml read and written by span (@gladoffice/ooxml-repair/opc): its children are
 // found by namespace and path (`workbook/definedNames/definedName` in SpreadsheetML, any
 // prefix, comments and extension data ignored) and every element this module writes takes
