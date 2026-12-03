@@ -15,6 +15,8 @@ export function fsaHandle(name: string): DirectoryHandleLike {
           : { kind: 'directory' as const, name: child }
     },
     async getFileHandle(child, options) {
+      if (children.has(child) && !(children.get(child) instanceof Uint8Array))
+        throw new DOMException('a folder', 'TypeMismatchError')
       if (!children.has(child)) {
         if (!options?.create) throw new DOMException('missing', 'NotFoundError')
         children.set(child, new Uint8Array())

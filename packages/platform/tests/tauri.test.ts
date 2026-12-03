@@ -235,6 +235,7 @@ describe('desktop package folders (docs/spec/gladdoc.md, Folder form)', () => {
       packPackage(
         new Map([
           ['mimetype', new TextEncoder().encode('application/vnd.gladoffice.document+zip')],
+          ['document.json', new TextEncoder().encode('{"parts":[{"file":"body.gdt"}]}')],
           ['body.gdt', new TextEncoder().encode(body)],
         ]),
       )
@@ -261,6 +262,10 @@ describe('desktop package folders (docs/spec/gladdoc.md, Folder form)', () => {
     const reopened = await restarted.files.openHandles([
       (await pathHandleStorage(storage).get<StoredHandle>('handles', 'd'))!.handle,
     ])
-    expect([...unpackPackage(reopened[0]!.bytes).keys()]).toEqual(['mimetype', 'body.gdt'])
+    expect([...unpackPackage(reopened[0]!.bytes).keys()]).toEqual([
+      'mimetype',
+      'body.gdt',
+      'document.json',
+    ])
   })
 })

@@ -16,6 +16,8 @@ import { fsaHandle } from './fsa-memory'
 import { MemoryStorage } from './memory-storage'
 
 const DOC = 'application/vnd.gladoffice.document+zip'
+/** a .gladdoc manifest naming `body.gdt`: what a later save may replace or remove */
+const MANIFEST = { 'document.json': '{"parts":[{"file":"body.gdt"}]}' }
 const zip = (entries: Record<string, string>) =>
   packPackage(new Map(Object.entries(entries).map(([name, text]) => [name, strToU8(text)])))
 
@@ -28,7 +30,7 @@ describe('package folders in the platform', () => {
       pickers: () => ({ showDirectoryPicker: async () => picked }),
     })
     expect(platform.files.canSaveFolders?.()).toBe(true)
-    const first = zip({ mimetype: DOC, 'body.gdt': 'one\n', 'comments/a.json': '{}' })
+    const first = zip({ mimetype: DOC, ...MANIFEST, 'body.gdt': 'one\n', 'parts/a.json': '{}' })
     const saved = await platform.files.save(
       { id: 'doc', name: 'Report.gladdoc', bytes: first, mimeType: DOC, lastModified: 1 },
       { saveAs: true, folder: true, extensions: ['gladdoc'] },
@@ -38,15 +40,16 @@ describe('package folders in the platform', () => {
     expect([...(await readPackageFolder(folder)).keys()]).toEqual([
       'mimetype',
       'body.gdt',
-      'comments/a.json',
+      'document.json',
+      'parts/a.json',
     ])
     expect(await fsaDirectory(picked).read('notes.txt')).toEqual(strToU8('mine'))
 
     // the next Save goes to the same folder, without a picker
-    const second = zip({ mimetype: DOC, 'body.gdt': 'two\n' })
+    const second = zip({ mimetype: DOC, ...MANIFEST, 'body.gdt': 'two\n' })
     await platform.files.save({ ...saved, bytes: second })
     const files = await readPackageFolder(folder)
-    expect([...files.keys()]).toEqual(['mimetype', 'body.gdt'])
+    expect([...files.keys()]).toEqual(['mimetype', 'body.gdt', 'document.json'])
     expect(strFromU8(files.get('body.gdt')!)).toBe('two\n')
   })
 
@@ -54,22 +57,27 @@ describe('package folders in the platform', () => {
     const handle = fsaHandle('Report.gladdoc')
     await writePackageFolder(
       fsaDirectory(handle),
-      unpackPackage(zip({ mimetype: DOC, 'body.gdt': 'one\n' })),
+      unpackPackage(zip({ mimetype: DOC, ...MANIFEST, 'body.gdt': 'one\n' })),
     )
     const platform = createPlatform({ storage: new MemoryStorage() })
     const [opened] = await platform.files.openHandles([handle])
     expect(opened!.name).toBe('Report.gladdoc')
     expect(opened!.mimeType).toBe(DOC)
-    expect([...unpackPackage(opened!.bytes).keys()]).toEqual(['mimetype', 'body.gdt'])
+    expect([...unpackPackage(opened!.bytes).keys()]).toEqual([
+      'mimetype',
+      'body.gdt',
+      'document.json',
+    ])
     expect((await platform.files.recent()).map((file) => file.id)).toEqual([opened!.id])
     await platform.files.save({
       ...opened!,
-      bytes: zip({ mimetype: DOC, 'body.gdt': 'one\n', 'notes/x.json': '{}' }),
+      bytes: zip({ mimetype: DOC, ...MANIFEST, 'body.gdt': 'one\n', 'parts/x.json': '{}' }),
     })
     expect([...(await readPackageFolder(fsaDirectory(handle))).keys()]).toEqual([
       'mimetype',
       'body.gdt',
-      'notes/x.json',
+      'document.json',
+      'parts/x.json',
     ])
   })
 
@@ -187,13 +195,14 @@ describe('package folders in the platform', () => {
     // a desktop handle carries its path
     const handle = Object.assign(fsaHandle('Report.gladdoc'), { path: '/w/Report.gladdoc' })
     await fsaDirectory(handle).write('mimetype', strToU8(DOC))
+    await fsaDirectory(handle).write('document.json', strToU8(MANIFEST['document.json']))
     await fsaDirectory(handle).write('body.gdt', strToU8('one\r\n'))
     const storage = new MemoryStorage()
     const platform = createPlatform({ storage })
     const [opened] = await platform.files.openHandles([handle])
     let entries: ReadonlyMap<string, Uint8Array> | undefined
     const saved = await platform.files.save(
-      { ...opened!, bytes: zip({ mimetype: DOC, 'body.gdt': 'two\n' }) },
+      { ...opened!, bytes: zip({ mimetype: DOC, ...MANIFEST, 'body.gdt': 'two\n' }) },
       { onEntries: (written) => (entries = written) },
     )
     // handed to the caller only: the save's result keeps none of them
