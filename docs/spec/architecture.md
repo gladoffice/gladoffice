@@ -204,18 +204,25 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     A shorter result still consumes that reservation, and a longer result is refused. The
     CLI package reader and both DOCX readers use the same directory checks, counting
     directories toward the entry limit. The file-backed readers check the directory before
-    reading part data, and cap each inflate at the entry's declaration. They read stored and deflated
-    payloads in chunks of at most 4,096 bytes. Directory entries must expand to zero bytes. Lazy DOCX accepts
-    the ZIP64 layouts resolved by the shared directory reader. DOCX neutralizes Unicode
+    reading part data and cap each inflate at the entry's declaration. Payload reads use chunks
+    of at most 4,096 bytes. CLI preflight checks stored ranges without reading their payloads.
+    A DEFLATE entry with both sizes zero is empty. In a stored DEFLATE block, NLEN must be
+    the one's complement of LEN. Directory entries must expand to zero bytes. Lazy DOCX
+    accepts the ZIP64 layouts resolved by the shared directory reader. Before reading the
+    original media, restoration checks the destination declarations and reserves space for
+    the restored parts and the output ZIP together. DOCX neutralizes Unicode
     Path fields using checked metadata, then meters the final bytes once. The rewritten
     directory must be separate from the part data retained for an unchanged save.
     XPS, FBZ, legacy .glad routing and external asset imports reserve the archive total
     before extraction, including entries skipped by a filter. Sheets reads Document
     Properties through the workbook engine. Readers that unzip original Office files,
     including inspection and save-time repair, check the same bytes they open. CLI inspection
-    reads checked parts once from one open file. Failed inspection reports an error.
-    Sheets repairs its own generated XLSX without applying Office input limits. Offline
-    delivery checks read from disk and use the split workflow budget for joined deliveries.
+    reads checked parts once from one open file. Clean inspects and writes the same byte
+    snapshot. Failed inspection reports an error. Sheets plans, writes and repairs saves
+    of generated workbooks without applying Office input limits. Offline delivery checks
+    read from disk and use the split workflow budget for joined deliveries. The Dot importer
+    writes and hashes one picture at a time. A delta without navigation changes can complete
+    the navigation step on Node 22.12.
 
     Acceptance tests
 
@@ -240,6 +247,14 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     - `checks and extracts an on-disk delivery without reading the whole ZIP`
     - `split deliveries reserve the batch total before reading picture payloads`
     - `only opening a Kenney ZIP needs module.registerHooks`
+    - `accepts a payload-free DEFLATE directory`
+    - `refuses a DEFLATE block with an invalid length complement`
+    - `preflights stored media without reading its payload`
+    - `completes the delta nav step without module hooks`
+    - `clean inspects and writes one workbook snapshot`
+    - `reserves all restored parts and the output ZIP before reading media`
+    - `writes and hashes delivery pictures on disk`
+    - `Save As and recovery keep edits to a generated CSV workbook`
 - **The converter:** LibreOffice built for WebAssembly, served from our own origin,
   loaded in a hidden same-origin frame (not a worker; see below) only when such a file
   is opened or saved. It turns doc, ppt, xls, odt, odp, ods and rtf into OOXML for the

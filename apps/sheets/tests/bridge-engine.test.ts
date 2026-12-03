@@ -416,3 +416,42 @@ it("a workbook's archive crosses to the engine worker once per session, not per 
   // opened, hashed, planned, written and repaired twice: the original crossed once
   expect(sentArchives.slice(before)).toEqual([bytes.byteLength])
 })
+
+it('Save As and recovery keep edits to a generated CSV workbook', async () => {
+  const csv = strToU8('Name,Count\n' + 'Tea,42\n'.repeat(500))
+  const bridge = await createSheetsBridge({
+    file: { id: 'data', name: 'Data.csv', bytes: csv, mimeType: 'text/csv', lastModified: 0 },
+    platform: createPlatform(),
+    lang: 'en',
+    onDirty: () => {},
+    onTitle: () => {},
+    exportFile: async () => false,
+  })
+  bridges.push(bridge)
+  const api = window.desktopApi
+  const metadata = (await api.selectWorkbook())!
+  const { XlsxEngine } = await import('@gladoffice/xlsx-wasm/engine')
+  const manifest = vi.spyOn(XlsxEngine.prototype, 'archive_manifest')
+  try {
+    for (const [value, options] of [
+      [43, { background: true }],
+      [44, { format: 'xlsx' }],
+    ] as const) {
+      const edit = saveRequest(metadata.sessionId, [
+        { sheetId: metadata.sheets[0]!.id, row: 1, column: 1, writeValue: true, value },
+      ])
+      const [saved] = await Promise.all([
+        bridge.save(options),
+        api.saveWorkbookEdits(edit).then(() => api.reportCloseSaveResult(true)),
+      ])
+      expect(saved.name).toBe('Data.xlsx')
+      expect(
+        new TextDecoder().decode(unzipSync(saved.bytes)['xl/worksheets/sheet1.xml']),
+      ).toContain(`<v>${value}</v>`)
+      expect(manifest.mock.calls.some(([, generated]) => generated)).toBe(true)
+      manifest.mockClear()
+    }
+  } finally {
+    manifest.mockRestore()
+  }
+})

@@ -268,7 +268,7 @@ Run it on a branch of its own; one delivery per run, in batch order. It writes i
 1. **verify**: the zip against `<label>-SHA256.txt` beside it when there (parts joined first), every file
    against `SHA256SUMS` (a changed, missing or unlisted file under `files/` or `notes/checks/` refuses the
    delivery), `summary.json`'s hashes and templates, and the delivery layout (any other path refuses it).
-   Unpacked into `unpacked/`; nothing in it is run.
+   Selected files are hashed one at a time as they are written to the work folder and kept in `unpacked/`.
 2. **gate**, per template, with the repository's tools: the package's rules (the series' id suffix, the author
    `GPT 6.2 Astra xhigh`, no `created` or `colorScheme`, `EN: ` metadata listed in `pending-meta-ids.txt`, one
    slot record, placeholder and manifest record per frame), the validator strict (its notes count; `created`

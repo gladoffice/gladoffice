@@ -712,7 +712,6 @@ const steps = {
     // websites made before the nav-state rule (docs/spec/motion.md, 9.30): their topbar
     // links get nav states and lose the drawn active markers, as tools/nav-states.mjs did
     // for the catalogue; a website the rule already accepts is left alone
-    const { applyNavStates, readRaw } = await import('./nav-states.mjs')
     let sites = 0
     let markers = 0
     for (const id of processedIds(state)) {
@@ -720,6 +719,7 @@ const steps = {
       const raw = readFileSync(path, 'utf8')
       const t = JSON.parse(raw)
       if (!navStateProblems(t).length) continue
+      const { applyNavStates, readRaw } = await import('./nav-states.mjs')
       const out = readRaw(raw)
       const r = applyNavStates(t, out)
       if (!r) continue

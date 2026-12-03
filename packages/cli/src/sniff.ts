@@ -14,6 +14,7 @@ import {
   statSync,
 } from 'node:fs'
 import { basename, join } from 'node:path'
+import { readAt, type ZipSource } from '@gladoffice/platform/file-zip'
 import { GLADDOC_MIMETYPE, isGladdocZip } from '@gladoffice/gladdoc/sniff'
 import { GLADSHEET_MIMETYPE, isGladsheetZip } from '@gladoffice/gladsheet/sniff'
 import { isGladPackage } from '@gladoffice/platform/zip-head'
@@ -141,15 +142,15 @@ type Sniffed = { family: OfficeFamily } | { problem: string }
 const sniffOffice = (path: string): Sniffed =>
   withOpen(path, sniffOpen) ?? { problem: 'is not a regular file' }
 
-/** `sniffOffice` on the open file `fd` of `size` bytes. */
+/** Identify an open file or the byte snapshot clean will write. */
 function sniffOpen(
-  fd: number,
+  source: ZipSource,
   size: number,
   family?: OfficeFamily,
   parts?: Record<string, Buffer>,
 ): Sniffed {
   if (size === 0) return { problem: 'is empty (0 bytes)' }
-  const start = headOf(fd, 512)
+  const start = readAt(source, 0, Math.min(512, size))
   if (isGladPackage(start))
     return {
       problem:
@@ -166,19 +167,19 @@ function sniffOpen(
         'is a GladOffice workbook (.gladsheet), not an Office package; read it with `gladoffice sheet read` or make an .xlsx with `gladoffice convert <file> --to xlsx`',
     }
   if (start[0] === 0x50 && start[1] === 0x4b) {
-    const dir = readZipDirectory(fd, family && PACKAGE_LIMITS[family])
+    const dir = readZipDirectory(source, family && PACKAGE_LIMITS[family])
     if (!dir)
       return {
         problem:
           'is cut off: its ZIP directory is missing (an incomplete download or copy); get the whole file again',
       }
-    if (parts) for (const entry of dir.entries) parts[entry.name] = readPartBytes(fd, entry)
+    if (parts) for (const entry of dir.entries) parts[entry.name] = readPartBytes(source, entry)
     for (const entry of dir.entries) {
       const family = MAIN_PART[entry.name]
       if (family) return { family }
     }
     const named = mainPartByRelationship(dir.entries, (entry) =>
-      readZipEntryText(fd, entry, parts?.[entry.name]),
+      readZipEntryText(source, entry, parts?.[entry.name]),
     )
     if (named) return { family: named }
     return {
@@ -250,7 +251,7 @@ export function assertOfficeInput(
   path: string,
   ext: string,
   expected?: OfficeFamily,
-  opened?: { fd: number; size: number; parts: Record<string, Buffer> },
+  opened?: { source: ZipSource; size: number; parts: Record<string, Buffer> },
 ): void {
   const named = FAMILY[ext]
   const want = expected ?? named
@@ -259,7 +260,9 @@ export function assertOfficeInput(
   // a .gladsheet a workbook to the sheet commands (formats/gladsheet.ts)
   if (!opened && want === 'docx' && packageForm(path, 'gladdoc')) return
   if (!opened && want === 'xlsx' && packageForm(path, 'gladsheet')) return
-  const found = opened ? sniffOpen(opened.fd, opened.size, want, opened.parts) : sniffOffice(path)
+  const found = opened
+    ? sniffOpen(opened.source, opened.size, want, opened.parts)
+    : sniffOffice(path)
   const name = basename(path)
   if ('problem' in found) {
     if (!named) return

@@ -151,6 +151,8 @@ interface CsvSource {
 /** What a workbook opens from: its file, or for a CSV the text it is built from. */
 interface Source {
   generated?: boolean
+  /** The intermediate package written by a split save. */
+  saved?: boolean
   file: OfficeFile
   csv?: CsvSource | undefined
   /** a merged .gladsheet's cells to review (docs/spec/gladsheet.md, The check on open) */
@@ -329,10 +331,10 @@ export async function createSheetsBridge(
   /** The bytes a split save started from, until its last phase. */
   let splitSaveOriginal: Uint8Array | undefined
   const open = async (
-    { file, csv, review, newer, generated }: Source,
+    { file, csv, review, newer, generated, saved = false }: Source,
     isNew = false,
   ): Promise<Session> => {
-    const officeInput = csv || generated || isNew ? null : file.bytes
+    const officeInput = csv || generated || isNew || saved ? null : file.bytes
     let raw: Record<string, unknown>
     let sha256: string
     if (csv) {
@@ -353,11 +355,21 @@ export async function createSheetsBridge(
       // the archive crosses once; the hash is the opened file's, taken from the worker's copy
       const digest = client.run<string>('digest', [client.hold(file.bytes)])
       // part names the relationships spell in other letter case (part-case.ts)
-      const renamed = await client.run<Uint8Array | null>('partCase', [client.hold(file.bytes)], {
-        keep: true,
-      })
+      const renamed = await client.run<Uint8Array | null>(
+        'partCase',
+        [client.hold(file.bytes), saved],
+        {
+          keep: true,
+        },
+      )
       if (renamed) file = { ...file, bytes: renamed }
-      const opening = client.open<Record<string, unknown>>(file.bytes, file.name, 'en')
+      const opening = client.open<Record<string, unknown>>(
+        file.bytes,
+        file.name,
+        'en',
+        undefined,
+        saved,
+      )
       ;[raw, sha256] = await Promise.all([opening, digest])
     }
     if (review?.length) raw = { ...raw, reviewCells: review }
@@ -444,7 +456,12 @@ export async function createSheetsBridge(
       // (spreadsheet.md, Off the page); each step reports
       bytes = await client.run<Uint8Array>(
         'planSave',
-        [client.hold(from), [...sourceSession.sheetNames], request],
+        [
+          client.hold(from),
+          [...sourceSession.sheetNames],
+          request,
+          sourceSession.officeInput === null,
+        ],
         { keep: true, onProgress: () => saveProgress() },
       )
       lastWrite = key === undefined ? undefined : { from, request: key, bytes }
@@ -467,7 +484,7 @@ export async function createSheetsBridge(
     }
     serializedFile = { ...sourceSession.file, bytes, lastModified: Date.now() }
     if (!request.reopen) return {}
-    const next = await open({ file: serializedFile })
+    const next = await open({ file: serializedFile, saved: true })
     snapshotSessions.add(next.metadata.sessionId)
     return { file: next.metadata }
   }

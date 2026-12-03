@@ -45,15 +45,17 @@ impl XlsxEngine {
         name: &str,
         locale: &str,
         short_date_format: Option<String>,
+        generated: Option<bool>,
     ) -> Result<JsValue, JsValue> {
         // The session's one copy of the bytes also feeds recalculation.
         let metadata = self
             .sessions
-            .open_bytes(
+            .open_package(
                 Arc::<[u8]>::from(bytes),
                 name,
                 locale,
                 short_date_format.as_deref(),
+                generated.unwrap_or(false),
             )
             .map_err(error)?;
         to_js(&metadata)
@@ -157,12 +159,22 @@ impl XlsxEngine {
     pub fn convert_workbook(&self, bytes: &[u8]) -> Result<Vec<u8>, JsValue> {
         xlsx_sidecar::convert::convert_to_xlsx_bytes(bytes).map_err(error)
     }
-    pub fn archive_manifest(&self, bytes: &[u8]) -> Result<JsValue, JsValue> {
-        to_js(&browser::manifest(bytes).map_err(error)?)
+    pub fn archive_manifest(
+        &self,
+        bytes: &[u8],
+        generated: Option<bool>,
+    ) -> Result<JsValue, JsValue> {
+        to_js(&browser::manifest(bytes, generated.unwrap_or(false)).map_err(error)?)
     }
-    pub fn read_entries(&self, bytes: &[u8], names: JsValue) -> Result<JsValue, JsValue> {
+    pub fn read_entries(
+        &self,
+        bytes: &[u8],
+        names: JsValue,
+        generated: Option<bool>,
+    ) -> Result<JsValue, JsValue> {
         let names: Vec<String> = from_js(names)?;
-        let entries = browser::read_entries(bytes, &names).map_err(error)?;
+        let entries =
+            browser::read_entries(bytes, &names, generated.unwrap_or(false)).map_err(error)?;
         let result = js_sys::Array::new();
         for entry in entries {
             let item = js_sys::Object::new();
@@ -181,20 +193,33 @@ impl XlsxEngine {
         bytes: &[u8],
         name: &str,
         rows: JsValue,
+        generated: Option<bool>,
     ) -> Result<JsValue, JsValue> {
         let rows: Vec<u32> = from_js(rows)?;
-        to_js(&browser::read_sheet_rows(bytes, name, &rows).map_err(error)?)
+        to_js(
+            &browser::read_sheet_rows(bytes, name, &rows, generated.unwrap_or(false))
+                .map_err(error)?,
+        )
     }
     pub fn scan_entries(
         &self,
         bytes: &[u8],
         names: JsValue,
         needle: &str,
+        generated: Option<bool>,
     ) -> Result<JsValue, JsValue> {
         let names: Vec<String> = from_js(names)?;
-        to_js(&browser::scan_entries(bytes, &names, needle).map_err(error)?)
+        to_js(
+            &browser::scan_entries(bytes, &names, needle, generated.unwrap_or(false))
+                .map_err(error)?,
+        )
     }
-    pub fn save_archive(&self, bytes: &[u8], changes: JsValue) -> Result<Vec<u8>, JsValue> {
+    pub fn save_archive(
+        &self,
+        bytes: &[u8],
+        changes: JsValue,
+        generated: Option<bool>,
+    ) -> Result<Vec<u8>, JsValue> {
         #[derive(Deserialize)]
         struct Changes {
             #[serde(default)]
@@ -213,6 +238,7 @@ impl XlsxEngine {
             &changes.removals,
             &changes.additions,
             &changes.patches,
+            generated.unwrap_or(false),
         )
         .map_err(error)
     }

@@ -117,7 +117,7 @@ export function assertPackageWithinLimits(path: string | Uint8Array, ext: string
       })
     const dir = readZipDirectory(input, PACKAGE_LIMITS[family])
     if (dir) {
-      for (const entry of dir.entries) readPart(input, entry)
+      for (const entry of dir.entries) if (entry.method !== 0) readPart(input, entry)
     } else if ((!stat || stat.size >= 2) && readAt(input, 0, 2).toString('latin1') === 'PK') {
       throw new CliError(
         EXIT.file,

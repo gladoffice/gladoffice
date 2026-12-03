@@ -30,8 +30,9 @@ export function joinDeliveryParts(parts, output) {
 }
 
 let fileZip
-/** @param {string} path @param {boolean} split @param {(name: string, size: number) => boolean} [select] */
-export async function readDeliveryZip(path, split, select) {
+/** @param {string} path @param {boolean} split @param {(name: string, size: number) => boolean} [select]
+ * @param {(name: string, read: (write: (chunk: Uint8Array) => void) => void) => void} [consume] */
+export async function readDeliveryZip(path, split, select, consume) {
   fileZip ??= import('tsx/esm/api').then(({ tsImport }) =>
     tsImport('@gladoffice/platform/file-zip', import.meta.url),
   )
@@ -39,7 +40,7 @@ export async function readDeliveryZip(path, split, select) {
   const limits = split ? { maxTotalBytes: SPLIT_TOTAL } : undefined
   const fd = openSync(path, 'r')
   try {
-    return readZipFile(fd, limits, select)
+    return readZipFile(fd, limits, select, consume)
   } finally {
     closeSync(fd)
   }

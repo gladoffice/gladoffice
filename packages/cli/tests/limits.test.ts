@@ -330,3 +330,26 @@ it.each(['word/', 'word/document.xml'])('reads the payload of %s in bounded chun
   expect(chunks.reduce((sum, [, , , length]) => sum + Number(length), 0)).toBe(data.length)
   expect(Math.max(...chunks.map(([, , , length]) => Number(length)))).toBeLessThanOrEqual(4096)
 })
+
+it('accepts a payload-free DEFLATE directory', () => {
+  const path = file('empty-directory.docx', rawZip([{ name: 'word/', method: 8 }]))
+  expect(() => assertPackageWithinLimits(path, 'docx')).not.toThrow()
+})
+
+it('preflights stored media without reading its payload', async () => {
+  const { zipSync } = await import('fflate')
+  const name = 'ppt/media/p.png'
+  const data = Buffer.alloc(96 * 1024)
+  const bytes = Buffer.from(zipSync({ [name]: data }, { level: 0 }))
+  const path = file('stored.pptx', bytes)
+  vi.mocked(readSync).mockClear()
+  assertPackageWithinLimits(path, 'pptx')
+  const reads: readonly unknown[][] = vi.mocked(readSync).mock.calls
+  expect(
+    reads.filter(
+      ([, , , length, offset]) =>
+        Number(offset) >= 30 + name.length &&
+        Number(offset) + Number(length) <= 30 + name.length + data.length,
+    ),
+  ).toHaveLength(0)
+})

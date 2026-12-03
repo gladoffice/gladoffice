@@ -220,3 +220,44 @@ it('checks deferred media when restoring it from its file', async () => {
     /inflates past the 6 bytes/,
   )
 })
+
+it('accepts a payload-free DEFLATE directory', async () => {
+  const folder = entry('word/', Buffer.alloc(0))
+  folder.meta.method = 8
+  const path = await tempDocx(writeZip([folder, docEntry()]))
+  const zip = await openZipFile(path)
+  try {
+    expect(zip.entries.get('word/')).toMatchObject({ method: 0, csize: 0, usize: 0 })
+  } finally {
+    await zip.close()
+  }
+})
+
+it('reserves all restored parts and the output ZIP before reading media', async () => {
+  const { DEFAULT_ZIP_LIMITS } = await import('@gladoffice/zip-gate')
+  const hashes = ['a'.repeat(64), 'b'.repeat(64)]
+  const media = hashes.map((_, i) => pngEntry(`word/media/p${i}.png`, 1200))
+  const saved = writeZip(
+    media.map(({ meta }, i) => entry(meta.name, Buffer.from(lazyMediaPlaceholder(hashes[i]!)))),
+  )
+  const paths = await Promise.all(media.map((part) => tempDocx(writeZip([part]))))
+  const opened = await Promise.all(paths.map(openZipFile))
+  const reads = opened.map((source) => vi.spyOn(source, 'read'))
+  const closes = opened.map((source) => vi.spyOn(source, 'close'))
+  const limits: { maxTotalBytes: number } = DEFAULT_ZIP_LIMITS
+  const budget = limits.maxTotalBytes
+  const sourceFor = async (hash: string) => opened[hashes.indexOf(hash)]!
+  try {
+    limits.maxTotalBytes = 4000
+    await expect(materializeDocx(saved, sourceFor)).rejects.toThrow(/limit/)
+    for (const read of reads) expect(read).not.toHaveBeenCalled()
+    for (const close of closes) expect(close).toHaveBeenCalledOnce()
+    limits.maxTotalBytes = 2400 + writeZip(media).length
+    const restored = await materializeDocx(saved, (hash) =>
+      openZipFile(paths[hashes.indexOf(hash)]!),
+    )
+    expect(restored).toEqual(writeZip(media))
+  } finally {
+    limits.maxTotalBytes = budget
+  }
+})

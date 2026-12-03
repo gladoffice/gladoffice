@@ -60,21 +60,25 @@ export function readZipFile(
   source: ZipSource,
   limits: Partial<ZipLimits> = {},
   select?: (name: string, size: number) => boolean,
+  consume?: (name: string, read: (output: (chunk: Uint8Array) => void) => void) => void,
 ): Record<string, Uint8Array> {
   const entries = fileZipDirectory(source, { ...DEFAULT_ZIP_LIMITS, ...limits })
   if (!entries) throw new Error('zip: end of central directory not found')
   const files: Record<string, Uint8Array> = Object.create(null)
   for (const entry of entries) {
     const keep = !entry.directory && select?.(entry.name, entry.usize)
-    const chunks: Uint8Array[] = []
-    const size = readZipPayload(
-      (at, len) => readAt(source, at, len),
-      entry,
-      keep ? (chunk) => chunks.push(chunk) : undefined,
-    )
-    if (size !== entry.usize)
-      throw new Error(`zip rejected: ${entry.name} holds fewer bytes than it declares`)
-    if (keep) files[entry.name] = Buffer.concat(chunks, size)
+    const read = (output?: (chunk: Uint8Array) => void) => {
+      const size = readZipPayload((at, len) => readAt(source, at, len), entry, output)
+      if (size !== entry.usize)
+        throw new Error(`zip rejected: ${entry.name} holds fewer bytes than it declares`)
+    }
+    if (!keep) read()
+    else if (consume) consume(entry.name, read)
+    else {
+      const chunks: Uint8Array[] = []
+      read((chunk) => chunks.push(chunk))
+      files[entry.name] = Buffer.concat(chunks, entry.usize)
+    }
   }
   return files
 }

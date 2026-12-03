@@ -253,6 +253,7 @@ async function readPayload(
   compressed?: (data: Buffer) => void,
 ): Promise<void> {
   const meter = new ZipPayloadReader(entry)
+  if (!entry.csize && !entry.usize) return
   async function* chunks() {
     for await (const chunk of meter.chunks((at, len) => src.read(at, len), entry.dataOffset)) {
       compressed?.(chunk)
@@ -325,16 +326,13 @@ export async function materializeDocx(
   const src = bufferSource(bytes)
   const entries = await readZipEntries(src)
   const out: OutEntry[] = []
-  let swapped = false
+  const replacements = new Map<ZipEntry, { source: ZipFile; original: ZipEntry }>()
   const cache = new Map<string, ZipFile | null>()
   const owned = new Set<ZipFile>()
   try {
     for (const e of entries) {
       const hash = await placeholderHash(src, e)
-      if (!hash) {
-        out.push({ meta: e, data: bytes.subarray(e.dataOffset, e.dataOffset + e.csize) })
-        continue
-      }
+      if (!hash) continue
       let source = cache.get(hash)
       if (source === undefined) {
         source = await sourceFor(hash)
@@ -343,11 +341,35 @@ export async function materializeDocx(
       }
       const original = source?.entries.get(e.name)
       if (!source || !original) throw new Error(`lazy media source unavailable for ${e.name}`)
-      const restored = await spliceEntry(source, original)
-      out.push({ data: restored.data, meta: { ...restored.meta, nameBytes: e.nameBytes } })
-      swapped = true
+      replacements.set(e, { source, original })
     }
-    return swapped ? writeZip(out) : bytes
+    if (!replacements.size) return bytes
+    const destination = entries.map((e) => replacements.get(e)?.original ?? e)
+    assertDeclaredSizesWithinLimits(destination)
+    // writeZip retains the restored payloads until the whole output buffer is allocated.
+    let reserved = 22
+    for (const e of entries) {
+      const replacement = replacements.get(e)
+      reserved += 30 + 46 + 2 * e.nameBytes.length
+      if (replacement) {
+        const { usize, csize } = replacement.original
+        reserved += usize + Math.min(csize, usize)
+      } else reserved += e.csize
+    }
+    if (reserved > DEFAULT_ZIP_LIMITS.maxTotalBytes)
+      throw new Error(
+        `zip: restoring this document needs ${reserved} bytes (limit ${DEFAULT_ZIP_LIMITS.maxTotalBytes})`,
+      )
+    for (const e of entries) {
+      const replacement = replacements.get(e)
+      if (replacement) {
+        const restored = await spliceEntry(replacement.source, replacement.original)
+        out.push({ data: restored.data, meta: { ...restored.meta, nameBytes: e.nameBytes } })
+      } else {
+        out.push({ meta: e, data: bytes.subarray(e.dataOffset, e.dataOffset + e.csize) })
+      }
+    }
+    return writeZip(out)
   } finally {
     for (const source of owned) {
       try {

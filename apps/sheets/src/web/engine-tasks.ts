@@ -21,18 +21,19 @@ export interface TextOpenOptions {
 export type TextOpened<T = unknown> = CsvOpenResult<T> & { sha256: string }
 
 /** The archive commands over the engine in this worker: no copy crosses a thread. */
-function archiveClient(context: EngineTaskContext) {
+function archiveClient(context: EngineTaskContext, generated = false) {
   return {
     archiveManifest: async (bytes: Uint8Array) =>
-      context.call<ArchiveEntry[]>('archiveManifest', bytes),
+      context.call<ArchiveEntry[]>('archiveManifest', bytes, generated),
     readEntries: async (bytes: Uint8Array, names: readonly string[]) =>
-      context.call<BytesEntry[]>('readEntries', bytes, names),
+      context.call<BytesEntry[]>('readEntries', bytes, names, generated),
     readSheetRows: async (bytes: Uint8Array, name: string, rows: readonly number[]) =>
-      context.call<SheetRows>('readSheetRows', bytes, name, rows),
+      context.call<SheetRows>('readSheetRows', bytes, name, rows, generated),
     scanEntries: async (bytes: Uint8Array, names: readonly string[], needle: string) =>
-      context.call<string[]>('scanEntries', bytes, names, needle),
+      context.call<string[]>('scanEntries', bytes, names, needle, generated),
     saveArchive: async (bytes: Uint8Array, changes: unknown) =>
-      context.call<Uint8Array>('saveArchive', bytes, changes),
+      // The planner has already read and validated this session archive. Its output can grow.
+      context.call<Uint8Array>('saveArchive', bytes, changes, true),
   }
 }
 
@@ -43,7 +44,11 @@ export const sheetsTasks = {
    * (beyond `[Content_Types].xml` and `docProps/`) or without that exact content-types
    * name is read.
    */
-  async partCase(context: EngineTaskContext, bytes: Uint8Array): Promise<Uint8Array | null> {
+  async partCase(
+    context: EngineTaskContext,
+    bytes: Uint8Array,
+    generated = false,
+  ): Promise<Uint8Array | null> {
     const names = zipNames(bytes)
     // not a ZIP the names can be read from: the engine's open reports it
     if (!names.length) return null
@@ -56,7 +61,7 @@ export const sheetsTasks = {
     const { partCaseRenames, renameZipEntries } = await import('./part-case')
     const decoder = new TextDecoder()
     const renames = await partCaseRenames(names, async (wanted) => {
-      const entries = await archiveClient(context).readEntries(bytes, wanted)
+      const entries = await archiveClient(context, generated).readEntries(bytes, wanted)
       return new Map(entries.map((entry) => [entry.name, decoder.decode(entry.bytes)]))
     })
     return renames.size ? renameZipEntries(bytes, renames) : null
@@ -94,9 +99,10 @@ export const sheetsTasks = {
     bytes: Uint8Array,
     sheetNames: [string, string][],
     request: WorkbookSaveRequest,
+    generated: boolean,
   ): Promise<Uint8Array> {
     const { applyBrowserPlan, browserEntrySource } = await import('./archive-source')
-    const client = archiveClient(context)
+    const client = archiveClient(context, generated)
     const source = await browserEntrySource(client, bytes)
     context.progress()
     const { planWorkbookChanges } = await import('./save-plan')

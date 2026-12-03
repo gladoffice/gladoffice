@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // `inspect` and `clean` (docs/spec/office-hidden-data.md, CLI and MCP).
-import { readFileSync } from 'node:fs'
+import { readAt } from '@gladoffice/platform/file-zip'
+import { PACKAGE_LIMITS } from '../limits'
 import { noteInput } from '../open-files'
 import { basename, extname } from 'node:path'
 import { officeKind } from '@gladoffice/ooxml-repair'
@@ -37,8 +38,21 @@ function opened(
     )
   const parts: Record<string, Buffer> = Object.create(null)
   const result = withOpen(path, (fd, size) => {
-    assertOfficeInput(path, extname(path).slice(1).toLowerCase(), kind, { fd, size, parts })
-    return { path, kind, parts, bytes: clean ? readFileSync(fd) : new Uint8Array() }
+    const limit = PACKAGE_LIMITS[kind].maxTotalBytes
+    if (clean && size > limit)
+      throw new CliError(
+        EXIT.file,
+        `package size ${size} exceeds the ${limit}-byte snapshot limit`,
+        { bytes: size, limit },
+        { reason: 'resource_limit', suggestion: 'reduce the file size before cleaning it' },
+      )
+    const bytes = clean ? readAt(fd, 0, size) : undefined
+    assertOfficeInput(path, extname(path).slice(1).toLowerCase(), kind, {
+      source: bytes ?? fd,
+      size,
+      parts,
+    })
+    return { path, kind, parts, bytes: bytes ?? new Uint8Array() }
   })
   if (!result)
     throw new CliError(EXIT.file, `${path} is not a regular file`, undefined, {

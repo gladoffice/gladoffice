@@ -35,6 +35,7 @@ pub struct BytesEntry {
 /// for the opening readers, then released with the returned map.
 pub fn open_archive(
     bytes: Arc<[u8]>,
+    generated: bool,
 ) -> Result<
     (
         ZipArchive<SourceFile>,
@@ -42,9 +43,11 @@ pub fn open_archive(
     ),
     SidecarError,
 > {
-    check_input_size(bytes.len())?;
+    if !generated {
+        check_input_size(bytes.len())?;
+    }
     let mut zip = ZipArchive::new(SourceFile::new(bytes))?;
-    check_central_directory(&mut zip)?;
+    check_central_directory(&mut zip, generated)?;
     let mut metadata = std::collections::HashMap::new();
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i)?;
@@ -81,10 +84,12 @@ pub fn open_archive(
 }
 
 /// The archive behind an archive command, borrowed rather than copied.
-fn archive_of(bytes: &[u8]) -> Result<ZipArchive<Cursor<&[u8]>>, SidecarError> {
-    check_input_size(bytes.len())?;
+fn archive_of(bytes: &[u8], generated: bool) -> Result<ZipArchive<Cursor<&[u8]>>, SidecarError> {
+    if !generated {
+        check_input_size(bytes.len())?;
+    }
     let mut zip = ZipArchive::new(Cursor::new(bytes))?;
-    check_central_directory(&mut zip)?;
+    check_central_directory(&mut zip, generated)?;
     Ok(zip)
 }
 
@@ -98,8 +103,14 @@ fn check_input_size(length: usize) -> Result<(), SidecarError> {
 }
 
 /// Safe entry names and declared sizes; reads no entry data.
-fn check_central_directory<R: Read + Seek>(zip: &mut ZipArchive<R>) -> Result<(), SidecarError> {
+fn check_central_directory<R: Read + Seek>(
+    zip: &mut ZipArchive<R>,
+    generated: bool,
+) -> Result<(), SidecarError> {
     archive::validate_entries(zip)?;
+    if generated {
+        return Ok(());
+    }
     let mut total = 0u64;
     for i in 0..zip.len() {
         let entry = zip.by_index_raw(i)?;
@@ -119,12 +130,16 @@ fn missing(name: &str) -> SidecarError {
     SidecarError::Workbook(format!("Workbook is missing {name}."))
 }
 
-pub fn manifest(bytes: &[u8]) -> Result<Vec<archive::ArchiveEntry>, SidecarError> {
-    archive::manifest_of(&mut archive_of(bytes)?)
+pub fn manifest(bytes: &[u8], generated: bool) -> Result<Vec<archive::ArchiveEntry>, SidecarError> {
+    archive::manifest_of(&mut archive_of(bytes, generated)?)
 }
 
-pub fn read_entries(bytes: &[u8], names: &[String]) -> Result<Vec<BytesEntry>, SidecarError> {
-    let mut zip = archive_of(bytes)?;
+pub fn read_entries(
+    bytes: &[u8],
+    names: &[String],
+    generated: bool,
+) -> Result<Vec<BytesEntry>, SidecarError> {
+    let mut zip = archive_of(bytes, generated)?;
     let mut entries = Vec::with_capacity(names.len());
     let mut total = 0u64;
     for name in names {
@@ -153,13 +168,14 @@ pub fn scan_entries(
     bytes: &[u8],
     names: &[String],
     needle: &str,
+    generated: bool,
 ) -> Result<Vec<String>, SidecarError> {
     if needle.is_empty() {
         return Err(SidecarError::InvalidRequest(
             "Scan needle must not be empty".into(),
         ));
     }
-    let mut zip = archive_of(bytes)?;
+    let mut zip = archive_of(bytes, generated)?;
     let mut found = Vec::new();
     for name in names {
         let entry = crate::zip_entry(&mut zip, name).map_err(|_| missing(name))?;
@@ -192,8 +208,13 @@ impl<R: Read> Read for Bounded<R> {
     }
 }
 
-pub fn read_sheet_rows(bytes: &[u8], name: &str, rows: &[u32]) -> Result<SheetRows, SidecarError> {
-    let mut zip = archive_of(bytes)?;
+pub fn read_sheet_rows(
+    bytes: &[u8],
+    name: &str,
+    rows: &[u32],
+    generated: bool,
+) -> Result<SheetRows, SidecarError> {
+    let mut zip = archive_of(bytes, generated)?;
     let entry = crate::zip_entry(&mut zip, name).map_err(|_| missing(name))?;
     let left = entry.size();
     part_stream::select_rows(Bounded { inner: entry, left }, rows)
@@ -205,7 +226,7 @@ pub fn save_archive(
     removals: &[String],
     additions: &[BytesEntry],
 ) -> Result<Vec<u8>, SidecarError> {
-    save_archive_patched(bytes, replacements, removals, additions, &[])
+    save_archive_patched(bytes, replacements, removals, additions, &[], false)
 }
 
 pub fn save_archive_patched(
@@ -214,8 +235,9 @@ pub fn save_archive_patched(
     removals: &[String],
     additions: &[BytesEntry],
     patches: &[PartPatch],
+    generated: bool,
 ) -> Result<Vec<u8>, SidecarError> {
-    let mut zip = archive_of(bytes)?;
+    let mut zip = archive_of(bytes, generated)?;
     if replacements.is_empty() && removals.is_empty() && additions.is_empty() && patches.is_empty()
     {
         return Ok(bytes.to_vec());
@@ -274,7 +296,7 @@ pub fn save_archive_patched(
             .checked_add(size)
             .ok_or_else(|| SidecarError::Workbook("Invalid archive size".into()))?;
     }
-    if total > MAX_TOTAL_UNCOMPRESSED_BYTES {
+    if !generated && total > MAX_TOTAL_UNCOMPRESSED_BYTES {
         return Err(SidecarError::Workbook(
             "Workbook exceeds the browser's 256 MiB expanded limit.".into(),
         ));
@@ -306,6 +328,6 @@ pub fn save_archive_patched(
     let output = writer.finish()?.into_inner();
     // Untouched entries are raw copies and edited ones are size-checked above,
     // so the output needs only the central-directory checks, not inflating.
-    archive_of(&output)?;
+    archive_of(&output, generated)?;
     Ok(output)
 }

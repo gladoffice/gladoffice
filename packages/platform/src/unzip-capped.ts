@@ -48,6 +48,7 @@ export function readZipPayload(
   output?: (chunk: Uint8Array) => void,
 ): number {
   const meter = new ZipPayloadReader(entry)
+  if (!entry.csize && !entry.usize) return 0
   const accept = (chunk: Uint8Array) => {
     meter.accept(chunk)
     if (chunk.length) output?.(chunk)

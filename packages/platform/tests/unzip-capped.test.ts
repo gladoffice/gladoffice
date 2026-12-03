@@ -239,3 +239,11 @@ test('reserves skipped entries without inflating them', () => {
   expect(work.bytes).toBe(4)
   expect(() => unzipCapped(zip, { ...caps, total: 8 }, select)).toThrow(/limit/)
 })
+
+test('refuses a DEFLATE block with an invalid length complement', () => {
+  const data = strToU8('example')
+  const block = deflateSync(data, { level: 0 })
+  expect(unzipCapped(oneDeflated(block, data.length), CAPS)['a.bin']).toEqual(data)
+  block[3] = block[3]! ^ 1
+  expect(() => unzipCapped(oneDeflated(block, data.length), CAPS)).toThrow(/cannot be inflated/)
+})

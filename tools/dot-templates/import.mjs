@@ -34,6 +34,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
@@ -79,15 +80,19 @@ export async function importDelivery(zipPath, options = {}) {
   const out = resolve(options.out ?? join(REPO, '..', 'tmp', 'dot-templates'))
   const now = options.now ?? new Date()
   const unpacked = await readZip(zipPath, out)
-  const d = readDelivery(unpacked.files)
-  const problems = [...unpacked.problems, ...d.problems]
-  const label = d.label || 'unlabelled'
-  const dir = join(out, label)
-  rmSync(join(dir, 'unpacked'), { recursive: true, force: true })
-  for (const [path, data] of Object.entries(unpacked.files)) {
-    mkdirSync(dirname(join(dir, 'unpacked', path)), { recursive: true })
-    writeFileSync(join(dir, 'unpacked', path), data)
+  let d
+  let dir
+  try {
+    d = readDelivery(unpacked.files)
+    dir = join(out, d.label || 'unlabelled')
+    mkdirSync(dir, { recursive: true })
+    rmSync(join(dir, 'unpacked'), { recursive: true, force: true })
+    renameSync(unpacked.unpacked, join(dir, 'unpacked'))
+  } finally {
+    rmSync(unpacked.temp, { recursive: true, force: true })
   }
+  const label = d.label || 'unlabelled'
+  const problems = [...unpacked.problems, ...d.problems]
   const r = {
     label,
     series: d.series,
@@ -124,7 +129,7 @@ export async function importDelivery(zipPath, options = {}) {
       Object.keys(d.additions).map((n) => [
         n,
         {
-          bytes: unpacked.files[`files/assets/img/${n}`]?.length ?? 0,
+          bytes: unpacked.files[`files/assets/img/${n}`]?.size ?? 0,
           path: join(dir, 'unpacked', 'files', 'assets', 'img', n),
         },
       ]),

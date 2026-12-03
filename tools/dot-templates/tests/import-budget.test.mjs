@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import Module from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -19,7 +19,7 @@ test('reserves the total before extracting a delivery or model kit', async (t) =
   const file = join(dir, 'kit.zip')
   writeFileSync(file, zip)
   const caps = { count: 2, entry: 2, total: 4 }
-  assert.deepEqual([...(await readZip(file, dir)).files['REPORT.md']], [3, 4])
+  assert.deepEqual([...readFileSync((await readZip(file, dir)).files['REPORT.md'].path)], [3, 4])
   if (typeof Module.registerHooks === 'function') {
     assert.deepEqual([...(await readKit(file, caps)).get('License.txt')], [1, 2])
     caps.total--
@@ -52,7 +52,10 @@ test('checks and extracts an on-disk delivery without reading the whole ZIP', as
   try {
     assert.equal(await unpackDelivery(dir, file, join(dir, 'out'), false), undefined)
     assert.deepEqual([...read(join(dir, 'out', 'REPORT.md'))], [1, 2, 3])
-    assert.deepEqual([...(await readZip(file, dir)).files['REPORT.md']], [1, 2, 3])
+    assert.deepEqual(
+      [...readFileSync((await readZip(file, dir)).files['REPORT.md'].path)],
+      [1, 2, 3],
+    )
     if (typeof Module.registerHooks === 'function')
       assert.deepEqual([...(await readKit(file)).keys()], [])
   } finally {
@@ -138,4 +141,74 @@ test('only opening a Kenney ZIP needs module.registerHooks', async () => {
     { encoding: 'utf8' },
   )
   assert.equal(result.status, 0, result.stderr)
+})
+
+test('completes the delta nav step without module hooks', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'delta-nav-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const prior = 'unpack verify copy relayout dates author looks ids winding palette'.split(' ')
+  writeFileSync(
+    join(dir, 'state.json'),
+    JSON.stringify({
+      work: dir,
+      deliveries: [],
+      newIds: ['announcement-aida-silver-weather-g7084'],
+      steps: Object.fromEntries(prior.map((step) => [step, { status: 'done' }])),
+    }),
+  )
+  const delta = fileURLToPath(
+    new URL('../../../packages/templates/tools/import-delivery.mjs', import.meta.url),
+  )
+  const result = spawnSync(
+    process.execPath,
+    [
+      '--import',
+      'data:text/javascript,import Module from "node:module"%3BModule.registerHooks=undefined',
+      delta,
+      '--work',
+      dir,
+      '--until',
+      'nav',
+    ],
+    { encoding: 'utf8' },
+  )
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /0 website\(s\) given nav states/)
+})
+
+test('writes and hashes delivery pictures on disk', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'dot-pictures-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const pictures = {
+    'files/assets/img/first.png': Buffer.alloc(12 * 1024, 17),
+    'files/assets/img/second.png': Buffer.alloc(16 * 1024, 81),
+  }
+  const file = join(dir, 'pictures.zip')
+  writeFileSync(file, zipSync(pictures, { level: 0 }))
+  const fs = (await import('node:fs')).default
+  const { syncBuiltinESMExports } = await import('node:module')
+  const writeFileSyncOriginal = fs.writeFileSync
+  const writes = []
+  const write = t.mock.method(fs, 'writeFileSync', (target, bytes, ...args) => {
+    if (typeof target === 'number') writes.push(bytes.length)
+    return writeFileSyncOriginal(target, bytes, ...args)
+  })
+  syncBuiltinESMExports()
+  let files
+  try {
+    files = (await readZip(file, dir)).files
+  } finally {
+    write.mock.restore()
+    syncBuiltinESMExports()
+  }
+  assert.equal(
+    writes.reduce((sum, size) => sum + size, 0),
+    28 * 1024,
+  )
+  assert.ok(Math.max(...writes) <= 4096)
+  for (const [name, bytes] of Object.entries(pictures)) {
+    assert.equal(files[name].hash, createHash('sha256').update(bytes).digest('hex'))
+    assert.equal(files[name].size, bytes.length)
+    assert.deepEqual(readFileSync(files[name].path), bytes)
+  }
 })

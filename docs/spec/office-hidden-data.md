@@ -100,7 +100,9 @@ in its place without asking` (`apps/web/tests/workspace-versions.test.ts`); the 
 - `gladoffice clean <file> --remove <ids|defaults|all> [--out <file>] [--force]`: writes the
   file without those categories (in place, or `--out`), through the CLI's checked writer;
   `detail.removed` lists what was removed and `detail.not_found` what was asked for but not
-  there. An unknown id is a usage error naming the valid ones. MCP `clean`.
+  there. Inspection and removal use one byte snapshot of the input, including a no-op copy.
+  The file must fit the family's snapshot budget (256 MiB for Excel, 512 MiB for Word or PowerPoint).
+  An unknown id is a usage error naming the valid ones. MCP `clean`.
 - The MCP server's instructions and the agent skill (`skills/gladoffice/SKILL.md`)
   tell an agent to run `inspect` before a file is shared and `clean` with the user's choice.
 

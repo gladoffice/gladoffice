@@ -151,3 +151,48 @@ it('checks the Office family of the inspection input', async () => {
     detail: { found: 'pptx', expected: 'xlsx' },
   })
 })
+
+it('clean inspects and writes one workbook snapshot', async () => {
+  const path = copy('hidden-data.xlsx')
+  const out = join(tempDir(), 'clean.xlsx')
+  const earlier = await run(['clean', path, '--remove', 'hidden-sheets', '--json'])
+  expect(earlier.code).toBe(0)
+  const before = readFileSync(path)
+  const last = readCentralDirectory(before)
+    .filter((entry) => !entry.directory)
+    .at(-1)!
+  const real = await vi.importActual<typeof import('node:fs')>('node:fs')
+  let updated = false
+  let inputFd = -1
+  let reads = 0
+  const opened = vi.mocked(openSync).mockImplementation((name, flags, mode) => {
+    const fd = real.openSync(name, flags, mode)
+    if (name === path) inputFd = fd
+    return fd
+  })
+  const read = vi.mocked(readSync).mockImplementation((...args: Parameters<typeof readSync>) => {
+    const n = real.readSync(...args)
+    const [, , , length, offset] = args as unknown as [number, Buffer, number, number, number]
+    if (args[0] !== inputFd) return n
+    if (
+      !updated &&
+      ((++reads === 1 && offset === 0 && n === before.length) ||
+        (offset >= last.dataStart && offset + length === last.dataStart + last.csize))
+    ) {
+      updated = true
+      copyFileSync(join(FIXTURES, 'hidden-data.xlsx'), path)
+    }
+    return n
+  })
+  try {
+    const r = await run(['clean', path, '--out', out, '--remove', 'hidden-sheets', '--json'])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(updated).toBe(true)
+    expect(r.json().detail).toMatchObject({ not_found: ['hidden-sheets'] })
+    expect(await ids(path)).toContain('hidden-sheets')
+    expect(await ids(out)).not.toContain('hidden-sheets')
+  } finally {
+    opened.mockImplementation(real.openSync)
+    read.mockImplementation(real.readSync)
+  }
+})

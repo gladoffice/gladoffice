@@ -41,7 +41,7 @@ fn browser_clean_archive_is_byte_identical_and_edited_archive_preserves_other_en
         FIXTURE
     );
     let names = vec!["customXml/untouched.xml".to_owned()];
-    let before = browser::read_entries(FIXTURE, &names).unwrap();
+    let before = browser::read_entries(FIXTURE, &names, false).unwrap();
     let output = browser::save_archive(
         FIXTURE,
         &[BytesEntry {
@@ -53,11 +53,11 @@ fn browser_clean_archive_is_byte_identical_and_edited_archive_preserves_other_en
     )
     .unwrap();
     assert_eq!(
-        browser::read_entries(&output, &names).unwrap()[0].bytes,
+        browser::read_entries(&output, &names, false).unwrap()[0].bytes,
         before[0].bytes
     );
-    let before_manifest = browser::manifest(FIXTURE).unwrap();
-    let after_manifest = browser::manifest(&output).unwrap();
+    let before_manifest = browser::manifest(FIXTURE, false).unwrap();
+    let after_manifest = browser::manifest(&output, false).unwrap();
     for entry in before_manifest
         .iter()
         .filter(|e| e.name != "xl/worksheets/sheet1.xml")
@@ -155,14 +155,14 @@ fn browser_rejects_underdeclared_decompression_and_empty_archives() {
         }
     }
     assert!(changed);
-    assert!(browser::open_archive(malicious.as_slice().into()).is_err());
+    assert!(browser::open_archive(malicious.as_slice().into(), false).is_err());
     // Archive commands parse the central directory and inflate only what
     // they are asked for: the lying entry fails, its neighbours still read.
-    assert!(browser::manifest(&malicious).is_ok());
-    assert!(browser::read_entries(&malicious, &["xl/workbook.xml".into()]).is_ok());
+    assert!(browser::manifest(&malicious, false).is_ok());
+    assert!(browser::read_entries(&malicious, &["xl/workbook.xml".into()], false).is_ok());
     let lying = ["xl/worksheets/sheet1.xml".to_owned()];
-    assert!(browser::read_entries(&malicious, &lying).is_err());
-    assert!(browser::scan_entries(&malicious, &lying, "x").is_err());
+    assert!(browser::read_entries(&malicious, &lying, false).is_err());
+    assert!(browser::scan_entries(&malicious, &lying, "x", false).is_err());
     assert!(
         WorkbookSessions::new()
             .open_bytes(vec![], "bad.xlsx", "en", None)
@@ -179,7 +179,7 @@ fn browser_metadata_projection_preserves_the_used_extent() {
         .unwrap();
     writer.write_all(xml).unwrap();
     let bytes = writer.finish().unwrap().into_inner();
-    let metadata = browser::read_sheet_rows(&bytes, "sheet.xml", &[]).unwrap();
+    let metadata = browser::read_sheet_rows(&bytes, "sheet.xml", &[], false).unwrap();
     assert_eq!(metadata.dimension, "A1:E9");
     assert!(metadata.rows.is_empty());
     assert!(metadata.suffix.xml.contains("uri=\"kept\""));
@@ -206,8 +206,8 @@ fn browser_streams_large_parts_but_refuses_large_allocations() {
     }
     writer.write_all(b"</root>").unwrap();
     let bytes = writer.finish().unwrap().into_inner();
-    browser::open_archive(bytes.clone().into()).unwrap();
-    assert!(browser::read_entries(&bytes, &["large.xml".into()]).is_err());
+    browser::open_archive(bytes.clone().into(), false).unwrap();
+    assert!(browser::read_entries(&bytes, &["large.xml".into()], false).is_err());
     assert_eq!(browser::save_archive(&bytes, &[], &[], &[]).unwrap(), bytes);
 }
 
@@ -220,7 +220,7 @@ fn browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns() {
         .unwrap();
     writer.write_all(xml).unwrap();
     let bytes = writer.finish().unwrap().into_inner();
-    let selected = browser::read_sheet_rows(&bytes, "sheet.xml", &[1, 2]).unwrap();
+    let selected = browser::read_sheet_rows(&bytes, "sheet.xml", &[1, 2], false).unwrap();
     assert_eq!(selected.rows.len(), 2);
     assert_eq!(selected.rows[1].start, selected.rows[1].end);
     let row = &selected.rows[0];
@@ -232,8 +232,8 @@ fn browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns() {
             bytes: b"<row r=\"1\"><c r=\"A1\"><v>42</v></c></row>".to_vec(),
         }],
     }];
-    let saved = browser::save_archive_patched(&bytes, &[], &[], &[], &patches).unwrap();
-    let result = browser::read_entries(&saved, &["sheet.xml".into()]).unwrap();
+    let saved = browser::save_archive_patched(&bytes, &[], &[], &[], &patches, false).unwrap();
+    let result = browser::read_entries(&saved, &["sheet.xml".into()], false).unwrap();
     assert_eq!(
         String::from_utf8(result[0].bytes.clone()).unwrap(),
         String::from_utf8(xml.to_vec())
@@ -248,7 +248,7 @@ fn browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns() {
             bytes: vec![],
         }],
     }];
-    assert!(browser::save_archive_patched(&bytes, &[], &[], &[], &bad).is_err());
+    assert!(browser::save_archive_patched(&bytes, &[], &[], &[], &bad, false).is_err());
 }
 
 #[test]
@@ -265,8 +265,8 @@ fn browser_streaming_rejects_large_tokens_and_expanded_outputs() {
             break;
         }
     }
-    assert!(browser::manifest(&bytes).is_err());
-    let total: u64 = browser::manifest(FIXTURE)
+    assert!(browser::manifest(&bytes, false).is_err());
+    let total: u64 = browser::manifest(FIXTURE, false)
         .unwrap()
         .iter()
         .map(|entry| entry.uncompressed_size)
@@ -300,7 +300,7 @@ fn browser_streaming_rejects_large_tokens_and_expanded_outputs() {
             bytes: vec![0; browser::MAX_ENTRY_BYTES as usize + 1],
         }],
     };
-    assert!(browser::save_archive_patched(FIXTURE, &[], &[], &[], &[patch]).is_err());
+    assert!(browser::save_archive_patched(FIXTURE, &[], &[], &[], &[patch], false).is_err());
 }
 
 #[test]
@@ -320,5 +320,5 @@ fn browser_large_xml_allocation_guard_is_case_insensitive() {
     }
     writer.write_all(b"</root>").unwrap();
     let bytes = writer.finish().unwrap().into_inner();
-    assert!(browser::open_archive(bytes.into()).is_err());
+    assert!(browser::open_archive(bytes.into(), false).is_err());
 }

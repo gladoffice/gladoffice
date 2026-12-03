@@ -1670,6 +1670,9 @@
       },
     },
   },
+  "patchedDependencies": {
+    "fflate@0.8.3": "patches/fflate@0.8.3.patch",
+  },
   "overrides": {
     "@grpc/grpc-js": "1.14.6",
     "@tiptap/core": "3.31.0",
