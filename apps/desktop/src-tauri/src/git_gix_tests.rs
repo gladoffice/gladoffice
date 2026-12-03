@@ -768,3 +768,111 @@ fn the_log_lists_a_merged_branchs_newer_version_before_an_older_one() {
     assert!(at("merge") < at("newer") && at("newer") < at("older"), "{listed:?}");
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[cfg(unix)]
+#[test]
+fn a_folder_whose_git_is_a_link_makes_no_version() {
+    let (dir, _) = project("git-link-main");
+    let head_id = head(&gix::open(&dir).unwrap()).unwrap();
+    // a copy of the folder whose `.git` links the original's
+    let copy = temp("git-link-copy");
+    std::os::unix::fs::symlink(dir.join(".git"), copy.join(".git")).unwrap();
+    let document = copy.join("report.gladdoc");
+    write(&document.join("mimetype"), "application/vnd.gladoffice.document+zip");
+    write(&document.join("text/document.gdt"), "the copy's\n");
+    assert!(Gix.usable(&document).unwrap_err().contains("elsewhere"));
+    assert!(Gix.commit(&document, "Save", Some(&saved(&document))).is_err());
+    assert_eq!(head(&gix::open(&dir).unwrap()), Some(head_id), "the original's branch stays");
+    std::fs::remove_dir_all(&copy).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_file_where_a_tracked_folder_was_leaves_no_entry_below_it() {
+    let (dir, document) = project("folder-to-file");
+    // a link tracked inside `media`, which the package code never writes
+    let repo = gix::open(&dir).unwrap();
+    let target = repo.write_blob(b"elsewhere").unwrap().detach();
+    let mut editor = repo.edit_tree(repo.head_tree_id().unwrap().detach()).unwrap();
+    editor.upsert("report.gladdoc/media/old-link", EntryKind::Link, target).unwrap();
+    let tree = editor.write().unwrap().detach();
+    commit_tree(&repo, "HEAD", "by hand", tree, head(&repo)).unwrap();
+    let mut index = repo.open_index().unwrap();
+    index.dangerously_push_entry(
+        Default::default(),
+        target,
+        gix::index::entry::Flags::empty(),
+        gix::index::entry::Mode::SYMLINK,
+        "report.gladdoc/media/old-link".into(),
+    );
+    index.sort_entries();
+    index.write(Default::default()).unwrap();
+    // the document now holds a file named `media`
+    write(&document.join("media"), "a file now\n");
+    Gix.commit(&document, "Save", Some(&saved(&document))).unwrap().unwrap();
+    let paths = index_paths(&dir);
+    assert!(paths.contains(&"report.gladdoc/media".to_string()), "{paths:?}");
+    assert!(!paths.iter().any(|path| path.starts_with("report.gladdoc/media/")), "{paths:?}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_missing_parent_is_an_error_not_the_start_of_history() {
+    let (dir, document) = project("missing-parent");
+    Gix.commit(&document, "Save: one", None).unwrap().unwrap();
+    write(&document.join("text/document.gdt"), "second\n");
+    let two = Gix.commit(&document, "Save: two", None).unwrap().unwrap();
+    let repo = gix::open(&dir).unwrap();
+    let parent = repo.find_commit(ObjectId::from_hex(two.as_bytes()).unwrap()).unwrap();
+    let parent = parent.parent_ids().next().unwrap().to_string();
+    // the parent's object is gone, and no `shallow` list says history starts here
+    std::fs::remove_file(dir.join(".git/objects").join(&parent[..2]).join(&parent[2..])).unwrap();
+    assert!(Gix.compare(&document, &two).is_err());
+    assert!(Gix.read(&document, &format!("{two}^"), None).is_err());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_merge_that_begins_while_the_save_waits_for_the_index_lock_is_seen() {
+    let (dir, document) = project("merge-race");
+    let head_id = head(&gix::open(&dir).unwrap()).unwrap();
+    write(&document.join("text/document.gdt"), "second\n");
+    // git holds the index while it starts a merge
+    std::fs::write(dir.join(".git/index.lock"), b"").unwrap();
+    let files = saved(&document);
+    let saving = {
+        let document = document.clone();
+        std::thread::spawn(move || Gix.commit(&document, "Save", Some(&files)))
+    };
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    std::fs::write(dir.join(".git/MERGE_HEAD"), format!("{head_id}\n")).unwrap();
+    std::fs::remove_file(dir.join(".git/index.lock")).unwrap();
+    assert!(saving.join().unwrap().unwrap_err().contains("merge"));
+    assert_eq!(head(&gix::open(&dir).unwrap()), Some(head_id), "HEAD stays");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_note_is_never_set_on_a_branch_the_history_does_not_hold() {
+    let (dir, document) = project("note-branch");
+    Gix.commit(&document, "one", None).unwrap();
+    let repo = gix::open(&dir).unwrap();
+    let base = head(&repo).unwrap();
+    let base_tree = repo.find_commit(base).unwrap().tree_id().unwrap().detach();
+    let path = "report.gladdoc/text/document.gdt";
+    // a commit that changed this document, on a branch never merged
+    let aside = commit_at(&repo, tree_with(&repo, base_tree, path, "aside\n"), &[base], 500, "aside");
+    assert!(Gix.set_note(&document, &aside.to_string(), "not listed").is_err());
+    // and one past the listed versions
+    let mut tip = base;
+    let mut first = None;
+    for at in 0..=crate::git_folder::LOG_LIMIT {
+        let tree = tree_with(&repo, base_tree, path, &format!("{at}\n"));
+        tip = commit_at(&repo, tree, &[tip], 1_000 + at as i64, &format!("v{at}"));
+        first.get_or_insert(tip);
+    }
+    move_reference(&repo, "HEAD", tip, Some(base), "many").unwrap();
+    assert!(Gix.set_note(&document, &first.unwrap().to_string(), "too old").is_err());
+    assert!(Gix.set_note(&document, &tip.to_string(), "listed").is_ok());
+    std::fs::remove_dir_all(&dir).unwrap();
+}

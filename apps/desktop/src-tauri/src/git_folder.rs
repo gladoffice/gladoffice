@@ -276,13 +276,17 @@ fn header(request: &tauri::ipc::Request<'_>, name: &str) -> Result<String, Strin
     crate::percent_decode(value)
 }
 
+/// The request's body, copied out to be decoded later (`files_of`) on the blocking pool.
+fn body_of(request: &tauri::ipc::Request<'_>) -> Vec<u8> {
+    crate::body_bytes(request.body()).map(|body| body.into_owned()).unwrap_or_default()
+}
+
 /// A save's files, the request's framed body; None when the body is empty.
-fn files_of(request: &tauri::ipc::Request<'_>) -> Result<Option<Files>, String> {
-    let body = crate::body_bytes(request.body()).unwrap_or_default();
+fn files_of(body: &[u8]) -> Result<Option<Files>, String> {
     if body.is_empty() {
         Ok(None)
     } else {
-        unframe(&body).map(Some)
+        unframe(body).map(Some)
     }
 }
 
@@ -292,13 +296,29 @@ fn files_of(request: &tauri::ipc::Request<'_>) -> Result<Option<Files>, String> 
 // the app's other async work (the AI requests and their cancelling).
 
 /// Run `work` on the history folders, one command at a time in arrival order, off the async
-/// workers.
-pub(crate) async fn in_turn<T: Send + 'static>(
+/// workers. `take` runs once the turn is taken (a save copies its request body there), so a
+/// command's place in the queue is where it arrived, never after its body was read.
+pub(crate) async fn in_turn<P: Send + 'static, T: Send + 'static>(
     serial: &tokio::sync::Mutex<()>,
-    work: impl FnOnce() -> Result<T, String> + Send + 'static,
+    take: impl FnOnce() -> P,
+    work: impl FnOnce(P) -> Result<T, String> + Send + 'static,
 ) -> Result<T, String> {
     let _turn = serial.lock().await;
-    tauri::async_runtime::spawn_blocking(work).await.map_err(|_| "The history folder could not be used.".to_string())?
+    let input = take();
+    tauri::async_runtime::spawn_blocking(move || work(input))
+        .await
+        .map_err(|_| "The history folder could not be used.".to_string())?
+}
+
+/// `work` given the app's history folders and what `take` copied, in turn (`in_turn`).
+async fn with_git_taking<P: Send + 'static, T: Send + 'static>(
+    app: &tauri::AppHandle,
+    take: impl FnOnce() -> P,
+    work: impl FnOnce(&GitFolders, P) -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    let git = app.state::<GitFolders>();
+    let app = app.clone();
+    in_turn(&git.serial, take, move |input| work(&app.state::<GitFolders>(), input)).await
 }
 
 /// `work` given the app's history folders, in turn (`in_turn`).
@@ -306,9 +326,7 @@ async fn with_git<T: Send + 'static>(
     app: &tauri::AppHandle,
     work: impl FnOnce(&GitFolders) -> Result<T, String> + Send + 'static,
 ) -> Result<T, String> {
-    let git = app.state::<GitFolders>();
-    let app = app.clone();
-    in_turn(&git.serial, move || work(&app.state::<GitFolders>())).await
+    with_git_taking(app, || (), move |git, ()| work(git)).await
 }
 
 /// What a save's files (the body) change against the last version; the path is a header.
@@ -320,8 +338,12 @@ pub async fn git_changes(
 ) -> Result<Vec<String>, String> {
     let path = header(&request, "path")?;
     document_granted(&grants, &path)?;
-    let files = files_of(&request)?.unwrap_or_default();
-    with_git(&app, move |git| git.store().changes(&git.document(&path)?, &files)).await
+    with_git_taking(
+        &app,
+        || body_of(&request),
+        move |git, body| git.store().changes(&git.document(&path)?, &files_of(&body)?.unwrap_or_default()),
+    )
+    .await
 }
 
 /// Commit the document: the bytes its save produced (the body, framed), or what is on disk
@@ -334,8 +356,12 @@ pub async fn git_commit(
 ) -> Result<Option<String>, String> {
     let (path, message) = (header(&request, "path")?, header(&request, "message")?);
     document_granted(&grants, &path)?;
-    let files = files_of(&request)?;
-    with_git(&app, move |git| git.store().commit(&git.document(&path)?, &message, files.as_ref())).await
+    with_git_taking(
+        &app,
+        || body_of(&request),
+        move |git, body| git.store().commit(&git.document(&path)?, &message, files_of(&body)?.as_ref()),
+    )
+    .await
 }
 
 #[tauri::command]
@@ -395,7 +421,7 @@ mod tests {
         for turn in 0..3 {
             let (serial, order) = (serial.clone(), order.clone());
             runs.push(tokio::spawn(async move {
-                in_turn(&serial, move || {
+                in_turn(&serial, || (), move |()| {
                     std::thread::sleep(Duration::from_millis(150));
                     order.lock().unwrap().push(turn);
                     Ok(())
@@ -411,6 +437,58 @@ mod tests {
             run.await.unwrap().unwrap();
         }
         assert_eq!(*order.lock().unwrap(), [0, 1, 2]);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_commit_takes_its_place_in_the_queue_before_it_decodes_its_files() {
+        use std::sync::Arc;
+        use std::time::Duration;
+        let serial = Arc::new(tokio::sync::Mutex::new(()));
+        let order = Arc::new(Mutex::new(Vec::new()));
+        // a save is running; a second one arrives, then a history request
+        let running = {
+            let (serial, order) = (serial.clone(), order.clone());
+            tokio::spawn(async move {
+                in_turn(&serial, || (), move |()| {
+                    std::thread::sleep(Duration::from_millis(150));
+                    order.lock().unwrap().push("first save");
+                    Ok(())
+                })
+                .await
+            })
+        };
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        let saving = {
+            let (serial, order) = (serial.clone(), order.clone());
+            let read = order.clone();
+            tokio::spawn(async move {
+                in_turn(
+                    &serial,
+                    // the body is read only in its turn, after the save before it
+                    move || read.lock().unwrap().push("body read"),
+                    move |()| {
+                        order.lock().unwrap().push("second save");
+                        Ok(())
+                    },
+                )
+                .await
+            })
+        };
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        let log = {
+            let (serial, order) = (serial.clone(), order.clone());
+            tokio::spawn(async move {
+                in_turn(&serial, || (), move |()| {
+                    order.lock().unwrap().push("log");
+                    Ok(())
+                })
+                .await
+            })
+        };
+        for run in [running, saving, log] {
+            run.await.unwrap().unwrap();
+        }
+        assert_eq!(*order.lock().unwrap(), ["first save", "body read", "second save", "log"]);
     }
 
     struct NoGit;

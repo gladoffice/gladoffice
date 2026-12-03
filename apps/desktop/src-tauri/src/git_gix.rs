@@ -72,6 +72,12 @@ fn open(document: &Path) -> Result<(gix::Repository, String), String> {
 /// folder names this worktree's own `.git` file: a copy of a worktree's folder carries the
 /// same pointer, and would move the original worktree's branch and index.
 fn discover(start: &Path) -> Result<gix::Repository, String> {
+    // a `.git` that is a link (to a folder or a file) is git data kept elsewhere: a copy that
+    // links the original's would move its branch
+    let found = start.ancestors().find_map(|dir| std::fs::symlink_metadata(dir.join(".git")).ok());
+    if found.is_some_and(|meta| meta.file_type().is_symlink()) {
+        return Err(ELSEWHERE.into());
+    }
     let repo = gix::discover(start).map_err(err)?;
     let pointer = repo.workdir().map(|dir| dir.join(".git")).filter(|pointer| pointer.is_file());
     if repo.git_dir().join("commondir").is_file() {
@@ -86,10 +92,12 @@ fn discover(start: &Path) -> Result<gix::Repository, String> {
         // a `.git` file to a repository kept elsewhere (`git init --separate-git-dir`) names
         // no folder back, so a copy of the folder cannot be told from it; a submodule's
         // repository names its folder (`core.worktree`), which a copy is not
-        return Err("This folder's git data is kept elsewhere: GladOffice keeps no history in it.".into());
+        return Err(ELSEWHERE.into());
     }
     Ok(repo)
 }
+
+const ELSEWHERE: &str = "This folder's git data is kept elsewhere: GladOffice keeps no history in it.";
 
 fn relative(repo: &gix::Repository, path: &Path) -> Result<String, String> {
     let root = repo.workdir().ok_or("The history folder has no working folder.")?;
@@ -489,15 +497,27 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
     // staged but never committed, such as the ZIP file a folder replaces, goes too); its
     // cached trees no longer match, so they go. A link (or a submodule) the package code never
     // writes stays, as it stays in the tree, unless a committed file now takes its name or
-    // its name is now a folder of them: one path never has two entries.
-    index.remove_entries(|_, path, entry| {
+    // its name is now a folder of them, or a folder above it is now a file: one path never
+    // has two entries, nor a file and an entry below it. Only the entries under the document's
+    // path are looked at, each by its own name and its folders.
+    let folders: BTreeSet<&str> =
+        after.keys().flat_map(|name| name.match_indices('/').map(move |(at, _)| &name[..at])).collect();
+    let taken = |path: &str| {
+        after.contains_key(path)
+            || folders.contains(path)
+            || path.match_indices('/').any(|(at, _)| after.contains_key(&path[..at]))
+    };
+    let mine = index.prefixed_entries_range(rel.as_bytes().as_bstr()).unwrap_or(0..0);
+    index.remove_entries(|at, path, entry| {
+        if !mine.contains(&at) {
+            return false;
+        }
         let path = path.to_str_lossy();
+        if !(path == rel || path.starts_with(&folder)) || hidden_name(&below(rel, &path)) {
+            return false;
+        }
         let file = entry.mode == gix::index::entry::Mode::FILE || entry.mode == gix::index::entry::Mode::FILE_EXECUTABLE;
-        let taken = || {
-            let inner = format!("{path}/");
-            after.keys().any(|name| name.as_str() == path || name.starts_with(&inner))
-        };
-        (file || taken()) && (path == rel || path.starts_with(&folder)) && !hidden_name(&below(rel, &path))
+        file || taken(&path)
     });
     for (path, (blob, kind)) in &after {
         let mode = if *kind == EntryKind::BlobExecutable {
@@ -556,7 +576,14 @@ fn notes_tree(repo: &gix::Repository) -> Result<Option<gix::Tree<'_>>, String> {
 /// fetched ref brought it: the list, the summary and the notes agree on where history starts.
 fn first_parent(repo: &gix::Repository, commit: &gix::Commit<'_>) -> Result<Option<ObjectId>, String> {
     let boundary = repo.shallow_commits().map_err(err)?.is_some_and(|shallow| shallow.contains(&commit.id));
-    Ok(commit.parent_ids().next().map(|id| id.detach()).filter(|parent| !boundary && repo.has_object(parent)))
+    let parent = commit.parent_ids().next().map(|id| id.detach()).filter(|_| !boundary);
+    match parent {
+        // outside the shallow list a missing parent is a broken repository, not history's start
+        Some(parent) if !repo.has_object(parent) => {
+            Err(format!("Version {parent} is missing from git's data: the history folder is damaged."))
+        }
+        parent => Ok(parent),
+    }
 }
 
 /// A version by its id, `HEAD` for the last one, and `<id>^` for the one before it (one `^`
