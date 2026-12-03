@@ -315,6 +315,8 @@ export function describeSvgObject(project: Project, options: DescribeOptions = {
     },
     ...(options.time === undefined ? {} : { at: r(options.time) }),
     layers,
+    // the drawing's Info (svg-editor.md, File format, Info)
+    ...(project.info ? { info: project.info as Json } : {}),
   }
 
   const bones = project.bones ?? {}
