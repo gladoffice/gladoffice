@@ -61,7 +61,8 @@ export function dublinCoreMarkup(info: Metadata | undefined): string {
   if (!meta) return ''
   const lines: string[] = []
   const at = (depth: number, line: string) => lines.push(`${'  '.repeat(depth)}${line}`)
-  const text = (name: string, value: string, depth = 4) =>
+  // the work's fields are at depth 3 (rdf:RDF 1, cc:Work 2)
+  const text = (name: string, value: string, depth = 3) =>
     at(depth, `<dc:${name}>${xmlText(value)}</dc:${name}>`)
   const agent = (name: string, depth: number) => {
     at(depth, '<cc:Agent>')
@@ -69,19 +70,19 @@ export function dublinCoreMarkup(info: Metadata | undefined): string {
     at(depth, '</cc:Agent>')
   }
   const list = (name: string, kind: 'Bag' | 'Seq', items: string[], agents: boolean) => {
-    at(4, `<dc:${name}>`)
-    at(5, `<rdf:${kind}>`)
+    at(3, `<dc:${name}>`)
+    at(4, `<rdf:${kind}>`)
     for (const item of items) {
       if (!agents) {
-        at(6, `<rdf:li>${xmlText(item)}</rdf:li>`)
+        at(5, `<rdf:li>${xmlText(item)}</rdf:li>`)
         continue
       }
-      at(6, '<rdf:li>')
-      agent(item, 7)
-      at(6, '</rdf:li>')
+      at(5, '<rdf:li>')
+      agent(item, 6)
+      at(5, '</rdf:li>')
     }
-    at(5, `</rdf:${kind}>`)
-    at(4, `</dc:${name}>`)
+    at(4, `</rdf:${kind}>`)
+    at(3, `</dc:${name}>`)
   }
   at(1, `<rdf:RDF xmlns:rdf="${RDF_NS}" xmlns:cc="${CC_NS}" xmlns:dc="${DC_NS}">`)
   at(2, '<cc:Work rdf:about="">')
@@ -97,9 +98,9 @@ export function dublinCoreMarkup(info: Metadata | undefined): string {
     )
   const rights = meta.license ?? meta.licenseText
   if (rights) {
-    at(4, '<dc:rights>')
-    agent(rights, 5)
-    at(4, '</dc:rights>')
+    at(3, '<dc:rights>')
+    agent(rights, 4)
+    at(3, '</dc:rights>')
   }
   if (meta.source) text('source', meta.source)
   for (const tag of meta.language ?? []) text('language', tag)
