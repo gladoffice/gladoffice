@@ -125,15 +125,16 @@ export function infoOpPatch(op: Record<string, unknown>): InfoValues {
 }
 
 /** `info` without its empty fields: the common metadata in field order, then `extra`. */
-export function cleanInfo<T extends InfoValues>(info: T, extra: readonly string[] = []): T {
-  const out: InfoValues = cleanMetadata(info)
+export function cleanInfo<T extends Metadata>(info: T, extra: readonly string[] = []): T {
+  const out = cleanMetadata(info) as Record<string, unknown>
+  const own = info as unknown as Record<string, unknown>
   for (const field of extra)
-    if (typeof info[field] === 'string' && info[field]) out[field] = info[field]
-  return out as T
+    if (typeof own[field] === 'string' && own[field]) out[field] = own[field]
+  return out as unknown as T
 }
 
 /** `info` with an Info op's fields over it, without its emptied fields. */
-export const patchInfo = <T extends InfoValues>(
+export const patchInfo = <T extends Metadata>(
   info: T | undefined,
   patch: InfoValues,
   extra: readonly string[] = [],
