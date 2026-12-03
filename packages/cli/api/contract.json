@@ -4634,7 +4634,6 @@
             "type": "boolean"
           },
           "gap": {
-            "maximum": 2000,
             "minimum": 0,
             "type": "number",
             "unit": "px"
@@ -6471,19 +6470,52 @@
       },
       "setDocumentInfo": {
         "fields": {
-          "author": {
-            "type": "string"
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
           },
           "category": {
-            "type": "string"
-          },
-          "comments": {
             "type": "string"
           },
           "company": {
             "type": "string"
           },
+          "description": {
+            "type": "string"
+          },
           "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
             "type": "string"
           },
           "subject": {
@@ -10604,19 +10636,52 @@
       },
       "setDocumentInfo": {
         "fields": {
-          "author": {
-            "type": "string"
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
           },
           "category": {
-            "type": "string"
-          },
-          "comments": {
             "type": "string"
           },
           "company": {
             "type": "string"
           },
+          "description": {
+            "type": "string"
+          },
           "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
             "type": "string"
           },
           "subject": {
@@ -20345,19 +20410,52 @@
       },
       "setDocumentInfo": {
         "fields": {
-          "author": {
-            "type": "string"
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
           },
           "category": {
-            "type": "string"
-          },
-          "comments": {
             "type": "string"
           },
           "company": {
             "type": "string"
           },
+          "description": {
+            "type": "string"
+          },
           "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
             "type": "string"
           },
           "subject": {
@@ -21277,19 +21375,52 @@
       },
       "setDocumentInfo": {
         "fields": {
-          "author": {
-            "type": "string"
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
           },
           "category": {
-            "type": "string"
-          },
-          "comments": {
             "type": "string"
           },
           "company": {
             "type": "string"
           },
+          "description": {
+            "type": "string"
+          },
           "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
             "type": "string"
           },
           "subject": {
@@ -25183,6 +25314,56 @@
           }
         },
         "group": "bones"
+      },
+      "setDocumentInfo": {
+        "fields": {
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "document"
       },
       "setHidden": {
         "fields": {
