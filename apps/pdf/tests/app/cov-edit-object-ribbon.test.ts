@@ -21,6 +21,8 @@ import { command } from './helpers/commands';
 import EditTab from '@/app/components/ribbon/tabs/EditTab.svelte';
 import { editActions } from '@/app/editor/edit-actions';
 import { linkHost } from '@/app/editor/link-host';
+import { exitEditMode } from '@/app/editor/editorSession';
+import * as security from '@/engine/pdfium/security';
 import PropertiesPanel from '@/app/components/panels/PropertiesPanel.svelte';
 import { initI18n } from '@/app/i18n.svelte';
 import { documentStore } from '@/app/stores/documentStore';
@@ -438,6 +440,31 @@ describe('PDF Edit tab › Insert and Replace picture', () => {
     // no document at all: nothing placed, and the caller says so
     documentStore.getState().close();
     expect(await editActions().insertLibraryImage(new File([''], 'x.png'))).toBe(false);
+  });
+
+  it('a library picture for a PDF left in the Hand tool goes back to editing first', async () => {
+    // review r2 P2-10: Edit, then Escape leaves the session attached with the Hand tool
+    await openDoc(await makeFixture('blank'));
+    exitEditMode();
+    expect(viewStore.getState().tool).toBe('hand');
+    picking.decodeImageForEmbed.mockResolvedValue({
+      decoded: { width: 2, height: 1, rgba: new Uint8Array([0, 0, 255, 255, 0, 0, 255, 255]) },
+    });
+    expect(await editActions().insertLibraryImage(new File(['<svg/>'], 'Star.svg'))).toBe(true);
+    expect(viewStore.getState().tool).toBe('edit');
+    expect(images()).toHaveLength(1);
+  });
+
+  it('a PDF whose permissions forbid changes takes no library picture', async () => {
+    // review r2 P2-9: as its image tools (the caller opens the item as a new file)
+    await openDoc(await makeFixture('blank'));
+    vi.spyOn(security, 'readPermissions').mockReturnValue({
+      ...security.readPermissions(documentStore.getState().doc!),
+      modify: false,
+    });
+    vi.spyOn(security, 'isOwnerUnlocked').mockReturnValue(false);
+    expect(await editActions().insertLibraryImage(new File(['<svg/>'], 'Star.svg'))).toBe(false);
+    expect(images()).toHaveLength(0);
   });
 
   it('Replace swaps the selected picture in place, saved and undoable', async () => {

@@ -168,9 +168,11 @@ item comes back as `insertLibraryItem` and goes the uploaded image's way
 own size; the PDF holds no vector SVG), placed on the current page centred at 40 % of its
 width, selected, one undo step (`InsertImageCommand`). A PDF that is not in edit mode (left
 on its Home ribbon, or chosen from the library's mode dropdown) first waits for its document
-to load and enters the edit session as the Edit tab does (`insertLibraryImage`); when no
-session can start the item is not dropped in silence: "This could not be completed. Try
-again." shows. The libraries' code loads with the
+to load and enters the edit session as the Edit tab does (`insertLibraryImage`; also from
+the Hand tool a session was left in). A PDF whose permissions forbid changes takes nothing,
+as its image tools; when no session can start or the PDF may not be changed the item opens
+as a new file (`openNew`; without it, "This could not be completed. Try again." shows), never
+dropped in silence. The libraries' code loads with the
 shell's library, never in the PDF editor's first open.
 
 Acceptance cases (`apps/pdf/tests/app/cov-edit-object-ribbon.test.ts`):
@@ -179,6 +181,8 @@ Acceptance cases (`apps/pdf/tests/app/cov-edit-object-ribbon.test.ts`):
 - `Insert image's Image library and SVG library open the shell's libraries to insert here`
 - `a library picture sent to the PDF is placed on the current page as Upload image places it`
 - `a library picture for a PDF outside edit mode enters the edit session first`
+- `a library picture for a PDF left in the Hand tool goes back to editing first`
+- `a PDF whose permissions forbid changes takes no library picture`
 
 ## Object commands on the Edit tab
 

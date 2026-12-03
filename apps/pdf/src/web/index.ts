@@ -304,7 +304,11 @@ export async function mountEditor(
       const placed = await editActions().insertLibraryImage(
         new File([file.bytes.slice()], file.name, { type: file.mimeType }),
       );
-      if (!placed && !disposed) showToast(t('dialogs.error.unexpected'), 'error');
+      if (placed || disposed) return;
+      // a PDF that cannot take it (its permissions, no document): the item opens as a new
+      // file, never dropped (libraries.md, 3)
+      if (context.openNew) context.openNew({ ...file, id: crypto.randomUUID() });
+      else showToast(t('dialogs.error.unexpected'), 'error');
     },
     async save(options) {
       const before = documentStore.getState();

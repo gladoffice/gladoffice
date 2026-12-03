@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { editorStore, enterEditMode } from '@/app/editor/editorSession';
 import { documentStore } from '@/app/stores/documentStore';
+import { documentEditable } from '@/app/editor/open-image-tools';
 import { AlignParagraphLinesCommand } from '@/engine/text/commands/AlignParagraphLinesCommand';
 import { MergeRunsCommand } from '@/engine/text/commands/MergeRunsCommand';
 import { UngroupParagraphCommand } from '@/engine/text/commands/UngroupParagraphCommand';
@@ -112,8 +113,12 @@ export function editActions() {
           done();
         });
       });
-    if (!editorStore.document) await enterEditMode();
-    if (!editorStore.document) return false;
+    // a PDF whose permissions forbid changes takes nothing (as the image tools)
+    const editable = documentEditable();
+    if (!editable()) return false;
+    // always: an attached session left in the Hand tool (Escape) goes back to editing too
+    await enterEditMode();
+    if (!editorStore.document || !editable()) return false;
     await insertImageFile(file);
     return true;
   };
