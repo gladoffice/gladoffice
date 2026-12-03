@@ -103,7 +103,10 @@ part of Info and are never changed by it.
   (`@gladoffice/gladformat/metadata`; `glad-info.ts`), tolerantly: a malformed `info` (not an
   object) is dropped, a value of the wrong shape or empty and a key that is not a field are
   dropped, a string is cut at its limit.
-- **Exports.** A deck's PowerPoint export writes `core.xml` (Fields, above); a video's MP4
+- **Exports.** A deck's PowerPoint export writes `core.xml` (Fields, above); a design's SVG
+  export writes Dublin Core RDF in `<metadata>` (`dublinCoreMarkup`,
+  `@gladoffice/gladformat/metadata-dc`; acceptance: `an SVG export carries the Info as Dublin
+  Core`, `packages/artboard/src/export/svg.test.ts`); a video's MP4
   export (WebCodecs) writes `©nam`, `©ART`, `©wrt`, `desc` and `cprt` (docs/format/README.md,
   In other formats; `packages/artboard/src/export/video/tags.ts`). Acceptance: `a video’s
 Info becomes its MP4 tags` (`tags.test.ts`).

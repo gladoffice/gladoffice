@@ -56,6 +56,7 @@ import { embedPlaceholderSvg } from '../embed/embed'
 import { createText } from '../utils/factory'
 import { imageFilterCss } from '../utils/image-filters'
 import { grainSvg } from '../textures/grain'
+import { dublinCoreMarkup } from '@gladoffice/gladformat/metadata-dc'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /**
@@ -883,8 +884,10 @@ export function pageToSvg(doc: ArtboardDocument, pageIndex: number, opts: SvgOpt
   const style = opts.fonts?.length
     ? `<style>\n${embeddedFontCss(opts.fonts, fontDataUrl)}\n</style>\n`
     : ''
+  // the document's Info as Dublin Core (docs/format/README.md, In other formats)
+  const info = dublinCoreMarkup(doc.info)
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${n(w)}" height="${n(h)}" viewBox="0 0 ${n(w)} ${n(h)}">
-<defs>
+${info ? `${info}\n` : ''}<defs>
 ${style}${defs}
 </defs>
 ${background}
