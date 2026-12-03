@@ -428,12 +428,8 @@ describe('music editor', () => {
     const handle = await mountEditor(document.body.appendChild(document.createElement('div')), ctx)
     spy.mockRestore()
     const player = players[0]!
-    // jsdom has no audio: the transport is watched, not heard
-    const play = vi.spyOn(player, 'play').mockImplementation(async () => {
-      player.playing = true
-      player.paused = false
-    })
-    const seek = vi.spyOn(player, 'seek').mockImplementation(() => {})
+    // jsdom has no audio: the real transport runs, and what sounds is set by hand as above
+    const play = vi.spyOn(player, 'play')
     try {
       player.duration = 20
       player.playing = true
@@ -448,9 +444,14 @@ describe('music editor', () => {
         expect.objectContaining({ paused: true, length: 20, seekable: true }),
       )
       handle.playback!({ action: 'seek', position: 7 })
-      expect(seek).toHaveBeenCalledWith(7)
+      expect(player.at).toBe(7)
+      expect(player.paused).toBe(true)
       handle.playback!({ action: 'play' })
       expect(play).toHaveBeenCalledTimes(1)
+      // a Play from where it paused (jsdom cannot start Web Audio: the sound is set by hand)
+      expect(play.mock.calls[0]).toEqual([])
+      player.playing = true
+      player.paused = false
       flushSync()
       expect(ctx.onPlaying).toHaveBeenLastCalledWith(
         true,

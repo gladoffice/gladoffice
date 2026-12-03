@@ -70,8 +70,15 @@
     clearTimeout(timer)
     dismissed = true
     open = false
-    button?.focus()
+    // the focus goes back to the speaker only from inside; else it stays where it is
+    if (within(document.activeElement)) button?.focus()
   }
+  // Escape closes it wherever the focus is, as long as it is open (a hover opened it)
+  $effect(() => {
+    if (!open) return
+    document.addEventListener('keydown', keydown, true)
+    return () => document.removeEventListener('keydown', keydown, true)
+  })
   $effect(() => () => clearTimeout(timer))
 </script>
 

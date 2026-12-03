@@ -205,12 +205,10 @@ export const gitFolder =
  * ONE lazy chunk, `file-lock`, loaded with the session's first file once the tab has opened;
  * in no first open and not in the shell's initial JavaScript (`fileLockErrors` in
  * tools/check-web-build). Without this the strip, which imports the lock code, and the lock
- * code would be two chunks. The tab's playback popover (`TabPlaybackPanel.svelte`, about
- * 1 KB; shell.md, Playback control on the tab) joins it rather than being a request of its
- * own: only a tab with a file plays, so the chunk is there or on its way when it first opens.
+ * code would be two chunks.
  */
 export const fileLock =
-  /\/apps\/web\/src\/(?:lib\/workspace\/file-lock\.ts|components\/(?:OpenElsewhereStrip|TabPlaybackPanel)\.svelte)(?:\?|$)/
+  /\/apps\/web\/src\/(?:lib\/workspace\/file-lock\.ts|components\/OpenElsewhereStrip\.svelte)(?:\?|$)/
 
 /**
  * The light field's editing parts (docs/spec/editors/design-objects.md, Light fields): the

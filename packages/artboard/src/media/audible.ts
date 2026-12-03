@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Whether the editor makes sound now, for the shell's tab (docs/spec/shell.md, Tabs ›
- * Playing): a video or audio clip playing unmuted, or a transition or effect sound.
- * One editor is mounted at a time, so one watcher at a time. The clips are what the tab's
- * playback control pauses, plays on, stops and seeks (shell.md, Playback control on the
- * tab); an effect sound alone is reported plainly, as nothing the tab can control.
+ * Playing): a video or audio clip playing unmuted, the video timeline playing, or a
+ * transition or effect sound. One editor is mounted at a time, so one watcher at a time.
+ * What the tab's playback control pauses, plays on, stops and seeks (shell.md, Playback
+ * control on the tab): the video timeline while it plays or is paused, which drives the
+ * clips under it; else the heard clips. An effect sound alone is reported plainly, as
+ * nothing the tab can control.
  */
 import type { EditorContext, PlaybackCommand } from '@gladoffice/platform'
 import { playbackReporter } from '@gladoffice/platform/playback'
@@ -25,13 +27,33 @@ export function effectSounding(): () => void {
   }
 }
 
+/** A transport that plays the document itself (the video timeline), seconds. */
+export interface SoundTransport {
+  /** null while it neither plays nor is paused part-way */
+  state(): { playing: boolean; paused: boolean; position: number; length: number } | null
+  control(command: PlaybackCommand): void
+}
+
+let transport: SoundTransport | null = null
+
+/** The video timeline's transport, while its module is loaded (components/video/state). */
+export function setSoundTransport(next: SoundTransport | null): void {
+  transport = next
+  changed?.()
+}
+
+/** The transport's state changed: the watcher reads it again. */
+export function soundChanged(): void {
+  changed?.()
+}
+
 const heard = (media: HTMLMediaElement) =>
   !media.paused && !media.ended && !media.muted && media.volume > 0
 
 export interface SoundWatch {
   /** stop watching: a tab that heard the editor hears it stop */
   stop(): void
-  /** the tab's command for the heard clips */
+  /** the tab's command for the timeline or the heard clips */
   playback(command: PlaybackCommand): void
 }
 
@@ -41,19 +63,36 @@ export function watchSound(root: HTMLElement, report: EditorContext['onPlaying']
   const clips = new Set<HTMLMediaElement>()
   // clips the tab paused: its Play goes on with them
   const held = new Set<HTMLMediaElement>()
-  // the latest clip that started: the one the tab's position and seek follow
+  // the latest heard clip that started: the one the tab's position and seek follow
   let latest: HTMLMediaElement | null = null
-  const timed = (media: HTMLMediaElement | null) =>
-    media && (clips.has(media) || held.has(media)) && Number.isFinite(media.duration) ? media : null
+  /** the clip the tab follows: the latest heard one, or one it paused; never a muted one */
+  const target = (): HTMLMediaElement | null => {
+    if (latest && (held.has(latest) || (clips.has(latest) && heard(latest)))) return latest
+    const playing = [...clips].filter(heard)
+    return playing.at(-1) ?? [...held].at(-1) ?? null
+  }
+  const own = () => {
+    const state = transport?.state()
+    return state && (state.playing || state.paused) ? state : null
+  }
   const sound = playbackReporter(report, () => {
+    const timeline = own()
+    if (timeline)
+      return {
+        ...timeline,
+        playing: timeline.playing || effects > 0,
+        controls: true,
+        seekable: true,
+      }
     const playing = effects > 0 || [...clips].some(heard)
     const controls = [...clips].some(heard) || held.size > 0
-    const clip = timed(latest)
+    const clip = target()
+    const timed = clip && Number.isFinite(clip.duration) ? clip : null
     return {
       playing,
       controls,
       paused: held.size > 0,
-      ...(clip ? { position: clip.currentTime, length: clip.duration, seekable: true } : {}),
+      ...(timed ? { position: timed.currentTime, length: timed.duration, seekable: true } : {}),
     }
   })
   const check = () => {
@@ -70,7 +109,7 @@ export function watchSound(root: HTMLElement, report: EditorContext['onPlaying']
     const media = event.target
     if (!(media instanceof HTMLMediaElement) || clips.has(media)) return check()
     held.delete(media)
-    latest = media
+    if (heard(media)) latest = media
     clips.add(media)
     for (const type of EVENTS) media.addEventListener(type, check)
     check()
@@ -90,6 +129,11 @@ export function watchSound(root: HTMLElement, report: EditorContext['onPlaying']
       sound.dispose()
     },
     playback(command) {
+      // the timeline drives its clips: they follow it, never the other way round
+      if (own()) {
+        transport!.control(command)
+        return check()
+      }
       if (command.action === 'pause') {
         for (const media of [...clips])
           if (heard(media)) {
@@ -97,20 +141,22 @@ export function watchSound(root: HTMLElement, report: EditorContext['onPlaying']
             media.pause()
           }
       } else if (command.action === 'play') {
-        const resume = [...held]
-        held.clear()
-        // a clip the browser will not play on stays paused, and the tab hears that
-        for (const media of resume) void media.play().catch(check)
+        // held until each plays on (its `play` event): the tab stays paused meanwhile, and a
+        // play the browser refuses can be tried again; a clip no longer on the page never plays
+        for (const media of [...held])
+          if (!media.isConnected) held.delete(media)
+          else void media.play().catch(check)
       } else if (command.action === 'stop') {
-        const all = [...clips, ...held]
+        const audible = [...[...clips].filter(heard), ...held]
         held.clear()
-        for (const media of all) {
+        for (const media of audible) {
           media.pause()
           media.currentTime = 0
         }
       } else if (command.action === 'seek') {
-        const clip = timed(latest)
-        if (clip) clip.currentTime = Math.max(0, Math.min(command.position, clip.duration))
+        const clip = target()
+        if (clip && Number.isFinite(clip.duration))
+          clip.currentTime = Math.max(0, Math.min(command.position, clip.duration))
       }
       check()
     },

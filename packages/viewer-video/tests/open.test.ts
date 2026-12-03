@@ -168,3 +168,76 @@ test('a video whose picture the browser cannot decode opens with a note on the s
     container.remove()
   }
 })
+
+test("the video reports its playback to the tab and takes the tab's commands", async () => {
+  reader.tracks = [{ type: 'video' }, { type: 'audio' }]
+  video = stubVideo('load', 64)
+  // jsdom plays nothing: play and pause change the state and send their events
+  let paused = true
+  let time = 0
+  Object.defineProperty(video, 'paused', { configurable: true, get: () => paused })
+  Object.defineProperty(video, 'currentTime', {
+    configurable: true,
+    get: () => time,
+    set: (value: number) => {
+      time = value
+      video.dispatchEvent(new Event('seeked'))
+    },
+  })
+  video.play = async () => {
+    paused = false
+    video.dispatchEvent(new Event('play'))
+  }
+  video.pause = () => {
+    paused = true
+    video.dispatchEvent(new Event('pause'))
+  }
+  const { context, handle } = await openHandle()
+  await video.play()
+  expect(context.onPlaying).toHaveBeenLastCalledWith(true, {
+    paused: false,
+    position: 0,
+    length: 4,
+    seekable: true,
+  })
+  handle.playback!({ action: 'pause' })
+  expect(context.onPlaying).toHaveBeenLastCalledWith(
+    false,
+    expect.objectContaining({ paused: true }),
+  )
+  handle.playback!({ action: 'seek', position: 3 })
+  expect(time).toBe(3)
+  handle.playback!({ action: 'play' })
+  await Promise.resolve()
+  expect(paused).toBe(false)
+  handle.playback!({ action: 'stop' })
+  expect(paused).toBe(true)
+  expect(time).toBe(0)
+  expect(context.onPlaying).toHaveBeenLastCalledWith(false)
+  handle.dispose()
+})
+
+async function openHandle() {
+  const context: EditorContext = {
+    file: {
+      id: 'v',
+      name: 'clip.mp4',
+      bytes: new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70]),
+      mimeType: 'video/mp4',
+      lastModified: 1,
+    } as OfficeFile,
+    platform: {} as Platform,
+    lang: 'en',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    onPlaying: vi.fn(),
+    request: vi.fn(),
+    exportFile: vi.fn(async () => true),
+    openNew: vi.fn(),
+  }
+  container = document.createElement('div')
+  document.body.append(container)
+  const handle = await mountEditor(container, context)
+  flushSync()
+  return { context, handle }
+}

@@ -36,10 +36,25 @@
   let dragged = $state<number>()
   const position = $derived(dragged ?? tab.playback?.position ?? 0)
 
-  function seek(value: number): void {
-    dragged = value
-    controlPlayback(tab, { action: 'seek', position: value })
+  /** a drag's inputs, at most 10 seeks a second: the latest value wins */
+  const SEEK_MS = 100
+  let sentAt = -Infinity
+  let pending: ReturnType<typeof setTimeout> | undefined
+  let want = 0
+  function send(): void {
+    clearTimeout(pending)
+    pending = undefined
+    sentAt = Date.now()
+    controlPlayback(tab, { action: 'seek', position: want })
   }
+  function seek(value: number): void {
+    dragged = want = value
+    if (pending !== undefined) return
+    const wait = sentAt + SEEK_MS - Date.now()
+    if (wait <= 0) send()
+    else pending = setTimeout(send, wait)
+  }
+  $effect(() => () => clearTimeout(pending))
   function place(panel: HTMLElement): () => void {
     try {
       panel.showPopover?.()
@@ -106,7 +121,11 @@
     aria-label={t('playbackPosition')}
     aria-valuetext={t('playbackPositionOf', { position: clock(position), length: clock(length) })}
     oninput={(event) => seek(Number(event.currentTarget.value))}
-    onchange={() => (dragged = undefined)}
+    onchange={() => {
+      // the hand let go: its last value is sent now
+      if (pending !== undefined) send()
+      dragged = undefined
+    }}
   />
   <span class="tab-playback-time" dir="ltr"
     >{clock(position)}{#if length}&nbsp;/&nbsp;{clock(length)}{/if}</span

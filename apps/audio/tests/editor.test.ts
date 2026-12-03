@@ -808,6 +808,56 @@ describe('audio editor usability', () => {
     expect((sources.at(-1)!.started as number[])[1]).toBe(0)
   })
 
+  it("the tab's seek keeps the loop and the buffer, and resume goes on from the pause", async () => {
+    // one animation loop at a time, and none once the tab closes
+    const frames = new Set<number>()
+    let next = 0
+    vi.stubGlobal('requestAnimationFrame', () => (frames.add(++next), next))
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id))
+    const ctx = await open(wavFile())
+    selectFrames(1000, 3000)
+    button('Loop the selection').click()
+    button('Play').click()
+    flushSync()
+    const made = buffers.length
+    for (const frame of [1500, 1800, 2000, 2200, 2500]) {
+      handle!.playback!({ action: 'seek', position: frame / RATE })
+      expect(frames.size).toBe(1)
+    }
+    // no new copy of the sound per seek, and the loop stays
+    expect(buffers.length).toBe(made)
+    let source = sources.at(-1)!
+    expect(source.loop).toBe(true)
+    expect(source.loopStart).toBeCloseTo(1000 / RATE, 6)
+    expect((source.started as number[])[1]).toBeCloseTo(2500 / RATE, 6)
+    // the loop is still the selection: a seek outside it lands at its start
+    handle!.playback!({ action: 'seek', position: 3500 / RATE })
+    expect((sources.at(-1)!.started as number[])[1]).toBeCloseTo(1000 / RATE, 6)
+    handle!.playback!({ action: 'seek', position: 2500 / RATE })
+
+    handle!.playback!({ action: 'pause' })
+    flushSync()
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false, expect.objectContaining({ paused: true }))
+    handle!.playback!({ action: 'play' })
+    await vi.waitFor(() => expect(button('Pause')).toBeTruthy())
+    source = sources.at(-1)!
+    expect(source.loop).toBe(true)
+    expect((source.started as number[])[1]).toBeCloseTo(2500 / RATE, 6)
+    expect(buffers.length).toBe(made)
+    handle!.dispose()
+    handle = undefined
+    expect(frames.size).toBe(0)
+  })
+
+  it("an effect's preview is a plain sound for the tab, which cannot resume it", async () => {
+    const ctx = await open(wavFile())
+    selectFrames(RATE, RATE + RATE / 2)
+    openEffect('Gain')
+    button('Preview').click()
+    await vi.waitFor(() => expect(ctx.onPlaying).toHaveBeenCalled())
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(true)
+  })
+
   it('focus returns to the editor when a command disables the focused button', async () => {
     await open(wavFile())
     press('a', { ctrlKey: true })

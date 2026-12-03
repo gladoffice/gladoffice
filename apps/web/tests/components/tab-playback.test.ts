@@ -146,6 +146,26 @@ it('the playback popover opens on hover and focus and closes on Escape', async (
     { action: 'stop' },
     { action: 'seek', position: 6 },
   ])
+  // a drag's many inputs become a few seeks: the latest one wins
+  for (const value of ['6.5', '7', '7.5', '8']) {
+    slider.value = value
+    fireEvent.input(slider)
+  }
+  vi.advanceTimersByTime(200)
+  expect(commands.slice(3)).toEqual([{ action: 'seek', position: 8 }])
+
+  // Escape closes a hover-opened popover while the focus is elsewhere, and leaves it there
+  const elsewhere = document.body.appendChild(document.createElement('button'))
+  elsewhere.focus()
+  fireEvent.keyDown(elsewhere, { key: 'Escape' })
+  flushSync()
+  expect(panel()).toBeNull()
+  expect(document.activeElement).toBe(elsewhere)
+  fireEvent.pointerLeave(speaker())
+  fireEvent.pointerEnter(speaker())
+  vi.advanceTimersByTime(400)
+  flushSync()
+  expect(panel()).not.toBeNull()
 
   // leaving both closes it, after the grace to cross the gap
   fireEvent.pointerLeave(speaker())

@@ -540,31 +540,58 @@ make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
     position at most 4 times a second (`playbackReporter`, `@gladoffice/platform/playback`).
     It takes the shell's commands `play`, `pause`, `stop` and `seek` (to a position in
     seconds) through `EditorHandle.playback`, the `playback` message for an editor in a
-    frame. A report without `detail` (an effect sound alone) keeps the plain speaker of
-    above, with the label "Playing audio" (`playingAudio`), which is not a button.
-    - The speaker is a button (a sibling of the tab in the strip, drawn over its place, so
-      no control nests inside the tab): a click pauses; on a paused tab it shows the
-      speaker without waves (Lucide `volume`) and a click plays on. The click never
-      activates or switches the tab. Its name is "Pause playback in ‹tab›"
-      (`pausePlaybackIn`) or "Resume playback in ‹tab›" (`resumePlaybackIn`).
-    - A 2 px line along the tab's bottom edge, in the accent token, shows the position as
+    frame. A report without `detail` (an effect sound alone, an Audio effect's Preview)
+    keeps the plain speaker of above, with the label "Playing audio" (`playingAudio`),
+    which is not a button.
+    - The speaker is a button (a sibling of the tab in the strip, drawn over its own slot
+      in the tab, so no control nests inside the tab): a click pauses; on a paused tab it
+      shows the speaker without waves (Lucide `volume`) and a click plays on. The click
+      never activates or switches the tab. Its name is "Pause playback in ‹tab›"
+      (`pausePlaybackIn`) or "Resume playback in ‹tab›" (`resumePlaybackIn`). On a touch
+      screen it is a 44 px target, the tab's height, covering only its slot. Between Play
+      and the sound starting the tab stays paused, so the speaker and the popover keep the
+      focus.
+    - A 2 px line along the tab's bottom edge, in the accent token (on the selected tab
+      just above its accent border), shows the position as
       a share of the length (0–100 %), growing from the inline start (mirrored in
       right-to-left languages); the tab grows no taller. No length, no line.
     - Hovering or focusing the speaker opens, after a short rest, a small popover below
       it ("Playback in ‹tab›", `playbackIn`): Play or Pause (`playbackPlay`,
       `playbackPause`), Stop (`playbackStop`), a position slider (`playbackPosition`,
       spoken as "‹position› of ‹length›", `playbackPositionOf`) that seeks, and the time
-      as `m:ss / m:ss`. The slider is disabled where the editor cannot seek. The popover
-      is in the top layer (the strip's scrolling never clips it), Tab moves from the
-      speaker into it, and it closes when the pointer and the focus have left both, or
-      on Escape, which puts the focus back on the speaker. Its code loads on first open
-      (with the `file-lock` chunk), never with the shell.
-    - Sources with a transport take the commands: Music (`seek` within the score),
-      Audio, the video viewer, and the artboard's clips (Slides, Design, Video: the
-      clips that were heard pause, play on and stop together; `seek` and the position
-      follow the latest clip that started).
+      as `m:ss / m:ss`. The slider is disabled where the editor cannot seek; a drag sends
+      at most 10 seeks a second, the latest value winning, and its last value on release.
+      The popover is in the top layer (the strip's scrolling never clips it), Tab moves
+      from the speaker into it, and it closes when the pointer and the focus have left
+      both, or on Escape wherever the focus is while it is open (the focus goes back to
+      the speaker only from inside the popover). Its code is a chunk of its own, loaded on
+      the first hover or focus of a speaker, never with the shell or a file's opening.
+    - Sources with a transport take the commands:
+      - Music (`seek` within the score).
+      - Audio: a seek while playing goes on with the same sound, loop and end (no new mix
+        or copy of it, one animation loop at most), and the selection stays; Play after a
+        pause goes on from the paused position, inside a loop too. An effect's Preview is
+        not resumable: the tab shows the plain speaker.
+      - The video viewer.
+      - The Video editor's timeline while it plays or is paused part-way: the commands
+        drive the timeline, which drives its clips and audio tracks (a timeline that plays
+        only an audio track shows the speaker too).
+      - Otherwise the artboard's clips (Slides, Design): the heard clips pause, play on and
+        stop together; `seek`, `stop` and the position follow the latest heard clip, never
+        a muted one. A paused clip plays on only while it is still on the page; a play the
+        browser refuses leaves the tab paused, to try again.
     - Tests: `a playback report keeps its detail and a command reaches the editor`
-      (`apps/web/tests/workspace-playing.test.ts`), `the speaker button pauses and
+      (`apps/web/tests/workspace-playing.test.ts`), `an editor frame sends the playback
+detail and passes the tab's commands` (`apps/web/tests/editor-runtime-playback.test.ts`),
+      `the video reports its playback to the tab and takes the tab's commands`
+      (`packages/viewer-video/tests/open.test.ts`), `the tab's seek keeps the loop and the
+buffer, and resume goes on from the pause`, `an effect's preview is a plain sound for
+the tab, which cannot resume it` (`apps/audio/tests/editor.test.ts`), `the tab stays
+paused until a clip plays on, a refused play can be retried, a removed clip never plays`,
+      `seek and stop follow the audible clip, not a muted one`, `a transport (the video
+timeline) takes the commands, not the clips under it`, `the video timeline is the tab's
+transport: pause, seek, play and stop` (`packages/artboard/src/media/audible.test.ts`),
+      `the speaker button pauses and
 resumes without switching the tab`, `the tab's progress line follows the position`,
       `the playback popover opens on hover and focus and closes on Escape`, `the slider is
 disabled when the editor cannot seek` (`apps/web/tests/components/tab-playback.test.ts`),

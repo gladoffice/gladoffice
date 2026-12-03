@@ -157,6 +157,8 @@ export async function mountEditor(
   // the tab's speaker and its playback control (docs/spec/shell.md, Playback control on the tab)
   const sound = playbackReporter(context.onPlaying, () => ({
     playing: controller.playing,
+    // an effect's preview is a plain sound for the tab
+    controls: !controller.previewing,
     paused: controller.paused,
     position: controller.playhead / controller.rate,
     length: controller.doc.length / controller.rate,
@@ -420,8 +422,7 @@ export async function mountEditor(
     playback(command) {
       if (command.action === 'pause') controller.pause()
       else if (command.action === 'stop') controller.stop()
-      else if (command.action === 'seek')
-        controller.cursorTo(Math.max(0, Math.round(command.position * controller.rate)))
+      else if (command.action === 'seek') controller.seekTo(command.position * controller.rate)
       else if (!controller.playing) void controller.play()
     },
     dispose() {

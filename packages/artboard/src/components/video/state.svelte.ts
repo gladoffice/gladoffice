@@ -6,6 +6,7 @@
 import { beatGrid, beatTargets } from '../../video/beats'
 import type { PaneSize } from '../panels/paneSize'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
+import { setSoundTransport, soundChanged } from '../../media/audible'
 
 /** the panel's height, transport bar included (Splitter keeps it per document kind); by
  *  default it shows a scene's one element row, the Captions row and the three audio lanes */
@@ -182,3 +183,38 @@ class TimelineState {
 }
 
 export const timeline = new TimelineState()
+
+// The timeline is the shell tab's transport while it plays or is paused part-way
+// (docs/spec/shell.md, Playback control on the tab): the tab's commands drive it, and the
+// clips under it follow. It counts as paused once it played with sound, until the preview ends.
+let played = false
+setSoundTransport({
+  state() {
+    if (!timeline.previewing) return null
+    const sounding = timeline.playing && !timeline.muted
+    return {
+      playing: sounding,
+      paused: !timeline.playing && played,
+      position: timeline.playhead / 1000,
+      length: timeline.length / 1000,
+    }
+  },
+  control(command) {
+    if (command.action === 'pause') timeline.pause()
+    else if (command.action === 'play') timeline.play()
+    else if (command.action === 'stop') timeline.rewind()
+    else if (command.action === 'seek') {
+      const playing = timeline.playing
+      timeline.seek(command.position * 1000)
+      if (playing) timeline.play()
+    }
+  },
+})
+$effect.root(() => {
+  $effect(() => {
+    if (!timeline.previewing) played = false
+    else if (timeline.playing && !timeline.muted) played = true
+    void [timeline.playing, timeline.previewing, timeline.muted, timeline.length]
+    soundChanged()
+  })
+})

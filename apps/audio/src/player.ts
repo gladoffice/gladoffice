@@ -9,6 +9,8 @@ export class Player {
   #from = 0
   #loop: [number, number] | undefined
   #rate = 48000
+  /** the last sound's buffer, kept for a seek or a resume of the same sound */
+  #buffer: { channels: Channels; buffer: AudioBuffer } | undefined
   /** called when playing stops by itself, at the end */
   onEnded: () => void = () => {}
 
@@ -33,8 +35,14 @@ export class Player {
     void context.resume?.()
     const length = channels[0]?.length ?? 0
     if (!length) return
-    const buffer = context.createBuffer(channels.length, length, rate)
-    channels.forEach((c, i) => buffer.copyToChannel(c as Float32Array<ArrayBuffer>, i))
+    // the same sound again (a seek, a resume): its buffer, not another copy
+    let buffer = this.#buffer?.channels === channels ? this.#buffer.buffer : undefined
+    if (!buffer || buffer.sampleRate !== rate) {
+      buffer = context.createBuffer(channels.length, length, rate)
+      const fresh = buffer
+      channels.forEach((c, i) => fresh.copyToChannel(c as Float32Array<ArrayBuffer>, i))
+      this.#buffer = { channels, buffer }
+    }
     const source = context.createBufferSource()
     source.buffer = buffer
     if (loop && loop[1] > loop[0]) {
@@ -85,5 +93,6 @@ export class Player {
     this.stop()
     void this.#context?.close?.()
     this.#context = undefined
+    this.#buffer = undefined
   }
 }

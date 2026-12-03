@@ -466,7 +466,8 @@ const fileLockModules = [
     name: 'The same-file lock',
     pattern: /apps\/web\/src\/(?:lib\/workspace\/file-lock|components\/OpenElsewhereStrip\.svelte)/,
   },
-  // the tab's playback popover rides in the same chunk (shell.md, Playback control on the tab)
+  // the tab's playback popover, a chunk of its own loaded on the first hover or focus of a
+  // speaker: also in neither the shell nor a first open (shell.md, Playback control on the tab)
   {
     name: "The tab's playback popover",
     pattern: /apps\/web\/src\/components\/TabPlaybackPanel\.svelte/,
