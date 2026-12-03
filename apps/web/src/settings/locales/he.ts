@@ -48,4 +48,8 @@ export default {
   settingsOpenH264Ready: 'Ready · version {version}',
   settingsOpenH264Failed: 'Could not download or load it: {reason}',
   settingsOpenH264Retry: 'Try again',
+  settingsOpenH264ConfirmTitle: 'Download OpenH264 from Cisco?',
+  settingsOpenH264ConfirmText:
+    'GladOffice will connect to ciscobinary.openh264.org and download Cisco’s H.264 encoder (about 0.6 MB) to export MP4. Nothing is sent except the app’s name and version.',
+  settingsOpenH264Download: 'Download',
 } satisfies Record<keyof typeof en, string>

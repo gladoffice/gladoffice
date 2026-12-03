@@ -52,7 +52,8 @@ User-Agent the plugin sets.
 ## OpenH264 from Cisco
 
 On Linux, only after the user turns on Settings › Video export › "OpenH264 Video Codec
-provided by Cisco Systems, Inc.", the app's Rust code (not the webview, so no CSP change)
+provided by Cisco Systems, Inc." and confirms the download in the dialog that names the
+site (owner decision, 2026-12-03), the app's Rust code (not the webview, so no CSP change)
 downloads one pinned file from `https://ciscobinary.openh264.org/`: HTTPS only, no
 redirect, at most 4 MiB, User-Agent `GladOffice/<version>` and nothing else
 (owner-approved exception, 2026-12-02; [desktop.md](desktop.md#openh264-from-cisco)).

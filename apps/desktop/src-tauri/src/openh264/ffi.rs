@@ -10,7 +10,9 @@ use std::sync::Arc;
 const VIDEO_FORMAT_I420: c_int = 23;
 const FRAME_TYPE_IDR: c_int = 1;
 const FRAME_TYPE_SKIP: c_int = 4;
-const CAMERA_VIDEO_NON_REAL_TIME: c_int = 2;
+/// camera video, real time: 2.7.0's ParamValidationExt refuses the non-real-time usage (2);
+/// with frame skipping off it still writes every frame
+const CAMERA_VIDEO_REAL_TIME: c_int = 0;
 const RC_BITRATE_MODE: c_int = 1;
 // ENCODER_OPTION
 const OPTION_DATAFORMAT: c_int = 0;
@@ -254,7 +256,7 @@ impl H264 {
         let mut quiet = WELS_LOG_QUIET;
         me.option(OPTION_TRACE_LEVEL, &mut quiet as *mut c_int as *mut c_void)?;
         let base = EncParamBase {
-            usage_type: CAMERA_VIDEO_NON_REAL_TIME,
+            usage_type: CAMERA_VIDEO_REAL_TIME,
             pic_width: width as c_int,
             pic_height: height as c_int,
             target_bitrate: bitrate as c_int,
@@ -496,7 +498,8 @@ mod tests {
             [
                 "create",
                 "option 25=0",
-                "initialize usage=2 4x2 bitrate=2000000 rc=1 fps=30",
+                // camera video, real time: OpenH264 2.7 refuses the non-real-time usage (2)
+                "initialize usage=0 4x2 bitrate=2000000 rc=1 fps=30",
                 "option 0=23",
                 "option 9=false"
             ]

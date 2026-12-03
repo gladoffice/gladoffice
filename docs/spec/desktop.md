@@ -734,6 +734,14 @@ Linux, after Motion and before Back up (`SettingsOpenH264.svelte` in `apps/web`)
   no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it
   off deletes it. Cisco's licence covers personal use and uses that earn no money." with a
   **Licence** link to the Licences page's OpenH264 section (new tab);
+- turning it on first asks, in the shell's confirmation dialog (`askConfirm`, the shared
+  dialog frame; owner decision, 2026-12-03): title "Download OpenH264 from Cisco?", text
+  "GladOffice will connect to ciscobinary.openh264.org and download Cisco's H.264 encoder
+  (about 0.6 MB) to export MP4. Nothing is sent except the app's name and version.", buttons
+  **Download** (primary) and **Cancel**. Cancel (or closing the dialog) leaves the switch
+  off and makes no request. There is no system-wide install and no detection of a system
+  OpenH264 (owner, 2026-12-03). Try again and the download after an update that pins a new
+  version do not ask again: the switch is still on;
 - a status line (`aria-live`): "Downloading from Cisco…", "Ready · version 2.7.0", or "Could
   not download or load it: {reason}" with **Try again**. While it downloads the checkbox is
   disabled.
@@ -802,7 +810,8 @@ frames go to native code:
   raw IPC needs no shared memory; one frame is in flight at a time, so memory stays at two
   frames.
 - **The encoder** (`src-tauri/src/openh264/ffi.rs`): `WelsCreateSVCEncoder`, `Initialize`
-  with `SEncParamBase` (camera video, not real time; bitrate mode at the export quality's
+  with `SEncParamBase` (camera video, real time: OpenH264 2.7.0 refuses the non-real-time
+  usage, found in the 2026-12-03 real run; with frame skipping off no frame is dropped; bitrate mode at the export quality's
   bitrate; the frame rate), frame skipping off, trace level quiet, I420 input; Mediabunny's
   key frame requests (one a second) become `ForceIntraFrame(true)`. OpenH264 writes
   Constrained Baseline with CAVLC: larger files than WebCodecs' High profile at the same
@@ -819,8 +828,19 @@ frames go to native code:
   way, as a Mediabunny custom audio encoder.
 - **Notice.** An export written by OpenH264 says "Encoded with OpenH264 Video Codec
   provided by Cisco Systems, Inc." in its notice.
-- **Speed** (measured 2026-12-02 on the build machine, load about 16-20; see the
-  acceptance run below).
+- **Speed** (the real run, 2026-12-03, x86_64 build machine at load about 50-65): the
+  download from Cisco (628,667 bytes) took 0.9-2.5 s; OpenH264 encoded 1280 × 720 frames
+  at 22-28 fps (150 frames in 5.3 s), well ahead of the page drawing them (about 4 fps at
+  720p in the WebKitGTK probe), so the encoder adds little to an export's time.
+- **The real run** (2026-12-03, headless): the Rust path of `openh264_enable` downloaded
+  the pinned x86_64 file from Cisco, both hashes and the size matched, the library loaded
+  and reported 2.7.0; 150 frames went through `H264::encode`; the app's own custom encoder
+  (`encoderClass`) and Mediabunny wrote the MP4, which `tools/verify-mp4.mjs` passed (H.264
+  Constrained Baseline yuv420p, 1280 × 720, 30 fps, 5.000 s, full decode, seeks, no black or
+  frozen stretch); turning it off deleted the folder. The Settings switch, the confirmation
+  dialog (Cancel makes no request) and Download → "Ready · version 2.7.0" were seen in the
+  debug app; a full export through the app's window was not run (no headless display on the
+  build machine).
 
 **Network.** This is the one request to a site that is not ours or the user's AI provider
 (architecture.md, No third-party requests at runtime: owner-approved exception), made only
@@ -845,6 +865,7 @@ notice`, `the custom encoder hands Mediabunny Annex B packets with the decoder c
 first`, `the notice offers the switch when MP4 fell back and OpenH264 is off`, `the notice
 says OpenH264 could not be used when it is on but failed`.
 Shell (`apps/web`): `Settings shows the OpenH264 switch only in the Linux desktop app`,
+`turning the switch on first asks to download from Cisco; Cancel makes no request`,
 `turning the switch on downloads and shows the version; off deletes`, `the Licences page
 links Cisco's licence text`.
 

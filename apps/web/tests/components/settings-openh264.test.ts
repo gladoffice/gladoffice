@@ -12,6 +12,7 @@ vi.mock('@gladoffice/platform/desktop-openh264', async (original) => ({
 }))
 
 const { default: SettingsOpenH264 } = await import('../../src/components/SettingsOpenH264.svelte')
+const { dialogs } = await import('../../src/lib/dialogs.svelte')
 
 const status = (s: Partial<OpenH264Status>): OpenH264Status => ({
   available: true,
@@ -43,6 +44,7 @@ afterEach(async () => {
   if (component) await unmount(component)
   component = undefined
   fake.host = null
+  dialogs.confirm = undefined
   document.body.replaceChildren()
 })
 
@@ -80,10 +82,32 @@ it('Settings shows the OpenH264 switch only in the Linux desktop app', async () 
   expect(licence.target).toBe('_blank')
 })
 
+it('turning the switch on first asks to download from Cisco; Cancel makes no request', async () => {
+  const calls = host(status({}))
+  await show()
+  fireEvent.click(box()!)
+  await settle()
+  expect(dialogs.confirm).toMatchObject({
+    title: 'Download OpenH264 from Cisco?',
+    message:
+      'GladOffice will connect to ciscobinary.openh264.org and download Cisco’s H.264 encoder (about 0.6 MB) to export MP4. Nothing is sent except the app’s name and version.',
+    confirm: 'Download',
+  })
+  expect(calls).toEqual(['status'])
+  dialogs.confirm!.answer(false)
+  await settle()
+  expect(dialogs.confirm).toBeUndefined()
+  expect(calls).toEqual(['status'])
+  expect(box()?.checked).toBe(false)
+  expect(statusLine()).toBeUndefined()
+})
+
 it('turning the switch on downloads and shows the version; off deletes', async () => {
   const calls = host(status({}))
   await show()
   fireEvent.click(box()!)
+  await settle()
+  dialogs.confirm!.answer(true)
   await settle()
   expect(calls).toEqual(['status', 'enable'])
   expect(box()?.checked).toBe(true)

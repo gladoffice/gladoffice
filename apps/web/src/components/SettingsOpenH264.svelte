@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Settings › Video export (docs/spec/desktop.md, OpenH264 from Cisco): the Linux desktop
      app's opt-in switch for Cisco's OpenH264. Its label is Cisco's required text, never
-     translated; on downloads the codec from Cisco, off deletes it. Shown only where the app
+     translated; on asks first, then downloads the codec from Cisco; off deletes it. Shown only where the app
      offers it. -->
 <script lang="ts">
   import {
@@ -10,6 +10,7 @@
     type OpenH264Status,
   } from '@gladoffice/platform/desktop-openh264'
   import { currentLang } from '../i18n/runtime.svelte'
+  import { askConfirm } from '../lib/dialogs.svelte'
   import { settingsText as s } from '../settings/strings.svelte'
   import { appSitePath } from '../site-links'
 
@@ -38,7 +39,18 @@
     })
   })
 
-  const toggle = (on: boolean) => host && run(on ? host.enable : host.disable)
+  async function toggle(input: HTMLInputElement): Promise<void> {
+    if (!host) return
+    if (!input.checked) return run(host.disable)
+    // turning it on asks first; Cancel leaves it off and nothing is requested (owner, 2026-12-03)
+    const download = await askConfirm({
+      title: s('settingsOpenH264ConfirmTitle'),
+      message: s('settingsOpenH264ConfirmText'),
+      confirm: s('settingsOpenH264Download'),
+    })
+    if (download) return run(host.enable)
+    input.checked = false
+  }
 </script>
 
 {#if host && status?.available}
@@ -50,7 +62,7 @@
         id="settings-openh264"
         checked={status.on}
         disabled={busy}
-        onchange={(event) => void toggle(event.currentTarget.checked)}
+        onchange={(event) => void toggle(event.currentTarget)}
       />{OPENH264_CREDIT}</label
     >
     <p class="settings-note">
