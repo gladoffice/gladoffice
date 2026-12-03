@@ -219,6 +219,33 @@ it('music score PDF opens in pdf.js with its title in the text layer', async () 
   expect(text).toContain('Canon 卡农')
 })
 
+it('music score PDF and image set right-to-left lyrics as the editor draws them, joined and as real text', async () => {
+  const score = doc()
+  score.tracks = score.tracks.filter((t) => t.id === 'melody')
+  const words: [string, 'begin' | 'end' | undefined][] = [
+    ['س', 'begin'],
+    ['نة', 'end'],
+    ['יום', undefined],
+    ['מח,', undefined],
+  ]
+  let i = 0
+  const melody = score.sections.flatMap((s) => s.bars.flatMap((b) => b.notes.melody ?? []))
+  for (const event of melody) {
+    const word = words[i]
+    if (!word || event.pitch === null || event.grace) continue
+    event.lyric = [{ text: word[0], ...(word[1] ? { syllabic: word[1] } : {}) }]
+    i++
+  }
+  expect(i).toBe(words.length)
+  const svg = new TextDecoder().decode(await exportScore(score, 'svg', options(undefined, false)))
+  for (const text of ['سـ', 'ـنة', 'יום', 'מח,'])
+    expect(svg).toMatch(new RegExp(`<text[^>]*direction="rtl"[^>]*>${text}</text>`))
+  expect(svg).not.toMatch(/>-<\/text>/)
+  const pdf = await pdfToText(await exportScore(score, 'pdf', options(undefined, false)))
+  // shaped right to left in the GladOffice faces, the words still read back as text
+  for (const text of ['יום', 'מח', 'نة']) expect(pdf).toContain(text)
+})
+
 it('music score image draws music glyphs as paths on white paper', async () => {
   const svg = new TextDecoder().decode(await exportScore(doc(), 'svg', options()))
   expect(svg).toMatch(/^<\?xml[^>]*>\n<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)

@@ -40,6 +40,11 @@ export interface LyricStep {
 
 const MAX_TEXT = 40
 const MAX_VERSE = 8
+/**
+ * A syllable as stored: trimmed, without the tatweels (U+0640) a user may type at a split
+ * Arabic word's edges; the score adds them when it draws (Right-to-left lyrics).
+ */
+const clean = (text: string) => text.trim().replace(/^\u{640}+|\u{640}+$/gu, '')
 
 /**
  * The notes of a voice that can take a syllable, in score order: not a rest, not a
@@ -235,7 +240,7 @@ export function endLyric(
   const order = barOrder(doc)
   const { before, previous } = syllableBefore(doc, track, sung, index, verse)
   const current = lyricOf(doc, track, at, verse)
-  const word = text.trim().slice(0, MAX_TEXT)
+  const word = clean(text).slice(0, MAX_TEXT)
   const ops: Op[] = []
   let next: Lyric | { text: string; syllabic?: Lyric['syllabic']; extend?: true } | null = null
   if (word) {
@@ -329,7 +334,8 @@ export function pasteLyrics(
     i++
     if ('hold' in step) {
       if (lyricOf(doc, track, note, verse)) ops.push(lyricOp(track, note, verse, null))
-    } else ops.push(lyricOp(track, note, verse, { ...step, text: step.text.slice(0, MAX_TEXT) }))
+    } else
+      ops.push(lyricOp(track, note, verse, { ...step, text: clean(step.text).slice(0, MAX_TEXT) }))
   }
   return { ops, next: { at: sung[Math.min(i, sung.length - 1)] ?? at, verse } }
 }

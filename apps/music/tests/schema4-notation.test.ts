@@ -254,4 +254,48 @@ describe('a click on a drum staff', () => {
       expect(all(group, 'path').length).toBe(1)
     })
   })
+
+  it('music notation draws right-to-left lyrics in time order, each right to left, joined without hyphens', () => {
+    const doc = score([
+      bar([
+        n(72, 4, {
+          lyric: [
+            { text: 'س', syllabic: 'begin' },
+            { text: 'הו', syllabic: 'begin', verse: 2 },
+          ],
+        }),
+        n(74, 4, {
+          lyric: [
+            { text: 'نة', syllabic: 'end' },
+            { text: 'לדת', syllabic: 'end', verse: 2 },
+          ],
+        }),
+        n(76, 4, { lyric: [{ text: 'يا', extend: true }] }),
+        n(77, 4),
+      ]),
+      bar([n(null, 1)]),
+    ])
+    views(doc, (r) => {
+      const group = r.target.querySelector('.vf-music-lyrics')!
+      const words = all(group, 'text').map((t) => ({
+        text: t.textContent,
+        x: Number(t.getAttribute('x')),
+        dir: t.getAttribute('direction'),
+        anchor: t.getAttribute('text-anchor'),
+      }))
+      // no hyphens; Arabic letters keep their joining forms through tatweels
+      expect(words.map((w) => w.text)).toEqual(['سـ', 'ـنة', 'يا', 'הו', 'לדת'])
+      for (const w of words) {
+        expect(w.dir).toBe('rtl')
+        expect(w.anchor).toBe('middle')
+      }
+      // time runs left to right: each syllable centred on its own notehead
+      const events = melody(r).events
+      words.slice(0, 3).forEach((w, i) => expect(w.x).toBeCloseTo(events[i]!.mid, 0))
+      expect(words[3]!.x).toBeCloseTo(events[0]!.mid, 0)
+      expect(words[4]!.x).toBeCloseTo(events[1]!.mid, 0)
+      // the held syllable still draws its extender line to the right
+      expect(all(group, 'path').length).toBe(1)
+    })
+  })
 })

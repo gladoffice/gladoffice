@@ -1545,6 +1545,8 @@ describe('music lyrics entry', () => {
     expect(document.activeElement).toBe(input)
     expect(input.getAttribute('inputmode')).toBe('text')
     expect(input.getAttribute('enterkeyhint')).toBe('next')
+    // Hebrew, Arabic and Persian are typed right to left (Right-to-left syllables)
+    expect(input.getAttribute('dir')).toBe('auto')
     input.value = 'Hel'
     key('-', {}, input)
     input = await field(host)

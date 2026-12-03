@@ -7,6 +7,7 @@
 export { faceLoader, fetchFace, loadFontkit } from './faces'
 export { drawWords, embedFaces, type EmbeddedFace } from './pdf'
 export { pagePicture } from './picture'
+export { embedShapedFont } from './shaped-font'
 export {
   fetchSubsetWasm,
   subsetter,
