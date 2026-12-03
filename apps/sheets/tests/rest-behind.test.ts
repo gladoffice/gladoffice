@@ -53,7 +53,11 @@ describe('sheets rest behind (docs/spec/shell.md, Background tabs rest)', () => 
 
   it('a workbook opened behind starts resting', () => {
     const one = engine([() => {}])
-    restWhileBehind(() => [one], () => () => {}, createFront(false).signal)
+    restWhileBehind(
+      () => [one],
+      () => () => {},
+      createFront(false).signal,
+    )
     expect(one.running()).toBe(false)
   })
 })
