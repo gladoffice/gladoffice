@@ -10,7 +10,14 @@ import { writeDocInfo } from '@gladoffice/ooxml-repair/doc-info-write'
 import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
-const INFO = { title: 'Quarterly review', author: 'Ann Lee', comments: 'Draft', company: 'Acme' }
+const INFO = {
+  title: 'Quarterly review',
+  description: 'Draft',
+  keywords: ['sales', 'q3'],
+  authors: [{ name: 'Ann Lee' }, { name: 'Bo Chen' }],
+  language: ['en-GB'],
+  company: 'Acme',
+}
 
 describe('deck Info', () => {
   it("a deck's Info is read from PowerPoint and written back", async () => {
@@ -30,12 +37,23 @@ describe('deck Info', () => {
     // a changed Info is written
     const changed = { ...INFO, title: 'Annual review', company: '' }
     const written = await writeDocInfo(saved, 'pptx', changed)
-    expect(readDocInfo(written)).toEqual({
-      title: 'Annual review',
-      author: 'Ann Lee',
-      comments: 'Draft',
-    })
+    const { company: _, ...rest } = changed
+    expect(readDocInfo(written)).toEqual(rest)
     expect((await importPptx(written)).doc.info).toEqual(readDocInfo(written))
+
+    // what PowerPoint cannot hold (roles, a license, further languages) is not written
+    const rich = {
+      ...INFO,
+      authors: [{ name: 'Ann Lee', role: 'editor' }],
+      license: 'CC-BY-4.0',
+      language: ['de', 'en'],
+    }
+    const flat = await writeDocInfo(saved, 'pptx', rich)
+    expect((await importPptx(flat)).doc.info).toEqual({
+      ...INFO,
+      authors: [{ name: 'Ann Lee' }],
+      language: ['de'],
+    })
   })
 
   it('a deck without properties has no Info', async () => {
