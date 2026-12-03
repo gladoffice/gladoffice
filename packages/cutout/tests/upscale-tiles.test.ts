@@ -196,8 +196,9 @@ describe('Smart Upscale & Enhance tiles', () => {
       backend: 'stub',
       async run(_input, height, width = height) {
         ran++
-        // the page cancels the first upscale once its first tile ran
-        if (ran === 1) void handle({ type: 'cancel', id: 1 })
+        // the page cancels the first upscale while its first tile runs: a message, which the
+        // worker reads only when it yields to its event loop (the model runs synchronously)
+        if (ran === 1) setTimeout(() => void handle({ type: 'cancel', id: 1 }), 0)
         return new Float32Array(3 * height * width * 16)
       },
     }
@@ -255,8 +256,9 @@ describe('Smart Upscale & Enhance tiles', () => {
         if (height === 320) order.push('cut')
         else {
           order.push('tile')
-          // Remove background asks once the first tile ran
-          if (++tiles === 1) cutting = handle(cut)
+          // Remove background asks while the first tile runs: a message, which the worker
+          // reads only when it yields to its event loop (WebAssembly runs synchronously)
+          if (++tiles === 1) setTimeout(() => (cutting = handle(cut)), 0)
         }
         return new Float32Array(3 * height * width * 16)
       },

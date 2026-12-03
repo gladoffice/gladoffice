@@ -5,6 +5,7 @@
  * picture tile by tile with Real-ESRGAN general x4v3. The model is downloaded on first use and
  * kept by the service worker (docs/spec/architecture.md, Heavy files on use).
  */
+import { LIST_FILE, pieceUrls, type FileSizes } from '@gladoffice/heavy-files'
 import { filesInApp } from '@gladoffice/heavy-files/in-app'
 import { hasGpu, RUNTIMES } from '@gladoffice/heavy-files/ort'
 import { ask } from './channel'
@@ -55,19 +56,36 @@ const stored = async (url: string) => {
 }
 
 /**
+ * Whether the runtime binary `name` is stored: every piece of it, when the folder's stored list
+ * says it is served in pieces (a binary above the host's file limit); without the list, the
+ * file or its first piece
+ */
+async function storedRuntime(folder: string, name: string): Promise<boolean> {
+  let sizes: FileSizes | undefined
+  try {
+    sizes = (await (await globalThis.caches?.match(folder + LIST_FILE))?.json()) as FileSizes
+  } catch {
+    sizes = undefined
+  }
+  if (sizes?.[name]) {
+    for (const url of pieceUrls(folder, name, sizes)) if (!(await stored(url))) return false
+    return true
+  }
+  return (await stored(folder + name)) || stored(folder + name.replace(/\.wasm$/, '.0.wasm'))
+}
+
+/**
  * About how many MB the first use downloads, as files travel compressed: none in the desktop
- * app or once stored; the model alone (about 2.4) when the runtime of the backend that will run
- * it is stored (Remove background, the AI fill or speech fetched it); else the model and that
- * runtime (about 5 with WebAssembly, 7.6 with WebGPU). A binary above the host's file limit is
- * stored as pieces.
+ * app or once stored; else what is not stored of the model (about 2.4) and the runtime of the
+ * backend that will run it (about 2.6 for WebAssembly, 5.2 for WebGPU; Remove background, the
+ * AI fill or speech may have fetched it).
  */
 export async function firstUseMegabytes(): Promise<number> {
   if (filesInApp()) return 0
   const gpu = await hasGpu()
   const model = await stored(modelFolder() + UPSCALE_MODEL_FILE)
-  const at = ortFolder() + RUNTIMES[gpu ? 'webgpu' : 'wasm'].binary
-  const runtime = (await stored(at)) || (await stored(at.replace(/\.wasm$/, '.0.wasm')))
-  return model && runtime ? 0 : runtime ? 2.4 : gpu ? 7.6 : 5
+  const runtime = await storedRuntime(ortFolder(), RUNTIMES[gpu ? 'webgpu' : 'wasm'].binary)
+  return Math.round(((model ? 0 : 2.4) + (runtime ? 0 : gpu ? 5.2 : 2.6)) * 10) / 10
 }
 
 /** a download that failed (offline, the host): worth a retry, unlike a device that cannot run it */

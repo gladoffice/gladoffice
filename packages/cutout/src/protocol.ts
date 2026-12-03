@@ -126,8 +126,12 @@ export function cutoutHandler(
     models.delete(file)
     void runtime?.then((r) => r.release?.()).catch(() => {})
   }
-  /** the short requests waiting, now */
+  /**
+   * the short requests waiting, now: first a turn of the worker's event loop, so the messages
+   * that came while a tile ran (WebAssembly runs it synchronously) are read, cancels among them
+   */
   const runShort = async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0))
     for (let job = short.shift(); job; job = short.shift()) await job()
   }
   const pump = async () => {

@@ -22,6 +22,7 @@ const client = vi.hoisted(() => ({
 vi.mock('../src/upscale-client', () => client)
 
 import UpscaleDialog from '../src/UpscaleDialog.svelte'
+import { alphaAt } from '../src/upscale-tiles'
 
 /** a model's answer: `p` enlarged `scale` times, grey, with `p`'s alpha; 1 ms a pixel */
 const enlarged = (p: { width: number; height: number; data: Uint8ClampedArray }, scale: number) => {
@@ -57,7 +58,12 @@ afterEach(() => {
 })
 
 /** the dialog on a `width` × `height` picture; `drawn` collects what the preview draws */
-function open(width: number, height: number, maxSide = 4096, alpha = 255) {
+function open(
+  width: number,
+  height: number,
+  maxSide = 4096,
+  alpha: number | ((x: number, y: number) => number) = 255,
+) {
   const drawn: { data: Uint8ClampedArray; width: number }[] = []
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
     putImageData(image: { data: Uint8ClampedArray; width: number }) {
@@ -66,7 +72,11 @@ function open(width: number, height: number, maxSide = 4096, alpha = 255) {
   } as never)
   const onDone = vi.fn()
   const data = new Uint8ClampedArray(width * height * 4).fill(255)
-  for (let i = 3; i < data.length; i += 4) data[i] = alpha
+  for (let i = 3; i < data.length; i += 4)
+    data[i] =
+      typeof alpha === 'number'
+        ? alpha
+        : alpha(((i - 3) / 4) % width, Math.floor((i - 3) / 4 / width))
   const pixels = { width, height, data }
   const view = render(UpscaleDialog, { pixels, lang: () => 'en', maxSide, onDone })
   flushSync()
@@ -127,6 +137,41 @@ it('the preview shows the alpha the job keeps', async () => {
   const last = drawn.at(-1)!
   const right = (last.width - 1) * 4
   expect(last.data[right + 3]).toBe(0)
+})
+
+it('the Keep size preview shows the alpha the job keeps, not the 4x one averaged', async () => {
+  // the worker's answer: its alpha is the picture's, bilinear at the size asked (writeTile)
+  client.upscale.mockImplementation(async (p: never, scale: 1 | 2 | 4) => {
+    const result = enlarged(p, scale)
+    for (let y = 0; y < result.height; y++)
+      for (let x = 0; x < result.width; x++)
+        result.data[(y * result.width + x) * 4 + 3] = alphaAt(p, scale, x, y)
+    return result
+  })
+  // a 1 px opaque column (x = 6) in a transparent picture: Keep size keeps it opaque
+  const { drawn, $ } = open(9, 9, 4096, (x) => (x === 6 ? 255 : 0))
+  await settle()
+  await fireEvent.click($('[data-upscale-scale="1"]')!)
+  await settle()
+  const last = drawn.at(-1)!
+  expect(last.width).toBe(9)
+  // the "after" half: the column as opaque as the job leaves it, its neighbour as transparent
+  expect(last.data[(4 * 9 + 6) * 4 + 3]).toBe(255)
+  expect(last.data[(4 * 9 + 7) * 4 + 3]).toBe(0)
+})
+
+it('Tab stays in the dialog: past the last control it wraps to the first', async () => {
+  const { $ } = open(64, 48)
+  await settle()
+  const panel = $('[data-upscale]')!
+  const items = [...panel.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')].filter(
+    (b) => b.tabIndex >= 0,
+  )
+  items.at(-1)!.focus()
+  await fireEvent.keyDown(items.at(-1)!, { key: 'Tab' })
+  expect(document.activeElement).toBe(items[0])
+  await fireEvent.keyDown(items[0]!, { key: 'Tab', shiftKey: true })
+  expect(document.activeElement).toBe(items.at(-1))
 })
 
 it('a failed download offers a retry', async () => {

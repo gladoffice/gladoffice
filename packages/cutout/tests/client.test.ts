@@ -83,4 +83,25 @@ it("the first-use note counts the runtime of the backend that will run (WebGPU's
   expect(await firstUseMegabytes()).toBe(7.6)
   cached = (url) => url.endsWith(RUNTIMES.webgpu.binary)
   expect(await firstUseMegabytes()).toBe(2.4)
+  // the model stored (a full install) with the WebAssembly runtime: the WebGPU runtime alone
+  cached = (url) => url.endsWith(RUNTIMES.wasm.binary) || url.endsWith('.onnx')
+  expect(await firstUseMegabytes()).toBe(5.2)
+})
+
+it('a runtime stored in pieces counts once every piece is stored', async () => {
+  const { RUNTIMES } = await import('@gladoffice/heavy-files/ort')
+  const { binary } = RUNTIMES.wasm
+  const pieces = (n: number) => binary.replace(/\.wasm$/, `.${n}.wasm`)
+  const list = { [binary]: [10, 10] }
+  let cached: (url: string) => unknown = (url) =>
+    url.endsWith('files.json') ? { json: async () => list } : url.endsWith(pieces(0))
+  vi.stubGlobal('caches', { match: vi.fn(async (url: string) => cached(url) || undefined) })
+  const { firstUseMegabytes } = await import('../src/upscale-client')
+  // the first piece alone is not the runtime
+  expect(await firstUseMegabytes()).toBe(5)
+  cached = (url) =>
+    url.endsWith('files.json')
+      ? { json: async () => list }
+      : url.endsWith(pieces(0)) || url.endsWith(pieces(1))
+  expect(await firstUseMegabytes()).toBe(2.4)
 })

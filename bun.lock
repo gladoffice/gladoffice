@@ -702,6 +702,7 @@
       "dependencies": {
         "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/ui": "*",
         "svelte": "^5.57.1",
       },
       "devDependencies": {

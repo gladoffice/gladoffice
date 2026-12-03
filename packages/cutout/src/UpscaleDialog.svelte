@@ -14,7 +14,8 @@
     workPixels,
   } from './upscale-client'
   import type { UpscaleResult, UpscaleScale } from './upscale-dialog'
-  import { MARGIN } from './upscale-tiles'
+  import { alphaAt, MARGIN } from './upscale-tiles'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
 
   /**
    * Smart Upscale & Enhance (docs/spec/image-editor.md, Smart Upscale & Enhance): 2×, 4× or
@@ -66,6 +67,8 @@
   let firstUse = $state(0)
   /** the crop at the layer's centre and the model's 4× of it, with the crop's alpha */
   let crop = $state.raw<Pixels | null>(null)
+  /** the crop's top-left corner in the picture */
+  let corner = [0, 0]
   let crop4 = $state.raw<Pixels | null>(null)
   /** the model's time a pixel on this device, measured by the preview */
   let rate = $state(0)
@@ -109,6 +112,7 @@
     const ew = Math.min(from.width, x0 + w + MARGIN) - ex
     const eh = Math.min(from.height, y0 + h + MARGIN) - ey
     crop = cut(from, x0, y0, w, h)
+    corner = [x0, y0]
     phase = 'preview'
     void firstUseMegabytes().then((mb) => {
       if (open) firstUse = mb
@@ -138,7 +142,7 @@
 
   /** each `k` × `k` block of `p` averaged (the 4× preview at 2× or the same size) */
   function shrink(p: Pixels, k: number): Pixels {
-    if (k === 1) return p
+    if (k === 1) return { ...p, data: new Uint8ClampedArray(p.data) }
     const width = Math.floor(p.width / k)
     const height = Math.floor(p.height / k)
     const data = new Uint8ClampedArray(width * height * 4)
@@ -162,6 +166,13 @@
     const width = crop.width * s
     const height = crop.height * s
     const after = crop4 && shrink(crop4, 4 / s)
+    // the alpha the job writes at this scale (bilinear from the picture's), not the 4× one
+    // averaged, which would soften a thin opaque line at Keep size
+    const [cx, cy] = corner
+    if (after)
+      for (let y = 0; y < after.height; y++)
+        for (let x = 0; x < after.width; x++)
+          after.data[(y * after.width + x) * 4 + 3] = alphaAt(pixels, s, cx! * s + x, cy! * s + y)
     const data = new Uint8ClampedArray(width * height * 4)
     for (let y = 0; y < height; y++)
       for (let x = 0; x < width; x++) {
@@ -265,6 +276,7 @@
     tabindex="-1"
     class="gladoffice-dialog upscale-panel"
     data-upscale
+    onkeydown={(e) => wrapTab(e.currentTarget, e)}
   >
     <div class="gladoffice-dialog-header upscale-head">
       <h2 id={headingId} class="gladoffice-dialog-title">{t('upscaleTitle')}</h2>

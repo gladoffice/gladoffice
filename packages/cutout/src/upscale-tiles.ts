@@ -86,6 +86,10 @@ export function formatDuration(ms: number, code: string): string {
  */
 function bleedColours({ width, height, data }: Pixels): void {
   const count = width * height
+  // an opaque photo has nothing to fill: no queue of the picture's size
+  let hidden = false
+  for (let i = 3; i < data.length && !hidden; i += 4) hidden = !data[i]
+  if (!hidden) return
   const queue = new Int32Array(count)
   const seen = new Uint8Array(count)
   let head = 0
@@ -123,8 +127,16 @@ function tileInput({ width, data }: Pixels, t: Tile): Float32Array {
   return input
 }
 
-/** the picture's alpha at result pixel (x, y) of a `scale` times larger result: bilinear */
-function alphaAt({ width, height, data }: Pixels, scale: Scale, x: number, y: number): number {
+/**
+ * the picture's alpha at result pixel (x, y) of a `scale` times larger result: bilinear (the
+ * dialog's preview shows the same)
+ */
+export function alphaAt(
+  { width, height, data }: Pixels,
+  scale: Scale,
+  x: number,
+  y: number,
+): number {
   if (scale === 1) return data[(y * width + x) * 4 + 3]!
   const sx = Math.min(width - 1, Math.max(0, (x + 0.5) / scale - 0.5))
   const sy = Math.min(height - 1, Math.max(0, (y + 0.5) / scale - 0.5))
