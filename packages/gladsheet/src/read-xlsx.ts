@@ -171,8 +171,13 @@ export function readXlsx(
     if (rel.type !== WORKSHEET) sh.relType = rel.type
     const ct0 = overrides.get(part)
     if (ct0 && ct0 !== WORKSHEET_CT) sh.contentType = ct0
-    if (shortOf(rel.type) !== 'worksheet' || !body) sh.raw = body ? dec(body) : ''
-    else {
+    if (!body) sh.raw = ''
+    else if (shortOf(rel.type) !== 'worksheet') {
+      // a macro sheet, dialog sheet or chart sheet rides verbatim; its shared-string cells
+      // keep their indexes, so the table is kept (retro review r7)
+      sh.raw = dec(body)
+      if (hasSharedStringCell(sh.raw)) inline.indexed = true
+    } else {
       try {
         readSheet(parseXml(dec(body), part), sh, sst, byIndex, defaultStyle, cache, inline)
       } catch {
@@ -512,8 +517,10 @@ function inlineSharedStrings(e: XEl, sst: XEl[], outer: NsScope, state: InlineSt
  * A sheet kept as one raw part: verbatim, but for shared-string cells made inline. A sheet
  * that does not parse, or whose strings pass the limit, keeps its indexes, and the table.
  */
+const hasSharedStringCell = (text: string) => /\bt\s*=\s*["']s["']/.test(text)
+
 function rawSheet(text: string, part: string, sst: XEl[], state: InlineState): string {
-  if (!/\bt\s*=\s*["']s["']/.test(text)) return text
+  if (!hasSharedStringCell(text)) return text
   try {
     return XML_DECL + serializeXml(inlineSharedStrings(parseXml(text, part), sst, new Map(), state))
   } catch {

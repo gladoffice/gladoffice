@@ -19,6 +19,7 @@ import {
   isPackagePath,
   packageError,
   readOnlyPackage,
+  readOwnedFolder,
   readPackage,
   writePackage,
 } from '../package-folder'
@@ -42,6 +43,20 @@ export function readGladdoc(abs: string): GladdocSource | undefined {
   if (!form) return undefined
   try {
     return { form, files: readPackage(abs, form, unpackGladdoc) }
+  } catch (err) {
+    return codecError(err, abs)
+  }
+}
+
+/**
+ * The entries a `.gladdoc` at an output already holds, for its block ids (`previous`): a
+ * folder's only as far as its document owns them, read lazily (a note beside it, readable or
+ * not, is never read); a ZIP's whole.
+ */
+export async function previousGladdoc(abs: string): Promise<GladdocFiles | undefined> {
+  if (packageForm(abs, 'gladdoc') !== 'folder') return readGladdoc(abs)?.files
+  try {
+    return await readOwnedFolder(abs, gladdocFolderFormat)
   } catch (err) {
     return codecError(err, abs)
   }
@@ -75,8 +90,9 @@ export async function writeGladdoc(
   options: { form: PackageForm; previous?: GladdocFiles },
 ): Promise<Record<string, unknown>> {
   // a file of a newer minor is read-only: a copy goes to another path
-  const existing = readGladdoc(abs)
-  if (existing && hasNewerMinor(existing.files)) throw readOnlyPackage(abs)
+  // (the output's own entries, its folder's read lazily: `previous` may be another file's)
+  const existing = await previousGladdoc(abs)
+  if (existing && hasNewerMinor(existing)) throw readOnlyPackage(abs)
   let files: GladdocFiles
   try {
     files = docxToGladdoc(docx, { previous: options.previous })

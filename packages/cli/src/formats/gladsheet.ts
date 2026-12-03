@@ -25,6 +25,7 @@ import {
   isPackagePath,
   packageError,
   readOnlyPackage,
+  readOwnedFolder,
   readPackage,
   writePackage,
 } from '../package-folder'
@@ -48,6 +49,20 @@ export function readGladsheet(abs: string): GladsheetSource | undefined {
   if (!form) return undefined
   try {
     return { form, files: readPackage(abs, form, unpackGladsheet) }
+  } catch (err) {
+    return codecError(err, abs)
+  }
+}
+
+/**
+ * The entries a `.gladsheet` at an output already holds, for its sheet and row ids
+ * (`previous`): a folder's only as far as its workbook owns them, read lazily (a note beside
+ * it, readable or not, is never read); a ZIP's whole.
+ */
+export async function previousGladsheet(abs: string): Promise<GladsheetFiles | undefined> {
+  if (packageForm(abs, 'gladsheet') !== 'folder') return readGladsheet(abs)?.files
+  try {
+    return await readOwnedFolder(abs, gladsheetFolderFormat)
   } catch (err) {
     return codecError(err, abs)
   }
@@ -124,8 +139,9 @@ export async function writeGladsheet(
   options: { form: PackageForm; previous?: GladsheetFiles; reviewed?: boolean },
 ): Promise<Record<string, unknown>> {
   // a file of a newer minor is read-only: a copy goes to another path
-  const existing = readGladsheet(abs)
-  if (existing && hasNewerMinor(existing.files)) throw readOnlyPackage(abs)
+  // (the output's own entries, its folder's read lazily: `previous` may be another file's)
+  const existing = await previousGladsheet(abs)
+  if (existing && hasNewerMinor(existing)) throw readOnlyPackage(abs)
   let files: GladsheetFiles
   try {
     files = xlsxToGladsheet(xlsx, {

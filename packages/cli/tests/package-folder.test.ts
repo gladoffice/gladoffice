@@ -28,7 +28,7 @@ import {
   writePackageFolder,
 } from '../src/package-folder'
 import { packageForm } from '../src/sniff'
-import { tempDir } from './helpers'
+import { run, tempDir } from './helpers'
 
 const bytes = (text: string) => new TextEncoder().encode(text)
 /** a previous manifest that lists every file the folder holds */
@@ -97,6 +97,41 @@ describe('package folders with the production codecs', () => {
         expect(r.written).toEqual([])
       } finally {
         for (const path of [picture, 'video.bin']) chmodSync(join(dir, ...path.split('/')), 0o644)
+      }
+    },
+  )
+
+  it('a medium of another size under its name is written again: a damaged one repaired', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const files = docxToGladdoc(fixture('fixtures/docs/06-images-inline.docx'))
+    await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
+    const picture = [...files.keys()].find((path) => path.startsWith('media/'))!
+    writeFileSync(join(dir, ...picture.split('/')), '')
+    const r = await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
+    expect(r.written).toEqual([picture])
+    expect(new Uint8Array(readFileSync(join(dir, ...picture.split('/'))))).toEqual(
+      files.get(picture),
+    )
+  })
+
+  it.skipIf(!canChmod)(
+    'convert --force over a folder never reads a file the document does not own',
+    async () => {
+      for (const [input, name] of [
+        ['fixtures/docs/02-lists.docx', 'doc.gladdoc'],
+        ['fixtures/sheets/01-number-formats.xlsx', 'book.gladsheet'],
+      ] as const) {
+        const dir = join(tempDir(), name)
+        expect((await run(['convert', join(REPO, input), `${dir}/`])).code).toBe(0)
+        writeFileSync(join(dir, 'notes.bin'), 'mine')
+        chmodSync(join(dir, 'notes.bin'), 0)
+        try {
+          const again = await run(['convert', join(REPO, input), `${dir}/`, '--force', '--json'])
+          expect(again.code, again.stderr || again.stdout).toBe(0)
+        } finally {
+          chmodSync(join(dir, 'notes.bin'), 0o644)
+        }
+        expect(readFileSync(join(dir, 'notes.bin'), 'utf-8')).toBe('mine')
       }
     },
   )

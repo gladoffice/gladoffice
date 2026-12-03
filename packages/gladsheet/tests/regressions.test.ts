@@ -378,6 +378,60 @@ describe('regressions', () => {
     expect(rels.match(/relationships\/sharedStrings"/g)).toHaveLength(1)
   })
 
+  it.each([
+    [
+      'macrosheet',
+      'http://schemas.microsoft.com/office/2006/relationships/xlMacrosheet',
+      'application/vnd.ms-excel.macrosheet+xml',
+      'xm:macrosheet',
+      'macrosheets',
+    ],
+    [
+      'dialogsheet',
+      'http://schemas.openxmlformats.org/officeDocument/2006/relationships/dialogsheet',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.dialogsheet+xml',
+      'dialogsheet',
+      'dialogsheets',
+    ],
+  ])('a %s kept verbatim keeps its shared-string text', (_, relType, contentType, root, dir) => {
+    // sheet 1 is modelled ("Old" at index 1); sheet 2 rides verbatim and keeps index 0
+    const x = unzipSync(
+      withTable(
+        sheetOf('<c r="A1" t="s"><v>1</v></c>'),
+        `<sst xmlns="${MAIN_NS}" count="2" uniqueCount="2"><si><t>Macro label</t></si><si><t>Old</t></si></sst>`,
+      ),
+    )
+    const wb = strFromU8(x['xl/workbook.xml']!)
+    x['xl/workbook.xml'] = strToU8(
+      wb.replace('</sheets>', '<sheet name="Macro1" sheetId="2" r:id="rId7"/></sheets>'),
+    )
+    x['xl/_rels/workbook.xml.rels'] = strToU8(
+      strFromU8(x['xl/_rels/workbook.xml.rels']!).replace(
+        '</Relationships>',
+        `<Relationship Id="rId7" Type="${relType}" Target="${dir}/sheet1.xml"/></Relationships>`,
+      ),
+    )
+    x['[Content_Types].xml'] = strToU8(
+      strFromU8(x['[Content_Types].xml']!).replace(
+        '</Types>',
+        `<Override PartName="/xl/${dir}/sheet1.xml" ContentType="${contentType}"/></Types>`,
+      ),
+    )
+    x[`xl/${dir}/sheet1.xml`] = strToU8(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><${root} xmlns="${MAIN_NS}" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c></row></sheetData></${root}>`,
+    )
+    const back = unzipSync(gladsheetToXlsx(xlsxToGladsheet(zipSync(x))))
+    const items = strFromU8(back['xl/sharedStrings.xml']!).split('<si>').slice(1)
+    const textOf = (part: string) => {
+      const sheet = strFromU8(back[part]!)
+      const index = /<c r="A1"[^>]*t="s"[^>]*><v>(\d+)<\/v>/.exec(sheet)
+      return index ? items[Number(index[1])] : /<c r="A1"[^>]*>(.*?)<\/c>/.exec(sheet)?.[1]
+    }
+    const kept = Object.keys(back).find((p) => p.startsWith(`xl/${dir}/`) && p.endsWith('.xml'))!
+    expect(textOf(kept)).toContain('Macro label')
+    expect(textOf('xl/worksheets/sheet1.xml')).toContain('Old')
+  })
+
   it('a kept table and modelled string cells export as one table with one relationship', () => {
     // sheet 1 does not parse and keeps its index 0; sheet 2 is modelled and has a string
     const z = unzipSync(

@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: Apache-2.0
+// What a .gladdoc's text references, read only as the decoder reads it (docs/spec/gladdoc.md,
+// Ownership): never a sentence that looks like a path or a raw reference.
+import { readdirSync, readFileSync } from 'node:fs'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { describe, expect, it } from 'vitest'
+import { listingOf } from '@gladoffice/platform/package-entries'
+import {
+  checkGladdoc,
+  docxToGladdoc,
+  gladdocFolderFormat,
+  gladdocListedEntries,
+  gladdocToDocx,
+} from '../src/index'
+
+const fixture = (name: string) =>
+  new Uint8Array(readFileSync(new URL(`../../../fixtures/docs/${name}`, import.meta.url)))
+const text = (bytes: Uint8Array | undefined) => new TextDecoder().decode(bytes)
+
+/** the package with one more paragraph saying `sentence` in its body */
+function saying(sentence: string) {
+  const entries = new Map(docxToGladdoc(fixture('01-styles-headings.docx')))
+  const body = text(entries.get('text/document.gdt'))
+  entries.set('text/document.gdt', strToU8(`${body.trimEnd()}\n0a1b2c3d p | ${sentence}\n`))
+  return entries
+}
+
+const errors = (entries: Map<string, Uint8Array>) =>
+  checkGladdoc(entries).filter((issue) => issue.severity === 'error')
+
+describe('the references of a .gladdoc', () => {
+  it('a path in a sentence never owns a medium, nor needs one', async () => {
+    const medium = 'media/458d6876c298d8d9.png'
+    const entries = saying(`See ${medium} for the original.`)
+    // no such file: the sentence needs none
+    expect(errors(entries)).toEqual([])
+    // a user's file of that name: the sentence does not make it the document's
+    entries.set(medium, strToU8('png'))
+    expect(gladdocListedEntries(entries)!.has(medium)).toBe(false)
+    expect(await gladdocFolderFormat.refuses(listingOf(entries))).toBeUndefined()
+  })
+
+  it('a medium a picture uses is owned, and a missing one refuses', () => {
+    const entries = new Map(docxToGladdoc(fixture('06-images-inline.docx')))
+    const media = [...entries.keys()].filter((path) => path.startsWith('media/'))
+    const listed = gladdocListedEntries(entries)!
+    for (const path of media) expect(listed.has(path), path).toBe(true)
+    entries.delete(media[0]!)
+    expect(errors(entries)).toContainEqual(
+      expect.objectContaining({ code: 'missing', message: `no entry ${media[0]}` }),
+    )
+  })
+
+  it('"Example x=0123456789abcdef" opens, edits and saves through the encoder', () => {
+    const entries = saying('Example x=0123456789abcdef and {x=fedcba9876543210}')
+    expect(errors(entries)).toEqual([])
+    const docx = unzipSync(gladdocToDocx(entries))
+    const main = strFromU8(docx['word/document.xml']!)
+    expect(main).toContain('Example x=0123456789abcdef')
+    // an edit in Word, then the save
+    docx['word/document.xml'] = strToU8(main.replace('Northwind', 'Southwind'))
+    const saved = docxToGladdoc(zipSync(docx), { previous: entries })
+    expect(text(saved.get('text/document.gdt'))).toContain('Example x=0123456789abcdef')
+    expect(text(saved.get('text/document.gdt'))).toContain('Southwind')
+    expect(saved.has('raw/0123456789abcdef.xml')).toBe(false)
+    expect(errors(saved)).toEqual([])
+  })
+
+  it('a conflict-marker line in a note beside the package never refuses it', () => {
+    const entries = new Map(docxToGladdoc(fixture('01-styles-headings.docx')))
+    entries.set('notes.txt', strToU8('Summary\n=======\n'))
+    expect(errors(entries)).toEqual([])
+    // one in a file the reader reads still does
+    const body = text(entries.get('text/document.gdt'))
+    entries.set('text/document.gdt', strToU8(`${body}=======\n`))
+    expect(errors(entries)).toContainEqual(expect.objectContaining({ code: 'conflict' }))
+  })
+
+  it('no source of the package scans text for media/, raw/ or x= with a pattern', () => {
+    const src = new URL('../src/', import.meta.url)
+    const literal = /\/((?:\\.|[^/\n\\])+)\/([a-z]*)/g
+    const found: string[] = []
+    for (const name of readdirSync(src).filter((file) => file.endsWith('.ts')))
+      for (const [, body, flags] of readFileSync(new URL(name, src), 'utf8').matchAll(literal))
+        if (
+          /media\\\/|raw\\\/|x=|⟦x/.test(body!) &&
+          (!body!.startsWith('^') || flags!.includes('g'))
+        )
+          found.push(`${name}: /${body}/${flags}`)
+    // a name test of one entry (`/^raw\/…$/`) is no scan of text
+    expect(found).toEqual([])
+  })
+})

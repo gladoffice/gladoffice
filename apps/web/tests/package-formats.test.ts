@@ -4,9 +4,11 @@
 // editor frame having loaded anything.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { docxToGladdoc } from '@gladoffice/gladdoc'
+import { checkGladdoc, docxToGladdoc } from '@gladoffice/gladdoc'
 import { xlsxToGladsheet } from '@gladoffice/gladsheet'
+import { GLAD_MIMETYPE, GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE } from '@gladoffice/platform/zip-head'
 import {
+  openPackageFolder,
   readPackageFolder,
   unpackPackage,
   writePackageFolder,
@@ -53,6 +55,7 @@ class Folder implements PackageDirectory {
 const fixture = (path: string) =>
   new Uint8Array(readFileSync(new URL(`../../../fixtures/${path}`, import.meta.url)))
 const text = (bytes: Uint8Array | undefined) => new TextDecoder().decode(bytes)
+const FOLDER_KINDS = [GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE, GLAD_MIMETYPE]
 const encoded = (value: string) => new TextEncoder().encode(value)
 
 /** the entries with the first entry `pick` finds changed by `edit` */
@@ -110,5 +113,33 @@ describe("the shell's package formats", () => {
       const opened = await readPackageFolder(folder)
       for (const [path, bytes] of second) expect(text(opened.get(path)), path).toBe(text(bytes))
     }
+  })
+
+  it('a note beside the package is never the editor’s: an unchanged save and the reopen work', async () => {
+    const kinds: PackageFiles[] = [
+      docxToGladdoc(fixture('docs/06-images-inline.docx')),
+      xlsxToGladsheet(fixture('sheets/01-number-formats.xlsx')),
+      unpackPackage(await gladFile()),
+    ]
+    for (const entries of kinds) {
+      const folder = new Folder()
+      await writePackageFolder(folder, entries)
+      await folder.write('notes.txt', encoded('Summary\n=======\n'))
+      const opened = await openPackageFolder(folder, FOLDER_KINDS)
+      expect(opened.has('notes.txt')).toBe(false)
+      expect([...opened.keys()].sort()).toEqual([...entries.keys()].sort())
+      // Save without an edit: the editor gives back what it opened
+      const saved = await writePackageFolder(folder, opened)
+      expect(saved.written).toEqual([])
+      expect(text(await folder.read('notes.txt'))).toBe('Summary\n=======\n')
+      const again = await openPackageFolder(folder, FOLDER_KINDS)
+      expect([...again.keys()].sort()).toEqual([...entries.keys()].sort())
+    }
+    // and the Docs reader opens it with the note there
+    const doc = new Folder()
+    await writePackageFolder(doc, docxToGladdoc(fixture('docs/06-images-inline.docx')))
+    await doc.write('notes.txt', encoded('Summary\n=======\n'))
+    const files = await readPackageFolder(doc)
+    expect(checkGladdoc(files).filter((issue) => issue.severity === 'error')).toEqual([])
   })
 })

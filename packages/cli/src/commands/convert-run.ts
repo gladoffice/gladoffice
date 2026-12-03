@@ -42,7 +42,7 @@ import type { Produced } from '../exports/types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch } from './convert-batch'
-import { gladdocDocx, readGladdoc, writeGladdoc } from '../formats/gladdoc'
+import { gladdocDocx, previousGladdoc, readGladdoc, writeGladdoc } from '../formats/gladdoc'
 import { outputForm } from '../package-folder'
 import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontTarget } from '../formats/font-embed'
@@ -212,7 +212,7 @@ async function toGladdoc(
   /** --embed-fonts: the docx with its fonts embedded, before it is packed */
   embed: (docx: Uint8Array) => Promise<{ bytes: Uint8Array; embedded: string[] }> | undefined,
 ): Promise<Produced> {
-  const previous = readGladdoc(output)?.files
+  const previous = await previousGladdoc(output)
   const fonts = await embed(readInput(input))
   const docx = fonts?.bytes ?? readInput(input)
   return {
@@ -308,8 +308,8 @@ async function toGladsheet(
   output: string,
   form: 'zip' | 'folder',
 ): Promise<Produced> {
-  const { readGladsheet, writeGladsheet } = await import('../formats/gladsheet')
-  const previous = readGladsheet(output)?.files
+  const { previousGladsheet, writeGladsheet } = await import('../formats/gladsheet')
+  const previous = await previousGladsheet(output)
   return {
     detail: { gladsheet: await writeGladsheet(output, readInput(input), { form, previous }) },
   }

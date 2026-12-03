@@ -168,6 +168,32 @@ function readEntry(root: string, path: string, cap: number): { data: Uint8Array;
 }
 
 /**
+ * The entries a package folder's previous document owns, as its `format` says, read lazily:
+ * the folder listed and held to `limits` first, then only the text the format asks for and
+ * the owned files read; a file it does not own (a note, an unreadable backup) is never read.
+ * Undefined when the format reads no package there.
+ */
+export async function readOwnedFolder(
+  dir: string,
+  format: PackageFormat,
+  limits: ZipLimits = DEFAULT_ZIP_LIMITS,
+): Promise<PackageEntries | undefined> {
+  const root = realpathSync(dir)
+  const listing = listFolder(root, limits)
+  const read = async (name: string): Promise<Uint8Array> => {
+    const { data, stamp } = readEntry(root, join(root, ...name.split('/')), limits.maxPartBytes)
+    if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
+    return data
+  }
+  const owned = await format.listedEntries({ names: listing.files, read })
+  if (!owned) return undefined
+  const entries: PackageEntries = new Map()
+  for (const name of [...listing.files].sort())
+    if (owned.has(name)) entries.set(name, await read(name))
+  return entries
+}
+
+/**
  * The entries of a package folder, sorted by path. Its files are held to the limits of the
  * package's ZIP form (`limits`, the size on disk) before any is read, so an unrelated backup
  * left in the folder is refused rather than read whole.
@@ -461,11 +487,12 @@ export async function writePackageFolder(
     // package's, even with the same bytes
     if (there && !owns(name))
       throw anotherName(name, "a file the folder's previous manifest does not list is in its place")
-    // a medium is named by its bytes' hash: the same name holds the same bytes, never read;
+    // a medium is named by its bytes' hash: the same name at the same listed size holds the
+    // same bytes, never read; at another size it is written again (a damaged one repaired);
     // a text file a checkout gave CRLF line ends keeps them, and is not written for them
     // alone; any other file is compared only at its own size
     let out: Uint8Array | undefined = given
-    if (there && GLAD_MEDIA.test(name)) out = undefined
+    if (there && GLAD_MEDIA.test(name)) out = there.size === given.byteLength ? undefined : given
     else if (there && (TEXT_ENTRY.test(name) || there.size === given.byteLength))
       out = keepLineEnds(name, await read(name), given)
     const size = out ? out.byteLength : (there?.size ?? given.byteLength)

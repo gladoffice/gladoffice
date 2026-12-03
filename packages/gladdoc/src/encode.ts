@@ -25,6 +25,7 @@ import {
   lastParaId,
 } from './load'
 import { dec, enc, sha256, shortOf } from './opc'
+import { rawNamed } from './refs'
 import { reconcile } from './reconcile'
 import { plainKey } from './symbolic'
 import { attr, kidsEl, parseXml, prettyXml, type XEl } from './xml'
@@ -272,11 +273,11 @@ function encodeWithStats(
     if (pre !== undefined && pre >= blks.length) lines.push('#body')
     putText(file, lines.join('\n') + '\n')
   }
-  // one raw/ entry per fragment that is still referenced
+  // one raw/ entry per fragment that is still referenced, as the decoder reads the blocks
+  // (`rawNamed`): never a sentence that only looks like a reference
   const referenced = new Set<string>()
   for (const [f, v] of files)
-    if (f.endsWith('.gdt'))
-      for (const m of dec(v).matchAll(/(?:[ {]x=|⟦x:)([0-9a-f]{16})/g)) referenced.add(m[1]!)
+    if (f.endsWith('.gdt')) for (const h of rawNamed(dec(v), f).keys()) referenced.add(h)
   for (const h of [...referenced].sort()) putText(`raw/${h}.xml`, raw.get(h) + '\n')
   for (const [n, d] of loaded.verbatim) files.set('parts/' + n, d)
   putText('parts/[Content_Types].xml', prettyXml(loaded.contentTypes))

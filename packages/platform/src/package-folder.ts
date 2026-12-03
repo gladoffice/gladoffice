@@ -15,6 +15,7 @@ import type { DirectoryHandleLike } from './directory-handle'
 import {
   FOLDER_LIMITS,
   GLAD_MEDIA,
+  listingOf,
   packageFormat,
   type PackageFormat,
   type PackageListing,
@@ -482,8 +483,9 @@ async function planWrite(
       // a file the previous package does not list is never written over nor made the
       // package's, even with the same bytes (the CLI's rule too)
       if (!owns(path)) throw notInPlace(path)
-      // a medium is named by its bytes' hash: the same name holds the same bytes, never read
-      if (GLAD_MEDIA.test(path)) same = true
+      // a medium is named by its bytes' hash: the same name at the same listed size holds the
+      // same bytes, never read; at another size it is written again (a damaged one repaired)
+      if (GLAD_MEDIA.test(path)) same = (await sizeOf(path, found)) === out.length
       else if (!lineEnds && text) {
         // a folder whose read was not recorded: its text file read again, within the limit
         const before = await readListed(path)
@@ -715,7 +717,9 @@ export async function prepareSaveFolder(
 
 /**
  * A folder dropped or picked to open: its entries when its `mimetype` names a package
- * GladOffice opens (`accept`), else the error the shell words.
+ * GladOffice opens (`accept`), else the error the shell words. Only the entries the package
+ * owns, as its format says (a note beside it is never the editor's, so a save never writes
+ * it back); all of them when its format reads no package there (the reader says why).
  */
 export async function openPackageFolder(
   dir: PackageDirectory,
@@ -723,7 +727,10 @@ export async function openPackageFolder(
 ): Promise<PackageFiles> {
   const mimetype = await folderMimetype(dir)
   if (!mimetype || !accept.includes(mimetype)) throw notAPackage(dir.name)
-  return readPackageFolder(dir)
+  const files = await readPackageFolder(dir)
+  const owned = await (await packageFormat(mimetype))?.listedEntries(listingOf(files))
+  if (!owned) return files
+  return new Map([...files].filter(([path]) => path === 'mimetype' || owned.has(path)))
 }
 
 /** The packages whose folder form opens (docs/spec/gladdoc.md, Folder form). */

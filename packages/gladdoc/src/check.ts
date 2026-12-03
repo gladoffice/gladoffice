@@ -19,12 +19,12 @@ import { parseBlocks, type Blk } from './gdt'
 import { linesToItems } from './inline'
 import { MIMETYPE } from './known'
 import { dec } from './opc'
+import { gdtFiles, referencesOf } from './refs'
 import type { GladdocFiles } from './index'
 
 /** an entry of text (a checkout may have given it CRLF line ends: `lfEntries`); media are binary */
 export const isTextEntry = (name: string): boolean =>
   /\.(gdt|json|xml|txt|rels)$|^mimetype$/.test(name)
-const MEDIA_REF = /media\/[0-9a-f]{16}\.[a-z0-9]{1,10}/g
 
 /** document.json, checked; throws GladdocError */
 export function readChecked(files: GladdocFiles): GladdocDocument {
@@ -56,8 +56,17 @@ export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
     error('not-gladdoc', 'mimetype', `the mimetype entry is not ${MIMETYPE}`)
   for (const name of files.keys())
     if (!safePath(name)) error('zip', name, 'an entry name that leaves the document')
-  // conflict markers first: they explain every other error in a merged file
-  for (const [name, line] of conflictLines(files, isTextEntry))
+  // conflict markers first: they explain every other error in a merged file; only in the files
+  // the reader reads (by the manifest when it parses, else its fixed entries), never in a note
+  // beside the package
+  let manifest: object = {}
+  try {
+    manifest = JSON.parse(dec(files.get('document.json') ?? new Uint8Array())) as object
+  } catch {
+    // a manifest a merge broke: its own markers are found below
+  }
+  const reads = readerReads(MIMETYPE, manifest && typeof manifest === 'object' ? manifest : {})
+  for (const [name, line] of conflictLines(files, (n) => isTextEntry(n) && reads(n)))
     error('conflict', name, 'a git conflict marker: resolve the conflict, then check again', line)
   if (issues.some((i) => i.code === 'conflict')) return issues
   let doc: GladdocDocument | undefined
@@ -77,14 +86,10 @@ export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
       message: newerMinorNotice(doc.minor!, { schema: GLADDOC_SCHEMA, minor: GLADDOC_MINOR }),
       severity: 'warning',
     })
-  const gdt: string[] = []
-  for (const m of doc.parts) {
+  for (const m of doc.parts)
     if (m.file && !files.has(m.file))
       error('missing', 'document.json', `${m.part}: no entry ${m.file}`)
-    if (m.kind === 'text' && m.file) gdt.push(m.file)
-    if (m.kind === 'set' && m.dir)
-      gdt.push(...[...files.keys()].filter((f) => f.startsWith(m.dir + '/') && f.endsWith('.gdt')))
-  }
+  const gdt = gdtFiles(files, doc)
   // the grammar, and block ids unique across the document
   const seen = new Map<string, string>()
   const walk = (bs: Blk[], f: string) => {
@@ -113,21 +118,14 @@ export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
       error(g.code, g.path ?? f, g.detail ?? g.message, g.line)
     }
   }
-  // what the text refers to exists; raw fragments may refer to media
-  // as the decoder reads them (`rawNamed`), never a sentence that only looks like one
-  for (const f of gdt) {
-    const v = files.get(f)
-    if (v)
-      for (const [h, line] of rawNamed(dec(v), f))
-        if (!files.has(`raw/${h}.xml`))
-          error('missing', f, `no entry raw/${h}.xml`, line || undefined)
-  }
-  // a file the reader does not read (a note beside the package) names nothing of it
-  for (const [name, data] of files) {
-    if (!/\.(xml|txt)$/.test(name) || !listedIn(doc, name)) continue
-    for (const m of dec(data).matchAll(MEDIA_REF))
-      if (!files.has(m[0])) error('missing', name, `no entry ${m[0]}`)
-  }
+  // what the text refers to exists, as the decoder reads it (`referencesOf`): never a
+  // sentence that only looks like a reference, never a file the reader does not read
+  const reported = new Set<string>()
+  for (const { path, from, line } of referencesOf(files, doc))
+    if (!files.has(path) && !reported.has(from + path)) {
+      reported.add(from + path)
+      error('missing', from, `no entry ${path}`, line || undefined)
+    }
   for (const name of badMedia(files)) error('media', name, `${name} does not match its contents`)
   return issues
 }
@@ -174,48 +172,10 @@ export function gladdocListedEntries(entries: GladdocFiles): Set<string> | null 
       )
     )
       owned.add(name)
-  // the raw fragments the blocks name, as the decoder parses them, then the media any of the
-  // document's text names
-  for (const name of [...owned])
-    if (name.endsWith('.gdt'))
-      for (const hash of rawNamed(dec(files.get(name)!), name).keys())
-        if (files.has(`raw/${hash}.xml`)) owned.add(`raw/${hash}.xml`)
-  for (const name of [...owned])
-    if (/\.(gdt|xml|txt)$/.test(name))
-      for (const [path] of dec(files.get(name)!).matchAll(MEDIA_REF))
-        if (files.has(path)) owned.add(path)
+  // the raw fragments its blocks name and the media its relationships name, as the decoder
+  // reads them (`referencesOf`)
+  for (const { path } of referencesOf(files, doc)) if (files.has(path)) owned.add(path)
   return owned
-}
-
-/**
- * The raw fragments a `.gdt` part names, read as the decoder reads it (`parseBlocks`, then
- * `linesToItems`): a block's `x`, a run's `x` and an `⟦x:…⟧` atom; never a sentence that only
- * looks like one. Each hash with the line of the first block naming it. None when the part
- * does not parse (the decoder refuses it; the parse error is the check's).
- */
-function rawNamed(text: string, path: string): Map<string, number> {
-  const out = new Map<string, number>()
-  const walk = (blocks: Blk[]) => {
-    for (const b of blocks) {
-      const add = (hash: string) => {
-        if (!out.has(hash)) out.set(hash, b.line)
-      }
-      for (const [key, value] of b.attrs) if (key === 'x' && typeof value === 'string') add(value)
-      if (b.content.length)
-        for (const item of linesToItems(b.content, { path, line: b.line })) {
-          const run = item.st.get('x')
-          if (run) add(run)
-          if (item.k === 'a' && item.s.startsWith('x:')) add(item.s.slice(2))
-        }
-      walk(b.kids)
-    }
-  }
-  try {
-    walk(parseBlocks(text.split(/\r?\n/), path))
-  } catch {
-    return new Map()
-  }
-  return out
 }
 
 /**

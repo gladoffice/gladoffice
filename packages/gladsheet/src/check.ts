@@ -36,8 +36,9 @@ export function checkGladsheet(entries: GladsheetFiles): GladsheetIssue[] {
     error('not-gladsheet', 'mimetype', `the mimetype entry is not ${GLADSHEET_MIMETYPE}`)
   for (const name of files.keys())
     if (!safePath(name)) error('zip', name, 'an entry name that leaves the workbook')
-  // conflict markers first: they explain every other error in a merged file
-  for (const [name, line] of conflictLines(files, isTextEntry))
+  // conflict markers first: they explain every other error in a merged file; only in the files
+  // the reader reads, never in a note beside the workbook
+  for (const [name, line] of conflictLines(files, (n) => isTextEntry(n) && OWN_ENTRY.test(n)))
     error('conflict', name, 'a git conflict marker: resolve the conflict, then check again', line)
   if (issues.some((i) => i.code === 'conflict')) return issues
   for (const name of badMedia(files)) error('media', name, `${name} does not match its contents`)

@@ -532,6 +532,34 @@ describe('package folders', () => {
     expect(saved.written).toEqual(['parts/a.gdt'])
   })
 
+  it('a medium of another size under its name is written again, unread: a damaged one repaired', async () => {
+    const dir = new MemoryDirectory()
+    const picture = `media/${HASH}.png`
+    await writePackageFolder(dir, doc({ [picture]: 'pixels' }))
+    const media = await dir.directory('media')
+    // the file was cut to nothing
+    media.entries.set(`${HASH}.png`, new Uint8Array())
+    media.reads.length = 0
+    const saved = await writePackageFolder(dir, doc({ [picture]: 'pixels' }))
+    expect(saved.written).toEqual([picture])
+    expect(media.reads).toEqual([])
+    expect(strFromU8(await media.read(`${HASH}.png`))).toBe('pixels')
+  })
+
+  it('a folder opens as the entries its package owns: a note beside it is left out, and kept', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
+    await dir.write('notes.txt', strToU8('Summary\n=======\n'))
+    const opened = await openPackageFolder(dir, [DOC])
+    expect(opened.has('notes.txt')).toBe(false)
+    expect(opened.has('parts/a.gdt')).toBe(true)
+    // the unchanged save of what opened: nothing in the way, the note stays
+    dir.reset()
+    expect(await writePackageFolder(dir, opened)).toMatchObject({ written: [], removed: [] })
+    expect(strFromU8(await dir.read('notes.txt'))).toBe('Summary\n=======\n')
+    expect((await openPackageFolder(dir, [DOC])).has('notes.txt')).toBe(false)
+  })
+
   it('a folder over its reader limits by the listed sizes is read not at all', async () => {
     const dir = new MemoryDirectory()
     await writePackageFolder(dir, doc({}))

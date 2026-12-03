@@ -5,7 +5,12 @@
 import { enc } from '@gladoffice/gladformat'
 import { describe, expect, it } from 'vitest'
 import { listingOf } from '@gladoffice/platform/package-entries'
-import { gladsheetFolderFormat, gladsheetListedEntries, xlsxToGladsheet } from '../src/index'
+import {
+  checkGladsheet,
+  gladsheetFolderFormat,
+  gladsheetListedEntries,
+  xlsxToGladsheet,
+} from '../src/index'
 import { orders, xlsxOf } from './book'
 
 const book = () => xlsxToGladsheet(xlsxOf(orders({ rows: 6 })))
@@ -36,5 +41,10 @@ describe('the .gladsheet folder format', () => {
     expect(reads).not.toContain('notes.txt')
     expect(reads).not.toContain('big/log.txt')
     expect(reads).toContain('workbook.json')
+  })
+
+  it('a conflict-marker line in a note beside the workbook never refuses it', () => {
+    const saved = new Map(book()).set('notes.txt', enc('Summary\n=======\n'))
+    expect(checkGladsheet(saved).filter((issue) => issue.severity === 'error')).toEqual([])
   })
 })

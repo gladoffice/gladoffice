@@ -90,7 +90,7 @@ package root swapped for a link after the start is never written through`); what
     part: a text or xml part's file, an xml part's entities, a set part's folder, never a
     set part's `file` (`owns only what the decoder reads of a part: a set part its folder, never
 a file field`), the raw
-    fragments its blocks name and the media its text names), `gladsheetListedEntries` (what
+    fragments its blocks name and the media its relationships name, by `referencesOf`), `gladsheetListedEntries` (what
     the workbook reader reads: `mimetype`, `workbook.json`, `names.txt`, `media.txt` and its
     media, each sheet and the cache of a sheet that is there, the styles and the layout
     marks) and, for `.glad`, the entries its reader reads (the pages it lists, the media its
@@ -363,12 +363,25 @@ keeps every file`; `a manifest its reader refuses owns nothing`). A `.glad` medi
     handed to the platform at startup (`setPackageFormats`) and awaited by the writer at
     save; no editor frame registers anything (`a fresh session edits an existing folder and
 saves it`). Without a format a save removes and writes over nothing (`without its format in
-the table a save writes over nothing and removes nothing`). A `.gladdoc`'s raw fragments are
-    owned only as its decoder names them (`parseBlocks`, then `linesToItems`: a block's `x`,
-    a run's `x`, an `⟦x:…⟧` atom), never by a sentence that looks like one (`a raw fragment is
-owned when a block names it as the decoder reads it, never by prose`), and the structure
-    check finds a missing fragment the same way, so such a sentence never refuses open or save
-    (`a sentence that looks like a raw reference never refuses open or save`). The `.glad` format
+the table a save writes over nothing and removes nothing`). What a `.gladdoc`'s text
+    references comes from one reader, `referencesOf` (`packages/gladdoc/src/refs.ts`), built on
+    the decoder: the raw fragments its blocks name (`parseBlocks`, then `linesToItems`: a
+    block's `x`, a run's `x`, an `⟦x:…⟧` atom) and the media its relationships name (a symbolic
+    internal relationship attribute, `@image:media/…`, of an xml part, an entity or a raw
+    fragment, and a `rels.txt` line). Ownership, the structure check's missing entries and the
+    encoder's raw entries use only it; no source of the package scans text for `media/`,
+    `raw/` or `x=` (retro-desktop review r7; `no source of the package scans text for media/,
+raw/ or x= with a pattern`). A sentence that looks like a reference names nothing: it never
+    owns a file and never refuses open or save (`a raw fragment is owned when a block names it
+as the decoder reads it, never by prose`; `a sentence that looks like a raw reference never
+refuses open or save`; `a path in a sentence never owns a medium, nor needs one`;
+    `"Example x=0123456789abcdef" opens, edits and saves through the encoder`). A file the
+    reader does not read is invisible to every path: the checkers look for conflict markers
+    only in the files their reader reads (`a conflict-marker line in a note beside the package
+never refuses it`; the `.gladsheet`'s too), and a folder opens as the entries its package
+    owns, so an editor's unchanged Save never writes a note back (`a folder opens as the
+entries its package owns: a note beside it is left out, and kept`; `a note beside the
+package is never the editor’s: an unchanged save and the reopen work`). The `.glad` format
     runs the reader itself on the JSON, every check but the media hashes, so a manifest the
     reader refuses (its `format`, `schema` or a field) owns nothing (`a manifest is checked as
 the reader checks it: format, schema and fields`). What each reader reads (the rules its checker warns `unknown-entry` by) has
@@ -447,14 +460,19 @@ written`).
 file and before any removal`). A file is compared with what is there only when the sizes
     are the same, and read no further than that size; otherwise it is written unread (`a huge
 file the save replaces is never read`). No medium is ever read by a save: a
-    `media/<16 hex>.<ext>` name is its bytes' hash, so the same name holds the same bytes and
-    is neither read nor compared (`an unchanged medium is never read, at the same length
-either: its name is its hash`); the format is given the listing's names and a bounded
+    `media/<16 hex>.<ext>` name is its bytes' hash, so the same name at the same listed size
+    holds the same bytes and is neither read nor compared (`an unchanged medium is never read,
+at the same length either: its name is its hash`); at another size it is written again,
+    unread, which repairs a damaged one (`a medium of another size under its name is written
+again, unread: a damaged one repaired`, the CLI's too); the format is given the listing's names and a bounded
     reader, and reads only the text it needs (the manifest, the pages, the index files: `a
 save reads no medium, kept or replaced`). The CLI does the same with the same lazy
     `{ names, read }`: it keeps no old file in memory, reads one only when the format asks or a
     write over it compares, and only while it is still the file its listing found (`a save
-never reads a medium it keeps or a file it does not own`).
+never reads a medium it keeps or a file it does not own`). `convert --force` into a folder
+    reads the previous document the same way (`readOwnedFolder`: only the files it owns), so
+    an unreadable note beside it does not matter (`convert --force over a folder never reads a
+file the document does not own`).
   - **Line ends** (2026-11-25; retro review round 3): a text entry (`.gdt`, `.gst`, `.json`,
     `.txt`, `.xml`, `.rels`, `.tsv`, `mimetype`) is written with the line ends it had when the
     folder was read (opened or last saved): `lineEnds`, the CRLF entries the platform recorded
