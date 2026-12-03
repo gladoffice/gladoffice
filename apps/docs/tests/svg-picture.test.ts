@@ -21,7 +21,7 @@ import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-doc
 import { contextMenuItems } from '../src/renderer/context-menu-model'
 import { openLinkedSvgPicture } from '../src/web-svelte/linked-picture'
 import { linkHost, svgEditing } from '../src/web-svelte/link-host'
-import { insertLibraryItem } from '../src/web-svelte/library-insert'
+import { insertInto, insertLibraryItem } from '../src/web-svelte/library-insert'
 
 // jsdom has no canvas: the PNG fallback is a stand-in that records what it was drawn from
 const PNG = 'iVBORw0KGgo='
@@ -239,6 +239,71 @@ it('a library picture goes where the caret was when it arrived, never over text 
   expect(slow).toHaveBeenCalled()
   expect(pictureAt(editor)).toBeTruthy()
   expect(editor.state.doc.textContent).toContain('Body')
+})
+
+const iconFile: OfficeFile = {
+  id: 'icon',
+  name: 'Icon.svg',
+  bytes: new TextEncoder().encode(ICON),
+  mimeType: 'image/svg+xml',
+  lastModified: 1,
+}
+const pictures = (editor: Editor) => {
+  let count = 0
+  editor.state.doc.descendants((node) => {
+    if (node.type.name === 'docProtected' && node.attrs.blockType === 'image') count++
+  })
+  return count
+}
+
+it('the place is taken when the item arrives, before its code loads: text selected during the load stays', async () => {
+  // review r2 P1-1: the selection made while the module loaded must not be the place
+  const { editor } = await blankDocument()
+  editor.commands.setTextSelection(1)
+  const arrived = editor.state
+  editor.commands.selectAll()
+  const item = { library: 'svg-assets', file: iconFile } as const
+  expect(await insertLibraryItem(editor, item, () => true, { rasterize }, arrived)).toBe(true)
+  expect(pictures(editor)).toBe(1)
+  expect(editor.state.doc.textContent).toContain('Body')
+})
+
+it('a document changed meanwhile gets the picture as a new last block, its last picture kept', async () => {
+  // review r2 P1-2: a document ending in a picture, edited while the SVG rasterises
+  const { editor } = await blankDocument()
+  editor.commands.setTextSelection(1)
+  const item = { library: 'svg-assets', file: iconFile } as const
+  await insertLibraryItem(editor, item, () => true, { rasterize })
+  // make the picture the last block
+  const last = editor.state.doc.lastChild!
+  if (last.type.name !== 'docProtected')
+    editor.view.dispatch(
+      editor.state.tr.delete(
+        editor.state.doc.content.size - last.nodeSize,
+        editor.state.doc.content.size,
+      ),
+    )
+  expect(editor.state.doc.lastChild!.type.name).toBe('docProtected')
+  editor.commands.setTextSelection(1)
+  const typing = vi.fn(async (text: string, width: number, height: number) => {
+    editor.commands.insertContentAt(1, 'X')
+    return rasterize(text, width, height)
+  })
+  expect(await insertLibraryItem(editor, item, () => true, { rasterize: typing })).toBe(true)
+  // the first picture is still there, the new one after it, the typing kept
+  expect(pictures(editor)).toBe(2)
+  expect(editor.state.doc.textContent).toContain('X')
+})
+
+it('a document that cannot take the item now opens it as a new file', async () => {
+  // Read Mode (review r2 P2-8): never dropped
+  const { editor } = await blankDocument()
+  editor.setEditable(false)
+  const openNew = vi.fn()
+  const item = { library: 'pictures', file: { ...iconFile, mimeType: 'image/png' } } as const
+  expect(await insertInto(() => editor, item, editor.state, openNew)).toBe(false)
+  expect(openNew).toHaveBeenCalledWith(expect.objectContaining({ name: 'Icon.svg' }))
+  expect(pictures(editor)).toBe(0)
 })
 
 it('the menu offers Edit in the SVG Vector editor only on svg pictures with linked tabs and the SVG switch', async () => {

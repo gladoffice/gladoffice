@@ -131,8 +131,7 @@ export async function mountEditor(
       : error
   let disposed = false
   const cleanups: Array<() => void> = []
-  // the shell's linked tabs and libraries (link-host.ts)
-  cleanups.push(useHostLinks(context))
+  cleanups.push(useHostLinks(context)) // the shell's linked tabs and libraries (link-host.ts)
   let agent: ReturnType<typeof createDocsAgentMount>
   const dispose = () => {
     if (disposed) return
@@ -859,11 +858,12 @@ export async function mountEditor(
       get agentTrack() {
         return agent?.track
       },
-      insertLibraryItem: async (item) =>
-        void (await import('../web-svelte/library-insert')).insertInto(
-          () => (disposed ? undefined : controller?.editor),
-          item,
-        ),
+      insertLibraryItem(item) {
+        const current = () => (disposed ? undefined : controller?.editor)
+        const at = current()?.state // the place, taken before anything loads (docs-insert-ui.md)
+        const load = import('../web-svelte/library-insert')
+        return load.then((m) => void m.insertInto(current, item, at, context.openNew))
+      },
       // the workspace control's Undo and Redo (agent-rpc.md), without moving focus out of the dock
       undo() {
         const editor = controller?.editor

@@ -6,8 +6,9 @@
  * (SVG pictures). Loaded on the first insert, never in Docs' first open.
  */
 import type { Editor } from '@tiptap/core'
-import { Selection } from '@tiptap/pm/state'
-import type { LibraryInsertItem } from '@gladoffice/platform'
+import type { EditorState, Transaction } from '@tiptap/pm/state'
+import { TextSelection } from '@tiptap/pm/state'
+import type { LibraryInsertItem, OfficeFile } from '@gladoffice/platform'
 import { toBase64 } from '@gladoffice/platform/base64'
 import {
   insertImageFromDataUrl,
@@ -18,37 +19,68 @@ import { t } from '@gladoffice/docs-core/i18n/locale'
 
 /**
  * The mount's `insertLibraryItem`: into the editor `current` gives (none once the tab is
- * closed), while it is still that editor.
+ * closed) at `at`, its state when the item arrived (taken before this module loaded). A
+ * document that cannot take it now (Read Mode, protected) opens the item as a new file
+ * instead (`openNew`), never dropping it.
  */
 export async function insertInto(
   current: () => Editor | undefined,
   item: LibraryInsertItem,
+  at: EditorState | undefined,
+  openNew?: (file: OfficeFile) => void,
 ): Promise<boolean> {
+  if (item.library !== 'pictures' && item.library !== 'svg-assets') return false
   const editor = current()
   if (!editor || editor.isDestroyed) return false
-  return insertLibraryItem(editor, item, () => current() === editor)
+  if (!editor.isEditable) {
+    openNew?.({ ...item.file, id: crypto.randomUUID() })
+    return false
+  }
+  return insertLibraryItem(editor, item, () => current() === editor, {}, at)
 }
 
 /**
- * Insert a library item where the caret was when it arrived (the choice); false when it is
- * none of Docs' or the editor went away. A caret moved or text selected while the picture was
- * being prepared does not move it, and never has the picture replace that text; when the
- * document itself changed meanwhile, the picture goes at its end (docs-insert-ui.md, Picture).
+ * A collapsed caret at `pos` in `tr`'s document: in a text block as it is; between blocks
+ * (a picture was selected, the document's end) in a new empty paragraph there, so the
+ * picture goes in as a new block and never replaces a node or a selection.
+ */
+function caretAt(tr: Transaction, pos: number): Transaction {
+  if (tr.doc.resolve(pos).parent.isTextblock)
+    return tr.setSelection(TextSelection.create(tr.doc, pos))
+  const paragraph = tr.doc.type.schema.nodes.docParagraph
+  if (paragraph) tr.insert(pos, paragraph.create())
+  return tr.setSelection(TextSelection.create(tr.doc, paragraph ? pos + 1 : pos))
+}
+
+/**
+ * Insert a library item at the place it was chosen for: a collapsed position, never a
+ * selection range (`at`, the editor's state when the item arrived; now when absent). Text
+ * selected meanwhile is never replaced; a document changed meanwhile gets the picture at
+ * its end, as a new block after the last one (docs-insert-ui.md, Picture). False when it is
+ * none of Docs' or the editor went away.
  */
 export async function insertLibraryItem(
   editor: Editor,
   item: LibraryInsertItem,
   isCurrent: () => boolean,
   deps: { rasterize?: SvgRasterizer } = {},
+  at: EditorState = editor.state,
 ): Promise<boolean> {
   if (item.library !== 'pictures' && item.library !== 'svg-assets') return false
-  const chosenIn = editor.state.doc
-  const chosenAt = editor.state.selection.getBookmark()
+  // the document and the collapsed position the picture is for; after each check, the ones
+  // this placed (its own empty paragraph is no change by the user)
+  let doc = at.doc
+  let pos = at.selection.from
   const atChoice = () => {
     if (!isCurrent() || editor.isDestroyed) return false
     const { state } = editor
-    const wanted = state.doc === chosenIn ? chosenAt.resolve(state.doc) : Selection.atEnd(state.doc)
-    if (!wanted.eq(state.selection)) editor.view.dispatch(state.tr.setSelection(wanted))
+    const where = state.doc === doc ? pos : state.doc.content.size
+    const { selection } = state
+    const inText = state.doc.resolve(where).parent.isTextblock
+    if (!(inText && selection.empty && selection.from === where))
+      editor.view.dispatch(caretAt(state.tr, where))
+    doc = editor.state.doc
+    pos = editor.state.selection.from
     return true
   }
   const { file } = item
