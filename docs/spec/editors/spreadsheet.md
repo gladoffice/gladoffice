@@ -964,15 +964,26 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     workbook's calcChain relationship names (relative or package-absolute, any path,
     any letter case, its attributes in either quote), with its content type and
     relationship. Only a live relationship of the OOXML calcChain type (transitional or
-    strict) names the chain: never a file name, a commented-out element or another
-    type ending in `calcChain`; a part another workbook relationship names (a worksheet
-    stored as `xl/CalcChain.xml`) is never taken for it, and an external link with the
-    same target text survives. A workbook without a chain relationship is saved without
-    reading `[Content_Types].xml`. Worksheets are the parts the workbook's relationships
-    name, in any folder and letter case: a row or column change shifts references in a
-    sheet under `xl/WorkSheets/` or even `xl/charts/` as a worksheet, and deleting a sheet
-    such a worksheet references is refused. A sheet rename rewrites the name attribute
-    in either quote, and the workbook's relationships are read in either quote. Excel
+    strict) names the chain: never a file name, a commented-out element, a processing
+    instruction or another type ending in `calcChain`; a part another workbook
+    relationship names (a worksheet stored as `xl/CalcChain.xml`) is never taken for it,
+    and an external link with the same target text survives. A workbook without a chain
+    relationship, and a save that only renames sheets, never reads `[Content_Types].xml`.
+    The package's own XML (relationships, content-type overrides, the workbook's sheet
+    list) is read as XML by one reader, `@gladoffice/ooxml-repair/opc` on the repair's
+    tokenizer: comments, processing instructions and CDATA name nothing, attributes read
+    in either quote with their escapes decoded, elements may close with an end tag and
+    carry any prefix, and an element is removed as the span it covers, never by a
+    pattern that could match a commented copy. The workbook's sheets and relationships
+    are parsed once per save. Worksheets and charts are the parts relationships of those
+    Office types name, under any name, extension and letter case, never a file name: a
+    row or column change shifts references in a sheet stored as `xl/WorkSheets/…`,
+    `xl/charts/…` or `xl/custom/data.part`, a vendor part in a worksheets folder is left
+    alone, and deleting a sheet such a worksheet references is refused. A save never
+    adds a part whose name differs from an existing part's only in letter case (it is
+    refused), and a new sheet's part name skips names taken in any case. A sheet rename
+    rewrites the name attribute in either quote; single-quoted sheet ids count when a
+    new sheet takes the next one. Excel
     rebuilds the chain and recalculates every formula on open, so a cached value the
     engine could not refresh is never what Excel shows. An
     unedited save keeps each part byte-identical, including its namespace declarations,
@@ -987,20 +998,25 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     recompressed), so the reader and the save planner see the same names: the parts
     they open by a fixed name (`[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`,
     its relationships, `xl/styles.xml`, `xl/sharedStrings.xml`, `xl/theme/theme1.xml`;
-    `fixed-parts.ts`) take that name when a relationship of their own type (styles for
-    `xl/styles.xml`, …) or none names them; every other entry, a worksheet stored as
-    `xl/Styles.xml` included, takes the spelling its relationship gives it, resolved
-    from the name its source part keeps, else its `[Content_Types].xml` override. An
-    entry keeps the first name that finds it: an override never renames a part a
-    relationship already found. The check costs a well-spelled workbook one read of its
-    root and workbook relationships: only a package without the exact content-types
-    name, with an entry differing from a fixed name only in case (`xl/sharedstrings.xml`),
-    or with a capital beyond Office's own spellings (`sharedStrings`, `calcChain`, …) in
-    an entry name or in one of those relationships' targets, reads every relationship
-    part. Case variants of one name are grouped in one pass. The Office compatibility
+    `fixed-parts.ts`) take that name when Office's relationship of their own type (styles
+    for `xl/styles.xml`, …; never another producer's type ending the same way) or none
+    names them; every other entry, a worksheet stored as `xl/Styles.xml` included, takes
+    the spelling its relationship gives it, resolved from the name its source part
+    keeps, else its `[Content_Types].xml` override. An entry keeps the first name that
+    finds it: an override never renames a part a relationship already found, and a
+    relationship inside a comment or processing instruction names nothing. The check
+    reads a well-spelled workbook's relationship parts once: only a package without the
+    exact content-types name, with an entry differing from a fixed name only in case
+    (`xl/sharedstrings.xml`), or with a relationship target (in any relationship part)
+    that names an entry only in another letter case, `calcChain.xml` for
+    `xl/calcchain.xml` included, loads the exact pass; no file-name spelling decides it.
+    Case variants of one name are grouped in one pass. The Office compatibility
     repair compares part names without letter case too (and finds the text of a
-    mis-cased source part, and a target stored with its percent escapes as written), so
-    it never drops a live relationship or an override whose part differs only in case.
+    mis-cased source part, a target stored with its percent escapes as written, keyed
+    under that stored spelling for its override, and a target written with XML escapes
+    such as `R&amp;D.png`), and a source that names the id in either quote keeps its
+    relationship, so it never drops a live relationship or an override whose part
+    differs only in case.
     The open session, its saves and an
     unedited export carry the corrected names; nothing is refused. Where
     (`apps/sheets/src/web/part-case.ts`, `partCaseFixed` and task `partCase` in
@@ -1014,15 +1030,36 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     `a mis-cased standard part is renamed to its standard spelling`,
     `targets resolve from the stored name of the part that holds the relationship`,
     `many case variants of one name are grouped in linear time and none is renamed`,
-    `a well-spelled workbook reads only its root and workbook relationships`,
+    `a well-spelled workbook reads only its relationship parts`,
     `lowercase entries a relationship names with capitals are renamed`,
     `a worksheet stored under a fixed part name keeps the name its relationship gives it`,
     `a lowercase standard part is renamed to the standard spelling its readers open`,
-    `keeps a relationship and an override whose part differs only in letter case` and
-    `keeps a mis-cased part's referenced relationship and a literally escaped target`
+    `an entry its relationship names with standard capitals is renamed to them`,
+    `an entry a deeper relationship names with other capitals is renamed`,
+    `a vendor relationship type never claims a fixed part name`,
+    `a relationship in a processing instruction or a comment names no part`,
+    `keeps a relationship and an override whose part differs only in letter case`,
+    `keeps a mis-cased part's referenced relationship and a literally escaped target`,
+    `a target spelled with an XML escape names the part stored with that character`,
+    `a reference in single quotes keeps its relationship` and
+    `a part stored with a literal percent escape gets the override its relationship needs`
     (ooxml-repair) and `the corpus file with mis-cased parts opens, saves an edit and
 reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gateway
-    tests `a cell edit keeps a worksheet stored under the calculation chain name`,
+    tests (`apps/sheets/tests/xlsx-package-parts.test.ts`)
+    `a processing instruction names no relationship`,
+    `a chain relationship and override written with end tags go with the chain`,
+    `the live chain relationship and override go, not commented copies before them`,
+    `a rename alone never reads the content types`,
+    `a worksheet stored under any name and extension is shifted`,
+    `a part in the worksheets folder no relationship names is left alone`,
+    `deleting a sheet a worksheet its relationship names in another letter case references is refused`,
+    `worksheet lookups parse the workbook relationships once per save`,
+    `a save never adds a part whose name differs from an existing one only in letter case`,
+    `a new sheet is never given the name of a part spelled with other capitals`,
+    `a sheet added next to single-quoted sheet ids gets an id of its own`,
+    `the basic reader reads single-quoted sheet names`,
+    `an edit saves when the prefixed workbook relationships declare their prefix in single quotes`,
+    `a cell edit keeps a worksheet stored under the calculation chain name`,
     `a cell edit drops a calculation chain stored at another path`,
     `a cell edit drops a calculation chain whose relationship uses single quotes`,
     `a row deletion shifts references in a worksheet stored under a mis-cased folder`,

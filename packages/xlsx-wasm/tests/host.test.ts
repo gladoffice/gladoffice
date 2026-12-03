@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { serialize } from 'node:v8'
 import { describe, expect, it, vi } from 'vitest'
 import { serveEngine, type EngineScope } from '../src/host'
