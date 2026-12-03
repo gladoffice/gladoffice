@@ -137,6 +137,21 @@ describe('ZIP64 fields the other readers would take differently', () => {
     )
     unmarked.writeUInt32LE(0, central + 42)
     await expect(assertZipInflatesWithinLimits(unmarked, LIMITS)).rejects.toThrow(/zip64/i)
+    // a marker the field holds no value for
+    const short = toZip64(await onePart(300), undefined, ['usize', 'csize'])
+    short.writeUInt32LE(0xffffffff, short.lastIndexOf(Buffer.from(NAME)) - 46 + 42)
+    await expect(assertZipInflatesWithinLimits(short, LIMITS)).rejects.toThrow(/zip64/i)
+  })
+
+  it("opens an ordinary ZIP64 entry that moves only its sizes, as Go's zip64.zip does", async () => {
+    // Go's archive/zip testdata zip64.zip and zip64-2.zip: both sizes in the ZIP64 field,
+    // the local header offset an ordinary 32-bit value
+    const sizes = toZip64(await onePart(300), undefined, ['usize', 'csize'])
+    expect(await opens(sizes)).toBe(300)
+    await expect(assertZipInflatesWithinLimits(sizes, LIMITS)).resolves.toBeUndefined()
+    expect(readCentralDirectory(sizes)).toMatchObject([{ name: NAME, usize: 300 }])
+    const liar = toZip64(await onePart(1024 * KB, 300), undefined, ['usize', 'csize'])
+    await expect(assertZipInflatesWithinLimits(liar, LIMITS)).rejects.toThrow(/inflates past/)
   })
 
   it('refuses a locator just before a plain end record, which fflate would follow', async () => {

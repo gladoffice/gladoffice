@@ -129,9 +129,15 @@ export async function assertZipInflatesWithinLimits(
     }
   }
   // Directories carry no payload and JSZip's own gate does not count them. One that
-  // inflates to anything is refused: other unzippers (fflate) inflate it all the same.
+  // declares or inflates to anything is refused: other unzippers inflate it all the same,
+  // and fflate's unzipSync allocates what it declares (templates, compressed MusicXML), so
+  // a directory may declare 0 bytes only and adds nothing to the declared limits.
   for (const part of scanned) {
     if (!part.name.endsWith('/')) continue
+    if (part.usize !== 0)
+      throw new Error(
+        `zip rejected: directory entry ${part.name} declares ${part.usize} uncompressed bytes`,
+      )
     if (part.csize > 0 && !(await inflatesToNothing(bytes, part)))
       throw new Error(`zip rejected: directory entry ${part.name} carries data`)
   }
