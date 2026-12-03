@@ -24,7 +24,7 @@ import { CliError, EXIT } from './result'
  * Refuse a path below `root` whose folders (or the entry itself) include a link: the write
  * would land outside the package folder, and outside the allowed roots.
  */
-export function assertNoLink(root: string, name: string): void {
+function assertNoLink(root: string, name: string): void {
   const parts = name.split('/')
   for (let at = 1; at <= parts.length; at++) {
     let link: boolean
@@ -48,7 +48,7 @@ export function assertNoLink(root: string, name: string): void {
  * put there after a look is refused, not waited on) and without following a link, judged by
  * that handle: at most `max` bytes, never more than the file held when it was opened.
  */
-export function readRegularFile(path: string, max = Number.MAX_SAFE_INTEGER): Uint8Array {
+function readRegularFile(path: string, max = Number.MAX_SAFE_INTEGER): Uint8Array {
   // O_NONBLOCK and O_NOFOLLOW are POSIX's; Windows has no FIFO to wait on
   const fd = openSync(
     path,
