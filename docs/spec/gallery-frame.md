@@ -30,7 +30,9 @@ below is unchanged.
     icon, a count, and children that a fold button hides and shows. The chosen one is
     marked (`aria-current="page"`). A category is a link when the host gives addresses
     (the template gallery: `galleryHref`, `plainClick`), otherwise a button;
-  - the **heading** (`h1`): the chosen category's name, or the host's title;
+  - the **heading** (`h1`): the chosen category's name, or the host's title; a host's
+    `headingAside` snippet sits at the right of it on the same row (the shell's library
+    mode dropdown, libraries.md, 3); without one the heading is as before;
   - the **search box** (magnifier, placeholder, Clear ✕ while it has text);
   - the host's **filter row** and **active-filter chips** (snippets) under it;
   - under 64rem the rail is hidden and the categories are a row of **chips** that scroll

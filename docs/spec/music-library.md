@@ -701,8 +701,9 @@ handle only a plain click` (`apps/music/tests/ui2.test.ts`).
   marked to save as a new file first.
 
 - Opened from the music editor (File › Music library…, the Library control), the address
-  carries `from=<tabId>` and Open follows the libraries' rule (libraries.md, 3): a copy
-  replaces an empty score in its tab, a score with content asks first.
+  carries `new=<tabId>` (the former `from=` is read as it) and Open follows the libraries'
+  rule (libraries.md, 3): a copy replaces an empty score in its tab and opens in a new tab
+  beside a score with content, without asking (2026-12-03).
 
 ## Agent tools
 

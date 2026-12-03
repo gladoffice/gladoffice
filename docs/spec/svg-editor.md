@@ -1369,8 +1369,12 @@ format: [svg-asset-library.md](svg-asset-library.md).
   a new SVG tab, named `<name in the reader's language>.svg`, whose first save asks where.
   The new link `#/new/svg?assets` opens the same dialog over Home.
 - **Since 2026-11-18** the dialog is the shell's SVG vector asset library at `#/svg-assets`
-  (libraries.md); File › New from asset… opens it `from` this tab and a chosen asset follows
-  its rule (3). The Assets button keeps inserting through `pickSvgAsset`.
+  (libraries.md); File › New from asset… opens it with `new=` this tab and a chosen asset
+  follows its rule (3). The Assets button keeps inserting through `pickSvgAsset`.
+- **Since 2026-12-03** the library's mode dropdown (libraries.md, 3) can insert into any SVG
+  Vector tab: an asset that reaches a tab no Assets button is waiting in comes as
+  `insertLibraryItem` and is inserted as below (`insertAsset`). Acceptance: `a library asset
+  sent to the SVG editor joins the drawing as one group` (`apps/svg/tests/library-insert.test.ts`).
 - **The SVG Vector editor's Assets button** (owner decision, 2026-11-17; shell.md, Editor
   families › Library button): right after Quick access, **Assets** (tooltip "Insert from
   SVG assets", `data-library-button`) opens the same dialog in insert mode (the editor

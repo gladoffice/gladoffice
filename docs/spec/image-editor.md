@@ -1255,9 +1255,18 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
   (`#/new/image?library`, below), whose choice becomes that new image. It replaced the
   former "Open from image library" row next to Open.
 - **Since 2026-11-18** New from image library… and Home's count open the shell's image
-  library at `#/pictures` (libraries.md); a chosen picture follows its rule (3): applied in
-  an empty tab, asked about in one with content. The two items here describe the earlier
-  flow; the editor's own Insert from image library (a layer) keeps the browser.
+  library at `#/pictures` (libraries.md); New from image library… opens it at
+  `#/pictures?new=<tabId>` and a chosen picture follows its rule (3): applied in an empty
+  tab, a new tab beside one with content (never a question, since 2026-12-03). The two items
+  here describe the earlier flow.
+- **Since 2026-12-03** (owner decision) the editor has **no browser of its own**: Insert from
+  image library and the library button open the shell's image library at
+  `#/pictures?insert=<tabId>` (`EditorContext.openLibrary('pictures', { insert: true })`;
+  libraries.md, 3 and 5), whose mode dropdown starts on Insert into this tab. The chosen
+  picture comes back as `insertLibraryItem` and is placed as below. Without the shell (the
+  Edit image modal of Docs, Sheets, PDF and the design editors) there is no Insert from
+  image library: the command and the button exist only where the host can open the library
+  (the Image tab).
 - **`#/new/image?library`** (Home's Image card count; shell.md, Library count buttons;
   owner decision, 2026-11-15): a new Image tab whose browser opens at once in the Open mode
   (the shell's tab template `library`, as `#/new/3d?scenes`). The chosen picture becomes
@@ -1268,11 +1277,12 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
 - **The library button** (Image tab only, right after Quick access; shell.md, Editor
   families › Library button; owner decision, 2026-11-17): **Image library**, a pictures
   icon, tooltip "Insert from image library"; it runs Insert from image library.
-- **Insert from image library** (the Image menu; Image tab and Edit image modal):
+- **Insert from image library** (the Image menu; the Image tab only):
   places the chosen picture as a new layer named after it, centred and scaled down to fit
   as Add picture as layer does, makes it the active layer and chooses the Move tool, so it
-  can be moved and transformed at once. One undo step.
-- **The browser** is a dialog with (since 2026-11-17 in the gallery frame, with the subject
+  can be moved and transformed at once. One undo step. A picture that cannot be read says
+  "The image could not be loaded." over the canvas.
+- **The browser** (the shell's image library view, `PictureBrowser`) is a dialog with (since 2026-11-17 in the gallery frame, with the subject
   groups as its category rail: [gallery-frame.md](gallery-frame.md), The image library browser):
   - one text box that searches everything: subject, styles (their names and aliases),
     keywords (typical pictures' tags among them), colour names and kind, through the
@@ -3174,9 +3184,9 @@ Image library (`tests/library.test.ts`):
 - `with a German interface the picture browser finds pictures for a Chinese and a Spanish word`
   (`packages/templates/src/picture-library.test.ts`)
 - `the library browser shows 60 pictures and more as it scrolls`
-- `insert from the image library adds a fitted layer as one undo step and chooses Move`
-- `open from the image library opens the picture as a new document`
-- `a new image with the library template opens the browser and the choice becomes its image`
+- `Insert from image library opens the shell's image library to insert here`
+- `a library picture sent to the Image tab is a fitted layer, one undo step, Move chosen`
+- `the Edit image modal has no Insert from image library`
 - `the library new link makes an Image tab with the library template` (`apps/web/tests/new-links.test.ts`)
 
 Hosts (`apps/docs`, `apps/sheets`, `packages/artboard`, `apps/pdf`):

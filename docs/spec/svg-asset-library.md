@@ -1139,6 +1139,11 @@ document opened from an asset (section 11):
 
 ## 13. Native insert (Design, Slides, Website & App, Video)
 
+The shell's SVG vector asset library (`#/svg-assets`) chooses where an asset goes with its
+mode dropdown (owner decision, 2026-12-03; libraries.md, 3): New file (a new SVG Vector tab,
+or an empty one it was opened from), or Insert into an open SVG Vector, Design, Slides,
+Website & App or Video tab, as below there and as the Assets button in the SVG Vector editor.
+
 - An asset in this format (it has `<gladoffice:asset>` metadata) chosen from the SVG assets
   source, or dropped or uploaded as a file, is inserted as **native elements**, not as one
   SVG picture: one group element named after the asset, holding one group per bone group
