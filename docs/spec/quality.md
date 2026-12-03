@@ -439,7 +439,8 @@ Owner decision, 2026-11-01. Widths are CSS pixels of the viewport.
   fluid widths and wrap long text, including licence links and connector commands.
 - An editor's top bar fits 320 px: on a phone the right-hand cluster of the design
   editor (Slides, Design, Web) shrinks and slides inside its own row instead of pushing
-  the page sideways, and Presenter view (a second window) is left out below 640 px.
+  the page sideways, and the present menu's Presenter view (a second window) is left out
+  below 640 px.
   Acceptance (`e2e/web/narrow.spec.ts`): `<editor> fits a 320 px phone and its File menu
 opens inside the window`, for every editor.
 - Acceptance (`e2e/web/narrow-site-pages.spec.ts`): `Home and the template library have
@@ -1956,7 +1957,7 @@ drafts of its own.
   Mesh warp, Liquify, a Move frame or a text box is open (a capture would apply it; acceptance:
   `a background capture waits while a picture warp is open`) or a press is held (a stroke, a
   drag: the capture never cuts it, however long it lasts; `a press held is a reason for a
-  recovery copy to wait: held() until its release`), or while a long action holds the editor
+recovery copy to wait: held() until its release`), or while a long action holds the editor
   (an agent's batch, Smart Upscale & Enhance's dialog: the copy would hold what may roll back).
   Design never
   waits. A text box being typed in on a slide or a design is captured as typed and stays

@@ -278,8 +278,6 @@ export default {
   'Show notes': 'إظهار الملاحظات',
   'Hide notes': 'إخفاء الملاحظات',
   'Presenter view': 'عرض مقدم العرض',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'عرض مقدم العرض: الملاحظات والشريحة التالية هنا، والشرائح في نافذة ثانية',
   'Slide {n} of {count}': 'الشريحة {n} من {count}',
   'Elapsed time': 'الوقت المنقضي',
   'Restart timer': 'إعادة تشغيل المؤقت',
@@ -1183,6 +1181,7 @@ export default {
   Summary: 'ملخص',
   'Return to zoom': 'العودة إلى التكبير/التصغير',
   'Slide show options': 'خيارات عرض الشرائح',
+  'Normal|slide show': 'Normal',
   'From beginning': 'من البداية',
   'From current slide': 'من الشريحة الحالية',
   'Next placeholder': 'العنصر النائب التالي',

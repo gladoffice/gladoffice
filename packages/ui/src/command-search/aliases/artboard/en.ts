@@ -8,7 +8,8 @@ export default {
   'toolbar.top.Export': 'download, save as, publish, png, jpg, pdf, pptx, mp4, gif, html',
   'toolbar.top.Present': 'slideshow, slide show, play, full screen, fullscreen, presentation mode',
   'toolbar.top.Play full screen': 'preview, watch, play video, fullscreen, present',
-  'toolbar.top.Presenter view': 'speaker view, presenter mode, second screen, notes view',
+  // the present menu's row; its Alt+F5 is the listed command
+  'shortcut.Presenter view': 'speaker view, presenter mode, second screen, notes view',
   'toolbar.top.Resize video': 'change size, dimensions, aspect ratio, format',
 
   // the File menu's own rows, and the Export dialog's formats ("Export as <format>")
@@ -133,7 +134,7 @@ export default {
   'toolbar.text.Line height & letter spacing':
     'line height, line spacing, leading, letter spacing, tracking, kerning, space before, space after, paragraph spacing',
   'toolbar.top.Slide show options':
-    'from beginning, from current slide, custom slide show, custom show, start show, slideshow, present, f5',
+    'normal, presenter view, speaker view, custom slide show, custom show, start show, slideshow, present, f5',
   'panel.tab.templates': 'layouts, starter, designs, presets, start, open template library',
   'panel.tab.elements':
     'insert, shapes, lines, arrows, table, insert table, grid, icons, symbols, qr code, charts, graph, smartart, diagram, equation, math, embed, video, audio, background music, sound effects, screen recording, image library, stock photos, svg library, illustrations, slide zoom, section zoom, summary zoom, form controls, calculated result, light field, glow, light, ambient, hero background',

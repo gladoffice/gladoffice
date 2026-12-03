@@ -277,8 +277,6 @@ export default {
   'Show notes': '显示备注',
   'Hide notes': '隐藏备注',
   'Presenter view': '演示者视图',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    '演示者视图：备注和下一张幻灯片显示在此处，幻灯片显示在第二个窗口',
   'Slide {n} of {count}': '第{n} / {count}张幻灯片',
   'Elapsed time': '已用时间',
   'Restart timer': '重新计时',
@@ -1177,6 +1175,7 @@ export default {
   Summary: '摘要',
   'Return to zoom': '返回缩放定位',
   'Slide show options': '幻灯片放映选项',
+  'Normal|slide show': 'Normal',
   'From beginning': '从头开始',
   'From current slide': '从当前幻灯片开始',
   'Next placeholder': '下一个占位符',

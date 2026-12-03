@@ -279,8 +279,6 @@ export default {
   'Show notes': 'Mostra note',
   'Hide notes': 'Nascondi note',
   'Presenter view': 'Visualizzazione relatore',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Visualizzazione relatore: note e diapositiva successiva qui, diapositive in una seconda finestra',
   'Slide {n} of {count}': 'Diapositiva {n} di {count}',
   'Elapsed time': 'Tempo trascorso',
   'Restart timer': 'Riavvia timer',
@@ -1192,6 +1190,7 @@ export default {
   Summary: 'Riepilogo',
   'Return to zoom': 'Torna allo zoom',
   'Slide show options': 'Opzioni presentazione',
+  'Normal|slide show': 'Normal',
   'From beginning': 'Dall’inizio',
   'From current slide': 'Dalla diapositiva corrente',
   'Next placeholder': 'Segnaposto successivo',

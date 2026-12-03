@@ -6,7 +6,7 @@ export default {
     '导出作品，下载成品，另存为图片，导出PNG，导出JPG，导出PDF，导出PPTX，导出MP4，导出GIF，导出HTML',
   'toolbar.top.Present': '放映幻灯片，播放幻灯片，全屏演示，幻灯片放映',
   'toolbar.top.Play full screen': '全屏播放，预览视频，全屏看视频',
-  'toolbar.top.Presenter view': '放映者模式，演示者视图，双屏演示，看演讲备注',
+  'shortcut.Presenter view': '放映者模式，演示者视图，双屏演示，看演讲备注',
   'toolbar.top.Resize video': '更改视频尺寸，调整视频宽高比，切换视频画幅，横竖屏尺寸',
   'toolbar.page.Format background': '设置页面背景，页面底图，背景图片，换背景',
   'toolbar.page.Colors': '配色方案，调色板，主题色，换配色',

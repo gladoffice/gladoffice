@@ -229,14 +229,41 @@ tweens what the slides share and fades in the rest of the new one`, `morph round
 through PowerPoint`, `every page transition, Morph included, survives saving and
 reopening`, `a template may use any page transition the editor plays, Morph included`.
 
+### Present button and its menu (Slides)
+
+Owner request, 2026-12-03 (replaces the separate Presenter view button and the menu's From
+Beginning and From Current Slide rows).
+
+- **One split button** right of Resize in a deck's top bar: one rounded rectangle with
+  Present on the left and a down arrow on the right, joined, a vertical divider between
+  them in the border's colour (theme tokens only). Each half is its own button with a
+  pointer cursor and its own keyboard focus ring. The arrow is labelled "Slide show
+  options" and says it opens a menu (`aria-haspopup`, `aria-expanded`).
+- **Present** starts the normal full-screen show from the current slide (owner decision).
+  The keys stay as they were (Starting the show, design-slides-more.md): F5 from the first
+  slide, Shift+F5 from the current one, Alt+F5 the presenter view.
+- **The arrow's menu**, in order: Normal (the same as Present: the current slide, full
+  screen); Presenter view (notes and the next slide here, the slides in a second window;
+  left out below 640 px, quality.md); a divider; then, when the deck has custom shows,
+  one row per show (Custom slide shows, below); and last Custom Slide Show…, which opens
+  the Custom Shows dialog.
+- A design keeps its plain Present button and a video its Play full screen button; neither
+  has the arrow.
+- AI parity: this is chrome only; starting a show has no agent op, and none changes.
+- **Acceptance** (`packages/artboard/src/components/toolbar/top-bar.test.ts`): `the
+Present split button starts the show from the current slide`, `the present menu lists
+Normal, Presenter view, then custom shows`, `Normal presents from the current slide and
+Presenter view opens the presenter view`, `a design has no present menu`.
+
 ### Custom slide shows (Slides P3)
 
 - **Model:** `ArtboardDocument.customShows` (`id`, `name`, `pages`: page ids in play
   order). A slide that is deleted drops out of every show.
-- **Slide show menu** (beside Present, decks only): From Beginning, From Current Slide,
-  each custom show by name, and Custom Slide Show…, PowerPoint's Custom Shows dialog: New,
-  Edit, Copy, Remove and Show. Editing a show names it and picks its slides from the deck
-  (Add, Remove, Up and Down for the order).
+- **Slide show menu** (the Present button's arrow, decks only; Present button and its
+  menu, above): after Normal and Presenter view, each custom show by name, and last Custom
+  Slide Show…, PowerPoint's Custom Shows dialog: New, Edit, Copy, Remove and Show. Editing
+  a show names it and picks its slides from the deck (Add, Remove, Up and Down for the
+  order).
 - **Playing one:** the show starts on its first slide and moves only through its slides,
   in its order (a slide listed twice plays at its first place; hidden slides stay
   hidden); Home and End go to its first and last slide. Ending the show forgets it.

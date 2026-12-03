@@ -6,7 +6,7 @@ export default {
     'downloaden, opslaan als, publiceren, PNG exporteren, JPG exporteren, PDF exporteren, PPTX opslaan, MP4 opslaan, GIF opslaan, HTML exporteren',
   'toolbar.top.Present': "diavoorstelling starten, dia's afspelen, presenteren op volledig scherm",
   'toolbar.top.Play full screen': 'video bekijken, videovoorbeeld, afspelen op volledig scherm',
-  'toolbar.top.Presenter view':
+  'shortcut.Presenter view':
     'presentatorweergave, sprekersnotities, tweede scherm, presentatormodus',
   'toolbar.top.Resize video':
     'videoformaat wijzigen, afmetingen aanpassen, beeldverhouding wijzigen',

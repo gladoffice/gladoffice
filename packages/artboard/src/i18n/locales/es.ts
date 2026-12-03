@@ -280,8 +280,6 @@ export default {
   'Show notes': 'Mostrar notas',
   'Hide notes': 'Ocultar notas',
   'Presenter view': 'Vista del moderador',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Vista del moderador: notas y siguiente diapositiva aquí, diapositivas en una segunda ventana',
   'Slide {n} of {count}': 'Diapositiva {n} de {count}',
   'Elapsed time': 'Tiempo transcurrido',
   'Restart timer': 'Reiniciar temporizador',
@@ -1196,6 +1194,7 @@ export default {
   Summary: 'Resumen',
   'Return to zoom': 'Volver al zoom',
   'Slide show options': 'Opciones de presentación con diapositivas',
+  'Normal|slide show': 'Normal',
   'From beginning': 'Desde el principio',
   'From current slide': 'Desde la diapositiva actual',
   'Next placeholder': 'Siguiente marcador de posición',

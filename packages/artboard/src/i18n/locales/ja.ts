@@ -277,8 +277,6 @@ export default {
   'Show notes': 'ノートを表示',
   'Hide notes': 'ノートを隠す',
   'Presenter view': '発表者ツール',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    '発表者ツール: ここにノートと次のスライドを表示し、スライドは別ウィンドウに表示します',
   'Slide {n} of {count}': 'スライド{n} / {count}',
   'Elapsed time': '経過時間',
   'Restart timer': 'タイマーをリセット',
@@ -1186,6 +1184,7 @@ export default {
   Summary: 'サマリー',
   'Return to zoom': 'ズームに戻る',
   'Slide show options': 'スライドショーのオプション',
+  'Normal|slide show': 'Normal',
   'From beginning': '最初から',
   'From current slide': '現在のスライドから',
   'Next placeholder': '次のプレースホルダー',

@@ -279,8 +279,6 @@ export default {
   'Show notes': 'Tampilkan catatan',
   'Hide notes': 'Sembunyikan catatan',
   'Presenter view': 'Tampilan Penyaji',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Tampilan Penyaji: catatan dan slide berikutnya di sini, slide di jendela kedua',
   'Slide {n} of {count}': 'Slide {n} dari {count}',
   'Elapsed time': 'Waktu berlalu',
   'Restart timer': 'Mulai ulang timer',
@@ -1189,6 +1187,7 @@ export default {
   Summary: 'Ringkasan',
   'Return to zoom': 'Kembali ke zoom',
   'Slide show options': 'Opsi tayangan slide',
+  'Normal|slide show': 'Normal',
   'From beginning': 'Dari awal',
   'From current slide': 'Dari slide saat ini',
   'Next placeholder': 'Tempat penampung berikutnya',

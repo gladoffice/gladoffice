@@ -278,8 +278,6 @@ export default {
   'Show notes': 'Zobrazit poznámky',
   'Hide notes': 'Skrýt poznámky',
   'Presenter view': 'Zobrazení předvádějícího',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Zobrazení předvádějícího: poznámky a další snímek zde, snímky ve druhém okně',
   'Slide {n} of {count}': 'Snímek {n} z {count}',
   'Elapsed time': 'Uplynulý čas',
   'Restart timer': 'Restartovat časovač',
@@ -1188,6 +1186,7 @@ export default {
   Summary: 'Souhrn',
   'Return to zoom': 'Zpět na přiblížení',
   'Slide show options': 'Možnosti prezentace',
+  'Normal|slide show': 'Normal',
   'From beginning': 'Od začátku',
   'From current slide': 'Od aktuálního snímku',
   'Next placeholder': 'Další zástupný symbol',

@@ -6,7 +6,7 @@ export default {
   'toolbar.top.Present':
     'pase de diapositivas, iniciar presentación, mostrar diapositivas, pantalla completa',
   'toolbar.top.Play full screen': 'previsualizar, ver video, reproducir video, pantalla completa',
-  'toolbar.top.Presenter view':
+  'shortcut.Presenter view':
     'modo del presentador, vista del orador, segunda pantalla, notas del presentador',
   'toolbar.top.Resize video':
     'cambiar dimensiones, tamaño del video, relación de aspecto, ajustar formato',

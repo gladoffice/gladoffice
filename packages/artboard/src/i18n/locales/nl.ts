@@ -280,8 +280,6 @@ export default {
   'Show notes': 'Notities tonen',
   'Hide notes': 'Notities verbergen',
   'Presenter view': 'Presentatorweergave',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Presentatorweergave: notities en volgende dia hier, dia’s in een tweede venster',
   'Slide {n} of {count}': 'Dia {n} van {count}',
   'Elapsed time': 'Verstreken tijd',
   'Restart timer': 'Timer opnieuw starten',
@@ -1193,6 +1191,7 @@ export default {
   Summary: 'Overzicht',
   'Return to zoom': 'Terug naar zoom',
   'Slide show options': 'Opties voor diavoorstelling',
+  'Normal|slide show': 'Normal',
   'From beginning': 'Vanaf begin',
   'From current slide': 'Vanaf huidige dia',
   'Next placeholder': 'Volgende tijdelijke aanduiding',

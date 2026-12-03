@@ -279,8 +279,6 @@ export default {
   'Show notes': 'Pokaż notatki',
   'Hide notes': 'Ukryj notatki',
   'Presenter view': 'Widok prezentera',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Widok prezentera: notatki i następny slajd tutaj, slajdy w drugim oknie',
   'Slide {n} of {count}': 'Slajd {n} z {count}',
   'Elapsed time': 'Czas, który upłynął',
   'Restart timer': 'Uruchom licznik ponownie',
@@ -1191,6 +1189,7 @@ export default {
   Summary: 'Podsumowanie',
   'Return to zoom': 'Wróć do powiększenia',
   'Slide show options': 'Opcje pokazu slajdów',
+  'Normal|slide show': 'Normal',
   'From beginning': 'Od początku',
   'From current slide': 'Od bieżącego slajdu',
   'Next placeholder': 'Następny symbol zastępczy',

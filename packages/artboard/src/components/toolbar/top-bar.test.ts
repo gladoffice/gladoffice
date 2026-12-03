@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The top bar's show and File menu commands (docs/spec/editors.md): Slide Show › From
-// beginning and From current slide, Resize video, and File › Save as template.
+// The top bar's show and File menu commands (docs/spec/editors.md): the Present split button
+// and its menu (design-slide-tools.md), Resize video, and File › Save as template.
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -32,14 +32,18 @@ vi.mock('../config', async (original) => ({
 let bar: ReturnType<typeof render> | undefined
 afterEach(() => {
   ui.presenting = false
+  ui.presenter = false
+  ui.customShow = null
   ui.dialog = null
   bar?.unmount()
   bar = undefined
   document.body.replaceChildren()
 })
 
-function open(kind: ArtboardDocument['kind'], pages = 1) {
+function open(kind: ArtboardDocument['kind'], pages = 1, shows: string[] = []) {
   const doc = { ...createDocument({ width: 1280, height: 720 }), kind }
+  // each custom show plays the first slide
+  doc.customShows = shows.map((name, i) => ({ id: `show${i}`, name, pages: [doc.pages[0]!.id] }))
   editor.loadDoc(doc)
   for (let i = 1; i < pages; i++) editor.addPage()
   bar = render(TopBar)
@@ -64,23 +68,73 @@ const press = async (b: HTMLElement) => {
 }
 const showMenu = () => press(command('Slide show options'))
 
-describe('Slide show', () => {
-  it('From beginning presents from the first slide', async () => {
+describe('the Present split button (design-slide-tools.md, Present button and its menu)', () => {
+  /** the rows of the open present menu as text, a divider as — */
+  const rows = () =>
+    [...document.querySelectorAll<HTMLElement>('[data-start-show] > *')].map((row) =>
+      row.getAttribute('role') === 'separator' ? '—' : row.textContent!.trim(),
+    )
+
+  it('the Present split button starts the show from the current slide', async () => {
+    open('deck', 3)
+    editor.setPageIndex(1)
+    const present = command('Present')
+    const arrow = command('Slide show options')
+    // one box: Present on the left, the arrow on the right
+    const split = present.closest<HTMLElement>('[data-present-split]')
+    expect(split).not.toBeNull()
+    expect(split!.contains(arrow)).toBe(true)
+    expect(present.compareDocumentPosition(arrow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(arrow.getAttribute('aria-haspopup')).toBe('true')
+    expect(arrow.getAttribute('aria-expanded')).toBe('false')
+    // no separate Presenter view button any more
+    expect(document.querySelector('.presenter')).toBeNull()
+    await press(present)
+    expect(ui.presenting).toBe(true)
+    expect(ui.presenter).toBe(false)
+    expect(editor.pageIndex).toBe(1)
+  })
+
+  it('the present menu lists Normal, Presenter view, then custom shows', async () => {
+    open('deck', 3, ['Short', 'Long'])
+    await showMenu()
+    expect(command('Slide show options').getAttribute('aria-expanded')).toBe('true')
+    expect(rows()).toEqual(['Normal', 'Presenter view', '—', 'Short', 'Long', 'Custom slide show…'])
+    // a custom show plays as before
+    await press(document.querySelector<HTMLElement>('[data-play-show="Long"]')!)
+    expect(ui.customShow).toBe('show1')
+    expect(ui.presenting).toBe(true)
+  })
+
+  it('without custom shows the present menu ends with Custom slide show…', async () => {
+    open('deck', 2)
+    await showMenu()
+    expect(rows()).toEqual(['Normal', 'Presenter view', '—', 'Custom slide show…'])
+    await press(command('Custom slide show…'))
+    expect(ui.dialog).toBe('custom-shows')
+  })
+
+  it('Normal presents from the current slide and Presenter view opens the presenter view', async () => {
     open('deck', 3)
     editor.setPageIndex(2)
     await showMenu()
-    await press(command('From beginning'))
+    await press(command('Normal'))
     expect(ui.presenting).toBe(true)
-    expect(editor.pageIndex).toBe(0)
+    expect(ui.presenter).toBe(false)
+    expect(editor.pageIndex).toBe(2)
+    ui.presenting = false
+    await showMenu()
+    await press(command('Presenter view'))
+    expect(ui.presenter).toBe(true)
+    expect(ui.presenting).toBe(false)
+    expect(editor.pageIndex).toBe(2)
   })
 
-  it('From current slide presents from the slide on screen', async () => {
-    open('deck', 3)
-    editor.setPageIndex(1)
-    await showMenu()
-    await press(command('From current slide'))
-    expect(ui.presenting).toBe(true)
-    expect(editor.pageIndex).toBe(1)
+  it('a design has no present menu', () => {
+    open('design')
+    expect(command('Present')).toBeDefined()
+    expect(document.querySelector('[data-show-menu-button]')).toBeNull()
+    expect(document.querySelector('[data-present-split]')).toBeNull()
   })
 })
 

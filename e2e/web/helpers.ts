@@ -339,6 +339,15 @@ export async function insertSlideShape(
 }
 
 /**
+ * A deck's Presenter view: a row of the Present split button's menu
+ * (docs/spec/editors/design-slide-tools.md, Present button and its menu).
+ */
+export async function openPresenterView(frame: FrameLocator): Promise<void> {
+  await frame.locator('[data-show-menu-button]').click()
+  await frame.locator('[data-start-show] [data-command="toolbar.top.Presenter view"]').click()
+}
+
+/**
  * Sets the test's colour scheme on the page itself, after a first load. Playwright's
  * Firefox drops a context's emulated colour scheme when the site's COOP header moves
  * that load into a new browsing context group; a page-level one survives navigation.

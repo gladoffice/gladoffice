@@ -5,7 +5,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ElementAnimation } from '../../packages/artboard/src/types'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis, openPresenterView } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 /** three slides, a click build on the first */
@@ -85,7 +85,7 @@ test('the wheel steps through a build and to the next slide, and back', async ({
 test('the wheel pages the presenter view and the audience window', async ({ page, context }) => {
   const frame = await open(page)
   const audience = context.waitForEvent('page')
-  await frame.getByRole('button', { name: 'Presenter view' }).click()
+  await openPresenterView(frame)
   const popup = await audience
   const slide = popup.locator('[data-audience-slide]')
   await expect(slide).toHaveAttribute('data-index', '0')

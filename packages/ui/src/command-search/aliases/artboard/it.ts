@@ -7,7 +7,7 @@ export default {
   'toolbar.top.Present':
     'presentazione, proiezione diapositive, mostra diapositive, schermo intero',
   'toolbar.top.Play full screen': 'anteprima video, riproduci video, guarda a schermo intero',
-  'toolbar.top.Presenter view':
+  'shortcut.Presenter view':
     'visualizzazione relatore, modalità relatore, secondo schermo, note del relatore',
   'toolbar.top.Resize video':
     'ridimensiona video, dimensioni video, proporzioni, rapporto d’aspetto',

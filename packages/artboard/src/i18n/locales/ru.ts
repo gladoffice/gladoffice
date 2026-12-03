@@ -279,8 +279,6 @@ export default {
   'Show notes': 'Показать заметки',
   'Hide notes': 'Скрыть заметки',
   'Presenter view': 'Режим докладчика',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Режим докладчика: заметки и следующий слайд здесь, слайды во втором окне',
   'Slide {n} of {count}': 'Слайд {n} из {count}',
   'Elapsed time': 'Прошедшее время',
   'Restart timer': 'Перезапустить таймер',
@@ -1190,6 +1188,7 @@ export default {
   Summary: 'Сводка',
   'Return to zoom': 'Вернуться к масштабу',
   'Slide show options': 'Параметры показа слайдов',
+  'Normal|slide show': 'Normal',
   'From beginning': 'С начала',
   'From current slide': 'С текущего слайда',
   'Next placeholder': 'Следующий заполнитель',

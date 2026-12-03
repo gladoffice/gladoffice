@@ -277,8 +277,6 @@ export default {
   'Show notes': '노트 표시',
   'Hide notes': '노트 숨기기',
   'Presenter view': '발표자 보기',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    '발표자 보기: 노트와 다음 슬라이드는 여기에, 슬라이드는 두 번째 창에',
   'Slide {n} of {count}': '슬라이드 {n} / {count}',
   'Elapsed time': '경과 시간',
   'Restart timer': '타이머 다시 시작',
@@ -1186,6 +1184,7 @@ export default {
   Summary: '요약',
   'Return to zoom': '확대/축소로 돌아가기',
   'Slide show options': '슬라이드 쇼 옵션',
+  'Normal|slide show': 'Normal',
   'From beginning': '처음부터',
   'From current slide': '현재 슬라이드부터',
   'Next placeholder': '다음 자리 표시자',

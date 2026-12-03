@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { ChevronDown, Download, Play, Presentation, SquarePen } from 'lucide'
+  import { ChevronDown, Download, Play, SquarePen } from 'lucide'
   import { resolveKind } from '../../export/html/kind'
   import { canResize } from '../../data/presets'
   import { canBulk } from '../../utils/bulk'
@@ -12,7 +12,6 @@
   import { locale } from '../../i18n/locale.svelte'
   import { getEditorConfig } from '../config'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
   import { ui } from '../uiState.svelte'
   import { preview } from '../responsive/preview.svelte'
@@ -182,89 +181,89 @@
       </button>
     {/if}
 
-    <button
-      type="button"
-      title={isVideo(editor.doc) ? t('Play full screen (⌥⌘P)') : t('Present full screen (⌥⌘P)')}
-      aria-label={isVideo(editor.doc) ? t('Play full screen') : t('Present')}
-      data-command={isVideo(editor.doc) ? 'toolbar.top.Play full screen' : 'toolbar.top.Present'}
-      onclick={() => (ui.presenting = true)}
-      class="present"
-    >
-      <Icon icon={Play} size={13} />
-      <!-- a video plays full screen, not as a slide show (docs/spec/video.md, 2) -->
-      <span class="label-lg">{isVideo(editor.doc) ? t('Play full screen') : t('Present')}</span>
-    </button>
+    <!-- full screen from the current slide (design-slide-tools.md, Present button and its
+         menu); a video plays full screen, not as a slide show (docs/spec/video.md, 2) -->
+    {#snippet present(split: boolean)}
+      <button
+        type="button"
+        title={isVideo(editor.doc) ? t('Play full screen (⌥⌘P)') : t('Present full screen (⌥⌘P)')}
+        aria-label={isVideo(editor.doc) ? t('Play full screen') : t('Present')}
+        data-command={isVideo(editor.doc) ? 'toolbar.top.Play full screen' : 'toolbar.top.Present'}
+        onclick={() => startShow('current')}
+        class="present {split ? 'split-main' : ''}"
+      >
+        <Icon icon={Play} size={13} />
+        <span class="label-lg">{isVideo(editor.doc) ? t('Play full screen') : t('Present')}</span>
+      </button>
+    {/snippet}
     {#if resolveKind(editor.doc) === 'deck'}
-      <!-- Slide Show › Start: from the beginning, from here, or a custom show -->
-      <Popover align="end" width={220}>
-        {#snippet trigger(open)}
-          <IconBtn
-            small
-            data-show-menu-button
-            data-command="toolbar.top.Slide show options"
-            label={t('Slide show options')}
-            active={open}
-          >
-            <Icon icon={ChevronDown} size={14} />
-          </IconBtn>
-        {/snippet}
-        {#snippet children(close)}
-          <div class="show-menu" data-start-show>
+      <!-- one split button: Present, and the arrow for the other ways to start the show -->
+      <div class="present-split" data-present-split>
+        {@render present(true)}
+        <Popover align="end" width={220}>
+          {#snippet trigger(open)}
             <button
               type="button"
-              class="show-item"
-              data-command="toolbar.top.From beginning"
-              onclick={() => {
-                close()
-                startShow('beginning')
-              }}>{t('From beginning')}</button
+              title={t('Slide show options')}
+              aria-label={t('Slide show options')}
+              data-show-menu-button
+              data-command="toolbar.top.Slide show options"
+              class="split-arrow {open ? 'open' : ''}"
             >
-            <button
-              type="button"
-              class="show-item"
-              data-command="toolbar.top.From current slide"
-              onclick={() => {
-                close()
-                startShow('current')
-              }}>{t('From current slide')}</button
-            >
-            {#each editor.doc.customShows ?? [] as show (show.id)}
+              <Icon icon={ChevronDown} size={14} />
+            </button>
+          {/snippet}
+          {#snippet children(close)}
+            <div class="show-menu" data-start-show>
               <button
                 type="button"
                 class="show-item"
-                data-play-show={show.name}
-                disabled={!show.pages.length}
+                data-command="toolbar.top.Normal"
                 onclick={() => {
                   close()
-                  ui.customShow = show.id
-                  ui.presenting = true
-                }}>{show.name}</button
+                  startShow('current')
+                }}>{t('Normal|slide show')}</button
               >
-            {/each}
-            <div class="menu-divider"></div>
-            <button
-              type="button"
-              class="show-item"
-              data-custom-shows-open
-              data-command="toolbar.top.Custom slide show…"
-              onclick={() => {
-                close()
-                ui.dialog = 'custom-shows'
-              }}>{t('Custom slide show…')}</button
-            >
-          </div>
-        {/snippet}
-      </Popover>
-      <button
-        type="button"
-        title={t('Presenter view: notes and the next slide here, slides in a second window')}
-        aria-label={t('Presenter view')}
-        data-command="toolbar.top.Presenter view"
-        onclick={() => (ui.presenter = true)}
-        class="presenter"
-      >
-        <Icon icon={Presentation} size={14} />
-      </button>
+              <!-- a second window: left out on a phone (quality.md) -->
+              <button
+                type="button"
+                class="show-item presenter-item"
+                data-command="toolbar.top.Presenter view"
+                onclick={() => {
+                  close()
+                  ui.presenter = true
+                }}>{t('Presenter view')}</button
+              >
+              <div class="menu-divider" role="separator"></div>
+              {#each editor.doc.customShows ?? [] as show (show.id)}
+                <button
+                  type="button"
+                  class="show-item"
+                  data-play-show={show.name}
+                  disabled={!show.pages.length}
+                  onclick={() => {
+                    close()
+                    ui.customShow = show.id
+                    ui.presenting = true
+                  }}>{show.name}</button
+                >
+              {/each}
+              <button
+                type="button"
+                class="show-item"
+                data-custom-shows-open
+                data-command="toolbar.top.Custom slide show…"
+                onclick={() => {
+                  close()
+                  ui.dialog = 'custom-shows'
+                }}>{t('Custom slide show…')}</button
+              >
+            </div>
+          {/snippet}
+        </Popover>
+      </div>
+    {:else}
+      {@render present(false)}
     {/if}
 
     <button
@@ -367,6 +366,7 @@
     line-height: calc(1 / 0.75);
     font-weight: 600;
     color: var(--color-ink-700);
+    cursor: pointer;
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -463,32 +463,61 @@
     border-color: var(--color-ink-100);
   }
 
-  .presenter {
+  /* the presenter view opens a second window: not on a phone (quality.md) */
+  .presenter-item {
     display: none;
+  }
+
+  @media (width >= 40rem) {
+    .presenter-item {
+      display: block;
+    }
+  }
+
+  /* Present and its arrow: one rounded box, the divider in the border's colour; each half
+     keeps its own focus ring (the editor's, editor.css) */
+  .present-split {
+    display: flex;
     height: 1.75rem;
     flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
+    align-items: stretch;
     border-radius: 0.5rem;
     border-style: solid;
     border-width: 1px;
     border-color: var(--color-ink-200);
-    padding-inline: 0.5rem;
+  }
+
+  .present.split-main {
+    height: 100%;
+    border-style: none;
+    border-radius: 0;
+    border-start-start-radius: calc(0.5rem - 1px);
+    border-end-start-radius: calc(0.5rem - 1px);
+  }
+
+  .split-arrow {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-inline-start: 1px solid var(--color-ink-200);
+    border-start-end-radius: calc(0.5rem - 1px);
+    border-end-end-radius: calc(0.5rem - 1px);
+    padding-inline: 0.375rem;
     color: var(--color-ink-700);
+    cursor: pointer;
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
   }
 
-  @media (width >= 40rem) {
-    .presenter {
-      display: flex;
-    }
+  .split-arrow.open {
+    background-color: var(--color-ink-50);
   }
 
   @media (hover: hover) {
-    .presenter:hover {
+    .split-arrow:hover {
       background-color: var(--color-ink-50);
     }
   }

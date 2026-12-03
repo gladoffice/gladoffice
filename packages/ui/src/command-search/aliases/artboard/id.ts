@@ -6,7 +6,7 @@ export default {
     'unduh, ekspor, simpan dalam format lain, PNG, JPG, PDF, PPTX, MP4, GIF, HTML',
   'toolbar.top.Present': 'peragaan slide, mulai presentasi, slideshow, presentasi layar penuh',
   'toolbar.top.Play full screen': 'putar dalam layar penuh, tonton video, pratinjau video',
-  'toolbar.top.Presenter view': 'tampilan penyaji, mode presenter, catatan pembicara, layar kedua',
+  'shortcut.Presenter view': 'tampilan penyaji, mode presenter, catatan pembicara, layar kedua',
   'toolbar.top.Resize video': 'ubah ukuran video, resolusi video, dimensi video, rasio aspek video',
   'toolbar.page.Format background':
     'atur latar belakang, ganti latar belakang, gambar latar, wallpaper',
