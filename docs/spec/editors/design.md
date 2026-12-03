@@ -259,6 +259,61 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     asset manifest records: "illustrated" only for illustrations, "photo" only for
     photographs, "with images" for any artwork, and "photo frames" for empty frames
     the user fills. A photograph never makes a template "illustrated".
+  - **Names first** (owner, 2026-11-27: "The Lantern Below" listed 362 templates with that
+    template buried among them; review of 2026-12-02: whole words only). The search finds the
+    same templates as before, but for the names below; only their order changes. The templates the query names come
+    first, by the rule of libraries.md, 10, Search order: a name that is the query (case,
+    diacritics, punctuation and spacing aside), then a name that starts with the query at a
+    word boundary, then a name that holds every query word but the function words as a
+    whole word (in Chinese, Japanese and Korean, a word of two characters or more anywhere in
+    a run, and a boundary wherever Latin meets these scripts: libraries.md, 10); then every
+    other template the search found, each group in the search's own order. A word inside another word never counts ("cat" does not name
+    "Catalogue", "pet" not "Petit-déjeuner"); a query of one character or of function words
+    alone keeps the search's order and builds no index. A template's names are its name, its
+    English name (`i18n.en`: a base name may be Chinese, with "Reed Window Courtyard" as
+    its English name) and its names in the interface language (the catalogue's names file for that
+    language, which `searchCatalog` loads beside the search for the scope's categories, and
+    the metadata's `i18n`). `searchCatalog` applies it to the search's ranked ids
+    (`templateNamesFirst`, a names index per catalogue engine and language, built in slices
+    that yield to the page while the search data loads; a query then costs what the names
+    holding its first word cost), so the gallery's All view, a category, the Templates panel,
+    the agent and the CLI all list them so. The results never wait for the names files: when
+    they are not in by the time the search has its results, that search keeps the search's
+    order, and a file that fails (one category's, in one language) is not asked for again,
+    in any scope, until the interface language changes (to English too, with or without a
+    search in between) or the page reloads; a query typed over neither starts the names
+    index nor ranks by it. The CLI's and MCP's `design search` take the query's language
+    (`--lang`, `lang`; default English). A template the query names by id still comes
+    before them.
+    Acceptance: `a template named by the query comes first, then names holding the phrase`,
+    `a name matches without its function words required`, `names first changes only the
+order`, `a short query does not promote names that only contain it inside a word`, `a
+one-letter query keeps the engine order`, `a name from the names files counts`, `a failed
+names file is asked for again after a change to English and back, not for another scope`,
+    `a search replaced while its names index builds ranks no names`, `a failed names file is
+asked for again after a language switch with no search between`, `a search replaced before
+its names arrive builds no names index`
+    (`packages/artboard/src/gallery/catalogSearch.test.ts`), `CLI search names a template by
+its name in --lang first` (`packages/cli/tests/catalog-search.test.ts`), `"The Lantern Below" typed into
+the gallery shows its template first` (`packages/artboard/src/gallery/names-first-gallery.test.ts`),
+    `"The Lantern Below" lists its
+template first` and `a name in another language comes first`
+    (`packages/templates/src/search.multilingual.test.ts`); over the real catalogue, a table of
+    45 queries (short words, mixed Latin and CJK names, a Chinese base name, stop words alone, exact and multi-word names, names typed in
+    French, Spanish, Chinese, Japanese and Korean, one- and two-character CJK, typos), each
+    the engine's set in the rule's order, and `a warm query costs at most 10 ms of names
+first` (`packages/templates/src/search.names-first.test.ts`).
+    The names in the names files (Spanish, Japanese, Korean, Traditional Chinese) are not in
+    the search index (adding them grew the search data by 17.6 %, 2026-12-02). Instead the
+    interface language's names file, already loaded for the order, is matched by the same
+    rule: a template whose name there the query names is added to the results in its name
+    tier, after the templates of that tier the search found (owner decision, 2026-12-02).
+    This is the only way names first adds templates; it downloads nothing more, and a name
+    in a names file of another language than the interface's is not matched.
+    Acceptance: `a name in the interface language's names file finds its template` and `a
+names file of another language adds nothing` (`packages/artboard/src/gallery/catalogSearch.test.ts`),
+    `a name typed in the interface language finds its template`
+    (`packages/templates/src/search.names-first.test.ts`).
   - A query matches every word it names, function words aside. When no template does,
     results missing any one word are shown: the results missing each word take turns,
     starting with those that keep a category the query names, so "flyer for a bakery"
@@ -435,7 +490,13 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
         fast network. Every category's catalogue and index file are asked for at once, never
         one after another; a failed index file is answered from that category's search
         text; a query typed again while the files load waits for the same files and shows
-        only its own results. A category file's documents are in the summary's file order,
+        only its own results, and the query it replaced reads no index once its files are in
+        (reading a word sorts its postings on the main thread; `searchCatalog`'s `replaced`).
+        A category's `.idx` and `.cjk` both carry the fingerprint of its build (its ids in
+        order and each one's indexed text, `buildFingerprint`): a `.cjk` from another build
+        (the site updated after the words arrived, even by a title alone), or a pair that
+        names no build (the earlier format), is answered from the text (retro review,
+        2026-12-02; second and third reviews, 2026-12-03). A category file's documents are in the summary's file order,
         the scope's in the ranked order, so a word's documents come out of order once
         renumbered. They are sorted when a search first reads the word (`Joined.data`,
         `sortDocuments`), never all at once on arrival: sorting each of the catalogue's
@@ -464,7 +525,9 @@ fast-4g`; "birthday" typed key by key, 12,270 templates; a loaded machine, load
         words, twelve rounds alternated at load 55–70: `set` 1,463 ms, `treeFiller` 614 ms
         (median). The first search ("birthday" in All, `tools/bench-template-search.mjs`, a
         fresh process a run, five rounds alternated with the code before, load 2–4): CPU 991 ms
-        → 882 ms, wall 651 ms → 552 ms (medians), RSS 320 MB → 235 MB; every result list of 25
+        → 882 ms, wall 651 ms → 552 ms (medians), RSS after the first search and a second one
+        ("birthdays") 320 MB → 235 MB (the first search's and the peak RSS are not measured);
+        every result list of 25
         queries (prefixes, typos, several words, Chinese, Japanese, Russian, none) the same,
         id for id. Joining the parts is left: 262,000 lookups of a word in a map of strings
         (the postings' scan is a tenth of it); a shared word list across the categories'
@@ -477,7 +540,12 @@ Fast 4G too` (`packages/artboard/src/gallery/catalogSearch.test.ts`, structural,
           `e2e/web/template-search-time.spec.ts`, timed with room for a loaded machine: 10 s,
           and 15 s on Fast 4G), `a category's failed index file is answered from its search
 text`, `a query typed again while the first one loads shows only its own results`
-          (`e2e/web/template-search-time.spec.ts`), `sorts a word's documents only when it
+          (`e2e/web/template-search-time.spec.ts`), `a search whose query was replaced reads no
+index` (`packages/artboard/src/gallery/catalogSearch.test.ts`), `a CJK file built for other
+templates or another order is staged from the text`, `a CJK file built from other text for
+the same templates is staged from the text`, `a CJK file without a build fingerprint is staged
+from the text` (`packages/artboard/src/search/templateSearch.test.ts`),
+          `sorts a word's documents only when it
 is read` (`packages/artboard/src/search/joined.test.ts`), `a loaded category can be
 searched again offline` (`e2e/web/catalog-split.spec.ts`).
       - Acceptance: `a prebuilt category file decodes to what the text stages`, `encodes

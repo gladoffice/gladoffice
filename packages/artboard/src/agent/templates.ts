@@ -3,6 +3,7 @@
 // search answers and the decision that picks a template. Pure: the CLI and the in-app
 // agent share it.
 import type { ChoiceQuestion } from '@gladoffice/ai-web/decide'
+import { isLang, type Lang } from '@gladoffice/i18n'
 import type { DocKind, Template, TemplateMeta } from '../types'
 import { categoryOfKind } from '../utils/pages'
 
@@ -18,6 +19,8 @@ export interface TemplateQuery {
   category?: string
   kind?: DocKind
   limit?: number
+  /** the language the query is written in: its names count first (default English) */
+  lang?: Lang
 }
 
 export interface TemplateHit {
@@ -42,11 +45,14 @@ export function templateQuery(input: Record<string, unknown>): TemplateQuery | s
     return 'give a query (a topic, a style or a kind of document) or a category'
   if (input.kind !== undefined && !KINDS.includes(input.kind as DocKind))
     return `kind must be one of ${KINDS.join(', ')}`
+  if (input.lang !== undefined && !isLang(input.lang))
+    return `lang must be an interface language code (en, fr, zh, zh-TW, ja…)`
   const limit = Number(input.limit ?? DEFAULT_HITS)
   return {
     query,
     ...(typeof input.category === 'string' ? { category: input.category } : {}),
     ...(input.kind ? { kind: input.kind as DocKind } : {}),
+    ...(isLang(input.lang) ? { lang: input.lang } : {}),
     limit: Number.isInteger(limit) ? Math.min(MAX_HITS, Math.max(1, limit)) : DEFAULT_HITS,
   }
 }

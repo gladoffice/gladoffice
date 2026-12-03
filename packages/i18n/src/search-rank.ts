@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // One simple, predictable ranking for every search over named things: command search in
-// every editor, and the template and library searches (docs/spec/command-search.md, Ranking).
+// every editor, the fly-through's places, and the name tiers that put the templates a query
+// names first (docs/spec/command-search.md, Ranking; docs/spec/libraries.md, 10, Search order).
 // Matching ignores case and diacritics. Tiers, best first:
 //   1. exact: the name, then one of the other texts (aliases, the English name), is the query
 //   2. prefix: the name starts with the query
@@ -56,10 +57,13 @@ const stopWords = new Map(
  */
 export function queryWords(query: string, lang = 'en'): string[] {
   const all = words(normalize(query))
-  const stop = (word: string) => stopWords.get(lang)?.has(word) || stopWords.get('en')!.has(word)
-  const kept = all.filter((word) => !stop(word))
+  const kept = contentWords(all, lang)
   return kept.length ? kept : all
 }
+
+/** `all` but the stop words of `lang` and English */
+const contentWords = (all: readonly string[], lang: string) =>
+  all.filter((word) => !(stopWords.get(lang)?.has(word) || stopWords.get('en')!.has(word)))
 
 /** What a thing is found by, each text normalized beforehand. */
 export interface RankFields {
@@ -133,4 +137,236 @@ export function rank<T>(
         a.order - b.order,
     )
     .map(({ item }) => item)
+}
+
+// ── Names first (docs/spec/libraries.md, 10, Search order) ──────────────────────────────
+
+/** Chinese, Japanese and Korean letters (and the long-vowel mark): no word boundaries */
+const CJK = '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}ー'
+const UNSPACED = new RegExp(`[${CJK}]`, 'u')
+/** a CJK letter next to a Latin, Greek or Cyrillic letter or a digit, either way round */
+const MEET = new RegExp(
+  `([${CJK}])(?=[\\p{Script=Latin}\\p{Script=Greek}\\p{Script=Cyrillic}\\p{Nd}])|([\\p{Script=Latin}\\p{Script=Greek}\\p{Script=Cyrillic}\\p{Nd}])(?=[${CJK}])`,
+  'gu',
+)
+
+/** Thai, Lao, Myanmar and Khmer letters, written without spaces between words */
+const DICTIONARY = '\\p{Script=Thai}\\p{Script=Lao}\\p{Script=Myanmar}\\p{Script=Khmer}'
+const DICTIONARY_LETTER = new RegExp(`[${DICTIONARY}]`, 'u')
+const DICTIONARY_RUN = new RegExp(`[${DICTIONARY}]+`, 'gu')
+/** the platform's word dictionaries for these scripts (none: a run stays one word) */
+const dictionaryWords =
+  typeof Intl === 'object' && typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter('th', { granularity: 'word' })
+    : null
+
+/**
+ * a name or query as written, with a space between the dictionary words of a Thai, Lao,
+ * Myanmar or Khmer run: found before normalizing, which decomposes some of their vowels
+ * (the dictionary would no longer know the words)
+ */
+function dictionaryApart(text: string) {
+  if (!dictionaryWords || !DICTIONARY_LETTER.test(text)) return text
+  return text.replace(
+    DICTIONARY_RUN,
+    (run) => ` ${Array.from(dictionaryWords.segment(run), ({ segment }) => segment).join(' ')} `,
+  )
+}
+
+/** a normalized text with a word boundary wherever CJK meets another script */
+const apart = (text: string) => (UNSPACED.test(text) ? text.replace(MEET, '$1$2 ') : text)
+
+/** a CJK word long enough to count inside a longer run */
+const insideWord = (word: string) => UNSPACED.test(word) && [...word].length >= 2
+
+/**
+ * Letters, digits and spaces that `normalize` keeps as they are but for case: ASCII ones,
+ * Hiragana and Katakana letters, the unified Han ideographs and the Hangul syllables (no
+ * compatibility forms, voiced marks, punctuation or the digraphs ゟ and ヿ)
+ */
+const PLAIN = /^[a-z0-9 ぁ-ゖゝゞァ-ヺー-ヾ㐀-䶿一-鿿가-힣]*$/i
+
+/** a private-use character: `normalize` keeps it, and nothing composes across it */
+const APART = ''
+
+/**
+ * `names.map(normalize)`, at a fraction of the cost: a name that needs no Unicode pass is
+ * only lower-cased and spaced, and the others are normalized together, in one call.
+ */
+function normalizeNames(names: readonly string[]): string[] {
+  const out = new Array<string>(names.length)
+  const rest: number[] = []
+  names.forEach((name, at) => {
+    if (name.includes(APART)) out[at] = normalize(name)
+    else if (PLAIN.test(name)) out[at] = name.toLowerCase().replace(/ +/g, ' ').trim()
+    else if (!/[^ -~]/.test(name))
+      out[at] = name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim()
+    else rest.push(at)
+  })
+  if (rest.length) {
+    const together = normalize(rest.map((at) => names[at]).join(APART)).split(APART)
+    rest.forEach((at, i) => (out[at] = together[i]!.trim()))
+  }
+  return out
+}
+
+/** the normalized query and its wanted words, or undefined when it can name nothing */
+function namesQueryOf(query: string, lang: string) {
+  const q = apart(normalize(dictionaryApart(query)))
+  if ([...q].length < 2) return undefined
+  const wanted = contentWords(words(q), lang)
+  return wanted.length ? { q, wanted } : undefined
+}
+
+/**
+ * Whether `query` can name an item: not a query of one character or of stop words alone
+ * (those keep the library's order, and need no names index).
+ */
+export const namesQuery = (query: string, lang = 'en'): boolean => !!namesQueryOf(query, lang)
+
+/** The items' names, indexed by their whole words, for `namesFirst`. */
+export interface NamesIndex<K> {
+  /** the name tier of each item the query names (TIER.EXACT, PREFIX or ALL_IN_NAME) */
+  tiers(query: string, lang?: string): Map<K, number>
+}
+
+/** whether `text` starts with `q` at a word boundary (in a CJK run, at any character) */
+function startsWord(text: string, q: string) {
+  if (text.length <= q.length || !text.startsWith(q)) return false
+  if (text[q.length] === ' ') return true
+  return (
+    UNSPACED.test([...q].pop()!) && UNSPACED.test(String.fromCodePoint(text.codePointAt(q.length)!))
+  )
+}
+
+/**
+ * The names index of a library (each item its names: its name, its English name and its name
+ * in the interface language), built once and asked for every query. A query names an item
+ * when one of its names is the query (case, diacritics and punctuation aside: TIER.EXACT),
+ * starts with the query at a word boundary (TIER.PREFIX), or holds every word of the query
+ * but the stop words as a whole word (TIER.ALL_IN_NAME). Where CJK meets a Latin, Greek or
+ * Cyrillic letter or a digit there is a word boundary; in a CJK run a query word of two
+ * characters or more counts anywhere. A query of one character, or of stop words alone,
+ * names nothing. The cost of a query is that of the names holding its first word.
+ *
+ * Built in slices: each step indexes `slice` names, and the last returns the index
+ * (`namesIndex` runs them all at once).
+ */
+export function* buildNamesIndex<K>(
+  entries: Iterable<readonly [K, readonly string[]]>,
+  slice = 500,
+): Generator<void, NamesIndex<K>, void> {
+  const keys: K[] = []
+  /** each item's names, normalized */
+  const texts: string[][] = []
+  /** whole word → the numbers of the items with a name holding it */
+  const byWord = new Map<string, number[]>()
+  /** a character of a CJK name → the numbers of those items */
+  const byChar = new Map<string, number[]>()
+  const add = (map: Map<string, number[]>, part: string, at: number) => {
+    const list = map.get(part)
+    if (!list) map.set(part, [at])
+    else if (list[list.length - 1] !== at) list.push(at)
+  }
+  // a slice's names, read from `entries` only as the slice is indexed
+  let raw: string[] = []
+  let owner: number[] = []
+  const indexSlice = () => {
+    normalizeNames(raw).forEach((normalized, i) => {
+      const text = apart(normalized)
+      const at = owner[i]!
+      const own = texts[at]!
+      if (!text || own.includes(text)) return
+      own.push(text)
+      for (const word of text.split(' ')) add(byWord, word, at)
+      if (UNSPACED.test(text)) for (const char of text) if (char !== ' ') add(byChar, char, at)
+    })
+    raw = []
+    owner = []
+  }
+  for (const [key, names] of entries) {
+    for (const name of names) {
+      if (!name) continue
+      raw.push(dictionaryApart(name))
+      owner.push(keys.length)
+    }
+    keys.push(key)
+    texts.push([])
+    if (raw.length >= slice) {
+      indexSlice()
+      yield
+    }
+  }
+  indexSlice()
+  return {
+    tiers(query, lang = 'en') {
+      const out = new Map<K, number>()
+      const asked = namesQueryOf(query, lang)
+      if (!asked) return out
+      const { q, wanted } = asked
+      // the items with a name holding the first word: whole, or inside a CJK run
+      const first = wanted[0]!
+      const candidates = new Set(byWord.get(first))
+      // a CJK word, even of one character, may end a prefix of a name (after a stop word)
+      if (UNSPACED.test(first))
+        for (const at of byChar.get([...first][0]!) ?? []) candidates.add(at)
+      for (const at of candidates) {
+        let best = 0
+        for (const text of texts[at]!) {
+          const own = text.split(' ')
+          const holds = (word: string) =>
+            own.includes(word) || (insideWord(word) && text.includes(word))
+          const tier =
+            text === q
+              ? TIER.EXACT
+              : startsWord(text, q)
+                ? TIER.PREFIX
+                : wanted.every(holds)
+                  ? TIER.ALL_IN_NAME
+                  : 0
+          if (tier > best) best = tier
+        }
+        if (best) out.set(keys[at]!, best)
+      }
+      return out
+    },
+  }
+}
+
+/** `buildNamesIndex` at once */
+export function namesIndex<K>(entries: Iterable<readonly [K, readonly string[]]>): NamesIndex<K> {
+  const steps = buildNamesIndex(entries)
+  for (;;) {
+    const step = steps.next()
+    if (step.done) return step.value
+  }
+}
+
+/**
+ * `items` (a library search's results, in its order) with those the query names first
+ * (`namesIndex`): by tier, each group in the given order; nothing is added or dropped.
+ */
+export function namesFirst<K>(
+  items: readonly K[],
+  query: string,
+  index: NamesIndex<K>,
+  lang = 'en',
+): K[] {
+  const tiers = index.tiers(query, lang)
+  if (!tiers.size || items.length < 2) return [...items]
+  const groups = new Map<number, K[]>()
+  const rest: K[] = []
+  for (const item of items) {
+    const tier = tiers.get(item)
+    if (!tier) rest.push(item)
+    else {
+      const group = groups.get(tier)
+      if (group) group.push(item)
+      else groups.set(tier, [item])
+    }
+  }
+  return [...[...groups.keys()].sort((a, b) => b - a).flatMap((tier) => groups.get(tier)!), ...rest]
 }

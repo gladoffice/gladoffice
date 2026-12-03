@@ -53,6 +53,9 @@ it(
       expect(words.ids, category).toBe(idsFingerprint(ids))
       expect(words.styles, category).toEqual([...styleWords(metas, resources)])
       expect(cjk.docs, category).toBe(ids.length)
+      // both files name their build (the CJK file may arrive from a later one)
+      expect(words.build, category).toMatch(/^[0-9a-f]{16}$/)
+      expect(cjk.build, category).toBe(words.build)
       for (const [actual, fresh] of [
         [words.lengths, expected.lengths],
         [words.offsets, expected.offsets],

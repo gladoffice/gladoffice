@@ -380,8 +380,9 @@ options and colours and the Draw panel's pen colours carry no ids yet.
 ## Ranking
 
 Owner decision, 2026-11-27: one simple, predictable ranking, the same in every editor, by one
-shared implementation (`packages/i18n/src/search-rank.ts`, `@gladoffice/i18n/search-rank`, also used by the template and library
-searches); no editor sorts its own results. Matching ignores case and diacritics (Normalisation
+shared implementation (`packages/i18n/src/search-rank.ts`, `@gladoffice/i18n/search-rank`, also used by
+the fly-through's place search and, for its name tiers, by the template search: editors/design.md,
+Templates › Names first; libraries.md, 10, Search order); no editor sorts its own results. Matching ignores case and diacritics (Normalisation
 above), in the interface language plus the English names and aliases.
 
 1. **Exact:** the command's name is the query; then one whose other text (its English name,

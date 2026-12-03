@@ -2,7 +2,7 @@
 // The AI's template search by kind (docs/spec/ai.md, template_search; video.md, 1).
 import { expect, it } from 'vitest'
 import type { TemplateMeta } from '../types'
-import { templateHits } from './templates'
+import { templateHits, templateQuery } from './templates'
 
 const meta = (id: string, category: string): TemplateMeta =>
   ({ id, name: id, category, tags: [], width: 1080, height: 1920, palette: [] }) as TemplateMeta
@@ -26,4 +26,11 @@ it('kind design finds none of the video categories and kind video finds only the
     'tall',
     'story',
   ])
+})
+
+// review of 2026-12-02: the CLI and MCP search in the query's language (design.md, Names first)
+it("a template query takes the query's language, English when none is given", () => {
+  expect(templateQuery({ query: 'promesa', lang: 'es' })).toMatchObject({ lang: 'es' })
+  expect(templateQuery({ query: 'promise' })).not.toHaveProperty('lang')
+  expect(templateQuery({ query: 'promise', lang: 'xx' })).toMatch(/^lang must be/)
 })

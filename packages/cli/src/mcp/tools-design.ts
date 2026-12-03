@@ -115,6 +115,11 @@ export const DESIGN_TOOLS: ToolSpec[] = [
         choices: ['deck', 'design', 'site', 'app', 'video'],
         description: 'deck, design, site, app or video',
       },
+      {
+        key: 'lang',
+        description:
+          "the query's language (en, fr, zh, zh-TW, ja, ko, es…): templates named in it come first; default en",
+      },
       'limit',
     ],
   },

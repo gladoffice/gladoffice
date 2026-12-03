@@ -90,6 +90,13 @@ weights, filled and duotone among them), for the stylepick icon item (stylepick.
   Phosphor) and, for Phosphor, a weight menu (Thin, Light, Regular, Bold, Filled,
   Duotone); only the chosen weight's chunk loads. Search and the featured icons work on
   the chosen set, drawn in the chosen weight; the choice stays while the editor is open.
+  A search finds the icons whose name, in words ("arrow up right"), holds the query, or
+  whose name without spaces and hyphens holds it without spaces (`searchIconNames`,
+  `packages/artboard/src/icons/search.ts`), the names that start with the query first;
+  then the icons the query names come first (libraries.md, 10, Search order: the name is the query, starts with it at a word boundary, or holds every query word as a whole word,
+  "art" not inside "chart"), then the rest, each group in that order; the first 120 show. Acceptance
+  (`packages/artboard/src/icons/search.test.ts`): `the icon the query names comes first`,
+  `names first changes only the order of the icons`.
   An inserted Phosphor icon carries `library`, `weight` and `viewBox`.
 - **Toolbar** (a selected icon): its colour; Lucide: line weight; Phosphor: weight
   (regenerates the markup, one undo step) and, for duotone, the accent colour.

@@ -63,10 +63,16 @@
     const svg = flyThrough?.assets?.[id]
     return svg ? assetUrl(svg) : pictures[id]
   }
+  // the list of the interface language now (libraryAssets reads it): a late list of the
+  // language left behind is never applied
   $effect(() => {
+    let live = true
     void libraryAssets().then((list) => {
-      names = Object.fromEntries(list.map((a) => [a.id, a.name]))
+      if (live) names = Object.fromEntries(list.map((a) => [a.id, a.name]))
     })
+    return () => {
+      live = false
+    }
   })
 
   let query = $state('')

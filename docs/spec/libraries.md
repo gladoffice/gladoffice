@@ -361,6 +361,71 @@ Searching). Fonts and icons are not in it yet.
   (89 %; every piece; the measure also counts the music library's camelCase instrument ids, which the search
   reads by their English labels instead).
 
+## 10. Search order (owner decision, 2026-11-27)
+
+A search lists first the items its query names: the shared ranking's name tiers
+(`@gladoffice/i18n/search-rank`, the one ranking of command search; command-search.md,
+Ranking) reorder the library's own results, and never drop one (only the templates add those
+the interface language's names file names: editors/design.md, Templates › Names first).
+
+1. An item whose name is the query (case, diacritics, punctuation and spacing aside) comes
+   first; then names that start with the query at a word boundary; then names that hold
+   every query word as a whole word; then the library's other results. Each group keeps the
+   library's own relevance order. A word inside another word never counts ("cat" does not
+   name "Catalogue"). Chinese, Japanese and Korean are written without word boundaries: in
+   a name in these scripts a query word of two characters or more counts anywhere, a word
+   of one character only on its own (the Chinese for "red" and "poster" typed apart do not
+   name a name holding "red-coloured poster" as one run), and every character of such a run
+   is a boundary for the prefix (a Chinese word and "m" do not start the name of that word
+   and "modern"). Where a Latin letter or digit meets one of these characters there is a
+   word boundary, in names and queries alike ("Forma" and the Japanese for "hiring" name
+   "Studio Forma" glued to the Japanese for "hiring notice"). Thai, Lao, Khmer and Myanmar
+   names match by whole words only, as spaced scripts do (a short run inside a Thai word
+   would name nearly everything); their words are written without spaces, so a name's and
+   a query's words there are the platform's dictionary words (`Intl.Segmenter`; second
+   review, 2026-12-03: the Thai for "map" names the template whose Thai title starts "map
+   of sounds after rain"), found in the text as written, before normalizing decomposes
+   some vowels (third review: the Thai for "car" starts the name "police car"). Known and accepted (review of 2026-12-02): a Japanese or
+   Korean name with a space between its parts is not named by the parts typed as one run
+   ("명함카드" does not name "명함 카드"; typed with the space, it names both).
+2. Function words (the shared stop-word lists: "the", "a", "an", "of", "and" and their
+   equivalents in the interface language and English) are never required words, but they
+   count for the whole name and the prefix. A query of one character, or of function words
+   alone, keeps the library's order and builds no index. Every library reads the lists of
+   the interface language (Portuguese "do" alone keeps the fonts' popularity order). The lists cover 12 of the 21
+   interface languages; Chinese (both), Japanese, Korean, Thai, Arabic, Hindi, Vietnamese
+   and Hebrew have none yet, so their function words are still required words (open: lists
+   from the translator, TODO.md).
+3. An item's names are its name, its English name and its name in the interface language
+   (a template's base name may be in another language than English, so its English name in
+   the metadata counts too). `namesIndex` and `namesFirst` (`@gladoffice/i18n/search-rank`)
+   index them by whole word once per library and language, in slices that yield to the
+   event loop (`buildNamesIndex`, which reads its items only as each slice is indexed), so a
+   query costs what the names holding its first word cost, never a pass over every
+   result's names.
+
+Every library does it with the ranking's `namesIndex` (or `buildNamesIndex`) over its items'
+names, built once per item list and language (a library or agent loads its list once per
+language a session, as the fly-through panel and the SVG agent tools do, so its index is
+built once too), and `namesFirst` (or the index's tiers where
+the library orders within a tier, as the SVG set styles). A library that shows only its
+first results (a limit, a page) reorders first and cuts after, so a named item is never cut.
+
+Where it applies (owner decisions, 2026-11-27 and 2026-12-02), in every place that
+searches the library (its panel or picker, the in-app agent, the CLI and MCP):
+
+- the templates (editors/design.md, Templates › Names first);
+- the icons (Elements › Icons; editors/design-objects.md, Icons), by the icon's name;
+- the SVG asset library (svg-asset-library.md, 14, Search), by the asset's name in the
+  reader's language and English; the set styles' assets come first within each group;
+- the 3D model library (scene3d.md, Model library), by the model's name in the interface
+  language and English;
+- the fonts (fonts.md, the picker's GladOffice fonts), by the family name.
+
+The image library (IMAGES.md §12) and the sound effects library (4) keep their own order;
+the music library keeps its own names-first rule (music-library.md); the 3D scene list and
+Sheets' Insert › Icons dialog keep theirs until their specs take this rule up.
+
 ## Acceptance (test names)
 
 Shell (`apps/web/tests/libraries.test.ts`): `each library's address round-trips its category,

@@ -9,7 +9,36 @@ import type { AgentToolCapability } from '@gladoffice/platform'
 import { queryPositions } from '@gladoffice/platform/search-lexicon'
 import type { SvgAsset, SvgSamplesModule } from '../host/capabilities'
 
-type AssetSearch = Pick<SvgSamplesModule, 'loadSvgAssets' | 'searchSvgAssets'>
+type AssetSearch = Pick<SvgSamplesModule, 'loadSvgAssets' | 'searchSvgAssets' | 'prepareSvgNames'>
+
+/**
+ * Whether an asset list is whole: `loadSvgAssets` answers with the samples alone when the
+ * library cannot be fetched, and with English names when the language's names cannot; such
+ * a list is used once and never kept, so the next search tries again.
+ */
+export const wholeAssetList = (list: readonly SvgAsset[], lang: string): boolean =>
+  list.some((asset) => asset.library) &&
+  (lang === 'en' || list.some((asset) => asset.english !== undefined))
+
+/**
+ * each samples module's whole asset list per language, loaded once a session: the search's
+ * names index keys on the list, so a fresh list each call would build it again
+ */
+const lists = new WeakMap<object, Map<string, Promise<SvgAsset[]>>>()
+function assetsOf(samples: Pick<SvgSamplesModule, 'loadSvgAssets'>, lang: string) {
+  let byLang = lists.get(samples)
+  if (!byLang) lists.set(samples, (byLang = new Map()))
+  let list = byLang.get(lang)
+  if (!list) {
+    list = samples.loadSvgAssets(lang)
+    byLang.set(lang, list)
+    list.then(
+      (loaded) => wholeAssetList(loaded, lang) || byLang.delete(lang),
+      () => byLang.delete(lang),
+    )
+  }
+  return list
+}
 
 /** One search hit as the model sees it */
 export interface SvgAssetHit {
@@ -71,11 +100,12 @@ export async function svgAssetHits(
   if (!text) return null
   const n = Number.isInteger(limit) ? Math.min(20, Math.max(1, limit as number)) : 8
   const [assets, positions] = await Promise.all([
-    samples.loadSvgAssets(lang),
+    assetsOf(samples, lang),
     queryPositions(text, lang),
   ])
+  await samples.prepareSvgNames(assets)
   const hits = samples
-    .searchSvgAssets(assets, text, positions)
+    .searchSvgAssets(assets, text, positions, lang)
     .slice(0, n)
     .map(({ id, name, tags, style, animated, width, height }) => ({
       id,
@@ -94,6 +124,6 @@ export async function findSvgAsset(
   id: unknown,
   lang: string,
 ): Promise<SvgAsset | { error: string }> {
-  const asset = (await samples.loadSvgAssets(lang)).find((a) => a.id === id)
+  const asset = (await assetsOf(samples, lang)).find((a) => a.id === id)
   return asset ?? { error: `no SVG asset "${String(id)}": use an id from svg_asset_search` }
 }
