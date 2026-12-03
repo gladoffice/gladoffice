@@ -449,10 +449,8 @@ export const hi = {
   dlgDocPropsTitle: 'दस्तावेज़ के गुण',
   dlgDocInfo: 'जानकारी',
   dlgDocInfoTitle: 'शीर्षक',
-  dlgDocInfoAuthor: 'लेखक',
   dlgDocInfoSubject: 'विषय',
   dlgDocInfoKeywords: 'कीवर्ड',
   dlgDocInfoCategory: 'श्रेणी',
-  dlgDocInfoComments: 'टिप्पणियाँ',
   dlgDocInfoCompany: 'कंपनी',
 } satisfies Record<keyof typeof zh, string>

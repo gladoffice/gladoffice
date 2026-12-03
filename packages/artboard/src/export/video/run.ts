@@ -15,6 +15,7 @@ import {
 import { frameCount, frameTime, videoAt, type VideoPlan } from './plan'
 import { frameScene, type PageInput } from './scene'
 import type { FrameSink } from './encoder'
+import type { VideoTags } from './tags'
 import type { AudioJob } from './audio-mix'
 import { captionFrames, drawCaption, type CaptionSpan } from './caption-frames'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
@@ -46,6 +47,8 @@ export interface VideoJob {
   film?: { blur?: BlurOptions; look?: Film; grain?: boolean; bloom?: Bloom }
   /** the encoder's quality (the media library's preset); absent: high */
   quality?: VideoQuality
+  /** the document's Info as an MP4's tags (tags.ts) */
+  tags?: VideoTags
 }
 
 /** where pages come from: rendered on the page's main thread, kept until released */

@@ -579,10 +579,8 @@ export const hi = {
   appFontEmbedScopeCharacters: 'इस्तेमाल किए गए वर्ण',
   appDocInfo: 'जानकारी',
   appDocInfoTitle: 'शीर्षक',
-  appDocInfoAuthor: 'लेखक',
   appDocInfoSubject: 'विषय',
   appDocInfoKeywords: 'कीवर्ड',
   appDocInfoCategory: 'श्रेणी',
-  appDocInfoComments: 'टिप्पणियाँ',
   appDocInfoCompany: 'कंपनी',
 } satisfies Record<keyof typeof zh, string>

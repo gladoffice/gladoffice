@@ -443,10 +443,8 @@ export const he = {
   dlgDocPropsTitle: 'מאפייני מסמך',
   dlgDocInfo: 'מידע',
   dlgDocInfoTitle: 'כותרת',
-  dlgDocInfoAuthor: 'מחבר',
   dlgDocInfoSubject: 'נושא',
   dlgDocInfoKeywords: 'מילות מפתח',
   dlgDocInfoCategory: 'קטגוריה',
-  dlgDocInfoComments: 'הערות',
   dlgDocInfoCompany: 'חברה',
 } satisfies Record<keyof typeof zh, string>

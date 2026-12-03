@@ -10,6 +10,16 @@ newest entry of each format is the version GladOffice reads and writes.
 
 ## .glad
 
+### 6.1
+
+`info` holds the common metadata ([README.md](README.md), Common metadata): `description`,
+`keywords` as a list, `authors` (`{name, role?}`), `license` (SPDX), `licenseText`,
+`source` and `language` (BCP 47 tags), beside `title`, `subject`, `category` and `company`.
+6.0's `info.author`, `info.keywords` as one string and `info.comments` are read and moved
+into `authors`, `keywords` and `description`, and never written. A writer writes
+`"minor": 1` only when `info` uses one of these ([glad.md](glad.md), Info); every other file
+stays 6.0.
+
 ### 6.0
 
 The first released version (Alpha): the package, the folder form, pages, elements,

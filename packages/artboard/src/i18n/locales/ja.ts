@@ -2974,11 +2974,9 @@ export default {
   'Used characters': '使用する文字のみ',
   'Info|document properties': '情報',
   'Title|document properties': 'タイトル',
-  'Author|document properties': '作成者',
   'Subject|document properties': 'サブタイトル',
   'Keywords|document properties': 'キーワード',
   'Category|document properties': '分類',
-  'Comments|document properties': 'コメント',
   'Company|document properties': '会社名',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'より新しいバージョンのGladOfficeが必要',

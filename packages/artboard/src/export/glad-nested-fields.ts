@@ -78,7 +78,6 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'doc.fonts': 'embed families files scope',
   'doc.fonts.files[]': 'family src style',
   'doc.guides[]': 'orient pos',
-  'doc.info': 'author category comments company keywords subject title',
   'doc.layouts[]': 'id name placeholders',
   'doc.layouts[].placeholders[]': 'align fontSize fontWeight height role verticalAlign width x y',
   'doc.motion': 'family palette policy seed version',

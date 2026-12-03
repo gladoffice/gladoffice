@@ -2940,11 +2940,9 @@ export default {
   'Used characters': 'เฉพาะอักขระที่ใช้',
   'Info|document properties': 'ข้อมูล',
   'Title|document properties': 'ชื่อเรื่อง',
-  'Author|document properties': 'ผู้เขียน',
   'Subject|document properties': 'หัวข้อ',
   'Keywords|document properties': 'คำสำคัญ',
   'Category|document properties': 'ประเภท',
-  'Comments|document properties': 'ข้อคิดเห็น',
   'Company|document properties': 'บริษัท',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'ต้องใช้ GladOffice เวอร์ชันใหม่กว่า',

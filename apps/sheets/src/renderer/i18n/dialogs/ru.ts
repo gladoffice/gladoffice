@@ -454,10 +454,8 @@ export const ru = {
   dlgDocPropsTitle: 'Свойства документа',
   dlgDocInfo: 'Сведения',
   dlgDocInfoTitle: 'Название',
-  dlgDocInfoAuthor: 'Автор',
   dlgDocInfoSubject: 'Тема',
   dlgDocInfoKeywords: 'Ключевые слова',
   dlgDocInfoCategory: 'Категории',
-  dlgDocInfoComments: 'Примечания',
   dlgDocInfoCompany: 'Организация',
 } satisfies Record<keyof typeof zh, string>

@@ -243,7 +243,14 @@ describe('.glad JSON Schema values', () => {
   it('the JSON Schema accepts every file GladOffice writes: every element type', async () => {
     const doc = createDocument({ name: 'Every field', width: 800, height: 600 })
     doc.kind = 'deck'
-    doc.info = { title: 'All', author: 'Ann' }
+    doc.info = {
+      title: 'All',
+      keywords: ['a'],
+      authors: [{ name: 'Ann', role: 'editor' }],
+      license: 'MIT',
+      language: ['en'],
+      subject: 'S',
+    }
     doc.guides = [{ orient: 'v', pos: 40 }]
     doc.sections = [{ id: 's1', name: 'One', start: doc.pages[0]!.id }]
     const effect = { effect: 'fade', duration: 400, delay: 0, order: 0, trigger: 'click' } as const

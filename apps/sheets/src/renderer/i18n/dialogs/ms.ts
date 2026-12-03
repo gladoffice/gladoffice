@@ -449,10 +449,8 @@ export const ms = {
   dlgDocPropsTitle: 'Sifat dokumen',
   dlgDocInfo: 'Maklumat',
   dlgDocInfoTitle: 'Tajuk',
-  dlgDocInfoAuthor: 'Pengarang',
   dlgDocInfoSubject: 'Subjek',
   dlgDocInfoKeywords: 'Kata kunci',
   dlgDocInfoCategory: 'Kategori',
-  dlgDocInfoComments: 'Komen',
   dlgDocInfoCompany: 'Syarikat',
 } satisfies Record<keyof typeof zh, string>
