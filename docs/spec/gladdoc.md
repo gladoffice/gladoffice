@@ -72,16 +72,24 @@ waiting for a writer`), and a file whose size changes while it is read is refuse
   `openat`, so a write or removal names its path again after the last check; a folder that
   another program swaps for a link in that moment can still be written through. Only change
   a package folder while nothing else is changing it. The CLI's folder write follows the
-  same plan, then write rules as the app's folder save (Package folders): it lists the
-  folder once and, before writing anything, refuses an entry that is a file and a folder at
-  once, a folder holding dot-files or links where a file goes, and a result its reader
-  could not open again; it writes `mimetype` first and the manifest last, removes after,
-  and never removes a link or a folder holding one (acceptances `writes mimetype first and
-the manifest last, removals after`, `entries where one is a file and a folder at once are
-refused`, `a file that replaces a folder holding dot-files is refused, nothing written`, `a
-plain file or folder in the way of an entry is replaced`, `a folder holding a link is never
-removed, nor the link`, `a save the folder could not be read back from is refused before
-anything is written`). A folder is a package only when its `mimetype` is a
+  same plan, then write and ownership rules as the app's folder save (Package folders,
+  Ownership): it lists the folder once and, before writing anything, refuses a name part
+  over 255 bytes, entries that differ only in letter case, an entry that is a file and a
+  folder at once, anything it does not own where a file goes (a folder, a link, a special
+  file), and a result its reader could not open again, all compared case-folded; it writes
+  `mimetype` first and the manifest last, puts an owned file where a folder now goes in a
+  backup (`.<name>.gladoffice-backup`) that it deletes once every write succeeded and puts
+  back if one fails, and removes after: only the files its listing read, one by one, and a
+  folder only when it is left empty (acceptances `writes mimetype first and the manifest
+last, removals after`, `entries where one is a file and a folder at once are refused`, `a
+file that replaces a folder holding dot-files is refused, nothing written`, `an owned file
+where a folder now goes is replaced, its backup removed`, `a folder where a file now goes is
+refused, nothing written or removed`, `a file that becomes a folder is put back when the
+save fails`, `entries that differ only in letter case are refused`, `a case-only rename
+keeps the file on every volume`, `an entry name past 255 bytes a part is refused before
+anything is written`, `a folder holding a link is never removed, nor the link`, `a folder
+that gained an entry after the listing is left, not removed`, `a save the folder could not
+be read back from is refused before anything is written`). A folder is a package only when its `mimetype` is a
   regular file (not a link) of at most 256 bytes naming the media type (acceptance `detects a
 package folder only by a small regular mimetype file`).
 

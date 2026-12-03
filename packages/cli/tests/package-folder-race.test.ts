@@ -139,6 +139,21 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
     expect(fs.readdirSync(outside)).toEqual([])
   })
 
+  it('a folder that gained an entry after the listing is left, not removed', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', bytes('m')],
+        ['old/a.txt', bytes('a')],
+      ]),
+    )
+    after = { suffix: 'old', run: () => fs.writeFileSync(join(dir, 'old', 'new.txt'), 'theirs') }
+    const r = await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))
+    expect(r.removed).toEqual(['old/a.txt'])
+    expect(fs.readFileSync(join(dir, 'old', 'new.txt'), 'utf-8')).toBe('theirs')
+  })
+
   it('a file that grows while it is read is refused, never cut', () => {
     const root = tempDir()
     const dir = join(root, 'doc.gladdoc')
