@@ -5,7 +5,9 @@
 
 /** the format's version: `schema` is the major, `minor` counts the additions within it */
 export const GLADDOC_SCHEMA = 1
-export const GLADDOC_MINOR = 0
+export const GLADDOC_MINOR = 1
+/** the minor that added `info` (the common metadata): a writer writes it only with `info` */
+export const INFO_MINOR = 1
 
 /** the fields of document.json, in the order the writer emits them */
 export const DOCUMENT_FIELDS = [
@@ -13,6 +15,7 @@ export const DOCUMENT_FIELDS = [
   'schema',
   'minor',
   'name',
+  'info',
   'wrap',
   'parts',
   'relTypes',

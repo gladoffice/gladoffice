@@ -195,9 +195,15 @@ export function compareDocx(
   const diffs: PartDiff[] = []
   let equal = 0
   const all = new Set([...A.parts.keys(), ...B.parts.keys()])
+  // the order of core.xml's elements is not content (normalisation 10, Info)
+  const coreOrder = (e: XEl | undefined) =>
+    e?.kids.sort((p, q) =>
+      p.t === 'el' && q.t === 'el' ? (p.name < q.name ? -1 : p.name > q.name ? 1 : 0) : 0,
+    )
   for (const n of all) {
     const x = A.parts.get(n)
     const y = B.parts.get(n)
+    if (n === 'docProps/core.xml') [x, y].forEach(coreOrder)
     if (!x) diffs.push({ part: n, kind: 'extra' })
     else if (!y) diffs.push({ part: n, kind: 'missing' })
     else {

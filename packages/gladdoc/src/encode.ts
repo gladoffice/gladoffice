@@ -2,9 +2,11 @@
 // docx -> .gladdoc entries (docs/format/gladdoc.md).
 import { newStats, encodeBlock, type Cx, type Headings, type Stats } from './blocks'
 import { lfEntries, stableJson } from '@gladoffice/gladformat'
+import type { Metadata } from '@gladoffice/gladformat/metadata'
+import { liftCoreInfo } from '@gladoffice/ooxml-repair/doc-info-lift'
 import { isTextEntry } from './check'
+import { INFO_MINOR } from './fields'
 import {
-  GLADDOC_MINOR,
   GLADDOC_SCHEMA,
   readDocumentJson,
   type GladdocDocument,
@@ -24,7 +26,7 @@ import {
   headingsOf,
   lastParaId,
 } from './load'
-import { dec, enc, sha256, shortOf } from './opc'
+import { dec, enc, packagePart, sha256, shortOf } from './opc'
 import { reconcile } from './reconcile'
 import { plainKey } from './symbolic'
 import { attr, kidsEl, parseXml, prettyXml, type XEl } from './xml'
@@ -37,6 +39,12 @@ export interface EncodeOptions {
   wrap?: boolean
   /** the document's name (default: the previous one's) */
   name?: string
+  /**
+   * the document's Info as the editor or the CLI holds it: what Word cannot hold (roles,
+   * license, source, further languages) is kept where the docx says the same (default: the
+   * previous version's `info`)
+   */
+  info?: Metadata
 }
 
 const CONTAINER_KIND: Record<string, string> = {
@@ -115,6 +123,9 @@ function encodeWithStats(
   const prev = previousOf(options.previous && lfEntries(options.previous, isTextEntry))
   const loaded = loadNormalized(docx, prev.numbering, prev.numUse)
   const { parts, persisted, relTypes, names } = loaded
+  // the core.xml metadata moves into `info`, with what Word cannot hold (gladdoc.md, Info)
+  const core = packagePart(persisted, 'core-properties')
+  const info = liftCoreInfo(core ? parts.get(core) : undefined, options.info ?? prev.doc?.info)
   const files = new Map<string, Uint8Array>()
   const putText = (n: string, s: string) => files.set(n, enc(s))
   const raw = new RawStore()
@@ -289,8 +300,10 @@ function encodeWithStats(
   const doc: GladdocDocument = {
     format: 'gladdoc',
     schema: GLADDOC_SCHEMA,
-    minor: GLADDOC_MINOR,
+    // the lowest minor the file uses
+    minor: Object.keys(info).length ? INFO_MINOR : 0,
     ...(name ? { name } : {}),
+    ...(Object.keys(info).length ? { info } : {}),
     wrap,
     parts: metas,
     relTypes: Object.fromEntries(Object.entries(allRel).sort(([a], [b]) => (a < b ? -1 : 1))),

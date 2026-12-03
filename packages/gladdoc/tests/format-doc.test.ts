@@ -90,9 +90,17 @@ describe('docs/format/gladdoc.md', () => {
     expect(xml).toMatch(
       /quarter<\/w:t><\/w:r><w:r><w:rPr><w:rStyle w:val="FootnoteReference"\/><\/w:rPr><w:footnoteReference w:id="1"\/>/,
     )
-    // and encoding the decoded document again keeps the extensions and the text
+    // the metadata Word holds is in core.xml, the rest stays in info
+    const core = strFromU8(unzipSync(docx)['docProps/core.xml']!)
+    expect(core).toContain('<dc:creator>Maria Lopez; Tom Berg</dc:creator>')
+    expect(core).toContain('<cp:keywords>finance; Q3</cp:keywords>')
+    expect(core).toContain('<dc:language>en-GB</dc:language>')
+    // and encoding the decoded document again keeps the extensions, the info and the text
     const again = docxToGladdoc(docx, { previous: f })
     expect(strFromU8(again.get('document.json')!)).toContain('com.example.review')
+    expect(JSON.parse(strFromU8(again.get('document.json')!)).info).toEqual(
+      JSON.parse(workedJson).info,
+    )
     expect(strFromU8(again.get('text/document.gdt')!)).toContain(
       'helped by {color=C00000}the new plant{-color}.',
     )
@@ -133,16 +141,25 @@ describe('docs/format/gladdoc.md', () => {
   })
 
   it('says what the writer publishes and how to keep the files LF in git', () => {
-    expect(workedJson).toContain('"minor": 0')
+    expect(workedJson).toContain('"minor": 1')
+    expect(minimalJson).not.toContain('"minor"')
     expect(page).toContain('gladoffice.com/schema/gladdoc.json')
-    expect(page).toContain('gladoffice.com/schema/gladdoc-1.0.json')
+    expect(page).toContain('gladoffice.com/schema/gladdoc-1.1.json')
     expect(fenced('gitattributes')).toEqual(['**/*.gladdoc/** text=auto eol=lf\n'])
-    // the writer's own envelope has what the page's tables list, minor 0 included
+    // the writer's own envelope has what the page's tables list: minor 1 with info
     const docx = new Uint8Array(
       readFileSync(new URL('../../../fixtures/docs/13-comments.docx', import.meta.url)),
     )
     const written = JSON.parse(strFromU8(docxToGladdoc(docx).get('document.json')!))
-    expect(Object.keys(written)).toEqual(['format', 'schema', 'minor', 'wrap', 'parts', 'relTypes'])
-    expect(written).toMatchObject({ schema: 1, minor: 0 })
+    expect(Object.keys(written)).toEqual([
+      'format',
+      'schema',
+      'minor',
+      'info',
+      'wrap',
+      'parts',
+      'relTypes',
+    ])
+    expect(written).toMatchObject({ schema: 1, minor: 1, info: { title: 'Comments' } })
   })
 })
