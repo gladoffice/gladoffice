@@ -280,13 +280,12 @@ describe('refusals', () => {
   })
 
   it("a minor newer than the reader's opens with unknown fields ignored, read-only", () => {
-    expect(GLADDOC_MINOR).toBe(1)
-    // the fixture has a title: minor 1, the one that added info
-    expect(JSON.parse(text(files, 'document.json')).minor).toBe(1)
+    expect(GLADDOC_MINOR).toBe(0)
+    expect(JSON.parse(text(files, 'document.json')).minor).toBe(0)
     expect(hasNewerMinor(files)).toBe(false)
     const newer = withText(files, 'document.json', (s) =>
       s
-        .replace('"minor": 1,', '"minor": 2,\n  "colour": "red",')
+        .replace('"minor": 0,', '"minor": 1,\n  "colour": "red",')
         .replace('"kind": "text",', '"kind": "text",\n      "shade": 1,'),
     )
     expect(hasNewerMinor(newer)).toBe(true)
@@ -301,27 +300,27 @@ describe('refusals', () => {
         message: expect.stringContaining('made by a newer GladOffice'),
       }),
     ])
-    // it decodes to the document the fields it knows say, and a copy is written at minor 1
+    // it decodes to the document the fields it knows say, and a copy is written at minor 0
     expect(compareDocx(gladdocToDocx(newer), gladdocToDocx(files)).diffs).toEqual([])
     const copy = docxToGladdoc(gladdocToDocx(newer), { previous: newer })
-    expect(JSON.parse(text(copy, 'document.json'))).toMatchObject({ schema: 1, minor: 1 })
+    expect(JSON.parse(text(copy, 'document.json'))).toMatchObject({ schema: 1, minor: 0 })
     expect(text(copy, 'document.json')).not.toContain('colour')
     expect(hasNewerMinor(copy)).toBe(false)
   })
 
   it("an unknown field at the reader's own minor stays an error, and a newer schema is refused", () => {
-    // minor 1 is this reader's minor; a file with no minor is minor 0, lower
-    const bare = withText(files, 'document.json', (s) => s.replace('  "minor": 1,\n', ''))
+    // minor 0 is this reader's minor; a file with no minor is minor 0 as well
+    const bare = withText(files, 'document.json', (s) => s.replace('  "minor": 0,\n', ''))
     expect(hasNewerMinor(bare)).toBe(false)
     const bad = withText(bare, 'document.json', (s) =>
       s.replace('"format": "gladdoc",', '"format": "gladdoc",\n  "colour": "red",'),
     )
     expectRefused(bad, 'field', 'document.json')
     const major = withText(files, 'document.json', (s) =>
-      s.replace('"schema": 1,\n  "minor": 1', '"schema": 2,\n  "minor": 1'),
+      s.replace('"schema": 1,\n  "minor": 0', '"schema": 2,\n  "minor": 0'),
     )
     expect(() => gladdocToDocx(major)).toThrow(/^This document was made with a newer GladOffice/)
-    const odd = withText(files, 'document.json', (s) => s.replace('"minor": 1', '"minor": -1'))
+    const odd = withText(files, 'document.json', (s) => s.replace('"minor": 0', '"minor": -1'))
     expect(expectRefused(odd, 'field', 'document.json').message).toContain('minor')
   })
 

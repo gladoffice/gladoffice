@@ -5,9 +5,7 @@
 
 /** the format's version: `schema` is the major, `minor` counts the additions within it */
 export const GLADSHEET_SCHEMA = 1
-export const GLADSHEET_MINOR = 1
-/** the minor that added `info` (the common metadata): a writer writes it only with `info` */
-export const INFO_MINOR = 1
+export const GLADSHEET_MINOR = 0
 
 /** the fields of workbook.json, in the order the writer emits them */
 export const WORKBOOK_FIELDS = [

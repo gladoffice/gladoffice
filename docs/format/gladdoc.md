@@ -17,8 +17,8 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Extension       | `.gladdoc` (a ZIP file, or a folder conventionally named `<name>.gladdoc`) |
 | Media type      | `application/vnd.gladoffice.document+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
-| Version field   | `"schema": 1` and an optional `"minor"` in `document.json` (this version: schema 1, minor 1) |
-| JSON Schema     | [gladoffice.com/schema/gladdoc.json](https://gladoffice.com/schema/gladdoc.json) (this version, pinned: [gladdoc-1.1.json](https://gladoffice.com/schema/gladdoc-1.1.json)) |
+| Version field   | `"schema": 1` and an optional `"minor"` in `document.json` (this version: schema 1, minor 0) |
+| JSON Schema     | [gladoffice.com/schema/gladdoc.json](https://gladoffice.com/schema/gladdoc.json) (this version, pinned: [gladdoc-1.0.json](https://gladoffice.com/schema/gladdoc-1.0.json)) |
 | Reader, writer  | `gladdocToDocx`, `docxToGladdoc` (`packages/gladdoc/src/decode.ts`, `encode.ts`) |
 | The two forms   | `packGladdoc`, `unpackGladdoc`, `isGladdocZip` (`packages/gladdoc/src/container.ts`) |
 | Checker         | `checkGladdoc` (`packages/gladdoc/src/check.ts`) |
@@ -81,9 +81,9 @@ Pretty JSON, two-space indent, one array element per line.
 | ------------ | -------- | ------- |
 | `format`     | yes | `"gladdoc"` |
 | `schema`     | yes | `1`: the major version |
-| `minor`      | no  | the additions within `schema` the file uses, a whole number (0 when absent); GladOffice writes `1` when the file has `info`, else `0`. A reader that has a lower minor still opens the file, read-only ([Versions and extensions](#versions-and-extensions)) |
+| `minor`      | no  | the additions within `schema` the file uses, a whole number (0 when absent); GladOffice writes `0`. A reader that has a lower minor still opens the file, read-only ([Versions and extensions](#versions-and-extensions)) |
 | `name`       | no  | a label for people, set by a program that has one. GladOffice never takes it from the file or folder name (renaming a file or a folder changes no byte of it) and keeps what the file has |
-| `info`       | no  | the document's metadata: the common metadata of every GladOffice format ([README.md](README.md), Common metadata), see [Info](#info). Minor 1 |
+| `info`       | no  | the document's metadata: the common metadata of every GladOffice format ([README.md](README.md), Common metadata), see [Info](#info) |
 | `wrap`       | no  | `true` (the default) when the writer put a long paragraph one sentence per line; a reader accepts both |
 | `parts`      | yes | the package parts the codec reads, and where each one is (below) |
 | `relTypes`   | no  | short relationship names to their type URIs, for the names a reader does not know (`officeDocument`, `styles`, `numbering`, `settings`, `webSettings`, `fontTable`, `theme`, `comments`, `commentsExtended`, `footnotes`, `endnotes`, `header`, `footer`, `hyperlink`, `image`, `core-properties` and `extended-properties` are known) |
@@ -128,8 +128,6 @@ stay in `parts/docProps/core.xml` and its company in `parts/docProps/app.xml`.
   Word's say the same: the roles when the names are the same, the keywords, the further
   languages when the primary one is the same, and `license`, `licenseText` and `source`. A
   value the `.docx` changed wins ([README.md](README.md), Common metadata, In other formats).
-- **Older files.** A file without `info` (minor 0) keeps its metadata in
-  `parts/docProps/core.xml`. It reads with the same meaning, and its next save writes `info`.
 - **No times.** `info` has no created or modified time; `core.xml`'s created time stays where
   it is, and its modified time is not stored (normalisation 6).
 
@@ -390,7 +388,7 @@ A report with a heading, a paragraph with a link and a footnote, a comment and a
 {
   "format": "gladdoc",
   "schema": 1,
-  "minor": 1,
+  "minor": 0,
   "name": "Quarterly report",
   "info": {
     "title": "Quarterly report",
@@ -475,7 +473,7 @@ A report with a heading, a paragraph with a link and a footnote, a comment and a
 - The footnote reference carries the `FootnoteReference` style without saying so; the
   link text `Hyperlink`.
 - The comment's file name is its id; `⟦cm:…⟧` and `⟦/cm:…⟧` mark the commented text.
-- `info` is the report's metadata (minor 1). Its `.docx` has the title, the authors `Maria
+- `info` is the report's metadata. Its `.docx` has the title, the authors `Maria
   Lopez; Tom Berg`, the keywords `finance; Q3` and the language `en-GB` in
   `docProps/core.xml`; the editor's role, the license and the second language stay here.
 - `extensions` carries another program's data, kept and written back unchanged.
@@ -483,9 +481,8 @@ A report with a heading, a paragraph with a link and a footnote, a comment and a
 ## Versions and extensions
 
 `schema` is the major version and `minor` counts the additions within it. This version is
-schema 1, minor 1; a file without `minor` is minor 0. Minor 1 added `info`
-([CHANGELOG.md](CHANGELOG.md)). The rule is the one all the formats share
-([README.md](README.md)):
+schema 1, minor 0; a file without `minor` is minor 0. The rule is the one all the formats
+share ([README.md](README.md)):
 
 - **A higher `schema`** is refused as a whole with the `newer_format` error of every format
   ("This document was made with a newer GladOffice (file schema N; this version reads 1).

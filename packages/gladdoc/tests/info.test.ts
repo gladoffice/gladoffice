@@ -45,7 +45,7 @@ describe('the Info of a .gladdoc', () => {
   it('info round-trips every field and the docx holds what Word can', async () => {
     const office = await writeDocInfo(docx, 'docx', { ...FULL, ...OWN })
     const files = docxToGladdoc(office, { info: FULL })
-    expect(json(files)).toMatchObject({ minor: 1, info: FULL })
+    expect(json(files)).toMatchObject({ minor: 0, info: FULL })
     // the metadata lives in one place: core.xml keeps the rest
     expect(core(files)).not.toMatch(/dc:title|dc:creator|cp:keywords|dc:description|dc:language/)
     expect(core(files)).toContain('<dc:subject>Takeover</dc:subject>')
@@ -101,28 +101,13 @@ describe('the Info of a .gladdoc', () => {
     expect(coreOfDocx(gladdocToDocx(files))).toContain('<cp:keywords>a, b</cp:keywords>')
   })
 
-  it('minor 0 without info, 1 with', () => {
+  it('a docx without metadata has no info', () => {
     const entries = unzipSync(docx)
     delete entries['docProps/core.xml']
     const bare = docxToGladdoc(zipSync(entries))
     expect(json(bare).minor).toBe(0)
     expect(json(bare).info).toBeUndefined()
-    expect(json(docxToGladdoc(docx)).minor).toBe(1)
-  })
-
-  it('an old file without info reads the core.xml values and its next save writes info', () => {
-    const files = docxToGladdoc(docx)
-    // a minor-0 file kept its metadata in core.xml
-    const old = withJson(
-      new Map([...files, ['parts/docProps/core.xml', strToU8(coreOfDocx(docx))]]),
-      (j) => ((j.minor = 0), delete j.info),
-    )
-    expect(checkGladdoc(old)).toEqual([])
-    expect(readGladdocInfo(old)).toEqual(readDocInfo(docx))
-    expect(readDocInfo(gladdocToDocx(old))).toEqual(readDocInfo(docx))
-    const saved = docxToGladdoc(gladdocToDocx(old), { previous: old })
-    expect(json(saved)).toMatchObject({ minor: 1, info: json(files).info })
-    expect(saved).toEqual(files)
+    expect(json(docxToGladdoc(docx)).minor).toBe(0)
   })
 
   it('a bad or unknown info field is refused with its path', () => {
@@ -141,7 +126,7 @@ describe('the Info of a .gladdoc', () => {
     expect(refused((j) => (j.info.license = 'MIT OR'))?.message).toContain('info.license is not valid')
     expect(() => gladdocToDocx(withJson(files, (j) => (j.info = 'x')))).toThrow(/info/)
     // a newer minor may add keys to info: they are ignored
-    const newer = withJson(files, (j) => ((j.minor = 2), (j.info.colour = 'red')))
+    const newer = withJson(files, (j) => ((j.minor = 1), (j.info.colour = 'red')))
     expect(checkGladdoc(newer).filter((i) => i.severity === 'error')).toEqual([])
     expect(readGladdocInfo(newer).title).toBe('Secret plan')
   })
@@ -192,7 +177,7 @@ describe('the Info of a .gladdoc', () => {
         'document.json': JSON.stringify({
           format: 'gladdoc',
           schema: 1,
-          minor: 1,
+          minor: 0,
           info: { title: 'Hand made', authors: [{ name: 'Ann', role: 'editor' }], license: 'MIT' },
           parts: [
             {

@@ -207,8 +207,7 @@ describe('gladoffice and .gladsheet', () => {
     const json = join(folder, 'workbook.json')
     writeFileSync(
       json,
-      // a minor above this reader's 1 (a file is written at 0 or, with info, 1)
-      readFileSync(json, 'utf-8').replace(/"minor": [01],/, '"minor": 2,\n  "colour": "red",'),
+      readFileSync(json, 'utf-8').replace('"minor": 0,', '"minor": 1,\n  "colour": "red",'),
     )
     const snapshot = readPackageFolder(folder)
     const check = await run(['gladsheet', 'check', folder])
@@ -224,7 +223,7 @@ describe('gladoffice and .gladsheet', () => {
     expect((await run(['gladsheet', 'check', folder, '--reviewed'])).code).toBe(2)
     expect(readPackageFolder(folder)).toEqual(snapshot)
     expect((await cells(folder)).rows.length).toBeGreaterThan(0)
-    // a copy elsewhere is the Save As, at this reader's minor (1: the fixture's title is in info)
+    // a copy elsewhere is the Save As, at minor 0
     const copy = join(dir, 'copy.gladsheet')
     const saved = await run([
       'sheet',
@@ -240,7 +239,7 @@ describe('gladoffice and .gladsheet', () => {
     const copied = unpackGladsheet(new Uint8Array(readFileSync(copy)))
     expect(JSON.parse(Buffer.from(copied.get('workbook.json')!).toString('utf-8'))).toMatchObject({
       schema: 1,
-      minor: 1,
+      minor: 0,
     })
     expect((await cells(copy)).rows[8]![1]).toBe(2)
   })
