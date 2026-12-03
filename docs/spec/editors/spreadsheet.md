@@ -1065,7 +1065,14 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     tables' formulas move unqualified, other parts' only where they name it; anchors
     (`ref`, `sqref`) are read in either quote. A carriage return, tab or line feed written
     into formula text or an attribute stays a character reference. A formula location
-    whose attributes cannot be read fails the save. A part too large to rewrite is scanned for the name in
+    whose attributes cannot be read fails the save. On the edited sheet, anchored items in
+    deleted rows or columns are removed before destinations move, and a link whose
+    destination is deleted keeps its text. A range written as two qualified ends
+    (spaces around the `:` allowed) moves as one range; a range's far end stops at the
+    grid's edge, and a range written high to low is read low to high. Anchors are read
+    with the attribute reader (a `>` inside a quoted value never ends a tag), range lists
+    split on any whitespace, and `xm:sqref` (sparklines, x14 rules) moves like `sqref`.
+    A CLI link bound when its tab appears moves only with the shifts after that. A part too large to rewrite is scanned for the name in
     any letter case, in text, CDATA and attribute values; when it may name the sheet the save is refused. Repair indexes the relationship ids its source references once per
     part. A package-root part's relationships part is `_rels/<name>.rels`, and its targets
     resolve from the package root. A new sheet's `r:id` is written with the prefix bound
@@ -1243,6 +1250,17 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a range whose two ends name the sheet shrinks as one range` (CLI),
     `a link to a tab made later in the batch binds to that tab` (CLI),
     `a link to whole columns follows a delete like a formula; a name never moves` (CLI),
+    `deleting a row that holds a link and its destination removes the link`,
+    `a range whose second end is a name keeps its first end`,
+    `a range written as two qualified ends shrinks as one range when its first row goes`,
+    `a range ending at the last row stays inside the grid`,
+    `a sparkline moves with its row`,
+    `anchors are read quote by quote and their range lists split on any whitespace`,
+    `a defined name written by a rename keeps a carriage return as a reference`,
+    `a row insert on a sheet of thousands of formulas stays fast`,
+    `a range with spaces around its colon shrinks as one range` (CLI),
+    `a link bound when its tab appears moves only with the shifts after that` (CLI),
+    `a link to a range written high to low keeps only the cells it covered` (CLI),
     `a column change inside a table a pivot reads is refused`,
     `a note on a package-root worksheet links its parts from the package root`,
     `a table stored in other capitals still guards its pivot`,
