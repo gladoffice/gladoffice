@@ -2270,6 +2270,8 @@ export const en = {
   // ── missing codecs: the Opus notice and the Linux desktop app's install advice (desktop.md, Linux media)
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
+  'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
+    'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.',
   'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
     'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.',
   'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':

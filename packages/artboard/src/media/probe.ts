@@ -47,8 +47,9 @@ async function readContainer(
         ...(video ? { width: video.displayWidth, height: video.displayHeight } : {}),
         audio: !!sound,
       },
-      video: video?.codec ?? null,
-      audio: sound?.codec ?? null,
+      // a track whose codec Mediabunny cannot name (MPEG-4 Part 2…) is there all the same
+      video: video ? (video.codec ?? 'unknown') : null,
+      audio: sound ? (sound.codec ?? 'unknown') : null,
     }
   } catch {
     return null
@@ -71,7 +72,8 @@ export async function probeMedia(src: string): Promise<MediaProbe | null> {
 
 /**
  * The codecs of a media file's first video and sound tracks, by Mediabunny's names (`avc`,
- * `hevc`, `av1`, `vp9`, `aac`, `opus`…; null for a track it does not have or cannot name);
+ * `hevc`, `av1`, `vp9`, `aac`, `opus`…; `unknown` for a track it cannot name, null for a
+ * track the file does not have);
  * null when the file cannot be read as mp4 (m4a), mov, webm, mp3, wav or ogg. Nothing is decoded.
  */
 export async function probeCodecs(

@@ -97,36 +97,24 @@ export async function mediaFromFile(file: File, pageWidth: number): Promise<Medi
   if (!type) return null
   const src = await blobToDataUrl(file)
   const name = file.name.replace(/\.[^.]+$/, '')
-  if (type.kind === 'audio') {
-    const audio = createMedia({
-      kind: 'audio',
-      src,
-      mimeType: type.mime,
-      name,
-      width: 128,
-      height: 128,
-    })
+  const asAudio = async (src: string, mimeType: string) => {
+    const audio = createMedia({ kind: 'audio', src, mimeType, name, width: 128, height: 128 })
     const duration = await audioLength(src)
     return duration ? { ...audio, duration } : audio
   }
+  if (type.kind === 'audio') return asAudio(src, type.mime)
   const probe = await videoFrame(src)
   // a file the browser cannot read is no video (it would be a grey box until the export)
   if (probe === 'broken') return null
-  // no picture: a file whose container has sound and no video track (an `.mp4` interview)
-  // is an audio clip, not a blank 16:9 video
   if (!probe) {
     const codecs = await (await import('./probe')).probeCodecs(file)
-    if (codecs && !codecs.video && codecs.audio) {
-      const audio = createMedia({
-        kind: 'audio',
-        src,
-        mimeType: 'audio/mp4',
-        name,
-        width: 128,
-        height: 128,
-      })
-      const duration = await audioLength(src)
-      return duration ? { ...audio, duration } : audio
+    // a picture track (named or not) the browser shows nothing of: a video it cannot play
+    if (codecs?.video) return null
+    // sound and no video track (an `.mp4` interview): an audio clip of the same container,
+    // its data URL audio too (the video's Music lane takes only audio), not a blank video
+    if (codecs?.audio) {
+      const mime = type.mime.replace(/^video\//, 'audio/')
+      return asAudio(`data:${mime};base64,${src.slice(src.indexOf(',') + 1)}`, mime)
     }
   }
   const frame = probe

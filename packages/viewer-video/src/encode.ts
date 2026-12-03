@@ -146,6 +146,8 @@ async function record(url: string, mime: string, range: Cut, onProgress: Progres
   try {
     await seek(video, range.start)
     const stream = (video as HTMLVideoElement & { captureStream(): MediaStream }).captureStream()
+    // asked now: when the video ends, Chromium takes the captured tracks away
+    const sound = stream.getAudioTracks().length > 0
     const recorder = new MediaRecorder(stream, { mimeType: mime })
     const chunks: Blob[] = []
     recorder.ondataavailable = (e) => {
@@ -165,7 +167,6 @@ async function record(url: string, mime: string, range: Cut, onProgress: Progres
     })
     video.pause()
     recorder.stop()
-    const sound = stream.getAudioTracks().length > 0
     for (const track of stream.getTracks()) track.stop()
     await stopped
     return { bytes: new Uint8Array(await new Blob(chunks).arrayBuffer()), sound }

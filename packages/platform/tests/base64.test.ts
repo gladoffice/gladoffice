@@ -75,6 +75,11 @@ describe('base64', () => {
       const clip = await blobOf('data:video/mp4;codecs=avc1;base64,AQID+g==')
       expect(clip.type).toBe('video/mp4')
       expect([...new Uint8Array(await clip.arrayBuffer())]).toEqual([1, 2, 3, 250])
+      // a codecs list with a comma, quoted, as `bytesToDataUrl` writes it
+      const both = await blobOf(
+        bytesToDataUrl(new Uint8Array([0, 1, 2]), 'video/mp4;codecs="avc1,mp4a.40.2"'),
+      )
+      expect([...new Uint8Array(await both.arrayBuffer())]).toEqual([0, 1, 2])
       const text = await blobOf('data:text/plain;charset=utf-8,%E2%9C%93')
       expect(await text.text()).toBe('✓')
       expect(fetch).not.toHaveBeenCalled()

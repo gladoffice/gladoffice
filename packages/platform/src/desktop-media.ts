@@ -10,19 +10,18 @@
 import { invoke, isTauri, isTauriFrame, isTauriMobile } from './tauri'
 
 /** the distribution families whose install command the notices name */
-export type DistroFamily = 'debian' | 'fedora' | 'arch' | 'suse'
+export type DistroFamily = 'debian' | 'fedora' | 'arch'
 
 /**
  * The install command per family. Debian and Ubuntu measured (2026-12-02: openh264enc,
  * voaacenc, openh264dec); the others from their package lists, not run on those systems.
+ * openSUSE gets the generic advice: its separate OpenH264 plugin wants another libopenh264
+ * than its openh264 repository has, and plugins-bad obsoletes it (2026-12-03).
  */
 export const GSTREAMER_INSTALL: Record<DistroFamily, string> = {
   debian: 'sudo apt install gstreamer1.0-plugins-bad',
   fedora: 'sudo dnf install gstreamer1-plugins-bad-free gstreamer1-plugin-openh264',
   arch: 'sudo pacman -S gst-plugins-bad',
-  // the H.264 elements are a separate package from openSUSE's openh264 repository
-  // (codecs.opensuse.org: Tumbleweed and Leap 15.6, 2026-12-03)
-  suse: 'sudo zypper install gstreamer-plugins-bad gstreamer-plugin-openh264',
 }
 
 /** what the app's `linux_distro` command answers (src-tauri/src/linux_webview.rs) */
@@ -58,7 +57,6 @@ export function distroFamily(
     if (id === 'debian' || id === 'ubuntu') return 'debian'
     if (id === 'fedora') return 'fedora'
     if (id === 'arch') return 'arch'
-    if (id === 'suse' || id.startsWith('opensuse')) return 'suse'
   }
   return null
 }

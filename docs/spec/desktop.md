@@ -133,13 +133,18 @@ What the app does:
   whose notice comes from an encoder that plugins-bad brings (WebCodecs has no H.264 encoder,
   so an MP4 became WebM: the `no-h264` note, set only when H.264 is refused at 1280 × 720 and
   30 fps too, so a size or frame rate the installed encoder does not take gets no advice,
-  `noH264Encoder`; or no AAC encoder, so an MP4's sound is Opus)
+  `noH264Encoder`; refused only at the export's size or frame rate, the note is `mp4-size`
+  and the notice says "This browser cannot write MP4 at this size and frame rate, so the
+  video was saved as WebM; a lower resolution or frame rate may give MP4." without advice;
+  or no AAC encoder, so an MP4's sound is Opus)
   says "GladOffice cannot write MP4 on this computer yet" where a browser says "This browser
   cannot write MP4", and ends with "To add MP4 (H.264 and AAC), run `<command>` in a
   terminal, then restart GladOffice." with a **Copy command** button on the toast. The same
   notice, without the button, goes with the file that Batch convert writes (the workspace
-  control's `exportAs` returns it in `notices`), and a video that fell back to WebM is named
-  `.webm` there. A video
+  control's `exportAs` returns it in `notices`, the runner's result keeps it in the file's
+  `notes`; the Convert page does not show notes yet, an open owner decision), and a video
+  that fell back to WebM is named `.webm` there. The Video viewer's Save As MP4 says its
+  Opus sound without the install advice (an open owner decision). A video
   without sound, a clip shown as its poster and a sound left out can have other causes and
   get no advice. A video file that cannot be played is refused with "Could not add
   `<name>`: GladOffice cannot play its video on this computer yet." and the same advice when
@@ -158,8 +163,7 @@ What the app does:
   | debian, ubuntu (Mint, Pop!_OS, …) | `sudo apt install gstreamer1.0-plugins-bad`                               | measured                                                                                                                                                                                                                                                              |
   | fedora                            | `sudo dnf install gstreamer1-plugins-bad-free gstreamer1-plugin-openh264` | package lists only: openh264enc/dec come from Fedora's Cisco openh264 repository (enabled by default); Fedora ships no voaacenc, and whether WebKit takes bad-free's `fdkaacenc` for AAC is unverified (RPM Fusion's `gstreamer1-plugins-bad-freeworld` has voaacenc) |
   | arch                              | `sudo pacman -S gst-plugins-bad`                                          | package lists only                                                                                                                                                                                                                                                    |
-  | suse, opensuse-*                  | `sudo zypper install gstreamer-plugins-bad gstreamer-plugin-openh264`     | package lists only: the GStreamer OpenH264 plugin is a separate package in openSUSE's openh264 repository (codecs.opensuse.org: Tumbleweed and Leap 15.6, 2026-12-03; its Leap 16 folder has none)                                                                    |
-  | anything else                     | "install your distribution's GStreamer "bad" plugins"                     |                                                                                                                                                                                                                                                                       |
+  | anything else, openSUSE included  | "install your distribution's GStreamer "bad" plugins"                     | openSUSE: no command known to install cleanly (Tumbleweed's separate `gstreamer-plugin-openh264` wants another libopenh264 ABI than its openh264 repository has, and plugins-bad obsoletes it; Codex review, 2026-12-03)                                              |
 
   The generic advice, without a command or Copy button, also goes to: RHEL, CentOS and their
   rebuilds (`ID_LIKE` names fedora, but their repositories differ); an image-based Fedora
@@ -176,8 +180,8 @@ What the app does:
 - **A clip's sound that cannot be decoded is named** in the export notice ("Some sounds
   could not be read and are left out: …"; video.md, 4), not dropped silently: a clip whose
   container has a sound track that the browser cannot decode is listed, a clip without
-  sound is not. A clip's data URL with media type parameters (`data:video/mp4;codecs=avc1;…`)
-  is decoded in the page, never fetched (the app's Content-Security-Policy refuses a fetch of
+  sound is not. A clip's data URL with media type parameters (`data:video/mp4;codecs=avc1;…`,
+  also a quoted list with a comma, `codecs="avc1,mp4a.40.2"`) is decoded in the page, never fetched (the app's Content-Security-Policy refuses a fetch of
   a `data:` URL; `blobOf`).
 
 Acceptance: (`apps/desktop/src-tauri`, `cargo test`) `the_linux_webview_gets_shared_memory_and_a_drawable_video_sink`,
@@ -187,7 +191,7 @@ Acceptance: (`apps/desktop/src-tauri`, `cargo test`) `the_linux_webview_gets_sha
 (`packages/platform/tests/desktop-media.test.ts`) `names the install command for the
 distribution family`, `RHEL, CentOS, image-based Fedora and SteamOS get the generic advice`,
 `an AppImage gets the generic advice, without a command`, `Fedora gets no AAC promise`,
-`the openSUSE command adds the separate OpenH264 plugin`,
+`openSUSE gets the generic advice: no command known to install cleanly`,
 `helps only in the Linux desktop app, told by the app`, `gives the generic advice for an
 unknown distribution`; (`packages/platform/tests/base64.test.ts`) `blobOf decodes a data
 URL with media type parameters, never fetching it`; (`packages/artboard`)
@@ -202,7 +206,11 @@ missing codecs cause`, `Fedora gets no AAC advice for Opus sound, but keeps the 
 `AV1, HEVC, ProRes and unreadable containers get no install advice`, `a video that could not
 be read says Could not import, not that it cannot be played`,
 `names a clip whose sound track cannot be decoded, not a clip without sound`,
-`a clip with media type parameters is read for its sound track`; (`apps/web/tests/convert-runner.test.ts`)
+`a clip with media type parameters is read for its sound track`,
+`an MP4 refused only at its size or frame rate says so, without install advice`,
+`a picture track whose codec has no name is there, as unknown`, `the codecs and the sound
+track are read without the length` (`media/probe.test.ts`); (`packages/viewer-video`)
+`the recorder tells Opus sound when the part ends with the video`; (`apps/web/tests/convert-runner.test.ts`)
 `an MP4 written as WebM is named .webm and keeps its notice`.
 
 ## Web-only features

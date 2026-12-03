@@ -54,8 +54,9 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
  * not fetched (the app's Content-Security-Policy does not let a page fetch one).
  */
 export async function blobOf(src: string): Promise<Blob> {
-  // parameters after the media type (`;codecs=avc1`, `;charset=utf-8`) are skipped
-  const data = /^data:([^;,]*)(?:;(?!base64[;,])[^;,]*)*(;base64)?,(.*)$/s.exec(src)
+  // parameters after the media type (`;codecs=avc1`, `;charset=utf-8`) are skipped; a quoted
+  // value may hold a comma (`;codecs="avc1,mp4a.40.2"`)
+  const data = /^data:([^;,]*)(?:;(?!base64[;,])(?:[^;,"]|"[^"]*")*)*(;base64)?,(.*)$/s.exec(src)
   if (!data) return (await fetch(src)).blob()
   // a percent-encoded URL holds UTF-8 text (an SVG, mostly), which the Blob encodes back
   const body = data[2] ? fromBase64(data[3]!) : decodeURIComponent(data[3]!)

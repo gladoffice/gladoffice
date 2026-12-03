@@ -47,6 +47,14 @@ describe('videoNotice', () => {
     expect(videoNotice(['fallback', 'no-h264'], [], [], 'webm', 'mp4', DNF)).toContain(DNF.command)
   })
 
+  it('an MP4 refused only at its size or frame rate says so, without install advice', () => {
+    const text = videoNotice(['fallback', 'mp4-size'], [], [], 'webm', 'mp4', APT)
+    expect(text).toBe(
+      'Exported. This browser cannot write MP4 at this size and frame rate, so the video was saved as WebM; a lower resolution or frame rate may give MP4.',
+    )
+    expect(needsCodecHelp(['fallback', 'mp4-size'])).toBe(false)
+  })
+
   it('the clips whose sound could not be read are named', () => {
     expect(videoNotice(['sound-skipped'], [], ['Interview'], 'mp4', 'mp4')).toBe(
       'Exported. Some sounds could not be read and are left out: Interview',

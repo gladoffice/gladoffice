@@ -20,7 +20,6 @@ describe('Linux desktop media help (docs/spec/desktop.md, Linux media)', () => {
     expect(distroFamily({ ids: ['linuxmint', 'ubuntu', 'debian'] })).toBe('debian')
     expect(distroFamily({ ids: ['fedora'] })).toBe('fedora')
     expect(distroFamily({ ids: ['endeavouros', 'arch'] })).toBe('arch')
-    expect(distroFamily({ ids: ['opensuse-tumbleweed', 'opensuse', 'suse'] })).toBe('suse')
     expect(distroFamily({ ids: ['nixos'] })).toBeNull()
     expect(distroFamily({ ids: [] })).toBeNull()
     expect(GSTREAMER_INSTALL.debian).toBe('sudo apt install gstreamer1.0-plugins-bad')
@@ -58,10 +57,12 @@ describe('Linux desktop media help (docs/spec/desktop.md, Linux media)', () => {
       expect(mediaHelpFor(d)).toEqual({ command: null, aac: false })
   })
 
-  it('the openSUSE command adds the separate OpenH264 plugin', () => {
-    expect(GSTREAMER_INSTALL.suse).toBe(
-      'sudo zypper install gstreamer-plugins-bad gstreamer-plugin-openh264',
-    )
+  it('openSUSE gets the generic advice: no command known to install cleanly', () => {
+    // Tumbleweed's separate OpenH264 plugin wants another libopenh264 ABI than its
+    // repository has, and plugins-bad obsoletes it (Codex review, 2026-12-03)
+    for (const ids of [['opensuse-tumbleweed', 'opensuse', 'suse'], ['opensuse-leap'], ['sles']])
+      expect(mediaHelpFor(linux({ ids }))).toEqual({ command: null, aac: true })
+    expect(Object.keys(GSTREAMER_INSTALL)).toEqual(['debian', 'fedora', 'arch'])
   })
 
   it('helps only in the Linux desktop app, told by the app', async () => {

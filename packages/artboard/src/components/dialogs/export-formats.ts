@@ -165,7 +165,12 @@ export const videoNotice = (
               'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.',
               formats,
             )
-          : t('This browser cannot write {format}, so the video was saved as {other}.', formats),
+          : notes.includes('mp4-size')
+            ? t(
+                'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.',
+                formats,
+              )
+            : t('This browser cannot write {format}, so the video was saved as {other}.', formats),
       )
     } else if (n === 'opus-sound')
       lines.push(

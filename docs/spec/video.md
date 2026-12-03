@@ -1046,7 +1046,8 @@ not fit`, `setFilm sets and resets loudness`.
   it." (note `opus-sound`), with the install advice in the Linux desktop app; on every path
   that writes an MP4: the Export dialog, Batch convert (the workspace control's `exportAs`
   returns the dialog's notice in `notices`) and the Video viewer's Save As MP4 (its
-  WebCodecs and MediaRecorder routes, notice `opusSound`, when the file has sound).
+  WebCodecs and MediaRecorder routes, notice `opusSound`, when the file has sound; without
+  the install advice for now, desktop.md, Linux media).
   `tools/verify-mp4.mjs` (branch
   feat/motion-guide-research) requires AAC by default and takes `--audio-codec opus` for
   files made where AAC is not encoded.
@@ -2368,8 +2369,13 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   read at all says "Could not import {name}" with the error's details. A video file whose
   container has sound and no video track (an interview saved as `.mp4`) is added as an audio
   clip, not as a blank 16:9 video (`an MP4 with sound and no picture is added as audio, not
-as a blank video`); in an empty picture frame it is refused with "Could not import
-  {name}". A file
+as a blank video`): its data URL and type become audio of the same container
+  (`audio/mp4`, `audio/webm`, `audio/quicktime`), so a video's Music lane takes it and
+  PowerPoint stores an MP4's sound as `.m4a` and leaves the others out; in an empty picture
+  frame it is refused with "Could not import {name}". A video file whose container has a
+  picture track (named or not, such as MPEG-4 Part 2) of which the browser shows no picture
+  is refused as a video that cannot be played (`a picture track the browser shows no
+picture of is refused, named or not`). A file
   of a kind Uploads does not take (an `.avi`, a document) is refused with "Could not import
   {name}", instead of being skipped silently.
   Both are refusals, not errors: a plain toast, without "Copy error details"
