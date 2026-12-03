@@ -255,6 +255,8 @@ describe('audio editor', () => {
       'flac24',
       'mp3',
       'm4a',
+      'gladaudio',
+      'gladaudio_folder',
     ])
     handle!.dispose()
     document.body.replaceChildren()
@@ -274,6 +276,8 @@ describe('audio editor', () => {
       'mp3',
       'm4a',
       'ogg',
+      'gladaudio',
+      'gladaudio_folder',
     ])
     // Save As FLAC renames the file and writes a FLAC stream
     const flac = await handle!.save({ format: 'flac' })
@@ -476,6 +480,8 @@ describe('audio editor', () => {
       'flac',
       'mp3',
       'm4a',
+      'gladaudio',
+      'gladaudio_folder',
     ])
     doubleByPaste()
     const saved = await handle!.save()

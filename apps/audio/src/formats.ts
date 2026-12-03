@@ -11,7 +11,13 @@ import { channelBuffers, remap, resample, type Channels } from '@gladoffice/audi
 import { runWorkerTask } from '@gladoffice/platform/worker-task'
 import type { EncodeJob } from './encode/worker'
 
-export type FormatId = 'wav' | 'wav24' | 'flac' | 'flac24' | 'mp3' | 'm4a' | 'ogg'
+export type FormatId =
+  'wav' | 'wav24' | 'flac' | 'flac24' | 'mp3' | 'm4a' | 'ogg' | 'gladaudio' | 'gladaudio_folder'
+
+/** the editor's own project, a file or a folder (docs/spec/audio.md, Project file) */
+const PROJECT_MIME = 'application/vnd.gladoffice.audio+zip'
+export const isProjectFormat = (id: FormatId): boolean =>
+  id === 'gladaudio' || id === 'gladaudio_folder'
 
 export const FORMATS: (SaveFormat & { id: FormatId })[] = [
   { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' },
@@ -21,6 +27,15 @@ export const FORMATS: (SaveFormat & { id: FormatId })[] = [
   { id: 'mp3', extensions: ['mp3'], mimeType: 'audio/mpeg', notice: 'lossy' },
   { id: 'm4a', extensions: ['m4a'], mimeType: 'audio/mp4', notice: 'lossy' },
   { id: 'ogg', extensions: ['ogg', 'opus'], mimeType: 'audio/ogg', notice: 'lossy' },
+  // every track, clip, label and sound (docs/spec/audio.md, Project file)
+  { id: 'gladaudio', extensions: ['gladaudio'], mimeType: PROJECT_MIME, project: true },
+  {
+    id: 'gladaudio_folder',
+    extensions: ['gladaudio'],
+    mimeType: PROJECT_MIME,
+    folder: true,
+    project: true,
+  },
 ]
 
 /**
@@ -35,7 +50,7 @@ export const BITRATES: Partial<
 }
 
 /** what the files pickers offer */
-export const ACCEPT = '.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.webm,audio/*'
+export const ACCEPT = '.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.gladaudio,.mp4,.webm,audio/*'
 
 /** the AAC encoder takes these rates; others are resampled to 48 kHz */
 const aacRate = (rate: number) => (rate === 44100 || rate === 48000 ? rate : 48000)
@@ -99,9 +114,12 @@ export function formatOf(
   name: string,
   formats: readonly SaveFormat[],
   bits: 16 | 24,
+  /** a project read from a folder saves back as a folder */
+  form?: 'folder',
 ): FormatId | undefined {
   const ext = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase()
   const id = formats.find((f) => ext && f.extensions.includes(ext))?.id as FormatId | undefined
+  if (id === 'gladaudio' && form === 'folder') return 'gladaudio_folder'
   if (id === 'wav' || id === 'wav24') return bits === 24 ? 'wav24' : 'wav'
   if (id === 'flac' || id === 'flac24') return bits === 24 ? 'flac24' : 'flac'
   return id

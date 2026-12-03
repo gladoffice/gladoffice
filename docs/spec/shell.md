@@ -2471,9 +2471,13 @@ never shows a download bar`.
   (`EditorCapture.saveAsFormat`); the shell then uses Save As and reopens the resulting
   file, as for an explicit type choice.
   Save As then first shows a dialog with a "Save as type" list, preselected on the
-  current format (the one the editor's title names, else the tab's file's: an editor
-  that opened a file as a new copy in another format, such as Sheets' `.xlsx` copy of
-  an `.xlsb`, edits that copy), and the selected type's caution (macros removed, formatting lost,
+  current format: the format the open file's bytes are (a GladOffice package's stored
+  `mimetype`, with its folder form: an Audio project named `Interview.wav` or a folder named
+  `Interview` is the project, not a WAV), else the one the editor's title names, else the tab's
+  file name's (an editor that opened a file as a new copy in another format, such as Sheets'
+  `.xlsx` copy of an `.xlsb`, edits that copy); "the same format" of a Save As is judged the
+  same way. Acceptance: `Save As judges the format by the document's bytes, not its name`
+  (`apps/web/tests/workspace-save-as.test.ts`). The dialog also shows the selected type's caution (macros removed, formatting lost,
   converted). A command search entry "Save as <type>" (command-search.md › Save as and export
   types) starts the same dialog on its type instead: `saveTab(tab, true, { preselect: id })`,
   fed by the `gladoffice-save-as-request` event (`detail: { format }`) that an editor in this
@@ -2510,7 +2514,13 @@ shows the macros caution after its own`). The chosen format travels in the captu
   so recent files keep both and the tab's next Save still writes its own file. A tab with
   no file yet (never saved) has nothing to keep: it takes the written file as its own,
   still without reopening; so does a tab seeded with a file it never saved (a music-library
-  piece, a template, a `/new/` link, a Duplicate: `saveAsFirst`).
+  piece, a template, a `/new/` link, a Duplicate: `saveAsFirst`). **The editor's own project
+  is the exception** (owner decision, 2026-12-02): a format marked `SaveFormat.project` (Audio's
+  `.gladaudio`, file or folder) holds the whole document, so a Save As in it makes the written
+  file the tab's own, without reopening, even from an opened file (audio.md, Project file);
+  every flat or lossy format (WAV, FLAC, MP3, M4A, Ogg) still writes a copy. Acceptance:
+  `an Audio Save As in its own project format takes the written project as the tab’s own
+without reopening`.
   Acceptance: `an Image, Audio or Music Save As in another format writes a copy and the
 tab keeps its document`, `an Image, Audio or Music Save As in another format writes its
 copy under a new id, so the tab's next Save writes its own file`, `a never-saved picture's
@@ -2809,7 +2819,9 @@ openLinked?(file: OfficeFile, link: {
 ```
 
 The shell opens the file in a new tab of its kind, remembers the host tab, and routes that
-tab's Save to `link.save` (Save As stays a file save). It shows the "Linked to <document>"
+tab's Save to `link.save` (Save As stays a file save). A Save As in the editor's own project
+(an Audio tab saved as `.gladaudio`) makes that project the tab's file and drops the link, so
+the next Save writes the project and never puts its ZIP into the host as the clip's sound. It shows the "Linked to <document>"
 chip, tells the linked tab when the host closes (the link is dropped), asks before closing a
 host whose linked tabs have unsaved changes, and shows the host's notice after a save.
 What `save` writes back is part of the host document and is saved with it: the picture,

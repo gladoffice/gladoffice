@@ -254,10 +254,24 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
         ? err
         : (newerFormatError(err) ??
           staleBundle(err) ??
+          mixTooLong(err) ??
           new CliError(EXIT.conversion, err instanceof Error ? err.message : String(err)))
     audit('error', error.exitCode)
     return fail(error)
   }
+}
+
+/**
+ * A sound too long to mix in memory (audio-core's `MixTooLongError`, docs/format/gladaudio.md,
+ * Limits): the project is valid, the render or check is refused. Known by its name, so the
+ * entry loads no audio code.
+ */
+function mixTooLong(err: unknown): CliError | undefined {
+  if ((err as { name?: unknown } | null)?.name !== 'MixTooLongError') return undefined
+  return new CliError(EXIT.file, (err as Error).message, undefined, {
+    reason: 'resource_limit',
+    suggestion: 'render a part of it (a range label with --labels), or shorten the timeline',
+  })
 }
 
 /**

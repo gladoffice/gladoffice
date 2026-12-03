@@ -2,7 +2,7 @@
 
 # GladOffice file formats
 
-GladOffice saves Word, Excel, PowerPoint, PDF and other standard files as they are. Two
+GladOffice saves Word, Excel, PowerPoint, PDF and other standard files as they are. Three
 kinds of document have formats of their own, because no standard format holds what they
 keep, and Word documents and Excel workbooks have one more each, for keeping them in git. This folder describes them, so that other programs and AI agents can read and write
 them.
@@ -13,6 +13,7 @@ them.
 | GladOffice music score       | `.gladmusic` | `application/vnd.gladoffice.music+json`  | Music & Scores                                  | [gladmusic.md](gladmusic.md) |
 | GladOffice document          | `.gladdoc`   | `application/vnd.gladoffice.document+zip` | Docs (Save as), the command line               | [gladdoc.md](gladdoc.md) |
 | GladOffice spreadsheet       | `.gladsheet` | `application/vnd.gladoffice.spreadsheet+zip` | Sheets (Save as), the command line          | [gladsheet.md](gladsheet.md) |
+| GladOffice audio project     | `.gladaudio` | `application/vnd.gladoffice.audio+zip`   | Audio (Save as), the command line               | [gladaudio.md](gladaudio.md) |
 
 - A **`.glad`** file is a ZIP package, or a folder with the same entries: a stored
   `mimetype` entry first, the document's own fields and its page order as JSON in
@@ -32,6 +33,11 @@ them.
   row block with an id, every cell format and every sheet is a file of its own, and what the
   text does not model is kept as verbatim OOXML. Small layout marks let a check name the rows
   and formulas to review after a merge. It decodes to the same `.xlsx`.
+- A **`.gladaudio`** file is a multitrack sound project: a ZIP package, or a folder with the
+  same entries, of a stored `mimetype`, the tracks, clips and labels as JSON in
+  `project.json`, and every sound a clip plays once under `media/`, kept as the bytes it was
+  imported as. A clip is a slice of a sound at a place on the timeline, so an edit changes a
+  line of JSON and never re-encodes a sound.
 
 The **SVG Vector editor** saves an ordinary `.svg` that every browser shows and plays,
 not a format of its own. It adds its project model (layers, keyframes, bones) as JSON in a
@@ -61,15 +67,15 @@ compatibility, and GladOffice's own templates and data were converted.
 
 ## Versions and extensions
 
-Each format names its kind in `format` (`"glad"`, `"gladmusic"`, `"gladdoc"`, `"gladsheet"`;
-the SVG editor's model `"glad-svg"`) and carries its version as a **major** number, `schema`,
-and an optional **minor**
+Each format names its kind in `format` (`"glad"`, `"gladmusic"`, `"gladdoc"`, `"gladsheet"`,
+`"gladaudio"`; the SVG editor's model `"glad-svg"`) and carries its version as a **major**
+number, `schema`, and an optional **minor**
 number, `minor` (absent means 0; a writer may leave out 0): in `.glad`'s `document.json`,
-in a `.gladmusic` file, in `.gladdoc`'s `document.json` and in `.gladsheet`'s
-`workbook.json`. The rule below is the same for all four formats (owner decision,
-2026-11-25).
+in a `.gladmusic` file, in `.gladdoc`'s `document.json`, in `.gladsheet`'s
+`workbook.json` and in `.gladaudio`'s `project.json`. The rule below is the same for all
+five formats (owner decision, 2026-11-25).
 
-All four formats are **strict**:
+All five formats are **strict**:
 
 - A field the format does not define is refused, and the error names its path, so a
   misspelt or invented field never goes unnoticed and is never lost on the next save. In
@@ -78,10 +84,11 @@ All four formats are **strict**:
   not define and writes it back, and `gladoffice design check` warns about it
   (`unknown_field`; [glad.md](glad.md), Unknown keys inside a field). `.gladdoc` and
   `.gladsheet` are strict in their JSON and in their text grammars, `.gladmusic` at every
-  level.
+  level, `.gladaudio` at every level of `project.json`.
 - The one place for data of your own is an **`extensions`** object: in `.glad` on the
   document, on a page and on an element; in `.gladmusic` on the envelope, on a track and
-  on a section; in `.gladdoc` in `document.json`; in `.gladsheet` in `workbook.json`. GladOffice keeps what is inside it
+  on a section; in `.gladdoc` in `document.json`; in `.gladsheet` in `workbook.json`; in
+  `.gladaudio` on the project, a track and a clip. GladOffice keeps what is inside it
   verbatim, writes it back when it saves, and never interprets it. Name your keys so they will not clash with another program's
   (a reverse domain name, such as `"com.example.planner"`, is a good choice).
 
@@ -105,6 +112,9 @@ letters, digits, `.`, `_`, `:` or `-`; anything else in these fields is dropped 
 | `.glad` shape `shapeId`, picture `mask`                                | a rectangle                             |
 | `.glad` a fly-through's `kind` (the whole fly-through kept as written), a strip item's `role`   | not drawn; no op edits it, removing works |
 | `.gladmusic` a track's `instrument.preset` (its `params` kept as written) | plays as the nearest preset for a removed one, else its role's preset, else the piano |
+| `.gladaudio` a source's `origin`                                       | counts as `import`                      |
+| `.gladaudio` a track's `colour`                                        | draws in the default colour             |
+| `.gladaudio` a fade's `curve`                                          | linear                                  |
 
 A page's `layout`, a master's `layout` and a strip or road fly-through's `theme` already take any
 string. Every other word with a fixed meaning (an alignment, a trigger, a fit, a
@@ -137,7 +147,7 @@ How a reader treats a version:
   reader's (`appSchema`) (`NewerFormatError`, `@gladoffice/platform/newer-format`). Its
   English sentence is "This design was made with a newer GladOffice (file schema N; this
   version reads M). Update GladOffice to open it." (`design`, `document`, `workbook`, `song`,
-  `drawing` or `3D scene`); the command line's error code is `newer_format`. The app shows
+  `audio project`, `drawing` or `3D scene`); the command line's error code is `newer_format`. The app shows
   one notice in the user's language, "This file was made with a newer version of
   GladOffice. Update GladOffice to open it.", with **Get the latest GladOffice**, a link to the
   app's Download & storage dialog (`#/install`; in the desktop app Updates & storage, where
@@ -156,7 +166,7 @@ How a reader treats a version:
   converts an older one.
 
 The current versions are `.glad` schema 6 (minor 0), `.gladmusic` schema 2 ([gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
-schema 1 and `.gladsheet` schema 1.
+schema 1, `.gladsheet` schema 1 and `.gladaudio` schema 1.
 
 ### Files inside files
 
@@ -179,17 +189,17 @@ them through GladOffice's own readers. The behaviour behind each field is specif
 [docs/spec/](../spec/README.md), which the pages link to.
 
 The `.glad` and `.gladdoc` pages link to the JSON Schema GladOffice publishes for
-`document.json`, and the `.gladsheet` page to the one for `workbook.json`; each is generated
-from the reader's own tables. The `.gladmusic` page links to the JSON Schema of its
+`document.json`, the `.gladsheet` page to the one for `workbook.json` and the `.gladaudio`
+page to the one for `project.json`; each is generated from the reader's own tables. The `.gladmusic` page links to the JSON Schema of its
 envelope; the strings inside follow the grammar the page gives. Each schema is published at
 `gladoffice.com/schema/<name>.json` (the current version) and pinned at
 `gladoffice.com/schema/<name>-<major>.<minor>.json` (`glad-6.0.json`, `gladmusic-2.0.json`,
-`gladdoc-1.0.json`, `gladsheet-1.0.json`).
+`gladdoc-1.0.json`, `gladsheet-1.0.json`, `gladaudio-1.0.json`).
 
 For an AI agent that makes files for a person to open, the shorter guide
 [gladoffice.com/agents.md](https://gladoffice.com/agents.md) (`apps/web/public/agents.md`)
 is the place to start; the GladOffice command line and MCP server
-([packages/cli/README.md](../../packages/cli/README.md)) read, edit and check all four
+([packages/cli/README.md](../../packages/cli/README.md)) read, edit and check all five
 formats with the same code as the app.
 
 ## Licence

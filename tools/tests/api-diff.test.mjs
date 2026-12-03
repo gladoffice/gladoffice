@@ -77,6 +77,30 @@ test('optional to required is breaking, required to optional additive', () => {
   ])
 })
 
+test('a dropped bound is additive, an added bound breaking', () => {
+  const bounded = contract()
+  bounded.ops.design.removeElement.fields.gap = { type: 'number', minimum: 0, maximum: 2000 }
+  const open = contract()
+  open.ops.design.removeElement.fields.gap = { type: 'number', minimum: 0 }
+  assert.deepEqual(classes(bounded, open), [
+    'additive removed ops.design.removeElement.fields.gap.maximum',
+  ])
+  assert.deepEqual(classes(open, bounded), [
+    'breaking added ops.design.removeElement.fields.gap.maximum',
+  ])
+  const list = (extra) => {
+    const c = contract()
+    c.tools.docs_read.params.pages = { type: 'array', ...extra }
+    return c
+  }
+  assert.deepEqual(classes(list({ minItems: 1 }), list({})), [
+    'additive removed tools.docs_read.params.pages.minItems',
+  ])
+  assert.deepEqual(classes(list({}), list({ maxItems: 9 })), [
+    'breaking added tools.docs_read.params.pages.maxItems',
+  ])
+})
+
 test('a name moved to aliases is neither breaking nor additive', () => {
   const renamed = contract({
     ops: {

@@ -372,7 +372,7 @@ describe('Home categories', () => {
       movie: '.glad',
       music: '.musicxml .gladmusic .mid .mxl .abc .xml',
       svg: '.svg .lottie .json',
-      audio: '.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v',
+      audio: '.mp3 .wav .m4a .flac .ogg .aac .opus .gladaudio .mp4 .webm .mov .m4v',
       scene3d: '.glb .gltf .obj .stl',
     })
     expect(lists('opens').image).toMatch(/^\.png \.jpg \.webp \.gif .* \.raf \.svg$/)
@@ -394,7 +394,7 @@ describe('Home categories', () => {
       music: '.gladmusic',
       image: '.png .jpg .webp .gif .avif .tif .psd .bmp .tga',
       svg: '.svg',
-      audio: '.mp3 .wav .m4a .flac .ogg .opus',
+      audio: '.mp3 .wav .m4a .flac .ogg .opus .gladaudio',
       scene3d: '.glb',
     })
     expect(lists('saves').code).toMatch(/^\.md \.txt \.html /)
@@ -970,6 +970,40 @@ it('a .gladdoc opens in Docs (docs/spec/gladdoc.md)', async () => {
   )
   const accept = manifest.file_handlers[0].accept as Record<string, string[]>
   expect(accept[mime]).toEqual(['.gladdoc'])
+})
+
+it('the Audio card opens and saves .gladaudio files and folders', async () => {
+  const mime = 'application/vnd.gladoffice.audio+zip'
+  expect(fileKind('Interview.GLADAUDIO')).toBe('audio')
+  expect(fileKind('download', mime)).toBe('audio')
+  expect(supportedExtensions).toContain('.gladaudio')
+  const audio = homeCategories.find((category) => category.id === 'audio')!
+  expect(audio.opens).toContain('.gladaudio')
+  expect(audio.saves).toContain('.gladaudio')
+  // a misnamed one opens in Audio by its stored mimetype
+  const bytes = zipSync({ mimetype: [strToU8(mime), { level: 0 }], 'project.json': strToU8('{}') })
+  const { routeUnknown } = await import('../src/unknown-file')
+  expect((await routeUnknown({ bytes })).kind).toBe('audio')
+  const manifest = JSON.parse(
+    readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'),
+  )
+  const accept = manifest.file_handlers[0].accept as Record<string, string[]>
+  expect(accept[mime]).toEqual(['.gladaudio'])
+  // its folder form opens like the other packages' (docs/format/gladaudio.md, The package)
+  const { openPackageFolder } = await import('@gladoffice/platform/package-folder')
+  const files = new Map([
+    ['mimetype', strToU8(`${mime}\n`)],
+    ['project.json', strToU8('{}')],
+  ])
+  const dir = {
+    name: 'Interview.gladaudio',
+    list: async () => [...files.keys()].map((name) => ({ name, kind: 'file' as const })),
+    read: async (name: string) => files.get(name)!,
+    write: async () => {},
+    remove: async () => {},
+    directory: async () => dir,
+  }
+  expect([...(await openPackageFolder(dir, [mime])).keys()]).toEqual(['mimetype', 'project.json'])
 })
 
 it('a .gladsheet opens in Sheets (docs/spec/gladsheet.md)', async () => {

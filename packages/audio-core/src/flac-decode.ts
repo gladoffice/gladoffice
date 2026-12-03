@@ -10,13 +10,19 @@
  */
 
 class Bits {
-  pos = 0
+  /** the byte being read, a plain number (no 32-bit narrowing, so past 256 MiB too) */
+  at = 0
+  /** the next bit within it, 0 (the highest) to 7 */
+  #bit = 0
   constructor(readonly bytes: Uint8Array) {}
   bit(): number {
-    // a damaged or cut file ends here instead of reading zeros for ever
-    if (this.pos >= this.bytes.length * 8) throw new Error('unexpected end of the FLAC file')
-    const b = (this.bytes[this.pos >> 3]! >> (7 - (this.pos & 7))) & 1
-    this.pos++
+    // a damaged or cut file fails here, never reads zeros past its end
+    if (this.at >= this.bytes.length) throw new Error('FLAC: past the end of the file')
+    const b = (this.bytes[this.at]! >> (7 - this.#bit)) & 1
+    if (++this.#bit === 8) {
+      this.#bit = 0
+      this.at++
+    }
     return b
   }
   read(n: number): number {
@@ -34,7 +40,9 @@ class Bits {
     return n
   }
   align(): void {
-    this.pos = (this.pos + 7) & ~7
+    if (!this.#bit) return
+    this.#bit = 0
+    this.at++
   }
 }
 
@@ -223,7 +231,7 @@ function decodeBlocks(
   // skip the metadata blocks
   let at = 4
   for (;;) {
-    if (at + 4 > file.length) throw new Error('truncated metadata')
+    if (at + 4 > file.length) throw new Error('FLAC: the metadata runs past the end of the file')
     const last = file[at]! & 0x80
     const size = (file[at + 1]! << 16) | (file[at + 2]! << 8) | file[at + 3]!
     at += 4 + size
@@ -247,12 +255,13 @@ function decodeBlocks(
     return true
   }
   const r = new Bits(file)
-  r.pos = at * 8
+  r.at = at
   let done = 0
   let frames = 0
   let capacity = 0
-  while (r.pos >> 3 < file.length && !trailing(r.pos >> 3)) {
-    const start = r.pos >> 3
+  // between frames the reader is on a byte boundary
+  while (r.at < file.length && !trailing(r.at)) {
+    const start = r.at
     if (r.read(14) !== 0x3ffe) throw new Error('frame sync')
     r.read(2)
     const sizeCode = r.read(4)
@@ -294,7 +303,8 @@ function decodeBlocks(
     const bits = bitsCode ? SIZES[bitsCode]! : info.bits
     if (bits !== info.bits)
       throw new Error(`a FLAC frame's bit depth is not the ${info.bits} bits STREAMINFO states`)
-    const headerEnd = r.pos >> 3
+    // the header is whole bytes
+    const headerEnd = r.at
     if (r.read(8) !== crc8(file.subarray(start, headerEnd))) throw new Error('header CRC-8')
     const count = assignment < 8 ? assignment + 1 : 2
     if (count !== info.channels)
@@ -329,7 +339,7 @@ function decodeBlocks(
       }
     }
     r.align()
-    const end = r.pos >> 3
+    const end = r.at
     if (r.read(16) !== crc16(file.subarray(start, end))) throw new Error('frame CRC-16')
     put(sub, n, done)
     done += n

@@ -23,7 +23,11 @@
     "./wav-labels": "./src/wav-labels.ts",
     "./label-parts": "./src/label-parts.ts",
     "./sound-clip": "./src/sound-clip.ts",
-    "./synth-clip": "./src/synth-clip.ts"
+    "./synth-clip": "./src/synth-clip.ts",
+    "./project": "./src/project.ts",
+    "./project-check": "./src/project-check.ts",
+    "./source-keep": "./src/source-keep.ts",
+    "./tags": "./src/tags.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit && node ../../tools/tsgo.mjs --noEmit -p tsconfig.encoders.json",
@@ -32,10 +36,12 @@
   "dependencies": {
     "@gladoffice/music-core": "*",
     "@gladoffice/platform": "*",
+    "fflate": "^0.8.3",
     "mediabunny": "1.61.6"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
+    "ajv": "8.20.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   },

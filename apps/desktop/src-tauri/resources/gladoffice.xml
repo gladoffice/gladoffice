@@ -30,6 +30,16 @@
     </magic>
     <glob pattern="*.gladsheet"/>
   </mime-type>
+  <mime-type type="application/vnd.gladoffice.audio+zip">
+    <comment>GladOffice audio project</comment>
+    <sub-class-of type="application/zip"/>
+    <magic priority="70">
+      <match type="string" offset="0" value="PK\003\004">
+        <match type="string" offset="30" value="mimetypeapplication/vnd.gladoffice.audio+zip"/>
+      </match>
+    </magic>
+    <glob pattern="*.gladaudio"/>
+  </mime-type>
   <mime-type type="application/vnd.gladoffice.music+json">
     <comment>GladOffice music score</comment>
     <sub-class-of type="application/json"/>

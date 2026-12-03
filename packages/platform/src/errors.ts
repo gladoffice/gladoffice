@@ -10,6 +10,10 @@ export type PlatformErrorCode =
   | 'wrong-extension'
   | 'io-error'
   | 'not-a-package'
+  | 'newer-package'
+  | 'newer-file'
+  | 'unchecked-target'
+  | 'other-kind'
 
 export class PlatformError extends Error {
   readonly code: PlatformErrorCode

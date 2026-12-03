@@ -184,6 +184,33 @@ describe('audio agent', () => {
     expect(await savedSeconds(h)).toBe(2)
   })
 
+  it("a sound the agent adds from an attachment keeps its own bytes in the project, as Import audio's does", async () => {
+    const take = wavFile(1)
+    const host = document.body.appendChild(document.createElement('div'))
+    const ctx = context(wavFile())
+    ctx.agentHost = {
+      requestAgent: vi.fn(),
+      readAttachment: vi.fn(async () => ({
+        ok: true as const,
+        value: { name: 'take.wav', bytes: take.bytes },
+      })),
+    }
+    handle = await mountEditor(host, ctx)
+    flushSync()
+    const agent = handle.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: ['a1'] })
+    const result = await call(agent, 'audio_apply', {
+      ops: [{ op: 'addTrack', name: 'Take', file: 'attachment:0' }],
+    })
+    expect(result.isError, result.output).toBeFalsy()
+    await agent.endRun({ runId: 'r1' })
+    const saved = await handle.save({ format: 'gladaudio' })
+    const { unzipSync, strFromU8 } = await import('fflate')
+    const json = strFromU8(unzipSync(saved.bytes)['project.json']!)
+    expect(json).toContain('"name": "take.wav"')
+    expect(json).not.toContain('"origin": "render"')
+  })
+
   it('silence at the end keeps the length in the editor', async () => {
     const h = await open()
     const agent = h.agent!
