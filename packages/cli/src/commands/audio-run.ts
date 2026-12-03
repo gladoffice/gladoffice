@@ -3,7 +3,11 @@ import { basename, dirname, extname, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import { DEFAULT_LOUDNESS_TARGET, describeAudio } from '@gladoffice/audio-core/inspect'
-import { applyAudioOps } from '@gladoffice/audio-core/ops'
+import {
+  applyAudioOps,
+  type AudioOpsApplied,
+  type AudioOpsResult,
+} from '@gladoffice/audio-core/ops'
 import {
   AUDIO_CHECKS,
   audioIssueDrafts,
@@ -15,7 +19,10 @@ import {
   RENDER_FORMATS,
   type AudioRenderFormat,
   type OpenedAudio,
+  AUDIO_INFO,
 } from '../formats/audio'
+import { docInfoPatch, withoutDocInfo } from '../formats/doc-info'
+import type { SoundTags } from '@gladoffice/audio-core/tags'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { isPackagePath, outputForm, readOnlyPackage } from '../package-folder'
 import { packageForm } from '../sniff'
@@ -185,18 +192,35 @@ async function apply(
   const batch = await runApplyBatch(
     args,
     ops,
-    async (some) => {
-      ran = some
-      const r = await applyAudioOps(doc, some, {
-        load: async (name) => {
-          const input = resolveInput(name, ctx)
-          return loadForDoc(doc, undefined, input, ctx.env)
+    (all) =>
+      // setDocumentInfo sets the project's meta, not the sound: checked here, left out there
+      withoutDocInfo(
+        all,
+        async (some) => {
+          ran = some
+          // a batch of setDocumentInfo alone changes no sound (a read-only one is still refused)
+          if (!some.length && !doc.readOnly) {
+            const selection = { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
+            const ok: AudioOpsApplied = {
+              summary: [],
+              selection,
+              clipboard: undefined,
+              changed: false,
+            }
+            return { ok }
+          }
+          const r: AudioOpsResult = await applyAudioOps(doc, some, {
+            load: async (name) => {
+              const input = resolveInput(name, ctx)
+              return loadForDoc(doc, undefined, input, ctx.env)
+            },
+            // speech for a tts op, made on use (docs/spec/tts.md, 9)
+            speak: async (request) => (await import('../formats/speech')).speak(request, ctx.env),
+          })
+          return 'failure' in r ? { failure: r.failure } : { ok: r }
         },
-        // speech for a tts op, made on use (docs/spec/tts.md, 9)
-        speak: async (request) => (await import('../formats/speech')).speak(request, ctx.env),
-      })
-      return 'failure' in r ? { failure: r.failure } : { ok: r }
-    },
+        AUDIO_INFO,
+      ),
     (f) => opSuggestion(f, 'audio'),
   ).catch((err: unknown) => {
     if (!(err instanceof CliError)) throw err
@@ -211,6 +235,11 @@ async function apply(
     throw refused
   })
   const { outcome: result, applied } = batch
+  // the project's meta with the batch's setDocumentInfo fields over it ("" or [] removes one)
+  const patch = docInfoPatch(ops, AUDIO_INFO)
+  const meta: SoundTags | undefined = patch
+    ? { ...project?.info.meta, ...(patch as SoundTags) }
+    : project?.info.meta
   const done = (r: CommandResult) => {
     const out = batch.done(r)
     const failures = out.detail?.failures as OpFailure[] | undefined
@@ -301,7 +330,11 @@ async function apply(
     if (out === undefined && project?.info.newer) throw readOnlyPackage(output)
     const form = out === undefined ? project!.form : outputForm(out, output, folder)
     const depth = bitsFlag(args)
-    const info = { ...(project?.info ?? { bits }), ...(depth ? { bits: depth } : {}) }
+    const info = {
+      ...(project?.info ?? { bits }),
+      ...(depth ? { bits: depth } : {}),
+      ...(meta ? { meta } : {}),
+    }
     const { saveProject } = await import('../formats/audio-project')
     // a newer project is never written over, --force or not (writeChecked's check)
     const written = await saveProject(output, doc, info, form)
@@ -328,10 +361,7 @@ async function apply(
         suggestion: 'use an --out ending in .wav, .flac, .mp3 or .gladaudio',
       },
     )
-  await writeChecked(
-    output,
-    await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, project?.info.meta),
-  )
+  await writeChecked(output, await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, meta))
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${summaryTail}`,
     outputPath: output,
