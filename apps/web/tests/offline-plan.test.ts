@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it, afterAll } from 'vitest'
-import { writeOfflinePlan } from '../config/offline-plan'
+import { modelCode, writeOfflinePlan } from '../config/offline-plan'
 
 const tempDirs: string[] = []
 afterAll(() => {
@@ -124,5 +124,63 @@ describe('offline plan', () => {
     expect(paths).toContain('cutout/c0ffee/u2netp_fp16.onnx')
     expect(paths).toContain('cutout/c0ffee/realesr-general-x4v3_fp16.onnx')
     expect(paths).not.toContain('cutout/c0ffee/migan_pipeline_fp16.onnx')
+  })
+
+  it("the full web app keeps the models' code: Smart Upscale & Enhance runs offline on first use", () => {
+    // the build's chunks: the upscale chunk and the cut-out client (with the worker it names)
+    // hold the models' code; the editor's and the shared runtime's are in every editor's list
+    const chunk = (fileName: string, modules: string[], imports: string[] = [], code = '') => ({
+      type: 'chunk' as const,
+      fileName,
+      modules: Object.fromEntries(modules.map((id) => [id, {}])),
+      imports,
+      code,
+    })
+    const bundle = {
+      'assets/ImageEditor.js': chunk('assets/ImageEditor.js', [
+        '/repo/packages/image-editor/src/ImageEditor.svelte',
+      ]),
+      'assets/svelte.js': chunk('assets/svelte.js', ['/repo/node_modules/svelte/index.js']),
+      'assets/upscale.js': chunk(
+        'assets/upscale.js',
+        [
+          '/repo/packages/image-editor/src/size/upscale-command.ts',
+          '/repo/packages/cutout/src/upscale-client.ts',
+        ],
+        ['assets/cutout-client.js', 'assets/svelte.js'],
+      ),
+      'assets/cutout-client.js': chunk(
+        'assets/cutout-client.js',
+        ['/repo/packages/cutout/src/channel.ts'],
+        [],
+        'new URL("worker-abc.js", import.meta.url)',
+      ),
+      'assets/worker-abc.js': { type: 'asset' as const, fileName: 'assets/worker-abc.js' },
+      'assets/other-worker.js': { type: 'asset' as const, fileName: 'assets/other-worker.js' },
+    }
+    expect(modelCode(bundle as never)).toEqual([
+      'assets/cutout-client.js',
+      'assets/svelte.js',
+      'assets/upscale.js',
+      'assets/worker-abc.js',
+    ])
+    // the plan adds what the light copy does not hold already
+    const out = tempDir('gladoffice-offline-plan-')
+    for (const path of [
+      'assets/svelte.js',
+      'assets/upscale.js',
+      'assets/cutout-client.js',
+      'assets/worker-abc.js',
+    ])
+      file(out, path, 10)
+    const paths = writeOfflinePlan(out, {
+      light: ['assets/svelte.js'],
+      ocr: '',
+      // a build with the models (their files are the test above's)
+      cutout: 'cutout/c0ffee/',
+      ort: '',
+      code: modelCode(bundle as never),
+    }).files.map((f) => f.path)
+    expect(paths).toEqual(['assets/cutout-client.js', 'assets/upscale.js', 'assets/worker-abc.js'])
   })
 })
