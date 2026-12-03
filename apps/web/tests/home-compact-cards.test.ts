@@ -69,6 +69,10 @@ it("the stylesheet tightens Home's section spacing a little on short desktop win
   }
 })
 
+it('a format bubble tooltip puts Exports and Saves on lines of their own', () => {
+  expect(rule(css, '.card-format-tooltip-label')).toMatch(/display:\s*block/)
+})
+
 it('every create card has one height: two description lines, ellipsis, equal rows', () => {
   // outside any media block: the first top-level rule of each selector
   const description = rule(css, '.create-card .card-description')
