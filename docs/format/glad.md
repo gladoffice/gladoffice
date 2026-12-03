@@ -18,7 +18,7 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Media type      | `application/vnd.gladoffice.design+zip`  |
 | Container       | ZIP, or a folder with the same files     |
 | Version fields  | `"format": "glad"`, `"schema": 6` and `"minor"` (absent: 0) in `document.json` |
-| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-6.0.json](https://gladoffice.com/schema/glad-6.0.json)) |
+| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-6.1.json](https://gladoffice.com/schema/glad-6.1.json)) |
 | Reader, writer  | `readGlad`, `writeGlad` (`packages/artboard/src/export/glad-package.ts`) |
 | The JSON files  | `packageJson`, `assemblePackage` (`packages/artboard/src/export/glad-files.ts`) |
 | Folder form     | `readPackageFolder`, `writePackageFolder`, `packPackage` (`packages/platform/src/package-folder.ts`) |
@@ -235,7 +235,7 @@ change to a few lines, and two people's changes to different parts of it merge w
 - Keys in one fixed order at every level: `schema`, `id`, `type`, `kind`, `name`, `x`, `y`,
   `width`, `height` first, the other keys in code-point order, then `app`, `extensions`,
   `masters`, `page`, `pages`, `elements`, `children` (the long lists last). The contents of
-  `extensions` keep their own order.
+  `extensions` keep their own order, and `info` has its fields in the order of Info (below).
 - An object or a list is written on one line (`{"duration": 500, "effect": "fade"}`, with
   `", "` and `": "` between its parts) when that line, indent included, is at most 120
   characters and holds no list of pages or elements; otherwise one field or one item per
@@ -278,7 +278,7 @@ times its minified size).
 | `colorScheme` | no | the light and dark colour schemes by role ([docs/spec/editors/design-styles.md](../spec/editors/design-styles.md), Light and dark colours) |
 | `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form`, `standardPages` (`{article?: true, lists?: true}`: the standard pages that are on; absent: both off) |
 | `fonts`       | no | embedded fonts: `embed`, `scope`, `families` and `files` (Embedded fonts, below) |
-| `info`        | no | Document properties › Info: `title`, `author`, `subject`, `keywords`, `category`, `comments`, `company`, each a non-empty string ([docs/spec/document-info.md](../spec/document-info.md)) |
+| `info`        | no | Document properties › Info: the common metadata and `subject`, `category`, `company` (Info, below) |
 | `app`         | no | GladOffice's own fields (App fields, below) |
 | `extensions`  | no | data of other programs, kept verbatim and never interpreted (Versions and extensions, below) |
 
@@ -300,6 +300,35 @@ with a higher minor (Versions and extensions), so a file that has them opens rea
 this version; a writer must not use the names for anything else. This version keeps only
 the four styles above: a face with another key is dropped as malformed when the file opens,
 and `gladoffice design check` names it (`value_reset`).
+
+### Info
+
+`info` is the document's Document properties › Info
+([docs/spec/document-info.md](../spec/document-info.md)): the common metadata
+([README.md](README.md), Common metadata: `title`, `description`, `keywords`, `authors`,
+`license`, `licenseText`, `source`, `language`) and three strings of Office's own,
+`subject`, `category` and `company` (at most 4,096 characters each), in that order. A writer
+writes `info` only when one of its fields is not empty, and leaves empty fields out.
+
+```json
+"info": {
+  "title": "Spring menu",
+  "keywords": ["menu", "spring"],
+  "authors": [{ "name": "Ann Lee" }, { "name": "Bo Chen", "role": "illustrator" }],
+  "license": "CC-BY-4.0",
+  "language": ["en"],
+  "company": "Lee & Chen"
+}
+```
+
+`info` is read tolerantly, as an object nested in a field (Unknown keys inside a field): a
+value of the wrong shape is dropped, a string over its limit is cut, and `gladoffice design
+check` names each (`value_reset`); an `info` that is not an object is dropped. Minor 0 had
+other shapes, which a reader moves into the fields above and a writer never writes:
+`author`, a string (split at `;` into authors), `keywords`, one string (split at `;` or
+`,`), and `comments` (the `description`). A file whose `info` has `description`,
+`keywords` as a list, `authors`, `license`, `licenseText`, `source` or `language` is a
+minor 1 file (Versions and extensions).
 
 ### Pages
 
@@ -810,7 +839,7 @@ Each JSON file exactly as GladOffice writes it (Layout, above). `document.json`:
 ## Versions and extensions
 
 The version is `schema`, the major version, 6, and `minor`, the minor version (absent: 0;
-GladOffice writes it only above 0). This version of the format is schema 6, minor 0. The
+GladOffice writes it only above 0). This version of the format is schema 6, minor 1. The
 rule, the same for all four GladOffice formats, is in
 [README.md](README.md) (Versions and extensions):
 
@@ -821,7 +850,15 @@ rule, the same for all four GladOffice formats, is in
   and extensions). Another major is refused too ("Not a valid .glad design file: schema is
   not 6"); nothing was released before schema 6.
 - A writer writes the lowest minor the file actually uses (README.md, Versions and
-  extensions); GladOffice leaves `minor` out, since this version adds nothing above minor 0.
+  extensions): `"minor": 1` when the document's `info` has a field or shape minor 0 lacked
+  (Info, above), else none. A file of minor 0 opens editable in every version, and a file
+  whose `info` holds only `title`, `subject`, `category` or `company` stays minor 0 when
+  this version saves it.
+- Minor 1 (6.1) added the common metadata to `info` (Info, above); minor 0's `author`,
+  `keywords` as one string and `comments` are read and moved, never written. A 6.0 reader
+  opens a 6.1 file read-only; it keeps the `info` fields it knows (`title`, `subject`,
+  `category`, `company`) and drops the rest, as it drops any value of `info` of the wrong
+  shape.
 - A file of schema 6 and a higher minor opens: the reader drops the fields it does not
   know (except inside an element of an unknown type), at every level and inside `app`,
   says that the file was made by a newer GladOffice, and keeps the file read-only:
@@ -830,7 +867,7 @@ rule, the same for all four GladOffice formats, is in
   dropped, and the command line refuses to write such a file in place.
 - A later minor may add element types; a reader keeps them (Element types added later,
   above).
-- In a file of minor 0, a field schema 6 does not define on the document, a page (master
+- In a file of minor 0 or 1, a field schema 6 does not define on the document, a page (master
   pages included) or an element of a known type, or inside an `app` object, is refused, and
   the error names its file and path.
 
