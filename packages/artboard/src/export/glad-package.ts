@@ -2,14 +2,32 @@
 import { createTimedWorker } from '@gladoffice/platform/timed-worker'
 import type { PackageFiles } from '@gladoffice/platform/package-folder'
 import type { ArtboardDocument } from '../types'
-import { readGlad as readInline, writeGlad as writeInline, type GladMediaCache } from './glad-codec'
+import { registerPackageFormat } from '@gladoffice/platform/package-entries'
+import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
+import {
+  gladFolderFormat,
+  readGlad as readInline,
+  writeGlad as writeInline,
+  type GladMediaCache,
+} from './glad-codec'
 import type { GladReadNotes } from './glad-files'
 import type { GladJob, GladReadReply, GladReply } from './glad-jobs'
 import { gladDocumentForWorker, gladDocumentFromWorker } from './glad-unknown'
 import { canUseGladWorker, createGladWorker } from './glad-worker'
 
-export { embedGladFonts, gladEntries, gladJsonEntries, readGladEntries } from './glad-codec'
+export {
+  embedGladFonts,
+  gladEntries,
+  gladFolderFormat,
+  gladJsonEntries,
+  gladListedEntries,
+  readGladEntries,
+} from './glad-codec'
 export type { GladMediaCache } from './glad-codec'
+
+// a `.glad` folder's save asks this format what the previous design uses (docs/spec/
+// gladdoc.md, Ownership): registered whenever a design is read or written
+registerPackageFormat(GLAD_MIMETYPE, gladFolderFormat)
 
 const GLAD_OFF_THREAD_MIN_BYTES = 2 * 1024 * 1024
 

@@ -10,7 +10,7 @@ import {
   safePath,
 } from '@gladoffice/gladformat'
 import { newerFormatOf } from '@gladoffice/platform/newer-format'
-import { ownedBy } from '@gladoffice/platform/package-entries'
+import { checkedFormat, readerReads } from '@gladoffice/platform/package-entries'
 import { decodeChecked } from './decode'
 import { isNewerMinor, readDocumentJson, type GladdocDocument } from './document'
 import { GladdocError, type GladdocIssue } from './errors'
@@ -139,17 +139,63 @@ export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
   return issues
 }
 
+/** Whether `name` is an entry the reader reads in the package whose `document.json` is `doc`
+ * (the platform's one copy of the rule). */
+const listedIn = (doc: GladdocDocument, name: string) => readerReads(MIMETYPE, doc)(name)
+
+/**
+ * The paths of a package's entries its `document.json` makes its own (docs/spec/gladdoc.md,
+ * Ownership): the files a folder save may replace or remove. From the package's entries (the
+ * manifest and the files it names, whose text names raw fragments and media): `mimetype`,
+ * `document.json`, `rels.txt`, each part's file and the files of its folder, the verbatim
+ * parts under `parts/` (the decoder copies each into the document; no list names them), the
+ * raw fragments its blocks name and the media its text names. Null unless the mimetype is a
+ * `.gladdoc`'s and its reader reads `document.json`: then none is.
+ */
+export function gladdocListedEntries(entries: GladdocFiles): Set<string> | null {
+  const files = lfEntries(entries, isTextEntry)
+  const mt = files.get('mimetype')
+  let doc: GladdocDocument
+  try {
+    if (!mt || dec(mt).trim() !== MIMETYPE) return null
+    doc = readChecked(files)
+  } catch {
+    return null
+  }
+  const owned = new Set(['mimetype', 'document.json'])
+  for (const name of files.keys())
+    if (
+      name === 'rels.txt' ||
+      name.startsWith('parts/') ||
+      doc.parts.some(
+        (m) =>
+          m.file === name ||
+          (!!m.dir && name.startsWith(`${m.dir}/`) && name.endsWith('.gdt')) ||
+          (!!m.entities && name.startsWith(`${m.entities}/`) && name.endsWith('.xml')),
+      )
+    )
+      owned.add(name)
+  const named = (name: string, pattern: RegExp, entry: (m: RegExpMatchArray) => string) => {
+    for (const m of dec(files.get(name)!).matchAll(pattern))
+      if (files.has(entry(m))) owned.add(entry(m))
+  }
+  // the raw fragments the blocks name, then the media any of the document's text names
+  for (const name of [...owned])
+    if (name.endsWith('.gdt')) named(name, RAW_REF, (m) => `raw/${m[1]}.xml`)
+  for (const name of [...owned])
+    if (/\.(gdt|xml|txt)$/.test(name)) named(name, MEDIA_REF, (m) => m[0])
+  return owned
+}
+
 /**
  * The entries the decoder never reads (a note someone put in the folder), as `unknown-entry`
  * warnings: a save leaves them out (docs/format/gladdoc.md, Validation). The decoder reads
  * `mimetype`, `document.json`, `rels.txt`, every `parts/` and `media/` entry, the raw
- * fragments and each part's entry or folder (`ownedBy`, the folder save's rule too). Dot-files
- * of the folder form are never entries.
+ * fragments and each part's entry or folder. Dot-files of the folder form are never entries.
  */
 function unknownEntries(files: GladdocFiles, doc: GladdocDocument): GladdocIssue[] {
-  const own = ownedBy(MIMETYPE, doc)
   return [...files.keys()]
-    .filter((name) => !own(name))
+    .filter((name) => !listedIn(doc, name))
     .map((name) => ({
       code: 'unknown-entry' as const,
       path: name,
@@ -181,3 +227,7 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
   }
   return issues
 }
+
+/** What a folder save asks the `.gladdoc` format (`registerPackageFormat`): what the previous
+ * package lists, and the first error the checker finds in the folder as the save leaves it. */
+export const gladdocFolderFormat = checkedFormat(gladdocListedEntries, checkGladdoc)

@@ -93,18 +93,40 @@ pub fn make_dir(grants: State<'_, Grants>, path: String) -> Result<(), String> {
 /// recursive: a folder that is not empty (something came into it after the save listed it)
 /// is left as it is, without an error (docs/spec/gladdoc.md, Ownership).
 #[tauri::command]
-pub fn remove_path(grants: State<'_, Grants>, path: String, kind: Option<String>) -> Result<(), String> {
+pub fn remove_path(
+    grants: State<'_, Grants>,
+    path: String,
+    kind: Option<String>,
+    root: Option<String>,
+) -> Result<(), String> {
     grants.check_folder(&path)?;
     if grants.is_granted_folder(&path) {
         return Err("A granted folder is not removed.".into());
     }
-    remove_entry(Path::new(&path), kind.as_deref())
+    remove_entry(Path::new(&path), kind.as_deref(), root.as_deref().map(Path::new))
 }
 
 /// `kind` (`file`, `directory`): the entry is looked at again and removed only when it still
 /// is a regular file (never a link) or a folder; anything else, or nothing there, is left.
-fn remove_entry(path: &Path, kind: Option<&str>) -> Result<(), String> {
+/// `root`: the package folder the entry is in; every folder between it and the entry is
+/// looked at again, not followed, and a link (or anything not a folder) there leaves the
+/// entry: a subfolder swapped for a link after the save listed it never leads elsewhere.
+fn remove_entry(path: &Path, kind: Option<&str>, root: Option<&Path>) -> Result<(), String> {
     let failed = |error: std::io::Error| format!("Cannot remove {}: {error}", path.display());
+    if let Some(root) = root {
+        let between = path
+            .parent()
+            .and_then(|parent| parent.strip_prefix(root).ok())
+            .ok_or_else(|| format!("{} is not inside {}.", path.display(), root.display()))?;
+        let mut at = root.to_path_buf();
+        for part in between.components() {
+            at.push(part);
+            match std::fs::symlink_metadata(&at) {
+                Ok(meta) if meta.is_dir() => {}
+                _ => return Ok(()),
+            }
+        }
+    }
     let meta = match std::fs::symlink_metadata(path) {
         Err(error) if kind.is_some() && error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
         meta => meta.map_err(failed)?,
@@ -178,22 +200,51 @@ mod tests {
         std::fs::create_dir_all(dir.join("y.png")).unwrap();
         std::fs::write(dir.join("old"), b"theirs").unwrap();
         // a file planned for removal is now a folder, a folder now a file: both are left
-        remove_entry(&dir.join("y.png"), Some("file")).unwrap();
-        remove_entry(&dir.join("old"), Some("directory")).unwrap();
+        remove_entry(&dir.join("y.png"), Some("file"), None).unwrap();
+        remove_entry(&dir.join("old"), Some("directory"), None).unwrap();
         assert!(dir.join("y.png").is_dir());
         assert_eq!(std::fs::read(dir.join("old")).unwrap(), b"theirs");
         // a link is never a regular file to remove
         #[cfg(unix)]
         {
             std::os::unix::fs::symlink(dir.join("old"), dir.join("link")).unwrap();
-            remove_entry(&dir.join("link"), Some("file")).unwrap();
+            remove_entry(&dir.join("link"), Some("file"), None).unwrap();
             assert!(std::fs::symlink_metadata(dir.join("link")).is_ok());
         }
         // gone meanwhile: nothing to do
-        remove_entry(&dir.join("missing"), Some("file")).unwrap();
-        remove_entry(&dir.join("old"), Some("file")).unwrap();
-        remove_entry(&dir.join("y.png"), Some("directory")).unwrap();
+        remove_entry(&dir.join("missing"), Some("file"), None).unwrap();
+        remove_entry(&dir.join("old"), Some("file"), None).unwrap();
+        remove_entry(&dir.join("y.png"), Some("directory"), None).unwrap();
         assert!(!dir.join("old").exists() && !dir.join("y.png").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_removal_below_a_folder_that_became_a_link_is_skipped() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-parent-link-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let package = dir.join("report.gladdoc");
+        std::fs::create_dir_all(package.join("parts/old")).unwrap();
+        std::fs::create_dir_all(dir.join("assets")).unwrap();
+        std::fs::write(dir.join("assets/cover.png"), b"the user's").unwrap();
+        std::fs::write(package.join("parts/old/a.gdt"), b"x").unwrap();
+        // media/ is swapped for a link to a sibling folder after the save listed it
+        std::os::unix::fs::symlink(dir.join("assets"), package.join("media")).unwrap();
+        remove_entry(&package.join("media/cover.png"), Some("file"), Some(&package)).unwrap();
+        assert_eq!(std::fs::read(dir.join("assets/cover.png")).unwrap(), b"the user's");
+        // a folder deeper down too, and one that is no folder any more
+        std::fs::rename(package.join("parts/old"), dir.join("old")).unwrap();
+        std::os::unix::fs::symlink(dir.join("old"), package.join("parts/old")).unwrap();
+        remove_entry(&package.join("parts/old/a.gdt"), Some("file"), Some(&package)).unwrap();
+        assert!(dir.join("old/a.gdt").exists());
+        // a path outside the package is refused
+        assert!(remove_entry(&dir.join("assets/cover.png"), Some("file"), Some(&package)).is_err());
+        // through real folders the removal is made
+        std::fs::create_dir_all(package.join("raw")).unwrap();
+        std::fs::write(package.join("raw/x.xml"), b"x").unwrap();
+        remove_entry(&package.join("raw/x.xml"), Some("file"), Some(&package)).unwrap();
+        assert!(!package.join("raw/x.xml").exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -238,10 +289,10 @@ mod tests {
         std::fs::create_dir_all(dir.join("empty")).unwrap();
         std::fs::write(dir.join("old/.keep"), b"a sync client's").unwrap();
         std::fs::write(dir.join("a.png"), b"x").unwrap();
-        remove_entry(&dir.join("old"), Some("directory")).unwrap();
+        remove_entry(&dir.join("old"), Some("directory"), None).unwrap();
         assert!(dir.join("old/.keep").exists(), "never recursive");
-        remove_entry(&dir.join("empty"), Some("directory")).unwrap();
-        remove_entry(&dir.join("a.png"), None).unwrap();
+        remove_entry(&dir.join("empty"), Some("directory"), None).unwrap();
+        remove_entry(&dir.join("a.png"), None, None).unwrap();
         assert!(!dir.join("empty").exists() && !dir.join("a.png").exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }

@@ -131,8 +131,12 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   index's, else the last version's), whatever the disk says (Windows, `core.fileMode=false`);
   a new file committed from disk takes the executable bit from disk on Unix.
 - **The index and HEAD.** Git's index is locked and read; the document's visible entries in it
-  are made exactly the committed ones (an entry staged but never committed goes too) and its
-  cached trees dropped. The new index is written into the lock file, and the lock is **held
+  are made the committed ones, and its cached trees dropped. An entry the save does not own
+  is never changed (retro review round 5, 2026-12-03): a file the save kept on disk (a
+  user's `notes.txt`, staged or not) keeps its index entry, staged contents included, and its
+  last version stays in the tree (`a_file_the_save_keeps_keeps_its_staged_version`); only an
+  entry the commit now holds, one in the way of it, or one the last version held and the disk
+  no longer has is changed. The new index is written into the lock file, and the lock is **held
   until HEAD has moved**: only then is it published. If HEAD cannot move (another git process
   holds the branch), the lock is dropped and the index is as it was, with nothing to put
   back; if publishing the index fails after HEAD moved, the error says so (the version is
@@ -479,6 +483,7 @@ Native, on real repositories in temporary folders (`cargo test`; `git_folder.rs`
 - `a_tracked_dot_entry_below_a_new_file_leaves_the_index`
 - `a_name_that_is_not_utf8_is_never_committed`
 - `a_staged_name_that_is_not_utf8_keeps_its_index_entry`
+- `a_file_the_save_keeps_keeps_its_staged_version`
 
 Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 

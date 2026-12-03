@@ -487,7 +487,10 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
     if after == before {
         return Ok(None);
     }
-    let removed: Vec<&String> = before.keys().filter(|path| !after.contains_key(*path)).collect();
+    // a file the save kept on disk beside the document's own (a user's note) is not the
+    // save's: its last version stays in the tree and its index entry as it is
+    let kept = |path: &str| path != rel && std::fs::symlink_metadata(document.join(below(rel, path))).is_ok_and(|meta| meta.is_file());
+    let removed: Vec<&String> = before.keys().filter(|path| !after.contains_key(*path) && !kept(path)).collect();
     let changed: Vec<(&String, &Blob)> = after.iter().filter(|(path, blob)| before.get(*path) != Some(blob)).collect();
     let base = match parent {
         Some(parent) => repo.find_commit(parent).map_err(err)?.tree_id().map_err(err)?.detach(),
@@ -502,8 +505,9 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
     }
     let tree = editor.write().map_err(err)?.detach();
     let id = commit_object(repo, message, tree, parent)?;
-    // the index: the document's visible entries are exactly the committed ones (an entry
-    // staged but never committed, such as the ZIP file a folder replaces, goes too); its
+    // the index: the document's committed entries replace theirs, and one the last version
+    // held that the disk no longer has goes, as does the ZIP file a folder replaces; a file the
+    // save kept on disk (not the document's) keeps its entry, staged contents included. Its
     // cached trees no longer match, so they go. A link (or a submodule) the package code never
     // writes stays, as it stays in the tree, unless a committed file now takes its name or
     // its name is now a folder of them, or a folder above it is now a file: one path never
@@ -530,8 +534,13 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
         if hidden_name(&below(rel, &path)) {
             return false;
         }
+        if taken(&path) {
+            return true;
+        }
+        // a file the save does not own keeps its entry, staged contents included: only one
+        // the last version held and the disk no longer has goes
         let file = entry.mode == gix::index::entry::Mode::FILE || entry.mode == gix::index::entry::Mode::FILE_EXECUTABLE;
-        file || taken(&path)
+        file && !kept(&path) && (before.contains_key(path) || path == rel)
     });
     for (path, (blob, kind)) in &after {
         let mode = if *kind == EntryKind::BlobExecutable {

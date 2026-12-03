@@ -943,6 +943,46 @@ fn a_staged_name_that_is_not_utf8_keeps_its_index_entry() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
+#[test]
+fn a_file_the_save_keeps_keeps_its_staged_version() {
+    let (dir, document) = project("kept-staged");
+    // a note committed by the user before, and one staged but never committed
+    write(&document.join("notes.txt"), "committed\n");
+    Gix.commit(&document, "Notes", None).unwrap();
+    let repo = gix::open(&dir).unwrap();
+    let staged = |text: &[u8]| repo.write_blob(text).unwrap().detach();
+    let (note, todo) = (staged(b"staged note\n"), staged(b"staged todo\n"));
+    let mut index = repo.open_index().unwrap();
+    index.remove_entries(|_, path, _| path == "report.gladdoc/notes.txt");
+    for (blob, path) in [(note, "report.gladdoc/notes.txt"), (todo, "report.gladdoc/todo.txt")] {
+        index.dangerously_push_entry(
+            Default::default(),
+            blob,
+            gix::index::entry::Flags::empty(),
+            gix::index::entry::Mode::FILE,
+            path.as_bytes().as_bstr(),
+        );
+    }
+    index.sort_entries();
+    index.write(Default::default()).unwrap();
+    // the working files differ from what is staged
+    write(&document.join("notes.txt"), "working note\n");
+    write(&document.join("todo.txt"), "working todo\n");
+    // a save of the document: its own files only, the notes kept on disk beside them
+    write(&document.join("text/document.gdt"), "an edit\n");
+    let given: Files = saved(&document).into_iter().filter(|(name, _)| !name.ends_with(".txt")).collect();
+    let id = Gix.commit(&document, "Save", Some(&given)).unwrap().unwrap();
+    let index = gix::open(&dir).unwrap().open_index().unwrap();
+    let blob_of = |path: &str| index.entries().iter().find(|entry| entry.path(&index) == path).map(|entry| entry.id);
+    assert_eq!(blob_of("report.gladdoc/notes.txt"), Some(note), "the staged contents stay");
+    assert_eq!(blob_of("report.gladdoc/todo.txt"), Some(todo), "the staged contents stay");
+    // the note's last version stays in the tree; the document's edit is committed
+    let files = read(&document, &id);
+    assert!(files.iter().any(|(name, bytes)| name == "notes.txt" && bytes == b"committed\n"), "{files:?}");
+    assert!(files.iter().any(|(name, bytes)| name == "text/document.gdt" && bytes == b"an edit\n"));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 #[cfg(unix)]
 #[test]
 fn a_name_that_is_not_utf8_is_never_committed() {

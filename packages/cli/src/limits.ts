@@ -92,8 +92,12 @@ const MAX_DIRECTORY_BYTES = 64 * 1024 * 1024
  * parts or is larger than a sane directory can be, so a hostile count cannot
  * make the guard allocate.
  */
-export function readZipDirectory(path: string, maxEntries = Infinity): ZipDirectory | null {
-  const fd = openSync(path, 'r')
+export function readZipDirectory(
+  source: string | number,
+  maxEntries = Infinity,
+): ZipDirectory | null {
+  // an open descriptor is read as it is and left open: its owner closes it
+  const fd = typeof source === 'number' ? source : openSync(source, 'r')
   try {
     const size = fstatSync(fd).size
     const tailStart = Math.max(0, size - MAX_TAIL)
@@ -167,7 +171,7 @@ export function readZipDirectory(path: string, maxEntries = Infinity): ZipDirect
     }
     return { count, entries }
   } finally {
-    closeSync(fd)
+    if (fd !== source) closeSync(fd)
   }
 }
 
@@ -263,12 +267,13 @@ export function assertPackageWithinLimits(path: string, ext: string): void {
 
 /** One small part's text (a relationships or content-types part), or null when it is missing, too large or broken. */
 export function readZipEntryText(
-  path: string,
+  source: string | number,
   entry: ZipDirectoryEntry,
   maxBytes = 1024 * 1024,
 ): string | null {
   if (entry.uncompressed > maxBytes || entry.compressed > maxBytes) return null
-  const fd = openSync(path, 'r')
+  // an open descriptor is read as it is and left open: its owner closes it
+  const fd = typeof source === 'number' ? source : openSync(source, 'r')
   try {
     const head = readAt(fd, entry.local, 30)
     if (head.length < 30 || head.readUInt32LE(0) !== 0x04034b50) return null
@@ -280,7 +285,7 @@ export function readZipEntryText(
   } catch {
     return null
   } finally {
-    closeSync(fd)
+    if (fd !== source) closeSync(fd)
   }
 }
 

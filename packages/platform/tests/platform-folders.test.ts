@@ -14,6 +14,7 @@ import {
 } from '../src/package-folder'
 import { fsaHandle } from './fsa-memory'
 import { MemoryStorage } from './memory-storage'
+import './doc-format'
 
 const DOC = 'application/vnd.gladoffice.document+zip'
 /** a .gladdoc manifest naming `body.gdt`: what a later save may replace or remove */

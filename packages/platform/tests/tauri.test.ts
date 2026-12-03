@@ -6,6 +6,7 @@ import { isDirectoryHandle } from '../src/directory-handle'
 import { createPlatform } from '../src/platform'
 import { onDesktopOpen, pathHandleStorage, tauriPickers } from '../src/tauri'
 import type { PlatformStorage, StorageMutation, StoreName, StoredHandle } from '../src/types'
+import './doc-format'
 
 class MemoryStorage implements PlatformStorage {
   stores = new Map<StoreName, Map<string, unknown>>()

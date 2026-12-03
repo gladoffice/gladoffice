@@ -243,31 +243,52 @@ read`).
   2026-12-03; the rule the `.gladaudio` folder save and the CLI's folder writer follow too).
   A save that is refused has written and removed nothing, and nothing is ever moved: a save
   the plan cannot make by writing files in place is refused with "save under another name".
-  - **Ownership.** GladOffice may write the entries of the package, but removes only what
-    the **previous manifest** lists: the folder's own `mimetype` must name the package being
-    saved and its manifest must read; the entries it names (`ownedBy`: `mimetype`, the
-    manifest, and the entries that package's reader reads, docs/format) are owned. Without
-    such a manifest nothing is owned and nothing is removed (`a folder without a manifest of
-this package keeps every file`). The entries each reader reads (the same rules its checker
-    warns `unknown-entry` by): `.gladdoc`, `document.json`, `rels.txt`,
-    `raw/<16 hex>.xml`, everything below `parts/` and `media/`, and each part `document.json`
-    names (its `file`, the `.gdt` files of its `dir`, the `.xml` files of its `entities`);
-    `.gladsheet`, `workbook.json`, `names.txt`, `media.txt`, `sheets/*.gst`, `styles/*.txt`,
-    `cache/*.tsv` and everything below `marks/`, `parts/` and `media/`; `.glad`, `kind`,
-    `document.json`, `pages/*.json` and `media/<16 hex>.<ext>`. These rules have one copy,
-    `@gladoffice/platform/package-entries` (`PACKAGE_ENTRY`, `GLAD_MEDIA`, `ownedBy`), which
-    the gladdoc, gladsheet and `.glad` checkers import for their `unknown-entry` warnings
-    (owner decision, 2026-12-03). A file no previous manifest lists is never removed and
-    never written over (`a file the previous manifest does not list is kept, and never written
-over`). Removals happen only after every write has succeeded, each owned file by itself,
-    looked at again as it goes (`remove(name, 'file')`), and then the folders that held them
-    when they are left empty (`remove(name, 'directory')`): what appears after the listing is
-    never removed (`a folder that gained an entry after the listing is left, not removed`).
-    Known limit (owner decision, 2026-12-03): a package root swapped during a save for a link
-    to another folder inside the same granted folder is followed; a link out of the granted
-    folder is refused by the desktop app's grants.
+  - **Ownership is what the previous package references, never a name pattern** (retro
+    review round 5, 2026-12-03). GladOffice may write the entries of the package, but removes
+    or writes over only what the folder's **previous package** lists, as the package's own
+    format reads it: the folder's own `mimetype` must name the package being saved, and the
+    format's `listedEntries(old)` reads the folder's entries with its real reader and gives
+    the set of paths the package references (`gladdocListedEntries` in `@gladoffice/gladdoc`,
+    `gladsheetListedEntries` in `@gladoffice/gladsheet`, `gladListedEntries` in the artboard's
+    `export/glad-package`: the same functions the CLI's folder writer uses). Everything below
+    `parts/`, and the `.gladsheet` styles its reader reads, stay owned (owner decision,
+    2026-12-03). A manifest the reader refuses (`[]`, `{}`, the wrong
+    `format`) lists nothing, and nothing is owned (`a folder without a manifest of this package
+keeps every file`; `a manifest its reader refuses owns nothing`). A `.glad` medium the
+    design does not use is not the package's (`a medium the design does not use is kept`).
+    The format is registered with the platform (`registerPackageFormat`, in
+    `@gladoffice/platform/package-entries`) by the code that reads the package: the Docs
+    editor's `.gladdoc` module, the Sheets editor's `.gladsheet` module and the artboard's
+    `.glad` package module; without one a save removes and writes over nothing it does not
+    hold already. What each reader reads (the rules its checker warns `unknown-entry` by) has
+    one copy there too (`PACKAGE_ENTRY`, `GLAD_MEDIA`, `readerReads`): `.gladdoc`,
+    `document.json`, `rels.txt`, `raw/<16 hex>.xml`, everything below `parts/` and `media/`,
+    and each part `document.json` names (its `file`, the `.gdt` files of its `dir`, the `.xml`
+    files of its `entities`); `.gladsheet`, `workbook.json`, `names.txt`, `media.txt`,
+    `sheets/*.gst`, `styles/*.txt`, `cache/*.tsv` and everything below `marks/`, `parts/` and
+    `media/`; `.glad`, `kind`, `document.json`, `pages/*.json` and the media its pages name
+    (owner decision, 2026-12-03). A file the previous package does not list is never removed
+    and never written over (`a file the previous manifest does not list is kept, and never
+written over`). Removals happen only after every write has succeeded, each owned file by
+    itself, looked at again as it goes (`remove(name, 'file')`), and then the folders that held
+    them when they are left empty (`remove(name, 'directory')`): what appears after the
+    listing is never removed (`a folder that gained an entry after the listing is left, not
+removed`). On the desktop every folder between the package folder and the entry is looked
+    at again (not followed) before each removal: a link there leaves the entry
+    (`a removal below a folder that became a link is skipped`). A removal that fails for any
+    reason but the entry being gone (a browser's `NotAllowedError`) fails the save: it is never
+    reported saved (`a removal the browser refuses fails the save`).
+    Known limits (owner decision, 2026-12-03): a package root swapped during a save for a link
+    to another folder inside the same granted folder is followed, and a link out of the
+    granted folder is refused by the desktop app's grants; in a browser, an empty folder a
+    sync client replaces with a file between the save's look and its removal may be removed
+    (File System Access removes by name); a file a sync client puts at a path the save creates
+    (one neither listed before nor in the previous package), between the listing and the
+    write, is written over.
   - **Names.** Every name the plan compares is folded the same way, on every system, in the
-    platform and the CLI: Unicode NFC, then lower case. Refused before anything is written:
+    platform and the CLI: Unicode NFKC, then upper case, then lower case (so `ſ` and `s`, or
+    `K` and the Kelvin sign, fold alike: `names a case-folding volume takes for one are
+one`). Refused before anything is written:
     two entries whose folded names are equal (`entries that differ only in letter case are
 refused`); an entry whose folded name equals an existing name spelled differently (a change
     of letter case or of Unicode form, of a file or a folder: `a change of letter case or
@@ -288,15 +309,19 @@ anything is written`), and no name both a file and a folder of others (`entries 
 is a file and a folder at once are refused`). The folder as it will be must open again:
     every folder within 20,064 entries, its dot-entries and `other` entries counted, at most
     20,000 visible entries, 1 GiB a file and 2 GiB in all on the bytes as they will be
-    written (`a save the reader could not open again is refused before anything is written`).
+    written, the files the save keeps counted (`a save the reader could not open again is
+refused before anything is written`; `the files a save keeps count toward the 2 GiB`). The
+    format's own checker reads the folder as the save leaves it, the new entries and the files
+    it keeps, and a folder its reader would refuse is refused with "save under another name"
+    (`a kept file the reader would refuse, such as pages/notes.txt, refuses the save`).
     An entry whose name is an `other`, or a folder holding a dot-entry or an `other` at any
     depth, is refused (`a file that replaces a folder holding dot-files is refused, nothing
 written`).
   - **Write.** The new and changed files in order, `mimetype` first and the manifest last
     (`document.json`, `workbook.json`), then the removals (`the manifest is written after every
-file and before any removal`). A file is compared with what is there only when the sizes are the same, and
-    read no further than that size; otherwise it is written unread (`a huge file the save
-replaces is never read`).
+file and before any removal`). The plan reads every file the listing found, within the
+    package limits, once: the format reads the previous package from them, the checker the
+    folder as it will be, and a file the same as the entry is not written again.
   - **Line ends** (2026-11-25; retro review round 3): a text entry (`.gdt`, `.gst`, `.json`,
     `.txt`, `.xml`, `.rels`, `.tsv`, `mimetype`) is written with the line ends it had when the
     folder was read (opened or last saved): `lineEnds`, the CRLF entries the platform recorded

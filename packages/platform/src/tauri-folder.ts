@@ -24,9 +24,14 @@ const joinPath = (folder: string, name: string) =>
 /**
  * A package folder the folder dialog granted, shaped like a File System Access directory
  * handle so the same package code reads and writes it; the native commands stay inside the
- * granted folder.
+ * granted folder. `root`: the folder the dialog gave, which every folder below it keeps: a
+ * removal looks at each folder between it and the entry again, never through a link.
  */
-export function pathDirectoryHandle(path: string, deps: TauriFolderDeps): PathDirectoryHandle {
+export function pathDirectoryHandle(
+  path: string,
+  deps: TauriFolderDeps,
+  root = path,
+): PathDirectoryHandle {
   const { invoke } = deps
   return {
     kind: 'directory',
@@ -51,10 +56,11 @@ export function pathDirectoryHandle(path: string, deps: TauriFolderDeps): PathDi
     async getDirectoryHandle(name, options) {
       const inner = joinPath(path, name)
       if (options?.create) await invoke<void>('make_dir', { path: inner })
-      return pathDirectoryHandle(inner, deps)
+      return pathDirectoryHandle(inner, deps, root)
     },
-    removeEntry: (name) => invoke<void>('remove_path', { path: joinPath(path, name) }),
-    removeKind: (name, kind) => invoke<void>('remove_path', { path: joinPath(path, name), kind }),
+    removeEntry: (name) => invoke<void>('remove_path', { path: joinPath(path, name), root }),
+    removeKind: (name, kind) =>
+      invoke<void>('remove_path', { path: joinPath(path, name), kind, root }),
     async isSameEntry(other) {
       return (other as Partial<PathDirectoryHandle> | undefined)?.path === path
     },

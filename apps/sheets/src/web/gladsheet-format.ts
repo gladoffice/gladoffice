@@ -3,13 +3,20 @@
 // loaded only when a .gladsheet is opened or saved, so no first-open chunk carries the codec.
 import {
   checkGladsheet,
+  GLADSHEET_MIMETYPE,
   GladsheetError,
+  gladsheetFolderFormat,
   gladsheetToXlsx,
   packGladsheet,
   unpackGladsheet,
   xlsxToGladsheet,
 } from '@gladoffice/gladsheet'
+import { registerPackageFormat } from '@gladoffice/platform/package-entries'
 import { t } from '../renderer/i18n/locale'
+
+// a `.gladsheet` folder's save asks this format what the previous workbook lists
+// (docs/spec/gladdoc.md, Ownership): registered whenever a workbook is opened or saved
+registerPackageFormat(GLADSHEET_MIMETYPE, gladsheetFolderFormat)
 
 /** A codec error in the words the workbook's opening shows (`appGladsheetInvalid`). */
 function worded(error: unknown): unknown {

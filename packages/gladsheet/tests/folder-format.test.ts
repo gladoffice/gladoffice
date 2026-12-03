@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: Apache-2.0
+// What a folder save asks the .gladsheet format (docs/spec/gladdoc.md, Ownership): the entries
+// the previous package lists, read with the real reader (owned.test.ts), and whether the
+// folder as the save leaves it opens.
+import { enc } from '@gladoffice/gladformat'
+import { describe, expect, it } from 'vitest'
+import { gladsheetFolderFormat, gladsheetListedEntries, xlsxToGladsheet } from '../src/index'
+import { orders, xlsxOf } from './book'
+
+const book = () => xlsxToGladsheet(xlsxOf(orders({ rows: 6 })))
+
+describe('the .gladsheet folder format', () => {
+  it('a manifest its reader refuses owns nothing', () => {
+    for (const manifest of ['[]', '{}', '{"format":"other"}', 'not json'])
+      expect(
+        gladsheetListedEntries(new Map(book()).set('workbook.json', enc(manifest))),
+        manifest,
+      ).toBeNull()
+  })
+
+  it('the folder as a save leaves it opens, and a broken one is refused', async () => {
+    const saved = new Map(book()).set('notes.txt', enc('mine'))
+    expect(await gladsheetFolderFormat.refuses(saved)).toBeUndefined()
+    saved.set('workbook.json', enc('[]'))
+    expect(await gladsheetFolderFormat.refuses(saved)).toMatch(/workbook\.json/)
+  })
+})

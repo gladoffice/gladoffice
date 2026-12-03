@@ -71,8 +71,11 @@ folder Save As writes without ever writing into an unrelated folder. The platfor
 `files.save(file, { saveAs: true, folder: true })` and `files.openHandles([directoryHandle])`
 use them, so editors only ever see the ZIP bytes; `files.canSaveFolders()` says whether
 folders can be written here. `@gladoffice/platform/package-entries` holds the one copy of the
-entries each package's reader reads (`PACKAGE_ENTRY`, `GLAD_MEDIA`, `ownedBy`): the folder
-save's ownership and the gladdoc, gladsheet and `.glad` checkers' `unknown-entry` rule.
+entries each package's reader reads (`PACKAGE_ENTRY`, `GLAD_MEDIA`, `readerReads`: the gladdoc,
+gladsheet and `.glad` checkers' `unknown-entry` rule) and the registry of package formats a
+folder save asks what the previous package references and whether the folder as it leaves it
+opens (`registerPackageFormat`, `PackageFormat`, `checkedFormat`); the code that reads each
+package registers its format, and without one a save removes and writes over nothing.
 
 ## Animated images
 

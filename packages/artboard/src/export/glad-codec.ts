@@ -8,7 +8,11 @@
  */
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { GLAD_MIMETYPE, isGladPackage } from '@gladoffice/platform/zip-head'
-import { GLAD_MEDIA as MEDIA_PATH, PACKAGE_ENTRY } from '@gladoffice/platform/package-entries'
+import {
+  GLAD_MEDIA as MEDIA_PATH,
+  PACKAGE_ENTRY,
+  type PackageFormat,
+} from '@gladoffice/platform/package-entries'
 import { packPackage, unpackPackage, type PackageFiles } from '@gladoffice/platform/package-folder'
 import type { ArtboardDocument } from '../types'
 import { GLADOFFICE_MIME } from './formats'
@@ -219,6 +223,42 @@ export async function readGladEntries(
   // what is not part of the package (a note, a media file nothing uses): a save leaves it out
   notes?.extra?.push(...[...entries.keys()].filter((path) => !used.has(path) && !OWN.test(path)))
   return parseGladModel(inline, { notes, where, newer: !!found.newer })
+}
+
+/**
+ * The paths of a `.glad` package's entries its design uses (docs/spec/gladdoc.md, Ownership):
+ * the files a folder save may replace or remove, from the package's entries: its own entries
+ * (the reader refuses a page it does not list) and the media its document names. Null unless
+ * the mimetype is a `.glad`'s and its reader opens the design: then none is.
+ */
+export async function gladListedEntries(old: PackageFiles): Promise<Set<string> | null> {
+  const mimetype = old.get('mimetype')
+  if (!mimetype || new TextDecoder().decode(mimetype).trim() !== GLAD_MIMETYPE) return null
+  if (!old.has('document.json')) return null
+  const notes = newNotes()
+  try {
+    // the mimetype without the final newline a checkout may have added, as readFolderEntries
+    const entries = new Map(old).set('mimetype', new TextEncoder().encode(GLAD_MIMETYPE))
+    await readGladEntries(entries, notes)
+  } catch {
+    return null
+  }
+  const extra = new Set(notes.extra)
+  return new Set([...old.keys()].filter((name) => !extra.has(name)))
+}
+
+/** What a folder save asks the `.glad` format (`registerPackageFormat`): what the previous
+ * design uses, and why its reader would refuse the folder as the save leaves it. */
+export const gladFolderFormat: PackageFormat = {
+  listedEntries: gladListedEntries,
+  async refuses(files) {
+    try {
+      await readGladEntries(new Map(files))
+      return undefined
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error)
+    }
+  },
 }
 
 /** Read a `.glad` package; throws "Not a valid .glad design file: …" on anything malformed.
