@@ -42,7 +42,7 @@ describe('svg Info', () => {
     expect(r.code, r.stdout).toBe(0)
     expect(r.json().detail.info).toMatchObject({ title: 'Harbour', license: 'CC0-1.0' })
     const text = readFileSync(file, 'utf8')
-    expect(text).toContain('"minor": 1')
+    expect(text).not.toContain('"minor"')
     expect(text).toContain('<dc:title>Harbour</dc:title>')
     const read = await cli(['svg', 'read', file], dir)
     expect(read.json().detail.info).toEqual({

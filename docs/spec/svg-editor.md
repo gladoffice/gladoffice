@@ -122,12 +122,11 @@ Alpha ships it on, with no Preview label. With it off:
   model, ignores unknown fields, and tells the shell to show the newer-version notice and
   make the first Save a Save As; a model of a higher minor that this version cannot read even
   so (a later version's node type) opens from its markup in the same read-only way, never as
-  an editable plain SVG. At its own minor or a lower one the reader warns about unknown
-  fields and ignores them: the one exception to the strict rule of the formats
-  (docs/format/README.md), since a model refused there would open as its plain markup. The
-  versions: minor 0 is the model of Alpha; **minor 1** (glad-svg 1.1) adds `info` (Info,
-  below), and a model without `info` is still written as minor 0 (the lowest minor the file
-  uses). The command line refuses a drawing of a
+  an editable plain SVG. At minor 0 the reader warns about unknown fields and ignores them:
+  the one exception to the strict rule of the formats (docs/format/README.md), since a model
+  refused there would open as its plain markup. The optional `info` (Info, below) is part of
+  glad-svg 1.0: nothing was released before it, so it needs no minor (owner rule,
+  2026-12-03). The command line refuses a drawing of a
   higher major (`newer_format`), and never writes one of a newer minor over itself (`svg
 apply` without `--out` is `unsupported`; acceptance: `svg apply never writes over a drawing
 of a newer version; another path gets the result`, `packages/cli/tests/svg.test.ts`).
@@ -142,7 +141,8 @@ of a newer version; another path gets the result`, `packages/cli/tests/svg.test.
 - **Info** (the common metadata, docs/format/README.md, Common metadata; owner decision,
   2026-12-03): the model's optional `info` holds `title`, `description`, `keywords`,
   `authors`, `license`, `licenseText`, `source` and `language`, read by
-  `@gladoffice/gladformat/metadata` (`io/svg-info.ts`). It is written only when one field
+  `@gladoffice/gladformat/metadata` (`io/svg-info.ts`); the Dublin Core below is written
+  and read by `@gladoffice/gladformat/metadata-dc`. It is written only when one field
   is set, a field per line in the order of that table (`keep`), so the same info gives the
   same bytes; nothing records a time. A malformed value refuses the model like any other
   field; a key `info` does not define is warned about and ignored (Model version, above).
@@ -171,8 +171,8 @@ of a newer version; another path gets the result`, `packages/cli/tests/svg.test.
     block once, not the old one beside it.
   - **Editing:** the editor has no Info dialog, and its Artboard settings show none (the
     command line's `setDocumentInfo` sets it; Outside agents, below).
-  - Acceptance (`io/svg-info.test.ts`): `a model without info writes minor 0 and no Dublin
-Core`, `info round-trips through the model at minor 1 in field order`, `a malformed
+  - Acceptance (`io/svg-info.test.ts`): `a model without info writes no info and no Dublin
+Core`, `info round-trips through the model in field order`, `a malformed
 info value refuses the model and an unknown info key is ignored`, `the saved file
 carries the info as Dublin Core that reads back the same`, `an Inkscape drawing's Dublin
 Core becomes info and is not kept twice`, `a plain title and desc give the title and
