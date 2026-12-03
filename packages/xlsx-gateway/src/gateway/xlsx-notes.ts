@@ -18,7 +18,7 @@ import {
   withoutSpans,
 } from '@gladoffice/ooxml-repair/opc'
 import { encodeXlsxEscapes } from './xlsx-escapes'
-import { relsPathFor, resolveRelTarget } from './xlsx-drawing-add'
+import { relativeTarget, relsPathFor, resolveRelTarget } from './xlsx-drawing-add'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { nextFreeRelationshipId } from './xlsx-sheets'
 
@@ -251,7 +251,8 @@ export async function applySheetNotes(
     partAdded = true
     commentsPath = await nextFreePath(pkg, (index) => `xl/comments${index}.xml`)
     const rid = nextFreeRelationshipId(relsXml)
-    const target = `../${commentsPath.replace(/^xl\//, '')}`
+    // relative to the worksheet's own folder (the package root for a root-level part)
+    const target = relativeTarget(worksheetPath, commentsPath)
     relsXml = appendRel(relsXml, rid, COMMENTS_REL_TYPE, target)
     relsChanged = true
     pkg.add(commentsPath, buildCommentsXml(notes))
@@ -273,7 +274,7 @@ export async function applySheetNotes(
     partAdded = true
     const vmlPath = await nextFreePath(pkg, (index) => `xl/drawings/vmlDrawing${index}.vml`)
     const rid = nextFreeRelationshipId(relsXml)
-    relsXml = appendRel(relsXml, rid, VML_REL_TYPE, `../drawings/${vmlPath.split('/').pop()}`)
+    relsXml = appendRel(relsXml, rid, VML_REL_TYPE, relativeTarget(worksheetPath, vmlPath))
     relsChanged = true
     const shapes = notes.map((note, index) => noteShape(note, index, FIRST_NOTE_SHAPE_ID)).join('')
     pkg.add(vmlPath, `${VML_HEADER}${shapes}</xml>`)

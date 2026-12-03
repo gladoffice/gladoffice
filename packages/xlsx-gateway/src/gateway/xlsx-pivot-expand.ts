@@ -9,7 +9,7 @@
 
 import { officeRelationshipKind, readRelationships } from '@gladoffice/ooxml-repair/opc'
 import { columnIndex, columnLabel } from '../domain/cell-address'
-import { resolveRelTarget, type MutablePackage } from './xlsx-drawing-add'
+import { relsPathFor, resolveRelTarget, type MutablePackage } from './xlsx-drawing-add'
 import { buildCacheDefinitionXml, buildPivotTableXml, type PivotAddition } from './xlsx-pivot-add'
 
 export class PivotExpandError extends Error {}
@@ -303,7 +303,8 @@ async function applyPivotRelayout(
 
   // Empty the records part (found through the cache's rels); Excel rebuilds
   // it from the source on open.
-  const cacheRelsPath = update.cachePath.replace(/\/([^/]+)$/, '/_rels/$1.rels')
+  // the cache's own relationships part (`_rels/cache.xml.rels` for a root-level cache)
+  const cacheRelsPath = relsPathFor(update.cachePath)
   if (await pkg.has(cacheRelsPath)) {
     const relsXml = await pkg.readText(cacheRelsPath)
     const target = readRelationships(relsXml).find(

@@ -62,8 +62,6 @@ import type {
   SheetElement,
 } from './xlsx-sheets'
 import {
-  addedSheetIndex,
-  addedSheetRef,
   addWorksheetOverride,
   addWorksheetRelationship,
   applySheetPlanToWorkbookXml,
@@ -802,6 +800,13 @@ export async function planCellEditsToXlsx(
   const pkg = new PackageEditor(source)
   const touchedEntries = new Set<string>()
 
+  // Phase 1: the renames alone, on the file as it was opened. Everything below (phase 2)
+  // reads final names, names sheets by final names, and never renames again.
+  if (sheetPlan !== undefined && sheetPlan.renames.length > 0) {
+    await applySheetRenames(pkg, sheetPlan, touchedEntries)
+    sheetPlan = { ...sheetPlan, renames: [] }
+  }
+
   // Added sheets get their parts up front so cell edits, structural ops, and
   // the cross-sheet scan below all see them. Duplicates are seeded from the
   // source sheet's part; their journaled edits replay on top like any other.
@@ -812,20 +817,7 @@ export async function planCellEditsToXlsx(
           pkg,
           sheetPlan.additions.map((addition) => addition.name),
         )
-  // An added sheet is addressed by addedSheetRef(index); its plain name reaches it too
-  // unless a sheet in the file is renamed away from that name in this save and lives on,
-  // when the name stays that file sheet's address (a deleted sheet is addressed by nothing).
-  const renamedAway = new Set((sheetPlan?.renames ?? []).map((rename) => rename.sheetName))
-  const additionPaths = new Map<string, string>()
-  for (const [index, addition] of additions.entries()) {
-    additionPaths.set(addedSheetRef(index), addition.path)
-    if (!renamedAway.has(addition.name)) additionPaths.set(addition.name, addition.path)
-  }
-  /// the name a payload's address stands for: an added sheet's final name, else the file name
-  const sheetLabel = (ref: string): string => {
-    const index = addedSheetIndex(ref)
-    return index === undefined ? ref : (additions[index]?.name ?? ref)
-  }
+  const additionPaths = new Map(additions.map((addition) => [addition.name, addition.path]))
   for (const [index, addition] of additions.entries()) {
     const sourceSheetName = sheetPlan?.additions[index]?.sourceSheetName
     if (sourceSheetName === undefined) {
@@ -957,19 +949,31 @@ export async function planCellEditsToXlsx(
     : []
   for (const { sheetName, ops } of structuralOps) {
     if (ops.length === 0) continue
-    // references in the parts name the sheet, not its address
-    const label = sheetLabel(sheetName)
-    for (const cachePath of ops.some(isShiftingOp) ? pivotCacheDefinitionPaths : []) {
-      if (pivotCacheReadsFromSheet(await pkg.readText(cachePath), label)) {
+    // a pivot reading the sheet directly or one of its tables by name
+    const shifting = ops.some(isShiftingOp)
+    const tables = new Set(
+      [
+        ...(shifting && pivotCacheDefinitionPaths.length > 0
+          ? await tablesOnSheet(pkg, worksheetPaths.get(sheetName))
+          : new Map<string, string>()
+        ).values(),
+      ].map((name) => name.toLowerCase()),
+    )
+    for (const cachePath of shifting ? pivotCacheDefinitionPaths : []) {
+      const cacheXml = await pkg.readText(cachePath)
+      if (
+        pivotCacheReadsFromSheet(cacheXml, sheetName) ||
+        pivotCacheReadsFromTable(cacheXml, tables)
+      ) {
         throw new StructuralShiftError(
-          `A pivot table reads its source data from "${label}" — ` +
+          `A pivot table reads its source data from "${sheetName}" — ` +
             'row/column changes there cannot be saved.',
         )
       }
     }
     worksheetXmls.set(
       sheetName,
-      applyStructuralOps(worksheetXmls.get(sheetName) ?? '', ops, label, resolveColStyle),
+      applyStructuralOps(worksheetXmls.get(sheetName) ?? '', ops, sheetName, resolveColStyle),
     )
     const editedPath = worksheetPaths.get(sheetName)
     if (editedPath !== undefined) {
@@ -999,9 +1003,9 @@ export async function planCellEditsToXlsx(
       if (trackedName === undefined && !(await pkg.canPatch(path))) {
         // Too large to rewrite: safe to leave alone unless it references the
         // shifted sheet — an unshifted qualified reference would corrupt it.
-        if (await pkg.containsText(path, label)) {
+        if (await pkg.containsText(path, sheetName)) {
           throw new Error(
-            `${path} references "${label}" but is too large to rewrite — ` +
+            `${path} references "${sheetName}" but is too large to rewrite — ` +
               'this structural change cannot be saved.',
           )
         }
@@ -1012,8 +1016,8 @@ export async function planCellEditsToXlsx(
           ? (worksheetXmls.get(trackedName) ?? '')
           : await pkg.readText(path)
       const shifted = isChart
-        ? shiftChartReferences(xml, label, ops)
-        : shiftCrossSheetFormulas(xml, label, ops)
+        ? shiftChartReferences(xml, sheetName, ops)
+        : shiftCrossSheetFormulas(xml, sheetName, ops)
       if (shifted === xml) continue
       if (trackedName !== undefined) {
         worksheetXmls.set(trackedName, shifted)
@@ -1022,7 +1026,7 @@ export async function planCellEditsToXlsx(
         touchedEntries.add(path)
       }
     }
-    const shiftedWorkbook = shiftDefinedNames(workbookXml, label, ops)
+    const shiftedWorkbook = shiftDefinedNames(workbookXml, sheetName, ops)
     if (shiftedWorkbook !== workbookXml) {
       workbookXml = shiftedWorkbook
       pkg.write(workbookPath, workbookXml)
@@ -1350,27 +1354,16 @@ export async function planCellEditsToXlsx(
     await dropCalcChain(pkg, touchedEntries)
   }
 
-  // Sheet-level surgery runs last: every worksheet and chart part is already
-  // in its final content, so rename rewrites and removal guards see the
-  // saved state.
+  // Sheet additions, removals and the tab order run last: every worksheet and chart part
+  // is already in its final content, so removal guards see the saved state. (Renames
+  // ran first, in phase 1.)
   if (sheetPlan !== undefined) {
-    // the formulas this save typed already name sheets by their final names: a rename
-    // rewrites only those that were in the file
-    const typedFormulas = new Map<string, Set<string>>()
-    for (const edit of edits) {
-      const path = worksheetPaths.get(edit.sheetName)
-      if (path === undefined || !edit.writeValue || !edit.cell.formula) continue
-      const cells = typedFormulas.get(path) ?? new Set<string>()
-      cells.add(toA1Address(edit.row, edit.column))
-      typedFormulas.set(path, cells)
-    }
     workbookXml = await applySheetPlanToPackage(
       pkg,
       sheetPlan,
       additions,
       workbookXml,
       touchedEntries,
-      typedFormulas,
     )
   }
 
@@ -1397,7 +1390,7 @@ export async function planCellEditsToXlsx(
   const printAreas = pageSetupStates
     .filter((state) => state.printArea !== undefined || state.printTitles !== undefined)
     .map((state) => ({
-      sheetName: sheetLabel(state.sheetName),
+      sheetName: state.sheetName,
       printArea: state.printArea,
       printTitles: state.printTitles,
     }))
@@ -1481,37 +1474,124 @@ async function allocateAddedSheets(
   }))
 }
 
+/// Phase 1 of a save that renames sheets: the renames alone, on the file as it was opened.
+/// Every old name goes to a temporary name of its own and then every temporary name to its
+/// final name, so a chain (Data → Other, Other → Archive) or a swap rewrites each reference
+/// once and to its own sheet. Formulas, defined names (print areas included), hyperlink
+/// locations, chart series, pivot sources and the sheet list are rewritten here; the rest
+/// of the save sees final names only.
+async function applySheetRenames(
+  pkg: PackageEditor,
+  plan: SheetEditPlan,
+  touchedEntries: Set<string>,
+): Promise<void> {
+  const workbookPath = 'xl/workbook.xml'
+  const workbookXml = await pkg.readText(workbookPath)
+  const fileNames = parseSheetElements(workbookXml).map((element) => element.name)
+  const renameByOriginal = new Map(plan.renames.map((rename) => [rename.sheetName, rename.newName]))
+  for (const rename of plan.renames) {
+    validateSheetName(rename.newName)
+    if (!fileNames.includes(rename.sheetName)) {
+      throw new SheetEditError(`Sheet "${rename.sheetName}" was not found in the workbook.`)
+    }
+    if (plan.removals.includes(rename.sheetName)) {
+      throw new SheetEditError(
+        `Sheet "${rename.sheetName}" cannot be renamed and removed in one save.`,
+      )
+    }
+  }
+  const finalNames = fileNames.map((name) => renameByOriginal.get(name) ?? name)
+  if (new Set(finalNames).size !== finalNames.length) {
+    throw new SheetEditError('Two sheets would end up with the same name — aborted.')
+  }
+  // temporary names no sheet holds, before or after
+  const taken = new Set([...fileNames, ...finalNames].map((name) => name.toLowerCase()))
+  const steps: [from: string, to: string][] = []
+  const back: [from: string, to: string][] = []
+  for (const [index, rename] of plan.renames.entries()) {
+    let temporary = `GladOffice.rename.${index}`
+    while (taken.has(temporary.toLowerCase())) temporary += '_'
+    taken.add(temporary.toLowerCase())
+    steps.push([rename.sheetName, temporary])
+    back.push([temporary, rename.newName])
+  }
+  steps.push(...back)
+  const rewrite = (xml: string, edit: (text: string, from: string, to: string) => string) =>
+    steps.reduce((text, [from, to]) => edit(text, from, to), xml)
+  const update = async (
+    path: string,
+    edit: (text: string, from: string, to: string) => string,
+  ): Promise<void> => {
+    const xml = await pkg.readText(path)
+    const renamed = rewrite(xml, edit)
+    if (renamed === xml) return
+    pkg.write(path, renamed)
+    touchedEntries.add(path)
+  }
+
+  const sheetParts = await worksheetPartPaths(pkg)
+  for (const path of sheetParts) {
+    if (!(await pkg.canPatch(path))) {
+      for (const rename of plan.renames) {
+        if (await pkg.containsText(path, rename.sheetName)) {
+          throw new SheetEditError(
+            `${path} references "${rename.sheetName}" but is too large to rewrite — ` +
+              'renaming this sheet cannot be saved.',
+          )
+        }
+      }
+      continue
+    }
+    await update(path, renameSheetReferencesInWorksheet)
+  }
+  for (const path of await partsNamedBy(pkg, 'chart')) {
+    if (!sheetParts.has(path)) await update(path, renameSheetReferencesInChart)
+  }
+  for (const path of await partsNamedBy(pkg, 'pivotCacheDefinition')) {
+    await update(path, renameSheetInPivotCacheSource)
+  }
+
+  // the sheet list's names by attribute, then every defined name's body
+  let result = spliceSpans(
+    workbookXml,
+    workbookElements(workbookXml, ['sheets', 'sheet']).flatMap((sheet) => {
+      const newName = renameByOriginal.get(sheet.attributes.get('name') ?? '')
+      if (newName === undefined) return []
+      return [
+        {
+          start: sheet.start,
+          end: sheet.contentStart,
+          text: setAttribute(workbookXml.slice(sheet.start, sheet.contentStart), 'name', newName),
+        },
+      ]
+    }),
+  )
+  result = rewrite(result, renameSheetReferencesInDefinedNames)
+  if (result !== workbookXml) {
+    pkg.write(workbookPath, result)
+    touchedEntries.add(workbookPath)
+  }
+}
+
 async function applySheetPlanToPackage(
   pkg: PackageEditor,
   plan: SheetEditPlan,
   additions: readonly SheetAllocation[],
   workbookXml: string,
   touchedEntries: Set<string>,
-  typedFormulas: ReadonlyMap<string, ReadonlySet<string>>,
 ): Promise<string> {
+  if (plan.renames.length > 0) throw new Error('Renames run in phase 1 (applySheetRenames).')
   const elements = parseSheetElements(workbookXml)
   const originalNames = elements.map((element) => element.name)
   const originalSet = new Set(originalNames)
-  const renameByOriginal = new Map(plan.renames.map((rename) => [rename.sheetName, rename.newName]))
-  for (const rename of plan.renames) {
-    validateSheetName(rename.newName)
-    if (!originalSet.has(rename.sheetName)) {
-      throw new SheetEditError(`Sheet "${rename.sheetName}" was not found in the workbook.`)
-    }
-  }
   for (const addition of additions) validateSheetName(addition.name)
   for (const removal of plan.removals) {
     if (!originalSet.has(removal)) {
       throw new SheetEditError(`Sheet "${removal}" was not found in the workbook.`)
     }
-    if (renameByOriginal.has(removal)) {
-      throw new SheetEditError(`Sheet "${removal}" cannot be renamed and removed in one save.`)
-    }
   }
   const finalNames = [
-    ...originalNames
-      .filter((name) => !plan.removals.includes(name))
-      .map((name) => renameByOriginal.get(name) ?? name),
+    ...originalNames.filter((name) => !plan.removals.includes(name)),
     ...additions.map((addition) => addition.name),
   ]
   if (new Set(finalNames).size !== finalNames.length) {
@@ -1655,10 +1735,9 @@ async function applySheetPlanToPackage(
     // sheet-qualified, so the sheet-name checks above cannot catch them.
     // Excel treats table names as case-insensitive, so the scan must too;
     // entries too large to patch fall back to the sidecar's exact-case scan.
-    for (const part of ownedPartsByRemoval.get(removal) ?? []) {
-      if (!removedOwnedParts.has(part) || !/^xl\/tables\/[^/]+\.xml$/.test(part)) continue
-      const name = tableDisplayName(await pkg.readText(part))
-      if (name === undefined) continue
+    // the sheet's tables by relationship, stored in any capitals
+    for (const [part, name] of await tablesOnSheet(pkg, removalPaths.get(removal))) {
+      if (!removedOwnedParts.has(part)) continue
       // a pivot whose cache reads the table by name (worksheetSource@name)
       for (const cachePath of pivotCacheDefinitionPaths) {
         if (
@@ -1697,54 +1776,6 @@ async function applySheetPlanToPackage(
     pkg.remove(removalPaths.get(removal) ?? '')
   }
   for (const part of removedOwnedParts) pkg.remove(part)
-
-  // Renames rewrite every qualified reference in the surviving parts.
-  for (const rename of plan.renames) {
-    for (const path of survivingWorksheetPaths) {
-      if (!(await pkg.canPatch(path))) {
-        if (await pkg.containsText(path, rename.sheetName)) {
-          throw new SheetEditError(
-            `${path} references "${rename.sheetName}" but is too large to rewrite — ` +
-              'renaming this sheet cannot be saved.',
-          )
-        }
-        continue
-      }
-      const xml = await pkg.readText(path)
-      const renamed = renameSheetReferencesInWorksheet(
-        xml,
-        rename.sheetName,
-        rename.newName,
-        typedFormulas.get(path),
-      )
-      if (renamed !== xml) {
-        pkg.write(path, renamed)
-        touchedEntries.add(path)
-      }
-    }
-    for (const chartPath of chartPaths) {
-      // Charts cascade-deleted with a removed sheet are already gone from the
-      // package by this point — reading them would throw.
-      if (removedOwnedParts.has(chartPath)) continue
-      const xml = await pkg.readText(chartPath)
-      const renamed = renameSheetReferencesInChart(xml, rename.sheetName, rename.newName)
-      if (renamed !== xml) {
-        pkg.write(chartPath, renamed)
-        touchedEntries.add(chartPath)
-      }
-    }
-    // Pivot caches sourced from the renamed sheet keep working only if their
-    // worksheetSource@sheet follows the rename.
-    for (const cachePath of pivotCacheDefinitionPaths) {
-      const xml = await pkg.readText(cachePath)
-      const renamed = renameSheetInPivotCacheSource(xml, rename.sheetName, rename.newName)
-      if (renamed !== xml) {
-        pkg.write(cachePath, renamed)
-        touchedEntries.add(cachePath)
-      }
-    }
-    workbookXml = renameSheetReferencesInDefinedNames(workbookXml, rename.sheetName, rename.newName)
-  }
 
   const relationshipsPath = 'xl/_rels/workbook.xml.rels'
   const originalRelationships = await pkg.readText(relationshipsPath)
@@ -1995,6 +2026,26 @@ const parsedRelationships = new WeakMap<
 
 /// A relationships part's relationships, parsed once per reader while its text is unchanged
 /// (a save reads the workbook's for every lookup, chart discovery and the removal scans).
+/// The tables a worksheet's relationships name (stored part → table name), wherever and in
+/// whatever capitals the table parts are stored.
+async function tablesOnSheet(
+  pkg: PackageEditor,
+  worksheetPath: string | undefined,
+): Promise<Map<string, string>> {
+  const out = new Map<string, string>()
+  if (worksheetPath === undefined) return out
+  const names = new PartNames(await pkg.paths())
+  const relsPath = names.find(relsPathFor(worksheetPath))
+  if (relsPath === undefined) return out
+  for (const rel of await relationshipsOf(pkg, relsPath)) {
+    if (rel.external || officeRelationshipKind(rel.type) !== 'table') continue
+    const part = names.target(worksheetPath, rel.target)
+    const name = part === undefined ? undefined : tableDisplayName(await pkg.readText(part))
+    if (part !== undefined && name !== undefined) out.set(part, name)
+  }
+  return out
+}
+
 async function relationshipsOf(
   reader: WorkbookReader,
   path: string,

@@ -255,7 +255,6 @@ async function createXlsx(
     const w = await writeWorkbook(readFileSync(output), dsl.edits, output, {
       plan: dsl.sheetPlan,
       structuralOps: dsl.structuralOps,
-      renames: dsl.renames,
       gateway: dsl.gateway,
     })
     r = { ...r, warning: r.warning ?? w.warning, formulaError: r.formulaError ?? w.formulaError }

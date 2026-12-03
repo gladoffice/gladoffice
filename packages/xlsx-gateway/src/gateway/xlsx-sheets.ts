@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { FORMULA_REFERENCE_PATTERN, qualifierMatches } from './xlsx-structure'
+import {
+  formatSheetQualifier,
+  formulaReferencesSheet,
+  qualifierMatches,
+  renameSheetInFormula,
+} from './xlsx-structure'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { isUnmodeledDefinedName } from './xlsx-defined-names'
 import {
@@ -42,34 +47,23 @@ const TAG_ATTRIBUTES = `(?:"[^"]*"|'[^']*'|[^>"'])*?`
 
 export class SheetEditError extends Error {}
 
-/// A save's payloads address a sheet the plan adds by its place in the plan's
-/// additions, never by name: its name may be the file name of a sheet the same save
-/// renames or deletes. Brackets cannot appear in a sheet name, so the address never
-/// meets a real one. A sheet in the file is addressed by its file name.
-export function addedSheetRef(index: number): string {
-  return `[added:${index}]`
-}
-
-/// The place in the plan's additions an address names, or undefined for a file name.
-export function addedSheetIndex(ref: string): number | undefined {
-  const match = /^\[added:(\d+)\]$/.exec(ref)
-  return match ? Number(match[1]) : undefined
-}
-
+/// A save's sheet changes. A save with renames runs them first, alone (phase 1); every
+/// other field and every payload of the save names sheets by their final names.
 export interface SheetEditPlan {
   /// original file name → new name, for sheets already in the package
   readonly renames: readonly { readonly sheetName: string; readonly newName: string }[]
-  /// final names of new sheets; a sourceSheetName means the part is seeded by
-  /// cloning that sheet's part instead of a blank template
+  /// final names of new sheets; a sourceSheetName (its final name, or the file name of a
+  /// sheet this save deletes) means the part is seeded by cloning that sheet's part
+  /// instead of a blank template
   readonly additions: readonly {
     readonly name: string
     readonly sourceSheetName?: string | undefined
   }[]
-  /// original file names of sheets to delete
+  /// file names of sheets to delete (a deleted sheet is never renamed)
   readonly removals: readonly string[]
   /// the complete final tab order, as final names
   readonly order: readonly string[]
-  /// visibility toggles, keyed by original (pre-rename) or added name
+  /// visibility toggles, by final name
   readonly hiddenChanges?: readonly { readonly sheetName: string; readonly hidden: boolean }[]
   /// True when the tab order differs from the file — calcChain sheet indexes
   /// go stale, so the save drops it for Excel to rebuild.
@@ -99,51 +93,13 @@ export function validateSheetName(name: string): void {
   }
 }
 
-/// Quotes a sheet name for use as a formula qualifier when Excel requires it
-/// (non-identifier characters, or a name that parses as a cell reference).
-export function formatSheetQualifier(name: string): string {
-  const needsQuoting =
-    !/^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ||
-    /^[A-Za-z]{1,3}[0-9]+$/.test(name) ||
-    /^(?:TRUE|FALSE)$/i.test(name) ||
-    /^R[0-9]*C[0-9]*$/i.test(name)
-  return needsQuoting ? `'${name.replaceAll("'", "''")}'` : name
-}
-
-/// Rewrites references qualified with oldName to newName inside one formula.
-/// String literals ("" escaping) are left untouched.
-export function renameSheetInFormula(formula: string, oldName: string, newName: string): string {
-  return formula
-    .split('"')
-    .map((segment, index) =>
-      index % 2 === 1
-        ? segment
-        : segment.replace(
-            FORMULA_REFERENCE_PATTERN,
-            (full, lead: string, qualifier: string | undefined, token: string) => {
-              if (qualifier === undefined || !qualifierMatches(qualifier, oldName)) return full
-              return `${lead}${formatSheetQualifier(newName)}!${token}`
-            },
-          ),
-    )
-    .join('"')
-}
-
-/// True when the formula contains a reference qualified with sheetName.
-export function formulaReferencesSheet(formula: string, sheetName: string): boolean {
-  let found = false
-  formula.split('"').forEach((segment, index) => {
-    if (index % 2 === 1 || found) return
-    segment.replace(
-      FORMULA_REFERENCE_PATTERN,
-      (full, _lead: string, qualifier: string | undefined) => {
-        if (qualifier !== undefined && qualifierMatches(qualifier, sheetName)) found = true
-        return full
-      },
-    )
-  })
-  return found
-}
+// the sheet-reference parser lives with the other formula readers (one for the gateway,
+// the CLI and the renderer's journal)
+export {
+  formatSheetQualifier,
+  formulaReferencesSheet,
+  renameSheetInFormula,
+} from './xlsx-structure'
 
 /// Rewrites qualified references in a worksheet part: formula bodies, CF/DV
 /// rule formulas, and internal hyperlink anchors.
@@ -151,32 +107,13 @@ export function renameSheetReferencesInWorksheet(
   worksheetXml: string,
   oldName: string,
   newName: string,
-  /** cells whose formula this save typed: they keep the text the user typed */
-  typedCells: ReadonlySet<string> = new Set(),
 ): string {
-  // the spans of the typed cells, whose formulas stay as written, in document order
-  const kept: { start: number; end: number }[] = []
-  if (typedCells.size > 0) {
-    for (const cell of worksheetXml.matchAll(/<c\b([^>]*?)(?:\/>|>[\s\S]*?<\/c>)/g)) {
-      const address = readAttribute(`<c${cell[1] ?? ''}/>`, 'r')
-      if (address !== undefined && typedCells.has(address))
-        kept.push({ start: cell.index, end: cell.index + cell[0].length })
-    }
-  }
-  // formulas are met in document order too, so one cursor walks both lists once
-  let next = 0
-  const typed = (at: number) => {
-    while (next < kept.length && kept[next]!.end <= at) next++
-    return next < kept.length && kept[next]!.start <= at
-  }
   // Self-closing `<f .../>` (shared-formula followers) must not match, or
   // the XML up to the next `</f>` would be swallowed as a formula body.
   let xml = worksheetXml.replace(
     /<f\b([^>]*[^/>])?>([\s\S]*?)<\/f>/g,
-    (full, attributes: string | undefined, body: string, at: number) =>
-      typed(at)
-        ? full
-        : `<f${attributes ?? ''}>${escapeXmlText(renameSheetInFormula(decodeEntities(body), oldName, newName))}</f>`,
+    (_full, attributes: string | undefined, body: string) =>
+      `<f${attributes ?? ''}>${escapeXmlText(renameSheetInFormula(decodeEntities(body), oldName, newName))}</f>`,
   )
   xml = xml.replace(
     /<(formula[12]?)>([\s\S]*?)<\/\1>/g,
@@ -473,12 +410,7 @@ export function applySheetPlanToWorkbookXml(
     })
   }
   for (const change of plan.hiddenChanges ?? []) {
-    const added = addedSheetIndex(change.sheetName)
-    const finalName =
-      added !== undefined
-        ? (plan.additions[added]?.name ?? change.sheetName)
-        : (renameByOriginal.get(change.sheetName) ?? change.sheetName)
-    const element = finalElements.get(finalName)
+    const element = finalElements.get(change.sheetName)
     if (!element) {
       throw new SheetEditError(`Sheet "${change.sheetName}" was not found for a visibility change.`)
     }

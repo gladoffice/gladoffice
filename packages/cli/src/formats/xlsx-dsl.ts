@@ -219,9 +219,8 @@ const PAYLOAD_OPS = new Set(
 const PX_PER_CHAR = 7
 
 export interface DslOutcome {
+  /** every payload names sheets by their final names (the save renames first) */
   edits: CellEdit[]
-  /** original sheet name → new name, for callers that touch the written file afterwards */
-  renames: Record<string, string>
   structuralOps: SheetStructuralOps[]
   sheetPlan?: SheetEditPlan
   gateway: GatewayPayloads
@@ -401,9 +400,10 @@ export async function runWorkbookDsl(
   }
   const plan = mergePlans(plans)
   const after = adapter.getSnapshot()
-  // the gateway addresses sheets by the names in the file; renames ride the sheet plan
+  // the writer renames first (phase 1) and then addresses every sheet by its final name;
+  // a sheet the batch deletes keeps its file name
   const beforeNames = new Map(before.sheets.map((s) => [s.id, s.name]))
-  const namesById = new Map(after.sheets.map((s) => [s.id, beforeNames.get(s.id) ?? s.name]))
+  const namesById = new Map(after.sheets.map((s) => [s.id, s.name]))
   const sheetNameOf = (op: BatchOp) =>
     namesById.get(op.sheetId as string) ??
     beforeNames.get(op.sheetId as string) ??
@@ -413,21 +413,6 @@ export async function runWorkbookDsl(
     const was = beforeNames.get(s.id)
     return was !== undefined && was !== s.name ? [{ sheetName: was, newName: s.name }] : []
   })
-  // the writer keys sheet writes by file name: an addSheet taking one would receive both
-  const idsByName = new Map<string, string[]>()
-  for (const [id, n] of namesById) idsByName.set(n, [...(idsByName.get(n) ?? []), id])
-  for (const [n, ids] of idsByName) {
-    if (ids.length < 2) continue
-    const hit = ops.find((op) => ids.includes(op.sheetId as string) && op.op !== 'renameSheet')
-    if (!hit) continue
-    const renamedTo = sheetRenames.find((r) => r.sheetName === n)?.newName
-    throw new CliError(
-      EXIT.usage,
-      `ops rejected: addSheet "${n}" reuses the file name of the sheet renamed to "${renamedTo}" while ops[${hit.__index}] (${hit.op}) addresses one of them; run them as two batches`,
-      undefined,
-      TWO_BATCHES,
-    )
-  }
   // everything addressed to a sheet that a later deleteSheet removes is dropped: the
   // cell diff never sees the sheet, and a payload or format naming it would fail the save
   // deleteSheet names its own target; duplicateSheet names the source it copies from the file
@@ -624,7 +609,6 @@ export async function runWorkbookDsl(
   }
   return {
     edits: [...edits.values()],
-    renames: Object.fromEntries(sheetRenames.map((r) => [r.sheetName, r.newName])),
     structuralOps: [...structuralOps].map(([sheetName, ops]) => ({ sheetName, ops })),
     ...(sheetPlan ? { sheetPlan } : {}),
     gateway,

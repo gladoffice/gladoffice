@@ -275,8 +275,9 @@ export function buildSheetPlan(
     ...fileOrder.filter((n) => !removals.includes(n)).map(finalName),
     ...additions.map((a) => a.name),
   ]
+  // moves and visibility name sheets by their final names
   for (const move of tabs.moves) {
-    const current = finalName(move.name)
+    const current = move.name
     const at = order.indexOf(current)
     if (at < 0) continue
     order.splice(at, 1)

@@ -115,29 +115,54 @@ describe('sheet apply: structural and content ops in one batch', () => {
     expect(summary.get('Z2')?.formula).toBe('table!A1')
   })
 
-  it('refuses writes to a renamed sheet and a new sheet that took its file name', async () => {
+  it('writes to a renamed sheet and a new sheet that took its name in one batch', async () => {
     const dir = tempDir()
     const out = await book(dir, [['a']])
     const r = await apply(out, dir, [
       { op: 'renameSheet', sheet: 'table', name: 'Archive' },
       { op: 'addSheet', name: 'table' },
       { op: 'setCell', sheet: 'Archive', address: 'B1', value: 'old' },
+      { op: 'setCell', sheet: 'table', address: 'B1', value: 'new' },
     ])
-    expect(r.code).toBe(1)
-    expect(r.json().code).toBe('op_rejected')
-    expect(r.json().message).toContain(
-      'addSheet "table" reuses the file name of the sheet renamed to "Archive" while ops[2] (setCell)',
+    expect(r.code).toBe(0)
+    expect(await cells(out, SHEET1)).toEqual(
+      new Map([
+        ['A1', { value: 'a' }],
+        ['B1', { value: 'old' }],
+      ]),
     )
-    expect(await cells(out, SHEET1)).toEqual(new Map([['A1', { value: 'a' }]]))
-
-    const bare = await apply(out, dir, [
-      { op: 'renameSheet', sheet: 'table', name: 'Archive' },
-      { op: 'addSheet', name: 'table' },
-    ])
-    expect(bare.code).toBe(0)
+    expect(await cells(out, 'xl/worksheets/sheet2.xml')).toEqual(
+      new Map([['B1', { value: 'new' }]]),
+    )
     const wb = await part(out, 'xl/workbook.xml')
     expect(wb).toContain('name="Archive"')
     expect(wb).toContain('name="table"')
+  })
+
+  it('a chain of renames rewrites each reference once', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a']])
+    expect(
+      (
+        await apply(out, dir, [
+          { op: 'addSheet', name: 'Other' },
+          { op: 'setFormula', sheet: 'Other', address: 'A1', formula: '=table!A10' },
+          { op: 'setFormula', sheet: 'Other', address: 'A2', formula: '=table!a10' },
+        ])
+      ).code,
+    ).toBe(0)
+    // Other → Archive, then table → Other: table!A10 names the tab now called Other
+    const r = await apply(out, dir, [
+      { op: 'renameSheet', sheet: 'Other', name: 'Archive' },
+      { op: 'renameSheet', sheet: 'table', name: 'Other' },
+      { op: 'setFormula', sheet: 'Archive', address: 'A3', formula: '=Other!A10' },
+    ])
+    expect(r.code).toBe(0)
+    const archive = await cells(out, 'xl/worksheets/sheet2.xml')
+    expect(archive.get('A1')?.formula).toBe('Other!A10')
+    // a lowercase address is a reference too
+    expect(archive.get('A2')?.formula).toMatch(/^Other!a10$/i)
+    expect(archive.get('A3')?.formula).toBe('Other!A10')
   })
 
   it('moves content and formats written before a shift along with the grid', async () => {

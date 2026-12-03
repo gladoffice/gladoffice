@@ -1571,6 +1571,61 @@ export const FORMULA_REFERENCE_PATTERN = new RegExp(
   'gu',
 )
 
+/// The sheet-reference reading of FORMULA_REFERENCE_PATTERN: cell addresses in any letter
+/// case (`Data!a10` as typed), the sheet-qualified ones only matter here.
+const SHEET_REFERENCE_PATTERN = new RegExp(FORMULA_REFERENCE_PATTERN.source, 'giu')
+
+/// Calls `visit` for each sheet-qualified reference in this workbook, outside string
+/// literals ("" escaping); `[1]Data!A1` (another workbook's sheet) is never one.
+function editSheetReferences(
+  formula: string,
+  visit: (qualifier: string, token: string) => string | undefined,
+): string {
+  return formula
+    .split('"')
+    .map((segment, index) =>
+      index % 2 === 1
+        ? segment
+        : segment.replace(
+            SHEET_REFERENCE_PATTERN,
+            (full, lead: string, qualifier: string | undefined, token: string) => {
+              if (qualifier === undefined || lead === ']') return full
+              const replaced = visit(qualifier, token)
+              return replaced === undefined ? full : `${lead}${replaced}`
+            },
+          ),
+    )
+    .join('"')
+}
+
+/// Quotes a sheet name for use as a formula qualifier when Excel requires it
+/// (non-identifier characters, or a name that parses as a cell reference).
+export function formatSheetQualifier(name: string): string {
+  const needsQuoting =
+    !/^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ||
+    /^[A-Za-z]{1,3}[0-9]+$/.test(name) ||
+    /^(?:TRUE|FALSE)$/i.test(name) ||
+    /^R[0-9]*C[0-9]*$/i.test(name)
+  return needsQuoting ? `'${name.replaceAll("'", "''")}'` : name
+}
+
+/// Rewrites references qualified with oldName to newName inside one formula.
+export function renameSheetInFormula(formula: string, oldName: string, newName: string): string {
+  return editSheetReferences(formula, (qualifier, token) =>
+    qualifierMatches(qualifier, oldName) ? `${formatSheetQualifier(newName)}!${token}` : undefined,
+  )
+}
+
+/// True when the formula contains a reference qualified with sheetName.
+export function formulaReferencesSheet(formula: string, sheetName: string): boolean {
+  let found = false
+  editSheetReferences(formula, (qualifier) => {
+    if (qualifierMatches(qualifier, sheetName)) found = true
+    return undefined
+  })
+  return found
+}
+
 /// Shifts A1 references in a formula, preserving `$` markers and other
 /// sheets' qualified references. String literals are left untouched. A
 /// reference fully inside a deleted range aborts (Excel would emit #REF!).

@@ -840,6 +840,18 @@ describe('sheet lifecycle journal', () => {
     expect(journalSize(journal)).toBe(0)
   })
 
+  it('a formula evicted from the grid follows a later rename', () => {
+    // the journal holds the formula; the grid no longer does, so only the journal can follow
+    const journal = createEditJournal()
+    recordSetRangeValues(journal, 'sheet-2', { 0: { 0: { f: '=Data!A1+[1]Data!A1' } } })
+    recordSheetRename(journal, 'sheet-1', 'Archive', 'Data')
+    recordSheetInsert(journal, 'u-new', 'Data')
+    recordSetRangeValues(journal, 'sheet-2', { 1: { 0: { f: '=Data!A1' } } })
+    const formulas = toSaveEdits(journal).map((edit) => edit.formula)
+    // entered before the rename: follows it; after: the new tab; another workbook: untouched
+    expect(formulas).toEqual(['=Archive!A1+[1]Data!A1', '=Data!A1'])
+  })
+
   it('renaming back to the original name drops the op', () => {
     const journal = createEditJournal()
     recordSheetRename(journal, 'sheet-1', 'Renamed', 'Data')
