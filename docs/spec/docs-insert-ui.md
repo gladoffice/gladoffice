@@ -135,7 +135,10 @@ Vector editor). Docs keeps an SVG picture as SVG, the way Word does.
   item comes back as `insertLibraryItem` (`web-svelte/library-insert.ts`, loaded on the
   first insert): a picture is inserted at the caret as an uploaded image is, named after
   it; an SVG asset as an SVG picture over its PNG fallback (above), an animated asset as a
-  still picture. Like every insert it needs an editable document.
+  still picture. The place is the caret (or selection) when the item arrives: a caret moved
+  or text selected while the picture is prepared does not move it, so the picture never
+  replaces that text; a document changed meanwhile gets the picture at its end. Like every
+  insert it needs an editable document.
 - The former **SVG assets** button after Picture and its ribbon panel (the shared picker in
   a shape-palette card) are removed, with their strings; the shell's SVG library replaces
   them.
@@ -158,7 +161,8 @@ SVG through open and save`, `an animated svg picture shows and rasterises still`
 SVG`, `an SVG asset from the SVG library is inserted as an svg picture fitted to the
 column`; (`apps/docs/tests/coverage-b-insert.test.ts`) `Insert › Image inserts the picked
 picture into the document, one undo step`, `Insert › Image's Image library and SVG library
-open the shell's libraries to insert here`;
+open the shell's libraries to insert here`; (`apps/docs/tests/svg-picture.test.ts`) `a library
+picture goes where the caret was when it arrived, never over text selected meanwhile`;
   `the menu offers Edit in the SVG Vector editor only on svg pictures with linked tabs and
 the SVG switch`, `saving the linked svg replaces the picture's SVG and PNG as one undo
 step`; E2E (`e2e/web/docs-svg.spec.ts`) `an SVG asset inserted in Docs appears as an svg

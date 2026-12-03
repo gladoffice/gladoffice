@@ -219,6 +219,28 @@ it('an SVG asset from the SVG library is inserted as an svg picture fitted to th
   ).toBe(false)
 })
 
+it('a library picture goes where the caret was when it arrived, never over text selected meanwhile', async () => {
+  // docs-insert-ui.md, Picture: the user selects the text while the picture is prepared
+  const { editor } = await blankDocument()
+  editor.commands.setTextSelection(1)
+  const file: OfficeFile = {
+    id: 'icon',
+    name: 'Icon.svg',
+    bytes: new TextEncoder().encode(ICON),
+    mimeType: 'image/svg+xml',
+    lastModified: 1,
+  }
+  const slow = vi.fn(async (text: string, width: number, height: number) => {
+    editor.commands.selectAll()
+    return rasterize(text, width, height)
+  })
+  const item = { library: 'svg-assets', file } as const
+  expect(await insertLibraryItem(editor, item, () => true, { rasterize: slow })).toBe(true)
+  expect(slow).toHaveBeenCalled()
+  expect(pictureAt(editor)).toBeTruthy()
+  expect(editor.state.doc.textContent).toContain('Body')
+})
+
 it('the menu offers Edit in the SVG Vector editor only on svg pictures with linked tabs and the SVG switch', async () => {
   const { editor } = await blankDocument()
   await insertSvgPicture(editor, ICON)

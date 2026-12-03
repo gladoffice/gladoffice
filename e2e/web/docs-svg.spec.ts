@@ -31,6 +31,8 @@ async function newDoc(page: Page): Promise<FrameLocator> {
 }
 
 test('an SVG asset inserted in Docs appears as an svg picture', async ({ page }) => {
+  // the SVG library row exists only with SVG on (docs-insert-ui.md, Picture)
+  test.skip(!featureSvg, featureSvgOff)
   const docs = await newDoc(page)
   await docs.locator('.ribbon-tabs').getByRole('tab', { name: 'Insert', exact: true }).click()
   // Insert › Image › SVG library: the shell's SVG library, to insert into this document
