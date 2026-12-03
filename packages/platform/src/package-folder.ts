@@ -3,8 +3,10 @@
  * Package folders (docs/spec/gladdoc.md, Package folders): the entries of a ZIP package
  * whose first entry is a stored `mimetype` (`.gladdoc`, `.glad`) as the files of a folder,
  * and back. The editor never sees a folder: the platform packs one into the ZIP form when
- * it opens it and unpacks the bytes it saves. A save writes only the entries that changed
- * and removes the ones the document no longer has, never a dot-file or dot-folder (`.git`).
+ * it opens it and unpacks the bytes it saves. A save writes the entries that changed and
+ * removes only what it owns: the files its own listing found as the package, one at a time,
+ * and a folder only when it is left empty; never a dot-entry (`.git`), a link, or anything
+ * that came into the folder after the listing.
  */
 import { zipSync, type Zippable } from 'fflate'
 import { PlatformError } from './errors'
@@ -35,9 +37,11 @@ export interface PackageDirectory {
   list(limit?: number): Promise<PackageEntry[]>
   /** a file's bytes without reading them (a browser's `File` is read only when asked) */
   size?(name: string): Promise<number>
-  read(name: string): Promise<Uint8Array>
+  /** a file's bytes, refused past `max` on the file as opened */
+  read(name: string, max?: number): Promise<Uint8Array>
   write(name: string, bytes: Uint8Array): Promise<void>
-  /** a file, or a folder with what it holds */
+  /** a file, or a folder only when it is empty: never recursive, a folder that is not empty
+   * is left as it is */
   remove(name: string): Promise<void>
   directory(name: string, create?: boolean): Promise<PackageDirectory>
 }
@@ -68,8 +72,12 @@ export function fsaDirectory(handle: DirectoryHandleLike): PackageDirectory {
     async size(name) {
       return (await (await handle.getFileHandle(name)).getFile()).size
     },
-    async read(name) {
+    async read(name, max) {
+      // the desktop app reads at most `max + 1` bytes of the file it opens
+      if (handle.readUpTo) return handle.readUpTo(name, max)
       const file = await (await handle.getFileHandle(name)).getFile()
+      // the opened file's size, never one listed before it
+      if (max !== undefined && file.size > max) throw tooLarge(name)
       return new Uint8Array(await file.arrayBuffer())
     },
     async write(name, bytes) {
@@ -82,7 +90,15 @@ export function fsaDirectory(handle: DirectoryHandleLike): PackageDirectory {
         throw error
       }
     },
-    remove: (name) => handle.removeEntry(name, { recursive: true }),
+    async remove(name) {
+      try {
+        await handle.removeEntry(name)
+      } catch (error) {
+        // a folder that is not empty is left as it is: never recursive
+        if ((error as { name?: unknown } | null)?.name === 'InvalidModificationError') return
+        throw error
+      }
+    },
     async directory(name, create = false) {
       return fsaDirectory(await handle.getDirectoryHandle(name, { create }))
     },
@@ -98,6 +114,9 @@ const STORED =
 const LIMITS = { entry: 1024 ** 3, total: 2 * 1024 ** 3, count: 20_000 }
 /** a package folder's listing limit: room for the dot-files beside a full package */
 const LISTED = LIMITS.count + 64
+/** the longest name part and path a save writes, in UTF-8 bytes */
+const NAME_BYTES = 255
+const PATH_BYTES = 1024
 
 const tooLarge = (path: string) =>
   new PlatformError(
@@ -113,7 +132,8 @@ const tooLarge = (path: string) =>
 
 /**
  * Every file below the folder by its `/` path, dot-files and dot-folders skipped, within the
- * limits its ZIP form is read within: each file's size is checked before it is read.
+ * limits its ZIP form is read within: each file's size is checked before it is read, and the
+ * read itself stops at the limit.
  */
 export async function readPackageFolder(dir: PackageDirectory): Promise<PackageFiles> {
   const files: PackageFiles = new Map()
@@ -134,7 +154,7 @@ export async function readPackageFolder(dir: PackageDirectory): Promise<PackageF
         continue
       }
       if (!fits(entry.size ?? (await folder.size?.(entry.name)) ?? 0)) throw tooLarge(path)
-      const bytes = await folder.read(entry.name)
+      const bytes = await folder.read(entry.name, Math.min(LIMITS.entry, LIMITS.total - total))
       if (!fits(bytes.length)) throw tooLarge(path)
       total += bytes.length
       files.set(path, bytes)
@@ -150,6 +170,8 @@ const sameBytes = (a: Uint8Array, b: Uint8Array) =>
 /** the entries a package writes as text, which a checkout or an editor may give CRLF line ends */
 const TEXT_ENTRY = /\.(?:gdt|gst|json|txt|xml|rels|tsv)$|^mimetype$/
 
+const baseName = (path: string) => path.slice(path.lastIndexOf('/') + 1)
+
 /** a file whose every line ends CRLF (and that has a line end) */
 function isCrlf(bytes: Uint8Array): boolean {
   let lines = 0
@@ -159,6 +181,16 @@ function isCrlf(bytes: Uint8Array): boolean {
       lines++
     }
   return lines > 0
+}
+
+/** the bytes with every lone LF made CRLF */
+function toCrlf(bytes: Uint8Array): Uint8Array {
+  const out: number[] = []
+  for (let at = 0; at < bytes.length; at++) {
+    if (bytes[at] === 10 && bytes[at - 1] !== 13) out.push(13)
+    out.push(bytes[at]!)
+  }
+  return Uint8Array.from(out)
 }
 
 /**
@@ -174,73 +206,67 @@ export function keepLineEnds(
 ): Uint8Array | undefined {
   if (sameBytes(old, bytes)) return undefined
   if (!TEXT_ENTRY.test(name) || !isCrlf(old)) return bytes
-  const out: number[] = []
-  for (let at = 0; at < bytes.length; at++) {
-    if (bytes[at] === 10 && bytes[at - 1] !== 13) out.push(13)
-    out.push(bytes[at]!)
-  }
-  const crlf = Uint8Array.from(out)
+  const crlf = toCrlf(bytes)
   return sameBytes(old, crlf) ? undefined : crlf
 }
 
+/** The text entries with CRLF line ends: what a later save of the same folder writes CRLF. */
+export function crlfEntries(files: PackageFiles): Set<string> {
+  return new Set(
+    [...files]
+      .filter(([path, bytes]) => TEXT_ENTRY.test(baseName(path)) && isCrlf(bytes))
+      .map(([path]) => path),
+  )
+}
+
 /**
- * Write the entries into the folder (docs/spec/gladdoc.md, Package folders): plan, then write.
- * The plan lists the folder once, checks the entries and the folder as it will be, and works
- * out every write and removal; a save it refuses has written and removed nothing. Then only
- * the entries whose bytes differ are written, the manifest last, and the files (and the
- * folders left empty) that are not entries are removed, never a dot-entry, an `other`, or a
- * folder that still holds one. Returns the paths written and removed, and every entry as the
- * folder holds it now (its kept line ends included: what a git folder commits).
+ * Write the entries into the folder (docs/spec/gladdoc.md, Package folders): plan, then
+ * write. The plan lists the folder once, checks the entries and the folder as it will be,
+ * and works out every write and removal; a save it refuses has written and removed nothing.
+ * GladOffice removes only what it owns (the files its listing found as the package), one at
+ * a time, and a folder only when it is left empty. `lineEnds`: the text entries read or
+ * written with CRLF line ends, kept so; without it a text file there is read again to tell.
+ * Returns the paths written and removed, and every entry as the folder holds it now (its line
+ * ends included: what a git folder commits).
  */
 export async function writePackageFolder(
   dir: PackageDirectory,
   files: PackageFiles,
+  lineEnds?: ReadonlySet<string>,
 ): Promise<{ written: string[]; removed: string[]; entries: PackageFiles }> {
-  const plan = await planWrite(dir, files)
-  const written: string[] = []
-  const removed: string[] = []
-  const folders = new Map<string, PackageDirectory>([['', dir]])
-  const folderAt = async (prefix: string): Promise<PackageDirectory> => {
-    const known = folders.get(prefix)
-    if (known) return known
-    const parent = prefix.slice(0, prefix.lastIndexOf('/', prefix.length - 2) + 1)
-    const made = await (await folderAt(parent)).directory(prefix.slice(parent.length, -1), true)
-    folders.set(prefix, made)
-    return made
-  }
-  const removeAt = async (path: string) => {
-    const at = path.lastIndexOf('/') + 1
-    await (await folderAt(path.slice(0, at))).remove(path.slice(at))
-  }
-  for (const step of plan.writes) {
-    for (const path of step.clear) await removeAt(path)
-    const at = step.path.lastIndexOf('/') + 1
-    await (await folderAt(step.path.slice(0, at))).write(step.path.slice(at), step.bytes)
-    written.push(step.path)
-  }
-  for (const path of plan.removals) {
-    await removeAt(path)
-    removed.push(path)
-  }
-  return { written, removed, entries: plan.entries }
+  return carryOut(dir, await planWrite(dir, files, lineEnds))
 }
 
-/** A destination entry as the plan saw it; dot-entries are kept whole and not entered. */
+/** A destination entry as the save's own listing found it, `name` as the folder spells it. */
 interface Found {
+  name: string
   kind: 'file' | 'directory' | 'other'
   size?: number
+  /** a folder's entries by their case-folded name */
   children?: Map<string, Found>
-  /** a folder that holds a dot-entry or an `other` at any depth: never removed */
+  /** a folder's dot-entries: counted and kept, never entered */
+  dots?: number
+  /** a folder holding a dot-entry or an `other` at any depth */
   keeps?: boolean
-  /** a folder the save makes, or a file it writes */
+  /** a file this save writes, or a folder it makes */
   planned?: boolean
 }
 
+/** before a write: an owned file kept as a backup (a folder goes there), or a path removed */
+type Step = { backup: string } | { remove: string }
+
 interface Plan {
-  writes: { path: string; bytes: Uint8Array; clear: string[] }[]
+  writes: { path: string; bytes: Uint8Array; before: Step[] }[]
+  /** owned files, then owned folders once empty, by the paths the folder spells */
   removals: string[]
+  /** an entry whose name now differs only in letter case: `old` and `now` in `parent`, and the
+   * owned paths under the old spelling as the listing found them */
+  renames: { parent: string; old: string; now: string; owned: string[] }[]
   entries: PackageFiles
 }
+
+/** a name as a case-insensitive volume compares it (the CLI's folder writer folds the same) */
+const fold = (name: string) => name.toLowerCase()
 
 /** the manifests a package's reader starts from: written after every file they name */
 const MANIFESTS = ['document.json', 'workbook.json']
@@ -251,44 +277,71 @@ function writeOrder(files: PackageFiles): string[] {
   return [...files.keys()].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0))
 }
 
-/** The folder listed once, within the package limits, dot-entries not entered. */
+/** The folder listed once, within the package limits, dot-entries counted and not entered. */
 async function survey(
   folder: PackageDirectory,
   prefix: string,
   left: { count: number },
 ): Promise<Found> {
-  const children = new Map<string, Found>()
-  let keeps = false
+  const node: Found = { name: folder.name, kind: 'directory', children: new Map(), dots: 0 }
+  node.keeps = false
   for (const entry of await folder.list(LISTED)) {
     if (isDotName(entry.name)) {
-      keeps = true
+      node.dots!++
+      node.keeps = true
       continue
     }
     const path = prefix + entry.name
     if (--left.count < 0) throw tooLarge(path)
+    // two names that differ only in letter case: no volume-independent save is possible
+    if (node.children!.has(fold(entry.name))) throw unsafe(path)
+    let child: Found
     if (entry.kind === 'directory') {
-      const inner = await survey(await folder.directory(entry.name), `${path}/`, left)
-      keeps ||= inner.keeps === true
-      children.set(entry.name, inner)
-      continue
+      child = await survey(await folder.directory(entry.name), `${path}/`, left)
+      child.name = entry.name
+      node.keeps ||= child.keeps === true
+    } else {
+      child = { name: entry.name, kind: entry.kind }
+      if (entry.size !== undefined) child.size = entry.size
+      node.keeps ||= entry.kind === 'other'
     }
-    keeps ||= entry.kind === 'other'
-    children.set(entry.name, {
-      kind: entry.kind,
-      ...(entry.size === undefined ? {} : { size: entry.size }),
-    })
+    node.children!.set(fold(entry.name), child)
   }
-  return { kind: 'directory', children, keeps }
+  return node
 }
 
-async function planWrite(dir: PackageDirectory, files: PackageFiles): Promise<Plan> {
-  // the entries: every name inside the folder, none both a file and a folder of others
-  for (const path of files.keys()) if (!safeEntry(path)) throw unsafe(path)
-  const folders = new Set<string>()
+/** an owned folder's files, then its folders, bottom-up: what emptying it removes */
+function emptying(node: Found, path: string): string[] {
+  const out: string[] = []
+  for (const child of node.children!.values()) {
+    if (child.kind === 'file') out.push(`${path}/${child.name}`)
+    else if (child.kind === 'directory') out.push(...emptying(child, `${path}/${child.name}`))
+  }
+  out.push(path)
+  return out
+}
+
+async function planWrite(
+  dir: PackageDirectory,
+  files: PackageFiles,
+  lineEnds: ReadonlySet<string> | undefined,
+): Promise<Plan> {
+  // the entries: names inside the folder, none twice in another case, none both a file and
+  // a folder of others
+  const keys = new Map<string, string>()
+  const folders = new Map<string, string>()
+  for (const path of files.keys()) {
+    if (!safeEntry(path) || keys.has(fold(path))) throw unsafe(path)
+    keys.set(fold(path), path)
+  }
   for (const path of files.keys())
-    for (let at = path.indexOf('/'); at > 0; at = path.indexOf('/', at + 1))
-      folders.add(path.slice(0, at))
-  for (const path of files.keys()) if (folders.has(path)) throw unsafe(path)
+    for (let at = path.indexOf('/'); at > 0; at = path.indexOf('/', at + 1)) {
+      const folder = path.slice(0, at)
+      const known = folders.get(fold(folder))
+      if (known !== undefined && known !== folder) throw unsafe(path)
+      folders.set(fold(folder), folder)
+    }
+  for (const [key, path] of keys) if (folders.has(key)) throw unsafe(path)
   // the folder as it is, listed once
   const root = await survey(dir, '', { count: LISTED })
   const opened = new Map<string, PackageDirectory>([['', dir]])
@@ -300,70 +353,206 @@ async function planWrite(dir: PackageDirectory, files: PackageFiles): Promise<Pl
     opened.set(prefix, found)
     return found
   }
-  // every write: a plain file in the way of a folder, or a folder (with no dot-entry or
-  // `other` in it) in the way of a file, is cleared just before
-  const plan: Plan = { writes: [], removals: [], entries: new Map() }
+  const plan: Plan = { writes: [], removals: [], renames: [], entries: new Map() }
+  let total = 0
   for (const path of writeOrder(files)) {
     const bytes = files.get(path)!
     const parts = path.split('/')
     const name = parts.pop()!
-    const clear: string[] = []
+    const before: Step[] = []
     let node = root
-    let prefix = ''
+    // the path as the folder spells it now, and whether it is new or spelled anew
+    let actual = ''
+    let fresh = false
     for (const part of parts) {
-      let next = node.children!.get(part)
+      let next = node.children!.get(fold(part))
       if (next?.kind === 'other') throw unsafe(path)
       if (next?.kind === 'file') {
-        clear.push(prefix + part)
+        // an owned file where a folder now goes: kept as a backup until every write succeeded
+        before.push({ backup: actual + next.name })
         next = undefined
+      } else if (next && !next.planned && next.name !== part && !fresh) {
+        const owned = emptying(next, actual + next.name)
+        plan.renames.push({ parent: actual, old: next.name, now: part, owned })
+        fresh = true
       }
       if (!next) {
-        next = { kind: 'directory', children: new Map(), planned: true }
-        node.children!.set(part, next)
+        next = { name: part, kind: 'directory', children: new Map(), dots: 0, planned: true }
+        node.children!.set(fold(part), next)
+        fresh = true
       }
       node = next
-      prefix += `${part}/`
+      actual += `${node.name}/`
     }
-    const found = node.children!.get(name)
+    const found = node.children!.get(fold(name))
     if (found?.kind === 'other' || (found?.kind === 'directory' && found.keeps)) throw unsafe(path)
-    if (found?.kind === 'directory') clear.push(path)
-    let old: Uint8Array | undefined
-    if (found?.kind === 'file' && !found.planned) {
-      // read to compare only when the sizes allow it (CRLF at most doubles the bytes): a
-      // huge file the save replaces is never read
-      const folder = await existing(prefix)
-      const size = found.size ?? (await folder.size?.(name))
-      if (size === undefined || size <= 2 * bytes.length) old = await folder.read(name)
+    if (found?.kind === 'directory')
+      for (const owned of emptying(found, actual + found.name)) before.push({ remove: owned })
+    if (found?.kind === 'file' && found.name !== name && !fresh) {
+      plan.renames.push({
+        parent: actual,
+        old: found.name,
+        now: name,
+        owned: [actual + found.name],
+      })
+      fresh = true
     }
-    node.children!.set(name, { kind: 'file', planned: true })
-    const out = old ? keepLineEnds(name, old, bytes) : bytes
-    plan.entries.set(path, out ?? old!)
-    if (out) plan.writes.push({ path, bytes: out, clear })
-  }
-  // every removal, and the folder as it will be, within the reader's limits
-  let kept = 0
-  const sweep = (node: Found, prefix: string) => {
-    for (const [name, child] of node.children!) {
-      const path = prefix + name
-      if (child.kind === 'other') kept++
-      else if (child.kind === 'file') {
-        if (!files.has(path)) plan.removals.push(path)
+    // line ends as the folder was read (`lineEnds`), never found by reading the old file
+    const text = TEXT_ENTRY.test(name)
+    let out = text && lineEnds?.has(path) ? toCrlf(bytes) : bytes
+    let same = false
+    if (found?.kind === 'file' && !fresh) {
+      const folder = await existing(actual)
+      if (!lineEnds && text) {
+        // a folder whose read was not recorded: its text file read again, within the limit
+        const old = await folder.read(found.name, LIMITS.entry)
+        const kept = keepLineEnds(name, old, bytes)
+        same = kept === undefined
+        out = kept ?? old
       } else {
-        sweep(child, `${path}/`)
-        if (folders.has(path)) continue
-        if (child.keeps) kept++
-        else plan.removals.push(path)
+        // compared only at the same size, and read no further than it: a huge file the save
+        // replaces is never read
+        const size = found.size ?? (await folder.size?.(found.name))
+        if (size === undefined || size === out.length) {
+          const old = await folder.read(found.name, out.length).catch(() => undefined)
+          same = old !== undefined && sameBytes(old, out)
+        }
       }
     }
+    total += out.length
+    if (out.length > LIMITS.entry || total > LIMITS.total) throw tooLarge(path)
+    node.children!.set(fold(name), { name, kind: 'file', planned: true })
+    plan.entries.set(path, out)
+    if (!same) plan.writes.push({ path, bytes: out, before })
   }
-  sweep(root, '')
-  if (files.size + folders.size + kept > LIMITS.count) throw tooLarge(dir.name)
+  // every removal: owned files the document no longer has, then folders left empty
+  const sweep = (node: Found, actual: string, key: string) => {
+    for (const [childKey, child] of node.children!) {
+      if (child.planned && child.kind === 'file') continue
+      if (child.kind === 'other') continue
+      const path = actual + child.name
+      if (child.kind === 'file') {
+        plan.removals.push(path)
+        node.children!.delete(childKey)
+        continue
+      }
+      sweep(child, `${path}/`, `${key}${childKey}/`)
+      if (folders.has(key + childKey) || child.children!.size || child.dots) continue
+      plan.removals.push(path)
+      node.children!.delete(childKey)
+    }
+  }
+  sweep(root, '', '')
+  // the folder as it will be must open again: every folder within its listing limit, its
+  // dot-entries counted, and the visible entries within the package's
+  let visible = 0
+  const count = (node: Found, path: string) => {
+    if (node.children!.size + (node.dots ?? 0) > LISTED) throw tooLarge(path || dir.name)
+    for (const child of node.children!.values()) {
+      visible++
+      if (child.kind === 'directory') count(child, `${path}${child.name}/`)
+    }
+  }
+  count(root, '')
+  if (visible > LIMITS.count) throw tooLarge(dir.name)
   return plan
 }
 
-/** A package entry's path: `/`-separated names, none empty, `.`, `..` or a dot-name. */
+const backupName = (name: string) => `.${name}.gladoffice-backup`
+
+/** Carry the plan out: the writes in order, then the removals; a failed write puts back the
+ * files it had kept as backups. */
+async function carryOut(
+  dir: PackageDirectory,
+  plan: Plan,
+): Promise<{ written: string[]; removed: string[]; entries: PackageFiles }> {
+  const written: string[] = []
+  const removed = new Set<string>()
+  const folders = new Map<string, PackageDirectory>([['', dir]])
+  const folderAt = async (prefix: string): Promise<PackageDirectory> => {
+    const known = folders.get(prefix)
+    if (known) return known
+    const parent = prefix.slice(0, prefix.lastIndexOf('/', prefix.length - 2) + 1)
+    const made = await (await folderAt(parent)).directory(prefix.slice(parent.length, -1), true)
+    folders.set(prefix, made)
+    return made
+  }
+  const parentOf = (path: string) => path.slice(0, path.lastIndexOf('/') + 1)
+  const removeAt = async (path: string) => {
+    if (removed.has(path)) return
+    await (await folderAt(parentOf(path))).remove(baseName(path))
+    removed.add(path)
+  }
+  const backups: { path: string; bytes: Uint8Array }[] = []
+  try {
+    for (const write of plan.writes) {
+      for (const step of write.before) {
+        if ('remove' in step) {
+          await removeAt(step.remove)
+          continue
+        }
+        const folder = await folderAt(parentOf(step.backup))
+        const name = baseName(step.backup)
+        const bytes = await folder.read(name, LIMITS.entry)
+        await folder.write(backupName(name), bytes)
+        await folder.remove(name)
+        backups.push({ path: step.backup, bytes })
+      }
+      await (await folderAt(parentOf(write.path))).write(baseName(write.path), write.bytes)
+      written.push(write.path)
+    }
+  } catch (error) {
+    // the files a folder replaced come back: what was written into it goes, then the folder
+    for (const { path, bytes } of backups.reverse()) {
+      const inside = written.filter((done) => done.startsWith(`${path}/`)).reverse()
+      const made = new Set(inside.flatMap((done) => ancestorsBelow(path, done)))
+      await Promise.resolve()
+        .then(async () => {
+          for (const done of inside) await removeAt(done)
+          for (const folder of [...made].sort((a, b) => b.length - a.length)) await removeAt(folder)
+          await removeAt(path)
+          const folder = await folderAt(parentOf(path))
+          await folder.write(baseName(path), bytes)
+          await folder.remove(backupName(baseName(path)))
+        })
+        .catch(() => {})
+    }
+    throw error
+  }
+  // every write succeeded: the backups go
+  for (const { path } of backups)
+    await (await folderAt(parentOf(path))).remove(backupName(baseName(path)))
+  for (const path of plan.removals) await removeAt(path)
+  // a case-only rename: the old spelling still listed beside the new one is another file (a
+  // case-sensitive volume), owned, and goes; on any other volume it is the file just written
+  for (const rename of plan.renames) {
+    const names = new Set((await (await folderAt(rename.parent)).list()).map((e) => e.name))
+    if (!names.has(rename.old) || !names.has(rename.now)) continue
+    for (const path of rename.owned) await removeAt(path)
+  }
+  return {
+    written,
+    removed: plan.removals.filter((path) => removed.has(path)),
+    entries: plan.entries,
+  }
+}
+
+/** the folders between `top` (not itself) and the file `path` below it */
+function ancestorsBelow(top: string, path: string): string[] {
+  const out: string[] = []
+  for (let at = path.indexOf('/', top.length + 1); at > 0; at = path.indexOf('/', at + 1))
+    out.push(path.slice(0, at))
+  return out
+}
+
+const utf8Length = (text: string) => new TextEncoder().encode(text).length
+
+/** A package entry's path: `/`-separated names, none empty, `.`, `..` or a dot-name, none
+ * longer than a volume holds. */
 const safeEntry = (path: string) =>
-  !path.includes('\\') && path.split('/').every((name) => name !== '' && !isDotName(name))
+  !path.includes('\\') &&
+  utf8Length(path) <= PATH_BYTES &&
+  path.split('/').every((name) => name !== '' && !isDotName(name) && utf8Length(name) <= NAME_BYTES)
 
 const unsafe = (path: string) =>
   new PlatformError(
@@ -426,7 +615,7 @@ async function folderMimetype(
   if (!entry) return
   // a media type is a short line: a larger file is no package's, and is never read
   if ((entry.size ?? (await dir.size?.('mimetype')) ?? 0) > MIMETYPE_MAX) return
-  return new TextDecoder().decode(await dir.read('mimetype')).trim()
+  return new TextDecoder().decode(await dir.read('mimetype', MIMETYPE_MAX)).trim()
 }
 
 const MIMETYPE_MAX = 256
@@ -439,8 +628,8 @@ const notAPackage = (name: string) =>
 /**
  * Where a folder save writes (docs/spec/gladdoc.md, Folder form): the picked folder when it
  * holds a package of this media type, or is empty and named like the file (`*.gladdoc`);
- * else a subfolder `name` in it, refused when that exists and is neither empty nor such a
- * package. A save never removes a file it did not write.
+ * else a subfolder `name` in it, refused when one of that name in any letter case exists and
+ * is neither empty nor such a package. A save never removes a file it did not write.
  */
 export async function prepareSaveFolder(
   picked: PackageDirectory,
@@ -456,13 +645,13 @@ export async function prepareSaveFolder(
     (picked.name.toLowerCase().endsWith(extension) && empty(listed))
   )
     return picked
-  const existing = listed.find((entry) => entry.name === name)
+  // a case-insensitive volume opens `report.gladdoc` for `Report.gladdoc`: any letter case
+  const existing = listed.find((entry) => fold(entry.name) === fold(name))
   if (existing && existing.kind !== 'directory') throw notAPackage(name)
-  const dir = await picked.directory(name, true)
-  if (existing) {
-    const inside = await dir.list(LISTED)
-    if (!empty(inside) && (await folderMimetype(dir, inside)) !== mimetype) throw notAPackage(name)
-  }
+  if (!existing) return picked.directory(name, true)
+  const dir = await picked.directory(existing.name)
+  const inside = await dir.list(LISTED)
+  if (!empty(inside) && (await folderMimetype(dir, inside)) !== mimetype) throw notAPackage(name)
   return dir
 }
 
@@ -482,20 +671,31 @@ export async function openPackageFolder(
 /** The packages whose folder form opens (docs/spec/gladdoc.md, Folder form). */
 const FOLDER_PACKAGES = [GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE, GLAD_MIMETYPE]
 
+/** The CRLF text entries of each folder handle as it was last read or written. */
+const lineEndsRead = new WeakMap<object, Set<string>>()
+
 /** A package folder's handle read as the package's ZIP bytes and media type (the platform). */
 export async function readFolderHandle(
   handle: DirectoryHandleLike,
 ): Promise<{ bytes: Uint8Array; mimeType: string }> {
   const files = await openPackageFolder(fsaDirectory(handle), FOLDER_PACKAGES)
+  lineEndsRead.set(handle, crlfEntries(files))
   return { bytes: packPackage(files), mimeType: packageMimetype(files)! }
 }
 
-/** The package's ZIP bytes written into a folder's handle, only the changed entries. */
+/** The package's ZIP bytes written into a folder's handle, only the changed entries, each
+ * text entry with the line ends the folder was read with. */
 export async function writeFolderHandle(
   handle: DirectoryHandleLike,
   bytes: Uint8Array,
 ): Promise<PackageFiles> {
-  return (await writePackageFolder(fsaDirectory(handle), unpackPackage(bytes))).entries
+  const { entries } = await writePackageFolder(
+    fsaDirectory(handle),
+    unpackPackage(bytes),
+    lineEndsRead.get(handle),
+  )
+  lineEndsRead.set(handle, crlfEntries(entries))
+  return entries
 }
 
 /** Where a folder Save As of `name` writes, in the folder the user picked (`prepareSaveFolder`). */

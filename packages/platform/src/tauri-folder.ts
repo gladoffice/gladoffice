@@ -40,6 +40,11 @@ export function pathDirectoryHandle(path: string, deps: TauriFolderDeps): PathDi
           yield { name: entry.name, kind: entry.kind }
     },
     listUpTo: (limit) => invoke('list_dir', { path, limit }),
+    async readUpTo(name, max) {
+      return new Uint8Array(
+        await invoke<ArrayBuffer>('read_file', { path: joinPath(path, name), max }),
+      )
+    },
     async getFileHandle(name) {
       return deps.fileHandle(joinPath(path, name))
     },
