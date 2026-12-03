@@ -644,6 +644,7 @@
         "@gladoffice/file-parse": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/gladdoc": "*",
+        "@gladoffice/gladformat": "*",
         "@gladoffice/gladsheet": "*",
         "@gladoffice/image-editor": "*",
         "@gladoffice/markdown-docx": "*",
@@ -1097,6 +1098,7 @@
       "name": "@gladoffice/ooxml-repair",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/gladformat": "*",
         "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
       },

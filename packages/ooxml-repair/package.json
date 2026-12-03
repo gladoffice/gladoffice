@@ -21,6 +21,7 @@
     "generate:hidden": "bun tools/gen-hidden-fixtures.ts"
   },
   "dependencies": {
+    "@gladoffice/gladformat": "*",
     "@gladoffice/zip-gate": "*",
     "fflate": "^0.8.3"
   },
