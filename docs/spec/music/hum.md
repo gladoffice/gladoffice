@@ -230,9 +230,27 @@ bytes after the frames, a cut frame or a cut metadata block, are errors.
 The caller's one op stays the batch: the ops it stands for land together or not at all, in
 every mode, counted as one applied op with one record; every refusal (a missing file, a
 file outside the allowed roots, audio the analysis cannot hear) names the caller's op and
-keeps the refusal's own code and detail (`outside_allowed_roots` with `allowed_roots`). The
-editor's AI panel refuses it and points to Record melody; `applyMusicOps` refuses it
-without the host. Acceptance:
+keeps the refusal's own code and detail (`outside_allowed_roots` with `allowed_roots`).
+`applyMusicOps` refuses it without a host.
+
+**In the editor's AI panel** (owner rule, 2026-12-03: everything a user can do, the AI can
+do) the op takes a file attached to the message, `"file":"attachment:0"`, as `importScore`
+does (a path is refused: the panel reads no disk). It is sent alone, and the checks run in
+the command line's order: the destination (`humTargetError`); the attachment, read as a
+`.wav` or `.flac` file; its first bytes (WAV or FLAC only, the same refusal as the command
+line's); its size (up to 16 MiB); and the decoded length and samples (`MAX_HUM_SECONDS`,
+`MAX_HUM_SAMPLES`). The file is read to mono PCM by the same reader as the command
+line's (`readHumAudio` in `@gladoffice/audio-core/hum-audio`, never the browser decoder),
+the pitch analysis runs in Record melody's Worker (`hum-worker.ts`, `hearTake`), and the
+notes heard are written with the op's options (`transcribeHeard`, the second half of
+`transcribeOps`). The melody lands as one step of the editor's history, so one Undo takes
+it away; a score edited while the take is heard is not overwritten (the op is refused:
+read the score again). No melody heard is a refusal, as on the command line. Acceptance
+(`apps/music/tests/surface.test.ts`): `the editor's agent transcribes an attached audio
+file as one undo step`, `the editor's agent refuses transcribeAudio without an attached
+WAV or FLAC`.
+
+Acceptance:
 `transcribeAudio writes a hummed file into the score, in the score key`,
 `transcribeAudio is refused when no host read its file`, `music run transcribes an audio file`,
 `transcribeAudio checks the destination and the size before it hears anything`,

@@ -12,6 +12,7 @@ import type {
 } from '@gladoffice/platform'
 import { createAgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import { parseMusicFile } from '@gladoffice/music-core'
+import { writeWav } from '@gladoffice/audio-core'
 import { mountEditor } from '../src/index'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 
@@ -63,6 +64,25 @@ async function open(
   const undoRun = async (runId: string) => value(await agent.undoRun({ runId }))
   const score = async () => parseMusicFile((await handle.save()).bytes)
   return { handle, context, agent, value, run, undoRun, score }
+}
+
+const RATE = 22_050
+/** A sung line in stereo at 120 BPM, one quarter per pitch from 0 s, a breath between. */
+function sungWav(pitches: number[]): Uint8Array {
+  const quarter = 0.5
+  const left = new Float32Array(Math.round((pitches.length * quarter + 0.5) * RATE))
+  pitches.forEach((midi, n) => {
+    const f = 440 * 2 ** ((midi - 69) / 12)
+    const from = Math.round(n * quarter * RATE)
+    const length = Math.round((quarter - 0.06) * RATE)
+    for (let i = 0; i < length; i++) {
+      const env = Math.min(1, i / 400, (length - i) / 400)
+      const t = i / RATE
+      left[from + i] =
+        0.3 * env * (Math.sin(2 * Math.PI * f * t) + 0.4 * Math.sin(4 * Math.PI * f * t))
+    }
+  })
+  return writeWav([left, left.slice()], RATE)
 }
 
 const firstNote = (doc: Awaited<ReturnType<typeof parseMusicFile>>) =>
@@ -247,6 +267,101 @@ describe('music agent surface', () => {
       )
       expect(result.isError).toBe(true)
       expect(result.output).toContain('changed during import')
+      expect(await score()).toEqual(before)
+    } finally {
+      handle.dispose()
+    }
+  })
+
+  // docs/spec/music/hum.md, Agent and command line › In the editor's AI panel
+  it("the editor's agent transcribes an attached audio file as one undo step", async () => {
+    const readAttachment = vi.fn(async () => ({
+      ok: true as const,
+      value: { name: 'hum.wav', bytes: sungWav([67, 69, 71, 72]) },
+    }))
+    const { handle, agent, value, score } = await open('transcribe', {
+      readAttachment,
+      requestAgent: vi.fn(),
+    })
+    try {
+      const before = await score()
+      value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
+      const result = value(
+        await agent.execute({
+          runId: 'hum',
+          call: {
+            id: 'apply',
+            name: 'music_apply',
+            input: {
+              ops: [
+                {
+                  op: 'transcribeAudio',
+                  file: 'attachment:0',
+                  section: 'a',
+                  bar: 1,
+                  track: 'melody',
+                  asSung: true,
+                  bpm: 120,
+                  downbeat: 0,
+                },
+              ],
+            },
+          },
+        }),
+      )
+      expect(result.isError, result.output).toBeFalsy()
+      expect(result.mutated).toBe(true)
+      expect(readAttachment).toHaveBeenCalledOnce()
+      const written = (await score()).sections
+        .find((s) => s.id === 'a')!
+        .bars[0]!.notes.melody!.filter((e) => e.pitch !== null)
+        .map((e) => e.pitch)
+      expect(written).toEqual([67, 69, 71, 72])
+      value(await agent.endRun({ runId: 'hum' }))
+      // the melody is one step: one Undo takes it away
+      expect(await handle.undo!()).toBe(true)
+      expect(await score()).toEqual(before)
+    } finally {
+      handle.dispose()
+    }
+  })
+
+  it("the editor's agent refuses transcribeAudio without an attached WAV or FLAC", async () => {
+    const readAttachment = vi.fn(async () => ({
+      ok: true as const,
+      value: { name: 'hum.wav', bytes: new TextEncoder().encode('ID3 not a wave') },
+    }))
+    const { handle, agent, value, score } = await open('transcribe', {
+      readAttachment,
+      requestAgent: vi.fn(),
+    })
+    try {
+      const before = await score()
+      value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
+      const send = async (ops: unknown[]) =>
+        value(
+          await agent.execute({
+            runId: 'hum',
+            call: { id: String(Math.random()), name: 'music_apply', input: { ops } },
+          }),
+        )
+      const op = { op: 'transcribeAudio', file: 'attachment:0', section: 'a', bar: 1 }
+      // a path on a disk is not an attachment
+      const path = await send([{ ...op, file: 'hum.wav' }])
+      expect(path.isError).toBe(true)
+      expect(path.output).toContain('not a file attached')
+      // with another op it is not alone
+      const mixed = await send([op, { op: 'setMeta', title: 'x' }])
+      expect(mixed.isError).toBe(true)
+      expect(mixed.output).toContain('alone')
+      // a mistyped destination is said before the file is read
+      const missing = await send([{ ...op, section: 'nowhere' }])
+      expect(missing.isError).toBe(true)
+      expect(readAttachment).not.toHaveBeenCalled()
+      // compressed or other audio is refused by its first bytes
+      const mp3 = await send([op])
+      expect(mp3.isError).toBe(true)
+      expect(mp3.output).toContain('is not a WAV or FLAC file')
       expect(await score()).toEqual(before)
     } finally {
       handle.dispose()

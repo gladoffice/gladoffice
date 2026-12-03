@@ -6,6 +6,7 @@
  */
 import {
   applyMusicOps,
+  audioTranscribeOp,
   checkScore,
   musicOpCatalogBody,
   scoreImportFile,
@@ -273,15 +274,26 @@ export function createMusicAgentSurface(
         isError: true,
         summary: rejected,
       }
-    // hum to score from a file is the command line's and MCP server's (music/hum.md)
-    if (ops.some((op) => (op as { op?: unknown } | null)?.op === 'transcribeAudio'))
-      return {
-        output:
-          'transcribeAudio runs in the gladoffice command line and MCP server; in the editor the user records with Record melody.',
-        isError: true,
-        summary: rejected,
-      }
     const before = controller.doc
+    // hum to score: an attached take, heard in Record melody's Worker (music/hum.md); sent
+    // otherwise (not alone, invalid) the op is refused by applyMusicOps with its own message
+    const take = audioTranscribeOp(ops)
+    let sung: object[] | undefined
+    if (take && !controller.readOnly && !controller.lockedElsewhere) {
+      const revision = controller.revision
+      try {
+        const { transcribeAttached } = await import('./transcribe')
+        sung = await transcribeAttached(before, readAttachment, run, take)
+        if (controller.revision !== revision)
+          throw new Error('The score changed while the take was heard. Read it again first.')
+      } catch (error) {
+        return {
+          isError: true,
+          output: error instanceof Error ? error.message : String(error),
+          summary: rejected,
+        }
+      }
+    }
     const file = scoreImportFile(ops)
     let imported: ImportResult | undefined
     if (file && !controller.readOnly && !controller.lockedElsewhere) {
@@ -303,7 +315,8 @@ export function createMusicAgentSurface(
         }
       }
     }
-    const result = controller.apply(ops, undefined, imported)
+    // the ops a take stands for land as one step, as the caller's one op
+    const result = controller.apply(sung ?? ops, undefined, imported)
     if ('failure' in result)
       return {
         output: JSON.stringify({ applied: false, failure: result.failure }),

@@ -167,15 +167,25 @@ export const transcribeTarget = (
  * The ops a `transcribeAudio` op stands for, once the host has decoded its file to mono
  * PCM (docs/spec/music/hum.md › Agent and command line). No ops: no melody was heard.
  */
-export function transcribeOps(
+export const transcribeOps = (
   doc: MusicDoc,
   op: Extract<MusicOp, { op: 'transcribeAudio' }>,
   samples: Float32Array,
   sampleRate: number,
+): { ops: object[]; result: HumResult } => transcribeHeard(doc, op, hearHum(samples, sampleRate))
+
+/**
+ * The ops of a `transcribeAudio` op from the notes heard (the editor hears them in Record
+ * melody's Worker): the second half of `transcribeOps`.
+ */
+export function transcribeHeard(
+  doc: MusicDoc,
+  op: Extract<MusicOp, { op: 'transcribeAudio' }>,
+  heard: Pick<Heard, 'notes'> & Partial<Heard>,
 ): { ops: object[]; result: HumResult } {
   const track = transcribeTarget(doc, op).track
   const setting = humSetting(doc, op)
-  const result = transcribeHum(samples, sampleRate, {
+  const result = writeHum(heard, {
     timeSig: setting.timeSig,
     ...(op.bpm ? { bpm: op.bpm } : {}),
     ...(op.bpm && op.downbeat !== undefined ? { downbeat: op.downbeat } : {}),

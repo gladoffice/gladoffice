@@ -80,7 +80,14 @@ export const OP_SCHEMAS = {
   transcribeAudio: z
     .strictObject({
       op: z.literal('transcribeAudio'),
-      file: z.string().trim().min(1).max(1024).describe('path of a local WAV or FLAC file'),
+      file: z
+        .string()
+        .trim()
+        .min(1)
+        .max(1024)
+        .describe(
+          'path of a local WAV or FLAC file; in the editor\'s AI panel a file attached to the message, "attachment:0"',
+        ),
       section: sectionRef,
       bar: barNo.describe("1-based bar of the section where the melody's first bar goes"),
       track: trackRef.optional(),
