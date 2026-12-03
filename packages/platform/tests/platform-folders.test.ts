@@ -156,7 +156,7 @@ describe('package folders in the platform', () => {
     const report = fsaHandle('Report.gladdoc')
     await writePackageFolder(
       fsaDirectory(report),
-      unpackPackage(zip({ mimetype: DOC, 'body.gdt': 'one\n' })),
+      unpackPackage(zip({ mimetype: DOC, ...MANIFEST, 'body.gdt': 'one\n' })),
     )
     const storage = new MemoryStorage()
     const options = {

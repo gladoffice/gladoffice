@@ -357,11 +357,19 @@ read`).
     `format`) lists nothing, and nothing is owned (`a folder without a manifest of this package
 keeps every file`; `a manifest its reader refuses owns nothing`). A `.glad` medium the
     design does not use is not the package's (`a medium the design does not use is kept`).
-    The format is registered with the platform (`registerPackageFormat`, in
-    `@gladoffice/platform/package-entries`) by the code that reads the package: the Docs
-    editor's `.gladdoc` module, the Sheets editor's `.gladsheet` module and the artboard's
-    `.glad` package module; without one a save removes and writes over nothing it does not
-    hold already. What each reader reads (the rules its checker warns `unknown-entry` by) has
+    The shell owns the formats (retro-desktop review r6): one table in
+    `apps/web/src/package-formats.ts`, media type to a lazy import of the codec's folder format
+    (`gladdocFolderFormat`, `gladsheetFolderFormat`, the artboard's `gladFolderFormat`),
+    handed to the platform at startup (`setPackageFormats`) and awaited by the writer at
+    save; no editor frame registers anything (`a fresh session edits an existing folder and
+saves it`). Without a format a save removes and writes over nothing (`without its format in
+the table a save writes over nothing and removes nothing`). A `.gladdoc`'s raw fragments are
+    owned only as its decoder names them (`parseBlocks`, then `linesToItems`: a block's `x`,
+    a run's `x`, an `⟦x:…⟧` atom), never by a sentence that looks like one (`a raw fragment is
+owned when a block names it as the decoder reads it, never by prose`). The `.glad` format
+    runs the reader itself on the JSON, every check but the media hashes, so a manifest the
+    reader refuses (its `format`, `schema` or a field) owns nothing (`a manifest is checked as
+the reader checks it: format, schema and fields`). What each reader reads (the rules its checker warns `unknown-entry` by) has
     one copy there too (`PACKAGE_ENTRY`, `GLAD_MEDIA`, `readerReads`): `.gladdoc`,
     `document.json`, `rels.txt`, `raw/<16 hex>.xml`, everything below `parts/` and `media/`,
     and each part `document.json` names (its `file`, the `.gdt` files of its `dir`, the `.xml`
@@ -370,7 +378,8 @@ keeps every file`; `a manifest its reader refuses owns nothing`). A `.glad` medi
     `media/`; `.glad`, `kind`, `document.json`, `pages/*.json` and the media its pages name
     (owner decision, 2026-12-03). A file the previous package does not list is never removed
     and never written over (`a file the previous manifest does not list is kept, and never
-written over`). Removals happen only after every write has succeeded, each owned file by
+written over`), nor made the package's when the save's bytes are the same (`a file the
+previous package does not list is never adopted, even with the same bytes`, as the CLI). Removals happen only after every write has succeeded, each owned file by
     itself, looked at again as it goes (`remove(name, 'file')`), and then the folders that held
     them when they are left empty (`remove(name, 'directory')`): what appears after the
     listing is never removed (`a folder that gained an entry after the listing is left, not
@@ -409,15 +418,25 @@ exactly`). A folder it makes is listed again before the save: one that is not em
 anything is written`), and no name both a file and a folder of others (`entries where one
 is a file and a folder at once are refused`). The folder as it will be must open again:
     every folder within 20,064 entries, its dot-entries and `other` entries counted, at most
-    20,000 visible entries, 1 GiB a file and 2 GiB in all on the bytes as they will be
-    written, the files the save keeps counted by their listed sizes (`a save the reader could
-not open again is refused before anything is written`; `the files a save keeps count toward
-the 2 GiB`). The format's structural check reads the folder as the save leaves it, by its
-    names and its text entries (the `.gladdoc` structure check and the `.gladsheet` checker,
-    their media hash checks left to the reader; the `.glad` reader's assembly of the manifest
-    and its pages, no medium hashed), and a folder it would refuse is refused with "save under
-    another name" (`a kept file the reader would refuse, such as pages/notes.txt, refuses the
-save`).
+    20,000 visible entries, and within the limits the package is read again within
+    (`FOLDER_LIMITS` in `@gladoffice/platform/package-entries`, one table for the platform and
+    the CLI: a `.gladdoc` or `.gladsheet` opens as its ZIP form, 10,000 files, 256 MiB a file,
+    512 MiB in all; a `.glad`, 20,000 files, 1 GiB a file, 2 GiB in all) on the bytes as they
+    will be written, the files the save keeps counted by their listed sizes, each file and the
+    total (`a save the reader could not open again is refused before anything is written`;
+    `the files a save keeps are held to the limits the package is read again within`). Before
+    anything is read, the folder as listed is held to the same limits by its listed sizes:
+    one over them is no package, owns nothing, and is not read (`a folder over its reader
+limits by the listed sizes is read not at all`). The format's structural check reads the
+    folder as the save leaves it: the manifest and the text entries its reader reads
+    (`readerReads`), never a medium; a file the reader does not read is no reference source
+    (the `.gladdoc` checker's media references, on open too: `a file the reader does not read
+is no reference source of the check`). Only the hash error of a well-formed medium name is
+    left to the reader; a malformed medium name refuses (`a malformed media name refuses the
+folder: only an unread hash is skipped`). A folder it would refuse is refused with "save
+    under another name" (`a kept file the reader would refuse, such as pages/notes.txt,
+refuses the save`). The CLI's folder write runs the same check (`a note naming a removed
+picture is kept, and the folder opens again`).
     An entry whose name is an `other`, or a folder holding a dot-entry or an `other` at any
     depth, is refused (`a file that replaces a folder holding dot-files is refused, nothing
 written`).
@@ -425,9 +444,15 @@ written`).
     (`document.json`, `workbook.json`), then the removals (`the manifest is written after every
 file and before any removal`). A file is compared with what is there only when the sizes
     are the same, and read no further than that size; otherwise it is written unread (`a huge
-file the save replaces is never read`). No medium is ever read by a save: the format is
-    given the listing's names and a bounded reader, and reads only the text it needs (the
-    manifest, the pages, the index files: `a save reads no medium, kept or replaced`).
+file the save replaces is never read`). No medium is ever read by a save: a
+    `media/<16 hex>.<ext>` name is its bytes' hash, so the same name holds the same bytes and
+    is neither read nor compared (`an unchanged medium is never read, at the same length
+either: its name is its hash`); the format is given the listing's names and a bounded
+    reader, and reads only the text it needs (the manifest, the pages, the index files: `a
+save reads no medium, kept or replaced`). The CLI does the same with the same lazy
+    `{ names, read }`: it keeps no old file in memory, reads one only when the format asks or a
+    write over it compares, and only while it is still the file its listing found (`a save
+never reads a medium it keeps or a file it does not own`).
   - **Line ends** (2026-11-25; retro review round 3): a text entry (`.gdt`, `.gst`, `.json`,
     `.txt`, `.xml`, `.rels`, `.tsv`, `mimetype`) is written with the line ends it had when the
     folder was read (opened or last saved): `lineEnds`, the CRLF entries the platform recorded

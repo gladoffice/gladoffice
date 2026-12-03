@@ -458,6 +458,27 @@ fn no_filters(repo: &gix::Repository, document: &Path, rel: &str) -> Result<(), 
     Ok(())
 }
 
+/// A path of the last version the save did not write and the disk still has, of any kind (a
+/// user's note, a link to one, a folder): not the save's, so its last version stays in the tree
+/// and its index entry as it is. The document's own path is always the save's.
+fn kept(document: &Path, rel: &str, path: &str) -> bool {
+    path != rel && std::fs::symlink_metadata(document.join(below(rel, path))).is_ok()
+}
+
+/// The save's own changes against the last version: the paths it wrote with other contents or
+/// mode, and the paths the last version held that it did not write and the disk no longer has.
+/// A kept path (above) is neither.
+fn owned_changes<'a>(
+    document: &Path,
+    rel: &str,
+    before: &'a BTreeMap<String, Blob>,
+    after: &'a BTreeMap<String, Blob>,
+) -> (Vec<&'a String>, Vec<(&'a String, &'a Blob)>) {
+    let removed = before.keys().filter(|path| !after.contains_key(*path) && !kept(document, rel, path)).collect();
+    let changed = after.iter().filter(|(path, blob)| before.get(*path) != Some(blob)).collect();
+    (removed, changed)
+}
+
 /// Commit the document's path as its raw bytes: the bytes a save produced (`given`), or the
 /// disk's. The commit's id, or None when that snapshot is what HEAD already holds.
 fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str, given: Option<&Files>) -> Result<Option<String>, String> {
@@ -484,14 +505,12 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
     let parent = head(repo);
     let before = visible(rel, at_commit(repo, parent, rel)?);
     let after = scan(repo, document, rel, &before, &index, true, given)?;
-    if after == before {
+    // only the paths the save owns are compared: a kept note beside them is no change, and an
+    // unchanged save neither commits nor touches the index
+    let (removed, changed) = owned_changes(document, rel, &before, &after);
+    if removed.is_empty() && changed.is_empty() {
         return Ok(None);
     }
-    // a file the save kept on disk beside the document's own (a user's note) is not the
-    // save's: its last version stays in the tree and its index entry as it is
-    let kept = |path: &str| path != rel && std::fs::symlink_metadata(document.join(below(rel, path))).is_ok_and(|meta| meta.is_file());
-    let removed: Vec<&String> = before.keys().filter(|path| !after.contains_key(*path) && !kept(path)).collect();
-    let changed: Vec<(&String, &Blob)> = after.iter().filter(|(path, blob)| before.get(*path) != Some(blob)).collect();
     let base = match parent {
         Some(parent) => repo.find_commit(parent).map_err(err)?.tree_id().map_err(err)?.detach(),
         None => repo.empty_tree().id,
@@ -537,10 +556,10 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
         if taken(&path) {
             return true;
         }
-        // a file the save does not own keeps its entry, staged contents included: only one
-        // the last version held and the disk no longer has goes
+        // a path the save does not own (a file or a link the disk still has) keeps its entry,
+        // staged contents included: only one the last version held and the disk no longer has goes
         let file = entry.mode == gix::index::entry::Mode::FILE || entry.mode == gix::index::entry::Mode::FILE_EXECUTABLE;
-        file && !kept(&path) && (before.contains_key(path) || path == rel)
+        file && !kept(document, rel, path) &&(before.contains_key(path) || path == rel)
     });
     for (path, (blob, kind)) in &after {
         let mode = if *kind == EntryKind::BlobExecutable {
@@ -686,9 +705,10 @@ impl GitStore for Gix {
         let before = visible(&rel, at_commit(&repo, head(&repo), &rel)?);
         let index = repo.index_or_empty().map_err(err)?;
         let after = scan(&repo, document, &rel, &before, &index, false, Some(given))?;
-        let mut changed: Vec<String> =
-            after.iter().filter(|(path, blob)| before.get(*path) != Some(blob)).map(|(path, _)| below(&rel, path)).collect();
-        changed.extend(before.keys().filter(|path| !after.contains_key(*path)).map(|path| below(&rel, path)));
+        // the paths the save owns, as its commit compares them: a kept note is no change
+        let (removed, changed) = owned_changes(document, &rel, &before, &after);
+        let mut changed: Vec<String> = changed.into_iter().map(|(path, _)| below(&rel, path)).collect();
+        changed.extend(removed.into_iter().map(|path| below(&rel, path)));
         changed.sort();
         Ok(changed)
     }

@@ -983,6 +983,67 @@ fn a_file_the_save_keeps_keeps_its_staged_version() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
+/// Stage `text` for `path` in the repository's index, in place of its entry.
+fn stage(dir: &Path, path: &str, text: &[u8]) -> ObjectId {
+    let repo = gix::open(dir).unwrap();
+    let blob = repo.write_blob(text).unwrap().detach();
+    let mut index = repo.open_index().unwrap();
+    index.remove_entries(|_, name, _| name == path);
+    index.dangerously_push_entry(
+        Default::default(),
+        blob,
+        gix::index::entry::Flags::empty(),
+        gix::index::entry::Mode::FILE,
+        path.as_bytes().as_bstr(),
+    );
+    index.sort_entries();
+    index.write(Default::default()).unwrap();
+    blob
+}
+
+fn staged_blob(dir: &Path, path: &str) -> Option<ObjectId> {
+    let index = gix::open(dir).unwrap().open_index().unwrap();
+    index.entries().iter().find(|entry| entry.path(&index) == path).map(|entry| entry.id)
+}
+
+#[test]
+fn an_unchanged_save_beside_a_kept_file_keeps_the_staged_edits() {
+    let (dir, document) = project("unchanged-kept");
+    // a note the save does not own, committed beside the document
+    write(&document.join("notes.txt"), "committed\n");
+    Gix.commit(&document, "Notes", None).unwrap();
+    let tip = head(&gix::open(&dir).unwrap());
+    // a staged edit of a part the save owns; its working copy is the last version's
+    let edit = stage(&dir, "report.gladdoc/text/document.gdt", b"staged edit\n");
+    let given: Files = saved(&document).into_iter().filter(|(name, _)| name != "notes.txt").collect();
+    assert_eq!(Gix.changes(&document, &given).unwrap(), Vec::<String>::new(), "the note is not the save's");
+    assert_eq!(Gix.commit(&document, "Save", Some(&given)).unwrap(), None, "no version");
+    assert_eq!(head(&gix::open(&dir).unwrap()), tip, "HEAD stays");
+    assert_eq!(staged_blob(&dir, "report.gladdoc/text/document.gdt"), Some(edit), "the staged edit stays");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_link_the_save_keeps_keeps_its_staged_version() {
+    let (dir, document) = project("kept-link");
+    write(&document.join("notes.txt"), "committed\n");
+    Gix.commit(&document, "Notes", None).unwrap();
+    let note = stage(&dir, "report.gladdoc/notes.txt", b"staged note\n");
+    // the note's working copy is now a link; the save writes only the document's own files
+    std::fs::remove_file(document.join("notes.txt")).unwrap();
+    std::os::unix::fs::symlink("mimetype", document.join("notes.txt")).unwrap();
+    write(&document.join("text/document.gdt"), "an edit\n");
+    let given: Files = saved(&document).into_iter().filter(|(name, _)| name != "notes.txt").collect();
+    assert_eq!(Gix.changes(&document, &given).unwrap(), ["text/document.gdt"]);
+    let id = Gix.commit(&document, "Save", Some(&given)).unwrap().unwrap();
+    assert_eq!(staged_blob(&dir, "report.gladdoc/notes.txt"), Some(note), "the staged contents stay");
+    let files = read(&document, &id);
+    assert!(files.iter().any(|(name, bytes)| name == "notes.txt" && bytes == b"committed\n"), "{files:?}");
+    assert!(files.iter().any(|(name, bytes)| name == "text/document.gdt" && bytes == b"an edit\n"));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 #[cfg(unix)]
 #[test]
 fn a_name_that_is_not_utf8_is_never_committed() {

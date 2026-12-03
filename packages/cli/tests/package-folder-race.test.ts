@@ -9,10 +9,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readPackageFolder, writePackageFolder } from '../src/package-folder'
 import { resolveInput } from '../src/fs'
 import { assertOfficeInput, folderMimetype, packageForm } from '../src/sniff'
+import type { PackageFormat } from '@gladoffice/platform/package-entries'
 import { tempDir } from './helpers'
 
 /** a previous manifest that lists every file the folder holds */
-const everyFile = (old: Map<string, Uint8Array>) => new Set(old.keys())
+const everyFile: PackageFormat = {
+  listedEntries: async ({ names }) => new Set(names),
+  refuses: async () => undefined,
+}
 
 /** Runs once after the next listing of a folder whose path ends with `suffix`. */
 let after: { suffix: string; run: () => void } | undefined

@@ -8,7 +8,7 @@ import {
   docxToGladdoc,
   gladdocToDocx,
   GladdocError,
-  gladdocListedEntries,
+  gladdocFolderFormat,
   hasNewerMinor,
   packGladdoc,
   unpackGladdoc,
@@ -83,5 +83,5 @@ export async function writeGladdoc(
   } catch (err) {
     return codecError(err, abs)
   }
-  return writePackage(abs, files, options.form, packGladdoc, gladdocListedEntries)
+  return writePackage(abs, files, options.form, packGladdoc, gladdocFolderFormat)
 }

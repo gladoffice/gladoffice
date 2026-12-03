@@ -23,7 +23,9 @@ import {
   statSync,
 } from 'node:fs'
 import { basename, dirname, extname, join, sep } from 'node:path'
-import { keepLineEnds } from '@gladoffice/platform/package-folder'
+import { FOLDER_LIMITS, GLAD_MEDIA, type PackageFormat } from '@gladoffice/platform/package-entries'
+import { keepLineEnds, TEXT_ENTRY } from '@gladoffice/platform/package-folder'
+import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { DEFAULT_ZIP_LIMITS, type ZipLimits } from '@gladoffice/zip-gate'
 import { assertNotOpen, scopeEnv } from './open-files'
 import { assertAllowed, readInput, realizedPath, writeChecked, writeOutput } from './fs'
@@ -33,12 +35,8 @@ import type { PackageForm } from './sniff'
 /** A package's entries by their `/`-separated path. */
 type PackageEntries = Map<string, Uint8Array>
 
-/** A `.glad` package's ZIP limits (`@gladoffice/platform/package-folder`, docs/spec/quality.md). */
-export const GLAD_LIMITS: ZipLimits = {
-  maxParts: 20_000,
-  maxPartBytes: 1024 ** 3,
-  maxTotalBytes: 2 * 1024 ** 3,
-}
+/** A `.glad` package's limits (the platform's one table, `FOLDER_LIMITS`; docs/spec/quality.md). */
+export const GLAD_LIMITS: ZipLimits = FOLDER_LIMITS[GLAD_MIMETYPE]!
 
 const hidden = (name: string) => name.startsWith('.')
 
@@ -182,6 +180,29 @@ export function readPackageFolder(
 }
 
 /**
+ * A package folder listed once, nothing read: each file's size and identity from its metadata
+ * (`stamps`), held to `limits` (a file, the bytes in all, the entries) before any is read.
+ */
+function listFolder(dir: string, limits: ZipLimits): Listing {
+  const listing: Listing = { files: [], kinds: new Map(), keeps: new Set(), stamps: new Map() }
+  walk(dir, '', listing, limits.maxParts)
+  let total = 0
+  for (const name of listing.files) {
+    const { dev, ino, size, mtimeMs } = lstatSync(join(dir, ...name.split('/')))
+    listing.stamps.set(name, { dev, ino, size, mtimeMs })
+    total += size
+    if (size > limits.maxPartBytes)
+      throw notPackage(dir, `${name} is ${size} bytes (limit ${limits.maxPartBytes} a file)`)
+    if (total > limits.maxTotalBytes)
+      throw notPackage(dir, `its files are over ${limits.maxTotalBytes} bytes in all`)
+  }
+  return listing
+}
+
+const sameStamp = (a: Stamp | undefined, b: Stamp | undefined) =>
+  !!a && !!b && a.dev === b.dev && a.ino === b.ino && a.size === b.size && a.mtimeMs === b.mtimeMs
+
+/**
  * The entries of a package folder and the listing they were read from; `root` is the folder's
  * real path, resolved before the listing, that every file read must still be inside.
  */
@@ -190,22 +211,11 @@ function readListed(
   limits: ZipLimits,
   root: string,
 ): { entries: PackageEntries; listing: Listing } {
-  const listing: Listing = { files: [], kinds: new Map(), keeps: new Set(), stamps: new Map() }
-  walk(dir, '', listing, limits.maxParts)
-  const names = listing.files
-  let total = 0
-  for (const name of names) {
-    const size = lstatSync(join(dir, ...name.split('/'))).size
-    total += size
-    if (size > limits.maxPartBytes)
-      throw notPackage(dir, `${name} is ${size} bytes (limit ${limits.maxPartBytes} a file)`)
-    if (total > limits.maxTotalBytes)
-      throw notPackage(dir, `its files are over ${limits.maxTotalBytes} bytes in all`)
-  }
-  // the checks above hold for what is read: one descriptor per file, inside the package
+  const listing = listFolder(dir, limits)
+  // the checks of the listing hold for what is read: one descriptor per file, inside the package
   const entries: PackageEntries = new Map()
   let left = limits.maxTotalBytes
-  for (const name of names.sort()) {
+  for (const name of [...listing.files].sort()) {
     const { data, stamp } = readEntry(
       root,
       join(dir, ...name.split('/')),
@@ -287,13 +297,6 @@ const anotherName = (path: string, why: string) =>
   })
 
 /**
- * The codec's ownership rule (docs/spec/gladdoc.md, the CLI's folder write, Ownership): from
- * the folder's old entries, the paths its previous manifest makes its own, or null when the
- * codec's reader rejects it (then nothing is owned).
- */
-export type PackageOwner = (old: PackageEntries) => Set<string> | null | Promise<Set<string> | null>
-
-/**
  * Add the parent folders of `path` to `into`, nearest first, stopping at one already there
  * (its own parents are too): files sharing a deep folder add it once, not once each.
  */
@@ -349,13 +352,15 @@ function makeFolders(base: string, parts: string[]): void {
 /**
  * Write `entries` as the folder `dir`, with the rules of docs/spec/gladdoc.md (the CLI's
  * folder write): plan, then write. The folder's real path is resolved once and every step
- * goes under it. GladOffice owns `mimetype`, the manifest and what `owner` says the previous
- * manifest lists; nothing when there is none. The plan lists the folder once and refuses,
+ * goes under it. GladOffice owns `mimetype`, the manifest and what the package's `format`
+ * says the previous manifest lists, read lazily (a medium never); nothing when there is none.
+ * The plan lists the folder once and refuses,
  * before anything is written, a bad name, two entries (or folders) that fold equal, an entry
  * that is a file and a folder of others at once, a link on an entry's way, a file↔folder
  * change, a name that folds equal to a different existing one (a case-only or
  * normalisation-only rename included), a file not owned where a file goes, and a folder its
- * reader could not open again (count, a part's bytes as written, the total). Then a new or
+ * reader could not open again (count, a part's bytes as written, a kept file's, the total,
+ * then the format's structural check). Then a new or
  * changed file is replaced atomically (`mimetype` first, the manifest last), and after every
  * write the owned files the package no longer has are removed, each still a regular file, and
  * their folders only when left empty. Refused while a GladOffice tab has the folder open.
@@ -365,7 +370,7 @@ export async function writePackageFolder(
   dir: string,
   entries: PackageEntries,
   limits: ZipLimits = DEFAULT_ZIP_LIMITS,
-  owner: PackageOwner = () => null,
+  format?: PackageFormat,
 ): Promise<{ written: string[]; removed: string[] }> {
   // the entries: safe names, no two files or folders that fold equal, none both a file and a
   // folder of others
@@ -408,9 +413,16 @@ export async function writePackageFolder(
   if (root !== real) throw moved(dir)
   const at = (rel: string) => join(root, ...rel.split('/'))
   for (const name of entries.keys()) assertNoLink(root, name)
-  // the plan: the folder listed once, every refusal before anything is written
-  const { entries: old, listing } = readListed(root, limits, root)
-  const listed = await owner(old)
+  // the plan: the folder listed once, its sizes checked before anything is read; a file is
+  // read only when the format asks for its text or a write over it compares, never retained,
+  // and only while it is still the file the listing found
+  const listing = listFolder(root, limits)
+  const read = async (name: string): Promise<Uint8Array> => {
+    const { data, stamp } = readEntry(root, at(name), limits.maxPartBytes)
+    if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
+    return data
+  }
+  const listed = format ? await format.listedEntries({ names: listing.files, read }) : null
   const owns = (name: string) => !!listed?.has(name)
   // the folder as listed, by folded name
   const named = new Map<string, string[]>()
@@ -443,23 +455,36 @@ export async function writePackageFolder(
           : 'a folder would become a file',
       )
     if (kind === 'other') throw conflict(name, 'a link or special file is in its place')
-    const before = old.get(name)
-    // a text file a checkout gave CRLF line ends keeps them, and is not written for them alone
-    const out = before ? keepLineEnds(name, before, entries.get(name)!) : entries.get(name)!
+    const given = entries.get(name)!
+    const there = listing.stamps.get(name)
     // a file the previous manifest does not list is never written over nor made the
     // package's, even with the same bytes
-    if (before && !owns(name))
+    if (there && !owns(name))
       throw anotherName(name, "a file the folder's previous manifest does not list is in its place")
-    const size = (out ?? before!).byteLength
+    // a medium is named by its bytes' hash: the same name holds the same bytes, never read;
+    // a text file a checkout gave CRLF line ends keeps them, and is not written for them
+    // alone; any other file is compared only at its own size
+    let out: Uint8Array | undefined = given
+    if (there && GLAD_MEDIA.test(name)) out = undefined
+    else if (there && (TEXT_ENTRY.test(name) || there.size === given.byteLength))
+      out = keepLineEnds(name, await read(name), given)
+    const size = out ? out.byteLength : (there?.size ?? given.byteLength)
     if (size > limits.maxPartBytes)
       throw notPackage(root, `${name} would be ${size} bytes (limit ${limits.maxPartBytes} a file)`)
     sizes.set(name, size)
     if (out) writes.push({ name, out })
   }
   // removals: the owned files the package no longer has
-  const removals = [...old.keys()].filter((name) => !entries.has(name) && owns(name)).sort()
-  for (const [name, data] of old)
-    if (!entries.has(name) && !owns(name)) sizes.set(name, data.byteLength)
+  const removals = listing.files.filter((name) => !entries.has(name) && owns(name)).sort()
+  for (const [name, stamp] of listing.stamps)
+    if (!entries.has(name) && !owns(name)) {
+      if (stamp.size > limits.maxPartBytes)
+        throw notPackage(
+          root,
+          `${name} is ${stamp.size} bytes (limit ${limits.maxPartBytes} a file)`,
+        )
+      sizes.set(name, stamp.size)
+    }
   // the folder as it will be, within the limits its reader opens it with
   let total = 0
   for (const size of sizes.values()) total += size
@@ -484,6 +509,12 @@ export async function writePackageFolder(
       root,
       `the saved folder would hold more than ${limits.maxParts} files and folders`,
     )
+  // and opened by the format's structural check, over the text its reader reads
+  const reason = await format?.refuses({
+    names: [...sizes.keys()],
+    read: async (name) => entries.get(name) ?? read(name),
+  })
+  if (reason) throw notPackage(root, `its reader would refuse it as the save leaves it (${reason})`)
 
   // checked before a folder is made and again at the moment of writing: the folder may have
   // changed since the start (what is left: docs/spec/gladdoc.md, Known limits)
@@ -574,13 +605,13 @@ export async function writePackage(
   entries: PackageEntries,
   form: PackageForm,
   pack: (entries: PackageEntries) => Uint8Array,
-  owner: PackageOwner,
+  format: PackageFormat,
 ): Promise<Record<string, unknown>> {
   if (form === 'zip') {
     await writeChecked(abs, pack(entries))
     return { form: 'zip', entries: entries.size }
   }
-  const { written, removed } = await writePackageFolder(abs, entries, undefined, owner)
+  const { written, removed } = await writePackageFolder(abs, entries, undefined, format)
   return { form: 'folder', entries: entries.size, written, removed }
 }
 

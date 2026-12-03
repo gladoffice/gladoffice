@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { strToU8 } from 'fflate'
 import { listingOf, type PackageListing } from '@gladoffice/platform/package-entries'
-import { gladEntries, gladFolderFormat, gladListedEntries } from './glad-package'
+import { gladEntries, gladFolderFormat, gladListedEntries, readGladEntries } from './glad-codec'
 import { createDocument, createImage } from '../utils/factory'
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo='
@@ -45,6 +45,27 @@ describe('the .glad folder format', () => {
     expect(await gladFolderFormat.refuses(listingOf(saved))).toBeUndefined()
     saved.set('pages/notes.txt', strToU8('mine'))
     expect(await gladFolderFormat.refuses(listingOf(saved))).toMatch(/pages\/notes\.txt/)
+  })
+
+  it('a manifest is checked as the reader checks it: format, schema and fields', async () => {
+    const edits: ((json: Record<string, unknown>) => void)[] = [
+      (json) => (json.format = 'other'),
+      (json) => (json.schema = 0),
+      (json) => (json.colour = 'red'),
+      (json) => delete json.width,
+    ]
+    for (const edit of edits) {
+      const entries = await design()
+      const json = JSON.parse(new TextDecoder().decode(entries.get('document.json'))) as Record<
+        string,
+        unknown
+      >
+      edit(json)
+      entries.set('document.json', strToU8(JSON.stringify(json)))
+      await expect(readGladEntries(entries)).rejects.toThrow(/Not a valid/)
+      expect(await gladListedEntries(entries), JSON.stringify(json)).toBeNull()
+      expect(await gladFolderFormat.refuses(listingOf(entries))).toMatch(/Not a valid/)
+    }
   })
 
   it('no medium is read: only the manifest and the pages', async () => {

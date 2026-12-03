@@ -6,7 +6,12 @@ import { readFileSync } from 'node:fs'
 import { strToU8 } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { listingOf } from '@gladoffice/platform/package-entries'
-import { docxToGladdoc, gladdocFolderFormat, gladdocListedEntries } from '../src/index'
+import {
+  checkGladdoc,
+  docxToGladdoc,
+  gladdocFolderFormat,
+  gladdocListedEntries,
+} from '../src/index'
 
 const files = () =>
   docxToGladdoc(
@@ -29,6 +34,42 @@ describe('the .gladdoc folder format', () => {
     expect(await gladdocFolderFormat.refuses(listingOf(saved))).toBeUndefined()
     saved.set('document.json', strToU8('[]'))
     expect(await gladdocFolderFormat.refuses(listingOf(saved))).toMatch(/document\.json/)
+  })
+
+  it('a raw fragment is owned when a block names it as the decoder reads it, never by prose', () => {
+    const entries = new Map(files())
+    const raws = [...entries.keys()].filter((path) => path.startsWith('raw/'))
+    const listed = gladdocListedEntries(entries)!
+    for (const path of raws) expect(listed.has(path), path).toBe(true)
+    // a sentence that only looks like a reference, beside a fragment of that name
+    const body = new TextDecoder().decode(entries.get('text/document.gdt'))
+    entries.set(
+      'text/document.gdt',
+      strToU8(
+        `${body.trimEnd()}\n0a1b2c3d p | Example x=0123456789abcdef and {x=fedcba9876543210}\n`,
+      ),
+    )
+    entries.set('raw/0123456789abcdef.xml', strToU8('<w:r/>'))
+    entries.set('raw/fedcba9876543210.xml', strToU8('<w:r/>'))
+    const prose = gladdocListedEntries(entries)!
+    expect(prose.has('raw/0123456789abcdef.xml')).toBe(false)
+    expect(prose.has('raw/fedcba9876543210.xml')).toBe(false)
+    for (const path of raws) expect(prose.has(path), path).toBe(true)
+  })
+
+  it('a file the reader does not read is no reference source of the check', async () => {
+    // a kept note naming a picture the document no longer has (a save removed it)
+    const saved = new Map(files()).set('notes.txt', strToU8('see media/0123456789abcdef.png'))
+    expect(await gladdocFolderFormat.refuses(listingOf(saved))).toBeUndefined()
+    // and it opens: the reader's own check does not read the note either
+    expect(checkGladdoc(saved).filter((issue) => issue.severity === 'error')).toEqual([])
+  })
+
+  it('a malformed media name refuses the folder: only an unread hash is skipped', async () => {
+    const saved = new Map(files()).set('media/cover.png', strToU8('png'))
+    expect(await gladdocFolderFormat.refuses(listingOf(saved))).toMatch(/media\/cover\.png/)
+    const hashed = new Map(files()).set('media/0123456789abcdef.png', strToU8('png'))
+    expect(await gladdocFolderFormat.refuses(listingOf(hashed))).toBeUndefined()
   })
 
   it('no medium is read: only the text entries', async () => {

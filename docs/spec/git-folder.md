@@ -132,11 +132,17 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   a new file committed from disk takes the executable bit from disk on Unix.
 - **The index and HEAD.** Git's index is locked and read; the document's visible entries in it
   are made the committed ones, and its cached trees dropped. An entry the save does not own
-  is never changed (retro review round 5, 2026-12-03): a file the save kept on disk (a
-  user's `notes.txt`, staged or not) keeps its index entry, staged contents included, and its
-  last version stays in the tree (`a_file_the_save_keeps_keeps_its_staged_version`); only an
-  entry the commit now holds, one in the way of it, or one the last version held and the disk
-  no longer has is changed. The new index is written into the lock file, and the lock is **held
+  is never changed (retro review round 5, 2026-12-03): the save owns the paths it wrote (the
+  files it hands over) and the ones the last version held that the disk no longer has; every
+  other path the disk still has, of any kind (a user's `notes.txt`, staged or not, a link put
+  in its place, a folder), is kept: its index entry stays, staged contents included, and its
+  last version stays in the tree (`a_file_the_save_keeps_keeps_its_staged_version`,
+  `a_link_the_save_keeps_keeps_its_staged_version`); only an entry the commit now holds, one in
+  the way of it, or one the last version held and the disk no longer has is changed. Whether a
+  save changed anything compares only the paths it owns, so a kept path is no change (and is
+  not listed as one): an unchanged save makes no commit and leaves the index alone, a staged
+  edit of the document's own files included
+  (`an_unchanged_save_beside_a_kept_file_keeps_the_staged_edits`). The new index is written into the lock file, and the lock is **held
   until HEAD has moved**: only then is it published. If HEAD cannot move (another git process
   holds the branch), the lock is dropped and the index is as it was, with nothing to put
   back; if publishing the index fails after HEAD moved, the error says so (the version is
@@ -484,6 +490,8 @@ Native, on real repositories in temporary folders (`cargo test`; `git_folder.rs`
 - `a_name_that_is_not_utf8_is_never_committed`
 - `a_staged_name_that_is_not_utf8_keeps_its_index_entry`
 - `a_file_the_save_keeps_keeps_its_staged_version`
+- `a_link_the_save_keeps_keeps_its_staged_version`
+- `an_unchanged_save_beside_a_kept_file_keeps_the_staged_edits`
 
 Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 

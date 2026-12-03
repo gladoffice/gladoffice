@@ -12,7 +12,7 @@ import {
   checkGladsheet,
   gladsheetToXlsx,
   GladsheetError,
-  gladsheetListedEntries,
+  gladsheetFolderFormat,
   hasNewerMinor,
   packGladsheet,
   unpackGladsheet,
@@ -135,13 +135,7 @@ export async function writeGladsheet(
   } catch (err) {
     return codecError(err, abs)
   }
-  const written = await writePackage(
-    abs,
-    files,
-    options.form,
-    packGladsheet,
-    gladsheetListedEntries,
-  )
+  const written = await writePackage(abs, files, options.form, packGladsheet, gladsheetFolderFormat)
   const review = reviewIssues(files)
   return review.length ? { ...written, review } : written
 }

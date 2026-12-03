@@ -2,7 +2,7 @@
 // An xlsx package read into the codec's workbook: sheets of row blocks and cell lines (shared
 // formulas expanded, near references relative, cached results aside), cell formats resolved to
 // named records, defined names, and every other part kept (XML canonical, binaries by hash).
-// Derived data is dropped: shared strings, calcChain, dimension, spans, selection, window
+// Derived data is dropped: shared strings (unless kept XML still indexes into them), calcChain, dimension, spans, selection, window
 // geometry, app.xml (all but Company, Manager and HyperlinkBase), modified time.
 import {
   XML_DECL,
@@ -63,8 +63,23 @@ interface ReadXlsx {
   names: (Omit<DefinedName, 'scope'> & { scope?: number })[]
 }
 
-/** Read an xlsx; `taken` are the style records of the previous files (names kept apart). */
-export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, string>): ReadXlsx {
+/**
+ * What inlining shared strings into XML the codec keeps verbatim may add to a workbook, in
+ * characters: one long string named by many cells would otherwise grow without bound. Past it
+ * the XML keeps its indexes and the table is kept.
+ */
+const INLINE_LIMIT = 16 * 1024 * 1024
+
+/**
+ * Read an xlsx; `taken` are the style records of the previous files (names kept apart);
+ * `inlineLimit` caps the shared strings inlined into kept XML (INLINE_LIMIT).
+ */
+export function readXlsx(
+  xlsx: Uint8Array,
+  cache: boolean,
+  taken: Map<string, string>,
+  inlineLimit = INLINE_LIMIT,
+): ReadXlsx {
   const pkg = readZip(xlsx, (m) => new GladsheetError('xlsx', m))
   const text = (p: string) => dec(pkg.get(p)!)
   const ctBytes = pkg.get('[Content_Types].xml')
@@ -101,14 +116,20 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
   // shared strings
   const sstRel = wbRels.find((r) => shortOf(r.type) === 'sharedStrings')
   let sst: XEl[] = []
-  if (sstRel && pkg.has(target(sstRel))) {
-    // a prefixed table's strings in the default namespace, as the rebuilt table declares it
-    const table = parseXml(text(target(sstRel)), target(sstRel))
+  let sstNs = ''
+  const sstPart = sstRel && pkg.has(target(sstRel)) ? target(sstRel) : undefined
+  if (sstPart) {
+    // a prefixed table's strings in the default namespace, as the rebuilt table declares it;
+    // only SpreadsheetML's si takes an index (an ignorable vendor element of the name does not)
+    const table = parseXml(text(sstPart), sstPart)
+    const scope = scopeOf(table, new Map())
+    sstNs = scope.get(prefixOf(table.name).slice(0, -1)) ?? ''
     sst = kidsEl(table)
-      .filter((e) => localOf(e.name) === 'si')
+      .filter((e) => isSi(e.name, scopeOf(e, scope)))
       .map((si) => withInherited(unprefixedSi(si), table))
-    handled.add(target(sstRel))
+    handled.add(sstPart)
   }
+  const inline: InlineState = { left: inlineLimit, indexed: false, sizes: new Map() }
   const calcRel = wbRels.find((r) => shortOf(r.type) === 'calcChain')
   if (calcRel) handled.add(target(calcRel))
   // sheets
@@ -153,17 +174,30 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
     if (shortOf(rel.type) !== 'worksheet' || !body) sh.raw = body ? dec(body) : ''
     else {
       try {
-        readSheet(parseXml(dec(body), part), sh, sst, byIndex, defaultStyle, cache)
+        readSheet(parseXml(dec(body), part), sh, sst, byIndex, defaultStyle, cache, inline)
       } catch {
         // verify or fall back: a sheet the codec cannot model rides as one raw part, its
-        // shared strings inline (the table is not kept)
-        sh.raw = rawSheet(dec(body), part, sst)
+        // shared strings inline where they can be (else the table is kept)
+        sh.raw = rawSheet(dec(body), part, sst, inline)
         sh.sections = []
         sh.cache = new Map()
       }
     }
     sheets.push(sh)
   }
+  // the table goes, rebuilt on export from the cells, unless kept XML still indexes into it:
+  // then it is kept as its strings in index order, which export extends with the cells' own
+  const keepSst = !!sstPart && inline.indexed
+  if (keepSst)
+    parts.set(
+      sstPart!,
+      prettyXml({
+        t: 'el',
+        name: 'sst',
+        attrs: [['xmlns', SML_NS.has(sstNs) ? sstNs : [...SML_NS][0]!]],
+        kids: sst,
+      }),
+    )
   // the formats no cell, row or column uses are not kept (export writes the ones in use)
   const used = stylesUsed(sheets)
   for (const n of [...styles.keys()]) if (n !== defaultStyle && !used.has(n)) styles.delete(n)
@@ -202,7 +236,9 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
   if (!wroot.attrs.some(([k]) => k === 'xmlns:r')) wroot.attrs.push(['xmlns:r', REL_NS])
   parts.set(wbPart, prettyXml(wroot))
   // the workbook's relationships but sheets, shared strings and calcChain
-  const keptWbRels = wbRels.filter((r) => !sheetRids.has(r.id) && r !== sstRel && r !== calcRel)
+  const keptWbRels = wbRels.filter(
+    (r) => !sheetRids.has(r.id) && (r !== sstRel || keepSst) && r !== calcRel,
+  )
   parts.set(relsPathOf(wbPart), relsXml(keptWbRels))
   // the other parts: XML canonical, the rest by hash
   const binary = new Map<string, string>()
@@ -425,34 +461,63 @@ const isSml = (name: string, local: string, scope: NsScope) =>
   localOf(name) === local && SML_NS.has(scope.get(prefixOf(name).slice(0, -1)) ?? '')
 
 /**
- * XML the codec keeps verbatim (a sheet it cannot model, a section it does not know) with its
- * shared-string cells turned into inline strings: the shared-string table is not stored, so
- * an index into it would point at nothing on export (retro review 2026-12-02). Only
- * SpreadsheetML cells change; an extension's element of the same local name stays as it is.
+ * A shared string of the table: SpreadsheetML's `si` (a table that declares no namespace at
+ * all is read as SpreadsheetML), never an element of another namespace with that local name.
  */
-function inlineSharedStrings(e: XEl, sst: XEl[], outer: NsScope): XEl {
+const isSi = (name: string, scope: NsScope) =>
+  isSml(name, 'si', scope) || (name === 'si' && !scope.has(''))
+
+/** Shared strings inlined into kept XML: the characters left, and whether an index stays. */
+interface InlineState {
+  left: number
+  /** kept XML still holds an index into the table, so the table is kept */
+  indexed: boolean
+  /** each string's size, by index, measured once */
+  sizes: Map<number, number>
+}
+
+/**
+ * XML the codec keeps verbatim (a sheet it cannot model, a section it does not know) with its
+ * shared-string cells turned into inline strings: the rebuilt table holds only the modelled
+ * cells' strings, so an index into the old one would point at nothing on export (retro review
+ * 2026-12-02). Only SpreadsheetML cells change; an extension's element of the same local name
+ * stays as it is. Throws past the workbook's inline limit; a cell whose string is not in
+ * the table keeps its index (and the table is kept).
+ */
+function inlineSharedStrings(e: XEl, sst: XEl[], outer: NsScope, state: InlineState): XEl {
   const scope = scopeOf(e, outer)
   if (isSml(e.name, 'c', scope) && attr(e, 't') === 's') {
     const v = kidsEl(e).find((k) => isSml(k.name, 'v', scopeOf(k, scope)))
-    const si = v && sst[Number(textOf(v))]
-    if (si) {
-      const p = prefixOf(e.name)
-      e.attrs = e.attrs.map(([k, val]) => [k, k === 't' ? 'inlineStr' : val])
-      const own = { ...inPrefix(freePrefix(si, p.slice(0, -1)), p), name: p + 'is' }
-      e.kids = e.kids.map((k) => (k === v ? own : k))
+    const index = v ? Number(textOf(v)) : NaN
+    const si = sst[index]
+    if (!si) {
+      state.indexed = true
+      return e
     }
+    let size = state.sizes.get(index)
+    if (size === undefined) state.sizes.set(index, (size = flat(si).length))
+    if (size > state.left) throw new Error('shared strings past the inline limit')
+    state.left -= size
+    const p = prefixOf(e.name)
+    e.attrs = e.attrs.map(([k, val]) => [k, k === 't' ? 'inlineStr' : val])
+    const own = { ...inPrefix(freePrefix(si, p.slice(0, -1)), p), name: p + 'is' }
+    e.kids = e.kids.map((k) => (k === v ? own : k))
     return e
   }
-  for (const k of e.kids) if (k.t === 'el') inlineSharedStrings(k, sst, scope)
+  for (const k of e.kids) if (k.t === 'el') inlineSharedStrings(k, sst, scope, state)
   return e
 }
 
-/** A sheet kept as one raw part: verbatim, but for shared-string cells made inline. */
-function rawSheet(text: string, part: string, sst: XEl[]): string {
+/**
+ * A sheet kept as one raw part: verbatim, but for shared-string cells made inline. A sheet
+ * that does not parse, or whose strings pass the limit, keeps its indexes, and the table.
+ */
+function rawSheet(text: string, part: string, sst: XEl[], state: InlineState): string {
   if (!/\bt\s*=\s*["']s["']/.test(text)) return text
   try {
-    return XML_DECL + serializeXml(inlineSharedStrings(parseXml(text, part), sst, new Map()))
+    return XML_DECL + serializeXml(inlineSharedStrings(parseXml(text, part), sst, new Map(), state))
   } catch {
+    state.indexed = true
     return text
   }
 }
@@ -464,6 +529,7 @@ function readSheet(
   byIndex: string[],
   defaultStyle: string | undefined,
   keepCache: boolean,
+  inline: InlineState,
 ): void {
   sh.rootTag = startTag(root)
   const styleOf = (s: string | undefined): string | undefined => {
@@ -490,7 +556,7 @@ function readSheet(
     else if (ch.name === 'mergeCells')
       sections.push({ t: 'merges', refs: kidsEl(ch).map((m) => attr(m, 'ref') ?? '') })
     else if (ch.name === 'sheetViews') sections.push({ t: 'x', xml: normaliseViews(ch) })
-    else sections.push({ t: 'x', xml: flat(inlineSharedStrings(ch, sst, rootScope)) })
+    else sections.push({ t: 'x', xml: flat(inlineSharedStrings(ch, sst, rootScope, inline)) })
   }
   sh.sections = sections
 }

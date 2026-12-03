@@ -163,11 +163,13 @@ function unknownEntries(entries: GladsheetFiles): GladsheetIssue[] {
     }))
 }
 
-/** What a folder save asks the `.gladsheet` format (`registerPackageFormat`): what the previous
- * package lists, and the first error the checker finds in the folder as the save leaves it;
- * both from the text entries, never a medium. */
-export const gladsheetFolderFormat = checkedFormat(
-  gladsheetListedEntries,
-  checkGladsheet,
-  isTextEntry,
-)
+/** What a folder save asks the `.gladsheet` format (the shell's table, `setPackageFormats`):
+ * what the previous package lists, and the first error the checker finds in the folder as the
+ * save leaves it; both from the text entries its reader reads, never a medium. */
+export const gladsheetFolderFormat = checkedFormat({
+  mimetype: GLADSHEET_MIMETYPE,
+  manifest: 'workbook.json',
+  listedEntries: gladsheetListedEntries,
+  check: checkGladsheet,
+  isText: isTextEntry,
+})

@@ -72,10 +72,12 @@ folder Save As writes without ever writing into an unrelated folder. The platfor
 use them, so editors only ever see the ZIP bytes; `files.canSaveFolders()` says whether
 folders can be written here. `@gladoffice/platform/package-entries` holds the one copy of the
 entries each package's reader reads (`PACKAGE_ENTRY`, `GLAD_MEDIA`, `readerReads`: the gladdoc,
-gladsheet and `.glad` checkers' `unknown-entry` rule) and the registry of package formats a
-folder save asks what the previous package references and whether the folder as it leaves it
-opens (`registerPackageFormat`, `PackageFormat`, `checkedFormat`); the code that reads each
-package registers its format, and without one a save removes and writes over nothing.
+gladsheet and `.glad` checkers' `unknown-entry` rule), the limits each package is read again
+within (`FOLDER_LIMITS`), and the table of package formats a folder save asks what the
+previous package references and whether the folder as it leaves it opens (`setPackageFormats`,
+`PackageFormat`, `checkedFormat`); the shell hands it one table of lazy imports
+(`apps/web/src/package-formats.ts`), and without a format a save removes and writes over
+nothing.
 
 ## Animated images
 

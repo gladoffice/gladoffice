@@ -3,20 +3,13 @@
 // .gladdoc is opened or saved, so no first-open chunk carries the codec.
 import {
   docxToGladdoc,
-  GLADDOC_MIMETYPE,
   GladdocError,
-  gladdocFolderFormat,
   gladdocToDocx,
   hasNewerMinor,
   packGladdoc,
   unpackGladdoc,
 } from '@gladoffice/gladdoc'
-import { registerPackageFormat } from '@gladoffice/platform/package-entries'
 import { DocsFormatError } from './docs-formats'
-
-// a `.gladdoc` folder's save asks this format what the previous document lists
-// (docs/spec/gladdoc.md, Ownership): registered whenever a document is opened or saved
-registerPackageFormat(GLADDOC_MIMETYPE, gladdocFolderFormat)
 
 /** A codec error in the words the entry shows (`appDocsGladdocInvalid`). */
 function worded(error: unknown): unknown {

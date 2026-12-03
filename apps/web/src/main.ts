@@ -8,6 +8,8 @@ import './zod-jitless'
 import { mount } from 'svelte'
 // Own the shared converter runner before any editor iframe imports it.
 import '@gladoffice/office-convert'
+// the package formats a folder save asks, each loaded on its first save (docs/spec/gladdoc.md)
+import './package-formats'
 import '@gladoffice/ui/tokens.css'
 // the shared form controls and MenuSelect look for the shell and every editor mounted in the
 // page (docs/spec/shell.md, UI consistency); Sheets, the one framed editor that uses them,

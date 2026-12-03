@@ -3,12 +3,41 @@
  * What each package's reader reads (docs/spec/gladdoc.md, Ownership), in one copy: the
  * entries the gladdoc, gladsheet and `.glad` checkers do not warn `unknown-entry` about. What
  * a folder save may remove is not a name pattern: it is what the folder's previous package
- * lists, and its own format says that (`PackageFormat`, registered by the code that reads the
- * package). No imports but the media types, so a checker loads nothing more with it.
+ * lists, and its own format says that (`PackageFormat`, from the shell's one table of them,
+ * `setPackageFormats`). No imports but the media types, so a checker loads nothing more with it.
  */
 import { GLAD_MIMETYPE, GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE } from './zip-head'
 
-/** A `.glad` medium: `media/<16 hex>.<ext>`, read only when the document names it. */
+/** A package's limits: entry count, bytes of one entry, bytes in all (zip-gate's shape). */
+export interface FolderLimits {
+  maxParts: number
+  maxPartBytes: number
+  maxTotalBytes: number
+}
+
+/**
+ * The limits each package is read again within, by its media type (docs/spec/quality.md,
+ * Malformed files): a `.gladdoc` and a `.gladsheet` are opened as their ZIP form, within the
+ * codec's (zip-gate's `DEFAULT_ZIP_LIMITS`; a test keeps them equal), a `.glad` within the
+ * folder reader's. A folder save checks the folder as it will be against them, by the sizes
+ * its listing gives, before it reads anything.
+ */
+export const FOLDER_LIMITS: Readonly<Record<string, FolderLimits>> = {
+  [GLADDOC_MIMETYPE]: {
+    maxParts: 10_000,
+    maxPartBytes: 256 * 1024 ** 2,
+    maxTotalBytes: 512 * 1024 ** 2,
+  },
+  [GLADSHEET_MIMETYPE]: {
+    maxParts: 10_000,
+    maxPartBytes: 256 * 1024 ** 2,
+    maxTotalBytes: 512 * 1024 ** 2,
+  },
+  [GLAD_MIMETYPE]: { maxParts: 20_000, maxPartBytes: 1024 ** 3, maxTotalBytes: 2 * 1024 ** 3 },
+}
+
+/** A medium: `media/<16 hex>.<ext>`, named by its bytes' hash, so the same name holds the same
+ * bytes; a `.glad` reads one only when the document names it. */
 export const GLAD_MEDIA = /^media\/[0-9a-f]{16}\.[a-z0-9]{1,10}$/
 
 /** Each package's fixed entries by its media type; `.gladdoc` parts and `.glad` media apart. */
@@ -76,17 +105,42 @@ export const listingOf = (entries: ReadonlyMap<string, Uint8Array>): PackageList
   read: async (path) => entries.get(path) ?? NO_BYTES,
 })
 
+/** What a codec's format is made of (`checkedFormat`). */
+export interface CodecFormat {
+  mimetype: string
+  /** the manifest its reader starts from (`document.json`, `workbook.json`) */
+  manifest: string
+  listedEntries: (entries: Map<string, Uint8Array>) => ReadonlySet<string> | null
+  check: (entries: Map<string, Uint8Array>) => readonly CheckIssue[]
+  /** an entry of text: read; any other is present with no bytes */
+  isText: (path: string) => boolean
+}
+
 /**
- * The entries of a listing as a codec reads them: every name, the text entries (`isText`)
- * read, every other entry (a medium) present with no bytes, never read.
+ * The entries of a listing as a codec reads them: only those its reader reads, by the
+ * manifest (`readerReads`; a file it does not read is no reference source of the check);
+ * of them the text entries read, every other (a medium) present with no bytes, never read.
  */
-export async function textEntries(
+async function textEntries(
   listing: PackageListing,
-  isText: (path: string) => boolean,
+  { mimetype, manifest, isText }: CodecFormat,
 ): Promise<Map<string, Uint8Array>> {
+  let json: object = {}
+  if (listing.names.includes(manifest))
+    try {
+      const parsed: unknown = JSON.parse(new TextDecoder().decode(await listing.read(manifest)))
+      if (parsed && typeof parsed === 'object') json = parsed
+    } catch {
+      // a manifest that does not parse names nothing; the check says why
+    }
+  const reads = readerReads(mimetype, json)
   const entries = new Map<string, Uint8Array>()
   for (const path of listing.names)
-    entries.set(path, isText(path) ? await listing.read(path) : NO_BYTES)
+    if (reads(path))
+      entries.set(
+        path,
+        isText(path) && !GLAD_MEDIA.test(path) ? await listing.read(path) : NO_BYTES,
+      )
   return entries
 }
 
@@ -98,26 +152,26 @@ interface CheckIssue {
   message: string
 }
 
+/** A medium's hash error: a well-formed name whose bytes the save never read. */
+const unreadHash = (issue: CheckIssue) =>
+  issue.code === 'media' && !!issue.path && GLAD_MEDIA.test(issue.path)
+
 /**
- * A format from its listing function and its structural checker, over the text entries
- * (`isText`): the folder as a save leaves it is refused with the checker's first error (or
- * the error it throws). A medium is never read, so the checker's `media` hash errors are not
- * the save's to find.
+ * A format from its listing function and its structural checker, over the entries its reader
+ * reads (`textEntries`): the folder as a save leaves it is refused with the checker's first
+ * error (or the error it throws). A medium is never read, so a well-formed medium's hash is
+ * not the save's to check; a malformed medium name still refuses it.
  */
-export function checkedFormat(
-  listedEntries: (entries: Map<string, Uint8Array>) => ReadonlySet<string> | null,
-  check: (entries: Map<string, Uint8Array>) => readonly CheckIssue[],
-  isText: (path: string) => boolean,
-): PackageFormat {
+export function checkedFormat(codec: CodecFormat): PackageFormat {
   return {
     async listedEntries(listing) {
-      return listedEntries(await textEntries(listing, isText))
+      return codec.listedEntries(await textEntries(listing, codec))
     },
     async refuses(listing) {
       try {
-        const error = check(await textEntries(listing, isText)).find(
-          (issue) => issue.severity === 'error' && issue.code !== 'media',
-        )
+        const error = codec
+          .check(await textEntries(listing, codec))
+          .find((issue) => issue.severity === 'error' && !unreadHash(issue))
         return error && (error.path ? `${error.path}: ${error.message}` : error.message)
       } catch (error) {
         return error instanceof Error ? error.message : String(error)
@@ -126,13 +180,21 @@ export function checkedFormat(
   }
 }
 
-const formats = new Map<string, PackageFormat>()
+/** A format, loaded when a save first asks for it. */
+export type FormatLoader = () => Promise<PackageFormat>
 
-/** The format of a package's media type, registered by the code that reads it (an editor's
- * codec module), before any folder of it is saved. */
-export function registerPackageFormat(mimetype: string, format: PackageFormat): void {
-  formats.set(mimetype, format)
+let formats: Readonly<Record<string, FormatLoader>> = {}
+
+/**
+ * The shell's one table of the package formats by media type (apps/web/src/package-formats.ts),
+ * each a lazy import of its codec's module: the shell writes every folder, so it, not an
+ * editor's frame, says what a package lists.
+ */
+export function setPackageFormats(table: Readonly<Record<string, FormatLoader>>): void {
+  formats = table
 }
 
-/** The registered format of a media type: without one, a folder save removes nothing. */
-export const packageFormat = (mimetype: string): PackageFormat | undefined => formats.get(mimetype)
+/** The format of a media type, loaded on first use; none for a media type the table lacks. */
+export async function packageFormat(mimetype: string): Promise<PackageFormat | undefined> {
+  return Object.hasOwn(formats, mimetype) ? formats[mimetype]!() : undefined
+}

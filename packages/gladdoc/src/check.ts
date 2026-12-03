@@ -130,8 +130,9 @@ export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
           for (const m of l.matchAll(RAW_REF)) needRaw(m[1]!, f, i + 1)
         })
   }
+  // a file the reader does not read (a note beside the package) names nothing of it
   for (const [name, data] of files) {
-    if (!/\.(xml|txt)$/.test(name)) continue
+    if (!/\.(xml|txt)$/.test(name) || !listedIn(doc, name)) continue
     for (const m of dec(data).matchAll(MEDIA_REF))
       if (!files.has(m[0])) error('missing', name, `no entry ${m[0]}`)
   }
@@ -181,16 +182,45 @@ export function gladdocListedEntries(entries: GladdocFiles): Set<string> | null 
       )
     )
       owned.add(name)
-  const named = (name: string, pattern: RegExp, entry: (m: RegExpMatchArray) => string) => {
-    for (const m of dec(files.get(name)!).matchAll(pattern))
-      if (files.has(entry(m))) owned.add(entry(m))
-  }
-  // the raw fragments the blocks name, then the media any of the document's text names
+  // the raw fragments the blocks name, as the decoder parses them, then the media any of the
+  // document's text names
   for (const name of [...owned])
-    if (name.endsWith('.gdt')) named(name, RAW_REF, (m) => `raw/${m[1]}.xml`)
+    if (name.endsWith('.gdt'))
+      for (const hash of rawNamed(dec(files.get(name)!), name))
+        if (files.has(`raw/${hash}.xml`)) owned.add(`raw/${hash}.xml`)
   for (const name of [...owned])
-    if (/\.(gdt|xml|txt)$/.test(name)) named(name, MEDIA_REF, (m) => m[0])
+    if (/\.(gdt|xml|txt)$/.test(name))
+      for (const [path] of dec(files.get(name)!).matchAll(MEDIA_REF))
+        if (files.has(path)) owned.add(path)
   return owned
+}
+
+/**
+ * The raw fragments a `.gdt` part names, read as the decoder reads it (`parseBlocks`, then
+ * `linesToItems`): a block's `x`, a run's `x` and an `⟦x:…⟧` atom; never a sentence that only
+ * looks like one. None when the part does not parse (the decoder refuses it).
+ */
+function rawNamed(text: string, path: string): Set<string> {
+  const out = new Set<string>()
+  const walk = (blocks: Blk[]) => {
+    for (const b of blocks) {
+      for (const [key, value] of b.attrs)
+        if (key === 'x' && typeof value === 'string') out.add(value)
+      if (b.content.length)
+        for (const item of linesToItems(b.content, { path, line: b.line })) {
+          const run = item.st.get('x')
+          if (run) out.add(run)
+          if (item.k === 'a' && item.s.startsWith('x:')) out.add(item.s.slice(2))
+        }
+      walk(b.kids)
+    }
+  }
+  try {
+    walk(parseBlocks(text.split(/\r?\n/), path))
+  } catch {
+    return new Set()
+  }
+  return out
 }
 
 /**
@@ -234,7 +264,13 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
   return issues
 }
 
-/** What a folder save asks the `.gladdoc` format (`registerPackageFormat`): what the previous
- * package lists, and the first error the structural check finds in the folder as the save
- * leaves it; both from the text entries, never a medium. */
-export const gladdocFolderFormat = checkedFormat(gladdocListedEntries, checkStructure, isTextEntry)
+/** What a folder save asks the `.gladdoc` format (the shell's table, `setPackageFormats`):
+ * what the previous package lists, and the first error the structural check finds in the
+ * folder as the save leaves it; both from the text entries its reader reads, never a medium. */
+export const gladdocFolderFormat = checkedFormat({
+  mimetype: MIMETYPE,
+  manifest: 'document.json',
+  listedEntries: gladdocListedEntries,
+  check: checkStructure,
+  isText: isTextEntry,
+})

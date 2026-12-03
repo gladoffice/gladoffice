@@ -4,7 +4,7 @@ import { basename, dirname, join } from 'node:path'
 import type { ArtboardDocument, DocKind, Template } from '@gladoffice/artboard/types'
 import {
   gladEntries,
-  gladListedEntries,
+  gladFolderFormat,
   readGlad,
   readGladEntries,
   writeGlad,
@@ -102,9 +102,9 @@ export async function parseDesign(
   }
 }
 
-/** the paths of a `.glad` package's entries its design uses: the artboard's, which the app's
- * folder save asks too (docs/spec/gladdoc.md, Ownership) */
-export { gladListedEntries }
+/** what a `.glad` folder save asks its format: the artboard's, which the app's folder save
+ * asks too (docs/spec/gladdoc.md, Ownership) */
+export { gladFolderFormat }
 
 /** a `.glad` folder's package entries; a folder that is not one is `invalid_file` */
 export async function readFolderEntries(path: string, file = path): Promise<PackageFiles> {
@@ -281,7 +281,7 @@ export async function saveDesign(
   folder: boolean,
 ): Promise<void> {
   if (!folder) return writeChecked(output, await serializeDesign(doc))
-  await writePackageFolder(output, await gladEntries(doc), GLAD_LIMITS, gladListedEntries)
+  await writePackageFolder(output, await gladEntries(doc), GLAD_LIMITS, gladFolderFormat)
 }
 
 // ── validation ─────────────────────────────────────────────────────────

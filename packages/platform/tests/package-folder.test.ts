@@ -126,6 +126,20 @@ class MemoryDirectory implements PackageDirectory {
   }
 }
 
+const MIB = 1024 ** 2
+const GLAD = 'application/vnd.gladoffice.design+zip'
+/** a medium's name part: 16 hex digits */
+const HASH = '0123456789abcdef'
+
+/** `dir`'s listing gives these sizes for its files, as a large file's would, unread */
+function sized(dir: MemoryDirectory, sizes: Record<string, number>) {
+  const list = dir.list.bind(dir)
+  dir.list = async (limit?: number) =>
+    (await list(limit)).map((entry) =>
+      entry.name in sizes ? { ...entry, size: sizes[entry.name]! } : entry,
+    )
+}
+
 const files = (entries: Record<string, string>) =>
   new Map(Object.entries(entries).map(([name, text]) => [name, strToU8(text)]))
 
@@ -178,7 +192,8 @@ describe('package folders', () => {
       'document.json': '{\n  "parts": []\n}\n',
       'parts/body.gdt': 'one\ntwo\n',
     })
-    first.set('media/0123456789abcdef.png', png)
+    // a binary part (a medium, named by its hash, is never compared at all)
+    first.set('parts/picture.png', png)
     await writePackageFolder(dir, first)
     // git on Windows (core.autocrlf, or text eol=crlf) wrote the text files with CRLF
     const crlf = (text: string) => strToU8(text.replace(/\n/g, '\r\n'))
@@ -204,11 +219,9 @@ describe('package folders', () => {
     expect(strFromU8(await dir.read('document.json'))).toBe('{\r\n  "parts": []\r\n}\r\n')
     // an LF file stays LF, and a binary entry is written exactly as given
     const mixed = new Map(next)
-    mixed.set('media/0123456789abcdef.png', strToU8('a\nb'))
+    mixed.set('parts/picture.png', strToU8('a\nb'))
     await writePackageFolder(dir, mixed)
-    expect(strFromU8(await (await dir.directory('media')).read('0123456789abcdef.png'))).toBe(
-      'a\nb',
-    )
+    expect(strFromU8(await (await dir.directory('parts')).read('picture.png'))).toBe('a\nb')
     const lf = new MemoryDirectory()
     await writePackageFolder(lf, first)
     await writePackageFolder(lf, next)
@@ -423,11 +436,8 @@ describe('package folders', () => {
     const dir = new MemoryDirectory()
     await writePackageFolder(dir, doc({ 'media/a.png': 'old' }))
     const media = await dir.directory('media')
-    const list = media.list.bind(media)
-    media.list = async (limit?: number) =>
-      (await list(limit)).map((entry) =>
-        entry.name === 'a.png' ? { ...entry, size: 3 * 1024 ** 3 } : entry,
-      )
+    // within the package's 256 MiB a file, so the folder is still its package
+    sized(media, { 'a.png': 200 * MIB })
     media.reads.length = 0
     const saved = await writePackageFolder(dir, doc({ 'media/a.png': 'new' }))
     expect(media.reads).toEqual([])
@@ -448,19 +458,23 @@ describe('package folders', () => {
     expect(new Set(dir.reads)).toEqual(new Set(['mimetype', 'document.json']))
   })
 
-  it('the files a save keeps count toward the 2 GiB', async () => {
-    const dir = new MemoryDirectory()
-    await writePackageFolder(dir, doc({}))
-    // a user's 900 MiB file, kept: counted by its size, never read
-    dir.entries.set('reference.bin', new Uint8Array(900 * 1024 ** 2))
-    dir.reset()
-    // two 600 MiB media: 1,200 MiB written, 2,100 MiB in the folder as the save would leave it
-    const media = new Uint8Array(600 * 1024 ** 2)
-    const entries = doc({})
-    entries.set('media/a.bin', media)
-    entries.set('media/b.bin', media.subarray(1))
-    await expect(writePackageFolder(dir, entries)).rejects.toMatchObject({ code: 'io-error' })
-    expect(dir.log()).toEqual({ writes: [], removes: [] })
+  it('the files a save keeps are held to the limits the package is read again within', async () => {
+    // a .gladdoc opens as its ZIP form: 256 MiB a file; a .glad's folder reader: 1 GiB a file
+    for (const [entries, size] of [
+      [doc({}), 300 * MIB],
+      [files({ mimetype: GLAD, kind: 'design' }), 1.1 * 1024 * MIB],
+    ] as const) {
+      const dir = new MemoryDirectory()
+      await writePackageFolder(dir, entries)
+      // the user's file, kept: counted by its listed size, never read
+      dir.entries.set('reference.bin', strToU8('x'))
+      sized(dir, { 'reference.bin': size })
+      dir.reset()
+      dir.reads.length = 0
+      await expect(writePackageFolder(dir, entries)).rejects.toMatchObject({ code: 'io-error' })
+      expect(dir.log()).toEqual({ writes: [], removes: [] })
+      expect(dir.reads).not.toContain('reference.bin')
+    }
   })
 
   it('a kept file the reader would refuse, such as pages/notes.txt, refuses the save', async () => {
@@ -481,14 +495,54 @@ describe('package folders', () => {
     expect(strFromU8(await dir.read('notes.txt'))).toBe('mine')
   })
 
-  it('without its format registered a save removes nothing', async () => {
+  it('without its format in the table a save writes over nothing and removes nothing', async () => {
     const glad = (pages: Record<string, string>) =>
-      files({ mimetype: 'application/vnd.gladoffice.design+zip', 'document.json': '{}', ...pages })
+      files({ mimetype: GLAD, 'document.json': '{}', ...pages })
     const dir = new MemoryDirectory()
     await writePackageFolder(dir, glad({ 'pages/a.json': '{}' }))
     dir.reset()
-    await writePackageFolder(dir, glad({ 'pages/b.json': '{}' }))
-    expect(dir.log()).toEqual({ writes: ['pages/b.json'], removes: [] })
+    await expect(writePackageFolder(dir, glad({ 'pages/b.json': '{}' }))).rejects.toThrow(
+      /Save it under another name/,
+    )
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+  })
+
+  it('a file the previous package does not list is never adopted, even with the same bytes', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({}))
+    // the user's own file, which the document does not list
+    await dir.write('notes.txt', strToU8('mine'))
+    dir.reset()
+    // the same bytes saved there: refused, so a later save cannot remove the user's copy
+    await expect(writePackageFolder(dir, doc({ 'notes.txt': 'mine' }))).rejects.toThrow(
+      /Save it under another name/,
+    )
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+  })
+
+  it('an unchanged medium is never read, at the same length either: its name is its hash', async () => {
+    const dir = new MemoryDirectory()
+    const video = `media/${HASH}.mp4`
+    await writePackageFolder(dir, doc({ [video]: 'frames', 'parts/a.gdt': 'a' }))
+    const media = await dir.directory('media')
+    media.reads.length = 0
+    dir.reset()
+    const saved = await writePackageFolder(dir, doc({ [video]: 'frames', 'parts/a.gdt': 'b' }))
+    expect(media.reads).toEqual([])
+    expect(saved.written).toEqual(['parts/a.gdt'])
+  })
+
+  it('a folder over its reader limits by the listed sizes is read not at all', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({}))
+    // three notes of 200 MiB by their sizes: over a .gladdoc's 512 MiB in all
+    for (const name of ['a.txt', 'b.txt', 'c.txt']) dir.entries.set(name, strToU8('x'))
+    sized(dir, { 'a.txt': 200 * MIB, 'b.txt': 200 * MIB, 'c.txt': 200 * MIB })
+    dir.reset()
+    dir.reads.length = 0
+    await expect(writePackageFolder(dir, doc({}))).rejects.toMatchObject({ code: 'io-error' })
+    expect(dir.reads).toEqual([])
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
   })
 
   it('a manifest its reader refuses owns nothing', async () => {

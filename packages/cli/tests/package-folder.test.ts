@@ -14,9 +14,10 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { docxToGladdoc, gladdocListedEntries, packGladdoc } from '@gladoffice/gladdoc'
+import { checkGladdoc, docxToGladdoc, gladdocFolderFormat, packGladdoc } from '@gladoffice/gladdoc'
 import { GLADDOC_MIMETYPE } from '@gladoffice/gladdoc/sniff'
-import { gladsheetListedEntries, packGladsheet, xlsxToGladsheet } from '@gladoffice/gladsheet'
+import { gladsheetFolderFormat, packGladsheet, xlsxToGladsheet } from '@gladoffice/gladsheet'
+import type { PackageFormat } from '@gladoffice/platform/package-entries'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { describe, expect, it } from 'vitest'
 import { isGladFolder } from '../src/fs'
@@ -31,7 +32,17 @@ import { tempDir } from './helpers'
 
 const bytes = (text: string) => new TextEncoder().encode(text)
 /** a previous manifest that lists every file the folder holds */
-const everyFile = (old: Map<string, Uint8Array>) => new Set(old.keys())
+const everyFile: PackageFormat = {
+  listedEntries: async ({ names }) => new Set(names),
+  refuses: async () => undefined,
+}
+/** a format whose previous manifest lists what `listed` gives, after it ran */
+const listing = (listed: (names: readonly string[]) => Set<string>): PackageFormat => ({
+  listedEntries: async ({ names }) => listed(names),
+  refuses: async () => undefined,
+})
+/** a format whose reader reads no previous package */
+const noPackage: PackageFormat = { listedEntries: async () => null, refuses: async () => undefined }
 const REPO = resolve(__dirname, '../../..')
 const fixture = (path: string) => new Uint8Array(readFileSync(join(REPO, path)))
 const canChmod = process.platform !== 'win32' && process.getuid?.() !== 0
@@ -40,32 +51,65 @@ describe('package folders with the production codecs', () => {
   it('a .gladdoc save removes only what its manifest references, never another manifest', async () => {
     const dir = join(tempDir(), 'doc.gladdoc')
     const first = docxToGladdoc(fixture('fixtures/docs/06-images-inline.docx'))
-    await writePackage(dir, first, 'folder', packGladdoc, gladdocListedEntries)
+    await writePackage(dir, first, 'folder', packGladdoc, gladdocFolderFormat)
     writeFileSync(join(dir, 'workbook.json'), '{}\n')
     for (const folder of ['raw', 'media']) mkdirSync(join(dir, folder), { recursive: true })
     writeFileSync(join(dir, 'raw', '0123456789abcdef.xml'), '<w:p/>\n')
     writeFileSync(join(dir, 'media', '0123456789abcdef.png'), 'x')
     // saved again with another document: what the old manifest named goes, nothing else
     const second = docxToGladdoc(fixture('fixtures/docs/02-lists.docx'))
-    const r = await writePackage(dir, second, 'folder', packGladdoc, gladdocListedEntries)
+    const r = await writePackage(dir, second, 'folder', packGladdoc, gladdocFolderFormat)
     expect(r.removed).not.toContain('workbook.json')
     expect(readFileSync(join(dir, 'workbook.json'), 'utf-8')).toBe('{}\n')
     expect(existsSync(join(dir, 'raw', '0123456789abcdef.xml'))).toBe(true)
     expect(existsSync(join(dir, 'media', '0123456789abcdef.png'))).toBe(true)
     // and the same document again writes nothing
-    const again = await writePackage(dir, second, 'folder', packGladdoc, gladdocListedEntries)
+    const again = await writePackage(dir, second, 'folder', packGladdoc, gladdocFolderFormat)
     expect(again.written).toEqual([])
   })
+
+  it('a note naming a removed picture is kept, and the folder opens again', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const first = docxToGladdoc(fixture('fixtures/docs/06-images-inline.docx'))
+    await writePackage(dir, first, 'folder', packGladdoc, gladdocFolderFormat)
+    const picture = [...first.keys()].find((path) => path.startsWith('media/'))!
+    writeFileSync(join(dir, 'notes.txt'), `see ${picture}\n`)
+    const second = docxToGladdoc(fixture('fixtures/docs/02-lists.docx'))
+    const r = await writePackage(dir, second, 'folder', packGladdoc, gladdocFolderFormat)
+    expect(r.removed).toContain(picture)
+    expect(readFileSync(join(dir, 'notes.txt'), 'utf-8')).toBe(`see ${picture}\n`)
+    const opened = readPackageFolder(dir)
+    expect(checkGladdoc(opened).filter((issue) => issue.severity === 'error')).toEqual([])
+  })
+
+  it.skipIf(!canChmod)(
+    'a save never reads a medium it keeps or a file it does not own',
+    async () => {
+      const dir = join(tempDir(), 'doc.gladdoc')
+      const files = docxToGladdoc(fixture('fixtures/docs/06-images-inline.docx'))
+      await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
+      const picture = [...files.keys()].find((path) => path.startsWith('media/'))!
+      writeFileSync(join(dir, 'video.bin'), 'frames')
+      // unreadable: a read of either would fail the save
+      for (const path of [picture, 'video.bin']) chmodSync(join(dir, ...path.split('/')), 0)
+      try {
+        const r = await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
+        expect(r.written).toEqual([])
+      } finally {
+        for (const path of [picture, 'video.bin']) chmodSync(join(dir, ...path.split('/')), 0o644)
+      }
+    },
+  )
 
   it('a .gladsheet save never removes a cache of a sheet that is not there, nor document.json', async () => {
     const dir = join(tempDir(), 'book.gladsheet')
     const files = xlsxToGladsheet(fixture('fixtures/sheets/08-formulas-basic-shared.xlsx'))
-    await writePackage(dir, files, 'folder', packGladsheet, gladsheetListedEntries)
+    await writePackage(dir, files, 'folder', packGladsheet, gladsheetFolderFormat)
     mkdirSync(join(dir, 'cache'), { recursive: true })
     writeFileSync(join(dir, 'cache', 'aaaaaa.tsv'), 'A1\tn\t1\n')
     writeFileSync(join(dir, 'document.json'), '{}\n')
     const other = xlsxToGladsheet(fixture('fixtures/sheets/01-number-formats.xlsx'))
-    const r = await writePackage(dir, other, 'folder', packGladsheet, gladsheetListedEntries)
+    const r = await writePackage(dir, other, 'folder', packGladsheet, gladsheetFolderFormat)
     expect(r.removed).not.toContain('cache/aaaaaa.tsv')
     expect(readFileSync(join(dir, 'cache', 'aaaaaa.tsv'), 'utf-8')).toBe('A1\tn\t1\n')
     expect(readFileSync(join(dir, 'document.json'), 'utf-8')).toBe('{}\n')
@@ -79,7 +123,7 @@ describe('package folders with the production codecs', () => {
     writeFileSync(join(dir, 'media', 'original.png'), 'mine')
     const files = xlsxToGladsheet(fixture('fixtures/sheets/08-formulas-basic-shared.xlsx'))
     await expect(
-      writePackage(dir, files, 'folder', packGladsheet, gladsheetListedEntries),
+      writePackage(dir, files, 'folder', packGladsheet, gladsheetFolderFormat),
     ).rejects.toThrow(/save under another name/)
     expect(readFileSync(join(dir, 'workbook.json'), 'utf-8')).toBe('{}')
     expect(readFileSync(join(dir, 'media', 'original.png'), 'utf-8')).toBe('mine')
@@ -99,7 +143,7 @@ describe('package folders', () => {
           ['media.png', bytes('ours')],
         ]),
         undefined,
-        () => new Set(['mimetype']),
+        listing(() => new Set(['mimetype'])),
       ),
     ).rejects.toThrow(/media\.png.*save under another name/)
   })
@@ -108,10 +152,10 @@ describe('package folders', () => {
     const dir = join(tempDir(), 'doc.gladdoc')
     await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))
     // another program makes new.txt while the previous manifest is read
-    const meanwhile = () => {
+    const meanwhile = listing(() => {
       writeFileSync(join(dir, 'new.txt'), 'theirs')
       return new Set(['mimetype'])
-    }
+    })
     await expect(
       writePackageFolder(
         dir,
@@ -150,7 +194,7 @@ describe('package folders', () => {
       }
       expect(readdirSync(dir).sort()).toEqual(['b.txt', 'mimetype', 'old'])
       // the folder's manifest owns nothing of it now: the same save is refused
-      await expect(writePackageFolder(dir, next, undefined, () => null)).rejects.toThrow(
+      await expect(writePackageFolder(dir, next, undefined, noPackage)).rejects.toThrow(
         /save under another name/,
       )
     },
@@ -166,11 +210,11 @@ describe('package folders', () => {
       ]),
     )
     // the other editor saves text.gdt atomically while the previous manifest is read
-    const meanwhile = (old: Map<string, Uint8Array>) => {
+    const meanwhile = listing((names) => {
       writeFileSync(join(dir, 'other.tmp'), 'theirs')
       renameSync(join(dir, 'other.tmp'), join(dir, 'text.gdt'))
-      return new Set(old.keys())
-    }
+      return new Set(names)
+    })
     await expect(
       writePackageFolder(
         dir,
@@ -480,7 +524,7 @@ describe('package folders', () => {
       ]),
     )
     writeFileSync(join(dir, 'notes.txt'), 'mine')
-    const listsA = () => new Set(['a.txt', 'mimetype'])
+    const listsA = listing(() => new Set(['a.txt', 'mimetype']))
     const r = await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]), undefined, listsA)
     expect(r.removed).toEqual(['a.txt'])
     expect(readFileSync(join(dir, 'notes.txt'), 'utf-8')).toBe('mine')
@@ -497,7 +541,7 @@ describe('package folders', () => {
     )
     // even mimetype is no one's: the save is refused, a.txt stays
     await expect(
-      writePackageFolder(dir, new Map([['mimetype', bytes('m')]]), undefined, () => null),
+      writePackageFolder(dir, new Map([['mimetype', bytes('m')]]), undefined, noPackage),
     ).rejects.toThrow(/mimetype.*save under another name/)
     expect(readFileSync(join(dir, 'a.txt'), 'utf-8')).toBe('a')
   })
@@ -506,7 +550,7 @@ describe('package folders', () => {
     const dir = join(tempDir(), 'doc.gladdoc')
     await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))
     writeFileSync(join(dir, 'media.png'), 'mine')
-    const onlyMimetype = () => new Set(['mimetype'])
+    const onlyMimetype = listing(() => new Set(['mimetype']))
     await expect(
       writePackageFolder(
         dir,

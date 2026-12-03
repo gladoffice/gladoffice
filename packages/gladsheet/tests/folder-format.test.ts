@@ -25,4 +25,16 @@ describe('the .gladsheet folder format', () => {
     saved.set('workbook.json', enc('[]'))
     expect(await gladsheetFolderFormat.refuses(listingOf(saved))).toMatch(/workbook\.json/)
   })
+
+  it('only the manifest and the text entries its reader reads are read', async () => {
+    const saved = new Map(book()).set('notes.txt', enc('mine')).set('big/log.txt', enc('x'))
+    const listing = listingOf(saved)
+    const reads: string[] = []
+    const recorded = { names: listing.names, read: (p: string) => (reads.push(p), listing.read(p)) }
+    expect(await gladsheetFolderFormat.listedEntries(recorded)).not.toBeNull()
+    expect(await gladsheetFolderFormat.refuses(recorded)).toBeUndefined()
+    expect(reads).not.toContain('notes.txt')
+    expect(reads).not.toContain('big/log.txt')
+    expect(reads).toContain('workbook.json')
+  })
 })

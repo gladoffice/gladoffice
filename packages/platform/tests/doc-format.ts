@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// A stand-in for the `.gladdoc` format the Docs editor registers (docs/spec/gladdoc.md,
+// A stand-in for the `.gladdoc` format of the shell's table (docs/spec/gladdoc.md,
 // Ownership), for the folder tests: it reads only `document.json`, which must be an object
 // with a `parts` list as the real reader asks, and `refusing` says what its checker refuses.
-import { readerReads, registerPackageFormat, type PackageFormat } from '../src/package-entries'
+import { readerReads, setPackageFormats, type PackageFormat } from '../src/package-entries'
 import { GLADDOC_MIMETYPE } from '../src/zip-head'
 
 /** the paths the stand-in checker refuses in a folder as a save leaves it */
@@ -26,4 +26,4 @@ export const docFormat: PackageFormat = {
   },
 }
 
-registerPackageFormat(GLADDOC_MIMETYPE, docFormat)
+setPackageFormats({ [GLADDOC_MIMETYPE]: async () => docFormat })

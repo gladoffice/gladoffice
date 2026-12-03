@@ -12,7 +12,13 @@ import { zipSync, type Zippable } from 'fflate'
 import { PlatformError } from './errors'
 import { unzipCapped } from './unzip-capped'
 import type { DirectoryHandleLike } from './directory-handle'
-import { packageFormat, type PackageFormat, type PackageListing } from './package-entries'
+import {
+  FOLDER_LIMITS,
+  GLAD_MEDIA,
+  packageFormat,
+  type PackageFormat,
+  type PackageListing,
+} from './package-entries'
 import { GLAD_MIMETYPE, GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE } from './zip-head'
 
 /** A package's entries by their `/` path, `mimetype` first. */
@@ -128,17 +134,23 @@ const LISTED = LIMITS.count + 64
 const NAME_BYTES = 255
 const PATH_BYTES = 1024
 
-const tooLarge = (path: string) =>
+const tooLarge = (path: string, limits = LIMITS) =>
   new PlatformError(
     `${path} makes the document folder larger than a package may be.`,
     'io-error',
     'Open file',
     {
       params: {
-        detail: `${path}: over ${LIMITS.count} files, ${LIMITS.entry} bytes a file or ${LIMITS.total} bytes in all`,
+        detail: `${path}: over ${limits.count} files, ${limits.entry} bytes a file or ${limits.total} bytes in all`,
       },
     },
   )
+
+/** the limits a package of `mimetype` is read again within (`FOLDER_LIMITS`), else the folder's */
+function limitsOf(mimetype: string | undefined): typeof LIMITS {
+  const own = mimetype === undefined ? undefined : FOLDER_LIMITS[mimetype]
+  return own ? { entry: own.maxPartBytes, total: own.maxTotalBytes, count: own.maxParts } : LIMITS
+}
 
 /**
  * Every file below the folder by its `/` path, dot-files and dot-folders skipped, within the
@@ -178,7 +190,7 @@ const sameBytes = (a: Uint8Array, b: Uint8Array) =>
   a.length === b.length && a.every((value, index) => value === b[index])
 
 /** the entries a package writes as text, which a checkout or an editor may give CRLF line ends */
-const TEXT_ENTRY = /\.(?:gdt|gst|json|txt|xml|rels|tsv)$|^mimetype$/
+export const TEXT_ENTRY = /\.(?:gdt|gst|json|txt|xml|rels|tsv)$|^mimetype$/
 
 const baseName = (path: string) => path.slice(path.lastIndexOf('/') + 1)
 /** the folder part of a path, with its final `/` (`''` at the top) */
@@ -419,12 +431,25 @@ async function planWrite(
   const sizeOf = async (path: string, found: Found) =>
     found.size ?? (await (await existing(parentOf(path))).size?.(found.name))
   const mimetype = packageMimetype(files)
-  const format = given ?? (mimetype ? packageFormat(mimetype) : undefined)
-  const owns = await previousOwner(
-    { names: [...listed.keys()], read: (path) => readListed(path) },
-    mimetype,
-    format,
-  )
+  const limits = limitsOf(mimetype)
+  const format = given ?? (mimetype ? await packageFormat(mimetype) : undefined)
+  // before anything is read: a folder its reader would refuse by the listed sizes (a file
+  // over the limit, more files or bytes than a package holds) is no package, and owns nothing
+  let held = 0
+  let readable = listed.size <= limits.count
+  for (const [path, found] of listed) {
+    const size = (await sizeOf(path, found)) ?? 0
+    held += size
+    if (size > limits.entry || held > limits.total) readable = false
+    if (!readable) break
+  }
+  const owns = readable
+    ? await previousOwner(
+        { names: [...listed.keys()], read: (path) => readListed(path) },
+        mimetype,
+        format,
+      )
+    : () => false
   const plan: Plan = { writes: [], removals: [], emptied: [], entries: new Map() }
   let total = 0
   for (const path of writeOrder(files)) {
@@ -454,7 +479,12 @@ async function planWrite(
     let out = text && lineEnds?.has(path) ? toCrlf(bytes, LIMITS.entry, path) : bytes
     let same = false
     if (found) {
-      if (!lineEnds && text) {
+      // a file the previous package does not list is never written over nor made the
+      // package's, even with the same bytes (the CLI's rule too)
+      if (!owns(path)) throw notInPlace(path)
+      // a medium is named by its bytes' hash: the same name holds the same bytes, never read
+      if (GLAD_MEDIA.test(path)) same = true
+      else if (!lineEnds && text) {
         // a folder whose read was not recorded: its text file read again, within the limit
         const before = await readListed(path)
         const kept = keepLineEnds(name, before, bytes, LIMITS.entry)
@@ -469,11 +499,9 @@ async function planWrite(
           same = before !== undefined && sameBytes(before, out)
         }
       }
-      // a file the previous package does not list is never written over
-      if (!same && !owns(path)) throw notInPlace(path)
     }
     total += out.length
-    if (out.length > LIMITS.entry || total > LIMITS.total) throw tooLarge(path)
+    if (out.length > limits.entry || total > limits.total) throw tooLarge(path, limits)
     node.children!.set(fold(name), { name, kind: 'file', planned: true })
     plan.entries.set(path, out)
     if (!same) plan.writes.push({ path, bytes: out })
@@ -516,14 +544,18 @@ async function planWrite(
   count(root, '')
   if (visible > LIMITS.count) throw tooLarge(dir.name)
   // the folder as it will be, the files the save keeps included, by their names and listed
-  // sizes (no medium read): within the reader's 2 GiB, and opened by the format's structural
-  // check, which reads only the text it needs
+  // sizes (no medium read): within the limits its reader opens it with (`FOLDER_LIMITS`: a
+  // file, the files, the bytes in all), and opened by the format's structural check, which
+  // reads only the text its reader reads
   const removed = new Set(plan.removals)
   const kept = [...listed].filter(([path]) => !plan.entries.has(path) && !removed.has(path))
+  if (plan.entries.size + kept.length > limits.count) throw tooLarge(dir.name, limits)
   let all = 0
   for (const bytes of plan.entries.values()) all += bytes.length
-  for (const [path, found] of kept)
-    if ((all += (await sizeOf(path, found)) ?? 0) > LIMITS.total) throw tooLarge(path)
+  for (const [path, found] of kept) {
+    const size = (await sizeOf(path, found)) ?? 0
+    if (size > limits.entry || (all += size) > limits.total) throw tooLarge(path, limits)
+  }
   const reason = await format?.refuses({
     names: [...plan.entries.keys(), ...kept.map(([path]) => path)],
     read: async (path) => plan.entries.get(path) ?? readListed(path),
