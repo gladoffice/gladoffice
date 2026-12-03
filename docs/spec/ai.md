@@ -212,8 +212,10 @@ key says so`.
 editor's first open` and `the AI mark stays out of the idle preload's likely and on-use lists`
     (`tools/tests/check-web-build-lazy.test.mjs`). Acceptance for a failed load: `PDF Ask AI and
 its presets appear without the AI mark when the mark cannot load`
-    (`apps/pdf/tests/app/pdf-ai-mark-failure.test.ts`) and `Slides Check spelling and Translate
-appear without the AI mark when the mark cannot load` (`packages/artboard/src/ai-mark-failure.test.ts`).
+    (`apps/pdf/tests/app/pdf-ai-mark-failure.test.ts`), `Slides Check spelling and Translate
+appear without the AI mark when the mark cannot load` (`packages/artboard/src/ai-mark-failure.test.ts`)
+    and `Sheets Ask AI on a selection appears without the AI mark when the mark cannot load`
+    (`apps/sheets/tests/ai-mark-failure.test.ts`; a failed load never takes the Sheets editor down).
     Browser acceptance (`e2e/web/ai-visibility.spec.ts`): `docs: no AI is visible until a
 provider is configured`, `sheets: no AI is visible until a provider is configured`,
     `slides: no AI is visible until a provider is configured`.

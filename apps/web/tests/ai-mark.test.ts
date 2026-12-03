@@ -67,15 +67,17 @@ it('every control that sends content to the AI provider shows the one AI mark', 
   const music = src('apps/music/src/MusicToolbar.svelte')
   expect(music).toContain("lazyPart(() => import('@gladoffice/ui/svelte/AiMark.svelte'))")
   expect(music.match(/<aiMark\.component\b/g)).toHaveLength(1)
-  // Sheets' Ask AI on a selection is React: the same span, path and tooltip
+  // Sheets' Ask AI on a selection is React: the same span, path and tooltip, loaded when shown
   const ask = src('apps/sheets/src/renderer/ai/AiSelectionAsk.tsx')
-  expect(ask).toContain("from '@gladoffice/ui/ai-mark'")
+  expect(ask).not.toContain("from '@gladoffice/ui/ai-mark'")
+  expect(ask).toContain("import('@gladoffice/ui/ai-mark')")
   expect(ask).toMatch(
-    /className="gladoffice-ai-mark"\s+style=\{markStyle\}\s+aria-hidden\s+title=\{tip\}/,
+    /className="gladoffice-ai-mark"\s+style=\{mark\.style\}\s+aria-hidden\s+title=\{mark\.tip\}/,
   )
   expect(ask).toContain('loadAiMarkStrings(lang)')
   expect(ask).toContain('AI_MARK_STYLE.split')
-  expect(ask).toContain('<path d={AI_MARK_PATH} />')
+  expect(ask).toContain('<path d={mark.path} />')
+  expect(ask.match(/<AiMark\b/g)).toHaveLength(1)
   // the earlier badges are gone
   for (const [file] of AI_CONTROLS) expect(src(file), file).not.toContain('copilot-badge')
 })

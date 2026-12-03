@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// docs/spec/ai.md, The AI mark: the mark is decorative, so a failed load of it never hides
+// Sheets' Ask AI on a selection and never takes the editor down.
+import { act, createElement } from 'react'
+import { createRoot } from 'react-dom/client'
+import { afterEach, expect, it, vi } from 'vitest'
+
+vi.mock('@gladoffice/ui/ai-mark', () => {
+  throw new Error('offline')
+})
+
+afterEach(() => document.body.replaceChildren())
+
+it('Sheets Ask AI on a selection appears without the AI mark when the mark cannot load', async () => {
+  // App.tsx loads the control on first use, as here
+  const { AiSelectionAsk } = await import('../src/renderer/ai/AiSelectionAsk')
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+  const anchor = {
+    pointer: { x: 120, y: 80 },
+    bounds: { left: 0, top: 0, right: 800, bottom: 600 },
+  }
+  await act(async () => {
+    root.render(
+      createElement(AiSelectionAsk, { anchor, range: 'A1:B4', onSend() {}, onDismiss() {} }),
+    )
+  })
+  await vi.dynamicImportSettled()
+  await act(async () => {})
+  const trigger = host.querySelector<HTMLButtonElement>('.ai-ask-trigger')!
+  expect(trigger).not.toBeNull()
+  // no mark and no held space for it once the load has failed
+  expect(trigger.querySelector('.gladoffice-ai-mark')).toBeNull()
+  expect(trigger.querySelector('[aria-hidden="true"]')).toBeNull()
+  await act(async () => trigger.click())
+  expect(host.querySelector('.ai-ask-pop')).not.toBeNull()
+  act(() => root.unmount())
+})
