@@ -994,7 +994,28 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     guard test refuses a literal workbook, relationships or content-types tag (such as
     `</sheets>` or `</Relationships>`) anywhere in the gateway's code, a new-package
     template (CSV import) aside. Pivot cache definitions, like worksheets and charts, are
-    the parts their Office relationship names, never a folder pattern. A save adds, duplicates and deletes
+    the parts their Office relationship names, never a folder pattern. Each relationships
+    part has one id allocator per save: an id handed out early (a new sheet's, written to
+    the workbook before its relationship) is reserved, so a later relationship in the same
+    save (dynamic-array metadata, styles) never takes it, and the repair pass never
+    renumbers a duplicate id that its source part references. A target resolves once by
+    the OPC rule (relative to the source part's folder, a leading `/` from the package
+    root, never with `xl/` stripped) to a stored entry, and every lookup and deletion uses
+    that entry: dropping the chain or deleting a sheet removes exactly the entries resolved,
+    a content-type override is matched to the entry its part name resolves to (`%24` and
+    `%2524` name different parts), and a relationships part in other capitals (`.RELS`)
+    has its owner found as any other. Attributes are read through the parsed element and
+    namespace URIs: a sheet's relationship id is the attribute in the Office relationships
+    namespace (never a vendor's `v:id`), namespace declarations are compared after their
+    character references are decoded, an attribute is rewritten as a whole attribute
+    (never as text inside another one's value), a defined name's formula is read as text
+    (CDATA included) and written escaped, and a namespace declaration is added on the
+    root's own start tag, never on markup inside a comment before it. A container is
+    removed as empty only when it holds no element at all (names inside
+    `mc:AlternateContent` count). The pivot source guard reads the cache by namespace and
+    path. A rename rewrites the formulas that were in the file; a formula typed in the same
+    save keeps the text the user typed. A duplicated sheet's relationships are those of
+    its own part's `_rels` part, wherever the part is stored. A save adds, duplicates and deletes
     sheets before it renames, and a rename rewrites every surviving part, the
     duplicates included. One part-name lookup serves every caller (worksheet and chart
     lookups, the parts a deleted sheet takes with it and those another part keeps): a
@@ -1111,6 +1132,23 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a row deletion shifts defined names in a prefixed workbook with a comment`,
     `a hyperlink is added to a prefixed relationships part with a comment`,
     `a pivot cache stored under another name still guards its source sheet`,
+    `a new sheet and the workbook's first dynamic-array formula keep their own relationships`,
+    `deleting a sheet never removes the part another sheet resolves to`,
+    `dropping the calculation chain keeps a part stored under the same name in other capitals`,
+    `deleting a part keeps the override of a part whose name differs only by a percent escape`,
+    `deleting a sheet keeps a picture a relationship part in other capitals names`,
+    `deleting a sheet keeps a picture named under a namespace spelled with a character reference`,
+    `duplicating a sheet stored at a custom path reads its own relationships part`,
+    `a sheet's relationship id is the attribute in the Office relationships namespace`,
+    `a new sheet's relationships prefix is declared on the workbook root, never in a comment`,
+    `a prefixed pivot cache with a comment still guards and follows its source sheet`,
+    `renumbering a sheet-scoped name changes its scope, never text inside another attribute`,
+    `a sheet rename rewrites a defined name stored as CDATA as text`,
+    `a tab reorder keeps defined names held in alternate content`,
+    `a formula typed on a new sheet named like the renamed one keeps its text`,
+    `keeps media another drawing names in other capitals` (drawing edits),
+    `an added override takes the content-types namespace under the Types element's own prefix`,
+    `a duplicate relationship id the source references is never renumbered` (ooxml-repair),
     `a save never adds a part whose name differs from an existing one only in letter case`,
     `a new sheet is never given the name of a part spelled with other capitals`,
     `a sheet added next to single-quoted sheet ids gets an id of its own`,
