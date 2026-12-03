@@ -4,7 +4,8 @@ import JSZip from 'jszip'
 import {
   assertDeclaredSizesWithinLimits,
   assertZipInflatesWithinLimits,
-  readVerifiedZipDirectory,
+  DEFAULT_ZIP_LIMITS,
+  readCentralDirectory,
   type CentralEntry,
 } from '@gladoffice/zip-gate'
 import { needsOoxmlNormalization, normalizeOoxmlXml } from './ooxml-normalize'
@@ -44,7 +45,12 @@ function neutralizeUnicodePathFields(bytes: Uint8Array, entries: CentralEntry[])
       at += 4 + length
     }
   }
-  return out ?? bytes
+  if (!out) return bytes
+  // Consumers of the original file must see the same part data as the metered copy.
+  const directoryStart = entries[0]!.header.byteOffset - bytes.byteOffset
+  if (entries.some((entry) => entry.dataStart + entry.csize > directoryStart))
+    throw new Error('zip: part data overlaps the directory containing a Unicode Path field')
+  return out
 }
 
 /**
@@ -95,10 +101,11 @@ async function normalizeOoxmlParts(zip: JSZip): Promise<void> {
 
 /** Load a docx/zip resolving part names the way Word does. */
 export async function loadDocxZip(bytes: Uint8Array): Promise<JSZip> {
-  const entries = await readVerifiedZipDirectory(bytes)
+  const entries = readCentralDirectory(bytes, DEFAULT_ZIP_LIMITS.maxParts)
+  assertDeclaredSizesWithinLimits(entries)
   const prepared = neutralizeUnicodePathFields(bytes, entries)
   // JSZip must see the exact bytes that passed the gate, including any rewritten fields.
-  if (prepared !== bytes) await assertZipInflatesWithinLimits(prepared)
+  await assertZipInflatesWithinLimits(prepared)
   const zip = await JSZip.loadAsync(prepared)
   assertZipWithinLimits(zip)
   await normalizeOoxmlParts(zip)

@@ -2,7 +2,9 @@
 // `inspect` and `clean` (docs/spec/office-hidden-data.md, Acceptance).
 import { copyFileSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { PACKAGE_LIMITS } from '../src/limits'
+import * as fs from '../src/fs'
 import { run, tempDir } from './helpers'
 
 const FIXTURES = join(__dirname, '../../ooxml-repair/tests/fixtures')
@@ -93,4 +95,48 @@ describe('gladoffice inspect and clean', () => {
     expect(readFileSync(path).equals(before)).toBe(true)
     expect((await run(['clean', path, '--json'])).code).toBe(1)
   })
+})
+
+it('inspects the checked snapshot without rereading the path', async () => {
+  const path = copy('hidden-data.xlsx')
+  const read = vi.spyOn(fs, 'readInput')
+  try {
+    expect(await ids(path)).toContain('hidden-sheets')
+    expect(read.mock.calls.filter(([name]) => name === path)).toHaveLength(1)
+  } finally {
+    read.mockRestore()
+  }
+})
+
+it('enforces the workbook budget on the snapshot passed to inspect', async () => {
+  const path = copy('hidden-data.xlsx')
+  const limit = PACKAGE_LIMITS.xlsx.maxTotalBytes
+  const readInput = fs.readInput
+  const read = vi.spyOn(fs, 'readInput').mockImplementation((name) => {
+    const bytes = readInput(name)
+    // Only the in-memory check sees this budget.
+    PACKAGE_LIMITS.xlsx.maxTotalBytes = 1
+    return bytes
+  })
+  try {
+    expect((await run(['inspect', path, '--json'])).json().code).toBe('resource_limit')
+  } finally {
+    PACKAGE_LIMITS.xlsx.maxTotalBytes = limit
+    read.mockRestore()
+  }
+})
+
+it('checks the Office family of the inspection snapshot', async () => {
+  const path = copy('hidden-data.xlsx')
+  const read = vi
+    .spyOn(fs, 'readInput')
+    .mockReturnValue(readFileSync(join(FIXTURES, 'hidden-data.pptx')))
+  try {
+    expect((await run(['inspect', path, '--json'])).json()).toMatchObject({
+      code: 'invalid_file',
+      detail: { found: 'pptx', expected: 'xlsx' },
+    })
+  } finally {
+    read.mockRestore()
+  }
 })

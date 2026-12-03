@@ -234,8 +234,11 @@ export function packPackage(files: PackageFiles): Uint8Array {
 }
 
 /** The entries of a package's ZIP form, within the platform's limits, folders left out. */
-export function unpackPackage(bytes: Uint8Array): PackageFiles {
-  const entries = unzipCapped(bytes, LIMITS)
+export function unpackPackage(
+  bytes: Uint8Array,
+  select?: (name: string, size: number) => boolean,
+): PackageFiles {
+  const entries = unzipCapped(bytes, LIMITS, select)
   return new Map(Object.entries(entries).filter(([name]) => !name.endsWith('/')))
 }
 

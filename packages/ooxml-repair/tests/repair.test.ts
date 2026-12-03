@@ -244,3 +244,15 @@ describe('repairPackage', () => {
     ])
   })
 })
+
+it('refuses an over-budget package before repairing an original workbook', async () => {
+  const { DEFAULT_ZIP_LIMITS } = await import('@gladoffice/zip-gate')
+  const before = DEFAULT_ZIP_LIMITS.maxParts
+  Object.assign(DEFAULT_ZIP_LIMITS, { maxParts: 1 })
+  try {
+    const bytes = zipSync({ 'xl/workbook.xml': strToU8('<workbook/>'), 'a.txt': strToU8('A') })
+    await expect(repairPackage(bytes, 'xlsx')).rejects.toThrow(/limit/)
+  } finally {
+    Object.assign(DEFAULT_ZIP_LIMITS, { maxParts: before })
+  }
+})

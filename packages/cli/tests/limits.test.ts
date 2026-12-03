@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { writeZip } from '@gladoffice/docx-engine/zip-splice'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DOCX_ZIP_LIMITS } from '@gladoffice/docx-engine'
 import { PPTX_ZIP_LIMITS } from '@gladoffice/pptx-engine'
 import { XLSX_ZIP_LIMITS } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
@@ -283,4 +284,37 @@ describe('package limits', () => {
       maxPartBytes: XLSX_ZIP_LIMITS.maxTotalBytes,
     })
   })
+})
+
+it('reads an empty deflated directory in bounded chunks', () => {
+  const data = Buffer.alloc(80 * 1024, Buffer.from([0, 0, 0, 255, 255]))
+  data[data.length - 5] = 1
+  const bytes = writeZip([
+    {
+      data,
+      meta: {
+        name: 'word/',
+        nameBytes: Buffer.from('word/'),
+        method: 8,
+        flags: 0,
+        crc: 0,
+        csize: data.length,
+        usize: 0,
+        verMade: 20,
+        verNeed: 20,
+        time: 0,
+        date: 0,
+        intAttr: 0,
+        extAttr: 0,
+      },
+    },
+  ])
+  const path = file('empty-folder.zip', bytes)
+  const allocations = vi.spyOn(Buffer, 'alloc')
+  try {
+    expect(readZipDirectory(path)).toMatchObject({ count: 1, entries: [] })
+    expect(Math.max(...allocations.mock.calls.map(([size]) => size))).toBeLessThan(data.length)
+  } finally {
+    allocations.mockRestore()
+  }
 })

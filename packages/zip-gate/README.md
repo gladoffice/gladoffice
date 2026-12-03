@@ -16,7 +16,8 @@ One export, `.` (`src/index.ts`):
 - `assertDeclaredSizesWithinLimits`: reserves each declared size against the total before
   inflation. The metered gate then rejects any entry that exceeds its reservation.
 - `readVerifiedZipDirectory`: the metered gate with the checked records as its result,
-  including the central extra fields the DOCX loader needs.
+  including the central extra fields. The DOCX loader uses `readCentralDirectory` to locate
+  Unicode Path fields before it meters the prepared bytes.
 - `DEFAULT_ZIP_LIMITS` (10,000 parts, 256 MB per part, 512 MB in all), `ZipLimits`.
 - `decompressionStream`, `streamBytes` (`src/byte-stream.ts`).
 - `readCentralDirectory`, `CentralEntry` (`src/central-directory.ts`, a GladOffice addition):

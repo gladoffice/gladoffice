@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { assertPackageWithinLimits } from '../limits'
 import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { flagBool, flagString } from '../args'
@@ -131,11 +132,12 @@ async function read(
   // a .gladsheet stores no cached values: the engine calculates them for the read
   const { rows, formulas, info, ...data } = await withSheetFile(
     path,
-    async (xlsx) => ({
-      ...(await readSheet(xlsx, options)),
-      // the file's Info (docs/spec/document-info.md, CLI and MCP)
-      info: readDocInfo(readInput(xlsx)),
-    }),
+    async (xlsx) => {
+      const data = await readSheet(xlsx, options)
+      const bytes = readInput(xlsx)
+      assertPackageWithinLimits(bytes, 'xlsx')
+      return { ...data, info: readDocInfo(bytes) }
+    },
     { computed: true },
   )
   const filled = rows.filter((r) => r.some((v) => v !== null)).length
@@ -285,6 +287,7 @@ async function applyOps(
   const mode = batchMode(args)
   const { outcome: r, failures, applied } = await runBatch(source, ops, mode, args, ctx, input.xlsx)
   const info = docInfoPatch(ops)
+  if (info) assertPackageWithinLimits(source, 'xlsx')
   const counts = batchCounts(ops.length, applied, failures.length)
   const detail: Record<string, unknown> = {
     ...aliasedDetail(aliased),

@@ -8,11 +8,13 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import { unzipSync } from 'fflate'
+import '../../../packages/templates/tools/lib/ts-imports.mjs'
 import {
   assetName,
   forEachPictureSource,
 } from '../../../packages/templates/scripts/picture-sources.mjs'
+
+const { unzipCapped } = await import('@gladoffice/platform/unzip-capped')
 
 export const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 
@@ -73,16 +75,16 @@ export function readZip(path) {
 }
 
 /** The zip's entries as `{ path: Uint8Array }`; refuses names outside the delivery layout. */
-export function unpack(bytes) {
-  const entries = unzipSync(new Uint8Array(bytes))
-  const files = {}
+export function unpack(bytes, caps) {
   const problems = []
-  for (const [path, data] of Object.entries(entries)) {
-    if (path.endsWith('/')) continue
-    if (path.includes('..') || path.startsWith('/') || !ALLOWED.some((re) => re.test(path)))
+  const files = unzipCapped(bytes, caps, (path) => {
+    if (path.endsWith('/')) return false
+    if (path.includes('..') || path.startsWith('/') || !ALLOWED.some((re) => re.test(path))) {
       problems.push(`unexpected file in the delivery: ${path}`)
-    else files[path] = data
-  }
+      return false
+    }
+    return true
+  })
   return { files, problems }
 }
 

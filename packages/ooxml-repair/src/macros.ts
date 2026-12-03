@@ -2,6 +2,7 @@
 // Macros out of a package (docs/spec/gladsheet.md, Macros): an .xlsx, .docx or .pptx never
 // holds a VBA project. Docs, Sheets and the CLI drop it with this one helper when a
 // macro-enabled document is saved in a format without macros.
+import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
 import { resolveTarget } from './package'
 import { attr, children, parse, serialize, setAttr, touch, type El } from './xml'
 import { entryTimes } from './zip'
@@ -51,6 +52,7 @@ export async function dropMacros(
   { asDocument = false } = {},
 ): Promise<Uint8Array> {
   const { unzipSync, zipSync } = await import('fflate')
+  await assertZipInflatesWithinLimits(bytes)
   const parts = unzipSync(bytes)
   const removed = new Set<string>()
   const rewritten = new Map<string, Uint8Array>()

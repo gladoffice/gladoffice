@@ -844,9 +844,20 @@ export async function createSheetsBridge(
     },
     // File › Document properties' Info (docs/spec/document-info.md, Editors)
     docInfo: {
-      read: async (): Promise<DocInfo> =>
-        chosenInfo ??
-        (await import('@gladoffice/ooxml-repair/doc-info')).readDocInfo(current.file.bytes),
+      read: async (): Promise<DocInfo> => {
+        if (chosenInfo) return chosenInfo
+        const { propertyParts, readDocInfo } = await import('@gladoffice/ooxml-repair/doc-info')
+        const bytes = current.file.bytes
+        const names = new Set((await client.archiveManifest(bytes)).map((entry) => entry.name))
+        const rels = '_rels/.rels'
+        if (!names.has(rels)) return {}
+        const [root] = await client.readEntries(bytes, [rels])
+        const wanted = Object.values(propertyParts(new TextDecoder().decode(root!.bytes))).filter(
+          (name) => names.has(name),
+        )
+        const parts = wanted.length ? await client.readEntries(bytes, wanted) : []
+        return readDocInfo(new Map([root!, ...parts].map((entry) => [entry.name, entry.bytes])))
+      },
       choose(info: DocInfo): void {
         chosenInfo = info
         context.onDirty(true)

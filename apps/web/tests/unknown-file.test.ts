@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { zipSync, strToU8 } from 'fflate'
 import { routeFile } from '../src/route-file'
-import { sniffFile } from '../src/unknown-file'
+import { documentKind, sniffFile } from '../src/unknown-file'
 import { gladFile } from './glad-file'
 
 const bytes = (...parts: (string | number[])[]) =>
@@ -199,4 +199,12 @@ describe('routing', () => {
     // the old notice stays for an empty file
     expect(await routeFile(file('empty.bin', new Uint8Array()))).toBeUndefined()
   })
+})
+
+it('skips legacy routing for a package over its entry limit', async () => {
+  const extras = Object.fromEntries(
+    Array.from({ length: 20_000 }, (_, i) => [`part${i}`, new Uint8Array()]),
+  )
+  const archive = zipSync({ 'document.json': strToU8('{"kind":"video"}'), ...extras }, { level: 0 })
+  expect(await documentKind(archive)).toBeUndefined()
 })

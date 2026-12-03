@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Inspect and remove hidden data (docs/spec/office-hidden-data.md): the entry the editors
 // load on use and the CLI calls. DOM-free.
+import { checkedOfficeZip } from '../zip'
 import {
   customXml,
   externalLinks,
@@ -59,6 +60,7 @@ const HANDLERS: Record<Kind, Partial<Record<HiddenCategory, Handler>>> = {
 
 /** The categories a package holds, in list order; none for bytes that are not a package. */
 export async function inspectHiddenData(bytes: Uint8Array, kind: Kind): Promise<HiddenFinding[]> {
+  if (!(await checkedOfficeZip(bytes, kind))) return []
   const pkg = Pkg.open(bytes)
   if (!pkg) return []
   const out: HiddenFinding[] = []
@@ -78,7 +80,7 @@ export async function removeHiddenData(
   kind: Kind,
   categories: readonly HiddenCategory[],
 ): Promise<Uint8Array> {
-  if (!categories.length) return bytes
+  if (!categories.length || !(await checkedOfficeZip(bytes, kind))) return bytes
   const pkg = Pkg.open(bytes)
   if (!pkg) return bytes
   for (const category of HIDDEN_DATA_CATEGORIES) {

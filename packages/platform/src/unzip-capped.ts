@@ -11,7 +11,7 @@
  * fill exactly what it declared (security reviews 2026-11-13, 2026-12-02 and 2026-12-03).
  */
 import { Inflate, strFromU8 } from 'fflate'
-import { readCentralDirectory } from '@gladoffice/zip-gate'
+import { DEFAULT_ZIP_LIMITS, readCentralDirectory, ZipLimitError } from '@gladoffice/zip-gate'
 
 export interface UnzipCaps {
   /** bytes an entry may declare */
@@ -43,7 +43,12 @@ interface InflateState {
  * input left after the end of the DEFLATE stream (fflate would copy that tail again on every
  * later step).
  */
-function inflateExactly(data: Uint8Array, size: number, name: string): Uint8Array {
+export function inflateExactly(
+  read: (offset: number, length: number) => Uint8Array,
+  compressed: number,
+  size: number,
+  name: string,
+): Uint8Array {
   const out = new Uint8Array(size)
   let filled = 0
   let over = false
@@ -58,26 +63,42 @@ function inflateExactly(data: Uint8Array, size: number, name: string): Uint8Arra
   let left = 0
   try {
     for (let at = 0; ;) {
-      const chunk = data.subarray(at, at + STEP)
+      const length = Math.min(STEP, compressed - at)
+      const chunk = read(at, length)
+      if (chunk.length !== length) throw new Error('unexpected end of file')
       at += chunk.length
-      inflate.push(chunk, at >= data.length)
+      inflate.push(chunk, at >= compressed)
       if (over) break
       if (state.s.f && !state.s.l) {
-        left = state.p.length - (state.s.p & 7 ? 1 : 0) + (data.length - at)
+        left = state.p.length - (state.s.p & 7 ? 1 : 0) + (compressed - at)
         break
       }
-      if (at >= data.length) break
+      if (at >= compressed) break
     }
   } catch (error) {
     refuse(`${name} cannot be inflated (${error instanceof Error ? error.message : error})`)
   }
-  if (over || filled !== size)
-    refuse(`${name} holds ${over ? 'more' : 'fewer'} bytes than it declares`)
+  if (over)
+    throw new ZipLimitError(`${name} holds more bytes than it declares`, {
+      entry: name,
+      limit: size,
+    })
+  if (filled !== size) refuse(`${name} holds fewer bytes than it declares`)
   if (left > 0) refuse(`${name} keeps ${left} compressed bytes after its end`)
   return out
 }
 
-export function unzipCapped(bytes: Uint8Array, caps: UnzipCaps): Record<string, Uint8Array> {
+const DEFAULT_CAPS = {
+  entry: DEFAULT_ZIP_LIMITS.maxPartBytes,
+  total: DEFAULT_ZIP_LIMITS.maxTotalBytes,
+  count: DEFAULT_ZIP_LIMITS.maxParts,
+}
+
+export function unzipCapped(
+  bytes: Uint8Array,
+  caps: UnzipCaps = DEFAULT_CAPS,
+  select?: (name: string, size: number) => boolean,
+): Record<string, Uint8Array> {
   let entries
   try {
     entries = readCentralDirectory(bytes, caps.count)
@@ -89,23 +110,35 @@ export function unzipCapped(bytes: Uint8Array, caps: UnzipCaps): Record<string, 
   for (const entry of entries) {
     // a stored entry is its compressed bytes, whatever it declares uncompressed
     const size = Math.max(entry.usize, entry.method === 0 ? entry.csize : 0)
+    if (entry.directory && size) refuse(`directory entry ${entry.name} carries data`)
     total += size
     if (size > caps.entry || total > caps.total)
       refuse(
         `${entry.name} declares ${size} bytes (limits ${caps.entry} an entry, ${caps.total} in all)`,
       )
   }
-  const files: Record<string, Uint8Array> = {}
+  const files: Record<string, Uint8Array> = Object.create(null)
   for (const entry of entries) {
     const name = strFromU8(entry.rawName, !(entry.flags & 0x800))
+    const selected = !select || select(name, entry.usize)
+    if (!selected && !entry.directory) continue
     const data = bytes.subarray(entry.dataStart, entry.dataStart + entry.csize)
     let out: Uint8Array
-    if (entry.method === 0) out = data.slice()
-    else if (entry.method === 8) out = inflateExactly(data, entry.usize, name)
+    if (entry.method === 0) {
+      if (data.length !== entry.usize)
+        refuse(
+          `${name} holds ${data.length > entry.usize ? 'more' : 'fewer'} bytes than it declares`,
+        )
+      out = new Uint8Array(data)
+    } else if (entry.method === 8)
+      out = inflateExactly(
+        (at, length) => data.subarray(at, at + length),
+        data.length,
+        entry.usize,
+        name,
+      )
     else return refuse(`${name} uses compression method ${entry.method}`)
-    if (out.length !== entry.usize)
-      refuse(`${name} holds ${out.length > entry.usize ? 'more' : 'fewer'} bytes than it declares`)
-    files[name] = out
+    if (selected) files[name] = out
   }
   return files
 }

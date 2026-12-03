@@ -204,7 +204,15 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     A shorter result still consumes that reservation, and a longer result is refused. The
     CLI package reader and both DOCX readers use the same directory checks, counting
     directories toward the entry limit. The file-backed readers check the directory before
-    reading part data, and cap each inflate at the entry's declaration.
+    reading part data, and cap each inflate at the entry's declaration. They read deflated
+    directories in bounded input chunks and stop on the first output. Lazy DOCX accepts
+    the ZIP64 layouts resolved by the shared directory reader. DOCX neutralizes Unicode
+    Path fields using checked metadata, then meters the final bytes once. The rewritten
+    directory must be separate from the part data retained for an unchanged save.
+    XPS, FBZ, legacy .glad routing and external asset imports reserve the archive total
+    before extraction, including entries skipped by a filter. Sheets reads Document
+    Properties through the workbook engine. Readers that unzip original Office files,
+    including inspection and save-time repair, check the same bytes they open.
 
     Acceptance tests
 
@@ -212,6 +220,17 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     - `the CLI refuses a directory with a nonzero declaration before inflating parts`
     - `the lazy DOCX reader counts directories before reading the central directory`
     - `the DOCX loader refuses an over-budget total before inflating the first part`
+    - `reads an empty deflated directory in bounded chunks`
+    - `opens a ZIP64 document for lazy media`
+    - `meters a document with a Unicode Path field once`
+    - `refuses an XPS over the package entry limit`
+    - `refuses an FBZ over the package entry limit`
+    - `skips legacy routing for a package over its entry limit`
+    - `reads workbook properties from the engine's checked parts`
+    - `inspects the checked snapshot without rereading the path`
+    - `reserves the total before extracting a delivery or model kit`
+    - `refuses an over-budget package before repairing an original workbook`
+    - `checks the package budget before unpacking a template delta`
 - **The converter:** LibreOffice built for WebAssembly, served from our own origin,
   loaded in a hidden same-origin frame (not a worker; see below) only when such a file
   is opened or saved. It turns doc, ppt, xls, odt, odp, ods and rtf into OOXML for the

@@ -5,8 +5,10 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, posix } from 'node:path'
-import { unzipSync } from 'fflate'
+import '../../../packages/templates/tools/lib/ts-imports.mjs'
 import { download, getJson, getText } from '../lib/net.mjs'
+
+const { unzipCapped } = await import('@gladoffice/platform/unzip-capped')
 
 export const kitUrl = (kit) => `https://kenney.nl/assets/${kit}`
 
@@ -26,14 +28,16 @@ export async function downloadKit(kit, dir) {
 }
 
 /** The zip's entries we may read: the licence and the GLB/glTF models and their files. */
-export function readKit(zipPath) {
+export function readKit(zipPath, caps) {
   const wanted = (name) =>
     /(^|\/)License\.txt$/i.test(name) ||
     /\/(GLB|GLTF) format\//i.test(name) ||
     /^Models\/.*\.(glb|gltf|bin|png|jpe?g|webp)$/i.test(name)
-  const files = unzipSync(new Uint8Array(readFileSync(zipPath)), {
-    filter: (file) => wanted(file.name) && file.originalSize < 64 * 1024 * 1024,
-  })
+  const files = unzipCapped(
+    readFileSync(zipPath),
+    caps,
+    (name, size) => wanted(name) && size < 64 * 1024 * 1024,
+  )
   return new Map(Object.entries(files).map(([name, bytes]) => [name, Buffer.from(bytes)]))
 }
 

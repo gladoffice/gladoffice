@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -154,4 +154,47 @@ describe('the lazy-media entry reader inherits the shared zip limits', () => {
       await zip.close()
     }
   })
+})
+
+it('opens a ZIP64 document for lazy media', async () => {
+  const source = readFileSync(
+    join(__dirname, '../../../apps/docs/tests/pagination-corpus/docx/01-simple-english.docx'),
+  )
+  const eocd = source.length - 22
+  const record = Buffer.alloc(56)
+  record.writeUInt32LE(0x06064b50)
+  record.writeBigUInt64LE(44n, 4)
+  record.writeUInt16LE(45, 12)
+  record.writeUInt16LE(45, 14)
+  record.writeBigUInt64LE(BigInt(source.readUInt16LE(eocd + 8)), 24)
+  record.writeBigUInt64LE(BigInt(source.readUInt16LE(eocd + 10)), 32)
+  record.writeBigUInt64LE(BigInt(source.readUInt32LE(eocd + 12)), 40)
+  record.writeBigUInt64LE(BigInt(source.readUInt32LE(eocd + 16)), 48)
+  const locator = Buffer.alloc(20)
+  locator.writeUInt32LE(0x07064b50)
+  locator.writeBigUInt64LE(BigInt(eocd), 8)
+  locator.writeUInt32LE(1, 16)
+  source.fill(0xff, eocd + 8, eocd + 20)
+  const zip = await openZipFile(
+    await tempDocx(
+      Buffer.concat([source.subarray(0, eocd), record, locator, source.subarray(eocd)]),
+    ),
+  )
+  try {
+    expect(zip.entries.get('word/document.xml')?.usize).toBeGreaterThan(0)
+  } finally {
+    await zip.close()
+  }
+})
+
+it('reads an empty deflated directory in bounded chunks', async () => {
+  // Legal empty stored DEFLATE blocks, followed by the final empty block.
+  const data = Buffer.alloc(80 * 1024, Buffer.from([0, 0, 0, 255, 255]))
+  data[data.length - 5] = 1
+  const directory = entry('word/', data, { usize: 0 })
+  directory.meta.method = 8
+  const source = bufferSource(writeZip([directory, docEntry()]))
+  const reads = vi.spyOn(source, 'read')
+  expect((await readZipEntries(source, LIMITS)).map((e) => e.name)).toContain('word/document.xml')
+  expect(Math.max(...reads.mock.calls.map(([, length]) => length))).toBeLessThan(data.length)
 })

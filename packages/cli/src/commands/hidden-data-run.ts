@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // `inspect` and `clean` (docs/spec/office-hidden-data.md, CLI and MCP).
-import { basename } from 'node:path'
+import { basename, extname } from 'node:path'
 import { officeKind } from '@gladoffice/ooxml-repair'
 import {
   HIDDEN_DATA_CATEGORIES,
@@ -10,6 +10,7 @@ import {
   removeHiddenData,
   type HiddenCategory,
 } from '@gladoffice/ooxml-repair/hidden-data'
+import { assertOfficeInput } from '../sniff'
 import { flagBool, flagString } from '../args'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import type { CommandDef } from '../registry'
@@ -28,12 +29,14 @@ function opened(args: Parameters<CommandDef['run']>[0], ctx: Parameters<CommandD
         suggestion: 'pass a .docx, .xlsx or .pptx file (or a macro or template variant)',
       },
     )
-  return { path, kind, bytes: readInput(path) }
+  const bytes = readInput(path)
+  assertOfficeInput(path, extname(path).slice(1).toLowerCase(), kind, bytes)
+  return { path, kind, bytes }
 }
 
 export const inspect: CommandDef['run'] = async (args, ctx) => {
-  const { path, kind } = opened(args, ctx)
-  const found = await inspectHiddenData(readInput(path), kind)
+  const { path, kind, bytes } = opened(args, ctx)
+  const found = await inspectHiddenData(bytes, kind)
   const categories = found.map((f) => ({
     id: f.category,
     count: f.count,

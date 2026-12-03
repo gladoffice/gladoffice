@@ -17,7 +17,7 @@ import { basename, join } from 'node:path'
 import { GLADDOC_MIMETYPE, isGladdocZip } from '@gladoffice/gladdoc/sniff'
 import { GLADSHEET_MIMETYPE, isGladsheetZip } from '@gladoffice/gladsheet/sniff'
 import { isGladPackage } from '@gladoffice/platform/zip-head'
-import { FAMILY, readZipDirectory, readZipEntryText } from './limits'
+import { FAMILY, PACKAGE_LIMITS, readZipDirectory, readZipEntryText } from './limits'
 import { CliError, EXIT } from './result'
 
 export type OfficeFamily = 'docx' | 'xlsx' | 'pptx'
@@ -54,7 +54,9 @@ function withOpen<T>(path: string, read: (fd: number, size: number) => T): T | u
 }
 
 /** The first `length` bytes of an open file. */
-function headOf(fd: number, length: number): Buffer {
+function headOf(fd: number | Uint8Array, length: number): Buffer {
+  if (typeof fd !== 'number')
+    return Buffer.from(fd.buffer, fd.byteOffset, Math.min(length, fd.byteLength))
   const buf = Buffer.alloc(length)
   return buf.subarray(0, readSync(fd, buf, 0, length, 0))
 }
@@ -112,7 +114,7 @@ const MAIN_TYPE: [RegExp, OfficeFamily][] = [
  * the engines resolve it (docx-engine resolveMainDocumentPath).
  */
 function mainPartByRelationship(
-  fd: number,
+  fd: number | Uint8Array,
   entries: NonNullable<ReturnType<typeof readZipDirectory>>['entries'],
 ): OfficeFamily | undefined {
   const find = (name: string) => entries.find((e) => e.name === name)
@@ -142,7 +144,7 @@ const sniffOffice = (path: string): Sniffed =>
   withOpen(path, sniffOpen) ?? { problem: 'is not a regular file' }
 
 /** `sniffOffice` on the open file `fd` of `size` bytes. */
-function sniffOpen(fd: number, size: number): Sniffed {
+function sniffOpen(fd: number | Uint8Array, size: number, family?: OfficeFamily): Sniffed {
   if (size === 0) return { problem: 'is empty (0 bytes)' }
   const start = headOf(fd, 512)
   if (isGladPackage(start))
@@ -161,7 +163,7 @@ function sniffOpen(fd: number, size: number): Sniffed {
         'is a GladOffice workbook (.gladsheet), not an Office package; read it with `gladoffice sheet read` or make an .xlsx with `gladoffice convert <file> --to xlsx`',
     }
   if (start[0] === 0x50 && start[1] === 0x4b) {
-    const dir = readZipDirectory(fd)
+    const dir = readZipDirectory(fd, family && PACKAGE_LIMITS[family])
     if (!dir)
       return {
         problem:
@@ -238,15 +240,20 @@ export function sniffFormat(path: string): OfficeFamily | 'pdf' | 'glad' | undef
  * or than its own extension says. A file whose extension is not an Office one and that is not
  * a ZIP package is left to the command (sheet read takes a CSV).
  */
-export function assertOfficeInput(path: string, ext: string, expected?: OfficeFamily): void {
+export function assertOfficeInput(
+  path: string,
+  ext: string,
+  expected?: OfficeFamily,
+  bytes?: Uint8Array,
+): void {
   const named = FAMILY[ext]
   const want = expected ?? named
   if (!want) return
   // a .gladdoc under any name is a Word document to the docs commands (formats/gladdoc.ts),
   // a .gladsheet a workbook to the sheet commands (formats/gladsheet.ts)
-  if (want === 'docx' && packageForm(path, 'gladdoc')) return
-  if (want === 'xlsx' && packageForm(path, 'gladsheet')) return
-  const found = sniffOffice(path)
+  if (!bytes && want === 'docx' && packageForm(path, 'gladdoc')) return
+  if (!bytes && want === 'xlsx' && packageForm(path, 'gladsheet')) return
+  const found = bytes ? sniffOpen(bytes, bytes.length, want) : sniffOffice(path)
   const name = basename(path)
   if ('problem' in found) {
     if (!named) return

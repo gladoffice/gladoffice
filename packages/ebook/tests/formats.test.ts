@@ -51,6 +51,14 @@ describe('FBZ', () => {
   const fb2 = strToU8(FB2)
   const fbz = zipSync({ 'Tale.FB2': fb2 })
 
+  it('refuses an FBZ over the package entry limit', () => {
+    const extras = Object.fromEntries(
+      Array.from({ length: 10_000 }, (_, i) => [`part${i}`, new Uint8Array()]),
+    )
+    const archive = zipSync({ 'tale.fb2': fb2, ...extras }, { level: 0 })
+    expect(() => innerBook(officeFile('tale.fbz', archive))).toThrow(/limit/)
+  })
+
   it('an FBZ opens as the FB2 inside it', async () => {
     expect(EXTENSIONS).toContain('fbz')
     const inner = innerBook(officeFile('tale.fbz', fbz))

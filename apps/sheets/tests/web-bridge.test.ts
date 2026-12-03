@@ -10,6 +10,13 @@ import type { OfficeFile } from '@gladoffice/platform'
 import type { SheetsConvertApi } from '../src/web/sheets-converter'
 import { repairPackage } from '@gladoffice/ooxml-repair'
 
+import { XlsxTestEngine } from './xlsx-wasm-engine'
+
+const archive = new XlsxTestEngine()
+const checkedEntries = vi.fn(async (bytes: Uint8Array, names: string[]) =>
+  (await archive.archive()).readEntries(bytes, names),
+)
+
 const worker = vi.hoisted(() => ({
   opened: [] as string[],
   closed: [] as string[],
@@ -69,6 +76,10 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       } finally {
         worker.inTask = false
       }
+    }
+    readEntries = checkedEntries
+    async archiveManifest(bytes: Uint8Array) {
+      return (await archive.archive()).archiveManifest(bytes)
     }
     async open(bytes: Uint8Array, name: string) {
       if (worker.failOpen.has(name)) throw new Error(`cannot open ${name}`)
@@ -266,7 +277,7 @@ beforeEach(() => {
 })
 
 describe('saving through the shell', () => {
-  it('a save writes the chosen Info and leaves an unchanged file as it was', async () => {
+  it("reads workbook properties from the engine's checked parts", async () => {
     // a workbook package whose core.xml names a title (docs/spec/document-info.md)
     const zip = new JSZip()
     zip.file(
@@ -286,6 +297,7 @@ describe('saving through the shell', () => {
     const { bridge, onDirty } = await mount({ file: { ...book(), bytes } })
     const { readDocInfo } = await import('@gladoffice/ooxml-repair/doc-info')
     expect(await bridge.docInfo.read()).toEqual({ title: 'Budget' })
+    expect(checkedEntries).toHaveBeenCalledWith(bytes, ['docProps/core.xml'])
     // no choice: the save is as before
     const plain = (await bridge.save()).bytes
     expect(readDocInfo(plain)).toEqual({ title: 'Budget' })

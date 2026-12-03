@@ -229,3 +229,13 @@ test('a small zip is read whole only within what its entries may declare', () =>
   expect(() => unzipCapped(many, { entry: 1024, total: 4096, count: 100 })).toThrow(/zip rejected/)
   expect(() => unzipCapped(many, { entry: 1024, total: 1 << 20, count: 8 })).toThrow(/zip rejected/)
 })
+
+test('reserves skipped entries without inflating them', () => {
+  const zip = zipSync({ 'cover.bin': strToU8('cover'), 'book.fb2': strToU8('book') })
+  const select = (name: string) => name === 'book.fb2'
+  const caps = { entry: 8, count: 2, total: 9 }
+  work.bytes = 0
+  expect(unzipCapped(zip, caps, select)).toEqual({ 'book.fb2': strToU8('book') })
+  expect(work.bytes).toBe(4)
+  expect(() => unzipCapped(zip, { ...caps, total: 8 }, select)).toThrow(/limit/)
+})

@@ -17,6 +17,13 @@ async function drawn(bytes: Uint8Array, index = 0) {
 }
 
 describe('XPS', () => {
+  it('refuses an XPS over the package entry limit', () => {
+    const extra = Object.fromEntries(
+      Array.from({ length: 10_000 }, (_, i) => [`piece${i}`, new Uint8Array()]),
+    )
+    expect(() => readXps(xps([fixedPage('')], { extra }))).toThrow()
+  })
+
   it('the package lists its pages in order', () => {
     const pages = ['One', 'Two', 'Three'].map((word, i) =>
       fixedPage(

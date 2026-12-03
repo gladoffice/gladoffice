@@ -53,7 +53,7 @@ export const fieldElements = (root: El, place: DocInfoPlace): El[] =>
   children(root).filter((el) => localName(el) === place.name && nsOf(el) === place.ns)
 
 /** The properties parts the package relationships (`_rels/.rels`) name. */
-function propertyParts(rels: string | undefined): { core?: string; app?: string } {
+export function propertyParts(rels: string | undefined): { core?: string; app?: string } {
   const root = rels ? parse(rels)?.root : undefined
   const out: { core?: string; app?: string } = {}
   for (const rel of root ? children(root) : []) {

@@ -291,11 +291,11 @@ export function assertZipEntryCount(count: number, maxEntries: number): void {
 }
 
 export class ZipLimitError extends Error {
-  constructor(
-    message: string,
-    readonly detail: { limit: number; entries?: number; entry?: string; bytes?: number },
-  ) {
+  readonly detail: { limit: number; entries?: number; entry?: string; bytes?: number }
+
+  constructor(message: string, detail: ZipLimitError['detail']) {
     super(`zip rejected: ${message}`)
+    this.detail = detail
   }
 }
 

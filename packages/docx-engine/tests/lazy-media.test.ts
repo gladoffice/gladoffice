@@ -265,7 +265,7 @@ describe('zip splice', () => {
     expect(doc).toMatch(/r:embed="rId\d+"/)
   })
 
-  it('rejects zip64 and encrypted archives', async () => {
+  it('rejects an unresolved ZIP64 marker and encrypted archives', async () => {
     const zip = new JSZip()
     zip.file('a.txt', 'a')
     const bytes = Buffer.from(await zip.generateAsync({ type: 'uint8array' }))

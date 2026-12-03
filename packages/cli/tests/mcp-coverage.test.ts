@@ -699,11 +699,11 @@ describe('live tools over MCP', () => {
       await ok('live_connect', {}, c)
       const home = app.env.GLADOFFICE_HOME!
       const src = join(home, 'In.docx')
-      writeFileSync(src, 'PK\u0003\u0004 in')
+      copyFileSync(DOCX, src)
       const opened = await ok('live_file_open', { path: src }, c)
       expect(opened).toMatchObject({ tabId: 't2', title: 'In.docx' })
       const sent = app.calls.find((x) => x.tool === 'file_open')!.input
-      expect(Buffer.from(sent.bytesBase64 as string, 'base64').toString()).toBe('PK\u0003\u0004 in')
+      expect(Buffer.from(sent.bytesBase64 as string, 'base64')).toEqual(readFileSync(DOCX))
       const both = await call('live_file_open', { path: src, recentId: 'r1' }, c)
       expect(both.isError).toBe(true)
       expect(both.text).toContain('either path or recentId')

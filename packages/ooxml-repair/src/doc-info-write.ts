@@ -2,6 +2,7 @@
 // Document properties: Info written into a package (docs/spec/document-info.md, Core): only
 // `docProps/core.xml` and `app.xml` change, every other part keeps its bytes (the hidden-data
 // package's minimal save, then the Office repair). Loaded on use by the saves and the CLI.
+import { checkedOfficeZip } from './zip'
 import {
   DOC_INFO_FIELDS,
   DOC_INFO_PLACES,
@@ -83,7 +84,7 @@ export async function writeDocInfo(
   kind: Kind,
   info: DocInfo,
 ): Promise<Uint8Array> {
-  if (sameDocInfo(readDocInfo(bytes), info)) return bytes
+  if (!(await checkedOfficeZip(bytes, kind)) || sameDocInfo(readDocInfo(bytes), info)) return bytes
   const pkg = Pkg.open(bytes)
   if (!pkg) return bytes
   for (const part of ['core', 'app'] as const) {

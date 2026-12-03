@@ -27,12 +27,12 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
-  rmSync,
   statSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
+import { unpackDelivery } from './lib/unpack-delivery.mjs'
 import { serializeExclusions } from '../scripts/picture-records.mjs'
 import { navStateProblems } from '../scripts/validate-rules.mjs'
 import { addMarks, decorationPictureMarks, serializeMarks } from '../scripts/partly-restylable.mjs'
@@ -315,14 +315,9 @@ const steps = {
         if (note.sha256 && sha256File(zip) !== note.sha256)
           stop(`delivery ${d.label}: ${d.zip} differs from the SHA-256 in its merge note`)
       }
-      const test = spawnSync('unzip', ['-tqq', zip], { encoding: 'utf8' })
-      if (test.status !== 0)
-        stop(
-          `delivery ${d.label}: ${basename(zip)} is damaged:\n${tail(test.stdout + test.stderr, 10)}`,
-        )
-      rmSync(dir, { recursive: true, force: true })
-      mkdirSync(dir, { recursive: true })
-      execFileSync('unzip', ['-qq', '-o', zip, '-d', dir])
+      const damaged = await unpackDelivery(state.work, zip, dir)
+      if (damaged !== undefined)
+        stop(`delivery ${d.label}: ${basename(zip)} is damaged:\n${tail(damaged, 10)}`)
       out.push(`${d.label}: ${basename(zip)}`)
       d.dir = dir
     }

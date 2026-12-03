@@ -6,7 +6,8 @@
  * costs the reads of its XML parts and nothing else.
  */
 import { open, type FileHandle } from 'node:fs/promises'
-import { crc32, inflateRawSync } from 'node:zlib'
+import { crc32, createInflateRaw, inflateRawSync } from 'node:zlib'
+import { pipeline } from 'node:stream/promises'
 import {
   LAZY_MEDIA_PLACEHOLDER_BYTES,
   isLazyMediaPart,
@@ -88,7 +89,6 @@ export async function readZipEntries(
   const tail = await src.read(src.size - tailLen, tailLen)
   const location = locateFileCentralDirectory(tail, src.size, limits.maxParts)
   if (!location) throw new Error('zip: end of central directory not found')
-  if (location.zip64) throw new Error('zip: zip64 archives are not supported')
   const records = readCentralRecords(await src.read(location.offset, location.size), location)
   assertDeclaredSizesWithinLimits(records, limits)
   const entries: ZipEntry[] = []
@@ -100,15 +100,31 @@ export async function readZipEntries(
     const dataOffset = zipEntryDataStart(record, local, src.size)
     if (method === 0 && csize > usize)
       throw new Error(`zip rejected: part ${name} inflates past the ${usize} bytes it declares`)
-    if (record.directory && csize > 0) inflated(record, await src.read(dataOffset, csize))
+    if (record.directory && csize > 0) {
+      if (method !== 8) throw new Error(`zip: unsupported compression method ${method} for ${name}`)
+      await pipeline(
+        async function* () {
+          for (let at = 0; at < csize; at += 4096) {
+            yield await src.read(dataOffset + at, Math.min(4096, csize - at))
+          }
+        },
+        createInflateRaw(),
+        async (output) => {
+          for await (const chunk of output) {
+            if (chunk.length) throw new Error(`zip rejected: directory entry ${name} carries data`)
+          }
+        },
+      )
+    }
     const { header } = record
     const view = new DataView(header.buffer, header.byteOffset, header.byteLength)
     entries.push({
       name,
       nameBytes,
       flags,
-      method,
-      csize,
+      // Splicing a checked empty directory needs no compressed bytes from the source.
+      method: record.directory ? 0 : method,
+      csize: record.directory ? 0 : csize,
       usize,
       dataOffset,
       time: view.getUint16(12, true),

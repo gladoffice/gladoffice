@@ -14,7 +14,7 @@ import {
 } from './rules'
 import { fileFormulas } from './formulas'
 import { repairPackageParts, type Kind } from './package'
-import { entryTimes, zipDirectory, type Entry } from './zip'
+import { checkedOfficeZip, entryTimes, zipDirectory, type Entry } from './zip'
 import { parse, serialize, type El } from './xml'
 import { decompressionStream, streamBytes } from '@gladoffice/zip-gate'
 import {
@@ -194,6 +194,7 @@ export async function repairPackage(
   kind: Kind,
   options: RepairOptions = {},
 ): Promise<Uint8Array> {
+  if (!(await checkedOfficeZip(bytes, kind))) return bytes
   const { unzipSync, zipSync } = await import('fflate')
   let xml: Record<string, Uint8Array>
   const names: string[] = []
