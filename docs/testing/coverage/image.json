@@ -121,7 +121,7 @@
       "files": [
         "packages/image-editor/src/ImageModal.svelte"
       ],
-      "pattern": "onclick=\\{[^}]*\\}[^>\\n]*data-pe-([a-z-]+)",
+      "pattern": "onclick=\\{[^}]*\\}[^>]*data-pe-([a-z-]+)",
       "prefix": "modal."
     },
     {
