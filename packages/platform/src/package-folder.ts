@@ -348,13 +348,18 @@ async function refuseNewer(dir: PackageDirectory, written: PackageFiles): Promis
 }
 
 /** the refusal when the project `there` is of a newer version than the one `mine` writes */
-function refuseOver(name: string, there: Uint8Array | undefined, mine: Uint8Array | undefined) {
+function refuseOver(
+  name: string,
+  there: Uint8Array | undefined,
+  mine: Uint8Array | undefined,
+  file = false,
+) {
   const [old, own] = [versionOf(there), versionOf(mine)]
   if (!old || !own) return
   if (old[0] > own[0] || (old[0] === own[0] && old[1] > own[1]))
     throw new PlatformError(
-      `${name} was made by a newer GladOffice; save it in another folder.`,
-      'newer-package',
+      `${name} was made by a newer GladOffice; save it ${file ? 'under another name' : 'in another folder'}.`,
+      file ? 'newer-file' : 'newer-package',
       'Save file',
       { params: { name } },
     )
@@ -382,7 +387,8 @@ export async function refuseNewerFile(
   const mine = unzipSync(bytes, { filter: (entry) => entry.name === 'project.json' })[
     'project.json'
   ]
-  refuseOver(handleName(handle), await zipEntryOf(file, 'project.json', AUDIO_JSON_BYTES), mine)
+  const there = await zipEntryOf(file, 'project.json', AUDIO_JSON_BYTES)
+  refuseOver(handleName(handle), there, mine, true)
 }
 
 const handleName = (handle: object) => (handle as { name?: string }).name ?? ''

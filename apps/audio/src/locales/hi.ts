@@ -157,4 +157,5 @@ export default {
     '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
   projectUnplayable:
     '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
+  mixTooLong: 'This project is too long to mix in memory.',
 } satisfies Record<keyof typeof en, string>

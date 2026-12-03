@@ -628,6 +628,7 @@ export default {
   saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
   errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
+  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
   saveFormat_lottie: 'Lottie 애니메이션 (.json)',
   saveFormat_dotlottie: 'dotLottie 애니메이션 (.lottie)',
   saveFormat_svg_optimized: '최적화된 SVG (.svg)',

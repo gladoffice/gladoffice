@@ -30,9 +30,11 @@ files of a folder ignored; text lengths in code points; existing git folders get
 
 The second review, 2026-12-03 (after the Codex review). The coordinator's decision: in a 1.0
 folder a file outside `media/` the reader does not know (a note of the user's) is left alone
-with an `unknown_entry` warning, while the ZIP form stays strict. The fixes, the first one
-awaiting the owner's word: the timeline counts against the 4 GiB decoded-size limit like a
-sound, at the project's channels; the writer holds to the decoded-size limit too; a folder
+with an `unknown_entry` warning, while the ZIP form stays strict; and the length of the mix is
+no format limit (the format must not bake in a memory limit of today's mixer, which a later
+version could loosen only by making older readers refuse valid files): the operations that
+mix the whole timeline refuse a mix past 4 GiB of samples, and the project still opens and
+edits. The fixes: the writer holds to the decoded-size limit of the sounds too; a folder
 save writes the sounds before `project.json` and removes old sounds last; no Save writes over
 a project of a newer version, a file or a folder.
 
@@ -112,10 +114,13 @@ anything inflates. A folder's files are held to the same limits by their size be
 read. An entry may be as large as the whole package
 (a 2 GiB 16-bit WAV, which decodes to the 4 GiB decoded-size limit): a ZIP is one buffer for
 fflate and the browser, so the package's 2 GiB, not ZIP32's 4 GiB − 1, is the bound. Every
-clip and label ends within 24 hours of the timeline at the project's rate, and the mix of the
-timeline, as long as its last clip at the project's channels, is at most 4 GiB of samples
-(`max_decoded`): a small file with one clip near hour 24 never asks a playback or a render for
-tens of gigabytes. Sound limits are under [Security](#security). The reader and the writer
+clip and label ends within 24 hours of the timeline at the project's rate. Sound limits are
+under [Security](#security). How long a mix GladOffice holds in memory is not a limit of the
+format: a project with one clip near hour 24 is valid, opens and edits, and what mixes the
+whole timeline at once (Play, Save As a sound file, `audio render`, `audio check`, Import
+audio of a project as its mix, a track rendered whole) refuses a mix past 4 GiB of samples
+before allocating it ("This project is too long to mix in memory", `MixTooLongError`; the
+CLI's `resource_limit`); `audio apply` still edits it and skips its mix checks. The reader and the writer
 hold to one table (`LIMITS`, `project-fields.ts`): the writer reads the `project.json` it is
 about to write with the reader, checks the sizes and the decoded size first, and refuses
 ("Cannot save as .gladaudio: …") rather than write a project the reader would refuse.
@@ -516,7 +521,8 @@ of the version:
   the file itself, and a plain Save asks where (Save As). A Save As in any format the tab then
   edits (the project, a WAV) makes the tab editable. No save writes a project over a file or a
   folder holding one of a newer version ("X was made by a newer GladOffice; save it in another
-  folder.", `newer-package`): this version would lose what it ignored. Export of the
+  folder.", `newer-package`; for a file "…; save it under another name.", `newer-file`): this
+  version would lose what it ignored. Export of the
   mix works; the CLI reads, checks and renders it and never
   writes over it, `--force` or not (`apply` in place or with `--out` naming it, `render`,
   `pack`, `unpack`). A writer of this version always writes `file`.
@@ -553,7 +559,7 @@ empty or damaged." with that detail. It refuses:
   above); wrong types; a `format` other than `gladaudio`; a `schema` other than 1;
 - values out of range (rates, channels, gains, pans, fades longer than their clip, ducking),
   a negative or fractional time, a clip of length 0, a label whose `end` is before its `at`,
-  a clip or label that ends past 24 hours, a timeline whose mix passes 4 GiB of samples;
+  a clip or label that ends past 24 hours;
 - duplicate ids (tracks, clips and labels each among themselves), a duplicate `file` in
   `sources`, a clip `src` that is not in `sources`, a source whose entry is missing, a media
   file whose bytes do not match its name or whose bytes are not its extension's format;
@@ -688,7 +694,7 @@ Malformed files).
 `packages/audio-core/tests/project-safety.test.ts` (the second review, 2026-12-03):
 
 - `the writer refuses a project whose sounds would decode past 4 GiB, as its reader would`
-- `a timeline that mixes past 4 GiB is refused by the reader and the writer, however small the file`
+- `a timeline too long to mix in memory opens, edits and saves; its mix, render and check are refused before allocating`
 - `a FLAC cut short fails at once instead of reading past its end`
 - `a project.json that declares more than 64 MiB is refused before it is inflated`
 - `a 1.0 folder ignores a file it does not know, with a warning; its ZIP form and a bad sound name still refuse`
@@ -727,7 +733,8 @@ them back`, `Save As a sound file from a project writes the mix and the tab stay
 reader warnings show when it opens`, `Import audio takes a project as its mix`, `a newer-minor
 project's plain Save asks where, and Save As a sound file unlocks the tab`, `a project saves as
 a project whatever its name: a .wav name, a folder without extension`, `a project folder's own
-files beside it (a note) open with a warning`; `apps/audio/tests/agent.test.ts`: `a sound the
+files beside it (a note) open with a warning`, `opens and edits; Play and Save as a sound file
+say it is too long to mix`; `apps/audio/tests/agent.test.ts`: `a sound the
 agent adds from an attachment keeps its own bytes in the project, as Import audio's does`;
 `apps/web/tests/workspace-save-as.test.ts`: `a linked Audio tab’s Save As in its project drops
 the link: its next Save writes the project, not the host’s clip`.
@@ -738,7 +745,8 @@ MP3 source and no browser is unavailable and names the source`, `a project of a 
 is never written over, even with --force`, `audio unpack and pack give the same bytes back`, `a
 project folder never writes through a link to a folder outside it`, `a 1.0 project folder with
 a note beside it opens, and pack leaves the note out`, `audio render never writes over a
-project of a newer minor, whatever its format`.
+project of a newer minor, whatever its format`, `a project too long to mix in memory is still
+edited, and render and check say so`.
 
 `apps/web/tests/file-kind.test.ts`: `the Audio card opens and saves .gladaudio files and
 folders`; `apps/desktop/scripts/file-associations.test.mjs`: `GladOffice owns .gladaudio, both

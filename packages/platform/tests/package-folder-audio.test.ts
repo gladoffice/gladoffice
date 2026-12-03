@@ -117,7 +117,8 @@ describe('audio project folders and files', () => {
       files({ mimetype: AUDIO, 'project.json': project(3), 'media/0123456789abcdef.wav': 'a' }),
     )
     await expect(refuseNewerFile(fileOf(newer), ours)).rejects.toMatchObject({
-      code: 'newer-package',
+      code: 'newer-file',
+      message: 'Talk.gladaudio was made by a newer GladOffice; save it under another name.',
       params: { name: 'Talk.gladaudio' },
     })
     // one of this version, another kind of file, a new file: written as before

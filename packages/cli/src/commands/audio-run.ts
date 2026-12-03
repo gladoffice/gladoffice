@@ -232,8 +232,17 @@ async function apply(
         },
       ]
     : []
-  const issues = audioIssueDrafts(doc)
+  // a project too long to mix in memory is still edited; only the mix checks are skipped
+  let issues: ReturnType<typeof audioIssueDrafts> = []
+  let skipped: string | undefined
+  try {
+    issues = audioIssueDrafts(doc)
+  } catch (error) {
+    if ((error as Error | null)?.name !== 'MixTooLongError') throw error
+    skipped = (error as Error).message
+  }
   const check = {
+    ...(skipped ? { skipped } : {}),
     errors: issues.filter((i) => i.level === 'error').length,
     warnings: issues.filter((i) => i.level === 'warning').length,
     ...(issues.length ? { first: issues.slice(0, 5).map((i) => `${i.path}: ${i.message}`) } : {}),

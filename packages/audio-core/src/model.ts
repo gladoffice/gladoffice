@@ -419,6 +419,26 @@ function clipGain(clip: Clip, k: number): number {
   return g
 }
 
+/** the most samples a mix or a rendered track may hold at once: 4 GiB of 32-bit floats */
+const MIX_BYTES = 4 * 1024 ** 3
+
+/**
+ * A mix or render longer than memory holds (docs/format/gladaudio.md, Limits): refused before
+ * anything is allocated; the project still opens and edits.
+ */
+export class MixTooLongError extends Error {
+  readonly code = 'mix_too_long'
+  constructor() {
+    super('This project is too long to mix in memory')
+    this.name = 'MixTooLongError'
+  }
+}
+
+/** refuse, before allocating, `frames` of `channels` past the mix limit */
+export function assertMixable(frames: number, channels: number): void {
+  if (Math.max(0, frames) * channels * 4 > MIX_BYTES) throw new MixTooLongError()
+}
+
 /** the sum of the clips over [from, to), mono sources on every channel, each clip's gain and fades applied */
 export function renderClips(
   clips: readonly Clip[],
@@ -426,6 +446,7 @@ export function renderClips(
   from: number,
   to: number,
 ): Channels {
+  assertMixable(to - from, channelCount)
   const out = Array.from({ length: channelCount }, () => new Float32Array(Math.max(0, to - from)))
   for (const clip of clips) {
     const a = Math.max(from, clip.at)

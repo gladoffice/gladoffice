@@ -5,7 +5,9 @@
 // know, a project keeps no video, and silent clips come back whole.
 import { describe, expect, it, vi } from 'vitest'
 import { zipSync } from 'fflate'
-import { AudioDoc, silentClips } from '../src/model'
+import { AudioDoc, MixTooLongError, silentClips } from '../src/model'
+import { mix } from '../src/mix'
+import { checkProject } from '../src/project-check'
 import { decodeProject, readProject, writeProject } from '../src/project'
 import { encodeFlacFile } from '../src/flac'
 import { readFlac } from '../src/flac-decode'
@@ -63,13 +65,21 @@ describe('.gladaudio limits and damaged input', () => {
     )
   })
 
-  it('a timeline that mixes past 4 GiB is refused by the reader and the writer, however small the file', async () => {
+  it('a timeline too long to mix in memory opens, edits and saves; its mix, render and check are refused before allocating', async () => {
     const late = new AudioDoc(RATE, 2, [AudioDoc.newTrack('A', silentClips(DAY - 20, 10))])
-    await expect(writeProject(late, INFO)).rejects.toThrow(/max_decoded/)
+    // a valid project: the format holds no limit of today's mixer
     const entries = editJson(await writeProject(twoTracks(), INFO), (j) => {
       ;(j.tracks as { clips: unknown[] }[])[0]!.clips.push({ id: 'far', at: DAY - 20, length: 10 })
     })
-    await expect(readProject(entries)).rejects.toThrow(/max_decoded/)
+    const { doc } = await decodeProject(await readProject(entries))
+    doc.addTrack('B')
+    expect((await writeProject(doc, INFO)).has('project.json')).toBe(true)
+    expect(() => mix(late)).toThrow(MixTooLongError)
+    expect(() => mix(doc)).toThrow('This project is too long to mix in memory')
+    await expect(checkProject(entries)).rejects.toThrow(MixTooLongError)
+    expect(() => late.renderTrack(late.tracks[0]!.id, 0, DAY)).toThrow(MixTooLongError)
+    // a part of it still mixes
+    expect(mix(doc, DAY - 20, DAY - 10)[0]).toHaveLength(10)
   })
 
   it('a FLAC cut short fails at once instead of reading past its end', () => {

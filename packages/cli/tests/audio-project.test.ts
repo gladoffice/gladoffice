@@ -291,6 +291,36 @@ describe('audio projects in the CLI', () => {
     expect((await cli(['audio', 'read', zipped], dir)).code).toBe(0)
   })
 
+  it('a project too long to mix in memory is still edited, and render and check say so', async () => {
+    const dir = tempDir()
+    const voice = tone(dir, 'voice.wav', 1, 0.25)
+    const long = join(dir, 'long.gladaudio')
+    const make = ['audio', 'apply', voice, '--ops', ops(dir, 'o.json', KEEP), '--out', long]
+    expect((await cli(make, dir)).code).toBe(0)
+    const zip = unzipSync(readFileSync(long))
+    const json = JSON.parse(new TextDecoder().decode(zip['project.json']))
+    json.tracks[0].clips.push({ id: 'far', at: 86_400 * RATE - 20, length: 10 })
+    zip['project.json'] = new TextEncoder().encode(JSON.stringify(json))
+    writeFileSync(long, packProject(new Map(Object.entries(zip))))
+    const out = join(dir, 'mix.wav')
+    for (const argv of [
+      ['audio', 'render', long, '--out', out],
+      ['audio', 'check', long],
+    ]) {
+      const r = await cli(argv, dir)
+      expect(r.code, r.stdout).not.toBe(0)
+      expect(r.json()).toMatchObject({
+        code: 'resource_limit',
+        message: 'This project is too long to mix in memory',
+      })
+    }
+    expect(existsSync(out)).toBe(false)
+    // it is still edited: apply writes it back, its mix checks skipped
+    const edited = await cli(['audio', 'apply', long, '--ops', ops(dir, 'o.json', KEEP)], dir)
+    expect(edited.code, edited.stdout).toBe(0)
+    expect(edited.json().detail.check.skipped).toBe('This project is too long to mix in memory')
+  })
+
   it('audio render never writes over a project of a newer minor, whatever its format', async () => {
     const dir = tempDir()
     const voice = tone(dir, 'voice.wav', 1, 0.25)

@@ -196,7 +196,6 @@ export async function readProjectEntries(
   if (json!.length > LIMITS.jsonBytes) fail('project.json is larger than 64 MiB')
   const text = new TextDecoder('utf-8', { fatal: false }).decode(json).replace(/\r\n/g, '\n')
   const { project, newer, unplayable } = parseProjectJson(text)
-  checkTimeline(project)
   const warnings: ProjectWarning[] = []
   const media: ProjectEntries = new Map()
   for (const [name, bytes] of entries) {
@@ -314,19 +313,6 @@ function checkDecodedSize(project: ProjectJson, media: ProjectEntries, files: st
     if (frames * channels * 4 > LIMITS.decodedBytes || total > LIMITS.decodedBytes)
       fail('the sounds decode to more than 4 GiB of samples (max_decoded)')
   }
-}
-
-/**
- * The timeline within the decoded-size limit (Limits): its mix, as long as its last clip
- * ends, at the project's channels, may not pass 4 GiB of samples either, so a small file
- * with one clip near hour 24 never asks a playback or a render for tens of gigabytes.
- */
-function checkTimeline(project: ProjectJson): void {
-  let end = 0
-  for (const track of project.tracks)
-    for (const clip of track.clips) end = Math.max(end, clip.at + clip.length)
-  if (end * project.channels * 4 > LIMITS.decodedBytes)
-    fail('the timeline mixes to more than 4 GiB of samples (max_decoded)')
 }
 
 /** the sources the clips play, in the order of the timeline */
@@ -659,8 +645,7 @@ function writable(json: Uint8Array, media: ProjectEntries): void {
   if (total > LIMITS.totalBytes) refuse('larger than 2 GiB in all')
   try {
     const { project } = parseProjectJson(new TextDecoder().decode(json))
-    // decoded as the reader decodes it: the timeline and the sounds within 4 GiB
-    checkTimeline(project)
+    // decoded as the reader decodes it: the sounds within 4 GiB
     checkDecodedSize(project, media, playedFiles(project))
   } catch (error) {
     if (error instanceof ProjectError) refuse(error.detail)

@@ -8,6 +8,7 @@
 import {
   type AudioDoc,
   mix,
+  MixTooLongError,
   remap,
   resample,
   type Channels,
@@ -429,7 +430,9 @@ export class AudioController {
         cancellable,
       )
     } catch (error) {
-      if (!cancelled(error))
+      // a project imported as its mix may be too long to mix in memory
+      if (error instanceof MixTooLongError) this.message = this.t('mixTooLong')
+      else if (!cancelled(error))
         this.message = this.t(decodeFailure(bytes), { name: (file as File).name ?? '' })
       return undefined
     }
@@ -714,16 +717,23 @@ export class AudioController {
     if (range && !loop && (from < range[0] || from >= range[1])) from = range[0]
     this.player.stop()
     const request = ++this.#request
-    if (!this.#ready()) {
-      this.busy = true
-      try {
-        await nextPaint()
+    try {
+      if (!this.#ready()) {
+        this.busy = true
+        try {
+          await nextPaint()
+          if (request !== this.#request) return
+          this.#mix()
+        } finally {
+          this.busy = false
+        }
         if (request !== this.#request) return
-        this.#mix()
-      } finally {
-        this.busy = false
       }
-      if (request !== this.#request) return
+    } catch (error) {
+      // a timeline longer than memory mixes: said, and the project stays open to edit
+      if (!(error instanceof MixTooLongError)) throw error
+      this.message = this.t('mixTooLong')
+      return
     }
     this.#play(
       this.#mix(),

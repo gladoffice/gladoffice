@@ -287,7 +287,9 @@ One line each; the details are in the spec named, and the open questions are in
 
 - 2026-12-03 (the coordinator, after the `.gladaudio` Codex review): in a 1.0 folder a file
   outside `media/` the reader does not know (a note) is left alone with an `unknown_entry`
-  warning; the ZIP form stays strict (docs/format/gladaudio.md, The package).
+  warning; the ZIP form stays strict (docs/format/gladaudio.md, The package). The length of
+  a mix is no format limit: the operations that mix the whole timeline refuse one past 4 GiB
+  ("This project is too long to mix in memory"), and the project still opens and edits.
 
 ### Decided by the agent (change if you disagree)
 

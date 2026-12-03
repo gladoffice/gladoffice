@@ -259,6 +259,31 @@ describe('the audio project file', () => {
   })
 })
 
+describe('a project too long to mix in memory', () => {
+  it('opens and edits; Play and Save as a sound file say it is too long to mix', async () => {
+    const file = await projectFile()
+    const entries = unzipSync(file.bytes)
+    const json = JSON.parse(strFromU8(entries['project.json']!))
+    // one silent clip near hour 24: a valid project whose mix would pass 4 GiB
+    json.tracks[0].clips.push({ id: 'far', at: 86_400 * RATE - 20, length: 10 })
+    entries['project.json'] = strToU8(JSON.stringify(json))
+    const bytes = zipSync(
+      Object.fromEntries(Object.entries(entries).map(([n, b]) => [n, [b, { level: 0 }] as const])),
+    )
+    await open({ ...file, bytes })
+    click('transport.play')
+    await vi.waitFor(() =>
+      expect(ui.host.textContent).toContain('This project is too long to mix in memory.'),
+    )
+    click('toolbar.addTrack')
+    await vi.waitFor(() => expect(ui.host.querySelectorAll('.au-track')).toHaveLength(3))
+    await expect(ui.handle!.save({ format: 'wav' })).rejects.toThrow(
+      'This project is too long to mix in memory.',
+    )
+    expect((await ui.handle!.save({ format: 'gladaudio' })).mimeType).toBe(MIME)
+  })
+})
+
 /** the project's bytes made a newer minor's */
 async function newerBytes(bytes: Uint8Array): Promise<Uint8Array> {
   const entries = unzipSync(bytes)

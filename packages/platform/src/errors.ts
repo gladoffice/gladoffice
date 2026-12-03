@@ -11,6 +11,7 @@ export type PlatformErrorCode =
   | 'io-error'
   | 'not-a-package'
   | 'newer-package'
+  | 'newer-file'
 
 export class PlatformError extends Error {
   readonly code: PlatformErrorCode

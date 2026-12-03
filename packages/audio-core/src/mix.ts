@@ -4,7 +4,7 @@
  * like): the sum of the tracks with each one's volume, pan, mute and solo; a track with
  * ducking lowers the others while it sounds. The editor, the CLI and MCP all render with it.
  */
-import { renderClips, type AudioDoc, type Channels, type Track } from './model'
+import { assertMixable, renderClips, type AudioDoc, type Channels, type Track } from './model'
 
 /** a ducking track "sounds" above this level (about -40 dBFS) */
 const THRESHOLD = 0.01
@@ -45,6 +45,7 @@ function duckGain(
 /** the document's mix over [from, to) */
 export function mix(doc: AudioDoc, from = 0, to = doc.length): Channels {
   const length = Math.max(0, to - from)
+  assertMixable(length, doc.channelCount)
   const out = Array.from({ length: doc.channelCount }, () => new Float32Array(length))
   const solo = doc.tracks.some((t) => t.solo)
   const heard = doc.tracks

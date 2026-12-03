@@ -6,7 +6,7 @@
 import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import type { Zippable } from 'fflate'
-import { AudioDoc, keepSourceMedia, mix } from '@gladoffice/audio-core'
+import { AudioDoc, keepSourceMedia, mix, MixTooLongError } from '@gladoffice/audio-core'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
@@ -288,9 +288,17 @@ export async function mountEditor(
       const write = async () => (await import('./project')).saveProject(doc, info ?? { bits })
       return quiet ? write() : controller.runTask(() => controller.t('saving'), write)
     }
-    const sound = quiet
-      ? await encode(id, mix(doc), doc.sampleRate, { kbps })
-      : await encodeForSave(id, kbps)
+    let sound: Uint8Array
+    try {
+      sound = quiet
+        ? await encode(id, mix(doc), doc.sampleRate, { kbps })
+        : await encodeForSave(id, kbps)
+    } catch (error) {
+      // the save's failure says why in the user's language; the project stays as it is
+      if (error instanceof MixTooLongError)
+        throw new Error(controller.t('mixTooLong'), { cause: error })
+      throw error
+    }
     // a WAV keeps the labels as cue points; another format cannot (docs/spec/audio.md, Labels)
     const labelled =
       (id === 'wav' || id === 'wav24') && doc.labels.length
