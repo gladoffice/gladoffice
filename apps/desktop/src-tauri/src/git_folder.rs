@@ -276,17 +276,14 @@ fn header(request: &tauri::ipc::Request<'_>, name: &str) -> Result<String, Strin
     crate::percent_decode(value)
 }
 
-/// The request's body, copied out to be decoded later (`files_of`) on the blocking pool.
-fn body_of(request: &tauri::ipc::Request<'_>) -> Vec<u8> {
-    crate::body_bytes(request.body()).map(|body| body.into_owned()).unwrap_or_default()
-}
-
-/// A save's files, the request's framed body; None when the body is empty.
-fn files_of(body: &[u8]) -> Result<Option<Files>, String> {
+/// A save's files, decoded from the request's framed body as it is (one copy of the files,
+/// moved to the blocking pool after); None when the body is empty.
+fn files_of(request: &tauri::ipc::Request<'_>) -> Result<Option<Files>, String> {
+    let body = crate::body_bytes(request.body()).unwrap_or_default();
     if body.is_empty() {
         Ok(None)
     } else {
-        unframe(body).map(Some)
+        unframe(&body).map(Some)
     }
 }
 
@@ -296,7 +293,8 @@ fn files_of(body: &[u8]) -> Result<Option<Files>, String> {
 // the app's other async work (the AI requests and their cancelling).
 
 /// Run `work` on the history folders, one command at a time in arrival order, off the async
-/// workers. `take` runs once the turn is taken (a save copies its request body there), so a
+/// workers. `take` runs once the turn is taken (a save decodes its request body there, and
+/// the files are moved, not copied, to the blocking pool), so a
 /// command's place in the queue is where it arrived, never after its body was read.
 pub(crate) async fn in_turn<P: Send + 'static, T: Send + 'static>(
     serial: &tokio::sync::Mutex<()>,
@@ -340,8 +338,8 @@ pub async fn git_changes(
     document_granted(&grants, &path)?;
     with_git_taking(
         &app,
-        || body_of(&request),
-        move |git, body| git.store().changes(&git.document(&path)?, &files_of(&body)?.unwrap_or_default()),
+        || files_of(&request),
+        move |git, files| git.store().changes(&git.document(&path)?, &files?.unwrap_or_default()),
     )
     .await
 }
@@ -358,8 +356,8 @@ pub async fn git_commit(
     document_granted(&grants, &path)?;
     with_git_taking(
         &app,
-        || body_of(&request),
-        move |git, body| git.store().commit(&git.document(&path)?, &message, files_of(&body)?.as_ref()),
+        || files_of(&request),
+        move |git, files| git.store().commit(&git.document(&path)?, &message, files?.as_ref()),
     )
     .await
 }

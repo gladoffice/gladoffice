@@ -876,3 +876,64 @@ fn a_note_is_never_set_on_a_branch_the_history_does_not_hold() {
     assert!(Gix.set_note(&document, &tip.to_string(), "listed").is_ok());
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[cfg(unix)]
+#[test]
+fn a_copy_whose_git_is_a_link_above_an_empty_git_folder_makes_no_version() {
+    let (dir, _) = project("git-link-above-main");
+    let head_id = head(&gix::open(&dir).unwrap()).unwrap();
+    let copy = temp("git-link-above-copy");
+    std::os::unix::fs::symlink(dir.join(".git"), copy.join(".git")).unwrap();
+    // a stale, empty `.git` folder below it, which git skips
+    std::fs::create_dir_all(copy.join("drafts/.git")).unwrap();
+    let document = copy.join("drafts/report.gladdoc");
+    write(&document.join("mimetype"), "application/vnd.gladoffice.document+zip");
+    write(&document.join("text/document.gdt"), "the copy's\n");
+    assert!(Gix.usable(&document).is_err());
+    assert!(Gix.commit(&document, "Save", Some(&saved(&document))).is_err());
+    assert_eq!(head(&gix::open(&dir).unwrap()), Some(head_id), "the original's branch stays");
+    std::fs::remove_dir_all(&copy).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_tracked_dot_entry_below_a_new_file_leaves_the_index() {
+    let (dir, document) = project("dot-below-file");
+    let repo = gix::open(&dir).unwrap();
+    let blob = repo.write_blob(b"").unwrap().detach();
+    let mut index = repo.open_index().unwrap();
+    index.dangerously_push_entry(
+        Default::default(),
+        blob,
+        gix::index::entry::Flags::empty(),
+        gix::index::entry::Mode::FILE,
+        "report.gladdoc/media/.keep".into(),
+    );
+    index.sort_entries();
+    index.write(Default::default()).unwrap();
+    write(&document.join("media"), "a file now\n");
+    Gix.commit(&document, "Save", Some(&saved(&document))).unwrap().unwrap();
+    let paths = index_paths(&dir);
+    assert!(paths.contains(&"report.gladdoc/media".to_string()), "{paths:?}");
+    assert!(!paths.iter().any(|path| path.starts_with("report.gladdoc/media/")), "{paths:?}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_name_that_is_not_utf8_is_never_committed() {
+    use std::os::unix::ffi::OsStrExt;
+    let dir = temp("odd-name");
+    let document = dir.join("report.gladdoc");
+    write(&document.join("mimetype"), "application/vnd.gladoffice.document+zip");
+    std::fs::write(document.join(std::ffi::OsStr::from_bytes(b"n\xffte.txt")), b"foreign").unwrap();
+    std::fs::write(document.join("n\u{fffd}te.txt"), b"mine").unwrap();
+    Gix.open_or_init(&dir).unwrap();
+    let id = Gix.commit(&document, "Save", None).unwrap();
+    let id = id.or_else(|| head(&gix::open(&dir).unwrap()).map(|id| id.to_string())).unwrap();
+    let files = read(&document, &id);
+    let note: Vec<_> = files.iter().filter(|(name, _)| name.starts_with('n')).collect();
+    assert_eq!(note.len(), 1, "{files:?}");
+    assert_eq!(note[0].1, b"mine");
+    std::fs::remove_dir_all(&dir).unwrap();
+}

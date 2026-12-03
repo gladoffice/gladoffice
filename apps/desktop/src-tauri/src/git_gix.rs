@@ -79,7 +79,12 @@ fn discover(start: &Path) -> Result<gix::Repository, String> {
         return Err(ELSEWHERE.into());
     }
     let repo = gix::discover(start).map_err(err)?;
-    let pointer = repo.workdir().map(|dir| dir.join(".git")).filter(|pointer| pointer.is_file());
+    // the `.git` of the worktree git opened, which may lie above one the walk stopped at
+    let own = repo.workdir().map(|dir| dir.join(".git"));
+    if own.as_deref().is_some_and(|own| std::fs::symlink_metadata(own).is_ok_and(|meta| meta.file_type().is_symlink())) {
+        return Err(ELSEWHERE.into());
+    }
+    let pointer = own.filter(|pointer| pointer.is_file());
     if repo.git_dir().join("commondir").is_file() {
         // the backlink may be relative to the administrative folder (worktree.useRelativePaths)
         let named = std::fs::read_to_string(repo.git_dir().join("gitdir")).ok();
@@ -173,7 +178,9 @@ fn working_files(document: &Path, rel: &str) -> Result<Vec<(String, PathBuf, boo
                 if entries > MAX_ENTRIES {
                     return Err(TOO_LARGE.into());
                 }
-                let name = entry.file_name().to_string_lossy().into_owned();
+                // a name that is not UTF-8 is the folder save's `other`: never read, never
+                // committed under a lossy spelling that another file may share
+                let Ok(name) = entry.file_name().into_string() else { continue };
                 if name.starts_with('.') {
                     continue;
                 }
@@ -465,7 +472,9 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
         return Err("The history folder is in the middle of a git merge or rebase: finish it in git first.".into());
     }
     let folder = format!("{rel}/");
-    let conflicted = index.entries().iter().any(|entry| {
+    // only the document's entries: a range found by its prefix, never the whole index
+    let mine = index.prefixed_entries_range(rel.as_bytes().as_bstr()).unwrap_or(0..0);
+    let conflicted = index.entries()[mine.clone()].iter().any(|entry| {
         let path = entry.path(&index).to_str_lossy();
         entry.stage_raw() != 0 && (path == rel || path.starts_with(&folder))
     });
@@ -502,18 +511,22 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
     // path are looked at, each by its own name and its folders.
     let folders: BTreeSet<&str> =
         after.keys().flat_map(|name| name.match_indices('/').map(move |(at, _)| &name[..at])).collect();
-    let taken = |path: &str| {
-        after.contains_key(path)
-            || folders.contains(path)
-            || path.match_indices('/').any(|(at, _)| after.contains_key(&path[..at]))
-    };
+    let under_a_file = |path: &str| path.match_indices('/').any(|(at, _)| after.contains_key(&path[..at]));
+    let taken = |path: &str| after.contains_key(path) || folders.contains(path);
     let mine = index.prefixed_entries_range(rel.as_bytes().as_bstr()).unwrap_or(0..0);
     index.remove_entries(|at, path, entry| {
         if !mine.contains(&at) {
             return false;
         }
         let path = path.to_str_lossy();
-        if !(path == rel || path.starts_with(&folder)) || hidden_name(&below(rel, &path)) {
+        if !(path == rel || path.starts_with(&folder)) {
+            return false;
+        }
+        // below a committed file nothing stays, a tracked dot-entry neither
+        if under_a_file(&path) {
+            return true;
+        }
+        if hidden_name(&below(rel, &path)) {
             return false;
         }
         let file = entry.mode == gix::index::entry::Mode::FILE || entry.mode == gix::index::entry::Mode::FILE_EXECUTABLE;
