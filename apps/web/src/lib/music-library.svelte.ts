@@ -9,6 +9,7 @@ import { MUSIC_LIBRARY_ROUTE, musicLibraryParams } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
 import { splitOrigin, withOrigin } from '../libraries'
 import { hashOverlay } from './hash-overlay'
+import { historyReplace } from './history-queue'
 import { notify } from './notices.svelte'
 import { findTab } from './workspace.svelte'
 
@@ -51,14 +52,16 @@ export function openMusicLibrary({ query, from }: { query?: string; from?: strin
 /** The view closed itself: back to the address it was opened over. */
 export function musicLibraryClosed(): void {
   musicLibrary.open = false
-  address.closed()
+  // the user left it: a piece still downloading is void (its ticket, libraries.md, 3)
+  musicLibrary.session += 1
+  void address.closed()
 }
 
 /** The view changed: its parameters replace the address's, so Back still closes it. */
 export function musicLibraryViewChanged(params: string): void {
   if (!musicLibrary.open || !onLibrary()) return
   musicLibrary.params = params
-  history.replaceState(history.state, '', libraryAddress())
+  historyReplace(libraryAddress())
 }
 
 /**
@@ -74,7 +77,7 @@ export function followMusicLibraryRoute(hash: string, under = '#/home'): boolean
     musicLibrary.params = own.params
     musicLibrary.from = own.origin.new ?? ''
     // the former `from=` is rewritten to `new=` at once (libraries.md, 1)
-    if (/[?&]from=/.test(hash)) history.replaceState(history.state, '', libraryAddress())
+    if (/[?&]from=/.test(hash)) historyReplace(libraryAddress())
     if (!musicLibrary.open) {
       address.followed(under)
       musicLibrary.session += 1
@@ -82,6 +85,7 @@ export function followMusicLibraryRoute(hash: string, under = '#/home'): boolean
     musicLibrary.open = true
     return true
   }
+  if (musicLibrary.open) musicLibrary.session += 1
   musicLibrary.open = false
   address.left()
   return false
@@ -107,14 +111,16 @@ export function libraryPieceFile(name: string, text: string): OfficeFile {
 export async function openLibraryPiece(
   piece: { name: string; text: string },
   /**
-   * the library's opening the piece was chosen in (its session and the tab it was opened
-   * from): a piece that arrives after that opening ended (Escape, then maybe the library
-   * opened again from another score) closes nothing and replaces no score (libraries.md, 3)
+   * the ticket of the library's opening the piece was chosen in (libraries.md, 3): a piece
+   * that arrives after the user left that opening (Escape, Back, then maybe opened again)
+   * does nothing at all; the score it may replace is the one the address names when it
+   * arrives (an edited address included)
    */
-  opening?: { session: number; from: string },
+  ticket?: number,
 ): Promise<void> {
-  const from = opening ? opening.from : musicLibrary.from
-  const current = () => musicLibrary.open && (!opening || musicLibrary.session === opening.session)
+  const valid = () => ticket === undefined || musicLibrary.session === ticket
+  if (!valid()) return
+  const from = musicLibrary.from
   // the workspace's parts, not its barrel: a namespace of the whole workspace would be one
   // more object in the shell's first load (docs/spec/quality.md, Budgets)
   const [{ activate }, { createTab }] = await Promise.all([
@@ -136,7 +142,8 @@ export async function openLibraryPiece(
     address.replaced()
   }
   if (!from) {
-    if (current()) close()
+    if (!valid()) return
+    close()
     make()
     return
   }
@@ -146,7 +153,7 @@ export async function openLibraryPiece(
     { new: from },
     close,
     undefined,
-    current,
+    valid,
   )
 }
 

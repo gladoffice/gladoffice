@@ -64,7 +64,7 @@ import { stemOf } from '../../doc-name'
 import { theme } from '../theme.svelte'
 import { pickSvgAsset } from '../svg-asset-pick'
 import { ui } from '../ui.svelte'
-import type { LibraryId, LibraryOpenOptions } from '@gladoffice/platform'
+import type { LibraryId, LibraryInsertItem, LibraryOpenOptions } from '@gladoffice/platform'
 
 export interface EditorModule {
   mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
@@ -215,6 +215,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.fontReport = data.fonts
   } else if (data.type === 'open-library') {
     openTabLibrary(tab, data.library, data)
+  } else if (data.type === 'library-refused') {
+    libraryRefused(data.item)
   } else if (data.type === 'open-with') {
     void openWith(tab, data.kind)
   } else if (data.type === 'command') {
@@ -246,6 +248,11 @@ function receive(tab: Tab, data: EditorToShell): void {
 function keepNewerFile(tab: Tab): void {
   tab.saveAsFirst = true
   tab.link = undefined
+}
+
+/** An editor could not take a library item: it opens as a new file, said so (libraries.md, 3). */
+function libraryRefused(item: LibraryInsertItem): void {
+  void import('../library-fallback').then((fallback) => fallback.libraryItemRefused(item))
 }
 
 /**
@@ -454,8 +461,14 @@ export async function mountInPage(
       // an item a library chose for this tab (docs/spec/libraries.md, 5); a read-only tab
       // (its file edited in another window) refuses it
       else if (message.type === 'library-insert') {
-        if (!tab.openElsewhere && !tab.readOnly && !container.inert)
-          void handle?.insertLibraryItem?.(message.item)
+        const { item } = message
+        if (tab.openElsewhere || tab.readOnly || container.inert || !handle?.insertLibraryItem)
+          libraryRefused(item)
+        else
+          void Promise.resolve(handle.insertLibraryItem(item)).then(
+            (taken) => taken === false && libraryRefused(item),
+            () => libraryRefused(item),
+          )
       } else if (message.type === 'rename') handle?.rename?.(message.name)
       else if (message.type === 'compare') handle?.compareWith?.(message.file)
       else if (message.type === 'document-properties') handle?.documentProperties?.()

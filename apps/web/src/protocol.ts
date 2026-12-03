@@ -234,6 +234,8 @@ export type EditorToShell =
     }
   /** open a library over this tab, plainly or to insert (docs/spec/libraries.md, 2 and 5) */
   | { type: 'open-library'; library: LibraryId; insert?: boolean; into?: 'background' }
+  /** the editor could not take a library item (libraries.md, 3): the shell opens it apart */
+  | { type: 'library-refused'; item: LibraryInsertItem }
   /** a part of the document in a linked tab (docs/spec/shell.md, Linked tabs) */
   | { type: 'open-linked'; linkId: string; file: OfficeFile; label: string; unsaved?: boolean }
   /** the editor's answer to `linked-save` */

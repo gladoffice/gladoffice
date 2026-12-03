@@ -44,8 +44,11 @@ beforeEach(() => {
 })
 afterEach(() => vi.restoreAllMocks())
 
+/** a Back that lands (its popstate), as the shell's history queue waits for one */
+const landed = () => void dispatchEvent(new PopStateEvent('popstate'))
+
 it('opening the library adds its address, and closing it returns to where it was opened', () => {
-  const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+  const back = vi.spyOn(history, 'back').mockImplementation(landed)
   openMusicLibrary()
   expect(musicLibrary.open).toBe(true)
   expect(location.hash).toBe('#/music-library')
@@ -87,21 +90,35 @@ it('Open makes a new music tab from a copy, in place of the library in the histo
 
 it('a piece chosen in an opening that ended closes nothing and replaces no score', async () => {
   // review r2 P2-7: Escape while the piece downloaded, then the library opened again
-  const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+  const back = vi.spyOn(history, 'back').mockImplementation(landed)
   openMusicLibrary({ from: 'doc-1' })
-  const opening = { session: musicLibrary.session, from: musicLibrary.from }
+  const ticket = musicLibrary.session
   musicLibraryClosed()
   openMusicLibrary()
-  await openLibraryPiece({ name: 'Copper Courtyard', text: '{}' }, opening)
-  // the library opened since stays open; the copy opens beside, no score replaced
+  await openLibraryPiece({ name: 'Copper Courtyard', text: '{}' }, ticket)
+  // its ticket is void: nothing at all; the library opened since stays open
   expect(musicLibrary.open).toBe(true)
-  expect(created.tabs).toHaveLength(1)
+  expect(created.tabs).toHaveLength(0)
   expect(created.replaced).not.toHaveBeenCalled()
   back.mockRestore()
 })
 
+it('the score a piece replaces is the one the address names when it arrives', async () => {
+  // review r3: an edited address names another empty score
+  const back = vi.spyOn(history, 'back').mockImplementation(landed)
+  openMusicLibrary({ from: 'nowhere' })
+  const ticket = musicLibrary.session
+  musicLibrary.from = 'doc-1'
+  await openLibraryPiece({ name: 'Copper Courtyard', text: '{}' }, ticket)
+  expect(created.replaced).toHaveBeenCalledWith(
+    expect.objectContaining({ id: 'doc-1' }),
+    expect.anything(),
+  )
+  back.mockRestore()
+})
+
 it('the shell opens the library at an address with parameters and keeps them current', () => {
-  const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+  const back = vi.spyOn(history, 'back').mockImplementation(landed)
   history.replaceState(null, '', '#/music-library?q=rain+%26+snow&mood=calm')
   expect(followMusicLibraryRoute(location.hash)).toBe(true)
   expect(musicLibrary.open).toBe(true)

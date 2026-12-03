@@ -48,6 +48,11 @@ function setup(tabs: FakeTab[]) {
     show: vi.fn(),
     takeEntry: vi.fn(),
     refused: vi.fn(),
+    // the loaded item as a new file: a tab of its own, never fetched again
+    openItem: vi.fn((item: LibraryInsertItem) => {
+      strip.push({ id: `apart-${item.library}`, kind: 'audio' } as unknown as Tab)
+      return true
+    }),
   }
   const close = vi.fn()
   let made = 0
@@ -115,7 +120,7 @@ it("an item that replaces an empty tab takes that tab's history entry", async ()
   // takes that entry over, without one of its own
   expect(close).toHaveBeenCalledWith('img')
   expect(host.findTab('new-1')).toMatchObject({ shown: false })
-  expect(host.takeEntry).toHaveBeenCalledWith('new-1')
+  expect(host.takeEntry).toHaveBeenCalledWith('new-1', 'img')
   expect(host.show).not.toHaveBeenCalled()
   expect(ids()).toEqual(['new-1'])
   // edited at the last moment: the item opens beside it, in an entry of its own
@@ -158,20 +163,38 @@ it('an empty tab edited while the item loaded is kept, the item opens beside it'
   expect(ids()).toEqual(['img', 'new-1'])
 })
 
-it('an item ready after its library closed never takes the empty tab', async () => {
-  const { host, close, choice, ids } = setup([{ ...blankImage }])
-  // Escape while it loaded: the item opens beside the empty tab, which stays
+it('a choice whose ticket was voided while it loaded does nothing at all', async () => {
+  // review r3 (one choice ticket): Escape while it loaded, the library perhaps opened again:
+  // no tab made or shown, the library not closed, the empty tab untouched
+  const { host, close, choice, ids, sent } = setup([{ ...blankImage }])
   expect(await chooseLibraryItem(choice('image'), { new: 'img' }, close, host, () => false)).toBe(
-    'new',
+    'void',
   )
-  expect(ids()).toEqual(['img', 'new-1'])
+  expect(close).not.toHaveBeenCalled()
+  expect(ids()).toEqual(['img'])
+  // insert mode too: nothing handed over (an SVG picker opened again keeps its own request)
+  const poster: FakeTab = { id: 'poster', kind: 'design', title: 'Poster', untouched: false }
+  const other = setup([poster])
+  expect(
+    await chooseLibraryItem(
+      other.choice('audio'),
+      { insert: 'poster' },
+      other.close,
+      other.host,
+      () => false,
+    ),
+  ).toBe('void')
+  expect(other.sent).toEqual([])
+  expect(other.close).not.toHaveBeenCalled()
+  expect(sent).toEqual([])
 })
 
-it('a target locked while the item loaded gets nothing; it opens as a new file, with a notice', async () => {
-  // review r2 P1-3: Edit here in another window while the asset downloads
+it('a target locked while the item loaded gets nothing; the loaded item opens apart, with a notice', async () => {
+  // review r2 P1-3 and r3: never fetched a second time
   const poster: FakeTab = { id: 'poster', kind: 'design', title: 'Poster', untouched: false }
   const { host, close, choice, ids, sent } = setup([poster])
   const sound = choice('audio')
+  const load = vi.spyOn(sound, 'load')
   sound.insert = async () => {
     poster.locked = true
     return { library: 'sounds', sound: 'pop', name: 'Pop' }
@@ -179,20 +202,13 @@ it('a target locked while the item loaded gets nothing; it opens as a new file, 
   expect(await chooseLibraryItem(sound, { insert: 'poster' }, close, host)).toBe('new')
   expect(sent).toEqual([])
   expect(host.refused).toHaveBeenCalledOnce()
-  expect(ids()).toEqual(['poster', 'new-1'])
+  expect(host.openItem).toHaveBeenCalledWith({ library: 'sounds', sound: 'pop', name: 'Pop' })
+  expect(load).not.toHaveBeenCalled()
+  expect(ids()).toEqual(['poster', 'apart-sounds'])
 })
 
-it('a choice whose library closed or opened again closes nothing', async () => {
-  // review r2 P2-6: Escape, then the library opened again: that one stays open
-  const { host, close, choice, ids } = setup([{ ...blankImage }])
-  expect(await chooseLibraryItem(choice('image'), { new: 'img' }, close, host, () => false)).toBe(
-    'new',
-  )
-  expect(close).not.toHaveBeenCalled()
-  expect(ids()).toEqual(['img', 'new-1'])
-})
-
-it('a target that cannot take items gets nothing; the item opens as a new document', async () => {
+it('a target that cannot take items gets nothing; the item opens as a new document, said so', async () => {
+  // review r3: locked after the library opened, before the card was clicked
   const locked: FakeTab = {
     id: 'poster',
     kind: 'design',
@@ -203,6 +219,7 @@ it('a target that cannot take items gets nothing; the item opens as a new docume
   const { host, close, choice, ids, sent } = setup([locked])
   expect(await chooseLibraryItem(choice('audio'), { insert: 'poster' }, close, host)).toBe('new')
   expect(sent).toEqual([])
+  expect(host.refused).toHaveBeenCalledOnce()
   expect(ids()).toEqual(['poster', 'new-1'])
 })
 

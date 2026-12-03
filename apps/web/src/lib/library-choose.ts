@@ -10,6 +10,8 @@ import { tileKind } from '../file-kind'
 import type { LibraryOrigin } from '../libraries'
 import { t } from '../i18n/runtime.svelte'
 import { deliverInsert } from './libraries.svelte'
+import { historyStep } from './history-queue'
+import { openLibraryItem } from './library-fallback'
 import { notify } from './notices.svelte'
 import { activate, findTab, workspace, type Tab } from './workspace/state.svelte'
 import { replaceTab } from './workspace/tabs'
@@ -56,15 +58,20 @@ export interface ChooseHost {
   /** show the tab in a history entry of its own */
   show(id: string): void
   /**
-   * the tab that replaced an empty one: the current history entry becomes its address when
-   * the replaced tab was the one shown (it is now); else it is shown in an entry of its own
+   * `id`, which replaced the empty tab `replaced`: the current history entry becomes its
+   * address when `replaced` was still the one shown (the active tab, no overlay such as
+   * Settings or a gallery on top), checked once every pending traversal has landed; else it is
+   * shown in an entry of its own and the current entry is left alone
    */
-  takeEntry(id: string): void
+  takeEntry(id: string, replaced: string): void
   /** say that the target could not take the item, which opens as a new file instead */
   refused(): void
+  /** open an item already loaded as a new file (false: not one it opens, a template) */
+  openItem(item: LibraryInsertItem): boolean
 }
 
-type ChooseOutcome = 'inserted' | 'new' | 'applied'
+/** `void`: the choice's ticket was no longer valid, so it did nothing */
+type ChooseOutcome = 'inserted' | 'new' | 'applied' | 'void'
 
 const workspaceHost: ChooseHost = {
   findTab,
@@ -76,19 +83,26 @@ const workspaceHost: ChooseHost = {
   // the library closed back to the tab's address
   activate: (id) => activate(id, false),
   show: (id) => activate(id),
-  takeEntry(id) {
-    // replaceTab shows the new tab only when the replaced one was shown
-    if (workspace.active === id) history.replaceState(null, '', `#/${id}`)
-    else activate(id)
+  takeEntry(id, replaced) {
+    void historyStep(() => {
+      // replaceTab shows the new tab only when the replaced one was the active tab; its
+      // address still current means nothing (Settings, a gallery) is on top of it
+      if (workspace.active === id && location.hash === `#/${replaced}`)
+        history.replaceState(null, '', `#/${id}`)
+      else activate(id)
+    })
   },
   refused: () => notify(() => t('libraryInsertUnavailable')),
+  openItem: (item) => openLibraryItem(item),
 }
 
 /**
  * Choose `choice` in a library whose mode is `origin`. `close` closes the library: back to
  * the tab an item was inserted into (its id), else its history entry giving way to the new
- * tab's. `stillChosen` says whether the library still shows once the item is fetched: a
- * library closed meanwhile never reuses a tab (the item opens beside it).
+ * tab's. `ticket` is the choice's ticket (libraries.md, 3): every side effect — handing the
+ * item over, closing the library, making, showing or replacing a tab, the address — checks
+ * it synchronously first, and a choice whose library the user left (or opened again) does
+ * nothing at all.
  */
 export async function chooseLibraryItem(
   choice: LibraryChoice,
@@ -96,42 +110,50 @@ export async function chooseLibraryItem(
   /** closes the library onto that tab's entry when given (done when it resolves) */
   close: (onto?: string) => void | Promise<void>,
   host: ChooseHost = workspaceHost,
-  stillChosen: () => boolean = () => true,
+  ticket: () => boolean = () => true,
 ): Promise<ChooseOutcome> {
   const ownEditor = (tab: Tab) => tileKind(tab.kind, tab.docKind) === choice.editor
   const named = origin.insert ? host.findTab(origin.insert) : undefined
-  // a target that cannot take it now (locked, not mounted) gets nothing: a new file instead
+  // a target that cannot take it now (locked, not mounted) gets nothing: a new file, said so
+  if (named && !host.receives(named)) host.refused()
   const target = named && host.receives(named) ? named : undefined
   if (target && choice.insert && (!choice.ownEditorOnly || ownEditor(target))) {
     const item = await choice.insert()
+    if (!ticket()) return 'void'
     // checked again at delivery: the tab may have been closed or locked while it loaded
     if (host.findTab(target.id) === target && !target.closed && host.receives(target)) {
       host.insert(target, item)
-      // a library left meanwhile (or opened again) is not this choice's to close
-      if (stillChosen()) close(target.id)
+      void close(target.id)
       host.activate(target.id)
       return 'inserted'
     }
     host.refused()
+    // the item already loaded opens as a new file: never fetched a second time
+    if (host.openItem(item)) {
+      void close()
+      return 'new'
+    }
   }
   // New file: an empty tab of the item's own editor it was opened from is reused (3)
   const from = origin.new ? host.findTab(origin.new) : undefined
   const blank = from && ownEditor(from) && from.untouched ? from : undefined
   const make = await choice.load()
-  // decided now, not when chosen: the tab may have been edited or the library left meanwhile
-  const reuse = blank && stillChosen() && blank.untouched && !blank.dirty && !blank.closed
+  if (!ticket()) return 'void'
+  // decided now, not when chosen: the tab may have been edited meanwhile
+  const reuse = blank && blank.untouched && !blank.dirty && !blank.closed
   if (!reuse) {
-    if (stillChosen()) close()
+    void close()
     make()
     return 'new'
   }
   // the item takes the empty tab's place and its history entry (as Open image does): the
   // library closes back onto that entry, the item's tab is made unshown and takes it over
   await close(blank.id)
+  if (!ticket()) return 'void'
   const tab = make(false)
   if (!tab || tab === blank) return 'new'
   if (await host.replace(blank, tab)) {
-    host.takeEntry(tab.id)
+    host.takeEntry(tab.id, blank.id)
     return 'applied'
   }
   // edited at the last moment: the item opens beside it, in an entry of its own

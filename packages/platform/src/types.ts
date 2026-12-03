@@ -409,8 +409,13 @@ export interface EditorHandle {
   setReadOnly?(readOnly: boolean): void
   dispose(): void
   focus?(): void
-  /** Insert an item a library opened in insert mode chose, as one undoable step (libraries.md, 5). */
-  insertLibraryItem?(item: LibraryInsertItem): void | Promise<void>
+  /**
+   * Insert an item a library opened in insert mode chose, as one undoable step (libraries.md,
+   * 5): all slow work first, then in one synchronous step the editor checks it can still take
+   * it and inserts. `false`: it could not (Read Mode, permissions, an undecodable picture), and
+   * the shell opens the item as a new file with a notice, never dropping it.
+   */
+  insertLibraryItem?(item: LibraryInsertItem): void | boolean | Promise<void | boolean>
   /** Live language switch (an @gladoffice/i18n code); the page is never reloaded. */
   setLang?(lang: string): void
   setTheme?(theme: 'light' | 'dark'): void

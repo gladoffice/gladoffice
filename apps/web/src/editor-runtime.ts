@@ -292,8 +292,16 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       handle?.compareWith?.(data.file)
     } else if (data.type === 'library-insert') {
       // an item an insert-mode library chose for this tab (libraries.md, 5); refused while the
-      // tab is read-only (its file edited in another window)
-      if (!readOnly) void handle?.insertLibraryItem?.(data.item)
+      // tab is read-only (its file edited in another window) or when the editor cannot take
+      // it: the shell then opens it as a new file
+      const { item } = data
+      const refused = () => send({ type: 'library-refused', item })
+      if (readOnly || !handle?.insertLibraryItem) refused()
+      else
+        void Promise.resolve(handle.insertLibraryItem(item)).then(
+          (taken) => taken === false && refused(),
+          refused,
+        )
     } else if (data.type === 'theme') {
       currentTheme = data.theme
       setTheme(currentTheme)

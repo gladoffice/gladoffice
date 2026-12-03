@@ -114,7 +114,8 @@ beforeEach(() => {
     this.removeAttribute('open')
     this.dispatchEvent(new Event('close'))
   }
-  vi.spyOn(history, 'back').mockImplementation(() => {})
+  // a Back that lands (its popstate), as the shell's history queue waits for one
+  vi.spyOn(history, 'back').mockImplementation(() => dispatchEvent(new PopStateEvent('popstate')))
   openLibrary('svg-assets')
 })
 const mounted = new Set<() => void>()
@@ -276,9 +277,12 @@ it('a choice still loading when the library closed never acts on the library ope
   openLibrary('svg-assets')
   flushSync()
   release()
-  // the item opens as a new file; the library opened since stays open
-  await vi.waitFor(() => expect(calls.opened).toEqual([{ name: 'svg-dog.svg', kind: 'svg' }]))
+  // its ticket is void: no tab made, no address changed, the library opened since stays open
+  const hash = location.hash
+  await new Promise((done) => setTimeout(done, 20))
+  expect(calls.opened).toEqual([])
   expect(libraries.view?.library).toBe('svg-assets')
+  expect(location.hash).toBe(hash)
 })
 
 it('a malformed insert address opens the library, never an error (review r2 P2-11)', () => {

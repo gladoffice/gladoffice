@@ -105,9 +105,32 @@ question with Overwrite current, New and Cancel is gone):
    waited for however long it takes. A tab that refuses to close (a save under way) is no
    replacement: both stay. The template gallery and its preview go back over their own
    entries onto the empty tab's: Back never reopens the gallery or the closed tab.
-   A choice belongs to the library's opening it was made in (`libraries.session`, the music
-   library's too): a library closed (Escape) and opened again before the item loaded is
-   neither closed by it nor reused for it.
+
+**Late completions** (review round 3, three rules that close the class):
+
+- **One choice ticket.** Each opening of a library issues a ticket (`libraries.session`, the
+  music library's `musicLibrary.session`); the user leaving it (Close, Escape, Back) voids
+  it, and so does any later opening. Every side effect of a choice that completes late —
+  handing the item to a tab, making or showing a tab, changing the address, closing the
+  library — checks the ticket synchronously right before it; a void ticket does nothing at
+  all (no tab, no insert, the library opened since left as it is). This covers the SVG
+  Vector editor's Assets picker, pictures, sounds, music and the Image start card.
+- **All-or-nothing insert.** An editor does all slow work first (download, decode,
+  rasterise), changing nothing, then in one synchronous step checks it can still take the
+  item (still open, mounted, editable, Docs' Read Mode off, a PDF's permissions on the
+  document object open at that moment — edit preparation replacing the object is no
+  protection change) and inserts. When it cannot, `insertLibraryItem` answers `false` (a
+  frame sends `library-refused`) and the shell opens the item as a new file with the notice
+  (`apps/web/src/lib/library-fallback.ts`), never dropping it; an item already loaded is never
+  fetched again.
+- **One history queue** (`apps/web/src/lib/history-queue.ts`). Every shell history step —
+  Back, `replaceState`, the `pushState` of a tab, an overlay (Settings, Install, a library),
+  the template gallery and preview — goes through one serial queue that waits for each Back
+  to land before the next step runs. "The empty tab is still shown" means it is the active
+  tab and its own address is current (no overlay such as Settings or a gallery on top),
+  checked in a queue step. The gallery and the preview record their depth in their own
+  history entry's state (`templateDepth`), so the template collapse goes back exactly over
+  them, whatever Back and Forward happened between them.
 
 ### The library switch
 
@@ -141,9 +164,10 @@ gallery filter select (`GalleryFilterSelect`), named "When you choose an item"
   names a tab that cannot receive (another kind, locked, still loading) opens in New file and
   says so ("That tab cannot take items now, so a choice opens a new file."). Eligibility is
   checked again at delivery, after the item loaded: a target closed or locked meanwhile gets
-  nothing, the item opens as a new file and the same notice shows. An editor that cannot
-  take the item when it arrives (Docs in Read Mode or protected, a PDF whose permissions
-  forbid changes) opens it as a new file itself (`openNew`), never dropping it.
+  nothing, the item (already loaded, never fetched again) opens as a new file and the same
+  notice shows. An editor that cannot take the item when it arrives (Docs in Read Mode or
+  protected, a PDF whose permissions forbid changes, a picture it cannot decode) refuses it
+  and the shell opens it as a new file with that notice (3, Late completions).
 - It shows the address's mode: Insert into the `insert` tab, else New file.
 - Each entry point preselects a mode; every one opens the same view (owner decisions,
   2026-12-03). Two rows of one editor that the dropdown makes alike (File › New from image
@@ -529,21 +553,21 @@ and a tab that is not open are dropped`, `the old library new-links become the l
 addresses`, `the former from is read as new`, `the tabs that can insert a library's items`,
 `a mode change replaces the origin`, `the library switch keeps the search words and the
 mode`, `an insert target that cannot take the items now falls back to New file`;
-(`apps/web/tests/library-choose.test.ts`, review round 2) `a target locked while the item
-loaded gets nothing; it opens as a new file, with a notice`, `a choice whose library closed
-or opened again closes nothing`; (`apps/web/tests/components/library-dialog.test.ts`) `a
-choice still loading when the library closed never acts on the library opened again`, `a
-malformed insert address opens the library, never an error`;
-(`apps/web/tests/components/music-library.test.ts`) `a piece chosen in an opening that ended
-closes nothing and replaces no score`; (`apps/web/tests/workspace-file-menu.test.ts`) `Open
+(`apps/web/tests/library-choose.test.ts`, review rounds 2 and 3) `a target locked while the
+item loaded gets nothing; the loaded item opens apart, with a notice`, `a choice whose ticket
+was voided while it loaded does nothing at all`;
+(`apps/web/tests/components/library-dialog.test.ts`) `a choice still loading when the library
+closed never acts on the library opened again`, `a malformed insert address opens the
+library, never an error`; (`apps/web/tests/components/music-library.test.ts`) `a piece chosen
+in an opening that ended closes nothing and replaces no score`, `the score a piece replaces is
+the one the address names when it arrives`; (`apps/web/tests/workspace-file-menu.test.ts`) `Open
 image never rewrites another tab's history entry`; (`apps/web/tests/hash-overlay.test.ts`)
 `closing onto the tab it was opened over goes Back and resolves once Back landed`; E2E
 `a template used from a blank tab takes its place and its history entry`;
 (`apps/web/tests/library-choose.test.ts`) `an item that replaces an empty tab takes that
 tab's history entry`, `an empty tab edited while the item loaded is
-kept, the item opens beside it`, `an item ready after its library closed never takes the
-empty tab`, `a target that cannot take items gets nothing; the item opens as a new
-document`; (`apps/web/tests/components/library-dialog.test.ts`) `an address naming a tab
+kept, the item opens beside it`, `a target that cannot take items gets nothing; the item
+opens as a new document, said so`; (`apps/web/tests/components/library-dialog.test.ts`) `an address naming a tab
 that cannot take the items opens in New file with a notice`; (`apps/web/tests/library-choose.test.ts`) `an item from
 Home opens as a new document`, `an item from another editor opens as a new document`, `an
 item from its own editor applies to an empty document in its tab`, `an item opens beside a

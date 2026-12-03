@@ -26,6 +26,7 @@ import {
 } from '../libraries'
 import { t } from '../i18n/runtime.svelte'
 import { hashOverlay } from './hash-overlay'
+import { historyReplace } from './history-queue'
 import { openMusicLibrary } from './music-library.svelte'
 import { notify } from './notices.svelte'
 import { ui } from './ui.svelte'
@@ -33,8 +34,9 @@ import { activate, findTab, type Tab } from './workspace.svelte'
 
 /**
  * the picture, SVG asset or sound library's view while it shows, the origin it was opened
- * with (the mode dropdown's New file names its tab again, 3), and which opening it is: a
- * choice made in one opening never acts in a later one (closed, then opened again)
+ * with (the mode dropdown's New file names its tab again, 3), and its choice ticket
+ * (`session`): each opening issues one, and the user leaving it (Close, Escape, Back) voids
+ * it; a choice acts only while its ticket is still the current one (libraries.md, 3)
  */
 export const libraries = $state<{
   view: LibraryView | undefined
@@ -109,7 +111,7 @@ function show(view: LibraryView): void {
   if (previous?.insert && previous.insert !== view.insert) deliverInsert(previous.insert, null)
   if (!previous) libraries.session += 1
   libraries.view = view
-  if (previous && onLibrary()) history.replaceState(history.state, '', libraryAddress(view))
+  if (previous && onLibrary()) historyReplace(libraryAddress(view))
   else address.pushed(libraryAddress(view))
 }
 
@@ -174,8 +176,10 @@ function end(): LibraryView | undefined {
 /** The dialog closed itself (Close, Escape): back to the address it was opened over. */
 export function libraryClosed(): void {
   if (!libraries.view) return
+  // the user left it: a choice still loading is void (its ticket, 3)
+  libraries.session += 1
   end()
-  address.closed()
+  void address.closed()
 }
 
 /**
@@ -211,7 +215,7 @@ export function libraryViewChanged({
   if (!query) delete next.query
   if (!type) delete next.type
   libraries.view = next
-  history.replaceState(history.state, '', libraryAddress(next))
+  historyReplace(libraryAddress(next))
 }
 
 /**
@@ -222,7 +226,11 @@ export function libraryViewChanged({
 export function followLibraryRoute(hash: string, under = '#/home'): boolean {
   const view = parse(hash)
   if (!view) {
-    if (libraries.view) end()
+    if (libraries.view) {
+      // Back or another address left it: a choice still loading is void
+      libraries.session += 1
+      end()
+    }
     address.left()
     return false
   }
@@ -240,6 +248,6 @@ export function followLibraryRoute(hash: string, under = '#/home'): boolean {
     libraries.opener = insert ? { insert, ...(into ? { into } : {}) } : fresh ? { new: fresh } : {}
   }
   const normal = libraryAddress(view)
-  if (normal !== hash) history.replaceState(history.state, '', normal)
+  if (normal !== hash) historyReplace(normal)
   return true
 }
