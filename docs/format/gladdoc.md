@@ -17,8 +17,8 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Extension       | `.gladdoc` (a ZIP file, or a folder conventionally named `<name>.gladdoc`) |
 | Media type      | `application/vnd.gladoffice.document+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
-| Version field   | `"schema": 1` and an optional `"minor"` in `document.json` (this version: schema 1, minor 0) |
-| JSON Schema     | [gladoffice.com/schema/gladdoc.json](https://gladoffice.com/schema/gladdoc.json) (this version, pinned: [gladdoc-1.0.json](https://gladoffice.com/schema/gladdoc-1.0.json)) |
+| Version field   | `"schema": 1` and an optional `"minor"` in `document.json` (this version: schema 1, minor 1) |
+| JSON Schema     | [gladoffice.com/schema/gladdoc.json](https://gladoffice.com/schema/gladdoc.json) (this version, pinned: [gladdoc-1.1.json](https://gladoffice.com/schema/gladdoc-1.1.json)) |
 | Reader, writer  | `gladdocToDocx`, `docxToGladdoc` (`packages/gladdoc/src/decode.ts`, `encode.ts`) |
 | The two forms   | `packGladdoc`, `unpackGladdoc`, `isGladdocZip` (`packages/gladdoc/src/container.ts`) |
 | Checker         | `checkGladdoc` (`packages/gladdoc/src/check.ts`) |
@@ -81,8 +81,9 @@ Pretty JSON, two-space indent, one array element per line.
 | ------------ | -------- | ------- |
 | `format`     | yes | `"gladdoc"` |
 | `schema`     | yes | `1`: the major version |
-| `minor`      | no  | the additions within `schema` the file uses, a whole number (0 when absent); GladOffice writes `0`. A reader that has a lower minor still opens the file, read-only ([Versions and extensions](#versions-and-extensions)) |
+| `minor`      | no  | the additions within `schema` the file uses, a whole number (0 when absent); GladOffice writes `1` when the file has `info`, else `0`. A reader that has a lower minor still opens the file, read-only ([Versions and extensions](#versions-and-extensions)) |
 | `name`       | no  | a label for people, set by a program that has one. GladOffice never takes it from the file or folder name (renaming a file or a folder changes no byte of it) and keeps what the file has |
+| `info`       | no  | the document's metadata: the common metadata of every GladOffice format ([README.md](README.md), Common metadata), see [Info](#info). Minor 1 |
 | `wrap`       | no  | `true` (the default) when the writer put a long paragraph one sentence per line; a reader accepts both |
 | `parts`      | yes | the package parts the codec reads, and where each one is (below) |
 | `relTypes`   | no  | short relationship names to their type URIs, for the names a reader does not know (`officeDocument`, `styles`, `numbering`, `settings`, `webSettings`, `fontTable`, `theme`, `comments`, `commentsExtended`, `footnotes`, `endnotes`, `header`, `footer`, `hyperlink`, `image`, `core-properties` and `extended-properties` are known) |
@@ -100,6 +101,37 @@ An entry of `parts`:
 | `root`     | text, set, derived | `{"name": …, "attrs": [[name, value], …]}`: the root element with its namespace declarations, so a part a merge creates is still a valid XML part |
 | `absent`   | no  | set: the part is not in the package while its folder is empty (so the first comment on two branches adds two files) |
 | `rule`     | derived | `"commentsExtended"`: the comment threads and their resolved state, rebuilt from the comments' `parent` and `done` |
+
+### Info
+
+`info` holds the common metadata (`title`, `description`, `keywords`, `authors`, `license`,
+`licenseText`, `source`, `language`; [README.md](README.md), Common metadata), its fields in
+that order, each left out when empty. It holds no other field: Word's subject and category
+stay in `parts/docProps/core.xml` and its company in `parts/docProps/app.xml`.
+
+- **One place.** The writer lifts the metadata Word keeps in `docProps/core.xml` out of
+  that part into `info`: `dc:title` (`title`), `dc:creator` (`authors`, the names joined with
+  `"; "`), `cp:keywords` (`keywords`, joined with `"; "`), `dc:description` (`description`)
+  and `dc:language` (the primary `language`). `parts/docProps/core.xml` keeps the rest. The
+  reader writes them back into `core.xml`, before its other elements and in that order, and
+  creates the part, with its relationship and content type, when the package has none.
+- **Only what reads back the same.** An element is lifted when it is the field's only element,
+  has no attributes and no child elements, is not empty, and `info` gives back exactly its
+  text: a `dc:creator` of `Ann;Bob` (which would come back as `Ann; Bob`), keywords separated
+  by commas, a language that is not a BCP 47 tag or a text over the field's limit stays in
+  `core.xml`. Reading the Info (`readGladdocInfo(files)`) takes a field from `info` and, where
+  `info` has none, from `core.xml`.
+- **What Word cannot hold.** `license`, `licenseText`, `source`, the authors' roles and the
+  further languages have no place in a `.docx`: the `.docx` the file decodes to leaves them
+  out. Word holds lists as one string, so a save keeps the richer values of the version it
+  saves over (`docxToGladdoc(docx, {previous})`), or of the `info` option it is given, where
+  Word's say the same: the roles when the names are the same, the keywords, the further
+  languages when the primary one is the same, and `license`, `licenseText` and `source`. A
+  value the `.docx` changed wins ([README.md](README.md), Common metadata, In other formats).
+- **Older files.** A file without `info` (minor 0) keeps its metadata in
+  `parts/docProps/core.xml`. It reads with the same meaning, and its next save writes `info`.
+- **No times.** `info` has no created or modified time; `core.xml`'s created time stays where
+  it is, and its modified time is not stored (normalisation 6).
 
 ## The text format `.gdt`
 
@@ -310,6 +342,9 @@ These change the bytes, not the document:
    added where missing.
 9. The XML declaration is rewritten, comments and processing instructions in XML parts are
    dropped, and `>` is escaped in attributes.
+10. The elements of `docProps/core.xml` that `info` holds ([Info](#info)) are written before
+    the part's other elements, in the order `dc:title`, `dc:creator`, `cp:keywords`,
+    `dc:description`, `dc:language`, with the prefixes the part declares for their namespaces.
 
 A `.gladdoc` is not byte-identical to the `.docx` it came from, so a digital signature does
 not survive; encrypted documents cannot be read.
@@ -355,8 +390,18 @@ A report with a heading, a paragraph with a link and a footnote, a comment and a
 {
   "format": "gladdoc",
   "schema": 1,
-  "minor": 0,
+  "minor": 1,
   "name": "Quarterly report",
+  "info": {
+    "title": "Quarterly report",
+    "keywords": ["finance", "Q3"],
+    "authors": [
+      {"name": "Maria Lopez"},
+      {"name": "Tom Berg", "role": "editor"}
+    ],
+    "license": "CC-BY-4.0",
+    "language": ["en-GB", "de"]
+  },
   "wrap": true,
   "parts": [
     {
@@ -430,13 +475,17 @@ A report with a heading, a paragraph with a link and a footnote, a comment and a
 - The footnote reference carries the `FootnoteReference` style without saying so; the
   link text `Hyperlink`.
 - The comment's file name is its id; `⟦cm:…⟧` and `⟦/cm:…⟧` mark the commented text.
+- `info` is the report's metadata (minor 1). Its `.docx` has the title, the authors `Maria
+  Lopez; Tom Berg`, the keywords `finance; Q3` and the language `en-GB` in
+  `docProps/core.xml`; the editor's role, the license and the second language stay here.
 - `extensions` carries another program's data, kept and written back unchanged.
 
 ## Versions and extensions
 
 `schema` is the major version and `minor` counts the additions within it. This version is
-schema 1, minor 0; a file without `minor` is minor 0. The rule is the one all the formats
-share ([README.md](README.md)):
+schema 1, minor 1; a file without `minor` is minor 0. Minor 1 added `info`
+([CHANGELOG.md](CHANGELOG.md)). The rule is the one all the formats share
+([README.md](README.md)):
 
 - **A higher `schema`** is refused as a whole with the `newer_format` error of every format
   ("This document was made with a newer GladOffice (file schema N; this version reads 1).
@@ -454,8 +503,12 @@ share ([README.md](README.md)):
   (README.md, Versions and extensions).
 - **At the reader's own minor or lower**, a field of `document.json` or of an entry of
   `parts` that this version does not define is refused, with its path (`unknown field
-  "parts[2].shade"`). So are a block kind, an attribute, a run key or an atom the grammar
-  does not have, with the file and line, at every minor.
+  "parts[2].shade"`), and so is a key of `info` (`unknown field "info.colour"`). So are a block
+  kind, an attribute, a run key or an atom the grammar does not have, with the file and line,
+  at every minor.
+- **At every minor**, a value of `info` the common metadata does not allow is refused with its
+  path (`info.authors[0].role is not valid`); a newer minor may add keys to `info`, which a
+  reader of a lower minor ignores.
 
 The one place for other data is `extensions` in `document.json`: an object GladOffice keeps
 verbatim, writes back when it saves and never reads.
