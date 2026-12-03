@@ -2,6 +2,7 @@
 // The folder form of a package (docs/spec/gladdoc.md, Conventions shared with .glad).
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   readFileSync,
   rmSync,
@@ -75,6 +76,125 @@ describe('package folders', () => {
       expect(readFileSync(join(outside, 'a.png'), 'utf-8')).toBe('theirs')
     },
   )
+
+  // the same plan, then write rules as the app's folder save (@gladoffice/platform/package-folder)
+  it('writes mimetype first and the manifest last, removals after', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await writePackageFolder(dir, new Map([['old.txt', bytes('x')]]))
+    const r = await writePackageFolder(
+      dir,
+      new Map([
+        ['document.json', bytes('{}')],
+        ['body/a.gdt', bytes('a')],
+        ['mimetype', bytes('m')],
+      ]),
+    )
+    expect(r).toEqual({
+      written: ['mimetype', 'body/a.gdt', 'document.json'],
+      removed: ['old.txt'],
+    })
+  })
+
+  it('entries where one is a file and a folder at once are refused', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m')],
+          ['media', bytes('x')],
+          ['media/a.png', bytes('y')],
+        ]),
+      ),
+    ).rejects.toThrow(/media/)
+    expect(existsSync(join(dir, 'mimetype'))).toBe(false)
+  })
+
+  it('a file that replaces a folder holding dot-files is refused, nothing written', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', bytes('m')],
+        ['notes/a.txt', bytes('a')],
+      ]),
+    )
+    writeFileSync(join(dir, 'notes', '.keep'), '')
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m2')],
+          ['notes', bytes('now a file')],
+        ]),
+      ),
+    ).rejects.toThrow(/notes/)
+    expect(readFileSync(join(dir, 'mimetype'), 'utf-8')).toBe('m')
+    expect(readFileSync(join(dir, 'notes', 'a.txt'), 'utf-8')).toBe('a')
+  })
+
+  it('a plain file or folder in the way of an entry is replaced', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', bytes('m')],
+        ['media', bytes('was a file')],
+        ['body/x.gdt', bytes('x')],
+      ]),
+    )
+    await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', bytes('m')],
+        ['media/a.png', bytes('a')],
+        ['body', bytes('now a file')],
+      ]),
+    )
+    expect(readPackageFolder(dir)).toEqual(
+      new Map([
+        ['body', bytes('now a file')],
+        ['media/a.png', bytes('a')],
+        ['mimetype', bytes('m')],
+      ]),
+    )
+  })
+
+  it.skipIf(process.platform === 'win32')(
+    'a folder holding a link is never removed, nor the link',
+    async () => {
+      const root = tempDir()
+      const dir = join(root, 'doc.gladdoc')
+      await writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m')],
+          ['media/a.png', bytes('a')],
+        ]),
+      )
+      symlinkSync(join(root, 'elsewhere'), join(dir, 'media', 'link'))
+      const r = await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))
+      expect(r.removed).toEqual(['media/a.png'])
+      expect(lstatSync(join(dir, 'media', 'link')).isSymbolicLink()).toBe(true)
+    },
+  )
+
+  it('a save the folder could not be read back from is refused before anything is written', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))
+    const limits = { maxParts: 3, maxPartBytes: 1024, maxTotalBytes: 8192 }
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m2')],
+          ['a/b/c.txt', bytes('c')],
+        ]),
+        limits,
+      ),
+    ).rejects.toThrow(/3/)
+    expect(readFileSync(join(dir, 'mimetype'), 'utf-8')).toBe('m')
+  })
 
   it('reads a folder only within the ZIP form limits', () => {
     const dir = join(tempDir(), 'doc.gladdoc')

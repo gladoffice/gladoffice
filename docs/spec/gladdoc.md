@@ -71,7 +71,17 @@ waiting for a writer`), and a file whose size changes while it is read is refuse
   (`a file that grows while it is read is refused, never cut`). Known limit: Node has no
   `openat`, so a write or removal names its path again after the last check; a folder that
   another program swaps for a link in that moment can still be written through. Only change
-  a package folder while nothing else is changing it. A folder is a package only when its `mimetype` is a
+  a package folder while nothing else is changing it. The CLI's folder write follows the
+  same plan, then write rules as the app's folder save (Package folders): it lists the
+  folder once and, before writing anything, refuses an entry that is a file and a folder at
+  once, a folder holding dot-files or links where a file goes, and a result its reader
+  could not open again; it writes `mimetype` first and the manifest last, removes after,
+  and never removes a link or a folder holding one (acceptances `writes mimetype first and
+the manifest last, removals after`, `entries where one is a file and a folder at once are
+refused`, `a file that replaces a folder holding dot-files is refused, nothing written`, `a
+plain file or folder in the way of an entry is replaced`, `a folder holding a link is never
+removed, nor the link`, `a save the folder could not be read back from is refused before
+anything is written`). A folder is a package only when its `mimetype` is a
   regular file (not a link) of at most 256 bytes naming the media type (acceptance `detects a
 package folder only by a small regular mimetype file`).
 
