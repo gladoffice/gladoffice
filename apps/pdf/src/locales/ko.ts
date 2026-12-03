@@ -490,6 +490,10 @@ export default {
   'edit.case.menu': '대/소문자 변경',
   'edit.case.sentence': '문장의 첫 글자를 대문자로',
   'edit.image.insert': '이미지',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': '바꾸기',
   'edit.image.extract': '추출',
   'edit.image.rotateCw': '오른쪽으로 회전',

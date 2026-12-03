@@ -62,6 +62,8 @@ const DIRECT: string[] = [
   'ribbon-menu.edit.image.flipV',
   'ribbon-menu.edit.image.rotateCcw',
   'ribbon-menu.edit.image.rotateCw',
+  // Insert image's Upload image (its library rows need the shell's libraries)
+  'ribbon-menu.edit.image.upload',
   'ribbon-menu.home.actualSize',
   'ribbon-menu.home.fitPage',
   'ribbon-menu.home.fitWidth',
@@ -118,7 +120,6 @@ const DIRECT: string[] = [
   'ribbon.edit.font.bold',
   'ribbon.edit.font.italic',
   'ribbon.edit.image.extract',
-  'ribbon.edit.image.insert',
   'ribbon.edit.image.replace',
   'ribbon.edit.object.lock',
   'ribbon.edit.paragraph.merge',

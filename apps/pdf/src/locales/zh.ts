@@ -478,6 +478,10 @@ export default {
   'edit.case.menu': '更改大小写',
   'edit.case.sentence': '句首字母大写',
   'edit.image.insert': '图片',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': '替换',
   'edit.image.extract': '提取',
   'edit.image.rotateCw': '向右旋转',

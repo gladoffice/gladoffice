@@ -80,6 +80,8 @@ export async function mountEditor(
   setPlatform(platform);
   // the shell's linked tabs (docs/spec/image-editor.md, Linked tab)
   linkHost.openLinked = context.openLinked;
+  // the shell's image and SVG libraries for Insert image (docs/spec/pdf-image-tools.md)
+  linkHost.openLibrary = context.openLibrary?.bind(context);
   configureEngine();
   const lang: Lang = isLang(context.lang) ? context.lang : 'en';
   const cjkPreferences = createCjkPreferences(lang);
@@ -291,6 +293,16 @@ export async function mountEditor(
     },
     setAi(available: boolean) {
       if (!disposed) entry?.setAvailable(available);
+    },
+    // a library picture or SVG asset for Insert image: on the current page, rasterised as
+    // an uploaded image is (docs/spec/pdf-image-tools.md, Insert image; libraries.md, 5)
+    async insertLibraryItem(item) {
+      if (disposed || (item.library !== 'pictures' && item.library !== 'svg-assets')) return;
+      const { file } = item;
+      const { editActions } = await import('@/app/editor/edit-actions');
+      await editActions().insertImageFile(
+        new File([file.bytes.slice()], file.name, { type: file.mimeType }),
+      );
     },
     async save(options) {
       const before = documentStore.getState();

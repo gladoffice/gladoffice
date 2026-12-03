@@ -19,6 +19,8 @@ import {
 import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { command } from './helpers/commands';
 import EditTab from '@/app/components/ribbon/tabs/EditTab.svelte';
+import { editActions } from '@/app/editor/edit-actions';
+import { linkHost } from '@/app/editor/link-host';
 import PropertiesPanel from '@/app/components/panels/PropertiesPanel.svelte';
 import { initI18n } from '@/app/i18n.svelte';
 import { documentStore } from '@/app/stores/documentStore';
@@ -361,7 +363,8 @@ describe('PDF Edit tab › Insert and Replace picture', () => {
       decoded: { width: 2, height: 1, rgba: new Uint8Array([0, 0, 255, 255, 0, 0, 255, 255]) },
     });
     const before = steps();
-    fireEvent.click(command('ribbon.edit.image.insert'));
+    // Insert image › Upload image (docs/spec/pdf-image-tools.md, Insert image)
+    await menu('edit.image.insert', 'edit.image.upload');
     await vi.waitFor(() => expect(images()).toHaveLength(1));
     // 40 % of the page width, centred
     const box = { x: 178.5, y: 361.5, width: 238, height: 119 };
@@ -380,11 +383,41 @@ describe('PDF Edit tab › Insert and Replace picture', () => {
   it('Image does nothing when the picker is closed', async () => {
     await openDoc(await makeFixture('blank'));
     picking.pickImageFile.mockResolvedValue(null);
-    fireEvent.click(command('ribbon.edit.image.insert'));
+    await menu('edit.image.insert', 'edit.image.upload');
     await vi.waitFor(() => expect(picking.pickImageFile).toHaveBeenCalled());
     await new Promise((r) => setTimeout(r, 0));
     expect(images()).toHaveLength(0);
     expect(picking.decodeImageForEmbed).not.toHaveBeenCalled();
+  });
+
+  it("Insert image's Image library and SVG library open the shell's libraries to insert here", async () => {
+    const openLibrary = vi.fn();
+    linkHost.openLibrary = openLibrary;
+    try {
+      await openDoc(await makeFixture('blank'));
+      await menu('edit.image.insert', 'edit.image.imageLibrary');
+      expect(openLibrary).toHaveBeenLastCalledWith('pictures', { insert: true });
+      await menu('edit.image.insert', 'edit.image.svgLibrary');
+      expect(openLibrary).toHaveBeenLastCalledWith('svg-assets', { insert: true });
+      expect(picking.pickImageFile).not.toHaveBeenCalled();
+    } finally {
+      linkHost.openLibrary = undefined;
+    }
+  });
+
+  it('a library picture sent to the PDF is placed on the current page as Upload image places it', async () => {
+    await openDoc(await makeFixture('blank'));
+    picking.decodeImageForEmbed.mockResolvedValue({
+      decoded: { width: 2, height: 1, rgba: new Uint8Array([0, 0, 255, 255, 0, 0, 255, 255]) },
+    });
+    const before = steps();
+    await editActions().insertImageFile(
+      new File(['<svg/>'], 'Star.svg', { type: 'image/svg+xml' }),
+    );
+    expect(images()).toHaveLength(1);
+    expect(round(images()[0]!.bounds)).toEqual({ x: 178.5, y: 361.5, width: 238, height: 119 });
+    expect(steps()).toBe(before + 1);
+    expect(picking.pickImageFile).not.toHaveBeenCalled();
   });
 
   it('Replace swaps the selected picture in place, saved and undoable', async () => {

@@ -154,6 +154,27 @@ Acceptance cases:
 - `PDF image resizing applies gesture deltas without committing hit-area padding`
 - `PDF image no-move resizing stays inert after an earlier resize`
 
+## Insert image
+
+Owner decision, 2026-12-03: the Edit tab's **Image** button (`ribbon.edit.image.insert`)
+is a menu of three: **Upload image…** (the file picker, as the button was before;
+`ribbon-menu.edit.image.upload`), **Image library…** and **SVG library…**
+(`ribbon-menu.edit.image.imageLibrary`, `ribbon-menu.edit.image.svgLibrary`). The two
+libraries are the shell's (libraries.md), opened to insert into this PDF tab
+(`EditorContext.openLibrary(…, { insert: true })`, kept in `linkHost.openLibrary`); they
+show only where the host has them, and SVG library only with `FEATURE_SVG` on. The chosen
+item comes back as `insertLibraryItem` and goes the uploaded image's way
+(`editActions().insertImageFile`): decoded by the browser (an SVG asset rasterised at its
+own size; the PDF holds no vector SVG), placed on the current page centred at 40 % of its
+width, selected, one undo step (`InsertImageCommand`). The libraries' code loads with the
+shell's library, never in the PDF editor's first open.
+
+Acceptance cases (`apps/pdf/tests/app/cov-edit-object-ribbon.test.ts`):
+
+- `Image inserts the picked file centred on the current page, selected, saved and undoable`
+- `Insert image's Image library and SVG library open the shell's libraries to insert here`
+- `a library picture sent to the PDF is placed on the current page as Upload image places it`
+
 ## Object commands on the Edit tab
 
 Delete, Lock/Unlock, the four order buttons, Rotate / flip, Align and Distribute act

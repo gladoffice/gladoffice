@@ -494,6 +494,10 @@ export default {
   'edit.case.menu': '大文字/小文字の変更',
   'edit.case.sentence': '文頭を大文字',
   'edit.image.insert': '画像',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': '置換',
   'edit.image.extract': '抽出',
   'edit.image.rotateCw': '右に回転',

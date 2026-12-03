@@ -496,6 +496,10 @@ export default {
   'edit.case.menu': 'Zmień wielkość liter',
   'edit.case.sentence': 'Wielka litera na początku zdania',
   'edit.image.insert': 'Obraz',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Zamień',
   'edit.image.extract': 'Wyodrębnij',
   'edit.image.rotateCw': 'Obróć w prawo',

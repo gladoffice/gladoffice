@@ -52,11 +52,20 @@ export function editActions() {
     editorStore.selection.clear();
   };
 
+  /** Upload image: a picked file, placed as `insertImageFile` places it. */
   const insertImage = async () => {
-    const doc = editorStore.document;
-    if (!doc) return;
+    if (!editorStore.document) return;
     const file = await pickImageFile();
-    if (!file) return;
+    if (file) await insertImageFile(file);
+  };
+
+  /**
+   * An image file on the current page, centred, as one undoable command (Insert image; also a
+   * library picture or an SVG asset, rasterised, from the shell's libraries:
+   * docs/spec/pdf-image-tools.md, Insert image).
+   */
+  const insertImageFile = async (file: File) => {
+    if (!editorStore.document) return;
     const { decoded, jpegBytes } = await decodeImageForEmbed(file);
     const pageIndex = viewStore.getState().currentPage;
     const snapshot = editorStore.getState().pages[pageIndex];
@@ -106,6 +115,7 @@ export function editActions() {
     mergeRuns,
     ungroupParagraph,
     insertImage,
+    insertImageFile,
     extractSelectedImage,
     replaceSelectedImage,
   };

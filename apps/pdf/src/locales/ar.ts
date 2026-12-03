@@ -487,6 +487,10 @@ export default {
   'edit.case.menu': 'تغيير حالة الأحرف',
   'edit.case.sentence': 'تكبير أول حرف من الجملة',
   'edit.image.insert': 'صورة',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'استبدال',
   'edit.image.extract': 'استخراج',
   'edit.image.rotateCw': 'تدوير لليمين',

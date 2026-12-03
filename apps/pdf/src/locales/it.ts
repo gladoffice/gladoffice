@@ -495,6 +495,10 @@ export default {
   'edit.case.menu': 'Cambia maiuscole/minuscole',
   'edit.case.sentence': 'Maiuscolo come nelle frasi',
   'edit.image.insert': 'Immagine',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Sostituisci',
   'edit.image.extract': 'Estrai',
   'edit.image.rotateCw': 'Ruota a destra',

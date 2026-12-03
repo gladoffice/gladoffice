@@ -488,6 +488,10 @@ export default {
   'edit.case.menu': 'เปลี่ยนตัวพิมพ์เล็ก/ใหญ่',
   'edit.case.sentence': 'ขึ้นต้นประโยคด้วยตัวพิมพ์ใหญ่',
   'edit.image.insert': 'รูปภาพ',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'แทนที่',
   'edit.image.extract': 'แยก',
   'edit.image.rotateCw': 'หมุนไปทางขวา',
