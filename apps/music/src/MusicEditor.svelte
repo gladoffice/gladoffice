@@ -62,6 +62,7 @@
   import MusicBanners from './MusicBanners.svelte'
   import { readMetronome, writeMetronome, type MetronomeSettings } from './metronome'
   import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
+  import { stretchOps, stretchedSelection } from './note-values'
   import { isSilent, melodyIsEmpty } from './starter'
   import { durationKey, formatIssue, trackName } from './names'
   import { fitOverlay, showPopover } from './overlay'
@@ -1214,15 +1215,15 @@
     }
   }
 
-  /** Note values ×2 or ×0.5 as one step (spans last first); the refusal's reason, or null. */
+  /** Note values ×2 or ×0.5 as one step, the bar selection following; the refusal, or null. */
   function stretch(scope: 'piece' | 'selection', factor: 2 | 0.5): string | null {
-    const spans = scope === 'selection' ? (selectedSpans() ?? []) : []
-    const unique = [...new Map(spans.map((s) => [`${s.section}:${s.bar}`, s])).values()]
-    unique.sort((a, b) => a.section.localeCompare(b.section) || b.bar - a.bar)
-    const op = { op: 'stretchRhythm', factor }
-    const result = controller.apply(unique.length ? unique.map((s) => ({ ...op, ...s })) : [op])
+    const range = scope === 'selection' ? selectedBars() : null
+    const before = displayBars(controller.doc).length
+    const result = controller.apply(stretchOps(range ? (selectedSpans() ?? []) : [], factor))
     if ('failure' in result) return result.failure.error
     ;[message, hint, summary, transposeAt] = [null, null, result.summary, null]
+    clearSelection()
+    if (range) barSelection = stretchedSelection(range, before, displayBars(controller.doc).length)
     return null
   }
 

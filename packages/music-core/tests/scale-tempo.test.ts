@@ -31,6 +31,18 @@ describe('music ops setGlobal bpm and the written tempos', () => {
     expect(written(undoable(tempos(), [{ op: 'setGlobal', bpm: 133 }]))).toEqual([106, 80, 160])
     expect(written(undoable(tempos(), [{ op: 'setGlobal', bpm: 300 }]))).toEqual([240, 180, 300])
     expect(written(undoable(tempos(), [{ op: 'setGlobal', bpm: 20 }]))).toEqual([20, 20, 24])
+    // 75 × 114 / 100 is 85.5: rounded up, not lost to a floating-point ratio
+    const doc = undoable(newScore(), [{ op: 'setBar', section: 'a', bar: 2, tempo: 75 }])
+    expect(undoable(doc, [{ op: 'setGlobal', bpm: 114 }]).sections[0]!.bars[1]!.tempo).toBe(86)
+  })
+
+  it('music ops setGlobal bpm leaves the written tempos when the old tempo is not valid', () => {
+    // an imported file may carry a song tempo of 0; correcting it keeps the written tempos
+    const doc = tempos()
+    doc.global.bpm = 0
+    const fixed = undoable(doc, [{ op: 'setGlobal', bpm: 20 }])
+    expect(fixed.global.bpm).toBe(20)
+    expect(written(fixed)).toEqual([80, 60, 120])
   })
 
   it('music ops setGlobal with keepTempos leaves the written tempos', () => {

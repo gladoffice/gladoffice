@@ -527,6 +527,9 @@ describe('music transpose, piano and song settings', () => {
     const halved = await ui.saved()
     expect(halved.sections[0]!.bars).toHaveLength(bars * 2 - 1)
     expect(halved.sections[0]!.bars[0]!.notes.melody!.map((e) => e.dur.base)).toEqual([4, 4, 4, 4])
+    // the selection follows the bars: the merged bar 1 alone, not the old bars 1 and 2
+    const pressed = (await ui.barNumbers()).map((b) => b.getAttribute('aria-pressed'))
+    expect(pressed.slice(0, 3)).toEqual(['true', 'false', 'false'])
     // one undo step brings the two bars back
     await ui.handle.undo!()
     expect((await ui.saved()).sections[0]!.bars).toHaveLength(bars * 2)

@@ -827,15 +827,23 @@ button applies at once, as one undo step: the whole song runs `stretchRhythm {fa
 (factor 2 or 0.5), the selection runs it over the selected bars (bars clicked, or the
 bars of the selected notes), every notes track together, one op per span, the last span
 first so the bar numbers of the others hold. The time signature and the tempo stay; the
-music is re-barred (`stretchRhythm` in format-ops.md, Song ops). A refusal keeps the
+music is re-barred (`stretchRhythm` in format-ops.md, Song ops). The bar selection then
+follows the stretched bars (from the same bar, as many as were made; a note selection
+becomes the bars its notes are now in), so a following Delete never reaches bars after
+them. A refusal keeps the
 dialog open and says why in it (`role="alert"`): "Some notes are already as short as
 they can be written (64ths), so the note values cannot be halved." (`noteValuesTooShort`),
 "A tuplet would cross a bar line. Change the tuplet first." (`noteValuesTuplet`), or
 "The note values cannot be changed here." (`noteValuesRefused`). The dialog loads on its
 first use, with its words (the late dictionary), so the editor's first open does not
-carry it. Tests (`apps/music/tests/ui2.test.ts`): `music transpose dialog doubles or
-halves note values for the whole song or the selection`, `music transpose dialog says
-why note values cannot be halved`.
+carry it; it is on Music's `onUseAfterOpen` list (apps/web/src/shell-registry.ts), so the
+offline download has it for a first use without a network. The `stretchRhythm` op itself
+is in music-core's op path, which the first open loads. Tests
+(`apps/music/tests/ui2.test.ts`): `music transpose dialog doubles or halves note values
+for the whole song or the selection`, `music transpose dialog says why note values
+cannot be halved`; (`apps/music/tests/note-values.test.ts`): `music note values stretch
+the later spans of a section first, each span once`, `music note values keep the
+selection on the stretched bars`.
 
 ### Song settings: key, time, pickup and tempo
 
