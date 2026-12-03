@@ -299,6 +299,55 @@ it('Record melody never writes to a new track made with the id of the one it was
   unmount(app)
 })
 
+it('Record melody never writes to a track deleted and made anew in one batch', async () => {
+  const doc = newScore()
+  doc.global = { ...doc.global, bpm: 120, key: 'C major', timeSig: [4, 4] }
+  const controller = new MusicController(doc)
+  expect(
+    'failure' in controller.apply([{ op: 'addTrack', kind: 'notes', id: 'lead', name: 'Lead' }]),
+  ).toBe(false)
+  flushSync(() => (controller.track = 'lead'))
+  const pressed = humTargetAt(controller)
+  startHumTake.mockResolvedValue(fakeTake(sung([67, 69, 71, 72])))
+  let closed = false
+  const host = document.body.appendChild(document.createElement('div'))
+  const app = mount(HumRecord, {
+    target: host,
+    props: {
+      controller,
+      t: (key: MusicKey) => translate(en, key),
+      lang: 'en',
+      countIn: 1,
+      at: { x: 0, y: 0 },
+      target: pressed,
+      onClose: () => (closed = true),
+    },
+  })
+  await vi.waitFor(() =>
+    expect(document.querySelector<HTMLButtonElement>('.music-hum-stop')!.disabled).toBe(false),
+  )
+  click('.music-hum-stop')
+  await vi.waitFor(
+    () =>
+      expect(document.querySelector<HTMLButtonElement>('.music-hum-insert')?.disabled).toBe(false),
+    { timeout: 20_000 },
+  )
+  // with the preview open, an agent deletes the lead and adds a new one with its id, in one batch
+  expect(
+    'failure' in
+      controller.apply([
+        { op: 'deleteTrack', track: 'lead' },
+        { op: 'addTrack', kind: 'notes', id: 'lead', name: 'Lead' },
+      ]),
+  ).toBe(false)
+  expect(controller.trackSerial('lead')).not.toBe(pressed.serial)
+  const before = controller.doc
+  click('.music-hum-insert')
+  expect(closed).toBe(true)
+  expect(controller.doc).toBe(before)
+  unmount(app)
+})
+
 it('Record melody never writes to another track when its track is deleted while it loads', async () => {
   const controller = new MusicController(newScore())
   expect(

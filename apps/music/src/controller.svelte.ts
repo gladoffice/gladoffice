@@ -80,7 +80,10 @@ export class MusicController {
    */
   lockedElsewhere = $state(false)
 
-  /** each track's serial: new when a track id appears again (a deleted track made anew) */
+  /**
+   * each track's serial, from a counter that only grows: a deleted track's is retired (in
+   * a batch too), so a track made later with its id gets a new one
+   */
   private trackSerials = new Map<string, number>()
   private nextTrackSerial = 1
 
@@ -136,6 +139,8 @@ export class MusicController {
     this.undoStack.push(step)
     if (this.undoStack.length > 200) this.undoStack.shift()
     this.redoStack = []
+    // a track deleted in the batch is never the one made with its id later in it
+    for (const id of result.retired) this.trackSerials.delete(id)
     this.set(result.doc)
     return { step: step.id, summary: result.summary }
   }

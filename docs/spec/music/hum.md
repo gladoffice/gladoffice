@@ -112,8 +112,9 @@ The dialog (a popover by the button) goes through these states:
    range) for the toolbar's count-in, at least one bar; the dialog shows the clicks left as
    the singer hears them (output latency included), so it shows the take as started at the
    downbeat they hear, never before. The latency is read until the downbeat is played and
-   kept from then on (an output switched during the count-in counts), and the cue, the
-   limit and the take's `downbeat` all use that one value. A
+   frozen by the first read at or after it, whoever reads it (the cue, the capture, Stop):
+   an output switched during the count-in counts, one switched after it does not, and the
+   cue, the limit and the take's `downbeat` all use that one value. A
    fermata in the bar is a hold, not a tempo: the count-in clicks the bar's pulse. A
    tempo or meter a take could not be clicked or written in (`writableTimeSig`) never opens
    the microphone. Sound in the count-in (a reference pitch) is no part of the melody: notes
@@ -134,8 +135,9 @@ The dialog (a popover by the button) goes through these states:
    before. Where the take goes (section, bar and track, Insert below) is taken when Record
    melody is pressed: a selection made while the dialog loads never moves it, and a track
    deleted meanwhile closes the dialog instead of writing to another track, even one made
-   anew with the same id (the editor gives each track a serial, renewed when its id appears
-   again). Record, Record again and Insert check the destination again before the
+   anew with the same id (the editor gives each track a serial from a counter that only
+   grows; every deletion retires it, even with a track of that id added in the same batch,
+   as `applyMusicOps` reports the ids it removed in `retired`). Record, Record again and Insert check the destination again before the
    microphone opens or the notes are written.
    Beat 1 of the first bar after the
    count-in is the
@@ -181,6 +183,8 @@ change. Acceptance:
 `Record melody recomputes the automatic octave with the grid until it is set by hand`,
 `Record melody never writes to a new track made with the id of the one it was pressed on`,
 `Record melody takes the output latency in force at the downbeat`,
+`Record melody freezes the output latency at the played downbeat for every reader`,
+`Record melody never writes to a track deleted and made anew in one batch`,
 `Record melody shows the take starting at the downbeat the singer hears`,
 `hum ignores sound before the count-in ends`,
 `hum keeps a short first note an octave from its only neighbour`,
@@ -208,8 +212,9 @@ length (at most `MAX_HUM_SECONDS`, 3 minutes: the tracker keeps about 3 KB per 1
 frame) and samples (at most `MAX_HUM_SAMPLES`, every channel counted: 3 minutes of 48 kHz
 stereo), for a FLAC counted from each frame's header before the frame is decoded. They
 read the file to mono PCM in Node (`readHumAudio`, never the browser decoder: a FLAC mixed
-block by block as it decodes into one array, made at the stated length or, for a stream
-that states none, doubled as it grows up to the limit; no array per frame is kept) and run
+block by block as it decodes into one array, never made from STREAMINFO's length alone (a
+cut file may declare hours): at most 2^20 frames first, doubled as the frames decode, up to
+the limit and the stated length; no array per frame is kept) and run
 `transcribeOps`. A FLAC's frames are trusted, not
 its STREAMINFO: every stream is read to the end of the file (zero padding and an ID3v1 tag,
 the last 128 bytes starting "TAG", after the last frame are ignored, as common files carry
@@ -237,6 +242,7 @@ without the host. Acceptance:
 `a FLAC ending in an ID3v1 tag or zero padding is read, and other trailing bytes throw`,
 `a FLAC frame whose sample rate or bit depth differs from STREAMINFO throws`,
 `a FLAC of many tiny blocks decodes into one buffer, its length known or not`,
+`a truncated FLAC declaring two hours allocates little and fails at its end`,
 `transcribeAudio refusals keep the op and their codes, and one op is one record`,
 `hum refuses a time signature it cannot write`.
 

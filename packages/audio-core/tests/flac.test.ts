@@ -92,16 +92,30 @@ describe('flac', () => {
       const [mono] = readFlac(file, { mono: true }).channels
       expect(mono).toHaveLength(expected.length)
       for (const i of [0, 15, 16, 17_000, expected.length - 1]) expect(mono![i]).toBe(expected[i])
-      // one buffer at most twice the samples (a length not stated grows by doubling)
-      expect(mono!.buffer.byteLength).toBeLessThanOrEqual(2 * 4 * expected.length)
+      // one buffer: the stated length, or for a length not stated the first 2^20 frames
+      const most = 4 * (total ? total : 2 ** 20)
+      expect(mono!.buffer.byteLength).toBeLessThanOrEqual(most)
       const [ints] = decodeFlac(file).channels
       expect(ints![17_000]).toBe(values[Math.floor(17_000 / 16)])
-      expect(ints!.buffer.byteLength).toBeLessThanOrEqual(2 * 4 * expected.length)
+      expect(ints!.buffer.byteLength).toBeLessThanOrEqual(most)
     }
     // the limit holds for a stream that grows: refused, not held
     expect(() =>
       readFlac(handmadeFlac(values, { total: 0 }), { mono: true, maxSamples: 20_000 }),
     ).toThrow(/more than 20000 samples/)
+  })
+
+  it('a truncated FLAC declaring two hours allocates little and fails at its end', () => {
+    // a declaration no array could hold at once (2^35 samples), then three frames: the
+    // arrays grow with the frames decoded, and the missing samples are said at the end
+    const huge = handmadeFlac([1, 2, 3], { total: 2 ** 35 })
+    expect(streamInfo(huge).total).toBe(2 ** 35)
+    expect(() => decodeFlac(huge)).toThrow(/fewer samples/)
+    expect(() => readFlac(huge, { mono: true })).toThrow(/fewer samples/)
+    // two hours at 44.1 kHz declared, the same three frames
+    expect(() => decodeFlac(handmadeFlac([1, 2, 3], { total: 2 * 3600 * RATE }))).toThrow(
+      /fewer samples/,
+    )
   })
 
   it('a FLAC frame whose sample rate or bit depth differs from STREAMINFO throws', () => {

@@ -80,7 +80,14 @@ function applyOne(
   }
 }
 
-export type MusicOpsResult = { doc: MusicDoc; summary: string[] } | { failure: OpFailure }
+export type MusicOpsResult =
+  | {
+      doc: MusicDoc
+      summary: string[]
+      /** the ids of the tracks an op removed, even when a later op made one with that id */
+      retired: string[]
+    }
+  | { failure: OpFailure }
 
 /** Runs a batch on a copy of `doc`. Atomic: the first rejected op returns its index. */
 export function applyMusicOps(
@@ -92,6 +99,7 @@ export function applyMusicOps(
   const rawOps = normalizeOps(opAliasIndex(musicOpCatalogBody().ops), ops)
   const copy = clone(doc)
   const summary: string[] = []
+  const retired: string[] = []
   for (let index = 0; index < rawOps.length; index++) {
     const name = String((rawOps[index] as { op?: unknown } | null)?.op ?? '?')
     try {
@@ -104,17 +112,20 @@ export function applyMusicOps(
           summary: [
             `Imported ${imported.doc.tracks.length} track(s), ${imported.report.length} import note(s).`,
           ],
+          retired: doc.tracks.map((t) => t.id),
         }
       }
       if (op.op === 'transcribeAudio')
         throw new OpError('Send transcribeAudio alone with an audio file.', 'op_rejected')
       const sigs = barSigs(copy)
+      const tracks = copy.tracks.map((t) => t.id)
       summary.push(applyOne(copy, op))
+      for (const id of tracks) if (!copy.tracks.some((t) => t.id === id)) retired.push(id)
       refillChanged(copy, sigs)
     } catch (err) {
       if (!(err instanceof OpError)) throw err
       return { failure: { index, op: name, error: err.message, reason: err.reason, ...err.extra } }
     }
   }
-  return { doc: copy, summary }
+  return { doc: copy, summary, retired }
 }

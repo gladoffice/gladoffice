@@ -101,9 +101,16 @@ function capture(stream: MediaStream, context: AudioContext, setting: HumSetting
   const downbeatAt = start + countIn * barSeconds
   // a click is heard this much after it is played, and the singer follows what is heard.
   // It is read until the downbeat is played and kept from then on (an output switched in the
-  // count-in, wired to Bluetooth, counts): the cue, the limit and the take's origin all use it
+  // count-in, wired to Bluetooth, counts): the cue, the limit and the take's origin all use it.
+  // The first read at or after the played downbeat freezes it, whoever reads it (the cue,
+  // the capture, Stop), so the take starts where the dialog showed it starting.
   let latched: number | undefined
-  const heardLate = () => latched ?? (context.outputLatency || context.baseLatency || 0)
+  const heardLate = () => {
+    if (latched !== undefined) return latched
+    const now = context.outputLatency || context.baseLatency || 0
+    if (context.currentTime >= downbeatAt) latched = now
+    return now
+  }
   const endAt = () => downbeatAt + heardLate() + MAX_TAKE_SECONDS
   // one beat of the count-in is kept (a note sung a little early): a click, at least a quarter
   const kept = Math.max(unitSeconds, spq)
@@ -136,7 +143,6 @@ function capture(stream: MediaStream, context: AudioContext, setting: HumSetting
     // the block just captured ended about now
     const now = context.currentTime
     firstSample ??= now - input.length / rate
-    if (latched === undefined && now >= downbeatAt) latched = heardLate()
     // the block that crosses the limit is kept only up to it
     const over = Math.max(0, Math.round((now - endAt()) * rate))
     chunks.push(input.slice(0, Math.max(0, input.length - over)))

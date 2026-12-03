@@ -201,8 +201,8 @@ function grown<T extends Int32Array | Float32Array>(
 
 /**
  * The frames in order into the caller's arrays: `grow` is told the frames they must hold
- * before a block lands past them (once, at the stated length, for a stream that states it;
- * doubling up to the limit for one that does not), so no array per frame is ever kept.
+ * before a block lands past them (from at most 2^20 frames, doubling up to the limit and the
+ * stated length; never STREAMINFO's length at once), so no array per frame is ever kept.
  */
 function decodeBlocks(
   file: Uint8Array,
@@ -301,10 +301,11 @@ function decodeBlocks(
       throw new Error(`a FLAC frame has ${count} channels; STREAMINFO states ${info.channels}`)
     if (done + n > maxFrames) throw tooLong()
     if (known && done + n > info.total) throw mismatch('more samples')
+    // never made from STREAMINFO alone (a cut file may declare hours): from at most 2^20
+    // frames, doubled as the frames decode, up to the limit and the stated length
     if (done + n > capacity) {
-      capacity = known
-        ? info.total
-        : Math.floor(Math.min(maxFrames, Math.max(done + n, 2 * capacity, 65536)))
+      const most = Math.min(maxFrames, known ? info.total : Infinity)
+      capacity = Math.floor(Math.min(most, Math.max(done + n, 2 * capacity, 2 ** 20)))
       grow(capacity)
     }
     const sub: Int32Array[] = []
