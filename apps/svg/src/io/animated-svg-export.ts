@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 import { drawnChildren } from '../model/clip'
-import { boneAnimation, boneChain, groupConjugation, unbindMatrix } from '../bones/bake'
+import { boneAnimation, boneChain, frameTimes, groupConjugation, unbindMatrix } from '../bones/bake'
 import type { BoneAnimation } from '../bones/bake'
 import type { BoneId, BoneLocal } from '../bones/types'
 import { EASING_PRESETS } from '../engine/easing'
 import { arePathDataCompatible } from '../engine/interpolate'
 import { sampleTrack } from '../engine/sample'
 import { sampledProjectAt } from '../engine/apply'
-import { getNodeParentWorldMatrix, invertMatrix, multiplyMatrices } from '../model/geometry'
+import {
+  getNodeWorldMatrix,
+  invertMatrix,
+  matrixForTransform,
+  multiplyMatrices,
+} from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type {
   AnimatableProperty,
@@ -15,6 +20,7 @@ import type {
   Easing,
   Keyframe,
   KeyframeValue,
+  NodeId,
   Project,
   SceneNode,
   Transform,
@@ -405,10 +411,13 @@ function sameEasing(left: Easing, right: Easing): boolean {
 
 /** The frame times strictly inside `(start, end)`. */
 function frameTimesBetween(start: number, end: number, fps: number): number[] {
-  const step = 1000 / (fps > 0 ? fps : 30)
+  const rate = fps > 0 ? fps : 30
   const times: number[] = []
-  for (let time = (Math.floor(start / step) + 1) * step; time < end - 1e-9; time += step) {
-    times.push(time)
+  // by multiplication, never by adding a step (a sum drifts off the frame)
+  for (let frame = Math.floor((start * rate) / 1000) + 1; ; frame += 1) {
+    const time = (frame * 1000) / rate
+    if (time >= end - 1e-9) break
+    if (time > start + 1e-9) times.push(time)
   }
   return times
 }
@@ -464,6 +473,89 @@ function boneAnimationPoints(
 }
 
 /**
+ * The animated groups around attached parts, drawn from one sampled pose per frame: each
+ * one's own matrix (`locals`) and the world matrix of each attached part's parent group
+ * (`worlds`) at every frame time, so a group and the wrappers of its parts never disagree.
+ */
+interface FramedGroups {
+  times: number[]
+  locals: Map<NodeId, Matrix[]>
+  worlds: Map<NodeId, Matrix[]>
+  parentOf: Map<NodeId, NodeId>
+}
+
+function framedGroups(
+  project: Project,
+  context: SvgSerializationContext,
+  tracksByNode: ReadonlyMap<NodeId, ReadonlyMap<AnimatableProperty, AnimTrack>>,
+): FramedGroups {
+  const parentOf = new Map<NodeId, NodeId>()
+  for (const item of Object.values(project.nodes))
+    if (item.type === 'group') for (const child of item.children) parentOf.set(child, item.id)
+  const moving = (id: NodeId) =>
+    TRANSFORM_PROPERTIES.some((property) => tracksByNode.get(id)?.has(property))
+  const groups = new Set<NodeId>()
+  const parents = new Set<NodeId>()
+  for (const node of context.reachable) {
+    if (!node.boneId || !project.bones?.[node.boneId]) continue
+    const visited = new Set<NodeId>([node.id])
+    let inside = false
+    for (
+      let parent = parentOf.get(node.id);
+      parent !== undefined && !visited.has(parent);
+      parent = parentOf.get(parent)
+    ) {
+      visited.add(parent)
+      if (!moving(parent)) continue
+      groups.add(parent)
+      inside = true
+    }
+    if (inside) parents.add(parentOf.get(node.id)!)
+  }
+  const times = project.duration > 0 ? frameTimes(project.fps, project.duration) : [0]
+  const locals = new Map([...groups].map((id) => [id, [] as Matrix[]]))
+  const worlds = new Map([...parents].map((id) => [id, [] as Matrix[]]))
+  if (groups.size > 0)
+    for (const time of times) {
+      const sampled = sampledProjectAt(project, time)
+      for (const [id, matrices] of locals)
+        matrices.push(matrixForTransform(sampled.nodes[id]!.transform))
+      for (const [id, matrices] of worlds) matrices.push(getNodeWorldMatrix(sampled, id))
+    }
+  return { times, locals, worlds, parentOf }
+}
+
+/** A class whose transform is `matrices[i]` at `times[i]`, linear in between. */
+function matrixRules(
+  className: string,
+  times: number[],
+  matrices: Matrix[],
+  duration: number,
+  loop: boolean,
+  styleRules: string[],
+  keyframeRules: string[],
+): void {
+  const value = ({ a, b, c, d, e, f }: Matrix) =>
+    `matrix(${[a, b, c, d, e, f].map(formatSvgNumber).join(', ')})`
+  const animated = duration > 0
+  if (animated) {
+    const linear: Easing = { kind: 'linear' }
+    const points = times.map((time, index) => ({
+      time,
+      offset: time / duration,
+      value: value(matrices[index]!),
+      easing: linear,
+    }))
+    keyframeRules.push(
+      keyframesRule(`${className}-pose`, points, (item) => `transform:${String(item)};`),
+    )
+  }
+  styleRules.push(
+    `.${className}{transform-box:view-box;transform-origin:0 0;transform:${value(matrices[0]!)};${animated ? animationProperties([`${className}-pose`], duration, loop) : ''}}`,
+  )
+}
+
+/**
  * The bone wrappers of every attached part (root bone first, then `W(setup)⁻¹`, with the
  * part's parent-group conjugation around them), and the CSS of each bone they use: a
  * static transform, or one shared `@keyframes` rule.
@@ -471,6 +563,7 @@ function boneAnimationPoints(
 function boneWrappers(
   project: Project,
   context: SvgSerializationContext,
+  framed: FramedGroups,
   usedClasses: Set<string>,
   styleRules: string[],
   keyframeRules: string[],
@@ -509,57 +602,36 @@ function boneWrappers(
     return className
   }
 
-  // the groups whose transform is animated: a part inside one has a moving `P`
-  const moving = new Set(
-    project.tracks
-      .filter(
-        (track) =>
-          track.boneId === undefined &&
-          track.keyframes.length > 0 &&
-          (TRANSFORM_PROPERTIES as readonly string[]).includes(track.property),
-      )
-      .map((track) => track.nodeId),
-  )
-  /** `P⁻¹` and `W(setup)⁻¹ · P` as one `matrix()` keyframe per frame (exact at every frame). */
-  const movingConjugation = (nodeId: string, unbind: Matrix) => {
-    const step = 1000 / (project.fps > 0 ? project.fps : 30)
-    const times: number[] = []
-    for (let time = 0; time < project.duration - 1e-9; time += step) times.push(time)
-    times.push(project.duration)
-    const parents = times.map((time) =>
-      getNodeParentWorldMatrix(sampledProjectAt(project, time), nodeId),
+  /**
+   * `P⁻¹` and `W(setup)⁻¹ · P` as one `matrix()` keyframe per frame, `P` the sampled parent
+   * world: one animation per parent group, and per parent group and bone.
+   */
+  const conjugations = new Map<string, string>()
+  const conjugation = (parentId: string, boneId: BoneId | null, unbind: Matrix): string => {
+    const key = boneId === null ? parentId : `${parentId}\u0000${boneId}`
+    const known = conjugations.get(key)
+    if (known) return known
+    const className = classNameForNode(
+      boneId === null ? `${parentId}-before` : `${parentId}-${boneId}-after`,
+      usedClasses,
+      'bg',
     )
-    return (['before', 'after'] as const).map((side) => {
-      const className = classNameForNode(`${nodeId}-${side}`, usedClasses, 'bg')
-      const value = (parent: Matrix) => {
-        const matrix =
-          side === 'before' ? (invertMatrix(parent) ?? parent) : multiplyMatrices(unbind, parent)
-        const { a, b, c, d, e, f } = matrix
-        return `matrix(${[a, b, c, d, e, f].map(formatSvgNumber).join(', ')})`
-      }
-      const linear: Easing = { kind: 'linear' }
-      const points = times.map((time, index) => ({
-        time,
-        offset: project.duration > 0 ? time / project.duration : 0,
-        value: value(parents[index]!),
-        easing: linear,
-      }))
-      const name = `${className}-pose`
-      if (project.duration > 0)
-        keyframeRules.push(keyframesRule(name, points, (item) => `transform:${String(item)};`))
-      styleRules.push(
-        `.${className}{transform-box:view-box;transform-origin:0 0;transform:${String(points[0]!.value)};${project.duration > 0 ? animationProperties([name], project.duration, loop) : ''}}`,
+    const matrices = framed.worlds
+      .get(parentId)!
+      .map((parent) =>
+        boneId === null ? (invertMatrix(parent) ?? parent) : multiplyMatrices(unbind, parent),
       )
-      return className
-    })
-  }
-  const parentsOf = new Map<string, string>()
-  for (const item of Object.values(project.nodes))
-    if (item.type === 'group') for (const child of item.children) parentsOf.set(child, item.id)
-  const inMovingGroup = (id: string) => {
-    for (let parent = parentsOf.get(id); parent; parent = parentsOf.get(parent))
-      if (moving.has(parent)) return true
-    return false
+    matrixRules(
+      className,
+      framed.times,
+      matrices,
+      project.duration,
+      loop,
+      styleRules,
+      keyframeRules,
+    )
+    conjugations.set(key, className)
+    return className
   }
 
   for (const node of context.reachable) {
@@ -572,12 +644,15 @@ function boneWrappers(
       serializeAttributes({ class: classFor(boneId), ...marker(boneId) }),
     )
     let groups: string[]
-    if (inMovingGroup(node.id)) {
-      const [before, after] = movingConjugation(node.id, unbind)
+    const parentId = framed.parentOf.get(node.id)
+    if (parentId !== undefined && framed.worlds.has(parentId)) {
       groups = [
-        serializeAttributes({ class: before!, ...marker(node.boneId) }),
+        serializeAttributes({ class: conjugation(parentId, null, unbind), ...marker(node.boneId) }),
         ...bones,
-        serializeAttributes({ class: after!, ...marker(node.boneId) }),
+        serializeAttributes({
+          class: conjugation(parentId, node.boneId, unbind),
+          ...marker(node.boneId),
+        }),
       ]
     } else {
       const conjugation = groupConjugation(project, node.id)
@@ -656,6 +731,7 @@ export function exportAnimatedSvg(
   const animatedNodes = new Map<string, AnimatedNode>()
   const styleRules: string[] = []
   const keyframeRules: string[] = []
+  const framed = framedGroups(project, context, tracksByNode)
 
   for (const node of context.reachable) {
     const tracks = tracksByNode.get(node.id)
@@ -666,7 +742,12 @@ export function exportAnimatedSvg(
     const elementAnimations: string[] = []
 
     const hasTransformAnimation = TRANSFORM_PROPERTIES.some((property) => tracks.has(property))
-    if (hasTransformAnimation) {
+    // a group around attached parts: its matrix per frame, from the pose that places them
+    const locals = framed.locals.get(node.id)
+    if (locals) {
+      const { duration } = project
+      matrixRules(className, framed.times, locals, duration, opts.loop, styleRules, keyframeRules)
+    } else if (hasTransformAnimation) {
       const name = `${className}-transform`
       wrapperAnimations.push(name)
       keyframeRules.push(
@@ -700,9 +781,10 @@ export function exportAnimatedSvg(
       warning: path?.warning ?? '',
     })
 
-    styleRules.push(
-      `.${className}{transform-box:view-box;transform-origin:${formatSvgNumber(node.transform.anchorX)}px ${formatSvgNumber(node.transform.anchorY)}px;transform:${transformCss(node.transform)};${animationProperties(wrapperAnimations, project.duration, opts.loop)}}`,
-    )
+    if (!locals)
+      styleRules.push(
+        `.${className}{transform-box:view-box;transform-origin:${formatSvgNumber(node.transform.anchorX)}px ${formatSvgNumber(node.transform.anchorY)}px;transform:${transformCss(node.transform)};${animationProperties(wrapperAnimations, project.duration, opts.loop)}}`,
+      )
     if (elementAnimations.length > 0) {
       styleRules.push(
         `.${className}>.n-el{${animationProperties(elementAnimations, project.duration, opts.loop)}}`,
@@ -713,6 +795,7 @@ export function exportAnimatedSvg(
   const boneGroups = boneWrappers(
     project,
     context,
+    framed,
     usedClasses,
     styleRules,
     keyframeRules,

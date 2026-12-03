@@ -38,12 +38,14 @@ export function boneChain(project: BoneProject, boneId: BoneId): BoneId[] {
   return chain
 }
 
-function frameTimes(fps: number, durationMs: number): number[] {
+/** The time of every frame, `i · 1000 / fps`, the last one at the end. */
+export function frameTimes(fps: number, durationMs: number): number[] {
   if (!(fps > 0) || !(durationMs > 0)) return [0]
-  const step = 1000 / fps
-  const count = Math.ceil(durationMs / step - 1e-9)
+  const count = Math.ceil((durationMs * fps) / 1000 - 1e-9)
   const times: number[] = []
-  for (let frame = 0; frame <= count; frame += 1) times.push(Math.min(frame * step, durationMs))
+  // by multiplication, never by adding a step: frame 60 of 60 fps is 1000 ms exactly
+  for (let frame = 0; frame <= count; frame += 1)
+    times.push(Math.min((frame * 1000) / fps, durationMs))
   return times
 }
 
@@ -141,9 +143,9 @@ function bakedParts(project: BoneProject, baked: Set<BoneId>): BakedPart[] {
   return parts
 }
 
-/** The corners of a node's own box, as drawn now (its animated shape and children). */
+/** The corners of a node's painted box, as drawn now (its animated shape, stroke and children). */
 function boxCorners(project: Project, id: NodeId): Vec2[] {
-  const box = getNodeOwnBBox(project, id)
+  const box = getNodeOwnBBox(project, id, { painted: true })
   return [
     { x: box.x, y: box.y },
     { x: box.x + box.width, y: box.y },
@@ -176,6 +178,21 @@ function drawnCorners(
     statics = multiplyMatrices(statics, own)
   }
   return corners.map((corner) => applyMatrix(drawn, corner))
+}
+
+/** Whether a node or any node inside it has an animated property. */
+function subtreeAnimated(project: BoneProject, id: NodeId, animated: Set<NodeId>): boolean {
+  const seen = new Set<NodeId>()
+  const stack = [id]
+  while (stack.length > 0) {
+    const current = stack.pop()!
+    if (seen.has(current)) continue
+    seen.add(current)
+    if (animated.has(current)) return true
+    const node = project.nodes[current]
+    if (node?.type === 'group') stack.push(...node.children)
+  }
+  return false
 }
 
 /** The baked bones' kept sample indices, sorted, and which frames they keep. */
@@ -241,15 +258,25 @@ function verify(
       track.keyframes.length > 0 &&
       !(track.property === 'rotation' && driven.has(track.boneId)),
   )
-  const animatedNodes = project.tracks.some(
-    (track) => track.boneId === undefined && track.keyframes.length > 0,
+  // A part's box is measured once unless its own drawing (it or a node inside it) is
+  // animated; its chain is read from the sampled document only when a node on it is.
+  const animated = new Set(
+    project.tracks
+      .filter((track) => track.boneId === undefined && track.keyframes.length > 0)
+      .map((track) => track.nodeId),
   )
-  const still = animatedNodes ? null : parts.map((part) => boxCorners(project, part.chain.at(-1)!))
+  const still = parts.map((part) =>
+    subtreeAnimated(project, part.chain.at(-1)!, animated)
+      ? null
+      : boxCorners(project, part.chain.at(-1)!),
+  )
+  const sampled =
+    still.includes(null) || parts.some((part) => part.chain.some((id) => animated.has(id)))
   const setup = setupPose(rig)
-  let frames: Iterable<number> = times.keys()
   for (let pass = 0; pass < MAX_PASSES; pass += 1) {
     const add = new Map<number, Set<BoneId>>()
-    for (const index of frames) {
+    // every frame on every pass: a sample put back for one part changes the others on its bone
+    for (const index of times.keys()) {
       const time = times[index]!
       const exact: Pose = { ...setup }
       for (const track of tracks) {
@@ -266,11 +293,11 @@ function verify(
         dropped ||= !kept.get(id)!.at[index]
       }
       if (!dropped) continue
-      const nodes = animatedNodes ? sampledProjectAt(project, time) : project
+      const nodes = sampled ? sampledProjectAt(project, time) : project
       const [truth, shown] = [boneWorldMatrices(rig, exact), boneWorldMatrices(rig, thinned)]
       parts.forEach((part, k) => {
         if (part.bones.every((id) => kept.get(id)!.at[index])) return
-        const corners = still?.[k] ?? boxCorners(nodes, part.chain.at(-1)!)
+        const corners = still[k] ?? boxCorners(nodes, part.chain.at(-1)!)
         const a = drawnCorners(nodes.nodes, part, corners, truth, setupInverse)
         const b = drawnCorners(nodes.nodes, part, corners, shown, setupInverse)
         if (a.some((p, c) => Math.hypot(p.x - b[c]!.x, p.y - b[c]!.y) > PART_ERROR)) {
@@ -281,18 +308,16 @@ function verify(
       })
     }
     if (add.size === 0) return
-    // the frames whose interpolation changed: those between the new key's kept neighbours
-    const next = new Set<number>()
     for (const [index, bones] of add)
       for (const id of bones) {
         const own = kept.get(id)!
         own.at[index] = 1
-        const after = own.indices.findIndex((at) => at > index)
-        const [from, to] = [own.indices[after - 1]!, own.indices[after]!]
-        own.indices.splice(after, 0, index)
-        for (let frame = from + 1; frame < to; frame += 1) if (frame !== index) next.add(frame)
+        own.indices.splice(
+          own.indices.findIndex((at) => at > index),
+          0,
+          index,
+        )
       }
-    frames = [...next].sort((a, b) => a - b)
   }
   // still not clean: keep every frame (exact at every frame)
   for (const own of kept.values()) {

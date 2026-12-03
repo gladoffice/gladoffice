@@ -195,7 +195,19 @@ export function animatedProperty<T>(
   wrapShape = false,
 ): JsonObject {
   const frame = (time: number) => (time * context.project.fps) / 1000
+  const firstTime = points[0]?.time
   const lastTime = points.at(-1)?.time
+  // one value throughout (one key, or equal keys at one time): players need two keys or more
+  // to animate (lottie-web reads the next key's time), so it is written static
+  if (
+    points.length > 0 &&
+    firstTime === lastTime &&
+    points.every((point) => JSON.stringify(point.value) === JSON.stringify(points[0]!.value))
+  ) {
+    const value = encode(points[0]!.value)
+    // a scalar's static value is a number
+    return { a: 0, k: Array.isArray(value) && value.length === 1 ? value[0] : value }
+  }
   let repeat = 0
   let step = 0
   const keyframes = points.map((point, index) => {
@@ -204,7 +216,8 @@ export function animatedProperty<T>(
     // A jump (keys at one time) shows its first value at that time, as `sampleTrack` does,
     // so each later key there starts a little after the one before: a millionth of a frame,
     // or less when the next key is nearer, so the keys keep their order. At the last time
-    // the sampler shows the last value, as players do with keys at one time.
+    // the sampler shows the last value, as players do with keys at one time, unless it is
+    // the first time too (every key at one time): there the first value shows, then the last.
     if (index > 0 && points[index - 1]!.time === point.time) repeat += 1
     else {
       repeat = 0
@@ -214,7 +227,7 @@ export function animatedProperty<T>(
       const room = after ? frame(after.time) - frame(point.time) : Infinity
       step = Math.min(JUMP_FRAMES, room / (last - index + 2))
     }
-    const shift = point.time === lastTime ? 0 : repeat * step
+    const shift = point.time === lastTime && lastTime !== firstTime ? 0 : repeat * step
     const result: JsonObject = {
       t: frame(point.time) + shift,
       s: value,

@@ -4,7 +4,7 @@ import { displayProjectAt, sampledProjectAt } from '../engine/apply'
 import { exportAnimatedSvg } from '../io/animated-svg-export'
 import { type Layer, playerNode, readBoneCss, svgWorldMatrix } from '../io/export-testing'
 import { exportLottie } from '../io/lottie-export'
-import { createPath } from '../model/factories'
+import { createLine, createPath } from '../model/factories'
 import {
   applyMatrix,
   getNodeOwnBBox,
@@ -72,7 +72,12 @@ function cornerDistance(a: Matrix, b: Matrix, corners: Vec2[]): number {
  * The largest distance, over every frame and attached part, between the part drawn in the
  * sampler's pose and in the pose the baked bones' kept samples give by linear interpolation.
  */
-function largestPartError(project: BoneProject, fps: number, durationMs: number): number {
+function largestPartError(
+  project: BoneProject,
+  fps: number,
+  durationMs: number,
+  corners: (shown: BoneProject, id: string) => Vec2[] = ownCorners,
+): number {
   const setup = boneWorldMatrices(project, setupPose(project))
   const baked = new Map<string, BoneSample[]>()
   for (const id of Object.keys(project.bones ?? {})) {
@@ -102,7 +107,7 @@ function largestPartError(project: BoneProject, fps: number, durationMs: number)
           drawnMatrix(shown, part.id, thinned),
           drawnMatrix(shown, part.id, exact),
           // the box as drawn at this time (an animated shape or child)
-          ownCorners(shown, part.id),
+          corners(shown, part.id),
         ),
       )
   }
@@ -400,6 +405,80 @@ describe('bones bake', () => {
             ik: [{ id: 'ik', name: 'a', boneIds: ['a'], targetId: 'aim', bend: 1 }],
           }),
         ),
+      )
+    })
+
+    it('a sample put back for one part is checked again for the other parts on its bone (review 2026-12-05)', () => {
+      // a group on A and its child, 1000 px out, on B: at the middle frame A turns +0.03°
+      // and B −0.03°; the child passes while both are dropped, the group alone needs A back
+      const lift = 100 * Math.tan((0.03 * Math.PI) / 180)
+      const target = (id: string, y: number) =>
+        boneTrack(id, 'y', [
+          [0, 0],
+          [1000 / FPS, y],
+          [DURATION, 0],
+        ])
+      const child = { ...rect('child', { x: 1000 }, 'b'), width: 0.02, height: 0.02 }
+      holds(
+        timed(
+          makeProject({
+            bones: [
+              bone('a', null, 0, 0, 0, 100),
+              bone('b', null, 0, 0, 0, 100),
+              bone('ta', null, 100, 0),
+              bone('tb', null, 100, 0),
+            ],
+            nodes: [group('box', ['child'], {}, 'a'), child as ReturnType<typeof rect>],
+            tracks: [target('ta', lift), target('tb', -lift)],
+            ik: [
+              { id: 'ika', name: 'a', boneIds: ['a'], targetId: 'ta', bend: 1 },
+              { id: 'ikb', name: 'b', boneIds: ['b'], targetId: 'tb', bend: 1 },
+            ],
+          }),
+        ),
+      )
+    })
+
+    it('a stroked line, its painted outline within the part error (review 2026-12-05)', () => {
+      // a 10 px line with a 1000 px butt-ended stroke turns 0.04° at the middle frame: its
+      // centre line moves 0.007 px, its painted corners 500 px out about 0.35 px
+      const line = {
+        ...createLine({
+          id: 'bar',
+          name: 'bar',
+          x2: 10,
+          y2: 0,
+          stroke: {
+            paint: { kind: 'solid', color: '#000000' },
+            width: 1000,
+            cap: 'butt',
+            join: 'miter',
+            dash: [],
+            dashOffset: 0,
+          },
+        }),
+        boneId: 'arm',
+      }
+      const project = timed(
+        makeProject({
+          bones: [bone('arm', null, 0, 0, 0, 100), bone('aim', null, 100, 0)],
+          nodes: [line as ReturnType<typeof rect>],
+          tracks: aimAt([
+            [100, 0],
+            [100, 100 * Math.tan((0.04 * Math.PI) / 180)],
+            [100, 0],
+          ]),
+          ik: [{ id: 'ik', name: 'arm', boneIds: ['arm'], targetId: 'aim', bend: 1 }],
+        }),
+      )
+      const painted = [
+        { x: 0, y: -500 },
+        { x: 10, y: -500 },
+        { x: 0, y: 500 },
+        { x: 10, y: 500 },
+      ]
+      expect(largestPartError(project, FPS, DURATION, () => painted)).toBeLessThanOrEqual(
+        PART_ERROR + 1e-9,
       )
     })
 

@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { boneWorldMatrices, setupPose } from '../bones/pose'
-import { bone, boneTrack, expectPoint, makeProject, rect, rotateAbout } from '../bones/testing'
+import {
+  bone,
+  boneTrack,
+  expectPoint,
+  group,
+  makeProject,
+  rect,
+  rotateAbout,
+} from '../bones/testing'
 import { applyMatrix, getNodeWorldMatrix } from '../model/geometry'
 import type { BoneId, Project, Vec2 } from '../model/types'
 import {
@@ -171,6 +179,28 @@ describe('bone commands', () => {
         expectPoint(shown(point), before[index]!),
       )
     }
+  })
+
+  it('detaching a part inside an attached group, a pose previewed, keeps it where it shows after the edit (review 2026-12-05)', () => {
+    // the edit ends the preview: the group goes back to the keyed pose, the part stays put
+    load(
+      makeProject({
+        bones: [bone('arm', null, 100, 100, 0, 50)],
+        nodes: [group('box', ['upper'], {}, 'arm'), rect('upper', { x: 100, y: 90 }, 'arm')],
+        rootIds: ['box'],
+      }),
+      'animate',
+    )
+    editor.timeline.setAutoKey(false)
+    editor.playback.seek(250)
+    rotateBoneToward(editor, 'arm', { x: 100, y: 200 })
+    expect(editor.posePatch).toBeDefined()
+    const shown = (point: Vec2) => nodePoint(editor.displayProject, 'upper', point)
+    const points = [corner, { x: 40, y: 20 }]
+    const before = points.map(shown)
+    setNodesBone(editor, ['upper'], null)
+    expect(editor.document.project.nodes.upper.boneId).toBeUndefined()
+    points.forEach((point, index) => expectPoint(shown(point), before[index]!))
   })
 
   it('a bone pose previewed with auto-key off shows a toast once', () => {

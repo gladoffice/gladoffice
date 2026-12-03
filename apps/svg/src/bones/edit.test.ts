@@ -301,9 +301,12 @@ describe('bones edit', () => {
       transform: { ...rect('child', {}).transform, skewX: (Math.atan(0.3) * 180) / Math.PI },
     }
     const view = { time: 1000, setupPose: false }
+    // review 2026-12-05: a setup scale of 0, the keys showing 1
+    const flat = { ...rect('child', {}), transform: { ...rect('child', {}).transform, scaleX: 0 } }
     for (const project of [
       turned(90, rect('child', {}), [scaleKeys('scaleX'), scaleKeys('scaleY')]),
       turned(45, skewed as ReturnType<typeof rect>),
+      turned(90, flat as ReturnType<typeof rect>, [scaleKeys('scaleX'), scaleKeys('scaleY')]),
     ]) {
       const shown = (doc: BoneProject, point: Vec2) =>
         applyMatrix(getNodeWorldMatrix(displayProjectAt(doc, view.time), 'child'), point)

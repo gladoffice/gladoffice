@@ -1,10 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { createEllipse, createForeign, createGroup, createRect } from './factories'
+import {
+  createEllipse,
+  createForeign,
+  createGroup,
+  createLine,
+  createPath,
+  createRect,
+} from './factories'
 import {
   compensateTransformForAnchor,
   decomposeMatrix,
   getNodeLocalBBox,
+  getNodeOwnBBox,
   getNodeWorldBBox,
   isIdentityTransform,
   matrixForTransform,
@@ -28,6 +36,50 @@ function projectWith(nodes: SceneNode[], rootIds: string[]): Project {
     tracks: [],
   }
 }
+
+describe('own boxes (review 2026-12-05)', () => {
+  it('a path of 200,000 line segments has its box (no argument spread)', () => {
+    const d = `M 0 0 ${Array.from({ length: 200_000 }, (_, i) => `L ${i % 1000} ${i}`).join(' ')}`
+    const path = createPath({ id: 'long', d })
+    expect(getNodeLocalBBox(path)).toEqual({ x: 0, y: 0, width: 999, height: 199_999 })
+  })
+
+  it('the painted box holds the stroke: half its width, a miter up to its limit', () => {
+    const stroke = (width: number, join: 'miter' | 'round', cap: 'butt' | 'square') => ({
+      paint: { kind: 'solid' as const, color: '#000000' },
+      width,
+      cap,
+      join,
+      dash: [],
+      dashOffset: 0,
+    })
+    const bar = createLine({ id: 'bar', x2: 10, y2: 0, stroke: stroke(1000, 'round', 'butt') })
+    const project = projectWith([bar], ['bar'])
+    expect(getNodeOwnBBox(project, 'bar')).toEqual({ x: 0, y: 0, width: 10, height: 0 })
+    const painted = getNodeOwnBBox(project, 'bar', { painted: true })
+    expect(painted.y).toBeLessThanOrEqual(-500)
+    expect(painted.y + painted.height).toBeGreaterThanOrEqual(500)
+    // a miter join reaches up to 4 half widths (SVG's default miter limit)
+    const mitered = createRect({
+      id: 'box',
+      width: 10,
+      height: 10,
+      stroke: stroke(2, 'miter', 'butt'),
+    })
+    expect(
+      getNodeOwnBBox(projectWith([mitered], ['box']), 'box', { painted: true }).x,
+    ).toBeLessThanOrEqual(-4)
+    // a group's box holds its children's paint, scaled with them
+    const scaled = {
+      ...bar,
+      transform: { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 2, anchorX: 0, anchorY: 0 },
+    }
+    const holder = createGroup({ id: 'g', children: ['bar'] })
+    expect(
+      getNodeOwnBBox(projectWith([holder, scaled], ['g']), 'g', { painted: true }).y,
+    ).toBeLessThanOrEqual(-1000)
+  })
+})
 
 describe('getNodeWorldBBox', () => {
   it('applies translation and scale around the local anchor', () => {

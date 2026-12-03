@@ -41,8 +41,10 @@ function sampleTimes(project: Project, extra: number[] = []): number[] {
   const duration = Math.max(0, project.duration)
   const fps = project.fps > 0 ? project.fps : 30
   const step = Math.max(1000 / fps, duration / MAX_SAMPLES)
+  // by multiplication, never by adding a step: a frame is `i · 1000 / fps` exactly
+  const at = (i: number) => (step === 1000 / fps ? (i * 1000) / fps : i * step)
   const times = new Set<number>()
-  for (let t = 0; t < duration - 1e-6; t += step) times.add(Math.round(t * 1000) / 1000)
+  for (let i = 0; at(i) < duration - 1e-6; i += 1) times.add(Math.round(at(i) * 1000) / 1000)
   times.add(duration)
   for (const t of extra) if (t >= 0 && t <= duration) times.add(t)
   return [...times].sort((a, b) => a - b)

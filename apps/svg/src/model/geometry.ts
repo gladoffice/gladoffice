@@ -223,36 +223,37 @@ export function getNodeWorldMatrix(project: Project, id: NodeId): Matrix {
   return multiplyMatrices(getNodeParentWorldMatrix(project, id), matrixForTransform(node.transform))
 }
 
+/** The box of `points`, in one loop (a spread of many points overflows the call stack). */
 function boundsFromPoints(points: Vec2[]): BBox {
   if (points.length === 0) return { x: 0, y: 0, width: 0, height: 0 }
-  const xs = points.map((point) => point.x)
-  const ys = points.map((point) => point.y)
-  const minX = Math.min(...xs)
-  const minY = Math.min(...ys)
-  return {
-    x: minX,
-    y: minY,
-    width: Math.max(...xs) - minX,
-    height: Math.max(...ys) - minY,
+  let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity]
+  for (const { x, y } of points) {
+    if (x < minX) minX = x
+    if (x > maxX) maxX = x
+    if (y < minY) minY = y
+    if (y > maxY) maxY = y
   }
+  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY }
 }
 
 /**
  * Points whose box holds the whole path: every segment as cubics (arcs as SVG draws them,
  * radii, large-arc and sweep flags included; smooth curves with their reflected controls)
- * and their control points, which a cubic never leaves. Unparsable data falls back to its
- * end and control points as written.
+ * and their control points, which a cubic never leaves (a straight segment adds its ends
+ * alone). Unparsable data falls back to its end and control points as written.
  */
 function pathHull(path: string): Vec2[] {
   const cubics = pathDataToCubicPaths(path)
   if (!cubics) return pathPoints(path)
-  return cubics.flatMap((cubic) =>
-    cubic.vertices.flatMap((vertex, index) => [
-      vertex,
-      { x: vertex.x + cubic.inTangents[index]!.x, y: vertex.y + cubic.inTangents[index]!.y },
-      { x: vertex.x + cubic.outTangents[index]!.x, y: vertex.y + cubic.outTangents[index]!.y },
-    ]),
-  )
+  const points: Vec2[] = []
+  for (const cubic of cubics)
+    cubic.vertices.forEach((vertex, index) => {
+      points.push(vertex)
+      for (const tangent of [cubic.inTangents[index]!, cubic.outTangents[index]!])
+        if (tangent.x !== 0 || tangent.y !== 0)
+          points.push({ x: vertex.x + tangent.x, y: vertex.y + tangent.y })
+    })
+  return points
 }
 
 function pathPoints(path: string): Vec2[] {
@@ -414,12 +415,43 @@ function localPoints(node: SceneNode): Vec2[] {
 }
 
 function unionBounds(boxes: BBox[]): BBox {
-  if (boxes.length === 0) return { x: 0, y: 0, width: 0, height: 0 }
-  const minX = Math.min(...boxes.map((box) => box.x))
-  const minY = Math.min(...boxes.map((box) => box.y))
-  const maxX = Math.max(...boxes.map((box) => box.x + box.width))
-  const maxY = Math.max(...boxes.map((box) => box.y + box.height))
-  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY }
+  return boundsFromPoints(
+    boxes.flatMap((box) => [
+      { x: box.x, y: box.y },
+      { x: box.x + box.width, y: box.y + box.height },
+    ]),
+  )
+}
+
+/**
+ * How far a shape's paint reaches past its outline: half the stroke width, times SVG's
+ * default miter limit (4) for a miter join, or √2 for square caps.
+ */
+function strokeReach(node: SceneNode): number {
+  if (!node.stroke || !(node.stroke.width > 0)) return 0
+  const factor = node.stroke.join === 'miter' ? 4 : node.stroke.cap === 'square' ? Math.SQRT2 : 1
+  return (node.stroke.width / 2) * factor
+}
+
+/** `box` grown by `pad` on every side, as its four corners. */
+function paddedCorners(box: BBox, pad: number): Vec2[] {
+  const [left, top, right, bottom] = [
+    box.x - pad,
+    box.y - pad,
+    box.x + box.width + pad,
+    box.y + box.height + pad,
+  ]
+  return [
+    { x: left, y: top },
+    { x: right, y: top },
+    { x: right, y: bottom },
+    { x: left, y: bottom },
+  ]
+}
+
+/** `painted`: the box holds each shape's stroke too (strokeReach), not its outline alone. */
+interface BoxOptions {
+  painted?: boolean
 }
 
 function bboxWithParent(
@@ -427,6 +459,7 @@ function bboxWithParent(
   id: NodeId,
   parentMatrix: Matrix,
   visited: Set<NodeId>,
+  options: BoxOptions = {},
 ): BBox {
   const node = project.nodes[id]
   if (!node || visited.has(id)) return { x: 0, y: 0, width: 0, height: 0 }
@@ -436,7 +469,7 @@ function bboxWithParent(
   if (node.type === 'group') {
     const childBoxes = node.children
       .filter((childId) => project.nodes[childId])
-      .map((childId) => bboxWithParent(project, childId, matrix, new Set(visited)))
+      .map((childId) => bboxWithParent(project, childId, matrix, new Set(visited), options))
     if (childBoxes.length > 0) return unionBounds(childBoxes)
     const anchor = applyMatrix(matrix, {
       x: node.transform.anchorX,
@@ -444,6 +477,12 @@ function bboxWithParent(
     })
     return { x: anchor.x, y: anchor.y, width: 0, height: 0 }
   }
+
+  const pad = options.painted ? strokeReach(node) : 0
+  if (pad > 0)
+    return boundsFromPoints(
+      paddedCorners(getNodeLocalBBox(node)!, pad).map((point) => applyMatrix(matrix, point)),
+    )
 
   if (node.type === 'ellipse') {
     const center = applyMatrix(matrix, { x: 0, y: 0 })
@@ -469,14 +508,18 @@ export function getNodeLocalBBox(node: SceneNode): BBox | null {
 }
 
 /** A layer's box in its own coordinates; a group's spans its contents. */
-export function getNodeOwnBBox(project: Project, id: NodeId): BBox {
+export function getNodeOwnBBox(project: Project, id: NodeId, options: BoxOptions = {}): BBox {
   const node = project.nodes[id]
   if (!node) return { x: 0, y: 0, width: 0, height: 0 }
   if (node.type === 'foreign') return node.bbox ?? { x: 0, y: 0, width: 0, height: 0 }
-  if (node.type !== 'group') return getNodeLocalBBox(node)!
+  if (node.type !== 'group') {
+    const box = getNodeLocalBBox(node)!
+    const pad = options.painted ? strokeReach(node) : 0
+    return pad > 0 ? boundsFromPoints(paddedCorners(box, pad)) : box
+  }
   const boxes = node.children
     .filter((childId) => project.nodes[childId])
-    .map((childId) => bboxWithParent(project, childId, IDENTITY, new Set([id])))
+    .map((childId) => bboxWithParent(project, childId, IDENTITY, new Set([id]), options))
   return unionBounds(boxes)
 }
 

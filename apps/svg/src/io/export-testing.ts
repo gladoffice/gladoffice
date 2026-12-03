@@ -45,10 +45,15 @@ function bezierAt(o: { x: number; y: number }, i: { x: number; y: number }, x: n
   return coordinate((low + high) / 2, o.y, i.y)
 }
 
+/**
+ * As lottie-web evaluates a property: an animated one needs two keys at least (it reads the
+ * next key's time); at a time with several keys, the last one there shows.
+ */
 function valueAt(property: LottieProperty, frame: number): number[] {
   if (property.a !== 1) return numbers(property.k)
   const keys = property.k as LottieKey[]
-  if (frame <= keys[0].t) return numbers(keys[0].s)
+  expect(keys.length, 'an animated property with fewer than two keys').toBeGreaterThan(1)
+  if (frame < keys[0].t) return numbers(keys[0].s)
   for (let index = 0; index < keys.length; index += 1) {
     const key = keys[index]
     const next = keys[index + 1]
@@ -141,8 +146,12 @@ export function playerNode(layers: Layer[], nodeId: string, frame: number): Draw
 interface BoneKey {
   offset: number
   local: { x: number; y: number; rotation: number }
-  /** For a moving group conjugation (`bg-` class): its `matrix()` at this key. */
+  /** For a `matrix()` key (a moving group conjugation, or a group drawn per frame). */
   matrix?: Matrix
+  /** For a layer's own transform (`n-` class): translate x, y, rotate, scale x, y. */
+  parts?: number[]
+  /** For a layer's own transform: its `transform-origin`. */
+  origin?: { x: number; y: number }
   timing: string
 }
 
@@ -154,21 +163,35 @@ function readLocal(css: string): BoneKey['local'] {
   return { x: Number(match[1]), y: Number(match[2]), rotation: Number(match[3]) }
 }
 
-/** A `matrix(a, b, c, d, e, f)` key read as a key with that matrix. */
-function readKey(css: string): Pick<BoneKey, 'local' | 'matrix'> {
-  if (!css.trim().startsWith('matrix(')) return { local: readLocal(css) }
-  const [a, b, c, d, e, f] = /\(([^)]*)\)/.exec(css)![1].split(',').map(Number)
-  return { local: { x: 0, y: 0, rotation: 0 }, matrix: { a, b, c, d, e, f } }
+const NO_LOCAL = { x: 0, y: 0, rotation: 0 }
+
+/** A key's transform: a `matrix(…)`, a layer's `translate rotate scale`, or a bone's. */
+function readKey(css: string, layer: boolean): Pick<BoneKey, 'local' | 'matrix' | 'parts'> {
+  const numbers = (text: string) => [...text.matchAll(/-?[\d.]+(?:e-?\d+)?/g)].map(Number)
+  if (css.trim().startsWith('matrix(')) {
+    const [a, b, c, d, e, f] = numbers(css)
+    return { local: NO_LOCAL, matrix: { a, b, c, d, e, f } }
+  }
+  if (layer) return { local: NO_LOCAL, parts: numbers(css) }
+  return { local: readLocal(css) }
 }
 
-/** Each bone class's keyframes (and each moving group conjugation's); a static one is one key. */
+/**
+ * Each bone class's keyframes, each moving group conjugation's (`bg-`) and each animated
+ * layer's own transform (`n-`); a static one is one key.
+ */
 export function readBoneCss(svg: string): Map<string, BoneKey[]> {
   const result = new Map<string, BoneKey[]>()
   const rules =
-    /\.(bg?-[\w-]+)\{transform-box:view-box;transform-origin:0 0;transform:([^;]+);(?:animation-name:([\w-]+);)?/g
-  for (const [, className, transform, name] of svg.matchAll(rules)) {
+    /\.((?:bg?|n)-[\w-]+)\{transform-box:view-box;transform-origin:([^;]+);transform:([^;]+);(?:animation-name:([\w-]+);)?/g
+  for (const [, className, originText, transform, name] of svg.matchAll(rules)) {
+    const layer = className.startsWith('n-')
+    const [ox, oy] = originText.split(' ').map((value) => Number.parseFloat(value))
+    const origin = layer ? { origin: { x: ox!, y: oy! } } : {}
     if (!name) {
-      result.set(className, [{ offset: 0, ...readKey(transform), timing: 'linear' }])
+      result.set(className, [
+        { offset: 0, ...readKey(transform, layer), ...origin, timing: 'linear' },
+      ])
       continue
     }
     const body = new RegExp(`@keyframes ${name}\\{(.*?)\\}\\}`).exec(svg)![1] + '}'
@@ -179,7 +202,8 @@ export function readBoneCss(svg: string): Map<string, BoneKey[]> {
       className,
       keys.map(([, percent, value, timing]) => ({
         offset: Number(percent) / 100,
-        ...readKey(value),
+        ...readKey(value, layer),
+        ...origin,
         timing: timing ?? 'linear',
       })),
     )
@@ -194,38 +218,50 @@ function timingEasing(timing: string): Easing {
   return { kind: 'bezier', p1: { x: values[0], y: values[1] }, p2: { x: values[2], y: values[3] } }
 }
 
-/** A bone's local values at `offset` (0…1 of the animation), as a browser plays the CSS. */
-function boneAt(keys: BoneKey[], offset: number): BoneKey['local'] {
-  if (keys.length === 1 || offset <= keys[0].offset) return keys[0].local
-  for (let index = 0; index < keys.length - 1; index += 1) {
-    const left = keys[index]
-    const right = keys[index + 1]
-    if (offset > right.offset + 1e-12) continue
-    const progress = (offset - left.offset) / (right.offset - left.offset)
-    const eased = evalEasing(timingEasing(left.timing), progress)
-    const mix = (key: keyof BoneKey['local']) =>
-      left.local[key] + (right.local[key] - left.local[key]) * eased
-    return { x: mix('x'), y: mix('y'), rotation: mix('rotation') }
-  }
-  return keys.at(-1)!.local
-}
-
 /**
- * A moving conjugation's matrix at `offset`: its key's at a key (every frame has one), and
- * linear between keys (a browser interpolates decomposed matrices there; only frames are
- * compared).
+ * A class's matrix at `offset` (0…1 of the animation), as a browser plays the CSS: a key's own
+ * value at its offset, its timing function towards the next key in between. A `matrix()`
+ * is mixed entry by entry there (a browser mixes decomposed matrices; only frames, which
+ * all have a key, are compared).
  */
-function matrixAt(keys: BoneKey[], offset: number): Matrix {
-  if (keys.length === 1 || offset <= keys[0].offset) return keys[0].matrix!
-  for (let index = 0; index < keys.length - 1; index += 1) {
-    const [left, right] = [keys[index], keys[index + 1]]
-    if (offset > right.offset + 1e-12) continue
-    const progress = (offset - left.offset) / (right.offset - left.offset)
-    const mix = (key: keyof Matrix) =>
-      left.matrix![key] + (right.matrix![key] - left.matrix![key]) * progress
-    return { a: mix('a'), b: mix('b'), c: mix('c'), d: mix('d'), e: mix('e'), f: mix('f') }
+function cssMatrixAt(keys: BoneKey[], offset: number): Matrix {
+  let index = 0
+  while (index < keys.length - 1 && offset >= keys[index + 1]!.offset - 1e-12) index += 1
+  const left = keys[index]!
+  const right = keys[index + 1]
+  const eased =
+    right && offset > left.offset
+      ? evalEasing(timingEasing(left.timing), (offset - left.offset) / (right.offset - left.offset))
+      : 0
+  const mix = (from: number, to: number | undefined) => from + ((to ?? from) - from) * eased
+  if (left.matrix) {
+    const m = left.matrix
+    const n = right?.matrix
+    return {
+      a: mix(m.a, n?.a),
+      b: mix(m.b, n?.b),
+      c: mix(m.c, n?.c),
+      d: mix(m.d, n?.d),
+      e: mix(m.e, n?.e),
+      f: mix(m.f, n?.f),
+    }
   }
-  return keys.at(-1)!.matrix!
+  if (left.parts) {
+    const [tx, ty, rotation, sx, sy] = left.parts.map((value, at) => mix(value, right?.parts?.[at]))
+    const { x, y } = left.origin!
+    return [
+      { ...IDENTITY, e: x + tx!, f: y + ty! },
+      boneLocalMatrix({ x: 0, y: 0, rotation: rotation! }),
+      { ...IDENTITY, a: sx!, d: sy! },
+      { ...IDENTITY, e: -x, f: -y },
+    ].reduce(multiplyMatrices)
+  }
+  const local = left.local
+  return boneLocalMatrix({
+    x: mix(local.x, right?.local.x),
+    y: mix(local.y, right?.local.y),
+    rotation: mix(local.rotation, right?.local.rotation),
+  })
 }
 
 /** The element's ancestors up to (not including) the root `<svg>`, outermost first. */
@@ -266,12 +302,10 @@ export function chainMatrix(
 ): Matrix {
   let matrix: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
   for (const current of elements) {
-    const classes = current.getAttribute('class')?.split(' ') ?? []
-    const boneClass = classes.find((name) => name.startsWith('b-'))
-    if (boneClass)
-      matrix = multiplyMatrices(matrix, boneLocalMatrix(boneAt(css.get(boneClass)!, offset)))
-    const movingClass = classes.find((name) => name.startsWith('bg-'))
-    if (movingClass) matrix = multiplyMatrices(matrix, matrixAt(css.get(movingClass)!, offset))
+    for (const name of current.getAttribute('class')?.split(' ') ?? []) {
+      const keys = css.get(name)
+      if (keys) matrix = multiplyMatrices(matrix, cssMatrixAt(keys, offset))
+    }
     const transform = current.getAttribute('transform')
     if (transform) matrix = multiplyMatrices(matrix, parseTransform(transform))
   }

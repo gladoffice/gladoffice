@@ -70,9 +70,16 @@ function placeDelta(before: BoneLocal, after: BoneLocal): PlaceDelta | null {
 /**
  * Shifts the `x`, `y` and `rotation` tracks of every bone and node whose setup place changed
  * from `before` to `after` by the same change, so their animation keeps its shape
- * (docs/spec/svg-bones.md, Editing).
+ * (docs/spec/svg-bones.md, Editing). A layer's scale keys scale by its setup scale's factor,
+ * or by `givenScales` for the layers it names.
  */
-function shiftTracks(before: BoneProject, after: BoneProject): BoneProject {
+type ScaleFactors = Partial<Record<'scaleX' | 'scaleY', number>>
+
+function shiftTracks(
+  before: BoneProject,
+  after: BoneProject,
+  givenScales?: ReadonlyMap<NodeId, ScaleFactors>,
+): BoneProject {
   if (after.tracks.length === 0) return after
   const bones = new Map<BoneId, PlaceDelta>()
   for (const [id, bone] of Object.entries(after.bones ?? {})) {
@@ -82,17 +89,19 @@ function shiftTracks(before: BoneProject, after: BoneProject): BoneProject {
   }
   const nodes = new Map<NodeId, PlaceDelta>()
   // a layer's scale keys are scaled by the same factor as its scale
-  const scales = new Map<NodeId, Partial<Record<'scaleX' | 'scaleY', number>>>()
+  const scales = new Map<NodeId, ScaleFactors>()
   if (after.nodes !== before.nodes) {
     for (const [id, node] of Object.entries(after.nodes)) {
       const old = before.nodes[id]
       if (!old || old.transform === node.transform) continue
       const delta = placeDelta(old.transform, node.transform)
       if (delta) nodes.set(id, delta)
-      const factor: Partial<Record<'scaleX' | 'scaleY', number>> = {}
-      for (const key of ['scaleX', 'scaleY'] as const)
-        if (node.transform[key] !== old.transform[key] && old.transform[key] !== 0)
-          factor[key] = node.transform[key] / old.transform[key]
+      let factor: ScaleFactors = {}
+      if (givenScales?.has(id)) factor = givenScales.get(id)!
+      else
+        for (const key of ['scaleX', 'scaleY'] as const)
+          if (node.transform[key] !== old.transform[key] && old.transform[key] !== 0)
+            factor[key] = node.transform[key] / old.transform[key]
       if (Object.keys(factor).length > 0) scales.set(id, factor)
     }
   }
@@ -370,7 +379,10 @@ const sameMatrix = (a: Matrix, b: Matrix) =>
 export interface BoneView {
   time: number
   setupPose: boolean
-  /** A pose preview on screen (posed with auto-key off), as `displayProjectAt` takes it. */
+  /**
+   * A pose preview on screen (posed with auto-key off), as `displayProjectAt` takes it. The
+   * look kept is the one shown with it; an edit ends the preview.
+   */
   patch?: PosePatch
 }
 
@@ -388,18 +400,29 @@ function shownIn(project: BoneProject, view: BoneView) {
 /**
  * The own transform that shows as `shown` once its animated values are put back: places and
  * turns change by the same amount, scales by the same factor (their keys too, shiftTracks);
- * the skew, never animated, is the shown one (none when `shown` has none).
+ * the skew, never animated, is the shown one (none when `shown` has none). The factor is the
+ * shown scales' (`scales`), so keys carry it even where the setup scale is 0.
  */
-function baseFor(node: BoneNode, before: Transform, shown: Transform): BoneNode {
+function baseFor(
+  node: BoneNode,
+  before: Transform,
+  shown: Transform,
+): { node: BoneNode; scales: ScaleFactors } {
   const transform: Transform = { ...node.transform }
+  const scales: ScaleFactors = {}
   for (const key of ['x', 'y', 'rotation', 'anchorX', 'anchorY'] as const)
     transform[key] += shown[key] - before[key]
-  for (const key of ['scaleX', 'scaleY'] as const)
-    if (shown[key] !== before[key])
-      transform[key] = before[key] !== 0 ? (transform[key] * shown[key]) / before[key] : shown[key]
+  for (const key of ['scaleX', 'scaleY'] as const) {
+    if (shown[key] === before[key]) continue
+    if (before[key] === 0) transform[key] = shown[key]
+    else {
+      scales[key] = shown[key] / before[key]
+      transform[key] *= scales[key]
+    }
+  }
   if (shown.skewX) transform.skewX = shown.skewX
   else delete transform.skewX
-  return { ...node, transform }
+  return { node: { ...node, transform }, scales }
 }
 
 /**
@@ -416,10 +439,13 @@ function keepLook(
 ): BoneProject {
   if (ids.length === 0) return after
   const old = shownIn(before, view)
-  const now = shownIn(after, view)
+  // the edit ends a pose preview (the editor drops it with any change to the document), so
+  // the result is placed in the pose shown after it
+  const now = shownIn(after, { time: view.time, setupPose: view.setupPose })
   const shownNodes = { ...now.project.nodes }
   const shown = { ...now.project, nodes: shownNodes }
   const nodes = { ...after.nodes }
+  const scales = new Map<NodeId, ScaleFactors>()
   const rebound = new Set(ids)
   const affected = Object.keys(before.nodes)
     .map((id) => nodeChain(before, id))
@@ -441,9 +467,11 @@ function keepLook(
       was,
       multiplyMatrices(inverse, drawnMatrix(old.project, id, old.worlds)),
     )
-    nodes[id] = baseFor(nodes[id]!, was.transform, shownNodes[id]!.transform)
+    const based = baseFor(nodes[id]!, was.transform, shownNodes[id]!.transform)
+    nodes[id] = based.node
+    scales.set(id, based.scales)
   }
-  return shiftTracks(after, { ...after, nodes })
+  return shiftTracks(after, { ...after, nodes }, scales)
 }
 
 function withBone(project: BoneProject, ids: NodeId[], boneId: BoneId | null): BoneProject {

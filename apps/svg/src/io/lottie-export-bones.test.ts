@@ -480,6 +480,65 @@ describe('Lottie export with bones', () => {
     }
   })
 
+  it('a split position writes a one-key axis as a static value and an axis keyed at one time as a jump (review 2026-12-05)', () => {
+    const linear = { kind: 'linear' } as const
+    const track = (property: 'x' | 'y', keys: [number, number][]): AnimTrack => ({
+      id: `box-${property}`,
+      nodeId: 'box',
+      property,
+      keyframes: keys.map(([time, value], index) =>
+        keyframe(`${property}${index}`, time, value, linear),
+      ),
+    })
+    const cases: AnimTrack[][] = [
+      // x jumps, y has one key: lottie-web cannot play a one-key animated property
+      [
+        track('x', [
+          [0, 0],
+          [500, 10],
+          [500, 100],
+          [1000, 100],
+        ]),
+        track('y', [[300, 42]]),
+      ],
+      // every key of x at 500 ms (frame 15), y going on to 1000 ms: the sampler shows 10 at
+      // 500 ms and 100 after it
+      [
+        track('x', [
+          [500, 10],
+          [500, 100],
+        ]),
+        track('y', [
+          [0, 0],
+          [1000, 50],
+        ]),
+      ],
+    ]
+    for (const tracks of cases) {
+      const project = {
+        ...makeProject({
+          bones: [bone('arm', null, 0, 0, 0, 10)],
+          nodes: [rect('box', {})],
+          tracks,
+        }),
+        fps: 30,
+      }
+      const layers = exportedLayers(project)
+      for (let frame = 0; frame <= 30; frame += 1) {
+        const time = (frame * 1000) / 30
+        expect(partError(project, layers, 'box', time), `box at ${time}`).toBeLessThan(1e-3)
+      }
+    }
+    const position = (
+      exportedLayers({
+        ...makeProject({ bones: [], nodes: [rect('box', {})], tracks: cases[0]! }),
+        fps: 30,
+      }).find((layer) => layer.smId === 'box')!.ks as { p: { y: unknown } }
+    ).p
+    // static, a number (its value, plus the anchor offset, is checked frame by frame above)
+    expect(position.y).toEqual({ a: 0, k: expect.any(Number) })
+  })
+
   it('a project without bones exports no bone layers and no extra nulls', () => {
     for (const project of [importSvg(fixture).project, plainProject()]) {
       const layers = exportLottie(project).lottie.layers as Layer[]
