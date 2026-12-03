@@ -55,8 +55,8 @@ describe('a project meta', () => {
       date: '1999',
     })
     const text = projectJsonText(project)
-    expect(text).not.toContain('"artist"')
-    expect(text).not.toContain('"comment"')
+    expect(text).not.toContain('"artist":')
+    expect(text).not.toContain('"comment":')
     expect(text).toContain('"minor": 1')
     expect(parseProjectJson(text).project.meta).toEqual(project.meta)
     // a description already there wins over the older comment

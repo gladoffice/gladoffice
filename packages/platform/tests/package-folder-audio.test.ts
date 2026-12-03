@@ -577,7 +577,7 @@ describe('an audio project ZIP read strictly, and never inflated past what it de
     const newer = packPackage(
       files({
         mimetype: AUDIO,
-        'project.json': project(1, [A]),
+        'project.json': project(2, [A]),
         [A]: 'a',
         'automation.json': '{}',
       }),
@@ -649,7 +649,7 @@ describe('an audio project ZIP: the fifth review', () => {
     const xyz = 'media/0123456789abcdef.xyz'
     const zip = rawZip([
       { name: 'mimetype', data: strToU8(AUDIO), size: AUDIO.length },
-      { name: 'project.json', data: strToU8(project(1, [xyz])), size: project(1, [xyz]).length },
+      { name: 'project.json', data: strToU8(project(2, [xyz])), size: project(2, [xyz]).length },
       { name: xyz, data: deflateSync(new Uint8Array(16)), size: 1024 ** 3, deflated: true },
     ])
     expect([...unzipAudioPackage(zip).keys()].sort()).toEqual(['mimetype', 'project.json'])

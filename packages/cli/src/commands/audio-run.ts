@@ -454,7 +454,7 @@ async function renderLabels(
     format: string
     depth: 16 | 24
     kbps?: number
-    tags?: Record<string, string>
+    tags?: SoundTags
   },
 ): Promise<CommandResult> {
   const parts = await encodeLabelParts(doc, format as AudioRenderFormat, depth, kbps, tags)

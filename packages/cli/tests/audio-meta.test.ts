@@ -98,7 +98,7 @@ describe('audio meta in the CLI', () => {
     ] as const) {
       const r = await cli(['audio', 'apply', path, '--ops', ops(dir, [op])], dir)
       expect(r.code).not.toBe(0)
-      expect(r.stdout).toContain(words)
+      expect(r.stdout.replaceAll('\\"', '"')).toContain(words)
     }
     expect(Buffer.compare(readFileSync(path), before)).toBe(0)
     // the guide lists the op with album and date
