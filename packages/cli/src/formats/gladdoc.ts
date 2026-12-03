@@ -11,9 +11,12 @@ import {
   gladdocListedEntries,
   hasNewerMinor,
   packGladdoc,
+  readGladdocInfo,
   unpackGladdoc,
   type GladdocFiles,
 } from '@gladoffice/gladdoc'
+import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { readInput } from '../fs'
 import {
   isPackagePath,
@@ -62,24 +65,41 @@ export function docsInput(abs: string): { docx: Uint8Array; gladdoc?: GladdocSou
   return gladdoc ? { docx: gladdocDocx(gladdoc, abs), gladdoc } : { docx: readInput(abs) }
 }
 
+/**
+ * The Info of a docs input (docs/spec/document-info.md): a `.gladdoc`'s with the roles, license
+ * and every language it keeps (docs/spec/gladdoc.md, Info), else the docx's.
+ */
+export function docsInfo(input: { docx: Uint8Array; gladdoc?: GladdocSource }, abs: string): DocInfo {
+  if (!input.gladdoc) return readDocInfo(input.docx)
+  try {
+    return readGladdocInfo(input.gladdoc.files)
+  } catch (err) {
+    return codecError(err, abs)
+  }
+}
+
 /** Whether an output path names a `.gladdoc`. */
 export const isGladdocPath = (path: string) => isPackagePath(path, '.gladdoc')
 
 /**
  * Write `docx` as a `.gladdoc` at `abs` in `form`; `previous` is what the file held before,
- * so blocks that survive keep their ids. A folder gets only its changed files.
+ * so blocks that survive keep their ids; `info` is the Info a setDocumentInfo set, kept with
+ * what Word cannot hold. A folder gets only its changed files.
  */
 export async function writeGladdoc(
   abs: string,
   docx: Uint8Array,
-  options: { form: PackageForm; previous?: GladdocFiles },
+  options: { form: PackageForm; previous?: GladdocFiles; info?: DocInfo },
 ): Promise<Record<string, unknown>> {
   // a file of a newer minor is read-only: a copy goes to another path
   const existing = readGladdoc(abs)
   if (existing && hasNewerMinor(existing.files)) throw readOnlyPackage(abs)
   let files: GladdocFiles
   try {
-    files = docxToGladdoc(docx, { previous: options.previous })
+    files = docxToGladdoc(docx, {
+      previous: options.previous,
+      ...(options.info ? { info: options.info } : {}),
+    })
   } catch (err) {
     return codecError(err, abs)
   }
