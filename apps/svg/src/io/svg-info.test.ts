@@ -1,0 +1,213 @@
+// SPDX-License-Identifier: Apache-2.0
+// The drawing's Info: the common metadata in the model (glad-svg 1.1) and as Dublin Core in
+// the markup (docs/spec/svg-editor.md, File format, Info).
+import type { Metadata } from '@gladoffice/gladformat/metadata'
+import { describe, expect, it } from 'vitest'
+import { createDefaultProject, createRect } from '../model/factories'
+import type { Project } from '../model/types'
+import { exportAnimatedSvg } from './animated-svg-export'
+import { deserializeProject } from './project-file'
+import { exportStaticSvg } from './svg-export'
+import { readSvgFile, serializeSvgFile } from './svg-file'
+import { optimizedSvg } from './svg-optimize'
+import { DEFAULT_OPTIMIZE_OPTIONS } from './svg-optimize-options'
+
+const INFO: Metadata = {
+  title: 'Fox & <Hound>',
+  description: 'A line\nand another',
+  keywords: ['fox', 'red, orange'],
+  authors: [{ name: 'Jane Doe' }, { name: 'Li Wei', role: 'illustrator' }],
+  license: 'CC-BY-4.0',
+  source: 'https://example.com/fox',
+  language: ['en', 'zh-Hans'],
+}
+
+const drawing = (info?: Metadata): Project => {
+  const box = createRect({ id: 'box', name: 'Box', width: 40, height: 20 })
+  return { ...createDefaultProject(), nodes: { box }, rootIds: ['box'], ...(info ? { info } : {}) }
+}
+
+const modelJson = (text: string) =>
+  JSON.parse(/<gladoffice:svg [^>]*>([^<]*)<\/gladoffice:svg>/.exec(text)![1]!) as Record<
+    string,
+    unknown
+  >
+
+const withModel = (text: string, edit: (model: Record<string, unknown>) => void) => {
+  const json = /<gladoffice:svg [^>]*>([^<]*)<\/gladoffice:svg>/.exec(text)![1]!
+  const model = JSON.parse(json) as Record<string, unknown>
+  edit(model)
+  return text.replace(json, () => JSON.stringify(model))
+}
+
+/** the file without the editor's model: what another program, or Open the markup, reads */
+const withoutModel = (text: string) =>
+  text.replace(/\n *<metadata>\s*<gladoffice:svg [\s\S]*?<\/gladoffice:svg>\s*<\/metadata>/, '')
+
+const INKSCAPE = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.0.dtd" width="100" height="50" viewBox="0 0 100 50">
+  <sodipodi:namedview id="namedview1" pagecolor="#ffffff"/>
+  <metadata id="metadata1">
+    <rdf:RDF>
+      <cc:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+        <dc:title>Harbour at dusk</dc:title>
+        <dc:creator><cc:Agent><dc:title>Ann Lee; Bo Chen</dc:title></cc:Agent></dc:creator>
+        <dc:rights><cc:Agent><dc:title>All rights reserved by Ann</dc:title></cc:Agent></dc:rights>
+        <dc:date>2024-05-01</dc:date>
+        <dc:source>https://example.com/harbour</dc:source>
+        <dc:language>en-GB</dc:language>
+        <dc:subject><rdf:Bag><rdf:li>sea</rdf:li><rdf:li>boats</rdf:li></rdf:Bag></dc:subject>
+        <dc:description>Boats at the pier.</dc:description>
+        <cc:license rdf:resource="http://creativecommons.org/licenses/by/4.0/"/>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <rect width="40" height="20" fill="#f00"/>
+</svg>`
+
+describe('SVG Info', () => {
+  it('a model without info writes minor 0 and no Dublin Core', () => {
+    const text = serializeSvgFile(drawing())
+    const model = modelJson(text)
+    expect(model.minor).toBeUndefined()
+    expect(model.info).toBeUndefined()
+    expect(text).not.toMatch(/rdf:RDF|dc:/)
+    // empty fields are no info
+    const empty = serializeSvgFile(drawing({ title: '', keywords: [] }))
+    expect(modelJson(empty).minor).toBeUndefined()
+    expect(empty).not.toMatch(/rdf:RDF/)
+  })
+
+  it('info round-trips through the model at minor 1 in field order', () => {
+    const project = drawing({ language: ['en'], title: 'T', authors: [{ name: 'A', role: 'author' }] })
+    const text = serializeSvgFile(project)
+    const model = modelJson(text)
+    expect(model.minor).toBe(1)
+    expect(Object.keys(model.info as object)).toEqual(['title', 'authors', 'language'])
+    // a field per line
+    expect(text).toMatch(/\n {2}"info": \{\n {4}"title": "T",\n {4}"authors": \[\{"name": "A"\}\],\n/)
+    const opened = readSvgFile(text, 'a.svg')
+    expect(opened.fromMetadata).toBe(true)
+    expect(opened.newer).toBeUndefined()
+    expect(opened.markupDiffers).toBe(false)
+    expect(opened.project.info).toEqual({ title: 'T', authors: [{ name: 'A' }], language: ['en'] })
+    expect(serializeSvgFile(opened.project)).toBe(text)
+    const full = serializeSvgFile(drawing(INFO))
+    expect(readSvgFile(full, 'a.svg').project.info).toEqual(INFO)
+    expect(serializeSvgFile(readSvgFile(full, 'a.svg').project)).toBe(full)
+  })
+
+  it('a malformed info value refuses the model and an unknown info key is ignored', () => {
+    const text = serializeSvgFile(drawing({ title: 'T' }))
+    const bad = withModel(text, (m) => {
+      ;(m.info as Record<string, unknown>).language = ['not a tag']
+    })
+    expect(() => deserializeProject(JSON.stringify(modelJson(bad)))).toThrow(
+      /info\.language\[0\]/,
+    )
+    const unknown = withModel(text, (m) => {
+      ;(m.info as Record<string, unknown>).mood = 'calm'
+    })
+    const result = deserializeProject(JSON.stringify(modelJson(unknown)))
+    expect(result.project.info).toEqual({ title: 'T' })
+    expect(result.warningMessages).toContainEqual({
+      key: 'io.project.unknownField',
+      vars: { path: 'project.info.mood' },
+    })
+  })
+
+  it('the saved file carries the info as Dublin Core that reads back the same', () => {
+    const text = serializeSvgFile(drawing(INFO))
+    expect(text).toContain('<dc:title>Fox &amp; &lt;Hound&gt;</dc:title>')
+    expect(text).toMatch(/<dc:subject>\s*<rdf:Bag>\s*<rdf:li>fox<\/rdf:li>\s*<rdf:li>red, orange<\/rdf:li>/)
+    expect(text).toMatch(/<dc:creator>\s*<rdf:Seq>\s*<rdf:li>\s*<cc:Agent>\s*<dc:title>Jane Doe<\/dc:title>/)
+    expect(text).toMatch(/<dc:rights>\s*<cc:Agent>\s*<dc:title>CC-BY-4.0<\/dc:title>/)
+    expect(text.match(/<dc:language>/g)).toHaveLength(2)
+    // the model's metadata comes first, the Dublin Core right after it, each element a line
+    expect(text).toMatch(/<\/gladoffice:svg>\n {2}<\/metadata>\n {2}<metadata>\n {4}<rdf:RDF /)
+    expect(text).toMatch(/\n {8}<dc:source>https:\/\/example.com\/fox<\/dc:source>\n/)
+    const plain = readSvgFile(withoutModel(text), 'a.svg')
+    expect(plain.fromMetadata).toBe(false)
+    // roles are not written in Dublin Core
+    expect(plain.project.info).toEqual({
+      ...INFO,
+      authors: [{ name: 'Jane Doe' }, { name: 'Li Wei' }],
+    })
+    // licenseText when there is no license
+    const terms = drawing({ licenseText: 'Ask me first' })
+    const read = readSvgFile(withoutModel(serializeSvgFile(terms)), 'a.svg')
+    expect(read.project.info).toEqual({ licenseText: 'Ask me first' })
+  })
+
+  it("an Inkscape drawing's Dublin Core becomes info and is not kept twice", () => {
+    const opened = readSvgFile(INKSCAPE, 'harbour.svg')
+    expect(opened.fromMetadata).toBe(false)
+    expect(opened.project.info).toEqual({
+      title: 'Harbour at dusk',
+      description: 'Boats at the pier.',
+      keywords: ['sea', 'boats'],
+      authors: [{ name: 'Ann Lee' }, { name: 'Bo Chen' }],
+      licenseText: 'All rights reserved by Ann',
+      source: 'https://example.com/harbour',
+      language: ['en-GB'],
+    })
+    const head = opened.project.preserved?.head.join('') ?? ''
+    expect(head).toContain('sodipodi:namedview')
+    expect(head).not.toContain('cc:Work')
+    const saved = serializeSvgFile(opened.project)
+    expect(saved.match(/<cc:Work/g)).toHaveLength(1)
+    expect(saved.match(/<dc:title>Harbour at dusk<\/dc:title>/g)).toHaveLength(1)
+    expect(readSvgFile(saved, 'harbour.svg').markupDiffers).toBe(false)
+    // without dc:rights, the cc:license's address is the license text
+    const licensed = INKSCAPE.replace(/<dc:rights>.*<\/dc:rights>/, '')
+    expect(readSvgFile(licensed, 'h.svg').project.info?.licenseText).toBe(
+      'http://creativecommons.org/licenses/by/4.0/',
+    )
+  })
+
+  it('a plain title and desc give the title and description', () => {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><title> Logo </title><desc>A red box</desc>' +
+      '<rect width="5" height="5"/></svg>'
+    const opened = readSvgFile(svg, 'logo.svg')
+    expect(opened.project.info).toEqual({ title: 'Logo', description: 'A red box' })
+    // they stay in the drawing
+    expect(opened.project.preserved?.head.join('')).toContain('<title> Logo </title>')
+    // a Dublin Core title wins over the plain one
+    const both = INKSCAPE.replace('<rect ', '<title>Other</title><rect ')
+    expect(readSvgFile(both, 'h.svg').project.info?.title).toBe('Harbour at dusk')
+    // nothing to read: no info
+    const bare = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="5" height="5"/></svg>'
+    expect(readSvgFile(bare, 'b.svg').project.info).toBeUndefined()
+  })
+
+  it('the model wins over a changed Dublin Core block', () => {
+    const text = serializeSvgFile(drawing({ title: 'Model title' }))
+    const changed = text.replace('<dc:title>Model title</dc:title>', '<dc:title>Edited</dc:title>')
+    const opened = readSvgFile(changed, 'a.svg')
+    expect(opened.fromMetadata).toBe(true)
+    expect(opened.markupDiffers).toBe(true)
+    expect(opened.project.info).toEqual({ title: 'Model title' })
+    // Open the markup instead reads the block
+    expect(opened.importMarkup().project.info).toEqual({ title: 'Edited' })
+  })
+
+  it('the static and animated exports carry the Dublin Core block and the optimized one follows Remove metadata', async () => {
+    const project = drawing({ title: 'Exported', authors: [{ name: 'Jane' }] })
+    for (const svg of [exportStaticSvg(project), exportAnimatedSvg(project, { loop: true })]) {
+      expect(svg).toContain('<dc:title>Exported</dc:title>')
+      expect(svg).not.toContain('gladoffice:svg')
+      expect(readSvgFile(svg, 'e.svg').project.info).toEqual(project.info)
+    }
+    expect(await optimizedSvg(project, DEFAULT_OPTIMIZE_OPTIONS)).not.toMatch(/rdf:RDF|dc:title/)
+    const keep = {
+      ...DEFAULT_OPTIMIZE_OPTIONS,
+      plugins: { ...DEFAULT_OPTIMIZE_OPTIONS.plugins, removeMetadata: false },
+    }
+    expect(await optimizedSvg(project, keep)).toContain('<dc:title>Exported</dc:title>')
+  })
+})
