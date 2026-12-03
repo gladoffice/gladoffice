@@ -56,4 +56,10 @@ export default {
   alignVCenter: 'Allinea centri verticali',
   alignBottom: 'Allinea bordi inferiori',
   applyingFilter: 'Applicazione del filtro… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'Ingrandimento…',
 } satisfies Record<keyof typeof en, string>

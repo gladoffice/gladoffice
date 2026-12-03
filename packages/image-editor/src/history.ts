@@ -53,6 +53,10 @@ export class History {
   get last(): Step | undefined {
     return this.undone.length ? undefined : this.done.at(-1)
   }
+  /** the last done step, undone ones after it or not (undefined: the opening state) */
+  get top(): Step | undefined {
+    return this.done.at(-1)
+  }
   /** puts `step` in the place of the last done step */
   replaceLast(step: Step): void {
     if (this.done.length) this.done[this.done.length - 1] = step

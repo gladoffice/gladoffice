@@ -3,14 +3,18 @@
  * `offline-plan.json` (docs/spec/shell.md, Install): what the installed web app keeps.
  * `light` is the bytes of the shell's precached files and every editor's files; `files`
  * lists what the full web app adds, each with its bytes on disk: the converter, every
- * OCR language and Remove Background's model with the WebAssembly runtime (`ort/<hash>/`).
+ * OCR language, Remove Background's and Smart Upscale & Enhance's models with the
+ * WebAssembly runtime (`ort/<hash>/`), and their code (`modelCode`), which no editor's list
+ * holds: they load on first use.
  * Written last, after the converter and the heavy files, so it is never precached.
  */
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import type { OutputBundle } from 'rollup'
+import { chunksFor } from './bundle-files'
 import { LIST_FILE, pieceUrls, type FileSizes } from '../../../packages/heavy-files/src/download'
 import { glueOf, RUNTIMES } from '../../../packages/heavy-files/src/ort'
-import { MODEL_FILE } from '../../../packages/cutout/src/protocol'
+import { MODEL_FILE, UPSCALE_MODEL_FILE } from '../../../packages/cutout/src/folder'
 import type { OfflinePlan } from '../src/install-offer'
 
 /** every file under `dir`, sorted, as paths relative to `root` with `/` */
@@ -35,9 +39,66 @@ const converterFile = (path: string) =>
   !/\.(?:txt|md)$/i.test(path) &&
   !/\/(?:LICENSE|NOTICE|COPYING|SOURCE)[^/]*$/i.test(path)
 
+/**
+ * The modules that reach the models from the app (the image editor's Image menu, Crop flyout
+ * and the command they run), each loaded on use: their chunks are in the full copy too, or
+ * a control would not open offline. Every file that imports the command is here, and every
+ * package module those on the way load on use (the plan's tests).
+ */
+export const MODEL_ENTRIES = [
+  '/packages/cutout/src/',
+  '/packages/image-editor/src/editor/menu-rows.ts',
+  '/packages/image-editor/src/editor/PopupMenus.svelte',
+  '/packages/image-editor/src/size/upscale-command.ts',
+  '/packages/image-editor/src/agent/upscale.ts',
+  // the Crop flyout's press gesture, which opens the flyout with the command
+  '/packages/ui/src/press-menu.ts', // a PNG or JPEG's decode: the format sniff, and the format worker that draws a large one
+  '/packages/image-editor/src/formats/sniff.ts',
+  '/packages/image-editor/src/formats/run.ts',
+  // an animated PNG's (and WebP's) frames
+  '/packages/image-editor/src/animation/decode.ts',
+  // the agent's surface, which opens the picture for the AI's Smart Upscale & Enhance
+  '/packages/image-editor/src/agent/open.ts',
+]
+
+/**
+ * The models' code (Remove Background and Smart Upscale & Enhance, `packages/cutout`) and the
+ * controls that reach it (`MODEL_ENTRIES`): every chunk holding one of those modules with what
+ * it imports, and the models worker its client names (an emitted script); sorted
+ */
+export function modelCode(bundle: OutputBundle): string[] {
+  const files = new Set<string>()
+  for (const entry of Object.values(bundle))
+    if (
+      entry.type === 'chunk' &&
+      Object.keys(entry.modules).some((id) => {
+        const path = id.replaceAll('\\', '/')
+        return MODEL_ENTRIES.some((start) => path.includes(start))
+      })
+    )
+      chunksFor(bundle, entry.fileName, files)
+  const code = [...files]
+    .map((file) => bundle[file])
+    .flatMap((e) => (e?.type === 'chunk' ? [e.code] : []))
+  for (const entry of Object.values(bundle))
+    if (
+      entry.type === 'asset' &&
+      /\.m?js$/.test(entry.fileName) &&
+      code.some((text) => text.includes(`"${entry.fileName.split('/').pop()}"`))
+    )
+      files.add(entry.fileName)
+  return [...files].sort()
+}
+
 export function writeOfflinePlan(
   outDir: string,
-  { light, ocr, cutout, ort }: { light: string[]; ocr: string; cutout: string; ort: string },
+  {
+    light,
+    ocr,
+    cutout,
+    ort,
+    code = [],
+  }: { light: string[]; ocr: string; cutout: string; ort: string; code?: string[] },
 ): OfflinePlan {
   const size = (path: string) => statSync(join(outDir, path)).size
   const files: string[] = [
@@ -51,15 +112,24 @@ export function writeOfflinePlan(
   if (cutout && ort && existsSync(join(outDir, cutout, LIST_FILE))) {
     const { script, binary } = RUNTIMES.wasm
     const runtime = list(ort)
+    const models = list(cutout)
     files.push(
       cutout + LIST_FILE,
-      ...pieceUrls(cutout, MODEL_FILE, list(cutout)),
+      // Remove Background's model and the image editor's Smart Upscale & Enhance one (2.4 MB;
+      // owner, 2026-12-02); the AI fill's 14 MB model stays a download on first use
+      ...[MODEL_FILE, UPSCALE_MODEL_FILE].flatMap((name) =>
+        models[name] ? pieceUrls(cutout, name, models) : [],
+      ),
       ort + LIST_FILE,
       ort + script,
       ort + glueOf(binary),
       ...pieceUrls(ort, binary, runtime),
     )
   }
+  // the models' code, where the light copy does not hold it
+  const held = new Set(light)
+  if (cutout)
+    files.push(...code.filter((path) => !held.has(path) && existsSync(join(outDir, path))))
   const plan: OfflinePlan = {
     light: [...new Set(light)].reduce(
       (sum, path) => sum + (existsSync(join(outDir, path)) ? size(path) : 0),

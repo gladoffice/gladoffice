@@ -26,6 +26,7 @@
     fileItems = [],
     library,
     start,
+    onBusy,
     editor = $bindable(),
   }: {
     doc: PictureDoc
@@ -46,16 +47,23 @@
     library?: { label: string; tooltip: string }
     /** a new, blank image: the start card (docs/spec/image-editor.md, Start card) */
     start?: { open(): void }
-    editor?: {
-      undo(): void
-      redo(): void
-      finishPending(): void
-      editing(): boolean
-      command(id: string): void
-      openDialog: ToolContext['dialog']
-      /** the command search's adapter (docs/spec/command-search.md) */
-      search?(): Promise<CommandSearchSource>
-    } | undefined
+    /** a long action closing the tab would stop (`EditorContext.onBusy`) */
+    onBusy?: (message: string | null) => void
+    editor?:
+      | {
+          undo(): void
+          redo(): void
+          finishPending(): void
+          editing(): boolean
+          held(): boolean
+          landed(options?: { press?: boolean; holders?: boolean }): Promise<void>
+          quiesce(owner: string, signal?: AbortSignal, press?: boolean): Promise<void>
+          command(id: string): void
+          openDialog: ToolContext['dialog']
+          /** the command search's adapter (docs/spec/command-search.md) */
+          search?(): Promise<CommandSearchSource>
+        }
+      | undefined
   } = $props()
 </script>
 
@@ -82,11 +90,15 @@
         command="image.library"
         onclick={() => editor?.command('libraryInsert')}
       >
-        {#snippet icon()}<path d="M18 22H4a2 2 0 0 1-2-2V6" /><path d="m22 13-1.3-1.3a2.4 2.4 0 0 0-3.4 0L11 18" /><circle
-            cx="12"
-            cy="8"
-            r="2"
-          /><rect width="16" height="16" x="6" y="2" rx="2" />{/snippet}
+        {#snippet icon()}<path d="M18 22H4a2 2 0 0 1-2-2V6" /><path
+            d="m22 13-1.3-1.3a2.4 2.4 0 0 0-3.4 0L11 18"
+          /><circle cx="12" cy="8" r="2" /><rect
+            width="16"
+            height="16"
+            x="6"
+            y="2"
+            rx="2"
+          />{/snippet}
       </LibraryButton>
     {/if}
     <!-- Edit, Select, Image and Filter after File and Quick access (docs/spec/image-editor.md, Menus beside File) -->
@@ -95,7 +107,17 @@
 {/snippet}
 
 <div class="pe-tab">
-  <ImageEditor bind:this={editor} {doc} lang={() => lang} {head} {onChange} {onHistory} {openPicture} {start} />
+  <ImageEditor
+    bind:this={editor}
+    {doc}
+    lang={() => lang}
+    {head}
+    {onChange}
+    {onHistory}
+    {openPicture}
+    {start}
+    {onBusy}
+  />
 </div>
 
 <style>

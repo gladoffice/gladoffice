@@ -31,6 +31,7 @@ import type { PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
 import { lateTexts } from '../late/strings.svelte'
 import { subject } from './cut-out'
+import { agentUpscale } from './upscale'
 import type { Step } from '../history'
 import type { TextSpec } from '../text/commit'
 import { applyImageOps, type ApplyEnv } from './apply'
@@ -56,9 +57,11 @@ export interface PictureAgentHost {
   undo(): void
   /**
    * the editor takes no input while on (its long-action busy state): a batch's history step
-   * stays open while it awaits a fill or a model, and a manual edit then would join it
+   * stays open while it awaits a fill or a model, and a manual edit then would join it. On:
+   * resolves once what was under way has ended and landed (a held stroke, a text commit
+   * waiting for its font, another long action), so none of it joins the batch
    */
-  busy?(on: boolean): void
+  busy?(on: boolean, signal?: AbortSignal): void | Promise<void>
   /** a dictionary string in the interface language (English without it) */
   name?(key: Key): string
   /** the interface language (an `@gladoffice/i18n` code; English without it): late step names */
@@ -164,6 +167,8 @@ export function createPictureAgentSurface(
     name,
     readsPictures: host.readsPictures(),
     subject,
+    // Smart Upscale & Enhance's model (docs/spec/image-editor.md), loaded on use
+    upscale: (picture, scale) => agentUpscale(picture, scale, run.signal),
     text: async (doc: PictureDoc, spec: TextSpec) =>
       (await import('../text/commit')).commitText({ doc }, spec),
     library: async (wanted) => {
@@ -199,13 +204,16 @@ export function createPictureAgentSurface(
     const runId = run.id
     // the late strings' language arrives first, so a step named by one is in it
     const late = await lateTexts(host.lang?.() ?? 'en')
-    host.finishPending()
+    // no manual edit while the batch runs: it would join the batch's open step (and its undo);
+    // `busy` ends the held press and applies what is open first, in that order (a Move drag is
+    // rendered before its frame is applied), and a run stopped meanwhile applies nothing
+    if (host.busy) await host.busy(true, run.signal)
+    else host.finishPending()
     const doc = host.doc()
     const selection = doc.selection
-    // no manual edit while the batch runs: it would join the batch's open step (and its undo)
-    host.busy?.(true)
     let result: Awaited<ReturnType<typeof applyImageOps>>
     try {
+      run.signal.throwIfAborted()
       result = await applyImageOps(doc, ops, { ...env(run), late })
     } finally {
       host.busy?.(false)

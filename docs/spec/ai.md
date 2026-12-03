@@ -217,9 +217,10 @@ key says so`.
     "Uses AI" badge), Review › Editor (F7), Translate, AI Resolve Comments and AI Revision
     Summary, Sheets' Review › Translate, the PDF Ask AI and its presets, Slides' AI review,
     Annotate for AI, Generate semantic code and Music's AI button. On-device features never
-    show it: background removal, select subject, OCR, local speech, trace and the image
+    show it: background removal, select subject, OCR, local speech, trace, the image
     editor's Smart fill (MI-GAN; the checkbox called "AI" until this decision,
-    image-editor.md). The mark and its controls load when first shown. Opening an editor or
+    image-editor.md) and its Smart Upscale & Enhance (Real-ESRGAN, on the device; image-editor.md).
+    The mark and its controls load when first shown. Opening an editor or
     its Review tab without a provider does not fetch the mark, and the idle preload does not
     fetch it either. The mark is decorative: its width (14 px) is held while it loads, so the
     control does not grow when it arrives, and a failed load leaves the control without the

@@ -13467,6 +13467,25 @@
           }
         },
         "group": "filter"
+      },
+      "upscale": {
+        "fields": {
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "scale": {
+            "enum": [
+              1,
+              2,
+              4
+            ],
+            "required": true,
+            "type": "integer"
+          }
+        },
+        "group": "picture",
+        "needs": "app"
       }
     },
     "music": {

@@ -28,9 +28,13 @@
     onPointerMove,
     onPointerUp,
     onWheel,
+    held as heldNow,
+    landed as landedNow,
+    quiesce as quiesceNow,
     refreshCursor,
   } from './editor/pointer'
   import HeadMenus from './editor/HeadMenus.svelte'
+  import { inertExcept } from './editor/inert-except'
   import { closePopups } from './editor/popups'
   import { EditorState } from './editor/state.svelte'
   import StatusBar from './editor/StatusBar.svelte'
@@ -57,6 +61,7 @@
     packs = PACKS,
     zoomUpTo = FIT_UP_TO,
     start,
+    onBusy,
   }: {
     doc: PictureDoc
     lang: () => string
@@ -77,6 +82,8 @@
     zoomUpTo?: number
     /** a new, blank image: the start card, whose Open image is the host's File › Open (Start card) */
     start?: { open(): void }
+    /** a long action closing the tab would stop, or null when it ended (`EditorContext.onBusy`) */
+    onBusy?: (message: string | null) => void
   } = $props()
   const ed = new EditorState(
     {
@@ -97,6 +104,9 @@
       },
       get zoomUpTo() {
         return zoomUpTo
+      },
+      get onBusy() {
+        return onBusy
       },
     },
     untrack(() => Boolean(start) && !docProp.history.steps.length),
@@ -198,7 +208,23 @@
   export function finishPending() {
     finishNow(ed)
   }
+  /** a press on the canvas is held (a stroke, a drag): a recovery capture waits for its release */
+  export function held() {
+    return heldNow(ed)
+  }
+  /** what is under way ends and lands (Apply, Save: before the picture is read; `landed`) */
+  export function landed(options?: { press?: boolean; holders?: boolean }) {
+    return landedNow(ed, options)
+  }
+  /** what is under way ends and lands, then `owner` holds the editor (an agent's batch) */
+  export function quiesce(owner: string, signal?: AbortSignal, press = true) {
+    return quiesceNow(ed, owner, signal, press)
+  }
   doc.settle = () => settle(ed)
+  // while busy the whole editor takes no input but the job's notice and the Upscale dialog
+  $effect(() => {
+    if (ed.busy && ed.root) return inertExcept(ed.root, '[data-busy-exempt]')
+  })
 
   /** Ctrl/⌘+Z, Edit › Undo and the hosts' Undo: inside a pending operation its last adjustment, else the last step */
   export function undo() {
@@ -411,7 +437,7 @@
           </div>
         {/if}
         <!-- a standing live region, so a screen reader hears its first message too -->
-        <div class="pe-notices">
+        <div class="pe-notices" data-busy-exempt>
           <p class="pe-notice" role="status" hidden={!ed.notice}>{ed.notice}</p>
           {#if ed.longJob && ed.notice}
             <button

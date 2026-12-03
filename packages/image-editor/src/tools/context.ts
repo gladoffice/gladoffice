@@ -72,6 +72,11 @@ export interface DialogProps {
 export interface DialogOptions {
   centred?: boolean
   modal?: boolean
+  /**
+   * called when another dialog takes this one's place, shown yet or not: a request that waits
+   * for an answer (a PDF page chooser) is answered as cancelled then
+   */
+  replaced?: () => void
 }
 
 /** opens a dialog from outside the editor (the Image tab) */
@@ -98,11 +103,22 @@ export interface ToolContext {
   readonly brush: BrushOptions
   /** bumps on every change of the document (read it in a component to follow the history) */
   readonly version: number
-  /** true while a long job runs; the canvas takes no input then */
-  busy: boolean
+  /** true while anyone holds the editor busy (`hold`): the canvas and every edit wait */
+  readonly busy: boolean
+  /** `owner` (the long job's name) holds the editor busy until `release(owner)` */
+  hold(owner: string): void
+  /** ends `owner`'s hold only: another owner's hold goes on */
+  release(owner: string): void
   /**
-   * makes the long job just started (`busy`) one that the notice's Cancel and Escape stop:
-   * the signal aborts then; it ends when `busy` turns false
+   * a long action's start: what is under way ends and lands (a held press, a text waiting for
+   * its font), no other long action runs, then `owner` holds the editor (Busy)
+   */
+  quiesce(owner: string): Promise<void>
+  /** an edit that awaits (a module loading, a decode) is under way until it lands (Busy) */
+  track<T>(work: Promise<T>): Promise<T>
+  /**
+   * makes the long job just started (`hold`) one that the notice's Cancel and Escape stop:
+   * the signal aborts then; it ends with the last release
    */
   cancellable(): AbortSignal
   /** a share (0–1) as a percentage in the UI language's number format */
@@ -132,7 +148,7 @@ export interface ToolContext {
   dialog<P extends Record<string, unknown>>(
     component: Component<DialogProps & P, DialogExports>,
     props: P,
-    options?: Pick<DialogOptions, 'modal'>,
+    options?: Pick<DialogOptions, 'modal' | 'replaced'>,
   ): void
   /** the editor's undo and redo: inside a pending operation they step through its adjustments */
   undo(): void

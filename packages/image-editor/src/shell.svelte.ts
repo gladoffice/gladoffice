@@ -15,7 +15,7 @@ import {
 import type { Decoded, DecodeOptions, SaveType } from './codec'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { createLazyPictureAgentSurface } from './agent/lazy'
-import { docFrom, PictureDoc } from './doc'
+import { docFrom, PictureDoc, type SavePoint } from './doc'
 import { canvasWrites, FORMATS, typeFor } from './save-formats'
 import type { SaveOptions } from './formats/save-options'
 import type { Params } from '@gladoffice/i18n'
@@ -73,7 +73,9 @@ function pageChooser(openDialog: ToolContext['dialog'] | undefined): DecodeOptio
   if (!openDialog) return undefined
   return async (pages) => {
     const { default: PdfPage } = await import('./formats/PdfPage.svelte')
-    return new Promise((done) => openDialog(PdfPage, { pages, done }))
+    return new Promise((done) =>
+      openDialog(PdfPage, { pages, done }, { replaced: () => done(null) }),
+    )
   }
 }
 
@@ -146,6 +148,9 @@ export async function mountEditor(
           redo(): void
           finishPending(): void
           editing(): boolean
+          held(): boolean
+          landed(options?: { press?: boolean; holders?: boolean }): Promise<void>
+          quiesce(owner: string, signal?: AbortSignal, press?: boolean): Promise<void>
           command(id: string): void
           openDialog: OpenDialog
           context(): ToolContext
@@ -154,6 +159,7 @@ export async function mountEditor(
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
+    onBusy: context.onBusy,
     onHistory(can: { undo: boolean; redo: boolean }) {
       props.canUndo = can.undo
       props.canRedo = can.redo
@@ -176,7 +182,7 @@ export async function mountEditor(
     const ctx = props.editor?.context()
     if (ctx?.busy) return
     if (ctx) {
-      ctx.busy = true
+      ctx.hold('export-frames')
       ctx.notice(ctx.t('exportingFrames'))
     }
     try {
@@ -195,7 +201,7 @@ export async function mountEditor(
       })
     } finally {
       if (ctx) {
-        ctx.busy = false
+        ctx.release('export-frames')
         ctx.notice('')
       }
     }
@@ -238,9 +244,10 @@ export async function mountEditor(
         selectionChanged: () => props.editor?.context().setSelection(doc.selection),
         finishPending: () => props.editor?.finishPending(),
         undo: () => (props.editor ? props.editor.undo() : doc.undo()),
-        busy: (on) => {
-          const ctx = props.editor?.context()
-          if (ctx) ctx.busy = on
+        // the batch starts once what is under way has ended and landed (quiesce)
+        busy: async (on, signal) => {
+          if (on) await props.editor?.quiesce('agent', signal)
+          else props.editor?.context().release('agent')
         },
         name: (key) => text(strings, uiLang(props.lang), key),
         lang: () => props.lang,
@@ -323,30 +330,47 @@ export async function mountEditor(
     }
   }
 
+  /** where the picture last handed to the host as a save was read; `saved` marks it */
+  let written: SavePoint | null = null
+  /**
+   * The picture encoded as a long action of its own (docs/spec/image-editor.md, Busy): it
+   * starts once what is under way has landed and no other holds the editor (after a Save As's
+   * options are confirmed), and nothing changes the picture until its bytes are made
+   */
   async function capture(
     type: SaveType,
     fileName: string,
     options?: SaveOptions,
+    background = false,
   ): Promise<OfficeFile> {
-    props.editor?.finishPending()
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    const blob = await (
-      await codec()
-    ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
+    const editor = props.editor
+    if (editor) await editor.quiesce('save', undefined, !background)
+    let bytes: Uint8Array
+    try {
+      written = doc.savePoint()
+      const blob = await (
+        await codec()
+      ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
+      bytes = new Uint8Array(await blob.arrayBuffer())
+    } finally {
+      editor?.context().release('save')
+    }
     return {
       id: original?.id ?? untitledId,
       name: fileName,
-      bytes: new Uint8Array(await blob.arrayBuffer()),
+      bytes,
       mimeType: type,
       lastModified: Date.now(),
     }
   }
 
-  // a recovery capture would apply an open warp, Move frame or text box: it waits while one is
-  // open in the focused window, and the end of the edit asks for it again (docs/spec/quality.md,
-  // Deferred captures)
+  // a recovery capture would apply an open warp, Move frame or text box, or cut a held stroke: it
+  // waits while one is open or held in the focused window, and the end of the edit asks for it
+  // again (docs/spec/quality.md, Deferred captures)
   let waiting: ReturnType<typeof setInterval> | undefined
-  const busy = () => !!props.editor?.editing() && document.hasFocus()
+  const busy = () =>
+    !!props.editor?.context().busy ||
+    (!!(props.editor?.editing() || props.editor?.held()) && document.hasFocus())
   function captureAfterEdit() {
     waiting ??= setInterval(() => {
       if (busy()) return
@@ -362,6 +386,12 @@ export async function mountEditor(
         captureAfterEdit()
         throw new EditorNotReadyError()
       }
+      // Save never runs during a long action (docs/spec/image-editor.md, Busy): what is under
+      // way lands first (a held stroke, a text waiting for its font), before the picture is
+      // known to be unchanged, and a long action (an agent's batch, Smart Upscale & Enhance's
+      // result going in) ends first, so the document saved is the settled one (a stopped
+      // batch rolled back). A background copy never ends a held press.
+      if (props.editor) await props.editor.landed({ press: !options?.background, holders: true })
       const format = formats.find((f) => f.id === options?.format)
       const type = format ? (format.mimeType as SaveType) : typeFor(name)
       // a plain Save takes the options chosen last for the file's type (the codec's defaults
@@ -382,15 +412,19 @@ export async function mountEditor(
           : file
       // written under the format's name; the picture takes it only in `saved`, which a copy
       // in another format (an export, shell.md › Save as type) never calls
-      if (original && !doc.dirty && !converted && !format) return original
-      return capture(type, named(name), picked)
+      if (original && !doc.dirty && !converted && !format) {
+        written = doc.savePoint()
+        return original
+      }
+      return capture(type, named(name), picked, options?.background)
     },
     saveFormats: () => formats,
     saved(file) {
       original = file
       name = file.name
       converted = false
-      doc.markSaved()
+      // saved as it was read: an edit made while the bytes were written stays unsaved
+      doc.markSaved(written ?? undefined)
       props.unsaved = false
       context.onTitle(name)
       // a layered image saved to a flat format: said once that only a PSD keeps the layers

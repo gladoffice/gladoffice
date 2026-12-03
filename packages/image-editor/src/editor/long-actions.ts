@@ -22,7 +22,7 @@ export async function finishPatch(ed: EditorState, drag: { from: Point; d: Point
   if (ed.busy || !drag || !mask || Math.hypot(drag.d[0], drag.d[1]) < 1) return draw(ed)
   const box = bounds(mask, doc.width, doc.height)
   if (!box || doc.lockedLayer()) return draw(ed)
-  ed.busy = true
+  ed.hold('patch')
   ed.notice = ed.t('patching')
   const signal = ed.cancellable()
   try {
@@ -48,7 +48,7 @@ export async function finishPatch(ed: EditorState, drag: { from: Point; d: Point
   } catch (error) {
     ed.notice = isPlatformCancellation(error) ? '' : ed.t('patchFailed')
   } finally {
-    ed.busy = false
+    ed.release('patch')
     ed.longJob = null
     draw(ed)
   }
@@ -61,7 +61,7 @@ export async function contentAwareFill(ed: EditorState, mask = ed.doc.selection)
   if (ed.busy) return
   const box = mask && bounds(mask, doc.width, doc.height)
   if (!mask || !box || doc.lockedLayer()) return
-  ed.busy = true
+  ed.hold('content-aware-fill')
   ed.notice = ed.t('patching')
   const signal = ed.cancellable()
   try {
@@ -86,7 +86,7 @@ export async function contentAwareFill(ed: EditorState, mask = ed.doc.selection)
   } catch (error) {
     ed.notice = isPlatformCancellation(error) ? '' : ed.t('patchFailed')
   } finally {
-    ed.busy = false
+    ed.release('content-aware-fill')
     if (ed.longJob?.signal === signal) ed.longJob = null
     draw(ed)
   }
@@ -96,12 +96,12 @@ export async function contentAwareFill(ed: EditorState, mask = ed.doc.selection)
 export async function turnImage(ed: EditorState, turn: Turn) {
   if (ed.text) await commitText(ed)
   finishPending(ed)
-  ed.busy = true
+  ed.hold('turn-image')
   try {
     await nextPaint()
     ;(await import('../size/turn')).turnImage(ed.doc, turn)
   } finally {
-    ed.busy = false
+    ed.release('turn-image')
   }
 }
 
@@ -109,12 +109,12 @@ export async function turnImage(ed: EditorState, turn: Turn) {
 export async function fitCanvas(ed: EditorState) {
   if (ed.text) await commitText(ed)
   finishPending(ed)
-  ed.busy = true
+  ed.hold('fit-canvas')
   try {
     await nextPaint()
     ;(await import('../size/fit')).fitCanvas(ed.doc)
   } finally {
-    ed.busy = false
+    ed.release('fit-canvas')
   }
 }
 
@@ -122,7 +122,7 @@ export async function fitCanvas(ed: EditorState) {
  * prepared and while the result is applied, the dialog its own progress in between */
 export async function removeBackground(ed: EditorState) {
   const { doc } = ed
-  ed.busy = true
+  ed.hold('remove-background')
   ed.notice = ed.t('removingBackground')
   // the notice's Cancel and Escape: nothing opens or changes after it
   let signal = ed.cancellable()
@@ -166,7 +166,7 @@ export async function removeBackground(ed: EditorState) {
     if (!isPlatformCancellation(error)) throw error
   } finally {
     ed.notice = ''
-    ed.busy = false
+    ed.release('remove-background')
     ed.longJob = null
   }
 }

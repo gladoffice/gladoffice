@@ -17,6 +17,13 @@
     done: (index: number | null) => void
   } = $props()
 
+  // replaced by another chooser, or closed without an answer: Cancel, so the import waiting
+  // for it ends (an answer given first stands: a promise settles once)
+  $effect(() => {
+    const answer = done
+    return () => answer(null)
+  })
+
   let page = $state(1)
   let thumb = $state<HTMLCanvasElement>()
   $effect(() => {

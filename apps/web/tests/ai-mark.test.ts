@@ -37,7 +37,7 @@ const AI_CONTROLS: readonly (readonly [string, number])[] = [
   // Generate semantic code
   ['packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte', 1],
 ]
-/** on-device features: background removal, select subject, OCR, trace, local speech, Smart fill */
+/** on-device features: background removal, select subject, OCR, trace, local speech, Smart fill, Smart Upscale & Enhance */
 const LOCAL: readonly string[] = [
   'packages/cutout/src/RemoveBackgroundDialog.svelte',
   'packages/image-editor/src/tools/select2/QuickSelectOptions.svelte',
@@ -46,6 +46,7 @@ const LOCAL: readonly string[] = [
   'packages/artboard/src/components/video/audio/AddClipMenu.svelte',
   'apps/audio/src/AudioEditor.svelte',
   'packages/image-editor/src/tools/ai-fill/AiFillOption.svelte',
+  'packages/cutout/src/UpscaleDialog.svelte',
 ]
 
 it('every control that sends content to the AI provider shows the one AI mark', () => {

@@ -56,4 +56,10 @@ export default {
   alignVCenter: 'توسيط عمودي',
   alignBottom: 'محاذاة الحواف السفلية',
   applyingFilter: 'جارٍ تطبيق عامل التصفية… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'جارٍ التكبير…',
 } satisfies Record<keyof typeof en, string>

@@ -115,6 +115,12 @@ describe('painting drag', () => {
       brush: { size: 2 * R, opacity: 100, hardness: 70, smoothing: 40, strength: 50 },
       version: 0,
       busy: false,
+      hold(this: { busy: boolean }) {
+        this.busy = true
+      },
+      release(this: { busy: boolean }) {
+        this.busy = false
+      },
       cancellable: () => new AbortController().signal,
       percent: (share: number) => `${Math.round(share * 100)}%`,
       select() {},

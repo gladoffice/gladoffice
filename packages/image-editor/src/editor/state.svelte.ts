@@ -47,6 +47,8 @@ interface Host {
   onChange: () => void
   openPicture: (() => Promise<Pixels | null>) | undefined
   zoomUpTo: number
+  /** what closing the tab would stop (Smart Upscale & Enhance in the background), or null */
+  onBusy: ((message: string | null) => void) | undefined
 }
 
 type DialogComponent = Component<DialogProps & Record<string, unknown>, DialogExports>
@@ -93,7 +95,25 @@ export class EditorState {
   bold = $state(false)
   italic = $state(false)
   underline = $state(false)
-  busy = $state(false)
+  /**
+   * who holds the editor busy, by name (a long action, an agent's run, Smart Upscale &
+   * Enhance's dialog): while anyone does, nothing the person does changes the document; one
+   * owner's release never ends another's hold
+   */
+  holders = $state.raw<ReadonlySet<string>>(new Set())
+  get busy(): boolean {
+    return this.holders.size > 0
+  }
+  hold = (owner: string) => {
+    this.holders = new Set(this.holders).add(owner)
+  }
+  release = (owner: string) => {
+    const next = new Set(this.holders)
+    next.delete(owner)
+    this.holders = next
+  }
+  /** a tool's or a mode's code loading: the canvas waits for it (not the busy lock) */
+  loadingTool = $state(false)
   notice = $state('')
   /** the running long job's Cancel (the notice's Cancel and Escape), while it can be stopped */
   longJob = $state<AbortController | null>(null)
@@ -154,13 +174,30 @@ export class EditorState {
   pasteInPlace = false
   /** a press on the canvas is under way (from pointerdown to pointerup) */
   pressing = false
+  /** the last pointer event on the canvas: a press a long action ends is released with it */
+  lastPointer: PointerEvent | null = null
+  /**
+   * edits started and still landing (a text commit or restyle drawing while its font loads):
+   * a long action starts, and Smart Upscale & Enhance applies its result, after they are in
+   */
+  pending = new Set<Promise<unknown>>()
+  track = <T>(work: Promise<T>): Promise<T> => {
+    this.pending.add(work)
+    const done = () => void this.pending.delete(work)
+    work.then(done, done)
+    return work
+  }
   /** the name of the selection step the press under way made (recorded when it ends) */
   selectionLabel: Key | null = null
   /** the last run of outline nudges: one history step while they are less than a second apart */
   outlineNudged: { time: number; step: Step | null } = { time: -Infinity, step: null }
 
   // ---- the context tools, commands and panels get ----
-  dialog = $state.raw<{ component: DialogComponent; props: Record<string, unknown> } | null>(null)
+  dialog = $state.raw<{
+    component: DialogComponent
+    props: Record<string, unknown>
+    replaced?: (() => void) | undefined
+  } | null>(null)
   dialogApi = $state<DialogExports>()
   /** the dialog sits in the middle of the canvas (a save's questions) instead of beside it */
   dialogCentred = $state(false)

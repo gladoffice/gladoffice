@@ -44,6 +44,9 @@ export default {
   'image.image.rotate-angle': 'turn, angle, tilt, straighten, degrees, free rotate',
   'image.image.flip-horizontal': 'mirror, reflect, flip',
   'image.image.flip-vertical': 'mirror, reflect, flip, upside down',
+  // Smart Upscale & Enhance (named AI Upscale & Enhance until 2026-12-02)
+  'image.image.upscale':
+    'ai upscale, ai enhance, upscale, enhance, super resolution, sharpen, hd, enlarge, increase resolution, unblur, depixelate',
   'image.image.remove-background':
     'cutout, cut out, bg, background eraser, transparent background, isolate',
   'image.image.recognise-text':

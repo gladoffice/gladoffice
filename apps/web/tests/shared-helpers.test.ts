@@ -242,6 +242,27 @@ describe('the version history chunk', () => {
   })
 })
 
+describe('Smart Upscale & Enhance', () => {
+  it('its command, dialog, client and tile maths are one chunk on use; the worker side stays out', () => {
+    for (const file of [
+      'image-editor/src/size/upscale-command.ts',
+      'image-editor/src/size/upscale.ts',
+      'cutout/src/upscale-dialog.ts',
+      'cutout/src/upscale-client.ts',
+      'cutout/src/upscale-tiles.ts',
+      'cutout/src/UpscaleDialog.svelte',
+      'cutout/src/UpscaleDialog.svelte?svelte&type=style&lang.css',
+    ])
+      expect(sharedLibraryChunk(`/repo/packages/${file}`), file).toBe('upscale')
+    // the page side Remove Background shares with it is one small chunk of its own
+    for (const file of ['client.ts', 'channel.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/cutout/src/${file}`), file).toBe('cutout-client')
+    for (const file of ['worker.ts', 'protocol.ts', 'RemoveBackgroundDialog.svelte', 'folder.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/cutout/src/${file}`), file).toBeUndefined()
+    expect(sharedLibraryChunk('/repo/packages/image-editor/src/size/resize.ts')).toBeUndefined()
+  })
+})
+
 describe("PDF's idle part", () => {
   it('the font subsetter and the PDFium worker client are one chunk, and nothing else joins it', () => {
     expect(sharedLibraryChunk('/repo/packages/pdf-text/src/subset.ts')).toBe('pdf-idle')

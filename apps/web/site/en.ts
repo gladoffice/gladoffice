@@ -111,6 +111,8 @@ export const en = {
   builtOn3d: 'three.js (3D models and scenes);',
   builtOnPictures:
     'ONNX Runtime, U²-Net (removing image backgrounds) and MI-GAN (removing objects and blemishes; it was trained on the Places2 dataset, which the dataset’s authors offer for academic research and education);',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     "Kokoro, CMUdict, jieba and pypinyin (offline text to speech; the training data of Kokoro's Chinese voices was licensed from LongMaoData);",
   enginesText:

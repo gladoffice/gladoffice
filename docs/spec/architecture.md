@@ -883,8 +883,11 @@ when the page finished loading before the call`). The desktop app registers none
       image editor's AI fill model (MI-GAN 512, `migan_pipeline_fp16.onnx`, 14.2 MB, from the
       `inpaint` release pack, `packages/cutout/inpaint/`; left out, with a warning, when the
       pack is missing; image-editor.md, Content-aware fill, AI mode; added
-      2026-11-20), read only by onnxruntime, as data. Each model downloads only when its own
-      tool first needs it; both run on the one runtime of `ort/<hash>/`.
+      2026-11-20) and the image editor's Smart Upscale & Enhance model (Real-ESRGAN general
+      x4v3, `realesr-general-x4v3_fp16.onnx`, 2.4 MB, in git beside U²-Net in
+      `packages/cutout/assets/`; image-editor.md, Smart Upscale & Enhance; added 2026-12-02),
+      read only by onnxruntime, as data. Each model downloads only when its own
+      tool first needs it; all three run on the one runtime of `ort/<hash>/`.
     - `tts/<hash>/` (gzipped): speech's model, voices and G2P data (docs/spec/tts.md, 6);
       absent when the build has none (`packages/tts/files/` empty), and speech then
       reports `missing`.

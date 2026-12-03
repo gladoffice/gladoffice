@@ -52,4 +52,10 @@ export default {
   alignVCenter: '垂直居中',
   alignBottom: '底边对齐',
   applyingFilter: '正在应用滤镜… {percent}',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: '正在放大…',
 } satisfies Record<keyof typeof en, string>

@@ -12,6 +12,9 @@ import { baseStyle, fromRuns, normalize, runsOf, type Run, type RunStyle } from 
 import { contentBox } from '../transform'
 import type { Affine } from '../text/affine'
 
+// a PSD scaled down as it opens scales its texts as a uniform resize does (src/codec.ts)
+export { scaleSource } from '../size/scale-sources'
+
 /** the anchor's distance below the box's top, in the first line's largest size: the CSS baseline of a font with ascent 0.8 and descent 0.2 */
 const ANCHOR = (LINE - 1) / 2 + 0.8
 
@@ -165,34 +168,4 @@ export function textFromPsd(data: LayerTextData, pixels: Pixels): TextSource | u
   rest[4] = px - rest[0] * px - rest[2] * py
   rest[5] = py - rest[1] * px - rest[3] * py
   return { spec, box, transform: rest }
-}
-
-/** a text source scaled with its picture (a PSD scaled down as it opens) */
-export function scaleSource(source: TextSource, k: number): TextSource {
-  const { spec, box, transform: t } = source
-  const size = (n: number) => Math.round(n * k * 100) / 100
-  return {
-    // the same turn or flip about the scaled place
-    ...(t ? { transform: [t[0], t[1], t[2], t[3], t[4] * k, t[5] * k] as Affine } : {}),
-    spec: {
-      ...spec,
-      x: spec.x * k,
-      y: spec.y * k,
-      size: size(spec.size),
-      ...(spec.runs
-        ? {
-            runs: spec.runs.map((r) => ({
-              text: r.text,
-              style: { ...r.style, size: size(r.style.size) },
-            })),
-          }
-        : {}),
-    },
-    box: [
-      Math.floor(box[0] * k),
-      Math.floor(box[1] * k),
-      Math.ceil(box[2] * k),
-      Math.ceil(box[3] * k),
-    ],
-  }
 }
