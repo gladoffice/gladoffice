@@ -149,17 +149,47 @@ const listedIn = (doc: GladdocDocument, name: string) =>
   )
 
 /**
- * The entries a package's `document.json` lists, as a test (docs/spec/gladdoc.md, the CLI's
- * folder write, Ownership): the files a folder save may replace or remove. Undefined when the
- * entries hold no readable `document.json`: then none is the package's.
+ * The paths of a package's entries its `document.json` makes its own (docs/spec/gladdoc.md,
+ * Ownership): the files a folder save may replace or remove. From the package's entries (the
+ * manifest and the files it names, whose text names raw fragments and media): `mimetype`,
+ * `document.json`, `rels.txt`, each part's file and the files of its folder, the verbatim
+ * parts under `parts/` (the decoder copies each into the document; no list names them), the
+ * raw fragments its blocks name and the media its text names. Null unless the mimetype is a
+ * `.gladdoc`'s and its reader reads `document.json`: then none is.
  */
-export function gladdocListedEntries(files: GladdocFiles): ((name: string) => boolean) | undefined {
+export function gladdocListedEntries(entries: GladdocFiles): Set<string> | null {
+  const files = lfEntries(entries, isTextEntry)
+  const mt = files.get('mimetype')
+  let doc: GladdocDocument
   try {
-    const doc = readChecked(files)
-    return (name) => listedIn(doc, name)
+    if (!mt || dec(mt).trim() !== MIMETYPE) return null
+    doc = readChecked(files)
   } catch {
-    return undefined
+    return null
   }
+  const owned = new Set(['mimetype', 'document.json'])
+  for (const name of files.keys())
+    if (
+      name === 'rels.txt' ||
+      name.startsWith('parts/') ||
+      doc.parts.some(
+        (m) =>
+          m.file === name ||
+          (!!m.dir && name.startsWith(`${m.dir}/`) && name.endsWith('.gdt')) ||
+          (!!m.entities && name.startsWith(`${m.entities}/`) && name.endsWith('.xml')),
+      )
+    )
+      owned.add(name)
+  const named = (name: string, pattern: RegExp, entry: (m: RegExpMatchArray) => string) => {
+    for (const m of dec(files.get(name)!).matchAll(pattern))
+      if (files.has(entry(m))) owned.add(entry(m))
+  }
+  // the raw fragments the blocks name, then the media any of the document's text names
+  for (const name of [...owned])
+    if (name.endsWith('.gdt')) named(name, RAW_REF, (m) => `raw/${m[1]}.xml`)
+  for (const name of [...owned])
+    if (/\.(gdt|xml|txt)$/.test(name)) named(name, MEDIA_REF, (m) => m[0])
+  return owned
 }
 
 /**

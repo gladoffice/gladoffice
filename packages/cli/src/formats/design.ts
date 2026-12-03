@@ -102,24 +102,25 @@ export async function parseDesign(
 }
 
 /**
- * The entries a `.glad` folder's previous design uses, as a test (docs/spec/gladdoc.md, the
- * CLI's folder write, Ownership): the files a folder save may replace or remove. Undefined
- * when the old entries are no design its reader opens: then none is the package's.
+ * The paths of a `.glad` package's entries its design uses (docs/spec/gladdoc.md, Ownership):
+ * the files a folder save may replace or remove, from the package's entries: its own entries
+ * (the reader refuses a page it does not list) and the media its document names. Null unless
+ * the mimetype is a `.glad`'s and its reader opens the design: then none is.
  */
-export async function gladListedEntries(
-  old: PackageFiles,
-): Promise<((name: string) => boolean) | undefined> {
-  if (!old.has('document.json')) return undefined
+export async function gladListedEntries(old: PackageFiles): Promise<Set<string> | null> {
+  const mimetype = old.get('mimetype')
+  if (!mimetype || new TextDecoder().decode(mimetype).trim() !== GLAD_MIMETYPE) return null
+  if (!old.has('document.json')) return null
   const notes = newNotes()
   try {
     // the mimetype without the final newline a checkout may have added, as readFolderEntries
     const entries = new Map(old).set('mimetype', new TextEncoder().encode(GLAD_MIMETYPE))
     await readGladEntries(entries, notes)
   } catch {
-    return undefined
+    return null
   }
   const extra = new Set(notes.extra)
-  return (name) => !extra.has(name)
+  return new Set([...old.keys()].filter((name) => !extra.has(name)))
 }
 
 /** a `.glad` folder's package entries; a folder that is not one is `invalid_file` */
