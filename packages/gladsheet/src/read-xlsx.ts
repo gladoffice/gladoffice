@@ -360,6 +360,46 @@ function withInherited(si: XEl, table: XEl): XEl {
   return add.length ? { ...si, attrs: [...si.attrs, ...add] } : si
 }
 
+/** `e` and its descendants with prefix `from` (names, attributes, declarations) as `to`. */
+function renamePrefix(e: XEl, from: string, to: string): XEl {
+  const rename = (name: string) =>
+    name.startsWith(from + ':')
+      ? `${to}:${name.slice(from.length + 1)}`
+      : name === `xmlns:${from}`
+        ? `xmlns:${to}`
+        : name
+  return {
+    ...e,
+    name: rename(e.name),
+    attrs: e.attrs.map(([k, v]) => [rename(k), v]),
+    kids: e.kids.map((k) => (k.t === 'el' ? renamePrefix(k, from, to) : k)),
+  }
+}
+
+/**
+ * `si` without another namespace's declaration of `prefix` (the SpreadsheetML prefix of the
+ * cell it goes into): such a declaration, copied from the table, would rebind the inline
+ * string's own elements, so it and its uses move to a prefix `si` does not use (retro-hardening
+ * review r5).
+ */
+function freePrefix(si: XEl, prefix: string): XEl {
+  if (!prefix) return si
+  const clashes = (e: XEl): boolean =>
+    e.attrs.some(([k, v]) => k === `xmlns:${prefix}` && !SML_NS.has(v)) ||
+    e.kids.some((k) => k.t === 'el' && clashes(k))
+  if (!clashes(si)) return si
+  // the prefixes `si` uses or declares
+  const taken = usedPrefixes(si)
+  const declared = (e: XEl): void => {
+    for (const [k] of e.attrs) if (k.startsWith('xmlns:')) taken.add(k.slice(6))
+    for (const k of e.kids) if (k.t === 'el') declared(k)
+  }
+  declared(si)
+  let n = 0
+  while (taken.has(`${prefix}${n}`)) n++
+  return renamePrefix(si, prefix, `${prefix}${n}`)
+}
+
 /** SpreadsheetML's namespaces, transitional and strict. */
 const SML_NS = new Set([
   'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
@@ -398,7 +438,8 @@ function inlineSharedStrings(e: XEl, sst: XEl[], outer: NsScope): XEl {
     if (si) {
       const p = prefixOf(e.name)
       e.attrs = e.attrs.map(([k, val]) => [k, k === 't' ? 'inlineStr' : val])
-      e.kids = e.kids.map((k) => (k === v ? { ...inPrefix(si, p), name: p + 'is' } : k))
+      const own = { ...inPrefix(freePrefix(si, p.slice(0, -1)), p), name: p + 'is' }
+      e.kids = e.kids.map((k) => (k === v ? own : k))
     }
     return e
   }

@@ -36,6 +36,11 @@ export interface CentralEntry {
   usize: number
   /** first byte of the entry's data, after the local header's own name and extra field */
   dataStart: number
+  /**
+   * a directory as JSZip takes it: a name ending in '/' or the DOS directory attribute
+   * (external attributes & 0x10, whatever the system that made it)
+   */
+  directory: boolean
 }
 
 const EOCD_SIG = 0x06054b50
@@ -185,6 +190,7 @@ export function readCentralDirectory(bytes: Uint8Array, maxEntries = Infinity): 
       csize,
       usize,
       dataStart: local,
+      directory: rawName.at(-1) === 0x2f || (u32(at + 38) & 0x10) !== 0,
     })
     at = next
   }

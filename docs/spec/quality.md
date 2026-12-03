@@ -179,7 +179,10 @@ uncompressed size, compressed size, local offset, disk. A field with only the tw
 an ordinary 32-bit offset, as Go's `zip64.zip` and `zip64-2.zip` are written, opens (r4,
 2026-12-03; `opens an ordinary ZIP64 entry that moves only its sizes, as Go's zip64.zip
 does`, `a ZIP64 entry that moves only its sizes opens, and as fflate reads it`). A
-directory entry declares 0 uncompressed bytes and inflates to nothing, or is refused
+directory entry (a name ending in `/`, or the DOS directory attribute 0x10 in its external
+attributes, which JSZip also takes as a directory; `takes an entry with the DOS directory
+attribute as a directory, as JSZip does`) declares 0 uncompressed bytes and inflates to
+nothing, or is refused
 (`refuses a directory entry that declares any uncompressed bytes`): fflate allocates what
 any entry declares. A local header that differs from
 its central record in name, flags or method is refused too: JSZip opens the local name. Only the data-descriptor and UTF-8 flag bits (3 and 11) may differ, as real writers do (owner decision, 2026-12-03; `tolerates the data-descriptor and UTF-8 flag bits differing between the two records`). The
