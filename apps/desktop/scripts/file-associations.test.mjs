@@ -18,6 +18,7 @@ const own = {
     mime: 'application/vnd.gladoffice.spreadsheet+zip',
     type: 'com.gladoffice.gladsheet',
   },
+  gladaudio: { mime: 'application/vnd.gladoffice.audio+zip', type: 'com.gladoffice.gladaudio' },
   gladmusic: { mime: 'application/vnd.gladoffice.music+json' },
 }
 const isOwn = (association) => association.ext.some((ext) => ext in own)
@@ -76,10 +77,35 @@ test('GladOffice owns its own formats and names both forms macOS declares', () =
     assert.ok(!file.conforms.includes('com.apple.package'), ext)
   }
   // each package format's MIME type is the `mimetype` entry its format spec names
-  for (const ext of ['gladdoc', 'gladsheet']) {
+  for (const ext of ['gladdoc', 'gladsheet', 'gladaudio']) {
     const spec = read(`../../../docs/format/${ext}.md`)
     assert.match(spec, new RegExp(`Media type\\s*\\|\\s*\`${own[ext].mime.replace('+', '\\+')}\``))
   }
+})
+
+test('GladOffice owns .gladaudio, both forms', () => {
+  const association = associations.find((entry) => entry.ext.includes('gladaudio'))
+  assert.deepEqual(association, {
+    ext: ['gladaudio'],
+    name: 'GladOffice audio project',
+    mimeType: 'application/vnd.gladoffice.audio+zip',
+    contentTypes: ['com.gladoffice.gladaudio', 'com.gladoffice.gladaudio.zip'],
+    role: 'Editor',
+    rank: 'Owner',
+  })
+  const declared = exportedTypes()
+  assert.ok(declared.get('com.gladoffice.gladaudio').conforms.includes('com.apple.package'))
+  assert.ok(declared.get('com.gladoffice.gladaudio.zip').conforms.includes('public.zip-archive'))
+  // Linux tells the ZIP form by its stored mimetype at offset 30, and by its name
+  const xml = read('../src-tauri/resources/gladoffice.xml')
+  const type =
+    /<mime-type type="application\/vnd\.gladoffice\.audio\+zip">([\s\S]*?)<\/mime-type>/.exec(xml)
+  assert.ok(type, 'gladoffice.xml defines the audio project type')
+  assert.match(type[1], /offset="30" value="mimetypeapplication\/vnd\.gladoffice\.audio\+zip"/)
+  assert.match(type[1], /<glob pattern="\*\.gladaudio"\/>/)
+  // Windows keeps it GladOffice's on install and cleans it on uninstall
+  const nsh = read('../src-tauri/windows/file-associations.nsh')
+  assert.match(nsh, /!insertmacro \$\{MACRO\} "gladaudio" "GladOffice audio project"/)
 })
 
 test('every other format registers GladOffice only as an alternate handler', () => {

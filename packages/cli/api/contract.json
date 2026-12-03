@@ -113,6 +113,7 @@
         "bits": "value",
         "dry-run": "switch",
         "fail-on": "value",
+        "folder": "switch",
         "force": "switch",
         "format": "value",
         "labels": "switch",
@@ -122,7 +123,7 @@
         "quiet": "switch",
         "target": "value"
       },
-      "usage": "audio read <file.wav|flac|mp3|m4a|ogg> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force]"
+      "usage": "audio read <file.wav|flac|mp3|m4a|ogg|gladaudio> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--folder] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force] | audio pack <folder> <file.gladaudio> [--force] | audio unpack <file.gladaudio> <folder>"
     },
     "bridge-host": {
       "options": {},
@@ -2368,6 +2369,20 @@
       },
       "setTrack": {
         "fields": {
+          "colour": {
+            "enum": [
+              "teal",
+              "blue",
+              "violet",
+              "pink",
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "grey"
+            ],
+            "type": "string"
+          },
           "ducking": {
             "properties": {
               "amount": {
@@ -2400,6 +2415,11 @@
           },
           "name": {
             "type": "string"
+          },
+          "pan": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number"
           },
           "solo": {
             "type": "boolean"
@@ -26131,6 +26151,9 @@
         "file": {
           "required": true,
           "type": "string"
+        },
+        "folder": {
+          "type": "boolean"
         },
         "force": {
           "type": "boolean"

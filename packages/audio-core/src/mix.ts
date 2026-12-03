@@ -1,9 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The mix (docs/spec/audio.md, Document): the sum of the tracks with each one's volume,
- * mute and solo; a track with ducking lowers the others while it sounds.
+ * The mix (docs/spec/audio.md, Document; docs/format/gladaudio.md, What a project sounds
+ * like): the sum of the tracks with each one's volume, pan, mute and solo; a track with
+ * ducking lowers the others while it sounds. The editor, the CLI and MCP all render with it.
  */
-import { renderClips, type AudioDoc, type Channels, type Track } from './model'
+import {
+  addClips,
+  assertMixable,
+  renderClips,
+  type AudioDoc,
+  type Channels,
+  type Track,
+} from './model'
 
 /** a ducking track "sounds" above this level (about -40 dBFS) */
 const THRESHOLD = 0.01
@@ -44,6 +52,7 @@ function duckGain(
 /** the document's mix over [from, to) */
 export function mix(doc: AudioDoc, from = 0, to = doc.length): Channels {
   const length = Math.max(0, to - from)
+  assertMixable(length, doc.channelCount)
   const out = Array.from({ length: doc.channelCount }, () => new Float32Array(length))
   const solo = doc.tracks.some((t) => t.solo)
   const heard = doc.tracks.filter((t) => !t.mute && (!solo || t.solo))
@@ -55,29 +64,29 @@ export function mix(doc: AudioDoc, from = 0, to = doc.length): Channels {
   const duck = voices.length ? duckGain(voices, doc.sampleRate, length) : undefined
   const rendered = new Map(voices.map((v) => [v.track, v.samples]))
   for (const track of heard) {
+    const gain = (c: number) => track.volume * panGain(track.pan, c, out.length)
     const samples = rendered.get(track)
     if (samples) {
       for (let c = 0; c < out.length; c++) {
         const target = out[c]!
         const source = samples[c]!
-        for (let i = 0; i < length; i++) target[i]! += source[i]! * track.volume
+        const g = gain(c)
+        for (let i = 0; i < length; i++) target[i]! += source[i]! * g
       }
       continue
     }
-    const ducked = duck && !track.ducking ? duck : undefined
-    for (const clip of track.clips) {
-      const a = Math.max(from, clip.at)
-      const b = Math.min(to, clip.at + clip.length)
-      if (a >= b) continue
-      for (let c = 0; c < out.length; c++) {
-        const source = clip.source[Math.min(c, clip.source.length - 1)]!
-        const span = source.subarray(clip.offset + a - clip.at, clip.offset + b - clip.at)
-        const target = out[c]!
-        const at = a - from
-        for (let i = 0; i < span.length; i++)
-          target[at + i]! += span[i]! * track.volume * (ducked ? ducked[at + i]! : 1)
-      }
-    }
+    // each clip with its gain and fades, the track's volume and pan, and the ducking
+    addClips(out, track.clips, from, to, gain, duck && !track.ducking ? duck : undefined)
   }
   return out
+}
+
+/**
+ * A track's pan on channel `c` (docs/format/gladaudio.md, Tracks): the far side of the first
+ * two goes down linearly, the near side stays, as the Balance effect; 0, a mono mix and the
+ * channels past the second are unchanged.
+ */
+function panGain(pan: number | undefined, c: number, count: number): number {
+  if (!pan || count < 2 || c > 1) return 1
+  return c === 0 ? (pan > 0 ? 1 - pan : 1) : pan < 0 ? 1 + pan : 1
 }

@@ -23,6 +23,7 @@ const NOUNS: Record<string, string> = {
   gladdoc: 'document',
   gladsheet: 'workbook',
   gladmusic: 'song',
+  gladaudio: 'audio project',
   'glad-svg': 'drawing',
   'glad-scene3d': '3D scene',
 }

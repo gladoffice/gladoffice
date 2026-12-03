@@ -135,6 +135,8 @@ gladoffice audio check voice.wav [--target -16] --json
 gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3] [--bits 24] [--bitrate 128]
 gladoffice tts --text "Hello." --out hello.wav [--voice af_maple] [--speed 1.2] [--captions hello.srt]   # offline speech (Chinese, English), files from GLADOFFICE_TTS_DIR or a checkout, word times in detail.words
 gladoffice audio render talk.wav --out parts/talk.flac --labels   # one file per range label: "talk 01 Intro.flac"…
+gladoffice audio apply voice.wav --ops ops.json --out session.gladaudio [--folder]   # an Audio project: every track, clip and label, the sounds kept as they are
+gladoffice audio unpack session.gladaudio session-src.gladaudio   # and `audio pack <folder> <file.gladaudio>`: the folder form to keep in git
 
 gladoffice svg create --out walk.svg --width 800 --height 600 [--background '#ffffff'] [--force]   # a blank drawing of the SVG Vector editor
 gladoffice svg read walk.svg [--ids leg,arm] [--time 500] --json   # artboard, layers, bones, IK and tracks (--ids: path data in full)
@@ -305,6 +307,15 @@ writes the mix as WAV, FLAC or MP3 (`--bitrate`, kbit/s, default 192), or with
 open in Node; MP3, M4A/AAC, Ogg and Opus are decoded by the editor's own decoder in a
 local Chrome, Chromium or Edge (without one: `unavailable`, convert to WAV or FLAC
 first). `info` describes these files from their headers. MCP: `audio_read`, `audio_apply`, `audio_check`, `audio_render`.
+
+Every audio command also takes the Audio editor's project, a `.gladaudio` file or folder
+([docs/format/gladaudio.md](../../docs/format/gladaudio.md)): `read` lists its tracks (with
+pan and colour) and clip ids, `apply` writes it back in its own form (a project of a newer
+minor only with `--out`), `apply --out x.gladaudio [--folder]` makes one from a sound file
+keeping the imported files' own bytes, `check` adds the project reader's warnings, and
+`render` writes the mix with the project's title, artist, album, date and comment as tags.
+`join` and `addTrack` take a project as its mix. `audio unpack <file.gladaudio> <folder>` and
+`audio pack <folder> <file.gladaudio>` turn one form into the other, the same bytes back.
 
 #### Music with Claude Code or Codex
 
