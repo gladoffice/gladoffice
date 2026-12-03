@@ -7,6 +7,7 @@ import { createDocumentCommands, documentFileItems } from '../src/renderer/docum
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import type { FontEmbedState } from '@gladoffice/platform/font-embed'
 import DocumentProperties from '../src/web-svelte/DocumentProperties.svelte'
+import { setGitFileInfo } from '../src/web/git-file-info'
 import { act, render } from './helpers/native-test-ui'
 import { strToU8, zipSync } from 'fflate'
 
@@ -169,6 +170,26 @@ it("Info is the first section and shows the document's values", async () => {
   expect(field(again.dialog, 'title').value).toBe('Chosen')
   expect(authorNames(again.dialog)).toEqual([])
   await again.view.unmount()
+})
+
+it(".gladdoc's own Info shows what the Word package cannot hold", async () => {
+  f.chosen.mockReturnValue(null)
+  setGitFileInfo({
+    title: 'Plan',
+    authors: [{ name: 'Ann', role: 'editor' }],
+    license: 'CC-BY-4.0',
+    language: ['de', 'en'],
+  })
+  try {
+    const { view, dialog } = await open()
+    expect(authorNames(dialog)).toEqual(['Ann'])
+    expect(dialog.querySelector<HTMLSelectElement>('[data-author-role]')!.value).toBe('editor')
+    expect(field(dialog, 'license').value).toBe('CC-BY-4.0')
+    expect(field(dialog, 'language').value).toContain('de')
+    await view.unmount()
+  } finally {
+    setGitFileInfo(null)
+  }
 })
 
 it('OK stores a changed Info and marks the document unsaved; Cancel stores nothing', async () => {
