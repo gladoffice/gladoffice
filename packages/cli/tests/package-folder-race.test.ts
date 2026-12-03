@@ -7,6 +7,7 @@ import * as fs from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readPackageFolder, writePackageFolder } from '../src/package-folder'
+import { resolveInput } from '../src/fs'
 import { assertOfficeInput, folderMimetype, packageForm } from '../src/sniff'
 import { tempDir } from './helpers'
 
@@ -19,8 +20,8 @@ let after: { suffix: string; run: () => void } | undefined
 let afterFstat: (() => void) | undefined
 /** Runs once after the next `lstatSync` of a path ending with `suffix`. */
 let afterLstat: { suffix: string; run: () => void } | undefined
-/** Runs once after the next `statSync` of a path ending with `suffix`. */
-let afterStat: { suffix: string; run: () => void } | undefined
+/** Runs once after the next `statSync` of a path ending with `suffix`, past `skip` of them. */
+let afterStat: { suffix: string; skip?: number; run: () => void } | undefined
 /** Runs once after the next `renameSync` (a write put in place). */
 let afterRename: (() => void) | undefined
 /** Runs once before the next `mkdirSync` of a path ending with `suffix`. */
@@ -57,8 +58,11 @@ vi.mock('node:fs', async (importOriginal) => {
     const out = (real.statSync as (p: fs.PathLike, o?: unknown) => unknown)(path, options)
     const hook = afterStat
     if (hook && String(path).endsWith(hook.suffix)) {
-      afterStat = undefined
-      hook.run()
+      if (hook.skip) hook.skip--
+      else {
+        afterStat = undefined
+        hook.run()
+      }
     }
     return out
   }) as typeof real.statSync
@@ -315,6 +319,17 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
       },
     }
     await expect(writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))).rejects.toThrow()
-    expect(fs.existsSync(join(outside, 'doc.gladdoc', 'mimetype'))).toBe(false)
+    // nothing made outside either: not even the empty folder
+    expect(fs.readdirSync(outside)).toEqual([])
+  })
+
+  it('an Office input swapped for a FIFO after its check is never waited on', () => {
+    const file = join(tempDir(), 'deck.pptx')
+    fs.writeFileSync(file, 'PK\u0003\u0004 not much of a package')
+    // the swap comes after resolveInput's own check that it is a file (its second stat)
+    afterStat = { suffix: 'deck.pptx', skip: 1, run: () => swapForFifo(file) }
+    expect(() => resolveInput(file, { cwd: tempDir(), env: process.env })).toThrow(
+      /not a regular file/,
+    )
   })
 })

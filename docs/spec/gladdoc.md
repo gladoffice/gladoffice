@@ -80,15 +80,16 @@ probes a destination whose mimetype is a FIFO without waiting for a writer`), an
     real path read again must be the same (`a package folder whose parent becomes a link
 before the folder is made is not written`). Every read, write and removal goes under it;
     before each the real path of its folder must still be inside it, else the save stops (`a
-package root swapped for a link after the start is never written through`). Known limit:
-    Node has no `openat`, so a write or removal names its path again after the last check; a
-    folder another program swaps for a link in that moment can still be written through. Only
-    change a package folder while nothing else is changing it.
+package root swapped for a link after the start is never written through`); what is left is
+    under Known limits below.
   - **Ownership.** GladOffice owns only what the folder's previous manifest of the incoming
     kind makes its own, read by that codec's real reader. Each codec's rule takes the package's
     entries and gives the set of paths its manifest makes its own, or null when its reader
     rejects the manifest: `gladdocListedEntries` (a
-    `.gladdoc`'s `mimetype`, `document.json`, `rels.txt`, each part's file and folder, the raw
+    `.gladdoc`'s `mimetype`, `document.json`, `rels.txt`, only what the decoder reads of each
+    part: a text or xml part's file, an xml part's entities, a set part's folder, never a
+    set part's `file` (`owns only what the decoder reads of a part: a set part its folder, never
+a file field`), the raw
     fragments its blocks name and the media its text names), `gladsheetListedEntries` (what
     the workbook reader reads: `mimetype`, `workbook.json`, `names.txt`, `media.txt` and its
     media, each sheet and the cache of a sheet that is there, the styles and the layout
@@ -108,12 +109,11 @@ that is not there, nor document.json`, `unpack keeps a file the previous design 
 (notes.txt beside a .glad)`), and one at an incoming path is refused with "save under
     another name", even with the same bytes (`a file the previous manifest does not list is
 refused at an incoming path even with the same bytes`).
-  - **A save run again.** Before its first write a save leaves `.gladoffice-save` in the
-    folder, the paths it writes and removes one a line, and removes it when it is done. A
-    save that stopped (a removal failed) leaves it, and the next save treats those paths as
-    the package's too, so it can finish; without the marker it refuses, "save under another
-    name" (`a save that stopped is run again: the paths its marker lists are trusted, and only
-those`, `unpack run again after a save that stopped finishes it only with its marker`).
+  - **A save run again.** A save leaves nothing of its own in the folder. A save that stopped
+    (a removal failed) leaves files the folder's manifest may not own, so running it again is
+    refused with "save under another name" (`a save run again after one that stopped is
+refused over what it wrote, and leaves no marker`, `unpack run again after a save that stopped
+is refused: save under another name`).
   - **Plan.** Before anything is written it refuses, with "save under another name": a save
     that needs a file to become a folder or a folder a file (`a file that becomes a folder is
 refused, nothing written`, `a folder where a file now goes is refused, nothing written or
@@ -135,13 +135,23 @@ the byte limits, its kept line ends counted, is refused before anything is writt
   - **Write.** `mimetype` first, the manifest last, then the removals once every write has
     succeeded (`writes mimetype first and the manifest last, removals after`). A temporary
     file's name is short, so a 255-byte name is written (`a name of 255 bytes is written: the
-temporary file name stays short`). Right before each write the path holds nothing or the
-    package's file the plan read (`a file made at an incoming path after the plan is never
-written over`). Each removal is an owned entry that is still a regular
+temporary file name stays short`). A missing folder is made one at a time, never
+    recursively: each is looked at with lstat before and after, and the folder it was made in
+    must still be where it was (`a package folder whose parent becomes a link before the folder
+is made is not written`, which also leaves nothing outside). Right before each write the path
+    holds nothing or the very file the plan read: same device, inode, size and modification
+    time (`a file made at an incoming path after the plan is never written over`, `a package
+file another editor replaced after the plan is never written over`). Each removal is an owned entry that is still a regular
     file when it is removed (`a manifest entry that is no longer a regular file is not
 removed`), never recursive; a folder goes only when it is left empty (`a folder that gained
 an entry after the listing is left, not removed`, `a folder holding a link is never removed,
 nor the link`).
+  - **Known limits: a folder changed by another program during the save.** The checks above
+    narrow the moments another program can change the folder, but do not close them: Node has
+    no `openat`, so between the last check and a write, removal or folder creation the path
+    is named again, and a file saved in that moment can be overwritten, a folder swapped for a
+    link written through. The save is not transactional either: one that stops leaves the
+    folder part written. Only save a package folder while nothing else is changing it.
 
   A folder is a package only when its `mimetype` is a
   regular file (not a link) of at most 256 bytes naming the media type (acceptance `detects a

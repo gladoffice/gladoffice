@@ -73,6 +73,16 @@ interface Listing {
   files: string[]
   kinds: Map<string, 'file' | 'directory' | 'other'>
   keeps: Set<string>
+  /** each file as it was read: a write checks it is still that file */
+  stamps: Map<string, Stamp>
+}
+
+/** A file as read: its device, inode, size and modification time. */
+interface Stamp {
+  dev: number
+  ino: number
+  size: number
+  mtimeMs: number
 }
 
 /** List `dir` into `found`; whether it holds a dot-entry or an `other`. */
@@ -136,7 +146,7 @@ function assertInside(root: string, path: string): void {
  * folder swapped for a link after the walk is refused), no more than `cap` bytes are read, and
  * a file whose size changes while it is read is refused rather than cut.
  */
-function readEntry(root: string, path: string, cap: number): Uint8Array {
+function readEntry(root: string, path: string, cap: number): { data: Uint8Array; stamp: Stamp } {
   if (!lstatSync(path).isFile()) throw changed(path)
   const fd = openSync(path, READ_FLAGS)
   try {
@@ -149,7 +159,11 @@ function readEntry(root: string, path: string, cap: number): Uint8Array {
     for (let n; got < buf.length && (n = readSync(fd, buf, got, buf.length - got, got));) got += n
     if (got > cap) throw notPackage(root, `${path} grew past the ${cap} bytes left for it`)
     if (got !== opened.size) throw changed(path)
-    return new Uint8Array(buf.buffer, buf.byteOffset, got)
+    const { dev, ino, size, mtimeMs } = opened
+    return {
+      data: new Uint8Array(buf.buffer, buf.byteOffset, got),
+      stamp: { dev, ino, size, mtimeMs },
+    }
   } finally {
     closeSync(fd)
   }
@@ -176,7 +190,7 @@ function readListed(
   limits: ZipLimits,
   root: string,
 ): { entries: PackageEntries; listing: Listing } {
-  const listing: Listing = { files: [], kinds: new Map(), keeps: new Set() }
+  const listing: Listing = { files: [], kinds: new Map(), keeps: new Set(), stamps: new Map() }
   walk(dir, '', listing, limits.maxParts)
   const names = listing.files
   let total = 0
@@ -192,9 +206,14 @@ function readListed(
   const entries: PackageEntries = new Map()
   let left = limits.maxTotalBytes
   for (const name of names.sort()) {
-    const data = readEntry(root, join(dir, ...name.split('/')), Math.min(limits.maxPartBytes, left))
+    const { data, stamp } = readEntry(
+      root,
+      join(dir, ...name.split('/')),
+      Math.min(limits.maxPartBytes, left),
+    )
     left -= data.byteLength
     entries.set(name, data)
+    listing.stamps.set(name, stamp)
   }
   return { entries, listing }
 }
@@ -286,21 +305,45 @@ function addParents(path: string, into: Set<string>): void {
   }
 }
 
-/**
- * What a save leaves in the folder while it runs, removed when it is done: the paths it writes
- * and removes, one a line. A save run again after one that stopped (a removal failed) treats
- * them as the package's, so it can finish (docs/spec/gladdoc.md, the CLI's folder write).
- */
-const MARKER = '.gladoffice-save'
+const moved = (path: string) =>
+  new CliError(EXIT.file, `${path} moved while it was saved; the save stopped`, undefined, {
+    reason: 'invalid_file',
+  })
 
-/** The paths a stopped save's marker names; none without one. */
-function readMarker(root: string, limits: ZipLimits): Set<string> {
-  const path = join(root, MARKER)
-  const stat = lstatSync(path, { throwIfNoEntry: false })
-  if (!stat) return new Set()
-  if (!stat.isFile()) throw conflict(MARKER, 'a link or special file is in its place')
-  const text = new TextDecoder().decode(readEntry(root, path, (limits.maxParts + 1) * 1025))
-  return new Set(text.split('\n').filter(Boolean))
+/**
+ * Make the folders `parts` below the real folder `base`, one at a time and never recursively:
+ * each is looked at with lstat before it is made and after (a folder, not a link), and the
+ * folder it was made in must still be where it was; a folder made through a parent that
+ * became a link is taken away again and the save stops.
+ */
+function makeFolders(base: string, parts: string[]): void {
+  let path = base
+  for (const part of parts) {
+    const parent = path
+    path = join(parent, part)
+    let stat = lstatSync(path, { throwIfNoEntry: false })
+    if (!stat) {
+      mkdirSync(path)
+      if (realpathSync(parent) !== parent) {
+        try {
+          rmdirSync(path)
+        } catch {
+          // not empty: someone else's now, left to them
+        }
+        throw moved(parent)
+      }
+      stat = lstatSync(path)
+    }
+    if (!stat.isDirectory())
+      throw new CliError(
+        EXIT.file,
+        `${path} is a link or a file: no folder is made through it`,
+        undefined,
+        {
+          reason: 'invalid_file',
+        },
+      )
+  }
 }
 
 /**
@@ -353,25 +396,22 @@ export async function writePackageFolder(
       reason: 'output_exists',
       suggestion: 'write the ZIP form to a file, or choose a folder path',
     })
-  mkdirSync(real, { recursive: true })
+  // the folders still missing, made one by one below the nearest that is there
+  const missing: string[] = []
+  let base = real
+  while (!lstatSync(base, { throwIfNoEntry: false }) && dirname(base) !== base) {
+    missing.unshift(basename(base))
+    base = dirname(base)
+  }
+  makeFolders(base, missing)
   const root = realpathSync(real)
-  if (root !== real)
-    throw new CliError(
-      EXIT.file,
-      `${dir} moved while it was saved; nothing was written`,
-      undefined,
-      {
-        reason: 'invalid_file',
-      },
-    )
+  if (root !== real) throw moved(dir)
   const at = (rel: string) => join(root, ...rel.split('/'))
   for (const name of entries.keys()) assertNoLink(root, name)
   // the plan: the folder listed once, every refusal before anything is written
   const { entries: old, listing } = readListed(root, limits, root)
   const listed = await owner(old)
-  // a stopped save's paths are the package's too, so the save can be finished
-  const trusted = readMarker(root, limits)
-  const owns = (name: string) => trusted.has(name) || !!listed?.has(name)
+  const owns = (name: string) => !!listed?.has(name)
   // the folder as listed, by folded name
   const named = new Map<string, string[]>()
   for (const path of listing.kinds.keys())
@@ -446,34 +486,31 @@ export async function writePackageFolder(
     )
 
   // checked before a folder is made and again at the moment of writing: the folder may have
-  // changed since the start (the moment between the last check and the write stays:
-  // docs/spec/gladdoc.md, Known limit)
-  // the marker first: a save that stops on the way can be run again to finish
-  const marker = new Set([...entries.keys(), ...removals])
-  const markerPath = join(root, MARKER)
-  const writeMarker = () => {
-    assertInside(root, markerPath)
-    const stat = lstatSync(markerPath, { throwIfNoEntry: false })
-    if (stat && !stat.isFile()) throw conflict(MARKER, 'a link or special file is in its place')
-    writeOutput(markerPath, `${[...marker].sort().join('\n')}\n`)
-  }
-  if (writes.length || removals.length) writeMarker()
+  // changed since the start (what is left: docs/spec/gladdoc.md, Known limits)
   const written: string[] = []
   for (const { name, out } of writes) {
     const path = at(name)
     assertNoLink(root, name)
     assertInside(root, path)
-    mkdirSync(dirname(path), { recursive: true })
+    makeFolders(root, name.split('/').slice(0, -1))
     assertNoLink(root, name)
     assertInside(root, path)
-    // right before the write: nothing there, or the package's file the plan read
+    // right before the write: nothing there, or the very file the plan read (same device,
+    // inode, size and time), never one another program put or saved there since
     const now = lstatSync(path, { throwIfNoEntry: false })
-    if (now && !(now.isFile() && old.has(name))) {
-      // not the package's: a later run must not trust the path either
-      marker.delete(name)
-      writeMarker()
-      throw conflict(name, 'another file appeared in its place while the save was planned')
-    }
+    const planned = listing.stamps.get(name)
+    if (
+      now &&
+      !(
+        planned &&
+        now.isFile() &&
+        now.dev === planned.dev &&
+        now.ino === planned.ino &&
+        now.size === planned.size &&
+        now.mtimeMs === planned.mtimeMs
+      )
+    )
+      throw conflict(name, 'another program changed it while the save was planned')
     writeOutput(path, out)
     written.push(name)
   }
@@ -490,8 +527,6 @@ export async function writePackageFolder(
     removed.push(name)
     pruneEmpty(dirname(path), root)
   }
-  // done: the marker goes (a stopped save's too)
-  if (lstatSync(markerPath, { throwIfNoEntry: false })?.isFile()) rmSync(markerPath)
   return { written, removed }
 }
 

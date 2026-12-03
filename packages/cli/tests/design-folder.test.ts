@@ -167,22 +167,18 @@ describe('design pack and unpack', () => {
     30_000,
   )
 
-  it('unpack run again after a save that stopped finishes it only with its marker', async () => {
+  it('unpack run again after a save that stopped is refused: save under another name', async () => {
     const dir = tempDir()
     const { file, folder } = await unpacked(dir)
     // the new manifest was written, the removal of a stale page was not: the reader refuses
     // the unlisted page, so the previous manifest owns nothing
     const page = files(folder).find((n) => n.startsWith('pages/'))!
     writeFileSync(join(folder, 'pages', 'stale.json'), readFileSync(join(folder, page)))
+    const before = files(folder)
     const refused = await run(['design', 'unpack', file, folder, '--json'])
     expect(refused.code).not.toBe(0)
     expect(refused.stdout).toMatch(/save under another name/)
-    // the marker that save left names the stale page: the run finishes the save
-    writeFileSync(join(folder, '.gladoffice-save'), `${[...files(folder)].join('\n')}\n`)
-    const r = await run(['design', 'unpack', file, folder, '--json'])
-    expect(r.code, r.stdout).toBe(0)
-    expect(files(folder)).not.toContain('pages/stale.json')
-    expect(files(folder)).not.toContain('.gladoffice-save')
+    expect(files(folder)).toEqual(before)
   })
 
   it('pack and unpack refuse a broken document and write nothing', async () => {
