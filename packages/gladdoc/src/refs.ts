@@ -153,11 +153,16 @@ export function referencesOf(
       }
     }
   }
-  const done = new Map<string, Set<NsScope>>()
+  // each file once per set of declarations in scope, by their content (equal ones, once)
+  const done = new Map<string, Set<string>>()
   for (const [from, fragment, outer] of xml) {
+    const key = [...outer]
+      .map(([prefix, uri]) => `${prefix}=${uri}`)
+      .sort()
+      .join('\n')
     const seen = done.get(from) ?? new Set()
-    if (seen.has(outer)) continue
-    done.set(from, seen.add(outer))
+    if (seen.has(key)) continue
+    done.set(from, seen.add(key))
     const roots = parse(from, fragment)
     if (roots) mediaOf(roots, outer, (path) => out.push({ kind: 'media', path, from, line: 0 }))
   }

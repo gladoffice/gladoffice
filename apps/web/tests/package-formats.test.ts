@@ -138,42 +138,72 @@ describe("the shell's package formats", () => {
     expect(folder.log.reads.filter((path) => path !== 'mimetype')).toEqual(['document.json'])
   })
 
-  it('a name that differs only in letter case never hides a file the manifest names', async () => {
+  /** `folder`'s folder `at` with `name` listed first or last among its entries */
+  const listedWith = (at: Folder, name: string, bytes: Uint8Array | Folder, first: boolean) => {
+    const held = [...at.entries]
+    at.entries.clear()
+    for (const [key, value] of first
+      ? [[name, bytes] as const, ...held]
+      : [...held, [name, bytes] as const])
+      at.entries.set(key, value)
+  }
+
+  it('a sheet twin inside the reader’s space refuses the open, in either listing order', async () => {
     const book = xlsxToGladsheet(fixture('sheets/08-formulas-basic-shared.xlsx'))
-    const folder = new Folder()
-    await writePackageFolder(folder, book)
-    const sheets = (await folder.directory('sheets')) as Folder
-    const real = [...sheets.entries.keys()][0]!
-    // the other spelling listed first, as a case-sensitive volume may list it
-    const held = [...sheets.entries]
-    sheets.entries.clear()
-    sheets.entries.set(real.toUpperCase(), encoded('#sheet name=Stray\n'))
-    for (const [name, value] of held) sheets.entries.set(name, value)
-    const opened = await openPackageFolder(folder, FOLDER_KINDS)
-    expect(opened.has(`sheets/${real}`)).toBe(true)
-    expect(opened.has(`sheets/${real.toUpperCase()}`)).toBe(false)
-    for (const path of book.keys()) expect(opened.has(path), path).toBe(true)
+    for (const first of [true, false]) {
+      const folder = new Folder()
+      await writePackageFolder(folder, book)
+      const sheets = (await folder.directory('sheets')) as Folder
+      const real = [...sheets.entries.keys()][0]!
+      listedWith(sheets, real.toUpperCase(), encoded('#sheet name=Stray\n'), first)
+      await expect(openPackageFolder(folder, FOLDER_KINDS)).rejects.toThrow(
+        /differ only in letter case/,
+      )
+    }
   })
 
-  it('a page twin the design does not name never reaches its reader, in either listing order', async () => {
+  it('a page twin inside the reader’s space refuses the open, in either listing order', async () => {
     const design = unpackPackage(await gladFile())
     const named = [...design.keys()].find((path) => /^pages\/[^/]+\.json$/.test(path))!
     const stem = named.slice('pages/'.length, -'.json'.length)
-    const twin = `pages/${stem === stem.toUpperCase() ? stem.toLowerCase() : stem.toUpperCase()}.json`
-    expect(twin).not.toBe(named)
-    for (const twinFirst of [false, true]) {
+    const twin = stem === stem.toUpperCase() ? stem.toLowerCase() : stem.toUpperCase()
+    for (const first of [true, false]) {
       const folder = new Folder()
       await writePackageFolder(folder, design)
       const pages = (await folder.directory('pages')) as Folder
-      const held = [...pages.entries]
-      pages.entries.clear()
-      const stray: [string, Uint8Array] = [twin.slice('pages/'.length), encoded('{"stray":true}')]
-      for (const entry of twinFirst ? [stray, ...held] : [...held, stray])
-        pages.entries.set(...entry)
-      const opened = await openPackageFolder(folder, FOLDER_KINDS)
-      expect(opened.has(named), `twin first: ${twinFirst}`).toBe(true)
-      expect(opened.has(twin)).toBe(false)
+      listedWith(pages, `${twin}.json`, encoded('{"stray":true}'), first)
+      await expect(openPackageFolder(folder, FOLDER_KINDS)).rejects.toThrow(
+        /differ only in letter case/,
+      )
     }
+  })
+
+  it('a twin of the manifest or of a part folder refuses the open, never drops the body', async () => {
+    const folder = new Folder()
+    await writePackageFolder(folder, docxToGladdoc(fixture('docs/01-styles-headings.docx')))
+    // an empty TEXT/ listed before text/, then DOCUMENT.JSON before document.json
+    listedWith(folder, 'TEXT', new Folder('TEXT', 'TEXT/', folder.log), true)
+    listedWith(folder, 'DOCUMENT.JSON', encoded('{}'), true)
+    await expect(openPackageFolder(folder, FOLDER_KINDS)).rejects.toThrow(
+      /differ only in letter case/,
+    )
+  })
+
+  it('unrelated twins beside the package cost no extra ownership pass', async () => {
+    const manifestReads = async (twins: number) => {
+      const folder = new Folder()
+      await writePackageFolder(folder, docxToGladdoc(fixture('docs/01-styles-headings.docx')))
+      const notes = (await folder.directory('notes', true)) as Folder
+      for (let i = 0; i < twins; i++) {
+        notes.entries.set(`Backup${i}.txt`, encoded('a'))
+        notes.entries.set(`backup${i}.txt`, encoded('b'))
+      }
+      folder.log.reads.length = 0
+      expect((await openPackageFolder(folder, FOLDER_KINDS)).has('document.json')).toBe(true)
+      return folder.log.reads.filter((path) => path === 'document.json').length
+    }
+    // the twin check reads the manifest once more, whatever the number of twins
+    expect(await manifestReads(100)).toBe((await manifestReads(0)) + 1)
   })
 
   it('two files the manifest both names, differing only in letter case, refuse the open', async () => {

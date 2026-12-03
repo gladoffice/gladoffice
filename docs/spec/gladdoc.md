@@ -446,16 +446,24 @@ Unicode form of an existing name is refused`); a file where a folder now goes or
 refused`); two existing names in one folder that fold to the same name, when the save writes
     or keeps one of them or a name below them. Two such names beside the package never refuse
     its open or a save that touches neither (`two files beside the package that differ only in
-letter case never fail its open or save`). Such a name never hides a file the manifest names:
-    ownership sees both spellings, and the one the manifest spells is the package's whichever
-    the volume lists first (`a name that differs only in letter case never hides a file the
-manifest names`); two the manifest both names refuse the open (`two files the manifest both
-names, differing only in letter case, refuse the open`; the CLI's `two files the manifest both
-names that differ only in letter case refuse the read`). The reader is given one spelling of
-    each such pair, the other only kept on disk (`a page twin the design does not name never
-reaches its reader, in either listing order`). A save counts the set-aside names and everything
-    below them as the open lists them, so it never leaves a folder its open refuses (`a save
-never leaves the folder over what its open lists, a set-aside twin counted`).
+letter case never fail its open or save`).
+    **Case twins** (owner decision, 2026-12-03, retro-desktop review r11: one rule in place of
+    choosing a spelling): two names that fold alike inside the space the package's reader
+    reads (`reservedTwins`: the names `readerReads` gives by the manifest and the format's
+    patterns, `mimetype`, the manifest, `text/`, `sheets/`, `pages/`, `media/`, `raw/`,
+    `cache/`, `parts/`, `styles/`…, a name tried as listed and as folded, a folder by any name
+    below it) refuse the open and the save: "two files differ only in letter case: A and B —
+    rename one" (`a sheet twin inside the reader’s space refuses the open, in either listing
+order`; `a page twin inside the reader’s space refuses the open, in either listing order`; `a
+twin of the manifest or of a part folder refuses the open, never drops the body`; `two files the
+manifest both names, differing only in letter case, refuse the open`; the CLI's `case twins
+inside the reader’s space refuse the read and the save; outside it they are unrelated`). Twins
+    outside it (`Notes/` and `notes/`, a backup's two spellings) are unrelated: never given to
+    the reader, never the package's, no extra ownership pass (`unrelated twins beside the
+package cost no extra ownership pass`), each path counted once like any other file (`nested
+twins beside the package are counted once: an unchanged save works`). A save counts them as
+    the open lists them, so it never leaves a folder its open refuses (`a save never leaves the
+folder over what its open lists, a set-aside twin counted`).
   - **Save As.** The folder of the name given is the one spelled exactly so; without one, the
     one folded match; several folded matches and no exact one are refused (`save as never
 writes into a folder that differs only in letter case`; `save as picks the folder spelled
@@ -532,7 +540,9 @@ not read`). The CLI lists a folder to at most 100,000 files and folders, a bound
     never leaves the folder over that bound, counted on the folder as it will be (`finalListing`:
     the listing less the removed files and the folders they leave empty, plus the written files
     and their new folders; `a save never leaves the folder over what a listing walks`; `a save
-that leaves the folder exactly at what a listing walks is made, emptied folders taken off`).
+that leaves the folder exactly at what a listing walks is made, emptied folders taken off`). A
+    folder the save leaves empty but cannot remove fails the save, named, never a silent
+    success (`a folder the save leaves empty but cannot remove fails the save, named`).
     Every path counts a package's entries one way, its files and the folders that hold
     them (`entryCount`: `a previous package over its entry limit with its folders counted owns
 nothing: nothing removed`). A previous

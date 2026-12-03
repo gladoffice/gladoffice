@@ -27,7 +27,10 @@ import {
   entryCount,
   FOLDER_LIMITS,
   GLAD_MEDIA,
+  PACKAGE_MANIFEST,
   PackageOverLimits,
+  readerReadsFrom,
+  reservedTwins,
   type PackageFormat,
 } from '@gladoffice/platform/package-entries'
 import { keepLineEnds, TEXT_ENTRY } from '@gladoffice/platform/package-folder'
@@ -195,6 +198,7 @@ export async function readOwnedFolder(
     if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
     return data
   }
+  await assertNoReservedTwins(root, listing, read)
   let owned: ReadonlySet<string> | null
   try {
     owned = await format.listedEntries(formatListing(listing, read))
@@ -205,14 +209,6 @@ export async function readOwnedFolder(
   }
   if (!owned) return undefined
   const names = [...listing.files].filter((name) => owned.has(name)).sort()
-  // the manifest's spelling is the file: two it names that fold alike are refused
-  const spelled = new Map<string, string>()
-  for (const name of names) {
-    const other = spelled.get(fold(name))
-    if (other !== undefined)
-      throw notPackage(root, `${other} and ${name}: two files differ only in letter case`)
-    spelled.set(fold(name), name)
-  }
   assertSizes(root, listing, names, limits)
   const entries: PackageEntries = new Map()
   // `unreadMedia`: a medium is there by name, its bytes unread (a previous version's ids need
@@ -223,6 +219,39 @@ export async function readOwnedFolder(
 }
 
 const MEDIA = /^media\//
+
+/**
+ * Case twins inside the space the package's reader reads (`reservedTwins`, by the mimetype
+ * and manifest on disk) refuse the read and the save; twins outside it are unrelated and cost
+ * nothing (the manifest is read for this only when two listed names fold alike).
+ */
+async function assertNoReservedTwins(
+  root: string,
+  listing: Listing,
+  read: (name: string) => Promise<Uint8Array>,
+) {
+  const folded = new Set<string>()
+  let twins = false
+  for (const path of listing.kinds.keys()) {
+    if (folded.has(fold(path))) twins = true
+    folded.add(fold(path))
+  }
+  if (!twins) return
+  const mimetype = listing.stamps.has('mimetype')
+    ? new TextDecoder().decode(await read('mimetype')).trim()
+    : ''
+  const manifest = PACKAGE_MANIFEST[mimetype]
+  const reads = readerReadsFrom(
+    mimetype,
+    manifest && listing.stamps.has(manifest) ? await read(manifest) : undefined,
+  )
+  const twin = reservedTwins([...listing.kinds.keys()], reads)
+  if (twin)
+    throw notPackage(
+      root,
+      `two files differ only in letter case: ${twin[0]} and ${twin[1]} — rename one`,
+    )
+}
 
 /**
  * `entries` with every other file of the folder at `dir` by name, empty and never read: what a
@@ -380,15 +409,26 @@ function assertNoLink(dir: string, name: string): void {
 }
 
 /**
- * Remove `dir` and its parents up to `root` while they are empty: never recursive, and a
- * folder that is not empty (something appeared in it) is left without an error.
+ * Remove `dir` and its parents up to `root` while they are empty: never recursive. A folder
+ * that is not empty (something appeared in it) is left without an error; one that is empty
+ * but cannot be removed fails the save, named: the save counted it gone (`finalListing`).
  */
 function pruneEmpty(dir: string, root: string): void {
   while (dir.length > root.length && dir.startsWith(root + sep)) {
     try {
       rmdirSync(dir)
-    } catch {
-      return
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code
+      if (code === 'ENOTEMPTY' || code === 'EEXIST' || code === 'ENOENT') return
+      throw new CliError(
+        EXIT.file,
+        `${dir}: the folder the save left empty could not be removed (${code ?? 'error'})`,
+        undefined,
+        {
+          reason: 'conversion_failed',
+          suggestion: 'check the folder permissions, then save again',
+        },
+      )
     }
     dir = dirname(dir)
   }
@@ -576,6 +616,7 @@ export async function writePackageFolder(
     if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
     return data
   }
+  await assertNoReservedTwins(root, listing, read)
   let listed: ReadonlySet<string> | null = null
   try {
     if (format) listed = await format.listedEntries(formatListing(listing, read))

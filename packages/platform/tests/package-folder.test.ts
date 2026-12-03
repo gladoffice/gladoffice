@@ -599,6 +599,21 @@ describe('package folders', () => {
     await openPackageFolder(dir, [DOC])
   })
 
+  it('nested twins beside the package are counted once: an unchanged save works', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
+    ;(await dir.directory('Notes', true)) as MemoryDirectory
+    const notes = (await dir.directory('notes', true)) as MemoryDirectory
+    ;(await notes.directory('Backup', true)) as MemoryDirectory
+    const backup = (await notes.directory('backup', true)) as MemoryDirectory
+    // 10,000 files: once is within the 20,000 a save allows, twice is not
+    for (let i = 0; i < 10_000; i++) backup.entries.set(`${i}.txt`, strToU8('n'))
+    const opened = await openPackageFolder(dir, [DOC])
+    dir.reset()
+    await writePackageFolder(dir, opened)
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+  })
+
   it('two files beside the package that differ only in letter case never fail its open or save', async () => {
     const dir = new MemoryDirectory()
     await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))

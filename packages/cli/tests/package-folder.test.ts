@@ -264,21 +264,54 @@ describe('package folders with the production codecs', () => {
     expect(await readOwnedFolder(dir, listing(own), limits)).toBeDefined()
   })
 
-  it('two files the manifest both names that differ only in letter case refuse the read', async () => {
-    const dir = join(tempDir(), 'pkg')
-    await writePackageFolder(
-      dir,
-      new Map([['mimetype', bytes('application/x-test')]]),
-      undefined,
-      everyFile,
-    )
-    writeFileSync(join(dir, 'Note.txt'), 'a')
+  it('case twins inside the reader’s space refuse the read and the save; outside it they are unrelated', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const files = docxToGladdoc(fixture('fixtures/docs/02-lists.docx'))
+    await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
     // a case-insensitive volume holds one file under both names: nothing to refuse there
-    if (readdirSync(dir).includes('note.txt')) return
-    writeFileSync(join(dir, 'note.txt'), 'b')
-    if (readdirSync(dir).length < 3) return
-    await expect(readOwnedFolder(dir, everyFile)).rejects.toThrow(/letter case/)
+    mkdirSync(join(dir, 'notes'))
+    writeFileSync(join(dir, 'notes', 'Backup.txt'), 'a')
+    if (existsSync(join(dir, 'notes', 'backup.txt'))) return
+    writeFileSync(join(dir, 'notes', 'backup.txt'), 'b')
+    // unrelated twins: the read and the save work
+    expect(await readOwnedFolder(dir, gladdocFolderFormat)).toBeDefined()
+    await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
+    // a twin of the package's own part folder: both refused, naming the two
+    mkdirSync(join(dir, 'PARTS'))
+    await expect(readOwnedFolder(dir, gladdocFolderFormat)).rejects.toThrow(
+      /differ only in letter case: .*parts.* — rename one/i,
+    )
+    await expect(
+      writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat),
+    ).rejects.toThrow(/differ only in letter case/)
   })
+
+  it.skipIf(!canChmod)(
+    'a folder the save leaves empty but cannot remove fails the save, named',
+    async () => {
+      const dir = join(tempDir(), 'pkg')
+      const own = (names: readonly string[]) => new Set(names)
+      const mime = bytes('application/x-test')
+      await writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', mime],
+          ['parts/old/a.txt', bytes('a')],
+        ]),
+        undefined,
+        listing(own),
+      )
+      // parts/ read-only: the file in old/ goes, old/ itself cannot
+      chmodSync(join(dir, 'parts'), 0o555)
+      try {
+        await expect(
+          writePackageFolder(dir, new Map([['mimetype', mime]]), undefined, listing(own)),
+        ).rejects.toThrow(/parts\/old.*could not be removed/)
+      } finally {
+        chmodSync(join(dir, 'parts'), 0o755)
+      }
+    },
+  )
 
   it('files beside the package never count against its entry limit', async () => {
     const dir = join(tempDir(), 'pkg')

@@ -3,8 +3,15 @@
 // Ownership): never a sentence that looks like a path or a raw reference.
 import { readdirSync, readFileSync } from 'node:fs'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { listingOf } from '@gladoffice/platform/package-entries'
+import { parseFragment } from '../src/xml'
+
+// the XML reader as it is, its fragment parses observed
+vi.mock('../src/xml', async (original) => {
+  const xml = await original<typeof import('../src/xml')>()
+  return { ...xml, parseFragment: vi.fn(xml.parseFragment) }
+})
 import {
   checkGladdoc,
   docxToGladdoc,
@@ -136,6 +143,30 @@ describe('the references of a .gladdoc', () => {
     const back = unzipSync(gladdocToDocx(entries))
     const images = Object.keys(back).filter((p) => p.startsWith('word/media/') && !p.endsWith('/'))
     expect(images).toHaveLength(7)
+  })
+
+  it('a fragment under the same declarations in 100 footnotes is read once', () => {
+    const RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    const entries = new Map(docxToGladdoc(fixture('01-styles-headings.docx')))
+    const medium = 'media/0123456789abcdef.png'
+    const raw = 'raw/fedcba9876543210.xml'
+    entries.set(medium, strToU8('png'))
+    entries.set(
+      raw,
+      strToU8(`<w:r><w:drawing><a:blip r:embed="@image:${medium}"/></w:drawing></w:r>`),
+    )
+    const notes = Array.from({ length: 100 }, (_, i) => {
+      const id = (0xa0000000 + i).toString(16)
+      const p = (0xb0000000 + i).toString(16)
+      return `${id} footnote xmlns:r=${RNS}\n  ${p} p | ⟦x:fedcba9876543210⟧`
+    })
+    entries.set(
+      'footnotes/a0000000.gdt',
+      strToU8(`#gdt 1\n#part word/footnotes.xml\n${notes.join('\n')}\n`),
+    )
+    vi.mocked(parseFragment).mockClear()
+    expect(gladdocListedEntries(entries)!.has(medium)).toBe(true)
+    expect(vi.mocked(parseFragment).mock.calls.filter(([, where]) => where === raw)).toHaveLength(1)
   })
 
   it('a fragment whose r: is bound to another namespace names no medium', () => {

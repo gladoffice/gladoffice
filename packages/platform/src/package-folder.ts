@@ -16,8 +16,11 @@ import {
   entryCount,
   FOLDER_LIMITS,
   GLAD_MEDIA,
+  PACKAGE_MANIFEST,
   packageFormat,
   PackageOverLimits,
+  readerReadsFrom,
+  reservedTwins,
   type PackageFormat,
   type PackageListing,
 } from './package-entries'
@@ -374,19 +377,15 @@ async function survey(folder: PackageDirectory, prefix: string, left: Surveyed):
     const path = prefix + entry.name
     if (--left.count < 0) throw tooLarge(path)
     // two names one volume may take for the same: the second is set aside, out of the tree,
-    // its files kept by their exact names (`aside`) so ownership sees the manifest's
-    // spelling whichever came first; a save refuses only when it writes or owns a name that
-    // folds like it (`planWrite`)
+    // its files kept by their exact names (`aside`); inside the space the reader reads such a
+    // pair refuses the open and the save (`reservedTwins`), outside it is unrelated, and a
+    // save refuses only when it writes or owns a name that folds like it (`planWrite`)
     if (node.children!.has(fold(entry.name))) {
       left.clashes.push(path)
-      left.twins.set(path, prefix + node.children!.get(fold(entry.name))!.name)
-      // counted as an open counts it (this entry and everything below it)
-      const before = left.count
       if (entry.kind === 'directory') {
         const sub = await survey(await folder.directory(entry.name), `${path}/`, left)
         filesOf(sub, `${path}/`, left.aside)
       }
-      left.asideEntries += 1 + before - left.count
       if (entry.kind === 'file')
         left.aside.set(path, {
           name: entry.name,
@@ -413,16 +412,21 @@ async function survey(folder: PackageDirectory, prefix: string, left: Surveyed):
  * file, and a file's size from the listing, else from its metadata (its bytes are not read).
  */
 async function listFolder(dir: PackageDirectory) {
-  const left: Surveyed = {
-    count: LISTED,
-    clashes: [],
-    aside: new Map(),
-    twins: new Map(),
-    asideEntries: 0,
-  }
+  const left: Surveyed = { count: LISTED, clashes: [], aside: new Map() }
   const root = await survey(dir, '', left)
   const listed = filesOf(root)
-  const { clashes, aside, twins, asideEntries } = left
+  const { clashes, aside } = left
+  // the entries outside the tree (set aside, and everything below them), each counted once,
+  // as the open counts them: every entry the survey listed less those of the tree
+  let inTree = 0
+  const countTree = (node: Found) => {
+    for (const child of node.children!.values()) {
+      inTree++
+      if (child.kind === 'directory') countTree(child)
+    }
+  }
+  countTree(root)
+  const asideEntries = LISTED - left.count - inTree
   const opened = new Map<string, PackageDirectory>([['', dir]])
   const existing = async (prefix: string): Promise<PackageDirectory> => {
     const known = opened.get(prefix)
@@ -436,7 +440,7 @@ async function listFolder(dir: PackageDirectory) {
     (await existing(parentOf(path))).read(baseName(path), max)
   const sizeOf = async (path: string, found: Found) =>
     found.size ?? (await (await existing(parentOf(path))).size?.(found.name))
-  return { root, listed, readListed, sizeOf, clashes, aside, twins, asideEntries }
+  return { root, listed, readListed, sizeOf, clashes, aside, asideEntries }
 }
 
 /** What a survey keeps beside the tree: the entries left to list, the names set aside as
@@ -445,10 +449,18 @@ interface Surveyed {
   count: number
   clashes: string[]
   aside: Map<string, Found>
-  /** each name set aside, and the tree's name it folds like */
-  twins: Map<string, string>
-  /** the entries set aside, as an open lists them: each name and everything below it */
-  asideEntries: number
+}
+
+/** The case twins (`reservedTwins`) of a listing inside the space the package's reader
+ * reads, by the manifest `manifest` gives: refused by the open and the save. */
+async function assertNoReservedTwins(
+  names: readonly string[],
+  mimetype: string,
+  manifest: () => Promise<Uint8Array | undefined>,
+  operation: string,
+) {
+  const twin = reservedTwins(names, readerReadsFrom(mimetype, await manifest()))
+  if (twin) throw caseTwins(twin[0], twin[1], operation)
 }
 
 async function planWrite(
@@ -475,8 +487,16 @@ async function planWrite(
   for (const [key, path] of keys) if (folders.has(key)) throw unsafe(path)
   // the folder as it is, listed once, and what its previous package lists: the format reads
   // only the text it needs (a manifest, a page), each file within the entry limit
-  const { root, listed, readListed, sizeOf, clashes, asideEntries } = await listFolder(dir)
+  const { root, listed, readListed, sizeOf, clashes, aside, asideEntries } = await listFolder(dir)
   const mimetype = packageMimetype(files)
+  // case twins inside the space the saved package's reader reads: refused
+  if (clashes.length && mimetype)
+    await assertNoReservedTwins(
+      [...listed.keys(), ...aside.keys(), ...clashes, ...files.keys()],
+      mimetype,
+      async () => files.get(PACKAGE_MANIFEST[mimetype] ?? ''),
+      'Save file',
+    )
   const limits = limitsOf(mimetype)
   const format = given ?? (mimetype ? await packageFormat(mimetype) : undefined)
   // what the previous package owns, as its reader opens it (`openPackageFolder`): each text
@@ -743,12 +763,12 @@ async function folderMimetype(
 
 const MIMETYPE_MAX = 256
 
-const caseTwins = (a: string, b: string) =>
+const caseTwins = (a: string, b: string, operation: string) =>
   new PlatformError(
-    `The document cannot be opened: ${a} and ${b} differ only in letter case.`,
+    `Two files differ only in letter case: ${a} and ${b}. Rename one.`,
     'io-error',
-    'Open file',
-    { params: { detail: `${a} and ${b}: two files differ only in letter case` } },
+    operation,
+    { params: { detail: `two files differ only in letter case: ${a} and ${b} — rename one` } },
   )
 
 const notAPackage = (name: string) =>
@@ -807,10 +827,7 @@ export async function openPackageFolder(
   // listed once; the format reads only the text it needs, each file held to the package's
   // limit by its listed size before it is read; a file it does not own is never read
   const limits = limitsOf(mimetype)
-  const { listed: tree, aside, twins, readListed, sizeOf } = await listFolder(dir)
-  // the tree's files and those set aside as another name's double, each by its exact name:
-  // the reader is given one spelling of each (`spelling`), the other is only kept on disk
-  const listed = new Map([...tree, ...aside])
+  const { listed, aside, clashes, readListed, sizeOf } = await listFolder(dir)
   const sized = async (path: string) => {
     const found = listed.get(path)
     const size = found && (await sizeOf(path, found))
@@ -825,27 +842,27 @@ export async function openPackageFolder(
     const found = listed.get(path)
     return found && sizeOf(path, found)
   }
-  const ownedBy = async (names: string[]) => {
-    try {
-      return await format.listedEntries({ names, read, size })
-    } catch (error) {
-      // over its limits by the listed sizes: refused from the listing, nothing more read
-      if (error instanceof PackageOverLimits) throw tooLarge(error.path || dir.name, limits)
-      throw error
-    }
+  // case twins inside the space the reader reads refuse the open; outside it a twin set aside
+  // is unrelated, and never given to the reader
+  const manifest = PACKAGE_MANIFEST[mimetype] ?? ''
+  if (clashes.length)
+    await assertNoReservedTwins(
+      [...listed.keys(), ...aside.keys(), ...clashes],
+      mimetype,
+      async () => (listed.has(manifest) ? read(manifest) : undefined),
+      'Open file',
+    )
+  let owned: ReadonlySet<string> | null
+  try {
+    owned = await format.listedEntries({ names: [...listed.keys()], read, size })
+  } catch (error) {
+    // over its limits by the listed sizes: refused from the listing, nothing more read
+    if (error instanceof PackageOverLimits) throw tooLarge(error.path || dir.name, limits)
+    throw error
   }
-  const { names, owned } = await spelling([...tree.keys()], [...aside.keys()], twins, ownedBy)
   // no package its reader reads: read as it is, for the reader to say why
   if (!owned) return readPackageFolder(dir)
-  const paths = names.filter((path) => path === 'mimetype' || owned.has(path))
-  // the manifest's spelling is the file: two it names that fold alike are no package one
-  // volume holds the same everywhere
-  const spelled = new Map<string, string>()
-  for (const path of paths) {
-    const other = spelled.get(fold(path))
-    if (other !== undefined) throw caseTwins(other, path)
-    spelled.set(fold(path), path)
-  }
+  const paths = [...listed.keys()].filter((path) => path === 'mimetype' || owned.has(path))
   if (entryCount(paths) > limits.count) throw tooLarge(dir.name, limits)
   let total = 0
   for (const path of paths)
@@ -853,37 +870,6 @@ export async function openPackageFolder(
   const files: PackageFiles = new Map()
   for (const path of paths) files.set(path, await read(path))
   return sortedEntries(files)
-}
-
-/**
- * The names an open gives its format, one spelling of each pair that folds alike: the tree's,
- * unless the format owns the set-aside twin's files in its place and not the tree's (the
- * manifest spells the twin); both owned refuse the open. One more ownership pass per twin.
- */
-async function spelling(
-  tree: string[],
-  aside: string[],
-  twins: ReadonlyMap<string, string>,
-  ownedBy: (names: string[]) => Promise<ReadonlySet<string> | null>,
-): Promise<{ names: string[]; owned: ReadonlySet<string> | null }> {
-  const under = (names: string[], at: string) =>
-    names.filter((name) => name === at || name.startsWith(`${at}/`))
-  let names = tree
-  let owned = await ownedBy(names)
-  for (const [twin, kept] of twins) {
-    const theirs = under(aside, twin)
-    if (!theirs.length) continue
-    const ours = new Set(under(names, kept))
-    const swapped = [...names.filter((name) => !ours.has(name)), ...theirs]
-    const swappedOwned = await ownedBy(swapped)
-    const twinNamed = theirs.some((name) => swappedOwned?.has(name))
-    if (twinNamed && [...ours].some((name) => owned?.has(name))) throw caseTwins(kept, twin)
-    if (twinNamed) {
-      names = swapped
-      owned = swappedOwned
-    }
-  }
-  return { names, owned }
 }
 
 /** The packages whose folder form opens (docs/spec/gladdoc.md, Folder form). */
