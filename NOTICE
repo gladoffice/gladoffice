@@ -313,6 +313,9 @@ SVG-H02v2 through SVG-H07v2 illustrations, icons, decorations, backgrounds and
 patterns for GladOffice and supplied the SVG-GR1 and SVG-GR2 redraws. The
 artwork is dedicated to the public domain under CC0 1.0 Universal.
 
+The map outlines (the world, the continents and regions) are made with Natural
+Earth (naturalearthdata.com), free vector map data in the public domain.
+
 Phosphor Icons
 
 The design editor's Phosphor icons (packages/artboard/src/icons) are the SVG files of
