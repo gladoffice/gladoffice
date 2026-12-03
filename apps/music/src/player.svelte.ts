@@ -79,7 +79,7 @@ export class Player {
   /** A transport position has been established; the score keeps its cursor visible. */
   cursorVisible = $state(false)
   private worker: Worker | null = null
-  private fallback: import('@gladoffice/music-core/engine').MusicRenderer | null = null
+  private fallback: MusicRenderer | null = null
   private context: AudioContext | null = null
   private buffer: { track: Track; buffer: AudioBuffer } | null = null
   private track: Track | null = null

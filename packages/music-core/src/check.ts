@@ -264,9 +264,10 @@ export function checkScore(doc: MusicDoc): Issue[] {
             preset,
             parameter: name,
           })
-    // the written values: an unknown preset's own are not this version's to judge
-    const specs = paramSpecs(preset)
-    for (const [name, value] of Object.entries(knownPreset(preset) ? params : {})) {
+    // the written values, against a playable kept voice's ranges or the preset's: an unknown
+    // preset's own are not this version's to judge
+    const specs = playsKept ? voice.params : paramSpecs(preset)
+    for (const [name, value] of Object.entries(playsKept || knownPreset(preset) ? params : {})) {
       const spec = Object.hasOwn(specs, name) ? specs[name] : undefined
       if (spec)
         range(value, spec, `${track.name}: ${name}`, {

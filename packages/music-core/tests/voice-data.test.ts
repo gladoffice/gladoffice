@@ -266,6 +266,24 @@ describe('instrument sounds as data', () => {
     expect('failure' in replaced).toBe(true)
   })
 
+  it('a kept voice’s parameter out of its range plays clamped with a warning', () => {
+    const doc = parseMusicFile(
+      withVoice((v, i) => {
+        v.params.brightness = { default: 0.5, min: 0, max: 1, step: 0.001 }
+        i.preset = 'pluckDeluxe'
+        i.params.brightness = 1.5
+      }),
+    )
+    const arp = doc.tracks.find((t) => t.id === 'arp')!
+    expect(arp.instrument.params.brightness).toBe(1.5)
+    expect(trackVoice(arp).params.brightness).toBe(1)
+    expect(
+      checkScore(doc).filter((i) => i.code === 'param-range' && i.scope === 'instrument'),
+    ).toEqual([
+      expect.objectContaining({ severity: 'warning', track: 'arp', parameter: 'brightness' }),
+    ])
+  })
+
   it('the reader and the JSON Schema agree on kept voices', () => {
     const validate = new Ajv2020({ strict: true }).compile(gladmusicSchema('https://x/s.json'))
     const text = serializeText(kept(newScore()))
