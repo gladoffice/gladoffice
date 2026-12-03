@@ -113,6 +113,37 @@ it('PDF bookmark rename that the engine refuses leaves the shown outline as the 
   uiStore.getState().clearError();
 });
 
+it('PDF bookmark Add that the engine refuses leaves the selection where it was', async () => {
+  await initI18n();
+  await changeLanguage('en');
+  await documentStore.getState().openBytes({
+    name: 'deep.pdf',
+    bytes: await createBlankDocument(1),
+  });
+  const doc = documentStore.getState().doc!;
+  let node: Bookmark = { title: 'Leaf', pageIndex: 0, children: [] };
+  for (let i = MAX_OUTLINE_DEPTH - 2; i >= 0; i--)
+    node = { title: i ? `Level ${i}` : 'Top', pageIndex: 0, children: [node] };
+  writeBookmarks(doc, [node, { title: 'Second', pageIndex: 0, children: [] }]);
+  let leaf = doc.m.FPDFBookmark_GetFirstChild(doc.handle, 0);
+  for (let child; (child = doc.m.FPDFBookmark_GetFirstChild(doc.handle, leaf));) leaf = child;
+  withUtf16(doc.m, 'Hidden', (ptr) => doc.m.EPDFBookmark_AppendChild(doc.handle, leaf, ptr));
+  documentStore.getState().bump();
+  const view = setup();
+  await waitFor(() => expect(view.getByText('Second')).toBeTruthy());
+  fireEvent.click(view.getByTestId('bookmark-0'));
+  flushSync();
+  fireEvent.click(view.getByRole('button', { name: en['panels.bookmarkAdd'] }));
+  flushSync();
+  await waitFor(() => expect(uiStore.getState().errorDialog).toBeTruthy());
+  flushSync();
+  uiStore.getState().clearError();
+  // Delete now would remove the selected bookmark, never its sibling
+  expect(view.getByTestId('bookmark-0').classList.contains('selected')).toBe(true);
+  expect(view.getByTestId('bookmark-1').classList.contains('selected')).toBe(false);
+  expect(readBookmarks(doc).map((b) => b.title)).toEqual(['Top', 'Second']);
+});
+
 it('PDF bookmark fallback navigates to heading geometry without changing document bytes', async () => {
   await initI18n();
   await changeLanguage('en');

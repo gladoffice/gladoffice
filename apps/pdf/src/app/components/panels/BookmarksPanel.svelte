@@ -99,10 +99,13 @@
       : [],
   );
 
-  // the panel shows `next` only once the PDF holds it: a refused write leaves the file's outline
-  const commit = (next: Bookmark[]) => {
+  // the panel shows `next`, and moves the selection to `select`, only once the PDF holds it:
+  // a refused write leaves the file's outline and the selection as they were
+  const commit = (next: Bookmark[], select: Path | null = selected) => {
     void bookmarkActions.write(next).then((written) => {
-      if (written) list = next;
+      if (!written) return;
+      list = next;
+      selected = select;
     });
   };
 
@@ -116,19 +119,17 @@
     if (selected) {
       const arr = parentList(next, selected);
       arr.splice(selected[selected.length - 1]! + 1, 0, node);
-      selected = [...selected.slice(0, -1), selected[selected.length - 1]! + 1];
+      commit(next, [...selected.slice(0, -1), selected[selected.length - 1]! + 1]);
     } else {
       next.push(node);
-      selected = [next.length - 1];
+      commit(next, [next.length - 1]);
     }
-    commit(next);
   };
   const remove = () => {
     if (!selected) return;
     const next = clone(list);
     parentList(next, selected).splice(selected[selected.length - 1]!, 1);
-    selected = null;
-    commit(next);
+    commit(next, null);
   };
   const rename = (path: Path, title: string) => {
     const next = clone(list);
@@ -154,8 +155,7 @@
     const arr = parentList(next, selected);
     const [node] = arr.splice(idx, 1);
     arr[idx - 1]!.children.push(node!);
-    selected = [...selected.slice(0, -1), idx - 1, arr[idx - 1]!.children.length - 1];
-    commit(next);
+    commit(next, [...selected.slice(0, -1), idx - 1, arr[idx - 1]!.children.length - 1]);
   };
   const outdent = () => {
     if (!selected || selected.length < 2) return;
@@ -167,8 +167,7 @@
     const grand = parentList(next, parentPath);
     const pIdx = parentPath[parentPath.length - 1]!;
     grand.splice(pIdx + 1, 0, node!);
-    selected = [...parentPath.slice(0, -1), pIdx + 1];
-    commit(next);
+    commit(next, [...parentPath.slice(0, -1), pIdx + 1]);
   };
   const buttons = $derived([
     { icon: Plus, key: 'panels.bookmarkAdd', action: add, disabled: !doc },
