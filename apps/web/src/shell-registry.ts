@@ -890,6 +890,10 @@ export const kindBuild = {
         module: /\/apps\/svg\/src\/anim-overlay\//,
         why: 'the onion skin and motion paths (View menu; svg-bones.md)',
       },
+      {
+        module: /\/apps\/svg\/src\/library\/motion\.ts$/,
+        why: 'the Bones panel with the motion library its Motion menu applies (svg-asset-library.md, 10)',
+      },
     ],
   },
   // the viewers and Audio (viewers.md, Budgets)

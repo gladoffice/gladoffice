@@ -955,6 +955,12 @@ good drawings only at the wrist, ankle, paw and trunk joints.
 The motions of each standard rig are one JSON file beside the rig,
 `packages/artboard/src/rig/motions/<rig>.json` (`@gladoffice/svg/library`, `MOTIONS`), loaded
 with the SVG Vector editor or the platformer fly-through's hero picker, never in an initial bundle.
+The code that applies them (`apps/svg/src/library/motion.ts` with its pixel clips, `clips.ts`,
+and the `ApplyMotionCommand` the Motion menu runs) loads with the Bones panel, the frame
+sequence export or the agent's animation checks, never at the SVG Vector editor's first open
+(`SVG first open holds no motion library`, `tools/tests/check-web-build.test.mjs`). The Bones
+panel's chunk holds it, and it is one of the editor's on-use parts (`onUseAfterOpen` in
+`apps/web/src/shell-registry.ts`), so the installed app keeps it for a first use offline.
 
 ```json
 {

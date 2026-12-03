@@ -255,6 +255,14 @@ test('SVG first open holds no font embedding list', () => {
   )
 })
 
+test('SVG first open holds no motion library', () => {
+  const preload = { opening: { svg: ['assets/index-ab12.js'] } }
+  const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
+  assert.deepEqual(svgFontEmbedOpeningErrors(preload, report('apps/svg/src/library/index.ts')), [])
+  for (const module of ['apps/svg/src/library/motion.ts', 'apps/svg/src/library/clips.ts'])
+    assert.match(svgFontEmbedOpeningErrors(preload, report(module)).join(), /the motion library/)
+})
+
 test('SVG first open holds no inspector tab but Properties', () => {
   const preload = { opening: { svg: ['assets/index-ab12.js'] } }
   const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
