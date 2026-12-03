@@ -236,8 +236,10 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
   and those of attached groups around it) is drawn from it and from the sampler's pose, as
   the editor draws it at that frame (layer tracks, groups on other bones and a bone counted
   twice included), and the corners of its painted box as drawn at that frame (an animated
-  shape or child counts; the stroke reaches half its width past the outline, times 4, SVG's
-  default miter limit, for a miter join, or √2 for square caps) are compared. Where a corner
+  shape or child counts; the stroke reaches half its width past the outline, times its miter
+  limit for a miter join (the layer's kept `stroke-miterlimit`, else SVG's default 4) and √2
+  for square caps, and end markers, each a box four stroke widths across, 4√2 widths; review
+  2026-12-06) are compared. Where a corner
   lies more than 0.2 px off, that frame's samples of the part's baked bones are kept, and
   every frame is checked again, since a sample put back for one part changes the others on
   its bone (review 2026-12-05); a pass that puts nothing back ends the check, and after 8
@@ -250,9 +252,17 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
   within it everywhere (both drawings are affine): a path's box holds its curves and arcs
   (each segment as cubics, arcs as SVG draws them with their radii scaled up as needed and
   their large-arc and sweep flags, and the control points; a straight segment adds its ends
-  alone, and boxes are found in one loop, so a path of any length has one). Frame times are
+  alone, and boxes are found in one loop, so a path of any length has one; no list is spread
+  into a call's arguments anywhere in the bones or the exporters). Frame times are
   `i · 1000 / fps`, by multiplication, never by adding a step (a sum drifts: frame 60 of
-  60 fps would fall before 1000 ms).
+  60 fps would fall before 1000 ms), and the last frame is the duration exactly (at 29.97 fps
+  over 1001 ms the product falls a hair short of it; review 2026-12-06). Frames are counted
+  only where an export samples them one by one (IK baked, a group drawn per frame, a bone
+  segment whose properties ease differently), one at a time, never as a list of every
+  time; an export that would sample more than `MAX_SAMPLED_FRAMES` = 216,000 frames (an
+  hour at 60 fps) is refused with `TooManyFramesError`, which names the count and asks for a
+  shorter animation or a lower frame rate. Opening a file whose model would need more still
+  works: its markup counts as not the model's own (review 2026-12-06).
   Sizes of the library samples with each motion (animated SVG / Lottie, bytes, a fixed
   0.05° per bone → verified 0.2 px): walker idle 31,352 → 31,697 / 82,598 → 83,358, walk
   90,910 → 91,276 / 219,534 → 220,268, run 91,437 / 221,351 unchanged, wave 37,951 /
@@ -262,7 +272,9 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
   properties written static (review 2026-12-05) the animated SVGs are unchanged and the
   Lottie files shrink: walker idle 82,210, walk 214,822, run 215,779, wave 97,002, sit
   126,763, jump 161,946, talk 136,899; quadruped idle 64,480, walk 227,826, run 230,218,
-  sit 110,470. A part inside a group gets the `P⁻¹`/`P` matrices as static groups around
+  sit 110,470. With ten significant digits in matrices (review 2026-12-06) each animated
+  SVG grows by about 300 bytes (walker idle 32,001, walk 91,580; quadruped idle 31,550,
+  walk 109,454). A part inside a group gets the `P⁻¹`/`P` matrices as static groups around
   the chain; when a group around it has transform tracks, `P` changes over time, and those
   two groups are animated instead (`matrix()` keyframes at every frame, linear between them:
   exact at every frame; review 2026-12-04). Every such animated group is then drawn per
@@ -270,7 +282,9 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
   sampled document, so the group and its parts' wrappers never ease differently (review
   2026-12-05). The document is sampled once per frame for all of them, and the wrappers are
   shared: one `P⁻¹` animation per parent group and one `W(setup)⁻¹ · P` per parent group
-  and bone, whatever the number of parts. Wrapper groups carry `data-gladoffice-bone` and are dropped when the file is
+  and bone, whatever the number of parts. Matrix entries are written with ten significant
+  digits, not a fixed count of decimals, so a tiny scale (0.0001) keeps its precision
+  (review 2026-12-06). Wrapper groups carry `data-gladoffice-bone` and are dropped when the file is
   imported without its metadata (dropping them changes nothing: together they are the
   identity in the setup pose). A document with bones but no tracks is saved the same way.
   A document without bones writes exactly what it wrote
@@ -300,7 +314,9 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
   one value throughout (one key, or equal keys at one time) is written static: players need
   two keys to animate (lottie-web reads the next key's time). When every key of a track is
   at one time, the sampler shows the first value at that time and the last after it, so the
-  later keys there are written a millionth of a frame apart (review 2026-12-05).
+  later keys there are written a millionth of a frame apart (review 2026-12-05). The later
+  keys of any jump stay before the next whole frame, so a jump a hair before a frame shows
+  its later value on that frame, as the sampler does (review 2026-12-06).
 - **Video, GIF, frame sequence:** frames are rendered from the sampler at
   `frame / fps` (svg-editor.md, Export); bones need nothing special there.
 - **Lottie import** does not create bones: a parented layer imports inside one group per
@@ -448,6 +464,10 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `a path of 200,000 line segments has its box (no argument spread)`; `the painted box holds the stroke: half its width, a miter up to its limit` (`model/geometry.test.ts`)
 - `a split position writes a one-key axis as a static value and an axis keyed at one time as a jump (review 2026-12-05)`
 - `animated SVG plays an animated group and its parts from one sampled pose, at exact frame times (review 2026-12-05)`
+- `animated SVG ends on the pose at the duration and keeps tiny matrix entries exact (review 2026-12-06)`
+- `animated SVG samples nothing per frame without groups to draw, and refuses too many frames (review 2026-12-06)`
+- `a group of 150,000 children on an IK bone bakes (no argument spread) (review 2026-12-06)`
+- `redundant_keys compares the exact frame times, never rounded ones (review 2026-12-06)`
 - `detaching a part inside an attached group, a pose previewed, keeps it where it shows after the edit (review 2026-12-05)`
 - `a jump on a frame shows the value arriving before it on that frame (review 2026-12-03)`
 - `a jump at the end of one axis and keys a hair apart keep their order and values (review 2026-12-04)`

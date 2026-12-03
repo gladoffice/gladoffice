@@ -215,7 +215,8 @@ export function animatedProperty<T>(
     const value = wrapShape ? [encoded] : encoded
     // A jump (keys at one time) shows its first value at that time, as `sampleTrack` does,
     // so each later key there starts a little after the one before: a millionth of a frame,
-    // or less when the next key is nearer, so the keys keep their order. At the last time
+    // or less when the next key or the next whole frame is nearer, so the keys keep their
+    // order and the frame after the jump shows the later value. At the last time
     // the sampler shows the last value, as players do with keys at one time, unless it is
     // the first time too (every key at one time): there the first value shows, then the last.
     if (index > 0 && points[index - 1]!.time === point.time) repeat += 1
@@ -225,7 +226,13 @@ export function animatedProperty<T>(
       while (points[last + 1]?.time === point.time) last += 1
       const after = points[last + 1]
       const room = after ? frame(after.time) - frame(point.time) : Infinity
-      step = Math.min(JUMP_FRAMES, room / (last - index + 2))
+      // and before the next whole frame, which must show the later value (review 2026-12-06)
+      const at = frame(point.time)
+      const toFrame = Math.ceil(at) - at
+      step = Math.min(
+        JUMP_FRAMES,
+        Math.min(room, toFrame > 0 ? toFrame : Infinity) / (last - index + 2),
+      )
     }
     const shift = point.time === lastTime && lastTime !== firstTime ? 0 : repeat * step
     const result: JsonObject = {

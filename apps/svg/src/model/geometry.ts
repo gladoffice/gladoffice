@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { pathDataToCubicPaths } from '../engine/path'
+import { drawnMarkers } from './markers'
 import type { NodeId, Paint, Project, SceneNode, Transform, Vec2 } from './types'
 
 export interface BBox {
@@ -424,13 +425,20 @@ function unionBounds(boxes: BBox[]): BBox {
 }
 
 /**
- * How far a shape's paint reaches past its outline: half the stroke width, times SVG's
- * default miter limit (4) for a miter join, or √2 for square caps.
+ * How far a shape's paint reaches past its outline: half the stroke width, times its miter
+ * limit for a miter join (its kept `stroke-miterlimit`, else SVG's 4) and √2 for square caps;
+ * its end markers (each a box four stroke widths across around the end) reach 4√2 widths.
  */
 function strokeReach(node: SceneNode): number {
   if (!node.stroke || !(node.stroke.width > 0)) return 0
-  const factor = node.stroke.join === 'miter' ? 4 : node.stroke.cap === 'square' ? Math.SQRT2 : 1
-  return (node.stroke.width / 2) * factor
+  const kept = Number.parseFloat(node.attrs?.['stroke-miterlimit'] ?? '')
+  const miter = Number.isFinite(kept) && kept >= 1 ? kept : 4
+  const factor = Math.max(
+    node.stroke.join === 'miter' ? miter : 1,
+    node.stroke.cap === 'square' ? Math.SQRT2 : 1,
+  )
+  const markers = Object.keys(drawnMarkers(node)).length > 0 ? 8 * Math.SQRT2 : 0
+  return (node.stroke.width / 2) * Math.max(factor, markers)
 }
 
 /** `box` grown by `pad` on every side, as its four corners. */

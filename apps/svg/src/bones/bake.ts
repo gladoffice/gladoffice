@@ -38,14 +38,47 @@ export function boneChain(project: BoneProject, boneId: BoneId): BoneId[] {
   return chain
 }
 
-/** The time of every frame, `i · 1000 / fps`, the last one at the end. */
+/**
+ * The most frames an export samples one by one (IK baked, a group around attached parts
+ * drawn per frame): an hour at 60 fps (svg-bones.md, Save and export).
+ */
+export const MAX_SAMPLED_FRAMES = 216_000
+
+/** An export that would sample more than MAX_SAMPLED_FRAMES frames is refused. */
+export class TooManyFramesError extends Error {
+  constructor(readonly frames: number) {
+    super(
+      `This animation has ${frames} frames to sample; an export samples at most ${MAX_SAMPLED_FRAMES} (an hour at 60 fps). Shorten it or lower its frame rate.`,
+    )
+    this.name = 'TooManyFramesError'
+  }
+}
+
+/**
+ * The index of the last frame sampled (0 without fps or duration); its time is the end.
+ * Throws TooManyFramesError past MAX_SAMPLED_FRAMES.
+ */
+export function lastFrame(fps: number, durationMs: number): number {
+  if (!(fps > 0) || !(durationMs > 0)) return 0
+  const last = Math.ceil((durationMs * fps) / 1000 - 1e-9)
+  if (last + 1 > MAX_SAMPLED_FRAMES) throw new TooManyFramesError(last + 1)
+  return last
+}
+
+/**
+ * Frame `frame`'s time: `frame · 1000 / fps`, by multiplication, never by adding a step (frame
+ * 60 of 60 fps is 1000 ms exactly); the last frame (`last`) is the duration exactly.
+ */
+export function frameTime(frame: number, last: number, fps: number, durationMs: number): number {
+  if (frame <= 0) return 0
+  return frame >= last ? durationMs : Math.min((frame * 1000) / fps, durationMs)
+}
+
+/** The time of every frame (frameTime), the last one at the end. */
 export function frameTimes(fps: number, durationMs: number): number[] {
-  if (!(fps > 0) || !(durationMs > 0)) return [0]
-  const count = Math.ceil((durationMs * fps) / 1000 - 1e-9)
+  const last = lastFrame(fps, durationMs)
   const times: number[] = []
-  // by multiplication, never by adding a step: frame 60 of 60 fps is 1000 ms exactly
-  for (let frame = 0; frame <= count; frame += 1)
-    times.push(Math.min((frame * 1000) / fps, durationMs))
+  for (let frame = 0; frame <= last; frame += 1) times.push(frameTime(frame, last, fps, durationMs))
   return times
 }
 
@@ -190,7 +223,9 @@ function subtreeAnimated(project: BoneProject, id: NodeId, animated: Set<NodeId>
     seen.add(current)
     if (animated.has(current)) return true
     const node = project.nodes[current]
-    if (node?.type === 'group') stack.push(...node.children)
+    // one push per child: a spread of a wide group overflows the call stack
+    // one push per child: a spread of a wide group overflows the call stack
+    if (node?.type === 'group') for (const child of node.children) stack.push(child)
   }
   return false
 }

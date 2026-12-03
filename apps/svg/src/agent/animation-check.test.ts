@@ -216,6 +216,28 @@ describe('animation checks for agents', () => {
     expect(codes(fixed)).toEqual([])
   })
 
+  it('redundant_keys compares the exact frame times, never rounded ones (review 2026-12-06)', () => {
+    // frame 1 at 30 fps is 33.3333… ms: the middle key sets x there to 58.33; at a rounded
+    // 33.333 ms it would seem to change nothing
+    const key = (id: string, time: number, value: number, hold = false) => ({
+      id,
+      time,
+      value,
+      easing: hold ? ({ kind: 'hold' } as const) : ({ kind: 'linear' } as const),
+    })
+    const x: AnimTrack = {
+      id: 'box-x',
+      nodeId: 'box',
+      property: 'x',
+      keyframes: [key('a', 33.3333, 0, true), key('b', 33.33331, 0), key('c', 33.33335, 100)],
+    }
+    const project = {
+      ...makeProject({ bones: [], nodes: [rect('box', {})], tracks: [x] }),
+      fps: 30,
+    }
+    expect(codes(project)).not.toContain('redundant_keys')
+  })
+
   it('redundant_keys stays linear on a dense track (review 2026-12-03)', () => {
     const count = 20_000
     const keys = (value: (i: number) => number) =>

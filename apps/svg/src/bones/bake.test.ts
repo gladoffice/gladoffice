@@ -482,6 +482,25 @@ describe('bones bake', () => {
       )
     })
 
+    it('a group of 150,000 children on an IK bone bakes (no argument spread) (review 2026-12-06)', () => {
+      const ids = Array.from({ length: 150_000 }, (_, i) => `r${i}`)
+      const project = timed(
+        makeProject({
+          bones: [bone('arm', null, 0, 0, 0, 100), bone('aim', null, 100, 0)],
+          nodes: [group('box', ids, {}, 'arm'), ...ids.map((id) => rect(id, {}))],
+          rootIds: ['box'],
+          tracks: aimAt([
+            [100, 0],
+            [100, 1],
+            [100, 0],
+          ]),
+          ik: [{ id: 'ik', name: 'arm', boneIds: ['arm'], targetId: 'aim', bend: 1 }],
+        }),
+      )
+      project.tracks.push(node('r0', 0, 0, 'x', [0, 1, 0]))
+      expect(boneAnimation(project, 'arm', { fps: FPS, durationMs: DURATION }).kind).toBe('baked')
+    })
+
     it('an attached group whose unattached child is animated far out', () => {
       const child = { ...rect('child', { x: 0 }), width: 1, height: 1 } as ReturnType<typeof rect>
       const project = timed(

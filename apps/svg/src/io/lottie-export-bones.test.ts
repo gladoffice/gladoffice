@@ -513,6 +513,26 @@ describe('Lottie export with bones', () => {
           [1000, 50],
         ]),
       ],
+      // review 2026-12-06: a jump a hair before frame 1 (33.3333… ms) shows its later value
+      // on frame 1, where the sampler shows it
+      [
+        track('x', [
+          [33.333333, 0],
+          [33.333333, 100],
+        ]),
+        track('y', [
+          [0, 0],
+          [1000, 50],
+        ]),
+      ],
+      [
+        track('x', [
+          [0, 0],
+          [33.333333, 0],
+          [33.333333, 100],
+          [1000, 100],
+        ]),
+      ],
     ]
     for (const tracks of cases) {
       const project = {

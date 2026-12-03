@@ -69,6 +69,23 @@ describe('own boxes (review 2026-12-05)', () => {
     expect(
       getNodeOwnBBox(projectWith([mitered], ['box']), 'box', { painted: true }).x,
     ).toBeLessThanOrEqual(-4)
+    // review 2026-12-06: the node's own stroke-miterlimit, and its end markers (four stroke
+    // widths across, a bar marker 2 stroke widths each side of the line)
+    const sharp = {
+      ...createPath({
+        id: 'tip',
+        d: 'M10 1.25 L0 0 L10 -1.25',
+        stroke: stroke(100, 'miter', 'butt'),
+      }),
+      attrs: { 'stroke-miterlimit': '10' },
+    }
+    expect(
+      getNodeOwnBBox(projectWith([sharp], ['tip']), 'tip', { painted: true }).x,
+    ).toBeLessThanOrEqual(-500)
+    const marked = { ...bar, stroke: stroke(200, 'round', 'butt'), markerEnd: 'bar' as const }
+    expect(
+      getNodeOwnBBox(projectWith([marked], ['bar']), 'bar', { painted: true }).y,
+    ).toBeLessThanOrEqual(-400)
     // a group's box holds its children's paint, scaled with them
     const scaled = {
       ...bar,

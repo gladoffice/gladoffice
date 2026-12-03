@@ -2,7 +2,13 @@
 // Bones in the animated SVG and the saved file (docs/spec/svg-bones.md, Save and export).
 import { NO_BACKGROUND } from '../model/background'
 import { describe, expect, it } from 'vitest'
-import { boneAnimation, PART_ERROR, unbindMatrix } from '../bones/bake'
+import {
+  boneAnimation,
+  MAX_SAMPLED_FRAMES,
+  PART_ERROR,
+  TooManyFramesError,
+  unbindMatrix,
+} from '../bones/bake'
 import { bone, boneTrack, group, makeProject, rect } from '../bones/testing'
 import { displayProjectAt } from '../engine/apply'
 import { createGroup, createPath, createRect } from '../model/factories'
@@ -40,9 +46,12 @@ function expectFramesDrawn(project: Project, ids: string[]): void {
   const svg = exportAnimatedSvg(project, { loop: true })
   const document = new DOMParser().parseFromString(svg, 'image/svg+xml')
   const css = readBoneCss(svg)
-  const frames = Math.round((project.duration * project.fps) / 1000)
-  for (let frame = 0; frame <= frames; frame += 1) {
-    const time = (frame * 1000) / project.fps
+  // every frame before the end, and the end itself (where a play-once animation stays)
+  const times: number[] = []
+  for (let frame = 0; (frame * 1000) / project.fps < project.duration - 1e-9; frame += 1)
+    times.push((frame * 1000) / project.fps)
+  times.push(project.duration)
+  for (const time of times) {
     const displayed = displayProjectAt(project, time)
     for (const id of ids) {
       const element = document.querySelector(`rect[data-name="${id}"]`)!
@@ -309,6 +318,94 @@ describe('animated SVG with bones', () => {
     // siblings on one bone in one group share their two conjugation animations
     const svg = exportAnimatedSvg(jump, { loop: true })
     expect(new Set(svg.match(/@keyframes bg-[\w-]+/g)).size).toBe(2)
+  })
+
+  it('animated SVG ends on the pose at the duration and keeps tiny matrix entries exact (review 2026-12-06)', () => {
+    const hold = { kind: 'hold' } as const
+    const scene = (tracks: AnimTrack[], fps: number, duration: number, scale = 1) => ({
+      ...makeProject({
+        bones: [bone('arm', null, 0, 0, 0, 50)],
+        nodes: [
+          group('box', ['child'], { scaleX: scale, scaleY: scale }),
+          rect('child', {}, 'arm'),
+        ],
+        rootIds: ['box'],
+        tracks,
+      }),
+      fps,
+      duration,
+    })
+    // 29.97 fps over 1001 ms: the last frame is the end exactly, where x has jumped to 100
+    expectFramesDrawn(
+      scene(
+        [
+          boneTrack('arm', 'rotation', [
+            [0, 90],
+            [1001, 90],
+          ]),
+          track('box', 'x', [
+            [0, 0, hold],
+            [1001, 100],
+          ]),
+        ],
+        29.97002997003,
+        1001,
+      ),
+      ['child'],
+    )
+    // a group scaled 0.0001 and turning, its child's bone moved 100 px: the group's matrix
+    // entries (about 0.00007) need their significant digits
+    expectFramesDrawn(
+      scene(
+        [
+          boneTrack('arm', 'x', [
+            [0, 0],
+            [1000, 100],
+          ]),
+          track('box', 'rotation', [
+            [0, 0],
+            [1000, 45],
+          ]),
+        ],
+        10,
+        1000,
+        0.0001,
+      ),
+      ['child'],
+    )
+  })
+
+  it('animated SVG samples nothing per frame without groups to draw, and refuses too many frames (review 2026-12-06)', () => {
+    // ten days at 240 fps with one opacity key: no frame is sampled, nothing is allocated
+    const still = {
+      ...makeProject({
+        bones: [],
+        nodes: [rect('box', {})],
+        tracks: [track('box', 'opacity', [[0, 0.5]])],
+      }),
+      fps: 240,
+      duration: 864_000_000,
+    }
+    const started = performance.now()
+    exportAnimatedSvg(still, { loop: true })
+    expect(performance.now() - started).toBeLessThan(250)
+    // a part in an animated group over more frames than MAX_SAMPLED_FRAMES: a clear refusal
+    const long = {
+      ...makeProject({
+        bones: [bone('arm', null, 0, 0, 0, 50)],
+        nodes: [group('box', ['child'], {}), rect('child', {}, 'arm')],
+        rootIds: ['box'],
+        tracks: [
+          track('box', 'x', [
+            [0, 0],
+            [1000, 100],
+          ]),
+        ],
+      }),
+      fps: 60,
+      duration: ((MAX_SAMPLED_FRAMES + 60) * 1000) / 60,
+    }
+    expect(() => exportAnimatedSvg(long, { loop: true })).toThrow(TooManyFramesError)
   })
 
   it('IK rotations are baked per frame and thinned so every part stays within the part error', () => {

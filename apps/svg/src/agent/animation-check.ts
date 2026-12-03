@@ -44,7 +44,8 @@ function sampleTimes(project: Project, extra: number[] = []): number[] {
   // by multiplication, never by adding a step: a frame is `i · 1000 / fps` exactly
   const at = (i: number) => (step === 1000 / fps ? (i * 1000) / fps : i * step)
   const times = new Set<number>()
-  for (let i = 0; at(i) < duration - 1e-6; i += 1) times.add(Math.round(at(i) * 1000) / 1000)
+  // exact times, never rounded: a key between a frame and its rounded time is not redundant
+  for (let i = 0; at(i) < duration - 1e-6; i += 1) times.add(at(i))
   times.add(duration)
   for (const t of extra) if (t >= 0 && t <= duration) times.add(t)
   return [...times].sort((a, b) => a - b)

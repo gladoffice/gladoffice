@@ -274,10 +274,12 @@ function addNode(
 
 /** Points in the parent's space as a polygon's local points, placed at their box. */
 function placePoints(points: Vec2[]) {
-  const minX = Math.min(...points.map((p) => p.x))
-  const minY = Math.min(...points.map((p) => p.y))
-  const maxX = Math.max(...points.map((p) => p.x))
-  const maxY = Math.max(...points.map((p) => p.y))
+  // in a loop: a spread of many points overflows the call stack
+  let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity]
+  for (const { x, y } of points) {
+    ;[minX, maxX] = [Math.min(minX, x), Math.max(maxX, x)]
+    ;[minY, maxY] = [Math.min(minY, y), Math.max(maxY, y)]
+  }
   return {
     transform: { x: minX, y: minY, anchorX: (maxX - minX) / 2, anchorY: (maxY - minY) / 2 },
     points: points.map((p) => ({ x: p.x - minX, y: p.y - minY })),
@@ -811,7 +813,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
     for (const key of op.keys as { time: number; value: unknown; easing?: unknown }[]) {
       if (key.time > project.duration)
         throw new OpError(
-          `a key at ${key.time} ms is past the duration (${project.duration} ms); lengthen it with setTiming first.${tryOp({ op: 'setTiming', duration: Math.ceil(Math.max(...(op.keys as { time: number }[]).map((k) => k.time))) })}`,
+          `a key at ${key.time} ms is past the duration (${project.duration} ms); lengthen it with setTiming first.${tryOp({ op: 'setTiming', duration: Math.ceil((op.keys as { time: number }[]).reduce((most, k) => Math.max(most, k.time), 0)) })}`,
           'out_of_range',
           { valid_range: [0, project.duration] },
         )

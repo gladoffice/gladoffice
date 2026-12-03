@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { drawnChildren } from '../model/clip'
-import { boneAnimation, boneChain, frameTimes, groupConjugation, unbindMatrix } from '../bones/bake'
+import {
+  boneAnimation,
+  boneChain,
+  frameTime,
+  groupConjugation,
+  lastFrame,
+  MAX_SAMPLED_FRAMES,
+  TooManyFramesError,
+  unbindMatrix,
+} from '../bones/bake'
 import type { BoneAnimation } from '../bones/bake'
 import type { BoneId, BoneLocal } from '../bones/types'
 import { EASING_PRESETS } from '../engine/easing'
@@ -339,7 +348,7 @@ const BONE_PROPERTIES = ['x', 'y', 'rotation'] as const
 
 function matrixAttribute(matrix: Matrix): string {
   const { a, b, c, d, e, f } = matrix
-  return `matrix(${[a, b, c, d, e, f].map(formatSvgNumber).join(' ')})`
+  return `matrix(${[a, b, c, d, e, f].map(matrixNumber).join(' ')})`
 }
 
 function boneTransformCss(local: BoneLocal): string {
@@ -412,6 +421,8 @@ function sameEasing(left: Easing, right: Easing): boolean {
 /** The frame times strictly inside `(start, end)`. */
 function frameTimesBetween(start: number, end: number, fps: number): number[] {
   const rate = fps > 0 ? fps : 30
+  const frames = Math.ceil(((end - start) * rate) / 1000)
+  if (frames > MAX_SAMPLED_FRAMES) throw new TooManyFramesError(frames)
   const times: number[] = []
   // by multiplication, never by adding a step (a sum drifts off the frame)
   for (let frame = Math.floor((start * rate) / 1000) + 1; ; frame += 1) {
@@ -478,7 +489,8 @@ function boneAnimationPoints(
  * (`worlds`) at every frame time, so a group and the wrappers of its parts never disagree.
  */
 interface FramedGroups {
-  times: number[]
+  /** the last frame's index (frameTime gives each frame's time; the last is the end) */
+  last: number
   locals: Map<NodeId, Matrix[]>
   worlds: Map<NodeId, Matrix[]>
   parentOf: Map<NodeId, NodeId>
@@ -512,46 +524,55 @@ function framedGroups(
     }
     if (inside) parents.add(parentOf.get(node.id)!)
   }
-  const times = project.duration > 0 ? frameTimes(project.fps, project.duration) : [0]
   const locals = new Map([...groups].map((id) => [id, [] as Matrix[]]))
   const worlds = new Map([...parents].map((id) => [id, [] as Matrix[]]))
-  if (groups.size > 0)
-    for (const time of times) {
-      const sampled = sampledProjectAt(project, time)
-      for (const [id, matrices] of locals)
-        matrices.push(matrixForTransform(sampled.nodes[id]!.transform))
-      for (const [id, matrices] of worlds) matrices.push(getNodeWorldMatrix(sampled, id))
-    }
-  return { times, locals, worlds, parentOf }
+  // frames are counted (and refused past MAX_SAMPLED_FRAMES) only when a group needs them
+  if (groups.size === 0) return { last: 0, locals, worlds, parentOf }
+  const { fps, duration } = project
+  const last = duration > 0 ? lastFrame(fps, duration) : 0
+  for (let frame = 0; frame <= last; frame += 1) {
+    const sampled = sampledProjectAt(project, frameTime(frame, last, fps, duration))
+    for (const [id, matrices] of locals)
+      matrices.push(matrixForTransform(sampled.nodes[id]!.transform))
+    for (const [id, matrices] of worlds) matrices.push(getNodeWorldMatrix(sampled, id))
+  }
+  return { last, locals, worlds, parentOf }
 }
 
-/** A class whose transform is `matrices[i]` at `times[i]`, linear in between. */
+/** A matrix entry with ten significant digits (a fixed count of decimals loses tiny ones). */
+function matrixNumber(value: number): string {
+  if (!Number.isFinite(value) || value === 0) return '0'
+  return String(Number(value.toPrecision(10)))
+}
+
+function matrixCss({ a, b, c, d, e, f }: Matrix): string {
+  return `matrix(${[a, b, c, d, e, f].map(matrixNumber).join(', ')})`
+}
+
+/** A class whose transform is `matrices[i]` at frame `i`'s time, linear in between. */
 function matrixRules(
   className: string,
-  times: number[],
+  project: Project,
+  last: number,
   matrices: Matrix[],
-  duration: number,
   loop: boolean,
   styleRules: string[],
   keyframeRules: string[],
 ): void {
-  const value = ({ a, b, c, d, e, f }: Matrix) =>
-    `matrix(${[a, b, c, d, e, f].map(formatSvgNumber).join(', ')})`
+  const { fps, duration } = project
   const animated = duration > 0
   if (animated) {
     const linear: Easing = { kind: 'linear' }
-    const points = times.map((time, index) => ({
-      time,
-      offset: time / duration,
-      value: value(matrices[index]!),
-      easing: linear,
-    }))
+    const points = matrices.map((matrix, frame) => {
+      const time = frameTime(frame, last, fps, duration)
+      return { time, offset: time / duration, value: matrixCss(matrix), easing: linear }
+    })
     keyframeRules.push(
       keyframesRule(`${className}-pose`, points, (item) => `transform:${String(item)};`),
     )
   }
   styleRules.push(
-    `.${className}{transform-box:view-box;transform-origin:0 0;transform:${value(matrices[0]!)};${animated ? animationProperties([`${className}-pose`], duration, loop) : ''}}`,
+    `.${className}{transform-box:view-box;transform-origin:0 0;transform:${matrixCss(matrices[0]!)};${animated ? animationProperties([`${className}-pose`], duration, loop) : ''}}`,
   )
 }
 
@@ -621,15 +642,7 @@ function boneWrappers(
       .map((parent) =>
         boneId === null ? (invertMatrix(parent) ?? parent) : multiplyMatrices(unbind, parent),
       )
-    matrixRules(
-      className,
-      framed.times,
-      matrices,
-      project.duration,
-      loop,
-      styleRules,
-      keyframeRules,
-    )
+    matrixRules(className, project, framed.last, matrices, loop, styleRules, keyframeRules)
     conjugations.set(key, className)
     return className
   }
@@ -745,8 +758,8 @@ export function exportAnimatedSvg(
     // a group around attached parts: its matrix per frame, from the pose that places them
     const locals = framed.locals.get(node.id)
     if (locals) {
-      const { duration } = project
-      matrixRules(className, framed.times, locals, duration, opts.loop, styleRules, keyframeRules)
+      const { last } = framed
+      matrixRules(className, project, last, locals, opts.loop, styleRules, keyframeRules)
     } else if (hasTransformAnimation) {
       const name = `${className}-transform`
       wrapperAnimations.push(name)
