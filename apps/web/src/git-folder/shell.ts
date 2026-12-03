@@ -4,7 +4,7 @@
 // here writes, moves or removes the user's files: history is read, and each save adds to it.
 import { type GitVersion, type OfficeFile, platform } from '@gladoffice/platform'
 import { packPackage, packageMimetype } from '@gladoffice/platform/package-folder'
-import { isOwnedAudioPath } from '@gladoffice/platform/audio-package'
+import { referencedMedia } from '@gladoffice/platform/audio-package'
 import { GLADAUDIO_MIMETYPE } from '@gladoffice/platform/zip-head'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
 import { htmlLang } from '@gladoffice/i18n'
@@ -187,15 +187,17 @@ export const gitVersions = (path: string): Promise<GitVersion[]> => host()!.log(
 
 /**
  * A version's bytes: a single file as it is, a package folder's files packed (`packPackage`);
- * of an audio project only the files GladOffice owns (a file of the user's that git tracks in
- * the folder is never packed: docs/spec/git-folder.md).
+ * of an audio project only the files the folder reader reads: `mimetype`, `project.json` and the
+ * sounds it names (a file of the user's that git tracks in the folder, or a sound it does not
+ * name, is never packed: docs/spec/git-folder.md).
  */
 export async function readGitVersion(path: string, version: GitVersion): Promise<Uint8Array> {
   const files = await host()!.read(path, version.id)
   const single = files.get('')
   if (single) return single
   if (packageMimetype(files) !== GLADAUDIO_MIMETYPE) return packPackage(files)
-  return packPackage(new Map([...files].filter(([name]) => isOwnedAudioPath(name))))
+  const read = referencedMedia(files.get('project.json')).add('mimetype').add('project.json')
+  return packPackage(new Map([...files].filter(([name]) => read.has(name))))
 }
 
 /**

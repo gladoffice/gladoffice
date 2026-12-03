@@ -7,9 +7,14 @@
  * whole file. A target that is not there passes; one that is there but cannot be read back
  * to learn its version is refused, never passed in silence.
  */
-import { AUDIO_PACKAGE_LIMITS, isNewerVersion, versionOf } from './audio-package'
+import {
+  AUDIO_DIRECTORY_CAPS,
+  AUDIO_PACKAGE_LIMITS,
+  isNewerVersion,
+  versionOf,
+} from './audio-package'
 import { PlatformError } from './errors'
-import { inflateWithin } from './unzip-capped'
+import { centralDirectoryOf, centralRecords, inflateWithin } from './unzip-capped'
 import { GLADAUDIO_MIMETYPE, storedMimetype } from './zip-head'
 
 /** a folder as the check reads it (package-folder's PackageDirectory, or the CLI's) */
@@ -121,46 +126,22 @@ async function zipEntryOf(
   const view = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength)
   try {
     const base = Math.max(0, file.size - 22 - 0xffff)
-    const tail = await file.read(base, file.size)
-    const t = view(tail)
-    let eocd = -1
-    for (let i = tail.length - 22; i >= 0 && eocd < 0; i--)
-      if (t.getUint32(i, true) === 0x06054b50) eocd = i
-    if (eocd < 0) return undefined
-    const size = t.getUint32(eocd + 12, true)
-    const offset = t.getUint32(eocd + 16, true)
-    // the central directory of the most entries a project holds, at its longest names
-    if (offset + size > file.size || size > AUDIO_PACKAGE_LIMITS.entries * 512) return undefined
-    // the directory ends where its end record starts: nothing hides between them
-    if (offset + size !== base + eocd) return undefined
-    const dir = await file.read(offset, offset + size)
-    const d = view(dir)
-    let found: number | undefined
-    let records = 0
-    let i = 0
-    for (; i + 46 <= dir.length; records++) {
-      if (d.getUint32(i, true) !== 0x02014b50) return undefined
-      const nameLength = d.getUint16(i + 28, true)
-      if (new TextDecoder().decode(dir.subarray(i + 46, i + 46 + nameLength)) === name) {
-        // a second one (a newer project.json appended): which one counts is not known
-        if (found !== undefined) return undefined
-        found = i
-      }
-      i += 46 + nameLength + d.getUint16(i + 30, true) + d.getUint16(i + 32, true)
-    }
-    // the records fill the recorded length exactly, as many as the directory counts: else a
-    // record the length leaves out (an appended project.json) could hide
-    if (i !== dir.length || records !== t.getUint16(eocd + 10, true)) return undefined
-    if (found === undefined) return undefined
-    const method = d.getUint16(found + 10, true)
-    const csize = d.getUint32(found + 20, true)
-    const usize = d.getUint32(found + 24, true)
+    // the same count, length and end checks as the project reader, before a name is read
+    const { start, length, count } = centralDirectoryOf(
+      await file.read(base, file.size),
+      base,
+      AUDIO_DIRECTORY_CAPS,
+    )
+    const records = centralRecords(await file.read(start, start + length), count)
+    const found = records.filter((record) => record.name === name)
+    // none, or a second one (a newer project.json appended): which one counts is not known
+    if (found.length !== 1) return undefined
+    const { method, csize, size: usize, local } = found[0]!
     if (usize > max || csize > max || (method !== 0 && method !== 8)) return undefined
-    const local = d.getUint32(found + 42, true)
     const head = view(await file.read(local, local + 30))
     if (head.byteLength < 30 || head.getUint32(0, true) !== 0x04034b50) return undefined
-    const start = local + 30 + head.getUint16(26, true) + head.getUint16(28, true)
-    const data = await file.read(start, start + csize)
+    const at = local + 30 + head.getUint16(26, true) + head.getUint16(28, true)
+    const data = await file.read(at, at + csize)
     if (method === 0) return data.length === usize ? data : undefined
     return inflateWithin(data, usize, name)
   } catch {

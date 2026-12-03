@@ -55,10 +55,14 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   other path in the folder (a note the user tracked) keeps its tree and index entry. The
   ownership test comes first, on capture and on restore: a file GladOffice does not own is
   never opened, hashed or written into the object store, never counts toward a limit, and a
-  restored or compared version gives back only owned paths (a tracked note is never packed
-  into the project). A document's own tree entry is told a file or a folder by its mode; only a
-  folder's `mimetype` is read, so a single-file version is never loaded to compare it or to pick
-  a Restore's entries. Other packages commit their serialized entries as the folder's whole
+  compared version gives back only owned paths. A restored version packs only what the folder
+  reader reads: `mimetype`, `project.json` and the sounds it names (a tracked note, or a
+  `media/<hash>.cue` it does not name, is never packed into the project, so the snapshot opens as
+  the folder does). The document's path is resolved one component at a time, each entry's mode
+  checked before it is descended into, and the document's own entry is told a file or a folder
+  by its mode; only a folder's `mimetype` is read, so neither a single-file version nor a file
+  standing where a folder of the path went is loaded to compare it or to pick a Restore's
+  entries. Other packages commit their serialized entries as the folder's whole
   subtree.
 - **Remembered.** The app keeps the folders turned on in `git-folders.json` in its config
   folder. A document is in a git folder when its path is in one of them; its repository is

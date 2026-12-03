@@ -92,3 +92,24 @@ describe('WebM and Matroska originals are kept only when their Tracks prove them
     expect(keepableSource(mka, 4800)).toBe(true)
   })
 })
+
+describe('a WebM or Matroska file of more than one Segment (the sixth review)', () => {
+  /** a block of a cluster: a SimpleBlock of 32 bytes */
+  const BLOCK = element([0xa3], new Uint8Array(32))
+  /** a cluster of unknown size, as MediaRecorder writes it */
+  const liveCluster = () =>
+    element([0x1f, 0x43, 0xb6, 0x75], join(element([0xe7], [0]), BLOCK, BLOCK), true)
+
+  it('a second Segment, after a whole one or inside one of unknown size, proves nothing: not kept', () => {
+    const audio = segment(false, TRACKS(track(2, 'A_OPUS')), CLUSTER)
+    const video = segment(false, TRACKS(track(1, 'V_VP9')), CLUSTER)
+    expect(keepableSource(join(EBML, audio, video), 4800)).toBe(false)
+    const open = segment(true, TRACKS(track(2, 'A_OPUS')), liveCluster(), liveCluster(), video)
+    expect(keepableSource(join(EBML, open), 4800)).toBe(false)
+  })
+
+  it('a recording of unknown sizes, its clusters ended by the next, is kept', () => {
+    const live = segment(true, TRACKS(track(2, 'A_OPUS')), liveCluster(), liveCluster())
+    expect(keepableSource(join(EBML, live), 4800)).toBe(true)
+  })
+})

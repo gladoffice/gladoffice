@@ -3,7 +3,7 @@
 // truncated file, a text file renamed .docx, a legacy or encrypted file and a workbook given
 // to a Word command each get one sentence saying so (docs/spec/ai.md, Outside agents),
 // instead of the parser's "end of central directory not found".
-import { closeSync, constants, existsSync, fstatSync, openSync, readSync, statSync } from 'node:fs'
+import { closeSync, existsSync, openSync, readSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { GLADDOC_MIMETYPE, isGladdocZip } from '@gladoffice/gladdoc/sniff'
 import { GLADSHEET_MIMETYPE, isGladsheetZip } from '@gladoffice/gladsheet/sniff'
@@ -13,6 +13,7 @@ import {
   isGladPackage,
 } from '@gladoffice/platform/zip-head'
 import { FAMILY, readZipDirectory, readZipEntryText } from './limits'
+import { readRegularFile } from './node-directory'
 import { CliError, EXIT } from './result'
 
 export type OfficeFamily = 'docx' | 'xlsx' | 'pptx'
@@ -39,20 +40,11 @@ const MAIN_PART: Record<string, OfficeFamily> = {
  * undefined. A package's `mimetype` probe reads through it.
  */
 export function smallFile(path: string, max: number): Buffer | undefined {
-  let fd: number
   try {
-    // O_NONBLOCK is POSIX's; Windows has no FIFO to wait on
-    fd = openSync(path, constants.O_RDONLY | (constants.O_NONBLOCK ?? 0))
+    const bytes = readRegularFile(path, max)
+    return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   } catch {
     return undefined
-  }
-  try {
-    const stat = fstatSync(fd)
-    if (!stat.isFile() || stat.size > max) return undefined
-    const buf = Buffer.alloc(max)
-    return buf.subarray(0, readSync(fd, buf, 0, max, 0))
-  } finally {
-    closeSync(fd)
   }
 }
 

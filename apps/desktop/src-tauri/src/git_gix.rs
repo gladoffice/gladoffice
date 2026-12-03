@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use gix::bstr::ByteSlice;
-use gix::objs::tree::EntryKind;
+use gix::objs::tree::{EntryKind, EntryMode};
 use gix::ObjectId;
 
 use crate::git_folder::{Comparison, Files, GitStore, Version};
@@ -309,17 +309,42 @@ fn flatten(repo: &gix::Repository, tree: ObjectId, prefix: &str, audio: bool, ou
     Ok(())
 }
 
+/// The entry at `rel` below the tree `tree` (its id and mode), resolved one component at a time:
+/// each entry's mode is checked before it is descended into, so a file standing where a folder
+/// of the path goes, however large, is never loaded (docs/spec/git-folder.md).
+fn entry_at(repo: &gix::Repository, tree: ObjectId, rel: &str) -> Result<Option<(ObjectId, EntryMode)>, String> {
+    let mut parts = rel.split('/').filter(|part| !part.is_empty()).peekable();
+    let mut tree = tree;
+    while let Some(part) = parts.next() {
+        let folder = repo.find_tree(tree).map_err(err)?;
+        let decoded = folder.decode().map_err(err)?;
+        let Some(entry) = decoded.entries.iter().find(|entry| entry.filename == part.as_bytes()) else { return Ok(None) };
+        if parts.peek().is_none() {
+            return Ok(Some((entry.oid.to_owned(), entry.mode)));
+        }
+        if !entry.mode.is_tree() {
+            return Ok(None);
+        }
+        tree = entry.oid.to_owned();
+    }
+    Ok(None)
+}
+
+/// The root tree of a commit, by its id (the tree itself is loaded only to resolve a path).
+fn root_tree(repo: &gix::Repository, commit: ObjectId) -> Result<ObjectId, String> {
+    Ok(repo.find_commit(commit).map_err(err)?.tree_id().map_err(err)?.detach())
+}
+
 /// The document's blobs at a commit (none when the commit does not have its path); in an audio
 /// project folder (`audio`) only the owned ones, chosen before any limit or blob is read.
 fn at_commit(repo: &gix::Repository, commit: Option<ObjectId>, rel: &str, audio: bool) -> Result<BTreeMap<String, Blob>, String> {
     let mut out = BTreeMap::new();
     let Some(commit) = commit else { return Ok(out) };
-    let tree = repo.find_commit(commit).map_err(err)?.tree().map_err(err)?;
-    let Some(entry) = tree.lookup_entry_by_path(rel).map_err(err)? else { return Ok(out) };
-    if entry.mode().is_tree() {
-        flatten(repo, entry.object_id(), rel, audio, &mut out)?;
-    } else if entry.mode().is_blob() {
-        out.insert(rel.to_owned(), (entry.object_id(), entry.mode().kind()));
+    let Some((id, mode)) = entry_at(repo, root_tree(repo, commit)?, rel)? else { return Ok(out) };
+    if mode.is_tree() {
+        flatten(repo, id, rel, audio, &mut out)?;
+    } else if mode.is_blob() {
+        out.insert(rel.to_owned(), (id, mode.kind()));
     }
     Ok(out)
 }
@@ -346,13 +371,11 @@ fn is_audio(bytes: &[u8]) -> bool {
 fn owned_at(repo: &gix::Repository, commit: Option<ObjectId>, rel: &str) -> Result<BTreeMap<String, Blob>, String> {
     let mut mimetype = None;
     if let Some(commit) = commit {
-        let tree = repo.find_commit(commit).map_err(err)?.tree().map_err(err)?;
-        if let Some(entry) = tree.lookup_entry_by_path(rel).map_err(err)?.filter(|entry| entry.mode().is_tree()) {
-            let folder = repo.find_tree(entry.object_id()).map_err(err)?;
-            mimetype = folder.lookup_entry_by_path("mimetype").map_err(err)?.filter(|entry| entry.mode().is_blob());
+        if let Some((folder, _)) = entry_at(repo, root_tree(repo, commit)?, rel)?.filter(|(_, mode)| mode.is_tree()) {
+            mimetype = entry_at(repo, folder, "mimetype")?.filter(|(_, mode)| mode.is_blob());
         }
     }
-    let audio = match mimetype.map(|entry| entry.object_id()) {
+    let audio = match mimetype.map(|(id, _)| id) {
         Some(id) if repo.find_header(id).map_err(err)?.size() <= 256 => is_audio(&repo.find_blob(id).map_err(err)?.data),
         _ => false,
     };
@@ -385,8 +408,7 @@ fn audio_owned(name: &str) -> bool {
 
 /// The id and mode of the document's path at a commit, for the log: a mode change is a version.
 fn path_id(repo: &gix::Repository, commit: ObjectId, rel: &str) -> Result<Option<(ObjectId, EntryKind)>, String> {
-    let tree = repo.find_commit(commit).map_err(err)?.tree().map_err(err)?;
-    Ok(tree.lookup_entry_by_path(rel).map_err(err)?.map(|entry| (entry.object_id(), entry.mode().kind())))
+    Ok(entry_at(repo, root_tree(repo, commit)?, rel)?.map(|(id, mode)| (id, mode.kind())))
 }
 
 fn head(repo: &gix::Repository) -> Option<ObjectId> {

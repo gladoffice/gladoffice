@@ -713,3 +713,28 @@ fn a_single_file_version_compares_and_restores_without_loading_its_blob() {
     }
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn a_file_where_a_folder_of_the_path_was_is_never_loaded_to_resolve_the_path() {
+    let dir = temp("path-through-file");
+    Gix.open_or_init(&dir).unwrap();
+    let takes = dir.join("takes");
+    write(&takes, "a large file of the user's");
+    let repo = gix::open(&dir).unwrap();
+    commit_path(&repo, &takes, "takes", "Add takes", None).unwrap().unwrap();
+    // the file becomes a folder holding the song
+    std::fs::remove_file(&takes).unwrap();
+    std::fs::create_dir(&takes).unwrap();
+    let song = takes.join("song.wav");
+    write(&song, "RIFF one");
+    let version = Gix.commit(&song, "one", None).unwrap().unwrap();
+    // the file's blob gone from the object store: a load of it while resolving would fail
+    let hex = blob_id(&repo, b"a large file of the user's").unwrap().to_string();
+    std::fs::remove_file(dir.join(".git/objects").join(&hex[..2]).join(&hex[2..])).unwrap();
+    assert_eq!(Gix.compare(&song, &version).unwrap(), Comparison { added: vec![String::new()], ..Comparison::default() });
+    let id = ObjectId::from_hex(version.as_bytes()).unwrap();
+    let parent = repo.find_commit(id).unwrap().parent_ids().next().unwrap().detach();
+    assert!(owned_at(&repo, Some(parent), "takes/song.wav").unwrap().is_empty());
+    assert!(path_id(&repo, parent, "takes/song.wav").unwrap().is_none());
+    std::fs::remove_dir_all(&dir).unwrap();
+}

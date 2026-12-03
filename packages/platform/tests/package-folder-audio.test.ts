@@ -2,6 +2,7 @@
 // An audio project's folder and file saves (docs/format/gladaudio.md, The package; Limits;
 // Versions): GladOffice owns only mimetype, project.json and media/<hash>.<ext> of a folder;
 // a reader counts only the sounds project.json names; one check before every write.
+import { constants, deflateRawSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { deflateSync, strFromU8, strToU8, zipSync } from 'fflate'
 import { checkAudioSizes, unzipAudioPackage } from '../src/audio-package'
@@ -659,5 +660,80 @@ describe('an audio project ZIP: the fifth review', () => {
     const view = new DataView(zip.buffer)
     view.setUint16(zip.length - 22 + 10, 60_000, true)
     expect(() => unzipAudioPackage(zip)).toThrow(/more than 20000 entries/)
+  })
+})
+
+describe('an audio project ZIP: the sixth review', () => {
+  /** a project.json of `size` bytes, its text varied so that compressors make every kind of block */
+  const jsonOf = (size: number) => {
+    let words = ''
+    for (let i = 0; words.length < size; i++) words += `take ${(i * 2654435761) % 99991} `
+    const text = JSON.stringify({ format: 'gladaudio', schema: 1, sources: [], note: '' })
+    return strToU8(text.replace('"note":""', `"note":"${words.slice(0, size - text.length)}"`))
+  }
+  const zipped = (json: Uint8Array, data: Uint8Array) =>
+    rawZip([
+      { name: 'mimetype', data: strToU8(AUDIO), size: AUDIO.length },
+      { name: 'project.json', data, size: json.length, deflated: true },
+    ])
+
+  it('valid DEFLATE streams of every kind of block open and pass the guard: stored, fixed, dynamic, many blocks', async () => {
+    for (const size of [4096, 300_000]) {
+      const json = jsonOf(size)
+      for (const options of [
+        { level: 0 },
+        { level: 1 },
+        { level: 9 },
+        { level: 6, strategy: constants.Z_FIXED },
+        { level: 6, strategy: constants.Z_HUFFMAN_ONLY },
+        { level: 6, strategy: constants.Z_RLE },
+        { level: 9, memLevel: 1 },
+      ]) {
+        const zip = zipped(json, new Uint8Array(deflateRawSync(json, options)))
+        expect(strFromU8(unzipAudioPackage(zip).get('project.json')!)).toBe(strFromU8(json))
+        await expect(assertWritableTarget(fileTarget(zip))).resolves.toBeUndefined()
+      }
+      // fflate's own
+      const zip = zipped(json, deflateSync(json, { level: 9 }))
+      expect(unzipAudioPackage(zip).get('project.json')!.length).toBe(size)
+    }
+  })
+
+  it('a stream that inflates past its declared size, or has any byte after its final block, is refused fast', () => {
+    const json = jsonOf(4096)
+    const stream = new Uint8Array(deflateRawSync(json, { level: 0 }))
+    const tail = new Uint8Array(stream.length + 32 * 1024 ** 2)
+    tail.set(stream)
+    const started = performance.now()
+    expect(() => unzipAudioPackage(zipped(json, tail))).toThrow(/has data after its end/)
+    expect(performance.now() - started).toBeLessThan(250)
+    // one byte after the final block, inside the last slice: refused too
+    for (const options of [{ level: 0 }, { level: 9 }]) {
+      const short = new Uint8Array(deflateRawSync(json, options))
+      const padded = new Uint8Array(short.length + 1)
+      padded.set(short)
+      expect(() => unzipAudioPackage(zipped(json, padded))).toThrow(/has data after its end/)
+    }
+    const bomb = deflateSync(new Uint8Array(32 * 1024 ** 2), { level: 1 })
+    expect(() => unzipAudioPackage(zipped(new Uint8Array(4096), bomb))).toThrow(
+      /inflates past its declared size/,
+    )
+  })
+
+  it('the guard counts the entries as the reader does, before reading a name', async () => {
+    // 20 001 real records of short names: well under the directory's byte cap
+    const zip = rawZip([
+      { name: 'mimetype', data: strToU8(AUDIO), size: AUDIO.length },
+      { name: 'project.json', data: strToU8(project()), size: project().length },
+      ...Array.from({ length: 19_999 }, (_, i) => ({
+        name: `n${i}`,
+        data: new Uint8Array(),
+        size: 0,
+      })),
+    ])
+    expect(() => unzipAudioPackage(zip)).toThrow(/more than 20000 entries/)
+    await expect(assertWritableTarget(fileTarget(zip))).rejects.toMatchObject({
+      code: 'unchecked-target',
+    })
   })
 })

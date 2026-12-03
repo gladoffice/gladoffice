@@ -103,7 +103,7 @@ A folder is a `.gladaudio` folder when it has a `mimetype` file whose text is
 `<name>.gladaudio` is a convention: nothing in the folder depends on it. Dot-files and
 dot-folders (`.git`, `.gitattributes`, `.DS_Store`) and the files a system leaves
 (`Thumbs.db`, `desktop.ini`) are never read or touched. GladOffice owns only `mimetype`,
-`project.json` and `media/<16 hex>.<ext>` (`isOwnedAudioPath`, any extension of letters and
+`project.json` and `media/<16 hex>.<ext>` (`AUDIO_MEDIA_PATH`, any extension of letters and
 digits); every other file in the folder (a note of the user's, a file named `1`, a newer
 version's entry) is never read into the package, written, removed or committed to a git
 folder's history (desktop.md, which stages only the owned paths of an audio folder), and a
@@ -124,7 +124,10 @@ an audio project into another package's folder ("X holds another kind of GladOff
 choose another name.", `other-kind`), and a `mimetype` larger than 4 KiB is refused from the
 listing, unread. A folder is read and written only
 through its own folders: the CLI checks for a link right before each write, removal and folder
-it makes. `audio pack` zips the owned entries only. Zipping a folder GladOffice wrote, entries in the order above (`packPackage`, which
+it makes, and reads each file (its `mimetype` probe and the reader alike) through one handle
+opened without waiting and without following a link, judged by that handle: a file swapped for
+a FIFO after it was looked at is refused, not waited on, and one grown past its cap is refused
+(`readRegularFile`). `audio pack` zips the owned entries only. Zipping a folder GladOffice wrote, entries in the order above (`packPackage`, which
 stores every `media/` entry of a package whose `mimetype` is this one), gives the very bytes
 of the `.gladaudio` file GladOffice writes; unzipping that file gives the folder. The folder
 code is the shared one (gladdoc.md spec, Package folders); it loads only when a folder is
@@ -135,7 +138,7 @@ picked, opened or saved.
 The ZIP form is read from its central directory before anything inflates: a directory counting more than 20 000 entries or longer than 20 000 × 512 bytes is refused before a name is read, and one that does not end where its end record starts, or whose records do not fill exactly the length it records, as many as it counts, is refused; then a name twice (two `project.json`), `project.json` declaring more than 64 MiB and
 `mimetype` more than 4 KiB are refused; then `project.json` alone is inflated. A ZIP of this version is strict: every name is checked against what a project owns before anything is left out (`mimetype`, `project.json` and sounds of the extensions audio-core reads: wav, flac, mp3, m4a, aac, ogg, opus, weba, one list kept equal by a test), and any other entry (a `notes.txt`, a `media/<hash>.cue`) refuses the open; a newer minor's other entries are left unread, and so is a source of an extension no reader reads (its clips are silent): it is never inflated. Then the 2 GiB in all is checked from the declared sizes (`mimetype`,
 `project.json` and the sounds it names), and only those sounds are inflated; a sound it does not
-name is neither inflated nor counted. A deflated entry is inflated by slices of 1 KiB and refused the moment its output passes the size it declares, when it ends short of it, or when its stream has ended with data left after it (a slice past the whole output, or one that gives no output), never inflated whole: an entry that understates its size, or hides a tail after its stream, cannot hold the editor. A folder, unlike the ZIP, ignores files it does
+name is neither inflated nor counted. A deflated entry is inflated by slices of 1 KiB, never more than its compressed size, and refused the moment its output passes the size it declares, when its stream ends short of that size or never reaches its final block, or when a single byte is left after the final block (in the last slice or past it): pushing stops at the final block, so an entry that understates its size, or hides a tail after its stream, cannot hold the editor. The stream's end is fflate's own (the final block read, no block open; its `ondata` flag only repeats the caller's), and a slice that gives no output (a stored block held until it is whole, as zlib's level 0 writes) is never taken for one past the end. The reader and the write guard share this inflate and the central directory's count, length and end checks (`centralDirectoryOf`, `centralRecords`). A folder, unlike the ZIP, ignores files it does
 not own. One table
 and one ZIP reader hold for every reader, audio-core's, the platform's, the CLI's and the
 desktop app's (`AUDIO_PACKAGE_LIMITS`, `unzipAudioPackage`, `@gladoffice/platform/audio-package`).
@@ -426,9 +429,14 @@ track is looked for in its `moov` box, found by the top-level boxes' sizes where
 WebM's or Matroska file's video track (TrackType 1, or a `V_` codec) is looked for in its
 Tracks element, found by walking the element tree, each element skipped by its declared size
 however much padding (Void, Cues…) precedes Tracks, within the file. A WebM or Matroska file
-is kept only when this walk reaches its Tracks and finds no video track (`keepsNoPictures`);
-when the tree does not lead to Tracks (damaged, cut short, or a Cluster first, which a valid
-file never has) it is written as a render source of its sound, never kept. Only to tell a video
+is kept only when this walk reaches its Tracks, finds no video track, and goes on to the end of
+the file without meeting a second Segment or a second Tracks (`keepsNoPictures`; RFC 9559 lets
+one file hold several Segments, whose tracks may be a video's); a Cluster of unknown size (a
+recording's) ends where the next element of four id bytes starts. When the tree does not lead
+to Tracks (damaged, cut short, or a Cluster first) or holds a second Segment, it is written as
+a render source of its sound, never kept. A known limit: a valid file whose Tracks come after
+its first Cluster, found by its SeekHead, is rendered rather than kept (the render is
+lossless, only larger). Only to tell a video
 apart (`isVideoBytes`) do the codec names of the first MiB decide then. Only the fewer channels are resampled: a file with more
 channels than the project is mixed down to the project's channels before it is resampled,
 one with fewer is resampled before it is spread to them, when a project is read and when a
@@ -591,8 +599,9 @@ of the version:
   in the system picker, is not version-checked (the platform cannot read it back). An audio
   folder whose `project.json` is missing or unreadable (a sync cut short) is refused and its
   sounds kept; a target ZIP naming `project.json` twice, declaring it past 64 MiB compressed or
-  not, or whose central directory's records do not fill exactly the length and count it
-  records, is refused unread. Export of the mix works. A writer of this version always writes `file`.
+  not, or whose central directory counts more than 20 000 entries, is longer than 20 000 × 512
+  bytes, or whose records do not fill exactly the length and count it records, is refused
+  unread (the reader's own checks, one function). Export of the mix works. A writer of this version always writes `file`.
 - **The same or a lower minor**: a field the format does not define is an error naming its
   path (`tracks[1].clips[4].gain: unknown field`).
 - **A lower major**: refused (there is none: schema 1 is the first).
@@ -846,9 +855,21 @@ directory counting more entries than the limit is refused before a name is read`
 `packages/cli/tests/audio-project.test.ts`: `a folder whose mimetype is a FIFO is not taken for a
 package, and nothing waits on it`;
 `apps/web/tests/workspace-git-folder.test.ts`: `a restored audio project version packs only the
-files GladOffice owns, never the user's tracked notes`;
+files the folder reader reads, never the user's tracked notes or an unnamed sound`;
 `packages/cli/tests/live.test.ts`: `live save never writes over a file holding an audio project
 of a newer version`.
+
+The sixth review: `packages/platform/tests/package-folder-audio.test.ts`: `valid DEFLATE streams
+of every kind of block open and pass the guard: stored, fixed, dynamic, many blocks`, `a stream
+that inflates past its declared size, or has any byte after its final block, is refused fast`,
+`the guard counts the entries as the reader does, before reading a name`;
+`packages/audio-core/tests/r3-webm.test.ts`: `a second Segment, after a whole one or inside one
+of unknown size, proves nothing: not kept`, `a recording of unknown sizes, its clusters ended by
+the next, is kept`; `packages/cli/tests/node-directory.test.ts`: `a mimetype swapped for a FIFO
+after it was looked at is refused, and nothing waits on it`, `a mimetype grown past the cap
+after it was looked at is refused, never read whole`;
+`apps/desktop/src-tauri/src/git_gix_tests.rs`:
+`a_file_where_a_folder_of_the_path_was_is_never_loaded_to_resolve_the_path`.
 
 `packages/platform/tests/package-folder.test.ts`: `a system file in a folder (Thumbs.db,
 desktop.ini) is not an entry, and a save never removes it`, `an audio project folder save

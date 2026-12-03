@@ -132,7 +132,8 @@ const CODEC_ID = 0x86
 /**
  * The elements of b[from, to) as [id, body start, body end], each skipped by its declared size
  * (never read); `undefined` ends the walk where an element is damaged, cut short or of unknown
- * size (only a Segment's may be: it runs to `to`).
+ * size, but for a Segment's (it runs to `to`) and a Cluster's (it ends where the next element
+ * of four id bytes starts, as every Segment-level one is and no Cluster child is).
  */
 function* elements(
   b: Uint8Array,
@@ -144,50 +145,83 @@ function* elements(
     const size = id && vint(b, at + id[1], false)
     if (!id || !size) return yield undefined
     const body = at + id[1] + size[1]
-    const end = size[0] < 0 ? (id[0] === SEGMENT ? to : -1) : body + size[0]
+    const end =
+      size[0] >= 0
+        ? body + size[0]
+        : id[0] === SEGMENT
+          ? to
+          : id[0] === CLUSTER
+            ? clusterEnd(b, body, to)
+            : -1
     if (end < 0 || end > to) return yield undefined
     yield [id[0], body, end]
     at = end
   }
 }
 
+/** where a Cluster of unknown size ends: at the next element of four id bytes, or `to` */
+function clusterEnd(b: Uint8Array, from: number, to: number): number {
+  for (let at = from; at < to;) {
+    const id = vint(b, at, true)
+    if (id?.[1] === 4) return at
+    const size = id && vint(b, at + id[1], false)
+    if (!id || !size || size[0] < 0) return -1
+    at += id[1] + size[1] + size[0]
+    if (at > to) return -1
+  }
+  return to
+}
+
+/** whether a Tracks element names a video track; undefined when it is damaged */
+function tracksHaveVideo(b: Uint8Array, from: number, to: number): boolean | undefined {
+  for (const entry of elements(b, from, to)) {
+    if (!entry) return undefined
+    if (entry[0] !== TRACK_ENTRY) continue
+    for (const field of elements(b, entry[1], entry[2])) {
+      if (!field) return undefined
+      if (
+        field[0] === TRACK_TYPE &&
+        b.subarray(field[1], field[2]).reduce((v, x) => v * 256 + x, 0) === 1
+      )
+        return true
+      if (field[0] === CODEC_ID && V_CODEC.every((c, k) => b[field[1] + k] === c)) return true
+    }
+  }
+  return false
+}
+
 /**
  * Whether a Matroska or WebM file's Tracks name a video track (TrackType 1, or a `V_` codec),
- * found by the element tree however much precedes them; undefined when the tree does not lead
- * to Tracks (damaged, cut short, or a Cluster first, which a valid file never has).
+ * found by the element tree however much precedes them. A video track found decides at once;
+ * no video is proven only by a walk of the whole file: undefined when the tree is damaged or cut
+ * short, when a Cluster comes before Tracks, or when the file holds a second Segment or a second
+ * Tracks, whose tracks may be another's (RFC 9559 allows several Segments in one file).
  */
 function webmHasVideo(b: Uint8Array): boolean | undefined {
+  let video: boolean | undefined
+  let segments = 0
   for (const top of elements(b, 0, b.length)) {
     if (!top) return undefined
     if (top[0] !== SEGMENT) continue
+    if (++segments > 1) return undefined
     for (const child of elements(b, top[1], top[2])) {
-      if (!child || child[0] === CLUSTER) return undefined
+      // a Segment inside one of unknown size is the next Segment of the file
+      if (!child || child[0] === SEGMENT) return undefined
+      if (child[0] === CLUSTER && video === undefined) return undefined
       if (child[0] !== TRACKS) continue
-      for (const entry of elements(b, child[1], child[2])) {
-        if (!entry) return undefined
-        if (entry[0] !== TRACK_ENTRY) continue
-        for (const field of elements(b, entry[1], entry[2])) {
-          if (!field) return undefined
-          if (
-            field[0] === TRACK_TYPE &&
-            b.subarray(field[1], field[2]).reduce((v, x) => v * 256 + x, 0) === 1
-          )
-            return true
-          if (field[0] === CODEC_ID && V_CODEC.every((c, k) => b[field[1] + k] === c)) return true
-        }
-      }
-      return false
+      if (video !== undefined) return undefined
+      video = tracksHaveVideo(b, child[1], child[2])
+      if (video !== false) return video
     }
-    return undefined
   }
-  return undefined
+  return video
 }
 
 /**
  * Whether a Matroska or WebM file is proven audio-only: its element tree leads to Tracks and
  * they name no video track. A damaged tree, or a Cluster first, proves nothing.
  */
-export function matroskaAudioOnly(b: Uint8Array): boolean {
+function matroskaAudioOnly(b: Uint8Array): boolean {
   return mediaExtOf(b) === 'weba' && webmHasVideo(b) === false
 }
 

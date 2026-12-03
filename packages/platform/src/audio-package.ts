@@ -27,6 +27,12 @@ export const AUDIO_PACKAGE_LIMITS = {
   mimetypeBytes: 4096,
 } as const
 
+/** The central directory a project may have: its most entries, at their longest names. */
+export const AUDIO_DIRECTORY_CAPS = {
+  entries: AUDIO_PACKAGE_LIMITS.entries,
+  bytes: AUDIO_PACKAGE_LIMITS.entries * 512,
+}
+
 /** `project.json`'s schema and minor, or undefined when it is not JSON or names none */
 export function versionOf(json: Uint8Array | undefined): [number, number] | undefined {
   if (!json) return undefined
@@ -53,10 +59,6 @@ export const AUDIO_MEDIA_PATH = /^media\/[0-9a-f]{16}\.[a-z0-9]{1,10}$/
  * (audio-core's MEDIA_FILE, kept equal by a test)
  */
 export const AUDIO_SOURCE_PATH = /^media\/[0-9a-f]{16}\.(?:wav|flac|mp3|m4a|aac|ogg|opus|weba)$/
-
-/** a path GladOffice owns in an audio project; every other file is someone else's */
-export const isOwnedAudioPath = (path: string): boolean =>
-  path === 'mimetype' || path === 'project.json' || AUDIO_MEDIA_PATH.test(path)
 
 /**
  * The sounds a `project.json` names (its sources' `file`) that a reader reads, read leniently:
@@ -110,10 +112,7 @@ export function checkAudioSizes(entries: Map<string, Uint8Array>): void {
  */
 export function unzipAudioPackage(bytes: Uint8Array): Map<string, Uint8Array> {
   // the count and the directory's length checked before a name is read
-  const listed = zipDirectory(bytes, {
-    entries: AUDIO_PACKAGE_LIMITS.entries,
-    bytes: AUDIO_PACKAGE_LIMITS.entries * 512,
-  })
+  const listed = zipDirectory(bytes, AUDIO_DIRECTORY_CAPS)
   const byName = new Map<string, ZipDirectoryEntry>()
   for (const entry of listed) {
     if (byName.has(entry.name)) throw new Error(`${entry.name}: the entry is there twice`)
