@@ -432,7 +432,7 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
 - `pdf apply returns the actual path of a single extracted PDF`
 - `pdf apply points a single unknown op to the PDF guide`
 - `the headless PDF ops have the in-app tools' names and fields`
-- `pdf apply sets the Info and pdf read reports it` (`packages/cli/tests/doc-info.test.ts`)
+- `pdf apply sets the Info and pdf read reports it` (`packages/cli/tests/pdf-info.test.ts`)
 - `pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it`
 
 ## Acceptance

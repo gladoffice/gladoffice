@@ -26,6 +26,7 @@
     "@gladoffice/cutout": "*",
     "@gladoffice/image-editor": "*",
     "@gladoffice/fonts": "*",
+    "@gladoffice/gladformat": "*",
     "@gladoffice/heavy-files": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/ocr": "*",

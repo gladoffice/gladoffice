@@ -16,6 +16,7 @@
   "dependencies": {
     "@gladoffice/agent-core": "*",
     "@gladoffice/docx-engine": "*",
+    "@gladoffice/gladformat": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/markdown-docx": "*",
     "@gladoffice/math-latex": "*",

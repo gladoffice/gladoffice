@@ -208,8 +208,9 @@ Editors:
 
 CLI (`packages/cli/tests/doc-info.test.ts`): `read reports the Info of docx, xlsx, pptx and
 .glad`, `setDocumentInfo writes the Info and leaves the other fields`, `a .gladdoc and a .gladsheet keep the Info setDocumentInfo writes`,
-`every domain's catalog lists the shared Info op`, `pdf apply sets the Info and pdf read
-reports it`, `image apply sets the Info and a PNG keeps it through image read`.
+`every domain's catalog lists the shared Info op`; `pdf apply sets the Info and pdf read
+reports it` (`pdf-info.test.ts`), `image apply sets the Info and a PNG keeps it through
+image read` (`image-info.test.ts`).
 
 Agents:
 
