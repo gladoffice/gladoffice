@@ -155,6 +155,9 @@ export async function mountEditor(
   )
   controller.strings = strings
   controller.lang = context.lang
+  // behind another tab the editor rests (docs/spec/shell.md, Background tabs rest)
+  controller.setFront(context.front?.front ?? true)
+  const unwatchFront = context.front?.watch((front) => controller.setFront(front))
   // Export label ranges: a ZIP of one WAV per range label (docs/spec/audio.md, Labels)
   controller.exportLabels = async () => {
     const zip = await controller.runTask(
@@ -403,6 +406,7 @@ export async function mountEditor(
     },
     dispose() {
       agent?.dispose()
+      unwatchFront?.()
       controller.dispose()
       void unmount(app)
     },

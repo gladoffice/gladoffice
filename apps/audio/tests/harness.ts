@@ -85,9 +85,10 @@ export const ui: { host: HTMLElement; handle: EditorHandle | undefined; ctx: Edi
   ctx: undefined!,
 }
 
-export async function open(file?: OfficeFile) {
+export async function open(file?: OfficeFile, extra: Partial<EditorContext> = {}) {
   ui.host = document.body.appendChild(document.createElement('div'))
   ui.ctx = {
+    ...extra,
     file,
     lang: 'en',
     platform: {} as EditorContext['platform'],

@@ -52,7 +52,7 @@ export async function openEbook(opened: OfficeFile, context: EditorContext): Pro
     (pending ??= import('./convert/model').then((m) => m.toModel(book, file.name, file.bytes)))
   const key = await bookKey(metaText(book.metadata?.identifier), file.bytes)
 
-  const props = $state({ book, stateKey: key, lang: context.lang, strings })
+  const props = $state({ book, stateKey: key, lang: context.lang, strings, front: context.front })
   const action = $state({
     label: text(strings, uiLang(context.lang), 'editAsDocument'),
     busyLabel: text(strings, uiLang(context.lang), 'converting'),
