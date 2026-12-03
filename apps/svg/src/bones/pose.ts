@@ -2,8 +2,10 @@
 // Bone poses, IK and the matrices of attached parts (docs/spec/svg-bones.md, Model).
 // The canvas, every exporter and the tests use these numbers.
 import {
+  findParentId,
   getNodeParentWorldMatrix,
   invertMatrix,
+  matrixForTransform,
   multiplyMatrices,
   parentIndex,
 } from '../model/geometry'
@@ -192,7 +194,8 @@ export function cachedPoseAt(project: BoneProject, timeMs: number): Pose {
   return poseCache.get(project, timeMs, () => poseAt(project, timeMs))
 }
 
-function partMatrixWith(
+/** `partMatrix` from bone world matrices already worked out (`now` and the setup ones). */
+export function partMatrixWith(
   project: BoneProject,
   nodeId: NodeId,
   now: Map<BoneId, Matrix>,
@@ -253,4 +256,33 @@ export function partMatrices(
     if (!isIdentityMatrix(matrix)) result.set(node.id, matrix)
   }
   return result
+}
+
+/** `id` and its groups, outermost first. */
+export function nodeChain(project: BoneProject, id: NodeId): NodeId[] {
+  const chain = [id]
+  let parentId = findParentId(project, id)
+  while (parentId && !chain.includes(parentId)) {
+    chain.unshift(parentId)
+    parentId = findParentId(project, parentId)
+  }
+  return chain
+}
+
+/** Every bone's world matrix in a pose (`now`) and in the setup pose. */
+export type BoneWorlds = { now: Map<BoneId, Matrix>; setup: Map<BoneId, Matrix> }
+
+/**
+ * A node's world matrix as drawn (without its own tracks): each node of its chain with its
+ * bone matrix in front, as `displayProjectAt` folds them in.
+ */
+export function drawnMatrix(project: BoneProject, id: NodeId, worlds: BoneWorlds): Matrix {
+  return nodeChain(project, id).reduce(
+    (matrix, nodeId) =>
+      multiplyMatrices(
+        multiplyMatrices(matrix, partMatrixWith(project, nodeId, worlds.now, worlds.setup)),
+        matrixForTransform(project.nodes[nodeId]!.transform),
+      ),
+    IDENTITY,
+  )
 }

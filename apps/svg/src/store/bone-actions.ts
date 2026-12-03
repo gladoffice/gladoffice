@@ -3,6 +3,7 @@
 // (docs/spec/svg-bones.md, Editing): Design mode edits the setup pose, Animate mode keys
 // (or previews) values at the playhead.
 import { boneTip } from '../bones/edit'
+import type { BoneView } from '../bones/edit'
 import { boneWorldMatrices, IDENTITY, setupPose, validIk } from '../bones/pose'
 import type { BoneLocal, Pose } from '../bones/types'
 import { applyMatrix, invertMatrix } from '../model/geometry'
@@ -170,7 +171,7 @@ export function rotateBoneToward(
 
 /** Deletes a bone (one undo step) and drops it from the selection. */
 export function deleteBone(editor: Editor, boneId: BoneId): void {
-  editor.document.execute(RemoveBoneCommand(boneId))
+  editor.document.execute(RemoveBoneCommand(boneId, shownView(editor)))
   if (editor.selection.selectedBoneId === boneId) editor.selection.selectBone(null)
 }
 
@@ -187,9 +188,26 @@ export function addIkToBone(
     : null
 }
 
-/** The Bone dropdown: attaches the nodes to `boneId`, or detaches them for null. */
+/**
+ * What the canvas shows: the playhead, the setup pose in Design mode, and a pose preview
+ * (`displayProject`).
+ */
+function shownView(editor: Editor): BoneView {
+  const patch = editor.posePatch
+  return {
+    time: editor.playback.currentTime,
+    setupPose: editor.mode.mode === 'design',
+    ...(patch ? { patch } : {}),
+  }
+}
+
+/**
+ * The Bone dropdown: attaches the nodes to `boneId`, or detaches them for null; they keep
+ * their look as shown.
+ */
 export function setNodesBone(editor: Editor, nodeIds: NodeId[], boneId: BoneId | null): void {
+  const view = shownView(editor)
   editor.document.execute(
-    boneId === null ? DetachNodesCommand(nodeIds) : AttachNodesCommand(nodeIds, boneId),
+    boneId === null ? DetachNodesCommand(nodeIds, view) : AttachNodesCommand(nodeIds, boneId, view),
   )
 }

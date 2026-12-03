@@ -11,10 +11,30 @@ import {
   matrixForTransform,
   multiplyMatrices,
 } from '../model/geometry'
+import { sampledProjectAt } from '../engine/apply'
 import type { Matrix } from '../model/geometry'
-import type { NodeId, Vec2 } from '../model/types'
-import { boneWorldMatrices, IDENTITY, isBoneDescendant, isIdentityMatrix, setupPose } from './pose'
-import type { Bone, BoneId, BoneLocal, BoneNode, BoneProject, IkConstraint } from './types'
+import type { NodeId, Transform, Vec2 } from '../model/types'
+import {
+  boneWorldMatrices,
+  drawnMatrix,
+  IDENTITY,
+  isBoneDescendant,
+  isIdentityMatrix,
+  nodeChain,
+  partMatrixWith,
+  poseAt,
+  setupPose,
+} from './pose'
+import type { BoneWorlds } from './pose'
+import type {
+  Bone,
+  BoneId,
+  BoneLocal,
+  BoneNode,
+  BoneProject,
+  IkConstraint,
+  PosePatch,
+} from './types'
 
 type BoneSetupPatch = Partial<Pick<Bone, 'x' | 'y' | 'rotation' | 'length'>>
 
@@ -50,9 +70,16 @@ function placeDelta(before: BoneLocal, after: BoneLocal): PlaceDelta | null {
 /**
  * Shifts the `x`, `y` and `rotation` tracks of every bone and node whose setup place changed
  * from `before` to `after` by the same change, so their animation keeps its shape
- * (docs/spec/svg-bones.md, Editing).
+ * (docs/spec/svg-bones.md, Editing). A layer's scale keys scale by its setup scale's factor,
+ * or by `givenScales` for the layers it names.
  */
-function shiftTracks(before: BoneProject, after: BoneProject): BoneProject {
+type ScaleFactors = Partial<Record<'scaleX' | 'scaleY', number>>
+
+function shiftTracks(
+  before: BoneProject,
+  after: BoneProject,
+  givenScales?: ReadonlyMap<NodeId, ScaleFactors>,
+): BoneProject {
   if (after.tracks.length === 0) return after
   const bones = new Map<BoneId, PlaceDelta>()
   for (const [id, bone] of Object.entries(after.bones ?? {})) {
@@ -61,17 +88,42 @@ function shiftTracks(before: BoneProject, after: BoneProject): BoneProject {
     if (delta) bones.set(id, delta)
   }
   const nodes = new Map<NodeId, PlaceDelta>()
+  // a layer's scale keys are scaled by the same factor as its scale
+  const scales = new Map<NodeId, ScaleFactors>()
   if (after.nodes !== before.nodes) {
     for (const [id, node] of Object.entries(after.nodes)) {
       const old = before.nodes[id]
-      const delta =
-        old && old.transform !== node.transform ? placeDelta(old.transform, node.transform) : null
+      if (!old || old.transform === node.transform) continue
+      const delta = placeDelta(old.transform, node.transform)
       if (delta) nodes.set(id, delta)
+      let factor: ScaleFactors = {}
+      if (givenScales?.has(id)) factor = givenScales.get(id)!
+      else
+        for (const key of ['scaleX', 'scaleY'] as const)
+          if (node.transform[key] !== old.transform[key] && old.transform[key] !== 0)
+            factor[key] = node.transform[key] / old.transform[key]
+      if (Object.keys(factor).length > 0) scales.set(id, factor)
     }
   }
-  if (bones.size === 0 && nodes.size === 0) return after
+  if (bones.size === 0 && nodes.size === 0 && scales.size === 0) return after
   let changed = false
   const tracks = after.tracks.map((track) => {
+    if (
+      track.boneId === undefined &&
+      (track.property === 'scaleX' || track.property === 'scaleY')
+    ) {
+      const factor = scales.get(track.nodeId)?.[track.property]
+      if (!factor) return track
+      changed = true
+      return {
+        ...track,
+        keyframes: track.keyframes.map((keyframe) =>
+          typeof keyframe.value === 'number'
+            ? { ...keyframe, value: keyframe.value * factor }
+            : keyframe,
+        ),
+      }
+    }
     const delta = track.boneId === undefined ? nodes.get(track.nodeId) : bones.get(track.boneId)
     const shift = delta?.[track.property as keyof PlaceDelta]
     if (!shift) return track
@@ -133,24 +185,28 @@ export function renameBone(project: BoneProject, boneId: BoneId, name: string): 
   return withBones(project, { ...project.bones, [boneId]: { ...bone, name } })
 }
 
-function detachIds(project: BoneProject, ids: Set<NodeId>): BoneProject {
-  if (ids.size === 0) return project
-  const nodes = { ...project.nodes }
-  for (const id of ids) {
-    const { boneId: _boneId, ...node } = nodes[id] as BoneNode & { boneId?: BoneId }
-    nodes[id] = node as BoneNode
-  }
-  return { ...project, nodes }
-}
-
 /**
  * Deletes a bone: its children move to its parent keeping their world place, its parts are
- * detached (they keep the setup look), its tracks and every IK constraint using it go.
+ * detached keeping their look in `view` (the view on screen, as `detachNodes`), its tracks
+ * and every IK constraint using it go.
  */
-export function removeBone(project: BoneProject, boneId: BoneId): BoneProject {
-  const bones = project.bones ?? {}
-  const bone = bones[boneId]
+export function removeBone(
+  project: BoneProject,
+  boneId: BoneId,
+  view: BoneView = DESIGN_VIEW,
+): BoneProject {
+  const bone = project.bones?.[boneId]
   if (!bone) return project
+  const parts = Object.values(project.nodes)
+    .filter((node) => node.boneId === boneId)
+    .map((node) => node.id)
+  // their look is matched in the document after the deletion (its IK gone too)
+  return keepLook(project, removeBoneOnly(withBone(project, parts, null), boneId), parts, view)
+}
+
+function removeBoneOnly(project: BoneProject, boneId: BoneId): BoneProject {
+  const bones = project.bones ?? {}
+  const bone = bones[boneId]!
   const world = setupWorld(project)
   const parentId = bone.parentId && bones[bone.parentId] ? bone.parentId : null
   const parentWorld = (parentId && world.get(parentId)) || IDENTITY
@@ -163,13 +219,8 @@ export function removeBone(project: BoneProject, boneId: BoneId): BoneProject {
         ? { ...item, parentId, ...localFor(parentWorld, world.get(id)!, item.rotation) }
         : item
   }
-  const parts = new Set(
-    Object.values(project.nodes)
-      .filter((node) => node.boneId === boneId)
-      .map((node) => node.id),
-  )
   return shiftTracks(project, {
-    ...detachIds(project, parts),
+    ...project,
     bones: nextBones,
     boneOrder: (project.boneOrder ?? []).filter((id) => id !== boneId),
     tracks: project.tracks.filter((track) => track.boneId !== boneId),
@@ -227,10 +278,17 @@ function carryNode(project: BoneProject, node: BoneNode, delta: Matrix): BoneNod
   const parent = getNodeParentWorldMatrix(project, node.id)
   const parentInverse = invertMatrix(parent)
   if (!parentInverse) return node
-  const matrix = multiplyMatrices(
-    multiplyMatrices(multiplyMatrices(parentInverse, delta), parent),
-    matrixForTransform(node.transform),
+  return nodeWithOwnMatrix(
+    node,
+    multiplyMatrices(
+      multiplyMatrices(multiplyMatrices(parentInverse, delta), parent),
+      matrixForTransform(node.transform),
+    ),
   )
+}
+
+/** The node with `matrix` as its own transform; its anchor and whole turns kept. */
+function nodeWithOwnMatrix(node: BoneNode, matrix: Matrix): BoneNode {
   const { transform } = decomposeMatrix(matrix)
   // Whole turns are kept, so the rotation (and its track shift) is the change, not a wrap.
   const rotation =
@@ -302,21 +360,154 @@ export function moveBoneTo(
   return setBoneSetup(project, boneId, { x: local.x, y: local.y }, options)
 }
 
-/** Attaches existing nodes to an existing bone. */
-export function attachNodes(project: BoneProject, nodeIds: NodeId[], boneId: BoneId): BoneProject {
-  if (!project.bones?.[boneId]) return project
-  const ids = nodeIds.filter((id) => project.nodes[id] && project.nodes[id].boneId !== boneId)
-  if (ids.length === 0) return project
+/** Everything in front of a node's own matrix as drawn: its groups as drawn, then its bone matrix. */
+function frontMatrix(project: BoneProject, id: NodeId, worlds: BoneWorlds): Matrix {
+  const parentId = findParentId(project, id)
+  return multiplyMatrices(
+    parentId ? drawnMatrix(project, parentId, worlds) : IDENTITY,
+    partMatrixWith(project, id, worlds.now, worlds.setup),
+  )
+}
+
+const sameMatrix = (a: Matrix, b: Matrix) =>
+  (['a', 'b', 'c', 'd', 'e', 'f'] as const).every((key) => Math.abs(a[key] - b[key]) < 1e-9)
+
+/**
+ * What is on screen, as `displayProjectAt` draws it: animated layers at `time`, and the bones
+ * in the setup pose with IK solved (Design mode) or at `time` (Animate mode).
+ */
+export interface BoneView {
+  time: number
+  setupPose: boolean
+  /**
+   * A pose preview on screen (posed with auto-key off), as `displayProjectAt` takes it. The
+   * look kept is the one shown with it; an edit ends the preview.
+   */
+  patch?: PosePatch
+}
+
+/** Design mode's view at the start, the one the agent's ops act in. */
+export const DESIGN_VIEW: BoneView = { time: 0, setupPose: true }
+
+function shownIn(project: BoneProject, view: BoneView) {
+  const pose = poseAt(project, view.setupPose ? null : view.time, view.patch)
+  return {
+    project: sampledProjectAt(project, view.time),
+    worlds: { now: boneWorldMatrices(project, pose), setup: setupWorld(project) },
+  }
+}
+
+/**
+ * The own transform that shows as `shown` once its animated values are put back: places and
+ * turns change by the same amount, scales by the same factor (their keys too, shiftTracks);
+ * the skew, never animated, is the shown one (none when `shown` has none). The factor is the
+ * shown scales' (`scales`), so keys carry it even where the setup scale is 0.
+ */
+function baseFor(
+  node: BoneNode,
+  before: Transform,
+  shown: Transform,
+): { node: BoneNode; scales: ScaleFactors } {
+  const transform: Transform = { ...node.transform }
+  const scales: ScaleFactors = {}
+  for (const key of ['x', 'y', 'rotation', 'anchorX', 'anchorY'] as const)
+    transform[key] += shown[key] - before[key]
+  for (const key of ['scaleX', 'scaleY'] as const) {
+    if (shown[key] === before[key]) continue
+    if (before[key] === 0) transform[key] = shown[key]
+    else {
+      scales[key] = shown[key] / before[key]
+      transform[key] *= scales[key]
+    }
+  }
+  if (shown.skewX) transform.skewX = shown.skewX
+  else delete transform.skewX
+  return { node: { ...node, transform }, scales }
+}
+
+/**
+ * `after` is `before` with the bone of `ids` set or removed (and perhaps a bone deleted).
+ * Rewrites the own transform of each of `ids`, and of the attached nodes inside them, so
+ * that they look in `after` as they did in `before`, in the view on screen (svg-bones.md,
+ * Binding); their `x`, `y` and `rotation` tracks shift by the same change.
+ */
+function keepLook(
+  before: BoneProject,
+  after: BoneProject,
+  ids: NodeId[],
+  view: BoneView,
+): BoneProject {
+  if (ids.length === 0) return after
+  const old = shownIn(before, view)
+  // the edit ends a pose preview (the editor drops it with any change to the document), so
+  // the result is placed in the pose shown after it
+  const now = shownIn(after, { time: view.time, setupPose: view.setupPose })
+  const shownNodes = { ...now.project.nodes }
+  const shown = { ...now.project, nodes: shownNodes }
+  const nodes = { ...after.nodes }
+  const scales = new Map<NodeId, ScaleFactors>()
+  const rebound = new Set(ids)
+  const affected = Object.keys(before.nodes)
+    .map((id) => nodeChain(before, id))
+    .filter(
+      (chain) =>
+        (rebound.has(chain.at(-1)!) || before.nodes[chain.at(-1)!]!.boneId) &&
+        chain.some((id) => rebound.has(id)),
+    )
+    .sort((a, b) => a.length - b.length)
+    .map((chain) => chain.at(-1)!)
+  for (const id of affected) {
+    if (!nodes[id]) continue
+    const front = frontMatrix(shown, id, now.worlds)
+    if (sameMatrix(front, frontMatrix(old.project, id, old.worlds))) continue
+    const inverse = invertMatrix(front)
+    if (!inverse) continue
+    const was = shownNodes[id]!
+    shownNodes[id] = nodeWithOwnMatrix(
+      was,
+      multiplyMatrices(inverse, drawnMatrix(old.project, id, old.worlds)),
+    )
+    const based = baseFor(nodes[id]!, was.transform, shownNodes[id]!.transform)
+    nodes[id] = based.node
+    scales.set(id, based.scales)
+  }
+  return shiftTracks(after, { ...after, nodes }, scales)
+}
+
+function withBone(project: BoneProject, ids: NodeId[], boneId: BoneId | null): BoneProject {
   const nodes = { ...project.nodes }
-  for (const id of ids) nodes[id] = { ...nodes[id], boneId }
+  for (const id of ids) {
+    const { boneId: _old, ...node } = nodes[id] as BoneNode & { boneId?: BoneId }
+    nodes[id] = (boneId ? { ...node, boneId } : node) as BoneNode
+  }
   return { ...project, nodes }
 }
 
-export function detachNodes(project: BoneProject, nodeIds: NodeId[]): BoneProject {
-  return detachIds(
-    project,
-    new Set(nodeIds.filter((id) => project.nodes[id]?.boneId !== undefined)),
-  )
+/**
+ * Attaches existing nodes to an existing bone; they keep their look in `view`, the view on
+ * screen (default: Design mode's).
+ */
+export function attachNodes(
+  project: BoneProject,
+  nodeIds: NodeId[],
+  boneId: BoneId,
+  view: BoneView = DESIGN_VIEW,
+): BoneProject {
+  if (!project.bones?.[boneId]) return project
+  const ids = nodeIds.filter((id) => project.nodes[id] && project.nodes[id].boneId !== boneId)
+  if (ids.length === 0) return project
+  return keepLook(project, withBone(project, ids, boneId), ids, view)
+}
+
+/** Detaches nodes from their bones; they keep their look in `view`, as `attachNodes`. */
+export function detachNodes(
+  project: BoneProject,
+  nodeIds: NodeId[],
+  view: BoneView = DESIGN_VIEW,
+): BoneProject {
+  const ids = nodeIds.filter((id) => project.nodes[id]?.boneId !== undefined)
+  if (ids.length === 0) return project
+  return keepLook(project, withBone(project, ids, null), ids, view)
 }
 
 /**

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { pathDataToCubicPaths } from '../engine/path'
+import { drawnMarkers } from './markers'
 import type { NodeId, Paint, Project, SceneNode, Transform, Vec2 } from './types'
 
 export interface BBox {
@@ -245,18 +247,37 @@ export function getNodeWorldMatrix(
   )
 }
 
+/** The box of `points`, in one loop (a spread of many points overflows the call stack). */
 function boundsFromPoints(points: Vec2[]): BBox {
   if (points.length === 0) return { x: 0, y: 0, width: 0, height: 0 }
-  const xs = points.map((point) => point.x)
-  const ys = points.map((point) => point.y)
-  const minX = Math.min(...xs)
-  const minY = Math.min(...ys)
-  return {
-    x: minX,
-    y: minY,
-    width: Math.max(...xs) - minX,
-    height: Math.max(...ys) - minY,
+  let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity]
+  for (const { x, y } of points) {
+    if (x < minX) minX = x
+    if (x > maxX) maxX = x
+    if (y < minY) minY = y
+    if (y > maxY) maxY = y
   }
+  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY }
+}
+
+/**
+ * Points whose box holds the whole path: every segment as cubics (arcs as SVG draws them,
+ * radii, large-arc and sweep flags included; smooth curves with their reflected controls)
+ * and their control points, which a cubic never leaves (a straight segment adds its ends
+ * alone). Unparsable data falls back to its end and control points as written.
+ */
+function pathHull(path: string): Vec2[] {
+  const cubics = pathDataToCubicPaths(path)
+  if (!cubics) return pathPoints(path)
+  const points: Vec2[] = []
+  for (const cubic of cubics)
+    cubic.vertices.forEach((vertex, index) => {
+      points.push(vertex)
+      for (const tangent of [cubic.inTangents[index]!, cubic.outTangents[index]!])
+        if (tangent.x !== 0 || tangent.y !== 0)
+          points.push({ x: vertex.x + tangent.x, y: vertex.y + tangent.y })
+    })
+  return points
 }
 
 function pathPoints(path: string): Vec2[] {
@@ -337,12 +358,26 @@ function pathPoints(path: string): Vec2[] {
     if (upper === 'A') {
       if (!hasNumbers(7)) break
       const base = cursor
-      const radiusX = Math.abs(read())
-      const radiusY = Math.abs(read())
-      read()
+      let radiusX = Math.abs(read())
+      let radiusY = Math.abs(read())
+      const turn = (read() * Math.PI) / 180
       read()
       read()
       cursor = readPoint(relative, base)
+      if (radiusX > 0 && radiusY > 0) {
+        // radii too small to join the ends are scaled up, as SVG draws them (SVG 2, B.2.5)
+        const halfX = (base.x - cursor.x) / 2
+        const halfY = (base.y - cursor.y) / 2
+        const along = Math.cos(turn) * halfX + Math.sin(turn) * halfY
+        const across = -Math.sin(turn) * halfX + Math.cos(turn) * halfY
+        const scale = Math.sqrt((along / radiusX) ** 2 + (across / radiusY) ** 2)
+        if (scale > 1) {
+          radiusX *= scale
+          radiusY *= scale
+        }
+        // a turned ellipse reaches as far as its larger radius in any direction
+        if (Math.abs(Math.sin(turn)) > 1e-12) radiusX = radiusY = Math.max(radiusX, radiusY)
+      }
       points.push(
         { x: base.x - radiusX, y: base.y - radiusY },
         { x: base.x + radiusX, y: base.y + radiusY },
@@ -376,7 +411,7 @@ function localPoints(node: SceneNode): Vec2[] {
     case 'polygon':
       return node.points
     case 'path':
-      return pathPoints(node.d)
+      return pathHull(node.d)
     case 'text': {
       const width = node.text.length * node.fontSize * 0.6
       const startX =
@@ -404,12 +439,50 @@ function localPoints(node: SceneNode): Vec2[] {
 }
 
 function unionBounds(boxes: BBox[]): BBox {
-  if (boxes.length === 0) return { x: 0, y: 0, width: 0, height: 0 }
-  const minX = Math.min(...boxes.map((box) => box.x))
-  const minY = Math.min(...boxes.map((box) => box.y))
-  const maxX = Math.max(...boxes.map((box) => box.x + box.width))
-  const maxY = Math.max(...boxes.map((box) => box.y + box.height))
-  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY }
+  return boundsFromPoints(
+    boxes.flatMap((box) => [
+      { x: box.x, y: box.y },
+      { x: box.x + box.width, y: box.y + box.height },
+    ]),
+  )
+}
+
+/**
+ * How far a shape's paint reaches past its outline: half the stroke width, times its miter
+ * limit for a miter join (its kept `stroke-miterlimit`, else SVG's 4) and √2 for square caps;
+ * its end markers (each a box four stroke widths across around the end) reach 4√2 widths.
+ */
+function strokeReach(node: SceneNode): number {
+  if (!node.stroke || !(node.stroke.width > 0)) return 0
+  const kept = Number.parseFloat(node.attrs?.['stroke-miterlimit'] ?? '')
+  const miter = Number.isFinite(kept) && kept >= 1 ? kept : 4
+  const factor = Math.max(
+    node.stroke.join === 'miter' ? miter : 1,
+    node.stroke.cap === 'square' ? Math.SQRT2 : 1,
+  )
+  const markers = Object.keys(drawnMarkers(node)).length > 0 ? 8 * Math.SQRT2 : 0
+  return (node.stroke.width / 2) * Math.max(factor, markers)
+}
+
+/** `box` grown by `pad` on every side, as its four corners. */
+function paddedCorners(box: BBox, pad: number): Vec2[] {
+  const [left, top, right, bottom] = [
+    box.x - pad,
+    box.y - pad,
+    box.x + box.width + pad,
+    box.y + box.height + pad,
+  ]
+  return [
+    { x: left, y: top },
+    { x: right, y: top },
+    { x: right, y: bottom },
+    { x: left, y: bottom },
+  ]
+}
+
+/** `painted`: the box holds each shape's stroke too (strokeReach), not its outline alone. */
+interface BoxOptions {
+  painted?: boolean
 }
 
 function bboxWithParent(
@@ -417,6 +490,7 @@ function bboxWithParent(
   id: NodeId,
   parentMatrix: Matrix,
   visited: Set<NodeId>,
+  options: BoxOptions = {},
 ): BBox {
   const node = project.nodes[id]
   if (!node || visited.has(id)) return { x: 0, y: 0, width: 0, height: 0 }
@@ -426,7 +500,7 @@ function bboxWithParent(
   if (node.type === 'group') {
     const childBoxes = node.children
       .filter((childId) => project.nodes[childId])
-      .map((childId) => bboxWithParent(project, childId, matrix, new Set(visited)))
+      .map((childId) => bboxWithParent(project, childId, matrix, new Set(visited), options))
     if (childBoxes.length > 0) return unionBounds(childBoxes)
     const anchor = applyMatrix(matrix, {
       x: node.transform.anchorX,
@@ -434,6 +508,12 @@ function bboxWithParent(
     })
     return { x: anchor.x, y: anchor.y, width: 0, height: 0 }
   }
+
+  const pad = options.painted ? strokeReach(node) : 0
+  if (pad > 0)
+    return boundsFromPoints(
+      paddedCorners(getNodeLocalBBox(node)!, pad).map((point) => applyMatrix(matrix, point)),
+    )
 
   if (node.type === 'ellipse') {
     const center = applyMatrix(matrix, { x: 0, y: 0 })
@@ -459,14 +539,18 @@ export function getNodeLocalBBox(node: SceneNode): BBox | null {
 }
 
 /** A layer's box in its own coordinates; a group's spans its contents. */
-export function getNodeOwnBBox(project: Project, id: NodeId): BBox {
+export function getNodeOwnBBox(project: Project, id: NodeId, options: BoxOptions = {}): BBox {
   const node = project.nodes[id]
   if (!node) return { x: 0, y: 0, width: 0, height: 0 }
   if (node.type === 'foreign') return node.bbox ?? { x: 0, y: 0, width: 0, height: 0 }
-  if (node.type !== 'group') return getNodeLocalBBox(node)!
+  if (node.type !== 'group') {
+    const box = getNodeLocalBBox(node)!
+    const pad = options.painted ? strokeReach(node) : 0
+    return pad > 0 ? boundsFromPoints(paddedCorners(box, pad)) : box
+  }
   const boxes = node.children
     .filter((childId) => project.nodes[childId])
-    .map((childId) => bboxWithParent(project, childId, IDENTITY, new Set([id])))
+    .map((childId) => bboxWithParent(project, childId, IDENTITY, new Set([id]), options))
   return unionBounds(boxes)
 }
 

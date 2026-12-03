@@ -2,6 +2,7 @@
 import type { FormatVersion } from '@gladoffice/gladformat/version'
 import type { JsonLinesLayout } from '@gladoffice/platform/json-lines'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { TooManyFramesError } from '../bones/bake'
 import type { TranslationMessage } from '../i18n'
 import { readAssetMetadata, rigAsset } from '../library/asset-import'
 import { ASSET_NAMESPACE } from '../library/index'
@@ -127,7 +128,15 @@ function artworkMatches(text: string, element: Element, project: Project): boole
   const rest = text.replace(metadata[0], () => '')
   const hash = element.getAttribute('hash')
   if (hash !== null) return artworkHash(rest) === hash
-  return prettySvg(rest.replaceAll('\r\n', '\n')) === prettySvg(savedArtwork(project))
+  let own: string
+  try {
+    own = savedArtwork(project)
+  } catch (error) {
+    // a model this version cannot write (too many frames to sample) still opens
+    if (error instanceof TooManyFramesError) return false
+    throw error
+  }
+  return prettySvg(rest.replaceAll('\r\n', '\n')) === prettySvg(own)
 }
 
 interface OpenedSvg {

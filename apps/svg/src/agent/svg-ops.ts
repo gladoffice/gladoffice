@@ -26,6 +26,7 @@ export { SVG_OP_NAMES, svgOpCatalogBody, svgGuide } from './svg-ops-catalog'
 export type { SvgOpGroup, SvgOpName } from './svg-ops-catalog'
 
 export { describeSvg, type DescribeOptions } from './describe'
+export { newChecks } from './animation-check'
 export { SVG_GUIDE_INTRO, svgGuideHowTo, svgGuideTopics }
 
 // ── running a batch ────────────────────────────────────────────────────

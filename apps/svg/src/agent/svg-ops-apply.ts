@@ -14,7 +14,7 @@ import {
   reparentBone,
   setBoneSetup,
 } from '../bones/edit'
-import { isBoneDescendant } from '../bones/pose'
+import { isBoneDescendant, validIk } from '../bones/pose'
 import { arePathDataCompatible } from '../engine/interpolate'
 import { parsePathData } from '../engine/path'
 import type { AnchorRef } from '../engine/path-edit'
@@ -274,10 +274,12 @@ function addNode(
 
 /** Points in the parent's space as a polygon's local points, placed at their box. */
 function placePoints(points: Vec2[]) {
-  const minX = Math.min(...points.map((p) => p.x))
-  const minY = Math.min(...points.map((p) => p.y))
-  const maxX = Math.max(...points.map((p) => p.x))
-  const maxY = Math.max(...points.map((p) => p.y))
+  // in a loop: a spread of many points overflows the call stack
+  let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity]
+  for (const { x, y } of points) {
+    ;[minX, maxX] = [Math.min(minX, x), Math.max(maxX, x)]
+    ;[minY, maxY] = [Math.min(minY, y), Math.max(maxY, y)]
+  }
   return {
     transform: { x: minX, y: minY, anchorX: (maxX - minX) / 2, anchorY: (maxY - minY) / 2 },
     points: points.map((p) => ({ x: p.x - minX, y: p.y - minY })),
@@ -302,15 +304,63 @@ const UPDATE_FIELDS: Record<SceneNode['type'], string[]> = {
   foreign: [],
 }
 
+/** `Try: {…}`: a correct op for the case an error names, to copy (svg-bones.md, Checks for agents). */
+const tryOp = (op: Record<string, unknown>) => ` Try: ${JSON.stringify(op)}`
+
+/** The key op `op` with `fields` in place of its target and property, for a `Try:` example. */
+function keyOpExample(op: Fields, fields: Record<string, unknown>): Record<string, unknown> {
+  const { node: _node, bone: _bone, ...rest } = op
+  return { ...rest, ...fields }
+}
+
+/** The example with a number (0) for every key value that is not one, as a rotation takes. */
+function numericValues(example: Record<string, unknown>): Record<string, unknown> {
+  const number = (value: unknown) => (typeof value === 'number' ? value : 0)
+  const keys = Array.isArray(example.keys)
+    ? example.keys.map((key) =>
+        key && typeof key === 'object' ? { ...key, value: number((key as Fields).value) } : key,
+      )
+    : example.keys
+  return {
+    ...example,
+    ...('value' in example ? { value: number(example.value) } : {}),
+    ...(keys !== undefined ? { keys } : {}),
+  }
+}
+
+/**
+ * The `Try:` for a key op naming a property a bone cannot take: setKeys on its rotation; an
+ * op on existing keys (moveKey, removeKeys, removeTrack) on a bone property whose track has
+ * the keys it names, or none when no such track exists.
+ */
+function boneKeyExample(project: Project, op: Fields, bone: string): string {
+  if (op.op === 'setKeys')
+    return tryOp(numericValues(keyOpExample(op, { bone, property: 'rotation' })))
+  const times =
+    op.op === 'moveKey' ? [op.time] : op.op === 'removeKeys' ? (op.times as unknown[]) : []
+  const property = BONE_PROPERTIES.find((candidate) => {
+    const track = trackOf(project, { boneId: bone }, candidate)
+    return track && times.every((at) => track.keyframes.some((key) => key.time === at))
+  })
+  return property ? tryOp(keyOpExample(op, { bone, property })) : ''
+}
+
 function keyTarget(project: Project, op: Fields): TrackTarget {
   const node = s(op, 'node')
   const bone = s(op, 'bone')
-  if ((node === undefined) === (bone === undefined))
-    throw new OpError('give either node or bone (one of them)')
+  if ((node === undefined) === (bone === undefined)) {
+    // both: keep the bone when it can take the property; neither: name a layer
+    const boneFits =
+      bone !== undefined && BONE_PROPERTIES.includes(op.property as AnimatableProperty)
+    const target = boneFits ? { bone } : { node: node ?? project.rootIds[0] ?? 'layer' }
+    throw new OpError(`give either node or bone (one of them).${tryOp(keyOpExample(op, target))}`)
+  }
   if (bone !== undefined) {
     boneOf(project, bone)
     if (!BONE_PROPERTIES.includes(op.property as AnimatableProperty))
-      throw new OpError(`a bone animates x, y and rotation only, not ${String(op.property)}`)
+      throw new OpError(
+        `a bone animates x, y and rotation only, not ${String(op.property)}; to change a part, key its layer.${boneKeyExample(project, op, bone)}`,
+      )
     return { boneId: bone }
   }
   nodeOf(project, node!)
@@ -745,14 +795,25 @@ export const APPLY: Record<SvgOpName, Apply> = {
       }),
     ).apply(project)
   },
-  setKeys(project, op) {
+  setKeys(project, op, context) {
     const target = keyTarget(project, op)
     const prop = op.property as AnimatableProperty
+    const chain =
+      typeof target !== 'string' && prop === 'rotation'
+        ? validIk(project).find((constraint) => constraint.boneIds.includes(target.boneId))
+        : undefined
+    if (chain) {
+      const goal = project.bones![chain.targetId]!
+      context.warnings.push({
+        code: 'ik_ignores_keys',
+        message: `the IK "${chain.id}" solves ${chain.boneIds.join(' and ')}, so these rotation keys are ignored while it is on: move the limb by keying its target "${goal.id}".${tryOp({ op: 'setKeys', bone: goal.id, property: 'x', keys: [{ time: 0, value: Math.round(goal.x * 100) / 100 }] })}`,
+      })
+    }
     let next = project
     for (const key of op.keys as { time: number; value: unknown; easing?: unknown }[]) {
       if (key.time > project.duration)
         throw new OpError(
-          `a key at ${key.time} ms is past the duration (${project.duration} ms); lengthen it with setTiming first`,
+          `a key at ${key.time} ms is past the duration (${project.duration} ms); lengthen it with setTiming first.${tryOp({ op: 'setTiming', duration: Math.ceil((op.keys as { time: number }[]).reduce((most, k) => Math.max(most, k.time), 0)) })}`,
           'out_of_range',
           { valid_range: [0, project.duration] },
         )
@@ -827,7 +888,9 @@ export const APPLY: Record<SvgOpName, Apply> = {
     if (parent !== null) {
       boneOf(project, parent)
       if (parent === bone.id || isBoneDescendant(project, parent, bone.id))
-        throw new OpError(`"${parent}" is "${bone.id}" or under it; a bone cannot go under itself`)
+        throw new OpError(
+          `"${parent}" is "${bone.id}" or under it; a bone cannot go under itself.${tryOp({ op: 'reparentBone', id: bone.id, parent: null })}`,
+        )
     }
     return reparentBone(project, bone.id, parent)
   },
@@ -852,11 +915,20 @@ export const APPLY: Record<SvgOpName, Apply> = {
       boneId: bone.id,
       ...(op.oneBone === true ? { oneBone: true } : {}),
     })
-    if (next === project)
-      throw new OpError(`"${bone.id}" or its parent already has IK; remove that constraint first`)
+    if (next === project) {
+      const parentId = op.oneBone === true ? null : bone.parentId
+      const existing = (project.ik ?? []).find((constraint) =>
+        constraint.boneIds.some((id) => id === bone.id || id === parentId),
+      )
+      throw new OpError(
+        `"${bone.id}" or its parent already has IK${existing ? ` ("${existing.id}", target "${existing.targetId}": key that target to move the limb)` : ''}; remove that constraint first.${tryOp({ op: 'removeIk', id: existing?.id ?? 'ik' })}`,
+      )
+    }
     context.created.push(id, targetId)
     const chain = next.ik!.find((constraint) => constraint.id === id)!.boneIds
-    const ignored = chain.filter((boneId) => trackOf(next, { boneId }, 'rotation')?.keyframes.length)
+    const ignored = chain.filter(
+      (boneId) => trackOf(next, { boneId }, 'rotation')?.keyframes.length,
+    )
     if (ignored.length)
       context.warnings.push({
         code: 'ik_ignores_keys',
