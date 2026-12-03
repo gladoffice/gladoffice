@@ -57,9 +57,11 @@ export interface PictureAgentHost {
   undo(): void
   /**
    * the editor takes no input while on (its long-action busy state): a batch's history step
-   * stays open while it awaits a fill or a model, and a manual edit then would join it
+   * stays open while it awaits a fill or a model, and a manual edit then would join it. On:
+   * resolves once what was under way has ended and landed (a held stroke, a text commit
+   * waiting for its font, another long action), so none of it joins the batch
    */
-  busy?(on: boolean): void
+  busy?(on: boolean): void | Promise<void>
   /** a dictionary string in the interface language (English without it) */
   name?(key: Key): string
   /** the interface language (an `@gladoffice/i18n` code; English without it): late step names */
@@ -203,10 +205,10 @@ export function createPictureAgentSurface(
     // the late strings' language arrives first, so a step named by one is in it
     const late = await lateTexts(host.lang?.() ?? 'en')
     host.finishPending()
+    // no manual edit while the batch runs: it would join the batch's open step (and its undo)
+    await host.busy?.(true)
     const doc = host.doc()
     const selection = doc.selection
-    // no manual edit while the batch runs: it would join the batch's open step (and its undo)
-    host.busy?.(true)
     let result: Awaited<ReturnType<typeof applyImageOps>>
     try {
       result = await applyImageOps(doc, ops, { ...env(run), late })

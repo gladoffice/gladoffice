@@ -1586,7 +1586,7 @@ style dialog show on the canvas and undo in one step`
 - **Vertical text:** an orientation toggle in the Text options; columns run top to bottom,
   the lines right to left; Latin letters stay upright (`writing-mode: vertical-rl`,
   `text-orientation: mixed`) as the browser sets them.
-- **Effects:** Stroke (width 0–50 px, colour) and Shadow (offset x and y, blur, colour,
+- **Effects:** Stroke (width 0–250 px, Photoshop's largest, so a stroke scaled with the picture keeps its width when drawn again and in a PSD; colour) and Shadow (offset x and y, blur, colour,
   opacity), set in the Text options and drawn when the text is committed.
 - **Runs in vertical text** (2026-11-23): each piece is drawn in its run's font, size and
   colour; a column is as wide as 1.25 times the largest size in it, the columns placed
@@ -1794,7 +1794,10 @@ decodes to the same pixels and a Deflate TIFF opens again`.
   shape's geometry and stroke. The side typed last is the master (Keep proportions on): its
   factor scales the sources and the other side is rounded from it, so 100 × 300 with the height
   200 is 67 × 200 and still a uniform resize (the factor is the dialog's, never worked out again
-  from the rounded side). The dialog loads on use.
+  from the rounded side). A resize is uniform only when its factor gives both sides, rounded:
+  a side capped at the largest one (`MAX_SIDE`), or an AI's percent that disagrees with its
+  sides, changes the proportions, and the sources are handled as for such a resize. The dialog
+  loads on use.
 - **Rotate and flip the image** (Image menu, after Image size…; owner decision,
   2026-11-13, usability review finding 1.3): five rows, **Rotate 90° left**, **Rotate 90°
   right**, **Rotate 180°**, **Flip horizontally** and **Flip vertically** (the Move tool's
@@ -2000,18 +2003,20 @@ one chunk on use; the worker side stays out`.
       runs in its batch and is applied at once (no background job); it resolves the stack layer
       too, its `scale` is the enum 1, 2 or 4 in the schema (3 is refused before the batch runs),
       and stopping the run stops the worker's tiles and commits nothing (the batch rolls back).
-      A held stroke is committed as painted so far before the batch takes the picture
-      (`finishPending`; any other press is dropped), and while an agent's run is under way the
-      editor is busy, as during any long action, so nothing the person does joins the run's
-      undo step or is overwritten by its result. **Busy** has named owners (`hold(owner)`,
-      `release(owner)`: an agent's run, the Upscale dialog, a fill, a filter…): one owner's
-      release never ends another's hold, and a tool's or a mode's code loading has its own
-      flag, never the lock. While anyone holds it, every input that changes the document is
-      refused, classified by what it does, not by its menu: the keys (`changesDocument`:
-      only choosing a tool, the brush's size and hardness, the colours and the view still work;
-      a number key's opacity, a fill or a tool's own key wait), the menus beside File (every row
-      but Copy is off and refused), the Layers column (inert), paste, drops and presses on the
-      canvas.
+      **Busy** (coordinator decision, 2026-12-03): a lock with named owners (`hold(owner)`,
+      `release(owner)`: an agent's run, the Upscale dialog and its result going in, a fill, a
+      filter…); one owner's release never ends another's hold, and a tool's or a mode's code
+      loading has its own flag (`loadingTool`, which also refuses a press), never the lock.
+      *Start:* an agent's batch first **quiesces** (`quiesce`): the press under way ends as its
+      release would, through the tool's own path (a stroke committed as painted so far, a
+      tool's `up` such as Blur's, the press's selection step such as the wand's), every edit
+      still landing is in (`pending`: a text commit or restyle waiting for its font), and no
+      other long action holds the editor; only then does it hold the lock and open its undo
+      group, so nothing earlier joins it. *While held:* the whole editor is inert but the job's
+      notice with its Cancel and Smart Upscale & Enhance's dialog (`inertExcept`), which covers
+      every control (menus and Feather, options, mode buttons, Layers column, frame strip,
+      canvas); the keys, which come to the window, wait too (only the view's and Escape work),
+      and paste and drops are refused.
   - **Engine** (`packages/cutout/src/upscale-tiles.ts`, pure): the model is native ×4. The
     picture is cut into tiles of 256 px, each run with a 34 px margin of real neighbours
     (the model's whole receptive field: 34 3×3 convolutions), and only the tile's own part of
@@ -2084,8 +2089,10 @@ size meanwhile gets the result fitted as a new layer`, `closing the tab asks whi
 text layer is rasterized in the same undo step`, `a stroke held while the job ends is never cut: the
 result waits for its release`, `while a long action runs (an agent's upscale), nothing the
 person does changes the picture`, `a tool's code loading during an agent's run never ends its
-hold: the canvas stays shut`, `a stroke held when an agent's edit starts is committed first: its
-later moves change nothing`, `a text commit still drawing (its font loading) when Enhance ends:
+hold: the canvas stays shut`, `a press held when an agent's edit starts ends as its release would:
+a stroke, Blur's, the wand's selection`, `an agent's edit starts after a text commit waiting for
+its font: the text never joins it`, `a press held is a reason for a recovery copy to wait: held()
+until its release`, `a text commit still drawing (its font loading) when Enhance ends:
 the result is a new layer, the text kept`, `while the dialog is open, no key or paste outside it reaches the picture`,
     `a group's layer changed meanwhile gets the result inside its group`, `a text whose source
 changed meanwhile, with the same pixels, keeps its source: the result is a new layer`, `the
@@ -2119,7 +2126,9 @@ resizes every layer and keeps proportions`, `a resize that keeps the proportions
 text and shape sources with the picture, in one step` (the Text options' lengths too), `a
 resize that changes the proportions keeps the text source and rasterizes the shapes, as
 before`, `Keep proportions with the height typed: the height is the master, the sources still
-scale` (`image-size.test.ts`), `the quality slider
+scale`, `a resize capped at the largest side is not uniform: the sources are handled as for one
+that changes the proportions`, `a text stroke scaled up keeps its width when drawn again and in a
+PSD (up to 250 px)` (`image-size.test.ts`), `the quality slider
 changes the encoded size` (`quality.test.ts`), `ICO holds PNG pictures at 16, 32, 48 and
 256` (`ico.test.ts`), `BMP is 32-bit BGRA and reads back` (`bmp.test.ts`), `an animated GIF
 opens with one layer per frame` and `Export frames writes one PNG per layer into a ZIP`

@@ -237,6 +237,8 @@ export function restyleText(ctx: ToolContext, layer: Layer, spec: TextSpec): Pro
         if (!job.layer.text || !job.spec.value) continue
         const transform = transformOf(job.layer)
         const pixels = await render(job.ctx.doc, job.spec, transform)
+        // the layer stopped being text meanwhile (rasterized): nothing to redraw
+        if (!job.layer.text) continue
         const now = performance.now()
         const join =
           restyled.layer === job.layer && now - restyled.time < 1000 ? restyled.step : null

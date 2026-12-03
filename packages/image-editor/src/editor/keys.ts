@@ -2,7 +2,7 @@
 // The image editor's keys: what each row of the key table does, Enter and Escape
 // (docs/spec/image-editor.md, Code layout).
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
-import { changesDocument, eventKey, findRow, type KeyRow } from '../keys'
+import { eventKey, findRow, type KeyRow } from '../keys'
 import { zoomAbout } from '../view'
 import { contentAwareFill, newLayer } from './actions'
 import { draw } from './canvas'
@@ -208,8 +208,8 @@ export function keyHandlers(ed: EditorState) {
     // Edit image modal that holds the editor is aria-modal too, and keeps every shortcut)
     if (target?.closest('[data-upscale]')) return
     if (e.key === 'Alt') ed.altDown = true
-    // a long action is under way (an agent's run, a fill, Smart Upscale & Enhance's dialog):
-    // nothing the person does changes the document, so the tool's own keys wait too
+    // a long action is under way (Busy): the keys come to the window, past the editor's inert
+    // parts, so they wait here; only the view's keys and Escape (its Cancel) work
     if (!ed.busy && ed.handler?.key?.(e)) return used()
     // the Ctrl/⌘ zoom keys by key or key code, so any layout works (editors.md, Zoom keys)
     if (ed.zoomKey?.(e)?.()) return used()
@@ -218,9 +218,8 @@ export function keyHandlers(ed: EditorState) {
     if (row?.id === 'paste' || row?.id === 'pasteInPlace')
       ed.pasteInPlace = row.id === 'pasteInPlace'
     if (!row || row.passive) return
-    // …and a key that would is used and does nothing; choosing a tool, the brush, the colours
-    // and the view still work (`changesDocument`)
-    if ((ed.busy && changesDocument(row)) || act(ed, actions, row, e)) used()
+    if ((ed.busy && row.section !== 'view' && row.id !== 'cancel') || act(ed, actions, row, e))
+      used()
   }
   function onKeyUp(e: KeyboardEvent) {
     if (e.key === ' ') ed.held = null

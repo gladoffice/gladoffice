@@ -112,12 +112,19 @@ export function resizeUniform(
  * every layer and mask of `doc` resized to `width` × `height`, as one undo step; with the
  * proportions kept, text and shape layers keep their sources, scaled by `k`: the factor of the
  * side the person gave (Keep proportions: the side typed, the other one rounded from it).
- * Without `k`, the proportions are kept when the height is the width's, rounded.
+ * Without `k`, the proportions are kept when the height is the width's, rounded. Uniform only
+ * when `k` gives both sides, rounded and never capped (a side clamped at the largest one, or a
+ * percent that disagrees with the sides given, is a resize that changes the proportions).
  */
-export function imageSize(doc: PictureDoc, width: number, height: number, k?: number): void {
+export function imageSize(
+  doc: PictureDoc,
+  width: number,
+  height: number,
+  k = width / doc.width,
+): void {
   if (width === doc.width && height === doc.height) return
   const resize = (p: Pixels) => resizePixels(p, width, height)
-  if (k !== undefined || Math.round((doc.height * width) / doc.width) === height)
+  if (Math.round(doc.width * k) === width && Math.round(doc.height * k) === height)
     resizeUniform(doc, width, height, resize, 'imageSize', k)
   else doc.resize(width, height, resize, 'imageSize')
 }

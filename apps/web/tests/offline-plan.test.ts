@@ -249,4 +249,32 @@ describe('offline plan', () => {
     expect(found.length).toBeGreaterThanOrEqual(4)
     expect(missing).toEqual([])
   })
+
+  it('every package module the way to Smart Upscale & Enhance loads on use is kept too', () => {
+    // the Crop flyout opens through its press gesture (`@gladoffice/ui/press-menu`), loaded
+    // apart from the editor: each package a module on the way imports on use is an entry
+    const root = fileURLToPath(new URL('../../../', import.meta.url))
+    const route = [
+      'packages/image-editor/src/editor/popups.ts',
+      'packages/image-editor/src/editor/HeadMenus.svelte',
+      ...MODEL_ENTRIES.filter((path) => /\.(ts|svelte)$/.test(path)).map((path) => path.slice(1)),
+    ]
+    const resolve = (specifier: string) => {
+      const [, scope, name, sub] = /^(@gladoffice)\/([^/]+)(?:\/(.+))?$/.exec(specifier)!
+      void scope
+      const manifest = JSON.parse(
+        readFileSync(join(root, 'packages', name!, 'package.json'), 'utf8'),
+      ) as { exports: Record<string, string> }
+      const target = manifest.exports[sub ? `./${sub}` : '.']!
+      return `/packages/${name}/${target.replace(/^\.\//, '')}`
+    }
+    const onUse = route.flatMap((file) =>
+      [...readFileSync(join(root, file), 'utf8').matchAll(/import\('(@gladoffice\/[^']+)'\)/g)].map(
+        (m) => resolve(m[1]!),
+      ),
+    )
+    expect(onUse).toContain('/packages/ui/src/press-menu.ts')
+    const missing = onUse.filter((path) => !MODEL_ENTRIES.some((start) => path.includes(start)))
+    expect(missing).toEqual([])
+  })
 })

@@ -7,6 +7,7 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { tick } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeLayer, PictureDoc } from '../src/doc'
+import { paint } from '../src/packs/paint'
 import { pen } from '../src/packs/pen'
 import { select } from '../src/packs/select'
 import { blank, type Pixels } from '../src/pixels'
@@ -139,10 +140,7 @@ vi.mock('../src/text/open', () => ({
 type Held = { busy: boolean; hold(owner: string): void; release(owner: string): void }
 const contextOf = (component: unknown) => (component as { context(): Held }).context()
 /** whether `el` is inside an inert part of the page (it takes no input) */
-const inert = (el: Element) => {
-  const column = el.closest('.pe-layers') as HTMLElement & { inert?: boolean }
-  return column.inert === true || column.hasAttribute('inert')
-}
+const inert = (el: Element) => !!el.closest('[inert]')
 
 /** the command and the dialog load on use */
 const slow = { timeout: 10_000 }
@@ -492,18 +490,24 @@ describe('Smart Upscale & Enhance', () => {
     expect(doc.selection).toBeNull()
     expect(doc.layers[0]!.opacity).toBe(1)
     expect(paste(root).defaultPrevented).toBe(false)
-    // Edit › Paste is off, and the Layers column takes no input
-    await clickMenu($, 'edit')
-    expect(($('[data-pe-paste]') as HTMLButtonElement).disabled).toBe(true)
-    expect(inert($('[data-pe-new-layer]')!)).toBe(true)
-    await fireEvent.keyDown(root, { key: 'Escape' })
-    // the view's keys and the choice of a tool still work
+    // the whole editor takes no input (the menus, the options and their Feather, the Layers
+    // column, a frame strip, the mode buttons), but the job's notice with its Cancel
+    await tick()
+    for (const part of [
+      '.pe-menubar',
+      '[data-pe-options]',
+      '[data-pe-new-layer]',
+      '[data-pe-canvas]',
+    ])
+      expect(inert($(part)!), part).toBe(true)
+    expect(inert($('.pe-notices')!)).toBe(false)
+    // a tool is not chosen either (its loading or its pending edit could change the picture)
     await fireEvent.keyDown(root, { key: 'b' })
-    expect($('[data-pe-group="brush"][aria-pressed="true"]')).not.toBeNull()
+    expect($('[data-pe-group="brush"][aria-pressed="true"]')).toBeNull()
     // once it is over, the same keys edit again
     ctx.release('agent')
     await tick()
-    expect(inert($('[data-pe-new-layer]')!)).toBe(false)
+    expect(root.querySelector('[inert]')).toBeNull()
     await fireEvent.keyDown(root, { key: 'v' })
     await fireEvent.keyDown(root, { key: '5' })
     expect(doc.layers[0]!.opacity).toBe(0.5)
@@ -514,9 +518,10 @@ describe('Smart Upscale & Enhance', () => {
     const { $, root, component } = mountEditor({ doc, packs: [pen] })
     const ctx = contextOf(component)
     root.focus()
+    // Pen loads its code on first use (the loader once cleared the shared flag); the agent's
+    // run starts while it loads
+    void fireEvent.keyDown(root, { key: 'p' })
     ctx.hold('agent')
-    // Pen loads its code on first use (the loader once cleared the shared flag)
-    await fireEvent.keyDown(root, { key: 'p' })
     await waitFor(
       () => expect($('[data-pe-group="pen"][aria-pressed="true"]')).not.toBeNull(),
       slow,
@@ -538,23 +543,120 @@ describe('Smart Upscale & Enhance', () => {
     expect(ctx.busy).toBe(false)
   })
 
-  it("a stroke held when an agent's edit starts is committed first: its later moves change nothing", async () => {
+  it("a press held when an agent's edit starts ends as its release would: a stroke, Blur's, the wand's selection", async () => {
     const doc = picture()
+    const { $, root, component } = mountEditor({ doc, packs: [paint, select] })
+    const editor = component as unknown as {
+      quiesce(owner: string): Promise<void>
+      held(): boolean
+    }
+    const start = editor.quiesce
+    const canvas = $('[data-pe-canvas]')!
+    const point = { clientX: 199, clientY: 149, pointerId: 1, button: 0 }
+    root.focus()
+    for (const [key, label] of [
+      ['w', 'selectColor'],
+      ['b', 'brush'],
+      ['r', 'blur'],
+    ] as const) {
+      await fireEvent.keyDown(root, { key })
+      await waitFor(
+        () =>
+          expect(
+            $(
+              `[data-pe-group="${key === 'b' ? 'brush' : key === 'r' ? 'blur' : 'select'}"][aria-pressed="true"]`,
+            ),
+          ).not.toBeNull(),
+        slow,
+      )
+      // the tool's code is in once a press takes (a press while it loads is refused)
+      const steps = doc.history.steps.length
+      await waitFor(async () => {
+        await fireEvent.pointerDown(canvas, { ...point, buttons: 1 })
+        expect(editor.held()).toBe(true)
+      }, slow)
+      await fireEvent.pointerMove(canvas, { ...point, clientX: 200, buttons: 1 })
+      // the agent's surface: what is under way ends and lands, then the run holds the editor
+      await start('agent')
+      expect(contextOf(component).busy).toBe(true)
+      // a stroke and the wand's selection are one step each (Blur on flat colour changes nothing)
+      if (label !== 'blur') expect(doc.history.steps.length, label).toBe(steps + 1)
+      expect(editor.held(), label).toBe(false)
+      const landed = doc.history.steps.length
+      const after = [...doc.layers[0]!.pixels.data]
+      // the pointer goes on and is released: nothing more changes
+      await fireEvent.pointerMove(canvas, { ...point, clientX: 201, buttons: 1 })
+      await fireEvent.pointerMove(canvas, { ...point, clientX: 202, buttons: 0 })
+      await fireEvent.pointerUp(canvas, { ...point, clientX: 202, buttons: 0 })
+      expect(doc.history.steps.length, label).toBe(landed)
+      expect([...doc.layers[0]!.pixels.data], label).toEqual(after)
+      contextOf(component).release('agent')
+    }
+  })
+
+  it("an agent's edit starts after a text commit waiting for its font: the text never joins it", async () => {
+    const doc = picture()
+    type Text = NonNullable<(typeof doc.layers)[0]['text']>
+    doc.layers[0]!.text = {
+      spec: {
+        value: 'Hi',
+        x: 0,
+        y: 0,
+        size: 12,
+        font: 'Arial',
+        bold: false,
+        color: '#000000',
+        box: { extra: {}, css: '' },
+      },
+      box: [0, 0, 4, 3],
+    } as unknown as Text
     const { $, root, component } = mountEditor({ doc })
+    let fontLoaded = () => {}
+    text.gate = new Promise<void>((resolve) => (fontLoaded = resolve))
+    text.edited = {
+      ...doc.layers[0]!.text,
+      spec: { ...doc.layers[0]!.text!.spec, value: 'Hi there' },
+    }
+    root.focus()
+    await fireEvent.keyDown(root, { key: 't' })
+    const canvas = $('[data-pe-canvas]')!
+    const point = { clientX: 199, clientY: 149, pointerId: 1, button: 0 }
+    // the Text tool's code is in once a press takes
+    await waitFor(async () => {
+      await fireEvent.pointerDown(canvas, { ...point, buttons: 1 })
+      expect((component as unknown as { held(): boolean }).held()).toBe(true)
+    }, slow)
+    await fireEvent.pointerUp(canvas, { ...point, buttons: 0 })
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    const editor = component as unknown as {
+      finishPending(): void
+      quiesce(owner: string): Promise<void>
+    }
+    editor.finishPending()
+    let started = false
+    const starting = editor.quiesce('agent').then(() => (started = true))
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    expect(started).toBe(false)
+    fontLoaded()
+    await starting
+    expect(doc.layers[0]!.text).toBe(text.edited)
+    expect(contextOf(component).busy).toBe(true)
+    contextOf(component).release('agent')
+    text.gate = null
+  })
+
+  it('a press held is a reason for a recovery copy to wait: held() until its release', async () => {
+    const { $, root, component } = mountEditor({ doc: picture() })
+    const editor = component as unknown as { held(): boolean }
     root.focus()
     await fireEvent.keyDown(root, { key: 'b' })
     const canvas = $('[data-pe-canvas]')!
     const point = { clientX: 199, clientY: 149, pointerId: 1, button: 0 }
+    expect(editor.held()).toBe(false)
     await fireEvent.pointerDown(canvas, { ...point, buttons: 1 })
-    // the agent's surface finishes what is under way, then holds the editor for its batch
-    ;(component as unknown as { finishPending(): void }).finishPending()
-    contextOf(component).hold('agent')
-    expect(doc.history.steps.map((step) => step.label)).toEqual(['brush'])
-    const after = [...doc.layers[0]!.pixels.data]
-    await fireEvent.pointerMove(canvas, { ...point, clientX: 200, buttons: 1 })
-    await fireEvent.pointerUp(canvas, { ...point, clientX: 200, buttons: 0 })
-    expect(doc.history.steps).toHaveLength(1)
-    expect([...doc.layers[0]!.pixels.data]).toEqual(after)
+    expect(editor.held()).toBe(true)
+    await fireEvent.pointerUp(canvas, { ...point, buttons: 0 })
+    expect(editor.held()).toBe(false)
   })
 
   it('a text commit still drawing (its font loading) when Enhance ends: the result is a new layer, the text kept', async () => {
@@ -588,7 +690,11 @@ describe('Smart Upscale & Enhance', () => {
     await fireEvent.keyDown(root, { key: 't' })
     const canvas = $('[data-pe-canvas]')!
     const point = { clientX: 199, clientY: 149, pointerId: 1, button: 0 }
-    await fireEvent.pointerDown(canvas, { ...point, buttons: 1 })
+    // the Text tool's code is in once a press takes
+    await waitFor(async () => {
+      await fireEvent.pointerDown(canvas, { ...point, buttons: 1 })
+      expect((component as unknown as { held(): boolean }).held()).toBe(true)
+    }, slow)
     await fireEvent.pointerUp(canvas, { ...point, buttons: 0 })
     await new Promise((resolve) => setTimeout(resolve, 50))
     ;(component as unknown as { finishPending(): void }).finishPending()

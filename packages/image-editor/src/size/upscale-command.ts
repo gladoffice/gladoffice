@@ -36,15 +36,15 @@ function whileOpen(ed: EditorState, control: AbortController): () => void {
 }
 
 /**
- * resolves once no edit is under way (a text box or its commit still drawing while a font
- * loads, a pending operation, a mode, a long action,
+ * resolves once no edit is under way (a text box, an edit still landing while a font loads
+ * (`pending`), a pending operation, a mode, a long action,
  * a press on the canvas: a stroke or a drag writes into the layer until its release)
  */
 async function idle(ed: EditorState, signal: AbortSignal) {
   while (
     ed.busy ||
     editing(ed) ||
-    ed.textCommits ||
+    ed.pending.size ||
     ed.dialog ||
     ed.pressing ||
     ed.stroke ||
@@ -167,7 +167,15 @@ async function runInBackground(
     if (!ed.root?.isConnected) control.abort()
     control.signal.throwIfAborted()
     const label = lateText(code, scale === 1 ? 'enhance' : 'upscale')
-    if ((await placeUpscale(ed.doc, layer, before, scale, result, label)) === 'added') {
+    // the editor is held while the result goes in
+    ed.hold('upscale')
+    let placed: 'replaced' | 'added'
+    try {
+      placed = await placeUpscale(ed.doc, layer, before, scale, result, label)
+    } finally {
+      ed.release('upscale')
+    }
+    if (placed === 'added') {
       // why the result did not go into the layer; the line is free again after a while
       const why = lateText(code, 'upscaleAsNewLayer')
       if (ed.longJob === control) ed.longJob = null

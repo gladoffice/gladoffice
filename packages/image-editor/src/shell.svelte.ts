@@ -146,6 +146,8 @@ export async function mountEditor(
           redo(): void
           finishPending(): void
           editing(): boolean
+          held(): boolean
+          quiesce(owner: string): Promise<void>
           command(id: string): void
           openDialog: OpenDialog
           context(): ToolContext
@@ -239,10 +241,10 @@ export async function mountEditor(
         selectionChanged: () => props.editor?.context().setSelection(doc.selection),
         finishPending: () => props.editor?.finishPending(),
         undo: () => (props.editor ? props.editor.undo() : doc.undo()),
-        busy: (on) => {
-          const ctx = props.editor?.context()
-          if (on) ctx?.hold('agent')
-          else ctx?.release('agent')
+        // the batch starts once what is under way has ended and landed (quiesce)
+        busy: async (on) => {
+          if (on) await props.editor?.quiesce('agent')
+          else props.editor?.context().release('agent')
         },
         name: (key) => text(strings, uiLang(props.lang), key),
         lang: () => props.lang,
@@ -344,11 +346,11 @@ export async function mountEditor(
     }
   }
 
-  // a recovery capture would apply an open warp, Move frame or text box: it waits while one is
-  // open in the focused window, and the end of the edit asks for it again (docs/spec/quality.md,
-  // Deferred captures)
+  // a recovery capture would apply an open warp, Move frame or text box, or cut a held stroke: it
+  // waits while one is open or held in the focused window, and the end of the edit asks for it
+  // again (docs/spec/quality.md, Deferred captures)
   let waiting: ReturnType<typeof setInterval> | undefined
-  const busy = () => !!props.editor?.editing() && document.hasFocus()
+  const busy = () => !!(props.editor?.editing() || props.editor?.held()) && document.hasFocus()
   function captureAfterEdit() {
     waiting ??= setInterval(() => {
       if (busy()) return

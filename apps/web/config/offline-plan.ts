@@ -42,7 +42,8 @@ const converterFile = (path: string) =>
 /**
  * The modules that reach the models from the app (the image editor's Image menu, Crop flyout
  * and the command they run), each loaded on use: their chunks are in the full copy too, or
- * a control would not open offline. Every file that imports the command is here (the plan's test).
+ * a control would not open offline. Every file that imports the command is here, and every
+ * package module those on the way load on use (the plan's tests).
  */
 export const MODEL_ENTRIES = [
   '/packages/cutout/src/',
@@ -50,6 +51,8 @@ export const MODEL_ENTRIES = [
   '/packages/image-editor/src/editor/PopupMenus.svelte',
   '/packages/image-editor/src/size/upscale-command.ts',
   '/packages/image-editor/src/agent/upscale.ts',
+  // the Crop flyout's press gesture, which opens the flyout with the command
+  '/packages/ui/src/press-menu.ts',
 ]
 
 /**

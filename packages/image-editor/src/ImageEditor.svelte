@@ -28,9 +28,11 @@
     onPointerMove,
     onPointerUp,
     onWheel,
+    quiesce as quiesceNow,
     refreshCursor,
   } from './editor/pointer'
   import HeadMenus from './editor/HeadMenus.svelte'
+  import { inertExcept } from './editor/inert-except'
   import { closePopups } from './editor/popups'
   import { EditorState } from './editor/state.svelte'
   import StatusBar from './editor/StatusBar.svelte'
@@ -203,7 +205,19 @@
   export function finishPending() {
     finishNow(ed)
   }
+  /** a press on the canvas is held (a stroke, a drag): a recovery capture waits for its release */
+  export function held() {
+    return ed.pressing || !!ed.stroke || !!ed.pointerTool
+  }
+  /** what is under way ends and lands, then `owner` holds the editor (an agent's batch) */
+  export function quiesce(owner: string) {
+    return quiesceNow(ed, owner)
+  }
   doc.settle = () => settle(ed)
+  // while busy the whole editor takes no input but the job's notice and the Upscale dialog
+  $effect(() => {
+    if (ed.busy && ed.root) return inertExcept(ed.root, '.pe-notices, [data-upscale]')
+  })
 
   /** Ctrl/⌘+Z, Edit › Undo and the hosts' Undo: inside a pending operation its last adjustment, else the last step */
   export function undo() {

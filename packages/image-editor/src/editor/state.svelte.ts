@@ -172,8 +172,19 @@ export class EditorState {
   pasteInPlace = false
   /** a press on the canvas is under way (from pointerdown to pointerup) */
   pressing = false
-  /** text commits whose box has closed and whose lettering is still being drawn (a font loads) */
-  textCommits = 0
+  /** the last pointer event on the canvas: a press a long action ends is released with it */
+  lastPointer: PointerEvent | null = null
+  /**
+   * edits started and still landing (a text commit or restyle drawing while its font loads):
+   * a long action starts, and Smart Upscale & Enhance applies its result, after they are in
+   */
+  pending = new Set<Promise<unknown>>()
+  track = <T>(work: Promise<T>): Promise<T> => {
+    this.pending.add(work)
+    const done = () => void this.pending.delete(work)
+    work.then(done, done)
+    return work
+  }
   /** the name of the selection step the press under way made (recorded when it ends) */
   selectionLabel: Key | null = null
   /** the last run of outline nudges: one history step while they are less than a second apart */

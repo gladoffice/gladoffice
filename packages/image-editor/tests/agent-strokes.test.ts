@@ -580,7 +580,7 @@ describe('the editor during a batch', () => {
       selectionChanged: () => {},
       finishPending: () => {},
       undo: () => doc.undo(),
-      busy: (on) => busy.push(on),
+      busy: (on) => void busy.push(on),
     })
     await surface.beginRun({ runId: 'r', attachmentIds: [] })
     const run = (ops: unknown[]) =>

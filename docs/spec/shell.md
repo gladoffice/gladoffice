@@ -3333,7 +3333,9 @@ upscale model` (the image editor's Smart Upscale & Enhance, 2.4 MB, beside Remov
 Enhance runs offline on first use` (the cut-out's and the upscale's chunks and the models
   worker, which no editor's list holds), `the full web app keeps the Image menu and the Crop
 flyout that reach Smart Upscale & Enhance` (each loads on use, `MODEL_ENTRIES`), `every module
-that imports Smart Upscale & Enhance is one of the entries the plan keeps`. Home storage acceptance:
+that imports Smart Upscale & Enhance is one of the entries the plan keeps`, `every package
+module the way to Smart Upscale & Enhance loads on use is kept too` (the Crop flyout's press
+gesture, `@gladoffice/ui/press-menu`). Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
   (`apps/web/tests/components/storage-section.test.ts`) `Storage shows the used size, the
 breakdown without empty parts and an explanation under each button`, `without the Cache API

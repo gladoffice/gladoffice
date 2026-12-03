@@ -58,8 +58,6 @@ type Row = {
   sub?: Section[]
 }
 type Section = Row[]
-/** the rows that leave the document as it is, so they work while the editor is busy */
-const READS = new Set(['copy'])
 
 /**
  * Image › Adjustments in Photoshop's order and groups (owner decision, 2026-11-21): tone,
@@ -282,22 +280,19 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
 }
 
 /** groups of rows as the shared menu bar's entries, parted by separators; a row with `sub` opens a submenu */
-function toEntries(ed: EditorState, groups: Section[], id: BarMenu): MenuBarEntry[] {
+function toEntries(groups: Section[], id: BarMenu): MenuBarEntry[] {
   return groups.flatMap((section, at) => [
     ...(at ? (['separator'] as const) : []),
     ...section.map((row): MenuBarEntry => {
-      // a long action is under way (an agent's run, a fill, Smart Upscale & Enhance's
-      // dialog): every row that changes the document is off, and refused if chosen anyway
-      const waits = () => ed.busy && !READS.has(row.id)
       const common = {
         label: row.label,
-        disabled: row.disabled || waits(),
+        disabled: row.disabled,
         command: `image.${id}.${row.id}`,
         attrs: row.mark ? { [row.mark]: '' } : undefined,
       }
       return row.sub
-        ? { ...common, entries: toEntries(ed, row.sub, id) as MenuBarRow[], view: MenuBarSubmenu }
-        : { ...common, shortcut: row.keys || undefined, run: () => void (waits() || row.run!()) }
+        ? { ...common, entries: toEntries(row.sub, id) as MenuBarRow[], view: MenuBarSubmenu }
+        : { ...common, shortcut: row.keys || undefined, run: row.run! }
     }),
   ])
 }
@@ -309,5 +304,5 @@ export function entries(
   canUndo: boolean,
   canRedo: boolean,
 ): MenuBarEntry[] {
-  return toEntries(ed, sections(ed, id, canUndo, canRedo), id)
+  return toEntries(sections(ed, id, canUndo, canRedo), id)
 }

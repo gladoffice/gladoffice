@@ -6,7 +6,7 @@ import type { ModeDef, ToolHandler } from '../tools/context'
 import type { ToolId } from '../tools/registry'
 import { step, zoomAbout } from '../view'
 import { draw } from './canvas'
-import { dropGesture, endGesture } from './pointer'
+import { dropGesture } from './pointer'
 import type { EditorState } from './state.svelte'
 import { commitText } from './text.svelte'
 import { commitTransform, transformPending } from './transform'
@@ -72,7 +72,6 @@ export function editing(ed: EditorState) {
 }
 /** applies what is under way (Save, Export, Apply in the modal) */
 export function finishPending(ed: EditorState) {
-  endGesture(ed)
   if (ed.text) void commitText(ed)
   commitTransform(ed)
   if (!ed.handler?.pending || ed.handler.pending()) ed.handler?.commit?.()

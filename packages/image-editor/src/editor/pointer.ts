@@ -44,18 +44,21 @@ export function dropGesture(ed: EditorState) {
 }
 
 /**
- * The press ends where it is, before an edit that is not the person's (an agent's batch,
- * Save): a held stroke is committed as painted so far, any other gesture is dropped; the
- * pointer's later moves and release then change nothing
+ * Before a long action starts (an agent's batch, a long action's own start; docs/spec/
+ * image-editor.md, Busy): the press under way ends as its release would end it, through the
+ * tool's own path (a stroke committed as painted so far, a tool's `up`, the press's selection
+ * step), the edits still landing (`pending`) are in and no other long action holds the
+ * editor; only then does `owner` hold it, so nothing before joins what it does.
  */
-export function endGesture(ed: EditorState) {
-  if (ed.stroke) {
-    const end = ed.stroke.smoother.end()
-    if (end) ed.stroke.stroke.to(...end)
-    ed.doc.commit(ed.stroke.edit)
-    ed.stroke = null
+export async function quiesce(ed: EditorState, owner: string): Promise<void> {
+  for (;;) {
+    if (ed.lastPointer && (ed.pressing || ed.stroke || ed.pointerTool || ed.grab || ed.marquee || ed.lasso || ed.patchDrag))
+      await onPointerUp(ed, ed.lastPointer)
+    if (ed.pending.size) await Promise.allSettled([...ed.pending])
+    else if (ed.busy) await new Promise((resolve) => setTimeout(resolve, 100))
+    else break
   }
-  if (ed.pointerTool || ed.grab || ed.marquee || ed.lasso || ed.patchDrag) dropGesture(ed)
+  ed.hold(owner)
 }
 
 function local(ed: EditorState, e: PointerEvent | WheelEvent | MouseEvent): [number, number] {
@@ -116,7 +119,9 @@ export function refreshCursor(ed: EditorState) {
 }
 export function onPointerDown(ed: EditorState, e: PointerEvent) {
   const { doc, canvas, brush } = ed
-  if (ed.busy || ed.dialog || !canvas) return
+  // a tool's code loading takes no press either: it would go to the tool before it
+  if (ed.busy || ed.loadingTool || ed.dialog || !canvas) return
+  ed.lastPointer = e
   // a press on the canvas starts the picture as it is: the start card goes
   ed.starting = false
   try {
@@ -280,6 +285,7 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
   }
   const [px, py] = toPicture(ed.view, sx, sy)
   ed.pointer = [px, py]
+  ed.lastPointer = e
   if (ed.altDown !== e.altKey) ed.altDown = e.altKey
   if (ed.handler?.cursor || (!ed.handler && ed.tool === 'move')) refreshCursor(ed)
   // the hover outline of the layer a click would pick

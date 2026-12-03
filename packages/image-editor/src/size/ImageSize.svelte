@@ -46,10 +46,8 @@
   }
 
   export function ok() {
-    // the factor only while both sides are still the ones it gives (Keep proportions turned
-    // off, two sides typed and turned on again: not a uniform resize)
-    const uniform = side(start.width * factor) === width && side(start.height * factor) === height
-    imageSize(ctx.doc, width, height, uniform ? factor : undefined)
+    // the factor only with Keep proportions; imageSize checks that it gives both sides
+    imageSize(ctx.doc, width, height, keep ? factor : undefined)
   }
   export function cancel() {}
 

@@ -12,6 +12,8 @@ import { blank } from '../src/pixels'
 import { imageSize, resizePixels } from '../src/size/resize'
 import type { ShapeSource } from '../src/shape/model'
 import type { TextSource } from '../src/text/commit'
+import { textExtra } from '../src/text/extra'
+import { textToPsd } from '../src/formats/psd-text'
 import { at, clickMenu, mountEditor, openSubmenu, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
@@ -220,6 +222,9 @@ function withSources() {
       x: 4,
       y: 6,
       size: 12,
+      font: 'Arial',
+      bold: false,
+      color: '#000000',
       // the Text options: a 4 px stroke, a shadow 8 px right and 2 px up with a 3 px blur
       box: {
         extra: {
@@ -302,5 +307,29 @@ describe('Image size and the text and shape sources', () => {
     expect([doc.width, doc.height]).toEqual([67, 200])
     // a shape stays a shape, scaled by the height's factor (2/3)
     expect(doc.layers[1]!.shape!.geometry).toEqual({ kind: 'rect', box: [0, 20, 40, 60] })
+  })
+
+  it('a resize capped at the largest side is not uniform: the sources are handled as for one that changes the proportions', () => {
+    // 3000 × 100 at 200 %: the width is capped at 4096, the height is 200
+    const doc = new PictureDoc(3000, 100, blank(3000, 100))
+    const shape: ShapeSource = {
+      geometry: { kind: 'rect', box: [2500, 10, 2600, 60] },
+      fill: '#ff0000',
+      stroke: null,
+    }
+    doc.addLayer(blank(3000, 100), 'Shape').shape = shape
+    imageSize(doc, 4096, 200, 2)
+    expect([doc.width, doc.height]).toEqual([4096, 200])
+    expect(doc.layers[1]!.shape).toBeUndefined()
+  })
+
+  it('a text stroke scaled up keeps its width when drawn again and in a PSD (up to 250 px)', () => {
+    const { doc } = withSources()
+    // a 40 px stroke at 200 %
+    ;(doc.layers[1]!.text!.spec.box.extra as Record<string, unknown>).strokeWidth = 40
+    imageSize(doc, 80, 60)
+    const scaled = doc.layers[1]!.text!
+    expect(textExtra(scaled.spec.box.extra).strokeWidth).toBe(80)
+    expect(JSON.stringify(textToPsd(scaled))).toContain('"outlineWidth":80')
   })
 })

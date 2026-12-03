@@ -55,6 +55,8 @@
           redo(): void
           finishPending(): void
           editing(): boolean
+          held(): boolean
+          quiesce(owner: string): Promise<void>
           command(id: string): void
           openDialog: ToolContext['dialog']
           /** the command search's adapter (docs/spec/command-search.md) */
