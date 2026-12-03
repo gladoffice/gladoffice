@@ -228,6 +228,47 @@ describe('package rules', () => {
       '<Override PartName="/word/header%20odd.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>',
     )
   })
+
+  it('an override for a part stored with an ampersand stays well-formed', () => {
+    const HEADER = 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml'
+    const parts = docx('<w:p/>', {
+      '[Content_Types].xml': strToU8(
+        CT(`${DOC_CT}<Override PartName="/word/R&amp;D.xml" ContentType="${HEADER}"/>`),
+      ),
+      'word/_rels/document.xml.rels': documentRels(
+        '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="R&amp;D.xml"/>',
+      ),
+      'word/R&D.xml': strToU8(`<w:hdr ${W}/>`),
+    })
+    const out = repairDocx(parts)
+    const types = strFromU8(out['[Content_Types].xml'] ?? parts['[Content_Types].xml']!)
+    expect(types).not.toMatch(/&(?!amp;|lt;|gt;|quot;|apos;|#)/)
+    expect(types.match(/R&amp;D\.xml/g)).toHaveLength(1)
+  })
+
+  it('a vendor relationship type never gets an Office content type', () => {
+    const parts = docx('<w:p/>', {
+      'word/_rels/document.xml.rels': documentRels(
+        '<Relationship Id="rId6" Type="https://vendor.example/relationships/styles" Target="../customXml/item1.xml"/>',
+      ),
+      'customXml/item1.xml': strToU8('<vendor/>'),
+    })
+    const out = repairDocx(parts)
+    const types = strFromU8(out['[Content_Types].xml'] ?? parts['[Content_Types].xml']!)
+    expect(types).not.toContain('/customXml/item1.xml')
+  })
+
+  it('an id written with a character reference keeps its relationship', () => {
+    const parts = docx(
+      '<w:p><w:hyperlink r:id="rId&#49;"><w:r><w:t>Hi</w:t></w:r></w:hyperlink></w:p>',
+      {
+        'word/_rels/document.xml.rels': documentRels(
+          '<Relationship Id="rId&#49;" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/gone.png"/>',
+        ),
+      },
+    )
+    expect(relsAfter(repairDocx(parts), parts)).toContain('Id="rId&#49;"')
+  })
 })
 
 describe('repairPptx and repairXlsx', () => {

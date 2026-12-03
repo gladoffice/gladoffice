@@ -13,6 +13,7 @@ import {
   touch,
   type El,
 } from './xml'
+import { escapeAttribute, officeRelationshipKind } from './opc'
 
 const O = 'application/vnd.openxmlformats-officedocument.'
 const KIND_MAIN = {
@@ -21,11 +22,20 @@ const KIND_MAIN = {
   pptx: 'presentationml.presentation.main+xml',
 }
 const ML = { docx: 'wordprocessingml.', xlsx: 'spreadsheetml.', pptx: 'presentationml.' }
-/** relationship type (its last segment) -> content type, for parts that need an Override */
+/** the core-properties relationship type, and the spelling early producers wrote */
+const CORE_PROPERTIES = new Set([
+  'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties',
+  'http://schemas.openxmlformats.org/officedocument/2006/relationships/metadata/core-properties',
+])
+/**
+ * Office's relationship type -> content type, for parts that need an Override; another
+ * producer's type that ends the same way (`https://vendor.example/…/styles`) gets none.
+ */
 function typeFor(rel: string, kind: Kind): string | undefined {
-  const t = rel.slice(rel.lastIndexOf('/') + 1)
+  if (CORE_PROPERTIES.has(rel)) return 'application/vnd.openxmlformats-package.core-properties+xml'
+  const t = officeRelationshipKind(rel)
+  if (t === undefined) return undefined
   if (t === 'officeDocument') return O + KIND_MAIN[kind]
-  if (t === 'core-properties') return 'application/vnd.openxmlformats-package.core-properties+xml'
   if (t === 'extended-properties') return O + 'extended-properties+xml'
   if (t === 'theme') return O + 'theme+xml'
   if (t === 'chart') return O + 'drawingml.chart+xml'
@@ -107,13 +117,16 @@ export function repairPackageParts(
     const doc = parse(text.get(rels)!)
     if (!doc) continue
     const all = children(doc.root).filter((r) => r.name.endsWith('Relationship'))
-    const used = new Set(all.map((r) => attr(r, 'Id')))
+    // every id decoded with one decoder, on both sides of a reference
+    const idOf = (r: El) => decode(attr(r, 'Id') ?? '')
+    const used = new Set(all.map(idOf))
     const seen = new Set<string>()
-    const sourceText = textOf(source) ?? ''
+    // the source's references decoded too: r:embed="rId&#49;" names rId1
+    const sourceText = decode(textOf(source) ?? '')
     let n = 1
     let dirty = false
     for (const r of all) {
-      const id = decode(attr(r, 'Id') ?? '')
+      const id = idOf(r)
       // the attribute's XML escapes decoded: `R&amp;D.png` names `R&D.png`
       const target = decode(attr(r, 'Target') ?? '')
       const external = attr(r, 'TargetMode') === 'External'
@@ -134,8 +147,8 @@ export function repairPackageParts(
         setAttr(r, 'Id', `rId${n}`)
         dirty = true
       }
-      seen.add(attr(r, 'Id')!)
-      const type = !external && typeFor(attr(r, 'Type') ?? '', kind)
+      seen.add(idOf(r))
+      const type = !external && typeFor(decode(attr(r, 'Type') ?? ''), kind)
       // keyed by the stored spelling, which the override below is written for
       if (type) types.set((folded.get(part.toLowerCase()) ?? part).toLowerCase(), type)
     }
@@ -154,28 +167,40 @@ export function repairPackageParts(
   let dirty = false
   for (const el of children(root)) {
     if (el.name.endsWith('Override')) {
-      const part = (attr(el, 'PartName') ?? '').replace(/^\//, '')
-      if (!exists(part) && !exists(decodeURIComponentSafe(part))) {
+      // decoded like every name it is compared with: `/word/R&amp;D.xml` names word/R&D.xml
+      const part = decode(attr(el, 'PartName') ?? '').replace(/^\//, '')
+      const unescaped = decodeURIComponentSafe(part)
+      if (!exists(part) && !exists(unescaped)) {
         root.kids.splice(root.kids.indexOf(el), 1)
         dirty = true
-      } else overrides.set(part.toLowerCase(), el)
+      } else {
+        overrides.set(part.toLowerCase(), el)
+        overrides.set(unescaped.toLowerCase(), el)
+      }
     } else if (el.name.endsWith('Default'))
-      defaults.add((attr(el, 'Extension') ?? '').toLowerCase())
+      defaults.add(decode(attr(el, 'Extension') ?? '').toLowerCase())
   }
   const tag = root.open.match(/^<([^\s/>]+)/)![1]!.replace(/Types$/, '')
   for (const part of names) {
     if (part === ctName || part.endsWith('/')) continue
     const ext = part.slice(part.lastIndexOf('.') + 1).toLowerCase()
     const need = types.get(part.toLowerCase())
+    // every name written back is XML-escaped
     if (need && !overrides.has(part.toLowerCase())) {
-      append(root, make(root, `<${tag}Override PartName="/${part}" ContentType="${need}"/>`))
+      append(
+        root,
+        make(
+          root,
+          `<${tag}Override PartName="${escapeAttribute(`/${part}`)}" ContentType="${escapeAttribute(need)}"/>`,
+        ),
+      )
       dirty = true
     } else if (!overrides.has(part.toLowerCase()) && !defaults.has(ext)) {
       append(
         root,
         make(
           root,
-          `<${tag}Default Extension="${ext}" ContentType="${DEFAULTS[ext] ?? 'application/octet-stream'}"/>`,
+          `<${tag}Default Extension="${escapeAttribute(ext)}" ContentType="${escapeAttribute(DEFAULTS[ext] ?? 'application/octet-stream')}"/>`,
         ),
       )
       defaults.add(ext)
