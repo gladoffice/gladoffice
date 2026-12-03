@@ -80,6 +80,34 @@ describe('flac', () => {
     expect(() => decodeFlac(short, { maxSeconds: 2 })).toThrow(/STREAMINFO/)
   })
 
+  it('a FLAC ending in an ID3v1 tag or zero padding is read, and other trailing bytes throw', () => {
+    const left = sine(330, 0.3, RATE, 0.4)
+    const file = encodeFlacFile([left], RATE, 16)
+    const expected = quantize([left], 16)[0]
+    const withTail = (...tails: number[][]) => {
+      const out = new Uint8Array(file.length + tails.reduce((n, t) => n + t.length, 0))
+      out.set(file)
+      let at = file.length
+      for (const t of tails) {
+        out.set(t, at)
+        at += t.length
+      }
+      return out
+    }
+    const tag = new Array<number>(128).fill(0x20)
+    tag.splice(0, 3, 0x54, 0x41, 0x47) // "TAG"
+    const zeros = new Array<number>(300).fill(0)
+    for (const tails of [[tag], [zeros], [zeros, tag]]) {
+      const { channels, info } = decodeFlac(withTail(...tails))
+      expect(info.total).toBe(left.length)
+      expect(channels[0]).toEqual(expected)
+    }
+    // anything else after the frames is no FLAC this decoder trusts
+    expect(() => decodeFlac(withTail([1, 2, 3]))).toThrow()
+    expect(() => decodeFlac(withTail(tag, [1]))).toThrow()
+    expect(() => decodeFlac(withTail(tag.slice(0, 100)))).toThrow()
+  })
+
   it('a FLAC whose STREAMINFO states less than its last frame holds throws', () => {
     // two whole frames, the stated length ending inside the second: no frame after it
     const block = streamInfo(encodeFlacFile([sine(330, 0.2, RATE, 0.4)], RATE, 16)).maxBlock

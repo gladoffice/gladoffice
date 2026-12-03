@@ -3,8 +3,9 @@
  * A minimal FLAC decoder (the CLI's FLAC input, where Node has no audio decoder, and the
  * tests): STREAMINFO, then every frame with its CRC-8 and CRC-16 checked; CONSTANT,
  * VERBATIM, FIXED and LPC subframes, partitioned Rice residuals and the stereo
- * decorrelation modes. Every stream is read to the end of the file and its frames are
- * trusted: frames whose channels or length disagree with STREAMINFO, and a cut or damaged
+ * decorrelation modes. Every stream is read to the end of the file (zero padding and an
+ * ID3v1 tag after the last frame ignored) and its frames are trusted: frames whose channels
+ * or length disagree with STREAMINFO, other bytes after the frames, and a cut or damaged
  * file, throw.
  */
 
@@ -224,11 +225,20 @@ function decodeBlocks(
   const known = info.total > 0
   const mismatch = (what: string) =>
     new Error(`the FLAC frames hold ${what} than STREAMINFO states`)
+  // what common files carry after the last frame is ignored: zero padding, then an ID3v1
+  // tag (the last 128 bytes, starting "TAG"); any other byte there must start a frame
+  const trailing = (from: number) => {
+    let to = file.length
+    if (to - from >= 128 && file[to - 128] === 0x54 && file[to - 127] === 0x41)
+      if (file[to - 126] === 0x47) to -= 128
+    for (let i = from; i < to; i++) if (file[i] !== 0) return false
+    return true
+  }
   const r = new Bits(file)
   r.pos = at * 8
   let done = 0
   let frames = 0
-  while (r.pos >> 3 < file.length) {
+  while (r.pos >> 3 < file.length && !trailing(r.pos >> 3)) {
     const start = r.pos >> 3
     if (r.read(14) !== 0x3ffe) throw new Error('frame sync')
     r.read(2)

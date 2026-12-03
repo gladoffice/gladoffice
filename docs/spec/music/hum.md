@@ -200,9 +200,10 @@ frame) and samples (at most `MAX_HUM_SAMPLES`, every channel counted: 3 minutes 
 stereo), for a FLAC counted from each frame's header before the frame is decoded. They
 read the file to mono PCM in Node (`readHumAudio`, never the browser decoder: a FLAC mixed
 block by block as it decodes) and run `transcribeOps`. A FLAC's frames are trusted, not
-its STREAMINFO: every stream is read to the end of the file, and frames whose channel
-count or total length disagree with STREAMINFO, a cut frame or a cut metadata block, are
-errors.
+its STREAMINFO: every stream is read to the end of the file (zero padding and an ID3v1 tag,
+the last 128 bytes starting "TAG", after the last frame are ignored, as common files carry
+them), and frames whose channel count or total length disagree with STREAMINFO, any other
+bytes after the frames, a cut frame or a cut metadata block, are errors.
 The caller's one op stays the batch: the ops it stands for land together or not at all, in
 every mode, counted as one applied op with one record; every refusal (a missing file, a
 file outside the allowed roots, audio the analysis cannot hear) names the caller's op and
@@ -221,6 +222,7 @@ without the host. Acceptance:
 `a FLAC with no length ending one byte into a frame throws`,
 `a FLAC whose STREAMINFO states less than its last frame holds throws`,
 `a FLAC whose frames have more channels than STREAMINFO states throws`,
+`a FLAC ending in an ID3v1 tag or zero padding is read, and other trailing bytes throw`,
 `transcribeAudio refusals keep the op and their codes, and one op is one record`,
 `hum refuses a time signature it cannot write`.
 
