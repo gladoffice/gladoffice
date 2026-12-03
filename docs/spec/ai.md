@@ -97,7 +97,10 @@ results`.
 once the address points to another origin`). Test connection and Save never send it to
     another origin, whatever the dialog did since (a Copy prompt saved in between, a pasted
     key whose spaces Save trimmed): only a key typed since counts as typed (`a saved key is
-bound to its origin whatever path the dialog took`).
+bound to its origin whatever path the dialog took`). A typed key is bound the moment Save
+    is pressed, before the configuration is installed or storage answers, and gets its old
+    binding back if the save fails (`a typed key is bound to its origin the moment Save is
+pressed, before storage answers`).
   - A custom base URL loses a pasted `/chat/completions` (and trailing slashes)
     (`a pasted chat/completions suffix is stripped`).
   - **Thinking** (custom endpoints on `api.deepseek.com` only; `thinking` in the

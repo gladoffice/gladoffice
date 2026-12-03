@@ -343,6 +343,29 @@ describe('AI settings dialog', () => {
     expect(sentKeys().join('\n')).not.toContain('saved-key')
   })
 
+  it('a typed key is bound to its origin the moment Save is pressed, before storage answers', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response('{}', { status: 401 }))
+    vi.stubGlobal('fetch', fetch)
+    const { get } = await mount()
+    choose(get<HTMLSelectElement>('provider'), 'openai')
+    get<HTMLInputElement>('model').value = 'gpt-x'
+    const key = get<HTMLInputElement>('key')
+    key.value = 'typed-key'
+    key.dispatchEvent(new Event('input'))
+    // storage never answers: the session configuration is installed, the save still pending
+    store.set.mockReturnValueOnce(new Promise(() => {}))
+    get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    choose(get<HTMLSelectElement>('provider'), 'gemini')
+    get<HTMLInputElement>('model').value = 'gemini-x'
+    get('test').click()
+    await vi.waitFor(() => expect(get('settings-status').textContent).not.toBe(en.testing))
+    expect(key.value).toBe('')
+    const sent = fetch.mock.calls.map(([, init]) =>
+      JSON.stringify([...new Headers((init as RequestInit | undefined)?.headers)]),
+    )
+    expect(sent.join('\n')).not.toContain('typed-key')
+  })
+
   it('says nothing is sent until Send when saved for the session', async () => {
     const { get } = await mount()
     choose(get<HTMLSelectElement>('provider'), 'openai')

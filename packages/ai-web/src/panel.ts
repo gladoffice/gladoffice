@@ -530,11 +530,16 @@ export async function mountAiPanel(
   get<HTMLFormElement>('settings').addEventListener('submit', async (event) => {
     event.preventDefault()
     const revision = ++settingsRevision
+    // The key is bound to its origin now, before the configuration is installed and storage
+    // awaited: a provider change while the save is pending must not carry it along. A
+    // configuration with no key (Copy prompt, a local agent) leaves the field's binding.
+    const configuration = formConfiguration()
+    const boundBefore = keyOrigin
+    const bound = configuration.apiKey.trim() ? providerOrigin(configuration) : null
+    if (bound) keyOrigin = bound
     try {
-      const result = await setConfiguration(formConfiguration())
+      const result = await setConfiguration(configuration)
       showInstructionsSection()
-      // a configuration with no key (Copy prompt, a local agent) leaves the field's binding
-      if (result.configuration.apiKey) keyOrigin = providerOrigin(result.configuration)
       if (revision !== settingsRevision) return
       const saved = t(
         result.warning
@@ -547,6 +552,8 @@ export async function mountAiPanel(
       const warning = blocked(result.configuration)
       status.textContent = warning ? `${saved} ${warning}` : saved
     } catch (error) {
+      // nothing was saved: the field keeps the binding it had (unless it has moved on since)
+      if (bound && keyOrigin === bound) keyOrigin = boundBefore
       if (revision !== settingsRevision) return
       // host exception text is never shown: it is not in the panel's language
       status.textContent =
