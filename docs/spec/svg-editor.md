@@ -122,9 +122,12 @@ Alpha ships it on, with no Preview label. With it off:
   model, ignores unknown fields, and tells the shell to show the newer-version notice and
   make the first Save a Save As; a model of a higher minor that this version cannot read even
   so (a later version's node type) opens from its markup in the same read-only way, never as
-  an editable plain SVG. At minor 0 the reader warns about unknown fields and ignores them:
-  the one exception to the strict rule of the formats (docs/format/README.md), since a model
-  refused there would open as its plain markup. The command line refuses a drawing of a
+  an editable plain SVG. At its own minor or a lower one the reader warns about unknown
+  fields and ignores them: the one exception to the strict rule of the formats
+  (docs/format/README.md), since a model refused there would open as its plain markup. The
+  versions: minor 0 is the model of Alpha; **minor 1** (glad-svg 1.1) adds `info` (Info,
+  below), and a model without `info` is still written as minor 0 (the lowest minor the file
+  uses). The command line refuses a drawing of a
   higher major (`newer_format`), and never writes one of a newer minor over itself (`svg
 apply` without `--out` is `unsupported`; acceptance: `svg apply never writes over a drawing
 of a newer version; another path gets the result`, `packages/cli/tests/svg.test.ts`).
@@ -136,6 +139,45 @@ of a newer version; another path gets the result`, `packages/cli/tests/svg.test.
   `opens a legacy schema 1 drawing`, `a newer minor opens and asks the shell for Save As`,
   `a newer major opens its drawing read-only and asks the shell for the newer-file notice`,
   and `has the metadata JSON that the writer produces` for each sample.
+- **Info** (the common metadata, docs/format/README.md, Common metadata; owner decision,
+  2026-12-03): the model's optional `info` holds `title`, `description`, `keywords`,
+  `authors`, `license`, `licenseText`, `source` and `language`, read by
+  `@gladoffice/gladformat/metadata` (`io/svg-info.ts`). It is written only when one field
+  is set, a field per line in the order of that table (`keep`), so the same info gives the
+  same bytes; nothing records a time. A malformed value refuses the model like any other
+  field; a key `info` does not define is warned about and ignored (Model version, above).
+  - **In the markup:** the saved file, the static and animated SVG exports and the
+    Optimized SVG with **Remove metadata** off also carry the info as Dublin Core RDF, the
+    form Inkscape writes and reads, so other programs show it: a second `<metadata>` right
+    after the model's, holding `rdf:RDF` › `cc:Work` with `dc:title`, `dc:description`,
+    `dc:subject` (an `rdf:Bag` of the keywords), `dc:creator` (an `rdf:Seq`, a `cc:Agent`
+    with its `dc:title` per author name), `dc:rights` (a `cc:Agent` with `license`, else
+    `licenseText`), `dc:source` and one `dc:language` per tag, an element per line. Roles
+    are not written there. Nothing is written without info.
+  - **The model wins:** a file with the model takes its info from the model and never
+    reads the Dublin Core block; a block changed in another program makes the markup differ
+    from the model (When the markup and the model disagree, below), and **Open the markup
+    instead** reads it.
+  - **Import** of an SVG without the model (Inkscape's, or the markup of the notice's
+    action) reads the root's `<metadata>` › `rdf:RDF` › `cc:Work` into `info`, as data:
+    the same elements, each value plain text or a `cc:Agent`'s `dc:title`, a list an
+    `rdf:Bag`, `rdf:Seq` or `rdf:Alt` of `rdf:li` (a plain `dc:subject` split at `;` or `,`,
+    a plain `dc:creator` at `;`); every author has role `author`; `dc:rights` is `license`
+    when it is an SPDX expression, else `licenseText`, and without it a `cc:license`'s
+    `rdf:resource` is `licenseText`; a language that is not a BCP 47 tag is dropped, and the
+    common limits apply. Without a `dc:title` or `dc:description` the root's own `<title>`
+    and `<desc>` give them (those stay in the drawing as they were). That `<metadata>`
+    element is then left out of the drawing's kept head, so the next save writes the info's
+    block once, not the old one beside it.
+  - **Editing:** the editor has no Info dialog, and its Artboard settings show none (the
+    command line's `setDocumentInfo` sets it; Outside agents, below).
+  - Acceptance (`io/svg-info.test.ts`): `a model without info writes minor 0 and no Dublin
+Core`, `info round-trips through the model at minor 1 in field order`, `a malformed
+info value refuses the model and an unknown info key is ignored`, `the saved file
+carries the info as Dublin Core that reads back the same`, `an Inkscape drawing's Dublin
+Core becomes info and is not kept twice`, `a plain title and desc give the title and
+description`, `the model wins over a changed Dublin Core block`, `the static and animated
+exports carry the Dublin Core block and the optimized one follows Remove metadata`.
 - **Structure check:** a model whose group contains itself, directly or through its
   descendants, is refused like any unreadable model (no walk up a layer's groups could
   end); the drawing then opens from its markup. Acceptance: `refuses a group that contains
@@ -1073,7 +1115,12 @@ an attached picture decodes adds nothing`) or group; update geometry and text; r
   project in `<metadata>`, the artwork playable in any browser), importing plain SVG
   files as the editor does (the CLI's DOM). Repeated reads of an unchanged plain SVG
   return the same layer IDs for use in `svg_apply`. `svg_read` returns `describeSvg` (path data
-  in full for the `ids` asked); a rejected op names its index, reason and usage and
+  in full for the `ids` asked) and the drawing's `info` when it has one (File format, Info);
+  `svg_apply`'s `setDocumentInfo` (group `document`) sets it, the same op as the other
+  domains' (`packages/cli/src/formats/doc-info.ts`) with the common fields only, no
+  `subject`, `category` or `company` (acceptance: `svg apply setDocumentInfo sets the info
+and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
+  `packages/cli/tests/svg-info.test.ts`); a rejected op names its index, reason and usage and
   leaves the file's bytes alone. `info` describes an `.svg` (size, layers, bones,
   tracks, and whether the editor's model was in it); `render` and `convert` take no
   `.svg` and say to open it in a browser or edit it with `svg_apply`.

@@ -12,9 +12,11 @@ import {
   openDrawing,
   svgChanges,
   UnknownIdError,
+  withInfoOps,
   type OpenedDrawing,
   type SvgProject,
 } from '../formats/svg'
+import { withoutDocInfo } from '../formats/doc-info'
 import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { findBrowser } from '../formats/diagrams'
 import { opFailure, opSuggestion } from '../op-errors'
@@ -124,6 +126,8 @@ async function read(
       suggestion: 'run `gladoffice svg read <file>` for the layer ids',
     })
   }
+  // the drawing's Info (svg-editor.md, File format, Info)
+  if (drawing.project.info) outline = { ...outline, info: drawing.project.info }
   const summary = head(basename(path), drawing)
   // the outline is the human output; --json carries the same object as detail
   if (flagBool(args, 'json'))
@@ -168,13 +172,19 @@ async function apply(
   } = await runApplyBatch(
     args,
     ops,
-    async (some) => {
-      const r = await applySvgOps(drawing.project, some)
-      return 'failure' in r ? { failure: r.failure } : { ok: r }
-    },
+    // setDocumentInfo is the drawing's info, set below (doc-info.ts)
+    (some) =>
+      withoutDocInfo(
+        some,
+        async (rest) => {
+          const r = await applySvgOps(drawing.project, rest)
+          return 'failure' in r ? { failure: r.failure } : { ok: r }
+        },
+        'common',
+      ),
     (f) => opSuggestion(f, 'svg'),
   )
-  const project = result.project
+  const project = withInfoOps(result.project, ops)
   const created = result.records.flatMap((record) => record.created ?? [])
   const warnings = result.records.flatMap((record) => record.warnings ?? [])
   const checks = newChecks(drawing.project, project)
@@ -184,6 +194,7 @@ async function apply(
     ...(created.length ? { created } : {}),
     ...(checks.length ? { checks } : {}),
     changes: svgChanges(drawing.project, project),
+    ...(project.info !== result.project.info ? { info: project.info ?? {} } : {}),
     ...(drawing.fromMetadata ? {} : { imported: true }),
   }
   const warned = warnings.length ? { warnings } : {}

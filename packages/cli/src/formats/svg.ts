@@ -31,7 +31,9 @@ import {
   type OpCatalog,
 } from '../op-catalog'
 import { NewerFormatError } from '@gladoffice/platform/newer-format'
+import { cleanMetadata, isEmptyMetadata } from '@gladoffice/gladformat/metadata'
 import { CliError, EXIT, newerFormatError } from '../result'
+import { DOC_INFO_OP, docInfoEntry, docInfoPatch } from './doc-info'
 
 export { applySvgOps, describeSvgObject, newChecks, svgChanges, UnknownIdError }
 export type { Project as SvgProject }
@@ -152,8 +154,25 @@ let catalogCache: OpCatalog | undefined
 
 /** `guide svg`: one entry per op with its JSON schema (the shared catalog, fingerprinted). */
 export function svgOpCatalog(): OpCatalog {
-  catalogCache ??= withFingerprint(svgOpCatalogBody())
+  // the drawing's Info, set by svg apply itself (doc-info.ts; svg-editor.md, File format, Info)
+  const body = svgOpCatalogBody()
+  catalogCache ??= withFingerprint({
+    ...body,
+    groups: body.groups.map((g) =>
+      g.name === 'document' ? { ...g, ops: [...g.ops, DOC_INFO_OP] } : g,
+    ),
+    ops: [...body.ops, docInfoEntry('document', 'common')],
+  })
   return catalogCache
+}
+
+/** The drawing with the batch's setDocumentInfo fields over its info (the others stay). */
+export function withInfoOps(project: Project, ops: readonly unknown[]): Project {
+  const patch = docInfoPatch(ops, 'common')
+  if (!patch) return project
+  const { info: _old, ...rest } = project
+  const info = cleanMetadata({ ...project.info, ...patch })
+  return isEmptyMetadata(info) ? rest : { ...rest, info }
 }
 
 const NOTATION = `${FIELD_NOTATION} \`gladoffice svg read <file>\` shows the layer, bone and IK ids.`

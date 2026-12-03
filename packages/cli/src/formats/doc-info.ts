@@ -11,7 +11,11 @@ import {
 } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 import { writeDocInfo } from '@gladoffice/ooxml-repair/doc-info-write'
-import { METADATA_JSON_SCHEMA, readMetadata } from '@gladoffice/gladformat/metadata'
+import {
+  METADATA_FIELDS,
+  METADATA_JSON_SCHEMA,
+  readMetadata,
+} from '@gladoffice/gladformat/metadata'
 import { signatureFromSchema, type JsonSchema, type OpEntry } from '../op-catalog'
 import { reindex, type OpAttempt } from '../batch'
 import { classifyOpError, opFailure, unknownFieldError, type OpFailure } from '../op-errors'
@@ -24,7 +28,13 @@ const RENAMED: Record<string, string> = {
   comments: 'use description',
 }
 
-const SCHEMA: JsonSchema = {
+/**
+ * Which fields a domain's Info has: Office's (docs, sheet, slides, design: the common
+ * metadata plus subject, category and company) or the common metadata only (svg).
+ */
+export type InfoFields = 'office' | 'common'
+
+const COMMON_SCHEMA: JsonSchema = {
   type: 'object',
   properties: {
     op: { const: DOC_INFO_OP },
@@ -41,6 +51,14 @@ const SCHEMA: JsonSchema = {
         },
       ]),
     ),
+  },
+  required: ['op'],
+}
+
+const SCHEMA: JsonSchema = {
+  ...COMMON_SCHEMA,
+  properties: {
+    ...COMMON_SCHEMA.properties,
     ...Object.fromEntries(
       OFFICE_INFO_FIELDS.map((field) => [
         field,
@@ -48,25 +66,38 @@ const SCHEMA: JsonSchema = {
       ]),
     ),
   },
-  required: ['op'],
 }
 
+const FIELD_NOTE =
+  'the fields given are set, "" or [] removes one, the others stay; authors are {name, role?} with role author (default), composer, lyricist, arranger, artist, editor, translator or illustrator; license is an SPDX expression (licenseText for other terms or a URL); language is a list of BCP 47 tags, the primary first'
+
 /** The op's catalog entry in `group` of a domain. */
-export const docInfoEntry = (group: string): OpEntry => ({
-  op: DOC_INFO_OP,
-  group,
-  signature: signatureFromSchema(SCHEMA),
-  note: 'the file\'s Info (File › Document properties), the common metadata of every GladOffice format plus Office\'s subject, category and company: the fields given are set, "" or [] removes one, the others stay; authors are {name, role?} with role author (default), composer, lyricist, arranger, artist, editor, translator or illustrator; license is an SPDX expression (licenseText for other terms or a URL); language is a list of BCP 47 tags, the primary first; `read` gives it as detail.info',
-  schema: SCHEMA,
-})
+export const docInfoEntry = (group: string, fields: InfoFields = 'office'): OpEntry => {
+  const schema = fields === 'office' ? SCHEMA : COMMON_SCHEMA
+  return {
+    op: DOC_INFO_OP,
+    group,
+    signature: signatureFromSchema(schema),
+    note:
+      fields === 'office'
+        ? `the file's Info (File › Document properties), the common metadata of every GladOffice format plus Office's subject, category and company: ${FIELD_NOTE}; \`read\` gives it as detail.info`
+        : `the file's Info, the common metadata of every GladOffice format: ${FIELD_NOTE}; \`read\` gives it as info`,
+    schema,
+  }
+}
 
 export const isDocInfoOp = (op: unknown): op is Record<string, unknown> =>
   !!op && typeof op === 'object' && (op as { op?: unknown }).op === DOC_INFO_OP
 
 /** Why a setDocumentInfo op is refused, or null (also for any other op). */
-export function docInfoError(op: unknown): string | null {
+export function docInfoError(op: unknown, fields: InfoFields = 'office'): string | null {
   if (!isDocInfoOp(op)) return null
-  const unknown = unknownFieldError(DOC_INFO_OP, op, DOC_INFO_FIELDS, (key) => RENAMED[key])
+  const allowed = fields === 'office' ? DOC_INFO_FIELDS : METADATA_FIELDS
+  const unknown = unknownFieldError(DOC_INFO_OP, op, allowed, (key) =>
+    fields === 'common' && (OFFICE_INFO_FIELDS as readonly string[]).includes(key)
+      ? 'only Office documents and designs have it'
+      : RENAMED[key],
+  )
   if (unknown) return unknown
   const office = OFFICE_INFO_FIELDS.find((field) => field in op && typeof op[field] !== 'string')
   if (office) return `${DOC_INFO_OP}: ${office} must be a string ("" removes it)`
@@ -78,16 +109,22 @@ export function docInfoError(op: unknown): string | null {
 }
 
 /** The batch's setDocumentInfo ops that are refused, by their index in it. */
-export const docInfoFailures = (ops: readonly unknown[]): OpFailure[] =>
+export const docInfoFailures = (
+  ops: readonly unknown[],
+  fields: InfoFields = 'office',
+): OpFailure[] =>
   ops.flatMap((op, index) => {
-    const error = docInfoError(op)
+    const error = docInfoError(op, fields)
     return error ? [classifyOpError(index, DOC_INFO_OP, error)] : []
   })
 
 /** The fields the valid setDocumentInfo ops of a batch set, in order; undefined without one. */
-export function docInfoPatch(ops: readonly unknown[]): DocInfo | undefined {
+export function docInfoPatch(
+  ops: readonly unknown[],
+  fields: InfoFields = 'office',
+): DocInfo | undefined {
   const valid = ops.filter(
-    (op): op is Record<string, unknown> => isDocInfoOp(op) && !docInfoError(op),
+    (op): op is Record<string, unknown> => isDocInfoOp(op) && !docInfoError(op, fields),
   )
   if (!valid.length) return undefined
   return Object.assign({}, ...valid.map(({ op: _, ...fields }) => fields)) as DocInfo
@@ -114,8 +151,9 @@ export async function withInfoPatch(
 export async function withoutDocInfo<R>(
   ops: unknown[],
   attempt: (ops: unknown[]) => Promise<OpAttempt<R>>,
+  fields: InfoFields = 'office',
 ): Promise<OpAttempt<R>> {
-  const [refused] = docInfoFailures(ops)
+  const [refused] = docInfoFailures(ops, fields)
   if (refused) return { failure: refused }
   const at = ops.flatMap((op, index) => (isDocInfoOp(op) ? [] : [index]))
   const r = await attempt(at.map((index) => ops[index]))
