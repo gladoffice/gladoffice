@@ -369,6 +369,36 @@ it("an outside agent's own save is committed as the bytes it wrote", async () =>
   )
 })
 
+it("closing right after an outside agent's save waits for its version", async () => {
+  const tab = await mounted()
+  const lookup = f.git.folderOf.getMockImplementation()!
+  const waiting: (() => void)[] = []
+  const found = () => waiting.splice(0).forEach((resolve) => resolve())
+  f.git.folderOf.mockImplementation(
+    (path: string) =>
+      new Promise<void>((resolve) => waiting.push(resolve)).then(() => lookup(path)) as ReturnType<
+        typeof lookup
+      >,
+  )
+  const written = { ...source, bytes: new Uint8Array([9]) }
+  let marked = false
+  // the tab is marked saved (clean, Saved shown) before the folder is looked up
+  const saving = shell.commitOutsideSave(tab, '/work/report', written, async () => {
+    marked = true
+  })
+  await vi.waitFor(() => expect(marked).toBe(true))
+  let settled = false
+  void shell.versionsSettled().then(() => (settled = true))
+  await settle()
+  expect(settled).toBe(false)
+  f.git.folderOf.mockImplementation(lookup)
+  found()
+  await saving
+  await settle()
+  expect(f.git.commit).toHaveBeenCalled()
+  expect(settled).toBe(true)
+})
+
 it('an AI save outside a git folder writes nothing', async () => {
   f.folders.clear()
   const tab = await mounted()

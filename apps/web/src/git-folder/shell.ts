@@ -193,13 +193,25 @@ export const endOutsideEdits = (tab: Tab): void => outside.end(tab)
  * An outside agent saved the tab itself (the CLI's `live save`: it wrote `path` and marked the
  * tab saved): a git folder there keeps the bytes the agent wrote as its `AI:` version.
  */
-export async function commitOutsideSave(tab: Tab, path: string, file: OfficeFile): Promise<void> {
-  const git = host()
-  if (!git) return
-  const plan = await gitSavePlan(git, path).catch(() => undefined)
-  if (!plan) return
-  outside.cancel(tab)
-  await commitTabSave(plan, file, { message: outsideAiMessage(agentName(), ['save']) })
+export async function commitOutsideSave(
+  tab: Tab,
+  path: string,
+  file: OfficeFile,
+  /** marks the tab saved: a close from then on waits for the version, as after the app's save */
+  markSaved?: () => Promise<void>,
+): Promise<void> {
+  const release = holdVersions()
+  try {
+    await markSaved?.()
+    const git = host()
+    if (!git) return
+    const plan = await gitSavePlan(git, path).catch(() => undefined)
+    if (!plan) return
+    outside.cancel(tab)
+    await commitTabSave(plan, file, { message: outsideAiMessage(agentName(), ['save']) })
+  } finally {
+    release()
+  }
 }
 
 /** Stop keeping history (docs/spec/git-folder.md): saves no longer commit; the history stays. */

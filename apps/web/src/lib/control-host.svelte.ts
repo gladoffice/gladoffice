@@ -284,11 +284,17 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     async markSaved(tabId, file, revision, path) {
       const tab = tabOf(tabId)
       if (tab.saveRunning) throw new ControlError('busy', 'This tab is saving already.')
-      await markTabSaved(tab, file, revision)
-      if (path !== undefined) tab.agentPath = path
-      // the agent wrote the file itself: a git folder there keeps it as a version (git-folder.md)
+      const mark = async () => {
+        await markTabSaved(tab, file, revision)
+        if (path !== undefined) tab.agentPath = path
+      }
+      // the agent wrote the file itself: a git folder there keeps it as a version, and a close
+      // after the tab shows Saved waits for it (git-folder.md)
       if (path !== undefined && platform.gitFolder)
-        await import('../git-folder/shell').then((git) => git.commitOutsideSave(tab, path, file))
+        await import('../git-folder/shell').then((git) =>
+          git.commitOutsideSave(tab, path, file, mark),
+        )
+      else await mark()
       return { dirty: tab.dirty }
     },
     async openBytes({ name, bytes, path }, show) {
