@@ -9,7 +9,9 @@ import { adjust } from '../src/packs/adjust'
 import { library } from '../src/packs/library'
 import { size } from '../src/packs/size'
 import { blank } from '../src/pixels'
-import { resizePixels } from '../src/size/resize'
+import { imageSize, resizePixels } from '../src/size/resize'
+import type { ShapeSource } from '../src/shape/model'
+import type { TextSource } from '../src/text/commit'
 import { at, clickMenu, mountEditor, openSubmenu, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
@@ -206,5 +208,52 @@ describe('Image size', () => {
       expect(Math.abs(small.data[i]! - 128)).toBeLessThan(3)
     const big = resizePixels(solid(2, 1, [10, 20, 30, 255]), 6, 3)
     expect(at(big, 5, 2)).toEqual([10, 20, 30, 255])
+  })
+})
+
+/** a picture with a text layer and a shape layer, their sources as the tools leave them */
+function withSources() {
+  const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+  const text = {
+    spec: { value: 'Hi', x: 4, y: 6, size: 12 },
+    box: [4, 6, 28, 21],
+  } as unknown as TextSource
+  const shape: ShapeSource = {
+    geometry: { kind: 'rounded', box: [10, 5, 30, 25], radius: 4 },
+    fill: '#ff0000',
+    stroke: { color: '#000000', width: 2 },
+  }
+  doc.addLayer(blank(40, 30), 'Text').text = text
+  doc.addLayer(blank(40, 30), 'Shape').shape = shape
+  return { doc, text, shape, steps: doc.history.steps.length }
+}
+
+describe('Image size and the text and shape sources', () => {
+  it('a resize that keeps the proportions scales the text and shape sources with the picture, in one step', () => {
+    const { doc, text, shape, steps } = withSources()
+    imageSize(doc, 80, 60)
+    expect(doc.history.steps).toHaveLength(steps + 1)
+    const scaledText = doc.layers[1]!.text!
+    expect([scaledText.spec.x, scaledText.spec.y, scaledText.spec.size]).toEqual([8, 12, 24])
+    expect(scaledText.box).toEqual([8, 12, 56, 42])
+    // a shape stays a shape: its geometry and its stroke at the new size
+    expect(doc.layers[2]!.shape).toEqual({
+      geometry: { kind: 'rounded', box: [20, 10, 60, 50], radius: 8 },
+      fill: '#ff0000',
+      stroke: { color: '#000000', width: 4 },
+    })
+    doc.undo()
+    expect([doc.width, doc.layers[1]!.text, doc.layers[2]!.shape]).toEqual([40, text, shape])
+    expect(doc.layers[1]!.text).toBe(text)
+    doc.redo()
+    expect(doc.layers[1]!.text).toBe(scaledText)
+    expect(doc.layers[2]!.shape!.stroke!.width).toBe(4)
+  })
+
+  it('a resize that changes the proportions keeps the text source and rasterizes the shapes, as before', () => {
+    const { doc, text } = withSources()
+    imageSize(doc, 80, 30)
+    expect(doc.layers[1]!.text).toBe(text)
+    expect(doc.layers[2]!.shape).toBeUndefined()
   })
 })

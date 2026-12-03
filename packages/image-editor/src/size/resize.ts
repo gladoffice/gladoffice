@@ -4,13 +4,17 @@
 // skipped. The canvas does it where there is one (`imageSmoothingQuality = 'high'`); our own
 // bilinear sampling elsewhere (tests, a worker without OffscreenCanvas).
 import type { PictureDoc } from '../doc'
+import type { Key } from '../i18n'
 import { blank, sample, type Pixels } from '../pixels'
+import { scaleShape, scaleSource } from './scale-sources'
 
 /** one resampling step: the canvas's high-quality smoothing, else bilinear */
 function scale(src: Pixels, width: number, height: number): Pixels {
   if (typeof OffscreenCanvas !== 'undefined') {
     const from = new OffscreenCanvas(src.width, src.height)
-    from.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(src.data), src.width, src.height), 0, 0)
+    from
+      .getContext('2d')!
+      .putImageData(new ImageData(new Uint8ClampedArray(src.data), src.width, src.height), 0, 0)
     const to = new OffscreenCanvas(width, height)
     const c = to.getContext('2d', { willReadFrequently: true })!
     c.imageSmoothingEnabled = true
@@ -46,8 +50,72 @@ export function resizePixels(p: Pixels, width: number, height: number): Pixels {
   return scale(current, width, height)
 }
 
-/** every layer and mask of `doc` resized to `width` × `height`, as one undo step */
+/**
+ * `doc.resize` by the same factor on both sides (Image size with its proportions kept, Smart
+ * Upscale), in one step named `label`: every text and shape layer keeps its source, scaled with
+ * the picture, so its next edit draws it at the new size (a shape is not rasterized). A
+ * resize that changes the proportions, a crop or a turn: `doc.resize` alone.
+ */
+export function resizeUniform(
+  doc: PictureDoc,
+  width: number,
+  height: number,
+  pixels: (p: Pixels) => Pixels,
+  label: Key,
+): void {
+  const k = width / doc.width
+  const sources = doc.layers.flatMap((layer) =>
+    layer.text || layer.shape ? [{ layer, text: layer.text, shape: layer.shape }] : [],
+  )
+  const last = doc.history.last
+  doc.resize(width, height, pixels, label)
+  if (!sources.length) return
+  const scaled = sources.map(({ layer, text, shape }) => ({
+    layer,
+    text: text && scaleSource(text, k),
+    shape: shape && scaleShape(shape, k),
+  }))
+  const put = (list: typeof scaled) => {
+    for (const { layer, text, shape } of list) {
+      if (text) layer.text = text
+      if (shape) layer.shape = shape
+      else delete layer.shape
+    }
+  }
+  put(scaled)
+  // back to the resize's own state: the texts as they were, the shapes rasterized
+  const sourcesStep = {
+    label,
+    bytes: 0,
+    undo: () => put(sources.map(({ layer, text }) => ({ layer, text, shape: undefined }))),
+    redo: () => put(scaled),
+  }
+  const resized = doc.history.last
+  // in a group (Smart Upscale, an AI batch) the group makes the steps one; else the resize's step
+  // takes the sources' change
+  if (!resized || resized === last) doc.record(sourcesStep)
+  else
+    doc.history.replaceLast({
+      ...resized,
+      undo: () => {
+        sourcesStep.undo()
+        resized.undo()
+      },
+      redo: () => {
+        resized.redo()
+        sourcesStep.redo()
+      },
+    })
+}
+
+/**
+ * every layer and mask of `doc` resized to `width` × `height`, as one undo step; with the
+ * proportions kept (the same factor, to the pixel), text and shape layers keep their sources
+ */
 export function imageSize(doc: PictureDoc, width: number, height: number): void {
   if (width === doc.width && height === doc.height) return
-  doc.resize(width, height, (p) => resizePixels(p, width, height), 'imageSize')
+  const resize = (p: Pixels) => resizePixels(p, width, height)
+  if (Math.round((doc.height * width) / doc.width) === height)
+    resizeUniform(doc, width, height, resize, 'imageSize')
+  else doc.resize(width, height, resize, 'imageSize')
 }

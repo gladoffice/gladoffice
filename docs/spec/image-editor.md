@@ -352,8 +352,11 @@ colour and size and undo brings the text back`.
   transformed text opens transformed (CSS `transform` on the live box, about its place), so
   the typing shows scaled, turned or flipped where the lettering is; committing redraws it
   with the same transform, so a moved, scaled and edited text stays where it was. Layer styles (a stroke among them) and the Text options' stroke and shadow are
-  not pixel edits and keep it a text layer. Changing the picture's size keeps the text's
-  source as before. A duplicate of a text layer is a text layer too. Texts the AI's
+  not pixel edits and keep it a text layer. A resize by the same factor on both sides (Image
+  size with its proportions kept, Smart Upscale) scales the text's source with the picture in
+  the same step (its place, its sizes, its box), so the next edit draws it at its new size
+  (owner decision, 2026-12-03); a resize that changes the proportions, a crop, a canvas size and
+  a rotation keep the source as before. A duplicate of a text layer is a text layer too. Texts the AI's
   `text` op draws and Recognize text's lines are text layers too (one run each).
   **Saving** (owner, 2026-11-23): PSD is the editor's only layered format, and a text
   layer saves there as a Photoshop **type layer** (`src/formats/psd-text.ts`) together with
@@ -1427,7 +1430,10 @@ thumbnails, the history's tiles, export and the AI see its pixels unchanged.
   ops) rasterizes it in its own undo step: `PictureDoc.begin` drops the layer's shape (or a text layer's source) when
   the edit's step is made and the step brings it back on undo (one place, as the lock).
   Changing the picture's size (crop, image and canvas size, rotate the image) rasterizes
-  the shape layers in that step too. Painting the layer's mask is not a pixel edit of the
+  the shape layers in that step too, except a resize by the same factor on both sides (Image
+  size with its proportions kept, Smart Upscale): it scales each shape's geometry and stroke
+  width with the picture, in the same step, and the layer stays a shape (owner decision,
+  2026-12-03; `resizeUniform`, `src/size/resize.ts`). Painting the layer's mask is not a pixel edit of the
   shape.
 - **Layer › Rasterize layer** (`data-command="image.layer.rasterize"`, the menu bar's
   Layer menu, after Image): enabled when the active layer is a shape or a text layer; it
@@ -1782,7 +1788,9 @@ decodes to the same pixels and a Deflate TIFF opens again`.
 - **Image size…** (Image menu): width and height in pixels, percent, and Keep proportions
   (on). Resizes every layer with high-quality smoothing (`imageSmoothingQuality = 'high'`,
   stepped halving when shrinking below half) through the step that changes the picture's
-  size. One undo step. The dialog loads on use.
+  size. One undo step. With the proportions kept (both sides by the same factor, to the pixel)
+  the text and shape layers keep their sources, scaled (Layer model › Shape layers; Tools ›
+  Text stays editable). The dialog loads on use.
 - **Rotate and flip the image** (Image menu, after Image size…; owner decision,
   2026-11-13, usability review finding 1.3): five rows, **Rotate 90° left**, **Rotate 90°
   right**, **Rotate 180°**, **Flip horizontally** and **Flip vertically** (the Move tool's
@@ -1959,7 +1967,8 @@ one chunk on use; the worker side stays out`.
     a drag goes on to its release) and is then applied in one undo step; an editor closed
     meanwhile is never changed:
     - **The layer and the canvas are as they were:** with 2× or 4× the canvas grows to fit:
-      every other pixel layer and every mask is resized as Image size resizes them, and the
+      every other pixel layer and every mask is resized as Image size resizes them (the other
+      text and shape layers keep their sources, scaled), and the
       layer is replaced by the model's result, in one undo step named "Smart Upscale"
       through the step that changes the picture's size (`doc.resize`). Enhance (keep size)
       changes that layer's pixels only (one undo step, "Smart Enhance"). The result carries
@@ -2063,7 +2072,8 @@ edits the picture`, `while the dialog is open, no key or paste outside it reache
     `a group's layer changed meanwhile gets the result inside its group`, `a text whose source
 changed meanwhile, with the same pixels, keeps its source: the result is a new layer`, `the
 layer active at the click is the one upscaled, whatever is chosen while the code loads`, `an
-editor closed just before the result arrives is never changed`; (`tests/image-modal-keys.test.ts`) `Escape in a
+editor closed just before the result arrives is never changed`, `upscaling 2x scales the other
+text layers' sources with the picture`; (`tests/image-modal-keys.test.ts`) `Escape in a
 dialog opened inside Edit image closes that dialog, not the modal`; (`tests/agent.test.ts`) `upscale's scale is 1,
 2 or 4 in the schema, and 3 is refused before the batch runs`, `an agent upscale the run
 stopped while it ran commits nothing`; (`apps/web/tests/offline-plan.test.ts`) `the full web
@@ -2087,7 +2097,9 @@ and a page of a PDF open in the Image tab and the picture saves as TGA`;
 image editor's first open` covers the new modules.
 
 More acceptance, moved from conversions.md (`packages/image-editor/tests/`): `image size
-resizes every layer and keeps proportions` (`image-size.test.ts`), `the quality slider
+resizes every layer and keeps proportions`, `a resize that keeps the proportions scales the
+text and shape sources with the picture, in one step`, `a resize that changes the proportions
+keeps the text source and rasterizes the shapes, as before` (`image-size.test.ts`), `the quality slider
 changes the encoded size` (`quality.test.ts`), `ICO holds PNG pictures at 16, 32, 48 and
 256` (`ico.test.ts`), `BMP is 32-bit BGRA and reads back` (`bmp.test.ts`), `an animated GIF
 opens with one layer per frame` and `Export frames writes one PNG per layer into a ZIP`

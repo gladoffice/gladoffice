@@ -9,7 +9,7 @@ import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import { fitInto, type Layer, type Pixels } from '../pixels'
 import { dropSource } from '../shape/rasterize'
-import { resizePixels } from './resize'
+import { resizePixels, resizeUniform } from './resize'
 
 export type UpscaleScale = 1 | 2 | 4
 
@@ -41,7 +41,9 @@ export function upscaleSteps(
     return
   }
   if (layer.shape || layer.text) dropSource(doc, layer)
-  doc.resize(
+  // the other text and shape layers keep their sources, scaled
+  resizeUniform(
+    doc,
     width,
     height,
     (p) => (p === layer.pixels ? result : resizePixels(p, width, height)),
@@ -103,7 +105,7 @@ export function placeUpscale(
     else if (scale > 1) {
       const width = doc.width * scale
       const height = doc.height * scale
-      doc.resize(width, height, (p) => resizePixels(p, width, height), label as Key)
+      resizeUniform(doc, width, height, (p) => resizePixels(p, width, height), label as Key)
     }
     const fresh = doc.addLayer(pixels, label, label as Key, at >= 0 ? at + 1 : doc.layers.length)
     // right above the layer is inside its group (a group's layers lie below its header)

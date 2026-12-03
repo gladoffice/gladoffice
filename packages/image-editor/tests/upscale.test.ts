@@ -561,4 +561,22 @@ describe('Smart Upscale & Enhance', () => {
     await new Promise((resolve) => setTimeout(resolve, 400))
     expect([doc.width, doc.history.steps.length, doc.layers.length]).toEqual([4, 0, 2])
   })
+
+  it("upscaling 2x scales the other text layers' sources with the picture", async () => {
+    dialog.scale = 2
+    const doc = picture()
+    type Text = NonNullable<(typeof doc.layers)[0]['text']>
+    const caption = {
+      spec: { value: 'Hi', x: 1, y: 1, size: 12 },
+      box: [1, 1, 3, 2],
+    } as unknown as Text
+    doc.layers[1]!.text = caption
+    const { $ } = mountEditor({ doc })
+    await upscaleFromMenu($)
+    await waitFor(() => expect(doc.width).toBe(8), slow)
+    expect(doc.history.steps).toHaveLength(1)
+    expect(doc.layers[1]!.text!.spec.size).toBe(24)
+    doc.undo()
+    expect(doc.layers[1]!.text).toBe(caption)
+  })
 })
