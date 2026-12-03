@@ -135,7 +135,9 @@ What the app does:
   30 fps too, so a size or frame rate the installed encoder does not take gets no advice,
   `noH264Encoder`; refused only at the export's size or frame rate, the note is `mp4-size`
   and the notice says "This browser cannot write MP4 at this size and frame rate, so the
-  video was saved as WebM; a lower resolution or frame rate may give MP4." without advice;
+  video was saved as WebM; a lower resolution or frame rate may give MP4." without advice,
+  on the WebCodecs and the MediaRecorder route alike (`mp4FallbackNote`; MediaRecorder's
+  WebM with no H.264 at all gets neither note);
   or no AAC encoder, so an MP4's sound is Opus)
   says "GladOffice cannot write MP4 on this computer yet" where a browser says "This browser
   cannot write MP4", and ends with "To add MP4 (H.264 and AAC), run `<command>` in a
@@ -181,7 +183,9 @@ What the app does:
   could not be read and are left out: …"; video.md, 4), not dropped silently: a clip whose
   container has a sound track that the browser cannot decode is listed, a clip without
   sound is not. A clip's data URL with media type parameters (`data:video/mp4;codecs=avc1;…`,
-  also a quoted list with a comma, `codecs="avc1,mp4a.40.2"`) is decoded in the page, never fetched (the app's Content-Security-Policy refuses a fetch of
+  also a quoted list with a comma, `codecs="avc1,mp4a.40.2"`, and escaped quotes; RFC 2397,
+  one parser for the app, `parseDataUrl` in `@gladoffice/platform/base64`, which `blobOf`
+  and the sound decoders' `dataUrlBytes` use) is decoded in the page, never fetched (the app's Content-Security-Policy refuses a fetch of
   a `data:` URL; `blobOf`).
 
 Acceptance: (`apps/desktop/src-tauri`, `cargo test`) `the_linux_webview_gets_shared_memory_and_a_drawable_video_sink`,
@@ -192,6 +196,8 @@ Acceptance: (`apps/desktop/src-tauri`, `cargo test`) `the_linux_webview_gets_sha
 distribution family`, `RHEL, CentOS, image-based Fedora and SteamOS get the generic advice`,
 `an AppImage gets the generic advice, without a command`, `Fedora gets no AAC promise`,
 `openSUSE gets the generic advice: no command known to install cleanly`,
+`parseDataUrl reads RFC 2397 with quoted values and escapes`, `the note an MP4 that became
+WebM gets, on either route` (`encoder.test.ts`),
 `helps only in the Linux desktop app, told by the app`, `gives the generic advice for an
 unknown distribution`; (`packages/platform/tests/base64.test.ts`) `blobOf decodes a data
 URL with media type parameters, never fetching it`; (`packages/artboard`)

@@ -9,7 +9,6 @@ import { fnv1a } from '../animation/random'
 import { effectsOf } from '../animation/effects'
 import type { ArtboardDocument, CanvasElement, EffectSound, ImportedSound } from '../types'
 import type { Step } from '../animation/timeline'
-import { fromBase64 } from '@gladoffice/platform/base64'
 
 export { SFX, isSfxId, sfxInfo }
 
@@ -85,11 +84,6 @@ export const idleSlice = (f: () => void) =>
   typeof requestIdleCallback === 'function'
     ? void requestIdleCallback(f, { timeout: 1000 })
     : void setTimeout(f, 0)
-
-/** the bytes of a data URL (an imported sound's `src`) */
-export function dataUrlBytes(src: string): Uint8Array {
-  return fromBase64(src.slice(src.indexOf(',') + 1))
-}
 
 /**
  * When each step of a group the player plays starts, for the steps that sound: their

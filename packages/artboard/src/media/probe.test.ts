@@ -14,6 +14,7 @@ vi.mock('../export/video/media', () => ({
   Input: class {
     getPrimaryVideoTrack = async () => container.video
     getPrimaryAudioTrack = async () => container.audio
+    getFormat = async () => ({ mimeType: 'video/webm' })
     computeDuration = async () => {
       // an unindexed recording: reading its length scans to its end
       container.durations++
@@ -36,9 +37,16 @@ describe('probeCodecs', () => {
   it('a picture track whose codec has no name is there, as unknown', async () => {
     container.video = { codec: null, displayWidth: 320, displayHeight: 240 }
     container.audio = { codec: 'aac' }
-    expect(await probeCodecs(clip)).toEqual({ video: 'unknown', audio: 'aac' })
+    expect(await probeCodecs(clip)).toMatchObject({ video: 'unknown', audio: 'aac' })
     container.video = null
-    expect(await probeCodecs(clip)).toEqual({ video: null, audio: 'aac' })
+    expect(await probeCodecs(clip)).toMatchObject({ video: null, audio: 'aac' })
+  })
+
+  it("names the container's own type, whatever the blob says", async () => {
+    container.video = null
+    container.audio = { codec: 'opus' }
+    // a WebM handed over as `video/mp4` (its file named .mp4)
+    expect((await probeCodecs(clip))?.container).toBe('video/webm')
   })
 
   it('the codecs and the sound track are read without the length', async () => {

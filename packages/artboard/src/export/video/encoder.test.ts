@@ -6,6 +6,7 @@ import {
   chooseAudioCodec,
   chooseEncoder,
   gifWriter,
+  mp4FallbackNote,
   noH264Encoder,
   soundNote,
   type AudioCodecId,
@@ -33,6 +34,37 @@ describe('noH264Encoder', () => {
       await noH264Encoder({ ...env([]), canEncodeAt720: () => Promise.reject(new Error('no')) }),
     ).toBe(true)
     expect(await noH264Encoder(env([]))).toBe(true)
+  })
+
+  it('the note an MP4 that became WebM gets, on either route', async () => {
+    // 4K60 refused by every WebCodecs codec, MediaRecorder writes WebM, 720p30 H.264 taken
+    const sized: EncoderEnv = {
+      ...env([], ['video/webm;codecs=vp9']),
+      canEncodeAt720: async (codec) => codec === 'avc',
+    }
+    const recorded = await chooseEncoder('mp4', sized)
+    expect(recorded).toMatchObject({ kind: 'recorder', container: 'webm', fallback: true })
+    expect(await mp4FallbackNote('mp4', recorded!, sized)).toBe('mp4-size')
+    // WebCodecs' WebM, no H.264 at all: the install advice's note
+    const none: EncoderEnv = { ...env(['vp9']), canEncodeAt720: async () => false }
+    const vp9 = await chooseEncoder('mp4', none)
+    expect(await mp4FallbackNote('mp4', vp9!, none)).toBe('no-h264')
+    // MediaRecorder without H.264 anywhere: no advice from that route (other causes possible)
+    const noneRecorded = { ...none, webcodecs: false, recorder: () => true }
+    const rec = await chooseEncoder('mp4', {
+      ...noneRecorded,
+      recorder: (m) => m.startsWith('video/webm'),
+    })
+    expect(await mp4FallbackNote('mp4', rec!, noneRecorded)).toBeNull()
+    // an MP4 written as asked, or a WebM asked for: nothing
+    expect(
+      await mp4FallbackNote(
+        'mp4',
+        { kind: 'webcodecs', container: 'mp4', codec: 'avc', fallback: false },
+        sized,
+      ),
+    ).toBeNull()
+    expect(await mp4FallbackNote('webm', recorded!, sized)).toBeNull()
   })
 })
 

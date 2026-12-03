@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A video or audio file as a media element (docs/spec/editors.md, Video and audio), with its
 // length (docs/spec/video.md, 11).
-import { blobToDataUrl } from '@gladoffice/platform/base64'
+import { blobToDataUrl, parseDataUrl } from '@gladoffice/platform/base64'
 import type { MediaElement } from '../types'
 import { createMedia, MEDIA_TYPES } from './media'
 
@@ -99,7 +99,10 @@ export async function mediaFromFile(file: File, pageWidth: number): Promise<Medi
   const name = file.name.replace(/\.[^.]+$/, '')
   const asAudio = async (src: string, mimeType: string) => {
     const audio = createMedia({ kind: 'audio', src, mimeType, name, width: 128, height: 128 })
-    const duration = await audioLength(src)
+    // a recording whose metadata gives no length (MediaRecorder's WebM: Infinity) gets its
+    // container's, so the video's Music lane takes it
+    const duration =
+      (await audioLength(src)) ?? (await (await import('./probe')).probeMedia(src))?.duration
     return duration ? { ...audio, duration } : audio
   }
   if (type.kind === 'audio') return asAudio(src, type.mime)
@@ -110,11 +113,13 @@ export async function mediaFromFile(file: File, pageWidth: number): Promise<Medi
     const codecs = await (await import('./probe')).probeCodecs(file)
     // a picture track (named or not) the browser shows nothing of: a video it cannot play
     if (codecs?.video) return null
-    // sound and no video track (an `.mp4` interview): an audio clip of the same container,
-    // its data URL audio too (the video's Music lane takes only audio), not a blank video
-    if (codecs?.audio) {
-      const mime = type.mime.replace(/^video\//, 'audio/')
-      return asAudio(`data:${mime};base64,${src.slice(src.indexOf(',') + 1)}`, mime)
+    // sound and no video track (an `.mp4` interview): an audio clip of the container the probe
+    // read, never of the file's name, its data URL audio too (the video's Music lane takes
+    // only audio), not a blank video
+    const data = parseDataUrl(src)
+    if (codecs?.audio && data?.base64) {
+      const mime = codecs.container.replace(/^video\//, 'audio/')
+      return asAudio(`data:${mime};base64,${data.data}`, mime)
     }
   }
   const frame = probe

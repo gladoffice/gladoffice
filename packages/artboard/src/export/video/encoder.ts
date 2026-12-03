@@ -80,6 +80,23 @@ export async function noH264Encoder(env: EncoderEnv): Promise<boolean> {
 }
 
 /**
+ * Why an MP4 asked for (`want`) was written as WebM by `choice`: `mp4-size` when H.264
+ * encodes at 720p30, so only this size or frame rate is refused (either route: WebCodecs'
+ * WebM or MediaRecorder's); `no-h264` when WebCodecs has no H.264 encoder at all (the Linux
+ * desktop app's advice); null otherwise (no fallback, or MediaRecorder where other causes
+ * are possible).
+ */
+export async function mp4FallbackNote(
+  want: Container | 'gif',
+  choice: EncoderChoice,
+  env: EncoderEnv,
+): Promise<'mp4-size' | 'no-h264' | null> {
+  if (want !== 'mp4' || choice.kind === 'gif' || !choice.fallback) return null
+  if (!(await noH264Encoder(env))) return 'mp4-size'
+  return choice.kind === 'webcodecs' ? 'no-h264' : null
+}
+
+/**
  * The sound of a video in `container` (docs/spec/video.md, 4): AAC in MP4 when the browser
  * encodes it, else Opus (MP4 or WebM); null when it can encode neither.
  */

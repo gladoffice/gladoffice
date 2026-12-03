@@ -90,6 +90,19 @@ describe('.glad package', () => {
     expect(await readGlad(bytes)).toEqual(parseGladOfficeFile(serializeDoc(doc)))
   })
 
+  it('audio-only clips of a MOV or WebM move to media once and come back the same', async () => {
+    const doc = createDocument({ width: 100, height: 100 })
+    for (const mimeType of ['audio/quicktime', 'audio/webm']) {
+      const src = `data:${mimeType};base64,AAAAIGZ0eXBxdCAg`
+      for (const x of [0, 50])
+        doc.pages[0]!.elements.push({ ...createMedia({ kind: 'audio', src, mimeType }), x })
+    }
+    const bytes = await writeGlad(doc)
+    const media = Object.keys(unzipSync(bytes)).filter((name) => name.startsWith('media/'))
+    expect(media.map((name) => name.split('.').pop()).sort()).toEqual(['qta', 'weba'])
+    expect(await readGlad(bytes)).toEqual(parseGladOfficeFile(serializeDoc(doc)))
+  })
+
   it('two clips of one piece share one stored score', async () => {
     // a background music's score and two music clips' (docs/spec/video.md, 1, Score snapshot)
     const score = scoreDataUrl('{"format": "gladmusic", "schema": 2}\n')

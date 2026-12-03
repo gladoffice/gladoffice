@@ -50,15 +50,37 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
 }
 
 /**
+ * A `data:` URL's parts (RFC 2397), the one parser of the app: its media type without the
+ * parameters, whether its data is base64, and the data as written; null for any other URL.
+ * Parameters (`;codecs=avc1`, `;charset=utf-8`) are skipped, a quoted value may hold a comma
+ * or an escaped quote (`;codecs="avc1,mp4a.40.2"`), and `base64` counts only as the flag.
+ */
+export function parseDataUrl(src: string): { type: string; base64: boolean; data: string } | null {
+  const m =
+    /^data:([^;,]*)(?:;(?!base64[;,])(?:[^;,"]|"(?:[^"\\]|\\.)*")*)*(;base64)?,(.*)$/is.exec(src)
+  return m ? { type: m[1]!, base64: !!m[2], data: m[3]! } : null
+}
+
+/**
+ * the bytes of a `data:` URL (an imported sound's `src`, a picture of an EPUB), whatever its
+ * parameters; base64 with white space in it is read too; throws for any other URL
+ */
+export function dataUrlBytes(src: string): Uint8Array<ArrayBuffer> {
+  const parsed = parseDataUrl(src)
+  if (!parsed) throw new TypeError('Malformed data: URL')
+  return parsed.base64
+    ? fromBase64(parsed.data.replace(/\s+/g, ''))
+    : new TextEncoder().encode(decodeURIComponent(parsed.data))
+}
+
+/**
  * A picture's bytes from its data, blob or same-origin URL: a `data:` URL is decoded here,
  * not fetched (the app's Content-Security-Policy does not let a page fetch one).
  */
 export async function blobOf(src: string): Promise<Blob> {
-  // parameters after the media type (`;codecs=avc1`, `;charset=utf-8`) are skipped; a quoted
-  // value may hold a comma (`;codecs="avc1,mp4a.40.2"`)
-  const data = /^data:([^;,]*)(?:;(?!base64[;,])(?:[^;,"]|"[^"]*")*)*(;base64)?,(.*)$/s.exec(src)
+  const data = parseDataUrl(src)
   if (!data) return (await fetch(src)).blob()
   // a percent-encoded URL holds UTF-8 text (an SVG, mostly), which the Blob encodes back
-  const body = data[2] ? fromBase64(data[3]!) : decodeURIComponent(data[3]!)
-  return new Blob([body], { type: data[1] || 'image/png' })
+  const body = data.base64 ? fromBase64(data.data) : decodeURIComponent(data.data)
+  return new Blob([body], { type: data.type || 'image/png' })
 }

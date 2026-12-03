@@ -66,7 +66,7 @@ const isDotName = (name: string) => name.startsWith('.')
 const MTIME = new Date(1980, 0, 1)
 /** compressed already: stored, not deflated */
 const STORED =
-  /\.(?:png|jpe?g|gif|webp|avif|mp3|m4a|aac|ogg|opus|flac|weba|mp4|webm|mov|zip|woff2?)$/i
+  /\.(?:png|jpe?g|gif|webp|avif|mp3|m4a|aac|ogg|opus|flac|weba|qta|mp4|webm|mov|zip|woff2?)$/i
 /** the limits a package is read within (docs/spec/quality.md, Malformed files) */
 const LIMITS = { entry: 1024 ** 3, total: 2 * 1024 ** 3, count: 20_000 }
 

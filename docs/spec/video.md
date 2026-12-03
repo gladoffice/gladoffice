@@ -2369,9 +2369,13 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   read at all says "Could not import {name}" with the error's details. A video file whose
   container has sound and no video track (an interview saved as `.mp4`) is added as an audio
   clip, not as a blank 16:9 video (`an MP4 with sound and no picture is added as audio, not
-as a blank video`): its data URL and type become audio of the same container
-  (`audio/mp4`, `audio/webm`, `audio/quicktime`), so a video's Music lane takes it and
-  PowerPoint stores an MP4's sound as `.m4a` and leaves the others out; in an empty picture
+as a blank video`): its data URL and type become audio of the container the probe read,
+  never of its name (`audio/mp4`, `audio/webm`, `audio/quicktime`), so a video's Music lane
+  takes it, PowerPoint stores an MP4's sound as `.m4a` and leaves the others out, the
+  `.glad` stores each once (`.weba`, `.qta`; design.md, Media), and Edit in the Audio editor
+  opens it as a `.webm` or `.mov`; a recording whose metadata gives no length (a
+  MediaRecorder WebM, `Infinity`) gets it from its container (`an audio-only recording
+whose metadata has no length gets it from its container`); in an empty picture
   frame it is refused with "Could not import {name}". A video file whose container has a
   picture track (named or not, such as MPEG-4 Part 2) of which the browser shows no picture
   is refused as a video that cannot be played (`a picture track the browser shows no

@@ -16,7 +16,7 @@ import {
   browserEncoders,
   chooseAudioCodec,
   chooseEncoder,
-  noH264Encoder,
+  mp4FallbackNote,
   soundNote,
   gifSink,
   recorderSink,
@@ -32,7 +32,7 @@ import type { FromWorker, ToWorker } from './video.worker'
 import { planAudio, type PlannedSound } from './audio-plan'
 import { RATE, framesIn, sourceKey, type AudioJob } from './audio-mix'
 import { readSources, type Decoded } from './audio-read'
-import { dataUrlBytes } from '../../sound/sounds'
+import { dataUrlBytes } from '@gladoffice/platform/base64'
 import { probeSound } from '../../media/probe'
 import { captionMeasurer, captionPicture, captionSpans } from './captions'
 import type { ExportChoice } from './animated-image'
@@ -195,10 +195,13 @@ export async function exportVideo(
   const notes = new Set<VideoNote>(plan.notes as VideoNote[])
   if ((choice.kind === 'webcodecs' || choice.kind === 'recorder') && choice.fallback)
     notes.add('fallback')
-  // WebCodecs wrote WebM for an MP4: no H.264 encoder even at 720p30 (what the Linux desktop
-  // app's advice fixes), else one that refuses only this size or frame rate
-  if (choice.kind === 'webcodecs' && choice.fallback && opts.format === 'mp4')
-    notes.add((await noH264Encoder(env)) ? 'no-h264' : 'mp4-size')
+  // an MP4 written as WebM: no H.264 encoder even at 720p30 (what the Linux desktop app's
+  // advice fixes), or one that refuses only this size or frame rate
+  const why =
+    opts.format === 'mp4' && choice.kind !== 'image'
+      ? await mp4FallbackNote(opts.format, choice, env)
+      : null
+  if (why) notes.add(why)
   if (choice.kind === 'recorder') notes.add('recorder')
   const simplified = simplifiedEffects(plan)
   if (simplified.length) notes.add('simplified')
