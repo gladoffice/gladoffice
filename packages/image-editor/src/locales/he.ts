@@ -447,4 +447,5 @@ export default {
   rasterizeLayer: 'המרת שכבה לפיקסלים',
   editShape: 'עריכת צורה',
   makeShape: 'יצירת צורה',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

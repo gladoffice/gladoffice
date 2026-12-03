@@ -477,4 +477,6 @@ export const en = {
   rasterizeLayer: 'Rasterize layer',
   editShape: 'Edit shape',
   makeShape: 'Make shape',
+  // a history step: the agent's setDocumentInfo (docs/spec/image-editor.md, AI › document)
+  documentInfo: 'Document info',
 }

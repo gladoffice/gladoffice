@@ -42,8 +42,8 @@ const ENTRY = infoOpEntry(
 export const INFO_OP_DEF: OpDef = {
   op: INFO_OP,
   group: 'document',
-  // the history names a batch that starts with it "AI: Edit"
-  name: 'editMenu',
+  // the history names a batch that starts with it "AI: Document info"
+  name: 'documentInfo',
   note: ENTRY.note!,
   fields: {},
   schema: ENTRY.schema!,
@@ -65,7 +65,7 @@ export function setPictureInfo(doc: PictureDoc, raw: Record<string, unknown>): s
   if (sameMetadata(before, after)) return 'Info unchanged'
   set(doc, after)
   doc.record({
-    label: 'editMenu',
+    label: 'documentInfo',
     bytes: 0,
     undo: () => set(doc, before),
     redo: () => set(doc, after),

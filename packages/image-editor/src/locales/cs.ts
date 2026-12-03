@@ -448,4 +448,5 @@ export default {
   rasterizeLayer: 'Rastrovat vrstvu',
   editShape: 'Upravit tvar',
   makeShape: 'Vytvořit tvar',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>
