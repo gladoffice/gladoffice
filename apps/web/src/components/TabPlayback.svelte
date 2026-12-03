@@ -10,6 +10,7 @@
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
   import { controlPlayback, type Tab } from '../lib/workspace.svelte'
+  import { FRAME_ESCAPE } from '../lib/tab-playback'
 
   let { tab }: { tab: Tab } = $props()
 
@@ -77,7 +78,17 @@
   $effect(() => {
     if (!open) return
     document.addEventListener('keydown', keydown, true)
-    return () => document.removeEventListener('keydown', keydown, true)
+    // an editor frame keeps its keys: it tells the shell of an Escape
+    const fromFrame = () => {
+      clearTimeout(timer)
+      dismissed = true
+      open = false
+    }
+    window.addEventListener(FRAME_ESCAPE, fromFrame)
+    return () => {
+      document.removeEventListener('keydown', keydown, true)
+      window.removeEventListener(FRAME_ESCAPE, fromFrame)
+    }
   })
   $effect(() => () => clearTimeout(timer))
 </script>

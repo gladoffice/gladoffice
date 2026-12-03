@@ -41,11 +41,16 @@
   let sentAt = -Infinity
   let pending: ReturnType<typeof setTimeout> | undefined
   let want = 0
+  let released = false
   function send(): void {
     clearTimeout(pending)
     pending = undefined
     sentAt = Date.now()
     controlPlayback(tab, { action: 'seek', position: want })
+    if (released) {
+      released = false
+      dragged = undefined
+    }
   }
   function seek(value: number): void {
     dragged = want = value
@@ -122,9 +127,10 @@
     aria-valuetext={t('playbackPositionOf', { position: clock(position), length: clock(length) })}
     oninput={(event) => seek(Number(event.currentTarget.value))}
     onchange={() => {
-      // the hand let go: its last value is sent now
-      if (pending !== undefined) send()
-      dragged = undefined
+      // the hand let go: a value still waiting goes with the next turn of the limit, and the
+      // slider shows the editor's reports again once it has gone
+      if (pending === undefined) dragged = undefined
+      else released = true
     }}
   />
   <span class="tab-playback-time" dir="ltr"

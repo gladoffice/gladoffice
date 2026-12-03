@@ -210,6 +210,12 @@ input {
     min-block-size: 44px;
     margin-block-start: 0;
   }
+  /* a crowded strip never squeezes the playing tab below its tile, the 44 px slot and the
+     44 px close button (12 + 20 + 8 + 8 + 44 + 44 = 136 px, and a few letters of the
+     title): the slot never runs over the tile */
+  .tab:has(.tab-playback-slot) {
+    min-width: 160px;
+  }
 }
 /* the position along the tab's bottom edge, over its border: no extra height; on the
    selected tab, just above its accent border, so the line still shows */

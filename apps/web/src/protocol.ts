@@ -175,6 +175,11 @@ export type EditorToShell =
    * playback (`EditorContext.onPlaying`)
    */
   | { type: 'playing'; playing: boolean; detail?: PlaybackDetail }
+  /**
+   * Escape pressed in the editor: an open popover of the shell closes too (the tab's
+   * playback popover; shell.md, Playback control on the tab). The editor still has the key.
+   */
+  | { type: 'escape' }
   /** a long action closing would stop runs, or ended (`EditorContext.onBusy`) */
   | { type: 'busy'; message: string | null }
   | { type: 'serialized'; requestId: string; file: OfficeFile }

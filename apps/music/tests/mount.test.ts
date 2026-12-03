@@ -450,8 +450,16 @@ describe('music editor', () => {
       expect(play).toHaveBeenCalledTimes(1)
       // a Play from where it paused (jsdom cannot start Web Audio: the sound is set by hand)
       expect(play.mock.calls[0]).toEqual([])
+      // the resumed song waits for its audio: the tab keeps its control, as playing
       player.playing = true
+      player.waiting = true
       player.paused = false
+      flushSync()
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(
+        true,
+        expect.objectContaining({ paused: false }),
+      )
+      player.waiting = false
       flushSync()
       expect(ctx.onPlaying).toHaveBeenLastCalledWith(
         true,

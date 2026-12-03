@@ -548,9 +548,11 @@ make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
       shows the speaker without waves (Lucide `volume`) and a click plays on. The click
       never activates or switches the tab. Its name is "Pause playback in ‹tab›"
       (`pausePlaybackIn`) or "Resume playback in ‹tab›" (`resumePlaybackIn`). On a touch
-      screen it is a 44 px target, the tab's height, covering only its slot. Between Play
-      and the sound starting the tab stays paused, so the speaker and the popover keep the
-      focus.
+      screen it is a 44 px target, the tab's height, covering only its slot; a playing
+      tab is then at least 160 px wide, so a crowded strip never puts the slot over the
+      tab's tile. Between Play and the sound starting the tab stays paused (or, in Music,
+      playing while the resumed song waits for its audio), so the speaker and the popover
+      keep the focus.
     - A 2 px line along the tab's bottom edge, in the accent token (on the selected tab
       just above its accent border), shows the position as
       a share of the length (0–100 %), growing from the inline start (mirrored in
@@ -560,35 +562,43 @@ make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
       `playbackPause`), Stop (`playbackStop`), a position slider (`playbackPosition`,
       spoken as "‹position› of ‹length›", `playbackPositionOf`) that seeks, and the time
       as `m:ss / m:ss`. The slider is disabled where the editor cannot seek; a drag sends
-      at most 10 seeks a second, the latest value winning, and its last value on release.
+      at most 10 seeks a second, the latest value winning; its last value goes on release,
+      within the same limit.
       The popover is in the top layer (the strip's scrolling never clips it), Tab moves
       from the speaker into it, and it closes when the pointer and the focus have left
       both, or on Escape wherever the focus is while it is open (the focus goes back to
-      the speaker only from inside the popover). Its code is a chunk of its own, loaded on
+      the speaker only from inside the popover), an editor frame's too: the frame tells the
+      shell of an Escape (the `escape` message) and keeps the key. Its code is a chunk of its own, loaded on
       the first hover or focus of a speaker, never with the shell or a file's opening.
     - Sources with a transport take the commands:
-      - Music (`seek` within the score).
+      - Music (`seek` within the score). A first Play still preparing its audio is
+        silent; a later wait for audio (a resume, a seek) keeps the tab playing.
       - Audio: a seek while playing goes on with the same sound, loop and end (no new mix
-        or copy of it, one animation loop at most), and the selection stays; Play after a
+        or copy of it, one animation loop at most), and the selection stays; in a selection
+        played once the seek stays inside it, and a seek past its end stops there. Stop and
+        the end let the sound's buffer go. Play after a
         pause goes on from the paused position, inside a loop too. An effect's Preview is
         not resumable: the tab shows the plain speaker.
       - The video viewer.
       - The Video editor's timeline while it plays or is paused part-way: the commands
         drive the timeline, which drives its clips and audio tracks (a timeline that plays
-        only an audio track shows the speaker too).
+        only an audio track shows the speaker too). A seek to the end stops there, and a
+        timeline played to its end is over, not paused.
       - Otherwise the artboard's clips (Slides, Design): the heard clips pause, play on and
-        stop together; `seek`, `stop` and the position follow the latest heard clip, never
-        a muted one. A paused clip plays on only while it is still on the page; a play the
+        stop together; `seek`, `stop` and the position follow the clip heard latest (it
+        started, or was unmuted or turned up), never a muted one. A paused clip plays on only while it is still on the page; a play the
         browser refuses leaves the tab paused, to try again.
     - Tests: `a playback report keeps its detail and a command reaches the editor`
       (`apps/web/tests/workspace-playing.test.ts`), `an editor frame sends the playback
 detail and passes the tab's commands` (`apps/web/tests/editor-runtime-playback.test.ts`),
       `the video reports its playback to the tab and takes the tab's commands`
       (`packages/viewer-video/tests/open.test.ts`), `the tab's seek keeps the loop and the
-buffer, and resume goes on from the pause`, `an effect's preview is a plain sound for
+buffer, and resume goes on from the pause`, `the tab's seek stays inside a selection
+played once, and stops at its end`, `an effect's preview is a plain sound for
 the tab, which cannot resume it` (`apps/audio/tests/editor.test.ts`), `the tab stays
 paused until a clip plays on, a refused play can be retried, a removed clip never plays`,
-      `seek and stop follow the audible clip, not a muted one`, `a transport (the video
+      `seek and stop follow the audible clip, not a muted one`, `a clip unmuted while
+another plays becomes the one the tab follows`, `a transport (the video
 timeline) takes the commands, not the clips under it`, `the video timeline is the tab's
 transport: pause, seek, play and stop` (`packages/artboard/src/media/audible.test.ts`),
       `the speaker button pauses and

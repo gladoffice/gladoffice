@@ -440,13 +440,21 @@ export async function mountEditor(
   const app = mount(MusicEditor, { target: container, props })
   // the shell's tab shows a speaker while the song sounds, and controls it (docs/spec/shell.md,
   // Tabs › Playing, Playback control on the tab); the position is polled while it sounds
-  const sound = playbackReporter(context.onPlaying, () => ({
-    playing: player.playing && !player.waiting,
-    paused: player.paused,
-    position: player.position(),
-    length: player.duration,
-    seekable: player.duration > 0,
-  }))
+  // A first Play that still prepares its audio is silent; once the tab shows the song
+  // (sounding or paused), a wait for audio (a resume, a seek, a render running behind) keeps
+  // it as playing, so the tab's control and its focus stay.
+  let shown = false
+  const sound = playbackReporter(context.onPlaying, () => {
+    const playing = player.playing && (!player.waiting || shown)
+    shown = playing || player.paused
+    return {
+      playing,
+      paused: player.paused,
+      position: player.position(),
+      length: player.duration,
+      seekable: player.duration > 0,
+    }
+  })
   // an export stops with the tab: closing it asks first (shell.md, Long actions)
   let exporting = false
   const stopSounding = $effect.root(() => {

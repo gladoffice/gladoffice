@@ -187,6 +187,23 @@ it('seek and stop follow the audible clip, not a muted one', async () => {
   expect(muted.currentTime).toBe(2)
 })
 
+it('a clip unmuted while another plays becomes the one the tab follows', async () => {
+  const root = document.body.appendChild(document.createElement('div'))
+  const report = vi.fn()
+  watch = watchSound(root, report)
+  const first = clip(root, 30)
+  await first.play()
+  const second = clip(root, 10)
+  second.muted = true
+  await second.play()
+  second.muted = false
+  second.dispatchEvent(new Event('volumechange'))
+  expect(report.mock.lastCall?.[1]).toMatchObject({ length: 10 })
+  watch.playback({ action: 'seek', position: 4 })
+  expect(second.currentTime).toBe(4)
+  expect(first.currentTime).toBe(0)
+})
+
 it('a transport (the video timeline) takes the commands, not the clips under it', async () => {
   const root = document.body.appendChild(document.createElement('div'))
   const report = vi.fn()
@@ -239,6 +256,15 @@ it("the video timeline is the tab's transport: pause, seek, play and stop", asyn
   // a seek while it plays goes on playing from there
   expect(timeline.playing).toBe(true)
   expect(timeline.playhead).toBeGreaterThanOrEqual(8000)
+  // a seek to the end stops there: over, not paused, never started again from 0
+  watch.playback({ action: 'seek', position: 20 })
+  flushSync()
+  expect(timeline.playing).toBe(false)
+  expect(timeline.playhead).toBe(20_000)
+  expect(report).toHaveBeenLastCalledWith(false)
+  timeline.seek(8000)
+  timeline.play()
+  flushSync()
   watch.playback({ action: 'stop' })
   flushSync()
   expect(timeline.playing).toBe(false)

@@ -470,6 +470,8 @@ window.addEventListener(
       send({ type: 'command', command: 'leave-editor' })
       return
     }
+    // the shell's open popover closes too (shell.md, Playback control on the tab)
+    if (event.key === 'Escape') send({ type: 'escape' })
     if (!(event.metaKey || event.ctrlKey) || event.altKey) return
     const key = event.key.toLowerCase()
     const command =

@@ -849,6 +849,29 @@ describe('audio editor usability', () => {
     expect(frames.size).toBe(0)
   })
 
+  it("the tab's seek stays inside a selection played once, and stops at its end", async () => {
+    const ctx = await open(wavFile())
+    selectFrames(1000, 3000)
+    button('Play').click()
+    flushSync()
+    // before the selection: from its start, still ending at its end
+    handle!.playback!({ action: 'seek', position: 500 / RATE })
+    let started = sources.at(-1)!.started as number[]
+    expect(started[1]).toBeCloseTo(1000 / RATE, 6)
+    expect(started[2]).toBeCloseTo(2000 / RATE, 6)
+    handle!.playback!({ action: 'seek', position: 2000 / RATE })
+    started = sources.at(-1)!.started as number[]
+    expect(started[1]).toBeCloseTo(2000 / RATE, 6)
+    expect(started[2]).toBeCloseTo(1000 / RATE, 6)
+    // past its end: it stops there, never plays on to the file's end
+    const count = sources.length
+    handle!.playback!({ action: 'seek', position: 3500 / RATE })
+    flushSync()
+    expect(sources.length).toBe(count)
+    expect(button('Play')).toBeTruthy()
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
+  })
+
   it("an effect's preview is a plain sound for the tab, which cannot resume it", async () => {
     const ctx = await open(wavFile())
     selectFrames(RATE, RATE + RATE / 2)

@@ -188,13 +188,15 @@ export const timeline = new TimelineState()
 // (docs/spec/shell.md, Playback control on the tab): the tab's commands drive it, and the
 // clips under it follow. It counts as paused once it played with sound, until the preview ends.
 let played = false
+const atEnd = $derived(timeline.playhead >= timeline.length)
 setSoundTransport({
   state() {
     if (!timeline.previewing) return null
     const sounding = timeline.playing && !timeline.muted
     return {
       playing: sounding,
-      paused: !timeline.playing && played,
+      // played to its end, it is over, not paused
+      paused: !timeline.playing && played && timeline.playhead < timeline.length,
       position: timeline.playhead / 1000,
       length: timeline.length / 1000,
     }
@@ -206,7 +208,8 @@ setSoundTransport({
     else if (command.action === 'seek') {
       const playing = timeline.playing
       timeline.seek(command.position * 1000)
-      if (playing) timeline.play()
+      // a seek to the end stops there: Play would start the video again from 0
+      if (playing && timeline.playhead < timeline.length) timeline.play()
     }
   },
 })
@@ -215,6 +218,7 @@ $effect.root(() => {
     if (!timeline.previewing) played = false
     else if (timeline.playing && !timeline.muted) played = true
     void [timeline.playing, timeline.previewing, timeline.muted, timeline.length]
+    void atEnd
     soundChanged()
   })
 })

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What editors tell the shell, and their connection: an island's channel or an in-page mount.
 import { focusTopBar } from '../../skip-link'
+import { FRAME_ESCAPE } from '../tab-playback'
 import { BackgroundCaptureDeferred } from '../../capture-state'
 import {
   type EditorContext,
@@ -137,6 +138,9 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'playing') {
     tab.playing = data.playing
     tab.playback = data.detail
+  } else if (data.type === 'escape') {
+    // Escape in an editor frame closes the tab's playback popover (shell.md)
+    window.dispatchEvent(new CustomEvent(FRAME_ESCAPE))
   } else if (data.type === 'busy') {
     tab.busy = data.message
   } else if (data.type === 'serialized' || data.type === 'failed') {

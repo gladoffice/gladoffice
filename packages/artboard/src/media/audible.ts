@@ -63,13 +63,16 @@ export function watchSound(root: HTMLElement, report: EditorContext['onPlaying']
   const clips = new Set<HTMLMediaElement>()
   // clips the tab paused: its Play goes on with them
   const held = new Set<HTMLMediaElement>()
-  // the latest heard clip that started: the one the tab's position and seek follow
-  let latest: HTMLMediaElement | null = null
-  /** the clip the tab follows: the latest heard one, or one it paused; never a muted one */
+  // when each clip became heard (it started, or was unmuted or turned up): the tab follows
+  // the latest; a clip the tab paused keeps its place
+  const order = new Map<HTMLMediaElement, number>()
+  let count = 0
+  /** the clip the tab follows: the latest one heard or paused by the tab; never a muted one */
   const target = (): HTMLMediaElement | null => {
-    if (latest && (held.has(latest) || (clips.has(latest) && heard(latest)))) return latest
-    const playing = [...clips].filter(heard)
-    return playing.at(-1) ?? [...held].at(-1) ?? null
+    let best: HTMLMediaElement | null = null
+    for (const media of [...[...clips].filter(heard), ...held])
+      if (!best || (order.get(media) ?? 0) > (order.get(best) ?? 0)) best = media
+    return best
   }
   const own = () => {
     const state = transport?.state()
@@ -103,13 +106,18 @@ export function watchSound(root: HTMLElement, report: EditorContext['onPlaying']
       }
     // a paused clip whose slide or page went away cannot play on
     for (const media of held) if (!media.isConnected) held.delete(media)
+    for (const media of clips)
+      if (!heard(media)) order.delete(media)
+      else if (!order.has(media)) order.set(media, ++count)
+    for (const media of order.keys()) if (!clips.has(media) && !held.has(media)) order.delete(media)
     sound.update()
   }
   const started = (event: Event) => {
     const media = event.target
     if (!(media instanceof HTMLMediaElement) || clips.has(media)) return check()
     held.delete(media)
-    if (heard(media)) latest = media
+    // it plays on, or again: it counts as newly heard
+    order.delete(media)
     clips.add(media)
     for (const type of EVENTS) media.addEventListener(type, check)
     check()
@@ -125,6 +133,7 @@ export function watchSound(root: HTMLElement, report: EditorContext['onPlaying']
       for (const media of clips) for (const type of EVENTS) media.removeEventListener(type, check)
       clips.clear()
       held.clear()
+      order.clear()
       if (changed === check) changed = null
       sound.dispose()
     },

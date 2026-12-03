@@ -60,6 +60,11 @@ it("an editor frame sends the playback detail and passes the tab's commands", as
     await vi.waitFor(() => expect(f.playback).toHaveBeenCalledWith({ action: 'seek', position: 4 }))
     channel.port1.postMessage({ type: 'playback', command: { action: 'pause' } })
     await vi.waitFor(() => expect(f.playback).toHaveBeenLastCalledWith({ action: 'pause' }))
+    // an Escape in the editor reaches the shell (its popover closes); the editor keeps it
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })
+    window.dispatchEvent(escape)
+    expect(escape.defaultPrevented).toBe(false)
+    await vi.waitFor(() => expect(replies).toContainEqual({ type: 'escape' }))
   } finally {
     channel.port1.close()
     channel.port2.close()

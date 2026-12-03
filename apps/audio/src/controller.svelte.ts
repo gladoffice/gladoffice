@@ -132,7 +132,11 @@ export class AudioController {
   ) {
     this.doc = doc
     this.selection = { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
-    this.player.onEnded = () => this.#stopped()
+    this.player.onEnded = () => {
+      this.#stopped()
+      // nothing resumes after the end: its buffer goes
+      this.player.release()
+    }
   }
 
   /** the running task's step and its share done, as the toolbar and a dialog show it */
@@ -770,6 +774,19 @@ export class AudioController {
       return
     }
     this.#request++
+    if (!heard.loop && heard.until !== undefined) {
+      // a selection played once: the seek stays inside it, and past its end it stops there
+      if (at >= heard.until) {
+        this.player.stop()
+        this.paused = false
+        this.#stopped()
+        this.playhead = heard.until
+        return
+      }
+      const start = this.hasRange ? this.range()[0] : 0
+      this.#play(heard.channels, Math.max(at, start), undefined, heard.until)
+      return
+    }
     this.#play(heard.channels, at, heard.loop, heard.until)
   }
 
@@ -788,6 +805,9 @@ export class AudioController {
   stop(): void {
     this.#request++
     this.player.stop()
+    // a stopped sound is not resumed: its buffer goes, and so does the kept sound
+    this.player.release()
+    this.#heard = undefined
     this.paused = false
     this.#stopped()
     this.playhead = this.selection.start

@@ -3,6 +3,9 @@
 // its progress line shows and the clock its popover reads.
 import type { PlaybackDetail } from '@gladoffice/platform'
 
+/** The window event for an Escape pressed in an editor frame: an open popover closes. */
+export const FRAME_ESCAPE = 'gladoffice-frame-escape'
+
 /** The position as a share of the length, 0 to 1; undefined without a length. */
 export function playbackShare(playback: PlaybackDetail | undefined): number | undefined {
   const length = playback?.length

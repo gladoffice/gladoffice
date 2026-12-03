@@ -153,6 +153,18 @@ it('the playback popover opens on hover and focus and closes on Escape', async (
   }
   vi.advanceTimersByTime(200)
   expect(commands.slice(3)).toEqual([{ action: 'seek', position: 8 }])
+  // letting go within the limit sends nothing more at once: the last value follows in time
+  slider.value = '8.5'
+  fireEvent.input(slider)
+  slider.value = '9'
+  fireEvent.input(slider)
+  fireEvent.change(slider)
+  expect(commands.slice(4)).toEqual([{ action: 'seek', position: 8.5 }])
+  vi.advanceTimersByTime(100)
+  expect(commands.slice(4)).toEqual([
+    { action: 'seek', position: 8.5 },
+    { action: 'seek', position: 9 },
+  ])
 
   // Escape closes a hover-opened popover while the focus is elsewhere, and leaves it there
   const elsewhere = document.body.appendChild(document.createElement('button'))
@@ -161,6 +173,15 @@ it('the playback popover opens on hover and focus and closes on Escape', async (
   flushSync()
   expect(panel()).toBeNull()
   expect(document.activeElement).toBe(elsewhere)
+  fireEvent.pointerLeave(speaker())
+  fireEvent.pointerEnter(speaker())
+  vi.advanceTimersByTime(400)
+  flushSync()
+  expect(panel()).not.toBeNull()
+  // an Escape in an editor frame, which keeps its keys, closes it too
+  window.dispatchEvent(new CustomEvent('gladoffice-frame-escape'))
+  flushSync()
+  expect(panel()).toBeNull()
   fireEvent.pointerLeave(speaker())
   fireEvent.pointerEnter(speaker())
   vi.advanceTimersByTime(400)

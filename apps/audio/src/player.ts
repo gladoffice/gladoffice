@@ -89,6 +89,11 @@ export class Player {
     source.disconnect()
   }
 
+  /** forget the kept buffer: nothing will seek or resume this sound */
+  release(): void {
+    this.#buffer = undefined
+  }
+
   dispose(): void {
     this.stop()
     void this.#context?.close?.()
