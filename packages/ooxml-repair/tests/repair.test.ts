@@ -269,6 +269,43 @@ describe('package rules', () => {
     )
     expect(relsAfter(repairDocx(parts), parts)).toContain('Id="rId&#49;"')
   })
+
+  it("an added override takes the content-types namespace under the Types element's own prefix", () => {
+    const CT_NS = 'http://schemas.openxmlformats.org/package/2006/content-types'
+    const parts = docx('<w:p/>', {
+      // the root prefixed `x`, the prefix SpreadsheetML usually takes
+      '[Content_Types].xml': strToU8(
+        CT(DOC_CT)
+          .replace(`<Types xmlns="${CT_NS}"`, `<x:Types xmlns:x="${CT_NS}"`)
+          .replace('</Types>', '</x:Types>')
+          .replaceAll('<Default ', '<x:Default ')
+          .replaceAll('<Override ', '<x:Override '),
+      ),
+      'word/_rels/document.xml.rels': documentRels(
+        '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>',
+      ),
+      'word/header1.xml': strToU8(`<w:hdr ${W}/>`),
+    })
+    const types = strFromU8(repairDocx(parts)['[Content_Types].xml']!)
+    expect(types).toMatch(
+      /<x:Override PartName="\/word\/header1\.xml" ContentType="[^"]+header\+xml"\/>/,
+    )
+    expect(types).not.toContain('spreadsheetml')
+  })
+
+  it('a duplicate relationship id the source references is never renumbered', () => {
+    const parts = docx(
+      '<w:p><w:hyperlink r:id="rId6"><w:r><w:t>Hi</w:t></w:r></w:hyperlink></w:p>',
+      {
+        'word/_rels/document.xml.rels': documentRels(
+          '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://a.example/" TargetMode="External"/>' +
+            '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://b.example/" TargetMode="External"/>',
+        ),
+      },
+    )
+    const rels = relsAfter(repairDocx(parts), parts)
+    expect(rels.match(/Id="rId6"/g)).toHaveLength(2)
+  })
 })
 
 describe('repairPptx and repairXlsx', () => {

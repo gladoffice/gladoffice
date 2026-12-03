@@ -59,7 +59,8 @@ export function parse(xml: string): { head: string; root: El } | null {
       if (tag.includes('xmlns')) {
         scope = new Map(scope)
         for (const a of tag.matchAll(/\sxmlns(?::([\w.-]+))?\s*=\s*["']([^"']*)["']/g))
-          scope.set(a[1] ?? '', a[2] ?? '')
+          // the URI as XML reads it: `relati&#x6F;nships` is `relationships`
+          scope.set(a[1] ?? '', decode(a[2] ?? ''))
       }
       const el = mk(qname(tagOf(tag), scope), tag, cur, scope, xml, at)
       cur.kids.push(el)

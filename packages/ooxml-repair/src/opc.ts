@@ -23,10 +23,20 @@ export const SPREADSHEETML_NAMESPACES = [
   'http://purl.oclc.org/ooxml/spreadsheetml/main',
 ] as const
 
+/** The Office relationships namespace (`r:id`), transitional and strict. */
+export const OFFICE_RELATIONSHIPS_NAMESPACES = [
+  'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+  'http://purl.oclc.org/ooxml/officeDocument/relationships',
+] as const
+
 /** An element of a part: its decoded attributes and the text it covers, `[start, end)`. */
 export interface XmlElementSpan {
   /** attribute values by qualified name, entities decoded */
   readonly attributes: ReadonlyMap<string, string>
+  /** the namespaces in scope on the element, by prefix ('' the default), URIs decoded */
+  readonly scope: ReadonlyMap<string, string>
+  /** its character data, entities decoded and CDATA read as text (comments skipped) */
+  readonly text: string
   readonly start: number
   readonly end: number
   /** the element's prefix ('' for none) */
@@ -62,12 +72,98 @@ function named(el: El, namespaces: readonly string[], local: string): boolean {
   return namespace === undefined ? prefix === '' : namespaces.includes(namespace)
 }
 
+/** The character data below `el`: text decoded, CDATA as written, comments and PIs skipped */
+function textContent(el: El): string {
+  let out = ''
+  for (const kid of el.kids) {
+    if (typeof kid !== 'string') out += textContent(kid)
+    else if (kid.startsWith('<![CDATA[')) out += kid.slice(9, -3)
+    else if (!kid.startsWith('<')) out += decode(kid)
+  }
+  return out
+}
+
+/**
+ * The value of attribute `local` in one of `namespaces` on `element` (`r:id` under any
+ * prefix bound to the Office relationships namespace, never a vendor's `v:id`).
+ */
+export function attributeIn(
+  element: XmlElementSpan,
+  namespaces: readonly string[],
+  local: string,
+): string | undefined {
+  for (const [name, value] of element.attributes) {
+    const colon = name.indexOf(':')
+    if (colon < 0 || name.slice(colon + 1) !== local) continue
+    const namespace = element.scope.get(name.slice(0, colon))
+    if (namespace !== undefined && namespaces.includes(namespace)) return value
+  }
+  return undefined
+}
+
+const PROLOG_ITEM = /\s*(?:<\?[\s\S]*?\?>|<!--[\s\S]*?-->|<!DOCTYPE[^>]*>)/y
+const START_TAG = /\s*(<(?:[^>"']|"[^"]*"|'[^']*')*>)/y
+
+/**
+ * The root element's start tag, `[start, end)`, found without parsing the part (it may be a
+ * large worksheet): declarations, comments and processing instructions before it are
+ * skipped, so markup inside a leading comment is never taken for the root.
+ */
+export function rootStartTag(xml: string): { start: number; end: number } | undefined {
+  let at = xml.charCodeAt(0) === 0xfeff ? 1 : 0
+  for (;;) {
+    PROLOG_ITEM.lastIndex = at
+    if (!PROLOG_ITEM.exec(xml)) break
+    at = PROLOG_ITEM.lastIndex
+  }
+  START_TAG.lastIndex = at
+  const match = START_TAG.exec(xml)
+  if (!match?.[1] || match[1].startsWith('</') || match[1].startsWith('<!')) return undefined
+  return { start: START_TAG.lastIndex - match[1].length, end: START_TAG.lastIndex }
+}
+
+const TAG_NAME = /^<[^\s/>]+/
+const TAG_ATTRIBUTE = /\s+([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/y
+
+/** An open tag's attributes by qualified name, read one by one (values decoded). */
+export function tagAttributes(tag: string): Map<string, string> {
+  const out = new Map<string, string>()
+  TAG_ATTRIBUTE.lastIndex = TAG_NAME.exec(tag)?.[0].length ?? 0
+  for (let match = TAG_ATTRIBUTE.exec(tag); match; match = TAG_ATTRIBUTE.exec(tag))
+    out.set(match[1]!, decode(match[2] ?? match[3] ?? ''))
+  return out
+}
+
+/**
+ * An open tag (or empty element) with attribute `name` set to `value` (in place, else
+ * last) or removed for undefined. The tag is read attribute by attribute, so text inside
+ * another attribute's value (`comment='localSheetId="9"'`) is never taken for one.
+ */
+export function setAttribute(tag: string, name: string, value: string | undefined): string {
+  let at = TAG_NAME.exec(tag)?.[0].length ?? 0
+  let found: { start: number; end: number } | undefined
+  TAG_ATTRIBUTE.lastIndex = at
+  for (let match = TAG_ATTRIBUTE.exec(tag); match; match = TAG_ATTRIBUTE.exec(tag)) {
+    if (match[1] === name) found = { start: match.index, end: TAG_ATTRIBUTE.lastIndex }
+    at = TAG_ATTRIBUTE.lastIndex
+  }
+  const written = value === undefined ? '' : ` ${name}="${escapeAttribute(value)}"`
+  if (found) return tag.slice(0, found.start) + written + tag.slice(found.end)
+  if (value === undefined) return tag
+  return tag.slice(0, at) + written + tag.slice(at)
+}
+
 function span(el: El): XmlElementSpan {
   const qname = qualifiedName(el)
   const colon = qname.indexOf(':')
   const selfClosing = el.close === ''
   return {
     attributes: attributesOf(el),
+    scope: el.scope,
+    // read on first use: most callers never need an element's text
+    get text() {
+      return textContent(el)
+    },
     start: el.s,
     end: el.e,
     prefix: colon < 0 ? '' : qname.slice(0, colon),

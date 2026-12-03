@@ -1,18 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Package rules: every part has a content type, every internal relationship points at a
 // part that exists (an unreferenced dangling one is dropped), relationship ids are unique.
-import {
-  append,
-  attr,
-  children,
-  decode,
-  make,
-  parse,
-  serialize,
-  setAttr,
-  touch,
-  type El,
-} from './xml'
+import { append, attr, children, decode, parse, serialize, setAttr, touch, type El } from './xml'
 import { escapeAttribute, officeRelationshipKind } from './opc'
 
 const O = 'application/vnd.openxmlformats-officedocument.'
@@ -96,6 +85,17 @@ export function resolveTarget(relsPart: string, target: string): string {
 const sourceOf = (relsPart: string) => relsPart.replace(/_rels\/([^/]*)\.rels$/, '$1')
 
 /**
+ * `markup` as a child of `parent`, its prefix kept as written: the content-types root's own
+ * prefix names the content-types namespace, whatever another part binds it to.
+ */
+function literal(parent: El, markup: string): El {
+  const el = parse(markup)!.root
+  el.scope = parent.scope
+  el.parent = parent
+  return el
+}
+
+/**
  * Fix the package in place: `text` maps XML parts to their (possibly already repaired)
  * text; `names` are all part names. Returns the names of the parts it changed.
  */
@@ -141,7 +141,10 @@ export function repairPackageParts(
         dirty = true
         continue
       }
-      if (seen.has(id)) {
+      // a duplicate the source references stays: which of the two it means cannot be
+      // known, and a new id would point every reference at the other one
+      const referenced = sourceText.includes(`"${id}"`) || sourceText.includes(`'${id}'`)
+      if (seen.has(id) && !referenced) {
         while (used.has(`rId${n}`)) n++
         used.add(`rId${n}`)
         setAttr(r, 'Id', `rId${n}`)
@@ -189,7 +192,7 @@ export function repairPackageParts(
     if (need && !overrides.has(part.toLowerCase())) {
       append(
         root,
-        make(
+        literal(
           root,
           `<${tag}Override PartName="${escapeAttribute(`/${part}`)}" ContentType="${escapeAttribute(need)}"/>`,
         ),
@@ -198,7 +201,7 @@ export function repairPackageParts(
     } else if (!overrides.has(part.toLowerCase()) && !defaults.has(ext)) {
       append(
         root,
-        make(
+        literal(
           root,
           `<${tag}Default Extension="${escapeAttribute(ext)}" ContentType="${escapeAttribute(DEFAULTS[ext] ?? 'application/octet-stream')}"/>`,
         ),
