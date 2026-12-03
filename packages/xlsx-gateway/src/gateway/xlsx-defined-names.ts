@@ -78,7 +78,7 @@ export function applyDefinedNamesState(workbookXml: string, state: DefinedNamesS
     if (added === undefined) throw new DefinedNameError('workbook.xml has no workbook element.')
     xml = added
   }
-  return withoutEmptyWorkbookChild(xml, 'definedNames', 'definedName')
+  return withoutEmptyWorkbookChild(xml, 'definedNames')
 }
 
 /// `_xlnm.*` built-ins and hidden names: the editor never models them, so

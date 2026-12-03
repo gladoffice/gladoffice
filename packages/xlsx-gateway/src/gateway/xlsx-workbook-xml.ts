@@ -8,7 +8,6 @@
 import {
   appendChild,
   elementMarkup,
-  escapeAttribute,
   SPREADSHEETML_NAMESPACES,
   spliceSpans,
   withoutSpans,
@@ -90,25 +89,17 @@ export function appendToWorkbookChild(
   )
 }
 
-/** `xml` without workbook child `local` when it holds no `child` element. */
-export function withoutEmptyWorkbookChild(xml: string, local: string, child: string): string {
-  const container = workbookElements(xml, [local])[0]
-  if (!container || workbookElements(xml, [local, child]).length > 0) return xml
-  return withoutSpans(xml, [container])
-}
-
 /**
- * An open tag (or empty element) with attribute `name` set to `value` (in place when it is
- * there, else last), or removed for undefined.
+ * `xml` without workbook child `local` when it holds no element at all: a name inside
+ * `mc:AlternateContent`, or any other element, keeps the container.
  */
-export function withAttribute(tag: string, name: string, value: string | undefined): string {
-  const pattern = new RegExp(
-    `(\\s+)${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*=\\s*(?:"[^"]*"|'[^']*')`,
-  )
-  if (value === undefined) return tag.replace(pattern, '')
-  const written = `${name}="${escapeAttribute(value)}"`
-  if (pattern.test(tag)) return tag.replace(pattern, (_all, space: string) => space + written)
-  return tag.replace(/\s*(\/?>)$/, ` ${written}$1`)
+export function withoutEmptyWorkbookChild(xml: string, local: string): string {
+  const container = workbookElements(xml, [local])[0]
+  if (!container) return xml
+  const content = xml
+    .slice(container.contentStart, container.contentEnd)
+    .replace(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[[\s\S]*?\]\]>/g, '')
+  return /<[^/!?]/.test(content) ? xml : withoutSpans(xml, [container])
 }
 
 /** `xml` with the open tag of `element` rewritten by `edit`. */
@@ -125,8 +116,9 @@ export interface DefinedNameSpan extends XmlElementSpan {
   readonly name: string
   readonly localSheetId: number | undefined
   readonly hidden: boolean
-  /** the formula as written (entities kept); '' for an empty element */
-  readonly body: string
+  /** the content as written (entities and CDATA kept), for a copy kept verbatim; `text`
+   * is the formula as XML reads it */
+  readonly raw: string
 }
 
 /** The workbook's defined names, by path: none inside extension data or a comment. */
@@ -139,7 +131,7 @@ export function definedNameSpans(xml: string): DefinedNameSpan[] {
       name: element.attributes.get('name') ?? '',
       localSheetId: scope !== undefined && /^\d+$/.test(scope) ? Number(scope) : undefined,
       hidden: hidden === '1' || hidden === 'true',
-      body: xml.slice(element.contentStart, element.contentEnd),
+      raw: xml.slice(element.contentStart, element.contentEnd),
     }
   })
 }
@@ -158,16 +150,20 @@ export function definedNameMarkup(
   return `${open}>${body}</${prefix ? `${prefix}:` : ''}definedName>`
 }
 
-/** `xml` with each defined name's body replaced by `edit(body)` (bodies as written). */
-export function editDefinedNameBodies(xml: string, edit: (body: string) => string): string {
+/**
+ * `xml` with each defined name's formula replaced by `edit(formula)`: the formula is read as
+ * text (entities decoded, CDATA as text) and written back escaped; a name `edit` leaves
+ * unchanged stays as written.
+ */
+export function editDefinedNameBodies(xml: string, edit: (formula: string) => string): string {
   return spliceSpans(
     xml,
     definedNameSpans(xml).flatMap((element) => {
       if (element.selfClosing) return []
-      const body = edit(element.body)
-      return body === element.body
-        ? []
-        : [{ start: element.contentStart, end: element.contentEnd, text: body }]
+      const formula = edit(element.text)
+      if (formula === element.text) return []
+      const text = formula.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      return [{ start: element.contentStart, end: element.contentEnd, text }]
     }),
   )
 }

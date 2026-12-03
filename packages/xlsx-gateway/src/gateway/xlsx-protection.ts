@@ -5,13 +5,8 @@
 /// Also: workbook structure protection (`<workbookProtection>`) and
 /// allow-edit ranges (`<protectedRanges>`), same no-password rules.
 
-import { elementMarkup, withoutSpans } from '@gladoffice/ooxml-repair/opc'
-import {
-  editOpenTag,
-  insertWorkbookChild,
-  withAttribute,
-  workbookElements,
-} from './xlsx-workbook-xml'
+import { elementMarkup, setAttribute, withoutSpans } from '@gladoffice/ooxml-repair/opc'
+import { editOpenTag, insertWorkbookChild, workbookElements } from './xlsx-workbook-xml'
 
 export class SheetProtectionError extends Error {}
 
@@ -65,13 +60,13 @@ export function applyWorkbookProtection(workbookXml: string, lockStructure: bool
       return withoutSpans(workbookXml, [existing])
     }
     return editOpenTag(workbookXml, existing, (tag) =>
-      withAttribute(tag, 'lockStructure', undefined),
+      setAttribute(tag, 'lockStructure', undefined),
     )
   }
   if (existing) {
     const lock = existing.attributes.get('lockStructure')
     if (lock === '1' || lock === 'true') return workbookXml
-    return editOpenTag(workbookXml, existing, (tag) => withAttribute(tag, 'lockStructure', '1'))
+    return editOpenTag(workbookXml, existing, (tag) => setAttribute(tag, 'lockStructure', '1'))
   }
   // Schema order: workbookProtection follows fileVersion/fileSharing/workbookPr and
   // precedes bookViews/sheets; written with the workbook's prefix.

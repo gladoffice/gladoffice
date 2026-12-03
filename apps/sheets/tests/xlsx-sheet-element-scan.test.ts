@@ -81,8 +81,11 @@ describe('element scans with ">" inside attribute values', () => {
   })
 
   it('worksheetSource scans survive a ">" sheet name', () => {
+    // a whole cache part: its sources are read by namespace and path
     const cache =
-      '<cacheSource type="worksheet"><worksheetSource sheet="2. Output>" ref="A1:B2"/></cacheSource>'
+      '<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<cacheSource type="worksheet"><worksheetSource sheet="2. Output>" ref="A1:B2"/></cacheSource>' +
+      '</pivotCacheDefinition>'
     expect(pivotCacheReadsFromSheet(cache, '2. output>')).toBe(true)
     expect(renameSheetInPivotCacheSource(cache, '2. Output>', 'Renamed')).toContain(
       'sheet="Renamed"',

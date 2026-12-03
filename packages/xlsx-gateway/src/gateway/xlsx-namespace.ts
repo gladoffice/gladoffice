@@ -8,6 +8,8 @@
 /// their bytes; anything ambiguous returns the input unchanged (the save
 /// then fails exactly as it did before this pass existed).
 
+import { rootStartTag, tagAttributes } from '@gladoffice/ooxml-repair/opc'
+
 const NORMALIZABLE_NAMESPACES = new Set([
   'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
   'http://schemas.openxmlformats.org/package/2006/relationships',
@@ -25,13 +27,19 @@ const ROOT_START_TAG = /<(?![?!])(?:[^>"']|"[^"]*"|'[^']*')*?\/?>/
 /// Elements the pipeline appends carry r:-prefixed attributes; some
 /// producers bind r on individual elements only, so the host root gets the
 /// conventional binding before such an element is inserted.
+/// The root is the parser's (comments and declarations before it skipped, so markup inside
+/// a leading comment is never taken for it), and the declaration is set on its real tag.
 export function ensureRelationshipNamespace(partXml: string): string {
-  const root = ROOT_START_TAG.exec(partXml)?.[0]
-  if (!root || /\bxmlns:r\s*=/.test(root)) return partXml
-  const bound = root.replace(/^<([^\s/>]+)/, `<$1 xmlns:r="${OFFICE_RELATIONSHIPS_NAMESPACE}"`)
-  // function replacer: a "$" inside the root tag's attribute values must not
-  // be read as a String.replace pattern
-  return partXml.replace(root, () => bound)
+  const root = rootStartTag(partXml)
+  if (!root) return partXml
+  const tag = partXml.slice(root.start, root.end)
+  if (tagAttributes(tag).has('xmlns:r')) return partXml
+  // right after the element name, as before
+  const bound = tag.replace(
+    /^<[^\s/>]+/,
+    (name) => `${name} xmlns:r="${OFFICE_RELATIONSHIPS_NAMESPACE}"`,
+  )
+  return partXml.slice(0, root.start) + bound + partXml.slice(root.end)
 }
 
 export function normalizeOoxmlPartPrefix(xml: string): string {

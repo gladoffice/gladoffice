@@ -106,6 +106,8 @@ export interface MutablePackage {
   add(path: string, content: string): void
   addBinary(path: string, bytes: Uint8Array): void
   remove(path: string): void
+  /// ids this save handed out for relationships of `relsPath` it has not written yet
+  reservedRelationshipIds?(relsPath: string): ReadonlySet<string>
 }
 
 const DRAWING_REL_TYPE =
@@ -812,7 +814,7 @@ export async function appendRelationship(
 ): Promise<string> {
   const exists = await pkg.has(relsPath)
   const xml = exists ? await pkg.readText(relsPath) : undefined
-  const id = nextFreeRelationshipId(xml ?? '')
+  const id = nextFreeRelationshipId(xml ?? '', pkg.reservedRelationshipIds?.(relsPath))
   let patched: string
   try {
     // inside the root, with its prefix (@gladoffice/ooxml-repair/opc)

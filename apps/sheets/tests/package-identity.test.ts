@@ -1,0 +1,354 @@
+// SPDX-License-Identifier: Apache-2.0
+// A save names every part and relationship once: one relationship-id allocator per part,
+// part names resolved by the OPC rule into stored entries, attributes and namespaces read
+// as XML (docs/spec/editors/spreadsheet.md, Engine; Part names in any letter case).
+import JSZip from 'jszip'
+import { describe, expect, it } from 'vitest'
+
+import { repairPackage } from '@gladoffice/ooxml-repair'
+import { readRelationships, xmlElements } from '@gladoffice/ooxml-repair/opc'
+import { applyCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { buildSatelliteSheetFixture } from './fixture-builder'
+import { dropChain, RELS, replaceIn, reshaped, TYPES } from './helpers/reshaped-fixture'
+
+const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+const WORKSHEET = 'application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml'
+const PIVOT_CACHE =
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheDefinition+xml'
+
+const text = async (buffer: Buffer | Uint8Array, name: string) =>
+  (await JSZip.loadAsync(buffer)).file(name)?.async('text')
+const removeData = { renames: [], additions: [], removals: ['Data'], order: ['Other'] }
+const removeDeco = { renames: [], additions: [], removals: ['Deco'], order: ['Keep'] }
+/** the structure fixture's workbook with `sheets` (and `rest`) in place of its own */
+const workbookWith = (open: string, sheets: string, rest = '') =>
+  `<?xml version="1.0" encoding="UTF-8"?>\n${open}<sheets>${sheets}</sheets>${rest}</workbook>`
+const plainOpen = `<workbook xmlns="${MAIN}" xmlns:r="${OFFICE}">`
+const twoSheets =
+  '<sheet name="Data" sheetId="1" r:id="rId1"/><sheet name="Other" sheetId="2" r:id="rId2"/>'
+
+describe('one relationship-id allocator per part per save', () => {
+  it("a new sheet and the workbook's first dynamic-array formula keep their own relationships", async () => {
+    const source = await reshaped(dropChain)
+    const saved = await applyCellEditsToXlsx(
+      source,
+      [
+        {
+          sheetName: 'Data',
+          row: 0,
+          column: 5,
+          writeValue: true,
+          cell: { value: null, formula: '=SEQUENCE(2)' },
+        },
+      ],
+      [],
+      [],
+      { renames: [], additions: [{ name: 'New' }], removals: [], order: ['Data', 'Other', 'New'] },
+    )
+    // after the final repair pass, as the app saves
+    const repaired = await repairPackage(saved.buffer, 'xlsx')
+    const workbook = (await text(repaired, 'xl/workbook.xml'))!
+    const rels = readRelationships((await text(repaired, RELS))!)
+    const ids = rels.map((rel) => rel.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    const added = xmlElements(workbook, [MAIN], ['workbook', 'sheets', 'sheet']).find(
+      (sheet) => sheet.attributes.get('name') === 'New',
+    )!
+    const target = rels.find((rel) => rel.id === added.attributes.get('r:id'))!
+    expect(target.type).toBe(`${OFFICE}/worksheet`)
+    expect(rels.some((rel) => rel.type.endsWith('/sheetMetadata'))).toBe(true)
+  })
+})
+
+describe('part names resolved once by the OPC rule', () => {
+  it('deleting a sheet never removes the part another sheet resolves to', async () => {
+    // Data's target `xl/data.xml` is xl/xl/data.xml; Other's `data.xml` is xl/data.xml
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      parts.set('xl/xl/data.xml', parts.get('xl/worksheets/sheet1.xml')!)
+      parts.set('xl/data.xml', parts.get('xl/worksheets/sheet2.xml')!)
+      parts.delete('xl/worksheets/sheet1.xml')
+      parts.delete('xl/worksheets/sheet2.xml')
+      replaceIn(parts, RELS, 'Target="worksheets/sheet1.xml"', 'Target="xl/data.xml"')
+      replaceIn(parts, RELS, 'Target="worksheets/sheet2.xml"', 'Target="data.xml"')
+      replaceIn(parts, TYPES, '/xl/worksheets/sheet1.xml', '/xl/xl/data.xml')
+      replaceIn(parts, TYPES, '/xl/worksheets/sheet2.xml', '/xl/data.xml')
+    })
+    const saved = await applyCellEditsToXlsx(source, [], [], [], removeData)
+    expect(saved.removedEntries).toContain('xl/xl/data.xml')
+    expect(await text(saved.buffer, 'xl/data.xml')).toBeDefined()
+  })
+
+  it('dropping the calculation chain keeps a part stored under the same name in other capitals', async () => {
+    const source = await reshaped((parts) => {
+      parts.set('xl/CalcChain.xml', parts.get('xl/worksheets/sheet2.xml')!)
+      replaceIn(
+        parts,
+        TYPES,
+        '</Types>',
+        `<Override PartName="/xl/CalcChain.xml" ContentType="${WORKSHEET}"/></Types>`,
+      )
+    })
+    const saved = await applyCellEditsToXlsx(source, [
+      { sheetName: 'Data', row: 0, column: 0, writeValue: true, cell: { value: 9 } },
+    ])
+    expect(saved.removedEntries).toContain('xl/calcChain.xml')
+    expect(saved.removedEntries).not.toContain('xl/CalcChain.xml')
+    expect(await text(saved.buffer, TYPES)).toContain('PartName="/xl/CalcChain.xml"')
+  })
+
+  it('deleting a part keeps the override of a part whose name differs only by a percent escape', async () => {
+    // the comments are stored as `xl/Report%241.xml`, the cache as `xl/Report$1.xml`
+    const source = await reshaped(
+      (parts) => {
+        parts.set('xl/Report%241.xml', parts.get('xl/comments1.xml')!)
+        parts.delete('xl/comments1.xml')
+        replaceIn(
+          parts,
+          'xl/worksheets/_rels/sheet2.xml.rels',
+          '../comments1.xml',
+          '../Report%25241.xml',
+        )
+        replaceIn(parts, TYPES, '/xl/comments1.xml', '/xl/Report%25241.xml')
+        parts.set('xl/Report$1.xml', `<pivotCacheDefinition xmlns="${MAIN}"/>`)
+        replaceIn(
+          parts,
+          TYPES,
+          '</Types>',
+          `<Override PartName="/xl/Report%241.xml" ContentType="${PIVOT_CACHE}"/></Types>`,
+        )
+        replaceIn(
+          parts,
+          RELS,
+          '</Relationships>',
+          `<Relationship Id="rId9" Type="${OFFICE}/pivotCacheDefinition" Target="Report%241.xml"/></Relationships>`,
+        )
+      },
+      () => buildSatelliteSheetFixture(),
+    )
+    const saved = await applyCellEditsToXlsx(source, [], [], [], removeDeco)
+    expect(saved.removedEntries).toContain('xl/Report%241.xml')
+    const types = (await text(saved.buffer, TYPES))!
+    expect(types).toContain('PartName="/xl/Report%241.xml"')
+    expect(types).not.toContain('PartName="/xl/Report%25241.xml"')
+  })
+
+  it('deleting a sheet keeps a picture a relationship part in other capitals names', async () => {
+    const source = await reshaped(
+      (parts) => {
+        const rels = 'xl/drawings/_rels/drawing2.xml.rels'
+        parts.set('xl/drawings/_rels/drawing2.xml.RELS', parts.get(rels)!)
+        parts.delete(rels)
+      },
+      () => buildSatelliteSheetFixture({ sharedImage: true }),
+    )
+    const saved = await applyCellEditsToXlsx(source, [], [], [], removeDeco)
+    expect(saved.removedEntries).toContain('xl/drawings/drawing1.xml')
+    expect(saved.removedEntries).not.toContain('xl/media/image1.png')
+  })
+
+  it('deleting a sheet keeps a picture named under a namespace spelled with a character reference', async () => {
+    const source = await reshaped(
+      (parts) =>
+        replaceIn(
+          parts,
+          'xl/drawings/_rels/drawing2.xml.rels',
+          'package/2006/relationships"',
+          'package/2006/relati&#x6F;nships"',
+        ),
+      () => buildSatelliteSheetFixture({ sharedImage: true }),
+    )
+    const saved = await applyCellEditsToXlsx(source, [], [], [], removeDeco)
+    expect(saved.removedEntries).not.toContain('xl/media/image1.png')
+  })
+
+  it('duplicating a sheet stored at a custom path reads its own relationships part', async () => {
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      parts.set('xl/custom/source.xml', parts.get('xl/worksheets/sheet1.xml')!)
+      parts.delete('xl/worksheets/sheet1.xml')
+      parts.set(
+        'xl/custom/_rels/source.xml.rels',
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+          `<Relationship Id="rId1" Type="${OFFICE}/table" Target="../tables/table1.xml"/></Relationships>`,
+      )
+      replaceIn(parts, RELS, 'Target="worksheets/sheet1.xml"', 'Target="custom/source.xml"')
+      replaceIn(parts, TYPES, '/xl/worksheets/sheet1.xml', '/xl/custom/source.xml')
+    })
+    await expect(
+      applyCellEditsToXlsx(source, [], [], [], {
+        renames: [],
+        additions: [{ name: 'Copy', sourceSheetName: 'Data' }],
+        removals: [],
+        order: ['Data', 'Other', 'Copy'],
+      }),
+    ).rejects.toThrow(/duplicating it is not supported/)
+  })
+})
+
+describe('attributes and namespaces read as XML', () => {
+  it("a sheet's relationship id is the attribute in the Office relationships namespace", async () => {
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      parts.set(
+        'xl/workbook.xml',
+        workbookWith(
+          `<workbook xmlns="${MAIN}" xmlns:o="${OFFICE}" xmlns:v="urn:vendor" xmlns:mc="${MC}" mc:Ignorable="v">`,
+          '<sheet name="Data" sheetId="1" v:id="rId2" o:id="rId1"/><sheet name="Other" sheetId="2" o:id="rId2"/>',
+        ),
+      )
+    })
+    const saved = await applyCellEditsToXlsx(source, [], [], [], removeData)
+    expect(saved.removedEntries).toContain('xl/worksheets/sheet1.xml')
+    expect(saved.removedEntries).not.toContain('xl/worksheets/sheet2.xml')
+  })
+
+  it("a new sheet's relationships prefix is declared on the workbook root, never in a comment", async () => {
+    const comment = '<!-- sample <x:sheet/> -->'
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      parts.set(
+        'xl/workbook.xml',
+        `<?xml version="1.0" encoding="UTF-8"?>\n${comment}<x:workbook xmlns:x="${MAIN}"><x:sheets>` +
+          `<x:sheet xmlns:r="${OFFICE}" name="Data" sheetId="1" r:id="rId1"/>` +
+          `<x:sheet xmlns:r="${OFFICE}" name="Other" sheetId="2" r:id="rId2"/></x:sheets></x:workbook>`,
+      )
+    })
+    const saved = await applyCellEditsToXlsx(source, [], [], [], {
+      renames: [],
+      additions: [{ name: 'New' }],
+      removals: [],
+      order: ['Data', 'Other', 'New'],
+    })
+    const workbook = (await text(saved.buffer, 'xl/workbook.xml'))!
+    expect(workbook).toContain(comment)
+    expect(workbook).toMatch(new RegExp(`<x:workbook [^>]*xmlns:r="${OFFICE}"`))
+  })
+
+  it('a prefixed pivot cache with a comment still guards and follows its source sheet', async () => {
+    const build = (sheetPart: (parts: Map<string, string>) => void) =>
+      reshaped((parts) => {
+        dropChain(parts)
+        parts.set(
+          'xl/custom/cache.xml',
+          `<!-- cache --><x:pivotCacheDefinition xmlns:x="${MAIN}"><x:cacheSource type="worksheet">` +
+            '<x:worksheetSource ref="A1:B4" sheet="Data"/></x:cacheSource></x:pivotCacheDefinition>',
+        )
+        replaceIn(
+          parts,
+          RELS,
+          '</Relationships>',
+          `<Relationship Id="rId9" Type="${OFFICE}/pivotCacheDefinition" Target="custom/cache.xml"/></Relationships>`,
+        )
+        sheetPart(parts)
+      })
+    await expect(
+      applyCellEditsToXlsx(await build(() => undefined), [], [], [], removeData),
+    ).rejects.toThrow(/source data/)
+    const renamed = await applyCellEditsToXlsx(await build(() => undefined), [], [], [], {
+      renames: [{ sheetName: 'Data', newName: 'Sales' }],
+      additions: [],
+      removals: [],
+      order: ['Sales', 'Other'],
+    })
+    expect(await text(renamed.buffer, 'xl/custom/cache.xml')).toContain(
+      '<x:worksheetSource ref="A1:B4" sheet="Sales"/>',
+    )
+  })
+
+  it('renumbering a sheet-scoped name changes its scope, never text inside another attribute', async () => {
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      parts.set(
+        'xl/workbook.xml',
+        workbookWith(
+          plainOpen,
+          twoSheets,
+          `<definedNames><definedName name="Total" comment='original localSheetId="9"' localSheetId="1">Other!$A$1</definedName></definedNames>`,
+        ),
+      )
+    })
+    const saved = await applyCellEditsToXlsx(source, [], [], [], removeData)
+    const workbook = (await text(saved.buffer, 'xl/workbook.xml'))!
+    expect(workbook).toContain(`comment='original localSheetId="9"'`)
+    expect(workbook).toMatch(/localSheetId="0">Other!\$A\$1</)
+  })
+
+  it('a sheet rename rewrites a defined name stored as CDATA as text', async () => {
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      parts.set(
+        'xl/workbook.xml',
+        workbookWith(
+          plainOpen,
+          twoSheets,
+          '<definedNames><definedName name="N"><![CDATA[Data!$A$1]]></definedName></definedNames>',
+        ),
+      )
+    })
+    const saved = await applyCellEditsToXlsx(source, [], [], [], {
+      renames: [{ sheetName: 'Data', newName: 'Sales' }],
+      additions: [],
+      removals: [],
+      order: ['Sales', 'Other'],
+    })
+    const workbook = (await text(saved.buffer, 'xl/workbook.xml'))!
+    expect(workbook).toContain('<definedName name="N">Sales!$A$1</definedName>')
+  })
+
+  it('a tab reorder keeps defined names held in alternate content', async () => {
+    const name = '<definedName name="Total">Data!$A$1</definedName>'
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      parts.set(
+        'xl/workbook.xml',
+        workbookWith(
+          plainOpen,
+          twoSheets,
+          `<definedNames><mc:AlternateContent xmlns:mc="${MC}"><mc:Choice Requires="x">${name}</mc:Choice>` +
+            `<mc:Fallback>${name}</mc:Fallback></mc:AlternateContent></definedNames>`,
+        ),
+      )
+    })
+    const saved = await applyCellEditsToXlsx(source, [], [], [], {
+      renames: [],
+      additions: [],
+      removals: [],
+      order: ['Other', 'Data'],
+    })
+    expect((await text(saved.buffer, 'xl/workbook.xml'))!.match(/name="Total"/g)).toHaveLength(2)
+  })
+})
+
+describe('a rename rewrites only the formulas that were there before it', () => {
+  it('a formula typed on a new sheet named like the renamed one keeps its text', async () => {
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      replaceIn(parts, 'xl/worksheets/sheet2.xml', '<v>1</v>', '<f>Data!A10</f><v>10</v>')
+    })
+    const saved = await applyCellEditsToXlsx(
+      source,
+      [
+        {
+          sheetName: 'Data',
+          row: 0,
+          column: 1,
+          writeValue: true,
+          cell: { value: null, formula: '=Data!A1' },
+        },
+      ],
+      [],
+      [],
+      {
+        renames: [{ sheetName: 'Data', newName: 'Archive' }],
+        additions: [{ name: 'Data' }],
+        removals: [],
+        order: ['Archive', 'Other', 'Data'],
+      },
+    )
+    expect(await text(saved.buffer, 'xl/worksheets/sheet3.xml')).toContain('<f>Data!A1</f>')
+    expect(await text(saved.buffer, 'xl/worksheets/sheet2.xml')).toContain('<f>Archive!A10</f>')
+  })
+})

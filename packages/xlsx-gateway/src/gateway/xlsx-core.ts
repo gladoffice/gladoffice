@@ -49,16 +49,12 @@ import {
   elementMarkup,
   officeRelationshipKind,
   readOverrides,
+  setAttribute,
   spliceSpans,
   withoutSpans,
 } from '@gladoffice/ooxml-repair/opc'
 import { PartNames } from './xlsx-part-names'
-import {
-  editOpenTag,
-  insertWorkbookChild,
-  withAttribute,
-  workbookElements,
-} from './xlsx-workbook-xml'
+import { editOpenTag, insertWorkbookChild, workbookElements } from './xlsx-workbook-xml'
 import type {
   ParsedRelationship,
   SheetAllocation,
@@ -283,8 +279,24 @@ class PackageEditor {
   private readonly binaryOverlay = new Map<string, Uint8Array>()
   private readonly removed = new Set<string>()
   private readonly addedPaths = new Set<string>()
+  /// relationships part → ids handed out for relationships written later in the save
+  private readonly reservedIds = new Map<string, Set<string>>()
 
   constructor(private readonly source: EntrySource) {}
+
+  /// One allocator per relationships part per save: an id handed out before its
+  /// relationship is written (a new sheet's) is never handed out again.
+  reservedRelationshipIds(relsPath: string): ReadonlySet<string> {
+    return this.reservedIds.get(relsPath) ?? new Set()
+  }
+
+  /// `count` free ids of `relsPath`, reserved until the save writes them.
+  async reserveRelationshipIds(relsPath: string, count: number): Promise<string[]> {
+    const xml = (await this.has(relsPath)) ? await this.readText(relsPath) : ''
+    const ids = nextFreeRelationshipIds(xml, count, this.reservedRelationshipIds(relsPath))
+    this.reservedIds.set(relsPath, new Set([...this.reservedRelationshipIds(relsPath), ...ids]))
+    return ids
+  }
 
   async paths(): Promise<readonly string[]> {
     const base = (await this.source.paths()).filter((path) => !this.removed.has(path))
@@ -412,7 +424,8 @@ async function addWorkbookPart(
     pkg.write(
       relationshipsPath,
       addRelationship(relationships, {
-        id: nextFreeRelationshipId(relationships),
+        // never an id this save reserved for a relationship it writes later (a new sheet's)
+        id: nextFreeRelationshipId(relationships, pkg.reservedRelationshipIds(relationshipsPath)),
         type: `http://schemas.openxmlformats.org/officeDocument/2006/relationships/${kind}`,
         target,
       }),
@@ -818,16 +831,13 @@ export async function planCellEditsToXlsx(
       )
     }
     let cloneXml = sanitizeClonedWorksheetXml(sourceXml)
-    const sourceRelsPath = sourcePath.replace(/^(xl\/worksheets\/)([^/]+)$/, '$1_rels/$2.rels')
-    if (await pkg.has(sourceRelsPath)) {
+    // the source part's own relationships part (folder/_rels/name.rels, stored in any
+    // capitals), wherever the part is stored
+    const sourceRelsPath = new PartNames(await pkg.paths()).find(relsPathFor(sourcePath))
+    if (sourceRelsPath !== undefined) {
       const rels = prepareClonedSheetRels(await pkg.readText(sourceRelsPath), sourceSheetName)
       if (rels.droppedPrinterSettings) cloneXml = stripPageSetupRelIds(cloneXml)
-      if (rels.relsXml !== null) {
-        pkg.add(
-          addition.path.replace(/^(xl\/worksheets\/)([^/]+)$/, '$1_rels/$2.rels'),
-          rels.relsXml,
-        )
-      }
+      if (rels.relsXml !== null) pkg.add(relsPathFor(addition.path), rels.relsXml)
     }
     pkg.add(addition.path, cloneXml)
   }
@@ -1326,12 +1336,23 @@ export async function planCellEditsToXlsx(
   // in its final content, so rename rewrites and removal guards see the
   // saved state.
   if (sheetPlan !== undefined) {
+    // the formulas this save typed already name sheets by their final names: a rename
+    // rewrites only those that were in the file
+    const typedFormulas = new Map<string, Set<string>>()
+    for (const edit of edits) {
+      const path = worksheetPaths.get(edit.sheetName)
+      if (path === undefined || !edit.writeValue || !edit.cell.formula) continue
+      const cells = typedFormulas.get(path) ?? new Set<string>()
+      cells.add(toA1Address(edit.row, edit.column))
+      typedFormulas.set(path, cells)
+    }
     workbookXml = await applySheetPlanToPackage(
       pkg,
       sheetPlan,
       additions,
       workbookXml,
       touchedEntries,
+      typedFormulas,
     )
   }
 
@@ -1422,7 +1443,6 @@ async function allocateAddedSheets(
 ): Promise<SheetAllocation[]> {
   if (names.length === 0) return []
   const workbookXml = await pkg.readText('xl/workbook.xml')
-  const relationshipsXml = await pkg.readText('xl/_rels/workbook.xml.rels')
   let nextPartNumber = 1
   for (const path of await pkg.paths()) {
     // any letter case: `Sheet2.xml` takes the name `sheet2.xml` too (OPC)
@@ -1430,7 +1450,11 @@ async function allocateAddedSheets(
     if (match) nextPartNumber = Math.max(nextPartNumber, Number(match[1]) + 1)
   }
   const nextSheetId = maxSheetIdInWorkbook(workbookXml) + 1
-  const relationshipIds = nextFreeRelationshipIds(relationshipsXml, names.length)
+  // reserved now, written at the end of the save: later relationships never take them
+  const relationshipIds = await pkg.reserveRelationshipIds(
+    'xl/_rels/workbook.xml.rels',
+    names.length,
+  )
   return names.map((name, index) => ({
     name,
     path: `xl/worksheets/sheet${nextPartNumber + index}.xml`,
@@ -1445,6 +1469,7 @@ async function applySheetPlanToPackage(
   additions: readonly SheetAllocation[],
   workbookXml: string,
   touchedEntries: Set<string>,
+  typedFormulas: ReadonlyMap<string, ReadonlySet<string>>,
 ): Promise<string> {
   const elements = parseSheetElements(workbookXml)
   const originalNames = elements.map((element) => element.name)
@@ -1658,7 +1683,12 @@ async function applySheetPlanToPackage(
         continue
       }
       const xml = await pkg.readText(path)
-      const renamed = renameSheetReferencesInWorksheet(xml, rename.sheetName, rename.newName)
+      const renamed = renameSheetReferencesInWorksheet(
+        xml,
+        rename.sheetName,
+        rename.newName,
+        typedFormulas.get(path),
+      )
       if (renamed !== xml) {
         pkg.write(path, renamed)
         touchedEntries.add(path)
@@ -1713,10 +1743,11 @@ async function applySheetPlanToPackage(
     const contentTypesPath = '[Content_Types].xml'
     const originalContentTypes = await pkg.readText(contentTypesPath)
     // every removed part's override in one pass
-    let contentTypesXml = removePartOverrides(originalContentTypes, [
-      ...removalPaths.values(),
-      ...removedOwnedParts,
-    ])
+    let contentTypesXml = removePartOverrides(
+      originalContentTypes,
+      [...removalPaths.values(), ...removedOwnedParts],
+      packagePaths,
+    )
     for (const addition of additions) {
       contentTypesXml = addWorksheetOverride(contentTypesXml, addition.path)
     }
@@ -2024,19 +2055,18 @@ const CALC_CHAIN_TYPES = new Set([
 async function dropCalcChain(pkg: PackageEditor, touched: Set<string>) {
   const { targets } = await workbookIndex(pkg)
   const isChain = (type: string) => CALC_CHAIN_TYPES.has(type)
-  const otherTargets = new Set(
-    targets.filter((rel) => !isChain(rel.type)).map((rel) => rel.path.toLowerCase()),
-  )
-  const chains = targets.filter(
-    (rel) => isChain(rel.type) && !otherTargets.has(rel.path.toLowerCase()),
-  )
+  const otherTargets = new Set(targets.filter((rel) => !isChain(rel.type)).map((rel) => rel.path))
+  const chains = targets.filter((rel) => isChain(rel.type) && !otherTargets.has(rel.path))
   // nothing to drop: no content-types read (that part may be too large to materialise)
   if (chains.length === 0) return
-  const wanted = new Set(chains.map((rel) => rel.path.toLowerCase()))
+  // exactly the entries the relationships resolved to: a part stored under the same name in
+  // other capitals is another part and stays
+  const wanted = new Set(chains.map((rel) => rel.path))
   const contentTypesPath = '[Content_Types].xml'
   const contentTypes = await pkg.readText(contentTypesPath)
-  for (const path of await pkg.paths()) if (wanted.has(path.toLowerCase())) pkg.remove(path)
-  const strippedTypes = removePartOverrides(contentTypes, wanted)
+  const paths = await pkg.paths()
+  for (const path of wanted) if (await pkg.has(path)) pkg.remove(path)
+  const strippedTypes = removePartOverrides(contentTypes, wanted, paths)
   if (strippedTypes !== contentTypes) {
     pkg.write(contentTypesPath, strippedTypes)
     touched.add(contentTypesPath)
@@ -2057,14 +2087,14 @@ async function resolveWorksheetPath(reader: WorkbookReader, sheetName: string): 
   const relationshipId = index.sheets.get(sheetName)?.relationshipId
   if (relationshipId === undefined)
     throw new Error(`Sheet "${sheetName}" was not found in workbook.xml.`)
-  // attributes in any order (openpyxl puts Target before Id), either quote, any prefix
-  const targetMatch = index.byId.get(relationshipId)?.target
-  if (!targetMatch) throw new Error(`Relationship ${relationshipId} was not found.`)
-  const target = targetMatch.replace(/^\/?xl\//, '')
-  // the stored entry, an exact spelling first, else the name as resolved
-  return (
-    index.names.target('xl/workbook.xml', target) ?? resolveRelTarget('xl/workbook.xml', target)
-  )
+  // the target resolved once by the OPC rule (relative to xl/, a leading `/` from the
+  // package root, never with `xl/` stripped) to the entry every lookup and deletion uses
+  const path = index.targets.find((rel) => rel.id === relationshipId)?.path
+  if (path !== undefined) return path
+  const target = index.byId.get(relationshipId)?.target
+  if (target === undefined) throw new Error(`Relationship ${relationshipId} was not found.`)
+  // an unusable target (malformed, escaping the package) refuses with its own reason
+  return resolveRelTarget('xl/workbook.xml', target)
 }
 
 function replaceSheetName(workbookXml: string, before: string, after: string): string {
@@ -2981,7 +3011,7 @@ function ensureFullCalcOnLoad(workbookXml: string): string {
   const calcPr = workbookElements(workbookXml, ['calcPr'])[0]
   if (calcPr) {
     if (calcPr.attributes.get('fullCalcOnLoad') === '1') return workbookXml
-    return editOpenTag(workbookXml, calcPr, (tag) => withAttribute(tag, 'fullCalcOnLoad', '1'))
+    return editOpenTag(workbookXml, calcPr, (tag) => setAttribute(tag, 'fullCalcOnLoad', '1'))
   }
   // A new calcPr goes in schema order (after definedNames or sheets), written with the
   // workbook's own prefix, so a prefixed workbook with comments gets it too.

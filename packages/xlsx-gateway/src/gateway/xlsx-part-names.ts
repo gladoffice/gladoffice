@@ -26,7 +26,23 @@ export class PartNames {
   /// The stored entry a relationship target from part `owner` names; undefined for an
   /// unusable target or one that names no entry.
   target(owner: string, target: string): string | undefined {
-    const names = [resolved(owner, target), resolved(owner, target.replace(/%/g, '%25'))]
+    return this.first([resolved(owner, target), resolved(owner, target.replace(/%/g, '%25'))])
+  }
+
+  /// The stored entry a content-type override's part name (no leading slash) names: its
+  /// escapes decoded, else as written.
+  override(partName: string): string | undefined {
+    let decoded: string | undefined
+    try {
+      decoded = decodeURIComponent(partName)
+    } catch {
+      decoded = undefined
+    }
+    return this.first([decoded, partName])
+  }
+
+  /// The first of `names` stored exactly, else the first stored in other capitals.
+  private first(names: readonly (string | undefined)[]): string | undefined {
     const found = names.find((name) => name !== undefined && this.exact.has(name))
     if (found !== undefined) return found
     for (const name of names) {

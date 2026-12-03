@@ -590,9 +590,9 @@ export function shiftDefinedNames(
   for (const op of rowColumnOps(ops)) {
     const axis: Axis = axisOf(op)
     const shift = toShift(op)
-    // bodies found by path and replaced by span (any prefix; extension data untouched)
-    xml = editDefinedNameBodies(xml, (body) =>
-      escapeXmlText(shiftFormulaText(decodeEntities(body), editedSheetName, shift, axis, true)),
+    // formulas found by path, read as text and replaced by span (any prefix, CDATA read)
+    xml = editDefinedNameBodies(xml, (formula) =>
+      shiftFormulaText(formula, editedSheetName, shift, axis, true),
     )
   }
   return xml

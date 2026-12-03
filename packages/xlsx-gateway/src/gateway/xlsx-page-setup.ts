@@ -502,7 +502,7 @@ export function applyPrintAreas(
     }
   }
   // An emptied definedNames section is dropped entirely rather than written empty.
-  return withoutEmptyWorkbookChild(xml, 'definedNames', 'definedName')
+  return withoutEmptyWorkbookChild(xml, 'definedNames')
 }
 
 /// The sheet's `name` entry replaced (or removed for null), read and written by span with
@@ -588,7 +588,7 @@ function existingTitleSpans(
   )
   if (!match) return {}
   const out: { rows?: string; cols?: string } = {}
-  for (const part of unescapeXml(match.body).split(',')) {
+  for (const part of match.text.split(',')) {
     const ref = part
       .slice(part.lastIndexOf('!') + 1)
       .replace(/\$/g, '')
@@ -641,12 +641,4 @@ function escapeXml(value: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-}
-
-function unescapeXml(value: string): string {
-  return value
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&')
 }

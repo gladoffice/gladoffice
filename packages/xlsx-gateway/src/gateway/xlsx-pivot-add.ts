@@ -14,8 +14,10 @@ import {
   registerContentTypeOverride,
   relativeTarget,
   relsPathFor,
+  resolveRelTarget,
   type MutablePackage,
 } from './xlsx-drawing-add'
+import { PartNames } from './xlsx-part-names'
 import { parseSheetElements } from './xlsx-sheets'
 
 /// Persists pivots created in the editor as native OOXML parts: a cache
@@ -316,8 +318,11 @@ async function resolveSourcePath(pkg: MutablePackage, sheetName: string): Promis
   // read as XML: attributes in any order (openpyxl puts Target before Id), either quote
   const relTarget = readRelationships(relXml).find((rel) => rel.id === relationshipId)?.target
   if (!relTarget) throw new PivotAddError(`Relationship ${relationshipId} not found.`)
-  const target = relTarget.replace(/^\/?xl\//, '')
-  return `xl/${target.replace(/^\.\//, '')}`
+  // resolved once by the OPC rule to the stored entry (never with `xl/` stripped)
+  return (
+    new PartNames(await pkg.paths()).target('xl/workbook.xml', relTarget) ??
+    resolveRelTarget('xl/workbook.xml', relTarget)
+  )
 }
 
 /// Extract data rows (skipping the header row) from the source area.
