@@ -2,14 +2,20 @@
 // The folder form when the folder changes while it is read or written (docs/spec/gladdoc.md,
 // Conventions shared with .glad): a folder swapped for a link after the checks never sends a
 // read or a write outside the package.
+import { execFileSync } from 'node:child_process'
 import * as fs from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readPackageFolder, writePackageFolder } from '../src/package-folder'
+import { folderMimetype } from '../src/sniff'
 import { tempDir } from './helpers'
 
 /** Runs once after the next listing of a folder whose path ends with `suffix`. */
 let after: { suffix: string; run: () => void } | undefined
+/** Runs once after the next `fstatSync` (a file growing once its size is known). */
+let afterFstat: (() => void) | undefined
+/** Runs once after the next `lstatSync` of a path ending with `suffix`. */
+let afterLstat: { suffix: string; run: () => void } | undefined
 
 vi.mock('node:fs', async (importOriginal) => {
   const real = await importOriginal<typeof import('node:fs')>()
@@ -22,8 +28,31 @@ vi.mock('node:fs', async (importOriginal) => {
     }
     return out
   }) as typeof real.readdirSync
-  return { ...real, default: { ...real, readdirSync }, readdirSync }
+  const fstatSync = ((fd: number, options?: unknown) => {
+    const out = (real.fstatSync as (f: number, o?: unknown) => unknown)(fd, options)
+    const hook = afterFstat
+    afterFstat = undefined
+    hook?.()
+    return out
+  }) as typeof real.fstatSync
+  const lstatSync = ((path: fs.PathLike, options?: unknown) => {
+    const out = (real.lstatSync as (p: fs.PathLike, o?: unknown) => unknown)(path, options)
+    const hook = afterLstat
+    if (hook && String(path).endsWith(hook.suffix)) {
+      afterLstat = undefined
+      hook.run()
+    }
+    return out
+  }) as typeof real.lstatSync
+  const own = { readdirSync, fstatSync, lstatSync }
+  return { ...real, default: { ...real, ...own }, ...own }
 })
+
+/** `path` replaced by a FIFO, which a plain open waits on for a writer. */
+function swapForFifo(path: string): void {
+  fs.rmSync(path)
+  execFileSync('mkfifo', [path])
+}
 
 const bytes = (text: string) => new TextEncoder().encode(text)
 
@@ -35,6 +64,8 @@ function swapMediaForLink(dir: string, outside: string): void {
 
 afterEach(() => {
   after = undefined
+  afterFstat = undefined
+  afterLstat = undefined
 })
 
 describe.skipIf(process.platform === 'win32')('package folders that change underway', () => {
@@ -86,5 +117,52 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
       ),
     ).rejects.toThrow()
     expect(fs.readFileSync(join(outside, 'a.png'), 'utf-8')).toBe('theirs')
+  })
+
+  it('a folder made a link after the read never gets folders made through it', async () => {
+    const root = tempDir()
+    const dir = join(root, 'doc.gladdoc')
+    const outside = join(root, 'outside')
+    fs.mkdirSync(outside)
+    await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))
+    // media/ appears as a link while the old package is listed, past the first link check
+    after = { suffix: 'doc.gladdoc', run: () => fs.symlinkSync(outside, join(dir, 'media')) }
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m')],
+          ['media/deep/a.png', bytes('ours')],
+        ]),
+      ),
+    ).rejects.toThrow()
+    expect(fs.readdirSync(outside)).toEqual([])
+  })
+
+  it('a file that grows while it is read is refused, never cut', () => {
+    const root = tempDir()
+    const dir = join(root, 'doc.gladdoc')
+    fs.mkdirSync(dir)
+    fs.writeFileSync(join(dir, 'mimetype'), 'm')
+    afterFstat = () => fs.appendFileSync(join(dir, 'mimetype'), 'more')
+    expect(() => readPackageFolder(dir)).toThrow(/changed while it was read/)
+  })
+
+  it('a file swapped for a FIFO is refused without waiting for a writer', () => {
+    const root = tempDir()
+    const dir = join(root, 'doc.gladdoc')
+    fs.mkdirSync(join(dir, 'media'), { recursive: true })
+    fs.writeFileSync(join(dir, 'mimetype'), 'm')
+    fs.writeFileSync(join(dir, 'media', 'a.png'), 'ours')
+    after = { suffix: 'media', run: () => swapForFifo(join(dir, 'media', 'a.png')) }
+    expect(() => readPackageFolder(dir)).toThrow()
+  })
+
+  it('a mimetype swapped for a FIFO is not a package marker and never blocks', () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    fs.mkdirSync(dir)
+    fs.writeFileSync(join(dir, 'mimetype'), 'application/vnd.gladoffice.document+zip')
+    afterLstat = { suffix: 'mimetype', run: () => swapForFifo(join(dir, 'mimetype')) }
+    expect(folderMimetype(dir)).toBeUndefined()
   })
 })

@@ -7,6 +7,7 @@ import {
   closeSync,
   constants as fsConstants,
   existsSync,
+  fstatSync,
   lstatSync,
   openSync,
   readSync,
@@ -52,14 +53,24 @@ const MAX_MIMETYPE_BYTES = 256
 
 /**
  * The text of a package folder's `mimetype` file, or undefined unless it is a small regular
- * file: a link is not followed and a large file is never read to learn it is not one.
+ * file: a link is not followed, a large file is never read to learn it is not one, and a FIFO
+ * put in its place after the check is opened without waiting and not read.
  */
 export function folderMimetype(dir: string): string | undefined {
   const path = join(dir, 'mimetype')
   const stat = lstatSync(path, { throwIfNoEntry: false })
   if (!stat?.isFile() || stat.size > MAX_MIMETYPE_BYTES) return undefined
-  const fd = openSync(path, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0))
+  let fd: number
   try {
+    fd = openSync(
+      path,
+      fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0) | (fsConstants.O_NONBLOCK ?? 0),
+    )
+  } catch {
+    return undefined
+  }
+  try {
+    if (!fstatSync(fd).isFile()) return undefined
     const buf = Buffer.alloc(MAX_MIMETYPE_BYTES + 1)
     const got = readSync(fd, buf, 0, buf.length, 0)
     return got > MAX_MIMETYPE_BYTES ? undefined : buf.subarray(0, got).toString('latin1')

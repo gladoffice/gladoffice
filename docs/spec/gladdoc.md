@@ -62,8 +62,16 @@ package that is a link out of it`, `reads a folder only within the ZIP form limi
   `counts files against the limits it is given, not a fixed ceiling`). The CLI reads each
   file through one descriptor that follows no link at its name and checks, once the file is
   open and again before each write or removal, that its folder is still inside the package
-  (acceptances `a folder swapped for a link after the walk is never read through`, `… after
-the checks is never written through`). A folder is a package only when its `mimetype` is a
+  (acceptances `a folder swapped for a link after the walk is never read through`, `a folder
+swapped for a link after the checks is never written through`). A folder it creates is
+  checked for links before it is made and again after (`a folder made a link after the read
+never gets folders made through it`). Only a regular file is opened, without waiting (a
+  FIFO put in a file's place is refused, `a file swapped for a FIFO is refused without
+waiting for a writer`), and a file whose size changes while it is read is refused, never cut
+  (`a file that grows while it is read is refused, never cut`). Known limit: Node has no
+  `openat`, so a write or removal names its path again after the last check; a folder that
+  another program swaps for a link in that moment can still be written through. Only change
+  a package folder while nothing else is changing it. A folder is a package only when its `mimetype` is a
   regular file (not a link) of at most 256 bytes naming the media type (acceptance `detects a
 package folder only by a small regular mimetype file`).
 
