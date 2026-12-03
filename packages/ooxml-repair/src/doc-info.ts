@@ -37,7 +37,7 @@ export type OfficeValues = Partial<Record<OfficeField, string>>
  * the keywords joined with "; ", the primary language; license and source have no place.
  */
 export function toOfficeValues(info: DocInfo): OfficeValues {
-  const out: OfficeValues = {
+  const out: Partial<Record<OfficeField, string | undefined>> = {
     title: info.title,
     creator: joinList((info.authors ?? []).map((a) => a.name)),
     subject: info.subject,
@@ -48,7 +48,7 @@ export function toOfficeValues(info: DocInfo): OfficeValues {
     company: info.company,
   }
   for (const field of OFFICE_FIELDS) if (!out[field]) delete out[field]
-  return out
+  return out as OfficeValues
 }
 
 /** Info from Office's strings: `dc:creator` split at `;` into authors, keywords at `;` or `,`. */

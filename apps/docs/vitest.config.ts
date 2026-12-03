@@ -61,6 +61,9 @@ export default defineConfig({
         '@gladoffice/ooxml-repair/doc-info-write': local(
           '../../packages/ooxml-repair/src/doc-info-write.ts',
         ),
+        '@gladoffice/ooxml-repair/doc-info-lift': local(
+          '../../packages/ooxml-repair/src/doc-info-lift.ts',
+        ),
         '@gladoffice/ooxml-repair/doc-info': local('../../packages/ooxml-repair/src/doc-info.ts'),
         '@gladoffice/ooxml-repair': local('../../packages/ooxml-repair/src/index.ts'),
         '@gladoffice/pdf-text/subset': local('../../packages/pdf-text/src/subset.ts'),

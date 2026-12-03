@@ -886,6 +886,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/gladformat": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
       },
       "devDependencies": {

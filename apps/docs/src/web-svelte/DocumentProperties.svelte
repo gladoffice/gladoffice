@@ -19,6 +19,7 @@
   import { fontEmbedText } from './font-embed-text'
   import DocInfoFields from '@gladoffice/ui/svelte/DocInfoFields.svelte'
   import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
+  import { openedGitFileInfo } from '../web/git-file-info'
   import { cleanDocInfo, sameDocInfo, type DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 
   let {
@@ -72,7 +73,8 @@
       embedding.set(edited)
   }
 
-  // Info (docs/spec/document-info.md): the session's choice, else the file's as opened
+  // Info (docs/spec/document-info.md): the session's choice, else the file's as opened (a
+  // .gladdoc's own, with what Word cannot hold, else the Word package's)
   const infoLabels = $derived({
     title: t('appDocInfoTitle'),
     keywords: t('appDocInfoKeywords'),
@@ -81,7 +83,8 @@
     company: t('appDocInfoCompany'),
   })
   // svelte-ignore state_referenced_locally
-  const shownInfo: DocInfo = info.chosen() ?? readDocInfo(info.opened() ?? new Uint8Array())
+  const shownInfo: DocInfo =
+    info.chosen() ?? openedGitFileInfo() ?? readDocInfo(info.opened() ?? new Uint8Array())
   let editedInfo: DocInfo | undefined
   /** Info: stores the edited fields when they differ from the document's */
   function commitInfo(): void {

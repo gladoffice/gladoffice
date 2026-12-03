@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@gladoffice/gladformat": "*",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/platform": "*"
   },
   "devDependencies": {

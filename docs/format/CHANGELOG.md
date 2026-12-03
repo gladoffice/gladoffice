@@ -28,12 +28,28 @@ them. Earlier schemas were never released, and no reader converts them.
 
 ## .gladdoc
 
+### 1.1
+
+`info` in `document.json`: the common metadata ([README.md](README.md), Common metadata). The
+metadata Word keeps in `docProps/core.xml` (title, creator, keywords, description, language)
+moves into `info`, which also keeps what Word cannot hold (the authors' roles, the license,
+license text and source, every language). A file without `info` is still minor 0 and reads
+as before ([gladdoc.md](gladdoc.md), Info).
+
 ### 1.0
 
 The first released version (Alpha): `document.json`, the `.gdt` text, ids and symbols,
 namespaces and the declared normalisations, as [gladdoc.md](gladdoc.md) describes them.
 
 ## .gladsheet
+
+### 1.1
+
+`info` in `workbook.json`: the common metadata ([README.md](README.md), Common metadata). The
+metadata Excel keeps in `docProps/core.xml` (title, creator, keywords, description, language)
+moves into `info`, which also keeps what Excel cannot hold (the authors' roles, the license,
+license text and source, every language). A file without `info` is still minor 0 and reads
+as before ([gladsheet.md](gladsheet.md), Info).
 
 ### 1.0
 

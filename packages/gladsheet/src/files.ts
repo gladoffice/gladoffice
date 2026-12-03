@@ -21,6 +21,7 @@ import { recordOfFile, styleFileText } from './styles'
 import {
   GLADSHEET_MINOR,
   GLADSHEET_SCHEMA,
+  INFO_MINOR,
   isNewerMinor,
   readWorkbookJson,
   workbookJsonText,
@@ -55,7 +56,7 @@ const defaultContentTypes = (wbPart: string) =>
  * written `%2E…` or `%25…` (folder writers keep away from dot-files: `_rels/.rels` is
  * `parts/_rels/%2Erels`).
  */
-const partEntry = (part: string): string =>
+export const partEntry = (part: string): string =>
   'parts/' +
   part
     .split('/')
@@ -124,8 +125,10 @@ export function workbookToFiles(wb: Workbook, withCache: boolean): GladsheetFile
     workbookJsonText({
       format: 'gladsheet',
       schema: GLADSHEET_SCHEMA,
-      minor: GLADSHEET_MINOR,
+      // the lowest minor the file uses
+      minor: wb.info && Object.keys(wb.info).length ? INFO_MINOR : 0,
       ...(wb.name ? { name: wb.name } : {}),
+      ...(wb.info && Object.keys(wb.info).length ? { info: wb.info } : {}),
       workbookPart: wb.workbookPart,
       ...(wb.defaultStyle ? { defaultStyle: wb.defaultStyle } : {}),
       ...(wb.activeSheet ? { activeSheet: wb.activeSheet } : {}),
@@ -310,6 +313,7 @@ export function filesToWorkbook(entries: GladsheetFiles): ReadFiles {
       })
   const wb: Workbook = {
     ...(meta.name ? { name: meta.name } : {}),
+    ...(meta.info ? { info: meta.info } : {}),
     workbookPart: meta.workbookPart,
     ...(meta.defaultStyle ? { defaultStyle: meta.defaultStyle } : {}),
     ...(meta.activeSheet ? { activeSheet: meta.activeSheet } : {}),

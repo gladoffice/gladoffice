@@ -2,6 +2,7 @@
 // The workbook as the codec holds it between the xlsx and the files: sheets of row blocks and
 // cell lines, style records by name, defined names, and the package parts it does not model.
 import type { Rel } from '@gladoffice/gladformat'
+import type { Metadata } from '@gladoffice/gladformat/metadata'
 
 type CellKind = 'n' | 's' | 'b' | 'e' | 'f' | 'x'
 export interface Cell {
@@ -66,6 +67,8 @@ export interface DefinedName {
 
 export interface Workbook {
   name?: string
+  /** the common metadata (docs/format/gladsheet.md, Info) */
+  info?: Metadata
   /** where the main part lives in the xlsx */
   workbookPart: string
   defaultStyle?: string

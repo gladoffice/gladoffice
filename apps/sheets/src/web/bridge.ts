@@ -812,7 +812,7 @@ export async function createSheetsBridge(
         return {
           ...file,
           name: options?.format ? name : file.name,
-          bytes: encodeGladsheet(file.bytes, gladsheetSaved, !options?.background),
+          bytes: encodeGladsheet(file.bytes, gladsheetSaved, !options?.background, chosenInfo),
           mimeType: GLADSHEET_MIMETYPE,
           lastModified: Date.now(),
         }
@@ -844,9 +844,12 @@ export async function createSheetsBridge(
     },
     // File › Document properties' Info (docs/spec/document-info.md, Editors)
     docInfo: {
+      // a .gladsheet's in full: roles, license, every language (docs/spec/gladsheet.md, Info)
       read: async (): Promise<DocInfo> =>
         chosenInfo ??
-        (await import('@gladoffice/ooxml-repair/doc-info')).readDocInfo(current.file.bytes),
+        (gladsheetSaved
+          ? (await import('./gladsheet-format')).gladsheetInfo(gladsheetSaved)
+          : (await import('@gladoffice/ooxml-repair/doc-info')).readDocInfo(current.file.bytes)),
       choose(info: DocInfo): void {
         chosenInfo = info
         context.onDirty(true)

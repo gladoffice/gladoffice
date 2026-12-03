@@ -30,6 +30,7 @@ import type { DocsHost } from '../src/web/host'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
 import { validateDocsFamily } from '../src/web/docs-formats'
 import { decryptDocx, isEncryptedPackage } from '../src/web/docx-crypto'
+import { openedGitFileInfo } from '../src/web/git-file-info'
 
 // These tests mount the production entry and its real document/editor tree.
 // Only unavailable browser layout/font APIs and local source URLs are shimmed.
@@ -1773,7 +1774,7 @@ async function gladdocFile(newer = false): Promise<OfficeFile> {
   if (newer) {
     // a newer GladOffice's minor, with an envelope field this reader does not know
     const json = new TextDecoder().decode(files.get('document.json'))
-    const changed = json.replace('"minor": 0,', '"minor": 1,\n  "colour": "red",')
+    const changed = json.replace(/"minor": [01],/, '"minor": 2,\n  "colour": "red",')
     expect(changed).not.toBe(json)
     files.set('document.json', new TextEncoder().encode(changed))
   }
@@ -1876,7 +1877,8 @@ it('a .gladdoc of a newer minor opens read-only with a notice', async () => {
   const capture = await handle.save({ format: 'gladdoc' })
   const { unpackGladdoc } = await import('@gladoffice/gladdoc')
   const saved = new TextDecoder().decode(unpackGladdoc(capture.bytes).get('document.json'))
-  expect(saved).toContain('"minor": 0,')
+  // the lowest minor the file uses: 1 with info, else 0
+  expect(saved).toMatch(/"minor": [01],/)
   expect(saved).not.toContain('colour')
   const ids = async (bytes: Uint8Array) => (await bodyLines(bytes)).map((line) => line.slice(0, 8))
   expect(await ids(capture.bytes)).toEqual(await ids((await gladdocFile(true)).bytes))
@@ -1889,7 +1891,7 @@ it('an unedited .gladdoc of a newer minor saves as a copy of this minor', async 
   const capture = await handle.save({ format: 'gladdoc' })
   const { unpackGladdoc } = await import('@gladoffice/gladdoc')
   const saved = new TextDecoder().decode(unpackGladdoc(capture.bytes).get('document.json'))
-  expect(saved).toContain('"minor": 0,')
+  expect(saved).toMatch(/"minor": [01],/)
   const ids = async (bytes: Uint8Array) => (await bodyLines(bytes)).map((line) => line.slice(0, 8))
   expect(await ids(capture.bytes)).toEqual(await ids(newer.bytes))
 })
@@ -1900,4 +1902,32 @@ it('a .gladdoc of this minor asks for no Save As', async () => {
   await editorReady()
   expect(onSaveAsFirst).not.toHaveBeenCalled()
   expect(bridge()!.getStatus()).not.toBe(translate('en', 'appDocsGladdocNewer'))
+})
+
+it('a .gladdoc keeps the Info Word cannot hold through an edit', async () => {
+  // docs/spec/gladdoc.md, Docs editor, Info
+  const { docxToGladdoc, packGladdoc, unpackGladdoc } = await import('@gladoffice/gladdoc')
+  const files = docxToGladdoc((await docx()).bytes)
+  const json = JSON.parse(new TextDecoder().decode(files.get('document.json')))
+  const info = {
+    title: 'Report',
+    authors: [{ name: 'Ann', role: 'editor' }],
+    license: 'MIT',
+    language: ['fr', 'en'],
+  }
+  files.set('document.json', new TextEncoder().encode(JSON.stringify({ ...json, minor: 1, info })))
+  const { handle } = await open({
+    id: 'gladdoc-info',
+    name: 'Info.gladdoc',
+    mimeType: GLADDOC_MIME,
+    lastModified: 1,
+    bytes: packGladdoc(files),
+  })
+  const editor = await editorReady()
+  // File › Document properties gets it in full
+  expect(openedGitFileInfo()).toMatchObject(info)
+  append(editor, ' Edited.')
+  const capture = await handle.save({ format: 'gladdoc' })
+  const saved = new TextDecoder().decode(unpackGladdoc(capture.bytes).get('document.json'))
+  expect(JSON.parse(saved).info).toMatchObject(info)
 })
