@@ -244,3 +244,44 @@ it('a relationship in a processing instruction or a comment names no part', asyn
   )
   expect(renames.size).toBe(0)
 })
+
+it('a relationship part spelled in other capitals than its part loads the exact pass', async () => {
+  const bytes = await blankWith((parts) => {
+    parts['xl/worksheets/_rels/Sheet1.xml.rels'] = new TextEncoder().encode(
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/" TargetMode="External"/>' +
+        '</Relationships>',
+    )
+  })
+  const { out } = await fixed(bytes)
+  expect(Object.keys(unzipSync(out!))).toContain('xl/worksheets/_rels/sheet1.xml.rels')
+})
+
+it('an oversized relationship part never stops the open', async () => {
+  const big = 'customXml/_rels/item1.xml.rels'
+  const bytes = await blankWith((parts) => {
+    parts['customXml/item1.xml'] = new TextEncoder().encode('<vendor/>')
+    parts[big] = new TextEncoder().encode(
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>',
+    )
+  })
+  const entries = unzipSync(bytes)
+  // its central directory entry declares 65 MiB, over the engine's 64 MiB entry limit
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  for (let at = bytes.length - 22; at >= 0; at--) {
+    if (view.getUint32(at, true) !== 0x06054b50) continue
+    let offset = view.getUint32(at + 16, true)
+    for (let index = view.getUint16(at + 10, true); index > 0; index--) {
+      const length = view.getUint16(offset + 28, true)
+      const name = text(bytes.subarray(offset + 46, offset + 46 + length))
+      if (name === big) view.setUint32(offset + 24, 65 * 1024 * 1024, true)
+      offset += 46 + length + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true)
+    }
+    break
+  }
+  const out = await partCaseFixed(bytes, async (_bytes, names) => {
+    if (names.includes(big)) throw new Error('entry over the size limit')
+    return names.map((name) => ({ name, bytes: entries[name]! }))
+  })
+  expect(out).toBeNull()
+})
