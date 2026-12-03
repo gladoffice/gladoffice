@@ -101,6 +101,21 @@ function lastRId(relsXml: string): number {
   return n
 }
 
+/**
+ * Whether a relationship still names `part`: the body's (`relsXml`, as edited) or any other
+ * part's (a header's model may share the body's GLB).
+ */
+function namedByAnyPart(files: Record<string, Uint8Array>, relsXml: string, part: string): boolean {
+  for (const [path, data] of Object.entries(files)) {
+    if (!path.endsWith('.rels')) continue
+    const xml = path === RELS ? relsXml : strFromU8(data)
+    // word/_rels/header1.xml.rels holds the relationships of word/header1.xml
+    const source = path.replace(/(^|\/)_rels\/([^/]+)\.rels$/, '$1$2')
+    if ([...readRelationships(xml, source).values()].includes(part)) return true
+  }
+  return false
+}
+
 const isAm3d = (xml: string) => xml.includes(AM3D_NS) && /<(?:[\w.-]+:)?model3d\b/.test(xml)
 const embedOf = (xml: string) => /<a:blip\b[^>]*\br:embed="([^"]*)"/.exec(xml)?.[1]
 
@@ -210,8 +225,7 @@ export function openModel3dDocx(
     // self-closing or closed with its own tag, as relationshipsById reads them
     const rel = relationshipsById(relsXml).get(id)
     if (rel) relsXml = relsXml.replace(rel, '')
-    const still = [...readRelationships(relsXml, DOC).values()].includes(part ?? '')
-    if (part && !still) delete files[part]
+    if (part && !namedByAnyPart(files, relsXml, part)) delete files[part]
   }
   files[DOC] = strToU8(out)
   files[RELS] = strToU8(relsXml)
