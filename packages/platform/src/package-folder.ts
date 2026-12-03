@@ -16,6 +16,7 @@ import {
   FOLDER_LIMITS,
   GLAD_MEDIA,
   packageFormat,
+  PackageOverLimits,
   type PackageFormat,
   type PackageListing,
 } from './package-entries'
@@ -459,7 +460,7 @@ async function planWrite(
     if ((await listedSize(path)) > limits.entry) throw tooLarge(path, limits)
     return readListed(path)
   }
-  const size = (path: string) => listed.get(path)?.size
+  const size = listedSize
   let owns = await previousOwner({ names: [...listed.keys()], read, size }, mimetype, format)
   const owned = [...listed.keys()].filter(owns)
   let held = 0
@@ -776,8 +777,18 @@ export async function openPackageFolder(
     await sized(path)
     return readListed(path, limits.entry)
   }
-  const size = (path: string) => listed.get(path)?.size
-  const owned = await format.listedEntries({ names: [...listed.keys()], read, size })
+  const size = async (path: string) => {
+    const found = listed.get(path)
+    return found && sizeOf(path, found)
+  }
+  let owned: ReadonlySet<string> | null
+  try {
+    owned = await format.listedEntries({ names: [...listed.keys()], read, size })
+  } catch (error) {
+    // over its limits by the listed sizes: refused from the listing, nothing more read
+    if (error instanceof PackageOverLimits) throw tooLarge(error.path || dir.name, limits)
+    throw error
+  }
   // no package its reader reads: read as it is, for the reader to say why
   if (!owned) return readPackageFolder(dir)
   const paths = [...listed.keys()].filter((path) => path === 'mimetype' || owned.has(path))

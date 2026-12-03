@@ -400,9 +400,12 @@ the reader checks it: format, schema and fields`). What each reader reads (the r
     (`a raw fragment no block names is never read, owned or scanned for conflicts`; `a cache of
 a sheet that is not there is never read, owned or scanned for conflicts`). Before the format
     reads anything but its manifest, the files its reader reads are held to the package's
-    limits by their listed sizes (`PackageListing.size`); over them, the folder owns nothing
-    and the check refuses it (`the files its reader reads are held to the total by their
-listed sizes before any is read`). A file the previous package does not list is never removed
+    limits by their listed sizes (`PackageListing.size`: the listing's, else the file's
+    metadata, never its bytes); over them, `listedEntries` throws `PackageOverLimits`: a save
+    takes the folder as owning nothing, the check refuses it, and an open refuses it with the
+    size error from the listing, never reading the folder whole (`the files its reader reads
+are held to the total by their listed sizes before any is read`; `a folder over its limits by
+the listed sizes is refused from the listing: only the manifest is read`). A file the previous package does not list is never removed
     and never written over (`a file the previous manifest does not list is kept, and never
 written over`), nor made the package's when the save's bytes are the same (`a file the
 previous package does not list is never adopted, even with the same bytes`, as the CLI). Removals happen only after every write has succeeded, each owned file by

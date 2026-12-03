@@ -82,8 +82,9 @@ export function readerReads(mimetype: string, manifest: object): (path: string) 
 export interface PackageListing {
   names: readonly string[]
   read(path: string): Promise<Uint8Array>
-  /** a file's size from the listing, when the listing knows it: checked before it is read */
-  size?(path: string): number | undefined
+  /** a file's size from the listing, else its metadata, never its bytes: checked before it
+   * is read */
+  size?(path: string): number | undefined | Promise<number | undefined>
 }
 
 /**
@@ -91,7 +92,8 @@ export interface PackageListing {
  * `listedEntries`, the paths of the folder's previous entries its package references, read
  * with the format's own reader from its text alone (`gladdocListedEntries`,
  * `gladsheetListedEntries`, `gladListedEntries`; null when they are no package it reads: then
- * nothing is the package's); `refuses`, why its structural checker would refuse the folder as
+ * nothing is the package's; `PackageOverLimits` thrown when the files its reader reads are over
+ * the package's limits by their listed sizes); `refuses`, why its structural checker would refuse the folder as
  * the save leaves it (undefined when it opens).
  */
 export interface PackageFormat {
@@ -121,22 +123,34 @@ export interface CodecFormat {
   later?: { test: RegExp; named: (entries: Map<string, Uint8Array>) => Iterable<string> }
 }
 
-/** The reader's files over the package's limits by their listed sizes: it reads none. */
-class OverLimits extends Error {}
+/**
+ * The files a package's reader reads are over its limits by their listed sizes: it reads none
+ * of them. `listedEntries` throws it, so a save takes the folder as owning nothing and an open
+ * refuses it from the listing, never reading the folder whole.
+ */
+export class PackageOverLimits extends Error {
+  /** the file that went over, or '' for the count */
+  readonly path: string
+  constructor(path: string, detail: string) {
+    super(`the package is larger than its reader opens (${detail})`)
+    this.path = path
+  }
+}
 
 /** `paths` within the package's limits by their listed sizes (a size the listing lacks: 0). */
-function assertWithin(listing: PackageListing, paths: readonly string[], mimetype: string) {
+async function assertWithin(listing: PackageListing, paths: readonly string[], mimetype: string) {
   const limits = FOLDER_LIMITS[mimetype]
   if (!limits) return
   let total = 0
-  const over = (detail: string) => {
-    throw new OverLimits(`the package is larger than its reader opens (${detail})`)
+  const over = (path: string, detail: string) => {
+    throw new PackageOverLimits(path, detail)
   }
-  if (paths.length > limits.maxParts) over(`over ${limits.maxParts} files`)
+  if (paths.length > limits.maxParts) over('', `over ${limits.maxParts} files`)
   for (const path of paths) {
-    const size = listing.size?.(path) ?? 0
-    if (size > limits.maxPartBytes) over(`${path} is over ${limits.maxPartBytes} bytes`)
-    if ((total += size) > limits.maxTotalBytes) over(`over ${limits.maxTotalBytes} bytes in all`)
+    const size = (await listing.size?.(path)) ?? 0
+    if (size > limits.maxPartBytes) over(path, `${path} is over ${limits.maxPartBytes} bytes`)
+    if ((total += size) > limits.maxTotalBytes)
+      over(path, `over ${limits.maxTotalBytes} bytes in all`)
   }
 }
 
@@ -151,7 +165,7 @@ async function textEntries(
   listing: PackageListing,
   { mimetype, manifest, isText, later }: CodecFormat,
 ): Promise<Map<string, Uint8Array>> {
-  if (listing.names.includes(manifest)) assertWithin(listing, [manifest], mimetype)
+  if (listing.names.includes(manifest)) await assertWithin(listing, [manifest], mimetype)
   let json: object = {}
   if (listing.names.includes(manifest))
     try {
@@ -162,7 +176,7 @@ async function textEntries(
     }
   const reads = readerReads(mimetype, json)
   const first = listing.names.filter((path) => reads(path) && !later?.test.test(path))
-  assertWithin(listing, first, mimetype)
+  await assertWithin(listing, first, mimetype)
   const entries = new Map<string, Uint8Array>()
   const read = async (path: string) =>
     entries.set(path, isText(path) && !GLAD_MEDIA.test(path) ? await listing.read(path) : NO_BYTES)
@@ -176,7 +190,7 @@ async function textEntries(
     return entries
   }
   const more = listing.names.filter((path) => later.test.test(path) && named.has(path))
-  assertWithin(listing, [...first, ...more], mimetype)
+  await assertWithin(listing, [...first, ...more], mimetype)
   for (const path of more) await read(path)
   return entries
 }
@@ -201,14 +215,9 @@ const unreadHash = (issue: CheckIssue) =>
  */
 export function checkedFormat(codec: CodecFormat): PackageFormat {
   return {
+    // over its limits by the listed sizes: `PackageOverLimits`, thrown
     async listedEntries(listing) {
-      try {
-        return codec.listedEntries(await textEntries(listing, codec))
-      } catch (error) {
-        // over its limits by the listed sizes: no package its reader opens, owning nothing
-        if (error instanceof OverLimits) return null
-        throw error
-      }
+      return codec.listedEntries(await textEntries(listing, codec))
     },
     async refuses(listing) {
       try {

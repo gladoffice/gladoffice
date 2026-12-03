@@ -23,7 +23,12 @@ import {
   statSync,
 } from 'node:fs'
 import { basename, dirname, extname, join, sep } from 'node:path'
-import { FOLDER_LIMITS, GLAD_MEDIA, type PackageFormat } from '@gladoffice/platform/package-entries'
+import {
+  FOLDER_LIMITS,
+  GLAD_MEDIA,
+  PackageOverLimits,
+  type PackageFormat,
+} from '@gladoffice/platform/package-entries'
 import { keepLineEnds, TEXT_ENTRY } from '@gladoffice/platform/package-folder'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { DEFAULT_ZIP_LIMITS, type ZipLimits } from '@gladoffice/zip-gate'
@@ -189,7 +194,14 @@ export async function readOwnedFolder(
     if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
     return data
   }
-  const owned = await format.listedEntries(formatListing(listing, read))
+  let owned: ReadonlySet<string> | null
+  try {
+    owned = await format.listedEntries(formatListing(listing, read))
+  } catch (error) {
+    // over its limits by the listed sizes: refused from the listing, nothing more read
+    if (error instanceof PackageOverLimits) throw notPackage(root, error.message)
+    throw error
+  }
   if (!owned) return undefined
   const names = [...listing.files].filter((name) => owned.has(name)).sort()
   assertSizes(root, listing, names, limits)
@@ -522,7 +534,13 @@ export async function writePackageFolder(
     if (!sameStamp(stamp, listing.stamps.get(name))) throw changed(name)
     return data
   }
-  let listed = format ? await format.listedEntries(formatListing(listing, read)) : null
+  let listed: ReadonlySet<string> | null = null
+  try {
+    if (format) listed = await format.listedEntries(formatListing(listing, read))
+  } catch (error) {
+    // over its limits by the listed sizes: it owns nothing (below)
+    if (!(error instanceof PackageOverLimits)) throw error
+  }
   // a previous package whose own files are over its limits by their listed sizes is none its
   // reader opens: it owns nothing, so nothing of it is written over or removed
   if (listed) {

@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { strToU8 } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { listingOf } from '@gladoffice/platform/package-entries'
+import { listingOf, PackageOverLimits } from '@gladoffice/platform/package-entries'
 import {
   checkGladdoc,
   docxToGladdoc,
@@ -120,7 +120,7 @@ describe('the .gladdoc folder format', () => {
       read: (p: string) => (reads.push(p), listing.read(p)),
     }
     expect(listing.names.filter((p) => p.startsWith('parts/')).length).toBeGreaterThan(2)
-    expect(await gladdocFolderFormat.listedEntries(sized)).toBeNull()
+    await expect(gladdocFolderFormat.listedEntries(sized)).rejects.toBeInstanceOf(PackageOverLimits)
     expect(await gladdocFolderFormat.refuses(sized)).toMatch(/larger than|limit/i)
     expect(reads.filter((p) => p !== 'document.json')).toEqual([])
   })

@@ -21,7 +21,12 @@ import { gladFile, page } from './glad-file'
 /** A folder in memory, as a browser's directory handle gives one. */
 class Folder implements PackageDirectory {
   readonly entries = new Map<string, Uint8Array | Folder>()
-  constructor(readonly name = 'root') {}
+  constructor(
+    readonly name = 'root',
+    readonly prefix = '',
+    /** every file read, by its path; a file's size by its path, as its metadata gives it */
+    readonly log = { reads: [] as string[], sizes: new Map<string, number>() },
+  ) {}
   async list() {
     return [...this.entries].map(([name, value]) => ({
       name,
@@ -29,9 +34,10 @@ class Folder implements PackageDirectory {
     }))
   }
   async size(name: string) {
-    return (this.entries.get(name) as Uint8Array).length
+    return this.log.sizes.get(this.prefix + name) ?? (this.entries.get(name) as Uint8Array).length
   }
   async read(name: string) {
+    this.log.reads.push(this.prefix + name)
     const value = this.entries.get(name)
     if (!(value instanceof Uint8Array)) throw new DOMException(name, 'NotFoundError')
     return value.slice()
@@ -46,7 +52,7 @@ class Folder implements PackageDirectory {
     const value = this.entries.get(name)
     if (value instanceof Folder) return value
     if (!create || value) throw new DOMException(name, 'NotFoundError')
-    const made = new Folder(name)
+    const made = new Folder(name, `${this.prefix}${name}/`, this.log)
     this.entries.set(name, made)
     return made
   }
@@ -113,6 +119,23 @@ describe("the shell's package formats", () => {
       const opened = await readPackageFolder(folder)
       for (const [path, bytes] of second) expect(text(opened.get(path)), path).toBe(text(bytes))
     }
+  })
+
+  it('a folder over its limits by the listed sizes is refused from the listing: only the manifest is read', async () => {
+    const folder = new Folder()
+    const entries = docxToGladdoc(fixture('docs/01-styles-headings.docx'))
+    await writePackageFolder(folder, entries)
+    // every owned file but the manifest 200 MiB by its metadata: over a .gladdoc's 512 MiB
+    // in all, each under its 256 MiB
+    const owned = [...entries.keys()].filter((p) => p !== 'mimetype' && p !== 'document.json')
+    expect(owned.length).toBeGreaterThan(2)
+    for (const path of owned) folder.log.sizes.set(path, 200 * 1024 ** 2)
+    await folder.write('notes.txt', encoded('mine'))
+    folder.log.reads.length = 0
+    await expect(openPackageFolder(folder, FOLDER_KINDS)).rejects.toMatchObject({
+      code: 'io-error',
+    })
+    expect(folder.log.reads.filter((path) => path !== 'mimetype')).toEqual(['document.json'])
   })
 
   it('a note beside the package is never the editor’s: an unchanged save and the reopen work', async () => {
