@@ -7,6 +7,7 @@
   import '@gladoffice/artboard/styles.css'
   import '@gladoffice/ui/gallery-dialog.css'
   import type { Component } from 'svelte'
+  import { showModalWhen } from '@gladoffice/ui/show-modal'
   import type { OfficeFile } from '@gladoffice/platform'
   import type { SvgAsset } from '@gladoffice/svg/samples'
   import type { pictureFile } from '@gladoffice/image-editor/library-file'
@@ -56,7 +57,7 @@
       })
   })
   $effect(() => {
-    if (view && dialog && !dialog.open) dialog.showModal()
+    showModalWhen(dialog, view)
   })
 
   /** A chosen item as a new document: its tab, named after it, whose first save asks where. */

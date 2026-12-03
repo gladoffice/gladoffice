@@ -3349,7 +3349,7 @@ Enhance runs offline on first use` (the cut-out's and the upscale's chunks and t
 flyout that reach Smart Upscale & Enhance` (each loads on use, `MODEL_ENTRIES`), `every module
 that imports Smart Upscale & Enhance is one of the entries the plan keeps`, `every package
 module the way to Smart Upscale & Enhance loads on use is kept too` (the Crop flyout's press
-gesture, `@gladoffice/ui/press-menu`), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
+  gesture, `@gladoffice/ui/press-menu`), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
   (`apps/web/tests/components/storage-section.test.ts`) `Storage shows the used size, the
 breakdown without empty parts and an explanation under each button`, `without the Cache API
@@ -3570,6 +3570,18 @@ dark OS preference keeps the page light`, `apps/docs/tests/doc-page-theme.test.t
   `apps/sheets/tests/light-canvas.test.ts`; `the grid shows white paper behind its
 transparent cells in a dark interface`). Univer draws the formula bar's text field
   through the same colour service, so it shows light as well.
+- **Shell dialogs open one way.** The shell dialogs opened by a state (the close, save,
+  confirm, format, library-use and bridge questions, Settings, Install, App updates, the
+  Library, the command palette and the template gallery) are native `<dialog>` elements
+  opened by `showModalWhen(dialog, wanted, { cancel, close })` (`@gladoffice/ui/show-modal`):
+  `showModal()` once while it is wanted, after setting `returnValue` to `cancel`, so
+  Escape (a close without a value) answers Cancel (Deny for the bridge) and never an
+  earlier answer; with `close`, a dialog no longer wanted closes (owner decisions,
+  2026-11-20 and 2026-12-03). Hidden data and Version history open from the same state that
+  reloads their content, so they keep their own `showModal()`. Acceptance
+  (`packages/ui/tests/show-modal-when.test.ts`): `a wanted dialog opens once with its
+cancel answer`, `an open dialog is left alone`, `a dialog no longer wanted closes only
+with close`.
 
 ## Stored settings keys
 

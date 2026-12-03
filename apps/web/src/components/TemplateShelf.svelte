@@ -9,6 +9,7 @@
 
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
+  import { showModalWhen } from '@gladoffice/ui/show-modal'
   // Loaded after first paint: the template catalogue and gallery never weigh on
   // the shell's initial bundle.
   import type { Snippet } from 'svelte'
@@ -292,7 +293,7 @@
   function seeAll(filters: Partial<GalleryFilters> = {}): void {
     galleryFilters = { ...GALLERY_DEFAULTS, ...filters }
     galleryOpen = true
-    if (!dialog?.open) dialog?.showModal()
+    showModalWhen(dialog, true)
   }
   function submitSearch(event: SubmitEvent): void {
     event.preventDefault()
