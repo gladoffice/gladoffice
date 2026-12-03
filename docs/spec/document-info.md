@@ -83,6 +83,7 @@ Older names (read, never written): `.glad` `info.author` (split at `;` into auth
   new labels, the roles, Add author, Remove and the errors) is one shared dictionary,
   `packages/ui/src/doc-info-strings/` (English first; Dot translates the others). The fields
   are in the dialog's chunk, never in a first open.
+
 - **Docs** (docx and variants, `.gladdoc`): Info is read from the opened file
   (`parsed.internal.originalBytes`). A change is stored in the session (`docInfo`, beside
   `fontEmbedding`): the document is unsaved, and it is not an undo step (as the font embedding
@@ -110,7 +111,7 @@ Older names (read, never written): `.glad` `info.author` (split at `;` into auth
 - **Exports.** A deck's PowerPoint export writes `core.xml` (Fields, above); a video's MP4
   export (WebCodecs) writes `©nam`, `©ART`, `©wrt`, `desc` and `cprt` (docs/format/README.md,
   In other formats; `packages/artboard/src/export/video/tags.ts`). Acceptance: `a video’s
-  Info becomes its MP4 tags` (`tags.test.ts`).
+Info becomes its MP4 tags` (`tags.test.ts`).
 - **Inspect document.** In the shell's dialog (office-hidden-data.md, Editors), the "Document
   properties" row has **Edit…** (`data-command="dialog.hidden-data.edit-properties"`): it
   closes Inspect document and asks the tab's editor to open File › Document properties
@@ -122,7 +123,7 @@ Older names (read, never written): `.glad` `info.author` (split at `;` into auth
   `detail.info`, the document's Info (fields with a value only).
 - One op per domain, `setDocumentInfo {title?, description?, keywords?, authors?, license?,
 licenseText?, source?, language?, subject?, category?, company?}` (`docs apply`, `sheet
-  apply`, `slides apply`, `design apply`): the fields given are set (an empty string or list
+apply`, `slides apply`, `design apply`): the fields given are set (an empty string or list
   removes one), the others stay; the older `author` and `comments` are refused with the new
   name. `design read` gives an older file's Info migrated. A CLI op, not one the
   app's agent calls: it changes the file's properties, not the document's content.

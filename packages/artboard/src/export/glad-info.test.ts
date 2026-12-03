@@ -29,7 +29,11 @@ describe('.glad Info', () => {
       title: 'Spring menu',
       description: 'Dishes\nand prices',
       keywords: ['menu', 'spring, summer'],
-      authors: [{ name: 'Ann Lee' }, { name: 'Bo Chen', role: 'illustrator' }, { name: 'X', role: 'voice' }],
+      authors: [
+        { name: 'Ann Lee' },
+        { name: 'Bo Chen', role: 'illustrator' },
+        { name: 'X', role: 'voice' },
+      ],
       license: 'CC-BY-4.0',
       licenseText: 'Free to share',
       source: 'https://example.org',
@@ -118,7 +122,9 @@ describe('.glad Info', () => {
       return json(await writeGlad(doc)).minor
     }
     // minor 0's fields: no minor
-    expect(await minorOf({ title: 'T', subject: 'S', category: 'C', company: 'Co' })).toBeUndefined()
+    expect(
+      await minorOf({ title: 'T', subject: 'S', category: 'C', company: 'Co' }),
+    ).toBeUndefined()
     for (const info of [
       { description: 'D' },
       { keywords: ['k'] },

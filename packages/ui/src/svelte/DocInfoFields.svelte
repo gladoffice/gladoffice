@@ -135,7 +135,12 @@
           bind:value={author.name}
           oninput={changed}
         />
-        <select aria-label={t('authorRole')} data-author-role bind:value={author.role} onchange={changed}>
+        <select
+          aria-label={t('authorRole')}
+          data-author-role
+          bind:value={author.role}
+          onchange={changed}
+        >
           {#each AUTHOR_ROLES as role (role)}
             <option value={role}>{t(ROLE_KEYS[role])}</option>
           {/each}

@@ -25,19 +25,28 @@ function render(values: DocInfo, office = false) {
   let last: DocInfo | undefined
   const component = mount(DocInfoFields, {
     target,
-    props: { lang: 'en', labels: LABELS, office, values, onChange: (info: DocInfo) => (last = info) },
+    props: {
+      lang: 'en',
+      labels: LABELS,
+      office,
+      values,
+      onChange: (info: DocInfo) => (last = info),
+    },
   })
   dispose.push(() => void unmount(component))
   flushSync()
   const field = (id: string) =>
     target.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-field="${id}"]`)
-  const fields = () => [...target.querySelectorAll('[data-field]')].map((f) => f.getAttribute('data-field'))
+  const fields = () =>
+    [...target.querySelectorAll('[data-field]')].map((f) => f.getAttribute('data-field'))
   return { target, field, fields, last: () => last }
 }
 
 function type(field: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, value: string) {
   field.value = value
-  field.dispatchEvent(new Event(field instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }))
+  field.dispatchEvent(
+    new Event(field instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }),
+  )
   flushSync()
 }
 const change = (field: Element) => {
@@ -51,7 +60,16 @@ const click = (el: Element) => {
 
 describe('DocInfoFields', () => {
   it('shows the common fields, and Office’s three only for Office kinds', () => {
-    const common = ['title', 'authors', 'description', 'keywords', 'language', 'license', 'licenseText', 'source']
+    const common = [
+      'title',
+      'authors',
+      'description',
+      'keywords',
+      'language',
+      'license',
+      'licenseText',
+      'source',
+    ]
     expect(render({}).fields()).toEqual(common)
     const office = render({ title: 'T', company: 'Acme' }, true)
     expect(office.fields()).toEqual([...common, 'subject', 'category', 'company'])
@@ -64,7 +82,8 @@ describe('DocInfoFields', () => {
     const rows = () => [...view.target.querySelectorAll('[data-author-name]')] as HTMLInputElement[]
     expect(rows().map((r) => r.value)).toEqual(['Ann', 'Kim'])
     // a role this version does not name is listed and kept
-    const roles = () => [...view.target.querySelectorAll('[data-author-role]')] as HTMLSelectElement[]
+    const roles = () =>
+      [...view.target.querySelectorAll('[data-author-role]')] as HTMLSelectElement[]
     expect(roles()[1]!.value).toBe('voice')
     click(view.target.querySelector('[data-author-add]')!)
     type(rows()[2]!, 'Bo')
