@@ -8,28 +8,19 @@
     type DocumentPropertiesSection,
   } from '@gladoffice/ui/svelte/DocumentPropertiesDialog.svelte'
   import DocInfoFields from '@gladoffice/ui/svelte/DocInfoFields.svelte'
-  import {
-    DOC_INFO_FIELDS,
-    cleanDocInfo,
-    sameDocInfo,
-    type DocInfo,
-    type DocInfoField,
-  } from '@gladoffice/ooxml-repair/doc-info-fields'
-  import type { ChromeKey } from '../i18n'
+  import { cleanDocInfo, sameDocInfo, type DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
   import { getChrome } from '../context'
 
   const chrome = getChrome()
   const t = $derived(chrome.t)
 
-  const LABELS: Record<DocInfoField, ChromeKey> = {
-    title: 'dlgDocInfoTitle',
-    author: 'dlgDocInfoAuthor',
-    subject: 'dlgDocInfoSubject',
-    keywords: 'dlgDocInfoKeywords',
-    category: 'dlgDocInfoCategory',
-    comments: 'dlgDocInfoComments',
-    company: 'dlgDocInfoCompany',
-  }
+  const labels = $derived({
+    title: t('dlgDocInfoTitle'),
+    keywords: t('dlgDocInfoKeywords'),
+    subject: t('dlgDocInfoSubject'),
+    category: t('dlgDocInfoCategory'),
+    company: t('dlgDocInfoCompany'),
+  })
 
   /** undefined while the workbook's Info is read */
   let shown = $state.raw<DocInfo | undefined>()
@@ -58,13 +49,11 @@
 {#snippet infoSection()}
   {#if shown}
     <DocInfoFields
-      fields={DOC_INFO_FIELDS.map((id) => ({
-        id,
-        label: t(LABELS[id]),
-        multiline: id === 'comments',
-      }))}
+      lang={chrome.lang}
+      {labels}
+      office
       values={shown}
-      onChange={(values) => (edited = values)}
+      onChange={(info) => (edited = info)}
     />
   {/if}
 {/snippet}

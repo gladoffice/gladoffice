@@ -1,51 +1,212 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Document properties › Info (docs/spec/document-info.md, Editors): one labelled text field
-     per Info field, the content of the Info section in every host's DocumentPropertiesDialog.
-     Generic over the fields, so it carries no strings and no reader: each host gives the
-     fields in its own language and the values it read, and gets every edit back. -->
+<!-- Document properties › Info (docs/spec/document-info.md, Editors): the rows of the Info
+     section in every host's DocumentPropertiesDialog, the common metadata and, for Office
+     kinds, subject, category and company. The host names Title, Keywords, Subject, Category
+     and Company in its own words; every other word is the shared dictionary
+     (doc-info-strings). Every edit gives back the whole Info as it now stands. -->
 <script lang="ts">
+  import {
+    AUTHOR_ROLES,
+    isLanguageTag,
+    isSpdxExpression,
+    joinList,
+    splitKeywords,
+  } from '@gladoffice/gladformat/metadata'
+  import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
+  import { docInfoText } from '../doc-info-strings/index.svelte'
+  import type { en } from '../doc-info-strings/locales/en'
+
+  type HostLabel = 'title' | 'keywords' | 'subject' | 'category' | 'company'
   let {
-    fields,
+    lang,
+    labels,
+    office = false,
     values,
     onChange,
   }: {
-    /** in order: the field's id (`data-field`), its label, and whether it takes lines */
-    fields: readonly { id: string; label: string; multiline?: boolean }[]
-    /** the values the dialog opens with; an absent field is empty */
-    values: Readonly<Record<string, string | undefined>>
-    /** every edit: all fields' values as they now stand */
-    onChange: (values: Record<string, string>) => void
+    /** the UI language */
+    lang: string
+    /** the host's own words for these fields */
+    labels: Readonly<Record<HostLabel, string>>
+    /** Docs, Sheets and decks: subject, category and company too */
+    office?: boolean
+    /** the Info the dialog opens with */
+    values: Readonly<DocInfo>
+    /** every edit: the Info as it now stands (a field in error keeps its opening value) */
+    onChange: (info: DocInfo) => void
   } = $props()
+
+  const t = (key: keyof typeof en) => docInfoText(lang, key)
+  const ROLE_KEYS: Record<(typeof AUTHOR_ROLES)[number], keyof typeof en> = {
+    author: 'roleAuthor',
+    composer: 'roleComposer',
+    lyricist: 'roleLyricist',
+    arranger: 'roleArranger',
+    artist: 'roleArtist',
+    editor: 'roleEditor',
+    translator: 'roleTranslator',
+    illustrator: 'roleIllustrator',
+  }
+  const KNOWN_ROLES = new Set<string>(AUTHOR_ROLES)
 
   const uid = $props.id()
   // the fields as edited; filled once, from the values the dialog opened with
   // svelte-ignore state_referenced_locally
-  const edited: Record<string, string> = $state(
-    Object.fromEntries(fields.map((field) => [field.id, values[field.id] ?? ''])),
+  const opened = values
+  const openedKeywords = joinList(opened.keywords ?? [])
+  const text = $state({
+    title: opened.title ?? '',
+    description: opened.description ?? '',
+    keywords: openedKeywords,
+    language: (opened.language ?? []).join(', '),
+    license: opened.license ?? '',
+    licenseText: opened.licenseText ?? '',
+    source: opened.source ?? '',
+    subject: opened.subject ?? '',
+    category: opened.category ?? '',
+    company: opened.company ?? '',
+  })
+  const authors = $state(
+    (opened.authors ?? []).map((a) => ({ name: a.name, role: a.role ?? 'author' })),
   )
-  const changed = () => onChange({ ...edited })
+
+  const tags = $derived(text.language.split(/[\s,]+/).filter(Boolean))
+  const languageError = $derived(!tags.every(isLanguageTag))
+  const licenseError = $derived(!!text.license.trim() && !isSpdxExpression(text.license))
+
+  function info(): DocInfo {
+    return {
+      ...opened,
+      title: text.title,
+      description: text.description,
+      // an unedited field keeps keywords that hold a comma
+      keywords: text.keywords === openedKeywords ? opened.keywords : splitKeywords(text.keywords),
+      authors: authors
+        .filter((a) => a.name)
+        .map((a) => (a.role === 'author' ? { name: a.name } : { name: a.name, role: a.role })),
+      license: licenseError ? opened.license : text.license,
+      licenseText: text.licenseText,
+      source: text.source,
+      language: languageError ? opened.language : tags,
+      ...(office ? { subject: text.subject, category: text.category, company: text.company } : {}),
+    }
+  }
+  const changed = () => onChange(info())
+
+  function addAuthor(): void {
+    authors.push({ name: '', role: 'author' })
+    changed()
+  }
+  function removeAuthor(n: number): void {
+    authors.splice(n, 1)
+    changed()
+  }
+  /** what was typed, as it is stored: the keywords joined with "; ", the tags with ", " */
+  function tidyKeywords(): void {
+    if (text.keywords !== openedKeywords) text.keywords = joinList(splitKeywords(text.keywords))
+  }
+  function tidyLanguage(): void {
+    if (!languageError) text.language = tags.join(', ')
+  }
 </script>
 
+{#snippet line(id: 'title' | 'source' | 'subject' | 'category' | 'company', label: string)}
+  <label for="{uid}-{id}">{label}</label>
+  <input id="{uid}-{id}" type="text" data-field={id} bind:value={text[id]} oninput={changed} />
+{/snippet}
+
+{#snippet area(id: 'description' | 'licenseText', label: string)}
+  <label for="{uid}-{id}">{label}</label>
+  <textarea id="{uid}-{id}" data-field={id} rows="3" bind:value={text[id]} oninput={changed}
+  ></textarea>
+{/snippet}
+
 <div class="doc-info-fields">
-  {#each fields as field (field.id)}
-    <label for="{uid}-{field.id}">{field.label}</label>
-    {#if field.multiline}
-      <textarea
-        id="{uid}-{field.id}"
-        data-field={field.id}
-        rows="3"
-        bind:value={edited[field.id]}
-        oninput={changed}></textarea>
-    {:else}
-      <input
-        id="{uid}-{field.id}"
-        type="text"
-        data-field={field.id}
-        bind:value={edited[field.id]}
-        oninput={changed}
-      />
+  {@render line('title', labels.title)}
+
+  <span id="{uid}-authors" class="doc-info-group-label">{t('authors')}</span>
+  <div class="doc-info-authors" role="group" aria-labelledby="{uid}-authors" data-field="authors">
+    {#each authors as author, n (author)}
+      <div class="doc-info-author">
+        <input
+          type="text"
+          aria-label={t('authorName')}
+          data-author-name
+          bind:value={author.name}
+          oninput={changed}
+        />
+        <select aria-label={t('authorRole')} data-author-role bind:value={author.role} onchange={changed}>
+          {#each AUTHOR_ROLES as role (role)}
+            <option value={role}>{t(ROLE_KEYS[role])}</option>
+          {/each}
+          {#if !KNOWN_ROLES.has(author.role)}
+            <!-- a role this version does not name: kept as it is -->
+            <option value={author.role}>{author.role}</option>
+          {/if}
+        </select>
+        <button type="button" data-author-remove onclick={() => removeAuthor(n)}>
+          {t('removeAuthor')}
+        </button>
+      </div>
+    {/each}
+    <button type="button" class="doc-info-add" data-author-add onclick={addAuthor}>
+      {t('addAuthor')}
+    </button>
+  </div>
+
+  {@render area('description', t('description'))}
+
+  <label for="{uid}-keywords">{labels.keywords}</label>
+  <input
+    id="{uid}-keywords"
+    type="text"
+    data-field="keywords"
+    bind:value={text.keywords}
+    oninput={changed}
+    onchange={tidyKeywords}
+  />
+
+  <label for="{uid}-language">{t('language')}</label>
+  <div class="doc-info-checked">
+    <input
+      id="{uid}-language"
+      type="text"
+      data-field="language"
+      aria-invalid={languageError}
+      aria-describedby={languageError ? `${uid}-language-error` : undefined}
+      bind:value={text.language}
+      oninput={changed}
+      onchange={tidyLanguage}
+    />
+    {#if languageError}
+      <p id="{uid}-language-error" class="doc-info-error" role="alert">{t('languageError')}</p>
     {/if}
-  {/each}
+  </div>
+
+  <label for="{uid}-license">{t('license')}</label>
+  <div class="doc-info-checked">
+    <input
+      id="{uid}-license"
+      type="text"
+      data-field="license"
+      aria-invalid={licenseError}
+      aria-describedby={licenseError ? `${uid}-license-error` : undefined}
+      bind:value={text.license}
+      oninput={changed}
+    />
+    {#if licenseError}
+      <p id="{uid}-license-error" class="doc-info-error" role="alert">{t('licenseError')}</p>
+    {/if}
+  </div>
+
+  {@render area('licenseText', t('licenseText'))}
+  {@render line('source', t('source'))}
+
+  {#if office}
+    {@render line('subject', labels.subject)}
+    {@render line('category', labels.category)}
+    {@render line('company', labels.company)}
+  {/if}
 </div>
 
 <style>
@@ -59,8 +220,33 @@
     resize: vertical;
     align-self: stretch;
   }
-  .doc-info-fields label:has(+ textarea) {
+  .doc-info-fields label:has(+ textarea),
+  .doc-info-group-label {
     align-self: start;
     padding-top: var(--space-1);
+  }
+  .doc-info-authors,
+  .doc-info-checked {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .doc-info-author {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    gap: var(--space-1);
+  }
+  .doc-info-add {
+    align-self: start;
+  }
+  .doc-info-fields button,
+  .doc-info-fields select {
+    cursor: pointer;
+  }
+  .doc-info-error {
+    margin: 0;
+    color: var(--danger);
+    font-size: var(--text-sm);
   }
 </style>

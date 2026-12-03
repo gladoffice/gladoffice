@@ -12,20 +12,14 @@
     type FontEmbedState,
   } from '@gladoffice/platform/font-embed'
   import { editor } from '../../store/editorStore.svelte'
-  import { t } from '../../i18n'
+  import { locale, t } from '../../i18n'
   import DocumentPropertiesDialog, {
     type DocumentPropertiesSection,
   } from '@gladoffice/ui/svelte/DocumentPropertiesDialog.svelte'
   import { ui } from '../uiState.svelte'
   import { loadFontEmbedding } from './font-embedding-data'
   import DocInfoFields from '@gladoffice/ui/svelte/DocInfoFields.svelte'
-  import {
-    DOC_INFO_FIELDS,
-    cleanDocInfo,
-    sameDocInfo,
-    type DocInfo,
-    type DocInfoField,
-  } from '@gladoffice/ooxml-repair/doc-info-fields'
+  import { cleanDocInfo, sameDocInfo, type DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
   import { resolveKind } from '../../export/html/kind'
 
   const open = $derived(ui.dialog === 'document-properties')
@@ -64,21 +58,14 @@
       data.setFontEmbedSetting(editor, edited)
   }
 
-  // Info (docs/spec/document-info.md): a deck has every field, the other kinds title and author
-  const INFO_LABELS: Record<DocInfoField, Parameters<typeof t>[0]> = {
-    title: 'Title|document properties',
-    author: 'Author|document properties',
-    subject: 'Subject|document properties',
-    keywords: 'Keywords|document properties',
-    category: 'Category|document properties',
-    comments: 'Comments|document properties',
-    company: 'Company|document properties',
-  }
-  const infoFields = $derived(
-    (resolveKind(editor.doc) === 'deck' ? DOC_INFO_FIELDS : (['title', 'author'] as const)).map(
-      (id) => ({ id, label: t(INFO_LABELS[id]), multiline: id === 'comments' }),
-    ),
-  )
+  // Info (docs/spec/document-info.md): every kind has the common fields, a deck Office's three too
+  const infoLabels = $derived({
+    title: t('Title|document properties'),
+    keywords: t('Keywords|document properties'),
+    subject: t('Subject|document properties'),
+    category: t('Category|document properties'),
+    company: t('Company|document properties'),
+  })
   let editedInfo: DocInfo | undefined
   $effect(() => {
     if (open) editedInfo = undefined
@@ -86,7 +73,7 @@
   /** Info: one undo step when a field changed; the fields not shown stay */
   function commitInfo(): void {
     const current = editor.doc.info ?? {}
-    const next = editedInfo && cleanDocInfo({ ...current, ...editedInfo })
+    const next = editedInfo && cleanDocInfo(editedInfo)
     if (!next || sameDocInfo(next, current)) return
     editor.mapDocument((doc) => {
       doc.info = next
@@ -107,9 +94,11 @@
 
 {#snippet infoSection()}
   <DocInfoFields
-    fields={infoFields}
+    lang={locale.current}
+    labels={infoLabels}
+    office={resolveKind(editor.doc) === 'deck'}
     values={editor.doc.info ?? {}}
-    onChange={(values) => (editedInfo = values)}
+    onChange={(info) => (editedInfo = info)}
   />
 {/snippet}
 

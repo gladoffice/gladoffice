@@ -19,13 +19,7 @@
   import { fontEmbedText } from './font-embed-text'
   import DocInfoFields from '@gladoffice/ui/svelte/DocInfoFields.svelte'
   import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
-  import {
-    DOC_INFO_FIELDS,
-    cleanDocInfo,
-    sameDocInfo,
-    type DocInfo,
-    type DocInfoField,
-  } from '@gladoffice/ooxml-repair/doc-info-fields'
+  import { cleanDocInfo, sameDocInfo, type DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 
   let {
     onClose,
@@ -79,15 +73,13 @@
   }
 
   // Info (docs/spec/document-info.md): the session's choice, else the file's as opened
-  const INFO_KEYS: Record<DocInfoField, StringKey> = {
-    title: 'appDocInfoTitle',
-    author: 'appDocInfoAuthor',
-    subject: 'appDocInfoSubject',
-    keywords: 'appDocInfoKeywords',
-    category: 'appDocInfoCategory',
-    comments: 'appDocInfoComments',
-    company: 'appDocInfoCompany',
-  }
+  const infoLabels = $derived({
+    title: t('appDocInfoTitle'),
+    keywords: t('appDocInfoKeywords'),
+    subject: t('appDocInfoSubject'),
+    category: t('appDocInfoCategory'),
+    company: t('appDocInfoCompany'),
+  })
   // svelte-ignore state_referenced_locally
   const shownInfo: DocInfo = info.chosen() ?? readDocInfo(info.opened() ?? new Uint8Array())
   let editedInfo: DocInfo | undefined
@@ -105,13 +97,11 @@
 
 {#snippet infoSection()}
   <DocInfoFields
-    fields={DOC_INFO_FIELDS.map((id) => ({
-      id,
-      label: t(INFO_KEYS[id]),
-      multiline: id === 'comments',
-    }))}
+    {lang}
+    labels={infoLabels}
+    office
     values={shownInfo}
-    onChange={(values) => (editedInfo = values)}
+    onChange={(edited) => (editedInfo = edited)}
   />
 {/snippet}
 

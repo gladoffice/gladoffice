@@ -576,10 +576,8 @@ export const vi = {
   appFontEmbedScopeCharacters: 'Chỉ ký tự đã dùng',
   appDocInfo: 'Thông tin',
   appDocInfoTitle: 'Tiêu đề',
-  appDocInfoAuthor: 'Tác giả',
   appDocInfoSubject: 'Chủ đề',
   appDocInfoKeywords: 'Từ khóa',
   appDocInfoCategory: 'Thể loại',
-  appDocInfoComments: 'Chú thích',
   appDocInfoCompany: 'Công ty',
 } satisfies Record<keyof typeof zh, string>

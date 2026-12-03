@@ -601,10 +601,8 @@ export const ko = {
   appFontEmbedScopeCharacters: '사용한 문자만',
   appDocInfo: '정보',
   appDocInfoTitle: '제목',
-  appDocInfoAuthor: '만든 이',
   appDocInfoSubject: '주제',
   appDocInfoKeywords: '키워드',
   appDocInfoCategory: '범주',
-  appDocInfoComments: '메모',
   appDocInfoCompany: '회사',
 } satisfies Record<keyof typeof zh, string>

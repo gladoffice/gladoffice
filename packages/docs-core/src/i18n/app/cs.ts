@@ -578,10 +578,8 @@ export const cs = {
   appFontEmbedScopeCharacters: 'Použité znaky',
   appDocInfo: 'Informace',
   appDocInfoTitle: 'Název',
-  appDocInfoAuthor: 'Autor',
   appDocInfoSubject: 'Předmět',
   appDocInfoKeywords: 'Klíčová slova',
   appDocInfoCategory: 'Kategorie',
-  appDocInfoComments: 'Komentáře',
   appDocInfoCompany: 'Společnost',
 } satisfies Record<keyof typeof zh, string>

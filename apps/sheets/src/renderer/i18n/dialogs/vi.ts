@@ -451,10 +451,8 @@ export const vi = {
   dlgDocPropsTitle: 'Thuộc tính tài liệu',
   dlgDocInfo: 'Thông tin',
   dlgDocInfoTitle: 'Tiêu đề',
-  dlgDocInfoAuthor: 'Tác giả',
   dlgDocInfoSubject: 'Chủ đề',
   dlgDocInfoKeywords: 'Từ khóa',
   dlgDocInfoCategory: 'Thể loại',
-  dlgDocInfoComments: 'Chú thích',
   dlgDocInfoCompany: 'Công ty',
 } satisfies Record<keyof typeof zh, string>

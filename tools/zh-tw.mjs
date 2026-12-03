@@ -103,6 +103,7 @@ export const OPTIONAL_SOURCES = [
  */
 export const OPTIONAL_UI_SOURCES = [
   'packages/ui/src/ai-mark-locales/zh.ts',
+  'packages/ui/src/doc-info-strings/locales/zh.ts',
   'packages/ebook/src/locales/zh.ts',
   'packages/viewer-archive/src/locales/zh.ts',
   'packages/viewer-font/src/locales/zh.ts',

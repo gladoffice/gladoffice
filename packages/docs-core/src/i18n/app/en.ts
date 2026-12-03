@@ -572,10 +572,8 @@ export const en = {
   appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'Info',
   appDocInfoTitle: 'Title',
-  appDocInfoAuthor: 'Author',
   appDocInfoSubject: 'Subject',
   appDocInfoKeywords: 'Keywords',
   appDocInfoCategory: 'Category',
-  appDocInfoComments: 'Comments',
   appDocInfoCompany: 'Company',
 } satisfies Record<keyof typeof zh, string>

@@ -450,10 +450,8 @@ export const nl = {
   dlgDocPropsTitle: 'Documenteigenschappen',
   dlgDocInfo: 'Info',
   dlgDocInfoTitle: 'Titel',
-  dlgDocInfoAuthor: 'Auteur',
   dlgDocInfoSubject: 'Onderwerp',
   dlgDocInfoKeywords: 'Trefwoorden',
   dlgDocInfoCategory: 'Categorie',
-  dlgDocInfoComments: 'Opmerkingen',
   dlgDocInfoCompany: 'Bedrijf',
 } satisfies Record<keyof typeof zh, string>

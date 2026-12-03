@@ -33,7 +33,13 @@ it('a save writes the chosen Info and leaves an unchanged file as it was', async
     const plain = (await buildDocBytes(ctx))!
     expect(readDocInfo(plain)).toEqual(readDocInfo(bytes))
 
-    const chosen = { ...readDocInfo(bytes), title: 'Quarterly report', company: 'Acme & Co' }
+    const chosen = {
+      ...readDocInfo(bytes),
+      title: 'Quarterly report',
+      authors: [{ name: 'Ann Lee' }, { name: 'Bo Chen' }],
+      description: 'Results',
+      company: 'Acme & Co',
+    }
     state.docInfo = chosen
     const saved = (await buildDocBytes(ctx))!
     expect(readDocInfo(saved)).toEqual(chosen)

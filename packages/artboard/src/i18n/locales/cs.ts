@@ -2988,11 +2988,9 @@ export default {
   'Used characters': 'Použité znaky',
   'Info|document properties': 'Informace',
   'Title|document properties': 'Název',
-  'Author|document properties': 'Autor',
   'Subject|document properties': 'Předmět',
   'Keywords|document properties': 'Klíčová slova',
   'Category|document properties': 'Kategorie',
-  'Comments|document properties': 'Komentáře',
   'Company|document properties': 'Společnost',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Vyžaduje novější verzi GladOffice',

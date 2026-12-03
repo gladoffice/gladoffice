@@ -2916,11 +2916,9 @@ export default {
   'Used characters': 'תווים בשימוש',
   'Info|document properties': 'מידע',
   'Title|document properties': 'כותרת',
-  'Author|document properties': 'מחבר',
   'Subject|document properties': 'נושא',
   'Keywords|document properties': 'מילות מפתח',
   'Category|document properties': 'קטגוריה',
-  'Comments|document properties': 'הערות',
   'Company|document properties': 'חברה',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'נדרשת גרסה חדשה יותר של GladOffice',

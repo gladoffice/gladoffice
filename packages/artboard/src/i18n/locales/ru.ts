@@ -3003,11 +3003,9 @@ export default {
   'Used characters': 'Используемые символы',
   'Info|document properties': 'Сведения',
   'Title|document properties': 'Название',
-  'Author|document properties': 'Автор',
   'Subject|document properties': 'Тема',
   'Keywords|document properties': 'Ключевые слова',
   'Category|document properties': 'Категории',
-  'Comments|document properties': 'Примечания',
   'Company|document properties': 'Организация',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Нужна более новая версия GladOffice',

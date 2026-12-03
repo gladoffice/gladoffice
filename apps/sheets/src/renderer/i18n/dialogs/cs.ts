@@ -451,10 +451,8 @@ export const cs = {
   dlgDocPropsTitle: 'Vlastnosti dokumentu',
   dlgDocInfo: 'Informace',
   dlgDocInfoTitle: 'Název',
-  dlgDocInfoAuthor: 'Autor',
   dlgDocInfoSubject: 'Předmět',
   dlgDocInfoKeywords: 'Klíčová slova',
   dlgDocInfoCategory: 'Kategorie',
-  dlgDocInfoComments: 'Komentáře',
   dlgDocInfoCompany: 'Společnost',
 } satisfies Record<keyof typeof zh, string>
