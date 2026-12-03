@@ -1042,7 +1042,10 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     rule and threshold formulas and validation formulas it carries for the save. A CLI
     link into the workbook is bound to its tab by identity when the op is read: it follows
     renames and the row and column ops after it on that tab, and is refused when the batch
-    deletes its tab or cell. Duplicating a tab the batch adds is refused (the writer copies
+    deletes its tab or cell. A link to a tab the batch has not made yet binds when a tab
+    of that name first appears. Its destination is read as formulas read an address (a
+    cell, range, whole columns or rows) and moves or is refused as a formula's would; a
+    name never moves. Duplicating a tab the batch adds is refused (the writer copies
     from the file). A CLI batch never gives a deleted tab's identity to a new one, so a tab deleted
     and recreated under its name is always a removal and an addition. Renames and row and
     column shifts read formulas with one sheet-reference reader (`sheet-references.ts`
@@ -1052,11 +1055,17 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     span (`Jan:Mar!B8`, which never shifts) and the sheet of a sheet-scoped name
     (`Data!TaxRate`), and reads the second qualified end of a range as a reference of its
     own (`Data!A1:Data!A10`, `INDEX(…):Data!A10`); an address followed by a name character
-    or a period is a name (`q1.sales`). The CLI's own row and column shifts read formulas
-    with the same reader. A hyperlink location is read as a location: its sheet is
-    everything before the last `!`, quoted or not (`Sales Data!A2`). Row and column shifts
-    run over the same table of formula locations, table parts and the edited sheet's own
-    hyperlink locations included. A part too large to rewrite is scanned for the name in
+    or a period is a name (`q1.sales`); an address never reaches past Excel's last column,
+    XFD, or into text before a `!` (`YTD2025!A10` is a qualified end). The CLI's own row
+    and column shifts read formulas with the same reader and shrink a range whose two ends
+    both name the sheet as one range. A hyperlink location is read as a location: its
+    sheet is everything before the last `!`, quoted or not (`Sales Data!A2`). Row and
+    column shifts run over the same table of formula locations with the same XML read and
+    escaped write, on the edited sheet too (CDATA stays text, thresholds move); its
+    tables' formulas move unqualified, other parts' only where they name it; anchors
+    (`ref`, `sqref`) are read in either quote. A carriage return, tab or line feed written
+    into formula text or an attribute stays a character reference. A formula location
+    whose attributes cannot be read fails the save. A part too large to rewrite is scanned for the name in
     any letter case, in text, CDATA and attribute values; when it may name the sheet the save is refused. Repair indexes the relationship ids its source references once per
     part. A package-root part's relationships part is `_rels/<name>.rels`, and its targets
     resolve from the package root. A new sheet's `r:id` is written with the prefix bound
@@ -1225,6 +1234,15 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `duplicating a tab recreated in the batch is refused` (CLI),
     `a row insert leaves a reference into another workbook alone` (CLI),
     `a pending link follows its tab through a rename and a row insert` (CLI),
+    `a CDATA formula and a threshold on the edited sheet move with its rows`,
+    `a table's calculated column on its own sheet moves with that sheet's rows`,
+    `a single-quoted hyperlink anchor moves with its row`,
+    `a second qualified end is never read as part of the first address`,
+    `a carriage return in a formula string stays a character reference`,
+    `a hyperlink whose attributes cannot be read fails the rename`,
+    `a range whose two ends name the sheet shrinks as one range` (CLI),
+    `a link to a tab made later in the batch binds to that tab` (CLI),
+    `a link to whole columns follows a delete like a formula; a name never moves` (CLI),
     `a column change inside a table a pivot reads is refused`,
     `a note on a package-root worksheet links its parts from the package root`,
     `a table stored in other capitals still guards its pivot`,
