@@ -777,10 +777,6 @@ Malformed files).
 - `the mix of a project is the same in the editor, the CLI and the render`
 - `a track pan lowers the far side linearly and leaves the near side, 0 the mix as before`
 - `unknown fields are refused with their path at the same minor`
-- `meta keeps the common metadata, album and date through a save and an open`
-- `an older meta's artist and comment open as an artist author and the description, and save as the new fields`
-- `meta writes minor 1 only when it uses a field minor 0 did not have`
-- `a malformed common field or an unknown key of meta or of an author is refused with its path`
 - `a newer minor opens read-only and ignores what it does not know; a newer major is refused as newer_format`
 - `extensions on the project, a track and a clip are kept verbatim, and a split clip copies them`
 - `an unknown colour, curve or origin is kept and written back`
@@ -788,6 +784,13 @@ Malformed files).
 - `a media file whose bytes do not match its name, or its extension, is refused`
 - `a clip past the end of its source, duplicate ids and a src not in sources are refused`
 - `a decoded source of another length is fitted to frames with a source_length warning`
+
+`packages/audio-core/tests/project-meta.test.ts`:
+
+- `meta keeps the common metadata, album and date through a save and an open`
+- `an older meta's artist and comment open as an artist author and the description, and save as the new fields`
+- `meta writes minor 1 only when it uses a field minor 0 did not have`
+- `a malformed common field or an unknown key of meta or of an author is refused with its path`
 
 `packages/audio-core/tests/project-limits.test.ts`:
 
