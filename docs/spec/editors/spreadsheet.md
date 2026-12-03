@@ -1068,8 +1068,11 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     whose attributes cannot be read fails the save. On the edited sheet, anchored items in
     deleted rows or columns are removed before destinations move, and a link whose
     destination is deleted keeps its text. A range written as two qualified ends
-    (spaces around the `:` allowed) moves as one range; a range's far end stops at the
-    grid's edge, and a range written high to low is read low to high. Anchors are read
+    (spaces around the `:` allowed) moves as one range. One grid-edge rule serves the save writer and the
+    CLI (`clampToGrid`): a range's far end pushed past the last row or column stops there,
+    as Excel keeps `$B$2:$B$1048576` as `$B$3:$B$1048576` when a row goes in above it;
+    only a single cell or a range's near end pushed off the grid becomes `#REF!` (in the
+    save writer, a deleted reference that fails the save). A range written high to low is read low to high. Anchors are read
     with the attribute reader (a `>` inside a quoted value never ends a tag), range lists
     split on any whitespace, and `xm:sqref` (sparklines, x14 rules) moves like `sqref`.
     A CLI link bound when its tab appears moves only with the shifts after that. A part too large to rewrite is scanned for the name in
@@ -1254,6 +1257,8 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a range whose second end is a name keeps its first end`,
     `a range written as two qualified ends shrinks as one range when its first row goes`,
     `a range ending at the last row stays inside the grid`,
+    `keeps a range ending at the last row or column clamped there, as Excel does` (CLI),
+    `turns a cell or near end pushed past the last row or column into #REF!` (CLI),
     `a sparkline moves with its row`,
     `anchors are read quote by quote and their range lists split on any whitespace`,
     `a defined name written by a rename keeps a carriage return as a reference`,
