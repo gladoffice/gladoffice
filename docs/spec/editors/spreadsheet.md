@@ -1013,8 +1013,24 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     root's own start tag, never on markup inside a comment before it. A container is
     removed as empty only when it holds no element at all (names inside
     `mc:AlternateContent` count). The pivot source guard reads the cache by namespace and
-    path. A rename rewrites the formulas that were in the file; a formula typed in the same
-    save keeps the text the user typed. A duplicated sheet's relationships are those of
+    path, and covers every local source form: `worksheetSource@sheet`, a
+    `worksheetSource@name` naming a table (its sheet is the table's) and each consolidation
+    `rangeSet@sheet`. A rename rewrites the sheet forms, and deleting a sheet any of them
+    reads from is refused. A source with an `r:id` lives in another workbook: local renames
+    and deletions never touch or block it. A save addresses a sheet by a stable identity,
+    never by a name another sheet may take in the same save: a sheet in the file by its
+    file name, a sheet the save adds by its place in the plan's additions
+    (`addedSheetRef(index)`, which no sheet name can equal), so a tab renamed away and a
+    new tab given its old name keep their own edits. A formula names sheets as they were
+    when it was entered, and follows only the renames made after it, as in Excel: the
+    browser's grid rewrites a formula when its sheet is renamed, and the CLI batch replays
+    its renames over the formulas entered before them in batch order. The save therefore
+    rewrites the formulas that were in the file, and a formula typed in the same save is
+    already in final names and keeps its text; the rename pass reads each formula once.
+    Repair indexes the relationship ids its source references once per part. A
+    package-root part's relationships part is `_rels/<name>.rels`. A new sheet's `r:id` is
+    written with the prefix bound to the Office relationships namespace on the workbook
+    root, and one is declared when none is. A duplicated sheet's relationships are those of
     its own part's `_rels` part, wherever the part is stored. A save adds, duplicates and deletes
     sheets before it renames, and a rename rewrites every surviving part, the
     duplicates included. One part-name lookup serves every caller (worksheet and chart
@@ -1146,6 +1162,15 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a sheet rename rewrites a defined name stored as CDATA as text`,
     `a tab reorder keeps defined names held in alternate content`,
     `a formula typed on a new sheet named like the renamed one keeps its text`,
+    `a formula entered before a rename follows the renamed sheet` (CLI),
+    `a renamed tab and a new tab given its old name keep their own edits` (Sheets),
+    `a hidden change on a new tab named like a renamed one hides the new tab`,
+    `deleting the sheet of a table a pivot reads from is refused`,
+    `a rename rewrites consolidation range sets and deleting their sheet is refused`,
+    `a pivot reading from another workbook ignores a local tab of the same name`,
+    `a package-root worksheet's relationships part is _rels/<name>.rels`,
+    `a new sheet's relationship id uses the prefix bound to the Office namespace`,
+    `repair reads each referenced relationship id once` (ooxml-repair),
     `keeps media another drawing names in other capitals` (drawing edits),
     `an added override takes the content-types namespace under the Types element's own prefix`,
     `a duplicate relationship id the source references is never renumbered` (ooxml-repair),
