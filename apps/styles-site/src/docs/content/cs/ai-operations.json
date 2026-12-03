@@ -71,5 +71,6 @@
   "0ed739fd14bbe9b4": "přidání, duplikování, odstranění, přejmenování a změna pořadí, viditelnost, krytí, režim prolnutí, seskupení, maska, sloučení, aktivace a styl vrstvy; přesun a transformace pixelů; vrstva kopírováním a odstranění vybraných pixelů",
   "9fc2c5b94064f739": "výplň, přechod, tvar, text; tahy štětcem, gumou a nástrojem pro rozmazání podél bodů mění pixely vrstvy, nikoli její masku. editText mění textovou vrstvu a shapeLayer přidává upravitelnou vrstvu tvaru",
   "07a5a5a78069e4d5": "pages: otáčení, odstraňování, změna pořadí, číslování a přidávání vodoznaků",
-  "c7c665413ae846f8": "vodoznaky na stránkách"
+  "c7c665413ae846f8": "vodoznaky na stránkách",
+  "6923bcfbfd8b2ee5": "předloha snímků a rozložení"
 }

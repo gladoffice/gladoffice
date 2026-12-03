@@ -118,5 +118,10 @@
   "0a843fed330264c4": "Wyjmij element z przepływu układu, ustaw jego ograniczenia lub unieruchom go podczas przewijania",
   "4a02176984da885c": "Zmiany na tablecie lub telefonie: ukrywanie, kolejność, rozmiar, tekst, menu, accordion, przewijany gestem wiersz (swipe), proporcje przycięcia (ratio), przypięte wezwanie do działania, reset",
   "c1cb75eba208f790": "Zmień stronę witryny bez automatycznego układu na responsywną, włączając taki układ (elementy pozostają na swoich miejscach)",
-  "6546315a341d537f": "Wyślij tę operację samodzielnie. Zastąp szablon (łącznie 16 MiB). Operacja zwraca identyfikatory wypełnionych stron w kolejności wierszy."
+  "6546315a341d537f": "Wyślij tę operację samodzielnie. Zastąp szablon (łącznie 16 MiB). Operacja zwraca identyfikatory wypełnionych stron w kolejności wierszy.",
+  "6923bcfbfd8b2ee5": "wzorzec slajdów i układy",
+  "5de2ca2cc3a9f29b": "Edytuje wzorzec slajdów i układy prezentacji tak jak widok wzorca slajdów; zmiany są stosowane na slajdach (kształty ze wzorca na każdym slajdzie, zmienione położenie i styl symboli zastępczych, dziedziczone tła)",
+  "becacc265d2d58a6": "Dodaje układ slajdu; zwraca identyfikator układu (created) dla setSlideLayout",
+  "4ea6ff72ae3647c7": "Zmienia nazwę układu slajdu (layout)",
+  "784c30ddab6dbd12": "Usuwa układ slajdu (layout), którego nie używa żaden slajd (w prezentacji zostaje co najmniej jeden układ)"
 }

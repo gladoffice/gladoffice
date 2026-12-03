@@ -52,6 +52,22 @@ it('CLI search reads only numbered lexicon shards needed by its query', async ()
   expect(files.some((path) => /lexicon\.(th|zh|ja|ko)\./.test(path))).toBe(false)
 })
 
+// second review of names first: the entry point passes its language on
+it('CLI search names a template by its name in --lang first', async () => {
+  const result = await run([
+    'design',
+    'search',
+    'Promesa de papel',
+    '--lang',
+    'es',
+    '--limit',
+    '1',
+    '--json',
+  ])
+  expect(result.code, result.stdout).toBe(0)
+  expect(result.json().detail.hits[0].id).toBe('presentation-a-paper-promise-t194')
+})
+
 it('CLI search reads the shared lexicon: a German word finds English-tagged templates', async () => {
   const result = await run([
     'design',

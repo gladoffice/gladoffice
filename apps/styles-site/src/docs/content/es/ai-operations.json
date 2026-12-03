@@ -71,5 +71,6 @@
   "0ed739fd14bbe9b4": "añadir, duplicar, eliminar, renombrar y reordenar capas; visibilidad, opacidad, modo de fusión, grupo, máscara, combinación, capa activa y estilo de capa; mover y transformar píxeles; capa mediante copia y eliminación de la selección",
   "9fc2c5b94064f739": "relleno, degradado, forma, texto; trazos de pincel, borrador y dedo a lo largo de puntos. Modifican los píxeles de la capa, nunca los de su máscara. editText modifica una capa de texto; shapeLayer añade una capa de forma editable",
   "07a5a5a78069e4d5": "girar, eliminar, reordenar y numerar páginas (pages), o aplicarles marcas de agua",
-  "c7c665413ae846f8": "marcas de agua de página"
+  "c7c665413ae846f8": "marcas de agua de página",
+  "6923bcfbfd8b2ee5": "patrón de diapositivas y diseños"
 }

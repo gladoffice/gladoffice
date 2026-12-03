@@ -182,17 +182,61 @@ function easingHandles(easing: Easing): JsonObject {
   }
 }
 
+/**
+ * How far apart (frames) the keys of a jump are written: small enough that the segment after
+ * the jump, one millionth of a frame shorter, moves nothing visibly.
+ */
+const JUMP_FRAMES = 1e-6
+
 export function animatedProperty<T>(
   points: TimedValue<T>[],
   context: ExportContext,
   encode: (value: T) => unknown,
   wrapShape = false,
 ): JsonObject {
+  const frame = (time: number) => (time * context.project.fps) / 1000
+  const firstTime = points[0]?.time
+  const lastTime = points.at(-1)?.time
+  // one value throughout (one key, or equal keys at one time): players need two keys or more
+  // to animate (lottie-web reads the next key's time), so it is written static
+  if (
+    points.length > 0 &&
+    firstTime === lastTime &&
+    points.every((point) => JSON.stringify(point.value) === JSON.stringify(points[0]!.value))
+  ) {
+    const value = encode(points[0]!.value)
+    // a scalar's static value is a number
+    return { a: 0, k: Array.isArray(value) && value.length === 1 ? value[0] : value }
+  }
+  let repeat = 0
+  let step = 0
   const keyframes = points.map((point, index) => {
     const encoded = encode(point.value)
     const value = wrapShape ? [encoded] : encoded
+    // A jump (keys at one time) shows its first value at that time, as `sampleTrack` does,
+    // so each later key there starts a little after the one before: a millionth of a frame,
+    // or less when the next key or the next whole frame is nearer, so the keys keep their
+    // order and the frame after the jump shows the later value. At the last time
+    // the sampler shows the last value, as players do with keys at one time, unless it is
+    // the first time too (every key at one time): there the first value shows, then the last.
+    if (index > 0 && points[index - 1]!.time === point.time) repeat += 1
+    else {
+      repeat = 0
+      let last = index
+      while (points[last + 1]?.time === point.time) last += 1
+      const after = points[last + 1]
+      const room = after ? frame(after.time) - frame(point.time) : Infinity
+      // and before the next whole frame, which must show the later value (review 2026-12-06)
+      const at = frame(point.time)
+      const toFrame = Math.ceil(at) - at
+      step = Math.min(
+        JUMP_FRAMES,
+        Math.min(room, toFrame > 0 ? toFrame : Infinity) / (last - index + 2),
+      )
+    }
+    const shift = point.time === lastTime && lastTime !== firstTime ? 0 : repeat * step
     const result: JsonObject = {
-      t: (point.time * context.project.fps) / 1000,
+      t: frame(point.time) + shift,
       s: value,
     }
     const next = points[index + 1]
@@ -314,6 +358,25 @@ export function vectorFromTracks(
   if (!first && !second)
     return { a: 0, k: [firstBase * scale + offset.x, secondBase * scale + offset.y, third] }
 
+  // A position with a jump is written per axis, each with its own keys, so a jump keeps its
+  // place in its own track (at its end, too) and no merged key is shifted past another.
+  const jumps = (track: AnimTrack | undefined) =>
+    track !== undefined &&
+    new Set(track.keyframes.map((key) => key.time)).size < track.keyframes.length
+  if (firstProperty === 'x' && (jumps(first) || jumps(second))) {
+    const axis = (track: AnimTrack | undefined, base: number, shift: number): JsonObject => {
+      const points = track && numberTrackPoints(track, context, scale)
+      return points
+        ? animatedProperty(
+            points.map((point) => ({ ...point, value: point.value + shift })),
+            context,
+            (value) => [value],
+          )
+        : { a: 0, k: base * scale + shift }
+    }
+    return { s: true, x: axis(first, firstBase, offset.x), y: axis(second, secondBase, offset.y) }
+  }
+
   if (!sameTimes(first, second)) {
     warn(
       context,
@@ -322,15 +385,34 @@ export function vectorFromTracks(
       { first: firstProperty, second: secondProperty, node: name },
     )
   }
-  const times = new Set<number>()
-  first?.keyframes.forEach((keyframe) => times.add(keyframe.time))
-  second?.keyframes.forEach((keyframe) => times.add(keyframe.time))
-  const orderedTimes = [...times].sort((left, right) => left - right)
-  const points: TimedValue<number[]>[] = orderedTimes.map((time) => {
-    const firstValue = first ? sampleTrack(first, time) : firstBase
-    const secondValue = second ? sampleTrack(second, time) : secondBase
-    const firstEasing = first ? keyframeEasingAt(first, time) : undefined
-    const secondEasing = second ? keyframeEasingAt(second, time) : undefined
+  // A time with several keys (a jump) gives as many points, each track's keys there in order,
+  // so the value arriving before the jump is kept (players and `sampleTrack` read it so).
+  const occurrences = new Map<number, number>()
+  for (const track of [first, second]) {
+    const counts = new Map<number, number>()
+    track?.keyframes.forEach((keyframe) =>
+      counts.set(keyframe.time, (counts.get(keyframe.time) ?? 0) + 1),
+    )
+    for (const [time, count] of counts)
+      occurrences.set(time, Math.max(occurrences.get(time) ?? 0, count))
+  }
+  const orderedTimes = [...occurrences.keys()].sort((left, right) => left - right)
+  const keyAt = (track: AnimTrack, time: number, index: number) => {
+    const keys = track.keyframes.filter((keyframe) => keyframe.time === time)
+    return keys.length > 0 ? keys[Math.min(index, keys.length - 1)] : undefined
+  }
+  const valueOf = (track: AnimTrack, time: number, index: number) =>
+    keyAt(track, time, index)?.value ?? sampleTrack(track, time)
+  const easingOf = (track: AnimTrack, time: number, index: number) =>
+    keyAt(track, time, index)?.easing ?? keyframeEasingAt(track, time)
+  const slots = orderedTimes.flatMap((time) =>
+    Array.from({ length: occurrences.get(time)! }, (_, index) => ({ time, index })),
+  )
+  const points: TimedValue<number[]>[] = slots.map(({ time, index }) => {
+    const firstValue = first ? valueOf(first, time, index) : firstBase
+    const secondValue = second ? valueOf(second, time, index) : secondBase
+    const firstEasing = first ? easingOf(first, time, index) : undefined
+    const secondEasing = second ? easingOf(second, time, index) : undefined
     if (firstEasing && secondEasing && !sameEasing(firstEasing, secondEasing)) {
       warn(
         context,

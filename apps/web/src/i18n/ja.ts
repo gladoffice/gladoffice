@@ -638,6 +638,14 @@ export default {
   saveFormat_gladsheet: 'GladOfficeブック(.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOfficeブックフォルダー(.gladsheet)',
   saveFormat_glad_folder: 'GladOfficeデザインフォルダー(.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
+  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   saveFormat_lottie: 'Lottieアニメーション(.json)',
   saveFormat_dotlottie: 'dotLottieアニメーション(.lottie)',
   saveFormat_svg_optimized: '最適化SVG(.svg)',
@@ -733,7 +741,7 @@ export default {
   settingsAskNote: '保存時にメモを入力するか確認',
   gitFolderDisable: '履歴の保存を停止',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    '{time}のバージョンでディスク上の{name}を置き換えますか？復元した内容が次のバージョンになります。',
   createCardName: '{name}、{description}：{action}',
   fontEmbedToggle: 'フォントを埋め込む',
   fontEmbedList: '埋め込むフォント',
@@ -786,7 +794,8 @@ export default {
   openElsewhereSaveBlocked:
     '「{name}」は別のウィンドウで開いているため、このウィンドウでは保存されませんでした。先に「ここで編集」を選んでください。',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name}を開くには新しいGladOfficeが必要',
+  newerFile:
+    'このファイルは、より新しいバージョンのGladOfficeで作成されました。GladOfficeを更新してから開いてください。',
+  newerFileGet: '最新版のGladOfficeを入手',
 } satisfies ShellStrings

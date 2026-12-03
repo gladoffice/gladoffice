@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
+import { closeSync, constants as fsConstants, fstatSync, openSync, readSync } from 'node:fs'
 import { inflateRawSync } from 'node:zlib'
 import { CliError, EXIT } from './result'
 
@@ -92,8 +92,12 @@ const MAX_DIRECTORY_BYTES = 64 * 1024 * 1024
  * parts or is larger than a sane directory can be, so a hostile count cannot
  * make the guard allocate.
  */
-export function readZipDirectory(path: string, maxEntries = Infinity): ZipDirectory | null {
-  const fd = openSync(path, 'r')
+export function readZipDirectory(
+  source: string | number,
+  maxEntries = Infinity,
+): ZipDirectory | null {
+  // an open descriptor is read as it is and left open: its owner closes it
+  const fd = typeof source === 'number' ? source : openSync(source, 'r')
   try {
     const size = fstatSync(fd).size
     const tailStart = Math.max(0, size - MAX_TAIL)
@@ -167,7 +171,7 @@ export function readZipDirectory(path: string, maxEntries = Infinity): ZipDirect
     }
     return { count, entries }
   } finally {
-    closeSync(fd)
+    if (fd !== source) closeSync(fd)
   }
 }
 
@@ -192,13 +196,32 @@ function refuse(message: string, detail: Record<string, unknown>, suggestion: st
 /**
  * Refuse a package the engine would choke on before any part is inflated:
  * too many parts, oversized parts, absurd compression ratios or entry names
- * that escape the archive. Non-OOXML extensions and non-zip files pass.
+ * that escape the archive. Non-OOXML extensions and non-zip files pass. The file is opened
+ * once, without waiting (a FIFO put in its place is refused, never waited on), and read only
+ * through that handle.
  */
 export function assertPackageWithinLimits(path: string, ext: string): void {
   const family = FAMILY[ext]
   if (!family) return
-  const limits = PACKAGE_LIMITS[family]
-  const dir = readZipDirectory(path, limits.maxParts)
+  const fd = openSync(path, fsConstants.O_RDONLY | (fsConstants.O_NONBLOCK ?? 0))
+  try {
+    if (!fstatSync(fd).isFile())
+      throw new CliError(EXIT.file, `${path} is not a regular file`, undefined, {
+        reason: 'invalid_file',
+      })
+    assertOpenWithinLimits(fd, path, PACKAGE_LIMITS[family])
+  } finally {
+    closeSync(fd)
+  }
+}
+
+/** `assertPackageWithinLimits` on the open file `fd`. */
+function assertOpenWithinLimits(
+  fd: number,
+  path: string,
+  limits: (typeof PACKAGE_LIMITS)[keyof typeof PACKAGE_LIMITS],
+): void {
+  const dir = readZipDirectory(fd, limits.maxParts)
   if (!dir) return
   if (dir.count > limits.maxParts || !dir.entries.length) {
     throw refuse(
@@ -258,17 +281,18 @@ export function assertPackageWithinLimits(path: string, ext: string): void {
       'this looks like a decompression bomb; open the file in Office to verify it before retrying',
     )
   }
-  assertPartsInflateAsDeclared(path, entries)
+  assertPartsInflateAsDeclared(fd, path, entries)
 }
 
 /** One small part's text (a relationships or content-types part), or null when it is missing, too large or broken. */
 export function readZipEntryText(
-  path: string,
+  source: string | number,
   entry: ZipDirectoryEntry,
   maxBytes = 1024 * 1024,
 ): string | null {
   if (entry.uncompressed > maxBytes || entry.compressed > maxBytes) return null
-  const fd = openSync(path, 'r')
+  // an open descriptor is read as it is and left open: its owner closes it
+  const fd = typeof source === 'number' ? source : openSync(source, 'r')
   try {
     const head = readAt(fd, entry.local, 30)
     if (head.length < 30 || head.readUInt32LE(0) !== 0x04034b50) return null
@@ -280,7 +304,7 @@ export function readZipEntryText(
   } catch {
     return null
   } finally {
-    closeSync(fd)
+    if (fd !== source) closeSync(fd)
   }
 }
 
@@ -290,32 +314,31 @@ export function readZipEntryText(
  * zip-gate refuses it in the app (security review 2026-11-13). Stored parts take their
  * size from the file itself.
  */
-function assertPartsInflateAsDeclared(path: string, entries: ZipDirectoryEntry[]): void {
-  const fd = openSync(path, 'r')
-  try {
-    for (const e of entries) {
-      if (e.method !== 8) continue
-      const head = readAt(fd, e.local, 30)
-      if (head.length < 30 || head.readUInt32LE(0) !== 0x04034b50) continue
-      const start = e.local + 30 + head.readUInt16LE(26) + head.readUInt16LE(28)
-      let size: number
-      try {
-        size = inflateRawSync(readAt(fd, start, e.compressed), {
-          maxOutputLength: e.uncompressed + 1,
-        }).length
-      } catch (error) {
-        // a broken stream is the engine's to report; only a stream past its size is ours
-        if ((error as NodeJS.ErrnoException).code !== 'ERR_BUFFER_TOO_LARGE') continue
-        size = e.uncompressed + 1
-      }
-      if (size > e.uncompressed)
-        throw refuse(
-          `${path}: part ${e.name} inflates past the ${e.uncompressed} bytes it declares`,
-          { entry: e.name, declared: e.uncompressed },
-          'this looks like a decompression bomb with a forged size; open the file in Office to verify it before retrying',
-        )
+function assertPartsInflateAsDeclared(
+  fd: number,
+  path: string,
+  entries: ZipDirectoryEntry[],
+): void {
+  for (const e of entries) {
+    if (e.method !== 8) continue
+    const head = readAt(fd, e.local, 30)
+    if (head.length < 30 || head.readUInt32LE(0) !== 0x04034b50) continue
+    const start = e.local + 30 + head.readUInt16LE(26) + head.readUInt16LE(28)
+    let size: number
+    try {
+      size = inflateRawSync(readAt(fd, start, e.compressed), {
+        maxOutputLength: e.uncompressed + 1,
+      }).length
+    } catch (error) {
+      // a broken stream is the engine's to report; only a stream past its size is ours
+      if ((error as NodeJS.ErrnoException).code !== 'ERR_BUFFER_TOO_LARGE') continue
+      size = e.uncompressed + 1
     }
-  } finally {
-    closeSync(fd)
+    if (size > e.uncompressed)
+      throw refuse(
+        `${path}: part ${e.name} inflates past the ${e.uncompressed} bytes it declares`,
+        { entry: e.name, declared: e.uncompressed },
+        'this looks like a decompression bomb with a forged size; open the file in Office to verify it before retrying',
+      )
   }
 }

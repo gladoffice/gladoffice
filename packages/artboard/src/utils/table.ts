@@ -132,6 +132,10 @@ function cellLook(
   return {}
 }
 
+/** the colour a row's cell text takes where a run sets none: the table look's, else the table's */
+export const cellTextColor = (t: TableElement, row: number): string =>
+  cellLook(t, row).color ?? t.color
+
 const lookText = (t: TableElement, row: number) => {
   const { color, fontWeight } = cellLook(t, row)
   return { ...(color ? { color } : {}), ...(fontWeight ? { fontWeight } : {}) }

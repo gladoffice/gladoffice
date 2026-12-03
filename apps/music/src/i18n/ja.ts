@@ -236,6 +236,8 @@ export default {
   countInOff: 'カウントインなし',
   countInOne: '1小節カウントイン',
   countInTwo: '2小節カウントイン',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'ピアノ鍵盤',

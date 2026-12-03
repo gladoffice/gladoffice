@@ -121,7 +121,7 @@
       "files": [
         "packages/image-editor/src/ImageModal.svelte"
       ],
-      "pattern": "onclick=\\{[^}]*\\}[^>\\n]*data-pe-([a-z-]+)",
+      "pattern": "onclick=\\{[^}]*\\}[^>]*data-pe-([a-z-]+)",
       "prefix": "modal."
     },
     {
@@ -3496,6 +3496,16 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent.test.ts › remove background that changes nothing is rejected with that reason"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.upscale",
+      "label": "upscale",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › upscale doubles the picture through the agent and rejects a result above the largest side"
       ],
       "status": "covered"
     },

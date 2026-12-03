@@ -672,7 +672,10 @@ the tab closes); a file the browser cannot decode says so.
   at the size fitting 1920 × 1080).
 - Sound the browser cannot encode for the container (or cannot decode) is dropped and a
   notice says so after saving ("This browser cannot encode the sound for MP4: the saved
-  video has no sound"). Notices go back with the converted file (the viewer frame's
+  video has no sound"). An MP4 whose sound stays Opus (no AAC encoder; WebCodecs, or
+  MediaRecorder's `video/mp4;codecs=avc1,opus` when the part has sound) says so ("The sound
+  is Opus because this browser cannot encode AAC; some players and apps may not play it";
+  video.md, 4). Notices go back with the converted file (the viewer frame's
   converter `notices`) and the shell shows them once the file is written.
 - The tab reports playing sound to the shell (`onPlaying`).
 

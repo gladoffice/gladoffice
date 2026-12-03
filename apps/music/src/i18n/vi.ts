@@ -232,6 +232,8 @@ export default {
   countInOff: 'Không đếm nhịp vào',
   countInOne: 'Đếm vào 1 ô nhịp',
   countInTwo: 'Đếm vào 2 ô nhịp',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Bàn phím piano',

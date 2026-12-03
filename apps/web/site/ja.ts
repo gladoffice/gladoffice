@@ -110,6 +110,8 @@ export default {
   builtOn3d: 'three.js（3Dモデルとシーン）；',
   builtOnPictures:
     'ONNX Runtime、U²-Net（画像の背景を除去）、MI-GAN（オブジェクトや傷を除去。学習には、データセットの作成者が学術研究・教育向けに提供するPlaces2を使用）；',
+  builtOnUpscale:
+    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
   builtOnSpeech:
     'Kokoro、CMUdict、jieba、pypinyin（オフラインのテキスト読み上げ。Kokoroの中国語音声の学習データはLongMaoDataからライセンスを受けたもの）；',
   enginesText: '各ライセンスとクレジットは{notices}に、その他の謝辞は{notice}に記載されています。',

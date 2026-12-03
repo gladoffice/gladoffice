@@ -186,6 +186,11 @@ describe('OpenH264 in the export', () => {
     expect(videoNotice(['fallback', 'openh264-offer'], [], [], 'webm', 'mp4')).toContain(
       'Or turn on “OpenH264 Video Codec provided by Cisco Systems, Inc.” in Settings › Video export to write MP4.',
     )
+    // with the Linux install advice the offer is the alternative to it, so it comes last
+    const help = { command: 'sudo apt install gstreamer1.0-plugins-bad', aac: true }
+    const text = videoNotice(['fallback', 'no-h264', 'openh264-offer'], [], [], 'webm', 'mp4', help)
+    expect(text.indexOf('Or turn on')).toBeGreaterThan(text.indexOf('apt install'))
+    expect(text.endsWith('to write MP4.')).toBe(true)
   })
 
   it('the notice says OpenH264 could not be used when it is on but failed', () => {

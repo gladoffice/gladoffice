@@ -71,5 +71,6 @@
   "0ed739fd14bbe9b4": "dodawanie, powielanie, usuwanie, zmiana nazwy i kolejności, widoczność, krycie, tryb mieszania, grupowanie, maska, scalanie, aktywowanie i styl warstwy; przesuwanie i przekształcanie pikseli; warstwa przez kopiowanie i usuwanie zaznaczonych pikseli",
   "9fc2c5b94064f739": "wypełnienie, gradient, kształt, tekst; pociągnięcia pędzlem, gumką lub narzędziem rozmazywania wzdłuż punktów zmieniają piksele warstwy, nigdy jej maskę. editText zmienia warstwę tekstową, a shapeLayer dodaje edytowalną warstwę kształtu",
   "07a5a5a78069e4d5": "pages: obracanie, usuwanie, zmiana kolejności, numerowanie i dodawanie znaków wodnych",
-  "c7c665413ae846f8": "znaki wodne na stronach"
+  "c7c665413ae846f8": "znaki wodne na stronach",
+  "6923bcfbfd8b2ee5": "wzorzec slajdów i układy"
 }

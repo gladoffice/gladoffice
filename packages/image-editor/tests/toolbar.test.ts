@@ -72,7 +72,9 @@ describe('tool rail', () => {
     expect($('[data-pe-flyout]')).toBeNull()
     // a click on a row chooses that tool, which the group then shows
     await fireEvent.contextMenu(healing)
-    await fireEvent.click((await flyoutOf($, 'healing')).querySelector('[data-pe-flyout-tool="contentAwareFill"]')!)
+    await fireEvent.click(
+      (await flyoutOf($, 'healing')).querySelector('[data-pe-flyout-tool="contentAwareFill"]')!,
+    )
     expect($('[data-pe-flyout]')).toBeNull()
     expect(healing.dataset.peTool).toBe('contentAwareFill')
     expect(pressed(root)).toBe('contentAwareFill')
@@ -92,10 +94,15 @@ describe('tool rail', () => {
       expect(button.hasAttribute('aria-expanded')).toBe(menu)
       expect(button.hasAttribute('data-command')).toBe(!menu)
     }
-    // only groups with more than one tool are menu buttons (and draw the corner arrow)
+    // only groups with more than one tool, and Crop (its flyout lists Smart Upscale & Enhance…),
+    // are menu buttons (and draw the corner arrow)
     expect(
-      [...root.querySelectorAll<HTMLElement>('[data-pe-group][aria-haspopup="menu"]')].map((b) => b.dataset.peGroup),
-    ).toEqual(groups.filter((g) => g.tools.length > 1).map((g) => g.group.id))
+      [...root.querySelectorAll<HTMLElement>('[data-pe-group][aria-haspopup="menu"]')].map(
+        (b) => b.dataset.peGroup,
+      ),
+    ).toEqual(
+      groups.filter((g) => g.tools.length > 1 || g.group.id === 'crop').map((g) => g.group.id),
+    )
     // Enter on a group that is not the current one chooses its shown tool (a click)
     const healing = $('[data-pe-group="healing"]')!
     healing.focus()
@@ -106,7 +113,9 @@ describe('tool rail', () => {
     await press('ArrowDown', {}, healing)
     await flyoutOf($, 'healing')
     expect(healing.getAttribute('aria-expanded')).toBe('true')
-    await waitFor(() => expect(document.activeElement?.getAttribute('data-pe-flyout-tool')).toBe('patch'))
+    await waitFor(() =>
+      expect(document.activeElement?.getAttribute('data-pe-flyout-tool')).toBe('patch'),
+    )
     // Escape closes it and gives the focus back to the button
     await press('Escape', {}, document.activeElement!)
     expect($('[data-pe-flyout]')).toBeNull()
@@ -121,7 +130,7 @@ describe('tool rail', () => {
     expect($('[data-pe-flyout]')).toBeNull()
   })
 
-  it('the flyout lists the tools without letters and shows the group\'s keys once in its footer', async () => {
+  it("the flyout lists the tools without letters and shows the group's keys once in its footer", async () => {
     const { $ } = mountEditor({ packs: [] })
     await fireEvent.contextMenu($('[data-pe-group="healing"]')!)
     const flyout = await flyoutOf($, 'healing')
@@ -134,7 +143,7 @@ describe('tool rail', () => {
     expect(footer.getAttribute('role')).toBe('none')
   })
 
-  it('a short press chooses the group\'s tool and a long press opens its flyout at 350 ms', async () => {
+  it("a short press chooses the group's tool and a long press opens its flyout at 350 ms", async () => {
     const { root, $ } = mountEditor({ packs: [select] })
     const lasso = $('[data-pe-group="lasso"]')!
     await down(lasso)
@@ -242,7 +251,10 @@ describe('tool rail', () => {
       const { letter } = GROUPS.find((g) => g.id === id)!
       expect(button.title).toMatch(
         new RegExp(
-          button.hasAttribute('aria-haspopup') ? ` \\(${letter}, Shift\\+${letter}\\)$` : ` \\(${letter}\\)$`,
+          // Shift+letter steps through a group's tools: none for Crop, whose flyout adds a command
+          button.hasAttribute('aria-haspopup') && id !== 'crop'
+            ? ` \\(${letter}, Shift\\+${letter}\\)$`
+            : ` \\(${letter}\\)$`,
         ),
       )
     }
@@ -266,7 +278,9 @@ describe('tool rail', () => {
         else await fireEvent.contextMenu($(`[data-pe-group="${g.group.id}"]`)!)
         if (view)
           await waitFor(() =>
-            expect($(`[data-view-tool="${g.group.id}"]`)?.getAttribute('aria-pressed')).toBe('true'),
+            expect($(`[data-view-tool="${g.group.id}"]`)?.getAttribute('aria-pressed')).toBe(
+              'true',
+            ),
           )
         else if (g.tools.length > 1)
           await fireEvent.click(

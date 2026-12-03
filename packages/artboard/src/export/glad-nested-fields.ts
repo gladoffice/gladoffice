@@ -128,6 +128,7 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'group.assetSwatches[].tones': 'deep light rim shade',
   'group.autoLayout': 'align direction gap justify lineGap padding swipe wrap',
   'group.autoLayout.padding': 'b l r t',
+  'group.honeycomb': 'columns gap',
   'image.filters': 'blur brightness contrast grayscale hueRotate saturate sepia',
   'image.generated':
     'accent background color kind library markup name strokeWidth text viewBox weight',

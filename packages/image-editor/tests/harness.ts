@@ -104,6 +104,8 @@ export function mountEditor(
     start?: { open(): void }
     /** the host's Add image as layer picker */
     openPicture?: () => Promise<{ width: number; height: number; data: Uint8ClampedArray } | null>
+    /** the tab's long action closing would stop (EditorContext.onBusy) */
+    onBusy?: (message: string | null) => void
   } = {},
 ) {
   const doc = options.doc ?? new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
@@ -115,6 +117,7 @@ export function mountEditor(
       zoomUpTo: 1,
       ...(options.start ? { start: options.start } : {}),
       ...(options.openPicture ? { openPicture: options.openPicture } : {}),
+      ...(options.onBusy ? { onBusy: options.onBusy } : {}),
     },
     ...(options.target ? { target: options.target } : {}),
   })

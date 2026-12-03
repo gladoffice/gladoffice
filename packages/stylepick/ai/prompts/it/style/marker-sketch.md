@@ -1,17 +1,18 @@
 ---
 id: marker-sketch
 dimension: style
-summary: "Linee veloci a stilografica con qualche campitura di pennarello ad alcol che sbordano oltre il tratto e sfumano verso la carta nuda ai bordi."
+summary: "Tratti rapidi a penna e passate trasparenti sovrapposte di pennarello a punta scalpello; il bianco della carta rimane nelle zone di luce."
+source: {"summary":"c160ca64","how":"87144f7c","accent":"1bbcc051","avoid":"7f2ceb1b","prompt":"ea4c0351"}
 ---
 
 ## How it works
-Disegna prima con una stilografica, con linee veloci e sicure che sforano negli angoli, tremano sulle lunghe verticali e lasciano aperti alcuni contorni. Poi aggiungi campiture di pennarello ad alcol in tre o quattro colori più un grigio caldo, stese con rapidi tratti paralleli che sbordano leggermente oltre le linee. Colora in modo denso solo l’area focale; verso i bordi lascia sfumare il colore fino alle sole linee e alla carta bianca, lasciando bianco almeno un terzo della pagina.
+Disegna prima a penna con tratti rapidi che oltrepassano gli angoli; imposta l’oggetto con linee di costruzione leggere ed ellissi. Passa il pennarello a punta scalpello in tratti paralleli rapidi, ripassando due o tre volte lo stesso colore trasparente sul lato in ombra e sconfinando oltre le linee. Lascia il bianco della carta nelle zone di luce, carica di colore il punto focale e lascia che il resto sfumi fino alle sole linee, usando tre o quattro colori più una scala di grigi.
 
 ## As an accent
-Prendi in prestito solo il tratto sciolto di penna con un colore di pennarello che sborda oltre.
+Prendi in prestito solo il tratto libero di penna e un colore di pennarello applicato a strati che lo oltrepassa.
 
 ## Avoid
-Linee vettoriali ordinate, colore su tutta la pagina, prospettiva perfetta tracciata con il righello, più di cinque colori.
+Linee vettoriali troppo precise, sfumature ad aerografo, zone di luce dipinte, colore su tutta la pagina.
 
 ## Image prompt template
-`Schizzo urbano sciolto che raffigura {subject}: rapide linee di stilografica con campiture di pennarello ad alcol che sbordano leggermente fuori dalle linee, tre o quattro colori di pennarello più grigio caldo, bordi energici e non rifiniti, carta bianca che traspare. Nessun testo, nessun logo, nessun volto.`
+`Schizzo a pennarello di {subject}: tratti rapidi a penna e tratti di pennarello ad alcol a punta scalpello sovrapposti in due o tre passate trasparenti, tre o quattro colori di pennarello più una scala di grigi, zone di luce nel bianco della carta e bordi che sfumano fino alle sole linee. Nessun testo, nessun logo, nessun volto.`

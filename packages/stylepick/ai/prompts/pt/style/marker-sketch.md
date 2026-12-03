@@ -1,17 +1,18 @@
 ---
 id: marker-sketch
 dimension: style
-summary: "Linhas rápidas de caneta-tinteiro com algumas aguadas de marcador à base de álcool que extrapolam o traço, esmaecendo até o papel nu nas bordas."
+summary: "Traços rápidos de caneta e traços de marcador de ponta chanfrada em passadas transparentes sobrepostas, com o branco do papel reservado para as luzes."
+source: {"summary":"c160ca64","how":"87144f7c","accent":"1bbcc051","avoid":"7f2ceb1b","prompt":"ea4c0351"}
 ---
 
 ## How it works
-Desenhe primeiro com caneta-tinteiro, em linhas rápidas e seguras que passam do ponto nos cantos, tremem nas verticais longas e deixam algumas bordas abertas. Depois acrescente aguadas de marcador à base de álcool em três ou quatro cores mais um cinza quente, aplicadas em traços paralelos rápidos que extrapolam um pouco as linhas. Coloque cor densa apenas na área focal; em direção às bordas, deixe-a esmaecer até restarem só as linhas e o papel branco, deixando pelo menos um terço da página em branco.
+Desenhe primeiro com caneta em traços rápidos que passam dos cantos; esboce o objeto com linhas de construção leves e elipses. Use um marcador de ponta chanfrada em traços paralelos rápidos, passando duas ou três vezes a mesma cor transparente no lado da sombra e saindo um pouco das linhas. Deixe o papel branco nas luzes, concentre a cor no ponto focal e deixe o restante esmaecer até sobrarem só as linhas. Use três ou quatro cores e uma escala de cinzas.
 
 ## As an accent
-Pegue emprestado apenas o traço solto de caneta com uma cor de marcador extrapolando-o.
+Aproveite apenas a linha solta de caneta e uma cor de marcador em camadas que ultrapassa essa linha.
 
 ## Avoid
-Linhas vetoriais limpas, cor na página inteira, perspectiva perfeita feita com régua, mais de cinco cores.
+Linhas vetoriais bem limpas, degradês de aerógrafo, luzes pintadas, cor na página inteira.
 
 ## Image prompt template
-`Esboço urbano solto de {subject}: linhas rápidas de caneta-tinteiro com aguadas de marcador à base de álcool que extrapolam levemente as linhas, três ou quatro cores de marcador mais cinza quente, bordas enérgicas e inacabadas, papel branco aparecendo por baixo. Sem texto, sem logotipos, sem rostos.`
+`Esboço com marcador de {subject}: traços rápidos de caneta e traços de marcador à base de álcool, de ponta chanfrada, em duas ou três passadas transparentes sobrepostas, três ou quatro cores de marcador e uma escala de cinzas, papel branco reservado para as luzes e bordas que esmaecem até restarem só as linhas. Sem texto, sem logotipos, sem rostos.`

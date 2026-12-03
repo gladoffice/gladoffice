@@ -4,14 +4,19 @@
 // here only what it does not draw now (the rail groups' and Zoom's menu rows, the tools' modes, New adjustment
 // layer's rows, the keys with no control) and how to show those. Loaded on use.
 import { IS_MAC } from '@gladoffice/i18n'
-import { domSource, waitForElement, type CommandSearchSource, type SearchCommand } from '@gladoffice/ui/command-search'
+import {
+  domSource,
+  waitForElement,
+  type CommandSearchSource,
+  type SearchCommand,
+} from '@gladoffice/ui/command-search'
 import { en, type Key } from '../i18n'
 import { formatCombo, shownKeys } from '../keys'
 import { lateText } from '../late/strings.svelte'
 import { en as lateEn } from '../late/locales/en'
 import { barMenus } from './HeadMenus.svelte'
 import { entries } from './menu-rows'
-import { VIEW_GROUPS } from '../tools/registry'
+import { hasFlyout, VIEW_GROUPS } from '../tools/registry'
 import { canStep, choose, editing } from './commands'
 import { ALIGNS } from './align'
 import type { EditorState } from './state.svelte'
@@ -33,7 +38,12 @@ export function source(ed: EditorState): CommandSearchSource {
   let adjustments: readonly { id: string; name: Key }[] = []
 
   /** a command of the options bar of `tool`: chosen first, as its rail button would, unless an edit is under way */
-  const option = (tool: string, id: string, name: string, keys?: readonly string[]): SearchCommand => ({
+  const option = (
+    tool: string,
+    id: string,
+    name: string,
+    keys?: readonly string[],
+  ): SearchCommand => ({
     id,
     name,
     path: [ed.t(ed.toolDefs.get(tool as never)!.name)],
@@ -58,7 +68,7 @@ export function source(ed: EditorState): CommandSearchSource {
     })
     return [
       ...ed.rail
-        .filter((group) => group.tools.length > 1 && !VIEW_GROUPS.includes(group.group.id))
+        .filter((group) => hasFlyout(group) && !VIEW_GROUPS.includes(group.group.id))
         .map((group) => ({
           opener: `.pe-rail [data-pe-group="${group.group.id}"]`,
           commands: group.tools.map((def) =>
@@ -77,9 +87,17 @@ export function source(ed: EditorState): CommandSearchSource {
 
   function more(): SearchCommand[] {
     const out: SearchCommand[] = [
-      ...ed.modes.map((mode) => option(mode.tool, `image.mode.${mode.id}`, ed.t(mode.name), mode.shortcut)),
+      ...ed.modes.map((mode) =>
+        option(mode.tool, `image.mode.${mode.id}`, ed.t(mode.name), mode.shortcut),
+      ),
       // the Move tool's Align buttons
-      ...ALIGNS.map((how) => option('move', `image.align.${how}`, lateText(ed.code, `align${how[0]!.toUpperCase()}${how.slice(1)}` as 'alignLeft'))),
+      ...ALIGNS.map((how) =>
+        option(
+          'move',
+          `image.align.${how}`,
+          lateText(ed.code, `align${how[0]!.toUpperCase()}${how.slice(1)}` as 'alignLeft'),
+        ),
+      ),
       ...adjustments.map((a) => ({
         id: `image.adjustment.${a.id}`,
         name: ed.t(a.name),
@@ -92,10 +110,14 @@ export function source(ed: EditorState): CommandSearchSource {
     const shown = new Set<string>(
       [...out, ...menuRows().flatMap((m) => m.commands)].flatMap((c) => [c.name, c.shortcut ?? '']),
     )
-    const text = (at: Element, selector: string) => at.querySelector(selector)?.textContent?.trim() ?? ''
+    const text = (at: Element, selector: string) =>
+      at.querySelector(selector)?.textContent?.trim() ?? ''
     for (const control of ed.root?.querySelectorAll('[data-command]') ?? []) {
       shown.add(control.getAttribute('aria-label') ?? text(control, '.gladoffice-file-menu-label'))
-      shown.add(/\(([^()]+)\)$/.exec(control.getAttribute('title') ?? '')?.[1] ?? text(control, '.gladoffice-file-menu-key'))
+      shown.add(
+        /\(([^()]+)\)$/.exec(control.getAttribute('title') ?? '')?.[1] ??
+          text(control, '.gladoffice-file-menu-key'),
+      )
     }
     for (const menu of menus())
       for (const row of menu.entries())
@@ -104,10 +126,18 @@ export function source(ed: EditorState): CommandSearchSource {
           shown.add('shortcut' in row ? (row.shortcut ?? '') : '')
         }
     for (const row of ed.keyRows) {
-      const label = typeof row.label === 'string' ? ed.t(row.label) : row.label.map((k) => ed.t(k)).join(', ')
+      const label =
+        typeof row.label === 'string' ? ed.t(row.label) : row.label.map((k) => ed.t(k)).join(', ')
       const keys = row.showText ? ed.t(row.showText) : shownKeys(row, IS_MAC).join(', ')
-      if (row.id.startsWith('tool:') || shown.has(label) || shown.has(shownKeys(row, IS_MAC)[0]!)) continue
-      out.push({ id: `image.key.${row.id.replace(/^\w+:/, '')}`, name: label, path: [], shortcut: keys, place: 'shortcut' })
+      if (row.id.startsWith('tool:') || shown.has(label) || shown.has(shownKeys(row, IS_MAC)[0]!))
+        continue
+      out.push({
+        id: `image.key.${row.id.replace(/^\w+:/, '')}`,
+        name: label,
+        path: [],
+        shortcut: keys,
+        place: 'shortcut',
+      })
     }
     return out
   }
@@ -118,7 +148,10 @@ export function source(ed: EditorState): CommandSearchSource {
     menus: () => [{ bar: '.pe-menubar .gladoffice-menubar', menus: menus() }],
     dictionaries: () => [
       [ed.strings, en],
-      [Object.fromEntries(Object.keys(lateEn).map((k) => [k, lateText(ed.code, k as never)])), lateEn],
+      [
+        Object.fromEntries(Object.keys(lateEn).map((k) => [k, lateText(ed.code, k as never)])),
+        lateEn,
+      ],
     ],
     // removes the layer without asking; opens a menu or a field to pick in
     noRun: ['image.layers.delete', 'image.layers.adjustment'],

@@ -222,7 +222,11 @@ export function readRelationships(relsXml: string, fromPart: string): Map<string
   const out = new Map<string, string>()
   for (const m of relsXml.matchAll(/<Relationship\b[^>]*>/g)) {
     const attrs = Object.fromEntries(
-      [...m[0].matchAll(/([\w:]+)="([^"]*)"/g)].map((a) => [a[1]!, a[2]!]),
+      // attributes in double or single quotes (XML allows either)
+      [...m[0].matchAll(/([\w:]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((a) => [
+        a[1]!,
+        (a[2] ?? a[3])!,
+      ]),
     )
     if (!attrs.Id || !attrs.Target || attrs.TargetMode === 'External') continue
     const path = partPath(fromPart, attrs.Target.replaceAll('&amp;', '&'))
@@ -251,15 +255,16 @@ export function isModel3d(xml: string): boolean {
 
 /**
  * The 3D model of a slide's mc:AlternateContent block (or its bare p:graphicFrame), or
- * null when it holds none. Relationship ids resolve through the slide's .rels.
+ * null when it holds none. Relationship ids resolve through the slide's .rels, or through
+ * `targets` when the caller has read them already (once for many models).
  */
 export function readModel3d(
   xml: string,
-  rels: { slidePath: string; relsXml: string },
+  rels: { slidePath: string; relsXml: string; targets?: ReadonlyMap<string, string> },
 ): Model3d | null {
   if (!isModel3d(xml)) return null
   const src = normalisePrefix(xml)
-  const targets = readRelationships(rels.relsXml, rels.slidePath)
+  const targets = rels.targets ?? readRelationships(rels.relsXml, rels.slidePath)
   // PowerPoint's p:graphicFrame, or Word's wp:inline / wp:anchor (the Choice's comes first)
   const frameTag = (['p:graphicFrame', 'wp:inline', 'wp:anchor'] as const).find((tag) =>
     element(src, tag),

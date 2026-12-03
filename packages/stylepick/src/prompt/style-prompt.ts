@@ -108,6 +108,7 @@ export interface PromptLayout {
 export type FontSource = 'gladoffice' | 'google' | 'download'
 /** the scripts whose faces a prompt can name besides the Latin ones */
 export type PromptScript = 'zh' | 'ja' | 'ko'
+const CJK_SCRIPTS: readonly PromptScript[] = ['zh', 'ja', 'ko']
 export type PromptFontRole =
   'heading' | 'body' | 'accent' | `${PromptScript}-heading` | `${PromptScript}-body`
 
@@ -635,7 +636,8 @@ const NEUTRAL_PHOTOS = /^(?:Natural|Naturel|自然|ナチュラル|자연스럽�
 export type Exclusion = 'text' | 'logos' | 'watermarks' | 'brands' | 'people'
 // How an English image pattern rules out each default avoid item.
 const STATED: Record<Exclusion, RegExp> = {
-  text: /\bno (?:readable )?(?:text|letter(?:s|ing))\b/i,
+  // "no readable words": the pattern keeps unreadable letter shapes, so all lettering is not avoided
+  text: /\bno (?:readable )?(?:text|letter(?:s|ing)|words)\b/i,
   logos: /\bno logos?\b/i,
   watermarks: /\bno watermarks?\b/i,
   brands: /\bno (?:real )?brands?\b/i,
@@ -808,6 +810,8 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
         names: { light: s.lightSet, dark: s.darkSet },
         // a design guide ends with its own render-and-review request (styles-site.md, Prompt)
         preview: !(o.purpose === 'user' && o.guide),
+        // a template prompt names every CJK face (its CJK line), a user prompt its Fonts section's
+        scripts: o.purpose === 'user' ? (o.fonts?.scripts ?? []) : CJK_SCRIPTS,
       }),
     )
   if (s.answerIn) out.push(s.answerIn, '')

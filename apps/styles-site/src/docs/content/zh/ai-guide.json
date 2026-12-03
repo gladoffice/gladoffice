@@ -59,5 +59,7 @@
   "f50c1fcf11e040ac": "用户在https://gladoffice.com打开GladOffice，然后将`.glad`文件拖入窗口，或选择“打开”（Ctrl+O，Mac上为⌘O）。通过Chrome或Edge安装GladOffice后，还可以在系统文件管理器中打开`.glad`文件。整个过程不会上传文件：浏览器在本地读取，用户也将文件保存回自己的设备。",
   "e178cbddd31df6da": "### 批量创建和版本历史记录",
   "596d0e6ef791aa3b": "要填充模板页面，请调用`design_apply`，传入类似以下的操作：\n`{\"op\":\"bulkCreate\",\"page\":0,\"rows\":[{\"Name\":\"Ada\"},{\"Name\":\"Lin\"}]}`。\n含有`{{Name}}`的文本框在第一个新页面显示为“Ada”，在\n第二个新页面显示为“Lin”。新页面会替换模板页面。使用返回的`ids`继续编辑。\n单独发送`bulkCreate`，最多100行数据。复制的模板数据和填充的文字共用\n16 MiB容量上限。视频中的可见场景时长必须控制在30分钟以内。",
-  "f69e7dbfee4b4152": "调用`document_version_history`（MCP工具`live_document_version_history`）可列出打开的\n文档已保存的版本。要还原其中一个版本，请用其`versionId`和\n同一标签页再次调用。还原后文档以未保存状态重新打开；后台标签页\n仍在后台。在对话所在的标签页还原会结束对话。"
+  "f69e7dbfee4b4152": "调用`document_version_history`（MCP工具`live_document_version_history`）可列出打开的\n文档已保存的版本。要还原其中一个版本，请用其`versionId`和\n同一标签页再次调用。还原后文档以未保存状态重新打开；后台标签页\n仍在后台。在对话所在的标签页还原会结束对话。",
+  "30382a8f0d3173f4": "**图解**没有专用元素。用形状、线条和文字绘制，并根据内容\n选形式。分层结构用金字塔（多条横带由下到上收窄）；筛选或转化流程用漏斗\n（横带向下收窄，或将各阶段从大到小排成条形图）；需要权衡的方案用天平，或用\n行项相同的两列；说明某个对象的构造时，把对象放在中央，用线把每个标签连到\n对应部位；路线或步骤用编号节点串成路径；按时间发生的事件用时间轴，间距\n按比例设置。数字和公式直接放在图解里，不另列清单；用于解释的图解不放\n装饰性吉祥物或剪贴画。",
+  "4067870ef865dd0b": "无需在文件中设置幻灯片母版和版式：演示文稿首次需要时，GladOffice会根据幻灯片\n创建它们。若要随后更改（例如在每页加标志、修改\n默认标题字体、调整版式中的盒子或新增版式），请使用命令行（command line）：\n`gladoffice design read deck.glad --masters`列出母版及其版式；\n`gladoffice design apply`配合`masters`操作（`editMasters`、`addLayout`、\n`renameLayout`、`removeLayout`；参见`gladoffice guide design masters`）进行编辑，\n各幻灯片随之更新。"
 }

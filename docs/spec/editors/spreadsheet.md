@@ -614,6 +614,12 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       `an ods whose content.xml is indented opens in Sheets`; Rust (`convert.rs`):
       `indented_ods_reads_like_unindented_ods`,
       `an_ods_without_content_xml_names_the_missing_part`.
+    - An xlsx sheet the workbook names a chart sheet (its relationship type) converts as
+      an empty sheet beside the others; any other sheet calamine cannot read, such as a
+      worksheet without `sheetData`, fails the conversion rather than becoming a blank
+      tab. Acceptance: Rust (`convert.rs`):
+      `a_chart_sheet_converts_as_an_empty_sheet_beside_its_data`,
+      `a_worksheet_without_sheet_data_is_an_error_not_an_empty_sheet`.
     - Formulas and dates the converter carries over (2026-11-19, found by the Sheets
       corpus; `convert_formula.rs`). An ods formula is OpenFormula (`of:=[.A1]*3`,
       `;` between arguments, `[$'Sheet'.A1:.B2]`, `{1;2|3;4}`); it is written in Excel
@@ -962,7 +968,8 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     recompressed), so the reader and the save planner see the same names. The open
     session, its saves and an unedited export carry the corrected names; nothing is
     refused. Where (`apps/sheets/src/web/part-case.ts`, task `partCase` in
-    `engine-tasks.ts`, called by `bridge.ts` before the open).
+    `part-case-task.ts`, served by `engine-tasks.ts` and by the CLI's office page,
+    called by `bridge.ts` before the open).
   - Acceptance: the bridge test
     `a workbook with mis-cased part names opens, saves an edit and reopens`, the unit
     tests `a mis-cased worksheet part alone is renamed to its relationship's spelling`

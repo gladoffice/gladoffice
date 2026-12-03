@@ -42,7 +42,7 @@ export async function selectSubject(ctx: ToolContext): Promise<void> {
   if (ctx.busy) return
   const { doc } = ctx
   const { width, height } = doc
-  ctx.busy = true
+  ctx.hold('select-subject')
   ctx.notice(ctx.t('selectSubjectBusy'))
   // the selection and the history stay as they were once cancelled
   const signal = ctx.cancellable()
@@ -68,6 +68,6 @@ export async function selectSubject(ctx: ToolContext): Promise<void> {
   } catch (error) {
     ctx.notice(isPlatformCancellation(error) ? '' : ctx.t('selectSubjectFailed'))
   } finally {
-    ctx.busy = false
+    ctx.release('select-subject')
   }
 }

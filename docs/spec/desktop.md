@@ -20,16 +20,16 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
 `node scripts/app-web.mjs --desktop` (`apps/desktop/scripts/app-web.mjs`, the
 `beforeBuildCommand`), the same script the mobile app builds with:
 
-| Part                                                                               | Where it comes from                                                           |
-| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| The shell, every editor and viewer, their WASM engines and PDF data                | in the app                                                                    |
-| The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)              | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
-| OCR language data, all 21 languages (`pdf/tessdata/`)                              | in the app                                                                    |
-| Remove Background's model and the image editor's AI fill model, MI-GAN (`cutout/`) | in the app (AI fill only when the `inpaint` pack was there at build)          |
-| Speech's model, its twelve voices and the G2P data (`tts/`)                        | in the app (when the `tts` pack was there at build)                           |
-| The onnxruntime-web runtime shared by those models and speech (`ort/`)             | in the app                                                                    |
-| Templates, their pictures, the image library                                       | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
-| GladOffice fonts                                                                   | on use, from `font0` and `font1.gladoffice.com`, as on the web                |
+| Part                                                                                                                           | Where it comes from                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| The shell, every editor and viewer, their WASM engines and PDF data                                                            | in the app                                                                    |
+| The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                                                          | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
+| OCR language data, all 21 languages (`pdf/tessdata/`)                                                                          | in the app                                                                    |
+| Remove Background's model and the image editor's AI fill model, MI-GAN, and Smart Upscale & Enhance's, Real-ESRGAN (`cutout/`) | in the app (AI fill only when the `inpaint` pack was there at build)          |
+| Speech's model, its twelve voices and the G2P data (`tts/`)                                                                    | in the app (when the `tts` pack was there at build)                           |
+| The onnxruntime-web runtime shared by those models and speech (`ort/`)                                                         | in the app                                                                    |
+| Templates, their pictures, the image library                                                                                   | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
+| GladOffice fonts                                                                                                               | on use, from `font0` and `font1.gladoffice.com`, as on the web                |
 
 - **Bundled, not downloaded on first launch** (decided 2026-11-10 by size; speech and
   the AI fill model, added to the web build's heavy files on 2026-11-18 and 2026-11-20,
@@ -72,7 +72,8 @@ require-corp` (`app.security.headers`), as `_headers` does on the web; the pictu
   as a secure context, but never makes its custom scheme cross-origin isolated (measured
   2026-11-10, WebKitGTK 2.52). So the app sets JavaScriptCore's
   `JSC_useSharedArrayBuffer=1` in its environment before the webview starts
-  (`LINUX_WEBVIEW_ENV` in `src-tauri/src/lib.rs`), and the converter asks for shared memory,
+  (`LINUX_WEBVIEW_ENV` in `src-tauri/src/linux_webview.rs`, with the video sink setting of
+  [Linux media](#linux-media)), and the converter asks for shared memory,
   not for isolation (`sharedMemory` in `packages/office-convert`). The cost: without
   isolation a page that shares the web process could time memory reads with
   `SharedArrayBuffer`; the app loads only its own files and our sites, and third-party
@@ -84,21 +85,155 @@ require-corp` (`app.security.headers`), as `_headers` does on the web; the pictu
   `../convert-release-2026-11-13/convert`; CI downloads it from the release asset pinned
   in `apps/desktop/converter.json` ([Release workflow](#release-workflow)).
 
+## Linux media
+
+On Linux the webview (WebKitGTK) encodes and decodes video and sound through the system's
+GStreamer; no encoder is bundled (design-animation.md, Encoding). Owner decision, 2026-12-02:
+stay on Tauri and close the gaps with packaging, notices and fallbacks.
+
+**Evidence** (real-engine probe, 2026-12-02, `../tmp/webkitgtk-probe/RESULTS.md`): Ubuntu
+26.04, libwebkit2gtk-4.1-0 2.52.6 (what Tauri 2 / wry 0.57 links), GStreamer 1.28.2, Intel
+Iris Xe with no VA-API driver.
+
+| GStreamer packages                                               | H.264 encode | AAC encode                          | H.264 decode | the app's MP4 export                                                   |
+| ---------------------------------------------------------------- | ------------ | ----------------------------------- | ------------ | ---------------------------------------------------------------------- |
+| stock desktop: plugins-base, -good (+ -extra via gnome-snapshot) | no           | no                                  | no           | WebM (VP9 + Opus); an H.264 clip cannot be imported, its sound is lost |
+| + gstreamer1.0-plugins-bad                                       | openh264enc  | voaacenc                            | openh264dec  | MP4, H.264 + AAC                                                       |
+| + gstreamer1.0-libav only                                        | no           | no (WebKit never picks `avenc_aac`) | avdec_h264   | WebM                                                                   |
+| + bad, ugly, libav                                               | x264enc      | voaacenc                            | avdec_h264   | MP4, H.264 + AAC                                                       |
+
+libwebkit2gtk-4.1-0 depends on plugins-base and -good only; plugins-bad, -ugly and -libav
+are Suggests (Recommends of ubuntu-restricted-addons, the installer's "third-party
+software" box). AV1 is no fallback: stock Ubuntu has no AV1 element at all, libaom's
+`av1enc` (plugins-bad) encodes at about 1/8 of H.264's speed, and WebKitGTK 2.52.6 neither
+decodes AV1 with WebCodecs nor plays its own AV1 MP4. `VideoEncoder.isConfigSupported`
+answered right on its first call with every package set (the `canPlayType` wake-up of
+2026-11-13 is no longer needed there and stays, harmless). `OffscreenCanvas.convertToBlob`
+asked for `image/webp` returns a PNG. Drawing a `<video>` decoded by `avdec_h264` or
+`vp8dec` to a canvas (and `new VideoFrame(video)`) gives transparent black: in the app, clip
+posters and timeline thumbnails came out solid black.
+
+What the app does:
+
+- **The .deb recommends `gstreamer1.0-plugins-bad`** (`bundle.linux.deb.recommends` in
+  `tauri.conf.json`). A Recommends, not a Depends: apt installs it by default, yet a user
+  who declines it (or a minimal system that installs no Recommends) still gets an app that
+  opens documents and exports WebM. The H.264 and AAC elements it brings (openh264, vo-aacenc)
+  are what the app needs; plugins-ugly and libav are not required. No RPM is built; were
+  one added, Tauri's `bundle.linux.rpm.recommends` takes the Fedora names below.
+- **The webview's environment** sets `WEBKIT_GST_DMABUF_SINK_DISABLED=1` next to
+  `JSC_useSharedArrayBuffer=1`, before the webview starts and only when the user has not set
+  it (`LINUX_WEBVIEW_ENV`, `src-tauri/src/linux_webview.rs`): without the DMA-buffer video
+  sink `drawImage(video)` draws the picture (poster mean RGB sum 381 instead of 0). The MP4
+  export decodes clips with WebCodecs and is unaffected.
+- **Notices name the install command, only where it helps.** In the Linux desktop app only
+  (the desktop app, its shell or an editor frame, whose `linux_distro` command answers
+  `linux: true`: `linuxMediaHelp` in `@gladoffice/platform/desktop-media`; a browser, the
+  Windows and macOS apps and an app too old for the command get nothing), a video export
+  whose notice comes from an encoder that plugins-bad brings (WebCodecs has no H.264 encoder,
+  so an MP4 became WebM: the `no-h264` note, set only when H.264 is refused at 1280 × 720 and
+  30 fps too, so a size or frame rate the installed encoder does not take gets no advice,
+  `noH264Encoder`; refused only at the export's size or frame rate, the note is `mp4-size`
+  and the notice says "This browser cannot write MP4 at this size and frame rate, so the
+  video was saved as WebM; a lower resolution or frame rate may give MP4." without advice,
+  on the WebCodecs and the MediaRecorder route alike (`mp4FallbackNote`; MediaRecorder's
+  WebM with no H.264 at all gets neither note);
+  or no AAC encoder, so an MP4's sound is Opus)
+  says "GladOffice cannot write MP4 on this computer yet" where a browser says "This browser
+  cannot write MP4", and ends with "To add MP4 (H.264 and AAC), run `<command>` in a
+  terminal, then restart GladOffice." with a **Copy command** button on the toast. The same
+  notice, without the button, goes with the file that Batch convert writes (the workspace
+  control's `exportAs` returns it in `notices`, the runner's result keeps it in the file's
+  `notes`; the Convert page does not show notes yet, an open owner decision), and a video
+  that fell back to WebM is named `.webm` there. The Video viewer's Save As MP4 says its
+  Opus sound without the install advice (an open owner decision). A video
+  without sound, a clip shown as its poster and a sound left out can have other causes and
+  get no advice. A video file that cannot be played is refused with "Could not add
+  `<name>`: GladOffice cannot play its video on this computer yet." and the same advice when
+  its container names an H.264 picture (`avc`; `probeCodecs`, nothing decoded, its length
+  not computed); AV1, HEVC, ProRes and the rest, with AAC sound or not (the install does not
+  make their picture playable), get "…GladOffice cannot play its video on this computer."
+  without advice (a browser: "…this browser cannot play its video."). A file that could not be read
+  at all (`mediaFromFile` rejects) says "Could not import `<name>`" with the error's details
+  (`importMedia`, `packages/artboard/src/components/import-media.ts`). The command follows
+  os-release's `ID` and `ID_LIKE`, read by the app's `linux_distro` command
+  (`src-tauri/src/linux_webview.rs`, which also answers `VARIANT_ID`, whether
+  `/run/ostree-booted` exists and whether `$APPIMAGE` is set):
+
+  | family (`ID`/`ID_LIKE`)           | command                                                                   | checked                                                                                                                                                                                                                                                               |
+  | --------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | debian, ubuntu (Mint, Pop!_OS, …) | `sudo apt install gstreamer1.0-plugins-bad`                               | measured                                                                                                                                                                                                                                                              |
+  | fedora                            | `sudo dnf install gstreamer1-plugins-bad-free gstreamer1-plugin-openh264` | package lists only: openh264enc/dec come from Fedora's Cisco openh264 repository (enabled by default); Fedora ships no voaacenc, and whether WebKit takes bad-free's `fdkaacenc` for AAC is unverified (RPM Fusion's `gstreamer1-plugins-bad-freeworld` has voaacenc) |
+  | arch                              | `sudo pacman -S gst-plugins-bad`                                          | package lists only                                                                                                                                                                                                                                                    |
+  | anything else, openSUSE included  | "install your distribution's GStreamer "bad" plugins"                     | openSUSE: no command known to install cleanly (Tumbleweed's separate `gstreamer-plugin-openh264` wants another libopenh264 ABI than its openh264 repository has, and plugins-bad obsoletes it; Codex review, 2026-12-03)                                              |
+
+  The generic advice, without a command or Copy button, also goes to: RHEL, CentOS and their
+  rebuilds (`ID_LIKE` names fedora, but their repositories differ); an image-based Fedora
+  (`VARIANT_ID` silverblue, kinoite, sericea or onyx, or `/run/ostree-booted`) and SteamOS
+  (`ID=steamos`), which install no packages the usual way; and an AppImage, whose bundled
+  GStreamer may not load the distribution's plugins (to be measured at the Alpha-end desktop
+  hand check, TODO.md). On Fedora and the systems that name it in `ID`/`ID_LIKE` (its image-
+  based variants, RHEL and its rebuilds, an AppImage on any of them) the advice promises no
+  AAC: its packages bring no voaacenc, so the advice says "To add H.264 video, run
+  `<command>` in a terminal, then restart GladOffice." (or the generic "To add H.264 video,
+  install your distribution's GStreamer "bad" plugins…"), and the Opus-sound notice gets no
+  advice (it would send the user round in a loop).
+
+- **A clip's sound that cannot be decoded is named** in the export notice ("Some sounds
+  could not be read and are left out: …"; video.md, 4), not dropped silently: a clip whose
+  container has a sound track that the browser cannot decode is listed, a clip without
+  sound is not. A clip's data URL with media type parameters (`data:video/mp4;codecs=avc1;…`,
+  also a quoted list with a comma, `codecs="avc1,mp4a.40.2"`, and escaped quotes; RFC 2397,
+  one parser for the app, `parseDataUrl` in `@gladoffice/platform/base64`, which `blobOf`
+  and the sound decoders' `dataUrlBytes` use) is decoded in the page, never fetched (the app's Content-Security-Policy refuses a fetch of
+  a `data:` URL; `blobOf`).
+
+Acceptance: (`apps/desktop/src-tauri`, `cargo test`) `the_linux_webview_gets_shared_memory_and_a_drawable_video_sink`,
+`reads_the_distribution_ids_from_os_release`, `reads_the_variant_of_an_image_based_fedora`,
+`the_page_gets_the_fields_in_camel_case`; (`apps/desktop/scripts/release-assets.test.mjs`)
+`the .deb recommends GStreamer's bad plugins for MP4 and H.264 clips`;
+(`packages/platform/tests/desktop-media.test.ts`) `names the install command for the
+distribution family`, `RHEL, CentOS, image-based Fedora and SteamOS get the generic advice`,
+`an AppImage gets the generic advice, without a command`, `Fedora gets no AAC promise`,
+`openSUSE gets the generic advice: no command known to install cleanly`,
+`parseDataUrl reads RFC 2397 with quoted values and escapes`, `the note an MP4 that became
+WebM gets, on either route` (`encoder.test.ts`),
+`helps only in the Linux desktop app, told by the app`, `gives the generic advice for an
+unknown distribution`; (`packages/platform/tests/base64.test.ts`) `blobOf decodes a data
+URL with media type parameters, never fetching it`; (`packages/artboard`)
+`the Linux desktop app names the command that installs MP4 when MP4 falls back to WebM`,
+`a browser keeps its wording when MP4 falls back to WebM`, `advice follows only notes that
+missing codecs cause`, `Fedora gets no AAC advice for Opus sound, but keeps the H.264 advice`,
+`advice that brings no AAC names H.264 only`,
+`a size or frame rate the H.264 encoder refuses is not a missing H.264 encoder`,
+`the Linux desktop app adds the install command for an H.264 clip, with Copy command`,
+`reads the codecs from the file itself and Copy command copies the command`,
+`an AAC sound does not bring the advice when the picture is another codec`,
+`AV1, HEVC, ProRes and unreadable containers get no install advice`, `a video that could not
+be read says Could not import, not that it cannot be played`,
+`names a clip whose sound track cannot be decoded, not a clip without sound`,
+`a clip with media type parameters is read for its sound track`,
+`an MP4 refused only at its size or frame rate says so, without install advice`,
+`a picture track whose codec has no name is there, as unknown`, `the codecs and the sound
+track are read without the length` (`media/probe.test.ts`); (`packages/viewer-video`)
+`the recorder tells Opus sound when the part ends with the video`; (`apps/web/tests/convert-runner.test.ts`)
+`an MP4 written as WebM is named .webm and keeps its notice`.
+
 ## Web-only features
 
 The desktop app runs the same page as the web build and turns the web build's install and
 offline machinery off at run time, on `platform.app === 'desktop'` (owner decision,
 2026-11-10: runtime checks, no separate build). Audited 2026-11-10:
 
-| Web feature                                                                                  | In the desktop app                                                                                                                                                                                     |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Service worker, its "Update ready · Reload" and offline-cache notices                        | not registered (`registerServiceWorker`)                                                                                                                                                               |
-| Idle prefetch of editors, Home's prefetch of recent editors, an opened editor's likely parts | none: every file is on disk (`prefetch.ts`)                                                                                                                                                            |
-| An opening editor's download progress ("Downloading … 40 %")                                 | none (`downloadEditor` returns at once)                                                                                                                                                                |
-| Install dialog, its palette entry, the Home install hint, the install prompt                 | none (`watchInstall`, `installEntry`, `installHintVisible`); the top bar's Download & storage button and the palette offer **Updates & storage** instead ([Updates and storage](#updates-and-storage)) |
-| Web app · full download and its resume                                                       | never starts (`resumesFullDownload`)                                                                                                                                                                   |
-| Safari's 7-day notice on recovery copies                                                     | none (`copiesExpire`)                                                                                                                                                                                  |
-| First-use download notices and progress: speech, Remove Background, AI fill, PDF OCR         | none: the files are on disk (`filesInApp`, `@gladoffice/heavy-files/in-app`); speech is `ready`, so the agent's `tts` op is never refused for a download                                               |
+| Web feature                                                                                                   | In the desktop app                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Service worker, its "Update ready · Reload" and offline-cache notices                                         | not registered (`registerServiceWorker`)                                                                                                                                                               |
+| Idle prefetch of editors, Home's prefetch of recent editors, an opened editor's likely parts                  | none: every file is on disk (`prefetch.ts`)                                                                                                                                                            |
+| An opening editor's download progress ("Downloading … 40 %")                                                  | none (`downloadEditor` returns at once)                                                                                                                                                                |
+| Install dialog, its palette entry, the Home install hint, the install prompt                                  | none (`watchInstall`, `installEntry`, `installHintVisible`); the top bar's Download & storage button and the palette offer **Updates & storage** instead ([Updates and storage](#updates-and-storage)) |
+| Web app · full download and its resume                                                                        | never starts (`resumesFullDownload`)                                                                                                                                                                   |
+| Safari's 7-day notice on recovery copies                                                                      | none (`copiesExpire`)                                                                                                                                                                                  |
+| First-use download notices and progress: speech, Remove Background, AI fill, Smart Upscale & Enhance, PDF OCR | none: the files are on disk (`filesInApp`, `@gladoffice/heavy-files/in-app`); speech is `ready`, so the agent's `tts` op is never refused for a download                                               |
 
 The Docs and Sheets editors' old `-webkit-app-region` rules (from an Electron frame) are
 gone: the editors run in frames under the shell's bar, which alone drags the window
@@ -126,8 +261,8 @@ All of this already exists and is unchanged by the Alpha work:
   `openable_paths` / `openable_files` (`src-tauri/src/launch_files.rs`) and arrive as
   `open-files`, whether the app was running (the single instance's handler) or started for
   them (queued until the page asks, `get_launch_files`). Each entry is `{ path, folder }`:
-  an existing file, or a document folder (a folder named `*.glad`, `*.gladdoc` or
-  `*.gladsheet`, any case, holding a `mimetype` file as every folder form does, the path
+  an existing file, or a document folder (a folder named `*.glad`, `*.gladdoc`,
+  `*.gladsheet` or `*.gladaudio`, any case, holding a `mimetype` file as every folder form does, the path
   without a trailing separator), which is granted as a folder and opens as the package
   folder it is (gladdoc.md, Folder form), as from File › Open folder…. Any other folder
   (one so named without a `mimetype` file too), a missing path and an option (`-…`) are
@@ -135,14 +270,14 @@ All of this already exists and is unchanged by the Alpha work:
   open says why and the others still open.
 - **File associations** (format audit A7; owner answer 6 in git-folder.md) for every
   format the shell opens (`bundle.fileAssociations`: Word, Excel, PowerPoint, OpenDocument,
-  RTF, CSV/TSV, PDF, `.glad`, `.gladdoc`, `.gladsheet`, Markdown, text, `.gladmusic`,
-  MusicXML, MIDI, ABC), in two groups:
-  - **GladOffice's own formats** (`.glad`, `.gladdoc`, `.gladsheet`, `.gladmusic`) are
-    GladOffice's: `rank: "Owner"`; the three package formats also name their exported
-    types (`contentTypes`, which macOS reads in place of the extension), two each, declared
-    in `src-tauri/Info.plist`: the folder form (`com.gladoffice.glad`, `…gladdoc`,
-    `…gladsheet`, packages) and the ZIP form (`com.gladoffice.glad.zip`, `…gladdoc.zip`,
-    `…gladsheet.zip`, conforming to `public.zip-archive` and `public.data`, same extension
+  RTF, CSV/TSV, PDF, `.glad`, `.gladdoc`, `.gladsheet`, `.gladaudio`, Markdown, text,
+  `.gladmusic`, MusicXML, MIDI, ABC), in two groups:
+  - **GladOffice's own formats** (`.glad`, `.gladdoc`, `.gladsheet`, `.gladaudio`,
+    `.gladmusic`) are GladOffice's: `rank: "Owner"`; the four package formats also name their
+    exported types (`contentTypes`, which macOS reads in place of the extension), two each,
+    declared in `src-tauri/Info.plist`: the folder form (`com.gladoffice.glad`, `…gladdoc`,
+    `…gladsheet`, `…gladaudio`, packages) and the ZIP form (`com.gladoffice.glad.zip`,
+    `…gladdoc.zip`, `…gladsheet.zip`, `…gladaudio.zip`, conforming to `public.zip-archive` and `public.data`, same extension
     and MIME type), so on macOS a double-click opens either form. Their MIME types (each format's `mimetype` entry, or for `.gladmusic`
     `application/vnd.gladoffice.music+json`) are defined in
     `src-tauri/resources/gladoffice.xml`, which the `.deb` installs: the ZIP forms by their
@@ -557,7 +692,7 @@ Without the converter, OCR and Remove Background the packages would be about 170
 smaller; downloading them on first launch was rejected (What the app carries).
 Speech (`tts/`, about 49 MB gzipped as served) and the AI fill model (14 MB) came after this
 measurement and add about 63 MB to the embedded build when their packs are present; not
-measured in a package yet.
+measured in a package yet. Smart Upscale & Enhance's model (2.4 MB, in git) came after it too.
 
 ## OpenH264 from Cisco
 
@@ -753,7 +888,7 @@ nothing more`.
 File associations (format audit A7; `node --test
 apps/desktop/scripts/file-associations.test.mjs`): `GladOffice owns its own formats and
 names the package types macOS declares`, `every other format registers GladOffice only as
-an alternate handler`, `the Windows installer hook keeps the earlier default for every
+an alternate handler`, `GladOffice owns .gladaudio, both forms`, `the Windows installer hook keeps the earlier default for every
 format GladOffice did not invent`, `the Linux MIME definitions cover every GladOffice
 format the desktop file names`.
 

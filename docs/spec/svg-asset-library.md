@@ -1058,7 +1058,9 @@ document opened from an asset (section 11):
   extra bones (`x-…`) are left alone, except a ball or wheel on the root (section 6, Extra bones
   and other creatures), whose rotation track rolls it with the travel. Keys in the motion's time span on those tracks are
   replaced; samples a straight line between neighbours reproduces within 0.1° or 0.1
-  units are dropped. Linear easing between the kept keys.
+  units are dropped, each track on its own values (2026-12-02: a bone whose y moves no
+  longer keeps a rotation key per frame; found by the `redundant_keys` check,
+  svg-bones.md). Linear easing between the kept keys.
 - The whole application is **one undo step**.
 
 ## 11. Opening an asset in the SVG Vector editor
@@ -1578,7 +1580,25 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   language): `searchSvgAssets(assets, query, positions?)` and `filterSvgAssets`'s
   `positions` take the query's positions, whose words and English concepts must each start a
   word of the asset's names or tags; those assets come after the ones the query's own words
-  find, with the same set-style rule. The picker asks for the positions on its first search
+  find, with the same set-style rule. The assets the query names come first
+  (libraries.md, 10, Search order; owner decision, 2026-12-02): by the shared name tiers
+  over the asset's name in the reader's language and in English (the name is the query, starts with it at a word boundary, or holds every query word as a whole word), the set
+  styles' assets first within each tier (owner decision, 2026-12-02); then the rest in the
+  order above. Only the order changes. The fly-through panel's library follows the interface
+  language (its list loaded once per language; a late list of a language left behind is
+  never applied), and the agent tools load each language's list once a session. A list the
+  network left partial (the samples alone, or English names) is used once and loaded again
+  on the next search. The names index is built in slices before a search uses it
+  (`prepareSvgNames`: the picker, the fly-through panels and the agent tools); until then a
+  search keeps the order above. Acceptance
+  (`apps/svg/src/samples.test.ts`): `the asset the query names comes first`,
+  `names first changes only the order of the assets`; `names its assets in the language the
+interface has now` (`packages/artboard/src/components/fly-through/strip/library.test.ts`),
+  `repeated searches in a language reuse one asset list`, `a list without the library is
+loaded again on the next search` (`packages/artboard/src/agent/svg-assets-tools.test.ts`),
+  `a search uses the names index only once it is built, in slices` (`apps/svg/src/samples.test.ts`),
+  `the heroes keep the names of the interface language's list when an older one comes late`
+  (`packages/artboard/src/components/fly-through/strip/Panel.test.ts`). The picker asks for the positions on its first search
   (`watchQueryPositions`), and so do the in-app agent's `svg_asset_search` and the
   fly-through's layer and strip pickers (`queryPositions`). Covered: the assets' English
   tags and names that are lexicon concepts (2,680 distinct tags, 52 % of them concepts, 99 %

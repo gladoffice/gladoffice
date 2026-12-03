@@ -103,6 +103,20 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
     return
   }
 
+  // View › Onion skin, in Animate mode (svg-bones.md, Onion skin and motion paths)
+  if (
+    !designMode &&
+    event.shiftKey &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    event.key.toLowerCase() === 'o'
+  ) {
+    event.preventDefault()
+    editor.view.onionSkin = !editor.view.onionSkin
+    return
+  }
+
   // Design mode has no timeline, so the transport keys stay inert there.
   if (!designMode && isAnimationSurface(event.target)) {
     const project = editor.document.project

@@ -1,21 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The one-click cut-out's worker protocol (docs/spec/editors.md, Remove Background): the
- * page sends the picture's pixels, the worker answers with download progress and then the
- * alpha mask, or an error. The model runtime is opened once per worker and kept; a failed
- * open is forgotten, so the next request tries again.
+ * The models' worker protocol: the one-click cut-out (docs/spec/editors.md, Remove
+ * Background) and Smart Upscale & Enhance (docs/spec/image-editor.md). The page sends the
+ * picture's pixels, the worker answers with download progress (and, for an upscale, tiles
+ * done) and then the alpha mask or the upscaled picture, or an error. Each model is opened
+ * once per worker, on its first request: a failed open or run is forgotten (its session
+ * released), so the next request tries again; the page ends the worker after a while with no
+ * request (src/channel.ts). The page cancels an upscale it no longer wants (`cancel`): the
+ * tiles stop, and a request queued behind it runs at once.
  */
 import type { Pixels } from './colour'
+import { MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
 import { MODEL_SIZE, modelInput, subjectMask } from './mask'
+import { tilePlan, upscaleTiles, type Scale } from './upscale-tiles'
 
-/** the model, in the versioned folder (docs/spec/architecture.md, Heavy files on use) */
-export const MODEL_FILE = 'u2netp_fp16.onnx'
-export { INPAINT_MODEL_FILE } from './folder'
+/** the models, in the versioned folder (docs/spec/architecture.md, Heavy files on use) */
+export { INPAINT_MODEL_FILE, MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
 
 export interface CutRequest {
   type: 'cut'
   id: number
-  /** absolute URL of the versioned folder with the model, ending in `/` */
+  /** absolute URL of the versioned folder with the models, ending in `/` */
   folder: string
   /** absolute URL of the onnxruntime-web runtime's folder (`@gladoffice/heavy-files/ort`) */
   ort: string
@@ -24,44 +29,178 @@ export interface CutRequest {
   data: Uint8ClampedArray
 }
 
+/** Smart Upscale & Enhance: the same picture fields, and the result's scale (1 is Keep size) */
+export interface UpscaleRequest extends Omit<CutRequest, 'type'> {
+  type: 'upscale'
+  scale: Scale
+}
+
+/** the page no longer wants request `id` */
+export interface CancelRequest {
+  type: 'cancel'
+  id: number
+}
+
+export type WorkerRequest = CutRequest | UpscaleRequest
+
+/** every reply of the worker */
 export type CutReply =
   | { type: 'progress'; id: number; loaded: number; total: number }
+  | { type: 'tiles'; id: number; done: number; total: number }
   | { type: 'mask'; id: number; mask: Uint8ClampedArray; backend: string }
+  | {
+      type: 'upscaled'
+      id: number
+      width: number
+      height: number
+      data: Uint8ClampedArray
+      backend: string
+      /** the time the model ran, for the estimate of a larger job */
+      ms: number
+    }
   | { type: 'error'; id: number; message: string }
 
-/** an opened model: input tensor (1 × 3 × size × size) in, the first output out */
+/** an opened model: input tensor (1 × 3 × height × width) in, the first output out */
 export interface Runtime {
-  backend: string
-  run(input: Float32Array, size: number): Promise<ArrayLike<number>>
+  readonly backend: string
+  run(input: Float32Array, height: number, width?: number): Promise<ArrayLike<number>>
+  /** frees its session (and the GPU's memory); the runtime is not used after */
+  release?(): Promise<void>
 }
 
 type OpenRuntime = (
   folders: { folder: string; ort: string },
   progress: (loaded: number, total: number) => void,
+  model: string,
 ) => Promise<Runtime>
 
-/** handles requests one after the other; `post` sends a reply (with what it may transfer) */
+type Backend = 'webgpu' | 'wasm'
+
+/**
+ * A model's runtime on WebGPU (`gpu`) or WebAssembly that moves to WebAssembly when the GPU
+ * cannot open the model or fails to run a tile (a tile larger than the preview's can run out
+ * of GPU memory): the GPU session is released and the tile runs again on WebAssembly.
+ */
+export async function withFallback(
+  open: (backend: Backend) => Promise<Runtime & { release(): Promise<void> }>,
+  gpu: boolean,
+): Promise<Runtime & { release(): Promise<void> }> {
+  let current = gpu ? await open('webgpu').catch(() => open('wasm')) : await open('wasm')
+  return {
+    get backend() {
+      return current.backend
+    },
+    async run(input, height, width) {
+      try {
+        return await current.run(input, height, width)
+      } catch (error) {
+        if (current.backend !== 'webgpu') throw error
+        await current.release().catch(() => {})
+        current = await open('wasm')
+        return current.run(input, height, width)
+      }
+    },
+    release: () => current.release(),
+  }
+}
+
+/**
+ * Handles requests one after the other, and cancellations at once; `post` sends a reply
+ * (with what it may transfer). A long upscale (more than one tile) yields after each tile:
+ * the short requests that came meanwhile (a cut-out, a dialog's one-tile preview) run before
+ * its next tile, so Remove background or Select subject never waits for a whole job.
+ */
 export function cutoutHandler(
   open: OpenRuntime,
   post: (reply: CutReply, transfer?: Transferable[]) => void,
-): (request: CutRequest) => Promise<void> {
-  let runtime: Promise<Runtime> | null = null
-  let queue = Promise.resolve()
-  return (request) =>
-    (queue = queue.then(async () => {
-      const { id, width, height, data } = request
-      try {
-        runtime ??= open({ folder: request.folder, ort: request.ort }, (loaded, total) =>
-          post({ type: 'progress', id, loaded, total }),
+): (message: WorkerRequest | CancelRequest) => Promise<void> {
+  const models = new Map<string, Promise<Runtime>>()
+  /** the runtimes that ran once: their first run (a GPU's shader compile) is behind them */
+  const warm = new WeakSet<Runtime>()
+  const cancelled = new Set<number>()
+  const short: (() => Promise<void>)[] = []
+  const long: (() => Promise<void>)[] = []
+  let busy = false
+  const forget = (file: string) => {
+    const runtime = models.get(file)
+    models.delete(file)
+    void runtime?.then((r) => r.release?.()).catch(() => {})
+  }
+  /**
+   * the short requests waiting, now: first a turn of the worker's event loop, so the messages
+   * that came while a tile ran (WebAssembly runs it synchronously) are read, cancels among them
+   */
+  const runShort = async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    for (let job = short.shift(); job; job = short.shift()) await job()
+  }
+  const pump = async () => {
+    if (busy) return
+    busy = true
+    try {
+      for (let job = short.shift() ?? long.shift(); job; job = short.shift() ?? long.shift())
+        await job()
+    } finally {
+      busy = false
+    }
+  }
+
+  async function handle(request: WorkerRequest, between: () => Promise<void>) {
+    const { id, width, height, data } = request
+    const file = request.type === 'upscale' ? UPSCALE_MODEL_FILE : MODEL_FILE
+    try {
+      if (cancelled.has(id)) throw new DOMException('cancelled', 'AbortError')
+      let runtime = models.get(file)
+      if (!runtime) {
+        runtime = open(
+          { folder: request.folder, ort: request.ort },
+          (loaded, total) => post({ type: 'progress', id, loaded, total }),
+          file,
         )
-        const model = await runtime
-        const pixels: Pixels = { width, height, data }
-        const output = await model.run(modelInput(pixels), MODEL_SIZE)
-        const mask = subjectMask(output, width, height)
-        post({ type: 'mask', id, mask, backend: model.backend }, [mask.buffer])
-      } catch (error) {
-        runtime = null
-        post({ type: 'error', id, message: error instanceof Error ? error.message : String(error) })
+        models.set(file, runtime)
       }
-    }))
+      const model = await runtime
+      const pixels: Pixels = { width, height, data }
+      if (request.type === 'upscale') {
+        const result = await upscaleTiles(
+          (input, h, w) => model.run(input, h, w),
+          pixels,
+          request.scale,
+          {
+            onTiles: (done, total) => post({ type: 'tiles', id, done, total }),
+            stop: () => cancelled.has(id),
+            between,
+            warm: warm.has(model),
+          },
+        )
+        warm.add(model)
+        post({ type: 'upscaled', id, ...result, backend: model.backend }, [result.data.buffer])
+        return
+      }
+      const output = await model.run(modelInput(pixels), MODEL_SIZE, MODEL_SIZE)
+      warm.add(model)
+      const mask = subjectMask(output, width, height)
+      post({ type: 'mask', id, mask, backend: model.backend }, [mask.buffer])
+    } catch (error) {
+      // a cancelled request's page no longer listens; a failed model is opened again
+      if (!cancelled.has(id)) forget(file)
+      post({ type: 'error', id, message: error instanceof Error ? error.message : String(error) })
+    } finally {
+      cancelled.delete(id)
+    }
+  }
+
+  return (message) => {
+    if (message.type === 'cancel') {
+      cancelled.add(message.id)
+      return Promise.resolve()
+    }
+    const request = message
+    const isShort = request.type === 'cut' || tilePlan(request.width, request.height).length === 1
+    return new Promise<void>((resolve) => {
+      const job = () => handle(request, isShort ? async () => {} : runShort).then(resolve)
+      ;(isShort ? short : long).push(job)
+      void pump()
+    })
+  }
 }

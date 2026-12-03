@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's rail flyouts and options-bar menus (docs/spec/image-editor.md, Code layout).
-import type { RailGroup, ToolId } from '../tools/registry'
+import { hasFlyout, type RailGroup } from '../tools/registry'
 import { choose } from './commands'
 import type { EditorState } from './state.svelte'
 
@@ -27,11 +27,18 @@ export function popupKey(ed: EditorState, e: KeyboardEvent): boolean {
     opener?.focus()
     return true
   }
-  const rows = [...(ed.popup?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? [])]
+  const rows = [
+    ...(ed.popup?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? []),
+  ]
   const at = rows.indexOf(document.activeElement as HTMLElement)
   const move = { ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity }[e.key]
   if (move === undefined || !rows.length) return false
-  const next = move === -Infinity ? 0 : move === Infinity ? rows.length - 1 : (at + move + rows.length) % rows.length
+  const next =
+    move === -Infinity
+      ? 0
+      : move === Infinity
+        ? rows.length - 1
+        : (at + move + rows.length) % rows.length
   rows[next]!.focus()
   return true
 }
@@ -50,16 +57,14 @@ void import('@gladoffice/ui/press-menu').then((module) => (press = module))
 
 export function pressGroup(ed: EditorState, e: PointerEvent, group: RailGroup) {
   if (e.button !== 0 || !press) return
-  if (group.tools.length < 2) return
+  if (!hasFlyout(group)) return
   press.startPress(e, {
     current: ed.activeGroup === group.group.id,
     open: () => openFlyout(ed, group),
     chooseTrigger: () => void choose(ed, ed.shownTool(group).id),
-    chooseItem: (item) => {
-      closePopups(ed)
-      void choose(ed, (item as HTMLElement).dataset.peFlyoutTool as ToolId)
-    },
-    itemOf: (element) => element.closest(`[data-pe-flyout="${group.group.id}"] [data-pe-flyout-tool]`),
+    // a row runs as its click does: a tool, or Crop's Smart Upscale & Enhance…
+    chooseItem: (item) => (item as HTMLElement).click(),
+    itemOf: (element) => element.closest(`[data-pe-flyout="${group.group.id}"] [role^="menuitem"]`),
   })
 }
 

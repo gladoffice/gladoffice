@@ -12,7 +12,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { QrCode, Search } from 'lucide'
-  import { t } from '../../i18n'
+  import { locale, t } from '../../i18n'
   import { ICON_WEIGHTS } from '../../types'
   import {
     ICON_WEIGHT_LABELS,
@@ -23,6 +23,7 @@
     phosphorMarkup,
     type LucideIcons,
   } from '../../icons/library'
+  import { iconWords, searchIconNames } from '../../icons/search'
   import { createIconImage, createQrImage, paintAccent } from '../../utils/generated'
   import { designScale, insertElements } from '../actions'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -30,12 +31,7 @@
 
   const MAX_RESULTS = 120
 
-  /** "ArrowUpRight", "arrow-up-right" → "arrow up right" for display and search */
-  const words = (name: string) =>
-    name
-      .replace(/([a-z])([A-Z0-9])/g, '$1 $2')
-      .replace(/-/g, ' ')
-      .toLowerCase()
+  const words = iconWords
   /** "CircleCheck" → "circle-check" (Phosphor's names) */
   const kebab = (name: string) => words(name).replace(/ /g, '-')
 
@@ -75,13 +71,7 @@
       const featured = FEATURED_ICONS.map((n) => (choice.library === 'lucide' ? n : kebab(n)))
       return featured.filter((n) => have.has(n)).slice(0, expanded ? undefined : 18)
     }
-    const hits = all.filter(
-      (n) =>
-        words(n).includes(q) || n.toLowerCase().replace(/-/g, '').includes(q.replace(/\s+/g, '')),
-    )
-    // names that start with the query first
-    hits.sort((a, b) => Number(!words(a).startsWith(q)) - Number(!words(b).startsWith(q)))
-    return hits.slice(0, MAX_RESULTS)
+    return searchIconNames(all, q, locale.current).slice(0, MAX_RESULTS)
   })
 
   /** a Phosphor icon drawn in the panel: the duotone layer at 0.2 */

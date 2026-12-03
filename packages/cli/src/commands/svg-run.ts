@@ -7,6 +7,7 @@ import {
   describeSvgObject,
   drawingFile,
   drawingSummary,
+  newChecks,
   newDrawing,
   openDrawing,
   svgChanges,
@@ -176,10 +177,12 @@ async function apply(
   const project = result.project
   const created = result.records.flatMap((record) => record.created ?? [])
   const warnings = result.records.flatMap((record) => record.warnings ?? [])
+  const checks = newChecks(drawing.project, project)
   const detail = {
     ops: ops.length,
     ...aliasedDetail(aliased),
     ...(created.length ? { created } : {}),
+    ...(checks.length ? { checks } : {}),
     changes: svgChanges(drawing.project, project),
     ...(drawing.fromMetadata ? {} : { imported: true }),
   }

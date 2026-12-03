@@ -80,35 +80,6 @@ it('the motion guide follows the prompt language where translated, else English'
   expect(english.motion).not.toContain('data:image')
 })
 
-// Temporary: the design guide's first sentence lost the product name (owner rule, 2026-12-02);
-// its 19 translations (and the generated zh-TW) stay in place until Dot's TR34 retranslates
-// that sentence. Remove when TR34 lands (TODO.md).
-const STALE_UNTIL_TR34 = new Set(
-  [
-    'ar',
-    'cs',
-    'de',
-    'es',
-    'fr',
-    'he',
-    'hi',
-    'id',
-    'it',
-    'ja',
-    'ko',
-    'ms',
-    'nl',
-    'pl',
-    'pt',
-    'ru',
-    'th',
-    'vi',
-    'zh',
-    'zh-TW',
-  ].map((lang) => `${lang} guide#guide`),
-)
-const unexpectedStale = (stale: string[]) => stale.filter((item) => !STALE_UNTIL_TR34.has(item))
-
 it('every design guide translation was made from the English as it is now', () => {
   const english = guideEnglish()
   expect(Object.keys(english)).toEqual([...GUIDE_KEYS])
@@ -117,14 +88,7 @@ it('every design guide translation was made from the English as it is now', () =
   expect(english.review).toBe(REVIEW_REQUEST)
   expect(sourceHash(english.guide)).toMatch(/^[0-9a-f]{8}$/)
   expect(
-    unexpectedStale(staleGuides()),
+    staleGuides(),
     'run `bun tools/prompts/translate.ts stale` in packages/stylepick to list what to retranslate',
   ).toEqual([])
-})
-
-it('the TR34 allowance passes only the full guide of the listed languages', () => {
-  expect(STALE_UNTIL_TR34.size).toBe(20)
-  expect(unexpectedStale(['de guide#guide', 'zh-TW guide#guide'])).toEqual([])
-  const others = ['de guide#rules', 'de guide#review', 'fr guide#motion', 'xx guide#guide']
-  expect(unexpectedStale(['ja guide#guide', ...others])).toEqual(others)
 })

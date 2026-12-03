@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "सभी डोमेन में ऑपरेशन और guide के विषय खोजें",
   "4bedfbc1df7aecb5": "समूह या ऑपरेशन का नाम; slides के लिए design | spec; design के लिए design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "guide(\"music\") में दिए ऑपरेशन का बैच चलाकर .gladmusic की स्वर-लिपि बदलें। फ़ील्ड जानने के लिए पहले guide(\"music\", <group>) पढ़ें। ऑपरेशन उसी फ़ाइल के *_read टूल से मिले ID और इंडेक्स इस्तेमाल करते हैं। detail.check वैलिडेटर की जाँच में मिली बातों की गिनती बताता है। importScore के लिए out में नया आउटपुट पाथ चाहिए।",
-  "49ccca92e13eb6f0": "apply, conform apply: मूल फ़ाइल की जगह इस पाथ पर लिखें (importScore के लिए out या force चाहिए)"
+  "49ccca92e13eb6f0": "apply, conform apply: मूल फ़ाइल की जगह इस पाथ पर लिखें (importScore के लिए out या force चाहिए)",
+  "89c0df2fc5a07ae1": "केवल इस प्रकार की इमेज (photo, illustration, painted, texture, …)",
+  "cc9dea3fa6e06c46": "प्रस्तुति के पेजों की जगह उसका स्लाइड मास्टर और लेआउट (पेज 0 मास्टर है; फिर लेआउट, उनके प्लेसहोल्डर और स्लाइडें आती हैं); उन्हें masters ऑपरेशन से संपादित करें"
 }

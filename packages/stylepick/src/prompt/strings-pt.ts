@@ -350,4 +350,67 @@ export const PROMPT_PT: PromptStrings = {
       'world-contemporary': 'um só objeto das ruas e dos ecrãs dessa cultura',
     },
   },
+  check: {
+    strongest:
+      'Reserve os recursos mais marcantes do estilo para um único ponto de atenção inicial. Mantenha o corpo do texto e os detalhes pequenos simples e legíveis.',
+    share: 'cerca de {pct} %',
+    ratio: 'Escala tipográfica: cada tamanho é {ratio} vezes o tamanho imediatamente menor.',
+    tiers: {
+      display: 'Destaques',
+      heading: 'Títulos',
+      label: 'Rótulos',
+      body: 'Corpo do texto',
+    },
+    cases: {
+      upper: 'tudo em maiúsculas',
+      lower: 'tudo em minúsculas',
+      title: 'iniciais maiúsculas de título',
+      sentence: 'maiúsculas como em uma frase',
+      'small-caps': 'versaletes',
+    },
+    tier: '{tier}: {case}, espaçamento de letras {tracking} em, altura de linha {leading}',
+    title: 'Antes de concluir, confira',
+    colours: 'Apenas estas cores:',
+    shares: 'Apenas estas cores, cada uma abrangendo aproximadamente a proporção indicada da área:',
+    fonts: 'Apenas estas fontes e pesos: {fonts}.',
+    pairs: 'Corpo do texto apenas nestes pares de cores (4.5:1):',
+    large:
+      'Títulos e textos grandes também podem usar estes pares com pelo menos 3:1 de contraste:',
+    pair: '{fg} sobre {bg} ({ratio}:1)',
+    buttons:
+      'Rótulos de botão sobre {bg}: nenhuma cor atinge 4.5:1; a melhor é {fg}, com {ratio}:1, então use texto grande e em negrito.',
+    avoid: 'Nada disto',
+    preview:
+      'Se puder visualizar ou renderizar o resultado, examine-o e corrija tudo o que estiver fora destas regras.',
+  },
+  never: {
+    items: {
+      colour: 'Paletas de cores',
+      fonts: 'Combinações de fontes',
+      layout: 'Layouts',
+      motion: 'Movimento',
+      texture: 'Texturas',
+      ornaments: 'Ornamentos',
+      charts: 'Estilos de gráficos',
+    },
+    hues: 'Uma cor principal ou de destaque nestes tons: {hues}',
+    hue: {
+      red: 'vermelho',
+      orange: 'laranja',
+      yellow: 'amarelo',
+      green: 'verde',
+      cyan: 'ciano',
+      blue: 'azul',
+      purple: 'roxo',
+      pink: 'rosa',
+    },
+    flags: {
+      gradient: 'Preenchimentos em degradê',
+      shadow: 'Sombras de qualquer tipo',
+      'soft-shadow': 'Sombras suaves e difusas (sombras duras e deslocadas são permitidas)',
+      glow: 'Brilhos',
+    },
+    rounded: 'Cantos arredondados',
+    radius: 'Cantos arredondados com raio maior que {pct} % do lado menor',
+  },
 }

@@ -178,6 +178,8 @@ export default {
   'panels.properties': '속성',
   'panels.empty': '아직 아무것도 없습니다',
   'panels.bookmarkDefault': '{page}페이지',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': '현재 페이지에 책갈피 추가',
   'panels.bookmarkRename': '이름 바꾸기',
   'panels.bookmarkExpand': '‘{name}’ 펼치기',

@@ -279,7 +279,12 @@ export function singleHtmlFile(files: ExportFiles, pageFiles: string[]): string 
       for (const attr of [...el.attributes]) {
         if (attr.name === 'style' || attr.value.includes('url(#'))
           el.setAttribute(attr.name, cssIds(attr.value))
-        if (attr.name === 'for' || attr.name === 'aria-controls' || attr.name === 'aria-labelledby')
+        if (
+          attr.name === 'for' ||
+          attr.name === 'form' ||
+          attr.name === 'aria-controls' ||
+          attr.name === 'aria-labelledby'
+        )
           el.setAttribute(
             attr.name,
             attr.value

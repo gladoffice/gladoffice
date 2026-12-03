@@ -81,6 +81,8 @@ export function writeMotion(page: Page, ctx: WriteCtx): void {
           delay: k ? M.stagger : 0,
           trigger: 'auto',
           order: k,
+          // stop motion: held steps, not the effect's smooth easing
+          ...(M.easing ? { easing: M.easing } : {}),
         }
         o.el.animation = animation
       } else delete o.el.animation

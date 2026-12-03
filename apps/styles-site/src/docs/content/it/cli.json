@@ -287,5 +287,7 @@
   "cb949c8d68a93565": "create --blank/search: design, deck, site, app, video (determina l’esportazione e la modalità di presentazione; valore predefinito: design). Per create, website è un alias di site.",
   "443578dc1c5a6a11": "apply, conform --apply: salva qui invece di sovrascrivere il file di origine (importScore richiede --out o --force); create/open: il nuovo .gladmusic (obbligatorio); render: il file audio o della partitura (obbligatorio)",
   "d6e46d5e3ec79234": "Mostra il riferimento delle operazioni e le guide di design necessarie a un agente prima di scrivere operazioni o specifiche. Con il solo `guide` ottieni tutti i domini con i loro gruppi. Usa `guide search \"<words>\"` per trovare operazioni e argomenti o `guide style <style-id>` per leggere le linee guida o il prompt AI di uno stile visivo. Argomenti oltre ai gruppi: slides design|spec, design design|video-motion|fly-through-recipes|check|fonts.",
-  "4894dcdb30b357f1": "Cerca operazioni e argomenti di guide in tutti i domini"
+  "4894dcdb30b357f1": "Cerca operazioni e argomenti di guide in tutti i domini",
+  "6abe9c3e8a0c0129": "read: legge lo schema diapositiva e i layout di una presentazione anziché le sue pagine (la pagina 0 è lo schema; seguono i layout con i rispettivi segnaposto e diapositive). Per modificarli, usa le operazioni di masters",
+  "3429e42c3aa48c5e": "pictures: solo immagini di questo tipo (photo, illustration, painted, texture, …)"
 }

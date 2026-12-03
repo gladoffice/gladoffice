@@ -64,4 +64,12 @@ export const en = {
   alignBottom: 'Align bottom edges',
   // the notice while a filter runs on the whole layer (Filter menu, OK); {percent}: how much is done, as 40%
   applyingFilter: 'Applying the filter… {percent}',
+  // Image menu and the Crop flyout: the upscale dialog's row, its undo steps and its notice
+  // ("Smart" as Smart fill: a model on the device, no AI provider; owner, 2026-12-02)
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
+  upscaleAsNewLayer:
+    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+  upscaling: 'Upscaling…',
 }

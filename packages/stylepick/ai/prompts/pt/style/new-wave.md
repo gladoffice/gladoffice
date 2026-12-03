@@ -1,17 +1,18 @@
 ---
 id: new-wave
 dimension: style
-summary: "Campos de cor sobrepostos, faixas de meio-tom e blocos inclinados que quebram a grade de propósito, com acentos de néon sobre preto."
+summary: "Tipografia suíça que rompe a grade: linhas escalonadas sobre retículas sobrepostas de ciano, magenta e amarelo em papel claro."
+source: {"summary":"b76ac1b4","how":"1707996e","accent":"9e12618e","avoid":"b6e53884","prompt":"db33c938"}
 ---
 
 ## How it works
-Sobreponha campos de cor chapada, faixas de foto em meio-tom, papel quadriculado e pequenas marcas como rabiscos, pontos e triângulos. Quebre a grade de propósito: incline blocos de cinco a quinze graus, deixe os elementos se sobreporem e sair pela borda, desça as formas em degraus como uma escada. Trabalhe sobre preto ou branco com dois ou três acentos de néon, rosa-choque, amarelo elétrico ou azul vivo. Espalhe os elementos por todo o quadro, com pequenos intervalos.
+Comece com uma grade suíça e quebre-a de propósito. Disponha o texto em degraus, bem espaçado; misture tamanhos e pesos na mesma linha e enquadre ou sublinhe palavras com filetes grossos. Sobreponha retículas transparentes de ciano, magenta e amarelo para produzir novas cores na sobreimpressão, acrescente fragmentos de meio-tom grosso e incline alguns blocos levemente. Use papel claro como fundo, texto preto e desvios de registro visíveis.
 
 ## As an accent
-Aproveite apenas uma pilha inclinada de blocos sobrepostos com um acento de néon.
+Aproveite apenas uma linha de texto escalonada sobre retículas sobrepostas de ciano e magenta.
 
 ## Avoid
-Simetria centrada e arrumadinha, suavidade pastel, renderizações 3D, pores do sol e cromados synthwave, tantas camadas que o assunto desaparece.
+Néon sobre preto, brilhos, degradês, sombras projetadas suaves, pores do sol e cromados synthwave, simetria centralizada e certinha, tantas camadas que o texto fique ilegível.
 
 ## Image prompt template
-`Gráfico new wave dos anos 1980 mostrando {subject}: campos de cor chapada sobrepostos, faixas de meio-tom e texturas de papel quadriculado, blocos inclinados e sobrepostos que quebram a grade, pequenos rabiscos e triângulos, acentos de rosa-choque e amarelo elétrico sobre preto. Sem texto, sem logotipos, sem rostos.`
+`Arte gráfica new wave suíça dos anos 1980 com {subject}: retículas transparentes de ciano, magenta e amarelo em sobreimpressão, fragmentos de fotos em meio-tom grosso, blocos escalonados e filetes grossos sobre uma grade quebrada de propósito, fundo de papel off-white claro e desvios de registro visíveis. Sem texto, sem letras, sem logotipos, sem rostos.`

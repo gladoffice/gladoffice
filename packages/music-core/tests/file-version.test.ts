@@ -6,8 +6,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { readVersion } from '@gladoffice/gladformat/version'
 import Ajv2020 from 'ajv/dist/2020'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { applyMusicOps, parseMusicFile, readMusicFile, serializeText, type MusicDoc } from '../src'
+import { musicDocSchema } from '../src/file'
 import { gladmusicSchema } from '../src/file-schema'
 import { readMusicFileText } from '../src/file-text'
 import { FILE_MINOR, FILE_SCHEMA } from '../src/file-version'
@@ -91,6 +92,22 @@ describe('gladmusic versions', () => {
     // written back, it is this version's file: schema 2.0, what it did not know left out
     expect(serializeText(doc)).toBe(serializeText(sample()))
     expect(readMusicFile(serializeText(sample())).newer).toBeNull()
+  })
+
+  it('a newer minor drops all its unknown keys in one pass, not one score check per key', () => {
+    const file = json()
+    file.minor = 3
+    for (const track of file.tracks) track.colour = '#c04040'
+    file.lyricsFont = 'Serif'
+    const expected = sample()
+    const check = vi.spyOn(musicDocSchema, 'safeParse')
+    try {
+      expect(readMusicFile(text(file)).doc).toEqual(expected)
+      // one check finds every unknown key, the second passes
+      expect(check).toHaveBeenCalledTimes(2)
+    } finally {
+      check.mockRestore()
+    }
   })
 
   it('the synth version is written as 1, kept when higher, absent reads as 1 and must be a whole number', () => {

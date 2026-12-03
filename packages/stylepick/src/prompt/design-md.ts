@@ -28,7 +28,7 @@ import {
   type PromptStrings,
   type StylePromptData,
 } from './style-prompt'
-import { checkSection, PAIRS, ratioText, shareText, typeLines } from './style-fields'
+import { checkSection, LARGE_TEXT, PAIRS, ratioText, shareText, typeLines } from './style-fields'
 
 /** the palette role each colour token shows the share of */
 const TOKEN_ROLE: Partial<Record<ColourToken, string>> = {
@@ -96,7 +96,8 @@ export function composeDesignMd(
     for (const [fg, bg] of PAIRS) {
       const r = contrast(c[fg], c[bg])
       if (r >= AA) ok.push(`- ${fill(t.pair, pairText(fg, bg, r))}`)
-      else fail.push(`- ${fill(t.failing, pairText(fg, bg, r))}`)
+      // a pair from 3:1 is the final check's, for large text only; never forbid it outright
+      else if (!(s.check && r >= LARGE_TEXT)) fail.push(`- ${fill(t.failing, pairText(fg, bg, r))}`)
     }
     if (ok.length)
       pass.push(...(pass.length ? [''] : []), `${schemeName(sc)}${colon.trimEnd()}`, ...ok)
@@ -338,6 +339,7 @@ export function composeDesignMd(
         names: { light: t.lightScheme, dark: t.darkScheme },
         // a design guide ends with its own render-and-review request (styles-site.md, Prompt)
         preview: !o.guide,
+        scripts: o.fonts?.scripts ?? [],
       }),
     )
 

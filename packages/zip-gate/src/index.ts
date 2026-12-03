@@ -24,8 +24,10 @@
  */
 
 import { decompressionStream, streamBytes } from './byte-stream'
+import { readCentralDirectory } from './central-directory'
 
 export { decompressionStream, streamBytes } from './byte-stream'
+export { readCentralDirectory, type CentralEntry } from './central-directory'
 
 /** What the gates enforce; `DEFAULT_ZIP_LIMITS` is the default policy. */
 export interface ZipLimits {
@@ -89,13 +91,9 @@ interface ScannedPart {
   usize: number
   /** first byte of the (compressed) data inside the archive */
   dataStart: number
+  /** a trailing slash or the DOS directory attribute, as JSZip reads it */
+  directory: boolean
 }
-
-const EOCD_SIG = 0x06054b50
-const CENTRAL_SIG = 0x02014b50
-const LOCAL_SIG = 0x04034b50
-const ZIP64_LOCATOR_SIG = 0x07064b50
-const FLAG_ENCRYPTED = 0x1
 
 /**
  * The gate that actually holds against a forged central directory.
@@ -109,8 +107,10 @@ export async function assertZipInflatesWithinLimits(
   bytes: Uint8Array,
   limits: ZipLimits = DEFAULT_ZIP_LIMITS,
 ): Promise<void> {
-  const scanned = scanParts(bytes)
-  const parts = scanned.filter((part) => !part.name.endsWith('/'))
+  // read as JSZip reads it, ZIP64 included (central-directory.ts); the part count, directory
+  // entries included, is capped from the end record before any record is read
+  const scanned: ScannedPart[] = readCentralDirectory(bytes, limits.maxParts)
+  const parts = scanned.filter((part) => !part.directory)
   if (parts.length > limits.maxParts) {
     throw new Error(`zip rejected: ${parts.length} parts exceeds the ${limits.maxParts} limit`)
   }
@@ -131,93 +131,18 @@ export async function assertZipInflatesWithinLimits(
     }
   }
   // Directories carry no payload and JSZip's own gate does not count them. One that
-  // inflates to anything is refused: other unzippers (fflate) inflate it all the same.
+  // declares or inflates to anything is refused: other unzippers inflate it all the same,
+  // and fflate's unzipSync allocates what it declares (templates, compressed MusicXML), so
+  // a directory may declare 0 bytes only and adds nothing to the declared limits.
   for (const part of scanned) {
-    if (!part.name.endsWith('/')) continue
+    if (!part.directory) continue
+    if (part.usize !== 0)
+      throw new Error(
+        `zip rejected: directory entry ${part.name} declares ${part.usize} uncompressed bytes`,
+      )
     if (part.csize > 0 && !(await inflatesToNothing(bytes, part)))
       throw new Error(`zip rejected: directory entry ${part.name} carries data`)
   }
-}
-
-/**
- * Reads the central directory of an archive already in memory.
- *
- * Deliberately local to this module and free of Node builtins: the engines'
- * renderer bundles reach this file, and richer readers — built on `node:fs`,
- * `node:zlib` and `Buffer` — cannot be tree-shaken out of those bundles once
- * something actually calls into them, which fails the browser build on Vite's
- * externalized stubs. Only the five fields the gate uses are read, and every
- * offset is bounds-checked against the file before it is touched.
- */
-function scanParts(bytes: Uint8Array): ScannedPart[] {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  const at = (i: number, width: number): number =>
-    width === 4 ? view.getUint32(i, true) : view.getUint16(i, true)
-  const end = bytes.byteLength - 22
-  if (end < 0) throw new Error('zip: end of central directory not found')
-  let eocd = -1
-  for (let i = end; i >= Math.max(0, end - 0xffff); i--) {
-    if (at(i, 4) === EOCD_SIG) {
-      eocd = i
-      break
-    }
-  }
-  if (eocd < 0) throw new Error('zip: end of central directory not found')
-  if (eocd >= 20 && at(eocd - 20, 4) === ZIP64_LOCATOR_SIG) {
-    throw new Error('zip: zip64 archives are not supported')
-  }
-  const count = at(eocd + 10, 2)
-  const cdSize = at(eocd + 12, 4)
-  const cdOffset = at(eocd + 16, 4)
-  if (count === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff) {
-    throw new Error('zip: zip64 archives are not supported')
-  }
-  if (cdOffset > bytes.byteLength || cdSize > bytes.byteLength - cdOffset) {
-    throw new Error('zip: corrupt central directory')
-  }
-  const parts: ScannedPart[] = []
-  let pos = cdOffset
-  for (let i = 0; i < count; i++) {
-    if (pos + 46 > cdOffset + cdSize || at(pos, 4) !== CENTRAL_SIG) {
-      throw new Error('zip: corrupt central directory')
-    }
-    const flags = at(pos + 8, 2)
-    if (flags & FLAG_ENCRYPTED) throw new Error('zip: encrypted entries are not supported')
-    const nameLen = at(pos + 28, 2)
-    const extraLen = at(pos + 30, 2)
-    const commentLen = at(pos + 32, 2)
-    const nameStart = pos + 46
-    if (nameStart + nameLen > cdOffset + cdSize) {
-      throw new Error('zip: corrupt central directory')
-    }
-    const localOffset = at(pos + 42, 4)
-    const rawName = bytes.subarray(nameStart, nameStart + nameLen)
-    parts.push({
-      // latin1 keeps byte-for-byte round-tripping of the non-UTF8 names Word and
-      // JSZip accept; the string is only ever used to name a rejection.
-      name: decodeLatin1(rawName),
-      method: at(pos + 10, 2),
-      csize: at(pos + 20, 4),
-      usize: at(pos + 24, 4),
-      dataStart: localOffset,
-    })
-    pos = nameStart + nameLen + extraLen + commentLen
-  }
-  // The local header's own lengths win: they may differ from the central copy.
-  for (const part of parts) {
-    if (part.dataStart + 30 > bytes.byteLength || at(part.dataStart, 4) !== LOCAL_SIG) {
-      throw new Error(`zip: corrupt local header for ${part.name}`)
-    }
-    const start = part.dataStart + 30 + at(part.dataStart + 26, 2) + at(part.dataStart + 28, 2)
-    if (start > bytes.byteLength || part.csize > bytes.byteLength - start) {
-      throw new Error(
-        `zip: entry ${part.name} declares ${part.csize} bytes at ${start}, ` +
-          `outside the ${bytes.byteLength}-byte archive`,
-      )
-    }
-    part.dataStart = start
-  }
-  return parts
 }
 
 /** A directory entry is empty only if it inflates to no byte, whatever it declares. */
@@ -279,11 +204,4 @@ function underDeclared(part: ScannedPart, cause?: unknown): Error {
       'but inflates past that',
   )
   return cause === undefined ? error : Object.assign(error, { cause })
-}
-
-/** UTF-8 with the high bytes preserved, matching what JSZip does with names. */
-function decodeLatin1(bytes: Uint8Array): string {
-  let out = ''
-  for (const byte of bytes) out += String.fromCharCode(byte)
-  return out
 }

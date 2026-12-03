@@ -61,7 +61,8 @@ import {
 import { documentLanguage } from '../../template-rules/detect-lang.mjs'
 import { documentText } from '../../layout/direction'
 import { sfxWav } from '@gladoffice/music-core/sfx'
-import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
+import { dataUrlBytes } from '@gladoffice/platform/base64'
+import { documentSounds, soundKey } from '../../sound/sounds'
 import { siteFileName, siteHeadTags, sitePageTitle } from '../../site/settings'
 import { standardExportDoc, taxonomySlugs } from '../../site/standard-export'
 import type { EffectSound } from '../../types'
@@ -207,8 +208,16 @@ export function buildHtmlFiles(
   for (const [key, src] of [
     ['share', site?.shareImage],
     ['favicon', site?.favicon],
-  ] as const)
-    if (src) files.set((sitePictures[key] = siteFileName(key, src)), dataUrlBytes(src))
+  ] as const) {
+    if (!src) continue
+    // an SVG opened by its address would run its own script in the site's origin: the
+    // favicon stays a data URL, and no social site draws an SVG share picture
+    if (/^data:image\/svg\+xml[;,]/i.test(src)) {
+      if (key === 'favicon') sitePictures.favicon = src
+      continue
+    }
+    files.set((sitePictures[key] = siteFileName(key, src)), dataUrlBytes(src))
+  }
   const colors = designPalette(doc)
   // loops play a few periods and rest (docs/spec/motion.md, 1.5)
   const timelines = doc.pages.map((p) => boundLoops(buildTimeline(p, pageContext(doc, p))))
@@ -351,7 +360,7 @@ export function buildHtmlFiles(
               },
         })
         // a hive's cells as a CSS grid (docs/spec/auto-layout.md, Honeycomb)
-        const hive = hiveMarkup(sem.page, f.markup)
+        const hive = hiveMarkup(sem.page, f.markup, { app: kind === 'app' })
         markups[i] = hive.markup
         css[i] =
           FLOW_CSS +

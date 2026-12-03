@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fromBase64 } from '@gladoffice/platform/base64'
+// decoded here, not fetched: the app's CSP leaves `data:` out of `connect-src` (every picture
+// of a Docs EPUB was lost)
+import { dataUrlBytes } from '@gladoffice/platform/base64'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Docs' and Code & Text's EPUB export (docs/spec/viewers.md, E-book › Docs and Markdown
@@ -38,21 +40,6 @@ export function firstHeading(html: string): string {
 const XHTML = 'http://www.w3.org/1999/xhtml'
 const DROP =
   'script,noscript,iframe,frame,object,embed,form,input,button,select,textarea,video,audio,style,link,meta,base'
-
-/**
- * A `data:` URL's bytes, decoded here: the app's CSP leaves `data:` out of `connect-src`,
- * so `fetch` refuses it in the browser (every picture of a Docs EPUB was lost).
- */
-function dataUrlBytes(src: string): Uint8Array {
-  const comma = src.indexOf(',')
-  if (comma < 0) throw new TypeError('Malformed data: URL')
-  const head = src.slice(5, comma)
-  const body = src.slice(comma + 1)
-  if (/;base64$/i.test(head)) {
-    return fromBase64(body.replace(/\s+/g, ''))
-  }
-  return new TextEncoder().encode(decodeURIComponent(body))
-}
 
 async function picture(src: string): Promise<{ bytes: Uint8Array; mediaType: string } | null> {
   if (!/^(data|blob):/i.test(src)) return null

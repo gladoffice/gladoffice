@@ -705,6 +705,16 @@ export const en = {
   'bones.attachedTo': 'Attached to {name}',
   'bones.ikDrivenTrack': 'Solved by IK: this rotation track is ignored while the constraint exists',
   'bones.showBones': 'Show bones',
+  // Onion skin and motion paths (docs/spec/svg-bones.md)
+  'menu.view.onionSkin': 'Onion skin',
+  'menu.view.motionPaths': 'Motion paths',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Show or hide the onion skin (Animate mode)',
+  'onion.settings': 'Onion skin',
+  'onion.before': 'Before',
+  'onion.after': 'After',
+  'onion.every': 'Every',
+  'onion.frames': 'frames',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Motion',
   'bones.motionHint': 'Motion: animate the character from the playhead',

@@ -75,7 +75,7 @@ describe('style data translations', () => {
   it('jobs cover what is left: the prose fields in a data-only language, the pattern elsewhere', () => {
     const map = loadFragments(ROOT, DATA_LANGS)
     const styles = [...map.keys()].filter((k) => k.startsWith('en/style/')).length
-    expect(styles).toBe(1113)
+    expect(styles).toBe(1126)
     for (const unit of pendingUnits(map, 'fr'))
       expect(Object.keys(unit.en), unit.id).toEqual(['prompt'])
     // whatever is still untranslated (none, or fields a merge rejected) is a style's prose

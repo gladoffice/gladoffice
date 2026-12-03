@@ -352,8 +352,11 @@ colour and size and undo brings the text back`.
   transformed text opens transformed (CSS `transform` on the live box, about its place), so
   the typing shows scaled, turned or flipped where the lettering is; committing redraws it
   with the same transform, so a moved, scaled and edited text stays where it was. Layer styles (a stroke among them) and the Text options' stroke and shadow are
-  not pixel edits and keep it a text layer. Changing the picture's size keeps the text's
-  source as before. A duplicate of a text layer is a text layer too. Texts the AI's
+  not pixel edits and keep it a text layer. A resize by the same factor on both sides (Image
+  size with its proportions kept, Smart Upscale) scales the text's source with the picture in
+  the same step (its place, its sizes, its box), so the next edit draws it at its new size
+  (owner decision, 2026-12-03); a resize that changes the proportions, a crop, a canvas size and
+  a rotation keep the source as before. A duplicate of a text layer is a text layer too. Texts the AI's
   `text` op draws and Recognize text's lines are text layers too (one run each).
   **Saving** (owner, 2026-11-23): PSD is the editor's only layered format, and a text
   layer saves there as a Photoshop **type layer** (`src/formats/psd-text.ts`) together with
@@ -625,7 +628,10 @@ browser, none in the desktop app, which carries the model`, `tests/ai-fill-mode.
     is every model pixel over a selected pixel, grown by one pixel), runs the model in a worker
     of its own (`src/ai-fill.worker.ts`), scales the answer back and writes only the selected
     pixels, mixed in by the selection's value; alpha is kept. A big hole in a big photo comes
-    back softer than PatchMatch's fill.
+    back softer than PatchMatch's fill. The worker is shared by every Picture tab and its
+    replies carry no request id, so fills queue and run one at a time; a queued fill's Cancel
+    ends it at once (`two fills at once (two tabs) each get their own answer from the shared
+worker`).
   - The model sits beside Remove Background's in the models' versioned folder
     (`cutout/<hash>/`) and runs on the build's one onnxruntime-web 1.31.1 (`ort/<hash>/`,
     `@gladoffice/heavy-files/ort`, opened as Remove Background opens it; architecture.md, Heavy
@@ -721,7 +727,7 @@ before Zoom out and H and Z still choose them`.
 | Marquee    | M      | Rectangle select, Ellipse select                                  |
 | Lasso      | L      | Lasso, Polygonal lasso, Magnetic lasso                            |
 | Select     | W      | Select by colour                                                  |
-| Crop       | C      | Crop                                                              |
+| Crop       | C      | Crop; Smart Upscale & Enhance… (a command, below a separator)     |
 | Eyedropper | I      | Colour picker                                                     |
 | Healing    | J      | Spot healing brush, Healing brush, Patch, Content-aware fill      |
 | Brush      | B      | Brush                                                             |
@@ -786,7 +792,7 @@ options bar is a slider field`.
   Layer (Rasterize layer only, owner 2026-11-23; the Layers panel's other commands could join
   it later), Filter (each pack's filters).
   **The Image menu has submenus** (owner decision, 2026-11-21; Photoshop's Image menu):
-  **Adjustments ▸** | Image size…, Canvas size…, Fit canvas to content | **Image rotation ▸**
+  **Adjustments ▸** | Image size…, Smart Upscale & Enhance…, Canvas size…, Fit canvas to content | **Image rotation ▸**
   | Remove background…, Recognize text (OCR)… | Insert from image library… (what other
   packs add to the Image menu, after the owner's list). Adjustments holds every adjustment
   in Photoshop's order and groups: Brightness/Contrast…, Levels…, Curves… | Hue/Saturation…,
@@ -1427,7 +1433,10 @@ thumbnails, the history's tiles, export and the AI see its pixels unchanged.
   ops) rasterizes it in its own undo step: `PictureDoc.begin` drops the layer's shape (or a text layer's source) when
   the edit's step is made and the step brings it back on undo (one place, as the lock).
   Changing the picture's size (crop, image and canvas size, rotate the image) rasterizes
-  the shape layers in that step too. Painting the layer's mask is not a pixel edit of the
+  the shape layers in that step too, except a resize by the same factor on both sides (Image
+  size with its proportions kept, Smart Upscale): it scales each shape's geometry and stroke
+  width with the picture, in the same step, and the layer stays a shape (owner decision,
+  2026-12-03; `resizeUniform`, `src/size/resize.ts`). Painting the layer's mask is not a pixel edit of the
   shape.
 - **Layer › Rasterize layer** (`data-command="image.layer.rasterize"`, the menu bar's
   Layer menu, after Image): enabled when the active layer is a shape or a text layer; it
@@ -1580,7 +1589,7 @@ style dialog show on the canvas and undo in one step`
 - **Vertical text:** an orientation toggle in the Text options; columns run top to bottom,
   the lines right to left; Latin letters stay upright (`writing-mode: vertical-rl`,
   `text-orientation: mixed`) as the browser sets them.
-- **Effects:** Stroke (width 0–50 px, colour) and Shadow (offset x and y, blur, colour,
+- **Effects:** Stroke (width 0–250 px, Photoshop's largest, so a stroke scaled with the picture keeps its width when drawn again and in a PSD; colour) and Shadow (offset x and y, blur, colour,
   opacity), set in the Text options and drawn when the text is committed.
 - **Runs in vertical text** (2026-11-23): each piece is drawn in its run's font, size and
   colour; a column is as wide as 1.25 times the largest size in it, the columns placed
@@ -1782,7 +1791,19 @@ decodes to the same pixels and a Deflate TIFF opens again`.
 - **Image size…** (Image menu): width and height in pixels, percent, and Keep proportions
   (on). Resizes every layer with high-quality smoothing (`imageSmoothingQuality = 'high'`,
   stepped halving when shrinking below half) through the step that changes the picture's
-  size. One undo step. The dialog loads on use.
+  size. One undo step. With the proportions kept the text and shape layers keep their sources,
+  scaled (Layer model › Shape layers; Tools › Text stays editable): a text's place and sizes and
+  every length of its Text options (the stroke's width, the shadow's offset and blur), a
+  shape's geometry and stroke. The side typed last is the master (Keep proportions on): its
+  factor scales the sources and the other side is rounded from it, so 100 × 300 with the height
+  200 is 67 × 200 and still a uniform resize (the factor is the dialog's, never worked out again
+  from the rounded side). The factor is a fraction (the side typed over the picture's, or the
+  percent over 100) and every side is rounded from it by one expression (`ofRatio`), the
+  dialog's, the AI's and the uniform check's, so 640 × 480 with the width 338 is 338 × 254 and
+  uniform. A resize is uniform only when its factor gives both sides, rounded:
+  a side capped at the largest one (`MAX_SIDE`), or an AI's percent that disagrees with its
+  sides, changes the proportions, and the sources are handled as for such a resize. The dialog
+  loads on use.
 - **Rotate and flip the image** (Image menu, after Image size…; owner decision,
   2026-11-13, usability review finding 1.3): five rows, **Rotate 90° left**, **Rotate 90°
   right**, **Rotate 180°**, **Flip horizontally** and **Flip vertically** (the Move tool's
@@ -1854,6 +1875,269 @@ picture as it is`. **Its place** (owner decision, 2026-11-20): right under Canva
   rotation submenu (Menus beside File). Acceptance (`tests/image-size.test.ts`): `the Image
 menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and
 Recognize text…`.
+- **Smart Upscale & Enhance…** (Image menu, in the group of the sizes right after Image size…;
+  owner decision, 2026-11-18, approved for Alpha; named "AI Upscale & Enhance" until the
+  owner's decision of 2026-12-02: it runs a model on the device and needs no AI provider, so,
+  like Smart fill, it carries neither the AI mark nor "AI" in its name (ai.md, AI mark); the
+  undo steps are "Smart Upscale" and "Smart Enhance". Search commands finds the menu row as
+  every menu row, and also by its English aliases, AI upscale, AI enhance, super resolution,
+  sharpen, HD and the like (`packages/ui/src/command-search/aliases/image/en.ts`); the AI op's
+  note lists them with their Chinese equivalents): makes a low-resolution, blocky or JPEG-damaged
+  picture larger and sharper with Real-ESRGAN's small general model (realesr-general-x4v3,
+  SRVGGNetCompact, 1.2 M parameters, BSD-3-Clause weights; the training data is DF2K and OST,
+  DIV2K's terms say "academic research purpose only", accepted by the owner on 2026-11-18 with
+  the data disclosed on /licenses, in NOTICE and in ASSET-MODIFICATIONS.md). One model, run in
+  Remove Background's worker (`@gladoffice/cutout`, `./upscale`: the one-click cut-out and the
+  upscaler share that worker and its opened runtime; the AI fill has a worker of its own), on
+  WebGPU when the device has a real adapter, else WebAssembly, and WebAssembly when the GPU
+  cannot open the model.
+  - **Files** (architecture.md, Heavy files on use): the model,
+    `realesr-general-x4v3_fp16.onnx` (2.4 MB), is in git beside U²-Net small in
+    `packages/cutout/assets/` (it is about U²-Net's size; the AI fill's 14 MB model is a release
+    pack instead) and is served from the models' versioned folder (`cutout/<hash>/`,
+    `apps/web/config/heavy-files.ts`); the runtime is the build's one onnxruntime-web 1.31.1
+    (`ort/<hash>/`, `@gladoffice/heavy-files/ort`), so a runtime Remove background, the AI fill
+    or speech downloaded serves the upscaler too. The first use downloads about 5 MB (the
+    model and the WebAssembly runtime as they travel compressed; about 7 MB with the WebGPU
+    runtime); the offline cache keeps them. The installed full web app keeps the model with
+    Remove background's and the WebAssembly runtime (`offline-plan.json`, shell.md, Install;
+    `apps/web/config/offline-plan.ts`), so it works offline before its first use there too
+    (owner decision, 2026-12-02). The desktop app carries them and downloads
+    nothing (`filesInApp`, no first-use note). `packages/cutout/tools/convert-upscale.py`
+    records how the weights were converted (provenance; the build does not run it).
+  - **Loading** (Budgets): nothing of it is in the editor's first open. The menu row is built
+    with the menu rows (`src/editor/menu-rows.ts`); the Crop flyout's row is a few lines of the
+    flyout; their strings are late strings (`src/late/`: `upscaleEnhance`, `upscale`,
+    `enhance`, `upscaling`). The command (`src/size/upscale-command.ts`), the dialog and its
+    strings (`@gladoffice/cutout/upscale-dialog`, the cut-out's dictionaries, which also hold the
+    background job's words: `upscaleWorking`, `upscaleProgress`, `upscaleCloseStops`), the
+    worker and the model load on first use. The first open carries only the Crop flyout's
+    arrow, the editor's yielding of its keys to another package's modal (`aria-modal`), the
+    background job's Escape rule and the tab's `onBusy` hand-over. The command, the step, the dialog, its client and the tile maths
+    are one chunk, `upscale` (`apps/web/config/shared-helpers.ts`, `upscaleParts`; the AI's
+    `upscale` op loads it too), and the page side it shares with Remove background (the
+    cut-out's client and the channel to the worker) is one chunk, `cutout-client`. Acceptance
+    (`apps/web/tests/shared-helpers.test.ts`): `its command, dialog, client and tile maths are
+one chunk on use; the worker side stays out`.
+  - **The dialog** (the shared dialog frame, like Remove background): two modes, **Upscale**
+    (**2×** or **4×**) and **Enhance (keep size)** (the same size, sharper and with the blocks
+    and JPEG noise cleaned; an option of this dialog rather than a menu row of its own, since
+    it is the same model and the same steps), the size before and after ("640 × 480 px →
+    1280 × 960 px"), a before/after preview of a 96 px crop at the layer's centre (shown at
+    the result's scale, nearest-neighbour for the before half, over a checkerboard), and the
+    first-use note with its download size, as Remove background's: "Downloads about 5 MB,
+    once": what is not stored yet of the model (about 2.4 MB) and of the runtime of the backend
+    that will run it (about 2.6 MB for WebAssembly, 5.2 MB for WebGPU; Remove background, the AI
+    fill or speech may have stored it, and a runtime served in pieces counts once every piece
+    is stored); none once both are stored or in the desktop app. The
+    preview's after half has the alpha the job writes at the chosen scale (bilinear from the
+    layer's, as the worker's), so a thin opaque line stays opaque at Keep size. The
+    preview runs as soon as the dialog opens (downloading on first use, as Remove background
+    does) and is what Apply commits: the crop runs with the 34 px margin of real neighbours a
+    tile of the job has (its own part kept), and with the layer's own alpha. A choice whose
+    result would be above the editor's largest side (`MAX_SIDE`, 4096 px) is disabled with
+    the reason ("Too large: at most 4096 px a side"). **Cancel**, **Close**, Escape and a click
+    outside close it and change nothing (in another editor's Edit image modal too: Escape closes
+    this dialog only, and the modal is left as it was); nothing runs yet but the preview. A failed download
+    says so ("The model could not be downloaded. Check the connection and try again.") with
+    **Try again**, which runs the preview again; a device that cannot run the model says "Upscale
+    does not work on this device." The editor gives its keys to the dialog while it is open
+    (a key pressed in it, marked `data-upscale`, is never an editor shortcut; the Edit image
+    modal that holds the editor keeps every shortcut), and Tab stays in it (wraps at its ends).
+    While it loads and is open the editor is busy, as during a long action: no key, paste,
+    drop or press edits the picture behind it. The row acts on the layer active when it is
+    chosen, whatever is chosen while its code loads.
+  - **The estimate** (owner decision, 2026-12-02): once the preview has run, the dialog says
+    how long the chosen mode takes here, "About 3 min on this device" (`upscaleEstimate`; the
+    time in the UI language's units, `Intl.NumberFormat` minutes, or seconds under a
+    minute): the preview's model time per input pixel (the worker reports it) times the input
+    pixels the job runs, each tile counted with its margin (`workPixels`,
+    `upscale-tiles.ts`). A fresh session's first run (a GPU's shader compile, the session's
+    warm-up) is left out: the preview's one tile then runs once more for its time, and a longer
+    job's rate is the other tiles'. On WebAssembly a 1024 × 768 photo takes minutes (2026-12-02, 4
+    threads under load: about 5 min for 2× or 4×), so the number matters.
+  - **Running in the background** (owner decision, 2026-12-02): **Apply** closes the dialog and
+    the job runs on while the user keeps working. The editor's notice line shows its
+    progress, "Upscaling… 3 of 12, about 2 min left" (`upscaleProgress`: tiles done of tiles,
+    the time left from the time the done tiles took, the dialog's estimate before the first),
+    with the notice's **Cancel**, which stops the job's tiles and changes nothing (the worker
+    goes on with a queued Remove background at once). Escape does not cancel it: Escape belongs
+    to the work the user does meanwhile. Choosing the row again while it runs joins it
+    (shell.md, Long actions: the notice shows again; nothing new starts), and so does choosing it
+    while its dialog loads or is open (one dialog, one job). Another long action
+    takes the notice while it runs; the job's progress comes back with its next tile. Closing
+    the tab asks first, through the shell's confirm (`EditorContext.onBusy`,
+    `upscaleCloseStops`: "Smart Upscale & Enhance is still running. Closing the tab stops it,
+    and the picture is not changed."); closing the editor (the tab, or the Edit image modal of
+    another editor, which does not ask) stops the dialog and the job. A failure says why in
+    the notice for a few seconds (the download, or the device) and changes nothing; nothing
+    is ever thrown on the page.
+  - **What it changes:** the active stack layer as it was when the row was chosen (the
+    layer's own pixels, never its mask when the mask is the paint target), as Remove
+    background does (the model sees that layer only, so a layered picture keeps its other
+    layers' own content). The result waits until no edit is under way (a text box, or its
+    commit still drawing while its font loads, which then counts as a change of the layer; a pending
+    operation, a mode, another long action, an open dialog, a press on the canvas: a stroke or
+    a drag goes on to its release) and is then applied in one undo step; an editor closed
+    meanwhile is never changed:
+    - **The layer and the canvas are as they were:** with 2× or 4× the canvas grows to fit:
+      every other pixel layer and every mask is resized as Image size resizes them (the other
+      text and shape layers keep their sources, scaled), and the
+      layer is replaced by the model's result, in one undo step named "Smart Upscale"
+      through the step that changes the picture's size (`doc.resize`). Enhance (keep size)
+      changes that layer's pixels only (one undo step, "Smart Enhance"). The result carries
+      the layer's own alpha, sampled bilinearly at the new size by the worker (Keep size keeps
+      it as it is), so the page never resizes the layer itself and takes the worker's buffer as
+      it is (a 1024 px layer at 4× holds one 64 MiB buffer for the result, not three). A
+      shape or text layer is rasterized in the same undo step (its source dropped; Undo
+      brings it back), so a later text edit cannot redraw it at its old size.
+    - **The layer was changed, locked or deleted meanwhile** (its pixels, or a text's or a
+      shape's source even when its pixels stayed the same): the result never overwrites it
+      (Keep size included), and the notice says why for a few seconds (`upscaleAsNewLayer`:
+      "The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the
+      result is a new layer."). It is
+      added as a new layer named after the step ("Smart Upscale"), above the layer and in its
+      group, or at the top when the layer is gone, in one undo step; with 2× or 4× the canvas grows first as
+      above. Chosen over a question: nothing the user did meanwhile is lost, no dialog
+      interrupts their work, and one Undo removes the result.
+    - **The canvas changed size meanwhile** (a crop, Image size, a rotation): the result is
+      added as a new layer the same way, scaled down to fit and centred as an inserted
+      picture is (`fitInto`), and the canvas keeps its size.
+      The step names are late strings in the user's language, as Rotate by angle's. A group or
+      an adjustment layer as the active layer: the row is disabled; a locked layer refuses with
+      the lock's notice. A pending edit is applied first, as for Rotate. The AI's `upscale` op
+      runs in its batch and is applied at once (no background job); it resolves the stack layer
+      too, its `scale` is the enum 1, 2 or 4 in the schema (3 is refused before the batch runs),
+      and stopping the run stops the worker's tiles and commits nothing (the batch rolls back).
+      **Busy** (coordinator decision, 2026-12-03): a lock with named owners (`hold(owner)`,
+      `release(owner)`: an agent's run, the Upscale dialog and its result going in, a fill, a
+      filter…); one owner's release never ends another's hold, and a tool's or a mode's code
+      loading has its own flag (`loadingTool`, which also refuses a press), never the lock.
+      *Landed* (`landed`): every edit that awaits is tracked while it lands (`pending`: a
+      text commit or restyle waiting for its font, the Text tool's box opening, a paste's or a
+      drop's decode, Add picture, Make shape, a release still running such as Patch's,
+      Rasterize, which acts on the layer active at the click after the restyles before it); a
+      PDF page chooser replaced (before it shows too) or closed answers Cancel, so no import
+      waits for it; a press while a release still runs is not taken. In this
+      order, again until nothing is left: the press held ends first, as its release would,
+      through the tool's own path (a stroke committed as painted so far, a tool's `up` such as
+      Blur's, the press's selection step such as the wand's, Move's drag rendered before a
+      paste landing can apply its frame); the tracked edits land; then what is open is applied
+      (`finishPending`: a text box, the Move frame, a mode). Apply and Open in a new tab in Edit
+      image read the picture after it. *Save* never runs during a long action, and is one
+      itself: every Save (Ctrl/⌘+S, the menu, an AI's, a copy in another format) is landed
+      first, before the picture is known to be unchanged, and waits while any long action
+      holds the editor (an agent's batch until it ends or rolls back, Smart Upscale & Enhance's
+      dialog and its result going in); then, after a Save As's options are confirmed, it
+      quiesces (`quiesce('save')`) and encodes under its own hold, released once the bytes are
+      made, so the document saved is the settled one and nothing changes it meanwhile. The
+      picture is unchanged when the step on top of its history is the one it was saved at (a
+      place, never a count: a step taken after undoing past it is a change), and a save marks
+      the place its picture was read at, so an edit made while the bytes are written stays
+      unsaved. A recovery copy is declined while busy and taken once it ends, and never ends a
+      held press. The Brush's Rasterize question, like the Layer menu's row, acts on the layer
+      it was asked for. *Start:* a long action
+      first **quiesces** (`quiesce`: landed, and no other long action holds the editor; an
+      agent's batch and Repeat Filter alike, Repeat Filter one after another); only then does
+      it hold the lock and open its undo group, so nothing earlier joins it. A run stopped while
+      it waits (for a held tool's release too) holds nothing and applies nothing. *While held:*
+      the whole editor is inert but what is marked `data-busy-exempt` (the job's notice with its
+      Cancel, Smart Upscale & Enhance's and Remove Background's dialogs; `inertExcept`), which
+      covers every control (menus and Feather, options, mode buttons, Layers column, frame
+      strip, canvas), mounted then or later (an agent's `makeAnimation` mounts the frame strip
+      during the batch); the keys, which come to the window, are checked first of all, before a
+      dialog's Enter (only the view's and Escape work; such a dialog keeps its own), and paste
+      and drops are refused.
+  - **Engine** (`packages/cutout/src/upscale-tiles.ts`, pure): the model is native ×4. The
+    picture is cut into tiles of 256 px, each run with a 34 px margin of real neighbours
+    (the model's whole receptive field: 34 3×3 convolutions), and only the tile's own part of
+    the output is kept, so the result is exactly the whole-picture result: no seams and no
+    blending, and the same input always gives the same bytes on one backend. 2× and Keep
+    size average each 2×2 or 4×4 block of the ×4 output (an area filter, the supersampled
+    result), tile by tile, so memory stays at one tile's ×4 output. A faster 2× (the model
+    on a half-size input) was measured and not adopted (2026-12-02, five photos, 256×192 →
+    512×384 against the originals): about 4× faster, but 3.2 dB PSNR and 0.125 SSIM below the
+    averaged ×4 (25.6 dB / 0.77 against 28.8 dB / 0.89). The model reads colours
+    only: before it runs, every fully transparent pixel takes the colour of its nearest visible
+    pixel (`bleedColours`, a breadth-first fill), so colours hidden under transparency leave
+    no fringe on visible pixels; a picture with no transparent pixel is left as it is, with
+    nothing allocated.
+  - **The worker** (`src/protocol.ts`, `src/worker.ts`): one request at a time, but a long
+    upscale (more than one tile) yields after each tile (coordinator decision, 2026-12-02): a
+    turn of the worker's event loop reads the messages that came while the tile ran
+    (WebAssembly runs it synchronously; a cancel among them stops the job), then the short
+    requests that came meanwhile (a cut-out for Remove background or Select subject, a
+    dialog's one-tile preview) run before its next tile, so they never wait for a whole job. The
+    page's `cancel` of a request stops its tiles before the next one, so a queued request runs at
+    once. WebGPU on a real adapter, else WebAssembly; a GPU that fails a tile (a large tile
+    can run out of GPU memory after the small preview ran) has its session released and the
+    model moves to WebAssembly for that tile and the rest (`withFallback`). The page ends the
+    worker after two minutes with no request (`src/channel.ts`), so the runtime's WebAssembly
+    memory goes with it; the next request starts a new one.
+  - **What it cannot do** (the dialog's help line says it in one sentence): it makes
+    edges and textures look sharp; it does not recover detail that is not in the picture. A
+    censoring mosaic stays a mosaic with smoother blocks; a face of a few dozen pixels gets
+    plausible but invented, painterly features; text below about 8 px a letter stays
+    unreadable. There is no face-specific model (GFPGAN's training data, FFHQ, is CC BY-NC-SA).
+  - **Left tool rail:** the Crop group's flyout lists **Smart Upscale & Enhance…** after Crop,
+    under a separator: a one-shot command that opens the same dialog (it is not a tool and
+    never becomes the group's shown tool). The Crop group shows its flyout arrow for it; a
+    press on Crop released on the row runs it, as a release on a tool chooses that tool; the
+    flyout names the letter C only (there is no next tool for ⇧C).
+    Acceptance (`packages/cutout/tests/upscale-tiles.test.ts`): `tiles with a margin of the
+receptive field cover the picture exactly once`, `the area filter halves a 4x tile to 2x and
+quarters it to the same size`, `a choice above the largest side is refused`, `the worker
+answers with tiles done and the upscaled picture`, `the estimate counts each tile with its
+margin`, `durations read in minutes, or seconds under a minute`, `hidden colours leave no
+fringe, and the result keeps the picture’s alpha`, `a cancel stops the tiles while another
+request waits`, `a GPU that fails a tile moves the model to WebAssembly`, `a cut-out asked
+while an upscale runs answers between its tiles`, `a fresh session's first tile is left out of
+the estimate (its warm-up)`, `the worker is ended after a while with no request, freeing its
+memory`, `a cancelled upscale with another request waiting
+tells the worker to stop its tiles`, `a cancelled upscale stops the worker and resolves
+nothing`; (`packages/cutout/tests/client.test.ts`) `Smart Upscale & Enhance's first-use note
+counts only what is not stored yet`, `the first-use note counts the runtime of the backend that
+will run (WebGPU's is larger)`, `a runtime stored in pieces counts once every piece is stored`; (`packages/cutout/tests/upscale-dialog.test.ts`) `the Keep size preview shows the alpha the
+job keeps, not the 4x one averaged`, `Tab stays in the dialog: past the last control it wraps to
+the first`, `a choice above the largest side is
+disabled with the reason`, `Cancel and Escape close it and change nothing`, `Apply closes it
+with the scale chosen and the estimate`, `the preview shows the alpha the job keeps`, `a failed
+download offers a retry`, `the first-use note keeps its size while the download runs, whatever
+the worker counts` (one number, `firstUseMegabytes`; the progress bar is a share of the
+worker's own count); (`packages/cutout/tests/upscale-model.test.ts`, onnxruntime-web
+    WebAssembly in Node) `the model upscales a small picture 4x and tiled equals whole` (with
+    colours hidden under transparency changing no visible pixel); (`tests/upscale.test.ts`)
+    `upscaling 2x resizes every layer and replaces the active one in one undo step`, `keep size
+changes only the active layer`, `the row is off on a group and the Crop flyout runs the same
+command`, `a press on Crop released on its command row runs it`, `the mask as the paint
+target: the layer is upscaled, never its mask`, `the editor leaves its keys to the dialog
+while it is open`, `inside a modal that holds the editor (Edit image) its keys still work`, `the job runs in the background with its progress and Cancel, and Escape
+does not stop it`, `choosing the row again while it runs joins it`, `choosing the row again
+while its dialog loads opens one dialog`, `a layer changed
+meanwhile gets the result as a new layer above it in one undo step`, `a layer locked meanwhile
+is never written: the result is a new layer, and the notice says why`, `a canvas that changed
+size meanwhile gets the result fitted as a new layer`, `closing the tab asks while it runs`, `a
+text layer is rasterized in the same undo step`, `a stroke held while the job ends is never cut: the
+result waits for its release`, `while a long action runs (an agent's upscale), nothing the
+person does changes the picture`, `a tool's code loading during an agent's run never ends its
+hold: the canvas stays shut`, `a press held when an agent's edit starts ends as its release would:
+a stroke, Blur's, the wand's selection`, `an agent's edit starts after a text commit waiting for
+its font: the text never joins it`, `a press held is a reason for a recovery copy to wait: held()
+until its release`, `a step taken after undoing back from the saved one is a change, the same number of steps or not`, `marked saved at the point its picture was read: a step after it stays a change` (`core.test.ts`), `Save As encodes under its own hold, after its options are confirmed: nothing changes the picture meanwhile`, `a dialog request replaced before it shows is answered as cancelled at once (a second PDF page chooser)`, `a press while a release is still running is not taken: no half-started press`, `the question's Rasterize acts on the layer it was asked for, whichever is chosen meanwhile` (`shape-layers.test.ts`), `Save with a stroke still held on an unchanged file saves the stroke, not the file as opened`, `Save during an agent's batch waits until it has ended, and saves what is left (stopped: rolled back)`, `the PDF page chooser, replaced by another or closed, answers Cancel: no import waits for it`, `a dialog marked data-busy-exempt that mounts while the editor is busy takes input (Remove Background)`, `Rasterize acts on the layer active at the click, after the edits before it land`, `a Move drag held while a paste decodes is rendered first, then the paste lands (Busy)` (`clipboard.test.ts`), `pressed twice, the second waits for the first: each blurs what the one before left` (Repeat Filter, `filters.test.ts`), `is under way until its layer is made: Apply and Save wait for it (ctx.track)` (Make shape, `pen.test.ts`), `Apply and Save read the picture only after a text waiting for its font has landed (landed)`, `a run stopped while it waits for another long action applies nothing and holds nothing`, `a Move drag held when a run starts is rendered where it was dragged before its frame is applied`, `a paste still decoding when a run starts lands before it`, `a control mounted while the editor is busy takes no input either`, `Enter never applies a dialog's OK while the editor is busy`, `starts as every long action does: what is under way lands first (quiesce)` (Repeat Filter, `filters.test.ts`), `a text commit still drawing (its font loading) when Enhance ends:
+the result is a new layer, the text kept`, `while the dialog is open, no key or paste outside it reaches the picture`,
+    `a group's layer changed meanwhile gets the result inside its group`, `a text whose source
+changed meanwhile, with the same pixels, keeps its source: the result is a new layer`, `the
+layer active at the click is the one upscaled, whatever is chosen while the code loads`, `an
+editor closed just before the result arrives is never changed`, `upscaling 2x scales the other
+text layers' sources with the picture`; (`tests/image-modal-keys.test.ts`) `Escape in a
+dialog opened inside Edit image closes that dialog, not the modal`; (`tests/agent.test.ts`) `upscale's scale is 1,
+2 or 4 in the schema, and 3 is refused before the batch runs`, `an agent upscale the run
+stopped while it ran commits nothing`; (`apps/web/tests/offline-plan.test.ts`) `the full web
+app keeps the upscale model`, `the
+full web app keeps the models' code: Smart Upscale & Enhance runs offline on first use` (the
+    chunks of the cut-out's and the upscale's code with the models worker, `modelCode`, beside
+    the models in `offline-plan.json`); E2E (`e2e/web/image-editor-upscale.spec.ts`): `Image › Smart
+Upscale & Enhance 2x doubles the picture in the background and one undo restores it`.
 - OpenEXR and Radiance HDR come later. Batch convert, resize and compress is the conversions
   work (conversions.md, Batch images), built on these exports.
 - The Image kind's file pickers and the system file handlers list the new types (shell.md,
@@ -1869,7 +2153,14 @@ and a page of a PDF open in the Image tab and the picture saves as TGA`;
 image editor's first open` covers the new modules.
 
 More acceptance, moved from conversions.md (`packages/image-editor/tests/`): `image size
-resizes every layer and keeps proportions` (`image-size.test.ts`), `the quality slider
+resizes every layer and keeps proportions`, `a resize that keeps the proportions scales the
+text and shape sources with the picture, in one step` (the Text options' lengths too), `a
+resize that changes the proportions keeps the text source and rasterizes the shapes, as
+before`, `Keep proportions with the height typed: the height is the master, the sources still
+scale`, `a resize capped at the largest side is not uniform: the sources are handled as for one
+that changes the proportions`, `Keep proportions: the check rounds as the dialog does (640 × 480,
+width 338 is 338 × 254, uniform)`, `a text stroke scaled up keeps its width when drawn again and in a
+PSD (up to 250 px)` (`image-size.test.ts`), `the quality slider
 changes the encoded size` (`quality.test.ts`), `ICO holds PNG pictures at 16, 32, 48 and
 256` (`ico.test.ts`), `BMP is 32-bit BGRA and reads back` (`bmp.test.ts`), `an animated GIF
 opens with one layer per frame` and `Export frames writes one PNG per layer into a ZIP`
@@ -2226,7 +2517,10 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     outlines, below), which paint the layer's pixels too, never its mask; **edit text** of
     an existing text layer and editable **shape layers** of every kind of the shape tools
     (Layer extras and shape layers, below);
-  - **picture:** remove background; insert a library picture as a layer (a name from the
+  - **picture:** remove background; upscale (`upscale {scale: 1 | 2 | 4, layer?}`, the same
+    model and steps as Smart Upscale & Enhance; 1 is Enhance (keep size); a result above 4096 px
+    a side is rejected with that reason; like the cut-out it needs its model, which runs in
+    the app, so the CLI rejects it with that reason); insert a library picture as a layer (a name from the
     existing `picture_search`), or in the app a picture the user attached to the message
     (`insertPicture {name: "attachment:<index>"}`, owner-approved 2026-11-30): a PNG, JPEG
     or WebP checked by its bytes, decoded by the editor's own codec and added as a new
@@ -2477,6 +2771,7 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `the preview shows transparency over a checkerboard and says its transparent share`
 - `the guide says fill, gradient and shape paint pixels, never the mask`
 - `remove background that changes nothing is rejected with that reason`
+- `upscale doubles the picture through the agent and rejects a result above the largest side`
 - Retouch ops (`packages/image-editor/tests/agent-retouch.test.ts`, CLI
   `packages/cli/tests/image.test.ts`): `the retouch ops paint the same pixels as the tools
 for the same stroke`, `clone stamp copies from the source at the first point's offset,

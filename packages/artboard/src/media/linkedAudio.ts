@@ -27,6 +27,10 @@ const EXTENSIONS: Record<string, string> = {
   'audio/x-flac': 'flac',
   'audio/ogg': 'ogg',
   'audio/opus': 'opus',
+  // the sound of an audio-only video file (media/import.ts): its container's own extension,
+  // which the shell routes to the Audio editor
+  'audio/quicktime': 'mov',
+  'audio/webm': 'webm',
 }
 
 const clipById = (id: string): MediaElement | undefined => {

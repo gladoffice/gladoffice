@@ -287,5 +287,7 @@
   "cb949c8d68a93565": "create --blank/search: design, deck, site, app, video(내보내기와 프레젠테이션 방법을 결정하며 기본값은 design). 만들 때 website는 site의 별칭입니다.",
   "443578dc1c5a6a11": "apply, conform --apply: 원본을 덮어쓰지 않고 여기에 기록합니다(importScore에는 --out 또는 --force가 필요함). 만들거나 열 때는 새 .gladmusic 파일을 지정해야 하며, 렌더링할 때는 오디오 또는 악보 파일을 지정해야 합니다.",
   "d6e46d5e3ec79234": "에이전트가 작업이나 명세를 작성하기 전에 필요한 작업 참조와 디자인 가이드를 출력합니다. `guide`만 실행하면 모든 영역과 해당 그룹을 나열합니다. `guide search \"<words>\"`로 작업과 주제를 찾거나 `guide style <style-id>`로 시각 스타일의 설명이나 AI 프롬프트를 읽으세요. 그룹 외 주제로 slides design|spec과 design design|video-motion|fly-through-recipes|check|fonts가 있습니다.",
-  "4894dcdb30b357f1": "여러 영역에서 작업과 guide 주제 검색"
+  "4894dcdb30b357f1": "여러 영역에서 작업과 guide 주제 검색",
+  "6abe9c3e8a0c0129": "read: 프레젠테이션의 페이지 대신 슬라이드 마스터와 레이아웃을 확인합니다(0페이지에는 마스터가 나오고, 그 뒤에 각 레이아웃과 해당 자리 표시자 및 슬라이드가 이어집니다). 편집하려면 masters 작업을 사용합니다.",
+  "3429e42c3aa48c5e": "pictures: 지정한 유형의 이미지만 선택합니다(photo, illustration, painted, texture, …)"
 }

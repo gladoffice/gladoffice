@@ -280,9 +280,10 @@ export const kindRegistry = {
     feature: 'svg',
   },
   // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC is decoded by
-  // the browser but not written back, Opus is (the Ogg Opus type)
+  // the browser but not written back, Opus is (the Ogg Opus type); .gladaudio is the
+  // editor's own project, a file or a folder (docs/format/gladaudio.md)
   audio: {
-    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus'],
+    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus', 'gladaudio'],
     typical: 3,
     saves: 'wav',
     openOnly: ['aac'],
@@ -299,6 +300,7 @@ export const kindRegistry = {
       'audio/x-flac',
       'audio/ogg',
       'audio/opus',
+      'application/vnd.gladoffice.audio+zip',
     ],
   },
   // the viewers (docs/spec/viewers.md, Kinds), never on a Home card, in the Other viewers
@@ -410,8 +412,9 @@ export const kindRegistry = {
   hex: { extensions: [], typical: 0, viewer: true, mimeTypes: [] },
 } satisfies Record<EditorKind, KindEntry>
 
-// the "Open with" table: formats more than one editor opens (open-with-choices.ts)
-export { openWithChoices, type OpenWithChoice } from './open-with-choices'
+// the "Open with" table: formats more than one editor opens; with its .ts extension, because
+// Node reads this file directly (tools/check-web-build/first-open-time.mjs)
+export { openWithChoices, type OpenWithChoice } from './open-with-choices.ts'
 
 /** the kinds whose entry has `viewer: true` */
 export type ViewerKindOf<R = typeof kindRegistry> = {
@@ -859,6 +862,12 @@ export const kindBuild = {
       },
       ...pdfOutput,
     ],
+    onUseAfterOpen: [
+      {
+        module: /\/apps\/music\/src\/hum\/HumRecord\.svelte$/,
+        why: 'Record melody: its dialog, capture and analysis, with the Worker its code names (music/hum.md), so a first offline use finds them',
+      },
+    ],
   },
   image: {
     source: '/packages/image-editor/src/shell.svelte.ts',
@@ -872,7 +881,17 @@ export const kindBuild = {
     ],
   },
   // the SVG editor (svg-editor.md, Shell)
-  svg: { source: '/apps/svg/src/index.ts', mount: 'page', firstOpenMs: 1270 },
+  svg: {
+    source: '/apps/svg/src/index.ts',
+    mount: 'page',
+    firstOpenMs: 1270,
+    onUseAfterOpen: [
+      {
+        module: /\/apps\/svg\/src\/anim-overlay\//,
+        why: 'the onion skin and motion paths (View menu; svg-bones.md)',
+      },
+    ],
+  },
   // the viewers and Audio (viewers.md, Budgets)
   audio: {
     source: '/apps/audio/src/index.ts',

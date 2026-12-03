@@ -178,4 +178,168 @@ describe('regressions', () => {
     expect(plain.has('parts/docProps/app.xml')).toBe(false)
     expect(unzipSync(gladsheetToXlsx(plain))['docProps/app.xml']).toBeUndefined()
   })
+
+  it('a shared-string cell in XML the codec keeps verbatim keeps its text', () => {
+    // a prefixed sheetData is kept as XML; its cells' string indexes must not outlive the table
+    const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+    const z = unzipSync(xlsxOf({ sheets: [{ name: 'S', cells: { A1: 1 } }] }))
+    z['xl/worksheets/sheet1.xml'] = strToU8(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${MAIN}" xmlns:x="${MAIN}"><x:sheetData><x:row r="1"><x:c r="A1" t="s"><x:v>1</x:v></x:c><x:c r="B1" t="s"><x:v>0</x:v></x:c></x:row></x:sheetData></worksheet>`,
+    )
+    z['xl/sharedStrings.xml'] = strToU8(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><sst xmlns="${MAIN}" count="2" uniqueCount="2"><si><t>First</t></si><si><r><rPr><b/></rPr><t>Bold</t></r><r><t xml:space="preserve"> rest</t></r></si></sst>`,
+    )
+    z['xl/_rels/workbook.xml.rels'] = strToU8(
+      strFromU8(z['xl/_rels/workbook.xml.rels']!).replace(
+        '</Relationships>',
+        '<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>',
+      ),
+    )
+    z['[Content_Types].xml'] = strToU8(
+      strFromU8(z['[Content_Types].xml']!).replace(
+        '</Types>',
+        '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>',
+      ),
+    )
+    const back = unzipSync(gladsheetToXlsx(xlsxToGladsheet(zipSync(z))))
+    const sheet = strFromU8(back['xl/worksheets/sheet1.xml']!)
+    const table = back['xl/sharedStrings.xml'] ? strFromU8(back['xl/sharedStrings.xml']) : ''
+    const items = table.split('<si>').length - 1
+    for (const m of sheet.matchAll(/t="s"[^>]*>\s*<(?:x:)?v>(\d+)</g))
+      expect(Number(m[1])).toBeLessThan(items)
+    const text = (sheet + table).replace(/<[^>]+>/g, '')
+    expect(text).toContain('First')
+    expect(text).toContain('Bold rest')
+    expect(sheet).toMatch(/<x:c r="A1" t="inlineStr"><x:is><x:r><x:rPr><x:b\/>/)
+  })
+
+  it('an inline string keeps its namespace when the table used its prefix for another', () => {
+    // the sheet names SpreadsheetML x, the table names a vendor namespace x: the copied
+    // declaration must not land on <x:is> and rebind it (retro-hardening review r5)
+    const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+    const z = unzipSync(xlsxOf({ sheets: [{ name: 'S', cells: { A1: 1 } }] }))
+    z['xl/worksheets/sheet1.xml'] = strToU8(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${MAIN}" xmlns:x="${MAIN}"><x:sheetData><x:row r="1"><x:c r="A1" t="s"><x:v>0</x:v></x:c></x:row></x:sheetData></worksheet>`,
+    )
+    z['xl/sharedStrings.xml'] = strToU8(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><sst xmlns="${MAIN}" xmlns:x="urn:example:vendor" count="1" uniqueCount="1"><si><r x:tag="1"><t>Hello</t></r></si></sst>`,
+    )
+    z['xl/_rels/workbook.xml.rels'] = strToU8(
+      strFromU8(z['xl/_rels/workbook.xml.rels']!).replace(
+        '</Relationships>',
+        '<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>',
+      ),
+    )
+    z['[Content_Types].xml'] = strToU8(
+      strFromU8(z['[Content_Types].xml']!).replace(
+        '</Types>',
+        '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>',
+      ),
+    )
+    const back = unzipSync(gladsheetToXlsx(xlsxToGladsheet(zipSync(z))))
+    const sheet = strFromU8(back['xl/worksheets/sheet1.xml']!)
+    const is = /<x:is\b[^>]*>[\s\S]*?<\/x:is>/.exec(sheet)?.[0] ?? ''
+    expect(is).toContain('Hello')
+    // no element in the inline string rebinds x; the vendor attribute keeps its namespace
+    expect(is).not.toMatch(/xmlns:x=/)
+    const vendor = /xmlns:(\w+)="urn:example:vendor"/.exec(is)?.[1]
+    expect(vendor).toBeDefined()
+    expect(is).toContain(`${vendor}:tag="1"`)
+  })
+
+  const MAIN_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+  it.each([
+    [
+      'prefixed',
+      `<x:sst xmlns:x="${MAIN_NS}" count="1" uniqueCount="1"><x:si><x:t>Hello</x:t></x:si></x:sst>`,
+    ],
+    // the default namespace and x name the same URI: an unprefixed si with a prefixed t
+    [
+      'mixed-prefix',
+      `<sst xmlns="${MAIN_NS}" xmlns:x="${MAIN_NS}" count="1" uniqueCount="1"><si><x:t>Hello</x:t></si></sst>`,
+    ],
+    // and a rich-text run with a vendor attribute whose namespace is declared on the run
+    [
+      'mixed-prefix rich-text',
+      `<sst xmlns="${MAIN_NS}" xmlns:x="${MAIN_NS}" count="1" uniqueCount="1"><si><x:r xmlns:v="urn:example:vendor" v:tag="1"><x:t>Hello</x:t></x:r></si></sst>`,
+    ],
+    // the vendor namespace declared on the table, used by a run (retro review round 4)
+    [
+      'mixed-prefix table-declared',
+      `<sst xmlns="${MAIN_NS}" xmlns:x="${MAIN_NS}" xmlns:v="urn:example:vendor" count="1" uniqueCount="1"><si><x:r v:tag="1"><x:t>Hello</x:t></x:r></si></sst>`,
+    ],
+    [
+      'unprefixed table-declared',
+      `<sst xmlns="${MAIN_NS}" xmlns:v="urn:example:vendor" count="1" uniqueCount="1"><si><r v:tag="1"><t>Hello</t></r></si></sst>`,
+    ],
+  ])('a %s shared-string table comes back as valid XML', (_, sst) => {
+    const z = unzipSync(xlsxOf({ sheets: [{ name: 'S', cells: { A1: 1 } }] }))
+    z['xl/worksheets/sheet1.xml'] = strToU8(
+      strFromU8(z['xl/worksheets/sheet1.xml']!).replace(
+        /<c r="A1"[^]*?<\/c>/,
+        '<c r="A1" t="s"><v>0</v></c>',
+      ),
+    )
+    z['xl/sharedStrings.xml'] = strToU8(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>${sst}`,
+    )
+    z['xl/_rels/workbook.xml.rels'] = strToU8(
+      strFromU8(z['xl/_rels/workbook.xml.rels']!).replace(
+        '</Relationships>',
+        '<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>',
+      ),
+    )
+    z['[Content_Types].xml'] = strToU8(
+      strFromU8(z['[Content_Types].xml']!).replace(
+        '</Types>',
+        '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>',
+      ),
+    )
+    const back = unzipSync(gladsheetToXlsx(xlsxToGladsheet(zipSync(z))))
+    const table = strFromU8(back['xl/sharedStrings.xml']!)
+    // every prefix used is declared: the table's own root declares only the default namespace
+    expect(table).not.toMatch(/<x:/)
+    expect(table).toMatch(/<si(?: xmlns:v="[^"]*")?>(?:<r[^>]*>)?<t>Hello<\/t>/)
+    for (const [, prefix] of table.matchAll(/[<\s]([\w.-]+):[\w.-]+(?=[\s=/>])/g))
+      if (prefix !== 'xmlns' && prefix !== 'xml') expect(table).toContain(`xmlns:${prefix}=`)
+  })
+
+  it('only SpreadsheetML cells are turned inline, not an extension element of the same name', () => {
+    const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+    const ext =
+      '<extLst><ext uri="{00000000-0000-0000-0000-000000000001}" xmlns:vendor="urn:example:vendor"><vendor:c t="s"><vendor:v>0</vendor:v></vendor:c></ext></extLst>'
+    const z = unzipSync(xlsxOf({ sheets: [{ name: 'S', cells: { A1: 1 } }] }))
+    z['xl/worksheets/sheet1.xml'] = strToU8(
+      strFromU8(z['xl/worksheets/sheet1.xml']!).replace('</worksheet>', `${ext}</worksheet>`),
+    )
+    z['xl/sharedStrings.xml'] = strToU8(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><sst xmlns="${MAIN}" count="1" uniqueCount="1"><si><t>Hello</t></si></sst>`,
+    )
+    z['xl/_rels/workbook.xml.rels'] = strToU8(
+      strFromU8(z['xl/_rels/workbook.xml.rels']!).replace(
+        '</Relationships>',
+        '<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>',
+      ),
+    )
+    const back = unzipSync(gladsheetToXlsx(xlsxToGladsheet(zipSync(z))))
+    expect(strFromU8(back['xl/worksheets/sheet1.xml']!)).toContain(
+      '<vendor:c t="s"><vendor:v>0</vendor:v></vendor:c>',
+    )
+  })
+
+  it('a frozen pane with a split that is not a finite number does not hang the reader', () => {
+    const x = rewrite(
+      xlsxOf({ sheets: [{ name: 'S', cells: { A1: 1 } }] }),
+      'xl/worksheets/sheet1.xml',
+      (s) =>
+        s.replace(
+          '<sheetData>',
+          '<sheetViews><sheetView workbookViewId="0"><pane xSplit="1e400" ySplit="2" state="frozen"/></sheetView></sheetViews><sheetData>',
+        ),
+    )
+    const f = xlsxToGladsheet(x)
+    expect(strFromU8(unzipSync(gladsheetToXlsx(f))['xl/worksheets/sheet1.xml']!)).toContain(
+      'topLeftCell="A3"',
+    )
+  }, 5000)
 })

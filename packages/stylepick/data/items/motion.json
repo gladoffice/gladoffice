@@ -604,6 +604,7 @@
    },
    "stagger": 160,
    "emphasis": null,
+   "easing": "steps(4)",
    "transition": {
     "effect": "dissolve",
     "duration": 300
@@ -673,6 +674,7 @@
    },
    "stagger": 160,
    "emphasis": null,
+   "easing": "steps(4)",
    "transition": {
     "effect": "dissolve",
     "duration": 300

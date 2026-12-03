@@ -33,7 +33,7 @@ export function spotHeal(ctx: ToolContext, fill?: Fill): RetouchHandler {
       const { doc } = ctx
       const box = area && bounds(area.coverage, doc.width, doc.height)
       if (!area || !box) return ctx.draw()
-      ctx.busy = true
+      ctx.hold('spot-heal')
       ctx.notice(ctx.t('patching'))
       // the notice's Cancel and Escape stop it: no step, the layer as it was
       const signal = ctx.cancellable()
@@ -53,7 +53,7 @@ export function spotHeal(ctx: ToolContext, fill?: Fill): RetouchHandler {
       } catch (error) {
         ctx.notice(isPlatformCancellation(error) ? '' : ctx.t('patchFailed'))
       } finally {
-        ctx.busy = false
+        ctx.release('spot-heal')
         ctx.draw()
       }
     },

@@ -118,5 +118,10 @@
   "0a843fed330264c4": "Saca un elemento del flujo, define sus restricciones o lo fija durante el desplazamiento",
   "4a02176984da885c": "Cambios para tabletas o móviles: ocultación, orden, tamaño, texto, menú, accordion, fila con swipe, relación de recorte ratio, llamada a la acción fija, reset",
   "c1cb75eba208f790": "Hace adaptable una página web: convierte una página sin diseño automático al diseño automático, sin mover elementos",
-  "6546315a341d537f": "Enviar por separado. Sustituye una plantilla (16 MiB en total). Devuelve los identificadores de las páginas rellenadas en el orden de las filas."
+  "6546315a341d537f": "Enviar por separado. Sustituye una plantilla (16 MiB en total). Devuelve los identificadores de las páginas rellenadas en el orden de las filas.",
+  "6923bcfbfd8b2ee5": "patrón de diapositivas y diseños",
+  "5de2ca2cc3a9f29b": "Edita el patrón de diapositivas y los diseños como en la vista Patrón de diapositivas. Las diapositivas reflejan los cambios (formas del patrón en cada diapositiva, marcadores de posición recolocados y con el estilo actualizado, fondos heredados)",
+  "becacc265d2d58a6": "Añade un diseño de diapositiva y devuelve su identificador (created) para setSlideLayout",
+  "4ea6ff72ae3647c7": "Cambia el nombre de un diseño de diapositiva (layout)",
+  "784c30ddab6dbd12": "Elimina un diseño de diapositiva (layout) que ninguna diapositiva use (la presentación conserva al menos un diseño)"
 }

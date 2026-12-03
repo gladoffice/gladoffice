@@ -681,6 +681,15 @@ export default {
   'bones.ikDrivenTrack':
     'Rozwiązywane przez IK: ta ścieżka obrotu jest ignorowana, dopóki istnieje ograniczenie',
   'bones.showBones': 'Pokaż kości',
+  'menu.view.onionSkin': 'Onion skin',
+  'menu.view.motionPaths': 'Motion paths',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Show or hide the onion skin (Animate mode)',
+  'onion.settings': 'Onion skin',
+  'onion.before': 'Before',
+  'onion.after': 'After',
+  'onion.every': 'Every',
+  'onion.frames': 'frames',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Ruch',
   'bones.motionHint': 'Ruch: animuj postać od głowicy odtwarzania',

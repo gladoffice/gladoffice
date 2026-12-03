@@ -60,5 +60,6 @@
   "ffde6ee4797b6343": "- 文本不符合语法、`extensions`外出现未知键、类型错误、未知`format`，或`schema`不是2（见“版本与扩展”）。\n- 音轨或段落标识符重复、音轨名为`bar`、`form`指定了未知段落、小节对象的键既不是音轨标识符也不是`bar`、段落`patterns`中的标识符不属于自动伴奏音轨，或段落`mix`中的标识符不属于任何音轨。\n- 伴奏型与音轨角色不符；音符音轨含有`role`或`pattern`；自动伴奏音轨缺少上述字段或含有`clef`。若只是已知预设中出现该预设不支持的参数名，仍能打开：保留参数名，播放时不生效，检查工具会报告。\n- 时值超出允许范围（单附点用于全音符至三十二分音符（32nd），双附点用于全音符至十六分音符（16th））；连音组没有闭合或相互嵌套；倚音是休止符、使用延音线或用于开始连音组；休止符带延音线；装饰音缺少该类型要求的辅助音；`hairpinText`没有对应的渐强或渐弱起始标记；休止符或倚音带震音；双音震音在同一声部中没有后续音符；延音线指定的音高不在该事件中；休止符上出现和弦；`chordVel`的长度与和弦音数不符；`pedalAt`的位置不递增；`tempoAt`的位置不递增或超出小节末尾；休止符上有歌词，或同一音符含有同一段的两个歌词音节；`blend`不是用在有时值且不带`chordVel`的和弦上；和弦符号超出了小节拍数。\n- 超过任一数量上限：64个段落、每段4096个小节、`form`中256项、64条音轨、同一小节中每条音轨256个事件；或者数值超出`packages/music-core/src/file.ts`规定的范围。",
   "048c0a7a582abd1a": "格式正确但值得检查的值不会妨碍打开文件，例如小节时值未填满、音符超出乐器音域、未知和弦符号、参数超出范围等。乐谱检查（`checkScore`、`packages/music-core/src/check.ts`）会报告这些情况。",
   "f3669b66ba0fccd6": "命令行中的`gladoffice music check song.gladmusic --json`会执行上述两种检查（见[packages/cli/README.md](../../packages/cli/README.md)）。`packages/music-core/tests/format-doc.test.ts`中的测试会用实际的读取程序读取本页示例，确保这些示例与代码保持一致。",
-  "7bfc2d4fceab25bb": "[JSON模式](https://gladoffice.com/schema/gladmusic.json)（2020-12）验证外层结构，包括键、类型、取值范围，以及每个小节是否都是由字符串值组成的对象。至于字符串内部的内容，模式只检查其类型为字符串；其内容的定义以上述语法和严格校验为准。"
+  "7bfc2d4fceab25bb": "[JSON模式](https://gladoffice.com/schema/gladmusic.json)（2020-12）验证外层结构，包括键、类型、取值范围，以及每个小节是否都是由字符串值组成的对象。至于字符串内部的内容，模式只检查其类型为字符串；其内容的定义以上述语法和严格校验为准。",
+  "5fc9f3267fc2b0c0": "在桌面应用的git文件夹中，`.gladmusic`仍是单个文件，每次保存都会生成一个\n版本（[docs/spec/git-folder.md](../spec/git-folder.md)）。"
 }

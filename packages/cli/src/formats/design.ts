@@ -45,7 +45,7 @@ import { forEachModelSource, modelRefId } from '@gladoffice/artboard/template-ru
 import { CliError, EXIT, newerFormatError, unavailable, type Warning } from '../result'
 import { didYouMean } from '../suggest'
 import { isEmptyFolder, isGladFolder, readInput, realizedPath, writeChecked } from '../fs'
-import { readPackageFolder, writePackageFolder } from '../package-folder'
+import { GLAD_LIMITS, readPackageFolder, writePackageFolder } from '../package-folder'
 
 /**
  * GladOffice designs (`.glad`, the ZIP package the Design, Slides, Website & App and
@@ -101,6 +101,28 @@ export async function parseDesign(
   }
 }
 
+/**
+ * The paths of a `.glad` package's entries its design uses (docs/spec/gladdoc.md, Ownership):
+ * the files a folder save may replace or remove, from the package's entries: its own entries
+ * (the reader refuses a page it does not list) and the media its document names. Null unless
+ * the mimetype is a `.glad`'s and its reader opens the design: then none is.
+ */
+export async function gladListedEntries(old: PackageFiles): Promise<Set<string> | null> {
+  const mimetype = old.get('mimetype')
+  if (!mimetype || new TextDecoder().decode(mimetype).trim() !== GLAD_MIMETYPE) return null
+  if (!old.has('document.json')) return null
+  const notes = newNotes()
+  try {
+    // the mimetype without the final newline a checkout may have added, as readFolderEntries
+    const entries = new Map(old).set('mimetype', new TextEncoder().encode(GLAD_MIMETYPE))
+    await readGladEntries(entries, notes)
+  } catch {
+    return null
+  }
+  const extra = new Set(notes.extra)
+  return new Set([...old.keys()].filter((name) => !extra.has(name)))
+}
+
 /** a `.glad` folder's package entries; a folder that is not one is `invalid_file` */
 export async function readFolderEntries(path: string, file = path): Promise<PackageFiles> {
   if (!isGladFolder(path))
@@ -113,7 +135,7 @@ export async function readFolderEntries(path: string, file = path): Promise<Pack
         suggestion: 'a .glad folder holds a mimetype file naming the package',
       },
     )
-  const entries = readPackageFolder(path)
+  const entries = readPackageFolder(path, GLAD_LIMITS)
   // the entry without the final newline a checkout may have added (isGladFolder allows it)
   entries.set('mimetype', new TextEncoder().encode(GLAD_MIMETYPE))
   return entries
@@ -276,7 +298,7 @@ export async function saveDesign(
   folder: boolean,
 ): Promise<void> {
   if (!folder) return writeChecked(output, await serializeDesign(doc))
-  await writePackageFolder(output, await gladEntries(doc))
+  await writePackageFolder(output, await gladEntries(doc), GLAD_LIMITS, gladListedEntries)
 }
 
 // ── validation ─────────────────────────────────────────────────────────

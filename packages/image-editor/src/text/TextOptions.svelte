@@ -26,7 +26,7 @@
     <option value="vertical">{ctx.t('vertical')}</option>
   </select></label
 >
-<label>{ctx.t('stroke')} <input type="number" min="0" max="50" class="pe-number" bind:value={extra.strokeWidth} data-pe-text-stroke /></label>
+<label>{ctx.t('stroke')} <input type="number" min="0" max="250" class="pe-number" bind:value={extra.strokeWidth} data-pe-text-stroke /></label>
 <input type="color" class="pe-text-color" title={ctx.t('strokeColor')} aria-label={ctx.t('strokeColor')} bind:value={extra.strokeColor} />
 <label><input type="checkbox" bind:checked={extra.shadow} data-pe-text-shadow /> {ctx.t('shadow')}</label>
 {#if extra.shadow}

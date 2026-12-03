@@ -2,6 +2,7 @@
 import {
   artboardShared,
   commandSearch,
+  cutoutClient,
   dialogShared,
   editorHelpers,
   docsPrintParts,
@@ -22,6 +23,7 @@ import {
   shellEditorShared,
   synthPrng,
   uiShapes,
+  upscaleParts,
   versionHistory,
 } from './shared-helpers'
 import { scene3dChunk } from './scene3d-chunks'
@@ -73,6 +75,9 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (latexParser.test(path)) return 'latex-parser'
   // Inspect document, one chunk on first use (config/shared-helpers.ts)
   if (hiddenData.test(path)) return 'hidden-data'
+  // Smart Upscale & Enhance, one chunk on first use, and the models worker's page side (config/shared-helpers.ts)
+  if (upscaleParts.test(path)) return 'upscale'
+  if (cutoutClient.test(path)) return 'cutout-client'
   // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)
   if (synthPrng.test(path)) return 'reverb'
   // Docs' PDF export with pdf-lib, and its text parts without (config/shared-helpers.ts)

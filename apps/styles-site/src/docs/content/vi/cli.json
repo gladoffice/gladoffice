@@ -287,5 +287,7 @@
   "cb949c8d68a93565": "create --blank/search: design, deck, site, app, video (quyết định cách xuất và trình bày; mặc định là design). Với create, website là tên gọi khác của site.",
   "443578dc1c5a6a11": "apply, conform --apply: ghi vào đường dẫn này thay vì ghi đè tại chỗ (importScore cần --out hoặc --force); create/open: tệp .gladmusic mới (bắt buộc); render: tệp âm thanh hoặc bản nhạc (bắt buộc)",
   "d6e46d5e3ec79234": "In tài liệu tham chiếu thao tác và các hướng dẫn thiết kế mà tác nhân cần đọc trước khi viết thao tác hoặc đặc tả. Chỉ dùng `guide` để liệt kê mọi miền và nhóm thuộc mỗi miền. Dùng `guide search \"<words>\"` để tìm thao tác và chủ đề, hoặc `guide style <style-id>` để đọc bản mô tả hay lời nhắc AI của một phong cách hình ảnh. Các chủ đề ngoài nhóm: slides design|spec, design design|video-motion|fly-through-recipes|check|fonts.",
-  "4894dcdb30b357f1": "Tìm thao tác và chủ đề guide trong mọi miền"
+  "4894dcdb30b357f1": "Tìm thao tác và chủ đề guide trong mọi miền",
+  "6abe9c3e8a0c0129": "read: đọc trang chiếu cái và bố cục của bài trình chiếu (trang 0 là trang chiếu cái, tiếp theo là các bố cục, gồm chỗ dành sẵn và trang chiếu tương ứng) thay vì đọc các trang riêng; chỉnh sửa bằng các thao tác masters",
+  "3429e42c3aa48c5e": "pictures: chỉ lấy ảnh thuộc loại này (photo, illustration, painted, texture, …)"
 }

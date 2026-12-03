@@ -26,6 +26,13 @@ export function transformToSvg(transform: Transform): string {
 /** Svelte context key of the tab's render-id prefix (`io/render-ids.ts`). */
 export const RENDER_ID_PREFIX = Symbol('render-id-prefix')
 
+/**
+ * Svelte context key set (to true) under an onion-skin ghost: its nodes carry no
+ * `data-node-id`, so hit-testing and the canvas's queries never find a ghost (svg-bones.md,
+ * Onion skin and motion paths).
+ */
+export const GHOST_RENDER = Symbol('ghost-render')
+
 /** A gradient's id on the canvas; `prefix` keeps it unique to this tab. */
 export function gradientId(nodeId: string, target: 'fill' | 'stroke', prefix = ''): string {
   return `${prefix}paint-${target}-${nodeId.replace(/[^a-zA-Z0-9_-]/g, '-')}`

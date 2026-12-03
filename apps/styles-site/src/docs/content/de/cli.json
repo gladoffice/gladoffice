@@ -287,5 +287,7 @@
   "cb949c8d68a93565": "create --blank/search: design, deck, site, app oder video. Der Typ bestimmt Export und Wiedergabe (Standard: design). Für create ist website ein Alias für site.",
   "443578dc1c5a6a11": "apply, conform --apply: an diesen Pfad schreiben, statt die Datei direkt zu ändern (importScore benötigt --out oder --force); create/open: neue .gladmusic-Datei (erforderlich); render: Audio- oder Partiturdatei (erforderlich)",
   "d6e46d5e3ec79234": "Zeigt die Befehlsreferenz und die Gestaltungsleitfäden, die ein Agent vor dem Schreiben von Operationen oder Spezifikationen braucht. `guide` allein listet alle Bereiche mit ihren Gruppen auf. Mit `guide search \"<words>\"` suchen Sie Operationen oder Themen. Mit `guide style <style-id>` lesen Sie die Kurzbeschreibung oder den KI-Prompt eines visuellen Stils. Weitere Themen außerhalb der Gruppen: slides design|spec, design design|video-motion|fly-through-recipes|check|fonts.",
-  "4894dcdb30b357f1": "Bereichsübergreifend nach Operationen und Themen in guide suchen"
+  "4894dcdb30b357f1": "Bereichsübergreifend nach Operationen und Themen in guide suchen",
+  "6abe9c3e8a0c0129": "read: Folienmaster und Layouts einer Präsentation statt ihrer Seiten auslesen (Seite 0 ist der Master; danach folgen Layouts mit Platzhaltern und Folien). Bearbeitung mit den Operationen unter masters",
+  "3429e42c3aa48c5e": "pictures: Nur Bilder dieses Typs (photo, illustration, painted, texture, …)"
 }

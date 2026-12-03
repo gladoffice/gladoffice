@@ -200,6 +200,12 @@ function context(doc: PictureDoc, size = 4): ToolContext {
     colors: { foreground: '#000000', background: '#ffffff' },
     brush: { size, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     busy: false,
+    hold(this: { busy: boolean }) {
+      this.busy = true
+    },
+    release(this: { busy: boolean }) {
+      this.busy = false
+    },
     select: (m: Uint8Array, mode: SelectMode) => {
       const next = combine(doc.selection, m, mode)
       doc.selection = bounds(next, doc.width, doc.height) ? next : null
@@ -574,7 +580,7 @@ describe('the editor during a batch', () => {
       selectionChanged: () => {},
       finishPending: () => {},
       undo: () => doc.undo(),
-      busy: (on) => busy.push(on),
+      busy: (on) => void busy.push(on),
     })
     await surface.beginRun({ runId: 'r', attachmentIds: [] })
     const run = (ops: unknown[]) =>
@@ -591,6 +597,62 @@ describe('the editor during a batch', () => {
     // a rejected batch frees the editor too
     await run([{ op: 'brush', points: [[500, 500]] }])
     expect(busy).toEqual([true, false, true, false])
+    surface.dispose()
+  })
+})
+
+describe('a batch starts after what is under way (Busy)', () => {
+  it("the host's busy ends the press and applies what is open itself, with the run's signal: nothing is applied before it", async () => {
+    const doc = new PictureDoc(40, 30, twoHalves())
+    const calls: string[] = []
+    const surface = createPictureAgentSurface({
+      doc: () => doc,
+      colors: () => ({ foreground: '#000000', background: '#ffffff' }),
+      readsPictures: () => false,
+      selectionChanged: () => {},
+      finishPending: () => void calls.push('finishPending'),
+      undo: () => doc.undo(),
+      busy: (on, signal) => void calls.push(`busy ${on} ${signal instanceof AbortSignal}`),
+    })
+    await surface.beginRun({ runId: 'r', attachmentIds: [] })
+    await surface.execute({
+      runId: 'r',
+      call: { id: 'c', name: 'image_apply', input: { ops: [{ op: 'brush', points: [[5, 5]] }] } },
+    } as never)
+    expect(calls).toEqual(['busy true true', 'busy false false'])
+    surface.dispose()
+  })
+
+  it('a run stopped while its batch waits to start applies nothing', async () => {
+    const doc = new PictureDoc(40, 30, twoHalves())
+    doc.addLayer(blank(40, 30), 'Layer 2')
+    let started = () => {}
+    const waiting = new Promise<void>((resolve) => (started = resolve))
+    const surface = createPictureAgentSurface({
+      doc: () => doc,
+      colors: () => ({ foreground: '#000000', background: '#ffffff' }),
+      readsPictures: () => false,
+      selectionChanged: () => {},
+      finishPending: () => {},
+      undo: () => doc.undo(),
+      // another long action holds the editor: the batch waits until the run is stopped
+      busy: (on, signal) => {
+        if (!on) return
+        started()
+        return new Promise<void>((resolve) =>
+          signal?.addEventListener('abort', () => resolve(), { once: true }),
+        )
+      },
+    })
+    await surface.beginRun({ runId: 'r', attachmentIds: [] })
+    const result = surface.execute({
+      runId: 'r',
+      call: { id: 'c', name: 'image_apply', input: { ops: [{ op: 'deleteLayer' }] } },
+    } as never)
+    await waiting
+    await surface.endRun({ runId: 'r' } as never)
+    await result
+    expect(doc.layers).toHaveLength(2)
     surface.dispose()
   })
 })

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CategoryEntry, TemplateCatalog, TemplateLibrary } from '../host/catalog-types'
-import { trackCategories } from '../i18n/template-names'
+import { languageSwitches, trackCategories } from '../i18n/template-names'
 import { LATIN_LANGS, isLatin, lexiconBuckets, queryLangs, type Lexicon } from '../search/expand'
+import { namesQuery } from '@gladoffice/i18n/search-rank'
+import { templateNamesFirst, type TemplateNames } from '../search/names-first'
 import { arrivingTemplateSearch, type TemplateSearch } from '../search/templateSearch'
 
 /**
@@ -59,7 +61,10 @@ export async function loadCatalog(
   return library.index.flatMap(({ id }) => (byId.has(id) ? [byId.get(id)!] : []))
 }
 
-type CatalogEngine = ReturnType<typeof arrivingTemplateSearch>
+type CatalogEngine = ReturnType<typeof arrivingTemplateSearch> & {
+  /** the search's ids with the templates the query names first (its own names index) */
+  namesFirst: ReturnType<typeof templateNamesFirst>
+}
 const engines = new WeakMap<TemplateCatalog, Map<string, Promise<CatalogEngine>>>()
 
 /**
@@ -91,7 +96,9 @@ function catalogEngine(library: TemplateCatalog, categories: string[]): Promise<
       if (scopes!.get(key) === engine) scopes!.delete(key)
     }
     engine = loadCatalog(library, categories).then((index) => {
-      const search = arrivingTemplateSearch(index, sources)
+      const search = Object.assign(arrivingTemplateSearch(index, sources), {
+        namesFirst: templateNamesFirst(index),
+      })
       void search.loaded.catch(drop)
       return search
     })
@@ -187,12 +194,19 @@ function idMatches(query: string, ids: string[]): string[] {
  * Latin-script language (a word typed in another language than the UI's). Only buckets needed by the query are loaded. A library without a lexicon
  * loader searches its supplied resources as they are. The templates the query names by id
  * come first (`idMatches`); a query of one word that names some is answered from the index alone.
+ * Then the templates whose name is the query, starts with it, or holds its words as whole words
+ * (`templateNamesFirst`; docs/spec/editors/design.md, Templates › Names first), then the rest,
+ * in the search's order. A template whose name in the interface language's names file the
+ * query names is added in its tier when the search did not find it. Once `replaced` is aborted
+ * (the query was typed over), the search reads no index and answers nothing: reading a common
+ * word sorts its postings on the main thread.
  */
 export async function searchCatalog(
   library: TemplateCatalog,
   query: string,
   lang: string,
   categories = catalogCategories(library),
+  replaced?: AbortSignal,
 ): Promise<string[]> {
   const scope = new Set(categories)
   const named = idMatches(
@@ -200,13 +214,106 @@ export async function searchCatalog(
     library.index.flatMap(({ id, category }) => (scope.has(category) ? [id] : [])),
   )
   if (named.length && !/\s/.test(query.trim())) return named
-  const pending: Promise<TemplateSearch> = catalogEngine(library, categories)
+  const pending = catalogEngine(library, categories)
   const withNamed = (ids: string[]) => (named.length ? [...new Set([...named, ...ids])] : ids)
   const expanded = library.loadLexicon
     ? addLexicons(library, pending, queryLangs(query, lang), query)
     : pending
+  // the names files load beside the search data, and the names index is built in slices once
+  // they and the catalogue are in; a query of one character or of stop words alone keeps the
+  // search's order and needs neither
+  const files: { in: boolean; names?: TemplateNames } = { in: false }
+  const prepared = namesQuery(query, lang)
+    ? Promise.all([pending, scopeNames(library, categories, lang)]).then(([engine, names]) => {
+        // a replaced search never starts (and so never replaces) the shared names index
+        if (replaced?.aborted) return
+        Object.assign(files, { in: true, names })
+        return engine.namesFirst.prepare(lang, names)
+      })
+    : undefined
+  void prepared?.catch(() => undefined)
   const [engine] = await Promise.all([expanded, pending.then((engine) => engine.prepare(query))])
+  if (replaced?.aborted) return []
   if (library.loadLexicon && engine.unknownWords(query).some(isLatin))
     await addLexicons(library, pending, LATIN_LANGS, query)
-  return withNamed(engine.search(query))
+  if (replaced?.aborted) return []
+  const ranked = engine.search(query)
+  // names files still on their way never hold the results back: the search's order
+  if (!prepared || !files.in) return replaced?.aborted ? [] : withNamed(ranked)
+  await prepared
+  // a query typed over while its names index built ranks no names
+  if (replaced?.aborted) return []
+  return withNamed((await pending).namesFirst(ranked, query, lang, files.names))
+}
+
+/**
+ * each library's names files by language and category, the files that failed in the interface
+ * language last asked for, and each scope's merged names (the names index keys on that object)
+ */
+const scopeNamesCache = new WeakMap<
+  TemplateCatalog,
+  {
+    lang: string
+    /** `languageSwitches.count` when the failures were last forgotten */
+    switches: number
+    files: Map<string, Promise<TemplateNames>>
+    failed: Set<string>
+    merged: Map<string, Promise<TemplateNames>>
+  }
+>()
+
+/**
+ * The names in `lang` of the templates in `categories` from the catalogue's names files
+ * (`loadNames`: the languages whose names are not in the metadata), loaded beside the search;
+ * undefined without a loader. A file that fails leaves its names out until the interface
+ * language changes (English included) or the page reloads: every keystroke, or another
+ * scope, would ask for it again otherwise. One merged object per scope while its files last.
+ */
+async function scopeNames(
+  library: TemplateCatalog,
+  categories: string[],
+  lang: string,
+): Promise<TemplateNames | undefined> {
+  if (!library.loadNames) return undefined
+  let cache = scopeNamesCache.get(library)
+  if (!cache)
+    scopeNamesCache.set(
+      library,
+      (cache = {
+        lang,
+        switches: languageSwitches.count,
+        files: new Map(),
+        failed: new Set(),
+        merged: new Map(),
+      }),
+    )
+  // a switch of the UI language, seen by a search or not, forgets the failed files
+  if (cache.lang !== lang || cache.switches !== languageSwitches.count) {
+    for (const key of cache.failed) cache.files.delete(key)
+    cache.failed.clear()
+    cache.merged.clear()
+    cache.lang = lang
+    cache.switches = languageSwitches.count
+  }
+  if (lang === 'en') return undefined
+  const { files, failed, merged } = cache
+  const scope = `${lang}:${[...categories].sort().join(',')}`
+  const known = merged.get(scope)
+  if (known) return known
+  const names = Promise.all(
+    categories.map((category) => {
+      const key = `${lang}:${category}`
+      let file = files.get(key)
+      if (!file) {
+        file = library.loadNames!(category, lang).catch(() => {
+          failed.add(key)
+          return {}
+        })
+        files.set(key, file)
+      }
+      return file
+    }),
+  ).then((all) => Object.assign({}, ...all) as TemplateNames)
+  merged.set(scope, names)
+  return names
 }

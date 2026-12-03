@@ -605,9 +605,11 @@
       "dependencies": {
         "@gladoffice/music-core": "*",
         "@gladoffice/platform": "*",
+        "fflate": "^0.8.3",
       },
       "devDependencies": {
         "@types/node": "^24.10.1",
+        "ajv": "8.20.0",
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
       },
@@ -702,6 +704,7 @@
       "dependencies": {
         "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/ui": "*",
         "svelte": "^5.57.1",
       },
       "devDependencies": {
@@ -709,6 +712,7 @@
         "@testing-library/svelte": "^5.4.2",
         "@types/node": "^24.10.1",
         "jsdom": "^28.1.0",
+        "onnxruntime-web": "1.31.1",
         "svelte-check": "^4.7.6",
         "typescript": "~6.0.3",
         "vite": "^7.3.7",
@@ -738,6 +742,7 @@
         "@gladoffice/pptx-render": "*",
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/ui": "*",
+        "@gladoffice/zip-gate": "*",
         "@tiptap/core": "3.31.0",
         "@tiptap/extensions": "3.31.0",
         "@tiptap/pm": "3.31.0",
@@ -1016,6 +1021,9 @@
     "packages/model-library": {
       "name": "@gladoffice/model-library",
       "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+      },
       "devDependencies": {
         "@gladoffice/platform": "*",
         "@types/node": "^24.10.1",
@@ -1150,6 +1158,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/agent-core": "*",
+        "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
       },
       "devDependencies": {

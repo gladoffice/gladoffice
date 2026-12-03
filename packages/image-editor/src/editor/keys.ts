@@ -149,7 +149,11 @@ function act(
   return actions[row.id]?.(e) !== false
 }
 
+/** a dialog over the editor that takes its own keys, busy or not (the job's notice is not one) */
+const OWN_KEYS = '[role="dialog"][data-busy-exempt]'
+
 /** the window's keydown (capture phase) and keyup */
+
 export function keyHandlers(ed: EditorState) {
   const actions = keyActions(ed)
   function onKey(e: KeyboardEvent) {
@@ -170,6 +174,18 @@ export function keyHandlers(ed: EditorState) {
       e.stopImmediatePropagation()
       // a key that runs a command stops an animation's playback (Animation, Playback)
       ed.anim?.edited()
+    }
+    // a long action is under way (Busy): first of all, before a dialog's Enter or a menu's
+    // keys; the keys come to the window, past the editor's inert parts, so they wait here.
+    // a dialog over the busy editor keeps its own (Smart Upscale & Enhance's, Remove
+    // Background's); only the view's keys and Escape (the job's Cancel) work
+    if (ed.busy) {
+      if (target?.closest(OWN_KEYS)) return
+      if (ed.zoomKey?.(e)?.()) return used()
+      const row = findRow(ed.keyRows, e)
+      if (!row || row.passive) return
+      if (!(row.section === 'view' || row.id === 'cancel') || act(ed, actions, row, e)) used()
+      return
     }
     // the menu bar's open menu takes its own keys (the shared MenuBar: arrows, Escape)
     if (ed.barMenu) return
@@ -204,15 +220,19 @@ export function keyHandlers(ed: EditorState) {
       }
       return
     }
+    // a dialog over the editor takes its own keys (by its mark: the Edit image modal that
+    // holds the editor is aria-modal too, and keeps every shortcut)
+    if (target?.closest(OWN_KEYS)) return
     if (e.key === 'Alt') ed.altDown = true
     if (ed.handler?.key?.(e)) return used()
     // the Ctrl/⌘ zoom keys by key or key code, so any layout works (editors.md, Zoom keys)
     if (ed.zoomKey?.(e)?.()) return used()
     const row = findRow(ed.keyRows, e)
     // the paste event after Ctrl/⌘+Shift+V is Paste in place (Cut, copy and paste)
-    if (row?.id === 'paste' || row?.id === 'pasteInPlace') ed.pasteInPlace = row.id === 'pasteInPlace'
-    if (!row || row.passive || !act(ed, actions, row, e)) return
-    used()
+    if (row?.id === 'paste' || row?.id === 'pasteInPlace')
+      ed.pasteInPlace = row.id === 'pasteInPlace'
+    if (!row || row.passive) return
+    if (act(ed, actions, row, e)) used()
   }
   function onKeyUp(e: KeyboardEvent) {
     if (e.key === ' ') ed.held = null
@@ -223,8 +243,9 @@ export function keyHandlers(ed: EditorState) {
 
 /** what the host's Escape should do first: true when the editor used it */
 export function escape(ed: EditorState): boolean {
-  // a long job that can be stopped (a content-aware fill, a spot heal)
-  if (ed.longJob) {
+  // a long job that can be stopped (a content-aware fill, a spot heal); not one that runs in
+  // the background while the person works (Smart Upscale & Enhance: its notice's Cancel)
+  if (ed.longJob && !('keep' in ed.longJob)) {
     ed.longJob.abort()
     return true
   }

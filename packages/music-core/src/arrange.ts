@@ -89,7 +89,7 @@ export interface Arrangement {
 }
 
 /** a drum step: a 16th */
-const STEP_BEATS = 0.25
+export const STEP_BEATS = 0.25
 
 /**
  * The bars of a section in play order, repeats, voltas and D.C./D.S. written out
@@ -785,7 +785,7 @@ function realise(events: Pending[], tempo: TempoSegment[]): ArrangedEvent[] {
 // ── the tempo map ─────────────────────────────────────────────────────
 
 /** BPM at the start and end of each written bar of a section (linear between), and its mid-bar changes. */
-function sectionTempo(
+export function sectionTempo(
   doc: MusicDoc,
   section: Section,
 ): [number, number, { beat: number; bpm: number }[]?][] {

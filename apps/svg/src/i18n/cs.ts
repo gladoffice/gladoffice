@@ -671,6 +671,15 @@ export default {
   'bones.ikDrivenTrack':
     'Řešeno pomocí IK: tato rotační stopa je ignorována, dokud omezení existuje',
   'bones.showBones': 'Zobrazit kosti',
+  'menu.view.onionSkin': 'Onion skin',
+  'menu.view.motionPaths': 'Motion paths',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Show or hide the onion skin (Animate mode)',
+  'onion.settings': 'Onion skin',
+  'onion.before': 'Before',
+  'onion.after': 'After',
+  'onion.every': 'Every',
+  'onion.frames': 'frames',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Pohyb',
   'bones.motionHint': 'Pohyb: animujte postavu od přehrávací hlavy',

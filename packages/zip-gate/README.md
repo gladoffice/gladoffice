@@ -15,6 +15,10 @@ One export, `.` (`src/index.ts`):
 - `assertDeclaredSizesWithinLimits`: the cheap declared-size pass (advisory only).
 - `DEFAULT_ZIP_LIMITS` (10,000 parts, 256 MB per part, 512 MB in all), `ZipLimits`.
 - `decompressionStream`, `streamBytes` (`src/byte-stream.ts`).
+- `readCentralDirectory`, `CentralEntry` (`src/central-directory.ts`, a GladOffice addition):
+  the central directory as JSZip reads it, ZIP64 included, refusing every layout where
+  another reading could land on other records; the gate and `@gladoffice/platform`'s
+  `unzipCapped` both use it (docs/spec/quality.md, Malformed files).
 
 ## Layout
 

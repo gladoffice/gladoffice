@@ -18,34 +18,85 @@ export interface MediaProbe {
 }
 
 /**
- * a media data URL's container read; null when it cannot be read as mp4 (m4a), mov, webm,
- * mp3, wav or ogg
+ * what the container of `file` says (a probe and the codecs); null when it cannot be read.
+ * Without `length` the duration is not computed: an unindexed recording can need a scan to
+ * its end for it, and the codecs and the sound track need none.
  */
-export async function probeMedia(src: string): Promise<MediaProbe | null> {
+async function readContainer(
+  file: Blob,
+  length = true,
+): Promise<{
+  probe: MediaProbe
+  video: string | null
+  audio: string | null
+  container: string
+} | null> {
   let input: { dispose(): void } | null = null
   try {
     const { BlobSource, Input, MATROSKA, MP3, MP4, OGG, QTFF, WAVE, WEBM } =
       await import('../export/video/media')
     const source = new Input({
-      source: new BlobSource(await blobOf(src)),
+      source: new BlobSource(file),
       formats: [MP4, QTFF, WEBM, MATROSKA, MP3, WAVE, OGG],
     })
     input = source
-    const [video, sound, seconds] = await Promise.all([
+    const [video, sound, seconds, format] = await Promise.all([
       source.getPrimaryVideoTrack(),
       source.getPrimaryAudioTrack(),
-      source.computeDuration(),
+      length ? source.computeDuration() : 0,
+      source.getFormat(),
     ])
     const ms = Math.round(seconds * 1000)
     return {
-      ...(ms > 0 ? { duration: ms } : {}),
-      ...(video ? { width: video.displayWidth, height: video.displayHeight } : {}),
-      audio: !!sound,
+      probe: {
+        ...(ms > 0 ? { duration: ms } : {}),
+        ...(video ? { width: video.displayWidth, height: video.displayHeight } : {}),
+        audio: !!sound,
+      },
+      // a track whose codec Mediabunny cannot name (MPEG-4 Part 2…) is there all the same
+      video: video ? (video.codec ?? 'unknown') : null,
+      audio: sound ? (sound.codec ?? 'unknown') : null,
+      // the container's own type (`video/mp4`, `video/webm`, `video/quicktime`…), not the name's
+      container: format.mimeType,
     }
   } catch {
     return null
   } finally {
     input?.dispose()
+  }
+}
+
+/**
+ * a media data URL's container read; null when it cannot be read as mp4 (m4a), mov, webm,
+ * mp3, wav or ogg
+ */
+export async function probeMedia(src: string): Promise<MediaProbe | null> {
+  try {
+    return (await readContainer(await blobOf(src)))?.probe ?? null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The codecs of a media file's first video and sound tracks, by Mediabunny's names (`avc`,
+ * `hevc`, `av1`, `vp9`, `aac`, `opus`…; `unknown` for a track it cannot name, null for a
+ * track the file does not have), and the container's type as Mediabunny reads it (`container`);
+ * null when the file cannot be read as mp4 (m4a), mov, webm, mp3, wav or ogg. Nothing is decoded.
+ */
+export async function probeCodecs(
+  file: Blob,
+): Promise<{ video: string | null; audio: string | null; container: string } | null> {
+  const read = await readContainer(file, false)
+  return read ? { video: read.video, audio: read.audio, container: read.container } : null
+}
+
+/** whether a media data URL's file has a sound track (its length not computed) */
+export async function probeSound(src: string): Promise<boolean> {
+  try {
+    return (await readContainer(await blobOf(src), false))?.probe.audio ?? false
+  } catch {
+    return false
   }
 }
 

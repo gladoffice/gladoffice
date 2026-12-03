@@ -19,6 +19,16 @@ function context(doc: PictureDoc): ToolContext {
     brush: { size: 10, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    track: <T>(work: Promise<T>) => work,
+    async quiesce(this: { busy: boolean }) {
+      this.busy = true
+    },
+    hold(this: { busy: boolean }) {
+      this.busy = true
+    },
+    release(this: { busy: boolean }) {
+      this.busy = false
+    },
     cancellable: () => new AbortController().signal,
     percent: (share: number) => `${Math.round(share * 100)}%`,
     select: (m, mode) => (doc.selection = combine(doc.selection, m, mode)),
@@ -58,7 +68,8 @@ const p = (x: number, y: number, extra: Partial<ToolPointer> = {}): ToolPointer 
 function drag(tool: ToolHandler, a: [number, number], b: [number, number]) {
   tool.down(p(...a))
   const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])))
-  for (let i = 1; i <= n; i++) tool.move(p(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n))
+  for (let i = 1; i <= n; i++)
+    tool.move(p(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n))
   tool.up(p(...b))
 }
 
@@ -117,7 +128,10 @@ describe('warps', () => {
   })
 
   it('liquify pushes, twirls, puckers, bloats and reconstructs', () => {
-    const run = (setup: (tool: LiquifyHandler) => void, block: [number, number, number] = [20, 20, 5]) => {
+    const run = (
+      setup: (tool: LiquifyHandler) => void,
+      block: [number, number, number] = [20, 20, 5],
+    ) => {
       const doc = picture(40, 40, block)
       const tool = liquify(context(doc)) as LiquifyHandler
       tool.activate!()
@@ -237,14 +251,15 @@ describe('warps', () => {
 /** a 30 × 30 colour ramp */
 function ramp() {
   const pixels = solid(30, 30, [0, 0, 0, 255])
-  for (let y = 0; y < 30; y++) for (let x = 0; x < 30; x++) pixels.data.set([x * 8, y * 8, 100, 255], (y * 30 + x) * 4)
+  for (let y = 0; y < 30; y++)
+    for (let x = 0; x < 30; x++) pixels.data.set([x * 8, y * 8, 100, 255], (y * 30 + x) * 4)
   return new PictureDoc(30, 30, pixels)
 }
 const copy = (doc: PictureDoc) => [...doc.layer.pixels.data]
 
 // Pending operations (docs/spec/image-editor.md): Ctrl/⌘+Z steps back inside a warp, then cancels it
 describe('pending warps', () => {
-  it('Ctrl+Z and Ctrl+Shift+Z step through a mesh warp\'s point drags, then cancel it', () => {
+  it("Ctrl+Z and Ctrl+Shift+Z step through a mesh warp's point drags, then cancel it", () => {
     const doc = ramp()
     const exitMode = vi.fn()
     const tool = meshWarp({ ...context(doc), exitMode })

@@ -235,6 +235,78 @@ describe('the generated style vocabulary', () => {
     ])
   })
 
+  test('thirteen more styles, each with a family, a category and its swatch (owner, 2026-12-02)', () => {
+    const catalogue = JSON.parse(readFileSync(join(ROOT, 'data/styles.json'), 'utf8')) as {
+      id: string
+      name: { en: string }
+      category: string
+      family: string
+    }[]
+    const of = (id: string) => catalogue.find((s) => s.id === id)
+    const added = [
+      [
+        'korean-minimal',
+        'Korean minimal',
+        'graphic-design/contemporary-graphic',
+        'world-contemporary',
+      ],
+      ['e-ink', 'E-ink screen', 'digital-internet/pixel-retro-computing', 'digital'],
+      ['vhs', 'VHS home video', 'photography/film-analog', 'photo'],
+      [
+        'tokyo-night-street',
+        'Tokyo night street',
+        'aesthetics-subcultures/settings-moods',
+        'east-asian',
+      ],
+      ['terminal-session', 'Terminal session', 'digital-internet/pixel-retro-computing', 'digital'],
+      [
+        'marble-gold',
+        'White marble and gold',
+        'architecture-interiors/interiors-furniture',
+        'design',
+      ],
+      ['kinetic-type', 'Kinetic typography', 'graphic-design/contemporary-graphic', 'design'],
+      ['soft-utility-ui', 'Soft utility UI', 'graphic-design/interface-styles', 'design'],
+      ['monochrome-ui', 'Monochrome UI', 'graphic-design/interface-styles', 'design'],
+      ['academic-paper', 'Typeset academic paper', 'printmaking/print-ephemera', 'print'],
+      ['magic-circle', 'Magic circle geometry', 'aesthetics-subcultures/dark-gothic', 'genre'],
+      [
+        'mediterranean-terracotta',
+        'Mediterranean terracotta',
+        'aesthetics-subcultures/settings-moods',
+        'world-contemporary',
+      ],
+      ['cutaway-diorama', 'Cut-away diorama', 'digital-internet/vector-3d', 'digital'],
+    ] as const
+    expect(catalogue).toHaveLength(1126)
+    for (const [id, en, category, family] of added) {
+      expect(of(id)?.name.en, id).toBe(en)
+      expect(of(id)?.category, id).toBe(category)
+      expect(of(id)?.family, id).toBe(family)
+      expect(definitionSwatch(id, ROOT), id).toHaveLength(5)
+    }
+    expect(definitionSwatch('academic-paper', ROOT)?.[2]).toBe('#1F4E9C')
+  })
+
+  test('batch 7 showcase prompts keep to their style: abstract letters for kinetic type, no character pictures in a terminal', () => {
+    const plan = JSON.parse(readFileSync(join(ROOT, 'stimuli/plan.json'), 'utf8')) as {
+      id: string
+      prompt?: string
+    }[]
+    const prompt = (id: string) => plan.find((p) => p.id === id)?.prompt ?? ''
+    for (const theme of ['still', 'scene']) {
+      const kinetic = prompt(`kinetic-type--${theme}`)
+      expect(kinetic, theme).toContain('letter shapes')
+      expect(kinetic, theme).not.toMatch(/\bNo text, letters\b/)
+      const terminal = prompt(`terminal-session--${theme}`)
+      expect(terminal, theme).toContain('box-drawn panel')
+      expect(terminal, theme).not.toMatch(/block[- ]character/)
+      // its output lines are blurred text: the closing rule forbids only readable text
+      expect(terminal, theme).toContain('Text as blurred unreadable monospaced lines')
+      expect(terminal, theme).not.toMatch(/\bNo text, letters\b/)
+    }
+  })
+
   test('every alias points to a vocabulary id', () => {
     const ids = new Set(rows(built.get('styles.json')!).map((r) => r.id))
     const targets = Object.values(JSON.parse(built.get('aliases.json')!) as Record<string, string>)

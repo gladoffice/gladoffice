@@ -27,7 +27,30 @@ export function isStaleChunkError(error: unknown): boolean {
  * that is a fault in this build, which a reload brings back, never a new release.
  */
 export function isStalePreload(event: Event): boolean {
-  return isStaleChunkError((event as Event & { payload?: unknown }).payload)
+  const error = (event as Event & { payload?: unknown }).payload
+  return isStaleChunkError(error) && !isOptionalFailure(error)
+}
+
+/**
+ * A decorative part's failed load (the AI mark, `@gladoffice/ui/optional-load`) is no new
+ * release: the part is left out until the next page load. Its loader marks the error with
+ * this key (read here by name, so the shell's first load carries none of that module).
+ */
+function isOptionalFailure(error: unknown): boolean {
+  return !!error && typeof error === 'object' && Symbol.for('gladoffice.optional-load') in error
+}
+
+/**
+ * Calls `act` for each `vite:preloadError` that is a build file that failed to load. Vite
+ * sends the event before the importer sees the error, so the check waits a task: by then an
+ * optional loader has marked its error.
+ */
+export function watchFailedChunks(target: EventTarget, act: () => void): void {
+  target.addEventListener('vite:preloadError', (event) => {
+    setTimeout(() => {
+      if (isStalePreload(event)) act()
+    })
+  })
 }
 
 /**

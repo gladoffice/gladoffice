@@ -142,6 +142,9 @@ export const checkMotion: ValueCheck = (values, err) => {
   }
   if (v.emphasis && !(EMPHASIS as readonly string[]).includes(v.emphasis))
     err(`emphasis: unknown effect ${v.emphasis}`)
+  const easing = (values as { easing?: unknown }).easing
+  if (easing !== undefined && !(typeof easing === 'string' && /^steps\([1-9]\d?\)$/.test(easing)))
+    err('easing: only steps(n)')
   if (v.transition && !(TRANSITIONS as readonly string[]).includes(v.transition.effect))
     err(`transition: unknown effect ${v.transition.effect}`)
   for (const p of PARTS) {

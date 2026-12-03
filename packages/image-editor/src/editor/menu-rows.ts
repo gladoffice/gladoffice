@@ -32,7 +32,16 @@ function rasterizeRow(ed: EditorState): Row {
   return {
     id: 'rasterize',
     label: ed.t('rasterizeLayer'),
-    run: () => void import('../shape/rasterize').then((m) => m.rasterizeLayer(ed.doc)),
+    // the layer active at the click, after what is still landing (a restyle waiting for its
+    // font), so it rasterizes that
+    run: () => {
+      const target = ed.doc.layers[ed.doc.active]
+      void ed.track(
+        Promise.allSettled([...ed.pending])
+          .then(() => import('../shape/rasterize'))
+          .then((m) => m.rasterizeLayer(ed.doc, target)),
+      )
+    },
     disabled: ed.busy || !(layer?.shape || layer?.text),
     mark: 'data-pe-rasterize-layer',
   }
@@ -93,7 +102,7 @@ const packSections = (ed: EditorState, id: BarMenu): Section[] =>
 
 /**
  * The Image menu (docs/spec/image-editor.md, Menus beside File; owner decision, 2026-11-21):
- * Adjustments ▸ | Image size…, Canvas size…, Fit canvas to content | Image rotation ▸ |
+ * Adjustments ▸ | Image size…, Smart Upscale & Enhance…, Canvas size…, Fit canvas to content | Image rotation ▸ |
  * Remove background…, Recognize text… | what other packs add (Insert from image library…)
  */
 function imageSections(ed: EditorState, rotation: Section[], tools: Section): Section[] {
@@ -110,11 +119,24 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
     disabled: ed.busy,
     mark: 'data-pe-fit-canvas',
   }
+  // Smart Upscale & Enhance… right after Image size… (docs/spec/image-editor.md, Smart Upscale & Enhance)
+  const upscale: Row = {
+    id: 'upscale',
+    label: `${lateText(ed.code, 'upscaleEnhance')}…`,
+    run: () => {
+      // the layer active at the click, whatever is chosen while the command's code loads
+      const layer = ed.doc.layers[ed.doc.active]
+      void import('../size/upscale-command').then((m) => m.upscalePicture(ed, layer))
+    },
+    disabled: ed.busy || !!ed.doc.layers[ed.doc.active]?.kind,
+    mark: 'data-pe-command-upscale',
+  }
+  const sizes = SIZES.flatMap((id) => byId.get(id) ?? [])
   const sub = (id: string, key: 'adjustments' | 'imageRotation', groups: Section[]): Section =>
     groups.length ? [{ id, label: lateText(ed.code, key), sub: groups, mark: `data-pe-${id}` }] : []
   return [
     sub('adjustments', 'adjustments', adjustments),
-    [...SIZES.flatMap((id) => byId.get(id) ?? []), fit],
+    [...sizes.slice(0, 1), upscale, ...sizes.slice(1), fit],
     sub('image-rotation', 'imageRotation', rotation),
     tools,
     ...packs.map((section) => section.filter((row) => !taken.has(row.id))),

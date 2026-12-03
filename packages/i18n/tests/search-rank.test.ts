@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // One ranking for every search over named things (docs/spec/command-search.md, Ranking).
 import { describe, expect, it } from 'vitest'
-import { normalize, queryWords, rank, rankScore, TIER } from '../src/search-rank'
+import {
+  buildNamesIndex,
+  namesFirst,
+  namesIndex,
+  namesQuery,
+  normalize,
+  queryWords,
+  rank,
+  rankScore,
+  TIER,
+} from '../src/search-rank'
 
 interface Thing {
   name: string
@@ -92,5 +102,173 @@ describe('search-rank', () => {
   it('Chinese and Japanese match inside the name', () => {
     expect(names([{ name: '旋转图像' }, { name: '画像の回転' }], '图像')).toEqual(['旋转图像'])
     expect(names([{ name: '旋转图像' }, { name: '画像の回転' }], '回転')).toEqual(['画像の回転'])
+  })
+})
+
+// docs/spec/libraries.md, 10, Search order
+describe('namesFirst', () => {
+  const items: [string, string[]][] = [
+    ['tag', ['Harbour night']],
+    ['inside', ['Catalogue of lanterns below']],
+    ['word', ['Lantern festival below deck']],
+    ['exact', ['Il faro', 'The Lantern Below']],
+    ['prefix', ['The Lantern Below: second dive']],
+    ['french', ['Story', 'La lanterne d’en bas']],
+    ['heart', ['可爱的小猫']],
+    ['birthday', ['生日派对']],
+  ]
+  const index = namesIndex(items)
+  const all = items.map(([id]) => id)
+  const ids = (query: string, lang = 'en') => namesFirst(all, query, index, lang)
+
+  it('the items the query names come first, by tier, the rest in their order', () => {
+    expect(ids('the lantern  BELOW')).toEqual([
+      'exact',
+      'prefix',
+      'word',
+      ...all.filter((id) => !['exact', 'prefix', 'word'].includes(id)),
+    ])
+    // a name in another of its languages counts, diacritics and function words aside
+    expect(ids('LANTERNE bas', 'fr')[0]).toBe('french')
+  })
+
+  it('a word inside another word never names an item', () => {
+    // "lantern" is no whole word of "lanterns", "cat" none of "catalogue"
+    const whole = ['word', 'exact', 'prefix']
+    expect(ids('lantern')).toEqual([...whole, ...all.filter((id) => !whole.includes(id))])
+    expect(ids('cat')).toEqual(all)
+    // a script without spaces: anywhere, from two characters on
+    expect(ids('小猫')[0]).toBe('heart')
+    expect(ids('爱')).toEqual(all)
+    expect(ids('生日')[0]).toBe('birthday')
+  })
+
+  it('every name is the exact match of itself, in any script', () => {
+    const names = [
+      'Café Résumé',
+      'ＡＢＣ full width',
+      'がぎぐ ゲーム',
+      'ｶﾀｶﾅ',
+      '生日・派对',
+      '종이에 담은 약속',
+      'Ünïcödé — test',
+      'Larkveil初次观星',
+      '小猫',
+      'Tidechalk : première vague',
+      'Ελληνικά ονόματα',
+      'Привет, мир',
+    ]
+    const own = namesIndex(names.map((name) => [name, [name]] as const))
+    for (const name of names) expect(own.tiers(name).get(name), name).toBe(TIER.EXACT)
+  })
+
+  it('a one-letter query or one of stop words alone keeps the order', () => {
+    for (const query of ['a', 'l', 'the', 'of the', '', '  '])
+      expect(ids(query), query).toEqual(all)
+  })
+
+  // reviews of 2026-12-02
+  it('a Latin word next to CJK is a whole word', () => {
+    const mixed = namesIndex([
+      ['studio', ['Studio Forma 採用案内']],
+      ['glued', ['Forma採用案内']],
+      ['celadon', ['Pan Mueang 青磁']],
+      ['branch', ['杭州 Branch Ledger 企业记录笔记']],
+    ])
+    expect(mixed.tiers('Forma 採用').get('studio')).toBe(TIER.ALL_IN_NAME)
+    expect(mixed.tiers('forma').get('glued')).toBe(TIER.PREFIX)
+    expect(mixed.tiers('Forma採用案内').get('glued')).toBe(TIER.EXACT)
+    expect(mixed.tiers('Forma 採用案内').get('glued')).toBe(TIER.EXACT)
+    expect(mixed.tiers('Pan Mueang 青磁').get('celadon')).toBe(TIER.EXACT)
+    expect(mixed.tiers('青磁').get('celadon')).toBe(TIER.ALL_IN_NAME)
+    expect(mixed.tiers('杭州 branch').get('branch')).toBe(TIER.PREFIX)
+    // a Latin word ending the query still ends at a word boundary
+    expect(mixed.tiers('杭州 bran').has('branch')).toBe(false)
+  })
+
+  it('a CJK prefix and a one-character CJK word follow the word rule', () => {
+    const cjk = namesIndex([
+      ['modern', ['简历 modern']],
+      ['poster', ['红色海报']],
+      ['lantern', ['地底的灯笼']],
+    ])
+    expect(cjk.tiers('简历 m').has('modern')).toBe(false)
+    expect(cjk.tiers('简历 modern').get('modern')).toBe(TIER.EXACT)
+    // a prefix inside a CJK run: every character is a boundary
+    expect(cjk.tiers('红色').get('poster')).toBe(TIER.PREFIX)
+    expect(cjk.tiers('红 海报').has('poster')).toBe(false)
+    expect(cjk.tiers('红色 海报').get('poster')).toBe(TIER.ALL_IN_NAME)
+    expect(cjk.tiers('灯 笼').has('lantern')).toBe(false)
+  })
+
+  it('Thai matches by whole words only', () => {
+    const thai = namesIndex([['map', ['แผนที่เสียงหลังฝน']]])
+    expect(thai.tiers('ผน').has('map')).toBe(false)
+    expect(thai.tiers('แผนที่เสียงหลังฝน').get('map')).toBe(TIER.EXACT)
+    // second review: a Thai name's words are its dictionary words, written without spaces
+    expect(thai.tiers('แผนที่').get('map')).toBe(TIER.PREFIX)
+    expect(thai.tiers('เสียง').get('map')).toBe(TIER.ALL_IN_NAME)
+  })
+
+  // third review: the words are found in the text as written, before normalizing
+  it('Thai words are the dictionary words of the name as written', () => {
+    const thai = namesIndex([
+      ['police-car', ['รถตำรวจ']],
+      ['speaker', ['ลำโพง']],
+    ])
+    expect(thai.tiers('รถ').get('police-car')).toBe(TIER.PREFIX)
+    expect(thai.tiers('ตำรวจ').get('police-car')).toBe(TIER.ALL_IN_NAME)
+    expect(thai.tiers('โพง').has('speaker')).toBe(false)
+    expect(thai.tiers('ลำโพง').get('speaker')).toBe(TIER.EXACT)
+  })
+
+  it('a one-character CJK word can end a prefix of a name after a stop word', () => {
+    const poster = namesIndex([['poster', ['The 海報']]])
+    expect(poster.tiers('the 海').get('poster')).toBe(TIER.PREFIX)
+    // and it is still no whole word of its own
+    expect(poster.tiers('海').has('poster')).toBe(false)
+  })
+
+  it('the first slice reads no more entries than a slice holds', () => {
+    let read = 0
+    function* entries() {
+      for (let i = 0; i < 100; i++) {
+        read++
+        yield [i, [`name ${i}`]] as const
+      }
+    }
+    const steps = buildNamesIndex(entries(), 10)
+    steps.next()
+    expect(read).toBeLessThanOrEqual(10)
+  })
+
+  it('names the fast path keeps as written are exact matches of themselves', () => {
+    const names = ['ヿ屋', 'ゟ屋', 'ゞゝ', 'ヾヽ']
+    const own = namesIndex(names.map((name) => [name, [name]] as const))
+    for (const name of names) expect(own.tiers(name).get(name), name).toBe(TIER.EXACT)
+  })
+
+  it('the names index builds in slices with the same answers', () => {
+    const steps = buildNamesIndex(items, 2)
+    let slices = 0
+    let step = steps.next()
+    for (; !step.done; step = steps.next()) slices++
+    expect(slices).toBeGreaterThan(1)
+    for (const query of ['the lantern below', 'lantern', '小猫', 'LANTERNE bas'])
+      expect(namesFirst(all, query, step.value, 'fr'), query).toEqual(ids(query, 'fr'))
+  })
+
+  it('whether a query can name anything is known before an index is built', () => {
+    for (const query of ['a', 'l', 'the', 'of the', '', ' ', '爱'])
+      expect(namesQuery(query, 'en'), query).toBe(false)
+    for (const query of ['cat', 'the lantern', '生日'])
+      expect(namesQuery(query, 'en'), query).toBe(true)
+  })
+
+  it('names first changes only the order', () => {
+    for (const query of ['lantern', 'harbour', 'zzz', 'below deck', '可爱'])
+      expect([...ids(query)].sort(), query).toEqual([...all].sort())
+    // items the index does not know stay where they are among the rest
+    expect(namesFirst(['x', 'exact', 'y'], 'the lantern below', index)).toEqual(['exact', 'x', 'y'])
   })
 })

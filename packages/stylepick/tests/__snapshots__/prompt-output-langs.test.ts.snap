@@ -1,12 +1,12 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`new prompt languages have readable user and picture prompts > ar picture 1`] = `
-"Memphis design illustration of [subject]: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces. بنمط «Memphis». Squiggles, confetti dots, terrazzo and clashing pastels and primaries on playful geometric objects. Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things. Risograph. لوحة الألوان: #FFF7EC الخلفية (about 45 %), #1B1B1B آثار الرسم في المقدمة (about 10 %), #F04E7E اللون الرئيسي (about 14 %), #FF5C8A لون الإبراز (about 8 %), #FFD23F أصغر اللمسات اللونية (about 8 %). نسبة الأبعاد: 3:2 (عدلها حسب الحاجة). تجنب: علامات مائية, علامات تجارية حقيقية; Gradients, realism, muted earth tones, subtle minimalism.
+"Memphis design illustration of [subject]: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces. بنمط «Memphis». Squiggles, confetti dots, terrazzo and clashing pastels and primaries on playful geometric objects. Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things. Risograph. لوحة الألوان: #FFF7EC الخلفية (نحو 45 %), #1B1B1B آثار الرسم في المقدمة (نحو 10 %), #F04E7E اللون الرئيسي (نحو 14 %), #FF5C8A لون الإبراز (نحو 8 %), #FFD23F أصغر اللمسات اللونية (نحو 8 %). نسبة الأبعاد: 3:2 (عدلها حسب الحاجة). تجنب: علامات مائية, علامات تجارية حقيقية; Gradients, realism, muted earth tones, subtle minimalism.
 "
 `;
 
 exports[`new prompt languages have readable user and picture prompts > de picture 1`] = `
-"Memphis design illustration of [subject]: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces. Stil „Memphis“. Squiggles, confetti dots, terrazzo and clashing pastels and primaries on playful geometric objects. Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things. Risograph. Farbpalette: #FFF7EC Hintergrund (about 45 %), #1B1B1B Striche im Vordergrund (about 10 %), #F04E7E Hauptfarbe (about 14 %), #FF5C8A Akzentfarbe (about 8 %), #FFD23F kleinste Farbakzente (about 8 %). Seitenverhältnis: 3:2 (bei Bedarf anpassen). Vermeiden: Wasserzeichen, reale Marken; Gradients, realism, muted earth tones, subtle minimalism.
+"Memphis design illustration of [subject]: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces. Stil „Memphis“. Squiggles, confetti dots, terrazzo and clashing pastels and primaries on playful geometric objects. Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things. Risograph. Farbpalette: #FFF7EC Hintergrund (etwa 45 %), #1B1B1B Striche im Vordergrund (etwa 10 %), #F04E7E Hauptfarbe (etwa 14 %), #FF5C8A Akzentfarbe (etwa 8 %), #FFD23F kleinste Farbakzente (etwa 8 %). Seitenverhältnis: 3:2 (bei Bedarf anpassen). Vermeiden: Wasserzeichen, reale Marken; Gradients, realism, muted earth tones, subtle minimalism.
 "
 `;
 
@@ -19,27 +19,27 @@ Nutzen Sie diese Angaben als Orientierung: Bewahren Sie den Charakter des Stils 
 ## Visuelle Gestaltung
 Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things.
 Tonalität der Texte: Direct and confident. Active verbs, short sentences, no hedging.
-Spend the style's strongest moves on the one thing to see first; running text and small details stay plain and readable.
+Setzen Sie die markantesten Stilmittel bei dem einen Element ein, das zuerst auffallen soll. Fließtext und kleine Details bleiben schlicht und lesbar.
 
 ## Farbpalette
 Helle Seiten:
-- #FFF7EC Seitenhintergrund (about 45 %)
-- #EFE8DE Flächen und Karten (about 10 %)
-- #1B1B1B Text (about 10 %)
-- #797375 nachgeordneter Text (about 3 %)
-- #F04E7E Hauptfarbe: Überschriften, zentrale Formen, Schaltflächen (about 14 %)
-- #FF5C8A zweite Farbe auf kleineren Flächen (about 8 %)
-- #FFD23F dritte Farbe für die kleinsten Akzente (about 8 %)
-- #D1CAC2 Trennlinien und Umrandungen (about 2 %)
+- #FFF7EC Seitenhintergrund (etwa 45 %)
+- #EFE8DE Flächen und Karten (etwa 10 %)
+- #1B1B1B Text (etwa 10 %)
+- #797375 nachgeordneter Text (etwa 3 %)
+- #F04E7E Hauptfarbe: Überschriften, zentrale Formen, Schaltflächen (etwa 14 %)
+- #FF5C8A zweite Farbe auf kleineren Flächen (etwa 8 %)
+- #FFD23F dritte Farbe für die kleinsten Akzente (etwa 8 %)
+- #D1CAC2 Trennlinien und Umrandungen (etwa 2 %)
 
 ## Typografie
 - Überschriften: Syne 700
 - Fließtext: Inter 400
-Type scale: each size 1.333 times the one below.
-- Display: all capitals, letter spacing -0.01 em, line height 0.95
-- Headings: sentence case, letter spacing 0 em, line height 1.1
-- Labels: all capitals, letter spacing +0.08 em, line height 1.2
-- Body text: sentence case, letter spacing 0 em, line height 1.55
+Schriftgrößenskala: Jede Stufe ist 1.333-mal so groß wie die darunter.
+- Schaugröße: nur Großbuchstaben, Zeichenabstand -0.01 em, Zeilenhöhe 0.95
+- Überschriften: Großschreibung wie im Satz, Zeichenabstand 0 em, Zeilenhöhe 1.1
+- Beschriftungen: nur Großbuchstaben, Zeichenabstand +0.08 em, Zeilenhöhe 1.2
+- Fließtext: Großschreibung wie im Satz, Zeichenabstand 0 em, Zeilenhöhe 1.55
 
 ## Linien, Formen und Bilder
 - Linien: Heavy (8 px starke Linien)
@@ -63,20 +63,20 @@ Gradients, realism, muted earth tones, subtle minimalism, a page so busy that no
 ## Sparsam als Akzent
 Borrow only a squiggle, a confetti-dot pattern or a terrazzo panel.
 
-## Before you finish, check
-Only these colours, each in about its share of the area:
-- Helle Seiten: #FFF7EC about 45 %, #EFE8DE about 10 %, #1B1B1B about 10 %, #797375 about 3 %, #F04E7E about 14 %, #FF5C8A about 8 %, #FFD23F about 8 %, #D1CAC2 about 2 %
-Only these fonts and weights: Syne 700; Inter 400, 700.
-Body text only in these colour pairs (4.5:1):
-- #1B1B1B on #FFF7EC (16.2:1)
-- #1B1B1B on #EFE8DE (14.1:1)
-- #1B1B1B on #F04E7E (5.0:1)
-Headings and large text may also use these pairs of at least 3:1:
-- #797375 on #FFF7EC (4.3:1)
-- #797375 on #EFE8DE (3.8:1)
-- #F04E7E on #FFF7EC (3.2:1)
-None of this: Gradients, realism, muted earth tones, subtle minimalism, a page so busy that nothing is the centre. Gradient fills. Soft, blurred shadows (hard offset shadows are fine). Glows. Lines: Hairline; Ink wash; Pencil; Woodcut; Linocut; Ornate scroll; Deco double; Technical; Sashiko; Darning; Jute rope; Zipper. Shapes and image frames: Glass; Neon frame; Card with shadow; Floating; Inset; Instant photo; Paper. Textures: Marble; Wood grain; Linen; Felt; Cork; Watercolour wash; Concrete; Kraft paper; Scanlines. Ornaments: Simple flourish; Scallop; Deco steps; Fan.
-If you can preview or render your result, look at it and fix anything that breaks this list.
+## Prüfen Sie vor dem Abschluss
+Nur diese Farben, jeweils ungefähr mit dem angegebenen Flächenanteil:
+- Helle Seiten: #FFF7EC etwa 45 %, #EFE8DE etwa 10 %, #1B1B1B etwa 10 %, #797375 etwa 3 %, #F04E7E etwa 14 %, #FF5C8A etwa 8 %, #FFD23F etwa 8 %, #D1CAC2 etwa 2 %
+Nur diese Schriftarten und Schriftstärken: Syne 700; Inter 400, 700.
+Fließtext nur in diesen Farbpaaren (4.5:1):
+- #1B1B1B auf #FFF7EC (16.2:1)
+- #1B1B1B auf #EFE8DE (14.1:1)
+- #1B1B1B auf #F04E7E (5.0:1)
+Überschriften und große Schrift dürfen auch diese Farbpaare mit einem Kontrast von mindestens 3:1 verwenden:
+- #797375 auf #FFF7EC (4.3:1)
+- #797375 auf #EFE8DE (3.8:1)
+- #F04E7E auf #FFF7EC (3.2:1)
+Nichts davon: Gradients, realism, muted earth tones, subtle minimalism, a page so busy that nothing is the centre. Gradient fills. Soft, blurred shadows (hard offset shadows are fine). Glows. Lines: Hairline; Ink wash; Pencil; Woodcut; Linocut; Ornate scroll; Deco double; Technical; Sashiko; Darning; Jute rope; Zipper. Shapes and image frames: Glass; Neon frame; Card with shadow; Floating; Inset; Instant photo; Paper. Textures: Marble; Wood grain; Linen; Felt; Cork; Watercolour wash; Concrete; Kraft paper; Scanlines. Ornaments: Simple flourish; Scallop; Deco steps; Fan.
+Wenn Sie eine Vorschau oder ein Rendering erzeugen können, prüfen Sie das Ergebnis und korrigieren Sie alles, was gegen diese Vorgaben verstößt.
 "
 `;
 
@@ -89,27 +89,27 @@ exports[`new prompt languages have readable user and picture prompts > zh-TW use
 ## 整體觀感
 Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things.
 文案語氣：Direct and confident. Active verbs, short sentences, no hedging.
-Spend the style's strongest moves on the one thing to see first; running text and small details stay plain and readable.
+把最鮮明的風格元素用在第一眼要看的物件上，正文和小細節保持樸素易讀。
 
 ## 配色
 淺色頁面：
-- #FFF7EC 頁面底色（about 45 %）
-- #EFE8DE 面板和卡片（about 10 %）
-- #1B1B1B 文字（about 10 %）
-- #797375 次要文字（about 3 %）
-- #F04E7E 主色：標題、主要圖案和按鈕（about 14 %）
-- #FF5C8A 第二色，用於較小區域（about 8 %）
-- #FFD23F 第三色，僅用於細微點綴（about 8 %）
-- #D1CAC2 分隔線和框線（about 2 %）
+- #FFF7EC 頁面底色（約45 %）
+- #EFE8DE 面板和卡片（約10 %）
+- #1B1B1B 文字（約10 %）
+- #797375 次要文字（約3 %）
+- #F04E7E 主色：標題、主要圖案和按鈕（約14 %）
+- #FF5C8A 第二色，用於較小區域（約8 %）
+- #FFD23F 第三色，僅用於細微點綴（約8 %）
+- #D1CAC2 分隔線和框線（約2 %）
 
 ## 字型
 - 標題：Syne 700
 - 正文：Inter 400
-Type scale: each size 1.333 times the one below.
-- Display: all capitals, letter spacing -0.01 em, line height 0.95
-- Headings: sentence case, letter spacing 0 em, line height 1.1
-- Labels: all capitals, letter spacing +0.08 em, line height 1.2
-- Body text: sentence case, letter spacing 0 em, line height 1.55
+字型大小階梯：每一級字型大小都是下一級的1.333倍。
+- 展示文字：全大寫，字距-0.01 em，行高0.95
+- 標題：句首和專名首字母大寫，字距0 em，行高1.1
+- 標籤：全大寫，字距+0.08 em，行高1.2
+- 正文：句首和專名首字母大寫，字距0 em，行高1.55
 
 ## 線條、圖案和圖片
 - 線條：Heavy（寬8px的分隔線）
@@ -133,44 +133,44 @@ Gradients, realism, muted earth tones, subtle minimalism, a page so busy that no
 ## 輕量點綴
 Borrow only a squiggle, a confetti-dot pattern or a terrazzo panel.
 
-## Before you finish, check
-Only these colours, each in about its share of the area:
-- 淺色頁面：#FFF7EC about 45 %、#EFE8DE about 10 %、#1B1B1B about 10 %、#797375 about 3 %、#F04E7E about 14 %、#FF5C8A about 8 %、#FFD23F about 8 %、#D1CAC2 about 2 %
-Only these fonts and weights: Syne 700；Inter 400、700.
-Body text only in these colour pairs (4.5:1):
-- #1B1B1B on #FFF7EC (16.2:1)
-- #1B1B1B on #EFE8DE (14.1:1)
-- #1B1B1B on #F04E7E (5.0:1)
-Headings and large text may also use these pairs of at least 3:1:
-- #797375 on #FFF7EC (4.3:1)
-- #797375 on #EFE8DE (3.8:1)
-- #F04E7E on #FFF7EC (3.2:1)
-None of this：Gradients, realism, muted earth tones, subtle minimalism, a page so busy that nothing is the centre.Gradient fills。Soft, blurred shadows (hard offset shadows are fine)。Glows。Lines: Hairline; Ink wash; Pencil; Woodcut; Linocut; Ornate scroll; Deco double; Technical; Sashiko; Darning; Jute rope; Zipper。Shapes and image frames: Glass; Neon frame; Card with shadow; Floating; Inset; Instant photo; Paper。Textures: Marble; Wood grain; Linen; Felt; Cork; Watercolour wash; Concrete; Kraft paper; Scanlines。Ornaments: Simple flourish; Scallop; Deco steps; Fan。
-If you can preview or render your result, look at it and fix anything that breaks this list.
+## 完成前請檢查
+只用這些顏色，各色面積大致符合對應的佔比：
+- 淺色頁面：#FFF7EC 約45 %、#EFE8DE 約10 %、#1B1B1B 約10 %、#797375 約3 %、#F04E7E 約14 %、#FF5C8A 約8 %、#FFD23F 約8 %、#D1CAC2 約2 %
+只用這些字型和字重：Syne 700；Inter 400、700。
+正文只用這些配色群組（4.5:1）：
+- #FFF7EC底上的#1B1B1B（16.2:1）
+- #EFE8DE底上的#1B1B1B（14.1:1）
+- #F04E7E底上的#1B1B1B（5.0:1）
+標題和大字還可以使用下列對比度至少為3:1的群組：
+- #FFF7EC底上的#797375（4.3:1）
+- #EFE8DE底上的#797375（3.8:1）
+- #FFF7EC底上的#F04E7E（3.2:1）
+以下都不要出現：Gradients, realism, muted earth tones, subtle minimalism, a page so busy that nothing is the centre.Gradient fills。Soft, blurred shadows (hard offset shadows are fine)。Glows。Lines: Hairline; Ink wash; Pencil; Woodcut; Linocut; Ornate scroll; Deco double; Technical; Sashiko; Darning; Jute rope; Zipper。Shapes and image frames: Glass; Neon frame; Card with shadow; Floating; Inset; Instant photo; Paper。Textures: Marble; Wood grain; Linen; Felt; Cork; Watercolour wash; Concrete; Kraft paper; Scanlines。Ornaments: Simple flourish; Scallop; Deco steps; Fan。
+如果能預覽或渲染成品，檢查畫面，修正不符合這份清單的地方。
 "
 `;
 
 exports[`style prompt output > new prompt languages keep their output across every purpose, kind and option 1`] = `
 {
-  "ar ink-wash": "138107661131ee59",
-  "ar memphis": "f256e56f4c41fd31",
-  "ar pixel-8bit": "e56186aa0d3fa3a3",
-  "ar prof-record-label": "b592deeefd87322b",
-  "de ink-wash": "1f141625b229f6fc",
-  "de memphis": "bbea128b50251a1f",
-  "de pixel-8bit": "06ba07f5b2d7d6e1",
-  "de prof-record-label": "30f5df8b75950d76",
-  "ru ink-wash": "217a84f1130a359a",
-  "ru memphis": "cc388d21dd17ae38",
-  "ru pixel-8bit": "d4c738b9b5aca6d6",
-  "ru prof-record-label": "df2a997a64f1e37e",
-  "th ink-wash": "0d4bf4edf1cde7aa",
-  "th memphis": "33f00f88de09a4e8",
-  "th pixel-8bit": "898836fe9fc7fcbd",
-  "th prof-record-label": "2dcce2e1886f6a8b",
-  "zh-TW ink-wash": "2b7db132baab0d1f",
-  "zh-TW memphis": "9a2560bbe023f480",
-  "zh-TW pixel-8bit": "7133d906d2e79880",
-  "zh-TW prof-record-label": "20b98174ee4df935",
+  "ar ink-wash": "4a35c58478d8e96b",
+  "ar memphis": "4a3953b773deda11",
+  "ar pixel-8bit": "5e8ca996e2c6f907",
+  "ar prof-record-label": "f1313a83d7c443c4",
+  "de ink-wash": "b5b7d728a70dcb31",
+  "de memphis": "06a063530dfd0d98",
+  "de pixel-8bit": "fd523bed76909a1e",
+  "de prof-record-label": "80fe8d52f166da10",
+  "ru ink-wash": "790fc35dea1a9624",
+  "ru memphis": "b703d8ebd2e9ba8b",
+  "ru pixel-8bit": "981956d04b24746a",
+  "ru prof-record-label": "a8b84f5b45b85b05",
+  "th ink-wash": "69b9baf48af17bc5",
+  "th memphis": "8e76ae8d59842e4f",
+  "th pixel-8bit": "b3a08c724fd8d067",
+  "th prof-record-label": "ee005b162de27b26",
+  "zh-TW ink-wash": "9d4f40204a898ea9",
+  "zh-TW memphis": "2852b624cfa3974d",
+  "zh-TW pixel-8bit": "df9764615d75be88",
+  "zh-TW prof-record-label": "774fb7a9b421a741",
 }
 `;

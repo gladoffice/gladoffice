@@ -90,7 +90,18 @@ results`.
     empty) (`a preset saves its own address even when the endpoint field is empty`).
   - Provider names show as brands ("OpenAI", "Google Gemini"), never derived from ids.
     Changing the provider keeps the key the user typed and clears only the model
-    (`changing the provider keeps the key`).
+    (`changing the provider keeps the key`). A saved key is different (owner decision,
+    2026-12-03): it is bound to the origin it was saved for. Once the provider or the address
+    points to another origin, the key field is cleared and the key must be typed again before
+    Test connection or Save; another path on the same origin keeps it (`a saved key is cleared
+once the address points to another origin`). Test connection and Save never send it to
+    another origin, whatever the dialog did since (a Copy prompt saved in between, a pasted
+    key whose spaces Save trimmed): only a key typed since counts as typed (`a saved key is
+bound to its origin whatever path the dialog took`). A typed key is bound the moment Save
+    is pressed, before the configuration is installed or storage answers, and gets its old
+    binding back if the save fails and no later save or test has started since (`a typed key
+is bound to its origin the moment Save is pressed, before storage answers`, `an older save
+that fails never unbinds the key a later save bound`).
   - A custom base URL loses a pasted `/chat/completions` (and trailing slashes)
     (`a pasted chat/completions suffix is stripped`).
   - **Thinking** (custom endpoints on `api.deepseek.com` only; `thinking` in the
@@ -124,7 +135,9 @@ always`, `the dock tells the transport its editor's domain`).
     only on that click): one cheap request with the form's values, not saved: `GET
 /models/<model>` for Anthropic, OpenAI and Gemini, `GET <base>/models` for custom
     endpoints (a custom endpoint without `/models` gets one completion of at most 16
-    tokens instead). It answers in plain words: connected and the model is available
+    tokens instead; so does every provider in the desktop and mobile apps, whose transport
+    sends only POST: `Test connection sends only a POST through the desktop app's fetch`).
+    It answers in plain words: connected and the model is available
     (and whether it reads pictures, when the provider says), connected but the model is
     not listed, or one of the provider problems below (`Test connection reports key,
 address and model problems in plain words`). Provider response text is never shown.
@@ -158,7 +171,12 @@ them`).
     configuration without the key (`KEY_HELD_BY_SHELL` in its place) and sends its provider
     requests through the shell: `window.__gladofficeAiShell` (frozen, neither replaceable
     nor removable) checks that the request goes to the configured provider's origin and
-    puts the key into its headers; the frame gets the response. Limits, stated plainly:
+    puts the key into its headers; the frame gets the response. A frame that saves the
+    configuration back with `KEY_HELD_BY_SHELL` keeps the shell's key only while the
+    provider's origin stays the same; another provider or endpoint needs the key typed
+    again (`a frame cannot move the shell's key to another provider or endpoint`); the
+    shell checks and saves one plain copy of what the frame sent, read once. On the
+    desktop an editor frame's platform has no keychain. Limits, stated plainly:
     any script running on the app's origin can still use the configured provider through
     the shell, read IndexedDB itself, or read the settings dialog while it is open; this is
     one layer, and the real guard is that no outside markup runs on the origin
@@ -199,21 +217,37 @@ key says so`.
     "Uses AI" badge), Review › Editor (F7), Translate, AI Resolve Comments and AI Revision
     Summary, Sheets' Review › Translate, the PDF Ask AI and its presets, Slides' AI review,
     Annotate for AI, Generate semantic code and Music's AI button. On-device features never
-    show it: background removal, select subject, OCR, local speech, trace and the image
+    show it: background removal, select subject, OCR, local speech, trace, the image
     editor's Smart fill (MI-GAN; the checkbox called "AI" until this decision,
-    image-editor.md). The mark and its controls load when first shown. Opening an editor or
+    image-editor.md) and its Smart Upscale & Enhance (Real-ESRGAN, on the device; image-editor.md).
+    The mark and its controls load when first shown. Opening an editor or
     its Review tab without a provider does not fetch the mark, and the idle preload does not
     fetch it either. The mark is decorative: its width (14 px) is held while it loads, so the
     control does not grow when it arrives, and a failed load leaves the control without the
-    mark, never hidden or blocked, with no toast. Its tooltip loads from the selected
-    language's dictionary (English until it arrives); the Docs right-click items keep their
+    mark, never hidden or blocked, with no toast, and never reloads the page: every control,
+    Svelte or React, loads it through one loader with one cache (`@gladoffice/ui/ai-mark-load`,
+    `loadAiMark`), whose failed load is marked as optional, and the shell's handler for failed
+    chunks (architecture.md, A release removes the previous release's lazy chunks) skips it.
+    The mark loads once per page: a failed load is remembered and tried again on the next page
+    load (browsers keep a failed module for the page anyway). Sheets' Ask AI measures its place
+    again when the held width goes. Its tooltip loads from the selected language's dictionary
+    (English until it arrives); a dictionary is fetched once per page too, and one that cannot
+    load leaves English until the next page load, again without a reload; the Docs right-click items keep their
     `data-tip` attribute meanwhile and fill it when the mark arrives.
     The production build checks `the AI mark and its tooltip dictionaries stay out of every
 editor's first open` and `the AI mark stays out of the idle preload's likely and on-use lists`
     (`tools/tests/check-web-build-lazy.test.mjs`). Acceptance for a failed load: `PDF Ask AI and
 its presets appear without the AI mark when the mark cannot load`
-    (`apps/pdf/tests/app/pdf-ai-mark-failure.test.ts`) and `Slides Check spelling and Translate
-appear without the AI mark when the mark cannot load` (`packages/artboard/src/ai-mark-failure.test.ts`).
+    (`apps/pdf/tests/app/pdf-ai-mark-failure.test.ts`), `Slides Check spelling and Translate
+appear without the AI mark when the mark cannot load` (`packages/artboard/src/ai-mark-failure.test.ts`)
+    and `Sheets Ask AI on a selection appears without the AI mark when the mark cannot load`
+    (`apps/sheets/tests/ai-mark-failure.test.ts`; a failed load never takes the Sheets editor down),
+    `Sheets Ask AI is placed for its width without the mark once the mark has failed` (the same
+    file), `the AI mark keeps its English tooltip when the French dictionary cannot load` and
+    `the one AI mark loader gives the Svelte mark and its React parts from one load`
+    (`packages/ui/tests/ai-mark-tooltip.test.ts`), `a failed optional load is remembered for the
+page and marked as optional` (`packages/ui/tests/optional-load.test.ts`) and `a failed load of
+an optional chunk never reloads, a required chunk still does` (`apps/web/tests/stale-build.test.ts`).
     Browser acceptance (`e2e/web/ai-visibility.spec.ts`): `docs: no AI is visible until a
 provider is configured`, `sheets: no AI is visible until a provider is configured`,
     `slides: no AI is visible until a provider is configured`.
@@ -1481,7 +1515,9 @@ by its margin`).
     auto layout the flow order stays and an in-flow element moves past its out-of-flow
     siblings (agent-editors.md, Arrange; run D of the same check lost its fixing turn to
     nine refusals "inside a group").
-  - `design search <query> [--category c] [--kind k] [--limit n]`,
+  - `design search <query> [--category c] [--kind k] [--lang code] [--limit n]` (`--lang`: the
+    query's language, whose template names come first; default English: editors/design.md,
+    Names first),
     `design apply-template <file> --template <id|file.json> [--sample-content]` and
     `design write <file> --content <file|-> [--template <id|file.json>]`: the template
     tools above (Content first and template tools); MCP `design_templates`,

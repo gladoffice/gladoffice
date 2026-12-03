@@ -59,6 +59,7 @@ export const GROUPS = [
     labelKey: 'shortcuts.group.view',
     rows: [
       ['shortcuts.keys.toggleMode', 'shortcuts.toggleMode'],
+      ['shortcuts.keys.onionSkin', 'shortcuts.onionSkin'],
       ['shortcuts.keys.zoomIn', 'shortcuts.zoomIn'],
       ['shortcuts.keys.zoomOut', 'shortcuts.zoomOut'],
       ['shortcuts.keys.zoomFit', 'shortcuts.zoomFit'],

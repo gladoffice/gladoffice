@@ -287,5 +287,7 @@
   "cb949c8d68a93565": "create --blank/search：design、deck、site、app、video（决定导出和演示方式，默认为design）。创建时，website是site的别名。",
   "443578dc1c5a6a11": "apply, conform --apply：写入此路径，而不覆盖原文件（importScore需要--out或--force）；创建或打开时指定新的.gladmusic文件（必填）；渲染时指定音频或乐谱文件（必填）。",
   "d6e46d5e3ec79234": "输出智能体在编写操作或规格前所需的操作参考和设计指南；单独运行`guide`会列出各领域及其分组。用`guide search \"<words>\"`查找操作和主题，或用`guide style <style-id>`阅读某种视觉风格的说明或AI提示词。除分组外，还可以查看slides design|spec、design design|video-motion|fly-through-recipes|check|fonts等主题。",
-  "4894dcdb30b357f1": "跨领域搜索操作和guide主题"
+  "4894dcdb30b357f1": "跨领域搜索操作和guide主题",
+  "6abe9c3e8a0c0129": "read：读取演示文稿的幻灯片母版和版式，而不是各幻灯片页面。第0页是母版，之后是各版式及其占位符和幻灯片；用masters操作进行编辑",
+  "3429e42c3aa48c5e": "pictures：只返回此类型的图片（photo、illustration、painted、texture、…）"
 }

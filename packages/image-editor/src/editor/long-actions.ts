@@ -22,7 +22,7 @@ export async function finishPatch(ed: EditorState, drag: { from: Point; d: Point
   if (ed.busy || !drag || !mask || Math.hypot(drag.d[0], drag.d[1]) < 1) return draw(ed)
   const box = bounds(mask, doc.width, doc.height)
   if (!box || doc.lockedLayer()) return draw(ed)
-  ed.busy = true
+  ed.hold('patch')
   ed.notice = ed.t('patching')
   const signal = ed.cancellable()
   try {
@@ -31,16 +31,24 @@ export async function finishPatch(ed: EditorState, drag: { from: Point; d: Point
     signal.throwIfAborted()
     const edit = doc.begin('patch')
     edit.touch(...box)
-    await patchSelection(doc.layer.pixels, mask, drag.d[0], drag.d[1], undefined, (share) => {
-      ed.notice = ed.t('patchingShare', { percent: ed.percent(share) })
-    }, signal)
+    await patchSelection(
+      doc.layer.pixels,
+      mask,
+      drag.d[0],
+      drag.d[1],
+      undefined,
+      (share) => {
+        ed.notice = ed.t('patchingShare', { percent: ed.percent(share) })
+      },
+      signal,
+    )
     // a cancelled patch records no step and leaves the layer as it was
     doc.commit(edit)
     ed.notice = ''
   } catch (error) {
     ed.notice = isPlatformCancellation(error) ? '' : ed.t('patchFailed')
   } finally {
-    ed.busy = false
+    ed.release('patch')
     ed.longJob = null
     draw(ed)
   }
@@ -53,7 +61,7 @@ export async function contentAwareFill(ed: EditorState, mask = ed.doc.selection)
   if (ed.busy) return
   const box = mask && bounds(mask, doc.width, doc.height)
   if (!mask || !box || doc.lockedLayer()) return
-  ed.busy = true
+  ed.hold('content-aware-fill')
   ed.notice = ed.t('patching')
   const signal = ed.cancellable()
   try {
@@ -62,16 +70,23 @@ export async function contentAwareFill(ed: EditorState, mask = ed.doc.selection)
     signal.throwIfAborted()
     const edit = doc.begin('contentAwareFill')
     edit.touch(...box)
-    await fillSelection(doc.layer.pixels, mask, undefined, undefined, (share) => {
-      ed.notice = ed.t('patchingShare', { percent: ed.percent(share) })
-    }, signal)
+    await fillSelection(
+      doc.layer.pixels,
+      mask,
+      undefined,
+      undefined,
+      (share) => {
+        ed.notice = ed.t('patchingShare', { percent: ed.percent(share) })
+      },
+      signal,
+    )
     // a cancelled fill records no step and leaves the layer as it was
     doc.commit(edit)
     ed.notice = ''
   } catch (error) {
     ed.notice = isPlatformCancellation(error) ? '' : ed.t('patchFailed')
   } finally {
-    ed.busy = false
+    ed.release('content-aware-fill')
     if (ed.longJob?.signal === signal) ed.longJob = null
     draw(ed)
   }
@@ -81,12 +96,12 @@ export async function contentAwareFill(ed: EditorState, mask = ed.doc.selection)
 export async function turnImage(ed: EditorState, turn: Turn) {
   if (ed.text) await commitText(ed)
   finishPending(ed)
-  ed.busy = true
+  ed.hold('turn-image')
   try {
     await nextPaint()
     ;(await import('../size/turn')).turnImage(ed.doc, turn)
   } finally {
-    ed.busy = false
+    ed.release('turn-image')
   }
 }
 
@@ -94,12 +109,12 @@ export async function turnImage(ed: EditorState, turn: Turn) {
 export async function fitCanvas(ed: EditorState) {
   if (ed.text) await commitText(ed)
   finishPending(ed)
-  ed.busy = true
+  ed.hold('fit-canvas')
   try {
     await nextPaint()
     ;(await import('../size/fit')).fitCanvas(ed.doc)
   } finally {
-    ed.busy = false
+    ed.release('fit-canvas')
   }
 }
 
@@ -107,7 +122,7 @@ export async function fitCanvas(ed: EditorState) {
  * prepared and while the result is applied, the dialog its own progress in between */
 export async function removeBackground(ed: EditorState) {
   const { doc } = ed
-  ed.busy = true
+  ed.hold('remove-background')
   ed.notice = ed.t('removingBackground')
   // the notice's Cancel and Escape: nothing opens or changes after it
   let signal = ed.cancellable()
@@ -118,25 +133,40 @@ export async function removeBackground(ed: EditorState) {
     const c = document.createElement('canvas')
     c.width = doc.width
     c.height = doc.height
-    c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(layer.pixels.data), doc.width, doc.height), 0, 0)
+    c.getContext('2d')!.putImageData(
+      new ImageData(new Uint8ClampedArray(layer.pixels.data), doc.width, doc.height),
+      0,
+      0,
+    )
     // the encoding cannot be stopped: its answer is dropped
-    const blob = await untilAborted(new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png')), signal)
+    const blob = await untilAborted(
+      new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png')),
+      signal,
+    )
     if (!blob) return
     const { openRemoveBackground } = await untilAborted(import('@gladoffice/cutout'), signal)
     // the dialog has its own Cancel
     ed.notice = ''
     ed.longJob = null
-    const result = await openRemoveBackground({ src: blob, lang: ed.host.lang, target: ed.root })
+    const result = await openRemoveBackground({
+      src: blob,
+      lang: ed.host.lang,
+      target: ed.root,
+      signal: ed.closed.signal,
+    })
     if (!result) return
     ed.notice = ed.t('removingBackground')
     signal = ed.cancellable()
-    const [{ applyAlpha }] = await untilAborted(Promise.all([import('../cutout'), nextPaint()]), signal)
+    const [{ applyAlpha }] = await untilAborted(
+      Promise.all([import('../cutout'), nextPaint()]),
+      signal,
+    )
     doc.edit('removeBackground', (p) => applyAlpha(p, result.pixels), layer)
   } catch (error) {
     if (!isPlatformCancellation(error)) throw error
   } finally {
     ed.notice = ''
-    ed.busy = false
+    ed.release('remove-background')
     ed.longJob = null
   }
 }
@@ -144,14 +174,27 @@ export async function removeBackground(ed: EditorState) {
 /** the picture as a new layer where it lands, the view then showing it (src/paste.ts) */
 export async function pastePicture(ed: EditorState, blob: Blob, inPlace = false) {
   const { pastePicture: paste } = await import('../paste')
-  const view = await paste(ed.doc, blob, ed.t('layerName', { n: ed.doc.layers.length + 1 }), ed.view, ed.vw, ed.vh, inPlace)
+  const view = await paste(
+    ed.doc,
+    blob,
+    ed.t('layerName', { n: ed.doc.layers.length + 1 }),
+    ed.view,
+    ed.vw,
+    ed.vh,
+    inPlace,
+  )
   if (view) ed.view = view
   else ed.notice = ed.t('cannotOpen')
 }
 /** Edit › Paste's clipboard read (src/editor/actions.ts); when refused, Ctrl/⌘+V (whose paste event needs no permission) */
-export async function pasteFound(ed: EditorState, read: Promise<Blob | 'none' | 'refused'>, inPlace: boolean) {
+export async function pasteFound(
+  ed: EditorState,
+  read: Promise<Blob | 'none' | 'refused'>,
+  inPlace: boolean,
+) {
   const found = await read
-  if (found === 'refused') ed.notice = ed.t('pastePressKeys', { keys: ed.keyHint(inPlace ? 'pasteInPlace' : 'paste') })
+  if (found === 'refused')
+    ed.notice = ed.t('pastePressKeys', { keys: ed.keyHint(inPlace ? 'pasteInPlace' : 'paste') })
   else if (found === 'none') ed.notice = ed.t('pasteNoPicture')
   else await pastePicture(ed, found, inPlace)
 }
@@ -168,7 +211,11 @@ export async function dropPicture(ed: EditorState, file: File) {
     ed.notice = ed.t('cannotOpen')
     return
   }
-  doc.addLayer(fitInto(picture, doc.width, doc.height), ed.t('layerName', { n: doc.layers.length + 1 }), 'addPicture')
+  doc.addLayer(
+    fitInto(picture, doc.width, doc.height),
+    ed.t('layerName', { n: doc.layers.length + 1 }),
+    'addPicture',
+  )
 }
 
 /** the Move tool's double-click on text layer `i`: the Text tool opens its box (Tools › Move, Double-click on a text) */

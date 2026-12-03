@@ -49,6 +49,16 @@ function context(doc: PictureDoc, foreground = '#ff0000'): ToolContext {
     brush: { size: 6, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    track: <T>(work: Promise<T>) => work,
+    async quiesce(this: { busy: boolean }) {
+      this.busy = true
+    },
+    hold(this: { busy: boolean }) {
+      this.busy = true
+    },
+    release(this: { busy: boolean }) {
+      this.busy = false
+    },
     cancellable: () => new AbortController().signal,
     percent: (share: number) => `${Math.round(share * 100)}%`,
     select: (m, mode) => (doc.selection = combine(doc.selection, m, mode)),
@@ -97,7 +107,11 @@ async function canvasDrag(canvas: HTMLElement, from: [number, number], to: [numb
 
 describe('shape layers', () => {
   it('the shape model draws the fill inside and the stroke inside a closed edge, centred on an open path', () => {
-    const filled = drawShape({ ...rect([5, 5, 25, 25], '#0000ff'), stroke: { color: '#ff0000', width: 2 } }, 30, 30)
+    const filled = drawShape(
+      { ...rect([5, 5, 25, 25], '#0000ff'), stroke: { color: '#ff0000', width: 2 } },
+      30,
+      30,
+    )
     // the stroke lies inside the edge, over the fill
     expect(at(filled, 5, 15)).toEqual(RED)
     expect(at(filled, 6, 15)).toEqual(RED)
@@ -106,7 +120,18 @@ describe('shape layers', () => {
     // an open path's stroke is centred on it: a horizontal line at y = 10, 4 px wide
     const open = drawShape(
       {
-        geometry: { kind: 'path', paths: [{ closed: false, anchors: [{ x: 2, y: 10, in: null, out: null, smooth: false }, { x: 28, y: 10, in: null, out: null, smooth: false }] }] },
+        geometry: {
+          kind: 'path',
+          paths: [
+            {
+              closed: false,
+              anchors: [
+                { x: 2, y: 10, in: null, out: null, smooth: false },
+                { x: 28, y: 10, in: null, out: null, smooth: false },
+              ],
+            },
+          ],
+        },
         fill: null,
         stroke: { color: '#ff0000', width: 4 },
       },
@@ -129,7 +154,11 @@ describe('shape layers', () => {
     expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Rectangle 1', 'Rectangle 2'])
     expect(doc.active).toBe(2)
     expect(labels(doc)).toEqual(['stepLayerLock', 'shapeRect', 'shapeRect'])
-    expect(doc.layers[1]!.shape).toEqual({ geometry: { kind: 'rect', box: [2, 2, 10, 10] }, fill: '#ff0000', stroke: null })
+    expect(doc.layers[1]!.shape).toEqual({
+      geometry: { kind: 'rect', box: [2, 2, 10, 10] },
+      fill: '#ff0000',
+      stroke: null,
+    })
     expect(at(doc.layers[2]!.pixels, 25, 5)).toEqual(RED)
     expect(at(doc.layers[2]!.pixels, 5, 5)[3]).toBe(0)
     expect(at(doc.layers[0]!.pixels, 5, 5)).toEqual([255, 255, 255, 255])
@@ -159,7 +188,11 @@ describe('shape layers', () => {
     tool.set({ stroke: true, strokeColor: '#0000ff', width: 2 })
     vi.spyOn(performance, 'now').mockReturnValue(2e9)
     tool.set({ fill: false })
-    expect(doc.layer.shape).toEqual({ geometry: { kind: 'rect', box: [10, 5, 20, 15] }, fill: null, stroke: { color: '#0000ff', width: 2 } })
+    expect(doc.layer.shape).toEqual({
+      geometry: { kind: 'rect', box: [10, 5, 20, 15] },
+      fill: null,
+      stroke: { color: '#0000ff', width: 2 },
+    })
     expect(at(doc.layer.pixels, 10, 10)).toEqual(BLUE)
     expect(at(doc.layer.pixels, 15, 10)[3]).toBe(0)
   })
@@ -197,17 +230,38 @@ describe('shape layers', () => {
     expect(at(doc.layer.pixels, 15, 10)).toEqual(RED)
     // moved 10 px right, then a quarter turn makes it a path whose corners turned about its centre (25, 10)
     await press('ArrowRight', { shiftKey: true })
-    await waitFor(() => expect(doc.layer.shape!.geometry).toEqual({ kind: 'rect', box: [20, 5, 30, 15] }))
+    await waitFor(() =>
+      expect(doc.layer.shape!.geometry).toEqual({ kind: 'rect', box: [20, 5, 30, 15] }),
+    )
     await fireEvent.click($('[title="Rotate 90° right"]')!)
     await fireEvent.click(await found($, '[data-pe-transform-apply]', 3000))
     await waitFor(() => expect(doc.layer.shape!.geometry.kind).toBe('path'))
     const g = doc.layer.shape!.geometry
     if (g.kind !== 'path') throw new Error('a path')
     const corners = g.paths[0]!.anchors.map((a) => [Math.round(a.x), Math.round(a.y)])
-    expect(corners).toEqual([[30, 5], [30, 15], [20, 15], [20, 5]])
+    expect(corners).toEqual([
+      [30, 5],
+      [30, 15],
+      [20, 15],
+      [20, 5],
+    ])
     expect(at(doc.layer.pixels, 25, 10)).toEqual(RED)
     doc.undo()
     expect(doc.layer.shape!.geometry).toEqual({ kind: 'rect', box: [20, 5, 30, 15] })
+  })
+
+  it("the question's Rasterize acts on the layer it was asked for, whichever is chosen meanwhile", async () => {
+    const doc = withShape()
+    addShapeLayer(doc, rect([1, 1, 5, 5]), 'Rectangle 2', 'shapeRect')
+    doc.active = 1
+    const { $ } = mountEditor({ doc })
+    await press('b')
+    await canvasDrag($('[data-pe-canvas]')!, [15, 10], [17, 10])
+    const question = await found($, '[data-pe-rasterize-question]', 3000)
+    doc.active = 2
+    await fireEvent.click(question.querySelector('[data-pe-question-primary]')!)
+    await waitFor(() => expect(doc.layers[1]!.shape).toBeUndefined())
+    expect(doc.layers[2]!.shape).toBeDefined()
   })
 
   it('a pixel tool asks to rasterize and Rasterize is one undo step', async () => {
@@ -218,7 +272,9 @@ describe('shape layers', () => {
     const canvas = $('[data-pe-canvas]')!
     await canvasDrag(canvas, [15, 10], [17, 10])
     const question = await found($, '[data-pe-rasterize-question]', 3000)
-    expect(question.textContent).toContain('This shape layer must be rasterized before proceeding. Its shape will no longer be editable.')
+    expect(question.textContent).toContain(
+      'This shape layer must be rasterized before proceeding. Its shape will no longer be editable.',
+    )
     // the press painted nothing
     expect(doc.history.steps.length).toBe(steps)
     expect(question.querySelector('[data-pe-question-primary]')!.textContent).toBe('Rasterize')
@@ -253,7 +309,12 @@ describe('shape layers', () => {
     expect(doc.layer.shape).toBeUndefined()
     // painting the layer's mask is not a pixel edit of the shape
     doc.undo()
-    doc.layer.mask = { ...doc.layer, id: 999, shape: undefined, pixels: solid(40, 30, [255, 255, 255, 255]) }
+    doc.layer.mask = {
+      ...doc.layer,
+      id: 999,
+      shape: undefined,
+      pixels: solid(40, 30, [255, 255, 255, 255]),
+    }
     delete doc.layer.mask.shape
     doc.target = 'mask'
     doc.edit('stepFill', (p) => p.data.fill(0))
@@ -264,7 +325,16 @@ describe('shape layers', () => {
   it('Layer › Rasterize layer turns a shape or text layer into pixels', async () => {
     const doc = withShape()
     const text: TextSource = {
-      spec: { x: 2, y: 20, value: 'Hi', font: 'sans-serif', size: 8, bold: false, color: '#000000', box: { extra: {}, css: '' } },
+      spec: {
+        x: 2,
+        y: 20,
+        value: 'Hi',
+        font: 'sans-serif',
+        size: 8,
+        bold: false,
+        color: '#000000',
+        box: { extra: {}, css: '' },
+      },
       box: [2, 20, 12, 28],
     }
     doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'Hi')
@@ -285,7 +355,9 @@ describe('shape layers', () => {
     expect(at(doc.layers[1]!.pixels, 15, 10)).toEqual(RED)
     // a plain pixel layer: the row is off
     await open()
-    expect(row().getAttribute('aria-disabled') === 'true' || row().hasAttribute('disabled')).toBe(true)
+    expect(row().getAttribute('aria-disabled') === 'true' || row().hasAttribute('disabled')).toBe(
+      true,
+    )
     doc.undo()
     expect(doc.layers[1]!.shape?.geometry.kind).toBe('rect')
   })
@@ -293,7 +365,11 @@ describe('shape layers', () => {
   it('Make shape turns the work path into a shape layer', async () => {
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     const tool = pen(context(doc, '#0000ff')) as PenHandler
-    for (const [x, y] of [[5, 5], [30, 5], [30, 25]] as const) {
+    for (const [x, y] of [
+      [5, 5],
+      [30, 5],
+      [30, 25],
+    ] as const) {
       tool.down(pointer(x, y))
       tool.up({ ...pointer(x, y), buttons: 0 })
     }
@@ -309,7 +385,12 @@ describe('shape layers', () => {
     expect(at(doc.layer.pixels, 17, 15)[3]).toBe(0)
     expect(tool.state.path).toBeNull()
     // a closed path is filled
-    for (const [x, y] of [[5, 5], [30, 5], [30, 25], [5, 5]] as const) {
+    for (const [x, y] of [
+      [5, 5],
+      [30, 5],
+      [30, 25],
+      [5, 5],
+    ] as const) {
       tool.down(pointer(x, y))
       tool.up({ ...pointer(x, y), buttons: 0 })
     }

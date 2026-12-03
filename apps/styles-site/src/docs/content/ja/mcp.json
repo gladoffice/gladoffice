@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "分野を横断して操作とguideのトピックを検索",
   "4bedfbc1df7aecb5": "グループ名または操作名。スライド用：design | spec。デザイン用：design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": ".gladmusicの楽譜を、guide(\"music\")に記載の操作をまとめて実行して編集します。先にguide(\"music\", <group>)で各操作のフィールドを確認してください。操作は、対応する*_readツールに表示されるIDやインデックスを対象にします。detail.checkはチェッカーの検出件数です。importScoreには新しい出力パスが必要です。",
-  "49ccca92e13eb6f0": "apply, conform apply：元のファイルを上書きせず、このパスに書き出す（importScoreにはoutまたはforceが必要）"
+  "49ccca92e13eb6f0": "apply, conform apply：元のファイルを上書きせず、このパスに書き出す（importScoreにはoutまたはforceが必要）",
+  "89c0df2fc5a07ae1": "この種類の画像だけを返す（photo、illustration、painted、texture、…）",
+  "cc9dea3fa6e06c46": "プレゼンテーションのページではなく、スライドマスターとレイアウトを取得する。0ページがマスターで、続いて各レイアウトとそのプレースホルダー、スライドが並ぶ。編集にはmasters操作を使う"
 }

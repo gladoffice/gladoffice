@@ -153,6 +153,22 @@ describe('website settings', () => {
     expect(page).not.toContain('og:title')
   })
 
+  it('an SVG favicon or share picture is never a file of the exported site', () => {
+    const d = site()
+    const evil = `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>')}`
+    d.site = { title: 'Corner Bakery', shareImage: evil, favicon: evil }
+    for (const url of [undefined, 'https://example.com/']) {
+      if (url) d.site.url = url
+      const files = buildHtmlFiles(d, 'site')
+      expect([...files.keys()].filter((name) => name.endsWith('.svg'))).toEqual([])
+      const home = files.get('index.html') as string
+      // the favicon stays a data URL, where its script never runs; no social site draws an SVG
+      expect(home).toContain(`<link rel="icon" href="${evil}">`)
+      expect(home).not.toContain('og:image')
+      expect(home).toContain('<meta name="twitter:card" content="summary">')
+    }
+  })
+
   it('a post is an Open Graph article with its publication day', () => {
     const d = site()
     d.pages[1]!.role = 'article'

@@ -3,6 +3,7 @@
 // (docs/spec/image-editor.md, Code layout).
 import type { CommandDef, ToolContext } from '../tools/context'
 import { draw, recomposite } from './canvas'
+import { quiesce } from './pointer'
 import { choose, enterMode, exitMode, pendingOp, redo, settle, undo } from './commands'
 import { hexRgb, select, setSelection } from './select'
 import type { EditorState } from './state.svelte'
@@ -22,9 +23,13 @@ export function makeContext(ed: EditorState): ToolContext {
     get busy() {
       return ed.busy
     },
-    set busy(value) {
-      ed.busy = value
-      if (!value) ed.longJob = null
+    hold: ed.hold,
+    quiesce: (owner) => quiesce(ed, owner),
+    track: ed.track,
+    release: (owner) => {
+      ed.release(owner)
+      // the stoppable job ends with the last hold
+      if (!ed.busy) ed.longJob = null
     },
     cancellable: ed.cancellable,
     percent: ed.percent,
@@ -45,9 +50,12 @@ export function makeContext(ed: EditorState): ToolContext {
       return [grey, grey, grey]
     },
     dialog: (component, props, options) => {
+      // the request this one replaces is answered (cancelled) now, mounted or not
+      ed.dialog?.replaced?.()
       ed.dialog = {
         component: component as unknown as NonNullable<EditorState['dialog']>['component'],
         props,
+        replaced: options?.replaced,
       }
       ed.dialogCentred = false
       ed.dialogModal = options?.modal ?? false

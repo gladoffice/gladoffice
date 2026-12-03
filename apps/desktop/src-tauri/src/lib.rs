@@ -54,6 +54,8 @@ mod fetch;
 // device font bytes (docs/spec/font-embedding.md, 8. Device font bytes)
 mod fonts;
 mod keychain;
+// the Linux webview's environment and distribution (docs/spec/desktop.md, Linux media)
+pub mod linux_webview;
 mod openh264; // OpenH264 from Cisco, opt-in, Linux (docs/spec/desktop.md)
 mod storage;
 mod usercontent;
@@ -587,21 +589,6 @@ pub fn percent_decode(text: &str) -> Result<String, String> {
     String::from_utf8(out).map_err(|error| error.to_string())
 }
 
-/// WebKitGTK serves the app under its custom scheme, which it never makes cross-origin
-/// isolated, whatever COOP and COEP say; the office converter's threads need
-/// SharedArrayBuffer, so the webview gets it through JavaScriptCore's option, read from the
-/// environment by the web process the app starts (docs/spec/desktop.md, What the app
-/// carries). Windows' WebView2 isolates the page through the headers.
-pub const LINUX_WEBVIEW_ENV: (&str, &str) = ("JSC_useSharedArrayBuffer", "1");
-
-#[cfg(target_os = "linux")]
-fn enable_shared_memory() {
-    let (name, value) = LINUX_WEBVIEW_ENV;
-    if std::env::var_os(name).is_none() {
-        std::env::set_var(name, value);
-    }
-}
-
 /// What the window-state plugin saves and restores: everything but the decorations. The tab
 /// row is the title bar on Windows and Linux, so a state saved by an earlier build must not
 /// bring the native one back (docs/spec/desktop.md, Window frame).
@@ -614,7 +601,7 @@ pub fn window_state_flags() -> tauri_plugin_window_state::StateFlags {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "linux")]
-    enable_shared_memory();
+    linux_webview::set_webview_env();
     let builder = tauri::Builder::default()
         .manage(LaunchFiles::default())
         .manage(Grants::default())
@@ -679,6 +666,8 @@ pub fn run() {
             git_folder::git_compare,
             git_folder::git_set_note,
             read_file,
+            package_folders::file_size,
+            package_folders::read_file_range,
             write_file,
             pick_save_document,
             write_document,
@@ -705,6 +694,7 @@ pub fn run() {
             agents::agent_settings_get,
             agents::agent_settings_set,
             fonts::font_file,
+            linux_webview::linux_distro,
             openh264::openh264_status,
             openh264::openh264_enable,
             openh264::openh264_disable,
@@ -974,15 +964,6 @@ mod tests {
         }
         let source = include_str!("lib.rs");
         assert!(source.contains(".with_state_flags(window_state_flags())"));
-    }
-
-    #[test]
-    fn the_linux_webview_gets_shared_memory_for_the_converter() {
-        assert_eq!(LINUX_WEBVIEW_ENV, ("JSC_useSharedArrayBuffer", "1"));
-        let source = include_str!("lib.rs");
-        let run = source.split("pub fn run() {").nth(1).unwrap();
-        // before Tauri starts the web process, which inherits the environment
-        assert!(run.find("enable_shared_memory();").unwrap() < run.find("tauri::Builder").unwrap());
     }
 
     #[test]

@@ -91,6 +91,8 @@ const config: KnipConfig = {
         'tools/hyperframes-fidelity/{page,vite.config}.ts',
         // the Dot template import's Bun children (tools/dot-templates/lib/gates.mjs runs them by path)
         'tools/dot-templates/lib/{critic,pictures}.ts',
+        // the hum to score script, run by hand (docs/spec/music/hum.md, Script)
+        'tools/hum-transcribe.ts',
         // fixture generators, run by hand (e2e/fixtures/conversion-matrix/README.md)
         'e2e/fixtures/conversion-matrix/make/*.ts',
       ],

@@ -35,6 +35,8 @@ export interface EncoderEnv {
   webcodecs: boolean
   /** VideoEncoder.isConfigSupported accepts the codec at the export's size and rate */
   canEncode(codec: VideoCodecId): Promise<boolean>
+  /** the same at 1280 × 720 and 30 fps: whether a refusal is the size's or the codec's */
+  canEncodeAt720?(codec: VideoCodecId): Promise<boolean>
   /** MediaRecorder.isTypeSupported; absent without MediaRecorder */
   recorder?: (mime: string) => boolean
   /** AudioEncoder.isConfigSupported accepts the codec at 48 kHz stereo; absent without AudioEncoder */
@@ -81,6 +83,32 @@ export async function chooseEncoder(
         if (env.recorder(mime))
           return { kind: 'recorder', container, mime, fallback: container !== want }
   return null
+}
+
+/**
+ * Whether an MP4 that fell back to WebM lacks an H.264 encoder at all (the `no-h264` note,
+ * which the Linux desktop app's install advice follows), not only one for the export's size
+ * or frame rate: asked again at 1280 × 720, 30 fps.
+ */
+export async function noH264Encoder(env: EncoderEnv): Promise<boolean> {
+  return !(await (env.canEncodeAt720?.('avc') ?? Promise.resolve(false)).catch(() => false))
+}
+
+/**
+ * Why an MP4 asked for (`want`) was written as WebM by `choice`: `mp4-size` when H.264
+ * encodes at 720p30, so only this size or frame rate is refused (either route: WebCodecs'
+ * WebM or MediaRecorder's); `no-h264` when WebCodecs has no H.264 encoder at all (the Linux
+ * desktop app's advice); null otherwise (no fallback, or MediaRecorder where other causes
+ * are possible).
+ */
+export async function mp4FallbackNote(
+  want: Container | 'gif',
+  choice: EncoderChoice,
+  env: EncoderEnv,
+): Promise<'mp4-size' | 'no-h264' | null> {
+  if (want !== 'mp4' || choice.kind === 'gif' || !choice.fallback) return null
+  if (!(await noH264Encoder(env))) return 'mp4-size'
+  return choice.kind === 'webcodecs' ? 'no-h264' : null
 }
 
 /**
@@ -139,6 +167,16 @@ export async function browserEncoders(
       wakeMediaStack()
       const { canEncodeVideo, QUALITY_HIGH } = await import('./media')
       return canEncodeVideo(codec, { width, height, bitrate: QUALITY_HIGH, frameRate: fps })
+    },
+    canEncodeAt720: async (codec) => {
+      if (!webcodecs) return false
+      const { canEncodeVideo, QUALITY_HIGH } = await import('./media')
+      return canEncodeVideo(codec, {
+        width: 1280,
+        height: 720,
+        bitrate: QUALITY_HIGH,
+        frameRate: 30,
+      })
     },
     ...(recorder ? { recorder } : {}),
     ...(typeof AudioEncoder !== 'undefined'
