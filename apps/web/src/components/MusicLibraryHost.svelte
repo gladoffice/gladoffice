@@ -11,11 +11,14 @@
     musicLibraryViewChanged,
     openLibraryPiece,
   } from '../lib/music-library.svelte'
+
+  // this opening (the host mounts with each): a piece chosen here acts only on it
+  const opening = { session: musicLibrary.session, from: musicLibrary.from }
 </script>
 
 <MusicLibrary
   lang={currentLang()}
-  onOpen={openLibraryPiece}
+  onOpen={(piece) => openLibraryPiece(piece, opening)}
   onClose={musicLibraryClosed}
   params={musicLibrary.params}
   onParamsChange={musicLibraryViewChanged}

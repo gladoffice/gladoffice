@@ -373,6 +373,47 @@ it("a blank tab's own Open puts the file in its place, no extra tab left behind"
   usedContext.request!('open-here')
   await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(4))
   expect(used.closed).toBeFalsy()
+  // a blank tab that refuses to close (review r2 P2-13) is no replacement: both stay
+  const busy = workspace.createTab('image')
+  const busyContext = await mount(busy)
+  workspace.activate(busy.id)
+  busy.closing = true
+  f.files.open.mockResolvedValueOnce([{ ...photo, id: 'photo-3', name: 'Third.png' }])
+  busyContext.request!('open-here')
+  await vi.waitFor(() =>
+    expect(workspace.workspace.tabs.some((tab) => tab.file?.name === 'Third.png')).toBe(true),
+  )
+  expect(busy.closed).toBeFalsy()
+  const third = workspace.workspace.tabs.find((tab) => tab.file?.name === 'Third.png')!
+  expect(workspace.workspace.active).toBe(third.id)
+  busy.closing = false
+})
+
+it("Open image never rewrites another tab's history entry (review r2 P2-4)", async () => {
+  const photo: OfficeFile = {
+    id: 'photo',
+    name: 'Photo.png',
+    bytes: new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
+    mimeType: 'image/png',
+    lastModified: 1,
+  }
+  const other = workspace.createTab('docs', csv)
+  const blank = workspace.createTab('image')
+  const context = await mount(blank)
+  workspace.activate(blank.id)
+  let pick!: (files: OfficeFile[]) => void
+  f.files.open.mockReturnValueOnce(new Promise((done) => (pick = done)))
+  context.request!('open-here')
+  // the user moves to the other tab while the file is read
+  workspace.activate(other.id)
+  pick([photo])
+  await vi.waitFor(() => expect(blank.closed).toBe(true))
+  const opened = workspace.workspace.tabs.find((tab) => tab.file?.name === 'Photo.png')!
+  // the file is shown in an entry of its own; the other tab's entry is left alone
+  await vi.waitFor(() => expect(workspace.workspace.active).toBe(opened.id))
+  expect(location.hash).toBe(`#/${opened.id}`)
+  history.back()
+  await vi.waitFor(() => expect(location.hash).toBe(`#/${other.id}`))
 })
 
 it('the shell offers the Save As types of an editor that writes more than one', async () => {

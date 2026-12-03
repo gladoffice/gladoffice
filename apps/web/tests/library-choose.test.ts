@@ -11,6 +11,8 @@ vi.mock('../src/lib/workspace/state.svelte', () => ({
   activate: vi.fn(),
 }))
 vi.mock('../src/lib/workspace/tabs', () => ({ replaceTab: vi.fn() }))
+vi.mock('../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
+vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key }))
 
 import { chooseLibraryItem, type ChooseHost, type LibraryChoice } from '../src/lib/library-choose'
 import type { Tab } from '../src/lib/workspace.svelte'
@@ -45,6 +47,7 @@ function setup(tabs: FakeTab[]) {
     activate: vi.fn(),
     show: vi.fn(),
     takeEntry: vi.fn(),
+    refused: vi.fn(),
   }
   const close = vi.fn()
   let made = 0
@@ -161,6 +164,31 @@ it('an item ready after its library closed never takes the empty tab', async () 
   expect(await chooseLibraryItem(choice('image'), { new: 'img' }, close, host, () => false)).toBe(
     'new',
   )
+  expect(ids()).toEqual(['img', 'new-1'])
+})
+
+it('a target locked while the item loaded gets nothing; it opens as a new file, with a notice', async () => {
+  // review r2 P1-3: Edit here in another window while the asset downloads
+  const poster: FakeTab = { id: 'poster', kind: 'design', title: 'Poster', untouched: false }
+  const { host, close, choice, ids, sent } = setup([poster])
+  const sound = choice('audio')
+  sound.insert = async () => {
+    poster.locked = true
+    return { library: 'sounds', sound: 'pop', name: 'Pop' }
+  }
+  expect(await chooseLibraryItem(sound, { insert: 'poster' }, close, host)).toBe('new')
+  expect(sent).toEqual([])
+  expect(host.refused).toHaveBeenCalledOnce()
+  expect(ids()).toEqual(['poster', 'new-1'])
+})
+
+it('a choice whose library closed or opened again closes nothing', async () => {
+  // review r2 P2-6: Escape, then the library opened again: that one stays open
+  const { host, close, choice, ids } = setup([{ ...blankImage }])
+  expect(await chooseLibraryItem(choice('image'), { new: 'img' }, close, host, () => false)).toBe(
+    'new',
+  )
+  expect(close).not.toHaveBeenCalled()
   expect(ids()).toEqual(['img', 'new-1'])
 })
 

@@ -7,6 +7,19 @@
  * edited address) it has no entry of its own and closing it replaces the address with the one
  * it shows over.
  */
+/**
+ * Go `steps` entries back and resolve once the browser has landed there (its popstate),
+ * however long the traversal takes: nothing that follows may act on the entry left.
+ */
+export function back(steps = 1): Promise<void> {
+  if (steps < 1) return Promise.resolve()
+  return new Promise((done) => {
+    addEventListener('popstate', () => done(), { once: true })
+    if (steps === 1) history.back()
+    else history.go(-steps)
+  })
+}
+
 export function hashOverlay(isOwn: (hash: string) => boolean) {
   /** the address it was opened over, and whether opening it added a history entry */
   let returnTo = '#/home'
@@ -29,16 +42,10 @@ export function hashOverlay(isOwn: (hash: string) => boolean) {
      * promise resolves once Back has landed (or at once).
      */
     closed(): Promise<void> {
-      const back = isOwn(location.hash) && ownEntry
+      const goBack = isOwn(location.hash) && ownEntry
       if (isOwn(location.hash) && !ownEntry) history.replaceState(null, '', returnTo)
       ownEntry = false
-      if (!back) return Promise.resolve()
-      return new Promise((done) => {
-        // Back lands with a popstate; a browser that never sends one does not hold it up
-        const timer = setTimeout(done, 1000)
-        addEventListener('popstate', () => (clearTimeout(timer), done()), { once: true })
-        history.back()
-      })
+      return goBack ? back() : Promise.resolve()
     },
     /** It gave way without a history step: its entry becomes the address it was opened over. */
     replaced(): void {

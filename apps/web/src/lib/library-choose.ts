@@ -8,8 +8,10 @@
 import type { LibraryInsertItem } from '@gladoffice/platform'
 import { tileKind } from '../file-kind'
 import type { LibraryOrigin } from '../libraries'
+import { t } from '../i18n/runtime.svelte'
 import { deliverInsert } from './libraries.svelte'
-import { activate, findTab, type Tab } from './workspace/state.svelte'
+import { notify } from './notices.svelte'
+import { activate, findTab, workspace, type Tab } from './workspace/state.svelte'
 import { replaceTab } from './workspace/tabs'
 
 /** A chosen item, as each library describes it. */
@@ -53,8 +55,13 @@ export interface ChooseHost {
   activate(id: string): void
   /** show the tab in a history entry of its own */
   show(id: string): void
-  /** the current history entry becomes the tab's address (the empty tab's entry it replaced) */
+  /**
+   * the tab that replaced an empty one: the current history entry becomes its address when
+   * the replaced tab was the one shown (it is now); else it is shown in an entry of its own
+   */
   takeEntry(id: string): void
+  /** say that the target could not take the item, which opens as a new file instead */
+  refused(): void
 }
 
 type ChooseOutcome = 'inserted' | 'new' | 'applied'
@@ -70,9 +77,11 @@ const workspaceHost: ChooseHost = {
   activate: (id) => activate(id, false),
   show: (id) => activate(id),
   takeEntry(id) {
-    activate(id, false)
-    history.replaceState(null, '', `#/${id}`)
+    // replaceTab shows the new tab only when the replaced one was shown
+    if (workspace.active === id) history.replaceState(null, '', `#/${id}`)
+    else activate(id)
   },
+  refused: () => notify(() => t('libraryInsertUnavailable')),
 }
 
 /**
@@ -95,10 +104,15 @@ export async function chooseLibraryItem(
   const target = named && host.receives(named) ? named : undefined
   if (target && choice.insert && (!choice.ownEditorOnly || ownEditor(target))) {
     const item = await choice.insert()
-    host.insert(target, item)
-    close(target.id)
-    host.activate(target.id)
-    return 'inserted'
+    // checked again at delivery: the tab may have been closed or locked while it loaded
+    if (host.findTab(target.id) === target && !target.closed && host.receives(target)) {
+      host.insert(target, item)
+      // a library left meanwhile (or opened again) is not this choice's to close
+      if (stillChosen()) close(target.id)
+      host.activate(target.id)
+      return 'inserted'
+    }
+    host.refused()
   }
   // New file: an empty tab of the item's own editor it was opened from is reused (3)
   const from = origin.new ? host.findTab(origin.new) : undefined
@@ -107,7 +121,7 @@ export async function chooseLibraryItem(
   // decided now, not when chosen: the tab may have been edited or the library left meanwhile
   const reuse = blank && stillChosen() && blank.untouched && !blank.dirty && !blank.closed
   if (!reuse) {
-    close()
+    if (stillChosen()) close()
     make()
     return 'new'
   }

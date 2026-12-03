@@ -20,6 +20,8 @@ vi.hoisted(() => {
 const calls = vi.hoisted(() => ({
   opened: [] as { name: string; kind: string }[],
   fail: false,
+  /** an asset download that waits for it */
+  gate: undefined as Promise<void> | undefined,
   notices: [] as boolean[],
   /** the open tabs: an SVG drawing, a sheet, a design and a drawing locked by another window */
   tabs: [] as {
@@ -41,6 +43,7 @@ vi.mock('@gladoffice/image-editor/library', async () => ({
 }))
 vi.mock('../../src/svg-assets', () => ({
   svgAssetFile: vi.fn(async (asset: { id: string }) => {
+    await calls.gate
     if (calls.fail) throw new Error('HTTP 404')
     return { name: `${asset.id}.svg` }
   }),
@@ -71,6 +74,7 @@ import { followLibraryRoute, libraries, openLibrary } from '../../src/lib/librar
 beforeEach(() => {
   calls.opened = []
   calls.fail = false
+  calls.gate = undefined
   calls.notices = []
   calls.tabs = [
     { id: 'drawing', kind: 'svg', title: 'Logo', untouched: false, mounted: true, send: vi.fn() },
@@ -259,4 +263,26 @@ it('the Pictures | SVG switch keeps the search words and the mode', async () => 
   // the picture library's view, its mode still Insert into the design
   await vi.waitFor(() => expect(dialog.dataset.library).toBe('pictures'))
   await vi.waitFor(() => expect(modeSelect(dialog)?.value).toBe('poster'))
+})
+
+it('a choice still loading when the library closed never acts on the library opened again', async () => {
+  // review r2 P2-6: Escape during the download, then the library opened again
+  let release!: () => void
+  calls.gate = new Promise((done) => (release = done))
+  const { dialog, asset } = await open()
+  asset('Dog').click()
+  dialog.close()
+  expect(libraries.view).toBeUndefined()
+  openLibrary('svg-assets')
+  flushSync()
+  release()
+  // the item opens as a new file; the library opened since stays open
+  await vi.waitFor(() => expect(calls.opened).toEqual([{ name: 'svg-dog.svg', kind: 'svg' }]))
+  expect(libraries.view?.library).toBe('svg-assets')
+})
+
+it('a malformed insert address opens the library, never an error (review r2 P2-11)', () => {
+  libraries.view = undefined
+  expect(() => followLibraryRoute('#/pictures?insert=%')).not.toThrow()
+  expect(libraries.view).toEqual({ library: 'pictures' })
 })

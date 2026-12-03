@@ -3,16 +3,25 @@
 // The music library over the shell (docs/spec/music-library.md, Shell).
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-const created = vi.hoisted(() => ({ tabs: [] as { id: string; saveAsFirst?: boolean }[] }))
+const created = vi.hoisted(() => ({
+  tabs: [] as { id: string; saveAsFirst?: boolean }[],
+  /** a score the copy took the place of */
+  replaced: vi.fn(async () => true),
+}))
 vi.mock('../../src/lib/workspace/tabs', () => ({
   createTab: vi.fn((kind: string, file: { name: string; bytes: Uint8Array }) => {
     const tab = { id: `tab-${created.tabs.length}`, kind, file }
     created.tabs.push(tab)
     return tab
   }),
+  replaceTab: created.replaced,
 }))
 vi.mock('../../src/lib/workspace/state.svelte', () => ({
   activate: vi.fn((id: string) => history.pushState(null, '', `#/${id}`)),
+  // an empty score the library was opened from
+  findTab: (id: string) =>
+    id === 'doc-1' ? { id, kind: 'music', untouched: true, mounted: true } : undefined,
+  workspace: { active: 'doc-1', tabs: [] },
 }))
 vi.mock('../../src/lib/workspace.svelte', () => ({
   findTab: (id: string) => (id === 'doc-1' ? { id } : undefined),
@@ -74,6 +83,21 @@ it('Open makes a new music tab from a copy, in place of the library in the histo
   expect(history.length).toBe(length + 1)
   await openLibraryPiece({ name: 'Copper Courtyard', text: '{}' })
   expect((created.tabs[1] as unknown as { file: { id: string } }).file.id).not.toBe(tab.file.id)
+})
+
+it('a piece chosen in an opening that ended closes nothing and replaces no score', async () => {
+  // review r2 P2-7: Escape while the piece downloaded, then the library opened again
+  const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+  openMusicLibrary({ from: 'doc-1' })
+  const opening = { session: musicLibrary.session, from: musicLibrary.from }
+  musicLibraryClosed()
+  openMusicLibrary()
+  await openLibraryPiece({ name: 'Copper Courtyard', text: '{}' }, opening)
+  // the library opened since stays open; the copy opens beside, no score replaced
+  expect(musicLibrary.open).toBe(true)
+  expect(created.tabs).toHaveLength(1)
+  expect(created.replaced).not.toHaveBeenCalled()
+  back.mockRestore()
 })
 
 it('the shell opens the library at an address with parameters and keeps them current', () => {

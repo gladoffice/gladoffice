@@ -175,8 +175,10 @@ export async function openFiles(
       const here = index === 0 && into?.untouched && !into.dirty && !into.closed ? into : undefined
       const tab = await openFile(file, here ? { background: true } : {})
       if (!here || !tab) continue
-      if (tab !== here && (await replaceTab(here, tab)))
-        history.replaceState(null, '', `#/${tab.id}`)
+      // its entry only while the blank tab was still the one shown (replaceTab then shows the
+      // file); another tab shown meanwhile keeps its entry, and the file gets one of its own
+      const replaced = tab !== here && (await replaceTab(here, tab))
+      if (replaced && workspace.active === tab.id) history.replaceState(null, '', `#/${tab.id}`)
       else activate(tab.id)
     }
     await refreshRecent()

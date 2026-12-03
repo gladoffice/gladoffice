@@ -16,7 +16,7 @@ import { findTab } from './workspace.svelte'
  * `params`: the view's address parameters (docs/spec/music-library.md, Links); `from`: the
  * music tab that opened it, whose score a piece may replace (libraries.md, 3), or ''
  */
-export const musicLibrary = $state({ open: false, params: '', from: '' })
+export const musicLibrary = $state({ open: false, params: '', from: '', session: 0 })
 
 const onLibrary = () => musicLibraryParams(location.hash) !== undefined
 
@@ -36,6 +36,7 @@ const libraryAddress = () =>
 export function openMusicLibrary({ query, from }: { query?: string; from?: string } = {}): void {
   if (musicLibrary.open) return
   musicLibrary.open = true
+  musicLibrary.session += 1
   musicLibrary.from = from ?? ''
   const words = query?.trim()
   musicLibrary.params =
@@ -74,7 +75,10 @@ export function followMusicLibraryRoute(hash: string, under = '#/home'): boolean
     musicLibrary.from = own.origin.new ?? ''
     // the former `from=` is rewritten to `new=` at once (libraries.md, 1)
     if (/[?&]from=/.test(hash)) history.replaceState(history.state, '', libraryAddress())
-    if (!musicLibrary.open) address.followed(under)
+    if (!musicLibrary.open) {
+      address.followed(under)
+      musicLibrary.session += 1
+    }
     musicLibrary.open = true
     return true
   }
@@ -100,7 +104,17 @@ export function libraryPieceFile(name: string, text: string): OfficeFile {
  * the library was opened. Opened from a music tab, the libraries' rule decides
  * (libraries.md, 3): an empty score gives way to the copy, one with content asks first.
  */
-export async function openLibraryPiece(piece: { name: string; text: string }): Promise<void> {
+export async function openLibraryPiece(
+  piece: { name: string; text: string },
+  /**
+   * the library's opening the piece was chosen in (its session and the tab it was opened
+   * from): a piece that arrives after that opening ended (Escape, then maybe the library
+   * opened again from another score) closes nothing and replaces no score (libraries.md, 3)
+   */
+  opening?: { session: number; from: string },
+): Promise<void> {
+  const from = opening ? opening.from : musicLibrary.from
+  const current = () => musicLibrary.open && (!opening || musicLibrary.session === opening.session)
   // the workspace's parts, not its barrel: a namespace of the whole workspace would be one
   // more object in the shell's first load (docs/spec/quality.md, Budgets)
   const [{ activate }, { createTab }] = await Promise.all([
@@ -121,16 +135,18 @@ export async function openLibraryPiece(piece: { name: string; text: string }): P
     if (onto) return address.closedOn(`#/${onto}`)
     address.replaced()
   }
-  if (!musicLibrary.from) {
-    close()
+  if (!from) {
+    if (current()) close()
     make()
     return
   }
   const { chooseLibraryItem } = await import('./library-choose')
   await chooseLibraryItem(
     { editor: 'music', name: piece.name, load: async () => make },
-    { new: musicLibrary.from },
+    { new: from },
     close,
+    undefined,
+    current,
   )
 }
 

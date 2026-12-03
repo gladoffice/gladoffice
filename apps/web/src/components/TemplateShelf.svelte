@@ -47,6 +47,7 @@
   import { theme } from '../lib/theme.svelte'
   import { ui } from '../lib/ui.svelte'
   import { activate, createTemplateTab, findTab } from '../lib/workspace.svelte'
+  import { back } from '../lib/hash-overlay'
   import {
     galleryEntries,
     hiddenCategory,
@@ -250,7 +251,11 @@
   async function open(meta: TemplateMeta, lang: string): Promise<void> {
     let ownEntry = false
     /** `insertedInto`: the template went to that tab's editor, whose address takes the preview's */
-    const close = (insertedInto?: string) => {
+    const close = (insertedInto?: string): Promise<void> | void => {
+      // `insertedInto` is the empty tab the template replaces (New file from it): back over
+      // the gallery's and the preview's entries onto that tab's, which the template's tab
+      // then takes (libraries.md, 3): Back never reopens the gallery or the closed tab
+      if (insertedInto && !origin.insert) return closeOnto(insertedInto)
       const named = !!templateRoute(readHashRoute(location.hash))?.id
       ownEntry = named && previewEntry
       if (named && !ownEntry)
@@ -259,6 +264,21 @@
       dialog?.close()
       linked = undefined
       previewEntry = false
+    }
+    const closeOnto = async (tabId: string) => {
+      const steps = (previewEntry ? 1 : 0) + (galleryEntry ? 1 : 0)
+      ownEntry = false
+      previewEntry = false
+      galleryEntry = false
+      linked = undefined
+      if (steps) await back(steps)
+      else {
+        // opened by its address: no entry of its own, the empty tab's address takes it
+        history.replaceState(null, '', `#/${tabId}`)
+        activate(tabId, false)
+      }
+      // landed off the gallery's address: closing it no longer touches the history
+      if (dialog?.open) dialog.close()
     }
     // `show` false: unshown, to take an empty tab's place and entry (libraries.md, 3)
     const make = (show = true) => {

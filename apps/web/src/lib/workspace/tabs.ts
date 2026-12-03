@@ -332,11 +332,16 @@ export async function openFileWith(file: OfficeFile, kind: EditorKind): Promise<
  */
 export async function replaceTab(old: Tab, next: Tab): Promise<boolean> {
   // checked at the last moment: an edit made while the item or file loaded is never discarded
-  if (old === next || old.closed || old.dirty || !old.untouched) return false
+  if (old === next || old.closed || old.dirty || !old.untouched || old.saveRunning) return false
   const index = workspace.tabs.indexOf(old)
   // `next` is shown first, so closing `old` moves to no other tab (and adds no history entry)
-  if (workspace.active === old.id) activate(next.id, false)
-  await closeTab(old, { discard: true })
+  const shown = workspace.active === old.id
+  if (shown) activate(next.id, false)
+  // a close the tab refused (a save under way) leaves both: the caller treats it as no reuse
+  if ((await closeTab(old, { discard: true })) === undefined || !old.closed) {
+    if (shown) activate(old.id, false)
+    return false
+  }
   moveTab(next, index)
   return true
 }

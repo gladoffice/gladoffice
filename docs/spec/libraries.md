@@ -99,7 +99,15 @@ question with Overwrite current, New and Cancel is gone):
    blank). The item also takes the empty tab's **history entry**, as the Image start card's
    Open image does: the library closes back onto that entry (Back, waited for, when the tab
    opened it), the item's tab is made unshown, takes the tab's place and then that entry
-   (`replaceState`), so Back never shows the closed tab's address.
+   (`replaceState`), so Back never shows the closed tab's address. The entry is rewritten
+   only while the replaced tab is still the one shown at that moment; another tab shown
+   meanwhile keeps its entry and the item gets one of its own (Open image too). Back is
+   waited for however long it takes. A tab that refuses to close (a save under way) is no
+   replacement: both stay. The template gallery and its preview go back over their own
+   entries onto the empty tab's: Back never reopens the gallery or the closed tab.
+   A choice belongs to the library's opening it was made in (`libraries.session`, the music
+   library's too): a library closed (Escape) and opened again before the item loaded is
+   neither closed by it nor reused for it.
 
 ### The library switch
 
@@ -131,8 +139,11 @@ gallery filter select (`GalleryFilterSelect`), named "When you choose an item"
   (`receives`, `apps/web/src/lib/libraries.svelte.ts`): its editor is mounted and it is not
   read-only (a file edited in another window, a git Preview). An address or a control that
   names a tab that cannot receive (another kind, locked, still loading) opens in New file and
-  says so ("That tab cannot take items now, so a choice opens a new file."); a target that
-  stops receiving before the item is ready gets nothing and the item opens as a new file.
+  says so ("That tab cannot take items now, so a choice opens a new file."). Eligibility is
+  checked again at delivery, after the item loaded: a target closed or locked meanwhile gets
+  nothing, the item opens as a new file and the same notice shows. An editor that cannot
+  take the item when it arrives (Docs in Read Mode or protected, a PDF whose permissions
+  forbid changes) opens it as a new file itself (`openNew`), never dropping it.
 - It shows the address's mode: Insert into the `insert` tab, else New file.
 - Each entry point preselects a mode; every one opens the same view (owner decisions,
   2026-12-03). Two rows of one editor that the dropdown makes alike (File › New from image
@@ -518,6 +529,16 @@ and a tab that is not open are dropped`, `the old library new-links become the l
 addresses`, `the former from is read as new`, `the tabs that can insert a library's items`,
 `a mode change replaces the origin`, `the library switch keeps the search words and the
 mode`, `an insert target that cannot take the items now falls back to New file`;
+(`apps/web/tests/library-choose.test.ts`, review round 2) `a target locked while the item
+loaded gets nothing; it opens as a new file, with a notice`, `a choice whose library closed
+or opened again closes nothing`; (`apps/web/tests/components/library-dialog.test.ts`) `a
+choice still loading when the library closed never acts on the library opened again`, `a
+malformed insert address opens the library, never an error`;
+(`apps/web/tests/components/music-library.test.ts`) `a piece chosen in an opening that ended
+closes nothing and replaces no score`; (`apps/web/tests/workspace-file-menu.test.ts`) `Open
+image never rewrites another tab's history entry`; (`apps/web/tests/hash-overlay.test.ts`)
+`closing onto the tab it was opened over goes Back and resolves once Back landed`; E2E
+`a template used from a blank tab takes its place and its history entry`;
 (`apps/web/tests/library-choose.test.ts`) `an item that replaces an empty tab takes that
 tab's history entry`, `an empty tab edited while the item loaded is
 kept, the item opens beside it`, `an item ready after its library closed never takes the

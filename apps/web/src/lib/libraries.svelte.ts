@@ -32,12 +32,18 @@ import { ui } from './ui.svelte'
 import { activate, findTab, type Tab } from './workspace.svelte'
 
 /**
- * the picture, SVG asset or sound library's view while it shows, and the origin it was
- * opened with (the mode dropdown's New file names its tab again, 3)
+ * the picture, SVG asset or sound library's view while it shows, the origin it was opened
+ * with (the mode dropdown's New file names its tab again, 3), and which opening it is: a
+ * choice made in one opening never acts in a later one (closed, then opened again)
  */
-export const libraries = $state<{ view: LibraryView | undefined; opener: LibraryOrigin }>({
+export const libraries = $state<{
+  view: LibraryView | undefined
+  opener: LibraryOrigin
+  session: number
+}>({
   view: undefined,
   opener: {},
+  session: 0,
 })
 
 /**
@@ -101,6 +107,7 @@ export function openLibrary(library: LibraryId, origin: LibraryOrigin = {}): voi
 function show(view: LibraryView): void {
   const previous = libraries.view
   if (previous?.insert && previous.insert !== view.insert) deliverInsert(previous.insert, null)
+  if (!previous) libraries.session += 1
   libraries.view = view
   if (previous && onLibrary()) history.replaceState(history.state, '', libraryAddress(view))
   else address.pushed(libraryAddress(view))
@@ -220,12 +227,14 @@ export function followLibraryRoute(hash: string, under = '#/home'): boolean {
     return false
   }
   // an open tab named to insert into that cannot take the items (a Sheets tab, a locked one)
-  const named = /[?&]insert=([^&]+)/.exec(hash)?.[1]
-  if (!view.insert && named && findTab(decodeURIComponent(named))) insertRefused()
+  // (read as the address parser reads it: a malformed escape is no tab, never an error)
+  const named = new URLSearchParams(hash.split('?')[1] ?? '').get('insert')
+  if (!view.insert && named && findTab(named)) insertRefused()
   const previous = libraries.view
   if (previous?.insert && previous.insert !== view.insert) deliverInsert(previous.insert, null)
   libraries.view = view
   if (!previous) {
+    libraries.session += 1
     address.followed(under)
     const { new: fresh, insert, into } = view
     libraries.opener = insert ? { insert, ...(into ? { into } : {}) } : fresh ? { new: fresh } : {}

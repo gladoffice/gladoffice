@@ -128,8 +128,11 @@
     if (busy || !view) return
     busy = key
     try {
-      // a library closed while the item loaded never reuses a tab (library-choose.ts)
-      await chooseLibraryItem(choice, view, libraryChosen, undefined, () => !!libraries.view)
+      // a library closed while the item loaded, even if opened again since, never reuses a
+      // tab (library-choose.ts): the choice belongs to this opening only
+      const session = libraries.session
+      const stillChosen = () => !!libraries.view && libraries.session === session
+      await chooseLibraryItem(choice, view, libraryChosen, undefined, stillChosen)
     } catch {
       notify(() => t('libraryItemFailed', { name: choice.name }), true)
     } finally {
