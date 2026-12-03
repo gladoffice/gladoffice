@@ -131,6 +131,25 @@ describe('design pack and unpack', () => {
     ])
   })
 
+  it('unpack keeps a file the previous design does not list (notes.txt beside a .glad)', async () => {
+    const dir = tempDir()
+    const { file, folder } = await unpacked(dir)
+    writeFileSync(join(folder, 'notes.txt'), 'mine')
+    const ops = join(dir, 'rm.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'removeElement', id: 'pic' }]))
+    expect((await run(['design', 'apply', file, '--ops', ops, '--json'])).code).toBe(0)
+    const r = await run(['design', 'unpack', file, folder, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    expect(files(folder)).toEqual([
+      'document.json',
+      'kind',
+      'mimetype',
+      'notes.txt',
+      expect.stringMatching(/^pages\//),
+    ])
+    expect(readFileSync(join(folder, 'notes.txt'), 'utf-8')).toBe('mine')
+  })
+
   it('pack and unpack refuse a broken document and write nothing', async () => {
     const dir = tempDir()
     const { folder } = await unpacked(dir)

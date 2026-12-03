@@ -67,29 +67,54 @@ swapped for a link after the checks is never written through`). A folder it crea
   checked for links before it is made and again after (`a folder made a link after the read
 never gets folders made through it`). Only a regular file is opened, without waiting (a
   FIFO put in a file's place is refused, `a file swapped for a FIFO is refused without
-waiting for a writer`), and a file whose size changes while it is read is refused, never cut
-  (`a file that grows while it is read is refused, never cut`). Known limit: Node has no
-  `openat`, so a write or removal names its path again after the last check; a folder that
-  another program swaps for a link in that moment can still be written through. Only change
-  a package folder while nothing else is changing it. The CLI's folder write follows the
-  same plan, then write and ownership rules as the app's folder save (Package folders,
-  Ownership): it lists the folder once and, before writing anything, refuses a name part
-  over 255 bytes, entries that differ only in letter case, an entry that is a file and a
-  folder at once, anything it does not own where a file goes (a folder, a link, a special
-  file), and a result its reader could not open again, all compared case-folded; it writes
-  `mimetype` first and the manifest last, puts an owned file where a folder now goes in a
-  backup (`.<name>.gladoffice-backup`) that it deletes once every write succeeded and puts
-  back if one fails, and removes after: only the files its listing read, one by one, and a
-  folder only when it is left empty (acceptances `writes mimetype first and the manifest
-last, removals after`, `entries where one is a file and a folder at once are refused`, `a
-file that replaces a folder holding dot-files is refused, nothing written`, `an owned file
-where a folder now goes is replaced, its backup removed`, `a folder where a file now goes is
-refused, nothing written or removed`, `a file that becomes a folder is put back when the
-save fails`, `entries that differ only in letter case are refused`, `a case-only rename
-keeps the file on every volume`, `an entry name past 255 bytes a part is refused before
-anything is written`, `a folder holding a link is never removed, nor the link`, `a folder
-that gained an entry after the listing is left, not removed`, `a save the folder could not
-be read back from is refused before anything is written`). A folder is a package only when its `mimetype` is a
+waiting for a writer`; the package sniffer too, `a package file swapped for a FIFO is
+sniffed without waiting for a writer`), and a file whose size changes while it is read is
+  refused, never cut (`a file that grows while it is read is refused, never cut`). Folders
+  count toward the parts limit as files do (`folders count toward the parts limit`).
+- **The CLI's folder write** (retro review round 3, 2026-12-03) plans, then writes:
+  - **Root.** The folder's real path is resolved once at the start and every read, write
+    and removal goes under it; before each write or removal the real path of its folder must
+    still be inside it, else the save stops (`a package root swapped for a link after the
+start is never written through`). Known limit: Node has no `openat`, so a write or removal
+    names its path again after the last check; a folder another program swaps for a link in
+    that moment can still be written through. Only change a package folder while nothing
+    else is changing it.
+  - **Ownership.** GladOffice owns only `mimetype`, the manifest (`document.json`,
+    `workbook.json`) and the entries the folder's previous manifest lists (the codec's own
+    rule: `gladdocListedEntries`, `gladsheetListedEntries`, and for `.glad` the entries its
+    reader uses). Without a readable previous manifest nothing is owned and nothing is
+    removed (`without a previous manifest nothing is removed`). A file the previous manifest
+    does not list is never removed (`a file the previous manifest does not list is never
+removed`; `unpack keeps a file the previous design does not list (notes.txt beside a
+.glad)`), and one at an incoming path is refused (`a file the previous manifest does not
+list at an incoming path is refused`).
+  - **Plan.** Before anything is written it refuses, with "save under another name": a save
+    that needs a file to become a folder or a folder a file (`a file that becomes a folder is
+refused, nothing written`, `a folder where a file now goes is refused, nothing written or
+removed`, `a file that replaces a folder holding dot-files is refused, nothing written`), a
+    case-only or normalisation-only rename of an existing name, file or folder (`a case-only
+or normalisation-only rename of an existing name is refused`, `a folder renamed only in
+letter case is refused`), and a name that folds equal to a different existing name.
+    Folding is NFC, then lower case; two entries that fold equal are refused too (`entries
+that differ only in letter case are refused`). A name with an empty, `.`, `..` or dot part,
+    a `\`, a `:`, a drive or UNC prefix, or a part over 255 UTF-8 bytes is refused (`an entry
+name past 255 bytes a part is refused before anything is written`, `a name with a colon, a
+drive or a UNC prefix is refused before anything is written`), as is a file and a folder of
+    one name (`entries where one is a file and a folder at once are refused`). The folder as
+    it will be must open again: its entries, folders and kept entries within the count, and
+    every part as written (its kept CRLF line ends included) within the byte limits (`a save
+the folder could not be read back from is refused before anything is written`, `a part past
+the byte limits, its kept line ends counted, is refused before anything is written`).
+  - **Write.** `mimetype` first, the manifest last, then the removals once every write has
+    succeeded (`writes mimetype first and the manifest last, removals after`). A temporary
+    file's name is short, so a 255-byte name is written (`a name of 255 bytes is written: the
+temporary file name stays short`). Each removal is an owned entry that is still a regular
+    file when it is removed (`a manifest entry that is no longer a regular file is not
+removed`), never recursive; a folder goes only when it is left empty (`a folder that gained
+an entry after the listing is left, not removed`, `a folder holding a link is never removed,
+nor the link`).
+
+  A folder is a package only when its `mimetype` is a
   regular file (not a link) of at most 256 bytes naming the media type (acceptance `detects a
 package folder only by a small regular mimetype file`).
 

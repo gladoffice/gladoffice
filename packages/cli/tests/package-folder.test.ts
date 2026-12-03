@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The folder form of a package (docs/spec/gladdoc.md, Conventions shared with .glad).
 import {
-  chmodSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -22,6 +21,8 @@ import { packageForm } from '../src/sniff'
 import { tempDir } from './helpers'
 
 const bytes = (text: string) => new TextEncoder().encode(text)
+/** a previous manifest that lists every file the folder holds */
+const everyFile = () => () => true
 
 describe('package folders', () => {
   it('writes only changed files, removes stale entries and keeps dot-files', async () => {
@@ -40,7 +41,7 @@ describe('package folders', () => {
       ['mimetype', first.get('mimetype')!],
       ['body/a.gdt', bytes('two\n')],
     ])
-    const r = await writePackageFolder(dir, second)
+    const r = await writePackageFolder(dir, second, undefined, everyFile)
     expect(r).toEqual({ written: ['body/a.gdt'], removed: ['comments/c1.json'] })
     expect(statSync(join(dir, 'mimetype')).mtimeMs).toBe(kept)
     expect(existsSync(join(dir, 'comments'))).toBe(false)
@@ -73,6 +74,8 @@ describe('package folders', () => {
             ['mimetype', bytes('m')],
             ['media/a.png', bytes('ours')],
           ]),
+          undefined,
+          everyFile,
         ),
       ).rejects.toThrow(/link/)
       expect(readFileSync(join(outside, 'a.png'), 'utf-8')).toBe('theirs')
@@ -90,6 +93,8 @@ describe('package folders', () => {
         ['body/a.gdt', bytes('a')],
         ['mimetype', bytes('m')],
       ]),
+      undefined,
+      everyFile,
     )
     expect(r).toEqual({
       written: ['mimetype', 'body/a.gdt', 'document.json'],
@@ -129,13 +134,15 @@ describe('package folders', () => {
           ['mimetype', bytes('m2')],
           ['notes', bytes('now a file')],
         ]),
+        undefined,
+        everyFile,
       ),
     ).rejects.toThrow(/notes/)
     expect(readFileSync(join(dir, 'mimetype'), 'utf-8')).toBe('m')
     expect(readFileSync(join(dir, 'notes', 'a.txt'), 'utf-8')).toBe('a')
   })
 
-  it('an owned file where a folder now goes is replaced, its backup removed', async () => {
+  it('a file that becomes a folder is refused, nothing written', async () => {
     const dir = join(tempDir(), 'doc.gladdoc')
     await writePackageFolder(
       dir,
@@ -144,19 +151,19 @@ describe('package folders', () => {
         ['media', bytes('was a file')],
       ]),
     )
-    await writePackageFolder(
-      dir,
-      new Map([
-        ['mimetype', bytes('m')],
-        ['media/a.png', bytes('a')],
-      ]),
-    )
-    expect(readPackageFolder(dir)).toEqual(
-      new Map([
-        ['media/a.png', bytes('a')],
-        ['mimetype', bytes('m')],
-      ]),
-    )
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m2')],
+          ['media/a.png', bytes('a')],
+        ]),
+        undefined,
+        everyFile,
+      ),
+    ).rejects.toThrow(/save under another name/)
+    expect(readFileSync(join(dir, 'media'), 'utf-8')).toBe('was a file')
+    expect(readFileSync(join(dir, 'mimetype'), 'utf-8')).toBe('m')
     expect(readdirSync(dir).sort()).toEqual(['media', 'mimetype'])
   })
 
@@ -176,44 +183,29 @@ describe('package folders', () => {
           ['mimetype', bytes('m2')],
           ['body', bytes('now a file')],
         ]),
+        undefined,
+        everyFile,
       ),
-    ).rejects.toThrow(/body/)
+    ).rejects.toThrow(/body.*save under another name/)
     expect(readFileSync(join(dir, 'mimetype'), 'utf-8')).toBe('m')
     expect(readFileSync(join(dir, 'body', 'x.gdt'), 'utf-8')).toBe('x')
   })
 
-  it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
-    'a file that becomes a folder is put back when the save fails',
-    async () => {
+  it('a name with a colon, a drive or a UNC prefix is refused before anything is written', async () => {
+    for (const name of ['a:b.png', 'C:/x.png', 'C:x.png', '//server/share/x.png', 'media/a:b']) {
       const dir = join(tempDir(), 'doc.gladdoc')
-      await writePackageFolder(
-        dir,
-        new Map([
-          ['mimetype', bytes('m')],
-          ['media', bytes('was a file')],
-          ['zz/b.txt', bytes('b')],
-        ]),
-      )
-      // a later write fails: its folder takes no new file
-      chmodSync(join(dir, 'zz'), 0o500)
-      try {
-        await expect(
-          writePackageFolder(
-            dir,
-            new Map([
-              ['mimetype', bytes('m')],
-              ['media/a.png', bytes('a')],
-              ['zz/b.txt', bytes('changed')],
-            ]),
-          ),
-        ).rejects.toThrow()
-      } finally {
-        chmodSync(join(dir, 'zz'), 0o700)
-      }
-      expect(readFileSync(join(dir, 'media'), 'utf-8')).toBe('was a file')
-      expect(readdirSync(dir).sort()).toEqual(['media', 'mimetype', 'zz'])
-    },
-  )
+      await expect(
+        writePackageFolder(
+          dir,
+          new Map([
+            ['mimetype', bytes('m')],
+            [name, bytes('a')],
+          ]),
+        ),
+      ).rejects.toThrow(/unsafe package entry/)
+      expect(existsSync(dir)).toBe(false)
+    }
+  })
 
   it('entries that differ only in letter case are refused', async () => {
     const dir = join(tempDir(), 'doc.gladdoc')
@@ -230,24 +222,33 @@ describe('package folders', () => {
     expect(existsSync(join(dir, 'mimetype'))).toBe(false)
   })
 
-  it('a case-only rename keeps the file on every volume', async () => {
-    const dir = join(tempDir(), 'doc.gladdoc')
-    await writePackageFolder(
-      dir,
-      new Map([
-        ['mimetype', bytes('m')],
-        ['Notes.txt', bytes('n')],
-      ]),
-    )
-    const r = await writePackageFolder(
-      dir,
-      new Map([
-        ['mimetype', bytes('m')],
-        ['notes.txt', bytes('n')],
-      ]),
-    )
-    expect(r).toEqual({ written: ['notes.txt'], removed: [] })
-    expect(readdirSync(dir).sort()).toEqual(['mimetype', 'notes.txt'])
+  it('a case-only or normalisation-only rename of an existing name is refused', async () => {
+    for (const [before, after] of [
+      ['Notes.txt', 'notes.txt'],
+      ['é.txt', 'é.txt'],
+    ]) {
+      const dir = join(tempDir(), 'doc.gladdoc')
+      await writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m')],
+          [before!, bytes('n')],
+        ]),
+      )
+      await expect(
+        writePackageFolder(
+          dir,
+          new Map([
+            ['mimetype', bytes('m2')],
+            [after!, bytes('n')],
+          ]),
+          undefined,
+          everyFile,
+        ),
+      ).rejects.toThrow(/save under another name/)
+      expect(readdirSync(dir).sort()).toEqual([before, 'mimetype'].sort())
+      expect(readFileSync(join(dir, 'mimetype'), 'utf-8')).toBe('m')
+    }
   })
 
   it('an entry name past 255 bytes a part is refused before anything is written', async () => {
@@ -277,7 +278,12 @@ describe('package folders', () => {
         ]),
       )
       symlinkSync(join(root, 'elsewhere'), join(dir, 'media', 'link'))
-      const r = await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))
+      const r = await writePackageFolder(
+        dir,
+        new Map([['mimetype', bytes('m')]]),
+        undefined,
+        everyFile,
+      )
       expect(r.removed).toEqual(['media/a.png'])
       expect(lstatSync(join(dir, 'media', 'link')).isSymbolicLink()).toBe(true)
     },
@@ -295,9 +301,148 @@ describe('package folders', () => {
           ['a/b/c.txt', bytes('c')],
         ]),
         limits,
+        everyFile,
       ),
     ).rejects.toThrow(/3/)
     expect(readFileSync(join(dir, 'mimetype'), 'utf-8')).toBe('m')
+  })
+
+  // ownership: only what the previous manifest lists (retro review round 3, corrected)
+  it('a file the previous manifest does not list is never removed', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', bytes('m')],
+        ['a.txt', bytes('a')],
+      ]),
+    )
+    writeFileSync(join(dir, 'notes.txt'), 'mine')
+    const listsA = () => (name: string) => name === 'a.txt'
+    const r = await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]), undefined, listsA)
+    expect(r.removed).toEqual(['a.txt'])
+    expect(readFileSync(join(dir, 'notes.txt'), 'utf-8')).toBe('mine')
+  })
+
+  it('without a previous manifest nothing is removed', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', bytes('m')],
+        ['a.txt', bytes('a')],
+      ]),
+    )
+    const r = await writePackageFolder(
+      dir,
+      new Map([['mimetype', bytes('m')]]),
+      undefined,
+      () => undefined,
+    )
+    expect(r.removed).toEqual([])
+    expect(readFileSync(join(dir, 'a.txt'), 'utf-8')).toBe('a')
+  })
+
+  it('a file the previous manifest does not list at an incoming path is refused', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))
+    writeFileSync(join(dir, 'media.png'), 'mine')
+    const onlyMimetype = () => () => false
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m2')],
+          ['media.png', bytes('ours')],
+        ]),
+        undefined,
+        onlyMimetype,
+      ),
+    ).rejects.toThrow(/media\.png/)
+    expect(readFileSync(join(dir, 'media.png'), 'utf-8')).toBe('mine')
+    expect(readFileSync(join(dir, 'mimetype'), 'utf-8')).toBe('m')
+  })
+
+  it('a part past the byte limits, its kept line ends counted, is refused before anything is written', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const limits = { maxParts: 10, maxPartBytes: 1024, maxTotalBytes: 8192 }
+    await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', bytes('m')],
+        ['a.txt', bytes('a\r\n'.repeat(300))],
+      ]),
+      limits,
+    )
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m2')],
+          ['big.bin', new Uint8Array(1025)],
+        ]),
+        limits,
+        everyFile,
+      ),
+    ).rejects.toThrow(/1024/)
+    // 600 LF lines are 1,200 bytes once given back the CRLF the file had
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m2')],
+          ['a.txt', bytes('b\n'.repeat(400))],
+        ]),
+        limits,
+        everyFile,
+      ),
+    ).rejects.toThrow(/1024/)
+    expect(readFileSync(join(dir, 'mimetype'), 'utf-8')).toBe('m')
+  })
+
+  it('a name of 255 bytes is written: the temporary file name stays short', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const name = `${'a'.repeat(251)}.png`
+    await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', bytes('m')],
+        [name, bytes('x')],
+      ]),
+    )
+    expect(readFileSync(join(dir, name), 'utf-8')).toBe('x')
+  })
+
+  it('a folder renamed only in letter case is refused', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', bytes('m')],
+        ['Media/a.png', bytes('a')],
+      ]),
+    )
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m')],
+          ['media/a.png', bytes('a')],
+        ]),
+        undefined,
+        everyFile,
+      ),
+    ).rejects.toThrow(/save under another name/)
+    expect(readFileSync(join(dir, 'Media', 'a.png'), 'utf-8')).toBe('a')
+  })
+
+  it('folders count toward the parts limit', () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    for (const name of ['a', 'b', 'c']) mkdirSync(join(dir, name), { recursive: true })
+    writeFileSync(join(dir, 'mimetype'), 'm')
+    expect(() =>
+      readPackageFolder(dir, { maxParts: 3, maxPartBytes: 64, maxTotalBytes: 64 }),
+    ).toThrow(/3/)
   })
 
   it('reads a folder only within the ZIP form limits', () => {

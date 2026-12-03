@@ -197,7 +197,8 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
  * CLI's own files (agent configurations) directly.
  */
 export function writeOutput(abs: string, bytes: Uint8Array | string): void {
-  const tmp = join(dirname(abs), `.${basename(abs)}.${randomBytes(6).toString('hex')}.tmp`)
+  // a short name: a 255-byte file name must still leave room for its temporary file
+  const tmp = join(dirname(abs), `.gladoffice-${randomBytes(6).toString('hex')}.tmp`)
   const mode = existsSync(abs) ? statSync(abs).mode & 0o7777 : undefined
   try {
     writeFileSync(tmp, bytes, mode === undefined ? {} : { mode })

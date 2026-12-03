@@ -101,6 +101,27 @@ export async function parseDesign(
   }
 }
 
+/**
+ * The entries a `.glad` folder's previous design uses, as a test (docs/spec/gladdoc.md, the
+ * CLI's folder write, Ownership): the files a folder save may replace or remove. Undefined
+ * when the old entries are no design its reader opens: then none is the package's.
+ */
+export async function gladListedEntries(
+  old: PackageFiles,
+): Promise<((name: string) => boolean) | undefined> {
+  if (!old.has('document.json')) return undefined
+  const notes = newNotes()
+  try {
+    // the mimetype without the final newline a checkout may have added, as readFolderEntries
+    const entries = new Map(old).set('mimetype', new TextEncoder().encode(GLAD_MIMETYPE))
+    await readGladEntries(entries, notes)
+  } catch {
+    return undefined
+  }
+  const extra = new Set(notes.extra)
+  return (name) => !extra.has(name)
+}
+
 /** a `.glad` folder's package entries; a folder that is not one is `invalid_file` */
 export async function readFolderEntries(path: string, file = path): Promise<PackageFiles> {
   if (!isGladFolder(path))
@@ -276,7 +297,7 @@ export async function saveDesign(
   folder: boolean,
 ): Promise<void> {
   if (!folder) return writeChecked(output, await serializeDesign(doc))
-  await writePackageFolder(output, await gladEntries(doc), GLAD_LIMITS)
+  await writePackageFolder(output, await gladEntries(doc), GLAD_LIMITS, gladListedEntries)
 }
 
 // ── validation ─────────────────────────────────────────────────────────
