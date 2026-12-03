@@ -436,10 +436,8 @@ export const zh = {
   dlgDocPropsTitle: '文档属性',
   dlgDocInfo: '信息',
   dlgDocInfoTitle: '标题',
-  dlgDocInfoAuthor: '作者',
   dlgDocInfoSubject: '主题',
   dlgDocInfoKeywords: '关键字',
   dlgDocInfoCategory: '类别',
-  dlgDocInfoComments: '备注',
   dlgDocInfoCompany: '公司',
 }

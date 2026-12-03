@@ -3040,11 +3040,9 @@ export default {
   'Used characters': 'Caractères utilisés',
   'Info|document properties': 'Infos',
   'Title|document properties': 'Titre',
-  'Author|document properties': 'Auteur',
   'Subject|document properties': 'Objet',
   'Keywords|document properties': 'Mots clés',
   'Category|document properties': 'Catégorie',
-  'Comments|document properties': 'Commentaires',
   'Company|document properties': 'Société',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Version plus récente de GladOffice requise',

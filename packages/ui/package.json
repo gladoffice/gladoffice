@@ -134,7 +134,9 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
+    "@gladoffice/gladformat": "*",
     "@gladoffice/i18n": "*",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-render": "*",
     "lucide": "^1.48.0"

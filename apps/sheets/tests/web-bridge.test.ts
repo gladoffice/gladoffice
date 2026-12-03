@@ -290,11 +290,17 @@ describe('saving through the shell', () => {
     const plain = (await bridge.save()).bytes
     expect(readDocInfo(plain)).toEqual({ title: 'Budget' })
     onDirty.mockClear()
-    bridge.docInfo.choose({ title: 'Budget 2027', company: 'Acme' })
+    const chosen = {
+      title: 'Budget 2027',
+      keywords: ['plan', 'q3'],
+      authors: [{ name: 'Ann' }],
+      company: 'Acme',
+    }
+    bridge.docInfo.choose(chosen)
     expect(onDirty).toHaveBeenCalledWith(true)
-    expect(await bridge.docInfo.read()).toEqual({ title: 'Budget 2027', company: 'Acme' })
+    expect(await bridge.docInfo.read()).toEqual(chosen)
     const saved = (await bridge.save()).bytes
-    expect(readDocInfo(saved)).toEqual({ title: 'Budget 2027', company: 'Acme' })
+    expect(readDocInfo(saved)).toEqual(chosen)
     bridge.dispose()
   })
 

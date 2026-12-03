@@ -581,10 +581,8 @@ export const id = {
   appFontEmbedScopeCharacters: 'Hanya karakter yang digunakan',
   appDocInfo: 'Info',
   appDocInfoTitle: 'Judul',
-  appDocInfoAuthor: 'Penulis',
   appDocInfoSubject: 'Subjek',
   appDocInfoKeywords: 'Kata Kunci',
   appDocInfoCategory: 'Kategori',
-  appDocInfoComments: 'Komentar',
   appDocInfoCompany: 'Perusahaan',
 } satisfies Record<keyof typeof zh, string>

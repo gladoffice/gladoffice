@@ -28,6 +28,7 @@ import { openPage, type CapturedPage, type PageSession } from './layers'
 import { simplifiedEffects, stillArtwork } from './split'
 import { outputSize, pageFrames, placementIn, planVideo, type VideoPlan } from './plan'
 import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
+import { videoTags } from './tags'
 import type { Picture } from './draw'
 import type { FromWorker, ToWorker } from './video.worker'
 import { planAudio, type PlannedSound } from './audio-plan'
@@ -246,6 +247,9 @@ export async function exportVideo(
     ...(audio ? { audio } : {}),
     ...(opts.quality ? { quality: opts.quality } : {}),
   }
+  // the document's Info in the file (docs/format/README.md, In other formats)
+  const tags = videoTags(doc.info)
+  if (tags) job.tags = tags
   // the film post (docs/spec/motion/film-post.md): motion blur and the look
   const film = filmJob(filmOf(doc), opts.fps, {
     animatedImage: still,
@@ -361,7 +365,7 @@ async function onPage(
   else if (choice.kind === 'gif') sink = gifSink(canvas, job.fps)
   else if (choice.kind === 'image')
     sink = (await import('./animated-image')).animatedImageSink(canvas, choice.format, job.fps)
-  else sink = await webCodecsSink(canvas, choice, job.fps, job.audio, job.quality)
+  else sink = await webCodecsSink(canvas, choice, job.fps, job.audio, job.quality, job.tags)
   try {
     await runFrames(job, source, canvas, sink, {
       onProgress: (d, t) => hooks.onProgress(d, t, recorder),

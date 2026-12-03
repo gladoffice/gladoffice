@@ -454,10 +454,8 @@ export const de = {
   dlgDocPropsTitle: 'Dokumenteigenschaften',
   dlgDocInfo: 'Info',
   dlgDocInfoTitle: 'Titel',
-  dlgDocInfoAuthor: 'Autor',
   dlgDocInfoSubject: 'Thema',
   dlgDocInfoKeywords: 'Stichwörter',
   dlgDocInfoCategory: 'Kategorie',
-  dlgDocInfoComments: 'Kommentare',
   dlgDocInfoCompany: 'Firma',
 } satisfies Record<keyof typeof zh, string>

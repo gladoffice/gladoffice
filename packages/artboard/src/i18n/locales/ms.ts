@@ -3022,11 +3022,9 @@ export default {
   'Used characters': 'Aksara yang digunakan sahaja',
   'Info|document properties': 'Maklumat',
   'Title|document properties': 'Tajuk',
-  'Author|document properties': 'Pengarang',
   'Subject|document properties': 'Subjek',
   'Keywords|document properties': 'Kata kunci',
   'Category|document properties': 'Kategori',
-  'Comments|document properties': 'Komen',
   'Company|document properties': 'Syarikat',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Perlu versi GladOffice yang lebih baharu',

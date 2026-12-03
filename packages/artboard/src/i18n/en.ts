@@ -3078,11 +3078,9 @@ export const en = {
   'Used characters': 'Used characters',
   'Info|document properties': 'Info|document properties',
   'Title|document properties': 'Title|document properties',
-  'Author|document properties': 'Author|document properties',
   'Subject|document properties': 'Subject|document properties',
   'Keywords|document properties': 'Keywords|document properties',
   'Category|document properties': 'Category|document properties',
-  'Comments|document properties': 'Comments|document properties',
   'Company|document properties': 'Company|document properties',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Needs a newer GladOffice',

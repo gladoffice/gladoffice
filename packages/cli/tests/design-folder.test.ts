@@ -376,12 +376,12 @@ describe('schema 6 from the CLI', () => {
     const folder = handWritten(
       dir,
       { elements: [{ ...TEXT, sparkle: 3 }] },
-      { minor: 1, slideTimeline: [] },
+      { minor: 2, slideTimeline: [] },
     )
     const check = await run(['design', 'check', folder, '--json'])
     const newer = check.json().detail.issues.find((i: { code: string }) => i.code === 'newer_minor')
     expect(newer).toMatchObject({ level: 'warning', path: 'document' })
-    expect(newer.message).toContain('schema 6.1; this version reads 6.0')
+    expect(newer.message).toContain('schema 6.2; this version reads 6.1')
     expect(newer.message).toContain('document.json: slideTimeline')
     expect(newer.message).toContain('pages/p1.json: elements[0].sparkle')
     for (const argv of [
