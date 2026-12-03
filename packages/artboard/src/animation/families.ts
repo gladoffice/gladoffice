@@ -80,7 +80,8 @@ export type Voice = Partial<Record<VoicePool, EffectSpec[]>>
 
 interface FamilyData extends FamilySlots {
   voice?: Voice
-  members: Record<string, Partial<FamilySlots>>
+  /** a member's slots, and pools of its own voice over the family's (7.11) */
+  members: Record<string, Partial<FamilySlots> & { voice?: Voice }>
   warm?: Partial<FamilySlots>
   luxury?: Partial<FamilySlots>
   warmCategories?: string[]
@@ -208,7 +209,11 @@ export function familySlots(choice: FamilyChoice): FamilySlots {
     if (choice.tier === 'luxury') slots = { ...slots, ...luxury }
   }
   const variant = choice.style ? members[choice.style] : undefined
-  if (variant) slots = { ...slots, ...variant }
+  if (variant) {
+    const { voice: memberVoice, ...own } = variant
+    void memberVoice
+    slots = { ...slots, ...own }
+  }
   return slots
 }
 
@@ -220,13 +225,15 @@ const groupOf = (family: string): string | undefined =>
   Object.entries(FAMILY_GROUPS).find(([, list]) => list.includes(family))?.[0]
 
 /**
- * A family's voice (7.11): its own pools over its group's voice and the default voice; a
- * pool the family names replaces the group's. `hero` is the family's own only (empty: the
- * choreographer takes the family's `S`, with the looks' changes).
+ * A family's voice (7.11): the member style's own pools over the family's, over its group's
+ * voice and the default voice; a pool a member or family names replaces the one below. `hero`
+ * is the family's own only (empty: the choreographer takes the family's `S`, with the looks'
+ * changes).
  */
 export function familyVoice(choice: FamilyChoice): Required<Voice> {
   const family = DATA.families[choice.family] ? choice.family : 'quiet-minimal'
-  const own = DATA.families[family]!.voice ?? {}
+  const member = choice.style ? DATA.families[family]!.members[choice.style]?.voice : undefined
+  const own = { ...DATA.families[family]!.voice, ...member }
   const group = DATA.voices[groupOf(family) ?? ''] ?? {}
   const base = DATA.voices.default ?? {}
   const out = {} as Required<Voice>

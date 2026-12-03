@@ -295,28 +295,30 @@
               {/each}
             </div>
 
-            {#if ids.length >= 3}
+            {#if ids.length >= 2}
               <div class="distribute-grid">
-                <button
-                  type="button"
-                  title={t('Distribute horizontally')}
-                  data-command="toolbar.context.Distribute H"
-                  class={DISTRIBUTE}
-                  onclick={() => editor.distributeSelection('h')}
-                >
-                  <Icon icon={AlignHorizontalDistributeCenter} size={13} />
-                  {t('Distribute H')}
-                </button>
-                <button
-                  type="button"
-                  title={t('Distribute vertically')}
-                  data-command="toolbar.context.Distribute V"
-                  class={DISTRIBUTE}
-                  onclick={() => editor.distributeSelection('v')}
-                >
-                  <Icon icon={AlignVerticalDistributeCenter} size={13} />
-                  {t('Distribute V')}
-                </button>
+                {#if ids.length >= 3}
+                  <button
+                    type="button"
+                    title={t('Distribute horizontally')}
+                    data-command="toolbar.context.Distribute H"
+                    class={DISTRIBUTE}
+                    onclick={() => editor.distributeSelection('h')}
+                  >
+                    <Icon icon={AlignHorizontalDistributeCenter} size={13} />
+                    {t('Distribute H')}
+                  </button>
+                  <button
+                    type="button"
+                    title={t('Distribute vertically')}
+                    data-command="toolbar.context.Distribute V"
+                    class={DISTRIBUTE}
+                    onclick={() => editor.distributeSelection('v')}
+                  >
+                    <Icon icon={AlignVerticalDistributeCenter} size={13} />
+                    {t('Distribute V')}
+                  </button>
+                {/if}
                 <button
                   type="button"
                   title={t('Arrange as hexagons in interlocking rows')}

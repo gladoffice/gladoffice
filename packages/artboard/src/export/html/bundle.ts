@@ -360,7 +360,7 @@ export function buildHtmlFiles(
               },
         })
         // a hive's cells as a CSS grid (docs/spec/auto-layout.md, Honeycomb)
-        const hive = hiveMarkup(sem.page, f.markup)
+        const hive = hiveMarkup(sem.page, f.markup, { app: kind === 'app' })
         markups[i] = hive.markup
         css[i] =
           FLOW_CSS +

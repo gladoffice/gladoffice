@@ -122,12 +122,7 @@ export const ARRANGE_OP_SCHEMAS = {
         .strict()
         .optional()
         .describe('page px; default the box around the elements'),
-      gap: z
-        .number()
-        .min(0)
-        .max(2000)
-        .optional()
-        .describe('px between cells (default 24; honeycomb 8)'),
+      gap: z.number().min(0).optional().describe('px between cells (default 24; honeycomb 8)'),
       columns: z
         .number()
         .int()
@@ -315,7 +310,10 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
           { columns: op.columns, gap: op.gap, box: op.box },
           uid(),
         )
-        if (!hive) throw new OpError('a honeycomb takes two or more top-level elements')
+        if (!hive)
+          throw new OpError(
+            'a honeycomb takes two or more top-level elements, and a box with room for cells of at least 1 px after the gaps',
+          )
         return { op: op.op, page: page.id, created: hive.id }
       }
       const box = op.box ?? boundsOf(els)

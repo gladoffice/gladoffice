@@ -1,5 +1,5 @@
 {
-  "about": "The 64 motion families (docs/spec/motion.md, 3): each style's family is its entry under a family's members, else its stylepick taxonomy category's default. Slots: S signature entrance (the page's hero), title (a title signature: the title takes it and the hero picture takes P), T text, P pictures, card (cards and shapes), X and X2 transitions, L loop, camera. A member's object overrides the family's slots. voice (auto-animate v3, docs/spec/motion.md 7.11): pools per element class over its group's and the default voice (voices).",
+  "about": "The 64 motion families (docs/spec/motion.md, 3): each style's family is its entry under a family's members, else its stylepick taxonomy category's default. Slots: S signature entrance (the page's hero), title (a title signature: the title takes it and the hero picture takes P), T text, P pictures, card (cards and shapes), X and X2 transitions, L loop, camera. A member's object overrides the family's slots, and its voice the family's pools. voice (auto-animate v3, docs/spec/motion.md 7.11): pools per element class over its group's and the default voice (voices).",
   "taxonomy": {
     "photography/light-and-genre": "photo-editorial",
     "photography/camera-technique": "photo-editorial",
@@ -273,7 +273,8 @@
         "photo-gel-light": {},
         "photo-longexposure": {},
         "photo-icm": {},
-        "photo-double": {}
+        "photo-double": {},
+        "tokyo-night-street": {}
       },
       "voice": {
         "picture": ["focus-in", "light-sweep", "blinds", "film-burn"],
@@ -364,7 +365,7 @@
       "X2": "dissolve",
       "easing": "on-threes",
       "never": ["blur-in", "text-blur"],
-      "members": { "photo-webcam": {}, "photo-screen-moire": {} },
+      "members": { "photo-webcam": {}, "photo-screen-moire": {}, "vhs": {} },
       "voice": {
         "picture": ["pixel-resolve", "glass-focus", "blinds", "scale-in"],
         "title": ["decode", { "effect": "text-rise", "split": "word" }],
@@ -687,6 +688,7 @@
         "arte-povera": {},
         "wabi-sabi": {},
         "japandi": {},
+        "korean-minimal": {},
         "scandi": {},
         "shaker": {},
         "quiet-luxury": {},
@@ -844,6 +846,7 @@
         "architectural-wash": {},
         "manual-line": {},
         "product-design-sketch": {},
+        "academic-paper": {},
         "fashion-flat": {},
         "storyboard-sketch": {},
         "circuit-board": {},
@@ -1438,6 +1441,7 @@
         "muqarnas": {},
         "tezhip": {},
         "kamon": {},
+        "magic-circle": {},
         "georgian-ornament": {},
         "greek-geometric": {}
       },
@@ -1653,6 +1657,7 @@
         "streamline": {},
         "napier-art-deco": {},
         "hollywood-regency": {},
+        "marble-gold": {},
         "harlem-renaissance": {},
         "empire-style": {}
       },
@@ -1718,6 +1723,7 @@
       "never": ["spotlight", "text-blur", "blur-in"],
       "members": {
         "memphis": {},
+        "kinetic-type": { "title": { "effect": "text-pop", "split": "grapheme" } },
         "acrylic-pop": {},
         "dopamine": {},
         "kidcore": {},
@@ -1828,6 +1834,13 @@
         "skeuomorphic": {},
         "bento-grid": {},
         "flat-tile-ui": {},
+        "soft-utility-ui": {
+          "S": { "effect": "squash-pop", "params": { "k": 0.04 } },
+          "appS": { "effect": "squash-pop", "params": { "k": 0.04 } },
+          "card": { "effect": "squash-pop", "params": { "k": 0.04 } },
+          "voice": { "card": [{ "effect": "squash-pop", "params": { "k": 0.04 } }] }
+        },
+        "monochrome-ui": {},
         "long-shadow-flat": {},
         "frutiger-aero": { "S": "glass-focus", "card": "glass-focus", "L": "mesh-drift" }
       },
@@ -1984,7 +1997,8 @@
         "cad-render": {},
         "blobject": {},
         "hand-painted-3d-game": {},
-        "liquid-chrome": {}
+        "liquid-chrome": {},
+        "cutaway-diorama": {}
       },
       "voice": {
         "picture": ["scale-in", "card-flip", "glass-focus"],
@@ -2066,6 +2080,8 @@
         "ascii": { "S": { "effect": "decode", "params": { "charset": "ascii" } } },
         "crt-screen": { "S": "crt-on" },
         "lcd-segment": {},
+        "e-ink": {},
+        "terminal-session": {},
         "led-matrix": {},
         "four-shade-handheld": {},
         "pixel-platformer": {},
@@ -2349,6 +2365,7 @@
         "nautical": { "L": "float" },
         "tropical": {},
         "italian-riviera": {},
+        "mediterranean-terracotta": {},
         "canadian-north": {},
         "western": {},
         "post-apocalyptic": {},

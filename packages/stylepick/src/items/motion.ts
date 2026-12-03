@@ -35,6 +35,8 @@ export interface MotionValues {
   /** ms between elements */
   stagger: number
   emphasis: (typeof EMPHASIS)[number] | null
+  /** entrances move in this many held steps instead of the effect's own easing (stop motion) */
+  easing?: `steps(${number})`
   transition: { effect: (typeof TRANSITIONS)[number]; duration: number } | null
   /** prefers-reduced-motion: fades only */
   reduced: {

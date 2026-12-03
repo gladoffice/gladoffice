@@ -5,23 +5,44 @@
 // fields from the batch and writes them into the file it saves.
 import {
   DOC_INFO_FIELDS,
+  OFFICE_INFO_FIELDS,
   cleanDocInfo,
   type DocInfo,
 } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 import { writeDocInfo } from '@gladoffice/ooxml-repair/doc-info-write'
+import { METADATA_JSON_SCHEMA, readMetadata } from '@gladoffice/gladformat/metadata'
 import { signatureFromSchema, type JsonSchema, type OpEntry } from '../op-catalog'
 import { reindex, type OpAttempt } from '../batch'
 import { classifyOpError, opFailure, unknownFieldError, type OpFailure } from '../op-errors'
 
 export const DOC_INFO_OP = 'setDocumentInfo'
 
+/** the older names of Info's fields (docs/format/README.md, Common metadata) */
+const RENAMED: Record<string, string> = {
+  author: 'use authors: [{name, role?}]',
+  comments: 'use description',
+}
+
 const SCHEMA: JsonSchema = {
   type: 'object',
   properties: {
     op: { const: DOC_INFO_OP },
     ...Object.fromEntries(
-      DOC_INFO_FIELDS.map((field) => [
+      Object.entries(METADATA_JSON_SCHEMA.properties).map(([field, schema]) => [
+        field,
+        {
+          ...schema,
+          description:
+            ('description' in schema ? `${schema.description}; ` : '') +
+            (schema.type === 'array'
+              ? '[] removes it (docs/format/README.md, Common metadata)'
+              : '"" removes it'),
+        },
+      ]),
+    ),
+    ...Object.fromEntries(
+      OFFICE_INFO_FIELDS.map((field) => [
         field,
         { type: 'string', description: `the ${field}; "" removes it` },
       ]),
@@ -35,7 +56,7 @@ export const docInfoEntry = (group: string): OpEntry => ({
   op: DOC_INFO_OP,
   group,
   signature: signatureFromSchema(SCHEMA),
-  note: "the file's Info (File › Document properties): the fields given are set, an empty string removes one, the others stay; `read` gives it as detail.info",
+  note: "the file's Info (File › Document properties), the common metadata of every GladOffice format plus Office's subject, category and company: the fields given are set, \"\" or [] removes one, the others stay; authors are {name, role?} with role author (default), composer, lyricist, arranger, artist, editor, translator or illustrator; license is an SPDX expression (licenseText for other terms or a URL); language is a list of BCP 47 tags, the primary first; `read` gives it as detail.info",
   schema: SCHEMA,
 })
 
@@ -45,10 +66,15 @@ export const isDocInfoOp = (op: unknown): op is Record<string, unknown> =>
 /** Why a setDocumentInfo op is refused, or null (also for any other op). */
 export function docInfoError(op: unknown): string | null {
   if (!isDocInfoOp(op)) return null
-  const unknown = unknownFieldError(DOC_INFO_OP, op, DOC_INFO_FIELDS)
+  const unknown = unknownFieldError(DOC_INFO_OP, op, DOC_INFO_FIELDS, (key) => RENAMED[key])
   if (unknown) return unknown
-  const bad = DOC_INFO_FIELDS.find((field) => field in op && typeof op[field] !== 'string')
-  return bad ? `${DOC_INFO_OP}: ${bad} must be a string ("" removes it)` : null
+  const office = OFFICE_INFO_FIELDS.find((field) => field in op && typeof op[field] !== 'string')
+  if (office) return `${DOC_INFO_OP}: ${office} must be a string ("" removes it)`
+  const bad: string[] = []
+  readMetadata(op, (path) => bad.push(path))
+  return bad.length
+    ? `${DOC_INFO_OP}: ${bad.join(', ')} ${bad.length > 1 ? 'are' : 'is'} not valid (strings, lists of strings; authors [{name, role?}]; license an SPDX expression; language a list of BCP 47 tags)`
+    : null
 }
 
 /** The batch's setDocumentInfo ops that are refused, by their index in it. */

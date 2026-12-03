@@ -11,19 +11,34 @@ status-bar field, no feature switch.
 
 ## Fields
 
-| Field      | Word, Excel, PowerPoint (`docProps/`) | `.glad` (`document.json`) |
-| ---------- | ------------------------------------- | ------------------------- |
-| `title`    | `core.xml` `dc:title`                 | `info.title`              |
-| `author`   | `core.xml` `dc:creator`               | `info.author`             |
-| `subject`  | `core.xml` `dc:subject`               | `info.subject`            |
-| `keywords` | `core.xml` `cp:keywords`              | `info.keywords`           |
-| `category` | `core.xml` `cp:category`              | `info.category`           |
-| `comments` | `core.xml` `dc:description`           | `info.comments`           |
-| `company`  | `app.xml` `Company`                   | `info.company`            |
+Owner decision, 2026-12-03 (Alpha): Info is the **common metadata** every GladOffice format
+carries (docs/format/README.md, Common metadata: `title`, `description`, `keywords`, `authors`,
+`license`, `licenseText`, `source`, `language`) and three fields of Office's own (`subject`,
+`category`, `company`). Every editor's dialog and every CLI read and op use these names.
 
-A value is plain text, kept as typed (no trimming); an empty value is no value. Last modified
-by, dates, revision, statistics and custom properties are not part of Info and are never
-changed by it.
+| Field         | Word, Excel, PowerPoint (`docProps/`)                    | `.glad` (`document.json`) |
+| ------------- | -------------------------------------------------------- | ------------------------- |
+| `title`       | `core.xml` `dc:title`                                    | `info.title`              |
+| `description` | `core.xml` `dc:description` (Office's "Comments")         | `info.description`        |
+| `keywords`    | `core.xml` `cp:keywords`, joined with `"; "`             | `info.keywords`           |
+| `authors`     | `core.xml` `dc:creator`, the names joined with `"; "`    | `info.authors`            |
+| `license`     | none                                                     | `info.license`            |
+| `licenseText` | none                                                     | `info.licenseText`        |
+| `source`      | none                                                     | `info.source`             |
+| `language`    | `core.xml` `dc:language`, the primary language           | `info.language`           |
+| `subject`     | `core.xml` `dc:subject`                                  | `info.subject`            |
+| `category`    | `core.xml` `cp:category`                                 | `info.category`           |
+| `company`     | `app.xml` `Company`                                      | `info.company`            |
+
+A string is plain text, kept as typed (no trimming); an empty value is no value. Reading an
+Office file splits `dc:creator` at `;` into authors (role `author`) and `cp:keywords` at `;`
+or `,`. A field Office cannot hold (license, license text, source, the roles, the further
+languages) is kept by `.glad`, `.gladdoc` and `.gladsheet` and is not written into a docx,
+xlsx or pptx. Last modified by, dates, revision, statistics and custom properties are not
+part of Info and are never changed by it.
+
+Older names (read, never written): `.glad` `info.author` (split at `;` into authors),
+`info.keywords` as one string (split at `;` or `,`) and `info.comments` (description).
 
 ## Core (`@gladoffice/ooxml-repair/doc-info`)
 

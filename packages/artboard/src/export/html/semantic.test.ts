@@ -92,7 +92,7 @@ describe('the default button hover', () => {
   it('tints a button with pure white or black, away from its label, never a mid grey', () => {
     const css = linkCss()
     const tint = css.match(
-      /\.gl-hb::before\{[^}]*background:oklch\(from var\(--gl-ink,currentColor\) ([^ ]+(?: [^ ]+)*?) 0 h\)/,
+      /\.gl-ohb\)::before\{[^}]*background:oklch\(from var\(--gl-ink,currentColor\) ([^ ]+(?: [^ ]+)*?) 0 h\)/,
     )
     expect(tint).not.toBeNull()
     // the lightness the rule computes for a label of OKLCH lightness l
@@ -357,7 +357,7 @@ describe('semantic boxes and links', () => {
     )
     expect(el('btn')!.classList.contains('gl-np')).toBe(true)
     // the default press leaves it alone
-    expect(html).toMatch(/\.gl-hb:not\(\.gl-np\):is\(:hover,:focus-visible\):active::before\{/)
+    expect(html).toMatch(/\.gl-ohb\):not\(\.gl-np\):is\(:hover,:focus-visible\):active::before\{/)
     const plain = exported(site([frame([ground(), label()])]))
     expect(plain.el('btn')!.classList.contains('gl-np')).toBe(false)
   })
@@ -478,8 +478,8 @@ describe('semantic boxes and links', () => {
     expect(system.timeline.hover.length).toBeGreaterThan(0)
     expect(outside(system.html)).not.toContain('.gl-oht')
     expect(system.html).toMatch(/@media \(prefers-reduced-motion:reduce\)\{[^@]*\.gl-oht/)
-    // always: its own hover plays everywhere
-    expect(at('always').html).not.toMatch(/\.gl-oh[a-z]+[^{]*:hover/)
+    // always: its own hover plays everywhere (a button's default press is not a hover)
+    expect(at('always').html).not.toMatch(/\.gl-oh[a-z]+[^{]*:hover(?![^{]*:active)/)
     // hover only: as the system's, its own hover plays unless the viewer asks for less motion
     const hover = at('hover-only')
     expect(hover.timeline.hover.length).toBeGreaterThan(0)

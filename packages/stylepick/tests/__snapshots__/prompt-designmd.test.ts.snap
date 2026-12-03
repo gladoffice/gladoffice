@@ -221,15 +221,8 @@ Image prompt for an image model; replace {subject} with what the image shows:
 ## Never
 
 - Smooth digital gradients, black outlines, more than three inks, perfect registration, photographic detail.
-- Never set \`--color-text-muted\` (#8B83A3) text on \`--color-bg\` (#FFF9F0): 3.4:1 fails AA.
-- Never set \`--color-text-muted\` (#8B83A3) text on \`--color-surface\` (#F3ECE0): 3.0:1 fails AA.
 - Never set \`--color-secondary\` (#FF48B0) text on \`--color-bg\` (#FFF9F0): 2.9:1 fails AA.
 - Never set \`--color-accent\` (#FFE800) text on \`--color-bg\` (#FFF9F0): 1.1:1 fails AA.
-- Never set \`--color-text-muted\` (#9891B0) text on \`--color-bg\` (#3B2E5A): 4.0:1 fails AA.
-- Never set \`--color-text-muted\` (#9891B0) text on \`--color-surface\` (#4A4066): 3.1:1 fails AA.
-- Never set \`--color-primary\` (#1C84CC) text on \`--color-bg\` (#3B2E5A): 3.0:1 fails AA.
-- Never set \`--color-secondary\` (#FF48B0) text on \`--color-bg\` (#3B2E5A): 3.9:1 fails AA.
-- Never set \`--color-on-primary\` (#FFFFFF) text on \`--color-primary\` (#1C84CC): 4.0:1 fails AA.
 - Never use a colour, font, size, corner or shadow that is not a token above.
 
 ## Before you finish, check
@@ -245,7 +238,7 @@ Body text only in these colour pairs (4.5:1):
 - #EFECFB on #3B2E5A (10.4:1)
 - #EFECFB on #4A4066 (8.1:1)
 - #FFE800 on #3B2E5A (9.7:1)
-Headings and large text may also use these pairs of at least 3:1:
+Text of at least 24 px, or 18.7 px bold, may also use these pairs of at least 3:1 (smaller headings may not):
 - #8B83A3 on #FFF9F0 (3.4:1)
 - #8B83A3 on #F3ECE0 (3.0:1)
 - #9891B0 on #3B2E5A (4.0:1)
@@ -446,12 +439,9 @@ Image prompt for an image model; replace {subject} with what the image shows:
 ## Never
 
 - Mirror chrome, hard reflections, mascot faces on objects, realistic materials, dark dramatic lighting, cluttered scenes.
-- Never set \`--color-text-muted\` (#8988A1) text on \`--color-bg\` (#F6F1FA): 3.0:1 fails AA.
 - Never set \`--color-text-muted\` (#8988A1) text on \`--color-surface\` (#EBE5EF): 2.7:1 fails AA.
-- Never set \`--color-primary\` (#AA873C) text on \`--color-bg\` (#F6F1FA): 3.0:1 fails AA.
 - Never set \`--color-secondary\` (#FFD98E) text on \`--color-bg\` (#F6F1FA): 1.2:1 fails AA.
 - Never set \`--color-accent\` (#F4A6B7) text on \`--color-bg\` (#F6F1FA): 1.7:1 fails AA.
-- Never set \`--color-on-primary\` (#FFFFFF) text on \`--color-primary\` (#AA873C): 3.3:1 fails AA.
 - Never use a colour, font, size, corner or shadow that is not a token above.
 
 ## Before you finish, check
@@ -461,7 +451,7 @@ Only these fonts and weights: Fredoka 600; Nunito 400, 700.
 Body text only in these colour pairs (4.5:1):
 - #3D3A5C on #F6F1FA (9.6:1)
 - #3D3A5C on #EBE5EF (8.6:1)
-Headings and large text may also use these pairs of at least 3:1:
+Text of at least 24 px, or 18.7 px bold, may also use these pairs of at least 3:1 (smaller headings may not):
 - #8988A1 on #F6F1FA (3.0:1)
 - #AA873C on #F6F1FA (3.0:1)
 - #FFFFFF on #AA873C (3.3:1)
@@ -659,10 +649,7 @@ Image prompt for an image model; replace {subject} with what the image shows:
 ## Never
 
 - Centred layouts, decorative illustration, more than two typefaces, drop shadows, rounded friendly shapes, colour gradients.
-- Never set \`--color-text-muted\` (#6E6C6D) text on \`--color-surface\` (#E5E5E2): 4.1:1 fails AA.
-- Never set \`--color-primary\` (#E1251B) text on \`--color-bg\` (#F5F5F2): 4.2:1 fails AA.
 - Never set \`--color-secondary\` (#F38778) text on \`--color-bg\` (#F5F5F2): 2.2:1 fails AA.
-- Never set \`--color-accent\` (#A86157) text on \`--color-bg\` (#F5F5F2): 4.2:1 fails AA.
 - Never use a colour, font, size, corner or shadow that is not a token above.
 
 ## Before you finish, check
@@ -674,11 +661,11 @@ Body text only in these colour pairs (4.5:1):
 - #111111 on #E5E5E2 (14.9:1)
 - #6E6C6D on #F5F5F2 (4.7:1)
 - #FFFFFF on #E1251B (4.6:1)
-Headings and large text may also use these pairs of at least 3:1:
+Text of at least 24 px, or 18.7 px bold, may also use these pairs of at least 3:1 (smaller headings may not):
 - #6E6C6D on #E5E5E2 (4.1:1)
 - #E1251B on #F5F5F2 (4.2:1)
 - #A86157 on #F5F5F2 (4.2:1)
-None of this: Centred layouts, decorative illustration, more than two typefaces, drop shadows, rounded friendly shapes, colour gradients. Gradient fills. Shadows of any kind. Glows. Corners rounded more than 2 % of the shorter side. Lines: Double; Triple; Thick and thin; Hand-drawn, light; Hand-drawn, bold; Sketchy; Marker; Thin brush; Bold brush; Ink wash; Chalk; Crayon; Pencil; Ornate scroll; Deco double; Neon; Pixel; Tape; Rope; Zipper; Wire; Chain; Beads. Shapes and image frames: Hexagon; Card with shadow; Floating; Glass; Neon frame; Blob; Organic; Cloud; Leaf; Flower; Heart; Star; Droplet; Speech bubble; Stamp; Instant photo; Squircle; Inset. Textures: Kraft paper; Canvas; Linen; Woven cloth; Denim; Felt; Cork; Wood grain; Marble; Watercolour wash; Little stars; Confetti. Ornaments: Simple flourish; Scallop; Ribbon; Confetti; Tape; Ticket; Stamp edge; Starburst; Sun rays; Fan.
+None of this: Centred layouts, decorative illustration, more than two typefaces, drop shadows, rounded friendly shapes, colour gradients. Gradient fills. Shadows of any kind. Glows. Card and picture corners rounded more than 2 % of the shorter side. Lines: Double; Triple; Thick and thin; Hand-drawn, light; Hand-drawn, bold; Sketchy; Marker; Thin brush; Bold brush; Ink wash; Chalk; Crayon; Pencil; Ornate scroll; Deco double; Neon; Pixel; Tape; Rope; Zipper; Wire; Chain; Beads. Shapes and image frames: Crisp; Circle; Hexagon; Card with shadow; Floating; Glass; Neon frame; Blob; Organic; Cloud; Leaf; Flower; Heart; Star; Droplet; Speech bubble; Stamp; Instant photo; Squircle; Inset. Textures: Kraft paper; Canvas; Linen; Woven cloth; Denim; Felt; Cork; Wood grain; Marble; Watercolour wash; Little stars; Confetti. Ornaments: Simple flourish; Scallop; Ribbon; Confetti; Tape; Ticket; Stamp edge; Starburst; Sun rays; Fan.
 If you can preview or render your result, look at it and fix anything that breaks this list.
 ",
   "xerox-zine": "# Photocopy zine — design system
@@ -873,9 +860,6 @@ Image prompt for an image model; replace {subject} with what the image shows:
 ## Never
 
 - Smooth gradients, clean vector shapes, full colour, readable text inside the images, polished digital collage.
-- Never set \`--color-text-muted\` (#7C7C7C) text on \`--color-surface\` (#171717): 4.2:1 fails AA.
-- Never set \`--color-primary\` (#D7262E) text on \`--color-bg\` (#0A0A0A): 3.9:1 fails AA.
-- Never set \`--color-accent\` (#A05C56) text on \`--color-bg\` (#0A0A0A): 3.9:1 fails AA.
 - Never use a colour, font, size, corner or shadow that is not a token above.
 
 ## Before you finish, check
@@ -888,7 +872,7 @@ Body text only in these colour pairs (4.5:1):
 - #7C7C7C on #0A0A0A (4.7:1)
 - #EC847C on #0A0A0A (7.6:1)
 - #FFFFFF on #D7262E (4.9:1)
-Headings and large text may also use these pairs of at least 3:1:
+Text of at least 24 px, or 18.7 px bold, may also use these pairs of at least 3:1 (smaller headings may not):
 - #7C7C7C on #171717 (4.2:1)
 - #D7262E on #0A0A0A (3.9:1)
 - #A05C56 on #0A0A0A (3.9:1)
@@ -900,25 +884,25 @@ If you can preview or render your result, look at it and fix anything that break
 
 exports[`DESIGN.md output is stable in all six prompt languages > Translated DESIGN.md 1`] = `
 {
-  "es risograph": "83ad21b0f4652cf9",
-  "es soft-3d": "d8d784d4cfd9ed56",
-  "es swiss": "9f60782f960516e0",
-  "es xerox-zine": "5d80dac60541fb7d",
-  "fr risograph": "abf844698457a8f5",
-  "fr soft-3d": "78b33a6c6c7a2038",
-  "fr swiss": "821727f37d481f21",
-  "fr xerox-zine": "44ef1ea83aac02e5",
-  "ja risograph": "2270f85a0325c00a",
-  "ja soft-3d": "541b5fa264fa85b3",
-  "ja swiss": "ec96e629fab20df6",
-  "ja xerox-zine": "bd09439f62ebb495",
-  "ko risograph": "9bda65337ec230b8",
-  "ko soft-3d": "c0e17ce3c9b69dea",
-  "ko swiss": "5d2086cea78bc416",
-  "ko xerox-zine": "3e51b75c992e830d",
-  "zh risograph": "72bc0a75cd95dcb5",
-  "zh soft-3d": "1a9ea501f3237681",
-  "zh swiss": "0d98099b58336611",
-  "zh xerox-zine": "40f6456d214b1c3f",
+  "es risograph": "90cd72ad5850fd06",
+  "es soft-3d": "dc61f6490051bedb",
+  "es swiss": "9bed1573c9ddf4ae",
+  "es xerox-zine": "6d8b9873337253ee",
+  "fr risograph": "c2a9fcf80906b5d2",
+  "fr soft-3d": "b1783a6b03559eb9",
+  "fr swiss": "752403a4b827de81",
+  "fr xerox-zine": "1b5ebcb0b431b0c0",
+  "ja risograph": "b169980087da83cc",
+  "ja soft-3d": "24baf9cecaebbdbe",
+  "ja swiss": "d653099fc296d0c7",
+  "ja xerox-zine": "a28f413c238e43cd",
+  "ko risograph": "f0b50a8dd9a6fa03",
+  "ko soft-3d": "e2e68ba636c37516",
+  "ko swiss": "3304d6228e8b2c81",
+  "ko xerox-zine": "6b14462b0c6f6893",
+  "zh risograph": "f2bb666b2fb3c7b4",
+  "zh soft-3d": "724c6b1980f31656",
+  "zh swiss": "f68e2bab2f13eb87",
+  "zh xerox-zine": "f3f79d981736b681",
 }
 `;

@@ -12,10 +12,12 @@ import {
 import { PROMPT_EN } from '../src/prompt/strings'
 import { composePrompt, type StylePromptData } from '../src/prompt/style-prompt'
 import { PROMPT_FR } from '../src/prompt/strings-fr'
+import { PROMPT_JA } from '../src/prompt/strings-ja'
 import { staticFiles } from '../tools/engine/build-static'
 import { readJson } from '../tools/lib/data'
 import { promptData } from '../tools/prompts/data'
 import { checkFields, FIELDS_FILE } from '../tools/prompts/fields'
+import { toolPrompt } from '../tools/prompts/style-prompt'
 
 const SEEDED = [
   'art-deco',
@@ -77,6 +79,70 @@ describe('prompt fields', () => {
     ])
     // every field is optional
     expect(checkFields({ memphis: {}, swiss: { area: { ground: 0.5 } } }, IDS)).toEqual([])
+    // malformed objects are refused, and one never stops the others being checked
+    expect(
+      checkFields(
+        {
+          memphis: { area: 'ground' },
+          swiss: { type: null },
+          bauhaus: 'x',
+          'art-deco': { type: { ratio: 1.2, body: 3 } },
+          'ink-wash': { area: { ground: 2 } },
+        },
+        IDS,
+      ),
+    ).toEqual([
+      'memphis: area must be an object',
+      'swiss: type must be an object',
+      'bauhaus: must be an object',
+      'art-deco: type.body must be an object',
+      'ink-wash: area.ground must be a number from 0 to 1',
+    ])
+  })
+
+  it('the final check names one colour once, lists the CJK faces the prompt names, and the template tool falls back to English words', async () => {
+    // ink wash's text and main colour are one hex: one entry, their shares added up
+    const ink = promptData('ink-wash', 'en')
+    expect(ink.palette.light.text).toBe(ink.palette.light.primary)
+    const text = await prompt(ink, { lang: 'en', purpose: 'user' })
+    const light = text.slice(text.indexOf(TITLE)).split('\n')[2]!
+    const hex = ink.palette.light.text!
+    const sum = Math.round(((ink.area?.text ?? 0) + (ink.area?.primary ?? 0)) * 100)
+    expect(light.split(hex)).toHaveLength(2)
+    expect(light).toContain(`${hex} about ${sum} %`)
+    // a Japanese prompt with a Fonts section names its Japanese faces in the check too
+    const ja = promptData('memphis', 'ja')
+    const jaFaces = (ja.fonts.faces ?? []).filter((f) => f.roles.some((r) => r.startsWith('ja-')))
+    expect(jaFaces.length).toBeGreaterThan(0)
+    const jaText = await prompt(ja, { lang: 'ja', purpose: 'user', fonts: { source: 'google' } })
+    // the check's title is Japanese in a Japanese prompt (TR34)
+    const fontsLine = jaText
+      .slice(jaText.indexOf(`## ${PROMPT_JA.check!.title}\n`))
+      .split('\n')
+      .find((l) => /Syne/.test(l))!
+    for (const f of jaFaces) expect(fontsLine).toContain(f.family)
+    expect(fontsLine).not.toMatch(/Noto Sans KR|Noto Sans SC/)
+    // the template-authoring tool composes like the app: French data and, since TR34, French
+    // check words
+    const fr = await toolPrompt('memphis', { lang: 'fr', purpose: 'template', kind: 'deck' })
+    const frCheck = PROMPT_FR.check!
+    expect(fr).toContain(`## ${frCheck.title}\n`)
+    expect(fr).toContain(`(${frCheck.share.replace('{pct}', '45')})`)
+    expect(fr).toContain(frCheck.ratio.split('{ratio}')[0]!)
+  })
+
+  it('a DESIGN.md never forbids a pair its final check allows for large text', async () => {
+    const md = await prompt(promptData('soft-3d', 'en'), {
+      lang: 'en',
+      purpose: 'user',
+      kind: 'designmd',
+    })
+    const never = md.slice(md.indexOf('## Never'), md.indexOf(TITLE))
+    const large = md.slice(md.indexOf(PROMPT_EN.check!.large))
+    const pairs = [...large.matchAll(/- (#\w{6}) on (#\w{6})/g)].map((m) => [m[1]!, m[2]!])
+    expect(pairs.length).toBeGreaterThan(0)
+    for (const [fg, bg] of pairs) expect(never).not.toMatch(new RegExp(`${fg}.*${bg}`))
+    expect(PROMPT_EN.check!.large).toMatch(/24 px/)
   })
 
   it('shares and type tiers reach page, picture and DESIGN.md prompts', async () => {
@@ -117,7 +183,13 @@ describe('prompt fields', () => {
       expect(check).toContain(
         '- Light pages: #FFF7EC about 45 %, #EFE8DE about 10 %, #1B1B1B about 10 %,',
       )
-      expect(check).toContain('Only these fonts and weights: Syne 700; Inter 400, 700.')
+      // a user prompt without a Fonts section names no CJK face; a template prompt's CJK line
+      // names all three scripts', and so does its check
+      expect(check).toContain(
+        purpose === 'user'
+          ? 'Only these fonts and weights: Syne 700; Inter 400, 700.'
+          : 'Only these fonts and weights: Syne 700; Inter 400, 700; Noto Sans SC',
+      )
       expect(check).toContain('- #1B1B1B on #FFF7EC (16.2:1)')
       expect(check).toContain(`None of this: ${d.avoid}`)
       // a design guide (a user prompt's only) ends with its own render-and-review request

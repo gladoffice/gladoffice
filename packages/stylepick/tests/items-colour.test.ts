@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, test } from 'vitest'
 import { contrast, hexToOklch, luminance } from '../src/core/color'
 import { rolesFromPalette, type ColourValues } from '../src/items/colour'
-import { colourFromStyle, styleSwatches } from '../tools/lib/colour'
+import { colourFromStyle, coloursFromStyles, styleSwatches } from '../tools/lib/colour'
 import { COLOUR_ROLES, type ItemOption } from '../src/items/types'
 import { ROOT, readJson } from '../tools/lib/data'
 import { checkColour } from '../tools/lib/item-checks'
@@ -106,6 +106,26 @@ describe('coloursFromStyles', () => {
   })
 })
 
+describe('hand-tuned style palettes (stylepick.md 4.2, Colour)', () => {
+  it('a rerun of the generator writes the committed palettes, hand-tuned roles included', () => {
+    const file = readJson<ItemOption<ColourValues>[]>('data/items/style-colours.json')
+    const committed = new Map(file.map((o) => [o.id, o]))
+    // the whole file, as build-colour.ts writes it: no palette changed, dropped, added or moved
+    const ids = readJson<{ id: string }[]>('data/styles.json').map((s) => s.id)
+    const regenerated = coloursFromStyles(ids, ROOT)
+    const changed = regenerated.filter(
+      (o) => JSON.stringify(o) !== JSON.stringify(committed.get(o.id)),
+    )
+    expect(changed.map((o) => o.id)).toEqual([])
+    expect(JSON.stringify(regenerated, null, 1) + '\n').toBe(
+      readFileSync(join(ROOT, 'data/items/style-colours.json'), 'utf8'),
+    )
+    const mono = committed.get('from-style:monochrome-ui')!.values.dark
+    expect([mono.ground, mono.primary]).toEqual(['#0A0A0A', '#FFFFFF'])
+    expect(committed.get('from-style:soft-utility-ui')!.values.light.surface).toBe('#FFFFFF')
+  })
+})
+
 describe('dark sets with colour', () => {
   const all = [...options, ...readJson<ItemOption<ColourValues>[]>('data/items/style-colours.json')]
   test('no dark ground is the old near-black (designed dark palettes and dark-led styles keep theirs)', () => {
@@ -119,6 +139,8 @@ describe('dark sets with colour', () => {
       'data/styles.json',
     ))
       if (s.temperament.luminance <= -1) designed.add(`from-style:${s.id}`)
+    // hand-tuned: the definition's dark look is a black ground (stylepick.md 4.2, Colour)
+    designed.add('from-style:monochrome-ui')
     const grey = (hex: string) => hexToOklch(hex)[0] < 0.28 && hexToOklch(hex)[1] <= 0.021
     expect(
       all.filter((o) => !designed.has(o.id) && grey(o.values.dark.ground)).map((o) => o.id),

@@ -10,7 +10,7 @@ import type {
 } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
 import { applyStyle } from '../src/engine/apply'
-import { plateKind } from '../src/engine/deco'
+import { plateKind } from '@gladoffice/artboard/agent/plates'
 import { applyItems } from '../src/engine/items'
 import { resolveStyle, type ResolvedStyle } from '../src/engine/resolve'
 import type { ShapeValues } from '../src/items/types'
@@ -242,6 +242,61 @@ describe('per-element radius', () => {
     const over = applyItems(applyItems(doc, { shapes: square }).doc, { shapes: b }).doc
     expect(over).toEqual(direct)
     expect(all(over).get('btn-plate')).toMatchObject({ shapeId: 'pill' })
+  })
+
+  it('a plate keeps corners set by hand, remembers them as drawn, and must lie over the group', () => {
+    // hand-set corners (`adjust` in custom): no style changes the shape or its corners
+    const hand = plate('btn-plate', {
+      shapeId: 'rounded-rect',
+      adjust: { adj: 25000 },
+      custom: ['adjust'],
+    })
+    const square = { radius: 0, mask: 'none', radii: { button: 0 } } as ShapeValues
+    for (const shapes of [square, { radius: 0, mask: 'none' } as ShapeValues]) {
+      const els = all(
+        applyStyle(docWith([group('btn', [hand, text('btn-label', 'cta')])]), withShapes(shapes))
+          .doc,
+      )
+      expect(els.get('btn-plate')).toMatchObject({
+        shapeId: 'rounded-rect',
+        adjust: { adj: 25000 },
+      })
+    }
+    // a card's hand-set corners stay too
+    const handCard = plate('card', {
+      deco: 'card',
+      shapeId: 'rounded-rect',
+      adjust: { adj: 8000 },
+      custom: ['adjust'],
+      width: 400,
+      height: 300,
+    })
+    const cardEls = all(applyStyle(docWith([handCard]), withShapes(square)).doc)
+    expect(cardEls.get('card')).toMatchObject({ shapeId: 'rounded-rect', adjust: { adj: 8000 } })
+    // an adj over 50000 draws as the pill: remembered as 50000, which the .glad reader keeps
+    const over = all(
+      applyStyle(
+        docWith([
+          group('btn', [
+            plate('btn-plate', { shapeId: 'rounded-rect', adjust: { adj: 60000 } }),
+            text('btn-label', 'cta'),
+          ]),
+        ]),
+        withShapes(square),
+      ).doc,
+    )
+    expect(over.get('btn-plate')).toMatchObject({
+      plateCorners: { shapeId: 'rounded-rect', adj: 50000 },
+    })
+    // a plate as large as the group but offset 120 px covers 40 % of it: no plate
+    const offset = all(
+      applyStyle(
+        docWith([group('btn', [plate('btn-plate', { x: 120 }), text('btn-label', 'cta')])]),
+        withShapes(square),
+      ).doc,
+    )
+    expect(offset.get('btn-plate')).toMatchObject({ shapeId: 'pill' })
+    expect(offset.get('btn-plate')).not.toHaveProperty('plateCorners')
   })
 
   it("applyItems with shapes writes the plate's corners and nothing else", () => {

@@ -13,9 +13,9 @@ const FIXTURES = resolve(__dirname, '../../ooxml-repair/tests/fixtures')
 /** the hidden-data fixtures' Info (core.xml and app.xml) */
 const SECRET = {
   title: 'Secret plan',
-  author: 'Jane Doe',
+  keywords: ['merger'],
+  authors: [{ name: 'Jane Doe' }],
   subject: 'Takeover',
-  keywords: 'merger',
   company: 'Acme Corp',
 }
 
@@ -32,7 +32,7 @@ function fixture(dir: string, ext: string): string {
   return path
 }
 
-async function design(dir: string, info?: Record<string, string>): Promise<string> {
+async function design(dir: string, info?: Record<string, unknown>): Promise<string> {
   const doc = {
     ...createDocument({ name: 'Poster', width: 400, height: 300 }),
     ...(info ? { info } : {}),
@@ -60,17 +60,26 @@ it('read reports the Info of docx, xlsx, pptx and .glad', async () => {
     '--json',
   ])
   expect(glad.code, glad.stdout).toBe(0)
-  expect(glad.json().detail.info).toEqual({ title: 'Poster', author: 'Ann' })
+  // an older file's author reads as authors
+  expect(glad.json().detail.info).toEqual({ title: 'Poster', authors: [{ name: 'Ann' }] })
   const bare = await run(['design', 'read', await design(tempDir()), '--json'])
   expect(bare.json().detail.info).toEqual({})
 }, 180_000)
 
 it('setDocumentInfo writes the Info and leaves the other fields', async () => {
   const dir = tempDir()
-  const set = { op: 'setDocumentInfo', title: 'Open plan', keywords: '', category: 'Plans' }
+  const set = {
+    op: 'setDocumentInfo',
+    title: 'Open plan',
+    keywords: [],
+    category: 'Plans',
+    language: ['de-CH', 'en'],
+  }
+  // Office keeps the primary language only
   const expected = {
     title: 'Open plan',
-    author: 'Jane Doe',
+    authors: [{ name: 'Jane Doe' }],
+    language: ['de-CH'],
     subject: 'Takeover',
     category: 'Plans',
     company: 'Acme Corp',
@@ -88,6 +97,10 @@ it('setDocumentInfo writes the Info and leaves the other fields', async () => {
     for (const bad of [
       { op: 'setDocumentInfo', titel: 'x' },
       { op: 'setDocumentInfo', title: 3 },
+      { op: 'setDocumentInfo', author: 'Ann' },
+      { op: 'setDocumentInfo', authors: 'Ann' },
+      { op: 'setDocumentInfo', license: 'MIT OR' },
+      { op: 'setDocumentInfo', language: 'en' },
     ]) {
       const before = readFileSync(path)
       const refused = await run([command, 'apply', path, '--ops', opsFile(dir, [bad]), '--json'])
@@ -98,13 +111,21 @@ it('setDocumentInfo writes the Info and leaves the other fields', async () => {
   const glad = await design(dir, { title: 'Poster', author: 'Ann', company: 'Acme' })
   const ops = [
     { op: 'setDocumentInfo', title: 'Big poster', company: '' },
-    { op: 'setDocumentInfo', subject: 'Sale' },
+    {
+      op: 'setDocumentInfo',
+      subject: 'Sale',
+      license: 'CC-BY-4.0',
+      source: 'https://example.org',
+    },
   ]
   const r = await run(['design', 'apply', glad, '--ops', opsFile(dir, ops), '--json'])
   expect(r.code, r.stdout).toBe(0)
+  // the older author is written as authors: only the new fields are written
   expect((await readGladFile(glad)).info).toEqual({
     title: 'Big poster',
-    author: 'Ann',
+    authors: [{ name: 'Ann' }],
+    license: 'CC-BY-4.0',
+    source: 'https://example.org',
     subject: 'Sale',
   })
   const refused = await run([
@@ -112,7 +133,7 @@ it('setDocumentInfo writes the Info and leaves the other fields', async () => {
     'apply',
     glad,
     '--ops',
-    opsFile(dir, [{ op: 'setDocumentInfo', author: ['Ann'] }]),
+    opsFile(dir, [{ op: 'setDocumentInfo', authors: ['Ann'] }]),
     '--json',
   ])
   expect(refused.code, refused.stdout).toBe(1)
@@ -126,7 +147,14 @@ it('setDocumentInfo writes the Info and leaves the other fields', async () => {
 
 it('a .gladdoc and a .gladsheet keep the Info setDocumentInfo writes', async () => {
   const dir = tempDir()
-  const set = { op: 'setDocumentInfo', title: 'Open plan', company: 'Beta Ltd' }
+  const set = {
+    op: 'setDocumentInfo',
+    title: 'Open plan',
+    company: 'Beta Ltd',
+    authors: [{ name: 'Jane Doe', role: 'editor' }],
+    license: 'MIT',
+    language: ['fr', 'en'],
+  }
   for (const [command, ext, glad] of [
     ['docs', 'docx', 'gladdoc'],
     ['sheet', 'xlsx', 'gladsheet'],
@@ -138,11 +166,18 @@ it('a .gladdoc and a .gladsheet keep the Info setDocumentInfo writes', async () 
     expect((await run([command, 'read', path, '--json'])).json().detail.info, glad).toEqual(SECRET)
     const r = await run([command, 'apply', path, '--ops', opsFile(dir, [set]), '--json'])
     expect(r.code, `${glad}: ${r.stdout}`).toBe(0)
-    const info = { ...SECRET, title: 'Open plan', company: 'Beta Ltd' }
+    // the git-friendly file keeps what Office cannot hold: roles, license, every language
+    const { op: _, ...fields } = set
+    const info = { ...SECRET, ...fields }
     expect((await run([command, 'read', path, '--json'])).json().detail.info, glad).toEqual(info)
     // and back to Office
     const back = join(dir, `back.${ext}`)
     expect((await run(['convert', path, back, '--json'])).code).toBe(0)
-    expect(readDocInfo(new Uint8Array(readFileSync(back))), glad).toEqual(info)
+    const { license: __, ...office } = info
+    expect(readDocInfo(new Uint8Array(readFileSync(back))), glad).toEqual({
+      ...office,
+      authors: [{ name: 'Jane Doe' }],
+      language: ['fr'],
+    })
   }
 }, 300_000)

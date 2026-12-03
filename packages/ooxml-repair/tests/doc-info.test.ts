@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { strFromU8, unzipSync } from 'fflate'
 import { readDocInfo } from '../src/doc-info'
 import { writeDocInfo } from '../src/doc-info-write'
+import type { DocInfo } from '../src/doc-info-fields'
 import {
   newProblems,
   validateOoxml,
@@ -17,11 +18,11 @@ const text = (bytes: Uint8Array, name: string) => {
   return part ? strFromU8(part) : undefined
 }
 /** the fixtures' Info (hidden-fixtures.ts CORE and app) */
-const HELD = {
+const HELD: DocInfo = {
   title: 'Secret plan',
-  author: 'Jane Doe',
+  keywords: ['merger'],
+  authors: [{ name: 'Jane Doe' }],
   subject: 'Takeover',
-  keywords: 'merger',
   company: 'Acme Corp',
 }
 
@@ -42,6 +43,10 @@ describe('document Info', () => {
   it('writing the Info a package holds returns the same bytes', async () => {
     const bytes = hiddenDocx()
     expect(await writeDocInfo(bytes, 'docx', { ...HELD })).toBe(bytes)
+    // what core.xml cannot hold changes nothing
+    expect(
+      await writeDocInfo(bytes, 'docx', { ...HELD, license: 'MIT', source: 'here' }),
+    ).toBe(bytes)
     const clean = cleanDocx()
     expect(await writeDocInfo(clean, 'docx', { title: '' })).toBe(clean)
   })
@@ -52,13 +57,13 @@ describe('document Info', () => {
       ...HELD,
       title: 'Open plan',
       category: 'Plans',
-      comments: 'Second draft',
+      description: 'Second draft',
     })
     expect(readDocInfo(out)).toEqual({
       ...HELD,
       title: 'Open plan',
       category: 'Plans',
-      comments: 'Second draft',
+      description: 'Second draft',
     })
     const before = parts(bytes)
     const after = parts(out)
@@ -77,6 +82,24 @@ describe('document Info', () => {
     expect(text(company, 'docProps/app.xml')).toContain('<Company>Beta Ltd</Company>')
     expect(text(company, 'docProps/app.xml')).toContain('<Manager>Big Boss</Manager>')
     expect(text(company, 'docProps/core.xml')).toBe(text(bytes, 'docProps/core.xml'))
+  })
+
+  it('lists are joined into one element and split back', async () => {
+    const info: DocInfo = {
+      keywords: ['plan', 'merger'],
+      authors: [{ name: 'Ana', role: 'editor' }, { name: 'Doe, Jane' }],
+      language: ['de-CH', 'en'],
+    }
+    const out = await writeDocInfo(cleanDocx(), 'docx', info)
+    const core = text(out, 'docProps/core.xml')!
+    expect(core).toContain('<dc:creator>Ana; Doe, Jane</dc:creator>')
+    expect(core).toContain('<cp:keywords>plan; merger</cp:keywords>')
+    expect(core).toContain('<dc:language>de-CH</dc:language>')
+    expect(readDocInfo(out)).toEqual({
+      keywords: ['plan', 'merger'],
+      authors: [{ name: 'Ana' }, { name: 'Doe, Jane' }],
+      language: ['de-CH'],
+    })
   })
 
   it('an emptied field removes its element', async () => {
@@ -102,7 +125,11 @@ describe('document Info', () => {
   })
 
   it('values with markup characters are escaped and read back', async () => {
-    const info = { title: 'R&D <draft> "one"', comments: 'line 1\nline 2', author: ' Ann ' }
+    const info: DocInfo = {
+      title: 'R&D <draft> "one"',
+      description: 'line 1\nline 2',
+      authors: [{ name: 'Ann & Bo' }],
+    }
     const out = await writeDocInfo(cleanDocx(), 'docx', info)
     expect(readDocInfo(out)).toEqual(info)
     expect(text(out, 'docProps/core.xml')).toContain('R&amp;D &lt;draft&gt;')
@@ -121,11 +148,12 @@ describe('document Info', () => {
         const before = await validateOoxml(source)
         const out = await writeDocInfo(source, kind, {
           title: 'T',
-          author: 'A',
+          description: 'D',
+          keywords: ['K', 'L'],
+          authors: [{ name: 'A' }, { name: 'B', role: 'editor' }],
+          language: ['en-GB'],
           subject: 'S',
-          keywords: 'K',
           category: 'C',
-          comments: 'D',
           company: 'Co',
         })
         expect(newProblems(before, await validateOoxml(out))).toEqual([])
