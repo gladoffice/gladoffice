@@ -305,7 +305,7 @@ describe('audio editor', () => {
     const [start, end] = [source.loopStart as number, source.loopEnd as number]
     expect(end).toBeGreaterThan(start)
     expect((source.started as number[])[1]).toBeCloseTo(start, 6)
-    expect(ctx.onPlaying).toHaveBeenCalledWith(true)
+    expect(ctx.onPlaying).toHaveBeenCalledWith(true, expect.objectContaining({ paused: false }))
     expect(button('Pause')).toBeTruthy()
     button('Stop').click()
     expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
@@ -842,7 +842,8 @@ describe('audio editor usability', () => {
     play.click()
     flushSync()
     expect(play.getAttribute('aria-label')).toBe('Play')
-    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
+    // paused: the tab keeps a paused speaker (docs/spec/shell.md, Playback control on the tab)
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false, expect.objectContaining({ paused: true }))
   })
 
   it('an effect shows its step before its work starts', async () => {
@@ -873,7 +874,7 @@ describe('audio editor usability', () => {
     expect(sources).toHaveLength(1)
     expect(host.querySelector('.au-status')?.textContent).toBe('Working…')
     await vi.waitFor(() => expect(sources).toHaveLength(2))
-    expect(ctx.onPlaying).toHaveBeenLastCalledWith(true)
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(true, expect.anything())
     // a Stop while mixing wins
     button('Stop').click()
     button('Remove track').click()

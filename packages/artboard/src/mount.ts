@@ -640,7 +640,8 @@ export async function mountEditor(
   editor.neverSaved =
     !!context.template || !!context.blank?.style || (!!opened && opened.id !== context.file?.id)
   // the shell's tab shows a speaker while the editor sounds (docs/spec/shell.md, Tabs › Playing)
-  const stopSound = watchSound(container, (playing) => context.onPlaying?.(playing))
+  // and controls its clips (shell.md, Playback control on the tab)
+  const sound = watchSound(container, context.onPlaying?.bind(context))
   // compare later saves with the deck as the store holds it, not as the import made it
   source?.loaded(plain(editor.doc))
   // a template's library music joins the document as the template made it (video.md, 1)
@@ -663,7 +664,7 @@ export async function mountEditor(
   const dispose = () => {
     if (disposed) return
     disposed = true
-    stopSound()
+    sound.stop()
     agent?.dispose()
     if (active === entry) active = null
     void unmount(app)
@@ -695,6 +696,7 @@ export async function mountEditor(
     } else if (!background) pending = captured
   }
   return {
+    playback: (command) => sound.playback(command),
     async save(options): Promise<OfficeFile> {
       // the Save As font choice is the document's before it is encoded (font-embedding.md, 2)
       if (options?.fonts)

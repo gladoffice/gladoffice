@@ -396,7 +396,11 @@ describe('music editor', () => {
       expect(ctx.onPlaying).not.toHaveBeenCalled()
       player.waiting = false
       flushSync()
-      expect(ctx.onPlaying).toHaveBeenLastCalledWith(true)
+      // with what the tab's control shows (docs/spec/shell.md, Playback control on the tab)
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(
+        true,
+        expect.objectContaining({ paused: false, length: player.duration }),
+      )
       player.playing = false
       flushSync()
       expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
@@ -408,6 +412,57 @@ describe('music editor', () => {
     // disposed while it sounds: the tab hears it stop
     expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
     expect(ctx.onPlaying).toHaveBeenCalledTimes(4)
+  })
+
+  it("music takes the tab's playback commands", async () => {
+    const players: Player[] = []
+    const render = Player.prototype.render
+    const spy = vi.spyOn(Player.prototype, 'render').mockImplementation(function (
+      this: Player,
+      ...args: Parameters<Player['render']>
+    ) {
+      players.push(this)
+      return render.apply(this, args)
+    })
+    const ctx = context()
+    const handle = await mountEditor(document.body.appendChild(document.createElement('div')), ctx)
+    spy.mockRestore()
+    const player = players[0]!
+    // jsdom has no audio: the transport is watched, not heard
+    const play = vi.spyOn(player, 'play').mockImplementation(async () => {
+      player.playing = true
+      player.paused = false
+    })
+    const seek = vi.spyOn(player, 'seek').mockImplementation(() => {})
+    try {
+      player.duration = 20
+      player.playing = true
+      flushSync()
+      handle.playback!({ action: 'pause' })
+      flushSync()
+      expect(player.playing).toBe(false)
+      expect(player.paused).toBe(true)
+      // a paused song keeps the tab's paused speaker, with its place
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(
+        false,
+        expect.objectContaining({ paused: true, length: 20, seekable: true }),
+      )
+      handle.playback!({ action: 'seek', position: 7 })
+      expect(seek).toHaveBeenCalledWith(7)
+      handle.playback!({ action: 'play' })
+      expect(play).toHaveBeenCalledTimes(1)
+      flushSync()
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(
+        true,
+        expect.objectContaining({ paused: false }),
+      )
+      handle.playback!({ action: 'stop' })
+      flushSync()
+      expect(player.paused).toBe(false)
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
+    } finally {
+      handle.dispose()
+    }
   })
 })
 

@@ -80,6 +80,8 @@ export class AudioController {
   /** the frame at the left edge */
   scroll = $state(0)
   playing = $state(false)
+  /** Pause stopped it part-way: Play goes on from the playhead (docs/spec/shell.md, Playback control on the tab) */
+  paused = $state(false)
   playhead = $state(0)
   loop = $state(false)
   /** the UI theme: the waveforms redraw in its colours */
@@ -680,6 +682,7 @@ export class AudioController {
     this.player.play(channels, this.rate, from, loop, until)
     if (!this.player.playing) return
     this.playing = true
+    this.paused = false
     this.onPlaying(true)
     const tick = () => {
       this.playhead = this.player.position()
@@ -725,6 +728,7 @@ export class AudioController {
     if (!this.playing) return
     this.playhead = this.player.position()
     this.player.stop()
+    this.paused = true
     this.#stopped()
   }
 
@@ -743,6 +747,7 @@ export class AudioController {
   stop(): void {
     this.#request++
     this.player.stop()
+    this.paused = false
     this.#stopped()
     this.playhead = this.selection.start
   }

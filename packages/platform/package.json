@@ -45,6 +45,7 @@
     "./mobile": "./src/mobile.ts",
     "./microphone": "./src/microphone.ts",
     "./local-pref": "./src/local-pref.ts",
+    "./playback": "./src/playback.ts",
     "./yield-to-main": "./src/yield-to-main.ts",
     "./worker-task": "./src/worker-task.ts",
     "./trusted-types": "./src/trusted-types.ts",

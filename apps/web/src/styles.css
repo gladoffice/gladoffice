@@ -156,6 +156,112 @@ input {
   width: 14px;
   height: 14px;
 }
+/* The tab's playback control (docs/spec/shell.md, Playback control on the tab). The speaker
+   button follows its tab in the strip and is drawn over the tab's empty slot for it: it
+   starts --playback-end (the slot's end to the tab's end) plus its own width plus the
+   strip's 3 px gap before its place, and gives back as much after it, so the strip keeps
+   one gap between tabs. */
+.tab-playback-slot {
+  flex-shrink: 0;
+  inline-size: 20px;
+}
+.tab-playback {
+  --playback-end: 33px;
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 20px;
+  block-size: 20px;
+  margin-block-start: -2px;
+  margin-inline: calc(-23px - var(--playback-end)) var(--playback-end);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+.tab[aria-selected='true'] + .tab-playback {
+  color: var(--text);
+}
+.tab-playback:hover {
+  background: var(--pressed);
+}
+.tab-playback .icon {
+  width: 14px;
+  height: 14px;
+}
+@media (pointer: coarse) {
+  .tab-playback {
+    --playback-end: 44px;
+  }
+}
+/* the position along the tab's bottom edge, over its border: no extra height */
+.tab-progress {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: -2px;
+  block-size: 2px;
+  background: var(--accent);
+  pointer-events: none;
+  transition: inline-size 0.25s linear;
+}
+.tab[aria-selected='true'] .tab-progress {
+  background: var(--text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-progress {
+    transition: none;
+  }
+}
+.tab-playback-panel {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 260px;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-menu);
+  font-size: 12.5px;
+}
+.tab-playback-panel button {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+.tab-playback-panel button:hover {
+  background: var(--hover);
+}
+.tab-playback-panel .icon {
+  width: 16px;
+  height: 16px;
+}
+.tab-playback-seek {
+  flex: 1;
+  min-inline-size: 90px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.tab-playback-seek:disabled {
+  cursor: default;
+  opacity: var(--disabled-opacity);
+}
+.tab-playback-time {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .dirty-dot {
   display: none;
   width: 5px;

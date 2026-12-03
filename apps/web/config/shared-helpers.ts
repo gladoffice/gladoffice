@@ -54,10 +54,12 @@ export const formatVersion =
  * editor's rail and the view tools use it, so the other editors' first opens do not carry it.
  * The AI mark's loader and the decorative-part loader under it (`@gladoffice/ui/ai-mark-load`,
  * `@gladoffice/ui/optional-load`, about 0.2 KB; ai.md, The AI mark) join it too: they must stay
- * out of the mark's own chunk, whose failed load they survive.
+ * out of the mark's own chunk, whose failed load they survive. The playback report the tab's
+ * control reads (`@gladoffice/platform/playback`, about 0.4 KB; shell.md, Playback control on
+ * the tab), which Music, Audio, the video viewer and the artboard open with, joins it too.
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|user-name|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|user-name|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface|playback)|i18n\/src\/lazy-strings))\.ts$/
 
 /** Controls opened on demand share their existing editor chunks (ai.md, The AI mark). */
 export function editorControlChunk(path: string): string | undefined {
@@ -203,10 +205,12 @@ export const gitFolder =
  * ONE lazy chunk, `file-lock`, loaded with the session's first file once the tab has opened;
  * in no first open and not in the shell's initial JavaScript (`fileLockErrors` in
  * tools/check-web-build). Without this the strip, which imports the lock code, and the lock
- * code would be two chunks.
+ * code would be two chunks. The tab's playback popover (`TabPlaybackPanel.svelte`, about
+ * 1 KB; shell.md, Playback control on the tab) joins it rather than being a request of its
+ * own: only a tab with a file plays, so the chunk is there or on its way when it first opens.
  */
 export const fileLock =
-  /\/apps\/web\/src\/(?:lib\/workspace\/file-lock\.ts|components\/OpenElsewhereStrip\.svelte)(?:\?|$)/
+  /\/apps\/web\/src\/(?:lib\/workspace\/file-lock\.ts|components\/(?:OpenElsewhereStrip|TabPlaybackPanel)\.svelte)(?:\?|$)/
 
 /**
  * The light field's editing parts (docs/spec/editors/design-objects.md, Light fields): the

@@ -50,6 +50,11 @@ Small preferences in localStorage go through `./local-pref` (`readLocalPref`,
 `writeLocalPref`, `removeLocalPref`): blocked storage reads as unset and a write lasts for the
 visit, never an error.
 
+An editor that plays sound reports it through `./playback` (`playbackReporter`): a change of
+playing, paused or length at once, the moving position at most 4 times a second, so the
+shell's tab shows a speaker, a progress line and a popover; the tab's commands arrive through
+`EditorHandle.playback` (docs/spec/shell.md, Playback control on the tab).
+
 ## Conversions and format categories
 
 `./conversions` reads the generated conversion table (docs/spec/conversions.md, 10.1).

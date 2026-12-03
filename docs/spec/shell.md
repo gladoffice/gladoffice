@@ -520,18 +520,60 @@ moves the focused tab and the order survives a reload`. Test:
 full strip without moving the page`.
   - **Playing.** While a tab's document makes sound in the page, the tab shows a small
     speaker after its title, as browser tabs do (owner, 2026-10-26). It is the shell's
-    stroke icon (Lucide `volume-2`, 24-unit box, stroke 1.6) at 14 px, beside the
-    13 px close icon, in the tab's text colour, with the label "Playing audio" (`playingAudio`);
-    it is not a button. Editors report it through `EditorContext.onPlaying`, the
-    `playing` message for an editor in a frame, sent only when it changes. Sources:
-    Music's playback while it sounds (not while Play still prepares
-    the audio, nor the short sound of an entered note); in Slides and
-    Design, a video or audio clip playing unmuted, while editing or in Present, and
-    transition and effect sounds (in Present, and their ▶ preview). A remounted or
-    reloaded editor starts silent. Tests: `an editor's playing report shows and hides
-the tab's speaker` (`apps/web/tests/workspace-playing.test.ts`), `music reports
-playback to the shell's tab` (`apps/music/tests/mount.test.ts`), `an unmuted clip
-playing and an effect sound make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
+    stroke icon (Lucide `volume-2`, 24-unit box, stroke 1.6) at 14 px, just before the
+    13 px close icon, in the tab's text colour. Editors report it through
+    `EditorContext.onPlaying`, the `playing` message for an editor in a frame, sent only
+    when it changes. Sources: Music's playback while it sounds (not while Play still
+    prepares the audio, nor the short sound of an entered note); Audio's playback; the
+    video viewer's video while it plays unmuted; in Slides, Design and Video, a video or
+    audio clip playing unmuted, while editing or in Present, and transition and effect
+    sounds (in Present, and their ▶ preview). A remounted or reloaded editor starts
+    silent. Tests: `an editor's playing report shows and hides the tab's speaker`
+    (`apps/web/tests/workspace-playing.test.ts`), `music reports playback to the shell's
+tab` (`apps/music/tests/mount.test.ts`), `an unmuted clip playing and an effect sound
+make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
+  - **Playback control on the tab** (owner decision, 2026-12-03, Alpha). An editor that
+    can control what it plays reports more than "it sounds": `onPlaying(playing, detail)`
+    with `detail` = `{ paused, position, length, seekable }` (seconds; `paused`: stopped
+    part-way and Play goes on from there), the same fields in the `playing` message. It
+    reports a change of `playing`, `paused`, `seekable` or `length` at once and the moving
+    position at most 4 times a second (`playbackReporter`, `@gladoffice/platform/playback`).
+    It takes the shell's commands `play`, `pause`, `stop` and `seek` (to a position in
+    seconds) through `EditorHandle.playback`, the `playback` message for an editor in a
+    frame. A report without `detail` (an effect sound alone) keeps the plain speaker of
+    above, with the label "Playing audio" (`playingAudio`), which is not a button.
+    - The speaker is a button (a sibling of the tab in the strip, drawn over its place, so
+      no control nests inside the tab): a click pauses; on a paused tab it shows the
+      speaker without waves (Lucide `volume`) and a click plays on. The click never
+      activates or switches the tab. Its name is "Pause playback in ‹tab›"
+      (`pausePlaybackIn`) or "Resume playback in ‹tab›" (`resumePlaybackIn`).
+    - A 2 px line along the tab's bottom edge, in the accent token, shows the position as
+      a share of the length (0–100 %), growing from the inline start (mirrored in
+      right-to-left languages); the tab grows no taller. No length, no line.
+    - Hovering or focusing the speaker opens, after a short rest, a small popover below
+      it ("Playback in ‹tab›", `playbackIn`): Play or Pause (`playbackPlay`,
+      `playbackPause`), Stop (`playbackStop`), a position slider (`playbackPosition`,
+      spoken as "‹position› of ‹length›", `playbackPositionOf`) that seeks, and the time
+      as `m:ss / m:ss`. The slider is disabled where the editor cannot seek. The popover
+      is in the top layer (the strip's scrolling never clips it), Tab moves from the
+      speaker into it, and it closes when the pointer and the focus have left both, or
+      on Escape, which puts the focus back on the speaker. Its code loads on first open
+      (with the `file-lock` chunk), never with the shell.
+    - Sources with a transport take the commands: Music (`seek` within the score),
+      Audio, the video viewer, and the artboard's clips (Slides, Design, Video: the
+      clips that were heard pause, play on and stop together; `seek` and the position
+      follow the latest clip that started).
+    - Tests: `a playback report keeps its detail and a command reaches the editor`
+      (`apps/web/tests/workspace-playing.test.ts`), `the speaker button pauses and
+resumes without switching the tab`, `the tab's progress line follows the position`,
+      `the playback popover opens on hover and focus and closes on Escape`, `the slider is
+disabled when the editor cannot seek` (`apps/web/tests/components/tab-playback.test.ts`),
+      `a reporter sends state changes at once and the position at most 4 times a second`
+      (`packages/platform/tests/playback.test.ts`), `music takes the tab's playback commands`
+      (`apps/music/tests/mount.test.ts`), `the tab's commands pause, resume and seek the
+heard clips` (`packages/artboard/src/media/audible.test.ts`). Acceptance
+      (`e2e/web/tab-playback.spec.ts`): `a playing tab's speaker pauses and resumes the
+music without switching tabs`.
   - **Names** (owner decisions, 2026-11-10). A document has one name, its tab's: the
     editors show no name field of their own (Design, Website & App and Slides lost theirs
     from the top bar). A new document is "Untitled …" in the interface language; an
@@ -3337,7 +3379,7 @@ Enhance runs offline on first use` (the cut-out's and the upscale's chunks and t
 flyout that reach Smart Upscale & Enhance` (each loads on use, `MODEL_ENTRIES`), `every module
 that imports Smart Upscale & Enhance is one of the entries the plan keeps`, `every package
 module the way to Smart Upscale & Enhance loads on use is kept too` (the Crop flyout's press
-gesture, `@gladoffice/ui/press-menu`), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
+  gesture, `@gladoffice/ui/press-menu`), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
   (`apps/web/tests/components/storage-section.test.ts`) `Storage shows the used size, the
 breakdown without empty parts and an explanation under each button`, `without the Cache API

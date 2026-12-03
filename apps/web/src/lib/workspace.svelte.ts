@@ -43,7 +43,7 @@ export {
   createTemplateTab,
   downloadCaption,
 } from './workspace/tabs'
-export { type EditorModule, mountInPage } from './workspace/editor'
+export { type EditorModule, controlPlayback, mountInPage } from './workspace/editor'
 export {
   openFile,
   openFiles,

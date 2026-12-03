@@ -24,6 +24,7 @@ import {
 } from '@gladoffice/platform'
 import { LibraryFiles } from '@gladoffice/music-library/files'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { playbackReporter } from '@gladoffice/platform/playback'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import MusicEditor from './MusicEditor.svelte'
 import { audioExportFormats, encodeAudio, type AudioFormat } from './audio-encode'
@@ -437,14 +438,21 @@ export async function mountEditor(
     },
   })
   const app = mount(MusicEditor, { target: container, props })
-  // the shell's tab shows a speaker while the song sounds (docs/spec/shell.md, Tabs › Playing)
-  let sounding = false
+  // the shell's tab shows a speaker while the song sounds, and controls it (docs/spec/shell.md,
+  // Tabs › Playing, Playback control on the tab); the position is polled while it sounds
+  const sound = playbackReporter(context.onPlaying, () => ({
+    playing: player.playing && !player.waiting,
+    paused: player.paused,
+    position: player.position(),
+    length: player.duration,
+    seekable: player.duration > 0,
+  }))
   // an export stops with the tab: closing it asks first (shell.md, Long actions)
   let exporting = false
   const stopSounding = $effect.root(() => {
     $effect(() => {
-      const now = player.playing && !player.waiting
-      if (now !== sounding) context.onPlaying?.((sounding = now))
+      void [player.playing, player.waiting, player.paused, player.at, player.duration]
+      sound.update()
     })
     $effect(() => {
       const format = props.busy?.params?.format
@@ -488,6 +496,20 @@ export async function mountEditor(
       }
     },
     saveFormats: () => SAVE_FORMATS,
+    // the tab's playback control (docs/spec/shell.md, Playback control on the tab)
+    playback(command) {
+      if (command.action === 'pause') player.pause()
+      else if (command.action === 'stop') player.stop()
+      else if (command.action === 'seek') player.seek(command.position)
+      else if (!player.playing)
+        void player.play().catch((error: unknown) => {
+          player.error ??= {
+            key: 'renderFailed',
+            params: { reason: error instanceof Error ? error.message : String(error) },
+            error,
+          }
+        })
+    },
     saved(file: OfficeFile) {
       if (readOnly) {
         // saved as this version's file: editable from now on
@@ -528,7 +550,7 @@ export async function mountEditor(
     dispose() {
       agent?.dispose()
       stopSounding()
-      if (sounding) context.onPlaying?.((sounding = false))
+      sound.dispose()
       if (exporting) {
         exporting = false
         context.onBusy?.(null)

@@ -12,6 +12,8 @@ import type {
   FontSubstitution,
   ImportSummary,
   OfficeFile,
+  PlaybackCommand,
+  PlaybackDetail,
   SaveFormat,
 } from '@gladoffice/platform'
 import type { AgentHostRequest, AgentHostResponse, AgentHostLaunch } from './agent-host-rpc'
@@ -106,6 +108,8 @@ export type ShellToEditor =
   | { type: 'print' }
   /** open File › Document properties (Inspect document's Edit…; docs/spec/document-info.md) */
   | { type: 'document-properties' }
+  /** the tab's playback control (`EditorHandle.playback`; shell.md, Playback control on the tab) */
+  | { type: 'playback'; command: PlaybackCommand }
   | { type: 'theme'; theme: 'light' | 'dark' }
   /** the file is edited in another window, or no longer (shell.md, Same file in several windows) */
   | { type: 'read-only'; readOnly: boolean }
@@ -166,8 +170,11 @@ export type EditorToShell =
   | { type: 'title'; title: string; named?: true }
   /** a design editor's kind of document (`EditorContext.onDocKind`), for the tab's tile */
   | { type: 'doc-kind'; kind: NonNullable<DesignBlank['kind']> }
-  /** the document makes sound in the page, or stopped (`EditorContext.onPlaying`) */
-  | { type: 'playing'; playing: boolean }
+  /**
+   * the document makes sound in the page, or stopped; with `detail`, the tab controls its
+   * playback (`EditorContext.onPlaying`)
+   */
+  | { type: 'playing'; playing: boolean; detail?: PlaybackDetail }
   /** a long action closing would stop runs, or ended (`EditorContext.onBusy`) */
   | { type: 'busy'; message: string | null }
   | { type: 'serialized'; requestId: string; file: OfficeFile }

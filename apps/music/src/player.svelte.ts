@@ -67,6 +67,8 @@ export class Player {
   playing = $state(false)
   /** Play is on but there is no audio at the play position yet: preparing sound */
   waiting = $state(false)
+  /** Pause stopped it part-way: Play goes on from `at` (docs/spec/shell.md, Playback control on the tab) */
+  paused = $state(false)
   rendering = $state(false)
   error = $state<MusicMessage | null>(null)
   /** seconds of the latest render */
@@ -405,6 +407,7 @@ export class Player {
     const request = ++this.playRequest
     this.cursorVisible = true
     this.playing = true
+    this.paused = false
     try {
       this.context ??= createContext()
       if (this.context.state === 'suspended') await this.context.resume()
@@ -579,6 +582,7 @@ export class Player {
   /** Silence playback and any pending start, keeping the exact cursor position. */
   pause(): void {
     this.cursorVisible = true
+    this.paused = this.playing
     this.at = this.position()
     this.playRequest++
     this.playing = false
@@ -592,6 +596,7 @@ export class Player {
 
   stop(): void {
     this.pause()
+    this.paused = false
     this.at = this.loop ? this.loop.start : 0
   }
 

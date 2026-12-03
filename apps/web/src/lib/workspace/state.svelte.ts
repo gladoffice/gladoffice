@@ -10,6 +10,7 @@ import {
   type FontSubstitution,
   type ImportSummary,
   type OfficeFile,
+  type PlaybackDetail,
   type SaveFormat,
   platform,
 } from '@gladoffice/platform'
@@ -189,6 +190,11 @@ export class Tab {
   docKind = $state<DesignBlank['kind']>()
   /** the document makes sound in the page: the tab shows a speaker (docs/spec/shell.md, Playing) */
   playing = $state(false)
+  /**
+   * what the editor plays, when it lets the tab control it: paused, position, length
+   * (docs/spec/shell.md, Playback control on the tab); undefined while silent
+   */
+  playback = $state.raw<PlaybackDetail>()
   /**
    * what closing would stop: a long action the editor reports (`EditorContext.onBusy`);
    * closing asks first (docs/spec/shell.md, Long actions)
