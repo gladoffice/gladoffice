@@ -16,6 +16,7 @@ import {
   newerField,
 } from '../../protocol'
 import { STALE_BUILD_EVENT, isStaleChunkError } from '../../stale-build'
+import { createFront } from '@gladoffice/platform/front'
 import { Tab, ai, linkedTabs, requests, workspace } from './state.svelte'
 import { type WorkspaceAgentMount, createWorkspaceAgentMount } from '../../workspace-agent'
 import {
@@ -362,6 +363,7 @@ function initialize(tab: Tab, port: MessagePort): void {
       aiDirect: ai.direct,
       aiPrompt: ai.prompt,
       outsideAi: [...pageBridge.clients],
+      front: workspace.active === tab.id,
     } satisfies ShellToEditor,
     location.origin,
     [port],
@@ -418,9 +420,12 @@ export async function mountInPage(
       createLinkBridge({ send: receiveMounted, undo: () => handle?.undo?.() }),
     ))
   const captures = createCaptureKeeper()
+  // whether the tab is in front (docs/spec/shell.md, Background tabs rest)
+  const front = createFront(workspace.active === tab.id)
   tab.channel = {
     postMessage(message: ShellToEditor) {
       if (endpoint.receive(message)) return
+      if (message.type === 'front') return front.set(message.front)
       if (message.type === 'linked-save' || message.type === 'linked-undo')
         void linkBridge().then((bridge) => bridge.receive(message))
       else if (message.type === 'serialize') {
@@ -490,6 +495,7 @@ export async function mountInPage(
       ...(tab.chosen ? { chosen: true } : {}),
       platform,
       lang: currentLang(),
+      front: front.signal,
       onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),
       onTitle: (title, named) =>
         receiveMounted({ type: 'title', title, ...(named ? { named: true } : {}) }),

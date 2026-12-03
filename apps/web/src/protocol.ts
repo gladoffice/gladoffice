@@ -59,7 +59,11 @@ export type ShellToEditor =
       outsideAi?: string[]
       /** Shell-minted per mount; never supplied by a tool or document. */
       agentSessionId: string
+      /** the tab is in front (docs/spec/shell.md, Background tabs rest); true when absent */
+      front?: boolean
     }
+  /** the tab came to the front or went behind (`EditorContext.front`) */
+  | { type: 'front'; front: boolean }
   /** `format`: the type a user Save As chose (docs/spec/shell.md, Save as type) */
   | {
       type: 'serialize'
