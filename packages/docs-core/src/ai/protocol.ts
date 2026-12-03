@@ -12,6 +12,7 @@ import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import { opSignatures } from './ops'
 import { moreOpRecipes } from './more-op-catalog'
 import { DESIGN_MD_OP_SIGNATURE } from './design-tool'
+import { INFO_OP_SIGNATURE } from './info-tool'
 import { HTML_RULES } from './doc-writer-request'
 export { serializeRangeToHtml } from './protocol/serialize'
 export type { InlineSelection } from './protocol/serialize'
@@ -76,6 +77,7 @@ const opsGuideLines = (): string[] => [
   '```',
   ...opSignatures(),
   DESIGN_MD_OP_SIGNATURE,
+  INFO_OP_SIGNATURE,
   '```',
   '',
   'Common recipes:',

@@ -17,6 +17,9 @@ import { protectedNoteMarkBlock } from '@gladoffice/docs-core/ai/note-ops'
 import { type AiStyleInfo } from '@gladoffice/docs-core/ai/style-ops'
 import { paraIdLookup, type ParaIdLookup } from '@gladoffice/docs-core/ai/block-ids'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
+import type { AiInfoAccess } from '@gladoffice/docs-core/ai/info-tool'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
+import { openedGitFileInfo } from '../../web/git-file-info'
 import { THEME_COLOR_PRESETS, THEME_FONT_PRESETS, THEME_PRESETS } from '../design-ribbon-model'
 import {
   addCommentAt,
@@ -81,6 +84,28 @@ export function createDocsAgentStores(
         before,
         after: draft.snapshot,
       }
+    },
+  }
+}
+
+/**
+ * The Info as the Document properties dialog shows it (the session's choice, else a
+ * `.gladdoc`'s own, else the Word package's) and stored as its OK stores it: the session's
+ * choice, so the document is unsaved and no undo step is made. The choice is kept here too,
+ * since a run's draft context holds the value it started with.
+ */
+function infoAccess(file: FileActionContext): AiInfoAccess {
+  let chosen: DocInfo | undefined
+  return {
+    async read() {
+      const known = chosen ?? file.docInfo ?? openedGitFileInfo()
+      if (known) return known
+      const { readDocInfo } = await import('@gladoffice/ooxml-repair/doc-info')
+      return readDocInfo(file.doc?.parsed.internal.originalBytes ?? new Uint8Array())
+    },
+    choose(info) {
+      chosen = info
+      file.setDocInfo?.(info)
     },
   }
 }
@@ -276,6 +301,9 @@ function accesses(
             trackChanges: { current: getTrackMode, set: (on: boolean) => file.setTrackChanges(on) },
           }
         : {}),
+      // File › Document properties' Info, read and stored as the dialog does
+      // (DocumentProperties.svelte; docs/spec/document-info.md, Agents)
+      info: infoAccess(file),
       // the Design tab's Page Color and Themes menus, by their English names
       design: {
         pageColor: () => file.pageColor,
