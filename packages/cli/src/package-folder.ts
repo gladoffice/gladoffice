@@ -291,7 +291,7 @@ const anotherName = (path: string, why: string) =>
  * the folder's old entries, the paths its previous manifest makes its own, or null when the
  * codec's reader rejects it (then nothing is owned).
  */
-export type PackageOwner = (old: PackageEntries) => Set<string> | null | Promise<Set<string> | null>
+type PackageOwner =(old: PackageEntries) => Set<string> | null | Promise<Set<string> | null>
 
 /**
  * Add the parent folders of `path` to `into`, nearest first, stopping at one already there
