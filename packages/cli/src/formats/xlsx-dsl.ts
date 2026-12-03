@@ -36,6 +36,7 @@ import {
   assertDuplicateSourceUntouched,
   assertPayloadsFollowShifts,
   BATCH_WORKBOOK,
+  renamePendingReferences,
   REPLAYED_OPS,
   replayStructure,
   shiftBounds,
@@ -378,6 +379,9 @@ export async function runWorkbookDsl(
         )
       }
       plans.push(plan)
+      for (const rename of plan.sheetRenames) {
+        renamePendingReferences(ops as BatchOp[], rename.before, rename.after)
+      }
       formatChanges.push(...plan.formatChanges.map((change) => ({ position, change })))
       labels.push(
         ...plan.structuralChanges.map((c) => c.label),

@@ -7,7 +7,16 @@
 /// safely throws — the save must fail closed rather than corrupt references.
 
 import type { WorkbookStyleEdit } from '../shared/edit-schemas'
+import { editSheetReferences, sameSheetName } from './sheet-references'
 import { editDefinedNameBodies } from './xlsx-workbook-xml'
+
+// the one sheet-reference reader (gateway, CLI and the renderer's journal)
+export {
+  formatSheetQualifier,
+  formulaReferencesSheet,
+  renameSheetInFormula,
+  renameSheetInLinkTarget,
+} from './sheet-references'
 
 /// Excel grid bounds, mirrored from gateway/xlsx-gateway.ts: importing them
 /// would close a cycle, and this file already needs the row count to clamp.
@@ -545,6 +554,65 @@ function refreshMergeCount(xml: string): string {
   })
 }
 
+// one quoted run or one character that ends neither the tag nor a quoted run
+const ATTRIBUTES = String.raw`(?:"[^"]*"|'[^']*'|[^>"'])*`
+const FORMULA_ELEMENT = new RegExp(
+  String.raw`<((?:[\w.-]+:)?(?:calculatedColumnFormula|totalsRowFormula|formula[12]?|f))` +
+    String.raw`(\s${ATTRIBUTES})?>([^<]*)</\1>`,
+  'g',
+)
+const CFVO_VALUE = new RegExp(
+  String.raw`(<(?:[\w.-]+:)?cfvo\b${ATTRIBUTES}?\sval=")([^"]*)(")`,
+  'g',
+)
+const HYPERLINK_TAG = new RegExp(String.raw`<(?:[\w.-]+:)?hyperlink\b${ATTRIBUTES}>`, 'g')
+
+/// Every place a worksheet, table or chart part keeps formula text, through `edit`:
+/// elements named f in any prefix (<f>, <xm:f> of x14 validation, formatting and
+/// sparklines, <c:f> or a default-namespace chart <f>), formula, formula1 and formula2,
+/// a table's calculatedColumnFormula and totalsRowFormula, cfvo@val, and the location of
+/// a hyperlink that stays in this workbook (one with an r:id opens another file).
+/// A self-closing element (a shared-formula follower) has no body and is left alone.
+export function editFormulaLocations(xml: string, edit: (formula: string) => string): string {
+  let result = xml.replace(
+    FORMULA_ELEMENT,
+    (full, tag: string, attributes: string | undefined, body: string) => {
+      if (attributes?.trimEnd().endsWith('/')) return full
+      const formula = decodeEntities(body)
+      const edited = edit(formula)
+      return edited === formula
+        ? full
+        : `<${tag}${attributes ?? ''}>${escapeXmlText(edited)}</${tag}>`
+    },
+  )
+  result = result.replace(CFVO_VALUE, (full, prefix: string, value: string, suffix: string) => {
+    const formula = decodeEntities(value)
+    const edited = edit(formula)
+    return edited === formula ? full : `${prefix}${escapeXmlAttribute(edited)}${suffix}`
+  })
+  return result.replace(HYPERLINK_TAG, (tag) => {
+    if (/\s[\w.-]+:id\s*=/.test(tag)) return tag
+    return tag.replace(
+      /(\slocation=")([^"]*)(")/,
+      (full, prefix: string, value: string, suffix: string) => {
+        const location = decodeEntities(value)
+        const edited = edit(location)
+        return edited === location ? full : `${prefix}${escapeXmlAttribute(edited)}${suffix}`
+      },
+    )
+  })
+}
+
+/// True when any formula location of the part (editFormulaLocations) satisfies `test`.
+export function someFormulaLocation(xml: string, test: (formula: string) => boolean): boolean {
+  let found = false
+  editFormulaLocations(xml, (formula) => {
+    if (!found && test(formula)) found = true
+    return formula
+  })
+  return found
+}
+
 /// Rewrites references to the edited sheet inside another sheet's formulas
 /// (only tokens qualified with the edited sheet's name shift).
 export function shiftCrossSheetFormulas(
@@ -556,27 +624,8 @@ export function shiftCrossSheetFormulas(
   for (const op of rowColumnOps(ops)) {
     const axis: Axis = axisOf(op)
     const shift = toShift(op)
-    const rewrite = (body: string): string =>
-      escapeXmlText(shiftFormulaText(decodeEntities(body), editedSheetName, shift, axis, true))
-    // The attribute part must not end with '/': a self-closing shared
-    // formula (`<f t="shared" si="0"/>`) is not an opening tag, and matching
-    // it would swallow real XML up to the next `</f>` as a "formula body".
-    xml = xml.replace(
-      /<f\b([^>]*[^/>])?>([\s\S]*?)<\/f>/g,
-      (_full, attributes: string | undefined, body: string) =>
-        `<f${attributes ?? ''}>${rewrite(body)}</f>`,
-    )
-    xml = xml.replace(
-      /<(formula[12]?)>([\s\S]*?)<\/\1>/g,
-      (_full, tag: string, body: string) => `<${tag}>${rewrite(body)}</${tag}>`,
-    )
-    // Attribute value: `"` must stay `&quot;` (a quoted sheet name may carry one).
-    xml = xml.replace(
-      /(<hyperlink\b[^>]*?\blocation=")([^"]+)(")/g,
-      (_full, prefix: string, location: string, suffix: string) =>
-        `${prefix}${escapeXmlAttribute(
-          shiftFormulaText(decodeEntities(location), editedSheetName, shift, axis, true),
-        )}${suffix}`,
+    xml = editFormulaLocations(xml, (formula) =>
+      shiftFormulaText(formula, editedSheetName, shift, axis, true),
     )
   }
   return xml
@@ -600,25 +649,13 @@ export function shiftDefinedNames(
   return xml
 }
 
-/// Rewrites chart series references (`<c:f>` elements) to the edited sheet.
+/// Rewrites chart series references (f elements in any prefix) to the edited sheet.
 export function shiftChartReferences(
   chartXml: string,
   editedSheetName: string,
   ops: readonly StructuralOp[],
 ): string {
-  let xml = chartXml
-  for (const op of rowColumnOps(ops)) {
-    const axis: Axis = axisOf(op)
-    const shift = toShift(op)
-    xml = xml.replace(
-      /(<c:f>)([\s\S]*?)(<\/c:f>)/g,
-      (_full, open: string, body: string, close: string) =>
-        `${open}${escapeXmlText(
-          shiftFormulaText(decodeEntities(body), editedSheetName, shift, axis, true),
-        )}${close}`,
-    )
-  }
-  return xml
+  return shiftCrossSheetFormulas(chartXml, editedSheetName, ops)
 }
 
 function rowColumnOps(ops: readonly StructuralOp[]): RowColumnOp[] {
@@ -1571,66 +1608,11 @@ export const FORMULA_REFERENCE_PATTERN = new RegExp(
   'gu',
 )
 
-/// The sheet-reference reading of FORMULA_REFERENCE_PATTERN: cell addresses in any letter
-/// case (`Data!a10` as typed), the sheet-qualified ones only matter here.
-const SHEET_REFERENCE_PATTERN = new RegExp(FORMULA_REFERENCE_PATTERN.source, 'giu')
-
-/// Calls `visit` for each sheet-qualified reference in this workbook, outside string
-/// literals ("" escaping); `[1]Data!A1` (another workbook's sheet) is never one.
-function editSheetReferences(
-  formula: string,
-  visit: (qualifier: string, token: string) => string | undefined,
-): string {
-  return formula
-    .split('"')
-    .map((segment, index) =>
-      index % 2 === 1
-        ? segment
-        : segment.replace(
-            SHEET_REFERENCE_PATTERN,
-            (full, lead: string, qualifier: string | undefined, token: string) => {
-              if (qualifier === undefined || lead === ']') return full
-              const replaced = visit(qualifier, token)
-              return replaced === undefined ? full : `${lead}${replaced}`
-            },
-          ),
-    )
-    .join('"')
-}
-
-/// Quotes a sheet name for use as a formula qualifier when Excel requires it
-/// (non-identifier characters, or a name that parses as a cell reference).
-export function formatSheetQualifier(name: string): string {
-  const needsQuoting =
-    !/^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ||
-    /^[A-Za-z]{1,3}[0-9]+$/.test(name) ||
-    /^(?:TRUE|FALSE)$/i.test(name) ||
-    /^R[0-9]*C[0-9]*$/i.test(name)
-  return needsQuoting ? `'${name.replaceAll("'", "''")}'` : name
-}
-
-/// Rewrites references qualified with oldName to newName inside one formula.
-export function renameSheetInFormula(formula: string, oldName: string, newName: string): string {
-  return editSheetReferences(formula, (qualifier, token) =>
-    qualifierMatches(qualifier, oldName) ? `${formatSheetQualifier(newName)}!${token}` : undefined,
-  )
-}
-
-/// True when the formula contains a reference qualified with sheetName.
-export function formulaReferencesSheet(formula: string, sheetName: string): boolean {
-  let found = false
-  editSheetReferences(formula, (qualifier) => {
-    if (qualifierMatches(qualifier, sheetName)) found = true
-    return undefined
-  })
-  return found
-}
-
-/// Shifts A1 references in a formula, preserving `$` markers and other
-/// sheets' qualified references. String literals are left untouched. A
-/// reference fully inside a deleted range aborts (Excel would emit #REF!).
-/// With qualifiedOnly, only references explicitly qualified with sheetName
-/// shift — the mode for rewriting OTHER sheets' formulas.
+/// Shifts A1 references in a formula, preserving `$` markers, letter case and other
+/// sheets' qualified references (the one sheet-reference reader, sheet-references.ts).
+/// A reference fully inside a deleted range aborts (Excel would emit #REF!). With
+/// qualifiedOnly, only references explicitly qualified with sheetName shift — the mode for
+/// rewriting OTHER sheets' formulas. 3-D spans and other workbooks never shift.
 export function shiftFormulaText(
   formula: string,
   sheetName: string,
@@ -1638,39 +1620,22 @@ export function shiftFormulaText(
   axis: Axis,
   qualifiedOnly = false,
 ): string {
-  // Formula string literals use "" escaping, so splitting on `"` leaves
-  // literal content in the odd-indexed segments.
-  return formula
-    .split('"')
-    .map((segment, index) =>
-      index % 2 === 1
-        ? segment
-        : shiftFormulaSegment(segment, sheetName, shift, axis, qualifiedOnly),
-    )
-    .join('"')
-}
-
-function shiftFormulaSegment(
-  segment: string,
-  sheetName: string,
-  shift: Shift,
-  axis: Axis,
-  qualifiedOnly: boolean,
-): string {
-  return segment.replace(
-    FORMULA_REFERENCE_PATTERN,
-    (full, lead: string, qualifier: string | undefined, token: string) => {
-      if (qualifier === undefined && qualifiedOnly) return full
-      if (qualifier !== undefined && !qualifierMatches(qualifier, sheetName)) return full
-      const shifted = shiftReferenceToken(token, shift, axis)
-      if (shifted === null) {
-        throw new StructuralShiftError(
-          `A formula references the deleted range (${token}) — deletion aborted.`,
-        )
-      }
-      return `${lead}${qualifier === undefined ? '' : `${qualifier}!`}${shifted}`
-    },
-  )
+  return editSheetReferences(formula, (reference) => {
+    if (reference.address === '') return undefined
+    const qualifier = reference.qualifier
+    if (qualifier === undefined ? qualifiedOnly : qualifier.last !== undefined) return undefined
+    if (qualifier !== undefined && !sameSheetName(qualifier.first, sheetName)) return undefined
+    const token = reference.address
+    const upper = token.toUpperCase()
+    const shifted = shiftReferenceToken(upper, shift, axis)
+    if (shifted === null) {
+      throw new StructuralShiftError(
+        `A formula references the deleted range (${token}) — deletion aborted.`,
+      )
+    }
+    const prefix = qualifier === undefined ? '' : `${qualifier.text}!`
+    return prefix + (token === upper ? shifted : shifted.toLowerCase())
+  })
 }
 
 function shiftReferenceToken(token: string, shift: Shift, axis: Axis): string | null {

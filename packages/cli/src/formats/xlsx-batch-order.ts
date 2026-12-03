@@ -7,7 +7,10 @@ import {
   type ShiftSpec,
 } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
-import { renameSheetInFormula } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import {
+  renameSheetInFormula,
+  renameSheetInLinkTarget,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import type { StructuralOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'
@@ -21,6 +24,46 @@ export type BatchOp = Record<string, unknown> & { op: string; __index?: number }
  * given for those made before, so the save receives every formula in final names.
  */
 export const BATCH_WORKBOOK = { renameInFormula: renameSheetInFormula } as const
+
+/**
+ * The references a batch op carries for the save (a link target, a rule or validation
+ * formula, a threshold) follow a later rename like the formulas in the workbook do, so
+ * the save receives them in final names and a new tab that takes the old name is not
+ * what they read. Rewrites the ops in place.
+ */
+export function renamePendingReferences(ops: BatchOp[], before: string, after: string): void {
+  const formula = (value: unknown) =>
+    typeof value === 'string' ? renameSheetInFormula(value, before, after) : value
+  const threshold = (value: unknown) => {
+    if (typeof value !== 'object' || value === null) return value
+    const entry = value as Record<string, unknown>
+    return entry.type === 'formula' ? { ...entry, value: formula(entry.value) } : entry
+  }
+  for (const op of ops) {
+    if (op.op === 'setHyperlink' && typeof op.target === 'string') {
+      op.target = renameSheetInLinkTarget(op.target, before, after)
+    } else if (op.op === 'addConditionalFormat' && typeof op.rule === 'object' && op.rule) {
+      const rule = op.rule as Record<string, unknown>
+      op.rule = {
+        ...rule,
+        ...(rule.formula === undefined ? {} : { formula: formula(rule.formula) }),
+        ...(rule.min === undefined ? {} : { min: threshold(rule.min) }),
+        ...(rule.mid === undefined ? {} : { mid: threshold(rule.mid) }),
+        ...(rule.max === undefined ? {} : { max: threshold(rule.max) }),
+        ...(Array.isArray(rule.thresholds) ? { thresholds: rule.thresholds.map(threshold) } : {}),
+      }
+    } else if (
+      op.op === 'setDataValidation' &&
+      typeof op.validation === 'object' &&
+      op.validation
+    ) {
+      const validation = op.validation as Record<string, unknown>
+      if (validation.formula !== undefined) {
+        op.validation = { ...validation, formula: formula(validation.formula) }
+      }
+    }
+  }
+}
 
 /** Row/column ops move every address after them; the batch is read in post-shift coordinates. */
 const SHIFTING_OPS = new Set(['insertRows', 'deleteRows', 'insertCols', 'deleteCols'])

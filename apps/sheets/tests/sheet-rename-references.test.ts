@@ -1,0 +1,218 @@
+// SPDX-License-Identifier: Apache-2.0
+// A rename reaches every place a workbook keeps a sheet reference, through the one
+// sheet-reference reader (docs/spec/editors/spreadsheet.md, Engine).
+import JSZip from 'jszip'
+import { describe, expect, it } from 'vitest'
+
+import { applyCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import {
+  renameSheetInFormula,
+  renameSheetInLinkTarget,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { buildSatelliteSheetFixture } from './fixture-builder'
+import { dropChain, replaceIn, reshaped } from './helpers/reshaped-fixture'
+
+const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const CHART_TYPE = `${OFFICE}/chart`
+const text = async (buffer: Buffer | Uint8Array, name: string) =>
+  (await JSZip.loadAsync(buffer)).file(name)?.async('text')
+/** Data renamed to Archive and a new tab takes the name Data */
+const dataToArchive = {
+  renames: [{ sheetName: 'Data', newName: 'Archive' }],
+  additions: [{ name: 'Data' }],
+  removals: [],
+  order: ['Archive', 'Other', 'Data'],
+}
+/** the structure fixture (Data, Other) with `xml` before the end of Other's worksheet */
+const otherWith = (xml: string, more: (parts: Map<string, string>) => void = () => {}) =>
+  reshaped((parts) => {
+    dropChain(parts)
+    replaceIn(parts, 'xl/worksheets/sheet2.xml', '</worksheet>', `${xml}</worksheet>`)
+    more(parts)
+  })
+const otherXml = async (buffer: Buffer) => (await text(buffer, 'xl/worksheets/sheet2.xml'))!
+
+describe('the one sheet-reference reader', () => {
+  it('renames either end of a 3-D span and the sheet of a sheet-scoped name', () => {
+    expect(renameSheetInFormula('=SUM(January:March!B8)', 'January', 'Jan')).toBe(
+      '=SUM(Jan:March!B8)',
+    )
+    expect(renameSheetInFormula("=SUM('Q 1:March'!B8)", 'march', 'Mar')).toBe("=SUM('Q 1:Mar'!B8)")
+    expect(renameSheetInFormula('=January!TaxRate*2', 'January', 'Jan')).toBe('=Jan!TaxRate*2')
+  })
+
+  it('leaves string literals, structured references and other workbooks alone', () => {
+    expect(
+      renameSheetInFormula(
+        '=[@Amount]*Data!$B$1&"Data!A1"+[1]Data!A1+\'[Book.xlsx]Data\'!A1+Table1[[#This Row],[Data]]',
+        'Data',
+        'Archive',
+      ),
+    ).toBe(
+      '=[@Amount]*Archive!$B$1&"Data!A1"+[1]Data!A1+\'[Book.xlsx]Data\'!A1+Table1[[#This Row],[Data]]',
+    )
+  })
+
+  it('a link target follows a rename unless it is a URL', () => {
+    expect(renameSheetInLinkTarget('#Data!B2', 'Data', 'Archive')).toBe('#Archive!B2')
+    expect(renameSheetInLinkTarget('https://example.com/Data!B2', 'Data', 'Archive')).toBe(
+      'https://example.com/Data!B2',
+    )
+  })
+})
+
+describe('a rename reaches every formula location', () => {
+  it('names with a double quote or an apostrophe never leave a temporary name behind', async () => {
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      replaceIn(parts, 'xl/worksheets/sheet2.xml', '<v>1</v>', '<f>Data!A1+Other!B1</f><v>10</v>')
+    })
+    const saved = await applyCellEditsToXlsx(source, [], [], [], {
+      renames: [
+        { sheetName: 'Data', newName: 'June "Plan' },
+        { sheetName: 'Other', newName: "O'Brien" },
+      ],
+      additions: [],
+      removals: [],
+      order: ['June "Plan', "O'Brien"],
+    })
+    const sheet = await otherXml(saved.buffer)
+    expect(sheet).toContain(`<f>'June "Plan'!A1+'O''Brien'!B1</f>`)
+    expect(sheet).not.toContain('rename?')
+  })
+
+  it('a row inserted after a rename shifts the local reference and not the other workbook', async () => {
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      replaceIn(
+        parts,
+        'xl/worksheets/sheet2.xml',
+        '<v>1</v>',
+        '<f>Data!a2+[1]Archive!B2</f><v>10</v>',
+      )
+    })
+    const saved = await applyCellEditsToXlsx(
+      source,
+      [],
+      [{ sheetName: 'Archive', ops: [{ kind: 'insert-rows', index: 0, count: 1 }] }],
+      [],
+      {
+        renames: [{ sheetName: 'Data', newName: 'Archive' }],
+        additions: [],
+        removals: [],
+        order: ['Archive', 'Other'],
+      },
+    )
+    expect(await otherXml(saved.buffer)).toContain('<f>Archive!a3+[1]Archive!B2</f>')
+  })
+
+  it('validation, formatting thresholds and sparklines in either schema follow a rename', async () => {
+    const source = await otherWith(
+      '<conditionalFormatting sqref="A1"><cfRule type="colorScale" priority="1"><colorScale>' +
+        '<cfvo type="formula" val="Data!$A$1"/><cfvo type="max"/><color rgb="FFFF0000"/>' +
+        '<color rgb="FF00FF00"/></colorScale></cfRule></conditionalFormatting>' +
+        '<extLst><ext uri="{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}" ' +
+        'xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main">' +
+        '<x14:dataValidations count="1" ' +
+        'xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main">' +
+        '<x14:dataValidation type="list"><x14:formula1><xm:f>Data!$A$1:$A$2</xm:f>' +
+        '</x14:formula1><xm:sqref>B1</xm:sqref></x14:dataValidation></x14:dataValidations>' +
+        '</ext><ext uri="{05C60535-1F16-4fd2-B633-F4F36F0B64E0}" ' +
+        'xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main">' +
+        '<x14:sparklineGroups xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main">' +
+        '<x14:sparklineGroup><x14:sparklines><x14:sparkline><xm:f>Data!A1:D1</xm:f>' +
+        '<xm:sqref>E1</xm:sqref></x14:sparkline></x14:sparklines></x14:sparklineGroup>' +
+        '</x14:sparklineGroups></ext></extLst>',
+    )
+    const sheet = await otherXml(
+      (await applyCellEditsToXlsx(source, [], [], [], dataToArchive)).buffer,
+    )
+    expect(sheet).toContain('<cfvo type="formula" val="Archive!$A$1"/>')
+    expect(sheet).toContain('<xm:f>Archive!$A$1:$A$2</xm:f>')
+    expect(sheet).toContain('<xm:f>Archive!A1:D1</xm:f>')
+    expect(sheet).not.toMatch(/Data!/)
+  })
+
+  it('a hyperlink into another file keeps its location', async () => {
+    const source = await otherWith(
+      '<hyperlinks><hyperlink ref="A1" r:id="rId1" location="Data!A1" ' +
+        `xmlns:r="${OFFICE}"/><hyperlink ref="B1" location="Data!B1"/></hyperlinks>`,
+      (parts) =>
+        parts.set(
+          'xl/worksheets/_rels/sheet2.xml.rels',
+          '<?xml version="1.0" encoding="UTF-8"?>\n' +
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            `<Relationship Id="rId1" Type="${OFFICE}/hyperlink" Target="other.xlsx" ` +
+            'TargetMode="External"/></Relationships>',
+        ),
+    )
+    const sheet = await otherXml(
+      (await applyCellEditsToXlsx(source, [], [], [], dataToArchive)).buffer,
+    )
+    expect(sheet).toMatch(/<hyperlink ref="A1" r:id="rId1" location="Data!A1"/)
+    expect(sheet).toContain('<hyperlink ref="B1" location="Archive!B1"/>')
+  })
+
+  it('a chart in the default namespace follows a rename', async () => {
+    const source = await reshaped((parts) => {
+      dropChain(parts)
+      parts.set(
+        'xl/drawings/_rels/drawing1.xml.rels',
+        '<?xml version="1.0" encoding="UTF-8"?>\n' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          `<Relationship Id="rId1" Type="${CHART_TYPE}" Target="../charts/chart1.xml"/>` +
+          '</Relationships>',
+      )
+      parts.set(
+        'xl/charts/chart1.xml',
+        '<?xml version="1.0" encoding="UTF-8"?>\n' +
+          '<chartSpace xmlns="http://schemas.openxmlformats.org/drawingml/2006/chart">' +
+          "<chart><plotArea><barChart><ser><val><numRef><f>'Data'!$A$1:$A$2</f></numRef>" +
+          '</val></ser></barChart></plotArea></chart></chartSpace>',
+      )
+    })
+    const saved = await applyCellEditsToXlsx(source, [], [], [], dataToArchive)
+    expect(await text(saved.buffer, 'xl/charts/chart1.xml')).toContain('<f>Archive!$A$1:$A$2</f>')
+  })
+
+  it("a table's calculated column follows a rename", async () => {
+    const source = await reshaped((parts) => {
+      replaceIn(
+        parts,
+        'xl/tables/table1.xml',
+        '<tableColumn id="1" name="Amt"/>',
+        '<tableColumn id="1" name="Amt"><calculatedColumnFormula>[@Amt]*Keep!$B$1' +
+          '</calculatedColumnFormula></tableColumn>',
+      )
+    }, buildSatelliteSheetFixture)
+    const saved = await applyCellEditsToXlsx(source, [], [], [], {
+      renames: [{ sheetName: 'Keep', newName: 'Rates' }],
+      additions: [{ name: 'Keep' }],
+      removals: [],
+      order: ['Rates', 'Deco', 'Keep'],
+    })
+    expect(await text(saved.buffer, 'xl/tables/table1.xml')).toContain(
+      '<calculatedColumnFormula>[@Amt]*Rates!$B$1</calculatedColumnFormula>',
+    )
+  })
+
+  it('two tabs whose names differ only in letter case are refused', async () => {
+    const source = await reshaped(dropChain)
+    await expect(
+      applyCellEditsToXlsx(source, [], [], [], {
+        renames: [{ sheetName: 'Other', newName: 'DATA' }],
+        additions: [],
+        removals: [],
+        order: ['Data', 'DATA'],
+      }),
+    ).rejects.toThrow(/same name/)
+    await expect(
+      applyCellEditsToXlsx(source, [], [], [], {
+        renames: [],
+        additions: [{ name: 'other' }],
+        removals: [],
+        order: ['Data', 'Other', 'other'],
+      }),
+    ).rejects.toThrow(/same name/)
+  })
+})

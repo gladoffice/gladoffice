@@ -346,7 +346,7 @@ class PackageEditor {
 
   async containsText(path: string, needle: string): Promise<boolean> {
     const pending = this.overlay.get(path)
-    if (pending !== undefined) return pending.includes(needle)
+    if (pending !== undefined) return pending.toLowerCase().includes(needle.toLowerCase())
     if (!this.source.containsText) {
       throw new Error(`Cannot scan ${path} for references.`)
     }
@@ -1003,7 +1003,7 @@ export async function planCellEditsToXlsx(
       if (trackedName === undefined && !(await pkg.canPatch(path))) {
         // Too large to rewrite: safe to leave alone unless it references the
         // shifted sheet — an unshifted qualified reference would corrupt it.
-        if (await pkg.containsText(path, sheetName)) {
+        if (await mayReferenceSheet(pkg, path, sheetName)) {
           throw new Error(
             `${path} references "${sheetName}" but is too large to rewrite — ` +
               'this structural change cannot be saved.',
@@ -1474,12 +1474,36 @@ async function allocateAddedSheets(
   }))
 }
 
+/// Never a legal sheet name ('?'): a temporary name cannot meet a real one.
+const RENAME_TEMPORARY = 'GladOffice?rename?'
+
+/// Excel resolves sheet names without regard to letter case: two tabs may not share one.
+function assertDistinctSheetNames(names: readonly string[]): void {
+  if (new Set(names.map((name) => name.toLowerCase())).size !== names.length) {
+    throw new SheetEditError('Two sheets would end up with the same name — aborted.')
+  }
+}
+
+/// A part too large to read whole is scanned for the name in any letter case, in text
+/// and attributes; a quoted name doubles its apostrophes, so the longest piece without
+/// one is what the scan looks for. A hit means the part cannot be rewritten safely.
+async function mayReferenceSheet(
+  pkg: PackageEditor,
+  path: string,
+  sheetName: string,
+): Promise<boolean> {
+  const needle = sheetName
+    .split("'")
+    .reduce((longest, piece) => (piece.length > longest.length ? piece : longest), '')
+  return needle === '' || (await pkg.containsText(path, needle))
+}
+
 /// Phase 1 of a save that renames sheets: the renames alone, on the file as it was opened.
 /// Every old name goes to a temporary name of its own and then every temporary name to its
 /// final name, so a chain (Data → Other, Other → Archive) or a swap rewrites each reference
-/// once and to its own sheet. Formulas, defined names (print areas included), hyperlink
-/// locations, chart series, pivot sources and the sheet list are rewritten here; the rest
-/// of the save sees final names only.
+/// once and to its own sheet. Every formula location of worksheets, tables and charts,
+/// defined names (print areas included), pivot sources and the sheet list are rewritten
+/// here; the rest of the save sees final names only.
 async function applySheetRenames(
   pkg: PackageEditor,
   plan: SheetEditPlan,
@@ -1500,24 +1524,22 @@ async function applySheetRenames(
       )
     }
   }
-  const finalNames = fileNames.map((name) => renameByOriginal.get(name) ?? name)
-  if (new Set(finalNames).size !== finalNames.length) {
-    throw new SheetEditError('Two sheets would end up with the same name — aborted.')
-  }
-  // temporary names no sheet holds, before or after
-  const taken = new Set([...fileNames, ...finalNames].map((name) => name.toLowerCase()))
+  assertDistinctSheetNames(fileNames.map((name) => renameByOriginal.get(name) ?? name))
   const steps: [from: string, to: string][] = []
   const back: [from: string, to: string][] = []
   for (const [index, rename] of plan.renames.entries()) {
-    let temporary = `GladOffice.rename.${index}`
-    while (taken.has(temporary.toLowerCase())) temporary += '_'
-    taken.add(temporary.toLowerCase())
+    const temporary = `${RENAME_TEMPORARY}${index}`
     steps.push([rename.sheetName, temporary])
     back.push([temporary, rename.newName])
   }
   steps.push(...back)
-  const rewrite = (xml: string, edit: (text: string, from: string, to: string) => string) =>
-    steps.reduce((text, [from, to]) => edit(text, from, to), xml)
+  const rewrite = (xml: string, edit: (text: string, from: string, to: string) => string) => {
+    const renamed = steps.reduce((text, [from, to]) => edit(text, from, to), xml)
+    if (renamed.includes(RENAME_TEMPORARY) && !xml.includes(RENAME_TEMPORARY)) {
+      throw new SheetEditError('A sheet rename could not be applied to every reference — aborted.')
+    }
+    return renamed
+  }
   const update = async (
     path: string,
     edit: (text: string, from: string, to: string) => string,
@@ -1533,7 +1555,7 @@ async function applySheetRenames(
   for (const path of sheetParts) {
     if (!(await pkg.canPatch(path))) {
       for (const rename of plan.renames) {
-        if (await pkg.containsText(path, rename.sheetName)) {
+        if (await mayReferenceSheet(pkg, path, rename.sheetName)) {
           throw new SheetEditError(
             `${path} references "${rename.sheetName}" but is too large to rewrite — ` +
               'renaming this sheet cannot be saved.',
@@ -1546,6 +1568,10 @@ async function applySheetRenames(
   }
   for (const path of await partsNamedBy(pkg, 'chart')) {
     if (!sheetParts.has(path)) await update(path, renameSheetReferencesInChart)
+  }
+  // a table's calculated column and totals formulas
+  for (const path of await partsNamedBy(pkg, 'table')) {
+    if (!sheetParts.has(path)) await update(path, renameSheetReferencesInWorksheet)
   }
   for (const path of await partsNamedBy(pkg, 'pivotCacheDefinition')) {
     await update(path, renameSheetInPivotCacheSource)
@@ -1590,13 +1616,10 @@ async function applySheetPlanToPackage(
       throw new SheetEditError(`Sheet "${removal}" was not found in the workbook.`)
     }
   }
-  const finalNames = [
+  assertDistinctSheetNames([
     ...originalNames.filter((name) => !plan.removals.includes(name)),
     ...additions.map((addition) => addition.name),
-  ]
-  if (new Set(finalNames).size !== finalNames.length) {
-    throw new SheetEditError('Two sheets would end up with the same name — aborted.')
-  }
+  ])
 
   const removalPaths = new Map<string, string>()
   for (const removal of plan.removals) {
@@ -1692,7 +1715,7 @@ async function applySheetPlanToPackage(
   for (const removal of plan.removals) {
     for (const path of survivingWorksheetPaths) {
       if (!(await pkg.canPatch(path))) {
-        if (await pkg.containsText(path, removal)) {
+        if (await mayReferenceSheet(pkg, path, removal)) {
           throw new SheetEditError(
             `Another sheet's formulas reference "${removal}" — deleting it is not allowed.`,
           )

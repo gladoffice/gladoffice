@@ -87,6 +87,8 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
   private readonly history: WorkbookSnapshot[] = []
   private readonly committedTransactions = new Set<string>()
   private readonly auditLog: AuditRecord[] = []
+  /** every sheet id this workbook has held: a deleted tab's id is never given to a new one */
+  private readonly usedSheetIds: Set<string>
 
   /**
    * `renameInFormula`: a rename rewrites every formula that names the sheet with it, as
@@ -100,6 +102,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
     } = {},
   ) {
     this.snapshot = structuredClone(snapshot)
+    this.usedSheetIds = new Set(snapshot.sheets.map((sheet) => sheet.id))
   }
 
   getSnapshot(): WorkbookSnapshot {
@@ -120,6 +123,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
     }
 
     const working = structuredClone(this.snapshot)
+    const plannedIds = new Set(this.usedSheetIds)
     const cellChanges: CellChange[] = []
     const sheetRenames: SheetRename[] = []
     const structuralChanges: StructuralChange[] = []
@@ -351,7 +355,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
         continue
       }
       if (isStructuralOp(operation)) {
-        const refErrors = applyStructuralOp(working, operation)
+        const refErrors = applyStructuralOp(working, operation, plannedIds)
         structuralChanges.push({ op: operation, label: structuralOpLabel(operation) })
         if (refErrors.length > 0) {
           warnings.push(
@@ -362,7 +366,13 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
       }
       if (operation.op === 'rename_sheet') {
         const sheet = findSheet(working, operation.sheetId)
-        if (working.sheets.some((candidate) => candidate.name === operation.name)) {
+        if (
+          working.sheets.some(
+            (candidate) =>
+              candidate.id !== sheet.id &&
+              candidate.name.toLowerCase() === operation.name.toLowerCase(),
+          )
+        ) {
           throw new WorkbookConflictError(`A sheet named "${operation.name}" already exists.`)
         }
         sheetRenames.push({ sheetId: sheet.id, before: sheet.name, after: operation.name })
@@ -427,7 +437,7 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
     }
     for (const change of plan.structuralChanges) {
       if (isLayoutOp(change.op)) applyLayoutOp(next, change.op)
-      else if (isStructuralOp(change.op)) applyStructuralOp(next, change.op)
+      else if (isStructuralOp(change.op)) applyStructuralOp(next, change.op, this.usedSheetIds)
       // fill_range / clear_range never reach the demo adapter as range-level
       // entries — plan() expands them into ordinary cellChanges above.
     }
@@ -535,7 +545,11 @@ export class InMemoryWorkbookAdapter implements WorkbookAdapter {
 /// Row/column shifts re-key cell addresses and rewrite A1 references in every
 /// formula of the workbook (deleted targets become #REF!, ranges shrink).
 /// Returns the cells whose formulas ended up with #REF!.
-function applyStructuralOp(snapshot: WorkbookSnapshot, op: StructuralOperation): string[] {
+function applyStructuralOp(
+  snapshot: WorkbookSnapshot,
+  op: StructuralOperation,
+  usedIds: Set<string>,
+): string[] {
   if (
     op.op === 'duplicate_sheet' ||
     op.op === 'set_sheet_hidden' ||
@@ -549,12 +563,16 @@ function applyStructuralOp(snapshot: WorkbookSnapshot, op: StructuralOperation):
     )
   }
   if (op.op === 'add_sheet') {
-    if (snapshot.sheets.some((candidate) => candidate.name === op.name)) {
+    if (
+      snapshot.sheets.some((candidate) => candidate.name.toLowerCase() === op.name.toLowerCase())
+    ) {
       throw new WorkbookConflictError(`A sheet named "${op.name}" already exists.`)
     }
     const sheets = snapshot.sheets as WorksheetState[]
     let serial = sheets.length + 1
-    while (sheets.some((sheet) => sheet.id === `sheet-${serial}`)) serial += 1
+    while (usedIds.has(`sheet-${serial}`) || sheets.some((sheet) => sheet.id === `sheet-${serial}`))
+      serial += 1
+    usedIds.add(`sheet-${serial}`)
     sheets.push({
       id: `sheet-${serial}`,
       name: op.name,
@@ -951,10 +969,13 @@ function replaceSheet(snapshot: WorkbookSnapshot, replacement: WorksheetState): 
 }
 
 /** every formula in the workbook passed through `rewrite` */
+/// Cell formulas and chart series references (a chart made earlier in the batch reads
+/// the renamed tab, not a new tab that takes the old name).
 function renameSheetInFormulas(
   snapshot: WorkbookSnapshot,
   rewrite: (formula: string) => string,
 ): void {
+  const ref = (value: string | undefined) => (value === undefined ? undefined : rewrite(value))
   for (const sheet of snapshot.sheets) {
     let cells: Record<string, CellState> | undefined
     for (const [address, cell] of Object.entries(sheet.cells)) {
@@ -964,7 +985,27 @@ function renameSheetInFormulas(
       cells ??= { ...sheet.cells }
       cells[address] = { ...cell, formula }
     }
-    if (cells) replaceSheet(snapshot, { ...sheet, cells })
+    const visuals = sheet.visuals?.map((visual) => ({
+      ...visual,
+      chart: {
+        ...visual.chart,
+        series: visual.chart.series.map((series) => ({
+          ...series,
+          ...(series.nameRef === undefined ? {} : { nameRef: ref(series.nameRef) }),
+          ...(series.valuesRef === undefined ? {} : { valuesRef: ref(series.valuesRef) }),
+          ...(series.categoriesRef === undefined
+            ? {}
+            : { categoriesRef: ref(series.categoriesRef) }),
+        })),
+      },
+    }))
+    if (cells || visuals) {
+      replaceSheet(snapshot, {
+        ...sheet,
+        ...(cells ? { cells } : {}),
+        ...(visuals ? { visuals } : {}),
+      })
+    }
   }
 }
 

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import {
-  formatSheetQualifier,
+  editFormulaLocations,
   formulaReferencesSheet,
-  qualifierMatches,
   renameSheetInFormula,
+  someFormulaLocation,
 } from './xlsx-structure'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { isUnmodeledDefinedName } from './xlsx-defined-names'
@@ -34,10 +34,6 @@ import {
   type XmlElementSpan,
 } from '@gladoffice/ooxml-repair/opc'
 import { PartNames } from './xlsx-part-names'
-
-/// '>' is legal inside XML attribute values (sheet names can carry it), so
-/// element scans consume quoted runs atomically instead of using [^>]*.
-const TAG_ATTRIBUTES = `(?:"[^"]*"|'[^']*'|[^>"'])*?`
 
 /// Sheet-level workbook surgery: rename, add, and remove worksheets. Renames
 /// rewrite every qualified reference (other sheets' formulas, defined names,
@@ -99,60 +95,21 @@ export {
   formatSheetQualifier,
   formulaReferencesSheet,
   renameSheetInFormula,
+  renameSheetInLinkTarget,
 } from './xlsx-structure'
 
-/// Rewrites qualified references in a worksheet part: formula bodies, CF/DV
-/// rule formulas, and internal hyperlink anchors.
+/// Rewrites qualified references in a worksheet, table or chart part: every formula
+/// location of editFormulaLocations (formulas, rule and validation formulas in either
+/// schema, thresholds, sparkline sources, table column formulas, series, internal links).
 export function renameSheetReferencesInWorksheet(
-  worksheetXml: string,
+  partXml: string,
   oldName: string,
   newName: string,
 ): string {
-  // Self-closing `<f .../>` (shared-formula followers) must not match, or
-  // the XML up to the next `</f>` would be swallowed as a formula body.
-  let xml = worksheetXml.replace(
-    /<f\b([^>]*[^/>])?>([\s\S]*?)<\/f>/g,
-    (_full, attributes: string | undefined, body: string) =>
-      `<f${attributes ?? ''}>${escapeXmlText(renameSheetInFormula(decodeEntities(body), oldName, newName))}</f>`,
-  )
-  xml = xml.replace(
-    /<(formula[12]?)>([\s\S]*?)<\/\1>/g,
-    (_full, tag: string, body: string) =>
-      `<${tag}>${escapeXmlText(renameSheetInFormula(decodeEntities(body), oldName, newName))}</${tag}>`,
-  )
-  return xml.replace(
-    new RegExp(`(<hyperlink\\b${TAG_ATTRIBUTES}\\blocation=")([^"]+)(")`, 'g'),
-    (full, prefix: string, location: string, suffix: string) => {
-      const renamed = renameHyperlinkLocation(decodeAttribute(location), oldName, newName)
-      if (renamed === null) return full
-      return `${prefix}${escapeXmlAttribute(renamed)}${suffix}`
-    },
-  )
+  return editFormulaLocations(partXml, (formula) => renameSheetInFormula(formula, oldName, newName))
 }
 
-function renameHyperlinkLocation(
-  location: string,
-  oldName: string,
-  newName: string,
-): string | null {
-  const match = /^('(?:[^']|'')+'|[^'!]+)!([\s\S]*)$/.exec(location)
-  if (!match?.[1] || match[2] === undefined) return null
-  if (!qualifierMatches(match[1], oldName)) return null
-  return `${formatSheetQualifier(newName)}!${match[2]}`
-}
-
-/// Rewrites qualified references in chart series (`<c:f>` bodies).
-export function renameSheetReferencesInChart(
-  chartXml: string,
-  oldName: string,
-  newName: string,
-): string {
-  return chartXml.replace(
-    /(<c:f>)([\s\S]*?)(<\/c:f>)/g,
-    (_full, open: string, body: string, close: string) =>
-      `${open}${escapeXmlText(renameSheetInFormula(decodeEntities(body), oldName, newName))}${close}`,
-  )
-}
+export const renameSheetReferencesInChart = renameSheetReferencesInWorksheet
 
 /// Rewrites qualified references in workbook definedName bodies.
 export function renameSheetReferencesInDefinedNames(
@@ -165,24 +122,11 @@ export function renameSheetReferencesInDefinedNames(
   )
 }
 
-export function worksheetReferencesSheet(worksheetXml: string, sheetName: string): boolean {
-  for (const pattern of [
-    /<f\b(?:[^>]*[^/>])?>([\s\S]*?)<\/f>/g,
-    /<(?:formula[12]?)>([\s\S]*?)<\/(?:formula[12]?)>/g,
-  ]) {
-    for (const match of worksheetXml.matchAll(pattern)) {
-      if (formulaReferencesSheet(decodeEntities(match[1] ?? ''), sheetName)) return true
-    }
-  }
-  return false
+export function worksheetReferencesSheet(partXml: string, sheetName: string): boolean {
+  return someFormulaLocation(partXml, (formula) => formulaReferencesSheet(formula, sheetName))
 }
 
-export function chartReferencesSheet(chartXml: string, sheetName: string): boolean {
-  for (const match of chartXml.matchAll(/<c:f>([\s\S]*?)<\/c:f>/g)) {
-    if (formulaReferencesSheet(decodeEntities(match[1] ?? ''), sheetName)) return true
-  }
-  return false
-}
+export const chartReferencesSheet = worksheetReferencesSheet
 
 /// Prepares a source sheet's relationships part for its duplicate. Hyperlink
 /// relationships clone verbatim (ids are part-scoped, targets are external or

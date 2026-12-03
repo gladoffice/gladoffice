@@ -11,7 +11,9 @@ import {
   recordCfChange,
   recordDvChange,
   recordFilterChange,
+  recordHyperlinkEdit,
   recordNoteChange,
+  recordSparklineAdd,
   recordBulkConstantFill,
   removeBulkConstantFill,
   restoreJournalCells,
@@ -42,7 +44,9 @@ import {
   toSaveChartEdits,
   toSaveBulkConstantFills,
   toSaveEdits,
+  toSaveHyperlinkEdits,
   toSavePageSetupStates,
+  toSaveSparklineAdds,
   toSavePivotAdds,
   toSaveTableAdds,
   toSaveSheetOps,
@@ -850,6 +854,27 @@ describe('sheet lifecycle journal', () => {
     const formulas = toSaveEdits(journal).map((edit) => edit.formula)
     // entered before the rename: follows it; after: the new tab; another workbook: untouched
     expect(formulas).toEqual(['=Archive!A1+[1]Data!A1', '=Data!A1'])
+  })
+
+  it('a pending link target and sparkline source follow a later rename', () => {
+    const journal = createEditJournal()
+    recordHyperlinkEdit(journal, 'sheet-2', 0, 0, '#Data!B2')
+    recordHyperlinkEdit(journal, 'sheet-2', 1, 0, 'https://example.com/Data!B2')
+    recordSparklineAdd(journal, {
+      id: 's1',
+      sheetId: 'sheet-2',
+      type: 'line',
+      cells: [{ cell: 'E1', sourceRef: 'Data!A1:D1' }],
+    })
+    recordSheetRename(journal, 'sheet-1', 'Archive', 'Data')
+    recordSheetInsert(journal, 'u-new', 'Data')
+    expect(toSaveHyperlinkEdits(journal).map((edit) => edit.target)).toEqual([
+      '#Archive!B2',
+      'https://example.com/Data!B2',
+    ])
+    expect(toSaveSparklineAdds(journal)[0]?.cells).toEqual([
+      { cell: 'E1', sourceRef: 'Archive!A1:D1' },
+    ])
   })
 
   it('renaming back to the original name drops the op', () => {

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { renameSheetInFormula } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import {
+  renameSheetInFormula,
+  renameSheetInLinkTarget,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type {
   WorkbookBulkConstantFill,
   WorkbookChartEdit,
@@ -571,8 +574,9 @@ export function recordSheetRename(
   else journal.sheets.renamed.set(sheetId, name)
 }
 
-/// Every journaled formula that names `before` names `after` instead (the gateway's one
-/// sheet-reference parser: quoted names, any letter case, other workbooks untouched).
+/// Every journaled formula, link target and sparkline source that names `before` names
+/// `after` instead (the gateway's one sheet-reference parser: quoted names, any letter
+/// case, other workbooks untouched).
 function renameSheetInJournal(journal: EditJournal, before: string, after: string): void {
   for (const cells of journal.cells.values()) {
     for (const [key, entry] of cells) {
@@ -581,6 +585,20 @@ function renameSheetInJournal(journal: EditJournal, before: string, after: strin
       if (formula !== entry.formula) cells.set(key, { ...entry, formula })
     }
   }
+  for (const links of journal.hyperlinks.values()) {
+    for (const [key, target] of links) {
+      if (target !== null) links.set(key, renameSheetInLinkTarget(target, before, after))
+    }
+  }
+  journal.sparklineAdds.forEach((entry, index) => {
+    journal.sparklineAdds[index] = {
+      ...entry,
+      cells: entry.cells.map((cell) => ({
+        ...cell,
+        sourceRef: renameSheetInFormula(cell.sourceRef, before, after),
+      })),
+    }
+  })
 }
 
 export function isSheetRemoved(journal: EditJournal, sheetId: string): boolean {
