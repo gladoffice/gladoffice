@@ -55,6 +55,23 @@ export function readTranslations(lang: string, root = PACKAGE): TranslationFile 
   return JSON.parse(readFileSync(path, 'utf8')) as TranslationFile
 }
 
+/**
+ * A zh lyric line in zh-TW: converted without the marks that split it into notes (hyphens,
+ * spaces, underscores), so a word sung over two notes keeps its context (头-发 or 头 发 →
+ * 頭髮), then put back where the marks were; the line converted as it is when the converter
+ * changes the number of characters.
+ */
+export function traditionalLine(text: string, path: string): string {
+  const mark = (char: string) => /[-\s_]/.test(char)
+  const plain = Array.from(text).filter((char) => !mark(char))
+  const converted = Array.from(toTraditional(plain.join(''), path))
+  if (converted.length !== plain.length) return toTraditional(text, path)
+  let i = 0
+  return Array.from(text)
+    .map((char) => (mark(char) ? char : converted[i++]))
+    .join('')
+}
+
 /** Score content's licence: the words copied into a score are CC0, as the scores are. */
 export const CONTENT_LICENSE = 'SPDX-License-Identifier: CC0-1.0'
 
@@ -99,7 +116,7 @@ export function readLyrics(root = PACKAGE): Map<string, LibraryLyrics> {
         Object.entries(pieces).map(([id, words]) => [
           id,
           Object.fromEntries(
-            Object.entries(words).map(([section, text]) => [section, toTraditional(text, path)]),
+            Object.entries(words).map(([section, text]) => [section, traditionalLine(text, path)]),
           ),
         ]),
       )

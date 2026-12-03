@@ -4,13 +4,14 @@
  * catalogue, the search data and the names files of the current translations, the main
  * library's and each shard's (`video/`). The import and `translations.ts apply` both end here.
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import {
   COLLECTIONS,
   SHARDS,
   isShardPiece,
+  pieceFile,
   type Collection,
   type LibraryCatalog,
   type LibraryLyrics,
@@ -22,6 +23,7 @@ import {
   withShardSearch,
   withShards,
 } from '../src/catalog'
+import { sungText } from '../src/lyrics'
 import { moodTags, pieceMoods } from '../src/moods'
 import { pieceTags } from '../src/tags'
 import { CONTENT_LICENSE, LICENSE, PACKAGE, namesFiles, readLyrics } from './names'
@@ -157,6 +159,26 @@ function writeFolder(
 }
 
 /**
+ * The songs of each language whose words fit their score as the app writes them in
+ * (`sungText`: every section with words given, as many syllables as notes, the result opens);
+ * a song they do not fit is left out of that language, so it is not offered in it (Lyrics).
+ */
+export function fittingLyrics(
+  lyrics: ReadonlyMap<string, LibraryLyrics>,
+  library: string,
+): Map<string, LibraryLyrics> {
+  const out = new Map<string, LibraryLyrics>()
+  for (const [lang, file] of lyrics) {
+    const pieces = Object.entries(file.pieces).filter(([id, words]) => {
+      const path = join(library, pieceFile(id))
+      return existsSync(path) && sungText(readFileSync(path, 'utf8'), words) !== null
+    })
+    if (pieces.length) out.set(lang, { ...file, pieces: Object.fromEntries(pieces) })
+  }
+  return out
+}
+
+/**
  * `catalog.json`, `search.json`, `i18n/<lang>.json` and `terms/<lang>.json` under `library`
  * for the pieces of `catalog` (its `nameLangs` replaced by the languages written); the
  * pieces of a shard's collection go to the shard's folder instead (Served files, `video/`).
@@ -165,9 +187,11 @@ export function writeIndex(
   catalog: Omit<LibraryCatalog, 'nameLangs' | 'license' | 'version' | 'shards'>,
   descriptions: Record<string, string>,
   library = join(PACKAGE, 'library'),
+  // read and checked before any served file is removed (a bad delivery changes nothing); a
+  // script that writes before this reads them first and passes them (Lyrics)
+  delivered: ReadonlyMap<string, LibraryLyrics> = readLyrics(),
 ): IndexSizes {
-  // read and checked before any served file is removed (a bad delivery changes nothing)
-  const lyrics = readLyrics()
+  const lyrics = fittingLyrics(delivered, library)
   const styleOrder = new Map(catalog.styles.map((style, i) => [style.id, i]))
   const category = (piece: LibraryPiece) =>
     piece.collection ? COLLECTIONS.indexOf(piece.collection) : COLLECTIONS.length

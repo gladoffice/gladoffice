@@ -20,6 +20,7 @@ import {
   LICENSE,
   TRANSLATED,
   nameHash,
+  readLyrics,
   readTranslations,
   sourceHash,
   translationPath,
@@ -130,6 +131,8 @@ export function entryProblems(entry: BatchEntry, lang: string): string[] {
 }
 
 function apply(target: string): void {
+  // the lyrics deliveries are checked before anything is written (Lyrics)
+  readLyrics()
   const paths = statSync(target).isDirectory()
     ? readdirSync(target)
         .filter((file) => file.endsWith('.json'))

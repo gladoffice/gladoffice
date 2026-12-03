@@ -25,7 +25,7 @@ import {
 import { composerNames } from '../src/composers'
 import { readRegistry } from './composers'
 import { readIndex, writeIndex } from './library-files'
-import { PACKAGE, SOURCES } from './names'
+import { PACKAGE, SOURCES, readLyrics } from './names'
 import { partNames } from './part-names'
 
 export const CLASSICAL_SOURCE = join(SOURCES, 'classical')
@@ -195,7 +195,10 @@ export function addClassical(
   source = CLASSICAL_SOURCE,
   library = join(PACKAGE, 'library'),
   only?: readonly string[],
+  translations = PACKAGE,
 ): string[] {
+  // the lyrics deliveries are checked before any score is written (Lyrics)
+  const lyrics = readLyrics(translations)
   const all = classicalMetas()
   const metas = only ? all.filter((meta) => only.includes(meta.id)) : all
   const missing = only?.filter((id) => !metas.some((meta) => meta.id === id)) ?? []
@@ -275,7 +278,7 @@ export function addClassical(
     )
     kept[meta.id] = meta.description.trim()
   }
-  writeIndex({ authors: authorNames, styles, pieces }, kept, library)
+  writeIndex({ authors: authorNames, styles, pieces }, kept, library, lyrics)
   return ready.map(({ meta }) => meta.id)
 }
 

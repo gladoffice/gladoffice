@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Lyrics in the interface language (docs/spec/music-library.md, Translations).
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
 import { readEvents, writeEvents } from '@gladoffice/music-core/file-text'
-import type { LibraryCatalog, LibraryLyrics } from '../src/catalog'
+import { pieceFile, type LibraryLyrics } from '../src/catalog'
 import { LibraryFiles } from '../src/files'
 import { withLyrics, withVerseOne } from '../src/lyrics'
+import { addClassical } from '../scripts/classical'
+import { fittingLyrics, readIndex, writeIndex } from '../scripts/library-files'
 import { CONTENT_LICENSE, PACKAGE, readLyrics } from '../scripts/names'
 
 const ID = 'classical-hill-happy-birthday'
@@ -81,46 +83,86 @@ describe('lyrics', () => {
     expect(() => readLyrics()).not.toThrow()
   })
 
-  it('a song opens with the words of the interface language, from its own folder, and only a song waits for them', async () => {
-    const catalog = JSON.parse(
-      readFileSync(join(library, 'catalog.json'), 'utf8'),
-    ) as LibraryCatalog
-    const video = JSON.parse(readFileSync(join(library, 'video', 'catalog.json'), 'utf8'))
-    const shardId = video.pieces[0].id as string
-    const lyrics = (id: string) => ({ license: CONTENT_LICENSE, pieces: { [id]: LA } })
-    const served: Record<string, string> = {
-      'catalog.json': JSON.stringify({
-        ...catalog,
-        pieces: catalog.pieces.map((p) => (p.id === ID ? { ...p, lyrics: ['de'] } : p)),
-      }),
-      'lyrics/de.json': JSON.stringify(lyrics(ID)),
-      'video/catalog.json': JSON.stringify({
-        ...video,
-        pieces: video.pieces.map((p: { id: string }) =>
-          p.id === shardId ? { ...p, lyrics: ['de'] } : p,
-        ),
-      }),
-      'video/lyrics/de.json': JSON.stringify(lyrics(shardId)),
-    }
-    const fetched: string[] = []
-    const files = new LibraryFiles(async (url) => {
-      const path = decodeURIComponent(url.split('/library/')[1]!)
-      fetched.push(path)
-      return new Response(served[path] ?? readFileSync(join(library, path)))
+  it('words across sections follow a note tied over the section break', () => {
+    const doc = parseMusicFile(text)
+    const bar = bars(doc)[1]!
+    const section = (id: string, line: string) => ({
+      ...doc.sections[0]!,
+      id,
+      name: id,
+      bars: [{ ...bar, notes: { ...bar.notes, track1: readEvents(line) } }],
     })
-    expect(words(parseMusicFile(await files.piece(ID, 'de')))).toBe(
-      words(withVerseOne(parseMusicFile(text), LA)!),
-    )
-    expect(await files.piece(ID, 'fr')).toBe(text)
-    expect(await files.piece(ID)).toBe(text)
-    expect(fetched.filter((path) => path.includes('lyrics/'))).toEqual(['lyrics/de.json'])
-    // an instrumental piece in German fetches no words
-    await files.piece('lofi-01', 'de')
-    expect(fetched.filter((path) => path.includes('lyrics/'))).toEqual(['lyrics/de.json'])
-    // a shard's song reads its shard's file (its score has no words: left as it is)
-    const own = readFileSync(join(library, 'pieces', `${shardId}.gladmusic`), 'utf8')
-    expect(await files.piece(shardId, 'de')).toBe(own)
-    expect(fetched).toContain('video/lyrics/de.json')
+    doc.sections = [
+      section('a', 'E4/4;lyric=one D4/4;lyric=two G4/4~;lyric=three'),
+      section('b', 'G4/4 A4/4;lyric=four B4/4;lyric=five'),
+    ]
+    doc.form = ['a', 'b']
+    const sung = withVerseOne(doc, { a: 'w1 w2 w3', b: 'w4 w5' })!
+    expect(sung.sections[1]!.bars[0]!.notes.track1!.map((e) => e.lyric?.[0]?.text)).toEqual([
+      undefined,
+      'w4',
+      'w5',
+    ])
+    // a section with words that the delivery leaves out keeps the song as it is
+    expect(withVerseOne(doc, { a: 'w1 w2 w3' })).toBeNull()
+    expect(withVerseOne(doc, {})).toBeNull()
+  })
+
+  it('a song opens with the words of the interface language from the files writeIndex wrote, and only a song waits for them', async () => {
+    const { catalog, descriptions } = readIndex(library)
+    const de = new Map([['de', { license: CONTENT_LICENSE, pieces: { [ID]: LA } }]])
+    for (const shard of [false, true]) {
+      const out = mkdtempSync(join(tmpdir(), 'lyrics-lib-'))
+      try {
+        mkdirSync(join(out, 'pieces'))
+        for (const id of [ID, 'lofi-01'])
+          writeFileSync(join(out, pieceFile(id)), readFileSync(join(library, pieceFile(id))))
+        const pieces = catalog.pieces.map((p) =>
+          p.id === ID && shard ? { ...p, collection: 'video-score' as const } : p,
+        )
+        writeIndex({ ...catalog, pieces }, descriptions, out, de)
+        const fetched: string[] = []
+        const files = new LibraryFiles(async (url) => {
+          const path = decodeURIComponent(url.split('/library/')[1]!)
+          fetched.push(path)
+          return new Response(readFileSync(join(out, path)))
+        })
+        const lyricsFiles = () => fetched.filter((path) => path.includes('lyrics/'))
+        await files.piece('lofi-01', 'de')
+        expect(lyricsFiles(), 'an instrumental piece fetches no words').toEqual([])
+        expect(words(parseMusicFile(await files.piece(ID, 'de')))).toBe(
+          words(withVerseOne(parseMusicFile(text), LA)!),
+        )
+        expect(await files.piece(ID, 'fr')).toBe(text)
+        expect(await files.piece(ID)).toBe(text)
+        expect(lyricsFiles()).toEqual([shard ? 'video/lyrics/de.json' : 'lyrics/de.json'])
+      } finally {
+        rmSync(out, { recursive: true, force: true })
+      }
+    }
+  })
+
+  it('a language is offered only for songs its words fit as the app writes them', () => {
+    const long = { score: LA.score.replace('La-la', `${'x'.repeat(41)}-la`) }
+    const delivered = new Map([
+      ['de', { license: CONTENT_LICENSE, pieces: { [ID]: LA } }],
+      ['fr', { license: CONTENT_LICENSE, pieces: { [ID]: {} } }],
+      ['it', { license: CONTENT_LICENSE, pieces: { [ID]: long } }],
+    ])
+    expect([...fittingLyrics(delivered, library).keys()]).toEqual(['de'])
+  })
+
+  it('a bad lyrics delivery stops the classical step before it writes a score', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'lyrics-'))
+    root = dir
+    const folder = join(dir, 'translations', 'lyrics')
+    mkdirSync(folder, { recursive: true })
+    writeFileSync(join(folder, 'en.json'), JSON.stringify(english))
+    writeFileSync(join(folder, 'fr.json'), '{')
+    const out = join(dir, 'library')
+    mkdirSync(join(out, 'pieces'), { recursive: true })
+    expect(() => addClassical(join(dir, 'no-source'), out, [ID], dir)).toThrow(SyntaxError)
+    expect(readdirSync(join(out, 'pieces'))).toEqual([])
   })
 
   it('a lyrics delivery is checked before anything is written; zh-TW is converted line by line', () => {
@@ -131,7 +173,7 @@ describe('lyrics', () => {
       writeFileSync(join(folder, `${lang}.json`), JSON.stringify({ license, pieces }))
     write('en', english.pieces)
     // made-up words in simplified characters, only to see the conversion keep word context
-    write('zh', { [ID]: { score: Array(25).fill('头发').join(' ') } })
+    write('zh', { [ID]: { score: `${Array(12).fill('头-发').join(' ')} 头` } })
     write('fr', { [ID]: { score: 'la' } })
     expect(() => readLyrics(root)).toThrow(/fr\.json.*1 notes, English 25/)
     write('fr', { [ID]: LA }, 'SPDX-License-Identifier: Apache-2.0')
@@ -141,6 +183,7 @@ describe('lyrics', () => {
     write('fr', { [ID]: LA })
     const files = readLyrics(root)
     expect([...files.keys()]).toEqual(['fr', 'zh', 'zh-TW'])
-    expect(files.get('zh-TW')!.pieces[ID]!.score).toMatch(/^頭髮 /)
+    // a word sung over two notes keeps its context
+    expect(files.get('zh-TW')!.pieces[ID]!.score).toMatch(/^頭-髮 頭-髮 /)
   })
 })

@@ -37,7 +37,7 @@ import {
 } from './import-core'
 import { addClassical } from './classical'
 import { readIndex, writeIndex, type IndexSizes } from './library-files'
-import { PACKAGE, SOURCES } from './names'
+import { PACKAGE, SOURCES, readLyrics } from './names'
 
 const DEFAULT_SOURCE = SOURCES
 const STYLE_FILES = ['styles.json', 'styles-2.json', 'styles-3.json', 'styles-4.json']
@@ -149,6 +149,8 @@ function overBudget(sizes: IndexSizes): boolean {
 }
 
 function main(): void {
+  // the lyrics deliveries are checked before anything is removed or written (Lyrics)
+  readLyrics()
   const args = process.argv.slice(2)
   const at = args.indexOf('--source')
   const source = at >= 0 ? args[at + 1]! : DEFAULT_SOURCE

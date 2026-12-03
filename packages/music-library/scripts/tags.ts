@@ -13,6 +13,7 @@ import { join } from 'node:path'
 import type { LibraryPiece } from '../src/catalog'
 import { STYLE_TAGS, TAGS } from '../src/tags'
 import { readIndex, writeIndex } from './library-files'
+import { readLyrics } from './names'
 
 /** the uses a piece may carry (the dictionary's `use_<id>`) */
 export const USES = [
@@ -106,6 +107,8 @@ function extract(out: string, size: number, only?: Set<string>): void {
 }
 
 function apply(dir: string): void {
+  // the lyrics deliveries are checked before anything is written (Lyrics)
+  readLyrics()
   const { catalog, descriptions } = readIndex()
   const ids = new Set(catalog.pieces.map((piece) => piece.id))
   const labels = new Map<string, TagLabel>()

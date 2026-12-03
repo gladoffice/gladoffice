@@ -85,19 +85,28 @@ export function bannedLicence(text) {
 
 const clip = (text) => (text.length > 110 ? `${text.slice(0, 107)}...` : text)
 
-/** Problems of one `meta.source`-shaped record ({ url, license, edition }) of a score. */
-export function checkScoreSource(src, sources, where) {
+/**
+ * Problems of one `meta.source`-shaped record ({ url, license, edition }) of a score, of the
+ * piece `piece`. A "Recorded as" token that is a whole `https://` URL matches only that URL;
+ * `piece:<id>` tokens limit the row to those pieces (a one-item approval).
+ */
+export function checkScoreSource(src, sources, where, piece = where) {
   if (!src || typeof src !== 'object') return [`${where}: no source record`]
   const problems = []
   const url = typeof src.url === 'string' ? src.url : ''
   const lowerUrl = url.toLowerCase()
-  const found = sources
-    .filter((s) => s.kind === 'music')
-    .find((s) => s.recordedAs.some((token) => lowerUrl.includes(token.toLowerCase())))
+  const matches = (token) =>
+    token.startsWith('https://')
+      ? url === token
+      : !token.startsWith('piece:') && lowerUrl.includes(token.toLowerCase())
+  const found = sources.filter((s) => s.kind === 'music').find((s) => s.recordedAs.some(matches))
+  const only = found?.recordedAs.filter((t) => t.startsWith('piece:')).map((t) => t.slice(6))
   if (!found) {
     problems.push(
       `${where}: source ${clip(url || '(no url)')} is not on the approved list (${SPEC}).`,
     )
+  } else if (only.length && !only.includes(piece)) {
+    problems.push(`${where}: source ${found.id} is approved only for ${only.join(', ')}.`)
   } else {
     if (!found.licences.includes(normaliseLicence(src.license))) {
       problems.push(
@@ -122,7 +131,7 @@ export function checkPiece(id, meta, sources) {
   const problems = checkScoreSource(source, sources, id)
   const others = Array.isArray(source.others) ? source.others : []
   others.forEach((other, i) => {
-    problems.push(...checkScoreSource(other, sources, `${id} (others[${i}])`))
+    problems.push(...checkScoreSource(other, sources, `${id} (others[${i}])`, id))
   })
   return problems
 }
