@@ -54,6 +54,7 @@ export function pathDirectoryHandle(path: string, deps: TauriFolderDeps): PathDi
       return pathDirectoryHandle(inner, deps)
     },
     removeEntry: (name) => invoke<void>('remove_path', { path: joinPath(path, name) }),
+    renameEntry: (from, to) => invoke<void>('rename_entry', { folder: path, from, to }),
     async isSameEntry(other) {
       return (other as Partial<PathDirectoryHandle> | undefined)?.path === path
     },

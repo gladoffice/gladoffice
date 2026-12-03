@@ -101,6 +101,30 @@ pub fn remove_path(grants: State<'_, Grants>, path: String) -> Result<(), String
     remove_entry(Path::new(&path))
 }
 
+/// A file in a granted folder renamed within that folder (a save's backup), never over an
+/// existing entry (docs/spec/gladdoc.md, Package folders).
+#[tauri::command]
+pub fn rename_entry(grants: State<'_, Grants>, folder: String, from: String, to: String) -> Result<(), String> {
+    grants.check_folder(&folder)?;
+    rename_within(Path::new(&folder), &from, &to)
+}
+
+fn rename_within(folder: &Path, from: &str, to: &str) -> Result<(), String> {
+    let plain = |name: &str| !name.is_empty() && name != "." && name != ".." && !name.contains(['/', '\\']);
+    if !plain(from) || !plain(to) {
+        return Err(format!("{from} cannot be renamed to {to} inside its folder."));
+    }
+    let (source, target) = (folder.join(from), folder.join(to));
+    let failed = |error: std::io::Error| format!("Cannot rename {}: {error}", source.display());
+    if !std::fs::symlink_metadata(&source).map_err(failed)?.is_file() {
+        return Err(format!("{} is not a file.", source.display()));
+    }
+    if std::fs::symlink_metadata(&target).is_ok() {
+        return Err(format!("{} exists already.", target.display()));
+    }
+    std::fs::rename(&source, &target).map_err(failed)
+}
+
 fn remove_entry(path: &Path) -> Result<(), String> {
     let failed = |error: std::io::Error| format!("Cannot remove {}: {error}", path.display());
     let meta = std::fs::symlink_metadata(path).map_err(failed)?;
@@ -131,6 +155,25 @@ mod tests {
         assert!(entries_of(&path, Some(3)).is_err());
         // the folder picked for Save As is the user's: listed whole
         assert_eq!(entries_of(&path, None).unwrap().len(), 4);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_file_is_renamed_within_its_folder_and_never_over_another() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-rename-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("assets"), b"old").unwrap();
+        std::fs::write(dir.join("taken"), b"theirs").unwrap();
+        rename_within(&dir, "assets", ".assets.gladoffice-backup").unwrap();
+        assert_eq!(std::fs::read(dir.join(".assets.gladoffice-backup")).unwrap(), b"old");
+        assert!(!dir.join("assets").exists());
+        // never over an existing entry, never out of the folder
+        assert!(rename_within(&dir, ".assets.gladoffice-backup", "taken").is_err());
+        assert_eq!(std::fs::read(dir.join("taken")).unwrap(), b"theirs");
+        for to in ["../out", "a/b", "..", ""] {
+            assert!(rename_within(&dir, ".assets.gladoffice-backup", to).is_err(), "{to}");
+        }
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

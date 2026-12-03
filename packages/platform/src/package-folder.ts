@@ -43,6 +43,8 @@ export interface PackageDirectory {
   /** a file, or a folder only when it is empty: never recursive, a folder that is not empty
    * is left as it is */
   remove(name: string): Promise<void>
+  /** a file renamed within the folder, never over an existing entry (the desktop app's) */
+  rename?(from: string, to: string): Promise<void>
   directory(name: string, create?: boolean): Promise<PackageDirectory>
 }
 
@@ -53,6 +55,8 @@ export function fsaDirectory(handle: DirectoryHandleLike): PackageDirectory {
   return {
     name: handle.name,
     handle,
+    // a browser's folder has no rename for its files: a save copies a backup instead
+    ...(handle.renameEntry ? { rename: handle.renameEntry.bind(handle) } : {}),
     async list(limit) {
       // the desktop app counts and refuses natively, its links and odd names listed as `other`
       if (handle.listUpTo) return handle.listUpTo(limit)
@@ -483,7 +487,8 @@ async function carryOut(
     await (await folderAt(parentOf(path))).remove(baseName(path))
     removed.add(path)
   }
-  const backups: { path: string; bytes: Uint8Array }[] = []
+  // `bytes`: the file as read, where the folder has no rename (a browser's)
+  const backups: { path: string; bytes?: Uint8Array }[] = []
   try {
     for (const write of plan.writes) {
       for (const step of write.before) {
@@ -493,6 +498,11 @@ async function carryOut(
         }
         const folder = await folderAt(parentOf(step.backup))
         const name = baseName(step.backup)
+        if (folder.rename) {
+          await folder.rename(name, backupName(name))
+          backups.push({ path: step.backup })
+          continue
+        }
         const bytes = await folder.read(name, LIMITS.entry)
         await folder.write(backupName(name), bytes)
         await folder.remove(name)
@@ -512,8 +522,10 @@ async function carryOut(
           for (const folder of [...made].sort((a, b) => b.length - a.length)) await removeAt(folder)
           await removeAt(path)
           const folder = await folderAt(parentOf(path))
-          await folder.write(baseName(path), bytes)
-          await folder.remove(backupName(baseName(path)))
+          const name = baseName(path)
+          if (!bytes) return folder.rename!(backupName(name), name)
+          await folder.write(name, bytes)
+          await folder.remove(backupName(name))
         })
         .catch(() => {})
     }

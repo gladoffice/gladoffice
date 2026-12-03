@@ -612,6 +612,7 @@ pub fn run() {
             package_folders::list_dir,
             package_folders::make_dir,
             package_folders::remove_path,
+            package_folders::rename_entry,
             git_folder::git_folders,
             git_folder::git_folder_enable,
             git_folder::git_folder_disable,

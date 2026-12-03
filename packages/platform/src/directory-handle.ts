@@ -30,6 +30,8 @@ export interface DirectoryHandleLike {
   ): Promise<{ name: string; kind: 'file' | 'directory' | 'other'; size?: number }[]>
   /** the desktop app's read of a file in the folder: refused past `max` on the opened file */
   readUpTo?(name: string, max?: number): Promise<Uint8Array>
+  /** the desktop app's rename of a file within the folder, never over an existing entry */
+  renameEntry?(from: string, to: string): Promise<void>
   isSameEntry?(other: unknown): Promise<boolean>
   queryPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
   requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>

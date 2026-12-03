@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Package folders: a ZIP package's entries as the files of a folder (docs/spec/gladdoc.md,
 // Package folders).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { strFromU8, strToU8, unzipSync } from 'fflate'
 import {
   crlfEntries,
@@ -28,6 +28,8 @@ class MemoryDirectory implements PackageDirectory {
   removes: string[] = []
   /** a write that fails, by its name in this folder */
   failing?: (name: string) => boolean
+  /** the desktop app's rename, set by a test that has one */
+  rename?: (from: string, to: string) => Promise<void>
   readonly name: string
   /** every write and remove of the whole tree, in the order they happened */
   readonly ops: string[]
@@ -103,6 +105,15 @@ class MemoryDirectory implements PackageDirectory {
         removes.push(...inner.removes)
       }
     return { writes, removes }
+  }
+  /** a file renamed within this folder, never over an entry */
+  async renameEntry(from: string, to: string) {
+    const value = this.entries.get(this.key(from))
+    if (!(value instanceof Uint8Array) || this.entries.has(this.key(to)))
+      throw new Error(`cannot rename ${from}`)
+    this.entries.delete(this.key(from))
+    this.entries.set(to, value)
+    this.ops.push(`rename ${this.prefix}${from} ${this.prefix}${to}`)
   }
   reset() {
     this.writes = []
@@ -505,6 +516,35 @@ describe('package folders', () => {
     ).rejects.toThrow(/cannot write b.png/)
     expect(strFromU8(await dir.read('assets'))).toBe('the old file')
     expect([...dir.entries.keys()].sort()).toEqual(['assets', 'mimetype'])
+  })
+
+  it('a file kept as a backup by rename is never read', async () => {
+    for (const fails of [false, true]) {
+      const dir = new MemoryDirectory()
+      await writePackageFolder(dir, files({ mimetype: DOC, assets: 'the old file' }))
+      dir.rename = dir.renameEntry.bind(dir)
+      const read = vi.spyOn(dir, 'read')
+      const directory = dir.directory.bind(dir)
+      dir.directory = async (name: string, create?: boolean) => {
+        const made = await directory(name, create)
+        if (fails) made.failing = (file) => file === 'b.png'
+        return made
+      }
+      dir.reset()
+      const saving = writePackageFolder(
+        dir,
+        files({ mimetype: DOC, 'assets/a.png': 'a', 'assets/b.png': 'b' }),
+      )
+      if (fails) await expect(saving).rejects.toThrow(/cannot write b.png/)
+      else await saving
+      expect(read.mock.calls.filter(([name]) => name === 'assets')).toEqual([])
+      expect(dir.ops[0]).toBe('rename assets .assets.gladoffice-backup')
+      if (fails) {
+        expect(dir.ops.at(-1)).toBe('rename .assets.gladoffice-backup assets')
+        expect(strFromU8(dir.entries.get('assets') as Uint8Array)).toBe('the old file')
+      } else expect(dir.ops.at(-1)).toBe('remove .assets.gladoffice-backup')
+      expect([...dir.entries.keys()].sort()).toEqual(['assets', 'mimetype'])
+    }
   })
 
   it('a shorter text file keeps the CRLF line ends it was opened with', async () => {

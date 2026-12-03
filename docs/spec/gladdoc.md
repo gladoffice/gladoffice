@@ -223,6 +223,8 @@ Shared by `.gladdoc` and `.glad` (any ZIP whose first entry is a stored `mimetyp
   - **`remove(name)` is never recursive** (retro review round 3, 2026-12-03): a file, or a
     folder only when it is empty; a folder that is not empty is left as it is, without an
     error (`a_folder_that_is_not_empty_is_left_by_remove_path`).
+  - **`rename?(from, to)`** (desktop only): a file renamed within the same folder, refused
+    when `to` exists; the save keeps a backup with it when the folder has it.
 - `readPackageFolder(dir): Promise<Map<string, Uint8Array>>`: every file below the folder by
   its `/` path, dot-files and dot-folders skipped, within the limits the ZIP form is read
   within (20,000 files, 1 GiB a file, 2 GiB in all): each file's size comes from the
@@ -266,10 +268,13 @@ is a file and a folder at once are refused`). The folder as it will be must open
 written`).
   - **Write.** The new and changed files in order, `mimetype` first and the manifest last
     (`document.json`, `workbook.json`), then the removals (`the manifest is written after every
-file and before any removal`). An owned file where a folder now goes is first copied to a
+file and before any removal`). An owned file where a folder now goes is first renamed to a
     backup beside it (`.<name>.gladoffice-backup`), which is removed only once every write has
     succeeded and put back if one fails (`a file that becomes a folder is put back when the
-save fails`). A file is compared with what is there only when the sizes are the same, and
+save fails`). The desktop app renames it natively within its folder (`rename_entry`, never
+    over an existing entry: `a_file_is_renamed_within_its_folder_and_never_over_another`), so
+    the file is never read (`a file kept as a backup by rename is never read`); a browser,
+    which has no rename for a folder's file, copies it to the backup and removes it. A file is compared with what is there only when the sizes are the same, and
     read no further than that size; otherwise it is written unread (`a huge file the save
 replaces is never read`).
   - **Line ends** (2026-11-25; retro review round 3): a text entry (`.gdt`, `.gst`, `.json`,
