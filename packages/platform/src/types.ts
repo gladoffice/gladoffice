@@ -12,6 +12,7 @@ import type { ExportSettings } from './export-settings'
 import type { FontEmbedSetting, FontEmbedState } from './font-embed'
 import type { DirectoryHandleLike } from './directory-handle'
 import type { NewerFormat } from './newer-format'
+import type { FrontSignal } from './front'
 export type EditorKind =
   | 'docs'
   | 'sheets'
@@ -98,6 +99,12 @@ export interface EditorContext {
    * shell's tab shows a speaker (docs/spec/shell.md, Tabs › Playing).
    */
   onPlaying?(playing: boolean): void
+  /**
+   * Whether the editor's tab is in front. Behind, the editor stops its rendering loops,
+   * observer-driven re-layout, previews and idle prefetch, and keeps autosave, running
+   * exports and playing sound (docs/spec/shell.md, Background tabs rest).
+   */
+  front?: FrontSignal
   /**
    * A long action runs that closing the tab would stop (an export): what closing stops,
    * as a sentence in the user's language; null when it ends. Closing the tab then asks
