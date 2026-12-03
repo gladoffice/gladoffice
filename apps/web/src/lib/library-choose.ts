@@ -51,7 +51,8 @@ type ChooseOutcome = 'inserted' | 'new' | 'applied'
 const workspaceHost: ChooseHost = {
   findTab,
   // an editor waiting for the item as a promise (pickSvgAsset) takes it there
-  insert: (tab, item) => void (deliverInsert(tab.id, item) || tab.send({ type: 'library-insert', item })),
+  insert: (tab, item) =>
+    void (deliverInsert(tab.id, item) || tab.send({ type: 'library-insert', item })),
   replace: replaceTab,
   // the library closed back to the tab's address
   activate: (id) => activate(id, false),

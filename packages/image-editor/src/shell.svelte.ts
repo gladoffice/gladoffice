@@ -136,6 +136,7 @@ export async function mountEditor(
   // a file that only opens here is unsaved until it is saved as PNG; one scaled down on
   // opening is unsaved too, so a Save writes the smaller image only as a change the tab shows
   let converted = Boolean((original && !saves(original.name)) || decoded?.scaled)
+  const openLibrary = context.openLibrary?.bind(context)
   const props = $state({
     doc,
     lang: context.lang,
@@ -171,8 +172,18 @@ export async function mountEditor(
     openPicture: () => pickPicture({ choosePage: pageChooser(props.editor?.openDialog) }),
     fileItems: [] as FileMenuItem[],
     library: undefined as { label: string; tooltip: string } | undefined,
-    // a new, blank image shows the start card (docs/spec/image-editor.md, Start card)
-    ...(original ? {} : { start: { open: () => context.request?.('open') } }),
+    // Insert from image library: the shell's image library to insert here (Image library)
+    ...(openLibrary ? { openLibrary: () => openLibrary('pictures', { insert: true }) } : {}),
+    // a new, blank image shows the start card (docs/spec/image-editor.md, Start card): its
+    // Open image… and Image library put the choice in this blank tab's place
+    ...(original
+      ? {}
+      : {
+          start: {
+            open: () => context.request?.('open-here'),
+            ...(openLibrary ? { library: () => openLibrary('pictures') } : {}),
+          },
+        }),
   })
   // Export frames… (docs/spec/image-editor.md, Full image editor → Formats): the layers
   // as PNGs in one ZIP, through the shell's export; the module and fflate load on use
@@ -457,6 +468,17 @@ export async function mountEditor(
     },
     setAi(_available, pictures) {
       readsPictures = pictures ?? true
+    },
+    // a picture the shell's image library chose for this tab (libraries.md, 5)
+    async insertLibraryItem(item) {
+      const ctx = props.editor?.context()
+      if (item.library !== 'pictures' || !ctx) return
+      const { insertLibraryPicture } = await import('./library/actions')
+      await insertLibraryPicture(
+        ctx,
+        item.file,
+        item.name ?? item.file.name.replace(/\.[^.]+$/, ''),
+      )
     },
     ...(agent ? { agent } : {}),
     dispose() {

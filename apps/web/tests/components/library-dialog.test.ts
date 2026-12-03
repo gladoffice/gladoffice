@@ -22,7 +22,13 @@ const calls = vi.hoisted(() => ({
   fail: false,
   notices: [] as boolean[],
   /** the open tabs: an SVG drawing, a document and a design */
-  tabs: [] as { id: string; kind: string; title: string; untouched: boolean; send(m: unknown): void }[],
+  tabs: [] as {
+    id: string
+    kind: string
+    title: string
+    untouched: boolean
+    send(m: unknown): void
+  }[],
 }))
 vi.mock('@gladoffice/svg/asset-picker', async () => ({
   default: (await import('./AssetPickerStub.svelte')).default,

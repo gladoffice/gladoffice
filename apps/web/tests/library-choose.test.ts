@@ -12,11 +12,7 @@ vi.mock('../src/lib/workspace/state.svelte', () => ({
 }))
 vi.mock('../src/lib/workspace/tabs', () => ({ replaceTab: vi.fn() }))
 
-import {
-  chooseLibraryItem,
-  type ChooseHost,
-  type LibraryChoice,
-} from '../src/lib/library-choose'
+import { chooseLibraryItem, type ChooseHost, type LibraryChoice } from '../src/lib/library-choose'
 import type { Tab } from '../src/lib/workspace.svelte'
 import { tileKind } from '../src/file-kind'
 import { templateEditor } from '../src/template-counts'
@@ -48,7 +44,12 @@ function setup(tabs: FakeTab[]) {
     editor,
     name: 'Red fox',
     load: async () => () => {
-      const tab = { id: `new-${++made}`, kind, title: 'Red fox', untouched: false } as unknown as Tab
+      const tab = {
+        id: `new-${++made}`,
+        kind,
+        title: 'Red fox',
+        untouched: false,
+      } as unknown as Tab
       strip.push(tab)
       return tab
     },
@@ -69,7 +70,13 @@ it('an item from Home opens as a new document', async () => {
 })
 
 it('an item from another editor opens as a new document', async () => {
-  const slides: FakeTab = { id: 'deck', kind: 'design', docKind: 'deck', title: 'Deck', untouched: true }
+  const slides: FakeTab = {
+    id: 'deck',
+    kind: 'design',
+    docKind: 'deck',
+    title: 'Deck',
+    untouched: true,
+  }
   const { host, close, choice, ids } = setup([slides])
   expect(await chooseLibraryItem(choice('image'), { new: 'deck' }, close, host)).toBe('new')
   expect(ids()).toEqual(['deck', 'new-1'])
@@ -114,23 +121,41 @@ it("a template's editor is the editor it opens in", async () => {
   expect(templateEditor('poster')).toBe('design')
   // a Video template's editor is a Design tab whose kind is video
   expect(tileKind('design', 'video')).toBe(templateEditor('social-story'))
-  const video: FakeTab = { id: 'v', kind: 'design', docKind: 'video', title: 'Clip', untouched: true }
+  const video: FakeTab = {
+    id: 'v',
+    kind: 'design',
+    docKind: 'video',
+    title: 'Clip',
+    untouched: true,
+  }
   const { host, close, choice, ids } = setup([video])
   expect(await chooseLibraryItem(choice('movie', 'design'), { new: 'v' }, close, host)).toBe(
     'applied',
   )
   expect(ids()).toEqual(['new-1'])
   // a Design template is another editor's for a video tab
-  const clip: FakeTab = { id: 'c', kind: 'design', docKind: 'video', title: 'Clip', untouched: true }
+  const clip: FakeTab = {
+    id: 'c',
+    kind: 'design',
+    docKind: 'video',
+    title: 'Clip',
+    untouched: true,
+  }
   const other = setup([clip])
-  expect(await chooseLibraryItem(other.choice('design'), { new: 'c' }, other.close, other.host)).toBe(
-    'new',
-  )
+  expect(
+    await chooseLibraryItem(other.choice('design'), { new: 'c' }, other.close, other.host),
+  ).toBe('new')
   expect(other.ids()).toEqual(['c', 'new-1'])
 })
 
 it("the Templates panel's library sends a template to its own editor only", async () => {
-  const deck: FakeTab = { id: 'deck', kind: 'design', docKind: 'deck', title: 'Deck', untouched: false }
+  const deck: FakeTab = {
+    id: 'deck',
+    kind: 'design',
+    docKind: 'deck',
+    title: 'Deck',
+    untouched: false,
+  }
   const { host, close, choice, ids, sent } = setup([deck])
   const item: LibraryInsertItem = { library: 'templates', id: 'garden-voices', lang: 'fr' }
   const template = (editor: string): LibraryChoice => ({

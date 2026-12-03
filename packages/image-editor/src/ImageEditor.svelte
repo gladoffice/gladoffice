@@ -80,8 +80,12 @@
     packs?: readonly Pack[]
     /** the most the fit zooms a small picture in (800 %; tests that place points at 100 % pass 1) */
     zoomUpTo?: number
-    /** a new, blank image: the start card, whose Open image is the host's File › Open (Start card) */
-    start?: { open(): void }
+    /**
+     * a new, blank image: the start card, whose Open image and Image library are the host's,
+     * each putting its choice in this blank tab's place (Start card); without `library` the
+     * card has no Image library
+     */
+    start?: { open(): void; library?(): void }
     /** a long action closing the tab would stop, or null when it ended (`EditorContext.onBusy`) */
     onBusy?: (message: string | null) => void
   } = $props()
@@ -268,7 +272,7 @@
   /** the command search's adapter (docs/spec/command-search.md), loaded on use */
   export const search = () => import('./editor/command-search').then((m) => m.source(ed))
 
-  /** runs a menu command by its id, as its menu row does (the tab's library button and the start card's Image library: libraryInsert) */
+  /** runs a menu command by its id, as its menu row does (the tab's library button: libraryInsert) */
   export function command(id: string) {
     const found = ed.commands.find((c) => c.id === id)
     if (found) runCommand(ed, found)
@@ -405,7 +409,7 @@
                 ed.starting = false
                 start.open()
               }}
-              onLibrary={() => command('libraryInsert')}
+              onLibrary={start.library ? () => start.library?.() : undefined}
               onDraw={(width, height, transparent) =>
                 card.startDrawing(ed, width, height, transparent)}
             />

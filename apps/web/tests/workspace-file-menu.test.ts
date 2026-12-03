@@ -248,9 +248,7 @@ it('File New from asset and New from image library open their libraries from the
   })
   const { libraries } = await import('../src/lib/libraries.svelte')
   context.request!('new-from-template')
-  await vi.waitFor(() =>
-    expect(libraries.view).toEqual({ library: 'svg-assets', new: drawing.id }),
-  )
+  await vi.waitFor(() => expect(libraries.view).toEqual({ library: 'svg-assets', new: drawing.id }))
   expect(location.hash).toBe(`#/svg-assets?new=${drawing.id}`)
   // no new tab and never the gallery over Home
   expect(workspace.workspace.tabs).toHaveLength(1)
@@ -333,7 +331,10 @@ it("a blank tab's own Open puts the file in its place, no extra tab left behind"
   f.files.open.mockResolvedValueOnce([photo])
   context.request!('open-here')
   await vi.waitFor(() =>
-    expect(workspace.workspace.tabs.map((tab) => tab.file?.name)).toEqual(['sales.csv', 'Photo.png']),
+    expect(workspace.workspace.tabs.map((tab) => tab.file?.name)).toEqual([
+      'sales.csv',
+      'Photo.png',
+    ]),
   )
   expect(blank.closed).toBe(true)
   expect(workspace.workspace.tabs[0]).toBe(other)

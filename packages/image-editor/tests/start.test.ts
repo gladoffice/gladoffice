@@ -8,19 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
 import { mountEditor as mountTab } from '../src/shell.svelte'
 import startCard from '../src/StartCard.svelte?raw'
-import type { Pack, ToolContext } from '../src/tools/context'
-import { at, mountEditor, solid, stubBrowser } from './harness'
-
-/**
- * A stand-in for the Image menu's Insert from image library, which is whatever the `libraryInsert`
- * command is (tests/library.test.ts covers its browser): the start card must only run that command.
- */
-const insert = vi.fn(async (_ctx: ToolContext) => {})
-const libraryInsert: Pack = {
-  tools: [],
-  commands: [{ id: 'libraryInsert', name: 'libraryInsert', menu: 'image', dialog: true, run: insert }],
-  panels: [],
-}
+import { at, mountEditor, stubBrowser } from './harness'
 
 beforeEach(() => {
   stubBrowser()
@@ -37,7 +25,15 @@ describe('start card', () => {
     const container = document.createElement('div')
     document.body.append(container)
     const request = vi.fn()
-    const context = { platform: {} as Platform, lang: 'en', onDirty() {}, onTitle() {}, request } as unknown as EditorContext
+    const openLibrary = vi.fn()
+    const context = {
+      platform: {} as Platform,
+      lang: 'en',
+      onDirty() {},
+      onTitle() {},
+      request,
+      openLibrary,
+    } as unknown as EditorContext
     const handle = await mountTab(container, context)
     const card = await vi.waitFor(() => {
       const found = container.querySelector<HTMLElement>('[data-pe-start]')
@@ -50,9 +46,13 @@ describe('start card', () => {
     // Paste is Edit › Paste's, no longer a button of the card
     expect(card.querySelector('[data-pe-start-paste]')).toBeNull()
     expect(card.querySelector('[data-pe-start-draw]')!.textContent).toBe('Start drawing')
-    // Open image is the shared File › Open
+    // Image library: the shell's image library in New file mode for this blank tab, whose
+    // choice takes the tab's place (libraries.md, 3); never Insert, never a layer
+    await fireEvent.click(card.querySelector('[data-pe-start-library]')!)
+    expect(openLibrary).toHaveBeenCalledWith('pictures')
+    // Open image is File › Open into this blank tab (open-here: the file takes its place)
     await fireEvent.click(card.querySelector('[data-pe-start-open]')!)
-    expect(request).toHaveBeenCalledWith('open')
+    expect(request).toHaveBeenCalledWith('open-here')
     handle.dispose()
 
     // the editor on a picture without `start` (a file, the Edit image modal): no card
@@ -102,7 +102,13 @@ describe('start card', () => {
     // a press on the canvas starts the picture as it is
     const other = mountEditor({ start: { open() {} } })
     await waitFor(() => expect(other.$('[data-pe-start]')).not.toBeNull())
-    await fireEvent.pointerDown(other.$('[data-pe-canvas]')!, { clientX: 10, clientY: 10, button: 0, buttons: 1, pointerId: 1 })
+    await fireEvent.pointerDown(other.$('[data-pe-canvas]')!, {
+      clientX: 10,
+      clientY: 10,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+    })
     await waitFor(() => expect(other.$('[data-pe-start]')).toBeNull())
     expect([other.doc.width, other.doc.height]).toEqual([40, 30])
   })
@@ -132,38 +138,36 @@ describe('start card', () => {
     await waitFor(() => expect($('[data-pe-start]')).toBeNull())
   })
 
-  it("the start card's Open image and Image library run File › Open and Insert from image library", async () => {
+  it("the start card's Open image and Image library put their choice in this blank tab", async () => {
     const open = vi.fn()
-    const first = mountEditor({ start: { open }, packs: [libraryInsert] })
+    const library = vi.fn()
+    const first = mountEditor({ start: { open, library } })
     await waitFor(() => expect(first.$('[data-pe-start-open]')).not.toBeNull())
     await fireEvent.click(first.$('[data-pe-start-open]')!)
     expect(open).toHaveBeenCalledOnce()
     expect(first.$('[data-pe-start]')).toBeNull()
-    expect(insert).not.toHaveBeenCalled()
+    expect(library).not.toHaveBeenCalled()
 
-    // Image library runs the Image menu's libraryInsert command, with the editor's own context
-    const { $, doc } = mountEditor({ start: { open }, packs: [libraryInsert] })
+    // Image library asks the host; the picture never lands as a layer on the blank sheet
+    const { $, doc } = mountEditor({ start: { open, library } })
     await waitFor(() => expect($('[data-pe-start-library]')).not.toBeNull())
     await fireEvent.click($('[data-pe-start-library]')!)
-    await vi.waitFor(() => expect(insert).toHaveBeenCalledOnce())
-    expect(insert.mock.calls[0]![0].doc).toBe(doc)
+    expect(library).toHaveBeenCalledOnce()
     expect(open).toHaveBeenCalledOnce()
-    // the browser closed without a choice: the card stays and nothing was edited
+    // the library closed without a choice: the card stays and nothing was edited
     expect($('[data-pe-start]')).not.toBeNull()
     expect(doc.history.steps).toHaveLength(0)
-    // a chosen picture is placed by the command as a layer, an edit, and the card goes
-    insert.mockImplementationOnce(async (ctx) => {
-      ctx.doc.addLayer(solid(40, 30, [255, 0, 0, 255]), 'Flowers · Woodcut', 'libraryInsert')
-    })
-    await fireEvent.click($('[data-pe-start-library]')!)
-    await vi.waitFor(() => expect(doc.layers).toHaveLength(2))
-    await vi.waitFor(() => expect($('[data-pe-start]')).toBeNull())
+    expect(doc.layers).toHaveLength(1)
+
+    // a host without a library (no shell): no Image library button
+    const bare = mountEditor({ start: { open } })
+    await waitFor(() => expect(bare.$('[data-pe-start-open]')).not.toBeNull())
+    expect(bare.$('[data-pe-start-library]')).toBeNull()
   })
 
   it('the start card has no Paste button and imports no library module', () => {
     expect(startCard).not.toMatch(/paste/i)
-    // the card only runs the Image menu's command, so the browser's module is the command's
-    // lazy import and never loads with the card, whatever the browser becomes
+    // the card only asks its host, so no library module loads with the card
     expect(startCard).not.toMatch(/\bimport\b[^\n]*library/i)
   })
 })

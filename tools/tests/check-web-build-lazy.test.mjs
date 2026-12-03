@@ -147,7 +147,7 @@ test("the library browser stays out of the image editor's first open", () => {
         '/r/packages/image-editor/src/ImageEditor.svelte',
         '/r/packages/image-editor/src/packs/library.ts',
       ],
-      'assets/browser.js': ['/r/packages/image-editor/src/library/LibraryBrowser.svelte'],
+      'assets/browser.js': ['/r/packages/image-editor/src/library/actions.ts'],
       'assets/picture-library.js': [
         '/r/packages/templates/src/picture-library.ts',
         '/r/packages/templates/src/picture-rank.ts',
@@ -162,10 +162,7 @@ test("the library browser stays out of the image editor's first open", () => {
       firstOpen: { image: ['assets/picture.js', file] },
     })
     assert.ok(errors.length >= 1)
-    assert.match(
-      errors.join(),
-      /first open: .*(library\/LibraryBrowser\.svelte|picture-library\.ts)/,
-    )
+    assert.match(errors.join(), /first open: .*(library\/actions\.ts|picture-library\.ts)/)
   }
 })
 

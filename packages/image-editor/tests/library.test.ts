@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The image library in the image editor (docs/spec/image-editor.md, Image library): the
-// library browser over a stand-in for the templates package's library module, Insert from
-// image library (Image menu) and New from image library (the shell's File menu offer).
+// The image library (docs/spec/image-editor.md, Image library; libraries.md): the picture
+// browser the shell's library shows, over a stand-in for the templates package's library
+// module; Insert from image library (the Image tab asks the shell, which sends the chosen
+// picture back) and New from image library (the shell's File menu offer).
 import { fireEvent, render } from '@testing-library/svelte'
 import type {} from '@gladoffice/ui/file-menu-host'
+import type { EditorContext, EditorHandle } from '@gladoffice/platform'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { PictureDoc } from '../src/doc'
-import ImageEditor from '../src/ImageEditor.svelte'
-import { library } from '../src/packs/library'
+import PictureBrowser from '../src/library/PictureBrowser.svelte'
 import type { BrowseHit, BrowseOptions } from '../src/library/source'
 import { ofPictureType } from '@gladoffice/templates/picture-records'
 import { clickMenu, mountEditor, solid, stubBrowser } from './harness'
@@ -139,36 +139,36 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-/** Image menu › Insert from image library, until the browser shows its first page */
-async function openBrowser($: (selector: string) => HTMLElement | null) {
-  await clickMenu($, 'image')
-  await fireEvent.click($('[data-pe-command-libraryInsert]')!)
-  // the browser's chunk loads on first use: the first time can take a while
+type Query = <T extends HTMLElement = HTMLElement>(selector: string) => T | null
+
+/** The picture browser as the shell shows it, until it shows its first page. */
+async function openBrowser(lang = 'en') {
+  const onpick = vi.fn()
+  const view = render(PictureBrowser, { props: { lang, onpick } })
+  const $: Query = <T extends HTMLElement = HTMLElement>(selector: string) =>
+    view.container.querySelector<T>(selector)
   await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy(), { timeout: 10_000 })
+  return { $, onpick }
 }
-const items = ($: (selector: string) => HTMLElement | null) => [
+const items = ($: Query) => [
   ...$('[data-pe-library-grid]')!.querySelectorAll<HTMLElement>('[data-pe-library-item]'),
 ]
 const lastOptions = () => browse.mock.calls.at(-1)![0]
 /** the gallery frame's rail: All, then the subject groups */
-const rail = ($: (selector: string) => HTMLElement | null) => [
-  ...$('[data-pe-library]')!.querySelectorAll<HTMLElement>(
-    '[data-gallery-frame] nav .category-link',
-  ),
+const rail = ($: Query) => [
+  ...$('[data-gallery-frame]')!.querySelectorAll<HTMLElement>('nav .category-link'),
 ]
 /** a rail entry's name and count */
 const entryText = (entry: HTMLElement) => entry.textContent!.replace(/\s+/g, ' ').trim()
 /** the name of the chosen rail entry */
-const current = ($: (selector: string) => HTMLElement | null) =>
-  $('[data-pe-library] [data-gallery-frame] nav [aria-current="page"] .category-name')?.textContent
+const current = ($: Query) =>
+  $('[data-gallery-frame] nav [aria-current="page"] .category-name')?.textContent
 /** the frame's status line */
-const status = ($: (selector: string) => HTMLElement | null) =>
-  $('[data-pe-library] [data-testid="pe-library-status"]')!.textContent!.trim()
+const status = ($: Query) => $('[data-testid="pe-library-status"]')!.textContent!.trim()
 
 describe('the library browser', () => {
   it('the library browser filters by kind, orientation, colour and transparent background', async () => {
-    const { $ } = mountEditor({ packs: [library] })
-    await openBrowser($)
+    const { $ } = await openBrowser()
     expect(lastOptions()).toEqual({ offset: 0, n: 60 })
     const kind = $<HTMLSelectElement>('[data-pe-library-kind] select')!
     expect([...kind.options].map((o) => o.text)).toEqual([
@@ -189,7 +189,7 @@ describe('the library browser', () => {
     await vi.waitFor(() =>
       expect(lastOptions()).toMatchObject({ kinds: ['texture'], orientation: 'portrait' }),
     )
-    expect($('[data-pe-library]')!.querySelectorAll('[data-pe-library-colour]')).toHaveLength(12)
+    expect($('[data-gallery-frame]')!.querySelectorAll('[data-pe-library-colour]')).toHaveLength(12)
     await fireEvent.click($('[data-pe-library-colour="red"]')!)
     expect($('[data-pe-library-colour="red"]')!.getAttribute('aria-pressed')).toBe('true')
     await vi.waitFor(() => expect(lastOptions()).toMatchObject({ colour: 'red' }))
@@ -215,42 +215,13 @@ describe('the library browser', () => {
     // a second click on a swatch takes its colour off
     await fireEvent.click($('[data-pe-library-colour="red"]')!)
     await vi.waitFor(() => expect(lastOptions().colour).toBeUndefined())
-    // Close leaves
-    await fireEvent.click($('[data-pe-library-close]')!)
-    await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
-  })
-
-  it("the library browser is a modal dialog of the gallery's size", async () => {
-    const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
-    const { $ } = mountEditor({ packs: [library] })
-    await openBrowser($)
-    const dialog = $('[data-pe-library]')!
-    expect(dialog).toBeInstanceOf(HTMLDialogElement)
-    expect(showModal).toHaveBeenCalledOnce()
-    expect((dialog as HTMLDialogElement).open).toBe(true)
-    expect(dialog.classList.contains('gallery-dialog')).toBe(true)
-    // no panel of the editor around it
-    expect(dialog.closest('[data-pe-dialog]')).toBeNull()
-    expect(dialog.querySelector('[data-gallery-frame]')).toBeTruthy()
-    expect(dialog.querySelector('h1')!.textContent).toBe('Insert from image library')
-    // the subject chips are gone: the rail replaces them
-    expect(dialog.querySelector('[data-pe-library-subject]')).toBeNull()
-    // Escape leaves
-    await fireEvent.keyDown(dialog, { key: 'Escape' })
-    await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
-    // a click on the backdrop (outside the dialog's box) leaves
-    await openBrowser($)
-    await fireEvent.click($('[data-pe-library]')!, { clientX: -10, clientY: -10 })
-    await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
-    // Close leaves
-    await openBrowser($)
-    await fireEvent.click($('[data-pe-library-close]')!)
-    await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
   })
 
   it('the library rail lists the subject groups with their counts', async () => {
-    const { $ } = mountEditor({ packs: [library] })
-    await openBrowser($)
+    const { $ } = await openBrowser()
+    expect($('h1')!.textContent!.trim()).toBe('Image library')
+    // the subject chips are gone: the rail replaces them
+    expect($('[data-pe-library-subject]')).toBeNull()
     await vi.waitFor(() =>
       expect(rail($).map(entryText)).toEqual(['All 150', 'Nature 75', 'Food and drink 75']),
     )
@@ -260,8 +231,7 @@ describe('the library browser', () => {
   })
 
   it('choosing a group keeps its pictures', async () => {
-    const { $ } = mountEditor({ packs: [library] })
-    await openBrowser($)
+    const { $ } = await openBrowser()
     await vi.waitFor(() => expect(rail($)).toHaveLength(3))
     await fireEvent.click(rail($)[2]!)
     await vi.waitFor(() => expect(lastOptions()).toEqual({ group: 'food', offset: 0, n: 60 }))
@@ -270,7 +240,7 @@ describe('the library browser', () => {
       items($).every((item) => Number(item.dataset.peLibraryItem!.slice(1, 4)) % 2 === 1),
     ).toBe(true)
     expect(current($)).toBe('Food and drink')
-    expect($('[data-pe-library] h1')!.textContent).toBe('Food and drink')
+    expect($('h1')!.textContent!.trim()).toBe('Food and drink')
     // the counts stay those of every group; All shows them all
     expect(rail($).map(entryText)).toEqual(['All 150', 'Nature 75', 'Food and drink 75'])
     expect(status($)).toBe('75 images')
@@ -285,8 +255,7 @@ describe('the library browser', () => {
   })
 
   it('the kind, orientation, colour and transparent filters narrow the grid and the counts', async () => {
-    const { $ } = mountEditor({ packs: [library] })
-    await openBrowser($)
+    const { $ } = await openBrowser()
     await vi.waitFor(() => expect(rail($)).toHaveLength(3))
     await fireEvent.click(rail($)[1]!)
     await fireEvent.change($('[data-pe-library-kind] select')!, { target: { value: 'texture' } })
@@ -328,30 +297,26 @@ describe('the library browser', () => {
   })
 
   it('Enter on a picture chooses it', async () => {
-    const { $, doc } = mountEditor({ packs: [library] })
-    await openBrowser($)
+    const { $, onpick } = await openBrowser()
     const picture = items($)[1]!
     picture.focus()
     await fireEvent.keyDown(picture, { key: 'Enter' })
-    await vi.waitFor(() => expect(doc.layers).toHaveLength(2))
-    expect(doc.layers[1]!.name).toBe('Drinks · Woodcut')
-    await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
+    expect(onpick).toHaveBeenCalledWith({
+      name: 'p001.webp',
+      url: 'https://pictures.test/p001.webp',
+      title: 'Drinks · Woodcut',
+    })
   })
 
   it('the text box searches after a pause in typing', async () => {
-    const { $ } = mountEditor({ packs: [library] })
-    await openBrowser($)
+    const { $ } = await openBrowser()
     const box = $<HTMLInputElement>('[data-pe-library-search]')!
     await fireEvent.input(box, { target: { value: 'p14' } })
     await vi.waitFor(() => expect(lastOptions()).toMatchObject({ query: 'p14', lang: 'en' }))
   })
 
   it("a picture's title is its subject and style in the interface language", async () => {
-    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
-    const result = render(ImageEditor, { props: { doc, lang: () => 'de', packs: [library] } })
-    const root = result.container.querySelector<HTMLElement>('[data-image-editor]')!
-    const $ = (selector: string) => root.querySelector<HTMLElement>(selector)
-    await openBrowser($)
+    const { $ } = await openBrowser('de')
     expect(fake.pictureNames).toHaveBeenLastCalledWith('de')
     const [first, second] = items($)
     expect(first!.getAttribute('aria-label')).toBe('Blumen · Holzschnitt')
@@ -368,8 +333,7 @@ describe('the library browser', () => {
   })
 
   it('the library browser shows 60 pictures and more as it scrolls', async () => {
-    const { $ } = mountEditor({ packs: [library] })
-    await openBrowser($)
+    const { $ } = await openBrowser()
     expect(items($)).toHaveLength(60)
     nearEnd()
     await vi.waitFor(() => expect(items($)).toHaveLength(120))
@@ -388,26 +352,12 @@ describe('the library browser', () => {
 })
 
 describe('insert and open', () => {
-  it('insert from the image library adds a fitted layer as one undo step and chooses Move', async () => {
-    const { $, doc } = mountEditor({ packs: [library] })
-    await openBrowser($)
-    const steps = doc.history.steps.length
-    await fireEvent.click(items($)[1]!)
-    await vi.waitFor(() => expect(doc.layers).toHaveLength(2))
-    expect($('[data-pe-library]')).toBeNull()
-    const layer = doc.layers[1]!
-    expect(layer.name).toBe('Drinks · Woodcut')
-    expect(doc.active).toBe(1)
-    // 80 × 60 scaled down into the 40 × 30 picture
-    expect([layer.pixels.width, layer.pixels.height]).toEqual([40, 30])
-    expect([...layer.pixels.data.subarray(0, 4)]).toEqual([255, 0, 0, 255])
-    expect(doc.history.steps).toHaveLength(steps + 1)
-    expect(doc.history.steps.at(-1)!.label).toBe('libraryInsert')
-    await vi.waitFor(() =>
-      expect($('[data-pe-tool][aria-pressed="true"]')!.getAttribute('data-pe-tool')).toBe('move'),
-    )
-    doc.undo()
-    expect(doc.layers).toHaveLength(1)
+  it('the Edit image modal has no Insert from image library', async () => {
+    // the editor's default packs (the modal's): no row, nothing to open a library with
+    const { $ } = mountEditor({ packs: (await import('../src/packs')).PACKS })
+    await clickMenu($, 'image')
+    expect($('[data-pe-command-fit-canvas], [data-pe-fit-canvas]')).toBeTruthy()
+    expect($('[data-pe-command-libraryInsert]')).toBeNull()
   })
 
   it("New from image library… is the shell's File menu offer, under New, not a row of its own", async () => {
@@ -454,19 +404,15 @@ describe('insert and open', () => {
     container.remove()
   })
 
-  it('the library button inserts the chosen picture as a new layer in one undo step', async () => {
-    const bytes = new Uint8Array([82, 73, 70, 70, 1, 2, 3, 4])
-    vi.stubGlobal('fetch', async () => ({
-      ok: true,
-      blob: async () => new Blob([bytes], { type: 'image/webp' }),
-    }))
+  /** an Image tab as the shell mounts it, with the shell's library opener */
+  async function imageTab(openLibrary?: EditorContext['openLibrary']) {
     for (const name of ['showPopover', 'hidePopover'] as const)
       Object.defineProperty(HTMLElement.prototype, name, { configurable: true, value() {} })
-    const openNew = vi.fn()
     const { mountEditor: mountTab } = await import('../src/shell.svelte')
     const container = document.createElement('div')
     document.body.append(container)
-    const handle = await mountTab(container, {
+    const openNew = vi.fn()
+    const handle: EditorHandle = await mountTab(container, {
       lang: 'en',
       platform: {} as never,
       onDirty() {},
@@ -474,9 +420,19 @@ describe('insert and open', () => {
       request() {},
       openNew,
       exportFile: async () => false,
+      ...(openLibrary ? { openLibrary } : {}),
     })
     const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
-    const layers = () => container.querySelectorAll('[data-pe-layer]').length
+    const done = () => {
+      handle.dispose()
+      container.remove()
+    }
+    return { handle, $, container, openNew, done }
+  }
+
+  it("Insert from image library opens the shell's image library to insert here", async () => {
+    const openLibrary = vi.fn()
+    const { $, done } = await imageTab(openLibrary)
     // the button right after Quick access (docs/spec/shell.md, Editor families › Library button)
     const button = await vi.waitFor(() => {
       const found = $('[data-pe-library-button]')
@@ -484,26 +440,57 @@ describe('insert and open', () => {
       return found!
     })
     expect(button.getAttribute('title')).toBe('Insert from image library')
-    await vi.waitFor(() => expect(layers()).toBe(1))
     await fireEvent.click(button)
-    // the browser opens in its Insert mode
-    await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy(), { timeout: 10_000 })
-    expect($('[data-pe-library] h1')!.textContent).toBe('Insert from image library')
-    await fireEvent.click($('[data-pe-library-item="p001.webp"]')!)
-    await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
-    // a new layer of this image, not a new tab; one undo step takes it out again
-    await vi.waitFor(() => expect(layers()).toBe(2))
+    expect(openLibrary).toHaveBeenLastCalledWith('pictures', { insert: true })
+    // the Image menu's row asks the same; no browser of the editor's own
+    await clickMenu($, 'image')
+    await fireEvent.click($('[data-pe-command-libraryInsert]')!)
+    expect(openLibrary).toHaveBeenCalledTimes(2)
+    expect(openLibrary).toHaveBeenLastCalledWith('pictures', { insert: true })
+    expect($('dialog.gallery-dialog')).toBeNull()
+    done()
+    // a host without the shell's libraries: neither the button nor the row
+    const bare = await imageTab()
+    await vi.waitFor(() => expect(bare.$('[data-pe-layer]')).toBeTruthy())
+    expect(bare.$('[data-pe-library-button]')).toBeNull()
+    await clickMenu(bare.$, 'image')
+    expect(bare.$('[data-pe-command-libraryInsert]')).toBeNull()
+    bare.done()
+  })
+
+  it('a library picture sent to the Image tab is a fitted layer, one undo step, Move chosen', async () => {
+    const { handle, $, container, openNew, done } = await imageTab(vi.fn())
+    const layers = () => container.querySelectorAll('[data-pe-layer]')
+    await vi.waitFor(() => expect(layers()).toHaveLength(1))
+    await handle.insertLibraryItem!({
+      library: 'pictures',
+      file: {
+        id: 'p001',
+        name: 'p001.webp',
+        bytes: new Uint8Array([82, 73, 70, 70]),
+        mimeType: 'image/webp',
+        lastModified: 1,
+      },
+      name: 'Drinks · Woodcut',
+    })
+    // a new layer of this image named after the picture, not a new tab
+    await vi.waitFor(() => expect(layers()).toHaveLength(2))
+    expect(container.querySelector('[data-pe-layer].pe-active')!.textContent).toContain(
+      'Drinks · Woodcut',
+    )
     expect(openNew).not.toHaveBeenCalled()
+    await vi.waitFor(() =>
+      expect($('[data-pe-tool][aria-pressed="true"]')!.getAttribute('data-pe-tool')).toBe('move'),
+    )
+    // one undo step takes it out again
     await fireEvent.click($('[data-command="quick.undo"]')!)
-    await vi.waitFor(() => expect(layers()).toBe(1))
-    handle.dispose()
-    container.remove()
+    await vi.waitFor(() => expect(layers()).toHaveLength(1))
+    done()
   })
 })
 
 describe('the picture browser', () => {
   it('the picture browser takes its category and search from its host and reports changes', async () => {
-    const { default: PictureBrowser } = await import('../src/library/PictureBrowser.svelte')
     const onView = vi.fn()
     const onpick = vi.fn()
     const view = render(PictureBrowser, {
@@ -562,7 +549,6 @@ describe('the picture browser', () => {
   })
 
   it("the picture browser's Type select filters the grid and reports the type", async () => {
-    const { default: PictureBrowser } = await import('../src/library/PictureBrowser.svelte')
     const onView = vi.fn()
     const view = render(PictureBrowser, {
       props: { lang: 'en', type: 'painted', onView, onpick: vi.fn() },

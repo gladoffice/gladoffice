@@ -59,9 +59,7 @@ it('the former from is read as new', () => {
     params: 'style=world',
     origin: { new: 'tab-1' },
   })
-  expect(withOrigin('#/templates?q=a&from=old', { new: 'tab-1' })).toBe(
-    '#/templates?q=a&new=tab-1',
-  )
+  expect(withOrigin('#/templates?q=a&from=old', { new: 'tab-1' })).toBe('#/templates?q=a&new=tab-1')
 })
 
 it("the image library's address round-trips its type", () => {
@@ -127,8 +125,8 @@ it('unknown parameters and a tab that is not open are dropped', () => {
 
 it("the tabs that can insert a library's items", () => {
   const can = (library: (typeof OVERLAY_LIBRARIES)[number]) =>
-    ['image', 'svg', 'audio', 'design', 'slides', 'docs', 'sheets', 'music', 'pdf'].filter(
-      (kind) => canInsertLibrary(library, kind),
+    ['image', 'svg', 'audio', 'design', 'slides', 'docs', 'sheets', 'music', 'pdf'].filter((kind) =>
+      canInsertLibrary(library, kind),
     )
   // the item's own editor and the design editors (Design, Slides, Website & App, Video)
   expect(can('pictures')).toEqual(['image', 'design', 'slides'])

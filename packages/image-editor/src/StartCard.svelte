@@ -4,7 +4,12 @@
   import type { EditorState } from './editor/state.svelte'
 
   /** Start drawing: the blank picture at the chosen size and background, not an undo step */
-  export function startDrawing(ed: EditorState, width: number, height: number, transparent: boolean) {
+  export function startDrawing(
+    ed: EditorState,
+    width: number,
+    height: number,
+    transparent: boolean,
+  ) {
     ed.starting = false
     const first = blank(width, height)
     if (!transparent) first.data.fill(255)
@@ -30,7 +35,8 @@
   }: {
     t: (key: Key, params?: Record<string, string | number>) => string
     onOpen: () => void
-    onLibrary: () => void
+    /** the host's image library for this blank tab; none: no Image library button */
+    onLibrary?: () => void
     onDraw: (width: number, height: number, transparent: boolean) => void
   } = $props()
 
@@ -44,7 +50,9 @@
   let width = $state(1200)
   let height = $state(800)
   let background = $state<'white' | 'transparent'>('white')
-  const preset = $derived(PRESETS.some(([w, h]) => w === width && h === height) ? `${width}x${height}` : '')
+  const preset = $derived(
+    PRESETS.some(([w, h]) => w === width && h === height) ? `${width}x${height}` : '',
+  )
 
   const side = (n: number) => Math.min(MAX_SIDE, Math.max(1, Math.round(n)))
   /** a number typed in a field (an empty or half-typed field changes nothing) */
@@ -58,8 +66,15 @@
 <section class="pe-start" aria-labelledby={headingId} data-pe-start>
   <h2 id={headingId}>{t('newImage')}</h2>
   <div class="pe-start-actions">
-    <button type="button" class="pe-text-button" onclick={onOpen} data-pe-start-open>{t('openImage')}</button>
-    <button type="button" class="pe-text-button" onclick={onLibrary} data-pe-start-library>{t('libraryButton')}</button>
+    <button type="button" class="pe-text-button" onclick={onOpen} data-pe-start-open
+      >{t('openImage')}</button
+    >
+    {#if onLibrary}<button
+        type="button"
+        class="pe-text-button"
+        onclick={onLibrary}
+        data-pe-start-library>{t('libraryButton')}</button
+      >{/if}
   </div>
   <div class="pe-start-size">
     <label
@@ -80,11 +95,27 @@
     >
     <label
       >{t('width')}
-      <input type="number" class="pe-number" min="1" max={MAX_SIDE} value={width} oninput={(e) => typed(e, (n) => (width = n))} data-pe-start-width /></label
+      <input
+        type="number"
+        class="pe-number"
+        min="1"
+        max={MAX_SIDE}
+        value={width}
+        oninput={(e) => typed(e, (n) => (width = n))}
+        data-pe-start-width
+      /></label
     >
     <label
       >{t('height')}
-      <input type="number" class="pe-number" min="1" max={MAX_SIDE} value={height} oninput={(e) => typed(e, (n) => (height = n))} data-pe-start-height /></label
+      <input
+        type="number"
+        class="pe-number"
+        min="1"
+        max={MAX_SIDE}
+        value={height}
+        oninput={(e) => typed(e, (n) => (height = n))}
+        data-pe-start-height
+      /></label
     >
     <label
       >{t('background')}
@@ -94,8 +125,11 @@
       </select></label
     >
   </div>
-  <button type="button" class="pe-text-button pe-primary" onclick={() => onDraw(width, height, background === 'transparent')} data-pe-start-draw
-    >{t('startDrawing')}</button
+  <button
+    type="button"
+    class="pe-text-button pe-primary"
+    onclick={() => onDraw(width, height, background === 'transparent')}
+    data-pe-start-draw>{t('startDrawing')}</button
   >
 </section>
 

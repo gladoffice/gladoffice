@@ -14,6 +14,7 @@ import {
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { PACKS } from '../src/packs'
+import { libraryPack } from '../src/packs/library'
 import { mountEditor as mountTab } from '../src/shell.svelte'
 import { mountEditor, stubBrowser } from './harness'
 
@@ -26,10 +27,10 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-/** the bare editor with every pack, and its adapter */
+/** the bare editor with every pack the Image tab has (the library's too), and its adapter */
 async function adapter() {
   const mounted = mountEditor({
-    packs: PACKS,
+    packs: [...PACKS, libraryPack(() => {})],
     target: document.body.appendChild(document.createElement('div')),
     openPicture: async () => null,
   })
