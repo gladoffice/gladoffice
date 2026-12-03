@@ -71,6 +71,8 @@ export interface LibraryPiece {
   collection?: Collection
   /** Worldwide public familiarity, 0–100; absent means 0 (generated originals). */
   popularity?: number
+  /** the languages its folder's `lyrics/<lang>.json` has its words in; absent when none */
+  lyrics?: string[]
 }
 
 export interface LibraryCatalog {
@@ -80,8 +82,6 @@ export interface LibraryCatalog {
   authors: string[]
   /** the languages with an `i18n/<lang>.json` of names and descriptions */
   nameLangs: string[]
-  /** the languages with a `lyrics/<lang>.json` of sung words; absent when none */
-  lyricLangs?: string[]
   /** the shards beside the main files; absent when there is none, and in a shard's own file */
   shards?: LibraryShardRef[]
   /** in display order: by group, then region, then name; empty in a shard's file */
@@ -152,10 +152,13 @@ export interface LibraryNames {
   pieces: Record<string, [string, string]>
 }
 
-/** `lyrics/<lang>.json` (and `translations/lyrics/`): per piece, one syllable per sung note */
+/** A song's words in one language: per section id, the editor's lyric text for verse 1. */
+export type SongLyrics = Record<string, string>
+
+/** `lyrics/<lang>.json` (and `translations/lyrics/<lang>.json`): per piece id, its words */
 export interface LibraryLyrics {
   license: string
-  pieces: Record<string, string[]>
+  pieces: Record<string, SongLyrics>
 }
 
 /**

@@ -896,6 +896,9 @@
         "required": true,
         "type": "string"
       },
+      "lang": {
+        "type": "string"
+      },
       "out": {
         "type": "string"
       }
@@ -27584,6 +27587,9 @@
         },
         "id": {
           "required": true,
+          "type": "string"
+        },
+        "lang": {
           "type": "string"
         },
         "out": {

@@ -11,6 +11,7 @@ import type {
   LibraryCatalog,
   LibraryLyrics,
   LibraryNames,
+  SongLyrics,
   LibraryPiece,
   LibrarySearchData,
   LibraryTerms,
@@ -125,25 +126,38 @@ export class LibraryFiles {
   terms(lang: string): Promise<LibraryTerms | null> {
     return this.json<LibraryTerms>(`terms/${lang}.json`).catch(() => null)
   }
-  /** the sung words in `lang`, or null when the library has none in it (Lyrics) */
-  async lyrics(lang: string): Promise<LibraryLyrics | null> {
-    const langs = (await this.catalog()).lyricLangs ?? []
-    return langs.includes(lang) ? this.json<LibraryLyrics>(`lyrics/${lang}.json`) : null
+  /**
+   * a song's words in `lang` (Lyrics), from its own folder's lyrics file, fetched only when
+   * its catalogue entry lists `lang`; otherwise, or when the file fails, null
+   */
+  private async words(id: string, lang: string): Promise<SongLyrics | null> {
+    const main = await this.catalog()
+    let path = ''
+    let piece = main.pieces.find((entry) => entry.id === id)
+    for (const shard of piece ? [] : await this.shards()) {
+      piece = shard.catalog.pieces.find((entry) => entry.id === id)
+      if (piece) {
+        path = shard.path
+        break
+      }
+    }
+    if (!piece?.lyrics?.includes(lang)) return null
+    const file = await this.json<LibraryLyrics>(`${path}lyrics/${lang}.json`).catch(() => null)
+    return file?.pieces[id] ?? null
   }
   /**
    * a piece's `.gladmusic` text (not cached here: the service worker keeps it); with `lang`,
    * that language's words in verse 1 when the library has them (Lyrics)
    */
   async piece(id: string, lang?: string): Promise<string> {
-    const [response, lyrics] = await Promise.all([
+    const [response, words] = await Promise.all([
       this.fetcher(musicLibraryUrl(pieceFile(encodeURIComponent(id)))),
-      lang ? this.lyrics(lang).catch(() => null) : null,
+      lang ? this.words(id, lang).catch(() => null) : null,
     ])
     if (!response.ok) throw new Error(`${id}: HTTP ${response.status}`)
     const text = await response.text()
-    const syllables = lyrics?.pieces[id]
-    if (!syllables) return text
+    if (!words) return text
     const { withLyrics } = await import('./lyrics')
-    return withLyrics(text, syllables)
+    return withLyrics(text, words)
   }
 }

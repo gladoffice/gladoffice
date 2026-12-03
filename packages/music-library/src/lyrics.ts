@@ -1,77 +1,60 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * A library song's words in another language (docs/spec/music-library.md, Lyrics in the
- * interface language): one syllable per sounding note of the lyric track, written as the
- * file writes a lyric (`Hap-`, `-py`, `-kle-`, `friend_`, `""` for none), put into verse 1.
- * Loaded only when a lyrics file has the piece.
+ * interface language): per section, the words in the editor's lyric text (`Hap-py birth-day
+ * dear friend_ …`), written into verse 1 of the song's lyric voice by the `setLyrics` op, so
+ * grace notes, tied notes and rests are skipped exactly as when a person types them. Loaded
+ * only when a lyrics file has the piece.
  */
-import type { Lyric, MusicDoc, NoteEvent } from '@gladoffice/music-core'
-import { readMusicText, writeMusicText } from '@gladoffice/music-core/file-text'
+import { applyMusicOps, readMusicFile, writeMusicText, type MusicDoc } from '@gladoffice/music-core'
+import type { SongLyrics } from './catalog'
 
-/** The lyric track's sounding notes in bar order, or null when no track has a verse 1 lyric. */
-function lyricNotes(doc: MusicDoc): NoteEvent[] | null {
-  const sung = (event: NoteEvent) => event.lyric?.some((l) => (l.verse ?? 1) === 1)
-  const bars = doc.sections.flatMap((section) => section.bars)
-  for (const track of doc.tracks) {
-    if (track.kind !== 'notes') continue
-    const notes = bars.flatMap((bar) => bar.notes[track.id] ?? []).filter((e) => e.pitch !== null)
-    if (notes.some(sung)) return notes
-  }
+/** The track and voice of the first verse 1 syllable, or null in a piece without words. */
+function lyricVoice(doc: MusicDoc): { track: string; voice: number } | null {
+  for (const section of doc.sections)
+    for (const bar of section.bars)
+      for (const track of doc.tracks)
+        for (const event of bar.notes[track.id] ?? [])
+          if (event.lyric?.some((l) => (l.verse ?? 1) === 1))
+            return { track: track.id, voice: event.voice ?? 1 }
   return null
 }
 
-/** A syllable as the file writes it, as a verse 1 lyric; null for `""`. */
-export function readSyllable(token: string): Lyric | null {
-  let text = token
-  const extend = text.endsWith('_')
-  if (extend) text = text.slice(0, -1)
-  const before = text.length > 1 && text.startsWith('-')
-  const after = text.length > 1 && text.endsWith('-')
-  text = text.slice(before ? 1 : 0, after ? -1 : undefined)
-  if (!text) return null
-  const syllabic = before && after ? 'middle' : before ? 'end' : after ? 'begin' : undefined
-  return { text, ...(syllabic ? { syllabic } : {}), ...(extend ? { extend: true } : {}) }
-}
-
-/** A verse 1 lyric as the file writes it (the inverse of `readSyllable`). */
-function writeSyllable(lyric: Lyric | undefined): string {
-  if (!lyric) return ''
-  const { text, syllabic, extend } = lyric
-  const before = syllabic === 'middle' || syllabic === 'end' ? '-' : ''
-  const after = syllabic === 'middle' || syllabic === 'begin' ? '-' : ''
-  return `${before}${text}${after}${extend ? '_' : ''}`
-}
-
-/** The piece's own verse 1, one syllable per note of its lyric track; null without lyrics. */
-export function verseOne(doc: MusicDoc): string[] | null {
-  return (
-    lyricNotes(doc)?.map((note) => writeSyllable(note.lyric?.find((l) => (l.verse ?? 1) === 1))) ??
-    null
-  )
+/**
+ * The score with `words` as verse 1 of its lyric voice, the other verses kept; null when it
+ * has no words or `words` does not fit (a section it lacks, more syllables than notes).
+ */
+export function withVerseOne(doc: MusicDoc, words: SongLyrics): MusicDoc | null {
+  const at = lyricVoice(doc)
+  if (!at) return null
+  const cleared = structuredClone(doc)
+  for (const section of cleared.sections)
+    for (const bar of section.bars)
+      for (const event of bar.notes[at.track] ?? []) {
+        if ((event.voice ?? 1) !== at.voice || !event.lyric) continue
+        const others = event.lyric.filter((l) => (l.verse ?? 1) !== 1)
+        if (others.length) event.lyric = others
+        else delete event.lyric
+      }
+  const ops = Object.entries(words).map(([section, text]) => ({
+    op: 'setLyrics',
+    section,
+    bar: 1,
+    track: at.track,
+    ...(at.voice !== 1 ? { voice: at.voice } : {}),
+    text,
+  }))
+  const result = applyMusicOps(cleared, ops)
+  return 'failure' in result ? null : result.doc
 }
 
 /**
- * The score with `syllables` as verse 1 of its lyric track, the other verses kept; the score
- * unchanged when it has no lyric track or `syllables` is not one per note.
+ * `withVerseOne` on a `.gladmusic` text; the text as it is when the words do not fit or the
+ * file is of a newer minor version (rewriting it would drop what this version cannot read).
  */
-export function withVerseOne(doc: MusicDoc, syllables: readonly string[]): MusicDoc {
-  const notes = lyricNotes(doc)
-  if (!notes || notes.length !== syllables.length) return doc
-  const copy = structuredClone(doc)
-  const target = lyricNotes(copy)!
-  target.forEach((note, i) => {
-    const others = (note.lyric ?? []).filter((l) => (l.verse ?? 1) !== 1)
-    const own = readSyllable(syllables[i]!)
-    const lyric = own ? [own, ...others] : others
-    if (lyric.length) note.lyric = lyric
-    else delete note.lyric
-  })
-  return copy
-}
-
-/** `withVerseOne` on a `.gladmusic` text. */
-export function withLyrics(text: string, syllables: readonly string[]): string {
-  const doc = readMusicText(text)
-  const sung = withVerseOne(doc, syllables)
-  return sung === doc ? text : writeMusicText(sung)
+export function withLyrics(text: string, words: SongLyrics): string {
+  const { doc, newer } = readMusicFile(text)
+  if (newer) return text
+  const sung = withVerseOne(doc, words)
+  return sung ? writeMusicText(sung) : text
 }

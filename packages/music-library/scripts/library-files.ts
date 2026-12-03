@@ -13,6 +13,7 @@ import {
   isShardPiece,
   type Collection,
   type LibraryCatalog,
+  type LibraryLyrics,
   type LibraryPiece,
   type LibrarySearchData,
   type LibraryShardRef,
@@ -23,7 +24,7 @@ import {
 } from '../src/catalog'
 import { moodTags, pieceMoods } from '../src/moods'
 import { pieceTags } from '../src/tags'
-import { LICENSE, PACKAGE, lyricsFiles, namesFiles } from './names'
+import { CONTENT_LICENSE, LICENSE, PACKAGE, namesFiles, readLyrics } from './names'
 import { writeTerms } from './terms'
 
 /** one piece per line, so a re-import's diff shows what changed */
@@ -92,6 +93,7 @@ function writeFolder(
   pieces: { piece: LibraryPiece; author: string }[],
   styles: LibraryStyle[],
   descriptions: Record<string, string>,
+  allLyrics: ReadonlyMap<string, LibraryLyrics>,
   shards: LibraryShardRef[] = [],
 ): FolderSizes {
   mkdirSync(folder, { recursive: true })
@@ -104,22 +106,29 @@ function writeFolder(
       ]),
     ),
   )
-  const lyrics = lyricsFiles(new Set(pieces.map(({ piece }) => piece.id)))
+  // this folder's songs in each language (Lyrics in the interface language)
+  const ids = new Set(pieces.map(({ piece }) => piece.id))
+  const lyrics = new Map<string, LibraryLyrics['pieces']>()
+  for (const [lang, file] of allLyrics) {
+    const own = Object.entries(file.pieces).filter(([id]) => ids.has(id))
+    if (own.length) lyrics.set(lang, Object.fromEntries(own))
+  }
+  const sung = (id: string) => [...lyrics].filter(([, own]) => own[id]).map(([lang]) => lang)
   const catalogText = linesJson(
     {
       license: LICENSE,
       version: 1,
       authors,
       nameLangs: [...names.keys()],
-      ...(lyrics.size ? { lyricLangs: [...lyrics.keys()] } : {}),
       ...(shards.length ? { shards } : {}),
       styles,
     },
     'pieces',
     // the tags go to search.json (Served files)
-    pieces.map(({ piece: { tags: _, ...piece }, author }) => ({
+    pieces.map(({ piece: { tags: _, lyrics: _old, ...piece }, author }) => ({
       ...piece,
       author: authors.indexOf(author),
+      ...(sung(piece.id).length ? { lyrics: sung(piece.id) } : {}),
     })),
   )
   writeFileSync(join(folder, 'catalog.json'), catalogText)
@@ -139,10 +148,10 @@ function writeFolder(
   }
   rmSync(join(folder, 'lyrics'), { recursive: true, force: true })
   if (lyrics.size) mkdirSync(join(folder, 'lyrics'))
-  for (const [lang, file] of lyrics)
+  for (const [lang, own] of lyrics)
     writeFileSync(
       join(folder, 'lyrics', `${lang}.json`),
-      linesObject({ license: LICENSE }, 'pieces', file.pieces),
+      linesObject({ license: CONTENT_LICENSE }, 'pieces', own),
     )
   return sizes
 }
@@ -157,6 +166,8 @@ export function writeIndex(
   descriptions: Record<string, string>,
   library = join(PACKAGE, 'library'),
 ): IndexSizes {
+  // read and checked before any served file is removed (a bad delivery changes nothing)
+  const lyrics = readLyrics()
   const styleOrder = new Map(catalog.styles.map((style, i) => [style.id, i]))
   const category = (piece: LibraryPiece) =>
     piece.collection ? COLLECTIONS.indexOf(piece.collection) : COLLECTIONS.length
@@ -178,10 +189,13 @@ export function writeIndex(
     if (!own.length) continue
     const ref = { collection, path, pieces: own.length }
     shards.push(ref)
-    shardSizes.push({ ...ref, ...writeFolder(join(library, path), own, [], descriptions) })
+    shardSizes.push({
+      ...ref,
+      ...writeFolder(join(library, path), own, [], descriptions, lyrics),
+    })
   }
   const main = pieces.filter(({ piece }) => !isShardPiece(piece))
-  const sizes = writeFolder(library, main, catalog.styles, descriptions, shards)
+  const sizes = writeFolder(library, main, catalog.styles, descriptions, lyrics, shards)
   writeTerms(library)
   return { ...sizes, shards: shardSizes }
 }

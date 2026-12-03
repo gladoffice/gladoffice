@@ -10,6 +10,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 // the interface's converter, in template-text mode (a path outside its dictionaries)
 import { toTraditional } from '../../../tools/zh-tw.mjs'
+import { splitLyrics } from '@gladoffice/music-core'
 import type { LibraryLyrics, LibraryNames } from '../src/catalog'
 
 export const PACKAGE = join(import.meta.dirname, '..')
@@ -54,31 +55,55 @@ export function readTranslations(lang: string, root = PACKAGE): TranslationFile 
   return JSON.parse(readFileSync(path, 'utf8')) as TranslationFile
 }
 
+/** Score content's licence: the words copied into a score are CC0, as the scores are. */
+export const CONTENT_LICENSE = 'SPDX-License-Identifier: CC0-1.0'
+
 /**
- * The served lyrics files (Lyrics in the interface language): per language of
- * `translations/lyrics/` but English (the pieces' own verse 1), its entries for `ids`;
- * zh-TW converted from zh. Languages without one are left out.
+ * Every language's song words of `translations/lyrics/` but English (the pieces' own verse 1,
+ * `en.json` its source), zh-TW converted from zh line by line (Lyrics in the interface
+ * language). Throws, before anything is written, on a file that does not parse, an entry of a
+ * piece or section `en.json` lacks, or a section whose syllables and held notes are not as many
+ * as the English ones.
  */
-export function lyricsFiles(ids: ReadonlySet<string>, root = PACKAGE): Map<string, LibraryLyrics> {
+export function readLyrics(root = PACKAGE): Map<string, LibraryLyrics> {
   const folder = join(root, 'translations', 'lyrics')
   const files = new Map<string, LibraryLyrics>()
   if (!existsSync(folder)) return files
+  const read = (file: string): LibraryLyrics['pieces'] => {
+    const data = JSON.parse(readFileSync(join(folder, file), 'utf8')) as Partial<LibraryLyrics>
+    if (data.license !== CONTENT_LICENSE) throw new Error(`lyrics/${file}: licence must be CC0`)
+    if (!data.pieces || typeof data.pieces !== 'object')
+      throw new Error(`lyrics/${file}: no pieces`)
+    return data.pieces
+  }
+  const english = read('en.json')
+  const steps = (text: unknown) => (typeof text === 'string' ? splitLyrics(text).length : -1)
   for (const file of readdirSync(folder).sort()) {
     const lang = file.replace(/\.json$/, '')
     if (lang === 'en' || lang === 'zh-TW' || !file.endsWith('.json')) continue
-    const { pieces } = JSON.parse(readFileSync(join(folder, file), 'utf8')) as LibraryLyrics
-    const own = Object.fromEntries(Object.entries(pieces).filter(([id]) => ids.has(id)))
-    if (!Object.keys(own).length) continue
-    files.set(lang, { license: LICENSE, pieces: own })
+    const pieces = read(file)
+    for (const [id, words] of Object.entries(pieces)) {
+      const own = english[id]
+      if (!own) throw new Error(`lyrics/${file}: ${id} has no English words in en.json`)
+      for (const [section, text] of Object.entries(words ?? {}))
+        if (own[section] === undefined || steps(text) !== steps(own[section]))
+          throw new Error(
+            `lyrics/${file}: ${id} section ${section}: ${steps(text)} notes, English ${steps(own[section])}`,
+          )
+    }
+    if (!Object.keys(pieces).length) continue
+    files.set(lang, { license: CONTENT_LICENSE, pieces })
     if (lang === 'zh') {
       const path = 'packages/music-library/translations/lyrics/zh.json'
       const traditional = Object.fromEntries(
-        Object.entries(own).map(([id, syllables]) => [
+        Object.entries(pieces).map(([id, words]) => [
           id,
-          syllables.map((s) => toTraditional(s, path)),
+          Object.fromEntries(
+            Object.entries(words).map(([section, text]) => [section, toTraditional(text, path)]),
+          ),
         ]),
       )
-      files.set('zh-TW', { license: LICENSE, pieces: traditional })
+      files.set('zh-TW', { license: CONTENT_LICENSE, pieces: traditional })
     }
   }
   return files

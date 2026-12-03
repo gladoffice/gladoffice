@@ -30,6 +30,7 @@
 
 ### Added
 
+- `music open --lang <code>` (MCP `music_library_open.lang`): a library song's sung words in that language when the library has them, else its own (docs/spec/music-library.md, Lyrics in the interface language).
 - `design search --lang <code>` (MCP `design_templates.lang`): the query's language; templates named in it come first (default `en`).
 - The music op `transcribeAudio` (alias `transcribe_audio`, group clipboard) writes a hummed or sung melody from an audio file into a section, bar and track (docs/spec/music/hum.md).
 - `svg read` (MCP `svg_read`) of a whole drawing lists animation `checks` (`bone_spin`, `ik_out_of_reach`, `foot_slide`, `redundant_keys`, each with a `fix` op where one op fixes it) and a next-step `hint` for a half-made rig; `svg apply` puts the checks a batch brought in into `detail.checks`. Bone and key errors end with `Try: {…}`, a correct op to copy. Warnings only: nothing is refused because of them (docs/spec/svg-bones.md, Checks for agents).
