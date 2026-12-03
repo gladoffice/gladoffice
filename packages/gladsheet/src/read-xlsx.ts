@@ -318,12 +318,14 @@ const localOf = (name: string) => name.slice(name.indexOf(':') + 1)
 
 /**
  * `e` and its descendants renamed into `prefix` (SpreadsheetML's prefix where they go), their
- * own namespace declarations dropped: `<si>` content is SpreadsheetML throughout.
+ * own declarations of SpreadsheetML (and of the default namespace) dropped: `<si>` content is
+ * SpreadsheetML throughout. Another namespace's declaration stays, so a vendor attribute
+ * declared on its element keeps its prefix bound.
  */
 const inPrefix = (e: XEl, prefix: string): XEl => ({
   ...e,
   name: prefix + localOf(e.name),
-  attrs: e.attrs.filter(([k]) => k !== 'xmlns' && !k.startsWith('xmlns:')),
+  attrs: e.attrs.filter(([k, v]) => k !== 'xmlns' && !(k.startsWith('xmlns:') && SML_NS.has(v))),
   kids: e.kids.map((k) => (k.t === 'el' ? inPrefix(k, prefix) : k)),
 })
 

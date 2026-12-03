@@ -224,6 +224,11 @@ describe('regressions', () => {
       'mixed-prefix',
       `<sst xmlns="${MAIN_NS}" xmlns:x="${MAIN_NS}" count="1" uniqueCount="1"><si><x:t>Hello</x:t></si></sst>`,
     ],
+    // and a rich-text run with a vendor attribute whose namespace is declared on the run
+    [
+      'mixed-prefix rich-text',
+      `<sst xmlns="${MAIN_NS}" xmlns:x="${MAIN_NS}" count="1" uniqueCount="1"><si><x:r xmlns:v="urn:example:vendor" v:tag="1"><x:t>Hello</x:t></x:r></si></sst>`,
+    ],
   ])('a %s shared-string table comes back as valid XML', (_, sst) => {
     const z = unzipSync(xlsxOf({ sheets: [{ name: 'S', cells: { A1: 1 } }] }))
     z['xl/worksheets/sheet1.xml'] = strToU8(
@@ -251,7 +256,9 @@ describe('regressions', () => {
     const table = strFromU8(back['xl/sharedStrings.xml']!)
     // every prefix used is declared: the table's own root declares only the default namespace
     expect(table).not.toMatch(/<x:/)
-    expect(table).toContain('<si><t>Hello</t></si>')
+    expect(table).toMatch(/<si>(?:<r[^>]*>)?<t>Hello<\/t>/)
+    for (const [, prefix] of table.matchAll(/[<\s]([\w.-]+):[\w.-]+(?=[\s=/>])/g))
+      if (prefix !== 'xmlns' && prefix !== 'xml') expect(table).toContain(`xmlns:${prefix}=`)
   })
 
   it('only SpreadsheetML cells are turned inline, not an extension element of the same name', () => {
