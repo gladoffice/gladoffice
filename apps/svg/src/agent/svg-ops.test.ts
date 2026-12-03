@@ -669,6 +669,26 @@ describe('svg op catalog', () => {
       // the example is an op that applies as it is
       run(project, [JSON.parse(example![1]!)])
     }
+    // an op on existing keys suggests only a bone track that has them (review 2026-12-04)
+    const bare = applySvgOpsWith(project, [
+      { op: 'removeTrack', bone: 'foot', property: 'fillColor' },
+    ])
+    if (!('failure' in bare)) throw new Error('accepted removeTrack fillColor')
+    expect(bare.failure.error).toMatch(/x, y and rotation only/)
+    expect(bare.failure.error).not.toMatch(/Try:/)
+    const keyedFoot = run(project, [
+      { op: 'setKeys', bone: 'foot', property: 'y', keys: [{ time: 0, value: 5 }] },
+    ])
+    for (const op of [
+      { op: 'removeTrack', bone: 'foot', property: 'fillColor' },
+      { op: 'removeKeys', bone: 'foot', property: 'fillColor', times: [0] },
+    ]) {
+      const result = applySvgOpsWith(keyedFoot, [op])
+      if (!('failure' in result)) throw new Error(`accepted: ${JSON.stringify(op)}`)
+      const example = /Try: (\{.*\})$/.exec(result.failure.error)
+      expect(example, result.failure.error).not.toBeNull()
+      run(keyedFoot, [JSON.parse(example![1]!)])
+    }
     // keys on a bone the IK solves are kept and warned, with the target to key instead
     const keyed = applySvgOpsWith(project, [
       { op: 'setKeys', bone: 'thigh', property: 'rotation', keys: [key] },

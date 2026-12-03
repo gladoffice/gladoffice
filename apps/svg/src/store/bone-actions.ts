@@ -188,9 +188,17 @@ export function addIkToBone(
     : null
 }
 
-/** What the canvas shows: the playhead, and the setup pose in Design mode (`displayProject`). */
+/**
+ * What the canvas shows: the playhead, the setup pose in Design mode, and a pose preview
+ * (`displayProject`).
+ */
 function shownView(editor: Editor): BoneView {
-  return { time: editor.playback.currentTime, setupPose: editor.mode.mode === 'design' }
+  const patch = editor.posePatch
+  return {
+    time: editor.playback.currentTime,
+    setupPose: editor.mode.mode === 'design',
+    ...(patch ? { patch } : {}),
+  }
 }
 
 /**

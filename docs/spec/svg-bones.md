@@ -90,13 +90,16 @@ interface AnimTrack {
   deleting a bone detaches its parts the same way).
   They act in the pose shown: Design mode's (the setup pose with IK solved, which differs
   from the setup pose after a chain's bone is turned without its target) or, in Animate
-  mode, the pose at the playhead. The view is the drawing as shown (`BoneView`: the time
-  and whether the setup pose is used): node tracks are sampled at the playhead in both
-  modes, so an animated group around a part counts as it is drawn (review 2026-12-03). The
-  part's own transform, and that of each attached part inside it (outermost first), is
-  rewritten so its drawn matrix in that view after the change equals the one before (its
-  `x`, `y` and `rotation` tracks shifted by the same change); deleting a bone compares with
-  the drawing after the whole deletion (its IK constraint gone, chains re-solved). The agent's
+  mode, the pose at the playhead. The view is the drawing as shown (`BoneView`: the time,
+  whether the setup pose is used, and a pose preview posed with auto-key off): node tracks
+  are sampled at the playhead in both modes, so an animated group around a part counts as it
+  is drawn (review 2026-12-03), and a previewed pose counts as shown (review 2026-12-04).
+  The part's own transform, and that of each attached part inside it (outermost first), is
+  rewritten so its drawn matrix in that view after the change equals the one before: its
+  place and turn change by the same amount (its `x`, `y` and `rotation` tracks too), its
+  scales by the same factor (its `scaleX` and `scaleY` tracks too), and its skew is the one
+  the new matrix needs (none when it needs none); deleting a bone compares with the drawing
+  after the whole deletion (its IK constraint gone, chains re-solved). The agent's
   `attach`, `detach` and `removeBone` use Design mode's pose. A part with its own position or rotation
   keys keeps its look at the playhead only as far as the shifted keys allow.
 - **IK**, solved after the tracks are sampled and before the world matrices are used, in
@@ -220,25 +223,33 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
   keyframe per frame at the project's fps, dropping keys a linear interpolation reproduces
   closely enough that every attached part stays within 0.2 px of where the editor draws it
   at every frame (`PART_ERROR`, owner decision 2026-12-02, replacing a fixed 0.05° per bone,
-  which let long chains drift past 0.5 px). The bound covers the whole chain: at each frame
-  every baked bone's rotation, x and y is nudged by a small step and the corners of every
-  part's box it moves (its bone's chain and those of attached groups around it) are drawn
-  again, as the editor draws them at that frame (node tracks, groups on other bones and a
-  bone counted twice included); the largest corner movement per unit over the frames is the
-  bone's rate. Each baked bone takes an equal share of the part error for the most baked
-  bones any of its parts has (all of it for rotation when its position never changes), and
-  its tolerance is that share over its rate (review 2026-12-03: an estimate from the box's
-  reach missed groups moved by other bones, a bone counted twice and animated groups). The
-  frames are visited one at a time, so no whole-animation rig is kept in memory. A path's
-  box applies SVG's arc radius correction (radii too small for their end points grow), so an
-  arc drawn beyond its radii is measured where it is drawn.
-  Sizes of the library samples with each motion (animated SVG / Lottie, bytes, before →
-  after): walker idle 31,352 → 32,903 / 82,598 → 86,148, walk 90,910 → 92,284 /
-  219,534 → 222,554, run 91,437 → 91,667 / 221,351 → 221,847, wave 37,951 → 38,280 /
-  98,386 → 99,056, sit 49,349 → 53,512 / 124,543 → 133,625, jump 70,407 → 71,321 /
-  164,504 → 166,346, talk 54,469 → 56,478 / 137,837 → 142,367; quadruped idle, walk and
-  run unchanged, sit 53,947 → 55,043 / 112,814 → 115,150. A part inside a group gets the `P⁻¹`/`P` matrices as static groups around
-  the chain. Wrapper groups carry `data-gladoffice-bone` and are dropped when the file is
+  which let long chains drift past 0.5 px). The bound is verified, not estimated (review
+  2026-12-04, replacing bounds worked out from each bone's reach or rate, which missed
+  cancelling turns and animated artwork): each baked bone is first thinned cheaply (samples
+  within 0.05° and 0.05 units of the line between kept ones are dropped); then, at every
+  frame where a sample was dropped, the rig is posed from the kept samples as the exporters
+  interpolate them (linearly) and every attached part a baked bone moves (its bone's chain
+  and those of attached groups around it) is drawn from it and from the sampler's pose, as
+  the editor draws it at that frame (layer tracks, groups on other bones and a bone counted
+  twice included), and the corners of its box as drawn at that frame (an animated shape or
+  child counts) are compared. Where a corner lies more than 0.2 px off, that frame's
+  samples of the part's baked bones are kept, and the frames whose interpolation changed
+  are checked again; after 8 passes, every frame of every baked bone is kept. Only the bones
+  the parts hang from are posed again, so a verification pass costs less than the sampling
+  pass (the IK is not solved again); a bake takes at most 1.5 times the sampling pass. Every
+  point of a part lies inside its box, so a part within the error at its box corners is
+  within it everywhere (both drawings are affine): a path's box holds its curves and arcs
+  (each segment as cubics, arcs as SVG draws them with their radii scaled up as needed and
+  their large-arc and sweep flags, and the control points).
+  Sizes of the library samples with each motion (animated SVG / Lottie, bytes, a fixed
+  0.05° per bone → verified 0.2 px): walker idle 31,352 → 31,697 / 82,598 → 83,358, walk
+  90,910 → 91,276 / 219,534 → 220,268, run 91,437 / 221,351 unchanged, wave 37,951 /
+  98,386 unchanged, sit 49,349 → 51,399 / 124,543 → 129,083, jump 70,407 → 70,805 /
+  164,504 → 165,274, talk 54,469 → 55,245 / 137,837 → 139,565; quadruped idle 31,198 /
+  64,976 → 65,092, walk and run unchanged, sit 53,947 / 112,814 unchanged. A part inside a group gets the `P⁻¹`/`P` matrices as static groups around
+  the chain; when a group around it has transform tracks, `P` changes over time, and those
+  two groups are animated instead (`matrix()` keyframes at every frame, linear between them:
+  exact at every frame; review 2026-12-04). Wrapper groups carry `data-gladoffice-bone` and are dropped when the file is
   imported without its metadata (dropping them changes nothing: together they are the
   identity in the setup pose). A document with bones but no tracks is saved the same way.
   A document without bones writes exactly what it wrote
@@ -260,8 +271,11 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
   parts within 0.2 px at every frame). Two keys at one time (a jump) stay two keys, so the
   value before the jump is kept (found by the long random sessions, 2026-12-02); a jump on a
   frame shows the value arriving before it on that frame, as the sampler does: the later key
-  is written a millionth of a frame after it (review 2026-12-03). A jump at the last key
-  time keeps both keys at that time (the sampler shows the last value there).
+  is written a millionth of a frame after it, or less where the next key is nearer, so keys
+  never change order (reviews 2026-12-03 and 2026-12-04). A jump at a track's last key time
+  keeps both keys at that time (the sampler shows the last value there). A position whose x
+  or y track has a jump is written per axis (`"s": true`, x and y each with their own keys),
+  so a jump at the end of one axis's track stays at the end of that track.
 - **Video, GIF, frame sequence:** frames are rendered from the sampler at
   `frame / fps` (svg-editor.md, Export); bones need nothing special there.
 - **Lottie import** does not create bones: a parented layer imports inside one group per
@@ -308,7 +322,9 @@ save or export is ever refused because of them.
     time with another (a jump: `removeKeys` names a key by its time); at most 32 keys in a
     row are named, so the check stays linear in the keys. Bone and layer tracks of numbers
     are checked. `fix` is `removeKeys` with their exact times (the message rounds them).
-    With more than 600 distinct bone key times, the frames alone are sampled.
+    The extra sample times of the bone checks are the IK targets' key times only (other
+    tracks, however dense, do not change them); with more than 600 of them, the frames alone
+    are sampled.
 - **`checks` in `svg_apply`'s result** (in the app, the CLI and MCP): after a batch that
   changed bones, IK or tracks, the checks the batch brought in (those the drawing did not
   have before, compared by code and what they name).
@@ -320,7 +336,10 @@ save or export is ever refused because of them.
   and `bone`; a bone property other than `x`, `y` and `rotation`; a key past the duration
   (`setTiming`); `addIk` on a chain that already has IK (`removeIk`); a bone reparented under
   itself (`"parent": null`). An example's key values are ones its property takes (a number
-  for a bone property). `setKeys` of the rotation of a bone in an IK chain is applied
+  for a bone property). For an op on existing keys (`moveKey`, `removeKeys`, `removeTrack`)
+  on a property a bone cannot take, the example names a bone property whose track has the
+  keys it names, and there is no `Try:` when the bone has no such track (review
+  2026-12-04). `setKeys` of the rotation of a bone in an IK chain is applied
   and warned (`ik_ignores_keys`) with `Try:` keying the chain's target.
 - **Batches:** a batch whose later op fails changes nothing, bone ops included: no bone,
   key, attachment or constraint of its earlier ops stays, in the app (no undo step) or in the
@@ -399,7 +418,10 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `a deep chain of IK-driven bones keeps every part within the part error at every frame, in both animated exports`
 - `a part inside a group attached to an IK limb counts the limb, however far its own bone carries it`
 - `the part error holds where a part is far from where its box first suggests (review 2026-12-03)`: `a part moved back towards the pivot by a group on another bone`, `a bone applied twice, to a group and to its child`, `a group whose own track carries the part far away`, `an arc drawn beyond its radii`
+- `the kept samples are verified against the drawing at every frame (review 2026-12-04)`: `a bone applied twice whose two turns nearly cancel`, `an attached group whose unattached child is animated far out`, `an attached path whose shape grows during the animation`, `a large arc, its box as SVG draws it (large-arc and sweep flags)`, `baking 32 IK limbs beside 128 other bones costs at most 1.5 times sampling them`
 - `a jump on a frame shows the value arriving before it on that frame (review 2026-12-03)`
+- `a jump at the end of one axis and keys a hair apart keep their order and values (review 2026-12-04)`
+- `animated SVG puts a part inside an animated group where the sampler draws it (review 2026-12-04)`
 - `a jump (two keys at one time) in a bone or layer position plays as the sampler draws it`
 - `Lottie export parents part layers to bone null layers and matches the sampler's matrices`
 - `static SVG and PNG export the pose at the playhead`
@@ -408,6 +430,7 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `the arrow keys move an attached part as a drag does`
 - `bone_spin flags a wrap-around between two rotation keys and its fix keys the short way`
 - `ik_out_of_reach names the span where the target is beyond the limb`
+- `ik_out_of_reach sees a target key between frames, whatever other tracks hold (review 2026-12-04)`
 - `redundant_keys finds keys a line or a hold already gives, and removeKeys drops them`
 - `redundant_keys never names a key that shares its time, and its fix keeps exact times (review 2026-12-03)`
 - `redundant_keys stays linear on a dense track (review 2026-12-03)`
@@ -417,7 +440,9 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `svg_read lists the checks and a next-step hint; svg_apply reports the checks it brought in`
 - `bone and key errors end with a copyable op that works`
 - `a batch of bone ops that fails changes nothing`
-- `random bone edit sessions on <rig> keep undo, redo, exports and the drawing consistent (seed <n>)` (one test per rig and seed, e.g. `… on humanoid-v1 … (seed 1)`)
+- `random bone edit sessions on <rig> keep undo, redo, exports and the drawing consistent (seed <n>)` (one test per rig and seed: humanoid-v1 from seed 100, quadruped-v1 from seed 200)
 - `attaching, detaching and deleting a bone keep the drawing where it is shown, with an IK chain re-solved in Design mode and at the playhead in Animate mode`
 - `attaching at the playhead keeps a part in an animated group where it is shown`
 - `deleting an IK target keeps the part it detaches where it is shown, inside a group on the chain`
+- `attaching in a scaled group keeps a part with keyed scales or a skew where it is shown (review 2026-12-04)`
+- `detaching or deleting with a pose previewed (auto-key off) keeps the part where it is shown (review 2026-12-04)`

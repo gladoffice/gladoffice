@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { pathDataToCubicPaths } from '../engine/path'
 import type { NodeId, Paint, Project, SceneNode, Transform, Vec2 } from './types'
 
 export interface BBox {
@@ -236,6 +237,24 @@ function boundsFromPoints(points: Vec2[]): BBox {
   }
 }
 
+/**
+ * Points whose box holds the whole path: every segment as cubics (arcs as SVG draws them,
+ * radii, large-arc and sweep flags included; smooth curves with their reflected controls)
+ * and their control points, which a cubic never leaves. Unparsable data falls back to its
+ * end and control points as written.
+ */
+function pathHull(path: string): Vec2[] {
+  const cubics = pathDataToCubicPaths(path)
+  if (!cubics) return pathPoints(path)
+  return cubics.flatMap((cubic) =>
+    cubic.vertices.flatMap((vertex, index) => [
+      vertex,
+      { x: vertex.x + cubic.inTangents[index]!.x, y: vertex.y + cubic.inTangents[index]!.y },
+      { x: vertex.x + cubic.outTangents[index]!.x, y: vertex.y + cubic.outTangents[index]!.y },
+    ]),
+  )
+}
+
 function pathPoints(path: string): Vec2[] {
   const tokens = path.match(/[a-zA-Z]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g)
   if (!tokens) return []
@@ -367,7 +386,7 @@ function localPoints(node: SceneNode): Vec2[] {
     case 'polygon':
       return node.points
     case 'path':
-      return pathPoints(node.d)
+      return pathHull(node.d)
     case 'text': {
       const width = node.text.length * node.fontSize * 0.6
       const startX =

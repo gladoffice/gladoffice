@@ -506,6 +506,11 @@ export class Editor {
       : undefined
   })
 
+  /** The pose preview shown now (a pose posed with auto-key off), if any. */
+  get posePatch(): PosePatch | undefined {
+    return this.#posePatch
+  }
+
   /**
    * Bone tracks are sampled at the playhead in Animate mode; Design mode shows the setup
    * pose (svg-bones.md, Editing).

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { displayProjectAt } from '../engine/apply'
 import { applyMatrix, getNodeWorldMatrix } from '../model/geometry'
-import type { Vec2 } from '../model/types'
+import type { AnimTrack, Vec2 } from '../model/types'
 import {
   addBone,
   addIk,
@@ -271,6 +271,49 @@ describe('bones edit', () => {
       applyMatrix(shown(attached, 'child'), { x: 40, y: 20 }),
       applyMatrix(shown(project, 'child'), { x: 40, y: 20 }),
     )
+  })
+
+  it('attaching in a scaled group keeps a part with keyed scales or a skew where it is shown (review 2026-12-04)', () => {
+    const turned = (degrees: number, child: ReturnType<typeof rect>, tracks: AnimTrack[] = []) =>
+      makeProject({
+        bones: [bone('arm', null, 0, 0, 0, 50)],
+        nodes: [group('box', ['child'], { scaleX: 2, scaleY: 1 }), child],
+        rootIds: ['box'],
+        tracks: [
+          boneTrack('arm', 'rotation', [
+            [0, 0],
+            [1000, degrees],
+          ]),
+          ...tracks,
+        ],
+      })
+    const scaleKeys = (property: 'scaleX' | 'scaleY'): AnimTrack => ({
+      id: `child-${property}`,
+      nodeId: 'child',
+      property,
+      keyframes: [
+        { id: `${property}0`, time: 0, value: 1, easing: { kind: 'linear' } },
+        { id: `${property}1`, time: 1000, value: 1, easing: { kind: 'linear' } },
+      ],
+    })
+    const skewed = {
+      ...rect('child', {}),
+      transform: { ...rect('child', {}).transform, skewX: (Math.atan(0.3) * 180) / Math.PI },
+    }
+    const view = { time: 1000, setupPose: false }
+    for (const project of [
+      turned(90, rect('child', {}), [scaleKeys('scaleX'), scaleKeys('scaleY')]),
+      turned(45, skewed as ReturnType<typeof rect>),
+    ]) {
+      const shown = (doc: BoneProject, point: Vec2) =>
+        applyMatrix(getNodeWorldMatrix(displayProjectAt(doc, view.time), 'child'), point)
+      for (const doc of [
+        attachNodes(project, ['child'], 'arm', view),
+        detachNodes(attachNodes(project, ['child'], 'arm', view), ['child'], view),
+      ])
+        for (const point of [origin, { x: 40, y: 20 }, { x: 0, y: 20 }])
+          expectPoint(shown(doc, point), shown(project, point))
+    }
   })
 
   it('deleting an IK target keeps the part it detaches where it is shown, inside a group on the chain', () => {

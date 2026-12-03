@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the exporters need from the bones, as data (docs/spec/svg-bones.md, Save and export).
+import { sampleTrack } from '../engine/sample'
 import { sampledProjectAt } from '../engine/apply'
 import {
   applyMatrix,
@@ -10,7 +11,7 @@ import {
   multiplyMatrices,
 } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
-import type { Keyframe, NodeId, Vec2 } from '../model/types'
+import type { AnimTrack, Keyframe, NodeId, Project, Vec2 } from '../model/types'
 import { boneWorldMatrices, IDENTITY, ikBoneIds, isIdentityMatrix, poseAt, setupPose } from './pose'
 import type { BoneId, BoneLocal, BoneProject, Pose } from './types'
 
@@ -72,18 +73,23 @@ function reproduces(
   return true
 }
 
-/** Drops every sample a linear interpolation between the kept ones reproduces within tolerance. */
-export function thinSamples(samples: BoneSample[], tolerance: ThinTolerance): BoneSample[] {
-  if (samples.length <= 2) return samples
-  const kept = [samples[0]]
+/** The indices of the samples kept when every one a line between kept ones gives is dropped. */
+function thinIndices(samples: BoneSample[], tolerance: ThinTolerance): number[] {
+  if (samples.length <= 2) return samples.map((_, index) => index)
+  const kept = [0]
   let anchor = 0
   for (let index = 2; index < samples.length; index += 1) {
     if (reproduces(samples, anchor, index, tolerance)) continue
     anchor = index - 1
-    kept.push(samples[anchor])
+    kept.push(anchor)
   }
-  kept.push(samples.at(-1)!)
+  kept.push(samples.length - 1)
   return kept
+}
+
+/** Drops every sample a linear interpolation between the kept ones reproduces within tolerance. */
+export function thinSamples(samples: BoneSample[], tolerance: ThinTolerance): BoneSample[] {
+  return thinIndices(samples, tolerance).map((index) => samples[index]!)
 }
 
 /**
@@ -92,11 +98,19 @@ export function thinSamples(samples: BoneSample[], tolerance: ThinTolerance): Bo
  */
 export const PART_ERROR = 0.2
 
-/** An attached node that baked bones move: its group chain, those bones, its own box's corners. */
+/**
+ * The first, cheap thinning of each baked bone (degrees, units). It bounds nothing by itself:
+ * the verification puts back every frame a part needs.
+ */
+const FIRST_THIN: ThinTolerance = { rotation: 0.05, position: 0.05 }
+
+/** Verification passes before every frame of every baked bone is kept. */
+const MAX_PASSES = 8
+
+/** An attached node that baked bones move: its group chain (outermost first) and those bones. */
 interface BakedPart {
   chain: NodeId[]
   bones: BoneId[]
-  corners: Vec2[]
 }
 
 /**
@@ -122,26 +136,27 @@ function bakedParts(project: BoneProject, baked: Set<BoneId>): BakedPart[] {
       if (boneId)
         for (const bone of boneChain(project, boneId)) if (baked.has(bone)) bones.add(bone)
     }
-    if (bones.size === 0) continue
-    const box = getNodeOwnBBox(project, node.id)
-    parts.push({
-      chain,
-      bones: [...bones],
-      corners: [
-        { x: box.x, y: box.y },
-        { x: box.x + box.width, y: box.y },
-        { x: box.x, y: box.y + box.height },
-        { x: box.x + box.width, y: box.y + box.height },
-      ],
-    })
+    if (bones.size > 0) parts.push({ chain, bones: [...bones] })
   }
   return parts
+}
+
+/** The corners of a node's own box, as drawn now (its animated shape and children). */
+function boxCorners(project: Project, id: NodeId): Vec2[] {
+  const box = getNodeOwnBBox(project, id)
+  return [
+    { x: box.x, y: box.y },
+    { x: box.x + box.width, y: box.y },
+    { x: box.x, y: box.y + box.height },
+    { x: box.x + box.width, y: box.y + box.height },
+  ]
 }
 
 /** A part's box corners as drawn with these bone matrices (as `displayProjectAt` draws them). */
 function drawnCorners(
   nodes: BoneProject['nodes'],
   part: BakedPart,
+  corners: Vec2[],
   now: Map<BoneId, Matrix>,
   setupInverse: Map<BoneId, Matrix>,
 ): Vec2[] {
@@ -160,77 +175,130 @@ function drawnCorners(
     drawn = multiplyMatrices(drawn, own)
     statics = multiplyMatrices(statics, own)
   }
-  return part.corners.map((corner) => applyMatrix(drawn, corner))
+  return corners.map((corner) => applyMatrix(drawn, corner))
 }
 
-/** The step a bone's local value is nudged by to measure how fast its parts move. */
-const NUDGE = 1e-3
+/** The baked bones' kept sample indices, sorted, and which frames they keep. */
+interface Kept {
+  indices: number[]
+  at: Uint8Array
+}
 
-/** How fast (px per unit) the parts a bone moves move, at most, per local value. */
-type Rates = Record<'rotation' | 'x' | 'y', number>
+/** A baked bone's value at frame `index` as the exporters play its kept samples (linearly). */
+function played(samples: BoneSample[], kept: Kept, index: number): BoneLocal {
+  if (kept.at[index]) return samples[index]!
+  let [low, high] = [0, kept.indices.length - 1]
+  while (high - low > 1) {
+    const middle = (low + high) >> 1
+    if (kept.indices[middle]! < index) low = middle
+    else high = middle
+  }
+  const [left, right] = [samples[kept.indices[low]!]!, samples[kept.indices[high]!]!]
+  const progress = (samples[index]!.timeMs - left.timeMs) / (right.timeMs - left.timeMs)
+  const at = (key: keyof BoneLocal) => left[key] + (right[key] - left[key]) * progress
+  return { x: at('x'), y: at('y'), rotation: at('rotation') }
+}
+
+/** The bones the parts' drawing depends on (their chains), as a project of those bones alone. */
+function partRig(project: BoneProject, parts: BakedPart[]): BoneProject {
+  const used = new Set<BoneId>()
+  for (const part of parts)
+    for (const id of part.chain) {
+      const boneId = project.nodes[id]!.boneId
+      if (boneId) for (const bone of boneChain(project, boneId)) used.add(bone)
+    }
+  const bones = Object.fromEntries([...used].map((id) => [id, project.bones![id]!]))
+  return { ...project, bones, boneOrder: (project.boneOrder ?? []).filter((id) => used.has(id)) }
+}
 
 /**
- * Adds, for each baked bone moving `parts`, how far its parts' corners move per degree and
- * per unit of its local values in this frame's pose (measured, so groups around a part, a
- * bone applied twice and animated groups all count).
+ * Puts back kept samples until every part drawn from the kept samples (as the exporters
+ * interpolate them) lies within `PART_ERROR` of the sampler's drawing at every frame, its box
+ * as drawn at that frame (svg-bones.md, Save and export). Sound by construction: every frame
+ * is compared; after `MAX_PASSES` every frame of every baked bone is kept.
  */
-function measureRates(
+function verify(
   project: BoneProject,
-  nodes: BoneProject['nodes'],
+  times: number[],
+  full: Map<BoneId, BoneSample[]>,
+  kept: Map<BoneId, Kept>,
   parts: BakedPart[],
-  pose: Pose,
-  setupInverse: Map<BoneId, Matrix>,
-  rates: Map<BoneId, Rates>,
 ): void {
-  const now = boneWorldMatrices(project, pose)
-  const base = parts.map((part) => drawnCorners(nodes, part, now, setupInverse))
-  for (const [id, rate] of rates) {
-    for (const key of ['rotation', 'x', 'y'] as const) {
-      const local = pose[id]!
-      const nudged = boneWorldMatrices(project, {
-        ...pose,
-        [id]: { ...local, [key]: local[key] + NUDGE },
-      })
-      parts.forEach((part, index) => {
-        if (!part.bones.includes(id)) return
-        drawnCorners(nodes, part, nudged, setupInverse).forEach((point, corner) => {
-          const from = base[index]![corner]!
-          rate[key] = Math.max(rate[key], Math.hypot(point.x - from.x, point.y - from.y) / NUDGE)
-        })
+  const rig = partRig(project, parts)
+  const setupInverse = new Map(
+    [...boneWorldMatrices(rig, setupPose(rig))].map(([id, world]) => [
+      id,
+      invertMatrix(world) ?? IDENTITY,
+    ]),
+  )
+  const driven = ikBoneIds(project)
+  // the parts' bones' own tracks (an IK chain's rotation tracks are ignored, as poseAt does)
+  const tracks = project.tracks.filter(
+    (track): track is AnimTrack & { boneId: BoneId; property: 'x' | 'y' | 'rotation' } =>
+      track.boneId !== undefined &&
+      rig.bones![track.boneId] !== undefined &&
+      (track.property === 'x' || track.property === 'y' || track.property === 'rotation') &&
+      track.keyframes.length > 0 &&
+      !(track.property === 'rotation' && driven.has(track.boneId)),
+  )
+  const animatedNodes = project.tracks.some(
+    (track) => track.boneId === undefined && track.keyframes.length > 0,
+  )
+  const still = animatedNodes ? null : parts.map((part) => boxCorners(project, part.chain.at(-1)!))
+  const setup = setupPose(rig)
+  let frames: Iterable<number> = times.keys()
+  for (let pass = 0; pass < MAX_PASSES; pass += 1) {
+    const add = new Map<number, Set<BoneId>>()
+    for (const index of frames) {
+      const time = times[index]!
+      const exact: Pose = { ...setup }
+      for (const track of tracks) {
+        const value = sampleTrack(track, time)
+        if (typeof value === 'number' && Number.isFinite(value))
+          exact[track.boneId] = { ...exact[track.boneId]!, [track.property]: value }
+      }
+      const thinned: Pose = { ...exact }
+      let dropped = false
+      for (const [id, samples] of full) {
+        if (!exact[id]) continue
+        exact[id] = samples[index]!
+        thinned[id] = played(samples, kept.get(id)!, index)
+        dropped ||= !kept.get(id)!.at[index]
+      }
+      if (!dropped) continue
+      const nodes = animatedNodes ? sampledProjectAt(project, time) : project
+      const [truth, shown] = [boneWorldMatrices(rig, exact), boneWorldMatrices(rig, thinned)]
+      parts.forEach((part, k) => {
+        if (part.bones.every((id) => kept.get(id)!.at[index])) return
+        const corners = still?.[k] ?? boxCorners(nodes, part.chain.at(-1)!)
+        const a = drawnCorners(nodes.nodes, part, corners, truth, setupInverse)
+        const b = drawnCorners(nodes.nodes, part, corners, shown, setupInverse)
+        if (a.some((p, c) => Math.hypot(p.x - b[c]!.x, p.y - b[c]!.y) > PART_ERROR)) {
+          const bones = add.get(index) ?? new Set<BoneId>()
+          for (const id of part.bones) if (!kept.get(id)!.at[index]) bones.add(id)
+          add.set(index, bones)
+        }
       })
     }
+    if (add.size === 0) return
+    // the frames whose interpolation changed: those between the new key's kept neighbours
+    const next = new Set<number>()
+    for (const [index, bones] of add)
+      for (const id of bones) {
+        const own = kept.get(id)!
+        own.at[index] = 1
+        const after = own.indices.findIndex((at) => at > index)
+        const [from, to] = [own.indices[after - 1]!, own.indices[after]!]
+        own.indices.splice(after, 0, index)
+        for (let frame = from + 1; frame < to; frame += 1) if (frame !== index) next.add(frame)
+      }
+    frames = [...next].sort((a, b) => a - b)
   }
-}
-
-/**
- * Each baked bone's tolerance, so that a drawn part moves at most `PART_ERROR` in all: a part's
- * error is at most the sum over the baked bones that move it of `rate · Δvalue` per local
- * value (`rate`: the fastest its corners move per unit of that value over the frames). Each
- * bone takes an equal share for the most bones any of its parts has, half for its rotation
- * and half for its position, or all for its rotation when its position never changes
- * (`still`). A bone that moves no part is free.
- */
-function bakeTolerances(
-  baked: Set<BoneId>,
-  parts: BakedPart[],
-  rates: Map<BoneId, Rates>,
-  still: Set<BoneId>,
-): Map<BoneId, ThinTolerance> {
-  const depth = new Map<BoneId, number>()
-  for (const part of parts)
-    for (const id of part.bones) depth.set(id, Math.max(depth.get(id) ?? 0, part.bones.length))
-  const result = new Map<BoneId, ThinTolerance>()
-  for (const id of baked) {
-    const rate = rates.get(id)
-    const share = PART_ERROR / (depth.get(id) ?? 1)
-    const turning = still.has(id) ? share : share / 2
-    const sliding = rate ? rate.x + rate.y : 0
-    result.set(id, {
-      rotation: rate && rate.rotation > 0 ? turning / rate.rotation : Infinity,
-      position: sliding > 0 ? (share - turning) / sliding : Infinity,
-    })
+  // still not clean: keep every frame (exact at every frame)
+  for (const own of kept.values()) {
+    own.indices = [...times.keys()]
+    own.at.fill(1)
   }
-  return result
 }
 
 /** The baked bones' thinned samples of one project and timing (the exporters ask per bone). */
@@ -246,23 +314,12 @@ function bakedSamples(
   const cached = bakeCache.get(project)
   if (cached?.key === key) return cached.samples.get(boneId) ?? []
   const baked = ikBoneIds(project)
-  const setupInverse = new Map(
-    [...boneWorldMatrices(project, setupPose(project))].map(([id, world]) => [
-      id,
-      invertMatrix(world) ?? IDENTITY,
-    ]),
-  )
-  const parts = bakedParts(project, baked)
-  const rates = new Map<BoneId, Rates>()
-  for (const part of parts) for (const id of part.bones) rates.set(id, { rotation: 0, x: 0, y: 0 })
-  const animatedNodes = project.tracks.some(
-    (track) => track.boneId === undefined && track.keyframes.length > 0,
-  )
+  const times = frameTimes(fps, durationMs)
   // one frame at a time: only the baked bones' samples are kept
-  const samples = new Map<BoneId, BoneSample[]>([...baked].map((id) => [id, []]))
-  for (const timeMs of frameTimes(fps, durationMs)) {
+  const full = new Map<BoneId, BoneSample[]>([...baked].map((id) => [id, []]))
+  for (const timeMs of times) {
     const pose = poseAt(project, timeMs)
-    for (const [id, own] of samples) {
+    for (const [id, own] of full) {
       const local = pose[id]
       if (!local) continue
       const previous = own.at(-1)?.rotation ?? local.rotation
@@ -270,17 +327,19 @@ function bakedSamples(
       const rotation = local.rotation + 360 * Math.round((previous - local.rotation) / 360)
       own.push({ timeMs, x: local.x, y: local.y, rotation })
     }
-    if (parts.length === 0) continue
-    const nodes = animatedNodes ? sampledProjectAt(project, timeMs).nodes : project.nodes
-    measureRates(project, nodes, parts, pose, setupInverse, rates)
   }
-  const still = new Set(
-    [...samples]
-      .filter(([, own]) => own.every((sample) => sample.x === own[0]!.x && sample.y === own[0]!.y))
-      .map(([id]) => id),
+  const kept = new Map<BoneId, Kept>()
+  for (const [id, own] of full) {
+    const indices = thinIndices(own, FIRST_THIN)
+    const at = new Uint8Array(own.length)
+    for (const index of indices) at[index] = 1
+    kept.set(id, { indices, at })
+  }
+  const parts = bakedParts(project, baked)
+  if (parts.length > 0 && times.length > 2) verify(project, times, full, kept, parts)
+  const samples = new Map(
+    [...full].map(([id, own]) => [id, kept.get(id)!.indices.map((index) => own[index]!)]),
   )
-  const tolerances = bakeTolerances(baked, parts, rates, still)
-  for (const [id, own] of samples) samples.set(id, thinSamples(own, tolerances.get(id)!))
   bakeCache.set(project, { key, samples })
   return samples.get(boneId) ?? []
 }

@@ -194,18 +194,29 @@ export function animatedProperty<T>(
   encode: (value: T) => unknown,
   wrapShape = false,
 ): JsonObject {
+  const frame = (time: number) => (time * context.project.fps) / 1000
   const lastTime = points.at(-1)?.time
   let repeat = 0
+  let step = 0
   const keyframes = points.map((point, index) => {
     const encoded = encode(point.value)
     const value = wrapShape ? [encoded] : encoded
     // A jump (keys at one time) shows its first value at that time, as `sampleTrack` does,
-    // so each later key there starts a millionth of a frame after the one before; at the
-    // last time the sampler shows the last value, as players do with keys at one time.
-    repeat = index > 0 && points[index - 1]!.time === point.time ? repeat + 1 : 0
-    const shift = point.time === lastTime ? 0 : repeat * JUMP_FRAMES
+    // so each later key there starts a little after the one before: a millionth of a frame,
+    // or less when the next key is nearer, so the keys keep their order. At the last time
+    // the sampler shows the last value, as players do with keys at one time.
+    if (index > 0 && points[index - 1]!.time === point.time) repeat += 1
+    else {
+      repeat = 0
+      let last = index
+      while (points[last + 1]?.time === point.time) last += 1
+      const after = points[last + 1]
+      const room = after ? frame(after.time) - frame(point.time) : Infinity
+      step = Math.min(JUMP_FRAMES, room / (last - index + 2))
+    }
+    const shift = point.time === lastTime ? 0 : repeat * step
     const result: JsonObject = {
-      t: (point.time * context.project.fps) / 1000 + shift,
+      t: frame(point.time) + shift,
       s: value,
     }
     const next = points[index + 1]
@@ -326,6 +337,25 @@ export function vectorFromTracks(
 ): JsonObject {
   if (!first && !second)
     return { a: 0, k: [firstBase * scale + offset.x, secondBase * scale + offset.y, third] }
+
+  // A position with a jump is written per axis, each with its own keys, so a jump keeps its
+  // place in its own track (at its end, too) and no merged key is shifted past another.
+  const jumps = (track: AnimTrack | undefined) =>
+    track !== undefined &&
+    new Set(track.keyframes.map((key) => key.time)).size < track.keyframes.length
+  if (firstProperty === 'x' && (jumps(first) || jumps(second))) {
+    const axis = (track: AnimTrack | undefined, base: number, shift: number): JsonObject => {
+      const points = track && numberTrackPoints(track, context, scale)
+      return points
+        ? animatedProperty(
+            points.map((point) => ({ ...point, value: point.value + shift })),
+            context,
+            (value) => [value],
+          )
+        : { a: 0, k: base * scale + shift }
+    }
+    return { s: true, x: axis(first, firstBase, offset.x), y: axis(second, secondBase, offset.y) }
+  }
 
   if (!sameTimes(first, second)) {
     warn(

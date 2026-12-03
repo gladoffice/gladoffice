@@ -416,6 +416,70 @@ describe('Lottie export with bones', () => {
     }
   })
 
+  it('a jump at the end of one axis and keys a hair apart keep their order and values (review 2026-12-04)', () => {
+    const linear = { kind: 'linear' } as const
+    const track = (property: 'x' | 'y', keys: [number, number][]): AnimTrack => ({
+      id: `box-${property}`,
+      nodeId: 'box',
+      property,
+      keyframes: keys.map(([time, value], index) =>
+        keyframe(`${property}${index}`, time, value, linear),
+      ),
+    })
+    const cases: AnimTrack[][] = [
+      // x jumps at its last key (frame 15 at 30 fps) while y goes on to 1000 ms
+      [
+        track('x', [
+          [0, 0],
+          [500, 10],
+          [500, 100],
+        ]),
+        track('y', [
+          [0, 0],
+          [1000, 50],
+        ]),
+      ],
+      // a jump a hair before the next key
+      [
+        track('x', [
+          [0, 0],
+          [499.99999, 10],
+          [499.99999, 20],
+          [500, 30],
+          [1000, 40],
+        ]),
+      ],
+    ]
+    for (const tracks of cases) {
+      const project = {
+        ...makeProject({
+          bones: [bone('arm', null, 0, 0, 0, 10)],
+          nodes: [rect('box', {})],
+          tracks,
+        }),
+        fps: 30,
+      }
+      const layers = exportedLayers(project)
+      // every keyframe list in the file is in time order
+      const visit = (value: unknown): void => {
+        if (Array.isArray(value)) {
+          const times = value.flatMap((item) =>
+            item && typeof item === 'object' && typeof (item as { t?: unknown }).t === 'number'
+              ? [(item as { t: number }).t]
+              : [],
+          )
+          expect(times, JSON.stringify(times)).toEqual([...times].sort((a, b) => a - b))
+          value.forEach(visit)
+        } else if (value && typeof value === 'object') Object.values(value).forEach(visit)
+      }
+      visit(layers)
+      for (let frame = 0; frame <= 30; frame += 1) {
+        const time = (frame * 1000) / 30
+        expect(partError(project, layers, 'box', time), `box at ${time}`).toBeLessThan(1e-3)
+      }
+    }
+  })
+
   it('a project without bones exports no bone layers and no extra nulls', () => {
     for (const project of [importSvg(fixture).project, plainProject()]) {
       const layers = exportLottie(project).lottie.layers as Layer[]

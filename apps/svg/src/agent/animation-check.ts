@@ -117,13 +117,16 @@ interface Frame {
 }
 
 function frames(project: Project): Frame[] {
+  // the IK targets' key times (where a target is likeliest out of reach); other tracks,
+  // however dense, change nothing here
+  const targets = new Set(validIk(project).map((constraint) => constraint.targetId))
   const keyTimes = new Set(
     project.tracks
-      .filter((track) => track.boneId !== undefined)
+      .filter((track) => track.boneId !== undefined && targets.has(track.boneId))
       .flatMap((track) => track.keyframes.map((key) => key.time)),
   )
-  // each frame poses every track, so dense tracks are seen at the frames alone (work stays
-  // linear in the keys)
+  // each frame poses every track, so targets keyed denser than the frames are seen at the
+  // frames alone (work stays linear in the keys)
   const extra = keyTimes.size <= MAX_SAMPLES ? [...keyTimes] : []
   return sampleTimes(project, extra).map((time) => {
     const pose = poseAt(project, time)
@@ -211,7 +214,12 @@ function redundantKeys(track: AnimTrack, times: number[]): Keyframe[] {
   // Keys are tried in order and the next key is still kept, so dropping one changes only the
   // span from the last kept key before it to the next key: one segment between those two.
   let previous = keys[0]!
-  let from = after(grid, previous.time)
+  // the first grid time past `previous`: a cursor that only moves forward (one pass in all)
+  let from = 0
+  const passTo = (time: number) => {
+    while (from < grid.length && grid[from]! <= time) from += 1
+  }
+  passTo(previous.time)
   let run = 0
   for (let i = 1; i < keys.length - 1; i += 1) {
     const [key, next] = [keys[i]!, keys[i + 1]!]
@@ -224,20 +232,12 @@ function redundantKeys(track: AnimTrack, times: number[]): Keyframe[] {
     if (same) {
       dropped.push(key)
       run += 1
-    } else [previous, from, run] = [key, after(grid, key.time), 0]
+    } else {
+      ;[previous, run] = [key, 0]
+      passTo(key.time)
+    }
   }
   return dropped
-}
-
-/** The index of the first grid time past `time`. */
-function after(grid: number[], time: number): number {
-  let [low, high] = [0, grid.length]
-  while (low < high) {
-    const middle = (low + high) >> 1
-    if (grid[middle]! <= time) low = middle + 1
-    else high = middle
-  }
-  return low
 }
 
 /** sampleTrack at every (sorted) grid time in one pass over the keys. */

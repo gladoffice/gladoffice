@@ -26,7 +26,15 @@ import {
   setupPose,
 } from './pose'
 import type { BoneWorlds } from './pose'
-import type { Bone, BoneId, BoneLocal, BoneNode, BoneProject, IkConstraint } from './types'
+import type {
+  Bone,
+  BoneId,
+  BoneLocal,
+  BoneNode,
+  BoneProject,
+  IkConstraint,
+  PosePatch,
+} from './types'
 
 type BoneSetupPatch = Partial<Pick<Bone, 'x' | 'y' | 'rotation' | 'length'>>
 
@@ -73,17 +81,40 @@ function shiftTracks(before: BoneProject, after: BoneProject): BoneProject {
     if (delta) bones.set(id, delta)
   }
   const nodes = new Map<NodeId, PlaceDelta>()
+  // a layer's scale keys are scaled by the same factor as its scale
+  const scales = new Map<NodeId, Partial<Record<'scaleX' | 'scaleY', number>>>()
   if (after.nodes !== before.nodes) {
     for (const [id, node] of Object.entries(after.nodes)) {
       const old = before.nodes[id]
-      const delta =
-        old && old.transform !== node.transform ? placeDelta(old.transform, node.transform) : null
+      if (!old || old.transform === node.transform) continue
+      const delta = placeDelta(old.transform, node.transform)
       if (delta) nodes.set(id, delta)
+      const factor: Partial<Record<'scaleX' | 'scaleY', number>> = {}
+      for (const key of ['scaleX', 'scaleY'] as const)
+        if (node.transform[key] !== old.transform[key] && old.transform[key] !== 0)
+          factor[key] = node.transform[key] / old.transform[key]
+      if (Object.keys(factor).length > 0) scales.set(id, factor)
     }
   }
-  if (bones.size === 0 && nodes.size === 0) return after
+  if (bones.size === 0 && nodes.size === 0 && scales.size === 0) return after
   let changed = false
   const tracks = after.tracks.map((track) => {
+    if (
+      track.boneId === undefined &&
+      (track.property === 'scaleX' || track.property === 'scaleY')
+    ) {
+      const factor = scales.get(track.nodeId)?.[track.property]
+      if (!factor) return track
+      changed = true
+      return {
+        ...track,
+        keyframes: track.keyframes.map((keyframe) =>
+          typeof keyframe.value === 'number'
+            ? { ...keyframe, value: keyframe.value * factor }
+            : keyframe,
+        ),
+      }
+    }
     const delta = track.boneId === undefined ? nodes.get(track.nodeId) : bones.get(track.boneId)
     const shift = delta?.[track.property as keyof PlaceDelta]
     if (!shift) return track
@@ -339,26 +370,35 @@ const sameMatrix = (a: Matrix, b: Matrix) =>
 export interface BoneView {
   time: number
   setupPose: boolean
+  /** A pose preview on screen (posed with auto-key off), as `displayProjectAt` takes it. */
+  patch?: PosePatch
 }
 
 /** Design mode's view at the start, the one the agent's ops act in. */
 export const DESIGN_VIEW: BoneView = { time: 0, setupPose: true }
 
 function shownIn(project: BoneProject, view: BoneView) {
-  const pose = poseAt(project, view.setupPose ? null : view.time)
+  const pose = poseAt(project, view.setupPose ? null : view.time, view.patch)
   return {
     project: sampledProjectAt(project, view.time),
     worlds: { now: boneWorldMatrices(project, pose), setup: setupWorld(project) },
   }
 }
 
-/** The own transform that shows as `shown` once its animated values are added back. */
+/**
+ * The own transform that shows as `shown` once its animated values are put back: places and
+ * turns change by the same amount, scales by the same factor (their keys too, shiftTracks);
+ * the skew, never animated, is the shown one (none when `shown` has none).
+ */
 function baseFor(node: BoneNode, before: Transform, shown: Transform): BoneNode {
-  const transform = { ...node.transform }
-  for (const key of Object.keys(shown) as (keyof Transform)[]) {
-    const change = (shown[key] ?? 0) - (before[key] ?? 0)
-    if (change !== 0) transform[key] = (transform[key] ?? 0) + change
-  }
+  const transform: Transform = { ...node.transform }
+  for (const key of ['x', 'y', 'rotation', 'anchorX', 'anchorY'] as const)
+    transform[key] += shown[key] - before[key]
+  for (const key of ['scaleX', 'scaleY'] as const)
+    if (shown[key] !== before[key])
+      transform[key] = before[key] !== 0 ? (transform[key] * shown[key]) / before[key] : shown[key]
+  if (shown.skewX) transform.skewX = shown.skewX
+  else delete transform.skewX
   return { ...node, transform }
 }
 

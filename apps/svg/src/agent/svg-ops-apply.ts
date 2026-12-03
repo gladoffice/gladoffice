@@ -326,6 +326,23 @@ function numericValues(example: Record<string, unknown>): Record<string, unknown
   }
 }
 
+/**
+ * The `Try:` for a key op naming a property a bone cannot take: setKeys on its rotation; an
+ * op on existing keys (moveKey, removeKeys, removeTrack) on a bone property whose track has
+ * the keys it names, or none when no such track exists.
+ */
+function boneKeyExample(project: Project, op: Fields, bone: string): string {
+  if (op.op === 'setKeys')
+    return tryOp(numericValues(keyOpExample(op, { bone, property: 'rotation' })))
+  const times =
+    op.op === 'moveKey' ? [op.time] : op.op === 'removeKeys' ? (op.times as unknown[]) : []
+  const property = BONE_PROPERTIES.find((candidate) => {
+    const track = trackOf(project, { boneId: bone }, candidate)
+    return track && times.every((at) => track.keyframes.some((key) => key.time === at))
+  })
+  return property ? tryOp(keyOpExample(op, { bone, property })) : ''
+}
+
 function keyTarget(project: Project, op: Fields): TrackTarget {
   const node = s(op, 'node')
   const bone = s(op, 'bone')
@@ -340,7 +357,7 @@ function keyTarget(project: Project, op: Fields): TrackTarget {
     boneOf(project, bone)
     if (!BONE_PROPERTIES.includes(op.property as AnimatableProperty))
       throw new OpError(
-        `a bone animates x, y and rotation only, not ${String(op.property)}; to change a part, key its layer.${tryOp(numericValues(keyOpExample(op, { bone, property: 'rotation' })))}`,
+        `a bone animates x, y and rotation only, not ${String(op.property)}; to change a part, key its layer.${boneKeyExample(project, op, bone)}`,
       )
     return { boneId: bone }
   }

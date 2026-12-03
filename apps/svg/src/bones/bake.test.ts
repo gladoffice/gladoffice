@@ -101,7 +101,8 @@ function largestPartError(project: BoneProject, fps: number, durationMs: number)
         cornerDistance(
           drawnMatrix(shown, part.id, thinned),
           drawnMatrix(shown, part.id, exact),
-          ownCorners(project, part.id),
+          // the box as drawn at this time (an animated shape or child)
+          ownCorners(shown, part.id),
         ),
       )
   }
@@ -325,6 +326,215 @@ describe('bones bake', () => {
       const project = aimed([arc as ReturnType<typeof rect>])
       expect(getNodeOwnBBox(project, 'arc').y).toBeCloseTo(-100, 6)
       holds(project)
+    })
+  })
+
+  describe('the kept samples are verified against the drawing at every frame (review 2026-12-04)', () => {
+    const FPS = 30
+    const DURATION = 2000 / FPS
+    const node = (
+      id: string,
+      x: number,
+      y: number,
+      property: 'x' | 'y',
+      values: [number, number, number],
+    ): AnimTrack => ({
+      id: `${id}-${property}`,
+      nodeId: id,
+      property,
+      keyframes: values.map((value, index) => ({
+        id: `${id}-${property}-${index}`,
+        time: (index * 1000) / FPS,
+        value: property === 'x' ? x + value : y + value,
+        easing: { kind: 'linear' },
+      })),
+    })
+    const aimAt = (values: [number, number][]) =>
+      [
+        boneTrack(
+          'aim',
+          'x',
+          values.map(([x], index) => [(index * 1000) / FPS, x]),
+        ),
+        boneTrack(
+          'aim',
+          'y',
+          values.map(([, y], index) => [(index * 1000) / FPS, y]),
+        ),
+      ] as BoneTrack[]
+    const timed = (project: BoneProject) => ({ ...project, fps: FPS, duration: DURATION })
+    const holds = (project: BoneProject) =>
+      expect(largestPartError(project, FPS, DURATION)).toBeLessThanOrEqual(PART_ERROR + 1e-9)
+
+    it('a bone applied twice whose two turns nearly cancel', () => {
+      // A turns 0°, 90°, 0°; a group on B and its tiny child on C (both children of A)
+      const tiny = { ...rect('tiny', { x: 100 }, 'c'), width: 0.02, height: 0.02 }
+      holds(
+        timed(
+          makeProject({
+            bones: [
+              bone('a', null, 0, 0, 0, 100),
+              bone('b', 'a', 0, 0),
+              bone('c', 'a', 0, 0),
+              bone('aim', null, 100, 0),
+            ],
+            nodes: [group('box', ['tiny'], {}, 'b'), tiny as ReturnType<typeof rect>],
+            tracks: [
+              ...aimAt([
+                [100, 0],
+                [0, 100],
+                [100, 0],
+              ]),
+              boneTrack('b', 'x', [[0, -100]]),
+              boneTrack('c', 'x', [
+                [0, -50],
+                [1000 / FPS, -100],
+                [DURATION, -50],
+              ]),
+              boneTrack('c', 'y', [
+                [0, 0],
+                [1000 / FPS, -50],
+                [DURATION, 0],
+              ]),
+            ],
+            ik: [{ id: 'ik', name: 'a', boneIds: ['a'], targetId: 'aim', bend: 1 }],
+          }),
+        ),
+      )
+    })
+
+    it('an attached group whose unattached child is animated far out', () => {
+      const child = { ...rect('child', { x: 0 }), width: 1, height: 1 } as ReturnType<typeof rect>
+      const project = timed(
+        makeProject({
+          bones: [bone('arm', null, 0, 0, 0, 100), bone('aim', null, 100, 0)],
+          nodes: [group('box', ['child'], {}, 'arm'), child],
+          tracks: [
+            ...aimAt([
+              [100, 0],
+              [100, 1],
+              [100, 0],
+            ]),
+          ],
+          ik: [{ id: 'ik', name: 'arm', boneIds: ['arm'], targetId: 'aim', bend: 1 }],
+        }),
+      )
+      project.tracks.push(node('child', 0, 0, 'x', [0, 1000, 0]))
+      holds(project)
+    })
+
+    it('an attached path whose shape grows during the animation', () => {
+      const path = {
+        ...createPath({ id: 'grow', name: 'grow', d: 'M 0 0 L 1 0 L 1 1 Z' }),
+        boneId: 'arm',
+      }
+      const project = timed(
+        makeProject({
+          bones: [bone('arm', null, 0, 0, 0, 100), bone('aim', null, 100, 0)],
+          nodes: [path as ReturnType<typeof rect>],
+          tracks: aimAt([
+            [100, 0],
+            [100, 1],
+            [100, 0],
+          ]),
+          ik: [{ id: 'ik', name: 'arm', boneIds: ['arm'], targetId: 'aim', bend: 1 }],
+        }),
+      )
+      project.tracks.push({
+        id: 'grow-d',
+        nodeId: 'grow',
+        property: 'pathD',
+        keyframes: ['M 0 0 L 1 0 L 1 1 Z', 'M 0 0 L 1000 0 L 1000 1 Z', 'M 0 0 L 1 0 L 1 1 Z'].map(
+          (value, index) => ({
+            id: `g${index}`,
+            time: (index * 1000) / FPS,
+            value,
+            easing: { kind: 'linear' },
+          }),
+        ),
+      })
+      holds(project)
+    })
+
+    it('a large arc, its box as SVG draws it (large-arc and sweep flags)', () => {
+      // from (-1, 0) to (1, 0) the long way round a 100 px circle: its top is near y -200
+      const arc = {
+        ...createPath({ id: 'arc', name: 'arc', d: 'M -1 0 A 100 100 0 1 1 1 0' }),
+        boneId: 'arm',
+      }
+      expect(
+        getNodeOwnBBox(
+          timed(makeProject({ bones: [], nodes: [arc as ReturnType<typeof rect>] })),
+          'arc',
+        ).y,
+      ).toBeLessThan(-199.99)
+      holds(
+        timed(
+          makeProject({
+            bones: [bone('arm', null, 0, 0, 0, 100), bone('aim', null, 100, 0)],
+            nodes: [arc as ReturnType<typeof rect>],
+            tracks: aimAt([
+              [100, 0],
+              [100, 0.13],
+              [100, 0],
+            ]),
+            ik: [{ id: 'ik', name: 'arm', boneIds: ['arm'], targetId: 'aim', bend: 1 }],
+          }),
+        ),
+      )
+    })
+
+    it('baking 32 IK limbs beside 128 other bones costs at most 1.5 times sampling them', () => {
+      const limbs = 32
+      const bones: Bone[] = []
+      const nodes: ReturnType<typeof rect>[] = []
+      const tracks: BoneTrack[] = []
+      const ik: IkConstraint[] = []
+      for (let i = 0; i < limbs; i += 1) {
+        bones.push(bone(`l${i}`, null, 0, i * 10, 0, 100), bone(`t${i}`, null, 100, i * 10))
+        nodes.push(rect(`p${i}`, { x: 50, y: i * 10 }, `l${i}`))
+        tracks.push(
+          boneTrack(`t${i}`, 'y', [
+            [0, i * 10],
+            [5000, i * 10 + 40 + i],
+            [10_000, i * 10],
+          ]),
+        )
+        ik.push({ id: `ik${i}`, name: `l${i}`, boneIds: [`l${i}`], targetId: `t${i}`, bend: 1 })
+      }
+      for (let i = 0; i < 128; i += 1) {
+        bones.push(bone(`u${i}`, i === 0 ? null : `u${i - 1}`, 1, 0, 1, 1))
+        tracks.push(
+          boneTrack(`u${i}`, 'rotation', [
+            [0, 0],
+            [10_000, 30],
+          ]),
+        )
+      }
+      const make = () => ({
+        ...makeProject({ bones, nodes, tracks, ik }),
+        fps: 30,
+        duration: 10_000,
+      })
+      const fastest = (run: () => void) => {
+        let best = Infinity
+        for (let round = 0; round < 3; round += 1) {
+          const started = performance.now()
+          run()
+          best = Math.min(best, performance.now() - started)
+        }
+        return best
+      }
+      // the sampling pass every bake makes (the base revision's bake was this and a thinning)
+      const sampling = fastest(() => {
+        const project = make()
+        for (let frame = 0; frame <= 300; frame += 1) poseAt(project, (frame * 1000) / 30)
+      })
+      const baking = fastest(() => {
+        const project = make()
+        boneAnimation(project, 'l0', { fps: 30, durationMs: 10_000 })
+      })
+      expect(baking).toBeLessThanOrEqual(sampling * 1.5)
     })
   })
 

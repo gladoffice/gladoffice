@@ -6,7 +6,8 @@ import type { BoneId, BoneLocal } from '../bones/types'
 import { EASING_PRESETS } from '../engine/easing'
 import { arePathDataCompatible } from '../engine/interpolate'
 import { sampleTrack } from '../engine/sample'
-import { multiplyMatrices } from '../model/geometry'
+import { sampledProjectAt } from '../engine/apply'
+import { getNodeParentWorldMatrix, invertMatrix, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type {
   AnimatableProperty,
@@ -508,26 +509,92 @@ function boneWrappers(
     return className
   }
 
+  // the groups whose transform is animated: a part inside one has a moving `P`
+  const moving = new Set(
+    project.tracks
+      .filter(
+        (track) =>
+          track.boneId === undefined &&
+          track.keyframes.length > 0 &&
+          (TRANSFORM_PROPERTIES as readonly string[]).includes(track.property),
+      )
+      .map((track) => track.nodeId),
+  )
+  /** `P⁻¹` and `W(setup)⁻¹ · P` as one `matrix()` keyframe per frame (exact at every frame). */
+  const movingConjugation = (nodeId: string, unbind: Matrix) => {
+    const step = 1000 / (project.fps > 0 ? project.fps : 30)
+    const times: number[] = []
+    for (let time = 0; time < project.duration - 1e-9; time += step) times.push(time)
+    times.push(project.duration)
+    const parents = times.map((time) =>
+      getNodeParentWorldMatrix(sampledProjectAt(project, time), nodeId),
+    )
+    return (['before', 'after'] as const).map((side) => {
+      const className = classNameForNode(`${nodeId}-${side}`, usedClasses, 'bg')
+      const value = (parent: Matrix) => {
+        const matrix =
+          side === 'before' ? (invertMatrix(parent) ?? parent) : multiplyMatrices(unbind, parent)
+        const { a, b, c, d, e, f } = matrix
+        return `matrix(${[a, b, c, d, e, f].map(formatSvgNumber).join(', ')})`
+      }
+      const linear: Easing = { kind: 'linear' }
+      const points = times.map((time, index) => ({
+        time,
+        offset: project.duration > 0 ? time / project.duration : 0,
+        value: value(parents[index]!),
+        easing: linear,
+      }))
+      const name = `${className}-pose`
+      if (project.duration > 0)
+        keyframeRules.push(keyframesRule(name, points, (item) => `transform:${String(item)};`))
+      styleRules.push(
+        `.${className}{transform-box:view-box;transform-origin:0 0;transform:${String(points[0]!.value)};${project.duration > 0 ? animationProperties([name], project.duration, loop) : ''}}`,
+      )
+      return className
+    })
+  }
+  const parentsOf = new Map<string, string>()
+  for (const item of Object.values(project.nodes))
+    if (item.type === 'group') for (const child of item.children) parentsOf.set(child, item.id)
+  const inMovingGroup = (id: string) => {
+    for (let parent = parentsOf.get(id); parent; parent = parentsOf.get(parent))
+      if (moving.has(parent)) return true
+    return false
+  }
+
   for (const node of context.reachable) {
     if (!node.boneId) continue
     const chain = boneChain(project, node.boneId)
     if (chain.length === 0) continue
     const marker = (boneId: BoneId) => ({ 'data-gladoffice-bone': boneId })
-    const conjugation = groupConjugation(project, node.id)
     const unbind = unbindMatrix(project, node.boneId)
-    const inner = conjugation ? multiplyMatrices(unbind, conjugation.after) : unbind
-    const groups = [
-      ...(conjugation
-        ? [
-            serializeAttributes({
-              transform: matrixAttribute(conjugation.before),
-              ...marker(node.boneId),
-            }),
-          ]
-        : []),
-      ...chain.map((boneId) => serializeAttributes({ class: classFor(boneId), ...marker(boneId) })),
-      serializeAttributes({ transform: matrixAttribute(inner), ...marker(node.boneId) }),
-    ]
+    const bones = chain.map((boneId) =>
+      serializeAttributes({ class: classFor(boneId), ...marker(boneId) }),
+    )
+    let groups: string[]
+    if (inMovingGroup(node.id)) {
+      const [before, after] = movingConjugation(node.id, unbind)
+      groups = [
+        serializeAttributes({ class: before!, ...marker(node.boneId) }),
+        ...bones,
+        serializeAttributes({ class: after!, ...marker(node.boneId) }),
+      ]
+    } else {
+      const conjugation = groupConjugation(project, node.id)
+      const inner = conjugation ? multiplyMatrices(unbind, conjugation.after) : unbind
+      groups = [
+        ...(conjugation
+          ? [
+              serializeAttributes({
+                transform: matrixAttribute(conjugation.before),
+                ...marker(node.boneId),
+              }),
+            ]
+          : []),
+        ...bones,
+        serializeAttributes({ transform: matrixAttribute(inner), ...marker(node.boneId) }),
+      ]
+    }
     wrappers.set(node.id, {
       open: groups.map((attributes) => `<g${attributes}>`).join(''),
       close: '</g>'.repeat(groups.length),

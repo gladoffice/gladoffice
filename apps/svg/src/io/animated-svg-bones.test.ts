@@ -4,13 +4,25 @@ import { NO_BACKGROUND } from '../model/background'
 import { describe, expect, it } from 'vitest'
 import { boneAnimation, PART_ERROR, unbindMatrix } from '../bones/bake'
 import { bone, boneTrack, group, makeProject, rect } from '../bones/testing'
-import { displayProjectAt } from '../engine/apply'
+import { IDENTITY } from '../bones/pose'
+import { displayProjectAt, sampledProjectAt } from '../engine/apply'
 import { createGroup, createPath, createRect } from '../model/factories'
-import { applyMatrix, getNodeWorldMatrix, multiplyMatrices } from '../model/geometry'
+import {
+  applyMatrix,
+  getNodeWorldMatrix,
+  matrixForTransform,
+  multiplyMatrices,
+} from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { AnimTrack, Project, SceneNode } from '../model/types'
 import { exportAnimatedSvg } from './animated-svg-export'
-import { ancestors, parseTransform, readBoneCss, svgWorldMatrix } from './export-testing'
+import {
+  ancestors,
+  chainMatrix,
+  parseTransform,
+  readBoneCss,
+  svgWorldMatrix,
+} from './export-testing'
 import { serializeSvgFile } from './svg-file'
 import { prettySvg } from './svg-pretty'
 
@@ -193,6 +205,59 @@ describe('animated SVG with bones', () => {
             expect(Math.abs(actual.y - wanted.y), `${id} at ${time} ms`).toBeLessThan(1e-2)
           }
         }
+      }
+    }
+  })
+
+  it('animated SVG puts a part inside an animated group where the sampler draws it (review 2026-12-04)', () => {
+    // the group moves from x 0 to 100; its child, at the group's origin, hangs from a bone
+    // keyed (no IK) to turn 90° down about the artboard origin: the bone acts in artboard
+    // space, so at 1000 ms the editor draws the child at (0, 100), not at (100, 0)
+    const project = {
+      ...makeProject({
+        bones: [bone('arm', null, 0, 0, 0, 50)],
+        nodes: [group('box', ['child'], {}), rect('child', {}, 'arm')],
+        rootIds: ['box'],
+        tracks: [
+          boneTrack('arm', 'rotation', [
+            [0, 0],
+            [500, 90],
+            [1000, 90],
+          ]),
+          track('box', 'x', [
+            [0, 0],
+            [1000, 100],
+          ]),
+        ],
+      }),
+      fps: 10,
+      duration: 1000,
+    }
+    const svg = exportAnimatedSvg(project, { loop: true })
+    const document = new DOMParser().parseFromString(svg, 'image/svg+xml')
+    const css = readBoneCss(svg)
+    const element = document.querySelector('rect[data-name="child"]')!
+    const box = document.querySelector('[data-name="box"]')!
+    for (let frame = 0; frame <= 10; frame += 1) {
+      const time = frame * 100
+      // the group's own animated CSS, as the sampler gives it (its keyframes are tested apart)
+      const groupMatrix = matrixForTransform(sampledProjectAt(project, time).nodes.box!.transform)
+      let world: Matrix = IDENTITY
+      for (const current of [...ancestors(element), element])
+        world = multiplyMatrices(
+          world,
+          current === box.parentElement ? groupMatrix : chainMatrix([current], css, time / 1000),
+        )
+      const expected = getNodeWorldMatrix(displayProjectAt(project, time), 'child')
+      for (const point of [
+        { x: 0, y: 0 },
+        { x: 40, y: 20 },
+      ]) {
+        const actual = applyMatrix(world, point)
+        const wanted = applyMatrix(expected, point)
+        expect(Math.hypot(actual.x - wanted.x, actual.y - wanted.y), `at ${time} ms`).toBeLessThan(
+          1e-3,
+        )
       }
     }
   })

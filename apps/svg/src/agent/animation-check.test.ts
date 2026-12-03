@@ -84,6 +84,29 @@ describe('animation checks for agents', () => {
     expect(codes(driven)).not.toContain('bone_spin')
   })
 
+  it('ik_out_of_reach sees a target key between frames, whatever other tracks hold (review 2026-12-04)', () => {
+    // the foot flicks 150 px out and back between two frames
+    const flick = leg([
+      [0, 100],
+      [15, 100],
+      [16, 250],
+      [17, 100],
+      [1000, 100],
+    ])
+    expect(codes(flick)).toContain('ik_out_of_reach')
+    // 601 keys on a bone that has nothing to do with the leg
+    flick.bones = { ...flick.bones, other: bone('other', null, 0, 0) }
+    flick.boneOrder = [...flick.boneOrder!, 'other']
+    flick.tracks.push(
+      boneTrack(
+        'other',
+        'x',
+        Array.from({ length: 601 }, (_, i) => [i, 0] as [number, number]),
+      ),
+    )
+    expect(codes(flick)).toContain('ik_out_of_reach')
+  })
+
   it('ik_out_of_reach names the span where the target is beyond the limb', () => {
     expect(
       codes(

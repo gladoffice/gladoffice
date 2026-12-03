@@ -154,6 +154,25 @@ describe('bone commands', () => {
     expect(editor.displayProject).toBe(before)
   })
 
+  it('detaching or deleting with a pose previewed (auto-key off) keeps the part where it is shown (review 2026-12-04)', () => {
+    for (const act of [
+      () => setNodesBone(editor, ['upper'], null),
+      () => deleteBone(editor, 'arm'),
+    ]) {
+      load(rig(), 'animate')
+      editor.timeline.setAutoKey(false)
+      editor.playback.seek(250)
+      rotateBoneToward(editor, 'arm', { x: 100, y: 200 })
+      const shown = (point: Vec2) => nodePoint(editor.displayProject, 'upper', point)
+      const before = [corner, { x: 40, y: 20 }].map(shown)
+      act()
+      expect(editor.document.project.nodes.upper.boneId).toBeUndefined()
+      ;[corner, { x: 40, y: 20 }].forEach((point, index) =>
+        expectPoint(shown(point), before[index]!),
+      )
+    }
+  })
+
   it('a bone pose previewed with auto-key off shows a toast once', () => {
     load(rig(), 'animate')
     let toasts = vi.spyOn(editor, 'showToasts')
