@@ -103,9 +103,10 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
   let sst: XEl[] = []
   if (sstRel && pkg.has(target(sstRel))) {
     // a prefixed table's strings in the default namespace, as the rebuilt table declares it
-    sst = kidsEl(parseXml(text(target(sstRel)), target(sstRel)))
+    const table = parseXml(text(target(sstRel)), target(sstRel))
+    sst = kidsEl(table)
       .filter((e) => localOf(e.name) === 'si')
-      .map(unprefixedSi)
+      .map((si) => withInherited(unprefixedSi(si), table))
     handled.add(target(sstRel))
   }
   const calcRel = wbRels.find((r) => shortOf(r.type) === 'calcChain')
@@ -335,6 +336,29 @@ const anyPrefixed = (e: XEl): boolean =>
 
 /** A shared string in the default namespace, as the rebuilt table (`<sst xmlns=main>`) holds it. */
 const unprefixedSi = (si: XEl): XEl => (anyPrefixed(si) ? inPrefix(si, '') : si)
+
+/** The prefixes `e` and the elements inside it use, in names and attribute names. */
+function usedPrefixes(e: XEl, out = new Set<string>()): Set<string> {
+  for (const name of [e.name, ...e.attrs.map(([k]) => k)]) {
+    const at = name.indexOf(':')
+    if (at > 0 && !name.startsWith('xmlns')) out.add(name.slice(0, at))
+  }
+  for (const k of e.kids) if (k.t === 'el') usedPrefixes(k, out)
+  return out
+}
+
+/**
+ * `si` with the declarations of other namespaces the table (`<sst>`) made and `si` uses: the
+ * rebuilt table declares SpreadsheetML alone, so a vendor attribute keeps its prefix bound.
+ */
+function withInherited(si: XEl, table: XEl): XEl {
+  const used = usedPrefixes(si)
+  const own = new Set(si.attrs.map(([k]) => k))
+  const add = table.attrs.filter(
+    ([k, v]) => k.startsWith('xmlns:') && !SML_NS.has(v) && used.has(k.slice(6)) && !own.has(k),
+  )
+  return add.length ? { ...si, attrs: [...si.attrs, ...add] } : si
+}
 
 /** SpreadsheetML's namespaces, transitional and strict. */
 const SML_NS = new Set([

@@ -11,6 +11,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -148,6 +149,40 @@ describe('design pack and unpack', () => {
       expect.stringMatching(/^pages\//),
     ])
     expect(readFileSync(join(folder, 'notes.txt'), 'utf-8')).toBe('mine')
+  })
+
+  it.skipIf(process.platform === 'win32')(
+    'unpack probes a destination whose mimetype is a FIFO without waiting for a writer',
+    async () => {
+      const dir = tempDir()
+      const file = await made(dir)
+      const folder = join(dir, 'dest.glad')
+      mkdirSync(folder)
+      execFileSync('mkfifo', [join(folder, 'mimetype')])
+      const r = await run(['design', 'unpack', file, folder, '--json'])
+      // not a .glad folder, and not empty: refused, at once
+      expect(r.code).not.toBe(0)
+      expect(r.stdout).toMatch(/holds other files/)
+    },
+    30_000,
+  )
+
+  it('unpack run again after a save that stopped finishes it only with its marker', async () => {
+    const dir = tempDir()
+    const { file, folder } = await unpacked(dir)
+    // the new manifest was written, the removal of a stale page was not: the reader refuses
+    // the unlisted page, so the previous manifest owns nothing
+    const page = files(folder).find((n) => n.startsWith('pages/'))!
+    writeFileSync(join(folder, 'pages', 'stale.json'), readFileSync(join(folder, page)))
+    const refused = await run(['design', 'unpack', file, folder, '--json'])
+    expect(refused.code).not.toBe(0)
+    expect(refused.stdout).toMatch(/save under another name/)
+    // the marker that save left names the stale page: the run finishes the save
+    writeFileSync(join(folder, '.gladoffice-save'), `${[...files(folder)].join('\n')}\n`)
+    const r = await run(['design', 'unpack', file, folder, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    expect(files(folder)).not.toContain('pages/stale.json')
+    expect(files(folder)).not.toContain('.gladoffice-save')
   })
 
   it('pack and unpack refuse a broken document and write nothing', async () => {

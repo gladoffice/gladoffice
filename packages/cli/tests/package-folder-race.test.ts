@@ -7,11 +7,11 @@ import * as fs from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readPackageFolder, writePackageFolder } from '../src/package-folder'
-import { folderMimetype, packageForm } from '../src/sniff'
+import { assertOfficeInput, folderMimetype, packageForm } from '../src/sniff'
 import { tempDir } from './helpers'
 
 /** a previous manifest that lists every file the folder holds */
-const everyFile = () => () => true
+const everyFile = (old: Map<string, Uint8Array>) => new Set(old.keys())
 
 /** Runs once after the next listing of a folder whose path ends with `suffix`. */
 let after: { suffix: string; run: () => void } | undefined
@@ -23,6 +23,8 @@ let afterLstat: { suffix: string; run: () => void } | undefined
 let afterStat: { suffix: string; run: () => void } | undefined
 /** Runs once after the next `renameSync` (a write put in place). */
 let afterRename: (() => void) | undefined
+/** Runs once before the next `mkdirSync` of a path ending with `suffix`. */
+let beforeMkdir: { suffix: string; run: () => void } | undefined
 
 vi.mock('node:fs', async (importOriginal) => {
   const real = await importOriginal<typeof import('node:fs')>()
@@ -66,7 +68,15 @@ vi.mock('node:fs', async (importOriginal) => {
     afterRename = undefined
     hook?.()
   }) as typeof real.renameSync
-  const own = { readdirSync, fstatSync, lstatSync, statSync, renameSync }
+  const mkdirSync = ((path: fs.PathLike, options?: unknown) => {
+    const hook = beforeMkdir
+    if (hook && String(path).endsWith(hook.suffix)) {
+      beforeMkdir = undefined
+      hook.run()
+    }
+    return (real.mkdirSync as (p: fs.PathLike, o?: unknown) => unknown)(path, options)
+  }) as typeof real.mkdirSync
+  const own = { readdirSync, fstatSync, lstatSync, statSync, renameSync, mkdirSync }
   return { ...real, default: { ...real, ...own }, ...own }
 })
 
@@ -90,6 +100,8 @@ afterEach(() => {
   afterLstat = undefined
   afterStat = undefined
   afterRename = undefined
+  beforeMkdir = undefined
+  delete process.env.GLADOFFICE_ALLOWED_ROOTS
 })
 
 describe.skipIf(process.platform === 'win32')('package folders that change underway', () => {
@@ -276,5 +288,33 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
     fs.writeFileSync(file, 'PK\u0003\u0004 not much of a package')
     afterStat = { suffix: 'doc.gladdoc', run: () => swapForFifo(file) }
     expect(packageForm(file, 'gladdoc')).toBeUndefined()
+  })
+
+  it('an Office file swapped for a FIFO after its first bytes is read on, never opened again', () => {
+    const file = join(tempDir(), 'deck.pptx')
+    fs.writeFileSync(file, 'PK\u0003\u0004 not much of a package')
+    // swapped once the sniffer holds the file open: the rest is read from that one handle
+    afterFstat = () => swapForFifo(file)
+    expect(() => assertOfficeInput(file, 'pptx')).toThrow(/cut off/)
+  })
+
+  it('a package folder whose parent becomes a link before the folder is made is not written', async () => {
+    const root = tempDir()
+    const allowed = join(root, 'allowed')
+    const outside = join(root, 'outside')
+    fs.mkdirSync(join(allowed, 'sub'), { recursive: true })
+    fs.mkdirSync(outside)
+    process.env.GLADOFFICE_ALLOWED_ROOTS = allowed
+    const dir = join(allowed, 'sub', 'doc.gladdoc')
+    // sub is swapped for a link out of the allowed root once the path was resolved
+    beforeMkdir = {
+      suffix: 'doc.gladdoc',
+      run: () => {
+        fs.renameSync(join(allowed, 'sub'), join(allowed, 'sub-moved'))
+        fs.symlinkSync(outside, join(allowed, 'sub'))
+      },
+    }
+    await expect(writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))).rejects.toThrow()
+    expect(fs.existsSync(join(outside, 'doc.gladdoc', 'mimetype'))).toBe(false)
   })
 })

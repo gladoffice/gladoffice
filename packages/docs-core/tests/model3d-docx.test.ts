@@ -153,6 +153,19 @@ describe('3D pictures in docx', () => {
     again.destroy()
   })
 
+  it('a GLB another part also names is kept when the body model opens', async () => {
+    const { editor, parsed } = await editorWith([pictureNode(model3d())])
+    const files = unzipSync(await save(editor, parsed))
+    // a header names the same model part through a relationship of its own
+    files['word/_rels/header1.xml.rels'] = strToU8(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.microsoft.com/office/2017/06/relationships/model3d" Target="media/model3d1.glb"></Relationship></Relationships>',
+    )
+    const pass = unzipSync(openModel3dDocx(zipSync(files))!.bytes)
+    expect(strFromU8(pass['word/_rels/document.xml.rels']!)).not.toContain('model3d')
+    expect(pass['word/media/model3d1.glb']).toEqual(tinyGlb())
+    editor.destroy()
+  })
+
   it('a 3D picture is a plain picture to a reader that ignores the extension', async () => {
     const { editor, parsed } = await editorWith([pictureNode()])
     const files = unzipSync(await save(editor, parsed))

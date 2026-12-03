@@ -116,21 +116,34 @@ const OWN_ENTRY =
   /^(?:mimetype|workbook\.json|names\.txt|media\.txt|sheets\/[a-km-z2-9]{6}\.gst|styles\/[0-9a-f]{6,64}\.txt|cache\/[a-km-z2-9]{6}\.tsv)$|^(?:marks|parts|media)\//
 
 /**
- * The entries a package with a readable `workbook.json` holds by the format's own names, as a
- * test (docs/spec/gladdoc.md, the CLI's folder write, Ownership): the files a folder save may
- * replace or remove. Undefined without one: then none is the package's.
+ * The paths of a package's entries its `workbook.json` makes its own (docs/spec/gladdoc.md,
+ * Ownership): the files a folder save may replace or remove. From the package's entries
+ * (the reader finds the sheets by their files): what the reader reads the workbook from,
+ * `mimetype`, `workbook.json`, `names.txt`, `media.txt` and the media it lists, each sheet's
+ * file and the cache of a sheet that is there, the styles, the parts (the reader takes each;
+ * no list names them) and the layout marks. Null unless the reader reads the workbook: then
+ * none is.
  */
-export function gladsheetListedEntries(
-  entries: GladsheetFiles,
-): ((name: string) => boolean) | undefined {
-  const manifest = entries.get('workbook.json')
+export function gladsheetListedEntries(entries: GladsheetFiles): Set<string> | null {
+  let wb: ReturnType<typeof filesToWorkbook>['wb']
+  let marks: ReturnType<typeof readMarks>
   try {
-    const json: unknown = manifest && JSON.parse(new TextDecoder().decode(manifest))
-    if (!json || typeof json !== 'object') return undefined
+    wb = filesToWorkbook(entries).wb
+    marks = readMarks(lfEntries(entries, isTextEntry))
   } catch {
-    return undefined
+    return null
   }
-  return (name) => OWN_ENTRY.test(name)
+  const owned = new Set(['mimetype', 'workbook.json'])
+  for (const name of ['names.txt', 'media.txt']) if (entries.has(name)) owned.add(name)
+  for (const sheet of wb.sheets) {
+    owned.add(`sheets/${sheet.id}.gst`)
+    if (entries.has(`cache/${sheet.id}.tsv`)) owned.add(`cache/${sheet.id}.tsv`)
+  }
+  for (const style of wb.styles.keys()) owned.add(`styles/${style}.txt`)
+  for (const media of wb.media.keys()) owned.add(media)
+  for (const sheetMarks of marks.values()) for (const mark of sheetMarks) owned.add(mark.path)
+  for (const name of entries.keys()) if (name.startsWith('parts/')) owned.add(name)
+  return owned
 }
 
 /**
