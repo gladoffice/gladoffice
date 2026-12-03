@@ -639,13 +639,16 @@ export default {
   saveFormat_gladsheet_folder: 'GladOfficeブックフォルダー(.gladsheet)',
   saveFormat_glad_folder: 'GladOfficeデザインフォルダー(.glad)',
   // English until translated (docs/format/gladaudio.md)
-  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
-  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
-  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
-  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
-  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  saveFormat_gladaudio: 'GladOfficeオーディオプロジェクト(.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOfficeオーディオプロジェクトフォルダー(.gladaudio)',
+  errorNewerPackage:
+    '「{name}」は新しいバージョンのGladOfficeで作成されています。別のフォルダーに保存してください。',
+  errorNewerFile:
+    '「{name}」は新しいバージョンのGladOfficeで作成されています。別の名前で保存してください。',
+  errorOtherKind:
+    '「{name}」には別の種類のGladOffice文書が入っています。別の名前を選んでください。',
   errorUncheckedTarget:
-    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
+    '「{name}」を読み取れず、新しいバージョンのGladOfficeで作成されたプロジェクトかどうか確認できません。別の名前で保存してください。',
   saveFormat_lottie: 'Lottieアニメーション(.json)',
   saveFormat_dotlottie: 'dotLottieアニメーション(.lottie)',
   saveFormat_svg_optimized: '最適化SVG(.svg)',

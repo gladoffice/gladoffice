@@ -150,12 +150,12 @@ export default {
     'लेबल सिर्फ़ WAV फ़ाइलों में सुरक्षित रहते हैं। यह फ़ाइल बिना लेबल के सहेजी गई है।',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
-    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+    '{count, plural, one {प्रोजेक्ट की # ध्वनि किसी क्लिप में नहीं बजती। अगली बार सहेजते समय उसे छोड़ दिया जाएगा।} other {प्रोजेक्ट की # ध्वनियाँ किसी क्लिप में नहीं बजतीं। अगली बार सहेजते समय उन्हें छोड़ दिया जाएगा।}}',
   projectUnknownEntries:
-    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+    '{count, plural, one {प्रोजेक्ट में # ऐसी फ़ाइल है जो उसका हिस्सा नहीं है। अगली बार सहेजते समय उसे छोड़ दिया जाएगा।} other {प्रोजेक्ट में # ऐसी फ़ाइलें हैं जो उसका हिस्सा नहीं हैं। अगली बार सहेजते समय उन्हें छोड़ दिया जाएगा।}}',
   projectSourceLength:
-    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+    '{count, plural, one {# ध्वनि की अवधि डिकोड करने पर प्रोजेक्ट में दर्ज अवधि से अलग निकली। उसे दर्ज अवधि के मुताबिक ढाल दिया गया।} other {# ध्वनियों की अवधि डिकोड करने पर प्रोजेक्ट में दर्ज अवधि से अलग निकली। उन्हें दर्ज अवधि के मुताबिक ढाल दिया गया।}}',
   projectUnplayable:
-    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
-  mixTooLong: 'This project is too long to mix in memory.',
+    '{count, plural, one {यह संस्करण प्रोजेक्ट की # ध्वनि नहीं चला सकता। यहाँ उसकी क्लिप में आवाज़ नहीं आएगी।} other {यह संस्करण प्रोजेक्ट की # ध्वनियाँ नहीं चला सकता। यहाँ उनकी क्लिप में आवाज़ नहीं आएगी।}}',
+  mixTooLong: 'प्रोजेक्ट इतना लंबा है कि उसे मेमोरी में मिक्स नहीं किया जा सकता।',
 } satisfies Record<keyof typeof en, string>

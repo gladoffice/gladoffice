@@ -225,8 +225,8 @@ export default {
   countInOff: '无预备拍',
   countInOne: '预备1小节',
   countInTwo: '预备2小节',
-  recordMelody: 'Record melody',
-  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
+  recordMelody: '录制旋律',
+  recordMelodyTooltip: '跟着节拍器哼唱或唱出旋律，将音符写入所选小节。',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: '钢琴键盘',

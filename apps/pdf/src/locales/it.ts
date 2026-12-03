@@ -179,7 +179,7 @@ export default {
   'panels.empty': 'Ancora nulla qui',
   'panels.bookmarkDefault': 'Pagina {page}',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    'L’elenco dei segnalibri è troppo lungo o ha troppi livelli per poterlo modificare qui (massimo 10.000 segnalibri e 64 livelli).',
   'panels.bookmarkAdd': 'Aggiungi un segnalibro per la pagina corrente',
   'panels.bookmarkRename': 'Rinomina',
   'panels.bookmarkExpand': 'Espandi «{name}»',

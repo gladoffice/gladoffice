@@ -179,7 +179,7 @@ export default {
   'panels.empty': 'Belum ada apa pun di sini',
   'panels.bookmarkDefault': 'Halaman {page}',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    'Daftar markah ini terlalu besar atau memiliki terlalu banyak tingkat untuk diubah di sini (maksimal 10.000 markah, 64 tingkat).',
   'panels.bookmarkAdd': 'Tambahkan markah untuk halaman saat ini',
   'panels.bookmarkRename': 'Ubah nama',
   'panels.bookmarkExpand': 'Perluas “{name}”',

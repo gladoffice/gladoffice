@@ -150,12 +150,12 @@ export default {
     'ラベルを保存できるのはWAVファイルのみです。このファイルはラベルなしで保存しました。',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
-    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+    '{count, plural, other {どのクリップでも使われていない音声が#件あります。次回の保存時にプロジェクトから除外されます。}}',
   projectUnknownEntries:
-    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+    '{count, plural, other {プロジェクトに属さないファイルが#件含まれています。次回の保存時に除外されます。}}',
   projectSourceLength:
-    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+    '{count, plural, other {デコード後の長さがプロジェクトの記録と異なる音声が#件あったため、記録された長さに合わせました。}}',
   projectUnplayable:
-    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
-  mixTooLong: 'This project is too long to mix in memory.',
+    '{count, plural, other {このバージョンで再生できない音声が#件あります。それらを使うクリップはここでは無音になります。}}',
+  mixTooLong: 'プロジェクトが長すぎるため、メモリ内でミックスできません。',
 } satisfies Record<keyof typeof en, string>

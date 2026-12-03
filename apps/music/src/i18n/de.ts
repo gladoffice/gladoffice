@@ -242,8 +242,9 @@ export default {
   countInOff: 'Kein Einzähler',
   countInOne: '1 Takt einzählen',
   countInTwo: '2 Takte einzählen',
-  recordMelody: 'Record melody',
-  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
+  recordMelody: 'Melodie aufnehmen',
+  recordMelodyTooltip:
+    'Eine Melodie zum Metronom summen oder singen und ab dem ausgewählten Takt als Noten eintragen',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Klaviatur',

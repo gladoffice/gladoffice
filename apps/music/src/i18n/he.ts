@@ -230,8 +230,8 @@ export default {
   countInOff: 'ללא ספירה',
   countInOne: 'ספירה של תיבה אחת',
   countInTwo: 'ספירה של 2 תיבות',
-  recordMelody: 'Record melody',
-  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
+  recordMelody: 'הקלטת מנגינה',
+  recordMelodyTooltip: 'זמזמו או שירו מנגינה בקצב המטרונום כדי לרשום אותה בתיבה שנבחרה',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'מקלדת פסנתר',

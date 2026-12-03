@@ -56,10 +56,10 @@ export default {
   alignVCenter: 'Sejajarkan tengah vertikal',
   alignBottom: 'Sejajarkan tepi bawah',
   applyingFilter: 'Menerapkan filter… {percent}',
-  upscaleEnhance: 'Smart Upscale & Enhance',
-  upscale: 'Smart Upscale',
-  enhance: 'Smart Enhance',
+  upscaleEnhance: 'Perbesar dan sempurnakan secara cerdas',
+  upscale: 'Perbesar secara cerdas',
+  enhance: 'Sempurnakan secara cerdas',
   upscaleAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+    'Lapisan diubah, dikunci, atau dihapus saat Perbesar dan sempurnakan secara cerdas berjalan. Hasilnya ditempatkan pada lapisan baru.',
   upscaling: 'Memperbesar…',
 } satisfies Record<keyof typeof en, string>

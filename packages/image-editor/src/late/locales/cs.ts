@@ -57,10 +57,10 @@ export default {
   alignVCenter: 'Zarovnat svislé středy',
   alignBottom: 'Zarovnat dolní okraje',
   applyingFilter: 'Aplikace filtru… {percent}',
-  upscaleEnhance: 'Smart Upscale & Enhance',
-  upscale: 'Smart Upscale',
-  enhance: 'Smart Enhance',
+  upscaleEnhance: 'Chytré zvětšení a vylepšení',
+  upscale: 'Chytré zvětšení',
+  enhance: 'Chytré vylepšení',
   upscaleAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+    'Během chytrého zvětšení a vylepšení byla vrstva změněna, zamčena nebo odstraněna. Výsledek je proto v nové vrstvě.',
   upscaling: 'Zvětšování…',
 } satisfies Record<keyof typeof en, string>

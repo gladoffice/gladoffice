@@ -179,7 +179,7 @@ export default {
   'panels.empty': 'Belum ada apa-apa di sini',
   'panels.bookmarkDefault': 'Halaman {page}',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    'Senarai penanda buku ini terlalu besar atau mempunyai terlalu banyak aras untuk diubah di sini (hadnya 10,000 penanda buku dan 64 aras).',
   'panels.bookmarkAdd': 'Tambah penanda halaman untuk halaman semasa',
   'panels.bookmarkRename': 'Namakan semula',
   'panels.bookmarkExpand': 'Kembangkan “{name}”',

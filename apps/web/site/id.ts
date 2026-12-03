@@ -111,7 +111,7 @@ export default {
   builtOnPictures:
     'ONNX Runtime, U²-Net (untuk menghapus latar belakang gambar), dan MI-GAN (untuk menghapus objek dan noda; MI-GAN dilatih dengan set data Places2 yang disediakan oleh pembuatnya untuk penelitian akademis dan pendidikan);',
   builtOnUpscale:
-    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
+    'Real-ESRGAN (untuk memperbesar gambar; pembuatnya melatih model ini dengan kumpulan gambar DF2K dan OST. DIV2K, bagian dari DF2K, “disediakan hanya untuk keperluan penelitian akademis”);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba, dan pypinyin (teks ke suara luring; data pelatihan suara Mandarin Kokoro dilisensikan dari LongMaoData).',
   enginesText:

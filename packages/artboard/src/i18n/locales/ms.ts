@@ -3405,24 +3405,24 @@ export default {
   'Hand-drawn, two passes': 'Lukisan tangan, dua laluan',
   // ── missing codecs (English until translated)
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
-    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
+    'Audio menggunakan Opus kerana pelayar ini tidak dapat mengekod AAC. Sesetengah pemain dan aplikasi mungkin tidak dapat memainkannya.',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
-    'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.',
+    'Pelayar ini tidak dapat menyimpan video dalam format {format} pada saiz dan kadar bingkai ini, jadi video disimpan sebagai {other}. Cuba kurangkan resolusi atau kadar bingkai untuk menyimpannya sebagai {format}.',
   'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.',
+    'GladOffice belum dapat menyimpan video dalam format {format} pada komputer ini, jadi video disimpan sebagai {other}.',
   'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.',
+    'Untuk menambah sokongan MP4 (H.264 dan AAC), jalankan {command} dalam terminal, kemudian mulakan semula GladOffice.',
   'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
+    'Untuk menambah sokongan MP4 (H.264 dan AAC), pasang pemalam GStreamer “bad” daripada edaran Linux anda, kemudian mulakan semula GladOffice.',
   'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'To add H.264 video, run {command} in a terminal, then restart GladOffice.',
+    'Untuk menambah sokongan video H.264, jalankan {command} dalam terminal, kemudian mulakan semula GladOffice.',
   'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
-  'Copy command': 'Copy command',
+    'Untuk menambah sokongan video H.264, pasang pemalam GStreamer “bad” daripada edaran Linux anda, kemudian mulakan semula GladOffice.',
+  'Copy command': 'Salin perintah',
   'Could not add {name}: this browser cannot play its video.':
-    'Could not add {name}: this browser cannot play its video.',
+    '{name} tidak dapat ditambah: pelayar ini tidak dapat memainkan videonya.',
   'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    'Could not add {name}: GladOffice cannot play its video on this computer yet.',
+    '{name} tidak dapat ditambah: GladOffice belum dapat memainkan videonya pada komputer ini.',
   'Could not add {name}: GladOffice cannot play its video on this computer.':
-    'Could not add {name}: GladOffice cannot play its video on this computer.',
+    '{name} tidak dapat ditambah: GladOffice tidak dapat memainkan videonya pada komputer ini.',
 } satisfies Record<keyof typeof en, string>

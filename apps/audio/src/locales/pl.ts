@@ -150,12 +150,12 @@ export default {
   labelsNotKept: 'Etykiety można zachować tylko w plikach WAV. Ten plik zapisano bez etykiet.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
-    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+    '{count, plural, one {W projekcie jest # dźwięk, którego nie odtwarza żaden klip. Zostanie pominięty przy następnym zapisie.} few {W projekcie są # dźwięki, których nie odtwarza żaden klip. Zostaną pominięte przy następnym zapisie.} many {W projekcie jest # dźwięków, których nie odtwarza żaden klip. Zostaną pominięte przy następnym zapisie.} other {Liczba dźwięków w projekcie, których nie odtwarza żaden klip: #. Zostaną pominięte przy następnym zapisie.}}',
   projectUnknownEntries:
-    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+    '{count, plural, one {# plik w folderze projektu nie należy do projektu. Zostanie pominięty przy następnym zapisie.} few {# pliki w folderze projektu nie należą do projektu. Zostaną pominięte przy następnym zapisie.} many {# plików w folderze projektu nie należy do projektu. Zostaną pominięte przy następnym zapisie.} other {Liczba plików w projekcie, które do niego nie należą: #. Zostaną pominięte przy następnym zapisie.}}',
   projectSourceLength:
-    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+    '{count, plural, one {# dźwięk po zdekodowaniu miał inną długość niż podana w projekcie. Jego długość została dopasowana.} few {# dźwięki po zdekodowaniu miały inną długość niż podana w projekcie. Ich długość została dopasowana.} many {# dźwięków po zdekodowaniu miało inną długość niż podana w projekcie. Ich długość została dopasowana.} other {Liczba dźwięków, które po zdekodowaniu miały inną długość niż podana w projekcie: #. Ich długość została dopasowana.}}',
   projectUnplayable:
-    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
-  mixTooLong: 'This project is too long to mix in memory.',
+    '{count, plural, one {Ta wersja nie może odtworzyć # dźwięku z projektu. Klipy z tym dźwiękiem są tutaj nieme.} few {Ta wersja nie może odtworzyć # dźwięków z projektu. Klipy z tymi dźwiękami są tutaj nieme.} many {Ta wersja nie może odtworzyć # dźwięków z projektu. Klipy z tymi dźwiękami są tutaj nieme.} other {Liczba dźwięków w projekcie, których ta wersja nie może odtworzyć: #. Klipy z tymi dźwiękami są tutaj nieme.}}',
+  mixTooLong: 'Ten projekt jest za długi, aby można go było zmiksować w pamięci.',
 } satisfies Record<keyof typeof en, string>

@@ -32,5 +32,5 @@ export default {
     'Browser ini tidak dapat mengenkode {format} pada ukuran video ini: disimpan dengan ukuran {width} × {height}',
   // English until translated
   opusSound:
-    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it',
+    'Audio menggunakan Opus karena peramban ini tidak dapat mengodekan AAC. Beberapa pemutar dan aplikasi mungkin tidak dapat memutarnya',
 } satisfies Record<keyof typeof en, string>

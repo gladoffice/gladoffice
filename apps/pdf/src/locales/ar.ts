@@ -178,7 +178,7 @@ export default {
   'panels.empty': 'لا يوجد شيء هنا بعد',
   'panels.bookmarkDefault': 'صفحة {page}',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    'قائمة الإشارات المرجعية كبيرة جدًا أو متشعبة إلى مستويات كثيرة بحيث يتعذّر تعديلها هنا (الحد الأقصى 10,000 إشارة مرجعية و64 مستوى).',
   'panels.bookmarkAdd': 'إضافة إشارة مرجعية للصفحة الحالية',
   'panels.bookmarkRename': 'إعادة تسمية',
   'panels.bookmarkExpand': 'توسيع الإشارة المرجعية «{name}»',

@@ -149,12 +149,12 @@ export default {
   labelsNotKept: 'لا تُحفظ الوسوم إلا في ملفات WAV. حُفظ هذا الملف من دونها.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
-    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+    '{count, plural, zero {عدد الأصوات التي لا يشغّلها أي مقطع: #. لن تُحفظ في المرة القادمة.} one {في المشروع صوت لا يشغّله أي مقطع (العدد: #). سيُستبعد عند الحفظ التالي.} two {في المشروع صوتان لا يشغّلهما أي مقطع (العدد: #). سيُستبعدان عند الحفظ التالي.} few {في المشروع # أصوات لا يشغّلها أي مقطع. ستُستبعد عند الحفظ التالي.} many {عدد الأصوات التي لا يشغّلها أي مقطع في المشروع: #. لن تُدرج عند الحفظ التالي.} other {عدد الأصوات التي لا يشغّلها أي مقطع في المشروع: #. ستُستبعد عند الحفظ التالي.}}',
   projectUnknownEntries:
-    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+    '{count, plural, zero {عدد الملفات التي لا تنتمي إلى المشروع: #. لن تُدرج عند الحفظ التالي.} one {يوجد في المشروع ملف لا ينتمي إليه (العدد: #). سيُستبعد عند الحفظ التالي.} two {يوجد في المشروع ملفان لا ينتميان إليه (العدد: #). سيُستبعدان عند الحفظ التالي.} few {في المشروع # ملفات لا تنتمي إليه. ستُستبعد عند الحفظ التالي.} many {عدد الملفات الموجودة في المشروع دون أن تكون جزءًا منه: #. لن تُدرج عند الحفظ التالي.} other {عدد الملفات الموجودة في المشروع والتي لا تنتمي إليه: #. ستُستبعد عند الحفظ التالي.}}',
   projectSourceLength:
-    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+    '{count, plural, zero {عدد الأصوات التي عُدّلت مدتها بعد فك ترميزها لتطابق المدة المحددة في المشروع: #.} one {بعد فك الترميز، اختلفت مدة صوت واحد عن المدة المحددة في المشروع فعُدّلت لتطابقها (العدد: #).} two {بعد فك الترميز، اختلفت مدة صوتين عن المدة المحددة في المشروع فعُدّلت لتطابقها (العدد: #).} few {بعد فك الترميز، اختلفت مدة # أصوات عن المدة المحددة في المشروع فعُدّلت لتطابقها.} many {بعد فك الترميز، اختلفت مدة # صوتًا عن المدة المحددة في المشروع فعُدّلت لتطابقها.} other {عدد الأصوات التي عُدّلت مدتها بعد فك ترميزها لتطابق المدة المحددة في المشروع: #.}}',
   projectUnplayable:
-    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
-  mixTooLong: 'This project is too long to mix in memory.',
+    '{count, plural, zero {عدد أصوات المشروع التي لا يشغّلها هذا الإصدار: #. تبقى مقاطعها صامتة هنا.} one {يتعذّر على هذا الإصدار تشغيل صوت في المشروع (العدد: #)، وتبقى مقاطعه صامتة هنا.} two {يتعذّر على هذا الإصدار تشغيل صوتين في المشروع (العدد: #)، وتبقى مقاطعهما صامتة هنا.} few {يتعذّر على هذا الإصدار تشغيل # أصوات في المشروع، وتبقى مقاطعها صامتة هنا.} many {يتعذّر على هذا الإصدار تشغيل # صوتًا في المشروع، وتبقى مقاطعها صامتة هنا.} other {عدد أصوات المشروع التي لا يشغّلها هذا الإصدار: #. تبقى مقاطعها صامتة هنا.}}',
+  mixTooLong: 'المشروع أطول مما يمكن مزجه في الذاكرة.',
 } satisfies Record<keyof typeof en, string>

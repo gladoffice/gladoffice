@@ -57,10 +57,10 @@ export default {
   alignVCenter: 'Alinhar centros verticais',
   alignBottom: 'Alinhar bordas inferiores',
   applyingFilter: 'Aplicando o filtro… {percent}',
-  upscaleEnhance: 'Smart Upscale & Enhance',
-  upscale: 'Smart Upscale',
-  enhance: 'Smart Enhance',
+  upscaleEnhance: 'Ampliação e aprimoramento inteligentes',
+  upscale: 'Ampliação inteligente',
+  enhance: 'Aprimoramento inteligente',
   upscaleAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+    'A camada foi alterada, bloqueada ou excluída durante a ampliação e o aprimoramento inteligentes. O resultado está em uma nova camada.',
   upscaling: 'Ampliando…',
 } satisfies Record<keyof typeof en, string>

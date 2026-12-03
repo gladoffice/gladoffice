@@ -108,7 +108,7 @@ export default {
   builtOnPictures:
     'ONNX Runtime, U²-Net(이미지 배경 제거), MI-GAN(개체 및 잡티 제거에 사용하며, 데이터셋 제작자가 학술 연구 및 교육용으로 제공하는 Places2 데이터셋으로 학습됨);',
   builtOnUpscale:
-    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
+    'Real-ESRGAN(이미지 확대에 사용. 개발진은 DF2K와 OST 이미지 데이터 세트로 모델을 학습시켰으며, DF2K에 포함된 DIV2K는 “학술 연구 목적으로만 제공”됨);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba 및 pypinyin(오프라인 텍스트 음성 변환; Kokoro 중국어 음성의 학습 데이터는 LongMaoData에서 라이선스를 받음);',
   enginesText: '각 라이선스와 크레딧은 {notices}에 있으며, 기타 감사의 글은 {notice}에 있습니다.',

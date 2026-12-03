@@ -181,7 +181,7 @@ export default {
   'panels.empty': "Rien pour l'instant",
   'panels.bookmarkDefault': 'Page {page}',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    'Cette liste de signets est trop longue ou comporte trop de niveaux pour être modifiée ici (10 000 signets et 64 niveaux au maximum).',
   'panels.bookmarkAdd': 'Ajouter un signet pour la page active',
   'panels.bookmarkRename': 'Renommer',
   'panels.bookmarkExpand': 'Développer « {name} »',

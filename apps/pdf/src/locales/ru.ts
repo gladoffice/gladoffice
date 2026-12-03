@@ -180,7 +180,7 @@ export default {
   'panels.empty': 'Пока ничего нет',
   'panels.bookmarkDefault': 'Страница {page}',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    'Этот список закладок слишком велик или в нём слишком много уровней вложенности для редактирования здесь (до 10 000 закладок, максимум 64 уровня).',
   'panels.bookmarkAdd': 'Добавить закладку для текущей страницы',
   'panels.bookmarkRename': 'Переименовать',
   'panels.bookmarkExpand': 'Развернуть «{name}»',

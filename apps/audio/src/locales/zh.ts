@@ -144,12 +144,12 @@ export default {
   labelsNotKept: '只有WAV文件可保留标记。此文件已保存，未包含标记。',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
-    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+    '{count, plural, other {项目中有#段声音未被任何片段使用，下次保存时将不再保留。}}',
   projectUnknownEntries:
-    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+    '{count, plural, other {项目中有#个文件并非项目的一部分，下次保存时将不再保留。}}',
   projectSourceLength:
-    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+    '{count, plural, other {有#段声音解码后的时长与项目记录不符，已按记录的时长调整。}}',
   projectUnplayable:
-    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
-  mixTooLong: 'This project is too long to mix in memory.',
+    '{count, plural, other {当前版本无法播放项目中的#段声音。使用这些声音的片段在此不会发声。}}',
+  mixTooLong: '此项目太长，无法在内存中混音。',
 } satisfies Record<keyof typeof en, string>
