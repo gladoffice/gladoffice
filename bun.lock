@@ -552,6 +552,7 @@
         "@gladoffice/cutout": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/living-photo": "*",
         "@gladoffice/math-latex": "*",
@@ -1369,7 +1370,9 @@
       "name": "@gladoffice/ui",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-render": "*",
         "lucide": "^1.48.0",

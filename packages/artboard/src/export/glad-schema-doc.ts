@@ -14,7 +14,8 @@ import { CAMERA_MOVES } from './glad-transitions'
 import { GLB_DATA_URL } from '../model3d/glb-url'
 import { EASING_MAX, STATE_EASING, STATE_RANGES } from '../utils/states'
 import { FACE_STYLES, FONT_EMBED_SCOPES } from '@gladoffice/platform/font-embed'
-import { DOC_INFO_FIELDS } from '@gladoffice/ooxml-repair/doc-info-fields'
+import { OFFICE_INFO_FIELDS } from '@gladoffice/ooxml-repair/doc-info-fields'
+import { METADATA_JSON_SCHEMA } from '@gladoffice/gladformat/metadata'
 import {
   atLeast0,
   autoLayout,
@@ -466,14 +467,19 @@ export const DOC_VALUES: Record<string, Schema> = {
     ['embed'],
     true,
   ),
+  // the common metadata and Office's three strings (docs/format/glad.md, Info)
   info: {
     ...obj(
-      Object.fromEntries(
-        DOC_INFO_FIELDS.map((f) => [f, { type: 'string', minLength: 1, maxLength: 4096 }]),
-      ),
+      {
+        ...METADATA_JSON_SCHEMA.properties,
+        ...Object.fromEntries(
+          OFFICE_INFO_FIELDS.map((f) => [f, { type: 'string', minLength: 1, maxLength: 4096 }]),
+        ),
+      },
       [],
       true,
     ),
+    description: METADATA_JSON_SCHEMA.description,
     minProperties: 1,
   },
   layouts: list(

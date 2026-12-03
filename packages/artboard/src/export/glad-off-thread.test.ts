@@ -27,7 +27,7 @@ function futureFile(large = false) {
     ['mimetype', new TextEncoder().encode(GLADOFFICE_MIME)],
     [
       'document.json',
-      encode({ schema: 6, minor: 1, name: 'Future', width: 100, height: 100, pages: ['p'] }),
+      encode({ schema: 6, minor: 2, name: 'Future', width: 100, height: 100, pages: ['p'] }),
     ],
     [
       'pages/p.json',
@@ -185,7 +185,7 @@ it('readGlad in a worker keeps unknown elements and the notes', async () => {
   const opened = await readGlad(bytes, notes)
   expect(opened).toEqual(expected)
   expect(notes).toEqual({
-    newer: { schema: 6, minor: 1 },
+    newer: { schema: 6, minor: 2 },
     ignored: ['already reported', 'pages/p.json: pauses'],
   })
   expect(notes.ignored).toBe(ignored)
