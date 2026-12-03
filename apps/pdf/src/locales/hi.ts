@@ -178,6 +178,8 @@ export default {
   'panels.properties': 'गुण',
   'panels.empty': 'यहाँ अभी कुछ नहीं है',
   'panels.bookmarkDefault': 'पृष्ठ {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'वर्तमान पृष्ठ के लिए बुकमार्क जोड़ें',
   'panels.bookmarkRename': 'नाम बदलें',
   'panels.bookmarkExpand': '“{name}” बुकमार्क को विस्तृत करें',

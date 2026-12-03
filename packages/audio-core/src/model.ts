@@ -181,8 +181,14 @@ export class AudioDoc {
     return this.#tracks !== this.#saved.tracks || this.#labels !== this.#saved.labels
   }
 
-  markSaved(): void {
-    this.#saved = { tracks: this.#tracks, labels: this.#labels }
+  /** the tracks and labels now (both immutable), for a save that encodes them later */
+  get state(): Snapshot {
+    return { tracks: this.#tracks, labels: this.#labels }
+  }
+
+  /** the given state (by default the current one) is the one on disk */
+  markSaved(state: Snapshot = this.state): void {
+    this.#saved = state
   }
 
   track(id: string): Track {

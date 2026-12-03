@@ -7,6 +7,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
   symlinkSync,
@@ -33,8 +34,6 @@ const bytes = (text: string) => new TextEncoder().encode(text)
 const everyFile = (old: Map<string, Uint8Array>) => new Set(old.keys())
 const REPO = resolve(__dirname, '../../..')
 const fixture = (path: string) => new Uint8Array(readFileSync(join(REPO, path)))
-/** what a save that stopped leaves: the paths it was writing and removing */
-const MARKER = '.gladoffice-save'
 const canChmod = process.platform !== 'win32' && process.getuid?.() !== 0
 
 describe('package folders with the production codecs', () => {
@@ -128,7 +127,7 @@ describe('package folders', () => {
   })
 
   it.skipIf(!canChmod)(
-    'a save that stopped is run again: the paths its marker lists are trusted, and only those',
+    'a save run again after one that stopped is refused over what it wrote, and leaves no marker',
     async () => {
       const dir = join(tempDir(), 'doc.gladdoc')
       await writePackageFolder(
@@ -142,28 +141,49 @@ describe('package folders', () => {
         ['mimetype', bytes('m2')],
         ['b.txt', bytes('b')],
       ])
-      // the removal of old/a.txt fails: the writes are done, the marker stays
+      // the removal of old/a.txt fails: the writes are done
       chmodSync(join(dir, 'old'), 0o555)
       try {
         await expect(writePackageFolder(dir, next, undefined, everyFile)).rejects.toThrow()
       } finally {
         chmodSync(join(dir, 'old'), 0o755)
       }
-      const marker = readFileSync(join(dir, MARKER), 'utf-8')
-      expect(marker.split('\n')).toEqual(expect.arrayContaining(['b.txt', 'mimetype', 'old/a.txt']))
-      // without the marker, the files it wrote are no one's: refused
-      rmSync(join(dir, MARKER))
-      const noManifest = () => null
-      await expect(writePackageFolder(dir, next, undefined, noManifest)).rejects.toThrow(
+      expect(readdirSync(dir).sort()).toEqual(['b.txt', 'mimetype', 'old'])
+      // the folder's manifest owns nothing of it now: the same save is refused
+      await expect(writePackageFolder(dir, next, undefined, () => null)).rejects.toThrow(
         /save under another name/,
       )
-      // with it, the save finishes: the stale file goes, the marker too
-      writeFileSync(join(dir, MARKER), marker)
-      const r = await writePackageFolder(dir, next, undefined, noManifest)
-      expect(r.removed).toEqual(['old/a.txt'])
-      expect(readdirSync(dir).sort()).toEqual(['b.txt', 'mimetype'])
     },
   )
+
+  it('a package file another editor replaced after the plan is never written over', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await writePackageFolder(
+      dir,
+      new Map([
+        ['mimetype', bytes('m')],
+        ['text.gdt', bytes('ours')],
+      ]),
+    )
+    // the other editor saves text.gdt atomically while the previous manifest is read
+    const meanwhile = (old: Map<string, Uint8Array>) => {
+      writeFileSync(join(dir, 'other.tmp'), 'theirs')
+      renameSync(join(dir, 'other.tmp'), join(dir, 'text.gdt'))
+      return new Set(old.keys())
+    }
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m')],
+          ['text.gdt', bytes('ours, edited')],
+        ]),
+        undefined,
+        meanwhile,
+      ),
+    ).rejects.toThrow(/text\.gdt/)
+    expect(readFileSync(join(dir, 'text.gdt'), 'utf-8')).toBe('theirs')
+  })
 
   it('writes only changed files, removes stale entries and keeps dot-files', async () => {
     const dir = join(tempDir(), 'doc.gladdoc')

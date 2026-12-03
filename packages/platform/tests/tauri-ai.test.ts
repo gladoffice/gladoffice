@@ -411,8 +411,8 @@ describe('the mobile app', () => {
       __TAURI_INTERNALS__: fakeInternals(() => null),
       __GLADOFFICE_MOBILE__: 'android',
     }
+    // no keychain in a frame: only the shell reads the remembered AI key (ai.md)
     expect(tauriFrameOptions()).toEqual({
-      keychain: tauriKeychain,
       fetch: desktopFetch,
       app: 'mobile',
     })

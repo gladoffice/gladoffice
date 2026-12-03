@@ -5,6 +5,7 @@
 // Derived data is dropped: shared strings, calcChain, dimension, spans, selection, window
 // geometry, app.xml (all but Company, Manager and HyperlinkBase), modified time.
 import {
+  XML_DECL,
   attr,
   dec,
   kidsEl,
@@ -14,6 +15,7 @@ import {
   readZip,
   relsPathOf,
   resolveTarget,
+  serializeXml,
   shortOf,
   textOf,
   type Rel,
@@ -100,7 +102,11 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
   const sstRel = wbRels.find((r) => shortOf(r.type) === 'sharedStrings')
   let sst: XEl[] = []
   if (sstRel && pkg.has(target(sstRel))) {
-    sst = kidsEl(parseXml(text(target(sstRel)), target(sstRel))).filter((e) => e.name === 'si')
+    // a prefixed table's strings in the default namespace, as the rebuilt table declares it
+    const table = parseXml(text(target(sstRel)), target(sstRel))
+    sst = kidsEl(table)
+      .filter((e) => localOf(e.name) === 'si')
+      .map((si) => withInherited(unprefixedSi(si), table))
     handled.add(target(sstRel))
   }
   const calcRel = wbRels.find((r) => shortOf(r.type) === 'calcChain')
@@ -149,8 +155,9 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
       try {
         readSheet(parseXml(dec(body), part), sh, sst, byIndex, defaultStyle, cache)
       } catch {
-        // verify or fall back: a sheet the codec cannot model rides as one raw part
-        sh.raw = dec(body)
+        // verify or fall back: a sheet the codec cannot model rides as one raw part, its
+        // shared strings inline (the table is not kept)
+        sh.raw = rawSheet(dec(body), part, sst)
         sh.sections = []
         sh.cache = new Map()
       }
@@ -307,6 +314,149 @@ function sstValue(si: XEl): Pick<Cell, 'kind' | 'val'> {
   return { kind: 'x', val: flat(si) }
 }
 
+const prefixOf = (name: string) => name.slice(0, name.indexOf(':') + 1)
+const localOf = (name: string) => name.slice(name.indexOf(':') + 1)
+
+/**
+ * `e` and its descendants renamed into `prefix` (SpreadsheetML's prefix where they go), their
+ * own declarations of SpreadsheetML (and of the default namespace) dropped: `<si>` content is
+ * SpreadsheetML throughout. Another namespace's declaration stays, so a vendor attribute
+ * declared on its element keeps its prefix bound.
+ */
+const inPrefix = (e: XEl, prefix: string): XEl => ({
+  ...e,
+  name: prefix + localOf(e.name),
+  attrs: e.attrs.filter(([k, v]) => k !== 'xmlns' && !(k.startsWith('xmlns:') && SML_NS.has(v))),
+  kids: e.kids.map((k) => (k.t === 'el' ? inPrefix(k, prefix) : k)),
+})
+
+/** Whether `e` or an element inside it has a prefix (`<si><x:t>` when x names main too). */
+const anyPrefixed = (e: XEl): boolean =>
+  !!prefixOf(e.name) || e.kids.some((k) => k.t === 'el' && anyPrefixed(k))
+
+/** A shared string in the default namespace, as the rebuilt table (`<sst xmlns=main>`) holds it. */
+const unprefixedSi = (si: XEl): XEl => (anyPrefixed(si) ? inPrefix(si, '') : si)
+
+/** The prefixes `e` and the elements inside it use, in names and attribute names. */
+function usedPrefixes(e: XEl, out = new Set<string>()): Set<string> {
+  for (const name of [e.name, ...e.attrs.map(([k]) => k)]) {
+    const at = name.indexOf(':')
+    if (at > 0 && !name.startsWith('xmlns')) out.add(name.slice(0, at))
+  }
+  for (const k of e.kids) if (k.t === 'el') usedPrefixes(k, out)
+  return out
+}
+
+/**
+ * `si` with the declarations of other namespaces the table (`<sst>`) made and `si` uses: the
+ * rebuilt table declares SpreadsheetML alone, so a vendor attribute keeps its prefix bound.
+ */
+function withInherited(si: XEl, table: XEl): XEl {
+  const used = usedPrefixes(si)
+  const own = new Set(si.attrs.map(([k]) => k))
+  const add = table.attrs.filter(
+    ([k, v]) => k.startsWith('xmlns:') && !SML_NS.has(v) && used.has(k.slice(6)) && !own.has(k),
+  )
+  return add.length ? { ...si, attrs: [...si.attrs, ...add] } : si
+}
+
+/** `e` and its descendants with prefix `from` (names, attributes, declarations) as `to`. */
+function renamePrefix(e: XEl, from: string, to: string): XEl {
+  const rename = (name: string) =>
+    name.startsWith(from + ':')
+      ? `${to}:${name.slice(from.length + 1)}`
+      : name === `xmlns:${from}`
+        ? `xmlns:${to}`
+        : name
+  return {
+    ...e,
+    name: rename(e.name),
+    attrs: e.attrs.map(([k, v]) => [rename(k), v]),
+    kids: e.kids.map((k) => (k.t === 'el' ? renamePrefix(k, from, to) : k)),
+  }
+}
+
+/**
+ * `si` without another namespace's declaration of `prefix` (the SpreadsheetML prefix of the
+ * cell it goes into): such a declaration, copied from the table, would rebind the inline
+ * string's own elements, so it and its uses move to a prefix `si` does not use (retro-hardening
+ * review r5).
+ */
+function freePrefix(si: XEl, prefix: string): XEl {
+  if (!prefix) return si
+  const clashes = (e: XEl): boolean =>
+    e.attrs.some(([k, v]) => k === `xmlns:${prefix}` && !SML_NS.has(v)) ||
+    e.kids.some((k) => k.t === 'el' && clashes(k))
+  if (!clashes(si)) return si
+  // the prefixes `si` uses or declares
+  const taken = usedPrefixes(si)
+  const declared = (e: XEl): void => {
+    for (const [k] of e.attrs) if (k.startsWith('xmlns:')) taken.add(k.slice(6))
+    for (const k of e.kids) if (k.t === 'el') declared(k)
+  }
+  declared(si)
+  let n = 0
+  while (taken.has(`${prefix}${n}`)) n++
+  return renamePrefix(si, prefix, `${prefix}${n}`)
+}
+
+/** SpreadsheetML's namespaces, transitional and strict. */
+const SML_NS = new Set([
+  'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
+  'http://purl.oclc.org/ooxml/spreadsheetml/main',
+])
+
+/** Namespace prefixes in scope (`''` the default), by URI. */
+type NsScope = ReadonlyMap<string, string>
+
+/** The scope inside `e`: `outer` with `e`'s own declarations. */
+function scopeOf(e: XEl, outer: NsScope): NsScope {
+  let scope = outer
+  for (const [k, v] of e.attrs)
+    if (k === 'xmlns' || k.startsWith('xmlns:')) {
+      if (scope === outer) scope = new Map(outer)
+      ;(scope as Map<string, string>).set(k === 'xmlns' ? '' : k.slice(6), v)
+    }
+  return scope
+}
+
+/** Whether `name` is SpreadsheetML's `local` in `scope`. */
+const isSml = (name: string, local: string, scope: NsScope) =>
+  localOf(name) === local && SML_NS.has(scope.get(prefixOf(name).slice(0, -1)) ?? '')
+
+/**
+ * XML the codec keeps verbatim (a sheet it cannot model, a section it does not know) with its
+ * shared-string cells turned into inline strings: the shared-string table is not stored, so
+ * an index into it would point at nothing on export (retro review 2026-12-02). Only
+ * SpreadsheetML cells change; an extension's element of the same local name stays as it is.
+ */
+function inlineSharedStrings(e: XEl, sst: XEl[], outer: NsScope): XEl {
+  const scope = scopeOf(e, outer)
+  if (isSml(e.name, 'c', scope) && attr(e, 't') === 's') {
+    const v = kidsEl(e).find((k) => isSml(k.name, 'v', scopeOf(k, scope)))
+    const si = v && sst[Number(textOf(v))]
+    if (si) {
+      const p = prefixOf(e.name)
+      e.attrs = e.attrs.map(([k, val]) => [k, k === 't' ? 'inlineStr' : val])
+      const own = { ...inPrefix(freePrefix(si, p.slice(0, -1)), p), name: p + 'is' }
+      e.kids = e.kids.map((k) => (k === v ? own : k))
+    }
+    return e
+  }
+  for (const k of e.kids) if (k.t === 'el') inlineSharedStrings(k, sst, scope)
+  return e
+}
+
+/** A sheet kept as one raw part: verbatim, but for shared-string cells made inline. */
+function rawSheet(text: string, part: string, sst: XEl[]): string {
+  if (!/\bt\s*=\s*["']s["']/.test(text)) return text
+  try {
+    return XML_DECL + serializeXml(inlineSharedStrings(parseXml(text, part), sst, new Map()))
+  } catch {
+    return text
+  }
+}
+
 function readSheet(
   root: XEl,
   sh: Omit<Sheet, 'id'>,
@@ -323,6 +473,7 @@ function readSheet(
     return n
   }
   const sections: Section[] = []
+  const rootScope = scopeOf(root, new Map())
   for (const ch of kidsEl(root)) {
     if (ch.name === 'dimension') continue
     if (ch.name === 'sheetData')
@@ -339,7 +490,7 @@ function readSheet(
     else if (ch.name === 'mergeCells')
       sections.push({ t: 'merges', refs: kidsEl(ch).map((m) => attr(m, 'ref') ?? '') })
     else if (ch.name === 'sheetViews') sections.push({ t: 'x', xml: normaliseViews(ch) })
-    else sections.push({ t: 'x', xml: flat(ch) })
+    else sections.push({ t: 'x', xml: flat(inlineSharedStrings(ch, sst, rootScope)) })
   }
   sh.sections = sections
 }
@@ -466,6 +617,12 @@ function readRows(
   return items
 }
 
+/** A frozen split as whole columns or rows within the sheet; a malformed one is none. */
+function paneSplit(v: string | undefined, max: number): number {
+  const n = Math.trunc(Number(v ?? '0'))
+  return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0
+}
+
 /** Selection, scroll position and the selected-tab flag dropped; a frozen pane keeps its split. */
 function normaliseViews(views: XEl): string {
   for (const sv of kidsEl(views)) {
@@ -474,8 +631,8 @@ function normaliseViews(views: XEl): string {
     const pane = kidsEl(sv).find((k) => k.name === 'pane')
     const state = pane && attr(pane, 'state')
     if (pane && (state === 'frozen' || state === 'frozenSplit')) {
-      const xs = Math.trunc(Number(attr(pane, 'xSplit') ?? '0')) || 0
-      const ys = Math.trunc(Number(attr(pane, 'ySplit') ?? '0')) || 0
+      const xs = paneSplit(attr(pane, 'xSplit'), 16383)
+      const ys = paneSplit(attr(pane, 'ySplit'), 1048575)
       pane.attrs = [
         ...pane.attrs.filter(([k]) => k !== 'topLeftCell'),
         ['topLeftCell', colLetters(xs + 1) + (ys + 1)],

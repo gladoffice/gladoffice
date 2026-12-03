@@ -22,6 +22,7 @@ import {
   MAX_INSTRUCTIONS,
   modelReadsPictures,
   onConfigurationChange,
+  providerOrigin,
   setConfiguration,
   setInstructions,
   type AiInstructions,
@@ -422,12 +423,27 @@ export async function mountAiPanel(
     get('thinking-label').hidden =
       keyless || !isDeepSeekEndpoint(PRESETS[choice]?.baseUrl ?? endpoint.value)
   }
+  // A saved key is bound to the origin it was saved for: no request to another origin takes
+  // it, whatever the dialog did since, and the field empties once the form points elsewhere
+  // (docs/spec/ai.md, Settings). `keyOrigin` is null while the field holds a key the user
+  // typed and has not saved; a typed key follows the provider.
+  let keyOrigin: string | null = null
+  const keyMoved = (configuration: AiConfiguration) => {
+    const origin = providerOrigin(configuration)
+    return keyOrigin !== null && origin !== null && origin !== keyOrigin
+  }
+  const dropMovedKey = () => {
+    if (!keyMoved(formConfiguration())) return
+    key.value = ''
+    keyOrigin = null
+  }
   try {
     const saved = await getConfiguration()
     if (saved) {
       provider.value = choiceOf(saved)
       model.value = saved.model
       key.value = saved.apiKey
+      if (saved.apiKey) keyOrigin = providerOrigin(saved)
       endpoint.value = saved.baseUrl ?? ''
       // absent is Auto (docs/spec/ai.md, Thinking)
       thinking.value = saved.thinking === undefined ? 'auto' : saved.thinking ? 'on' : 'off'
@@ -453,6 +469,7 @@ export async function mountAiPanel(
   provider.addEventListener('change', () => {
     model.value = ''
     endpoint.value = PRESETS[provider.value as Choice]?.baseUrl ?? ''
+    dropMovedKey()
     suggest()
     updateHelp()
     void probe()
@@ -461,7 +478,10 @@ export async function mountAiPanel(
     acpChosen = acpAgentSelect.value
     showAcp()
   })
-  endpoint.addEventListener('input', updateHelp)
+  endpoint.addEventListener('input', () => {
+    dropMovedKey()
+    updateHelp()
+  })
   // a model id the app knows sets the pictures box; the user can still change it
   model.addEventListener('input', () => {
     const reads = KNOWN_MODEL_PICTURES[model.value.trim()]
@@ -470,7 +490,15 @@ export async function mountAiPanel(
   // a preset's address is its own (its field is hidden: a preset picked before the
   // settings finished loading left it empty)
   const baseUrl = () => PRESETS[provider.value as Choice]?.baseUrl ?? endpoint.value
-  const formConfiguration = (): AiConfiguration =>
+  // what Save and Test connection take: never a saved key for another origin
+  const formConfiguration = (): AiConfiguration => {
+    const configuration = formFields()
+    return keyMoved(configuration) ? { ...configuration, apiKey: '' } : configuration
+  }
+  key.addEventListener('input', () => {
+    keyOrigin = null
+  })
+  const formFields = (): AiConfiguration =>
     provider.value === 'prompt'
       ? { provider: 'prompt', apiKey: '', model: '', remember: remember.checked }
       : provider.value === 'acp'
@@ -502,8 +530,15 @@ export async function mountAiPanel(
   get<HTMLFormElement>('settings').addEventListener('submit', async (event) => {
     event.preventDefault()
     const revision = ++settingsRevision
+    // The key is bound to its origin now, before the configuration is installed and storage
+    // awaited: a provider change while the save is pending must not carry it along. A
+    // configuration with no key (Copy prompt, a local agent) leaves the field's binding.
+    const configuration = formConfiguration()
+    const boundBefore = keyOrigin
+    const bound = configuration.apiKey.trim() ? providerOrigin(configuration) : null
+    if (bound) keyOrigin = bound
     try {
-      const result = await setConfiguration(formConfiguration())
+      const result = await setConfiguration(configuration)
       showInstructionsSection()
       if (revision !== settingsRevision) return
       const saved = t(
@@ -517,7 +552,10 @@ export async function mountAiPanel(
       const warning = blocked(result.configuration)
       status.textContent = warning ? `${saved} ${warning}` : saved
     } catch (error) {
+      // a later save or test has started: its binding stands, never this one's old one
       if (revision !== settingsRevision) return
+      // nothing was saved: the field keeps the binding it had (unless it has moved on since)
+      if (bound && keyOrigin === bound) keyOrigin = boundBefore
       // host exception text is never shown: it is not in the panel's language
       status.textContent =
         error instanceof AiConfigurationError ? t(`error_${error.problem}`) : t('saveFailed')

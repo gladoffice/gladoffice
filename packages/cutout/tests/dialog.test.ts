@@ -87,6 +87,21 @@ it('a picture that loads after the dialog closed is not read', () => {
   expect(read).not.toHaveBeenCalled()
 })
 
+it('closing the dialog stops the one-click model it started', () => {
+  let signal: AbortSignal | undefined
+  subject.findSubject.mockImplementation((_pixels, _onProgress, given?: AbortSignal) => {
+    signal = given
+    return new Promise(() => {})
+  })
+  const { view } = open()
+  loading[0]!.onload?.()
+  flushSync()
+  expect(subject.findSubject).toHaveBeenCalledTimes(1)
+  expect(signal?.aborted).toBe(false)
+  view.unmount()
+  expect(signal?.aborted).toBe(true)
+})
+
 it('one-click remove is the default and starts at once, then Apply hands back the cut-out', async () => {
   let progress: (loaded: number, total: number) => void = () => {}
   let found: (mask: Uint8ClampedArray) => void = () => {}

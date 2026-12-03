@@ -36,6 +36,11 @@ productised); the public reference for readers and writers is
   writer checks that decoding gives back the original text, else it keeps the A1 text.
 - **Verify or fall back.** A sheet the codec cannot model rides as one raw part; what the
   text does not model is verbatim OOXML (`#x` lines, `parts/`). No xlsx feature is dropped.
+  Its shared-string cells become inline strings (the table is not stored), each `<si>` put
+  in the cell's SpreadsheetML prefix with the table's other namespace declarations it uses;
+  a declaration that would rebind that prefix moves, with its uses, to a free prefix (`an
+inline string keeps its namespace when the table used its prefix for another`,
+  retro-hardening review r5).
 
 ## Conventions shared with `.glad` and `.gladdoc`
 

@@ -3056,7 +3056,9 @@ keep their own controls in the top bar.
     Its estimated size shows beside the checkbox. The zip is written with fflate, which the
     repository already uses.
   - **Import** takes the `.json` or the `.zip`. A file that is not one (not JSON, not a zip
-    with `settings.json`, another version, a wrong shape) is refused with "This is not a
+    with `settings.json`, another version, a wrong shape, a zip over the limits: more than
+    20,000 entries or one declaring over 1 GiB or all over 2 GiB, checked before anything
+    is expanded, `a backup zip is read within the zip limits`) is refused with "This is not a
     GladOffice settings file." and nothing changes. Otherwise the dialog lists what the file
     holds, by category, each with a checkbox, all checked, the documents counted, and warns
     "This replaces your current settings for the checked categories."; **Import** applies

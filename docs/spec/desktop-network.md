@@ -77,8 +77,9 @@ User-Agent the plugin sets.
   as in a browser); at most 32 open at once.
 - **Editor frames.** Tauri gives its IPC entry point to the main frame only. An editor
   frame of the app's own origin uses the top window's (`isTauriFrame()`): its platform
-  gets the keychain and `network.fetch`, and nothing else (no file pickers, no file
-  commands). A same-origin frame could reach the top window's IPC anyway; a frame of
+  gets `network.fetch`, and nothing else (no keychain: only the shell reads and writes
+  the remembered AI configuration, [ai.md](ai.md), Keys stay in the shell; no file
+  pickers, no file commands). A same-origin frame could reach the top window's IPC anyway; a frame of
   another origin cannot, and gets neither.
 - **Errors.** A request that cannot be sent fails like a browser's network error
   (`TypeError: Failed to fetch`); the AI panel then says the provider could not be

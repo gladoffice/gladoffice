@@ -97,6 +97,8 @@ export class EditorState {
   notice = $state('')
   /** the running long job's Cancel (the notice's Cancel and Escape), while it can be stopped */
   longJob = $state<AbortController | null>(null)
+  /** aborted when the editor closes: a dialog it opened (Remove background) closes with it */
+  readonly closed = new AbortController()
 
   /** bumps whenever the document changes, so the template reads fresh values */
   version = $state(0)
@@ -186,7 +188,14 @@ export class EditorState {
 
   // ---- text ----
   /** the open text box: its place, plain text, runs and the style of an empty box (Tools › Text) */
-  text = $state<{ x: number; y: number; value: string; runs: Run[]; base: RunStyle; transform?: Affine } | null>(null)
+  text = $state<{
+    x: number
+    y: number
+    value: string
+    runs: Run[]
+    base: RunStyle
+    transform?: Affine
+  } | null>(null)
   /** the open box's model (src/text/editing.svelte.ts), set by the box while it is open */
   textEdit = $state.raw<TextEditing | null>(null)
   /** the text layer the open box edits again (Text stays editable); plain, not a state proxy */
@@ -216,7 +225,16 @@ export class EditorState {
     join: Step | null
   } | null>(null)
   /** a drag of the Move tool (`rotate`: just outside a corner of the frame); `duplicate`: an Alt-drag without a selection, the layer duplicated once the pointer moves */
-  grab: { corner: number; edge: number; rotate?: boolean; fresh?: boolean; from: Point; quad: Quad; shift: boolean; duplicate?: boolean } | null = null
+  grab: {
+    corner: number
+    edge: number
+    rotate?: boolean
+    fresh?: boolean
+    from: Point
+    quad: Quad
+    shift: boolean
+    duplicate?: boolean
+  } | null = null
   /** the Move tool's double-click opened a text: the Move tool comes back when its box closes */
   backToMove = false
   /** the active layer's bounds the Move tool outlines, found again when the picture changes */
@@ -324,21 +342,29 @@ export class EditorState {
    * (Tools › Brush cursor)
    */
   brushRing = $derived.by(() => {
-    const outlined = this.handler ? this.handler.brushOutline : ['brush', 'eraser', 'smudge'].includes(this.tool)
+    const outlined = this.handler
+      ? this.handler.brushOutline
+      : ['brush', 'eraser', 'smudge'].includes(this.tool)
     if (!outlined || this.held || this.busy || this.cursor === 'grab') return null
     return this.brush.size * this.view.zoom
   })
   /** the canvas's CSS cursor: the brush outline where a cursor image can be it, else hidden for the outline element */
   /** the brush cursor's code (`./brush-cursor`), fetched right after the first open (Budgets); until then the plain cursor */
-  cursorCode = $state.raw<Pick<typeof import('./brush-cursor'), 'brushCursor' | 'followRing' | 'ringImage'>>()
+  cursorCode =
+    $state.raw<Pick<typeof import('./brush-cursor'), 'brushCursor' | 'followRing' | 'ringImage'>>()
   canvasCursor = $derived(
-    this.brushRing === null || !this.cursorCode ? this.cursor : (this.cursorCode.brushCursor(this.brushRing) ?? 'none'),
+    this.brushRing === null || !this.cursorCode
+      ? this.cursor
+      : (this.cursorCode.brushCursor(this.brushRing) ?? 'none'),
   )
   /** the outline element of a brush too large for a cursor image */
   ringEl = $state<HTMLElement>()
 
   constructor(host: Host, starting: boolean) {
-    void import('./brush-cursor').then(({ brushCursor, followRing, ringImage }) => (this.cursorCode = { brushCursor, followRing, ringImage }))
+    void import('./brush-cursor').then(
+      ({ brushCursor, followRing, ringImage }) =>
+        (this.cursorCode = { brushCursor, followRing, ringImage }),
+    )
     this.host = host
     this.doc = untrack(() => host.doc)
     this.added = untrack(() => host.packs)

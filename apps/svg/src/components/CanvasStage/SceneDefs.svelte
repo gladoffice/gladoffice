@@ -8,6 +8,7 @@
   import { filterMarkup, filterRegion, hasEffects } from '../../model/effects'
   import { clipShapeOf } from '../../model/clip'
   import { clipShapeMarkup } from '../../io/svg-serialization'
+  import { canvasMarkup } from '../../io/svg-preserve'
   import { drawnMarkers, markerColor, markerMarkup } from '../../model/markers'
   import { clipId, filterId, gradientId, markerId, RENDER_ID_PREFIX, transformToSvg } from './scene'
 
@@ -65,7 +66,7 @@
   <defs>{@html trustedHtml(`${filters}${clips}${markers}`)}</defs>
 {/if}
 {#if project.preserved?.defs}
-  <defs>{@html trustedHtml(project.preserved.defs)}</defs>
+  <defs>{@html trustedHtml(canvasMarkup(project.preserved.defs))}</defs>
 {/if}
 <defs>
   {#each gradients as { id, paint } (id)}

@@ -625,7 +625,10 @@ browser, none in the desktop app, which carries the model`, `tests/ai-fill-mode.
     is every model pixel over a selected pixel, grown by one pixel), runs the model in a worker
     of its own (`src/ai-fill.worker.ts`), scales the answer back and writes only the selected
     pixels, mixed in by the selection's value; alpha is kept. A big hole in a big photo comes
-    back softer than PatchMatch's fill.
+    back softer than PatchMatch's fill. The worker is shared by every Picture tab and its
+    replies carry no request id, so fills queue and run one at a time; a queued fill's Cancel
+    ends it at once (`two fills at once (two tabs) each get their own answer from the shared
+worker`).
   - The model sits beside Remove Background's in the models' versioned folder
     (`cutout/<hash>/`) and runs on the build's one onnxruntime-web 1.31.1 (`ort/<hash>/`,
     `@gladoffice/heavy-files/ort`, opened as Remove Background opens it; architecture.md, Heavy

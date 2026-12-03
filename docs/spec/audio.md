@@ -223,7 +223,11 @@ the sound on both sides of the point and shortens the track`.
   same undo step. Stop recording, or the transport's Stop, ends it. A microphone the
   browser blocked (`NotAllowedError`) says so and where to allow it; any other failure
   says the microphone is not available. A message in the toolbar is about the last
-  command: the next click on a button clears it.
+  command: the next click on a button clears it. A microphone the browser grants after the
+  editor closed is released at once and never records (`a microphone granted after the tab
+closed is released at once and never records`). A second Record while the browser still
+  asks does nothing: one request, one recorder (`a second Record while the microphone is
+asked for asks nothing more, and the close stops the one recorder`).
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
   **Ducking** (a track lowers the others while it sounds: amount, attack and release).
 - **Sound effects** (owner decisions, 2026-11-17): the **Sound effects** library button
@@ -292,7 +296,18 @@ height; a click on the ruler seeks; Zoom to fit shows it all`.
   status is a live region (`role="status"`) that is there before its first message, and a
   **Cancel** button (`cancel`) sits beside it while the action runs. A cancelled action
   leaves the sound, the selection's track and the undo history as they were and writes
-  nothing.
+  nothing. A save marks clean the state it mixed, not the state when the shell adopts the
+  file: an edit made while the encoder ran stays unsaved, and the next Save writes it
+  (`an edit made while a save encodes stays unsaved after the shell adopts that save`). This
+  holds for an unchanged file handed back as it is (`an edit made while an unchanged file is
+saved stays unsaved`) and for a file the shell adopts as a copy of its bytes, matched by
+  content (`a save the shell adopts as a copy of its bytes (an outside agent) still marks
+only what it mixed`); a file no recent save handed out marks nothing clean, and unless it
+  is the file already held the tab stays unsaved and Save writes the sound again rather than
+  handing that file back (`a save the shell adopts after its snapshot was dropped never comes
+back as the unchanged file`). The
+  mix adds each track's clips straight into the output; only a ducking track is rendered
+  whole (its level drives the others), so a long mix holds no buffer per track.
   - **Effects** (`applyingEffect`, "Applying {effect}…"): Apply runs the effect's op on a
     copy of the selected part (or the whole track) in a Worker, as Preview runs it on the
     page; its result replaces the range as one undo step and becomes the selection. Noise

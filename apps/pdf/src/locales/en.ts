@@ -177,6 +177,8 @@ export const en = {
   'panels.properties': 'Properties',
   'panels.empty': 'Nothing here yet',
   'panels.bookmarkDefault': 'Page {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'Add bookmark for the current page',
   'panels.bookmarkRename': 'Rename',
   'panels.bookmarkExpand': 'Expand {name}',

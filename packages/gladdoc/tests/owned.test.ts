@@ -43,6 +43,20 @@ describe('gladdocListedEntries', () => {
       expect(after.has(name), name).toBe(false)
   })
 
+  it('owns only what the decoder reads of a part: a set part its folder, never a file field', () => {
+    const files: GladdocFiles = new Map(encoded('fixtures/docs/02-lists.docx'))
+    const doc = JSON.parse(new TextDecoder().decode(files.get('document.json')!)) as {
+      parts: { kind: string; file?: string }[]
+    }
+    const set = doc.parts.find((p) => p.kind === 'set')!
+    set.file = 'workbook.json'
+    files.set('document.json', bytes(`${JSON.stringify(doc, null, 2)}\n`))
+    files.set('workbook.json', bytes('{}\n'))
+    const own = gladdocListedEntries(files)!
+    expect(own.has('document.json')).toBe(true)
+    expect(own.has('workbook.json')).toBe(false)
+  })
+
   it('a document.json its reader refuses, or another package, owns nothing', () => {
     const files: GladdocFiles = new Map(encoded('fixtures/docs/02-lists.docx'))
     expect(gladdocListedEntries(new Map(files).set('document.json', bytes('{}')))).toBe(null)

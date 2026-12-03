@@ -167,11 +167,17 @@ export function gladdocListedEntries(entries: GladdocFiles): Set<string> | null 
     if (
       name === 'rels.txt' ||
       name.startsWith('parts/') ||
-      doc.parts.some(
-        (m) =>
-          m.file === name ||
-          (!!m.dir && name.startsWith(`${m.dir}/`) && name.endsWith('.gdt')) ||
-          (!!m.entities && name.startsWith(`${m.entities}/`) && name.endsWith('.xml')),
+      // only the fields the decoder reads: an xml part its file and entities, a text part its
+      // file, a set part its folder
+      doc.parts.some((m) =>
+        m.kind === 'set'
+          ? !!m.dir && name.startsWith(`${m.dir}/`) && name.endsWith('.gdt')
+          : (m.kind === 'xml' || m.kind === 'text') &&
+            (m.file === name ||
+              (m.kind === 'xml' &&
+                !!m.entities &&
+                name.startsWith(`${m.entities}/`) &&
+                name.endsWith('.xml'))),
       )
     )
       owned.add(name)
