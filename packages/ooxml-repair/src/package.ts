@@ -1,7 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // Package rules: every part has a content type, every internal relationship points at a
 // part that exists (an unreferenced dangling one is dropped), relationship ids are unique.
-import { append, attr, children, make, parse, serialize, setAttr, touch, type El } from './xml'
+import {
+  append,
+  attr,
+  children,
+  decode,
+  make,
+  parse,
+  serialize,
+  setAttr,
+  touch,
+  type El,
+} from './xml'
 
 const O = 'application/vnd.openxmlformats-officedocument.'
 const KIND_MAIN = {
@@ -102,14 +113,17 @@ export function repairPackageParts(
     let n = 1
     let dirty = false
     for (const r of all) {
-      const id = attr(r, 'Id') ?? ''
-      const target = attr(r, 'Target') ?? ''
+      const id = decode(attr(r, 'Id') ?? '')
+      // the attribute's XML escapes decoded: `R&amp;D.png` names `R&D.png`
+      const target = decode(attr(r, 'Target') ?? '')
       const external = attr(r, 'TargetMode') === 'External'
-      const part = external ? '' : resolveTarget(rels, target)
       // a producer may store the target's percent escapes literally (`notes%20page.xml`)
-      const stored =
-        external || exists(part) || exists(resolveTarget(rels, target.replace(/%/g, '%25')))
-      if (!stored && !sourceText.includes(`"${id}"`)) {
+      const literal = external ? '' : resolveTarget(rels, target.replace(/%/g, '%25'))
+      const decoded = external ? '' : resolveTarget(rels, target)
+      const part = exists(decoded) || !exists(literal) ? decoded : literal
+      const stored = external || exists(part)
+      // the source names the id in either quote
+      if (!stored && !sourceText.includes(`"${id}"`) && !sourceText.includes(`'${id}'`)) {
         doc.root.kids.splice(doc.root.kids.indexOf(r), 1)
         dirty = true
         continue
@@ -122,7 +136,8 @@ export function repairPackageParts(
       }
       seen.add(attr(r, 'Id')!)
       const type = !external && typeFor(attr(r, 'Type') ?? '', kind)
-      if (type) types.set(part.toLowerCase(), type)
+      // keyed by the stored spelling, which the override below is written for
+      if (type) types.set((folded.get(part.toLowerCase()) ?? part).toLowerCase(), type)
     }
     if (dirty) {
       touch(doc.root)

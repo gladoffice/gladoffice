@@ -186,6 +186,48 @@ describe('package rules', () => {
       expect(strFromU8(rels)).toContain('Id="rId7"')
     }
   })
+
+  const documentRels = (...relationships: string[]) =>
+    strToU8(
+      `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relationships.join('')}</Relationships>`,
+    )
+  const relsAfter = (out: Parts, parts: Parts) =>
+    strFromU8(out['word/_rels/document.xml.rels'] ?? parts['word/_rels/document.xml.rels']!)
+
+  it('a target spelled with an XML escape names the part stored with that character', () => {
+    const parts = docx('<w:p/>', {
+      'word/_rels/document.xml.rels': documentRels(
+        '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/R&amp;D.png"/>',
+      ),
+      'word/media/R&D.png': new Uint8Array([137, 80, 78, 71]),
+    })
+    expect(relsAfter(repairDocx(parts), parts)).toContain('Id="rId6"')
+  })
+
+  it('a reference in single quotes keeps its relationship', () => {
+    const parts = docx(
+      "<w:p><w:hyperlink r:id='rId6'><w:r><w:t>Hi</w:t></w:r></w:hyperlink></w:p>",
+      {
+        'word/_rels/document.xml.rels': documentRels(
+          '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/gone.png"/>',
+        ),
+      },
+    )
+    expect(relsAfter(repairDocx(parts), parts)).toContain('Id="rId6"')
+  })
+
+  it('a part stored with a literal percent escape gets the override its relationship needs', () => {
+    const parts = docx('<w:p/>', {
+      'word/_rels/document.xml.rels': documentRels(
+        '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header%20odd.xml"/>',
+      ),
+      'word/header%20odd.xml': strToU8(`<w:hdr ${W}/>`),
+    })
+    const types = strFromU8(repairDocx(parts)['[Content_Types].xml']!)
+    expect(types).toContain(
+      '<Override PartName="/word/header%20odd.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>',
+    )
+  })
 })
 
 describe('repairPptx and repairXlsx', () => {
