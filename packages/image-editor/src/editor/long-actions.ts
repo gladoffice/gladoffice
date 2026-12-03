@@ -10,18 +10,22 @@ import type { Point } from '../transform'
 import { fitInto, type Layer, type Pixels } from '../pixels'
 import { bounds } from '../selection'
 import type { Turn } from '../size/turn'
+import { releaseHeld } from './pointer'
 import { draw } from './canvas'
-import { choose, finishPending, selectLayer } from './commands'
+import { choose, selectLayer } from './commands'
 import type { EditorState } from './state.svelte'
-import { commitText, textClick } from './text.svelte'
+import { textClick } from './text.svelte'
 
 /** Patch: the selection takes the texture under the dragged outline, blended at its edge */
-export async function finishPatch(ed: EditorState, drag: { from: Point; d: Point } | null) {
+export async function finishPatch(
+  ed: EditorState,
+  layer: Layer,
+  mask: Uint8Array,
+  [dx, dy]: Point,
+) {
   const { doc } = ed
-  const mask = doc.selection
-  if (ed.busy || !drag || !mask || Math.hypot(drag.d[0], drag.d[1]) < 1) return draw(ed)
   const box = bounds(mask, doc.width, doc.height)
-  if (!box || doc.lockedLayer()) return draw(ed)
+  if (!box) return draw(ed)
   ed.hold('patch')
   ed.notice = ed.t('patching')
   const signal = ed.cancellable()
@@ -29,13 +33,13 @@ export async function finishPatch(ed: EditorState, drag: { from: Point; d: Point
     // the notice paints before the blend's module loads and the work starts
     const [{ patchSelection }] = await Promise.all([import('../patch'), nextPaint()])
     signal.throwIfAborted()
-    const edit = doc.begin('patch')
+    const edit = doc.begin('patch', layer)
     edit.touch(...box)
     await patchSelection(
-      doc.layer.pixels,
+      layer.pixels,
       mask,
-      drag.d[0],
-      drag.d[1],
+      dx,
+      dy,
       undefined,
       (share) => {
         ed.notice = ed.t('patchingShare', { percent: ed.percent(share) })
@@ -99,8 +103,6 @@ export async function contentAwareFill(
 
 /** Rotate and flip the image (Image menu): what is under way is applied first, as Enter would */
 export async function turnImage(ed: EditorState, turn: Turn) {
-  if (ed.text) await commitText(ed)
-  finishPending(ed)
   ed.hold('turn-image')
   try {
     await nextPaint()
@@ -112,8 +114,6 @@ export async function turnImage(ed: EditorState, turn: Turn) {
 
 /** Fit canvas to content (Image menu), after what is under way is applied */
 export async function fitCanvas(ed: EditorState) {
-  if (ed.text) await commitText(ed)
-  finishPending(ed)
   ed.hold('fit-canvas')
   try {
     await nextPaint()
@@ -125,7 +125,17 @@ export async function fitCanvas(ed: EditorState) {
 
 /** the cut-out dialog on the active layer; the notice shows (painted) while the layer is
  * prepared and while the result is applied, the dialog its own progress in between */
-export async function removeBackground(ed: EditorState) {
+export function removeBackground(ed: EditorState) {
+  const target = ed.doc.captureTarget()
+  return ed.enqueue(
+    () => {
+      const layer = target()
+      if (layer) return removeLayerBackground(ed, layer)
+    },
+    { finish: true },
+  )
+}
+async function removeLayerBackground(ed: EditorState, layer: Layer) {
   const { doc } = ed
   ed.hold('remove-background')
   ed.notice = ed.t('removingBackground')
@@ -134,7 +144,6 @@ export async function removeBackground(ed: EditorState) {
   try {
     await nextPaint()
     signal.throwIfAborted()
-    const layer = doc.layer
     const c = document.createElement('canvas')
     c.width = doc.width
     c.height = doc.height
@@ -182,6 +191,7 @@ export async function pastePicture(ed: EditorState, blob: Blob, inPlace = false)
     ed.vw,
     ed.vh,
     inPlace,
+    () => releaseHeld(ed),
   )
   if (view) ed.view = view
   else ed.notice = ed.t('cannotOpen')
@@ -201,8 +211,6 @@ export async function pasteFound(
 /** a dropped picture as Add picture as layer: centred, scaled down to fit, one undo step */
 export async function dropPicture(ed: EditorState, file: File) {
   const { doc } = ed
-  if (ed.text) await commitText(ed)
-  finishPending(ed)
   const { decode } = await import('../codec')
   let picture: Pixels
   try {
@@ -211,6 +219,7 @@ export async function dropPicture(ed: EditorState, file: File) {
     ed.notice = ed.t('cannotOpen')
     return
   }
+  await releaseHeld(ed)
   doc.addLayer(
     fitInto(picture, doc.width, doc.height),
     ed.t('layerName', { n: doc.layers.length + 1 }),

@@ -5,6 +5,7 @@
 import type { AdjustSession, Values } from '../adjust/registry'
 import type { Layer, LayerStyle } from '../pixels'
 import type { ToolContext } from '../tools/context'
+import { enqueueLayer } from '../editor/command-queue.svelte'
 import { install, setStyle } from './model'
 import { EFFECTS, STYLE_DEFAULTS, type EffectName } from './style'
 
@@ -14,7 +15,10 @@ export type StyleValues = { [K in EffectName]: NonNullable<LayerStyle[K]> & { on
 /** a style as the dialog's values (an effect that is off keeps its defaults) */
 export function valuesOf(style: LayerStyle | undefined): StyleValues {
   return Object.fromEntries(
-    EFFECTS.map((name) => [name, { ...STYLE_DEFAULTS[name], ...(style?.[name] ?? {}), on: !!style?.[name] }]),
+    EFFECTS.map((name) => [
+      name,
+      { ...STYLE_DEFAULTS[name], ...(style?.[name] ?? {}), on: !!style?.[name] },
+    ]),
   ) as StyleValues
 }
 
@@ -55,9 +59,16 @@ class StyleSession implements AdjustSession {
   ok(values: Values): void {
     this.stop()
     this.set(this.original)
-    setStyle(this.ctx.doc, this.ctx.doc.layers.indexOf(this.layer), styleOf(values as StyleValues))
-    this.original = this.layer.style
-    this.ctx.recomposite()
+    const style = styleOf(values as StyleValues)
+    void enqueueLayer(
+      this.ctx,
+      (i) => {
+        setStyle(this.ctx.doc, i, style)
+        this.original = this.layer.style
+        this.ctx.recomposite()
+      },
+      this.layer,
+    )
   }
   cancel(): void {
     this.stop()

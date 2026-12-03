@@ -56,7 +56,7 @@ export function askRasterize(
       no: ctx.t('cancel'),
       primary: 'yes',
       done: (yes: boolean) => {
-        if (yes) void ctx.track(() => rasterizeLayer(ctx.doc, target))
+        if (yes) void ctx.enqueue(() => rasterizeLayer(ctx.doc, target))
       },
     },
     { centred: true },

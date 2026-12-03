@@ -5,6 +5,7 @@ import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { eventKey, findRow, type KeyRow } from '../keys'
 import { zoomAbout } from '../view'
 import { contentAwareFill, newLayer } from './actions'
+import { enqueueLayer } from './command-queue.svelte'
 import { draw } from './canvas'
 import {
   choose,
@@ -86,7 +87,7 @@ function keyActions(ed: EditorState): Record<string, (e: KeyboardEvent) => unkno
       void choose(ed, 'move').then(() => ed.moving || startTransform(ed))
     },
     layerViaCopy: () => layerViaCopy(ed),
-    mergeDown: () => doc.mergeDown(),
+    mergeDown: () => enqueueLayer(ed.ctx, (i) => doc.mergeDown(i)),
     newLayer: () => newLayer(ed),
     fit: () => {
       ed.view = ed.fit(doc.width, doc.height, ed.vw, ed.vh)

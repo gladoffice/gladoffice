@@ -74,11 +74,7 @@ describe('paste', () => {
       for (let x = 4; x < 10; x++) square.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
     doc.addLayer(square, 'red')
     const { $, root, component } = mountEditor({ doc })
-    const editor = component as {
-      held(): boolean
-      quiesce(owner: string): Promise<void>
-      context(): { release(owner: string): void }
-    }
+    const editor = component
     let decoded = () => {}
     decoding.gate = new Promise<void>((resolve) => (decoded = resolve))
     expect(paste(root, [png(10, 6)]).defaultPrevented).toBe(true)
@@ -91,7 +87,7 @@ describe('paste', () => {
       expect(editor.held()).toBe(true)
     })
     await fireEvent.pointerMove(canvas, { ...from, clientX: 195 })
-    const starting = editor.quiesce('agent')
+    const starting = editor.enqueue(() => editor.context().hold('agent'))
     await new Promise((resolve) => setTimeout(resolve, 20))
     decoded()
     await starting
@@ -104,12 +100,8 @@ describe('paste', () => {
   it('a paste still decoding when a run starts lands before it (Busy)', async () => {
     const { doc, root, component } = mountEditor()
     expect(paste(root, [png(10, 6)]).defaultPrevented).toBe(true)
-    const ctx = (
-      component as {
-        context(): { quiesce(owner: string): Promise<void>; release(owner: string): void }
-      }
-    ).context()
-    await ctx.quiesce('agent')
+    const ctx = component.context()
+    await component.enqueue(() => ctx.hold('agent'))
     expect(doc.layers).toHaveLength(2)
     ctx.release('agent')
   })

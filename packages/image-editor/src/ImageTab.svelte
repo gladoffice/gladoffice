@@ -53,11 +53,13 @@
       | {
           undo(): void
           redo(): void
-          finishPending(): void
           editing(): boolean
           held(): boolean
-          landed(options?: { press?: boolean; holders?: boolean }): Promise<void>
-          quiesce(owner: string, signal?: AbortSignal, press?: boolean): Promise<void>
+          enqueue<T>(
+            command: () => T | Promise<T>,
+            press?: boolean,
+            signal?: AbortSignal,
+          ): Promise<T>
           command(id: string): void
           openDialog: ToolContext['dialog']
           /** the command search's adapter (docs/spec/command-search.md) */

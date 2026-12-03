@@ -47,7 +47,10 @@
 
   export function ok() {
     // the factor only with Keep proportions; imageSize checks that it gives both sides
-    imageSize(ctx.doc, width, height, keep ? ratio : undefined)
+    const w = width
+    const h = height
+    const factor = keep ? ratio : undefined
+    void ctx.enqueue(() => imageSize(ctx.doc, w, h, factor))
   }
   export function cancel() {}
 
@@ -62,25 +65,61 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pe-size" {onkeydown} data-pe-image-size>
-  <DialogHeader title={ctx.t('imageSize')} close={ctx.t('close')} onclose={() => (cancel(), close())} />
+  <DialogHeader
+    title={ctx.t('imageSize')}
+    close={ctx.t('close')}
+    onclose={() => (cancel(), close())}
+  />
   <div class="pe-size-body">
-  <label
-    ><span>{ctx.t('width')}</span>
-    <input type="number" class="pe-number" min="1" max={MAX_SIDE} value={width} oninput={(e) => typed(e, setWidth)} data-pe-size-width /> px</label
-  >
-  <label
-    ><span>{ctx.t('height')}</span>
-    <input type="number" class="pe-number" min="1" max={MAX_SIDE} value={height} oninput={(e) => typed(e, setHeight)} data-pe-size-height /> px</label
-  >
-  <label
-    ><span>{ctx.t('percent')}</span>
-    <input type="number" class="pe-number" min="0.1" step="0.1" value={percent} oninput={(e) => typed(e, setPercent)} data-pe-size-percent /> %</label
-  >
-  <label><input type="checkbox" bind:checked={keep} data-pe-size-keep /> {ctx.t('keepProportions')}</label>
+    <label
+      ><span>{ctx.t('width')}</span>
+      <input
+        type="number"
+        class="pe-number"
+        min="1"
+        max={MAX_SIDE}
+        value={width}
+        oninput={(e) => typed(e, setWidth)}
+        data-pe-size-width
+      /> px</label
+    >
+    <label
+      ><span>{ctx.t('height')}</span>
+      <input
+        type="number"
+        class="pe-number"
+        min="1"
+        max={MAX_SIDE}
+        value={height}
+        oninput={(e) => typed(e, setHeight)}
+        data-pe-size-height
+      /> px</label
+    >
+    <label
+      ><span>{ctx.t('percent')}</span>
+      <input
+        type="number"
+        class="pe-number"
+        min="0.1"
+        step="0.1"
+        value={percent}
+        oninput={(e) => typed(e, setPercent)}
+        data-pe-size-percent
+      /> %</label
+    >
+    <label
+      ><input type="checkbox" bind:checked={keep} data-pe-size-keep />
+      {ctx.t('keepProportions')}</label
+    >
   </div>
   <div class="gladoffice-dialog-actions">
     <button type="button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
-    <button type="button" class="gladoffice-dialog-primary" onclick={() => (ok(), close())} data-pe-size-ok>{ctx.t('ok')}</button>
+    <button
+      type="button"
+      class="gladoffice-dialog-primary"
+      onclick={() => (ok(), close())}
+      data-pe-size-ok>{ctx.t('ok')}</button
+    >
   </div>
 </div>
 

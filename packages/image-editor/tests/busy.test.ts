@@ -374,15 +374,14 @@ function pictureEditor(picture = speck()) {
   const doc = new PictureDoc(picture.width, picture.height, picture)
   const { $, component } = mountEditor({ doc, packs: PACKS })
   const canvas = $('[data-pe-canvas]')!
-  const editor = component as unknown as { landed(): Promise<void> }
-  return { $, canvas, doc, editor }
+  return { $, canvas, doc, settled: () => component.enqueue(() => {}) }
 }
 
 it('Spot healing cancels after a quarter turn while paste decodes', async () => {
   const picture = solid(256, 128, blue)
   picture.data.set(red, (55 * 256 + 61) * 4)
   const tab = pictureEditor(picture)
-  const { doc, canvas, editor } = tab
+  const { doc, canvas, settled } = tab
   const worker = patchWorker(true)
   await choose(tab, 'healing', 'spotHeal')
   await found(tab.$, '[data-pe-size]')
@@ -396,7 +395,7 @@ it('Spot healing cancels after a quarter turn while paste decodes', async () => 
   turnImage(doc, 'right')
   const rotated = doc.layer.pixels.data.slice()
   decode()
-  await editor.landed()
+  await settled()
   expect(worker.posted).not.toHaveBeenCalled()
   expect(doc.layers[0]!.pixels.data).toEqual(rotated)
   expect(at(doc.layer.pixels, 72, 61)).toEqual(red)
@@ -404,7 +403,7 @@ it('Spot healing cancels after a quarter turn while paste decodes', async () => 
 })
 
 it('a half turn cancels a waiting Rasterize', async () => {
-  const { $, doc, canvas, editor } = pictureEditor()
+  const { $, doc, canvas, settled } = pictureEditor()
   const layer = doc.layer
   layer.text = {
     spec: {
@@ -425,26 +424,26 @@ it('a half turn cancels a waiting Rasterize', async () => {
   await fireEvent.click($('[data-pe-rasterize-layer]')!)
   turnImage(doc, 'half')
   finish()
-  await editor.landed()
+  await settled()
   expect(layer.text).toBe(text)
   expect(doc.history.last?.label).toBe('rotate180')
 })
 
 it('removing the requested layer cancels a waiting fill', async () => {
-  const { doc, canvas, editor } = pictureEditor()
+  const { doc, canvas, settled } = pictureEditor()
   const target = doc.addLayer(solid(40, 30, white), 'Top')
   const finish = pendingCopy(canvas)
   await press('Backspace', { altKey: true })
   doc.removeLayer()
   finish()
-  await editor.landed()
+  await settled()
   expect(at(doc.layer.pixels, 20, 15)).toEqual(red)
   expect(at(target.pixels, 20, 15)).toEqual(white)
   expect(doc.history.last?.label).toBe('deleteLayer')
 })
 
 it('Content-aware fill finishes a Brush stroke started while Copy is pending', async () => {
-  const { doc, canvas, editor, $ } = pictureEditor()
+  const { doc, canvas, settled, $ } = pictureEditor()
   const worker = patchWorker()
   await press('b')
   doc.selection = boxMask(40, 30, [14, 10, 26, 20])
@@ -457,7 +456,7 @@ it('Content-aware fill finishes a Brush stroke started while Copy is pending', a
   const beforeReply = doc.history.last?.label
   worker.reply()
   pointer(canvas, 'pointerup', 20, 15, 1)
-  await editor.landed()
+  await settled()
   expect(beforeReply).toBe('brush')
   expect(at(doc.layer.pixels, 20, 15)).toEqual(blue)
   await press('z', { ctrlKey: true })
@@ -468,12 +467,12 @@ it('Content-aware fill finishes a Brush stroke started while Copy is pending', a
 
 it('Undo waits for Spot healing and preserves the earlier Brush edit', async () => {
   const tab = pictureEditor()
-  const { doc, canvas, editor } = tab
+  const { doc, canvas, settled } = tab
   const worker = patchWorker()
   await press('b')
   pointer(canvas, 'pointerdown', 1, 1, 1)
   pointer(canvas, 'pointerup', 1, 1, 1)
-  await editor.landed()
+  await settled()
   await choose(tab, 'healing', 'spotHeal')
   await found(tab.$, '[data-pe-size]')
   const decode = await pendingPaste(canvas)
@@ -484,7 +483,7 @@ it('Undo waits for Spot healing and preserves the earlier Brush edit', async () 
   decode()
   await vi.waitFor(() => expect(worker.posted).toHaveBeenCalledOnce())
   worker.reply()
-  await editor.landed()
+  await settled()
   expect(beforeDecode).toEqual(black)
   expect(doc.history.top?.label).toBe('paste')
   expect(at(doc.layers[0]!.pixels, 20, 15)).toEqual(red)
@@ -493,16 +492,16 @@ it('Undo waits for Spot healing and preserves the earlier Brush edit', async () 
 })
 
 it('Redo waits for a pending fill before stepping', async () => {
-  const { doc, canvas, editor } = pictureEditor()
+  const { doc, canvas, settled } = pictureEditor()
   await press('Backspace', { altKey: true })
-  await editor.landed()
+  await settled()
   await press('z', { ctrlKey: true })
   const finish = pendingCopy(canvas)
   await press('Backspace', { ctrlKey: true })
   await press('z', { ctrlKey: true, shiftKey: true })
   const beforeCopyEnds = at(doc.layer.pixels, 20, 15)
   finish()
-  await editor.landed()
+  await settled()
   expect(beforeCopyEnds).toEqual(red)
   expect(at(doc.layer.pixels, 20, 15)).toEqual(white)
   await press('z', { ctrlKey: true })
@@ -511,7 +510,7 @@ it('Redo waits for a pending fill before stepping', async () => {
 
 it('Paint bucket asks about its original layer when it becomes editable before the fill', async () => {
   const tab = pictureEditor()
-  const { doc, $, canvas, editor } = tab
+  const { doc, $, canvas, settled } = tab
   await choose(tab, 'fill', 'bucket')
   await found($, '[data-pe-tolerance]')
   const target = doc.layer
@@ -521,12 +520,12 @@ it('Paint bucket asks about its original layer when it becomes editable before t
   target.shape = { geometry: { kind: 'rect', box: [1, 1, 4, 4] }, fill: '#ff0000', stroke: null }
   doc.addLayer(solid(40, 30, white), 'Other')
   finish()
-  await editor.landed()
+  await settled()
   expect(at(doc.layer.pixels, 20, 15)).toEqual(white)
   expect(at(target.pixels, 20, 15)).toEqual(red)
   const yes = await found($, '[data-pe-rasterize-question] [data-pe-question-primary]')
   await fireEvent.click(yes)
-  await editor.landed()
+  await settled()
   expect(target.shape).toBeUndefined()
   expect(doc.history.last?.label).toBe('rasterizeLayer')
 })
@@ -585,7 +584,7 @@ it('Fill path keeps the requested triangle when another path starts', async () =
 })
 
 it('a waiting colour fill records the pixels of a Brush stroke started during Copy', async () => {
-  const { doc, canvas, editor } = pictureEditor()
+  const { doc, canvas, settled } = pictureEditor()
   await press('b')
   const finish = pendingCopy(canvas)
   await press('Backspace', { ctrlKey: true })
@@ -593,7 +592,7 @@ it('a waiting colour fill records the pixels of a Brush stroke started during Co
   finish()
   await vi.waitFor(() => expect(at(doc.layer.pixels, 20, 15)).toEqual(white))
   pointer(canvas, 'pointerup', 20, 15, 1)
-  await editor.landed()
+  await settled()
   await press('z', { ctrlKey: true })
   expect(at(doc.layer.pixels, 20, 15)).toEqual(black)
   await press('z', { ctrlKey: true })
@@ -602,28 +601,31 @@ it('a waiting colour fill records the pixels of a Brush stroke started during Co
 
 it('a held Spot healing dab queues behind the fill that releases it', async () => {
   const tab = pictureEditor()
-  const { $, doc, canvas, editor } = tab
+  const { $, doc, canvas, settled } = tab
   await choose(tab, 'healing', 'spotHeal')
   await found($, '[data-pe-size]')
-  doc.selection = boxMask(40, 30, [1, 1, 4, 4])
+  doc.selection = boxMask(40, 30, [1, 1, 25, 20])
   doc.layer.pixels.data.set(red, (2 * 40 + 2) * 4)
+  const firstLayer = doc.layer
+  const secondLayer = doc.addLayer(speck(), 'Second')
+  await fireEvent.click($('[data-pe-layer="0"] .pe-thumb')!)
   const finish = pendingCopy(canvas)
   const worker = patchWorker(true)
   await clickMenu($, 'select')
   await fireEvent.click($('[data-pe-menu-fill]')!)
-  await press('d', { ctrlKey: true })
+  await fireEvent.click($('[data-pe-layer="1"] .pe-thumb')!)
   pointer(canvas, 'pointerdown', 20, 15, 1)
   finish()
   await vi.waitFor(() => expect(worker.posted).toHaveBeenCalledTimes(2))
-  await editor.landed()
-  expect(at(doc.layer.pixels, 2, 2)).toEqual(blue)
-  expect(at(doc.layer.pixels, 20, 15)).toEqual(blue)
+  await settled()
+  expect(at(firstLayer.pixels, 2, 2)).toEqual(blue)
+  expect(at(secondLayer.pixels, 20, 15)).toEqual(blue)
   expect(doc.history.steps.slice(-2).map((s) => s.label)).toEqual(['contentAwareFill', 'spotHeal'])
 })
 
 it('Paint bucket keeps its clicked region when the underlying colours change', async () => {
   const tab = pictureEditor()
-  const { doc, $, canvas, editor } = tab
+  const { doc, $, canvas, settled } = tab
   await choose(tab, 'fill', 'bucket')
   await found($, '[data-pe-tolerance]')
   const finish = pendingCopy(canvas)
@@ -632,7 +634,7 @@ it('Paint bucket keeps its clicked region when the underlying colours change', a
   pointer(canvas, 'pointerdown', 20, 15, 1)
   pointer(canvas, 'pointerup', 20, 15, 1)
   finish()
-  await editor.landed()
+  await settled()
   expect(at(doc.layer.pixels, 20, 15)).toEqual(black)
   expect(at(doc.layer.pixels, 0, 0)).toEqual(white)
   await press('z', { ctrlKey: true })
@@ -641,7 +643,26 @@ it('Paint bucket keeps its clicked region when the underlying colours change', a
 
 it('Paint bucket checks the original layer lock when its click lands', async () => {
   const tab = pictureEditor()
-  const { $, doc, canvas, editor } = tab
+  const { $, doc, canvas, settled } = tab
+  await choose(tab, 'fill', 'bucket')
+  await found($, '[data-pe-tolerance]')
+  const lock = $('[data-pe-layer="0"] [data-pe-lock]')!
+  await fireEvent.click(lock)
+  const decode = await pendingPaste(canvas)
+  await fireEvent.click(lock)
+  // Unlock is queued behind Paste. The layer is still locked when Bucket is requested.
+  expect(doc.layers[0]!.locked).toBe(true)
+  pointer(canvas, 'pointerdown', 20, 15, 1)
+  pointer(canvas, 'pointerup', 20, 15, 1)
+  decode()
+  await settled()
+  expect(at(doc.layers[0]!.pixels, 20, 15)).toEqual(black)
+  expect(at(doc.layer.pixels, 20, 15)[3]).toBe(0)
+})
+
+it('Unlock issued after a bucket click stays behind that click', async () => {
+  const tab = pictureEditor()
+  const { $, doc, canvas, settled } = tab
   await choose(tab, 'fill', 'bucket')
   await found($, '[data-pe-tolerance]')
   const lock = $('[data-pe-layer="0"] [data-pe-lock]')!
@@ -651,7 +672,205 @@ it('Paint bucket checks the original layer lock when its click lands', async () 
   pointer(canvas, 'pointerup', 20, 15, 1)
   await fireEvent.click(lock)
   decode()
-  await editor.landed()
-  expect(at(doc.layers[0]!.pixels, 20, 15)).toEqual(black)
+  await settled()
+  expect(doc.layers[0]!.locked).toBe(false)
+  expect(at(doc.layers[0]!.pixels, 20, 15)).toEqual(red)
+  expect(doc.history.steps.map((s) => s.label)).toEqual(['stepLayerLock', 'paste', 'stepLayerLock'])
+})
+
+it('Undo run after a pending paste preserves the paste and the agent edit', async () => {
+  const { handle, canvas } = await openTab()
+  const agent = handle.agent!
+  const run = { runId: 'paint', attachmentIds: [] }
+  await agent.beginRun(run)
+  for (const color of ['#ff0000', '#0000ff']) {
+    expect(
+      await agent.execute({
+        ...run,
+        call: { id: color, name: 'image_apply', input: { ops: [{ op: 'fill', color }] } },
+      }),
+    ).toMatchObject({ ok: true, value: { mutated: true } })
+  }
+  await agent.endRun(run)
+  const decode = await pendingPaste(canvas)
+  const undoing = agent.undoRun(run)
+  await nextPaint()
+  decode()
+  expect(await undoing).toMatchObject({ ok: true, value: 'not-latest' })
+  const saved = decodeTga((await handle.save()).bytes)
+  expect(at(saved, 20, 15)).toEqual(blue)
+  expect(at(saved, 1, 0)).toEqual(white)
+  await press('z', { ctrlKey: true })
+  expect(await agent.undoRun(run)).toMatchObject({ ok: true, value: 'undone' })
+  expect(at(decodeTga((await handle.save()).bytes), 20, 15)).toEqual(white)
+})
+
+it.each(['before decode', 'during the worker'])(
+  'Cut after content-aware fill clears the filled pixels in its own step (%s)',
+  async (when) => {
+    const { $, canvas, doc, settled } = pictureEditor()
+    const original = doc.layer
+    doc.selection = boxMask(40, 30, [14, 10, 26, 20])
+    const worker = patchWorker()
+    const decode = when === 'before decode' ? await pendingPaste(canvas) : undefined
+    await clickMenu($, 'select')
+    await fireEvent.click($('[data-pe-menu-fill]')!)
+    const write = vi.fn(async () => {})
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { write } })
+    vi.stubGlobal('ClipboardItem', class {})
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => done(new Blob()))
+    if (!decode) await vi.waitFor(() => expect(worker.posted).toHaveBeenCalledOnce())
+    canvas.dispatchEvent(new Event('cut', { bubbles: true, cancelable: true }))
+    decode?.()
+    await vi.waitFor(() => expect(worker.posted).toHaveBeenCalledOnce())
+    const writesDuringFill = write.mock.calls.length
+    worker.reply()
+    await settled()
+    expect(writesDuringFill).toBe(0)
+    expect(doc.history.steps.map((s) => s.label)).toEqual([
+      ...(decode ? ['paste'] : []),
+      'contentAwareFill',
+      'cut',
+    ])
+    expect(at(original.pixels, 20, 15)[3]).toBe(0)
+    await press('z', { ctrlKey: true })
+    expect(at(original.pixels, 20, 15)).toEqual(blue)
+    await press('z', { ctrlKey: true })
+    expect(at(original.pixels, 20, 15)).toEqual(red)
+  },
+)
+
+it('Colour fill releases a held Move drag before painting', async () => {
+  const { doc, canvas, settled } = pictureEditor()
+  doc.selection = boxMask(40, 30, [14, 9, 26, 21])
+  await press('v')
+  await vi.dynamicImportSettled()
+  const finish = pendingCopy(canvas)
+  pointer(canvas, 'pointerdown', 20, 15, 1)
+  pointer(canvas, 'pointermove', 31, 15, 1)
+  await press('Backspace', { altKey: true })
+  finish()
+  await settled()
+  expect(at(doc.layer.pixels, 31, 15)).toEqual(black)
+  await press('z', { ctrlKey: true })
+  expect(at(doc.layer.pixels, 31, 15)).toEqual(red)
   expect(at(doc.layer.pixels, 20, 15)[3]).toBe(0)
+  await press('z', { ctrlKey: true })
+  expect(at(doc.layer.pixels, 20, 15)).toEqual(red)
+})
+
+it('Undo during Copy removes only the last polygonal lasso corner', async () => {
+  const tab = pictureEditor()
+  const { doc, canvas, $ } = tab
+  pointer(canvas, 'pointerdown', 1, 1, 1)
+  pointer(canvas, 'pointerup', 1, 1, 1)
+  await choose(tab, 'lasso', 'lassoPolygon')
+  await vi.dynamicImportSettled()
+  const finish = pendingCopy(canvas)
+  for (const x of [3, 32]) {
+    pointer(canvas, 'pointerdown', x, 3, 1)
+    pointer(canvas, 'pointerup', x, 3, 1)
+    await nextPaint()
+  }
+  await press('z', { ctrlKey: true })
+  finish()
+  await nextPaint()
+  expect(at(doc.layer.pixels, 1, 1)).toEqual(black)
+  for (const [x, y] of [
+    [15, 3],
+    [3, 20],
+  ] as const) {
+    pointer(canvas, 'pointerdown', x, y, 1)
+    pointer(canvas, 'pointerup', x, y, 1)
+    await nextPaint()
+  }
+  await press('Enter')
+  expect(doc.selection?.[6 * 40 + 6]).toBe(255)
+  expect(doc.selection?.[5 * 40 + 25]).toBe(0)
+  expect($('[data-pe-history-step="2"]')?.textContent).toContain('Polygonal lasso')
+})
+
+it('a History click during Copy reaches the clicked position in one turn', async () => {
+  const { doc, canvas, $, settled } = pictureEditor()
+  for (const ctrlKey of [false, true, false])
+    await press('Backspace', { ctrlKey, altKey: !ctrlKey })
+  const finish = pendingCopy(canvas)
+  await fireEvent.click(await found($, '[data-pe-history-step="0"]'))
+  expect(doc.history.position).toBe(3)
+  finish()
+  await settled()
+  expect(doc.history.position).toBe(0)
+  expect(at(doc.layer.pixels, 20, 15)).toEqual(red)
+  expect($('[data-pe-history-step="0"]')?.getAttribute('aria-current')).toBe('step')
+})
+
+it('a Save requested immediately after an agent batch reads that batch', async () => {
+  const { handle } = await openTab()
+  const agent = handle.agent!
+  const run = { runId: 'immediate', attachmentIds: [] }
+  await agent.beginRun(run)
+  const batch = agent.execute({
+    ...run,
+    call: { id: 'paint', name: 'image_apply', input: { ops: [{ op: 'fill', color: '#ff0000' }] } },
+  })
+  const saving = handle.save()
+  expect(await batch).toMatchObject({ ok: true, value: { mutated: true } })
+  expect(at(decodeTga((await saving).bytes), 20, 15)).toEqual(red)
+  await agent.endRun(run)
+})
+
+it('the Edit menu can undo a first paste while it decodes', async () => {
+  const { $, canvas, doc, settled } = pictureEditor()
+  const decode = await pendingPaste(canvas)
+  await clickMenu($, 'edit')
+  const undo = $('[data-pe-undo]')!
+  expect(undo.hasAttribute('disabled')).toBe(false)
+  await fireEvent.click(undo)
+  decode()
+  await settled()
+  expect(doc.history.position).toBe(0)
+  expect(doc.layers).toHaveLength(1)
+  await press('z', { ctrlKey: true, shiftKey: true })
+  expect(doc.layers).toHaveLength(2)
+  expect(at(doc.layer.pixels, 1, 0)).toEqual(white)
+})
+
+it('a drop after Save cannot enter the saved paste', async () => {
+  const { handle, canvas } = await openTab(speck())
+  const decode = await pendingPaste(canvas)
+  const saving = handle.save()
+  const file = new File([encodeTga(solid(40, 30, black)).slice()], 'drop.tga', {
+    type: 'image/x-tga',
+  })
+  const drop = new Event('drop', { bubbles: true, cancelable: true })
+  Object.defineProperty(drop, 'dataTransfer', { value: { files: [file] } })
+  canvas.dispatchEvent(drop)
+  expect(drop.defaultPrevented).toBe(true)
+  decode()
+  const beforeDrop = decodeTga((await saving).bytes)
+  expect(at(beforeDrop, 20, 15)).toEqual(red)
+  expect(at(beforeDrop, 1, 0)).toEqual(white)
+  const afterDrop = decodeTga((await handle.save()).bytes)
+  expect(at(afterDrop, 20, 15)).toEqual(black)
+  expect(at(afterDrop, 1, 0)).toEqual(black)
+})
+
+it('cancelling Save As releases the next queued edit', async () => {
+  const { handle, $ } = await openTab()
+  const agent = handle.agent!
+  const run = { runId: 'after-cancel', attachmentIds: [] }
+  await agent.beginRun(run)
+  const cancelled = expect(handle.save({ format: 'png' })).rejects.toMatchObject({
+    name: 'AbortError',
+  })
+  await found($, '[data-pe-quality-ok]', slow.timeout)
+  const batch = agent.execute({
+    ...run,
+    call: { id: 'paint', name: 'image_apply', input: { ops: [{ op: 'fill', color: '#0000ff' }] } },
+  })
+  await press('Escape')
+  await cancelled
+  expect(await batch).toMatchObject({ ok: true, value: { mutated: true } })
+  expect(at(decodeTga((await handle.save()).bytes), 20, 15)).toEqual(blue)
+  await agent.endRun(run)
 })

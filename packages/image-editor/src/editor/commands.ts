@@ -5,8 +5,9 @@ import type { Pending } from '../pending'
 import type { ModeDef, ToolHandler } from '../tools/context'
 import type { ToolId } from '../tools/registry'
 import { step, zoomAbout } from '../view'
+import { enqueueLayer } from './command-queue.svelte'
 import { draw } from './canvas'
-import { dropGesture } from './pointer'
+import { dropGesture, releaseHeld } from './pointer'
 import type { EditorState } from './state.svelte'
 import { commitText } from './text.svelte'
 import { commitTransform, transformPending } from './transform'
@@ -53,6 +54,7 @@ export async function layersModel(ed: EditorState) {
   return model
 }
 export function selectLayer(ed: EditorState, index: number, target: 'pixels' | 'mask' = 'pixels') {
+  if (ed.grab) releaseHeld(ed)
   settle(ed)
   ed.doc.active = index
   ed.doc.target = target
@@ -61,8 +63,10 @@ export function selectLayer(ed: EditorState, index: number, target: 'pixels' | '
   draw(ed)
 }
 export async function newAdjustmentLayer(ed: EditorState, id: string) {
-  await layersModel(ed)
-  await (await import('../layers/adjustment.svelte')).newAdjustmentLayer(ed.ctx, id)
+  await ed.enqueue(async () => {
+    await layersModel(ed)
+    await (await import('../layers/adjustment.svelte')).newAdjustmentLayer(ed.ctx, id)
+  })
 }
 
 // ---- commands ----
@@ -72,7 +76,7 @@ export function editing(ed: EditorState) {
 }
 /** applies what is under way (Save, Export, Apply in the modal) */
 export function finishPending(ed: EditorState) {
-  const text = ed.text ? commitText(ed) : undefined
+  const text = ed.text ? commitText(ed, true) : undefined
   commitTransform(ed)
   if (!ed.handler?.pending || ed.handler.pending()) ed.handler?.commit?.()
   exitMode(ed)
@@ -97,7 +101,10 @@ export function settle(ed: EditorState) {
 export function canStep(ed: EditorState): [undo: boolean, redo: boolean] {
   if (ed.busy) return [false, false]
   const pending = pendingOp(ed)
-  return [!!pending || ed.doc.history.canUndo, pending ? pending.canRedo : ed.doc.history.canRedo]
+  return [
+    !!pending || ed.queue.pending || ed.doc.history.canUndo,
+    pending ? pending.canRedo : ed.queue.pending || ed.doc.history.canRedo,
+  ]
 }
 
 /**
@@ -128,20 +135,17 @@ const gesture = (ed: EditorState) =>
 /** Undo and Redo follow a pending operation's adjustments, then the document history. */
 function stepHistory(ed: EditorState, direction: 'undo' | 'redo') {
   if (ed.busy) return
-  const step = () => {
-    const pending = pendingOp(ed)
-    if (pending) {
-      if (direction === 'undo' || pending.canRedo) pending[direction]()
-      return draw(ed)
-    }
-    if (gesture(ed)) {
-      if (direction === 'undo') dropGesture(ed)
-      return
-    }
-    ed.handler?.cancel?.()
-    ed.doc[direction]()
+  const pending = pendingOp(ed)
+  if (pending) {
+    if (direction === 'undo' || pending.canRedo) pending[direction]()
+    return draw(ed)
   }
-  return ed.pending.size ? ed.track(step) : step()
+  if (gesture(ed)) {
+    if (direction === 'undo') dropGesture(ed)
+    return
+  }
+  ed.handler?.cancel?.()
+  return ed.enqueue(() => ed.doc[direction]())
 }
 export const undo = (ed: EditorState) => stepHistory(ed, 'undo')
 export const redo = (ed: EditorState) => stepHistory(ed, 'redo')
@@ -153,6 +157,8 @@ export async function choose(ed: EditorState, next: ToolId) {
   if (!def || ed.mode) return
   ed.lastUsed[def.group] = next
   if (next === ed.tool) return
+  const release = releaseHeld(ed)
+  if (release) await release
   if (ed.text) void commitText(ed)
   commitTransform(ed)
   if (ed.handler) {
@@ -199,7 +205,7 @@ export function setAmount(ed: EditorState, percent: number) {
   if (handler?.amount?.(percent)) return
   if (!handler && (tool === 'brush' || tool === 'eraser')) brush.opacity = percent
   else if (!handler && tool === 'smudge') brush.strength = percent
-  else doc.setLayer(doc.active, { opacity: percent / 100 })
+  else void enqueueLayer(ed.ctx, (i) => doc.setLayer(i, { opacity: percent / 100 }))
 }
 export const sizeStep = (size: number) => (size < 10 ? 1 : size < 50 ? 5 : size < 100 ? 10 : 25)
 export const zoomBy = (ed: EditorState, dir: 1 | -1) =>

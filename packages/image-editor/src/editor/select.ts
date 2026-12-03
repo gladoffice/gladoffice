@@ -13,6 +13,7 @@ import {
 import { draw, rebuildAnts } from './canvas'
 import type { Key } from '../i18n'
 import { capturePaintTarget } from './lock'
+import { releaseHeld } from './pointer'
 import { settle } from './commands'
 import type { EditorState } from './state.svelte'
 
@@ -45,36 +46,50 @@ export function select(ed: EditorState, mask: Uint8Array, mode: SelectMode, labe
   const next = combine(doc.selection, mask, mode)
   setSelection(ed, bounds(next, doc.width, doc.height) ? next : null, mode === 'replace', label)
 }
-// the selection commands apply what is pending first, as any other action does
-export const selectAll = (ed: EditorState) => {
-  settle(ed)
-  setSelection(ed, new Uint8Array(ed.doc.width * ed.doc.height).fill(255), true, 'selectAll')
+// Menu and keyboard selection changes are commands. A click ending a marquee uses
+// setSelection directly because it is the tool's release.
+export const selectAll = (ed: EditorState) =>
+  ed.enqueue(() => {
+    settle(ed)
+    setSelection(ed, new Uint8Array(ed.doc.width * ed.doc.height).fill(255), true, 'selectAll')
+  })
+export const deselect = (ed: EditorState) =>
+  ed.enqueue(() => {
+    settle(ed)
+    setSelection(ed, null, true, 'deselect')
+  })
+export const reselect = (ed: EditorState) =>
+  ed.enqueue(() => {
+    settle(ed)
+    if (ed.dropped?.length === ed.doc.width * ed.doc.height)
+      setSelection(ed, ed.dropped, true, 'reselect')
+  })
+export const invert = (ed: EditorState) =>
+  ed.enqueue(() => {
+    settle(ed)
+    setSelection(ed, invertMask(ed.doc.selection, ed.doc.width * ed.doc.height), false, 'invert')
+  })
+export function feather(ed: EditorState) {
+  const radius = ed.featherRadius
+  return ed.enqueue(() => {
+    settle(ed)
+    if (ed.doc.selection)
+      setSelection(
+        ed,
+        featherMask(ed.doc.selection, ed.doc.width, ed.doc.height, radius),
+        false,
+        'feather',
+      )
+  })
 }
-export const deselect = (ed: EditorState) => {
-  settle(ed)
-  setSelection(ed, null, true, 'deselect')
+export function deleteSelected(ed: EditorState) {
+  const target = ed.doc.captureTarget()
+  const mask = ed.doc.selection
+  return ed.enqueue(() => {
+    const layer = target()
+    if (layer) ed.doc.edit('stepDelete', (p) => clearSelected(p, mask), layer)
+  })
 }
-export const reselect = (ed: EditorState) => {
-  settle(ed)
-  if (ed.dropped && ed.dropped.length === ed.doc.width * ed.doc.height)
-    setSelection(ed, ed.dropped, true, 'reselect')
-}
-export const invert = (ed: EditorState) => {
-  settle(ed)
-  setSelection(ed, invertMask(ed.doc.selection, ed.doc.width * ed.doc.height), false, 'invert')
-}
-export const feather = (ed: EditorState) => {
-  settle(ed)
-  if (ed.doc.selection)
-    setSelection(
-      ed,
-      featherMask(ed.doc.selection, ed.doc.width, ed.doc.height, ed.featherRadius),
-      false,
-      'feather',
-    )
-}
-export const deleteSelected = (ed: EditorState) =>
-  ed.doc.edit('stepDelete', (p) => clearSelected(p, ed.doc.selection))
 export const hexRgb = (hex: string): [number, number, number] => [
   parseInt(hex.slice(1, 3), 16),
   parseInt(hex.slice(3, 5), 16),
@@ -82,30 +97,41 @@ export const hexRgb = (hex: string): [number, number, number] => [
 ]
 /** Alt+Backspace and Ctrl+Backspace: the selection (or the layer) filled with a colour */
 export function fillWith(ed: EditorState, which: 'foreground' | 'background') {
+  releaseHeld(ed)
   settle(ed)
   const target = capturePaintTarget(ed.ctx)
   const selection = ed.doc.selection
   const color = ed.ctx.rgb(which)
-  return ed.track(() => {
+  return ed.enqueue(() => {
     const layer = target()
     if (layer) ed.doc.edit('stepFill', (p) => fillSelected(p, selection, color), layer)
   })
 }
-export const layerViaCopy = (ed: EditorState) =>
-  ed.doc.addLayer(
-    copySelected(ed.doc.layer.pixels, ed.doc.selection),
-    ed.t('layerName', { n: ed.doc.layers.length + 1 }),
-    'layerViaCopy',
-  )
+export function layerViaCopy(ed: EditorState) {
+  const target = ed.doc.captureTarget()
+  const mask = ed.doc.selection
+  return ed.enqueue(() => {
+    const layer = target()
+    if (layer)
+      ed.doc.addLayer(
+        copySelected(layer.pixels, mask),
+        ed.t('layerName', { n: ed.doc.layers.length + 1 }),
+        'layerViaCopy',
+      )
+  })
+}
 
 /** Ctrl/⌘-click on a layer in the simple list: its alpha as the selection */
 export function layerSelection(ed: EditorState, index: number) {
   const { doc } = ed
   const layer = doc.layers[index]
   if (!layer || layer.kind) return
-  const mask = new Uint8Array(doc.width * doc.height)
-  for (let p = 0; p < mask.length; p++) mask[p] = layer.pixels.data[p * 4 + 3]!
-  setSelection(ed, mask, true, 'loadSelection')
+  return ed.enqueue(() => {
+    if (!doc.layers.includes(layer)) return
+    const mask = new Uint8Array(doc.width * doc.height)
+    for (let p = 0; p < mask.length; p++) mask[p] = layer.pixels.data[p * 4 + 3]!
+    setSelection(ed, mask, true, 'loadSelection')
+  })
 }
 
 export function insideSelection(ed: EditorState, px: number, py: number) {

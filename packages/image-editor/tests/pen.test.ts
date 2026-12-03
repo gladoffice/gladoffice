@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // The Pen (docs/spec/image-editor.md, Full image editor › More selection tools), driven
 // through its handler with a small context.
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { blank } from '../src/pixels'
 import { bounds, combine } from '../src/selection'
@@ -18,10 +18,7 @@ function context(doc: PictureDoc): ToolContext {
     brush: { size: 4, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
-    track: (edit) => (typeof edit === 'function' ? Promise.resolve(edit()) : edit),
-    async quiesce(this: { busy: boolean }) {
-      this.busy = true
-    },
+    enqueue: (command) => Promise.resolve(command()),
     hold(this: { busy: boolean }) {
       this.busy = true
     },
@@ -208,23 +205,32 @@ describe('pen', () => {
 })
 
 describe('Make shape (Busy)', () => {
-  it('is under way until its layer is made: Apply and Save wait for it (ctx.track)', async () => {
+  it('Make shape creates its captured path before the following command reads the layer', async () => {
     const { render, fireEvent } = await import('@testing-library/svelte')
     const { default: PenOptions } = await import('../src/tools/pen/PenOptions.svelte')
-    const made = Promise.resolve()
-    const track = vi.fn((work: Promise<unknown>) => work)
-    const handler = {
-      state: { count: 3 },
-      makeShape: () => made,
-      makeSelection() {},
-      fill() {},
-      stroke() {},
-    }
-    const { container } = render(PenOptions, {
-      ctx: { t: (k: string) => k, track } as never,
-      handler: handler as never,
-    })
-    await fireEvent.click(container.querySelector('[data-pe-pen-shape]')!)
-    expect(track).toHaveBeenCalledWith(made)
+    const { CommandQueue } = await import('../src/editor/command-queue.svelte')
+    const queue = new CommandQueue()
+    const doc = new PictureDoc(40, 30)
+    const ctx = context(doc)
+    ctx.enqueue = (command) => queue.run(command)
+    const handler = pen(ctx) as PenHandler
+    click(handler, 3, 3)
+    click(handler, 23, 3)
+    click(handler, 10, 23)
+    click(handler, 3, 3)
+    const view = render(PenOptions, { ctx, handler })
+    let release!: () => void
+    void queue.run(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve
+        }),
+    )
+    await fireEvent.click(view.container.querySelector('[data-pe-pen-shape]')!)
+    const saved = queue.run(() => doc.flatten())
+    expect(doc.layers).toHaveLength(1)
+    release()
+    expect(at(await saved, 10, 10)).toEqual([255, 0, 0, 255])
+    expect(doc.history.top?.label).toBe('makeShape')
   })
 })

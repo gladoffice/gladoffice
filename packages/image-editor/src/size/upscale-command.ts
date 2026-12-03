@@ -12,9 +12,9 @@ import { isPlatformCancellation } from '@gladoffice/platform'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { MAX_SIDE } from '../doc'
-import { editing, finishPending } from '../editor/commands'
+import { editing } from '../editor/commands'
+import { held } from '../editor/pointer'
 import type { EditorState } from '../editor/state.svelte'
-import { commitText } from '../editor/text.svelte'
 import { lateText } from '../late/strings.svelte'
 import type { Layer } from '../pixels'
 import { placeUpscale, type UpscaleBefore } from './upscale'
@@ -35,23 +35,23 @@ function whileOpen(ed: EditorState, control: AbortController): () => void {
   return () => clearInterval(timer)
 }
 
-/**
- * resolves once no edit is under way (a text box, an edit still landing while a font loads
- * (`pending`), a pending operation, a mode, a long action,
- * a press on the canvas: a stroke or a drag writes into the layer until its release)
- */
-async function idle(ed: EditorState, signal: AbortSignal) {
-  while (
-    ed.busy ||
-    editing(ed) ||
-    ed.pending.size ||
-    ed.dialog ||
-    ed.pressing ||
-    ed.stroke ||
-    ed.pointerTool
-  ) {
-    await new Promise((resolve) => setTimeout(resolve, 250))
+/** Queue the finished result. Only an interactive gesture or open dialog defers
+ * placement to a later turn, so its owner can finish it without blocking the queue. */
+async function placeWhenIdle(ed: EditorState, signal: AbortSignal, place: () => Promise<void>) {
+  for (;;) {
     signal.throwIfAborted()
+    const placed = await untilAborted(
+      ed.enqueue(
+        () => {
+          if (held(ed) || editing(ed) || ed.dialog) return false
+          return place().then(() => true)
+        },
+        { press: false, signal },
+      ),
+      signal,
+    )
+    if (placed) return
+    await new Promise((resolve) => setTimeout(resolve, 250))
   }
 }
 
@@ -75,8 +75,6 @@ export async function upscalePicture(
 }
 
 async function openDialog(ed: EditorState, layer: Layer) {
-  if (ed.text) await commitText(ed)
-  finishPending(ed)
   const { doc } = ed
   if (!doc.layers.includes(layer) || layer.kind || doc.lockedLayer(layer)) return
   const code = ed.code
@@ -162,28 +160,29 @@ async function runInBackground(
       },
       signal: control.signal,
     })
-    await idle(ed, control.signal)
-    // the editor may have closed since its last check (once a second): nothing goes into it
-    if (!ed.root?.isConnected) control.abort()
-    control.signal.throwIfAborted()
-    const label = lateText(code, scale === 1 ? 'enhance' : 'upscale')
-    // the editor is held while the result goes in
-    ed.hold('upscale')
-    let placed: 'replaced' | 'added'
-    try {
-      placed = await placeUpscale(ed.doc, layer, before, scale, result, label)
-    } finally {
-      ed.release('upscale')
-    }
-    if (placed === 'added') {
-      // why the result did not go into the layer; the line is free again after a while
-      const why = lateText(code, 'upscaleAsNewLayer')
-      if (ed.longJob === control) ed.longJob = null
-      ed.notice = why
-      setTimeout(() => {
-        if (ed.notice === why) ed.notice = ''
-      }, 8000)
-    }
+    await placeWhenIdle(ed, control.signal, async () => {
+      // the editor may have closed since its last check (once a second): nothing goes into it
+      if (!ed.root?.isConnected) control.abort()
+      control.signal.throwIfAborted()
+      const label = lateText(code, scale === 1 ? 'enhance' : 'upscale')
+      // the editor is held while the result goes in
+      ed.hold('upscale')
+      let placed: 'replaced' | 'added'
+      try {
+        placed = await placeUpscale(ed.doc, layer, before, scale, result, label)
+      } finally {
+        ed.release('upscale')
+      }
+      if (placed === 'added') {
+        // why the result did not go into the layer; the line is free again after a while
+        const why = lateText(code, 'upscaleAsNewLayer')
+        if (ed.longJob === control) ed.longJob = null
+        ed.notice = why
+        setTimeout(() => {
+          if (ed.notice === why) ed.notice = ''
+        }, 8000)
+      }
+    })
   } catch (error) {
     if (!isPlatformCancellation(error) && ed.root?.isConnected) {
       ed.notice = texts.failed(error)

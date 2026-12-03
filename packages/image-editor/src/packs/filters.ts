@@ -17,19 +17,43 @@ const runFilter =
 const applyAtOnce =
   (name: string) =>
   async (ctx: ToolContext): Promise<void> => {
-    const { applyFilter, loadFilter } = await import('../filters/filter')
+    const { filterLayer, loadFilter } = await import('../filters/filter')
     const def = await loadFilter(name)
-    applyFilter(ctx, def, def.defaults())
+    await filterLayer(ctx, def, def.defaults())
   }
 
 const commands: CommandDef[] = [
-  { id: 'gaussianBlur', name: 'gaussianBlur', menu: 'filter', dialog: true, run: runFilter('gaussian-blur') },
-  { id: 'unsharpMask', name: 'unsharpMask', menu: 'filter', dialog: true, run: runFilter('unsharp-mask') },
+  {
+    id: 'gaussianBlur',
+    name: 'gaussianBlur',
+    menu: 'filter',
+    dialog: true,
+    run: runFilter('gaussian-blur'),
+  },
+  {
+    id: 'unsharpMask',
+    name: 'unsharpMask',
+    menu: 'filter',
+    dialog: true,
+    run: runFilter('unsharp-mask'),
+  },
   { id: 'addNoise', name: 'addNoise', menu: 'filter', dialog: true, run: runFilter('add-noise') },
-  { id: 'reduceNoise', name: 'reduceNoise', menu: 'filter', dialog: true, run: runFilter('reduce-noise') },
+  {
+    id: 'reduceNoise',
+    name: 'reduceNoise',
+    menu: 'filter',
+    dialog: true,
+    run: runFilter('reduce-noise'),
+  },
   { id: 'pixelate', name: 'pixelate', menu: 'filter', dialog: true, run: runFilter('pixelate') },
   // Further filters (docs/spec/image-editor.md, More adjustments and filters → Further filters)
-  { id: 'motionBlur', name: 'motionBlur', menu: 'filter', dialog: true, run: runFilter('motion-blur') },
+  {
+    id: 'motionBlur',
+    name: 'motionBlur',
+    menu: 'filter',
+    dialog: true,
+    run: runFilter('motion-blur'),
+  },
   { id: 'highPass', name: 'highPass', menu: 'filter', dialog: true, run: runFilter('high-pass') },
   { id: 'median', name: 'median', menu: 'filter', dialog: true, run: runFilter('median') },
   { id: 'emboss', name: 'emboss', menu: 'filter', dialog: true, run: runFilter('emboss') },

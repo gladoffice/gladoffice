@@ -22,13 +22,14 @@ export function dropText(ed: EditorState) {
     ed.tool = 'move'
   }
 }
-export async function commitText(ed: EditorState) {
+export function commitText(ed: EditorState, inCommand = false) {
   const current = ed.text
   const layer = ed.textLayer
   dropText(ed)
   if (!current || !current.value.trim()) return
-  // the edit is under way until its step is in (`pending`): a long action starts after it,
-  // and a job waiting for the layer (Smart Upscale & Enhance) finds the layer changed
+  // Capture the closed box now. Its turn includes loading the font and drawing the layer.
   const box = $state.snapshot(ed.textBox)
-  await ed.track(open().then((m) => m.commitBox(ed, $state.snapshot(current), box, layer)))
+  const text = $state.snapshot(current)
+  const commit = () => open().then((m) => m.commitBox(ed, text, box, layer))
+  return inCommand ? commit() : ed.enqueue(commit)
 }

@@ -34,21 +34,29 @@ const look = (doc: PictureDoc) => doc.flatten()
 describe('layer styles', () => {
   it('a drop shadow falls away from the light, softened, under the layer', () => {
     // light from the top (90°): the shadow falls straight down
-    const hard = look(picture({ dropShadow: { color: '#000000', opacity: 100, angle: 90, distance: 6, size: 0 } }))
+    const hard = look(
+      picture({ dropShadow: { color: '#000000', opacity: 100, angle: 90, distance: 6, size: 0 } }),
+    )
     expect(at(hard, 15, 15)).toEqual(RED)
     expect(at(hard, 15, 24)).toEqual(BLACK)
     expect(at(hard, 15, 27)).toEqual(WHITE)
     expect(at(hard, 22, 15)).toEqual(WHITE)
     // 120° (the default): down and to the right
-    const lit = look(picture({ dropShadow: { color: '#000000', opacity: 100, angle: 120, distance: 8, size: 0 } }))
+    const lit = look(
+      picture({ dropShadow: { color: '#000000', opacity: 100, angle: 120, distance: 8, size: 0 } }),
+    )
     expect(at(lit, 22, 24)).toEqual(BLACK)
     expect(at(lit, 8, 24)).toEqual(WHITE)
     // softened: the edge is grey, and opacity lightens it
-    const soft = look(picture({ dropShadow: { color: '#000000', opacity: 100, angle: 90, distance: 6, size: 6 } }))
+    const soft = look(
+      picture({ dropShadow: { color: '#000000', opacity: 100, angle: 90, distance: 6, size: 6 } }),
+    )
     const edge = at(soft, 15, 26)[0]!
     expect(edge).toBeGreaterThan(20)
     expect(edge).toBeLessThan(235)
-    const faint = look(picture({ dropShadow: { color: '#000000', opacity: 50, angle: 90, distance: 6, size: 0 } }))
+    const faint = look(
+      picture({ dropShadow: { color: '#000000', opacity: 50, angle: 90, distance: 6, size: 0 } }),
+    )
     expect(at(faint, 15, 24)[0]).toBeGreaterThan(110)
     expect(at(faint, 15, 24)[0]).toBeLessThan(145)
   })
@@ -91,11 +99,18 @@ describe('layer styles', () => {
   })
 
   it("the style follows a later edit of the layer and composites with the layer's opacity and mask", () => {
-    const doc = picture({ stroke: { color: '#000000', size: 2, position: 'outside', opacity: 100 } })
+    const doc = picture({
+      stroke: { color: '#000000', size: 2, position: 'outside', opacity: 100 },
+    })
     // a later edit: more red at [28, 32) × [28, 32)
-    doc.edit('stepFill', (p) => {
-      for (let y = 28; y < 32; y++) for (let x = 28; x < 32; x++) p.data.set(RED, (y * 40 + x) * 4)
-    }, doc.layers[1])
+    doc.edit(
+      'stepFill',
+      (p) => {
+        for (let y = 28; y < 32; y++)
+          for (let x = 28; x < 32; x++) p.data.set(RED, (y * 40 + x) * 4)
+      },
+      doc.layers[1],
+    )
     expect(at(look(doc), 27, 30)).toEqual(BLACK)
     expect(doc.layers[1]!.pixels.data[(30 * 40 + 27) * 4 + 3]).toBe(0)
     // a box composited alone matches the whole picture there
@@ -107,7 +122,8 @@ describe('layer styles', () => {
     doc.setLayer(1, { opacity: 1 })
     // a mask hiding the left half takes the stroke there too
     const mask = blank(40, 40)
-    for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) mask.data.set(x < 20 ? BLACK : WHITE, (y * 40 + x) * 4)
+    for (let y = 0; y < 40; y++)
+      for (let x = 0; x < 40; x++) mask.data.set(x < 20 ? BLACK : WHITE, (y * 40 + x) * 4)
     doc.layers[1]!.mask = { ...doc.layers[1]!, id: 99, pixels: mask, visible: true }
     delete doc.layers[1]!.mask.mask
     expect(at(look(doc), 9, 15)).toEqual(WHITE)
@@ -120,10 +136,16 @@ describe('layer styles', () => {
 
   it('the layer style dialog previews, applies as one step and cancels', async () => {
     const doc = picture()
-    let opened: { props: { values: StyleValues; session: { preview: boolean; show(v: unknown): void; ok(v: unknown): void; cancel(): void } } } | null = null
+    let opened: {
+      props: {
+        values: StyleValues
+        session: { preview: boolean; show(v: unknown): void; ok(v: unknown): void; cancel(): void }
+      }
+    } | null = null
     let redraws = 0
     const ctx = {
       doc,
+      enqueue: <T>(command: () => T | Promise<T>) => Promise.resolve(command()),
       version: 0,
       recomposite: () => redraws++,
       dialog: (_component: unknown, props: never) => (opened = { props }),
@@ -140,7 +162,9 @@ describe('layer styles', () => {
     expect(doc.layers[1]!.style).toBeUndefined()
     const steps = doc.history.steps.length
     session.ok(on)
-    expect(doc.layers[1]!.style).toEqual({ stroke: { color: '#000000', size: 2, position: 'outside', opacity: 100 } })
+    expect(doc.layers[1]!.style).toEqual({
+      stroke: { color: '#000000', size: 2, position: 'outside', opacity: 100 },
+    })
     expect(doc.history.steps.length).toBe(steps + 1)
     expect(doc.history.steps.at(-1)?.label).toBe('layerStyle')
     // OK with the same values: no step
@@ -150,14 +174,27 @@ describe('layer styles', () => {
     expect(doc.layers[1]!.style).toBeUndefined()
     expect(redraws).toBeGreaterThan(0)
     // the dialog: a checkbox an effect; an effect's fields once it is on
-    const shown = render(LayerStyle, { props: { ctx, close: () => {}, values: valuesOf({ dropShadow: { color: '#000000', opacity: 75, angle: 120, distance: 5, size: 5 } }), session: session as never } })
+    const shown = render(LayerStyle, {
+      props: {
+        ctx,
+        close: () => {},
+        values: valuesOf({
+          dropShadow: { color: '#000000', opacity: 75, angle: 120, distance: 5, size: 5 },
+        }),
+        session: session as never,
+      },
+    })
     expect(shown.container.querySelectorAll('[data-pe-style-on]')).toHaveLength(4)
-    expect(shown.container.querySelector('[data-pe-style-slider="dropShadow.distance"]')).not.toBeNull()
+    expect(
+      shown.container.querySelector('[data-pe-style-slider="dropShadow.distance"]'),
+    ).not.toBeNull()
     expect(shown.container.querySelector('[data-pe-style-slider="stroke.size"]')).toBeNull()
   })
 
   it('duplicate keeps the style and merge down bakes it', () => {
-    const doc = picture({ stroke: { color: '#000000', size: 2, position: 'outside', opacity: 100 } })
+    const doc = picture({
+      stroke: { color: '#000000', size: 2, position: 'outside', opacity: 100 },
+    })
     doc.duplicateLayer(1)
     expect(doc.layers[2]!.style).toEqual(doc.layers[1]!.style)
     doc.removeLayer(2)
@@ -176,7 +213,13 @@ describe('layer styles', () => {
       colorOverlay: { color: '#00ff00', opacity: 40 },
     }
     const doc = picture(style)
-    const layers = doc.layers.map((l) => ({ name: l.name, visible: l.visible, opacity: l.opacity, pixels: l.pixels, ...(l.style ? { style: l.style } : {}) }))
+    const layers = doc.layers.map((l) => ({
+      name: l.name,
+      visible: l.visible,
+      opacity: l.opacity,
+      pixels: l.pixels,
+      ...(l.style ? { style: l.style } : {}),
+    }))
     const back = decodePsd(encodePsd(layers, 40, 40, look(doc)))
     expect(back.layers[1]!.style).toEqual(style)
     expect(back.layers[0]!.style).toBeUndefined()
@@ -186,15 +229,21 @@ describe('layer styles', () => {
 
   it('layerStyle sets and removes effects through the agent, and image_read lists them', async () => {
     const doc = picture()
-    const result = await applyImageOps(doc, [{ op: 'layerStyle', layer: 1, stroke: { size: 2 }, dropShadow: {} }])
+    const result = await applyImageOps(doc, [
+      { op: 'layerStyle', layer: 1, stroke: { size: 2 }, dropShadow: {} },
+    ])
     expect(result).toMatchObject({ changed: true })
     expect(doc.layers[1]!.style).toEqual({
       stroke: { color: '#000000', size: 2, position: 'outside', opacity: 100 },
       dropShadow: { color: '#000000', opacity: 75, angle: 120, distance: 5, size: 5 },
     })
     expect(readImage(doc)).toContain('style drop shadow, stroke')
-    await applyImageOps(doc, [{ op: 'layerStyle', layer: 1, remove: ['dropShadow'], stroke: { color: '#ff00ff' } }])
-    expect(doc.layers[1]!.style).toEqual({ stroke: { color: '#ff00ff', size: 2, position: 'outside', opacity: 100 } })
+    await applyImageOps(doc, [
+      { op: 'layerStyle', layer: 1, remove: ['dropShadow'], stroke: { color: '#ff00ff' } },
+    ])
+    expect(doc.layers[1]!.style).toEqual({
+      stroke: { color: '#ff00ff', size: 2, position: 'outside', opacity: 100 },
+    })
     const rejected = await applyImageOps(doc, [{ op: 'layerStyle', layer: 1 }])
     expect(rejected).toMatchObject({ failure: { error: expect.stringMatching(/give an effect/) } })
     const tooWide = await applyImageOps(doc, [{ op: 'layerStyle', stroke: { size: 80 } }])

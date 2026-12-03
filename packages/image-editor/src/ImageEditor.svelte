@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { untilAborted } from '@gladoffice/platform/worker-task'
   import { untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
   import type { PictureDoc } from './doc'
@@ -12,7 +13,6 @@
   import { docChanged, draw, recomposite } from './editor/canvas'
   import {
     editing as editingNow,
-    finishPending as finishNow,
     canStep,
     layersModel,
     redo as redoNow,
@@ -29,8 +29,7 @@
     onPointerUp,
     onWheel,
     held as heldNow,
-    landed as landedNow,
-    quiesce as quiesceNow,
+    releaseHeld,
     refreshCursor,
   } from './editor/pointer'
   import HeadMenus from './editor/HeadMenus.svelte'
@@ -203,21 +202,15 @@
   export function editing() {
     return editingNow(ed)
   }
-  /** applies what is under way (Save, Export, Apply in the modal) */
-  export function finishPending() {
-    finishNow(ed)
-  }
   /** a press on the canvas is held (a stroke, a drag): a recovery capture waits for its release */
   export function held() {
     return heldNow(ed)
   }
-  /** what is under way ends and lands (Apply, Save: before the picture is read; `landed`) */
-  export function landed(options?: { press?: boolean; holders?: boolean }) {
-    return landedNow(ed, options)
-  }
-  /** what is under way ends and lands, then `owner` holds the editor (an agent's batch) */
-  export function quiesce(owner: string, signal?: AbortSignal, press = true) {
-    return quiesceNow(ed, owner, { signal, press })
+  /** Apply, Save and agent edits reserve their place before any asynchronous preparation. */
+  export function enqueue<T>(command: () => T | Promise<T>, press = true, signal?: AbortSignal) {
+    if (signal?.aborted) return Promise.reject(signal.reason)
+    if (press) releaseHeld(ed)
+    return untilAborted(ed.enqueue(command, { press, finish: true, signal }), signal)
   }
   doc.settle = () => settle(ed)
   // while busy the whole editor takes no input but the job's notice and the Upscale dialog

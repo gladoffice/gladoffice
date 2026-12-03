@@ -6,14 +6,23 @@ import type { Key } from '../i18n'
 import { blank, fitInto, type Pixels } from '../pixels'
 import type { ToolContext } from '../tools/context'
 import { bounds, masked, type Render } from './maths'
-import { adjustmentDef, renderOf, type AdjustmentDef, type AdjustSession, type Values } from './registry'
+import {
+  adjustmentDef,
+  renderOf,
+  type AdjustmentDef,
+  type AdjustSession,
+  type Values,
+} from './registry'
 
 /** the adjusted copy of the active layer, and the box it may differ in (null: an empty selection) */
 function adjusted(ctx: ToolContext, render: Render, out?: Pixels) {
   const { doc } = ctx
   const src = doc.layer.pixels
-  const dst = out?.width === src.width && out.height === src.height ? out : blank(src.width, src.height)
-  const box = doc.selection ? bounds(doc.selection, doc.width, doc.height) : ([0, 0, doc.width, doc.height] as const)
+  const dst =
+    out?.width === src.width && out.height === src.height ? out : blank(src.width, src.height)
+  const box = doc.selection
+    ? bounds(doc.selection, doc.width, doc.height)
+    : ([0, 0, doc.width, doc.height] as const)
   render(src, dst)
   if (doc.selection) masked(src, dst, doc.selection)
   return { src, dst, box }
@@ -43,7 +52,9 @@ function copyOf(src: Pixels, k: number, cache: Copy): Pixels {
 /** `small` scaled up into `dst` (nearest pixel) */
 function enlarge(small: Pixels, dst: Pixels): void {
   const { width, height } = dst
-  const xs = Int32Array.from({ length: width }, (_, x) => Math.min(small.width - 1, Math.floor((x * small.width) / width)))
+  const xs = Int32Array.from({ length: width }, (_, x) =>
+    Math.min(small.width - 1, Math.floor((x * small.width) / width)),
+  )
   const s = new Uint32Array(small.data.buffer, small.data.byteOffset, small.data.length / 4)
   const d = new Uint32Array(dst.data.buffer, dst.data.byteOffset, dst.data.length / 4)
   for (let y = 0; y < height; y++) {
@@ -85,7 +96,9 @@ export class Session {
   /** the scale a filter previews the layer at: 1, or the zoom's for a layer larger than PREVIEW_FULL */
   previewScale(): number {
     const { width, height } = this.ctx.doc.layer.pixels
-    return width * height > PREVIEW_FULL ? Math.min(1, this.ctx.view.zoom * (globalThis.devicePixelRatio || 1)) : 1
+    return width * height > PREVIEW_FULL
+      ? Math.min(1, this.ctx.view.zoom * (globalThis.devicePixelRatio || 1))
+      : 1
   }
   /** the layer scaled by `k` (kept while the layer stays the same): what a large layer's preview runs on */
   layerAt(k: number): Pixels {
@@ -94,7 +107,11 @@ export class Session {
   }
   /** shows a result made elsewhere (the filter worker) on the layer, or on `layerAt`'s copy, at the next frame */
   showResult(result: Pixels): void {
-    this.show((_, dst) => (result.width === dst.width && result.height === dst.height ? dst.data.set(result.data) : enlarge(result, dst)))
+    this.show((_, dst) =>
+      result.width === dst.width && result.height === dst.height
+        ? dst.data.set(result.data)
+        : enlarge(result, dst),
+    )
   }
 
   /**
@@ -145,7 +162,7 @@ export class Session {
 class LayerSession implements AdjustSession {
   private session: Session
   constructor(
-    ctx: ToolContext,
+    private ctx: ToolContext,
     private def: AdjustmentDef,
   ) {
     this.session = new Session(ctx, def.name)
@@ -160,7 +177,8 @@ class LayerSession implements AdjustSession {
     this.session.show(this.session.preview ? renderOf(this.def, values) : null)
   }
   ok(values: Values): void {
-    this.session.ok(renderOf(this.def, values))
+    const render = renderOf(this.def, values)
+    void this.ctx.enqueue(() => this.session.ok(render))
   }
   cancel(): void {
     this.session.cancel()

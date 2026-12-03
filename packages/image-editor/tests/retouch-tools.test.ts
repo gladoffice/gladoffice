@@ -25,7 +25,7 @@ function context(doc: PictureDoc, size = 6) {
     brush: { size, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
-    async quiesce(this: { busy: boolean }) {
+    hold(this: { busy: boolean }) {
       this.busy = true
     },
     release(this: { busy: boolean }) {

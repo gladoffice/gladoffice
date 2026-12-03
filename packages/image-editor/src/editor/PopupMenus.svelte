@@ -54,7 +54,10 @@
           closePopups(ed)
           // the layer active at the click, whatever is chosen while the command's code loads
           const layer = ed.doc.layers[ed.doc.active]
-          void import('../size/upscale-command').then((m) => m.upscalePicture(ed, layer))
+          void ed.enqueue(
+            () => import('../size/upscale-command').then((m) => m.upscalePicture(ed, layer)),
+            { finish: true },
+          )
         }}
         data-pe-flyout-command="upscale"
         ><span class="gladoffice-menu-label"

@@ -36,9 +36,8 @@ async function runOnLayer(
   def: FilterDef,
   values: FilterValues,
   session: Session,
-  held = false,
 ): Promise<void> {
-  if (!held) ctx.hold('filter')
+  ctx.hold('filter')
   const signal = ctx.cancellable()
   const say = (share: number) =>
     ctx.notice(lateText(ctx.lang ?? 'en', 'applyingFilter', { percent: ctx.percent(share) }))
@@ -57,25 +56,15 @@ async function runOnLayer(
   }
 }
 
-/** each editor's Repeat Filter runs one after another: each filters what the one before left */
-const queues = new WeakMap<ToolContext, Promise<void>>()
-
-/** applies the filter as one undo step and remembers it for Ctrl/⌘+Alt+F */
-export function applyFilter(ctx: ToolContext, def: FilterDef, values: FilterValues): Promise<void> {
-  const run = (queues.get(ctx) ?? Promise.resolve()).then(() => applyNow(ctx, def, values))
-  queues.set(
-    ctx,
-    run.catch(() => {}),
-  )
-  return run
+/** Called within a reserved turn, including Find Edges from the Filter menu. */
+export function filterLayer(ctx: ToolContext, def: FilterDef, values: FilterValues): Promise<void> {
+  if (!hasPixels(ctx)) return Promise.resolve()
+  return runOnLayer(ctx, def, values, new Session(ctx, def.name))
 }
 
-async function applyNow(ctx: ToolContext, def: FilterDef, values: FilterValues): Promise<void> {
-  if (!hasPixels(ctx)) return
-  // Repeat Filter (Ctrl/⌘+Alt+F) starts as every long action does: a stroke held, a text
-  // waiting for its font land first, so the filter's step never cuts into them
-  await ctx.quiesce('filter')
-  await runOnLayer(ctx, def, values, new Session(ctx, def.name), true)
+/** Repeat Filter reserves a turn before it reads the pixels. */
+export function applyFilter(ctx: ToolContext, def: FilterDef, values: FilterValues): Promise<void> {
+  return ctx.enqueue(() => filterLayer(ctx, def, values), { finish: true })
 }
 
 function remember(ctx: ToolContext, def: FilterDef, values: FilterValues): void {
@@ -153,7 +142,7 @@ class FilterSession implements AdjustSession {
   /** OK: the filter on the full layer, as one undo step */
   async ok(values: FilterValues): Promise<void> {
     this.stopRun()
-    await runOnLayer(this.ctx, this.def, values, this.session)
+    await this.ctx.enqueue(() => runOnLayer(this.ctx, this.def, values, this.session))
   }
   cancel(): void {
     this.stopRun()

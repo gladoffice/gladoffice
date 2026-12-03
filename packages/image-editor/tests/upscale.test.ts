@@ -547,11 +547,7 @@ describe('Smart Upscale & Enhance', () => {
   it("a press held when an agent's edit starts ends as its release would: a stroke, Blur's, the wand's selection", async () => {
     const doc = picture()
     const { $, root, component } = mountEditor({ doc, packs: [paint, select] })
-    const editor = component as unknown as {
-      quiesce(owner: string): Promise<void>
-      held(): boolean
-    }
-    const start = editor.quiesce
+    const editor = component
     const canvas = $('[data-pe-canvas]')!
     const point = { clientX: 199, clientY: 149, pointerId: 1, button: 0 }
     root.focus()
@@ -578,7 +574,7 @@ describe('Smart Upscale & Enhance', () => {
       }, slow)
       await fireEvent.pointerMove(canvas, { ...point, clientX: 200, buttons: 1 })
       // the agent's surface: what is under way ends and lands, then the run holds the editor
-      await start('agent')
+      await editor.enqueue(() => editor.context().hold('agent'))
       expect(contextOf(component).busy).toBe(true)
       // a stroke and the wand's selection are one step each (Blur on flat colour changes nothing)
       if (label !== 'blur') expect(doc.history.steps.length, label).toBe(steps + 1)
@@ -629,13 +625,12 @@ describe('Smart Upscale & Enhance', () => {
     }, slow)
     await fireEvent.pointerUp(canvas, { ...point, buttons: 0 })
     await new Promise((resolve) => setTimeout(resolve, 50))
-    const editor = component as unknown as {
-      finishPending(): void
-      quiesce(owner: string): Promise<void>
-    }
-    editor.finishPending()
+    const editor = component
+    void editor.enqueue(() => {})
     let started = false
-    const starting = editor.quiesce('agent').then(() => (started = true))
+    const starting = editor
+      .enqueue(() => editor.context().hold('agent'))
+      .then(() => (started = true))
     await new Promise((resolve) => setTimeout(resolve, 200))
     expect(started).toBe(false)
     fontLoaded()
@@ -698,7 +693,7 @@ describe('Smart Upscale & Enhance', () => {
     }, slow)
     await fireEvent.pointerUp(canvas, { ...point, buttons: 0 })
     await new Promise((resolve) => setTimeout(resolve, 50))
-    ;(component as unknown as { finishPending(): void }).finishPending()
+    void component.enqueue(() => {})
     model.release()
     await new Promise((resolve) => setTimeout(resolve, 700))
     // Enhance waits for the commit
@@ -831,11 +826,6 @@ describe('Smart Upscale & Enhance', () => {
 })
 
 describe('Busy: a long action starts after what is under way, and the editor waits while it runs', () => {
-  type Editor = {
-    quiesce(owner: string, signal?: AbortSignal): Promise<void>
-    landed(options?: { press?: boolean }): Promise<void>
-    finishPending(): void
-  }
   const point = { clientX: 199, clientY: 149, pointerId: 1, button: 0 }
 
   it('Apply and Save read the picture only after a text waiting for its font has landed (landed)', async () => {
@@ -855,7 +845,7 @@ describe('Busy: a long action starts after what is under way, and the editor wai
       box: [0, 0, 4, 3],
     } as unknown as Text
     const { $, root, component } = mountEditor({ doc })
-    const editor = component as unknown as Editor & { held(): boolean }
+    const editor = component
     let fontLoaded = () => {}
     text.gate = new Promise<void>((resolve) => (fontLoaded = resolve))
     text.edited = {
@@ -872,7 +862,7 @@ describe('Busy: a long action starts after what is under way, and the editor wai
     await fireEvent.pointerUp(canvas, { ...point, buttons: 0 })
     await new Promise((resolve) => setTimeout(resolve, 50))
     let done = false
-    const landing = editor.landed().then(() => (done = true))
+    const landing = editor.enqueue(() => {}).then(() => (done = true))
     await new Promise((resolve) => setTimeout(resolve, 200))
     expect(done).toBe(false)
     fontLoaded()
@@ -883,11 +873,11 @@ describe('Busy: a long action starts after what is under way, and the editor wai
 
   it('a run stopped while it waits for another long action applies nothing and holds nothing', async () => {
     const { component } = mountEditor({ doc: picture() })
-    const editor = component as unknown as Editor
+    const editor = component
     const ctx = contextOf(component)
     ctx.hold('upscale-dialog')
     const stop = new AbortController()
-    const starting = editor.quiesce('agent', stop.signal)
+    const starting = editor.enqueue(() => ctx.hold('agent'), true, stop.signal)
     stop.abort()
     await expect(starting).rejects.toBeDefined()
     ctx.release('upscale-dialog')
@@ -902,7 +892,7 @@ describe('Busy: a long action starts after what is under way, and the editor wai
       for (let x = 4; x < 10; x++) square.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
     doc.addLayer(square, 'red')
     const { $, root, component } = mountEditor({ doc })
-    const editor = component as unknown as Editor & { held(): boolean }
+    const editor = component
     root.focus()
     await fireEvent.keyDown(root, { key: 'v' })
     const canvas = $('[data-pe-canvas]')!
@@ -914,7 +904,7 @@ describe('Busy: a long action starts after what is under way, and the editor wai
     }, slow)
     // dragged 10 px right, the button still down
     await fireEvent.pointerMove(canvas, { ...from, clientX: 195 })
-    await editor.quiesce('agent')
+    await editor.enqueue(() => editor.context().hold('agent'))
     expect(at(doc.layers[1]!.pixels, 15, 5)).toEqual([255, 0, 0, 255])
     expect(at(doc.layers[1]!.pixels, 5, 5)[3]).toBe(0)
     contextOf(component).release('agent')
@@ -1001,9 +991,11 @@ describe('Busy: a long action starts after what is under way, and the editor wai
     doc.layers[1]!.shape = structuredClone(shape) as never
     doc.active = 0
     const { $, component } = mountEditor({ doc })
-    const ctx = contextOf(component) as unknown as { track<T>(work: Promise<T>): Promise<T> }
+    const ctx = contextOf(component) as unknown as {
+      enqueue<T>(work: () => Promise<T>): Promise<T>
+    }
     let landed = () => {}
-    ctx.track(new Promise<void>((resolve) => (landed = resolve)))
+    ctx.enqueue(() => new Promise<void>((resolve) => (landed = resolve)))
     await clickMenu($, 'layer')
     await fireEvent.click($('[data-pe-rasterize-layer]')!)
     doc.active = 1

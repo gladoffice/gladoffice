@@ -28,7 +28,7 @@ const CHANGES_LAYER: ReadonlySet<ToolId> = new Set<ToolId>([
 type Target = ReturnType<PictureDoc['captureTarget']>
 
 function askRasterize(ctx: ToolContext, target: Target) {
-  void ctx.track(import('../shape/rasterize').then((m) => m.askRasterize(ctx, target)))
+  void import('../shape/rasterize').then((m) => m.askRasterize(ctx, target))
 }
 
 /** Check the requested paint surface when the deferred edit is ready to write. */

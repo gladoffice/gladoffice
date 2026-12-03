@@ -109,14 +109,8 @@ export interface ToolContext {
   hold(owner: string): void
   /** ends `owner`'s hold only: another owner's hold goes on */
   release(owner: string): void
-  /**
-   * a long action's start: what is under way ends and lands (a held press, a text waiting for
-   * its font), no other long action runs, then `owner` holds the editor (Busy). A tracked
-   * input waits for its predecessors only. A release is already ending its own press.
-   */
-  quiesce(owner: string, trackedInput?: 'command' | 'release'): Promise<void>
-  /** Tracks an edit until it lands. A callback runs after the edits pending at the click. */
-  track<T>(edit: Promise<T> | (() => T | Promise<T>)): Promise<T>
+  /** Run a command after all earlier commands have finished. */
+  enqueue<T>(command: () => T | Promise<T>, options?: { finish?: boolean }): Promise<T>
   /**
    * makes the long job just started (`hold`) one that the notice's Cancel and Escape stop:
    * the signal aborts then; it ends with the last release
@@ -180,7 +174,10 @@ export interface ToolContext {
 export interface ToolHandler {
   down(p: ToolPointer): void
   move(p: ToolPointer): void
-  up(p: ToolPointer): void | Promise<void>
+  up(
+    p: ToolPointer,
+    submit?: (command: () => Promise<void>) => void | Promise<void>,
+  ): void | Promise<void>
   /** a key while the tool is active, before the editor's own keys; true when the tool used it */
   key?(e: KeyboardEvent): boolean
   /** Escape: drops what the tool has under way; true when there was something */

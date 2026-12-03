@@ -22,16 +22,17 @@ export async function insertFromLibrary(ctx: ToolContext): Promise<void> {
     await browser(),
     {
       command: 'libraryInsert',
-      onChoose: async ({ url, title }: LibraryPick) => {
-        ctx.hold('library')
-        try {
-          const { pixels } = await decode(url)
-          ctx.doc.addLayer(fitInto(pixels, ctx.doc.width, ctx.doc.height), title, 'libraryInsert')
-          ctx.chooseTool?.('move')
-        } finally {
-          ctx.release('library')
-        }
-      },
+      onChoose: ({ url, title }: LibraryPick) =>
+        ctx.enqueue(async () => {
+          ctx.hold('library')
+          try {
+            const { pixels } = await decode(url)
+            ctx.doc.addLayer(fitInto(pixels, ctx.doc.width, ctx.doc.height), title, 'libraryInsert')
+            ctx.chooseTool?.('move')
+          } finally {
+            ctx.release('library')
+          }
+        }),
     },
     { modal: true },
   )

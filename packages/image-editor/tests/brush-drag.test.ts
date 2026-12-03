@@ -126,7 +126,7 @@ describe('painting drag', () => {
       brush: { size: 2 * R, opacity: 100, hardness: 70, smoothing: 40, strength: 50 },
       version: 0,
       busy: false,
-      async quiesce(this: { busy: boolean }) {
+      hold(this: { busy: boolean }) {
         this.busy = true
       },
       release(this: { busy: boolean }) {

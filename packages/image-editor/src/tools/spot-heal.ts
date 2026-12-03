@@ -39,40 +39,42 @@ export function spotHeal(ctx: ToolContext, fill?: Fill): RetouchHandler {
     move(p) {
       stroke?.marks.follow(p)
     },
-    async up() {
+    up(_p, submit = (command) => command()) {
       if (!stroke) return
       const { marks, target, margin, smart } = stroke
       stroke = null
       marks.end()
       const { doc } = ctx
-      await ctx.quiesce('spot-heal', 'release')
-      try {
-        const layer = target()
-        if (!layer) return
-        const box = bounds(marks.coverage, doc.width, doc.height)
-        if (!box) return
-        ctx.notice(ctx.t('patching'))
-        // the notice's Cancel and Escape stop it: no step, the layer as it was
-        const signal = ctx.cancellable()
-        const edit = doc.begin('spotHeal', layer)
-        edit.touch(...box)
-        await fillSelection(
-          layer.pixels,
-          marks.coverage,
-          fill,
-          margin,
-          (share) => ctx.notice(ctx.t('patchingShare', { percent: ctx.percent(share) })),
-          signal,
-          smart,
-        )
-        doc.commit(edit)
-        ctx.notice('')
-      } catch (error) {
-        ctx.notice(isPlatformCancellation(error) ? '' : ctx.t('patchFailed'))
-      } finally {
-        ctx.release('spot-heal')
-        ctx.draw()
-      }
+      return submit(async () => {
+        ctx.hold('spot-heal')
+        try {
+          const layer = target()
+          if (!layer) return
+          const box = bounds(marks.coverage, doc.width, doc.height)
+          if (!box) return
+          ctx.notice(ctx.t('patching'))
+          // the notice's Cancel and Escape stop it: no step, the layer as it was
+          const signal = ctx.cancellable()
+          const edit = doc.begin('spotHeal', layer)
+          edit.touch(...box)
+          await fillSelection(
+            layer.pixels,
+            marks.coverage,
+            fill,
+            margin,
+            (share) => ctx.notice(ctx.t('patchingShare', { percent: ctx.percent(share) })),
+            signal,
+            smart,
+          )
+          doc.commit(edit)
+          ctx.notice('')
+        } catch (error) {
+          ctx.notice(isPlatformCancellation(error) ? '' : ctx.t('patchFailed'))
+        } finally {
+          ctx.release('spot-heal')
+          ctx.draw()
+        }
+      })
     },
     cancel() {
       if (!stroke) return false

@@ -46,7 +46,7 @@ export const bucket: ToolFactory = (ctx): BucketHandler => {
         if (area[i])
           area[i] = Math.round(area[i]! * opacity * (doc.selection ? doc.selection[i]! / 255 : 1))
       }
-      return ctx.track(() => {
+      return ctx.enqueue(() => {
         const layer = target()
         if (!layer) return
         const box = bounds(area, doc.width, doc.height)

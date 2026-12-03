@@ -6,11 +6,11 @@ import { lassoMask, rectMask, selectByColor, selectMode } from '../selection'
 import type { ToolPointer } from '../tools/context'
 import { insideQuad, type Quad } from '../transform'
 import { pinch, step, toPicture, zoomAbout, type Fingers } from '../view'
-import { contentAwareFill, finishPatch } from './actions'
+import { contentAwareFill } from './actions'
 import { draw, marqueeQuad, mover, recomposite } from './canvas'
 import { capturePaintTarget, refusesLocked } from './lock'
 import { closePopups } from './popups'
-import { deselect, endPress, insideSelection, select } from './select'
+import { endPress, insideSelection, select, setSelection } from './select'
 import type { EditorState } from './state.svelte'
 import { commitText, textClick } from './text.svelte'
 import { finishPending, selectLayer } from './commands'
@@ -49,85 +49,38 @@ export function dropGesture(ed: EditorState) {
   draw(ed)
 }
 
-/** `work`, or `signal`'s abort, whichever comes first */
-const untilAborted = (work: Promise<unknown>, signal?: AbortSignal) =>
-  signal
-    ? Promise.race([
-        work,
-        new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true })),
-      ])
-    : work
-
 /** a press on the canvas is held (a stroke, a drag, a tool's own press) */
 export const held = (ed: EditorState) =>
   ed.pressing ||
   !!(ed.stroke || ed.pointerTool || ed.grab || ed.marquee || ed.lasso || ed.patchDrag)
 
-/**
- * What is under way ends and lands (docs/spec/image-editor.md, Busy), in this order, again
- * until nothing is left: with `press`, the press held ends first, as its release would end it,
- * through the tool's own path (a stroke committed as painted so far, a tool's `up`, Move's
- * drag rendered before anything that lands can apply its frame, the press's selection step);
- * then every edit still landing (`pending`: a decode, a text commit waiting for its font) is
- * awaited; then what is open is applied (`finishPending`: a text box, the Move frame, a mode);
- * and with `holders`, no other long action holds the editor. Apply, Save and a long action's
- * start (`quiesce`) read the picture after it. `signal` stops the wait (a release already
- * started goes on, tracked).
- */
-export async function landed(
+export interface CommandOptions {
+  press?: boolean
+  finish?: boolean
+  signal?: AbortSignal | undefined
+}
+
+/** Release through the tool so a Move drag renders before anyone reads its selection or pixels. */
+export function releaseHeld(ed: EditorState) {
+  if (ed.lastPointer && held(ed)) return onPointerUp(ed, ed.lastPointer)
+  return releasing.get(ed)
+}
+
+/** Called at the head of the queue, and again if a gesture or external hold took time. */
+export function prepareCommand<T>(
   ed: EditorState,
-  {
-    press = true,
-    holders = false,
-    signal,
-    owner,
-    earlier,
-  }: {
-    press?: boolean
-    holders?: boolean
-    signal?: AbortSignal
-    owner?: string
-    earlier?: Promise<unknown>[]
-  } = {},
-): Promise<void> {
-  // A tracked command can wait for its predecessors and an already held press.
-  // Later commands (including the worker part of a later release) may depend on it.
-  if (earlier && press && ed.lastPointer && held(ed)) earlier.push(onPointerUp(ed, ed.lastPointer))
-  for (;;) {
-    signal?.throwIfAborted()
-    if (press && ed.lastPointer && held(ed)) {
-      const up = onPointerUp(ed, ed.lastPointer)
-      if (!earlier || held(ed)) await untilAborted(up, signal)
-      continue
-    }
-    const waiting = earlier ? earlier.splice(0) : [...ed.pending]
-    if (waiting.length) {
-      await untilAborted(Promise.allSettled(waiting), signal)
-      continue
-    }
+  command: () => T | Promise<T>,
+  options: CommandOptions = {},
+): T | Promise<T> {
+  options.signal?.throwIfAborted()
+  const wait = ed.free ?? (options.press !== false && releaseHeld(ed))
+  if (wait) return wait.then(() => prepareCommand(ed, command, options))
+  if (options.finish) {
     const text = finishPending(ed)
-    if (text) {
-      await untilAborted(text, signal)
-      continue
-    }
-    if (!earlier && ed.pending.size) continue
-    if (!holders || !ed.busy) {
-      if (owner) ed.hold(owner)
-      return
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100))
+    if (text) return text.then(() => prepareCommand(ed, command, options))
   }
+  return command()
 }
-
-/** Finish earlier work and take the hold in the same turn as the last press check. */
-export function quiesce(
-  ed: EditorState,
-  owner: string,
-  options: { signal?: AbortSignal; press?: boolean; earlier?: Promise<unknown>[] } = {},
-): Promise<void> {
-  return landed(ed, { ...options, owner, holders: true })
-}
-
 function local(ed: EditorState, e: PointerEvent | WheelEvent | MouseEvent): [number, number] {
   const r = ed.canvas!.getBoundingClientRect()
   return [e.clientX - r.left, e.clientY - r.top]
@@ -194,7 +147,8 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   const { doc, canvas, brush } = ed
   // a tool's code loading takes no press either: it would go to the tool before it
   // nor while a release still runs (Patch's work loading): its press would be half taken
-  if (ed.busy || ed.loadingTool || ed.dialog || !canvas || releasing.has(ed)) return
+  if (ed.busy || ed.loadingTool || ed.dialog || !canvas || releasing.has(ed) || ed.releaseCommand)
+    return
   ed.lastPointer = e
   // a press on the canvas starts the picture as it is: the start card goes
   ed.starting = false
@@ -247,7 +201,9 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     const hit = layerAt(doc, px, py)
     if (hit >= 0 && doc.layers[hit]!.text) {
       e.preventDefault()
-      return void import('./long-actions').then((m) => m.editTextFromMove(ed, hit, px, py))
+      return void ed.enqueue(() =>
+        import('./long-actions').then((m) => m.editTextFromMove(ed, hit, px, py)),
+      )
     }
   }
   // Move without a selection: the layer under the pointer becomes the active one and the
@@ -309,9 +265,9 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     return select(ed, selectByColor(doc.layer.pixels, px, py, ed.tolerance, ed.contiguous), mode)
   if (tool === 'text') {
     // keep the focus from moving to the canvas, which would close the new text box; the box
-    // is under way until it is open (`pending`), so what waits for edits finds and applies it
+    // opens in its turn, so following commands can find and apply it
     e.preventDefault()
-    return void ed.track(textClick(ed, px, py))
+    return void ed.enqueue(() => textClick(ed, px, py), { press: false })
   }
   if (tool === 'move') {
     if (ed.moving?.framed) {
@@ -429,21 +385,14 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
 
 /** the release under way, if any: a second one (the button's own after a forced one) joins it */
 const releasing = new WeakMap<EditorState, Promise<void>>()
-/** the release, under way until it has landed (`pending`: Patch's work loads, a fill runs) */
+/** The tool ends its gesture once, even when the physical release arrives afterward. */
 export function onPointerUp(ed: EditorState, e: PointerEvent): Promise<void> {
   const running = releasing.get(ed)
   if (running) return running
-  const work = ed.track(
-    (async () => {
-      try {
-        await release(ed, e)
-      } finally {
-        // a selection the press made (Quick selection, a closed outline) is one step
-        endPress(ed)
-        releasing.delete(ed)
-      }
-    })(),
-  )
+  const work = release(ed, e).finally(() => {
+    endPress(ed)
+    releasing.delete(ed)
+  })
   releasing.set(ed, work)
   return work
 }
@@ -458,10 +407,17 @@ async function release(ed: EditorState, e: PointerEvent) {
     ed.pan = null
     refreshCursor(ed)
   }
+  // The press ends now. Its submitted worker is a separate document command.
+  const submit = (command: () => Promise<void>) => {
+    ed.releaseCommand = true
+    void ed.enqueue(command, { press: false }).finally(() => {
+      ed.releaseCommand = false
+    })
+  }
   if (ed.pointerTool) {
     const target = ed.pointerTool
     ed.pointerTool = null
-    await target.up(pointerOf(ed, e, ed.lastDown.clicks))
+    await target.up(pointerOf(ed, e, ed.lastDown.clicks), submit)
     return draw(ed)
   }
   if (ed.stroke) {
@@ -496,7 +452,7 @@ async function release(ed: EditorState, e: PointerEvent) {
     ed.marquee = null
     // a click without a drag deselects
     if (Math.hypot(bx! - ax!, by! - ay!) * ed.view.zoom < 3) {
-      if (m.mode === 'replace') deselect(ed)
+      if (m.mode === 'replace') setSelection(ed, null, true, 'deselect')
       else draw(ed)
     } else select(ed, rectMask(doc.width, doc.height, ax!, ay!, bx!, by!), m.mode)
   }
@@ -507,13 +463,24 @@ async function release(ed: EditorState, e: PointerEvent) {
       // the outline's inside is filled at once; the selection stays as it was
       draw(ed)
       if (points.length >= 3)
-        await contentAwareFill(ed, lassoMask(doc.width, doc.height, points), target)
+        void contentAwareFill(ed, lassoMask(doc.width, doc.height, points), target)
     } else if (points.length < 3) {
-      if (mode === 'replace') deselect(ed)
+      if (mode === 'replace') setSelection(ed, null, true, 'deselect')
       else draw(ed)
     } else select(ed, lassoMask(doc.width, doc.height, points), mode)
   }
-  if (ed.patchDrag) await finishPatch(ed)
+  if (ed.patchDrag) {
+    const drag = ed.patchDrag
+    ed.patchDrag = null
+    const mask = doc.selection
+    if (!mask || Math.hypot(...drag.d) < 1) return draw(ed)
+    const target = doc.captureTarget()
+    submit(async () => {
+      const layer = target()
+      if (layer && !doc.lockedLayer(layer))
+        await (await import('./long-actions')).finishPatch(ed, layer, mask, drag.d)
+    })
+  }
 }
 
 export function onWheel(ed: EditorState, e: WheelEvent) {

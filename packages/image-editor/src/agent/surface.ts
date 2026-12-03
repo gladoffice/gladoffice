@@ -52,8 +52,8 @@ export interface PictureAgentHost {
   /** the selection changed: the editor redraws its outline */
   selectionChanged(): void
   /** finishes what a tool has under way (a text box, a transform) before the AI edits */
-  finishPending(): void
-  /** the editor's own undo (its pending tool state dropped first) */
+  finishPending?(): void
+  /** Undo one document step synchronously within Undo run's reserved turn. */
   undo(): void
   /**
    * the editor takes no input while on (its long-action busy state): a batch's history step
@@ -203,16 +203,17 @@ export function createPictureAgentSurface(
   async function apply(ops: unknown, run: AgentSurfaceRun<unknown>): Promise<ToolExecution> {
     const runId = run.id
     // the late strings' language arrives first, so a step named by one is in it
-    const late = await lateTexts(host.lang?.() ?? 'en')
     // no manual edit while the batch runs: it would join the batch's open step (and its undo);
     // `busy` ends the held press and applies what is open first, in that order (a Move drag is
     // rendered before its frame is applied), and a run stopped meanwhile applies nothing
     if (host.busy) await host.busy(true, run.signal)
-    else host.finishPending()
+    else host.finishPending?.()
     const doc = host.doc()
     const selection = doc.selection
     let result: Awaited<ReturnType<typeof applyImageOps>>
     try {
+      run.signal.throwIfAborted()
+      const late = await lateTexts(host.lang?.() ?? 'en')
       run.signal.throwIfAborted()
       result = await applyImageOps(doc, ops, { ...env(run), late })
     } finally {

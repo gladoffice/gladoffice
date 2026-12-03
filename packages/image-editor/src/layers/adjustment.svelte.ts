@@ -3,7 +3,12 @@
 // and opens its adjustment's dialog; a double-click opens it again with its values. The
 // dialog is the Image menu's (`AdjustmentDef.dialog`); here OK changes the layer's values as
 // one undo step instead of the pixels.
-import { adjustmentDef, type AdjustmentDef, type AdjustSession, type Values } from '../adjust/registry'
+import {
+  adjustmentDef,
+  type AdjustmentDef,
+  type AdjustSession,
+  type Values,
+} from '../adjust/registry'
 import type { Layer } from '../pixels'
 import type { ToolContext } from '../tools/context'
 import { addAdjustmentLayer, install, setAdjustment } from './model'
@@ -24,7 +29,10 @@ class AdjustmentLayerSession implements AdjustSession {
   }
 
   show(values: Values): void {
-    this.layer.adjustment = { id: this.def.id, values: this.preview ? values : this.original.values }
+    this.layer.adjustment = {
+      id: this.def.id,
+      values: this.preview ? values : this.original.values,
+    }
     if (this.frame) return
     this.frame = requestAnimationFrame(() => {
       this.frame = 0
@@ -34,7 +42,7 @@ class AdjustmentLayerSession implements AdjustSession {
   ok(values: Values): void {
     this.stop()
     this.layer.adjustment = this.original
-    setAdjustment(this.ctx.doc, this.layer, values, this.def.name)
+    void this.ctx.enqueue(() => setAdjustment(this.ctx.doc, this.layer, values, this.def.name))
   }
   cancel(): void {
     this.stop()
@@ -49,7 +57,11 @@ class AdjustmentLayerSession implements AdjustSession {
 }
 
 /** opens the adjustment layer's dialog with its values (a double-click on its row) */
-export async function editAdjustment(ctx: ToolContext, layer: Layer, onCancel?: () => void): Promise<void> {
+export async function editAdjustment(
+  ctx: ToolContext,
+  layer: Layer,
+  onCancel?: () => void,
+): Promise<void> {
   const def = layer.adjustment && adjustmentDef(layer.adjustment.id)
   if (!def?.dialog) return
   const { default: Dialog } = await def.dialog()

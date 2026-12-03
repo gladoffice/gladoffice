@@ -146,11 +146,13 @@ export async function mountEditor(
       | {
           undo(): void
           redo(): void
-          finishPending(): void
           editing(): boolean
           held(): boolean
-          landed(options?: { press?: boolean; holders?: boolean }): Promise<void>
-          quiesce(owner: string, signal?: AbortSignal, press?: boolean): Promise<void>
+          enqueue<T>(
+            command: () => T | Promise<T>,
+            press?: boolean,
+            signal?: AbortSignal,
+          ): Promise<T>
           command(id: string): void
           openDialog: OpenDialog
           context(): ToolContext
@@ -178,7 +180,6 @@ export async function mountEditor(
   // as PNGs in one ZIP, through the shell's export; the module and fflate load on use
   // as a long job, its notice paints before the work starts and stays until the ZIP is out
   async function exportFrames() {
-    props.editor?.finishPending()
     const ctx = props.editor?.context()
     if (ctx?.busy) return
     if (ctx) {
@@ -220,7 +221,10 @@ export async function mountEditor(
       tooltip: text(strings, code, 'libraryInsert'),
     }
     props.fileItems = [
-      { label: `${text(strings, code, 'exportLayers')}…`, onSelect: () => void exportFrames() },
+      {
+        label: `${text(strings, code, 'exportLayers')}…`,
+        onSelect: () => void props.editor?.enqueue(exportFrames),
+      },
       { label: `${text(strings, code, 'batchConvert')}…`, onSelect: () => void batchConvert() },
     ]
   }
@@ -232,28 +236,41 @@ export async function mountEditor(
   let readsPictures = true
   let strings: Strings = en
   const agent = context.agentSessionId
-    ? createLazyPictureAgentSurface({
-        doc: () => doc,
-        // a copy of the tab's colours, black and white before the editor is up
-        colors: () => ({
-          foreground: '#000000',
-          background: '#ffffff',
-          ...props.editor?.context().colors,
-        }),
-        readsPictures: () => readsPictures,
-        selectionChanged: () => props.editor?.context().setSelection(doc.selection),
-        finishPending: () => props.editor?.finishPending(),
-        undo: () => (props.editor ? props.editor.undo() : doc.undo()),
-        // the batch starts once what is under way has ended and landed (quiesce)
-        busy: async (on, signal) => {
-          if (on) await props.editor?.quiesce('agent', signal)
-          else props.editor?.context().release('agent')
+    ? createLazyPictureAgentSurface(
+        {
+          doc: () => doc,
+          // a copy of the tab's colours, black and white before the editor is up
+          colors: () => ({
+            foreground: '#000000',
+            background: '#ffffff',
+            ...props.editor?.context().colors,
+          }),
+          readsPictures: () => readsPictures,
+          selectionChanged: () => props.editor?.context().setSelection(doc.selection),
+          undo: () => doc.undo(),
+
+          name: (key) => text(strings, uiLang(props.lang), key),
+          lang: () => props.lang,
+          // reads the files the user attached to a message (image-editor.md, AI)
+          agentHost: context.agentHost,
         },
-        name: (key) => text(strings, uiLang(props.lang), key),
-        lang: () => props.lang,
-        // reads the files the user attached to a message (image-editor.md, AI)
-        agentHost: context.agentHost,
-      })
+        (command, signal) => {
+          const editor = props.editor
+          if (!editor) return command()
+          return editor.enqueue(
+            async () => {
+              editor.context().hold('agent')
+              try {
+                return await command()
+              } finally {
+                editor.context().release('agent')
+              }
+            },
+            true,
+            signal,
+          )
+        },
+      )
     : undefined
   const loadStrings = async (lang: string) => {
     const next = await stringsFor(uiLang(lang))
@@ -302,7 +319,6 @@ export async function mountEditor(
   async function askOptions(type: SaveType, onProgress?: () => void): Promise<SaveOptions | null> {
     const editor = props.editor
     if (!editor) return optionsFor(type)
-    editor.finishPending()
     const [{ default: Quality }, start] = await Promise.all([
       import('./formats/Quality.svelte'),
       optionsFor(type),
@@ -341,10 +357,9 @@ export async function mountEditor(
     type: SaveType,
     fileName: string,
     options?: SaveOptions,
-    background = false,
   ): Promise<OfficeFile> {
     const editor = props.editor
-    if (editor) await editor.quiesce('save', undefined, !background)
+    editor?.context().hold('save')
     let bytes: Uint8Array
     try {
       written = doc.savePoint()
@@ -386,37 +401,34 @@ export async function mountEditor(
         captureAfterEdit()
         throw new EditorNotReadyError()
       }
-      // Save never runs during a long action (docs/spec/image-editor.md, Busy): what is under
-      // way lands first (a held stroke, a text waiting for its font), before the picture is
-      // known to be unchanged, and a long action (an agent's batch, Smart Upscale & Enhance's
-      // result going in) ends first, so the document saved is the settled one (a stopped
-      // batch rolled back). A background copy never ends a held press.
-      if (props.editor) await props.editor.landed({ press: !options?.background, holders: true })
-      const format = formats.find((f) => f.id === options?.format)
-      const type = format ? (format.mimeType as SaveType) : typeFor(name)
-      // a plain Save takes the options chosen last for the file's type (the codec's defaults
-      // otherwise: a GIF's frames keep their own delays)
-      let picked = chosen.get(type)
-      if (format && !options?.background && (await saveOptions()).hasOptions(type)) {
-        // an AI's save asks nothing (agent-rpc.md, No editor dialog on an AI save)
-        const answer = options?.agent
-          ? await optionsFor(type)
-          : await askOptions(type, options?.onProgress)
-        if (answer === null) throw new DOMException('Save canceled', 'AbortError')
-        if (!options?.agent) chosen.set(type, answer)
-        picked = answer
+      const perform = async () => {
+        const format = formats.find((f) => f.id === options?.format)
+        const type = format ? (format.mimeType as SaveType) : typeFor(name)
+        // a plain Save takes the options chosen last for the file's type (the codec's defaults
+        // otherwise: a GIF's frames keep their own delays)
+        let picked = chosen.get(type)
+        if (format && !options?.background && (await saveOptions()).hasOptions(type)) {
+          // an AI's save asks nothing (agent-rpc.md, No editor dialog on an AI save)
+          const answer = options?.agent
+            ? await optionsFor(type)
+            : await askOptions(type, options?.onProgress)
+          if (answer === null) throw new DOMException('Save canceled', 'AbortError')
+          if (!options?.agent) chosen.set(type, answer)
+          picked = answer
+        }
+        const named = (file: string) =>
+          format && !format.extensions.some((ext) => file.toLowerCase().endsWith(`.${ext}`))
+            ? `${file.replace(/\.[^.]+$/, '')}.${format.extensions[0]}`
+            : file
+        // written under the format's name; the picture takes it only in `saved`, which a copy
+        // in another format (an export, shell.md › Save as type) never calls
+        if (original && !doc.dirty && !converted && !format) {
+          written = doc.savePoint()
+          return original
+        }
+        return capture(type, named(name), picked)
       }
-      const named = (file: string) =>
-        format && !format.extensions.some((ext) => file.toLowerCase().endsWith(`.${ext}`))
-          ? `${file.replace(/\.[^.]+$/, '')}.${format.extensions[0]}`
-          : file
-      // written under the format's name; the picture takes it only in `saved`, which a copy
-      // in another format (an export, shell.md › Save as type) never calls
-      if (original && !doc.dirty && !converted && !format) {
-        written = doc.savePoint()
-        return original
-      }
-      return capture(type, named(name), picked, options?.background)
+      return props.editor ? props.editor.enqueue(perform, !options?.background) : perform()
     },
     saveFormats: () => formats,
     saved(file) {

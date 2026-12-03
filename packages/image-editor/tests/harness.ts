@@ -123,7 +123,7 @@ export function mountEditor(
   })
   const root = result.container.querySelector<HTMLElement>('[data-image-editor]')!
   const $ = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T>(selector)
-  return { doc, root, $, ...result }
+  return { doc, root, $, ...result, component: result.component as ReturnType<typeof ImageEditor> }
 }
 
 export function solid(width: number, height: number, rgba: number[]) {

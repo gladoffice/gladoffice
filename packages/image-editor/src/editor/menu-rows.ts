@@ -36,7 +36,9 @@ function rasterizeRow(ed: EditorState): Row {
     // font), so it rasterizes that
     run: () => {
       const target = ed.doc.captureTarget(ed.doc.layers[ed.doc.active])
-      void ed.track(async () => (await import('../shape/rasterize')).rasterizeLayer(ed.doc, target))
+      void ed.enqueue(async () =>
+        (await import('../shape/rasterize')).rasterizeLayer(ed.doc, target),
+      )
     },
     disabled: ed.busy || !(layer?.shape || layer?.text),
     mark: 'data-pe-rasterize-layer',
@@ -111,7 +113,7 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
   const fit: Row = {
     id: 'fit-canvas',
     label: ed.t('fitCanvas'),
-    run: () => void fitCanvas(ed),
+    run: () => void ed.enqueue(() => fitCanvas(ed), { finish: true }),
     disabled: ed.busy,
     mark: 'data-pe-fit-canvas',
   }
@@ -122,7 +124,10 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
     run: () => {
       // the layer active at the click, whatever is chosen while the command's code loads
       const layer = ed.doc.layers[ed.doc.active]
-      void import('../size/upscale-command').then((m) => m.upscalePicture(ed, layer))
+      void ed.enqueue(
+        () => import('../size/upscale-command').then((m) => m.upscalePicture(ed, layer)),
+        { finish: true },
+      )
     },
     disabled: ed.busy || !!ed.doc.layers[ed.doc.active]?.kind,
     mark: 'data-pe-command-upscale',
@@ -148,7 +153,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
   ): Row => ({
     id,
     label: ed.t(label),
-    run: () => void turnImage(ed, way),
+    run: () => void ed.enqueue(() => turnImage(ed, way), { finish: true }),
     disabled: ed.busy,
     mark,
   })

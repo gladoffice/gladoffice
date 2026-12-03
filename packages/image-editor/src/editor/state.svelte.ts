@@ -2,7 +2,8 @@
 // The image editor's state (docs/spec/image-editor.md, Code layout): what `ImageEditor.svelte`
 // keeps for its life, created once by the component. The modules beside it act on it.
 import { untrack, type Component } from 'svelte'
-import { landed } from './pointer'
+import { prepareCommand, type CommandOptions } from './pointer'
+import { CommandQueue } from './command-queue.svelte'
 import { IS_MAC } from '@gladoffice/i18n'
 import type { PictureDoc } from '../doc'
 import type { Step, TileEdit } from '../history'
@@ -105,13 +106,22 @@ export class EditorState {
   get busy(): boolean {
     return this.holders.size > 0
   }
+  free: Promise<void> | null = null
+  private notifyFree?: () => void
   hold = (owner: string) => {
+    this.free ??= new Promise((resolve) => {
+      this.notifyFree = resolve
+    })
     this.holders = new Set(this.holders).add(owner)
   }
   release = (owner: string) => {
     const next = new Set(this.holders)
     next.delete(owner)
     this.holders = next
+    if (!next.size) {
+      this.notifyFree?.()
+      this.free = null
+    }
   }
   /** a tool's or a mode's code loading: the canvas waits for it (not the busy lock) */
   loadingTool = $state(false)
@@ -173,25 +183,13 @@ export class EditorState {
   pasteInPlace = false
   /** a press on the canvas is under way (from pointerdown to pointerup) */
   pressing = false
+  /** A released tool is waiting for its worker. Further presses wait for it. */
+  releaseCommand = false
   /** the last pointer event on the canvas: a press a long action ends is released with it */
   lastPointer: PointerEvent | null = null
-  /**
-   * edits started and still landing (a text commit or restyle drawing while its font loads):
-   * a long action starts, and Smart Upscale & Enhance applies its result, after they are in
-   */
-  pending = new Set<Promise<unknown>>()
-  track = <T>(edit: Promise<T> | (() => T | Promise<T>)): Promise<T> => {
-    const work =
-      typeof edit !== 'function'
-        ? edit
-        : this.pending.size
-          ? landed(this, { earlier: [...this.pending], holders: true }).then(edit)
-          : Promise.resolve(edit())
-    this.pending.add(work)
-    const done = () => void this.pending.delete(work)
-    work.then(done, done)
-    return work
-  }
+  readonly queue = new CommandQueue()
+  enqueue = <T>(command: () => T | Promise<T>, options?: CommandOptions): Promise<T> =>
+    this.queue.run(() => prepareCommand(this, command, options))
   /** the name of the selection step the press under way made (recorded when it ends) */
   selectionLabel: Key | null = null
   /** the last run of outline nudges: one history step while they are less than a second apart */
