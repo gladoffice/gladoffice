@@ -34,7 +34,7 @@ describe('music agent read', () => {
     // the lyric versions and the kept sounds (music_read lists them for the model)
     expect(text).toContain('Lyric versions (default en): en (en), de (de, "Fest")')
     expect(text).toContain("Instrument sounds: the app's presets")
-    expect(scoreText(newScore())).toContain('Lyric versions: none (addLyricVersion')
+    expect(scoreText(newScore())).toContain('Lyric versions: none (setLyrics with lang adds one')
     expect(text).toContain('C4+E4+G4/1;blend')
   })
 })

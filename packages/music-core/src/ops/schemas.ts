@@ -51,6 +51,9 @@ const lyricLang = z
   .string()
   .regex(LYRIC_LANG, 'expected a short BCP-47 language tag')
   .describe('a short BCP-47 language tag: "en", "zh", "de-AT", "zh-Hant"')
+const lyricWordsLang = lyricLang.describe(
+  "the words' language: the song's version in it, added when it has none (the default if it is the first)",
+)
 const lyricVersionName = z
   .string()
   .trim()
@@ -798,6 +801,7 @@ export const OP_SCHEMAS = {
       track: trackRef.optional(),
       voice: voiceNo.optional(),
       version: lyricVersionRef.optional(),
+      lang: lyricWordsLang.optional(),
       verse: z.number().int().min(1).max(8).optional().describe('1-based verse, default 1'),
       text: z.string().min(1).max(40).nullable().describe('the syllable; null removes it'),
       syllabic: z
@@ -816,6 +820,7 @@ export const OP_SCHEMAS = {
       track: trackRef.optional(),
       voice: voiceNo.optional(),
       version: lyricVersionRef.optional(),
+      lang: lyricWordsLang.optional(),
       verse: z.number().int().min(1).max(8).optional().describe('1-based verse, default 1'),
       text: z
         .string()

@@ -16723,6 +16723,9 @@
           "extend": {
             "type": "boolean"
           },
+          "lang": {
+            "type": "string"
+          },
           "note": {
             "maximum": 9007199254740991,
             "minimum": 1,
@@ -16816,6 +16819,9 @@
             "required": true,
             "type": "integer",
             "unit": "1-based"
+          },
+          "lang": {
+            "type": "string"
           },
           "note": {
             "maximum": 9007199254740991,

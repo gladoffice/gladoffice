@@ -190,9 +190,42 @@ describe('lyric version ops', () => {
 
   it('a song without versions refuses setLyrics', () => {
     const doc = run(newScore(), [{ op: 'setBarNotes', section: 'a', bar: 1, notes: 'C4/1' }])
-    expect(fails(doc, [{ op: 'setLyrics', section: 'a', bar: 1, text: 'la' }])).toMatch(
-      /addLyricVersion/,
-    )
+    const refusal = fails(doc, [{ op: 'setLyrics', section: 'a', bar: 1, text: 'la' }])
+    expect(refusal).toMatch(/addLyricVersion/)
+    expect(refusal).toMatch(/\blang\b/)
+  })
+
+  it('setLyrics with lang finds or adds the version of that language', () => {
+    // a song without versions: one call adds the version, the default as the first
+    let doc = run(newScore(), [
+      { op: 'setBarNotes', section: 'a', bar: 1, notes: 'C4/2 D4/2' },
+      { op: 'setLyrics', section: 'a', bar: 1, lang: 'fr', text: 'Frè-re' },
+    ])
+    expect(doc.lyrics).toEqual({ default: 'fr', versions: { fr: { lang: 'fr' } } })
+    expect(melody(doc)[0]!.lyric).toEqual([{ text: 'Frè', version: 'fr', syllabic: 'begin' }])
+    // the song's version of that language is used; another language adds one, not the default
+    doc = run(doc, [
+      { op: 'setLyric', section: 'a', bar: 1, note: 2, lang: 'fr', text: 'Jacques' },
+      { op: 'setLyrics', section: 'a', bar: 1, lang: 'en', text: 'Are you' },
+      { op: 'setLyric', section: 'a', bar: 1, note: 1, version: 'party', lang: 'en', text: 'Hey' },
+    ])
+    expect(doc.lyrics).toEqual({
+      default: 'fr',
+      versions: { fr: { lang: 'fr' }, en: { lang: 'en' }, party: { lang: 'en' } },
+    })
+    expect(melody(doc)[1]!.lyric!.map((l) => `${l.version}:${l.text}`)).toEqual([
+      'fr:Jacques',
+      'en:you',
+    ])
+    // a version of another language is refused, and lang is checked as addLyricVersion's
+    expect(
+      fails(doc, [
+        { op: 'setLyrics', section: 'a', bar: 1, version: 'fr', lang: 'de', text: 'la' },
+      ]),
+    ).toMatch(/"fr" is in fr, not de/)
+    expect(
+      fails(doc, [{ op: 'setLyrics', section: 'a', bar: 1, lang: 'x y', text: 'la' }]),
+    ).toMatch(/BCP-47/)
   })
 
   it('addLyricVersion names the version after its language and copies another', () => {

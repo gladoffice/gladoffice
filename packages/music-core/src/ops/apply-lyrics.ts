@@ -21,10 +21,42 @@ type LyricsOp = Extract<
   }
 >
 
+/**
+ * The version a syllable op writes into (format-ops.md, Op catalog › setLyric): with `lang`,
+ * the named version or else the song's first in that language, added when the song has none
+ * (named after the language; the default when it is the first); without, `versionOf`'s.
+ */
+function wordsVersion(
+  doc: MusicDoc,
+  version: string | undefined,
+  lang: string | undefined,
+  op: LyricsOp['op'],
+): string {
+  if (lang === undefined) return versionOf(doc, version, op)
+  const versions = doc.lyrics?.versions ?? {}
+  const id = version ?? Object.entries(versions).find(([, v]) => v.lang === lang)?.[0] ?? undefined
+  if (id !== undefined && Object.hasOwn(versions, id)) {
+    if (versions[id]!.lang !== lang)
+      throw rejected(`the lyric version "${id}" is in ${versions[id]!.lang}, not ${lang}`, op)
+    return id
+  }
+  if (Object.keys(versions).length >= MAX_LYRIC_VERSIONS)
+    throw rejected(`a song keeps at most ${MAX_LYRIC_VERSIONS} lyric versions`, op)
+  const added = id ?? lyricVersionId(lang, Object.keys(versions))
+  doc.lyrics = {
+    default: doc.lyrics?.default ?? added,
+    versions: { ...versions, [added]: { lang } },
+  }
+  return added
+}
+
 /** The version an op names, or the song's default; refused when the song has no such version. */
 function versionOf(doc: MusicDoc, version: string | undefined, op: LyricsOp['op']): string {
   if (!doc.lyrics)
-    throw rejected('the song has no lyric versions: add one with addLyricVersion first', op)
+    throw rejected(
+      "the song has no lyric versions: give lang (the words' language), or add one with addLyricVersion first",
+      op,
+    )
   const id = version ?? doc.lyrics.default
   if (!Object.hasOwn(doc.lyrics.versions, id))
     throw rejected(
@@ -47,7 +79,7 @@ export function applyLyricsOp(doc: MusicDoc, op: LyricsOp): string {
       const track = findTrack(doc, op.track, 'notes')
       const list = voiceList(doc, section, op.bar, track, op.voice)
       checkNote(list.events, op.note)
-      const version = versionOf(doc, op.version, op.op)
+      const version = wordsVersion(doc, op.version, op.lang, op.op)
       const order = Object.keys(doc.lyrics!.versions)
       const event = list.events[op.note - 1]!
       const verse = op.verse ?? 1
@@ -80,7 +112,7 @@ export function applyLyricsOp(doc: MusicDoc, op: LyricsOp): string {
       const section = findSection(doc, op.section)
       const track = findTrack(doc, op.track, 'notes')
       findBar(section, op.bar)
-      const version = versionOf(doc, op.version, op.op)
+      const version = wordsVersion(doc, op.version, op.lang, op.op)
       const order = Object.keys(doc.lyrics!.versions)
       const steps = splitLyrics(op.text)
       if (!steps.length) throw rejected('the text has no syllables', op.op)

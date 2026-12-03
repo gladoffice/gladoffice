@@ -623,11 +623,17 @@ ticks?}` is the drag of selected notes: `steps` moves each note diatonically in 
   is what the editor previews while dragging. A ref's `pitch` moves only that pitch of
   the chord (owner, 2026-10-25): its tie entry and velocity go with it, the other
   pitches stay, and a move onto another pitch of the same chord is refused.
-- `setLyric {section, bar, note, track?, voice?, version?, verse?, text, syllabic?, extend?}`
-  sets one note's syllable of a verse (default 1) of a lyric version (default the song's
-  default version; a song without versions refuses it: `addLyricVersion` first; `text:
-null` removes it; `syllabic` `single` is stored as no `syllabic`). `setLyrics {section,
-bar, note?, track?, voice?, version?, verse?, text}` writes a phrase from text over successive notes of the voice from
+- `setLyric {section, bar, note, track?, voice?, version?, lang?, verse?, text, syllabic?,
+extend?}` sets one note's syllable of a verse (default 1) of a lyric version (default the
+  song's default version; `text: null` removes it; `syllabic` `single` is stored as no
+  `syllabic`). `lang` (a short BCP-47 tag; owner decision, 2026-12-03) lets one call write
+  words in a language: without `version` it takes the song's first version in that
+  language, else adds one (named after the language, as `addLyricVersion` does); with a
+  `version` the song does not have, it adds that version in `lang`; a `version` the song has
+  must be of that language. A version added so becomes the default when it is the song's
+  first. A song without versions refuses the op without `lang` ("the song has no lyric
+  versions: give lang, or add one with addLyricVersion"). `setLyrics {section, bar, note?,
+track?, voice?, version?, lang?, verse?, text}` (`version` and `lang` as for `setLyric`) writes a phrase from text over successive notes of the voice from
   `note` (default 1), across bars: spaces end words, hyphens split syllables
   (`Twin-kle`), and each `_` (alone or ending a syllable, `star__`) holds the syllable
   before it over one more note, setting its `extend`. Rests, grace notes and notes that
@@ -640,6 +646,7 @@ bar, note?, track?, voice?, version?, verse?, text}` writes a phrase from text o
   (`packages/music-core/tests/lyric-versions.test.ts`): `setLyric and setLyrics write into
 the default version or the one named`, `pasted syllables of another song's version or of
 none go to the default version`, `a song without versions refuses setLyrics`,
+  `setLyrics with lang finds or adds the version of that language`,
   `addLyricVersion names the version after its language and copies another`, `deleting the
 default version moves the default and the last one removes lyrics`, `renameLyricVersion and
 selectLyricVersion are checked as the file is`.

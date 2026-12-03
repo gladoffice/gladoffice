@@ -20,7 +20,7 @@ export function scoreText(doc: MusicDoc, only?: string): string {
       ? `Lyric versions (default ${doc.lyrics.default}): ${Object.entries(doc.lyrics.versions)
           .map(([id, v]) => `${id} (${v.lang}${v.name ? `, "${v.name}"` : ''})`)
           .join(', ')}`
-      : 'Lyric versions: none (addLyricVersion before writing lyrics)',
+      : 'Lyric versions: none (setLyrics with lang adds one; or addLyricVersion)',
     // Instrument sounds as data (setMaster keepSounds)
     `Instrument sounds: ${doc.tracks.some((t) => t.instrument.voice) ? 'kept in the file' : "the app's presets"}`,
     'Tracks:',
