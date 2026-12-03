@@ -155,7 +155,10 @@ fn intersect_operands(node: &Node, scalar: bool) -> Node {
         }
         Node::InvalidFunctionKind { name, args } => Node::InvalidFunctionKind {
             name: name.clone(),
-            args: args.iter().map(|arg| intersect_operands(arg, false)).collect(),
+            args: args
+                .iter()
+                .map(|arg| intersect_operands(arg, false))
+                .collect(),
         },
         Node::OpSumKind { kind, left, right } => Node::OpSumKind {
             kind: kind.clone(),
@@ -183,9 +186,21 @@ fn in_array_context() -> bool {
     ARRAY_DEPTH.with(|depth| depth.get() > 0)
 }
 
+/// What an expression's value may depend on besides its cells: inside an array context or
+/// not, and the rows a whole column is cut to there.
+pub(crate) fn context_key() -> (bool, Option<i32>) {
+    (in_array_context(), CUT_ROWS.with(|cut| cut.get()))
+}
+
+/// The cells of a range; one with a negative side (never read so, utils.rs) counts as
+/// too many, so no size check passes it to an allocation.
 fn cells_in(range: &Range) -> i64 {
-    (range.right.row - range.left.row + 1) as i64
-        * (range.right.column - range.left.column + 1) as i64
+    let rows = (range.right.row - range.left.row + 1) as i64;
+    let columns = (range.right.column - range.left.column + 1) as i64;
+    if rows < 1 || columns < 1 {
+        return i64::MAX;
+    }
+    rows * columns
 }
 
 /// Upstream's cast of a range to an array for arithmetic (cast.rs, `=SUM(A1:J200000*1)`): a
@@ -200,6 +215,12 @@ pub(crate) fn refuse_large_range(
         .then(|| not_computed(cell, "a range too large for element-wise work"))
 }
 
+/// The same cast's text: past `MAX_GRID_TEXT` bytes copied out of the cells, not computed
+/// (`SUMPRODUCT(A1:A2000*1)` over a long shared string, as `grid_of` counts it).
+pub(crate) fn refuse_large_text(bytes: usize, cell: CellReferenceIndex) -> Option<CalcResult> {
+    (bytes > MAX_GRID_TEXT).then(|| not_computed(cell, "an array holding too much text"))
+}
+
 fn is_grid(value: &CalcResult) -> bool {
     matches!(value, CalcResult::Range { .. } | CalcResult::Array(_))
 }
@@ -207,6 +228,10 @@ fn is_grid(value: &CalcResult) -> bool {
 /// Rows and columns of a range or an array; a single value is 1×1.
 pub(crate) fn shape_of(value: &CalcResult) -> (i64, i64) {
     match value {
+        // a negative side reads as too large (cells_in)
+        CalcResult::Range { left, right } if right.row < left.row || right.column < left.column => {
+            (i64::MAX >> 32, i64::MAX >> 32)
+        }
         CalcResult::Range { left, right } => (
             (right.row - left.row + 1) as i64,
             (right.column - left.column + 1) as i64,

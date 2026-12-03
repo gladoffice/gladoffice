@@ -77,8 +77,10 @@ gladoffice create --type xlsx --from table.json --out book.xlsx   # 2-D array or
 gladoffice create --type xlsx --from data.csv --out data.xlsx --header --decimal ,
 gladoffice sheet read book.xlsx [--sheet Data] [--range A1:D20] [--cols A,C:E] [--formats] --json
 gladoffice sheet read data.csv --json                       # a CSV or TSV opens as the app opens it: one sheet named after the file
-#   a formula without a cached value is evaluated by the local engine; a workbook that engine cannot load
-#   (array formulas, parts named by absolute paths) still reads, with those cells empty and detail.not_evaluated saying why
+#   a formula without a cached value is evaluated by the local engine; a workbook with an array formula is not:
+#   its formulas show what the file stores (none: empty), with one array_formulas_not_recomputed warning, and
+#   sheet apply keeps those values, caches nothing and leaves the workbook to recalculate on open; a workbook the
+#   engine cannot load (data tables, parts named by absolute paths) still reads, those cells empty and detail.not_evaluated saying why
 gladoffice sheet apply book.xlsx --cells cells.json         # [{cell:"B2", value|formula, style?, sheet?}]
 gladoffice sheet apply book.xlsx --ops ops.json [--dry-run] # workbook DSL (`gladoffice guide sheets`)
 gladoffice sheet check book.xlsx --json                     # also mixed_types (stray text in a numeric column), text_numbers

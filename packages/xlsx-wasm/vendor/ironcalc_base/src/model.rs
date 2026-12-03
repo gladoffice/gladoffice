@@ -322,7 +322,9 @@ impl<'a> Model<'a> {
                 CalcResult::new_error(Error::REF, cell, "Wrong reference".to_string())
             }
             OpRangeKind { left, right } => match self.get_range(left, right, cell) {
-                CalcResult::Range { left, right } => self.context_range(Range { left, right }, cell),
+                CalcResult::Range { left, right } => {
+                    self.context_range(Range { left, right }, cell)
+                }
                 other => other,
             },
             WrongRangeKind { .. } => {
@@ -438,11 +440,15 @@ impl<'a> Model<'a> {
                 cell,
                 format!("table name \"{s}\" not supported."),
             ),
-            WrongVariableKind(s) => CalcResult::new_error(
-                Error::NAME,
-                cell,
-                format!("Variable name \"{s}\" not found."),
-            ),
+            // GladOffice: a LET value, computed once (functions/gladoffice.rs, `let_value`)
+            WrongVariableKind(s) => match self.let_value(s, cell) {
+                Some(value) => value,
+                None => CalcResult::new_error(
+                    Error::NAME,
+                    cell,
+                    format!("Variable name \"{s}\" not found."),
+                ),
+            },
             CompareKind { kind, left, right } => {
                 let l = self.evaluate_node_in_context(left, cell);
                 if l.is_error() {
@@ -1005,7 +1011,7 @@ impl<'a> Model<'a> {
         let mut column = "".to_string();
         let mut row = "".to_string();
         let mut state = "sheet"; // "sheet", "col", "row"
-        // GladOffice: by character, so a sheet name past ASCII (`Café`) is kept
+                                 // GladOffice: by character, so a sheet name past ASCII (`Café`) is kept
         for character in s.chars() {
             match state {
                 "sheet" => {

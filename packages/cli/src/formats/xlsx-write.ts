@@ -52,7 +52,7 @@ import {
   movesValues,
   storedFormulaCells,
   evaluateFormulas,
-  leaveReadersOfStaleArrays,
+  arrayFormulasWarning,
   type StoredFormulaCell,
 } from './xlsx-formulas'
 
@@ -418,8 +418,16 @@ export async function writeWorkbook(
     }
   }
   try {
-    const { cells: formulaCells, date1904 } = await storedFormulaCells(outputPath, renames)
+    const { cells: formulaCells, date1904, arrays } = await storedFormulaCells(outputPath, renames)
     if (formulaCells.length === 0) return { ...base, cachedValues: true }
+    // no recomputed result in a workbook with array formulas: the first write keeps what the
+    // file stores, leaves the formulas it wrote without one and sets fullCalcOnLoad
+    if (arrays.length)
+      return {
+        ...base,
+        cachedValues: false,
+        notes: [...notes, arrayFormulasWarning(arrays, 'write')],
+      }
     const evaluated = await evaluateFormulas(outputPath, formulaCells, renames)
     if (evaluated.values.length === 0) {
       return {
@@ -444,14 +452,6 @@ export async function writeWorkbook(
             edits.filter((e) => e.writeValue),
             renames,
           )
-    // an array formula the edits may reach keeps its stored result; what reads it is left to Excel
-    const arrayDirty = dirty(evaluated.arrays)
-    leaveReadersOfStaleArrays(
-      evaluated,
-      formulaCells,
-      evaluated.arrays.filter((c) => arrayDirty.has(cellKey(c))),
-      renames,
-    )
     // A stored result is replaced only by one the engine computes: a formula the batch did
     // not write keeps a stored non-error result where the engine answers an error or is
     // known to get it wrong (docs/spec/ai.md, Stored results the engine cannot compute).
@@ -551,17 +551,13 @@ function wrongResults(
     uncached: readonly SheetCell[]
     unparsed: readonly SheetCell[]
     errorCells: readonly (SheetCell & { error: string })[]
-    reasons: ReadonlyMap<string, string>
   },
   written: ReadonlySet<string>,
   date1904: boolean,
 ): (SheetCell & { reason: string })[] {
   const errors = new Map([
     ...evaluated.errorCells.map((c) => [cellKey(c), c.error] as const),
-    ...evaluated.uncached.map(
-      (c) =>
-        [cellKey(c), evaluated.reasons.get(cellKey(c)) ?? 'a function the engine lacks'] as const,
-    ),
+    ...evaluated.uncached.map((c) => [cellKey(c), 'a function the engine lacks'] as const),
     ...evaluated.unparsed.map((c) => [cellKey(c), '#ERROR!'] as const),
   ])
   const out: (SheetCell & { reason: string })[] = []
@@ -611,4 +607,5 @@ export const XLSX_WRITE_WARNING_CODES = [
   'theme_colors_flattened',
   'stored_value_kept',
   'stale_kept_value',
+  'array_formulas_not_recomputed',
 ] as const

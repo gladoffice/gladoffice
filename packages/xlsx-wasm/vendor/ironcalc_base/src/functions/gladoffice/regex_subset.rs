@@ -18,6 +18,9 @@
 /// The most steps a pattern may need on its text (about 7 ms in the editor's backtracking
 /// engine; a REGEXTEST call here tests one text).
 const MAX_COST: f64 = 1.0e6;
+/// The longest pattern either engine accepts, in characters (V8 refuses to compile some
+/// longer ones; `regex-subset.ts` keeps the same limit).
+const MAX_PATTERN: usize = 1000;
 const MAX_COUNT: u32 = 1000;
 const DIGIT: &str = "0-9";
 const WORD: &str = "0-9A-Za-z_";
@@ -57,6 +60,9 @@ enum Atom {
 /// too costly for `text`.
 pub(crate) fn safe_pattern(pattern: &str, text: &str) -> Option<String> {
     let chars: Vec<char> = pattern.chars().collect();
+    if chars.len() > MAX_PATTERN {
+        return None;
+    }
     let length = (text.chars().count() + 1) as f64;
     let mut out = String::new();
     let mut stack = vec![Frame::new()];
@@ -289,7 +295,11 @@ pub(crate) fn number_text(value: f64) -> Option<String> {
     let exact = format!("{size:.120e}");
     let (mantissa, exponent) = exact.split_once('e')?;
     let mut exponent: i32 = exponent.parse().ok()?;
-    let all: Vec<u8> = mantissa.bytes().filter(u8::is_ascii_digit).map(|d| d - b'0').collect();
+    let all: Vec<u8> = mantissa
+        .bytes()
+        .filter(u8::is_ascii_digit)
+        .map(|d| d - b'0')
+        .collect();
     let mut digits = all[..15].to_vec();
     if all[15] >= 5 {
         // round up; 999… carries into a new leading 1
@@ -322,7 +332,11 @@ pub(crate) fn number_text(value: f64) -> Option<String> {
     } else {
         format!("{}.{}", &text[..point as usize], &text[point as usize..])
     };
-    Some(if value < 0.0 { format!("-{plain}") } else { plain })
+    Some(if value < 0.0 {
+        format!("-{plain}")
+    } else {
+        plain
+    })
 }
 
 /// case_sensitivity given as text: a plain decimal number only (no `0x1`, no spaces).

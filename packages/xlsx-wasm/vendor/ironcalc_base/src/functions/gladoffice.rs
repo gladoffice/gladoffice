@@ -11,7 +11,7 @@
 //! every formula that reads its result.
 
 mod arrays;
-pub(crate) use arrays::refuse_large_range;
+pub(crate) use arrays::{refuse_large_range, refuse_large_text};
 mod regex_subset;
 
 #[cfg(feature = "use_regex_lite")]
@@ -24,11 +24,7 @@ use std::rc::Rc;
 use crate::{
     calc_result::CalcResult,
     constants::LAST_ROW,
-    expressions::{
-        parser::Node,
-        token::Error,
-        types::CellReferenceIndex,
-    },
+    expressions::{parser::Node, token::Error, types::CellReferenceIndex},
     model::Model,
 };
 
@@ -77,6 +73,43 @@ thread_local! {
     /// Compiled REGEXTEST patterns (None: refused), by pattern and case.
     static PATTERNS: RefCell<HashMap<(String, bool), Option<regex::Regex>>> =
         RefCell::new(HashMap::new());
+    /// The computed LET values in scope, by the name their uses are written with
+    /// (`fn_let`, `let_value`).
+    static LET_VALUES: RefCell<HashMap<String, LetValue>> = RefCell::new(HashMap::new());
+}
+
+/// A LET value computed once per context it is read in (`context_key`): its expression and
+/// the results so far, each with whether it met something not computed.
+struct LetValue {
+    expression: Rc<Node>,
+    results: Vec<((bool, Option<i32>), CalcResult, bool)>,
+}
+
+/// The expression behind a computed LET value's name.
+fn let_expression(node: &Node) -> Option<Rc<Node>> {
+    let Node::WrongVariableKind(name) = node else {
+        return None;
+    };
+    LET_VALUES.with(|values| {
+        values
+            .borrow()
+            .get(name)
+            .map(|value| value.expression.clone())
+    })
+}
+
+/// A LET's computed values leave scope when it returns, however it returns.
+struct LetValues(Vec<String>);
+
+impl Drop for LetValues {
+    fn drop(&mut self) {
+        LET_VALUES.with(|values| {
+            let mut values = values.borrow_mut();
+            for name in &self.0 {
+                values.remove(name);
+            }
+        });
+    }
 }
 
 /// #NAME?, "not computed here": the formula keeps the value the file stores.
@@ -110,8 +143,18 @@ fn let_name(node: &Node) -> Option<String> {
 fn calls_function(node: &Node) -> bool {
     match node {
         Node::FunctionKind { .. } | Node::InvalidFunctionKind { .. } => true,
+        Node::WrongVariableKind(_) => let_expression(node).is_some_and(|e| calls_function(&e)),
         _ => children(node).into_iter().any(calls_function),
     }
+}
+
+/// Whether a LET value is worth computing once: anything but a single reference, name or
+/// constant, which stay written out so a function can read them as such (`ROW(x)`).
+fn is_computed(node: &Node) -> bool {
+    matches!(
+        node,
+        Node::FunctionKind { .. } | Node::InvalidFunctionKind { .. }
+    ) || !children(node).is_empty()
 }
 
 /// Whether the expression calls RAND or RANDBETWEEN anywhere.
@@ -295,7 +338,16 @@ fn substitute(node: &Node, scope: &[Binding]) -> Option<Node> {
 
 /// Whether the range spans every row of its columns (`A:A`, `B1:B1048576`).
 fn is_whole_column(node: &Node) -> bool {
-    matches!(node, Node::RangeKind { row1: 1, row2: LAST_ROW, absolute_row1: true, absolute_row2: true, .. })
+    matches!(
+        node,
+        Node::RangeKind {
+            row1: 1,
+            row2: LAST_ROW,
+            absolute_row1: true,
+            absolute_row2: true,
+            ..
+        }
+    )
 }
 
 /// For SUMPRODUCT over whole columns: every range in the arguments is a whole column, and
@@ -303,14 +355,19 @@ fn is_whole_column(node: &Node) -> bool {
 fn whole_columns_only(node: &Node) -> bool {
     match node {
         Node::RangeKind { .. } => is_whole_column(node),
-        Node::DefinedNameKind(_) | Node::WrongVariableKind(_) | Node::OpRangeKind { .. } => false,
+        Node::WrongVariableKind(_) => {
+            let_expression(node).is_some_and(|expression| whole_columns_only(&expression))
+        }
+        Node::DefinedNameKind(_) | Node::OpRangeKind { .. } => false,
         Node::ArrayKind(rows) => rows.len() <= 1,
         _ => children(node).into_iter().all(whole_columns_only),
     }
 }
 
 fn has_whole_column(node: &Node) -> bool {
-    is_whole_column(node) || children(node).into_iter().any(has_whole_column)
+    is_whole_column(node)
+        || let_expression(node).is_some_and(|expression| has_whole_column(&expression))
+        || children(node).into_iter().any(has_whole_column)
 }
 
 impl Model<'_> {
@@ -343,15 +400,17 @@ impl Model<'_> {
         }
     }
 
-    /// LET(name1, value1, [name2, value2, …], calculation). Each name is replaced by its
-    /// expression, so a reference stays a reference (`ROW(x)`) and SUMPRODUCT sees what a
-    /// name stands for.
+    /// LET(name1, value1, [name2, value2, …], calculation). A name that is a reference,
+    /// another name or a constant is replaced by it, so a reference stays a reference
+    /// (`ROW(x)`); any other value is computed once, where it is first read
+    /// (`let_value`), and SUMPRODUCT still sees what it stands for.
     pub(crate) fn fn_let(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         if args.len() < 3 || args.len() % 2 == 0 {
             return CalcResult::new_args_number_error(cell);
         }
         const TOO_LARGE: &str = "a LET too large once written out";
         let mut scope: Vec<Binding> = Vec::new();
+        let mut computed = LetValues(Vec::new());
         for pair in args[..args.len() - 1].chunks(2) {
             let Some(name) = let_name(&pair[0]) else {
                 return CalcResult::new_error(Error::VALUE, cell, "LET needs a name".to_string());
@@ -366,13 +425,62 @@ impl Model<'_> {
             let Some(value) = substitute(&pair[1], &scope) else {
                 return not_computed(cell, TOO_LARGE);
             };
-            let size = node_count(&value);
-            scope.push((name, Rc::new(value), size));
+            if is_computed(&value) {
+                let fresh = fresh_name();
+                LET_VALUES.with(|values| {
+                    values.borrow_mut().insert(
+                        fresh.clone(),
+                        LetValue {
+                            expression: Rc::new(value),
+                            results: Vec::new(),
+                        },
+                    )
+                });
+                computed.0.push(fresh.clone());
+                scope.push((name, Rc::new(Node::WrongVariableKind(fresh)), 1));
+            } else {
+                let size = node_count(&value);
+                scope.push((name, Rc::new(value), size));
+            }
         }
         let Some(calculation) = substitute(&args[args.len() - 1], &scope) else {
             return not_computed(cell, TOO_LARGE);
         };
         self.evaluate_node_in_context(&calculation, cell)
+    }
+
+    /// A computed LET value read (`fn_let`): evaluated the first time it is read in this
+    /// context, the same result after; None for a name that is not one.
+    pub(crate) fn let_value(&mut self, name: &str, cell: CellReferenceIndex) -> Option<CalcResult> {
+        let context = arrays::context_key();
+        let (expression, known) = LET_VALUES.with(|values| {
+            let values = values.borrow();
+            let value = values.get(name)?;
+            let known = value
+                .results
+                .iter()
+                .find(|(key, _, _)| *key == context)
+                .map(|(_, result, missed)| (result.clone(), *missed));
+            Some((value.expression.clone(), known))
+        })?;
+        if let Some((result, missed)) = known {
+            if missed {
+                FORMULA_NOT_COMPUTED.with(|flag| flag.set(true));
+            }
+            return Some(result);
+        }
+        let outer = FORMULA_NOT_COMPUTED.with(|flag| flag.replace(false));
+        let result = self.evaluate_node_in_context(&expression, cell);
+        let missed = FORMULA_NOT_COMPUTED.with(|flag| flag.replace(outer));
+        if missed {
+            FORMULA_NOT_COMPUTED.with(|flag| flag.set(true));
+        }
+        LET_VALUES.with(|values| {
+            if let Some(value) = values.borrow_mut().get_mut(name) {
+                value.results.push((context, result.clone(), missed));
+            }
+        });
+        Some(result)
     }
 
     /// HYPERLINK(link_location, [friendly_name]): the cell shows the friendly name, else the
@@ -403,7 +511,11 @@ impl Model<'_> {
     }
 
     /// A FORECAST list as written: a range, an array or one number.
-    fn forecast_list(&mut self, node: &Node, cell: CellReferenceIndex) -> Result<CalcResult, CalcResult> {
+    fn forecast_list(
+        &mut self,
+        node: &Node,
+        cell: CellReferenceIndex,
+    ) -> Result<CalcResult, CalcResult> {
         match self.evaluate_node_in_context(node, cell) {
             value @ (CalcResult::Range { .. } | CalcResult::Array(_) | CalcResult::Number(_)) => {
                 Ok(value)
@@ -490,9 +602,7 @@ impl Model<'_> {
         if count(&ys) != count(&xs) {
             return CalcResult::new_error(Error::NA, cell, "Arrays differ in size".to_string());
         }
-        let whole = |list: &CalcResult| {
-            matches!(list, CalcResult::Range { left, right } if left.row == 1 && right.row == LAST_ROW)
-        };
+        let whole = |list: &CalcResult| matches!(list, CalcResult::Range { left, right } if left.row == 1 && right.row == LAST_ROW);
         let cut_rows = (whole(&ys) && whole(&xs)).then(|| self.used_rows());
         let ys = match self.forecast_values(ys, cut_rows, cell) {
             Ok(values) => values,
@@ -520,21 +630,46 @@ impl Model<'_> {
         // each value divided first, so a sum near the largest number cannot overflow
         let mean_x = pairs.iter().map(|(x, _)| x / n).sum::<f64>();
         let mean_y = pairs.iter().map(|(_, y)| y / n).sum::<f64>();
+        // deviations scaled to at most 1 before they are multiplied, so their squares and
+        // products cannot overflow (`{-1E200,1E200}`)
+        let scale_x = pairs
+            .iter()
+            .map(|(px, _)| (px - mean_x).abs())
+            .fold(0.0, f64::max);
+        let scale_y = pairs
+            .iter()
+            .map(|(_, py)| (py - mean_y).abs())
+            .fold(0.0, f64::max);
+        if scale_x == 0.0 {
+            return CalcResult::new_error(Error::DIV, cell, "Known x's do not vary".to_string());
+        }
+        if !scale_x.is_finite() || !scale_y.is_finite() {
+            return CalcResult::new_error(Error::NUM, cell, "The values overflow".to_string());
+        }
+        if scale_y == 0.0 {
+            return CalcResult::Number(mean_y);
+        }
         let mut sxy = 0.0;
         let mut sxx = 0.0;
         for (px, py) in &pairs {
-            sxy += (px - mean_x) * (py - mean_y);
-            sxx += (px - mean_x) * (px - mean_x);
+            let dx = (px - mean_x) / scale_x;
+            sxy += dx * ((py - mean_y) / scale_y);
+            sxx += dx * dx;
         }
-        if !sxx.is_finite() || sxx == 0.0 {
-            return CalcResult::new_error(Error::DIV, cell, "Known x's do not vary".to_string());
+        let value = mean_y + sxy / sxx * ((x - mean_x) / scale_x) * scale_y;
+        if !value.is_finite() {
+            return CalcResult::new_error(Error::NUM, cell, "The forecast overflows".to_string());
         }
-        CalcResult::Number(mean_y + sxy / sxx * (x - mean_x))
+        CalcResult::Number(value)
     }
 
     /// One scalar REGEXTEST argument as text: one cell of a range, the 15-digit text of a
     /// number; an array or a larger range is not computed (Excel would spill).
-    fn regex_argument(&mut self, node: &Node, cell: CellReferenceIndex) -> Result<CalcResult, CalcResult> {
+    fn regex_argument(
+        &mut self,
+        node: &Node,
+        cell: CellReferenceIndex,
+    ) -> Result<CalcResult, CalcResult> {
         let value = match self.evaluate_node_in_context(node, cell) {
             CalcResult::Range { left, right } if left == right => self.evaluate_cell(left),
             CalcResult::Range { .. } | CalcResult::Array(_) => {
@@ -633,7 +768,11 @@ impl Model<'_> {
             return not_computed(cell, "SUMPRODUCT over a function's array result");
         }
         let whole = args.iter().any(has_whole_column);
-        if whole && !args.iter().all(|arg| has_whole_column(arg) && whole_columns_only(arg)) {
+        if whole
+            && !args
+                .iter()
+                .all(|arg| has_whole_column(arg) && whole_columns_only(arg))
+        {
             return not_computed(cell, "SUMPRODUCT mixing whole columns with other ranges");
         }
         let cut_rows = whole.then(|| (self.used_rows() + 1).min(LAST_ROW));
@@ -681,7 +820,11 @@ impl Model<'_> {
     }
 
     /// One SUMPRODUCT argument as numbers. A cell reference counts like a one-cell range.
-    fn sumproduct_grid(&mut self, arg: &Node, cell: CellReferenceIndex) -> Result<Vec<Vec<f64>>, CalcResult> {
+    fn sumproduct_grid(
+        &mut self,
+        arg: &Node,
+        cell: CellReferenceIndex,
+    ) -> Result<Vec<Vec<f64>>, CalcResult> {
         let value = self.evaluate_node_in_context(arg, cell);
         let from_reference = matches!(arg, Node::ReferenceKind { .. });
         let grid = match value {
@@ -691,7 +834,9 @@ impl Model<'_> {
             } => return Err(not_computed(cell, "an array operation this engine lacks")),
             error @ CalcResult::Error { .. } => return Err(error),
             CalcResult::Number(f) => return Ok(vec![vec![f]]),
-            value @ (CalcResult::Range { .. } | CalcResult::Array(_)) => self.grid_of(&value, cell)?,
+            value @ (CalcResult::Range { .. } | CalcResult::Array(_)) => {
+                self.grid_of(&value, cell)?
+            }
             value if from_reference => vec![vec![value]],
             _ => return Err(not_computed(cell, "SUMPRODUCT of a single non-number")),
         };

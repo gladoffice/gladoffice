@@ -2,9 +2,16 @@
 // Modified by GladOffice.
 // A sheet as CSV, with charts and display text (xlsx.ts).
 import { displayText } from '@gladoffice/sheets-core/display-text'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, type Warning } from '../result'
 import { readRangeIndexed, type SheetMeta, pickSheet, withOpenWorkbook } from './xlsx'
-import { type NotEvaluated, boundingBox, recalcBands, recalcRangeForRead } from './xlsx-formulas'
+import {
+  type NotEvaluated,
+  arrayFormulaCells,
+  arrayFormulasWarning,
+  boundingBox,
+  recalcBands,
+  recalcRangeForRead,
+} from './xlsx-formulas'
 
 // ── csv ────────────────────────────────────────────────────────────────
 
@@ -21,6 +28,8 @@ interface SheetCsv {
   formulas: number
   /** formulas left empty because the formula engine could not load the workbook */
   not_evaluated?: NotEvaluated
+  /** for the command's warnings, not its detail */
+  warnings?: Warning[]
   csv: string
 }
 
@@ -55,6 +64,7 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
     let chars = 0
     let formulas = 0
     let notEvaluated: NotEvaluated | undefined
+    let arrays: string[] | undefined
     if (meta.rowCount > 0 && meta.columnCount > 0) {
       const whole = {
         startRow: 0,
@@ -81,7 +91,9 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
           const format = styleIndex === undefined ? undefined : styles[styleIndex]?.numberFormat
           grid[c.row - band.startRow]![c.column] = displayText(c.value, format, date1904)
         }
-        if (pending.length) {
+        // a workbook with array formulas gets no recomputed result: its formulas show what it stores
+        arrays ??= pending.length ? await arrayFormulaCells(client, wb) : undefined
+        if (pending.length && !arrays?.length) {
           const evaluated = await recalcRangeForRead(
             client,
             path,
@@ -118,6 +130,7 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
       columns: meta.columnCount,
       formulas,
       ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
+      ...(arrays?.length ? { warnings: [arrayFormulasWarning(arrays, 'read')] } : {}),
       csv: lines.join(''),
     }
   })

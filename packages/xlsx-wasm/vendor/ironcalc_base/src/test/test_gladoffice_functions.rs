@@ -14,7 +14,10 @@ const NOT_COMPUTED: &str = "#NAME?";
 fn let_binds_names_typed_and_from_files() {
     let mut model = new_empty_model();
     model._set("A1", "=LET(x,2,x*3)");
-    model._set("A2", "=_xlfn.LET(_xlpm.rate,0.5,_xlpm.base,B1,_xlpm.base*_xlpm.rate)");
+    model._set(
+        "A2",
+        "=_xlfn.LET(_xlpm.rate,0.5,_xlpm.base,B1,_xlpm.base*_xlpm.rate)",
+    );
     model._set("B1", "10");
     model._set("A3", "=LET(rng,B1:B3,SUM(rng))");
     model._set("B2", "5");
@@ -193,7 +196,10 @@ fn regextest_case_table_matches_the_editor() {
             Some(formula) => formula.as_str().unwrap().to_string(),
             None => quote(case["text"].as_str().unwrap()),
         };
-        let mut formula = format!("=REGEXTEST({text},{}", quote(case["pattern"].as_str().unwrap()));
+        let mut formula = format!(
+            "=REGEXTEST({text},{}",
+            quote(case["pattern"].as_str().unwrap())
+        );
         match case.get("case") {
             Some(serde_json::Value::String(s)) => formula += &format!(",{}", quote(s)),
             Some(value) => formula += &format!(",{value}"),

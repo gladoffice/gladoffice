@@ -3,9 +3,8 @@ import { chmodSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
-import { rewritableWorksheets } from '../src/formats/xlsx-engine'
 import { run, tempDir } from './helpers'
-import { book, cells } from './xlsx-helpers'
+import { book, cells, part } from './xlsx-helpers'
 
 async function apply(file: string, ops: unknown[]) {
   const path = join(tempDir(), 'ops.json')
@@ -133,90 +132,95 @@ it('sheet apply refreshes the caches of shared formula followers', async () => {
   expect(grid.get('B3')?.value).toBe(6)
 })
 
-/** B1 a dynamic-array formula (Excel 365: 2), C1 `=B1*10` with no cached value. */
-async function dynamicArrayBook(): Promise<string> {
-  const file = await book(tempDir(), [[1, 0, '=B1*10'], [2], [3]])
+// docs/spec/editors/spreadsheet.md: a workbook with an array formula gets no recomputed result
+const DYNAMIC_ARRAY =
+  '<c r="B1" cm="1"><f t="array" ref="B1">SUM(IF(A1:A3&gt;1,1,0))</f><v>2</v></c>'
+const LEGACY_ARRAY = `<c r="B1"><f t = 'array' ref="B1">SUM(IF(A1:A3&gt;1,1,0))</f><v>2</v></c>`
+
+/** B1 as given (stored 2), C1 `=B1*10` saved without a result, D1 `=A1+1` storing 99. */
+async function b1Book(b1: string): Promise<string> {
+  const file = await book(tempDir(), [[1, 0, '=B1*10', '=A1+1'], [2], [3]])
   const zip = await JSZip.loadAsync(readFileSync(file))
   const name = 'xl/worksheets/sheet1.xml'
   const xml = (await zip.file(name)!.async('string'))
-    .replace(
-      /<c r="B1"[^>]*?(?:\/>|>[\s\S]*?<\/c>)/,
-      '<c r="B1" cm="1"><f t="array" ref="B1">SUM(IF(A1:A3&gt;1,1,0))</f><v>2</v></c>',
-    )
+    .replace(/<c r="B1"[^>]*?(?:\/>|>[\s\S]*?<\/c>)/, b1)
     .replace(/(<c r="C1"[^>]*>[\s\S]*?)<v>[\s\S]*?<\/v>/, '$1')
+    .replace(/(<c r="D1"[^>]*>[\s\S]*?)<v>[\s\S]*?<\/v>/, '$1<v>99</v>')
   zip.file(name, xml)
   writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
   return file
 }
 
-it('sheet read evaluates a dependent of a dynamic-array formula with its Excel result', async () => {
-  const file = await dynamicArrayBook()
-  const result = await run(['sheet', 'read', file, '--range', 'B1:C1', '--json'])
-  expect(result.code, result.stdout).toBe(0)
-  expect(result.json().detail.rows[0]).toEqual([2, 20])
+const arrayWarnings = (warnings: { code: string; message: string }[] | undefined) =>
+  (warnings ?? []).filter((w) => w.code === 'array_formulas_not_recomputed')
+
+it.each([
+  ['a dynamic-array', DYNAMIC_ARRAY],
+  ['a legacy array', LEGACY_ARRAY],
+])(
+  'sheet read and CSV convert of a workbook with %s formula show its stored values, with one warning',
+  async (_, b1) => {
+    const file = await b1Book(b1)
+    const read = await run(['sheet', 'read', file, '--range', 'A1:D1', '--json'])
+    expect(read.code, read.stdout).toBe(0)
+    expect(read.json().detail.rows[0]).toEqual([1, 2, null, 99])
+    const warned = arrayWarnings(read.json().warnings)
+    expect(warned).toHaveLength(1)
+    expect(warned[0]!.message).toContain('table!B1')
+    const csv = join(tempDir(), 'book.csv')
+    const converted = await run(['convert', file, '--to', 'csv', '--out', csv, '--json'])
+    expect(converted.code, converted.stdout).toBe(0)
+    expect(readFileSync(csv, 'utf8').split('\r\n')[0]).toBe('﻿1,2,,99')
+    expect(arrayWarnings(converted.json().warnings)).toHaveLength(1)
+  },
+)
+
+it.each([
+  ['a dynamic-array', DYNAMIC_ARRAY],
+  ['a legacy array', LEGACY_ARRAY],
+])(
+  'sheet apply on a workbook with %s formula keeps every stored result, caches none and sets fullCalcOnLoad',
+  async (_, b1) => {
+    const file = await b1Book(b1)
+    const detail = await apply(file, [
+      { op: 'setCell', sheet: 'table', address: 'A3', value: 7 },
+      { op: 'setFormula', sheet: 'table', address: 'E1', formula: '=A1*2' },
+    ])
+    expect(detail.cached_values).toBe(false)
+    expect(arrayWarnings(detail.warnings)).toHaveLength(1)
+    const grid = await cells(file, 'xl/worksheets/sheet1.xml')
+    expect(grid.get('A3')?.value).toBe(7)
+    expect(grid.get('B1')?.value).toBe(2)
+    expect(grid.get('C1')?.value ?? null).toBeNull()
+    expect(grid.get('D1')?.value).toBe(99)
+    expect(grid.get('E1')).toEqual({ formula: 'A1*2', value: null })
+    expect(await part(file, 'xl/workbook.xml')).toMatch(/<calcPr\b[^>]*\bfullCalcOnLoad="1"/)
+  },
+)
+
+it('convertToValues refuses a workbook with an array formula rather than store engine results', async () => {
+  const file = await b1Book(DYNAMIC_ARRAY)
+  const path = join(tempDir(), 'ops.json')
+  writeFileSync(path, JSON.stringify([{ op: 'convertToValues', sheet: 'table', range: 'C1:D1' }]))
+  const result = await run(['sheet', 'apply', file, '--ops', path, '--json'])
+  expect(result.code).not.toBe(0)
+  expect(result.stdout).toContain('array formulas (table!B1)')
+  const grid = await cells(file, 'xl/worksheets/sheet1.xml')
+  expect(grid.get('D1')).toEqual({ formula: 'A1+1', value: 99 })
 })
 
-it('sheet apply recalculates around a dynamic-array formula without implicit intersection', async () => {
-  const file = await dynamicArrayBook()
-  const detail = await apply(file, [{ op: 'setCell', sheet: 'table', address: 'D1', value: 5 }])
+it('a workbook without array formulas still recomputes on read and apply', async () => {
+  const file = await b1Book('<c r="B1"><f>A2</f><v>2</v></c>')
+  const read = await run(['sheet', 'read', file, '--range', 'A1:D1', '--json'])
+  expect(read.code, read.stdout).toBe(0)
+  expect(read.json().detail.rows[0]).toEqual([1, 2, 20, 99])
+  expect(arrayWarnings(read.json().warnings)).toHaveLength(0)
+  const detail = await apply(file, [{ op: 'setCell', sheet: 'table', address: 'A3', value: 7 }])
   expect(detail.cached_values).toBe(true)
+  expect(arrayWarnings(detail.warnings)).toHaveLength(0)
   const grid = await cells(file, 'xl/worksheets/sheet1.xml')
-  expect(grid.get('B1')?.value).toBe(2)
   expect(grid.get('C1')).toEqual({ formula: 'B1*10', value: 20 })
-})
-
-it('sheet apply leaves an edited array formula and its dependents to Excel', async () => {
-  // A2 is one of B1's inputs: B1's stored 2 is out of date, and so is C1 read from it
-  const file = await dynamicArrayBook()
-  const detail = await apply(file, [{ op: 'setCell', sheet: 'table', address: 'A2', value: 0 }])
-  const grid = await cells(file, 'xl/worksheets/sheet1.xml')
-  expect(grid.get('C1')?.value).not.toBe(20)
-  expect(detail.cached_values).toBe(false)
-  expect(messages(detail.warnings, 'stale_kept_value')).toContain('table!B1')
-})
-
-/** A1 `SEQUENCE(1,1,7)` saved without a result, B1 `=A1*10`, C1 `=ISFORMULA(D1)` over D1's array. */
-async function uncachedArrayBook(): Promise<string> {
-  const file = await book(tempDir(), [[0, 0, 0, 0]])
-  const zip = await JSZip.loadAsync(readFileSync(file))
-  const name = 'xl/worksheets/sheet1.xml'
-  const xml = (await zip.file(name)!.async('string')).replace(
-    /<row r="1"[^>]*>[\s\S]*?<\/row>/,
-    '<row r="1"><c r="A1" cm="1"><f t="array" ref="A1">_xlfn.SEQUENCE(1,1,7)</f></c>' +
-      '<c r="B1"><f>A1*10</f></c><c r="C1" t="b"><f>_xlfn.ISFORMULA(D1)</f><v>1</v></c>' +
-      '<c r="D1"><f t="array" ref="D1">SUM(1)</f><v>1</v></c></row>',
-  )
-  zip.file(name, xml)
-  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
-  return file
-}
-
-it('sheet read leaves a dependent of an array formula without a result empty, never 0', async () => {
-  const file = await uncachedArrayBook()
-  const result = await run(['sheet', 'read', file, '--range', 'B1:C1', '--json'])
-  expect(result.code, result.stdout).toBe(0)
-  expect(result.json().detail.rows[0][0]).not.toBe(0)
-})
-
-it('sheet apply writes no result read from an array formula the file left without one, nor ISFORMULA of one', async () => {
-  const file = await uncachedArrayBook()
-  await apply(file, [{ op: 'setCell', sheet: 'table', address: 'F1', value: 5 }])
-  const grid = await cells(file, 'xl/worksheets/sheet1.xml')
-  expect(grid.get('B1')?.value).toBeNull()
-  // the rewrite turns D1 into a value; ISFORMULA must not answer FALSE (0) from that
-  expect(grid.get('C1')?.value).not.toBe(0)
-})
-
-it('the array-formula rewrite skips a worksheet part too large to read whole', () => {
-  const MiB = 1024 * 1024
-  expect(
-    rewritableWorksheets([
-      { name: 'xl/workbook.xml', uncompressedSize: 1000 },
-      { name: 'xl/worksheets/sheet1.xml', uncompressedSize: 65 * MiB },
-      { name: 'xl/worksheets/sheet2.xml', uncompressedSize: 10 * MiB },
-      { name: 'xl/worksheets/_rels/sheet2.xml.rels', uncompressedSize: 10 },
-    ]),
-  ).toEqual(['xl/worksheets/sheet2.xml'])
+  expect(grid.get('D1')).toEqual({ formula: 'A1+1', value: 2 })
 })
 
 it('sheet apply keeps caches of unsupported formulas that do not depend on the edits', async () => {

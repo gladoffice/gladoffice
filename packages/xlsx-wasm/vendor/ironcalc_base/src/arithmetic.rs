@@ -33,6 +33,17 @@ impl<'a> Model<'a> {
         cell: CellReferenceIndex,
         op: &dyn Fn(f64, f64) -> Result<f64, Error>,
     ) -> CalcResult {
+        // GladOffice: an overflow is #NUM! where it happens, not an infinity a comparison
+        // reads further on (`(1E200*1E200)=0` was TRUE)
+        let op = &|f1: f64, f2: f64| {
+            op(f1, f2).and_then(|x| {
+                if x.is_finite() {
+                    Ok(x)
+                } else {
+                    Err(Error::NUM)
+                }
+            })
+        };
         let l = match self.get_number_or_array(left, cell) {
             Ok(f) => f,
             Err(s) => {

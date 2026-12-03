@@ -6,8 +6,8 @@ import type {
   SheetStructuralOps,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
-import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { cellKey, changedFormulas, type FormulaCell, type SheetCell } from './formula-dependents'
+import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { cellKey, type FormulaCell, type SheetCell } from './formula-dependents'
 import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT } from '../result'
 import {
@@ -59,26 +59,14 @@ export interface StoredFormulaCell extends FormulaCell {
 export async function storedFormulaCells(
   path: string,
   renames: Record<string, string>,
-): Promise<{ cells: StoredFormulaCell[]; date1904: boolean }> {
+): Promise<{ cells: StoredFormulaCell[]; date1904: boolean; arrays: string[] }> {
   const originalNames = new Map(Object.entries(renames).map(([before, after]) => [after, before]))
   return withOpenWorkbook(path, async (client, wb) => {
     const formulas: StoredFormulaCell[] = []
+    const arrays: string[] = []
     for (const sheet of wb.sheets) {
-      const deadline = Date.now() + INDEXING_DEADLINE_MS
-      let result: FormulaCellsResult
-      // the index is built in the background; the list is whole once it completes
-      while (
-        !(result = (await client.readFormulaCells({
-          sessionId: wb.sessionId,
-          sheetId: sheet.id,
-        })) as FormulaCellsResult).indexingComplete
-      ) {
-        if (Date.now() > deadline)
-          throw new CliError(EXIT.conversion, 'the workbook did not finish indexing in time')
-        await new Promise((resolve) => setTimeout(resolve, 400))
-      }
-      if (result.truncated) throw new Error(`sheet "${sheet.name}" has too many formulas`)
-      for (const cell of result.cells) {
+      for (const cell of await sheetFormulaCells(client, wb.sessionId, sheet)) {
+        if (cell.arrayRef) arrays.push(a1(sheet.name, cell))
         if (cell.formula)
           formulas.push({
             sheetName: originalNames.get(sheet.name) ?? sheet.name,
@@ -89,14 +77,73 @@ export async function storedFormulaCells(
           })
       }
     }
-    return { cells: formulas, date1904: wb.date1904 === true }
+    return { cells: formulas, date1904: wb.date1904 === true, arrays }
   })
 }
 
 interface FormulaCellsResult {
-  cells: { row: number; column: number; formula?: string; value?: Scalar }[]
+  /** `arrayRef`: the cell holds an array formula (`<f t="array">`, a dynamic array included) */
+  cells: { row: number; column: number; formula?: string; value?: Scalar; arrayRef?: string }[]
   indexingComplete: boolean
   truncated: boolean
+}
+
+const a1 = (sheet: string, cell: { row: number; column: number }) =>
+  `${sheet}!${columnLabel(cell.column)}${cell.row + 1}`
+
+/** A sheet's formula cells from the engine's index, built in the background and whole once it completes. */
+async function sheetFormulaCells(
+  client: XlsxEngineClient,
+  sessionId: string,
+  sheet: { id: string; name: string },
+): Promise<FormulaCellsResult['cells']> {
+  const deadline = Date.now() + INDEXING_DEADLINE_MS
+  let result: FormulaCellsResult
+  while (
+    !(result = (await client.readFormulaCells({
+      sessionId,
+      sheetId: sheet.id,
+    })) as FormulaCellsResult).indexingComplete
+  ) {
+    if (Date.now() > deadline)
+      throw new CliError(EXIT.conversion, 'the workbook did not finish indexing in time')
+    await new Promise((resolve) => setTimeout(resolve, 400))
+  }
+  if (result.truncated) throw new Error(`sheet "${sheet.name}" has too many formulas`)
+  return result.cells
+}
+
+/**
+ * The array formula cells (`Sheet!A1`) of an open workbook. The local engine computes no
+ * array formula as Excel does (it refuses a legacy one and reads a dynamic one with implicit
+ * intersection), so the CLI recomputes no formula of a workbook that holds one: a read shows
+ * the values the file stores, and a write keeps them and leaves every result to Excel
+ * (docs/spec/editors/spreadsheet.md).
+ */
+export async function arrayFormulaCells(
+  client: XlsxEngineClient,
+  wb: { sessionId: string; sheets: readonly { id: string; name: string }[] },
+): Promise<string[]> {
+  const out: string[] = []
+  for (const sheet of wb.sheets)
+    for (const cell of await sheetFormulaCells(client, wb.sessionId, sheet))
+      if (cell.arrayRef) out.push(a1(sheet.name, cell))
+  return out
+}
+
+/** The one warning a read or write of a workbook with array formulas gives (arrayFormulaCells). */
+export function arrayFormulasWarning(
+  cells: readonly string[],
+  on: 'read' | 'write',
+): { code: string; message: string } {
+  return {
+    code: 'array_formulas_not_recomputed',
+    message:
+      `the workbook holds array formulas (${list(cells)}), which the local engine does not compute, so no formula result is recalculated: ` +
+      (on === 'read'
+        ? 'formulas show the values the file stores, and one without a stored value is left empty'
+        : 'every formula keeps the value the file stores, those this batch wrote have none, and Excel recalculates the workbook on open'),
+  }
 }
 
 export async function evaluateFormulas(
@@ -109,10 +156,6 @@ export async function evaluateFormulas(
   unparsed: SheetCell[]
   /** every other error result (#REF!, #DIV/0!, #VALUE!, #N/A…), with its text */
   errorCells: (SheetCell & { error: string })[]
-  /** array and data-table formula cells: read as their stored values */
-  arrays: SheetCell[]
-  /** why a cell in `uncached` has no result, where it is not a function the engine lacks */
-  reasons: Map<string, string>
 }> {
   const bySheet = new Map<string, FormulaCell[]>()
   for (const cell of formulaCells) {
@@ -129,42 +172,10 @@ export async function evaluateFormulas(
     const uncached: SheetCell[] = []
     const unparsed: SheetCell[] = []
     const errorCells: (SheetCell & { error: string })[] = []
-    const arrays: SheetCell[] = []
-    const reasons = new Map<string, string>()
     for (const [sheet, cells] of bySheet) {
       const evaluated = await recalcRange(client, path, renames[sheet] ?? sheet, boundingBox(cells))
-      // An array or data-table formula reaches the engine as its stored value (xlsx-engine.ts),
-      // so the engine has no result of its own for it, and ISFORMULA or FORMULATEXT would
-      // read that value instead of the formula: they are left to Excel.
-      const rewritten = client.arrayFormulaCells(path)
-      const anchors = new Set(
-        (rewritten.get(renames[sheet] ?? sheet) ?? []).map((ref) => {
-          const at = parseAddress(ref)
-          return cellKey({ sheetName: sheet, row: at.row, column: at.column })
-        }),
-      )
-      const readsFormulas = rewritten.size > 0 ? FORMULA_INSPECTION : null
-      const untrusted = cells.filter((cell) => {
-        const key = cellKey(cell)
-        if (anchors.has(key)) {
-          arrays.push({ sheetName: sheet, row: cell.row, column: cell.column })
-          reasons.set(key, 'an array formula')
-          return true
-        }
-        if (readsFormulas?.test(cell.formula)) {
-          reasons.set(key, 'ISFORMULA or FORMULATEXT where array formulas are read as values')
-          return true
-        }
-        return false
-      })
-      const skipped = new Set(untrusted.map(cellKey))
-      for (const cell of untrusted)
-        uncached.push({ sheetName: sheet, row: cell.row, column: cell.column })
       const values = evaluated
-        .filter((cell) => {
-          const key = cellKey({ ...cell, sheetName: originalName(cell.sheet) })
-          return wanted.has(key) && !skipped.has(key)
-        })
+        .filter((cell) => wanted.has(cellKey({ ...cell, sheetName: originalName(cell.sheet) })))
         .map((cell) => {
           // Both leave the cell without a cached value — the file is correct
           // and Excel recomputes on open — but they have different causes and
@@ -194,45 +205,11 @@ export async function evaluateFormulas(
               (cell.formatted === '' ? null : cell.formatted)) as Scalar,
           }
         })
-      for (const cell of untrusted) values.push({ row: cell.row, column: cell.column, value: null })
       // the refresh is keyed like the edits, by the file's original sheet name
       if (values.length) out.push({ sheetName: sheet, cells: values })
     }
-    return { values: out, uncached, unparsed, errorCells, arrays, reasons }
+    return { values: out, uncached, unparsed, errorCells }
   })
-}
-
-const FORMULA_INSPECTION = /\b(?:ISFORMULA|FORMULATEXT)\s*\(/i
-
-/**
- * After an edit batch: the formulas that read an array formula whose inputs the batch may
- * have changed. The engine computed them from that cell's stored, now possibly out-of-date
- * value, so they get no result of their own (`uncached`, reason given) and Excel computes
- * them on open; the array formula keeps what the file stores, reported as possibly stale.
- */
-export function leaveReadersOfStaleArrays(
-  evaluated: Awaited<ReturnType<typeof evaluateFormulas>>,
-  formulaCells: readonly FormulaCell[],
-  staleArrays: readonly SheetCell[],
-  renames: Record<string, string>,
-): void {
-  if (staleArrays.length === 0) return
-  const readers = changedFormulas(formulaCells, formulaCells, staleArrays, renames)
-  for (const c of evaluated.arrays) readers.delete(cellKey(c))
-  if (readers.size === 0) return
-  evaluated.values = evaluated.values.map((sheet) => ({
-    ...sheet,
-    cells: sheet.cells.map((cell) => {
-      const key = cellKey({ sheetName: sheet.sheetName, ...cell })
-      if (!readers.has(key)) return cell
-      if (!evaluated.reasons.has(key)) {
-        evaluated.uncached.push({ sheetName: sheet.sheetName, row: cell.row, column: cell.column })
-        evaluated.reasons.set(key, 'reads an array formula this batch may change')
-      }
-      return { ...cell, value: null }
-    }),
-  }))
-  evaluated.errorCells = evaluated.errorCells.filter((c) => !readers.has(cellKey(c)))
 }
 
 export interface Bounds {
@@ -304,8 +281,7 @@ export interface NotEvaluated {
 
 /**
  * recalcRange for a read: when the formula engine cannot load the workbook at all (IronCalc
- * refuses some parts other writers name differently; array formulas reach it as their stored
- * values, XlsxEngineClient.recalcCells), the read keeps the
+ * refuses array formulas and some parts other writers name differently), the read keeps the
  * file's cached values and reports the formulas it could not evaluate instead of failing.
  */
 export async function recalcRangeForRead(
@@ -338,7 +314,15 @@ export async function computedValues(
   bounds: Bounds,
 ): Promise<Map<string, { value: Scalar; isError: boolean }>> {
   const out = new Map<string, { value: Scalar; isError: boolean }>()
-  await withSidecar(async (client) => {
+  await withOpenWorkbook(path, async (client, wb) => {
+    const arrays = await arrayFormulaCells(client, wb)
+    if (arrays.length)
+      throw new CliError(
+        EXIT.usage,
+        `the workbook holds array formulas (${list(arrays)}), which the local engine does not compute; convert or sort by these formula results in Excel`,
+        undefined,
+        { reason: 'unsupported' },
+      )
     for (const cell of await recalcRange(client, path, sheet, bounds)) {
       out.set(`${cell.row}|${cell.column}`, {
         value: cell.number ?? (cell.formatted === '' ? null : cell.formatted),

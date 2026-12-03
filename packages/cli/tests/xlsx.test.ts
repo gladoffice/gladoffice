@@ -155,8 +155,8 @@ describe('gladoffice create --type xlsx / sheet', () => {
     },
   )
 
-  // the recalculation reads an array formula as its stored value (spreadsheet.md), so the
-  // workbook loads and the rest of it is evaluated
+  // a workbook with an array formula gets no recomputed result (spreadsheet.md): it reads and
+  // converts with the values it stores, a formula without one left empty
   it('a workbook with a legacy array formula reads and converts, the array cell keeping its stored value', async () => {
     const dir = tempDir()
     const table = join(dir, 't.json')
@@ -185,8 +185,11 @@ describe('gladoffice create --type xlsx / sheet', () => {
     expect(read.code, read.stdout).toBe(0)
     expect(read.json().detail.rows[1]).toEqual([1, 'one', null, null])
     expect(read.json().detail.formulas.C9).toMatch(/^=/)
-    expect(read.json().detail.rows[8]).toEqual([null, null, 3, 30])
+    expect(read.json().detail.rows[8]).toEqual([null, null, 3, null])
     expect(read.json().detail.not_evaluated).toBeUndefined()
+    expect(read.json().warnings.map((w: { code: string }) => w.code)).toEqual([
+      'array_formulas_not_recomputed',
+    ])
     const csv = join(dir, 'book.csv')
     const converted = await run(['convert', out, '--to', 'csv', '--out', csv, '--json'])
     expect(converted.code, converted.stdout).toBe(0)
@@ -837,34 +840,52 @@ describe('sheet guard rails', () => {
 })
 
 describe('formula cache policy', () => {
-  it('marks spill formulas as dynamic arrays, types errors, and never caches #NAME?', async () => {
+  it('marks spill formulas as dynamic arrays and never caches #NAME?', async () => {
     const dir = tempDir()
     const table = join(dir, 't.json')
     writeFileSync(
       table,
       JSON.stringify([
         [1, 2, 3],
-        ['=FILTER(A1:C1,A1:C1>1)', '=1/0', '=SUM(A1:C1)', '="#N/A"'],
+        ['=FILTER(A1:C1,A1:C1>1)', '=SUM(A1:C1)'],
       ]),
     )
     const out = join(dir, 't.xlsx')
     const r = await run(['create', '--type', 'xlsx', '--from', table, '--out', out, '--json'])
     expect(r.code).toBe(0)
+    // a workbook with an array formula gets no recomputed result (spreadsheet.md)
+    expect(r.json().warnings).toHaveLength(1)
+    expect(r.json().warnings[0]).toMatchObject({ code: 'array_formulas_not_recomputed' })
     expect(r.json().warnings[0].message).toContain('A2')
     const sheet = await part(out, 'xl/worksheets/sheet1.xml')
     expect(sheet).toMatch(
       /<c r="A2"[^>]*\bcm="1"[^>]*><f t="array" ref="A2">_xlfn\._xlws\.FILTER\(/,
     )
     expect(sheet).not.toContain('#NAME?')
-    expect(sheet).toMatch(/<c r="B2"[^>]*\bt="e"[^>]*>.*?<v>#DIV\/0!<\/v>/)
-    // text that spells an error is still text
-    expect(sheet).toMatch(/<c r="D2"[^>]*\bt="str"[^>]*>.*?<v>#N\/A<\/v>/)
-    expect(sheet).toContain('<v>6</v>')
+    expect(sheet).not.toContain('<v>6</v>')
     expect(await part(out, 'xl/metadata.xml')).toContain('name="XLDAPR"')
     expect(await part(out, '[Content_Types].xml')).toContain('/xl/metadata.xml')
     expect(await part(out, 'xl/_rels/workbook.xml.rels')).toContain('Target="metadata.xml"')
     const read = await run(['sheet', 'read', out, '--json'])
     expect(read.code).toBe(0)
+  })
+
+  it('types error results and keeps text that spells an error as text', async () => {
+    const dir = tempDir()
+    const table = join(dir, 't.json')
+    writeFileSync(
+      table,
+      JSON.stringify([
+        [1, 2, 3],
+        ['=1/0', '=SUM(A1:C1)', '="#N/A"'],
+      ]),
+    )
+    const out = join(dir, 't.xlsx')
+    expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', out])).code).toBe(0)
+    const sheet = await part(out, 'xl/worksheets/sheet1.xml')
+    expect(sheet).toMatch(/<c r="A2"[^>]*\bt="e"[^>]*>.*?<v>#DIV\/0!<\/v>/)
+    expect(sheet).toMatch(/<c r="C2"[^>]*\bt="str"[^>]*>.*?<v>#N\/A<\/v>/)
+    expect(sheet).toContain('<v>6</v>')
   })
 })
 

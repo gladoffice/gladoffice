@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use crate::expressions::token::get_error_by_name;
 use crate::expressions::types::CellReferenceIndex;
 use crate::language::Language;
@@ -103,16 +105,19 @@ impl ParsedReference {
                     );
                 }
 
+                // GladOffice: a range written bottom-up or right-to-left (`$A$3:$A$1`, as a
+                // defined name may be) is the same range top-left to bottom-right; its size
+                // is never negative where it is read
                 Ok(ParsedReference::Range(
                     CellReferenceIndex {
                         sheet: sheet_index,
-                        row: left.row,
-                        column: left.column,
+                        row: left.row.min(right.row),
+                        column: left.column.min(right.column),
                     },
                     CellReferenceIndex {
                         sheet: sheet_index,
-                        row: right.row,
-                        column: right.column,
+                        row: left.row.max(right.row),
+                        column: left.column.max(right.column),
                     },
                 ))
             }
@@ -269,6 +274,7 @@ mod tests {
             )),
         );
 
+        // GladOffice: read top-left to bottom-right (upstream kept AA1 as the left corner)
         assert_eq!(
             ParsedReference::parse_reference_formula(None, "Sheet2!AA1:E$11", locale, |name| {
                 get_sheet_index_by_name(&sheet_names, name)
@@ -277,12 +283,12 @@ mod tests {
                 CellReferenceIndex {
                     sheet: 1,
                     row: 1,
-                    column: 27,
+                    column: 5,
                 },
                 CellReferenceIndex {
                     sheet: 1,
                     row: 11,
-                    column: 5,
+                    column: 27,
                 },
             )),
         );

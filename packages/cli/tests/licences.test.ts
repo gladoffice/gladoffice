@@ -53,5 +53,11 @@ describe('third-party licences', () => {
     // IronCalc is listed once, with its modification note; the wrapper crate is GladOffice's
     expect(text).not.toMatch(/^Rust\/WASM: ironcalc/m)
     expect(text).not.toMatch(/^Rust\/WASM: gladoffice-xlsx-wasm/m)
+    // every crate comes with its licence text, never a heading alone
+    const crates = text
+      .split(`\n${'-'.repeat(72)}\n`)
+      .filter((section) => /^\s*(?:Rust\/WASM: |Rust standard library: )/.test(section))
+    expect(crates.length).toBeGreaterThan(10)
+    for (const section of crates) expect(section, section.split('\n')[0]).toMatch(/^--- \S.* ---$/m)
   }, 60_000)
 })

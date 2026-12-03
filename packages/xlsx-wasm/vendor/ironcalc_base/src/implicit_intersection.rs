@@ -21,19 +21,16 @@ pub(crate) fn implicit_intersection(
     let sheet = left.sheet;
     let row = cell_reference.row;
     let column = cell_reference.column;
-    if row >= left.row && row <= right.row {
-        if left.column != right.column {
-            return None;
-        }
+    // GladOffice: a one-column range meets the cell's row, a one-row range its column, on
+    // any sheet (`=-Inputs!A1:C1` in B1 reads Inputs!B1: the row matches as well, so the
+    // shape decides, not which test comes first)
+    if row >= left.row && row <= right.row && left.column == right.column {
         return Some(CellReferenceIndex {
             sheet,
             row,
             column: left.column,
         });
-    } else if column >= left.column && column <= right.column {
-        if left.row != right.row {
-            return None;
-        }
+    } else if column >= left.column && column <= right.column && left.row == right.row {
         return Some(CellReferenceIndex {
             sheet,
             row: left.row,

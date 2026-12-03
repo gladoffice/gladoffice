@@ -1369,7 +1369,9 @@ fn static_analysis_on_function(kind: &Function, args: &[Node]) -> StaticResult {
         Function::Steyx => StaticResult::Scalar,
         Function::Let => StaticResult::Unknown,
         Function::Hyperlink => StaticResult::Scalar,
-        Function::Forecast | Function::ForecastLinear => scalar_arguments(&args[..1.min(args.len())]),
+        Function::Forecast | Function::ForecastLinear => {
+            scalar_arguments(&args[..1.min(args.len())])
+        }
         Function::Regextest => scalar_arguments(args),
         Function::Sumproduct => StaticResult::Scalar,
         Function::Gauss => StaticResult::Scalar,

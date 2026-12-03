@@ -30,7 +30,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { brotliCompressSync, constants as zlib } from 'node:zlib'
 import { loadCatalog } from '@gladoffice/templates/validate-core'
-import { rustComponents } from '../../tools/gen-web-notices.mjs'
+import { requireLicense, rustComponents } from '../../tools/gen-web-notices.mjs'
 import { bundleDiagramPage } from './diagram-page.mjs'
 import { bundleDesignPage, bundleSiteRuntime } from './design-page.mjs'
 import { bundleOfficePages, FEATURE_DEFINES } from './office-page.mjs'
@@ -552,17 +552,20 @@ function ironcalcLicences() {
 /**
  * Every other crate in gladoffice_xlsx_wasm_bg.wasm, and the Rust standard library, from the
  * same locked wasm32 Cargo graph the web build's notices read (tools/gen-web-notices.mjs);
- * IronCalc is listed above with its modification note.
+ * IronCalc is listed above with its modification note. A crate without its full licence text
+ * fails the build, as it fails the web build's notices.
  */
 function wasmCrateLicences() {
   const { components } = rustComponents(repo, ['packages/xlsx-wasm/rust/Cargo.toml'])
   return components
     .filter((c) => !/^Rust\/WASM: ironcalc(_base)?@/.test(c.name))
-    .map(
-      (c) =>
+    .map((c) => {
+      requireLicense(c.name, c.texts)
+      return (
         `${c.name} (${c.license})\n\n${c.description}${c.source ? `\nSource: ${c.source}` : ''}\n\n` +
-        c.texts.map(({ file, text }) => `--- ${file} ---\n${text.trim()}`).join('\n\n'),
-    )
+        c.texts.map(({ file, text }) => `--- ${file} ---\n${text.trim()}`).join('\n\n')
+      )
+    })
 }
 
 /**

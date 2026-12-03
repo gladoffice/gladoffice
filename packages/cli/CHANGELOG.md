@@ -30,6 +30,7 @@
 
 ### Added
 
+- Warning `array_formulas_not_recomputed`: a workbook that holds an array or dynamic-array formula gets no recomputed formula result. `sheet read` and CSV `convert` show the values the file stores; `sheet apply`, `create` and `convert` to .xlsx keep them, cache no result for the formulas they write, and leave the workbook to recalculate on open; formulas-to-values and sorting by a formula column refuse such a workbook.
 - The design `arrange` op takes `layout: "honeycomb"` (a hive of hexagons), and its schema advertises the limits it already kept: `gap` up to 2000 px, `box.width` and `box.height` up to 20000 px.
 - `design pictures --type <id>` and MCP `design_pictures.type` keep only library pictures of one type: `photo`, `3d`, `illustration`, its sub-types `painted`, `drawn`, `print`, `vector`, `collage`, or `texture`.
 - `design check` on a video reports `motion_jump`: an element that changes place, size or opacity by a lot within one frame, with no cut or stepped easing (docs/spec/motion/checker.md).

@@ -18,7 +18,7 @@ import {
   type StylesheetFormats,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-style-read'
 import { readFile } from 'node:fs/promises'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, type Warning } from '../result'
 import type { ReadWhere } from '../commands/sheet'
 import {
   type Scalar,
@@ -31,7 +31,14 @@ import {
   pickSheet,
   withOpenWorkbook,
 } from './xlsx'
-import { type Bounds, type NotEvaluated, boundingBox, recalcRangeForRead } from './xlsx-formulas'
+import {
+  type Bounds,
+  type NotEvaluated,
+  arrayFormulaCells,
+  arrayFormulasWarning,
+  boundingBox,
+  recalcRangeForRead,
+} from './xlsx-formulas'
 
 // ── reading ────────────────────────────────────────────────────────────
 
@@ -156,6 +163,8 @@ interface SheetRead {
   rowHeights?: Record<string, number>
   /** formulas left empty because the formula engine could not load the workbook */
   not_evaluated?: NotEvaluated
+  /** for the command's warnings, not its detail */
+  warnings?: Warning[]
 }
 
 /** Excel's sheet limits; the gateway would write anything beyond them into a file no reader accepts. */
@@ -283,7 +292,11 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
     }
     // formulas written without a cached value (e.g. by gladoffice itself) are evaluated on the fly
     let notEvaluated: NotEvaluated | undefined
-    if (pending.length) {
+    let warnings: Warning[] | undefined
+    // a workbook with array formulas gets no recomputed result: its formulas show what it stores
+    const arrays = pending.length ? await arrayFormulaCells(client, wb) : []
+    if (arrays.length) warnings = [arrayFormulasWarning(arrays, 'read')]
+    else if (pending.length) {
       const box = boundingBox(pending)
       const evaluated = await recalcRangeForRead(client, path, meta.name, box, pending.length)
       notEvaluated = evaluated.notEvaluated
@@ -333,6 +346,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
       ...(keptColumns ? { columns: keptColumns.map(columnLabel) } : {}),
       features: sheetFeatures(wb, meta, result),
       ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
+      ...(warnings ? { warnings } : {}),
     }
     if (opts.where) {
       const cells: MatchedCell[] = []

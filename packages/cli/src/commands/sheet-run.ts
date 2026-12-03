@@ -129,7 +129,7 @@ async function read(
     stats,
   }
   // a .gladsheet stores no cached values: the engine calculates them for the read
-  const { rows, formulas, info, ...data } = await withSheetFile(
+  const { rows, formulas, info, warnings, ...data } = await withSheetFile(
     path,
     async (xlsx) => ({
       ...(await readSheet(xlsx, options)),
@@ -138,6 +138,7 @@ async function read(
     }),
     { computed: true },
   )
+  for (const warning of warnings ?? []) ctx.warn(warning)
   const filled = rows.filter((r) => r.some((v) => v !== null)).length
   const head = `${basename(path)} · ${data.sheet}!${data.range}`
   const summary = data.stats

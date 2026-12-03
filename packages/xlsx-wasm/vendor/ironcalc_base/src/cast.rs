@@ -8,7 +8,7 @@ use crate::{
         types::CellReferenceIndex,
     },
     formatter::format::parse_formatted_number,
-    functions::gladoffice::refuse_large_range,
+    functions::gladoffice::{refuse_large_range, refuse_large_text},
     model::Model,
 };
 
@@ -75,12 +75,20 @@ impl<'a> Model<'a> {
                 }
                 // we need to convert the range into an array
                 let mut array = Vec::new();
+                let mut text = 0usize;
                 for row in left.row..=right.row {
                     let mut row_data = Vec::new();
                     for column in left.column..=right.column {
                         let value =
                             match self.evaluate_cell(CellReferenceIndex { sheet, column, row }) {
-                                CalcResult::String(s) => ArrayNode::String(s),
+                                CalcResult::String(s) => {
+                                    // GladOffice: every copy of a long text counts
+                                    text += s.len();
+                                    if let Some(refused) = refuse_large_text(text, cell) {
+                                        return Err(refused);
+                                    }
+                                    ArrayNode::String(s)
+                                }
                                 CalcResult::Number(f) => ArrayNode::Number(f),
                                 CalcResult::Boolean(b) => ArrayNode::Boolean(b),
                                 CalcResult::Error { error, .. } => ArrayNode::Error(error),

@@ -492,6 +492,19 @@ describe('functions the headless engine adds', () => {
     expect(regexTest('ab\n', '[$]')).toBe(false)
   })
 
+  it('checking a pattern of many counted atoms takes linear time', () => {
+    const pattern = 'a{1}'.repeat(20_000)
+    const start = performance.now()
+    // V8 refuses to compile a pattern this long: refused, never thrown
+    expect(regexTest('a'.repeat(20_000), pattern)).toBe('refused')
+    expect(regexTest('a'.repeat(200), 'a{1}'.repeat(200))).toBe(true)
+    expect(regexTest('aa', 'a{2}')).toBe(true)
+    // 1,000 characters at most, in both engines (regex_subset.rs MAX_PATTERN)
+    expect(regexTest('a'.repeat(1000), 'a'.repeat(1000))).toBe(true)
+    expect(regexTest('a'.repeat(1001), 'a'.repeat(1001))).toBe('refused')
+    expect(performance.now() - start).toBeLessThan(500)
+  })
+
   it('the elements of one REGEXTEST call share one cost budget', () => {
     const text = 'a'.repeat(900)
     // 901 × 1001 steps each: under the per-text cap, 55 of them within one call's budget
@@ -522,12 +535,15 @@ describe('functions the headless engine adds', () => {
           '=ERROR.TYPE(REGEXTEST(A1:XFD1048576,"a"))',
           '=ERROR.TYPE(REGEXTEST(A:A,"a"))',
           '=ERROR.TYPE(REGEXTEST("a",A:A))',
-          // a whole row is 16,384 cells, within the limit
-          '=INDEX(REGEXTEST(9:9,"a"),1,1)',
+          // a whole row or column is refused, as a range is headless: the editor's sheet is
+          // narrower than Excel's 16,384 columns, so its result would have another width
+          '=ERROR.TYPE(REGEXTEST(9:9,"a"))',
+          '=ISERROR(COLUMNS(REGEXTEST(9:9,"a")))',
+          '=ERROR.TYPE(REGEXTEST(A$1:A$1048576,"a"))',
         ],
         { A1: 'ab', A9: 'ab' },
       ),
-    ).toEqual([3, 3, 3, true])
+    ).toEqual([3, 3, 3, 3, true, 3])
   }, 60_000)
 
   it('REGEXTEST refuses a result grid too big before building it; HYPERLINK keeps its friendly name type; MIRR at -100 %', async () => {

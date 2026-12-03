@@ -450,21 +450,15 @@ function caseMode(value: BaseValueObject | undefined): number {
   return strictNumber(String(value.getValue())) ?? Number.NaN
 }
 
-/// Excel's sheet size: a whole column (`A:A`) or row (`1:1`) spans it.
-const SHEET_ROWS = 1_048_576
-const SHEET_COLUMNS = 16_384
-
-/// An argument's rows and columns, read from a reference's address without its values. Univer
-/// gives NaN for the open side of a whole column or row; that side is Excel's full sheet.
-function shapeOf(value: BaseValueObject): [number, number] {
+/// An argument's rows and columns, read from a reference's address without its values; null
+/// for a whole column or row (Univer gives NaN for its open side): the editor's sheet is
+/// narrower than Excel's, so its result would have another size.
+function shapeOf(value: BaseValueObject): [number, number] | null {
   if (!value.isReferenceObject?.() && !value.isArray()) return [1, 1]
   const sized = value as unknown as { getRowCount(): number; getColumnCount(): number }
   const rows = sized.getRowCount()
   const columns = sized.getColumnCount()
-  return [
-    Number.isFinite(rows) ? rows : SHEET_ROWS,
-    Number.isFinite(columns) ? columns : SHEET_COLUMNS,
-  ]
+  return Number.isFinite(rows) && Number.isFinite(columns) ? [rows, columns] : null
 }
 
 /// An argument as rows of values: a reference's cells, an array's elements, a value as 1×1.
@@ -487,7 +481,8 @@ const MAX_ARRAY_CELLS = 200_000
 /// REGEXTEST(text, pattern, [case_sensitivity]), element by element over every argument
 /// (a single row or column stretches, as Excel's arrays do; past a shorter one is #N/A).
 /// Patterns outside the subset both engines share (regex-subset.ts), elements past the
-/// call's shared cost budget, and a result of more than MAX_ARRAY_CELLS cells answer #VALUE!.
+/// call's shared cost budget, a whole column or row, and a result of more than MAX_ARRAY_CELLS
+/// cells answer #VALUE!.
 class RegexTest extends BaseFunction {
   override minParams = 2
   override maxParams = 3
@@ -499,9 +494,10 @@ class RegexTest extends BaseFunction {
     // the headless engine's limit for element-wise work (spreadsheet.md), from the shapes,
     // before any argument's values are read
     const shapes = args.map(shapeOf)
-    const cells = Math.max(...shapes.map(([r]) => r)) * Math.max(...shapes.map(([, c]) => c))
+    if (shapes.some((shape) => shape === null)) return ErrorValueObject.create(ErrorType.VALUE)
+    const sizes = shapes as [number, number][]
+    const cells = Math.max(...sizes.map(([r]) => r)) * Math.max(...sizes.map(([, c]) => c))
     if (cells > MAX_ARRAY_CELLS) return ErrorValueObject.create(ErrorType.VALUE)
-    // the result's size from the values read (a whole row reads the sheet's own columns)
     const grids = args.map(valueRows)
     const rows = Math.max(...grids.map((grid) => grid.length))
     const columns = Math.max(...grids.map((grid) => grid[0]?.length ?? 0))

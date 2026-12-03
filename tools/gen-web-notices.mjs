@@ -68,7 +68,7 @@ function designFontCatalog(root) {
   return byHash
 }
 
-function requireLicense(label, texts) {
+export function requireLicense(label, texts) {
   // A metadata SPDX identifier, URL, copyright line, or NOTICE is not a license.
   const licenses = texts.filter(({ file }) =>
     /^(?:licen[cs]e|copying|ofl)(?:[._-]|$)/i.test(basename(file)),

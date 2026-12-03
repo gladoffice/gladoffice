@@ -20,6 +20,8 @@
 
 /** The most steps a pattern may need on one text (about 7 ms in V8). */
 const MAX_COST = 1e6
+/** The longest pattern both engines accept, in characters (V8 refuses to compile some longer ones). */
+const MAX_PATTERN = 1000
 /** The most steps one REGEXTEST call may spend over all its elements (about 0.3 s). */
 const MAX_CALL_COST = 5e7
 const MAX_COUNT = 1000
@@ -45,6 +47,7 @@ interface Frame {
  * too costly for `text`. */
 function safePattern(pattern: string, text: string): { text: string; cost: number } | null {
   const chars = [...pattern]
+  if (chars.length > MAX_PATTERN) return null
   const length = [...text].length + 1
   let out = ''
   const frames: Frame[] = [{ busy: false, alternatives: 1 }]
@@ -182,13 +185,25 @@ function quantifier(
   const c = chars[start]
   if (c === '*' || c === '+') return { factor: length, next: start + 1 }
   if (c === '?') return { factor: 2, next: start + 1 }
-  const rest = chars.slice(start).join('')
-  const match = /^\{(\d{1,4})(,(\d{1,4})?)?\}/.exec(rest)
-  if (!match) return null
-  const min = Number(match[1])
-  const max = match[2] === undefined ? min : match[3] === undefined ? null : Number(match[3])
+  // `{n}`, `{n,}` or `{n,m}` read in place (copying the rest of the pattern for every count
+  // made checking a long pattern quadratic), as regex_subset.rs reads it
+  let i = start + 1
+  const number = (): number | null => {
+    const from = i
+    while (i < chars.length && i - from <= 4 && /[0-9]/.test(chars[i]!)) i += 1
+    return i === from || i - from > 4 ? null : Number(chars.slice(from, i).join(''))
+  }
+  const min = number()
+  if (min === null) return null
+  let max: number | null = min
+  if (chars[i] === ',') {
+    i += 1
+    max = chars[i] === '}' ? null : number()
+    if (max === null && chars[i] !== '}') return null
+  }
+  if (chars[i] !== '}') return null
   if (min > MAX_COUNT || (max !== null && (max > MAX_COUNT || max < min))) return null
-  return { factor: max === null ? length : max - min + 1, next: start + [...match[0]].length }
+  return { factor: max === null ? length : max - min + 1, next: i + 1 }
 }
 
 /** A number as REGEXTEST reads it as text, where both engines agree with Excel's General
@@ -237,5 +252,12 @@ export function regexTest(
     }
     compiled.set(key, regex)
   }
-  return regex === null ? 'refused' : regex.test(text)
+  if (regex === null) return 'refused'
+  try {
+    return regex.test(text)
+  } catch {
+    // V8 compiles on first use and refuses a pattern too large then
+    compiled.set(key, null)
+    return 'refused'
+  }
 }

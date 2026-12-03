@@ -2,8 +2,8 @@
 // Array and data-table formulas before the formula engine (IronCalc) evaluates a workbook:
 // it refuses a legacy array formula, evaluates no arrays and reads a dynamic-array formula
 // with implicit intersection, so those cells keep their stored values and their dependents
-// read Excel's results. The Sheets save (apps/sheets formula-cache.ts) and the CLI's
-// recalculation (packages/cli xlsx-engine.ts) both rewrite worksheets with it.
+// read Excel's results. The Sheets save (apps/sheets formula-cache.ts) rewrites worksheets
+// with it; the CLI recomputes no formula of a workbook with array formulas instead.
 //
 // One forward pass with indexOf, never a regular expression over a whole cell: a pattern
 // such as `<c\b[^>]*?(?:\/>|>[\s\S]*?<\/c>)` scans to the end of the text again for every
@@ -13,8 +13,7 @@
 const ARRAY_TYPE = /\st\s*=\s*(["'])(?:array|dataTable)\1/
 const CM = /\scm\s*=\s*(["'])[^"']*\1/
 const TYPE = /\st\s*=\s*(["'])[^"']*\1/
-const REF = /\sr\s*=\s*(["'])([^"']*)\1/
-/** What a formula with no stored result becomes: an error the CLI and the app's save never
+/** What a formula with no stored result becomes: an error the app's save never
  * cache, so the cells that read it are left for Excel too (never read as a blank 0). */
 const NO_RESULT = ' t="e"><v>#NAME?</v></c>'
 
@@ -27,9 +26,19 @@ function tagStart(xml: string, name: string, from: number): number {
   return -1
 }
 
+/** Whether a cell's content past its formula stores a value: a `<v>` that is neither
+ * absent, self-closing (`<v/>`) nor empty (`<v></v>`). */
+function storesValue(rest: string): boolean {
+  const v = tagStart(rest, 'v', 0)
+  if (v < 0) return false
+  const openEnd = rest.indexOf('>', v)
+  if (openEnd < 0 || rest[openEnd - 1] === '/') return false
+  return !rest.startsWith('</v>', openEnd + 1)
+}
+
 /** The cell `<c …>…</c>` with only its stored value when it holds an array or data-table
- * formula (its reference added to `found`), or #NAME? when it stores none. */
-function valueOnly(cell: string, openEnd: number, found?: string[]): string {
+ * formula, or #NAME? when it stores none. */
+function valueOnly(cell: string, openEnd: number): string {
   const f = tagStart(cell, 'f', openEnd)
   if (f < 0) return cell
   const fOpenEnd = cell.indexOf('>', f)
@@ -37,14 +46,12 @@ function valueOnly(cell: string, openEnd: number, found?: string[]): string {
   const fEnd = cell[fOpenEnd - 1] === '/' ? fOpenEnd + 1 : cell.indexOf('</f>', fOpenEnd) + 4
   if (fEnd < 4) return cell
   const open = cell.slice(0, openEnd).replace(CM, '')
-  found?.push(REF.exec(open)?.[2] ?? '')
   const rest = cell.slice(openEnd, f) + cell.slice(fEnd)
-  return tagStart(rest, 'v', 0) < 0 ? open.replace(TYPE, '') + NO_RESULT : open + rest
+  return storesValue(rest) ? open + rest : open.replace(TYPE, '') + NO_RESULT
 }
 
-/** A worksheet whose array and data-table formula cells hold only their stored values;
- * `found` collects those cells' references (`A1`). */
-export function arrayFormulasAsValues(worksheetXml: string, found?: string[]): string {
+/** A worksheet whose array and data-table formula cells hold only their stored values. */
+export function arrayFormulasAsValues(worksheetXml: string): string {
   let out = ''
   let done = 0
   for (let start = tagStart(worksheetXml, 'c', 0); start >= 0;) {
@@ -56,8 +63,7 @@ export function arrayFormulasAsValues(worksheetXml: string, found?: string[]): s
     const end = selfClosing ? openEnd + 1 : close + 4
     if (!selfClosing) {
       out +=
-        worksheetXml.slice(done, start) +
-        valueOnly(worksheetXml.slice(start, end), openEnd - start, found)
+        worksheetXml.slice(done, start) + valueOnly(worksheetXml.slice(start, end), openEnd - start)
       done = end
     }
     start = tagStart(worksheetXml, 'c', end)

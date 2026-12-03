@@ -20,7 +20,11 @@ fn a_broadcast_too_big_is_refused_before_it_is_built() {
     model._set("C3", "=SUMPRODUCT(A1:A3*B1:C1)");
     let start = Instant::now();
     model.evaluate();
-    assert!(start.elapsed() < Duration::from_secs(2), "{:?}", start.elapsed());
+    assert!(
+        start.elapsed() < Duration::from_secs(2),
+        "{:?}",
+        start.elapsed()
+    );
     assert_eq!(model._get_text("C1"), NOT_COMPUTED);
     assert_eq!(model._get_text("C2"), NOT_COMPUTED);
     // Excel stretches a column against a row; the engine does not, so it does not guess
@@ -49,9 +53,15 @@ fn let_counts_its_written_out_size_while_it_writes_it_out() {
     model._set("A9", "1");
     let start = Instant::now();
     model.evaluate();
-    assert!(start.elapsed() < Duration::from_secs(2), "{:?}", start.elapsed());
-    assert_eq!(model._get_text("A1"), NOT_COMPUTED);
-    assert_eq!(model._get_text("A2"), NOT_COMPUTED);
+    assert!(
+        start.elapsed() < Duration::from_secs(2),
+        "{:?}",
+        start.elapsed()
+    );
+    // a value that is computed is written out as one name, read once: neither doubling
+    // names nor nested LETs grow what is written out
+    assert_eq!(model._get_text("A1"), *"1");
+    assert_eq!(model._get_text("A2"), *"1048576");
     assert_eq!(model._get_text("A3"), *"8");
 }
 
@@ -221,7 +231,11 @@ fn arithmetic_over_a_range_too_big_is_not_computed_before_it_is_built() {
     let start = Instant::now();
     model.evaluate();
     // (a debug build beside other tests; building A1:XFD1048576 would take hours or fail)
-    assert!(start.elapsed() < Duration::from_secs(10), "{:?}", start.elapsed());
+    assert!(
+        start.elapsed() < Duration::from_secs(10),
+        "{:?}",
+        start.elapsed()
+    );
     assert_eq!(model._get_text("L1"), NOT_COMPUTED);
     assert_eq!(model._get_text("L3"), NOT_COMPUTED);
     assert_eq!(model._get_text("L2"), *"12");
@@ -319,6 +333,100 @@ fn xnpv_at_a_zero_rate_sums_the_flows_as_the_editor_does() {
 fn forecast_of_a_constant_line_near_the_largest_number() {
     let mut model = new_empty_model();
     model._set("A1", "=FORECAST(3,{1E308,1E308},{1,2})");
+    // the x values' squares overflow; the line is still constant
+    model._set("A2", "=FORECAST(0,{1E308,1E308},{-1E200,1E200})");
     model.evaluate();
     assert_eq!(model._get_text("A1"), *"1E+308");
+    assert_eq!(model._get_text("A2"), *"1E+308");
+}
+
+#[test]
+fn sumproduct_arithmetic_counts_the_text_it_holds_too() {
+    let mut model = new_empty_model();
+    let long = "x".repeat(32_767);
+    for row in 1..=2000 {
+        model._set(&format!("A{row}"), &long);
+    }
+    model._set("B1", "=SUMPRODUCT(A1:A2000*1)");
+    model._set("B2", "=SUM(A1:A2000*1)");
+    model.evaluate();
+    assert_eq!(model._get_text("B1"), NOT_COMPUTED);
+    assert_eq!(model._get_text("B2"), NOT_COMPUTED);
+}
+
+#[test]
+fn a_name_for_a_range_written_bottom_up_reads_top_down() {
+    let mut model = new_empty_model();
+    model._set("A1", "1");
+    model._set("A2", "2");
+    model._set("A3", "3");
+    model
+        .new_defined_name("Upwards", None, "Sheet1!$A$3:$A$1")
+        .unwrap();
+    model._set("B1", "=SUMPRODUCT(Upwards)");
+    model._set("B2", "=SUMPRODUCT(--(Upwards>1))");
+    model._set("B3", "=SUM(Upwards)");
+    model.evaluate();
+    assert_eq!(model._get_text("B1"), *"6");
+    assert_eq!(model._get_text("B2"), *"2");
+    assert_eq!(model._get_text("B3"), *"6");
+}
+
+#[test]
+fn a_let_value_is_evaluated_once_however_often_it_is_read() {
+    let mut model = new_empty_model();
+    model._set("A1", "1");
+    // each name reads the one before twice: written out, 2^12 sums of a whole column
+    let mut formula = "=LET(t_0,SUM(A:A)".to_string();
+    for i in 1..=12 {
+        formula += &format!(",t_{i},t_{}+t_{}", i - 1, i - 1);
+    }
+    formula += ",t_12)";
+    model._set("B1", &formula);
+    // a range bound to a name stays a range where it is read
+    model._set("B2", "=LET(rg,A1:A3,SUMPRODUCT(--(rg>0)))");
+    model._set("B3", "=LET(rg,OFFSET(A1,0,0,3,1),ROWS(rg)+SUM(rg))");
+    let start = Instant::now();
+    model.evaluate();
+    assert!(
+        start.elapsed() < Duration::from_secs(5),
+        "{:?}",
+        start.elapsed()
+    );
+    assert_eq!(model._get_text("B1"), *"4096");
+    assert_eq!(model._get_text("B2"), *"1");
+    assert_eq!(model._get_text("B3"), *"4");
+}
+
+#[test]
+fn regextest_takes_patterns_of_up_to_1000_characters_as_the_editor_does() {
+    let mut model = new_empty_model();
+    model._set("A1", &"a".repeat(1000));
+    model._set("A2", &"a".repeat(1001));
+    model._set("B1", "=REGEXTEST(A1,A1)");
+    model._set("B2", "=REGEXTEST(A2,A2)");
+    model.evaluate();
+    assert_eq!(model._get_text("B1"), *"TRUE");
+    // refused: outside the subset, not computed here (#VALUE! in the editor)
+    assert_eq!(model._get_text("B2"), NOT_COMPUTED);
+}
+
+#[test]
+fn a_legacy_intersection_reads_a_row_on_another_sheet() {
+    let mut model = new_empty_model();
+    model.add_sheet("Inputs").unwrap();
+    model._set("Inputs!B1", "7");
+    model._set("B1", "=-Inputs!A1:C1");
+    model.evaluate();
+    assert_eq!(model._get_text("B1"), *"-7");
+}
+
+#[test]
+fn an_overflow_compares_as_an_error_not_as_equal() {
+    let mut model = new_empty_model();
+    model._set("A1", "=(1E200*1E200)=0");
+    model._set("A2", "=1E308=1E308");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"#NUM!");
+    assert_eq!(model._get_text("A2"), *"TRUE");
 }

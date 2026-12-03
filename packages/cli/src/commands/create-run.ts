@@ -247,6 +247,7 @@ async function createXlsx(
       rest.map((t) => t.name),
     ),
   })
+  const notes = [...(r.notes ?? [])]
   if (flagBool(args, 'header')) {
     const ops = tables.flatMap((t) => headerOps(t))
     const dsl = await runWorkbookDsl(readFileSync(output), ops, first.name, ctx, {
@@ -259,8 +260,14 @@ async function createXlsx(
       gateway: dsl.gateway,
     })
     r = { ...r, warning: r.warning ?? w.warning, formulaError: r.formulaError ?? w.formulaError }
-    for (const note of w.notes ?? []) ctx.warn(note)
+    // the header pass writes the same workbook again: a note given once is not repeated
+    notes.push(
+      ...(w.notes ?? []).filter(
+        (n) => !notes.some((m) => m.code === n.code && m.message === n.message),
+      ),
+    )
   }
+  for (const note of notes) ctx.warn(note)
 
   if (r.warning) ctx.warn({ code: 'formulas_not_cached', message: r.warning })
   if (r.formulaError) ctx.warn({ code: 'formula_error', message: r.formulaError })
