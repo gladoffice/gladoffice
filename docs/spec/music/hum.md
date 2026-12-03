@@ -109,13 +109,15 @@ The dialog (a popover by the button) goes through these states:
 1. **Count-in.** The metronome clicks at the tempo, time signature and click unit in force
    at the insertion bar's beat 1 as playback plays it (`barStartBpm`: a tempo change earlier
    in a bar, a finished ramp, the first step of a ramp starting there, the played tempo
-   range) for the toolbar's count-in, at least one bar; the dialog shows the clicks left. A
+   range) for the toolbar's count-in, at least one bar; the dialog shows the clicks left as
+   the singer hears them (output latency included), so it shows the take as started at the
+   downbeat they hear, never before. A
    fermata in the bar is a hold, not a tempo: the count-in clicks the bar's pulse. A
    tempo or meter a take could not be clicked or written in (`writableTimeSig`) never opens
    the microphone. Sound in the count-in (a reference pitch) is no part of the melody: notes
    that start more than a grid step before the downbeat are left out before the key is
    estimated and before the preview's starting octave is chosen (only the notes on the grid
-   choose it), and the take keeps only the count-in's last beat (a click, at least a
+   the dialog shows choose it, on Record again too), and the take keeps only the count-in's last beat (a click, at least a
    quarter, so a note cut there starts more than a grid step early and is left out too), so
    a long count-in never counts against the analysis limit. The input is taken with echo
    cancellation on (the clicks
@@ -126,8 +128,9 @@ The dialog (a popover by the button) goes through these states:
    included), in the capture itself (a tab in the background draws no frames but keeps
    capturing): the microphone is released there with the block that crosses the limit kept
    up to it, and the dialog goes on to the analysis once the capture has ended, never
-   before. The track is the one shown when Record melody was pressed: deleted while the
-   dialog loads, the dialog closes instead of writing to another track. Record and Record
+   before. Where the take goes (section, bar and track, Insert below) is taken when Record
+   melody is pressed: a selection made while the dialog loads never moves it, and a track
+   deleted meanwhile closes the dialog instead of writing to another track. Record and Record
    again check the destination again (its track may be gone) before the microphone opens.
    Beat 1 of the first bar after the
    count-in is the
@@ -168,6 +171,9 @@ change. Acceptance:
 `Record melody keeps one beat of a long count-in, not a second`,
 `Record melody counts its limit from the downbeat the singer hears`,
 `Record melody never writes to another track when its track is deleted while it loads`,
+`Record melody writes where it was pressed, whatever is selected while it loads`,
+`Record again chooses the octave with the grid the dialog shows`,
+`Record melody shows the take starting at the downbeat the singer hears`,
 `hum ignores sound before the count-in ends`,
 `hum keeps a short first note an octave from its only neighbour`,
 `Record melody inserts as one undo step`, `Record melody says when the microphone is refused`,
@@ -184,17 +190,19 @@ The `transcribeAudio` op (group clipboard) names an audio file and where to writ
 `bpm` and `downbeat` (the click the take was sung to; without them the tempo is estimated
 from the singing). It is sent alone. The command line and MCP server check, in this order:
 the destination (the section, the bar in it, a notes track: `humTargetError`, said as
-such); the file's size, by its format as the decoder tells it from the first bytes, not
-its name (WAV and FLAC up to 16 MiB, anything else is compressed audio, up to 4 MiB), from
-the same open file whose bytes are then decoded (it is read once, at most one byte past
-the limit); the decoded length (at most `MAX_HUM_SECONDS`, 3 minutes: the tracker keeps
-about 3 KB per 10 ms frame) and samples (at most `MAX_HUM_SAMPLES`, every channel counted:
-3 minutes of 48 kHz stereo), for a FLAC from its STREAMINFO or while it decodes, before its
-samples are held (silence compresses far below its decoded size). They decode the file to
-mono PCM (`decodeAudioFile` with `mono`: WAV and FLAC in Node, a FLAC mixed block by block
-as it decodes; a FLAC with no length in its header read to its end, where a cut frame or
-metadata block is an error, and one whose frames run past the length its header states an
-error too; MP3 and other compressed audio in the local browser) and run `transcribeOps`.
+such); the file's format by its first bytes, not its name: WAV and FLAC only (MP3, Opus
+and other compressed audio are refused before anything decodes them, since silence in
+them decodes to far more than their size; the user converts them first, and the editor's
+Record melody records directly); its size (up to 16 MiB), from the same open file whose
+bytes are then decoded (it is read once, at most one byte past the limit); the decoded
+length (at most `MAX_HUM_SECONDS`, 3 minutes: the tracker keeps about 3 KB per 10 ms
+frame) and samples (at most `MAX_HUM_SAMPLES`, every channel counted: 3 minutes of 48 kHz
+stereo), for a FLAC counted from each frame's header before the frame is decoded. They
+read the file to mono PCM in Node (`readHumAudio`, never the browser decoder: a FLAC mixed
+block by block as it decodes) and run `transcribeOps`. A FLAC's frames are trusted, not
+its STREAMINFO: every stream is read to the end of the file, and frames whose channel
+count or total length disagree with STREAMINFO, a cut frame or a cut metadata block, are
+errors.
 The caller's one op stays the batch: the ops it stands for land together or not at all, in
 every mode, counted as one applied op with one record; every refusal (a missing file, a
 file outside the allowed roots, audio the analysis cannot hear) names the caller's op and
@@ -211,6 +219,8 @@ without the host. Acceptance:
 `a FLAC read as mono is its channels mixed block by block`,
 `a FLAC whose STREAMINFO states fewer samples than its frames hold throws`,
 `a FLAC with no length ending one byte into a frame throws`,
+`a FLAC whose STREAMINFO states less than its last frame holds throws`,
+`a FLAC whose frames have more channels than STREAMINFO states throws`,
 `transcribeAudio refusals keep the op and their codes, and one op is one record`,
 `hum refuses a time signature it cannot write`.
 

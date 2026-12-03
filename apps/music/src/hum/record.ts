@@ -160,8 +160,11 @@ function capture(stream: MediaStream, context: AudioContext, setting: HumSetting
   return {
     position() {
       const now = ended ? endedAt : context.currentTime
-      // counted from the first click: the lead before it is no beat
-      const left = Math.ceil((downbeatAt - Math.max(now, start)) / unitSeconds - 1e-6)
+      // counted from the first click as the singer hears it: the lead before it is no beat,
+      // and the take shows as started only at the downbeat they hear
+      const left = Math.ceil(
+        (downbeatAt + heardLate - Math.max(now, start + heardLate)) / unitSeconds - 1e-6,
+      )
       return {
         beatsLeft: Math.max(0, left),
         seconds: ended ? MAX_TAKE_SECONDS : Math.max(0, now - downbeatAt - heardLate),

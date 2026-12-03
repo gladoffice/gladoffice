@@ -18,6 +18,7 @@
   import type { MusicKey } from '../strings'
   import { hearTake } from './hear'
   import { startHumTake, type HumTake } from './record'
+  import { humTargetAt } from './target'
 
   /** Record melody (docs/spec/music/hum.md): count-in, take, analysis, preview, Insert. */
   let {
@@ -26,7 +27,7 @@
     lang,
     countIn,
     at,
-    track,
+    target: pressed,
     onClose,
   }: {
     controller: MusicController
@@ -34,8 +35,11 @@
     lang: string
     countIn: number
     at: { x: number; y: number }
-    /** the track shown when Record melody was pressed (deleted while this loaded: closes) */
-    track?: string
+    /**
+     * where the take goes, taken when Record melody was pressed (`humTargetAt`): a selection
+     * made while this loads never moves it, and a track deleted meanwhile closes it
+     */
+    target?: HumTarget
     onClose: () => void
   } = $props()
 
@@ -43,19 +47,13 @@
   const l = (key: LateKey, params?: Params) => lateText(lang, key, params)
   const titleId = $props.id()
 
-  /** where the take goes, fixed when the dialog opens: the selected note's bar, else the form's first */
-  function settle(at: MusicController) {
-    const focus = at.selection?.focus
-    const target: HumTarget = {
-      section: focus?.section ?? at.doc.form[0] ?? at.doc.sections[0]!.id,
-      bar: focus?.bar ?? 1,
-      track: track ?? at.track,
-    }
+  function settle(at: MusicController, given: HumTarget | undefined) {
+    const target = given ?? humTargetAt(at)
     const clef = at.doc.tracks.find((track) => track.id === target.track)?.clef
     return { target, setting: humSetting(at.doc, target), clef }
   }
   // svelte-ignore state_referenced_locally
-  const { target, setting, clef } = settle(controller)
+  const { target, setting, clef } = settle(controller, pressed)
 
   type Phase =
     | { kind: 'starting' | 'recording' | 'analysing' }
@@ -137,10 +135,16 @@
       if (closed) return
       // the octave that puts the melody's middle on the staff (treble B4, bass D3)
       // only the notes the take writes: sound in the count-in chooses no octave
-      // and only those on the grid (one too short to write chooses none either)
+      // and only those on the grid the dialog shows (one too short to write chooses none)
       const sung = writeHum(
         { notes },
-        { bpm: setting.bpm, timeSig: setting.timeSig, downbeat: audio.downbeat, inKey: false },
+        {
+          bpm: setting.bpm,
+          timeSig: setting.timeSig,
+          downbeat: audio.downbeat,
+          grid,
+          inKey: false,
+        },
       ).quantized
       const sorted = sung.map((n) => n.midi).sort((a, b) => a - b)
       const middle = sorted[sorted.length >> 1]

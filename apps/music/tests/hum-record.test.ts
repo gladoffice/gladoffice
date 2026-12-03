@@ -137,6 +137,93 @@ it('Record melody never opens the microphone for a score it cannot edit', async 
   }
 })
 
+/** A line of short separated notes: `length` seconds each, one per quarter at `bpm`. */
+function short(pitches: number[], bpm: number, length: number): HumAudio {
+  const quarter = 60 / bpm
+  const samples = new Float32Array(Math.round((pitches.length * quarter + 0.5) * RATE))
+  pitches.forEach((midi, n) => {
+    const f = 440 * 2 ** ((midi - 69) / 12)
+    const from = Math.round(n * quarter * RATE)
+    const count = Math.round(length * RATE)
+    for (let i = 0; i < count; i++) {
+      const env = Math.min(1, i / 200, (count - i) / 200)
+      const t = i / RATE
+      samples[from + i] =
+        0.3 * env * (Math.sin(2 * Math.PI * f * t) + 0.4 * Math.sin(4 * Math.PI * f * t))
+    }
+  })
+  return { samples, sampleRate: RATE, downbeat: 0 }
+}
+
+it('Record melody writes where it was pressed, whatever is selected while it loads', async () => {
+  const doc = newScore()
+  doc.global = { ...doc.global, bpm: 120, key: 'C major', timeSig: [4, 4] }
+  const controller = new MusicController(doc)
+  const pressed = { section: doc.sections[0]!.id, bar: 1, track: controller.track }
+  // another bar selected after the press, before the dialog has loaded
+  flushSync(() => controller.select({ section: pressed.section, bar: 3, note: 0 }))
+  startHumTake.mockResolvedValue(fakeTake(sung([67, 69, 71, 72, 74, 72, 71, 69])))
+  const host = document.body.appendChild(document.createElement('div'))
+  const app = mount(HumRecord, {
+    target: host,
+    props: {
+      controller,
+      t: (key: MusicKey, params?: Record<string, string | number>) => translate(en, key, params),
+      lang: 'en',
+      countIn: 1,
+      at: { x: 0, y: 0 },
+      target: pressed,
+      onClose: () => {},
+    },
+  })
+  await vi.waitFor(() =>
+    expect(document.querySelector<HTMLButtonElement>('.music-hum-stop')!.disabled).toBe(false),
+  )
+  click('.music-hum-stop')
+  await vi.waitFor(
+    () =>
+      expect(document.querySelector<HTMLButtonElement>('.music-hum-insert')?.disabled).toBe(false),
+    { timeout: 20_000 },
+  )
+  click('.music-hum-insert')
+  const melody = controller.doc.sections[0]!.bars.map((bar) =>
+    (bar.notes[pressed.track] ?? []).map((e) => e.pitch),
+  )
+  expect(melody.slice(0, 2)).toEqual([
+    [67, 69, 71, 72],
+    [74, 72, 71, 69],
+  ])
+  unmount(app)
+})
+
+it('Record again chooses the octave with the grid the dialog shows', async () => {
+  const doc = newScore()
+  doc.global = { ...doc.global, bpm: 60, key: 'C major', timeSig: [4, 4] }
+  const controller = new MusicController(doc)
+  // A3 notes of 180 ms at 60 BPM: kept by Sixteenths (half a step 125 ms), not by Eighths
+  const take = fakeTake(short([57, 57, 57, 57], 60, 0.18))
+  startHumTake.mockResolvedValue(take)
+  const app = open(controller)
+  const preview = async () => {
+    await vi.waitFor(() =>
+      expect(document.querySelector<HTMLButtonElement>('.music-hum-stop')!.disabled).toBe(false),
+    )
+    click('.music-hum-stop')
+    await vi.waitFor(() => expect(document.querySelector('.music-hum-again')).not.toBeNull(), {
+      timeout: 20_000,
+    })
+  }
+  await preview()
+  const select = document.querySelector<HTMLSelectElement>('.music-hum-options select')!
+  select.value = '16'
+  flushSync(() => select.dispatchEvent(new Event('change')))
+  click('.music-hum-again')
+  await preview()
+  // the staff's middle (treble B4) is an octave above A3
+  expect(document.querySelector('.music-hum-octave output')!.textContent).toBe('+1')
+  unmount(app)
+})
+
 it('Record melody never writes to another track when its track is deleted while it loads', async () => {
   const controller = new MusicController(newScore())
   expect(
@@ -157,7 +244,7 @@ it('Record melody never writes to another track when its track is deleted while 
       lang: 'en',
       countIn: 1,
       at: { x: 0, y: 0 },
-      track: pressed,
+      target: { section: controller.doc.sections[0]!.id, bar: 1, track: pressed },
       onClose: () => (closed = true),
     },
   })

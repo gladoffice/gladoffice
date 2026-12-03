@@ -9,6 +9,8 @@
   import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import type { Params } from '@gladoffice/i18n'
   import { BPM_RANGE } from '@gladoffice/music-core'
+  import type { HumTarget } from '@gladoffice/music-core/hum'
+  import { humTargetAt } from './hum/target'
   import { LIBRARY_ICON } from './music-library-icon'
   import { MP3_EXPORT_ENABLED, type AudioFormat } from './audio-encode'
   import type { MetronomeSettings } from './metronome'
@@ -120,7 +122,7 @@
   // dialog and analysis loaded on the first press
   const canHum = canOpenMicrophone() && typeof AudioContext !== 'undefined'
   const humRecord = lazyPart(() => import('./hum/HumRecord.svelte'))
-  let humAt = $state<{ x: number; y: number; track: string } | null>(null)
+  let humAt = $state<{ x: number; y: number; target: HumTarget } | null>(null)
 
   const fileItems: FileMenuItem[] = $derived([
     {
@@ -412,8 +414,9 @@
         onclick={(event) => {
           const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
           if (player.playing) player.pause()
-          // the track shown now: one deleted while the dialog loads is never swapped for another
-          humAt = humAt ? null : { x: box.left, y: box.bottom, track: controller.track }
+          // where the take goes is taken now: a selection made or a track deleted while the
+          // dialog loads never sends it elsewhere
+          humAt = humAt ? null : { x: box.left, y: box.bottom, target: humTargetAt(controller) }
         }}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true"
@@ -430,7 +433,7 @@
           {lang}
           countIn={metronome.countIn}
           at={humAt}
-          track={humAt.track}
+          target={humAt.target}
           onClose={() => (humAt = null)}
         />
       {/if}

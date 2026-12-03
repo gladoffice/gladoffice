@@ -279,8 +279,8 @@ async function apply(
 }
 
 /**
- * The ops a `transcribeAudio` op stands for: its audio file decoded (WAV and FLAC here, MP3
- * and the rest in the local browser), mixed to mono and heard (docs/spec/music/hum.md, Agent
+ * The ops a `transcribeAudio` op stands for: its audio file (WAV or FLAC, read here; any
+ * other format is refused) mixed to mono and heard (docs/spec/music/hum.md, Agent
  * and command line). Refused when it is not alone or no melody is heard.
  */
 async function transcribe(
@@ -318,31 +318,26 @@ async function transcribe(
   // the destination first: a mistyped section or track is said before any audio is read
   const target = hum.humTargetError(doc, hum.transcribeTarget(doc, op))
   if (target) throw refuse(target)
-  const { decodeAudioFile, isLosslessAudio } = await import('../formats/audio')
-  // the file read once from one open handle: its format by its first bytes (as the decoder
-  // tells it) and its size, then the same bytes decoded within the length and sample limits
-  // (mixed to mono as they decode), then heard; any failure is this op's refusal
+  const { isLosslessAudio, readHumAudio } = await import('../formats/audio')
+  // the file read once from one open handle (at most a byte past the limit), its format
+  // told by its first bytes (WAV and FLAC only: compressed audio is never decoded here),
+  // then the same bytes decoded within the length and sample limits (a FLAC mixed to mono
+  // as it decodes), then heard; any failure is this op's refusal
   let written: unknown[]
   try {
     const input = resolveInput(op.file, ctx)
     const bytes = readBounded(input, MAX_HUM_BYTES)
-    const compressed = !isLosslessAudio(bytes.subarray(0, 12))
-    const limit = compressed ? MAX_COMPRESSED_HUM_BYTES : MAX_HUM_BYTES
-    if (bytes.length > limit)
-      throw new Error(
-        `${basename(input)} is larger than ${limit / 2 ** 20} MiB${compressed ? ' (compressed audio)' : ''}.`,
-      )
-    const decoded = await decodeAudioFile(bytes, input, ctx.env, {
-      mono: true,
+    if (bytes.length > MAX_HUM_BYTES && isLosslessAudio(bytes))
+      throw new Error(`${basename(input)} is larger than ${MAX_HUM_BYTES / 2 ** 20} MiB.`)
+    const { samples, sampleRate } = readHumAudio(bytes, input, {
       maxSeconds: hum.MAX_HUM_SECONDS,
       maxSamples: hum.MAX_HUM_SAMPLES,
     })
-    const samples = decoded.channels[0] ?? new Float32Array(0)
-    if (samples.length > hum.MAX_HUM_SECONDS * decoded.sampleRate)
+    if (samples.length > hum.MAX_HUM_SECONDS * sampleRate)
       throw new Error(
         `${basename(input)} is longer than ${hum.MAX_HUM_SECONDS / 60} minutes; hum to score hears one melody line at a time.`,
       )
-    written = hum.transcribeOps(doc, op, samples, decoded.sampleRate).ops
+    written = hum.transcribeOps(doc, op, samples, sampleRate).ops
     if (!written.length) throw new Error(`No melody was heard in ${basename(input)}.`)
   } catch (error) {
     throw refuseError(error)
@@ -368,9 +363,8 @@ function readBounded(path: string, max: number): Uint8Array {
   }
 }
 
-/** the largest audio file transcribeAudio reads: WAV and FLAC, and compressed audio */
+/** the largest audio file transcribeAudio reads (WAV and FLAC) */
 const MAX_HUM_BYTES = 16 * 2 ** 20
-const MAX_COMPRESSED_HUM_BYTES = 4 * 2 ** 20
 
 function check(file: string | undefined, ctx: CommandContext): CommandResult {
   const path = resolveInput(file, ctx)

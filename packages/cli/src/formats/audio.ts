@@ -54,44 +54,48 @@ export interface OpenedAudio {
 const isFlac = (bytes: Uint8Array) =>
   bytes[0] === 0x66 && bytes[1] === 0x4c && bytes[2] === 0x61 && bytes[3] === 0x43
 
-/** a WAV or FLAC by its first bytes (12 are enough): what `decodeAudioFile` reads in Node */
+/** a WAV or FLAC by its first bytes (12 are enough): what `readHumAudio` reads */
 export const isLosslessAudio = (head: Uint8Array): boolean => isWav(head) || isFlac(head)
 
 /**
- * The samples of a sound file: WAV and FLAC here, the rest in the local browser. A FLAC
- * past `maxSeconds` or `maxSamples` is refused before its samples are held (it compresses
- * silence far below its decoded size); with `mono` a FLAC is mixed block by block as it is
- * decoded, and any other file once decoded.
+ * A hummed take for transcribeAudio, as mono samples (docs/spec/music/hum.md, Agent and
+ * command line): WAV and FLAC only, read here, never in a browser. A FLAC is held to
+ * `limits` from its frames and mixed block by block as it decodes; a WAV to `maxSamples`
+ * once read (its size bounds it; the caller checks its length). Anything else throws
+ * before it is decoded.
  */
-export async function decodeAudioFile(
+export function readHumAudio(
+  bytes: Uint8Array,
+  file: string,
+  { maxSeconds = Infinity, maxSamples = Infinity }: FlacLimits,
+): { samples: Float32Array; sampleRate: number } {
+  if (isFlac(bytes)) {
+    const { channels, sampleRate } = readFlac(bytes, { maxSeconds, maxSamples, mono: true })
+    return { samples: channels[0] ?? new Float32Array(0), sampleRate }
+  }
+  if (!isWav(bytes))
+    throw new Error(
+      `${basename(file)} is not a WAV or FLAC file; convert it to WAV or FLAC first (Record melody in the Music editor records directly).`,
+    )
+  const { channels, sampleRate } = readWav(bytes)
+  const length = channels[0]?.length ?? 0
+  if (length * channels.length > maxSamples)
+    throw new RangeError(`${basename(file)} holds more than ${maxSamples} samples`)
+  const samples = new Float32Array(length)
+  for (const c of channels)
+    for (let i = 0; i < length; i++) samples[i] = samples[i]! + c[i]! / channels.length
+  return { samples, sampleRate }
+}
+
+/** The samples of a sound file: WAV and FLAC here, the rest in the local browser. */
+async function decodeAudioFile(
   bytes: Uint8Array,
   file: string,
   env?: NodeJS.ProcessEnv,
-  { mono = false, ...limits }: FlacLimits & { mono?: boolean } = {},
-): Promise<{ channels: Channels; sampleRate: number; bits: 16 | 24; format: AudioFileFormat }> {
-  const decoded = await decodeAny(bytes, file, env, mono, limits)
-  return mono ? { ...decoded, channels: mixed(decoded.channels) } : decoded
-}
-
-/** one channel, the mean of all */
-function mixed(channels: Channels): Channels {
-  if (channels.length < 2) return channels
-  const out = new Float32Array(channels[0]!.length)
-  for (const c of channels) for (let i = 0; i < out.length; i++) out[i] = out[i]! + c[i]!
-  for (let i = 0; i < out.length; i++) out[i] = out[i]! / channels.length
-  return [out]
-}
-
-async function decodeAny(
-  bytes: Uint8Array,
-  file: string,
-  env: NodeJS.ProcessEnv | undefined,
-  mono: boolean,
-  limits: FlacLimits,
 ): Promise<{ channels: Channels; sampleRate: number; bits: 16 | 24; format: AudioFileFormat }> {
   if (isWav(bytes) || isFlac(bytes)) {
     try {
-      const decoded = isWav(bytes) ? readWav(bytes) : readFlac(bytes, { ...limits, mono })
+      const decoded = isWav(bytes) ? readWav(bytes) : readFlac(bytes)
       return {
         channels: decoded.channels,
         sampleRate: decoded.sampleRate,

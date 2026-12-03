@@ -109,11 +109,14 @@ it('transcribeAudio checks the destination and the size before it hears anything
   expect(silence.length).toBeLessThan(2 ** 20)
   writeFileSync(join(dir, 'silence.flac'), silence)
   expect(message(await send({ file: 'silence.flac' }))).toMatch(/longer than 180 s/)
-  // the limit follows the contents, not the name: an MP3 called .wav is compressed audio
-  const mp3 = new Uint8Array(5 * 2 ** 20)
+  // WAV and FLAC only, by the contents, not the name: compressed audio (silence in it would
+  // decode to far more than its size) is refused before anything decodes it
+  const mp3 = new Uint8Array(1024)
   mp3.set([0x49, 0x44, 0x33, 4])
-  writeFileSync(join(dir, 'take.wav'), mp3)
-  expect(message(await send({ file: 'take.wav' }))).toMatch(/larger than 4 MiB \(compressed/)
+  for (const name of ['take.wav', 'take.mp3']) {
+    writeFileSync(join(dir, name), mp3)
+    expect(message(await send({ file: name }))).toMatch(/not a WAV or FLAC file/)
+  }
   // a missing file is refused as the caller's op
   const missing = (await send({ file: 'missing.wav' })).json()
   expect(missing.detail.failures[0]).toMatchObject({ op: 'transcribeAudio', index: 0 })

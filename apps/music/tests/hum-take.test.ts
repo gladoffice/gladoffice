@@ -95,6 +95,18 @@ it('Record melody counts its limit from the downbeat the singer hears', async ()
   expect(audio.samples.length / RATE - audio.downbeat).toBeCloseTo(MAX_TAKE_SECONDS, 3)
 })
 
+it('Record melody shows the take starting at the downbeat the singer hears', async () => {
+  FakeContext.latency = 0.3
+  const take = await startHumTake({ bpm: 120, timeSig: [4, 4], countIn: 1 })
+  const context = FakeContext.last
+  // the downbeat is played 2.2 s in (0.2 s lead, one bar of 2 s) and heard at 2.5 s
+  context.currentTime = 2.3
+  expect(take.position()).toMatchObject({ beatsLeft: 1, seconds: 0 })
+  context.currentTime = 2.51
+  expect(take.position().beatsLeft).toBe(0)
+  expect(take.position().seconds).toBeCloseTo(0.01, 6)
+})
+
 it('Record melody keeps one beat of a long count-in, not a second', async () => {
   // two bars of 12/4 at 20 BPM: 72 s of count-in, a beat of 3 s
   const take = await startHumTake({ bpm: 20, timeSig: [12, 4], countIn: 2 })

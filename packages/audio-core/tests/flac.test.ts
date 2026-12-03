@@ -80,6 +80,29 @@ describe('flac', () => {
     expect(() => decodeFlac(short, { maxSeconds: 2 })).toThrow(/STREAMINFO/)
   })
 
+  it('a FLAC whose STREAMINFO states less than its last frame holds throws', () => {
+    // two whole frames, the stated length ending inside the second: no frame after it
+    const block = streamInfo(encodeFlacFile([sine(330, 0.2, RATE, 0.4)], RATE, 16)).maxBlock
+    const file = encodeFlacFile([sine(330, (2 * block) / RATE, RATE, 0.4)], RATE, 16)
+    expect(decodeFlac(file).frames).toBe(2)
+    const stated = block + block / 2
+    const short = file.slice()
+    short[21] = short[21]! & 0xf0
+    short.set([0, (stated >> 16) & 0xff, (stated >> 8) & 0xff, stated & 0xff], 22)
+    expect(streamInfo(short).total).toBe(stated)
+    expect(() => decodeFlac(short)).toThrow(/STREAMINFO/)
+  })
+
+  it('a FLAC whose frames have more channels than STREAMINFO states throws', () => {
+    const file = encodeFlacFile([sine(330, 0.2, RATE, 0.4), sine(440, 0.2, RATE, 0.4)], RATE, 16)
+    // channels − 1: three bits at byte 20, after the 20-bit sample rate
+    const mono = file.slice()
+    mono[20] = mono[20]! & ~0x0e
+    expect(streamInfo(mono).channels).toBe(1)
+    expect(() => decodeFlac(mono)).toThrow(/channels/)
+    expect(() => readFlac(mono, { mono: true })).toThrow(/channels/)
+  })
+
   it('a FLAC with more samples than the limit is refused, every channel counted', () => {
     const eight = Array.from({ length: 8 }, () => new Float32Array(RATE))
     const file = encodeFlacFile(eight, RATE, 16)

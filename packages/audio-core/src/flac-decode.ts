@@ -3,8 +3,9 @@
  * A minimal FLAC decoder (the CLI's FLAC input, where Node has no audio decoder, and the
  * tests): STREAMINFO, then every frame with its CRC-8 and CRC-16 checked; CONSTANT,
  * VERBATIM, FIXED and LPC subframes, partitioned Rice residuals and the stereo
- * decorrelation modes. A stream that states no length in STREAMINFO is read to the end of
- * the file; a cut or damaged file throws.
+ * decorrelation modes. Every stream is read to the end of the file and its frames are
+ * trusted: frames whose channels or length disagree with STREAMINFO, and a cut or damaged
+ * file, throw.
  */
 
 class Bits {
@@ -190,7 +191,7 @@ function concat<T extends Int32Array | Float32Array>(
   return out
 }
 
-/** the frames in order, each block's channels trimmed to the stream's length */
+/** the frames in order, each block's channels as the frame holds them */
 function decodeBlocks(
   file: Uint8Array,
   { maxSeconds = Infinity, maxSamples = Infinity }: FlacLimits,
@@ -216,14 +217,18 @@ function decodeBlocks(
     if (at > file.length) throw new Error('truncated metadata')
     if (last) break
   }
-  // a stream that states no length (a live encoder's) is read to the end of the file: every
-  // byte left must be whole frames, so a cut last frame throws
+  // the frames are trusted, not STREAMINFO: every stream is read to the end of the file,
+  // every byte left must be whole frames (a cut last frame throws), each frame's samples are
+  // counted against the limits from its header before it is decoded, and frames that
+  // disagree with STREAMINFO (channels, or a stated length) throw
   const known = info.total > 0
+  const mismatch = (what: string) =>
+    new Error(`the FLAC frames hold ${what} than STREAMINFO states`)
   const r = new Bits(file)
   r.pos = at * 8
   let done = 0
   let frames = 0
-  while (known ? done < info.total : r.pos >> 3 < file.length) {
+  while (r.pos >> 3 < file.length) {
     const start = r.pos >> 3
     if (r.read(14) !== 0x3ffe) throw new Error('frame sync')
     r.read(2)
@@ -237,7 +242,7 @@ function decodeBlocks(
     let extra = 0
     for (let m = 0x80; first & m && m > 1; m >>= 1) extra++
     for (let i = 1; i < extra; i++) r.read(8)
-    let n =
+    const n =
       sizeCode === 1
         ? 192
         : sizeCode <= 5
@@ -254,6 +259,10 @@ function decodeBlocks(
     const headerEnd = r.pos >> 3
     if (r.read(8) !== crc8(file.subarray(start, headerEnd))) throw new Error('header CRC-8')
     const count = assignment < 8 ? assignment + 1 : 2
+    if (count !== info.channels)
+      throw new Error(`a FLAC frame has ${count} channels; STREAMINFO states ${info.channels}`)
+    if (done + n > maxFrames) throw tooLong()
+    if (known && done + n > info.total) throw mismatch('more samples')
     const sub: Int32Array[] = []
     for (let c = 0; c < count; c++) {
       const side =
@@ -277,18 +286,11 @@ function decodeBlocks(
     r.align()
     const end = r.pos >> 3
     if (r.read(16) !== crc16(file.subarray(start, end))) throw new Error('frame CRC-16')
-    if (known) n = Math.min(n, info.total - done)
-    if (done + n > maxFrames) throw tooLong()
-    block(
-      sub.map((s) => (n < s.length ? s.subarray(0, n) : s)),
-      n,
-    )
+    block(sub, n)
     done += n
     frames++
   }
-  // a STREAMINFO that states fewer samples than the frames hold would cut the audio silently
-  if (known && file[r.pos >> 3] === 0xff && (file[(r.pos >> 3) + 1]! & 0xfe) === 0xf8)
-    throw new Error('the FLAC frames run past the length STREAMINFO states')
+  if (known && done < info.total) throw mismatch('fewer samples')
   return { info: known ? info : { ...info, total: done }, done, frames }
 }
 

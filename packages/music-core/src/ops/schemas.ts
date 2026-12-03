@@ -80,7 +80,7 @@ export const OP_SCHEMAS = {
   transcribeAudio: z
     .strictObject({
       op: z.literal('transcribeAudio'),
-      file: z.string().trim().min(1).max(1024).describe('path of a local WAV, FLAC or MP3 file'),
+      file: z.string().trim().min(1).max(1024).describe('path of a local WAV or FLAC file'),
       section: sectionRef,
       bar: barNo.describe("1-based bar of the section where the melody's first bar goes"),
       track: trackRef.optional(),
@@ -121,7 +121,7 @@ export const OP_SCHEMAS = {
         ),
     })
     .describe(
-      'Write one hummed or sung melody line from an audio file into a notes track from this bar, over what is there (pitch found on the device; WAV or FLAC up to 16 MiB, MP3 up to 4 MiB, 3 minutes at most). Send this op alone.',
+      'Write one hummed or sung melody line from an audio file into a notes track from this bar, over what is there (pitch found on the device; WAV or FLAC up to 16 MiB, 3 minutes at most; convert MP3 and other compressed audio first). Send this op alone.',
     ),
   setBarNotes: z
     .strictObject({
