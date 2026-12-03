@@ -16,19 +16,19 @@ carries (docs/format/README.md, Common metadata: `title`, `description`, `keywor
 `license`, `licenseText`, `source`, `language`) and three fields of Office's own (`subject`,
 `category`, `company`). Every editor's dialog and every CLI read and op use these names.
 
-| Field         | Word, Excel, PowerPoint (`docProps/`)                    | `.glad` (`document.json`) |
-| ------------- | -------------------------------------------------------- | ------------------------- |
-| `title`       | `core.xml` `dc:title`                                    | `info.title`              |
-| `description` | `core.xml` `dc:description` (Office's "Comments")         | `info.description`        |
-| `keywords`    | `core.xml` `cp:keywords`, joined with `"; "`             | `info.keywords`           |
-| `authors`     | `core.xml` `dc:creator`, the names joined with `"; "`    | `info.authors`            |
-| `license`     | none                                                     | `info.license`            |
-| `licenseText` | none                                                     | `info.licenseText`        |
-| `source`      | none                                                     | `info.source`             |
-| `language`    | `core.xml` `dc:language`, the primary language           | `info.language`           |
-| `subject`     | `core.xml` `dc:subject`                                  | `info.subject`            |
-| `category`    | `core.xml` `cp:category`                                 | `info.category`           |
-| `company`     | `app.xml` `Company`                                      | `info.company`            |
+| Field         | Word, Excel, PowerPoint (`docProps/`)                 | `.glad` (`document.json`) |
+| ------------- | ----------------------------------------------------- | ------------------------- |
+| `title`       | `core.xml` `dc:title`                                 | `info.title`              |
+| `description` | `core.xml` `dc:description` (Office's "Comments")     | `info.description`        |
+| `keywords`    | `core.xml` `cp:keywords`, joined with `"; "`          | `info.keywords`           |
+| `authors`     | `core.xml` `dc:creator`, the names joined with `"; "` | `info.authors`            |
+| `license`     | none                                                  | `info.license`            |
+| `licenseText` | none                                                  | `info.licenseText`        |
+| `source`      | none                                                  | `info.source`             |
+| `language`    | `core.xml` `dc:language`, the primary language        | `info.language`           |
+| `subject`     | `core.xml` `dc:subject`                               | `info.subject`            |
+| `category`    | `core.xml` `cp:category`                              | `info.category`           |
+| `company`     | `app.xml` `Company`                                   | `info.company`            |
 
 A string is plain text, kept as typed (no trimming); an empty value is no value. Reading an
 Office file splits `dc:creator` at `;` into authors (role `author`) and `cp:keywords` at `;`

@@ -110,12 +110,10 @@ export function readMetadata(raw: unknown, report: (path: string) => void = () =
     const value = raw[field]
     if (!Array.isArray(value)) return void report(field)
     if (value.length > METADATA_LIMITS.items) report(field)
-    const out = value
-      .slice(0, METADATA_LIMITS.items)
-      .flatMap((v, i) => {
-        const got = item(v, `${field}[${i}]`)
-        return got === undefined ? [] : [got]
-      })
+    const out = value.slice(0, METADATA_LIMITS.items).flatMap((v, i) => {
+      const got = item(v, `${field}[${i}]`)
+      return got === undefined ? [] : [got]
+    })
     return out.length ? out : undefined
   }
   for (const field of METADATA_FIELDS) {
@@ -159,7 +157,9 @@ export function cleanMetadata(meta: Metadata): Metadata {
     if (field === 'authors') {
       const authors = (value as Author[] | undefined)
         ?.filter((a) => a.name)
-        .map((a) => (a.role && a.role !== 'author' ? { name: a.name, role: a.role } : { name: a.name }))
+        .map((a) =>
+          a.role && a.role !== 'author' ? { name: a.name, role: a.role } : { name: a.name },
+        )
       if (authors?.length) out.authors = authors
     } else if (Array.isArray(value)) {
       const items = (value as string[]).filter(Boolean)
@@ -237,7 +237,7 @@ export function keepRicherMetadata(flat: Metadata, rich: Metadata): Metadata {
   const words = (k: string[] | undefined) => joinList(splitKeywords(joinList(k ?? [])))
   if (flat.keywords && rich.keywords && words(flat.keywords) === words(rich.keywords))
     out.keywords = rich.keywords
-  if (flat.language && (flat.language.length === 1) && rich.language?.[0] === flat.language[0])
+  if (flat.language?.length === 1 && rich.language && rich.language[0] === flat.language[0])
     out.language = rich.language
   for (const field of ['license', 'licenseText', 'source'] as const)
     if (flat[field] === undefined && rich[field] !== undefined) out[field] = rich[field]
@@ -264,7 +264,11 @@ export const METADATA_JSON_SCHEMA = {
       required: ['name'],
       additionalProperties: false,
     }),
-    license: { ...STRING, maxLength: METADATA_LIMITS.text, description: 'an SPDX license expression' },
+    license: {
+      ...STRING,
+      maxLength: METADATA_LIMITS.text,
+      description: 'an SPDX license expression',
+    },
     licenseText: { ...STRING, maxLength: METADATA_LIMITS.long },
     source: { ...STRING, maxLength: METADATA_LIMITS.text },
     language: LIST({ type: 'string', pattern: LANGUAGE_TAG.source }),
