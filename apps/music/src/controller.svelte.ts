@@ -35,6 +35,8 @@ interface Step {
   id: number
   before: MusicDoc
   after: MusicDoc
+  /** the ids of the tracks the step deleted: their serials are renewed by Undo and Redo too */
+  retired: string[]
 }
 
 /** A batch kept as one history step. */
@@ -135,12 +137,17 @@ export class MusicController {
     const result = applyMusicOps(this.doc, ops, imported)
     if ('failure' in result) return result
     if (accept && !accept(this.doc, result.doc)) return { refused: true }
-    const step: Step = { id: this.nextStep++, before: this.doc, after: result.doc }
+    const step: Step = {
+      id: this.nextStep++,
+      before: this.doc,
+      after: result.doc,
+      retired: result.retired,
+    }
     this.undoStack.push(step)
     if (this.undoStack.length > 200) this.undoStack.shift()
     this.redoStack = []
     // a track deleted in the batch is never the one made with its id later in it
-    for (const id of result.retired) this.trackSerials.delete(id)
+    this.retire(step)
     this.set(result.doc)
     return { step: step.id, summary: result.summary }
   }
@@ -155,8 +162,15 @@ export class MusicController {
     const step = this.undoStack.pop()
     if (!step) return false
     this.redoStack.push(step)
+    // the track Undo brings back is not the one that held its id since
+    this.retire(step)
     this.set(step.before)
     return true
+  }
+
+  /** New serials for the tracks a step deleted, whichever way it is taken. */
+  private retire(step: Step): void {
+    for (const id of step.retired) this.trackSerials.delete(id)
   }
 
   redo(): boolean {
@@ -164,6 +178,7 @@ export class MusicController {
     const step = this.redoStack.pop()
     if (!step) return false
     this.undoStack.push(step)
+    this.retire(step)
     this.set(step.after)
     return true
   }

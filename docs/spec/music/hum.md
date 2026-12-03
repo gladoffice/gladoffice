@@ -137,7 +137,9 @@ The dialog (a popover by the button) goes through these states:
    deleted meanwhile closes the dialog instead of writing to another track, even one made
    anew with the same id (the editor gives each track a serial from a counter that only
    grows; every deletion retires it, even with a track of that id added in the same batch,
-   as `applyMusicOps` reports the ids it removed in `retired`). Record, Record again and Insert check the destination again before the
+   as `applyMusicOps` reports the ids it removed in `retired`; the history step keeps them,
+   and Undo and Redo of that step retire them again, so the track either brings back is a
+   new one too). Record, Record again and Insert check the destination again before the
    microphone opens or the notes are written.
    Beat 1 of the first bar after the
    count-in is the
@@ -185,6 +187,7 @@ change. Acceptance:
 `Record melody takes the output latency in force at the downbeat`,
 `Record melody freezes the output latency at the played downbeat for every reader`,
 `Record melody never writes to a track deleted and made anew in one batch`,
+`Record melody never writes to a track that Undo brings back in place of its own`,
 `Record melody shows the take starting at the downbeat the singer hears`,
 `hum ignores sound before the count-in ends`,
 `hum keeps a short first note an octave from its only neighbour`,
