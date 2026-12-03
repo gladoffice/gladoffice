@@ -11,6 +11,7 @@ import {
   loadCatalog,
   searchCatalog,
 } from './catalogSearch'
+import { fetchNamesFor } from '../i18n/template-names'
 import { Stager, toIndexed } from '../search/stage'
 import { encodeStaged, idsFingerprint } from '../search/staged-file.mjs'
 import { lexiconBucket } from '../search/lexicon-shards.mjs'
@@ -485,6 +486,50 @@ describe('names first', () => {
     await searchCatalog(library, 'gato', 'es')
     expect(asked('poster')).toBe(2)
     expect(asked('flyer')).toBe(2)
+  })
+
+  // third review: the switch is seen even when no search runs in between
+  it('a failed names file is asked for again after a language switch with no search between', async () => {
+    let offline = true
+    const library = shortLibrary({
+      loadNames: async (_category: string, lang: string): Promise<Record<string, string>> => {
+        if (lang !== 'es') return {}
+        if (offline) throw new Error('offline')
+        return { 'pet-shop': 'Tienda de mascotas' }
+      },
+    })
+    expect(await searchCatalog(library, 'mascotas', 'es')).toEqual([])
+    offline = false
+    fetchNamesFor('en')
+    fetchNamesFor('es')
+    try {
+      expect(await searchCatalog(library, 'mascotas', 'es')).toEqual(['pet-shop'])
+    } finally {
+      fetchNamesFor('en')
+    }
+  })
+
+  it('a search replaced before its names arrive builds no names index', async () => {
+    let arrive: ((names: Record<string, string>) => void) | undefined
+    const library = shortLibrary({
+      loadNames: (_category: string, lang: string) =>
+        lang === 'es'
+          ? new Promise<Record<string, string>>((resolve) => (arrive = resolve))
+          : Promise.resolve({}),
+    })
+    const engine = await getCatalogSearch(library)
+    // the catalogue's engine carries its names-first order (catalogEngine)
+    const { namesFirst } = engine as typeof engine & {
+      namesFirst: import('../search/names-first').TemplateNamesFirst
+    }
+    const prepare = vi.spyOn(namesFirst, 'prepare')
+    const replaced = new AbortController()
+    await searchCatalog(library, 'gato', 'es', undefined, replaced.signal)
+    replaced.abort()
+    arrive!({})
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(prepare).not.toHaveBeenCalled()
+    prepare.mockRestore()
   })
 
   it('a search replaced while its names index builds ranks no names', async () => {

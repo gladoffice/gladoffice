@@ -384,7 +384,8 @@ the interface language's names file names: editors/design.md, Templates › Name
    would name nearly everything); their words are written without spaces, so a name's and
    a query's words there are the platform's dictionary words (`Intl.Segmenter`; second
    review, 2026-12-03: the Thai for "map" names the template whose Thai title starts "map
-   of sounds after rain"). Known and accepted (review of 2026-12-02): a Japanese or
+   of sounds after rain"), found in the text as written, before normalizing decomposes
+   some vowels (third review: the Thai for "car" starts the name "police car"). Known and accepted (review of 2026-12-02): a Japanese or
    Korean name with a space between its parts is not named by the parts typed as one run
    ("명함카드" does not name "명함 카드"; typed with the space, it names both).
 2. Function words (the shared stop-word lists: "the", "a", "an", "of", "and" and their

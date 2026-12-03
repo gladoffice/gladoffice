@@ -9,11 +9,20 @@ import type { AgentToolCapability } from '@gladoffice/platform'
 import { queryPositions } from '@gladoffice/platform/search-lexicon'
 import type { SvgAsset, SvgSamplesModule } from '../host/capabilities'
 
-type AssetSearch = Pick<SvgSamplesModule, 'loadSvgAssets' | 'searchSvgAssets'>
+type AssetSearch = Pick<SvgSamplesModule, 'loadSvgAssets' | 'searchSvgAssets' | 'prepareSvgNames'>
 
 /**
- * each samples module's asset list per language, loaded once a session: the search's names
- * index keys on the list, so a fresh list each call would build it again
+ * Whether an asset list is whole: `loadSvgAssets` answers with the samples alone when the
+ * library cannot be fetched, and with English names when the language's names cannot; such
+ * a list is used once and never kept, so the next search tries again.
+ */
+export const wholeAssetList = (list: readonly SvgAsset[], lang: string): boolean =>
+  list.some((asset) => asset.library) &&
+  (lang === 'en' || list.some((asset) => asset.english !== undefined))
+
+/**
+ * each samples module's whole asset list per language, loaded once a session: the search's
+ * names index keys on the list, so a fresh list each call would build it again
  */
 const lists = new WeakMap<object, Map<string, Promise<SvgAsset[]>>>()
 function assetsOf(samples: Pick<SvgSamplesModule, 'loadSvgAssets'>, lang: string) {
@@ -23,7 +32,10 @@ function assetsOf(samples: Pick<SvgSamplesModule, 'loadSvgAssets'>, lang: string
   if (!list) {
     list = samples.loadSvgAssets(lang)
     byLang.set(lang, list)
-    list.catch(() => byLang.delete(lang))
+    list.then(
+      (loaded) => wholeAssetList(loaded, lang) || byLang.delete(lang),
+      () => byLang.delete(lang),
+    )
   }
   return list
 }
@@ -91,6 +103,7 @@ export async function svgAssetHits(
     assetsOf(samples, lang),
     queryPositions(text, lang),
   ])
+  await samples.prepareSvgNames(assets)
   const hits = samples
     .searchSvgAssets(assets, text, positions, lang)
     .slice(0, n)

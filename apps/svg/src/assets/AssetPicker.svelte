@@ -20,6 +20,7 @@
     loadSvgAssetThumbs,
     loadSvgAssets,
     pixelTileScale,
+    prepareSvgNames,
     type SvgAsset,
     type SvgAssetCategory,
     type SvgAssetStyle,
@@ -126,10 +127,28 @@
   $effect(() => watchQueryPositions(query, lang, (found) => (expanded = found)))
   const positions = $derived(expanded?.query === query ? expanded.positions : undefined)
 
+  // the names index, built in slices on the first search (libraries.md, 10); the results
+  // take the names' order once it is in
+  let named = $state.raw<readonly SvgAsset[] | null>(null)
+  $effect(() => {
+    const list = assets
+    if (!list || !query.trim() || named === list) return
+    let alive = true
+    void prepareSvgNames(list).then(() => {
+      if (alive) named = list
+    })
+    return () => {
+      alive = false
+    }
+  })
+
   const hasStyles = $derived(!!assets?.some((asset) => asset.style))
-  const result = $derived(
-    assets ? filterSvgAssets(assets, { query, category, style, moving, positions, lang }) : null,
-  )
+  const result = $derived.by(() => {
+    void named
+    return assets
+      ? filterSvgAssets(assets, { query, category, style, moving, positions, lang })
+      : null
+  })
   // a new result list starts again with its first page
   let shown = $derived.by(() => {
     void result

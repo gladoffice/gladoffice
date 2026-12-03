@@ -210,6 +210,18 @@ describe('namesFirst', () => {
     expect(thai.tiers('เสียง').get('map')).toBe(TIER.ALL_IN_NAME)
   })
 
+  // third review: the words are found in the text as written, before normalizing
+  it('Thai words are the dictionary words of the name as written', () => {
+    const thai = namesIndex([
+      ['police-car', ['รถตำรวจ']],
+      ['speaker', ['ลำโพง']],
+    ])
+    expect(thai.tiers('รถ').get('police-car')).toBe(TIER.PREFIX)
+    expect(thai.tiers('ตำรวจ').get('police-car')).toBe(TIER.ALL_IN_NAME)
+    expect(thai.tiers('โพง').has('speaker')).toBe(false)
+    expect(thai.tiers('ลำโพง').get('speaker')).toBe(TIER.EXACT)
+  })
+
   it('a one-character CJK word can end a prefix of a name after a stop word', () => {
     const poster = namesIndex([['poster', ['The 海報']]])
     expect(poster.tiers('the 海').get('poster')).toBe(TIER.PREFIX)

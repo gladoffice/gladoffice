@@ -12,8 +12,9 @@
  * opens, and a bundle of SVG texts (one per category and style) only when a tile, an insert
  * or a new document needs one of its assets. No Svelte, no editor module, no DOM.
  */
-import { namesIndex, namesQuery, type NamesIndex } from '@gladoffice/i18n/search-rank'
+import { buildNamesIndex, namesQuery, type NamesIndex } from '@gladoffice/i18n/search-rank'
 import type { QueryPositions } from '@gladoffice/platform/search-lexicon'
+import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import manifest from '../samples/samples.json'
 import { svgBrowseOrder } from './library-order'
 
@@ -372,7 +373,8 @@ const NO_SPACES =
  * `positions` finds through one of its words or English concepts, each starting a word of
  * the names or tags (libraries.md, 9, Search in any language), in the same order. Of them
  * all, the assets the query names come first (libraries.md, 10, Search order), the set styles'
- * first within each name tier; `lang` is the reader's, for its function words.
+ * first within each name tier, once `prepareSvgNames` has built the list's names index (until
+ * then the order above); `lang` is the reader's, for its function words.
  */
 export function searchSvgAssets(
   assets: readonly SvgAsset[],
@@ -399,12 +401,8 @@ export function searchSvgAssets(
   const ordered = (list: SvgAsset[]) => [...list.filter(first), ...list.filter((a) => !first(a))]
   const results = [...ordered(found), ...ordered(more)]
   if (results.length < 2 || !namesQuery(query, lang)) return results
-  let index = namesIndexes.get(assets)
-  if (!index)
-    namesIndexes.set(
-      assets,
-      (index = namesIndex(assets.map((asset) => [asset, [asset.name, asset.english ?? '']]))),
-    )
+  const index = namesIndexes.get(assets)
+  if (!index) return results
   const tiers = index.tiers(query, lang)
   const named = results.filter((asset) => tiers.has(asset))
   if (!named.length) return results
@@ -412,8 +410,33 @@ export function searchSvgAssets(
   return [...named, ...results.filter((asset) => !tiers.has(asset))]
 }
 
-/** each asset list's names index, built on its first search that can name an asset */
+/** each asset list's names index, once `prepareSvgNames` has built it */
 const namesIndexes = new WeakMap<readonly SvgAsset[], NamesIndex<SvgAsset>>()
+const building = new WeakMap<readonly SvgAsset[], Promise<void>>()
+
+/**
+ * Builds the names index `searchSvgAssets` orders `assets` by, in slices that give the page
+ * back between them (a library's names, segmented and normalized, take a long task at once);
+ * once per list.
+ */
+export function prepareSvgNames(assets: readonly SvgAsset[]): Promise<void> {
+  let ready = building.get(assets)
+  if (!ready) {
+    ready = (async () => {
+      const steps = buildNamesIndex(
+        (function* () {
+          for (const asset of assets) yield [asset, [asset.name, asset.english ?? '']] as const
+        })(),
+      )
+      for (let step = steps.next(); ; step = steps.next()) {
+        if (step.done) return void namesIndexes.set(assets, step.value)
+        await yieldToMain()
+      }
+    })()
+    building.set(assets, ready)
+  }
+  return ready
+}
 
 /** Whether an asset moves or stands on a rig: the picker's Animated or rigged toggle */
 export const svgAssetMoves = (asset: Pick<SvgAsset, 'animated' | 'rig'>): boolean =>

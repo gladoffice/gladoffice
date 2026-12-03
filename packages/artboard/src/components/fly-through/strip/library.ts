@@ -2,6 +2,7 @@
 // The SVG asset library as the platformer's panel reads it (docs/spec/fly-through.md, 4.3):
 // through the host's `svgSamples` capability, loaded when Fly-through mode opens the panel.
 import { queryPositions } from '@gladoffice/platform/search-lexicon'
+import { wholeAssetList } from '../../../agent/svg-asset-tools'
 import { svgSamples, type SvgAsset } from '../../../host/capabilities'
 import { locale } from '../../../i18n/locale.svelte'
 import type { StripStyle } from '../../../fly-through/strip/themes'
@@ -15,7 +16,11 @@ export function libraryAssets(): Promise<SvgAsset[]> {
   if (!list) {
     list = svgSamples().then((m) => m.loadSvgAssets(lang))
     lists.set(lang, list)
-    list.catch(() => lists.delete(lang))
+    // a list the network left partial is used once, never kept (wholeAssetList)
+    list.then(
+      (loaded) => wholeAssetList(loaded, lang) || lists.delete(lang),
+      () => lists.delete(lang),
+    )
   }
   return list
 }
@@ -39,11 +44,12 @@ export function readAsset(id: string): Promise<string | undefined> {
 
 /** the library's pieces of a style matching `query` (no people; pixel: the platformer set) */
 export async function searchPieces(query: string, style: StripStyle): Promise<SvgAsset[]> {
-  const [{ searchSvgAssets }, assets, positions] = await Promise.all([
+  const [{ searchSvgAssets, prepareSvgNames }, assets, positions] = await Promise.all([
     svgSamples(),
     libraryAssets(),
     queryPositions(query, locale.current),
   ])
+  await prepareSvgNames(assets)
   return searchSvgAssets(assets, query, positions, locale.current)
     .filter((a) => a.style === style && !a.id.startsWith('people-'))
     .filter((a) => style !== 'pixel' || a.id.includes('-pf-'))

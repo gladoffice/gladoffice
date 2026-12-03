@@ -161,22 +161,20 @@ const dictionaryWords =
     : null
 
 /**
- * a normalized text with a word boundary wherever CJK meets another script, and between the
- * dictionary words of a Thai, Lao, Myanmar or Khmer run
+ * a name or query as written, with a space between the dictionary words of a Thai, Lao,
+ * Myanmar or Khmer run: found before normalizing, which decomposes some of their vowels
+ * (the dictionary would no longer know the words)
  */
-function apart(text: string) {
-  let out = UNSPACED.test(text) ? text.replace(MEET, '$1$2 ') : text
-  if (dictionaryWords && DICTIONARY_LETTER.test(out))
-    out = out
-      .replace(
-        DICTIONARY_RUN,
-        (run) =>
-          ` ${Array.from(dictionaryWords.segment(run), ({ segment }) => segment).join(' ')} `,
-      )
-      .replace(/ +/g, ' ')
-      .trim()
-  return out
+function dictionaryApart(text: string) {
+  if (!dictionaryWords || !DICTIONARY_LETTER.test(text)) return text
+  return text.replace(
+    DICTIONARY_RUN,
+    (run) => ` ${Array.from(dictionaryWords.segment(run), ({ segment }) => segment).join(' ')} `,
+  )
 }
+
+/** a normalized text with a word boundary wherever CJK meets another script */
+const apart = (text: string) => (UNSPACED.test(text) ? text.replace(MEET, '$1$2 ') : text)
 
 /** a CJK word long enough to count inside a longer run */
 const insideWord = (word: string) => UNSPACED.test(word) && [...word].length >= 2
@@ -217,7 +215,7 @@ function normalizeNames(names: readonly string[]): string[] {
 
 /** the normalized query and its wanted words, or undefined when it can name nothing */
 function namesQueryOf(query: string, lang: string) {
-  const q = apart(normalize(query))
+  const q = apart(normalize(dictionaryApart(query)))
   if ([...q].length < 2) return undefined
   const wanted = contentWords(words(q), lang)
   return wanted.length ? { q, wanted } : undefined
@@ -292,7 +290,7 @@ export function* buildNamesIndex<K>(
   for (const [key, names] of entries) {
     for (const name of names) {
       if (!name) continue
-      raw.push(name)
+      raw.push(dictionaryApart(name))
       owner.push(keys.length)
     }
     keys.push(key)

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CategoryEntry, TemplateCatalog, TemplateLibrary } from '../host/catalog-types'
-import { trackCategories } from '../i18n/template-names'
+import { languageSwitches, trackCategories } from '../i18n/template-names'
 import { LATIN_LANGS, isLatin, lexiconBuckets, queryLangs, type Lexicon } from '../search/expand'
 import { namesQuery } from '@gladoffice/i18n/search-rank'
 import { templateNamesFirst, type TemplateNames } from '../search/names-first'
@@ -225,6 +225,8 @@ export async function searchCatalog(
   const files: { in: boolean; names?: TemplateNames } = { in: false }
   const prepared = namesQuery(query, lang)
     ? Promise.all([pending, scopeNames(library, categories, lang)]).then(([engine, names]) => {
+        // a replaced search never starts (and so never replaces) the shared names index
+        if (replaced?.aborted) return
         Object.assign(files, { in: true, names })
         return engine.namesFirst.prepare(lang, names)
       })
@@ -252,6 +254,8 @@ const scopeNamesCache = new WeakMap<
   TemplateCatalog,
   {
     lang: string
+    /** `languageSwitches.count` when the failures were last forgotten */
+    switches: number
     files: Map<string, Promise<TemplateNames>>
     failed: Set<string>
     merged: Map<string, Promise<TemplateNames>>
@@ -275,13 +279,21 @@ async function scopeNames(
   if (!cache)
     scopeNamesCache.set(
       library,
-      (cache = { lang, files: new Map(), failed: new Set(), merged: new Map() }),
+      (cache = {
+        lang,
+        switches: languageSwitches.count,
+        files: new Map(),
+        failed: new Set(),
+        merged: new Map(),
+      }),
     )
-  if (cache.lang !== lang) {
+  // a switch of the UI language, seen by a search or not, forgets the failed files
+  if (cache.lang !== lang || cache.switches !== languageSwitches.count) {
     for (const key of cache.failed) cache.files.delete(key)
     cache.failed.clear()
     cache.merged.clear()
     cache.lang = lang
+    cache.switches = languageSwitches.count
   }
   if (lang === 'en') return undefined
   const { files, failed, merged } = cache

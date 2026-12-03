@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { provideSearchLexicon, queryPositions } from '@gladoffice/platform/search-lexicon'
 import { NO_BACKGROUND } from './model/background'
 import { createForeign, createImage, createRect, createText } from './model/factories'
@@ -28,6 +28,7 @@ import {
   filterSvgAssets,
   loadSvgAssetThumbs,
   loadSvgAssets,
+  prepareSvgNames,
   sampleFilesBase,
   sampleThumbUrl,
   searchSvgAssets,
@@ -431,7 +432,7 @@ describe('sample files and gallery entries', () => {
   })
 
   // libraries.md, 10, Search order; svg-asset-library.md, 14, Search
-  it('the asset the query names comes first', () => {
+  it('the asset the query names comes first', async () => {
     const base = 'https://tmpl0.gladoffice.com/svg/'
     const asset = (id: string, name: string, tags: string[], style?: SvgAssetStyle): SvgAsset => ({
       ...svgAsset(sample({ id, name, tags, animated: false }), null, base),
@@ -441,13 +442,10 @@ describe('sample files and gallery entries', () => {
     const bowl = asset('svg-bowl', 'Bowl', ['dog', 'food'])
     const dog = asset('svg-dog', 'Dog', ['pet', 'animal'])
     const sitting = asset('svg-sitting', 'Sitting dog', ['pet'])
+    const dogs = [walker, bowl, dog, sitting]
+    await prepareSvgNames(dogs)
     // the name is the query, then a name with the word, then the rest (the set style first)
-    expect(searchSvgAssets([walker, bowl, dog, sitting], 'dog')).toEqual([
-      dog,
-      walker,
-      sitting,
-      bowl,
-    ])
+    expect(searchSvgAssets(dogs, 'dog')).toEqual([dog, walker, sitting, bowl])
     // a name in the reader's language counts too
     const french = svgAsset(
       sample({ id: 'svg-cat', name: 'Tabby cat', tags: ['cat', 'pet'], animated: false }),
@@ -459,8 +457,35 @@ describe('sample files and gallery entries', () => {
       { names: {}, tags: { cat: 'chat' } },
       base,
     )
-    expect(searchSvgAssets([toy, french], 'chat tigré')).toEqual([french])
-    expect(searchSvgAssets([toy, french], 'chat')).toEqual([french, toy])
+    const cats = [toy, french]
+    await prepareSvgNames(cats)
+    expect(searchSvgAssets(cats, 'chat tigré')).toEqual([french])
+    expect(searchSvgAssets(cats, 'chat')).toEqual([french, toy])
+  })
+
+  // third review: the first search never segments the whole library in one task
+  it('a search uses the names index only once it is built, in slices', async () => {
+    const base = 'https://tmpl0.gladoffice.com/svg/'
+    const many = Array.from({ length: 1200 }, (_, i) =>
+      svgAsset(
+        sample({ id: `svg-${i}`, name: `Dog ${i}`, tags: ['dog'], animated: false }),
+        null,
+        base,
+      ),
+    )
+    const dog = svgAsset(
+      sample({ id: 'svg-dog', name: 'Dog', tags: ['dog'], animated: false }),
+      null,
+      base,
+    )
+    const all = [...many, dog]
+    // before the index: the search's own order
+    expect(searchSvgAssets(all, 'dog')[0]).toBe(many[0])
+    const timers = vi.spyOn(globalThis, 'setTimeout')
+    await prepareSvgNames(all)
+    expect(timers.mock.calls.length).toBeGreaterThan(1)
+    timers.mockRestore()
+    expect(searchSvgAssets(all, 'dog')[0]).toBe(dog)
   })
 
   it('names first changes only the order of the assets', () => {
@@ -560,7 +585,7 @@ describe('sample files and gallery entries', () => {
     ])
   })
 
-  it("the picker's filters narrow the assets and count each category for the others", () => {
+  it("the picker's filters narrow the assets and count each category for the others", async () => {
     const base = 'https://tmpl0.gladoffice.com/svg/'
     const ball = svgAsset(
       sample({
@@ -610,6 +635,7 @@ describe('sample files and gallery entries', () => {
       rig: 'none',
     }
     const all = [ball, bell, worker, lamp]
+    await prepareSvgNames(all)
     const zero = Object.fromEntries(SVG_ASSET_CATEGORIES.map((id) => [id, 0]))
     expect(filterSvgAssets(all, {})).toEqual({
       shown: all,

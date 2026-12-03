@@ -10,6 +10,8 @@ const loadSvgAssets = vi.hoisted(() =>
       id: 'scenery-pf-candle',
       name: lang === 'fr' ? 'Feu follet de bougie' : 'Candle wisp',
       style: 'pixel',
+      library: true,
+      ...(lang === 'fr' ? { english: 'Candle wisp' } : {}),
     },
   ]),
 )
@@ -24,6 +26,7 @@ vi.mock('../../../host/capabilities', () => ({
   svgSamples: async () => ({
     loadSvgAssets,
     searchSvgAssets: (assets: unknown[]) => assets,
+    prepareSvgNames: async () => {},
   }),
 }))
 vi.mock('@gladoffice/platform/search-lexicon', () => ({ queryPositions: async () => undefined }))

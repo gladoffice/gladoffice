@@ -672,7 +672,9 @@ function arriving(
         if (!part.cjkFile) throw new Error('Missing template CJK index')
         const file = decodeCjk(await part.cjkFile())
         // a CJK file from another build (the site updated since the words arrived)
-        if (file.build !== part.fileBuild) throw new Error('Template search build changed')
+        // (a file that names no build, of the earlier format, matches nothing)
+        if (!file.build || file.build !== part.fileBuild)
+          throw new Error('Template search build changed')
         joinCjk(part, file, renumber(file, part.fileNumbers))
         return
       } catch (error) {

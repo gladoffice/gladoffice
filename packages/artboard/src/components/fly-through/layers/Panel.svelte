@@ -92,11 +92,13 @@
     if (!q) return
     let active = true
     void (async () => {
-      const [{ searchSvgAssets }, list, positions] = await Promise.all([
+      const [{ searchSvgAssets, prepareSvgNames }, list, positions] = await Promise.all([
         svgSamples(),
         libraryAssets(),
         queryPositions(q, locale.current),
       ])
+      await prepareSvgNames(list)
+      if (!active) return
       const matches = searchSvgAssets(list, q, positions, locale.current)
         .filter(
           (asset) =>

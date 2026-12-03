@@ -381,7 +381,7 @@ describe('lazyTemplateSearch', () => {
       'ni',
     ]
 
-    function prebuilt(rows: TemplateMeta[], data: SearchResources) {
+    function prebuilt(rows: TemplateMeta[], data: SearchResources, named = true) {
       const stager = new Stager()
       const texts = rows.map((m, i) => {
         const text = toIndexed(m, data.extras?.[m.id], data.styleWords)
@@ -391,7 +391,7 @@ describe('lazyTemplateSearch', () => {
       })
       const docs = rows.length
       const ids = rows.map((m) => m.id)
-      const build = buildFingerprint(ids, texts)
+      const build = named ? buildFingerprint(ids, texts) : undefined
       return {
         index: encodeStaged(stager.packWords(), {
           docs,
@@ -548,6 +548,17 @@ describe('lazyTemplateSearch', () => {
         i ? m : { ...m, i18n: { zh: { name: '茶会', tags: ['茶会标签'] } } },
       ) as TemplateMeta[]
       staged.cjk.mockImplementation(prebuilt(retitled, resources).cjk)
+      const fallback = text()
+      const search = source(staged, fallback)
+      await search.prepare('夜市')
+      expect(search.search('夜市')).toEqual(expected.search('夜市'))
+      expect(fallback).toHaveBeenCalledTimes(1)
+    })
+
+    // third review: files of the earlier format name no build, and two unnamed builds differ
+    it('a CJK file without a build fingerprint is staged from the text', async () => {
+      const staged = prebuilt(rows, resources, false)
+      staged.cjk.mockImplementation(prebuilt([...rows].reverse(), resources, false).cjk)
       const fallback = text()
       const search = source(staged, fallback)
       await search.prepare('夜市')

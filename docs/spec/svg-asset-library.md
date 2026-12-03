@@ -1583,13 +1583,20 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   over the asset's name in the reader's language and in English (the name is the query, starts with it at a word boundary, or holds every query word as a whole word), the set
   styles' assets first within each tier (owner decision, 2026-12-02); then the rest in the
   order above. Only the order changes. The fly-through panel's library follows the interface
-  language (its list loaded once per language), and the agent tools load each language's
-  list once a session. Acceptance
+  language (its list loaded once per language; a late list of a language left behind is
+  never applied), and the agent tools load each language's list once a session. A list the
+  network left partial (the samples alone, or English names) is used once and loaded again
+  on the next search. The names index is built in slices before a search uses it
+  (`prepareSvgNames`: the picker, the fly-through panels and the agent tools); until then a
+  search keeps the order above. Acceptance
   (`apps/svg/src/samples.test.ts`): `the asset the query names comes first`,
   `names first changes only the order of the assets`; `names its assets in the language the
 interface has now` (`packages/artboard/src/components/fly-through/strip/library.test.ts`),
-  `repeated searches in a language reuse one asset list`
-  (`packages/artboard/src/agent/svg-assets-tools.test.ts`). The picker asks for the positions on its first search
+  `repeated searches in a language reuse one asset list`, `a list without the library is
+loaded again on the next search` (`packages/artboard/src/agent/svg-assets-tools.test.ts`),
+  `a search uses the names index only once it is built, in slices` (`apps/svg/src/samples.test.ts`),
+  `the heroes keep the names of the interface language's list when an older one comes late`
+  (`packages/artboard/src/components/fly-through/strip/Panel.test.ts`). The picker asks for the positions on its first search
   (`watchQueryPositions`), and so do the in-app agent's `svg_asset_search` and the
   fly-through's layer and strip pickers (`queryPositions`). Covered: the assets' English
   tags and names that are lexicon concepts (2,680 distinct tags, 52 % of them concepts, 99 %
