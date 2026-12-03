@@ -13,6 +13,7 @@ export type PlatformErrorCode =
   | 'newer-package'
   | 'newer-file'
   | 'unchecked-target'
+  | 'other-kind'
 
 export class PlatformError extends Error {
   readonly code: PlatformErrorCode

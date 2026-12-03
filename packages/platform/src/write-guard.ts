@@ -10,7 +10,6 @@
 import { inflateSync } from 'fflate'
 import { AUDIO_PACKAGE_LIMITS, GLADAUDIO_VERSION } from './audio-package'
 import { PlatformError } from './errors'
-import { sniffMagic } from './magic'
 import { GLADAUDIO_MIMETYPE, storedMimetype } from './zip-head'
 
 /** a folder as the check reads it (package-folder's PackageDirectory, or the CLI's) */
@@ -76,31 +75,17 @@ function judge(target: WriteTarget, json: Uint8Array | undefined): void {
   if (isNewer(version)) throw newer(target)
 }
 
-/** an audio project, or a sound: what is written over an audio project in place */
-const isAudioOutput = (bytes: Uint8Array) =>
-  storedMimetype(bytes) === GLADAUDIO_MIMETYPE ||
-  ['wav', 'flac', 'mp3', 'ogg', 'm4a', 'aac', 'opus', 'webm'].includes(sniffMagic(bytes)?.id ?? '')
-
 /**
  * Refuse to write over `target` when it holds an audio project of a newer version, or holds
- * one whose version cannot be read. `bytes` is what is about to be written. A target that
- * cannot be read back at all (Android's saved documents) passes for a plain Save to the
- * tab's own document (`own`), checked when it was read or written, and for output other
- * than audio; a Save As or any other write of audio over it is refused.
+ * one whose version cannot be read: a target that cannot be read back is refused (a platform
+ * that never reads documents back opens nothing to check, platform.ts `openTarget`).
  */
-export async function assertWritableTarget(
-  target: WriteTarget,
-  bytes?: Uint8Array,
-  { own = false }: { own?: boolean } = {},
-): Promise<void> {
+export async function assertWritableTarget(target: WriteTarget): Promise<void> {
   if (target.kind === 'folder') return folderTarget(target)
   let file: RangeReader | undefined
   try {
     file = await target.open()
   } catch (error) {
-    // a plain Save to the document the tab opened or last saved (Android's saved document,
-    // which is never read back): its version was checked when it was read or written
-    if (own || (bytes && !isAudioOutput(bytes))) return
     throw unchecked(target, error)
   }
   if (!file) return
@@ -120,14 +105,19 @@ async function folderTarget(target: WriteTarget & { kind: 'folder' }): Promise<v
   try {
     const listed = await dir.list()
     const file = (name: string) => listed.find((e) => e.name === name && e.kind === 'file')
-    if (!file('mimetype')) return
+    const mimetype = file('mimetype')
+    if (!mimetype) return
+    // larger than any package's, from the listing: not read (the desktop app sends it whole)
+    if ((mimetype.size ?? 0) > AUDIO_PACKAGE_LIMITS.mimetypeBytes)
+      throw new Error('mimetype is larger than a package has')
     const type = new TextDecoder()
       .decode(await dir.read('mimetype', AUDIO_PACKAGE_LIMITS.mimetypeBytes))
       .trim()
+    if (type !== GLADAUDIO_MIMETYPE) return
+    // an audio folder without its project.json (a sync cut short) cannot be checked
     const project = file('project.json')
-    if (type !== GLADAUDIO_MIMETYPE || !project) return
     // its size from the listing first, when the folder gives it (the desktop app's)
-    if ((project.size ?? 0) <= AUDIO_PACKAGE_LIMITS.jsonBytes)
+    if (project && (project.size ?? 0) <= AUDIO_PACKAGE_LIMITS.jsonBytes)
       json = await dir.read('project.json', AUDIO_PACKAGE_LIMITS.jsonBytes)
   } catch (error) {
     throw unchecked(target, error)
@@ -137,7 +127,8 @@ async function folderTarget(target: WriteTarget & { kind: 'folder' }): Promise<v
 
 /**
  * A ZIP's entry `name`, read by its central directory without reading the rest; undefined
- * when it is not there, declares more than `max` bytes, or the ZIP is not a plain one.
+ * when it is not there, is there twice, declares more than `max` bytes (compressed or not),
+ * or the ZIP is not a plain one.
  */
 async function zipEntryOf(
   file: RangeReader,
@@ -158,25 +149,29 @@ async function zipEntryOf(
     if (offset + size > file.size || size > AUDIO_PACKAGE_LIMITS.entries * 512) return undefined
     const dir = await file.read(offset, offset + size)
     const d = view(dir)
+    let found: number | undefined
     for (let i = 0; i + 46 <= dir.length;) {
       if (d.getUint32(i, true) !== 0x02014b50) return undefined
       const nameLength = d.getUint16(i + 28, true)
       if (new TextDecoder().decode(dir.subarray(i + 46, i + 46 + nameLength)) === name) {
-        const method = d.getUint16(i + 10, true)
-        const csize = d.getUint32(i + 20, true)
-        const usize = d.getUint32(i + 24, true)
-        if (usize > max || (method !== 0 && method !== 8)) return undefined
-        const local = d.getUint32(i + 42, true)
-        const head = view(await file.read(local, local + 30))
-        if (head.byteLength < 30 || head.getUint32(0, true) !== 0x04034b50) return undefined
-        const start = local + 30 + head.getUint16(26, true) + head.getUint16(28, true)
-        const data = await file.read(start, start + csize)
-        return method === 0 ? data : inflateSync(data, { out: new Uint8Array(usize) })
+        // a second one (a newer project.json appended): which one counts is not known
+        if (found !== undefined) return undefined
+        found = i
       }
       i += 46 + nameLength + d.getUint16(i + 30, true) + d.getUint16(i + 32, true)
     }
+    if (found === undefined) return undefined
+    const method = d.getUint16(found + 10, true)
+    const csize = d.getUint32(found + 20, true)
+    const usize = d.getUint32(found + 24, true)
+    if (usize > max || csize > max || (method !== 0 && method !== 8)) return undefined
+    const local = d.getUint32(found + 42, true)
+    const head = view(await file.read(local, local + 30))
+    if (head.byteLength < 30 || head.getUint32(0, true) !== 0x04034b50) return undefined
+    const start = local + 30 + head.getUint16(26, true) + head.getUint16(28, true)
+    const data = await file.read(start, start + csize)
+    return method === 0 ? data : inflateSync(data, { out: new Uint8Array(usize) })
   } catch {
     return undefined
   }
-  return undefined
 }

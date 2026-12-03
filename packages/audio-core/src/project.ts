@@ -14,9 +14,16 @@ import {
 } from '@gladoffice/platform/audio-package'
 import { unzipCapped } from '@gladoffice/platform/unzip-capped'
 import { GLADAUDIO_MIMETYPE, storedMimetype } from '@gladoffice/platform/zip-head'
-import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
 import { readFlac } from './flac-decode'
-import { AudioDoc, isSilent, silentClips, type Channels, type Clip, type Track } from './model'
+import {
+  AudioDoc,
+  fitChannels,
+  isSilent,
+  silentClips,
+  type Channels,
+  type Clip,
+  type Track,
+} from './model'
 import {
   GLADAUDIO_MINOR,
   GLADAUDIO_SCHEMA,
@@ -44,7 +51,7 @@ import {
   renderSourceBytes,
 } from './project-media'
 import { keepableSource } from './source-keep'
-import { remap, resampleTo } from './resample'
+import { resampleTo } from './resample'
 import { keepSourceMedia, sourceMediaOf, type SourceMedia } from './source-media'
 import { readWav } from './wav'
 
@@ -113,19 +120,14 @@ const fail = (detail: string): never => {
 }
 
 /**
- * The entries of a project's ZIP form, within the limits, every entry's inflation metered; a
- * stored sound is a view into `bytes`, not a copy.
+ * The entries of a project's ZIP form within the limits: `mimetype`, `project.json` and the
+ * sounds it names, nothing else inflated; a stored sound is a view into `bytes`, not a copy.
  */
 export async function unpackProject(bytes: Uint8Array): Promise<ProjectEntries> {
   if (!isProjectPackage(bytes)) fail('the first entry is not a stored mimetype of an audio project')
   try {
-    await assertZipInflatesWithinLimits(bytes, {
-      maxParts: AUDIO_PACKAGE_LIMITS.entries,
-      maxPartBytes: AUDIO_PACKAGE_LIMITS.entryBytes,
-      maxTotalBytes: AUDIO_PACKAGE_LIMITS.totalBytes,
-    })
-    // the platform's one reader of the ZIP form: a name twice and project.json's own limit
-    // refused before anything inflates
+    // the platform's one reader of the ZIP form: names twice and every limit refused from
+    // the central directory before anything inflates; fflate never inflates past a declared size
     return unzipAudioPackage(bytes)
   } catch (error) {
     return fail((error as Error).message)
@@ -378,9 +380,8 @@ export async function decodeProject(
     const fit = fitted(channels, source.frames)
     const toRate = (c: Channels) =>
       source.rate === rate ? c : resampleTo(c, Math.round((source.frames * rate) / source.rate))
-    // the fewer channels are resampled: a source with more is mixed down first, so no buffer
-    // passes the size the decoded-size check counted
-    const out = fit.length > count ? toRate(remap(fit, count)) : remap(toRate(fit), count)
+    // the fewer channels are resampled, so no buffer passes the size the decoded-size check counted
+    const out = fitChannels(fit, count, toRate)
     const note: SourceMedia = {
       bytes,
       rate: source.rate,
@@ -401,9 +402,8 @@ export async function decodeProject(
       ...(c.fadeOut ? { fadeOut: c.fadeOut } : {}),
       ...(c.extensions ? { extensions: c.extensions } : {}),
     }
-    // a silence keeps its own fields on its first block; the rest carry none, so a save
-    // writes them back as one clip
-    if (!c.src) return silentClips(c.at, c.length).map((s, i) => (i ? s : { ...s, ...own }))
+    // a silence is one clip of any length, with its own fields
+    if (!c.src) return silentClips(c.at, c.length).map((s) => ({ ...s, ...own }))
     return [{ source: decoded.get(c.src)!, offset: c.in ?? 0, length: c.length, at: c.at, ...own }]
   }
   const tracks: Track[] = project.tracks.map((t) => ({
@@ -510,14 +510,14 @@ export async function writeProject(
   for (const track of doc.tracks) {
     const clips: ProjectClip[] = []
     const sorted = [...track.clips].sort((a, b) => a.at - b.at)
-    // the silent clip written last for each silence, by the source its blocks share
+    // the silent clip written last for each silence, by the source its parts share
     const silences = new Map<Channels, ProjectClip>()
     for (const clip of sorted) {
       const silent = isSilent(clip.source)
-      // a silence goes on as one silent clip, whatever blocks the document keeps it in, even
-      // with another clip starting inside it: a block joins the clip of its own silence (its
-      // source, never where another ends) that ends where it starts; a block with fields of
-      // its own (an id, a gain, fades, extensions) starts a clip, so none is lost
+      // a silence split by edits goes on as one silent clip, even with another clip starting
+      // inside it: a part joins the clip of its own silence (its source, never where another
+      // ends) that ends where it starts; a part with fields of its own (an id, a gain, fades,
+      // extensions) starts a clip, so none is lost
       if (silent) {
         const own =
           clip.id !== undefined ||

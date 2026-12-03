@@ -39,6 +39,8 @@ export interface PackageDirectory {
   list(): Promise<{ name: string; kind: 'file' | 'directory'; size?: number }[]>
   /** a file's bytes; refused, unread, when it is larger than `max` */
   read(name: string, max?: number): Promise<Uint8Array>
+  /** a file's size without reading it, where the listing does not give it */
+  size?(name: string): Promise<number>
   write(name: string, bytes: Uint8Array): Promise<void>
   /** a file, or a folder with what it holds */
   remove(name: string): Promise<void>
@@ -68,6 +70,9 @@ export function fsaDirectory(handle: DirectoryHandleLike): PackageDirectory {
       const file = await (await handle.getFileHandle(name)).getFile()
       if (max !== undefined && file.size > max) throw tooLarge(name, max)
       return new Uint8Array(await file.arrayBuffer())
+    },
+    async size(name) {
+      return (await (await handle.getFileHandle(name)).getFile()).size
     },
     async write(name, bytes) {
       const writer = await (await handle.getFileHandle(name, { create: true })).createWritable()
@@ -246,6 +251,7 @@ export async function writePackageFolder(
   dir: PackageDirectory,
   files: PackageFiles,
 ): Promise<{ written: string[]; removed: string[]; entries: PackageFiles }> {
+  await assertSameKind(dir, files)
   if (packageMimetype(files) === GLADAUDIO_MIMETYPE) return writeAudioFolder(dir, files)
   const written: string[] = []
   const removed: string[] = []
@@ -327,6 +333,26 @@ export async function writePackageFolder(
   return { written, removed, entries }
 }
 
+/**
+ * Refuse to write `files` into a folder that holds a package of another kind: what one kind
+ * of package removes as no longer its own is another kind's (an audio project's notes.txt).
+ * The folder's own `mimetype` says its kind; a folder without one takes the package's.
+ */
+export async function assertSameKind(dir: PackageDirectory, files: PackageFiles): Promise<void> {
+  const there = await folderMimetype(dir)
+  if (there !== undefined && there !== packageMimetype(files))
+    throw new PlatformError(
+      `${dir.name} holds another kind of GladOffice document; choose another name.`,
+      'other-kind',
+      'Save file',
+      { params: { name: dir.name } },
+    )
+}
+
+/** a file's size: the listing's, or asked (a browser's listing gives none) */
+const sizeOf = async (dir: PackageDirectory, entry: { name: string; size?: number }) =>
+  entry.size ?? (await dir.size?.(entry.name))
+
 const notOurs = (dir: PackageDirectory, name: string) =>
   new PlatformError(
     `${name} in ${dir.name} is not what an audio project keeps there; nothing was written.`,
@@ -361,9 +387,25 @@ export async function writeAudioFolder(
     const old = there.get(name)
     if (old?.kind === 'directory') throw notOurs(dir, path)
     entries.set(path, bytes)
-    if (old && (old.size === undefined || old.size === bytes.length)) continue
+    // one there by its hash name at the size it should be is the same sound; one a failed
+    // write left short, or of a size not known, is written again
+    if (old && (await sizeOf(media!, old)) === bytes.length) continue
     await media!.write(name, bytes)
     written.push(path)
+  }
+  // every sound written is there whole before project.json names it
+  if (written.length) {
+    const now = new Map((await media!.list()).map((e) => [e.name, e]))
+    for (const path of written) {
+      const entry = now.get(path.slice('media/'.length))
+      if (!entry || (await sizeOf(media!, entry)) !== files.get(path)!.length)
+        throw new PlatformError(
+          `${path} in ${dir.name} was not written whole; project.json was not written.`,
+          'io-error',
+          'Save file',
+          { params: { detail: `${path} was not written whole` } },
+        )
+    }
   }
   for (const name of ['mimetype', 'project.json']) {
     const bytes = files.get(name)
@@ -433,8 +475,10 @@ export function packageMimetype(files: PackageFiles): string | undefined {
 
 /** The media type the folder's `mimetype` file names, if it has one. */
 async function folderMimetype(dir: PackageDirectory): Promise<string | undefined> {
-  const entries = await dir.list()
-  if (!entries.some((entry) => entry.name === 'mimetype' && entry.kind === 'file')) return
+  const entry = (await dir.list()).find((e) => e.name === 'mimetype' && e.kind === 'file')
+  if (!entry) return
+  // a large file that happens to be named mimetype is refused from the listing, unread
+  if ((entry.size ?? 0) > AUDIO_PACKAGE_LIMITS.mimetypeBytes) throw notAPackage(dir.name)
   return new TextDecoder()
     .decode(await dir.read('mimetype', AUDIO_PACKAGE_LIMITS.mimetypeBytes))
     .trim()

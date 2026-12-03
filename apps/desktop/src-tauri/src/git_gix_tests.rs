@@ -587,3 +587,71 @@ fn an_audio_folder_commit_stages_only_the_files_gladoffice_owns() {
     assert_eq!(index_paths(&dir), tracked);
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// An audio project folder, made a history folder, with its owned files on disk.
+fn audio_project(name: &str) -> (PathBuf, PathBuf, Files) {
+    let dir = temp(name);
+    Gix.open_or_init(&dir).unwrap();
+    let document = dir.join("song.gladaudio");
+    let files: Files = vec![
+        ("mimetype".into(), b"application/vnd.gladoffice.audio+zip".to_vec()),
+        ("project.json".into(), b"{\"a\": 1}\n".to_vec()),
+        ("media/0123456789abcdef.wav".into(), b"RIFF".to_vec()),
+    ];
+    for (name, bytes) in &files {
+        std::fs::create_dir_all(document.join(name).parent().unwrap()).unwrap();
+        std::fs::write(document.join(name), bytes).unwrap();
+    }
+    (dir, document, files)
+}
+
+#[test]
+fn an_audio_folder_capture_never_reads_or_stores_the_users_untracked_files() {
+    let (dir, document, files) = audio_project("audio-capture");
+    let notes = b"the user's own notes\n";
+    write(&document.join("notes.txt"), std::str::from_utf8(notes).unwrap());
+    write(&document.join("stems/drums.txt"), "a stem of the user's\n");
+    write(&document.join("media/not-ours.wav"), "a sound of the user's\n");
+    // a file past the folder limit (sparse: nothing is written): history starts all the same
+    std::fs::File::create(document.join("take.wav")).unwrap().set_len(MAX_BYTES + 1).unwrap();
+    let repo = gix::open(&dir).unwrap();
+    let users = |repo: &gix::Repository| {
+        [&notes[..], b"a stem of the user's\n", b"a sound of the user's\n"]
+            .iter()
+            .filter(|bytes| repo.has_object(blob_id(repo, bytes).unwrap()))
+            .count()
+    };
+    // turning history on commits the disk's files
+    let id = Gix.commit(&document, "Save: song.gladaudio", None).unwrap().unwrap();
+    let owned = [".gitattributes", "song.gladaudio/media/0123456789abcdef.wav", "song.gladaudio/mimetype", "song.gladaudio/project.json"];
+    assert_eq!(tree_paths(&dir, &id), owned);
+    assert_eq!(users(&repo), 0, "no blob of a file of the user's");
+    // a save's own entries: the same, should they ever name a file of the user's
+    let mut given = files.clone();
+    given[1].1 = b"{\"a\": 2}\n".to_vec();
+    given.push(("notes.txt".into(), notes.to_vec()));
+    assert_eq!(Gix.changes(&document, &given).unwrap(), ["project.json"]);
+    let id = Gix.commit(&document, "Save: song.gladaudio", Some(&given)).unwrap().unwrap();
+    assert_eq!(tree_paths(&dir, &id), owned);
+    assert_eq!(users(&repo), 0, "no blob of a file of the user's");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn restoring_an_audio_version_takes_only_the_files_gladoffice_owns() {
+    let (dir, document, files) = audio_project("audio-restore");
+    Gix.commit(&document, "Save: song.gladaudio", Some(&files)).unwrap().unwrap();
+    // the user tracks a note of their own in the folder: a version that holds it
+    write(&document.join("notes.txt"), "the user's own\n");
+    let repo = gix::open(&dir).unwrap();
+    let id = commit_path(&repo, &document.join("notes.txt"), "song.gladaudio/notes.txt", "Add notes", None).unwrap().unwrap();
+    assert!(tree_paths(&dir, &id).contains(&"song.gladaudio/notes.txt".to_string()));
+    let mut expected = files.clone();
+    expected.sort();
+    assert_eq!(read(&document, &id), expected, "the version's owned files, not the note");
+    let wanted = ["notes.txt".to_string()];
+    assert!(Gix.read(&document, &id, Some(&wanted)).unwrap().is_empty());
+    let comparison = Gix.compare(&document, &id).unwrap();
+    assert!(comparison.added.is_empty() && comparison.changed.is_empty() && comparison.removed.is_empty());
+    std::fs::remove_dir_all(&dir).unwrap();
+}

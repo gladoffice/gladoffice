@@ -32,14 +32,24 @@ const missing = (what: string) =>
 
 /**
  * The project checked by the strict reader: its track count. A folder's entries are already
- * only what GladOffice owns (docs/format/gladaudio.md, The package).
+ * only what GladOffice owns (docs/format/gladaudio.md, The package). A newer minor's is
+ * refused: its entries this version does not know would not be carried over.
  */
 async function checked(entries: ProjectEntries, path: string): Promise<number> {
+  let read: Awaited<ReturnType<typeof readProject>>
   try {
-    return (await readProject(entries)).project.tracks.length
+    read = await readProject(entries)
   } catch (err) {
     throw projectError(err, path) ?? err
   }
+  if (read.newer)
+    throw new CliError(
+      EXIT.file,
+      `${basename(path)} was made by a newer GladOffice and is read-only: pack and unpack would lose what this version does not know`,
+      undefined,
+      { reason: 'invalid_file', suggestion: 'update GladOffice to pack or unpack it' },
+    )
+  return read.project.tracks.length
 }
 
 export async function pack(

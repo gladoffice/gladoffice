@@ -185,10 +185,12 @@ interface DocumentHandle extends BrowserFileHandle {
   readonly uri: string
 }
 
-function documentHandle(uri: string, name: string): DocumentHandle {
+function documentHandle(uri: string, name: string, created = false): DocumentHandle {
   return {
     name,
     uri,
+    writeOnly: true,
+    ...(created ? { created: true as const } : {}),
     async getFile() {
       throw new UnsupportedCapabilityError('Reading a saved document')
     },
@@ -256,7 +258,8 @@ export const documentPickers: BrowserPickers = {
       name: suggestedName,
     })
     if (!picked) throw cancelled()
-    return documentHandle(picked.uri, picked.name)
+    // the system's picker makes a new document for every save it picks
+    return documentHandle(picked.uri, picked.name, true)
   },
 }
 

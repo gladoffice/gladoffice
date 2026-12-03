@@ -171,7 +171,8 @@ describe('the audio project file', () => {
     await vi.waitFor(() =>
       expect(ui.host.textContent).toContain('1 sound in the project is played by no clip'),
     )
-    expect(ui.host.textContent).toContain('1 file in the project is not part of it')
+    // a sound project.json does not name is not read from the ZIP, as from the folder (Limits)
+    expect(ui.host.textContent).not.toContain('not part of it')
   })
 
   it('Save As .gladaudio from an opened sound file makes the project the document', async () => {

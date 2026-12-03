@@ -5,9 +5,22 @@
  * the untouched clips and buffers, so an undo step holds the old track list, never a copy
  * of the samples; only an effect allocates, and only for its selection.
  */
+import { remap } from './resample'
 
 /** one Float32Array per channel, all the same length */
 export type Channels = Float32Array[]
+
+/**
+ * A sound made `count` channels at another rate, `toRate` resampling it: mixed down before it
+ * is resampled, spread after, so only the fewer channels are resampled (an import, a join, an
+ * attachment).
+ */
+export const fitChannels = (
+  channels: Channels,
+  count: number,
+  toRate: (channels: Channels) => Channels,
+): Channels =>
+  channels.length > count ? toRate(remap(channels, count)) : remap(toRate(channels), count)
 
 /** each buffer under the channels once, for a Worker's transfer list */
 export const channelBuffers = (channels: Channels): ArrayBuffer[] => [
@@ -101,7 +114,7 @@ export type TrackPatch = Partial<
 
 const end = (clip: Clip) => clip.at + clip.length
 
-/** where the last clip ends, or 0; a loop, as a day of silence is 250,000 clips and more */
+/** where the last clip ends, or 0; a loop, as a track may hold very many clips */
 const lastEnd = (clips: readonly Clip[]) => clips.reduce((last, c) => Math.max(last, end(c)), 0)
 
 /** a fade cut to `room` frames, or none */
@@ -146,30 +159,21 @@ function without(clips: readonly Clip[], from: number, to: number, close: boolea
     .map((c) => (c.at >= to && shift ? { ...c, at: c.at - shift } : c))
 }
 
-/** frames in the one buffer of zeros every silent clip points at */
-export const SILENT_BLOCK = 65536
-let zeros: Float32Array | undefined
+/**
+ * the marker every silent clip's source holds: no samples, so a silence of any length is one
+ * clip and its zeros are made only where something asks for them (a mix adds nothing for it)
+ */
+const zeros = new Float32Array(0)
 
-/** whether a clip's source is the shared buffer of zeros (a silent stretch) */
+/** whether a clip's source is a silence (`silentClips`), which holds no samples */
 export const isSilent = (source: Channels) => source.length === 1 && source[0] === zeros
 
 /**
- * silent clips covering [at, at + length): slices of one shared buffer of zeros, under a
- * source of their own, so a save tells this silence's blocks from another's (`writeProject`)
+ * one silent clip covering [at, at + length) (none when `length` is 0), under a source of its
+ * own, so a save tells this silence's parts from another's (`writeProject`)
  */
-export function silentClips(at: number, length: number): Clip[] {
-  zeros ??= new Float32Array(SILENT_BLOCK)
-  const source = [zeros]
-  const out: Clip[] = []
-  for (let done = 0; done < length; done += SILENT_BLOCK)
-    out.push({
-      source,
-      offset: 0,
-      length: Math.min(SILENT_BLOCK, length - done),
-      at: at + done,
-    })
-  return out
-}
+export const silentClips = (at: number, length: number): Clip[] =>
+  length > 0 ? [{ source: [zeros], offset: 0, length, at }] : []
 
 /** the clips ending at `frames` at the latest; a track that ends sooner gets silence up to it */
 export function clipsTo(clips: readonly Clip[], frames: number): Clip[] {
@@ -446,7 +450,10 @@ export function assertMixable(frames: number, channels: number): void {
   if (Math.max(0, frames) * channels * 4 > MIX_BYTES) throw new MixTooLongError()
 }
 
-/** the sum of the clips over [from, to), mono sources on every channel, each clip's gain and fades applied */
+/**
+ * the sum of the clips over [from, to), mono sources on every channel, each clip's gain and
+ * fades applied; a silent clip adds nothing
+ */
 export function renderClips(
   clips: readonly Clip[],
   channelCount: number,
@@ -458,7 +465,7 @@ export function renderClips(
   for (const clip of clips) {
     const a = Math.max(from, clip.at)
     const b = Math.min(to, end(clip))
-    if (a >= b) continue
+    if (a >= b || isSilent(clip.source)) continue
     const shaped = (clip.volume ?? 1) !== 1 || clip.fadeIn || clip.fadeOut
     for (let c = 0; c < channelCount; c++) {
       const source = clip.source[Math.min(c, clip.source.length - 1)]!

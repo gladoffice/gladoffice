@@ -337,6 +337,33 @@ describe('the mobile app', () => {
     expect(Object.keys(written)).toHaveLength(before)
   })
 
+  it('Android saves an audio project and a WAV the first time: the picker made the document in this save', async () => {
+    const written: Record<string, string> = {}
+    let picked = { uri: 'content://docs/document/9', name: 'Talk.gladaudio' }
+    fakeAndroid(written, () => picked)
+    const platform = createPlatform({
+      ...tauriPlatformOptions(),
+      storage: pathHandleStorage(new MemoryStorage()),
+    })
+    const project = new Uint8Array([
+      ...new TextEncoder().encode('PK\x03\x04'),
+      ...new Uint8Array(26),
+      ...new TextEncoder().encode('mimetypeapplication/vnd.gladoffice.audio+zip'),
+    ])
+    new DataView(project.buffer).setUint16(26, 8, true)
+    await platform.files.save(
+      { ...officeFile('a', 'Talk.gladaudio', ''), bytes: project },
+      { saveAs: true, extensions: ['gladaudio'] },
+    )
+    expect(written['content://docs/document/9']).toBeDefined()
+    picked = { uri: 'content://docs/document/10', name: 'Take.wav' }
+    await platform.files.save(officeFile('w', 'Take.wav', 'RIFF\0\0\0\0WAVEfmt '), {
+      saveAs: true,
+      extensions: ['wav'],
+    })
+    expect(written['content://docs/document/10']).toBe('RIFF\0\0\0\0WAVEfmt ')
+  })
+
   it("keeps a saved document's address across restarts and saves to it again", async () => {
     const written: Record<string, string> = {}
     const uri = 'content://docs/document/msf%3A42'

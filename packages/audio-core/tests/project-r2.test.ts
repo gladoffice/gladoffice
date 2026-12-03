@@ -92,7 +92,8 @@ describe('gladaudio review round 2', () => {
       delete j.labels
     })
     const { doc } = await decodeProject(await readProject(entries))
-    expect(doc.tracks[0]!.clips.length).toBeGreaterThan(250_000)
+    // one clip, never expanded into blocks
+    expect(doc.tracks[0]!.clips.length).toBe(1)
     expect(doc.trackEnd('t1')).toBe(day)
     expect(doc.length).toBe(day)
     const again = tracksOf(jsonOf(await writeProject(doc, INFO)))[0]!.clips

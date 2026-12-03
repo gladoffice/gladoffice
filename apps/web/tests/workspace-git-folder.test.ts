@@ -312,6 +312,23 @@ it('Restore reopens the version unsaved and writes nothing; its Save asks first 
   expect(f.askConfirm).not.toHaveBeenCalled()
 })
 
+it("a restored audio project version packs only the files GladOffice owns, never the user's tracked notes", async () => {
+  const { unpackPackage } = await import('@gladoffice/platform/package-folder')
+  const text = (value: string) => new TextEncoder().encode(value)
+  const media = 'media/0123456789abcdef.wav'
+  f.git.read.mockResolvedValueOnce(
+    new Map([
+      ['mimetype', text('application/vnd.gladoffice.audio+zip')],
+      ['notes.txt', text("the user's own\n")],
+      ['project.json', text(JSON.stringify({ sources: [{ file: media }] }))],
+      [media, text('RIFF')],
+    ]),
+  )
+  const version = { id: 'c0', time: 5, message: 'Save: song.gladaudio' }
+  const bytes = await shell.readGitVersion('/work/song.gladaudio', version)
+  expect([...unpackPackage(bytes).keys()].sort()).toEqual([media, 'mimetype', 'project.json'])
+})
+
 it("an outside agent's edits are a version only while the folder keeps history and no save covered them", async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   try {

@@ -52,8 +52,12 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
 - **What a save commits of an audio project folder.** GladOffice owns only `mimetype`,
   `project.json` and `media/<16 hex>.<ext>` of a `.gladaudio` folder (gladaudio.md, The
   package): a commit stages additions, changes and deletions of those paths only, and every
-  other path in the folder (a note the user tracked) keeps its tree and index entry. Other
-  packages commit their serialized entries as the folder's whole subtree.
+  other path in the folder (a note the user tracked) keeps its tree and index entry. The
+  ownership test comes first, on capture and on restore: a file GladOffice does not own is
+  never opened, hashed or written into the object store, never counts toward a limit, and a
+  restored or compared version gives back only owned paths (a tracked note is never packed
+  into the project). Other packages commit their serialized entries as the folder's whole
+  subtree.
 - **Remembered.** The app keeps the folders turned on in `git-folders.json` in its config
   folder. A document is in a git folder when its path is in one of them; its repository is
   the one git finds from the document. A tab restored from the last session takes its file's

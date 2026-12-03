@@ -37,6 +37,9 @@ class MemoryDirectory implements PackageDirectory {
     if (!(value instanceof Uint8Array)) throw new Error(`no file ${name}`)
     return value.slice()
   }
+  async size(name: string) {
+    return (await this.read(name)).length
+  }
   async write(name: string, bytes: Uint8Array) {
     this.writes.push(name)
     this.entries.set(name, bytes.slice())

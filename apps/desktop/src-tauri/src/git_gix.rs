@@ -138,8 +138,10 @@ fn blob_id(repo: &gix::Repository, bytes: &[u8]) -> Result<ObjectId, String> {
 
 /// The visible files of `document` (as repository paths under `rel`), with whether each is
 /// executable on disk; refused past the limits, every entry (folders too) and level counted
-/// as it is listed.
-fn working_files(document: &Path, rel: &str) -> Result<Vec<(String, PathBuf, bool)>, String> {
+/// as it is listed. In an audio project folder (`audio`) only the files GladOffice owns: any
+/// other is skipped by its name before it is opened or counted, so a file of the user's is
+/// never read and never stops history.
+fn working_files(document: &Path, rel: &str, audio: bool) -> Result<Vec<(String, PathBuf, bool)>, String> {
     fn executable(meta: &std::fs::Metadata) -> bool {
         #[cfg(unix)]
         {
@@ -174,16 +176,19 @@ fn working_files(document: &Path, rel: &str) -> Result<Vec<(String, PathBuf, boo
         while let Some((dir, prefix, depth)) = stack.pop() {
             for entry in std::fs::read_dir(&dir).map_err(err)? {
                 let entry = entry.map_err(err)?;
+                let name = entry.file_name().to_string_lossy().into_owned();
+                let kind = entry.file_type().map_err(err)?;
+                let path = format!("{prefix}/{name}");
+                if audio && !(if kind.is_dir() { below(rel, &path) == "media" } else { audio_owned(&below(rel, &path)) }) {
+                    continue;
+                }
                 entries += 1;
                 if entries > MAX_ENTRIES {
                     return Err(TOO_LARGE.into());
                 }
-                let name = entry.file_name().to_string_lossy().into_owned();
                 if name.starts_with('.') {
                     continue;
                 }
-                let kind = entry.file_type().map_err(err)?;
-                let path = format!("{prefix}/{name}");
                 if kind.is_dir() {
                     if depth >= MAX_DEPTH {
                         return Err(TOO_LARGE.into());
@@ -215,7 +220,9 @@ fn read_bounded(file: &Path, limit: u64) -> Result<Vec<u8>, String> {
 /// produced (`given`, by name below the document, `""` for a single file), or the disk's (one
 /// file in memory at a time, within the limits). A file keeps its tracked mode (the index's,
 /// else HEAD's); a new one takes the executable bit from disk. `write` stores the blobs
-/// `before` does not have.
+/// `before` does not have. In an audio project folder (`audio`) only the owned files, chosen
+/// by name before any is read or hashed.
+#[allow(clippy::too_many_arguments)]
 fn scan(
     repo: &gix::Repository,
     document: &Path,
@@ -224,6 +231,7 @@ fn scan(
     index: &gix::index::State,
     write: bool,
     given: Option<&Files>,
+    audio: bool,
 ) -> Result<BTreeMap<String, Blob>, String> {
     let mut after = BTreeMap::new();
     let mut add = |path: String, bytes: &[u8], executable: bool| -> Result<(), String> {
@@ -249,13 +257,13 @@ fn scan(
             if files.len() > MAX_ENTRIES {
                 return Err(TOO_LARGE.into());
             }
-            for (name, bytes) in files.iter().filter(|(name, _)| !hidden_name(name)) {
+            for (name, bytes) in files.iter().filter(|(name, _)| !hidden_name(name) && (!audio || audio_owned(name))) {
                 let path = if name.is_empty() { rel.to_owned() } else { format!("{rel}/{name}") };
                 add(path, bytes, false)?;
             }
         }
         None => {
-            for (path, file, executable) in working_files(document, rel)? {
+            for (path, file, executable) in working_files(document, rel, audio)? {
                 add(path, &read_bounded(&file, MAX_BYTES)?, executable)?;
             }
         }
@@ -317,13 +325,27 @@ fn visible(rel: &str, blobs: BTreeMap<String, Blob>) -> BTreeMap<String, Blob> {
 /// The `mimetype` of an audio project (docs/format/gladaudio.md).
 const AUDIO_MIMETYPE: &[u8] = b"application/vnd.gladoffice.audio+zip";
 
+/// Whether a `mimetype` names an audio project, a final LF or CR LF allowed.
+fn is_audio(bytes: &[u8]) -> bool {
+    let bytes = bytes.strip_suffix(b"\n").map_or(bytes, |line| line.strip_suffix(b"\r").unwrap_or(line));
+    bytes == AUDIO_MIMETYPE
+}
+
+/// A version's entries of the document that history gives back: in an audio project (its
+/// `mimetype` at that version names one) only the owned ones, so a file of the user's that git
+/// tracks in the folder is never read, restored or compared; else all the visible ones.
+fn owned_at(repo: &gix::Repository, rel: &str, blobs: BTreeMap<String, Blob>) -> Result<BTreeMap<String, Blob>, String> {
+    let blobs = visible(rel, blobs);
+    let audio = match blobs.get(&format!("{rel}/mimetype")) {
+        Some((id, _)) if repo.find_header(*id).map_err(err)?.size() <= 256 => is_audio(&repo.find_blob(*id).map_err(err)?.data),
+        _ => false,
+    };
+    Ok(staged(audio, rel, blobs))
+}
+
 /// Whether the document is an audio project folder: its `mimetype` (the save's, else the
 /// disk's) names one, a final LF or CR LF allowed.
 fn audio_folder(document: &Path, given: Option<&Files>) -> bool {
-    let is_audio = |bytes: &[u8]| {
-        let bytes = bytes.strip_suffix(b"\n").map_or(bytes, |line| line.strip_suffix(b"\r").unwrap_or(line));
-        bytes == AUDIO_MIMETYPE
-    };
     match given.and_then(|files| files.iter().find(|(name, _)| name == "mimetype")) {
         Some((_, bytes)) => is_audio(bytes),
         None => document.is_dir() && read_bounded(&document.join("mimetype"), 256).is_ok_and(|bytes| is_audio(&bytes)),
@@ -442,7 +464,7 @@ fn locked_index(repo: &gix::Repository) -> Result<(gix::lock::File, gix::index::
 
 /// The attribute files that can apply to the document: `$GIT_DIR/info/attributes` and every
 /// `.gitattributes` from the repository's root down to the document and inside it.
-fn attribute_files(repo: &gix::Repository, document: &Path, rel: &str) -> Result<Vec<PathBuf>, String> {
+fn attribute_files(repo: &gix::Repository, document: &Path, rel: &str, audio: bool) -> Result<Vec<PathBuf>, String> {
     // git reads `info/attributes` from the common folder (shared by linked worktrees)
     let mut files = vec![repo.common_dir().join("info").join("attributes")];
     let Some(root) = repo.workdir() else { return Ok(files) };
@@ -454,7 +476,7 @@ fn attribute_files(repo: &gix::Repository, document: &Path, rel: &str) -> Result
     }
     // a package's own folders: every folder above a file the commit walks, within its limits
     let mut folders = BTreeSet::new();
-    for (path, _, _) in working_files(document, rel)? {
+    for (path, _, _) in working_files(document, rel, audio)? {
         let mut dir = Path::new(&path).parent();
         while let Some(folder) = dir.filter(|folder| folder.starts_with(rel) && *folder != Path::new(rel)) {
             folders.insert(folder.to_path_buf());
@@ -470,8 +492,8 @@ fn attribute_files(repo: &gix::Repository, document: &Path, rel: &str) -> Result
 /// files cannot be kept as their raw bytes. No pattern is matched (git's own attribute parser
 /// comes only with the feature that runs filters), and the files are scanned as bytes, so a
 /// line in any encoding counts; a file that exists but cannot be read is an error.
-fn no_filters(repo: &gix::Repository, document: &Path, rel: &str) -> Result<(), String> {
-    for file in attribute_files(repo, document, rel)? {
+fn no_filters(repo: &gix::Repository, document: &Path, rel: &str, audio: bool) -> Result<(), String> {
+    for file in attribute_files(repo, document, rel, audio)? {
         let bytes = match read_bounded(&file, MAX_ATTRIBUTES) {
             Ok(bytes) => bytes,
             Err(_) if !file.exists() => continue,
@@ -491,14 +513,15 @@ fn no_filters(repo: &gix::Repository, document: &Path, rel: &str) -> Result<(), 
 /// Commit the document's path as its raw bytes: the bytes a save produced (`given`), or the
 /// disk's. The commit's id, or None when that snapshot is what HEAD already holds.
 fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str, given: Option<&Files>) -> Result<Option<String>, String> {
-    no_filters(repo, document, rel)?;
+    // ownership first: in an audio project folder no file of the user's is ever opened
+    let audio = audio_folder(document, given);
+    no_filters(repo, document, rel, audio)?;
     // the index lock first, held until HEAD has moved: no other writer of the index between
     // our read and our write, and nothing to put back when HEAD cannot move
     let (mut lock, mut index) = locked_index(repo)?;
     let parent = head(repo);
-    let audio = audio_folder(document, given);
     let before = staged(audio, rel, visible(rel, at_commit(repo, parent, rel)?));
-    let after = staged(audio, rel, scan(repo, document, rel, &before, &index, true, given)?);
+    let after = scan(repo, document, rel, &before, &index, true, given, audio)?;
     if after == before {
         return Ok(None);
     }
@@ -640,7 +663,7 @@ impl GitStore for Gix {
 
     fn usable(&self, document: &Path) -> Result<(), String> {
         let (repo, rel) = open(document)?;
-        no_filters(&repo, document, &rel)
+        no_filters(&repo, document, &rel, audio_folder(document, None))
     }
 
     fn changes(&self, document: &Path, given: &Files) -> Result<Vec<String>, String> {
@@ -648,7 +671,7 @@ impl GitStore for Gix {
         let audio = audio_folder(document, Some(given));
         let before = staged(audio, &rel, visible(&rel, at_commit(&repo, head(&repo), &rel)?));
         let index = repo.index_or_empty().map_err(err)?;
-        let after = staged(audio, &rel, scan(&repo, document, &rel, &before, &index, false, Some(given))?);
+        let after = scan(&repo, document, &rel, &before, &index, false, Some(given), audio)?;
         let mut changed: Vec<String> =
             after.iter().filter(|(path, blob)| before.get(*path) != Some(blob)).map(|(path, _)| below(&rel, path)).collect();
         changed.extend(before.keys().filter(|path| !after.contains_key(*path)).map(|path| below(&rel, path)));
@@ -702,7 +725,7 @@ impl GitStore for Gix {
         let (repo, rel) = open(document)?;
         let id = parse_id(&repo, version)?;
         let wanted: Option<BTreeSet<&str>> = entries.map(|names| names.iter().map(String::as_str).collect());
-        let blobs: Vec<(String, ObjectId)> = visible(&rel, at_commit(&repo, Some(id), &rel)?)
+        let blobs: Vec<(String, ObjectId)> = owned_at(&repo, &rel, at_commit(&repo, Some(id), &rel)?)?
             .into_iter()
             .map(|(path, (blob, _))| (below(&rel, &path), blob))
             .filter(|(name, _)| wanted.as_ref().is_none_or(|wanted| wanted.contains(name.as_str())))
@@ -715,8 +738,8 @@ impl GitStore for Gix {
         let (repo, rel) = open(document)?;
         let id = parse_id(&repo, version)?;
         let parent = repo.find_commit(id).map_err(err)?.parent_ids().next().map(|id| id.detach());
-        let after = visible(&rel, at_commit(&repo, Some(id), &rel)?);
-        let before = visible(&rel, at_commit(&repo, parent, &rel)?);
+        let after = owned_at(&repo, &rel, at_commit(&repo, Some(id), &rel)?)?;
+        let before = owned_at(&repo, &rel, at_commit(&repo, parent, &rel)?)?;
         let mut comparison = Comparison::default();
         for (path, blob) in &after {
             match before.get(path) {

@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import {
   AudioDoc,
+  fitChannels,
   isWav,
   mix,
   readWav,
-  remap,
   resample,
   type Channels,
 } from '@gladoffice/audio-core'
@@ -143,14 +143,14 @@ export async function loadForDoc(
     const { openProject } = await import('./audio-project')
     const project = await openProject(file, form ?? 'zip', env)
     const rate = project.doc.sampleRate
-    return remap(resample(mix(project.doc), rate, doc.sampleRate), doc.channelCount)
+    return fitChannels(mix(project.doc), doc.channelCount, (c) => resample(c, rate, doc.sampleRate))
   }
   const { readInput } = await import('../fs')
   const raw = bytes ?? readInput(file)
   const decoded = await decodeAudioFile(raw, file, env)
-  const out = remap(
-    resample(decoded.channels, decoded.sampleRate, doc.sampleRate),
-    doc.channelCount,
+  // only the fewer channels are resampled: mixed down first, spread after
+  const out = fitChannels(decoded.channels, doc.channelCount, (c) =>
+    resample(c, decoded.sampleRate, doc.sampleRate),
   )
   return noted(out, raw, file, decoded)
 }

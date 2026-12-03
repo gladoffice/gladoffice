@@ -19,6 +19,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, extname, join, sep } from 'node:path'
 import {
+  assertSameKind,
   isFolderJunk,
   keepLineEnds,
   packageMimetype,
@@ -109,6 +110,15 @@ export async function writePackageFolder(
     })
   // never over an audio project of a newer version (write-guard.ts)
   await assertWritable(dir)
+  // never a package of another kind into it: what one kind removes is another kind's
+  if (existsSync(dir))
+    await assertSameKind(nodeDirectory(dir), entries).catch((error: unknown) => {
+      if ((error as { code?: unknown } | null)?.code !== 'other-kind') throw error
+      throw new CliError(EXIT.file, (error as Error).message, undefined, {
+        reason: 'output_exists',
+        suggestion: 'write to another folder',
+      })
+    })
   mkdirSync(dir, { recursive: true })
   // an audio project's: only what GladOffice owns (the platform's writer, as the app's)
   if (packageMimetype(entries) === GLADAUDIO_MIMETYPE) {

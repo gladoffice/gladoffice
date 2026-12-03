@@ -108,9 +108,85 @@ function movieBox(b: Uint8Array): Uint8Array | undefined {
   return undefined
 }
 
+/** an EBML variable-length number at `at`: its value (-1 when unknown) and its width */
+function vint(b: Uint8Array, at: number, keepMarker: boolean): [number, number] | undefined {
+  const first = b[at]
+  if (first === undefined || first === 0) return undefined
+  const width = Math.clz32(first) - 23
+  if (at + width > b.length) return undefined
+  let value = keepMarker ? first : first & (0xff >> width)
+  let ones = value === 0xff >> width
+  for (let i = 1; i < width; i++) {
+    value = value * 256 + b[at + i]!
+    ones &&= b[at + i] === 0xff
+  }
+  return [!keepMarker && ones ? -1 : value, width]
+}
+
+const SEGMENT = 0x18538067
+const TRACKS = 0x1654ae6b
+const CLUSTER = 0x1f43b675
+const TRACK_ENTRY = 0xae
+const TRACK_TYPE = 0x83
+const CODEC_ID = 0x86
+
+/**
+ * The elements of b[from, to) as [id, body start, body end], each skipped by its declared size
+ * (never read); `undefined` ends the walk where an element is damaged, cut short or of unknown
+ * size (only a Segment's may be: it runs to `to`).
+ */
+function* elements(
+  b: Uint8Array,
+  from: number,
+  to: number,
+): Generator<[number, number, number] | undefined> {
+  for (let at = from; at < to;) {
+    const id = vint(b, at, true)
+    const size = id && vint(b, at + id[1], false)
+    if (!id || !size) return yield undefined
+    const body = at + id[1] + size[1]
+    const end = size[0] < 0 ? (id[0] === SEGMENT ? to : -1) : body + size[0]
+    if (end < 0 || end > to) return yield undefined
+    yield [id[0], body, end]
+    at = end
+  }
+}
+
+/**
+ * Whether a Matroska or WebM file's Tracks name a video track (TrackType 1, or a `V_` codec),
+ * found by the element tree however much precedes them; undefined when the tree does not lead
+ * to Tracks (damaged, cut short, or a Cluster first, which a valid file never has).
+ */
+function webmHasVideo(b: Uint8Array): boolean | undefined {
+  for (const top of elements(b, 0, b.length)) {
+    if (!top) return undefined
+    if (top[0] !== SEGMENT) continue
+    for (const child of elements(b, top[1], top[2])) {
+      if (!child || child[0] === CLUSTER) return undefined
+      if (child[0] !== TRACKS) continue
+      for (const entry of elements(b, child[1], child[2])) {
+        if (!entry) return undefined
+        if (entry[0] !== TRACK_ENTRY) continue
+        for (const field of elements(b, entry[1], entry[2])) {
+          if (!field) return undefined
+          if (
+            field[0] === TRACK_TYPE &&
+            b.subarray(field[1], field[2]).reduce((v, x) => v * 256 + x, 0) === 1
+          )
+            return true
+          if (field[0] === CODEC_ID && V_CODEC.every((c, k) => b[field[1] + k] === c)) return true
+        }
+      }
+      return false
+    }
+    return undefined
+  }
+  return undefined
+}
+
 /**
  * A video file (docs/format/gladaudio.md, Media): an MP4 or QuickTime file with a video
- * track (a `hdlr` of type `vide`), a Matroska file, or a WebM with a video codec. A project
+ * track (a `hdlr` of type `vide`), a Matroska file, or a WebM with a video track. A project
  * stores only the sound of one, as a render source.
  */
 export function isVideoBytes(b: Uint8Array): boolean {
@@ -125,7 +201,10 @@ export function isVideoBytes(b: Uint8Array): boolean {
   if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) {
     const head = Math.min(b.length, 64)
     if (find(b, MATROSKA, 0, head) >= 0) return true
-    // a WebM's track entries name their codec (CodecID, element 0x86): V_VP8, V_VP9, V_AV1…
+    const tree = webmHasVideo(b)
+    if (tree !== undefined) return tree
+    // a tree that does not lead to Tracks: the codec names (CodecID, element 0x86) of the
+    // first MiB, V_VP8, V_VP9, V_AV1…
     const end = Math.min(b.length, 1 << 20)
     for (let at = find(b, V_CODEC, 2, end); at >= 0; at = find(b, V_CODEC, at + 1, end))
       if (b[at - 2] === 0x86 && b[at - 1]! & 0x80) return true

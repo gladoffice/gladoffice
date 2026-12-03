@@ -7,8 +7,8 @@
  */
 import {
   AudioDoc,
+  fitChannels,
   isSilent,
-  remap,
   resample,
   type Channels,
   type Track,
@@ -187,11 +187,10 @@ async function loadAttachment(
   const decoded = await decodeAudio(bytes).catch(() => {
     throw new Error(`${file} could not be decoded`)
   })
-  // a file of more channels is mixed down first, so only the project's channels are resampled
-  // (as the project reader does)
-  const count = controller.doc.channelCount
-  const fewer = decoded.channels.length > count ? remap(decoded.channels, count) : decoded.channels
-  const channels = remap(resample(fewer, decoded.sampleRate, controller.rate), count)
+  // only the fewer channels are resampled: mixed down first, spread after
+  const channels = fitChannels(decoded.channels, controller.doc.channelCount, (c) =>
+    resample(c, decoded.sampleRate, controller.rate),
+  )
   // a project keeps the file's own bytes, as for Import audio (docs/format/gladaudio.md, Media),
   // unless they are a video's (`keepImported` tells by the bytes, never by the name)
   if (!decoded.mixed)

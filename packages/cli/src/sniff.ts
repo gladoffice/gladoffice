@@ -3,7 +3,7 @@
 // truncated file, a text file renamed .docx, a legacy or encrypted file and a workbook given
 // to a Word command each get one sentence saying so (docs/spec/ai.md, Outside agents),
 // instead of the parser's "end of central directory not found".
-import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs'
+import { closeSync, existsSync, openSync, readSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { GLADDOC_MIMETYPE, isGladdocZip } from '@gladoffice/gladdoc/sniff'
 import { GLADSHEET_MIMETYPE, isGladsheetZip } from '@gladoffice/gladsheet/sniff'
@@ -159,9 +159,11 @@ export function packageForm(
   const stat = statSync(path)
   if (stat.isDirectory()) {
     const entry = join(path, 'mimetype')
-    return existsSync(entry) &&
-      statSync(entry).isFile() &&
-      readFileSync(entry, 'latin1').trim() === mimetype
+    const file = existsSync(entry) ? statSync(entry) : undefined
+    // a large file that happens to be named mimetype is not read: no package's is over 4 KiB
+    return file?.isFile() &&
+      file.size <= 4096 &&
+      head(entry, 4096).toString('latin1').trim() === mimetype
       ? 'folder'
       : undefined
   }

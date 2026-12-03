@@ -165,7 +165,7 @@ export async function writeChecked(
 ): Promise<void> {
   await assertNotOpen(realizedPath(abs), options)
   // never over an audio project of a newer version, whatever is written (write-guard.ts)
-  await assertWritable(abs, bytes)
+  await assertWritable(abs)
   writeOutput(abs, await officeRepaired(abs, bytes))
 }
 

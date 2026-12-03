@@ -116,7 +116,15 @@ const spellings: Record<string, string[]> = {
 async function openTarget(
   handle: BrowserFileHandle,
   blobReader: (blob: Blob) => RangeReader,
+  own: boolean,
 ): Promise<RangeReader | undefined> {
+  // a platform that never reads a document back (Android's): the tab's own document, checked
+  // when it was read or written, and one its picker made in this save have nothing to check;
+  // any other is refused, unread (gladaudio.md, Versions)
+  if (handle.writeOnly) {
+    if (own || handle.created) return undefined
+    throw new UnsupportedCapabilityError('Reading a saved document')
+  }
   if (handle.ranges) return handle.ranges()
   try {
     return blobReader(await handle.getFile())
@@ -348,7 +356,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   async function writeTarget(
     handle: BrowserFileHandle | DirectoryHandleLike,
     bytes: Uint8Array,
-    /** a plain Save to the tab's own document: one that cannot be read back is written */
+    /** a plain Save to the tab's own document */
     own = false,
   ): Promise<Map<string, Uint8Array> | undefined> {
     await ensureWritable(handle)
@@ -359,11 +367,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     // no file is written over an audio project of a newer version, in any format
     // (gladaudio.md, Versions): only its project.json is read, by ranges
     const guard = await import('./write-guard')
-    await guard.assertWritableTarget(
-      { kind: 'file', name: handle.name, open: () => openTarget(handle, guard.blobReader) },
-      bytes,
-      { own },
-    )
+    await guard.assertWritableTarget({
+      kind: 'file',
+      name: handle.name,
+      open: () => openTarget(handle, guard.blobReader, own),
+    })
     const writer = await handle.createWritable()
     try {
       await writer.write(new Uint8Array(bytes))

@@ -7,6 +7,8 @@
  */
 import {
   type AudioDoc,
+  fitChannels,
+  isSilent,
   mix,
   MixTooLongError,
   remap,
@@ -409,12 +411,9 @@ export class AudioController {
           bytes = new Uint8Array(await file.arrayBuffer())
           const decoded = await decodeAudio(bytes, { signal })
           signal.throwIfAborted()
-          // mixed down to the document's channels first, then resampled: no buffer per
-          // channel the document drops (as the project reader does)
-          const channels = resample(
-            remap(decoded.channels, this.doc.channelCount),
-            decoded.sampleRate,
-            this.rate,
+          // only the fewer channels are resampled: mixed down first, spread after
+          const channels = fitChannels(decoded.channels, this.doc.channelCount, (c) =>
+            resample(c, decoded.sampleRate, this.rate),
           )
           // a project keeps the file's own bytes when its reader takes them back the same
           // (docs/format/gladaudio.md, Media), judged by the bytes, never the name; a
@@ -676,6 +675,8 @@ export class AudioController {
       clip.fadeIn ||
       clip.fadeOut ||
       clip.at !== 0 ||
+      // a silence holds no samples: mixed, as zeros
+      isSilent(clip.source) ||
       clip.source.length !== this.doc.channelCount
     )
       return undefined

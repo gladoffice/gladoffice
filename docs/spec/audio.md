@@ -721,8 +721,9 @@ peaks down (the audio POC of 2026-11-20 and its stage 2).
 - **A silent end still counts.** A track's end is the end of its last clip, and silence at
   the end is a clip too: `silence` and `gate` up to a track's end, and `setLength` past
   it, leave silent clips there, so silencing up to the end keeps the track's length (a
-  16.0 s file silenced from 15.9 s stays 16.0 s). The silent clips point at one shared buffer of zeros (64 Ki
-  frames, mono; a longer stretch is several clips), so silence costs no memory per second.
+  16.0 s file silenced from 15.9 s stays 16.0 s). A silence of any length is one clip that
+  holds no samples; its zeros are made only where something mixes or copies it, so silence
+  costs no memory per second.
   A silent clip holds no sound: the agent's `delete-content` question counts what `silence`
   and `gate` take, at the end too.
 - **The end, shown rounded.** Times are shown to 1 ms. A `from`, `to` or `at` at most 1 ms
@@ -763,7 +764,7 @@ peaks down (the audio POC of 2026-11-20 and its stage 2).
   `detail.dependent` counts them under the first rejection (`{count, indexes, note}`).
 
 Acceptance: `packages/audio-core/tests/length.test.ts`: `silence up to the end keeps the
-length`, `silent clips share one buffer of zeros`, `a time within 1 ms past the end is the
+length`, `a silence is one clip that holds no samples`, `a time within 1 ms past the end is the
 end`, `setLength cuts every track and pads a shorter document with silence`, `a batch that
 lengthens the document says so, and setLength keeps it quiet`;
 `packages/audio-core/tests/gate.test.ts`: `gate silences every track between from and to

@@ -65,9 +65,16 @@ class Journaled implements PackageDirectory {
     this.journal.push(`read ${this.path}${name}`)
     return value.slice()
   }
+  async size(name: string) {
+    const value = this.entries.get(name)
+    if (!(value instanceof Uint8Array)) throw new Error(`no file ${name}`)
+    return value.length
+  }
+  /** a write that lands short: a browser's failed write leaves the file, empty */
+  short = new Set<string>()
   async write(name: string, bytes: Uint8Array) {
     this.journal.push(`write ${this.path}${name}`)
-    this.entries.set(name, bytes.slice())
+    this.entries.set(name, this.short.has(name) ? new Uint8Array() : bytes.slice())
   }
   async remove(name: string) {
     this.journal.push(`remove ${this.path}${name}`)
@@ -79,6 +86,7 @@ class Journaled implements PackageDirectory {
     if (!create || value) throw new Error(`no folder ${name}`)
     const made = new Journaled(name, this.journal, `${this.path}${name}/`)
     made.sized = this.sized
+    made.short = this.short
     this.entries.set(name, made)
     return made
   }
@@ -175,11 +183,89 @@ describe('an audio project folder: what GladOffice owns', () => {
   })
 })
 
+describe('an audio project folder: a save cut short, and another kind of document', () => {
+  it('a retried save rewrites a sound a failed write left short, and writes project.json only once every sound is verified', async () => {
+    const dir = new Journaled('Talk.gladaudio')
+    await writePackageFolder(dir, files({ mimetype: AUDIO, 'project.json': project() }))
+    const name = A.slice(6)
+    dir.short.add(name)
+    const next = files({ mimetype: AUDIO, 'project.json': project(0, [A]), [A]: 'abcd' })
+    // the sound lands empty under its hash name: nothing names it
+    await expect(writePackageFolder(dir, next)).rejects.toThrow(/media\/0123456789abcdef\.wav/)
+    expect(strFromU8(dir.entries.get('project.json') as Uint8Array)).toBe(project())
+    // the retry: the listing gives no size, so the size is asked, and the sound written again
+    dir.short.clear()
+    dir.journal.length = 0
+    await writePackageFolder(dir, next)
+    expect(dir.journal.filter((line) => line.startsWith('write'))).toEqual([
+      `write ${A}`,
+      'write project.json',
+    ])
+    const media = (await dir.directory('media')) as Journaled
+    expect(strFromU8(media.entries.get(name) as Uint8Array)).toBe('abcd')
+    // a sound there at the right size is the same sound: not written again
+    dir.journal.length = 0
+    await writePackageFolder(dir, next)
+    expect(dir.journal.filter((line) => line.startsWith('write'))).toEqual([])
+  })
+
+  it('a package of another kind is never written into an audio folder, nor an audio project into another package', async () => {
+    const dir = new Journaled('Song.gladaudio')
+    await writePackageFolder(dir, files({ mimetype: AUDIO, 'project.json': project() }))
+    await dir.write('notes.txt', strToU8('mine'))
+    const doc = files({
+      mimetype: 'application/vnd.gladoffice.document+zip',
+      'document.json': '{}',
+    })
+    await expect(writePackageFolder(dir, doc)).rejects.toMatchObject({
+      code: 'other-kind',
+      params: { name: 'Song.gladaudio' },
+    })
+    expect(strFromU8(dir.entries.get('notes.txt') as Uint8Array)).toBe('mine')
+    expect(dir.entries.has('document.json')).toBe(false)
+    const other = new Journaled('Report.gladdoc')
+    await writePackageFolder(other, doc)
+    await expect(
+      writePackageFolder(other, files({ mimetype: AUDIO, 'project.json': project() })),
+    ).rejects.toMatchObject({ code: 'other-kind' })
+  })
+
+  it('a mimetype larger than a reader reads is refused from the listing, never read', async () => {
+    const dir = new Journaled('Talk.gladaudio')
+    dir.sized = true
+    await dir.write('mimetype', new Uint8Array(4097))
+    dir.journal.length = 0
+    await expect(readPackageFolder(dir)).rejects.toMatchObject({ code: 'not-a-package' })
+    await expect(
+      assertWritableTarget({ kind: 'folder', name: dir.name, dir }),
+    ).rejects.toMatchObject({ code: 'unchecked-target' })
+    expect(dir.journal.filter((line) => line.startsWith('read'))).toEqual([])
+  })
+})
+
 describe('an audio project ZIP: one reader for every entry point', () => {
-  it('a sound past 1 GiB unpacks as a view; two project.json and one past 64 MiB are refused before inflating', () => {
-    const zip = packPackage(files({ mimetype: AUDIO, 'project.json': '{}', [A]: 'abcd' }))
-    const central = new TextDecoder('latin1').decode(zip).lastIndexOf(A) - 46
-    new DataView(zip.buffer).setUint32(central + 24, 1.5 * 1024 ** 3, true)
+  it('the ZIP counts only the sounds project.json names, and reads nothing else', () => {
+    const left = 'media/1111111111111111.wav'
+    const zip = packPackage(
+      files({
+        mimetype: AUDIO,
+        'project.json': project(0, [A]),
+        [A]: 'abcd',
+        [left]: 'left behind',
+        'notes.txt': 'mine',
+      }),
+    )
+    // the leftover take declares 2.5 GiB: not named, so neither counted nor read
+    const text = new TextDecoder('latin1').decode(zip)
+    new DataView(zip.buffer).setUint32(text.lastIndexOf(left) - 46 + 24, 2.5 * 1024 ** 3, true)
+    const entries = unzipAudioPackage(zip)
+    expect([...entries.keys()].sort()).toEqual([A, 'mimetype', 'project.json'])
+  })
+
+  it('a stored sound unpacks as a view; two project.json and one past 64 MiB are refused before inflating', () => {
+    const zip = packPackage(
+      files({ mimetype: AUDIO, 'project.json': project(0, [A]), [A]: 'abcd' }),
+    )
     const entries = unpackPackage(zip)
     expect(entries.get(A)!.buffer).toBe(zip.buffer)
     expect(strFromU8(entries.get(A)!)).toBe('abcd')
@@ -217,35 +303,85 @@ describe('one check before every write', () => {
   const wav = strToU8('RIFF\0\0\0\0WAVEfmt ')
 
   it('a file of a newer project is never written over, in any format; a missing or other file is', async () => {
-    for (const bytes of [ours, wav])
-      await expect(assertWritableTarget(fileTarget(newer), bytes)).rejects.toMatchObject({
-        code: 'newer-file',
-        message: 'Talk.gladaudio was made by a newer GladOffice; save it under another name.',
-        params: { name: 'Talk.gladaudio' },
-      })
-    await expect(assertWritableTarget(fileTarget(ours), ours)).resolves.toBeUndefined()
-    await expect(assertWritableTarget(fileTarget(wav), ours)).resolves.toBeUndefined()
-    await expect(assertWritableTarget(fileTarget(undefined), ours)).resolves.toBeUndefined()
+    await expect(assertWritableTarget(fileTarget(newer))).rejects.toMatchObject({
+      code: 'newer-file',
+      message: 'Talk.gladaudio was made by a newer GladOffice; save it under another name.',
+      params: { name: 'Talk.gladaudio' },
+    })
+    await expect(assertWritableTarget(fileTarget(ours))).resolves.toBeUndefined()
+    await expect(assertWritableTarget(fileTarget(wav))).resolves.toBeUndefined()
+    await expect(assertWritableTarget(fileTarget(undefined))).resolves.toBeUndefined()
   })
 
   it('a project whose version cannot be read, or a file that cannot be read back, is refused, not passed', async () => {
     const damaged = ours.slice(0, ours.length - 30)
-    await expect(assertWritableTarget(fileTarget(damaged), wav)).rejects.toMatchObject({
+    await expect(assertWritableTarget(fileTarget(damaged))).rejects.toMatchObject({
       code: 'unchecked-target',
     })
-    for (const bytes of [ours, wav])
-      await expect(assertWritableTarget(fileTarget('unreadable'), bytes)).rejects.toMatchObject({
-        code: 'unchecked-target',
-      })
-    // a document's save is not an audio project's: an unreadable target is written as before
-    const docx = new Uint8Array([0x50, 0x4b, 3, 4, 20, 0])
-    await expect(assertWritableTarget(fileTarget('unreadable'), docx)).resolves.toBeUndefined()
+    await expect(assertWritableTarget(fileTarget('unreadable'))).rejects.toMatchObject({
+      code: 'unchecked-target',
+    })
     const folder = new Journaled('Talk.gladaudio')
     await folder.write('mimetype', strToU8(AUDIO))
     await folder.write('project.json', strToU8('not json'))
     await expect(
       assertWritableTarget({ kind: 'folder', name: folder.name, dir: folder }),
     ).rejects.toMatchObject({ code: 'unchecked-target' })
+  })
+
+  it('a target ZIP naming project.json twice, or one too large to read for its version, is refused', async () => {
+    // a newer project.json appended after the first: which one counts is not known
+    const twice = packPackage(
+      files({ mimetype: AUDIO, 'project.json': project(), 'project.jsoo': project(3) }),
+    )
+    const text = new TextDecoder('latin1').decode(twice)
+    for (let i = text.indexOf('project.jsoo'); i >= 0; i = text.indexOf('project.jsoo', i + 1))
+      twice[i + 11] = 'n'.charCodeAt(0)
+    await expect(assertWritableTarget(fileTarget(twice))).rejects.toMatchObject({
+      code: 'unchecked-target',
+    })
+    // a central directory declaring a compressed project.json past 64 MiB: not read
+    const big = packPackage(files({ mimetype: AUDIO, 'project.json': project() }))
+    const at = new TextDecoder('latin1').decode(big).lastIndexOf('project.json') - 46
+    new DataView(big.buffer).setUint32(at + 20, 65 * 1024 ** 2, true)
+    const reads: [number, number][] = []
+    const target: WriteTarget = {
+      kind: 'file',
+      name: 'Talk.gladaudio',
+      open: async () => {
+        const inner = blobReader(new Blob([big.slice()]))
+        return {
+          size: inner.size,
+          read: (from, to) => (reads.push([from, to]), inner.read(from, to)),
+        }
+      },
+    }
+    await expect(assertWritableTarget(target)).rejects.toMatchObject({ code: 'unchecked-target' })
+    expect(reads.every(([from, to]) => to - from <= 64 * 1024 ** 2)).toBe(true)
+  })
+
+  it('an audio folder without a readable project.json is refused and its sounds are kept', async () => {
+    const dir = new Journaled('Talk.gladaudio')
+    await writePackageFolder(
+      dir,
+      files({ mimetype: AUDIO, 'project.json': project(0, [A]), [A]: 'a' }),
+    )
+    // a sync cut short: the marker is there, the manifest not yet
+    await dir.remove('project.json')
+    await expect(
+      assertWritableTarget({ kind: 'folder', name: dir.name, dir }),
+    ).rejects.toMatchObject({ code: 'unchecked-target' })
+    const handle = fsaHandle('Talk.gladaudio')
+    const fsa = fsaDirectory(handle)
+    await writePackageFolder(
+      fsa,
+      files({ mimetype: AUDIO, 'project.json': project(0, [A]), [A]: 'a' }),
+    )
+    await fsa.remove('project.json')
+    await expect(writeFolderHandle(handle, ours)).rejects.toMatchObject({
+      code: 'unchecked-target',
+    })
+    expect(strFromU8(await (await fsa.directory('media')).read(A.slice(6)))).toBe('a')
   })
 
   it('a plain Save into an open folder that became a newer project is refused, nothing written', async () => {
@@ -283,10 +419,12 @@ describe('one check before every write', () => {
     expect(written).toBe(false)
   })
 
-  it('Android: a plain Save to the document the tab opened is written; a Save As over an unread one is refused', async () => {
+  it("a target that cannot be read back is written only where the platform never reads documents back: the tab's own document, or one its picker made in this save", async () => {
     const writes: string[] = []
-    const saved = (name: string) => ({
+    /** a handle whose reading fails; Android's documents say the platform never reads them */
+    const unreadable = (name: string, flags: { writeOnly?: true; created?: true } = {}) => ({
       name,
+      ...flags,
       getFile: async (): Promise<File> => {
         throw new Error('Reading a saved document is not available')
       },
@@ -297,21 +435,49 @@ describe('one check before every write', () => {
         close: async () => {},
       }),
     })
-    const storage = new MemoryStorage()
-    // the document the tab opened, its version checked when it was read
-    await storage.write([
-      { store: 'handles', key: 't', value: { id: 't', handle: saved('Talk.gladaudio') } },
-    ])
-    const platform = createPlatform({
-      storage,
-      pickers: () => ({ showSaveFilePicker: async () => saved('Other.gladaudio') }),
-    })
-    const file = { id: 't', name: 'Talk.gladaudio', bytes: ours, mimeType: AUDIO, lastModified: 1 }
-    await platform.files.save(file, { extensions: ['gladaudio'] })
-    expect(writes).toEqual(['Talk.gladaudio'])
+    const save = async (
+      stored: ReturnType<typeof unreadable> | undefined,
+      picked: ReturnType<typeof unreadable>,
+      bytes: Uint8Array,
+      saveAs: boolean,
+    ) => {
+      const storage = new MemoryStorage()
+      if (stored)
+        await storage.write([{ store: 'handles', key: 't', value: { id: 't', handle: stored } }])
+      const platform = createPlatform({
+        storage,
+        pickers: () => ({ showSaveFilePicker: async () => picked }),
+      })
+      const name = picked.name
+      return platform.files.save(
+        { id: 't', name, bytes, mimeType: 'application/octet-stream', lastModified: 1 },
+        { saveAs, extensions: [name.split('.').pop()!] },
+      )
+    }
+    const docx = new Uint8Array([0x50, 0x4b, 3, 4, 20, 0])
+    // Android: the document the tab opened, its version checked when it was read
+    const android = unreadable('Talk.gladaudio', { writeOnly: true })
+    await save(android, unreadable('Other.gladaudio'), ours, false)
+    // Android's first save: its picker made the document in this save
+    await save(
+      undefined,
+      unreadable('New.gladaudio', { writeOnly: true, created: true }),
+      ours,
+      true,
+    )
+    await save(undefined, unreadable('Take.wav', { writeOnly: true, created: true }), wav, true)
+    expect(writes).toEqual(['Talk.gladaudio', 'New.gladaudio', 'Take.wav'])
+    // a document the platform never reads that this save did not make: refused
     await expect(
-      platform.files.save(file, { saveAs: true, extensions: ['gladaudio'] }),
-    ).rejects.toMatchObject({ code: 'unchecked-target', params: { name: 'Other.gladaudio' } })
-    expect(writes).toEqual(['Talk.gladaudio'])
+      save(undefined, unreadable('Old.gladaudio', { writeOnly: true }), ours, true),
+    ).rejects.toMatchObject({ code: 'unchecked-target', params: { name: 'Old.gladaudio' } })
+    // any other read failure is refused, the tab's own file and a document's output alike
+    await expect(
+      save(unreadable('Talk.gladaudio'), unreadable('Other.gladaudio'), ours, false),
+    ).rejects.toMatchObject({ code: 'unchecked-target' })
+    await expect(save(undefined, unreadable('Report.docx'), docx, true)).rejects.toMatchObject({
+      code: 'unchecked-target',
+    })
+    expect(writes).toEqual(['Talk.gladaudio', 'New.gladaudio', 'Take.wav'])
   })
 })

@@ -111,9 +111,15 @@ file named `media` where the sounds' folder goes refuses the save rather than be
 The reader reads `mimetype`, `project.json` and only the sounds `project.json` names; a sound
 under `media/` it does not name (one a save cut short left behind) is neither read nor counted,
 and the next save removes it. A save writes the new sounds first (one already there under its
-hash name is the same sound and is not written again) and `project.json` after them, and
-removes the owned sounds the project no longer names only then, so a save cut short (a full
-drive, an unplugged disk) leaves the previous save whole. A folder is read and written only
+hash name at the size it should have is the same sound and is not written again; one of
+another size, a failed write's empty file, or one whose size is not known, is written again),
+checks that every sound it wrote is there whole, writes `project.json` only then, and removes
+the owned sounds the project no longer names last, so a save cut short (a full drive, an
+unplugged disk) leaves the previous save whole and its retry completes it. A folder's own
+`mimetype` says its kind: a package of another kind is never written into an audio folder, nor
+an audio project into another package's folder ("X holds another kind of GladOffice document;
+choose another name.", `other-kind`), and a `mimetype` larger than 4 KiB is refused from the
+listing, unread. A folder is read and written only
 through its own folders: the CLI checks for a link right before each write, removal and folder
 it makes. `audio pack` zips the owned entries only. Zipping a folder GladOffice wrote, entries in the order above (`packPackage`, which
 stores every `media/` entry of a package whose `mimetype` is this one), gives the very bytes
@@ -122,10 +128,13 @@ code is the shared one (gladdoc.md spec, Package folders); it loads only when a 
 picked, opened or saved.
 
 **Limits.** GladOffice reads at most 20 000 entries, 2 GiB an entry and 2 GiB in all
-(`mimetype`, `project.json` and the sounds `project.json` names; the writer counts the same),
-each entry inflated through `@gladoffice/zip-gate`'s metered inflate with those limits
-(`ZipLimits`); `project.json` at most 64 MiB, refused by the size its entry declares before
-anything inflates, and a ZIP naming an entry twice (two `project.json`) is refused. One table
+(`mimetype`, `project.json` and the sounds `project.json` names; the writer counts the same).
+The ZIP form is read as the folder is: from its central directory, before anything inflates,
+more than 20 000 entries, a name twice (two `project.json`), `project.json` declaring more than
+64 MiB and `mimetype` more than 4 KiB are refused; then `project.json` alone is inflated, then
+only the sounds it names, held to the limits; no other entry is inflated or counted. A
+deflated entry is inflated into one byte more than it declares, so one that inflates past its
+claim is refused at that byte. One table
 and one ZIP reader hold for every reader, audio-core's, the platform's, the CLI's and the
 desktop app's (`AUDIO_PACKAGE_LIMITS`, `unzipAudioPackage`, `@gladoffice/platform/audio-package`).
 A folder's files are held to the same limits by the size their listing gives (the desktop
@@ -302,10 +311,13 @@ first free `c<n>`. Cutting a clip in two keeps the id, the gain, the fade in and
 `extensions` on the head; the tail takes the gain, the fade out and a copy of the
 `extensions`; a fade the cut crosses is shortened to the part it keeps.
 
-A silent clip keeps its id and `extensions` like any other; a writer writes silence the
-editor holds in several pieces as one clip only when the pieces after the first have neither,
-and joins pieces only within the same clip, never by where another clip's piece ends, so
-overlapping silent clips keep their own lengths and fades.
+A silent clip keeps its id and `extensions` like any other. A reader holds a silent clip of
+any length as one clip with no samples, never as blocks of zeros: its zeros are made only
+where something asks for them (a mix adds nothing for it, a waveform shows it as zero), so a
+day of silence on every track costs no memory. A writer writes silence an edit split into
+several pieces as one clip only when the pieces after the first have neither an id nor
+`extensions`, and joins pieces only within the same clip, never by where another clip's piece
+ends, so overlapping silent clips keep their own lengths and fades.
 
 **Characters.** A length "at most N characters" counts Unicode code points, as JSON Schema's
 `maxLength` does (an emoji of a surrogate pair is one).
@@ -407,8 +419,14 @@ source that keeps the original's `name` and `extensions`. Whether a source is ke
 is decided once per source, however many clips play it, and by its bytes, never its file name
 (an audio-only WebM named `take.webm` is kept, imported or added by the agent). An MP4's video
 track is looked for in its `moov` box, found by the top-level boxes' sizes wherever it sits. A
-file with more channels than the project is mixed down to the project's channels before it is
-resampled, when a project is read and when a file is imported or added. FLAC sources are read
+WebM's or Matroska file's video track (TrackType 1, or a `V_` codec) is looked for in its
+Tracks element, found by walking the element tree, each element skipped by its declared size
+however much padding (Void, Cues…) precedes Tracks, within the file; when the tree does not
+lead to Tracks (damaged, cut short, or a Cluster first, which a valid file never has), the
+codec names of the first MiB decide. Only the fewer channels are resampled: a file with more
+channels than the project is mixed down to the project's channels before it is resampled,
+one with fewer is resampled before it is spread to them, when a project is read and when a
+file is imported, joined or added (the editor, the agent and the CLI alike). FLAC sources are read
 with byte positions that do not wrap at 2^28 bytes (256 MiB), so a frame anywhere in a 2 GiB
 entry reads and is checked like the first.
 
@@ -558,11 +576,14 @@ of the version:
   `newer-file`), and refuses one whose version it cannot read (an unreadable `project.json`, a
   damaged central directory: "X could not be read to check that it is not a newer GladOffice
   project; save it under another name.", `unchecked-target`). Only a target that is not there
-  passes unread. A target that cannot be read back at all (Android's saved documents) is
-  written by a plain Save to the document the tab opened or last saved (its version was
-  checked when it was read or written); a Save As, or any other write of an audio project or a
-  sound over such a target, is refused as `unchecked-target`. Every other kind of document is
-  written as before. Export of the mix works. A writer of this version always writes `file`.
+  passes unread. A target that cannot be read back is refused, whatever is written, except on
+  a platform that never reads documents back (Android's saved documents, which the platform
+  marks `writeOnly`): there the document the tab opened or last saved (a plain Save; its
+  version was checked when it was read or written) and a document its picker made in this save
+  (`created`: Android's picker makes a new one for every save) are written, and any other is
+  refused. An audio folder whose `project.json` is missing or unreadable (a sync cut short) is
+  refused and its sounds kept; a target ZIP naming `project.json` twice, or declaring it past
+  64 MiB compressed or not, is refused unread. Export of the mix works. A writer of this version always writes `file`.
 - **The same or a lower minor**: a field the format does not define is an error naming its
   path (`tracks[1].clips[4].gain: unknown field`).
 - **A lower major**: refused (there is none: schema 1 is the first).
@@ -622,8 +643,8 @@ The examples on this page are read by the real reader in
 A project is untrusted input like any file a user opens ([quality.md](../spec/quality.md),
 Malformed files).
 
-- **ZIP.** zip-gate's metered inflate with the limits above: a part that inflates past its
-  declared size is refused at one byte past it; stored entries (every sound) are checked by
+- **ZIP.** The one reader with the limits above (`unzipAudioPackage`): a part that inflates
+  past its declared size is refused at one byte past it; stored entries (every sound) are checked by
   length and never inflated. No entry name is a path the reader builds a file from: the reader
   refuses every name but the fixed shapes above, so `..`, absolute paths and drive letters
   cannot occur, and a folder's symbolic links are not followed.
@@ -678,7 +699,8 @@ Malformed files).
   the project's `meta` as tags; `check` runs the strict reader and the warnings above.
   `gladoffice audio unpack x.gladaudio x-src.gladaudio` and `pack` turn one form into the
   other, as `design unpack` and `pack` do. A file of a newer minor is read-only for the CLI
-  (README).
+  (README); `unpack` and `pack` refuse one, since entries this version does not know would
+  not be carried over.
 - **Other programs.** A `.gladaudio` is a ZIP of ordinary sound files and one JSON file: any
   program can list the sounds, play them, and rebuild the arrangement from the clip table (four
   numbers a clip) without GladOffice. A program that writes one needs no encoder: it puts the
@@ -754,18 +776,50 @@ own bytes in the project`, `Import audio of an eight-channel take.webm keeps its
 down before it is resampled`, `an eight-channel attachment is mixed down to the mono project
 before it is resampled`.
 
+The fourth review: `packages/audio-core/tests/r3-silence.test.ts`: `a 24 h silent clip at 768
+kHz is one clip`, `each silence has a source of its own`, `a project of 64 tracks of a 24 h
+silence at 768 kHz opens with 64 clips and round-trips`, `a silence cut and moved stays silent,
+also past where a shared buffer would end`, `peaks read a silence as zero beside a sound`;
+`packages/audio-core/tests/r3-webm.test.ts`: `a WebM with a video track after 2 MiB of Void
+padding is a video`, `an audio-only WebM with the same padding is not a video`, `a WebM whose
+clusters come before its Tracks falls back to the bounded codec scan`;
+`apps/audio/tests/r3-channels.test.ts`: `a mono file into an eight-channel project is resampled
+before it is spread`, `an eight-channel file into a mono project is mixed down before it is
+resampled`; `packages/cli/tests/r3-channels.test.ts`: `an eight-channel file into a mono
+document is mixed down before it is resampled`, `a mono file into an eight-channel document is
+resampled before it is spread`.
+
 `packages/platform/tests/package-folder-audio.test.ts` (the third review): `a folder save
 writes the new sounds first, project.json last, and removes old sounds only then`, `files
 GladOffice does not own are never read, written or removed, even when edited between open and
 save`, `a file named media is refused, never removed to make the folder`, `a sound no
 project.json names (a save cut short) is neither read nor counted; the next save removes it`,
-`sizes are checked from the listing before a file is read`, `a sound past 1 GiB unpacks as a
+`sizes are checked from the listing before a file is read`, `a stored sound unpacks as a
 view; two project.json and one past 64 MiB are refused before inflating`, `a file of a newer
 project is never written over, in any format; a missing or other file is`, `a project whose
 version cannot be read, or a file that cannot be read back, is refused, not passed`, `a plain
 Save into an open folder that became a newer project is refused, nothing written`, `Save As a
-WAV over a file holding a newer project is refused by the platform`, `Android: a plain Save
-to the document the tab opened is written; a Save As over an unread one is refused`;
+WAV over a file holding a newer project is refused by the platform`, `a target that cannot be
+read back is written only where the platform never reads documents back: the tab's own
+document, or one its picker made in this save`, `a retried save rewrites a sound a failed
+write left short, and writes project.json only once every sound is verified`, `a package of
+another kind is never written into an audio folder, nor an audio project into another
+package`, `a mimetype larger than a reader reads is refused from the listing, never read`, `the
+ZIP counts only the sounds project.json names, and reads nothing else`, `a target ZIP naming
+project.json twice, or one too large to read for its version, is refused`, `an audio folder
+without a readable project.json is refused and its sounds are kept`;
+`packages/platform/tests/tauri-ai.test.ts`: `Android saves an audio project and a WAV the
+first time: the picker made the document in this save`;
+`packages/audio-core/tests/project-r3-zip.test.ts`: `counts only the sounds project.json names:
+a large leftover take does not refuse it`, `refuses a project.json past 64 MiB from the central
+directory, before inflating it`; `packages/cli/tests/audio-project.test.ts`: `audio unpack and
+pack refuse a project of a newer minor: what this version does not know would be lost`, `a
+package of another kind is never written into an audio project folder`, `a folder whose
+mimetype file is large is not taken for a package, nor read whole`;
+`apps/desktop/src-tauri/src/git_gix_tests.rs`: `an_audio_folder_capture_never_reads_or_stores_the_users_untracked_files`,
+`restoring_an_audio_version_takes_only_the_files_gladoffice_owns`;
+`apps/web/tests/workspace-git-folder.test.ts`: `a restored audio project version packs only the
+files GladOffice owns, never the user's tracked notes`;
 `packages/cli/tests/live.test.ts`: `live save never writes over a file holding an audio project
 of a newer version`.
 

@@ -5,10 +5,11 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  renameSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { unzipSync } from 'fflate'
 import { AudioDoc, keepSourceMedia } from '@gladoffice/audio-core'
@@ -25,6 +26,7 @@ vi.mock('../src/browser-path', async (original) => ({
 }))
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+const REPO = resolve(__dirname, '../../..')
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
 const RATE = 8000
 
@@ -211,8 +213,11 @@ describe('audio projects in the CLI', () => {
     const json = JSON.parse(readFileSync(join(folder, 'project.json'), 'utf8'))
     json.minor = 5
     writeFileSync(join(folder, 'project.json'), JSON.stringify(json))
+    // pack refuses a newer folder (it would lose what this version does not know): zipped here
     const zipped = join(dir, 'zipped.gladaudio')
-    expect((await cli(['audio', 'pack', folder, zipped], dir)).code).toBe(0)
+    const zip = unzipSync(readFileSync(newer))
+    zip['project.json'] = new TextEncoder().encode(JSON.stringify(json))
+    writeFileSync(zipped, packProject(new Map(Object.entries(zip))))
     for (const target of [folder, zipped]) {
       const r = await cli(
         ['audio', 'apply', voice, '--ops', ops(dir, 'o.json', KEEP), '--out', target, '--force'],
@@ -267,6 +272,8 @@ describe('audio projects in the CLI', () => {
     const folder = join(dir, 'unpacked')
     mkdirSync(join(folder))
     writeFileSync(join(folder, 'mimetype'), 'application/vnd.gladoffice.audio+zip')
+    // a project of this version (one without project.json cannot be checked, and is refused)
+    writeFileSync(join(folder, 'project.json'), unzipSync(readFileSync(project))['project.json']!)
     const outside = join(dir, 'outside')
     mkdirSync(outside)
     // a junction on Windows, which needs no administrator
@@ -328,6 +335,72 @@ describe('audio projects in the CLI', () => {
     const edited = await cli(['audio', 'apply', long, '--ops', ops(dir, 'o.json', KEEP)], dir)
     expect(edited.code, edited.stdout).toBe(0)
     expect(edited.json().detail.check.skipped).toBe('This project is too long to mix in memory')
+  })
+
+  it('audio unpack and pack refuse a project of a newer minor: what this version does not know would be lost', async () => {
+    const dir = tempDir()
+    const voice = tone(dir, 'voice.wav', 1, 0.25)
+    const newer = join(dir, 'newer.gladaudio')
+    const make = ['audio', 'apply', voice, '--ops', ops(dir, 'o.json', KEEP), '--out', newer]
+    expect((await cli(make, dir)).code).toBe(0)
+    const zip = unzipSync(readFileSync(newer))
+    const json = JSON.parse(new TextDecoder().decode(zip['project.json']))
+    json.minor = 1
+    json.automation = 'automation.json'
+    zip['project.json'] = new TextEncoder().encode(JSON.stringify(json))
+    zip['automation.json'] = new TextEncoder().encode('{"lanes":[]}')
+    writeFileSync(newer, packProject(new Map(Object.entries(zip))))
+    const folder = join(dir, 'unpacked.gladaudio')
+    const unpacked = await cli(['audio', 'unpack', newer, folder], dir)
+    expect(unpacked.code, unpacked.stdout).not.toBe(0)
+    expect(unpacked.json().message).toContain('read-only')
+    expect(existsSync(folder)).toBe(false)
+    // a newer folder made by hand: pack refuses it as well
+    mkdirSync(folder)
+    for (const [name, bytes] of Object.entries(zip)) {
+      mkdirSync(join(folder, name, '..'), { recursive: true })
+      writeFileSync(join(folder, name), bytes)
+    }
+    const packed = await cli(['audio', 'pack', folder, join(dir, 'packed.gladaudio')], dir)
+    expect(packed.code, packed.stdout).not.toBe(0)
+    expect(packed.json().message).toContain('read-only')
+    expect(existsSync(join(dir, 'packed.gladaudio'))).toBe(false)
+  })
+
+  it('a package of another kind is never written into an audio project folder', async () => {
+    const dir = tempDir()
+    const voice = tone(dir, 'voice.wav', 1, 0.25)
+    const song = join(dir, 'Song.gladaudio')
+    const make = ['audio', 'apply', voice, '--ops', ops(dir, 'o.json', KEEP), '--out', song]
+    expect((await cli([...make, '--folder'], dir)).code).toBe(0)
+    writeFileSync(join(song, 'notes.txt'), 'mine')
+    // the audio project's folder under a document's name: its kind is what its mimetype says
+    const named = join(dir, 'Song.gladdoc')
+    renameSync(song, named)
+    const docx = join(REPO, 'fixtures/docs/02-lists.docx')
+    const r = await cli(
+      ['convert', docx, '--to', 'gladdoc', '--folder', '--out', named, '--force'],
+      dir,
+    )
+    expect(r.code, r.stdout).not.toBe(0)
+    expect(r.json().message).toContain('another kind')
+    expect(readFileSync(join(named, 'notes.txt'), 'utf8')).toBe('mine')
+    expect(readdirSync(named).sort()).toEqual(['media', 'mimetype', 'notes.txt', 'project.json'])
+  })
+
+  it('a folder whose mimetype file is large is not taken for a package, nor read whole', async () => {
+    const dir = tempDir()
+    const voice = tone(dir, 'voice.wav', 1, 0.25)
+    const folder = join(dir, 'Big.gladaudio')
+    const make = ['audio', 'apply', voice, '--ops', ops(dir, 'o.json', KEEP), '--out', folder]
+    expect((await cli([...make, '--folder'], dir)).code).toBe(0)
+    // the right name, then 8 KiB of padding: more than a reader reads of a mimetype
+    writeFileSync(
+      join(folder, 'mimetype'),
+      'application/vnd.gladoffice.audio+zip' + ' '.repeat(8192),
+    )
+    const r = await cli(['audio', 'read', folder], dir)
+    expect(r.code, r.stdout).not.toBe(0)
   })
 
   it('audio render never writes over a project of a newer minor, whatever its format', async () => {

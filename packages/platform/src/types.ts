@@ -704,6 +704,10 @@ export interface BrowserFileHandle {
    */
   ranges?(): Promise<RangeReader | undefined>
   isSameEntry?(other: unknown): Promise<boolean>
+  /** the platform never reads this document back (Android's saved documents) */
+  readonly writeOnly?: true
+  /** the picker made this file in the save that picked it (Android's document picker) */
+  readonly created?: true
   queryPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
   requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
   createWritable(): Promise<{

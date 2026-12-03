@@ -30,8 +30,8 @@ export const readOnlyPackage = (abs: string): CliError =>
     },
   )
 
-/** Refuse to write `bytes` at `abs` over a newer project, or one whose version cannot be read. */
-export async function assertWritable(abs: string, bytes?: Uint8Array | string): Promise<void> {
+/** Refuse to write at `abs` over a newer project, or one whose version cannot be read. */
+export async function assertWritable(abs: string): Promise<void> {
   let folder: boolean
   try {
     folder = lstatSync(abs).isDirectory()
@@ -43,7 +43,7 @@ export async function assertWritable(abs: string, bytes?: Uint8Array | string): 
     ? { kind: 'folder', name, dir: nodeDirectory(abs) }
     : { kind: 'file', name, open: async () => blobReader(await openAsBlob(abs)) }
   try {
-    await assertWritableTarget(target, typeof bytes === 'string' ? undefined : bytes)
+    await assertWritableTarget(target)
   } catch (error) {
     const code = (error as { code?: unknown } | null)?.code
     if (code === 'newer-file' || code === 'newer-package') throw readOnlyPackage(abs)

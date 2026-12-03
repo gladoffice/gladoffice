@@ -15,6 +15,7 @@ const keys: Partial<Record<PlatformErrorCode, ShellKey>> = {
   'newer-package': 'errorNewerPackage',
   'newer-file': 'errorNewerFile',
   'unchecked-target': 'errorUncheckedTarget',
+  'other-kind': 'errorOtherKind',
 }
 
 /**
