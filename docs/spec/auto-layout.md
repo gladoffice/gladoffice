@@ -117,7 +117,9 @@ left-to-right twin` (`layout/convert-group.test.ts`).
   1–24) and `gap` px (finite, ≥ 0) between neighbouring edges, as `arrange` with
   `layout: 'honeycomb'` places them (agent-editors.md, Layout helper). In the editor it is
   stored geometry like any absolute group; the CSS export lays it out again (CSS export,
-  Honeycomb). Ungrouping drops it with the group.
+  Honeycomb). Ungrouping drops it with the group, and so does turning the group to auto
+  layout (the flow lays it out from then on, also after Fix positions;
+  `layout/convert-group.test.ts`: `a hive turned to auto layout is a hive no more`).
 
 ### On children: `layout`
 
@@ -780,24 +782,55 @@ Acceptance (`packages/templates/src/translation-fit-overflow-5.test.ts`):
 A hive group (`honeycomb`, Data model) exports as a CSS grid of hexagons, never as
 absolute boxes (`export/html/hive.ts`). The group's own box follows its parent like any
 child, with `height:auto`. Its inner `div.al-in` becomes `.gl-hive`, a grid of `columns`
-tracks one column pitch wide, its right padding the part of the last cell that reaches
-past its pitch; each cell is its child node in order, `aspect-ratio:1`, as wide as a cell
-(`width` a percentage of its track), the next row pulled up by a negative bottom margin and
-every second cell of a row moved half a row down (`translate`, so a cell's own `transform`
-stays). The cell rules are `!important`, so a flow child's inline `margin: 0px` never wins;
+tracks one column pitch wide, each a percentage of the hive's own width (`(columns − 1)`
+pitches and a cell), never equal parts of the box: the last track reaches past the hive
+when the pitch is wider than a cell (a gap wider than `1/(2√3)` ≈ 28.87 % of a cell), and
+stops short of its right edge otherwise; each cell is its child node, `aspect-ratio:1`, as
+wide as a cell (`width` a percentage of its track), placed in its own slot by its index
+(`grid-area: row/column`, per breakpoint), the next row pulled up by a negative bottom
+margin and every second cell of a row moved half a row down (`translate`, so a cell's own
+`transform` stays). The last row's cells have no bottom margin, and the grid's bottom
+padding (half a row) is there only when that row has a lower cell, so the hive ends where
+the editor's does. The cell rules are `!important`, so a flow child's inline `margin: 0px` never wins;
 a cell that is neither a picture nor a shape keeps its design size, centred in its cell, as
 in the editor; selectors are built with the flow export's `elSel`, which escapes every
-character of an id outside `[A-Za-z0-9_-]`. The grid's bottom padding makes room for that half row. All lengths are
+character of an id outside `[A-Za-z0-9_-]`. The grid's bottom padding makes room for that half row, a share of the group's box (the
+grid's containing block, which percentage padding resolves against). All lengths are
 percentages of the grid, so the hive scales with the window. A picture fills its cell and
 keeps its hexagon as the flow export's stretched mask (Pictures cut to a shape); a shape's
 drawing stretches with its box. It runs over the flow markup (`hiveMarkup`, called by the
 bundle after `flowMarkup`), its rules after the flow's. Below desktop the hive
 collapses: 2 cells a row on a tablet (when it has more), 1 on a phone (each cell at most its
-design width, centred, no offset). No script, no `clip-path: path()` in px. Acceptance
+design width, centred, no offset). No script, no `clip-path: path()` in px. The cell size
+is the pictures' and plain shapes' size (a drawn `path` shape is not a tile and keeps its
+size, as in the editor); a hive of other cells only takes it from the pitch between its
+first two cells' centres. A cell that is neither moves half a row down by its margins, never
+by a `translate` (which would move it by its own height), and keeps its designed proportions
+(`aspect-ratio` width/height; a text's height follows its lines). On desktop the grid spans
+the whole hive, `(columns − 1)` pitches and a cell, from its first cell's top left, even when
+the group's box (its children's bounds) is smaller, as when labels are narrower than their
+cells; below desktop it fits the group's box. The hive never sets a cell's `display` or
+`visibility`: a hidden cell is hidden by the flow export's own rules (`display:none` at the
+breakpoints it is hidden at, its subtree with it), and because every cell has its own slot
+the cells after it keep their columns and rows; a cell hidden everywhere has no node and
+gets no rule. So an entrance's hidden state, a status bar's `display:none` and a hidden
+hive's links stay as the flow left them. On a phone the hive is one column in reading order
+(`grid-area:auto`). An app follows its own breakpoints (Apps): two columns in its tablet
+range (600 to 1,023.98 px), its design's columns above and below it, never a site's phone
+rules. A hive inside a hive is a grid too, each
+hive's rules matching only its own grid. Acceptance
 (`export/html/hive.test.ts`): `a hive exports as a CSS grid with interlocking rows`,
 `a hive collapses to two columns on a tablet and one on a phone`, `a hive's pictures keep
 their hexagon as a stretched mask`, `a hive overrides the cells’ own margins, and keeps any
-other cell its size`, `a hostile element id cannot leave the style sheet`; in a real browser
+other cell its size`, `a hostile element id cannot leave the style sheet`, `a hidden cell
+keeps its place in the hive`, `a hive inside a hive lays out as a grid too`, `a hive of
+labels takes its cell size from their pitch, and staggers them by margin`, `a drawn path in
+a hive keeps its own size`, `a cell hidden on desktop and shown on a tablet keeps its slot on
+desktop`, `an app's hive follows the app's breakpoints, its columns kept below the tablet
+range`, `a hive's permanently hidden cells get no rules`, `a hive whose last row has one cell
+reserves no half row below it`, `a link in a hive hidden on a tablet stays hidden there`,
+`a short hive keeps its pitch and cell size in the export` (the geometry tests compute the boxes the CSS gives in
+design px); in a real browser
 (`e2e/web/flow-export.spec.ts`): `a hive interlocks in the real layout and collapses to one
 column on a phone`. The converter keeps a hive whole: the cut takes it as one
 leaf (`layout/cut.test.ts`: `a hive is one leaf`), so it never becomes a scaled canvas.

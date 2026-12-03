@@ -7,6 +7,7 @@ import {
   NEVER_FLAGS,
   NEVER_HUES,
   NEVER_ITEMS,
+  MASK_CORNERS,
   hueFamily,
 } from '@gladoffice/artboard/agent/style-never'
 import type { ColourValues } from '../../src/items/colour'
@@ -27,13 +28,20 @@ interface Shadowed {
 }
 
 /**
- * The roundest corner an option draws. A circle is not a rounded corner (4.5): on a
- * circle-mask option a value of 0.5 is the circle itself, so only its other `radii` count.
+ * The roundest corner an option draws on cards (`radii.card ?? radius`) and pictures
+ * (`radii.image ?? radius` without a mask or under a rounded-rect one, a corner mask's own
+ * corner, `MASK_CORNERS`, under pill, arch or squircle) (4.5). A circle is not a rounded
+ * corner: a circle-mask picture's 0.5 is the circle itself. Controls (buttons,
+ * badges, inputs) keep their own `radii` and are not counted (owner, 2026-12-02: Bauhaus has
+ * pill controls); the `style` check leaves their plates out the same way.
  */
 function cornerRadius(v: Shadowed): number {
-  if (v.mask !== 'circle') return v.radius ?? 0
-  const all = [v.radius, ...Object.values(v.radii ?? {})]
-  return Math.max(0, ...all.filter((r): r is number => r !== undefined && r !== 0.5))
+  const r = v.radii ?? {}
+  const all = [r.card ?? v.radius]
+  if (!v.mask || v.mask === 'none' || v.mask === 'rounded-rect') all.push(r.image ?? v.radius)
+  // a corner mask draws its own corner on a picture, as the `style` check reads it
+  else all.push(MASK_CORNERS[v.mask])
+  return Math.max(0, ...all.filter((x): x is number => x !== undefined))
 }
 
 /** Why an option breaks a style's never list, or undefined when it does not. */

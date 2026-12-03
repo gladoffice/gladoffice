@@ -3,7 +3,15 @@
 // auto layout, from the cut of layout/cut.ts. Element ids, roles, links and animations are
 // kept; new wrapper groups get ids `<page>-al-<n>`. After converting, the page relayouts
 // at the design width to its design boxes, which `convertPage` checks.
-import type { AutoLayout, CanvasElement, GroupElement, Insets, LayoutChild, LayoutOverride, Page } from '../types'
+import type {
+  AutoLayout,
+  CanvasElement,
+  GroupElement,
+  Insets,
+  LayoutChild,
+  LayoutOverride,
+  Page,
+} from '../types'
 import { cutChildren, responsiveLayout, tilted, type RBox, type RNode, type RSection } from './cut'
 import {
   APP,
@@ -102,7 +110,11 @@ function logical(els: CanvasElement[], before: Map<string, Placed>): CanvasEleme
     const out = { ...e } as CanvasElement
     if (out.layout?.margin && out.layout.margin !== o?.layout?.margin)
       out.layout = { ...out.layout, margin: physicalSides(out.layout.margin, true) }
-    if (out.type === 'group' && out.autoLayout && out.autoLayout !== (o as GroupElement | undefined)?.autoLayout)
+    if (
+      out.type === 'group' &&
+      out.autoLayout &&
+      out.autoLayout !== (o as GroupElement | undefined)?.autoLayout
+    )
       out.autoLayout = { ...out.autoLayout, padding: physicalSides(out.autoLayout.padding, true) }
     if (e.responsive)
       out.responsive = Object.fromEntries(
@@ -947,12 +959,17 @@ function collapseNav(ctx: Ctx, section: GroupElement): GroupElement {
  * content when it lies above every text, else `after` it; with a text over it (more than half
  * of the text), it is a ground that `cover`s the section. Undefined: a ground as designed.
  */
-export function setInPicture(pic: RBox, section: RBox, texts: RBox[]): 'before' | 'after' | 'cover' | undefined {
+export function setInPicture(
+  pic: RBox,
+  section: RBox,
+  texts: RBox[],
+): 'before' | 'after' | 'cover' | undefined {
   const top = pic.y - section.y
   const below = section.y + section.h - (pic.y + pic.h)
   const start = pic.x - section.x
   const end = section.x + section.w - (pic.x + pic.w)
-  if (Math.max(top, below) <= 0.1 * section.h && Math.max(start, end) <= 0.1 * section.w) return undefined
+  if (Math.max(top, below) <= 0.1 * section.h && Math.max(start, end) <= 0.1 * section.w)
+    return undefined
   // a text over it: more than half of the text on the picture (an edge overlap is not)
   const over = (t: RBox) => {
     const w = Math.min(t.x + t.w, pic.x + pic.w) - Math.max(t.x, pic.x)
@@ -1172,10 +1189,10 @@ function withoutIds(page: Page, ids: Set<string>): Page {
  * One group turned to auto layout (the editor's "auto layout" on a selected group): its
  * children cut into rows and columns as the converter does for a section, then laid out at
  * the group's width so its stored geometry stays where it was. The group keeps its id,
- * place, role, link and motion; its children keep theirs.
+ * place, role, link and motion; its children keep theirs; a hive is one no more (the flow lays it out, also after Fix positions).
  */
 export function convertGroup(
-  group: GroupElement,
+  { honeycomb: _hive, ...group }: GroupElement,
   measure: MeasureText,
   opts: { rtl?: boolean; designWidth?: number; kind?: LayoutKind; taken?: Iterable<string> } = {},
 ): GroupElement {
@@ -1224,8 +1241,17 @@ export function convertGroup(
     ...built,
     x: 0,
     y: 0,
-    ...(ctx.rtl && built.autoLayout ? { autoLayout: { ...built.autoLayout, padding: physicalSides(built.autoLayout.padding, true) } } : {}),
-    children: ctx.rtl ? logical(relative(built.children, built.x, built.y), ctx.els) : relative(built.children, built.x, built.y),
+    ...(ctx.rtl && built.autoLayout
+      ? {
+          autoLayout: {
+            ...built.autoLayout,
+            padding: physicalSides(built.autoLayout.padding, true),
+          },
+        }
+      : {}),
+    children: ctx.rtl
+      ? logical(relative(built.children, built.x, built.y), ctx.els)
+      : relative(built.children, built.x, built.y),
     layout: { width: 'fixed' as const, height: 'hug' as const },
   }
   const laid = relayoutPage({ ...page, elements: [draft], autoLayout: auto({}) }, width, measure, {
@@ -1357,7 +1383,9 @@ export function convertPage(
     })
   let draft: Page = {
     ...page,
-    elements: ctx.rtl ? logical(relative([...strips, ...sections], 0, 0), ctx.els) : relative([...strips, ...sections], 0, 0),
+    elements: ctx.rtl
+      ? logical(relative([...strips, ...sections], 0, 0), ctx.els)
+      : relative([...strips, ...sections], 0, 0),
     autoLayout: auto({}),
   }
   // an app screen's tablet layout centres its content column
@@ -1425,7 +1453,9 @@ export function convertPage(
   // hidden elements, and anything the cut left out, stay on the page where they were drawn
   // (absolute, at their place as designed): the converter never drops an element
   const missing = (els: CanvasElement[]): CanvasElement[] =>
-    els.flatMap((e) => (!kept.has(e.id) && !cut.replaced[e.id] ? [e] : e.type === 'group' ? missing(e.children) : []))
+    els.flatMap((e) =>
+      !kept.has(e.id) && !cut.replaced[e.id] ? [e] : e.type === 'group' ? missing(e.children) : [],
+    )
   const extra = missing(page.elements)
     .map((e) => at(ctx, e.id))
     .filter((e): e is CanvasElement => !!e)
@@ -1436,7 +1466,9 @@ export function convertPage(
   }
   const lost = [...ids(page.elements)].filter((id) => !kept.has(id) && !cut.replaced[id])
   if (lost.length)
-    throw new Error(`the conversion would drop ${lost.length} elements (${lost.slice(0, 3).join(', ')})`)
+    throw new Error(
+      `the conversion would drop ${lost.length} elements (${lost.slice(0, 3).join(', ')})`,
+    )
   return {
     page: out,
     wrappers: ctx.wrappers,

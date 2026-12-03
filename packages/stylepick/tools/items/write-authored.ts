@@ -746,6 +746,7 @@ const motion = (
   transition: MotionValues['transition'],
   temperament: Temperament,
   categories?: string[],
+  easing?: MotionValues['easing'],
 ) =>
   opt<MotionValues>(
     id,
@@ -755,6 +756,7 @@ const motion = (
       duration: { heading: dh, text: dt, picture: dp, other: dO },
       stagger,
       emphasis,
+      ...(easing ? { easing } : {}),
       transition,
       reduced: {
         entrance: {
@@ -861,6 +863,9 @@ export const MOTION = [
     null,
     { effect: 'dissolve', duration: 300 },
     { era: -1, nature: -1, fidelity: 1, maturity: 1 },
+    undefined,
+    // every move in 4 visible steps (data/motion.json, the stop-motion personality)
+    'steps(4)',
   ),
   motion(
     'stop-motion-type',
@@ -876,6 +881,7 @@ export const MOTION = [
       'animation-comics-games/experimental-animation',
       'printmaking/print-ephemera',
     ],
+    'steps(4)',
   ),
   motion(
     'showcase-reveal',

@@ -8,7 +8,7 @@
 import { contrast } from '../core/color'
 import type { NeverFlag, NeverHue } from '../items/types'
 import { AA, designTokens, type ColourToken, type Scheme } from '../tokens/tokens'
-import type { PromptStrings, StylePromptData } from './style-prompt'
+import type { PromptScript, PromptStrings, StylePromptData } from './style-prompt'
 
 /** the palette roles of a style's colour sets, in the order prompts list them */
 export const PALETTE_ROLES = [
@@ -138,7 +138,7 @@ function contrastPairs(d: StylePromptData): ContrastPair[] {
 }
 
 /** the contrast large text needs (WCAG AA for 24 px, or 18.7 px bold) */
-const LARGE = 3
+export const LARGE_TEXT = 3
 
 /** a contrast ratio, rounded down so a pair shown at 4.5 really reaches it */
 export const ratioText = (r: number) => (Math.floor(r * 10) / 10).toFixed(1)
@@ -172,10 +172,13 @@ export function typeLines(d: StylePromptData, c: CheckStrings): string[] {
   ]
 }
 
-/** the families and weights a prompt names, Latin roles only: "Syne 700; Inter 400, 700" */
-function fontsText(d: StylePromptData, s: PromptStrings): string {
+/**
+ * the families and weights a prompt names: the Latin roles' and those of the CJK `scripts` the
+ * prompt names faces for, "Syne 700; Inter 400, 700"
+ */
+function fontsText(d: StylePromptData, s: PromptStrings, scripts: readonly PromptScript[]): string {
   const faces = (d.fonts.faces ?? []).filter((f) =>
-    f.roles.some((r) => r === 'heading' || r === 'body' || r === 'accent'),
+    f.roles.some((r) => !r.includes('-') || scripts.includes(r.split('-')[0] as PromptScript)),
   )
   const sep = s.punct.space ? ', ' : '、'
   return faces.length
@@ -207,6 +210,8 @@ export function checkSection(
     names: Record<Scheme, string>
     /** the look-and-fix line; left out where a design guide's review request says it */
     preview: boolean
+    /** the CJK scripts the prompt names faces for, whose faces the font line lists too */
+    scripts: readonly PromptScript[]
   },
 ): string[] {
   const { colon, stop, space } = s.punct
@@ -214,11 +219,19 @@ export function checkSection(
   const k = designTokens(d)
   const colours = o.schemes.map((sc) => {
     const set = d.palette[sc]
+    // one colour in two roles is listed once, with the roles' shares added up
+    const byHex = new Map<string, { hex: string; share?: number }>()
+    for (const r of PALETTE_ROLES.filter((r) => set[r])) {
+      const hex = set[r]!
+      const share = d.area?.[r as PaletteRole]
+      const seen = byHex.get(hex.toUpperCase())
+      if (!seen) byHex.set(hex.toUpperCase(), { hex, ...(share === undefined ? {} : { share }) })
+      else if (share !== undefined) seen.share = (seen.share ?? 0) + share
+    }
     const list = [
-      ...PALETTE_ROLES.filter((r) => set[r]).map((r) => {
-        const share = shareText(d, r, c)
-        return share ? `${set[r]} ${share}` : set[r]
-      }),
+      ...[...byHex.values()].map(({ hex, share }) =>
+        share === undefined ? hex : `${hex} ${fill(c.share, { pct: Math.round(share * 100) })}`,
+      ),
       // the derived colour for text on the main colour, where the palette does not hold it
       ...[k.colour[sc]?.['on-primary']].filter(
         (hex): hex is string =>
@@ -236,7 +249,7 @@ export function checkSection(
       .map((p) => `- ${fill(c.pair, { fg: p.fgHex, bg: p.bgHex, ratio: ratioText(p.ratio) })}`)
   }
   const body = pairLines((p) => p.pass)
-  const large = pairLines((p) => !p.pass && p.ratio >= LARGE)
+  const large = pairLines((p) => !p.pass && p.ratio >= LARGE_TEXT)
   // a button label below AA: the best colour for it, with its ratio, never silence
   const buttons = all
     .filter((p) => p.fg === 'on-primary' && !p.pass)
@@ -249,7 +262,7 @@ export function checkSection(
     `## ${c.title}`,
     d.area && Object.keys(d.area).length ? c.shares : c.colours,
     ...colours,
-    fill(c.fonts, { fonts: fontsText(d, s) }),
+    fill(c.fonts, { fonts: fontsText(d, s, o.scripts) }),
     ...(body.length ? [c.pairs, ...body] : []),
     ...(large.length ? [c.large, ...large] : []),
     ...[...new Set(buttons)],

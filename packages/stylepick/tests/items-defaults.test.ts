@@ -5,9 +5,17 @@ import { ITEMS, type Item, type ItemOption } from '../src/items/types'
 import { buildDefaults } from '../tools/items/build-defaults'
 import { ROOT, readJson } from '../tools/lib/data'
 import { loadItem } from '../tools/lib/items'
+import { readNever } from '../tools/lib/never'
+import { NEVER_HUES } from '@gladoffice/artboard/agent/style-never'
 
 const styles = readJson<{ id: string }[]>('data/styles.json')
 const defaults = readJson<Record<string, Partial<Record<Item, string[]>>>>('data/defaults.json')
+/** the styles whose never list rules out every hue (4.5) */
+const NEUTRAL = new Set(
+  Object.entries(readNever(ROOT))
+    .filter(([, n]) => NEVER_HUES.every((h) => n.hues?.includes(h)))
+    .map(([id]) => id),
+)
 const present = ITEMS.filter((item) => loadItem(item, ROOT))
 
 describe('style defaults', () => {
@@ -16,7 +24,9 @@ describe('style defaults', () => {
     for (const s of styles)
       for (const item of present) {
         const n = defaults[s.id]?.[item]?.length ?? 0
-        if (n < 3 || n > 6) bad.push(`${s.id} ${item}: ${n}`)
+        // a style whose never list rules out every hue has only its own palette (4.5)
+        const min = item === 'colour' && NEUTRAL.has(s.id) ? 1 : 3
+        if (n < min || n > 6) bad.push(`${s.id} ${item}: ${n}`)
       }
     expect(bad).toEqual([])
   })
@@ -99,6 +109,18 @@ describe('style defaults', () => {
   test("a style's own palette is its default colour", () => {
     const bad = styles.filter((st) => defaults[st.id]?.colour?.[0] !== `from-style:${st.id}`)
     expect(bad.map((st) => st.id)).toEqual([])
+  })
+
+  // another style's palette would make design_check read the document as that style (4.5)
+  test("no style offers another style's own palette; a style that never uses a hue keeps its own only", () => {
+    const borrowed = Object.entries(defaults).flatMap(([id, d]) =>
+      (d.colour ?? [])
+        .filter((c) => c.startsWith('from-style:') && c !== `from-style:${id}`)
+        .map((c) => `${id} ${c}`),
+    )
+    expect(borrowed).toEqual([])
+    expect(defaults['e-ink']?.colour).toEqual(['from-style:e-ink'])
+    expect(defaults['monochrome-ui']?.colour).toEqual(['from-style:monochrome-ui'])
   })
 
   // the obvious choices an art director expects (stylepick defaults review, 2026-10-21)

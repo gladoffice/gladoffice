@@ -3,6 +3,8 @@
 import {
   DRAWN_FOOTPRINT,
   PLATE_SHAPES,
+  plateKind,
+  platesOf,
   type CanvasElement,
   type DecoKind,
   type LineElement,
@@ -90,51 +92,19 @@ export const shadowOf = (roles: Roles, s: ShadowValue | undefined) =>
 export const glowOf = (roles: Roles, g: { role: ColourRole; size: number } | undefined) =>
   g && { color: roles[g.role], size: g.size }
 
-/** A rectangle's corners: `radius` (a fraction of the shorter side) as a rounded rectangle, 0 square. */
+/**
+ * A rectangle's corners: `radius` (a fraction of the shorter side) as a rounded rectangle, 0
+ * square. Corners the user set by hand (`adjust` in `custom`) stay, shape and all: a new shape
+ * id would hide them.
+ */
 function writeCorners(el: ShapeElement, radius: number, ctx: WriteCtx): void {
+  if (ctx.skip(el, 'adjust')) return
   put(
     el,
     radius > 0
       ? { shapeId: 'rounded-rect', adjust: { adj: Math.min(50000, Math.round(radius * 100000)) } }
       : { shapeId: 'rect', adjust: undefined },
     ctx,
-  )
-}
-
-const PLATE_DECOS = new Set(['ground', 'accent', 'card'])
-const isPlateShape = (id: string) => (PLATE_SHAPES as readonly string[]).includes(id)
-/** a control is at most this many times as tall as its label's box, */
-const CONTROL_HEIGHT = 4
-/** and at most this many px: a taller bar or panel with one cta is no button (5.8.5) */
-const CONTROL_MAX = 96
-const isIcon = (el: CanvasElement) => el.type === 'image' && el.generated?.kind === 'icon'
-
-/**
- * Whether `group` is a button or a badge (5.8.5, Button and badge plates): its one text is a
- * `cta` (button) or a `tag` (badge), everything else in it is a shape or an icon, and it is
- * control-sized, at most four times as tall as that text's box and at most 96 px. A card
- * holding a cta link is no button.
- */
-export function plateKind(group: CanvasElement): 'button' | 'badge' | null {
-  if (group.type !== 'group') return null
-  const texts = group.children.filter((c) => c.type === 'text')
-  const label = texts.length === 1 ? texts[0]! : null
-  const kind = label?.role === 'cta' ? 'button' : label?.role === 'tag' ? 'badge' : null
-  if (!kind || !label || group.height > Math.min(CONTROL_MAX, CONTROL_HEIGHT * label.height))
-    return null
-  return group.children.every((c) => c === label || c.type === 'shape' || isIcon(c)) ? kind : null
-}
-
-/** the plates of a button or badge: ground, accent or card rectangles covering 80 % of it */
-function platesOf(group: CanvasElement): ShapeElement[] {
-  if (group.type !== 'group' || !plateKind(group)) return []
-  return group.children.filter(
-    (c): c is ShapeElement =>
-      c.type === 'shape' &&
-      PLATE_DECOS.has(c.deco ?? '') &&
-      isPlateShape(c.shapeId) &&
-      Object.keys(c.adjust ?? {}).every((k) => k === 'adj') &&
-      c.width * c.height >= 0.8 * group.width * group.height,
   )
 }
 
@@ -145,7 +115,9 @@ function platesOf(group: CanvasElement): ShapeElement[] {
 export function keepPlateCorners(group: CanvasElement, ctx: WriteCtx): void {
   for (const p of platesOf(group))
     if (!p.plateCorners) {
-      const adj = p.adjust?.adj
+      // as drawn: the renderer and the .glad reader take `adj` up to 50000 (the pill)
+      const raw = p.adjust?.adj
+      const adj = raw === undefined ? undefined : Math.max(0, Math.min(50000, raw))
       const shapeId = p.shapeId as NonNullable<ShapeElement['plateCorners']>['shapeId']
       put(p, { plateCorners: adj === undefined ? { shapeId } : { shapeId, adj } }, ctx)
     }
@@ -160,7 +132,7 @@ export function writePlates(group: CanvasElement, ctx: WriteCtx): void {
   const own = kind ? ctx.style.values.shapes.radii?.[kind] : undefined
   for (const p of platesOf(group)) {
     if (own !== undefined) writeCorners(p, own, ctx)
-    else if (p.plateCorners) {
+    else if (p.plateCorners && !ctx.skip(p, 'adjust')) {
       const { shapeId, adj } = p.plateCorners
       put(p, { shapeId, adjust: adj === undefined ? undefined : { adj } }, ctx)
     }

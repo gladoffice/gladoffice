@@ -228,16 +228,21 @@ export function createPrompts(
 ): (style: string, options: PromptOptions) => Promise<string> {
   return async (style, options) => {
     const path = promptPath(style, options.lang)
+    // a missing file only leaves its part out; a corrupt one is an error, never a quiet gap
+    const optional = <T>(file: string): Promise<Record<string, T>> =>
+      (read(file) as Promise<Record<string, T>>).catch((err: unknown) => {
+        if (err instanceof SyntaxError) throw err
+        return {}
+      })
     const [file, fields, never] = await Promise.all([
       read(path) as Promise<Record<string, StylePromptData>>,
-      // a missing fields file only leaves the prompt without the numbers
-      (read(fieldsPath(style)) as Promise<Record<string, StyleFields>>).catch(
-        (): Record<string, StyleFields> => ({}),
-      ),
-      // and a missing never file the final check without the never items
-      (read(neverSentencesPath(style, options.lang)) as Promise<Record<string, string[]>>).catch(
-        (): Record<string, string[]> => ({}),
-      ),
+      // without the fields file the prompt has no numbers
+      optional<StyleFields>(fieldsPath(style)),
+      // the never sentences only go into the final check, which an AI prompt (not a DESIGN.md,
+      // a user prompt whatever the purpose) leaves out
+      options.purpose === 'ai' && options.kind !== 'designmd'
+        ? ({} as Record<string, string[]>)
+        : optional<string[]>(neverSentencesPath(style, options.lang)),
     ])
     const own = never?.[style]
     const data = file[style] && {

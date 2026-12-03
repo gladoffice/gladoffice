@@ -130,6 +130,21 @@ describe('motion', () => {
     expect(byId(page, 'x').animation).toEqual(old)
   })
 
+  it('stop-motion options enter in four visible steps, never a smooth fade (e-ink)', () => {
+    for (const motion of ['stop-motion', 'stop-motion-type']) {
+      const page = run(
+        [el('head', 0, 100, { role: 'title' }), el('body', 0, 300, { role: 'body' })],
+        resolveStyle('e-ink', { motion }),
+      )
+      for (const id of ['head', 'body'])
+        expect(byId(page, id).animation?.easing, `${motion} ${id}`).toBe('steps(4)')
+    }
+    // a smooth option keeps the effect's own easing
+    expect(byId(run([el('head', 0, 100, { role: 'title' })]), 'head').animation).not.toHaveProperty(
+      'easing',
+    )
+  })
+
   it('sets the transition unless the user chose one', () => {
     expect(run([]).transition).toEqual({ effect: 'cover', duration: 500 })
     expect('transition' in run([], withMotion({ transition: null }))).toBe(false)

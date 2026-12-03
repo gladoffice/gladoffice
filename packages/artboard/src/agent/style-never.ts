@@ -52,6 +52,20 @@ export interface StyleRules {
   style: string
   never: StyleNever
   own: Partial<Record<NeverItem, string>>
+  /** the style's own options could not be read (offline): the fixes say so */
+  ownUnread?: true
+}
+
+/**
+ * The corner of a picture mask that rounds a rectangle's corners, a share of the shorter side;
+ * any other mask (a circle, a blob, a star) is a shape, not a corner. stylepick's never filter
+ * and the `style` check read the same table (stylepick.md 4.5).
+ */
+export const MASK_CORNERS: Readonly<Record<string, number>> = {
+  'rounded-rect': 0.12,
+  squircle: 0.22,
+  pill: 0.5,
+  arch: 0.5,
 }
 
 /** upper bounds (degrees) of the HSL hue of each family, in order; red wraps around */
