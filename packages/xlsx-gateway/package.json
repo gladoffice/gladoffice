@@ -18,6 +18,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/platform": "*",
     "jszip": "^3.10.1",
     "numfmt": "^3.2.6",

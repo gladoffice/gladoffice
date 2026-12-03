@@ -3,6 +3,12 @@
 import { FORMULA_REFERENCE_PATTERN, qualifierMatches } from './xlsx-structure'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { isUnmodeledDefinedName } from './xlsx-defined-names'
+import {
+  readOverrides,
+  readRelationships,
+  withoutSpans,
+  xmlElements,
+} from '@gladoffice/ooxml-repair/opc'
 
 /// '>' is legal inside XML attribute values (sheet names can carry it), so
 /// element scans consume quoted runs atomically instead of using [^>]*.
@@ -279,57 +285,55 @@ export function buildWorksheetPartXml(): string {
 export interface SheetElement {
   readonly xml: string
   readonly name: string
+  readonly sheetId: string | undefined
   readonly hidden: boolean
   readonly relationshipId: string | undefined
 }
 
+/// The workbook's <sheet> elements, read as XML (@gladoffice/ooxml-repair/opc): either
+/// quote, entities decoded, nothing inside a comment or processing instruction.
 export function parseSheetElements(workbookXml: string): SheetElement[] {
-  const elements: SheetElement[] = []
-  for (const match of workbookXml.matchAll(
-    new RegExp(`<sheet\\b${TAG_ATTRIBUTES}(?:/>|>[\\s\\S]*?</sheet>)`, 'g'),
-  )) {
-    const xml = match[0]
-    const name = readAttribute(xml, 'name')
-    if (name === undefined) continue
-    const state = readAttribute(xml, 'state')
-    elements.push({
-      xml,
-      name: decodeAttribute(name),
-      hidden: state === 'hidden' || state === 'veryHidden',
-      // The relationships namespace is conventionally bound to "r", but any
-      // prefix is legal — fall back to whatever prefix the producer chose.
-      relationshipId:
-        readAttribute(xml, 'r:id') ?? /(?:^|\s)[A-Za-z_][\w.-]*:id="([^"]*)"/.exec(xml)?.[1],
-    })
-  }
-  return elements
+  return xmlElements(workbookXml, 'sheet', 'sheets').flatMap(({ attributes, start, end }) => {
+    const name = attributes.get('name')
+    if (name === undefined) return []
+    const state = attributes.get('state')
+    // The relationships namespace is conventionally bound to "r", but any
+    // prefix is legal — fall back to whatever prefix the producer chose.
+    const anyPrefix = [...attributes].find(([key]) => /^[A-Za-z_][\w.-]*:id$/.test(key))
+    return [
+      {
+        xml: workbookXml.slice(start, end),
+        name,
+        sheetId: attributes.get('sheetId'),
+        hidden: state === 'hidden' || state === 'veryHidden',
+        relationshipId: attributes.get('r:id') ?? anyPrefix?.[1],
+      },
+    ]
+  })
 }
 
 export function maxSheetIdInWorkbook(workbookXml: string): number {
   let max = 0
-  for (const match of workbookXml.matchAll(
-    new RegExp(`<sheet\\b${TAG_ATTRIBUTES}\\bsheetId="([0-9]+)"`, 'g'),
-  )) {
-    max = Math.max(max, Number(match[1]))
+  for (const { sheetId } of parseSheetElements(workbookXml)) {
+    if (sheetId !== undefined && /^[0-9]+$/.test(sheetId)) max = Math.max(max, Number(sheetId))
   }
   return max
 }
 
 export function maxRelationshipId(relationshipsXml: string): number {
   let max = 0
-  for (const match of relationshipsXml.matchAll(/\bId="rId([0-9]+)"/g)) {
-    max = Math.max(max, Number(match[1]))
-  }
+  for (const id of relationshipIds(relationshipsXml)) max = Math.max(max, Number(id.slice(3)))
   return max
 }
 
-/// Relationship ids are read quote-agnostically, for the same reason as
-/// pptx-engine's maxRelationshipIdNumber: a .rels part that spells its ids
-/// with single quotes still holds them, so no id may be handed out twice.
-const RELATIONSHIP_ID = /\bId\s*=\s*(["'])rId(\d+)\1/g
-
+/// The rIdN ids of a relationships part, in either quote (pptx-engine's
+/// maxRelationshipIdNumber reads them the same way), so no id is handed out twice.
 function relationshipIds(relationshipsXml: string): Set<string> {
-  return new Set([...relationshipsXml.matchAll(RELATIONSHIP_ID)].map((match) => `rId${match[2]}`))
+  return new Set(
+    readRelationships(relationshipsXml).flatMap(({ id }) =>
+      id !== undefined && /^rId[0-9]+$/.test(id) ? [id] : [],
+    ),
+  )
 }
 
 function firstFreeRelationshipId(used: ReadonlySet<string>): string {
@@ -475,7 +479,7 @@ export function applySheetPlanToWorkbookXml(
 /// Toggles a `<sheet>` element's state attribute. Unhiding also clears
 /// veryHidden — the only way a user reaches such a sheet is on purpose.
 function setSheetStateAttribute(sheetXml: string, hidden: boolean): string {
-  const withoutState = sheetXml.replace(/\s+state="[^"]*"/, '')
+  const withoutState = sheetXml.replace(/\s+state\s*=\s*(?:"[^"]*"|'[^']*')/, '')
   if (!hidden) return withoutState
   return withoutState.replace(/^<sheet\b/, '<sheet state="hidden"')
 }
@@ -492,14 +496,22 @@ export function addWorksheetOverride(contentTypesXml: string, partPath: string):
 /// drawings, charts, comments, tables). Parts covered by a Default extension
 /// mapping have no Override; the call is a no-op for them.
 export function removePartOverride(contentTypesXml: string, partPath: string): string {
-  return contentTypesXml.replace(
-    // part names compare case-insensitively (OPC); the attribute in either quote
-    new RegExp(
-      `<Override\\b[^>]*PartName\\s*=\\s*(["'])/${escapeRegExp(partPath)}\\1[^>]*/>\\s*`,
-      'i',
-    ),
-    '',
+  // part names compare case-insensitively (OPC), escaped or not
+  const wanted = partPath.toLowerCase()
+  const named = (partName: string) =>
+    partName.toLowerCase() === wanted || decodePartName(partName).toLowerCase() === wanted
+  return withoutSpans(
+    contentTypesXml,
+    readOverrides(contentTypesXml).filter((override) => named(override.partName)),
   )
+}
+
+function decodePartName(partName: string): string {
+  try {
+    return decodeURIComponent(partName)
+  } catch {
+    return partName
+  }
 }
 
 export function addWorksheetRelationship(
@@ -515,12 +527,9 @@ export function addWorksheetRelationship(
 }
 
 export function removeRelationshipById(relationshipsXml: string, relationshipId: string): string {
-  return relationshipsXml.replace(
-    // either quote: XML allows Id='rId9' as well as Id="rId9"
-    new RegExp(
-      `<Relationship\\b[^>]*\\sId\\s*=\\s*(["'])${escapeRegExp(relationshipId)}\\1[^>]*/>\\s*`,
-    ),
-    '',
+  return withoutSpans(
+    relationshipsXml,
+    readRelationships(relationshipsXml).filter((rel) => rel.id === relationshipId),
   )
 }
 
@@ -543,23 +552,15 @@ export interface ParsedRelationship {
   readonly external: boolean
 }
 
+/// A relationships part read as XML (@gladoffice/ooxml-repair/opc): any prefix, either
+/// quote, end tags, entities; nothing inside a comment, processing instruction or CDATA.
 export function parseRelationships(relsXml: string): ParsedRelationship[] {
-  const entries: ParsedRelationship[] = []
-  // a commented-out relationship names nothing; an element may close with </Relationship>
-  const live = relsXml.replace(/<!--[\s\S]*?-->/g, '')
-  for (const match of live.matchAll(/<Relationship\b[^>]*?\/?>/g)) {
-    const element = match[0]
-    const type = readAttribute(element, 'Type')
-    const target = readAttribute(element, 'Target')
-    if (type === undefined || target === undefined) continue
-    entries.push({
-      id: readAttribute(element, 'Id'),
-      type: decodeAttribute(type),
-      target: decodeAttribute(target),
-      external: readAttribute(element, 'TargetMode') === 'External',
-    })
-  }
-  return entries
+  return readRelationships(relsXml).map(({ id, type, target, external }) => ({
+    id,
+    type,
+    target,
+    external,
+  }))
 }
 
 /// Inverse of xlsx-drawing-add's relsPathFor; the package-level "_rels/.rels"

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// OpenXML SDK-family producers bind the spreadsheetml namespace to a prefix
 /// (<x:workbook><x:sheets>...), invisible to the text-based patch pipeline's
 /// unprefixed element patterns. Parts are normalized at read time instead:
@@ -41,9 +43,10 @@ export function normalizeOoxmlPartPrefix(xml: string): string {
   if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(prefix)) return xml
 
   const rootTag = root[0]
-  const declarationPattern = new RegExp(`xmlns:${prefix}\\s*=\\s*"([^"]*)"`)
+  // either quote: xmlns:x='…' declares as xmlns:x="…" does
+  const declarationPattern = new RegExp(`xmlns:${prefix}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`)
   const declaration = declarationPattern.exec(rootTag)
-  const uri = declaration?.[1]
+  const uri = declaration?.[1] ?? declaration?.[2]
   if (declaration === null || uri === undefined || !NORMALIZABLE_NAMESPACES.has(uri)) return xml
 
   // Sections where plain text substitution could corrupt content.
@@ -51,8 +54,10 @@ export function normalizeOoxmlPartPrefix(xml: string): string {
   // An existing default binding would capture the de-prefixed elements.
   if (/\sxmlns\s*=\s*["']/.test(xml)) return xml
   // The prefix rebound to another namespace deeper in the tree.
-  for (const other of xml.matchAll(new RegExp(`\\sxmlns:${prefix}\\s*=\\s*"([^"]*)"`, 'g'))) {
-    if (other[1] !== uri) return xml
+  for (const other of xml.matchAll(
+    new RegExp(`\\sxmlns:${prefix}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'g'),
+  )) {
+    if ((other[1] ?? other[2]) !== uri) return xml
   }
 
   const stripped = xml.replaceAll(`<${prefix}:`, '<').replaceAll(`</${prefix}:`, '</')
@@ -67,9 +72,9 @@ export function normalizeOoxmlPartPrefix(xml: string): string {
   // so a root-level binding keeps such additions well-formed.
   if (
     uri === SPREADSHEETML_NAMESPACE &&
-    !new RegExp(`xmlns:r\\s*=\\s*"`).test(ROOT_START_TAG.exec(result)?.[0] ?? '') &&
-    [...result.matchAll(/\sxmlns:r\s*=\s*"([^"]*)"/g)].every(
-      (other) => other[1] === OFFICE_RELATIONSHIPS_NAMESPACE,
+    !/xmlns:r\s*=\s*["']/.test(ROOT_START_TAG.exec(result)?.[0] ?? '') &&
+    [...result.matchAll(/\sxmlns:r\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].every(
+      (other) => (other[1] ?? other[2]) === OFFICE_RELATIONSHIPS_NAMESPACE,
     )
   ) {
     result = result.replace(

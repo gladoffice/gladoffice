@@ -717,7 +717,8 @@ export async function allocatePartPath(
   prefix: string,
   suffix: string,
 ): Promise<string> {
-  const pattern = new RegExp(`^${prefix}(\\d+)${suffix.replace('.', '\\.')}$`)
+  // any letter case: `Chart2.xml` takes the name `chart2.xml` too (OPC)
+  const pattern = new RegExp(`^${prefix}(\\d+)${suffix.replace('.', '\\.')}$`, 'i')
   let max = 0
   for (const path of await pkg.paths()) {
     const match = pattern.exec(path)

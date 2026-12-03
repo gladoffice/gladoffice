@@ -155,6 +155,17 @@ export async function buildSheetsFixture(): Promise<Buffer> {
   zip.file('xl/worksheets/sheet2.xml', sheetsOtherWorksheet)
   zip.file('xl/worksheets/sheet3.xml', sheetsMyWorksheet)
   zip.file('xl/styles.xml', styles)
+  // the chart sits on "My Sheet" (a chart is the part a chart relationship names); its
+  // drawing's name has no number, so drawings added in tests are still drawing1.xml
+  zip.file(
+    'xl/worksheets/_rels/sheet3.xml.rels',
+    sheetsRelationships('drawing', '../drawings/seriesDrawing.xml'),
+  )
+  zip.file('xl/drawings/seriesDrawing.xml', sheetsDrawing)
+  zip.file(
+    'xl/drawings/_rels/seriesDrawing.xml.rels',
+    sheetsRelationships('chart', '../charts/chart1.xml'),
+  )
   zip.file('xl/charts/chart1.xml', sheetsChart)
   zip.file(
     'xl/calcChain.xml',
@@ -209,11 +220,25 @@ const sheetsOtherWorksheet = `<?xml version="1.0" encoding="UTF-8"?>
 </worksheet>`
 
 const sheetsMyWorksheet = `<?xml version="1.0" encoding="UTF-8"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheetData>
     <row r="1"><c r="A1"><v>5</v></c></row>
   </sheetData>
+  <drawing r:id="rId1"/>
 </worksheet>`
+
+const sheetsRelationships = (type: string, target: string) =>
+  '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+  `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${target}"/>` +
+  '</Relationships>'
+
+const sheetsDrawing =
+  '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+  '<xdr:twoCellAnchor><xdr:from><xdr:col>2</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>2</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>' +
+  '<xdr:to><xdr:col>6</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>10</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>' +
+  '<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Chart 1"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr>' +
+  '<xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame>' +
+  '<xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>'
 
 const sheetsChart = `<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart><c:plotArea><c:barChart><c:ser><c:val><c:numRef><c:f>Data!$A$1:$A$2</c:f></c:numRef></c:val></c:ser></c:barChart></c:plotArea></c:chart></c:chartSpace>`
 
