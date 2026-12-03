@@ -606,6 +606,12 @@ jobs:
           browsers: chromium firefox webkit
       - name: Build the style site
         run: bun run build:styles-site
+      # the built-site tests skip without a build; here they must run (docs/testing/ci.md)
+      - name: Built style site tests
+        env:
+          GLADOFFICE_STYLES_SITE_BUILT: '1'
+        working-directory: apps/styles-site
+        run: bunx vitest run tests/build.test.ts
       # the fonts from the site's own origin, the links to pages not written yet as text
       # (e2e/styles-site/help.config.ts)
       - name: Build the Help site

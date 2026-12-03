@@ -284,8 +284,9 @@ and sharing data of Search engines, below.
 themes, with or without today's theme sheet`.
 - **Footer** (owner decision, 2026-11-02). Every page, 404 included, ends with the main
   site's footer (shell.md, Site footer): the GladOffice logo with its wordmark (to the main
-  site's home, `/`), Styles (`aria-current="page"` on every page of the style site), Help, About,
-  Privacy, Licenses and GitHub, with the same labels and addresses as the static pages in
+  site's home, `/`), Styles (`aria-current="page"` on every page of the style site), Help,
+  Licenses, Privacy, About and GitHub (the top bar's order, owner decision 2026-11-20), then
+  the licence line (shell.md, Site footer), with the same labels and addresses as the static pages in
   the page language (Portuguese and Italian take the link labels as the top bar does). It
   is rendered with the top bar by `siteChrome` into `.cache/chrome.json` and placed by
   `src/layouts/Page.astro` after `<main>`; its CSS is the app's `site-footer.css`. It

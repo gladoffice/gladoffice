@@ -144,10 +144,11 @@ export async function useTemplate(card: Locator, options: { timeout?: number } =
 export type IslandKind = Exclude<Kind, PageKind>
 /**
  * A Home create card's accessible name by its action ("New Doc"): the name starts with what the
- * card shows and ends with the action (docs/spec/accessibility.md, Label in name).
+ * card shows and ends with the action (docs/spec/accessibility.md, Label in name). Chinese and
+ * Japanese put a full-width colon with no space before the action ("…：新建文档").
  */
 export function homeCardName(action: string): RegExp {
-  return new RegExp(`: ${action.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
+  return new RegExp(`(?:: |：)${action.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
 }
 
 export async function editor(page: Page, kind: PageKind): Promise<Locator>
