@@ -306,6 +306,34 @@ describe('package rules', () => {
     const rels = relsAfter(repairDocx(parts), parts)
     expect(rels.match(/Id="rId6"/g)).toHaveLength(2)
   })
+
+  it('repair reads each referenced relationship id once', () => {
+    // 20,000 links: a scan of the whole document per id would take minutes
+    const count = 20_000
+    const ids = Array.from({ length: count }, (_, i) => `rId${i + 10}`)
+    const parts = docx(
+      ids
+        .map((id) => `<w:p><w:hyperlink r:id="${id}"><w:r><w:t>x</w:t></w:r></w:hyperlink></w:p>`)
+        .join(''),
+      {
+        'word/_rels/document.xml.rels': documentRels(
+          ids
+            .map(
+              (id) =>
+                `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://a.example/${id}" TargetMode="External"/>`,
+            )
+            .join('') +
+            // a dangling one nothing names is still dropped, one the document names kept
+            '<Relationship Id="rIdGone" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/none.png"/>',
+        ),
+      },
+    )
+    const started = performance.now()
+    const rels = relsAfter(repairDocx(parts), parts)
+    expect(performance.now() - started).toBeLessThan(5_000)
+    expect(rels).not.toContain('rIdGone')
+    expect(rels.match(/TargetMode="External"/g)).toHaveLength(count)
+  })
 })
 
 describe('repairPptx and repairXlsx', () => {

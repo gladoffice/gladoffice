@@ -122,7 +122,7 @@ export function repairPackageParts(
     const used = new Set(all.map(idOf))
     const seen = new Set<string>()
     // the source's references decoded too: r:embed="rId&#49;" names rId1
-    const sourceText = decode(textOf(source) ?? '')
+    const referencedIds = quotedAmong(decode(textOf(source) ?? ''), used)
     let n = 1
     let dirty = false
     for (const r of all) {
@@ -136,14 +136,14 @@ export function repairPackageParts(
       const part = exists(decoded) || !exists(literal) ? decoded : literal
       const stored = external || exists(part)
       // the source names the id in either quote
-      if (!stored && !sourceText.includes(`"${id}"`) && !sourceText.includes(`'${id}'`)) {
+      const referenced = referencedIds.has(id)
+      if (!stored && !referenced) {
         doc.root.kids.splice(doc.root.kids.indexOf(r), 1)
         dirty = true
         continue
       }
       // a duplicate the source references stays: which of the two it means cannot be
       // known, and a new id would point every reference at the other one
-      const referenced = sourceText.includes(`"${id}"`) || sourceText.includes(`'${id}'`)
       if (seen.has(id) && !referenced) {
         while (used.has(`rId${n}`)) n++
         used.add(`rId${n}`)
@@ -217,6 +217,25 @@ export function repairPackageParts(
   }
   return changed
 }
+
+/**
+ * The ids that `text` names in quotes (`"rId1"` or `'rId1'`), read in one pass: an id
+ * holds no quote, so a quoted id is exactly the run between two neighbouring quotes.
+ */
+function quotedAmong(text: string, ids: ReadonlySet<string>): Set<string> {
+  const found = new Set<string>()
+  for (const quote of ['"', "'"]) {
+    for (let at = text.indexOf(quote); at >= 0;) {
+      const next = text.indexOf(quote, at + 1)
+      if (next < 0) break
+      const run = text.slice(at + 1, next)
+      if (ids.has(run)) found.add(run)
+      at = next
+    }
+  }
+  return found
+}
+
 function decodeURIComponentSafe(s: string) {
   try {
     return decodeURIComponent(s)
