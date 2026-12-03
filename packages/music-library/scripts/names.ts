@@ -6,11 +6,11 @@
  * with a stale name. zh-TW is generated from zh, never translated.
  */
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 // the interface's converter, in template-text mode (a path outside its dictionaries)
 import { toTraditional } from '../../../tools/zh-tw.mjs'
-import type { LibraryNames } from '../src/catalog'
+import type { LibraryLyrics, LibraryNames } from '../src/catalog'
 
 export const PACKAGE = join(import.meta.dirname, '..')
 /** The import sources, outside the repository: GLADOFFICE_MUSIC_LIBRARY, or `music-library/`
@@ -52,6 +52,36 @@ export function readTranslations(lang: string, root = PACKAGE): TranslationFile 
   const path = translationPath(lang, root)
   if (!existsSync(path)) return { license: LICENSE, pieces: {} }
   return JSON.parse(readFileSync(path, 'utf8')) as TranslationFile
+}
+
+/**
+ * The served lyrics files (Lyrics in the interface language): per language of
+ * `translations/lyrics/` but English (the pieces' own verse 1), its entries for `ids`;
+ * zh-TW converted from zh. Languages without one are left out.
+ */
+export function lyricsFiles(ids: ReadonlySet<string>, root = PACKAGE): Map<string, LibraryLyrics> {
+  const folder = join(root, 'translations', 'lyrics')
+  const files = new Map<string, LibraryLyrics>()
+  if (!existsSync(folder)) return files
+  for (const file of readdirSync(folder).sort()) {
+    const lang = file.replace(/\.json$/, '')
+    if (lang === 'en' || lang === 'zh-TW' || !file.endsWith('.json')) continue
+    const { pieces } = JSON.parse(readFileSync(join(folder, file), 'utf8')) as LibraryLyrics
+    const own = Object.fromEntries(Object.entries(pieces).filter(([id]) => ids.has(id)))
+    if (!Object.keys(own).length) continue
+    files.set(lang, { license: LICENSE, pieces: own })
+    if (lang === 'zh') {
+      const path = 'packages/music-library/translations/lyrics/zh.json'
+      const traditional = Object.fromEntries(
+        Object.entries(own).map(([id, syllables]) => [
+          id,
+          syllables.map((s) => toTraditional(s, path)),
+        ]),
+      )
+      files.set('zh-TW', { license: LICENSE, pieces: traditional })
+    }
+  }
+  return files
 }
 
 /**

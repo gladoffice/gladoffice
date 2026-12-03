@@ -23,7 +23,7 @@ import {
 } from '../src/catalog'
 import { moodTags, pieceMoods } from '../src/moods'
 import { pieceTags } from '../src/tags'
-import { LICENSE, PACKAGE, namesFiles } from './names'
+import { LICENSE, PACKAGE, lyricsFiles, namesFiles } from './names'
 import { writeTerms } from './terms'
 
 /** one piece per line, so a re-import's diff shows what changed */
@@ -104,12 +104,14 @@ function writeFolder(
       ]),
     ),
   )
+  const lyrics = lyricsFiles(new Set(pieces.map(({ piece }) => piece.id)))
   const catalogText = linesJson(
     {
       license: LICENSE,
       version: 1,
       authors,
       nameLangs: [...names.keys()],
+      ...(lyrics.size ? { lyricLangs: [...lyrics.keys()] } : {}),
       ...(shards.length ? { shards } : {}),
       styles,
     },
@@ -135,6 +137,13 @@ function writeFolder(
     writeFileSync(join(folder, 'i18n', `${lang}.json`), text)
     sizes.names.push({ lang, pieces: Object.keys(file.pieces).length, brotli: brotli(text) })
   }
+  rmSync(join(folder, 'lyrics'), { recursive: true, force: true })
+  if (lyrics.size) mkdirSync(join(folder, 'lyrics'))
+  for (const [lang, file] of lyrics)
+    writeFileSync(
+      join(folder, 'lyrics', `${lang}.json`),
+      linesObject({ license: LICENSE }, 'pieces', file.pieces),
+    )
   return sizes
 }
 

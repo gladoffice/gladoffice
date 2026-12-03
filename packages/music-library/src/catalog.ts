@@ -80,6 +80,8 @@ export interface LibraryCatalog {
   authors: string[]
   /** the languages with an `i18n/<lang>.json` of names and descriptions */
   nameLangs: string[]
+  /** the languages with a `lyrics/<lang>.json` of sung words; absent when none */
+  lyricLangs?: string[]
   /** the shards beside the main files; absent when there is none, and in a shard's own file */
   shards?: LibraryShardRef[]
   /** in display order: by group, then region, then name; empty in a shard's file */
@@ -148,6 +150,12 @@ export function withShardSearch(
 export interface LibraryNames {
   license: string
   pieces: Record<string, [string, string]>
+}
+
+/** `lyrics/<lang>.json` (and `translations/lyrics/`): per piece, one syllable per sung note */
+export interface LibraryLyrics {
+  license: string
+  pieces: Record<string, string[]>
 }
 
 /**

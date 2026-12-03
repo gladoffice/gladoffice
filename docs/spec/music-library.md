@@ -441,6 +441,8 @@ Korea).
 - `i18n/<lang>.json`: names and descriptions in `fr`, `zh`, `zh-TW`, `es`, `ja` and `ko`
   (the template text languages, template-semantics.md, Translations); zh-TW is generated
   from zh with `tools/zh-tw.mjs`'s converter, never translated;
+- `lyrics/<lang>.json`: the sung words of library songs in other languages, listed in the
+  catalogue's `lyricLangs` (Translations, Lyrics in the interface language);
 - `video/`: the Video scores shard (Collections, Video scores): `video/catalog.json`,
   `video/search.json` and `video/i18n/<lang>.json`, shaped as the main files and holding the
   collection's pieces alone. The shard's catalogue has its own `authors` and `nameLangs` and an
@@ -898,6 +900,35 @@ or movement information may make it longer. Names remain short, without surround
 quotation marks; internal quotes around a nickname or subtitle are allowed. The 231
 ready-encoded additions have names and descriptions in
 zh, fr, es, ja and ko; zh-TW is generated from zh.
+
+### Lyrics in the interface language
+
+Owner, 2026-12-03 (Happy Birthday to You): a library song opens with its words in the
+interface language, so the eight verses of a note are never used for languages.
+
+- **Source.** A piece's own verse 1 is its English words. `translations/lyrics/<lang>.json`
+  (`{ license, pieces: { <id>: [syllable, …] } }`) holds the words of one language: one
+  entry per sounding note of the piece's lyric track (the first notes track with a verse 1
+  lyric; its notes in bar order, rests left out), written as the file writes a lyric
+  (`Hap-` begins a word, `-py` ends it, `-kle-` is in the middle, `friend_` holds over the
+  next notes, `""` sings nothing on that note). `en.json` is the English source the
+  translators get; it must equal the pieces' own verse 1. Other languages come only from
+  the translators (AGENTS.md); zh-TW is generated from zh, as the names are.
+- **Served.** `writeIndex` writes `lyrics/<lang>.json` of every language but English for the
+  pieces of the folder, and the catalogue's `lyricLangs` lists them (absent when none).
+- **Opening.** `LibraryFiles.piece(id, lang)` gives the piece with that language's
+  syllables in verse 1 when the catalogue lists `lang` in `lyricLangs` and the file has the
+  piece; otherwise, and for previews (no `lang`), the piece as stored. The lyrics file is
+  fetched once per language, and the code that writes the syllables loads only then.
+  An entry whose length is not the number of notes is ignored. Every way a library piece
+  opens passes the interface language: the library view and Home's music strip and links
+  (`openMusicPiece`), the agent's `openMusicPiece` (control host), and the command line's
+  `music open` / `music_library_open` with `--lang`.
+- Acceptance (`tests/lyrics.test.ts`): `the syllables of a language replace verse 1 and keep
+the other verses`, `an entry of the wrong length leaves the piece as it is`, `the English
+lyrics source is the pieces' own verse 1`, `a piece opens with the lyrics of the interface
+language and falls back to its own`, `the served lyrics files are every language but English,
+for the folder's pieces, zh-TW generated`.
 
 ## Re-orchestration
 

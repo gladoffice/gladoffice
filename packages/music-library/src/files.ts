@@ -9,6 +9,7 @@
  */
 import type {
   LibraryCatalog,
+  LibraryLyrics,
   LibraryNames,
   LibraryPiece,
   LibrarySearchData,
@@ -124,10 +125,25 @@ export class LibraryFiles {
   terms(lang: string): Promise<LibraryTerms | null> {
     return this.json<LibraryTerms>(`terms/${lang}.json`).catch(() => null)
   }
-  /** a piece's `.gladmusic` text (not cached here: the service worker keeps it) */
-  async piece(id: string): Promise<string> {
-    const response = await this.fetcher(musicLibraryUrl(pieceFile(encodeURIComponent(id))))
+  /** the sung words in `lang`, or null when the library has none in it (Lyrics) */
+  async lyrics(lang: string): Promise<LibraryLyrics | null> {
+    const langs = (await this.catalog()).lyricLangs ?? []
+    return langs.includes(lang) ? this.json<LibraryLyrics>(`lyrics/${lang}.json`) : null
+  }
+  /**
+   * a piece's `.gladmusic` text (not cached here: the service worker keeps it); with `lang`,
+   * that language's words in verse 1 when the library has them (Lyrics)
+   */
+  async piece(id: string, lang?: string): Promise<string> {
+    const [response, lyrics] = await Promise.all([
+      this.fetcher(musicLibraryUrl(pieceFile(encodeURIComponent(id)))),
+      lang ? this.lyrics(lang).catch(() => null) : null,
+    ])
     if (!response.ok) throw new Error(`${id}: HTTP ${response.status}`)
-    return response.text()
+    const text = await response.text()
+    const syllables = lyrics?.pieces[id]
+    if (!syllables) return text
+    const { withLyrics } = await import('./lyrics')
+    return withLyrics(text, syllables)
   }
 }
