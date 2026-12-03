@@ -22,6 +22,7 @@
     queueAnchorRange,
   } from '@gladoffice/docs-core/editor/ai-queue-anchors'
   import { setInactiveSelectionShown } from '@gladoffice/docs-core/editor/inactive-selection'
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
   import {
     EDIT_INSTRUCTION_MAX,
     EDIT_QUEUE_MAX,
@@ -286,7 +287,7 @@
     onmousedown={(event) => event.preventDefault()}
     onclick={openFromSelection}
   >
-    {t('aiAskBtn')}{#await import('@gladoffice/ui/svelte/AiMark.svelte')}<span
+    {t('aiAskBtn')}{#await loadAiMark()}<span
         style="display:inline-block;width:14px"
         aria-hidden="true"
       ></span>{:then { default: AiMark }}<AiMark {lang} />{:catch}<!-- no mark -->{/await}

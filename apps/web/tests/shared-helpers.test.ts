@@ -61,6 +61,9 @@ describe("the editors' shared helpers", () => {
       'packages/ui/src/user-name.ts',
       // the lazy dictionary whose labels follow their language (Settings, late strings, lists)
       'packages/ui/src/svelte/reactive-strings.svelte.ts',
+      // the AI mark's loader, which must survive a failed load of the mark's own chunk
+      'packages/ui/src/ai-mark-load.ts',
+      'packages/ui/src/optional-load.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
@@ -76,6 +79,7 @@ describe("the editors' shared helpers", () => {
         imports.every((name) =>
           [
             './index',
+            './optional-load',
             '@gladoffice/ui/toast-bus',
             '@gladoffice/i18n/lazy-strings',
             // in the svelte chunk, which every opening loads

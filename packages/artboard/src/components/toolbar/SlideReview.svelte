@@ -15,6 +15,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { locale } from '../../i18n/locale.svelte'
   import Popover from '../ui/Popover.svelte'
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
 
   /**
    * Check spelling and Translate slide (docs/spec/editors.md): the user's own AI provider
@@ -70,9 +71,7 @@
           class="artboard-tool-btn {open ? 'open' : ''}"
         >
           <Icon icon={SpellCheck} size={14} />
-          {busy
-            ? t('Working…')
-            : t('AI review')}{#await import('@gladoffice/ui/svelte/AiMark.svelte')}<span
+          {busy ? t('Working…') : t('AI review')}{#await loadAiMark()}<span
               style="display:inline-block;width:14px"
               aria-hidden="true"
             ></span>{:then { default: AiMark }}<AiMark

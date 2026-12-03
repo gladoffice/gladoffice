@@ -9,9 +9,10 @@
   import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
   import Icon from './ReviewIcon.svelte'
   import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
   // the decorative AI mark: its width is held while it loads; a failed load leaves the
   // control without it and shows no toast (ai.md, The AI mark)
-  const mark = lazyPart(() => import('@gladoffice/ui/svelte/AiMark.svelte'))
+  const mark = lazyPart(loadAiMark)
   let markFailed = $state(false)
   let props: ReviewProps = $props()
   const t: TFunc = (key, values) => translate(props.lang, key, values)
