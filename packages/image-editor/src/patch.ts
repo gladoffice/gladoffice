@@ -17,7 +17,11 @@ export type Progress = (share: number) => void
  * runs `request` in a patch worker of its own; resolves to the pixels it answers with.
  * Aborting `signal` terminates the worker and rejects as a cancellation.
  */
-async function inWorker(request: PatchRequest, onProgress?: Progress, signal?: AbortSignal): Promise<Uint8ClampedArray> {
+async function inWorker(
+  request: PatchRequest,
+  onProgress?: Progress,
+  signal?: AbortSignal,
+): Promise<Uint8ClampedArray> {
   signal?.throwIfAborted()
   const worker = new Worker(new URL('./patch.worker.ts', import.meta.url), {
     type: 'module',
@@ -79,8 +83,9 @@ export async function fillSelection(
   margin?: number,
   onProgress?: Progress,
   signal?: AbortSignal,
+  smart = fillMode.ai,
 ): Promise<boolean> {
-  if (!fill && fillMode.ai) {
+  if (!fill && smart) {
     const { fillByAi } = await import('./ai-fill')
     signal?.throwIfAborted()
     return fillByAi(p, mask, undefined, onProgress, signal)
@@ -89,7 +94,8 @@ export async function fillSelection(
     p,
     mask,
     patchRegion(mask, p.width, p.height, margin),
-    fill ?? ((picture, hole, onProgress, signal) => inWorker({ picture, hole }, onProgress, signal)),
+    fill ??
+      ((picture, hole, onProgress, signal) => inWorker({ picture, hole }, onProgress, signal)),
     onProgress,
     signal,
   )
@@ -114,7 +120,10 @@ export async function fillIn(
   const data = new Uint8ClampedArray(w * h * 4)
   const crop = new Uint8Array(w * h)
   for (let y = 0; y < h; y++) {
-    data.set(p.data.subarray(((y + y0) * p.width + x0) * 4, ((y + y0) * p.width + x1) * 4), y * w * 4)
+    data.set(
+      p.data.subarray(((y + y0) * p.width + x0) * 4, ((y + y0) * p.width + x1) * 4),
+      y * w * 4,
+    )
     for (let x = 0; x < w; x++) crop[y * w + x] = mask[(y + y0) * p.width + x0 + x] ? 1 : 0
   }
   const result = await fill({ width: w, height: h, data }, crop, onProgress, signal)
@@ -126,7 +135,10 @@ export async function fillIn(
       if (!m) continue
       const to = ((y + y0) * p.width + x0 + x) * 4
       const from = (y * w + x) * 4
-      for (let k = 0; k < 4; k++) p.data[to + k] = Math.round(p.data[to + k]! + ((result[from + k]! - p.data[to + k]!) * m) / 255)
+      for (let k = 0; k < 4; k++)
+        p.data[to + k] = Math.round(
+          p.data[to + k]! + ((result[from + k]! - p.data[to + k]!) * m) / 255,
+        )
     }
   return true
 }
@@ -152,7 +164,8 @@ export async function patchSelection(
   mask: Uint8Array,
   dx: number,
   dy: number,
-  blend: Blend = (picture, hole, shift, onProgress, signal) => inWorker({ picture, hole, shift }, onProgress, signal),
+  blend: Blend = (picture, hole, shift, onProgress, signal) =>
+    inWorker({ picture, hole, shift }, onProgress, signal),
   onProgress?: Progress,
   signal?: AbortSignal,
 ): Promise<boolean> {
@@ -209,7 +222,7 @@ export function selectionRuns(
   const full: number[] = []
   const partial: number[] = []
   for (let y = y0; y < y1; y++)
-    for (let x = x0; x < x1; ) {
+    for (let x = x0; x < x1;) {
       const m = selection[y * width + x]!
       if (m !== 255) {
         if (m) partial.push(y * width + x)
@@ -232,7 +245,11 @@ export function selectionRuns(
 export function patchPreviewPixels(
   { data, width, height }: { data: Uint8ClampedArray; width: number; height: number },
   selection: Uint8Array,
-  { box: [x0, y0, x1], full, partial }: SelectionRuns & { box: readonly [number, number, number, number] },
+  {
+    box: [x0, y0, x1],
+    full,
+    partial,
+  }: SelectionRuns & { box: readonly [number, number, number, number] },
   dx: number,
   dy: number,
   out: Uint8ClampedArray,
@@ -241,7 +258,10 @@ export function patchPreviewPixels(
   // whole pixels at once, for the clamped stretches beside a run (one source pixel each)
   const pixels = new Uint32Array(out.buffer, out.byteOffset, out.length >> 2)
   const one = (x: number, y: number) => {
-    const from = (Math.min(height - 1, Math.max(0, y + dy)) * width + Math.min(width - 1, Math.max(0, x + dx))) * 4
+    const from =
+      (Math.min(height - 1, Math.max(0, y + dy)) * width +
+        Math.min(width - 1, Math.max(0, x + dx))) *
+      4
     const to = ((y - y0) * w + x - x0) * 4
     out[to] = data[from]!
     out[to + 1] = data[from + 1]!

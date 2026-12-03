@@ -7,7 +7,7 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import type { Point } from '../transform'
-import { fitInto, type Pixels } from '../pixels'
+import { fitInto, type Layer, type Pixels } from '../pixels'
 import { bounds } from '../selection'
 import type { Turn } from '../size/turn'
 import { draw } from './canvas'
@@ -55,20 +55,27 @@ export async function finishPatch(ed: EditorState, drag: { from: Point; d: Point
 }
 
 /** Content-aware fill: the selection (or `mask`) filled from the rest of the picture (PatchMatch) */
-export async function contentAwareFill(ed: EditorState, mask: Uint8Array) {
+export async function contentAwareFill(
+  ed: EditorState,
+  target: () => Layer | undefined,
+  mask: Uint8Array,
+  smart: boolean,
+) {
   const { doc } = ed
-  const box = bounds(mask, doc.width, doc.height)
-  if (!box || doc.lockedLayer()) return
   ed.notice = ed.t('patching')
   const signal = ed.cancellable()
   try {
     // the notice paints before the fill's module loads and the work starts
     const [{ fillSelection }] = await Promise.all([import('../patch'), nextPaint()])
     signal.throwIfAborted()
-    const edit = doc.begin('contentAwareFill')
+    const layer = target()
+    if (!layer) return
+    const box = bounds(mask, doc.width, doc.height)
+    if (!box) return
+    const edit = doc.begin('contentAwareFill', layer)
     edit.touch(...box)
     await fillSelection(
-      doc.layer.pixels,
+      layer.pixels,
       mask,
       undefined,
       undefined,
@@ -76,6 +83,7 @@ export async function contentAwareFill(ed: EditorState, mask: Uint8Array) {
         ed.notice = ed.t('patchingShare', { percent: ed.percent(share) })
       },
       signal,
+      smart,
     )
     // a cancelled fill records no step and leaves the layer as it was
     doc.commit(edit)
@@ -83,6 +91,7 @@ export async function contentAwareFill(ed: EditorState, mask: Uint8Array) {
   } catch (error) {
     ed.notice = isPlatformCancellation(error) ? '' : ed.t('patchFailed')
   } finally {
+    if (ed.notice === ed.t('patching')) ed.notice = ''
     if (ed.longJob?.signal === signal) ed.longJob = null
     draw(ed)
   }

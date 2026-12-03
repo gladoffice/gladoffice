@@ -18,7 +18,7 @@ function context(doc: PictureDoc): ToolContext {
     brush: { size: 4, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
-    track: <T>(work: Promise<T>) => work,
+    track: (edit) => (typeof edit === 'function' ? Promise.resolve(edit()) : edit),
     async quiesce(this: { busy: boolean }) {
       this.busy = true
     },

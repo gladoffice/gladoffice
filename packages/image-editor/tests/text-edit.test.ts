@@ -380,10 +380,10 @@ describe('a text layer holds only its text', () => {
     expect(layer.text!.spec.value).toBe('Hello')
   })
 
-  it("a filter or the Pen's Fill path on a text layer rasterizes it in the same step", () => {
+  it('a filter on a text layer rasterizes it in the same step', () => {
     const { doc, layer } = withText()
     const steps = doc.history.steps.length
-    doc.edit('fillPath', (p) => p.data.set([0, 0, 255, 255], 0), undefined, [0, 0, 1, 1])
+    doc.edit('blur', (p) => p.data.set([0, 0, 255, 255], 0), undefined, [0, 0, 1, 1])
     expect(doc.history.steps.length).toBe(steps + 1)
     expect(layer.text).toBeUndefined()
     doc.undo()

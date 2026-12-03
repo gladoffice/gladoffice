@@ -6,6 +6,7 @@
 // drawn (Ctrl/⌘+Shift+Z puts it back); Escape ends the path open.
 // The work path becomes a selection (Enter), a fill or a stroke in the foreground colour, or a
 // shape layer (Make shape; Layer model › Shape layers).
+import { capturePaintTarget } from '../editor/lock'
 import { lateText } from '../late/strings.svelte'
 import { Stroke } from '../paint'
 import type { Pending } from '../pending'
@@ -95,7 +96,13 @@ export const pen: ToolFactory = (ctx) => {
       const path = state.path
       const first = path?.anchors[0]
       const corner = (): Anchor => ({ x: p.x, y: p.y, in: null, out: null, smooth: false })
-      if (drawing && path && first && path.anchors.length >= 2 && near(ctx.view, [first.x, first.y], [p.x, p.y])) {
+      if (
+        drawing &&
+        path &&
+        first &&
+        path.anchors.length >= 2 &&
+        near(ctx.view, [first.x, first.y], [p.x, p.y])
+      ) {
         path.closed = true
         drawing = false
         drag = { kind: 'close', anchor: first, pulled: false }
@@ -183,11 +190,23 @@ export const pen: ToolFactory = (ctx) => {
       const points = outline()
       const { doc } = ctx
       if (!points) return
-      if (doc.layer.kind) return ctx.notice(ctx.t('noPixels'))
+      const target = capturePaintTarget(ctx)
+      const color = ctx.rgb('foreground')
       drawing = false
       const mask = lassoMask(doc.width, doc.height, points)
-      if (doc.selection) for (let q = 0; q < mask.length; q++) mask[q] = Math.round((mask[q]! * doc.selection[q]!) / 255)
-      doc.edit('fillPath', (pixels) => fillSelected(pixels, mask, ctx.rgb('foreground')), undefined, boxOf(points, 1, doc.width, doc.height))
+      if (doc.selection)
+        for (let q = 0; q < mask.length; q++)
+          mask[q] = Math.round((mask[q]! * doc.selection[q]!) / 255)
+      void ctx.track(() => {
+        const layer = target()
+        if (layer)
+          doc.edit(
+            'fillPath',
+            (pixels) => fillSelected(pixels, mask, color),
+            layer,
+            boxOf(points, 1, doc.width, doc.height),
+          )
+      })
       changed()
     },
     stroke() {
@@ -217,7 +236,9 @@ export const pen: ToolFactory = (ctx) => {
       const { doc, colors, brush } = ctx
       const lang = ctx.lang ?? 'en'
       const paths = [structuredClone({ anchors: path.anchors, closed: path.closed })]
-      const name = numbered(doc, (n) => lateText(lang, 'shapeLayerName', { shape: lateText(lang, 'shapeName'), n }))
+      const name = numbered(doc, (n) =>
+        lateText(lang, 'shapeLayerName', { shape: lateText(lang, 'shapeName'), n }),
+      )
       addShapeLayer(
         doc,
         {
@@ -271,7 +292,11 @@ export const pen: ToolFactory = (ctx) => {
           c.fill()
           c.stroke()
         }
-      markAnchors(c, view, path.anchors.map((a): Point => [a.x, a.y]))
+      markAnchors(
+        c,
+        view,
+        path.anchors.map((a): Point => [a.x, a.y]),
+      )
     },
   }
   return handler

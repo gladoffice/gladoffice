@@ -2,6 +2,7 @@
 // The image editor's state (docs/spec/image-editor.md, Code layout): what `ImageEditor.svelte`
 // keeps for its life, created once by the component. The modules beside it act on it.
 import { untrack, type Component } from 'svelte'
+import { landed } from './pointer'
 import { IS_MAC } from '@gladoffice/i18n'
 import type { PictureDoc } from '../doc'
 import type { Step, TileEdit } from '../history'
@@ -143,7 +144,7 @@ export class EditorState {
   /** Rectangle select's drag, in picture pixels */
   marquee: { mode: SelectMode; from: Point; to: Point } | null = null
   /** the outline Lasso, Patch and Content-aware fill are drawing */
-  lasso: { mode: SelectMode; points: Point[] } | null = null
+  lasso: { mode: SelectMode; points: Point[]; target?: () => Layer | undefined } | null = null
   /** Patch's drag from the selection to its source, and the offset so far */
   patchDrag: { from: Point; d: Point } | null = null
   frame = 0
@@ -184,7 +185,7 @@ export class EditorState {
       typeof edit !== 'function'
         ? edit
         : this.pending.size
-          ? Promise.allSettled(this.pending).then(() => edit())
+          ? landed(this, { earlier: [...this.pending], holders: true }).then(edit)
           : Promise.resolve(edit())
     this.pending.add(work)
     const done = () => void this.pending.delete(work)

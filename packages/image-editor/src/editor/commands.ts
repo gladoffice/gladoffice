@@ -125,31 +125,26 @@ export function pendingOp(ed: EditorState): Pending | null {
 /** a pointer gesture under way (a stroke, an outline, a drag) */
 const gesture = (ed: EditorState) =>
   Boolean(ed.pointerTool || ed.stroke || ed.marquee || ed.lasso || ed.patchDrag)
-/** Ctrl/⌘+Z, Edit › Undo and the hosts' Undo: inside a pending operation its last adjustment, else the last step */
-export function undo(ed: EditorState) {
-  // a long action is writing its step
+/** Undo and Redo follow a pending operation's adjustments, then the document history. */
+function stepHistory(ed: EditorState, direction: 'undo' | 'redo') {
   if (ed.busy) return
-  const pending = pendingOp(ed)
-  if (pending) {
-    pending.undo()
-    return draw(ed)
+  const step = () => {
+    const pending = pendingOp(ed)
+    if (pending) {
+      if (direction === 'undo' || pending.canRedo) pending[direction]()
+      return draw(ed)
+    }
+    if (gesture(ed)) {
+      if (direction === 'undo') dropGesture(ed)
+      return
+    }
+    ed.handler?.cancel?.()
+    ed.doc[direction]()
   }
-  if (gesture(ed)) return dropGesture(ed)
-  ed.handler?.cancel?.()
-  ed.doc.undo()
+  return ed.pending.size ? ed.track(step) : step()
 }
-/** Ctrl/⌘+Shift+Z, Ctrl+Y: inside a pending operation its adjustment stepped back, else the step undone */
-export function redo(ed: EditorState) {
-  if (ed.busy) return
-  const pending = pendingOp(ed)
-  if (pending) {
-    if (pending.canRedo) pending.redo()
-    return draw(ed)
-  }
-  if (gesture(ed)) return
-  ed.handler?.cancel?.()
-  ed.doc.redo()
-}
+export const undo = (ed: EditorState) => stepHistory(ed, 'undo')
+export const redo = (ed: EditorState) => stepHistory(ed, 'redo')
 
 // ---- choosing tools ----
 /** another tool: what is pending is applied first, without a question (Pending operations) */

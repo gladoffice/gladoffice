@@ -8,7 +8,7 @@ import { insideQuad, type Quad } from '../transform'
 import { pinch, step, toPicture, zoomAbout, type Fingers } from '../view'
 import { contentAwareFill, finishPatch } from './actions'
 import { draw, marqueeQuad, mover, recomposite } from './canvas'
-import { refusesLocked } from './lock'
+import { capturePaintTarget, refusesLocked } from './lock'
 import { closePopups } from './popups'
 import { deselect, endPress, insideSelection, select } from './select'
 import type { EditorState } from './state.svelte'
@@ -80,48 +80,52 @@ export async function landed(
     press = true,
     holders = false,
     signal,
-  }: { press?: boolean; holders?: boolean; signal?: AbortSignal } = {},
+    owner,
+    earlier,
+  }: {
+    press?: boolean
+    holders?: boolean
+    signal?: AbortSignal
+    owner?: string
+    earlier?: Promise<unknown>[]
+  } = {},
 ): Promise<void> {
+  // A tracked command can wait for its predecessors and an already held press.
+  // Later commands (including the worker part of a later release) may depend on it.
+  if (earlier && press && ed.lastPointer && held(ed)) earlier.push(onPointerUp(ed, ed.lastPointer))
   for (;;) {
     signal?.throwIfAborted()
-    if (press && ed.lastPointer && held(ed))
-      await untilAborted(onPointerUp(ed, ed.lastPointer), signal)
-    else if (ed.pending.size) await untilAborted(Promise.allSettled([...ed.pending]), signal)
-    else {
-      finishPending(ed)
-      if (ed.pending.size) continue
-      if (!holders || !ed.busy) return
-      await new Promise((resolve) => setTimeout(resolve, 100))
+    if (press && ed.lastPointer && held(ed)) {
+      const up = onPointerUp(ed, ed.lastPointer)
+      if (!earlier || held(ed)) await untilAborted(up, signal)
+      continue
     }
+    const waiting = earlier ? earlier.splice(0) : [...ed.pending]
+    if (waiting.length) {
+      await untilAborted(Promise.allSettled(waiting), signal)
+      continue
+    }
+    const text = finishPending(ed)
+    if (text) {
+      await untilAborted(text, signal)
+      continue
+    }
+    if (!earlier && ed.pending.size) continue
+    if (!holders || !ed.busy) {
+      if (owner) ed.hold(owner)
+      return
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100))
   }
 }
 
-/**
- * A long action's start (an agent's batch, a filter): what is under way ends and lands and no
- * other long action holds the editor (`landed`); only then does `owner` hold it, so nothing
- * before joins what it does. Stopped by `signal` while it waits: nothing is held.
- */
-export async function quiesce(
+/** Finish earlier work and take the hold in the same turn as the last press check. */
+export function quiesce(
   ed: EditorState,
   owner: string,
-  {
-    signal,
-    press = true,
-    earlier,
-  }: { signal?: AbortSignal; press?: boolean; earlier?: readonly Promise<unknown>[] } = {},
+  options: { signal?: AbortSignal; press?: boolean; earlier?: Promise<unknown>[] } = {},
 ): Promise<void> {
-  if (earlier) {
-    // A tracked action waits for its predecessors. The live set now includes the action
-    // itself and may include later inputs that depend on it.
-    if (press && ed.lastPointer && held(ed)) await onPointerUp(ed, ed.lastPointer)
-    await Promise.allSettled(earlier)
-    await finishPending(ed)
-    while (ed.busy) await new Promise((resolve) => setTimeout(resolve, 100))
-  } else {
-    do await landed(ed, { press, holders: true, signal })
-    while (ed.busy || ed.pending.size)
-  }
-  ed.hold(owner)
+  return landed(ed, { ...options, owner, holders: true })
 }
 
 function local(ed: EditorState, e: PointerEvent | WheelEvent | MouseEvent): [number, number] {
@@ -289,7 +293,11 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     return
   }
   if (tool === 'lasso' || tool === 'patch' || tool === 'contentAwareFill') {
-    ed.lasso = { mode, points: [[px, py]] }
+    ed.lasso = {
+      mode,
+      points: [[px, py]],
+      target: tool === 'contentAwareFill' ? capturePaintTarget(ed.ctx) : undefined,
+    }
     return
   }
   if (tool === 'selectRect') {
@@ -493,12 +501,13 @@ async function release(ed: EditorState, e: PointerEvent) {
     } else select(ed, rectMask(doc.width, doc.height, ax!, ay!, bx!, by!), m.mode)
   }
   if (ed.lasso) {
-    const { mode, points } = ed.lasso
+    const { mode, points, target } = ed.lasso
     ed.lasso = null
     if (ed.tool === 'contentAwareFill') {
       // the outline's inside is filled at once; the selection stays as it was
       draw(ed)
-      if (points.length >= 3) await contentAwareFill(ed, lassoMask(doc.width, doc.height, points))
+      if (points.length >= 3)
+        await contentAwareFill(ed, lassoMask(doc.width, doc.height, points), target)
     } else if (points.length < 3) {
       if (mode === 'replace') deselect(ed)
       else draw(ed)

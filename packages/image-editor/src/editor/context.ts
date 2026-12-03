@@ -5,7 +5,7 @@ import type { CommandDef, ToolContext } from '../tools/context'
 import { draw, recomposite } from './canvas'
 import { quiesce } from './pointer'
 import { choose, enterMode, exitMode, pendingOp, redo, settle, undo } from './commands'
-import { hexRgb, select, setSelection } from './select'
+import { endPress, hexRgb, select, setSelection } from './select'
 import type { EditorState } from './state.svelte'
 
 export function makeContext(ed: EditorState): ToolContext {
@@ -24,11 +24,12 @@ export function makeContext(ed: EditorState): ToolContext {
       return ed.busy
     },
     hold: ed.hold,
-    quiesce: (owner, trackedInput) =>
-      quiesce(ed, owner, {
-        press: trackedInput !== 'release',
-        earlier: trackedInput && [...ed.pending],
-      }),
+    quiesce: (owner, trackedInput) => {
+      // The dab or outline is complete. Its worker can queue behind a command that
+      // forced this release. The pointer dispatcher still tracks the whole release.
+      if (trackedInput === 'release') endPress(ed)
+      return quiesce(ed, owner, { earlier: trackedInput && [...ed.pending] })
+    },
     track: ed.track,
     release: (owner) => {
       ed.release(owner)
@@ -61,7 +62,7 @@ export function makeContext(ed: EditorState): ToolContext {
         props,
         replaced: options?.replaced,
       }
-      ed.dialogCentred = false
+      ed.dialogCentred = options?.centred ?? false
       ed.dialogModal = options?.modal ?? false
       // on a phone the Layers sheet would cover a dialog opened from it (Layer style, adjustment layers)
       ed.layersOpen = false

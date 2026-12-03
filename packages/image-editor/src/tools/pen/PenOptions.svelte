@@ -22,7 +22,7 @@
   type="button"
   class="pe-text-button"
   disabled={!ready}
-  onclick={() => void ctx.track(() => tool.fill())}
+  onclick={() => tool.fill()}
   data-pe-pen-fill>{ctx.t('fillPath')}</button
 >
 <button

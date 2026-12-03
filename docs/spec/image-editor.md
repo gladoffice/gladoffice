@@ -321,9 +321,9 @@ colour and size and undo brings the text back`.
   2026-11-24; Photoshop's and Photopea's type layers): as a shape layer (Layer model ›
   Shape layers, Rasterizing), a press of a tool that would change its pixels asks first
   "This text layer must be rasterized before proceeding. Its text will no longer be
-  editable." with Cancel and Rasterize, and every other pixel edit (the Pen's Fill path
-  and Stroke path, filters, adjustments, warps, Delete, Fill, Cut, Remove background,
-  Merge down into it, the AI's pixel ops) rasterizes it in its own undo step, in the same
+  editable." with Cancel and Rasterize. Fill commands also ask before painting (Busy).
+  Other pixel edits (the Pen's Stroke path, filters, adjustments, warps, Delete, Cut, Remove background,
+  Merge down into it, the AI's pixel ops) rasterize it in its own undo step, in the same
   one place (`PictureDoc.begin`). The shape tools and the Pen's Make shape make their own
   layer, and a path stays a work path, so neither draws into a text. Moving a text layer
   without a selection (a drag, nudges, a free transform whose frame only moved, the AI's
@@ -387,7 +387,7 @@ layer`, `a click with the Text tool on a text layer reopens its text and setting
   `editing a text redraws its layer in one undo step that brings back the old text`, `Escape
 or an empty text leaves the text layer as it was`, `a moved text reopens where it is now`,
   `a duplicate of a text layer is a text layer`, `a pixel tool on a text layer asks to rasterize
-it`, `a filter or the Pen's Fill path on a text layer rasterizes it in the same step`, `a
+it`, `a filter on a text layer rasterizes it in the same step`, `a
 move keeps a text layer`, `a scaled, turned or flipped text stays a text layer with its
 transform`, `undo of a text's transform brings back its old source`, `a distorted text is
 rasterized in its step`, `every drawing of a text applies its transform`, `editing a
@@ -1424,9 +1424,9 @@ thumbnails, the history's tiles, export and the AI see its pixels unchanged.
   generalised): "This shape layer must be rasterized before proceeding. Its shape will no
   longer be editable." with **Cancel** and **Rasterize** (the primary, focused; Enter
   rasterizes, Escape cancels). Rasterize is one undo step "Rasterize layer" (undo brings the
-  shape back); the press itself paints nothing (as in Photoshop), the next press paints. Every
+  shape back); the press itself paints nothing (as in Photoshop), the next press paints. Fill commands use the same question (Busy). Every
   other pixel edit of a shape layer without a press (filters, adjustments, warps, Delete,
-  Fill, Cut, Apply mask, Merge down into it, the Pen's Fill path and Stroke path, the AI's
+  Cut, Apply mask, Merge down into it, the Pen's Stroke path, the AI's
   ops) rasterizes it in its own undo step: `PictureDoc.begin` drops the layer's shape (or a text layer's source) when
   the edit's step is made and the step brings it back on undo (one place, as the lock).
   Changing the picture's size (crop, image and canvas size, rotate the image) rasterizes
@@ -2015,9 +2015,15 @@ one chunk on use; the worker side stays out`.
       drop's decode, Add picture, Make shape, a release still running such as Patch's,
       Rasterize, which acts on the layer active at the click after the restyles before it); a
       PDF page chooser replaced (before it shows too) or closed answers Cancel, so no import
-      waits for it; a press while a release still runs is not taken. A fill requested while a
-      paste decodes edits the pasted layer once it arrives. A following Save includes the
-      fill, including one drawn with the Content-aware fill or Spot healing brush tool. In this
+      waits for it; a press while a release still runs is not taken. Fills (colour, bucket, Pen path, content-aware and Spot healing)
+      keep the layer or layer mask, colour, tool settings and selected or drawn region from
+      the request. A selection command closes an unfinished selection outline before reading
+      its mask. Earlier work lands first. The fill checks its original target for a lock or
+      editable source when it runs, asks to rasterize an editable source, and records the
+      current pixels and bounds for Undo. Changing the canvas geometry (including a turn
+      that keeps its size) or removing the target cancels a waiting fill or Rasterize.
+      A following Save includes the fill even when an earlier paste added a layer above it.
+      Undo and Redo requested while edits are landing wait for them before stepping. In this
       order, again until nothing is left: the press held ends first, as its release would,
       through the tool's own path (a stroke committed as painted so far, a tool's `up` such as
       Blur's, the press's selection step such as the wand's, Move's drag rendered before a
@@ -2037,8 +2043,8 @@ one chunk on use; the worker side stays out`.
       held press. The Brush's Rasterize question, like the Layer menu's row, acts on the layer
       it was asked for after its pending restyle lands. _Start:_ a long action
       first **quiesces** (`quiesce`: landed, and no other long action holds the editor; an
-      agent's batch and Repeat Filter alike, Repeat Filter one after another); only then does
-      it hold the lock and open its undo group, so nothing earlier joins it. A run stopped while
+      agent's batch and Repeat Filter alike, Repeat Filter one after another). After each wait
+      it checks again for a held press before taking the lock and opening its undo group, so nothing earlier joins it. A run stopped while
       it waits (for a held tool's release too) holds nothing and applies nothing. _While held:_
       the whole editor is inert but what is marked `data-busy-exempt` (the job's notice with its
       Cancel, Smart Upscale & Enhance's and Remove Background's dialogs; `inertExcept`), which
@@ -2049,12 +2055,26 @@ one chunk on use; the worker side stays out`.
       and drops are refused.
 
       Busy acceptance (`tests/busy.test.ts`):
-      - `Paint bucket fills the pasted layer before Save`
-      - `Fill with foreground fills the pasted layer before Save`
-      - `Fill path fills the pasted layer before Save`
-      - `Content-aware fill fills the pasted layer before Save`
-      - `Content-aware fill outline fills the pasted layer before Save`
-      - `Spot healing brush fills the pasted layer before Save`
+      - `Paint bucket fills its original layer after paste and before Save`
+      - `Fill with foreground fills its original layer after paste and before Save`
+      - `Fill path fills its original layer after paste and before Save`
+      - `Content-aware fill fills its original layer after paste and before Save`
+      - `Content-aware fill outline fills its original layer after paste and before Save`
+      - `Spot healing brush fills its original layer after paste and before Save`
+      - `Spot healing cancels after a quarter turn while paste decodes`
+      - `a half turn cancels a waiting Rasterize`
+      - `removing the requested layer cancels a waiting fill`
+      - `Content-aware fill finishes a Brush stroke started while Copy is pending`
+      - `Undo waits for Spot healing and preserves the earlier Brush edit`
+      - `a waiting colour fill records the pixels of a Brush stroke started during Copy`
+      - `a held Spot healing dab queues behind the fill that releases it`
+      - `Redo waits for a pending fill before stepping`
+      - `Paint bucket asks about its original layer when it becomes editable before the fill`
+      - `Paint bucket checks the original layer lock when its click lands`
+      - `Content-aware fill uses the polygon closed by the command`
+      - `Paint bucket keeps its clicked region when the underlying colours change`
+      - `Fill keeps its requested selection and colour after deselect`
+      - `Fill path keeps the requested triangle when another path starts`
       - `Layer menu Rasterize waits for the font and keeps the restyled text pixels`
       - `Brush confirmation Rasterize waits for the font and keeps the restyled text pixels`
       - `a second Patch press is ignored while Save waits for the first release`

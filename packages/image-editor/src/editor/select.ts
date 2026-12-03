@@ -12,6 +12,7 @@ import {
 } from '../selection'
 import { draw, rebuildAnts } from './canvas'
 import type { Key } from '../i18n'
+import { capturePaintTarget } from './lock'
 import { settle } from './commands'
 import type { EditorState } from './state.svelte'
 
@@ -80,10 +81,16 @@ export const hexRgb = (hex: string): [number, number, number] => [
   parseInt(hex.slice(5, 7), 16),
 ]
 /** Alt+Backspace and Ctrl+Backspace: the selection (or the layer) filled with a colour */
-export const fillWith = (ed: EditorState, which: 'foreground' | 'background') =>
-  ed.track(() =>
-    ed.doc.edit('stepFill', (p) => fillSelected(p, ed.doc.selection, ed.ctx.rgb(which))),
-  )
+export function fillWith(ed: EditorState, which: 'foreground' | 'background') {
+  settle(ed)
+  const target = capturePaintTarget(ed.ctx)
+  const selection = ed.doc.selection
+  const color = ed.ctx.rgb(which)
+  return ed.track(() => {
+    const layer = target()
+    if (layer) ed.doc.edit('stepFill', (p) => fillSelected(p, selection, color), layer)
+  })
+}
 export const layerViaCopy = (ed: EditorState) =>
   ed.doc.addLayer(
     copySelected(ed.doc.layer.pixels, ed.doc.selection),

@@ -2,7 +2,8 @@
 // Paint bucket (docs/spec/image-editor.md, Paint tools): a click fills, with the foreground
 // colour, the pixels within the tolerance of the clicked colour, connected to it or everywhere,
 // inside the selection; All layers compares against the visible picture.
-import { fillSelected, selectByColor } from '../selection'
+import { capturePaintTarget } from '../editor/lock'
+import { bounds, fillSelected, selectByColor } from '../selection'
 import type { ToolFactory, ToolHandler } from './context'
 import BucketOptions from './paint/BucketOptions.svelte'
 
@@ -29,25 +30,29 @@ export const bucket: ToolFactory = (ctx): BucketHandler => {
     state,
     cursor: 'crosshair',
     options: BucketOptions,
-    down: (p) =>
-      ctx.track(() => {
-        const { doc } = ctx
-        const area = selectByColor(
-          state.allLayers ? ctx.snapshot() : doc.layer.pixels,
-          p.x,
-          p.y,
-          state.tolerance,
-          state.contiguous,
-        )
-        const k = state.opacity / 100
-        let any = false
-        for (let i = 0; i < area.length; i++) {
-          if (!area[i]) continue
-          area[i] = Math.round(area[i]! * k * (doc.selection ? doc.selection[i]! / 255 : 1))
-          any ||= area[i]! > 0
-        }
-        if (any) doc.edit('bucket', (pixels) => fillSelected(pixels, area, ctx.rgb('foreground')))
-      }),
+    down(p) {
+      const target = capturePaintTarget(ctx)
+      const { doc } = ctx
+      const color = ctx.rgb('foreground')
+      const area = selectByColor(
+        state.allLayers ? ctx.snapshot() : doc.layer.pixels,
+        p.x,
+        p.y,
+        state.tolerance,
+        state.contiguous,
+      )
+      const opacity = state.opacity / 100
+      for (let i = 0; i < area.length; i++) {
+        if (area[i])
+          area[i] = Math.round(area[i]! * opacity * (doc.selection ? doc.selection[i]! / 255 : 1))
+      }
+      return ctx.track(() => {
+        const layer = target()
+        if (!layer) return
+        const box = bounds(area, doc.width, doc.height)
+        if (box) doc.edit('bucket', (pixels) => fillSelected(pixels, area, color), layer, box)
+      })
+    },
     move() {},
     up() {},
     amount(percent) {

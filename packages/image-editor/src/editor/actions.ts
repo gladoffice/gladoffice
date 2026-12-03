@@ -10,6 +10,9 @@ import {
   writePicture,
 } from '../clipboard'
 import { blank, fitInto } from '../pixels'
+import { fillMode } from '../fill-mode'
+import { settle } from './commands'
+import { capturePaintTarget } from './lock'
 import { bounds, clearSelected } from '../selection'
 import type { EditorState } from './state.svelte'
 
@@ -20,14 +23,21 @@ export function finishPatch(ed: EditorState) {
   return ed.track(import('./long-actions').then((m) => m.finishPatch(ed, drag)))
 }
 /** Content-aware fill of the selection (or `mask`), loaded on first use (long-actions.ts) */
-export function contentAwareFill(ed: EditorState, outline?: Uint8Array) {
+export function contentAwareFill(
+  ed: EditorState,
+  outline?: Uint8Array,
+  target = capturePaintTarget(ed.ctx),
+) {
+  if (ed.busy) return
+  if (!outline) settle(ed)
   const mask = outline ?? ed.doc.selection
-  if (ed.busy || !mask) return
+  if (!mask) return
+  const smart = fillMode.ai
   const ready = ed.ctx.quiesce('content-aware-fill', outline ? 'release' : 'command')
   return ed.track(
     ready.then(async () => {
       try {
-        await (await import('./long-actions')).contentAwareFill(ed, mask)
+        await (await import('./long-actions')).contentAwareFill(ed, target, mask, smart)
       } finally {
         ed.release('content-aware-fill')
       }

@@ -35,7 +35,7 @@ function rasterizeRow(ed: EditorState): Row {
     // the layer active at the click, after what is still landing (a restyle waiting for its
     // font), so it rasterizes that
     run: () => {
-      const target = ed.doc.layers[ed.doc.active]
+      const target = ed.doc.captureTarget(ed.doc.layers[ed.doc.active])
       void ed.track(async () => (await import('../shape/rasterize')).rasterizeLayer(ed.doc, target))
     },
     disabled: ed.busy || !(layer?.shape || layer?.text),

@@ -149,7 +149,7 @@ export interface ToolContext {
   dialog<P extends Record<string, unknown>>(
     component: Component<DialogProps & P, DialogExports>,
     props: P,
-    options?: Pick<DialogOptions, 'modal' | 'replaced'>,
+    options?: DialogOptions,
   ): void
   /** the editor's undo and redo: inside a pending operation they step through its adjustments */
   undo(): void
