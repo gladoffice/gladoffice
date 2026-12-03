@@ -17,7 +17,7 @@ export interface LoopEngine {
 }
 
 /** The tab's front signal, set by `mountEditor` for this frame's one workbook. */
-export const frontHost: { signal?: FrontSignal } = {}
+export const frontHost: { signal?: FrontSignal | undefined } = {}
 
 function pause(engines: Iterable<LoopEngine>): () => void {
   const held = [...new Set(engines)].map((engine) => {
@@ -65,7 +65,9 @@ export function restWhileBehind(
 export function installRestBehind(runtime: UniverRuntime): () => void {
   const service = runtime.univer.__getInjector().get(IRenderManagerService)
   return restWhileBehind(
-    () => [...service.getRenderAll().values()].map((render) => render.engine as LoopEngine),
+    // `_renderFrameTasks` is private in Univer's types: read through the loop's own shape
+    () =>
+      [...service.getRenderAll().values()].map((render) => render.engine as unknown as LoopEngine),
     (listener) => {
       const created = service.createRender$.subscribe(() => setTimeout(listener))
       return () => created.unsubscribe()
