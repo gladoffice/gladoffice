@@ -72,6 +72,7 @@
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0",
   "dependencies": {
     "@gladoffice/agent-core": "*",
+    "@gladoffice/zip-gate": "*",
     "fflate": "^0.8.3"
   }
 }
