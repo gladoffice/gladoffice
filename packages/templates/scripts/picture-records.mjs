@@ -20,7 +20,17 @@ import { STYLE_PICTURE_NAME_RE } from './picture-library.mjs'
 export const LIBRARY_VERSION = 1
 
 /** Why a picture is not in the library (`reason`). */
-export const LIBRARY_REASONS = Object.freeze(['role', 'decoration', 'kind', 'listed', 'unused'])
+export const LIBRARY_REASONS = Object.freeze([
+  'role',
+  'decoration',
+  'kind',
+  'listed',
+  'unused',
+  'pixel',
+])
+
+/** A pixel picture's `origin` (IMAGES.md §11c): browsed and searched, never suggested. */
+export const PIXEL_ORIGIN = 'pixel'
 
 /** Manifest kinds that are never library pictures: they are made for one design. */
 export const NON_LIBRARY_KINDS = Object.freeze(['texture', 'pattern', 'graphic'])
@@ -45,6 +55,8 @@ export const INDEX_FLAGS = Object.freeze({
   photo: 32,
   illustration: 64,
   texture: 128,
+  // drawn nearest-neighbour at any size: the record's `pixelated` (IMAGES.md §11c)
+  pixelated: 256,
 })
 
 /** The form bits of a manifest kind (a texture or a pattern is the form `texture`). */
@@ -282,10 +294,13 @@ export function derivedFields(name, asset, use, sources = {}) {
   const own = asset.origin === 'stylepick'
   // a typical picture (IMAGES.md §11a): made for no template, always in the library
   const typical = asset.origin === 'typical'
+  // a pixel picture (IMAGES.md §11c): its name and tags like a typical picture's, never suggested
+  const pixel = asset.origin === PIXEL_ORIGIN
+  const described = typical || pixel
   const styles = own ? [...(asset.styles ?? [])] : [...(use?.styles ?? [])].sort(byCodePoint)
   const sentence =
     subjectSentence(asset.prompt) ??
-    (typical ? asset.description?.trim().replace(/\.$/, '') || undefined : undefined)
+    (described ? asset.description?.trim().replace(/\.$/, '') || undefined : undefined)
   // the subject the picture is labelled with (stylepick's data/picture-subjects.json), else
   // a typical picture's main subject, else one its sentence or description names
   // (keywords), else a style picture's own
@@ -299,7 +314,12 @@ export function derivedFields(name, asset, use, sources = {}) {
   if (subject) out.subject = subject
   if (asset.flags?.length) out.flags = [...asset.flags]
   if (asset.thumb) out.thumb = true
-  const reason = !own && !typical ? exclusion(name, asset, use, sources.listed) : undefined
+  if (asset.pixelated === true) out.pixelated = true
+  const reason = pixel
+    ? PIXEL_ORIGIN
+    : !own && !typical
+      ? exclusion(name, asset, use, sources.listed)
+      : undefined
   if (reason) {
     out.library = false
     out.reason = reason
@@ -308,7 +328,7 @@ export function derivedFields(name, asset, use, sources = {}) {
   out.orientation = orientationOf(asset.width / asset.height)
   // a typical picture adds the concepts of its tags and, for English searches until the
   // lexicon has them, the tags themselves (IMAGES.md §11a)
-  const tags = typical ? (asset.tags ?? []) : []
+  const tags = described ? (asset.tags ?? []) : []
   const concepts = sources.concepts
   const keywords = concepts
     ? [...new Set([...[sentence, ...tags].flatMap((text) => keywordsOf(text, concepts)), ...tags])]
@@ -566,6 +586,7 @@ export function checkLibrary(manifest, library, uses, options) {
       'subject',
       'flags',
       'thumb',
+      'pixelated',
       'library',
       'reason',
       'kind',
@@ -645,7 +666,8 @@ export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
       (record.thumb ? INDEX_FLAGS.thumb : 0) |
       (suggested ? 0 : INDEX_FLAGS.notSuggested) |
       (assets[name]?.origin === 'typical' ? INDEX_FLAGS.typical : 0) |
-      formFlag(assets[name]?.kind)
+      formFlag(assets[name]?.kind) |
+      (record.pixelated ? INDEX_FLAGS.pixelated : 0)
     const colours = (record.colours ?? colourNames(record.palette)).reduce(
       (bits, colour) => bits | (1 << COLOUR_NAMES.indexOf(colour)),
       0,
