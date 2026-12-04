@@ -221,6 +221,31 @@ describe('audio agent', () => {
     expect(undone).not.toContain('Interview')
   })
 
+  it("undoing an older run that only set tags refuses while a newer run's tags are on top", async () => {
+    const h = await open()
+    const agent = h.agent!
+    const run = async (runId: string, name: string, input: Record<string, unknown> = {}) => {
+      await agent.beginRun({ runId, attachmentIds: [] })
+      const reply = await agent.execute({ runId, call: { id: name, name, input } })
+      await agent.endRun({ runId })
+      if (!reply.ok) throw new Error(reply.message)
+      return reply.value
+    }
+    const meta = async () => JSON.parse((await run('read', 'audio_read')).output).meta
+    const undo = async (runId: string) => {
+      const reply = await agent.undoRun({ runId })
+      return reply.ok ? reply.value : reply.message
+    }
+    await run('a', 'audio_apply', { ops: [{ op: 'setDocumentInfo', title: 'Interview' }] })
+    await run('b', 'audio_apply', { ops: [{ op: 'setDocumentInfo', album: 'Talks' }] })
+    // both runs keep the same tracks: only the whole state tells them apart
+    expect(await undo('a')).toBe('not-latest')
+    expect(await meta()).toEqual({ title: 'Interview', album: 'Talks' })
+    expect(await undo('b')).toBe('undone')
+    expect(await undo('a')).toBe('undone')
+    expect(await meta()).toBeUndefined()
+  })
+
   it("a sound the agent adds from an attachment keeps its own bytes in the project, as Import audio's does", async () => {
     const take = wavFile(1)
     const host = document.body.appendChild(document.createElement('div'))

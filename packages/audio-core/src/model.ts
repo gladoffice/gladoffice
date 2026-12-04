@@ -322,12 +322,9 @@ export class AudioDoc {
     this.commit(this.#tracks.map((t) => (t.id === id ? { ...t, clips } : t)))
   }
 
-  /** the current track list and up to `count - 1` before it, the latest last */
-  recent(count: number): (readonly Track[])[] {
-    return [
-      ...this.#undo.slice(Math.max(0, this.#undo.length - count + 1)).map((s) => s.tracks),
-      this.#tracks,
-    ]
+  /** the current state and up to `count - 1` before it, the latest last */
+  recent(count: number): Snapshot[] {
+    return [...this.#undo.slice(Math.max(0, this.#undo.length - count + 1)), this.state]
   }
 
   undo(): boolean {
