@@ -926,7 +926,10 @@ versions); the library serves no other lyrics file and its catalogue lists no la
 - Acceptance (`tests/lyrics.test.ts`): `a song opens with its version in the interface language
 as the default`, `Happy Birthday keeps fourteen versions, each with a syllable or a hold on all
 25 notes`, `a song without versions and a newer file open as stored`, `a song that keeps its
-sounds opens in the interface language too` (it loads their check first, `openMusicFile`).
+sounds opens in the interface language too` (it loads their check first, `openMusicFile`),
+  `no library piece keeps its instrument sounds (the previews render the served text)`: the
+  library serves its first-party pieces without kept sounds, so its previews (hover and Play)
+  render the served text without the check of kept voices.
 
 ## Re-orchestration
 

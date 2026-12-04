@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Lyrics in the interface language (docs/spec/music-library.md): a song keeps its lyric
 // versions in its own file, and opens with the interface language's version as the default.
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { applyMusicOps, openMusicFile, parseMusicFile, serializeText } from '@gladoffice/music-core'
@@ -11,6 +11,19 @@ import { PACKAGE } from '../scripts/names'
 const piece = (id: string) =>
   readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`), 'utf8')
 const BIRTHDAY = 'classical-hill-happy-birthday'
+
+describe('library pieces', () => {
+  it('no library piece keeps its instrument sounds (the previews render the served text)', () => {
+    const folder = join(PACKAGE, 'library', 'pieces')
+    for (const name of readdirSync(folder).filter((n) => n.endsWith('.gladmusic'))) {
+      const { tracks } = JSON.parse(readFileSync(join(folder, name), 'utf8'))
+      const kept = tracks.filter(
+        (t: { instrument: object }) => 'voice' in t.instrument || 'engine' in t.instrument,
+      )
+      expect(kept, name).toEqual([])
+    }
+  })
+})
 
 describe('library lyrics', () => {
   it('a song opens with its version in the interface language as the default', async () => {

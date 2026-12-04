@@ -137,10 +137,12 @@ bounds, at most 32 nodes, 64 parameters and 64 KiB of JSON, inputs that name ear
 nodes only, so the graph has no cycle, and memory: every node but the last read by a later
 one and at most 8 nodes' samples needed at once, as the engine drops each node's samples
 after their last reader, and 64 KiB measured as UTF-8 bytes). One note's sound lasts at most
-2^25 samples divided by the most nodes' samples its voice needs at once (about 95 seconds
-for 8 at 44.1 kHz, 12 minutes for a single model node; Codex review 2026-12-03): a longer
-note is cut there, so one note's buffers stay under 256 MiB. No library piece has a note
-that long (the longest, 97 seconds, is a single-node voice). Malformed voice data refuses the file with the
+2^25 samples divided by the buffers a note needs at once: the most nodes' samples its voice
+needs at once, plus two (the sum of its pitches and a node's own working buffer). That is
+about 76 seconds for 8 at 44.1 kHz and 4 minutes for a single model node (Codex reviews
+2026-12-03 and 12-04): a longer note is cut there, so one note's buffers stay under 256 MiB.
+No library note is that long (the longest, 97 seconds, is a single-node voice). A score's
+own length still sizes the engine's mix buffers, as for any long score. Malformed voice data refuses the file with the
 path of the error, like any malformed field. A voice the engine cannot play, because a
 node type is unknown (a newer version's), a node is a `sampler` (below) or its `engine` is
 newer than this version's, is kept as written and written back; the track plays its

@@ -108,7 +108,7 @@ export function liveBuffers(nodes: readonly { id: string; in?: unknown }[]): num
   })
 }
 
-/** One note's samples at most: 2^25 over the most buffers its voice needs at once (music.md). */
+/** One note's samples at most: 2^25 over the buffers it needs at once (music.md). */
 export const NOTE_SAMPLE_BUDGET = 2 ** 25
 
 /** The built-in model a `model:NAME` node names (the presets other than the core graphs). */

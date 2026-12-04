@@ -28,7 +28,7 @@ import { mulberry32 } from '../src/synth/prng'
 import { ENGINE_VERSION, presetVoice } from '../src/synth/voice-data'
 // the strict check of kept voices loads on use (voice-check-lazy.test.ts); here it is loaded
 import { validateVoice } from '../src/synth/voice-check'
-import { renderVoiceData } from '../src/synth/voice-render'
+import { renderVoiceData, voiceDataSamples } from '../src/synth/voice-render'
 
 const kept = (doc: MusicDoc): MusicDoc => {
   const result = applyMusicOps(doc, [{ op: 'setMaster', keepSounds: true }])
@@ -322,9 +322,13 @@ describe('instrument sounds as data', () => {
       ],
     }
     expect(() => validateVoice(voice, ENGINE_VERSION, 'v')).not.toThrow()
-    // a 20-minute note at 44.1 kHz would need 8 × 53 M samples; it is cut at 2^25 / 8
+    // a 20-minute note at 44.1 kHz would need 8 × 53 M samples; it is cut at 2^25 over the
+    // voice's 8 buffers, the sum of the pitches and a node's working buffer
     const sound = renderVoiceData(voice as never, {}, [60], 1200, 1, 44_100, mulberry32(1))
-    expect(sound.length).toBe(2 ** 25 / 8)
+    expect(sound.length).toBe(Math.floor(2 ** 25 / 10))
+    // a single model node keeps three buffers: its own, its working one and the pitch sum
+    const one = { ...voice, nodes: [{ id: 'out', type: 'noise', diff: 0 }] }
+    expect(voiceDataSamples(one as never, {}, 1200, false, 44_100)).toBe(Math.floor(2 ** 25 / 3))
     // a short note is not touched
     expect(renderVoiceData(voice as never, {}, [60], 0.5, 1, 8000, mulberry32(1)).length).toBe(4000)
   })

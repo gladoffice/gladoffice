@@ -167,6 +167,9 @@ export function voiceDataSeconds(voice: VoiceData, p: Params, hold: number, pizz
   return t ?? 0
 }
 
+/** the buffers a note of each voice keeps at once (`voiceDataSamples`), counted once */
+const notePeaks = new WeakMap<VoiceData, number>()
+
 /**
  * The samples an event renders: its sound's length at `sr`, cut so its buffers stay within
  * `NOTE_SAMPLE_BUDGET` samples (docs/spec/music.md, Instrument sounds as data). The renderer
@@ -179,8 +182,13 @@ export function voiceDataSamples(
   pizz: boolean,
   sr: number,
 ): number {
-  const peak = Math.max(1, ...liveBuffers(voice.nodes))
-  const cap = Math.floor(NOTE_SAMPLE_BUDGET / peak)
+  // the voice's own buffers, the sum of its pitches and a node's working buffer
+  let buffers = notePeaks.get(voice)
+  if (buffers === undefined) {
+    buffers = Math.max(1, ...liveBuffers(voice.nodes)) + 2
+    notePeaks.set(voice, buffers)
+  }
+  const cap = Math.floor(NOTE_SAMPLE_BUDGET / buffers)
   return Math.min(cap, Math.ceil(voiceDataSeconds(voice, p, hold, pizz) * sr))
 }
 
