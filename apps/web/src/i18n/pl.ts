@@ -26,6 +26,7 @@ export default {
     'Pakiet biurowy o otwartym kodzie, w wersji przeglądarkowej i komputerowej, w pełni statyczny i lokalny. Opcjonalna AI z własnym kluczem API lub przez MCP z subskrypcją usługi AI, takiej jak Claude czy Codex',
   openFile: 'Otwórz plik',
   openOrDropFile: 'Otwórz lub upuść plik',
+  newTabMenu: 'Nowa karta',
   hiddenHomeItems: 'Ukryte elementy',
   hiddenHomeItemsCount: 'Ukryte ({count})',
   hideHomeItem: 'Ukryj {name}',

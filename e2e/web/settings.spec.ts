@@ -52,14 +52,15 @@ test('Settings opens from the top bar and the Menu and its choices apply at once
   await expect(heading).toBeChecked()
   await expect(descriptions).toBeChecked()
   await expect(middle).not.toBeChecked()
-  await expect(page.locator('#bar-open-button')).toHaveCount(0)
-
-  // the Home heading off: it goes at once, and the bar's Open "+" follows the tabs
-  await heading.uncheck()
-  await expect(page.locator('.home-heading')).toBeHidden()
+  // the bar's "+" follows the tabs whatever the setting (docs/spec/shell.md, Header › New tab)
   const open = page.locator('.tab-strip + #bar-open-button')
   await expect(open).toBeVisible()
-  await expect(open).toHaveAttribute('title', /^Open or drop a file \((Ctrl\+O|⌘O)\)$/)
+  await expect(open).toHaveAttribute('title', 'New tab')
+
+  // the Home heading off: it goes at once, and the "+" stays
+  await heading.uncheck()
+  await expect(page.locator('.home-heading')).toBeHidden()
+  await expect(open).toBeVisible()
   expect(await page.evaluate(() => localStorage.getItem('gladoffice.home.heading'))).toBe('hidden')
   // the card descriptions off
   await descriptions.uncheck()

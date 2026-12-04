@@ -26,6 +26,7 @@ export default {
     'Kantoorpakket met open broncode voor browser en desktop, volledig statisch en lokaal. Optionele AI met je eigen API-sleutel of via MCP met een abonnement op Claude, Codex of een andere AI-dienst',
   openFile: 'Bestand openen',
   openOrDropFile: 'Bestand openen of neerzetten',
+  newTabMenu: 'Nieuw tabblad',
   hiddenHomeItems: 'Verborgen items',
   hiddenHomeItemsCount: 'Verborgen ({count})',
   hideHomeItem: '{name} verbergen',

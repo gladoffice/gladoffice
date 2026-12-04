@@ -131,6 +131,10 @@ html {
   --surface: #ffffff;
   --surface-subtle: #f6f7f9;
   --chrome-bg: #ffffff;
+  /* the top bar while a file's tab is active, a faint shade off --chrome-bg, which the active
+     tab keeps; a hovered tab on it (docs/spec/shell.md, Header › Tabs › Look) */
+  --tab-strip-bg: #f6f7f8;
+  --tab-strip-hover: #eceef1;
   --canvas: #e6e6e6;
   --border: #e3e6ea;
   --border-subtle: #efefef;
@@ -391,6 +395,8 @@ html {
   --surface: #1e1e1e;
   --surface-subtle: #2a2a2a;
   --chrome-bg: #252525;
+  --tab-strip-bg: #202020;
+  --tab-strip-hover: #2e2e2e;
   --canvas: #2b2b2b;
   --border: #3a3a3a;
   --border-subtle: #3a3a3a;
@@ -543,6 +549,8 @@ html {
     --surface: #1e1e1e;
     --surface-subtle: #2a2a2a;
     --chrome-bg: #252525;
+    --tab-strip-bg: #202020;
+    --tab-strip-hover: #2e2e2e;
     --canvas: #2b2b2b;
     --border: #3a3a3a;
     --border-subtle: #3a3a3a;

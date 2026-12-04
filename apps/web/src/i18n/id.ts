@@ -27,6 +27,7 @@ export default {
     'Paket aplikasi perkantoran dengan kode sumber terbuka untuk peramban dan desktop. Berjalan secara lokal hanya dengan berkas statis. AI opsional: gunakan kunci API sendiri atau hubungkan langganan Claude, Codex, atau layanan AI lain melalui MCP',
   openFile: 'Buka file',
   openOrDropFile: 'Buka atau lepas file',
+  newTabMenu: 'Tab baru',
   hiddenHomeItems: 'Item tersembunyi',
   hiddenHomeItemsCount: 'Tersembunyi ({count})',
   hideHomeItem: 'Sembunyikan {name}',

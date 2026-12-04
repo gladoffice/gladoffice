@@ -15,11 +15,35 @@ From the start of the line to the end:
   system theme), the PWA icons (with a maskable one), the Apple touch icon, the share
   picture (`og-image.png`) and the desktop icons come from the same kit;
 - the open tabs;
-- **Open** (a "+" icon button right after the tabs, owner decision 2026-11-20), only while
-  Home's heading is hidden (Settings › Home): title and accessible name "Open or drop a file
-  (Ctrl+O)" (`openOrDropFile` and the platform's shortcut, ⌘O on a Mac), it does what the
-  heading's Open button does: a click opens the file picker, a file dropped on it opens (the
-  window's drop overlay takes drops everywhere), and Ctrl+O (⌘O) opens the picker as before;
+- **New tab** (the "+", owner decisions 2026-11-20 and 2026-12-05; `NewTabMenu.svelte`):
+  always shown in the app, whatever Settings › Home says, like a browser's new-tab button:
+  right after the last tab, or after the logo when no tab is open; when the tabs scroll, it
+  stays at the end of the tabs' row (`.tab-row`, which holds the tab strip and the "+"); in
+  right-to-left text it mirrors. A small icon button, 24 px with a mouse (a tab's close
+  button's size), a 44 px target on a touch screen. Title and accessible name "New tab"
+  (`newTabMenu`), `aria-haspopup="menu"`, `aria-expanded`. A click opens its menu (`role="menu"`,
+  the same name), placed under it by the shared dropdown placement (`dropdownOf`,
+  `@gladoffice/ui/menu-position`) and closed by a press outside (`installPopoverDismiss`):
+  - a grid of four columns with one item per Home create card, in Home's order and with the
+    same feature switches (`homeCategories`; in this build Document, Spreadsheet,
+    Presentation, Design, Website & App, Video, PDF, Image, SVG Vector, Code & Text, Music &
+    Scores and Audio), icon only (the card's tile), each with the title and accessible name
+    of its card's New action ("New Doc", `action_<id>`). Each is the card's link: an
+    `<a href>` to its new link with `data-opens-document`, a plain click makes a new document
+    of that kind as the card does (`createNew`), a modified click follows the links rule
+    (Links to routes);
+  - then **Open file** (`openFile`, with the platform's Ctrl+O or ⌘O beside it), which opens
+    the file picker as Ctrl+O does.
+
+  The arrow keys move in the grid (left and right swap in right-to-left text), down from its
+  last row to Open file and from there back to the first; Home and End go to the first and
+  the last; Enter and Space choose; Escape closes it and gives the focus back to the "+"; Tab
+  closes it. Rows are 44 px targets on a touch screen. Files still open by dropping them
+  anywhere on the window and with Ctrl+O. Acceptance
+  (`apps/web/tests/components/header-open.test.ts`): `the "+" is always shown and opens a
+menu of the create cards and Open file`, `the "+" menu moves with the arrow keys and Escape
+gives the focus back`;
+
 - the connection state, shown only when offline;
 - the language menu;
 - the theme toggle;
@@ -148,13 +172,16 @@ the language menu's links and opens its submenus like the app`; (`e2e/web/site-p
   Acceptance (`apps/web/tests/components/top-bar.test.ts`): `every bar has one compact height,
 read from the root`.
 - **Tabs › Look** (owner decisions, 2026-12-04 and 2026-12-05: like a browser's tabs, drawn
-  by outline on the bar's own colour). The bar keeps `--chrome-bg` and its 1 px bottom line
-  in `--border`, everywhere; on Home, with no active tab, it is just that. A tab has rounded
+  by outline). The bar is `--chrome-bg` with its 1 px bottom line in `--border`; on Home, with
+  no active tab, and on every page outside the app it is just that. While a file's tab is
+  active, the bar around it takes a faint shade, `--tab-strip-bg` (light `#F6F7F8`, dark
+  `#202020`), and the active tab keeps `--chrome-bg`, the toolbars' colour; the change eases
+  over 200 ms (`background-color`), at once with reduced motion. A tab has rounded
   top corners (8 px) and at its foot two curves turning outward into the bar's bottom line,
   drawn by its `::before` and `::after` from two properties, its outline `--tab-line` and its
   fill `--tab-fill`, so they follow every state and mirror themselves in right-to-left text.
-  A resting tab shows neither. A hovered tab is filled with `--hover` in the tab's shape, the
-  bar's line kept under it. The active tab, and a tab being dragged, are `--chrome-bg`
+  A resting tab shows neither. A hovered tab is filled with `--hover` in the tab's shape
+  (`--tab-strip-hover` on the shaded bar), the bar's line kept under it. The active tab, and a tab being dragged, are `--chrome-bg`
   outlined in `--border`: the outline traces the rounded top and the foot curves and joins
   the bar's bottom line, which is cut under the tab, so the tab opens into the toolbar below.
   Resting tabs are parted by a short 1 px line in `--border` on their start side, hidden
@@ -3051,8 +3078,8 @@ keep their own controls in the top bar.
 - **Home**:
   - **Show the Home heading**, a checkbox, on by default (`gladoffice.home.heading` =
     `hidden` when off). Off hides Home's heading (the title, the subtitle and the Open
-    button, `.home-heading`), and the top bar shows the **Open** "+" button after the tabs
-    (Header) in its place.
+    button, `.home-heading`). It changes nothing else: the top bar's "+" (Header › New tab)
+    is always shown (owner decision, 2026-12-05).
   - **Show descriptions on Home cards**, a checkbox, on by default
     (`gladoffice.home.descriptions` = `hidden` when off). Off hides each create card's
     description (`.card-description`) at every height.

@@ -26,6 +26,7 @@ export default {
     'Suite ofimática de código abierto para navegador y escritorio, totalmente estática y local. IA opcional con tu propia clave de API o, mediante MCP, con una suscripción a Claude, Codex u otra IA',
   openFile: 'Abrir archivo',
   openOrDropFile: 'Abrir o soltar un archivo',
+  newTabMenu: 'Nueva pestaña',
   hiddenHomeItems: 'Elementos ocultos',
   hiddenHomeItemsCount: 'Ocultos ({count})',
   hideHomeItem: 'Ocultar {name}',

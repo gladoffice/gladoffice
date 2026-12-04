@@ -26,6 +26,7 @@ export default {
     'Quelloffenes Büropaket für Browser und Desktop, rein statisch und lokal. Optionale KI mit eigenem API-Schlüssel oder per MCP mit einem Abo für Claude, Codex oder andere KI-Dienste',
   openFile: 'Datei öffnen',
   openOrDropFile: 'Datei öffnen oder ablegen',
+  newTabMenu: 'Neuer Tab',
   hiddenHomeItems: 'Ausgeblendete Elemente',
   hiddenHomeItemsCount: 'Ausgeblendet ({count})',
   hideHomeItem: '{name} ausblenden',

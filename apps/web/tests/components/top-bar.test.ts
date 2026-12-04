@@ -179,9 +179,17 @@ it('every bar has one compact height, read from the root', () => {
     '--bar-height: var(--shell-bar-height);',
   )
   expect(css('../styles-site/src/styles/site.css')).not.toMatch(/--bar-height: \d/)
-  // the bar keeps its own colour everywhere: no tab strip colour of its own
+  // the bar's own colour, a faint shade only while a file's tab is active, eased unless the
+  // reader asks for less motion
   expect(document.querySelector('header.shell-bar')!.className).toBe('shell-bar')
-  expect(css('../../packages/ui/src/tokens.css')).not.toContain('--tab-strip-bg')
+  expect(bar).toContain(
+    ".shell-bar:has(.tab[aria-selected='true']) { background: var(--tab-strip-bg); }",
+  )
+  expect(bar).toMatch(/\.shell-bar \{[^}]*transition: background-color 0\.2s ease;/)
+  expect(bar).toMatch(/prefers-reduced-motion: reduce\) \{ \.shell-bar \{ transition: none; \} \}/)
+  const tokens = css('../../packages/ui/src/tokens.css')
+  for (const token of ['--tab-strip-bg', '--tab-strip-hover'])
+    expect(tokens.match(new RegExp(`${token}: #`, 'g')), token).toHaveLength(3)
 })
 
 it("a tab's outline, fill, curves and separators come from tokens and mirror in right-to-left text", () => {

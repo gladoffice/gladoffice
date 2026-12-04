@@ -27,6 +27,7 @@ export default {
     'Bộ ứng dụng văn phòng mã nguồn mở, hoàn toàn tĩnh, chạy cục bộ cả trên trình duyệt lẫn dưới dạng ứng dụng máy tính. AI tùy chọn: dùng khóa API riêng hoặc kết nối qua MCP để dùng gói đăng ký Claude, Codex hay dịch vụ AI khác',
   openFile: 'Mở tệp',
   openOrDropFile: 'Mở hoặc thả tệp',
+  newTabMenu: 'Thẻ mới',
   hiddenHomeItems: 'Mục đã ẩn',
   hiddenHomeItemsCount: 'Đã ẩn ({count})',
   hideHomeItem: 'Ẩn {name}',

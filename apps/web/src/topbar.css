@@ -39,6 +39,20 @@
   border-bottom: 1px solid var(--border);
   background: var(--chrome-bg);
   position: relative;
+  transition: background-color 0.2s ease;
+}
+/* a file's tab is active: the bar around it takes a faint shade, the tab keeps the toolbars'
+   colour (docs/spec/shell.md, Header › Tabs › Look); Home's bar is the plain one */
+.shell-bar:has(.tab[aria-selected='true']) {
+  background: var(--tab-strip-bg);
+}
+.shell-bar:has(.tab[aria-selected='true']) .tab:hover {
+  --tab-fill: var(--tab-strip-hover);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-bar {
+    transition: none;
+  }
 }
 .brand {
   display: flex;
@@ -404,11 +418,21 @@ summary:is(.language-button, .info-button)::-webkit-details-marker {
   display: none;
 }
 
+/* the tabs, then the app's "+" right after the last one, like a browser's new-tab button;
+   the row takes the bar's free room, the tabs scroll inside it and the "+" stays at its end
+   (docs/spec/shell.md, Header › New tab) */
+.tab-row {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
 .tab-strip {
   align-self: stretch;
   display: flex;
   align-items: stretch;
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   /* the tabs start 2 px below the bar's top and reach over its bottom line, which the active
      tab covers; the inline padding keeps the first and last tabs' foot curves in the strip */
@@ -709,6 +733,28 @@ summary.bar-menu-button::-webkit-details-marker {
   }
   .tab-strip:has(> .tab) {
     min-width: 120px;
+  }
+  /* the row holds that strip and the "+" */
+  .tab-row {
+    min-width: min-content;
+  }
+}
+
+/* The "+" (NewTabMenu.svelte): the size of a tab's close button with a mouse, a 44 px target
+   on a touch screen */
+#bar-open-button {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+#bar-open-button .icon {
+  width: 16px;
+  height: 16px;
+}
+@media (pointer: coarse) {
+  #bar-open-button {
+    width: 44px;
+    height: 44px;
   }
 }
 

@@ -26,6 +26,7 @@ export default {
     'ブラウザーでもデスクトップでも使えるオープンソースのオフィススイート。完全に静的な構成で、ローカルで動作します。AIの利用は任意。自分のAPIキーを使うか、MCP経由でClaudeやCodexなどのAIサブスクリプションを利用できます',
   openFile: 'ファイルを開く',
   openOrDropFile: 'ファイルを開くかドロップ',
+  newTabMenu: '新しいタブ',
   hiddenHomeItems: '非表示の項目',
   hiddenHomeItemsCount: '非表示（{count}）',
   hideHomeItem: '{name}を非表示',

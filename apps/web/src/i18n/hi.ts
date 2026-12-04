@@ -26,6 +26,7 @@ export default {
     'ब्राउज़र और डेस्कटॉप के लिए ओपन-सोर्स ऑफ़िस सूट। पूरी तरह स्टैटिक, आपके डिवाइस पर चलता है। AI वैकल्पिक है: अपनी API कुंजी से या MCP के ज़रिए Claude, Codex या किसी अन्य AI की सदस्यता से',
   openFile: 'फ़ाइल खोलें',
   openOrDropFile: 'फ़ाइल खोलें या छोड़ें',
+  newTabMenu: 'नया टैब',
   hiddenHomeItems: 'छिपाए गए आइटम',
   hiddenHomeItemsCount: 'छिपे हुए ({count})',
   hideHomeItem: '{name} छिपाएँ',
