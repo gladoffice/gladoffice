@@ -240,6 +240,8 @@ function paintPiece(ctx: Ctx2D, p: PieceOp, page: DrawnPage, at: Mat) {
   ctx.globalAlpha = Math.min(1, Math.max(0, p.alpha))
   if (p.ghost) {
     const picture = page.layers[p.ghost.layer]?.picture
+    // a pixel-art layer's copies keep its square pixels too
+    if (page.meta.layers[p.ghost.layer]?.pixelated) ctx.imageSmoothingEnabled = false
     if (picture) {
       if (p.clip) {
         ctx.setTransform(...mul(at, p.matrix))
