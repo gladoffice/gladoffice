@@ -334,7 +334,7 @@ describe('audio editor commands', () => {
     click('transport.stop')
     expect(sources.every((s) => !s.started || s.stopped)).toBe(true)
     expect(nameOf(button('transport.play'))).toBe('Play')
-    expect(ui.host.querySelector('[aria-label="Time"]')?.textContent).toBe('0:00.000')
+    expect(ui.host.querySelector('[aria-label="Position"]')?.textContent).toBe('0:00.000')
   })
 
   it('Zoom in halves and Zoom out doubles the time a pixel shows', async () => {

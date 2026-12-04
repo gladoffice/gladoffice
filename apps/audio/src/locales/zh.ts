@@ -94,6 +94,8 @@ export default {
   emptyTrack: '打开声音文件，将音频导入音轨，或开始录音。',
   totalLength: '时长{time}',
   selectionRange: '所选内容{from} – {to}({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: '适应宽度',
   crossfade: '交叉淡化',
   crossfadeLength: '时长(秒)',

@@ -36,7 +36,8 @@ export const en = {
   pause: 'Pause',
   stop: 'Stop',
   loop: 'Loop the selection',
-  time: 'Time',
+  // the transport's playhead time ("position / length"): its tooltip and accessible name
+  time: 'Position',
   ruler: 'Time ruler',
   tracks: 'Tracks',
   trackName: 'Track {n}',
@@ -148,9 +149,13 @@ export const en = {
   openCancelled: 'Opening {name} was cancelled.',
   // the line in an empty track's waveform (A-N1)
   emptyTrack: 'Open a sound file, import one into a track, or record.',
-  // beside the transport's time (A-N3)
+  // the transport row (A-N3): the length's tooltip and accessible name (shown as
+  // "position / length"); the selection at the row's end, read as shown, with {length} a
+  // `seconds` ("2.000 s"), and its tooltip; a length in seconds ({n}: "2.000", "2,000")
   totalLength: 'Length {time}',
   selectionRange: 'Selection {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   // Save As MP3 or Ogg Opus: the bitrate dialog (A-N6)
   bitrateTitle: 'Save as {format}',
   bitrate: 'Bitrate',

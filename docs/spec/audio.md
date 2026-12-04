@@ -211,25 +211,40 @@ on import.
   trailing groups fold into the **More** (…) menu at the toolbar's end
   (`ToolbarOverflow`), which lists their commands as rows, in order and parted by
   dividers (the menus group, last to fold, lists Edit's and Effects' rows); the row
-  never wraps. Then the tracks with their waveforms (peaks drawn on a canvas, zoom and
-  scroll, a time ruler), and a transport (play, pause, stop, loop the selection, the
-  time). A file opens with the whole sound fitting the width; an empty document shows
-  ten seconds; Zoom out stops there. Times read "1:05.250", and "1:00:00.000" from an
+  never wraps. Under it the **transport** is a row of its own, full width, directly above
+  the tracks (owner decision, 2026-12-03); it never folds into More. From the left: Play
+  (Pause while playing), Stop and Loop the selection, in the shared toolbar look of
+  Music's transport (`gladoffice-tool-button`: no border at rest, `--hover` on hover, the
+  kind colour on its 14 % fill when pressed); then the time as "position / length",
+  "0:01.250 / 0:08.600"; at the row's end, only while there is a selection, the selection
+  (Where am I). The row stays one line at every width: the selection is cut short with an
+  ellipsis; below 400 px of row " / length" gives way (a container query) and the position
+  stays; the buttons (44 px on touch) never hide. The time reads left to right in every
+  language (`dir="ltr"`, as Music's clock). Then the tracks with their waveforms
+  (peaks drawn on a canvas, zoom and scroll, a time ruler). A file opens with the whole
+  sound fitting the width; an empty document shows ten seconds; Zoom out stops there. Times read "1:05.250", and "1:00:00.000" from an
   hour on; the ruler writes "0:00.5", "0:02", "1:00:00".
 
 - **Where am I** (owner decision #16, A-N1, A-N3, A-N8, 2026-11-14). An empty track
   shows one line in its waveform area: "Open a sound file, import one into a track, or
   record." (`emptyTrack`; it takes no clicks, the track still selects), centred, with no
   zero line through it: a track without clips draws no waveform, while a track with clips
-  keeps its zero line, also over its silent stretches (owner, 2026-11-17). Beside the
-  time, the transport shows the sound's length, "Length 0:08.000" (`totalLength`), and with a
-  selection its start, end and length, "Selection 0:02.000 – 0:04.000 (0:02.000)"
-  (`selectionRange`), in the time's format. With a selection and Loop off, Play plays
+  keeps its zero line, also over its silent stretches (owner, 2026-11-17). The transport
+  shows the position and the sound's length as "0:01.250 / 0:08.600"; the position's
+  tooltip and accessible name are "Position" (`time`), the length's "Length 0:08.600"
+  (`totalLength`). With a selection the row's end shows its start, end and length,
+  "Selection 0:02.000 – 0:04.000 (2.000 s)" (`selectionRange`), which is also what a
+  screen reader reads, with "Selection start 0:02.000, end 0:04.000, length 2.000 s"
+  (`selectionTip`) as its tooltip; without a selection nothing shows there (owner
+  decision, 2026-12-03). The length is the end less the start as they show, both rounded
+  to the millisecond, in the UI language's number format ("2,000 s" in German; `seconds`).
+  Acceptance also: `the selection length takes the UI language number format`. With a selection and Loop off, Play plays
   the selection and stops at its end (from the playhead when it is inside the selection,
   else from its start); with Loop on it goes round it as before; with only the cursor it
   plays to the end. Acceptance: `an empty track says how sound comes in`, `an empty track
-draws no zero line under its hint`, `the transport shows the length and the selection's
-range`, `with a selection Play stops at its end`.
+draws no zero line under its hint`, `the transport row sits above the tracks with
+position / length and the selection's range`, `the transport row stays one line: the
+selection cuts short, the buttons and time never`, `with a selection Play stops at its end`.
 - **Selection**: drag on a track to select a time range; click to place the cursor (while
   playing, playing goes on from there); Shift extends; Ctrl/⌘A selects all. Loop turned
   on or off while playing is heard at once.
