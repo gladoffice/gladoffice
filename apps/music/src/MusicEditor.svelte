@@ -71,6 +71,7 @@
     barsOf,
     displayBars,
     loopRange,
+    scrubTarget,
     selectBar,
     type BarRange,
     type BarSelection,
@@ -825,24 +826,8 @@
     player.seek(seconds)
     now = player.position()
   }
-  const SCRUB_KEYS: Record<string, number> = {
-    ArrowLeft: -1,
-    ArrowDown: -1,
-    ArrowRight: 1,
-    ArrowUp: 1,
-    PageDown: -10,
-    PageUp: 10,
-  }
   function scrubKey(event: KeyboardEvent): void {
-    const step = SCRUB_KEYS[event.key]
-    const to =
-      event.key === 'Home'
-        ? 0
-        : event.key === 'End'
-          ? player.duration
-          : step === undefined
-            ? null
-            : player.position() + step
+    const to = scrubTarget(event.key, player.position(), player.duration)
     if (to === null) return
     event.preventDefault()
     seek(to)

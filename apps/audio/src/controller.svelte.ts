@@ -25,7 +25,6 @@ import {
   type AudioOpEnv,
   type AudioOpModules,
   type AudioOpsResult,
-  type Spoken,
 } from '@gladoffice/audio-core/ops'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EditorContext, LibraryApply } from '@gladoffice/platform'
@@ -37,40 +36,10 @@ import { en, text, uiLang, type Key, type Strings } from './i18n'
 import { Player } from './player'
 import type { Recording } from './recorder'
 
+import { cancelled, PREVIEW, type Selection, type SpeechMade, type Task } from './controller-parts'
+
 // the effect runner and its Worker load with the first effect, not at Audio's opening
 const effectRun = () => import('./effect-run')
-
-/** what the speech dialog hands back (`@gladoffice/tts-ui`'s SpeechDialogResult) */
-interface SpeechMade {
-  speech: Spoken
-  text: string
-  voice: string
-  speed: number
-  speechLang: 'zh' | 'en'
-}
-
-interface Selection {
-  track: string
-  /** frames; start === end is the cursor */
-  start: number
-  end: number
-}
-
-/** seconds of a preview */
-const PREVIEW = 10
-
-/** a long action under way (docs/spec/audio.md, Long actions) */
-interface Task {
-  /** its step, in the UI language */
-  label: () => string
-  /** the share done, where the work counts it */
-  progress?: number
-  /** stops it; none for work that must not be lost (a recording's decoding) */
-  cancel?: () => void
-}
-
-/** the user's own Cancel */
-const cancelled = (error: unknown) => (error as { name?: unknown } | null)?.name === 'AbortError'
 
 export class AudioController {
   /** the document; `version` changes whenever it does */
