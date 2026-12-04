@@ -31,7 +31,7 @@ import {
   moveBonePivot,
   rotateBoneToward,
 } from '../store/bone-actions'
-import { byNode, SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
+import { byNode, forAll, SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
 import { duplicateSelection } from '../store/editor-actions'
 import { movePatches, transformSnapshots } from '../store/move'
 import { ZOOM_STEP } from './useKeyboardShortcuts.svelte'
@@ -264,7 +264,7 @@ export class CanvasInteraction {
       this.textDraft = null
       const node = this.#editor.document.project.nodes[nodeId]
       if (node?.type !== 'text' || !value.trim() || value === node.text) return
-      const command = SetNodePropsCommand([nodeId], { text: value })
+      const command = SetNodePropsCommand([nodeId], forAll({ text: value }))
       command.label = 'Edit text'
       this.#editor.document.execute(command)
       return

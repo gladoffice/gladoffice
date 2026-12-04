@@ -6,7 +6,7 @@ import { readSvgFile, serializeSvgFile } from '../io/svg-file'
 import { PERSON } from '../library/testing'
 import { createBlankProject, createRect } from '../model/factories'
 import type { Paint, Project, SceneNode, Stroke, Swatch } from '../model/types'
-import { SetNodePropsCommand } from './commands'
+import { forAll, SetNodePropsCommand } from './commands'
 import { Editor } from './editor.svelte'
 import { SetSwatchCommand } from './swatch-commands'
 
@@ -186,15 +186,18 @@ describe('swatch commands', () => {
     ])
     const editor = editorWith(p)
     // the same colour, written another way: the reference stays
-    editor.document.execute(SetNodePropsCommand(['same'], { fill: solid('#e9a77f') }))
-    editor.document.execute(SetNodePropsCommand(['other'], { fill: solid('#00ff00') }))
+    editor.document.execute(SetNodePropsCommand(['same'], forAll({ fill: solid('#e9a77f') })))
+    editor.document.execute(SetNodePropsCommand(['other'], forAll({ fill: solid('#00ff00') })))
     editor.document.execute(
-      SetNodePropsCommand(['arm'], {
-        fill: {
-          ...gradient,
-          stops: [gradient.stops[0], { ...gradient.stops[1], color: '#000000' }],
-        },
-      }),
+      SetNodePropsCommand(
+        ['arm'],
+        forAll({
+          fill: {
+            ...gradient,
+            stops: [gradient.stops[0], { ...gradient.stops[1], color: '#000000' }],
+          },
+        }),
+      ),
     )
     let after = editor.document.project
     expect(after.nodes.same.attrs?.['data-gladoffice-swatch']).toBe('skin')
@@ -230,9 +233,9 @@ describe('swatch commands', () => {
         .sort()
         .map((id) => p.nodes[id]!)
         .map((node) => [
-        node.attrs?.['data-gladoffice-swatch'],
-        node.fill.kind === 'linear-gradient' ? node.fill.stops : node.fill,
-      ])
+          node.attrs?.['data-gladoffice-swatch'],
+          node.fill.kind === 'linear-gradient' ? node.fill.stops : node.fill,
+        ])
     expect(refs(reopened.project)).toEqual(refs(changed))
     const cheek = Object.values(reopened.project.nodes).find(
       (node) => node.fill.kind === 'linear-gradient',

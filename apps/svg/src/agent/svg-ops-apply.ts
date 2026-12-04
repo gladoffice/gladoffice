@@ -51,7 +51,7 @@ import type {
   Transform,
   Vec2,
 } from '../model/types'
-import { SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
+import { forAll, SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
 import { AddSnapshotCommand, cloneSnapshot, collectSubtrees } from '../store/editor-actions'
 import { MakeClipCommand, ReleaseClipCommand } from '../store/clip-actions'
 import { ConvertToPathCommand } from '../store/path-commands'
@@ -569,7 +569,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
         y: p.y - node.transform.y,
       }))
     }
-    return SetNodePropsCommand([node.id], patch).apply(project)
+    return SetNodePropsCommand([node.id], forAll(patch)).apply(project)
   },
   remove(project, op) {
     nodesOf(project, ids(op))
@@ -610,15 +610,15 @@ export const APPLY: Record<SvgOpName, Apply> = {
   },
   rename(project, op) {
     const node = nodeOf(project, s(op, 'id')!)
-    return SetNodePropsCommand([node.id], { name: s(op, 'name')! }).apply(project)
+    return SetNodePropsCommand([node.id], forAll({ name: s(op, 'name')! })).apply(project)
   },
   setHidden(project, op) {
     nodesOf(project, ids(op))
-    return SetNodePropsCommand(ids(op), { visible: !op.hidden }).apply(project)
+    return SetNodePropsCommand(ids(op), forAll({ visible: !op.hidden })).apply(project)
   },
   setLocked(project, op) {
     nodesOf(project, ids(op))
-    return SetNodePropsCommand(ids(op), { locked: !!op.locked }).apply(project)
+    return SetNodePropsCommand(ids(op), forAll({ locked: !!op.locked })).apply(project)
   },
   reorder(project, op) {
     const node = nodeOf(project, s(op, 'id')!)
@@ -716,7 +716,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
           op.shadow === 'none'
             ? undefined
             : normalizeShadow(op.shadow as Partial<DropShadow>, node.shadow ?? DEFAULT_SHADOW)
-      next = SetNodePropsCommand([node.id], patch).apply(next)
+      next = SetNodePropsCommand([node.id], forAll(patch)).apply(next)
     }
     return next
   },
@@ -737,7 +737,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
         scaleX: n(op, 'scaleX'),
         scaleY: n(op, 'scaleY'),
       })
-      next = SetNodePropsCommand([node.id], { transform: patch }).apply(next)
+      next = SetNodePropsCommand([node.id], forAll({ transform: patch })).apply(next)
     }
     return next
   },
@@ -754,7 +754,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
     if (node.type !== 'path')
       throw new OpError(`"${node.id}" is a ${node.type}; turn it into a path with toPath first`)
     checkPathData(s(op, 'd')!)
-    return SetNodePropsCommand([node.id], { d: s(op, 'd')! }).apply(project)
+    return SetNodePropsCommand([node.id], forAll({ d: s(op, 'd')! })).apply(project)
   },
   toPath(project, op) {
     const wrong = nodesOf(project, ids(op)).filter((node) => !isConvertibleToPath(node))

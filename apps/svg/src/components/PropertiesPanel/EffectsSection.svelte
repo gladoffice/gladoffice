@@ -9,7 +9,7 @@
     normalizeShadow,
   } from '../../model/effects'
   import type { BlendMode, DropShadow, SceneNode } from '../../model/types'
-  import { SetNodePropsCommand, type NodePropsPatch } from '../../store/commands'
+  import { forAll, SetNodePropsCommand, type NodePropsPatch } from '../../store/commands'
   import { getEditor } from '../../store/editor.svelte'
   import { hexColor, parseColor } from '../ColorPicker/color'
   import ColorPicker from '../ColorPicker/ColorPicker.svelte'
@@ -33,7 +33,7 @@
   function execute(patch: NodePropsPatch, label: string, mergeKey?: string) {
     const command = SetNodePropsCommand(
       nodes.map((node) => node.id),
-      patch,
+      forAll(patch),
     )
     command.label = label
     command.mergeKey = mergeKey

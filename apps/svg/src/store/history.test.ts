@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createDefaultProject } from '../model/factories'
 import type { Project } from '../model/types'
-import { SetNodePropsCommand } from './commands'
+import { forAll, SetNodePropsCommand } from './commands'
 import type { Command } from './commands'
 import { Editor } from './editor.svelte'
 
@@ -87,10 +87,7 @@ describe('document command history', () => {
       .map((node) => node.id)
     const originalNodes = initial.nodes
     editor.document.execute(
-      SetNodePropsCommand(rectIds, {
-        opacity: 0.4,
-        transform: { x: 42 },
-      }),
+      SetNodePropsCommand(rectIds, forAll({ opacity: 0.4, transform: { x: 42 } })),
     )
 
     for (const id of rectIds) {

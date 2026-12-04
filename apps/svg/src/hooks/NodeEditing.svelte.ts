@@ -11,7 +11,7 @@ import type { AnchorRef, EditablePath } from '../engine/path-edit'
 import { applyMatrix, getNodeWorldMatrix, invertMatrix, normalizedBox } from '../model/geometry'
 import type { BBox, Matrix } from '../model/geometry'
 import type { NodeId, Project, Vec2 } from '../model/types'
-import { SetNodePropsCommand } from '../store/commands'
+import { forAll, SetNodePropsCommand } from '../store/commands'
 import { coarsePointer } from './coarse-pointer'
 import type { AnchorSelection, Editor } from '../store/editor.svelte'
 import { insertAnchorOnSegment, isEditableNode } from '../store/node-edit-actions'
@@ -92,7 +92,7 @@ function commitPathData(
   mergeKey: string,
   label: string,
 ): void {
-  const command = SetNodePropsCommand([nodeId], { d: serializeEditablePath(path) })
+  const command = SetNodePropsCommand([nodeId], forAll({ d: serializeEditablePath(path) }))
   command.mergeKey = mergeKey
   command.label = label
   editor.document.execute(command)

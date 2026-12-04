@@ -7,7 +7,7 @@ import { makeProject, rect } from '../../bones/testing'
 import { NO_BACKGROUND } from '../../model/background'
 import { createText } from '../../model/factories'
 import type { TextNode } from '../../model/types'
-import { SetNodePropsCommand } from '../../store/commands'
+import { forAll, SetNodePropsCommand } from '../../store/commands'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import PropertiesPanel from './PropertiesPanel.svelte'
 
@@ -171,7 +171,7 @@ describe('Properties', () => {
     )
 
     // an imported weight shows as its number until changed
-    editor.document.execute(SetNodePropsCommand(['label'], { fontWeight: 600 }))
+    editor.document.execute(SetNodePropsCommand(['label'], forAll({ fontWeight: 600 })))
     flushSync()
     expect([...weight.options].map((option) => option.textContent)).toEqual([
       'Regular',
