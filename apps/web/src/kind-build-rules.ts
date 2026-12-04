@@ -52,6 +52,13 @@ export interface KindBuild {
    * Idle preload of the main editors). Each a pattern of the worker's file name, with why.
    */
   workersOnUse?: WorkerOnUseRule[]
+  /**
+   * A worker's own lazy parts, emitted files that only the worker's code names: those of a
+   * worker in its offline list holding a module that matches, with their imports, are kept in
+   * its offline list and its on-use parts. Other lazy parts of its workers stay out (Music's
+   * synthesizer instruments are 75 files; docs/spec/shell.md, Idle preload of the main editors).
+   */
+  workerPartsOnUse?: AfterOpenRule[]
 }
 
 /** a worker script an editor starts on use: the pattern of its file name, and why */
