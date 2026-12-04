@@ -8,12 +8,13 @@ import {
   SMARTART_LAYOUTS,
   paragraphMarkers,
   smartArt,
+  type CanvasElement,
   type GroupElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
 import { buildRenderSlide, type GroupRenderNode } from '@gladoffice/pptx-render'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { compatReasons, exportPptx, importPptx, savePptxOnto } from '../src/index'
 import { openPptx } from '@gladoffice/pptx-engine'
 
@@ -122,5 +123,71 @@ describe('SmartArt', () => {
         SMARTART_LAYOUTS[i]!.id,
       ).toEqual(Array(count).fill('Step'))
     })
+  })
+
+  it('a SmartArt node filled with a picture keeps its picture when the edited diagram saves as its shapes', async () => {
+    // 5.9.3.7(unfinished).pptx (ISO Strict): no stored drawing, so the diagram is laid out
+    // from its data, where a node is filled with a picture through the data part's own
+    // relationships (Strict relationship types)
+    const repo = resolve(import.meta.dirname, '../../..')
+    const zip = unzipSync(
+      new Uint8Array(readFileSync(resolve(repo, 'fixtures/slides/06-smartart.pptx'))),
+    )
+    const data = 'ppt/diagrams/data1.xml'
+    zip[data] = strToU8(
+      strFromU8(zip[data]!).replace(
+        /(<dgm:pt modelId="\{54765C2C-6D18-4630-82A0-99144CE5C45B\}"><dgm:prSet phldrT="\[Text\]"\/>)<dgm:spPr\/>/,
+        '$1<dgm:spPr><a:blipFill><a:blip xmlns:r="http://purl.oclc.org/ooxml/officeDocument/relationships" r:embed="rId1"/>' +
+          '<a:stretch><a:fillRect/></a:stretch></a:blipFill></dgm:spPr>',
+      ),
+    )
+    expect(strFromU8(zip[data]!)).toContain('r:embed="rId1"')
+    zip['ppt/diagrams/_rels/data1.xml.rels'] = strToU8(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://purl.oclc.org/ooxml/officeDocument/relationships/image" Target="../media/image1.png"/>' +
+        '</Relationships>',
+    )
+    const drawing = 'ppt/diagrams/drawing1.xml'
+    zip[drawing] = strToU8(
+      strFromU8(zip[drawing]!).replace(
+        /<dsp:spTree>[\s\S]*<\/dsp:spTree>/,
+        () =>
+          '<dsp:spTree><dsp:nvGrpSpPr><dsp:cNvPr id="0" name=""/><dsp:cNvGrpSpPr/></dsp:nvGrpSpPr><dsp:grpSpPr/></dsp:spTree>',
+      ),
+    )
+    const png = new Uint8Array(readFileSync(resolve(repo, 'apps/web/public/icon-192.png')))
+    zip['ppt/media/image1.png'] = png
+    const types = '[Content_Types].xml'
+    if (!strFromU8(zip[types]!).includes('Extension="png"'))
+      zip[types] = strToU8(
+        strFromU8(zip[types]!).replace(
+          '<Default Extension="xml"',
+          '<Default Extension="png" ContentType="image/png"/><Default Extension="xml"',
+        ),
+      )
+    const original = zipSync(zip)
+    const { doc, source } = await importPptx(original)
+    const snapshot = structuredClone(doc)
+    const flat = (els: CanvasElement[]): CanvasElement[] =>
+      els.flatMap((e) => (e.type === 'group' ? [e, ...flat(e.children)] : [e]))
+    const inSlide = flat(doc.pages[0]!.elements)
+    // the node shows its picture
+    expect(inSlide.some((e) => e.type === 'shape' && !!e.fillImage)).toBe(true)
+    const parcel = inSlide.find((e): e is TextElement => e.type === 'text' && e.text === 'Parcel')!
+    parcel.text = `QZXV${parcel.text}`
+    const run = parcel.paragraphs?.[0]?.runs[0]
+    if (run) run.text = `QZXV${run.text}`
+    const saved = unzipSync((await savePptxOnto(doc, { bytes: original, source, snapshot })).bytes)
+    expect(strFromU8(saved['ppt/slides/slide1.xml']!)).toContain('QZXVParcel')
+    // the picture is still in the package, used by the slide
+    const images = [
+      ...strFromU8(saved['ppt/slides/_rels/slide1.xml.rels']!).matchAll(
+        /Target="\.\.\/media\/([^"]+)"/g,
+      ),
+    ].map((m) => `ppt/media/${m[1]}`)
+    expect(images.some((p) => saved[p] && Buffer.from(saved[p]!).equals(Buffer.from(png)))).toBe(
+      true,
+    )
   })
 })

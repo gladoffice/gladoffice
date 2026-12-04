@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Parse one slide → Slide element tree.
  *
@@ -153,6 +155,8 @@ export interface ParseContext {
   chartThemeOverrides?: Map<string, string>
   /** Diagram data rId → the drawing part's own image rels (SmartArt picture fills) */
   diagramMediaRels?: Map<string, Map<string, string>>
+  /** Diagram data rId → the data part's own image rels (picture fills of its points) */
+  diagramDataMediaRels?: Map<string, Map<string, string>>
   /** ppt/tableStyles.xml source (table style definitions, read-only) */
   tableStyles?: string
   /** Legacy VML previews: oleObj spid → preview image zip path (v:shape/v:imagedata) */
@@ -1430,9 +1434,11 @@ function graphicFramePassthrough(node: any, anchor: ByteAnchor, ctx: ParseContex
           ? /\buniqueId="([^"]+)"/.exec(layoutXml)?.[1]?.split('/').pop()
           : undefined
         const colorsXml = cs ? ctx.diagramColors?.get(String(cs)) : undefined
+        // a point's picture fill resolves against the data part's own rels
+        const dataRels = dm ? ctx.diagramDataMediaRels?.get(String(dm)) : undefined
         const shapes = layoutDiagramFallback(
           dataXml,
-          ctx,
+          dataRels ? { ...ctx, mediaRels: dataRels } : ctx,
           transform.offset.cx,
           transform.offset.cy,
           uniqueId,
@@ -1701,7 +1707,9 @@ function dgmSp(
     ? { 'a:noFill': {} }
     : typeof fill === 'string'
       ? { 'a:solidFill': { 'a:srgbClr': { '@_val': fill.replace('#', '') } } }
-      : { 'a:solidFill': fill.spPr?.['a:solidFill'] }
+      : fill.spPr?.['a:blipFill']
+        ? { 'a:blipFill': fill.spPr['a:blipFill'] }
+        : { 'a:solidFill': fill.spPr?.['a:solidFill'] }
   return {
     'p:spPr': {
       'a:xfrm': {
@@ -1861,7 +1869,9 @@ export function layoutDiagramFallback(
           texts: collectDgmTexts(pt),
           ...(sizePt ? { sizePt } : {}),
           ...(style ? { styleLbl: style.lbl, styleIdx: style.idx } : {}),
-          ...(pt?.['dgm:spPr']?.['a:solidFill'] ? { spPr: pt['dgm:spPr'] } : {}),
+          ...(pt?.['dgm:spPr']?.['a:solidFill'] || pt?.['dgm:spPr']?.['a:blipFill']
+            ? { spPr: pt['dgm:spPr'] }
+            : {}),
           ...(pt?.['@_type'] === 'asst' ? { asst: true } : {}),
           ...(hierBranchOf.has(d) ? { hierBranch: hierBranchOf.get(d) } : {}),
           children: depth < MAX_DGM_TREE_DEPTH ? build(d, depth + 1) : [],

@@ -404,6 +404,7 @@ function parseSlideFromArchive(archive: PackageArchive, slidePath: string): Slid
   const diagramDrawings = new Map<string, string>()
   const diagramDatas = new Map<string, string>()
   const diagramMediaRels = new Map<string, Map<string, string>>()
+  const diagramDataMediaRels = new Map<string, Map<string, string>>()
   const diagramLayouts = new Map<string, string>()
   const diagramColors = new Map<string, string>()
   const vmlPreviews = new Map<string, string>()
@@ -469,6 +470,8 @@ function parseSlideFromArchive(archive: PackageArchive, slidePath: string): Slid
       const dataPath = resolveTarget(slidePath, rel.target)
       const dataXml = archive.readText(dataPath)
       if (dataXml) diagramDatas.set(rel.id, dataXml)
+      const dataMedia = partMediaRels(archive, dataPath)
+      if (dataMedia.size) diagramDataMediaRels.set(rel.id, dataMedia)
       const relId = dataXml
         ? /<dsp:dataModelExt\b[^>]*\brelId="([^"]+)"/.exec(dataXml)?.[1]
         : undefined
@@ -501,6 +504,7 @@ function parseSlideFromArchive(archive: PackageArchive, slidePath: string): Slid
   if (diagramDrawings.size) ctx.diagramDrawings = diagramDrawings
   if (diagramDatas.size) ctx.diagramDatas = diagramDatas
   if (diagramMediaRels.size) ctx.diagramMediaRels = diagramMediaRels
+  if (diagramDataMediaRels.size) ctx.diagramDataMediaRels = diagramDataMediaRels
   if (diagramLayouts.size) ctx.diagramLayouts = diagramLayouts
   if (diagramColors.size) ctx.diagramColors = diagramColors
   if (vmlPreviews.size) ctx.vmlPreviews = vmlPreviews

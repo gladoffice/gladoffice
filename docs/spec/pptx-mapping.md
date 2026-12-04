@@ -447,6 +447,13 @@ marker indents from its `marL` and `indent`, not from where the layout put its t
 centred label stays centred in the whole box (2026-11-06). Acceptance: `SmartArt child
 bullets are markers, saved as PowerPoint bullets`.
 
+A diagram without a stored drawing (an empty one, as some writers leave it) is laid out from
+its data. A point filled with a picture (`dgm:spPr` `a:blipFill`) keeps that picture: its
+`r:embed` is read against the data part's own relationships (in either the transitional or
+the Strict relationship namespace), so the node shows it and an edited diagram saved as
+its shapes writes it. Acceptance: `a SmartArt node filled with a picture keeps its picture
+when the edited diagram saves as its shapes`.
+
 ### Animations
 
 Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimation[]`
