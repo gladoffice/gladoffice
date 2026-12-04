@@ -142,8 +142,9 @@ vi.mock('../src/web/save-plan', () => ({
 // the formula-result pass has its own tests (formula-cache-save.test.ts, bridge-engine.test.ts)
 vi.mock('../src/web/formula-cache', () => ({
   cacheFormulaResults: async (_client: unknown, bytes: Uint8Array) => bytes,
-  holdsUncachedArray: async () => false,
 }))
+// the save requests here are partial: what they change is never read
+vi.mock('../src/web/stale-formulas', () => ({ changedCells: () => 'all' }))
 vi.mock('../src/web/print-pages', () => ({
   pagesToPdf: vi.fn(),
   printPages: vi.fn(),

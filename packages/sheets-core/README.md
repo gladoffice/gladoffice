@@ -68,14 +68,6 @@ One number formatter for the grid and the text), the formatter the grid's
 functions a formula calls, canonical and deduplicated (`_xlfn.` and `_xlws.` markers stripped; names
 inside strings, quoted sheet names and bracketed references skipped), and `canonicalFunctionName`.
 
-`@gladoffice/sheets-core/array-formulas`, used by the editor's formula-result pass on save
-(`apps/sheets/src/web/formula-cache.ts`): `arrayFormulasAsValues(worksheetXml)` turns every
-array and data-table formula cell into its stored value before IronCalc evaluates the workbook
-(IronCalc evaluates no arrays and reads a dynamic-array formula with implicit intersection), and
-one that stores no value (no `<v>`, `<v/>` or `<v></v>`) into `#NAME?`, which is never cached; a
-worksheet without one comes back unchanged. The CLI does not use it: it recomputes no formula of
-a workbook that holds an array formula (`packages/cli`, `array_formulas_not_recomputed`).
-
 ## Tests
 
 ```bash

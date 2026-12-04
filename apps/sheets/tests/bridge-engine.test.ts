@@ -417,7 +417,7 @@ it("a workbook's archive crosses to the engine worker once per session, not per 
   expect(sentArchives.slice(before)).toEqual([bytes.byteLength])
 })
 
-it('a save that leaves an array formula without a result writes no recalculated value', async () => {
+it('a save that changes what a formula reads, with an array or the fallback recalculation, leaves it no value', async () => {
   // B20 reads A20 under IFERROR and stores Excel's 1; the person types =SEQUENCE(2) in A20,
   // which the save writes as a dynamic array with no result, and the fallback recalculation
   // (which does not compute SEQUENCE) had shown 42 in B20
@@ -443,12 +443,12 @@ it('a save that leaves an array formula without a result writes no recalculated 
   const api = window.desktopApi
   const metadata = (await api.selectWorkbook())!
   const sheet = metadata.sheets[0]!
-  const save = async (a20: string, split = false) => {
+  const save = async (a20: string, split = false, fallback = true) => {
     const pending = bridge.save({ background: false })
     const request = saveRequest(metadata.sessionId, [
       { sheetId: sheet.id, row: 19, column: 0, writeValue: true, value: null, formula: a20 },
     ])
-    request.formulaValues = [{ sheetId: sheet.id, row: 19, column: 1, value: 42 }]
+    if (fallback) request.formulaValues = [{ sheetId: sheet.id, row: 19, column: 1, value: 42 }]
     if (split) {
       // a split save (held tables, pivots or names): the first phase carries the values
       const first = await api.saveWorkbookEdits({ ...request, reopen: true })
@@ -466,61 +466,79 @@ it('a save that leaves an array formula without a result writes no recalculated 
       workbook: new TextDecoder().decode(saved['xl/workbook.xml']),
     }
   }
+  // B20 reads the edited A20: neither the fallback's 42 nor the stale 1, but no value
   const array = await save('SEQUENCE(2)')
-  expect(array.b20).toBe('<c r="B20"><f>IFERROR(A20,42)</f><v>1</v></c>')
+  expect(array.b20).toBe('<c r="B20"><f>IFERROR(A20,42)</f></c>')
   expect(array.workbook).toMatch(/<calcPr\b[^>]*\bfullCalcOnLoad="1"/)
-  expect((await save('SEQUENCE(2)', true)).b20).toBe(
-    '<c r="B20"><f>IFERROR(A20,42)</f><v>1</v></c>',
-  )
-  // without an array the save computes B20 again, as before
-  expect((await save('SUM(1,1)')).b20).toMatch(/<v>2<\/v>/)
+  expect((await save('SEQUENCE(2)', true)).b20).toBe('<c r="B20"><f>IFERROR(A20,42)</f></c>')
+  // without an array, but with the fallback recalculation, the same
+  expect((await save('SUM(1,1)')).b20).toBe('<c r="B20"><f>IFERROR(A20,42)</f></c>')
+  // without either, the save computes B20 again
+  expect((await save('SUM(1,1)', false, false)).b20).toMatch(/<v>2<\/v>/)
 })
 
-it('a save never writes a recalculated value over an array formula the file holds without a result', async () => {
-  // A20 is a dynamic array saved without a result and B20 reads it, storing Excel's 1; the
-  // person edits C20 and the fallback recalculation (which does not compute SEQUENCE) sends
-  // 42 for both: written onto A20 it would hide the array from the save's own guard
+it('a save or recovery capture never writes a recalculated value over an array or data-table formula, nor the fallback value of what reads it', async () => {
+  // A20 is a dynamic array (cached as Excel's 1, or saved without a result) and B20 reads
+  // it, storing Excel's 1; D20 is a data table. The person edits C20 and the fallback
+  // recalculation (which does not compute SEQUENCE) sends 42 for A20 and B20.
   const name = '31-distributed-alignment.xlsx'
-  const files = unzipSync(
-    new Uint8Array(await readFile(join(testDirectory, '../../../fixtures/sheets', name))),
-  )
   const part = 'xl/worksheets/sheet1.xml'
-  const row =
-    '<row r="20"><c r="A20"><f t="array" ref="A20">IFERROR(_xlfn.SEQUENCE(2),42)</f><v/></c>' +
-    '<c r="B20"><f>IFERROR(A20,42)</f><v>1</v></c></row>'
-  files[part] = strToU8(
-    new TextDecoder().decode(files[part]).replace('</sheetData>', `${row}</sheetData>`),
-  )
-  const bytes = zipSync(files)
-  const bridge = await createSheetsBridge({
-    file: { id: name, name, bytes, mimeType: '', lastModified: 0 },
-    platform: createPlatform(),
-    lang: 'en',
-    onDirty: () => {},
-    onTitle: () => {},
-    exportFile: async () => false,
-  })
-  bridges.push(bridge)
-  const api = window.desktopApi
-  const metadata = (await api.selectWorkbook())!
-  const sheet = metadata.sheets[0]!
-  const pending = bridge.save({ background: false })
-  const request = saveRequest(metadata.sessionId, [
-    { sheetId: sheet.id, row: 19, column: 2, writeValue: true, value: 'x' },
-  ])
-  request.formulaValues = [
-    { sheetId: sheet.id, row: 19, column: 0, value: 42 },
-    { sheetId: sheet.id, row: 19, column: 1, value: 42 },
-  ]
-  await api.saveWorkbookEdits(request)
-  api.reportCloseSaveResult(true)
-  const saved = unzipSync((await pending).bytes)
-  const xml = new TextDecoder().decode(saved[part])
-  expect(/<c r="A20"[^>]*>[\s\S]*?<\/c>/.exec(xml)?.[0]).not.toMatch(/<v>42<\/v>/)
-  expect(/<c r="B20"[^>]*>[\s\S]*?<\/c>/.exec(xml)?.[0]).toBe(
-    '<c r="B20"><f>IFERROR(A20,42)</f><v>1</v></c>',
-  )
-  expect(new TextDecoder().decode(saved['xl/workbook.xml'])).toMatch(
-    /<calcPr\b[^>]*\bfullCalcOnLoad="1"/,
-  )
+  const B20 = '<c r="B20"><f>IFERROR(A20,42)</f><v>1</v></c>'
+  const cellOf = (xml: string, address: string) =>
+    new RegExp(`<c r="${address}"[^>]*?(?:/>|>[\\s\\S]*?</c>)`).exec(xml)?.[0]
+  for (const [a20, other] of [
+    ['<c r="A20"><f t="array" ref="A20">IFERROR(_xlfn.SEQUENCE(2),42)</f><v/></c>', ''],
+    ['<c r="A20"><f t="arr&#97;y" ref="A20">IFERROR(_xlfn.SEQUENCE(2),42)</f><v>1</v></c>', ''],
+    [
+      '<c r="A20"><v>1</v></c>',
+      '<c r="D20"><f t="dataTable" ref="D20:D21" dt2D="0" dtr="0" r1="A1"/><v>4</v></c>',
+    ],
+  ] as const) {
+    const files = unzipSync(
+      new Uint8Array(await readFile(join(testDirectory, '../../../fixtures/sheets', name))),
+    )
+    const row = `<row r="20">${a20}${B20}${other}</row>`
+    files[part] = strToU8(
+      new TextDecoder().decode(files[part]).replace('</sheetData>', `${row}</sheetData>`),
+    )
+    const bytes = zipSync(files)
+    const bridge = await createSheetsBridge({
+      file: { id: name, name, bytes, mimeType: '', lastModified: 0 },
+      platform: createPlatform(),
+      lang: 'en',
+      onDirty: () => {},
+      onTitle: () => {},
+      exportFile: async () => false,
+    })
+    bridges.push(bridge)
+    const api = window.desktopApi
+    const metadata = (await api.selectWorkbook())!
+    const sheet = metadata.sheets[0]!
+    for (const background of [false, true]) {
+      const pending = bridge.save({ background })
+      const request = saveRequest(metadata.sessionId, [
+        { sheetId: sheet.id, row: 19, column: 2, writeValue: true, value: 'x' },
+      ])
+      request.formulaValues = [
+        { sheetId: sheet.id, row: 19, column: 0, value: 42 },
+        { sheetId: sheet.id, row: 19, column: 1, value: 42 },
+      ]
+      await api.saveWorkbookEdits(request)
+      api.reportCloseSaveResult(true)
+      const saved = unzipSync((await pending).bytes)
+      const xml = new TextDecoder().decode(saved[part])
+      const label = `${a20} ${background ? 'recovery' : 'save'}`
+      // the array cell is written as it was, the data table too
+      expect(cellOf(xml, 'A20'), label).toBe(a20)
+      if (other) expect(cellOf(xml, 'D20'), label).toBe(other)
+      // a data table, or a type spelt with a character reference (which could spell one):
+      // what reads it cannot be traced, so B20 is left to Excel; otherwise it keeps Excel's 1
+      expect(cellOf(xml, 'B20'), label).toBe(
+        other || a20.includes('&#') ? '<c r="B20"><f>IFERROR(A20,42)</f></c>' : B20,
+      )
+      expect(new TextDecoder().decode(saved['xl/workbook.xml'])).toMatch(
+        /<calcPr\b[^>]*\bfullCalcOnLoad="1"/,
+      )
+    }
+  }
 })

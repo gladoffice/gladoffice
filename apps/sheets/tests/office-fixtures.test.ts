@@ -39,8 +39,8 @@ const client = new XlsxWorkerClient({ workerFactory: nodeWorker, timeoutMs: 60_0
 const ENGINE_DIFFERENCES: Record<string, string[]> = {
   // a 3-D reference, SUM(January:March!B8): #VALUE! in the engine
   '07-multi-sheets-hidden-tabs.xlsx': ['Q1 Summary!R8C5'],
-  // TEXTJOIN keeps an empty item although ignore_empty is TRUE; TODAY() is volatile
-  '10-text-date-functions.xlsx': ['Text!R12C3', 'Dates!R14C3'],
+  // TODAY() is volatile
+  '10-text-date-functions.xlsx': ['Dates!R14C3'],
 }
 afterAll(() => {
   client.dispose()
@@ -73,15 +73,19 @@ describe.each(files)('%s', (name, file) => {
   it("computed formula results match Excel's cached values", async () => {
     const meta = await open(name, bytes)
     await client.close(meta.sessionId)
-    const differing = async (original?: Uint8Array) =>
+    // every formula counted as changed: the engine's results that differ from Excel's (a
+    // workbook with array formulas gets none: its formulas only lose their stored values)
+    const differing = async (changed: 'all' | []) =>
       (
-        await computeFormulaResults(client, bytes, { name, date1904: meta.date1904, original })
+        await computeFormulaResults(client, bytes, { name, date1904: meta.date1904, changed })
       ).flatMap((sheet) =>
-        sheet.cells.map((cell) => `${sheet.sheetName}!R${cell.row + 1}C${cell.column + 1}`),
+        sheet.cells
+          .filter((cell) => cell.value !== null)
+          .map((cell) => `${sheet.sheetName}!R${cell.row + 1}C${cell.column + 1}`),
       )
-    expect(await differing()).toEqual(ENGINE_DIFFERENCES[name] ?? [])
+    expect(await differing('all')).toEqual(ENGINE_DIFFERENCES[name] ?? [])
     // saved unchanged, no stored value is replaced
-    expect(await differing(bytes)).toEqual([])
+    expect(await differing([])).toEqual([])
   }, 60_000)
 
   it.skipIf(!xmllintAvailable())(
@@ -96,9 +100,11 @@ describe.each(files)('%s', (name, file) => {
         ])
         const { saved } = await save(client, bytes, meta, request)
         // with the formula results the save writes as its last step before the repair
+        // every formula counted as changed, so the pass writes (or removes) every value
         const cached = await cacheFormulaResults(client, saved, {
           name,
           date1904: meta.date1904,
+          changed: 'all',
         })
         expect(await validateOoxml(await repairPackage(cached, 'xlsx'))).toEqual([])
       } finally {

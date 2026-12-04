@@ -102,8 +102,9 @@ vi.mock('../src/web/save-plan', () => ({
 }))
 vi.mock('../src/web/formula-cache', () => ({
   cacheFormulaResults: async (_client: unknown, bytes: Uint8Array) => bytes,
-  holdsUncachedArray: async () => false,
 }))
+// the save requests here are partial: what they change is never read
+vi.mock('../src/web/stale-formulas', () => ({ changedCells: () => 'all' }))
 vi.mock('../src/web/print-pages', () => ({ removePrintFrame: vi.fn() }))
 vi.mock('../src/web/screen-capture', () => ({ captureDisplayFrame: vi.fn() }))
 vi.mock('../src/web/lazy-fonts', () => ({ loadValueFonts: vi.fn() }))

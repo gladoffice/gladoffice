@@ -1,12 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
-// Formula results in the saved file (docs/spec/editors.md → Formula results in the saved
-// file): the last step of an edited xlsx save evaluates every formula cell of the saved
-// bytes in the worker's formula engine (IronCalc) and writes each result the engine can
-// give into the cell's cached <v>, keeping the formula, so readers without a formula
-// engine (previews, viewers, openpyxl, pandas) see values. Best effort: any failure
-// returns the saved bytes as they were; Excel recalculates on open in any case.
+// Formula results in the saved file (docs/spec/editors/spreadsheet.md → Formula results in
+// the saved file): the last step of an edited xlsx save. One rule: the save never writes a
+// value it is not sure equals Excel's.
+// - A workbook without array or data-table formulas, saved without the editor's fallback
+//   recalculation: each formula the save may have changed (stale-formulas.ts), and each
+//   without a stored value, gets the engine's result (IronCalc) as its cached <v>, so
+//   readers without a formula engine (previews, openpyxl, pandas) see values; every other
+//   formula keeps its stored value as written.
+// - Any other workbook (an array or data-table formula, fallback recalculation, a 1904
+//   workbook, a recovery capture, the engine unable to import it): no result is written;
+//   each formula the save may have changed loses its stored value, and the save's
+//   fullCalcOnLoad leaves it to Excel. Untouched formulas keep theirs as written.
+// Best effort: when the workbook cannot be indexed (too large, too slow), the formulas the
+// fallback recalculation computed lose their stored value; any other failure returns the
+// saved bytes as they were. Excel recalculates on open in any case.
 import type { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { arrayFormulasAsValues } from '@gladoffice/sheets-core/array-formulas'
 import {
   planCellEditsToXlsx,
   type FormulaCachedValue,
@@ -18,7 +26,7 @@ import {
   usesLocaleDependentFunction,
 } from '../renderer/formula-closure'
 import { applyBrowserPlan, browserEntrySource } from './archive-source'
-import { worksheetPaths } from './streaming-save'
+import { staleFormulaCells, type ChangedArea, type ChangedCells } from './stale-formulas'
 
 /** A larger workbook skips the pass: the engine indexes and imports it for many seconds
  * (2.7 MB with 50,000 formulas: 26 s), and its model takes gigabytes in the worker. */
@@ -60,24 +68,41 @@ interface EngineCell {
   isFormula: boolean
 }
 
+/** A formula cell the editor's fallback recalculation computed. */
+export interface FallbackCell {
+  readonly sheetName: string
+  readonly row: number
+  readonly column: number
+}
+
 interface FormulaCacheOptions {
   readonly name: string
   readonly date1904?: boolean | undefined
-  /** the bytes the save started from: untouched formulas keep their stored values */
-  readonly original?: Uint8Array | undefined
+  /** what the save changed (`changedCells`), or 'all' when it cannot say */
+  readonly changed: ChangedCells
+  /** the cells the editor's fallback recalculation computed: their values are never
+   * written, and with it the workbook gets no recalculated value at all */
+  readonly fallback?: readonly FallbackCell[]
+  /** false for a recovery capture, which runs no engine */
+  readonly engine?: boolean
   /** called after each finished step, so a long save keeps the shell's timeout alive */
   readonly progress?: () => void
 }
 
-/** The saved bytes with every formula result the engine can give as the cell's <v>. */
+/** The saved bytes with the pass's results written (spreadsheet.md, the rule above). */
 export async function cacheFormulaResults(
   client: Client,
   bytes: Uint8Array,
   options: FormulaCacheOptions,
 ): Promise<Uint8Array> {
+  let values: SheetFormulaValues[]
   try {
-    const values = await computeFormulaResults(client, bytes, options)
-    if (values.length === 0) return bytes
+    values = await computeFormulaResults(client, bytes, options)
+  } catch {
+    values = forgetFallback(options.fallback)
+  }
+  if (values.length === 0) return bytes
+  try {
     const source = await browserEntrySource(client, bytes)
     await source.prepareRows?.(
       new Map(values.map((sheet) => [sheet.sheetName, sheet.cells.map((cell) => cell.row + 1)])),
@@ -117,169 +142,160 @@ export async function cacheFormulaResults(
 }
 
 /**
- * Per sheet, the formula cells whose engine result differs from the stored <v>, with
- * that result. With `original` (the bytes the save started from), a stored value is
- * replaced only when the save changed the engine's result for that formula: where the
- * engine and Excel disagree on an untouched formula (a function the engine gets wrong),
- * Excel's value stays. Empty when the workbook is out of scope (1904 dates, too large)
- * or nothing changed. Throws when the engine cannot import the workbook.
+ * Per sheet, the formula cells the pass rewrites: the engine's result, or null for no
+ * stored value (the rule above). Throws when the workbook cannot be opened.
  */
 export async function computeFormulaResults(
   client: Client,
   bytes: Uint8Array,
   options: FormulaCacheOptions,
 ): Promise<SheetFormulaValues[]> {
-  if (options.date1904 || bytes.byteLength > FORMULA_CACHE_MAX_BYTES) return []
-  const saved = await evaluateWorkbook(client, bytes, options, true)
-  if (saved === null) return []
-  // The bytes the save started from matter only where a stored value would be replaced.
-  const replaces = [...saved.values()].some((cells) =>
-    [...cells.values()].some(
-      ({ stored, value }) =>
-        value !== undefined &&
-        stored.value !== null &&
-        stored.value !== undefined &&
-        !sameValue(stored.value, value),
-    ),
-  )
-  const original =
-    options.original === undefined || !replaces
-      ? null
-      : await evaluateWorkbook(client, options.original, options, false).catch(() => null)
-  const out: SheetFormulaValues[] = []
-  for (const [sheetName, cells] of saved) {
-    const before = original?.get(sheetName)
-    const changed: { row: number; column: number; value: FormulaCachedValue }[] = []
-    for (const [key, cell] of cells) {
-      const { stored, value } = cell
-      if (value === undefined || sameValue(stored.value, value)) continue
-      const was = before?.get(key)
-      const hasStored = stored.value !== null && stored.value !== undefined
-      if (
-        hasStored &&
-        was !== undefined &&
-        was.stored.formula === stored.formula &&
-        was.value !== undefined &&
-        sameResult(was.value, value)
-      )
-        continue
-      changed.push({ row: stored.row, column: stored.column, value })
-    }
-    if (changed.length > 0) out.push({ sheetName, cells: changed })
-  }
-  return out
-}
-
-type Evaluated = Map<
-  string,
-  Map<number, { stored: StoredFormula; value: FormulaCachedValue | undefined }>
->
-
-/**
- * Whether the saved workbook may hold an array formula without a result: then no formula
- * it feeds has a result anyone can trust (`IFERROR(A1,42)` over a `SEQUENCE` the
- * engine does not compute), so the save writes none of the fallback recalculation's values
- * (bridge.ts). A sheet whose formulas cannot all be listed may hold one.
- */
-export async function holdsUncachedArray(
-  client: Client,
-  bytes: Uint8Array,
-  name: string,
-): Promise<boolean> {
-  type Opened = { sessionId: string; sheets: { id: string; chartSheet?: boolean }[] }
-  let opened: Opened
-  try {
-    opened = await client.open<Opened>(bytes, name, 'en')
-  } catch {
-    return true
-  }
-  try {
-    for (const sheet of opened.sheets) {
-      if (sheet.chartSheet) continue
-      const formulas = await storedFormulas(client, opened.sessionId, sheet.id)
-      if (formulas === null || formulas.some(uncachedArray)) return true
-    }
-    return false
-  } catch {
-    return true
-  } finally {
-    await client.close(opened.sessionId).catch(() => undefined)
-  }
-}
-
-/** An array formula saved without a result (the index reads `<v/>` of a non-text type and
- * an absent `<v>` alike as no value). */
-const uncachedArray = (cell: StoredFormula) =>
-  cell.arrayRef !== undefined && (cell.value === null || cell.value === undefined)
-
-/** Every formula cell the engine evaluates, by sheet name; null when out of scope, or with
- * `refuseUncachedArrays` when an array formula holds no result. */
-async function evaluateWorkbook(
-  client: Client,
-  bytes: Uint8Array,
-  options: FormulaCacheOptions,
-  refuseUncachedArrays: boolean,
-): Promise<Evaluated | null> {
+  if (bytes.byteLength > FORMULA_CACHE_MAX_BYTES) return forgetFallback(options.fallback)
   type Opened = { sessionId: string; sheets: { id: string; name: string; chartSheet?: boolean }[] }
-  const sessions: string[] = []
-  const openSession = async (data: Uint8Array) => {
-    const opened = await client.open<Opened>(data, options.name, 'en')
-    sessions.push(opened.sessionId)
-    return opened
-  }
+  const opened = await client.open<Opened>(bytes, options.name, 'en')
   try {
-    const opened = await openSession(bytes)
     const sheets: { name: string; formulas: StoredFormula[] }[] = []
     let total = 0
     for (const sheet of opened.sheets) {
       if (sheet.chartSheet) continue
       const formulas = await storedFormulas(client, opened.sessionId, sheet.id)
-      if (formulas === null || (total += formulas.length) > FORMULA_CACHE_MAX_FORMULAS) return null
+      if (formulas === null || (total += formulas.length) > FORMULA_CACHE_MAX_FORMULAS)
+        return forgetFallback(options.fallback)
       if (formulas.length > 0) sheets.push({ name: sheet.name, formulas })
+      options.progress?.()
     }
-    const out: Evaluated = new Map()
-    if (sheets.length === 0) return out
-    // An array formula saved without a result would read as #NAME?, and a formula over it
-    // could still give a plausible value (`IFERROR(A1,42)`): no result is cached, and the
-    // save's fullCalcOnLoad leaves every one to Excel. The original is still evaluated: its
-    // results are what keep untouched formulas' stored values.
-    if (refuseUncachedArrays && sheets.some((sheet) => sheet.formulas.some(uncachedArray)))
-      return null
     options.progress?.()
-    // Array formulas keep what they have; the engine reads them as their stored values.
-    const arraySheets = sheets.filter((sheet) => sheet.formulas.some((cell) => cell.arrayRef))
-    const engine =
-      arraySheets.length === 0
-        ? opened
-        : await openSession(await withArrayFormulasAsValues(client, bytes, arraySheets))
+    // a data table's results are no formula cells of the index: what reads them cannot be
+    // traced, so every formula counts as changed, and nothing is computed
+    const dataTables = await holdsDataTable(client, bytes)
+    const stale = staleFormulaCells(sheets, dataTables ? 'all' : options.changed)
+    const computes =
+      options.engine !== false &&
+      !dataTables &&
+      !options.date1904 &&
+      (options.fallback?.length ?? 0) === 0 &&
+      !sheets.some((sheet) => sheet.formulas.some((cell) => cell.arrayRef))
+    if (computes) {
+      const results = await engineResults(client, opened.sessionId, sheets, stale, options)
+      if (results !== null) return results
+    }
+    // nothing computed: each formula the save may have changed loses its stored value
+    return sheets.flatMap((sheet) => {
+      const keys = stale.get(sheet.name)
+      const cells = sheet.formulas
+        .filter(
+          (cell) =>
+            !cell.arrayRef &&
+            keys?.has(cellKey(cell.row, cell.column)) &&
+            cell.value !== null &&
+            cell.value !== undefined,
+        )
+        .map((cell) => ({ row: cell.row, column: cell.column, value: null }))
+      return cells.length > 0 ? [{ sheetName: sheet.name, cells }] : []
+    })
+  } finally {
+    await client.close(opened.sessionId).catch(() => undefined)
+  }
+}
+
+/** A `t` attribute spelt `dataTable` in either quote style, or with a character reference
+ * in it (which could spell it): counted as a data table. */
+const DATA_TABLE = /\st\s*=\s*(["'])(?:dataTable|[^"']*&)[^"']*\1/
+
+/** Whether a worksheet holds a data-table formula, read one part at a time. */
+async function holdsDataTable(client: Client, bytes: Uint8Array): Promise<boolean> {
+  const worksheets = (await client.archiveManifest(bytes))
+    .map((entry) => entry.name)
+    .filter((name) => /^xl\/worksheets\/[^/]+\.xml$/i.test(name))
+  const decoder = new TextDecoder()
+  for (const name of worksheets)
+    for (const entry of await client.readEntries(bytes, [name]))
+      if (DATA_TABLE.test(decoder.decode(entry.bytes))) return true
+  return false
+}
+
+/** The fallback recalculation's cells without their stored value: where the save cannot
+ * trace its changes, none of them can be trusted. */
+function forgetFallback(fallback: readonly FallbackCell[] = []): SheetFormulaValues[] {
+  const bySheet = new Map<string, SheetFormulaValues['cells'][number][]>()
+  for (const cell of fallback) {
+    if (!bySheet.has(cell.sheetName)) bySheet.set(cell.sheetName, [])
+    bySheet.get(cell.sheetName)!.push({ row: cell.row, column: cell.column, value: null })
+  }
+  return [...bySheet].map(([sheetName, cells]) => ({ sheetName, cells }))
+}
+
+/**
+ * The engine's results for the formulas the save may have changed and those without a
+ * stored value, where they differ from it. A formula the engine cannot give a result for
+ * (a function it lacks, a locale-bound one) and every formula reading it get none: Excel's
+ * value of it is not the engine's (`IFERROR(X,0)` over a function the engine lacks), so
+ * those the save may have changed lose their stored value. Null when the engine cannot
+ * evaluate the workbook (it then gets the no-result rule).
+ */
+async function engineResults(
+  client: Client,
+  sessionId: string,
+  sheets: readonly { name: string; formulas: StoredFormula[] }[],
+  stale: ReadonlyMap<string, ReadonlySet<number>>,
+  options: FormulaCacheOptions,
+): Promise<SheetFormulaValues[] | null> {
+  const results = new Map<string, Map<number, FormulaCachedValue | undefined>>()
+  const gaps: ChangedArea[] = []
+  try {
     for (const sheet of sheets) {
-      const cells = new Map<
-        number,
-        { stored: StoredFormula; value: FormulaCachedValue | undefined }
-      >()
-      for (const stored of sheet.formulas) {
-        if (!stored.arrayRef)
-          cells.set(cellKey(stored.row, stored.column), { stored, value: undefined })
-      }
+      const stored = new Map(sheet.formulas.map((cell) => [cellKey(cell.row, cell.column), cell]))
+      const values = new Map<number, FormulaCachedValue | undefined>()
       // one band per request: a read is capped at 20,000 cells
-      for (const range of closureFetchRanges(new Set(cells.keys()))) {
+      for (const range of closureFetchRanges(new Set(stored.keys()))) {
         const result = await client.recalcCells<{ cells: EngineCell[] }>({
-          sessionId: engine.sessionId,
+          sessionId,
           edits: [],
           reads: [{ sheet: sheet.name, range }],
         })
         for (const cell of result.cells) {
-          const entry = cells.get(cellKey(cell.row, cell.column))
-          if (entry && cell.isFormula) entry.value = engineValue(cell, entry.stored.formula)
+          const key = cellKey(cell.row, cell.column)
+          const formula = stored.get(key)
+          if (!formula || !cell.isFormula) continue
+          const value = engineValue(cell, formula.formula)
+          values.set(key, value)
+          if (value === undefined)
+            gaps.push({
+              sheet: sheet.name,
+              startRow: cell.row,
+              endRow: cell.row,
+              startColumn: cell.column,
+              endColumn: cell.column,
+            })
         }
         options.progress?.()
       }
-      out.set(sheet.name, cells)
+      results.set(sheet.name, values)
     }
-    return out
-  } finally {
-    for (const sessionId of sessions) await client.close(sessionId).catch(() => undefined)
+  } catch {
+    return null
   }
+  const tainted = staleFormulaCells(sheets, gaps)
+  const out: SheetFormulaValues[] = []
+  for (const sheet of sheets) {
+    const keys = stale.get(sheet.name)
+    const taint = tainted.get(sheet.name)
+    const values = results.get(sheet.name)
+    const changed: { row: number; column: number; value: FormulaCachedValue }[] = []
+    for (const cell of sheet.formulas) {
+      const key = cellKey(cell.row, cell.column)
+      const hasStored = cell.value !== null && cell.value !== undefined
+      if (hasStored && !keys?.has(key)) continue
+      const value = taint?.has(key) ? undefined : values?.get(key)
+      if (value === undefined) {
+        if (hasStored) changed.push({ row: cell.row, column: cell.column, value: null })
+      } else if (!sameValue(cell.value, value)) {
+        changed.push({ row: cell.row, column: cell.column, value })
+      }
+    }
+    if (changed.length > 0) out.push({ sheetName: sheet.name, cells: changed })
+  }
+  return out
 }
 
 /** Every formula cell of a sheet once the engine has indexed it; null when it gives up. */
@@ -302,7 +318,7 @@ async function storedFormulas(
   }
 }
 
-/** The result to cache, or undefined when the stored value stays. */
+/** The result to cache, or undefined when the engine cannot give one. */
 function engineValue(
   cell: EngineCell,
   formula: string | undefined,
@@ -327,31 +343,4 @@ function sameValue(
     return Math.abs(stored - value) <= 1e-14 * Math.max(Math.abs(stored), Math.abs(value))
   }
   return stored === value
-}
-
-/** Two engine results are the same value. */
-function sameResult(a: FormulaCachedValue, b: FormulaCachedValue): boolean {
-  if (typeof a === 'object' && a !== null) {
-    return typeof b === 'object' && b !== null && a.error === b.error
-  }
-  return sameValue(a, b)
-}
-
-/**
- * The bytes the engine evaluates: an array or data-table formula cell becomes its stored
- * value. IronCalc 0.7.1 refuses a workbook with a legacy array formula and evaluates no
- * arrays, so those cells keep what they have and their dependents read Excel's results.
- */
-async function withArrayFormulasAsValues(
-  client: Client,
-  bytes: Uint8Array,
-  sheets: readonly { name: string }[],
-): Promise<Uint8Array> {
-  const paths = await worksheetPaths(await browserEntrySource(client, bytes))
-  const names = sheets.flatMap((sheet) => paths.get(sheet.name) ?? [])
-  const replacements = (await client.readEntries(bytes, names)).map((entry) => ({
-    name: entry.name,
-    bytes: new TextEncoder().encode(arrayFormulasAsValues(new TextDecoder().decode(entry.bytes))),
-  }))
-  return client.saveArchive(bytes, { replacements })
 }

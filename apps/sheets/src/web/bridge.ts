@@ -10,6 +10,8 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { loadValueFonts } from './lazy-fonts'
 import { createBrowserServices } from './browser-services'
 import { browserEntrySource } from './archive-source'
+import type { FallbackCell } from './formula-cache'
+import type { ChangedCells } from './stale-formulas'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 import type { TextOpened, TextOpenOptions } from './engine-tasks'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
@@ -322,8 +324,8 @@ export async function createSheetsBridge(
   let lastRepair: { from: Uint8Array; changed: Uint8Array | undefined } | undefined
   /** the Info chosen in this session; null = the workbook's own (docs/spec/document-info.md) */
   let chosenInfo: DocInfo | null = null
-  /** The bytes a split save started from, until its last phase. */
-  let splitSaveOriginal: Uint8Array | undefined
+  /** What the first phase of a split save changed, for its last phase's formula pass. */
+  let splitSaveFirst: { changed: ChangedCells; fallback: FallbackCell[] } | undefined
   const open = async ({ file, csv, review, newer }: Source, isNew = false): Promise<Session> => {
     let raw: Record<string, unknown>
     let sha256: string
@@ -435,40 +437,45 @@ export async function createSheetsBridge(
       // (spreadsheet.md, Off the page); each step reports
       bytes = await client.run<Uint8Array>(
         'planSave',
-        [client.hold(from), [...sourceSession.sheetNames], request],
+        [client.hold(from), [...sourceSession.sheetNames], { ...request, formulaValues: [] }],
         { keep: true, onProgress: () => saveProgress() },
       )
       lastWrite = key === undefined ? undefined : { from, request: key, bytes }
     }
-    // The fallback recalculation's values are for formulas the person did not touch; over
-    // an array formula left without a result none can be trusted, so a user save (either
-    // phase of a split save: the first carries them) is planned again without them (stored
-    // values kept, fullCalcOnLoad set).
-    if (!backgroundCapture && request.formulaValues.length > 0) {
-      const { holdsUncachedArray } = await import('./formula-cache')
-      if (await holdsUncachedArray(client, bytes, sourceSession.file.name)) {
-        bytes = await client.run<Uint8Array>(
-          'planSave',
-          [client.hold(from), [...sourceSession.sheetNames], { ...request, formulaValues: [] }],
-          { keep: true, onProgress: () => saveProgress() },
-        )
-      }
+    // The last phase of every save, a recovery capture's included, gives the formulas the
+    // save may have changed their results or none (spreadsheet.md, Formula results in the
+    // saved file). The fallback recalculation's values are never written: the plan leaves
+    // their stored values, and the pass forgets the ones that may have changed. The first
+    // phase of a split save hands what it changed to the last.
+    const sheetName = (sheetId: string) => sourceSession.sheetNames.get(sheetId)
+    const fallback: FallbackCell[] = request.formulaValues.flatMap((cell) => {
+      const name = sheetName(cell.sheetId)
+      return name === undefined ? [] : [{ sheetName: name, row: cell.row, column: cell.column }]
+    })
+    const { changedCells } = await import('./stale-formulas')
+    const changed = changedCells(request, sheetName)
+    const first = splitSaveFirst
+    const all = {
+      changed:
+        first === undefined
+          ? changed
+          : first.changed === 'all' || changed === 'all'
+            ? ('all' as const)
+            : [...first.changed, ...changed],
+      fallback: [...(first?.fallback ?? []), ...fallback],
     }
-    // The last phase of a user save writes every formula's result into the file
-    // (editors.md, Formula results in the saved file); a recovery capture skips it.
-    // The first phase of a split save starts from the live session's bytes.
-    if (request.reopen) splitSaveOriginal = sourceSession.file.bytes
+    if (request.reopen) splitSaveFirst = all
     else {
-      if (!backgroundCapture) {
-        const { cacheFormulaResults } = await import('./formula-cache')
-        bytes = await cacheFormulaResults(client, bytes, {
-          name: sourceSession.file.name,
-          date1904: sourceSession.metadata.date1904,
-          original: splitSaveOriginal ?? sourceSession.file.bytes,
-          progress: saveProgress,
-        })
-      }
-      splitSaveOriginal = undefined
+      splitSaveFirst = undefined
+      const { cacheFormulaResults } = await import('./formula-cache')
+      bytes = await cacheFormulaResults(client, bytes, {
+        name: sourceSession.file.name,
+        date1904: sourceSession.metadata.date1904,
+        changed: all.changed,
+        fallback: all.fallback,
+        engine: !backgroundCapture,
+        progress: saveProgress,
+      })
     }
     serializedFile = { ...sourceSession.file, bytes, lastModified: Date.now() }
     if (!request.reopen) return {}

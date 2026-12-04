@@ -9,6 +9,7 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { workbookMetadata } from '../src/web/bridge'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { cacheFormulaResults, computeFormulaResults } from '../src/web/formula-cache'
+import { changedCells } from '../src/web/stale-formulas'
 import type { WorkbookFile } from '../src/shared/desktop-api'
 import { parts, save, saveRequest } from './helpers/browser-save'
 import { nodeWorker } from './helpers/node-worker'
@@ -53,7 +54,7 @@ async function saveWithResults(name: string, edits: Edit[]) {
     const cached = await cacheFormulaResults(client, saved, {
       name,
       date1904: meta.date1904,
-      original: bytes,
+      changed: changedCells(request, (id) => meta.sheets.find((s) => s.id === id)?.name),
     })
     return { saved, cached, meta }
   } finally {
@@ -149,7 +150,7 @@ describe('formula results in the saved file', () => {
     expect(Number(cachedValue(cell(xml, 'C2')))).toBe(100 * c1)
   }, 60_000)
 
-  it('array formulas keep their stored values and their dependents still compute', async () => {
+  it('a workbook with array formulas gets no recalculated value: untouched formulas keep theirs', async () => {
     const name = '12-dynamic-arrays-errors.xlsx'
     const { saved, cached } = await saveWithResults(name, [
       { sheet: 'Dynamic arrays', row: 30, column: 0, formula: '=A18+1' },
@@ -160,9 +161,8 @@ describe('formula results in the saved file', () => {
     for (const address of ['A18', 'F2', 'A21', 'A22', 'G3']) {
       expect(cell(after, address)).toBe(cell(before, address))
     }
-    expect(Number(cachedValue(cell(after, 'A31')))).toBe(
-      Number(cachedValue(cell(after, 'A18'))) + 1,
-    )
+    // the typed formula gets no guessed result: Excel computes it on open
+    expect(cell(after, 'A31')).not.toContain('<v>')
   }, 60_000)
 
   it('results the engine cannot give keep the stored value', async () => {
@@ -177,7 +177,7 @@ describe('formula results in the saved file', () => {
   }, 60_000)
 
   it('a formula the save did not change keeps its stored value where the engine disagrees', async () => {
-    // C12 is TEXTJOIN(", ",TRUE,"red","","green","blue"): the engine keeps the empty item
+    // C12 is TEXTJOIN(", ",TRUE,"red","","green","blue"), which the save did not change
     const { saved, cached } = await saveWithResults('10-text-date-functions.xlsx', [
       { sheet: 'Text', row: 40, column: 0, formula: '=LEN("abc")' },
     ])
@@ -209,70 +209,142 @@ describe('formula results in the saved file', () => {
     expect(cached).toBe(saved)
     // and bytes the engine cannot read come back as they were
     const garbage = new Uint8Array([1, 2, 3])
-    expect(await cacheFormulaResults(client, garbage, { name: 'x.xlsx' })).toBe(garbage)
+    expect(await cacheFormulaResults(client, garbage, { name: 'x.xlsx', changed: 'all' })).toBe(
+      garbage,
+    )
   }, 60_000)
 
-  it('an array formula saved without a result leaves every formula result to Excel', async () => {
-    // a sheet of plain text with row 20 added: A20 an array formula, B20 reads it under IFERROR
-    const name = '31-distributed-alignment.xlsx'
-    const book = (a20: string) => {
-      const files = unzipSync(fixture(name))
-      const sheet = 'xl/worksheets/sheet1.xml'
-      const row = `<row r="20">${a20}<c r="B20"><f>IFERROR(A20,42)</f></c><c r="C20"><f>1+1</f></c></row>`
-      files[sheet] = strToU8(strFromU8(files[sheet]!).replace('</sheetData>', `${row}</sheetData>`))
-      return zipSync(files)
-    }
-    // A20 holds no result: IFERROR would read the engine's #NAME? and cache 42 (Excel: 3)
-    for (const a20 of [
-      '<c r="A20"><f t="array" ref="A20">SUM(1,2)</f><v/></c>',
-      '<c r="A20"><f t="array" ref="A20">SUM(1,2)</f></c>',
-    ])
-      expect(await computeFormulaResults(client, book(a20), { name })).toEqual([])
-    // with its result stored, the dependents are cached as before
-    const stored = await computeFormulaResults(
+  // Codex review 8: a sheet of plain text with row 20 added. A20 is an array formula, B20
+  // reads it under IFERROR (Excel's value 1, the engine's 42), C20 reads nothing.
+  const DISTRIBUTED = '31-distributed-alignment.xlsx'
+  const withRow20 = (row: string, prefixed = false) => {
+    const files = unzipSync(fixture(DISTRIBUTED))
+    const part = 'xl/worksheets/sheet1.xml'
+    let xml = strFromU8(files[part]!).replace(
+      '</sheetData>',
+      `<row r="20">${row}</row></sheetData>`,
+    )
+    if (prefixed)
+      xml = xml
+        .replace(/<(\/?)(?=[a-zA-Z])/g, '<$1x:')
+        .replace('<x:worksheet xmlns=', '<x:worksheet xmlns:x=')
+    files[part] = strToU8(xml)
+    return zipSync(files)
+  }
+  const at = (row: number, column: number) => [
+    { sheet: 'Distributed', startRow: row, endRow: row, startColumn: column, endColumn: column },
+  ]
+  const ARRAY = '<c r="A20"><f t="array" ref="A20">IFERROR(SEQUENCE(2),42)</f><v>1</v></c>'
+  const B20 = '<c r="B20"><f>IFERROR(A20,42)</f><v>1</v></c>'
+  const C20 = '<c r="C20"><f>1+1</f><v>2</v></c>'
+  const forgetB20 = [{ sheetName: 'Distributed', cells: [{ row: 19, column: 1, value: null }] }]
+
+  it('a workbook with an array formula never gets the fallback value of its dependent', async () => {
+    // an unrelated edit, with the fallback recalculation giving B20 42: B20 keeps 1
+    const results = await computeFormulaResults(client, withRow20(ARRAY + B20 + C20), {
+      name: DISTRIBUTED,
+      changed: at(29, 5),
+      fallback: [{ sheetName: 'Distributed', row: 19, column: 1 }],
+    })
+    expect(results).toEqual([])
+  }, 60_000)
+
+  it('a formula reading an edited cell in an array workbook loses its stored value', async () => {
+    // the array's input edited: the array and B20 may differ now; the array keeps its cell
+    // (the planner never touches it), B20 gets no value, C20 keeps 2
+    const results = await computeFormulaResults(client, withRow20(ARRAY + B20 + C20), {
+      name: DISTRIBUTED,
+      changed: at(19, 0),
+    })
+    expect(results).toEqual(forgetB20)
+  }, 60_000)
+
+  it('a recovery capture gives no result either, only forgets the changed ones', async () => {
+    const plain = withRow20('<c r="A20"><v>5</v></c>' + B20 + C20)
+    const results = await computeFormulaResults(client, plain, {
+      name: DISTRIBUTED,
+      changed: at(19, 0),
+      engine: false,
+    })
+    expect(results).toEqual(forgetB20)
+  }, 60_000)
+
+  it('a value typed over the last array, with the fallback recalculation, leaves its readers to Excel', async () => {
+    // A20 was an uncached array and is now 42: B20's stored 1 must not stay, nor be guessed
+    const results = await computeFormulaResults(
       client,
-      book('<c r="A20"><f t="array" ref="A20">SUM(1,2)</f><v>3</v></c>'),
-      { name },
+      withRow20('<c r="A20"><v>42</v></c>' + B20 + C20),
+      {
+        name: DISTRIBUTED,
+        changed: at(19, 0),
+        fallback: [{ sheetName: 'Distributed', row: 19, column: 1 }],
+      },
     )
-    expect(stored[0]?.cells).toEqual([
-      { row: 19, column: 1, value: 3 },
-      { row: 19, column: 2, value: 2 },
-    ])
+    expect(results).toEqual(forgetB20)
   }, 60_000)
 
-  it('a save that removes the last array formula without a result still keeps untouched results', async () => {
-    // the original holds an uncached array on Dates; the save replaced it with a value and
-    // typed a formula on Text. C12 (TEXTJOIN, which the engine gets wrong) is untouched.
-    const name = '10-text-date-functions.xlsx'
-    const withRow = (part: string, row: string) => {
-      const files = unzipSync(fixture(name))
-      files[part] = strToU8(strFromU8(files[part]!).replace('</sheetData>', `${row}</sheetData>`))
-      return zipSync(files)
+  it('an array without a result, text or not, in a plain or prefixed part, gives no reader a result', async () => {
+    for (const [a20, prefixed] of [
+      ['<c r="A20" t="str"><f t="array" ref="A20">"yes"</f></c>', false],
+      ['<c r="A20"><f t="array" ref="A20">SUM(1,2)</f><v/></c>', false],
+      [ARRAY, true],
+    ] as const) {
+      const results = await computeFormulaResults(
+        client,
+        withRow20(a20 + '<c r="B20"><f>IFERROR(A20,42)</f></c>' + C20, prefixed),
+        { name: DISTRIBUTED, changed: at(29, 5) },
+      )
+      expect(results, a20).toEqual([])
     }
-    const original = withRow(
-      'xl/worksheets/sheet2.xml',
-      '<row r="40"><c r="A40"><f t="array" ref="A40">SUM(1,2)</f><v/></c></row>',
-    )
-    const saved = withRow(
-      'xl/worksheets/sheet1.xml',
-      '<row r="40"><c r="A40"><f>LEN("abc")</f></c></row>',
-    )
-    const results = await computeFormulaResults(client, saved, { name, original })
-    const text = results.find((sheet) => sheet.sheetName === 'Text')!.cells
-    expect(text).toContainEqual({ row: 39, column: 0, value: 3 })
-    expect(text.find((c) => c.row === 11 && c.column === 2)).toBeUndefined()
   }, 60_000)
 
-  it("an array formula's stored empty text is an empty text for the formulas that read it", async () => {
-    const name = '31-distributed-alignment.xlsx'
-    const files = unzipSync(fixture(name))
-    const sheet = 'xl/worksheets/sheet1.xml'
-    const row =
-      '<row r="20"><c r="A20" t="str"><f t="array" ref="A20">""&amp;""</f><v/></c>' +
-      '<c r="B20"><f>IFERROR(LEN(A20),42)</f></c></row>'
-    files[sheet] = strToU8(strFromU8(files[sheet]!).replace('</sheetData>', `${row}</sheetData>`))
-    const results = await computeFormulaResults(client, zipSync(files), { name })
-    expect(results[0]?.cells).toEqual([{ row: 19, column: 1, value: 0 }])
+  it('a data table, however its type is spelt, leaves every changed-or-not formula to Excel', async () => {
+    // B20 reads nothing the edit changed, but a data table's results cannot be traced
+    for (const type of [`t="dataTable"`, `t='dataTable'`, `t="dat&#97;Table"`]) {
+      const results = await computeFormulaResults(
+        client,
+        withRow20(
+          `<c r="A20"><v>1</v></c>${B20}<c r="D20"><f ${type} ref="D20:D21" dt2D="0" dtr="0" r1="A1"/><v>4</v></c>`,
+        ),
+        { name: DISTRIBUTED, changed: at(29, 5) },
+      )
+      expect(results, type).toEqual(forgetB20)
+    }
+  }, 60_000)
+
+  it('without arrays, a formula over a function the engine lacks gives its readers no result', async () => {
+    // B20 reads A20, which the engine cannot compute: Excel's IFERROR is not the engine's
+    const results = await computeFormulaResults(
+      client,
+      withRow20(
+        '<c r="A20"><f>NOSUCHFUNCTION(1)</f><v>7</v></c><c r="D20"><v>1</v></c>' +
+          '<c r="B20"><f>IFERROR(A20+D20,42)</f><v>8</v></c>' +
+          C20,
+      ),
+      { name: DISTRIBUTED, changed: at(19, 3) },
+    )
+    expect(results).toEqual(forgetB20)
+  }, 60_000)
+
+  it('without arrays, the formulas an edit changes get the engine result and the others keep theirs', async () => {
+    // C20 stores a value the engine disagrees with, and reads nothing changed
+    const results = await computeFormulaResults(
+      client,
+      withRow20(
+        '<c r="A20"><v>5</v></c><c r="B20"><f>A20*2</f><v>1</v></c>' +
+          '<c r="C20"><f>1+1</f><v>3</v></c><c r="D20"><f>A20+1</f></c>',
+      ),
+      { name: DISTRIBUTED, changed: at(19, 0) },
+    )
+    expect(results).toEqual([
+      {
+        sheetName: 'Distributed',
+        cells: [
+          { row: 19, column: 1, value: 10 },
+          { row: 19, column: 3, value: 6 },
+        ],
+      },
+    ])
   }, 60_000)
 
   it('a worksheet relationships part with whitespace between its elements, as LibreOffice writes it, still evaluates', async () => {
@@ -286,8 +358,9 @@ describe('formula results in the saved file', () => {
         .replace('</Relationships>', '\n</Relationships>'),
     )
     const spaced = zipSync(files)
-    expect(await computeFormulaResults(client, spaced, { name })).toEqual(
-      await computeFormulaResults(client, original, { name }),
+    const all = { name, changed: 'all' as const }
+    expect(await computeFormulaResults(client, spaced, all)).toEqual(
+      await computeFormulaResults(client, original, all),
     )
   }, 60_000)
 })
