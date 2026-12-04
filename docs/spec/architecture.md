@@ -2665,7 +2665,9 @@ shadow root, or one an earlier handler removed, still counts) or, with `selector
 element that matches it (a nested popover rendered elsewhere). Options: `event`
 (`pointerdown` by default, `mousedown`, or `both`), `capture` (on by default: the grid and
 the canvases stop their own presses), `defer` (listen from the next task, so the press that
-opened it does not close it), `escape` (Escape closes it and goes no further), `blur`
+opened it does not close it), `escape` (Escape closes it and goes no further, also while
+text is being composed, as the callers did before: Video's Caption style closes with its
+font picker), `blur`
 (window blur closes it: a press inside an iframe never reaches the page and only moves the
 focus) and `doc` (the document to listen in, for a popover inside an iframe, such as Docs'
 dialogs). A press that starts inside and is dragged outside keeps it open.

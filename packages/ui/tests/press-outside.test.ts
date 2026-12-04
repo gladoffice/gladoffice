@@ -216,15 +216,16 @@ describe('onPressOutside', () => {
     const offEscape = onPressOutside(() => panel, withEscape, { escape: true })
     item.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }))
     expect(withEscape).not.toHaveBeenCalled()
-    item.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, isComposing: true }),
-    )
-    expect(withEscape).not.toHaveBeenCalled()
-    expect(below).toHaveBeenCalledTimes(2)
     item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     expect(withEscape).toHaveBeenCalledTimes(1)
     expect(plain).not.toHaveBeenCalled()
-    expect(below).toHaveBeenCalledTimes(2)
+    expect(below).toHaveBeenCalledTimes(1)
+    // while composing text too, as its callers did (Caption style closes with its font picker)
+    item.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, isComposing: true }),
+    )
+    expect(withEscape).toHaveBeenCalledTimes(2)
+    expect(below).toHaveBeenCalledTimes(1)
     offPlain()
     offEscape()
     document.removeEventListener('keydown', below)

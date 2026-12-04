@@ -29,7 +29,7 @@ interface PressOutsideOptions {
   capture?: boolean
   /** start listening in the next task, so the press that opened it does not close it */
   defer?: boolean
-  /** Escape (not while composing) closes it too and goes no further */
+  /** Escape (also while composing text) closes it too and goes no further */
   escape?: boolean
   /** window blur closes it too: a press inside an iframe only moves the focus */
   blur?: boolean
@@ -79,7 +79,9 @@ export function onPressOutside(
   }
   const onKey = (e: Event): void => {
     const key = e as KeyboardEvent
-    if (key.key !== 'Escape' || key.isComposing) return
+    // while composing text too, as each caller did before (a nested font picker that closes on
+    // it leaves no Caption style open behind it)
+    if (key.key !== 'Escape') return
     e.stopPropagation()
     close(e)
   }
