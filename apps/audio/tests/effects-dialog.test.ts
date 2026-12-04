@@ -7,6 +7,7 @@ import {
   RATE,
   applyEffect,
   click,
+  effectDialog,
   open,
   ramp,
   saved,
@@ -134,7 +135,7 @@ describe('audio Effects dialog', () => {
     const voice = sine(440, 2, 0.4)
     const mixed = hiss.map((v, i) => (i < RATE ? v : v + voice[i]!))
     await withSound(mixed)
-    click('effect.noise')
+    await effectDialog('effect.noise')
     selectFrames(0, RATE)
     click('dialog.effect.takeProfile')
     selectFrames(0, 0)
