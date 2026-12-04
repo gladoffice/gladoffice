@@ -23,6 +23,7 @@ import {
 
 const PRES_RELS = 'ppt/_rels/presentation.xml.rels'
 const PRES_PROPS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/presProps'
+const PRES_PROPS_STRICT = 'http://purl.oclc.org/ooxml/officeDocument/relationships/presProps'
 const PRES_PROPS_TYPE = 'application/vnd.openxmlformats-officedocument.presentationml.presProps+xml'
 const NS =
   'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
@@ -33,7 +34,8 @@ const AFTER_SHOW = new Set(['p:clrMru', 'p:extLst'])
 /** the presProps part, when the deck has one */
 function presPropsPath(opened: OpenedPptx): string | null {
   for (const rel of opened.archive.readRels('ppt/presentation.xml').values())
-    if (rel.type === PRES_PROPS) return `ppt/${rel.target.replace(/^\/?ppt\//, '')}`
+    if (rel.type === PRES_PROPS || rel.type === PRES_PROPS_STRICT)
+      return `ppt/${rel.target.replace(/^\/?ppt\//, '')}`
   return null
 }
 
