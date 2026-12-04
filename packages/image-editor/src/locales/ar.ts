@@ -448,4 +448,5 @@ export default {
   rasterizeLayer: 'تحويل الطبقة إلى بكسلات',
   editShape: 'تحرير الشكل',
   makeShape: 'إنشاء شكل',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

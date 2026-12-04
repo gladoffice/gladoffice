@@ -157,7 +157,15 @@ export async function loadPicture(
       message: `${basename(path)} is ${width} × ${height} px: opened scaled down to ${pixels.width} × ${pixels.height} px, as the app opens it (at most ${MAX_SIDE} px a side)`,
       suggestion: 'a file written from it has the smaller size',
     })
-  const doc = docFrom({ pixels, type: format, ...(layers ? { layers } : {}) }, 'Background')
+  // a PNG's Info, from its text chunks (image-editor.md, Formats › Info)
+  const info =
+    format === 'png'
+      ? (await import('@gladoffice/image-editor/formats/png-info')).readPngInfo(bytes)
+      : undefined
+  const doc = docFrom(
+    { pixels, type: format, ...(layers ? { layers } : {}), ...(info ? { info } : {}) },
+    'Background',
+  )
   // masks, blend modes, groups and adjustment layers composite (and merge) through the layer model, as in the app
   if (doc.advanced) (await import('@gladoffice/image-editor/layers/model')).install(doc)
   return { doc, format }
@@ -233,14 +241,19 @@ export async function encodePicture(
 ): Promise<Uint8Array> {
   const flat = doc.flatten()
   switch (target) {
-    case 'png':
-      if (flags.colors)
-        return (await import('@gladoffice/image-editor/formats/png-indexed')).indexedPng(
-          flat,
-          flags.colors,
-          flags.dither,
-        )
-      return pngBytes(flat)
+    case 'png': {
+      const png = flags.colors
+        ? (await import('@gladoffice/image-editor/formats/png-indexed')).indexedPng(
+            flat,
+            flags.colors,
+            flags.dither,
+          )
+        : pngBytes(flat)
+      // the picture's Info as iTXt chunks (image-editor.md, Formats › Info)
+      return doc.info
+        ? (await import('@gladoffice/image-editor/formats/png-info')).withPngInfo(png, doc.info)
+        : png
+    }
     case 'jpeg':
       return browser.encode(flat, 'image/jpeg', flags.quality ?? (await qualityStart()))
     case 'webp':

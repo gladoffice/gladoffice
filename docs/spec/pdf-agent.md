@@ -377,6 +377,7 @@ as the editor's tools:
 | `pages`      | `pdf_pages_rotate`, `pdf_pages_delete`, `pdf_pages_reorder`     | `pages` and `order` are one-based; delete keeps at least one page; reorder is a full permutation                                                                                                                               |
 | `pages`      | `pdf_pages_add_numbers`, `pdf_pages_add_watermark`              | Omit `pages` to decorate every page. Positions are relative to the visible page. Both ops use the editor's decoration engine and Unicode fallback fonts.                                                                       |
 | `page-files` | `pdf_pages_insert_file`, `pdf_pages_extract`, `pdf_pages_split` | insert takes `file` (a PDF path) where the app takes an attachment; extract and split write new files instead of opening tabs                                                                                                  |
+| `document`   | `pdf_metadata_set`                                              | the document's Info, the in-app tool's fields (Info, below); ModDate stays as it was                                                                                                                                           |
 
 - Decorations require owner access or modification permission. One batch may decorate up to
   1,000 pages in total, counting each selected page once per operation, including implicit
@@ -402,6 +403,19 @@ as the editor's tools:
   require the PDF editor. `guide pdf pdf_watermark_add` documents the text watermark
   op and marks it as editor-only.
 
+**Info** (owner decision, 2026-12-03; [document-info.md](document-info.md), Agents): the
+common metadata's PDF form, the same in the app and on the command line.
+`pdf_metadata_set {title?, description?, keywords?, authors?, language?, creator?}` is the
+shared Info op under the PDF name (`@gladoffice/gladformat/metadata-op`): `title` ↔
+`Title`, `authors` ↔ `Author` (names joined with `"; "`), `description` ↔ `Subject`,
+`keywords` ↔ `Keywords` (joined with `"; "`), `language` ↔ the catalog's `/Lang` (the
+primary language), `creator` ↔ `Creator`; a field given is set, `""` or `[]` removes it,
+the others stay. `license`, `licenseText` and `source` are refused (no XMP is written). In
+the app it runs `runDocumentOp('properties')` as the Properties dialog's OK does (one history
+entry, ModDate set to now). `pdf_metadata_read` and `pdf read`'s `detail.info` give the same
+fields read back (`Author` split at `;`, `Keywords` at `;` or `,`); the in-app read adds
+`producer`, `creationDate` and `modDate`.
+
 Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-headless-parity.test.ts`):
 
 - `pdf read lists form fields with page, index, type, value, options and rect`
@@ -418,6 +432,8 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
 - `pdf apply returns the actual path of a single extracted PDF`
 - `pdf apply points a single unknown op to the PDF guide`
 - `the headless PDF ops have the in-app tools' names and fields`
+- `pdf apply sets the Info and pdf read reports it` (`packages/cli/tests/pdf-info.test.ts`)
+- `pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it`
 
 ## Acceptance
 

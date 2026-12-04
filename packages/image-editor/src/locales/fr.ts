@@ -449,4 +449,5 @@ export default {
   rasterizeLayer: 'Pixelliser le calque',
   editShape: 'Modifier la forme',
   makeShape: 'Créer une forme',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

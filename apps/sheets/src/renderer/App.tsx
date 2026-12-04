@@ -454,6 +454,7 @@ export function App({
         lazyWorkbookRef,
         opExecutorContext,
         handleAiCitationRef,
+        docInfo: () => chrome.docInfo,
       }),
     // The controller's mutable workbook/selection state lives in refs. Remounting
     // on every React render would lose a run's frozen selection and receipts.

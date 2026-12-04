@@ -9,6 +9,7 @@ import type { AgentToolCall } from '../shared/ipc'
 import { t } from '../i18n/locale'
 import { loadModel3dOps, needsModel3dOps } from './model3d-op-catalog'
 import { hasDesignMdOp, importDesignMdOps, type AiDesignAccess } from './design-tool'
+import { hasInfoOp, infoContextLines, setInfoOps, type AiInfoAccess } from './info-tool'
 import type { AiTrackChangesAccess } from './track-mode'
 import type { AiPageSetupAccess } from './page-setup'
 import type { AiWatermarkAccess } from './floating-ops'
@@ -71,6 +72,8 @@ export interface AiDocExtras {
   watermark?: AiWatermarkAccess
   trackChanges?: AiTrackChangesAccess
   design?: AiDesignAccess
+  /** File › Document properties' Info (docs/spec/document-info.md, Agents) */
+  info?: AiInfoAccess
   /** the opened file's paragraph ids, for apply_ops { id } targets (docs/spec/agent-editors.md, Docs block ids) */
   paraIdOf?: ParaIdLookup
 }
@@ -155,6 +158,34 @@ export function executeTool(
           ? fail(t('aiSumSetDesign'), done.error)
           : { output: done.output, mutated: false, summary: t('aiSumSetDesign') }, // document stores, written on save
     )
+  // the file's Info: the Document properties dialog's path, not an undo step (document-info.md, Agents)
+  if (call.name === 'apply_ops' && hasInfoOp(call.input.ops))
+    return setInfoOps(call.input, extras?.info).then((done) =>
+      'error' in done
+        ? fail(t('appDocPropsTitle'), done.error)
+        : { output: done.output, mutated: false, summary: t('appDocPropsTitle') },
+    )
+  // the context ends with the Info line, read through the host (its reader loads on use)
+  if (call.name === 'get_document_context' && extras?.info) {
+    const { info, ...rest } = extras
+    return info.read().then(async (values) => {
+      const exec = await executeTool(
+        editor,
+        call,
+        numIds,
+        track,
+        signal,
+        frozen,
+        comments,
+        hf,
+        writer,
+        pageSetup,
+        rest,
+        notes,
+      )
+      return { ...exec, output: [exec.output, ...infoContextLines(values)].join('\n') }
+    })
+  }
   // a 3D op's checks and changes load on use (docs-model3d.md, Laziness and budgets), and so
   // do the list, tab-stop and row-height ops' (docs-shared-agent.md, List numbering)
   const model3d = needsModel3dOps(call.input.ops)

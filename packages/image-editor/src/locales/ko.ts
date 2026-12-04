@@ -447,4 +447,5 @@ export default {
   rasterizeLayer: '레이어 래스터화',
   editShape: '도형 편집',
   makeShape: '도형 만들기',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

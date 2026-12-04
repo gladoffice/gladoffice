@@ -74,6 +74,7 @@ import {
 import { BOOLEAN_MODES, booleanShapes, type Clipper } from './boolean'
 import { breakPathOp, joinPathOp, offsetPaths, reversePathsOp, simplifyPathsOp } from './path-ops'
 import { BONE_PROPERTIES, type SvgOpName } from './svg-ops-catalog'
+import { setInfo } from './info-op'
 
 export interface Context {
   clip?: Clipper
@@ -956,6 +957,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
       }),
     }
   },
+  setDocumentInfo: (project, op) => setInfo(project, op),
 }
 
 function isInside(project: Project, id: NodeId, ancestorId: NodeId): boolean {

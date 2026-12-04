@@ -169,8 +169,13 @@ of a newer version; another path gets the result`, `packages/cli/tests/svg.test.
     and `<desc>` give them (those stay in the drawing as they were). That `<metadata>`
     element is then left out of the drawing's kept head, so the next save writes the info's
     block once, not the old one beside it.
-  - **Editing:** the editor has no Info dialog, and its Artboard settings show none (the
-    command line's `setDocumentInfo` sets it; Outside agents, below).
+  - **Editing:** the editor has no Info dialog, and its Artboard settings show none. The
+    agent sets it, in the app and on the command line alike: `svg_apply`'s
+    `setDocumentInfo` (group `document`, the shared op of document-info.md, Agents) is an
+    op of the editor's catalog, so in the app it is part of the batch's one step of the
+    editor's history (undone with it, the drawing unsaved), and `svg_read` gives `info`.
+    Acceptance: `svg_apply setDocumentInfo is one history step and svg_read shows it`
+    (`agent/surface.test.ts`).
   - Acceptance (`io/svg-info.test.ts`): `a model without info writes no info and no Dublin
 Core`, `info round-trips through the model in field order`, `a malformed
 info value refuses the model and an unknown info key is ignored`, `the saved file
@@ -1117,7 +1122,7 @@ an attached picture decodes adds nothing`) or group; update geometry and text; r
   return the same layer IDs for use in `svg_apply`. `svg_read` returns `describeSvg` (path data
   in full for the `ids` asked) and the drawing's `info` when it has one (File format, Info);
   `svg_apply`'s `setDocumentInfo` (group `document`) sets it, the same op as the other
-  domains' (`packages/cli/src/formats/doc-info.ts`) with the common fields only, no
+  domains' (`@gladoffice/gladformat/metadata-op`) with the common fields only, no
   `subject`, `category` or `company` (acceptance: `svg apply setDocumentInfo sets the info
 and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
   `packages/cli/tests/svg-info.test.ts`); a rejected op names its index, reason and usage and

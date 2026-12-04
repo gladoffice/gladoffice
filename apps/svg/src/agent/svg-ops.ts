@@ -20,6 +20,7 @@ import type { Project } from '../model/types'
 import { loadClipper, type Clipper } from './boolean'
 import { SVG_GUIDE_INTRO, svgGuideHowTo, svgGuideTopics } from './guide'
 import { schemaError } from './schema'
+import { SVG_INFO_OP, svgInfoError } from './info-op'
 import { OPS, type SvgOpName, SVG_OP_NAMES, opSchema, svgOpCatalogBody } from './svg-ops-catalog'
 import { type Context, type Op, defined, APPLY } from './svg-ops-apply'
 export { SVG_OP_NAMES, svgOpCatalogBody, svgGuide } from './svg-ops-catalog'
@@ -50,7 +51,9 @@ function parseOp(raw: unknown): Op {
       { supported: [...SVG_OP_NAMES], ...(guess ? { did_you_mean: guess } : {}) },
     )
   }
-  const error = schemaError(opSchema(name as SvgOpName), raw)
+  // the shared Info op has the shared check, with its hints (info-op.ts)
+  const error =
+    name === SVG_INFO_OP ? svgInfoError(raw) : schemaError(opSchema(name as SvgOpName), raw)
   if (error) throw rejectedOp(`${name}: ${error}`, { usage: usage(name as SvgOpName) })
   return raw as Op
 }

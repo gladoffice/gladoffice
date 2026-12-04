@@ -182,3 +182,22 @@ it('a .gladdoc and a .gladsheet keep the Info setDocumentInfo writes', async () 
     })
   }
 }, 300_000)
+
+it("every domain's catalog lists the shared Info op", async () => {
+  // the same entry (docs/spec/document-info.md, Agents): the fields a domain's file holds
+  const domains = [
+    ['docs', 'setDocumentInfo', 'company'],
+    ['sheets', 'setDocumentInfo', 'company'],
+    ['slides', 'setDocumentInfo', 'company'],
+    ['design', 'setDocumentInfo', 'company'],
+    ['svg', 'setDocumentInfo', 'licenseText'],
+    ['image', 'setDocumentInfo', 'licenseText'],
+    ['pdf', 'pdf_metadata_set', 'creator'],
+  ] as const
+  for (const [domain, op, field] of domains) {
+    const guide = await run(['guide', domain, op])
+    expect(guide.code, domain).toBe(0)
+    expect(guide.stdout, domain).toContain('authors?: [{name, role?}]')
+    expect(guide.stdout, domain).toContain(field)
+  }
+}, 300_000)

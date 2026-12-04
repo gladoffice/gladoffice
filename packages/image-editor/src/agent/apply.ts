@@ -74,14 +74,15 @@ import {
   imageOpCatalogBody,
   needText,
   usageOf,
-  validateOp,
   type Need,
   type OpDef,
 } from './catalog'
+import { validateOp } from './validate-op'
 import { retouchOp } from './retouch'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
 import { layerStyleOp } from './layer-style'
+import { INFO_OP, setPictureInfo } from './info'
 import type { Fill } from '../patch'
 
 /** what the ops that need more than pixels get from where they run */
@@ -310,6 +311,7 @@ async function run(
 ): Promise<string> {
   const name = (key: Key) => env.name?.(key) ?? en[key]
   const at = () => `#${doc.active}`
+  if (def.op === INFO_OP) return setPictureInfo(doc, raw)
   if (LAYER_EXTRA_OP_NAMES.has(def.op))
     return layerExtraOp(doc, def, raw, {
       pick: () => pick(doc, def, raw),

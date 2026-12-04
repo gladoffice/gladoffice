@@ -448,4 +448,5 @@ export default {
   rasterizeLayer: 'レイヤーをラスタライズ',
   editShape: 'シェイプを編集',
   makeShape: 'シェイプを作成',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

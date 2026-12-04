@@ -13065,6 +13065,42 @@
         },
         "group": "adjust"
       },
+      "setDocumentInfo": {
+        "fields": {
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "document"
+      },
       "setFrameDelay": {
         "fields": {
           "frames": {
@@ -17679,6 +17715,47 @@
           }
         },
         "group": "forms"
+      },
+      "pdf_metadata_set": {
+        "fields": {
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "creator": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "document"
       },
       "pdf_pages_add_numbers": {
         "fields": {

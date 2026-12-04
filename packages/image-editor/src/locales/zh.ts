@@ -447,4 +447,5 @@ export default {
   rasterizeLayer: '栅格化图层',
   editShape: '编辑形状',
   makeShape: '创建形状',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

@@ -56,6 +56,21 @@ const AUTHOR_KEYS = new Set(['name', 'role'])
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/
 const LANGUAGE_TAG = /^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$/
 const SPDX_ID = /^[A-Za-z0-9.+:-]+$/
+/** characters XML 1.0 cannot hold (Office's core.xml, an SVG's Dublin Core): a value with one is malformed */
+function unwritable(s: string): boolean {
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i)
+    if ((c < 0x20 && c !== 0x09 && c !== 0x0a && c !== 0x0d) || c === 0xfffe || c === 0xffff)
+      return true
+    // a surrogate must be half of a pair
+    if (c >= 0xd800 && c <= 0xdbff) {
+      const next = s.charCodeAt(i + 1)
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return true
+      i++
+    } else if (c >= 0xdc00 && c <= 0xdfff) return true
+  }
+  return false
+}
 const SPDX_OPERATORS = new Set(['AND', 'OR', 'WITH', 'and', 'or', 'with'])
 
 /** Whether `s` is an SPDX license expression by its syntax (no list of identifiers). */
@@ -101,7 +116,7 @@ export function readMetadata(raw: unknown, report: (path: string) => void = () =
   }
   const meta: Metadata = {}
   const text = (field: MetadataField, value: unknown, path: string): string | undefined => {
-    if (typeof value !== 'string') return void report(path)
+    if (typeof value !== 'string' || unwritable(value)) return void report(path)
     const max = LONG.has(field) ? METADATA_LIMITS.long : METADATA_LIMITS.text
     if (value.length > max) report(path)
     return value.slice(0, max) || undefined
@@ -138,7 +153,9 @@ export function readMetadata(raw: unknown, report: (path: string) => void = () =
   function readAuthor(v: unknown, path: string): Author | undefined {
     if (!isObject(v)) return void report(path)
     for (const key of Object.keys(v)) if (!AUTHOR_KEYS.has(key)) report(`${path}.${key}`)
-    const name = typeof v.name === 'string' ? v.name.slice(0, METADATA_LIMITS.text) : ''
+    const given = typeof v.name === 'string' && !unwritable(v.name) ? v.name : ''
+    if (given.length > METADATA_LIMITS.text) report(`${path}.name`)
+    const name = given.slice(0, METADATA_LIMITS.text)
     if (!name) return void report(`${path}.name`)
     if (v.role === undefined || v.role === 'author') return { name }
     if (typeof v.role !== 'string' || !NAME.test(v.role)) {
