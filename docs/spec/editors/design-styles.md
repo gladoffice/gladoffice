@@ -886,6 +886,17 @@ No new control: the flag comes with the library picture, and agents set it.
   page at the largest scale its frames show it), and the exported website (the `<img>`
   keeps its inline style; the responsive CSS only adds to it, so no script lays it out).
   The SVG export writes `style="image-rendering:pixelated"` on the picture's `<image>`.
+- **Video export:** a pixelated picture is a layer of its own (split.ts: never grouped with
+  smooth neighbours), and the compositor draws that layer with `imageSmoothingEnabled =
+false` (draw.ts), so a sprite moved by fractional output pixels or scaled by its motion
+  keeps square pixels. **An animated raster picture (APNG, GIF, animated WebP) plays only on
+  the canvas, the show and the website**: the video export captures it as a still layer,
+  like any picture (whichever frame the browser shows at capture), because the export path
+  plays only video clips, animated SVG editor pictures, 3D clips and Living Photos; reading
+  an APNG's frames and delays would need the image editor's decoder through a host
+  capability (architecture.md, Artboard capabilities). Until then an animated pixel sprite
+  in a video is animated with frames as a pixel SVG asset is (svg-asset-library.md, 15,
+  Frames). Open in TODO.md (coordinator).
 - **PowerPoint and Word** (`export/pixel-scale.ts`, loaded with the export): Office smooths
   every picture, so a pixel-art picture is written **pre-scaled by a whole factor with
   nearest-neighbour pixels**, every k × k block one source pixel. k is the smallest whole
@@ -896,11 +907,14 @@ No new control: the flag comes with the library picture, and agents set it.
   goes as its first frame (Office shows an APNG as a still PNG of its first frame anyway).
   An SVG picture is vector and is left alone. PowerPoint: before the filters are baked
   (`withStills`, pptx-file.ts), so a filtered pixel picture is filtered at its pre-scaled
-  size. Word (design-docx-export.md): the same pre-scale before the pages render; an
-  upright pixel picture with nothing drawn over it (no mask, radius, border, shadow,
-  filter, recolour, grain, flip, crop or stretch, fully opaque) is written as the
-  pre-scaled PNG itself at its box, any other one as its rendered capture (which draws its
-  pixels sharp as well). The flag is not written into the Office file: a picture opened
+  size. Word (design-docx-export.md): the same pre-scale before the pages render, on the
+  exported pages only; an upright pixel picture with nothing drawn over it (no mask,
+  radius, border, shadow, filter, recolour, grain, flip, crop or stretch, fully opaque) and
+  no group around it that clips, masks, blends or adds an effect (a group's `clipShape`,
+  `blend`, shadow, glow, soft edge or reflection, or any node above it with a CSS clip
+  path, mask, filter or blend) is written as the pre-scaled PNG itself at its box; any
+  other one as its rendered capture (which draws its pixels sharp as well), so the file
+  never shows pixels the page hides. The flag is not written into the Office file: a picture opened
   again from PowerPoint is a plain picture (approx).
 - **Insert from the image library** (libraries.md, 5): a pick the browser marks
   `pixelated` is placed with `pixelated: true` at a whole multiple of its pixel size, as a
@@ -920,7 +934,12 @@ a pixelated picture` (`export/pixel-art.test.ts`), `the pre-scale factor is the 
 whole multiple that covers the drawn size, capped at 2048 px`, `a 16 x 16 pixelated
 picture placed at 256 x 256 px goes to PowerPoint as a whole-factor nearest-neighbour
 upscale`, `a picture without the flag keeps its original bytes`, `a plain pixelated
-picture goes to Word as its pre-scaled PNG at its box` (`export/pixel-scale.test.ts`),
+picture goes to Word as its pre-scaled PNG at its box`, `only the pages exported are
+pre-scaled` (`export/pixel-scale.test.ts`), `a finished .pptx holds the whole-factor
+nearest-neighbour upscale of a pixelated picture`, `a finished .docx takes a plain sprite as
+its upscale, and never a sprite a group clips` (`export/pixel-office.test.ts`), `a
+pixelated picture is a layer of its own, drawn without smoothing`
+  (`export/video/composite.test.ts`),
   `a pixelated library pick lands with the flag at a whole multiple of its size, in a frame
 at the largest that fits` (`library-insert-pixel.test.ts`), `updateElement and
 addElement set and remove pixelated, and design read shows it`
