@@ -49,7 +49,8 @@ gives the same bytes, and prints what it took, dropped and renamed.
    (format-ops.md, Renamed and removed instruments) and is refused here by its check
    (`unknown-preset`, `unused-param`): `import refuses a delivery with a preset or a
 parameter this version does not have` (`packages/music-library/tests/import.test.ts`).
-2. **Author.** `meta.composer` is the model and effort that wrote the piece, written as
+2. **Author.** The piece's `composer` author (`meta.authors`, role `composer`:
+   docs/format/gladmusic.md, The song's metadata) is the model and effort that wrote the piece, written as
    templates write `author`: `gpt-6-astra high` → "GPT 6 Astra high", `gpt-6.1-sol
 xhigh` → "GPT 6.1 Sol xhigh", `opus-5.5 medium` → "Claude Opus 5.5 medium"; a Claude model
    without its effort (`fable-5.2`) is refused (docs/spec/author-names.md; acceptance: `the
@@ -173,11 +174,12 @@ classical`), which the import also runs at its end, so a re-import keeps them.
 moods, uses) and `from`, the path of its finished `.gladmusic` under the classical
 source folder (default `classical/` in that import source folder,
 outside the repository; `--source <dir>`); `classical/<id>.repairs.json` is its repair
-record, the file `meta.source.record` links to. Ids start with `classical-`
+record, the file `meta.transcription.record` links to. Ids start with `classical-`
 (`classical-pachelbel-canon`).
 
 - **Gate.** The score passes `parseMusicFile` and `checkScore` with no issue, has
-  `meta.source` with CC0 or public-domain licences only, and has no deviation without
+  a source (`meta.source`) under CC0 or in the public domain, as are its other sources
+  (`meta.transcription.others`), and has no deviation without
   `explained`; otherwise the script fails and writes nothing.
 - **Ready-encoding batches (owner, 2026-10-26).** Import now the 144 `top200`
   entries marked `needs review`, excluding the already imported Canon and the three OMR
@@ -222,7 +224,7 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   have popularity 0; an absent catalogue field also means 0.
   Report titles match the current catalogue names, including non-Latin titles;
   the reasons and other report prose remain English.
-- **Author** is the composer (`meta.composer`, "Johann Pachelbel"), not a model. It is
+- **Author** is the composer (the `composer` author, "Johann Pachelbel"), not a model. It is
   a registry name (Composer names, below); the script refuses a composer the registry
   does not list.
 - **Key** (2026-10-28, MCP test pass). The ready encodings name a key signature's major
@@ -320,7 +322,7 @@ only at the upbeats (owner, 2026-12-03)`.
 Owner, 2026-10-31. The library shows a classical composer in the interface language.
 
 - **Registry.** `composers/composers.json` lists every composer of a classical piece
-  once: `id`, `name` (the canonical English or original name `meta.composer` holds,
+  once: `id`, `name` (the canonical English or original name the `composer` author holds,
   "Ludwig van Beethoven"), `short` (the name where space is tight, "Beethoven",
   "J. S. Bach", "Strauss II"), `born` and `died` when a repair record gives them, and
   `aliases`, other spellings that name the same person. One person has one spelling in
@@ -340,13 +342,13 @@ Owner, 2026-10-31. The library shows a classical composer in the interface langu
   name, the author unchanged when it is not a registry name (a model) or before the
   names load. Lists and cards show the short name with the full name as the native
   tooltip and accessible name; a detail view shows the full name. The music editor
-  shows `meta.composer` as document content (the score's title block, exports) and
+  shows the `composer` authors as document content (the score's title block, exports) and
   does not localize it.
 
 ### Classical masterpieces
 
 A top-level category of its own (owner, 2026-10-26): every piece whose `meta.source` is a
-classical import with CC0 or public-domain licences only (the Classical pieces gate)
+classical import's with CC0 or public-domain licences only (the Classical pieces gate)
 is in it; the import writes `collection: "classical"` on its catalogue entry. Pieces
 composed by models in a classical or baroque style are not. A piece of the collection
 uses a style belonging only to the `classical` group, with its own id

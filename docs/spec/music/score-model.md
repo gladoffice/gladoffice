@@ -22,7 +22,7 @@ schemas, as the text catalog does) and tonal's sub-packages (`@tonaljs/chord`,
 interface MusicDoc {
   format: 'gladmusic'
   schema: 1 // the file format's version (format-ops.md, File format)
-  meta: { title: string; composer?: string; source?: ScoreSource } // source: schema 2
+  meta: MusicMeta // the common metadata (title required) and transcription?: format-ops.md, Song metadata
   global: { bpm: number; key: string; timeSig: [number, number] } // key: "D major", "B minor"
   seed: number // every random value of a render derives from it
   sections: Section[] // in the order the score shows them

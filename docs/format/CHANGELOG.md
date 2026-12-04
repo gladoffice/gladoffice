@@ -44,6 +44,15 @@ describes them. The 2026-11-19 JSON draft was never released, and no reader conv
 
 ## .gladmusic
 
+### 2.1
+
+A track's kept instrument sound (`instrument.engine` and `instrument.voice`), the song's
+lyric versions (`lyrics` and the `lyric[id]` marks), and in `meta` the common metadata ([README.md](README.md), Common metadata:
+`description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) with
+music's own `transcription` (the record of a transcribed piece), as
+[gladmusic.md](gladmusic.md) describes them; `meta.composer` and the `meta.source` object
+are gone. A song without kept sounds or lyrics is written without `minor`.
+
 ### 2.0
 
 The first released version (Alpha): the envelope, tracks, sections and bars, and the bar,

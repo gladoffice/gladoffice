@@ -82,7 +82,7 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | `schema`   | the major version, `2` |
 | `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice writes `1` when a track keeps its sound (`instrument.voice`) or the song has `lyrics`, and none otherwise |
 | `synth`    | the synth version the file was made for, a whole number 1 or more; GladOffice writes `1` (absent: 1). A later GladOffice whose instruments sound different raises it and keeps a file of an older `synth` sounding as it did, or says that it plays it differently; a file of a higher `synth` than the reader has plays with the reader's own synth, which may sound different, and is written back with its number |
-| `meta`     | `title` (string; the file's own, never taken from the file name), optional `composer`, optional `source` (where a library piece was transcribed from: `url`, `edition?`, `license` `"CC0"` or `"public-domain"`, `deviations` (a list), `others?`, `record?`) |
+| `meta`     | `title` (a string of at most 200 characters; the file's own, never taken from the file name), then, all optional, the common metadata (`description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) and `transcription` (The song's metadata, below) |
 | `global`   | `bpm` (number), `key` (`"D major"`, `"B minor"`), `timeSig` (`[upper, lower]`, upper 1 to 16, lower 2, 4 or 8) |
 | `lyrics`   | optional (2.1): the song's lyric versions and the default one (Lyric versions, below); required when an event has a lyric |
 | `seed`     | an integer 0 to 4294967295; every random value of a render derives from it, so a file sounds the same everywhere |
@@ -91,6 +91,25 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | `master`   | `reverb` (`decay` seconds, `preDelayMs`, `damping` 0 to 1, `wet`), `driveDb`, `gainDb`, `limiter` (boolean), optional `compression` (0 off to 2; 1 when absent) |
 | `sections` | 1 to 64 sections (below), in the order the score shows them |
 | `extensions` | optional; data of other programs, kept verbatim and never interpreted |
+
+### The song's metadata
+
+`meta` holds the common metadata of every GladOffice format ([README.md](README.md), Common
+metadata) and one field of music's own, `transcription` (owner decision, 2026-12-03). `title`
+is required, a string of at most 200 characters; every other field is optional. The roles a song's `authors` usually
+take are `composer`, `lyricist` and `arranger`. GladOffice writes the fields in this order:
+`title`, `description`, `keywords`, `authors`, `license`, `licenseText`, `source`,
+`language`, `transcription`, laid out as the rest of the envelope (Layout, below): `meta` is
+one line when it fits, and otherwise a field a line, each laid out the same way.
+
+`transcription` is the record of a piece transcribed from a public-domain or CC0 score (the
+library's classical pieces): `edition` (optional, the edition transcribed), `deviations` (a
+list of what the transcription had to drop, approximate, repair or correct: `kind` one of
+`dropped`, `approximated`, `repaired`, `differs`, `corrected`, optional `part` and `measure`,
+`what`, optional `explained`), `others` (optional, up to 16 other sources of a piece restored
+from several: `url`, optional `edition`, `license` `"CC0"` or `"public-domain"`) and `record`
+(optional, the URL of the repair record). The piece's own source is `source` (its URL), and
+its licence `license` `"CC0-1.0"`, or `licenseText` `"Public domain"`.
 
 ### Tracks
 
@@ -438,7 +457,7 @@ the samples in a file are the user's own, and their licence is the user's respon
   "schema": 2,
   "minor": 1,
   "synth": 1,
-  "meta": {"title": "Harbour Song", "composer": "A. Writer"},
+  "meta": {"title": "Harbour Song", "authors": [{"name": "A. Writer", "role": "composer"}]},
   "global": {"bpm": 96, "key": "G major", "timeSig": [4, 4]},
   "lyrics": {"default": "en", "versions": {"en": {"lang": "en"}}},
   "seed": 42,
@@ -565,15 +584,13 @@ version ([docs/spec/git-folder.md](../spec/git-folder.md)).
 
 `schema` is the major version and the optional `minor` the minor one; this version is 2.1.
 Version 2.1 added a track's kept sound (`instrument.engine` and `instrument.voice`: Kept
-instrument sounds) and lyric versions (`lyrics` and the `lyric[id]` marks: Lyric versions);
-a 2.0 reader opens such a file read-only and plays the presets. Nothing was released before
-2.1, so 2.0 never had a lyric mark of its own: words are always in versions. GladOffice
-writes the lowest version that holds the song: `"minor": 1` when the song has `lyrics` or a
-track keeps
-its sound, and no `minor` (2.0) otherwise. 2.1 is also the version the common optional
-metadata of every format (authors with their roles, licence, languages; branch
-feat/common-metadata) joins, so the version moves once before Alpha. Following the rule of
-[README.md](README.md) (Versions and extensions):
+instrument sounds), lyric versions (`lyrics` and the `lyric[id]` marks: Lyric versions) and
+the common metadata in `meta` with music's `transcription` (The song's metadata); a 2.0
+reader opens a file with kept sounds or lyrics read-only and plays the presets. Nothing was
+released before 2.1, so 2.0 never had a lyric mark or metadata field of its own: words are
+always in versions, and authors in `authors`. GladOffice writes the lowest version that holds
+the song: `"minor": 1` when the song has `lyrics` or a track keeps its sound, and no `minor`
+(2.0) otherwise. Following the rule of [README.md](README.md) (Versions and extensions):
 
 - A file of a **newer major** version (`"schema": 3`) is refused with the `newer_format`
   error of every format: "This song was made with a newer GladOffice (file schema 3; this
@@ -651,7 +668,10 @@ file (`sections[0].bars[3].melody`) and the token. It refuses:
 - `lyrics` that break the rules of Lyric versions (`lyrics.default: "fr" is not one of the
   versions`, `lyrics.versions.de.lang: expected a short BCP-47 language tag`), `lyrics` in a
   file without `"minor": 1` or more, and a lyric mark whose version is not in `lyrics`
-  (`sections[0].bars[0].voice: lyric version "fr" is not in lyrics`).
+  (`sections[0].bars[0].voice: lyric version "fr" is not in lyrics`);
+- a `meta` field that breaks the rules of the common metadata ([README.md](README.md),
+  Common metadata: `meta.authors[0].name`, `meta.license`, `meta.language[1]`), and a
+  `transcription` that breaks the rules above.
 
 Values that are well-formed but questionable open: a bar that is not full, a note out of
 an instrument's range, an unknown chord symbol, a parameter out of range. The score check

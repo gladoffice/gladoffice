@@ -139,7 +139,9 @@ selected bars as cut does, without copying`.
   level and mute through Mix for (Tracks in the panel); the master (reverb, drive, gain, limiter, and "Gentle compression" with
   its amount, a slider shown while it is on; turning it off stores 0, turning it on
   stores the default 1); song settings (title,
-  composer, key, time signature, pickup, Show tempo on the score, the changes at the
+  composer: the song's `composer` authors, shown joined with `"; "` and split at `;` when
+  changed, the other authors kept, one `setMeta {authors}`; acceptance `the Song tab's
+composer field edits the composer authors and keeps the others`; key, time signature, pickup, Show tempo on the score, the changes at the
   selected bar); the Marks tab (Editing marks). The Tracks tab adds, deletes, copies and
   reorders tracks (Tracks in the panel).
 - **Transport**: a Play/Pause toggle, a separate Stop button, loop, a position scrubber, the metronome and count-in
@@ -1228,7 +1230,12 @@ Created with `createAgentSurface` only when `context.agentSessionId` is present,
 - `music_read {section?}`: the score as compact text (meta, global, form, the lyric versions
   with their ids, languages, names and the default (`Lyric versions (default en): en (en), de
 (de, "Fest")`, or `none`), whether the instrument sounds are kept in the file, tracks with
-  their settings, each section's bar changes, chords and notes) plus the check issues.
+  their settings, each section's bar changes, chords and notes) plus the check issues. The
+  song's metadata is the line `Metadata: {…}` under the title, the fields `setMeta` takes
+  (format-ops.md, Song metadata; none, no line); `music_apply {setMeta}` sets them through
+  the editor's undoable path like every op (AI parity, owner decision 2026-12-03; acceptance
+  `music surface sets the song metadata as one undoable step and reads it back`,
+  `apps/music/tests/surface.test.ts`). The CLI and MCP `music_read` print the same text.
   One notation (owner, 2026-11-25): the strings are the file's own (`docs/format/gladmusic.md`).
   A bar's line is `  bar 3 | C G@3 tempo=90`, the bar string as the file writes it
   (nothing after the number when the bar has none); under it each notes track's events in

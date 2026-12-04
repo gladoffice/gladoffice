@@ -39,9 +39,10 @@ file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
 **Versions.** Like `.gladdoc`, `.gladsheet` and the SVG editor, `.gladmusic` uses
 `readVersion` from `@gladoffice/gladformat` ([Versions and extensions](../../format/README.md)).
 `schema` is the major version. This version reads **2.1** (`FILE_MINOR` 1: a track's kept
-sound, `instrument.engine` and `instrument.voice`, below) and writes the lowest version
-that holds the song: 2.1 (`"minor": 1`) when a track keeps its sound, else 2.0 with
-`minor` omitted, so a file without kept sounds stays a 2.0 file byte for byte.
+sound, `instrument.engine` and `instrument.voice`, below; lyric versions; the common metadata
+in `meta`, Song metadata below) and writes the lowest version that holds the song: 2.1
+(`"minor": 1`) when a track keeps its sound or the song has `lyrics`, else 2.0 with
+`minor` omitted.
 
 - A higher major version is refused with the newer-file error every format gives
   (`NewerFormatError`, `format: "gladmusic"`; the shell words it, shell.md, A file of a newer
@@ -60,6 +61,19 @@ that holds the song: 2.1 (`"minor": 1`) when a track keeps its sound, else 2.0 w
 - At minor 0 (or below this version's minor) an unknown key or mark stays an error.
 - The title is the file's own (`meta.title`); it is never taken from the file name, so
   renaming a file changes none of its bytes.
+
+**Song metadata** (owner decision, 2026-12-03, Alpha). `meta` is the common metadata of
+every format (docs/format/README.md, Common metadata; read with `readMetadata` from
+`@gladoffice/gladformat/metadata`, every malformed value an error at `meta.<path>`) with
+`title` required, plus music's own `transcription` (docs/format/gladmusic.md, The song's
+metadata). Nothing is released, so the reader reads only these fields: the earlier
+`meta.composer` and `meta.source` object are unknown fields (owner decision, 2026-12-03), and
+the repository's scores were rewritten. The metadata needs no `minor` of its own. The
+model's `meta` is `MusicMeta` (`model.ts`); the reader and writer of `meta` are
+`packages/music-core/src/file-meta.ts`. Tests (`packages/music-core/tests/file-meta.test.ts`):
+`the common metadata round-trips in field order`, `the earlier composer and source object are
+refused`, `a malformed meta field is refused with its path`, `a newer minor's unknown meta key
+is ignored`.
 
 The envelope has a JSON Schema (2020-12), `gladmusicSchema()` in
 `packages/music-core/src/file-schema.ts`, published at `gladoffice.com/schema/gladmusic.json`
@@ -283,7 +297,7 @@ byte what the writer writes for a tiny song built in the test (`envelopeSong` in
   "format": "gladmusic",
   "schema": 2,
   "synth": 1,
-  "meta": {"title": "Ode", "composer": "L. van Beethoven"},
+  "meta": {"title": "Ode", "authors": [{"name": "L. van Beethoven", "role": "composer"}]},
   "global": {"bpm": 112, "key": "D major", "timeSig": [4, 4]},
   "seed": 7,
   "form": ["a", "a"],
@@ -494,6 +508,13 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
   `lyrics`. `selectLyricVersion {version}` makes a version the default: the one the score
   shows and exports write. Each is checked as the reader checks `lyrics`; the id never
   changes.
+- `setMeta {title, description, keywords, authors, license, licenseText, source, language}`
+  (owner decision, 2026-12-03): sets the song's metadata with the common field names and the
+  checks of every format's `setDocumentInfo` (`readMetadata`; docs/spec/document-info.md, CLI
+  and MCP): a field given replaces its value, `""` or `[]` removes it, the others stay.
+  `transcription` is not an op field: only an import writes it. Tests
+  (`packages/music-core/tests/file-meta.test.ts`): `setMeta sets and removes the common
+metadata`, `setMeta refuses a malformed field as setDocumentInfo does`.
 - `setMaster {keepSounds}` (owner decision, 2026-11-30; music.md, Instrument sounds as
   data): `true` gives every track whose preset this version has, and that keeps no voice
   yet, its preset's resolved voice and `engine`; `false` removes every track's kept voice.
