@@ -28,6 +28,9 @@ describe('shared helpers in the svelte chunk', () => {
       'packages/ui/src/menu-position.ts',
       // the stored preferences' safe reads and writes: the shell, Docs and the editor helpers
       'packages/platform/src/local-pref.ts',
+      // the byte compare of the shell's storage and Audio's saves: in the platform's entry
+      // chunk it brought that 9 KB chunk into Audio's first open, the only one without it
+      'packages/platform/src/same-bytes.ts',
     ]
     for (const file of files) {
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(true)
