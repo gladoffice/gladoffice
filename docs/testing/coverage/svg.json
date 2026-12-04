@@ -649,6 +649,9 @@
         "apps/svg/src/hooks/tools-and-keys.test.ts › the Pen tool finishes an open path with Enter and a closed one on its first point",
         "apps/svg/src/hooks/tools-and-keys.test.ts › a double-click with the Pen adds its point and closes the shape",
         "apps/svg/src/hooks/tools-and-keys.test.ts › Enter or Escape with one Pen point adds nothing",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › a double-click keeps one Pen point even when its presses land apart",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › a double-click on the zoom controls leaves the Pen draft open",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › Enter or Escape with no Pen point goes back to Select",
         "apps/svg/src/hooks/commands-shortcuts.test.ts › the pen draws a line to the pointer between clicks"
       ],
       "status": "covered"
@@ -1498,6 +1501,7 @@
       "tests": [
         "apps/svg/src/hooks/tools-and-keys.test.ts › the rotate handle turns the selection about its centre in one undo step",
         "apps/svg/src/hooks/tools-and-keys.test.ts › Ctrl while rotating turns in 15° steps",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › Ctrl pressed just before the release still snaps the rotation",
         "apps/svg/src/components/CanvasStage/CanvasStage.test.ts › the rotate handle shows the rotate cursor"
       ],
       "status": "covered",

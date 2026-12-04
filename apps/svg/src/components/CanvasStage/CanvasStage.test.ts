@@ -109,6 +109,25 @@ describe('canvas focus', () => {
     expect(document.activeElement).toBe(viewport)
     expect(viewport.classList.contains('is-pointer-focused')).toBe(false)
   })
+
+  it('Tab to a control inside the canvas and Shift+Tab back shows the focus ring', () => {
+    const editor = new Editor({ project: createBlankProject() })
+    const view = render(CanvasStage, { context: editorContext(editor) })
+    const viewport = view.container.querySelector('.canvas-viewport') as HTMLDivElement
+    const inner = viewport.querySelector('.zoom-controls button') as HTMLButtonElement
+    viewport.setPointerCapture = () => {}
+    fireEvent.pointerDown(viewport, { button: 0 })
+    flushSync()
+    expect(viewport.classList.contains('is-pointer-focused')).toBe(true)
+    // the browser moves focus after the key: both moves stay inside the canvas
+    fireEvent.keyDown(viewport, { key: 'Tab' })
+    inner.focus()
+    fireEvent.keyDown(inner, { key: 'Tab', shiftKey: true })
+    viewport.focus()
+    flushSync()
+    expect(document.activeElement).toBe(viewport)
+    expect(viewport.classList.contains('is-pointer-focused')).toBe(false)
+  })
 })
 
 describe('the rotate handle', () => {
@@ -123,10 +142,14 @@ describe('the rotate handle', () => {
     const viewport = view.container.querySelector('.canvas-viewport') as HTMLDivElement
     const handle = view.container.querySelector('.canvas-hit.selection-rotate-handle')!
     expect(handle.getAttribute('data-transform-handle')).toBe('rotate')
-    // one rule gives the handle and a rotating viewport the arc cursor, grab as fallback
-    const rule =
-      /\.selection-rotate-handle,\s*\.gladoffice-svg \.canvas-viewport\.is-rotating\s*\{\s*cursor:\s*url\("data:image\/svg\+xml,([^"]+)"\)\s*12 12,\s*grab;?\s*\}/
-    const match = editorCss().match(rule)
+    // one rule gives the handle and a rotating viewport the arc cursor (a theme.css token),
+    // grab as fallback
+    expect(editorCss()).toMatch(
+      /\.selection-rotate-handle,\s*\.gladoffice-svg \.canvas-viewport\.is-rotating\s*\{\s*cursor:\s*var\(--svg-rotate-cursor\);?\s*\}/,
+    )
+    const match = editorCss('./theme.css').match(
+      /--svg-rotate-cursor:\s*url\("data:image\/svg\+xml,([^"]+)"\)\s*12 12,\s*grab;/,
+    )
     expect(match).not.toBeNull()
     const svg = decodeURIComponent(match![1]!)
     // a white outline under a black stroke: readable in both themes
@@ -140,6 +163,14 @@ describe('the rotate handle', () => {
     fireEvent.pointerDown(handle, { button: 0, pointerId: 1, clientX: 0, clientY: 0 })
     flushSync()
     expect(viewport.classList.contains('is-rotating')).toBe(true)
+    fireEvent.pointerUp(viewport, { button: 0, pointerId: 1, clientX: 0, clientY: 0 })
+    flushSync()
+    expect(viewport.classList.contains('is-rotating')).toBe(false)
+    // a second pointer that takes over the gesture does not leave the cursor behind
+    const again = view.container.querySelector('.canvas-hit.selection-rotate-handle')!
+    fireEvent.pointerDown(again, { button: 0, pointerId: 1, clientX: 0, clientY: 0 })
+    fireEvent.pointerDown(viewport, { button: 0, pointerId: 2, clientX: 5, clientY: 5 })
+    fireEvent.pointerUp(viewport, { button: 0, pointerId: 2, clientX: 5, clientY: 5 })
     fireEvent.pointerUp(viewport, { button: 0, pointerId: 1, clientX: 0, clientY: 0 })
     flushSync()
     expect(viewport.classList.contains('is-rotating')).toBe(false)

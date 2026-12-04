@@ -52,7 +52,6 @@ import {
   scaleFixedPoint,
   scaledEdgeGuides,
   penPath,
-  withoutRepeatedLastPoint,
 } from './canvas-interaction-helpers'
 export { penPath } from './canvas-interaction-helpers'
 export type { ScaleHandle } from './canvas-interaction-helpers'
@@ -179,6 +178,12 @@ export class CanvasInteraction {
       getNodeWorldBBox(project, id),
     )
     return snapTargets(boxes, project.width, project.height)
+  }
+
+  /** The event landed on the canvas (the viewport or the artboard), not on a control over it. */
+  #onCanvasSurface(event: Event): boolean {
+    const target = event.target instanceof Node ? event.target : null
+    return target === this.#workspace() || !!(target && this.#svg()?.contains(target))
   }
 
   #removeDraftPoint = (): boolean => {
@@ -348,6 +353,9 @@ export class CanvasInteraction {
       event.preventDefault()
       event.stopImmediatePropagation()
       this.#finishPen(false)
+    } else if (event.key === 'Escape' || event.key === 'Enter') {
+      // an empty Pen draft goes back to Select too (docs/spec/svg-editor.md, Pen)
+      if (this.#editor.tool.active === 'pen') this.#editor.tool.setTool('select')
     }
   }
 
@@ -680,7 +688,11 @@ export class CanvasInteraction {
   onPointerUp = (event: CanvasPointerEvent): void => {
     if (this.nodeEditing.onPointerUp(event)) return
     const current = this.#gesture
+    // a second pointer may have taken over a rotate: its cursor goes with it
+    if (current?.kind !== 'rotate') this.isRotating = false
     if (!current || current.pointerId !== event.pointerId) return
+    // Ctrl pressed after the last move still snaps the turn (svg-editor.md, Rotate handle)
+    if (current.kind === 'rotate') this.onPointerMove(event)
 
     if (current.kind === 'move' && current.deselect) {
       const id = current.deselect
@@ -761,11 +773,13 @@ export class CanvasInteraction {
   }
 
   onDoubleClick = (event: MouseEvent): void => {
-    // The Pen: the double-click's two clicks placed its point twice; one stays, and with two
-    // points placed before it the shape closes (docs/spec/svg-editor.md, Pen).
+    // The Pen: the double-click's two clicks placed its point twice; the second goes, and
+    // with two points placed before it the shape closes (docs/spec/svg-editor.md, Pen). Only
+    // a double-click on the canvas itself counts, not one on the controls over it.
     if (this.#editor.tool.active === 'pen' && this.penAnchors.length > 0) {
+      if (!this.#onCanvasSurface(event)) return
       event.preventDefault()
-      this.penAnchors = withoutRepeatedLastPoint(this.penAnchors, 8 / this.#editor.viewport.zoom)
+      if (this.penAnchors.length >= 2) this.penAnchors = this.penAnchors.slice(0, -1)
       if (this.penAnchors.length >= 3) this.#finishPen(true)
       return
     }

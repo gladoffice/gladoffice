@@ -71,7 +71,7 @@
   })
   let workspace = $state<HTMLDivElement>()
   // A press focuses the canvas for its keys without a focus ring, and keys (Escape, tool
-  // letters) leave it off until focus leaves; Tab into the canvas shows it
+  // letters) leave it off until focus leaves or Tab moves it; Tab into the canvas shows it
   // (docs/spec/svg-editor.md, Canvas focus).
   let pointerFocused = $state(false)
   let svg = $state<SVGSVGElement>()
@@ -234,6 +234,10 @@
     onpointerdowncapture={(event) => {
       pointerFocused = true
       event.currentTarget.focus({ preventScroll: true })
+    }}
+    onkeydown={(event) => {
+      // Tab moves focus by keyboard, also within the canvas: the ring shows where it lands
+      if (event.key === 'Tab') pointerFocused = false
     }}
     onfocusout={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) pointerFocused = false

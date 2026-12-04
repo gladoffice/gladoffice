@@ -243,6 +243,52 @@ describe('drawing tools', { timeout: 30_000 }, () => {
     expect(app.project().rootIds).toEqual(['a', 'b'])
   })
 
+  it('a double-click keeps one Pen point even when its presses land apart', () => {
+    const app = mountApp()
+    app.key({ key: 'p' })
+    app.click(300, 300)
+    app.click(400, 300)
+    // the browser counts these as one double-click though they are 12 px apart
+    app.click(400, 380)
+    app.click(412, 380)
+    fireEvent.dblClick(app.viewport, { clientX: 412, clientY: 380 })
+    flushSync()
+    const closed = added(app)
+    const d = closed.type === 'path' ? closed.d : ''
+    expect(d.match(/C/g)).toHaveLength(3)
+  })
+
+  it('a double-click on the zoom controls leaves the Pen draft open', () => {
+    const app = mountApp()
+    app.key({ key: 'p' })
+    app.click(300, 300)
+    app.click(400, 300)
+    app.click(400, 380)
+    const zoom = app.viewport.querySelector('.zoom-controls')!
+    fireEvent.dblClick(zoom.querySelector('button') ?? zoom)
+    flushSync()
+    expect(app.project().rootIds).toEqual(['a', 'b'])
+    expect(app.editor.tool.active).toBe('pen')
+    app.key({ key: 'Enter' })
+    expect(added(app)).toMatchObject({ type: 'path', fill: { kind: 'none' } })
+  })
+
+  it('Enter or Escape with no Pen point goes back to Select', () => {
+    const app = mountApp()
+    for (const key of ['Enter', 'Escape']) {
+      app.key({ key: 'p' })
+      app.key({ key })
+      expect(app.editor.tool.active, key).toBe('select')
+    }
+    // and after Backspace took the last point away
+    app.key({ key: 'p' })
+    app.click(300, 300)
+    app.key({ key: 'Backspace' })
+    app.key({ key: 'Escape' })
+    expect(app.editor.tool.active).toBe('select')
+    expect(app.project().rootIds).toEqual(['a', 'b'])
+  })
+
   it('Enter or Escape with one Pen point adds nothing', () => {
     const app = mountApp()
     for (const key of ['Enter', 'Escape']) {
@@ -337,6 +383,24 @@ describe('canvas gestures and keys', { timeout: 30_000 }, () => {
       expect(app.project().nodes.a!.transform.rotation % 15).not.toBeCloseTo(0, 1)
       document.body.replaceChildren()
     }
+  })
+
+  it('Ctrl pressed just before the release still snaps the rotation', () => {
+    const app = mountApp()
+    app.editor.selection.select(['a'])
+    flushSync()
+    const handle = app.viewport.querySelector('[data-transform-handle="rotate"]')!
+    const pointer = { pointerId: 1, button: 0 }
+    fireEvent.pointerDown(handle, { ...pointer, clientX: 30, clientY: -20 })
+    fireEvent.pointerMove(app.viewport, { ...pointer, clientX: 80, clientY: -10 })
+    flushSync()
+    expect(app.project().nodes.a!.transform.rotation % 15).not.toBeCloseTo(0, 1)
+    fireEvent.pointerUp(app.viewport, { ...pointer, clientX: 80, clientY: -10, ctrlKey: true })
+    flushSync()
+    expect(app.project().nodes.a!.transform.rotation).toBeCloseTo(60, 6)
+    // still one undo step
+    app.key({ key: 'z', ctrlKey: true })
+    expect(app.project().nodes.a!.transform.rotation).toBe(0)
   })
 
   it('Escape clears the selection, and leaves the Node tool once no anchor is selected', () => {
