@@ -24,6 +24,8 @@ mod sha256 {
     }
 }
 
+// the folder's files exist only where the codec is offered (Linux)
+#[cfg(any(target_os = "linux", test))]
 use std::fs;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -100,6 +102,7 @@ pub struct Folder(PathBuf);
 
 /// A file of the codec's own (its mark, its failure note, a library, or one of these being
 /// written as `<name>.part`): the only names the app ever creates or deletes in the folder.
+#[cfg(target_os = "linux")]
 fn own_file(name: &str) -> bool {
     let name = name.strip_suffix(".part").unwrap_or(name);
     name == "on" || name == "failed" || (name.starts_with("libopenh264-") && name.ends_with(".so"))
@@ -372,6 +375,7 @@ impl Folder {
     }
 }
 
+#[cfg(target_os = "linux")]
 const NOT_PLAIN: &str = "The OpenH264 folder is not a plain folder.";
 
 /// What Settings and the export see.
