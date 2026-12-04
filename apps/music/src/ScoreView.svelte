@@ -107,6 +107,7 @@
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
 
+  const by = $derived(byline(controller.doc.meta)) // the composers, else every author
   /** the title's field, open after a double click on the title */
   let renaming = $state(false)
   /** Enter or leaving the field sets a non-blank title; Escape keeps the old one. */
@@ -1126,7 +1127,7 @@
           {controller.doc.meta.title}
         </h1>
       {/if}
-      <p class="music-composer">{byline(controller.doc.meta)}</p>
+      <p class="music-composer" hidden={!by}>{by}</p>
       {#each systems as system, index (index)}
         <div class="music-system" data-system={index}>
           <!-- svelte-ignore a11y_no_static_element_interactions -->
