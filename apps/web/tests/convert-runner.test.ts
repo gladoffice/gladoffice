@@ -432,11 +432,43 @@ it("an MP4 target is converted without a VideoEncoder where the desktop app's Op
     kind: 'svg' as const,
     target: target({ id: 'webm', options: 'video', needs: 'video-encoder' }),
   }
-  const result = await convertFiles([job('wave.svg', mp4), job('wave.svg', webm)])
+  // a video file saved as MP4 goes through the video viewer's own encoders, never OpenH264
+  const clip = {
+    kind: 'video' as const,
+    target: target({ id: 'mp4', via: 'save', needs: 'video-encoder' }),
+  }
+  // what the SVG editor's headless export answers: an MP4 (ftyp box first)
+  const ftyp = new Uint8Array([0, 0, 0, 24, ...new TextEncoder().encode('ftypisom')])
+  behaviour.exportFormats = [format('mp4')]
+  openHidden.mockImplementationOnce(async (file: { name: string }) => ({
+    notes: [],
+    save: vi.fn(),
+    exportAs: vi.fn(async () => ({
+      id: 'x',
+      name: 'out.mp4',
+      bytes: ftyp,
+      mimeType: 'video/mp4',
+      lastModified: 1,
+    })),
+    saveFormats: () => [],
+    exportFormats: async () => [format('mp4')],
+    dispose: async () => void events.push(`removed ${file.name}`),
+  }))
+  const result = await convertFiles([
+    job('wave.svg', mp4),
+    job('wave.svg', webm),
+    job('clip.webm', clip),
+  ])
   openH264.on = false
-  // the MP4 reaches its editor (OpenH264 writes it); WebM still needs the browser's encoder
+  // the MP4 is written (OpenH264); WebM and the clip still need the browser's encoder
   expect(openHidden).toHaveBeenCalledTimes(1)
-  expect(result.skipped).toEqual([{ name: 'wave.svg', reason: 'This browser cannot write video' }])
+  expect(result.files).toHaveLength(1)
+  expect(result.files[0]).toMatchObject({ name: 'wave.mp4', mimeType: 'video/mp4' })
+  expect(new TextDecoder().decode(result.files[0]!.bytes.subarray(4, 8))).toBe('ftyp')
+  expect(result.skipped).toEqual([
+    { name: 'wave.svg', reason: 'This browser cannot write video' },
+    { name: 'clip.webm', reason: 'This browser cannot write video' },
+  ])
 })
 
 it('a page-image zip keeps its .zip name', async () => {

@@ -99,11 +99,13 @@ export async function convertFiles(
       continue
     }
     // a video in a browser without WebCodecs' encoder: skipped before its editor opens,
-    // unless it is an MP4 the desktop app's OpenH264 writes (docs/spec/desktop.md)
+    // unless it is an MP4 the desktop app's OpenH264 writes: an editor's export (slides,
+    // design, SVG), never a video file's Save As, whose viewer uses the browser's encoders
+    // (docs/spec/desktop.md)
     if (
       choice.target.needs === 'video-encoder' &&
       typeof VideoEncoder === 'undefined' &&
-      !(choice.target.ext === 'mp4' && (await openH264On()))
+      !(choice.target.ext === 'mp4' && choice.target.via === 'export' && (await openH264On()))
     ) {
       result.skipped.push({ name: job.file.name, reason: t('convertReasonNoVideo') })
       continue

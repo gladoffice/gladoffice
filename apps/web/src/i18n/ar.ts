@@ -533,6 +533,7 @@ export default {
   installClearAllUnsaved:
     'تحتوي بعض علامات التبويب المفتوحة على تغييرات غير محفوظة. احفظها أو أغلقها أولًا.',
   installClearAllConfirm: 'مسح كل البيانات',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'كيفية إلغاء التثبيت',
   installUninstallIntro: 'لا يمكن لتطبيق الويب إزالة نفسه؛ يتم ذلك من المتصفح أو النظام:',
   installUninstall_chromium:

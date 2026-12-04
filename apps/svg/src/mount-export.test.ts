@@ -17,6 +17,13 @@ const encoder = vi.hoisted(() => ({
   sinks: [] as { kind: string; fps: number; frames: number }[],
 }))
 
+/** the desktop app's OpenH264 switch (docs/spec/desktop.md, OpenH264 from Cisco) */
+const openH264 = vi.hoisted(() => ({ on: false }))
+vi.mock('@gladoffice/platform/desktop-openh264', async (original) => ({
+  ...(await original<typeof import('@gladoffice/platform/desktop-openh264')>()),
+  openH264On: async () => openH264.on,
+}))
+
 vi.mock('@gladoffice/artboard/video-encoder', () => {
   const sink = (kind: string, fps: number, ext: string, type: string) => {
     const record = { kind, fps, frames: 0 }
@@ -209,6 +216,17 @@ describe('SVG editor exportAs', () => {
     // GIF needs no video encoder
     await expect(handle.exportAs!('gif')).resolves.toMatchObject({ mimeType: 'image/gif' })
     expect(encoder.probes).toHaveLength(1)
+    // the Linux desktop app with OpenH264 on: an MP4 is written without one, WebM is not
+    openH264.on = true
+    try {
+      await expect(handle.exportAs!('mp4')).resolves.toMatchObject({
+        name: expect.stringMatching(/\.mp4$/),
+        mimeType: 'video/mp4',
+      })
+      await expect(handle.exportAs!('webm')).rejects.toThrow('This browser cannot export video')
+    } finally {
+      openH264.on = false
+    }
     handle.dispose()
   })
 })

@@ -98,6 +98,8 @@ const NOT_OFFERED: &str = "OpenH264 is not offered on this system.";
 /// load failed (`failed`, so a restart does not retry by itself) and the pinned library.
 /// The folder and its files are never links: a link is refused, never followed.
 #[derive(Clone)]
+// elsewhere nothing is kept, so the path is never read there
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub struct Folder(PathBuf);
 
 /// A file of the codec's own (its mark, its failure note, a library, or one of these being
@@ -204,11 +206,25 @@ mod at {
             // SAFETY: a NUL-terminated name and the mode the variadic call takes
             let fd = check(unsafe { libc::openat(self.0.as_raw_fd(), c_part.as_ptr(), flags, 0o600 as libc::c_uint) })?;
             let mut opened = unsafe { File::from_raw_fd(fd) };
-            opened.write_all(bytes)?;
+            if let Err(e) = opened.write_all(bytes) {
+                // a full disk: the partial file goes, so the space comes back
+                drop(opened);
+                let _ = self.remove(&part);
+                return Err(e);
+            }
             drop(opened);
             let dir = self.0.as_raw_fd();
             // SAFETY: two NUL-terminated names in this folder
             check(unsafe { libc::renameat(dir, c_part.as_ptr(), dir, c_file.as_ptr()) }).map(|_| ())
+        }
+
+        /// Whether `file` here is a folder (looked at without following a link).
+        pub fn is_dir(&self, file: &str) -> bool {
+            let Ok(c) = name(file) else { return false };
+            // SAFETY: plain data, filled by fstatat
+            let mut st: libc::stat = unsafe { std::mem::zeroed() };
+            check(unsafe { libc::fstatat(self.0.as_raw_fd(), c.as_ptr(), &mut st, libc::AT_SYMLINK_NOFOLLOW) }).is_ok()
+                && st.st_mode & libc::S_IFMT == libc::S_IFDIR
         }
 
         /// Deletes the name `file` in this folder (the name only: a link is not followed); a missing one is fine.
@@ -235,6 +251,7 @@ impl Folder {
         self.0.join("on")
     }
 
+    #[cfg(test)]
     fn library(&self, pin: &Pin) -> PathBuf {
         self.0.join(pin.file)
     }
@@ -269,6 +286,8 @@ impl Folder {
     }
 
     /// Remembers why the download or load failed, until the user tries again or turns it off.
+    /// When the note cannot be written (a full disk), the reason stays in memory only: this
+    /// run still treats it as failed and retries nothing by itself.
     pub fn fail(&self, reason: &str) {
         if let Some(dir) = self.dir() {
             let _ = dir.write("failed", reason.as_bytes());
@@ -297,11 +316,18 @@ impl Folder {
         }
         let dir = at::Dir::open(&self.0, false).map_err(|e| e.to_string())?;
         let mut failed = None;
-        for name in dir.names().map_err(|e| e.to_string())? {
-            if own_file(&name) {
-                if let Err(e) = dir.remove(&name) {
-                    failed.get_or_insert(format!("{name} could not be deleted: {e}"));
-                }
+        // the consent first, so nothing can count as on once any of this has run
+        let mut names = dir.names().map_err(|e| e.to_string())?;
+        names.sort_by_key(|name| name != "on");
+        for name in names.into_iter().filter(|name| own_file(name)) {
+            // a name of ours on a folder was never the app's (it makes no folders): left, and said
+            let result = if dir.is_dir(&name) {
+                Err(format!("{name} is a folder, not the codec's, and was left"))
+            } else {
+                dir.remove(&name).map_err(|e| format!("{name} could not be deleted: {e}"))
+            };
+            if let Err(e) = result {
+                failed.get_or_insert(e);
             }
         }
         if let Some(e) = failed {
@@ -315,8 +341,9 @@ impl Folder {
         }
     }
 
-    /// Installs a download that passes its checks; any other library of the codec (an
-    /// earlier version) is deleted.
+    /// Installs a download that passes its checks, consent or not (the tests' way in; the
+    /// app installs only with consent); any other library of the codec is deleted.
+    #[cfg(test)]
     pub fn install(
         &self,
         pin: &Pin,
@@ -325,13 +352,35 @@ impl Folder {
     ) -> Result<PathBuf, String> {
         let library = Self::checked(pin, packed, unpack)?;
         let dir = at::Dir::open(&self.0, true).map_err(|_| NOT_PLAIN.to_string())?;
+        Self::write_library(&dir, pin, &library)?;
+        Ok(self.library(pin))
+    }
+
+    /// Installs a download only into a folder that holds the user's consent, checked and
+    /// written through one handle (a folder put in its place meanwhile gets nothing);
+    /// `false` when there is no consent there.
+    pub fn install_with_consent(
+        &self,
+        pin: &Pin,
+        packed: &[u8],
+        unpack: impl FnOnce(&[u8], usize) -> Result<Vec<u8>, String>,
+    ) -> Result<bool, String> {
+        let library = Self::checked(pin, packed, unpack)?;
+        let Some(dir) = self.dir() else { return Ok(false) };
+        if dir.own("on").is_none() {
+            return Ok(false);
+        }
+        Self::write_library(&dir, pin, &library).map(|_| true)
+    }
+
+    /// Writes the library; an earlier version's file goes (a folder of that name is left).
+    fn write_library(dir: &at::Dir, pin: &Pin, library: &[u8]) -> Result<(), String> {
         for name in dir.names().map_err(|e| e.to_string())? {
-            if own_file(&name) && name.starts_with("libopenh264-") && name != pin.file {
+            if own_file(&name) && name.starts_with("libopenh264-") && name != pin.file && !dir.is_dir(&name) {
                 dir.remove(&name).map_err(|e| e.to_string())?;
             }
         }
-        dir.write(pin.file, &library).map_err(|e| e.to_string())?;
-        Ok(self.library(pin))
+        dir.write(pin.file, library).map_err(|e| e.to_string())
     }
 
     /// The pinned library's bytes when the file is its own (a regular file with one name),
@@ -366,9 +415,19 @@ impl Folder {
     pub fn turn_off(&self) -> Result<(), String> {
         Ok(())
     }
+    #[cfg(test)]
     pub fn install(&self, pin: &Pin, packed: &[u8], unpack: impl FnOnce(&[u8], usize) -> Result<Vec<u8>, String>) -> Result<PathBuf, String> {
         Self::checked(pin, packed, unpack)?;
         Err(NOT_OFFERED.into())
+    }
+    pub fn install_with_consent(
+        &self,
+        pin: &Pin,
+        packed: &[u8],
+        unpack: impl FnOnce(&[u8], usize) -> Result<Vec<u8>, String>,
+    ) -> Result<bool, String> {
+        Self::checked(pin, packed, unpack)?;
+        Ok(false)
     }
     pub fn verified(&self, _: &Pin) -> Option<Vec<u8>> {
         None
@@ -447,20 +506,25 @@ fn finish_download(
     fetched: Result<Option<Vec<u8>>, String>,
     unpack: impl FnOnce(&[u8], usize) -> Result<Vec<u8>, String>,
 ) {
-    if inner.generation != started || !folder.is_on() {
+    if inner.generation != started {
         return;
     }
     let result = match fetched {
-        Ok(Some(bytes)) => folder.install(pin, &bytes, unpack).map(|_| ()),
-        Ok(None) => Ok(()),
+        // the consent is checked in the very folder it writes to
+        Ok(Some(bytes)) => folder.install_with_consent(pin, &bytes, unpack),
+        Ok(None) => Ok(folder.is_on()),
         Err(e) => Err(e),
     };
     match result {
-        Ok(()) => {
+        Ok(true) => {
             folder.clear_failure();
             inner.error = None;
         }
+        // no consent there (turned off, cleared, replaced): nothing to install or keep
+        Ok(false) => {}
+        Err(_) if !folder.is_on() => {}
         Err(e) if folder.verified(pin).is_none() => {
+            // also when the note cannot be written: then in memory only, for this run
             folder.fail(&e);
             inner.error = Some(e);
         }
@@ -535,6 +599,19 @@ fn status(inner: &mut Inner, folder: &Folder, pin: Option<&Pin>, load: impl Fn(&
     }
 }
 
+/// The status as it stands, changing nothing: no file read beyond the marks, nothing
+/// loaded, deleted or written (Settings' first look, an export's question, Batch).
+fn peek(inner: &Inner, folder: &Folder, pin: Option<&Pin>) -> Status {
+    let on = pin.is_some() && folder.is_on();
+    Status {
+        available: pin.is_some(),
+        on,
+        ready: on && inner.api.is_some(),
+        version: version(),
+        error: if on { inner.error.clone().or_else(|| folder.failure()) } else { None },
+    }
+}
+
 fn version() -> String {
     VERSION.map(|n| n.to_string()).join(".")
 }
@@ -573,9 +650,10 @@ async fn download(url: &str) -> Result<Vec<u8>, String> {
 
 #[tauri::command]
 pub async fn openh264_status(app: AppHandle, state: State<'_, OpenH264>) -> Result<Status, String> {
+    // a pure read: loading and checking the file are a refresh's work (`openh264_refresh`)
     let folder = folder(&app)?;
     let inner = state.0.clone();
-    tauri::async_runtime::spawn_blocking(move || status(&mut lock(&inner), &folder, this_pin(), Api::load))
+    tauri::async_runtime::spawn_blocking(move || peek(&lock(&inner), &folder, this_pin()))
         .await
         .map_err(|e| e.to_string())
 }
@@ -598,26 +676,31 @@ pub async fn openh264_refresh(app: AppHandle, state: State<'_, OpenH264>) -> Res
 async fn fetch(app: AppHandle, state: State<'_, OpenH264>, consent: bool) -> Result<Status, String> {
     let pin = this_pin().ok_or(NOT_OFFERED)?;
     let folder = folder(&app)?;
-    let started = {
-        let mut inner = lock(&state.0);
-        if consent {
+    // everything that reads or changes the folder runs under the one lock; only the download
+    // itself runs outside it
+    let (inner, checking) = (state.0.clone(), folder.clone());
+    let started = tauri::async_runtime::spawn_blocking(move || {
+        let mut inner = lock(&inner);
+        let started = if consent {
             inner.error = None;
-            folder.turn_on()?;
+            checking.turn_on()?;
             Some(inner.generation)
         } else {
-            refresh_from(&inner, &folder)
-        }
+            refresh_from(&inner, &checking)
+        };
+        Ok::<_, String>(match started {
+            Some(generation) if checking.verified(pin).is_none() => Err(generation),
+            // nothing to download (not on, a failure stands, or the file is there): load it
+            _ => Ok(status(&mut inner, &checking, Some(pin), Api::load)),
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+    let started = match started {
+        Ok(done) => return Ok(done),
+        Err(generation) => generation,
     };
-    let Some(started) = started else {
-        let inner = state.0.clone();
-        return tauri::async_runtime::spawn_blocking(move || status(&mut lock(&inner), &folder, Some(pin), Api::load))
-            .await
-            .map_err(|e| e.to_string());
-    };
-    let fetched = match folder.verified(pin) {
-        Some(_) => Ok(None),
-        None => download(&url(pin)).await.map(Some),
-    };
+    let fetched = download(&url(pin)).await.map(Some);
     let inner = state.0.clone();
     tauri::async_runtime::spawn_blocking(move || {
         // under the lock: two downloads never write at once
@@ -1054,8 +1137,63 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
+    fn the_status_read_changes_nothing() {
+        let folder = temp("peek");
+        folder.turn_on().unwrap();
+        fs::write(folder.library(&HELLO), b"hello openh265\n").unwrap();
+        let mut inner = Inner::default();
+        let seen = peek(&inner, &folder, Some(&HELLO));
+        assert_eq!((seen.on, seen.ready, seen.error), (true, false, None));
+        // nothing deleted, nothing loaded, no note written
+        assert_eq!(fs::read(folder.library(&HELLO)).unwrap(), b"hello openh265\n");
+        assert!(inner.api.is_none() && inner.error.is_none());
+        assert_eq!(folder.failure(), None);
+        // a failure on disk or in memory is shown as it is
+        folder.fail("offline");
+        assert_eq!(peek(&inner, &folder, Some(&HELLO)).error.as_deref(), Some("offline"));
+        inner.error = Some("no memfd".into());
+        assert_eq!(peek(&inner, &folder, Some(&HELLO)).error.as_deref(), Some("no memfd"));
+        folder.turn_off().unwrap();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn an_install_writes_only_where_the_consent_is() {
+        let folder = temp("noconsent");
+        fs::create_dir_all(&folder.0).unwrap();
+        // a folder without the mark (restored or replaced since the download started)
+        let mut inner = Inner::default();
+        finish_download(&mut inner, 0, &folder, &HELLO, Ok(Some(bz2::HELLO_BZ2.to_vec())), unpacked);
+        assert!(fs::symlink_metadata(folder.library(&HELLO)).is_err());
+        assert_eq!(inner.error, None);
+        let _ = fs::remove_dir_all(&folder.0);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_folder_with_a_codec_name_is_left_and_reported_but_never_blocks_an_install() {
+        let folder = temp("subdir");
+        folder.turn_on().unwrap();
+        fs::create_dir(folder.0.join("libopenh264-old.so")).unwrap();
+        folder.install(&HELLO, &bz2::HELLO_BZ2, unpacked).unwrap();
+        assert!(folder.verified(&HELLO).is_some());
+        // turning off deletes the consent and the library, leaves the folder, and says so
+        let error = folder.turn_off().unwrap_err();
+        assert!(error.contains("libopenh264-old.so"), "{error}");
+        assert!(!folder.is_on());
+        assert!(fs::symlink_metadata(folder.library(&HELLO)).is_err());
+        assert!(folder.0.join("libopenh264-old.so").is_dir());
+        let _ = fs::remove_dir_all(&folder.0);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
     fn clear_app_data_reports_files_it_could_not_delete() {
         use std::os::unix::fs::PermissionsExt;
+        // root may delete in a read-only folder: nothing to show there
+        if unsafe { libc::geteuid() } == 0 {
+            return;
+        }
         let folder = temp("stuck");
         folder.turn_on().unwrap();
         fs::set_permissions(&folder.0, fs::Permissions::from_mode(0o500)).unwrap();

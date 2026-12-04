@@ -18,12 +18,16 @@
   const host = desktopOpenH264()
   let status = $state<OpenH264Status | null>(null)
   let busy = $state(false)
+  /** what Try again repeats: the action that failed (a turning off is retried as one) */
+  let failed: (() => Promise<OpenH264Status>) | null = null
 
   async function run(work: () => Promise<OpenH264Status>): Promise<void> {
     busy = true
     try {
       status = await work()
+      failed = null
     } catch (error) {
+      failed = work
       status = status && { ...status, ready: false, error: String(error) }
     } finally {
       busy = false
@@ -94,7 +98,7 @@
             type="button"
             class="quiet-button settings-retry"
             data-openh264-retry
-            onclick={() => void run(host.enable)}>{s('settingsOpenH264Retry')}</button
+            onclick={() => void run(failed ?? host.enable)}>{s('settingsOpenH264Retry')}</button
           >
         {/if}
       </p>

@@ -528,6 +528,7 @@ export default {
   installClearAllUnsaved:
     'בחלק מהלשוניות הפתוחות יש שינויים שלא נשמרו. שמרו אותן או סגרו אותן תחילה.',
   installClearAllConfirm: 'ניקוי כל הנתונים',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'איך מסירים את ההתקנה',
   installUninstallIntro: 'אפליקציית אינטרנט אינה יכולה להסיר את עצמה; הדפדפן או המערכת עושים זאת:',
   installUninstall_chromium:

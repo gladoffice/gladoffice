@@ -538,6 +538,7 @@ export default {
   installClearAllKept: 'Các tệp đã lưu trên máy tính của bạn không bị ảnh hưởng.',
   installClearAllUnsaved: 'Một số thẻ đang mở có thay đổi chưa lưu. Hãy lưu hoặc đóng chúng trước.',
   installClearAllConfirm: 'Xóa toàn bộ dữ liệu',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'Cách gỡ cài đặt',
   installUninstallIntro:
     'Ứng dụng web không thể tự gỡ bỏ; trình duyệt hoặc hệ thống sẽ làm việc này:',

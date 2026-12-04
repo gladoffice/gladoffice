@@ -534,6 +534,7 @@ export default {
   installClearAllUnsaved:
     'บางแท็บที่เปิดอยู่มีการเปลี่ยนแปลงที่ยังไม่บันทึก โปรดบันทึกหรือปิดแท็บเหล่านั้นก่อน',
   installClearAllConfirm: 'ล้างข้อมูลทั้งหมด',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'วิธีถอนการติดตั้ง',
   installUninstallIntro: 'เว็บแอปลบตัวเองไม่ได้ ต้องให้เบราว์เซอร์หรือระบบเป็นผู้ดำเนินการ:',
   installUninstall_chromium:

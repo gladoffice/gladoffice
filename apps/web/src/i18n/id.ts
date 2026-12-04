@@ -545,6 +545,7 @@ export default {
   installClearAllUnsaved:
     'Beberapa tab yang terbuka memiliki perubahan yang belum disimpan. Simpan atau tutup tab tersebut terlebih dahulu.',
   installClearAllConfirm: 'Hapus semua data',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'Cara mencopot pemasangan',
   installUninstallIntro:
     'Aplikasi web tidak dapat menghapus dirinya sendiri; browser atau sistem Anda yang melakukannya:',

@@ -543,6 +543,7 @@ export default {
   installClearAllUnsaved:
     'Některé otevřené karty mají neuložené změny. Nejprve je uložte nebo zavřete.',
   installClearAllConfirm: 'Vymazat všechna data',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'Jak odinstalovat',
   installUninstallIntro: 'Webová aplikace se sama odebrat nemůže; udělá to prohlížeč nebo systém:',
   installUninstall_chromium:

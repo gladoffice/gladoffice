@@ -777,7 +777,17 @@ success forgets any failure, and a failure is kept only while no good file is in
 an older failure never undoes a newer success. **Turning it off** (`openh264_disable`) ends
 an encoding session, unloads the library and deletes the app's own files and the folder;
 Updates and storage → Clear app data does the same (consent and file deleted) and reports a
-file it could not delete instead of claiming success; the switch then shows off. Only the
+file it could not delete instead of claiming success; the switch then shows off. The
+status (`openh264_status`, and `openH264On` built on it) is a pure read: it loads, deletes and
+writes nothing; checking and loading the file is a refresh's work, under the one lock with
+every other change (on, refresh, off, Clear app data, install), and an install checks the
+consent in the very folder handle it writes through. A name of the app's on a folder was
+never the app's (it makes no folders): an install leaves it and goes on; turning off leaves
+it and reports it. A file being written is deleted when the write fails (a full disk), and
+when the failure note itself cannot be written the failure is kept in memory, so that run
+retries nothing by itself. Clear all data shows what it could not clear ("Some data could
+not be cleared: {reason}", `installClearAllFailed`). **Try again** repeats the action that
+failed: after a failed turning off it turns off again, never on. Only the
 user's own action (turning it on, Try again: `openh264_enable`) writes the consent mark: the
 download an export or Settings starts by itself after an update (`openh264_refresh`) runs
 only where the mark is on disk and no failure stands, and never makes it, so it cannot undo
@@ -819,7 +829,9 @@ frames go to native code:
   (VP9, AV1, VP8) with the fallback notice → MediaRecorder. WebM and GIF never use it.
   It needs no `VideoEncoder` (the frames reach it as I420 bytes), so it is offered also
   where the webview has none (also in Batch conversion, the AI's export and the SVG editor's
-  headless export, which ask `openH264On` from `@gladoffice/platform/desktop-openh264`); it
+  headless export, which ask `openH264On` from `@gladoffice/platform/desktop-openh264`;
+  Batch only for an editor's MP4 export, never a video file's Save As, whose viewer uses the
+  webview's encoders); it
   is offered only for a size OpenH264 2.7.0 encodes (even sides from 16 to 4096 px, at most
   36,864 macroblocks: `openH264Fits`), else the export writes WebM as without it. The SVG
   editor's MP4 export takes it the same way (`nativeH264`, `useOpenH264` from
@@ -907,7 +919,9 @@ Acceptance (test names). Rust (`cargo test`, `src/openh264/`; the hash and libbz
 `turning_off_through_a_linked_folder_deletes_nothing_it_points_to`,
 `a_named_pipe_in_place_of_the_library_does_not_hang`,
 `clear_app_data_reports_files_it_could_not_delete`,
-`a_library_that_fails_to_load_is_remembered_across_a_restart`.
+`a_library_that_fails_to_load_is_remembered_across_a_restart`, `the_status_read_changes_nothing`,
+`an_install_writes_only_where_the_consent_is`,
+`a_folder_with_a_codec_name_is_left_and_reported_but_never_blocks_an_install`.
 Platform (`packages/platform/tests/desktop-openh264.test.ts`): `offers OpenH264 only in the
 desktop app`, `sends a frame as the raw body and reads the key flag and the access unit`,
 `opens the Licences page's OpenH264 section through the app (the webview opens no window)`,
@@ -929,7 +943,9 @@ Shell (`apps/web`): `Settings shows the OpenH264 switch only in the Linux deskto
 `turning the switch on downloads and shows the version; off deletes`, `the Licence link
 opens the Licences page through the app`, `a first turning on that fails shows the reason
 and Try again`, `the Licences page links Cisco's licence text`, `an MP4 target is converted
-without a VideoEncoder where the desktop app's OpenH264 is on` (`tests/convert-runner.test.ts`).
+without a VideoEncoder where the desktop app's OpenH264 is on` (`tests/convert-runner.test.ts`),
+`Try again after a turning off that failed turns it off again, never on`, `Clear all data
+says what it could not clear instead of failing silently` (`tests/components/storage-section.test.ts`).
 
 ## Agent connector
 

@@ -514,6 +514,7 @@ export default {
   installClearAllKept: '保存在你电脑上的文件不受影响。',
   installClearAllUnsaved: '部分打开的标签页有未保存的更改。请先保存或关闭它们。',
   installClearAllConfirm: '清除所有数据',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: '如何卸载',
   installUninstallIntro: '网页App无法自行卸载，需要通过浏览器或系统来完成：',
   installUninstall_chromium: '电脑上的Chrome或Edge：在应用窗口中选择⋮ › 卸载GladOffice。',

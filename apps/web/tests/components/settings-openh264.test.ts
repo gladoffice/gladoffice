@@ -165,6 +165,25 @@ it('a first turning on that fails shows the reason and Try again', async () => {
   expect(document.querySelector('[data-openh264-retry]')).not.toBeNull()
 })
 
+it('Try again after a turning off that failed turns it off again, never on', async () => {
+  const calls = host(status({ on: true, ready: true }))
+  let failOff = true
+  fake.host!.disable = async () => {
+    calls.push('disable')
+    if (failOff) throw new Error('libopenh264-2.7.0-linux64.8.so could not be deleted')
+    return status({})
+  }
+  await show()
+  fireEvent.click(box()!)
+  await settle()
+  expect(statusLine()).toContain('could not be deleted')
+  failOff = false
+  fireEvent.click(document.querySelector('[data-openh264-retry]')!)
+  await settle()
+  expect(calls).toEqual(['status', 'disable', 'disable'])
+  expect(box()?.checked).toBe(false)
+})
+
 it('downloads the pinned version by itself when the switch is on but the file is not', async () => {
   const calls = host(status({ on: true }))
   await show()

@@ -537,6 +537,7 @@ export default {
   installClearAllKept: 'आपके कंप्यूटर पर सहेजी गई फ़ाइलों पर कोई असर नहीं पड़ता।',
   installClearAllUnsaved: 'कुछ खुले टैब में बिना सहेजे बदलाव हैं। पहले उन्हें सहेजें या बंद करें।',
   installClearAllConfirm: 'सारा डेटा साफ़ करें',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'अनइंस्टॉल कैसे करें',
   installUninstallIntro: 'वेब ऐप खुद को नहीं हटा सकता; यह काम आपका ब्राउज़र या सिस्टम करता है:',
   installUninstall_chromium:

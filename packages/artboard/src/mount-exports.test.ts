@@ -22,9 +22,15 @@ const calls = vi.hoisted(() => ({
   videoNotes: [] as string[],
   /** whether this browser writes WebP frames (`canEncodeWebpFrames`) */
   webp: true,
+  /** the desktop app's OpenH264 switch (docs/spec/desktop.md, OpenH264 from Cisco) */
+  openH264: false,
 }))
 
 vi.mock('./export/video/webp-probe', () => ({ canEncodeWebpFrames: async () => calls.webp }))
+vi.mock('@gladoffice/platform/desktop-openh264', async (original) => ({
+  ...(await original<typeof import('@gladoffice/platform/desktop-openh264')>()),
+  openH264On: async () => calls.openH264,
+}))
 
 // drawing pages needs a browser: the pictures stand in for them
 vi.mock('./export/rasterize', async (original) => ({
@@ -322,6 +328,16 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     vi.stubGlobal('VideoEncoder', undefined)
     await expect(handle.exportAs!('mp4')).rejects.toThrow('This browser cannot write video')
     expect(calls.video).toHaveLength(2)
+    // the Linux desktop app with OpenH264 on: the MP4 is started without one; WebM is not
+    calls.openH264 = true
+    try {
+      await handle.exportAs!('mp4')
+      expect(calls.video[2]).toMatchObject({ format: 'mp4' })
+      await expect(handle.exportAs!('webm')).rejects.toThrow('This browser cannot write video')
+      expect(calls.video).toHaveLength(3)
+    } finally {
+      calls.openH264 = false
+    }
     handle.dispose()
   })
   it('the artboard exports APNG, animated WebP, HyperFrames and Remotion without its dialog', async () => {

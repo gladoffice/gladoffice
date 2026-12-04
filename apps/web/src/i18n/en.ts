@@ -560,6 +560,8 @@ export const en = {
   installClearAllKept: 'Files saved on your computer are not affected.',
   installClearAllUnsaved: 'Some open tabs have unsaved changes. Save or close them first.',
   installClearAllConfirm: 'Clear all data',
+  // Clear all data could not clear something; {reason} names it (the desktop app's words)
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'How to uninstall',
   installUninstallIntro: 'A web app cannot remove itself; your browser or system does it:',
   installUninstall_chromium:
