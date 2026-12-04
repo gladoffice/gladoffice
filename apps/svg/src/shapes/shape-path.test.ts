@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: Apache-2.0
+// The gallery shapes' geometry in the SVG editor (docs/spec/svg-editor.md, Basic shapes).
+import { describe, expect, it } from 'vitest'
+import { pathDataToCubicPaths } from '../engine/path'
+import { applyMatrix, matrixForTransform } from '../model/geometry'
+import type { ShapeNode, Vec2 } from '../model/types'
+import {
+  adjustFromHandle,
+  bakeShapeScale,
+  newShapeNode,
+  redrawShape,
+  shapeGallery,
+  shapeHandles,
+  shapeOutline,
+} from './shape-path'
+
+/** The outline's points (curve ends) in the layer's own px. */
+function points(d: string): Vec2[] {
+  return (pathDataToCubicPaths(d) ?? []).flatMap((path) => path.vertices)
+}
+
+function box(d: string) {
+  const all = points(d)
+  const xs = all.map((p) => p.x)
+  const ys = all.map((p) => p.y)
+  return {
+    minX: Math.min(...xs),
+    maxX: Math.max(...xs),
+    minY: Math.min(...ys),
+    maxY: Math.max(...ys),
+  }
+}
+
+describe('gallery shapes', () => {
+  it('the flyout lists the gallery groups and shapes', () => {
+    const groups = shapeGallery()
+    const ids = groups.flatMap((group) => group.shapes.map((shape) => shape.id))
+    expect(groups.map((group) => group.label)).toEqual(
+      expect.arrayContaining([
+        'Rectangles',
+        'Basic shapes',
+        'Block arrows',
+        'Flowchart',
+        'Callouts',
+      ]),
+    )
+    // stars of 4 to 32 points and the heart come from the gallery
+    expect(ids).toEqual(expect.arrayContaining(['star-5', 'heart', 'prst:star4', 'prst:star32']))
+    expect(ids.length).toBeGreaterThan(150)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const group of groups)
+      for (const shape of group.shapes) expect(shape.d, shape.id).toMatch(/^M/)
+  })
+
+  it('an outline fills the layer box in its own px', () => {
+    const { d } = shapeOutline('rect', 200, 80)
+    expect(box(d)).toEqual({ minX: 0, maxX: 200, minY: 0, maxY: 80 })
+    const star = box(shapeOutline('star-5', 120, 120).d)
+    expect(star.minY).toBeCloseTo(0)
+    expect(star.maxX).toBeLessThanOrEqual(120)
+  })
+
+  it('a ring keeps its even-odd fill rule in the layer attributes', () => {
+    const ring = Object.values(shapeGallery())
+      .flatMap((group) => group.shapes)
+      .find((shape) => shape.fillRule === 'evenodd')!
+    const node = newShapeNode(ring.id, { x: 0, y: 0, width: 50, height: 50 })
+    expect(node.attrs?.['fill-rule']).toBe('evenodd')
+    expect(newShapeNode('rect', { x: 0, y: 0, width: 50, height: 50 }).attrs).toBeUndefined()
+  })
+
+  it('resizing draws the outline again at the new size, curves not stretched', () => {
+    const pill = newShapeNode('rounded-rect', { x: 10, y: 20, width: 100, height: 100 })
+    // a corner radius stays circular: 12 % of the shorter side, not stretched with the box
+    const wide = redrawShape(pill, { width: 300 })
+    expect(wide.width).toBe(300)
+    expect(wide.d).not.toBe(pill.d)
+    expect(wide.d).toBe(shapeOutline('rounded-rect', 300, 100).d)
+    // the top left corner stays where it was, the pivot at the centre
+    expect(wide.transform).toMatchObject({ x: 10, y: 20, anchorX: 150, anchorY: 50 })
+  })
+
+  it('a handle resize turns the scale into the size, the layer covering the same box', () => {
+    const shape = newShapeNode('star-5', { x: 100, y: 100, width: 80, height: 40 })
+    const scaled: ShapeNode = {
+      ...shape,
+      transform: { ...shape.transform, rotation: 30, scaleX: 2, scaleY: -1.5 },
+    }
+    const baked = bakeShapeScale(scaled)
+    expect(baked).toMatchObject({ width: 160, height: 60 })
+    expect(baked.transform).toMatchObject({ scaleX: 1, scaleY: -1, rotation: 30 })
+    // a corner of the box lands on the same artboard point
+    const before = applyMatrix(matrixForTransform(scaled.transform), { x: 80, y: 40 })
+    const after = applyMatrix(matrixForTransform(baked.transform), { x: 160, y: 60 })
+    expect(after.x).toBeCloseTo(before.x)
+    expect(after.y).toBeCloseTo(before.y)
+  })
+
+  it('a yellow handle sets the shape adjustment', () => {
+    const arrow = newShapeNode('arrow-right', { x: 0, y: 0, width: 200, height: 100 })
+    const handles = shapeHandles(arrow)
+    expect(handles.length).toBeGreaterThan(0)
+    const [first] = handles
+    // the arrow's shaft handle moves up and down
+    const adjust = adjustFromHandle(arrow, first!.name, { x: first!.x, y: first!.y + 10 })
+    expect(adjust).not.toBeNull()
+    const moved = redrawShape(arrow, { adjust: adjust! })
+    expect(moved.adjust).toEqual(adjust)
+    expect(moved.d).not.toBe(arrow.d)
+    expect(shapeHandles(moved)).not.toEqual(handles)
+    // a shape without adjustments has no handles
+    expect(shapeHandles(newShapeNode('heart', { x: 0, y: 0, width: 50, height: 50 }))).toEqual([])
+  })
+
+  it('a shape this gallery does not know keeps its outline', () => {
+    const shape = {
+      ...newShapeNode('rect', { x: 0, y: 0, width: 10, height: 10 }),
+      shapeId: 'later-shape',
+    }
+    expect(redrawShape(shape, { width: 50 })).toBe(shape)
+    expect(bakeShapeScale({ ...shape, transform: { ...shape.transform, scaleX: 2 } }).width).toBe(
+      10,
+    )
+  })
+})

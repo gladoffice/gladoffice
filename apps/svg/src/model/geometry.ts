@@ -411,6 +411,7 @@ function localPoints(node: SceneNode): Vec2[] {
     case 'polygon':
       return node.points
     case 'path':
+    case 'shape':
       return pathHull(node.d)
     case 'text': {
       const width = node.text.length * node.fontSize * 0.6

@@ -1,5 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EllipseNode, LineNode, PolygonNode, RectNode, SceneNode, Vec2 } from '../model/types'
+import type {
+  EllipseNode,
+  LineNode,
+  PolygonNode,
+  RectNode,
+  SceneNode,
+  ShapeNode,
+  Vec2,
+} from '../model/types'
 import { serializeEditablePath, type EditablePath, type PathAnchor } from './path-edit'
 
 /** Control point distance that turns a cubic into a quarter circle. */
@@ -7,12 +15,13 @@ const KAPPA = 0.5523
 
 export function isConvertibleToPath(
   node: SceneNode,
-): node is RectNode | EllipseNode | LineNode | PolygonNode {
+): node is RectNode | EllipseNode | LineNode | PolygonNode | ShapeNode {
   return (
     node.type === 'rect' ||
     node.type === 'ellipse' ||
     node.type === 'line' ||
-    node.type === 'polygon'
+    node.type === 'polygon' ||
+    node.type === 'shape'
   )
 }
 
@@ -106,8 +115,13 @@ function polygonPath(node: PolygonNode): EditablePath {
 }
 
 /** Path data for a shape in its own local coordinates, already normalised. */
-export function shapeToPathData(node: RectNode | EllipseNode | LineNode | PolygonNode): string {
+export function shapeToPathData(
+  node: RectNode | EllipseNode | LineNode | PolygonNode | ShapeNode,
+): string {
   switch (node.type) {
+    // a gallery shape's outline is already path data (docs/spec/svg-editor.md, Basic shapes)
+    case 'shape':
+      return node.d
     case 'rect':
       return serializeEditablePath(rectPath(node))
     case 'ellipse':

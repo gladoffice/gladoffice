@@ -297,6 +297,56 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   groups; fill (solid, linear or radial gradient), stroke, opacity, transforms; align; layers with
   lock and hide; undo and redo per tab. A disabled Add node (Node tool) says how to add a
   point: "Double-click the path to add a point".
+- **Basic shapes** (owner decision, 2026-12-04): the tool rail's **Basic shapes** button,
+  after Line, opens a flyout with the Design editor's shape gallery
+  (`@gladoffice/artboard/data/shapes`: its groups, Rectangles, Basic shapes, Block arrows,
+  Equation shapes, Flowchart, Stars and banners, Callouts, Action buttons and the library's
+  own, the shapes it shows and the same thumbnails). Stars of 4 to 32 points and hearts come
+  from it; there is no star tool. The gallery data (about 170 KB of sources) is loaded with
+  `import()` the first time the flyout opens, or a shape layer is selected, or an agent adds
+  a shape (the `onUseAfterOpen` tier): never in the editor's first open. The flyout closes
+  on Escape, on a click outside and when a shape is picked. Shape and group names are the
+  gallery's English names (their translations are the Design editor's, not loaded here;
+  TODO.md).
+  - Picking a shape chooses the **Shape** tool with it (the button shows as active). A drag
+    on the canvas draws the shape in the dragged box, Shift keeps it square; a click inserts
+    it at 100 × 100 centred on the click. The new layer is selected and the tool returns to
+    Select, as after a rectangle.
+  - **Parametric**: the layer is a `shape` node `{shapeId, width, height, adjust?, d,
+fillRule?}`; `d` is the outline the gallery draws at width × height, in the layer's own
+    coordinates (0,0 to width,height), and the canvas, every export and the booleans draw
+    that `d`, so nothing but editing needs the gallery. A shape layer is not a clipping
+    shape until it is converted to a path. A PowerPoint
+    preset's shaded parts and inner lines are not drawn (one path: its filled outline); an
+    outline shape (bracket, brace, arc) is inserted with a stroke and no fill.
+  - **Resize** with the selection handles changes width and height and draws the outline
+    again at the new size (round ends stay round where the gallery has an aspect-aware
+    outline); the scale stays ±1, a flip kept as its sign. Before the gallery has loaded (a
+    file just opened), a resize stretches the layer like any other.
+  - **Yellow adjust handles** on a single selected shape layer whose shape has adjustments
+    (the gallery's `ADJUSTABLE`, `@gladoffice/artboard/data/adjust`: a rounded rectangle's
+    corner, an arrow's head, a star's inner radius…): a drag sets `adjust` with the Design
+    editor's own formulas, one undo step.
+  - **Convert to Path** (and the agent's `toPath`, a boolean, the Node tool) turns the shape
+    into a plain path with the same `d`: explicit, the only way the parameters are dropped.
+    Shape layers animate like any layer (position, rotation, scale, opacity, colours, stroke)
+    but not their outline (`pathD` is a path's).
+  - **File**: in the model, the `shape` node with its fields; in the markup, a plain
+    `<path d>` (in the layer's coordinates, placed by its `transform`) with
+    `data-gladoffice-shape="<shapeId>"`, `data-gladoffice-shape-size="<width> <height>"` and,
+    when set, `data-gladoffice-shape-adjust="adj=16667;adj2=50000"`. A `<path>` with a
+    valid id and size opens as the shape (its `d` as written) when the file has no model
+    (an SVG another tool kept them in); otherwise it is a plain path and the attributes stay
+    as unknown attributes. Optimized SVG leaves them out like every `data-gladoffice-*`.
+  - Acceptance (`shapes/shape-path.test.ts`, `hooks/shape-tool.test.ts`,
+    `io/shape-file.test.ts`, `agent/shape-ops.test.ts`, `shapes/lazy.test.ts`):
+    `the flyout lists the gallery's groups and shapes`, `picking a shape chooses the shape tool`,
+    `a drag draws the shape at the dragged size`, `shift keeps a dragged shape square`,
+    `a click inserts the shape at the default size`, `resizing draws the outline again at the new size`,
+    `a yellow handle sets the shape's adjustment`, `convert to path keeps the outline and drops the parameters`,
+    `a shape layer round-trips through the saved file`, `a shape path opens as the shape without the model`,
+    `addShape adds a parametric shape`, `update changes a shape's size and adjustments`,
+    `the gallery loads on the flyout's first open, not with the editor`.
 - **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in the
   Keyboard Shortcuts list): Undo (Ctrl/Cmd+Z), Redo (Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y), Cut
   (Ctrl/Cmd+X), Copy, Paste, Duplicate, Delete, Select All (Ctrl/Cmd+A: every visible,
@@ -397,7 +447,7 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     right-click or ArrowDown) sets its mode, Zoom in or Zoom out (Zoom out swaps the two,
     and the button shows the zoom-out icon). Its key is **Z** (free: Ctrl/Cmd+Z stays
     Undo); H chooses Hand, Space-drag and a middle drag still pan. The shortcuts list has a
-    Zoom tool row. The tool rail has no groups, so it has no flyouts.
+    Zoom tool row. The tool rail has no groups; its one flyout is Basic shapes (Editing and animation).
   - **The fits** mean what they mean in the design editor: Fit width & height puts the
     whole artboard inside the canvas (the fit margins as when it comes up), Fit width
     fills the canvas's width with the artboard's width (a taller artboard then starts at
@@ -1004,7 +1054,12 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 picture as its data URL`, `addImage refuses an attachment that is not a picture`,
     `addImage takes an attachment under any accepted spelling of the op`, `a Stop while
 an attached picture decodes adds nothing`) or group; update geometry and text; remove, duplicate, rename, hide, lock, reorder,
-    group, ungroup, move into a group;
+    group, ungroup, move into a group; `addShape {shapeId, x, y, width, height, adjust?}`
+    adds a parametric shape of the gallery (Editing and animation, Basic shapes; `shapeId`
+    resolved like the Design editor's: a gallery id, an everyday name or an OOXML preset,
+    `resolveShapeId`), and `update` takes `width`, `height`, `adjust` and `shapeId` for a
+    shape layer and draws its outline again; the `shapes` guide lists the ids (the gallery's
+    own note, `SHAPE_ID_NOTE`, shared with the Design editor's guide);
   - `style`: fill (none, solid, linear or radial gradient), stroke (paint, width, cap, join,
     dash),
     opacity;

@@ -203,6 +203,17 @@ function shapeItem(node: SceneNode, context: ExportContext): JsonObject | null {
       ks: pathProperty(node, context),
     }
   }
+  // a gallery shape is its outline (docs/spec/svg-editor.md, Basic shapes)
+  if (node.type === 'shape') {
+    return {
+      ty: 'sh',
+      d: 1,
+      nm: node.name,
+      mn: 'gladoffice:path',
+      smId: node.id,
+      ks: { a: 0, k: shapeForPath(node.d, node, context) },
+    }
+  }
   return null
 }
 

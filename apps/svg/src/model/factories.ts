@@ -11,6 +11,7 @@ import type {
   PolygonNode,
   Project,
   RectNode,
+  ShapeNode,
   Stroke,
   TextNode,
   Transform,
@@ -144,6 +145,25 @@ export function createPath(partial: FactoryPartial<PathNode> = {}): PathNode {
     ...createBase('Path', partial),
     type: 'path',
     d: partial.d ?? '',
+  }
+}
+
+/**
+ * A gallery shape with its outline already drawn (`shapes/shape-path.ts` draws it); its
+ * pivot is the centre, as a rectangle's (docs/spec/svg-editor.md, Basic shapes).
+ */
+export function createShape(
+  partial: FactoryPartial<ShapeNode> & Pick<ShapeNode, 'shapeId' | 'width' | 'height' | 'd'>,
+): ShapeNode {
+  const { shapeId, width, height, d, adjust } = partial
+  return {
+    ...createBase('Shape', partial, { anchorX: width / 2, anchorY: height / 2 }),
+    type: 'shape',
+    shapeId,
+    width,
+    height,
+    ...(adjust ? { adjust } : {}),
+    d,
   }
 }
 

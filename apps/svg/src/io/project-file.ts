@@ -393,6 +393,31 @@ function readNodeShape(value: unknown, path: string, warnings: WarningList): Sce
     warnUnknown(object, [...BASE_NODE_FIELDS, 'd'], path, warnings)
     return { ...base, type, d: stringAt(object.d, `${path}.d`) }
   }
+  if (type === 'shape') {
+    warnUnknown(
+      object,
+      [...BASE_NODE_FIELDS, 'shapeId', 'width', 'height', 'adjust', 'd'],
+      path,
+      warnings,
+    )
+    const adjust =
+      object.adjust === undefined ? undefined : objectAt(object.adjust, `${path}.adjust`)
+    return {
+      ...base,
+      type,
+      shapeId: stringAt(object.shapeId, `${path}.shapeId`),
+      width: numberAt(object.width, `${path}.width`),
+      height: numberAt(object.height, `${path}.height`),
+      ...(adjust
+        ? {
+            adjust: Object.fromEntries(
+              Object.entries(adjust).map(([key, v]) => [key, numberAt(v, `${path}.adjust.${key}`)]),
+            ),
+          }
+        : {}),
+      d: stringAt(object.d, `${path}.d`),
+    }
+  }
   if (type === 'text') {
     warnUnknown(
       object,

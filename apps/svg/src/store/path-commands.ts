@@ -23,6 +23,7 @@ import type {
   Project,
   RectNode,
   SceneNode,
+  ShapeNode,
 } from '../model/types'
 import type { Command } from './commands'
 import { RemoveNodesCommand } from './structure-commands'
@@ -34,7 +35,7 @@ import { RemoveNodesCommand } from './structure-commands'
  * keyframe at the playhead.
  */
 
-type ConvertibleNode = RectNode | EllipseNode | LineNode | PolygonNode
+type ConvertibleNode = RectNode | EllipseNode | LineNode | PolygonNode | ShapeNode
 
 /** Drops the shape-specific fields and keeps everything a path also has. */
 function toPathNode(node: ConvertibleNode): PathNode {
