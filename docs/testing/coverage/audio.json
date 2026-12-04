@@ -599,6 +599,16 @@
       "status": "covered"
     },
     {
+      "id": "save-as.gladaudio",
+      "surface": "file",
+      "defined": "apps/audio/src/formats.ts",
+      "tests": [
+        "apps/audio/tests/project.test.ts › Save As .gladaudio from an opened sound file makes the project the document",
+        "apps/audio/tests/project.test.ts › a .gladaudio opens with its tracks and labels and saves them back"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "save-as.wav",
       "surface": "file",
       "defined": "apps/audio/src/formats.ts",
