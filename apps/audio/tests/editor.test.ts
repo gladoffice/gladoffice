@@ -776,11 +776,12 @@ function selectFrames(a: number, b: number) {
   flushSync()
 }
 
-/** Effects › the effect: its dialog */
-function openEffect(name: string) {
+/** Effects › the effect: its dialog, once there (its code loads with the first effect opened) */
+async function openEffect(name: string) {
   button('Effects').click()
   flushSync()
   button(name).click()
+  await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).not.toBeNull())
   flushSync()
   return host.querySelector<HTMLElement>('[role="dialog"]')!
 }
@@ -805,7 +806,7 @@ describe('audio editor usability', () => {
   it('Preview runs the effect on the selected part, wherever it starts', async () => {
     await open(wavFile())
     selectFrames(RATE, RATE + RATE / 2)
-    openEffect('Gain')
+    await openEffect('Gain')
     const before = sources.length
     button('Preview').click()
     await vi.waitFor(() => expect(sources.length).toBe(before + 1))
@@ -853,7 +854,7 @@ describe('audio editor usability', () => {
 
   it('an effect shows its step before its work starts', async () => {
     const ctx = await open(wavFile())
-    openEffect('Gain')
+    await openEffect('Gain')
     button('Apply').click()
     // a task later the frame has not painted yet (no animation frames here: 100 ms)
     await new Promise((resolve) => setTimeout(resolve))
@@ -902,7 +903,7 @@ describe('audio editor usability', () => {
 
   it('the effect dialog takes the keyboard: focus, Tab, Enter and Escape', async () => {
     const ctx = await open(wavFile())
-    let dialog = openEffect('Gain')
+    let dialog = await openEffect('Gain')
     const field = dialog.querySelector('input')!
     expect(document.activeElement).toBe(field)
     // the editor's keys do not act behind it
@@ -928,7 +929,7 @@ describe('audio editor usability', () => {
     expect(document.activeElement).toBe(button('Effects'))
     expect(ctx.onDirty).not.toHaveBeenCalled()
     // Enter in a field applies
-    dialog = openEffect('Gain')
+    dialog = await openEffect('Gain')
     press('Enter', {}, dialog.querySelector('input')!)
     await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).toBeNull())
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
@@ -936,7 +937,7 @@ describe('audio editor usability', () => {
 
   it('noise reduction is two numbered steps in a dialog that leaves the waveform free', async () => {
     const ctx = await open(wavFile())
-    const dialog = openEffect('Noise reduction')
+    const dialog = await openEffect('Noise reduction')
     // modeless: no backdrop, the selection can change while it is open
     expect(dialog.getAttribute('aria-modal')).toBe('false')
     expect(host.querySelector('.au-backdrop')).toBeNull()
@@ -969,7 +970,7 @@ describe('audio editor usability', () => {
   it('Crossfade blends the parts at the cursor in one undo step', async () => {
     await open(wavFile())
     const length = () => host.querySelector('[aria-label="Playback"]')!.textContent
-    const dialog = openEffect('Crossfade')
+    const dialog = await openEffect('Crossfade')
     expect(dialog.getAttribute('aria-modal')).toBe('false')
     expect(dialog.textContent).toContain('Place the cursor where two parts meet')
     // the cursor at the very start: nothing before it to blend
@@ -1041,7 +1042,7 @@ describe('audio editor usability', () => {
     // a stale message goes when a dialog opens
     button('Record').click()
     await vi.waitFor(() => expect(host.querySelector('[role="alert"]')).not.toBeNull())
-    const dialog = openEffect('Gain')
+    const dialog = await openEffect('Gain')
     expect(host.querySelector('[role="alert"]')).toBeNull()
     // every dialog says what it applies to
     expect(dialog.textContent).toContain('Applies to the selection')
@@ -1053,7 +1054,7 @@ describe('audio editor usability', () => {
     await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).toBeNull())
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     expect(host.querySelector('[role="alert"]')).toBeNull()
-    const again = openEffect('Normalize')
+    const again = await openEffect('Normalize')
     const peak = again.querySelector('input')!
     peak.value = ''
     peak.dispatchEvent(new Event('input', { bubbles: true }))
@@ -1428,7 +1429,7 @@ describe('audio long actions', () => {
   it('an effect shows Applying with the share done and its result is one undo step', async () => {
     vi.stubGlobal('Worker', FakeWorker)
     const ctx = await open(wavFile())
-    openEffect('Tempo')
+    await openEffect('Tempo')
     button('Apply').click()
     await vi.waitFor(() => expect(FakeWorker.made[0]?.posted).toHaveLength(1))
     flushSync()
@@ -1467,7 +1468,7 @@ describe('audio long actions', () => {
     const ctx = await open(wavFile())
     // a profile first: a stretch of the sound
     press('a', { ctrlKey: true })
-    const dialog = openEffect('Noise reduction')
+    const dialog = await openEffect('Noise reduction')
     button('Take the noise profile from the selection').click()
     flushSync()
     button('Apply').click()

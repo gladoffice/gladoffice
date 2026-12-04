@@ -4,8 +4,18 @@
 // what a drag of a handle does (scale, rotate just outside a corner, Ctrl/⌘ distort); the cursor
 // over them; and the faint outline of the layer a click would pick. Loaded with the Move tool.
 import type { Layer } from '../pixels'
-import { boxQuad, contentBox, edgeHandles, insideQuad, rotate, scale, type Box, type Point, type Quad } from '../transform'
-import { handleReach } from '../view'
+import {
+  boxQuad,
+  contentBox,
+  edgeHandles,
+  insideQuad,
+  rotate,
+  scale,
+  type Box,
+  type Point,
+  type Quad,
+} from '../transform'
+import { handleReach } from '../frame-reach'
 import type { PictureDoc } from '../doc'
 import { draw } from './canvas'
 import type { EditorState } from './state.svelte'
@@ -24,7 +34,13 @@ export function activeBounds(ed: EditorState): Box | null {
   const { doc, version } = ed
   const layer = doc.layer
   const known = ed.boundsOf
-  if (known && known.version === version && known.layer === layer && known.visible === layer.visible) return known.box
+  if (
+    known &&
+    known.version === version &&
+    known.layer === layer &&
+    known.visible === layer.visible
+  )
+    return known.box
   return (ed.boundsOf = { version, layer, visible: layer.visible, box: layerBounds(doc) }).box
 }
 
@@ -52,13 +68,18 @@ const HANDLE_PX = 8
 const SMALL_PX = 24
 const FRAME = '#1c7ed6'
 
-const centre = (q: Quad): Point => [(q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4]
+const centre = (q: Quad): Point => [
+  (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4,
+  (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4,
+]
 
 /** the handle of frame `q` near the picture point (x, y) at `zoom`, or null */
 export function handleAt(q: Quad, zoom: number, x: number, y: number): Handle | null {
   const xs = q.map(([px]) => px)
   const ys = q.map(([, py]) => py)
-  const reach = handleReach(Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * zoom)
+  const reach = handleReach(
+    Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * zoom,
+  )
   const away = ([px, py]: Point) => Math.hypot((px - x) * zoom, (py - y) * zoom)
   const corner = q.findIndex((c) => away(c) < reach)
   if (corner >= 0) return { corner, edge: -1, rotate: false }
@@ -74,7 +95,8 @@ export function handleAt(q: Quad, zoom: number, x: number, y: number): Handle | 
  * drag pending, no selection, no text box open
  */
 function idleBounds(ed: EditorState): Box | null {
-  if (ed.tool !== 'move' || ed.moving || ed.handler || ed.mode || ed.text || ed.doc.selection) return null
+  if (ed.tool !== 'move' || ed.moving || ed.handler || ed.mode || ed.text || ed.doc.selection)
+    return null
   const b = activeBounds(ed)
   const z = ed.view.zoom
   // none on a layer too small on screen for them: a press there moves it (Ctrl/⌘+T transforms it)
@@ -108,7 +130,9 @@ export function dragHandle(grab: HandleGrab, x: number, y: number, keys: Keys): 
   const [dx, dy] = [x - grab.from[0], y - grab.from[1]]
   if (grab.rotate) {
     const [cx, cy] = centre(q)
-    let degrees = ((Math.atan2(y - cy, x - cx) - Math.atan2(grab.from[1] - cy, grab.from[0] - cx)) * 180) / Math.PI
+    let degrees =
+      ((Math.atan2(y - cy, x - cx) - Math.atan2(grab.from[1] - cy, grab.from[0] - cx)) * 180) /
+      Math.PI
     if (keys.shiftKey) degrees = Math.round(degrees / 15) * 15
     return rotate(q, degrees, [cx, cy])
   }
@@ -118,7 +142,11 @@ export function dragHandle(grab: HandleGrab, x: number, y: number, keys: Keys): 
     return out
   }
   const handle = grab.corner >= 0 ? q[grab.corner]! : edgeHandles(q)[grab.edge]!
-  const anchor = keys.altKey ? centre(q) : grab.corner >= 0 ? q[(grab.corner + 2) % 4]! : edgeHandles(q)[(grab.edge + 2) % 4]!
+  const anchor = keys.altKey
+    ? centre(q)
+    : grab.corner >= 0
+      ? q[(grab.corner + 2) % 4]!
+      : edgeHandles(q)[(grab.edge + 2) % 4]!
   const target: Point = [handle[0] + dx, handle[1] + dy]
   const u: Point = [q[1][0] - q[0][0], q[1][1] - q[0][1]]
   const v: Point = [q[3][0] - q[0][0], q[3][1] - q[0][1]]
@@ -129,7 +157,9 @@ export function dragHandle(grab: HandleGrab, x: number, y: number, keys: Keys): 
   if (grab.corner >= 0 && keys.shiftKey) {
     // even: the drag's part along the diagonal through the anchor
     const [hx, hy] = [handle[0] - anchor[0], handle[1] - anchor[1]]
-    kx = ky = ((target[0] - anchor[0]) * hx + (target[1] - anchor[1]) * hy) / Math.max(1e-6, hx * hx + hy * hy)
+    kx = ky =
+      ((target[0] - anchor[0]) * hx + (target[1] - anchor[1]) * hy) /
+      Math.max(1e-6, hx * hx + hy * hy)
   } else if (grab.edge >= 0) {
     // the top and bottom sides scale across v, the others across u; Shift both evenly
     if (grab.edge % 2 === 0) kx = keys.shiftKey ? ky : 1
@@ -177,7 +207,12 @@ function boxOf(ed: EditorState, layer: Layer): Box | null {
 /** the pointer moved with the Move tool chosen: the layer a click would pick, again */
 function hover(ed: EditorState, e: PointerEvent): void {
   const { doc, pointer } = ed
-  const picks = pointer && e.pointerType !== 'touch' && !e.buttons && !(e.ctrlKey || e.metaKey) && !doc.selection
+  const picks =
+    pointer &&
+    e.pointerType !== 'touch' &&
+    !e.buttons &&
+    !(e.ctrlKey || e.metaKey) &&
+    !doc.selection
   const idle = picks && !ed.moving && !ed.handler && !ed.mode && !ed.text
   const at = idle ? `${Math.floor(pointer[0])},${Math.floor(pointer[1])},${ed.version}` : ''
   if (at === hovering.at) return
@@ -196,9 +231,17 @@ function overlay(ed: EditorState, ctx: CanvasRenderingContext2D): void {
   const { doc } = ed
   const { zoom, x, y } = ed.view
   const rect = (b: Box) =>
-    ctx.strokeRect(Math.round(x + b[0] * zoom) + 0.5, Math.round(y + b[1] * zoom) + 0.5, Math.round((b[2] - b[0]) * zoom), Math.round((b[3] - b[1]) * zoom))
+    ctx.strokeRect(
+      Math.round(x + b[0] * zoom) + 0.5,
+      Math.round(y + b[1] * zoom) + 0.5,
+      Math.round((b[2] - b[0]) * zoom),
+      Math.round((b[3] - b[1]) * zoom),
+    )
   const b = idleBounds(ed)
-  const outline = ed.tool === 'move' && !ed.moving && !ed.handler && !ed.mode && !ed.text && !doc.selection ? activeBounds(ed) : null
+  const outline =
+    ed.tool === 'move' && !ed.moving && !ed.handler && !ed.mode && !ed.text && !doc.selection
+      ? activeBounds(ed)
+      : null
   ctx.save()
   ctx.strokeStyle = FRAME
   ctx.lineWidth = 1

@@ -1012,6 +1012,9 @@ leaves the score and its history unchanged`; (E2E, `e2e/web/music-long-actions.s
   still names the XML part limit in the UI language. Acceptance
   (`apps/music/tests/import-export.test.ts`): `opening a notation file converts it in the
 import Worker`, `a notation file opened through the Worker names the XML part limit`.
+  The importer, its Worker and the ZIP checks the Worker loads with the first .mxl are not
+  in Music's first open but are kept for an offline first use (the Music kind's
+  `onUseAfterOpen` and `workerPartsOnUse`; shell.md, Idle preload of the main editors).
   Conversions use a fresh
   file id and the source basename with `.gladmusic`, so saving cannot overwrite
   the source's platform handle. Generic `.xml` stays Code & Text in the shell.

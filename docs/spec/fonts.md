@@ -62,8 +62,13 @@ Each row previews its own face, except families shipped as one large file per we
 both groups. Among the GladOffice fonts (`searchFonts`) the families the query names come
 first (libraries.md, 10, Search order; owner decision, 2026-12-02): the name is the query, starts with it at a word boundary, or holds every query word as a whole word
 ("lora" names "Lora", not "Flora"); then the rest, each group by popularity. Only the order changes, and the limit cuts after it.
-Acceptance (`packages/fonts/tests/catalog.test.ts`): `the family the query names comes
-first`, `names first changes only the order of the fonts`. Design keeps its category, script and CJK-style filters in the same picker;
+The order's code (`@gladoffice/i18n/search-rank`) is not part of an editor's first open: the
+picker loads it with its first search (`loadFontRank`; Docs also fetches it while idle after
+the first open, kindBuild `likelyAfterOpen`), and until it is in, or when its load fails, the
+list keeps the popularity order, and the next search tries again.
+Acceptance (`packages/fonts/tests/catalog.test.ts`, `catalog-rank-failed.test.ts`): `the family the query names comes
+first`, `names first changes only the order of the fonts`, `until it is in, the popularity
+order alone; once in, names first`, `keeps the popularity order and is tried again on the next search`. Design keeps its category, script and CJK-style filters in the same picker;
 they apply to the GladOffice fonts, and the device group (which has no such data) is hidden
 while one is on.
 

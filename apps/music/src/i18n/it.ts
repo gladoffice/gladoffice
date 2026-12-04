@@ -240,8 +240,9 @@ export default {
   countInOff: 'Nessun conteggio iniziale',
   countInOne: 'Conteggio iniziale di 1 battuta',
   countInTwo: 'Conteggio iniziale di 2 battute',
-  recordMelody: 'Record melody',
-  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
+  recordMelody: 'Registra melodia',
+  recordMelodyTooltip:
+    'Canta o canticchia una melodia a tempo con il metronomo per trascriverla a partire dalla battuta selezionata',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Tastiera del pianoforte',

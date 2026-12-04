@@ -3250,24 +3250,24 @@ export default {
   'Hand-drawn, two passes': '手绘双线',
   // ── missing codecs (English until translated)
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
-    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
+    '此浏览器无法编码AAC，因此音频采用Opus。部分播放器和应用可能无法播放。',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
-    'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.',
+    '此浏览器无法按当前尺寸和帧率输出{format}，因此视频已保存为{other}。降低分辨率或帧率后，或许能保存为{format}。',
   'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.',
+    'GladOffice在这台计算机上暂时无法写入{format}，因此视频已保存为{other}。',
   'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.',
+    '要添加MP4（H.264和AAC）支持，请在终端运行{command}，然后重启GladOffice。',
   'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
+    '要添加MP4（H.264和AAC）支持，请安装发行版提供的GStreamer Bad插件组，然后重启GladOffice。',
   'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'To add H.264 video, run {command} in a terminal, then restart GladOffice.',
+    '要添加H.264视频支持，请在终端运行{command}，然后重启GladOffice。',
   'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
-  'Copy command': 'Copy command',
+    '要添加H.264视频支持，请安装发行版提供的GStreamer Bad插件组，然后重启GladOffice。',
+  'Copy command': '复制命令',
   'Could not add {name}: this browser cannot play its video.':
-    'Could not add {name}: this browser cannot play its video.',
+    '无法添加“{name}”：此浏览器无法播放其中的视频。',
   'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    'Could not add {name}: GladOffice cannot play its video on this computer yet.',
+    '无法添加“{name}”：GladOffice在这台计算机上暂时无法播放其中的视频。',
   'Could not add {name}: GladOffice cannot play its video on this computer.':
-    'Could not add {name}: GladOffice cannot play its video on this computer.',
+    '无法添加“{name}”：GladOffice在这台计算机上无法播放其中的视频。',
 } satisfies Record<keyof typeof en, string>

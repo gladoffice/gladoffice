@@ -179,7 +179,7 @@ export default {
   'panels.empty': 'まだ何もありません',
   'panels.bookmarkDefault': '{page}ページ',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    'ブックマークの数が多すぎるか、階層が深すぎるため、ここでは変更できません（上限は10,000件、64階層です）。',
   'panels.bookmarkAdd': '現在のページのしおりを追加',
   'panels.bookmarkRename': '名前の変更',
   'panels.bookmarkExpand': '「{name}」を展開',

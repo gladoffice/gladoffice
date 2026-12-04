@@ -46,6 +46,15 @@ const STOP: Record<string, string> = {
   ru: 'и в во на с со к о об от для или по из',
   id: 'dan atau di ke dari untuk yang dengan pada',
   ms: 'dan atau di ke dari untuk yang dengan pada',
+  zh: '的 地 与 和 及 在 于 或 之 从 向 对',
+  'zh-TW': '的 地 與 和 及 在 於 或 之 從 向 對',
+  ja: 'の と は が を に で も や へ から まで より',
+  ko: '은 는 이 가 을 를 의 에 에서 와 과 하고 도 으로 로',
+  th: 'ของ และ กับ หรือ ใน ที่ เพื่อ จาก โดย แก่',
+  ar: 'في من إلى على عن مع بين أو ثم حتى و أم',
+  hi: 'का के की को से में पर और या तक व तथा',
+  vi: 'của và ở trong với cho bằng hoặc các những',
+  he: 'של על עם אל מן את או בין וגם ו',
 }
 const stopWords = new Map(
   Object.entries(STOP).map(([lang, list]) => [lang, new Set(words(normalize(list)))]),

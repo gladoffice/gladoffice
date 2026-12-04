@@ -828,9 +828,14 @@ shorter sound on the page`.
 
 viewers.md, Budgets: the editor's first open at most 150 KiB Brotli; the MP3 encoder,
 the FLAC encoder, the muxers, noise reduction and the tempo and pitch code each load on
-first use and stay out of the first open; so do the effect runner and its Worker
-(`effect-run.ts`, `effect.worker.ts`), with the first Preview or Apply of an effect
-(`Audio's first open holds no effect Worker`, tools/check-web-build).
+first use and stay out of the first open; so do the effect Worker (`effect.worker.ts`), with
+the first Preview or Apply of an effect, and an effect's dialog with the effect runner (one
+chunk, `effect-run`: `EffectDialog.svelte`, `effect-run.ts`), with the first effect opened:
+the Effects rows are disabled and the toolbar says "Working…" while it loads, a failed load
+says why there and the next try loads it again. The editor fetches that chunk while idle
+after its opening (kindBuild `likelyAfterOpen`), so it is usually there by the first click
+and in the installed app's offline copy (`Audio's first open holds no effect Worker`,
+tools/check-web-build; `apps/audio/tests/effect-dialog-load.test.ts`).
 
 ## Acceptance
 

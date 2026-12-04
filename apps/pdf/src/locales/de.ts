@@ -183,7 +183,7 @@ export default {
   'panels.empty': 'Noch nichts vorhanden',
   'panels.bookmarkDefault': 'Seite {page}',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    'Diese Lesezeichenliste ist zu lang oder zu tief verschachtelt, um sie hier zu ändern (höchstens 10.000 Lesezeichen und 64 Ebenen).',
   'panels.bookmarkAdd': 'Lesezeichen für die aktuelle Seite hinzufügen',
   'panels.bookmarkRename': 'Umbenennen',
   'panels.bookmarkExpand': '„{name}“ aufklappen',

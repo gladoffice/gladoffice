@@ -9,7 +9,7 @@ import { exportAnimatedSvg } from '../io/animated-svg-export'
 import { chainMatrix, playerNode, readBoneCss, type Layer } from '../io/export-testing'
 import { exportLottie } from '../io/lottie-export'
 import { readSvgFile } from '../io/svg-file'
-import { motionsFor } from '../library/motion'
+import { ApplyMotionCommand, motionsFor } from '../library/motion'
 import { DOG, PERSON } from '../library/testing'
 import { applyMatrix, findParentId, getNodeLocalBBox, getNodeWorldMatrix } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
@@ -17,7 +17,6 @@ import type { AnimatableProperty, Project, SceneNode, Vec2 } from '../model/type
 import {
   AddBoneCommand,
   AddIkCommand,
-  ApplyMotionCommand,
   AttachNodesCommand,
   DetachNodesCommand,
   FlipIkBendCommand,

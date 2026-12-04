@@ -642,13 +642,14 @@ export default {
   saveFormat_gladsheet_folder: 'Folder skoroszytu GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder projektu GladOffice (.glad)',
   // English until translated (docs/format/gladaudio.md)
-  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
-  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
-  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
-  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
-  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  saveFormat_gladaudio: 'Projekt audio GladOffice (.gladaudio)',
+  saveFormat_gladaudio_folder: 'Folder projektu audio GladOffice (.gladaudio)',
+  errorNewerPackage:
+    '„{name}” utworzono w nowszej wersji GladOffice. Zapisz projekt w innym folderze.',
+  errorNewerFile: '„{name}” utworzono w nowszej wersji GladOffice. Zapisz plik pod inną nazwą.',
+  errorOtherKind: '„{name}” zawiera dokument GladOffice innego typu. Wybierz inną nazwę.',
   errorUncheckedTarget:
-    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
+    'Nie udało się odczytać „{name}”, aby sprawdzić, czy to nie projekt z nowszej wersji GladOffice. Zapisz projekt pod inną nazwą.',
   saveFormat_lottie: 'Animacja Lottie (.json)',
   saveFormat_dotlottie: 'Animacja dotLottie (.lottie)',
   saveFormat_svg_optimized: 'Zoptymalizowany obraz SVG (.svg)',

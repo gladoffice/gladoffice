@@ -56,10 +56,10 @@ export default {
   alignVCenter: 'Выровнять центры по вертикали',
   alignBottom: 'Выровнять по нижнему краю',
   applyingFilter: 'Применение фильтра… {percent}',
-  upscaleEnhance: 'Smart Upscale & Enhance',
-  upscale: 'Smart Upscale',
-  enhance: 'Smart Enhance',
+  upscaleEnhance: 'Умное увеличение и улучшение',
+  upscale: 'Умное увеличение',
+  enhance: 'Умное улучшение',
   upscaleAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+    'Во время умного увеличения и улучшения слой был изменён, заблокирован или удалён, поэтому результат помещён на новый слой.',
   upscaling: 'Увеличение…',
 } satisfies Record<keyof typeof en, string>

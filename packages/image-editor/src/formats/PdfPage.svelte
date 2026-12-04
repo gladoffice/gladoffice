@@ -31,7 +31,9 @@
     const p = pages.render(page - 1, 160)
     thumb.width = p.width
     thumb.height = p.height
-    thumb.getContext('2d')?.putImageData(new ImageData(new Uint8ClampedArray(p.data), p.width, p.height), 0, 0)
+    thumb
+      .getContext('2d')
+      ?.putImageData(new ImageData(new Uint8ClampedArray(p.data), p.width, p.height), 0, 0)
   })
 
   export function ok() {
@@ -53,29 +55,38 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pe-pdf-page" {onkeydown} data-pe-pdf-page>
-  <DialogHeader title={ctx.t('pdfPage')} close={ctx.t('close')} onclose={() => (cancel(), close())} />
+  <DialogHeader
+    title={ctx.t('pdfPage')}
+    close={ctx.t('close')}
+    onclose={() => (cancel(), close())}
+  />
   <div class="pe-pdf-body">
-  <label
-    ><input
-      type="number"
-      aria-label={ctx.t('pdfPage')}
-      class="pe-number"
-      min="1"
-      max={pages.count}
-      value={page}
-      oninput={(e) => {
-        const n = e.currentTarget.valueAsNumber
-        if (Number.isInteger(n) && n >= 1 && n <= pages.count) page = n
-      }}
-      data-pe-pdf-page-number
-    />
-    {ctx.t('pageOf', { count: pages.count })}</label
-  >
-  <canvas bind:this={thumb} class="pe-pdf-thumb"></canvas>
+    <label
+      ><input
+        type="number"
+        aria-label={ctx.t('pdfPage')}
+        class="pe-number"
+        min="1"
+        max={pages.count}
+        value={page}
+        oninput={(e) => {
+          const n = e.currentTarget.valueAsNumber
+          if (Number.isInteger(n) && n >= 1 && n <= pages.count) page = n
+        }}
+        data-pe-pdf-page-number
+      />
+      {ctx.t('pageOf', { count: pages.count })}</label
+    >
+    <canvas bind:this={thumb} class="pe-pdf-thumb"></canvas>
   </div>
   <div class="gladoffice-dialog-actions">
     <button type="button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
-    <button type="button" class="gladoffice-dialog-primary" onclick={() => (ok(), close())} data-pe-pdf-page-ok>{ctx.t('ok')}</button>
+    <button
+      type="button"
+      class="gladoffice-dialog-primary"
+      onclick={() => (ok(), close())}
+      data-pe-pdf-page-ok>{ctx.t('ok')}</button
+    >
   </div>
 </div>
 

@@ -149,12 +149,12 @@ export default {
   labelsNotKept: 'Label hanya tersimpan dalam berkas WAV. Berkas ini disimpan tanpa label.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
-    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+    '{count, plural, other {# suara dalam proyek tidak diputar oleh klip mana pun dan tidak akan disertakan saat proyek disimpan lagi.}}',
   projectUnknownEntries:
-    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+    '{count, plural, other {# berkas di dalam proyek bukan bagian dari proyek dan tidak akan disertakan saat proyek disimpan lagi.}}',
   projectSourceLength:
-    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+    '{count, plural, other {Durasi # suara setelah didekode berbeda dari durasi yang tercatat dalam proyek dan telah disesuaikan.}}',
   projectUnplayable:
-    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
-  mixTooLong: 'This project is too long to mix in memory.',
+    '{count, plural, other {Versi ini tidak dapat memutar # suara dalam proyek. Klip yang menggunakannya tidak berbunyi di sini.}}',
+  mixTooLong: 'Proyek ini terlalu panjang untuk dicampur di memori.',
 } satisfies Record<keyof typeof en, string>

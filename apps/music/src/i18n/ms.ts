@@ -234,8 +234,9 @@ export default {
   countInOff: 'Tiada kiraan masuk',
   countInOne: 'Kiraan masuk 1 bar',
   countInTwo: 'Kiraan masuk 2 bar',
-  recordMelody: 'Record melody',
-  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
+  recordMelody: 'Rakam melodi',
+  recordMelodyTooltip:
+    'Senandungkan atau nyanyikan melodi mengikut rentak metronom untuk menulis not pada bar yang dipilih',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Papan kekunci piano',

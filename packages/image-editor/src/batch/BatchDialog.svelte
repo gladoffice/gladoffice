@@ -9,7 +9,7 @@
   import DialogHeader from '../DialogHeader.svelte'
   import Icon from '../Icon.svelte'
   import type { ToolContext } from '../tools/context'
-  import { X } from '../vendor/lucide/icons'
+  import { X } from '../vendor/lucide/late-icons'
   import {
     BATCH_ACCEPT,
     BATCH_TARGETS,
@@ -146,139 +146,135 @@
     onclose={() => (running ? cancel() : close())}
   />
   <div class="pe-batch-body">
-  <input
-    bind:this={input}
-    type="file"
-    multiple
-    accept={BATCH_ACCEPT}
-    hidden
-    onchange={added}
-    data-pe-batch-input
-  />
-  <button
-    type="button"
-    class="pe-text-button"
-    disabled={running}
-    onclick={() => input.click()}
-    data-pe-batch-add>{ctx.t('batchAdd')}…</button
-  >
-  {#if files.length}
-    <ul class="pe-batch-files" data-pe-batch-files>
-      {#each files as file, i (i)}
-        <li>
-          <span class="pe-batch-name">{file.name}</span>
-          <button
-            type="button"
-            class="pe-batch-remove"
-            disabled={running}
-            aria-label={ctx.t('batchRemove', { name: file.name })}
-            title={ctx.t('batchRemove', { name: file.name })}
-            onclick={() => (files = files.filter((_, j) => j !== i))}><Icon icon={X} /></button
-          >
-        </li>
-      {/each}
-    </ul>
-  {/if}
-  <label
-    ><span>{ctx.t('batchFormat')}</span>
-    <select
-      value={target}
+    <input
+      bind:this={input}
+      type="file"
+      multiple
+      accept={BATCH_ACCEPT}
+      hidden
+      onchange={added}
+      data-pe-batch-input
+    />
+    <button
+      type="button"
+      class="pe-text-button"
       disabled={running}
-      onchange={(e) => chooseTarget(e.currentTarget.value as BatchTarget)}
-      data-pe-batch-format
+      onclick={() => input.click()}
+      data-pe-batch-add>{ctx.t('batchAdd')}…</button
     >
-      {#each targets as t (t)}
-        <option value={t}>{t === 'keep' ? ctx.t('batchKeep') : NAMES[t]}</option>
-      {/each}
-    </select></label
-  >
-  {#if hasQuality(target) || target === 'keep'}
-    <label
-      ><span>{ctx.t('quality')}</span>
-      <input
-        type="range"
-        min="1"
-        max="100"
-        bind:value={quality}
-        disabled={running}
-        data-pe-batch-quality
-      /><span class="pe-num">{quality}</span></label
-    >
-  {/if}
-  <label
-    ><span>{ctx.t('batchResize')}</span>
-    <select bind:value={mode} disabled={running} data-pe-batch-resize>
-      <option value="none">{ctx.t('batchNone')}</option>
-      <option value="percent">{ctx.t('percent')}</option>
-      <option value="fit">{ctx.t('batchFit')}</option>
-    </select></label
-  >
-  {#if mode === 'percent'}
-    <label class="pe-batch-sub"
-      ><input
-        type="number"
-        class="pe-number"
-        min="1"
-        max="400"
-        bind:value={percent}
-        disabled={running}
-        data-pe-batch-percent
-      /> %</label
-    >
-  {:else if mode === 'fit'}
-    <div class="pe-batch-sub pe-batch-fit">
-      <input
-        type="number"
-        class="pe-number"
-        min="1"
-        aria-label={ctx.t('width')}
-        bind:value={fitWidth}
-        disabled={running}
-        data-pe-batch-width
-      />
-      ×
-      <input
-        type="number"
-        class="pe-number"
-        min="1"
-        aria-label={ctx.t('height')}
-        bind:value={fitHeight}
-        disabled={running}
-        data-pe-batch-height
-      /> px
-    </div>
-  {/if}
-  {#if progress}
-    <p class="pe-batch-status" aria-live="polite" data-pe-batch-progress>
-      {ctx.t('batchProgress', progress)}
-    </p>
-  {/if}
-  {#if status}
-    <p class="pe-batch-status" role="status" data-pe-batch-message>{status}</p>
-  {/if}
-  {#if skipped.length}
-    <div data-pe-batch-skipped>
-      <h4>{ctx.t('batchSkipped')}</h4>
-      <ul class="pe-batch-files">
-        {#each skipped as entry, i (i)}
+    {#if files.length}
+      <ul class="pe-batch-files" data-pe-batch-files>
+        {#each files as file, i (i)}
           <li>
-            <span class="pe-batch-name">{entry.name}</span>
-            <span class="pe-batch-reason">{entry.reason}</span>
+            <span class="pe-batch-name">{file.name}</span>
+            <button
+              type="button"
+              class="pe-batch-remove"
+              disabled={running}
+              aria-label={ctx.t('batchRemove', { name: file.name })}
+              title={ctx.t('batchRemove', { name: file.name })}
+              onclick={() => (files = files.filter((_, j) => j !== i))}><Icon icon={X} /></button
+            >
           </li>
         {/each}
       </ul>
-    </div>
-  {/if}
+    {/if}
+    <label
+      ><span>{ctx.t('batchFormat')}</span>
+      <select
+        value={target}
+        disabled={running}
+        onchange={(e) => chooseTarget(e.currentTarget.value as BatchTarget)}
+        data-pe-batch-format
+      >
+        {#each targets as t (t)}
+          <option value={t}>{t === 'keep' ? ctx.t('batchKeep') : NAMES[t]}</option>
+        {/each}
+      </select></label
+    >
+    {#if hasQuality(target) || target === 'keep'}
+      <label
+        ><span>{ctx.t('quality')}</span>
+        <input
+          type="range"
+          min="1"
+          max="100"
+          bind:value={quality}
+          disabled={running}
+          data-pe-batch-quality
+        /><span class="pe-num">{quality}</span></label
+      >
+    {/if}
+    <label
+      ><span>{ctx.t('batchResize')}</span>
+      <select bind:value={mode} disabled={running} data-pe-batch-resize>
+        <option value="none">{ctx.t('batchNone')}</option>
+        <option value="percent">{ctx.t('percent')}</option>
+        <option value="fit">{ctx.t('batchFit')}</option>
+      </select></label
+    >
+    {#if mode === 'percent'}
+      <label class="pe-batch-sub"
+        ><input
+          type="number"
+          class="pe-number"
+          min="1"
+          max="400"
+          bind:value={percent}
+          disabled={running}
+          data-pe-batch-percent
+        /> %</label
+      >
+    {:else if mode === 'fit'}
+      <div class="pe-batch-sub pe-batch-fit">
+        <input
+          type="number"
+          class="pe-number"
+          min="1"
+          aria-label={ctx.t('width')}
+          bind:value={fitWidth}
+          disabled={running}
+          data-pe-batch-width
+        />
+        ×
+        <input
+          type="number"
+          class="pe-number"
+          min="1"
+          aria-label={ctx.t('height')}
+          bind:value={fitHeight}
+          disabled={running}
+          data-pe-batch-height
+        /> px
+      </div>
+    {/if}
+    {#if progress}
+      <p class="pe-batch-status" aria-live="polite" data-pe-batch-progress>
+        {ctx.t('batchProgress', progress)}
+      </p>
+    {/if}
+    {#if status}
+      <p class="pe-batch-status" role="status" data-pe-batch-message>{status}</p>
+    {/if}
+    {#if skipped.length}
+      <div data-pe-batch-skipped>
+        <h4>{ctx.t('batchSkipped')}</h4>
+        <ul class="pe-batch-files">
+          {#each skipped as entry, i (i)}
+            <li>
+              <span class="pe-batch-name">{entry.name}</span>
+              <span class="pe-batch-reason">{entry.reason}</span>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
   </div>
   <div class="gladoffice-dialog-actions">
     {#if running}
-      <button type="button" onclick={cancel} data-pe-batch-cancel
-        >{ctx.t('cancel')}</button
-      >
+      <button type="button" onclick={cancel} data-pe-batch-cancel>{ctx.t('cancel')}</button>
     {:else}
-      <button type="button" onclick={close} data-pe-batch-close
-        >{ctx.t('close')}</button
-      >
+      <button type="button" onclick={close} data-pe-batch-close>{ctx.t('close')}</button>
     {/if}
     <button
       type="button"

@@ -333,8 +333,8 @@ export function packageFolderOpeningErrors(preload, report) {
 
 /**
  * What the SVG editor loads on use, never at its opening (svg-editor.md, Export and Inspector
- * tabs; Trace image): the Embed fonts list, the inspector tabs other than Properties, and
- * Trace image.
+ * tabs; Trace image; svg-asset-library.md, 10): the Embed fonts list, the inspector tabs other
+ * than Properties, the motion library and Trace image.
  * @type {[RegExp, string][]}
  */
 const svgOnUse = [
@@ -343,6 +343,8 @@ const svgOnUse = [
     /apps\/svg\/src\/components\/(?:LayersPanel\/LayersPanel|BonesPanel\/BonesPanel|SwatchesPanel\/SwatchesPanel)\.svelte$/,
     'an inspector tab but Properties',
   ],
+  // the motion library's code, with the Bones panel (svg-asset-library.md, 10)
+  [/apps\/svg\/src\/library\/(?:motion|clips)\.ts$/, 'the motion library'],
   // Trace image: the dialog, its strings, client, worker and tracer (svg-editor.md, Trace image)
   [/(?:apps\/svg\/src\/(?:trace|i18n\/trace)\/|packages\/trace-wasm\/)/, 'the image tracer'],
 ]
@@ -357,11 +359,18 @@ export function svgFontEmbedOpeningErrors(preload, report) {
   return errors
 }
 
-/** The effect runner's Worker loads with the first effect, never at Audio's opening (audio.md, Budgets). */
+/**
+ * The effect runner's Worker, and the effect runner with the effect dialog (one chunk,
+ * `effect-run`), load with the first effect, never at Audio's opening (audio.md, Budgets).
+ */
 export function audioEffectOpeningErrors(preload) {
-  return (preload.opening?.audio ?? [])
-    .filter((file) => /(?:^|\/)effect\.worker-[\w-]+\.js$/.test(file))
-    .map((file) => `Audio's first open holds the effect Worker ${file}.`)
+  return (preload.opening?.audio ?? []).flatMap((file) =>
+    /(?:^|\/)effect\.worker-[\w-]+\.js$/.test(file)
+      ? [`Audio's first open holds the effect Worker ${file}.`]
+      : /(?:^|\/)effect-run-[\w-]+\.js$/.test(file)
+        ? [`Audio's first open holds the effect runner and dialog ${file}.`]
+        : [],
+  )
 }
 
 /**

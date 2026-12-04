@@ -35,14 +35,13 @@ import { blank, fitInto, type BlendMode, type Pixels } from '../pixels'
 import { cutAlpha, masksAway } from './cut-out'
 import {
   combine,
-  ellipseMask,
-  feather,
   fillSelected,
   invert,
   rectMask,
   selectByColor,
   type SelectMode,
 } from '../selection'
+import { ellipseMask, feather } from '../selection-shapes'
 import { canvasSize, type Anchor } from '../size/canvas'
 import { imageSize, ofRatio, type Ratio } from '../size/resize'
 import { turnImage } from '../size/turn'

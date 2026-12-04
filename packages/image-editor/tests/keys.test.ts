@@ -4,7 +4,8 @@
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
-import { formatCombo, keyTable, shownKeys } from '../src/keys'
+import { shownKeys } from '../src/key-sections'
+import { formatCombo, keyTable } from '../src/keys'
 import { BUILTIN, railGroups } from '../src/tools/registry'
 import { at, boxMask, found, mountEditor, press, solid, stubBrowser } from './harness'
 

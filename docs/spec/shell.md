@@ -2101,6 +2101,19 @@ are prefetched for offline use and not part of its opening`).
       although the PowerPoint capability that names both is in their openings (2026-11-26:
       Slides' modelled first open 8,425 → 6,596 ms; `a worker an editor starts on use is
 not part of its opening`, `tools/tests/check-web-build.test.mjs`).
+    - A worker's own lazy parts are emitted files only the worker's code names, outside
+      the page's chunk graph, so no list holds them by default (Music's synthesizer
+      instruments alone are 75 files). Those an offline first use needs are listed with
+      their reason (`workerPartsOnUse` in the kind's `kindBuild` entry, a module path as
+      for `onUseAfterOpen`): of the workers in the editor's offline list, the parts holding
+      a matching module, with their imports, join its offline list and its on-use parts,
+      never its opening. Music keeps its score importer (`onUseAfterOpen`, with the import
+      Worker its code names) and the ZIP checks that Worker loads with the first compressed
+      MusicXML (.mxl), so a first offline .mxl import finds them (2026-12-04, after the
+      ZIP checks left Music's first open; `a Music import finds the import Worker and its
+ZIP checks offline, not the synthesizer's instruments`,
+      `apps/web/tests/editor-preload.test.ts`; E2E `a compressed MusicXML file opens for the
+first time offline once the installed app prefetched Music`, `e2e/web/offline.spec.ts`).
     - Low priority, a few files at a time. Typing, clicking, scrolling or dragging, in
       the shell or in an editor's frame, restarts the 10 s; while it runs no further
       file starts. Opening an editor aborts the speculative fetches its opening does not
@@ -3349,7 +3362,7 @@ Enhance runs offline on first use` (the cut-out's and the upscale's chunks and t
 flyout that reach Smart Upscale & Enhance` (each loads on use, `MODEL_ENTRIES`), `every module
 that imports Smart Upscale & Enhance is one of the entries the plan keeps`, `every package
 module the way to Smart Upscale & Enhance loads on use is kept too` (the Crop flyout's press
-gesture, `@gladoffice/ui/press-menu`), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
+  gesture, `@gladoffice/ui/press-menu`), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
   (`apps/web/tests/components/storage-section.test.ts`) `Storage shows the used size, the
 breakdown without empty parts and an explanation under each button`, `without the Cache API

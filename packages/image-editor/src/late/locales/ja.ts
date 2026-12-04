@@ -56,10 +56,10 @@ export default {
   alignVCenter: '垂直方向中央揃え',
   alignBottom: '下端揃え',
   applyingFilter: 'フィルターを適用中… {percent}',
-  upscaleEnhance: 'Smart Upscale & Enhance',
-  upscale: 'Smart Upscale',
-  enhance: 'Smart Enhance',
+  upscaleEnhance: 'スマート拡大・補正',
+  upscale: 'スマート拡大',
+  enhance: 'スマート補正',
   upscaleAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+    'スマート拡大・補正の実行中にレイヤーが変更、ロック、または削除されたため、結果を新しいレイヤーに配置しました。',
   upscaling: '拡大中…',
 } satisfies Record<keyof typeof en, string>

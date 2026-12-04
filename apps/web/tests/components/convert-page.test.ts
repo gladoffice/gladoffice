@@ -145,7 +145,8 @@ it('a format per type offers only each category’s real targets', async () => {
   const menu = (category: string) =>
     formatMenu(target.querySelector<HTMLElement>(`[data-convert-target="${category}"]`)!)
   expect(target.querySelectorAll('[data-convert-target]')).toHaveLength(3)
-  expect(menu('audio').values()).toEqual(['wav', 'flac', 'mp3', 'm4a', 'ogg'])
+  // the project file last (conversions.md, the Audio, video row)
+  expect(menu('audio').values()).toEqual(['wav', 'flac', 'mp3', 'm4a', 'ogg', 'gladaudio'])
   expect(menu('images').values()).toContain('webp')
   expect(menu('images').values()).not.toContain('docx')
   expect(menu('docs').values()).toContain('pdf')

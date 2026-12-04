@@ -240,6 +240,13 @@ test("Audio's first open holds no effect Worker", () => {
     }).join(),
     /effect Worker/,
   )
+  // the effect runner's chunk, with the effect dialog (config/shared-helpers.ts, audioEffectParts)
+  assert.match(
+    audioEffectOpeningErrors({
+      opening: { audio: ['assets/index-ab12.js', 'assets/effect-run-Djm8EE2V.js'] },
+    }).join(),
+    /effect runner and dialog/,
+  )
 })
 
 test('SVG first open holds no font embedding list', () => {
@@ -253,6 +260,14 @@ test('SVG first open holds no font embedding list', () => {
     svgFontEmbedOpeningErrors(preload, report('apps/svg/src/utils/font-embed-keys.ts')).join(),
     /font embedding list/,
   )
+})
+
+test('SVG first open holds no motion library', () => {
+  const preload = { opening: { svg: ['assets/index-ab12.js'] } }
+  const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
+  assert.deepEqual(svgFontEmbedOpeningErrors(preload, report('apps/svg/src/library/index.ts')), [])
+  for (const module of ['apps/svg/src/library/motion.ts', 'apps/svg/src/library/clips.ts'])
+    assert.match(svgFontEmbedOpeningErrors(preload, report(module)).join(), /the motion library/)
 })
 
 test('SVG first open holds no inspector tab but Properties', () => {

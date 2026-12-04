@@ -57,10 +57,10 @@ export default {
   alignVCenter: 'Căn giữa theo chiều dọc',
   alignBottom: 'Căn theo cạnh dưới',
   applyingFilter: 'Đang áp dụng bộ lọc… {percent}',
-  upscaleEnhance: 'Smart Upscale & Enhance',
-  upscale: 'Smart Upscale',
-  enhance: 'Smart Enhance',
+  upscaleEnhance: 'Phóng to và cải thiện ảnh thông minh',
+  upscale: 'Phóng to thông minh',
+  enhance: 'Cải thiện ảnh thông minh',
   upscaleAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+    'Lớp đã bị thay đổi, khóa hoặc xóa trong khi chạy Phóng to và cải thiện ảnh thông minh. Kết quả được đặt trên một lớp mới.',
   upscaling: 'Đang phóng to…',
 } satisfies Record<keyof typeof en, string>

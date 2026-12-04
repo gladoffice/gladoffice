@@ -2,18 +2,71 @@
 // The image editor's long actions, loaded on their first use (docs/spec/image-editor.md,
 // Budgets): Patch and Content-aware fill, the Image menu's turns and Fit canvas, and Remove
 // background, a pasted or dropped picture's new layer and the Move tool's double-click on a
-// text. The first open keeps only the calls (src/editor/actions.ts, src/editor/pointer.ts).
+// text; and what every long action, Apply and Save wait for first (`landed`, `quiesce`: Busy).
+// The first open keeps only the calls (src/editor/actions.ts, src/editor/pointer.ts).
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isPlatformCancellation } from '@gladoffice/platform'
-import type { Point } from '../transform'
+import type { Point, Quad } from '../transform'
 import { fitInto, type Pixels } from '../pixels'
 import { bounds } from '../selection'
 import type { Turn } from '../size/turn'
 import { draw } from './canvas'
 import { choose, finishPending, selectLayer } from './commands'
+import { held, onPointerUp } from './pointer'
 import type { EditorState } from './state.svelte'
 import { commitText, textClick } from './text.svelte'
+import { renderTransform, startTransform } from './transform'
+
+/**
+ * What is under way ends and lands (docs/spec/image-editor.md, Busy), in this order, again
+ * until nothing is left: with `press`, the press held ends first, as its release would end it,
+ * through the tool's own path (a stroke committed as painted so far, a tool's `up`, Move's
+ * drag rendered before anything that lands can apply its frame, the press's selection step);
+ * then every edit still landing (`pending`: a decode, a text commit waiting for its font) is
+ * awaited; then what is open is applied (`finishPending`: a text box, the Move frame, a mode);
+ * and with `holders`, no other long action holds the editor. Apply, Save and a long action's
+ * start (`quiesce`) read the picture after it. `signal` stops the wait (a release already
+ * started goes on, tracked).
+ */
+export async function landed(
+  ed: EditorState,
+  {
+    press = true,
+    holders = false,
+    signal,
+  }: { press?: boolean; holders?: boolean; signal?: AbortSignal } = {},
+): Promise<void> {
+  for (;;) {
+    signal?.throwIfAborted()
+    if (press && ed.lastPointer && held(ed))
+      await untilAborted(onPointerUp(ed, ed.lastPointer), signal)
+    else if (ed.pending.size) await untilAborted(Promise.allSettled([...ed.pending]), signal)
+    else {
+      finishPending(ed)
+      if (ed.pending.size) continue
+      if (!holders || !ed.busy) return
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+  }
+}
+
+/**
+ * A long action's start (an agent's batch, a filter): what is under way ends and lands and no
+ * other long action holds the editor (`landed`); only then does `owner` hold it, so nothing
+ * before joins what it does. Stopped by `signal` while it waits: nothing is held.
+ */
+export async function quiesce(
+  ed: EditorState,
+  owner: string,
+  signal?: AbortSignal,
+  press = true,
+): Promise<void> {
+  // two starts waiting together: the first to resume holds, the other waits for it
+  do await landed(ed, { press, holders: true, signal })
+  while (ed.busy || ed.pending.size)
+  ed.hold(owner)
+}
 
 /** Patch: the selection takes the texture under the dragged outline, blended at its edge */
 export async function finishPatch(ed: EditorState, drag: { from: Point; d: Point } | null) {
@@ -216,6 +269,19 @@ export async function dropPicture(ed: EditorState, file: File) {
     ed.t('layerName', { n: doc.layers.length + 1 }),
     'addPicture',
   )
+}
+
+/**
+ * a flip or a rotation of the Move tool's options (ToolOptions.svelte): an adjustment of the
+ * free transform (started if need be)
+ */
+export function transformBy(ed: EditorState, change: (q: Quad) => Quad) {
+  if (!ed.moving) startTransform(ed)
+  if (!ed.moving) return
+  ed.moving = { ...ed.moving, quad: change(ed.moving.quad) }
+  ed.moving.steps.push(ed.moving.quad)
+  ed.frameNudged = -Infinity
+  renderTransform(ed)
 }
 
 /** the Move tool's double-click on text layer `i`: the Text tool opens its box (Tools › Move, Double-click on a text) */

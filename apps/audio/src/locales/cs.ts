@@ -149,12 +149,12 @@ export default {
   labelsNotKept: 'Štítky lze zachovat jen v souborech WAV. Tento soubor byl uložen bez nich.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
-    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+    '{count, plural, one {V projektu je # zvuk, který žádný klip nepřehrává. Při příštím uložení bude vynechán.} few {V projektu jsou # zvuky, které žádný klip nepřehrává. Při příštím uložení budou vynechány.} many {Počet zvuků v projektu, které žádný klip nepřehrává: #. Při příštím uložení budou vynechány.} other {V projektu je # zvuků, které žádný klip nepřehrává. Při příštím uložení budou vynechány.}}',
   projectUnknownEntries:
-    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+    '{count, plural, one {# soubor v projektu není jeho součástí. Při příštím uložení bude vynechán.} few {# soubory v projektu nejsou jeho součástí. Při příštím uložení budou vynechány.} many {Počet souborů v projektu, které nejsou jeho součástí: #. Při příštím uložení budou vynechány.} other {# souborů v projektu není jeho součástí. Při příštím uložení budou vynechány.}}',
   projectSourceLength:
-    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+    '{count, plural, one {Po dekódování měl # zvuk jinou délku, než uvádí projekt. Jeho délka byla upravena.} few {Po dekódování měly # zvuky jinou délku, než uvádí projekt. Jejich délka byla upravena.} many {Počet zvuků, které měly po dekódování jinou délku, než uvádí projekt: #. Jejich délka byla upravena.} other {Po dekódování mělo # zvuků jinou délku, než uvádí projekt. Jejich délka byla upravena.}}',
   projectUnplayable:
-    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
-  mixTooLong: 'This project is too long to mix in memory.',
+    '{count, plural, one {Tato verze neumí přehrát # zvuk v projektu. Jeho klipy zde zůstávají tiché.} few {Tato verze neumí přehrát # zvuky v projektu. Jejich klipy zde zůstávají tiché.} many {Počet zvuků v projektu, které tato verze neumí přehrát: #. Jejich klipy zde zůstávají tiché.} other {Tato verze neumí přehrát # zvuků v projektu. Jejich klipy zde zůstávají tiché.}}',
+  mixTooLong: 'Tento projekt je příliš dlouhý na smíchání v paměti.',
 } satisfies Record<keyof typeof en, string>

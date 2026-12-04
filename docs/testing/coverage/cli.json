@@ -213,6 +213,20 @@
       "note": "through mcp.audio_apply, which runs this command"
     },
     {
+      "id": "cli.audio.pack",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/audio-pack.ts",
+      "tests": ["packages/cli/tests/audio-project.test.ts › audio unpack and pack give the same bytes back"],
+      "status": "covered"
+    },
+    {
+      "id": "cli.audio.unpack",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/audio-pack.ts",
+      "tests": ["packages/cli/tests/audio-project.test.ts › audio unpack and pack give the same bytes back"],
+      "status": "covered"
+    },
+    {
       "id": "cli.audio.check",
       "surface": "command",
       "defined": "packages/cli/src/commands/audio-run.ts",

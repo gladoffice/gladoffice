@@ -57,10 +57,10 @@ export default {
   alignVCenter: 'Jajarkan ke tengah secara menegak',
   alignBottom: 'Jajarkan tepi bawah',
   applyingFilter: 'Menggunakan penapis… {percent}',
-  upscaleEnhance: 'Smart Upscale & Enhance',
-  upscale: 'Smart Upscale',
-  enhance: 'Smart Enhance',
+  upscaleEnhance: 'Pembesaran dan penambahbaikan pintar',
+  upscale: 'Pembesaran pintar',
+  enhance: 'Penambahbaikan pintar',
   upscaleAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+    'Lapisan berubah, dikunci atau dipadam ketika Pembesaran dan penambahbaikan pintar dijalankan. Hasilnya diletakkan pada lapisan baharu.',
   upscaling: 'Membesarkan…',
 } satisfies Record<keyof typeof en, string>

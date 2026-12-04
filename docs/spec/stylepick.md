@@ -196,8 +196,9 @@ by name that no style covered by meaning. The catalogue grows to 1,126 styles:
 Each states the neighbour it is not in its definition (`Avoid`), description and keywords, has
 everyday English aliases (`names/en.json`), reviewed defaults for all eleven items
 (`data/default-overrides.json`, colour from its swatch) and a motion family, and stimulus batch 7
-(still and scene, no pictures yet: the picker lists them without pictures until they are
-imported). What a style must never do is worded in its `Avoid` section; the hard rules among
+(still and scene; Dot's STYLES14-P pictures, imported 2026-12-02 on `img2`, with a person picture
+for `korean-minimal`, `vhs`, `tokyo-night-street` and `mediterranean-terracotta`).
+What a style must never do is worded in its `Avoid` section; the hard rules among
 them are also in `data/never.json` (4.5) for the strict ones (`monochrome-ui`, `e-ink`,
 `terminal-session`, `soft-utility-ui`, `korean-minimal`, `magic-circle`, `kinetic-type`,
 `academic-paper`, `cutaway-diorama`). Fonts follow the definitions: `academic-paper` is serif on
@@ -1235,7 +1236,8 @@ follow.
   a Dot delivery or any new template; plus the 2,549 style pictures (a still life and a
   landscape for every style, a person for 379), imported into `packages/templates/assets/img/`
   with 600×400 thumbnails in `img/thumb/` and records in `assets/manifest.json` (IMAGES.md ›
-  Style pictures).
+  Style pictures). The thirteen styles of 2026-12-02 added 30 (Dot's STYLES14-P on `img2`: 13
+  still, 13 scene, 4 person); the stimuli manifest holds 2,640 rows.
 - **Person pictures** (byeskills B43, Tom 2026-10-19; restored 2026-10-21): a third
   stimulus picture for the 379 styles that draw people (the former families photography,
   painting, drawing, printmaking, art movements, animation and comics, genre, and the East

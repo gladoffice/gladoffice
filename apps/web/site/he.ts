@@ -105,7 +105,7 @@ export default {
   builtOnPictures:
     'ONNX Runtime, U²-Net (הסרת רקע מתמונות) ו-MI-GAN (הסרת עצמים ופגמים; המודל אומן על מערך הנתונים Places2, שיוצריו מעמידים לשימוש במחקר אקדמי ולמטרות חינוך);',
   builtOnUpscale:
-    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
+    'Real-ESRGAN (להגדלת תמונות; המפתחים אימנו את המודל על מאגרי התמונות DF2K ו-OST. המאגר DIV2K, הכלול ב-DF2K, ״זמין למטרות מחקר אקדמי בלבד״);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba וכן pypinyin (המרת טקסט לדיבור במצב לא מקוון; נתוני האימון של הקולות הסיניים של Kokoro נרכשו ברישיון מאת LongMaoData).',
   enginesText:

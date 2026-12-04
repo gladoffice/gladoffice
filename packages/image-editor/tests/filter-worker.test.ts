@@ -31,7 +31,9 @@ class FakeWorker {
   }
   /** answers as the filter worker does: its progress, then the pixels */
   async answer() {
-    const pixels = await runFilter(this.request!, (share) => this.onmessage?.({ data: { progress: share } }))
+    const pixels = await runFilter(this.request!, (share) =>
+      this.onmessage?.({ data: { progress: share } }),
+    )
     this.onmessage?.({ data: { pixels } })
   }
 }
@@ -46,7 +48,9 @@ function halves(width: number, height: number): Pixels {
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
-type Props = { session: { show(v: FilterValues): void; ok(v: FilterValues): Promise<void>; cancel(): void } }
+type Props = {
+  session: { show(v: FilterValues): void; ok(v: FilterValues): Promise<void>; cancel(): void }
+}
 
 function setup() {
   const doc = new PictureDoc(40, 30, halves(40, 30))

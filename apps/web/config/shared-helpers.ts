@@ -7,7 +7,10 @@
  * runner the Audio, Music and Image editors open with (about 1 KB) and the menu placement
  * every right-click menu uses (about 3 KB, the shell's tab menu included), and the stored
  * preferences' reads and writes that blocked storage cannot break (`local-pref`, the shell's
- * Home choices and Settings, Docs, the author name, the middle-click rule). Each has no
+ * Home choices and Settings, Docs, the author name, the middle-click rule), and the byte
+ * compare (`same-bytes`, about 0.3 KB) of the shell's storage and Audio's saves: left in the
+ * platform's entry chunk, it brought that 9 KB chunk into Audio's first open, the only one
+ * that does not load it otherwise (854 ms of 810, build 24). Each has no
  * imports, so it takes nothing else into that chunk. A file's SHA-256
  * (`@gladoffice/platform/content-digest` with its job, about 0.4 KB) is not one of them: in
  * this chunk it put the image editor's first open over its budget (861 ms of 860). The
@@ -18,7 +21,7 @@
  * does not need at once: that chunk is in the shell's initial JavaScript.
  */
 export const sharedHelpers =
-  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref))\.ts$/
+  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref|same-bytes))\.ts$/
 
 /**
  * The formats' version rule (`@gladoffice/gladformat/version`) with the newer-file error every
@@ -82,6 +85,15 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'agent-panel-pdf-presets'
+  // The SVG editor's motion library (svg-asset-library.md, 10) joins the Bones panel's chunk:
+  // the panel's Motion menu, the frame sequence export and the agent's animation checks load
+  // it on use, never the editor's first open.
+  if (
+    /\/apps\/svg\/src\/(?:components\/BonesPanel\/(?:BonesPanel|MotionMenu)\.svelte(?:\?|$)|library\/(?:motion|clips)\.ts$)/.test(
+      path,
+    )
+  )
+    return 'BonesPanel'
 }
 
 /**
@@ -303,8 +315,31 @@ export const upscaleParts =
   /\/packages\/(?:image-editor\/src\/size\/upscale(?:-command)?\.ts|cutout\/src\/(?:upscale-(?:dialog|client|tiles)\.ts|UpscaleDialog\.svelte))(?:\?|$)/
 
 /**
+ * The image editor's long actions with the small parts several on-use parts share and its
+ * first open never runs (docs/spec/image-editor.md, Budgets): `editor/long-actions.ts` (Busy's
+ * landed and quiesce among them), the Ellipse and Feather masks (`selection-shapes.ts`: the
+ * Ellipse tool, the Feather row, the AI's ops), a frame handle's reach (`frame-reach.ts`: the
+ * Move frame's handles, the Crop tool) and the shortcuts list's sections and shown keys
+ * (`key-sections.ts`: the list, the command search): ONE chunk, `long-actions`, which the
+ * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
+ * two small modules would be chunks of their own, each a request on first use.
+ */
+export const imageOnUse =
+  /\/packages\/image-editor\/src\/(?:editor\/long-actions|selection-shapes|frame-reach|key-sections)\.ts$/
+
+/**
  * The models worker's page side that Remove Background and Smart Upscale & Enhance share
  * (`@gladoffice/cutout`: the one-click cut-out's client and the channel to the worker, under
  * 1 KB together): one chunk, `cutout-client`, instead of the channel being a chunk of its own.
  */
 export const cutoutClient = /\/packages\/cutout\/src\/(?:client|channel)\.ts$/
+
+/**
+ * Audio's effect parts (docs/spec/audio.md, Budgets): an effect's dialog (`EffectDialog.svelte`,
+ * about 2 KB Brotli) and the runner of its Preview and Apply (`effect-run.ts`) as ONE chunk,
+ * `effect-run`, loaded when the first effect is opened (and fetched while idle after the
+ * opening, kindBuild `likelyAfterOpen`); in no first open. The dialog was in Audio's first
+ * open; the runner was a chunk of its own. Neither imports more than the editor opens with.
+ */
+export const audioEffectParts =
+  /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)(?:\?|$)/

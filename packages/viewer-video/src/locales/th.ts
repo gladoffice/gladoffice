@@ -30,5 +30,5 @@ export default {
     'เบราว์เซอร์นี้ไม่สามารถเข้ารหัส {format} ที่ขนาดวิดีโอนี้ได้ จึงบันทึกที่ {width} × {height}',
   // English until translated
   opusSound:
-    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it',
+    'เสียงใช้ Opus เพราะเบราว์เซอร์นี้เข้ารหัส AAC ไม่ได้ เครื่องเล่นและแอปบางตัวจึงอาจเล่นเสียงไม่ได้',
 } satisfies Record<keyof typeof en, string>

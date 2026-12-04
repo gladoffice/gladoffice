@@ -241,8 +241,9 @@ export default {
   countInOff: 'Pas de décompte',
   countInOne: 'Décompte d’1 mesure',
   countInTwo: 'Décompte de 2 mesures',
-  recordMelody: 'Record melody',
-  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
+  recordMelody: 'Enregistrer une mélodie',
+  recordMelodyTooltip:
+    'Fredonnez ou chantez une mélodie au rythme du métronome pour l’inscrire dans la partition à partir de la mesure sélectionnée',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Clavier de piano',

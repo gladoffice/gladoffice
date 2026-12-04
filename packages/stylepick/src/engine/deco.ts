@@ -2,7 +2,6 @@
 /** Decoration write map: grounds, accents, cards and strokes (docs/spec/stylepick.md 5.8.5). */
 import {
   DRAWN_FOOTPRINT,
-  PLATE_SHAPES,
   plateKind,
   platesOf,
   type CanvasElement,
