@@ -86,15 +86,14 @@ struct LetValue {
     results: Vec<((bool, Option<i32>), CalcResult, bool)>,
 }
 
-/// What SUMPRODUCT and ISREF read from a computed LET value's expression, worked out once
-/// when it is bound, so a name read twice in the next value is not walked twice
-/// (`t2,t1+t1`: walking the expressions again would double at every name).
+/// What SUMPRODUCT reads from a computed LET value's expression, worked out once when it is
+/// bound, so a name read twice in the next value is not walked twice (`t2,t1+t1`: walking
+/// the expressions again would double at every name).
 #[derive(Clone, Copy)]
 struct LetShape {
     calls_function: bool,
     whole_columns_only: bool,
     has_whole_column: bool,
-    is_reference: bool,
 }
 
 impl LetShape {
@@ -103,7 +102,6 @@ impl LetShape {
             calls_function: calls_function(expression),
             whole_columns_only: whole_columns_only(expression),
             has_whole_column: has_whole_column(expression),
-            is_reference: is_reference(expression),
         }
     }
 }
@@ -116,19 +114,10 @@ fn let_shape(node: &Node) -> Option<LetShape> {
     LET_VALUES.with(|values| values.borrow().get(name).map(|value| value.shape))
 }
 
-/// ISREF's reading of an expression, without evaluating it (`information.rs`).
-fn is_reference(node: &Node) -> bool {
-    match node {
-        Node::ReferenceKind { .. } | Node::RangeKind { .. } | Node::OpRangeKind { .. } => true,
-        Node::FunctionKind { kind, .. } => kind.returns_reference(),
-        Node::WrongVariableKind(_) => let_shape(node).is_some_and(|shape| shape.is_reference),
-        _ => false,
-    }
-}
-
-/// ISREF of a computed LET value's name: what its expression would answer.
-pub(crate) fn let_is_reference(node: &Node) -> Option<bool> {
-    let_shape(node).map(|shape| shape.is_reference)
+/// Whether the node is a computed LET value's name (ISREF then reads its value,
+/// `information.rs`: a reference only when this call resolved one).
+pub(crate) fn is_let_value(node: &Node) -> bool {
+    let_shape(node).is_some()
 }
 
 /// A LET's computed values leave scope when it returns, however it returns.
@@ -155,6 +144,28 @@ pub(crate) fn text_too_long(cell: CellReferenceIndex) -> CalcResult {
         cell,
         "Text longer than 32,767 characters".to_string(),
     )
+}
+
+/// A text's length in UTF-16 units, the unit of Excel's limit (an emoji counts 2).
+pub(crate) fn text_units(text: &str) -> usize {
+    text.encode_utf16().count()
+}
+
+/// The predicted length of a text being built (`&`, CONCAT, CONCATENATE, TEXTJOIN, REPT,
+/// SUBSTITUTE), counted before anything is allocated: `take` is false once it would pass
+/// `MAX_TEXT`, and the builder answers `text_too_long`.
+#[derive(Default)]
+pub(crate) struct TextBudget(usize);
+
+impl TextBudget {
+    pub(crate) fn take(&mut self, units: usize) -> bool {
+        self.0 = self.0.saturating_add(units);
+        self.0 <= MAX_TEXT
+    }
+
+    pub(crate) fn take_text(&mut self, text: &str) -> bool {
+        self.take(text_units(text))
+    }
 }
 
 /// #NAME?, "not computed here": the formula keeps the value the file stores.
@@ -701,10 +712,14 @@ impl Model<'_> {
             sxy += dx * ((py - mean_y) / scale_y);
             sxx += dx * dx;
         }
-        // the slope in the lists' own units first, then the distance from the mean:
-        // dividing the distance by a tiny `scale_x` alone could overflow (`x` = 1E300)
-        let slope = sxy / sxx * (scale_y / scale_x);
-        let value = mean_y + slope * (x - mean_x);
+        // the distance from the mean in scaled units, then back to y's; only where that
+        // overflows (a far `x` over tiny steps, `FORECAST(1E300,{0,1E-10},{0,1E-10})`) is
+        // the slope taken to the lists' units first, which overflows instead for a steep
+        // line (`FORECAST(0,{0,1E300},{0,1E-10})`)
+        let mut value = mean_y + sxy / sxx * ((x - mean_x) / scale_x) * scale_y;
+        if !value.is_finite() {
+            value = mean_y + sxy / sxx * (scale_y / scale_x) * (x - mean_x);
+        }
         if !value.is_finite() {
             return CalcResult::new_error(Error::NUM, cell, "The forecast overflows".to_string());
         }

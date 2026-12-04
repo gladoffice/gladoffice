@@ -476,8 +476,70 @@ fn no_text_grows_past_excels_32767_characters() {
 fn forecast_far_along_a_line_fitted_from_tiny_steps() {
     let mut model = new_empty_model();
     model._set("A1", "=FORECAST(1E300,{0,1E-10},{0,1E-10})");
+    // a known point of a steep line: the scaled slope alone would overflow
+    model._set("A2", "=FORECAST(0,{0,1E300},{0,1E-10})");
+    model._set("A3", "=FORECAST(4,{2,4,6},{1,2,3})");
     model.evaluate();
     assert_eq!(model._get_text("A1"), *"1E+300");
+    assert_eq!(model._get_text("A2"), *"0");
+    assert_eq!(model._get_text("A3"), *"8");
+}
+
+#[test]
+fn every_text_builder_counts_utf16_units_before_it_builds() {
+    let mut model = new_empty_model();
+    model._set("A1", &"x".repeat(32_767));
+    model._set("A2", &"y".repeat(32_767));
+    model._set("A3", &"😀".repeat(9_000));
+    // 32,767 × 32,767 characters if it were built
+    model._set("B1", "=LEN(SUBSTITUTE(A1,\"x\",A2))");
+    model._set("B2", "=LEN(REPT(\"界\",12000))");
+    model._set("B3", "=LEN(A3&A3)");
+    model._set("B4", "=LEN(CONCAT(A1,\"z\"))");
+    model._set("B5", "=LEN(CONCATENATE(A1,\"z\"))");
+    model._set("B6", "=LEN(TEXTJOIN(\",\",TRUE,A1,A2))");
+    model._set("B7", "=LEN(SUBSTITUTE(\"abc\",\"b\",\"界界\"))");
+    model._set("B8", "=LEN(CONCAT(A2:A3))");
+    let start = Instant::now();
+    model.evaluate();
+    assert!(
+        start.elapsed() < Duration::from_secs(5),
+        "{:?}",
+        start.elapsed()
+    );
+    assert_eq!(model._get_text("B1"), *"#VALUE!");
+    assert_eq!(model._get_text("B2"), *"12000");
+    // 9,000 emoji are 18,000 UTF-16 units: twice that is past the limit
+    assert_eq!(model._get_text("B3"), *"#VALUE!");
+    assert_eq!(model._get_text("B4"), *"#VALUE!");
+    assert_eq!(model._get_text("B5"), *"#VALUE!");
+    assert_eq!(model._get_text("B6"), *"#VALUE!");
+    assert_eq!(model._get_text("B7"), *"4");
+    assert_eq!(model._get_text("B8"), *"#VALUE!");
+}
+
+#[test]
+fn textjoin_cycles_through_a_list_of_delimiters() {
+    let mut model = new_empty_model();
+    model._set("A1", ",");
+    model._set("B1", "/");
+    model._set("C1", r#"=TEXTJOIN({",","/"},TRUE,"a","b","c")"#);
+    model._set("C2", r#"=TEXTJOIN(A1:B1,TRUE,"a","b","c","d")"#);
+    model._set("C3", r#"=TEXTJOIN("-",TRUE,"a","b")"#);
+    model.evaluate();
+    assert_eq!(model._get_text("C1"), *"a,b/c");
+    assert_eq!(model._get_text("C2"), *"a,b/c,d");
+    assert_eq!(model._get_text("C3"), *"a-b");
+}
+
+#[test]
+fn isref_in_a_let_is_true_only_for_a_reference_this_call_resolved() {
+    let mut model = new_empty_model();
+    model._set("A1", r#"=LET(rg,INDIRECT("Missing!A1"),ISREF(rg))"#);
+    model._set("A2", r#"=LET(rg,INDIRECT("B1"),ISREF(rg))"#);
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"FALSE");
+    assert_eq!(model._get_text("A2"), *"TRUE");
 }
 
 #[test]

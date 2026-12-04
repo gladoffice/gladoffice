@@ -241,12 +241,19 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     the calculation runs, so a reference stays a reference (`LET(x,E2,ROW(x))` is 2); any
     other value is computed once, where it is first read, and every later read takes that
     result (once per context: inside SUMPRODUCT and outside it), so names reading each
-    other twice over (`t2,t1+t1`) cost one evaluation each, and SUMPRODUCT and ISREF still
-    see what a name stands for (read from its expression once, when it is bound, so
-    `SUMPRODUCT(t60)` walks no doubled tree; `LET(rg,OFFSET(…),ISREF(rg))` is TRUE). No text
-    grows past Excel's 32,767 characters: `&` checks before it joins, and any function's
-    text result past it is #VALUE! (`LET(a,REPT("x",16384),a&a)`; upstream's REPT check
-    multiplies in 64 bits, `REPT("xx",2E9)`); a value may use the names before it, a nested LET hides an outer name, and a
+    other twice over (`t2,t1+t1`) cost one evaluation each, and SUMPRODUCT still sees what a
+    name stands for (read from its expression once, when it is bound, so `SUMPRODUCT(t60)`
+    walks no doubled tree). ISREF of a computed name is TRUE only when its value is a
+    reference (`LET(rg,OFFSET(…),ISREF(rg))` is TRUE,
+    `LET(rg,INDIRECT("Missing!A1"),ISREF(rg))` FALSE). No text grows past Excel's 32,767 characters, counted in UTF-16
+    units (an emoji counts 2, a CJK character such as U+754C 1) by one helper (`TextBudget`) before the text is built:
+    `&`, CONCAT, CONCATENATE, TEXTJOIN, REPT and SUBSTITUTE predict their length and answer
+    #VALUE! past it (`LET(a,REPT("x",16384),a&a)`, `SUBSTITUTE(A1,"x",A2)` over two full
+    cells; upstream's REPT counted UTF-8 bytes in 32 bits, so `REPT(UNICHAR(30028),12000)` was refused
+    and `REPT("xx",2E9)` wrapped past the check), and any other function's text result past
+    it is #VALUE! too. TEXTJOIN takes a list of delimiters (a range or an array, at most
+    32,767 of them) and uses them in turn, as Excel does
+    (`TEXTJOIN({",","/"},TRUE,"a","b","c")` is `a,b/c`); a value may use the names before it, a nested LET hides an outer name, and a
     name is visible only in its own formula. A nested LET's own names are renamed before an
     outer value is put in, so the value keeps its meaning (`LET(x,Rate,LET(Rate,2,x))` is the
     workbook's Rate). Names come typed (`x`) or from a file (`_xlpm.x`). Not computed: a
@@ -359,17 +366,23 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     #NAME?, so the formulas that read it are left for Excel, never computed from a blank.
     Such a workbook gets no formula results cached at all on save (a formula over the array
     could still give a plausible value, `IFERROR(A1,42)`), and the save's fullCalcOnLoad
-    leaves every result to Excel. An empty logical or error result (`t="b"` or `t="e"` with
+    leaves every result to Excel; the editor's fallback recalculation values are dropped
+    too (the save is planned again without them, in either phase of a split save), and the
+    original workbook is still evaluated, so a save that removes the last such array keeps
+    the stored values of the formulas it did not touch. An empty logical or error result (`t="b"` or `t="e"` with
     `<v/>`) is no stored result either; an empty text result (`t="str"`) is the formula's "".
     The CLI recomputes no formula of a workbook that holds an array formula, found by the
     engine's formula index (`<f t="array">` in either quote style, dynamic arrays included;
     a sheet whose formula index is too large or too slow to read counts as holding one, so
-    the CLI never fails on it): `sheet read` and CSV `convert` show the values the file
+    the CLI never fails on it; a read or CSV export indexes its own sheet, and the others
+    only before it would recompute a formula): `sheet read` and CSV `convert` show the values the file
     stores, leave a formula without one empty, and warn even when every formula in reach has
     a stored value (it may be stale); `sheet apply`, `create` and `convert` to .xlsx keep
     every stored value, cache no result for the formulas they write and set fullCalcOnLoad,
-    also when the batch touched no worksheet (`setDocumentInfo` alone), so Excel
-    recalculates on open; formulas-to-values, sorting by a formula column and a pivot over
+    also when the batch touched no worksheet (`setDocumentInfo` alone; the workbook part is
+    then read with its prefixes normalised, an existing flag in either quote style replaced
+    rather than written twice, and every entry kept deflated) or when its results could not
+    be checked, so Excel recalculates on open; formulas-to-values, sorting by a formula column and a pivot over
     formulas reject that op alone, so best-effort mode applies the others. Each gives one `array_formulas_not_recomputed` warning naming the array
     cells. A workbook the engine cannot load (data tables) keeps its stored values the same
     way, reported as `not_evaluated` on a read and `formulas_not_cached` on a write), so a
@@ -391,8 +404,10 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     both, a negative rate is #NUM! headless (upstream refused 0 too). **FORECAST** divides
     before it sums and scales the deviations to at most 1 before it multiplies them, so a
     constant line near the largest number (`{1E308,1E308}`, also over x values
-    `{-1E200,1E200}`) does not overflow; the slope is taken back to the lists' units before
-    it meets the distance from the mean (`FORECAST(1E300,{0,1E-10},{0,1E-10})` is 1E300).
+    `{-1E200,1E200}`) does not overflow; where the scaled distance from the mean overflows,
+    the slope is taken back to the lists' units first (`FORECAST(1E300,{0,1E-10},{0,1E-10})`
+    is 1E300), and otherwise not, so a steep line still answers at its own points
+    (`FORECAST(0,{0,1E300},{0,1E-10})` is 0).
   - **Formula text written back** keeps the brackets a sign or a percent needs:
     `-("a"&"b")` and `(A1+1)%` are written as read, `--(A1:A3>0)` as `-(-(A1:A3>0))` (the
     upstream writer dropped them: `-(-A1:A3>0)`), and `(-(2*3))^2` as `-(2*3)^2` (upstream
@@ -452,7 +467,10 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
   `no_text_grows_past_excels_32767_characters`,
   `forecast_far_along_a_line_fitted_from_tiny_steps`,
   `an_overflow_inside_sumproduct_is_an_error`,
-  `isref_of_a_computed_let_value_answers_as_its_expression`; (unit,
+  `isref_of_a_computed_let_value_answers_as_its_expression`,
+  `every_text_builder_counts_utf16_units_before_it_builds`,
+  `textjoin_cycles_through_a_list_of_delimiters`,
+  `isref_in_a_let_is_true_only_for_a_reference_this_call_resolved`; (unit,
   `apps/sheets/tests/formula-excel-functions.test.ts`) `checking a pattern of many counted
 atoms takes linear time`; (unit, `apps/sheets/tests/future-functions.test.ts`) `reads TEXTJOIN
 as an array when its ignore_empty is one`;
@@ -470,15 +488,23 @@ best-effort mode to apply the other ops`, `reads and exports of an array workboo
 when every formula in reach is cached`, `an empty stored logical of an array formula is no
 result in read and CSV`, `a metadata-only apply on an array workbook still sets
 fullCalcOnLoad`, `a formula index too large to check counts as holding array formulas, never
-as a failure`; (unit, `apps/sheets/tests/formula-cache-save.test.ts`) `an array formula saved
-without a result leaves every formula result to Excel`; (Rust,
+as a failure`, `a metadata-only apply on an array workbook writes one fullCalcOnLoad into a
+single-quoted calcPr` (and an `x:`-prefixed one), `a metadata-only apply on an array workbook
+keeps every part deflated`, `a metadata-only apply over a formula index too large to check
+still sets fullCalcOnLoad`, `a read of one sheet checks that sheet for array formulas, and
+every sheet only before it recomputes`; (unit, `apps/sheets/tests/formula-cache-save.test.ts`)
+  `an array formula saved without a result leaves every formula result to Excel`, `a save that
+removes the last array formula without a result still keeps untouched results`, `an array
+formula's stored empty text is an empty text for the formulas that read it`;
+  (`apps/sheets/tests/bridge-engine.test.ts`) `a save that leaves an array formula without a
+result writes no recalculated value`; (Rust,
   `apps/sheets/native/xlsx-engine/src/tests.rs`) `an_empty_logical_or_error_value_is_no_value`;
   (CLI, `packages/cli/tests/xlsx.test.ts`) `a workbook with a
 legacy array formula reads and converts, the array cell keeping its stored value`, `marks spill
 formulas as dynamic arrays and never caches #NAME?`, `types error results and keeps text that
 spells an error as text`; (unit, `packages/sheets-core/tests/array-formulas.test.ts`) `reads
 single-quoted and spaced attributes, and turns a formula without a result into #NAME?`,
-  `counts an empty stored value as no result`; (CLI, `packages/cli/tests/licences.test.ts`) `the
+  `counts an empty stored value as no result, except an empty text`; (CLI, `packages/cli/tests/licences.test.ts`) `the
 licence list carries both IronCalc licence texts the spreadsheet WebAssembly needs`, `the
 licence list carries every other Rust crate and the Rust standard library in the spreadsheet
 WebAssembly`; (unit,

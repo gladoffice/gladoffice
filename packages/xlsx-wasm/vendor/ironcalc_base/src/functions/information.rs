@@ -119,9 +119,13 @@ impl<'a> Model<'a> {
                 CalcResult::Boolean(true)
             }
             Node::FunctionKind { kind, args: _ } => CalcResult::Boolean(kind.returns_reference()),
-            // GladOffice: a computed LET value answers as its expression would
-            node @ Node::WrongVariableKind(_) => {
-                CalcResult::Boolean(super::gladoffice::let_is_reference(node).unwrap_or(false))
+            // GladOffice: a computed LET value is a reference when its value is one (computed
+            // once anyway): `INDIRECT("Missing!A1")` resolved none
+            node @ Node::WrongVariableKind(_) if super::gladoffice::is_let_value(node) => {
+                CalcResult::Boolean(matches!(
+                    self.evaluate_node_in_context(node, cell),
+                    CalcResult::Range { .. }
+                ))
             }
             _ => CalcResult::Boolean(false),
         }

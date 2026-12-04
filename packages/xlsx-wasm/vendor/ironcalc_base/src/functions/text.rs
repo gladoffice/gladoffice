@@ -3,16 +3,43 @@
 use crate::{
     calc_result::CalcResult,
     constants::{LAST_COLUMN, LAST_ROW},
-    expressions::{parser::Node, token::Error, types::CellReferenceIndex},
+    expressions::{
+        parser::{ArrayNode, Node},
+        token::Error,
+        types::CellReferenceIndex,
+    },
     formatter::format::{format_number, parse_formatted_number},
     model::Model,
     number_format::to_precision,
 };
 
 use super::{
+    gladoffice::{text_too_long, text_units, TextBudget, MAX_TEXT},
     text_util::{substitute, text_after, text_before, Case},
     util::from_wildcard_to_regex,
 };
+
+/// GladOffice: counts the TEXTJOIN values collected since the last call, each with the
+/// delimiter before it, so the joined text is measured before it is built.
+fn joined_fits(
+    budget: &mut TextBudget,
+    values: &[String],
+    counted: &mut usize,
+    delimiters: &[String],
+) -> bool {
+    while *counted < values.len() {
+        let index = *counted;
+        let delimiter = match index {
+            0 => "",
+            _ => delimiters[(index - 1) % delimiters.len()].as_str(),
+        };
+        if !(budget.take_text(delimiter) && budget.take_text(&values[index])) {
+            return false;
+        }
+        *counted += 1;
+    }
+    true
+}
 
 /// Finds the first instance of 'search_for' in text starting at char index start
 fn find(search_for: &str, text: &str, start: usize) -> Option<i32> {
@@ -54,18 +81,24 @@ fn search(search_for: &str, text: &str, start: usize) -> Option<i32> {
 
 impl<'a> Model<'a> {
     pub(crate) fn fn_concat(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
+        // GladOffice: appended in place, each piece counted first (TextBudget); the text
+        // was copied whole for every piece
         let mut result = "".to_string();
+        let mut budget = TextBudget::default();
+        let mut append = |result: &mut String, piece: &str| {
+            let fits = budget.take_text(piece);
+            if fits {
+                result.push_str(piece);
+            }
+            fits
+        };
         for arg in args {
-            match self.evaluate_node_in_context(arg, cell) {
-                CalcResult::String(value) => result = format!("{result}{value}"),
-                CalcResult::Number(value) => result = format!("{result}{value}"),
-                CalcResult::EmptyCell | CalcResult::EmptyArg => {}
+            let fits = match self.evaluate_node_in_context(arg, cell) {
+                CalcResult::String(value) => append(&mut result, &value),
+                CalcResult::Number(value) => append(&mut result, &format!("{value}")),
+                CalcResult::EmptyCell | CalcResult::EmptyArg => true,
                 CalcResult::Boolean(value) => {
-                    if value {
-                        result = format!("{result}TRUE");
-                    } else {
-                        result = format!("{result}FALSE");
-                    }
+                    append(&mut result, if value { "TRUE" } else { "FALSE" })
                 }
                 error @ CalcResult::Error { .. } => return error,
                 CalcResult::Range { left, right } => {
@@ -78,25 +111,21 @@ impl<'a> Model<'a> {
                     }
                     for row in left.row..(right.row + 1) {
                         for column in left.column..(right.column + 1) {
-                            match self.evaluate_cell(CellReferenceIndex {
+                            let fits = match self.evaluate_cell(CellReferenceIndex {
                                 sheet: left.sheet,
                                 row,
                                 column,
                             }) {
-                                CalcResult::String(value) => {
-                                    result = format!("{result}{value}");
+                                CalcResult::String(value) => append(&mut result, &value),
+                                CalcResult::Number(value) => {
+                                    append(&mut result, &format!("{value}"))
                                 }
-                                CalcResult::Number(value) => result = format!("{result}{value}"),
                                 CalcResult::Boolean(value) => {
-                                    if value {
-                                        result = format!("{result}TRUE");
-                                    } else {
-                                        result = format!("{result}FALSE");
-                                    }
+                                    append(&mut result, if value { "TRUE" } else { "FALSE" })
                                 }
                                 error @ CalcResult::Error { .. } => return error,
-                                CalcResult::EmptyCell | CalcResult::EmptyArg => {}
-                                CalcResult::Range { .. } => {}
+                                CalcResult::EmptyCell | CalcResult::EmptyArg => true,
+                                CalcResult::Range { .. } => true,
                                 CalcResult::Array(_) => {
                                     return CalcResult::Error {
                                         error: Error::NIMPL,
@@ -104,9 +133,13 @@ impl<'a> Model<'a> {
                                         message: "Arrays not supported yet".to_string(),
                                     }
                                 }
+                            };
+                            if !fits {
+                                return text_too_long(cell);
                             }
                         }
                     }
+                    true
                 }
                 CalcResult::Array(_) => {
                     return CalcResult::Error {
@@ -116,6 +149,9 @@ impl<'a> Model<'a> {
                     }
                 }
             };
+            if !fits {
+                return text_too_long(cell);
+            }
         }
         CalcResult::String(result)
     }
@@ -767,18 +803,6 @@ impl<'a> Model<'a> {
             Ok(f) => f.floor() as i32,
             Err(s) => return s,
         };
-        let text_len = text.len() as i32;
-
-        // We normally don't follow Excel's sometimes archaic size's restrictions
-        // But this might be a security issue
-        // GladOffice: multiplied in 64 bits (`REPT("xx",2E9)` wrapped past the check in 32)
-        if text_len as i64 * number_times as i64 > 32767 {
-            return CalcResult::Error {
-                error: Error::VALUE,
-                origin: cell,
-                message: "number times too high".to_string(),
-            };
-        }
         if number_times < 0 {
             return CalcResult::Error {
                 error: Error::VALUE,
@@ -788,6 +812,12 @@ impl<'a> Model<'a> {
         }
         if number_times == 0 {
             return CalcResult::String("".to_string());
+        }
+        // GladOffice: Excel's limit in UTF-16 units, predicted before repeating (upstream
+        // counted UTF-8 bytes in 32 bits: `REPT(UNICHAR(30028),12000)` was refused, `REPT("xx",2E9)`
+        // wrapped past the check)
+        if !TextBudget::default().take(text_units(&text).saturating_mul(number_times as usize)) {
+            return text_too_long(cell);
         }
         CalcResult::String(text.repeat(number_times as usize))
     }
@@ -1003,14 +1033,87 @@ impl<'a> Model<'a> {
         }
     }
 
+    /// GladOffice: TEXTJOIN's delimiter: one text, or every value of a range or an array in
+    /// order (an empty cell is an empty delimiter), used in turn.
+    fn textjoin_delimiters(
+        &mut self,
+        node: &Node,
+        cell: CellReferenceIndex,
+    ) -> Result<Vec<String>, CalcResult> {
+        let as_text = |value: CalcResult| -> Result<String, CalcResult> {
+            match value {
+                CalcResult::String(s) => Ok(s),
+                CalcResult::Number(f) => Ok(format!("{f}")),
+                CalcResult::Boolean(b) => Ok(if b { "TRUE" } else { "FALSE" }.to_string()),
+                error @ CalcResult::Error { .. } => Err(error),
+                _ => Ok(String::new()),
+            }
+        };
+        let mut list = Vec::new();
+        let mut budget = TextBudget::default();
+        let mut push = |list: &mut Vec<String>, text: String| {
+            let fits = budget.take_text(&text);
+            list.push(text);
+            fits
+        };
+        match self.evaluate_node_in_context(node, cell) {
+            CalcResult::Range { left, right } => {
+                if left.sheet != right.sheet
+                    || (right.row - left.row + 1) as i64 * (right.column - left.column + 1) as i64
+                        > MAX_TEXT as i64
+                {
+                    return Err(CalcResult::new_error(
+                        Error::VALUE,
+                        cell,
+                        "Delimiter range too large".to_string(),
+                    ));
+                }
+                for row in left.row..=right.row {
+                    for column in left.column..=right.column {
+                        let value = self.evaluate_cell(CellReferenceIndex {
+                            sheet: left.sheet,
+                            row,
+                            column,
+                        });
+                        if !push(&mut list, as_text(value)?) {
+                            return Err(text_too_long(cell));
+                        }
+                    }
+                }
+            }
+            CalcResult::Array(rows) => {
+                for value in rows.into_iter().flatten() {
+                    let text = match value {
+                        ArrayNode::String(s) => s,
+                        ArrayNode::Number(f) => format!("{f}"),
+                        ArrayNode::Boolean(b) => if b { "TRUE" } else { "FALSE" }.to_string(),
+                        ArrayNode::Error(error) => {
+                            return Err(CalcResult::new_error(error, cell, String::new()))
+                        }
+                    };
+                    if !push(&mut list, text) {
+                        return Err(text_too_long(cell));
+                    }
+                }
+            }
+            value => list.push(self.cast_to_string(value, cell)?),
+        }
+        if list.is_empty() {
+            list.push(String::new());
+        }
+        Ok(list)
+    }
+
     // TEXTJOIN(delimiter, ignore_empty, text1, [text2], …)
     pub(crate) fn fn_textjoin(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         let arg_count = args.len();
         if arg_count < 3 {
             return CalcResult::new_args_number_error(cell);
         }
-        let delimiter = match self.get_string(&args[0], cell) {
-            Ok(s) => s,
+        // GladOffice: a list of delimiters (a range or an array) is used in turn, as Excel
+        // does (`TEXTJOIN({",","/"},TRUE,"a","b","c")` is `a,b/c`)
+        let delimiters = match self.textjoin_delimiters(&args[0], cell) {
+            Ok(list) => list,
             Err(error) => return error,
         };
         let ignore_empty = match self.get_boolean(&args[1], cell) {
@@ -1018,6 +1121,8 @@ impl<'a> Model<'a> {
             Err(error) => return error,
         };
         let mut values = Vec::new();
+        let mut budget = TextBudget::default();
+        let mut counted = 0;
         for arg in &args[2..] {
             match self.evaluate_node_in_context(arg, cell) {
                 CalcResult::Number(value) => values.push(format!("{value}")),
@@ -1090,6 +1195,10 @@ impl<'a> Model<'a> {
                                     }
                                 }
                             }
+                            // GladOffice: counted as each cell is read
+                            if !joined_fits(&mut budget, &values, &mut counted, &delimiters) {
+                                return text_too_long(cell);
+                            }
                         }
                     }
                 }
@@ -1117,7 +1226,16 @@ impl<'a> Model<'a> {
                 }
             };
         }
-        let result = values.join(&delimiter);
+        if !joined_fits(&mut budget, &values, &mut counted, &delimiters) {
+            return text_too_long(cell);
+        }
+        let mut result = String::new();
+        for (index, value) in values.iter().enumerate() {
+            if index > 0 {
+                result.push_str(&delimiters[(index - 1) % delimiters.len()]);
+            }
+            result.push_str(value);
+        }
         CalcResult::String(result)
     }
 
@@ -1148,6 +1266,21 @@ impl<'a> Model<'a> {
             // means every instance is replaced
             None
         };
+        // GladOffice: the result's length predicted before it is built (one marker in a long
+        // text replaced by a paragraph could build gigabytes before the limit was checked)
+        if !old_text.is_empty() {
+            let found = text.matches(old_text.as_str()).count();
+            let replaced = match instance_num {
+                Some(_) => found.min(1),
+                None => found,
+            };
+            let length = text_units(&text) - replaced * text_units(&old_text);
+            if !TextBudget::default()
+                .take(length.saturating_add(replaced.saturating_mul(text_units(&new_text))))
+            {
+                return text_too_long(cell);
+            }
+        }
         if let Some(num) = instance_num {
             if num < 1 {
                 return CalcResult::Error {
@@ -1173,11 +1306,16 @@ impl<'a> Model<'a> {
             return CalcResult::new_args_number_error(cell);
         }
         let mut text_array = Vec::new();
+        // GladOffice: counted as it is collected (TextBudget)
+        let mut budget = TextBudget::default();
         for arg in args {
             let text = match self.get_string(arg, cell) {
                 Ok(s) => s,
                 Err(error) => return error,
             };
+            if !budget.take_text(&text) {
+                return text_too_long(cell);
+            }
             text_array.push(text)
         }
         CalcResult::String(text_array.join(""))
