@@ -117,10 +117,16 @@ stay in `parts/docProps/core.xml` and its company in `parts/docProps/app.xml`.
 - **What Excel cannot hold.** `license`, `licenseText`, `source`, the authors' roles and the
   further languages have no place in an `.xlsx`: the `.xlsx` the file decodes to leaves them
   out. Excel holds lists as one string, so a save keeps the richer values of the version it
-  saves over (`xlsxToGladsheet(xlsx, {previous})`), or of the `info` option it is given, where
-  Excel's say the same: the roles when the names are the same, the keywords, the further
-  languages when the primary one is the same, and `license`, `licenseText` and `source`. A
-  value the `.xlsx` changed wins ([README.md](README.md), Common metadata, In other formats).
+  saves over (`xlsxToGladsheet(xlsx, {previous})`) where Excel's say the same: the roles when
+  the names are the same, the keywords, the further languages when the primary one is the
+  same, and `license`, `licenseText` and `source`. A value the `.xlsx` changed wins
+  ([README.md](README.md), Common metadata, In other formats).
+- **The Info as set.** The `info` option (`xlsxToGladsheet(xlsx, {info})`: the Info the
+  editor's Document properties or a `setDocumentInfo` set) is the one writer of the Info: its
+  fields go into `info` as they are, never through Excel's strings (a keyword `Paris, France`
+  stays one keyword), and `core.xml`'s elements of those fields are dropped (the reader writes
+  them back); a field it does not give is lifted as above. The app's save and the CLI's
+  `sheet apply` both write through it.
 - **No times.** `info` has no created or modified time; `core.xml`'s created time stays where
   it is, and its modified time is not stored (normalisation 3).
 

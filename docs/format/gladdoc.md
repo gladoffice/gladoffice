@@ -124,10 +124,16 @@ stay in `parts/docProps/core.xml` and its company in `parts/docProps/app.xml`.
 - **What Word cannot hold.** `license`, `licenseText`, `source`, the authors' roles and the
   further languages have no place in a `.docx`: the `.docx` the file decodes to leaves them
   out. Word holds lists as one string, so a save keeps the richer values of the version it
-  saves over (`docxToGladdoc(docx, {previous})`), or of the `info` option it is given, where
-  Word's say the same: the roles when the names are the same, the keywords, the further
-  languages when the primary one is the same, and `license`, `licenseText` and `source`. A
-  value the `.docx` changed wins ([README.md](README.md), Common metadata, In other formats).
+  saves over (`docxToGladdoc(docx, {previous})`) where Word's say the same: the roles when
+  the names are the same, the keywords, the further languages when the primary one is the
+  same, and `license`, `licenseText` and `source`. A value the `.docx` changed wins
+  ([README.md](README.md), Common metadata, In other formats).
+- **The Info as set.** The `info` option (`docxToGladdoc(docx, {info})`: the Info the
+  editor's Document properties or a `setDocumentInfo` set) is the one writer of the Info: its
+  fields go into `info` as they are, never through Word's strings (a keyword `Paris, France`
+  stays one keyword), and `core.xml`'s elements of those fields are dropped (the reader writes
+  them back); a field it does not give is lifted as above. The app's save and the CLI's
+  `docs apply` both write through it.
 - **No times.** `info` has no created or modified time; `core.xml`'s created time stays where
   it is, and its modified time is not stored (normalisation 6).
 

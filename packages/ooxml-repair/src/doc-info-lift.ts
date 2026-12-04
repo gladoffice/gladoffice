@@ -42,7 +42,8 @@ function fieldEls(root: XEl, place: DocInfoPlace): XEl[] {
   return kidsEl(root).filter((e) => {
     const i = e.name.indexOf(':')
     return (
-      e.name.slice(i + 1) === place.name && nsOf(i < 0 ? '' : e.name.slice(0, i), e, root) === place.ns
+      e.name.slice(i + 1) === place.name &&
+      nsOf(i < 0 ? '' : e.name.slice(0, i), e, root) === place.ns
     )
   })
 }
@@ -70,8 +71,11 @@ function valid(meta: Metadata): boolean {
  * field kept in `info` when it is the field's only one, has no attributes and no child
  * elements, is not empty, and `info` gives back exactly its text; any other element stays, and
  * its field is not in `info`. Without a part, `info` is what `rich` has that Office cannot hold.
+ * `given`: `rich` is the Info as the editor or a setDocumentInfo set it, so its fields are
+ * written as they are, with no trip through Office's strings, and the part's elements of those
+ * fields go (the reader writes them back); the fields it does not give are lifted as above.
  */
-export function liftCoreInfo(core: XEl | undefined, rich?: Metadata): Metadata {
+export function liftCoreInfo(core: XEl | undefined, rich?: Metadata, given = false): Metadata {
   const found = new Map<(typeof LIFTED_FIELDS)[number], { el: XEl; value: string }>()
   for (const field of core ? LIFTED_FIELDS : []) {
     const els = fieldEls(core!, DOC_INFO_PLACES[field])
@@ -81,12 +85,18 @@ export function liftCoreInfo(core: XEl | undefined, rich?: Metadata): Metadata {
     if (value) found.set(field, { el: e, value })
   }
   const flat = fromOfficeValues(Object.fromEntries([...found].map(([f, v]) => [f, v.value])))
-  const info: Metadata = cleanMetadata(rich ? keepRicherMetadata(flat, rich) : flat)
+  const set = given && rich ? cleanMetadata(rich) : {}
+  const info: Metadata = cleanMetadata(
+    !rich ? flat : given ? { ...flat, ...set } : keepRicherMetadata(flat, rich),
+  )
   const back = toOfficeValues(info)
   for (const field of LIFTED_FIELDS) {
     const at = found.get(field)
     const key = META_FIELD[field]
-    if (at && back[field] === at.value && valid({ [key]: info[key] })) {
+    if (set[key] !== undefined) {
+      const gone = new Set<unknown>(core ? fieldEls(core, DOC_INFO_PLACES[field]) : [])
+      if (core) core.kids = core.kids.filter((k) => !gone.has(k))
+    } else if (at && back[field] === at.value && valid({ [key]: info[key] })) {
       core!.kids = core!.kids.filter((k) => k !== at.el)
     } else delete info[key]
   }
@@ -158,5 +168,8 @@ export function storedDocInfo(
   core: XEl | undefined,
   app: XEl | undefined,
 ): DocInfo {
-  return cleanDocInfo({ ...fromOfficeValues(officeValues(core, app)), ...cleanMetadata(info ?? {}) })
+  return cleanDocInfo({
+    ...fromOfficeValues(officeValues(core, app)),
+    ...cleanMetadata(info ?? {}),
+  })
 }

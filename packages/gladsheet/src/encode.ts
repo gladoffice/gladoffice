@@ -20,9 +20,9 @@ export interface EncodeOptions {
   /** write the `cache/<sid>.tsv` sidecar from the xlsx's cached values */
   cache?: boolean
   /**
-   * the workbook's Info as the editor or the CLI holds it: what Excel cannot hold (roles,
-   * license, source, further languages) is kept where the xlsx says the same (default: the
-   * previous version's `info`)
+   * the workbook's Info as the editor or the CLI set it, written into `info` as it is, with
+   * what Excel cannot hold (roles, license, source, further languages, keywords with a comma).
+   * Without it, the previous version's `info` is kept where the xlsx says the same.
    */
   info?: Metadata
 }
@@ -38,7 +38,13 @@ export function xlsxToGladsheet(xlsx: Uint8Array, options: EncodeOptions = {}): 
     } catch {
       // previous files that do not read give no ids (a first import)
     }
-  const r = readXlsx(xlsx, !!options.cache, prev?.styles ?? new Map(), options.info ?? prev?.info)
+  const r = readXlsx(
+    xlsx,
+    !!options.cache,
+    prev?.styles ?? new Map(),
+    options.info ?? prev?.info,
+    !!options.info,
+  )
   assignSheetIds(r.wb.sheets, prev?.sheets ?? []).forEach((p, s) => assignRowIds(s as Sheet, p))
   const sheets = r.wb.sheets as Sheet[]
   const name = options.name ?? prev?.name

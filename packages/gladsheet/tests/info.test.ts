@@ -98,7 +98,9 @@ describe('the Info of a .gladsheet', () => {
     expect(refused((j) => (j.info.authors = [{ name: 'A', role: 'a b' }]))?.message).toContain(
       'info.authors[0].role is not valid',
     )
-    expect(refused((j) => (j.info.language = 'en'))?.message).toContain('info.language is not valid')
+    expect(refused((j) => (j.info.language = 'en'))?.message).toContain(
+      'info.language is not valid',
+    )
     expect(() => readGladsheetInfo(withJson(files, (j) => (j.info = 'x')))).toThrow(/info/)
     const newer = withJson(files, (j) => ((j.minor = 1), (j.info.colour = 'red')))
     expect(checkGladsheet(newer).filter((i) => i.severity === 'error')).toEqual([])
@@ -117,8 +119,22 @@ describe('the Info of a .gladsheet', () => {
       ...FULL,
       title: 'Orders 2027',
     })
-    const given = { ...FULL, license: 'MIT', authors: [{ name: 'Jane Doe' }, { name: 'Ann Lee', role: 'translator' }] }
+    const given = {
+      ...FULL,
+      license: 'MIT',
+      authors: [{ name: 'Jane Doe' }, { name: 'Ann Lee', role: 'translator' }],
+    }
     expect(json(xlsxToGladsheet(office, { previous: files, info: given })).info).toEqual(given)
+    // and is written as set, whatever Excel's strings say; core.xml keeps none of its fields
+    const set = { keywords: ['Paris, France', 'x'], authors: [{ name: 'Bo', role: 'editor' }] }
+    const exact = xlsxToGladsheet(office, { info: set })
+    expect(json(exact).info).toEqual({
+      title: 'Order book',
+      description: 'Orders of the year',
+      ...set,
+      language: ['de-DE'],
+    })
+    expect(core(exact)).not.toMatch(/cp:keywords|dc:creator/)
     // without either, only what Excel holds; keywords that hold a comma stay in core.xml
     const flat = xlsxToGladsheet(office)
     expect(json(flat).info).toEqual({
