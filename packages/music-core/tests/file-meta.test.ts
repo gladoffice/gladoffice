@@ -145,6 +145,17 @@ describe('song metadata', () => {
     expect(newer).toEqual({ schema: 2, minor: 2 })
     expect(doc.meta).toEqual({ title: 'A', keywords: ['x'] })
   })
+
+  it("a newer minor's unknown key inside an author is ignored; a bad name is not", () => {
+    const authors = [{ name: 'Ana', future: 1 }]
+    expect(readMusicFile(fileWith({ title: 'A', authors }, 2)).doc.meta.authors).toEqual([
+      { name: 'Ana' },
+    ])
+    expect(fileError(fileWith({ title: 'A', authors }))).toMatch(/^meta\.authors\[0\]\.future: /)
+    expect(fileError(fileWith({ title: 'A', authors: [{ name: '' }] }, 2))).toMatch(
+      /^meta\.authors\[0\]\.name: /,
+    )
+  })
 })
 
 describe('setMeta', () => {

@@ -112,7 +112,10 @@ export function readMusicMeta(raw: unknown, newer: boolean): { meta: MusicMeta }
       delete rest[key]
     }
   let bad: string | undefined
-  const meta = readMetadata(rest, (path) => void (bad ??= path))
+  // a newer minor may add keys inside an author: ignored like its other unknown keys
+  const meta = readMetadata(rest, (path, unknown) => {
+    if (!(newer && unknown)) bad ??= path
+  })
   if (bad !== undefined)
     return { message: 'not valid (docs/format/README.md, Common metadata)', at: `meta.${bad}` }
   let record: Transcription | undefined
