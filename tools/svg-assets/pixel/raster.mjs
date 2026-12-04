@@ -34,7 +34,7 @@ function merged(names) {
  * moves, every frame once in file order.
  * @param {{ clips: Record<string, string[]>, frames: { name: string }[] }} asset
  */
-export function clipFrames(asset) {
+function clipFrames(asset) {
   for (const names of Object.values(asset.clips)) {
     const frames = merged(names)
     if (frames.length > 1) return frames
@@ -47,7 +47,7 @@ export function clipFrames(asset) {
  * an APNG for an animated asset (`clipFrames`). Returns `{ png, frames }`, `frames` the APNG
  * frames, or one for a still.
  */
-export function assetPicture(asset, palette) {
+function assetPicture(asset, palette) {
   const colours = paletteColours(palette)
   const [width, height] = asset.grid
   const rgbaOf = (frame) =>

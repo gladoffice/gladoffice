@@ -7,11 +7,6 @@ export interface PixelPictureFrame {
   slots: number
 }
 
-export function clipFrames(asset: PixelAsset): PixelPictureFrame[]
-export function assetPicture(
-  asset: PixelAsset,
-  palette: unknown,
-): { png: Buffer; frames: PixelPictureFrame[] }
 export function rasterPx(
   text: string,
   palettes: PixelPalettes,
