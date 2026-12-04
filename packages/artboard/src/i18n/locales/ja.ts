@@ -280,17 +280,14 @@ export default {
   'Slide {n} of {count}': 'スライド{n} / {count}',
   'Elapsed time': '経過時間',
   'Restart timer': 'タイマーをリセット',
-  'Drag the audience window to the projector and press F there for full screen':
-    '聴衆用ウィンドウをプロジェクターにドラッグし、そこでFキーを押すと全画面表示になります',
-  'Press F for full screen': 'Fキーで全画面表示',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'スライドショーを終了',
   'Next slide': '次のスライド',
   'End of slides': 'スライドショーの最後です',
   'Smaller text': '文字を小さく',
   'Larger text': '文字を大きく',
   'No notes for this slide': 'このスライドにノートはありません',
-  'Allow pop-ups to show the slides to your audience':
-    '聴衆にスライドを表示するには、ポップアップを許可してください',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': '編集できるスライド(.pptx)',
   '{count} elements could not be exported to PowerPoint':

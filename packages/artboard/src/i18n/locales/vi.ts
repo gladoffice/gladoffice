@@ -281,17 +281,14 @@ export default {
   'Slide {n} of {count}': 'Trang chiếu {n} trên {count}',
   'Elapsed time': 'Thời gian đã trôi qua',
   'Restart timer': 'Đặt lại bộ đếm giờ',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Kéo cửa sổ dành cho khán giả sang máy chiếu rồi nhấn F ở đó để chuyển sang toàn màn hình',
-  'Press F for full screen': 'Nhấn F để xem toàn màn hình',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Kết thúc trình chiếu',
   'Next slide': 'Trang chiếu tiếp theo',
   'End of slides': 'Hết trang chiếu',
   'Smaller text': 'Chữ nhỏ hơn',
   'Larger text': 'Chữ lớn hơn',
   'No notes for this slide': 'Trang chiếu này không có ghi chú',
-  'Allow pop-ups to show the slides to your audience':
-    'Hãy cho phép cửa sổ bật lên để hiển thị trang chiếu cho khán giả',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Trang chiếu có thể chỉnh sửa (.pptx)',
   '{count} elements could not be exported to PowerPoint':

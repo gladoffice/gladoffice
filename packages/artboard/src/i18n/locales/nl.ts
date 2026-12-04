@@ -283,17 +283,14 @@ export default {
   'Slide {n} of {count}': 'Dia {n} van {count}',
   'Elapsed time': 'Verstreken tijd',
   'Restart timer': 'Timer opnieuw starten',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Sleep het venster voor het publiek naar de beamer en druk daar op F voor volledig scherm',
-  'Press F for full screen': 'Druk op F voor volledig scherm',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Diavoorstelling beëindigen',
   'Next slide': 'Volgende dia',
   'End of slides': 'Einde van de dia’s',
   'Smaller text': 'Kleinere tekst',
   'Larger text': 'Grotere tekst',
   'No notes for this slide': 'Geen notities voor deze dia',
-  'Allow pop-ups to show the slides to your audience':
-    'Sta pop-ups toe om de dia’s aan je publiek te tonen',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Bewerkbare dia’s (.pptx)',
   '{count} elements could not be exported to PowerPoint':

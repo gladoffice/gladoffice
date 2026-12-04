@@ -564,3 +564,46 @@ describe('Rehearse Timings', () => {
     expect(editor.doc.pages.map((p) => p.advanceAfter)).toEqual([undefined, undefined])
   })
 })
+
+// docs/spec/editors/presentation.md, Presenter view (Starting from Present, Focus)
+describe('the show and the page', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(document.documentElement, 'requestFullscreen')
+    Reflect.deleteProperty(document, 'fullscreenElement')
+    Reflect.deleteProperty(document, 'exitFullscreen')
+    ui.presenter = false
+  })
+
+  it('Present puts the whole page full screen and Alt+F5 keeps it', () => {
+    const full = vi.fn(() => Promise.resolve())
+    document.documentElement.requestFullscreen = full
+    const exit = vi.fn(() => Promise.resolve())
+    document.exitFullscreen = exit
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    present(3, 1)
+    expect(full).toHaveBeenCalledTimes(1)
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      value: document.documentElement,
+    })
+    // the hand-off asks for no full screen and leaves none: the key press opens the window
+    key('F5', { altKey: true })
+    expect(ui.presenter).toBe(true)
+    expect(full).toHaveBeenCalledTimes(1)
+    expect(exit).not.toHaveBeenCalled()
+    expect(open).toHaveBeenCalledTimes(1)
+  })
+
+  it('the show takes the keys from a field that had the focus', () => {
+    const notes = document.body.appendChild(document.createElement('textarea'))
+    notes.focus()
+    present(3)
+    expect(document.activeElement).not.toBe(notes)
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    )
+    flushSync()
+    expect(shown()).toBe('2 / 3')
+    expect(notes.value).toBe('')
+  })
+})

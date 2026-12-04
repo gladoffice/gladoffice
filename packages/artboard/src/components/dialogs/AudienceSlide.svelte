@@ -9,26 +9,32 @@
   import type { ShowStep } from '../show/stage'
   import type { ShowTools } from '../show/tools.svelte'
   import { fieldKey } from '../../calc/live.svelte'
+  import { audienceFullScreen } from '../show/presenter-launch'
 
   /**
-   * What the audience sees in its own window during presenter view: the current slide,
-   * scaled to fit, on black, playing in step with the presenter's. Keys and the wheel in this
-   * window steer the talk too.
+   * What the audience sees during presenter view, on the editor's own page (in its window
+   * until a click or F puts it full screen): the current slide, scaled to fit, on black,
+   * playing in step with the presenter window's. Keys and the wheel here steer the talk too
+   * (docs/spec/editors/presentation.md, Presenter view).
    */
   let {
     show,
-    win,
     onKey,
     onWheel,
+    onplayed,
+    onPresenter,
     tools,
     motion = 'full',
     number = 0,
   }: {
     show: ShowStep
-    win: Window
     onKey: (event: KeyboardEvent) => void
     /** the mouse wheel steers the talk too; `stop` is where a scroller search ends */
     onWheel?: (event: WheelEvent, stop: Element) => void
+    /** the page and its automatic steps played (Advance Slide › After counts from here) */
+    onplayed?: () => void
+    /** no presenter window is open: "Open presenter view" opens one */
+    onPresenter?: () => void
     /** the presenter's ink, laser and blank screen, mirrored */
     tools?: ShowTools
     /** the show's motion level and its number in the session (as the presenter's slide) */
@@ -36,14 +42,13 @@
     number?: number
   } = $props()
 
-  // the window is fixed for this component's life
-  let size = $state(untrack(() => ({ w: win.innerWidth || 1280, h: win.innerHeight || 720 })))
+  let size = $state({ w: window.innerWidth || 1280, h: window.innerHeight || 720 })
   const page = $derived(show.doc.pages[show.index]!)
   const height = $derived(pageHeight(show.doc, page))
   const scale = $derived(Math.min(size.w / show.doc.width, size.h / height))
 
-  /** "Press F for full screen": shown a few seconds on open and on pointer moves */
-  let fullscreen = $state(untrack(() => !!win.document.fullscreenElement))
+  /** "Click or press F for full screen": shown a few seconds on open and on pointer moves */
+  let fullscreen = $state(untrack(() => !!document.fullscreenElement))
   let hint = $state(true)
   let hintTimer: ReturnType<typeof setTimeout> | undefined
   const showHint = () => {
@@ -53,42 +58,55 @@
   }
   $effect(() => {
     showHint()
-    const onFullscreen = () => (fullscreen = !!win.document.fullscreenElement)
-    win.document.addEventListener('fullscreenchange', onFullscreen)
-    win.addEventListener('pointermove', showHint)
+    const onFullscreen = () => (fullscreen = !!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', onFullscreen)
+    window.addEventListener('pointermove', showHint)
     return () => {
       clearTimeout(hintTimer)
-      win.document.removeEventListener('fullscreenchange', onFullscreen)
-      win.removeEventListener('pointermove', showHint)
+      document.removeEventListener('fullscreenchange', onFullscreen)
+      window.removeEventListener('pointermove', showHint)
     }
   })
 
+  let root: HTMLElement
   $effect(() => {
-    const onResize = () => (size = { w: win.innerWidth, h: win.innerHeight })
+    const onResize = () => (size = { w: window.innerWidth, h: window.innerHeight })
     const keys = (e: KeyboardEvent) => {
       // a key typed into a number input on the slide is the input's
       if (fieldKey(e)) return
-      if (e.key === 'f' || e.key === 'F') void win.document.documentElement.requestFullscreen?.()
-      else onKey(e)
+      if (e.key === 'f' || e.key === 'F') {
+        void audienceFullScreen(window)
+        e.preventDefault()
+        e.stopPropagation()
+      } else onKey(e)
     }
-    const wheel = (e: WheelEvent) => onWheel?.(e, win.document.body)
-    win.addEventListener('resize', onResize)
-    win.addEventListener('keydown', keys)
-    win.addEventListener('wheel', wheel, { passive: true })
+    // a click on the slides in the window puts them full screen (not on a button of its own)
+    const click = (e: MouseEvent) => {
+      if (!document.fullscreenElement && !(e.target as Element).closest?.('button'))
+        void audienceFullScreen(window)
+    }
+    const wheel = (e: WheelEvent) => onWheel?.(e, root)
+    root.addEventListener('click', click)
+    window.addEventListener('resize', onResize)
+    // first: the editor's own keys under the show never see these
+    window.addEventListener('keydown', keys, true)
+    window.addEventListener('wheel', wheel, { passive: true })
     return () => {
-      win.removeEventListener('resize', onResize)
-      win.removeEventListener('keydown', keys)
-      win.removeEventListener('wheel', wheel)
+      root.removeEventListener('click', click)
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('keydown', keys, true)
+      window.removeEventListener('wheel', wheel)
     }
   })
 </script>
 
 <div
+  bind:this={root}
   data-audience-slide
   data-index={show.index}
   style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:black;overflow:hidden"
 >
-  <ShowSlide step={show} {motion} show={number} {scale}>
+  <ShowSlide step={show} {motion} show={number} {scale} {onplayed}>
     {#if tools}<InkLayer {tools} page={page.id} width={show.doc.width} {height} />{/if}
   </ShowSlide>
   {#if tools && tools.screen !== 'none'}
@@ -98,27 +116,34 @@
       style:background={tools.screen === 'black' ? 'black' : 'white'}
     ></div>
   {/if}
+  <!-- chrome, so never printed -->
+  {#if onPresenter}
+    <button
+      type="button"
+      data-open-presenter
+      data-shown={hint}
+      class="open-presenter"
+      class:shown={hint}
+      onclick={onPresenter}>{t('Open presenter view')}</button
+    >
+  {/if}
   {#if !fullscreen}
-    <!-- the stylesheet is scoped to .gladoffice-artboard; chrome, so never printed -->
-    <div class="gladoffice-artboard" style="display:contents">
-      <div
-        data-fullscreen-hint
-        data-shown={hint}
-        aria-hidden={!hint}
-        class="fullscreen-hint"
-        class:shown={hint}
-      >
-        {t('Press F for full screen')}
-      </div>
+    <div
+      data-fullscreen-hint
+      data-shown={hint}
+      aria-hidden={!hint}
+      class="fullscreen-hint"
+      class:shown={hint}
+    >
+      {t('Click or press F for full screen')}
     </div>
   {/if}
 </div>
 
 <style>
-  .fullscreen-hint {
-    pointer-events: none;
+  .fullscreen-hint,
+  .open-presenter {
     position: absolute;
-    inset-inline-end: 1rem;
     bottom: 1rem;
     border-radius: calc(infinity * 1px);
     background-color: color-mix(in oklab, var(--color-scrim) 75%, transparent);
@@ -130,8 +155,24 @@
     opacity: 0%;
   }
 
+  .fullscreen-hint {
+    pointer-events: none;
+    inset-inline-end: 1rem;
+  }
+
+  .open-presenter {
+    inset-inline-start: 1rem;
+    cursor: pointer;
+  }
+
+  /* a keyboard user who reaches it sees it */
+  .open-presenter:focus-visible {
+    opacity: 100%;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    .fullscreen-hint {
+    .fullscreen-hint,
+    .open-presenter {
       transition-property: opacity;
       transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
       transition-duration: 700ms;
@@ -139,7 +180,8 @@
   }
 
   @media print {
-    .fullscreen-hint {
+    .fullscreen-hint,
+    .open-presenter {
       display: none;
     }
   }

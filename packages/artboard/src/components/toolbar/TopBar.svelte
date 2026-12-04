@@ -16,7 +16,7 @@
   import Popover from '../ui/Popover.svelte'
   import { ui } from '../uiState.svelte'
   import { preview } from '../responsive/preview.svelte'
-  import { startShow } from '../actions'
+  import { startPresenter, startShow } from '../actions'
   import { saveAsTemplate } from '../panels/myTemplates.svelte'
   import { annotate } from '../../annotate/state.svelte'
   import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
@@ -277,7 +277,7 @@
                 data-command="toolbar.top.Presenter view"
                 onclick={() => {
                   close()
-                  ui.presenter = true
+                  startPresenter()
                 }}>{t('Presenter view')}</button
               >
               <div class="menu-divider" role="separator"></div>

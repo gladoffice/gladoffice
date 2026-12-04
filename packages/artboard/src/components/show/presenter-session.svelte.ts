@@ -1,0 +1,203 @@
+// SPDX-License-Identifier: Apache-2.0
+// The show of presenter view (docs/spec/editors/presentation.md, Presenter view): one source
+// of truth on the editor's page, which shows the slides to the audience; the presenter window
+// draws the same session (notes, next slide, timer, tools) and its controls drive it.
+import { untrack } from 'svelte'
+import { editor } from '../../store/editorStore.svelte'
+import { policyMotionLevel } from '../../animation/reduce'
+import { createSoundPlayer } from '../../sound/player'
+import { documentSounds, nearSounds } from '../../sound/sounds'
+import { hiddenNext, nextShown, pageHeight, showOrder, stepShown } from '../../utils/pages'
+import { CalcLive, fieldKey } from '../../calc/live.svelte'
+import { ui } from '../uiState.svelte'
+import { ShowTools, showMove, type ShowMove } from './tools.svelte'
+import { ShowWheel } from './wheel'
+import { showSession, showSounds, showTimeline, type ShowStep } from './stage'
+
+export class PresenterSession {
+  /** a custom show plays only its slides, in its order */
+  readonly order = untrack(() => showOrder(editor.doc, ui.customShow))
+  readonly show = $state<ShowStep>({
+    doc: untrack(() => editor.doc),
+    index: this.order?.[0] ?? untrack(() => editor.pageIndex),
+    nav: 'forward',
+    clicks: 0,
+  })
+  /** the motion level, read when the show starts (docs/spec/motion.md, 1.5 and 9.26) */
+  readonly motion = policyMotionLevel(untrack(() => editor.doc.motion?.policy))
+  /**
+   * the values typed into number inputs: this show's own, from the defaults, the same object
+   * in both windows (docs/spec/editors/presentation.md, Interactive slides)
+   */
+  readonly live = new CalcLive(() => this.show.doc)
+  readonly number = ++showSession.count
+  /** the pen, the laser and the blank screen: drawn in either window, shown on both */
+  readonly tools = new ShowTools()
+
+  readonly count = $derived(this.show.doc.pages.length)
+  readonly page = $derived(this.show.doc.pages[this.show.index]!)
+  /** the next and previous slides the talk shows (hidden ones are skipped); a show that
+   * loops until Esc goes on from its last slide to its first */
+  readonly nextIndex = $derived(
+    nextShown(this.show.doc.pages, this.show.index, !!this.show.doc.show?.loop, this.order),
+  )
+  readonly prevIndex = $derived(stepShown(this.show.doc.pages, this.show.index, -1, this.order))
+  // a looping show never ends: one slide alone comes round again
+  readonly next = $derived(
+    this.nextIndex === this.show.index && !this.show.doc.show?.loop
+      ? undefined
+      : this.show.doc.pages[this.nextIndex],
+  )
+  readonly timeline = $derived(showTimeline(this.show.doc, this.page, this.motion))
+  readonly height = $derived(pageHeight(this.show.doc, this.page))
+
+  /** the sounds play on this page, the audience's; the presenter window stays silent */
+  readonly #sounds = createSoundPlayer()
+  muted = $state(showSession.muted)
+  readonly #soundByKey = $derived(documentSounds(this.show.doc))
+  readonly #effects = showSounds(this.#sounds, this.motion, () => this.#soundByKey)
+
+  /** the talk's time: what ran before a pause, plus the run since */
+  #banked = 0
+  #since: number | null = Date.now()
+  elapsed = $state(0)
+  now = $state(Date.now())
+  timerPaused = $state(false)
+  readonly #timer: ReturnType<typeof setInterval>
+
+  /** Advance Slide › After: counted from when the page appeared, once its automatic steps played */
+  #advance: ReturnType<typeof setTimeout> | undefined
+  /** S or +: an automatic show waits until it is resumed */
+  #paused = false
+  #appeared = Date.now()
+  readonly #wheel = new ShowWheel()
+  readonly #end: (index: number) => void
+
+  /** `end`: the show ends at a slide (End show, Esc in either window) */
+  constructor(end: (index: number) => void) {
+    this.#end = end
+    this.#sounds.muted = showSession.muted
+    this.#timer = setInterval(() => {
+      this.now = Date.now()
+      this.elapsed = this.#banked + (this.#since === null ? 0 : this.now - this.#since)
+    }, 1000)
+  }
+
+  toggleMute = () => {
+    this.muted = !this.muted
+    showSession.muted = this.muted
+    this.#sounds.muted = this.muted
+    if (!this.muted) this.#sounds.prepare(nearSounds(this.show.doc, this.show.index))
+  }
+  toggleTimer = () => {
+    if (this.#since === null) this.#since = Date.now()
+    else {
+      this.#banked += Date.now() - this.#since
+      this.#since = null
+    }
+    this.timerPaused = this.#since === null
+  }
+  restartTimer = () => {
+    this.#banked = 0
+    this.#since = this.timerPaused ? null : Date.now()
+    this.elapsed = 0
+  }
+
+  /** a page comes in: going forward, its own sound and its automatic steps' sounds */
+  arrive = () => {
+    this.#effects.quiet()
+    clearTimeout(this.#advance)
+    this.#appeared = Date.now()
+    if (this.show.nav !== 'forward') return
+    this.#sounds.play(this.page.transitionSound)
+    this.#effects.steps(this.timeline.auto)
+  }
+  /** the page and its automatic steps played: Advance Slide › After starts counting */
+  played = () => {
+    const wait = this.page.advanceAfter
+    const shown = this.show.index
+    clearTimeout(this.#advance)
+    if (wait === undefined) return
+    const tick = (ms: number) => {
+      this.#advance = setTimeout(() => {
+        if (this.show.index !== shown) return
+        if (this.#paused || this.tools.tool !== 'arrow' || this.tools.screen !== 'none')
+          return tick(wait)
+        const clicks = this.show.clicks
+        this.forward()
+        // still on this slide (a build played): wait again
+        if (this.show.index === shown && this.show.clicks !== clicks) tick(wait)
+      }, ms)
+    }
+    tick(Math.max(0, wait - (Date.now() - this.#appeared)))
+  }
+  /** the slides shown and next are readied in idle time (sound-effects.md, Ready before they play) */
+  prepare = () => this.#sounds.prepare(nearSounds(this.show.doc, this.show.index))
+
+  go = (i: number, how: ShowStep['nav'] = i < this.show.index ? 'back' : 'forward') => {
+    const to = Math.max(0, Math.min(this.count - 1, i))
+    if (to === this.show.index) return
+    this.show.nav = how
+    this.show.clicks = 0
+    this.show.index = to
+    this.arrive()
+  }
+  /** the next click build in both windows, or the next page once the builds are used up */
+  forward = () => {
+    if (this.show.nav === 'forward' && this.show.clicks < this.timeline.clicks.length) {
+      this.#effects.steps(this.timeline.clicks[this.show.clicks])
+      this.show.clicks += 1
+    } else if (this.nextIndex !== this.show.index) this.go(this.nextIndex, 'forward')
+  }
+  end = () => this.#end(this.show.index)
+
+  /** what each of the keys' moves does; the wheel's steps are two of them */
+  readonly moves: Record<ShowMove, () => void> = {
+    next: () => this.forward(),
+    previous: () => this.go(this.prevIndex, 'back'),
+    first: () => this.go(stepShown(this.show.doc.pages, -1, 1, this.order)),
+    last: () => this.go(stepShown(this.show.doc.pages, this.show.doc.pages.length, -1, this.order)),
+    end: () => this.end(),
+    pause: () => (this.#paused = !this.#paused),
+    hidden: () => {
+      const at = hiddenNext(this.show.doc.pages, this.show.index, this.order)
+      if (at !== null) this.go(at, 'forward')
+    },
+  }
+
+  /** a key in either window */
+  onKey = (e: KeyboardEvent) => {
+    // a key typed into a number input on a slide is the input's
+    if (fieldKey(e)) return
+    if ((e.target as HTMLElement).closest?.('button') && (e.key === ' ' || e.key === 'Enter'))
+      return
+    if (this.tools.key(e, this.page.id)) {
+      e.preventDefault()
+      e.stopPropagation()
+      return
+    }
+    const move = showMove(e.key, !(e.ctrlKey || e.metaKey || e.altKey))
+    if (!move) return
+    this.moves[move]()
+    e.preventDefault()
+    e.stopPropagation()
+  }
+  /**
+   * the mouse wheel steps the show as PowerPoint's does (docs/spec/editors/design-slide-tools.md,
+   * Mouse wheel), in either window; the notes and the filmstrip scroll under it
+   */
+  onWheel = (e: WheelEvent, stop: Element) => {
+    const step = this.#wheel.step(e, stop)
+    if (!step) return
+    // any key brings a blanked screen back; so does a step
+    if (this.tools.screen !== 'none') this.tools.screen = 'none'
+    else this.moves[step]()
+  }
+
+  close() {
+    clearInterval(this.#timer)
+    this.#effects.quiet()
+    clearTimeout(this.#advance)
+    this.#sounds.close()
+  }
+}

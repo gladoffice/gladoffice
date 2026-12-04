@@ -282,17 +282,14 @@ export default {
   'Slide {n} of {count}': 'Слайд {n} из {count}',
   'Elapsed time': 'Прошедшее время',
   'Restart timer': 'Перезапустить таймер',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Перетащите окно для зрителей на проектор и нажмите в нём F, чтобы открыть его на весь экран',
-  'Press F for full screen': 'Нажмите F, чтобы развернуть на весь экран',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Завершить показ',
   'Next slide': 'Следующий слайд',
   'End of slides': 'Слайды закончились',
   'Smaller text': 'Уменьшить текст',
   'Larger text': 'Увеличить текст',
   'No notes for this slide': 'Нет заметок к этому слайду',
-  'Allow pop-ups to show the slides to your audience':
-    'Разрешите всплывающие окна, чтобы показывать слайды зрителям',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Редактируемые слайды (.pptx)',
   '{count} elements could not be exported to PowerPoint':

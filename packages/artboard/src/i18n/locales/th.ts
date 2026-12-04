@@ -280,16 +280,14 @@ export default {
   'Slide {n} of {count}': 'สไลด์ {n} จาก {count}',
   'Elapsed time': 'เวลาที่ผ่านไป',
   'Restart timer': 'เริ่มตัวจับเวลาใหม่',
-  'Drag the audience window to the projector and press F there for full screen':
-    'ลากหน้าต่างสำหรับผู้ชมไปยังโปรเจกเตอร์ แล้วกด F ที่หน้าต่างนั้นเพื่อแสดงเต็มหน้าจอ',
-  'Press F for full screen': 'กด F เพื่อแสดงเต็มหน้าจอ',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'สิ้นสุดการนำเสนอ',
   'Next slide': 'สไลด์ถัดไป',
   'End of slides': 'สิ้นสุดสไลด์',
   'Smaller text': 'ข้อความเล็กลง',
   'Larger text': 'ข้อความใหญ่ขึ้น',
   'No notes for this slide': 'ไม่มีบันทึกย่อสำหรับสไลด์นี้',
-  'Allow pop-ups to show the slides to your audience': 'อนุญาตป็อปอัปเพื่อแสดงสไลด์ให้ผู้ชมดู',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'สไลด์ที่แก้ไขได้ (.pptx)',
   '{count} elements could not be exported to PowerPoint':

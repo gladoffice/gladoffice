@@ -111,36 +111,120 @@ video sizes`.
   - the asset panels (templates, elements, text…) stay on the far left, closed when a
     deck opens;
   - Present shows the notes in a presenter view: current and next slide, notes, slide
-    number and elapsed time, with the audience view in its own window. The audience
-    window goes full screen with F pressed in that window (browsers allow full screen only
-    from a gesture in the window itself), so both windows say so (owner request,
-    2026-11-09):
-    - the presenter view's top bar, after the time of day, has one quiet line in muted
-      text, "Drag the audience window to the projector and press F there for full
-      screen"; it is not a control and hides on a narrow window;
-    - the audience window shows "Press F for full screen" small in its bottom corner for
-      a few seconds when it opens and again for a few seconds whenever the pointer moves,
-      then fades out (no fade when the reader asks for reduced motion); never while the
-      window is full screen, never in print or exports (it is chrome, not slide content).
-    - Acceptance: `the presenter view says how to put the audience window on the
-projector`, `the audience window hints at F for full screen and then fades it`,
-      `the hint comes back when the pointer moves`, `full screen shows no hint`; E2E
-      (queued): `the audience window hint shows on open and hides after a few seconds`.
-    - the presenter's current slide plays the show as the audience window does, step by
+    number and elapsed time in a window of its own, while the editor's page itself shows
+    the slides to the audience, full screen (owner request, 2026-12-04; it replaces the
+    2026-11-09 arrangement, where the editor's page became the presenter view and the
+    slides opened in a pop-up the presenter dragged to the projector and put full screen
+    with F):
+    - **Starting** (the Present menu's Presenter view, Alt+F5 in the editor or in the
+      show, and anything else that starts it, `startPresenter` in `components/actions.ts`):
+      the click or key press opens the presenter window (`popup`, 1280 × 720;
+      `components/show/presenter-launch.ts`), the one thing that needs that gesture, and the
+      page starts the show at once in its window, the slides filling the page, with a clear
+      prompt "Click or press F for full screen". The next click or F on the page puts it
+      full screen (owner decision, 2026-12-04, after the Claude review). One gesture cannot
+      buy both: full screen and `window.open` each use up the transient activation, so with
+      the browser's pop-up blocker on, full screen first leaves the pop-up blocked
+      (Chromium and Firefox), and the pop-up first leaves full screen refused. Checked with
+      Playwright 1.62 with the pop-up blocker on (Chromium without
+      `--disable-popup-blocking`, Firefox with `dom.disable_open_during_load`), 2026-12-04:
+      the pop-up in the first click and full screen in the second hold in Chromium, Firefox
+      and WebKit; a pop-up opened while the page is full screen (Alt+F5 from Present, the
+      fallback button) keeps full screen in Chromium and leaves it in Firefox and WebKit,
+      where the show goes on in the window with the prompt. The browser is not fought.
+    - **Starting from Present** (Alt+F5): Present puts the whole page full screen
+      (`document.documentElement`), so the hand-off keeps the same full-screen element and
+      asks for nothing; the key press opens the presenter window.
+    - **Two screens** (Window Management API, `window.getScreenDetails`, Chromium): only
+      when the desktop spans more than one screen (`screen.isExtended`), on the full-screen
+      click on the page (never on the first click, which opens the pop-up), the page asks for
+      the screens (the browser's permission prompt, the first time) and goes full screen on
+      the other screen (an external one first). Denied, unavailable, or the click's
+      activation used up while the prompt was open, it falls back without a word to full
+      screen on this screen, or stays in the window with the prompt for the next click. Once
+      the browser has listed the screens, a presenter window opened later (the next
+      Presenter view, "Open presenter view") opens over the whole of the current screen.
+      The choice is the pure `placeShow` (screens, current screen), so it is tested without
+      screens. The shell's Slides frame (only it) allows `window-management` with
+      `fullscreen`. The desktop app shows the same page in its webview and opens no native
+      window of its own for the show, so it follows the same arrangement through its webview
+      (a native two-window placement is not built; it would use `placeShow`).
+    - **One show, two views:** the page holds the show (`PresenterSession`,
+      `components/show/presenter-session.svelte.ts`); the presenter window is drawn by the
+      page's code into the pop-up, as the audience window was before, so there is one
+      source of truth. The presenter window's buttons, filmstrip, keys and wheel drive the
+      show; so do the keys and the wheel on the audience page (arrows, N, P, Space,
+      Home, End, B, W, the pen and laser keys, S, H, F for full screen). The audience page
+      shows the presenter's ink, laser and blank screen. The pop-up's `lang` and `dir`
+      follow a live language switch.
+    - **Focus:** when a show starts (Present or presenter view) a focused editor field
+      (speaker notes, a text being edited) is left and the slides page takes the focus, so
+      the keys move the show and never type into the document under it.
+    - **Ending:** Esc on the audience page ends the show and closes the presenter window,
+      except that with the pen or the laser it first puts the tool down, as in Present.
+      Full screen left with the page in front ends the show the same way (the browser keeps
+      Esc in full screen; where it lends Escape through Keyboard Lock, a held Esc leaves full
+      screen and the show goes on, as in Present); with the pen or laser it only puts the
+      tool down, with a number field focused it only leaves the field. Full screen left
+      while the presenter window has the focus or within a second of it opening does not
+      end the show. End show or Esc in the presenter window ends the show and leaves full
+      screen on the page. Closing the presenter window leaves the show running on the page,
+      which the keys still drive.
+    - **Presenter view's code fails to load** (offline, a stale chunk): presenter view is
+      switched off, its window closed and the page left as the editor, with the usual error
+      toast; Presenter view can be chosen again.
+    - **Pop-up blocked or closed:** the show still starts, and the audience page shows a
+      small "Open presenter view" button in its bottom corner (theme tokens; it fades with
+      the prompt and comes back when the pointer moves; focusable, and visible while
+      focused) that opens the presenter window with a click; the user is never stuck. While
+      no presenter window is open the page plays the sounds as always.
+    - the audience page shows "Click or press F for full screen" in its bottom corner when
+      the show starts and again for a few seconds whenever the pointer moves, then fades
+      out (no fade when the reader asks for reduced motion); never while the page is full
+      screen, never in print or exports (it is chrome, not slide content).
+    - Acceptance (`components/show/presenter-launch.test.ts`): `Presenter view opens the
+presenter window in the gesture and asks for no full screen`, `a blocked pop-up still
+starts the show, in the window`, `a click on the slides puts them full screen on this
+screen`, `on two screens the click puts the slides full screen on the other screen`, `the
+screens are asked for only on an extended desktop`, `a refused screen permission falls
+back to this screen without a word`, `once the screens are known the presenter window opens
+over the current screen`, `placeShow puts the audience on an external screen and the
+presenter on the current one`, `leaving full screen ends the show only when the audience
+page has the focus`, `a presenter view that fails to load switches presenter view off and
+closes its window`; (`PresenterView.controls.test.ts`) `the audience page shows the slides
+and the presenter window the notes`, `Esc on the audience page ends the show and closes the
+presenter window`, `Esc puts the pen down first, and full screen left with the pen keeps the
+show`, `the slides page takes the keys from a field that had the focus`, `closing the
+presenter window leaves the show running, and Open presenter view brings it back`, `with
+the pop-up blocked the show runs and Open presenter view opens it`, `End show leaves
+presenter view on the slide shown` (and full screen), `F in the audience window asks for
+full screen there; other keys move the show`, `a click on the slides asks for full screen`;
+      (`PresentMode.controls.test.ts`) `Present puts the whole page full screen and Alt+F5 keeps
+it`, `the show takes the keys from a field that had the focus`; (`presenterHints.test.ts`)
+      `the audience window hints at F for full screen and then fades it`, `the hint comes back
+when the pointer moves`, `full screen shows no hint`, `Open presenter view fades with the
+hint and stays in full screen`; E2E (`e2e/web/presenter-view.spec.ts`), `the presenter
+window opens and the page shows the slides`, `a blocked pop-up leaves Open presenter view on
+the page`; with the browser's pop-up blocker on (`e2e/web/presenter-popup-blocker.spec.ts`,
+      Chromium and Firefox): `with the pop-up blocker on the presenter window opens and the next
+click puts the slides full screen`, `Alt+F5 from Present with the pop-up blocker on opens
+the presenter window`. Untested: a real run on two monitors (the placement is tested as
+      data), Safari.
+    - the presenter's current slide plays the show as the audience page does, step by
       step with it: the same page transition, automatic steps and click builds from the
       same key, click or Advance Slide › After, on the same timeline and `random` seed
       (each window runs the show's player on its own copy of the slide); going back shows
       the slide finished in both. Morph fades in both windows. Media play commands play
-      in both, the presenter's copy without sound while the audience window is open. The
+      in both, the presenter's copy always without sound. The
       motion level follows Motion (motion.md, 1.5 and 9.26), read when the show starts.
       The next-slide preview stays still: the slide finished, no transition, no builds,
       clips as posters (TODO.md, 2026-10-23);
-    - the transition and effect sounds (sound-effects.md, Playing in Present) play once:
-      in the audience window while it is open (its own `AudioContext`), else in the
-      presenter view, never in both. The presenter view's toolbar has the show's Mute
-      toggle; its choice lasts for the session, shared with Present.
+    - the transition and effect sounds (sound-effects.md, Playing in Present) play once,
+      on the audience page (its `AudioContext`), never in the presenter window, which is
+      there or not. The presenter window's toolbar has the show's Mute toggle; its choice
+      lasts for the session, shared with Present.
     - Acceptance: `the presenter's slide plays each build with the audience window`,
-      `a sound plays once whichever window is open`, `the next-slide preview stays still`
+      `the sounds play once, on the audience page`, `the next-slide preview stays still`
       (unit tests beside the show's code and E2E `e2e/web/presenter-view.spec.ts`).
 - **Dragging pages to reorder** (owner, 2026-11-10). The page thumbnails of every artboard
   editor (Design and Website & App's bottom strip, Slides' rail, the Slide Sorter) move

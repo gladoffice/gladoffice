@@ -280,17 +280,14 @@ export default {
   'Slide {n} of {count}': 'Folie {n} von {count}',
   'Elapsed time': 'Verstrichene Zeit',
   'Restart timer': 'Timer neu starten',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Ziehen Sie das Publikumsfenster auf den Projektor und drücken Sie dort F für Vollbild',
-  'Press F for full screen': 'Drücken Sie F für Vollbild',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Bildschirmpräsentation beenden',
   'Next slide': 'Nächste Folie',
   'End of slides': 'Ende der Folien',
   'Smaller text': 'Text verkleinern',
   'Larger text': 'Text vergrößern',
   'No notes for this slide': 'Keine Notizen für diese Folie',
-  'Allow pop-ups to show the slides to your audience':
-    'Pop-ups zulassen, um dem Publikum die Folien zu zeigen',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Bearbeitbare Folien (.pptx)',
   '{count} elements could not be exported to PowerPoint':

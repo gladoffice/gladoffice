@@ -280,17 +280,14 @@ export default {
   'Slide {n} of {count}': '{count} में से स्लाइड {n}',
   'Elapsed time': 'बीता हुआ समय',
   'Restart timer': 'टाइमर फिर से शुरू करें',
-  'Drag the audience window to the projector and press F there for full screen':
-    'दर्शकों की विंडो को प्रोजेक्टर पर खींचें और वहाँ F दबाकर फ़ुल स्क्रीन में दिखाएँ',
-  'Press F for full screen': 'फ़ुल स्क्रीन के लिए F दबाएँ',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'स्लाइड शो समाप्त करें',
   'Next slide': 'अगली स्लाइड',
   'End of slides': 'स्लाइड समाप्त',
   'Smaller text': 'छोटा टेक्स्ट',
   'Larger text': 'बड़ा टेक्स्ट',
   'No notes for this slide': 'इस स्लाइड के लिए कोई नोट्स नहीं हैं',
-  'Allow pop-ups to show the slides to your audience':
-    'दर्शकों को स्लाइड दिखाने के लिए पॉप-अप की अनुमति दें',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'संपादन योग्य स्लाइड (.pptx)',
   '{count} elements could not be exported to PowerPoint':

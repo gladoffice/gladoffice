@@ -260,7 +260,8 @@ describe('interactive slides in the show', () => {
     void unmount(app)
   })
 
-  it('the presenter view and the audience window share the typed values', () => {
+  it('the presenter view and the audience window share the typed values', async () => {
+    // the presenter's window: a frame's window, as `window.open` would give
     const frame = document.body.appendChild(document.createElement('iframe'))
     const win = frame.contentWindow!
     Object.assign(win, { close: () => undefined })
@@ -278,24 +279,27 @@ describe('interactive slides in the show', () => {
       target: document.body.appendChild(document.createElement('div')),
     })
     flushSync()
-    const mine = document.querySelector('[data-presenter-slide]')!
-    const next = document.querySelector('[data-next-slide]')!
+    await Promise.resolve()
+    await Promise.resolve()
+    flushSync()
+    const mine = win.document.querySelector('[data-presenter-slide]')!
+    const next = win.document.querySelector('[data-next-slide]')!
+    const audience = document.querySelector('[data-audience-slide]')!
     type(field(mine, 'price'), '3')
     expect(shown(mine, 'total')).toBe('$6.00')
-    expect(field(win.document, 'price').value).toBe('3')
-    expect(shown(win.document, 'total')).toBe('$6.00')
+    expect(field(audience, 'price').value).toBe('3')
+    expect(shown(audience, 'total')).toBe('$6.00')
     // the next-slide preview uses the same values
     expect(shown(next, 'summary')).toBe('$12.00')
-    // typing in the audience window updates the presenter's
-    type(field(win.document, 'qty'), '4')
+    // typing on the audience page updates the presenter's
+    type(field(audience, 'qty'), '4')
     expect(field(mine, 'qty').value).toBe('4')
     expect(shown(mine, 'total')).toBe('$12.00')
     expect(shown(next, 'summary')).toBe('$24.00')
-    // the show's keys skip an input in the audience window too
-    keyOn(field(win.document, 'qty'), 'ArrowRight')
-    expect(win.document.querySelector('[data-audience-slide]')?.getAttribute('data-index')).toBe(
-      '0',
-    )
+    // the show's keys skip an input on the audience page and in the presenter's window
+    keyOn(field(audience, 'qty'), 'ArrowRight')
+    keyOn(field(mine, 'qty'), 'ArrowRight')
+    expect(audience.getAttribute('data-index')).toBe('0')
     void unmount(app)
   })
 })

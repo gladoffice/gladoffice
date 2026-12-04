@@ -283,17 +283,14 @@ export default {
   'Slide {n} of {count}': 'Diapositiva {n} de {count}',
   'Elapsed time': 'Tiempo transcurrido',
   'Restart timer': 'Reiniciar temporizador',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Arrastra la ventana del público al proyector y pulsa F allí para ver en pantalla completa',
-  'Press F for full screen': 'Pulsa F para pantalla completa',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Finalizar presentación',
   'Next slide': 'Siguiente diapositiva',
   'End of slides': 'Fin de las diapositivas',
   'Smaller text': 'Texto más pequeño',
   'Larger text': 'Texto más grande',
   'No notes for this slide': 'No hay notas para esta diapositiva',
-  'Allow pop-ups to show the slides to your audience':
-    'Permite las ventanas emergentes para mostrar las diapositivas al público',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Diapositivas editables (.pptx)',
   '{count} elements could not be exported to PowerPoint':

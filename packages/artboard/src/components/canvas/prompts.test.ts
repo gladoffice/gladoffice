@@ -91,7 +91,7 @@ describe('placeholder prompts', () => {
     void unmount(show)
     const audience = mount(AudienceSlide, {
       target: target(),
-      props: { show: { doc, index: 0, nav: 'forward', clicks: 0 }, win: window, onKey: () => {} },
+      props: { show: { doc, index: 0, nav: 'forward', clicks: 0 }, onKey: () => {} },
     })
     flushSync()
     expect(prompts(document.body)).toEqual(none)
