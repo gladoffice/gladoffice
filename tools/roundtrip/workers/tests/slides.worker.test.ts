@@ -17,15 +17,25 @@ const MARKER = 'QZXV'
 type Any = any
 
 /**
- * The first text box with text a user can type into (no field, no calculated value): a
+ * The first text box with text a user can type into (no field, no calculated value, not
+ * locked, not drawn by the master or layout, not hidden): a
  * text box of its own first, else one in a group. A shape with both geometry and text
  * imports as a group of the shape and a text box and saves back as two shapes
  * (docs/spec/pptx-mapping.md, decision 6), which the shape counts would report.
  */
 function findText(doc: Any): { page: number; el: Any; grouped: boolean } | null {
-  const typable = (el: Any) => el.type === 'text' && !el.field && !el.calc && el.text.trim()
+  // a locked element or a master's or layout's graphic is never editable on the slide
+  const editable = (el: Any) => !el.locked && !el.master && !el.hidden
+  const typable = (el: Any) =>
+    editable(el) && el.type === 'text' && !el.field && !el.calc && el.text.trim()
   const nested = (el: Any): Any =>
-    el.type === 'group' ? (el.children.map(nested).find(Boolean) ?? null) : typable(el) ? el : null
+    el.type === 'group'
+      ? editable(el)
+        ? (el.children.map(nested).find(Boolean) ?? null)
+        : null
+      : typable(el)
+        ? el
+        : null
   for (const [grouped, pick] of [
     [false, (el: Any) => (typable(el) ? el : null)],
     [true, nested],
