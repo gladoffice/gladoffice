@@ -226,19 +226,27 @@ const unescapeXml = (s) =>
     .replace(/&apos;/g, "'")
     .replace(/&amp;/g, '&')
 
+// Any prefix: some producers write <x:sheet>, <ns3:Relationship> or ns2:id for r:id.
+const RELATIONSHIP = /<(?:[\w.-]+:)?Relationship\b[^>]*>/g
+const REL_ID = /\s[\w.-]+:id="([^"]*)"/
+
+/** Relationship targets by id, resolved against the owner's folder. */
+function relTargets(rels, folder) {
+  const targets = new Map()
+  for (const r of text(rels).matchAll(RELATIONSHIP))
+    targets.set(
+      /\bId="([^"]*)"/.exec(r[0])?.[1],
+      resolvePart(folder, /\bTarget="([^"]*)"/.exec(r[0])?.[1] ?? ''),
+    )
+  return targets
+}
+
 /** The part of a workbook's sheet named `name`, from xl/workbook.xml and its relationships. */
 export function xlsxSheetPart(parts, name) {
-  const workbook = text(parts['xl/workbook.xml'])
-  const rels = text(parts['xl/_rels/workbook.xml.rels'])
-  // any prefix: some producers write <x:sheet> in a prefixed SpreadsheetML namespace
-  for (const m of workbook.matchAll(/<(?:[\w.-]+:)?sheet\b[^>]*>/g)) {
-    if (unescapeXml(/\bname="([^"]*)"/.exec(m[0])?.[1] ?? '') !== name) continue
-    const id = /\br:id="([^"]*)"/.exec(m[0])?.[1]
-    for (const r of rels.matchAll(/<Relationship\b[^>]*>/g)) {
-      if (/\bId="([^"]*)"/.exec(r[0])?.[1] !== id) continue
-      return resolvePart('xl/', /\bTarget="([^"]*)"/.exec(r[0])?.[1] ?? '')
-    }
-  }
+  const targets = relTargets(parts['xl/_rels/workbook.xml.rels'], 'xl/')
+  for (const m of text(parts['xl/workbook.xml']).matchAll(/<(?:[\w.-]+:)?sheet\b[^>]*>/g))
+    if (unescapeXml(/\bname="([^"]*)"/.exec(m[0])?.[1] ?? '') === name)
+      return targets.get(REL_ID.exec(m[0])?.[1])
   return undefined
 }
 
@@ -255,15 +263,9 @@ function resolvePart(folder, target) {
 
 /** The slide parts in show order, from ppt/presentation.xml and its relationships. */
 export function pptxSlideParts(parts) {
-  const presentation = text(parts['ppt/presentation.xml'])
-  const rels = text(parts['ppt/_rels/presentation.xml.rels'])
-  const targets = new Map()
-  for (const r of rels.matchAll(/<Relationship\b[^>]*>/g)) {
-    const id = /\bId="([^"]*)"/.exec(r[0])?.[1]
-    targets.set(id, resolvePart('ppt/', /\bTarget="([^"]*)"/.exec(r[0])?.[1] ?? ''))
-  }
-  return [...presentation.matchAll(/<(?:[\w.-]+:)?sldId\b[^>]*>/g)].map((m) =>
-    targets.get(/\br:id="([^"]*)"/.exec(m[0])?.[1]),
+  const targets = relTargets(parts['ppt/_rels/presentation.xml.rels'], 'ppt/')
+  return [...text(parts['ppt/presentation.xml']).matchAll(/<(?:[\w.-]+:)?sldId\b[^>]*>/g)].map(
+    (m) => targets.get(REL_ID.exec(m[0])?.[1]),
   )
 }
 

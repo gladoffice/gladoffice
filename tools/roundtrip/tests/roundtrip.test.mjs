@@ -129,11 +129,11 @@ test('a malformed changed part is reported', { skip: !xmllintAvailable() }, () =
 test('workbook and deck parts are found through their relationships', () => {
   const parts = {
     'xl/workbook.xml': enc.encode(
-      // a prefixed SpreadsheetML namespace, as some producers write it
-      `<x:workbook ${R}><x:sheets><x:sheet name="A &amp; B" sheetId="1" r:id="rId2"/></x:sheets></x:workbook>`,
+      // prefixed SpreadsheetML and relationship names, as some producers write them
+      `<x:workbook xmlns:ns2="${R.slice(9, -1)}"><x:sheets><x:sheet name="A &amp; B" sheetId="1" ns2:id="rId2"/></x:sheets></x:workbook>`,
     ),
     'xl/_rels/workbook.xml.rels': enc.encode(
-      '<Relationships><Relationship Id="rId2" Type="x" Target="worksheets/data.xml"/></Relationships>',
+      '<ns3:Relationships><ns3:Relationship Id="rId2" Type="x" Target="worksheets/data.xml"/></ns3:Relationships>',
     ),
     'ppt/presentation.xml': enc.encode(
       `<p:presentation ${R}><p:sldIdLst><p:sldId id="256" r:id="rId7"/><p:sldId id="257" r:id="rId3"/></p:sldIdLst></p:presentation>`,
