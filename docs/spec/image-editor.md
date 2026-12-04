@@ -415,22 +415,41 @@ stays editable`.
 - **Move** (selection or, without one, the whole layer; owner, 2026-11-13): a drag moves
   the pixels and is applied on release as one undo step named Move; a click without a drag
   changes nothing. The arrow keys nudge (Keyboard, Nudges). There is no Apply for Move.
-  **Live pixels** (owner, 2026-12-04; Photoshop's and Photopea's): during a drag (a Move, or
-  a drag of the free transform's frame or handles) the moved pixels show at the pointer's
-  position every frame, not only the frame's outline; the original place shows what is
-  beneath. The release applies the same result. To stay fast on large pictures a drag does
-  not composite the picture again each frame: at its first move the picture is composited
-  once without the moved pixels (the layers up to the active one) and once with the layers
-  above it, and every frame draws the moved pixels, transformed, between the two. When the
-  active layer or a layer above it needs the layer model to composite (a group, a mask, a
-  blend mode other than normal, a layer style, an adjustment layer) or an animation's view
-  is shown, each frame applies the transform to the layer and composites the area it
-  touched instead, at most once per frame. Acceptance (`tests/move-live.test.ts`): `a Move
-drag shows the layer's pixels at the pointer before the release`, `a Move drag shows a
-selection's pixels at the pointer and what is beneath at their place`, `a drag of a layer
-under another keeps the upper layer on top`, `a drag on a picture with the layer model
-shows the pixels at the pointer`, `a Move drag composites the picture once, not every
-frame`.
+  **Live pixels** (owner, 2026-12-04; Photoshop's and Photopea's): during a drag (a Move, an
+  Alt-drag's duplicate, or a drag of the free transform's frame or handles: move, scale,
+  rotate, distort) the moved pixels show at the pointer's position every frame, not only the
+  frame's outline; the original place shows what is beneath; what shows matches what the
+  release applies (layer opacity, mask, blend mode and layer style included). A drag never
+  composites the whole picture each frame. At its first move the moved pixels are lifted out
+  of the layer once. **Fast way** (the active layer and every visible layer above it plain:
+  normal blend, no mask, no style, not in a group; the active layer at 100 % opacity and the
+  target, no animation view): the picture up to the active layer is composited once, the
+  visible layers above once (cropped to their content, none when there is nothing above),
+  and each paint draws the moved pixels, mapped to the frame, between the two (a distorted
+  frame as two triangles until the release resamples it exactly). **Layer model's way** (a
+  layer mask as the target, an opacity under 100 %, or the layer model needed by the active
+  layer or a visible layer above it): each frame, at most once per animation frame, puts
+  the lifted pixels at the frame and composites only the area the frame touched, widened by
+  the layer style's reach (shadow, glow, outside stroke). **Frame only**, as before the
+  change: when the moved area is over 16 MP or the picture over 32 MP, when a frame of the
+  layer model's way would touch more than 2 MP (the pixels then wait at their last place),
+  or when the browser gives no canvas to draw on. The marching ants stay at the selection's
+  place until the release. Enter, Apply or any step during a drag applies the pixels where
+  they show. The code loads with the Move tool (`src/editor/move-live.ts`), not with the
+  editor. Acceptance (`tests/move-live.test.ts`): `a Move drag shows the layer's pixels at
+the pointer before the release`, `a Move drag shows a selection's pixels at the pointer
+and what is beneath at their place`, `a drag of a layer under another keeps the upper
+layer on top`, `a drag on a picture with the layer model shows the pixels at the
+pointer`, `a Move drag composites the picture once, not every frame`, `a Move drag of a
+shape layer shows its drawing at the pointer`, `a Move drag of a text layer shows its
+lettering at the pointer`, `an Alt-drag shows the duplicate at the pointer and the
+original in place`, `a drag of a corner handle shows the scaled pixels`, `a drag just
+outside a corner shows the turned pixels`, `a Move drag of a layer mask shows the masked
+picture`, `a Move drag at 50 % opacity shows what the release gives`, `a Move drag of a
+layer with a drop shadow leaves no trail and cuts no shadow`, `the layer model's frames
+composite only the area they touch`, `above the limits a drag shows only its frame, as
+before`, `Escape during a drag puts the picture back`, `Enter during a drag applies the
+pixels where they show`.
   **Auto-select** (owner, 2026-11-23; Photoshop's and Photopea's Auto-Select Layer, always
   on, no option): without a selection, a press on the canvas first makes the topmost visible
   layer with a visible pixel under the pointer (alpha of at least 8 of 255, through the

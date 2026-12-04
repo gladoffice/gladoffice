@@ -2,7 +2,7 @@
 // The image editor's canvas (docs/spec/image-editor.md, Code layout): the flattened picture,
 // the marching ants and what is drawn over the picture.
 import { bounds, outlinePaths } from '../selection'
-import { edgeHandles, type Box, type Point, type Quad } from '../transform'
+import { edgeHandles, type Box, type Point } from '../transform'
 import type { EditorState } from './state.svelte'
 
 /** the Move tool's handles and hover outline (./move-handles), loaded with the Move tool */
@@ -10,8 +10,8 @@ export const mover: { code?: (typeof import('./move-handles'))['api'] } = {}
 
 export function recomposite(ed: EditorState, box: Box = [0, 0, ed.doc.width, ed.doc.height]) {
   const { doc } = ed
-  // during a Move drag the picture stays without the moved pixels: built again from the layers as they are now
-  if (ed.live && !ed.live.exact) return ed.live.rebuild()
+  // during a Move drag the picture without the moved pixels is built again (./move-live.ts)
+  if (ed.live?.rebuild()) return
   const x0 = Math.max(0, Math.floor(box[0]))
   const y0 = Math.max(0, Math.floor(box[1]))
   const x1 = Math.min(doc.width, Math.ceil(box[2]))
@@ -96,17 +96,12 @@ function paint(ed: EditorState) {
       if ((cx + cy) % 2) ctx.fillRect(x + cx * cell, y + cy * cell, cell, cell)
   ctx.restore()
   ctx.imageSmoothingEnabled = zoom < 2
-  // a drag that ended without applying its live picture: the picture as it is again
-  const live = ed.live
-  if (live && !live.exact && (live.grab !== ed.grab || live.edit !== moving?.edit)) {
-    ed.live = null
-    recomposite(ed)
-  }
+  // a drag that ended without applying its live picture: dropped
+  if (ed.live && (ed.live.grab !== ed.grab || ed.live.edit !== moving?.edit)) ed.live.drop()
   // a playing animation's frame instead of the picture; else onion skin over it (display only)
   ctx.drawImage(ed.showing ?? ed.composite, x, y, w, h)
-  // a Move drag's pixels at the frame, between the picture without them and the layers above (Move › Live pixels)
-  if (ed.live && !ed.live.exact && moving && !ed.showing)
-    drawMoved(ctx, ed.live, moving.quad, x, y, zoom, doc.width, doc.height)
+  // a Move drag's pixels at the frame (Move › Live pixels)
+  if (!ed.showing) ed.live?.paint(ctx, x, y, zoom)
   if (!ed.showing) ed.anim?.onion(ctx, x, y, w, h)
   if (patchDrag) drawPatchPreview(ed, ctx)
   else ed.previewOf = null
@@ -174,75 +169,6 @@ function paint(ed: EditorState) {
     handler.overlay(ctx)
     ctx.restore()
   }
-}
-
-/**
- * the moved pixels mapped from their box to `quad` (picture points, the picture at (x, y) at
- * `zoom`), then the layers above; a quad that is not a parallelogram (Ctrl/⌘ on a corner)
- * shows as two triangles, each mapped on its own, until the release resamples it exactly
- */
-function drawMoved(
-  ctx: CanvasRenderingContext2D,
-  live: NonNullable<EditorState['live']>,
-  quad: Quad,
-  x: number,
-  y: number,
-  zoom: number,
-  width: number,
-  height: number,
-) {
-  const { sprite, above, opacity } = live
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.scale(zoom, zoom)
-  // nothing outside the picture
-  ctx.beginPath()
-  ctx.rect(0, 0, width, height)
-  ctx.clip()
-  if (sprite) {
-    const bw = sprite.width
-    const bh = sprite.height
-    const [q0, q1, q2, q3] = quad
-    const flat =
-      Math.abs(q0[0] + q2[0] - q1[0] - q3[0]) + Math.abs(q0[1] + q2[1] - q1[1] - q3[1]) < 1e-6
-    ctx.globalAlpha = opacity
-    // a corner, its two neighbours along the box's width and height, and the corner's sign
-    const pieces: [Point, Point, Point, number][] = flat
-      ? [[q0, q1, q3, 1]]
-      : [
-          [q0, q1, q3, 1],
-          [q2, q3, q1, -1],
-        ]
-    for (const [o, u, v, k] of pieces) {
-      ctx.save()
-      if (!flat) {
-        ctx.beginPath()
-        ctx.moveTo(o[0], o[1])
-        ctx.lineTo(u[0], u[1])
-        ctx.lineTo(v[0], v[1])
-        ctx.closePath()
-        ctx.clip()
-      }
-      const a = (k * (u[0] - o[0])) / bw
-      const b = (k * (u[1] - o[1])) / bw
-      const c = (k * (v[0] - o[0])) / bh
-      const d = (k * (v[1] - o[1])) / bh
-      // the far corner (bw, bh) maps to o when k is -1
-      ctx.transform(
-        a,
-        b,
-        c,
-        d,
-        k > 0 ? o[0] : o[0] - a * bw - c * bh,
-        k > 0 ? o[1] : o[1] - b * bw - d * bh,
-      )
-      ctx.drawImage(sprite, 0, 0)
-      ctx.restore()
-    }
-    ctx.globalAlpha = 1
-  }
-  if (above) ctx.drawImage(above, 0, 0, width, height)
-  ctx.restore()
 }
 
 /** the marquee's corners; Shift while dragging keeps it square */

@@ -4,8 +4,9 @@
 // a drag the moved pixels show at the pointer every frame, not only the frame's outline.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { PictureDoc } from '../src/doc'
+import { makeLayer, PictureDoc } from '../src/doc'
 import { mover } from '../src/editor/canvas'
+import { liveLimits } from '../src/editor/move-live'
 import { addShapeLayer } from '../src/shape/layer'
 import { boxMask, mountEditor, press, solid, stubBrowser } from './harness'
 
@@ -177,14 +178,25 @@ async function pressAndMove(
     flush()
   }
 }
+/** the Move tool, its code (handles, live pixels) loaded as when it is chosen */
+async function moveTool() {
+  await press('v')
+  await waitFor(
+    () => {
+      flush()
+      expect(mover.code).toBeDefined()
+    },
+    { timeout: 10_000 },
+  )
+  flush()
+}
 const showing = (canvas: HTMLCanvasElement, x: number, y: number) => shown(canvas, 180 + x, 135 + y)
 
 describe('Move live pixels', () => {
   it("a Move drag shows the layer's pixels at the pointer before the release", async () => {
     const doc = picture()
     const { $ } = mountEditor({ doc })
-    await press('v')
-    flush()
+    await moveTool()
     const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
     expect(showing(canvas, 25, 15)).toEqual(RED)
     await pressAndMove(canvas, [25, 15], [29, 15], [33, 15])
@@ -202,8 +214,7 @@ describe('Move live pixels', () => {
     doc.active = 1
     doc.selection = boxMask(40, 30, [20, 10, 25, 20])
     const { $ } = mountEditor({ doc })
-    await press('v')
-    flush()
+    await moveTool()
     const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
     await pressAndMove(canvas, [22, 15], [22, 20], [22, 24])
     // the selected half moved down 9 px, the other half stayed
@@ -215,8 +226,7 @@ describe('Move live pixels', () => {
   it('a drag of a layer under another keeps the upper layer on top', async () => {
     const doc = picture(true)
     const { $ } = mountEditor({ doc })
-    await press('v')
-    flush()
+    await moveTool()
     const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
     await pressAndMove(canvas, [25, 15], [25, 22])
     expect(doc.active).toBe(1)
@@ -230,8 +240,7 @@ describe('Move live pixels', () => {
     const doc = picture()
     doc.layers[1]!.blend = 'multiply'
     const { $ } = mountEditor({ doc })
-    await press('v')
-    flush()
+    await moveTool()
     const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
     await vi.waitFor(() => expect(showing(canvas, 25, 15)).toEqual(RED))
     await pressAndMove(canvas, [25, 15], [29, 15], [33, 15])
@@ -245,8 +254,7 @@ describe('Move live pixels', () => {
   it('a Move drag composites the picture once, not every frame', async () => {
     const doc = picture(true)
     const { $ } = mountEditor({ doc })
-    await press('v')
-    flush()
+    await moveTool()
     const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
     const flattens = vi.spyOn(doc, 'flattenBox')
     await pressAndMove(canvas, [25, 15], [25, 16])
@@ -274,8 +282,7 @@ describe('Move live pixels', () => {
       'shapeRect',
     )
     const { $ } = mountEditor({ doc })
-    await press('v')
-    flush()
+    await moveTool()
     const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
     await pressAndMove(canvas, [5, 5], [10, 15], [15, 22])
     expect(doc.layer.shape).toBeDefined()
@@ -303,8 +310,7 @@ describe('Move live pixels', () => {
       box: [2, 20, 12, 28],
     }
     const { $ } = mountEditor({ doc })
-    await press('v')
-    flush()
+    await moveTool()
     const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
     await pressAndMove(canvas, [5, 24], [10, 24], [15, 24])
     expect(showing(canvas, 15, 24)).toEqual([0, 0, 0, 255])
@@ -314,8 +320,7 @@ describe('Move live pixels', () => {
   it('an Alt-drag shows the duplicate at the pointer and the original in place', async () => {
     const doc = picture()
     const { $ } = mountEditor({ doc })
-    await press('v')
-    flush()
+    await moveTool()
     const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
     await fireEvent.pointerDown(canvas, {
       clientX: 205,
@@ -343,15 +348,7 @@ describe('Move live pixels', () => {
   it('a drag of a corner handle shows the scaled pixels', async () => {
     const doc = block()
     const { $ } = mountEditor({ doc })
-    await press('v')
-    await waitFor(
-      () => {
-        flush()
-        expect(mover.code).toBeDefined()
-      },
-      { timeout: 10_000 },
-    )
-    flush()
+    await moveTool()
     const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
     // the bottom-right corner to (19, 15): half the size
     await pressAndMove(canvas, [34, 28], [25, 20], [19, 15])
@@ -362,19 +359,170 @@ describe('Move live pixels', () => {
   it('a drag just outside a corner shows the turned pixels', async () => {
     const doc = block()
     const { $ } = mountEditor({ doc })
-    await press('v')
-    await waitFor(
-      () => {
-        flush()
-        expect(mover.code).toBeDefined()
-      },
-      { timeout: 10_000 },
-    )
-    flush()
+    await moveTool()
     const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
     // a quarter turn about the block's centre (19, 15), from just outside its top-right corner
     await pressAndMove(canvas, [44, -8], [46, 10], [42, 40])
     expect(showing(canvas, 19, 1)).toEqual(RED)
     expect(showing(canvas, 5, 15)).toEqual(WHITE)
+  })
+
+  // ---- review of 2026-12-04: the layer model's way, limits, commits ----
+
+  /** the whole picture as the canvas shows it, row by row */
+  const screen = (canvas: HTMLCanvasElement) =>
+    Array.from({ length: 30 }, (_, y) =>
+      Array.from({ length: 40 }, (_, x) => showing(canvas, x, y).join()).join(' '),
+    )
+  /** mid-drag, then the release at the same place: what the canvas shows at both */
+  async function midAndRelease(
+    canvas: HTMLCanvasElement,
+    from: [number, number],
+    to: [number, number][],
+  ) {
+    await pressAndMove(canvas, from, ...to)
+    await vi.waitFor(() => flush())
+    const mid = screen(canvas)
+    const [x, y] = to.at(-1)!
+    await fireEvent.pointerUp(canvas, {
+      clientX: 180 + x,
+      clientY: 135 + y,
+      button: 0,
+      pointerId: 1,
+    })
+    flush()
+    return { mid, after: screen(canvas) }
+  }
+  /** the layer model loaded, as an advanced picture loads it */
+  const modelLoaded = (doc: PictureDoc) =>
+    waitFor(() => (flush(), expect(doc.full).not.toBeNull()), { timeout: 10_000 })
+
+  it('a Move drag of a layer mask shows the masked picture', async () => {
+    const doc = picture()
+    const m = solid(40, 30, [0, 0, 0, 255])
+    for (let y = 10; y < 20; y++) for (let x = 20; x < 30; x++) m.data.set(WHITE, (y * 40 + x) * 4)
+    doc.layers[1]!.mask = makeLayer(m, '')
+    doc.active = 1
+    doc.target = 'mask'
+    doc.selection = boxMask(40, 30, [0, 0, 40, 30])
+    const { $ } = mountEditor({ doc })
+    await modelLoaded(doc)
+    await moveTool()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    const { mid, after } = await midAndRelease(
+      canvas,
+      [25, 15],
+      [
+        [29, 15],
+        [33, 15],
+      ],
+    )
+    expect(showing(canvas, 29, 15)).toEqual(RED)
+    expect(showing(canvas, 22, 15)).toEqual(WHITE)
+    expect(showing(canvas, 15, 5)).toEqual(WHITE)
+    expect(mid).toEqual(after)
+  })
+
+  it('a Move drag at 50 % opacity shows what the release gives', async () => {
+    const doc = picture()
+    doc.layers[1]!.opacity = 0.5
+    doc.active = 1
+    doc.selection = boxMask(40, 30, [20, 10, 25, 20])
+    const { $ } = mountEditor({ doc })
+    await moveTool()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    const { mid, after } = await midAndRelease(
+      canvas,
+      [22, 15],
+      [
+        [24, 15],
+        [25, 15],
+      ],
+    )
+    expect(showing(canvas, 26, 15)).toEqual([255, 128, 128, 255])
+    expect(mid).toEqual(after)
+  })
+
+  it('a Move drag of a layer with a drop shadow leaves no trail and cuts no shadow', async () => {
+    const doc = picture()
+    doc.layers[1]!.style = {
+      dropShadow: { color: '#000000', opacity: 100, angle: 90, distance: 4, size: 2 },
+    }
+    const { $ } = mountEditor({ doc })
+    await modelLoaded(doc)
+    await moveTool()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    const { mid, after } = await midAndRelease(
+      canvas,
+      [25, 15],
+      [
+        [22, 13],
+        [18, 10],
+      ],
+    )
+    expect(mid).toEqual(after)
+  })
+
+  it("the layer model's frames composite only the area they touch", async () => {
+    const doc = picture()
+    doc.layers[1]!.blend = 'multiply'
+    const { $ } = mountEditor({ doc })
+    await modelLoaded(doc)
+    await moveTool()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    const flattens = vi.spyOn(doc, 'flattenBox')
+    await pressAndMove(canvas, [25, 15], [27, 15], [29, 15])
+    await vi.waitFor(() => flush())
+    expect(flattens).toHaveBeenCalled()
+    for (const [[x0, y0, x1, y1]] of flattens.mock.calls)
+      expect((x1 - x0) * (y1 - y0)).toBeLessThan(40 * 30)
+    expect(showing(canvas, 30, 15)).toEqual(RED)
+  })
+
+  it('above the limits a drag shows only its frame, as before', async () => {
+    const saved = { ...liveLimits }
+    liveLimits.moved = 50
+    try {
+      const doc = picture()
+      const { $ } = mountEditor({ doc })
+      await moveTool()
+      const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+      await pressAndMove(canvas, [25, 15], [29, 15], [33, 15])
+      expect(showing(canvas, 22, 15)).toEqual(RED)
+      expect(showing(canvas, 34, 15)).toEqual(WHITE)
+      await fireEvent.pointerUp(canvas, { clientX: 213, clientY: 150, button: 0, pointerId: 1 })
+      flush()
+      expect(showing(canvas, 34, 15)).toEqual(RED)
+    } finally {
+      Object.assign(liveLimits, saved)
+    }
+  })
+
+  it('Escape during a drag puts the picture back', async () => {
+    const doc = picture(true)
+    const { $ } = mountEditor({ doc })
+    await moveTool()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    const before = screen(canvas)
+    await pressAndMove(canvas, [25, 15], [29, 15], [33, 15])
+    await press('Escape')
+    flush()
+    expect(screen(canvas)).toEqual(before)
+    expect(doc.history.steps.map((st) => st.label)).not.toContain('move')
+  })
+
+  it('Enter during a drag applies the pixels where they show', async () => {
+    const doc = picture()
+    const { $ } = mountEditor({ doc })
+    await moveTool()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    await pressAndMove(canvas, [25, 15], [29, 15], [33, 15])
+    const mid = screen(canvas)
+    await press('Enter')
+    await fireEvent.pointerUp(canvas, { clientX: 213, clientY: 150, button: 0, pointerId: 1 })
+    flush()
+    expect(screen(canvas)).toEqual(mid)
+    expect(doc.layers[1]!.pixels.data[(15 * 40 + 34) * 4]).toBe(255)
+    expect(doc.layers[1]!.pixels.data[(15 * 40 + 22) * 4 + 3]).toBe(0)
   })
 })
