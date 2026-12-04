@@ -1558,6 +1558,45 @@ it('Repeat Filter after a pending crop filters the cropped canvas', async () => 
   expect(at(doc.layer.pixels, 20, 15)).not.toEqual(red)
 })
 
+/** a crop dragged to 25 × 20 and left pending */
+async function pendingCrop({ $, canvas }: Pick<Tab, '$' | 'canvas'>) {
+  await press('c')
+  await found($, '[data-pe-crop-apply]')
+  pointer(canvas, 'pointerdown', 40, 30, 1)
+  pointer(canvas, 'pointermove', 25, 20, 1)
+  pointer(canvas, 'pointerup', 25, 20, 1)
+  await nextPaint()
+}
+
+it('Alt+Backspace after a pending crop fills the cropped canvas', async () => {
+  const tab = pictureEditor()
+  await pendingCrop(tab)
+  await press('Backspace', { altKey: true })
+  await tab.settled()
+  expect(tab.doc.width).toBe(25)
+  expect(tab.doc.history.steps.length).toBe(2)
+  expect(at(tab.doc.layer.pixels, 10, 10)).toEqual(black)
+})
+
+it('Delete after a pending crop clears the cropped canvas', async () => {
+  const tab = pictureEditor()
+  await pendingCrop(tab)
+  await press('Delete')
+  await tab.settled()
+  expect(tab.doc.width).toBe(25)
+  expect(tab.doc.history.steps.length).toBe(2)
+  expect(at(tab.doc.layer.pixels, 10, 10)).not.toEqual(blue)
+})
+
+it('Layer via Copy after a pending crop copies the cropped canvas', async () => {
+  const tab = pictureEditor()
+  await pendingCrop(tab)
+  await press('j', { ctrlKey: true })
+  await tab.settled()
+  expect(tab.doc.width).toBe(25)
+  expect(tab.doc.layers).toHaveLength(2)
+})
+
 it("a PSD opens while its type layers' fonts are still loading", async () => {
   const { encodePsd } = await import('../src/formats/psd')
   const style = { font: 'Noto Sans', size: 20, bold: false, italic: false, underline: false }

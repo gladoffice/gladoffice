@@ -32,8 +32,7 @@ function askRasterize(ctx: ToolContext, target: Target) {
 }
 
 /** Check the requested paint surface when the deferred edit is ready to write. */
-export function capturePaintTarget(ctx: ToolContext) {
-  const target = ctx.doc.captureTarget()
+export function capturePaintTarget(ctx: ToolContext, target = ctx.doc.captureTarget()) {
   return () => {
     ctx.doc.settle()
     const layer = target()

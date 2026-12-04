@@ -14,7 +14,7 @@ import { draw, rebuildAnts } from './canvas'
 import type { Key } from '../i18n'
 import { capturePaintTarget } from './lock'
 import { releaseHeld } from './pointer'
-import { captureSelection } from './commands'
+import { captureSelection, editing } from './commands'
 import type { EditorState } from './state.svelte'
 
 /**
@@ -86,13 +86,21 @@ export function feather(ed: EditorState) {
       setSelection(ed, featherMask(selection, width, height, radius), false, 'feather')
   })
 }
+/**
+ * The layer and selection a key command acts on in its turn: as requested, or over a pending
+ * crop or transform, which its turn applies first, in the document that leaves (Busy)
+ */
+function requestSurface(ed: EditorState) {
+  captureSelection(ed)
+  return ed.doc.requestSurface(editing(ed))
+}
 export function deleteSelected(ed: EditorState) {
   releaseHeld(ed)
-  const target = ed.doc.captureTarget()
-  const mask = captureSelection(ed)
+  const surface = requestSurface(ed)
   return ed.enqueue(() => {
+    const { target, selection } = surface()
     const layer = target()
-    if (layer) ed.doc.edit('stepDelete', (p) => clearSelected(p, mask), layer)
+    if (layer) ed.doc.edit('stepDelete', (p) => clearSelected(p, selection), layer)
   })
 }
 export const hexRgb = (hex: string): [number, number, number] => [
@@ -103,23 +111,22 @@ export const hexRgb = (hex: string): [number, number, number] => [
 /** Alt+Backspace and Ctrl+Backspace: the selection (or the layer) filled with a colour */
 export function fillWith(ed: EditorState, which: 'foreground' | 'background') {
   releaseHeld(ed)
-  captureSelection(ed)
-  const target = capturePaintTarget(ed.ctx)
-  const selection = ed.doc.selection
+  const surface = requestSurface(ed)
   const color = ed.ctx.rgb(which)
   return ed.enqueue(() => {
-    const layer = target()
+    const { target, selection } = surface()
+    const layer = capturePaintTarget(ed.ctx, target)()
     if (layer) ed.doc.edit('stepFill', (p) => fillSelected(p, selection, color), layer)
   })
 }
 export function layerViaCopy(ed: EditorState) {
-  const target = ed.doc.captureTarget()
-  const mask = captureSelection(ed)
+  const surface = requestSurface(ed)
   return ed.enqueue(() => {
+    const { target, selection } = surface()
     const layer = target()
     if (layer)
       ed.doc.addLayer(
-        copySelected(layer.pixels, mask),
+        copySelected(layer.pixels, selection),
         ed.t('layerName', { n: ed.doc.layers.length + 1 }),
         'layerViaCopy',
       )

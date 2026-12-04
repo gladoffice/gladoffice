@@ -2054,9 +2054,12 @@ one chunk on use; the worker side stays out`.
       restoring step, and bytes for elsewhere refuse a dialog a command queued ahead opened. A command requested while a dialog holds the
       turn of an earlier command (a PDF page chooser) replaces that dialog. Menu commands
       that open a dialog (Recognize Text) and the Move options' Rotate by angle settle and
-      change the document only in a queue turn. A command requested over a pending crop or
-      other pending operation acts on the document that operation leaves, Repeat Filter
-      included. Repeat Filter
+      change the document only in a queue turn. A menu command, Repeat Filter, Fill
+      (Alt/Ctrl+Backspace), Delete and Layer via Copy requested over a pending crop or other
+      pending operation act on their requested layer and the selection in the document that
+      operation leaves. Other commands that take their layer at the request (New adjustment
+      layer, Remove Background, Align, a tool's mode) still apply only the pending operation
+      there (TODO.md). Repeat Filter
       closes an open polygon before capturing its mask. Cancelling a new adjustment layer
       never removes the last layer. Undo run refuses before settling anything when the
       run's steps are not the latest. A run ended while the agent surface loads stays
@@ -2146,6 +2149,9 @@ one chunk on use; the worker side stays out`.
       - `Image Size replaces an unanswered PDF page chooser`
       - `bytes for elsewhere leave the user's open dialog alone`
       - `Repeat Filter after a pending crop filters the cropped canvas`
+      - `Alt+Backspace after a pending crop fills the cropped canvas`
+      - `Delete after a pending crop clears the cropped canvas`
+      - `Layer via Copy after a pending crop copies the cropped canvas`
       - `a PSD opens while its type layers' fonts are still loading`
       - `an outside tool's save of a capture hands the editor that capture's own bytes`,
         `an outside tool's save of a capture a later one replaced still reaches the editor`
