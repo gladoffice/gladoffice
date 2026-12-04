@@ -14,11 +14,15 @@
 import type { Page } from '@playwright/test'
 
 const REFUSE_AAC = `;(() => {
-  if (typeof AudioEncoder === 'undefined' || AudioEncoder.withoutNativeAac) return
+  const worker = typeof document === 'undefined'
+  const say = () => fetch('/__without-native-aac').catch(() => {})
+  // a Worker with no AudioEncoder at all has no AAC encoder of its own either
+  if (typeof AudioEncoder === 'undefined') return void (worker && say())
+  if (AudioEncoder.withoutNativeAac) return
   const ask = AudioEncoder.isConfigSupported.bind(AudioEncoder)
   AudioEncoder.isConfigSupported = async (config) => {
     if (!config.codec.startsWith('mp4a')) return ask(config)
-    if (typeof document === 'undefined') fetch('/__without-native-aac').catch(() => {})
+    if (worker) say()
     return { supported: false, config }
   }
   AudioEncoder.withoutNativeAac = true

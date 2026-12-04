@@ -12,6 +12,9 @@ export const workerImportGraph: Record<string, string[]> = {}
 /** the chunks each worker chunk imports statically (the offline plan's AAC code, offline-plan.ts) */
 export const workerStaticImports: Record<string, string[]> = {}
 
+/** the chunks each worker chunk loads with `import()` */
+export const workerDynamicImports: Record<string, string[]> = {}
+
 export function moduleProvenance(id: string): string {
   const source = id.split('\0').join('')
   if (isAbsolute(source)) return relative(repoRoot, source)
@@ -29,6 +32,7 @@ export function captureWorkerGraph(): Plugin {
         )
         workerImportGraph[`worker:${entry.fileName}`] = [...entry.imports, ...entry.dynamicImports]
         workerStaticImports[`worker:${entry.fileName}`] = [...entry.imports]
+        workerDynamicImports[`worker:${entry.fileName}`] = [...entry.dynamicImports]
       }
     },
   }

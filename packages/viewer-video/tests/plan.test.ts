@@ -2,6 +2,7 @@
 import { describe, expect, test, vi } from 'vitest'
 import {
   COPY,
+  copyOptions,
   fitWithin,
   mp4Audio,
   videoTrackOptions,
@@ -133,6 +134,16 @@ describe('Save As codecs', () => {
       height: 1080,
       fit: 'contain',
     })
+  })
+
+  test('a WebM cut copies sound it cannot decode from the first packet in the part', () => {
+    // a WebM takes no packet before the part (no negative times), and the browser cannot
+    // re-encode sound it cannot decode: the copy starts at the first packet in the part
+    expect(copyOptions('webm', false, false)).toEqual({ ...COPY, boundaryPolicy: 'shrink' })
+    // otherwise from the warm-up packet before it, as an MP4's edit list allows
+    expect(copyOptions('webm', false, true)).toEqual(COPY)
+    expect(copyOptions('webm', true, false)).toEqual(COPY)
+    expect(copyOptions('mp4', false, false)).toEqual(COPY)
   })
 
   test('surround sound the bundled AAC encoder cannot keep stays Opus', async () => {

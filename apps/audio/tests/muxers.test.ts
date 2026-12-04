@@ -33,6 +33,25 @@ const find = (b: Uint8Array, path: string[], from = 0, to = b.length) => {
 }
 
 describe('the M4A writer', () => {
+  it('the M4A writer takes an hour of packets', () => {
+    // 168,750 AAC packets (an hour at 48 kHz): no argument list or spread per packet
+    const count = Math.ceil((3600 * 48000) / 1024)
+    const packets = Array.from({ length: count }, (_, i) => Uint8Array.of(i & 0xff))
+    const file = muxM4a({
+      packets,
+      packetFrames: 1024,
+      sampleRate: 48000,
+      channels: 2,
+      config: aacConfigBytes(48000, 2),
+      priming: 1024,
+      frames: 3600 * 48000,
+      bitrate: 192000,
+    })
+    const stsz = find(file, ['moov', 'trak', 'mdia', 'minf', 'stbl', 'stsz'])
+    expect(new DataView(file.buffer).getUint32(stsz.body + 8)).toBe(count)
+    expect(file[file.length - 1]).toBe((count - 1) & 0xff)
+  })
+
   it('the M4A writer nests its boxes and points stco at the packets', () => {
     const packets = [Uint8Array.of(1, 2, 3), Uint8Array.of(4, 5), Uint8Array.of(6)]
     const file = muxM4a({

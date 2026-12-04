@@ -835,12 +835,16 @@ test.describe(() => {
     const got = await readAudio(page, bytes)
 
     expect(got).not.toBeNull()
+    // a browser that encodes no H.264 writes the deck as WebM with Opus (the export's fallback)
+    const mp4 = Buffer.from(bytes).subarray(4, 8).toString('latin1') === 'ftyp'
     // MP4 sound is AAC: the browser's encoder, else the bundled one (docs/spec/video.md, 4)
-    expect(got!.codec).toBe('aac')
-    // here the bundled one, not a browser encoder: the export Worker refused AAC itself (the
-    // page's probe alone also fetches the encoder)
-    expect(aac.bundledAacRan()).toBe(true)
-    expect(aac.workerRefusedAac()).toBe(true)
+    expect(got!.codec).toBe(mp4 ? 'aac' : 'opus')
+    if (mp4) {
+      // here the bundled one, not a browser encoder: the export Worker refused AAC itself
+      // (the page's probe alone also fetches the encoder)
+      expect(aac.bundledAacRan()).toBe(true)
+      expect(aac.workerRefusedAac()).toBe(true)
+    }
     expect(got!.channels).toBe(2)
     expect(got!.rate).toBe(48_000)
     // the planned length, give or take the codec's frame (AAC 1024, Opus 960 samples)

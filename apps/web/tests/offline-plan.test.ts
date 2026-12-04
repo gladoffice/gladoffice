@@ -163,6 +163,10 @@ describe('offline plan', () => {
       'assets/fdk_aac-d4.wasm': asset('assets/fdk_aac-d4.wasm'),
       'assets/worker-e5.js': asset('assets/worker-e5.js'),
       'assets/video.worker-e6.js': asset('assets/video.worker-e6.js'),
+      'assets/aac-encode-g1.js': asset('assets/aac-encode-g1.js'),
+      'assets/index-g2.js': asset('assets/index-g2.js'),
+      'assets/shared-g3.js': asset('assets/shared-g3.js'),
+      'assets/bloom-e7.js': asset('assets/bloom-e7.js'),
     }
     // the Workers' graphs (capture-worker-graph.ts): their modules and static imports, whatever
     // the chunks are named (the video export's copy of the fallback imports a Worker-only
@@ -176,24 +180,38 @@ describe('offline plan', () => {
         'worker:assets/mux-f7.js': ['packages/audio-core/src/encoders/mp4-mux.ts'],
         'worker:assets/worker-e5.js': ['apps/audio/src/encode/worker.ts'],
         'worker:assets/video.worker-e6.js': ['packages/artboard/src/export/video/video.worker.ts'],
+        'worker:assets/aac-encode-g1.js': ['apps/music/src/aac-encode.ts'],
+        'worker:assets/index-g2.js': ['node_modules/mediabunny/dist/modules/src/index.js'],
+        'worker:assets/shared-g3.js': ['node_modules/mediabunny/dist/modules/src/misc.js'],
+        'worker:assets/bloom-e7.js': ['packages/artboard/src/export/video/bloom.ts'],
       },
       imports: {
         'worker:assets/fallback-b2.js': ['assets/custom-coder-b3.js'],
         'worker:assets/m4a-f6.js': ['assets/mux-f7.js'],
         'worker:assets/worker-e5.js': [],
         'worker:assets/video.worker-e6.js': [],
+        'worker:assets/index-g2.js': ['assets/shared-g3.js'],
+      },
+      // an M4A writer's own `import()`s (Music loads Mediabunny's muxer so), not the export's
+      lazy: {
+        'worker:assets/aac-encode-g1.js': ['assets/index-g2.js'],
+        'worker:assets/fallback-b2.js': ['assets/video.worker-e6.js'],
+        'worker:assets/video.worker-e6.js': ['assets/bloom-e7.js'],
       },
     }
     const code = aacCode(bundle as never, workers)
     expect(code).toEqual([
+      'assets/aac-encode-g1.js',
       'assets/aac-fallback-a1.js',
       'assets/aac-worker-c3.js',
       'assets/custom-coder-b3.js',
       'assets/fallback-b2.js',
       'assets/fdk_aac-d4.wasm',
+      'assets/index-g2.js',
       'assets/m4a-f6.js',
       'assets/mediabunny.js',
       'assets/mux-f7.js',
+      'assets/shared-g3.js',
     ])
     const out = tempDir('gladoffice-offline-plan-')
     for (const path of code) file(out, path, 10)
@@ -206,13 +224,16 @@ describe('offline plan', () => {
       aac: code,
     }).files.map((f) => f.path)
     expect(paths).toEqual([
+      'assets/aac-encode-g1.js',
       'assets/aac-fallback-a1.js',
       'assets/aac-worker-c3.js',
       'assets/custom-coder-b3.js',
       'assets/fallback-b2.js',
       'assets/fdk_aac-d4.wasm',
+      'assets/index-g2.js',
       'assets/m4a-f6.js',
       'assets/mux-f7.js',
+      'assets/shared-g3.js',
     ])
   })
 

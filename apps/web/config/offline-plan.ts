@@ -103,18 +103,23 @@ export function aacCode(
     modules: Record<string, string[]>
     /** each Worker chunk's static imports */
     imports: Record<string, string[]>
+    /** each Worker chunk's `import()`s, followed from an M4A writer's chunk only */
+    lazy?: Record<string, string[]>
   } = { modules: {}, imports: {} },
 ): string[] {
   const files = new Set<string>()
   // page modules are absolute, Worker modules relative to the repository
-  const isAac = (id: string) =>
-    AAC_MODULES.some((path) => `/${id.replaceAll('\\', '/')}`.endsWith(path))
+  const has = (list: string[]) => (id: string) =>
+    list.some((path) => `/${id.replaceAll('\\', '/')}`.endsWith(path))
+  const isAac = has(AAC_MODULES)
+  const isWriter = has(M4A_WRITERS)
   for (const entry of Object.values(bundle))
     if (entry.type === 'chunk' && Object.keys(entry.modules).some(isAac))
       chunksFor(bundle, entry.fileName, files)
     else if (entry.type === 'asset' && /(?:^|\/)fdk_aac-[^/]+\.wasm$/.test(entry.fileName))
       files.add(entry.fileName)
-  // the Workers' own chunks with those modules, and what they import statically
+  // the Workers' own chunks with those modules, what they import statically, and what an M4A
+  // writer loads on use (Music's Mediabunny muxer); never the rest of a Worker's lazy parts
   const pending = Object.entries(workers.modules)
     .filter(([, modules]) => modules.some(isAac))
     .map(([key]) => key.slice('worker:'.length))
@@ -122,10 +127,15 @@ export function aacCode(
     const file = pending.pop()!
     if (files.has(file)) continue
     files.add(file)
-    pending.push(...(workers.imports[`worker:${file}`] ?? []))
+    const key = `worker:${file}`
+    pending.push(...(workers.imports[key] ?? []))
+    if ((workers.modules[key] ?? []).some(isWriter)) pending.push(...(workers.lazy?.[key] ?? []))
   }
   return [...files].sort()
 }
+
+/** the M4A writers, whose own `import()`s an M4A needs (Mediabunny, the encoder) */
+const M4A_WRITERS = ['/apps/music/src/aac-encode.ts', '/apps/audio/src/encode/m4a.ts']
 
 /**
  * The modules of the bundled AAC encoder and of the M4A writers that load it, on the page or

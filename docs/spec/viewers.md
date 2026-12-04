@@ -667,8 +667,11 @@ the tab closes); a file the browser cannot decode says so.
   the container keeps it and is copied where the cut allows (a picture from the video's start;
   the picture of a cut is re-encoded in that codec where the browser encodes it; sound is
   copied from its decoder's warm-up packet, up to 0.3 s before the part, `COPY`, so a cut or
-  an AAC priming packet before zero needs no re-encoding); any other stream is re-encoded (a
-  WebM's VP9 or AV1 becomes H.264 in an MP4, never copied). MediaRecorder
+  an AAC priming packet before zero needs no re-encoding; a WebM takes no packet before the
+  part, so a WebM cut whose sound the browser cannot decode copies it from the first packet in
+  the part, `copyOptions`; sound that still cannot be copied, as across a gap longer than
+  0.3 s at the cut, and cannot be decoded is dropped and said); any other stream is
+  re-encoded (a WebM's VP9 or AV1 becomes H.264 in an MP4, never copied). MediaRecorder
   writes an MP4 only as `video/mp4;codecs=avc1,mp4a.40.2`, else as
   `video/mp4;codecs=avc1,opus`.
 - Encoder limits: the video codec is probed (`VideoEncoder.isConfigSupported`, through
@@ -685,8 +688,8 @@ the tab closes); a file the browser cannot decode says so.
   video.md, 4). Notices go back with the converted file (the viewer frame's
   converter `notices`) and the shell shows them once the file is written.
 - Closing the viewer cancels a Save As still running: a WebM or MP4 conversion with the
-  bundled AAC encoder's Worker, a MediaRecorder recording with its hidden video, a GIF
-  between frames.
+  bundled AAC encoder's Worker, a MediaRecorder recording with its hidden video (closed
+  while the hidden video still loads or seeks, no recording starts), a GIF between frames.
 - The tab reports playing sound to the shell (`onPlaying`).
 
 Format ids: `webm`, `mp4`, `gif`.
@@ -709,7 +712,9 @@ track kept in the MP4 readies the AAC encoder for the writer, who may re-encode 
 writer copies sound from its warm-up packet and re-encodes the picture of a cut`, `surround
 sound the bundled AAC encoder cannot keep stays Opus`, `closing the viewer stops a
 MediaRecorder Save As and its hidden video`, `closing the viewer stops a GIF Save As between
-frames`. E2E (`e2e/web/video.spec.ts`): `a WebM plays, grabs a
+frames`, `a WebM cut copies sound it cannot decode from the first packet in the part`, `Save
+As MP4 of an AAC MP4 keeps its sound where no AAC encoder runs` (`encode-copy.test.ts`: the
+real conversion in Node, where only copies are possible). E2E (`e2e/web/video.spec.ts`): `a WebM plays, grabs a
 frame as a PNG and saves a cut`; (`e2e/web/viewers-video.nightly.spec.ts`): `Save As MP4
 writes AAC sound, with the bundled encoder where the browser has none`.
 

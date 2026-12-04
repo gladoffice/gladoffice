@@ -55,6 +55,23 @@ export function mp4Audio(
  */
 export const COPY = { boundaryTolerance: 0.3 }
 
+/**
+ * The writer's copy rule for one Save As: `COPY`, except that a WebM cut whose sound the
+ * browser cannot decode copies it from the first packet in the part (a WebM takes no packet
+ * before it, and such sound cannot be re-encoded; its first few ms may sound rough, where it
+ * would otherwise be dropped). Sound with a gap longer than `COPY` at the cut is still
+ * dropped and said.
+ */
+export function copyOptions(
+  container: Container,
+  fromStart: boolean,
+  soundDecodable: boolean,
+): { boundaryTolerance: number; boundaryPolicy?: 'shrink' } {
+  return container === 'webm' && !fromStart && !soundDecodable
+    ? { ...COPY, boundaryPolicy: 'shrink' }
+    : COPY
+}
+
 /** the writer's options for the video track planned as `plan`; a cut is re-encoded */
 export function videoTrackOptions(
   plan: VideoPlan,

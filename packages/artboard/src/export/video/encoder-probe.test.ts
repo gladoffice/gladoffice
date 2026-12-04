@@ -107,6 +107,8 @@ it('an encoding context that cannot load the bundled AAC encoder writes Opus, el
     expect(await readySoundCodec('aac')).toBe('opus')
     vi.stubGlobal('AudioEncoder', undefined)
     expect(await readySoundCodec('aac')).toBeNull()
+    // the page chose Opus, but this context encodes no Opus: no sound, never a failed export
+    expect(await readySoundCodec('opus')).toBeNull()
   } finally {
     bundled.loads = true
   }

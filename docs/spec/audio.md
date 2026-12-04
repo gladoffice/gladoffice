@@ -715,7 +715,10 @@ render` and `music render` write `.m4a`, also through `convert`; `--bitrate` sta
 FLAC and MP3 bytes as before`, `stereo keeps an MPEG-1 rate and resamples others to 48 kHz`,
   `encodeAudio writes M4A with the bundled AAC encoder, no browser needed`;
   `packages/cli/tests/audio.test.ts`: `audio_render writes M4A (AAC-LC) with the bundled
-encoder, without a browser`. The live tab's `document_export` lists the Audio and Music
+encoder, without a browser` (its `sampleRate` is the file's: an 8 kHz source is written at
+  48 kHz); `apps/audio/tests/muxers.test.ts`: `the M4A writer takes an hour of packets` (no
+  argument list per packet). An M4A carries no project meta as tags (only WAV, FLAC, MP3 and
+  Ogg do). The live tab's `document_export` lists the Audio and Music
   editors' own formats, so it offers M4A wherever the app writes it.
 
 Acceptance: `packages/audio-core/tests/ops.test.ts`: `every op validates its input and

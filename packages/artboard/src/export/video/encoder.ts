@@ -120,15 +120,19 @@ export async function chooseAudioCodec(
  * export's Worker, whose Mediabunny is its own): AAC the browser's encoder refuses there is
  * the bundled encoder's, loaded and registered only then (docs/spec/video.md, 4). Resolves the
  * codec the sound is written in there: AAC that cannot be written there (its code not
- * loadable offline) is Opus where that context encodes Opus, else there is no sound.
+ * loadable offline) is Opus where that context encodes Opus, else there is no sound; Opus
+ * that context does not encode is no sound too, never a failed export.
  */
 export async function readySoundCodec(codec: AudioCodecId): Promise<AudioCodecId | null> {
-  if (codec !== 'aac') return codec
-  const aac = await aacWritable(
-    () => nativeAac(RATE, 2),
-    () => import('@gladoffice/audio-core/encoders/aac-fallback'),
+  if (
+    codec === 'aac' &&
+    (await aacWritable(
+      () => nativeAac(RATE, 2),
+      () => import('@gladoffice/audio-core/encoders/aac-fallback'),
+    ))
   )
-  if (aac) return 'aac'
+    return 'aac'
+  // Opus (chosen, or in AAC's place) only where this context encodes it
   if (typeof AudioEncoder === 'undefined') return null
   const opus = await AudioEncoder.isConfigSupported({
     codec: 'opus',
@@ -279,7 +283,7 @@ export async function webCodecsSink(
   output.addVideoTrack(source, { frameRate: fps })
   // the codec this context writes the sound in, which says so when it is not the page's choice
   const codec = audio ? await readySoundCodec(audio.codec) : null
-  // (only AAC, an MP4's, changes: to Opus or to no sound)
+  // (AAC, an MP4's, becomes Opus or no sound; Opus becomes no sound)
   if (audio && codec !== audio.codec) onNote?.(codec ? 'opus-sound' : 'no-sound')
   const sound = audio && codec ? new AudioSampleSource({ codec, quality: QUALITY_HIGH }) : null
   if (sound) output.addAudioTrack(sound)

@@ -330,7 +330,13 @@ describe('audio command', () => {
     const out = join(dir, 'aac.m4a')
     const r = await call('audio_render', { file: path, out })
     expect(r.isError, r.text).toBe(false)
-    expect(JSON.parse(r.text).detail).toMatchObject({ format: 'm4a', bitrate: 192, seconds: 3 })
+    // the rate of the file written: 8 kHz is resampled to 48 kHz
+    expect(JSON.parse(r.text).detail).toMatchObject({
+      format: 'm4a',
+      bitrate: 192,
+      seconds: 3,
+      sampleRate: 48000,
+    })
     const bytes = readFileSync(out)
     expect(bytes.subarray(4, 8).toString()).toBe('ftyp')
     const input = new Input({ source: new BufferSource(bytes), formats: ALL_FORMATS })

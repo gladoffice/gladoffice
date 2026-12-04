@@ -64,6 +64,21 @@ test('closing the viewer stops a MediaRecorder Save As and its hidden video', as
   expect(recorders[0]!.state).toBe('inactive')
   expect(track.stop).toHaveBeenCalled()
   expect(pause).toHaveBeenCalled()
+  // closed while the hidden video still loads: no recording starts at all
+  const early = new AbortController()
+  const before = recorders.length
+  const late = encodeRange(
+    new Blob([]),
+    'blob:clip',
+    'mp4',
+    { kind: 'recorder', mime: 'video/mp4;codecs=avc1,aac' },
+    { start: 0, end: 600 },
+    undefined,
+    early.signal,
+  )
+  early.abort()
+  await expect(late).rejects.toThrow()
+  expect(recorders.slice(before).every((r) => r.state === 'inactive')).toBe(true)
 })
 
 test('closing the viewer stops a GIF Save As between frames', async () => {

@@ -8,7 +8,7 @@
 import type { Cut } from './cut'
 import type { FormatId, Route } from './formats'
 import {
-  COPY,
+  copyOptions,
   mp4Audio,
   planAudio,
   planVideo,
@@ -87,21 +87,23 @@ async function convert(
   const output = new m.Output({ format, target })
   let scaled: { width: number; height: number } | null = null
   let opus = false
+  const fromStart = range.start <= 0
   try {
+    const sound = await input.getPrimaryAudioTrack()
+    const soundDecodable = sound ? await sound.canDecode().catch(() => false) : true
     const conversion = await m.Conversion.init({
       input,
       output,
       tracks: 'primary',
       trim: { start: range.start, end: range.end },
       // sound copies from its decoder's warm-up packet; the picture of a cut is re-encoded
-      copy: COPY,
+      copy: copyOptions(container, fromStart, soundDecodable),
       video: async (track) => {
         const source = {
           codec: track.codec,
           width: await track.getDisplayWidth(),
           height: await track.getDisplayHeight(),
         }
-        const fromStart = range.start <= 0
         const plan = await planVideo(container, source, fromStart, env)
         if (!plan) return { discard: true }
         if (plan.width !== undefined && plan.height !== undefined)
@@ -179,7 +181,10 @@ async function record(
   let recorder: MediaRecorder | null = null
   let stream: MediaStream | null = null
   try {
+    // closed while the hidden video loaded or sought: nothing starts
+    stop?.throwIfAborted()
     await seek(video, range.start)
+    stop?.throwIfAborted()
     stream = (video as HTMLVideoElement & { captureStream(): MediaStream }).captureStream()
     // asked now: when the video ends, Chromium takes the captured tracks away
     const sound = stream.getAudioTracks().length > 0

@@ -16,6 +16,7 @@ import { compressedSizes, sizedFile } from './compressed-sizes'
 import {
   moduleProvenance,
   workerImportGraph,
+  workerDynamicImports,
   workerModuleGraph,
   workerStaticImports,
 } from './capture-worker-graph'
@@ -90,7 +91,11 @@ export function staticOutput(): Plugin {
         const preload = editorPreload(bundle, chunks, initialAssets, this.error.bind(this))
         editorAssets = preload.editorAssets
         modelFiles = modelCode(bundle)
-        aacFiles = aacCode(bundle, { modules: workerModuleGraph, imports: workerStaticImports })
+        aacFiles = aacCode(bundle, {
+          modules: workerModuleGraph,
+          imports: workerStaticImports,
+          lazy: workerDynamicImports,
+        })
         firstOpenAssets = preload.firstOpenAssets
         this.emitFile({
           type: 'asset',

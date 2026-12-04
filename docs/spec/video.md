@@ -1086,7 +1086,7 @@ not fit`, `setFilm sets and resets loudness`.
   (`readySoundCodec`, often its Worker) and loads nothing there where the browser's encoder
   takes AAC; where the encoder's code cannot load there (offline before it was ever fetched)
   the sound is Opus (the notice `opus-sound`), else the video has none (`no-sound`), never a
-  failed export. The Video viewer asks for a sound track it re-encodes as AAC, and readies the
+  failed export; Opus that context does not encode is no sound too. The Video viewer asks for a sound track it re-encodes as AAC, and readies the
   encoder for an AAC track it keeps, which the writer re-encodes where it cannot copy it
   (`mp4Audio`, viewers.md, Video › Save As: an Opus track the browser cannot decode is copied
   as Opus, never dropped). Settings: constant
@@ -1110,7 +1110,8 @@ not fit`, `setFilm sets and resets loudness`.
   and in no editor's prefetch list; the full offline copy keeps it (shell.md, Install:
   `aacCode` in `apps/web/config/offline-plan.ts`: the page chunks and the Workers' own chunks
   that hold the encoder or an M4A writer, by their modules, with what they import statically,
-  and the `.wasm`). The CLI ships the `.wasm` and its licence
+  what an M4A writer loads on use (Music's Mediabunny muxer, the Audio editor's encoder), and
+  the `.wasm`). The CLI ships the `.wasm` and its licence
   beside its bundle and serves it to its headless page. Licence: the Fraunhofer FDK AAC
   licence, its full text in `tools/aac-wasm/LICENSE-FDK-AAC.txt` and in
   `licenses/THIRD-PARTY-NOTICES.txt`, which NOTICE names and points to; the source is offered
