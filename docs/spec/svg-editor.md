@@ -305,11 +305,14 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   `data-shape-handle`); their hit targets
   are those of the other handles (a 24 px square or circle, 44 px with a coarse pointer).
   They are drawn above the scale handles and win where the two overlap. The Node tool
-  shows only these handles on a rectangle or ellipse, no scale box. Each drag
+  shows only these handles on a rectangle or ellipse, no scale box. Only the editor's own
+  overlay counts as a handle: artwork carrying a `data-shape-handle` attribute stays
+  artwork. Each drag
   is one undo step; each handle edits the base values, also in Animate mode (width,
   height, the radii and the angles are not animated).
   - **Rectangle:** a square handle at the top-left corner and one at the bottom-right
-    corner resize it, the opposite corner staying put (at least 1 px a side); two circle
+    corner resize it, the opposite corner staying put (at least 1 px a side), the dragged
+    corner snapping like a resized edge (View › Snap; Ctrl suspends it); two circle
     handles near the top-right corner round it: the one on the top edge sets `rx` (dragged
     along the edge), the one on the right edge `ry`. Ctrl (⌘ on a Mac) while dragging one
     makes `rx` and `ry` equal; Ctrl+click on either removes the rounding. The circles stay
@@ -317,32 +320,39 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     still shows both apart from the scale handle there; a drag counts from where it was
     pressed, so a press alone changes nothing, and the first rounding of a square corner
     is circular (`ry` left out). The radii stay within half the width and half the
-    height. The model has `ry` beside `rx`; an absent `ry` equals `rx`, as in SVG
-    (a `<rect>` with only `ry` rounds with it on both axes), and only a differing `ry` is
-    written. The top-left handle moves the rectangle's origin, so it is not shown while
+    height; equal radii (Ctrl) within the smaller half. The model has `ry` beside `rx`; an
+    absent `ry` equals `rx`, as in SVG (a `<rect>` with only `ry` rounds with it on both
+    axes; a percentage is of the viewport's width for `rx`, its height for `ry`), and only
+    a differing `ry` is kept and written. The top-left handle moves the rectangle's origin, so it is not shown while
     auto-key records (Animate mode with auto-key on) or when the shape has position,
     rotation or scale keys or is attached to a bone: there it would key a move
     while the size changed everywhere; the bottom-right handle stays.
   - **Ellipse:** a square handle on the right sets `rx` and one on the top `ry` (the centre
     stays); Ctrl makes a circle (both radii the dragged one). Two circle handles on the
     outline set the start and end angle of an arc (degrees, clockwise from the right, as
-    SVG draws): released with the pointer inside the ellipse the shape is a **slice** (a
+    SVG draws): released with the pointer itself inside the ellipse the shape is a **slice** (a
     pie: the arc closed through the centre), outside an open **arc** (a chord stays a
-    chord when released inside); Ctrl snaps the angle to 15° steps. Equal angles make the
-    whole ellipse again. On a whole ellipse both circle handles sit on the `rx` handle at
-    0°: the first move decides (outward or inward: the radius; round the outline: the arc,
-    the start handle when moved clockwise, the end handle when moved anticlockwise).
+    chord when released inside); Ctrl snaps the angle to 15° steps. Equal angles (to six
+    decimals, the file's precision) make the whole ellipse again. Where handles sit on one
+    spot the first move decides: outward or inward the radius, round the outline the arc
+    handle (either way); on a whole ellipse, where both arc handles sit on the `rx` handle
+    at 0°, the start handle when moved clockwise, the end handle when moved anticlockwise.
     Properties › Ellipse adds **Start** and **End** (degrees) and an **Arc type** switch
-    (Slice, Arc, Chord; disabled on a whole ellipse).
+    (Slice, Arc, Chord; disabled on a whole ellipse); typing an angle digit by digit
+    starts from the arc as the typing found it, so an in-between value that makes the
+    ellipse whole loses neither the other angle nor the type.
   - **Storage:** a partial ellipse is written as a plain `<path>` (its outline: `M` the
-    start point, `A` to the end point, then `L` to the centre and `Z` for a slice, `Z` for a
-    chord, nothing for an arc) with its parameters in `data-gladoffice-arc` (`start end
+    start point, two `A`s of half the sweep each to the end point, so a nearly whole arc
+    never has ends that meet once rounded, then `L` to the centre and `Z` for a slice, `Z`
+    for a chord, nothing for an arc; also as a clipping shape) with its parameters in
+    `data-gladoffice-arc` (`start end
 type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice-rx`,
     `data-gladoffice-ry`, like Inkscape's `sodipodi:type="arc"`; the importer opens such a
     path as an editable ellipse when its `d` is exactly the one those values give, and as
     a plain path otherwise (edited elsewhere). A whole ellipse stays `<ellipse>` or
     `<circle>`. The model keeps `startAngle`, `endAngle` (degrees, 0 to 360) and `arcType`
-    (`slice`, `arc` or `chord`) on the ellipse; all three are absent on a whole one.
+    (`slice`, `arc` or `chord`) on the ellipse; all three are absent on a whole one. An
+    arc's box reaches its outline's extremes as its matrix turns them (rotated too).
   - **No implicit conversion:** the Node tool and a double-click on a rectangle or ellipse
     no longer turn it into a path; they show these handles. Edit › Convert to Path
     (Ctrl+Shift+C) and the `toPath` op still convert, an arc to its own outline.
@@ -375,7 +385,16 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
     `a partial ellipse saves as a plain path with its arc data and reopens as an ellipse`,
     `a path whose d no longer matches its arc data opens as a path`,
     `addEllipse and update take an arc; addRect and update take ry`,
-    `Properties edits the rectangle's radii and the ellipse's angles and arc type`.
+    `Properties edits the rectangle's radii and the ellipse's angles and arc type`,
+    `a layer whose id is a property name keeps its size when a radius changes`,
+    `typing an angle digit by digit keeps the other angle and the arc type`,
+    `inside or outside is where the pointer is, not where the grabbed handle is`,
+    `artwork carrying a shape-handle attribute is artwork, not a handle`,
+    `a nearly whole arc never collapses on export: it draws as two halves`,
+    `a rotated arc's box reaches the outline's extremes`,
+    `a clipping slice keeps its arc data in a plain SVG`;
+    `CanvasInteraction.snap.svelte.test.ts`:
+    `a rectangle's corner handle snaps the corner it drags`.
 - **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in the
   Keyboard Shortcuts list): Undo (Ctrl/Cmd+Z), Redo (Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y), Cut
   (Ctrl/Cmd+X), Copy, Paste, Duplicate, Delete, Select All (Ctrl/Cmd+A: every visible,

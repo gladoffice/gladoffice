@@ -36,6 +36,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 - [ ] Finish the /help guide pages 1–7 and the /docs developer section 1–8; every translation goes to Dot packages (2026-12-01)
 - [ ] Dot packages: the SW1 site patch, the next UI translation package and LX2 (picture tags) (2026-12-01) — The remaining Patchwork Gye Busan layout is fixed on `tmpl/patchwork-fix`.
+- [ ] SVG shape handles, deferred from the Codex review of feat/svg-shape-handles (2026-12-05, P3): the handles' target walks the layer's ancestors twice per update (editability and world matrix; about 9 ms with 5,000 shapes 30 groups deep) — cache or share one walk if it shows in a profile; a `<rect>` radius in units other than px and % (mm, em) is read as a plain number, as before.
 - [ ] TR37 (next UI translation package): SVG shape handles (2026-12-04, feat/svg-shape-handles; spec docs/spec/svg-editor.md › Shape handles), English values in all 19 dictionaries of `apps/svg/src/i18n/`: `props.arcStart`, `props.arcEnd`, `props.arcType`, `props.arcType.slice`, `props.arcType.arc`, `props.arcType.chord`. `props.radius` is gone (Properties › Rectangle has Radius X and Radius Y).
 
 **D. Push and release day**
