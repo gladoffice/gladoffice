@@ -1234,7 +1234,9 @@ new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back a
   `commands.ts` pending operations, Undo, modes and tool choice, `actions.ts` the clipboard,
   the drop and the calls of the long actions, which `long-actions.ts` holds and which load on
   first use (Patch, Content-aware fill, the turns, Fit canvas, Remove background, a pasted
-  or dropped picture's layer, the Move tool's double-click on a text; Budgets), `keys.ts`, `popups.ts`, `context.ts` the tools' context), and the options bar,
+  or dropped picture's layer, the Move tool's double-click on a text, the Move options' flips
+  and turns, and `landed` and `quiesce` of Busy, whose calls `pointer.ts` keeps; fetched while
+  idle after the first open, `likelyAfterOpen`, never in it; Budgets), `keys.ts`, `popups.ts`, `context.ts` the tools' context), and the options bar,
   the tool rail, the Layers column, the status bar and the popup menus are child components
   there, each with the styles of its own elements (architecture refactor, 2026-11-15). No file
   of the editor is over about 800 lines.
@@ -2013,7 +2015,7 @@ one chunk on use; the worker side stays out`.
       `release(owner)`: an agent's run, the Upscale dialog and its result going in, a fill, a
       filter…); one owner's release never ends another's hold, and a tool's or a mode's code
       loading has its own flag (`loadingTool`, which also refuses a press), never the lock.
-      *Landed* (`landed`): every edit that awaits is tracked while it lands (`pending`: a
+      _Landed_ (`landed`): every edit that awaits is tracked while it lands (`pending`: a
       text commit or restyle waiting for its font, the Text tool's box opening, a paste's or a
       drop's decode, Add picture, Make shape, a release still running such as Patch's,
       Rasterize, which acts on the layer active at the click after the restyles before it); a
@@ -2024,7 +2026,11 @@ one chunk on use; the worker side stays out`.
       Blur's, the press's selection step such as the wand's, Move's drag rendered before a
       paste landing can apply its frame); the tracked edits land; then what is open is applied
       (`finishPending`: a text box, the Move frame, a mode). Apply and Open in a new tab in Edit
-      image read the picture after it. *Save* never runs during a long action, and is one
+      image read the picture after it. `landed` and `quiesce` are code of the long actions
+      (`src/editor/long-actions.ts`), out of the first open and fetched while idle after it
+      (build-24 tier move, 2026-12-04); every caller already awaits them, and a failed load
+      rejects as the action's own failure would (the editor stays usable). `inertExcept` stays
+      in the first open: the editor is inert in the same frame the lock is taken. _Save_ never runs during a long action, and is one
       itself: every Save (Ctrl/⌘+S, the menu, an AI's, a copy in another format) is landed
       first, before the picture is known to be unchanged, and waits while any long action
       holds the editor (an agent's batch until it ends or rolls back, Smart Upscale & Enhance's
@@ -2036,11 +2042,11 @@ one chunk on use; the worker side stays out`.
       the place its picture was read at, so an edit made while the bytes are written stays
       unsaved. A recovery copy is declined while busy and taken once it ends, and never ends a
       held press. The Brush's Rasterize question, like the Layer menu's row, acts on the layer
-      it was asked for. *Start:* a long action
+      it was asked for. _Start:_ a long action
       first **quiesces** (`quiesce`: landed, and no other long action holds the editor; an
       agent's batch and Repeat Filter alike, Repeat Filter one after another); only then does
       it hold the lock and open its undo group, so nothing earlier joins it. A run stopped while
-      it waits (for a held tool's release too) holds nothing and applies nothing. *While held:*
+      it waits (for a held tool's release too) holds nothing and applies nothing. _While held:_
       the whole editor is inert but what is marked `data-busy-exempt` (the job's notice with its
       Cancel, Smart Upscale & Enhance's and Remove Background's dialogs; `inertExcept`), which
       covers every control (menus and Feather, options, mode buttons, Layers column, frame
@@ -2104,7 +2110,7 @@ disabled with the reason`, `Cancel and Escape close it and change nothing`, `App
 with the scale chosen and the estimate`, `the preview shows the alpha the job keeps`, `a failed
 download offers a retry`, `the first-use note keeps its size while the download runs, whatever
 the worker counts` (one number, `firstUseMegabytes`; the progress bar is a share of the
-worker's own count); (`packages/cutout/tests/upscale-model.test.ts`, onnxruntime-web
+    worker's own count); (`packages/cutout/tests/upscale-model.test.ts`, onnxruntime-web
     WebAssembly in Node) `the model upscales a small picture 4x and tiled equals whole` (with
     colours hidden under transparency changing no visible pixel); (`tests/upscale.test.ts`)
     `upscaling 2x resizes every layer and replaces the active one in one undo step`, `keep size
@@ -2349,6 +2355,14 @@ with a permissive licence); load everything on use.
   status bar's own −, percentage, + and Fit buttons it replaces leave the first open,
   which pays for the shared zoom keys (`@gladoffice/ui/zoom-keys`, in the `FileMenu`
   chunk every editor but Design and Slides opens with).
+- **Build-24 tier move** (2026-12-04, after Smart Upscale & Enhance grew the first open):
+  Busy's `landed` and `quiesce` join the long actions (`src/editor/long-actions.ts`, fetched
+  while idle, `likelyAfterOpen`), and so does the Move options' `transformBy`; the icons only
+  parts loaded on use draw (the Layers panel's group chevrons and folder, the Move options'
+  flips and turn, the Edit picture modal's Undo and Redo) join `vendor/lucide/late-icons.ts`;
+  New adjustment layer's call moves into its menu (`PopupMenus.svelte`), Select › Feather's
+  into its row (`FeatherRow.svelte`), and the shortcuts list's sections into
+  `src/key-sections.ts` (the list and Help's keyboard page). No chunk is added.
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
   stays within 96 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the

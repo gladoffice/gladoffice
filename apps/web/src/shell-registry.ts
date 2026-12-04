@@ -879,8 +879,8 @@ export const kindBuild = {
     firstOpenMs: 860,
     likelyAfterOpen: [
       {
-        module: /\/packages\/image-editor\/src\/codec\.ts$/,
-        why: 'the decoders and encoders: an opened file, every Save and export (image-editor.md, Budgets)',
+        module: /\/packages\/image-editor\/src\/(?:codec|editor\/long-actions)\.ts$/,
+        why: 'the decoders and encoders (an opened file, every Save and export) and the long actions with what Apply, Save and a batch wait for (landed, quiesce; image-editor.md, Busy and Budgets)',
       },
     ],
   },

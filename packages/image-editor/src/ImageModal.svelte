@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { Redo2, Undo2 } from './vendor/lucide/icons'
+  import { Redo2, Undo2 } from './vendor/lucide/late-icons'
   import Question from './Question.svelte'
   import Icon from './Icon.svelte'
   import { decode, encode } from './codec'
