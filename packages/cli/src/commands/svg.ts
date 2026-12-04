@@ -5,10 +5,36 @@ import type { CommandDef } from '../registry'
 export const svgCommand: CommandDef = {
   name: 'svg',
   summary:
-    "Read, edit, create and export SVG drawings (.svg) with the GladOffice SVG Vector editor's operations: shapes, style, arrange, paths and booleans, keyframes, bones and IK. Saves the editor's own file, an SVG any browser plays; plain SVGs are imported. Export: a frame as PNG/WebP (local Chrome) or vector PDF; the animation as GIF, MP4, WebM or PNG frames (local Chrome), Lottie or dotLottie; an optimized plain SVG through SVGO.",
+    "Read, edit, create and export SVG drawings (.svg) with the GladOffice SVG Vector editor's operations: shapes, style, arrange, paths and booleans, keyframes, bones and IK. Saves the editor's own file, an SVG any browser plays; plain SVGs are imported. Export: a frame as PNG/WebP (local Chrome) or vector PDF; the animation as GIF, MP4, WebM or PNG frames (local Chrome), Lottie or dotLottie; an optimized plain SVG through SVGO. Assets: search the GladOffice SVG assets and insert one into a drawing or a .glad design.",
   usage:
-    'svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force]',
+    'svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang code] [--dry-run] [--out <path>] [--force]',
   options: [
+    {
+      name: 'asset',
+      value: 'id',
+      description: 'insert-asset: the asset, an id from `svg assets`',
+    },
+    {
+      name: 'id',
+      value: 'id',
+      description: 'insert-asset into a .glad: the image element whose picture it becomes',
+    },
+    {
+      name: 'page',
+      value: 'n',
+      description: 'insert-asset into a .glad: the 0-based page of a new picture (default 0)',
+    },
+    {
+      name: 'lang',
+      value: 'code',
+      description:
+        "assets, insert-asset: the reader's language (en, fr, zh, zh-TW, ja…) for names and tags (default en)",
+    },
+    {
+      name: 'limit',
+      value: 'n',
+      description: 'assets: at most this many hits, 1 to 20 (default 8)',
+    },
     {
       name: 'ids',
       value: 'a,b',
@@ -42,17 +68,18 @@ export const svgCommand: CommandDef = {
       description: "export gif|mp4|webm|frames: frames per second, 1-120 (default the drawing's)",
     },
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
-    { name: 'dry-run', description: 'apply: validate the ops without writing' },
+    { name: 'dry-run', description: 'apply, insert-asset: validate without writing' },
     ...BATCH_OPTIONS,
     {
       name: 'out',
       value: 'path',
-      description: 'the output path (create: required; apply: else in place)',
+      description: 'the output path (create: required; apply, insert-asset: else in place)',
     },
     {
       name: 'width',
       value: 'px',
-      description: 'create: artboard width; export: output width',
+      description:
+        "create: artboard width; export: output width; insert-asset into a .glad: a new picture's width (default 40 % of the page)",
     },
     {
       name: 'height',

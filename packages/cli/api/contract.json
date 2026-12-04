@@ -535,23 +535,28 @@
     },
     "svg": {
       "options": {
+        "asset": "value",
         "background": "value",
         "dry-run": "switch",
         "force": "switch",
         "format": "value",
         "fps": "value",
         "height": "value",
+        "id": "value",
         "ids": "value",
+        "lang": "value",
+        "limit": "value",
         "max-bytes": "value",
         "mode": "value",
         "ops": "value",
         "out": "value",
+        "page": "value",
         "scale": "value",
         "svgo": "value",
         "time": "value",
         "width": "value"
       },
-      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force]"
+      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang code] [--dry-run] [--out <path>] [--force]"
     },
     "text": {
       "options": {
@@ -4634,7 +4639,6 @@
             "type": "boolean"
           },
           "gap": {
-            "maximum": 2000,
             "minimum": 0,
             "type": "number",
             "unit": "px"
@@ -28252,6 +28256,65 @@
         }
       }
     },
+    "svg_asset_insert": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "asset": {
+          "required": true,
+          "type": "string"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "file": {
+          "required": true,
+          "type": "string"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "lang": {
+          "type": "string"
+        },
+        "out": {
+          "type": "string"
+        },
+        "page": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "width": {
+          "type": "number"
+        }
+      }
+    },
+    "svg_asset_search": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "params": {
+        "lang": {
+          "type": "string"
+        },
+        "limit": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "query": {
+          "required": true,
+          "type": "string"
+        }
+      }
+    },
     "svg_create": {
       "annotations": {
         "openWorldHint": false,
@@ -28486,6 +28549,8 @@
     ],
     "svg": [
       "svg_apply",
+      "svg_asset_insert",
+      "svg_asset_search",
       "svg_create",
       "svg_read"
     ]
@@ -28499,6 +28564,10 @@
       "design_pictures"
     ],
     "styles": [],
+    "svgAssets": [
+      "svg_asset_insert",
+      "svg_asset_search"
+    ],
     "templates": [
       "design_templates"
     ]

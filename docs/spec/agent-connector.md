@@ -42,7 +42,7 @@ The same code (`packages/cli`, one esbuild build; [Startup](#startup)) ships thr
 how they are installed and started; their commands, protocol and files
 (`GLADOFFICE_HOME`, the endpoint directory) are the same. The MCP tool list can differ:
 a library the installation lacks hides its tools (`design_templates`, `design_pictures`,
-`music_library_search`, `music_library_open`), and a feature switch the build turns off
+`music_library_search`, `music_library_open`, `svg_asset_search`, `svg_asset_insert`), and a feature switch the build turns off
 hides its tools ([architecture.md](architecture.md#feature-switches)). What an
 installation has is in `features` ([API version and features](#api-version-and-features)).
 
@@ -59,7 +59,7 @@ installation has is in `features` ([API version and features](#api-version-and-f
 - **What every packaging carries.** The bundle's own data, with no checkout: the style data
   named styles need (`style_prompt`, `design_create` `style`, `guide style`; the English
   prompts and briefs, owner decision 2026-11-19, agent-editors.md, Design items and the
-  AI). The template, picture and music libraries are not carried; the tools that need one
+  AI). The template, picture, music and SVG asset libraries are not carried; the tools that need one
   are left out of the tool list where it is missing, so the tool list depends on what is
   installed (`tools/list` is authoritative).
   The package includes the PDF editor's fallback fonts for offline decorations.
@@ -405,7 +405,7 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
   `offset` set to it). A prose next step is `detail.hint`.
 - **Unavailable here.** Something this installation lacks answers code `unavailable`
   (exit 4) with `detail.needs`: `"browser"` (a local Chrome, Chromium or Edge),
-  `"app"` (only the GladOffice app runs it), `"model"`, `"library:<templates|pictures|music|styles|models>"`,
+  `"app"` (only the GladOffice app runs it), `"model"`, `"library:<templates|pictures|music|styles|models|svg-assets>"`,
   `"addon:<id>"` or `"feature:<id>"`; an optional `detail.install_hint`; and
   `detail.run_in: "live_tab_execute"` when the open app can do it (sheets editor-only ops,
   the image editor's frames and model ops). A rejected op carries `needs` and `run_in` on
@@ -442,7 +442,7 @@ envelope with its findings, not an error.
   (`API_VERSION`, `packages/cli/src/api-version.ts`). It goes up with every breaking
   change to tools, parameters, ops, fields, error or issue codes and result shapes.
 - **`features`**: `{ svg, model3d, video, browser, libraries: { templates, pictures,
-music, styles }, addons: [] }`: the build's feature switches, whether a local browser
+music, styles, svgAssets }, addons: [] }`: the build's feature switches, whether a local browser
   was found, which libraries are installed and the installed add-ons (none yet).
 - Both are in the MCP `initialize` answer as
   `capabilities.experimental.gladoffice = { api, features }`, in
@@ -505,7 +505,7 @@ exception for now: the music library's repair files and the Music editor store t
 the npm package yet). It holds no descriptions, so a wording edit changes nothing, and its keys
 are sorted: `api`; `tools` of the default build with their annotations and each parameter's
 type, enum, bounds and `required`; `tools_by_feature` (3D, SVG, Beta formats) and
-`tools_by_library` (templates, pictures, music, styles); `http_deltas`, the parameters that
+`tools_by_library` (templates, pictures, music, styles, svgAssets); `http_deltas`, the parameters that
 differ over HTTP; `resources`; `ops` per domain with each op's group, `aliases`,
 `field_aliases`, `needs` and fields (type, enum, bounds, `required`, the unit or index base a
 field's description names); `errors`, each code with its exit code; `warning_codes` and

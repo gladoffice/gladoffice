@@ -30,6 +30,7 @@
 
 ### Added
 
+- `svg assets <query> [--lang code] [--limit n]` (MCP `svg_asset_search`) finds GladOffice SVG assets (icons, illustrations, characters…) by words in any language, ranked as the in-app agents rank them; each hit has its `path` (a sample's `.svg`) or `bundle` (a library asset's bundle JSON). `svg insert-asset <file> --asset <id>` (MCP `svg_asset_insert`) puts one into an `.svg` drawing as one group of editable shapes, or into a `.glad` design as an SVG picture (`--id` an image element to fill, else a new picture on `--page`, `--width` px). The library comes from `GLADOFFICE_SVG_LIBRARY` or the checkout; without it the commands answer `unavailable` (`needs: "library:svg-assets"`), the MCP server lists neither tool, and `features.libraries.svgAssets` is false.
 - `design search --lang <code>` (MCP `design_templates.lang`): the query's language; templates named in it come first (default `en`).
 - The music op `transcribeAudio` (alias `transcribe_audio`, group clipboard) writes a hummed or sung melody from an audio file into a section, bar and track (docs/spec/music/hum.md).
 - `svg read` (MCP `svg_read`) of a whole drawing lists animation `checks` (`bone_spin`, `ik_out_of_reach`, `foot_slide`, `redundant_keys`, each with a `fix` op where one op fixes it) and a next-step `hint` for a half-made rig; `svg apply` puts the checks a batch brought in into `detail.checks`. Bone and key errors end with `Try: {…}`, a correct op to copy. Warnings only: nothing is refused because of them (docs/spec/svg-bones.md, Checks for agents).

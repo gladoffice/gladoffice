@@ -65,6 +65,7 @@ const LIBRARY_TOOLS: Partial<Record<keyof Libraries, readonly string[]>> = {
   templates: ['design_templates'],
   pictures: ['design_pictures'],
   music: ['music_library_search', 'music_library_open'],
+  svgAssets: ['svg_asset_search', 'svg_asset_insert'],
 }
 
 /** What this installation lacks, said once so the model does not look for it. */

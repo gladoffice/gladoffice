@@ -1322,7 +1322,9 @@ the batch`.
   its description says to pick people from them first, owner decision 2026-11-21,
   svg-asset-library.md 4), and `svg_asset_insert {asset, id?, width?}`
   (edit) places one as an SVG picture, into an image element or as a new centred picture,
-  one undo step. In-app only for now (`packages/cli/tests/catalog-parity.ts`). The SVG
+  one undo step. Over MCP they keep their names with their own input (`file`, `page`,
+  `lang`; ai.md, Outside agents, Library SVG assets; `packages/cli/tests/catalog-parity.ts`,
+  same tool, own input). The SVG
   Vector agent offers the same two tools from the same module
   (`@gladoffice/artboard/agent/svg-asset-tools`); its insert adds editable shapes
   (svg-editor.md, AI).

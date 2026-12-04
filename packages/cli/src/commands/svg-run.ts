@@ -15,7 +15,15 @@ import {
   type OpenedDrawing,
   type SvgProject,
 } from '../formats/svg'
-import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import {
+  extension,
+  isGladFolder,
+  readInput,
+  resolveInput,
+  resolveOutput,
+  writeChecked,
+} from '../fs'
+import { svgAssetLibrary, type SvgAssetFiles } from '../resources'
 import { findBrowser } from '../formats/diagrams'
 import { opFailure, opSuggestion } from '../op-errors'
 import { runApplyBatch } from '../batch'
@@ -36,7 +44,7 @@ import {
   type SvgExportFormat,
 } from '../formats/svg-export'
 
-const VERBS = ['read', 'apply', 'create', 'export']
+const VERBS = ['read', 'apply', 'create', 'export', 'assets', 'insert-asset']
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -49,6 +57,10 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       return create(args, ctx)
     case 'export':
       return exportFile(file, args, ctx)
+    case 'assets':
+      return assets(args.positionals.slice(1).join(' '), args, ctx)
+    case 'insert-asset':
+      return insertAsset(file, args, ctx)
     default:
       throw new CliError(
         EXIT.usage,
@@ -442,6 +454,211 @@ export async function exportFile(
       bytes: fit.bytes.length,
       ...quality,
     },
+  }
+}
+
+// ── SVG assets (docs/spec/ai.md, Outside agents, Library SVG assets) ─────
+
+/** The SVG asset library, or the `unavailable` answer. */
+function assetLibrary(ctx: CommandContext): SvgAssetFiles {
+  const files = svgAssetLibrary(ctx.env)
+  if (!files)
+    throw unavailable('this installation has no SVG asset library', 'library:svg-assets', {
+      suggestion: "draw with `gladoffice svg apply`, or use the user's own SVG files",
+      install_hint:
+        'set GLADOFFICE_SVG_LIBRARY to a folder with the library (index.json, bundles/, translations/)',
+    })
+  return files
+}
+
+const langOf = (args: ParsedArgs) => flagString(args, 'lang') ?? 'en'
+
+async function assets(query: string, args: ParsedArgs, ctx: CommandContext) {
+  const files = assetLibrary(ctx)
+  const rawLimit = flagString(args, 'limit')
+  const limit = rawLimit === undefined ? 8 : Number(rawLimit)
+  if (!Number.isInteger(limit) || limit < 1 || limit > 20)
+    throw new CliError(EXIT.usage, '--limit must be a whole number from 1 to 20', undefined, {
+      reason: 'invalid_argument',
+    })
+  const { searchSvgAssetLibrary } = await import('../formats/svg-assets')
+  const hits = await searchSvgAssetLibrary(files, query, limit, langOf(args))
+  if (!hits)
+    throw new CliError(EXIT.usage, 'give words to search the SVG assets for', undefined, {
+      reason: 'missing_argument',
+    })
+  return {
+    summary: hits.length
+      ? [
+          `${hits.length} SVG asset(s):`,
+          ...hits.map(
+            (h) =>
+              `  ${h.id}  "${h.name}"${h.style ? ` ${h.style}` : ''}${h.animated ? ' animated' : ''} aspect ${h.aspect}\n    ${h.path ?? `${h.bundle} (assets["${h.id}"])`}`,
+          ),
+        ].join('\n')
+      : 'no SVG asset matched: try other or fewer words',
+    detail: {
+      assets: hits,
+      hint: 'put one into an .svg or a .glad with `gladoffice svg insert-asset`',
+    },
+  }
+}
+
+async function insertAsset(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const files = assetLibrary(ctx)
+  const id = flagString(args, 'asset')
+  if (!id)
+    throw new CliError(EXIT.usage, 'missing --asset <id>', undefined, {
+      reason: 'missing_argument',
+      suggestion: 'find one with `gladoffice svg assets <words>`',
+    })
+  const path = resolveInput(file, ctx)
+  const kind = extension(path)
+  if (kind !== 'svg' && kind !== 'glad')
+    throw new CliError(
+      EXIT.usage,
+      `${basename(path)}: insert-asset puts an asset into an .svg drawing or a .glad design`,
+      undefined,
+      { reason: 'invalid_argument' },
+    )
+  const designOnly = ['id', 'page', 'width'].find((name) => args.flags[name] !== undefined)
+  if (kind === 'svg' && designOnly)
+    throw new CliError(EXIT.usage, `--${designOnly} is for a .glad design`, undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'an asset goes into a drawing centred, at most 80 % of the artboard',
+    })
+  const { readSvgAssetFile } = await import('../formats/svg-assets')
+  const found = await readSvgAssetFile(files, id, langOf(args))
+  if ('error' in found)
+    throw new CliError(EXIT.usage, found.error, undefined, {
+      reason: 'target_not_found',
+      suggestion: 'run `gladoffice svg assets <words>` for asset ids',
+    })
+  const placed =
+    kind === 'svg'
+      ? await assetIntoDrawing(file, found, ctx)
+      : await assetIntoDesign(path, found, args, ctx)
+  const detail = { asset: found.asset.id, id: placed.id }
+  if (flagBool(args, 'dry-run'))
+    return { summary: `dry run: "${found.asset.name}" fits, nothing written`, detail }
+  const out = flagString(args, 'out')
+  const output = resolveOutput(out, ctx, {
+    fallback: path,
+    force: flagBool(args, 'force'),
+    fresh: out !== undefined,
+  })
+  placed.check(output)
+  await placed.save(output)
+  return {
+    summary: `inserted "${found.asset.name}" into ${basename(output)} as ${placed.id}`,
+    outputPath: output,
+    detail: { ...detail, hint: placed.hint },
+  }
+}
+
+interface AssetFile {
+  asset: { id: string; name: string; width: number; height: number }
+  name: string
+  bytes: Uint8Array
+}
+
+/** what an insert made: the new element's id, the output check and the write */
+interface Placed {
+  id: string
+  check: (output: string) => void
+  save: (output: string) => Promise<void>
+  hint: string
+}
+
+/** an `.svg`: one group of editable shapes, as the SVG editor's Assets button inserts it */
+async function assetIntoDrawing(
+  file: string | undefined,
+  found: AssetFile,
+  ctx: CommandContext,
+): Promise<Placed> {
+  const { path, drawing } = await load(file, ctx)
+  const { withAsset } = await import('@gladoffice/svg/insert-asset')
+  let placed: ReturnType<typeof withAsset>
+  try {
+    placed = withAsset(drawing.project, found)
+  } catch (err) {
+    throw new CliError(
+      EXIT.file,
+      `${found.asset.id}: the asset could not be read (${err instanceof Error ? err.message : String(err)})`,
+      undefined,
+      { reason: 'invalid_file' },
+    )
+  }
+  return {
+    id: placed.id,
+    check: (output) => {
+      svgPath(output, 'a drawing is saved as .svg')
+      assertNotOverNewerDrawing(drawing, path, output)
+    },
+    save: async (output) => writeChecked(output, await drawingFile(placed.project)),
+    hint: 'run `gladoffice svg read` for its layers, then `gladoffice svg apply` to move or style it',
+  }
+}
+
+/** a `.glad`: an SVG picture, as the design agent's svg_asset_insert puts it */
+async function assetIntoDesign(
+  path: string,
+  found: AssetFile,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<Placed> {
+  const design = await import('../formats/design')
+  const { imageTarget } = await import('@gladoffice/artboard/agent/op-common')
+  const { fillWithSvgPicture, svgPictureElement } =
+    await import('@gladoffice/artboard/agent/svg-asset-tools')
+  const notes = design.newNotes()
+  const doc = structuredClone(await design.readDesignFile(path, path, notes))
+  for (const warning of design.readNoteWarnings(path, notes)) ctx.warn(warning)
+  const { width, height } = found.asset
+  const picture = {
+    src: `data:image/svg+xml;base64,${Buffer.from(found.bytes).toString('base64')}`,
+    aspect: width / height || 1,
+  }
+  const frame = flagString(args, 'id')
+  let id: string
+  if (frame !== undefined) {
+    const target = imageTarget(doc, frame)
+    if (typeof target === 'string')
+      throw new CliError(EXIT.usage, target, undefined, {
+        reason: 'target_not_found',
+        suggestion: 'run `gladoffice design read` for the image element ids',
+      })
+    fillWithSvgPicture(target.el, picture)
+    id = frame
+  } else {
+    const page = numberFlag(args, 'page', 0) ?? 0
+    if (!Number.isInteger(page) || page >= doc.pages.length)
+      throw new CliError(
+        EXIT.usage,
+        `--page out of range (0-${doc.pages.length - 1})`,
+        { valid_range: [0, doc.pages.length - 1] },
+        { reason: 'out_of_range' },
+      )
+    const el = svgPictureElement(
+      doc,
+      doc.pages[page]!,
+      picture,
+      found.asset.name,
+      numberFlag(args, 'width', 1),
+    )
+    doc.pages[page]!.elements.push(el)
+    id = el.id
+  }
+  return {
+    id,
+    check: (output) => design.assertNotOverNewer(notes, path, output),
+    save: (output) =>
+      design.saveDesign(output, doc, design.writesFolder(output, isGladFolder(path))),
+    hint: 'run `gladoffice design read` to confirm; `gladoffice design apply` moves or resizes it',
   }
 }
 

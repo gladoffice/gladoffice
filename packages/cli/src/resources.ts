@@ -240,18 +240,48 @@ export function pictureLibrary(): PictureLibraryFiles | null {
   return readdirSync(files.img).some((name) => /\.(webp|svg|png|jpg)$/.test(name)) ? files : null
 }
 
+/** The SVG assets on disk (docs/spec/ai.md, Outside agents, Library SVG assets). */
+export interface SvgAssetFiles {
+  /** the library: `index.json`, `bundles/`, `translations/` */
+  library: string
+  /** the SVG Vector editor's samples (`apps/svg/samples/files`), in a checkout */
+  samples: string | null
+  /** the template search lexicon's shards and their counts, in a checkout */
+  lexicon: { dir: string; shards: string } | null
+}
+
+/**
+ * The SVG asset library: `GLADOFFICE_SVG_LIBRARY`, else the checkout's `apps/svg/library`
+ * (filled by `bun run assets:fetch`), with the checkout's samples and search lexicon; null
+ * without the library's `index.json`.
+ */
+export function svgAssetLibrary(env: NodeJS.ProcessEnv): SvgAssetFiles | null {
+  const root = workspaceRoot()
+  const library = env.GLADOFFICE_SVG_LIBRARY ?? (root ? join(root, 'apps', 'svg', 'library') : null)
+  if (!library || !existsSync(join(library, 'index.json'))) return null
+  const search = root ? join(root, 'packages', 'templates', 'src') : null
+  return {
+    library,
+    samples: firstExisting([root ? join(root, 'apps', 'svg', 'samples', 'files') : null]),
+    lexicon:
+      search && existsSync(join(search, 'lexicon-shards.json'))
+        ? { dir: join(search, 'search'), shards: join(search, 'lexicon-shards.json') }
+        : null,
+  }
+}
+
 let svgAssets: Map<string, string> | null = null
 
 /**
- * The checkout's SVG asset library by id (`apps/svg/library/bundles`, filled by `bun run
- * assets:fetch`): what a fly-through's layer preset copies in (docs/spec/fly-through.md, 12.7);
- * undefined for an id it does not have, or without the library
+ * The SVG asset library's texts by id (its `bundles`): what a fly-through's layer preset
+ * copies in (docs/spec/fly-through.md, 12.7); undefined for an id it does not have, or
+ * without the library
  */
 export async function readSvgAsset(id: string): Promise<string | undefined> {
   if (!svgAssets) {
     svgAssets = new Map()
-    const root = workspaceRoot()
-    const dir = root ? join(root, 'apps', 'svg', 'library', 'bundles') : null
+    const library = svgAssetLibrary(process.env)?.library
+    const dir = library ? join(library, 'bundles') : null
     if (dir && existsSync(dir))
       for (const name of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
         const bundle = JSON.parse(readFileSync(join(dir, name), 'utf8')) as {

@@ -59,9 +59,6 @@ const IN_APP_ONLY = {
     // measured with the browser's fonts; a picture goes into a file with its path instead
     'measure_text',
     'picture_replace',
-    // the SVG assets source of the open editor (docs/spec/svg-editor.md, SVG assets)
-    'svg_asset_search',
-    'svg_asset_insert',
     // the app's Export dialog; the CLI converts and renders instead (docs/spec/video.md, 6)
     'export_video',
   ],
@@ -69,8 +66,8 @@ const IN_APP_ONLY = {
   music: [] as string[],
   // the render draws with the browser's WebGL; the command line renders nothing
   model3d: ['model3d_render'],
-  // the trace worker and the editor's SVG assets (docs/spec/svg-editor.md, AI)
-  svg: ['svg_trace', 'svg_asset_search', 'svg_asset_insert'],
+  // the trace worker (docs/spec/svg-editor.md, AI)
+  svg: ['svg_trace'],
   audio: [] as string[],
 }
 /** shared tools without the domain's prefix: the style tool (docs/spec/ai.md) */
@@ -99,9 +96,10 @@ const NO_FILE = ['design_templates', 'style_prompt', 'model3d_library_search']
  * same tool, own input: the in-app guide reads the open editor's topics, the MCP guide takes a
  * domain; the in-app picture_search ranks for a frame of the open document, the MCP
  * design_pictures keeps an orientation and returns file paths (docs/spec/ai.md, Outside
- * agents, Library pictures)
+ * agents, Library pictures); the MCP SVG asset tools read the library from disk and take
+ * the file, a page and a language (ai.md, Outside agents, Library SVG assets)
  */
-const OWN_INPUT = ['guide', 'picture_search']
+const OWN_INPUT = ['guide', 'picture_search', 'svg_asset_search', 'svg_asset_insert']
 
 /** The SVG editor's tools, from its surface over a blank drawing (the tools need no live editor). */
 async function svgTools(): Promise<{ tool: { name: string; inputSchema: unknown } }[]> {
