@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { parseMusicFile, serializeText } from '@gladoffice/music-core'
+import { applyMusicOps, openMusicFile, parseMusicFile, serializeText } from '@gladoffice/music-core'
 import { withLyricsIn } from '../src/lyrics'
 import { PACKAGE } from '../scripts/names'
 
@@ -13,23 +13,34 @@ const piece = (id: string) =>
 const BIRTHDAY = 'classical-hill-happy-birthday'
 
 describe('library lyrics', () => {
-  it('a song opens with its version in the interface language as the default', () => {
+  it('a song opens with its version in the interface language as the default', async () => {
     const text = piece(BIRTHDAY)
     expect(parseMusicFile(text).lyrics!.default).toBe('en')
-    const opened = (lang: string) => parseMusicFile(withLyricsIn(text, lang)).lyrics!.default
-    expect(opened('de')).toBe('de')
-    expect(opened('pt')).toBe('pt')
-    expect(opened('zh')).toBe('zh')
-    expect(opened('zh-TW')).toBe('zh-hant')
+    const opened = async (lang: string) =>
+      parseMusicFile(await withLyricsIn(text, lang)).lyrics!.default
+    expect(await opened('de')).toBe('de')
+    expect(await opened('pt')).toBe('pt')
+    expect(await opened('zh')).toBe('zh')
+    expect(await opened('zh-TW')).toBe('zh-hant')
     // no version in that language: as stored, byte for byte
-    expect(withLyricsIn(text, 'ja')).toBe(text)
-    expect(withLyricsIn(text, 'en')).toBe(text)
+    expect(await withLyricsIn(text, 'ja')).toBe(text)
+    expect(await withLyricsIn(text, 'en')).toBe(text)
     // only the default moves
-    const de = parseMusicFile(withLyricsIn(text, 'de'))
+    const de = parseMusicFile(await withLyricsIn(text, 'de'))
     expect({ ...de, lyrics: { ...de.lyrics!, default: 'en' } }).toEqual(parseMusicFile(text))
     expect(
-      parseMusicFile(withLyricsIn(piece('classical-liliuokalani-aloha'), 'en')).lyrics,
+      parseMusicFile(await withLyricsIn(piece('classical-liliuokalani-aloha'), 'en')).lyrics,
     ).toEqual({ default: 'en', versions: { haw: { lang: 'haw' }, en: { lang: 'en' } } })
+  })
+
+  it('a song that keeps its sounds opens in the interface language too', async () => {
+    const kept = applyMusicOps(parseMusicFile(piece(BIRTHDAY)), [
+      { op: 'setMaster', keepSounds: true },
+    ])
+    if ('failure' in kept) throw new Error(kept.failure.error)
+    const text = serializeText(kept.doc)
+    const opened = await openMusicFile(await withLyricsIn(text, 'de'))
+    expect(opened.doc.lyrics!.default).toBe('de')
   })
 
   it('Happy Birthday keeps fourteen versions, each with a syllable or a hold on all 25 notes', () => {
@@ -77,13 +88,13 @@ describe('library lyrics', () => {
       })
   })
 
-  it('a song without versions and a newer file open as stored', () => {
+  it('a song without versions and a newer file open as stored', async () => {
     const plain = piece('classical-bach-air')
-    expect(withLyricsIn(plain, 'de')).toBe(plain)
+    expect(await withLyricsIn(plain, 'de')).toBe(plain)
     const file = JSON.parse(piece(BIRTHDAY))
     file.minor = 9
     const newer = JSON.stringify(file)
-    expect(withLyricsIn(newer, 'de')).toBe(newer)
+    expect(await withLyricsIn(newer, 'de')).toBe(newer)
     expect(serializeText(parseMusicFile(piece(BIRTHDAY)))).toBe(piece(BIRTHDAY))
   })
 })

@@ -5,7 +5,7 @@
   import { LibraryFiles, queryLibrary, type LibraryResult } from '@gladoffice/music-library'
   import { PreviewPlayer } from '@gladoffice/music-library/view'
   import type { MusicDoc } from '@gladoffice/music-core'
-  import { readMusicText } from '@gladoffice/music-core/file-text'
+  import { openMusicFile } from '@gladoffice/music-core/file'
   import { Pause, Play } from 'lucide'
   import { Upload } from '../../vendor/lucide/icons'
   import { editor } from '../../store/editorStore.svelte'
@@ -189,7 +189,9 @@
       const score = new TextDecoder().decode((await backgroundMusicScore(record))!)
       // the synthesizer's progress, for the status line (shell.md, Long actions)
       const progressive = { render: (doc: MusicDoc) => player.render(doc, (d) => (done = d)) }
-      const { trim, ...bytes } = await renderMusicClip(readMusicText(score), o, progressive)
+      // a page's stored score is the document's: through the strict gate, kept sounds checked
+      const { doc } = await openMusicFile(score)
+      const { trim, ...bytes } = await renderMusicClip(doc, o, progressive)
       // the score goes with the music as it is now (docs/spec/video.md, 1, Score snapshot)
       const source = { ...record, score: record.score ?? scoreDataUrl(score), trim }
       return { ...bytes, source, seconds: trim.end - trim.start }

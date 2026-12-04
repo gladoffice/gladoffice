@@ -135,6 +135,6 @@ export class LibraryFiles {
     // only a song with lyric versions loads the score reader here
     if (!lang || !text.includes('"lyrics"')) return text
     const { withLyricsIn } = await import('./lyrics')
-    return withLyricsIn(text, lang)
+    return await withLyricsIn(text, lang)
   }
 }

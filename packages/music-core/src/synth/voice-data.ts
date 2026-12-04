@@ -90,6 +90,27 @@ export const MODEL_PREFIX = 'model:'
 export const inputsOf = (node: { in?: unknown }): string[] =>
   node.in === undefined ? [] : Array.isArray(node.in) ? (node.in as string[]) : [node.in as string]
 
+/**
+ * How many nodes' samples live while each node runs: its own and every earlier one a later
+ * node still reads (the engine drops a node's samples after their last reader).
+ */
+export function liveBuffers(nodes: readonly { id: string; in?: unknown }[]): number[] {
+  const lastUse = new Map<string, number>()
+  nodes.forEach((node, i) => {
+    for (const id of inputsOf(node)) lastUse.set(id, i)
+  })
+  let live = 0
+  return nodes.map((node, i) => {
+    live++
+    const peak = live
+    for (const id of new Set(inputsOf(node))) if (lastUse.get(id) === i) live--
+    return peak
+  })
+}
+
+/** One note's samples at most: 2^25 over the most buffers its voice needs at once (music.md). */
+export const NOTE_SAMPLE_BUDGET = 2 ** 25
+
 /** The built-in model a `model:NAME` node names (the presets other than the core graphs). */
 export function modelOf(name: string): Voice | undefined {
   const own = <T>(table: Record<string, T>) =>

@@ -8,7 +8,9 @@
  *
  *   bun scripts/voice-render-check.ts <baseline music-core dir> [--shard i/n] [--kept N] [--sr 44100] [--skip N]
  *
- * `--skip N` resumes a shard after its first N pieces.
+ * `--skip N` resumes a shard after its first N pieces. `--base-pieces <dir>` renders the
+ * baseline from that folder's copy of each piece (the pieces as they were before a change to
+ * them), else from the same file. The exit status is 1 when any render differs.
  *
  * The baseline directory needs the repository's node_modules on its path (a symlink).
  */
@@ -74,7 +76,9 @@ let keptCount = 0
 const began = performance.now()
 for (const [i, name] of pieces.entries()) {
   const text = readFileSync(new URL(name, dir), 'utf8')
-  const before = base.renderScore(base.parseMusicFile(text), { sampleRate })
+  const basePieces = option('--base-pieces')
+  const baseText = basePieces ? readFileSync(join(resolve(basePieces), name), 'utf8') : text
+  const before = base.renderScore(base.parseMusicFile(baseText), { sampleRate })
   const doc = parseMusicFile(text)
   const now = compare(before, renderScore(doc, { sampleRate }))
   if (now.same) identical++
@@ -108,3 +112,4 @@ console.log(
     minutes: (performance.now() - began) / 60_000,
   }),
 )
+if (identical !== pieces.length || keptIdentical !== keptCount) process.exitCode = 1

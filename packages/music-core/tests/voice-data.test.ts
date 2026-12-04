@@ -20,6 +20,7 @@ import {
 } from '../src'
 import Ajv2020 from 'ajv/dist/2020'
 import { readMusicPackage } from '../src/file-package'
+import { scoreText } from '../src/score-text'
 import { gladmusicSchema } from '../src/file-schema'
 import { instrumentSpecs } from '../src/played-track'
 import { CORE_VOICES } from '../src/synth/core-voices'
@@ -298,6 +299,46 @@ describe('instrument sounds as data', () => {
     expect(() => parseMusicFile(JSON.stringify(engineOnly))).toThrow(
       'engine and voice come together',
     )
+  })
+
+  it("music_read shows a kept voice's own parameters", () => {
+    const doc = parseMusicFile(
+      withVoice((v) => (v.params.airMix = { default: 0.25, min: 0, max: 0.5 })),
+    )
+    expect(scoreText(doc)).toMatch(/- arp "[^"]*" \(auto arp\): \w+ \{[^}]*"airMix":0\.25/)
+  })
+
+  it("one note's buffers stay under 256 MiB: a longer note is cut", () => {
+    // seven noise sources and their mix: eight nodes' samples at once
+    const sources = Array.from({ length: 7 }, (_, i) => ({ id: `n${i}`, type: 'noise', diff: 0 }))
+    const voice = {
+      params: {},
+      pitches: 'once',
+      seconds: { hold: 1, plus: 0 },
+      nodes: [
+        ...sources,
+        { id: 'a', type: 'mix', in: sources.map((s) => s.id) },
+        { id: 'out', type: 'gain', in: 'a', gain: 1 },
+      ],
+    }
+    expect(() => validateVoice(voice, ENGINE_VERSION, 'v')).not.toThrow()
+    // a 20-minute note at 44.1 kHz would need 8 × 53 M samples; it is cut at 2^25 / 8
+    const sound = renderVoiceData(voice as never, {}, [60], 1200, 1, 44_100, mulberry32(1))
+    expect(sound.length).toBe(2 ** 25 / 8)
+    // a short note is not touched
+    expect(renderVoiceData(voice as never, {}, [60], 0.5, 1, 8000, mulberry32(1)).length).toBe(4000)
+  })
+
+  it('the 64 KiB of a voice are UTF-8 bytes', () => {
+    const big = {
+      pitches: 'once',
+      seconds: { hold: 1 },
+      params: {},
+      nodes: [],
+      note: '音'.repeat(30_000),
+    }
+    // a newer engine's voice is kept unread, but its size is checked
+    expect(() => validateVoice(big, ENGINE_VERSION + 1, 'v')).toThrow('at most 65536 bytes')
   })
 
   it('a voice needs few buffers at once and no node nobody reads', () => {

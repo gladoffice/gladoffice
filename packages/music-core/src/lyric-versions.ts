@@ -83,6 +83,23 @@ export function lyricVersionsProblem(lyrics: unknown): { message: string; at: st
   return undefined
 }
 
+/**
+ * `lyrics` with only the fields this version knows (`default`, `versions`, a version's `lang`
+ * and `name`): a newer minor version's are ignored when it opens read-only (docs/format/README.md).
+ */
+export function knownLyricFields(lyrics: unknown): LyricVersions {
+  if (!isRecord(lyrics)) return lyrics as LyricVersions
+  const versions = isRecord(lyrics.versions)
+    ? Object.fromEntries(
+        Object.entries(lyrics.versions).map(([id, v]) => [
+          id,
+          isRecord(v) ? { lang: v.lang, ...(v.name !== undefined ? { name: v.name } : {}) } : v,
+        ]),
+      )
+    : lyrics.versions
+  return { default: lyrics.default, versions } as LyricVersions
+}
+
 /** A new version's id: its language in lower case, then `-2`, `-3` … when taken. */
 export function lyricVersionId(lang: string, taken: Iterable<string>): string {
   const used = new Set(taken)
@@ -166,32 +183,40 @@ export function defaultLyricsOnly(doc: MusicDoc): MusicDoc {
 }
 
 /**
- * Gives a score made from loose events (a clipboard's) the versions its syllables name, of
- * an unknown language, the first one the default.
+ * Gives a score made from loose events (a clipboard's) the versions its syllables name: those
+ * of `from` (the song the events were copied from) as that song has them, its default the
+ * default; any other of an unknown language; else the first one the default.
  */
-export function declareLyricVersions(doc: MusicDoc): void {
-  const versions: Record<string, LyricVersion> = {}
+export function declareLyricVersions(doc: MusicDoc, from?: LyricVersions): void {
+  const versions: Record<string, LyricVersion> = structuredClone(from?.versions ?? {})
   for (const event of scoreEvents(doc))
     for (const l of event.lyric ?? []) versions[l.version] ??= { lang: UNKNOWN_LYRIC_LANG }
   const ids = Object.keys(versions)
-  if (ids.length) doc.lyrics = { default: ids[0]!, versions }
+  if (ids.length) doc.lyrics = { default: from?.default ?? ids[0]!, versions }
   sortScoreLyrics(doc)
 }
 
 /**
- * After an import that wrote each syllable's language as its `version` (or `und`) and its
- * line number as its `verse`: one version per language, in the order they first appear, each
- * language's lines its verses 1, 2 … in the order of their numbers; the first version is the
- * default. A score without syllables gets no `lyrics`.
+ * After an import that wrote each syllable's language tag as its `version` (`und` without
+ * one) and its line number as its `verse`: one version per tag, case-insensitively (`DE` is
+ * `de`), in the order they first appear; a tag this format does not take (`de-1901`) is a
+ * version of its own in `und`, so its lines stay apart. With `renumber` (MusicXML) a
+ * version's lines are its verses 1, 2 … in the order of their numbers; without (ABC, whose
+ * `w:` lines are the verses already) they keep their numbers. A note's second syllable of a
+ * version and verse is dropped. The first version is the default; a score without syllables
+ * gets no `lyrics`.
  */
-export function finishImportedLyrics(doc: MusicDoc): void {
-  const lines = new Map<string, Set<number>>()
+export function finishImportedLyrics(doc: MusicDoc, renumber = true): void {
+  const lines = new Map<string, { lang: string; numbers: Set<number> }>()
   for (const event of scoreEvents(doc))
     for (const l of event.lyric ?? []) {
-      const lang = LYRIC_LANG.test(l.version) ? l.version : UNKNOWN_LYRIC_LANG
-      l.version = lang
-      if (!lines.has(lang)) lines.set(lang, new Set())
-      lines.get(lang)!.add(l.verse ?? 1)
+      const key = l.version.toLowerCase()
+      if (!lines.has(key))
+        lines.set(key, {
+          lang: LYRIC_LANG.test(l.version) ? l.version : UNKNOWN_LYRIC_LANG,
+          numbers: new Set(),
+        })
+      lines.get(key)!.numbers.add(l.verse ?? 1)
     }
   if (!lines.size) {
     delete doc.lyrics
@@ -199,24 +224,30 @@ export function finishImportedLyrics(doc: MusicDoc): void {
   }
   const ids = new Map<string, string>()
   const versions: Record<string, LyricVersion> = {}
-  for (const lang of lines.keys()) {
+  for (const [key, { lang }] of lines) {
     const id = lyricVersionId(lang, Object.keys(versions))
-    ids.set(lang, id)
+    ids.set(key, id)
     versions[id] = { lang }
   }
   const verses = new Map(
-    [...lines].map(([lang, numbers]) => [
-      lang,
-      new Map([...numbers].sort((a, b) => a - b).map((n, i) => [n, i + 1])),
+    [...lines].map(([key, { numbers }]) => [
+      key,
+      new Map([...numbers].sort((a, b) => a - b).map((n, i) => [n, renumber ? i + 1 : n])),
     ]),
   )
-  for (const event of scoreEvents(doc))
-    if (event.lyric)
-      event.lyric = event.lyric.map((l) => {
-        const verse = verses.get(l.version)!.get(l.verse ?? 1)!
-        const { verse: _, ...rest } = l
-        return { ...rest, version: ids.get(l.version)!, ...(verse !== 1 ? { verse } : {}) }
-      })
+  for (const event of scoreEvents(doc)) {
+    if (!event.lyric) continue
+    const seen = new Set<string>()
+    event.lyric = event.lyric.flatMap((l) => {
+      const key = l.version.toLowerCase()
+      const verse = verses.get(key)!.get(l.verse ?? 1)!
+      const version = ids.get(key)!
+      if (seen.has(`${version} ${verse}`)) return []
+      seen.add(`${version} ${verse}`)
+      const { verse: _, ...rest } = l
+      return [{ ...rest, version, ...(verse !== 1 ? { verse } : {}) }]
+    })
+  }
   doc.lyrics = { default: ids.values().next().value!, versions }
   sortScoreLyrics(doc)
 }

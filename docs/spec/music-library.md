@@ -925,7 +925,8 @@ versions); the library serves no other lyrics file and its catalogue lists no la
   language), and the command line's `music open` / `music_library_open` with `--lang`.
 - Acceptance (`tests/lyrics.test.ts`): `a song opens with its version in the interface language
 as the default`, `Happy Birthday keeps fourteen versions, each with a syllable or a hold on all
-25 notes`, `a song without versions and a newer file open as stored`.
+25 notes`, `a song without versions and a newer file open as stored`, `a song that keeps its
+sounds opens in the interface language too` (it loads their check first, `openMusicFile`).
 
 ## Re-orchestration
 

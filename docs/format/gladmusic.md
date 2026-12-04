@@ -335,7 +335,7 @@ the versions and says which one is the default:
   label for a version that its language alone does not tell apart. Several versions may
   share a language.
 - `default` names one of `versions`: the version the score shows, and the one exports
-  write (MusicXML, PDF, images, MIDI, ABC). Saving in the editor makes the version shown
+  write (MusicXML, PDF, images, ABC; MIDI carries no words). Saving in the editor makes the version shown
   the default.
 - A version may have no syllables yet (just made). A lyric mark that names a version not in
   `versions`, and a lyric mark in a file without `lyrics`, are errors.

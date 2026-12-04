@@ -8,7 +8,7 @@ import {
   paramSpecs,
   type Track,
 } from '@gladoffice/music-core'
-import { formatIssue, trackName } from '../src/names'
+import { formatIssue, paramLabel, trackName } from '../src/names'
 import { en } from '../src/strings'
 import { INSTRUMENT_NAMES } from '@gladoffice/music-library/instrument-names'
 
@@ -21,6 +21,13 @@ describe('music names', () => {
       for (const param of Object.keys(paramSpecs(preset)))
         expect(keys.has(`param_${param}`), `${preset}.${param}`).toBe(true)
     }
+  })
+})
+
+describe('music kept voice parameters', () => {
+  it("a kept voice's own parameter without a label shows its name", () => {
+    expect(paramLabel('airMix', en)).toBe('airMix')
+    expect(paramLabel(Object.keys(paramSpecs('piano'))[0]!, en)).not.toBe('')
   })
 })
 

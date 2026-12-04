@@ -314,7 +314,7 @@ function assemble(
     if (clef && trackClef(doc, track.id) !== clef) track.clef = clef
   }
   // the words are one lyric version of an unknown language (format-ops.md, Lyric versions)
-  finishImportedLyrics(doc)
+  finishImportedLyrics(doc, false)
   return { doc: parseMusicFile(serialize(doc)), mix }
 }
 

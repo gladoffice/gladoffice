@@ -4,7 +4,7 @@
  * 6): read from the library, rendered by the preview's synthesizer and encoded to MP3 as
  * the background music picker does (BackgroundMusicDialog). Browser only; loaded on use.
  */
-import { readMusicText } from '@gladoffice/music-core/file-text'
+import { openMusicFile } from '@gladoffice/music-core/file'
 import type { AudioClip } from '../types'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { MUSIC_MIME, scoreDataUrl, stereo } from '../media/backgroundMusic'
@@ -40,7 +40,8 @@ export async function libraryPieceAudio(
   ])
   const meta = found?.piece
   if (!meta && !stored) throw new Error(`no music library piece "${id}"`)
-  const doc = readMusicText(text)
+  // a stored score comes from the document: through the strict gate, kept sounds checked
+  const { doc } = await openMusicFile(text)
   const player = new PreviewPlayer()
   const stream = startStream(id, score)
   try {

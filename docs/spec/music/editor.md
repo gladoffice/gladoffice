@@ -1031,7 +1031,8 @@ text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `ext
   the list with **Language** (the 21 interface languages, by name) and an optional
   **Name**; Apply adds a version that copies the shown one (`addLyricVersion {lang, name,
 copyFrom}`) and shows it, in one undo step. **Rename…** opens the same form for the shown
-  version (`renameLyricVersion`).
+  version (`renameLyricVersion` on that version; choosing another version closes the form).
+  A version whose id is an action's word (`delete`) is a version like any other.
   **Delete version** removes the shown version and its words (`deleteLyricVersion`, one undo
   step) and shows the default that follows. A song without versions shows the menu with
   only **New version…**; the lyrics field writes into the shown version, and the first
@@ -1043,7 +1044,8 @@ copyFrom}`) and shows it, in one undo step. **Rename…** opens the same form fo
 choosing one shows it in one undo step`, `New version copies the shown words in the chosen
 language`, `Rename and Delete act on the shown version`, `the first syllable of a song
 without words adds a version in the interface language`, `the score draws the default
-version alone`, `lyric languages and labels follow the interface language`.
+version alone`, `lyric languages and labels follow the interface language`, `a version whose
+id is an action word is chosen, and Rename stays on its version`.
 - **Not in scope**: lyrics on rests or grace notes (the model refuses them), lyrics of
   the auto tracks, and editing several syllables at once (a selection of many notes
   starts at its first).

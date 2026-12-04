@@ -13,7 +13,9 @@ import { mtof, type Params, type VoiceContext } from './instruments/voice'
 import {
   MODEL_PREFIX,
   NODE_TYPES,
+  NOTE_SAMPLE_BUDGET,
   inputsOf,
+  liveBuffers,
   modelNode,
   modelOf,
   presetVoice,
@@ -163,6 +165,23 @@ export function voiceDataSeconds(voice: VoiceData, p: Params, hold: number, pizz
   if (s.plus !== undefined) add(valueOf(s.plus, p))
   if (s.ring !== undefined) add(s.ring / valueOf(s.per!, p))
   return t ?? 0
+}
+
+/**
+ * The samples an event renders: its sound's length at `sr`, cut so its buffers stay within
+ * `NOTE_SAMPLE_BUDGET` samples (docs/spec/music.md, Instrument sounds as data). The renderer
+ * and the score's segment lengths both use it.
+ */
+export function voiceDataSamples(
+  voice: VoiceData,
+  p: Params,
+  hold: number,
+  pizz: boolean,
+  sr: number,
+): number {
+  const peak = Math.max(1, ...liveBuffers(voice.nodes))
+  const cap = Math.floor(NOTE_SAMPLE_BUDGET / peak)
+  return Math.min(cap, Math.ceil(voiceDataSeconds(voice, p, hold, pizz) * sr))
 }
 
 interface Run {
@@ -377,7 +396,7 @@ export function renderVoiceData(
   rng: Random,
   context?: VoiceContext,
 ): Float64Array {
-  const n = Math.max(1, Math.ceil(voiceDataSeconds(voice, p, hold, !!context?.pizz) * sr))
+  const n = Math.max(1, voiceDataSamples(voice, p, hold, !!context?.pizz, sr))
   const run = (list: number[]) =>
     runGraph(voice, { p, pitches: list, hold, vel, sr, n, rng, context })
   const model = modelNode(voice)

@@ -34,9 +34,11 @@ function wordsVersion(
 ): string {
   if (lang === undefined) return versionOf(doc, version, op)
   const versions = doc.lyrics?.versions ?? {}
-  const id = version ?? Object.entries(versions).find(([, v]) => v.lang === lang)?.[0] ?? undefined
+  // a language tag is case-insensitive (BCP 47): EN is en
+  const same = (other: string) => other.toLowerCase() === lang.toLowerCase()
+  const id = version ?? Object.entries(versions).find(([, v]) => same(v.lang))?.[0] ?? undefined
   if (id !== undefined && Object.hasOwn(versions, id)) {
-    if (versions[id]!.lang !== lang)
+    if (!same(versions[id]!.lang))
       throw rejected(`the lyric version "${id}" is in ${versions[id]!.lang}, not ${lang}`, op)
     return id
   }

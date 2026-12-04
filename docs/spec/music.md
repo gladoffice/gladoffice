@@ -136,7 +136,11 @@ field's bounds, a parameter used by a field only when its whole range fits the f
 bounds, at most 32 nodes, 64 parameters and 64 KiB of JSON, inputs that name earlier
 nodes only, so the graph has no cycle, and memory: every node but the last read by a later
 one and at most 8 nodes' samples needed at once, as the engine drops each node's samples
-after their last reader); malformed voice data refuses the file with the
+after their last reader, and 64 KiB measured as UTF-8 bytes). One note's sound lasts at most
+2^25 samples divided by the most nodes' samples its voice needs at once (about 95 seconds
+for 8 at 44.1 kHz, 12 minutes for a single model node; Codex review 2026-12-03): a longer
+note is cut there, so one note's buffers stay under 256 MiB. No library piece has a note
+that long (the longest, 97 seconds, is a single-node voice). Malformed voice data refuses the file with the
 path of the error, like any malformed field. A voice the engine cannot play, because a
 node type is unknown (a newer version's), a node is a `sampler` (below) or its `engine` is
 newer than this version's, is kept as written and written back; the track plays its
@@ -170,7 +174,13 @@ without kept sounds is written as 2.0, with them as 2.1`, `a new preset on the o
 keeps the song keeping its sounds`, `a kept voice takes its own parameters in the panel and
 in setTrackInstrument`, `the reader and the JSON Schema agree on kept voices`, `a voice needs
 few buffers at once and no node nobody reads`, `a package reads its one score and never past
-its declared size`; (`packages/music-core/tests/voice-check-lazy.test.ts`): `a file without
-kept sounds never loads the voice check; one with them loads it on open`;
-(`apps/music/tests/names.test.ts`):
-`the issue list explains a voice it cannot play`.
+its declared size`, `a kept voice's parameter out of its range plays clamped with a warning`,
+`music_read shows a kept voice's own parameters`, `one note's buffers stay under 256 MiB: a
+longer note is cut`, `the 64 KiB of a voice are UTF-8 bytes`;
+(`packages/music-core/tests/voice-check-lazy.test.ts`): `a file without kept sounds never
+loads the voice check; one with them loads it on open`; (`apps/music/tests/names.test.ts`):
+`the issue list explains a voice it cannot play`, `a kept voice's own parameter without a
+label shows its name` (its slider moves freely when the voice gives no `step`). A score a
+design or video stores (background music) goes through the same gate before it renders
+(`openMusicFile`, `@gladoffice/music-core/file`), and Music's offline files include the
+voice check and the package reader (`onUseAfterOpen`).

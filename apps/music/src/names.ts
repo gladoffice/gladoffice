@@ -61,8 +61,9 @@ export const presetLabel = (preset: InstrumentPreset, strings: MusicStrings) =>
 export const groupLabel = (group: PresetGroup, strings: MusicStrings) =>
   translate(strings, `group_${group}` as MusicKey)
 
+/** A parameter's label; a kept voice's own parameter without one shows its name. */
 export const paramLabel = (name: string, strings: MusicStrings) =>
-  translate(strings, `param_${name}` as MusicKey)
+  Object.hasOwn(en, `param_${name}`) ? translate(strings, `param_${name}` as MusicKey) : name
 
 export const roleLabel = (role: TrackRole, strings: MusicStrings) =>
   translate(strings, `role_${role}` as MusicKey)

@@ -9,7 +9,7 @@ import { arrange, secondsAt, secondsFor, type Arrangement } from '../arrange'
 import type { MusicDoc, Track } from '../model'
 import { playedScore, trackVoice } from '../played-track'
 import type { VoiceData } from './voice-data'
-import { renderVoiceData, voiceDataSeconds } from './voice-render'
+import { renderVoiceData, voiceDataSamples } from './voice-render'
 import { applyMaster, compressorFor } from './master'
 import { renderMetronome, type MetronomeOptions } from '../metronome'
 import { hash32, mulberry32 } from './prng'
@@ -101,9 +101,7 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
         }
       })
       let length = Math.max(
-        ...placed.map(
-          (e) => e.offset + Math.ceil(voiceDataSeconds(voice, params, e.hold, !!e.pizz) * sr),
-        ),
+        ...placed.map((e) => e.offset + voiceDataSamples(voice, params, e.hold, !!e.pizz, sr)),
       )
       const start = Math.round(secondsAt(arrangement, barStart) * sr)
       const cut = segmentCut(cuts.get(track.id), start, length, fadeSamples(sr))

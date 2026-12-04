@@ -44,18 +44,10 @@ export function newVersionOps(doc: MusicDoc, lang: string, name: string): Op[] {
   ]
 }
 
-/** The shown version with another language or name (an empty name removes it). */
-export function renameVersionOps(doc: MusicDoc, lang: string, name: string): Op[] {
-  if (!doc.lyrics) return []
-  return [
-    {
-      op: 'renameLyricVersion',
-      version: doc.lyrics.default,
-      lang,
-      name: name.trim() ? name.trim() : null,
-    },
-  ]
-}
+/** A version with another language or name (an empty name removes it). */
+export const renameVersionOps = (version: string, lang: string, name: string): Op[] => [
+  { op: 'renameLyricVersion', version, lang, name: name.trim() ? name.trim() : null },
+]
 
 /**
  * The ops the lyrics field runs, after a version in the interface language when the song

@@ -8,7 +8,14 @@
 import type { MusicDoc, ParamSpec } from '../model'
 import { registerVoiceCheck } from '../file'
 import { MusicFileError } from '../file-text'
-import { ENGINE_VERSION, MODEL_PREFIX, NODE_TYPES, inputsOf, type VoiceData } from './voice-data'
+import {
+  ENGINE_VERSION,
+  MODEL_PREFIX,
+  NODE_TYPES,
+  inputsOf,
+  liveBuffers,
+  type VoiceData,
+} from './voice-data'
 
 type Field = (typeof NODE_TYPES)[string]['fields'][string]
 
@@ -61,7 +68,8 @@ export function validateVoice(
   const voice = raw as Record<string, unknown>
   let size = 0
   try {
-    size = JSON.stringify(voice).length
+    // UTF-8 bytes, as the file stores them
+    size = new TextEncoder().encode(JSON.stringify(voice)).length
   } catch {
     fail('expected JSON data')
   }
@@ -169,18 +177,13 @@ export function validateVoice(
   // memory: every node but the last is read later, and at most MAX_LIVE buffers of a note's
   // samples live at once (the engine drops each after its last reader)
   const nodes = voice.nodes as { id: string; in?: unknown }[]
-  const lastUse = new Map<string, number>()
+  const read = new Set(nodes.flatMap((node) => inputsOf(node)))
+  const live = liveBuffers(nodes)
   nodes.forEach((node, i) => {
-    for (const id of inputsOf(node)) lastUse.set(id, i)
-  })
-  let live = 0
-  nodes.forEach((node, i) => {
-    if (i < nodes.length - 1 && !lastUse.has(node.id))
+    if (i < nodes.length - 1 && !read.has(node.id))
       fail('no later node reads this node', `.nodes[${i}]`)
-    live++
-    if (live > MAX_LIVE)
+    if (live[i]! > MAX_LIVE)
       fail(`at most ${MAX_LIVE} nodes' samples are needed at once`, `.nodes[${i}]`)
-    for (const id of new Set(inputsOf(node))) if (lastUse.get(id) === i) live--
   })
 
   // how it plays: a model decides for itself

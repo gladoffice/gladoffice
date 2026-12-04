@@ -646,7 +646,7 @@
                       type="range"
                       min={spec.min}
                       max={spec.max}
-                      step={spec.step}
+                      step={spec.step ?? 'any'}
                       value={params[name]}
                       onchange={(event) =>
                         apply([

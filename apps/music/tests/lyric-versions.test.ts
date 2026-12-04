@@ -69,7 +69,7 @@ describe('music lyric versions', () => {
 
   it('New version copies the shown words in the chosen language', async () => {
     const { host, choose, controller } = await marks(sung())
-    choose('new')
+    choose(':new')
     const form = host.querySelector<HTMLFormElement>('form.music-lyric-version-form')!
     form.querySelector<HTMLSelectElement>('select')!.value = 'fr'
     form.querySelector<HTMLInputElement>('input')!.value = 'Fête'
@@ -93,15 +93,30 @@ describe('music lyric versions', () => {
 
   it('Rename and Delete act on the shown version', async () => {
     const { host, choose, controller } = await marks(sung())
-    choose('rename')
+    choose(':rename')
     const form = host.querySelector<HTMLFormElement>('form.music-lyric-version-form')!
     form.querySelector<HTMLInputElement>('input')!.value = 'Party'
     form.requestSubmit()
     flushSync()
     expect(controller.doc.lyrics!.versions.en).toEqual({ lang: 'en', name: 'Party' })
-    choose('delete')
+    choose(':delete')
     expect(Object.keys(controller.doc.lyrics!.versions)).toEqual(['de'])
     expect(controller.doc.lyrics!.default).toBe('de')
+  })
+
+  it('a version whose id is an action word is chosen, and Rename stays on its version', async () => {
+    const doc = applyMusicOps(sung(), [{ op: 'addLyricVersion', lang: 'fr', id: 'delete' }])
+    if ('failure' in doc) throw new Error(doc.failure.error)
+    const { host, choose, controller } = await marks(doc.doc)
+    choose('delete')
+    expect(controller.doc.lyrics!.default).toBe('delete')
+    expect(Object.keys(controller.doc.lyrics!.versions)).toEqual(['en', 'de', 'delete'])
+    // choosing another version closes the rename form, so it never renames that one
+    choose(':rename')
+    expect(host.querySelector('form.music-lyric-version-form')).not.toBeNull()
+    choose('de')
+    expect(host.querySelector('form.music-lyric-version-form')).toBeNull()
+    expect(controller.doc.lyrics!.versions.de).toEqual({ lang: 'de', name: 'Fest' })
   })
 
   it('the first syllable of a song without words adds a version in the interface language', async () => {

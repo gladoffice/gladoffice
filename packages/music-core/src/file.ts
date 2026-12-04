@@ -8,6 +8,7 @@ import type { VoiceData } from './synth/voice-data'
 import {
   LYRIC_VERSION_ID,
   MAX_LYRIC_VERSIONS,
+  knownLyricFields,
   lyricVersionsProblem,
   type LyricVersions,
 } from './lyric-versions'
@@ -424,6 +425,8 @@ export function readMusicFile(input: Uint8Array | string): {
     const parsed = musicDocSchema.safeParse(raw)
     if (parsed.success) {
       const doc = parsed.data as MusicDoc
+      // a newer minor's fields inside lyrics are ignored, as everywhere else (Versions)
+      if (lenient && doc.lyrics) doc.lyrics = knownLyricFields(doc.lyrics)
       validateReferences(doc)
       // lyric versions are 2.1 (validateReferences checked them)
       if (doc.lyrics !== undefined && minor < VOICE_MINOR)

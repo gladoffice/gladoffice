@@ -32,7 +32,7 @@ import {
 import { durationSchema, lyricSchema, noteEventSchema } from './file'
 import { parsePitchName } from './theory'
 import { takeTicks } from './voice-edit'
-import { MAX_LYRIC_VERSIONS, declareLyricVersions } from './lyric-versions'
+import { MAX_LYRIC_VERSIONS, declareLyricVersions, type LyricVersions } from './lyric-versions'
 import { LYRIC_VERSES, PRESET_NAMES, barTicks } from './model'
 
 export const CLIP_FORMAT = 'gladmusic-clip'
@@ -305,7 +305,18 @@ export function parseClip(text: string): MusicClip | undefined {
  */
 export function clipScore(
   clip: MusicClip,
-  { key = 'C major', timeSig = [4, 4] as TimeSig, bpm = 100 } = {},
+  {
+    key = 'C major',
+    timeSig = [4, 4] as TimeSig,
+    bpm = 100,
+    lyrics,
+  }: {
+    key?: string
+    timeSig?: TimeSig
+    bpm?: number
+    /** the copied song's lyric versions: the clip's words in its default, in its language */
+    lyrics?: LyricVersions
+  } = {},
 ): MusicDoc {
   const doc: MusicDoc = {
     format: 'gladmusic',
@@ -345,7 +356,7 @@ export function clipScore(
       key = b.key
       sig = b.timeSig
     }
-    declareLyricVersions(doc)
+    declareLyricVersions(doc, lyrics)
     return doc
   }
   doc.tracks = [track('Clip', 'piano', 0)]
@@ -357,14 +368,14 @@ export function clipScore(
     section.bars.push({ notes: { t1: [...chunk, ...rests(length - voiceTicks(chunk))] } })
     rest = next
   }
-  declareLyricVersions(doc)
+  declareLyricVersions(doc, lyrics)
   return doc
 }
 
 /** The clip as a MusicXML 4.0 document for other applications' clipboards. */
 export function clipToMusicXml(
   clip: MusicClip,
-  context: { key?: string; timeSig?: TimeSig; bpm?: number } = {},
+  context: Parameters<typeof clipScore>[1] = {},
 ): string {
   return exportMusicXml(clipScore(clip, context)).text
 }

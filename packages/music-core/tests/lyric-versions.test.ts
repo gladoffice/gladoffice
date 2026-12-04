@@ -5,10 +5,15 @@ import Ajv2020 from 'ajv/dist/2020'
 import { describe, expect, it } from 'vitest'
 import {
   applyMusicOps,
+  clipToMusicXml,
+  copySelection,
+  exportAbc,
   exportMusicXml,
+  importAbc,
   importMusicXml,
   newScore,
   parseMusicFile,
+  readMusicFile,
   serializeText,
   type MusicDoc,
 } from '../src'
@@ -107,6 +112,21 @@ describe('lyric versions in the file', () => {
     expect(validate(noMinor)).toBe(false)
     const badDefault = JSON.parse(edited(doc, (f) => (f.lyrics.versions.de.lang = 'not a tag')))
     expect(validate(badDefault)).toBe(false)
+  })
+
+  it("a newer minor's lyric fields are ignored and the file opens read-only", () => {
+    const text = edited(sung(), (f) => {
+      f.minor = 2
+      f.lyrics.versions.en.direction = 'ltr'
+      f.lyrics.script = 'Latn'
+    })
+    const { doc, newer } = readMusicFile(text)
+    expect(newer).toEqual({ schema: 2, minor: 2 })
+    expect(doc.lyrics!.versions.en).toEqual({ lang: 'en' })
+    // at this version's own minor the same fields are refused
+    expect(() =>
+      parseMusicFile(edited(sung(), (f) => (f.lyrics.versions.en.direction = 'ltr'))),
+    ).toThrow('lyrics.versions.en.direction: unknown field')
   })
 
   it('a lyric of an unknown version is refused', () => {
@@ -279,7 +299,44 @@ describe('lyric version ops', () => {
   })
 })
 
+describe('lyric languages in imports and ops', () => {
+  it('a language tag is case-insensitive and an unknown tag keeps its lines apart', async () => {
+    // setLyric with EN writes into the song's en version
+    const doc = run(sung(), [
+      { op: 'setLyric', section: 'a', bar: 1, note: 2, lang: 'EN', text: 'lo' },
+    ])
+    expect(Object.keys(doc.lyrics!.versions)).toEqual(['en', 'de'])
+    // MusicXML: DE and de are one version; de-1901 and de-1996 (tags this format does not
+    // take) are two und versions, each with its own verse 1
+    const xml = exportMusicXml(doc).text
+    const tagged = (a: string, b: string) =>
+      xml.replace(
+        /<lyric number="1"><syllabic>(\w+)<\/syllabic><text xml:lang="en">Hel<\/text><\/lyric>/,
+        `<lyric number="1"><syllabic>$1</syllabic><text xml:lang="${a}">Hel</text></lyric><lyric number="1"><text xml:lang="${b}">Hal</text></lyric>`,
+      )
+    const one = (await importMusicXml(tagged('DE', 'de'))).doc
+    expect(one.lyrics!.versions).toEqual({ de: { lang: 'DE' }, en: { lang: 'en' } })
+    const two = (await importMusicXml(tagged('de-1901', 'de-1996'))).doc
+    expect(Object.values(two.lyrics!.versions).filter((v) => v.lang === 'und')).toHaveLength(2)
+  })
+
+  it('ABC keeps its verse numbers', () => {
+    const { doc } = importAbc('X:1\nT:Test\nM:4/4\nL:1/8\nK:C\nC8|\nw:*\nw:Hello\n')
+    const note = doc.sections[0]!.bars[0]!.notes[doc.tracks[0]!.id]![0]!
+    expect(note.lyric).toEqual([{ text: 'Hello', version: 'und', verse: 2 }])
+    expect(exportAbc(doc).text).toMatch(/w:\*?\s*\nw:Hello/)
+  })
+})
+
 describe('lyric versions in MusicXML', () => {
+  it("MusicXML copied to the clipboard writes the song's default version in its language", () => {
+    const doc = run(sung(), [{ op: 'selectLyricVersion', version: 'de' }])
+    const clip = copySelection(doc, { kind: 'notes', section: 'a', bar: 1, toNote: 1 })
+    const xml = clipToMusicXml(clip, { lyrics: doc.lyrics! })
+    expect(xml).toContain('<text xml:lang="de">Hal</text>')
+    expect(xml).not.toContain('>Hel<')
+  })
+
   it('MusicXML writes the default version with its language and reads each language as a version', async () => {
     const doc = run(sung(), [{ op: 'selectLyricVersion', version: 'de' }])
     const xml = exportMusicXml(doc).text

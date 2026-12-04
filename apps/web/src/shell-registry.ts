@@ -867,6 +867,14 @@ export const kindBuild = {
         module: /\/apps\/music\/src\/hum\/HumRecord\.svelte$/,
         why: 'Record melody: its dialog, capture and analysis, with the Worker its code names (music/hum.md), so a first offline use finds them',
       },
+      {
+        module: /\/packages\/music-core\/src\/synth\/voice-check\.ts$/,
+        why: 'the check of kept instrument sounds, which opening a song that keeps them loads (music.md, Instrument sounds as data), so a first offline open finds it',
+      },
+      {
+        module: /\/packages\/music-core\/src\/file-package\.ts$/,
+        why: 'the reader of a .gladmusic package with samples (format-ops.md, Kept instrument sounds), so a first offline open finds it',
+      },
     ],
   },
   image: {
