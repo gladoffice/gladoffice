@@ -3,7 +3,13 @@
  * A `.glad` document's `info` (docs/format/glad.md, Info; docs/spec/document-info.md):
  * Document properties › Info, the common metadata and Office's subject, category and company.
  */
-import { METADATA_FIELDS, METADATA_LIMITS, readMetadata } from '@gladoffice/gladformat/metadata'
+import {
+  METADATA_FIELDS,
+  METADATA_LIMITS,
+  cut,
+  readMetadata,
+  unwritable,
+} from '@gladoffice/gladformat/metadata'
 import {
   OFFICE_INFO_FIELDS,
   cleanDocInfo,
@@ -15,7 +21,8 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 
 /**
  * The document's `info` with malformed values left out (tolerant: `readMetadata` for the
- * common fields, Office's three as strings cut at 4,096 characters, any other key dropped);
+ * common fields; Office's three as strings XML can hold, cut at 4,096 characters at a whole
+ * character; any other key dropped);
  * an `info` that is not an object or has no field left drops the field.
  */
 export function sanitizeInfo(raw: Record<string, unknown>): void {
@@ -27,7 +34,8 @@ export function sanitizeInfo(raw: Record<string, unknown>): void {
     info = readMetadata(common)
     for (const field of OFFICE_INFO_FIELDS) {
       const value = i[field]
-      if (typeof value === 'string' && value) info[field] = value.slice(0, METADATA_LIMITS.text)
+      if (typeof value === 'string' && value && !unwritable(value))
+        info[field] = cut(value, METADATA_LIMITS.text)
     }
   }
   info = cleanDocInfo(info)

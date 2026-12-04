@@ -11,7 +11,9 @@ import {
   toOfficeValues,
   type DocInfo,
   type DocInfoPlace,
+  type OfficeValues,
 } from './doc-info'
+import { writableText } from '@gladoffice/gladformat/metadata'
 import { Pkg, removeEl } from './hidden-data/pkg'
 import type { Kind } from './package'
 import { append, attr, children, escapeText, make, textOf, touch, type El } from './xml'
@@ -51,6 +53,9 @@ function addPart(pkg: Pkg, part: 'core' | 'app'): string {
   return add.name
 }
 
+/** `text` as element content, a CR as a reference so that it reads back (XML 1.0 2.11) */
+const content = (text: string) => escapeText(text).replaceAll('\r', '&#13;')
+
 /** `root`'s field at `place` set to `value`; an empty value removes its element. */
 function setField(root: El, place: DocInfoPlace, value: string): void {
   const [first, ...rest] = fieldElements(root, place)
@@ -59,7 +64,7 @@ function setField(root: El, place: DocInfoPlace, value: string): void {
   if (!value) {
     if (first) removeEl(first)
   } else if (first) {
-    first.kids = [escapeText(value)]
+    first.kids = [content(value)]
     touch(first)
   } else {
     const prefix = [...root.scope].find(([, ns]) => ns === place.ns)?.[0]
@@ -70,7 +75,7 @@ function setField(root: El, place: DocInfoPlace, value: string): void {
           ? `${prefix}:${place.name}`
           : place.name
     const decl = prefix === undefined ? ` xmlns:${place.prefix}="${place.ns}"` : ''
-    append(root, make(root, `<${tag}${decl}>${escapeText(value)}</${tag}>`))
+    append(root, make(root, `<${tag}${decl}>${content(value)}</${tag}>`))
   }
 }
 
@@ -84,7 +89,10 @@ export async function writeDocInfo(
   kind: Kind,
   info: DocInfo,
 ): Promise<Uint8Array> {
-  const values = toOfficeValues(info)
+  // the last line of defence: what XML cannot hold would make the part malformed
+  const values: OfficeValues = Object.fromEntries(
+    Object.entries(toOfficeValues(info)).map(([field, value]) => [field, writableText(value)]),
+  )
   const held = readOfficeValues(bytes)
   if (OFFICE_FIELDS.every((field) => (held[field] ?? '') === (values[field] ?? ''))) return bytes
   const pkg = Pkg.open(bytes)

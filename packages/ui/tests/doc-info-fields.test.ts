@@ -131,6 +131,25 @@ describe('DocInfoFields', () => {
     expect(language.value).toBe('zh-Hans, en, de')
   })
 
+  it('characters XML cannot hold are dropped from every text it gives back', () => {
+    const view = render({}, true)
+    const bad = 'a\u0002b\u000bc\ud800'
+    for (const id of ['title', 'description', 'keywords', 'licenseText', 'source'])
+      type(view.field(id)!, bad)
+    for (const id of ['subject', 'category', 'company']) type(view.field(id)!, bad)
+    click(view.target.querySelector('[data-author-add]')!)
+    type(view.target.querySelector<HTMLInputElement>('[data-author-name]')!, bad)
+    const info = view.last()!
+    for (const id of ['title', 'description', 'licenseText', 'source'] as const)
+      expect(info[id]).toBe('abc')
+    for (const id of ['subject', 'category', 'company'] as const) expect(info[id]).toBe('abc')
+    expect(info.keywords).toEqual(['abc'])
+    expect(info.authors).toEqual([{ name: 'abc' }])
+    // a name of nothing but such characters is no author
+    type(view.target.querySelector<HTMLInputElement>('[data-author-name]')!, '\u0003')
+    expect(view.last()!.authors).toEqual([])
+  })
+
   it('a malformed language or license shows an error and keeps the value it opened with', () => {
     const view = render({ language: ['en'], license: 'MIT' })
     expect(view.target.querySelector('[role="alert"]')).toBeNull()
