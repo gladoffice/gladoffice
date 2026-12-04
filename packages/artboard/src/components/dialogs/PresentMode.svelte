@@ -8,6 +8,7 @@
   import { t } from '../../i18n'
   import { hiddenNext, nextShown, pageHeight, showOrder, stepShown } from '../../utils/pages'
   import { safeLinkUrl, slideStep } from '../../utils/links'
+  import { resolveKind } from '../../export/html/kind'
   import { sectionRanges } from '../../sections/sections'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import { artboardPlayer } from '../../animation/player'
@@ -358,7 +359,7 @@
       // on a long page the up/down arrows scroll it instead of turning pages
       if (long && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return
       // Alt+F5: the presenter view of a deck, at the slide on show
-      if (e.key === 'F5' && e.altKey && doc.kind === 'deck') {
+      if (e.key === 'F5' && e.altKey && resolveKind(doc) === 'deck') {
         e.preventDefault()
         // the custom show playing goes on in the presenter view
         const show = ui.customShow
@@ -438,9 +439,12 @@
           if (stopped || index !== shown) return
           if (paused || tools.tool !== 'arrow' || tools.screen !== 'none' || menu || grid)
             return tick()
+          const builds = clickAt
           forward()
-          // still on this slide (a build played): wait again
-          if (index === shown && !ended) tick()
+          // still on this slide (a build played): wait again; a looping show of one slide
+          // with nothing left to play stays put without polling
+          if (index === shown && !ended && !(looping && nextIndex === index && clickAt === builds))
+            tick()
         }, ms)
       }
       if (nav === 'back') {

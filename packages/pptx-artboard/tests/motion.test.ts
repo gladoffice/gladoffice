@@ -827,6 +827,24 @@ describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
     expect(showPr(off)).toContain("showNarration='1'")
   })
 
+  it('show loop leaves a Strict part alone and writes a missing part where its link points', async () => {
+    const strict = withPresProps('<p:clrMru/>')
+    const files = unzipSync(strict)
+    const part = strFromU8(files['ppt/presProps.xml']!).replace(
+      'http://schemas.openxmlformats.org/presentationml/2006/main',
+      'http://purl.oclc.org/ooxml/presentationml/main',
+    )
+    files['ppt/presProps.xml'] = strToU8(part)
+    expect(presProps(await saveLoop(zipSync(files), true))).toBe(part)
+    // the relationship is there, the part is not: the part is written at its target
+    const missing = unzipSync(withPresProps(''))
+    delete missing['ppt/presProps.xml']
+    const on = await saveLoop(zipSync(missing), true)
+    if (xmllintAvailable()) expect(await validatePptx(on)).toEqual([])
+    expect(showPr(on)).toContain('loop="1"')
+    expect((await importPptx(on)).doc.show).toEqual({ loop: true })
+  })
+
   it('show loop puts p:showPr directly in p:presentationPr, before clrMru and extLst', async () => {
     const on = await saveLoop(
       withPresProps(

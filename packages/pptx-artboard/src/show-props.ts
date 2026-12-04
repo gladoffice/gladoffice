@@ -26,6 +26,7 @@ const PRES_PROPS = 'http://schemas.openxmlformats.org/officeDocument/2006/relati
 const PRES_PROPS_TYPE = 'application/vnd.openxmlformats-officedocument.presentationml.presProps+xml'
 const NS =
   'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
+const PML = 'http://schemas.openxmlformats.org/presentationml/2006/main'
 /** the children `p:showPr` comes before (after htmlPubPr, webPr and prnPr) */
 const AFTER_SHOW = new Set(['p:clrMru', 'p:extLst'])
 
@@ -36,10 +37,13 @@ function presPropsPath(opened: OpenedPptx): string | null {
   return null
 }
 
-/** the part's tree, when it is a well-formed `p:presentationPr` */
+/** the part's tree, when it is a well-formed transitional `p:presentationPr` (a Strict
+ * OOXML part keeps its own prefix: a transitional `p:showPr` would be unknown there) */
 function presTree(xml: string): { head: string; root: El; tail: string } | null {
   const tree = parse(xml)
   if (tree?.root.name !== 'p:presentationPr') return null
+  const prefix = /^<(?:([\w.-]+):)?/.exec(tree.root.open)?.[1] ?? ''
+  if (tree.root.scope.get(prefix) !== PML) return null
   return { ...tree, tail: xml.slice(tree.root.e) }
 }
 
@@ -78,40 +82,46 @@ function writeShowAttribute(opened: OpenedPptx, name: string, value: string | nu
   const { archive } = opened
   const encode = (xml: string) => new TextEncoder().encode(xml)
   const path = presPropsPath(opened)
-  if (!path) {
+  const text = path ? archive.readText(path) : null
+  // no part, or a relationship to a part that is missing: a new part where it points
+  if (text == null) {
     if (value === null) return
+    const at = path ?? 'ppt/presProps.xml'
     archive.entries.set(
-      'ppt/presProps.xml',
+      at,
       encode(
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
           `<p:presentationPr ${NS}><p:showPr ${name}="${value}"/></p:presentationPr>`,
       ),
     )
-    const rels = archive.readText(PRES_RELS) ?? ''
-    const ids = [...rels.matchAll(/\bId="rId(\d+)"/g)].map((m) => Number(m[1]))
-    archive.entries.set(
-      PRES_RELS,
-      encode(
-        rels.replace(
-          '</Relationships>',
-          `<Relationship Id="rId${Math.max(0, ...ids) + 1}" Type="${PRES_PROPS}" Target="presProps.xml"/></Relationships>`,
+    if (!path) {
+      const rels = archive.readText(PRES_RELS) ?? ''
+      const ids = [...rels.matchAll(/\bId="rId(\d+)"/g)].map((m) => Number(m[1]))
+      archive.entries.set(
+        PRES_RELS,
+        encode(
+          rels.replace(
+            '</Relationships>',
+            `<Relationship Id="rId${Math.max(0, ...ids) + 1}" Type="${PRES_PROPS}" Target="presProps.xml"/></Relationships>`,
+          ),
         ),
-      ),
-    )
+      )
+    }
     const types = archive.readText('[Content_Types].xml') ?? ''
-    if (!types.includes('/ppt/presProps.xml'))
+    if (!types.includes(`"/${at}"`))
       archive.entries.set(
         '[Content_Types].xml',
         encode(
           types.replace(
             '</Types>',
-            `<Override PartName="/ppt/presProps.xml" ContentType="${PRES_PROPS_TYPE}"/></Types>`,
+            `<Override PartName="/${at}" ContentType="${PRES_PROPS_TYPE}"/></Types>`,
           ),
         ),
       )
     return
   }
-  const tree = presTree(archive.readText(path) ?? '')
+  // a part this cannot edit (not well formed, Strict OOXML) is left as it is
+  const tree = presTree(text)
   if (!tree) return
   const { root } = tree
   let show = child(root, 'p:showPr')
@@ -123,5 +133,6 @@ function writeShowAttribute(opened: OpenedPptx, name: string, value: string | nu
   }
   if (value === null) removeAttr(show, name)
   else setAttr(show, name, value)
-  if (root.dirty) archive.entries.set(path, encode(tree.head + serialize(root) + tree.tail))
+  // (a text read means a path)
+  if (root.dirty) archive.entries.set(path!, encode(tree.head + serialize(root) + tree.tail))
 }

@@ -42,15 +42,22 @@
       (row) => typeof row.checkVisibility !== 'function' || row.checkVisibility(),
     )
   const focusFirst = (menu: HTMLElement) => rows(menu)[0]?.focus()
+  /** the arrow again: a row that leaves the editor in front, or Tab, gives the focus back */
+  const toArrow = () => bar?.querySelector<HTMLElement>('[data-show-menu-button]')?.focus()
   function menuKeys(e: KeyboardEvent, close: () => void) {
     e.stopPropagation()
-    if (e.key === 'Tab') return close()
+    // Tab goes on from the arrow, as from a closed menu
+    if (e.key === 'Tab') {
+      toArrow()
+      return close()
+    }
     const list = rows(e.currentTarget as HTMLElement)
     const at = list.indexOf(document.activeElement as HTMLElement)
     const n = list.length
     const moves: Record<string, number> = {
       ArrowDown: (at + 1) % n,
-      ArrowUp: (at - 1 + n) % n,
+      // from the menu box itself (a click on a divider focuses it): the last row
+      ArrowUp: at < 0 ? n - 1 : (at - 1 + n) % n,
       Home: 0,
       End: n - 1,
     }
@@ -224,7 +231,8 @@
         <span class="label-lg">{isVideo(editor.doc) ? t('Play full screen') : t('Present')}</span>
       </button>
     {/snippet}
-    {#if resolveKind(editor.doc) === 'deck'}
+    <!-- Slide Master view is a deck's, whatever its master pages make resolveKind say -->
+    {#if editor.masterView || resolveKind(editor.doc) === 'deck'}
       <!-- one split button: Present, and the arrow for the other ways to start the show -->
       <div class="present-split" data-present-split>
         {@render present(true)}
@@ -295,6 +303,7 @@
                 data-command="toolbar.top.Custom slide show…"
                 onclick={() => {
                   close()
+                  toArrow()
                   ui.dialog = 'custom-shows'
                 }}>{t('Custom slide show…')}</button
               >
@@ -309,6 +318,7 @@
                 data-command="toolbar.top.Loop until Esc"
                 onclick={() => {
                   close()
+                  toArrow()
                   editor.mapDocument((d) => setShowLoop(d, !d.show?.loop))
                 }}
                 ><span class="check" aria-hidden="true"

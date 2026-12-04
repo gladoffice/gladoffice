@@ -250,9 +250,12 @@ Beginning and From Current Slide rows).
   (`menuitemcheckbox`, checked while the deck loops).
 - **The menu's keys** (Codex review, 2026-12-04): the popup is a `role="menu"` of
   `menuitem` rows; opened, its first row takes the focus; Down and Up move round the rows
-  shown, Home and End go to the first and last, Tab leaves and closes, and Escape closes
-  and gives the focus back to the arrow. No key pressed in the menu reaches the editor's
-  shortcuts (an arrow would nudge the selection, Enter edit its text).
+  shown (Up from the menu box itself goes to the last), Home and End go to the first and
+  last. Escape and Tab close it and give the focus back to the arrow (Tab then moves on
+  from there), as do Loop until Esc and Custom Slide Show…, which leave the editor in
+  front. No key pressed in the menu reaches the editor's shortcuts (an arrow would nudge
+  the selection, Enter edit its text). Alt+F5 in the show and the menu itself take any
+  document the editor reads as a deck (Slide Master view included).
 - **Loop until Esc** (owner request, 2026-12-03; PowerPoint's Set Up Slide Show › Loop
   continuously until 'Esc'): a deck setting, `ArtboardDocument.show.loop` (`true` or
   absent), saved in `.glad` and toggled as an undoable edit. Present, the presenter view
@@ -269,7 +272,10 @@ Beginning and From Current Slide rows).
   and written on export, and on save only when it changed (the same part as Show without
   animation, motion.md 9.27); the part is edited as an XML tree, so an attribute in
   either quote style is read and replaced (never written twice) and a new `p:showPr` goes
-  directly in `p:presentationPr`, before `p:clrMru` and `p:extLst`. Agents set it with
+  directly in `p:presentationPr`, before `p:clrMru` and `p:extLst`. A relationship to a
+  missing part gets the part written where it points; a part in Strict OOXML or not well
+  formed is left as it is (the setting is then not saved; a save note for it is a TODO).
+  A looping one-slide show waits on its slide without polling its timer. Agents set it with
   the `setShowSettings` op (agent-editors.md), which takes any document the editor reads
   as a deck (several landscape pages without a kind too).
 - A design keeps its plain Present button and a video its Play full screen button; neither

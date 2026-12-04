@@ -186,6 +186,31 @@ describe('Loop until Esc', () => {
     }
   })
 
+  it('a looping show of one slide timed at 0 s waits without polling', async () => {
+    vi.useFakeTimers()
+    try {
+      present(1)
+      loop()
+      editor.mapDocument((d) => (d.pages[0]!.advanceAfter = 0), { noHistory: true })
+      key('ArrowRight')
+      const timers = vi.spyOn(window, 'setTimeout')
+      await vi.advanceTimersByTimeAsync(1_000)
+      expect(timers.mock.calls.filter(([, ms]) => !ms).length).toBeLessThan(5)
+      expect(shown()).toBe('1 / 1')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('Alt+F5 opens the presenter view of a deck without a kind', () => {
+    present(3, 1)
+    editor.mapDocument((d) => delete d.kind, { noHistory: true })
+    flushSync()
+    key('F5', { altKey: true })
+    expect(ui.presenter).toBe(true)
+    ui.presenter = false
+  })
+
   it('Rehearse Timings goes round a looping show once', () => {
     ui.rehearse = true
     present(2, 1)

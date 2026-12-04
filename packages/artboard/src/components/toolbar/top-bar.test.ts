@@ -206,9 +206,21 @@ describe('the Present split button (design-slide-tools.md, Present button and it
     expect(document.activeElement).toBe(items[0])
     // the keys stayed in the menu
     expect(reached).toEqual([])
+    // from the menu box itself, Up goes to the last row
+    menu.focus()
+    down('ArrowUp')
+    expect(document.activeElement).toBe(items[3])
     // Escape closes it and gives the focus back to the arrow
     down('Escape')
     expect(document.querySelector('[data-start-show]')).toBeNull()
+    expect(document.activeElement).toBe(arrow)
+    // as do Tab and Loop until Esc, which leave the editor in front
+    await showMenu()
+    down('Tab')
+    expect(document.querySelector('[data-start-show]')).toBeNull()
+    expect(document.activeElement).toBe(arrow)
+    await showMenu()
+    await press(command('Loop until Esc'))
     expect(document.activeElement).toBe(arrow)
   })
 
