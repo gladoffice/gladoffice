@@ -222,7 +222,7 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   return decoded
 }
 
-/** whether a PNG has a tEXt or iTXt chunk (the chunks' heads only) */
+/** whether a PNG has a tEXt, zTXt or iTXt chunk (the chunks' heads only) */
 function pngText(b: Uint8Array): boolean {
   if (b[0] !== 0x89 || b[1] !== 0x50 || b[2] !== 0x4e || b[3] !== 0x47) return false
   for (
@@ -231,7 +231,7 @@ function pngText(b: Uint8Array): boolean {
     at += 12 + (((b[at]! << 24) | (b[at + 1]! << 16) | (b[at + 2]! << 8) | b[at + 3]!) >>> 0)
   ) {
     const type = String.fromCharCode(...b.subarray(at + 4, at + 8))
-    if (type === 'tEXt' || type === 'iTXt') return true
+    if (type === 'tEXt' || type === 'zTXt' || type === 'iTXt') return true
     if (type === 'IEND') return false
   }
   return false
