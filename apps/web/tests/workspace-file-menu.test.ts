@@ -358,6 +358,36 @@ it('a tab whose close was decided while the item was prepared refuses it, and it
   vi.doUnmock('../src/lib/library-fallback')
 })
 
+it("an editor's late new document follows the refused items' rule: behind Settings, shown over a tab", async () => {
+  // review r6 P2: a Design template refused once the file was taken, Settings open meanwhile
+  const design = workspace.createTab('design')
+  const context = await mount(design)
+  const file: OfficeFile = {
+    id: 'late',
+    name: 'Late.glad',
+    bytes: new Uint8Array([80, 75, 3, 4]),
+    mimeType: 'application/vnd.gladoffice.design+zip',
+    lastModified: 1,
+  }
+  history.pushState(null, '', '#/settings')
+  context.openNew!(file, { untitled: true, late: true })
+  const late = await vi.waitFor(() => {
+    const tab = workspace.workspace.tabs.find((open) => open.file?.id === 'late')
+    expect(tab).toBeDefined()
+    return tab!
+  })
+  expect(workspace.workspace.active).not.toBe(late.id)
+  expect(location.hash).toBe('#/settings')
+  // over a tab it is shown
+  history.replaceState(null, '', `#/${design.id}`)
+  context.openNew!({ ...file, id: 'late-2' }, { untitled: true, late: true })
+  await vi.waitFor(() =>
+    expect(workspace.workspace.tabs.find((open) => open.file?.id === 'late-2')?.id).toBe(
+      workspace.workspace.active,
+    ),
+  )
+})
+
 it('an item taken just as the tab’s close was decided still opens apart', async () => {
   // review r6 P1: library-taken arrives while the close runs (its unsaved question asked)
   const image = workspace.createTab('image')

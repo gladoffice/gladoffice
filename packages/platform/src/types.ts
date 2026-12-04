@@ -136,8 +136,13 @@ export interface EditorContext {
    * `background`: an AI output opens without taking the user away from the conversation.
    * `untitled`: a new document that is "Untitled …" of its kind, never the file's name (a
    * template's New file; docs/spec/shell.md, Names never come from a template).
+   * `late`: an item that could not go in, opening late (libraries.md, 3): shown only while a
+   * tab or Home is what the page shows, else in the background.
    */
-  openNew?(file: OfficeFile, options?: { background?: boolean; untitled?: boolean }): void
+  openNew?(
+    file: OfficeFile,
+    options?: { background?: boolean; untitled?: boolean; late?: boolean },
+  ): void
   /**
    * Whether the shell opens a file of this name and type in one of its editors or viewers,
    * judged without its bytes (an archive entry or an email attachment offers Open only then).

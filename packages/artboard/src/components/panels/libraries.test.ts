@@ -426,9 +426,13 @@ it('a template whose chosen language arrives after the file was taken opens as a
     if (lang === 'fr') await gate
     return load(id, lang)
   }
+  const options: unknown[] = []
   const config = {
     templates: deck.templates,
-    onCreateDocument: (d: ArtboardDocument) => void opened.push(d),
+    onCreateDocument: (d: ArtboardDocument, o?: unknown) => {
+      opened.push(d)
+      options.push(o)
+    },
   }
   const slides = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
   slides.pages[0]!.elements = [createText({ text: 'Quarterly results', placeholder: 'title' })]
@@ -443,6 +447,8 @@ it('a template whose chosen language arrives after the file was taken opens as a
   release()
   await vi.waitFor(() => expect(opened.map((d) => d.template)).toEqual([deck.meta.id]))
   expect(editor.doc).toBe(before)
+  // review r6 P2: opened late, under the refused items' rule (never over Settings)
+  expect(options).toEqual([{ untitled: true, late: true }])
   document.body.inert = false
 })
 

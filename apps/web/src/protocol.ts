@@ -214,6 +214,8 @@ export type EditorToShell =
       file?: OfficeFile
       background?: boolean
       untitled?: boolean
+      /** an item that could not go in, opening late: shown only over a tab or Home (libraries.md, 3) */
+      late?: boolean
     }
   | {
       type: 'command'

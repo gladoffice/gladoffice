@@ -22,6 +22,15 @@ const nothingOver = (): boolean => {
   return id === '' || id === 'home' || !!findTab(id)
 }
 
+/**
+ * Open something late (a refused library item, an editor's refused template): `open` with
+ * whether its tab is shown, decided where history has settled (a library closing just now
+ * has gone back; review r6) by `nothingOver`.
+ */
+export function openLate(open: (show: boolean) => void): void {
+  void historyStep(() => open(nothingOver()))
+}
+
 /** A new tab, unsaved, whose first save asks where (as a library item's New file). */
 function newDocument(kind: 'image' | 'svg' | 'audio', file: OfficeFile, show: boolean): void {
   const tab = createTab(kind, { ...file, id: crypto.randomUUID() }, undefined, show)
@@ -35,11 +44,8 @@ function newDocument(kind: 'image' | 'svg' | 'audio', file: OfficeFile, show: bo
  * while nothing is over the page (`nothingOver`), else it opens in the background.
  */
 export function openLibraryItem(item: LibraryInsertItem, show?: boolean): void {
-  // decided where history has settled: a library closing just now has gone back (review r6)
-  if (show === undefined) {
-    void historyStep(() => openLibraryItem(item, nothingOver()))
-    return
-  }
+  if (show === undefined) return openLate((late) => openLibraryItem(item, late))
+
   const shown = () => show
   if (item.library === 'pictures') newDocument('image', item.file, shown())
   else if (item.library === 'svg-assets') newDocument('svg', item.file, shown())

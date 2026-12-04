@@ -160,7 +160,10 @@ question with Overwrite current, New and Cancel is gone):
   run or take the item. A template the Design and Slides editors ask about is the one
   exception to a single step: its dialog's answer is the user's own edit, and the slow part
   after it (the chosen language, keeping the content) applies nothing once the frame has
-  gone read-only; the template then opens as a new file.
+  gone read-only; the template then opens as a new file, late (`openNew` with `late`): the
+  shell shows it under the refused items' rule below, never over Settings or a library
+  (review round 6; `apps/web/tests/workspace-file-menu.test.ts` `an editor's late new
+document follows the refused items' rule: behind Settings, shown over a tab`).
 - **One history queue** (`apps/web/src/lib/history-queue.ts`). Every shell history step —
   Back, `replaceState`, the `pushState` of a tab, an overlay (Settings, Install, a library),
   the template gallery and preview — goes through one serial queue that waits for each Back

@@ -175,18 +175,23 @@ function receive(tab: Tab, data: EditorToShell): void {
     const kind = (data.file && kindForFile(data.file)) || data.kind
     // a viewer has no new document, and an entry no editor opens is not its viewer's
     if (isViewer(kind) && !(data.file && kindForFile(data.file))) return
-    const created = createTab(kind, data.file, undefined, !data.background)
-    // A derived copy exists nowhere yet: closing it asks to save (a viewer never edits it).
-    if (data.file && !isViewer(kind)) created.dirty = true
-    // a template's New file: "Untitled …" of its kind, as a new document from Home
-    // (shell.md, Names never come from a template); its first save asks where
-    if (data.file && data.untitled) {
-      created.title = t(`untitled_${tileKind(kind, created.docKind)}` as ShellKey)
-      created.named = false
-      created.fromFile = false
-      created.openedAs = undefined
-      created.saveAsFirst = true
+    const make = (show: boolean) => {
+      const created = createTab(kind, data.file, undefined, show)
+      // A derived copy exists nowhere yet: closing it asks to save (a viewer never edits it).
+      if (data.file && !isViewer(kind)) created.dirty = true
+      // a template's New file: "Untitled …" of its kind, as a new document from Home
+      // (shell.md, Names never come from a template); its first save asks where
+      if (data.file && data.untitled) {
+        created.title = t(`untitled_${tileKind(kind, created.docKind)}` as ShellKey)
+        created.named = false
+        created.fromFile = false
+        created.openedAs = undefined
+        created.saveAsFirst = true
+      }
     }
+    // an item that could not go in, opening late: the refused items' rule (libraries.md, 3)
+    if (data.late) void import('../library-fallback').then(({ openLate }) => openLate(make))
+    else make(!data.background)
   } else if (data.type === 'open-linked' || data.type === 'linked-saved') {
     void linkedTabs().then((linked) => linked.receive(tab, data))
   } else if (data.type === 'compare-formats') {
@@ -550,6 +555,7 @@ export async function mountInPage(
           file,
           ...(options?.background ? { background: true } : {}),
           ...(options?.untitled ? { untitled: true } : {}),
+          ...(options?.late ? { late: true } : {}),
         }),
       openLibrary: (library, options) => openTabLibrary(tab, library, options),
       libraryHref: (library, options) =>
