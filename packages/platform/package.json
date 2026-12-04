@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./features": "./src/features.ts",
+    "./front": "./src/front.ts",
     "./conversions": "./src/conversions.ts",
     "./format-categories": "./src/format-categories.ts",
     "./video-categories": "./src/video-categories.ts",

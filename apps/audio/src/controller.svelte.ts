@@ -144,7 +144,8 @@ export class AudioController {
   ) {
     this.doc = doc
     this.selection = { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
-    this.player.onEnded = () => this.#ended()
+    // the sound ended where it was to stop, in front or behind (the playhead may rest there)
+    this.player.onEnded = () => this.#ended(this.#playEnd)
   }
 
   /** the running task's step and its share done, as the toolbar and a dialog show it */
@@ -740,6 +741,8 @@ export class AudioController {
     return this.#mixed.channels
   }
 
+  /** the frame a playing sound stops at by itself: the selection's end, else the sound's */
+  #playEnd = 0
   #play(
     channels: Channels,
     from: number,
@@ -751,6 +754,7 @@ export class AudioController {
   ): void {
     // one animation loop at a time, whatever starts the next playback
     cancelAnimationFrame(this.#frame)
+    this.#playEnd = until !== undefined && until > from ? until : (channels[0]?.length ?? 0)
     this.player.play(channels, this.rate, from, loop, until)
     if (!this.player.playing) return
     this.#heard = { channels, tracks: this.doc.tracks, loop, start, until }
@@ -758,11 +762,30 @@ export class AudioController {
     this.playing = true
     this.paused = false
     this.onPlaying(true)
+    this.#follow()
+  }
+
+  /** the playhead follows the sound, while the tab is in front */
+  #follow(): void {
+    cancelAnimationFrame(this.#frame)
+    if (!this.#front || !this.playing) return
     const tick = () => {
       this.playhead = this.player.position()
       this.#frame = requestAnimationFrame(tick)
     }
     tick()
+  }
+
+  #front = true
+  /**
+   * Behind another tab the sound and a recording go on, but the playhead, the meter and the
+   * clock stop; in front they catch up (docs/spec/shell.md, Background tabs rest).
+   */
+  setFront(front: boolean): void {
+    this.#front = front
+    this.#follow()
+    this.#recording?.meter(front)
+    this.#tickClock()
   }
 
   /**
@@ -927,6 +950,17 @@ export class AudioController {
     )
   }
 
+  #recordStart = 0
+  /** the recording's clock runs while recording in front; it reads the time, so it catches up */
+  #tickClock(): void {
+    clearInterval(this.#clock)
+    this.#clock = undefined
+    if (!this.#recording) return
+    const read = () => (this.elapsed = (performance.now() - this.#recordStart) / 1000)
+    read()
+    if (this.#front) this.#clock = setInterval(read, 100)
+  }
+
   async toggleRecord(): Promise<void> {
     if (this.#recording) {
       const recording = this.#recording
@@ -948,9 +982,10 @@ export class AudioController {
       this.#recording = await startRecording((level) => (this.level = level), this.#closed.signal)
       this.#starting = false
       this.recording = true
-      const started = performance.now()
+      this.#recordStart = performance.now()
       this.elapsed = 0
-      this.#clock = setInterval(() => (this.elapsed = (performance.now() - started) / 1000), 100)
+      this.#recording.meter(this.#front)
+      this.#tickClock()
     } catch (error) {
       this.#starting = false
       if (this.#closed.signal.aborted) return

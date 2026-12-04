@@ -31,7 +31,47 @@ export function fitOverlay(node: HTMLElement, anchor: { x: number; y: number; ga
   }
 }
 
-/** Shows an auto popover (Escape and a press outside close it); before `fitOverlay`, which measures it. */
+/** Shows a popover; before `fitOverlay`, which measures it. */
 export function showPopover(node: HTMLElement) {
   node.showPopover()
+}
+
+/**
+ * For a manual popover holding the user's work (a chord being typed, a take): Escape and a
+ * press elsewhere in the music editor close it. The shell's own controls (Home, another
+ * tab) lie outside the editor, so leaving the tab never does (docs/spec/shell.md,
+ * Background tabs rest); an auto popover would light-dismiss on those presses too. A press
+ * on an element matching `keep` (the button that toggles it) is left to that element.
+ */
+export function closeInEditor(node: HTMLElement, options: { close: () => void; keep?: string }) {
+  let { close, keep } = options
+  const editor = node.parentElement?.closest('.gladoffice-music') ?? document.documentElement
+  const within = (event: Event, element: Node) =>
+    event.target instanceof Node && element.contains(event.target)
+  const press = (event: Event) => {
+    const kept = !!keep && !!(event.target as Element | null)?.closest?.(keep)
+    if (within(event, editor) && !within(event, node) && !kept) close()
+  }
+  const escape = (event: KeyboardEvent) =>
+    event.key === 'Escape' && !event.isComposing && !event.defaultPrevented
+  // a key typed in the popover is heard on it (the popover may stop its keys from bubbling)
+  const keyInside = (event: KeyboardEvent) => {
+    if (escape(event)) close()
+  }
+  const keyElsewhere = (event: KeyboardEvent) => {
+    if (escape(event) && within(event, editor) && !within(event, node)) close()
+  }
+  window.addEventListener('pointerdown', press, true)
+  window.addEventListener('keydown', keyElsewhere)
+  node.addEventListener('keydown', keyInside)
+  return {
+    update(next: typeof options) {
+      ;({ close, keep } = next)
+    },
+    destroy() {
+      window.removeEventListener('pointerdown', press, true)
+      window.removeEventListener('keydown', keyElsewhere)
+      node.removeEventListener('keydown', keyInside)
+    },
+  }
 }

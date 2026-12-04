@@ -458,6 +458,9 @@ export async function mountEditor(
     },
   })
   const app = mount(MusicEditor, { target: container, props })
+  // behind another tab the score rests (docs/spec/shell.md, Background tabs rest)
+  player.front = context.front?.front ?? true
+  const unwatchFront = context.front?.watch((front) => (player.front = front))
   // the shell's tab shows a speaker while the song sounds, and controls it (docs/spec/shell.md,
   // Tabs › Playing, Playback control on the tab); the position is polled while it sounds
   // A first Play that still prepares its audio is silent; once the tab shows the song
@@ -590,6 +593,7 @@ export async function mountEditor(
     showAccompaniment: () => props.accompaniment,
     dispose() {
       agent?.dispose()
+      unwatchFront?.()
       stopSounding()
       sound.dispose()
       if (exporting) {

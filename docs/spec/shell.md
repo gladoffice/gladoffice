@@ -641,6 +641,32 @@ disabled when the editor cannot seek` (`apps/web/tests/components/tab-playback.t
 heard clips` (`packages/artboard/src/media/audible.test.ts`). Acceptance
       (`e2e/web/tab-playback.spec.ts`): `a playing tab's speaker pauses and resumes the
 music without switching tabs`.
+  - **Background tabs rest** (owner decision, 2026-12-03). Every tab lives in one page, and a
+    tab behind another is only hidden, so the browser does not slow it down as it does a
+    background browser tab. The shell therefore tells each editor whether its tab is in
+    front: `EditorContext.front` (a `FrontSignal` from `@gladoffice/platform/front`) for an
+    editor in the page, the `front` message for an editor in a frame, whose runtime turns
+    it into the same signal. A tab is in front while it is the active tab; Home in front
+    puts every tab behind. A new tab opened in the background starts behind.
+    Behind, an editor stops what only the eye needs: its rendering and animation loops,
+    re-layout driven by resize or intersection observers, live previews, meters and idle
+    prefetch; in front again it resumes and draws what changed meanwhile. It keeps what
+    the user is waiting for: autosave and recovery, running exports and other long
+    actions, and sound that is playing (Music and Audio keep sounding while the score
+    scroll, playhead, waveform and meters stop; an Audio sound that ends behind leaves its
+    playhead where it stopped). A playing video is not rested yet: its preview drives the
+    scene clips and effect sounds, so it keeps following the playhead behind (an open item
+    in `TODO.md`). Leaving a tab never discards the user's work: a recording in
+    progress (Audio's Record, Music's Record melody) goes on recording behind, and its
+    dialog or take is there on return; a chord being typed in Music's chord editor is still
+    there too (both are popovers that only Escape or a press in the editor closes). The measurements behind this
+    and their results are in `docs/testing/background-tabs.md`. Tests: `the shell tells
+each editor whether its tab is in front` (`apps/web/tests/workspace-front.test.ts`), `a
+framed editor's front message reaches its context signal`
+    (`apps/web/tests/editor-runtime-front.test.ts`), `a front signal reports each change
+once` (`packages/platform/tests/front.test.ts`), the editors' own tests named in
+    `docs/testing/background-tabs.md`, and (`e2e/web/background-tabs.spec.ts`, Chromium)
+    `a hidden tab's editor runs almost no animation frames`.
   - **Names** (owner decisions, 2026-11-10). A document has one name, its tab's: the
     editors show no name field of their own (Design, Website & App and Slides lost theirs
     from the top bar). A new document is "Untitled …" in the interface language; an

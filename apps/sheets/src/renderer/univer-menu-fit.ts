@@ -55,6 +55,9 @@ export function installUniverMenuFit(root: HTMLElement = document.body): { dispo
         Math.max(box.bottom, inner.bottom) - Math.min(box.top, inner.top),
       )
     }
+    // no layout (its tab behind another, display none): nothing to fit. Moving it there made
+    // the next look find it moved and move it back, every frame (shell.md, Background tabs rest)
+    if (!box.width && !box.height) return
     // where Univer put it, before our shift
     const base = {
       left: box.left - now.x,

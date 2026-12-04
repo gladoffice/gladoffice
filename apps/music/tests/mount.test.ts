@@ -8,6 +8,7 @@ import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { en } from '../src/strings'
 import { Player } from '../src/player.svelte'
 import { MusicController, READ_ONLY } from '../src/controller.svelte'
+import { createFront } from '@gladoffice/platform/front'
 
 // Keep the real notation; jsdom supplies neither fonts nor canvas text metrics.
 vi.mock('../src/notation', async (original) => ({
@@ -478,6 +479,64 @@ describe('music editor', () => {
       expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
     } finally {
       handle.dispose()
+    }
+  })
+
+  it('music rests behind: the score cursor stops while the song keeps sounding', async () => {
+    // animation frames are run by hand (docs/spec/shell.md, Background tabs rest)
+    const frames = new Map<number, FrameRequestCallback>()
+    let next = 0
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frames.set(++next, callback)
+      return next
+    })
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => void frames.delete(id))
+    const runFrames = () => {
+      const due = [...frames.values()]
+      frames.clear()
+      for (const callback of due) callback(0)
+      flushSync()
+    }
+    const players: Player[] = []
+    const render = Player.prototype.render
+    const spy = vi.spyOn(Player.prototype, 'render').mockImplementation(function (
+      this: Player,
+      ...args: Parameters<Player['render']>
+    ) {
+      players.push(this)
+      return render.apply(this, args)
+    })
+    const front = createFront(true)
+    const ctx = { ...context(musicFile(sampleBytes)), front: front.signal }
+    const handle = await mountEditor(document.body.appendChild(document.createElement('div')), ctx)
+    spy.mockRestore()
+    const player = players[0]!
+    try {
+      flushSync()
+      for (let i = 0; i < 100 && frames.size; i++) runFrames()
+      vi.spyOn(player, 'position').mockReturnValue(1)
+      player.playing = true
+      player.waiting = false
+      flushSync()
+      runFrames()
+      expect(frames.size).toBeGreaterThan(0)
+      // behind: no frame is asked for, the song still sounds
+      front.set(false)
+      flushSync()
+      runFrames()
+      expect(frames.size).toBe(0)
+      expect(player.playing).toBe(true)
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(
+        true,
+        expect.objectContaining({ paused: false }),
+      )
+      // in front again, the cursor follows the song once more
+      front.set(true)
+      flushSync()
+      expect(frames.size).toBeGreaterThan(0)
+    } finally {
+      handle.dispose()
+      vi.restoreAllMocks()
     }
   })
 })

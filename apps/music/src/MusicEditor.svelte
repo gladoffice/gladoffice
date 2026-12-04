@@ -1017,7 +1017,7 @@
   let now = $state(0)
   $effect(() => {
     void player.at
-    if (!player.playing || player.waiting) {
+    if (!player.playing || player.waiting || !player.front) {
       now = player.position()
       return
     }

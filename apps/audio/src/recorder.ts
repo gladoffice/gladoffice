@@ -8,6 +8,8 @@ import { openMicrophone, releaseMicrophone } from '@gladoffice/platform/micropho
 export interface Recording {
   /** stop and hand back what was recorded */
   stop(): Promise<Blob>
+  /** the level meter runs, or rests behind another tab while recording goes on */
+  meter(on: boolean): void
 }
 
 export async function startRecording(
@@ -41,6 +43,11 @@ export async function startRecording(
   meter()
   recorder.start()
   return {
+    meter(on) {
+      cancelAnimationFrame(frame)
+      frame = 0
+      if (on) meter()
+    },
     stop: () =>
       new Promise<Blob>((resolve) => {
         recorder.onstop = () => {

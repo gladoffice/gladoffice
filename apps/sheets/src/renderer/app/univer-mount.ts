@@ -14,6 +14,7 @@ import {
 } from '../univer-sync'
 import { installGridGrowth } from '../grid-growth'
 import { installFontLoadRedraw, redrawGrid } from '../font-load-redraw'
+import { installRestBehind } from '../rest-behind'
 import { installMutationFontLoads } from '../mutation-fonts'
 import { installJournalSuppressionUndoFilter, installLoadAutoHeightGate } from '../univer-state'
 import {
@@ -277,6 +278,8 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const calcModeDispose = onCalculationModeChange(runtime, setCalcManual)
   // a font the grid measured before it loaded: measure and draw again (fonts.md, Sheets)
   const fontRedrawDispose = installFontLoadRedraw(() => redrawGrid(runtime))
+  // behind another tab the grid stops drawing (docs/spec/shell.md, Background tabs rest)
+  const restDispose = installRestBehind(runtime)
   // a GladOffice font a paste, AI edit or format painter brings in loads too
   const mutationFontsDispose = installMutationFontLoads(runtime)
   // Load-time wrap-row measures queue until Univer's auto-height
@@ -869,6 +872,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     gridGrowthDispose()
     calcModeDispose()
     fontRedrawDispose()
+    restDispose()
     mutationFontsDispose()
     wrapMeasureDisposable.dispose()
     prefersDark.removeEventListener('change', applyUniverDark)

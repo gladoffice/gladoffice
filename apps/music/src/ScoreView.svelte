@@ -362,7 +362,7 @@
   // Systems draw one per frame, so no long task holds the page; unchanged ones are kept.
   $effect(() => {
     const list = systems
-    if (!ready) return
+    if (!ready || !player.front) return
     let frame = 0
     let index = 0
     untrack(() => {
@@ -997,7 +997,7 @@
       })
       return
     }
-    if (!player.playing || player.waiting) {
+    if (!player.playing || player.waiting || !player.front) {
       const at = player.at
       void drawn
       cursor = player.cursorVisible ? cursorAt(at) : null
