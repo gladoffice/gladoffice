@@ -21,6 +21,8 @@ const SVG_NS = 'http://www.w3.org/2000/svg'
 const RDF_NS = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#'
 const CC_NS = 'http://creativecommons.org/ns#'
 const DC_NS = 'http://purl.org/dc/elements/1.1/'
+const XML_NS = 'http://www.w3.org/XML/1998/namespace'
+const XMLNS_NS = 'http://www.w3.org/2000/xmlns/'
 
 /** Text as XML element content: characters XML forbids are left out, a CR kept as one. */
 const xmlText = (text: string) =>
@@ -89,17 +91,51 @@ export function dublinCoreMarkup(info: Metadata | undefined): string {
 const childrenOf = (element: Element, ns: string, name: string): Element[] =>
   Array.from(element.children).filter((c) => c.namespaceURI === ns && c.localName === name)
 
-/** The values of a Dublin Core element: an RDF container's items, else its own value. */
-function values(element: Element): { items: string[]; container: boolean } {
-  const agentOrText = (e: Element) =>
-    (
-      childrenOf(e, CC_NS, 'Agent').flatMap((agent) => childrenOf(agent, DC_NS, 'title'))[0]
-        ?.textContent ?? e.textContent
-    )?.trim() ?? ''
-  const container = ['Bag', 'Seq', 'Alt'].flatMap((kind) => childrenOf(element, RDF_NS, kind))[0]
-  if (!container) return { items: [agentOrText(element)].filter(Boolean), container: false }
-  const items = childrenOf(container, RDF_NS, 'li').map(agentOrText).filter(Boolean)
-  return { items, container: true }
+/** A value node's text: its `cc:Agent`'s `dc:title`, else its own text. */
+const textOf = (e: Element) =>
+  (
+    childrenOf(e, CC_NS, 'Agent').flatMap((agent) => childrenOf(agent, DC_NS, 'title'))[0]
+      ?.textContent ?? e.textContent
+  )?.trim() ?? ''
+
+const containerOf = (element: Element): Element | undefined =>
+  ['Bag', 'Seq', 'Alt'].flatMap((kind) => childrenOf(element, RDF_NS, kind))[0]
+
+/**
+ * The nodes that hold a Dublin Core element's values, each with one: an RDF container's
+ * items, else the element itself.
+ */
+function valueNodes(element: Element): { nodes: Element[]; container: boolean } {
+  const container = containerOf(element)
+  if (!container) return { nodes: textOf(element) ? [element] : [], container: false }
+  return { nodes: childrenOf(container, RDF_NS, 'li').filter(textOf), container: true }
+}
+
+const isDefault = (e: Element) => e.getAttributeNS(XML_NS, 'lang') === 'x-default'
+
+/**
+ * What the reader takes from a work, as the nodes holding it (takeWorkDublinCore cuts the
+ * same ones): a field of one value takes the first element's item with
+ * `xml:lang="x-default"`, else its first item; a list takes every item.
+ */
+function takenFrom(work: Element | undefined) {
+  const all = (name: string) => (work ? childrenOf(work, DC_NS, name).map(valueNodes) : [])
+  const first = (name: string) => {
+    const nodes = all(name).find((v) => v.nodes.length)?.nodes ?? []
+    return nodes.find(isDefault) ?? nodes[0]
+  }
+  const rights = first('rights')
+  const license = work && !rights ? childrenOf(work, CC_NS, 'license')[0] : undefined
+  return {
+    title: first('title'),
+    description: first('description'),
+    subject: all('subject'),
+    creator: all('creator'),
+    rights,
+    license: license?.getAttributeNS(RDF_NS, 'resource')?.trim() ? license : undefined,
+    source: first('source'),
+    language: all('language').flatMap((v) => v.nodes),
+  }
 }
 
 /**
@@ -113,24 +149,21 @@ export function readDublinCore(root: Element): { info?: Metadata; work?: Element
     .flatMap((rdf) => childrenOf(rdf, CC_NS, 'Work'))
   const work: Element | undefined =
     works.find((w) => !w.getAttributeNS(RDF_NS, 'about')) ?? works[0]
+  const taken = takenFrom(work)
   const raw: Record<string, unknown> = {}
-  const all = (name: string) => (work ? childrenOf(work, DC_NS, name).map(values) : [])
-  const first = (name: string) => all(name).flatMap((v) => v.items)[0]
-  const listed = (name: string, split: (s: string) => string[]) =>
-    all(name).flatMap((v) => (v.container ? v.items : v.items.flatMap(split)))
+  const text = (node: Element | undefined) => (node ? textOf(node) : undefined)
+  const listed = (values: ReturnType<typeof valueNodes>[], split: (s: string) => string[]) =>
+    values.flatMap((v) => (v.container ? v.nodes.map(textOf) : v.nodes.map(textOf).flatMap(split)))
   const plain = (name: string) => childrenOf(root, SVG_NS, name)[0]?.textContent?.trim()
-  raw.title = first('title') ?? plain('title')
-  raw.description = first('description') ?? plain('desc')
-  raw.keywords = listed('subject', splitKeywords)
-  raw.authors = listed('creator', splitNames).map((name) => ({ name }))
-  const rights = first('rights')
+  raw.title = text(taken.title) ?? plain('title')
+  raw.description = text(taken.description) ?? plain('desc')
+  raw.keywords = listed(taken.subject, splitKeywords)
+  raw.authors = listed(taken.creator, splitNames).map((name) => ({ name }))
+  const rights = text(taken.rights)
   if (rights) raw[isSpdxExpression(rights) ? 'license' : 'licenseText'] = rights
-  else
-    raw.licenseText = work
-      ? childrenOf(work, CC_NS, 'license')[0]?.getAttributeNS(RDF_NS, 'resource')?.trim()
-      : undefined
-  raw.source = first('source')
-  raw.language = all('language').flatMap((v) => v.items)
+  else raw.licenseText = taken.license?.getAttributeNS(RDF_NS, 'resource')?.trim()
+  raw.source = text(taken.source)
+  raw.language = taken.language.map(textOf)
   // the common limits; a language that is not a tag is dropped
   const read = readMetadata(raw)
   const info = isEmptyMetadata(read) ? undefined : cleanMetadata(read)
@@ -149,22 +182,42 @@ function cut(element: Element) {
 
 const isEmpty = (element: Element) => !element.children.length && !element.textContent?.trim()
 
+/** Whether `element` has an attribute but namespace declarations and those `skip` names. */
+const hasOwnAttribute = (element: Element, skip: (a: Attr) => boolean) =>
+  Array.from(element.attributes).some((a) => a.namespaceURI !== XMLNS_NS && !skip(a))
+
 /**
  * Takes a read work's Dublin Core out of its `<metadata>` (docs/spec/svg-editor.md, File
- * format, Info): the elements the reader takes (a `cc:license` only when it gave the
- * license text) go; the work's other fields stay as an `rdf:Description` with its
- * attributes, about the same resource, so a writer's `cc:Work` is the only one about the
- * document. A work, `rdf:RDF` or `<metadata>` left empty goes; everything else stays.
+ * format, Info): the values the reader takes go (a `cc:license` only when it gave the
+ * license text), and a read field left with none (or empty, without an attribute but
+ * `xml:lang`); the rest (another alternative with its `xml:lang`, the work's other fields,
+ * its own attributes) stays as an `rdf:Description` with the work's attributes, about the
+ * same resource, so a writer's `cc:Work` is the only one about the document. A work,
+ * `rdf:RDF` or `<metadata>` left empty goes; everything else stays.
  */
 export function takeWorkDublinCore(work: Element): void {
-  const rights = childrenOf(work, DC_NS, 'rights').length > 0
-  for (const child of Array.from(work.children))
-    if (
-      (child.namespaceURI === DC_NS && READ_FIELDS.includes(child.localName)) ||
-      (!rights && child.namespaceURI === CC_NS && child.localName === 'license')
-    )
+  const taken = takenFrom(work)
+  const nodes = [
+    taken.title,
+    taken.description,
+    ...taken.subject.flatMap((v) => v.nodes),
+    ...taken.creator.flatMap((v) => v.nodes),
+    taken.rights,
+    taken.license,
+    taken.source,
+    ...taken.language,
+  ]
+  for (const node of nodes) if (node) cut(node)
+  const isLang = (a: Attr) => a.namespaceURI === XML_NS && a.localName === 'lang'
+  const holdsNothing = (e: Element) => isEmpty(e) && !hasOwnAttribute(e, isLang)
+  for (const child of Array.from(work.children)) {
+    if (child.namespaceURI !== DC_NS || !READ_FIELDS.includes(child.localName)) continue
+    const container = containerOf(child)
+    if (container ? childrenOf(container, RDF_NS, 'li').every(holdsNothing) : holdsNothing(child))
       cut(child)
-  if (!isEmpty(work)) {
+  }
+  const about = (a: Attr) => a.namespaceURI === RDF_NS && a.localName === 'about'
+  if (!isEmpty(work) || hasOwnAttribute(work, about)) {
     const prefix = work.lookupPrefix(RDF_NS)
     const rest = work.ownerDocument.createElementNS(
       RDF_NS,

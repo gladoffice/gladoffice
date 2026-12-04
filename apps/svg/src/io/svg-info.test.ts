@@ -253,6 +253,66 @@ describe('SVG Info', () => {
     })
   })
 
+  it("a title's other alternatives stay with their language", () => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" viewBox="0 0 10 10">
+  <metadata>
+    <rdf:RDF>
+      <cc:Work rdf:about="">
+        <dc:title><rdf:Alt><rdf:li xml:lang="en">Harbour</rdf:li><rdf:li xml:lang="de">Hafen</rdf:li></rdf:Alt></dc:title>
+        <dc:description><rdf:Alt><rdf:li xml:lang="fr">Le port</rdf:li><rdf:li xml:lang="x-default">The harbour</rdf:li></rdf:Alt></dc:description>
+        <dc:source rdf:resource="https://example.com/harbour"/>
+        <dc:creator/>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <rect width="5" height="5"/>
+</svg>`
+    const opened = readSvgFile(svg, 'alt.svg')
+    // x-default first, else the first alternative
+    expect(opened.project.info).toEqual({ title: 'Harbour', description: 'The harbour' })
+    const head = opened.project.preserved?.head.join('') ?? ''
+    expect(head).toMatch(/<rdf:Description rdf:about="">/)
+    expect(head).toMatch(
+      /<dc:title><rdf:Alt><rdf:li xml:lang="de">Hafen<\/rdf:li><\/rdf:Alt><\/dc:title>/,
+    )
+    expect(head).toMatch(
+      /<dc:description><rdf:Alt><rdf:li xml:lang="fr">Le port<\/rdf:li><\/rdf:Alt><\/dc:description>/,
+    )
+    expect(head).not.toContain('>Harbour<')
+    expect(head).not.toContain('The harbour')
+    // a value given only by its resource is not read and stays; an empty field goes
+    expect(head).toContain('<dc:source rdf:resource="https://example.com/harbour"/>')
+    expect(head).not.toContain('dc:creator')
+    const saved = serializeSvgFile(opened.project)
+    expect(saved.match(/<cc:Work/g)).toHaveLength(1)
+    expect(saved).toContain('Hafen')
+    expect(saved).toContain('Le port')
+  })
+
+  it("a work's own attribute stays", () => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:cat="https://example.com/catalog#" viewBox="0 0 10 10">
+  <metadata>
+    <rdf:RDF>
+      <cc:Work rdf:about="" cat:id="A-17">
+        <dc:title>Harbour</dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <rect width="5" height="5"/>
+</svg>`
+    const opened = readSvgFile(svg, 'cat.svg')
+    expect(opened.project.info).toEqual({ title: 'Harbour' })
+    const head = opened.project.preserved?.head.join('') ?? ''
+    expect(head).toMatch(/<rdf:Description [^>]*cat:id="A-17"/)
+    expect(head).not.toContain('Harbour')
+    const saved = serializeSvgFile(opened.project)
+    expect(saved).toContain('cat:id="A-17"')
+    expect(saved.match(/<cc:Work/g)).toHaveLength(1)
+  })
+
   it('a plain title and desc give the title and description', () => {
     const svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><title> Logo </title><desc>A red box</desc>' +
