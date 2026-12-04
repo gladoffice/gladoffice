@@ -64,13 +64,8 @@ export function placePixelPicture(src: string, width: number, height: number): v
   const at = { x: box.x + (box.width - w) / 2, y: box.y + (box.height - h) / 2 }
   editor.setImageSource([placeholderId], src, width / height)
   // the frame takes the picture's whole-multiple size in the same undo step
-  editor.updateElements(
-    [placeholderId],
-    { ...at, width: w, height: h, pixelated: true },
-    {
-      transient: true,
-    },
-  )
+  const fit = { ...at, width: w, height: h, pixelated: true }
+  editor.updateElements([placeholderId], fit, { transient: true })
 }
 
 /** the empty frame made a video element in place, in one undo step (video.md, 11, Slots) */
