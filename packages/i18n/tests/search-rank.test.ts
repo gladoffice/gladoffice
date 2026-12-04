@@ -85,6 +85,31 @@ describe('search-rank', () => {
     expect(queryWords('the')).toEqual(['the'])
   })
 
+  // the lists the translator wrote for the eight languages that had none (TR36), and zh-TW from zh
+  it.each([
+    ['zh', '的'],
+    ['zh-TW', '與'],
+    ['ja', 'の'],
+    ['ko', '의'],
+    ['th', 'ของ'],
+    ['ar', 'في'],
+    ['hi', 'की'],
+    ['vi', 'của'],
+    ['he', 'של'],
+  ])('%s: a standalone particle between two words is not a required word', (lang, particle) => {
+    expect(queryWords(`aaa ${particle} bbb`, lang)).toEqual(['aaa', 'bbb'])
+    expect(score(`aaa ${particle} bbb`, { name: 'aaa bbb' }, lang)).toBe(TIER.WORD_STARTS)
+    // in another language the same word still has to appear
+    expect(queryWords(`aaa ${particle} bbb`, 'en')).toEqual(['aaa', normalize(particle), 'bbb'])
+    // a word that merely holds it, or the word alone, stays searchable
+    expect(queryWords(`aaa ${particle}x`, lang)).toEqual(['aaa', normalize(`${particle}x`)])
+    expect(queryWords(particle, lang)).toEqual([normalize(particle)])
+  })
+
+  it('hindi "बीज की बही" names "बीज बही" (review of 2026-12-02)', () => {
+    expect(score('बीज की बही', { name: 'बीज बही' }, 'hi')).toBe(TIER.WORD_STARTS)
+  })
+
   it('ties: available first, then the shorter name, then the given order', () => {
     const things = [
       { name: 'Rotate left 90°', available: false },

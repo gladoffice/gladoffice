@@ -151,12 +151,12 @@ export default {
     'Las etiquetas solo se conservan en archivos WAV; este archivo se guardó sin ellas.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
-    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+    '{count, plural, one {El proyecto contiene # sonido que ningún clip utiliza. Se omitirá la próxima vez que guardes.} many {El proyecto contiene # sonidos que ningún clip utiliza. Se omitirán la próxima vez que guardes.} other {El proyecto contiene # sonidos que ningún clip utiliza. Se omitirán la próxima vez que guardes.}}',
   projectUnknownEntries:
-    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+    '{count, plural, one {Hay # archivo que no forma parte del proyecto. Se omitirá la próxima vez que guardes.} many {Hay # archivos que no forman parte del proyecto. Se omitirán la próxima vez que guardes.} other {Hay # archivos que no forman parte del proyecto. Se omitirán la próxima vez que guardes.}}',
   projectSourceLength:
-    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+    '{count, plural, one {Al decodificar # sonido, su duración no coincidía con la indicada en el proyecto. Se ajustó su duración.} many {Al decodificar # sonidos, su duración no coincidía con la indicada en el proyecto. Se ajustó la duración de cada uno.} other {Al decodificar # sonidos, su duración no coincidía con la indicada en el proyecto. Se ajustó la duración de cada uno.}}',
   projectUnplayable:
-    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
-  mixTooLong: 'This project is too long to mix in memory.',
+    '{count, plural, one {Esta versión no puede reproducir # sonido del proyecto. Los clips que lo usan no suenan aquí.} many {Esta versión no puede reproducir # sonidos del proyecto. Los clips que los usan no suenan aquí.} other {Esta versión no puede reproducir # sonidos del proyecto. Los clips que los usan no suenan aquí.}}',
+  mixTooLong: 'Este proyecto es demasiado largo para mezclarlo en memoria.',
 } satisfies Record<keyof typeof en, string>

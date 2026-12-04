@@ -151,12 +151,12 @@ export default {
     'Seuls les fichiers WAV conservent les marqueurs. Ce fichier a été enregistré sans ses marqueurs.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
-    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+    '{count, plural, one {# son du projet n’est utilisé par aucun clip et sera omis au prochain enregistrement.} many {# sons du projet ne sont utilisés par aucun clip et seront omis au prochain enregistrement.} other {# sons du projet ne sont utilisés par aucun clip et seront omis au prochain enregistrement.}}',
   projectUnknownEntries:
-    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+    '{count, plural, one {# fichier présent dans le projet n’en fait pas partie et sera omis au prochain enregistrement.} many {# fichiers présents dans le projet n’en font pas partie et seront omis au prochain enregistrement.} other {# fichiers présents dans le projet n’en font pas partie et seront omis au prochain enregistrement.}}',
   projectSourceLength:
-    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+    '{count, plural, one {Après décodage, # son avait une durée différente de celle indiquée dans le projet. Sa durée a été ajustée.} many {Après décodage, # sons avaient une durée différente de celle indiquée dans le projet. Leur durée a été ajustée.} other {Après décodage, # sons avaient une durée différente de celle indiquée dans le projet. Leur durée a été ajustée.}}',
   projectUnplayable:
-    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
-  mixTooLong: 'This project is too long to mix in memory.',
+    '{count, plural, one {Cette version ne peut pas lire # son du projet. Les clips qui l’utilisent restent silencieux ici.} many {Cette version ne peut pas lire # sons du projet. Les clips qui les utilisent restent silencieux ici.} other {Cette version ne peut pas lire # sons du projet. Les clips qui les utilisent restent silencieux ici.}}',
+  mixTooLong: 'Ce projet est trop long pour être mixé en mémoire.',
 } satisfies Record<keyof typeof en, string>

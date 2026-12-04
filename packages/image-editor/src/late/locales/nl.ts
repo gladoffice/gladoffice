@@ -56,10 +56,10 @@ export default {
   alignVCenter: 'Verticale middelpunten uitlijnen',
   alignBottom: 'Onderranden uitlijnen',
   applyingFilter: 'Filter toepassen… {percent}',
-  upscaleEnhance: 'Smart Upscale & Enhance',
-  upscale: 'Smart Upscale',
-  enhance: 'Smart Enhance',
+  upscaleEnhance: 'Slim vergroten en verbeteren',
+  upscale: 'Slim vergroten',
+  enhance: 'Slim verbeteren',
   upscaleAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+    'De laag is tijdens het slim vergroten en verbeteren gewijzigd, vergrendeld of verwijderd. Het resultaat staat daarom op een nieuwe laag.',
   upscaling: 'Vergroten…',
 } satisfies Record<keyof typeof en, string>

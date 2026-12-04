@@ -56,10 +56,10 @@ export default {
   alignVCenter: 'توسيط عمودي',
   alignBottom: 'محاذاة الحواف السفلية',
   applyingFilter: 'جارٍ تطبيق عامل التصفية… {percent}',
-  upscaleEnhance: 'Smart Upscale & Enhance',
-  upscale: 'Smart Upscale',
-  enhance: 'Smart Enhance',
+  upscaleEnhance: 'التكبير والتحسين الذكيان',
+  upscale: 'التكبير الذكي',
+  enhance: 'التحسين الذكي',
   upscaleAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+    'تغيّرت الطبقة أو قُفلت أو حُذفت أثناء التكبير والتحسين الذكيين، لذا ظهرت النتيجة في طبقة جديدة.',
   upscaling: 'جارٍ التكبير…',
 } satisfies Record<keyof typeof en, string>

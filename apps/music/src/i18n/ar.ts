@@ -231,8 +231,8 @@ export default {
   countInOff: 'بلا عدّ تمهيدي',
   countInOne: 'عدّ تمهيدي لميزان واحد',
   countInTwo: 'عدّ تمهيدي لميزانين',
-  recordMelody: 'Record melody',
-  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
+  recordMelody: 'تسجيل اللحن',
+  recordMelodyTooltip: 'دندن لحنًا أو غنّه على إيقاع المترونوم لتدوينه عند المازورة المحددة',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'لوحة مفاتيح البيانو',

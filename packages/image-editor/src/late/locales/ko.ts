@@ -55,10 +55,10 @@ export default {
   alignVCenter: '수직 가운데 정렬',
   alignBottom: '아래쪽 가장자리 정렬',
   applyingFilter: '필터 적용 중… {percent}',
-  upscaleEnhance: 'Smart Upscale & Enhance',
-  upscale: 'Smart Upscale',
-  enhance: 'Smart Enhance',
+  upscaleEnhance: '스마트 확대 및 보정',
+  upscale: '스마트 확대',
+  enhance: '스마트 보정',
   upscaleAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+    '스마트 확대 및 보정을 실행하는 동안 레이어가 변경되거나 잠기거나 삭제되어 결과를 새 레이어에 넣었습니다.',
   upscaling: '확대 중…',
 } satisfies Record<keyof typeof en, string>

@@ -57,10 +57,10 @@ export default {
   alignVCenter: 'Vertikale Mitten ausrichten',
   alignBottom: 'Untere Kanten ausrichten',
   applyingFilter: 'Filter wird angewendet… {percent}',
-  upscaleEnhance: 'Smart Upscale & Enhance',
-  upscale: 'Smart Upscale',
-  enhance: 'Smart Enhance',
+  upscaleEnhance: 'Intelligent vergrößern und verbessern',
+  upscale: 'Intelligent vergrößern',
+  enhance: 'Intelligent verbessern',
   upscaleAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+    'Während der Ausführung von „Intelligent vergrößern und verbessern“ wurde die Ebene geändert, gesperrt oder gelöscht. Das Ergebnis liegt daher auf einer neuen Ebene.',
   upscaling: 'Wird vergrößert…',
 } satisfies Record<keyof typeof en, string>

@@ -54,10 +54,10 @@ export default {
   alignVCenter: 'จัดกึ่งกลางแนวตั้ง',
   alignBottom: 'จัดแนวขอบล่าง',
   applyingFilter: 'กำลังใช้ฟิลเตอร์… {percent}',
-  upscaleEnhance: 'Smart Upscale & Enhance',
-  upscale: 'Smart Upscale',
-  enhance: 'Smart Enhance',
+  upscaleEnhance: 'ขยายและปรับปรุงภาพอัจฉริยะ',
+  upscale: 'ขยายภาพอัจฉริยะ',
+  enhance: 'ปรับปรุงภาพอัจฉริยะ',
   upscaleAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+    'เลเยอร์มีการเปลี่ยนแปลง ถูกล็อก หรือถูกลบระหว่างที่ใช้การขยายและปรับปรุงภาพอัจฉริยะ จึงนำผลลัพธ์ไปไว้ในเลเยอร์ใหม่',
   upscaling: 'กำลังขยาย…',
 } satisfies Record<keyof typeof en, string>

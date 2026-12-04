@@ -31,5 +31,5 @@ export default {
     'Этот браузер не может закодировать {format} при таком размере видео: оно сохранено в размере {width} × {height}',
   // English until translated
   opusSound:
-    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it',
+    'Звук записан в формате Opus, поскольку этот браузер не поддерживает кодирование в AAC. Некоторые проигрыватели и приложения могут не воспроизвести звук',
 } satisfies Record<keyof typeof en, string>

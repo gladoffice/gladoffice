@@ -178,7 +178,7 @@ export default {
   'panels.empty': 'Chưa có gì ở đây',
   'panels.bookmarkDefault': 'Trang {page}',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    'Danh sách dấu trang quá lớn hoặc có quá nhiều cấp lồng nhau nên không sửa được tại đây (tối đa 10.000 dấu trang, 64 cấp).',
   'panels.bookmarkAdd': 'Thêm dấu trang cho trang hiện tại',
   'panels.bookmarkRename': 'Đổi tên',
   'panels.bookmarkExpand': 'Mở rộng “{name}”',

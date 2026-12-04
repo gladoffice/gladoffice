@@ -179,7 +179,7 @@ export default {
   'panels.empty': '아직 아무것도 없습니다',
   'panels.bookmarkDefault': '{page}페이지',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    '책갈피가 너무 많거나 중첩 단계가 너무 깊어 여기에서 수정할 수 없습니다(최대 10,000개, 64단계).',
   'panels.bookmarkAdd': '현재 페이지에 책갈피 추가',
   'panels.bookmarkRename': '이름 바꾸기',
   'panels.bookmarkExpand': '‘{name}’ 펼치기',

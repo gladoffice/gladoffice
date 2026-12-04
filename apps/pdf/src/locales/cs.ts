@@ -179,7 +179,7 @@ export default {
   'panels.empty': 'Zatím tu nic není',
   'panels.bookmarkDefault': 'Stránka {page}',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    'Seznam záložek je příliš dlouhý nebo má příliš mnoho úrovní vnoření. Zde lze upravit nejvýše 10 000 záložek v 64 úrovních.',
   'panels.bookmarkAdd': 'Přidat záložku pro aktuální stránku',
   'panels.bookmarkRename': 'Přejmenovat',
   'panels.bookmarkExpand': 'Rozbalit „{name}“',
