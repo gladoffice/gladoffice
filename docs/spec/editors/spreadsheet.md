@@ -663,6 +663,16 @@ sheet prints its chart on one page, scaled to the printable area`
       (`print-pages.test.ts`), `a chart sheet's cells cannot be edited`
       (`sheet-edit-guard.test.ts`); Rust:
       `chartsheet_keeps_its_tab_and_renders_its_chart`.
+    - An Excel 5 dialog sheet (`xl/dialogsheets/`) has no cells either: it opens as a
+      tab marked like a chart sheet, cell edits there are refused (the save plan names it
+      a dialog sheet), and every save keeps its parts as they were. Acceptance: `saves a
+cell edit next to a dialog sheet and keeps the dialog sheet as it was`, `refuses a
+cell edit on a dialog sheet by name` (`xlsx-producer-compat.test.ts`); Rust:
+      `dialog_sheet_keeps_its_tab_without_cells`.
+    - A workbook in the main namespace of the Excel 2007 beta
+      (`http://schemas.microsoft.com/office/excel/2006/2`) is read and saved like one in
+      the SpreadsheetML namespace. Acceptance: `saves a workbook in the main namespace of
+the Excel 2007 beta`.
     - A chart's data table (`c:plotArea/c:dTable`) is drawn under the plot of a column
       chart, on a sheet or a chart sheet, as Excel draws it (2026-11-07, checked against
       Excel 2024's PDF of `fixtures/sheets/21`): a header row of the categories, which
