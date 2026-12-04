@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
 import { unzipSync } from 'fflate'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { EditorKind, SaveFormat } from '@gladoffice/platform'
@@ -35,6 +36,15 @@ let behaviour: {
   save?: (format: string) => Promise<unknown>
 } = { saveFormats: [], exportFormats: [] }
 const format = (id: string): SaveFormat => ({ id, extensions: [id], mimeType: 'x/y' })
+/** an MP4's top-level boxes when their sizes add up to the whole file, else null */
+function topBoxes(bytes: Uint8Array): string[] | null {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const names: string[] = []
+  let at = 0
+  for (; at + 8 <= bytes.length && view.getUint32(at) >= 8; at += view.getUint32(at))
+    names.push(String.fromCharCode(...bytes.subarray(at + 4, at + 8)))
+  return at === bytes.length ? names : null
+}
 const openHidden = vi.hoisted(() => vi.fn())
 /** the desktop app's OpenH264 switch (docs/spec/desktop.md, OpenH264 from Cisco) */
 const openH264 = vi.hoisted(() => ({ on: false }))
@@ -437,8 +447,10 @@ it("an MP4 target is converted without a VideoEncoder where the desktop app's Op
     kind: 'video' as const,
     target: target({ id: 'mp4', via: 'save', needs: 'video-encoder' }),
   }
-  // what the SVG editor's headless export answers: an MP4 (ftyp box first)
-  const ftyp = new Uint8Array([0, 0, 0, 24, ...new TextEncoder().encode('ftypisom')])
+  // what the SVG editor's headless export answers: a real, playable MP4 (3 s of H.264)
+  const ftyp = new Uint8Array(
+    readFileSync(new URL('../../../e2e/web/fixtures/motion/clip.mp4', import.meta.url)),
+  )
   behaviour.exportFormats = [format('mp4')]
   openHidden.mockImplementationOnce(async (file: { name: string }) => ({
     notes: [],
@@ -464,7 +476,9 @@ it("an MP4 target is converted without a VideoEncoder where the desktop app's Op
   expect(openHidden).toHaveBeenCalledTimes(1)
   expect(result.files).toHaveLength(1)
   expect(result.files[0]).toMatchObject({ name: 'wave.mp4', mimeType: 'video/mp4' })
-  expect(new TextDecoder().decode(result.files[0]!.bytes.subarray(4, 8))).toBe('ftyp')
+  // the whole file, its boxes complete: ftyp, moov (the track), mdat (the frames)
+  expect(result.files[0]!.bytes).toEqual(ftyp)
+  expect(topBoxes(result.files[0]!.bytes)).toEqual(['ftyp', 'moov', 'free', 'mdat'])
   expect(result.skipped).toEqual([
     { name: 'wave.svg', reason: 'This browser cannot write video' },
     { name: 'clip.webm', reason: 'This browser cannot write video' },

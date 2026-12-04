@@ -103,10 +103,14 @@ const NOT_OFFERED: &str = "OpenH264 is not offered on this system.";
 pub struct Folder(PathBuf);
 
 /// A file of the codec's own (its mark, its failure note, a library, or one of these being
-/// written as `<name>.part`): the only names the app ever creates or deletes in the folder.
+/// written as `<name>~<n>.part`, or `<name>.part` by an earlier version): the only names the
+/// app ever creates or deletes in the folder.
 #[cfg(target_os = "linux")]
 fn own_file(name: &str) -> bool {
-    let name = name.strip_suffix(".part").unwrap_or(name);
+    let name = match name.strip_suffix(".part") {
+        Some(part) => part.rsplit_once('~').map_or(part, |(base, _)| base),
+        None => name,
+    };
     name == "on" || name == "failed" || (name.starts_with("libopenh264-") && name.ends_with(".so"))
 }
 
@@ -197,14 +201,25 @@ mod at {
             (bytes.len() <= max).then_some(bytes)
         }
 
-        /// Writes `file` anew: a fresh `<file>.part` (never an existing file), then a rename over `file`.
+        /// Writes `file` anew: a fresh, uniquely named `<file>~<n>.part` (`O_EXCL`, never an
+        /// existing file, so nothing of that name can be in the way), then a rename over
+        /// `file`; whatever fails, the partial file goes.
         pub fn write(&self, file: &str, bytes: &[u8]) -> io::Result<()> {
-            let part = format!("{file}.part");
-            self.remove(&part)?;
-            let (c_part, c_file) = (name(&part)?, name(file)?);
+            static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+            let c_file = name(file)?;
             let flags = libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL | libc::O_NOFOLLOW | libc::O_CLOEXEC;
-            // SAFETY: a NUL-terminated name and the mode the variadic call takes
-            let fd = check(unsafe { libc::openat(self.0.as_raw_fd(), c_part.as_ptr(), flags, 0o600 as libc::c_uint) })?;
+            let (part, fd) = loop {
+                let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let part = format!("{file}~{}-{n}.part", std::process::id());
+                let c_part = name(&part)?;
+                // SAFETY: a NUL-terminated name and the mode the variadic call takes
+                match check(unsafe { libc::openat(self.0.as_raw_fd(), c_part.as_ptr(), flags, 0o600 as libc::c_uint) }) {
+                    Ok(fd) => break (part, fd),
+                    Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
+                    Err(e) => return Err(e),
+                }
+            };
+            let c_part = name(&part)?;
             let mut opened = unsafe { File::from_raw_fd(fd) };
             if let Err(e) = opened.write_all(bytes) {
                 // a full disk: the partial file goes, so the space comes back
@@ -215,7 +230,11 @@ mod at {
             drop(opened);
             let dir = self.0.as_raw_fd();
             // SAFETY: two NUL-terminated names in this folder
-            check(unsafe { libc::renameat(dir, c_part.as_ptr(), dir, c_file.as_ptr()) }).map(|_| ())
+            let renamed = check(unsafe { libc::renameat(dir, c_part.as_ptr(), dir, c_file.as_ptr()) });
+            if renamed.is_err() {
+                let _ = self.remove(&part);
+            }
+            renamed.map(|_| ())
         }
 
         /// Whether `file` here is a folder (looked at without following a link).
@@ -294,11 +313,6 @@ impl Folder {
         }
     }
 
-    fn clear_failure(&self) {
-        if let Some(dir) = self.dir() {
-            let _ = dir.remove("failed");
-        }
-    }
 
     fn failure(&self) -> Option<String> {
         String::from_utf8(self.dir()?.read("failed", 1024)?).ok()
@@ -370,7 +384,21 @@ impl Folder {
         if dir.own("on").is_none() {
             return Ok(false);
         }
-        Self::write_library(&dir, pin, &library).map(|_| true)
+        Self::write_library(&dir, pin, &library)?;
+        // a success forgets any failure, through the same handle
+        let _ = dir.remove("failed");
+        Ok(true)
+    }
+
+    /// Whether the consent is there, and if so the failure note goes (through one handle):
+    /// the pinned file was already in place.
+    fn installed_with_consent(&self) -> bool {
+        let Some(dir) = self.dir() else { return false };
+        if dir.own("on").is_none() {
+            return false;
+        }
+        let _ = dir.remove("failed");
+        true
     }
 
     /// Writes the library; an earlier version's file goes (a folder of that name is left).
@@ -408,7 +436,9 @@ impl Folder {
         Err(NOT_OFFERED.into())
     }
     pub fn fail(&self, _: &str) {}
-    fn clear_failure(&self) {}
+    fn installed_with_consent(&self) -> bool {
+        false
+    }
     fn failure(&self) -> Option<String> {
         None
     }
@@ -507,14 +537,12 @@ fn finish_download(
     let result = match fetched {
         // the consent is checked in the very folder it writes to
         Ok(Some(bytes)) => folder.install_with_consent(pin, &bytes, unpack),
-        Ok(None) => Ok(folder.is_on()),
+        Ok(None) => Ok(folder.installed_with_consent()),
         Err(e) => Err(e),
     };
     match result {
-        Ok(true) => {
-            folder.clear_failure();
-            inner.error = None;
-        }
+        // the failure note went with the install, in the same folder handle
+        Ok(true) => inner.error = None,
         // no consent there (turned off, cleared, replaced): nothing to install or keep
         Ok(false) => {}
         Err(_) if !folder.is_on() => {}
@@ -1179,6 +1207,62 @@ mod tests {
         assert!(fs::symlink_metadata(folder.library(&HELLO)).is_err());
         assert!(folder.0.join("libopenh264-old.so").is_dir());
         let _ = fs::remove_dir_all(&folder.0);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_folder_named_like_the_file_being_written_never_blocks_an_install() {
+        let folder = temp("partdir");
+        folder.turn_on().unwrap();
+        fs::create_dir(folder.0.join(format!("{}.part", HELLO.file))).unwrap();
+        let mut inner = Inner::default();
+        finish_download(&mut inner, 0, &folder, &HELLO, Ok(Some(bz2::HELLO_BZ2.to_vec())), unpacked);
+        assert_eq!(inner.error, None);
+        assert!(folder.verified(&HELLO).is_some());
+        let _ = fs::remove_dir_all(&folder.0);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_failed_rename_leaves_no_partial_file() {
+        let folder = temp("renamefail");
+        folder.turn_on().unwrap();
+        // the library's own name taken by a folder: the rename fails
+        fs::create_dir(folder.library(&HELLO)).unwrap();
+        let mut inner = Inner::default();
+        finish_download(&mut inner, 0, &folder, &HELLO, Ok(Some(bz2::HELLO_BZ2.to_vec())), unpacked);
+        assert!(inner.error.is_some());
+        let left: Vec<String> = fs::read_dir(&folder.0)
+            .unwrap()
+            .flatten()
+            .filter_map(|entry| entry.file_name().into_string().ok())
+            .filter(|name| name.ends_with(".part"))
+            .collect();
+        assert_eq!(left, Vec::<String>::new());
+        let _ = fs::remove_dir_all(&folder.0);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_failure_the_note_cannot_keep_still_stops_automatic_retries_in_this_run() {
+        use std::os::unix::fs::PermissionsExt;
+        if unsafe { libc::geteuid() } == 0 {
+            return;
+        }
+        let folder = temp("nonote");
+        folder.turn_on().unwrap();
+        // a full disk, as far as the note goes: nothing can be written in the folder
+        fs::set_permissions(&folder.0, fs::Permissions::from_mode(0o500)).unwrap();
+        let mut inner = Inner::default();
+        finish_download(&mut inner, 0, &folder, &HELLO, Err("offline".into()), unpacked);
+        let note = folder.failure();
+        let refresh = refresh_from(&inner, &folder);
+        let seen = peek(&inner, &folder, Some(&HELLO));
+        fs::set_permissions(&folder.0, fs::Permissions::from_mode(0o700)).unwrap();
+        assert_eq!(note, None, "the note could not be written");
+        assert_eq!(refresh, None, "so the failure in memory keeps the export's refresh away");
+        assert_eq!(seen.error.as_deref(), Some("offline"));
+        folder.turn_off().unwrap();
     }
 
     #[cfg(target_os = "linux")]

@@ -769,9 +769,11 @@ file is created, read and deleted relative to it (`openat`, `fstatat`, `renameat
 name (not a link, not a hard link to someone's document, not a pipe) of the app's own names
 (`on`, `failed`, `libopenh264-*.so`, and `<name>.part` while one is written); the library is
 read only when it has the pinned size (a larger file or a pipe is never opened for reading,
-and reads are non-blocking). A file is always written as a new `<name>.part` (`O_EXCL`) and
-renamed over the old one, so an existing file, the consent mark included, is never opened
-for writing. An empty answer from Cisco (a 204, an empty 200) is a failure. Installs run one
+and reads are non-blocking). A file is always written as a new, uniquely named
+`<name>~<pid>-<n>.part` (`O_EXCL`, so nothing of that name can be in the way) and renamed
+over the old one, so an existing file, the consent mark included, is never opened for
+writing; the partial file is deleted whenever the write or the rename fails, and a
+successful install forgets the failure note through the same folder handle. An empty answer from Cisco (a 204, an empty 200) is a failure. Installs run one
 at a time; a download that finishes after the switch was turned off installs nothing; a
 success forgets any failure, and a failure is kept only while no good file is installed, so
 an older failure never undoes a newer success. **Turning it off** (`openh264_disable`) ends
@@ -921,7 +923,10 @@ Acceptance (test names). Rust (`cargo test`, `src/openh264/`; the hash and libbz
 `clear_app_data_reports_files_it_could_not_delete`,
 `a_library_that_fails_to_load_is_remembered_across_a_restart`, `the_status_read_changes_nothing`,
 `an_install_writes_only_where_the_consent_is`,
-`a_folder_with_a_codec_name_is_left_and_reported_but_never_blocks_an_install`.
+`a_folder_with_a_codec_name_is_left_and_reported_but_never_blocks_an_install`,
+`a_folder_named_like_the_file_being_written_never_blocks_an_install`,
+`a_failed_rename_leaves_no_partial_file`,
+`a_failure_the_note_cannot_keep_still_stops_automatic_retries_in_this_run`.
 Platform (`packages/platform/tests/desktop-openh264.test.ts`): `offers OpenH264 only in the
 desktop app`, `sends a frame as the raw body and reads the key flag and the access unit`,
 `opens the Licences page's OpenH264 section through the app (the webview opens no window)`,
