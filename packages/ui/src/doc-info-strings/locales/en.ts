@@ -18,6 +18,8 @@ export const en = {
   /** the document's languages, the primary first */
   language: 'Language',
   languageError: 'Use language tags such as en or zh-Hans, separated by commas.',
+  /** keywords or language tags over the limits the files keep */
+  limitError: 'Use at most 100 entries of up to 4,096 characters each.',
   /** an SPDX license expression */
   license: 'License',
   licenseError: 'Use an SPDX license expression such as CC-BY-4.0 or MIT OR Apache-2.0.',

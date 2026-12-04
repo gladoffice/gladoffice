@@ -71,9 +71,17 @@
     (opened.authors ?? []).map((a) => ({ name: a.name, role: a.role ?? 'author' })),
   )
 
+  /** more entries, or a longer one, than the strict readers take (Common metadata) */
+  const overLimit = (list: readonly string[]) =>
+    list.length > METADATA_LIMITS.items || list.some((s) => s.length > METADATA_LIMITS.text)
   const tags = $derived(text.language.split(/[\s,]+/).filter(Boolean))
-  const languageError = $derived(!tags.every(isLanguageTag))
-  const licenseError = $derived(!!text.license.trim() && !isSpdxExpression(text.license))
+  const keywordList = $derived(splitKeywords(text.keywords))
+  const languageError = $derived(!tags.every(isLanguageTag) || overLimit(tags))
+  const keywordsError = $derived(text.keywords !== openedKeywords && overLimit(keywordList))
+  const licenseError = $derived(
+    !!text.license.trim() &&
+      (!isSpdxExpression(text.license) || text.license.trim().length > METADATA_LIMITS.text),
+  )
 
   function info(): DocInfo {
     return {
@@ -81,7 +89,7 @@
       title: text.title,
       description: text.description,
       // an unedited field keeps keywords that hold a comma
-      keywords: text.keywords === openedKeywords ? opened.keywords : splitKeywords(text.keywords),
+      keywords: text.keywords === openedKeywords || keywordsError ? opened.keywords : keywordList,
       authors: authors
         .filter((a) => a.name)
         .map((a) => (a.role === 'author' ? { name: a.name } : { name: a.name, role: a.role })),
@@ -96,6 +104,7 @@
   const changed = () => onChange(info())
 
   function addAuthor(): void {
+    if (authors.length >= METADATA_LIMITS.items) return
     authors.push({ name: '', role: 'author' })
     changed()
   }
@@ -105,7 +114,8 @@
   }
   /** what was typed, as it is stored: the keywords joined with "; ", the tags with ", " */
   function tidyKeywords(): void {
-    if (text.keywords !== openedKeywords) text.keywords = joinList(splitKeywords(text.keywords))
+    if (text.keywords !== openedKeywords && !keywordsError)
+      text.keywords = joinList(splitKeywords(text.keywords))
   }
   function tidyLanguage(): void {
     if (!languageError) text.language = tags.join(', ')
@@ -169,7 +179,13 @@
         </button>
       </div>
     {/each}
-    <button type="button" class="doc-info-add" data-author-add onclick={addAuthor}>
+    <button
+      type="button"
+      class="doc-info-add"
+      data-author-add
+      disabled={authors.length >= METADATA_LIMITS.items}
+      onclick={addAuthor}
+    >
       {t('addAuthor')}
     </button>
   </div>
@@ -177,14 +193,21 @@
   {@render area('description', t('description'))}
 
   <label for="{uid}-keywords">{labels.keywords}</label>
-  <input
-    id="{uid}-keywords"
-    type="text"
-    data-field="keywords"
-    bind:value={text.keywords}
-    oninput={changed}
-    onchange={tidyKeywords}
-  />
+  <div class="doc-info-checked">
+    <input
+      id="{uid}-keywords"
+      type="text"
+      data-field="keywords"
+      aria-invalid={keywordsError}
+      aria-describedby={keywordsError ? `${uid}-keywords-error` : undefined}
+      bind:value={text.keywords}
+      oninput={changed}
+      onchange={tidyKeywords}
+    />
+    {#if keywordsError}
+      <p id="{uid}-keywords-error" class="doc-info-error" role="alert">{t('limitError')}</p>
+    {/if}
+  </div>
 
   <label for="{uid}-language">{t('language')}</label>
   <div class="doc-info-checked">
@@ -199,7 +222,9 @@
       onchange={tidyLanguage}
     />
     {#if languageError}
-      <p id="{uid}-language-error" class="doc-info-error" role="alert">{t('languageError')}</p>
+      <p id="{uid}-language-error" class="doc-info-error" role="alert">
+        {t(tags.every(isLanguageTag) ? 'limitError' : 'languageError')}
+      </p>
     {/if}
   </div>
 
@@ -209,6 +234,7 @@
       id="{uid}-license"
       type="text"
       data-field="license"
+      maxlength={METADATA_LIMITS.text}
       aria-invalid={licenseError}
       aria-describedby={licenseError ? `${uid}-license-error` : undefined}
       bind:value={text.license}

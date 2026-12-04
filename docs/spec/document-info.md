@@ -74,7 +74,11 @@ part of Info and are never changed by it.
   - For Docs, Sheets and Slides decks: **Subject**, **Category** and **Company**.
 
   A language tag or a license that is not well formed shows an error under its field
-  (`role="alert"`), and OK keeps that field's value as the dialog opened with it. OK stores
+  (`role="alert"`), and OK keeps that field's value as the dialog opened with it. The same
+  holds for a value over the limits of Common metadata, which the strict readers refuse:
+  a license, a keyword or a language tag over 4,096 characters, or more than 100 keywords
+  or language tags. Every other text field takes no more than its limit (`maxlength`), and
+  Add author is disabled at 100 authors. OK stores
   the section when a value changed; Cancel and Escape store nothing. The field labels of
   Title, Keywords, Subject, Category and Company are the host's own; every other word (the
   new labels, the roles, Add author, Remove and the errors) is one shared dictionary,
@@ -183,8 +187,14 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   `language` are refused (no PNG keyword holds them). A PNG save writes them as `iTXt`
   chunks (UTF-8, after `IHDR`): `Title` ← `title`, `Author` ← the names joined with `"; "`,
   `Description` ← `description`, `Copyright` ← `license`, else `licenseText`, `Source` ←
-  `source`. Opening a PNG reads them back (`tEXt` and `iTXt`; `Author` split at `;`;
-  `Copyright` is `license` when it is an SPDX expression, else `licenseText`). The other
+  `source`. Opening a PNG reads them back (`tEXt`, `zTXt` and `iTXt`, a compressed text
+  inflated to a bounded size; `Author` split at `;`; `Copyright` is `license` when it is an
+  SPDX expression, else `licenseText`). A save replaces only the chunks of a keyword whose
+  text changed; the chunks of an unchanged one (a compressed or a localized variant
+  included) keep their bytes and place. `image apply` rewrites only the text chunks (every
+  other byte kept, an animated PNG too) when the input and the output are PNG, at least one
+  `setDocumentInfo` applied, no pixel op applied and no `--colors` was given; anything else
+  is encoded in the output's format. The other
   formats save without Info (no metadata writer); the info stays with the open picture, and
   `image apply` refuses the op for any output but a PNG (image-editor.md, Formats, Info).
 - **Queued edits.** A Docs run from the edit queue changes only its captured targets, so it
@@ -213,6 +223,8 @@ Editors:
   (`packages/ui/tests/doc-info-fields.test.ts`)
 - `a malformed language or license shows an error and keeps the value it opened with`
   (`packages/ui/tests/doc-info-fields.test.ts`)
+- `values over the metadata limits show an error and keep the value they opened with`
+  (`packages/ui/tests/doc-info-fields.test.ts`)
 - `File lists Document properties and opens the Info dialog` (Sheets)
 - `a save writes the chosen Info and leaves an unchanged file as it was` (Docs, Sheets)
 - `a deck's Info is read from PowerPoint and written back` (`packages/pptx-artboard`)
@@ -229,7 +241,8 @@ CLI (`packages/cli/tests/doc-info.test.ts`): `read reports the Info of docx, xls
 .docx, an .xlsx and a .pptx reports what Office does not keep`,
 `every domain's catalog lists the shared Info op`; `pdf apply sets the Info and pdf read
 reports it` (`pdf-info.test.ts`), `image apply sets the Info and a PNG keeps it through
-image read` (`image-info.test.ts`).
+image read`, `a plain conversion encodes the output’s format, and a rejected pixel op
+leaves an Info-only rewrite` (`image-info.test.ts`).
 
 Agents:
 
@@ -245,7 +258,8 @@ and a stopped run stores none`; Sheets:
 - `svg_apply setDocumentInfo is one history step and svg_read shows it`
   (`apps/svg/src/agent/surface.test.ts`)
 - `image_apply setDocumentInfo is one undo step and image_read shows it`, `a PNG save
-carries the Info and opening it reads it back` (`packages/image-editor`)
+carries the Info and opening it reads it back`, `a zTXt is read, and a save keeps the
+chunks of the fields that did not change` (`packages/image-editor`)
 - `pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it`
   (`apps/pdf/tests/app/`)
 

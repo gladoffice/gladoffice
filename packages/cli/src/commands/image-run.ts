@@ -196,6 +196,8 @@ async function apply(
   // the ops change the picture in place: every run after the first starts from the file again
   let picture = doc
   let first = true
+  // the ops of the last run: the ones applied once the batch settles
+  let ran: unknown[] = []
   // an empty batch with --out only converts: nothing to run
   const {
     outcome: result,
@@ -225,6 +227,7 @@ async function apply(
             }
           if (!first) picture = (await loadPicture(path, browser, ctx)).doc
           first = false
+          ran = some
           const r = await applyImageOps(picture, some, {
             unavailable: (need) => elsewhere(need, needText),
             fill: inProcessFill,
@@ -262,8 +265,14 @@ async function apply(
     fresh: out !== undefined,
   })
   // a batch that only sets the Info of a PNG rewrites its text chunks, never its pixels, so
-  // an animated PNG or a larger one than the editor opens keeps every other byte
-  const infoOnly = infoOps.length === ops.length && format === 'png' && !flags.colors
+  // an animated PNG or a larger one than the editor opens keeps every other byte; a
+  // conversion, a pixel op that applied or --colors encodes the picture
+  const infoOnly =
+    format === 'png' &&
+    target === 'png' &&
+    flags.colors === undefined &&
+    ran.length > 0 &&
+    ran.every((op) => (op as { op?: unknown } | null)?.op === INFO_OP)
   await writeChecked(
     output,
     infoOnly

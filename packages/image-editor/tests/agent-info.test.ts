@@ -121,4 +121,41 @@ describe('the picture Info', () => {
     expect(text.split('iTXtTitle').length).toBe(2)
     expect(text).toContain(`tEXt${'A'.repeat(100)}`)
   })
+
+  it('a zTXt is read, and a save keeps the chunks of the fields that did not change', () => {
+    const png = encodePng(2, 2, new Uint8Array(16).fill(255))
+    const utf8 = (s: string) => new TextEncoder().encode(s)
+    // keyword, NUL, method 0, zlib Latin-1 text
+    const copyright = pngChunk('zTXt', concat([utf8('Copyright'), [0, 0], zlibSync(utf8('MIT'))]))
+    // a localized title: language tag and translated keyword
+    const german = pngChunk(
+      'iTXt',
+      concat([utf8('Title'), [0, 0, 0], utf8('de'), [0], utf8('Titel'), [0], utf8('Hafen')]),
+    )
+    const author = pngChunk('tEXt', utf8('Author\0Ada'))
+    const source = concat([png.subarray(0, 33), copyright, german, author, png.subarray(33)])
+    expect(readPngInfo(source)).toEqual({
+      title: 'Hafen',
+      license: 'MIT',
+      authors: [{ name: 'Ada' }],
+    })
+    const saved = withPngInfo(source, {
+      title: 'Harbour',
+      license: 'MIT',
+      authors: [{ name: 'Ada' }],
+    })
+    const has = (chunk: Uint8Array) =>
+      new TextDecoder('latin1').decode(saved).includes(new TextDecoder('latin1').decode(chunk))
+    expect(has(copyright)).toBe(true)
+    expect(has(author)).toBe(true)
+    expect(has(german)).toBe(false)
+    expect(readPngInfo(saved)).toEqual({
+      title: 'Harbour',
+      license: 'MIT',
+      authors: [{ name: 'Ada' }],
+    })
+    // the same Info again changes nothing; no Info removes every Info chunk
+    expect(withPngInfo(saved, readPngInfo(saved))).toEqual(saved)
+    expect(readPngInfo(withPngInfo(saved, undefined))).toBeUndefined()
+  })
 })

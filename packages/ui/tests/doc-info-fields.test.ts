@@ -3,6 +3,7 @@
 // Document properties › Info's rows (docs/spec/document-info.md, Editors).
 import { afterEach, describe, expect, it } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
+import { readMetadata } from '@gladoffice/gladformat/metadata'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import DocInfoFields from '../src/svelte/DocInfoFields.svelte'
 
@@ -142,5 +143,35 @@ describe('DocInfoFields', () => {
     type(view.field('license')!, 'MIT OR Apache-2.0')
     expect(view.last()!.license).toBe('MIT OR Apache-2.0')
     expect(view.target.querySelectorAll('[role="alert"]')).toHaveLength(1)
+  })
+
+  it('values over the metadata limits show an error and keep the value they opened with', () => {
+    const view = render({ keywords: ['menu'], language: ['en'], license: 'MIT' })
+    const long = 'x'.repeat(4097)
+    const many = (s: string) => Array.from({ length: 101 }, (_, i) => `${s}${i}`)
+    type(view.field('keywords')!, `${long}; b`)
+    type(view.field('language')!, many('x-a').join(', '))
+    type(view.field('license')!, `MIT OR LicenseRef-${long}`)
+    expect(view.target.querySelectorAll('[role="alert"]')).toHaveLength(3)
+    expect(view.field('license')!.maxLength).toBe(4096)
+    expect(view.last()).toMatchObject({ keywords: ['menu'], language: ['en'], license: 'MIT' })
+    type(view.field('keywords')!, many('k').join('; '))
+    expect(view.last()!.keywords).toEqual(['menu'])
+    // Add author stops at the limit
+    const add = view.target.querySelector<HTMLButtonElement>('[data-author-add]')!
+    for (let i = 0; i < 101; i++) {
+      click(add)
+      const rows = view.target.querySelectorAll<HTMLInputElement>('[data-author-name]')
+      if (rows.length > i) type(rows[i]!, `A${i}`)
+    }
+    expect(view.last()!.authors).toHaveLength(100)
+    expect(add.disabled).toBe(true)
+    const reports: string[] = []
+    readMetadata(view.last(), (path) => reports.push(path))
+    expect(reports).toEqual([])
+    // within the limits, the values are taken
+    type(view.field('keywords')!, many('k').slice(0, 100).join('; '))
+    expect(view.last()!.keywords).toHaveLength(100)
+    expect(view.target.querySelectorAll('[role="alert"]')).toHaveLength(2)
   })
 })

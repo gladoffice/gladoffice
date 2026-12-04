@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A picture's Info in a PNG (docs/spec/image-editor.md, Formats › Info): written as iTXt
-// chunks right after IHDR, read back from tEXt and iTXt. Loaded on use (a PNG save of a
+// chunks right after IHDR, read back from tEXt, zTXt and iTXt. Loaded on use (a PNG save of a
 // picture with Info, a PNG open that has text chunks).
 import { Unzlib } from 'fflate'
 import { concat, pngChunk } from '@gladoffice/platform/png'
@@ -87,11 +87,23 @@ function inflated(data: Uint8Array): Uint8Array | undefined {
   return concat(parts)
 }
 
-/** `png` with `info` as iTXt chunks after IHDR, in place of the Info chunks it had */
+/**
+ * `png` with `info` as iTXt chunks after IHDR, in place of the Info chunks of the keywords
+ * whose text changed; the chunks of an unchanged keyword (a compressed or a localized
+ * variant included) keep their bytes and place
+ */
 export function withPngInfo(png: Uint8Array, info: ImageInfo | undefined): Uint8Array {
-  const entries = info ? keywordsOf(cleanMetadata(info)) : []
+  const had = new Map(keywordsOf(readPngInfo(png) ?? {}))
+  const kept = (keyword: string, text: string | undefined) =>
+    text !== undefined && had.get(keyword) === text
+  const all = info ? keywordsOf(cleanMetadata(info)) : []
+  const wanted = new Map(all)
+  const entries = all.filter(([keyword, text]) => !kept(keyword, text))
   const chunks = chunksOf(png)
-  const old = chunks.filter((c) => INFO_KEYWORDS.has(keywordOf(c) ?? ''))
+  const old = chunks.filter((c) => {
+    const keyword = keywordOf(c) ?? ''
+    return INFO_KEYWORDS.has(keyword) && !kept(keyword, wanted.get(keyword))
+  })
   if (!entries.length && !old.length) return png
   const written = entries.map(([keyword, text]) =>
     // keyword, NUL, not compressed, method 0, no language tag, no translated keyword
@@ -108,16 +120,22 @@ export function withPngInfo(png: Uint8Array, info: ImageInfo | undefined): Uint8
   return concat(parts)
 }
 
-/** the keyword and text of each tEXt and iTXt chunk of the Info's keywords */
+/** the keyword and text of each tEXt, zTXt and iTXt chunk of the Info's keywords */
 function pngTexts(b: Uint8Array): [string, string][] {
   const out: [string, string][] = []
   for (const chunk of chunksOf(b)) {
     const keyword = keywordOf(chunk)
-    if (!keyword || !INFO_KEYWORDS.has(keyword) || chunk.type === 'zTXt') continue
+    if (!keyword || !INFO_KEYWORDS.has(keyword)) continue
     const { data } = chunk
     const nul = keyword.length
     if (chunk.type === 'tEXt') {
       out.push([keyword, new TextDecoder('latin1').decode(data.subarray(nul + 1))])
+      continue
+    }
+    if (chunk.type === 'zTXt') {
+      // compression method 0, then the zlib Latin-1 text
+      const bytes = data[nul + 1] === 0 ? inflated(data.subarray(nul + 2)) : undefined
+      if (bytes) out.push([keyword, new TextDecoder('latin1').decode(bytes)])
       continue
     }
     // iTXt: compression flag and method, language tag, translated keyword, then the text
