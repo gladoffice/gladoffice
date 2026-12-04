@@ -5,12 +5,12 @@ import { expect, it, vi } from 'vitest'
 import type { LibraryInsertItem } from '@gladoffice/platform'
 
 // the rule runs on the host each test gives it, not on the workspace
-vi.mock('../src/lib/libraries.svelte', () => ({ deliverInsert: vi.fn() }))
 vi.mock('../src/lib/workspace/state.svelte', () => ({
   findTab: vi.fn(),
   activate: vi.fn(),
 }))
 vi.mock('../src/lib/workspace/tabs', () => ({ replaceTab: vi.fn() }))
+vi.mock('../src/lib/libraries.svelte', () => ({ libraries: {} }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
 vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key }))
 
@@ -205,6 +205,28 @@ it('a target locked while the item loaded gets nothing; the loaded item opens ap
   expect(host.openItem).toHaveBeenCalledWith({ library: 'sounds', sound: 'pop', name: 'Pop' })
   expect(load).not.toHaveBeenCalled()
   expect(ids()).toEqual(['poster', 'apart-sounds'])
+  // review r4: the library closes first, so its entry never survives under the new tab
+  expect(close.mock.invocationCallOrder[0]).toBeLessThan(
+    vi.mocked(host.openItem).mock.invocationCallOrder[0]!,
+  )
+})
+
+it('a library opened again while the blank tab was replaced keeps its address', async () => {
+  // review r4 P2: the ticket is checked after the replacement too
+  const blank: FakeTab = { id: 'blank', kind: 'audio', title: 'Untitled', untouched: true }
+  const { host, close, choice } = setup([blank])
+  let valid = true
+  const replace = host.replace
+  host.replace = async (old, next) => {
+    const done = await replace(old, next)
+    valid = false
+    return done
+  }
+  expect(await chooseLibraryItem(choice('audio'), { new: 'blank' }, close, host, () => valid)).toBe(
+    'void',
+  )
+  expect(host.takeEntry).not.toHaveBeenCalled()
+  expect(host.show).not.toHaveBeenCalled()
 })
 
 it('a target that cannot take items gets nothing; the item opens as a new document, said so', async () => {

@@ -31,6 +31,7 @@ const calls = vi.hoisted(() => ({
     untouched: boolean
     mounted: boolean
     openElsewhere?: boolean
+    libraryPending?: Map<string, unknown>
     send(m: unknown): void
   }[],
 }))
@@ -69,7 +70,12 @@ vi.mock('../../src/lib/notices.svelte', () => ({
 }))
 
 import LibraryDialog from '../../src/components/LibraryDialog.svelte'
-import { followLibraryRoute, libraries, openLibrary } from '../../src/lib/libraries.svelte'
+import {
+  followLibraryRoute,
+  libraries,
+  libraryLeft,
+  openLibrary,
+} from '../../src/lib/libraries.svelte'
 
 beforeEach(() => {
   calls.opened = []
@@ -105,6 +111,7 @@ beforeEach(() => {
       send: vi.fn(),
     },
   ]
+  for (const tab of calls.tabs) tab.libraryPending = new Map()
   history.replaceState(null, '', '#/home')
   // jsdom has no modal dialogs: open and close as a browser does
   HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
@@ -222,6 +229,7 @@ it('changing the mode replaces the address and the item goes to the chosen tab',
     expect(poster.send).toHaveBeenCalledWith({
       type: 'library-insert',
       item: { library: 'svg-assets', file: { name: 'svg-dog.svg' } },
+      id: expect.any(String),
     }),
   )
   expect(calls.opened).toEqual([])
@@ -283,6 +291,36 @@ it('a choice still loading when the library closed never acts on the library ope
   expect(calls.opened).toEqual([])
   expect(libraries.view?.library).toBe('svg-assets')
   expect(location.hash).toBe(hash)
+})
+
+it('leaving a library voids its choice: the switch, an address such as Settings, a failed download says nothing', async () => {
+  // review r4 P2: a slow choice, then the switch to Pictures
+  let release!: () => void
+  calls.gate = new Promise((done) => (release = done))
+  const { dialog, asset } = await open()
+  asset('Dog').click()
+  dialog.querySelector<HTMLAnchorElement>('[data-library-switch] a')!.click()
+  expect(libraries.view?.library).toBe('pictures')
+  release()
+  await new Promise((done) => setTimeout(done, 20))
+  expect(calls.opened).toEqual([])
+  expect(libraries.view?.library).toBe('pictures')
+  // Back onto Settings (the shell follows Settings before the libraries) ends the opening
+  const ticket = libraries.session
+  libraryLeft('#/settings')
+  expect(libraries.view).toBeUndefined()
+  expect(libraries.session).toBe(ticket + 1)
+  // a download that fails after the user left: no error from the old opening
+  openLibrary('svg-assets')
+  flushSync()
+  calls.fail = true
+  calls.gate = new Promise((done) => (release = done))
+  await vi.waitFor(() => asset('Ball'))
+  asset('Ball').click()
+  dialog.close()
+  release()
+  await new Promise((done) => setTimeout(done, 20))
+  expect(calls.notices).toEqual([])
 })
 
 it('a malformed insert address opens the library, never an error (review r2 P2-11)', () => {

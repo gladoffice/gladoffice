@@ -42,3 +42,25 @@ it('with no Back under way a step runs at once, as a plain history call', () => 
   historyReplace('#/c', null)
   expect(history.state).toBeNull()
 })
+
+it("a push's computed state reads the entry it lands on, after a pending Back", async () => {
+  // review r4 P2: a preview closed (Back under way), another card chosen at once: depth 2
+  // from the gallery, never 3 from the departing preview
+  const depth = () => (history.state as { templateDepth?: number } | null)?.templateDepth ?? 0
+  history.replaceState(null, '', '#/home')
+  history.pushState({ templateDepth: 1 }, '', '#/templates')
+  history.pushState({ templateDepth: 2 }, '', '#/templates/a')
+  let land!: () => void
+  vi.spyOn(history, 'back').mockImplementation(() => {
+    land = () => {
+      history.replaceState({ templateDepth: 1 }, '', '#/templates')
+      dispatchEvent(new PopStateEvent('popstate'))
+    }
+  })
+  const landed = historyBack()
+  historyPush('#/templates/b', () => ({ templateDepth: depth() + 1 }))
+  land()
+  await landed
+  expect(location.hash).toBe('#/templates/b')
+  expect(history.state).toEqual({ templateDepth: 2 })
+})

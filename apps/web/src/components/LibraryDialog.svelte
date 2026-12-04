@@ -131,12 +131,12 @@
       // the choice's ticket: a library left while the item loaded (even if opened again
       // since) voids it, and a void choice does nothing at all (library-choose.ts)
       const ticket = libraries.session
-      await chooseLibraryItem(
-        choice,
-        view,
-        libraryChosen,
-        undefined,
-        () => libraries.session === ticket,
+      const valid = () => libraries.session === ticket
+      await chooseLibraryItem(choice, view, libraryChosen, undefined, valid).catch(
+        (error: unknown) => {
+          // a failed download of a choice the user left says nothing (its ticket, 3)
+          if (valid()) throw error
+        },
       )
     } catch {
       notify(() => t('libraryItemFailed', { name: choice.name }), true)

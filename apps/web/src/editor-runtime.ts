@@ -46,6 +46,7 @@ import {
   type ErrorReport,
 } from '@gladoffice/platform/error-report'
 import type { FontEmbedState } from '@gladoffice/platform/font-embed'
+import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import { version } from './brand'
 import type {} from '@gladoffice/ui/file-menu-host'
 import type { DesignService } from '@gladoffice/artboard/style-service'
@@ -291,16 +292,18 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       // Version history's Compare with current (docs/spec/version-history.md)
       handle?.compareWith?.(data.file)
     } else if (data.type === 'library-insert') {
-      // an item an insert-mode library chose for this tab (libraries.md, 5); refused while the
-      // tab is read-only (its file edited in another window) or when the editor cannot take
-      // it: the shell then opens it as a new file
-      const { item } = data
-      const refused = () => send({ type: 'library-refused', item })
-      if (readOnly || !handle?.insertLibraryItem) refused()
+      // an item an insert-mode library chose for this tab (libraries.md, 5): its insert runs
+      // only while the tab is writable (not edited in another window), else, or when the
+      // editor cannot take it, the shell opens it as a new file
+      const { item, id } = data
+      const editor = handle
+      const answer = (taken: boolean) =>
+        send({ type: taken ? 'library-taken' : 'library-refused', id })
+      if (!editor) answer(false)
       else
-        void Promise.resolve(handle.insertLibraryItem(item)).then(
-          (taken) => taken === false && refused(),
-          refused,
+        void deliverLibraryItem(editor, item, () => !readOnly && handle === editor).then(
+          answer,
+          () => answer(false),
         )
     } else if (data.type === 'theme') {
       currentTheme = data.theme

@@ -126,8 +126,11 @@ export type ShellToEditor =
       inspectDocument?: string
     }
   | { type: 'dispose' }
-  /** an item a library in insert mode chose for this tab (docs/spec/libraries.md, 5) */
-  | { type: 'library-insert'; item: LibraryInsertItem }
+  /**
+   * an item a library in insert mode chose for this tab (docs/spec/libraries.md, 5); `id`
+   * names it in the editor's answer (`library-taken` or `library-refused`)
+   */
+  | { type: 'library-insert'; item: LibraryInsertItem; id: string }
 
 export type EditorToShell =
   | AgentRpcResponse
@@ -234,8 +237,12 @@ export type EditorToShell =
     }
   /** open a library over this tab, plainly or to insert (docs/spec/libraries.md, 2 and 5) */
   | { type: 'open-library'; library: LibraryId; insert?: boolean; into?: 'background' }
-  /** the editor could not take a library item (libraries.md, 3): the shell opens it apart */
-  | { type: 'library-refused'; item: LibraryInsertItem }
+  /**
+   * the answer to `library-insert` `id` (libraries.md, 3): taken, or refused (the shell opens
+   * it apart); an item still unanswered when its tab closes opens apart too
+   */
+  | { type: 'library-taken'; id: string }
+  | { type: 'library-refused'; id: string }
   /** a part of the document in a linked tab (docs/spec/shell.md, Linked tabs) */
   | { type: 'open-linked'; linkId: string; file: OfficeFile; label: string; unsaved?: boolean }
   /** the editor's answer to `linked-save` */

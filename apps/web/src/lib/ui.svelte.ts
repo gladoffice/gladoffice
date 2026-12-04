@@ -75,10 +75,13 @@ export function openSettings(): void {
   settingsAddress.pushed(SETTINGS_ROUTE)
 }
 
-/** Settings closed: back to the address it was opened over (Home's when opened by address). */
-export function settingsClosed(): void {
+/**
+ * Settings closed: back to the address it was opened over (Home's when opened by address);
+ * resolves once that Back has landed.
+ */
+export function settingsClosed(): Promise<void> {
   ui.settingsOpen = false
-  settingsAddress.closed()
+  return settingsAddress.closed()
 }
 
 /**

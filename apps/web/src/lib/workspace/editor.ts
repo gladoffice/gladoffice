@@ -51,6 +51,7 @@ import { currentLang, t } from '../../i18n/runtime.svelte'
 import { editorKinds, fileKind, isViewer, kindForFile, tileKind } from '../../file-kind'
 import type { ShellKey } from '../../i18n/en'
 import { errorDetails } from '@gladoffice/platform/error-report'
+import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import { errorDetailsCopied } from '../bug-report'
 import { messageForError } from '../error-message'
 import { openLibrary } from '../libraries.svelte'
@@ -62,7 +63,6 @@ import { noteInput, watchInput } from '../../idle'
 import { saveFormatList } from '../../save-intent'
 import { stemOf } from '../../doc-name'
 import { theme } from '../theme.svelte'
-import { pickSvgAsset } from '../svg-asset-pick'
 import { ui } from '../ui.svelte'
 import type { LibraryId, LibraryInsertItem, LibraryOpenOptions } from '@gladoffice/platform'
 
@@ -215,8 +215,11 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.fontReport = data.fonts
   } else if (data.type === 'open-library') {
     openTabLibrary(tab, data.library, data)
-  } else if (data.type === 'library-refused') {
-    libraryRefused(data.item)
+  } else if (data.type === 'library-taken' || data.type === 'library-refused') {
+    // the editor's answer to an item: refused opens it apart (libraries.md, 3)
+    const item = tab.libraryPending.get(data.id)
+    tab.libraryPending.delete(data.id)
+    if (item && data.type === 'library-refused') libraryRefused(item)
   } else if (data.type === 'open-with') {
     void openWith(tab, data.kind)
   } else if (data.type === 'command') {
@@ -458,17 +461,18 @@ export async function mountInPage(
         const file = captures.savedFile(message)
         if (file) handle?.saved?.(file)
       }
-      // an item a library chose for this tab (docs/spec/libraries.md, 5); a read-only tab
-      // (its file edited in another window) refuses it
+      // an item a library chose for this tab (docs/spec/libraries.md, 5): its insert runs only
+      // while the tab is writable (its file not edited in another window), else it is refused
       else if (message.type === 'library-insert') {
-        const { item } = message
-        if (tab.openElsewhere || tab.readOnly || container.inert || !handle?.insertLibraryItem)
-          libraryRefused(item)
-        else
-          void Promise.resolve(handle.insertLibraryItem(item)).then(
-            (taken) => taken === false && libraryRefused(item),
-            () => libraryRefused(item),
-          )
+        const { item, id } = message
+        const editor = handle
+        const writable = () =>
+          !disposed && handle === editor && !tab.openElsewhere && !tab.readOnly && !container.inert
+        // answered as a frame answers, whatever editor mounts meanwhile
+        const answer = (taken: boolean) =>
+          receive(tab, { type: taken ? 'library-taken' : 'library-refused', id })
+        if (!editor) answer(false)
+        else void deliverLibraryItem(editor, item, writable).then(answer, () => answer(false))
       } else if (message.type === 'rename') handle?.rename?.(message.name)
       else if (message.type === 'compare') handle?.compareWith?.(message.file)
       else if (message.type === 'document-properties') handle?.documentProperties?.()
@@ -532,8 +536,6 @@ export async function mountInPage(
           ...(options?.background ? { background: true } : {}),
           ...(options?.untitled ? { untitled: true } : {}),
         }),
-      // the SVG Vector editor's Assets button (svg-editor.md, SVG assets)
-      ...(tab.kind === 'svg' ? { pickSvgAsset: () => pickSvgAsset(tab.id) } : {}),
       openLibrary: (library, options) => openTabLibrary(tab, library, options),
       libraryHref: (library, options) =>
         libraryAddress({ library, ...(options?.insert ? { insert: tab.id } : { new: tab.id }) }),

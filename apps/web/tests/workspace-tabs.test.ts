@@ -66,3 +66,17 @@ it('records editor use when a tab is created, not when a session restores one', 
   expect(usedEditors()).toEqual(['music'])
   localStorage.removeItem('gladoffice.shell.editorUse')
 })
+
+it('a library item its editor never answered opens apart when the tab closes', async () => {
+  // review r4 P2: a PDF closed while the picture decoded; its frame can no longer refuse
+  const refused = vi.fn()
+  vi.doMock('../src/lib/library-fallback', () => ({ libraryItemRefused: refused }))
+  const tab = workspace.createTab('pdf', undefined, undefined, false)
+  const item = { library: 'sounds', sound: 'pop', name: 'Pop' } as const
+  tab.libraryPending.set('i1', item)
+  expect(await workspace.closeTab(tab)).toBeDefined()
+  await vi.waitFor(() => expect(refused).toHaveBeenCalledOnce())
+  expect(refused.mock.calls[0]![0]).toEqual(item)
+  expect(tab.libraryPending.size).toBe(0)
+  vi.doUnmock('../src/lib/library-fallback')
+})

@@ -103,6 +103,18 @@ it('a piece chosen in an opening that ended closes nothing and replaces no score
   back.mockRestore()
 })
 
+it("a piece from Home's Music strip never replaces the score an earlier opening came from", async () => {
+  // review r4 P2: the library opened from a blank score, dismissed, then a Home strip piece
+  const back = vi.spyOn(history, 'back').mockImplementation(landed)
+  openMusicLibrary({ from: 'doc-1' })
+  musicLibraryClosed()
+  expect(musicLibrary.from).toBe('doc-1')
+  await openLibraryPiece({ name: 'Copper Courtyard', text: '{}' })
+  expect(created.replaced).not.toHaveBeenCalled()
+  expect(created.tabs).toHaveLength(1)
+  back.mockRestore()
+})
+
 it('the score a piece replaces is the one the address names when it arrives', async () => {
   // review r3: an edited address names another empty score
   const back = vi.spyOn(history, 'back').mockImplementation(landed)

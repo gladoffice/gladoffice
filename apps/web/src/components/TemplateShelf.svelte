@@ -121,8 +121,6 @@
    * (docs/spec/shell.md, Home › Templates › Cards and Links)
    */
   let linked = $state<TemplateMeta>()
-  /** whether opening the preview added the history entry its address is in */
-  let previewEntry = false
   /** the gallery's Style filter (docs/spec/shell.md, Home › Templates › Gallery filters) */
   let stylePicker = $state.raw<StylePickerService>()
   void stylePickerService().then((service) => (stylePicker = service))
@@ -211,42 +209,63 @@
       if (location.hash === address) return
       if (templateRoute(readHashRoute(location.hash))) historyReplace(address)
       else {
-        historyPush(address, { templateDepth: templateDepth() + 1 })
+        // its depth from the entry it is pushed over, once a pending Back has landed
+        historyPush(address, () => ({ templateDepth: templateDepth() + 1 }))
         galleryEntry = true
       }
     })
   })
+
+  /**
+   * Each time the user leaves the gallery or a preview (Close, Back, an edited address), a
+   * template choice still loading is void (its ticket; libraries.md, 3). The choice's own
+   * closing (`choosing`) is no leave.
+   */
+  let templateSession = 0
+  let choosing = false
+  const left = () => {
+    if (!choosing) templateSession += 1
+  }
 
   /** Back, Forward or an edited address that leaves a preview or the gallery closes it. */
   function hashChanged(): void {
     const link = templateRoute(readHashRoute(location.hash))
     if (linked && link?.id !== linked.id) {
       linked = undefined
-      previewEntry = false
+      left()
     }
     if (dialog?.open && !link) {
       galleryEntry = false
       dialog.close()
+      left()
     }
   }
+
+  /**
+   * Whether the preview's address is in an entry its opening pushed: such an entry records
+   * its depth (Back and Forward onto it included); a link's own entry records none.
+   */
+  const ownPreviewEntry = () =>
+    !!templateRoute(readHashRoute(location.hash))?.id && templateDepth() > 0
 
   /** A card was chosen: its preview, at the template's own address. */
   function showPreview(meta: TemplateMeta): void {
     // Keep the current preview while the user acts on it.
     if (linked) return
-    historyPush(templateHref(meta.id), { templateDepth: templateDepth() + 1 })
-    previewEntry = true
+    // its depth from the entry it is pushed over, once a pending Back has landed
+    historyPush(templateHref(meta.id), () => ({ templateDepth: templateDepth() + 1 }))
     linked = meta
   }
-  /** The preview closes: back to the address it was opened from. */
+  /** The preview closes: back to the address it was opened from, decided where history is. */
   function closePreview(): void {
     linked = undefined
-    if (!templateRoute(readHashRoute(location.hash))?.id) return
-    if (previewEntry) {
-      previewEntry = false
-      void historyBack()
-    } else if (galleryOpen) historyReplace(galleryAddress())
-    else leaveLink()
+    left()
+    void historyStep(() => {
+      if (!templateRoute(readHashRoute(location.hash))?.id) return
+      if (ownPreviewEntry()) void historyBack()
+      else if (galleryOpen) historyReplace(galleryAddress())
+      else leaveLink()
+    })
   }
   /**
    * Use this template. History ends [..., where the preview was opened, the design]:
@@ -256,37 +275,48 @@
    */
   async function open(meta: TemplateMeta, lang: string): Promise<void> {
     let ownEntry = false
+    // the choice's ticket: void once the user leaves the gallery or the preview (3)
+    const session = templateSession
+    const ticket = () => templateSession === session
     /** `insertedInto`: the template went to that tab's editor, whose address takes the preview's */
     const close = (insertedInto?: string): Promise<void> | void => {
       // `insertedInto` is the empty tab the template replaces (New file from it): back over
       // the gallery's and the preview's entries onto that tab's, which the template's tab
       // then takes (libraries.md, 3): Back never reopens the gallery or the closed tab
       if (insertedInto && !origin.insert) return closeOnto(insertedInto)
-      const named = !!templateRoute(readHashRoute(location.hash))?.id
-      ownEntry = named && previewEntry
-      if (named && !ownEntry) historyReplace(galleryOpen ? galleryAddress() : '#/home', null)
-      else if (ownEntry && insertedInto) historyReplace(`#/${insertedInto}`, null)
-      dialog?.close()
-      linked = undefined
-      previewEntry = false
+      choosing = true
+      try {
+        const named = !!templateRoute(readHashRoute(location.hash))?.id
+        ownEntry = named && ownPreviewEntry()
+        if (named && !ownEntry) historyReplace(galleryOpen ? galleryAddress() : '#/home', null)
+        else if (ownEntry && insertedInto) historyReplace(`#/${insertedInto}`, null)
+        dialog?.close()
+        linked = undefined
+      } finally {
+        choosing = false
+      }
     }
     const closeOnto = async (tabId: string) => {
-      ownEntry = false
-      previewEntry = false
-      galleryEntry = false
-      linked = undefined
-      // the entries the gallery and the preview pushed, as the current entry records them
-      // (once every pending traversal has landed): Back and Forward between them included
-      let steps = 0
-      await historyStep(() => (steps = templateDepth()))
-      if (steps) await historyBack(steps)
-      else {
-        // opened by its address: no entry of its own, the empty tab's address takes it
-        historyReplace(`#/${tabId}`, null)
-        activate(tabId, false)
+      choosing = true
+      try {
+        ownEntry = false
+        galleryEntry = false
+        linked = undefined
+        // the entries the gallery and the preview pushed, as the current entry records them
+        // (once every pending traversal has landed): Back and Forward between them included
+        let steps = 0
+        await historyStep(() => (steps = templateDepth()))
+        if (steps) await historyBack(steps)
+        else {
+          // opened by its address: no entry of its own, the empty tab's address takes it
+          historyReplace(`#/${tabId}`, null)
+          activate(tabId, false)
+        }
+        // landed off the gallery's address: closing it no longer touches the history
+        if (dialog?.open) dialog.close()
+      } finally {
+        choosing = false
       }
-      // landed off the gallery's address: closing it no longer touches the history
-      if (dialog?.open) dialog.close()
     }
     // `show` false: unshown, to take an empty tab's place and entry (libraries.md, 3)
     const make = (show = true) => {
@@ -306,6 +336,7 @@
     // opened from an editor: the libraries' rule (docs/spec/libraries.md, 3); from the
     // Templates panel (insert), a template of its editor goes there, which asks how to use it
     const { chooseLibraryItem } = await import('../lib/library-choose')
+    if (!ticket()) return
     await chooseLibraryItem(
       {
         editor: templateEditor(meta.category),
@@ -316,6 +347,8 @@
       },
       origin,
       close,
+      undefined,
+      ticket,
     )
   }
   function seeAll(filters: Partial<GalleryFilters> = {}): void {
@@ -407,6 +440,7 @@
   bind:this={dialog}
   onclose={() => {
     galleryOpen = false
+    left()
     leaveLink()
     galleryEntry = false
     origin = {}

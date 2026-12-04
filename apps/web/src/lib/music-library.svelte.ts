@@ -120,7 +120,9 @@ export async function openLibraryPiece(
 ): Promise<void> {
   const valid = () => ticket === undefined || musicLibrary.session === ticket
   if (!valid()) return
-  const from = musicLibrary.from
+  // only a choice made in the library has its origin: a piece from Home (no ticket) never
+  // replaces the score an earlier opening came from (review round 4)
+  const from = ticket === undefined ? '' : musicLibrary.from
   // the workspace's parts, not its barrel: a namespace of the whole workspace would be one
   // more object in the shell's first load (docs/spec/quality.md, Budgets)
   const [{ activate }, { createTab }] = await Promise.all([

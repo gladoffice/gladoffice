@@ -9,7 +9,6 @@ import type { LibraryInsertItem } from '@gladoffice/platform'
 import { tileKind } from '../file-kind'
 import type { LibraryOrigin } from '../libraries'
 import { t } from '../i18n/runtime.svelte'
-import { deliverInsert } from './libraries.svelte'
 import { historyStep } from './history-queue'
 import { openLibraryItem } from './library-fallback'
 import { notify } from './notices.svelte'
@@ -66,8 +65,8 @@ export interface ChooseHost {
   takeEntry(id: string, replaced: string): void
   /** say that the target could not take the item, which opens as a new file instead */
   refused(): void
-  /** open an item already loaded as a new file (false: not one it opens, a template) */
-  openItem(item: LibraryInsertItem): boolean
+  /** open an item already loaded as a new file (after the library closed) */
+  openItem(item: LibraryInsertItem): void
 }
 
 /** `void`: the choice's ticket was no longer valid, so it did nothing */
@@ -76,9 +75,12 @@ type ChooseOutcome = 'inserted' | 'new' | 'applied' | 'void'
 const workspaceHost: ChooseHost = {
   findTab,
   receives: (tab) => tab.mounted && !tab.openElsewhere && !tab.readOnly,
-  // an editor waiting for the item as a promise (pickSvgAsset) takes it there
-  insert: (tab, item) =>
-    void (deliverInsert(tab.id, item) || tab.send({ type: 'library-insert', item })),
+  // kept until the editor answers, so a tab closed meanwhile still opens it apart
+  insert(tab, item) {
+    const id = crypto.randomUUID()
+    tab.libraryPending.set(id, item)
+    tab.send({ type: 'library-insert', item, id })
+  },
   replace: replaceTab,
   // the library closed back to the tab's address
   activate: (id) => activate(id, false),
@@ -128,9 +130,12 @@ export async function chooseLibraryItem(
       return 'inserted'
     }
     host.refused()
-    // the item already loaded opens as a new file: never fetched a second time
-    if (host.openItem(item)) {
+    // the item already loaded opens as a new file, never fetched a second time, once the
+    // library has closed (its entry gives way first, so Back never reopens it); a template
+    // is made as New file below
+    if (item.library !== 'templates') {
       void close()
+      host.openItem(item)
       return 'new'
     }
   }
@@ -152,7 +157,10 @@ export async function chooseLibraryItem(
   if (!ticket()) return 'void'
   const tab = make(false)
   if (!tab || tab === blank) return 'new'
-  if (await host.replace(blank, tab)) {
+  const replaced = await host.replace(blank, tab)
+  // a library opened (or left) while the tab was replaced: its address is left alone
+  if (!ticket()) return 'void'
+  if (replaced) {
     host.takeEntry(tab.id, blank.id)
     return 'applied'
   }

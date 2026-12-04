@@ -5,7 +5,7 @@
  * (LibraryDialog.svelte, loaded on first open) over whatever is in front, at their own
  * address, as the music library does (music-library.svelte.ts).
  */
-import type { LibraryId, LibraryInsertItem } from '@gladoffice/platform'
+import type { LibraryId } from '@gladoffice/platform'
 import {
   categoryGalleryRoute,
   galleryRoute,
@@ -76,17 +76,6 @@ const insertRefused = () => notify(() => t('libraryInsertUnavailable'))
 const onLibrary = () => parseLibraryAddress(location.hash) !== undefined
 const address = hashOverlay((hash) => parseLibraryAddress(hash) !== undefined)
 
-/** editors that wait for an insert-mode item as a promise (`pickSvgAsset`), by tab */
-const waits = new Map<string, (item: LibraryInsertItem | null) => void>()
-
-/** Hand an insert-mode item to the tab's waiting promise: false when none waits. */
-export function deliverInsert(tabId: string, item: LibraryInsertItem | null): boolean {
-  const wait = waits.get(tabId)
-  waits.delete(tabId)
-  wait?.(item)
-  return !!wait
-}
-
 /**
  * Open a library (docs/spec/libraries.md, 2 and 3): from Home with no origin (New file), from
  * an editor for a new file with `new` its tab, or to insert into a tab (`insert`, and `into`
@@ -108,8 +97,8 @@ export function openLibrary(library: LibraryId, origin: LibraryOrigin = {}): voi
 /** Show a view: a waiting tab that is no longer the target stops waiting; the address follows. */
 function show(view: LibraryView): void {
   const previous = libraries.view
-  if (previous?.insert && previous.insert !== view.insert) deliverInsert(previous.insert, null)
-  if (!previous) libraries.session += 1
+  // a new opening, or the switch to the other library: a choice still loading is void (3)
+  if (!previous || previous.library !== view.library) libraries.session += 1
   libraries.view = view
   if (previous && onLibrary()) historyReplace(libraryAddress(view))
   else address.pushed(libraryAddress(view))
@@ -150,27 +139,20 @@ function openTemplates({ new: fresh, insert }: LibraryOrigin): void {
   ui.templateLink = templateRoute(readHashRoute(withOrigin(route, origin)))
 }
 
-/**
- * A library to insert into a tab, as a promise (the SVG Vector editor's Assets button,
- * `pickSvgAsset`): the chosen item, or null when the library closes without one. A second
- * call ends the first one's wait with null.
- */
-export function awaitLibraryInsert(
-  library: OverlayLibrary,
-  tabId: string,
-): Promise<LibraryInsertItem | null> {
-  deliverInsert(tabId, null)
-  return new Promise((resolve) => {
-    waits.set(tabId, resolve)
-    openLibrary(library, { insert: tabId })
-  })
-}
-
 function end(): LibraryView | undefined {
   const view = libraries.view
   libraries.view = undefined
-  if (view?.insert) deliverInsert(view.insert, null)
   return view
+}
+
+/**
+ * Back or another address left the library (Settings and Install too, which the shell
+ * follows before the libraries): a choice still loading is void (its ticket, 3).
+ */
+export function libraryLeft(hash: string): void {
+  if (!libraries.view || parse(hash)) return
+  libraries.session += 1
+  end()
 }
 
 /** The dialog closed itself (Close, Escape): back to the address it was opened over. */
@@ -226,11 +208,7 @@ export function libraryViewChanged({
 export function followLibraryRoute(hash: string, under = '#/home'): boolean {
   const view = parse(hash)
   if (!view) {
-    if (libraries.view) {
-      // Back or another address left it: a choice still loading is void
-      libraries.session += 1
-      end()
-    }
+    libraryLeft(hash)
     address.left()
     return false
   }
@@ -239,7 +217,8 @@ export function followLibraryRoute(hash: string, under = '#/home'): boolean {
   const named = new URLSearchParams(hash.split('?')[1] ?? '').get('insert')
   if (!view.insert && named && findTab(named)) insertRefused()
   const previous = libraries.view
-  if (previous?.insert && previous.insert !== view.insert) deliverInsert(previous.insert, null)
+  // another library is another opening: a choice of the one left is void
+  if (previous && previous.library !== view.library) libraries.session += 1
   libraries.view = view
   if (!previous) {
     libraries.session += 1

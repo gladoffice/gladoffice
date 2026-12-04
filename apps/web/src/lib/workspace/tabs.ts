@@ -140,6 +140,13 @@ function finalizeRemovedTab(tab: Tab): void {
   clearTimeout(tab.loadingTimer)
   safely(() => tab.send({ type: 'dispose' }))
   safely(() => tab.channel?.close())
+  // library items its editor never answered open as new files (libraries.md, 3)
+  const pending = [...tab.libraryPending.values()]
+  tab.libraryPending.clear()
+  if (pending.length)
+    void import('../library-fallback').then(({ libraryItemRefused }) =>
+      pending.forEach(libraryItemRefused),
+    )
   for (const [id, request] of requests) {
     if (request.tabId !== tab.id) continue
     clearTimeout(request.timer)

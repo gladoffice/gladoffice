@@ -55,8 +55,18 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askSaveGesture: vi.fn(),
   askSaveFormat: vi.fn(),
 }))
-const ui = vi.hoisted(() => ({ templateLink: undefined as unknown }))
-vi.mock('../src/lib/ui.svelte', () => ({ ui }))
+const ui = vi.hoisted(() => ({ templateLink: undefined as unknown, settingsOpen: false }))
+vi.mock('../src/lib/ui.svelte', () => ({
+  ui,
+  // Settings closes back to the address it was opened over, resolved once Back landed
+  settingsClosed: () => {
+    ui.settingsOpen = false
+    return new Promise<void>((landed) => {
+      addEventListener('popstate', () => landed(), { once: true })
+      history.back()
+    })
+  },
+}))
 vi.mock('../src/i18n/runtime.svelte', () => ({
   t: (key: string) => key,
   currentLang: () => 'en',
@@ -273,7 +283,7 @@ it('an editor opens a library to insert, and the chosen item reaches its handle 
       return {
         save: async () => csv,
         dispose: vi.fn(),
-        insertLibraryItem: (item) => void inserted.push(item),
+        insertLibraryItem: (item) => () => inserted.push(item) > 0,
       }
     },
   }))
@@ -281,26 +291,43 @@ it('an editor opens a library to insert, and the chosen item reaches its handle 
   contexts.at(-1)!.openLibrary!('pictures', { insert: true, into: 'background' })
   expect(libraries.view).toEqual({ library: 'pictures', insert: poster.id, into: 'background' })
   expect(location.hash).toBe(`#/pictures?insert=${poster.id}&into=background`)
-  poster.send({ type: 'library-insert', item: { library: 'sounds', sound: 'pop', name: 'Pop' } })
-  expect(inserted).toEqual([{ library: 'sounds', sound: 'pop', name: 'Pop' }])
+  const pop = { library: 'sounds', sound: 'pop', name: 'Pop' } as const
+  poster.libraryPending.set('p1', pop)
+  poster.send({ type: 'library-insert', item: pop, id: 'p1' })
+  await vi.waitFor(() => expect(inserted).toEqual([pop]))
+  // answered: the shell no longer keeps it
+  await vi.waitFor(() => expect(poster.libraryPending.size).toBe(0))
 })
 
 it('a read-only tab refuses library items (libraries.md, 3)', async () => {
   // its file is edited in another window (shell.md, Same file in several windows)
   const photo = workspace.createTab('image')
   const inserted: unknown[] = []
+  let release: (() => void) | undefined
   await workspace.mountInPage(photo, document.createElement('div'), async () => ({
     mountEditor: async (): Promise<EditorHandle> => ({
       save: async () => csv,
       dispose: vi.fn(),
-      insertLibraryItem: (item) => void inserted.push(item),
+      // the preparation waits for the test
+      insertLibraryItem: (item) =>
+        new Promise((ready) => (release = () => ready(() => inserted.push(item) > 0))),
     }),
   }))
   const { receives } = await import('../src/lib/libraries.svelte')
   expect(receives('pictures', photo)).toBe(true)
+  // a read-only message during the preparation refuses the item: the step never runs
+  const pop = { library: 'sounds', sound: 'pop', name: 'Pop' } as const
+  photo.send({ type: 'library-insert', item: pop, id: 'r1' })
+  await vi.waitFor(() => expect(release).toBeTypeOf('function'))
   photo.openElsewhere = true
+  release!()
+  await new Promise((settle) => setTimeout(settle, 10))
+  expect(inserted).toEqual([])
   expect(receives('pictures', photo)).toBe(false)
-  photo.send({ type: 'library-insert', item: { library: 'sounds', sound: 'pop', name: 'Pop' } })
+  release = undefined
+  photo.send({ type: 'library-insert', item: pop, id: 'r2' })
+  await new Promise((settle) => setTimeout(settle, 10))
+  expect(release).toBeUndefined()
   expect(inserted).toEqual([])
 })
 
@@ -412,6 +439,39 @@ it("Open image never rewrites an overlay's entry, Settings on top of the blank t
   // the Settings entry is left as it was, under the picture's own
   history.back()
   await vi.waitFor(() => expect(location.hash).toBe('#/settings'))
+})
+
+it("Settings opened while Open image reads the file closes, and the picture takes the blank tab's entry (review r4)", async () => {
+  const photo: OfficeFile = {
+    id: 'photo-s',
+    name: 'Settled.png',
+    bytes: new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
+    mimeType: 'image/png',
+    lastModified: 1,
+  }
+  const blank = workspace.createTab('image')
+  const context = await mount(blank)
+  workspace.activate(blank.id)
+  await vi.waitFor(() => expect(location.hash).toBe(`#/${blank.id}`))
+  let pick!: (files: OfficeFile[]) => void
+  f.files.open.mockReturnValueOnce(new Promise((done) => (pick = done)))
+  context.request!('open-here')
+  // the gear: the Settings dialog over the blank tab, in an entry of its own
+  ui.settingsOpen = true
+  history.pushState(null, '', '#/settings')
+  pick([photo])
+  const opened = await vi.waitFor(() => {
+    const tab = workspace.workspace.tabs.find((open) => open.file?.name === 'Settled.png')
+    expect(tab).toBeDefined()
+    return tab!
+  })
+  await vi.waitFor(() => expect(location.hash).toBe(`#/${opened.id}`))
+  expect(ui.settingsOpen).toBe(false)
+  expect(workspace.workspace.active).toBe(opened.id)
+  // the blank tab's entry became the picture's: Back shows neither Settings nor the blank tab
+  history.back()
+  await vi.waitFor(() => expect(location.hash).not.toBe(`#/${opened.id}`))
+  expect([`#/settings`, `#/${blank.id}`]).not.toContain(location.hash)
 })
 
 it("Open image never rewrites another tab's history entry (review r2 P2-4)", async () => {

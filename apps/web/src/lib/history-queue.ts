@@ -20,9 +20,12 @@ function drain(): void {
   while (!traversing && waiting.length) waiting.shift()!()
 }
 
-/** a new entry, `url` (its state: what the entry records, such as a template depth) */
+/**
+ * a new entry, `url` (its state: what the entry records, such as a template depth); a
+ * function state is computed when the push runs, from the entry it is pushed over then
+ */
 export function historyPush(url: string, state: unknown = null): void {
-  run(() => history.pushState(state, '', url))
+  run(() => history.pushState(typeof state === 'function' ? state() : state, '', url))
 }
 
 /** the current entry becomes `url`, keeping its state unless one is given */

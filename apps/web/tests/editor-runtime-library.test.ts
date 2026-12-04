@@ -75,7 +75,28 @@ it('an island editor opens a library through an open-library message', async () 
 it('a library-insert message reaches the editor handle', async () => {
   await initialized()
   const item: LibraryInsertItem = { library: 'sounds', sound: 'click', name: 'Click' }
-  channel.port1.postMessage({ type: 'library-insert', item })
+  channel.port1.postMessage({ type: 'library-insert', item, id: 'i1' })
   await vi.waitFor(() => expect(state.insert).toHaveBeenCalledOnce())
   expect(state.insert.mock.calls[0]![0]).toEqual(item)
+})
+
+it('a read-only message during the preparation refuses the item', async () => {
+  await initialized()
+  const step = vi.fn(() => true)
+  let release: (() => void) | undefined
+  state.insert.mockImplementationOnce(
+    () => new Promise<() => boolean>((done) => (release = () => done(step))),
+  )
+  const item: LibraryInsertItem = { library: 'sounds', sound: 'pop', name: 'Pop' }
+  sent.length = 0
+  channel.port1.postMessage({ type: 'library-insert', item, id: 'i2' })
+  await vi.waitFor(() => expect(release).toBeTypeOf('function'))
+  // another window takes the file while the editor prepares the item
+  channel.port1.postMessage({ type: 'read-only', readOnly: true })
+  await vi.waitFor(() => expect(document.body.inert).toBe(true))
+  release!()
+  await vi.waitFor(() => expect(sent).toContainEqual({ type: 'library-refused', id: 'i2' }))
+  expect(step).not.toHaveBeenCalled()
+  channel.port1.postMessage({ type: 'read-only', readOnly: false })
+  await vi.waitFor(() => expect(document.body.inert).toBe(false))
 })

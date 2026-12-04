@@ -9,6 +9,7 @@ import {
   type EditorKind,
   type FontSubstitution,
   type ImportSummary,
+  type LibraryInsertItem,
   type OfficeFile,
   type SaveFormat,
   platform,
@@ -202,6 +203,11 @@ export class Tab {
   openElsewhere = $state(false)
   /** opened to look at only: a git folder's Preview (docs/spec/git-folder.md) */
   readOnly = false
+  /**
+   * library items sent to this tab's editor and not answered yet, by their message id
+   * (libraries.md, 3): one still here when the tab closes opens as a new file
+   */
+  libraryPending = new Map<string, LibraryInsertItem>()
   /** Restore reopened it on the version of this time: its next Save asks first (git-folder.md) */
   restoredFrom?: string
   /** name, time and size of the file as opened: a second pick of it is this tab */

@@ -19,6 +19,7 @@ import {
 import { contentDigest } from './editor'
 import { createTab, openFileWith, replaceTab } from './tabs'
 import { historyStep } from '../history-queue'
+import { settingsClosed, ui } from '../ui.svelte'
 import { fromTemplate, isTemplate } from '../../templates'
 import { hasRecoveryChanges } from '../../recovery'
 import { messageForError } from '../error-message'
@@ -181,6 +182,9 @@ export async function openFiles(
       // ("shown": the active tab with its own address current, no overlay such as Settings on
       // top), checked once every pending traversal has landed
       const replaced = tab !== here && (await replaceTab(here, tab))
+      // Settings opened while the file was read closes first: the file shows at its own
+      // address, never under the Settings dialog (review round 4)
+      if (ui.settingsOpen) await settingsClosed()
       await historyStep(() => {
         if (replaced && workspace.active === tab.id && location.hash === `#/${here.id}`)
           history.replaceState(null, '', `#/${tab.id}`)
