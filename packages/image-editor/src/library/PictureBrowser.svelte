@@ -261,6 +261,8 @@
       name: hit.name,
       url: library.pictureLibrary.url(hit.name),
       title: pictureTitle(hit),
+      // a native pixel-art picture: hosts draw it with nearest-neighbour pixels (Pixel art)
+      ...(hit.pixelated ? { pixelated: true } : {}),
     })
   }
 </script>
@@ -379,6 +381,7 @@
           <span class="pe-library-thumb"
             ><img
               src={library?.pictureLibrary.url(hit.name, { thumb: hit.thumb })}
+              class:pe-library-pixelated={hit.pixelated}
               alt=""
               loading="lazy"
               decoding="async"
@@ -472,6 +475,10 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+  /* a pixel-art picture (16–256 px) scaled up with square pixels (image-editor.md, Pixel art) */
+  .pe-library-thumb img.pe-library-pixelated {
+    image-rendering: pixelated;
   }
   .pe-library-name {
     display: block;

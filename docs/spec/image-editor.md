@@ -1009,6 +1009,13 @@ rest is a per-picture **Pixel art mode**.
     Rectangle select, Ellipse select, Lasso, Polygonal lasso and Magnetic lasso; on by default):
     off, a new selection is hard, on whole pixels (a pixel is in when the antialiased outline
     covers 50 % or more of it). Off with the mode.
+- **The image library's pixel pictures** (IMAGES.md, Pixel pictures; their browse hits carry
+  `pixelated`): the picture browser draws their thumbnails with square pixels
+  (`image-rendering: pixelated`) and its pick carries `pixelated: true`, which the design hosts
+  place with their `pixelated` flag (editors/design-styles.md, Pixel-art pictures); opened in an
+  Image tab they are at most 256 × 256 px, so the mode turns on as above. Acceptance
+  (`tests/library.test.ts`): `a pixel-art picture draws its thumbnail crisp and its pick says
+pixelated`.
 - **Animated pixel pictures** (a library pixel asset with frames is an APNG) open as the frames
   group of Animation (below): one frame a layer with its delay, onion skin and playback as for
   any animation; the Eyedropper and the frame strip are unchanged.
