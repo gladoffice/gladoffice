@@ -225,8 +225,10 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     and Document Properties, and again on the bytes written for .gladsheet, .ods (the ZIP
     checks) and .xls (its length). A larger one is refused with that reason, never written: a
     recovery capture keeps the previous recovery copy and the tab's notice gives the reason.
-    An original XLSB, XLSX or ODS passes the same checks, every part decoded once to its
-    declaration, before the converter reads it. Document Properties reads a generated
+    Every original the engine's calamine converter reads that is not an OLE2 .xls (an XLSB,
+    and an ODS when LibreOffice is unavailable) passes the same checks, every part decoded once
+    to its declaration, before calamine reads it, whatever its first bytes. LibreOffice
+    converts an ODS in its own frame and does not apply these checks to the original. Document Properties reads a generated
     workbook's parts with the session's own limits. A DEFLATE file entry with both sizes
     zero is empty, as a directory is. The Kenney importer loads its ZIP reader through tsx,
     so it runs on Node 22.12. Restoring
