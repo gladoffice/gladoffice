@@ -2,7 +2,7 @@
 // docs/format/gladsheet.md, Info: the common metadata in workbook.json's `info`, lifted out of
 // docProps/core.xml and written back, with what Excel cannot hold kept from the previous version.
 import { readFileSync } from 'node:fs'
-import { strFromU8, strToU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 import { writeDocInfo } from '@gladoffice/ooxml-repair/doc-info-write'
@@ -76,6 +76,34 @@ describe('the Info of a .gladsheet', () => {
       /<cp:coreProperties[^>]*><dc:title>Secret plan<\/dc:title><dc:creator>Jane Doe<\/dc:creator><cp:keywords>merger<\/cp:keywords><dc:subject>Takeover<\/dc:subject>/,
     )
     expect(readDocInfo(gladsheetToXlsx(files))).toEqual(readDocInfo(xlsx))
+  })
+
+  it('an unrelated Info edit leaves what info cannot hold in core.xml, and the file reopens', async () => {
+    const odd = await writeDocInfo(xlsx, 'xlsx', { title: 'T', ...OWN })
+    const entries = unzipSync(odd)
+    entries['docProps/core.xml'] = strToU8(
+      coreOfXlsx(odd)
+        .replace(/<dc:title>T<\/dc:title>/, '<dc:title xml:lang="en-GB">T</dc:title>')
+        .replace('</cp:coreProperties>', '<dc:language>en_US</dc:language></cp:coreProperties>'),
+    )
+    // the dialog's path: the Info as read, only the description changed, then the save
+    const read = readDocInfo(zipSync(entries))
+    const chosen = { ...read, description: 'About' }
+    const saved = await writeDocInfo(zipSync(entries), 'xlsx', chosen)
+    const files = xlsxToGladsheet(saved, { info: chosen })
+    expect(json(files).info).toEqual({ description: 'About' })
+    expect(core(files)).toContain('<dc:title xml:lang="en-GB">T</dc:title>')
+    expect(core(files)).toContain('<dc:language>en_US</dc:language>')
+    expect(checkGladsheet(files).filter((i) => i.severity === 'error')).toEqual([])
+    expect(readGladsheetInfo(files)).toMatchObject({ title: 'T', language: ['en_US'] })
+  })
+
+  it('an author whose name holds ";" keeps the name and role on a resave', async () => {
+    const info = { authors: [{ name: 'Doe;Jane', role: 'editor' }] }
+    const files = xlsxToGladsheet(await writeDocInfo(xlsx, 'xlsx', { ...info, ...OWN }), { info })
+    expect(json(files).info).toEqual(info)
+    const again = xlsxToGladsheet(gladsheetToXlsx(files), { previous: files })
+    expect(json(again).info).toEqual(info)
   })
 
   it('a workbook without metadata has no info', () => {

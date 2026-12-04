@@ -125,15 +125,20 @@ stay in `parts/docProps/core.xml` and its company in `parts/docProps/app.xml`.
   further languages have no place in a `.docx`: the `.docx` the file decodes to leaves them
   out. Word holds lists as one string, so a save keeps the richer values of the version it
   saves over (`docxToGladdoc(docx, {previous})`) where Word's say the same: the roles when
-  the names are the same, the keywords, the further languages when the primary one is the
+  the names read the same in Word's one string (so an author `Doe;Jane` keeps its name and
+  role), the keywords, the further languages when the primary one is the
   same, and `license`, `licenseText` and `source`. A value the `.docx` changed wins
   ([README.md](README.md), Common metadata, In other formats).
 - **The Info as set.** The `info` option (`docxToGladdoc(docx, {info})`: the Info the
   editor's Document properties or a `setDocumentInfo` set) is the one writer of the Info: its
   fields go into `info` as they are, never through Word's strings (a keyword `Paris, France`
   stays one keyword), and `core.xml`'s elements of those fields are dropped (the reader writes
-  them back); a field it does not give is lifted as above. The app's save and the CLI's
-  `docs apply` both write through it.
+  them back); a field it does not give is lifted as above. A field it gives with the string
+  `core.xml` already holds is not a change: it is lifted as above too, so a value Word holds
+  its own way (a `dc:title` with `xml:lang`, a language `en_US`) stays in `core.xml`
+  untouched when only another field changed. A field it changes must be valid common
+  metadata: else the save is refused with its path (`Info: language[0] is not valid`). The
+  app's save and the CLI's `docs apply` both write through it.
 - **No times.** `info` has no created or modified time; `core.xml`'s created time stays where
   it is, and its modified time is not stored (normalisation 6).
 
@@ -348,7 +353,9 @@ These change the bytes, not the document:
    dropped, and `>` is escaped in attributes.
 10. The elements of `docProps/core.xml` that `info` holds ([Info](#info)) are written before
     the part's other elements, in the order `dc:title`, `dc:creator`, `cp:keywords`,
-    `dc:description`, `dc:language`, with the prefixes the part declares for their namespaces.
+    `dc:description`, `dc:language`, with the prefixes the part declares for their namespaces;
+    a namespace the part does not declare gets its usual prefix (`dc`, `cp`), or the first of
+    `dc1`, `dc2`… the part does not bind when that one stands for another namespace.
 
 A `.gladdoc` is not byte-identical to the `.docx` it came from, so a digital signature does
 not survive; encrypted documents cannot be read.
