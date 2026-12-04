@@ -34,7 +34,7 @@ import { opSuggestion, type OpFailure } from '../op-errors'
 import { emuPer, isReadUnit, READ_UNITS, type ReadUnit } from '../length-units'
 import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontsField } from '../formats/font-embed'
-import { docInfoPatch, withInfoPatch } from '../formats/doc-info'
+import { docInfoPatch, patchedInfo, warnInfoNotKept, withInfoPatch } from '../formats/doc-info'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
@@ -212,7 +212,11 @@ async function apply(
     summary: `applied ${applied} of ${ops.length} ops to ${basename(output)}`,
     outputPath: output,
   })
-  return info ? { ...done, detail: { ...done.detail, info: readDocInfo(written) } } : done
+  if (!info) return done
+  // the Info the pptx holds, and what of the op it does not keep
+  const held = readDocInfo(written)
+  warnInfoNotKept(ctx.warn, 'pptx', info, patchedInfo(readDocInfo(bytes), info), held)
+  return { ...done, detail: { ...done.detail, info: held } }
 }
 
 /** Geometry audit per slide: out of bounds, text overflow, overlapping content, with durable ids. */

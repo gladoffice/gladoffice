@@ -67,13 +67,15 @@ interface ReadXlsx {
 
 /**
  * Read an xlsx; `taken` are the style records of the previous files (names kept apart), `rich`
- * the Info whose values Excel cannot hold are kept (docs/format/gladsheet.md, Info).
+ * the Info whose values Excel cannot hold are kept, written as it is when `given`
+ * (`liftCoreInfo`; docs/format/gladsheet.md, Info).
  */
 export function readXlsx(
   xlsx: Uint8Array,
   cache: boolean,
   taken: Map<string, string>,
   rich?: Metadata,
+  given = false,
 ): ReadXlsx {
   const pkg = readZip(xlsx, (m) => new GladsheetError('xlsx', m))
   const text = (p: string) => dec(pkg.get(p)!)
@@ -244,7 +246,7 @@ export function readXlsx(
           )
         ) {
           root.kids = root.kids.filter((k) => !(k.t === 'el' && DROP_CORE.has(k.name)))
-          info = liftCoreInfo(root, rich)
+          info = liftCoreInfo(root, rich, given)
         }
         parts.set(p, prettyXml(root))
         continue
@@ -270,7 +272,7 @@ export function readXlsx(
       return k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0
     })
   parts.set('[Content_Types].xml', prettyXml(ct))
-  info ??= liftCoreInfo(undefined, rich)
+  info ??= liftCoreInfo(undefined, rich, given)
   return {
     wb: {
       ...(Object.keys(info).length ? { info } : {}),

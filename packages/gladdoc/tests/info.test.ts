@@ -122,8 +122,12 @@ describe('the Info of a .gladdoc', () => {
     expect(refused((j) => (j.info.authors = [{ name: 'A', role: 'a b' }]))?.message).toContain(
       'info.authors[0].role is not valid',
     )
-    expect(refused((j) => (j.info.language = 'en'))?.message).toContain('info.language is not valid')
-    expect(refused((j) => (j.info.license = 'MIT OR'))?.message).toContain('info.license is not valid')
+    expect(refused((j) => (j.info.language = 'en'))?.message).toContain(
+      'info.language is not valid',
+    )
+    expect(refused((j) => (j.info.license = 'MIT OR'))?.message).toContain(
+      'info.license is not valid',
+    )
     expect(() => gladdocToDocx(withJson(files, (j) => (j.info = 'x')))).toThrow(/info/)
     // a newer minor may add keys to info: they are ignored
     const newer = withJson(files, (j) => ((j.minor = 1), (j.info.colour = 'red')))
@@ -157,8 +161,22 @@ describe('the Info of a .gladdoc', () => {
       language: ['de'],
     })
     // the given info wins over the previous version's
-    const given = { ...FULL, license: 'MIT', authors: [{ name: 'Jane Doe' }, { name: 'Ann Lee', role: 'translator' }] }
+    const given = {
+      ...FULL,
+      license: 'MIT',
+      authors: [{ name: 'Jane Doe' }, { name: 'Ann Lee', role: 'translator' }],
+    }
     expect(json(docxToGladdoc(office, { previous: files, info: given })).info).toEqual(given)
+    // and is written as set, whatever Word's strings say; core.xml keeps none of its fields
+    const set = { keywords: ['Paris, France', 'x'], authors: [{ name: 'Bo', role: 'editor' }] }
+    const exact = docxToGladdoc(office, { info: set })
+    expect(json(exact).info).toEqual({
+      title: 'Open plan',
+      description: 'What we build next',
+      ...set,
+      language: ['fr'],
+    })
+    expect(core(exact)).not.toMatch(/cp:keywords|dc:creator/)
     // without either, only what Word holds; keywords that hold a comma stay in core.xml
     const flat = docxToGladdoc(office)
     expect(json(flat).info).toEqual({
@@ -186,7 +204,9 @@ describe('the Info of a .gladdoc', () => {
               file: 'text/document.gdt',
               root: {
                 name: 'w:document',
-                attrs: [['xmlns:w', 'http://schemas.openxmlformats.org/wordprocessingml/2006/main']],
+                attrs: [
+                  ['xmlns:w', 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'],
+                ],
               },
             },
           ],

@@ -40,9 +40,9 @@ export interface EncodeOptions {
   /** the document's name (default: the previous one's) */
   name?: string
   /**
-   * the document's Info as the editor or the CLI holds it: what Word cannot hold (roles,
-   * license, source, further languages) is kept where the docx says the same (default: the
-   * previous version's `info`)
+   * the document's Info as the editor or the CLI set it, written into `info` as it is, with
+   * what Word cannot hold (roles, license, source, further languages, keywords with a comma).
+   * Without it, the previous version's `info` is kept where the docx says the same.
    */
   info?: Metadata
 }
@@ -125,7 +125,11 @@ function encodeWithStats(
   const { parts, persisted, relTypes, names } = loaded
   // the core.xml metadata moves into `info`, with what Word cannot hold (gladdoc.md, Info)
   const core = packagePart(persisted, 'core-properties')
-  const info = liftCoreInfo(core ? parts.get(core) : undefined, options.info ?? prev.doc?.info)
+  const info = liftCoreInfo(
+    core ? parts.get(core) : undefined,
+    options.info ?? prev.doc?.info,
+    !!options.info,
+  )
   const files = new Map<string, Uint8Array>()
   const putText = (n: string, s: string) => files.set(n, enc(s))
   const raw = new RawStore()

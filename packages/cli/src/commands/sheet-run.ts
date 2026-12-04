@@ -21,6 +21,7 @@ import {
   docInfoPatch,
   isDocInfoOp,
   patchedInfo,
+  warnInfoNotKept,
   withInfoPatch,
 } from '../formats/doc-info'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
@@ -225,9 +226,7 @@ interface SheetInput {
  * and every language it keeps (docs/spec/gladsheet.md, Info), else the xlsx's.
  */
 const sheetInfo = (input: SheetInput): DocInfo =>
-  input.gladsheet
-    ? gladsheetInfo(input.gladsheet, input.path)
-    : readDocInfo(readInput(input.xlsx))
+  input.gladsheet ? gladsheetInfo(input.gladsheet, input.path) : readDocInfo(readInput(input.xlsx))
 
 /**
  * Write the edited workbook at `output` with `write` (writeWorkbook): an .xlsx as it is; a
@@ -343,6 +342,9 @@ async function applyOps(
     },
     rich,
   )
+  // an xlsx reports the Info it holds, and what of the op it does not keep
+  const held = info && !gladsheet ? readDocInfo(readInput(output)) : rich
+  if (info && rich && held && !gladsheet) warnInfoNotKept(ctx.warn, 'xlsx', info, rich, held)
   return batchResult(
     {
       summary: `applied ${applied} of ${ops.length} ops to ${basename(output)}`,
@@ -352,7 +354,7 @@ async function applyOps(
         formulas: w.formulas,
         cached_values: w.cachedValues,
         ...(gladsheet ? { gladsheet } : {}),
-        ...(rich ? { info: rich } : {}),
+        ...(held ? { info: held } : {}),
       },
       ...writeWarnings(w),
     },

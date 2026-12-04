@@ -9,8 +9,7 @@ const NS =
   'xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ' +
   'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/"'
 const core = (kids: string) => parseXml(`<cp:coreProperties ${NS}>${kids}</cp:coreProperties>`)
-const kids = (root: ReturnType<typeof core>) =>
-  root.kids.map((k) => serializeXml(k)).join('')
+const kids = (root: ReturnType<typeof core>) => root.kids.map((k) => serializeXml(k)).join('')
 
 describe('the core.xml metadata in info', () => {
   it('lifts what reads back exactly and leaves the rest in the part', () => {
@@ -84,7 +83,9 @@ describe('the core.xml metadata in info', () => {
     const app = parseXml(
       '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Company>Acme</Company></Properties>',
     )
-    const root = core('<dc:subject>S</dc:subject><cp:keywords>a, b</cp:keywords><dc:title>Old</dc:title>')
+    const root = core(
+      '<dc:subject>S</dc:subject><cp:keywords>a, b</cp:keywords><dc:title>Old</dc:title>',
+    )
     expect(
       storedDocInfo({ title: 'New', authors: [{ name: 'Jane', role: 'editor' }] }, root, app),
     ).toEqual({
@@ -125,5 +126,30 @@ describe('the core.xml metadata in info', () => {
     })
     // no part: only what Office cannot hold
     expect(liftCoreInfo(undefined, rich)).toEqual({ license: 'MIT' })
+  })
+
+  it('an Info given as set is written as it is, whatever Office holds', () => {
+    const given = {
+      keywords: ['Paris, France', 'x'],
+      authors: [{ name: 'Ann' }, { name: 'Bob', role: 'editor' }],
+      license: 'CC-BY-4.0',
+      language: ['fr', 'en'],
+      subject: 'Plans',
+    }
+    const root = core(
+      '<dc:title>Old</dc:title><cp:keywords>Paris; France; x</cp:keywords>' +
+        '<dc:creator>Ann;Bob</dc:creator><dc:language>fr</dc:language>' +
+        '<cp:keywords>y</cp:keywords><dc:subject>Plans</dc:subject>',
+    )
+    // the given fields replace Office's, which go from the part (the reader writes them
+    // back); a field it does not give is lifted as usual; Office's own fields stay
+    expect(liftCoreInfo(root, given, true)).toEqual({
+      title: 'Old',
+      keywords: ['Paris, France', 'x'],
+      authors: [{ name: 'Ann' }, { name: 'Bob', role: 'editor' }],
+      license: 'CC-BY-4.0',
+      language: ['fr', 'en'],
+    })
+    expect(kids(root)).toBe('<dc:subject>Plans</dc:subject>')
   })
 })

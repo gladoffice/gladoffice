@@ -41,7 +41,7 @@ import { batchCounts, batchMode, batchResult, failedBatch, rejectedBatch } from 
 import { opSuggestion } from '../op-errors'
 import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontsField } from '../formats/font-embed'
-import { docInfoPatch, patchedInfo, withInfoPatch } from '../formats/doc-info'
+import { docInfoPatch, patchedInfo, warnInfoNotKept, withInfoPatch } from '../formats/doc-info'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
@@ -244,6 +244,9 @@ async function apply(
               info: rich,
             })
           : (await writeChecked(output, saved), undefined)
+    // a docx reports the Info it holds, and what of the op it does not keep
+    const held = info && !gladdoc ? readDocInfo(saved) : rich
+    if (info && rich && held && !gladdoc) warnInfoNotKept(ctx.warn, 'docx', info, rich, held)
     return batchResult(
       {
         summary: `applied ${results.length} of ${ops.length} ops to ${basename(output)}`,
@@ -254,7 +257,7 @@ async function apply(
           blocks: doc.editor.state.doc.childCount,
           ...(gladdoc ? { gladdoc } : {}),
           ...(embedded ? { fonts: { embedded: embedded.embedded, kept: embedded.kept } } : {}),
-          ...(info ? { info: gladdoc ? rich : readDocInfo(saved) } : {}),
+          ...(held ? { info: held } : {}),
         },
       },
       counts,
