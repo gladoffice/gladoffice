@@ -461,6 +461,8 @@ export async function saveTab(
         // a package written as a folder (docs/spec/gladdoc.md, Folder form)
         ...(target?.folder ? { folder: true } : {}),
         ...(git && !copy ? { onEntries: (written) => (entries = written) } : {}),
+        // a copy's dialog starts beside the tab's own file (docs/spec/desktop.md)
+        ...(copy ? { startFrom: file.id } : {}),
         onPick: () => choosing(true),
         onWrite: () => choosing(false),
       },

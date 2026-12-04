@@ -528,6 +528,12 @@ export interface SaveOptions {
   onPick?(): void
   /** The target is known and the bytes are about to be written (or downloaded). */
   onWrite?(): void
+  /**
+   * The id of the file a copy is made from (Save As another format): the desktop dialog
+   * starts in that file's folder, the copy having an id of its own (docs/spec/desktop.md,
+   * Dialog start folder).
+   */
+  startFrom?: string
 }
 export type RenameOutcome = 'moved' | 'save-as' | 'none'
 export interface SaveResult {
@@ -787,6 +793,8 @@ export interface BrowserPickers {
   showSaveFilePicker?(options: {
     suggestedName: string
     types?: PickerType[]
+    /** The desktop app: the path of the file a Save As started from, where the dialog starts */
+    currentPath?: string
   }): Promise<BrowserFileHandle>
   /** Chromium and the desktop app: a folder for a package's folder form (gladdoc.md) */
   showDirectoryPicker?(options: { mode: 'readwrite' }): Promise<DirectoryHandleLike>

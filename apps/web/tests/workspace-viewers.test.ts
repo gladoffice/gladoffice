@@ -121,7 +121,7 @@ it("a viewer's Save As keeps the tab on the original file", async () => {
   expect(save).toHaveBeenCalledWith(expect.objectContaining({ format: 'azw3' }))
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ name: 'Moby Dick.azw3' }),
-    { ...phases, saveAs: true, extensions: ['azw3'] },
+    { ...phases, saveAs: true, extensions: ['azw3'], startFrom: 'moby' },
   )
   // the shell says where it went; the tab stays on the book it opened
   expect(f.notify).toHaveBeenCalledWith('savedName Moby Dick.azw3')
@@ -139,6 +139,7 @@ it("a viewer's Save As keeps the tab on the original file", async () => {
     ...phases,
     saveAs: true,
     extensions: ['epub'],
+    startFrom: 'moby',
   })
   expect(tab.file?.id).toBe('moby')
 })

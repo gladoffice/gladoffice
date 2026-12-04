@@ -249,7 +249,8 @@ All of this already exists and is unchanged by the Alpha work:
 
 - **Open and save** through the native dialogs, saving in place with atomic writes, and
   only on paths the user granted ([desktop-file-access.md](desktop-file-access.md),
-  [desktop-atomic-save.md](desktop-atomic-save.md)).
+  [desktop-atomic-save.md](desktop-atomic-save.md)); the dialogs start in a sensible
+  folder ([Dialog start folder](#dialog-start-folder)).
 - **Git folders** (Alpha, owner decision, 2026-12-01; [git-folder.md](git-folder.md)): a
   folder the user turns history on for is one git repository (gitoxide, in the app); saves
   there are versions (a package folder's as its files), and Version history reads the
@@ -307,6 +308,78 @@ All of this already exists and is unchanged by the Alpha work:
   administrator rights). An AppImage registers nothing by itself: the system's AppImage
   integration tool, if any, does that. Windows and Linux have no bundles: a document
   folder opens from the app, or when its path is given on the command line.
+
+## Dialog start folder
+
+Owner decision, 2026-12-03 (Alpha). The open and save dialogs (`pick_open_files`,
+`pick_save_file`; [desktop-file-access.md](desktop-file-access.md)) start in a folder the
+app chooses, not in whatever the system falls back to (on Linux GTK often the process's
+working folder, which for an AppImage is a mount point). The first of these that exists:
+
+1. **Save As of a document that already has a file**: that file's folder. The platform
+   passes the file's path as `currentPath` (`files.path`; the desktop handle's path, known
+   for a file picked or launched in this session and for a tab restored from the last one;
+   a file reopened from Recent after a restart has none, so its Save As starts in the last
+   folder: recalling its handle there would let other path checks reach a network share
+   on opening). A Save As that writes a copy
+   under an id of its own (another format of a picture, a sound or a song; an export
+   format) names the tab's file with `startFrom`, so it starts beside it too. A document
+   with no file, a plain Save that has to ask, an export and the open dialog pass none.
+   The app looks at the page's path only when its text alone shows a local absolute path
+   (Windows: `X:\…`; never a UNC path such as `\\server\share` or `//server`, a `\\?\` or
+   `\\.\` device path or a drive-relative one; elsewhere `/…` but not `//…`) and it is a
+   path the user already opened or saved with the app, granted exactly as written
+   ([desktop-file-access.md](desktop-file-access.md)): asking whether a network path
+   exists can contact its server before the dialog shows. Any other hint is skipped, with
+   no file system call. A package folder the user opened counts as granted itself; a file
+   inside it is no exact grant, so its Save As starts in the last folder. A drive letter
+   mapped to a network share cannot be told from a local one by its text: such a path
+   passes when the user opened or saved it there, and that is accepted (owner decision,
+   2026-12-03): the hint is only used for a path the user already opened or saved, so the
+   share was already contacted by the user's own action. The suggested file name reaches the
+   dialog only as a plain name (no folder separator, not `.` or `..`); any other is
+   dropped, since the dialogs look the name up beside the start folder.
+2. **The last folder** the user saved into or opened from in this app. The app keeps it as
+   `last-folder.json` (`{ "folder": "<path>" }`) in its config folder and replaces it after
+   every dialog that picked something (the folder of the first file picked). A folder that
+   no longer exists is skipped, and so is a missing or unreadable `last-folder.json`.
+3. **The system's Documents folder**; the home folder where the system has none. Each is
+   looked up only when every folder before it failed (a Documents folder redirected to a
+   network share can take long to resolve).
+
+A folder whose name is not Unicode is skipped (the Linux dialog cannot start in it). On
+macOS, whose save panel adds the suggested name to the start folder when the folder holds a
+folder of that name, such a start is left to the system rather than one level too deep.
+`last-folder.json` is readable by its user only (Unix mode 0600 from its creation).
+When none of them exists the dialog is left to the system. A dialog that is cancelled
+changes nothing, the app creates no folder for this (no `GladOffice` folder in Documents),
+and the folder picker (`pick_folder`) is unchanged. The page's path is only a hint for
+where the dialog starts: it grants nothing, and a relative one is ignored. The web app
+and the mobile app are unchanged (a browser chooses its own start folder and takes no
+`currentPath`; the mobile app has no native dialog). **Clear all data** deletes
+`last-folder.json`, and reports an error when it cannot (one already gone counts as
+deleted).
+
+Acceptance. Native (`cargo test`, `src-tauri/src/start_folder.rs`):
+`the_current_files_folder_comes_first`, `the_last_folder_comes_next`,
+`a_folder_that_is_gone_is_skipped`, `a_relative_current_path_is_ignored`,
+`documents_then_home_come_last`, `nothing_found_leaves_the_choice_to_the_system`,
+`the_last_folder_is_kept_and_read_back`,
+`a_missing_or_broken_last_folder_file_reads_as_none`,
+`only_a_local_absolute_hint_is_looked_at`,
+`documents_and_home_are_looked_up_only_when_needed`,
+`a_folder_whose_name_is_not_unicode_is_skipped`,
+`a_save_panel_that_appends_the_name_never_starts_inside_a_folder_of_that_name`,
+`the_last_folder_record_is_readable_by_this_user_only`,
+`clearing_the_last_folder_reports_a_record_it_cannot_delete`. Platform
+(`packages/platform/tests/tauri.test.ts`): `Save As of a document with a file asks the
+native dialog to start in that file's folder`, `a copy's Save As starts in its source
+file's folder`, `a new document's Save As and an export send no current path`, `the open
+dialog sends no current path`. Shell: `a copy’s Save As asks the dialog to start beside the
+tab’s own file` (`apps/web/tests/workspace-save-as.test.ts`). Native, also:
+`only_a_plain_suggested_name_reaches_the_dialog`
+(`start_folder.rs`), `holds_matches_an_exact_grant_or_a_granted_folder_itself`
+(`granted_paths.rs`).
 
 ## Window frame
 
@@ -377,7 +450,8 @@ comparison table:
   **Clear all data…** asks the same confirmation, then the page clears its storage and the
   app turns local agents off and stops them (their settings back to the defaults,
   docs/spec/ai-acp.md), deletes the keychain's AI entry, the update setting and any downloaded installer,
-  the granted paths and every bit of the webview's data (`clear_app_data`), and Home
+  the granted paths, the dialogs' last folder ([Dialog start folder](#dialog-start-folder))
+  and every bit of the webview's data (`clear_app_data`), and Home
   reloads.
 - **How to uninstall**, for the running package: Windows, Settings › Apps › Installed apps
   › GladOffice › Uninstall; `.deb`, `sudo apt remove gladoffice`; AppImage, delete the
