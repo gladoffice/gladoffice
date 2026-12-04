@@ -352,10 +352,16 @@ export function canvasMarkup(markup: string): string {
   return holder.innerHTML
 }
 
+/** An element measuring needs: drawn SVG (no `<metadata>`) or a foreign label's HTML. */
+const isDrawn = (element: Element) =>
+  element.namespaceURI === XHTML_NAMESPACE ||
+  (element.namespaceURI === SVG_NAMESPACE && element.localName !== 'metadata')
+
 /**
  * A copy of the source document safe to mount in the live page for measuring
- * (`utils/svg-measure.ts`): every element the allowlist refuses becomes an empty `<g>`, so
- * child indices keep matching the source, and every refused attribute goes.
+ * (`utils/svg-measure.ts`): every element the allowlist refuses, every `<metadata>` and
+ * every other namespace's element (kept RDF, another program's own) becomes an empty
+ * `<g>`, so child indices keep matching the source, and every refused attribute goes.
  */
 export function neutralizeForMount(element: Element, inForeignObject = false): void {
   for (const attribute of Array.from(element.attributes))
@@ -365,7 +371,7 @@ export function neutralizeForMount(element: Element, inForeignObject = false): v
     element.textContent = inForeignObject ? '' : sanitizeCss(element.textContent ?? '').css
   const inside = inForeignObject || isSvgElement(element, 'foreignObject')
   for (const child of Array.from(element.children)) {
-    if (isAllowedElement(child, inside)) neutralizeForMount(child, inside)
+    if (isAllowedElement(child, inside) && isDrawn(child)) neutralizeForMount(child, inside)
     else child.replaceWith(child.ownerDocument.createElementNS(SVG_NAMESPACE, 'g'))
   }
 }
