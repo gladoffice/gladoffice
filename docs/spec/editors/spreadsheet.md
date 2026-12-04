@@ -372,16 +372,15 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     the CLI never fails on it; a read or CSV export of one sheet indexes every sheet, as a
     stored value may read an array on another one): `sheet read` and CSV `convert` show the values the file
     stores, leave a formula without one empty, and warn even when every formula in reach has
-    a stored value (it may be stale); `sheet apply`, `create` and `convert` to .xlsx keep
-    every stored value, cache no result for the formulas they write and set fullCalcOnLoad,
-    also when the batch touched no worksheet (`setDocumentInfo` alone; the workbook part is
-    then read with its prefixes normalised, an existing flag in either quote style replaced
-    rather than written twice, and every entry kept deflated) or when its results could not
-    be checked, or when no engine is available, so Excel recalculates on open (the CLI says
-    so only when the written workbook part has the flag, and warns otherwise); formulas-to-values, sorting by a formula column and a pivot over
-    formulas reject that op alone, so best-effort mode applies the others. Each gives one `array_formulas_not_recomputed` warning naming the array
+    a stored value (it may be stale); `sheet apply`, `create` and `convert` to .xlsx follow
+    Formula results in the saved file like every workbook (no engine value written; a
+    changed workbook's formulas lose their values, fullCalcOnLoad set; the CLI says Excel
+    recalculates on open only when the written workbook part has the flag, and warns
+    otherwise); formulas-to-values, sorting by a formula column and a pivot over
+    formulas reject that op alone in an array workbook, so best-effort mode applies the
+    others. A read gives one `array_formulas_not_recomputed` warning naming the array
     cells. A workbook the engine cannot load (data tables) keeps its stored values the same
-    way, reported as `not_evaluated` on a read and `formulas_not_cached` on a write), so a
+    way on a read, reported as `not_evaluated`), so a
     range compared or signed in a
     single-value argument (`IF($A:$A="x",1,0)`, `=-B1:B3`) is intersected with the
     formula's cell, as Excel does, also on another sheet (`=-Inputs!A1:A3` in row 2 reads
@@ -1218,94 +1217,96 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
   (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
   `a formula whose result is a spill reference is marked as a dynamic array`,
   `a spill reference inside a function call does not mark the formula`.
-- **Formula results in the saved file (owner decision, 2026-11-13):** a reader without a
-  formula engine (a file preview, a viewer, openpyxl or pandas reading values, some
-  importers) shows only a formula cell's cached `<v>`, so a saved workbook carries the
-  result of every formula cell the local engine can compute, with the formula kept.
-  Until then only the recalculated cells on screen got one, and a formula typed in
-  Sheets was saved without any.
-  - **How:** the last step of an edited xlsx save, before the Office compatibility
-    repair, opens the saved bytes in the worker's formula engine (IronCalc), evaluates
-    every formula cell of every sheet, and writes each result that differs from the
-    stored one through the gateway's cached-value patch (`SheetFormulaValues`):
-    a number as `<v>`, text as `t="str"`, `TRUE`/`FALSE` as `t="b"` with 1/0, an error
-    the engine typed as one as `t="e"`. Shared-formula followers (`<f t="shared"
-si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts`,
-    called from the bridge's `write` on the last phase of a save). The engine reports
-    a boolean result as such (`boolean` on its recalc cells), so `TRUE` text and the
-    logical value stay apart (Rust: `reports_boolean_results_apart_from_text`).
-  - **The values rule (Codex review 8, 2026-12-05): the save never writes a value it is
-    not sure equals Excel's.** Which formulas the save may have changed is read from the
-    request and the formulas' text (`apps/sheets/src/web/stale-formulas.ts`): the cells
-    its value edits and fills write, then every formula reading one of them, directly or
-    through other formulas, across sheets, an array formula's whole range included; an
-    edited formula cell itself; every formula when the request also moves rows, columns
-    or sheets, or changes names, tables, pivots, filters or links; and, for every change, a
-    formula whose references cannot be traced (a defined name, a table, `INDIRECT`,
-    `OFFSET`, a 3-D, unknown-sheet or other-workbook reference). Then:
-    - **A workbook the engine can evaluate whole** (no array formula, legacy or dynamic,
-      no data table, no 1904 dates, imported by the engine, saved without the editor's
-      fallback recalculation, not a recovery capture): each formula the save may have
-      changed, and each without a stored value, gets the engine's result where it differs
-      from the stored one. Every other formula keeps its stored value as written, so where
-      the engine and Excel disagree on a formula the user did not touch (the corpus has a
-      3-D reference, `SUM(January:March!B8)`),
-      the file keeps Excel's value. A formula whose result the engine cannot give
-      (`#NAME?` for a function it lacks, `#ERROR!` and `#N/IMPL!` for its own failures, a
-      locale-bound `NUMBERSTRING` or `DOLLAR`, a Google Sheets `__xludf.` placeholder) gets
-      none, and neither does any formula reading it (`IFERROR(X,0)` over a function the
-      engine lacks is not Excel's value).
-    - **Any other workbook:** no recalculated value is written at all. Unedited formula
-      cells keep their stored `<v>` byte for byte; each formula the save may have changed
-      loses its `<v>` (and its `t`), and fullCalcOnLoad leaves it to Excel. The editor's
-      fallback recalculation values are never written: the save plan ignores them, and
-      the pass treats the workbook as one it cannot evaluate. A data table counts every
-      formula as changed (its results are no formula cells, so what reads them cannot be
-      traced; a worksheet's `t` attribute spelt `dataTable` in either quote style, or with
-      a character reference in it, counts as one). An array or data-table formula cell
-      itself is never rewritten.
-    - **Too large to index** (over 2 MB compressed, more than 50,000 formula cells, or an
-      index that takes over 20 s; the engine indexes and imports such a workbook for many
-      seconds, 26 s for the corpus's 2.7 MB workbook with 50,000 formulas, and its model
-      takes gigabytes in the worker): the formulas the fallback recalculation computed
-      lose their `<v>`; nothing else changes.
-    - A recovery capture follows the same rule without the engine. A split save hands
-      what its first phase changed to the pass after its last phase. The pass never fails
-      a save: any other failure returns the saved bytes as they were.
-  - **XML edits (Codex review 8):** every attribute edit in worksheet and workbook XML (a
-    cell's `t`, `calcPr`, namespace prefixes) goes through one tag reader,
+- **Formula results in the saved file (coordinator decision after Codex review 9,
+  2026-12-05; replaces the owner decision of 2026-11-13 to cache engine results):** a
+  save never writes an engine-computed value into a cell's `<v>`, in the editor and in
+  the CLI alike. Nine review rounds showed that no rule for which engine results are
+  safe to cache (dependency tracking, engine gaps, arrays, data tables, 1904 dates,
+  number tolerance) stays correct: the local engine is not Excel, and a plausible wrong
+  number in the file is worse than none. The editor still computes and shows results
+  with its engines; only the file is affected.
+  - **One rule, one function.** A save that changes anything formulas may read (a cell
+    value or formula, a fill, rows or columns inserted, removed or moved, a sort, sheets
+    added, removed, renamed or reordered, defined names, tables, pivots, filters or
+    hyperlinks) leaves every formula cell of every worksheet without its cached value:
+    its `<v>` and the `t` that typed that value are removed, the formula is kept. So
+    are the cells of every array and data-table range (`<f t="array" ref>`,
+    `<f t="dataTable" ref>`: legacy arrays, dynamic-array spills, data-table results),
+    whose values come from that formula. `<calcPr fullCalcOnLoad="1">` is set, a new
+    `calcPr` written in schema order (CT_Workbook: after `sheets`, `functionGroups`,
+    `externalReferences` and `definedNames`, before `oleSize` and the rest), so Excel and
+    other spreadsheet applications compute every result on open. A save that changes
+    only styles, formats, column widths, comments, data validation, conditional formats,
+    page setup, protection, charts, pictures or document properties keeps every `<v>`
+    byte for byte. The function is the gateway's `withoutFormulaResults`
+    (`packages/xlsx-gateway/src/gateway/formula-results.ts`), used by the editor's save
+    (`apps/sheets/src/web/bridge.ts`, after the last phase of a save, recovery
+    captures included; a split save remembers whether its first phase changed values)
+    and by the CLI's `writeWorkbook`.
+  - **Read through the tag reader:** a cell is an element `c` in the SpreadsheetML
+    namespace, Transitional or Strict, by binding, whatever its prefix; comments, CDATA,
+    processing instructions and elements of other namespaces are never cells. A cell's
+    place comes from its `r` attribute, in either quote style, or from its position in
+    its row. A worksheet part the reader cannot read is left as written and the save
+    reports it (the CLI's `formula_values_kept` warning); fullCalcOnLoad is still set.
+  - **Manual calculation:** a workbook with `calcMode="manual"` keeps its mode. ECMA-376
+    Part 1 (18.2.2, calcPr) defines `fullCalcOnLoad` as a full calculation when the
+    workbook is opened, with no exception for the calculation mode, so the same rule
+    applies; the CLI adds a `manual_calculation` note saying Excel computes the formulas
+    on open and that F9 computes them again later. Checking this in Excel on Windows is
+    an owner item (TODO.md).
+  - **Readers without a formula engine** (previews, openpyxl or pandas reading values)
+    see no value for the formulas of a changed workbook until a spreadsheet application
+    saves it again. This is the accepted cost.
+  - **Cell edits over arrays and shared formulas (Codex review 9):** a value or formula
+    written over an array formula's anchor removes the cells of its former range (read
+    from the part before the edit), as Excel clears a spill when its anchor changes, so
+    no former result stays behind as a literal. A value or formula written over a shared
+    formula's master gives each follower its own formula, translated from the master's,
+    so no follower is left pointing at a master that is gone.
+  - **XML edits (Codex reviews 8 and 9):** every attribute edit in worksheet and workbook
+    XML (a cell's `r` and `t`, `calcPr`, namespace prefixes) goes through one tag reader,
     `@gladoffice/platform/xml-tag`: attributes in either quote style, character references
-    decoded (`t="arr&#97;y"` is an array formula), comments, CDATA and processing
+    decoded (`t="arr&#97;y"` is an array formula; `&#0;` and names XML does not define,
+    such as `&constructor;`, are unreadable markup), comments, CDATA and processing
     instructions skipped, every prefix resolved through the bindings in scope. A start tag
-    is rewritten with its other attributes kept as written. Namespace normalisation strips
-    a root prefix only when every element in that namespace uses it and nothing rebinds
-    it; markup the reader cannot read is left unchanged, and the edit is not made.
-  - Acceptance (`apps/sheets/tests/stale-formulas.test.ts`) `follows every formula that
-reads a changed cell, across sheets and spill ranges`, `leaves formulas that read nothing
-changed`, `counts an edited formula cell itself as changed`, `counts a formula it cannot
-trace as reading every change`, `reads whole columns and rows`;
-    (`apps/sheets/tests/formula-cache-save.test.ts`) `a workbook with an array formula
-never gets the fallback value of its dependent`, `a formula reading an edited cell in an
-array workbook loses its stored value`, `a recovery capture gives no result either, only
-forgets the changed ones`, `a value typed over the last array, with the fallback
-recalculation, leaves its readers to Excel`, `an array without a result, text or not, in a
-plain or prefixed part, gives no reader a result`, `a data table, however its type is
-spelt, leaves every changed-or-not formula to Excel`, `without arrays, a formula over a
-function the engine lacks gives its readers no result`, `without arrays, the formulas an
-edit changes get the engine result and the others keep theirs`, `a workbook with array
-formulas gets no recalculated value: untouched formulas keep theirs`;
-    (`apps/sheets/tests/bridge-engine.test.ts`) `a save that changes what a formula reads,
-with an array or the fallback recalculation, leaves it no value`, `a save or recovery
-capture never writes a recalculated value over an array or data-table formula, nor the
-fallback value of what reads it`;
-    (`packages/xlsx-gateway/tests/xml-attribute-edits.test.ts`) `replaces a single-quoted
-type rather than writing a second one`, `removes the value and its type for no result`,
-    `never touches an array or data-table formula, however its type is spelled`, `sets the
-real calcPr, never one in a comment`, `sets a calcPr in a locally bound prefix, never
-adding a second one`, `adds a calcPr in the root element prefix when the workbook has
-none`, `leaves markup it cannot read unchanged, and says the flag is not set`, `normalizes
-a root prefix bound in single quotes`, `leaves a part alone where the prefix is bound to
-another namespace inside`, `binds r: once on the root, whatever quotes the input used`;
+    is rewritten with its other attributes kept as written, and a cell's children are
+    written in CT_Cell order (`f`, `v`, `is`, `extLst`). Namespace normalisation strips a
+    root prefix only when every element in that namespace uses it, nothing rebinds it and
+    no unprefixed element sits outside it (an unprefixed element of an extension would
+    otherwise move into the SpreadsheetML namespace); it rewrites tags by their positions
+    from the reader, never inside a comment, CDATA section or processing instruction.
+    Markup the reader cannot read is left unchanged, and the edit is not made.
+  - Acceptance (`packages/xlsx-gateway/tests/formula-results.test.ts`) `a changed save
+strips every formula's value and type, shared followers included`, `the cells of an
+array or data-table range lose their values too`, `values in comments, CDATA and other
+namespaces are not cells`, `a strict-namespace worksheet loses its formula values the
+same way`, `a cell without an r attribute is placed by its position in the row`, `markup
+the reader cannot read is left unchanged and reported`, `calcPr is created in schema
+order, after externalReferences and definedNames`, `a strict-namespace workbook gets
+fullCalcOnLoad`, `a manual calculation mode is kept with fullCalcOnLoad set`;
+    (`apps/sheets/tests/formula-results-save.test.ts`) `an edited save leaves every
+formula in every sheet without a value`, `a style-only save keeps every stored value
+byte for byte`, `a recovery capture follows the same rule`, `an unrelated edit never
+turns Excel's total into an engine value`, `a split save that changed values in its first
+phase strips them after its last`;
+    (`apps/sheets/tests/office-fixtures.test.ts`) `a saved workbook with one value changed
+holds no formula value, and a style-only save keeps them all` (every corpus file, no
+    allow-list);
+    (`packages/xlsx-gateway/tests/xml-attribute-edits.test.ts`) `a recovery save of a cell
+with a single-quoted r writes one r`, `overwriting an array anchor removes its former
+spill cells`, `overwriting a shared-formula master gives each follower its own formula`,
+    `a refreshed cell keeps CT_Cell child order`, `a processing instruction before the root is
+left alone`, `an unprefixed element of another namespace keeps the part unnormalized`,
+    `sets the real calcPr, never one in a comment`, `sets a calcPr in a locally bound prefix,
+never adding a second one`, `adds a calcPr in the root element prefix when the workbook
+has none`, `leaves markup it cannot read unchanged, and says the flag is not set`,
+    `normalizes a root prefix bound in single quotes`, `leaves a part alone where the prefix
+is bound to another namespace inside`, `binds r: once on the root, whatever quotes the
+input used`;
+    (`packages/cli/tests/xlsx-recalculation.test.ts`) `sheet apply leaves every formula
+without a value and sets fullCalcOnLoad`, `a style-only apply keeps every stored value`,
+    `a manual-calculation workbook gets the manual_calculation note`;
     (`packages/platform/tests/xml-tag.test.ts`) the tag reader's own tests.
   - **Excel still recalculates:** every edited save already sets
     `<calcPr fullCalcOnLoad="1">` and drops `xl/calcChain.xml` (with its content type
