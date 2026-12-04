@@ -395,6 +395,7 @@
     "music": {
       "options": {
         "abc": "value",
+        "allow-missing-fonts": "switch",
         "anchors": "value",
         "apply": "switch",
         "bar": "value",
@@ -911,6 +912,9 @@
       }
     },
     "music_render": {
+      "allow_missing_fonts": {
+        "type": "boolean"
+      },
       "bits": {
         "maximum": 9007199254740991,
         "minimum": 0,
@@ -28331,6 +28335,9 @@
         "readOnlyHint": false
       },
       "params": {
+        "allow_missing_fonts": {
+          "type": "boolean"
+        },
         "bits": {
           "maximum": 9007199254740991,
           "minimum": 0,

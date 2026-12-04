@@ -21,7 +21,7 @@ import {
   type VoiceNo,
   type WrittenAlter,
 } from '@gladoffice/music-core'
-import { isRest, type Clef, type StaffEvent } from './staff-events'
+import { beatKey, isRest, type Clef, type StaffEvent } from './staff-events'
 
 /** Accompaniment notes: a lighter document ink, the same in both themes and in exports. */
 export const LIGHT_INK = '#5c5c5c'
@@ -249,13 +249,12 @@ export function reserveLyricRooms(
   width: number,
 ): void {
   // the widest room at each beat with words, and a notehead's room for each other beat of
-  // the voices with words (the staves without words share those beats)
+  // any voice (a faster voice without words needs its columns too)
   const widest = new Map<number, number>()
   const bare = new Set<number>()
   for (const { rooms, starts } of voices) {
-    if (!rooms.some((r) => r.left)) continue
     rooms.forEach((r, i) => {
-      const at = starts[i]!
+      const at = beatKey(starts[i]!)
       if (r.left) widest.set(at, Math.max(widest.get(at) ?? 0, r.left + r.right))
       else bare.add(at)
     })
@@ -263,7 +262,8 @@ export function reserveLyricRooms(
   for (const at of widest.keys()) bare.delete(at)
   const words = [...widest.values()].reduce((sum, w) => sum + w, 0)
   if (!words) return
-  const heads = NOTE_ROOM * (1 + bare.size)
+  // VexFlow pads every beat's column on both sides (TickContext padding 1)
+  const heads = NOTE_ROOM * (1 + bare.size) + 2 * widest.size
   const fit = Math.max(0, Math.min(1, (width - heads) / words))
   for (const { notes, rooms } of voices) reserve(notes, rooms, fit)
 }

@@ -19,6 +19,7 @@ import {
 import type { BarSpec, DrawnBar, StaffSpec, SystemSpec } from './notation'
 import { lyricRoom, settleLyrics } from './lyric-text'
 import {
+  beatKey,
   CLEF_TOP,
   drumStroke,
   fromNote,
@@ -124,35 +125,52 @@ export function sectionNotation(doc: MusicDoc, section: Section, tempo = false) 
   })
 }
 
+/** A note's own room in a bar: its rhythmic space, a chord's extra width. */
+const noteSpace = (e: StaffEvent) =>
+  SPACE[e.dur.base]! * (e.grace ? 0.65 : 1) * (e.dur.dots ? 1.15 : 1) +
+  (e.pitches && e.pitches.length > 1 ? 6 : 0)
+
 function natural(bar: FlowBar): number {
   const rhythm = Math.max(
     0,
     ...bar.events.map((events) =>
       Math.max(
         0,
-        ...staffVoices(events).map((v) => {
-          const timed = timeStaff(events, v)
-          // a sung note is at least as wide as its widest syllable (Lyrics on the score)
-          const sung = timed.map(({ event: e }) =>
-            isRest(e) || e.grace ? { lyric: undefined } : e,
-          )
-          const room = sung.some((e) => e.lyric?.length) ? lyricRoom(sung) : []
-          return timed.reduce(
-            (sum, { event: e }, i) =>
-              sum +
-              Math.max(
-                SPACE[e.dur.base]! * (e.grace ? 0.65 : 1) * (e.dur.dots ? 1.15 : 1),
-                (room[i]?.left ?? 0) + (room[i]?.right ?? 0),
-              ) +
-              (e.pitches && e.pitches.length > 1 ? 6 : 0),
-            0,
-          )
-        }),
+        ...staffVoices(events).map((v) =>
+          timeStaff(events, v).reduce((sum, { event: e }) => sum + noteSpace(e), 0),
+        ),
       ),
     ),
   )
   // A sparse long bar still occupies more rhythmic space than a pickup or a 3/4 bar.
-  return 28 + Math.max(rhythm, (34 * bar.ticks) / TICKS_PER_QUARTER)
+  return 28 + Math.max(rhythm, sungBeats(bar), (34 * bar.ticks) / TICKS_PER_QUARTER)
+}
+
+/**
+ * A bar with words (Lyrics on the score): staves and voices share its beats, so each beat
+ * is as wide as its widest note or syllable there, counted once; 0 for a bar without words.
+ */
+function sungBeats(bar: FlowBar): number {
+  const beats = new Map<string, number>()
+  let words = false
+  for (const events of bar.events)
+    for (const v of staffVoices(events)) {
+      const timed = timeStaff(events, v)
+      const sung = timed.map(({ event: e }) => (isRest(e) || e.grace ? { lyric: undefined } : e))
+      const room = sung.some((e) => e.lyric?.length) ? lyricRoom(sung) : []
+      if (room.length) words = true
+      const graces = new Map<number, number>()
+      timed.forEach(({ event: e, start }, i) => {
+        // grace notes have their own columns before their beat
+        const at = beatKey(start)
+        const g = e.grace ? (graces.get(at) ?? 0) + 1 : 0
+        graces.set(at, g)
+        const key = `${at}/${g}`
+        const need = Math.max(noteSpace(e), (room[i]?.left ?? 0) + (room[i]?.right ?? 0))
+        beats.set(key, Math.max(beats.get(key) ?? 0, need))
+      })
+    }
+  return words ? [...beats.values()].reduce((sum, w) => sum + w, 0) : 0
 }
 
 /** A notes track's staff events in one bar; a drum voice's notes become kit strokes. */

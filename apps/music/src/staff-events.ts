@@ -97,6 +97,9 @@ export function timeStaff(events: StaffEvent[], voice: VoiceNo = 1) {
   }))
 }
 
+/** A beat's key: tuplet starts are fractions, so one beat in two voices may differ in the last bits. */
+export const beatKey = (start: number) => Math.round(start * 1000) / 1000
+
 /** Every voice's events in time order (voice order at one start), graces included. */
 export const timeOrder = (events: StaffEvent[]) =>
   staffVoices(events)
