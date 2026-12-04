@@ -835,6 +835,8 @@ export async function applyAudioOps(
   given: readonly unknown[],
   env: AudioOpEnv = {},
 ): Promise<AudioOpsResult> {
+  // a read-only document refuses before anything loads (the step checks it again)
+  if (doc.readOnly) return readOnly(canonicalAudioOps(given))
   const prepared = await prepareAudioOps(given, env)
   return 'failure' in prepared
     ? prepared
@@ -850,7 +852,6 @@ export async function prepareAudioOps(
   env: AudioOpEnv = {},
 ): Promise<{ failure: OpFailure } | { ops: AudioOp[]; modules: AudioOpModules }> {
   const rawOps = canonicalAudioOps(given)
-  if (doc.readOnly) return readOnly(rawOps)
   if (!rawOps.length)
     return {
       failure: { index: 0, op: '?', error: 'ops: give at least one op', reason: 'op_rejected' },
