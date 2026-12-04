@@ -294,12 +294,9 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
     let notEvaluated: NotEvaluated | undefined
     let warnings: Warning[] | undefined
     // a workbook with array formulas gets no recomputed result: its formulas show what it
-    // stores. The read's own sheet is always checked (a stored value may be stale after an
-    // edit even where every formula has one); every sheet only before something is
-    // recomputed, so a read of stored values indexes no other tab
-    let arrays = await arrayFormulaCells(client, wb, [meta])
-    if (pending.length && !arrays.length && wb.sheets.length > 1)
-      arrays = await arrayFormulaCells(client, wb)
+    // stores, and the read warns even where every one is stored (a value may be stale after
+    // an edit, also one read from an array on another sheet), so every sheet is checked
+    const arrays = await arrayFormulaCells(client, wb)
     if (arrays.length) warnings = [arrayFormulasWarning(arrays, 'read')]
     else if (pending.length) {
       const box = boundingBox(pending)

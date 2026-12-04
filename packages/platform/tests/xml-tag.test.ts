@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { attributeValue, readXmlTags, rewriteStartTag } from '../src/xml-tag'
+
+const MAIN = 'urn:main'
+
+describe('readXmlTags', () => {
+  it('reads attributes in either quote style and decodes their references', () => {
+    const tags = readXmlTags(`<c r='A1' t="arr&#97;y" s = "1&amp;2"/>`)!
+    expect(tags).toHaveLength(1)
+    const [c] = tags
+    expect(c?.kind).toBe('start')
+    expect(c?.selfClosing).toBe(true)
+    expect(attributeValue(c!, 'r')).toBe('A1')
+    expect(attributeValue(c!, 't')).toBe('array')
+    expect(attributeValue(c!, 's')).toBe('1&2')
+  })
+
+  it('skips comments, CDATA, processing instructions and the doctype', () => {
+    const tags = readXmlTags(
+      `<?xml version="1.0"?><!DOCTYPE x><w><!-- <calcPr/> --><![CDATA[<calcPr/>]]><calcPr a="1"/></w>`,
+    )!
+    expect(tags.filter((tag) => tag.local === 'calcPr')).toHaveLength(1)
+  })
+
+  it('resolves each element namespace through the bindings in scope', () => {
+    const tags = readXmlTags(
+      `<x:w xmlns:x='${MAIN}'><x:a/><x:b xmlns:x="urn:other"><x:c/></x:b><x:d/></x:w>`,
+    )!
+    const starts = tags.filter((tag) => tag.kind === 'start')
+    expect(starts.map((tag) => [tag.local, tag.namespace])).toEqual([
+      ['w', MAIN],
+      ['a', MAIN],
+      ['b', 'urn:other'],
+      ['c', 'urn:other'],
+      ['d', MAIN],
+    ])
+  })
+
+  it('answers null for markup it cannot read', () => {
+    expect(readXmlTags('<a b="1></a>')).toBeNull()
+    expect(readXmlTags('<a><!-- open </a>')).toBeNull()
+    expect(readXmlTags('<a></b>')).toBeNull()
+    expect(readXmlTags('<a b="1" b="2"/>')).toBeNull()
+  })
+})
+
+describe('rewriteStartTag', () => {
+  it('replaces, removes and adds attributes and keeps the others as written', () => {
+    const xml = `<w><c r='A1' t='str' s="2"><v>x</v></c></w>`
+    const c = readXmlTags(xml)!.find((tag) => tag.local === 'c')!
+    expect(rewriteStartTag(xml, c, { t: null })).toBe(`<w><c r='A1' s="2"><v>x</v></c></w>`)
+    expect(rewriteStartTag(xml, c, { t: 'e', cm: '1' })).toBe(
+      `<w><c r='A1' t="e" s="2" cm="1"><v>x</v></c></w>`,
+    )
+    expect(rewriteStartTag(xml, c, { s: 'a"<&' })).toBe(
+      `<w><c r='A1' t='str' s="a&quot;&lt;&amp;"><v>x</v></c></w>`,
+    )
+  })
+
+  it('keeps a self-closing tag self-closing', () => {
+    const xml = `<calcPr calcId="1" fullCalcOnLoad='0' />`
+    const tag = readXmlTags(xml)![0]!
+    expect(rewriteStartTag(xml, tag, { fullCalcOnLoad: '1' })).toBe(
+      `<calcPr calcId="1" fullCalcOnLoad="1" />`,
+    )
+  })
+})

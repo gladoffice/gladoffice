@@ -123,10 +123,9 @@ async function sheetFormulaCells(
 export async function arrayFormulaCells(
   client: XlsxEngineClient,
   wb: { sessionId: string; sheets: readonly { id: string; name: string }[] },
-  sheets: readonly { id: string; name: string }[] = wb.sheets,
 ): Promise<string[]> {
   const out: string[] = []
-  for (const sheet of sheets)
+  for (const sheet of wb.sheets)
     for (const cell of await checkedFormulaCells(client, wb.sessionId, sheet, out))
       if (cell.arrayRef) out.push(a1(sheet.name, cell))
   return out

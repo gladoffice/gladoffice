@@ -42,7 +42,13 @@ import {
 } from './xlsx-pivot-add'
 import type { SheetFilterState } from './xlsx-filter'
 import { applyFilterState } from './xlsx-filter'
-import { normalizeOoxmlPartPrefix } from './xlsx-namespace'
+import { normalizeOoxmlPartPrefix, SPREADSHEETML_NAMESPACE } from './xlsx-namespace'
+import {
+  attributeValue,
+  readXmlTags,
+  rewriteStartTag,
+  type XmlTag,
+} from '@gladoffice/platform/xml-tag'
 import type { SheetAllocation, SheetEditPlan, SheetElement } from './xlsx-sheets'
 import {
   addWorksheetOverride,
@@ -2154,45 +2160,56 @@ function findCell(xml: string, address: string): RegExpExecArray | null {
  * left alone — the recalc overlay only ever names formula cells, and a cell the user
  * turned into a literal must keep the literal.
  */
-function patchFormulaCachedValue(
-  worksheetXml: string,
-  address: string,
+export function patchFormulaCachedValue(
+  cellXml: string,
+  _address: string,
   value: FormulaCachedValue,
 ): string {
-  // A self-closing <c/> has no formula to keep; it must match itself rather
-  // than run on into the next cell.
-  const cellPattern = new RegExp(`<c\\b([^>]*?)\\br="${address}"([^>]*?)(?:/>|>([\\s\\S]*?)</c>)`)
-  const existing = cellPattern.exec(worksheetXml)
-  if (!existing || existing[3] === undefined) return worksheetXml
-  const body = existing[3] ?? ''
-  if (!/<f[\s/>]/.test(body)) return worksheetXml
-  // GladOffice: array and data-table formulas keep what the file stores (a recalculated
-  // value there would hide an array saved without a result from the app's save guard)
-  if (/<f\b[^>]*\st\s*=\s*(["'])(?:array|dataTable)\1/.test(body)) return worksheetXml
-  const attrs = `${existing[1] ?? ''}${existing[2] ?? ''}`
+  // GladOffice: one cell read with the tag reader (@gladoffice/platform/xml-tag), so a
+  // single-quoted type is replaced, never written twice (`t='str' t="str"`), and an array
+  // or data-table formula is recognised however its type is spelled (`t="arr&#97;y"`).
+  // Markup it cannot read is left as it is.
+  const tags = readXmlTags(cellXml)
+  const cell = tags?.[0]
+  // A self-closing <c/> has no formula to keep.
+  if (!tags || cell?.local !== 'c' || cell.selfClosing || tags.at(-1)?.end !== cellXml.length)
+    return cellXml
+  const children = tags.filter((tag) => tag.depth === 1 && tag.kind === 'start')
+  const formula = children.find((tag) => tag.local === 'f')
+  if (!formula) return cellXml
+  // array and data-table formulas keep what the file stores
+  const kind = attributeValue(formula, 't')
+  if (kind === 'array' || kind === 'dataTable' || cellXml.includes('<!--')) return cellXml
   // Formula results carry t="str" for text, t="e" for an engine-typed error,
   // no t (numeric default) otherwise; booleans use t="b" with 1/0. A null
   // result drops the cached value entirely.
-  const numeric = typeof value === 'number' && Number.isFinite(value)
-  const stripped = attrs.replace(/\st="[^"]*"/g, '')
-  let typeAttr = ''
+  let type: string | null = null
   let valueXml = ''
-  if (numeric) {
+  if (typeof value === 'number' && Number.isFinite(value)) {
     valueXml = `<v>${value}</v>`
   } else if (typeof value === 'boolean') {
-    typeAttr = ' t="b"'
+    type = 'b'
     valueXml = `<v>${value ? 1 : 0}</v>`
   } else if (typeof value === 'object' && value !== null) {
-    typeAttr = ' t="e"'
+    type = 'e'
     valueXml = `<v>${escapeCellText(value.error)}</v>`
   } else if (value !== null && value !== undefined && value !== '') {
-    typeAttr = ' t="str"'
+    type = 'str'
     valueXml = `<v>${escapeCellText(String(value))}</v>`
   }
   // Keep <f> (and any other children apart from the cached value) verbatim.
-  const kept = body.replace(/<v\b[^>]*\/>|<v\b[^>]*>[\s\S]*?<\/v>/g, '')
-  const replacement = `<c r="${address}"${stripped}${typeAttr}>${kept}${valueXml}</c>`
-  return worksheetXml.replace(cellPattern, () => replacement)
+  const close = tags.at(-1)!
+  let body = ''
+  let at = cell.end
+  for (const child of children.filter((tag) => tag.local === 'v')) {
+    body += cellXml.slice(at, child.start)
+    at = child.selfClosing
+      ? child.end
+      : tags.find((tag) => tag.kind === 'end' && tag.depth === 1 && tag.start > child.start)!.end
+  }
+  body += cellXml.slice(at, close.start)
+  const start = rewriteStartTag(cellXml.slice(0, cell.end), cell, { t: type })
+  return `${start}${body}${valueXml}${cellXml.slice(close.start)}`
 }
 
 /// Row number (1-based, as in <row r=…>) → column (0-based) → the pending
@@ -2834,19 +2851,57 @@ function serializeRunProperties(run: WorkbookRichRun): string {
 /** `xl/workbook.xml` asking Excel to recalculate every formula on open (also the CLI's, for a
  * save that touched no part: a workbook with array formulas, xlsx-write.ts). */
 export function ensureFullCalcOnLoad(workbookXml: string): string {
-  // GladOffice: an existing flag in either quote style is replaced, never written twice
-  // (`fullCalcOnLoad='0'` became `fullCalcOnLoad='0' fullCalcOnLoad="1"`)
-  const calcPr = /<calcPr\b((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?>)/.exec(workbookXml)
+  // GladOffice: read with the tag reader (@gladoffice/platform/xml-tag): the workbook's
+  // own calcPr, by namespace and in either quote style, never one in a comment; markup it
+  // cannot read is left unchanged, and `hasFullCalcOnLoad` then says the flag is not set.
+  const tags = readXmlTags(workbookXml)
+  const root = tags?.[0]
+  if (!tags || root?.local !== 'workbook' || root.namespace !== SPREADSHEETML_NAMESPACE)
+    return workbookXml
+  const own = (local: string) =>
+    tags.find(
+      (tag) =>
+        tag.kind === 'start' &&
+        tag.depth === 1 &&
+        tag.local === local &&
+        tag.namespace === SPREADSHEETML_NAMESPACE,
+    )
+  const calcPr = own('calcPr')
   if (calcPr) {
-    const attributes = calcPr[1] ?? ''
-    if (/\sfullCalcOnLoad\s*=\s*(["'])1\1/.test(attributes)) return workbookXml
-    const cleaned = attributes.replace(/\s+fullCalcOnLoad\s*=\s*(?:"[^"]*"|'[^']*')/g, '')
-    return workbookXml.replace(calcPr[0], () => `<calcPr${cleaned} fullCalcOnLoad="1"${calcPr[2]}`)
+    if (calcFlagSet(calcPr)) return workbookXml
+    return rewriteStartTag(workbookXml, calcPr, { fullCalcOnLoad: '1' })
   }
-  // Schema order places calcPr after definedNames (or after sheets).
-  const anchor = workbookXml.includes('</definedNames>') ? '</definedNames>' : '</sheets>'
-  if (!workbookXml.includes(anchor)) return workbookXml
-  return workbookXml.replace(anchor, `${anchor}<calcPr fullCalcOnLoad="1"/>`)
+  // Schema order places calcPr after definedNames (or after sheets), in the root's prefix.
+  const anchor = own('definedNames') ?? own('sheets')
+  if (!anchor) return workbookXml
+  const at = anchor.selfClosing
+    ? anchor.end
+    : tags.find((tag) => tag.kind === 'end' && tag.depth === 1 && tag.start > anchor.start)!.end
+  const name = root.prefix === undefined ? 'calcPr' : `${root.prefix}:calcPr`
+  return `${workbookXml.slice(0, at)}<${name} fullCalcOnLoad="1"/>${workbookXml.slice(at)}`
+}
+
+/** Whether `xl/workbook.xml` asks Excel to recalculate every formula on open. */
+export function hasFullCalcOnLoad(workbookXml: string): boolean {
+  const tags = readXmlTags(workbookXml)
+  const calcPr = tags?.find(
+    (tag) =>
+      tag.kind === 'start' &&
+      tag.depth === 1 &&
+      tag.local === 'calcPr' &&
+      tag.namespace === SPREADSHEETML_NAMESPACE,
+  )
+  return (
+    tags?.[0]?.local === 'workbook' &&
+    tags[0].namespace === SPREADSHEETML_NAMESPACE &&
+    calcPr !== undefined &&
+    calcFlagSet(calcPr)
+  )
+}
+
+const calcFlagSet = (calcPr: XmlTag) => {
+  const flag = attributeValue(calcPr, 'fullCalcOnLoad')?.trim()
+  return flag === '1' || flag === 'true'
 }
 
 function parseA1Column(address: string): number {

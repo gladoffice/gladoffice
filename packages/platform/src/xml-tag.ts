@@ -1,0 +1,225 @@
+// SPDX-License-Identifier: Apache-2.0
+// XML tags read with their attributes and namespaces, and one start tag rewritten: the one
+// helper for attribute edits in OOXML parts (docs/spec/editors/spreadsheet.md, XML edits).
+// Attributes in either quote style, character references decoded, comments, CDATA,
+// processing instructions and the doctype skipped, every prefix resolved through the
+// bindings in scope. Markup it cannot read is null, so the caller leaves the part alone.
+import { escapeMarkup } from './escape'
+
+export interface XmlAttribute {
+  readonly name: string
+  /** the value with its character references decoded */
+  readonly value: string
+  /** where the attribute's leading whitespace starts, and where its closing quote ends */
+  readonly from: number
+  readonly to: number
+}
+
+export interface XmlTag {
+  readonly kind: 'start' | 'end'
+  /** `<` and just past `>` */
+  readonly start: number
+  readonly end: number
+  readonly name: string
+  readonly prefix: string | undefined
+  readonly local: string
+  /** the namespace the element is in, by the bindings in scope; undefined when unbound */
+  readonly namespace: string | undefined
+  readonly attributes: readonly XmlAttribute[]
+  readonly selfClosing: boolean
+  /** elements around it (the root is at depth 0) */
+  readonly depth: number
+  /** just past the name, where the attributes start */
+  readonly nameEnd: number
+}
+
+const XML_NAMESPACE = 'http://www.w3.org/XML/1998/namespace'
+const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
+const SPACE = /\s/
+
+function decode(value: string): string | null {
+  let failed = false
+  const out = value.replace(/&([^;&]*);?/g, (whole, body: string) => {
+    if (!whole.endsWith(';')) return ((failed = true), whole)
+    if (body in NAMED) return NAMED[body]!
+    const code = /^#x([0-9a-f]+)$/i.exec(body)
+      ? parseInt(body.slice(2), 16)
+      : /^#[0-9]+$/.test(body)
+        ? parseInt(body.slice(1), 10)
+        : NaN
+    if (!Number.isInteger(code) || code > 0x10ffff) return ((failed = true), whole)
+    return String.fromCodePoint(code)
+  })
+  return failed ? null : out
+}
+
+function split(name: string): { prefix: string | undefined; local: string } {
+  const colon = name.indexOf(':')
+  return colon < 0
+    ? { prefix: undefined, local: name }
+    : { prefix: name.slice(0, colon), local: name.slice(colon + 1) }
+}
+
+/** Every start and end tag in document order; null when the markup cannot be read (an
+ * unclosed tag, quote, comment or section, a repeated attribute, unbalanced elements). */
+export function readXmlTags(xml: string): XmlTag[] | null {
+  const tags: XmlTag[] = []
+  const open: { name: string; bindings: Map<string, string> }[] = []
+  const resolve = (prefix: string | undefined, own: Map<string, string>): string | undefined => {
+    if (prefix === 'xml') return XML_NAMESPACE
+    const key = prefix ?? ''
+    if (own.has(key)) return own.get(key) || undefined
+    for (let index = open.length - 1; index >= 0; index -= 1) {
+      const bound = open[index]!.bindings.get(key)
+      if (bound !== undefined) return bound || undefined
+    }
+    return undefined
+  }
+  const skip = (at: number, opener: string, closer: string): number | null => {
+    if (!xml.startsWith(opener, at)) return at
+    const close = xml.indexOf(closer, at + opener.length)
+    return close < 0 ? null : close + closer.length
+  }
+  let at = 0
+  for (;;) {
+    at = xml.indexOf('<', at)
+    if (at < 0) break
+    let next: number | null = at
+    for (const [opener, closer] of [
+      ['<!--', '-->'],
+      ['<![CDATA[', ']]>'],
+      ['<?', '?>'],
+    ] as const) {
+      next = skip(at, opener, closer)
+      if (next !== at) break
+    }
+    if (next === null) return null
+    if (next !== at) {
+      at = next
+      continue
+    }
+    if (xml.startsWith('<!', at)) {
+      // a doctype, with an internal subset in brackets when it has one
+      const bracket = xml.indexOf('[', at)
+      const close = xml.indexOf('>', at)
+      if (close < 0) return null
+      const end = bracket >= 0 && bracket < close ? xml.indexOf(']>', bracket) : close - 1
+      if (end < 0) return null
+      at = end + 2
+      continue
+    }
+    const closing = xml[at + 1] === '/'
+    let cursor = at + (closing ? 2 : 1)
+    const nameStart = cursor
+    while (cursor < xml.length && !SPACE.test(xml[cursor]!) && !'/>'.includes(xml[cursor]!))
+      cursor += 1
+    const name = xml.slice(nameStart, cursor)
+    if (name === '') return null
+    const nameEnd = cursor
+    const attributes: XmlAttribute[] = []
+    let selfClosing = false
+    for (;;) {
+      const from = cursor
+      while (cursor < xml.length && SPACE.test(xml[cursor]!)) cursor += 1
+      if (cursor >= xml.length) return null
+      if (xml[cursor] === '>') break
+      if (xml.startsWith('/>', cursor) && !closing) {
+        selfClosing = true
+        cursor += 1
+        break
+      }
+      if (closing) return null
+      const attributeStart = cursor
+      while (cursor < xml.length && !SPACE.test(xml[cursor]!) && !'=/>'.includes(xml[cursor]!))
+        cursor += 1
+      const attributeName = xml.slice(attributeStart, cursor)
+      while (cursor < xml.length && SPACE.test(xml[cursor]!)) cursor += 1
+      if (attributeName === '' || xml[cursor] !== '=') return null
+      cursor += 1
+      while (cursor < xml.length && SPACE.test(xml[cursor]!)) cursor += 1
+      const quote = xml[cursor]
+      if (quote !== '"' && quote !== "'") return null
+      const close = xml.indexOf(quote, cursor + 1)
+      if (close < 0) return null
+      const raw = xml.slice(cursor + 1, close)
+      const value = raw.includes('<') ? null : decode(raw)
+      if (value === null || attributes.some((other) => other.name === attributeName)) return null
+      cursor = close + 1
+      attributes.push({ name: attributeName, value, from, to: cursor })
+    }
+    const end = cursor + 1
+    const { prefix, local } = split(name)
+    if (closing) {
+      const top = open.pop()
+      if (top?.name !== name) return null
+      tags.push({
+        kind: 'end',
+        start: at,
+        end,
+        name,
+        prefix,
+        local,
+        namespace: resolve(prefix, top.bindings),
+        attributes,
+        selfClosing: false,
+        depth: open.length,
+        nameEnd,
+      })
+    } else {
+      const bindings = new Map<string, string>()
+      for (const attribute of attributes) {
+        if (attribute.name === 'xmlns') bindings.set('', attribute.value)
+        else if (attribute.name.startsWith('xmlns:'))
+          bindings.set(attribute.name.slice(6), attribute.value)
+      }
+      tags.push({
+        kind: 'start',
+        start: at,
+        end,
+        name,
+        prefix,
+        local,
+        namespace: resolve(prefix, bindings),
+        attributes,
+        selfClosing,
+        depth: open.length,
+        nameEnd,
+      })
+      if (!selfClosing) open.push({ name, bindings })
+    }
+    at = end
+  }
+  return open.length === 0 ? tags : null
+}
+
+/** An attribute's decoded value, by its name as written. */
+export function attributeValue(tag: XmlTag, name: string): string | undefined {
+  return tag.attributes.find((attribute) => attribute.name === name)?.value
+}
+
+/**
+ * `xml` with one start tag rewritten: each attribute named in `changes` set to its value
+ * (in place, or added at the end) or removed (null); every other attribute stays as written.
+ */
+export function rewriteStartTag(
+  xml: string,
+  tag: XmlTag,
+  changes: Readonly<Record<string, string | null>>,
+): string {
+  const written = (name: string, value: string) => ` ${name}="${escapeMarkup(value)}"`
+  let out = xml.slice(tag.start, tag.nameEnd)
+  const done = new Set<string>()
+  for (const attribute of tag.attributes) {
+    if (!Object.hasOwn(changes, attribute.name)) {
+      out += xml.slice(attribute.from, attribute.to)
+      continue
+    }
+    done.add(attribute.name)
+    const value = changes[attribute.name]
+    if (value !== null && value !== undefined) out += written(attribute.name, value)
+  }
+  for (const [name, value] of Object.entries(changes))
+    if (!done.has(name) && value !== null) out += written(name, value)
+  const tail = tag.attributes.at(-1)?.to ?? tag.nameEnd
+  return xml.slice(0, tag.start) + out + xml.slice(tail, tag.end) + xml.slice(tag.end)
+}

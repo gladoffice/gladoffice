@@ -65,10 +65,9 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
     let formulas = 0
     let notEvaluated: NotEvaluated | undefined
     // a workbook with array formulas gets no recomputed result: its formulas show what it
-    // stores, and the export warns even where every one is stored (it may be stale). The
-    // exported sheet is always checked; the others only before a formula is recomputed
-    let arrays = await arrayFormulaCells(client, wb, [meta])
-    let checkedAll = wb.sheets.length === 1
+    // stores, and the export warns even where every one is stored (it may be stale, also one
+    // read from an array on another sheet), so every sheet is checked
+    const arrays = await arrayFormulaCells(client, wb)
     if (meta.rowCount > 0 && meta.columnCount > 0) {
       const whole = {
         startRow: 0,
@@ -94,11 +93,6 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
           const styleIndex = c.styleIndex ?? rowStyles.get(c.row) ?? columnStyles.get(c.column)
           const format = styleIndex === undefined ? undefined : styles[styleIndex]?.numberFormat
           grid[c.row - band.startRow]![c.column] = displayText(c.value, format, date1904)
-        }
-        // every sheet is checked once, and only before something is recomputed
-        if (pending.length && !arrays.length && !checkedAll) {
-          arrays = await arrayFormulaCells(client, wb)
-          checkedAll = true
         }
         if (pending.length && !arrays.length) {
           const evaluated = await recalcRangeForRead(

@@ -108,7 +108,7 @@ export async function withSheetFile<T>(
 }
 
 /** The issues a person should check (a git merge the text could not see), for a result. */
-const reviewIssues =(files: GladsheetFiles): GladsheetIssue[] =>
+const reviewIssues = (files: GladsheetFiles): GladsheetIssue[] =>
   checkGladsheet(files).filter((i) => i.severity === 'review')
 
 /**

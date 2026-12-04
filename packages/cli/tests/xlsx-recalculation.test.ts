@@ -414,7 +414,7 @@ it('a metadata-only apply over a formula index too large to check still sets ful
   })
 }, 120_000)
 
-it('a read of one sheet checks that sheet for array formulas, and every sheet only before it recomputes', async () => {
+it('a read of one sheet warns when any sheet holds an array formula, its cached values included', async () => {
   const dir = tempDir()
   const input = join(dir, 'input.json')
   const file = join(dir, 'book.xlsx')
@@ -422,7 +422,7 @@ it('a read of one sheet checks that sheet for array formulas, and every sheet on
     input,
     JSON.stringify({
       sheets: [
-        { name: 'Summary', rows: [[1, '=A1+1']] },
+        { name: 'Summary', rows: [[1, '=Archive!B1+1']] },
         { name: 'Archive', rows: [[5, '=A1*2']] },
       ],
     }),
@@ -434,7 +434,8 @@ it('a read of one sheet checks that sheet for array formulas, and every sheet on
       '<c r="B1" cm="1"><f t="array" ref="B1">A1*2</f><v>10</v></c>',
     ),
   )
-  // every formula of Summary is stored: Archive is never indexed for its array
+  // every formula of Summary is stored, but Summary!B1 reads Archive's array, whose stored
+  // value may be stale after an apply: the read and the export warn
   const summary = await run([
     'sheet',
     'read',
@@ -446,8 +447,8 @@ it('a read of one sheet checks that sheet for array formulas, and every sheet on
     '--json',
   ])
   expect(summary.code, summary.stdout).toBe(0)
-  expect(summary.json().detail.rows[0]).toEqual([1, 2])
-  expect(arrayWarnings(summary.json().warnings)).toHaveLength(0)
+  expect(summary.json().detail.rows[0]).toEqual([1, 11])
+  expect(arrayWarnings(summary.json().warnings)).toHaveLength(1)
   const csv = join(dir, 'summary.csv')
   const converted = await run([
     'convert',
@@ -461,7 +462,7 @@ it('a read of one sheet checks that sheet for array formulas, and every sheet on
     '--json',
   ])
   expect(converted.code, converted.stdout).toBe(0)
-  expect(arrayWarnings(converted.json().warnings)).toHaveLength(0)
+  expect(arrayWarnings(converted.json().warnings)).toHaveLength(1)
   const archive = await run([
     'sheet',
     'read',

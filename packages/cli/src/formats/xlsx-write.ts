@@ -15,6 +15,7 @@ import {
   assembleWithJsZip,
   createBufferEntrySource,
   ensureFullCalcOnLoad,
+  hasFullCalcOnLoad,
   planCellEditsToXlsx,
   toA1Address,
   type CellEdit,
@@ -416,7 +417,7 @@ export async function writeWorkbook(
     return {
       ...base,
       cachedValues: false,
-      warning: 'xlsx engine not found; formulas recalculate on open',
+      warning: `xlsx engine not found; ${await recalculatesOnOpen(outputPath)}`,
     }
   }
   try {
@@ -426,11 +427,12 @@ export async function writeWorkbook(
     // wrote without one and sets fullCalcOnLoad (here too when the save touched no part the
     // gateway marks, a metadata-only batch)
     if (arrays.length) {
-      await askFullCalcOnLoad(outputPath)
+      const flagged = await askFullCalcOnLoad(outputPath)
       return {
         ...base,
         cachedValues: false,
         notes: [...notes, arrayFormulasWarning(arrays, 'write')],
+        ...(flagged ? {} : { warning: NOT_FLAGGED }),
       }
     }
     if (formulaCells.length === 0) return { ...base, cachedValues: true }
@@ -534,29 +536,40 @@ export async function writeWorkbook(
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
-    // the results are uncertain: Excel recalculates on open, as the warning says
-    await askFullCalcOnLoad(outputPath).catch(() => undefined)
+    // the results are uncertain: Excel recalculates on open, once the flag is set
     return {
       ...base,
       cachedValues: false,
-      warning: `formula results not cached (${message}); the file is complete and recalculates on open`,
+      warning: `formula results not cached (${message}); the file is complete; ${await recalculatesOnOpen(outputPath)}`,
     }
   }
 }
 
+const NOT_FLAGGED =
+  'the file could not be marked to recalculate on open (its workbook part could not be read); recalculate it in Excel (Ctrl+Alt+F9)'
+
+/** Sets fullCalcOnLoad and says what the file will do on open: only what is true. */
+async function recalculatesOnOpen(outputPath: string): Promise<string> {
+  return (await askFullCalcOnLoad(outputPath).catch(() => false))
+    ? 'formulas recalculate on open'
+    : NOT_FLAGGED
+}
+
 /**
  * The written file asks Excel to recalculate on open, whatever parts the save touched: the
- * workbook part read and written as the gateway's own save does it (prefixes normalised, one
- * attribute writer, every entry deflated as the first write left it).
+ * workbook part read and written as the gateway's own save does it (prefixes normalised, the
+ * tag reader's attribute writer, every entry deflated as the first write left it). True only
+ * when the written part carries the flag.
  */
-async function askFullCalcOnLoad(outputPath: string): Promise<void> {
+async function askFullCalcOnLoad(outputPath: string): Promise<boolean> {
   const bytes = await readFile(outputPath)
   const source = await createBufferEntrySource(bytes)
   const workbook = 'xl/workbook.xml'
-  if (!(await source.has(workbook))) return
+  if (!(await source.has(workbook))) return false
   const before = await source.readText(workbook)
   const after = ensureFullCalcOnLoad(before)
-  if (after === before) return
+  if (!hasFullCalcOnLoad(after)) return false
+  if (after === before) return true
   const plan = {
     replaced: new Map([[workbook, after]]),
     added: new Map<string, string>(),
@@ -566,6 +579,7 @@ async function askFullCalcOnLoad(outputPath: string): Promise<void> {
     touchedEntries: [workbook],
   }
   await writeChecked(outputPath, (await assembleWithJsZip(bytes, plan)).buffer)
+  return true
 }
 
 /** An error result Excel can store (a text result that spells one is rare enough to count). */
