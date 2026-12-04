@@ -252,9 +252,10 @@ it('music score PDF and image set right-to-left lyrics as the editor draws them,
   for (const event of melody) {
     const word = words[i]
     if (!word || event.pitch === null || event.grace) continue
-    event.lyric = [{ text: word[0], ...(word[1] ? { syllabic: word[1] } : {}) }]
+    event.lyric = [{ text: word[0], version: 'und', ...(word[1] ? { syllabic: word[1] } : {}) }]
     i++
   }
+  score.lyrics = { default: 'und', versions: { und: { lang: 'und' } } }
   expect(i).toBe(words.length)
   const svg = new TextDecoder().decode(await exportScore(score, 'svg', options(undefined, false)))
   for (const text of ['سـ', 'ـنة', 'יום', 'מח,'])
@@ -272,7 +273,8 @@ const sung = (texts: string[]) => {
   let i = 0
   for (const event of score.sections.flatMap((s) => s.bars.flatMap((b) => b.notes.melody ?? [])))
     if (texts[i] !== undefined && event.pitch !== null && !event.grace)
-      event.lyric = [{ text: texts[i++]! }]
+      event.lyric = [{ text: texts[i++]!, version: 'und' }]
+  score.lyrics = { default: 'und', versions: { und: { lang: 'und' } } }
   return score
 }
 

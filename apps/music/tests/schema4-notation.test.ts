@@ -41,6 +41,8 @@ function score(bars: Bar[], preset?: InstrumentPreset) {
   const doc = newScore()
   doc.global.bpm = 120
   doc.sections = [{ id: 'a', name: 'A', bars }]
+  // the syllables of these scores are in one version, `en`, the one the score shows
+  doc.lyrics = { default: 'en', versions: { en: { lang: 'en' } } }
   if (preset) doc.tracks.find((t) => t.id === 'melody')!.instrument.preset = preset
   return doc
 }
@@ -263,14 +265,14 @@ describe('a click on a drum staff', () => {
         words
           .slice(0, 2)
           .map(([text, syllabic]) =>
-            n(67, 8, { lyric: [{ text, ...(syllabic ? { syllabic } : {}) }] }),
+            n(67, 8, { lyric: [{ text, version: 'en', ...(syllabic ? { syllabic } : {}) }] }),
           ),
         { partial: TICKS_PER_QUARTER },
       )
       const rest = words
         .slice(2)
         .map(([text, syllabic]) =>
-          n(69, 8, { lyric: [{ text, ...(syllabic ? { syllabic } : {}) }] }),
+          n(69, 8, { lyric: [{ text, version: 'en', ...(syllabic ? { syllabic } : {}) }] }),
         )
       return score([pickup, bar([...rest, n(71, 4)])])
     }
@@ -304,10 +306,10 @@ describe('a click on a drum staff', () => {
   it('music notation joins a voice’s syllables among themselves and across a system break', () => {
     const doc = score([
       bar([
-        n(72, 2, { lyric: [{ text: 'حل', syllabic: 'begin' }] }),
-        n(74, 2, { lyric: [{ text: 'وة', syllabic: 'end' }] }),
-        n(55, 2, { voice: 2, lyric: [{ text: 'سا', syllabic: 'begin' }] }),
-        n(57, 2, { voice: 2, lyric: [{ text: 'مي', syllabic: 'end' }] }),
+        n(72, 2, { lyric: [{ text: 'حل', version: 'en', syllabic: 'begin' }] }),
+        n(74, 2, { lyric: [{ text: 'وة', version: 'en', syllabic: 'end' }] }),
+        n(55, 2, { voice: 2, lyric: [{ text: 'سا', version: 'en', syllabic: 'begin' }] }),
+        n(57, 2, { voice: 2, lyric: [{ text: 'مي', version: 'en', syllabic: 'end' }] }),
       ]),
     ])
     views(doc, (r) => {
@@ -318,10 +320,10 @@ describe('a click on a drum staff', () => {
     })
     // one bar a system: the second line starts with the end of a word from the first
     const split = score([
-      bar([n(72, 1, { lyric: [{ text: 'سا', syllabic: 'begin' }] })]),
-      bar([n(74, 1, { lyric: [{ text: 'مي', syllabic: 'end' }] })]),
-      bar([n(72, 1, { lyric: [{ text: 'حل', syllabic: 'begin' }] })]),
-      bar([n(74, 1, { lyric: [{ text: 'وة', syllabic: 'end' }] })]),
+      bar([n(72, 1, { lyric: [{ text: 'سا', version: 'en', syllabic: 'begin' }] })]),
+      bar([n(74, 1, { lyric: [{ text: 'مي', version: 'en', syllabic: 'end' }] })]),
+      bar([n(72, 1, { lyric: [{ text: 'حل', version: 'en', syllabic: 'begin' }] })]),
+      bar([n(74, 1, { lyric: [{ text: 'وة', version: 'en', syllabic: 'end' }] })]),
     ])
     const r = render(split, false, 200)
     expect(r.results.length).toBe(4)
@@ -334,7 +336,7 @@ describe('a click on a drum staff', () => {
   it('music notation keeps a voice’s syllables apart when another voice or staff sings the same rhythm', () => {
     const line = (voice?: 2) =>
       ['wonderful', 'marvellous', 'glorious', 'luminous'].map((text) =>
-        n(72, 8, { ...(voice ? { voice } : {}), lyric: [{ text }] }),
+        n(72, 8, { ...(voice ? { voice } : {}), lyric: [{ text, version: 'en' }] }),
       )
     const bars = (alto: 'voice' | 'staff') =>
       Array.from({ length: 8 }, () =>
@@ -375,7 +377,7 @@ describe('a click on a drum staff', () => {
   })
 
   it('music notation keeps each staff’s syllables apart when the staves sing different words on the same beats', () => {
-    const words = (texts: string[]) => texts.map((text) => n(72, 4, { lyric: [{ text }] }))
+    const words = (texts: string[]) => texts.map((text) => n(72, 4, { lyric: [{ text, version: 'en' }] }))
     const doc = score([
       {
         notes: {
@@ -406,30 +408,30 @@ describe('a click on a drum staff', () => {
 
   it('music notation keeps every note inside its bar when a bar of long syllables cannot fit the system', () => {
     const doc = score([
-      bar(Array.from({ length: 16 }, () => n(72, 16, { lyric: [{ text: 'wonderful' }] }))),
-      bar([n(72, 1, { lyric: [{ text: 'yes' }] })]),
+      bar(Array.from({ length: 16 }, () => n(72, 16, { lyric: [{ text: 'wonderful', version: 'en' }] }))),
+      bar([n(72, 1, { lyric: [{ text: 'yes', version: 'en' }] })]),
     ])
     // two voices sharing the beats, the words on alternating notes of each
     const voices = score([
       bar([
         ...Array.from({ length: 16 }, (_, i) =>
-          n(72, 16, i % 2 ? {} : { lyric: [{ text: 'wonderful' }] }),
+          n(72, 16, i % 2 ? {} : { lyric: [{ text: 'wonderful', version: 'en' }] }),
         ),
         ...Array.from({ length: 16 }, (_, i) =>
-          n(55, 16, { voice: 2, ...(i % 2 ? { lyric: [{ text: 'wonderful' }] } : {}) }),
+          n(55, 16, { voice: 2, ...(i % 2 ? { lyric: [{ text: 'wonderful', version: 'en' }] } : {}) }),
         ),
       ]),
     ])
     // a faster voice without words: its notes need their room too
     const instrumental = score([
       bar([
-        ...Array.from({ length: 4 }, () => n(72, 4, { lyric: [{ text: 'wonderful' }] })),
+        ...Array.from({ length: 4 }, () => n(72, 4, { lyric: [{ text: 'wonderful', version: 'en' }] })),
         ...Array.from({ length: 16 }, () => n(55, 16, { voice: 2 })),
       ]),
     ])
     // two staves, every beat sung: each beat's column has VexFlow's padding as well
     const sung = () =>
-      Array.from({ length: 32 }, () => n(72, 32, { lyric: [{ text: 'wonderful' }] }))
+      Array.from({ length: 32 }, () => n(72, 32, { lyric: [{ text: 'wonderful', version: 'en' }] }))
     const staves = score([{ notes: { melody: sung(), alto: sung() } }])
     const melody = staves.tracks.find((t) => t.id === 'melody')!
     staves.tracks.push({ ...structuredClone(melody), id: 'alto', name: 'Alto' })
@@ -455,17 +457,17 @@ describe('a click on a drum staff', () => {
       bar([
         n(72, 4, {
           lyric: [
-            { text: 'س', syllabic: 'begin' },
-            { text: 'הו', syllabic: 'begin', verse: 2 },
+            { text: 'س', version: 'en', syllabic: 'begin' },
+            { text: 'הו', version: 'en', syllabic: 'begin', verse: 2 },
           ],
         }),
         n(74, 4, {
           lyric: [
-            { text: 'نة', syllabic: 'end' },
-            { text: 'לדת', syllabic: 'end', verse: 2 },
+            { text: 'نة', version: 'en', syllabic: 'end' },
+            { text: 'לדת', version: 'en', syllabic: 'end', verse: 2 },
           ],
         }),
-        n(76, 4, { lyric: [{ text: 'يا', extend: true }] }),
+        n(76, 4, { lyric: [{ text: 'يا', version: 'en', extend: true }] }),
         n(77, 4),
       ]),
       bar([n(null, 1)]),

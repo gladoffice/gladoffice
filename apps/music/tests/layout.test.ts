@@ -218,17 +218,11 @@ describe('music clefs (owner decision #5)', () => {
     const split = (next: string) => {
       const doc = newScore()
       doc.tracks = doc.tracks.filter((t) => t.kind === 'notes')
+      doc.lyrics = { default: 'ar', versions: { ar: { lang: 'ar' } } }
+      const sing = (text: string, syllabic: 'begin' | 'end') => [{ text, version: 'ar', syllabic }]
       doc.sections[0]!.bars = [
-        {
-          notes: {
-            melody: [q(67, { dur: { base: 1 }, lyric: [{ text: 'حب', syllabic: 'begin' }] })],
-          },
-        },
-        {
-          notes: {
-            melody: [q(69, { dur: { base: 1 }, lyric: [{ text: next, syllabic: 'end' }] })],
-          },
-        },
+        { notes: { melody: [q(67, { dur: { base: 1 }, lyric: sing('حب', 'begin') })] } },
+        { notes: { melody: [q(69, { dur: { base: 1 }, lyric: sing(next, 'end') })] } },
       ]
       return layoutScore(doc, 200, false)
     }

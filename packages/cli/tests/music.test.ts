@@ -493,8 +493,9 @@ describe('music command', () => {
     ]
     const sung = doc.sections[0]!.bars.flatMap((b) => b.notes.melody!)
     words.forEach(([text, syllabic], i) => {
-      sung[i]!.lyric = [{ text, ...(syllabic ? { syllabic } : {}) }]
+      sung[i]!.lyric = [{ text, version: 'und', ...(syllabic ? { syllabic } : {}) }]
     })
+    doc.lyrics = { default: 'und', versions: { und: { lang: 'und' } } }
     writeFileSync(join(dir, 'rtl.gladmusic'), serializeText(doc))
     const pdf = await cli(['music', 'render', 'rtl.gladmusic', '--out', 'rtl.pdf'], dir)
     expect(pdf.code, pdf.stdout).toBe(0)
@@ -515,8 +516,9 @@ describe('music command', () => {
     // Syriac: right to left, and no GladOffice font draws it; CJK: Times does not, a GladOffice face does
     // a thin space: no WinAnsi code, so its word goes the shaped way too
     ;['ܫܠܡ', '卡农', 'day', 'A\u{2009}B', 'שלום!'].forEach(
-      (text, i) => (sung[i]!.lyric = [{ text }]),
+      (text, i) => (sung[i]!.lyric = [{ text, version: 'und' }]),
     )
+    doc.lyrics = { default: 'und', versions: { und: { lang: 'und' } } }
     writeFileSync(join(dir, 'gaps.gladmusic'), serializeText(doc))
     const refused = await cli(['music', 'render', 'gaps.gladmusic', '--out', 'gaps.pdf'], dir)
     expect(refused.code).toBe(1)
