@@ -101,7 +101,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       tab.dirty = false
       await removeOwnRecovery(tab)
     }
-    tab.send(savedMessage(file, file, !tab.dirty))
+    tab.send(savedMessage(tab, file, file, !tab.dirty))
     notify(() => t(notices.updated), false, {
       label: () => t('linkedUndo'),
       run: () => findTab(host.id)?.send({ type: 'linked-undo' }),

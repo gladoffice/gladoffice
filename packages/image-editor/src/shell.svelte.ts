@@ -106,7 +106,8 @@ export async function mountEditor(
       ? original.name
       : `${original.name.replace(/\.[^.]+$/, '')}.png`
     : 'Untitled.png'
-  const untitledId = crypto.randomUUID()
+  // the file a Save writes: the one the shell last reported saved, whoever captured its bytes
+  let fileId = original?.id ?? crypto.randomUUID()
   const decoded = original
     ? await open(
         new File([original.bytes.slice()], original.name, { type: original.mimeType }),
@@ -355,7 +356,7 @@ export async function mountEditor(
       editor?.context().release('save')
     }
     return {
-      id: original?.id ?? untitledId,
+      id: fileId,
       name: fileName,
       bytes,
       mimeType: type,
@@ -419,7 +420,7 @@ export async function mountEditor(
         // in another format (an export, shell.md › Save as type) never calls
         if (original && !doc.dirty && !converted && !format) {
           written.set(original.bytes, doc.savePoint())
-          return original
+          return { ...original, id: fileId, name }
         }
         return capture(type, named(name), picked)
       }
@@ -431,10 +432,11 @@ export async function mountEditor(
     saveFormats: () => formats,
     saved(file) {
       // only this editor's own capture marks a revision saved; bytes it did not capture (an
-      // outside agent's write rebuilt by the shell) take the name and mark nothing saved
-      // (image-editor.md, Busy)
+      // outside agent's write rebuilt by the shell) take the file's name and id, so the next
+      // Save writes there, and mark nothing saved (image-editor.md, Busy)
       const point = written.get(file.bytes)
       const adopt = () => {
+        fileId = file.id
         name = file.name
         context.onTitle(name)
         if (!point) return

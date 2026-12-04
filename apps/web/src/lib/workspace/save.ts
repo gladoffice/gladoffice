@@ -52,13 +52,22 @@ export function armCaptureTimeout(requestId: string): void {
 const captureIds = new WeakMap<Uint8Array, string>()
 
 /**
- * The `saved` message for `written`, the file made from the capture `captured`: it names that
- * capture when this shell took it, so the editor marks saved the revision it captured (an
- * outside agent's `document_mark_saved`, a linked tab's save); otherwise the bytes go along,
- * and an editor that did not capture them marks nothing saved (docs/spec/image-editor.md, Busy).
+ * Each tab's last capture for a Save (not a recovery copy's), by request id: the one whose
+ * bytes its editor's host still keeps (`createCaptureKeeper`).
  */
-export function savedMessage(captured: OfficeFile, written: OfficeFile, clean: boolean) {
-  const capture = captureIds.get(captured.bytes)
+const keptCaptures = new WeakMap<Tab, string>()
+
+/**
+ * The `saved` message for `written`, the file made from the capture `captured`: it names that
+ * capture when this shell took it and the editor's host still keeps it, so the editor marks
+ * saved the revision it captured (an outside agent's `document_mark_saved`, a linked tab's
+ * save); otherwise the bytes go along (a later Duplicate or export replaced the kept capture),
+ * and an editor that did not capture them takes the file and marks nothing saved
+ * (docs/spec/image-editor.md, Busy).
+ */
+export function savedMessage(tab: Tab, captured: OfficeFile, written: OfficeFile, clean: boolean) {
+  const named = captureIds.get(captured.bytes)
+  const capture = named && keptCaptures.get(tab) === named ? named : undefined
   const { bytes: _bytes, ...meta } = written
   return capture
     ? ({ type: 'saved', file: meta, capture, clean } as const)
@@ -81,7 +90,10 @@ export function serialize(
   const requestId = crypto.randomUUID()
   return new Promise<OfficeFile>((resolve, reject) => {
     const resolved = (file: OfficeFile) => {
-      if (!background && ArrayBuffer.isView(file?.bytes)) captureIds.set(file.bytes, requestId)
+      if (!background && ArrayBuffer.isView(file?.bytes)) {
+        captureIds.set(file.bytes, requestId)
+        keptCaptures.set(tab, requestId)
+      }
       resolve(file)
     }
     requests.set(requestId, { tabId: tab.id, resolve: resolved, reject, timer: 0, background })
@@ -493,7 +505,7 @@ export async function saveTab(
     const result = platform.files.lastSaveResult(saved.id)
     tab.saveMethod = result?.method
     // the saved file holds the capture's bytes, which its editor still has
-    tab.send(savedMessage(file, saved, !tab.dirty))
+    tab.send(savedMessage(tab, file, saved, !tab.dirty))
     notify(savedNotice(result, saved.name))
     for (const notice of notices) notify(notice)
     // in a git folder the version is a commit, not a copy on this device (git-folder.md):
@@ -600,7 +612,7 @@ export async function markTabSaved(tab: Tab, file: OfficeFile, generation: numbe
     if (unchanged) tab.dirty = false
     tab.saveMethod = 'file-system'
     // the capture the tool wrote, named: the editor marks saved only what it captured
-    tab.send(savedMessage(file, stored, !tab.dirty))
+    tab.send(savedMessage(tab, file, stored, !tab.dirty))
     notify(t('savedName', { name: stored.name }))
     if (previous && previous !== stored.id) void platform.files.forget([previous])
     scheduleSession()

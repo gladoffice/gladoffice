@@ -1513,6 +1513,19 @@ it('a saved file the editor did not capture marks nothing saved', async () => {
   expect(at(saved, 30, 5)).toEqual(black)
 })
 
+it('a saved file the editor did not capture still becomes the file the next Save writes', async () => {
+  // an outside agent wrote B; the next Save must never carry the first file's id
+  const { handle, canvas } = await openTab()
+  const clean = await handle.save()
+  handle.saved!({ ...clean, id: 'b', name: 'b.tga', bytes: clean.bytes.slice() })
+  expect((await handle.save()).id).toBe('b')
+  clickPixel(canvas, 3, 5)
+  await nextPaint()
+  const next = await handle.save()
+  expect(next.id).toBe('b')
+  expect(at(decodeTga(next.bytes), 3, 5)).toEqual(black)
+})
+
 it("bytes for elsewhere leave the user's open dialog alone", async () => {
   // an agent's delivery, Duplicate or Hidden data writes nothing to the tab's file
   const { handle, $ } = await openTab()

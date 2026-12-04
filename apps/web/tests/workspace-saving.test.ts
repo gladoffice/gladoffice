@@ -228,6 +228,28 @@ it("an outside tool's save of a capture hands the editor that capture's own byte
   expect(saved.mock.calls[0]![0].bytes).toBe(bytes)
 })
 
+it("an outside tool's save of a capture a later one replaced still reaches the editor", async () => {
+  // agent-rpc.md, Workspace control: a Duplicate or export between the tool's capture and its
+  // document_mark_saved; the editor must still learn the file the tool wrote
+  const saved = vi.fn()
+  const tab = await mounted(saved)
+  const capturing = workspace.captureTab(tab, undefined, true)
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  const bytes = new Uint8Array([4, 5, 6])
+  finish!({ ...source, bytes })
+  const captured = await capturing
+  finish = undefined
+  const later = workspace.captureTab(tab, 'pdf')
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  finish!({ ...source, bytes: new Uint8Array([7]) })
+  await later
+  const stored: OfficeFile = { ...source, id: 'outside', bytes: bytes.slice() }
+  f.files.fromFile.mockResolvedValueOnce(stored)
+  await workspace.markTabSaved(tab, captured, tab.generation)
+  expect(saved).toHaveBeenCalledOnce()
+  expect(saved.mock.calls[0]![0]).toMatchObject({ id: 'outside' })
+})
+
 it("an outside tool's save still sends its bytes", async () => {
   const tab = await mounted()
   const send = vi.spyOn(tab, 'send')

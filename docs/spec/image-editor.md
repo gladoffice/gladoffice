@@ -2040,9 +2040,11 @@ one chunk on use; the worker side stays out`.
       evicted edits and requires encoding when that revision differs from the saved one.
       Every capture carries the revision it was read at, and only the editor's own capture
       can mark that revision saved: a saved file whose bytes the editor did not capture (an
-      outside agent's write rebuilt by the shell, a capture its host no longer keeps) marks
-      nothing saved. The shell names the capture in every `saved` message it can (a Save,
-      a linked tab's Save, `document_mark_saved`).
+      outside agent's write rebuilt by the shell) marks nothing saved, but the editor still
+      takes its id and name, so the next Save writes that file and never the one opened
+      first. The shell names the capture in every `saved` message it can (a Save, a linked
+      tab's Save, `document_mark_saved`) while the editor's host still keeps it; after a
+      later capture (Duplicate, an export, Hidden data) replaced it, the bytes go along.
       A Save or Save As that writes the tab's file first cancels an open dialog, so no
       preview (Layer Style, an adjustment) is ever written. A capture of bytes for elsewhere
       (an agent's delivery or export, Duplicate, Hidden data) leaves the user's dialog alone
@@ -2121,6 +2123,7 @@ one chunk on use; the worker side stays out`.
       - `selecting another layer ends Mesh Warp on its original layer`
       - `two queued Move arrows move the selection twice`
       - `a saved file the editor did not capture marks nothing saved`
+      - `a saved file the editor did not capture still becomes the file the next Save writes`
       - `Save never writes the preview of an open Layer Style`
       - `Save As never writes the preview of the Layer Style its options dismiss`
       - `Recognize Text applies a visible Free Transform as its own step first`
@@ -2136,7 +2139,8 @@ one chunk on use; the worker side stays out`.
       - `bytes for elsewhere leave the user's open dialog alone`
       - `Repeat Filter after a pending crop filters the cropped canvas`
       - `a PSD opens while its type layers' fonts are still loading`
-      - `an outside tool's save of a capture hands the editor that capture's own bytes`
+      - `an outside tool's save of a capture hands the editor that capture's own bytes`,
+        `an outside tool's save of a capture a later one replaced still reaches the editor`
         (`apps/web/tests/workspace-saving.test.ts`)
       - `two queued Marquee arrows move the selection twice`
       - `a stale Apply leaves the pending crop open and cancellable`
