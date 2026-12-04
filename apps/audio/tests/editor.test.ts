@@ -931,7 +931,7 @@ describe('audio editor usability', () => {
   it("an effect's preview is a plain sound for the tab, which cannot resume it", async () => {
     const ctx = await open(wavFile())
     selectFrames(RATE, RATE + RATE / 2)
-    openEffect('Gain')
+    await openEffect('Gain')
     button('Preview').click()
     await vi.waitFor(() => expect(ctx.onPlaying).toHaveBeenCalled())
     expect(ctx.onPlaying).toHaveBeenLastCalledWith(true)
