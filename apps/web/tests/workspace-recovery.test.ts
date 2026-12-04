@@ -517,15 +517,6 @@ it('a declined recovery copy is not restored after a reload', async () => {
   expect(workspace.workspace.tabs[0]!.dirty).toBe(false)
 })
 
-it('a file opened from Recent knows its path again, so Save As starts in its folder', async () => {
-  // docs/spec/desktop.md, Dialog start folder: the desktop handle holds the file's path
-  const handle = { name: 'Report.docx', kind: 'file', path: '/home/me/a/Report.docx' }
-  await storage.write([{ store: 'handles', key: 'report', value: { id: 'report', handle } }])
-  expect(platform.files.path?.('report')).toBeUndefined()
-  await workspace.openFile((await platform.files.get('report'))!)
-  expect(platform.files.path?.('report')).toBe('/home/me/a/Report.docx')
-})
-
 it('two different files with the same name, time and size open in two tabs', async () => {
   const first = { ...officeFile('a', 'Notes.txt', 'AAAA'), lastModified: 5 }
   const second = { ...officeFile('b', 'Notes.txt', 'BBBB'), lastModified: 5 }

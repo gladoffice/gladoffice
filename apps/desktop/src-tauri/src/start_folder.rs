@@ -60,6 +60,18 @@ fn local_hint(path: &str, windows: bool) -> bool {
     }
 }
 
+/// The page's suggested file name, when it is a plain name: the dialogs look it up beside
+/// the start folder (GTK asks whether it exists, macOS joins it to the start), so a name
+/// with a folder in it could reach a path elsewhere, a network share included.
+pub fn plain_name(name: &str) -> Option<&str> {
+    let plain = !name.is_empty()
+        && name != "."
+        && name != ".."
+        && !name.contains(['/', '\\', '\0'])
+        && !(name.len() >= 2 && name.as_bytes()[1] == b':');
+    plain.then_some(name)
+}
+
 /// macOS's save panel starts in the suggested name's folder when `folder` holds a folder of
 /// that name; then the start is left to the system rather than one level too deep. Only a
 /// plain name is looked up (a name with a folder in it never names a path elsewhere).
@@ -146,7 +158,8 @@ pub fn remember<R: Runtime>(app: &AppHandle<R>, picked: &str) {
 /// Clear all data (docs/spec/desktop.md, Updates and storage): a note that cannot be deleted
 /// is reported, never left behind silently.
 pub fn forget<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
-    file(app).map_or(Ok(()), |file| delete(&file))
+    let dir = app.path().app_config_dir().map_err(|error| error.to_string())?;
+    delete(&dir.join(FILE))
 }
 
 #[cfg(test)]
@@ -221,6 +234,27 @@ mod tests {
         assert!(local_hint("/home/me/report.docx", false));
         for refused in ["//server/share/report.docx", "home/me/report.docx", r"C:\a\b", "", "/a\0b"] {
             assert!(!local_hint(refused, false), "{refused:?}");
+        }
+    }
+
+    #[test]
+    fn only_a_plain_suggested_name_reaches_the_dialog() {
+        for plain in ["Report.docx", "My report (2).md", ".hidden", "Notes: draft.md"] {
+            assert_eq!(plain_name(plain), Some(plain), "{plain}");
+        }
+        for refused in [
+            "/mnt/team/report.txt",
+            "team/report.txt",
+            r"\\server\share\report.docx",
+            r"..\report.docx",
+            r"C:\report.docx",
+            "C:report.docx",
+            "..",
+            ".",
+            "",
+            "a\0b",
+        ] {
+            assert_eq!(plain_name(refused), None, "{refused:?}");
         }
     }
 

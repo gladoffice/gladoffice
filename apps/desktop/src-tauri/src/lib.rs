@@ -276,15 +276,11 @@ async fn pick_save_file(
     current_path: Option<String>,
     filters: Vec<DialogFilter>,
 ) -> Result<Option<String>, String> {
-    let mut dialog = file_dialog(
-        &app,
-        filters,
-        &grants,
-        current_path.as_deref(),
-        suggested_name.as_deref(),
-    )
-    .set_parent(&window);
-    if let Some(name) = suggested_name {
+    // only a plain name: the dialogs look it up beside the start folder
+    let name = suggested_name.as_deref().and_then(start_folder::plain_name);
+    let mut dialog =
+        file_dialog(&app, filters, &grants, current_path.as_deref(), name).set_parent(&window);
+    if let Some(name) = name {
         dialog = dialog.set_file_name(name);
     }
     let path = dialog.blocking_save_file().and_then(chosen);

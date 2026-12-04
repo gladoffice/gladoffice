@@ -316,8 +316,11 @@ app chooses, not in whatever the system falls back to (on Linux GTK often the pr
 working folder, which for an AppImage is a mount point). The first of these that exists:
 
 1. **Save As of a document that already has a file**: that file's folder. The platform
-   passes the file's path as `currentPath` (`files.path`; the desktop handle's path, which
-   a file opened from Recent recalls as a restored tab does). A Save As that writes a copy
+   passes the file's path as `currentPath` (`files.path`; the desktop handle's path, known
+   for a file picked or launched in this session and for a tab restored from the last one;
+   a file reopened from Recent after a restart has none, so its Save As starts in the last
+   folder: recalling its handle there would let other path checks reach a network share
+   on opening). A Save As that writes a copy
    under an id of its own (another format of a picture, a sound or a song; an export
    format) names the tab's file with `startFrom`, so it starts beside it too. A document
    with no file, a plain Save that has to ask, an export and the open dialog pass none.
@@ -327,8 +330,12 @@ working folder, which for an AppImage is a mount point). The first of these that
    path the user already opened or saved with the app, granted exactly as written
    ([desktop-file-access.md](desktop-file-access.md)): asking whether a network path
    exists can contact its server before the dialog shows. Any other hint is skipped, with
-   no file system call. A file inside a granted package folder is no exact grant, so its
-   Save As starts in the last folder.
+   no file system call. A package folder the user opened counts as granted itself; a file
+   inside it is no exact grant, so its Save As starts in the last folder. A drive letter
+   mapped to a network share cannot be told from a local one by its text: such a path
+   passes when the user opened or saved it there. The suggested file name reaches the
+   dialog only as a plain name (no folder separator, not `.` or `..`); any other is
+   dropped, since the dialogs look the name up beside the start folder.
 2. **The last folder** the user saved into or opened from in this app. The app keeps it as
    `last-folder.json` (`{ "folder": "<path>" }`) in its config folder and replaces it after
    every dialog that picked something (the folder of the first file picked). A folder that
@@ -366,9 +373,10 @@ Acceptance. Native (`cargo test`, `src-tauri/src/start_folder.rs`):
 native dialog to start in that file's folder`, `a copy's Save As starts in its source
 file's folder`, `a new document's Save As and an export send no current path`, `the open
 dialog sends no current path`. Shell: `a copy’s Save As asks the dialog to start beside the
-tab’s own file` (`apps/web/tests/workspace-save-as.test.ts`), `a file opened from Recent
-knows its path again, so Save As starts in its folder`
-(`apps/web/tests/workspace-recovery.test.ts`).
+tab’s own file` (`apps/web/tests/workspace-save-as.test.ts`). Native, also:
+`only_a_plain_suggested_name_reaches_the_dialog`
+(`start_folder.rs`), `holds_matches_an_exact_grant_or_a_granted_folder_itself`
+(`granted_paths.rs`).
 
 ## Window frame
 

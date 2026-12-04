@@ -109,9 +109,10 @@ impl GrantedPaths {
                 .is_some_and(|resolved| self.contains(&resolved))
     }
 
-    /// Whether this exact path was granted, compared as text: no file system call.
+    /// Whether this exact path was granted, as a file or as a package folder itself (not
+    /// what is inside it), compared as text: no file system call.
     pub fn holds(&self, path: &str) -> bool {
-        self.contains(path)
+        self.contains(path) || self.contains(&format!("{FOLDER}{path}"))
     }
 
     /// Whether this path is inside a granted folder (or is one), compared resolved.
@@ -197,6 +198,24 @@ mod tests {
         assert!(granted.allows(&target));
         std::fs::write(&target, b"saved").unwrap();
         assert!(granted.allows(&target));
+    }
+
+    #[test]
+    fn holds_matches_an_exact_grant_or_a_granted_folder_itself() {
+        let scratch = Scratch::new();
+        let report = scratch.file("report.docx");
+        let folder = scratch.0.join("Book.gladsheet");
+        std::fs::create_dir(&folder).unwrap();
+        let folder = std::fs::canonicalize(&folder).unwrap().to_string_lossy().into_owned();
+        let mut granted = GrantedPaths::default();
+        assert!(!granted.holds(&report));
+        granted.grant(&report);
+        granted.grant_folder(&folder);
+        assert!(granted.holds(&report));
+        assert!(granted.holds(&folder));
+        // compared as text: what is inside the folder, or the file written another way, is not held
+        assert!(!granted.holds(&format!("{folder}/body.gdt")));
+        assert!(!granted.holds(&format!("{report}/../report.docx")));
     }
 
     #[test]
