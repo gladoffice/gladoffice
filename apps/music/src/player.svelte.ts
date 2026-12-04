@@ -80,6 +80,11 @@ export class Player {
   at = $state(0)
   /** A transport position has been established; the score keeps its cursor visible. */
   cursorVisible = $state(false)
+  /**
+   * The tab is in front. Behind, the song sounds on, but the score draws no systems and its
+   * cursor and the transport clock wait (docs/spec/shell.md, Background tabs rest).
+   */
+  front = $state(true)
   private worker: Worker | null = null
   private fallback: MusicRenderer | null = null
   private context: AudioContext | null = null

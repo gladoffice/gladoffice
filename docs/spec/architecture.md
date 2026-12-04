@@ -68,6 +68,11 @@ interface EditorContext {
   exportFile?(file: OfficeFile): Promise<boolean> // save an export via the shell; false if closed
   blank?: DesignBlank // a new design's canvas (Home's Website & App card)
   onImportReport?(summary: ImportSummary): void // what opening a .pptx found
+  front?: FrontSignal // whether the tab is in front; behind, the editor rests (shell.md, Background tabs rest)
+}
+interface FrontSignal {
+  readonly front: boolean
+  watch(listener: (front: boolean) => void): () => void // each change; returns unwatch
 }
 interface EditorHandle {
   save(options?: { background?: boolean }): Promise<OfficeFile> // serialize only; the shell writes the file
@@ -101,7 +106,7 @@ Acceptance criteria:
 - **Editor frames** (Docs, Sheets, PDF, Design and Slides) run in a
   same-origin iframe (`editor.html`). The shell talks to the island over one
   `MessageChannel`, using `initialize`, `serialize`, `saved`, `theme`, `lang`, `ai`,
-  `focus`, `exported` and `dispose` (and from the island `new-document`, `export` and
+  `focus`, `front`, `exported` and `dispose` (and from the island `new-document`, `export` and
   `import-report`). The island runtime turns these into the `EditorHandle` calls
   above. A Save's `saved` names the capture it wrote instead of sending the bytes back:
   the host keeps its last Save capture's bytes and hands the editor its own array

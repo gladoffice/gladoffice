@@ -35,6 +35,7 @@ import { createEditorAgentEndpoint } from './agent-endpoint'
 import { createEditorFileBridge } from './editor-file-bridge'
 import { designService, stylePickerService } from './style-service'
 import { isStaleChunkError, watchFailedChunks } from './stale-build'
+import { createFront } from '@gladoffice/platform/front'
 import {
   copyText,
   errorDetails,
@@ -180,6 +181,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   let readOnly = false
   /** library items prepared and waiting for the shell's `library-commit`, by id */
   const prepared = new Map<string, LibraryApply>()
+  // whether the tab is in front (docs/spec/shell.md, Background tabs rest)
+  const front = createFront(message.front !== false)
   applyDocumentLanguage(currentLang)
   setTheme(currentTheme)
   const agentEndpoint = createEditorAgentEndpoint({
@@ -333,6 +336,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       window.dispatchEvent(
         new CustomEvent('gladoffice-theme-changed', { detail: { theme: data.theme } }),
       )
+    } else if (data.type === 'front') {
+      front.set(data.front)
     } else if (data.type === 'read-only') {
       readOnly = data.readOnly
       // an editor with no read-only state of its own takes no input at all (shell.md)
@@ -401,6 +406,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       file: message.file,
       platform,
       lang: currentLang,
+      front: front.signal,
       ...(message.template ? { template: message.template } : {}),
       ...(message.template && message.templateLang ? { templateLang: message.templateLang } : {}),
       ...(blank ? { blank } : {}),

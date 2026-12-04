@@ -23,6 +23,7 @@ import '@gladoffice/ui/ribbon-collapse.css'
 import '@gladoffice/ui/ai-panel-prefs.css'
 import '@univerjs/preset-sheets-core/lib/index.css'
 import { linkHost } from '../renderer/link-host'
+import { frontHost } from '../renderer/rest-behind'
 import '../renderer/styles.css'
 import '@gladoffice/ui/fonts/office.css'
 
@@ -71,6 +72,8 @@ export async function mountEditor(
   })
   // the shell's linked tabs (docs/spec/image-editor.md, Linked tab)
   linkHost.openLinked = context.openLinked
+  // behind another tab the grid rests (docs/spec/shell.md, Background tabs rest)
+  frontHost.signal = context.front
   const reactHost = container.appendChild(document.createElement('div'))
   const stopFocusGuard = installEditorFocusGuard()
   const agentBinding = context.agentSessionId

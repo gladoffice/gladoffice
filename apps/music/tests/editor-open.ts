@@ -81,6 +81,8 @@ export async function open(doc = score(), suppliedPlayer?: Player, measured = tr
     ({
       playing: false,
       rendering: false,
+      // the tab is in front (docs/spec/shell.md, Background tabs rest)
+      front: true,
       duration: 12,
       lastRender: null,
       position: () => 0,

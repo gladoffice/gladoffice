@@ -363,6 +363,9 @@ export function activate(id: string, updateRoute = true): void {
     const previous = activeTab()
     if (previous) dropAgentLaunch(previous)
     void previous?.agentMount?.deactivate()
+    // behind, an editor rests (docs/spec/shell.md, Background tabs rest)
+    previous?.send({ type: 'front', front: false })
+    findTab(id)?.send({ type: 'front', front: true })
   }
   workspace.active = id
   const tab = findTab(id)
