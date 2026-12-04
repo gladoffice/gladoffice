@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Applying range edits, paste, lyrics, harmonize and transposePiece (../ops.ts).
+// Applying range edits, paste, harmonize and transposePiece (../ops.ts).
 import { OpError } from '@gladoffice/platform/op-catalog'
 import {
   durationTicks,
@@ -11,7 +11,6 @@ import {
   type MusicDoc,
 } from '../model'
 import { overwrite, startOf } from '../voice-edit'
-import { splitLyrics, withLyric } from '../lyrics'
 import { suggestChords } from '../harmonize'
 import { keyName, parseKey, transposeChord, transposeKey } from '../theory'
 import type { MusicOp } from './schemas'
@@ -25,28 +24,19 @@ import {
   resolvePitch,
   barKey,
   toRest,
-  setLyric,
   nudgePitch,
   chordParts,
   setChordParts,
   paste,
 } from './helpers'
 
-/** Range edits, paste, lyrics, harmonizing and transposing the piece. */
+/** Range edits, paste, harmonizing and transposing the piece. */
 export function applyEditOp(
   doc: MusicDoc,
   op: Extract<
     MusicOp,
     {
-      op:
-        | 'moveNotes'
-        | 'deleteNotes'
-        | 'clearBars'
-        | 'paste'
-        | 'setLyric'
-        | 'setLyrics'
-        | 'harmonize'
-        | 'transposePiece'
+      op: 'moveNotes' | 'deleteNotes' | 'clearBars' | 'paste' | 'harmonize' | 'transposePiece'
     }
   >,
 ): string {
@@ -191,73 +181,6 @@ export function applyEditOp(
         if (error instanceof OpError) throw error
         throw rejected((error as Error).message, op.op)
       }
-    case 'setLyric': {
-      const section = findSection(doc, op.section)
-      const track = findTrack(doc, op.track, 'notes')
-      const list = voiceList(doc, section, op.bar, track, op.voice)
-      checkNote(list.events, op.note)
-      const event = list.events[op.note - 1]!
-      const verse = op.verse ?? 1
-      if (op.text === null) setLyric(event, withLyric(event.lyric, verse, undefined))
-      else {
-        if (event.pitch === null) throw rejected('a rest has no lyric', op.op)
-        const syllabic = op.syllabic && op.syllabic !== 'single' ? op.syllabic : undefined
-        setLyric(
-          event,
-          withLyric(event.lyric, verse, {
-            text: op.text,
-            ...(verse !== 1 ? { verse } : {}),
-            ...(syllabic ? { syllabic } : {}),
-            ...(op.extend ? { extend: true as const } : {}),
-          }),
-        )
-      }
-      list.save()
-      return `${section.name} bar ${op.bar} note ${op.note}: verse ${verse} ${op.text === null ? 'removed' : `"${op.text}"`}`
-    }
-    case 'setLyrics': {
-      const section = findSection(doc, op.section)
-      const track = findTrack(doc, op.track, 'notes')
-      findBar(section, op.bar)
-      const steps = splitLyrics(op.text)
-      if (!steps.length) throw rejected('the text has no syllables', op.op)
-      const verse = op.verse ?? 1
-      let i = 0
-      let tiedIn = false
-      for (let b = op.bar; b <= section.bars.length && i < steps.length; b++) {
-        const list = voiceList(doc, section, b, track, op.voice)
-        if (b === op.bar && op.note) checkNote(list.events, op.note)
-        const start = b === op.bar && op.note ? op.note - 1 : 0
-        for (let k = start; k < list.events.length && i < steps.length; k++) {
-          const event = list.events[k]!
-          if (event.grace) continue
-          if (event.pitch === null) {
-            tiedIn = false
-            continue
-          }
-          const continues = tiedIn
-          tiedIn = !!event.tie
-          if (continues) continue
-          const step = steps[i++]!
-          setLyric(
-            event,
-            withLyric(
-              event.lyric,
-              verse,
-              'hold' in step ? undefined : { ...step, ...(verse !== 1 ? { verse } : {}) },
-            ),
-          )
-        }
-        list.save()
-      }
-      const left = steps.slice(i).filter((s) => !('hold' in s)).length
-      if (left)
-        throw rejected(
-          `${left} syllable${left === 1 ? ' has' : 's have'} no note left in the section`,
-          op.op,
-        )
-      return `${section.name} bar ${op.bar}: verse ${verse}, ${steps.filter((s) => !('hold' in s)).length} syllables`
-    }
     case 'harmonize': {
       const section = findSection(doc, op.section)
       const track = findTrack(doc, op.track, 'notes')

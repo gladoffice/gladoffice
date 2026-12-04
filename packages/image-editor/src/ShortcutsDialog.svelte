@@ -6,7 +6,8 @@
   import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
   import type { Lang } from '@gladoffice/i18n'
   import type { Key } from './i18n'
-  import { SECTIONS, shownKeys, type KeyRow } from './keys'
+  import { SECTIONS } from './key-sections'
+  import { shownKeys, type KeyRow } from './keys'
   import { lateText } from './late/strings.svelte'
 
   /**

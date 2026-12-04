@@ -255,7 +255,8 @@ describe('music editor', () => {
 
   it('a file of a newer minor version opens read-only until Save As', async () => {
     const newer = JSON.parse(sample)
-    newer.minor = 1
+    // 2.1 is this version's (kept instrument sounds), so a newer file is 2.2
+    newer.minor = 2
     newer.sections[1].bars[0].glow = 'C4/4'
     const original = musicFile(new TextEncoder().encode(JSON.stringify(newer, null, 2)))
     const onSaveAsFirst = vi.fn()

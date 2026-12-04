@@ -93,6 +93,25 @@ test('a music record with a licence its source does not allow fails', () => {
   assert.equal(checkScoreSource({ ...openscore, license: undefined }, sources, 'p').length, 1)
 })
 
+test('a one-item source admits only its exact item and its one piece', () => {
+  const item = {
+    url: 'https://archive.org/details/SongStoriesForTheKindergarten',
+    license: 'public-domain',
+    edition: 'Song Stories for the Kindergarten, 1896',
+  }
+  assert.deepEqual(checkPiece('classical-hill-happy-birthday', { source: item }, sources), [])
+  const other = checkPiece('classical-hill-other-song', { source: item }, sources)
+  assert.equal(other.length, 1)
+  assert.match(other[0], /only for classical-hill-happy-birthday/)
+  for (const url of [`${item.url}-volume-2`, `${item.url}#imslp.org`, `${item.url}?x=imslp.org`])
+    for (const piece of ['classical-hill-happy-birthday', 'classical-hill-other-song'])
+      assert.match(
+        checkPiece(piece, { source: { ...item, url } }, sources)[0] ?? '',
+        /not on the approved list/,
+        `${piece} ${url}`,
+      )
+})
+
 test('a PDMX score without its MuseScore id fails', () => {
   const ok = { url: 'https://musescore.com/score/4013426', license: 'CC0', edition: 'PDMX v9' }
   assert.deepEqual(checkScoreSource(ok, sources, 'p'), [])

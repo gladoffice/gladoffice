@@ -441,9 +441,15 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   characters, longer text is cut and reported) and `<extend/>` (a start, or one without
   a type) as `extend`. A lyric on a rest or a grace note, an extend stop and a verse
   above 8 are reported and dropped. Lyrics of chord members go to the chord's event
-  when it has none for that verse. Export writes each syllable back as
-  `<lyric number="…">` with `<syllabic>`, `<text>` and `<extend/>` on the chord's first
-  note, after its notations.
+  when it has none for that verse. Lyric versions (owner decision, 2026-12-03; format-ops.md,
+  File format › Lyric versions): the lyrics of one `xml:lang` (on the `<lyric>` or its first
+  `<text>`) are one version of that language, its lines its verses 1, 2 … in the order of
+  their numbers (a file with `zh` as line 1 and `en` as line 2 gives two versions, each
+  with a verse 1); lyrics without a
+  language are a version `und`; the versions come in the order their languages first appear,
+  and the first is the default. Export writes the default version alone, each syllable back
+  as `<lyric number="…">` with `<syllabic>`, `<text xml:lang="…">` (the version's language,
+  none for `und`) and `<extend/>` on the chord's first note, after its notations.
 - Dropped fingering, glissando and other ornaments
   produce one report per source part, measure and feature kind. Reports retain
   numeric source measure labels including zero; nonnumeric labels appear in text.
@@ -712,7 +718,8 @@ track name, measure the voice's 1-based bar in written order).
   separate `-` or `*` skips a note, `_` holds the previous syllable (`extend`), `~` is
   a space inside a syllable, `\-` a hyphen, and `|` moves to the next bar. Syllables
   with no note are reported, longer than 40 characters cut and reported. `+:` continues
-  a `w:` line.
+  a `w:` line. ABC does not say the words' language: they are one lyric version `und`
+  (format-ops.md, Lyric versions), and the export writes the song's default version.
 - Unknown characters, `s:` symbol lines and `m:` macros are reported. The result is
   validated by `parseMusicFile`, which chooses the schema version.
 

@@ -22,7 +22,7 @@ import {
   type VoiceNo,
   type NoteEvent,
 } from './model'
-import { playedTrack } from './played-track'
+import { keptVoiceProblem, playedTrack } from './played-track'
 import { fallbackPreset, knownPreset } from './preset-compat'
 import { parseChord, parseKey } from './theory'
 
@@ -39,6 +39,7 @@ export type IssueCode =
   | 'slur-open'
   | 'unknown-preset'
   | 'unused-param'
+  | 'voice-unplayable'
 
 export interface Issue {
   severity: 'error' | 'warning'
@@ -209,8 +210,40 @@ export function checkScore(doc: MusicDoc): Issue[] {
   issues.push(...hairpins.values(), ...slurs.values())
   for (const track of doc.tracks) {
     // an instrument a later version renamed or removed (format-ops.md, File format)
-    const { preset, params } = track.instrument
-    if (!knownPreset(preset)) {
+    const { preset, params, voice } = track.instrument
+    // a kept sound this version cannot play (format-ops.md, File format › Kept instrument sounds)
+    const problem = keptVoiceProblem(track)
+    if (problem) {
+      const played = playedTrack(track).instrument.preset
+      issues.push({
+        severity: 'warning',
+        code: 'voice-unplayable',
+        message:
+          problem.reason === 'sampler'
+            ? `this file uses sampled instruments, which this version cannot play yet; the track plays as ${played}`
+            : problem.reason === 'node'
+              ? `the kept sound uses “${problem.detail}”, which this version does not have; the track plays as ${played}`
+              : `the kept sound needs a newer GladOffice (engine ${problem.detail}); the track plays as ${played}`,
+        track: track.id,
+        preset: played,
+        value: problem.reason,
+        parameter: problem.detail,
+      })
+    }
+    // a kept voice this version plays sounds as written, whatever its preset's name
+    const playsKept = !!voice && !problem
+    if (playsKept) {
+      for (const name of Object.keys(params))
+        if (!Object.hasOwn(voice.params, name))
+          issues.push({
+            severity: 'warning',
+            code: 'unused-param',
+            message: `parameter “${name}” of preset ${preset} is no longer used`,
+            track: track.id,
+            preset,
+            parameter: name,
+          })
+    } else if (!knownPreset(preset)) {
       const fallback = fallbackPreset(track)
       issues.push({
         severity: 'warning',
@@ -231,9 +264,10 @@ export function checkScore(doc: MusicDoc): Issue[] {
             preset,
             parameter: name,
           })
-    // the written values: an unknown preset's own are not this version's to judge
-    const specs = paramSpecs(preset)
-    for (const [name, value] of Object.entries(knownPreset(preset) ? params : {})) {
+    // the written values, against a playable kept voice's ranges or the preset's: an unknown
+    // preset's own are not this version's to judge
+    const specs = playsKept ? voice.params : paramSpecs(preset)
+    for (const [name, value] of Object.entries(playsKept || knownPreset(preset) ? params : {})) {
       const spec = Object.hasOwn(specs, name) ? specs[name] : undefined
       if (spec)
         range(value, spec, `${track.name}: ${name}`, {

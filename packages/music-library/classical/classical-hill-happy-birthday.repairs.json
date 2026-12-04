@@ -1,0 +1,105 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "date": "2026-12-03",
+  "note": "Repair record of the GladOffice library piece classical-hill-happy-birthday: Happy Birthday to You, the melody and piano part of Mildred J. Hill's Good-Morning to All with the traditional birthday words.",
+  "ownerDecision": {
+    "date": "2026-12-03",
+    "what": "Add Happy Birthday to You to the library: the melody note for note as commonly sung (3/4, an upbeat of two eighths), the piano accompaniment transcribed note for note from the public-domain print, adapted only where the birthday melody splits a note into two eighths; the traditional words with a neutral name; no modern arrangement or engraving used.",
+    "risk": "Accepted by the owner: a few countries with terms longer than life plus 70 years (Mexico, life plus 100) may protect the melody until about 2046."
+  },
+  "work": "Good-Morning to All (Happy Birthday to You)",
+  "composer": "Mildred J. Hill",
+  "composerDates": "1859-06-27 – 1916-06-05",
+  "otherContributors": [
+    {
+      "name": "Patty Smith Hill",
+      "dates": "1868-03-27 – 1946-05-25",
+      "role": "words of Good-Morning to All (not used); the birthday words are traditional"
+    },
+    {
+      "name": "Calvin B. Cady",
+      "dates": "1851 – 1928",
+      "role": "revised the songs of the 1896 edition (its preface page iii)"
+    }
+  ],
+  "firstPublicationYear": 1893,
+  "publication": "Song Stories for the Kindergarten, Chicago: Clayton F. Summy, 1893 (first edition); the transcription follows the new edition, revised, illustrated and enlarged, Chicago: Clayton F. Summy Co., 1896, copyright 1896 by Clayton F. Summy.",
+  "pd": {
+    "rule": "docs/spec/music/interchange.md, Classical and public-domain imports: composer dead at least 70 years, first published 1930 or earlier",
+    "composerDeathPass": true,
+    "publicationPass": true,
+    "contributorsPass": true,
+    "words": "The birthday words are traditional; in Marya v. Warner/Chappell Music (C.D. Cal. 2015, settled 2016) no valid copyright in them was found. Patty Smith Hill died in 1946, so life plus 70 years ended in the EU and similar terms at the end of 2016.",
+    "longerTerms": "A few countries with longer terms (Mexico, life plus 100 years) may protect the work until about 2046; the owner accepted this (2026-12-03)."
+  },
+  "period": "folk-traditional",
+  "source": {
+    "url": "https://archive.org/details/SongStoriesForTheKindergarten",
+    "license": "public-domain",
+    "item": "archive.org SongStoriesForTheKindergarten (Song Stories for the Kindergarten, 1896, Mildred J. Hill; page images, marked public domain)",
+    "page": "p. 3, Good-Morning to All, To be sung standing, Brightly; voice and piano, G major, 3/4",
+    "file": "ss015.gif",
+    "seeAlso": [
+      "IMSLP PMLP98489-song-stories-for-the-kindergarten.pdf (the same 1896 scan, marked public domain)",
+      "IMSLP PMLP98386-Hill-GoodMorningtoAll1893.pdf (the 1893 first edition, one page)"
+    ],
+    "notUsed": "The 2010 typeset edition on IMSLP (a modern engraving) and every modern arrangement."
+  },
+  "transcription": {
+    "method": "Read by eye from the page image at 2x to 4x zoom, each notehead placed against the staff lines found in the image (a pixel scan of the line rows); no OMR, nothing from memory but the birthday rhythm the owner ordered. The IMSLP files could not be fetched (a bot check), so the archive.org scan of the same 1896 edition was used.",
+    "print": {
+      "upbeat": { "voice": "D4 quarter", "right": "D4", "left": "quarter rest" },
+      "1": {
+        "voice": "E4 D4 G4",
+        "right": "B3+E4, D4, B3+G4",
+        "left": "G2 dotted half; D3 half, D3"
+      },
+      "2": {
+        "voice": "F#4 half, D4",
+        "right": "C4+F#4 half, D4",
+        "left": "A2 dotted half; D3 half, D3"
+      },
+      "3": { "voice": "E4 D4 A4", "right": "C4+E4, D4, C4+A4", "left": "D2+D3 half, D2+D3" },
+      "4": { "voice": "G4 half, D4", "right": "B3+G4 half, B3+D4", "left": "G2+D3 half, G2+G3" },
+      "5": {
+        "voice": "D5 B4 G4",
+        "right": "D5, B4, G4 over D4+G4 half, D4",
+        "left": "B2+G3 half, B2+G3"
+      },
+      "6": {
+        "voice": "F#4 E4 C5",
+        "right": "D4+F#4, C4+E4, C4+C5",
+        "left": "C3+G3 half, A2+E3+A3"
+      },
+      "7": {
+        "voice": "B4 G4 A4",
+        "right": "B4, G4, A4 over D4 half, C4",
+        "left": "D3 half, D3+F#3"
+      },
+      "8": {
+        "voice": "G4 half, fermata",
+        "right": "B3+G4 half, fermata",
+        "left": "G2+D3+G3 half, fermata"
+      }
+    }
+  },
+  "repairs": [
+    {
+      "bars": [0, 2, 4, 6],
+      "what": "the quarter on beat 3 (the upbeat, Good) is two eighths of the same pitch (Hap-py) in the voice and in the right hand, which doubles it; the left hand is unchanged",
+      "why": "owner decision 2026-12-03: the melody as Happy Birthday to You is sung"
+    },
+    {
+      "bars": [6],
+      "what": "a fermata on beat 2 (the name) in the voice and the right hand",
+      "why": "owner decision 2026-12-03: the pause on the name as the song is commonly sung"
+    },
+    {
+      "bars": "all",
+      "what": "the words: Happy birthday to you (twice), Happy birthday dear friend, Happy birthday to you; the name is the neutral word friend, held over two notes",
+      "why": "owner decision 2026-12-03: the traditional words with a neutral name"
+    }
+  ],
+  "tempo": "Brightly, played at 112 BPM (the print gives no metronome mark)",
+  "presentation": []
+}

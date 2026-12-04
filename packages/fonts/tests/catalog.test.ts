@@ -1,9 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
-import { FONT_CATALOG, searchFonts } from '../src/catalog'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { FONT_CATALOG, fontRankReady, loadFontRank, searchFonts } from '../src/catalog'
+
+const popularity = (query: string) =>
+  FONT_CATALOG.filter((font) => font.f.toLowerCase().includes(query)).map((font) => font.f)
+
+// docs/spec/fonts.md (the picker's search; quality.md, Budgets: the order's code loads on use)
+describe('the names-first code loads with the first search', () => {
+  it('until it is in, the popularity order alone; once in, names first', async () => {
+    // by popularity "Noto Sans JP" comes before "Noto Sans", which the query names
+    expect(fontRankReady()).toBe(false)
+    expect(popularity('noto sans')[0]).not.toBe('Noto Sans')
+    expect(searchFonts('noto sans', 'all').map((f) => f.f)).toEqual(popularity('noto sans'))
+    expect(await loadFontRank()).toBe(true)
+    expect(fontRankReady()).toBe(true)
+    expect(searchFonts('noto sans', 'all')[0]!.f).toBe('Noto Sans')
+    // a picker that has not seen it in yet asks for the popularity order alone
+    expect(searchFonts('noto sans', 'all', { namesFirst: false }).map((f) => f.f)).toEqual(
+      popularity('noto sans'),
+    )
+  })
+})
 
 // docs/spec/fonts.md (the picker's search); libraries.md, 10, Search order
 describe('searchFonts', () => {
+  beforeAll(() => loadFontRank())
   const families = (query: string, limit?: number) =>
     searchFonts(query, 'all', limit ? { limit } : {}).map((font) => font.f)
 

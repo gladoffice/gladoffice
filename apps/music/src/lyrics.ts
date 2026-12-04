@@ -100,7 +100,7 @@ export function lyricStart(
   return sung.find((a) => place(order, a) >= at) ?? sung.at(-1)
 }
 
-/** A note's syllable of a verse. */
+/** A note's syllable of a verse, in the version the score shows (the default). */
 export function lyricOf(
   doc: MusicDoc,
   track: string,
@@ -112,7 +112,7 @@ export function lyricOf(
   if (!section || !bar) return undefined
   const ticks = sectionContexts(doc, section)[at.bar - 1]!.ticks
   const event = voiceOf(doc, bar, track, ticks, at.voice ?? 1)[at.note - 1]
-  return event?.lyric?.find((l) => (l.verse ?? 1) === verse)
+  return event?.lyric?.find((l) => l.version === doc.lyrics?.default && (l.verse ?? 1) === verse)
 }
 
 interface KeyLike {

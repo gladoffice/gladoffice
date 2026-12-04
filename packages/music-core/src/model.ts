@@ -5,8 +5,11 @@
  */
 
 import { CLASSIC_KEYS } from './synth/instruments'
+import { CORE_VOICES } from './synth/core-voices'
 import { VOICES } from './synth/instruments/index'
 import type { Voice } from './synth/instruments/voice'
+import type { VoiceData } from './synth/voice-data'
+import type { LyricVersions } from './lyric-versions'
 
 export const MUSIC_MIME = 'application/vnd.gladoffice.music+json'
 export const MUSIC_EXTENSION = 'gladmusic'
@@ -192,7 +195,9 @@ export type Syllabic = 'begin' | 'middle' | 'end'
 export const LYRIC_VERSES = 8
 export interface Lyric {
   text: string
-  /** 1 to 8; 1 when omitted */
+  /** the lyric version it belongs to: one of the song's `lyrics.versions` (lyric-versions.ts) */
+  version: string
+  /** 1 to 8 within its version; 1 when omitted */
   verse?: number
   syllabic?: Syllabic
   /** the syllable holds over the following notes (a melisma line) */
@@ -303,7 +308,14 @@ export interface Track {
   kind: 'notes' | 'auto'
   role?: TrackRole
   pattern?: AutoPattern
-  instrument: { preset: InstrumentPreset; params: Record<string, number> }
+  instrument: {
+    preset: InstrumentPreset
+    params: Record<string, number>
+    /** the voice engine version of a kept `voice`; both or neither (docs/spec/music.md, Instrument sounds as data) */
+    engine?: number
+    /** the track's sound kept in the file (`VoiceData`, synth/voice-data.ts) */
+    voice?: VoiceData
+  }
   mix: TrackMix
   /** schema 4, notes tracks: the clef the staff shows; none = chosen (docs/spec/music.md, Tracks › Clef) */
   clef?: TrackClef
@@ -365,6 +377,8 @@ export interface MusicDoc {
   synth?: number // the synth version it was made for (absent: 1; docs/format/gladmusic.md)
   meta: { title: string; composer?: string; source?: ScoreSource }
   global: Global
+  /** 2.1: the lyric versions and the default one (lyric-versions.ts); absent, no words */
+  lyrics?: LyricVersions
   seed: number
   sections: Section[]
   form: string[]
@@ -549,84 +563,19 @@ export interface ParamSpec {
   unit?: 's' | 'Hz' | 'cents' | ''
 }
 
+/** The original presets: the classic keys' models, and the core voices' data (core-voices.ts). */
 const CORE_PRESETS = {
   epiano: CLASSIC_KEYS.epiano,
-  pluck: {
-    range: [28, 100],
-    params: {
-      harmonics: { default: 8, min: 1, max: 32, step: 1 },
-      baseDecay: { default: 3, min: 0, max: 40, step: 0.1 },
-      decaySlope: { default: 2.5, min: 0, max: 20, step: 0.1 },
-      release: { default: 0.25, min: 0.01, max: 5, step: 0.01, unit: 's' },
-    },
-  },
-  pad: {
-    range: [36, 96],
-    params: {
-      detune: { default: 7, min: 0, max: 50, step: 0.5, unit: 'cents' },
-      harmonics: { default: 5, min: 1, max: 16, step: 1 },
-      rolloff: { default: 1.6, min: 0.5, max: 4, step: 0.05 },
-      attack: { default: 0.5, min: 0.001, max: 5, step: 0.01, unit: 's' },
-      release: { default: 1, min: 0.01, max: 8, step: 0.01, unit: 's' },
-    },
-  },
-  bass: {
-    range: [24, 60],
-    params: {
-      second: { default: 0.25, min: 0, max: 1, step: 0.01 },
-      decay: { default: 1.2, min: 0, max: 20, step: 0.05 },
-      release: { default: 0.08, min: 0.01, max: 2, step: 0.01, unit: 's' },
-    },
-  },
-  kick: {
-    range: [0, 127],
-    params: {
-      pitch: { default: 48, min: 20, max: 200, step: 1, unit: 'Hz' },
-      sweep: { default: 110, min: 0, max: 600, step: 1, unit: 'Hz' },
-      sweepDecay: { default: 32, min: 1, max: 200, step: 1 },
-      decay: { default: 8, min: 1, max: 60, step: 0.5 },
-    },
-  },
-  snare: {
-    range: [0, 127],
-    params: {
-      tone: { default: 185, min: 60, max: 800, step: 1, unit: 'Hz' },
-      noise: { default: 0.6, min: 0, max: 1, step: 0.01 },
-      body: { default: 0.5, min: 0, max: 1, step: 0.01 },
-      noiseDecay: { default: 20, min: 2, max: 120, step: 0.5 },
-      toneDecay: { default: 25, min: 2, max: 120, step: 0.5 },
-    },
-  },
-  hat: {
-    range: [0, 127],
-    params: {
-      decay: { default: 70, min: 5, max: 300, step: 1 },
-      level: { default: 0.25, min: 0, max: 1, step: 0.01 },
-    },
-  },
+  pluck: { range: [28, 100], params: CORE_VOICES.pluck.params },
+  pad: { range: [36, 96], params: CORE_VOICES.pad.params },
+  bass: { range: [24, 60], params: CORE_VOICES.bass.params },
+  kick: { range: [0, 127], params: CORE_VOICES.kick.params },
+  snare: { range: [0, 127], params: CORE_VOICES.snare.params },
+  hat: { range: [0, 127], params: CORE_VOICES.hat.params },
   organ: CLASSIC_KEYS.organ,
   bell: CLASSIC_KEYS.bell,
-  squareLead: {
-    range: [36, 96],
-    params: {
-      width: { default: 0.5, min: 0.05, max: 0.95, step: 0.01 },
-      cutoff: { default: 4000, min: 100, max: 18000, step: 10, unit: 'Hz' },
-      attack: { default: 0.01, min: 0.001, max: 2, step: 0.001, unit: 's' },
-      release: { default: 0.1, min: 0.01, max: 3, step: 0.01, unit: 's' },
-      vibratoDepth: { default: 8, min: 0, max: 100, step: 1, unit: 'cents' },
-      vibratoRate: { default: 5, min: 0.1, max: 12, step: 0.1, unit: 'Hz' },
-    },
-  },
-  stringPad: {
-    range: [28, 96],
-    params: {
-      voices: { default: 3, min: 1, max: 7, step: 1 },
-      detune: { default: 12, min: 0, max: 50, step: 0.5, unit: 'cents' },
-      cutoff: { default: 3000, min: 100, max: 18000, step: 10, unit: 'Hz' },
-      attack: { default: 0.6, min: 0.001, max: 5, step: 0.01, unit: 's' },
-      release: { default: 1.2, min: 0.01, max: 8, step: 0.01, unit: 's' },
-    },
-  },
+  squareLead: { range: [36, 96], params: CORE_VOICES.squareLead.params },
+  stringPad: { range: [28, 96], params: CORE_VOICES.stringPad.params },
 } satisfies Record<string, { range: [number, number]; params: Record<string, ParamSpec> }>
 
 /** Single-line playing constraint, separate from the synthesizer's ability to sum pitches. */

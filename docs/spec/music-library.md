@@ -283,7 +283,28 @@ names changed (owner, 2026-11-02)`). The editor shows the standard part names in
   edition credits or publication details in list names; source records retain them.
   The catalogue, opened score title and popularity report use the same name.
 - The script replaces the piece's entry in `library/` (file, catalogue, search text)
-  and leaves every other piece as it is.
+  and leaves every other piece as it is. `--only <id>[,<id>…]` adds or replaces only the
+  named pieces; every other piece, classical or not, keeps its file and entry (the way to add
+  one piece while the older ready encodings in the source folder no longer read under the
+  current format).
+- **Happy Birthday to You (owner decision, 2026-12-03).** `classical-hill-happy-birthday`,
+  "Happy Birthday to You", composer Mildred J. Hill (died 1916), Folk and traditional,
+  popularity 99. Melody and piano part are transcribed by hand, note for note, from her
+  Good-Morning to All in _Song Stories for the Kindergarten_ (Chicago: Clayton F. Summy Co.,
+  1896, p. 3; first edition 1893), the public-domain scan at the Internet Archive; no modern
+  engraving or arrangement. It is the one piece read by eye rather than converted or OMR-read
+  (music/interchange.md, Which pieces), by the owner's order; the repair record lists the print
+  bar by bar. As the song is sung, and only there: the four upbeats
+  are two eighths instead of a quarter (voice and the right hand that doubles it), the name
+  (bar 6, beat 2) has a fermata, and the voice carries the traditional birthday words (its
+  English lyric version) with the neutral name "friend" held over two notes; each change is a `corrected` deviation that
+  names the owner decision. Key G major (the print's), 112 BPM for "Brightly". The words are
+  traditional (Marya v. Warner/Chappell, 2015, settled 2016); a few countries with terms longer
+  than life plus 70 years (Mexico, life plus 100) may protect the melody until about 2046, which
+  the owner accepted. Tags `birthday` and `party`. Its name, description and composer name show in
+  English until the translators' next package (`tests/awaiting-translators.ts`). Acceptance
+  (`tests/classical.test.ts`): `Happy Birthday is the 1896 print's melody and piano part, split
+only at the upbeats (owner, 2026-12-03)`.
 - **The Canon's structure** is checked in the tests: Violin II repeats Violin I four
   bars later and Violin III eight bars later, and the cello repeats the four-bar ground,
   in every bar except the **final cadence** (bars 113–114). The cadence is exempt because
@@ -877,6 +898,38 @@ or movement information may make it longer. Names remain short, without surround
 quotation marks; internal quotes around a nickname or subtitle are allowed. The 231
 ready-encoded additions have names and descriptions in
 zh, fr, es, ja and ko; zh-TW is generated from zh.
+
+### Lyrics in the interface language
+
+Owner, 2026-12-03 (Happy Birthday to You; lyric versions replace the per-language lyrics files
+of the same day): a library song opens with its words in the interface language. The song
+keeps all its words in its own file as lyric versions (docs/format/gladmusic.md, Lyric
+versions); the library serves no other lyrics file and its catalogue lists no languages.
+
+- **The songs.** The seven library songs with words have a version per language: Happy
+  Birthday to You `en` (the default in the file) and the twelve owner-approved languages
+  (`zh`, `de`, `fr`, `es`, `it`, `ru`, `cs`, `ms`, `vi`, `ko`, `ar`, `pt`; source
+  `../tmp/birthday-lyrics/final.json`, 6, 6, 7 and 6 notes a phrase, `_` a held note) and
+  `zh-hant` (`zh-Hant`) made from `zh` with `tools/zh-tw.mjs` (祝你生日快樂), never
+  translated; Aloha ʻOe `haw` (the default) and `en` (its English words); the Schubert and
+  Schumann Lieder `de`; Zadok the Priest and Dido's Lament `en`. Words in more languages are
+  added to the song's own file, as a version (from the translators, AGENTS.md).
+- **Opening.** `LibraryFiles.piece(id, lang)` gives the piece with its version in `lang`
+  (`lyricVersionFor`: that language, else its language alone, Traditional Chinese for `zh-TW`
+  and never Simplified for it) as the default; otherwise, and for previews (no `lang`), the
+  piece as stored. Only a song with lyric versions loads the score reader for it
+  (`src/lyrics.ts`, `withLyricsIn`); a file of a newer minor version (which this version would
+  rewrite without what it cannot read) stays as stored. Every way a library piece opens passes
+  the interface language: the library view and Home's music strip and links
+  (`openMusicPiece`), the agent's `music_library_open` (control host; its `lang` names another
+  language), and the command line's `music open` / `music_library_open` with `--lang`.
+- Acceptance (`tests/lyrics.test.ts`): `a song opens with its version in the interface language
+as the default`, `Happy Birthday keeps fourteen versions, each with a syllable or a hold on all
+25 notes`, `a song without versions and a newer file open as stored`, `a song that keeps its
+sounds opens in the interface language too` (it loads their check first, `openMusicFile`),
+  `no library piece keeps its instrument sounds (the previews render the served text)`: the
+  library serves its first-party pieces without kept sounds, so its previews (hover and Play)
+  render the served text without the check of kept voices.
 
 ## Re-orchestration
 

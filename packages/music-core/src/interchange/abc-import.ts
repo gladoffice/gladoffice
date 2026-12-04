@@ -19,6 +19,7 @@ import {
   type Track,
 } from '../model'
 import { trackClef } from '../tracks'
+import { finishImportedLyrics } from '../lyric-versions'
 import { parseMusicFile, serialize } from '../file'
 import { percussionPreset, presetForProgram } from './gm'
 import { applyImportMix } from './import-mix'
@@ -312,6 +313,8 @@ function assemble(
     delete track.clef
     if (clef && trackClef(doc, track.id) !== clef) track.clef = clef
   }
+  // the words are one lyric version of an unknown language (format-ops.md, Lyric versions)
+  finishImportedLyrics(doc, false)
   return { doc: parseMusicFile(serialize(doc)), mix }
 }
 

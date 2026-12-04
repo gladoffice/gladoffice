@@ -9,17 +9,28 @@ import { checkScore } from './check'
 import { writeBar, writeEvents, writePattern } from './file-text'
 import { sectionContexts, type MusicDoc, type Section } from './model'
 import { effectiveParams } from './preset-compat'
+import { trackVoice } from './played-track'
 
 /** The score as compact text: settings, tracks, then each section's bars. */
 export function scoreText(doc: MusicDoc, only?: string): string {
   const lines = [
     `Title: ${doc.meta.title}${doc.meta.composer ? ` by ${doc.meta.composer}` : ''}`,
     `Tempo ${doc.global.bpm} BPM, ${doc.global.key}, ${doc.global.timeSig.join('/')}; form: ${doc.form.join(' ')}`,
+    // the lyric versions a lyric[<id>]= mark names (docs/format/gladmusic.md, Lyric versions)
+    doc.lyrics
+      ? `Lyric versions (default ${doc.lyrics.default}): ${Object.entries(doc.lyrics.versions)
+          .map(([id, v]) => `${id} (${v.lang}${v.name ? `, "${v.name}"` : ''})`)
+          .join(', ')}`
+      : 'Lyric versions: none (setLyrics with lang adds one; or addLyricVersion)',
+    // Instrument sounds as data (setMaster keepSounds)
+    `Instrument sounds: ${doc.tracks.some((t) => t.instrument.voice) ? 'kept in the file' : "the app's presets"}`,
     'Tracks:',
     ...doc.tracks.map((t) => {
       const mix = `${t.mix.gainDb} dB, pan ${t.mix.pan}, reverb ${t.mix.reverbSend}${t.mix.mute ? ', muted' : ''}${t.mix.solo ? ', solo' : ''}`
       const role = t.kind === 'notes' ? 'notes' : `auto ${t.role}`
-      return `- ${t.id} "${t.name}" (${role}): ${t.instrument.preset} ${JSON.stringify(effectiveParams(t))}; ${mix}${t.pattern ? `; pattern ${writePattern(t.pattern)}` : ''}${t.clef ? `; clef ${t.clef}` : ''}`
+      // a kept voice's own parameters, as it plays them (Instrument sounds as data)
+      const params = t.instrument.voice ? trackVoice(t).params : effectiveParams(t)
+      return `- ${t.id} "${t.name}" (${role}): ${t.instrument.preset} ${JSON.stringify(params)}; ${mix}${t.pattern ? `; pattern ${writePattern(t.pattern)}` : ''}${t.clef ? `; clef ${t.clef}` : ''}`
     }),
     `Master: ${JSON.stringify(doc.master)}`,
   ]

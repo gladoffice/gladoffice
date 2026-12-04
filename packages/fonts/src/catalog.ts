@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
-import { namesFirst, namesIndex, namesQuery, type NamesIndex } from '@gladoffice/i18n/search-rank'
+import type { NamesIndex } from '@gladoffice/i18n/search-rank'
 import { cjkStyleOf, type CjkStyle } from './cjkStyles'
 import { HOSTED } from './hosted'
 
@@ -88,15 +88,49 @@ export interface SearchFontsOptions {
   cjkStyle?: CjkStyle
   /** the interface language: a query of its stop words alone names no family */
   lang?: string
+  /**
+   * false: the popularity order alone. A picker passes whether the names-first code is in
+   * (`fontRankReady`), so its list is ordered again once `loadFontRank` brings it.
+   */
+  namesFirst?: boolean
 }
 
 /** the catalogue's family names, indexed on the first search that can name one */
 let familyNames: NamesIndex<FontInfo> | undefined
 
+type SearchRank = typeof import('@gladoffice/i18n/search-rank')
+/** the names-first order's code, once loaded (`loadFontRank`) */
+let rank: SearchRank | undefined
+let rankLoad: Promise<boolean> | undefined
+
+/** true once the names-first order's code is in */
+export const fontRankReady = (): boolean => rank !== undefined
+
+/**
+ * The names-first order's code (@gladoffice/i18n/search-rank), loaded with the picker's first
+ * search, not with an editor's first open (quality.md, Budgets): true once it is in, false
+ * when its load failed (the next call tries again). Until then `searchFonts` keeps the
+ * popularity order alone.
+ */
+export function loadFontRank(): Promise<boolean> {
+  if (rank) return Promise.resolve(true)
+  rankLoad ??= import('@gladoffice/i18n/search-rank').then(
+    (code) => {
+      rank = code
+      return true
+    },
+    () => {
+      rankLoad = undefined
+      return false
+    },
+  )
+  return rankLoad
+}
+
 /**
  * The GladOffice fonts for a query (fonts.md, the picker's search): the families whose name
  * holds it, by popularity, the families the query names first (libraries.md, 10, Search
- * order); `limit` cuts after that order.
+ * order) once `loadFontRank` has brought that order's code; `limit` cuts after that order.
  */
 export function searchFonts(
   query: string,
@@ -122,9 +156,9 @@ export function searchFonts(
   if (hasCjkQuery) list = list.filter(supportsCjk)
   else if (q) list = list.filter((f) => f.f.toLowerCase().includes(q))
   const lang = o.lang ?? 'en'
-  if (q && list.length > 1 && namesQuery(q, lang)) {
-    familyNames ??= namesIndex(FONT_CATALOG.map((font) => [font, [font.f]] as const))
-    list = namesFirst(list, q, familyNames, lang)
+  if (rank && o.namesFirst !== false && q && list.length > 1 && rank.namesQuery(q, lang)) {
+    familyNames ??= rank.namesIndex(FONT_CATALOG.map((font) => [font, [font.f]] as const))
+    list = rank.namesFirst(list, q, familyNames, lang)
   }
   return list.slice(0, limit)
 }

@@ -113,6 +113,7 @@
         "bits": "value",
         "dry-run": "switch",
         "fail-on": "value",
+        "folder": "switch",
         "force": "switch",
         "format": "value",
         "labels": "switch",
@@ -122,7 +123,7 @@
         "quiet": "switch",
         "target": "value"
       },
-      "usage": "audio read <file.wav|flac|mp3|m4a|ogg> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force]"
+      "usage": "audio read <file.wav|flac|mp3|m4a|ogg|gladaudio> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--folder] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force] | audio pack <folder> <file.gladaudio> [--force] | audio unpack <file.gladaudio> <folder>"
     },
     "bridge-host": {
       "options": {},
@@ -896,6 +897,9 @@
         "required": true,
         "type": "string"
       },
+      "lang": {
+        "type": "string"
+      },
       "out": {
         "type": "string"
       }
@@ -1143,7 +1147,8 @@
     "video_caption_fast",
     "video_clip",
     "video_silent",
-    "video_time"
+    "video_time",
+    "voice-unplayable"
   ],
   "ops": {
     "audio": {
@@ -2367,6 +2372,20 @@
       },
       "setTrack": {
         "fields": {
+          "colour": {
+            "enum": [
+              "teal",
+              "blue",
+              "violet",
+              "pink",
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "grey"
+            ],
+            "type": "string"
+          },
           "ducking": {
             "properties": {
               "amount": {
@@ -2399,6 +2418,11 @@
           },
           "name": {
             "type": "string"
+          },
+          "pan": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number"
           },
           "solo": {
             "type": "boolean"
@@ -13607,6 +13631,27 @@
         },
         "group": "structure"
       },
+      "addLyricVersion": {
+        "aliases": [
+          "add_lyric_version"
+        ],
+        "fields": {
+          "copyFrom": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lang": {
+            "required": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "group": "lyrics"
+      },
       "addSection": {
         "aliases": [
           "add_section"
@@ -13897,6 +13942,18 @@
           }
         },
         "group": "structure"
+      },
+      "deleteLyricVersion": {
+        "aliases": [
+          "delete_lyric_version"
+        ],
+        "fields": {
+          "version": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "lyrics"
       },
       "deleteNote": {
         "aliases": [
@@ -14871,11 +14928,14 @@
                                 "maximum": 8,
                                 "minimum": 1,
                                 "type": "integer"
+                              },
+                              "version": {
+                                "type": "string"
                               }
                             },
                             "type": "object"
                           },
-                          "maxItems": 8,
+                          "maxItems": 256,
                           "minItems": 1,
                           "type": "array"
                         },
@@ -15409,11 +15469,14 @@
                                         "maximum": 8,
                                         "minimum": 1,
                                         "type": "integer"
+                                      },
+                                      "version": {
+                                        "type": "string"
                                       }
                                     },
                                     "type": "object"
                                   },
-                                  "maxItems": 8,
+                                  "maxItems": 256,
                                   "minItems": 1,
                                   "type": "array"
                                 },
@@ -15997,6 +16060,31 @@
         },
         "group": "notes"
       },
+      "renameLyricVersion": {
+        "aliases": [
+          "rename_lyric_version"
+        ],
+        "fields": {
+          "lang": {
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "lyrics"
+      },
       "renameSection": {
         "aliases": [
           "rename_section"
@@ -16012,6 +16100,18 @@
           }
         },
         "group": "structure"
+      },
+      "selectLyricVersion": {
+        "aliases": [
+          "select_lyric_version"
+        ],
+        "fields": {
+          "version": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "lyrics"
       },
       "setBar": {
         "aliases": [
@@ -16725,6 +16825,9 @@
           "extend": {
             "type": "boolean"
           },
+          "lang": {
+            "type": "string"
+          },
           "note": {
             "maximum": 9007199254740991,
             "minimum": 1,
@@ -16764,6 +16867,9 @@
             "minimum": 1,
             "type": "integer",
             "unit": "1-based"
+          },
+          "version": {
+            "type": "string"
           },
           "voice": {
             "anyOf": [
@@ -16816,6 +16922,9 @@
             "type": "integer",
             "unit": "1-based"
           },
+          "lang": {
+            "type": "string"
+          },
           "note": {
             "maximum": 9007199254740991,
             "minimum": 1,
@@ -16837,6 +16946,9 @@
             "minimum": 1,
             "type": "integer",
             "unit": "1-based"
+          },
+          "version": {
+            "type": "string"
           },
           "voice": {
             "anyOf": [
@@ -16899,6 +17011,9 @@
             "minimum": -60,
             "type": "number",
             "unit": "dB"
+          },
+          "keepSounds": {
+            "type": "boolean"
           },
           "limiter": {
             "type": "boolean"
@@ -26376,6 +26491,9 @@
           "required": true,
           "type": "string"
         },
+        "folder": {
+          "type": "boolean"
+        },
         "force": {
           "type": "boolean"
         },
@@ -27842,6 +27960,9 @@
         },
         "id": {
           "required": true,
+          "type": "string"
+        },
+        "lang": {
           "type": "string"
         },
         "out": {

@@ -7,7 +7,10 @@
  * runner the Audio, Music and Image editors open with (about 1 KB) and the menu placement
  * every right-click menu uses (about 3 KB, the shell's tab menu included), and the stored
  * preferences' reads and writes that blocked storage cannot break (`local-pref`, the shell's
- * Home choices and Settings, Docs, the author name, the middle-click rule). Each has no
+ * Home choices and Settings, Docs, the author name, the middle-click rule), and the byte
+ * compare (`same-bytes`, about 0.3 KB) of the shell's storage and Audio's saves: left in the
+ * platform's entry chunk, it brought that 9 KB chunk into Audio's first open, the only one
+ * that does not load it otherwise (854 ms of 810, build 24). Each has no
  * imports, so it takes nothing else into that chunk. A file's SHA-256
  * (`@gladoffice/platform/content-digest` with its job, about 0.4 KB) is not one of them: in
  * this chunk it put the image editor's first open over its budget (861 ms of 860). The
@@ -18,7 +21,7 @@
  * does not need at once: that chunk is in the shell's initial JavaScript.
  */
 export const sharedHelpers =
-  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref))\.ts$/
+  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref|same-bytes))\.ts$/
 
 /**
  * The formats' version rule (`@gladoffice/gladformat/version`) with the newer-file error every
@@ -308,3 +311,13 @@ export const upscaleParts =
  * 1 KB together): one chunk, `cutout-client`, instead of the channel being a chunk of its own.
  */
 export const cutoutClient = /\/packages\/cutout\/src\/(?:client|channel)\.ts$/
+
+/**
+ * Audio's effect parts (docs/spec/audio.md, Budgets): an effect's dialog (`EffectDialog.svelte`,
+ * about 2 KB Brotli) and the runner of its Preview and Apply (`effect-run.ts`) as ONE chunk,
+ * `effect-run`, loaded when the first effect is opened (and fetched while idle after the
+ * opening, kindBuild `likelyAfterOpen`); in no first open. The dialog was in Audio's first
+ * open; the runner was a chunk of its own. Neither imports more than the editor opens with.
+ */
+export const audioEffectParts =
+  /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)(?:\?|$)/

@@ -29,6 +29,7 @@ import {
 } from '../model'
 import { units, cutToBar, overwrite, takeTicks, startOf } from '../voice-edit'
 import type { BarsClip, NotesClip } from '../clipboard'
+import { fitPastedLyrics } from '../lyric-versions'
 import { diatonicStep, parseKey, parsePitchName, type KeyInfo } from '../theory'
 import type { MusicOpName, MusicOp } from './schemas'
 import { usageOf, rejected } from './catalog'
@@ -360,6 +361,7 @@ export function paste(doc: MusicDoc, op: Extract<MusicOp, { op: 'paste' }>): str
     const track = findTrack(doc, op.track, 'notes')
     const note = op.note ?? 1
     const events = clone(clip.events)
+    fitPastedLyrics(events, doc)
     const target = voiceList(doc, section, op.bar, track, op.voice)
     checkNote(target.events, note)
     const group = tupletGroupAt(target.events, note - 1)
@@ -410,6 +412,7 @@ export function paste(doc: MusicDoc, op: Extract<MusicOp, { op: 'paste' }>): str
           return e
         }),
       )
+      fitPastedLyrics(filled, doc)
       // a bar of plain rests is an empty bar
       const empty = filled.every((e) => e.pitch === null && Object.keys(e).length === 2)
       if (empty) delete bar.notes[t.id]

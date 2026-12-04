@@ -4,7 +4,7 @@
   import { menuAt } from '@gladoffice/ui/menu-position'
   import Icon from '../Icon.svelte'
   import { lateText } from '../late/strings.svelte'
-  import { choose, newAdjustmentLayer } from './commands'
+  import { choose, layersModel } from './commands'
   import { closePopups } from './popups'
   import type { EditorState } from './state.svelte'
 
@@ -13,6 +13,12 @@
    * image-editor.md, Menus beside File); the menus beside File are HeadMenus.svelte
    */
   let { ed }: { ed: EditorState } = $props()
+
+  /** a new adjustment layer of `id` above the active one (Layers › New adjustment layer) */
+  async function newAdjustmentLayer(id: string) {
+    await layersModel(ed)
+    await (await import('../layers/adjustment.svelte')).newAdjustmentLayer(ed.ctx, id)
+  }
 </script>
 
 {#if ed.flyout}
@@ -92,7 +98,7 @@
         role="menuitem"
         onclick={() => {
           closePopups(ed)
-          void newAdjustmentLayer(ed, adjustment.id)
+          void newAdjustmentLayer(adjustment.id)
         }}
         {...{ [`data-pe-adjustment-${adjustment.id}`]: '' }}
         data-command="image.adjustment.{adjustment.id}"

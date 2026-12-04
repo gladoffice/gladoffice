@@ -1234,7 +1234,9 @@ new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back a
   `commands.ts` pending operations, Undo, modes and tool choice, `actions.ts` the clipboard,
   the drop and the calls of the long actions, which `long-actions.ts` holds and which load on
   first use (Patch, Content-aware fill, the turns, Fit canvas, Remove background, a pasted
-  or dropped picture's layer, the Move tool's double-click on a text; Budgets), `keys.ts`, `popups.ts`, `context.ts` the tools' context), and the options bar,
+  or dropped picture's layer, the Move tool's double-click on a text, the Move options' flips
+  and turns, and `landed` and `quiesce` of Busy, whose calls `pointer.ts` keeps; fetched while
+  idle after the first open, `likelyAfterOpen`, never in it; Budgets), `keys.ts`, `popups.ts`, `context.ts` the tools' context), and the options bar,
   the tool rail, the Layers column, the status bar and the popup menus are child components
   there, each with the styles of its own elements (architecture refactor, 2026-11-15). No file
   of the editor is over about 800 lines.
@@ -2024,7 +2026,11 @@ one chunk on use; the worker side stays out`.
       Blur's, the press's selection step such as the wand's, Move's drag rendered before a
       paste landing can apply its frame); the tracked edits land; then what is open is applied
       (`finishPending`: a text box, the Move frame, a mode). Apply and Open in a new tab in Edit
-      image read the picture after it. _Save_ never runs during a long action, and is one
+      image read the picture after it. `landed` and `quiesce` are code of the long actions
+      (`src/editor/long-actions.ts`), out of the first open and fetched while idle after it
+      (build-24 tier move, 2026-12-04); every caller already awaits them, and a failed load
+      rejects as the action's own failure would (the editor stays usable). `inertExcept` stays
+      in the first open: the editor is inert in the same frame the lock is taken. _Save_ never runs during a long action, and is one
       itself: every Save (Ctrl/⌘+S, the menu, an AI's, a copy in another format) is landed
       first, before the picture is known to be unchanged, and waits while any long action
       holds the editor (an agent's batch until it ends or rolls back, Smart Upscale & Enhance's
@@ -2349,6 +2355,14 @@ with a permissive licence); load everything on use.
   status bar's own −, percentage, + and Fit buttons it replaces leave the first open,
   which pays for the shared zoom keys (`@gladoffice/ui/zoom-keys`, in the `FileMenu`
   chunk every editor but Design and Slides opens with).
+- **Build-24 tier move** (2026-12-04, after Smart Upscale & Enhance grew the first open):
+  Busy's `landed` and `quiesce` join the long actions (`src/editor/long-actions.ts`, fetched
+  while idle, `likelyAfterOpen`), and so does the Move options' `transformBy`; the icons only
+  parts loaded on use draw (the Layers panel's group chevrons and folder, the Move options'
+  flips and turn, the Edit picture modal's Undo and Redo) join `vendor/lucide/late-icons.ts`;
+  New adjustment layer's call moves into its menu (`PopupMenus.svelte`), Select › Feather's
+  into its row (`FeatherRow.svelte`), and the shortcuts list's sections into
+  `src/key-sections.ts` (the list and Help's keyboard page). No chunk is added.
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
   stays within 96 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the
@@ -2537,14 +2551,7 @@ an attached picture decodes adds nothing`). Remove
     only, since the CLI opens and saves no animation;
   - **retouch**: spot healing, healing brush, clone stamp, dodge or burn, blur or
     sharpen brush as strokes along a list of points (Retouch ops, below), and
-    **content-aware fill** of the selection (Strokes and outlines, below);
-  - **document:** `setDocumentInfo {title?, description?, authors?, license?, licenseText?,
-source?}`, the picture's Info (owner decision, 2026-12-03; the shared op of
-    document-info.md, Agents, with the fields a PNG holds): it sets the picture's `info`
-    in the batch's one undo step and the picture is unsaved; `image_read` gives an `Info:`
-    line, and on the command line `detail.info`. A PNG save writes it and opening a PNG
-    reads it (Formats, Info). The editor has no dialog for it. Acceptance:
-    `image_apply setDocumentInfo is one undo step and image_read shows it`.
+    **content-aware fill** of the selection (Strokes and outlines, below).
 - **Retouch ops** (audit P3; no switch: they ship in Alpha (owner decision, 2026-11-19)
   and reach the agent through the existing `image_apply`). Each op is one stroke of the
   tool of the same name (Paint tools, Retouch tools), run by the tool's own pixel code: the
@@ -2907,23 +2914,6 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   editor → Formats, Save options). Apply in the
   modal hands back PNG, or JPEG when the picture came in as JPEG and has no transparency (so
   a photo does not grow tenfold in the document).
-- **Info** (owner decision, 2026-12-03; document-info.md, Agents): a PNG save of a picture
-  with `info` (still, animated or with a palette) carries it as `iTXt` chunks (UTF-8,
-  uncompressed, no language tag) right after `IHDR`: `Title` ← `title`, `Author` ← the
-  authors' names joined with `"; "`, `Description` ← `description`, `Copyright` ←
-  `license`, else `licenseText`, `Source` ← `source`; nothing without info, so a picture
-  without it saves byte for byte as before. The written chunks take the place of the
-  file's own text chunks of those five keywords; every other chunk keeps its bytes. Opening
-  a PNG reads those keywords from `tEXt` and `iTXt`, compressed or not (inflated to at most
-  256 KiB), into `info` (`Author` split at `;`, role `author`; `Copyright` is `license`
-  when it is an SPDX expression, else `licenseText`); a chunk whose keyword is not 1 to 79
-  bytes before its NUL is skipped. The other formats save no Info (no metadata writer):
-  `image apply` refuses `setDocumentInfo` for any output but a PNG, and a batch of only
-  `setDocumentInfo` on a PNG rewrites its text chunks, never its pixels (an animated PNG
-  stays animated). Acceptance: `a PNG save carries the Info and opening it reads it back`,
-  `a compressed iTXt is read, a malformed keyword is skipped and a save replaces the old
-Info`; `an Info-only batch keeps a PNG’s other chunks, and a format without Info is
-refused` (`packages/cli/tests/image-info.test.ts`).
 - **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
   really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
   WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for

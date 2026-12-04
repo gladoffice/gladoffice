@@ -170,10 +170,10 @@ describe('gladmusic compact text', () => {
           { at: 96, pedal: 'down' },
         ],
         lyric: [
-          { text: 'Twin', syllabic: 'begin' },
-          { text: 'kle', verse: 2, syllabic: 'middle', extend: true },
-          { text: '-odd_', verse: 3, syllabic: 'end' },
-          { text: 'star', verse: 4 },
+          { text: 'Twin', version: 'en', syllabic: 'begin' },
+          { text: 'kle', version: 'en', verse: 2, syllabic: 'middle', extend: true },
+          { text: '-odd_', version: 'en', verse: 3, syllabic: 'end' },
+          { text: 'star', version: 'de-2', verse: 4 },
         ],
       },
       { pitch: 62, dur: { base: 16, dots: 2 }, tie: true, voice: 2, grace: 'appoggiatura' },
@@ -190,7 +190,9 @@ describe('gladmusic compact text', () => {
     expect(readEvents(line)).toEqual([events[0], events[3], events[1], events[2]])
     expect(line).toMatch(/^C4\+E4\+G4\/2\.~E4@0\.787402;3:2\/8;staccato;accent;/)
     expect(line).toContain(';1);(2;(3;')
-    expect(line).toContain(';lyric=Twin-;lyric2=-kle-_;lyric3=-{-odd_};lyric4=star')
+    expect(line).toContain(
+      ';lyric[en]=Twin-;lyric[en]2=-kle-_;lyric[en]3=-{-odd_};lyric[de-2]4=star',
+    )
     expect(line).toContain(' v2: D4/16..~;appoggiatura v8: r/64')
     expect(readEvents('')).toEqual([])
   })
@@ -294,14 +296,16 @@ describe('gladmusic compact text', () => {
     expect(() => readEvents('C4/4;03:2/8')).toThrow(/mark/)
   })
 
-  it('a lyric of verse 1 is lyric=, and lyric1= is refused', () => {
-    expect(readEvents('C4/4;lyric=la;lyric2=lo')[0]!.lyric).toEqual([
-      { text: 'la' },
-      { text: 'lo', verse: 2 },
+  it('a lyric of verse 1 is lyric[en]=, and lyric[en]1= and lyric= are refused', () => {
+    expect(readEvents('C4/4;lyric[en]=la;lyric[en]2=lo')[0]!.lyric).toEqual([
+      { text: 'la', version: 'en' },
+      { text: 'lo', version: 'en', verse: 2 },
     ])
-    expect(() => readEvents('C4/4;lyric1=la')).toThrow(/"lyric1" is not a mark/)
-    expect(() => readEvents('C4/4;lyric02=la')).toThrow(/"lyric02" is not a mark/)
-    expect(() => readEvents('C4/4;lyric0=la')).toThrow(/"lyric0" is not a mark/)
+    expect(() => readEvents('C4/4;lyric[en]1=la')).toThrow(/"lyric\[en\]1" is not a mark/)
+    expect(() => readEvents('C4/4;lyric[en]02=la')).toThrow(/"lyric\[en\]02" is not a mark/)
+    expect(() => readEvents('C4/4;lyric=la')).toThrow(/"lyric" is not a mark/)
+    expect(() => readEvents('C4/4;lyric2=la')).toThrow(/"lyric2" is not a mark/)
+    expect(() => readEvents('C4/4;lyric[a b]=la')).toThrow(/is not a mark/)
   })
 
   it('a tie on a rest is refused', () => {

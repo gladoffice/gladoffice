@@ -1,4 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script module lang="ts">
+  import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
+
+  /**
+   * An effect's dialog, loaded with the first effect opened (docs/spec/audio.md, Budgets),
+   * once for every Audio tab of the page
+   */
+  const effectDialog = lazyPart(() => import('./EffectDialog.svelte'))
+</script>
+
 <script lang="ts">
   import { tick } from 'svelte'
   import {
@@ -27,7 +37,6 @@
   import MenuBar, { type MenuBarMenu, type MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import ToolbarOverflow, { type ToolbarGroup } from '@gladoffice/ui/svelte/ToolbarOverflow.svelte'
   import type { AudioController } from './controller.svelte'
-  import EffectDialog from './EffectDialog.svelte'
   import { EFFECTS, type Effect } from './effects'
   import { uiLang } from './i18n'
   import Track from './Track.svelte'
@@ -225,9 +234,22 @@
     root?.querySelector<HTMLElement>('[data-au-sounds]')?.focus()
   }
 
-  function openEffect(entry: Effect) {
+  async function openEffect(entry: Effect) {
     menuOpen = null
     c.message = ''
+    if (!effectDialog.component) {
+      // the dialog's code comes with the first effect: Working… meanwhile, Effects disabled;
+      // a failed load says why in the toolbar, as a failed Preview does
+      c.busy = true
+      try {
+        await effectDialog.load()
+      } catch (error) {
+        c.message = error instanceof Error ? error.message : String(error)
+        return
+      } finally {
+        c.busy = false
+      }
+    }
     dialog = entry
   }
 
@@ -320,7 +342,7 @@
       label: t(entry.id),
       disabled: c.busy,
       command: `effect.${entry.id}`,
-      run: () => openEffect(entry),
+      run: () => void openEffect(entry),
     }))
   /** Edit's speech row, above the labels: speech from text at the cursor (docs/spec/tts.md, 8); the dialog loads on click */
   const speechEntries = (): MenuBarRow[] => [
@@ -625,8 +647,8 @@
   </div>
   <!-- a modeless dialog leaves Effects free: another effect opens its own dialog -->
   {#key dialog}
-    {#if dialog}
-      <EffectDialog controller={c} effect={dialog} onClose={() => void backToEffects()} />
+    {#if dialog && effectDialog.component}
+      <effectDialog.component controller={c} effect={dialog} onClose={() => void backToEffects()} />
     {/if}
   {/key}
 </div>

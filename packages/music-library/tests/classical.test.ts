@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { checkScore, durationTicks, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import { readEvents, writeEvents } from '@gladoffice/music-core/file-text'
 import { classicalStyleId, type LibraryCatalog } from '../src/catalog'
 import {
   classicalMetas,
@@ -551,5 +552,60 @@ describe('classical pieces', () => {
     })
     expect(keys(tell, 'track15')).toEqual({ 35: 225 })
     for (const doc of [ninth, carmen, danse, jupiter, tell]) expect(overridden(doc)).toHaveLength(1)
+  })
+
+  it("Happy Birthday is the 1896 print's melody and piano part, split only at the upbeats (owner, 2026-12-03)", () => {
+    const id = 'classical-hill-happy-birthday'
+    const doc = parseMusicFile(readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`)))
+    const bars = doc.sections.flatMap((section) => section.bars)
+    expect(doc.global).toMatchObject({ key: 'G major', timeSig: [3, 4] })
+    expect(doc.meta.composer).toBe('Mildred J. Hill')
+    expect(doc.meta.source!.url).toBe('https://archive.org/details/SongStoriesForTheKindergarten')
+    expect(doc.meta.source!.license).toBe('public-domain')
+    const record = JSON.parse(
+      readFileSync(join(PACKAGE, 'classical', `${id}.repairs.json`), 'utf8'),
+    )
+    expect(classicalProblems(doc, record.review)).toEqual([])
+    // the melody as it is sung: 25 notes, the four upbeats two eighths each
+    const melody = bars.flatMap((bar) => bar.notes.track1 ?? []).filter((e) => e.pitch !== null)
+    const [D4, E4, Fs4, G4, A4, B4, C5, D5] = [62, 64, 66, 67, 69, 71, 72, 74]
+    expect(melody.map((e) => e.pitch)).toEqual([
+      ...[D4, D4, E4, D4, G4, Fs4],
+      ...[D4, D4, E4, D4, A4, G4],
+      ...[D4, D4, D5, B4, G4, Fs4, E4],
+      ...[C5, C5, B4, G4, A4, G4],
+    ])
+    expect(melody.map((e) => durationTicks(e.dur) / 24).join(' ')).toBe(
+      '1 1 2 2 2 4 1 1 2 2 2 4 1 1 2 2 2 2 2 1 1 2 2 2 4',
+    )
+    const words = melody.map((e) => e.lyric?.find((l) => l.version === 'en')?.text ?? '').join(' ')
+    expect(words).toBe(
+      'Hap py birth day to you Hap py birth day to you Hap py birth day dear friend  Hap py birth day to you',
+    )
+    // the piano part is the print's (record, transcription) once the split upbeats are joined
+    const print = [
+      ['D4/4', 'r/4'],
+      ['B3+E4/4 D4/4 B3+G4/4', 'D3/2 D3/4 v2: G2/2.'],
+      ['C4+F#4/2 D4/4', 'D3/2 D3/4 v2: A2/2.'],
+      ['C4+E4/4 D4/4 C4+A4/4', 'D2+D3/2 D2+D3/4'],
+      ['B3+G4/2 B3+D4/4', 'G2+D3/2 G2+G3/4'],
+      ['D5/4 B4/4 G4/4 v2: D4+G4/2 D4/4', 'B2+G3/2 B2+G3/4'],
+      ['D4+F#4/4 C4+E4/4 C4+C5/4', 'C3+G3/2 A2+E3+A3/4'],
+      ['B4/4 G4/4 A4/4 v2: D4/2 C4/4', 'D3/2 D3+F#3/4'],
+      ['B3+G4/2', 'G2+D3+G3/2'],
+    ]
+    const plain = (text: string) =>
+      writeEvents(readEvents(text), 'G major').replace(/;(mf|fermata)/g, '')
+    expect(bars).toHaveLength(print.length)
+    bars.forEach((bar, n) => {
+      const right = plain(writeEvents(bar.notes.track2!, 'G major')).replace(
+        /(\S+)\/8 \1\/8$/,
+        '$1/4',
+      )
+      expect(right, `bar ${n} right hand`).toBe(plain(print[n]![0]!))
+      expect(plain(writeEvents(bar.notes.track3!, 'G major')), `bar ${n} left hand`).toBe(
+        plain(print[n]![1]!),
+      )
+    })
   })
 })

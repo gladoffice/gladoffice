@@ -21,6 +21,7 @@ import {
 import { MAX_BARS, MAX_TRACKS, parseMusicFile, serialize } from '../file'
 import { applyImportMix } from './import-mix'
 import { trackClef } from '../tracks'
+import { finishImportedLyrics } from '../lyric-versions'
 import type { ImportOptions, ImportResult, InterchangeNote } from './report'
 import { percussionPreset } from './gm'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
@@ -929,6 +930,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       : applyImportMix(
           parts.map((part) => ({ name: part.name, tracks: [...part.tracks.values()] })),
         )
+  // one lyric version per language (format-ops.md, Lyric versions)
+  finishImportedLyrics(doc)
   // Validate against the native schema and choose its canonical schema version.
   const normalized = parseMusicFile(serialize(doc))
   return { doc: normalized, report, mix }

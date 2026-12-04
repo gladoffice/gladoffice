@@ -281,6 +281,7 @@ test(
         ['application/vnd.gladoffice.design+zip', 'glad', 'application/zip'],
         ['application/vnd.gladoffice.document+zip', 'gladdoc', 'application/zip'],
         ['application/vnd.gladoffice.spreadsheet+zip', 'gladsheet', 'application/zip'],
+        ['application/vnd.gladoffice.audio+zip', 'gladaudio', 'application/zip'],
         ['application/vnd.gladoffice.music+json', 'gladmusic', 'application/json'],
       ]) {
         assert.ok(globs.split('\n').includes(`50:${type}:*.${ext}`), ext)

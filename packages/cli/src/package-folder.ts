@@ -23,11 +23,20 @@ import {
   statSync,
 } from 'node:fs'
 import { basename, dirname, extname, join, sep } from 'node:path'
-import { keepLineEnds } from '@gladoffice/platform/package-folder'
+import {
+  assertSameKind,
+  isFolderJunk,
+  keepLineEnds,
+  packageMimetype,
+  writeAudioFolder,
+} from '@gladoffice/platform/package-folder'
+import { GLADAUDIO_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { DEFAULT_ZIP_LIMITS, type ZipLimits } from '@gladoffice/zip-gate'
 import { assertNotOpen, scopeEnv } from './open-files'
 import { assertAllowed, readInput, realizedPath, writeChecked, writeOutput } from './fs'
+import { nodeDirectory } from './node-directory'
 import { CliError, EXIT } from './result'
+import { assertWritable } from './write-guard'
 import type { PackageForm } from './sniff'
 
 /** A package's entries by their `/`-separated path. */
@@ -41,6 +50,8 @@ export const GLAD_LIMITS: ZipLimits = {
 }
 
 const hidden = (name: string) => name.startsWith('.')
+/** a name the folder reader skips and a save never removes: a dot-file, a system file */
+const skipped = (name: string) => hidden(name) || isFolderJunk(name)
 
 /**
  * A safe relative entry path: no empty, dot, `..` or absolute segment, no `\` or `:` (so no
@@ -89,7 +100,8 @@ interface Stamp {
 function walk(dir: string, prefix: string, found: Listing, maxParts: number): boolean {
   let keeps = false
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (hidden(entry.name)) {
+    // a dot-entry or a system file is never read, written or removed
+    if (skipped(entry.name)) {
       keeps = true
       continue
     }
@@ -291,7 +303,7 @@ const anotherName = (path: string, why: string) =>
  * the folder's old entries, the paths its previous manifest makes its own, or null when the
  * codec's reader rejects it (then nothing is owned).
  */
-type PackageOwner =(old: PackageEntries) => Set<string> | null | Promise<Set<string> | null>
+type PackageOwner = (old: PackageEntries) => Set<string> | null | Promise<Set<string> | null>
 
 /**
  * Add the parent folders of `path` to `into`, nearest first, stopping at one already there
@@ -358,7 +370,11 @@ function makeFolders(base: string, parts: string[]): void {
  * reader could not open again (count, a part's bytes as written, the total). Then a new or
  * changed file is replaced atomically (`mimetype` first, the manifest last), and after every
  * write the owned files the package no longer has are removed, each still a regular file, and
- * their folders only when left empty. Refused while a GladOffice tab has the folder open.
+ * their folders only when left empty. Dot-entries and system files stay. Refused while a
+ * GladOffice tab has the folder open, over an audio project of a newer version, and over a
+ * package of another kind. An audio project goes, after the same checks of its names and
+ * its folder, through the platform's writer, as the app's: only what GladOffice owns is
+ * written or removed (docs/format/gladaudio.md, The package).
  * Returns the paths written and removed.
  */
 export async function writePackageFolder(
@@ -396,6 +412,17 @@ export async function writePackageFolder(
       reason: 'output_exists',
       suggestion: 'write the ZIP form to a file, or choose a folder path',
     })
+  // never over an audio project of a newer version (write-guard.ts)
+  await assertWritable(real)
+  // never a package of another kind into it: what one kind removes is another kind's
+  if (existsSync(real))
+    await assertSameKind(nodeDirectory(real), entries).catch((error: unknown) => {
+      if ((error as { code?: unknown } | null)?.code !== 'other-kind') throw error
+      throw new CliError(EXIT.file, (error as Error).message, undefined, {
+        reason: 'output_exists',
+        suggestion: 'write to another folder',
+      })
+    })
   // the folders still missing, made one by one below the nearest that is there
   const missing: string[] = []
   let base = real
@@ -408,6 +435,12 @@ export async function writePackageFolder(
   if (root !== real) throw moved(dir)
   const at = (rel: string) => join(root, ...rel.split('/'))
   for (const name of entries.keys()) assertNoLink(root, name)
+  // an audio project's: only what GladOffice owns (the platform's writer, as the app's),
+  // under the folder's real path; each write and removal checked for a link as it happens
+  if (packageMimetype(entries) === GLADAUDIO_MIMETYPE) {
+    const { written, removed } = await writeAudioFolder(nodeDirectory(root, writeOutput), entries)
+    return { written, removed }
+  }
   // the plan: the folder listed once, every refusal before anything is written
   const { entries: old, listing } = readListed(root, limits, root)
   const listed = await owner(old)
@@ -530,20 +563,7 @@ export async function writePackageFolder(
   return { written, removed }
 }
 
-/**
- * The refusal to write over a package of a newer minor (docs/format/README.md, Versions and
- * extensions): this version ignored fields of it, and saving would lose them.
- */
-export const readOnlyPackage = (abs: string): CliError =>
-  new CliError(
-    EXIT.file,
-    `${basename(abs.replace(/[\\/]+$/, ''))} was made by a newer GladOffice and is read-only: this version never writes over it`,
-    undefined,
-    {
-      reason: 'output_exists',
-      suggestion: 'write a copy with --out <path> (Save As), or update GladOffice',
-    },
-  )
+export { readOnlyPackage } from './write-guard'
 
 /** Whether an output path names a package of this extension (`.gladdoc`, `.gladsheet`). */
 export const isPackagePath = (path: string, ext: string) =>
@@ -574,7 +594,8 @@ export async function writePackage(
   entries: PackageEntries,
   form: PackageForm,
   pack: (entries: PackageEntries) => Uint8Array,
-  owner: PackageOwner,
+  /** the codec's ownership rule; an audio project's folder writer has its own (none here) */
+  owner?: PackageOwner,
 ): Promise<Record<string, unknown>> {
   if (form === 'zip') {
     await writeChecked(abs, pack(entries))

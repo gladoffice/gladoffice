@@ -4,8 +4,16 @@
  * the score `readMusicText` reads, and `serialize`, which writes with `writeMusicText`.
  */
 import { z } from 'zod'
+import type { VoiceData } from './synth/voice-data'
+import {
+  LYRIC_VERSION_ID,
+  MAX_LYRIC_VERSIONS,
+  knownLyricFields,
+  lyricVersionsProblem,
+  type LyricVersions,
+} from './lyric-versions'
 import { BAR_KEY, MusicFileError, readMusicFileText, writeMusicText } from './file-text'
-import { FILE_MINOR, FILE_SCHEMA } from './file-version'
+import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
 import { sectionMixFields } from './section-mix'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 import {
@@ -104,8 +112,9 @@ export const ottavaSchema = z.enum(OTTAVAS)
 export const wordsSchema = z.array(z.string().min(1).max(120)).min(1).max(8)
 export const rehearsalSchema = z.string().min(1).max(20)
 const arpSchema = z.enum(['up', 'down'])
-const lyricSchema = z.strictObject({
+export const lyricSchema = z.strictObject({
   text: z.string().min(1).max(40),
+  version: z.string().regex(LYRIC_VERSION_ID).describe('the lyric version'),
   verse: z.number().int().min(1).max(LYRIC_VERSES).optional().describe('1-based verse'),
   syllabic: z.enum(['begin', 'middle', 'end']).optional(),
   extend: z.literal(true).optional(),
@@ -148,7 +157,11 @@ export const noteEventSchema = z.strictObject({
     .min(1)
     .max(16)
     .optional(),
-  lyric: z.array(lyricSchema).min(1).max(LYRIC_VERSES).optional(),
+  lyric: z
+    .array(lyricSchema)
+    .min(1)
+    .max(LYRIC_VERSES * MAX_LYRIC_VERSIONS)
+    .optional(),
   blend: z.literal(true).optional(),
 })
 
@@ -260,6 +273,9 @@ const trackSchema = z.strictObject({
     // a preset this version does not know is kept (docs/format/README.md, Names from a growing list)
     preset: z.string().regex(CATALOG_NAME) as unknown as z.ZodType<InstrumentPreset>,
     params: z.record(z.string(), finite),
+    // a kept sound (format-ops.md, Kept instrument sounds): checked by validateVoice below
+    engine: z.number().int().min(1).max(1000).optional(),
+    voice: (z.unknown() as unknown as z.ZodType<VoiceData>).optional(),
   }),
   mix: z.strictObject({
     gainDb: finite,
@@ -315,6 +331,8 @@ export const musicDocSchema = z.strictObject({
     timeSig: timeSigSchema,
   }),
   seed: z.number().int().min(0).max(0xffffffff),
+  // 2.1: checked by lyricVersionsProblem in validateReferences (lyric-versions.ts)
+  lyrics: (z.record(z.string(), z.unknown()) as unknown as z.ZodType<LyricVersions>).optional(),
   sections: z.array(sectionSchema).min(1).max(MAX_SECTIONS),
   form: z.array(z.string()).min(1).max(MAX_FORM),
   tracks: z.array(trackSchema).min(1).max(MAX_TRACKS),
@@ -344,14 +362,61 @@ export interface NewerFile {
 }
 
 /**
+ * Whether the bytes are a `.gladmusic` package (the ZIP local header; docs/format/gladmusic.md,
+ * Sampled instruments): `readMusicPackage` (`@gladoffice/music-core/package`, loaded on use)
+ * reads it.
+ */
+export const isMusicPackage = (bytes: Uint8Array) =>
+  bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 3 && bytes[3] === 4
+
+/**
+ * The strict check of kept voices (synth/voice-check.ts), loaded on use: a score without one,
+ * every 2.0 file, never loads it (format-ops.md, File format › Kept instrument sounds).
+ */
+let voiceCheck: ((doc: MusicDoc) => void) | undefined
+/** voice-check.ts registers itself when it is imported. */
+export const registerVoiceCheck = (check: (doc: MusicDoc) => void) => void (voiceCheck = check)
+/** Loads the check of kept voices; `readMusicFile` needs it for a score that keeps one. */
+export const loadVoiceCheck = async (): Promise<void> => void (await import('./synth/voice-check'))
+
+/** Thrown by `readMusicFile` for a score that keeps a voice before `loadVoiceCheck`. */
+export class VoiceCheckNotLoaded extends MusicFileError {
+  constructor() {
+    super('this song keeps its instrument sounds: await loadVoiceCheck() first', '')
+  }
+}
+
+const keepsVoices = (doc: MusicDoc) =>
+  doc.tracks.some((t) => t.instrument.voice !== undefined || t.instrument.engine !== undefined)
+
+/**
+ * `readMusicFile`, loading the check of kept voices first when the score has one: what an
+ * editor that opens any file calls.
+ */
+export async function openMusicFile(
+  input: Uint8Array | string,
+): Promise<ReturnType<typeof readMusicFile>> {
+  try {
+    return readMusicFile(input)
+  } catch (error) {
+    if (!(error instanceof VoiceCheckNotLoaded)) throw error
+    await loadVoiceCheck()
+    return readMusicFile(input)
+  }
+}
+
+/**
  * The strict gate: a valid score, or `MusicFileError` with the path in the score model.
  * `newer` is set for a file of a newer minor version, read with what this version does not
  * know ignored: the editor opens it read-only (format-ops.md, File format › Versions).
+ * A package is refused here: `readMusicPackage` reads it (format-ops.md, Kept instrument sounds).
  */
 export function readMusicFile(input: Uint8Array | string): {
   doc: MusicDoc
   newer: NewerFile | null
 } {
+  if (typeof input !== 'string' && isMusicPackage(input))
+    throw new MusicFileError('a .gladmusic package: read it with readMusicPackage', '')
   const text =
     typeof input === 'string' ? input : new TextDecoder('utf-8', { fatal: true }).decode(input)
   const { doc: raw, minor } = readMusicFileText(text)
@@ -360,7 +425,25 @@ export function readMusicFile(input: Uint8Array | string): {
     const parsed = musicDocSchema.safeParse(raw)
     if (parsed.success) {
       const doc = parsed.data as MusicDoc
+      // a newer minor's fields inside lyrics are ignored, as everywhere else (Versions)
+      if (lenient && doc.lyrics) doc.lyrics = knownLyricFields(doc.lyrics)
       validateReferences(doc)
+      // lyric versions are 2.1 (validateReferences checked them)
+      if (doc.lyrics !== undefined && minor < VOICE_MINOR)
+        throw new MusicFileError(
+          `lyrics needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
+          'lyrics',
+        )
+      if (keepsVoices(doc)) {
+        // kept sounds are 2.1: a 2.0 file with them is not one a 2.0 reader would open
+        if (minor < VOICE_MINOR)
+          throw new MusicFileError(
+            `a kept instrument sound needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
+            `tracks[${doc.tracks.findIndex((t) => t.instrument.voice !== undefined || t.instrument.engine !== undefined)}].instrument`,
+          )
+        if (!voiceCheck) throw new VoiceCheckNotLoaded()
+        voiceCheck(doc)
+      }
       return { doc, newer: lenient ? { schema: FILE_SCHEMA, minor } : null }
     }
     const issues = parsed.error.issues
@@ -430,7 +513,13 @@ function validateVoice(events: NoteEvent[], at: (index: number) => string): void
  * durations, ties, chords, marks and each voice's tuplet groups. `setBarNotes` checks the
  * bars it writes with it.
  */
-export function validateBarEvents(events: NoteEvent[], at: string): void {
+export function validateBarEvents(
+  events: NoteEvent[],
+  at: string,
+  /** the song's lyric version ids in order (`lyrics.versions`; Lyric versions) */
+  versions: readonly string[] = [],
+): void {
+  const rank = new Map(versions.map((id, i) => [id, i]))
   events.forEach((event, e) => {
     if (!validDuration(event.dur))
       throw new MusicFileError(
@@ -482,10 +571,17 @@ export function validateBarEvents(events: NoteEvent[], at: string): void {
       throw new MusicFileError('a tremolo needs a note that takes time', `${here}.trem`)
     if (event.lyric) {
       if (event.pitch === null) throw new MusicFileError('a rest has no lyric', `${here}.lyric`)
-      const verses = event.lyric.map((l) => l.verse ?? 1)
-      if (verses.some((v, i) => i > 0 && v <= verses[i - 1]!))
+      const unknown = event.lyric.find((l) => !rank.has(l.version))
+      if (unknown)
         throw new MusicFileError(
-          'a note has one syllable per verse, verses in increasing order',
+          `lyric version ${JSON.stringify(unknown.version)} is not in lyrics`,
+          `${here}.lyric`,
+        )
+      // one syllable per version and verse: versions in the order of lyrics.versions, verses increasing
+      const keys = event.lyric.map((l) => rank.get(l.version)! * 16 + (l.verse ?? 1))
+      if (keys.some((k, i) => i > 0 && k <= keys[i - 1]!))
+        throw new MusicFileError(
+          'a note has one syllable per version and verse, versions in order, verses increasing',
           `${here}.lyric`,
         )
     }
@@ -513,6 +609,11 @@ export function validateBarEvents(events: NoteEvent[], at: string): void {
 
 /** What the schema cannot say: ids, references, roles, durations. */
 export function validateReferences(doc: MusicDoc): void {
+  if (doc.lyrics !== undefined) {
+    const problem = lyricVersionsProblem(doc.lyrics)
+    if (problem) throw new MusicFileError(problem.message, `lyrics${problem.at}`)
+  }
+  const versions = Object.keys(doc.lyrics?.versions ?? {})
   const tracks = new Map<string, MusicDoc['tracks'][number]>()
   doc.tracks.forEach((track, t) => {
     const at = `tracks[${t}]`
@@ -580,7 +681,7 @@ export function validateReferences(doc: MusicDoc): void {
         const track = tracks.get(trackId)
         if (!track || track.kind !== 'notes')
           throw new MusicFileError(`"${trackId}" is not a notes track`, `${barAt}.notes.${trackId}`)
-        validateBarEvents(events, `${barAt}.notes.${trackId}`)
+        validateBarEvents(events, `${barAt}.notes.${trackId}`, versions)
       }
     })
   })

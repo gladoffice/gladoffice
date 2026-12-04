@@ -13,6 +13,7 @@ import {
   MusicFileError,
   parseChord,
   parseKey,
+  isMusicPackage,
   readMusicFile,
   PRESET_NAMES,
   renderScore,
@@ -22,6 +23,9 @@ import {
   type TimeSig,
 } from '@gladoffice/music-core'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
+import { readMusicPackage } from '@gladoffice/music-core/package'
+// the strict check of kept instrument sounds, which the app loads on use
+import '@gladoffice/music-core/voice-check'
 import { encodeFlacAudio } from '@gladoffice/music-core/flac'
 import { starterScore } from '@gladoffice/music/starter'
 import type {
@@ -54,13 +58,19 @@ import { MUSIC_STYLES, type MusicStyle } from '../commands/music'
 
 // ── files ──────────────────────────────────────────────────────────────
 
-/** Scores read from a file of a newer minor version (format-ops.md, File format › Versions). */
+/**
+ * Scores read from a file of a newer minor version (format-ops.md, File format › Versions)
+ * or from a package with samples (Kept instrument sounds): `packaged` holds the latter.
+ */
 const newer = new WeakSet<MusicDoc>()
+const packaged = new WeakSet<MusicDoc>()
 
 export function parseMusic(bytes: Uint8Array | string, file: string): MusicDoc {
   try {
-    const read = readMusicFile(bytes)
-    if (read.newer) newer.add(read.doc)
+    const isPackage = typeof bytes !== 'string' && isMusicPackage(bytes)
+    const read = isPackage ? readMusicPackage(bytes) : readMusicFile(bytes)
+    if (read.newer || isPackage) newer.add(read.doc)
+    if (isPackage) packaged.add(read.doc)
     return read.doc
   } catch (err) {
     const newerFile = newerFormatError(err)
@@ -88,7 +98,9 @@ export function refuseNewerInPlace(doc: MusicDoc, input: string, output: string)
   if (newer.has(doc) && resolve(input) === resolve(output))
     throw new CliError(
       EXIT.usage,
-      `${input}: made by a newer GladOffice; it opens read-only, so it is not written back in place`,
+      packaged.has(doc)
+        ? `${input}: a package with sampled instruments, which this version cannot play yet; it opens read-only, so it is not written back in place`
+        : `${input}: made by a newer GladOffice; it opens read-only, so it is not written back in place`,
       undefined,
       {
         reason: 'invalid_file',
@@ -129,7 +141,7 @@ const MUSIC_GUIDE_INTRO = [
   'Music ops (`gladoffice music apply --ops`): a JSON array; every entry has "op". A batch is strict by default (one rejected op changes nothing); best-effort mode applies the valid ops and reports the rest.',
   'Sections are addressed by id; bars, notes and beats are 1-based; notes count within one voice (1-8, default 1). Every voice of a bar is exactly full: a longer duration consumes the following notes or rests, a shorter one leaves rests.',
   'Pitches are MIDI numbers or names ("F#5", in paste clips too); durations "1" "2" "4" "8" "16" "32" "64" (whole = 1) with "." or ".." for dots, or {base, dots?}. Tracks: notes tracks hold written notes; auto tracks (pad, arp, bass, drums) play patterns from the chord symbols.',
-  'Writing a melody: setBarNotes takes bars in the text `music read` prints for a track, the .gladmusic file\'s event grammar ("C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | D5/16;acciaccatura C5/4 r/2.": | between bars, r a rest, C4+E4 a chord, ~ a tie, @0.8 a velocity, ;marks after an event such as p, staccato, 3:2/8 for a tuplet, lyric=Twin-, v2: before voice 2); a short bar is filled with rests, an overfull one is refused with the beats still free.',
+  'Writing a melody: setBarNotes takes bars in the text `music read` prints for a track, the .gladmusic file\'s event grammar ("C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | D5/16;acciaccatura C5/4 r/2.": | between bars, r a rest, C4+E4 a chord, ~ a tie, @0.8 a velocity, ;marks after an event such as p, staccato, 3:2/8 for a tuplet, lyric[en]=Twin- for a syllable of lyric version en, v2: before voice 2); a short bar is filled with rests, an overfull one is refused with the beats still free.',
   `${FIELD_NOTATION} \`gladoffice music read <file>\` shows the section ids, tracks and notes.`,
   'Music for a film cut: music_conform turns the anchor times (hits, accents, a stop) into bars whose lines land on them and gives the ops; music_read with timeline gives the start second of every bar; setSectionMix cutTails makes a gap silent (no release or reverb from before); music_render without end stops at the end of the score.',
   'A song from a music model the user runs locally (e.g. YuE2, which writes an ABC score beside its audio): turn the score into an editable song with music_create (abc) or convert, then edit, check and render it. GladOffice never runs or calls such a model itself.',
@@ -176,6 +188,7 @@ const CODES = {
   'slur-open': true,
   'unknown-preset': true,
   'unused-param': true,
+  'voice-unplayable': true,
 } satisfies Record<IssueCode, true>
 
 /** Every check `music check` runs (the checker's issue codes). */
@@ -658,6 +671,8 @@ export async function searchLibrary(
 export async function libraryPiece(
   env: NodeJS.ProcessEnv,
   id: string,
+  /** a song's words in this language when the library has them (music-library.md, Lyrics) */
+  lang?: string,
 ): Promise<{ text: string; doc: MusicDoc; entry: LibraryPiece }> {
   const { files } = await libraryFiles(env)
   // the main catalogue, else the shards' (docs/spec/music-library.md, Lookup by id)
@@ -672,7 +687,7 @@ export async function libraryPiece(
         : 'run `gladoffice music search <words>` for piece ids',
     })
   }
-  const text = await files.piece(id)
+  const text = await files.piece(id, lang)
   return { text, doc: parseMusic(text, `library piece ${id}`), entry: found.piece }
 }
 

@@ -441,7 +441,12 @@ describe('music ABC import', () => {
         'C2 D2 E2- E2|F2 z2 G2 A2|B8|\nw:Hap-py birth day_ to * you\nw:Sec-ond verse~one | here\nw:a b c d e f g h',
       ),
     )
-    const lyrics = (bar: number) => track(doc, bar).map((e) => e.lyric)
+    // ABC's words are one version of an unknown language (format-ops.md, Lyric versions)
+    expect(doc.lyrics).toEqual({ default: 'und', versions: { und: { lang: 'und' } } })
+    const lyrics = (bar: number) =>
+      track(doc, bar).map((e) =>
+        e.lyric?.map(({ version, ...l }) => (version === 'und' ? l : { version, ...l })),
+      )
     expect(lyrics(0)).toEqual([
       [
         { text: 'Hap', syllabic: 'begin' },
