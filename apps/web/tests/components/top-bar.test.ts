@@ -182,8 +182,12 @@ it('every bar has one compact height, read from the root', () => {
   // the bar's own colour, a faint shade only while a file's tab is active, eased unless the
   // reader asks for less motion
   expect(document.querySelector('header.shell-bar')!.className).toBe('shell-bar')
+  // (its tab renamed is still the active one); a hover over the other tabs takes a deeper
+  // shade, the active tab keeps the toolbars' colour
+  const active = ".shell-bar:has(.tab:is([aria-selected='true'], .tab-rename))"
+  expect(bar).toContain(`${active} { background: var(--tab-strip-bg); }`)
   expect(bar).toContain(
-    ".shell-bar:has(.tab[aria-selected='true']) { background: var(--tab-strip-bg); }",
+    `${active} .tab:not([aria-selected='true']):hover { --tab-fill: var(--tab-strip-hover); }`,
   )
   expect(bar).toMatch(/\.shell-bar \{[^}]*transition: background-color 0\.2s ease;/)
   expect(bar).toMatch(/prefers-reduced-motion: reduce\) \{ \.shell-bar \{ transition: none; \} \}/)

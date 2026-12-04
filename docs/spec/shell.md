@@ -38,11 +38,19 @@ From the start of the line to the end:
   The arrow keys move in the grid (left and right swap in right-to-left text), down from its
   last row to Open file and from there back to the first; Home and End go to the first and
   the last; Enter and Space choose; Escape closes it and gives the focus back to the "+"; Tab
-  closes it. Rows are 44 px targets on a touch screen. Files still open by dropping them
-  anywhere on the window and with Ctrl+O. Acceptance
+  closes it. These keys are the menu's only while the focus is in it: when the focus goes
+  elsewhere (the command palette, another window), the menu closes and leaves the focus
+  there. In forced colours the item with the keyboard focus has a 2 px `Highlight` ring.
+  Rows are 44 px targets on a touch screen. Files still open by dropping them
+  anywhere on the window and with Ctrl+O. On a phone the tabs' row never grows wider than
+  the strip's 120 px minimum and the "+": more tabs scroll in the strip, and the "+" and
+  the Menu stay in the window. Acceptance
   (`apps/web/tests/components/header-open.test.ts`): `the "+" is always shown and opens a
 menu of the create cards and Open file`, `the "+" menu moves with the arrow keys and Escape
-gives the focus back`;
+gives the focus back`, `the "+" menu takes only its own keys and closes when the focus leaves
+it`; (`e2e/web/shell-basics.spec.ts`) `the "+" menu shows which item has the keyboard focus
+in forced colours and makes a new document`; (`e2e/web/shell-phone-topbar.spec.ts`) `on a
+phone with four documents open the tabs scroll and the "+" and Menu stay in the window`;
 
 - the connection state, shown only when offline;
 - the language menu;
@@ -175,7 +183,7 @@ read from the root`.
   by outline). The bar is `--chrome-bg` with its 1 px bottom line in `--border`; on Home, with
   no active tab, and on every page outside the app it is just that. While a file's tab is
   active, the bar around it takes a faint shade, `--tab-strip-bg` (light `#F6F7F8`, dark
-  `#202020`), and the active tab keeps `--chrome-bg`, the toolbars' colour; the change eases
+  `#202020`), and the active tab keeps `--chrome-bg`, the toolbars' colour, hovered or not (a tab being renamed is the active one and keeps the shade too); the change eases
   over 200 ms (`background-color`), at once with reduced motion. A tab has rounded
   top corners (8 px) and at its foot two curves turning outward into the bar's bottom line,
   drawn by its `::before` and `::after` from two properties, its outline `--tab-line` and its
@@ -571,9 +579,12 @@ moves the focused tab and the order survives a reload`. Test:
     (`apps/web/tests/workspace-tabs.test.ts`).
   - **The active tab stays in view.** When the strip holds more tabs than fit, opening
     a tab or switching to one scrolls the strip, and only the strip, so the active tab
-    is wholly visible; the page and the editor do not move (UI audit, 2026-11-17).
-    Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab scrolls into view in a
-full strip without moving the page`.
+    is wholly visible; the page and the editor do not move (UI audit, 2026-11-17). A tab
+    wider than the strip shows its inline start: its left edge, its right edge in
+    right-to-left text. Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab
+scrolls into view in a full strip without moving the page`;
+    (`apps/web/tests/components/header-open.test.ts`) `the active tab comes into view from
+its inline start, in either direction`.
   - **Playing.** While a tab's document makes sound in the page, the tab shows a small
     speaker after its title, as browser tabs do (owner, 2026-10-26). It is the shell's
     stroke icon (Lucide `volume-2`, 24-unit box, stroke 1.6) at 14 px, beside the

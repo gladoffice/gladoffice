@@ -45,7 +45,7 @@ HTMLElement.prototype.hidePopover ??= function (this: HTMLElement) {
   delete this.dataset.shown
 }
 
-const { default: Header } = await import('../../src/components/Header.svelte')
+const { default: Header, tabScroll } = await import('../../src/components/Header.svelte')
 const { setSetting } = await import('../../src/settings/store')
 const { homeCategories } = await import('../../src/file-kind')
 const { newCardRoute } = await import('../../src/new-links')
@@ -64,8 +64,11 @@ const plus = () => document.getElementById('bar-open-button')!
 const menuItems = () => [
   ...document.querySelectorAll<HTMLElement>('#new-tab-menu [role="menuitem"]'),
 ]
+// a key pressed where the focus is, as the browser sends it
 const key = (name: string) =>
-  window.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }))
+  (document.activeElement ?? document.body).dispatchEvent(
+    new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }),
+  )
 
 it('the "+" is always shown and opens a menu of the create cards and Open file', async () => {
   component = mount(Header, { target: document.body })
@@ -138,4 +141,52 @@ it('the "+" menu moves with the arrow keys and Escape gives the focus back', asy
   flushSync()
   expect(document.getElementById('new-tab-menu')).toBeNull()
   expect(document.activeElement).toBe(plus())
+})
+
+it('the "+" menu takes only its own keys and closes when the focus leaves it', async () => {
+  component = mount(Header, { target: document.body })
+  flushSync()
+  // another control that opens over the bar, such as the command palette
+  const palette = document.body.appendChild(document.createElement('input'))
+  fireEvent.click(plus())
+  flushSync()
+  await tick()
+  await tick()
+  expect(document.activeElement).toBe(menuItems()[0])
+  // a key pressed elsewhere is not the menu's
+  const elsewhere = new KeyboardEvent('keydown', {
+    key: 'ArrowDown',
+    bubbles: true,
+    cancelable: true,
+  })
+  palette.dispatchEvent(elsewhere)
+  expect(elsewhere.defaultPrevented).toBe(false)
+  expect(document.activeElement).toBe(menuItems()[0])
+  // the focus moves out: the menu closes and leaves the focus where it went
+  palette.focus()
+  flushSync()
+  expect(document.getElementById('new-tab-menu')).toBeNull()
+  expect(document.activeElement).toBe(palette)
+  const after = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+  palette.dispatchEvent(after)
+  expect(after.defaultPrevented).toBe(false)
+})
+
+it('the active tab comes into view from its inline start, in either direction', () => {
+  // the strip's box is 100 to 200, with 8 px padding; the tab's box, then the scroll step
+  const area = { left: 100, right: 200 }
+  for (const [rtl, box, by] of [
+    // fits: the nearer edge
+    [false, { left: 60, right: 140 }, -48],
+    [false, { left: 180, right: 260 }, 68],
+    [false, { left: 120, right: 180 }, 0],
+    [true, { left: 60, right: 140 }, -48],
+    [true, { left: 180, right: 260 }, 68],
+    // wider than the strip: its start, the left edge in LTR, the right edge in RTL
+    [false, { left: 150, right: 250 }, 42],
+    [false, { left: 50, right: 150 }, -58],
+    [true, { left: 150, right: 250 }, 58],
+    [true, { left: 50, right: 150 }, -42],
+  ] as const)
+    expect(tabScroll(area, box, 8, rtl), JSON.stringify({ rtl, box })).toBe(by)
 })

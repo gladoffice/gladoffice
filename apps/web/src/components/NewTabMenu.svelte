@@ -37,17 +37,22 @@
     const unfit = dropdownOf(button)(node)
     void tick().then(() => items()[0]?.focus())
     const dismiss = installPopoverDismiss(() => close(false), { inside: () => [node, button] })
-    window.addEventListener('keydown', keydown, true)
     return () => {
       unfit()
       dismiss()
-      window.removeEventListener('keydown', keydown, true)
       // a menu taken out of the page has closed with it
       if (node.isConnected) node.hidePopover()
     }
   })
 
-  /** the arrow keys move in the grid, then to Open file, the last item; Escape closes */
+  /** the focus went somewhere else, such as the command palette: the menu closes */
+  function focusout(event: FocusEvent): void {
+    const to = event.relatedTarget as Node | null
+    if (!to || (!panel?.contains(to) && to !== button)) close(false)
+  }
+
+  /** inside the menu, the arrow keys move in the grid, then to Open file, the last item;
+   *  Escape closes */
   function keydown(event: KeyboardEvent): void {
     const all = items()
     const index = all.indexOf(document.activeElement as HTMLElement)
@@ -102,6 +107,9 @@
     popover="manual"
     role="menu"
     aria-label={t('newTabMenu')}
+    tabindex="-1"
+    onkeydown={keydown}
+    onfocusout={focusout}
   >
     <div class="new-tab-grid" style:--new-tab-columns={COLUMNS}>
       {#each homeCategories as category (category.id)}
@@ -192,6 +200,13 @@
   :is(.new-tab-kind, .new-tab-open):is(:hover, :focus-visible) {
     background: var(--hover);
     outline: none;
+  }
+  /* forced colours draw both backgrounds alike: the keyboard focus keeps a ring */
+  @media (forced-colors: active) {
+    :is(.new-tab-kind, .new-tab-open):focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
   /* touch: each a 44 px target */
   @media (pointer: coarse) {

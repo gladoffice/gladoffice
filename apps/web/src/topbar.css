@@ -42,11 +42,13 @@
   transition: background-color 0.2s ease;
 }
 /* a file's tab is active: the bar around it takes a faint shade, the tab keeps the toolbars'
-   colour (docs/spec/shell.md, Header › Tabs › Look); Home's bar is the plain one */
-.shell-bar:has(.tab[aria-selected='true']) {
+   colour (docs/spec/shell.md, Header › Tabs › Look); Home's bar is the plain one. A tab
+   being renamed is the active one. */
+.shell-bar:has(.tab:is([aria-selected='true'], .tab-rename)) {
   background: var(--tab-strip-bg);
 }
-.shell-bar:has(.tab[aria-selected='true']) .tab:hover {
+.shell-bar:has(.tab:is([aria-selected='true'], .tab-rename))
+  .tab:not([aria-selected='true']):hover {
   --tab-fill: var(--tab-strip-hover);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -734,27 +736,29 @@ summary.bar-menu-button::-webkit-details-marker {
   .tab-strip:has(> .tab) {
     min-width: 120px;
   }
-  /* the row holds that strip and the "+" */
-  .tab-row {
-    min-width: min-content;
+  /* the row holds that strip and the "+", never the whole width of the tabs: they scroll */
+  .tab-row:has(.tab-strip > .tab) {
+    min-width: calc(120px + var(--bar-open-size));
   }
 }
 
 /* The "+" (NewTabMenu.svelte): the size of a tab's close button with a mouse, a 44 px target
    on a touch screen */
+.tab-row {
+  --bar-open-size: 24px;
+}
 #bar-open-button {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: var(--bar-open-size);
+  height: var(--bar-open-size);
 }
 #bar-open-button .icon {
   width: 16px;
   height: 16px;
 }
 @media (pointer: coarse) {
-  #bar-open-button {
-    width: 44px;
-    height: 44px;
+  .tab-row {
+    --bar-open-size: 44px;
   }
 }
 

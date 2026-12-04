@@ -160,7 +160,8 @@
 /* the tab's own line, along its foot: the strip never moves */
 .tab-download {
   position: absolute;
-  inset-inline: 0;
+  /* the tab's whole width, its side borders included */
+  inset-inline: -1px;
   inset-block-end: 0;
   block-size: 2px;
   border-radius: 0;

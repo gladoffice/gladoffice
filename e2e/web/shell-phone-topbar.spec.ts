@@ -64,6 +64,38 @@ test('on a phone with a document open the active tab and its close button fit be
   await expect(page.locator('header #bar-menu-button')).toBeVisible()
 })
 
+test('on a phone with four documents open the tabs scroll and the "+" and Menu stay in the window', async ({
+  page,
+}) => {
+  // docs/spec/shell.md, Header › New tab and Phones with documents open
+  await startMobile(page, 'en')
+  for (let i = 1; i <= 4; i++) {
+    await dropFile(page, `Phone tab ${i}.txt`, Buffer.from(`tab ${i}`), 'text/plain')
+    await editor(page, 'code')
+  }
+  await expect(page.locator('.tab')).toHaveCount(4)
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    const label = `${width}`
+    const strip = page.locator('.tab-strip')
+    expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth), label).toBe(true)
+    for (const selector of ['#bar-open-button', 'header #bar-menu-button']) {
+      await expect(page.locator(selector), `${label} ${selector}`).toBeVisible()
+      const rect = await box(page, selector)
+      expect(rect.x, `${label} ${selector}`).toBeGreaterThanOrEqual(0)
+      expect(rect.x + rect.width, `${label} ${selector}`).toBeLessThanOrEqual(width + 0.5)
+    }
+    // the "+" follows the strip, the Menu comes after it
+    const plus = await box(page, '#bar-open-button')
+    const stripBox = await box(page, '.tab-strip')
+    expect(plus.x, label).toBeGreaterThanOrEqual(stripBox.x + stripBox.width - 0.5)
+    expect((await box(page, 'header #bar-menu-button')).x, label).toBeGreaterThanOrEqual(
+      plus.x + plus.width - 0.5,
+    )
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), label).toBe(width)
+  }
+})
+
 test("the app's Home keeps the wordmark on a phone until a document opens, its icons in the Menu", async ({
   page,
 }) => {

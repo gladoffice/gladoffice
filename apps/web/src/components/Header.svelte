@@ -1,4 +1,19 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts" module>
+  type Span = { left: number; right: number }
+  /**
+   * How far the strip scrolls to show the active tab with the strip's inline padding, which
+   * holds its foot curves (docs/spec/shell.md, Tabs › Look): the nearer edge; a tab wider
+   * than the strip shows its inline start, the left edge, or the right one in RTL.
+   */
+  export function tabScroll(area: Span, box: Span, pad: number, rtl: boolean): number {
+    const left = box.left - pad - area.left
+    const right = box.right + pad - area.right
+    if (rtl) return right > 0 ? right : Math.max(right, Math.min(0, left))
+    return left < 0 ? left : Math.min(left, Math.max(0, right))
+  }
+</script>
+
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { tick } from 'svelte'
@@ -62,13 +77,11 @@
     void tick().then(() => {
       const tab = document.getElementById(`tab-${id}`)
       if (!strip || !tab || !strip.contains(tab)) return
-      // with the strip's inline padding, which holds the tab's foot curves (Tabs › Look)
-      const pad = parseFloat(getComputedStyle(strip).paddingLeft) || 0
+      const style = getComputedStyle(strip)
+      const pad = parseFloat(style.paddingLeft) || 0
       const area = strip.getBoundingClientRect()
       const box = tab.getBoundingClientRect()
-      const left = box.left - pad - area.left
-      // a tab wider than the strip shows its start, never scrolled past it
-      const by = left < 0 ? left : Math.min(left, Math.max(0, box.right + pad - area.right))
+      const by = tabScroll(area, box, pad, style.direction === 'rtl')
       if (by) strip.scrollLeft += by
     })
   })
