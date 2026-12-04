@@ -13,7 +13,7 @@ import { draw, rebuildAnts } from './canvas'
 import type { Key } from '../i18n'
 import { capturePaintTarget } from './lock'
 import { releaseHeld } from './pointer'
-import { captureSelection } from './commands'
+import { captureSelection, settle } from './commands'
 import type { EditorState } from './state.svelte'
 
 /**
@@ -108,10 +108,12 @@ export function fillWith(ed: EditorState, which: 'foreground' | 'background') {
     if (layer) ed.doc.edit('stepFill', (p) => fillSelected(p, selection, color), layer)
   })
 }
+/** the pending transform (a Move drag held included) is applied before its pixels are copied */
 export function layerViaCopy(ed: EditorState) {
   const target = ed.doc.captureTarget()
   const mask = captureSelection(ed)
   return ed.enqueue(() => {
+    settle(ed)
     const layer = target()
     if (layer)
       ed.doc.addLayer(

@@ -156,6 +156,8 @@ export function copyPixels(ed: EditorState, cut: boolean, refused: string) {
   const { doc } = ed
   const target = doc.captureTarget()
   const mask = captureSelection(ed)
+  // a Move drag held: its live pixels are not in the layer yet; applied where they show first
+  if (ed.grab) doc.settle()
   const layer = target()
   if (!layer) return
   if (layer.kind) {
