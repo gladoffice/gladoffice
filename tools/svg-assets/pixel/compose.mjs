@@ -79,7 +79,8 @@ export function composedSvg({ width, height, pixels }) {
 /**
  * A grid of colours (`#RRGGBB` or null for transparent) as RGBA bytes, every art pixel a
  * `scale` × `scale` square.
- * @param {(string | null)[][]} pixels
+ * @param {{ width: number, height: number, pixels: (string | null)[][] }} grid
+ * @param {number} [scale]
  */
 export function gridRgba({ width, height, pixels }, scale = 1) {
   const W = width * scale

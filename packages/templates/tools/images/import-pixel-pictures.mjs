@@ -96,7 +96,7 @@ export function importPixelPictures({
     const id = basename(file, '.px')
     const say = (text) => problems.push(`${id}: ${text}`)
     const r = rasterPx(readFileSync(file, 'utf8'), palettes, { expectId: id })
-    if (!r.png) {
+    if (!r.png || !r.asset) {
       say(`does not compile: ${r.errors.map((e) => e.message).join('; ')}`)
       continue
     }

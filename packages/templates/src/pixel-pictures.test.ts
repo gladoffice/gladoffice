@@ -76,7 +76,7 @@ describe('importing pixel pictures', () => {
     ] as const) {
       const bytes = readFileSync(join(assetsRoot, 'img', name))
       expect(
-        bytes.equals(rasterPx(readFileSync(join(SOURCES, `${id}.px`), 'utf8'), palettes).png),
+        bytes.equals(rasterPx(readFileSync(join(SOURCES, `${id}.px`), 'utf8'), palettes).png!),
       ).toBe(true)
     }
     // the animated one is an APNG (acTL before the first IDAT)
