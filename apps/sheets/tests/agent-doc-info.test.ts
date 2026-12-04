@@ -100,3 +100,34 @@ it('propose_operations takes set_document_info, the op under its other casing', 
   expect(chosen).toEqual({ title: 'Under an alias' })
   f.end()
 })
+
+it('a run stopped while the Info loads stores nothing', async () => {
+  let chosen: DocInfo | undefined
+  let loaded!: (info: DocInfo) => void
+  let reading!: () => void
+  const read = new Promise<void>((resolve) => (reading = resolve))
+  const docInfo = {
+    read: (): Promise<DocInfo> => {
+      reading()
+      return new Promise<DocInfo>((resolve) => (loaded = resolve))
+    },
+    choose(info: DocInfo) {
+      chosen = info
+    },
+  }
+  const f = workbookFixture(true, false, undefined, undefined, undefined, { info: () => docInfo })
+  fixtures.push(f)
+  await f.begin()
+  const pending = f.execute({
+    summary: 'Info',
+    operations: [{ op: 'setDocumentInfo', title: 'Too late' }],
+  })
+  await read
+  // stop the run while the workbook's Info is still loading
+  const ended = f.end()
+  loaded({ title: 'Budget' })
+  const reply = await pending
+  await ended
+  expect(reply.ok).toBe(false)
+  expect(chosen).toBeUndefined()
+})

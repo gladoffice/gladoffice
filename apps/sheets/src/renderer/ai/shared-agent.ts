@@ -276,7 +276,16 @@ export function createSheetsAgentSurface(
     // the workbook's Info: the Document properties dialog's path (docs/spec/document-info.md, Agents)
     if (call.name === 'propose_operations' && hasDocInfoOp(call.input.operations)) {
       assertCurrent()
-      const done = await runDocInfoOps(call.input.operations as unknown[], options.info?.(), {
+      const access = options.info?.()
+      // checked again right before storing: the run may stop while the Info loads
+      const guarded = access && {
+        read: () => access.read(),
+        choose(next: Parameters<typeof access.choose>[0]) {
+          assertCurrent()
+          access.choose(next)
+        },
+      }
+      const done = await runDocInfoOps(call.input.operations as unknown[], guarded, {
         call: 'propose_operations',
       })
       const summary = t('dlgDocPropsTitle')
