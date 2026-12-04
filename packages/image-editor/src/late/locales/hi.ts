@@ -63,4 +63,12 @@ export default {
   upscaleAsNewLayer:
     'स्मार्ट अपस्केल और सुधार के दौरान लेयर बदल गई, लॉक हो गई या हटा दी गई। नतीजा इसलिए नई लेयर पर है।',
   upscaling: 'बड़ा किया जा रहा है…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
 } satisfies Record<keyof typeof en, string>

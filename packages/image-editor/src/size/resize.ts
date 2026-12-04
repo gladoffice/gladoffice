@@ -7,6 +7,7 @@ import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import { blank, sample, type Pixels } from '../pixels'
 import { scaleShape, scaleSource } from './scale-sources'
+import { resizeNearest } from '../pixel/stroke'
 
 /** one resampling step: the canvas's high-quality smoothing, else bilinear */
 function scale(src: Pixels, width: number, height: number): Pixels {
@@ -35,8 +36,17 @@ function scale(src: Pixels, width: number, height: number): Pixels {
   return out
 }
 
+/** Image size's Resampling (docs/spec/image-editor.md, Pixel art): smoothed, or nearest neighbour */
+export type Resample = 'smooth' | 'nearest'
+
 /** `p` resized to `width` × `height` (a copy when the size stays) */
-export function resizePixels(p: Pixels, width: number, height: number): Pixels {
+export function resizePixels(
+  p: Pixels,
+  width: number,
+  height: number,
+  resample: Resample = 'smooth',
+): Pixels {
+  if (resample === 'nearest') return resizeNearest(p, width, height)
   let current = p
   // halve each side while it is still at least twice the size wanted
   for (;;) {
@@ -126,9 +136,10 @@ export function imageSize(
   width: number,
   height: number,
   ratio: Ratio = [width, doc.width],
+  resample: Resample = doc.pixelArt ? 'nearest' : 'smooth',
 ): void {
   if (width === doc.width && height === doc.height) return
-  const resize = (p: Pixels) => resizePixels(p, width, height)
+  const resize = (p: Pixels) => resizePixels(p, width, height, resample)
   if (ofRatio(doc.width, ratio) === width && ofRatio(doc.height, ratio) === height)
     resizeUniform(doc, width, height, resize, 'imageSize', ratio[0] / ratio[1])
   else doc.resize(width, height, resize, 'imageSize')

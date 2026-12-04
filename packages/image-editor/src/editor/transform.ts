@@ -7,7 +7,7 @@ import type { Key } from '../i18n'
 import type { Layer } from '../pixels'
 import { Adjustments, type Pending } from '../pending'
 import { bounds, shiftMask } from '../selection'
-import { boxQuad, contentBox, transformPixels, type Box, type Quad } from '../transform'
+import { boxQuad, contentBox, snapQuad, transformPixels, type Box, type Quad } from '../transform'
 import { rebuildAnts, recomposite } from './canvas'
 import { setSelection } from './select'
 import type { EditorState } from './state.svelte'
@@ -83,12 +83,21 @@ export function startTransform(
     join: null,
   })
 }
+/** the frame's corners on whole pixels with Snap to pixels (Pixel art) */
+const snapped = (ed: EditorState, q: Quad): Quad => (ed.pixel.snap ? snapQuad(q) : q)
 export function renderTransform(ed: EditorState) {
   const { doc, moving } = ed
   if (!moving) return
   const p = doc.layer.pixels
   p.data.set(moving.base)
-  const moved = transformPixels(p, moving.mask, moving.box, moving.quad, moving.copy)
+  const moved = transformPixels(
+    p,
+    moving.mask,
+    moving.box,
+    snapped(ed, moving.quad),
+    moving.copy,
+    ed.pixel.snap,
+  )
   if (moving.mask) {
     doc.selection = moved
     rebuildAnts(ed)
@@ -103,7 +112,7 @@ export function commitTransform(ed: EditorState) {
     return cancelTransform(ed)
   ed.moving = null
   ed.grab = null
-  mapShape(ed, edit, box, quad, mask)
+  mapShape(ed, edit, box, snapped(ed, quad), mask)
   // an Alt-drag's move joins the duplicate's step
   if (join) ed.doc.commitInto(edit, join)
   else ed.doc.commit(edit)

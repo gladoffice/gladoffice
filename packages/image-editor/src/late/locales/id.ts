@@ -62,4 +62,12 @@ export default {
   upscaleAsNewLayer:
     'Lapisan diubah, dikunci, atau dihapus saat Perbesar dan sempurnakan secara cerdas berjalan. Hasilnya ditempatkan pada lapisan baru.',
   upscaling: 'Memperbesar…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
 } satisfies Record<keyof typeof en, string>

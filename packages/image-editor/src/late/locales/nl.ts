@@ -62,4 +62,12 @@ export default {
   upscaleAsNewLayer:
     'De laag is tijdens het slim vergroten en verbeteren gewijzigd, vergrendeld of verwijderd. Het resultaat staat daarom op een nieuwe laag.',
   upscaling: 'Vergroten…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
 } satisfies Record<keyof typeof en, string>

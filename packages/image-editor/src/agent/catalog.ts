@@ -22,6 +22,7 @@ import { STROKE_OPS } from './strokes'
 import { LAYER_EXTRA_OPS } from './layer-extras'
 import { LAYER_STYLE_OP } from './layer-style'
 import { INFO_OP_DEF } from './info'
+import { PIXEL_OPS, RESAMPLE } from './pixel'
 import { COORD, int, LAYER, num, POINT, req } from './fields'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
@@ -34,6 +35,8 @@ type FieldType =
   | { type: 'color'; named?: boolean }
   | { type: 'array'; items: FieldType; minItems?: number; maxItems?: number }
   | { type: 'object'; fields: Record<string, Field> }
+  /** an object of any keys, each value of `values`'s type; `keyLength`: each key that many characters */
+  | { type: 'map'; values: FieldType; keyLength?: number }
 export type Field = FieldType & { required?: boolean; description?: string }
 
 const GROUPS = [
@@ -43,6 +46,7 @@ const GROUPS = [
   'select',
   'layer',
   'paint',
+  'pixel',
   'retouch',
   'picture',
   'frames',
@@ -82,6 +86,8 @@ const GROUP_SUMMARY: Record<Group, string> = {
     'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active, layer style; move and transform its pixels; layer via copy, delete selected',
   paint:
     "fill, gradient, shape, text; brush, eraser and smudge strokes along points; they paint the layer's pixels, never its mask. editText changes a text layer; shapeLayer adds an editable shape layer",
+  pixel:
+    'pixel art, exact pixels without anti-aliasing: the Pixel art mode, pencil strokes, set pixels from a list or from rows with a palette, the paint bucket',
   retouch:
     'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes; content-aware fill of the selection (remove an object)',
   picture: 'remove background, upscale or enhance, insert a library picture',
@@ -375,6 +381,7 @@ const OTHER: OpDef[] = [
       width: int(1, 4096, 'px; default: from height, keeping the proportions'),
       height: int(1, 4096, 'px; default: from width, keeping the proportions'),
       percent: num(1, 1000, 'percent of the current size, both sides'),
+      resample: RESAMPLE,
     },
     examples: ['{"op":"imageSize","width":800}'],
   },
@@ -778,6 +785,7 @@ export function imageOps(): OpDef[] {
     ...STROKE_OPS,
     ...LAYER_EXTRA_OPS,
     INFO_OP_DEF,
+    ...PIXEL_OPS,
   ].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
   return ops
 }
@@ -816,6 +824,10 @@ function fieldSchema(field: Field): JsonSchema {
       break
     case 'object':
       Object.assign(out, objectSchema(field.fields))
+      break
+    case 'map':
+      out.type = 'object'
+      out.additionalProperties = fieldSchema(field.values)
   }
   // the guide keeps descriptions but not the limits: the range is said in words too
   const range =

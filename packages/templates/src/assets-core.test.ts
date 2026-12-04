@@ -143,4 +143,19 @@ describe('checkAsset', () => {
     const a = fixture({ 'img/big.webp': big }, { 'big.webp': entry({ bytes: big.length }) })
     expect(checkAsset('big.webp', a).join()).toMatch(/too large/)
   })
+  it("the manifest's pixelated is true only on a pixel-art PNG", () => {
+    const pixel = { medium: 'pixel-art', bytes: PNG_1x1.length }
+    const a = fixture(
+      { 'img/a.png': PNG_1x1, 'img/b.png': PNG_1x1, 'img/c.png': PNG_1x1, 'img/d.webp': WEBP_1x1 },
+      {
+        'a.png': entry({ ...pixel, pixelated: true }),
+        'b.png': entry({ ...pixel, pixelated: false }),
+        'c.png': entry({ bytes: PNG_1x1.length, medium: 'flat-vector', pixelated: true }),
+        'd.webp': entry({ medium: 'pixel-art', pixelated: true }),
+      },
+    )
+    expect(checkAsset('a.png', a)).toEqual([])
+    for (const name of ['b.png', 'c.png', 'd.webp'])
+      expect(checkAsset(name, a).join(), name).toMatch(/pixelated/)
+  })
 })

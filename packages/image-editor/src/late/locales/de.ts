@@ -63,4 +63,12 @@ export default {
   upscaleAsNewLayer:
     'Während der Ausführung von „Intelligent vergrößern und verbessern“ wurde die Ebene geändert, gesperrt oder gelöscht. Das Ergebnis liegt daher auf einer neuen Ebene.',
   upscaling: 'Wird vergrößert…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
 } satisfies Record<keyof typeof en, string>

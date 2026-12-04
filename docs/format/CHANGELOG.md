@@ -16,6 +16,8 @@ The first released version (Alpha): the package, the folder form, pages, element
 animation and time, media, the document's `info` (the common metadata and Office's
 `subject`, `category` and `company`) and the `extensions` object, as [glad.md](glad.md)
 describes them. Earlier schemas were never released, and no reader converts them.
+An image's optional `pixelated` (2026-12-04, compatible): `true` draws the picture with
+nearest-neighbour pixels at any size; a reader without it draws it smooth.
 
 ## .gladdoc
 

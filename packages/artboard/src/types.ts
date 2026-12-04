@@ -31,7 +31,7 @@ export type * from './types-video'
 import type { LightFieldElement } from './types-lightfield'
 import type { FlyThrough, FlyThroughHolder } from './types-fly-through'
 export type * from './types-lightfield'
-import type { ImageFilters, ImageRecolor, ImageZoom, LivingImage } from './types-image'
+import type { ImageFilters, ImageRecolor, ImageZoom, PictureLook } from './types-image'
 export * from './types-image'
 import type { SketchFill } from './types-sketch'
 export * from './types-sketch'
@@ -1003,7 +1003,7 @@ export interface MasterPage {
   page: Page
 }
 
-export interface ImageElement extends ElementBase, Effects, AssetProvenance, LivingImage, Grainy {
+export interface ImageElement extends ElementBase, Effects, AssetProvenance, PictureLook, Grainy {
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
   src: string

@@ -399,7 +399,7 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | Type         | Required besides the common fields | Main other fields |
 | ------------ | ---------------------------------- | ----------------- |
 | `text`       | (none) | `text` (`\n` between paragraphs), `paragraphs` (rich text runs; runs that do not join to `text` are dropped. `text` is written even when `paragraphs` holds the same words, on purpose: a tool that knows only plain text reads, searches and diffs the words, and the reader checks the runs against it), `fontFamily`, `fontSize`, `fontWeight`, `color`, `align`, `lineHeight`, `letterSpacing`, `italic`, `underline`, `strike`, `verticalAlign`, `autoHeight` |
-| `image`      | (none) | `src`, `alt` (the picture's text alternative, at most 250 characters; `""` marks a decorative picture), `cropX`, `cropY`, `cropScale`, `radius` (px or `"circle"`), `flipH`, `flipV`, `filters`, `mask`, `living` (a Living Photo) |
+| `image`      | (none) | `src`, `alt` (the picture's text alternative, at most 250 characters; `""` marks a decorative picture), `cropX`, `cropY`, `cropScale`, `radius` (px or `"circle"`), `flipH`, `flipV`, `filters`, `mask`, `living` (a Living Photo), `pixelated` (`true`: drawn with nearest-neighbour pixels at any size, for pixel art; absent: smooth) |
 | `shape`      | (none) | `shapeId`, `fill` (a colour, `"transparent"` or a gradient), `stroke`, `strokeWidth`, `path` |
 | `line`       | (none) | `stroke`, `strokeWidth`, `strokeStyle`, `startCap`, `endCap` |
 | `group`      | `children` (a list of elements, at most 64 groups deep) | `autoLayout` |

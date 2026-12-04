@@ -10,7 +10,8 @@
   let { ed }: { ed: EditorState } = $props()
 
   /** Fit width & height (the fit a picture opens with) or Fit width */
-  const fit = (byWidth: boolean) => (ed.view = ed.fit(ed.doc.width, ed.doc.height, ed.vw, ed.vh, byWidth))
+  const fit = (byWidth: boolean) =>
+    (ed.view = ed.fit(ed.doc.width, ed.doc.height, ed.vw, ed.vh, byWidth))
   const zoomTo = (zoom: number) => (ed.view = zoomAbout(ed.view, zoom, ed.vw / 2, ed.vh / 2))
   /** what each shared zoom key does (editor/keys.ts runs it) */
   const KEYS = {
@@ -41,7 +42,9 @@
     fitWidth: ed.t('fitWidth'),
     fitPage: ed.t('fitPage'),
   }}
-  tip={(label, keys) => ({ title: keys ? `${label} (${ed.keyHint(keys === '⌘0' ? 'fit' : 'fitWidth')})` : label })}
+  tip={(label, keys) => ({
+    title: keys ? `${label} (${ed.keyHint(keys === '⌘0' ? 'fit' : 'fitWidth')})` : label,
+  })}
   onZoomTo={zoomTo}
   onZoomOut={() => zoomBy(ed, -1)}
   onZoomIn={() => zoomBy(ed, 1)}
@@ -53,6 +56,10 @@
   fieldClass="pe-num pe-zoom-percent"
 >
   {#snippet before()}
+    <!-- the Pixel grid button while Pixel art mode is on, loaded with the mode (Pixel art) -->
+    {#if ed.pixel.on}
+      {#await import('../pixel/GridButton.svelte') then grid}<grid.default {ed} />{/await}
+    {/if}
     <!-- Hand and Zoom, before Zoom out (Look, Status bar; editors.md, View tools) -->
     <ViewTools
       tool={ed.tool === 'hand' ? 'hand' : ed.tool === 'zoomTool' ? 'zoom' : null}
@@ -70,7 +77,11 @@
       onHand={() => void choose(ed, 'hand')}
       onZoom={() => void choose(ed, 'zoomTool')}
       onZoomMode={(out) => (ed.zoomOut = out)}
-      commands={{ hand: 'image.tool.hand', zoomIn: 'image.zoomTool.in', zoomOut: 'image.zoomTool.out' }}
+      commands={{
+        hand: 'image.tool.hand',
+        zoomIn: 'image.zoomTool.in',
+        zoomOut: 'image.zoomTool.out',
+      }}
       buttonClass="pe-view-tool"
     />
   {/snippet}

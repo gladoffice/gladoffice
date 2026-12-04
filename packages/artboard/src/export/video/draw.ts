@@ -194,6 +194,8 @@ function paintLayer(ctx: Ctx2D, op: DrawOp, page: DrawnPage, at: Mat, alpha: num
   const meta = page.meta.layers[op.layer]
   ctx.save()
   ctx.globalAlpha = Math.min(1, Math.max(0, alpha))
+  // pixel art keeps its square pixels at any scale or sub-pixel place (design-styles.md)
+  if (meta?.pixelated) ctx.imageSmoothingEnabled = false
   for (const c of op.clips) {
     ctx.setTransform(...mul(at, c.matrix))
     clipPath(ctx, c.shape)
@@ -238,6 +240,8 @@ function paintPiece(ctx: Ctx2D, p: PieceOp, page: DrawnPage, at: Mat) {
   ctx.globalAlpha = Math.min(1, Math.max(0, p.alpha))
   if (p.ghost) {
     const picture = page.layers[p.ghost.layer]?.picture
+    // a pixel-art layer's copies keep its square pixels too
+    if (page.meta.layers[p.ghost.layer]?.pixelated) ctx.imageSmoothingEnabled = false
     if (picture) {
       if (p.clip) {
         ctx.setTransform(...mul(at, p.matrix))

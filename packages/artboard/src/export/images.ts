@@ -16,7 +16,9 @@ const MAX_DIMENSION = 2048
  * portable). Large images are downscaled to keep document size reasonable; an SVG
  * goes in as it is. Rejects a file that cannot be read.
  */
-export async function importImageFile(file: File | Blob): Promise<{ src: string; aspect: number }> {
+export async function importImageFile(
+  file: File | Blob,
+): Promise<{ src: string; aspect: number; width?: number; height?: number }> {
   if (isSvgFile(file)) return importSvgFile(file)
   const bitmap = await createImageBitmap(file)
   const { width, height } = bitmap
@@ -26,7 +28,8 @@ export async function importImageFile(file: File | Blob): Promise<{ src: string;
   if (scale === 1 && file.type !== 'image/heic') {
     bitmap.close()
     const src = await blobToDataUrl(file)
-    return { src, aspect }
+    // its pixel size, for pixel art placed at whole multiples of it
+    return { src, aspect, width, height }
   }
 
   const canvas = document.createElement('canvas')
@@ -37,7 +40,7 @@ export async function importImageFile(file: File | Blob): Promise<{ src: string;
   bitmap.close()
   const isPhoto = file.type === 'image/jpeg' || file.type === 'image/webp'
   const src = canvas.toDataURL(isPhoto ? 'image/jpeg' : 'image/png', 0.9)
-  return { src, aspect }
+  return { src, aspect, width: canvas.width, height: canvas.height }
 }
 
 /**

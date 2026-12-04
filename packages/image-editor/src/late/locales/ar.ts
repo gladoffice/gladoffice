@@ -62,4 +62,12 @@ export default {
   upscaleAsNewLayer:
     'تغيّرت الطبقة أو قُفلت أو حُذفت أثناء التكبير والتحسين الذكيين، لذا ظهرت النتيجة في طبقة جديدة.',
   upscaling: 'جارٍ التكبير…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
 } satisfies Record<keyof typeof en, string>

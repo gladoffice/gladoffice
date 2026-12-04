@@ -360,9 +360,16 @@ export interface LibraryOpenOptions {
 export type LibraryInsertItem =
   /**
    * a picture's bytes and its title in the interface language (the Image editor's layer
-   * name); `into: 'background'` for the page's background
+   * name); `into: 'background'` for the page's background; `pixelated` for pixel art, placed
+   * at a whole multiple of its size and drawn with nearest-neighbour pixels
    */
-  | { library: 'pictures'; file: OfficeFile; name?: string; into?: 'background' }
+  | {
+      library: 'pictures'
+      file: OfficeFile
+      name?: string
+      into?: 'background'
+      pixelated?: true
+    }
   /** an SVG asset's file and, for a library asset, its pack (svg-asset-library.md, 13 Provenance) */
   | { library: 'svg-assets'; file: OfficeFile; pack?: string }
   /** a built-in sound (an SfxId) and its name in the interface language */

@@ -6,9 +6,14 @@
   import { MAX_SIDE } from '../doc'
   import DialogHeader from '../DialogHeader.svelte'
   import type { DialogProps } from '../tools/context'
-  import { imageSize, ofRatio, type Ratio } from './resize'
+  import { lateText, type LateKey } from '../late/strings.svelte'
+  import { imageSize, ofRatio, type Ratio, type Resample } from './resize'
 
   let { ctx, close }: DialogProps = $props()
+  const rt = (key: LateKey) => lateText(ctx.lang ?? 'en', key)
+  // Resampling: nearest neighbour by default in Pixel art mode (docs/spec/image-editor.md, Pixel art)
+  // svelte-ignore state_referenced_locally
+  let resample = $state<Resample>(ctx.doc.pixelArt ? 'nearest' : 'smooth')
 
   // svelte-ignore state_referenced_locally
   const start = { width: ctx.doc.width, height: ctx.doc.height }
@@ -47,7 +52,7 @@
 
   export function ok() {
     // the factor only with Keep proportions; imageSize checks that it gives both sides
-    imageSize(ctx.doc, width, height, keep ? ratio : undefined)
+    imageSize(ctx.doc, width, height, keep ? ratio : undefined, resample)
   }
   export function cancel() {}
 
@@ -107,6 +112,13 @@
     <label
       ><input type="checkbox" bind:checked={keep} data-pe-size-keep />
       {ctx.t('keepProportions')}</label
+    >
+    <label
+      ><span>{rt('resampling')}</span>
+      <select bind:value={resample} data-pe-size-resample>
+        <option value="smooth">{rt('resampleSmooth')}</option>
+        <option value="nearest">{rt('resampleNearest')}</option>
+      </select></label
     >
   </div>
   <div class="gladoffice-dialog-actions">

@@ -133,6 +133,12 @@
   // an edit refused on a locked layer says so (Layer model › Lock)
   doc.onLocked = () => (ed.notice = ed.t('layerLocked'))
   $effect(() => untrack(() => recomposite(ed)))
+  // a small opened picture opens in Pixel art mode (docs/spec/image-editor.md, Pixel art)
+  // (the canvas waits for it, so a first press never paints with the soft Brush)
+  if (doc.openedAs !== undefined && doc.width <= 256 && doc.height <= 256) {
+    ed.loadingTool = true
+    void import('./pixel/mode').then((m) => m.opened(ed)).finally(() => (ed.loadingTool = false))
+  }
 
   // fit on open and when the viewport first gets a size; fit again when it changes size (the
   // frame strip opening under it) while the view is still the fitted one (not zoomed or panned)
@@ -447,6 +453,13 @@
               class="pe-text-button pe-notice-cancel"
               onclick={() => ed.longJob?.abort()}
               data-pe-long-cancel>{ed.t('cancel')}</button
+            >
+          {:else if ed.notice && ed.notice === ed.noticeClose}
+            <button
+              type="button"
+              class="pe-text-button pe-notice-cancel"
+              onclick={() => (ed.notice = '')}
+              data-pe-notice-close>{ed.t('close')}</button
             >
           {/if}
         </div>

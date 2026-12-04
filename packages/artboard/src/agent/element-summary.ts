@@ -53,6 +53,8 @@ export interface ElementSummary {
   src?: string
   /** a picture's filters that change it */
   filters?: Record<string, number>
+  /** a pixel-art picture, drawn with nearest-neighbour pixels */
+  pixelated?: boolean
   link?: unknown
   animations?: (Omit<ElementAnimation, 'sound'> & { sound?: ReturnType<typeof soundSummary> })[]
   shadow?: Shadow
@@ -202,6 +204,7 @@ export function summarize(el: CanvasElement): ElementSummary {
         ([key, value]) => value !== NEUTRAL_FILTERS[key as keyof typeof NEUTRAL_FILTERS],
       )
       if (filters.length) out.filters = Object.fromEntries(filters)
+      if (el.pixelated) out.pixelated = true
       // what setEquation and setQrCode change (picture-ops.ts)
       if (el.equation !== undefined) out.equation = el.equation
       if (el.generated?.kind === 'qr') out.qr = el.generated.text

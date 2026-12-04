@@ -8,6 +8,7 @@ import {
   unknownFieldMessage,
 } from '@gladoffice/platform/op-catalog'
 import { imageOps, usageOf, type Field, type OpDef } from './catalog'
+import { checkMap } from './pixel'
 
 /** why `value` does not fit `field` at `path`, or null */
 function check(field: Field, value: unknown, path: string): string | null {
@@ -57,6 +58,8 @@ function check(field: Field, value: unknown, path: string): string | null {
       if (!value || typeof value !== 'object' || Array.isArray(value))
         return `${path}: expected an object`
       return checkFields(field.fields, value as Record<string, unknown>, `${path}.`)
+    case 'map':
+      return checkMap(field, value, path, check)
   }
 }
 

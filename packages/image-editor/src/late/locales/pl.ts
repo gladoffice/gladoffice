@@ -62,4 +62,12 @@ export default {
   upscaleAsNewLayer:
     'Podczas inteligentnego powiększania i ulepszania warstwę zmieniono, zablokowano lub usunięto. Wynik umieszczono na nowej warstwie.',
   upscaling: 'Powiększanie…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
 } satisfies Record<keyof typeof en, string>

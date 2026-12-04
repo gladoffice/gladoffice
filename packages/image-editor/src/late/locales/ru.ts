@@ -62,4 +62,12 @@ export default {
   upscaleAsNewLayer:
     'Во время умного увеличения и улучшения слой был изменён, заблокирован или удалён, поэтому результат помещён на новый слой.',
   upscaling: 'Увеличение…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
 } satisfies Record<keyof typeof en, string>

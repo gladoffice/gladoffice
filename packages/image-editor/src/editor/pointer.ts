@@ -7,7 +7,7 @@ import type { ToolPointer } from '../tools/context'
 import { insideQuad, type Quad } from '../transform'
 import { pinch, step, toPicture, zoomAbout, type Fingers } from '../view'
 import { contentAwareFill, finishPatch } from './actions'
-import { draw, marqueeQuad, mover, recomposite } from './canvas'
+import { draw, marqueeQuad, mover, pixelArt, recomposite } from './canvas'
 import { refusesLocked } from './lock'
 import { closePopups } from './popups'
 import { deselect, endPress, insideSelection, select } from './select'
@@ -174,7 +174,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     refreshCursor(ed)
     return
   }
-  if (e.button !== 0) return
+  if (e.button !== 0 && !(e.button === 2 && ed.handler?.rightButton)) return
   if (ed.text) commitText(ed)
   if (using === 'zoom' || using === 'zoomTool') {
     // the Zoom tool's Zoom out mode swaps a click and Alt-click; Ctrl+Space held zooms in
@@ -215,16 +215,24 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   }
   if (tool === 'brush' || tool === 'eraser' || tool === 'smudge') {
     const edit = doc.begin(tool)
-    const s = new Stroke(doc.layer.pixels, edit, {
-      mode: tool,
-      size: brush.size,
-      opacity: brush.opacity / 100,
-      hardness: brush.hardness / 100,
-      color: ed.ctx.rgb('foreground'),
-      strength: brush.strength / 100,
-      mask: doc.selection,
-    })
-    ed.stroke = { stroke: s, edit, smoother: new Smoother(brush.smoothing / 100, ed.view.zoom) }
+    // Eraser › Pixel (Pixel art): whole pixels under a square tip, no smoothing
+    const exact = tool === 'eraser' && ed.pixel.eraser && pixelArt.code
+    const s = exact
+      ? new exact.PixelStroke(doc.layer.pixels, edit, brush.size, [0, 0, 0, 0], doc.selection)
+      : new Stroke(doc.layer.pixels, edit, {
+          mode: tool,
+          size: brush.size,
+          opacity: brush.opacity / 100,
+          hardness: brush.hardness / 100,
+          color: ed.ctx.rgb('foreground'),
+          strength: brush.strength / 100,
+          mask: doc.selection,
+        })
+    ed.stroke = {
+      stroke: s,
+      edit,
+      smoother: new Smoother(exact ? 0 : brush.smoothing / 100, ed.view.zoom),
+    }
     const [x, y] = ed.stroke.smoother.push(px, py)
     s.to(x, y, pressureOf(e))
     recomposite(ed, s.box)

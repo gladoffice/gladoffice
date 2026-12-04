@@ -63,4 +63,12 @@ export default {
   upscaleAsNewLayer:
     'Le calque a été modifié, verrouillé ou supprimé pendant l’opération « Agrandissement et amélioration intelligents ». Le résultat a donc été placé sur un nouveau calque.',
   upscaling: 'Agrandissement…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
 } satisfies Record<keyof typeof en, string>

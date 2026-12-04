@@ -1092,6 +1092,9 @@ describe('Save never runs during a long action (the Image tab)', () => {
     const { handle, file, $ } = await openTab()
     $('[data-image-editor]')!.focus()
     await fireEvent.keyDown($('[data-image-editor]')!, { key: 'b' })
+    // a 40 × 30 picture opens in Pixel art mode: the Brush group's tool is the Pencil, whose
+    // code loads first (a press meanwhile is not taken)
+    await waitFor(() => expect($('[data-pe-pencil-size]')).not.toBeNull(), slow)
     const canvas = $('[data-pe-canvas]')!
     const point = { clientX: 200, clientY: 150, pointerId: 1, button: 0, buttons: 1 }
     await waitFor(async () => {

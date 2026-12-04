@@ -69,6 +69,8 @@ type Row = {
   run?: () => void
   disabled?: boolean
   mark?: string
+  /** a checkbox row's state (Image › Pixel art) */
+  checked?: boolean
   /** a submenu row's groups (Image › Adjustments, Image rotation) */
   sub?: Section[]
 }
@@ -145,6 +147,17 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
     [...sizes.slice(0, 1), upscale, ...sizes.slice(1), fit],
     sub('image-rotation', 'imageRotation', rotation),
     tools,
+    // Image › Pixel art, the picture's mode (docs/spec/image-editor.md, Pixel art)
+    [
+      {
+        id: 'pixel-art',
+        label: ed.t('pixelArt'),
+        checked: ed.pixel.on,
+        run: () => void import('../pixel/mode').then((m) => m.toggle(ed)),
+        disabled: ed.busy,
+        mark: 'data-pe-pixel-art',
+      },
+    ],
     ...packs.map((section) => section.filter((row) => !taken.has(row.id))),
   ]
 }
@@ -307,7 +320,12 @@ function toEntries(groups: Section[], id: BarMenu): MenuBarEntry[] {
       }
       return row.sub
         ? { ...common, entries: toEntries(row.sub, id) as MenuBarRow[], view: MenuBarSubmenu }
-        : { ...common, shortcut: row.keys || undefined, run: row.run! }
+        : {
+            ...common,
+            shortcut: row.keys || undefined,
+            run: row.run!,
+            ...(row.checked === undefined ? {} : { checked: row.checked, checkbox: true }),
+          }
     }),
   ])
 }

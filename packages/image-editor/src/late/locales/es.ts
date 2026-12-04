@@ -63,4 +63,12 @@ export default {
   upscaleAsNewLayer:
     'La capa se modificó, se bloqueó o se eliminó durante la operación «Ampliación y mejora inteligentes». El resultado se ha colocado en una capa nueva.',
   upscaling: 'Ampliando…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
 } satisfies Record<keyof typeof en, string>

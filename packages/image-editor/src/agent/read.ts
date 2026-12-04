@@ -206,7 +206,7 @@ export function readImage(
   options: ReadOptions = {},
 ): string {
   const name = options.name ?? ((key: Key) => en[key])
-  const head = `picture ${doc.width} × ${doc.height} px, ${doc.layers.length} layer(s)`
+  const head = `picture ${doc.width} × ${doc.height} px, ${doc.layers.length} layer(s)${doc.pixelArt ? ', pixel art: on' : ''}`
   const frames = framesText(doc)
   if (section === 'layers') return [head, layersText(doc), frames].filter(Boolean).join('\n')
   if (section === 'selection') return selectionText(doc)

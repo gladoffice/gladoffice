@@ -140,7 +140,11 @@ down as the app does`; test depth, 2026-11-19).
   never undoes a step before it (Pending operations, below).
 - **Zoom and pan:** the picture fits the window when it opens; Ctrl/⌘+wheel or a pinch
   (which arrives as Ctrl+wheel) zooms about the pointer over the canvas (10 %–3200 %), the
-  wheel scrolls, Space-drag or a middle-button drag pans. Past 200 % pixels draw sharp.
+  wheel scrolls, Space-drag or a middle-button drag pans. **Above 100 % every pixel draws as a
+  crisp square** (nearest-neighbour: the canvas's smoothing is off; owner decision, 2026-12-04;
+  before it, past 200 %), the playing frame and the onion skin too; at or below 100 % the
+  picture is smoothed as before. There is no option: it is display only, for every picture
+  (Pixel art, below).
   **A small picture opens zoomed in** (owner decision, 2026-11-14, #17; usability review
   I-P8): when the picture would fit at twice its size or more, the fit (on open, Fit width
   & height and Ctrl/⌘+0) zooms in by the largest whole factor that fits, at most 800 %, so
@@ -743,7 +747,7 @@ before Zoom out and H and Z still choose them`.
 | Crop       | C      | Crop; Smart Upscale & Enhance… (a command, below a separator)     |
 | Eyedropper | I      | Colour picker                                                     |
 | Healing    | J      | Spot healing brush, Healing brush, Patch, Content-aware fill      |
-| Brush      | B      | Brush                                                             |
+| Brush      | B      | Brush, Pencil                                                     |
 | Stamp      | S      | Clone stamp                                                       |
 | Eraser     | E      | Eraser                                                            |
 | Fill       | G      | Gradient, Paint bucket                                            |
@@ -913,7 +917,7 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
 - **Paint bucket:** a click fills, with the foreground colour, the pixels within the
   **Tolerance** (0–100 %, 15) of the clicked colour, connected to it (**Contiguous**, on)
   or everywhere. Options also: Opacity, **All layers** (compare against the visible picture
-  instead of the active layer).
+  instead of the active layer), **Anti-alias** (on; Pixel art, below).
 - **Gradient:** a drag from the start point to the end point draws the gradient over the
   layer (or the selection); a line shows the drag; Shift keeps it to multiples of 45°.
   Options: **Type** (Linear, Radial, Angle, Diamond), **Colours** (Foreground to background,
@@ -958,6 +962,97 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
   filled from the pixels round it by the content-aware fill (the patch worker), searching
   only the area near the stroke, with the fill's "Filling… 40%" notice and Cancel. Options:
   Size, Smart (Content-aware fill, AI mode). One undo step.
+
+## Pixel art (owner decision, 2026-12-04; Alpha)
+
+Pixel art is drawn one pixel at a time, with exact colours, and must never be smoothed. The
+display draws every pixel square above 100 % for every picture (Document, Zoom and pan); the
+rest is a per-picture **Pixel art mode**.
+
+- **Where it is kept** (decided here, 2026-12-04): the mode is the open picture's own setting,
+  `PictureDoc.pixelArt`, for the session. No format the editor saves (PNG, JPEG, WebP, AVIF,
+  TIFF, PSD, GIF) has a place for an editor setting, and the editor keeps no picture settings
+  beside its files, so it is not written into the file; a picture opened again is judged again
+  (below). Turning it on or off is not an edit: no undo step, and the picture stays unsaved or
+  saved as it was. The editor mirrors it in its own reactive state (`ed.pixel.on`) and follows
+  a change the AI makes (`pixelArt` op) at the end of its batch.
+- **Image › Pixel art** (a checkbox row, `image.image.pixel-art`, `data-pe-pixel-art`, in a
+  group of its own after Remove background… and Recognize text…) turns it on and off. Its label
+  is a late string, so the editor's first open does not grow.
+- **Turned on by itself** when a picture is opened (a file in an Image tab, a library picture,
+  the Edit image modal; not a new image from the start card, not the command line) whose size
+  is at most **256 × 256 px**, which every library pixel asset is (packages/templates/IMAGES.md,
+  Pixel pictures): the notice says **Pixel art mode on** with a close button
+  (`data-pe-notice-close`, the editor's Close label) that dismisses it; the next notice replaces
+  it. Turning the mode off is remembered for that picture for the page's life (the picture's
+  key: the file's name and size in a tab, the picture's address in the modal), so opening it
+  again in the same session leaves the mode off and shows no notice.
+- **What the mode changes** (each one stays adjustable in its tool's options; turning the mode
+  on sets them, turning it off sets them back):
+  - **Pixel grid**: from 800 % zoom up, a line one screen pixel wide on every pixel edge of the
+    visible picture, in the `--pixel-grid` theme token (light and dark themes, packages/ui
+    tokens.css). While the mode is on the status bar shows a **Pixel grid** toggle button
+    (`aria-pressed`, `data-pe-pixel-grid`, before Hand) that hides and shows it for this picture.
+  - **Pencil** (new tool, the Brush group, B and Shift+B): a square tip of whole pixels,
+    **Size** 1–64 px (default 1), no anti-aliasing and no blending: each pixel under the tip
+    takes the foreground colour exactly, opaque; the **right button** erases the pixels under
+    the tip exactly (transparent; on a layer mask it paints black). The tip at a point covers
+    the pixel under it and, for a larger size, the square of that size about it (its top-left
+    `size − 1` halved down to the left and up). A drag joins its positions with straight pixel
+    lines (Bresenham), so a fast drag leaves no gap; Shift-click draws a straight line from the
+    last point of the last stroke; Alt-click picks the visible colour into the foreground. It
+    keeps to the selection, hard: only pixels selected at 50 % or more change. One undo step a
+    stroke ("Pencil"). With the mode on, the Pencil is the Brush group's tool: the rail shows
+    it, and it is chosen when the Brush was the current tool; off, the Brush comes back.
+  - **Eraser › Pixel** (a checkbox after the eraser's own options, `data-pe-eraser-pixel`): the
+    eraser clears whole pixels to transparent under a square tip of the brush size (rounded,
+    at least 1 px), with no softness, opacity or smoothing, joined as the Pencil's. On with the
+    mode.
+  - **Paint bucket**: **Tolerance** 0 (exact colour) and **Anti-alias** off (a new checkbox,
+    `data-pe-bucket-antialias`, on by default: the fill as before). Off, the filled pixels are
+    hard: a pixel of a soft selection is filled when it is selected at 50 % or more, fully.
+  - **Image size…**: **Resampling** (`data-pe-size-resample`): Smooth (as before, the default)
+    or **Nearest neighbor** (each new pixel takes the colour of the old pixel its centre falls
+    in; no new colours), the default with the mode on.
+  - **Snap to pixels** (the Move tool's options, `data-pe-snap-pixels`): a Move drag moves by
+    whole pixels, and the free transform's corners land on whole pixels and its pixels are
+    sampled nearest-neighbour, so moving, flipping, turning by 90° and scaling by whole factors
+    keep every pixel as it was. On with the mode.
+  - **Anti-alias** for the selections (`data-pe-select-antialias`, in the options of
+    Rectangle select, Ellipse select, Lasso, Polygonal lasso and Magnetic lasso; on by default):
+    off, a new selection is hard, on whole pixels (a pixel is in when the antialiased outline
+    covers 50 % or more of it). Off with the mode.
+- **The image library's pixel pictures** (IMAGES.md, Pixel pictures; their browse hits carry
+  `pixelated`): the picture browser draws their thumbnails with square pixels
+  (`image-rendering: pixelated`) and its pick carries `pixelated: true`, which the design hosts
+  place with their `pixelated` flag (editors/design-styles.md, Pixel-art pictures); opened in an
+  Image tab they are at most 256 × 256 px, so the mode turns on as above. Acceptance
+  (`tests/library.test.ts`): `a pixel-art picture draws its thumbnail crisp and its pick says
+pixelated`.
+- **Animated pixel pictures** (a library pixel asset with frames is an APNG) open as the frames
+  group of Animation (below): one frame a layer with its delay, onion skin and playback as for
+  any animation; the Eyedropper and the frame strip are unchanged.
+- **AI parity** (AI, Pixel art ops): the ops `pixelArt`, `pencil`, `setPixels` and `bucket`,
+  and `imageSize`'s `resample`.
+- **Lazy loading** (Budgets): the mode's code, the grid, the Pencil, the options' checkboxes and
+  the agent's pixel ops are modules of their own (`src/pixel/`), loaded when the mode first turns
+  on, the Pencil is first chosen or a tool with a pixel option is first chosen. The first open
+  carries only the editor's pixel options state, the size check on opening and the calls into
+  those modules.
+
+Acceptance (`tests/pixel-art.test.ts`): `above 100 % the canvas draws pixels without
+smoothing, at or below it smoothed`, `Image › Pixel art turns the mode on and off without an
+undo step`, `a picture of at most 256 × 256 px opens in pixel art mode with a notice that can be
+dismissed`, `a larger picture and a new image open without it`, `turning the mode off is
+remembered for that picture in the session`, `the mode makes the Pencil the Brush group's tool
+and sets the tools' pixel options`, `the pixel grid shows from 800 % and its button hides it`;
+(`tests/pencil.test.ts`): `the pencil paints the exact foreground colour without anti-aliasing`,
+`a fast drag leaves no gap`, `the right button erases exactly`, `the size is a square of whole
+pixels`, `the pencil keeps to a hard selection`, `Shift-click draws a line from the last point`,
+`a pencil stroke is one undo step`; (`tests/pixel-options.test.ts`): `the eraser's pixel mode
+clears whole pixels`, `the bucket without anti-aliasing fills a soft selection hard`, `nearest
+neighbor resizing makes no new colours`, `with Snap to pixels a move and a 2× scale keep every
+pixel`, `a selection without anti-aliasing is hard on whole pixels`.
 
 ## Adjustments (owner, 2026-11-11)
 
@@ -2723,6 +2818,43 @@ radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** ab
     width, 1–100 px (default 4). A box or line with nothing to draw, or a missing box or
     ends, is rejected. The existing `shape` op still paints a rectangle or ellipse into the
     layer's pixels; its note points to `shapeLayer` for an editable shape.
+- **Pixel art ops** (owner decision, 2026-12-04; Pixel art), group `pixel`, through the
+  existing `image_apply`; each paints the active (or given) pixel layer's pixels, never its
+  mask, exactly (no anti-aliasing, no blending), keeps to the selection hard (selected at 50 %
+  or more) and is a history step of its own inside the batch's one undo step:
+  - `pixelArt {on}`: the picture's Pixel art mode, a step of the batch without pixels (so the
+    editor hears of it, and a rejected batch or its undo brings the mode back; review,
+    2026-12-04). The step changes no saved bytes (`Step.noPixels`): a saved picture stays
+    saved, so a Save never re-encodes it for the mode alone. The editor follows the mode
+    once the batch has landed, never during it, so a rejected batch leaves the tools'
+    settings as they were. `setPixels` and `bucket` keep only the tiles they change for undo,
+    and a pixel already of its colour is no change (no step, Redo kept). In the app the editor follows it
+    (tools' pixel options, the Pencil, the grid); on the command line it lives for the batch
+    only (no file keeps it) and sets the defaults below. `image_read` says `pixel art: on`.
+  - `pencil {points, color?, size?, erase?, layer?}`: the Pencil's stroke along `[x, y]`
+    points (1–2000), each point the pixel it falls in, joined by straight pixel lines; `color`
+    a colour (`#rrggbb`, "foreground" or "background"; default the foreground), `size` 1–64
+    whole pixels (default 1), `erase` true clears the pixels to transparent instead. Step
+    "Pencil".
+  - `setPixels {pixels?, rows?, palette?, x?, y?, layer?}`: exact pixels. `pixels` is a list of
+    `{x, y, color}` (up to 65,536); `rows` a list of strings, one character a pixel, from
+    (`x`, `y`) (default 0, 0) to the right and down, each character a key of `palette` (an
+    object of one-character keys to colours) and `.` or a space leaving the pixel as it is. A
+    colour is `#rrggbb`, `#rrggbbaa` or "transparent". A pixel outside the picture is rejected
+    with `out_of_range`, a character not in the palette with its row and column; the whole
+    op changes nothing then. Step "Set pixels".
+  - `bucket {x, y, color?, tolerance?, contiguous?, antiAlias?, layer?}`: the Paint bucket at
+    the pixel (`x`, `y`): `tolerance` 0–100 % (default 0 in pixel art mode, else 15),
+    `contiguous` (default true), `antiAlias` (default false in pixel art mode, else true).
+    A point outside the picture is rejected. Step "Paint bucket".
+  - `imageSize` takes `resample`: `smooth` or `nearest` (default `nearest` in pixel art mode,
+    else `smooth`), as the dialog's Resampling.
+    Acceptance (`tests/agent-pixel.test.ts`): `setPixels writes exact colours from a list and
+from rows with a palette`, `setPixels rejects a pixel outside the picture and an unknown
+character, changing nothing`, `pencil ops paint and erase exact pixels with no gap`, `bucket
+fills exact colour without anti-aliasing`, `imageSize with nearest makes no new colours`,
+    `pixelArt sets the defaults of the later ops and image_read shows it`; CLI
+    (`packages/cli/tests/image.test.ts`): `image apply draws pixel art in a PNG on disk`.
 - **Masks:** a mask is made by `addMask`, from the selection at that moment (white where
   selected, black elsewhere; all white without a selection); a layer with a mask rejects a
   second `addMask`. Since 2026-11-14 (owner decision, #28; AI evaluation proposal 3) the
@@ -3125,6 +3257,11 @@ arrives is a plain click. What the open text box asks of the options bar
 and its editing (`src/text/TextBox.svelte`, `src/text/runs.ts`, `src/text/editing.svelte.ts`)
 and the Text tool's options (`src/text/TextToolOptions.svelte`) load with the Text tool:
 the options when it is first chosen, the box when a box first opens (2026-11-23).
+Pixel art (2026-12-04) adds nothing to the first open but a few hundred bytes: the editor's
+pixel options state, the size check on opening, the canvas's grid call and the calls from the
+pointer, the selection and the transform into `src/pixel/`, which loads when the mode first
+turns on, the Pencil is first chosen or a tool with a pixel option is first chosen; its menu
+row and labels are late strings, and the Pencil's rail entry its name.
 
 ## Acceptance (test names)
 

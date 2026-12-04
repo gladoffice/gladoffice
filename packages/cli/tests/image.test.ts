@@ -186,6 +186,41 @@ describe('image command', () => {
     expect(pixel(path, 35, 5)).toEqual([0, 0, 255, 255])
   })
 
+  it('image apply draws pixel art in a PNG on disk', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'pixelArt', on: true },
+        {
+          op: 'setPixels',
+          x: 2,
+          y: 2,
+          rows: ['ab', 'ba'],
+          palette: { a: '#102030', b: 'transparent' },
+        },
+        {
+          op: 'pencil',
+          points: [
+            [20.5, 10.5],
+            [24.5, 10.5],
+          ],
+          color: '#00ff00',
+        },
+        { op: 'imageSize', width: 80 },
+      ]),
+    )
+    const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    // doubled by nearest neighbour: each pixel a 2 × 2 block of its exact colour
+    expect(pixel(path, 4, 4)).toEqual([16, 32, 48, 255])
+    expect(pixel(path, 5, 5)).toEqual([16, 32, 48, 255])
+    expect(pixel(path, 6, 4)).toEqual([0, 0, 0, 0])
+    for (const x of [40, 44, 49]) expect(pixel(path, x, 21)).toEqual([0, 255, 0, 255])
+  })
+
   it('image apply paints, lassos and content-aware fills a PNG on disk', async () => {
     const dir = tempDir()
     const path = png(dir)

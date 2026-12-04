@@ -486,6 +486,7 @@ function sanitizeBasics(el: CanvasElement) {
         delete e[key]
     for (const k of ['cropX', 'cropY'] as const) if (!isFiniteNumber(el[k])) el[k] = image[k]
     sanitizeLiving(e) // Living Photo: cleaned, or dropped (living-photo.md, 2)
+    if (e.pixelated !== undefined && typeof e.pixelated !== 'boolean') delete e.pixelated
     if (!(isFiniteNumber(el.cropScale) && el.cropScale > 0)) el.cropScale = image.cropScale
   }
   sanitizeSlot(el) // a slot is an empty frame's, a fit a video's (docs/spec/video.md, 11, Slots)

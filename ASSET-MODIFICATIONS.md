@@ -526,6 +526,15 @@ the only change to those 411 SVGs. The library includes 315 drawings from the G 
 3,401 from the H series and preserves the accepted SVGs byte for byte, except for those two
 changes.
 
+The 394 pixel assets (style `pixel`, the PG1 series drawn as `.px` text grids by Dot,
+GPT-6.2 Astra xhigh, under CC0-1.0; sources in `apps/svg/pixel-sources/`) are also pictures
+of the template picture library (owner decision, 2026-12-04; `packages/templates/IMAGES.md`,
+Pixel pictures): `tools/svg-assets/pixel/raster.mjs` writes each `.px` as
+`packages/templates/assets/img/img2-pixel-<id>.png` at its native grid size, a PNG for a
+still and a looping APNG of its first moving clip for an animated asset. The pixels are those of the
+asset's SVG (checked for every asset by the tests); nothing is redrawn, and the pictures stay
+CC0-1.0, recorded per picture in `assets/manifest.json` (`origin: pixel`).
+
 The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
 drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2
 Astra xhigh): Humaaans and Open Peeps by Pablo Stanley (https://www.humaaans.com/,

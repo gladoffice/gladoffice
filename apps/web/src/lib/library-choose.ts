@@ -5,7 +5,7 @@
  * item's own editor the library was opened from. It never asks. Loaded with a library, never
  * in the shell's first load.
  */
-import type { LibraryInsertItem } from '@gladoffice/platform'
+import type { LibraryInsertItem, OfficeFile } from '@gladoffice/platform'
 import { tileKind } from '../file-kind'
 import type { LibraryOrigin } from '../libraries'
 import { t } from '../i18n/runtime.svelte'
@@ -98,6 +98,23 @@ const workspaceHost: ChooseHost = {
   // the library closing now: the item's tab is shown
   openItem: (item) => openLibraryItem(item, true),
 }
+
+/**
+ * A chosen picture as insert mode hands it on: its title in the interface language as
+ * `name` (the Image editor's layer name), for the background with `into`, a pixel-art pick
+ * with `pixelated: true` (libraries.md, 5)
+ */
+export const pictureInsert = (
+  file: OfficeFile,
+  pick: { pixelated?: boolean; title?: string },
+  into?: 'background',
+): LibraryInsertItem => ({
+  library: 'pictures',
+  file,
+  ...(pick.title ? { name: pick.title } : {}),
+  ...(into ? { into } : {}),
+  ...(pick.pixelated ? { pixelated: true as const } : {}),
+})
 
 /**
  * Choose `choice` in a library whose mode is `origin`. `close` closes the library: back to

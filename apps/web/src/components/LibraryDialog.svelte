@@ -16,7 +16,7 @@
   import { FEATURE_SVG } from '@gladoffice/platform/features'
   import { libraryAddress, SWITCH_LIBRARIES, switchedView, type OverlayLibrary } from '../libraries'
   import { currentLang, t } from '../i18n/runtime.svelte'
-  import { chooseLibraryItem, type LibraryChoice } from '../lib/library-choose'
+  import { chooseLibraryItem, pictureInsert, type LibraryChoice } from '../lib/library-choose'
   import {
     libraries,
     libraryChosen,
@@ -94,12 +94,8 @@
           const picture = await file()
           return (show?: boolean) => newDocument('image', picture, show)
         },
-        insert: async () => ({
-          library: 'pictures',
-          file: await file(),
-          ...(pick.title ? { name: pick.title } : {}),
-          ...(into ? { into } : {}),
-        }),
+        // a pixel-art pick is placed sharp at a whole multiple of its size (libraries.md, 5)
+        insert: async () => pictureInsert(await file(), pick, into),
       }
     },
     'svg-assets': (asset: SvgAsset): LibraryChoice => ({
