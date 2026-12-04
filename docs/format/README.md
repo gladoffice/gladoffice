@@ -87,7 +87,8 @@ puts it.
 - **Strings.** `licenseText` and `description` are at most 65,536 characters, every other
   string at most 4,096; a list has at most 100 items, and an empty item is not one. A
   string with a character XML cannot hold (a control character other than tab, line feed
-  and carriage return, or a lone surrogate) is malformed.
+  and carriage return, or a lone surrogate) is malformed. A tolerant reader cuts a string
+  over its limit at a whole character, never between the halves of a surrogate pair.
 - **`license`** is checked as SPDX syntax only: identifiers (letters, digits, `.`, `-`, `+`,
   `:`) joined by `AND`, `OR`, `WITH` and parentheses. GladOffice ships no list of
   identifiers, so a well-formed identifier it does not know is kept.
@@ -109,7 +110,10 @@ puts it.
 
   `role` is a name from a growing list (Names from a growing list, below): a role a reader
   does not know is kept verbatim and written back, and counts as `author` wherever roles
-  choose a tag (below).
+  choose a tag (below). An author has no other key: a strict format refuses one, except in
+  a file of a newer minor, which ignores it (a malformed `name` or `role` is still refused).
+  A name may hold `;`; a target that joins names into one string reads it back as two
+  authors, so only the GladOffice formats keep it.
 - **No older fields.** The fields these replace (`.glad` `info.author` and `info.comments`,
   `.gladmusic` `meta.composer`, `.gladaudio` `meta.artist` and `meta.comment`) are not read:
   nothing was released with them, and GladOffice's own files were rewritten (owner decision,

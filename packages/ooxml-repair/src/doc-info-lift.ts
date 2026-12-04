@@ -71,9 +71,11 @@ function valid(meta: Metadata): boolean {
  * field kept in `info` when it is the field's only one, has no attributes and no child
  * elements, is not empty, and `info` gives back exactly its text; any other element stays, and
  * its field is not in `info`. Without a part, `info` is what `rich` has that Office cannot hold.
- * `given`: `rich` is the Info as the editor or a setDocumentInfo set it, so its fields are
- * written as they are, with no trip through Office's strings, and the part's elements of those
- * fields go (the reader writes them back); the fields it does not give are lifted as above.
+ * `given`: `rich` is the Info as the editor or a setDocumentInfo set it, so the fields it
+ * changes are written as they are, with no trip through Office's strings, and the part's
+ * elements of those fields go (the reader writes them back); a field it gives with the string
+ * the part already holds is not a change and is lifted as above, like a field it does not
+ * give. A changed field that is not valid common metadata is refused (thrown).
  */
 export function liftCoreInfo(core: XEl | undefined, rich?: Metadata, given = false): Metadata {
   const found = new Map<(typeof LIFTED_FIELDS)[number], { el: XEl; value: string }>()
@@ -85,10 +87,8 @@ export function liftCoreInfo(core: XEl | undefined, rich?: Metadata, given = fal
     if (value) found.set(field, { el: e, value })
   }
   const flat = fromOfficeValues(Object.fromEntries([...found].map(([f, v]) => [f, v.value])))
-  const set = given && rich ? cleanMetadata(rich) : {}
-  const info: Metadata = cleanMetadata(
-    !rich ? flat : given ? { ...flat, ...set } : keepRicherMetadata(flat, rich),
-  )
+  const set = given && rich ? changedFields(core, rich) : {}
+  const info: Metadata = cleanMetadata(rich ? { ...keepRicherMetadata(flat, rich), ...set } : flat)
   const back = toOfficeValues(info)
   for (const field of LIFTED_FIELDS) {
     const at = found.get(field)
@@ -101,6 +101,28 @@ export function liftCoreInfo(core: XEl | undefined, rich?: Metadata, given = fal
     } else delete info[key]
   }
   return info
+}
+
+/**
+ * The fields of a given Info that change what `core` holds: a field whose Office string the
+ * part already holds is inherited, not set. Throws when a changed field is malformed.
+ */
+function changedFields(core: XEl | undefined, rich: Metadata): Metadata {
+  const held = core ? officeValues(core, undefined) : {}
+  const office = toOfficeValues(rich)
+  const set: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(cleanMetadata(rich))) {
+    const field = LIFTED_FIELDS.find((f) => META_FIELD[f] === key)
+    if (field && (held[field] ?? '') === (office[field] ?? '')) continue
+    set[key] = value
+  }
+  const bad: string[] = []
+  readMetadata(set, (path) => bad.push(path))
+  if (bad.length)
+    throw new Error(
+      `Info: ${bad.join(', ')} ${bad.length > 1 ? 'are' : 'is'} not valid (docs/format/README.md, Common metadata)`,
+    )
+  return set as Metadata
 }
 
 /**
@@ -122,8 +144,12 @@ export function putCoreInfo(core: XEl, info: Metadata): void {
     if (declared === 'xmlns') name = place.name
     else if (declared) name = `${declared.slice(6)}:${place.name}`
     else {
-      core.attrs.push([`xmlns:${place.prefix}`, place.ns])
-      name = `${place.prefix}:${place.name}`
+      // the usual prefix, else the first free one when the part binds it to another namespace
+      const bound = (p: string) => core.attrs.some(([k]) => k === `xmlns:${p}`)
+      let prefix = place.prefix
+      for (let n = 1; bound(prefix); n++) prefix = `${place.prefix}${n}`
+      core.attrs.push([`xmlns:${prefix}`, place.ns])
+      name = `${prefix}:${place.name}`
     }
     added.push(el(name, [], [tx(value)]))
   }

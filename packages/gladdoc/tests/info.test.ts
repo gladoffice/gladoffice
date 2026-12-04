@@ -101,6 +101,34 @@ describe('the Info of a .gladdoc', () => {
     expect(coreOfDocx(gladdocToDocx(files))).toContain('<cp:keywords>a, b</cp:keywords>')
   })
 
+  it('an unrelated Info edit leaves what info cannot hold in core.xml, and the file reopens', async () => {
+    const odd = await writeDocInfo(docx, 'docx', { title: 'T', ...OWN })
+    const entries = unzipSync(odd)
+    entries['docProps/core.xml'] = strToU8(
+      coreOfDocx(odd)
+        .replace(/<dc:title>T<\/dc:title>/, '<dc:title xml:lang="en-GB">T</dc:title>')
+        .replace('</cp:coreProperties>', '<dc:language>en_US</dc:language></cp:coreProperties>'),
+    )
+    // the dialog's path: the Info as read, only the description changed, then the save
+    const read = readDocInfo(zipSync(entries))
+    const chosen = { ...read, description: 'About' }
+    const saved = await writeDocInfo(zipSync(entries), 'docx', chosen)
+    const files = docxToGladdoc(saved, { info: chosen })
+    expect(json(files).info).toEqual({ description: 'About' })
+    expect(core(files)).toContain('<dc:title xml:lang="en-GB">T</dc:title>')
+    expect(core(files)).toContain('<dc:language>en_US</dc:language>')
+    expect(checkGladdoc(files).filter((i) => i.severity === 'error')).toEqual([])
+    expect(readGladdocInfo(files)).toMatchObject({ title: 'T', language: ['en_US'] })
+  })
+
+  it('an author whose name holds ";" keeps the name and role on a resave', async () => {
+    const info = { authors: [{ name: 'Doe;Jane', role: 'editor' }] }
+    const files = docxToGladdoc(await writeDocInfo(docx, 'docx', { ...info, ...OWN }), { info })
+    expect(json(files).info).toEqual(info)
+    const again = docxToGladdoc(gladdocToDocx(files), { previous: files })
+    expect(json(again).info).toEqual(info)
+  })
+
   it('a docx without metadata has no info', () => {
     const entries = unzipSync(docx)
     delete entries['docProps/core.xml']

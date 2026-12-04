@@ -8,7 +8,8 @@ import { isObj } from './text'
 /**
  * The metadata of an envelope's `info` (undefined when it has none). A malformed value is
  * refused with its path (`info.authors[0].role is not valid`), and so is a key the common
- * metadata does not have, unless the file is of a newer minor (`newer`): then it is ignored.
+ * metadata does not have (in the block or in an author), unless the file is of a newer minor
+ * (`newer`): then it is ignored.
  */
 export function readInfoBlock(
   raw: unknown,
@@ -20,5 +21,7 @@ export function readInfoBlock(
   if (!newer)
     for (const key of Object.keys(raw))
       if (!(METADATA_FIELDS as readonly string[]).includes(key)) fail(`unknown field "info.${key}"`)
-  return readMetadata(raw, (path) => fail(`info${path ? '.' + path : ''} is not valid`))
+  return readMetadata(raw, (path, unknown) => {
+    if (!(newer && unknown)) fail(`info${path ? '.' + path : ''} is not valid`)
+  })
 }

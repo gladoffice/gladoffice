@@ -185,6 +185,44 @@ describe('common metadata', () => {
     })
   })
 
+  it('a cut keeps whole characters, never half a surrogate pair', () => {
+    const { meta, out } = problems({
+      title: 'a'.repeat(4095) + '\u{1F600}',
+      authors: [{ name: 'b'.repeat(4095) + '\u{1F600}' }],
+    })
+    expect(out).toEqual(['title', 'authors[0].name'])
+    expect(meta.title).toBe('a'.repeat(4095))
+    expect(meta.authors).toEqual([{ name: 'b'.repeat(4095) }])
+  })
+
+  it('an author name holding ";" keeps its role when Office says the same', () => {
+    // dc:creator "Doe;Jane" reads back as two names; the previous list says the same
+    const rich: Metadata = { authors: [{ name: 'Doe;Jane', role: 'editor' }] }
+    const flat: Metadata = { authors: [{ name: 'Doe' }, { name: 'Jane' }] }
+    expect(keepRicherMetadata(flat, rich)).toEqual(rich)
+    expect(keepRicherMetadata({ authors: [{ name: 'Doe' }] }, rich)).toEqual({
+      authors: [{ name: 'Doe' }],
+    })
+  })
+
+  it('reports an unknown key of an author apart from a malformed value', () => {
+    const seen: [string, boolean][] = []
+    const meta = readMetadata(
+      {
+        authors: [
+          { name: 'A', future: 1 },
+          { name: 'B', role: '?' },
+        ],
+      },
+      (path, unknown) => seen.push([path, !!unknown]),
+    )
+    expect(seen).toEqual([
+      ['authors[0].future', true],
+      ['authors[1].role', false],
+    ])
+    expect(meta.authors).toEqual([{ name: 'A' }, { name: 'B' }])
+  })
+
   it('publishes a JSON Schema of the block', () => {
     expect(Object.keys(METADATA_JSON_SCHEMA.properties)).toEqual([...METADATA_FIELDS])
     expect(METADATA_JSON_SCHEMA.properties.language.type).toBe('array')

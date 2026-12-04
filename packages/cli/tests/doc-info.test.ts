@@ -255,6 +255,32 @@ it('apply on a .docx, an .xlsx and a .pptx reports what Office does not keep', a
   }
 }, 300_000)
 
+it('slides apply writes PowerPoint only: a .glad --out is refused, and the warning says how', async () => {
+  const dir = tempDir()
+  const path = fixture(dir, 'pptx')
+  const set = { op: 'setDocumentInfo', license: 'MIT' }
+  const out = join(dir, 'deck.glad')
+  const refused = await run([
+    'slides',
+    'apply',
+    path,
+    '--ops',
+    opsFile(dir, [set]),
+    '--out',
+    out,
+    '--json',
+  ])
+  expect(refused.code).not.toBe(0)
+  expect(refused.stdout + refused.stderr).toMatch(/\.glad/)
+  expect(() => readFileSync(out)).toThrow()
+  // the warning points at the editor, never at a .glad --out
+  const r = await run(['slides', 'apply', path, '--ops', opsFile(dir, [set]), '--json'])
+  const warning = (r.json().warnings as { code: string; suggestion?: string }[]).find(
+    (w) => w.code === 'info_not_kept',
+  )
+  expect(warning?.suggestion).toMatch(/GladOffice Slides.*\.glad/)
+}, 300_000)
+
 it("every domain's catalog lists the shared Info op", async () => {
   // the same entry (docs/spec/document-info.md, Agents): the fields a domain's file holds
   const domains = [

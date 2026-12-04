@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Document properties: Info (docs/spec/document-info.md, Acceptance, Core).
 import { describe, expect, it } from 'vitest'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { readDocInfo } from '../src/doc-info'
 import { writeDocInfo } from '../src/doc-info-write'
 import type { DocInfo } from '../src/doc-info-fields'
@@ -122,6 +122,18 @@ describe('document Info', () => {
     // only what a field needs is added
     const titleOnly = await writeDocInfo(cleanDocx(), 'docx', { title: 'New' })
     expect(parts(titleOnly)['docProps/app.xml']).toBeUndefined()
+  })
+
+  it('a part that binds dc to another namespace gets one declaration per element', async () => {
+    const files = parts(hiddenDocx())
+    files['docProps/core.xml'] = strToU8(
+      '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="urn:other"><dc:thing>x</dc:thing></cp:coreProperties>',
+    )
+    const out = await writeDocInfo(zipSync(files), 'docx', { title: 'New' })
+    expect(readDocInfo(out)).toEqual({ title: 'New' })
+    const xml = text(out, 'docProps/core.xml')!
+    for (const tag of xml.match(/<[^>]+>/g)!)
+      expect(tag.match(/xmlns:dc=/g)?.length ?? 0, tag).toBeLessThan(2)
   })
 
   it('values with markup characters are escaped and read back', async () => {

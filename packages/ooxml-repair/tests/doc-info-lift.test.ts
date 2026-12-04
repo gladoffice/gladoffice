@@ -152,4 +152,47 @@ describe('the core.xml metadata in info', () => {
     })
     expect(kids(root)).toBe('<dc:subject>Plans</dc:subject>')
   })
+
+  it('a given Info leaves what Office already holds as it is when it cannot lift it', () => {
+    // only the description changed; the title (xml:lang) and en_US (not BCP 47) are inherited
+    const root = core(
+      '<dc:title xml:lang="en-GB">Plan</dc:title><dc:description>New</dc:description>' +
+        '<dc:language>en_US</dc:language>',
+    )
+    const given = { title: 'Plan', description: 'New', language: ['en_US'] }
+    expect(liftCoreInfo(root, given, true)).toEqual({ description: 'New' })
+    expect(kids(root)).toBe(
+      '<dc:title xml:lang="en-GB">Plan</dc:title><dc:language>en_US</dc:language>',
+    )
+  })
+
+  it('a given field Office does not hold yet is checked, and refused when malformed', () => {
+    expect(() => liftCoreInfo(core(''), { language: ['en_US'] }, true)).toThrow(
+      /Info: language\[0\] is not valid/,
+    )
+    expect(() => liftCoreInfo(undefined, { title: 'a\u0001' }, true)).toThrow(
+      /Info: title is not valid/,
+    )
+  })
+
+  it('an author whose name holds ";" keeps the name and role on a resave', () => {
+    const rich = { authors: [{ name: 'Doe;Jane', role: 'editor' }] }
+    for (const given of [false, true]) {
+      const root = core('<dc:creator>Doe;Jane</dc:creator>')
+      expect(liftCoreInfo(root, rich, given), String(given)).toEqual(rich)
+      expect(root.kids).toEqual([])
+    }
+  })
+
+  it('a part that binds dc to another namespace gets a free prefix', () => {
+    const root = parseXml(
+      '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ' +
+        'xmlns:dc="urn:other" xmlns:dc1="urn:other2"><dc:thing>x</dc:thing></cp:coreProperties>',
+    )
+    putCoreInfo(root, { title: 'T' })
+    const xml = serializeXml(root)
+    expect(xml.match(/xmlns:dc=/g)).toHaveLength(1)
+    expect(xml).toContain('xmlns:dc2="http://purl.org/dc/elements/1.1/"')
+    expect(kids(root)).toBe('<dc2:title>T</dc2:title><dc:thing>x</dc:thing>')
+  })
 })
