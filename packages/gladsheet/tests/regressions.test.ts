@@ -5,6 +5,7 @@ import { dec } from '@gladoffice/gladformat'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { checkGladsheet, gladsheetToXlsx, xlsxToGladsheet, type GladsheetFiles } from '../src/index'
+import { readXlsx } from '../src/read-xlsx'
 import { orders, xlsxOf } from './book'
 import { facts } from './compare'
 import { HAS_GIT, gitMerge } from './git'
@@ -324,6 +325,211 @@ describe('regressions', () => {
     const back = unzipSync(gladsheetToXlsx(xlsxToGladsheet(zipSync(z))))
     expect(strFromU8(back['xl/worksheets/sheet1.xml']!)).toContain(
       '<vendor:c t="s"><vendor:v>0</vendor:v></vendor:c>',
+    )
+  })
+
+  /** a one-sheet xlsx with `sheet` as its sheet part and `sst` as its shared-string table */
+  function withTable(sheet: string, sst: string): Uint8Array {
+    const z = unzipSync(xlsxOf({ sheets: [{ name: 'S', cells: { A1: 1 } }] }))
+    z['xl/worksheets/sheet1.xml'] = strToU8(sheet)
+    z['xl/sharedStrings.xml'] = strToU8(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>${sst}`,
+    )
+    z['xl/_rels/workbook.xml.rels'] = strToU8(
+      strFromU8(z['xl/_rels/workbook.xml.rels']!).replace(
+        '</Relationships>',
+        '<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>',
+      ),
+    )
+    z['[Content_Types].xml'] = strToU8(
+      strFromU8(z['[Content_Types].xml']!).replace(
+        '</Types>',
+        '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>',
+      ),
+    )
+    return zipSync(z)
+  }
+  const sheetOf = (cells: string, close = '</worksheet>') =>
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${MAIN_NS}"><sheetData><row r="1">${cells}</row></sheetData>${close}`
+
+  it('a vendor si in another namespace takes no shared-string index', () => {
+    const x = withTable(
+      sheetOf('<c r="A1" t="s"><v>0</v></c>'),
+      `<sst xmlns="${MAIN_NS}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:v="urn:example:vendor" mc:Ignorable="v" count="1" uniqueCount="1"><v:si><t>Vendor</t></v:si><si><t>First</t></si></sst>`,
+    )
+    const back = unzipSync(gladsheetToXlsx(xlsxToGladsheet(x)))
+    const sheet = strFromU8(back['xl/worksheets/sheet1.xml']!)
+    const table = strFromU8(back['xl/sharedStrings.xml']!)
+    const index = Number(/<c r="A1" t="s"><v>(\d+)<\/v>/.exec(sheet)![1])
+    expect(table.split('<si>')[index + 1]).toContain('First')
+    expect(table).not.toContain('Vendor')
+  })
+
+  it('a raw sheet that keeps its shared-string indexes keeps the table', () => {
+    // not well-formed: the sheet rides verbatim, its index into the table unchanged
+    const x = withTable(
+      sheetOf('<c r="A1" t="s"><v>0</v></c>', ''),
+      `<sst xmlns="${MAIN_NS}" count="1" uniqueCount="1"><si><t>First</t></si></sst>`,
+    )
+    const back = unzipSync(gladsheetToXlsx(xlsxToGladsheet(x)))
+    expect(strFromU8(back['xl/worksheets/sheet1.xml']!)).toContain('<c r="A1" t="s"><v>0</v></c>')
+    expect(strFromU8(back['xl/sharedStrings.xml']!)).toMatch(/<si>\s*<t>First<\/t>\s*<\/si>/)
+    const rels = strFromU8(back['xl/_rels/workbook.xml.rels']!)
+    expect(rels.match(/relationships\/sharedStrings"/g)).toHaveLength(1)
+  })
+
+  it.each([
+    [
+      'macrosheet',
+      'http://schemas.microsoft.com/office/2006/relationships/xlMacrosheet',
+      'application/vnd.ms-excel.macrosheet+xml',
+      'xm:macrosheet',
+      'macrosheets',
+    ],
+    [
+      'dialogsheet',
+      'http://schemas.openxmlformats.org/officeDocument/2006/relationships/dialogsheet',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.dialogsheet+xml',
+      'dialogsheet',
+      'dialogsheets',
+    ],
+  ])('a %s kept verbatim keeps its shared-string text', (_, relType, contentType, root, dir) => {
+    // sheet 1 is modelled ("Old" at index 1); sheet 2 rides verbatim and keeps index 0
+    const x = unzipSync(
+      withTable(
+        sheetOf('<c r="A1" t="s"><v>1</v></c>'),
+        `<sst xmlns="${MAIN_NS}" count="2" uniqueCount="2"><si><t>Macro label</t></si><si><t>Old</t></si></sst>`,
+      ),
+    )
+    const wb = strFromU8(x['xl/workbook.xml']!)
+    x['xl/workbook.xml'] = strToU8(
+      wb.replace('</sheets>', '<sheet name="Macro1" sheetId="2" r:id="rId7"/></sheets>'),
+    )
+    x['xl/_rels/workbook.xml.rels'] = strToU8(
+      strFromU8(x['xl/_rels/workbook.xml.rels']!).replace(
+        '</Relationships>',
+        `<Relationship Id="rId7" Type="${relType}" Target="${dir}/sheet1.xml"/></Relationships>`,
+      ),
+    )
+    x['[Content_Types].xml'] = strToU8(
+      strFromU8(x['[Content_Types].xml']!).replace(
+        '</Types>',
+        `<Override PartName="/xl/${dir}/sheet1.xml" ContentType="${contentType}"/></Types>`,
+      ),
+    )
+    x[`xl/${dir}/sheet1.xml`] = strToU8(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><${root} xmlns="${MAIN_NS}" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c></row></sheetData></${root}>`,
+    )
+    const back = unzipSync(gladsheetToXlsx(xlsxToGladsheet(zipSync(x))))
+    const items = strFromU8(back['xl/sharedStrings.xml']!).split('<si>').slice(1)
+    const textOf = (part: string) => {
+      const sheet = strFromU8(back[part]!)
+      const index = /<c r="A1"[^>]*t="s"[^>]*><v>(\d+)<\/v>/.exec(sheet)
+      return index ? items[Number(index[1])] : /<c r="A1"[^>]*>(.*?)<\/c>/.exec(sheet)?.[1]
+    }
+    const kept = Object.keys(back).find((p) => p.startsWith(`xl/${dir}/`) && p.endsWith('.xml'))!
+    expect(textOf(kept)).toContain('Macro label')
+    expect(textOf('xl/worksheets/sheet1.xml')).toContain('Old')
+  })
+
+  it.each(['&#115;', '&#x73;'])(
+    'a macrosheet whose cell says t="%s" alone keeps its shared-string text',
+    (t) => {
+      // sheet 1 has no string cell: only the macrosheet needs the table
+      const x = unzipSync(
+        withTable(
+          sheetOf('<c r="A1"><v>1</v></c>'),
+          `<sst xmlns="${MAIN_NS}" count="1" uniqueCount="1"><si><t>Macro label</t></si></sst>`,
+        ),
+      )
+      x['xl/workbook.xml'] = strToU8(
+        strFromU8(x['xl/workbook.xml']!).replace(
+          '</sheets>',
+          '<sheet name="Macro1" sheetId="2" r:id="rId7"/></sheets>',
+        ),
+      )
+      x['xl/_rels/workbook.xml.rels'] = strToU8(
+        strFromU8(x['xl/_rels/workbook.xml.rels']!).replace(
+          '</Relationships>',
+          '<Relationship Id="rId7" Type="http://schemas.microsoft.com/office/2006/relationships/xlMacrosheet" Target="macrosheets/sheet1.xml"/></Relationships>',
+        ),
+      )
+      x['[Content_Types].xml'] = strToU8(
+        strFromU8(x['[Content_Types].xml']!).replace(
+          '</Types>',
+          '<Override PartName="/xl/macrosheets/sheet1.xml" ContentType="application/vnd.ms-excel.macrosheet+xml"/></Types>',
+        ),
+      )
+      x['xl/macrosheets/sheet1.xml'] = strToU8(
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xm:macrosheet xmlns="${MAIN_NS}" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><sheetData><row r="1"><c r="A1" t="${t}"><v>0</v></c></row></sheetData></xm:macrosheet>`,
+      )
+      const back = unzipSync(gladsheetToXlsx(xlsxToGladsheet(zipSync(x))))
+      const part = Object.keys(back).find((p) => /^xl\/macrosheets\/.*\.xml$/.test(p))!
+      const cell = /<c r="A1"[^>]*>(.*?)<\/c>/.exec(strFromU8(back[part]!))![1]!
+      const table = back['xl/sharedStrings.xml'] && strFromU8(back['xl/sharedStrings.xml'])
+      const index = /^<v>(\d+)<\/v>$/.exec(cell)
+      expect(index ? table?.split('<si>')[Number(index[1]) + 1] : cell).toContain('Macro label')
+    },
+  )
+
+  it('a kept table and modelled string cells export as one table with one relationship', () => {
+    // sheet 1 does not parse and keeps its index 0; sheet 2 is modelled and has a string
+    const z = unzipSync(
+      xlsxOf({
+        sheets: [
+          { name: 'S', cells: { A1: 1 } },
+          { name: 'T', cells: { A1: 'Model' } },
+        ],
+      }),
+    )
+    const x = { ...z }
+    x['xl/worksheets/sheet1.xml'] = strToU8(sheetOf('<c r="A1" t="s"><v>0</v></c>', ''))
+    x['xl/sharedStrings.xml'] = strToU8(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><sst xmlns="${MAIN_NS}" xmlns:v="urn:example:vendor" count="1" uniqueCount="1"><v:si><t>Vendor</t></v:si><si><t>First</t></si></sst>`,
+    )
+    x['xl/_rels/workbook.xml.rels'] = strToU8(
+      strFromU8(z['xl/_rels/workbook.xml.rels']!).replace(
+        '</Relationships>',
+        '<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>',
+      ),
+    )
+    x['[Content_Types].xml'] = strToU8(
+      strFromU8(z['[Content_Types].xml']!).replace(
+        '</Types>',
+        '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>',
+      ),
+    )
+    const back = unzipSync(gladsheetToXlsx(xlsxToGladsheet(zipSync(x))))
+    const table = strFromU8(back['xl/sharedStrings.xml']!)
+    const items = table.split('<si>').slice(1)
+    const textAt = (sheet: string) =>
+      items[Number(/<c r="A1"[^>]*t="s"[^>]*><v>(\d+)<\/v>/.exec(sheet)![1])]
+    expect(textAt(strFromU8(back['xl/worksheets/sheet1.xml']!))).toContain('First')
+    expect(textAt(strFromU8(back['xl/worksheets/sheet2.xml']!))).toContain('Model')
+    expect(table).not.toContain('Vendor')
+    const rels = strFromU8(back['xl/_rels/workbook.xml.rels']!)
+    expect(rels.match(/relationships\/sharedStrings"/g)).toHaveLength(1)
+    const types = strFromU8(back['[Content_Types].xml']!)
+    expect(types.match(/sharedStrings\+xml/g)).toHaveLength(1)
+    expect(Object.keys(back).filter((p) => /sharedStrings/i.test(p))).toEqual([
+      'xl/sharedStrings.xml',
+    ])
+  })
+
+  it('shared strings past the inline limit stay indexed and the table is kept', () => {
+    // a prefixed sheetData is kept as XML, its shared strings inlined, up to a limit
+    const x = withTable(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${MAIN_NS}" xmlns:x="${MAIN_NS}"><x:sheetData><x:row r="1"><x:c r="A1" t="s"><x:v>0</x:v></x:c><x:c r="B1" t="s"><x:v>0</x:v></x:c></x:row></x:sheetData></worksheet>`,
+      `<sst xmlns="${MAIN_NS}" count="2" uniqueCount="1"><si><t>A long enough string</t></si></sst>`,
+    )
+    const inlined = readXlsx(x, false, new Map())
+    expect(inlined.wb.parts.has('xl/sharedStrings.xml')).toBe(false)
+    const over = readXlsx(x, false, new Map(), undefined, false, 30)
+    const sheet = over.wb.sheets[0]!
+    expect(sheet.raw).toContain('<x:c r="A1" t="s"><x:v>0</x:v></x:c>')
+    expect(over.wb.parts.get('xl/sharedStrings.xml')).toContain('A long enough string')
+    expect(over.wb.parts.get('xl/_rels/workbook.xml.rels')).toContain(
+      'relationships/sharedStrings"',
     )
   })
 

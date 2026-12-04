@@ -55,7 +55,7 @@ describe('the strict reader', () => {
     )
   })
 
-  it('an entry that is not part of the workbook is warned about: a save leaves it out', () => {
+  it('an entry that is not part of the workbook is warned about: a folder save keeps it, a ZIP save leaves it out', () => {
     const noted = new Map(book()).set('notes.txt', enc('to do'))
     noted.set('sheets/draft.gst', enc('#sheet name=Draft\n'))
     expect(checkGladsheet(noted)).toEqual([

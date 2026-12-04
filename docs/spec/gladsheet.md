@@ -36,7 +36,18 @@ productised); the public reference for readers and writers is
   writer checks that decoding gives back the original text, else it keeps the A1 text.
 - **Verify or fall back.** A sheet the codec cannot model rides as one raw part; what the
   text does not model is verbatim OOXML (`#x` lines, `parts/`). No xlsx feature is dropped.
-  Its shared-string cells become inline strings (the table is not stored), each `<si>` put
+  Only an `si` in the SpreadsheetML namespace takes a table index (`a vendor si in another
+namespace takes no shared-string index`). When a raw sheet keeps its indexes (it does not
+  parse, its inlining passes the limit, or a cell's index is not in the table), the table is
+  kept, normalized to its SpreadsheetML `si`, and the export's modelled strings follow it in
+  the same part and relationship (`a raw sheet that keeps its shared-string indexes keeps the
+table`; `a kept table and modelled string cells export as one table with one relationship`).
+  A macro sheet or dialog sheet rides verbatim and keeps its indexes too, so a shared-string
+  cell in it keeps the table the same way (`a macrosheet kept verbatim keeps its shared-string
+text`, `a dialogsheet kept verbatim keeps its shared-string text`; retro review r7), its `t`
+  read as XML decodes it, character references too (`a macrosheet whose cell says t="%s" alone
+keeps its shared-string text`; retro review r8).
+  Otherwise its shared-string cells become inline strings (the table is not stored), each `<si>` put
   in the cell's SpreadsheetML prefix with the table's other namespace declarations it uses;
   a declaration that would rebind that prefix moves, with its uses, to a free prefix (`an
 inline string keeps its namespace when the table used its prefix for another`,

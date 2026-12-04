@@ -6,7 +6,7 @@
  * FixedPage, each page's size and text, and obfuscated fonts restored. Both the Microsoft
  * XPS (2006) and OpenXPS (ECMA-388) namespaces are read, by local name.
  */
-import { unzipSync } from 'fflate'
+import { unzipCapped } from '@gladoffice/platform/unzip-capped'
 import { decodeText, descendants, elements, parseXml, type XmlNode } from './xml'
 
 export interface XpsPage {
@@ -38,7 +38,7 @@ const PIECE = /^(.*)\/\[(\d+)\](\.last)?\.piece$/i
 function partsOf(bytes: Uint8Array): Map<string, { name: string; bytes: Uint8Array }> {
   let entries: Record<string, Uint8Array>
   try {
-    entries = unzipSync(bytes)
+    entries = unzipCapped(bytes)
   } catch {
     throw new XpsError('notXps')
   }

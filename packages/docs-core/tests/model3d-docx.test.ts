@@ -201,6 +201,83 @@ describe('3D pictures in docx', () => {
     editor.destroy()
   })
 
+  it('a GLB a namespace-prefixed relationship names is kept when the body model opens', async () => {
+    const { editor, parsed } = await editorWith([pictureNode(model3d())])
+    const files = unzipSync(await save(editor, parsed))
+    // a header shares the body's GLB through a relationship written with a prefix
+    files['word/_rels/header1.xml.rels'] = strToU8(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><pkg:Relationships xmlns:pkg="http://schemas.openxmlformats.org/package/2006/relationships"><pkg:Relationship Id="rId1" Type="http://schemas.microsoft.com/office/2017/06/relationships/model3d" Target="media/model3d1.glb"/></pkg:Relationships>',
+    )
+    const pass = unzipSync(openModel3dDocx(zipSync(files))!.bytes)
+    expect(strFromU8(pass['word/_rels/document.xml.rels']!)).not.toContain('model3d')
+    expect(pass['word/media/model3d1.glb']).toEqual(tinyGlb())
+    editor.destroy()
+  })
+
+  it('a new relationship id never repeats one written in single quotes or in another form', async () => {
+    const RELS = 'word/_rels/document.xml.rels'
+    const LINK = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink'
+    /** the relationships part with a single-quoted rIdN+1 and an id of another form ending in N+2 */
+    const crowded = (rels: string) => {
+      const max = Math.max(...[...rels.matchAll(/\bId="rId(\d+)"/g)].map((m) => +m[1]!))
+      return rels.replace(
+        '</Relationships>',
+        `<Relationship Id='rId${max + 1}' Type='${LINK}' Target='https://example.com/a' TargetMode='External'/>` +
+          `<Relationship Id="link${max + 2}" Type="${LINK}" Target="https://example.com/b" TargetMode="External"/></Relationships>`,
+      )
+    }
+    const idsOf = (rels: string) =>
+      [...rels.matchAll(/\bId\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => m[1] ?? m[2])
+
+    // save: the GLB's relationship is new
+    const { editor, parsed } = await editorWith([pictureNode(model3d())])
+    const json = editor.getJSON() as PmNode
+    const plan = pmDocToSavePlan(json, parsed.blocks, parsed.extras.elements)
+    const engine = unzipSync(await saveDocx(parsed, plan.saveBlocks, {}))
+    engine[RELS] = strToU8(crowded(strFromU8(engine[RELS]!)))
+    const saved = unzipSync(saveModel3dDocx(zipSync(engine), json as never))
+    const savedIds = idsOf(strFromU8(saved[RELS]!))
+    expect(new Set(savedIds).size).toBe(savedIds.length)
+    expect(strFromU8(saved[RELS]!)).toContain('relationships/model3d"')
+
+    // open: a picture relationship another drawing shares gets a copy of its own
+    const doc = strFromU8(saved['word/document.xml']!)
+    const fallback = /<mc:Fallback>([\s\S]*?)<\/mc:Fallback>/.exec(doc)![1]!
+    const sect = doc.lastIndexOf('<w:sectPr')
+    saved['word/document.xml'] = strToU8(
+      `${doc.slice(0, sect)}<w:p><w:r>${fallback}</w:r></w:p>${doc.slice(sect)}`,
+    )
+    saved[RELS] = strToU8(crowded(strFromU8(saved[RELS]!)))
+    const pass = unzipSync(openModel3dDocx(zipSync(saved))!.bytes)
+    const openedIds = idsOf(strFromU8(pass[RELS]!))
+    expect(new Set(openedIds).size).toBe(openedIds.length)
+    const embeds = [...strFromU8(pass['word/document.xml']!).matchAll(/r:embed="([^"]*)"/g)]
+    expect(new Set(embeds.map((m) => m[1])).size).toBe(2)
+    editor.destroy()
+  })
+
+  it('a plain copy of the poster before the model stays a plain picture after open and save', async () => {
+    const { editor, parsed } = await editorWith([pictureNode(model3d())])
+    const files = unzipSync(await save(editor, parsed))
+    const doc = strFromU8(files['word/document.xml']!)
+    const fallback = /<mc:Fallback>([\s\S]*?)<\/mc:Fallback>/.exec(doc)![1]!
+    // another producer shows the poster as an ordinary picture before the model
+    files['word/document.xml'] = strToU8(
+      doc.replace('<w:body>', `<w:body><w:p><w:r>${fallback}</w:r></w:p>`),
+    )
+    const re = await open(zipSync(files))
+    expect(re.pictures.map((p) => Boolean(p.attrs.model3d))).toEqual([false, true])
+    const again = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+    })
+    again.commands.setContent(re.json as never)
+    const back = await open(await save(again, re.parsed))
+    expect(back.pictures.map((p) => Boolean(p.attrs.model3d))).toEqual([false, true])
+    editor.destroy()
+    again.destroy()
+  })
+
   it('each relationships part is read once when many body models open', async () => {
     const { editor, parsed } = await editorWith(
       Array.from({ length: 6 }, (_, i) =>

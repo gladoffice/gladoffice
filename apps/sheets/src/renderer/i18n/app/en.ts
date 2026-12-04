@@ -288,6 +288,13 @@ export const en = {
   appSaveErrPivotSourceShift:
     'A PivotTable reads its data from a sheet whose rows or columns were inserted or deleted — this cannot be saved. Undo those changes, then save.',
   appSaveSerializeFailed: 'The spreadsheet could not be saved; your edits remain open',
+  // a save Sheets refuses because a fresh open would refuse the file (architecture.md, ZIP gate)
+  appSaveOverFileLimit:
+    "The saved workbook would exceed the browser's 128 MiB input limit, so it could not be opened again.",
+  appSaveOverExpandedLimit:
+    "The saved workbook would exceed the browser's 256 MiB expanded limit, so it could not be opened again.",
+  appSaveOverPartLimit:
+    "The saved workbook would exceed the browser's 10,000-part limit, so it could not be opened again.",
   appDeleteSpanFormulas:
     'A formula references only the deleted rows/columns — update or remove it first.',
   appIconSetUnsupported:

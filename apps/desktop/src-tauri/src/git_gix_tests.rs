@@ -738,3 +738,560 @@ fn a_file_where_a_folder_of_the_path_was_is_never_loaded_to_resolve_the_path() {
     assert!(path_id(&repo, parent, "takes/song.wav").unwrap().is_none());
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// A commit made at `secs`, on no reference.
+fn commit_at(repo: &gix::Repository, tree: ObjectId, parents: &[ObjectId], secs: i64, message: &str) -> ObjectId {
+    let time = format!("{secs} +0000");
+    let who = gix::actor::SignatureRef { name: "Test".into(), email: "t@example.com".into(), time: &time };
+    let commit = gix::objs::Commit {
+        message: message.into(),
+        tree,
+        author: who.into(),
+        committer: who.into(),
+        encoding: None,
+        parents: parents.iter().copied().collect(),
+        extra_headers: Default::default(),
+    };
+    repo.write_object(&commit).unwrap().detach()
+}
+
+/// HEAD's tree with `path` holding `text`.
+fn tree_with(repo: &gix::Repository, base: ObjectId, path: &str, text: &str) -> ObjectId {
+    let blob = repo.write_blob(text.as_bytes()).unwrap().detach();
+    let mut editor = repo.edit_tree(base).unwrap();
+    editor.upsert(path, EntryKind::Blob, blob).unwrap();
+    editor.write().unwrap().detach()
+}
+
+#[test]
+fn a_copied_worktree_is_never_taken_for_the_one_it_was_copied_from() {
+    let (dir, _) = project("copy-main");
+    let head = head(&gix::open(&dir).unwrap()).unwrap();
+    let tree = temp("copy-linked");
+    let admin = dir.join(".git/worktrees/linked");
+    std::fs::create_dir_all(&admin).unwrap();
+    std::fs::write(admin.join("HEAD"), format!("{head}\n")).unwrap();
+    std::fs::write(admin.join("commondir"), "../..\n").unwrap();
+    std::fs::write(admin.join("gitdir"), format!("{}\n", tree.join(".git").display())).unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", admin.display())).unwrap();
+    // the worktree's folder copied elsewhere, its `.git` pointer with it
+    let copy = temp("copy-copied");
+    std::fs::copy(tree.join(".git"), copy.join(".git")).unwrap();
+    write(&tree.join("notes.txt"), "text\n");
+    write(&copy.join("notes.txt"), "copy\n");
+    assert!(Gix.usable(&tree.join("notes.txt")).is_ok());
+    assert!(Gix.usable(&copy.join("notes.txt")).unwrap_err().contains("worktree"));
+    assert!(Gix.open_or_init(&copy).unwrap_err().contains("worktree"));
+    assert!(Gix.commit(&copy.join("notes.txt"), "Save", None).is_err());
+    assert_eq!(std::fs::read_to_string(admin.join("HEAD")).unwrap(), format!("{head}\n"), "its branch stays");
+    for folder in [&dir, &tree, &copy] {
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+}
+
+#[test]
+fn a_worktree_with_a_relative_backlink_is_its_own() {
+    let (dir, _) = project("relative-main");
+    let head = head(&gix::open(&dir).unwrap()).unwrap();
+    let tree = dir.parent().unwrap().join(format!("{}-tree", dir.file_name().unwrap().to_string_lossy()));
+    std::fs::create_dir_all(&tree).unwrap();
+    let admin = dir.join(".git/worktrees/linked");
+    std::fs::create_dir_all(&admin).unwrap();
+    std::fs::write(admin.join("HEAD"), format!("{head}\n")).unwrap();
+    std::fs::write(admin.join("commondir"), "../..\n").unwrap();
+    // `worktree.useRelativePaths`: both links relative
+    let back = format!("../../../../{}/.git\n", tree.file_name().unwrap().to_string_lossy());
+    std::fs::write(admin.join("gitdir"), back).unwrap();
+    let main = dir.file_name().unwrap().to_string_lossy().into_owned();
+    std::fs::write(tree.join(".git"), format!("gitdir: ../{main}/.git/worktrees/linked\n")).unwrap();
+    write(&tree.join("notes.txt"), "text\n");
+    assert!(std::fs::canonicalize(admin.join(std::fs::read_to_string(admin.join("gitdir")).unwrap().trim())).is_ok());
+    assert!(Gix.usable(&tree.join("notes.txt")).is_ok());
+    for folder in [&dir, &tree] {
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+}
+
+#[test]
+fn a_copied_folder_whose_git_data_is_kept_elsewhere_makes_no_version() {
+    // `git init --separate-git-dir`: the folder's `.git` is a file, its repository names no folder
+    let (dir, _) = project("separate-store");
+    let head_id = head(&gix::open(&dir).unwrap()).unwrap();
+    let work = temp("separate-work");
+    std::fs::write(work.join(".git"), format!("gitdir: {}\n", dir.join(".git").display())).unwrap();
+    write(&work.join("notes.txt"), "copy\n");
+    assert!(Gix.usable(&work.join("notes.txt")).unwrap_err().contains("elsewhere"));
+    assert!(Gix.commit(&work.join("notes.txt"), "Save", None).is_err());
+    assert_eq!(head(&gix::open(&dir).unwrap()), Some(head_id), "the other folder's branch stays");
+    for folder in [&dir, &work] {
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+}
+
+#[test]
+fn a_save_during_a_merge_or_with_conflicts_makes_no_version() {
+    let (dir, document) = project("merging");
+    let head_id = head(&gix::open(&dir).unwrap()).unwrap();
+    write(&document.join("text/document.gdt"), "<<<<<<< ours\n");
+    std::fs::write(dir.join(".git/MERGE_HEAD"), format!("{head_id}\n")).unwrap();
+    assert!(Gix.commit(&document, "Save", Some(&saved(&document))).unwrap_err().contains("merge"));
+    std::fs::remove_file(dir.join(".git/MERGE_HEAD")).unwrap();
+    // conflict entries left without a merge in progress (a stash that did not apply cleanly)
+    let repo = gix::open(&dir).unwrap();
+    let mut index = repo.open_index().unwrap();
+    let blob = repo.write_blob(b"theirs\n").unwrap().detach();
+    for stage in [gix::index::entry::Stage::Base, gix::index::entry::Stage::Ours, gix::index::entry::Stage::Theirs] {
+        index.dangerously_push_entry(
+            Default::default(),
+            blob,
+            gix::index::entry::Flags::from_stage(stage),
+            gix::index::entry::Mode::FILE,
+            "report.gladdoc/text/document.gdt".into(),
+        );
+    }
+    index.sort_entries();
+    index.write(Default::default()).unwrap();
+    assert!(Gix.commit(&document, "Save", Some(&saved(&document))).unwrap_err().contains("conflict"));
+    assert_eq!(head(&gix::open(&dir).unwrap()), Some(head_id), "HEAD stays");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn turning_on_never_follows_a_dangling_gitattributes_link() {
+    let dir = temp("dangling");
+    let outside = temp("dangling-outside");
+    std::os::unix::fs::symlink(outside.join("planted"), dir.join(".gitattributes")).unwrap();
+    let _ = Gix.open_or_init(&dir);
+    assert!(!outside.join("planted").exists(), "nothing is written through the link");
+    std::fs::remove_dir_all(&dir).unwrap();
+    std::fs::remove_dir_all(&outside).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn an_attributes_file_that_is_not_a_file_is_refused_without_waiting() {
+    let (dir, document) = project("fifo");
+    let fifo = document.join(".gitattributes");
+    let made = std::process::Command::new("mkfifo").arg(&fifo).status().unwrap();
+    assert!(made.success());
+    // opening a named pipe to read would wait for a writer forever
+    assert!(Gix.usable(&document).is_err());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_version_names_at_most_its_parent_and_never_recurses() {
+    let (dir, document) = project("carets");
+    let id = Gix.commit(&document, "one", None).unwrap().unwrap();
+    assert!(Gix.read(&document, &format!("{id}^"), None).is_ok());
+    assert!(Gix.read(&document, &format!("{id}^^"), None).is_err());
+    assert!(Gix.read(&document, &format!("{id}{}", "^".repeat(1_000_000)), None).is_err());
+    assert!(Gix.compare(&document, &format!("HEAD{}", "^".repeat(1_000_000))).is_err());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_tracked_link_in_a_package_stays_in_the_index_after_a_save() {
+    let (dir, document) = project("tracked-link");
+    let repo = gix::open(&dir).unwrap();
+    let target = repo.write_blob(b"text/document.gdt").unwrap().detach();
+    let mut editor = repo.edit_tree(repo.head_tree_id().unwrap().detach()).unwrap();
+    editor.upsert("report.gladdoc/link", EntryKind::Link, target).unwrap();
+    let tree = editor.write().unwrap().detach();
+    commit_tree(&repo, "HEAD", "by hand", tree, head(&repo)).unwrap();
+    let mut index = repo.open_index().unwrap();
+    index.dangerously_push_entry(
+        Default::default(),
+        target,
+        gix::index::entry::Flags::empty(),
+        gix::index::entry::Mode::SYMLINK,
+        "report.gladdoc/link".into(),
+    );
+    index.sort_entries();
+    index.write(Default::default()).unwrap();
+    write(&document.join("text/document.gdt"), "second\n");
+    let id = Gix.commit(&document, "Save", Some(&saved(&document))).unwrap().unwrap();
+    assert!(tree_paths_all(&dir, &id).contains(&"report.gladdoc/link".to_string()));
+    assert!(index_paths(&dir).contains(&"report.gladdoc/link".to_string()), "no deletion staged");
+    // the link replaced on disk by a file of the document: one entry, the file
+    write(&document.join("link"), "now a file\n");
+    let id = Gix.commit(&document, "Save", Some(&saved(&document))).unwrap().unwrap();
+    assert!(tree_paths_all(&dir, &id).contains(&"report.gladdoc/link".to_string()));
+    let index = gix::open(&dir).unwrap().open_index().unwrap();
+    let entries: Vec<_> = index
+        .entries()
+        .iter()
+        .filter(|entry| entry.path(&index) == "report.gladdoc/link")
+        .map(|entry| entry.mode)
+        .collect();
+    assert_eq!(entries, [gix::index::entry::Mode::FILE]);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// Every entry of a commit's tree, links included.
+fn tree_paths_all(dir: &Path, id: &str) -> Vec<String> {
+    let repo = gix::open(dir).unwrap();
+    let tree = repo.find_commit(ObjectId::from_hex(id.as_bytes()).unwrap()).unwrap().tree().unwrap();
+    let mut recorder = gix::traverse::tree::Recorder::default();
+    tree.traverse().breadthfirst(&mut recorder).unwrap();
+    recorder.records.into_iter().map(|entry| entry.filepath.to_string()).collect()
+}
+
+#[test]
+fn the_log_of_a_shallow_clone_ends_at_its_boundary() {
+    let (dir, document) = project("shallow");
+    Gix.commit(&document, "Save: one", None).unwrap().unwrap();
+    write(&document.join("text/document.gdt"), "second\n");
+    let two = Gix.commit(&document, "Save: two", None).unwrap().unwrap();
+    // the clone has `two` but not its parent
+    let repo = gix::open(&dir).unwrap();
+    let parent = repo.find_commit(ObjectId::from_hex(two.as_bytes()).unwrap()).unwrap();
+    let parent = parent.parent_ids().next().unwrap().to_string();
+    std::fs::remove_file(dir.join(".git/objects").join(&parent[..2]).join(&parent[2..])).unwrap();
+    std::fs::write(dir.join(".git/shallow"), format!("{two}\n")).unwrap();
+    assert_eq!(messages(&document), ["Save: two"]);
+    // its summary compares it with nothing before it, as the list does
+    let comparison = Gix.compare(&document, &two).unwrap();
+    assert!(!comparison.added.is_empty(), "{comparison:?}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_shallow_boundary_is_where_history_starts_even_when_its_parent_was_fetched() {
+    let (dir, document) = project("shallow-fetched");
+    let one = Gix.commit(&document, "Save: one", None).unwrap().unwrap();
+    // the boundary holds the same document as its parent, which another ref brought along
+    let repo = gix::open(&dir).unwrap();
+    let one = ObjectId::from_hex(one.as_bytes()).unwrap();
+    let tree = repo.find_commit(one).unwrap().tree_id().unwrap().detach();
+    let boundary = commit_at(&repo, tree, &[one], 2_000_000_000, "Save: boundary");
+    move_reference(&repo, "HEAD", boundary, Some(one), "boundary").unwrap();
+    std::fs::write(dir.join(".git/shallow"), format!("{boundary}\n")).unwrap();
+    assert_eq!(messages(&document), ["Save: boundary"]);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_note_is_set_only_on_a_version_of_the_document() {
+    let (dir, document) = project("note-sibling");
+    Gix.commit(&document, "one", None).unwrap();
+    let other = dir.join("other.svg");
+    write(&other, "<svg/>");
+    let sibling = Gix.commit(&other, "Save: other.svg", None).unwrap().unwrap();
+    assert!(Gix.set_note(&document, &sibling, "not mine").is_err());
+    assert!(gix::open(&dir).unwrap().try_find_reference(NOTES).unwrap().is_none());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn the_log_lists_a_merged_branchs_newer_version_before_an_older_one() {
+    let (dir, document) = project("merge-order");
+    let repo = gix::open(&dir).unwrap();
+    let base = head(&repo).unwrap();
+    let base_tree = repo.find_commit(base).unwrap().tree_id().unwrap().detach();
+    let path = "report.gladdoc/text/document.gdt";
+    let older = commit_at(&repo, tree_with(&repo, base_tree, path, "older\n"), &[base], 100, "older");
+    let newer = commit_at(&repo, tree_with(&repo, base_tree, path, "newer\n"), &[base], 300, "newer");
+    let merged = tree_with(&repo, base_tree, path, "merged\n");
+    let merge = commit_at(&repo, merged, &[older, newer], 400, "merge");
+    move_reference(&repo, "HEAD", merge, Some(base), "merge").unwrap();
+    let listed = messages(&document);
+    let at = |message: &str| listed.iter().position(|entry| entry == message).unwrap();
+    assert!(at("merge") < at("newer") && at("newer") < at("older"), "{listed:?}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_folder_whose_git_is_a_link_makes_no_version() {
+    let (dir, _) = project("git-link-main");
+    let head_id = head(&gix::open(&dir).unwrap()).unwrap();
+    // a copy of the folder whose `.git` links the original's
+    let copy = temp("git-link-copy");
+    std::os::unix::fs::symlink(dir.join(".git"), copy.join(".git")).unwrap();
+    let document = copy.join("report.gladdoc");
+    write(&document.join("mimetype"), "application/vnd.gladoffice.document+zip");
+    write(&document.join("text/document.gdt"), "the copy's\n");
+    assert!(Gix.usable(&document).unwrap_err().contains("elsewhere"));
+    assert!(Gix.commit(&document, "Save", Some(&saved(&document))).is_err());
+    assert_eq!(head(&gix::open(&dir).unwrap()), Some(head_id), "the original's branch stays");
+    std::fs::remove_dir_all(&copy).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_file_where_a_tracked_folder_was_leaves_no_entry_below_it() {
+    let (dir, document) = project("folder-to-file");
+    // a link tracked inside `media`, which the package code never writes
+    let repo = gix::open(&dir).unwrap();
+    let target = repo.write_blob(b"elsewhere").unwrap().detach();
+    let mut editor = repo.edit_tree(repo.head_tree_id().unwrap().detach()).unwrap();
+    editor.upsert("report.gladdoc/media/old-link", EntryKind::Link, target).unwrap();
+    let tree = editor.write().unwrap().detach();
+    commit_tree(&repo, "HEAD", "by hand", tree, head(&repo)).unwrap();
+    let mut index = repo.open_index().unwrap();
+    index.dangerously_push_entry(
+        Default::default(),
+        target,
+        gix::index::entry::Flags::empty(),
+        gix::index::entry::Mode::SYMLINK,
+        "report.gladdoc/media/old-link".into(),
+    );
+    index.sort_entries();
+    index.write(Default::default()).unwrap();
+    // the document now holds a file named `media`
+    write(&document.join("media"), "a file now\n");
+    Gix.commit(&document, "Save", Some(&saved(&document))).unwrap().unwrap();
+    let paths = index_paths(&dir);
+    assert!(paths.contains(&"report.gladdoc/media".to_string()), "{paths:?}");
+    assert!(!paths.iter().any(|path| path.starts_with("report.gladdoc/media/")), "{paths:?}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_missing_parent_is_an_error_not_the_start_of_history() {
+    let (dir, document) = project("missing-parent");
+    Gix.commit(&document, "Save: one", None).unwrap().unwrap();
+    write(&document.join("text/document.gdt"), "second\n");
+    let two = Gix.commit(&document, "Save: two", None).unwrap().unwrap();
+    let repo = gix::open(&dir).unwrap();
+    let parent = repo.find_commit(ObjectId::from_hex(two.as_bytes()).unwrap()).unwrap();
+    let parent = parent.parent_ids().next().unwrap().to_string();
+    // the parent's object is gone, and no `shallow` list says history starts here
+    std::fs::remove_file(dir.join(".git/objects").join(&parent[..2]).join(&parent[2..])).unwrap();
+    assert!(Gix.compare(&document, &two).is_err());
+    assert!(Gix.read(&document, &format!("{two}^"), None).is_err());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_merge_that_begins_while_the_save_waits_for_the_index_lock_is_seen() {
+    let (dir, document) = project("merge-race");
+    let head_id = head(&gix::open(&dir).unwrap()).unwrap();
+    write(&document.join("text/document.gdt"), "second\n");
+    // git holds the index while it starts a merge
+    std::fs::write(dir.join(".git/index.lock"), b"").unwrap();
+    let files = saved(&document);
+    let saving = {
+        let document = document.clone();
+        std::thread::spawn(move || Gix.commit(&document, "Save", Some(&files)))
+    };
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    std::fs::write(dir.join(".git/MERGE_HEAD"), format!("{head_id}\n")).unwrap();
+    std::fs::remove_file(dir.join(".git/index.lock")).unwrap();
+    assert!(saving.join().unwrap().unwrap_err().contains("merge"));
+    assert_eq!(head(&gix::open(&dir).unwrap()), Some(head_id), "HEAD stays");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_note_is_never_set_on_a_branch_the_history_does_not_hold() {
+    let (dir, document) = project("note-branch");
+    Gix.commit(&document, "one", None).unwrap();
+    let repo = gix::open(&dir).unwrap();
+    let base = head(&repo).unwrap();
+    let base_tree = repo.find_commit(base).unwrap().tree_id().unwrap().detach();
+    let path = "report.gladdoc/text/document.gdt";
+    // a commit that changed this document, on a branch never merged
+    let aside = commit_at(&repo, tree_with(&repo, base_tree, path, "aside\n"), &[base], 500, "aside");
+    assert!(Gix.set_note(&document, &aside.to_string(), "not listed").is_err());
+    // and one past the listed versions
+    let mut tip = base;
+    let mut first = None;
+    for at in 0..=crate::git_folder::LOG_LIMIT {
+        let tree = tree_with(&repo, base_tree, path, &format!("{at}\n"));
+        tip = commit_at(&repo, tree, &[tip], 1_000 + at as i64, &format!("v{at}"));
+        first.get_or_insert(tip);
+    }
+    move_reference(&repo, "HEAD", tip, Some(base), "many").unwrap();
+    assert!(Gix.set_note(&document, &first.unwrap().to_string(), "too old").is_err());
+    assert!(Gix.set_note(&document, &tip.to_string(), "listed").is_ok());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_copy_whose_git_is_a_link_above_an_empty_git_folder_makes_no_version() {
+    let (dir, _) = project("git-link-above-main");
+    let head_id = head(&gix::open(&dir).unwrap()).unwrap();
+    let copy = temp("git-link-above-copy");
+    std::os::unix::fs::symlink(dir.join(".git"), copy.join(".git")).unwrap();
+    // a stale, empty `.git` folder below it, which git skips
+    std::fs::create_dir_all(copy.join("drafts/.git")).unwrap();
+    let document = copy.join("drafts/report.gladdoc");
+    write(&document.join("mimetype"), "application/vnd.gladoffice.document+zip");
+    write(&document.join("text/document.gdt"), "the copy's\n");
+    assert!(Gix.usable(&document).is_err());
+    assert!(Gix.commit(&document, "Save", Some(&saved(&document))).is_err());
+    assert_eq!(head(&gix::open(&dir).unwrap()), Some(head_id), "the original's branch stays");
+    std::fs::remove_dir_all(&copy).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_tracked_dot_entry_below_a_new_file_leaves_the_index() {
+    let (dir, document) = project("dot-below-file");
+    let repo = gix::open(&dir).unwrap();
+    let blob = repo.write_blob(b"").unwrap().detach();
+    let mut index = repo.open_index().unwrap();
+    index.dangerously_push_entry(
+        Default::default(),
+        blob,
+        gix::index::entry::Flags::empty(),
+        gix::index::entry::Mode::FILE,
+        "report.gladdoc/media/.keep".into(),
+    );
+    index.sort_entries();
+    index.write(Default::default()).unwrap();
+    write(&document.join("media"), "a file now\n");
+    Gix.commit(&document, "Save", Some(&saved(&document))).unwrap().unwrap();
+    let paths = index_paths(&dir);
+    assert!(paths.contains(&"report.gladdoc/media".to_string()), "{paths:?}");
+    assert!(!paths.iter().any(|path| path.starts_with("report.gladdoc/media/")), "{paths:?}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_staged_name_that_is_not_utf8_keeps_its_index_entry() {
+    let (dir, document) = project("staged-odd");
+    let repo = gix::open(&dir).unwrap();
+    let blob = repo.write_blob(b"staged by the user").unwrap().detach();
+    let odd: &[u8] = b"report.gladdoc/n\xffte.txt";
+    let mut index = repo.open_index().unwrap();
+    index.dangerously_push_entry(
+        Default::default(),
+        blob,
+        gix::index::entry::Flags::empty(),
+        gix::index::entry::Mode::FILE,
+        odd.as_bstr(),
+    );
+    index.sort_entries();
+    index.write(Default::default()).unwrap();
+    write(&document.join("text/document.gdt"), "an edit\n");
+    Gix.commit(&document, "Save", Some(&saved(&document))).unwrap().unwrap();
+    let index = gix::open(&dir).unwrap().open_index().unwrap();
+    let kept = index.entries().iter().find(|entry| entry.path(&index) == odd.as_bstr());
+    assert_eq!(kept.map(|entry| entry.id), Some(blob), "the staged contents stay");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_file_the_save_keeps_keeps_its_staged_version() {
+    let (dir, document) = project("kept-staged");
+    // a note committed by the user before, and one staged but never committed
+    write(&document.join("notes.txt"), "committed\n");
+    Gix.commit(&document, "Notes", None).unwrap();
+    let repo = gix::open(&dir).unwrap();
+    let staged = |text: &[u8]| repo.write_blob(text).unwrap().detach();
+    let (note, todo) = (staged(b"staged note\n"), staged(b"staged todo\n"));
+    let mut index = repo.open_index().unwrap();
+    index.remove_entries(|_, path, _| path == "report.gladdoc/notes.txt");
+    for (blob, path) in [(note, "report.gladdoc/notes.txt"), (todo, "report.gladdoc/todo.txt")] {
+        index.dangerously_push_entry(
+            Default::default(),
+            blob,
+            gix::index::entry::Flags::empty(),
+            gix::index::entry::Mode::FILE,
+            path.as_bytes().as_bstr(),
+        );
+    }
+    index.sort_entries();
+    index.write(Default::default()).unwrap();
+    // the working files differ from what is staged
+    write(&document.join("notes.txt"), "working note\n");
+    write(&document.join("todo.txt"), "working todo\n");
+    // a save of the document: its own files only, the notes kept on disk beside them
+    write(&document.join("text/document.gdt"), "an edit\n");
+    let given: Files = saved(&document).into_iter().filter(|(name, _)| !name.ends_with(".txt")).collect();
+    let id = Gix.commit(&document, "Save", Some(&given)).unwrap().unwrap();
+    let index = gix::open(&dir).unwrap().open_index().unwrap();
+    let blob_of = |path: &str| index.entries().iter().find(|entry| entry.path(&index) == path).map(|entry| entry.id);
+    assert_eq!(blob_of("report.gladdoc/notes.txt"), Some(note), "the staged contents stay");
+    assert_eq!(blob_of("report.gladdoc/todo.txt"), Some(todo), "the staged contents stay");
+    // the note's last version stays in the tree; the document's edit is committed
+    let files = read(&document, &id);
+    assert!(files.iter().any(|(name, bytes)| name == "notes.txt" && bytes == b"committed\n"), "{files:?}");
+    assert!(files.iter().any(|(name, bytes)| name == "text/document.gdt" && bytes == b"an edit\n"));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// Stage `text` for `path` in the repository's index, in place of its entry.
+fn stage(dir: &Path, path: &str, text: &[u8]) -> ObjectId {
+    let repo = gix::open(dir).unwrap();
+    let blob = repo.write_blob(text).unwrap().detach();
+    let mut index = repo.open_index().unwrap();
+    index.remove_entries(|_, name, _| name == path);
+    index.dangerously_push_entry(
+        Default::default(),
+        blob,
+        gix::index::entry::Flags::empty(),
+        gix::index::entry::Mode::FILE,
+        path.as_bytes().as_bstr(),
+    );
+    index.sort_entries();
+    index.write(Default::default()).unwrap();
+    blob
+}
+
+fn staged_blob(dir: &Path, path: &str) -> Option<ObjectId> {
+    let index = gix::open(dir).unwrap().open_index().unwrap();
+    index.entries().iter().find(|entry| entry.path(&index) == path).map(|entry| entry.id)
+}
+
+#[test]
+fn an_unchanged_save_beside_a_kept_file_keeps_the_staged_edits() {
+    let (dir, document) = project("unchanged-kept");
+    // a note the save does not own, committed beside the document
+    write(&document.join("notes.txt"), "committed\n");
+    Gix.commit(&document, "Notes", None).unwrap();
+    let tip = head(&gix::open(&dir).unwrap());
+    // a staged edit of a part the save owns; its working copy is the last version's
+    let edit = stage(&dir, "report.gladdoc/text/document.gdt", b"staged edit\n");
+    let given: Files = saved(&document).into_iter().filter(|(name, _)| name != "notes.txt").collect();
+    assert_eq!(Gix.changes(&document, &given).unwrap(), Vec::<String>::new(), "the note is not the save's");
+    assert_eq!(Gix.commit(&document, "Save", Some(&given)).unwrap(), None, "no version");
+    assert_eq!(head(&gix::open(&dir).unwrap()), tip, "HEAD stays");
+    assert_eq!(staged_blob(&dir, "report.gladdoc/text/document.gdt"), Some(edit), "the staged edit stays");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_link_the_save_keeps_keeps_its_staged_version() {
+    let (dir, document) = project("kept-link");
+    write(&document.join("notes.txt"), "committed\n");
+    Gix.commit(&document, "Notes", None).unwrap();
+    let note = stage(&dir, "report.gladdoc/notes.txt", b"staged note\n");
+    // the note's working copy is now a link; the save writes only the document's own files
+    std::fs::remove_file(document.join("notes.txt")).unwrap();
+    std::os::unix::fs::symlink("mimetype", document.join("notes.txt")).unwrap();
+    write(&document.join("text/document.gdt"), "an edit\n");
+    let given: Files = saved(&document).into_iter().filter(|(name, _)| name != "notes.txt").collect();
+    assert_eq!(Gix.changes(&document, &given).unwrap(), ["text/document.gdt"]);
+    let id = Gix.commit(&document, "Save", Some(&given)).unwrap().unwrap();
+    assert_eq!(staged_blob(&dir, "report.gladdoc/notes.txt"), Some(note), "the staged contents stay");
+    let files = read(&document, &id);
+    assert!(files.iter().any(|(name, bytes)| name == "notes.txt" && bytes == b"committed\n"), "{files:?}");
+    assert!(files.iter().any(|(name, bytes)| name == "text/document.gdt" && bytes == b"an edit\n"));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_name_that_is_not_utf8_is_never_committed() {
+    use std::os::unix::ffi::OsStrExt;
+    let dir = temp("odd-name");
+    let document = dir.join("report.gladdoc");
+    write(&document.join("mimetype"), "application/vnd.gladoffice.document+zip");
+    std::fs::write(document.join(std::ffi::OsStr::from_bytes(b"n\xffte.txt")), b"foreign").unwrap();
+    std::fs::write(document.join("n\u{fffd}te.txt"), b"mine").unwrap();
+    Gix.open_or_init(&dir).unwrap();
+    let id = Gix.commit(&document, "Save", None).unwrap();
+    let id = id.or_else(|| head(&gix::open(&dir).unwrap()).map(|id| id.to_string())).unwrap();
+    let files = read(&document, &id);
+    let note: Vec<_> = files.iter().filter(|(name, _)| name.starts_with('n')).collect();
+    assert_eq!(note.len(), 1, "{files:?}");
+    assert_eq!(note[0].1, b"mine");
+    std::fs::remove_dir_all(&dir).unwrap();
+}

@@ -47,10 +47,16 @@ export interface SaveContext {
  */
 type SaveResult = 'saved' | 'unchanged' | 'failed'
 
-export async function handleSave(ctx: SaveContext, background = false): Promise<SaveResult> {
+export async function handleSave(
+  ctx: SaveContext,
+  background = false,
+  /** why it failed, for the shell (a refused recovery copy's notice) */
+  reason?: (message: string) => void,
+): Promise<SaveResult> {
   const state = ctx.lazyWorkbookRef.current
   if (!state) return 'unchanged'
   const fail = (message: string): SaveResult => {
+    reason?.(message)
     if (!background) {
       ctx.setMessage(message)
       showToast(message, 'error')

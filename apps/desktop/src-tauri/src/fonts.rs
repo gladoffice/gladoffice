@@ -396,8 +396,13 @@ pub fn cut_face(data: &[u8], offset: usize) -> Option<Vec<u8>> {
             data.get(start..start.checked_add(record.length as usize)?)
         })
         .collect::<Option<_>>()?;
-    let mut out =
-        Vec::with_capacity(12 + 16 * count + tables.iter().map(|t| t.len() + 3).sum::<usize>());
+    // a face's own tables never add up to more than the file that holds them: ranges a
+    // malformed collection overlaps would otherwise be copied once each
+    let total = tables.iter().map(|table| table.len()).sum::<usize>();
+    if total > data.len() {
+        return None;
+    }
+    let mut out = Vec::with_capacity(12 + 16 * count + total + 3 * count);
     let selector = count.ilog2();
     let range = (1usize << selector) * 16;
     out.extend(version.to_be_bytes());
@@ -727,6 +732,23 @@ mod tests {
         assert!(scan_file(&dir.0.join("fonts/truncated.ttf")).is_empty());
         assert!(scan_file(&dir.0.join("fonts/bad.ttc")).is_empty());
         assert!(cut_face(b"ttcf", 0).is_none());
+    }
+
+    /// a collection whose face names the same bytes many times is never copied out that often
+    #[test]
+    fn a_face_whose_tables_overlap_past_its_collection_is_refused() {
+        let count = 512usize;
+        let mut data = vec![0u8; 12 + 16 * count + 1024];
+        data[0..4].copy_from_slice(&0x0001_0000u32.to_be_bytes());
+        data[4..6].copy_from_slice(&(count as u16).to_be_bytes());
+        let size = data.len() as u32;
+        for i in 0..count {
+            let at = 12 + i * 16;
+            data[at..at + 4].copy_from_slice(&(i as u32).to_be_bytes());
+            // every table is the whole file
+            data[at + 12..at + 16].copy_from_slice(&size.to_be_bytes());
+        }
+        assert!(cut_face(&data, 0).is_none());
     }
 
     /// the name table is read from TrueType, OpenType and collection files

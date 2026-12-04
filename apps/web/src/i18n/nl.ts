@@ -459,6 +459,8 @@ export default {
   errorWrongExtension:
     'Kies een bestandsnaam die eindigt op .{extension}. Als je de extensie wijzigt, wordt het bestand niet geconverteerd.',
   errorNotAPackage: '‘{name}’ is geen GladOffice-documentmap.',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: '‘{name}’ een ster geven',
   unstarFile: 'De ster van ‘{name}’ verwijderen',
   removeRecent: '‘{name}’ uit de lijst verwijderen',

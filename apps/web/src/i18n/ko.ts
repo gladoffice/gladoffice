@@ -449,6 +449,8 @@ export default {
   errorWrongExtension:
     '파일 이름을 .{extension}(으)로 끝나게 지정하세요. 확장명을 바꿔도 파일이 변환되지는 않습니다.',
   errorNotAPackage: '‘{name}’ 폴더는 GladOffice 문서 폴더가 아닙니다.',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: '“{name}”에 별표 표시',
   unstarFile: '“{name}”의 별표 해제',
   removeRecent: '목록에서 “{name}” 제거',

@@ -10,7 +10,7 @@
 // has none, and the page does not call them there. Likewise the Android app's document
 // picker commands answer on the desktop and on iOS that they have none.
 use std::borrow::Cow;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
@@ -38,7 +38,10 @@ pub use atomic_save::write_atomically;
 mod launch_files;
 pub use launch_files::{openable_files, openable_paths, LaunchQueue, Opened};
 
+mod close_guard;
 mod granted_paths;
+mod grants;
+pub use grants::Grants;
 mod package_folders;
 // git folders (docs/spec/git-folder.md): the interface, and gitoxide behind it on the desktop
 mod git_folder;
@@ -78,111 +81,12 @@ pub struct Keychain(Arc<dyn keychain::Backend>);
 #[derive(Default)]
 pub struct LaunchFiles(pub Mutex<LaunchQueue>);
 
-/// The only paths `read_file` and `write_file` may touch, saved across restarts. Never the
-/// app's own folders: the local agent settings and the granted paths live there.
-#[derive(Default)]
-pub struct Grants {
-    paths: Mutex<GrantedPaths>,
-    file: Mutex<Option<PathBuf>>,
-    private: Mutex<Vec<PathBuf>>,
-}
 
-impl Grants {
-    /// Adopt the list saved by an earlier run, keeping anything granted meanwhile.
-    fn load(&self, file: Option<PathBuf>) {
-        let mut entries = file
-            .as_ref()
-            .and_then(|file| std::fs::read(file).ok())
-            .and_then(|bytes| serde_json::from_slice::<Vec<String>>(&bytes).ok())
-            .unwrap_or_default();
-        let mut granted = self.paths.lock().unwrap();
-        entries.extend(granted.entries().iter().cloned());
-        *granted = GrantedPaths::new(entries);
-        *self.file.lock().unwrap() = file;
-    }
-
-    /// The app's own folders, refused whatever is granted.
-    fn protect(&self, dirs: Vec<PathBuf>) {
-        *self.private.lock().unwrap() = dirs;
-    }
-
-    fn private(&self, path: &str) -> bool {
-        granted_paths::inside(path, &self.private.lock().unwrap())
-    }
-
-    fn grant(&self, paths: &[String]) {
-        let mut granted = self.paths.lock().unwrap();
-        let mut changed = false;
-        for path in paths.iter().filter(|path| !self.private(path)) {
-            changed |= granted.grant(path);
-        }
-        self.persist(changed, &granted);
-    }
-
-    /// A package folder the user picked (package_folders.rs): what is inside it is granted.
-    fn grant_folder(&self, path: &str) {
-        if self.private(path) {
-            return;
-        }
-        let mut granted = self.paths.lock().unwrap();
-        let changed = granted.grant_folder(path);
-        self.persist(changed, &granted);
-    }
-
-    fn persist(&self, changed: bool, granted: &GrantedPaths) {
-        if let (true, Some(file)) = (changed, &*self.file.lock().unwrap()) {
-            // A lost list only means asking through a dialog again after a restart.
-            if let Ok(bytes) = serde_json::to_vec(granted.entries()) {
-                let _ = file.parent().map(std::fs::create_dir_all);
-                let _ = write_atomically(file, &bytes);
-            }
-        }
-    }
-
-    /// Clear all data: no path is granted any more, now or after a restart.
-    fn forget(&self) {
-        *self.paths.lock().unwrap() = GrantedPaths::new(Vec::new());
-        if let Some(file) = &*self.file.lock().unwrap() {
-            let _ = std::fs::remove_file(file);
-        }
-    }
-
-    /// A path inside a granted package folder, for the folder commands.
-    fn check_folder(&self, path: &str) -> Result<(), String> {
-        if !self.private(path) && self.paths.lock().unwrap().allows_in_folder(path) {
-            Ok(())
-        } else {
-            Err("GladOffice can only use folders you opened or saved with it. Open the folder again.".into())
-        }
-    }
-
-    /// `path` was granted exactly as written: compared as text, with no file system call.
-    pub(crate) fn holds(&self, path: &str) -> bool {
-        self.paths.lock().unwrap().holds(path)
-    }
-
-    fn is_granted_folder(&self, path: &str) -> bool {
-        self.paths.lock().unwrap().is_folder(path)
-    }
-
-    fn check(&self, path: &str) -> Result<(), String> {
-        if !self.private(path) && self.paths.lock().unwrap().allows(path) {
-            Ok(())
-        } else {
-            Err("GladOffice can only use files you opened or saved with it. Open the file again.".into())
-        }
-    }
-}
-
-/// Files are granted one by one, document folders with what they hold.
+/// Files are granted one by one, document folders with what they hold; the list is saved
+/// once for the whole batch.
 fn grant_opened(grants: &Grants, opened: &[Opened]) {
-    for item in opened {
-        if item.folder {
-            grants.grant_folder(&item.path);
-        } else {
-            grants.grant(std::slice::from_ref(&item.path));
-        }
-    }
+    let paths = |folder: bool| opened.iter().filter(move |item| item.folder == folder).map(|item| item.path.as_str());
+    grants.grant_all(paths(false), paths(true));
 }
 
 #[cfg(desktop)]
@@ -324,11 +228,9 @@ pub fn body_bytes(body: &InvokeBody) -> Option<Cow<'_, [u8]>> {
 }
 
 #[tauri::command]
-fn read_file(grants: State<'_, Grants>, path: String) -> Result<Response, String> {
+fn read_file(grants: State<'_, Grants>, path: String, max: Option<u64>) -> Result<Response, String> {
     grants.check(&path)?;
-    std::fs::read(&path)
-        .map(Response::new)
-        .map_err(|error| format!("Cannot read {path}: {error}"))
+    package_folders::read_at_most(Path::new(&path), max).map(Response::new)
 }
 
 /// The bytes are the request body; the percent-encoded path is a header.
@@ -566,6 +468,9 @@ fn clear_app_data() -> Result<(), String> {
 struct FetchRequest {
     id: String,
     url: String,
+    /// POST (the default) or GET
+    #[serde(default)]
+    method: Option<String>,
     headers: Vec<(String, String)>,
 }
 
@@ -582,7 +487,8 @@ async fn fetch_send(fetches: State<'_, Fetches>, request: Request<'_>) -> Result
     let head: FetchRequest =
         serde_json::from_str(&percent_decode(head)?).map_err(|_| "The request is not valid.".to_string())?;
     let body = body_bytes(request.body()).ok_or("The request has no body.")?.into_owned();
-    fetches.start(&head.id, &head.url, &head.headers, body).await
+    let method = head.method.as_deref().unwrap_or("POST");
+    fetches.send(&head.id, method, &head.url, &head.headers, body).await
 }
 
 #[tauri::command]
@@ -625,11 +531,31 @@ pub fn window_state_flags() -> tauri_plugin_window_state::StateFlags {
 pub fn run() {
     #[cfg(target_os = "linux")]
     linux_webview::set_webview_env();
+    // a name that is not UTF-8 would make the single-instance hand-over panic: start again
+    // without it (launch_files.rs, utf8_relaunch)
+    #[cfg(desktop)]
+    if let Some(args) = launch_files::utf8_relaunch(std::env::args_os()) {
+        // the next start is named `gladoffice` and given only UTF-8 arguments: never a loop;
+        // a start that cannot be made exits with its cause, never reaching the plugin's panic
+        let started = std::env::current_exe()
+            .map_err(|error| error.to_string())
+            .and_then(|exe| launch_files::relaunch_command(&exe, args))
+            .and_then(|mut command| command.spawn().map_err(|error| error.to_string()));
+        match started {
+            Ok(_) => std::process::exit(0),
+            Err(error) => {
+                eprintln!("GladOffice could not start again without a name that is not UTF-8: {error}");
+                std::process::exit(1);
+            }
+        }
+    }
     let builder = tauri::Builder::default()
         .manage(LaunchFiles::default())
         .manage(Grants::default())
         .manage(Fetches::default())
-        .manage(openh264::OpenH264::default());
+        .manage(openh264::OpenH264::default())
+        .manage(close_guard::CloseGuard::default())
+        .on_window_event(close_guard::on_window_event);
     #[cfg(not(target_os = "android"))]
     let builder = builder.manage(Keychain(Arc::new(keychain::SystemKeychain)));
     #[cfg(desktop)]
@@ -667,6 +593,7 @@ pub fn run() {
                         agents.stop_all();
                     }
                     webview.state::<Fetches>().cancel_all();
+                    webview.state::<close_guard::CloseGuard>().page_loading();
                 }
             }
         })
@@ -688,6 +615,8 @@ pub fn run() {
             git_folder::git_read,
             git_folder::git_compare,
             git_folder::git_set_note,
+            close_guard::close_guard_arm,
+            close_guard::close_window_now,
             read_file,
             package_folders::file_size,
             package_folders::read_file_range,
@@ -741,7 +670,7 @@ pub fn run() {
             let store: Box<dyn git_folder::GitStore> = Box::new(git_folder::Unavailable);
             app.manage(git_folder::GitFolders::new(list, store));
             let cwd = std::env::current_dir().unwrap_or_default();
-            let files = openable_paths(std::env::args(), &cwd);
+            let files = openable_paths(std::env::args_os(), &cwd);
             grant_opened(&app.state::<Grants>(), &files);
             app.state::<LaunchFiles>().0.lock().unwrap().deliver(files);
             // updates (docs/spec/desktop.md, Updates): a waiting Windows installer runs
@@ -829,6 +758,27 @@ mod tests {
         after.load(Some(list));
         assert!(after.check(&document).is_ok());
         assert!(after.check(&dir.join("other.docx").to_string_lossy()).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn files_opened_together_save_the_granted_list_once() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-grants-batch-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("Report.gladdoc")).unwrap();
+        let mut opened: Vec<Opened> = (0..20)
+            .map(|index| {
+                let path = dir.join(format!("{index}.docx"));
+                std::fs::write(&path, b"x").unwrap();
+                Opened { path: path.to_string_lossy().into_owned(), folder: false }
+            })
+            .collect();
+        opened.push(Opened { path: dir.join("Report.gladdoc").to_string_lossy().into_owned(), folder: true });
+        let grants = Grants::default();
+        grants.load(Some(dir.join("data").join("granted-paths.json")));
+        grant_opened(&grants, &opened);
+        assert_eq!(grants.saves.load(std::sync::atomic::Ordering::Relaxed), 1);
+        assert!(opened.iter().all(|item| grants.check(&item.path).is_ok()));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

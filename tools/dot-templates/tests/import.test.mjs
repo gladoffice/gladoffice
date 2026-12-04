@@ -8,7 +8,7 @@ import { test, after } from 'node:test'
 import { strToU8, zipSync } from 'fflate'
 import { plan } from '../compare.mjs'
 import { decideRedo, decisionFile, signalsOf, subjectKept } from '../lib/decide.mjs'
-import { readDelivery, readZip, sha256, unpack } from '../lib/delivery.mjs'
+import { readDelivery, readZip, sha256 } from '../lib/delivery.mjs'
 import { blocking } from '../lib/gates.mjs'
 import { choosePicture, mergeQueue, wireSlots, withStandIns } from '../lib/slots.mjs'
 
@@ -146,8 +146,15 @@ function deliveryZip(edit = () => {}, label = 'T1-B01') {
   return Buffer.from(zipSync(files))
 }
 
-test('a T1 delivery is read and checked against its SHA256SUMS and summary', () => {
-  const { files, problems } = unpack(deliveryZip())
+function unpack(bytes) {
+  const dir = tempDir('dot-read-')
+  const path = join(dir, 'delivery.zip')
+  writeFileSync(path, bytes)
+  return readZip(path, dir)
+}
+
+test('a T1 delivery is read and checked against its SHA256SUMS and summary', async () => {
+  const { files, problems } = await unpack(deliveryZip())
   assert.deepEqual(problems, [])
   const d = readDelivery(files)
   assert.deepEqual(d.problems, [])
@@ -160,20 +167,21 @@ test('a T1 delivery is read and checked against its SHA256SUMS and summary', () 
   )
 })
 
-test('a delivery with a changed file, an unlisted file or a stray path is refused', () => {
+test('a delivery with a changed file, an unlisted file or a stray path is refused', async () => {
   const changed = readDelivery(
-    unpack(deliveryZip((f) => (f['files/assets/img/t002-hero.png'] = strToU8('other')))).files,
+    (await unpack(deliveryZip((f) => (f['files/assets/img/t002-hero.png'] = strToU8('other')))))
+      .files,
   )
   assert.match(changed.problems.join('\n'), /t002-hero\.png: SHA-256 differs/)
   const extra = readDelivery(
-    unpack(deliveryZip((f) => (f['files/slots/x.json'] = strToU8('{}')))).files,
+    (await unpack(deliveryZip((f) => (f['files/slots/x.json'] = strToU8('{}'))))).files,
   )
   assert.match(extra.problems.join('\n'), /files\/slots\/x\.json is not listed in SHA256SUMS/)
-  const stray = unpack(deliveryZip((f) => (f['tools/run.py'] = strToU8('print(1)'))))
+  const stray = await unpack(deliveryZip((f) => (f['tools/run.py'] = strToU8('print(1)'))))
   assert.match(stray.problems.join('\n'), /unexpected file in the delivery: tools\/run\.py/)
 })
 
-test('the package rules: author, created, English-first metadata and a slot for every frame', () => {
+test('the package rules: author, created, English-first metadata and a slot for every frame', async () => {
   const bad = template({ author: 'GPT 6 Astra xhigh', created: '2026-11-18T00:00:00Z' })
   bad.pages[0].elements.push({
     id: 'extra',
@@ -183,8 +191,11 @@ test('the package rules: author, created, English-first metadata and a slot for 
     height: 10,
   })
   const d = readDelivery(
-    unpack(deliveryZip((f) => (f[`files/templates/${ID}.json`] = strToU8(JSON.stringify(bad)))))
-      .files,
+    (
+      await unpack(
+        deliveryZip((f) => (f[`files/templates/${ID}.json`] = strToU8(JSON.stringify(bad)))),
+      )
+    ).files,
   )
   const own = d.templates[0].own.join('\n')
   assert.match(own, /author "GPT 6 Astra xhigh"/)
@@ -192,7 +203,7 @@ test('the package rules: author, created, English-first metadata and a slot for 
   assert.match(own, /no slot record for t002-extra\.png/)
 })
 
-test('a split delivery is joined and checked against its SHA256 file', () => {
+test('a split delivery is joined and checked against its SHA256 file', async () => {
   const dir = tempDir('dot-t-')
   const zip = deliveryZip()
   const name = 'gladoffice-templates-T1-B01-20261118-1200.zip'
@@ -203,8 +214,8 @@ test('a split delivery is joined and checked against its SHA256 file', () => {
     join(dir, 'T1-B01-SHA256.txt'),
     `${sha256(zip.subarray(0, half))}  ${name}.part001  ${half}\n${'0'.repeat(64)}  ${name}.part002  1\n`,
   )
-  const r = readZip(join(dir, `${name}.part001`))
-  assert.equal(Buffer.compare(r.bytes, zip), 0)
+  const r = await readZip(join(dir, `${name}.part001`), dir)
+  assert.equal(readDelivery(r.files).label, 'T1-B01')
   assert.deepEqual(r.problems, [
     `${name}.part002: SHA-256 differs from T1-B01-SHA256.txt`,
     `${name}.part002: size differs from T1-B01-SHA256.txt`,
@@ -246,8 +257,8 @@ test('a slot gets the best library picture, never one its template already uses'
   assert.equal(choosePicture(slot, [hit('d.webp', 0.33)]).weak, true)
 })
 
-test('wiring fills every frame, queues the AI brief and keeps its stand-in', () => {
-  const d = readDelivery(unpack(deliveryZip()).files)
+test('wiring fills every frame, queues the AI brief and keeps its stand-in', async () => {
+  const d = readDelivery((await unpack(deliveryZip())).files)
   const hits = {
     [`${ID}/t002-hero.png`]: [hit('harbour.webp', 1)],
     [`${ID}/t002-boat.png`]: [

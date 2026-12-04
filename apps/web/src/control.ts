@@ -169,14 +169,18 @@ export interface WorkspaceControlHost {
   revision(tabId: string): number
   /**
    * The tab was saved by the caller (a file it captured when the counter was `revision`):
-   * it takes the file as its saved state, and is clean unless edited since.
+   * it takes the file as its saved state, and is clean unless edited since. `seen`: what
+   * `outsideEditsSeen` said when the file was captured.
    */
   markSaved(
     tabId: string,
     file: OfficeFile,
     revision: number,
     path?: string,
+    seen?: number,
   ): Promise<{ dirty: boolean }>
+  /** The outside agent's edits noted so far (a git folder's count), read before a capture. */
+  outsideEditsSeen?(): Promise<number | undefined>
   /**
    * Open bytes the caller read as a new tab; rejects with a `ControlError` it cannot open.
    * `path` (bridge only) is the file's real path, kept to answer `open_check`.
@@ -306,6 +310,8 @@ interface Delivery {
   token: string
   file: OfficeFile
   revision: number
+  /** the outside edits noted when the bytes were taken: what their version covers */
+  seen?: number
 }
 
 export function createWorkspaceControl(
@@ -384,11 +390,12 @@ export function createWorkspaceControl(
    */
   const deliverBytes = async (target: ControlTabInfo, format: string | undefined) => {
     const revision = host.revision(target.id)
+    const seen = await host.outsideEditsSeen?.()
     const { notices = [], ...file } = await host.capture(target.id, format)
     const result = { file: fileJson(file), notices }
     if (format !== undefined && format !== (target.format ?? target.saveFormats[0])) return result
     const token = globalThis.crypto.randomUUID()
-    delivered.set(target.id, { token, file, revision })
+    delivered.set(target.id, { token, file, revision, ...(seen === undefined ? {} : { seen }) })
     return { ...result, revision: token }
   }
   const exportFormats = async (target: ControlTabInfo) => {
@@ -631,6 +638,7 @@ export function createWorkspaceControl(
         { ...delivery.file, name },
         delivery.revision,
         typeof input.path === 'string' ? input.path : undefined,
+        delivery.seen,
       )
       return { saved: true, name, dirty }
     },

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { assertPackageWithinLimits } from '../limits'
 import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { flagBool, flagString } from '../args'
@@ -100,7 +101,7 @@ async function check(file: string | undefined, ctx: CommandContext): Promise<Com
   // a .gladsheet is checked as a package first (a merge left a conflict marker or moved rows
   // on both branches): its errors come alone, as its workbook cannot be decoded until they
   // are fixed; its other issues come before the workbook's
-  const gladsheet = readGladsheet(path)
+  const gladsheet = await readGladsheet(path)
   const own = gladsheet ? checkGladsheet(gladsheet.files).map(packageIssue) : []
   if (own.some((i) => i.level === 'error')) return checkResult(path, own, SHEET_CHECKS)
   const { issues } = await withSheetFile(path, (xlsx) => checkWorkbook(readInput(xlsx)), {
@@ -136,7 +137,8 @@ async function read(
     path,
     async (xlsx, gladsheet) => ({
       ...(await readSheet(xlsx, options)),
-      // the file's Info (docs/spec/document-info.md, CLI and MCP); a .gladsheet's in full
+      // the file's Info (docs/spec/document-info.md, CLI and MCP), an xlsx's within the
+      // package limits; a .gladsheet's in full
       info: sheetInfo({ path, xlsx, gladsheet }),
     }),
     { computed: true },
@@ -225,8 +227,13 @@ interface SheetInput {
  * The Info of an input (docs/spec/document-info.md): a `.gladsheet`'s with the roles, license
  * and every language it keeps (docs/spec/gladsheet.md, Info), else the xlsx's.
  */
-const sheetInfo = (input: SheetInput): DocInfo =>
-  input.gladsheet ? gladsheetInfo(input.gladsheet, input.path) : readDocInfo(readInput(input.xlsx))
+function sheetInfo(input: SheetInput): DocInfo {
+  if (input.gladsheet) return gladsheetInfo(input.gladsheet, input.path)
+  // the xlsx's parts are read only within the package limits
+  const bytes = readInput(input.xlsx)
+  assertPackageWithinLimits(bytes, 'xlsx')
+  return readDocInfo(bytes)
+}
 
 /**
  * Write the edited workbook at `output` with `write` (writeWorkbook): an .xlsx as it is; a
@@ -298,6 +305,7 @@ async function applyOps(
   const mode = batchMode(args)
   const { outcome: r, failures, applied } = await runBatch(source, ops, mode, args, ctx, input.xlsx)
   const info = docInfoPatch(ops)
+  if (info) assertPackageWithinLimits(source, 'xlsx')
   const rich = info && patchedInfo(sheetInfo(input), info)
   const counts = batchCounts(ops.length, applied, failures.length)
   const detail: Record<string, unknown> = {

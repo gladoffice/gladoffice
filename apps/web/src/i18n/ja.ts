@@ -455,6 +455,8 @@ export default {
   errorWrongExtension:
     'ファイル名は.{extension}で終わるようにしてください。拡張子を変更してもファイルは変換されません。',
   errorNotAPackage: '「{name}」はGladOffice文書フォルダーではありません。',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: '「{name}」にスターを付ける',
   unstarFile: '「{name}」のスターを外す',
   removeRecent: '「{name}」をリストから削除',

@@ -118,8 +118,20 @@ impl WorkbookSessions {
         locale: &str,
         short_date_format: Option<&str>,
     ) -> Result<WorkbookMetadata, SidecarError> {
-        let source_bytes: Arc<[u8]> = bytes.into();
-        let (mut archive, worksheet_metadata) = browser::open_archive(Arc::clone(&source_bytes))?;
+        self.open_package(bytes.into(), name, locale, short_date_format, false)
+    }
+
+    /// The intermediate workbook of a split save has already passed the session's input checks.
+    pub fn open_package(
+        &mut self,
+        source_bytes: Arc<[u8]>,
+        name: &str,
+        locale: &str,
+        short_date_format: Option<&str>,
+        generated: bool,
+    ) -> Result<WorkbookMetadata, SidecarError> {
+        let (mut archive, worksheet_metadata) =
+            browser::open_archive(Arc::clone(&source_bytes), generated)?;
         let name = name.to_owned();
         let entry_count = archive.len();
         let mut color_context = visuals::read_theme_palette(&mut archive)?;

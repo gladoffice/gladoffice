@@ -567,7 +567,8 @@ the attribute a checkout on Windows never changes the line ends in the first pla
   error here too: a file that checks decodes. `gladdocToDocx` refuses a file with an error.
   An entry the decoder never reads (a note put in the folder: anything but `mimetype`,
   `document.json`, `rels.txt`, the `parts/`, `media/` and `raw/` entries and each part's
-  entry or folder) is an `unknown-entry` warning: a save leaves it out. A file of a newer
+  entry or folder) is an `unknown-entry` warning: GladOffice never reads it; a folder save
+  keeps it in place, a ZIP save leaves it out. A file of a newer
   `schema` is not checked: `checkGladdoc` and `gladdocToDocx` throw the `newer_format` error
   every GladOffice format gives (README.md, Versions and extensions).
 - **The command line.** `gladoffice gladdoc check <path>` runs the same check on a file or

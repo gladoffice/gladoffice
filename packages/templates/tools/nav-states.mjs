@@ -9,11 +9,12 @@
  *   node tools/nav-states.mjs [<slug>…] [--write]
  * Without slugs: every website. Without --write: counts only.
  */
-import './lib/ts-imports.mjs'
+import { tsImport } from 'tsx/esm/api'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { activeTopbarLink, pageBoxes, topbarLinks } from '../scripts/validate-rules.mjs'
-import { familyOf } from '../../artboard/src/animation/families.ts'
+
+const { familyOf } = await tsImport('../../artboard/src/animation/families.ts', import.meta.url)
 
 const ROOT = new URL('../templates/', import.meta.url).pathname
 

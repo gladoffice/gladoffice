@@ -164,6 +164,23 @@ describe('Test connection reports key, address and model problems in plain words
     })
     expect(fetch.mock.calls[0]![0]).toBe('https://api.openai.com/v1/models/gpt-x')
   })
+  it('a fixed provider’s answer is let go, so the desktop app closes its request', async () => {
+    let cancelled = false
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('{"id":"gpt-x"}'))
+      },
+      cancel() {
+        cancelled = true
+      },
+    })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body, { status: 200 })))
+    expect(await testConnection({ ...custom, provider: 'openai', model: 'gpt-x' })).toEqual({
+      ok: true,
+      listed: true,
+    })
+    expect(cancelled).toBe(true)
+  })
   it('the dialog sends nothing until the button is clicked, then shows the result', async () => {
     const fetch = vi.fn().mockResolvedValue(new Response('', { status: 401 }))
     vi.stubGlobal('fetch', fetch)

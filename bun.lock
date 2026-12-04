@@ -323,6 +323,7 @@
         "@gladoffice/ui": "*",
         "@gladoffice/xlsx-gateway": "*",
         "@gladoffice/xlsx-wasm": "*",
+        "@gladoffice/zip-gate": "*",
         "@univerjs/core": "^0.25.1",
         "@univerjs/data-validation": "^0.25.1",
         "@univerjs/design": "^0.25.1",
@@ -458,6 +459,7 @@
         "@gladoffice/docs-core": "*",
         "@gladoffice/ebook": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladdoc": "*",
         "@gladoffice/gladsheet": "*",
         "@gladoffice/html2docx": "*",
         "@gladoffice/i18n": "*",
@@ -1689,6 +1691,9 @@
         "vitest": "^4.1.12",
       },
     },
+  },
+  "patchedDependencies": {
+    "fflate@0.8.3": "patches/fflate@0.8.3.patch",
   },
   "overrides": {
     "@grpc/grpc-js": "1.14.6",

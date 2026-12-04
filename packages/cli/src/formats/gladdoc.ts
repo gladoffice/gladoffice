@@ -8,7 +8,7 @@ import {
   docxToGladdoc,
   gladdocToDocx,
   GladdocError,
-  gladdocListedEntries,
+  gladdocFolderFormat,
   hasNewerMinor,
   packGladdoc,
   readGladdocInfo,
@@ -22,6 +22,8 @@ import {
   isPackagePath,
   packageError,
   readOnlyPackage,
+  readFolderInput,
+  readOwnedFolder,
   readPackage,
   writePackage,
 } from '../package-folder'
@@ -39,12 +41,33 @@ function codecError(err: unknown, path: string): never {
   throw packageError(err, path, '.gladdoc', 'docs check')
 }
 
-/** The entries of a `.gladdoc` at `abs`, or undefined when it is not one. */
-export function readGladdoc(abs: string): GladdocSource | undefined {
+/**
+ * The entries of a `.gladdoc` at `abs`, or undefined when it is not one: a folder's as far as
+ * its document owns them (a note beside it, readable or not, is never read), a ZIP's whole.
+ */
+export async function readGladdoc(abs: string): Promise<GladdocSource | undefined> {
   const form = packageForm(abs, 'gladdoc')
   if (!form) return undefined
   try {
-    return { form, files: readPackage(abs, form, unpackGladdoc) }
+    const files =
+      form === 'folder'
+        ? await readFolderInput(abs, gladdocFolderFormat)
+        : readPackage(abs, form, unpackGladdoc)
+    return { form, files }
+  } catch (err) {
+    return codecError(err, abs)
+  }
+}
+
+/**
+ * The entries a `.gladdoc` at an output already holds, for its block ids (`previous`): a
+ * folder's only as far as its document owns them, read lazily (a note beside it, readable or
+ * not, is never read; a medium is there by name, unread); a ZIP's whole.
+ */
+export async function previousGladdoc(abs: string): Promise<GladdocFiles | undefined> {
+  if (packageForm(abs, 'gladdoc') !== 'folder') return (await readGladdoc(abs))?.files
+  try {
+    return await readOwnedFolder(abs, gladdocFolderFormat, undefined, { unreadMedia: true })
   } catch (err) {
     return codecError(err, abs)
   }
@@ -60,8 +83,10 @@ export function gladdocDocx(source: GladdocSource, abs: string): Uint8Array {
 }
 
 /** The docx bytes of a docs input: decoded when it is a `.gladdoc`, else the file itself. */
-export function docsInput(abs: string): { docx: Uint8Array; gladdoc?: GladdocSource } {
-  const gladdoc = readGladdoc(abs)
+export async function docsInput(
+  abs: string,
+): Promise<{ docx: Uint8Array; gladdoc?: GladdocSource }> {
+  const gladdoc = await readGladdoc(abs)
   return gladdoc ? { docx: gladdocDocx(gladdoc, abs), gladdoc } : { docx: readInput(abs) }
 }
 
@@ -92,8 +117,9 @@ export async function writeGladdoc(
   options: { form: PackageForm; previous?: GladdocFiles; info?: DocInfo },
 ): Promise<Record<string, unknown>> {
   // a file of a newer minor is read-only: a copy goes to another path
-  const existing = readGladdoc(abs)
-  if (existing && hasNewerMinor(existing.files)) throw readOnlyPackage(abs)
+  // (the output's own entries, its folder's read lazily: `previous` may be another file's)
+  const existing = await previousGladdoc(abs)
+  if (existing && hasNewerMinor(existing)) throw readOnlyPackage(abs)
   let files: GladdocFiles
   try {
     files = docxToGladdoc(docx, {
@@ -103,5 +129,5 @@ export async function writeGladdoc(
   } catch (err) {
     return codecError(err, abs)
   }
-  return writePackage(abs, files, options.form, packGladdoc, gladdocListedEntries)
+  return writePackage(abs, files, options.form, packGladdoc, gladdocFolderFormat)
 }

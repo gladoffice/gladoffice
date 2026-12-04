@@ -2219,6 +2219,7 @@ dependencies = [
  "tokio",
  "webkit2gtk",
  "webview2-com",
+ "windows",
  "windows-core",
 ]
 

@@ -162,10 +162,44 @@ const packageOf = (path) =>
 const NODE_BUILTINS = new Set(builtinModules)
 
 /**
+ * Dependencies the monorepo patches (root `patchedDependencies`): npm cannot apply the patch
+ * for a consumer, so a packed package bundles the patched code (its ES module entry) and ships
+ * its licence as LICENSE-<name> instead of depending on it.
+ */
+const PATCHED = new Set(
+  Object.keys(readJson(join(repo, 'package.json')).patchedDependencies ?? {}).map((key) =>
+    key.slice(0, key.lastIndexOf('@')),
+  ),
+)
+const patchedDir = (name) => join(repo, 'node_modules', name)
+/** the plugin that bundles them for `pkg`, adding each it bundles to `bundled` */
+const bundlePatched = (pkg, bundled) => ({
+  name: 'bundle-patched',
+  setup(b) {
+    b.onResolve({ filter: /^[^./]/ }, (args) => {
+      const name = packageOf(args.path)
+      if (!PATCHED.has(name)) return undefined
+      // bundled, the import no longer shows in the output: its declaration is checked here
+      if (!(name in { ...pkg.dependencies, ...pkg.peerDependencies }))
+        throw new Error(`${pkg.name} imports ${name} but does not depend on ${name}`)
+      if (args.path !== name)
+        throw new Error(`${args.path}: only the main entry of ${name} is bundled`)
+      bundled.add(name)
+      const { exports: exp, module } = readJson(join(patchedDir(name), 'package.json'))
+      const entry = exp?.['.']?.import?.default ?? module
+      if (!entry) throw new Error(`${name}: no ES module entry to bundle`)
+      return { path: join(patchedDir(name), entry) }
+    })
+  },
+})
+
+/**
  * bundles `entries` of the package `pkg` in `pkgDir` into `distDir`; refuses files of other
- * packages, bundler-only features and bare imports the package does not declare
+ * packages, bundler-only features and bare imports the package does not declare. Returns the
+ * patched dependencies it bundled (their licences go with the package).
  */
 export async function bundle(pkg, pkgDir, entries, distDir) {
+  const bundled = new Set()
   const result = await build({
     absWorkingDir: repo,
     entryPoints: entries,
@@ -181,13 +215,14 @@ export async function bundle(pkg, pkgDir, entries, distDir) {
     packages: 'external',
     external: ['node:*'],
     chunkNames: 'chunks/[name]-[hash]',
-    plugins: [rawText],
+    plugins: [rawText, bundlePatched(pkg, bundled)],
     metafile: true,
     logLevel: 'silent',
   })
   for (const input of Object.keys(result.metafile.inputs)) {
     const path = resolve(repo, input.replace(/^raw-text:/, ''))
-    if (!path.startsWith(pkgDir + sep))
+    const patched = [...PATCHED].some((name) => path.startsWith(patchedDir(name) + sep))
+    if (!patched && !path.startsWith(pkgDir + sep))
       throw new Error(`${pkg.name} imports ${relative(repo, path)}, a file of another package`)
   }
   for (const [file, output] of Object.entries(result.metafile.outputs)) {
@@ -202,6 +237,7 @@ export async function bundle(pkg, pkgDir, entries, distDir) {
         throw new Error(`${pkg.name} imports ${imp.path} but does not depend on ${dep}`)
     }
   }
+  return bundled
 }
 
 /** tsc writes the declarations; workspace dependencies resolve to their packed .d.ts files */
@@ -277,10 +313,13 @@ function declarations(dir, pkgDir, distDir, out) {
 /** the package.json that goes to npm */
 export function publishedManifest(dir, pkg = manifest(dir)) {
   const version = (dep) => manifest(folderOf(dep)).version
+  // a patched dependency is bundled, not depended on
   const pinned = (deps) =>
     deps &&
     Object.fromEntries(
-      Object.entries(deps).map(([d, v]) => [d, d.startsWith(SCOPE) ? version(d) : v]),
+      Object.entries(deps)
+        .filter(([d]) => !PATCHED.has(d))
+        .map(([d, v]) => [d, d.startsWith(SCOPE) ? version(d) : v]),
     )
   const exp = exportsOf(dir, pkg)
   const out = {
@@ -305,7 +344,7 @@ export function publishedManifest(dir, pkg = manifest(dir)) {
 }
 
 /** README of the package, the licence texts its `license` names, and NOTICE for Apache-2.0 */
-function copyNotices(pkgDir, pkg, target) {
+function copyNotices(pkgDir, pkg, target, bundled = new Set()) {
   const files = []
   if (existsSync(join(pkgDir, 'README.md'))) files.push([join(pkgDir, 'README.md'), 'README.md'])
   const apache = /Apache-2\.0/.test(pkg.license ?? '')
@@ -315,6 +354,9 @@ function copyNotices(pkgDir, pkg, target) {
   if (apache) files.push([join(repo, 'NOTICE'), 'NOTICE'])
   if (files.length === (existsSync(join(pkgDir, 'README.md')) ? 1 : 0))
     throw new Error(`${pkg.name}: license ${pkg.license} has no licence text`)
+  // a bundled patched dependency's licence goes with its code
+  for (const name of bundled)
+    files.push([join(patchedDir(name), 'LICENSE'), `LICENSE-${name.replace('/', '-')}`])
   for (const [from, name] of files) copyFileSync(from, join(target, name))
 }
 
@@ -337,13 +379,13 @@ export async function packPackages(names, { out = join(repo, 'dist-packages') } 
           .flatMap((t) => sourceFiles(pkgDir, t)),
       ),
     ]
-    await bundle(pkg, pkgDir, entries, distDir)
+    const bundled = await bundle(pkg, pkgDir, entries, distDir)
     writeFileSync(
       join(target, 'package.json'),
       `${JSON.stringify(publishedManifest(dir, pkg), null, 2)}\n`,
     )
     declarations(dir, pkgDir, distDir, out)
-    copyNotices(pkgDir, pkg, target)
+    copyNotices(pkgDir, pkg, target, bundled)
     packed.push({ name: pkg.name, version: pkg.version, dir: target })
   }
   rmSync(join(out, '.tsconfig'), { recursive: true, force: true })

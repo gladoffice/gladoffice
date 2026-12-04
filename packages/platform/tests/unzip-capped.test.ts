@@ -218,7 +218,7 @@ test('a stored entry the caller picks is a view into the zip, not a copy', () =>
     'a.json': [strToU8('{"a":1}'), { level: 6 }],
     'media/s.wav': [sound, { level: 0 }],
   })
-  const files = unzipCapped(zip, { entry: 1 << 20, total: 1 << 20, count: 8 }, (name) =>
+  const files = unzipCapped(zip, { entry: 1 << 20, total: 1 << 20, count: 8 }, undefined, (name) =>
     name.startsWith('media/'),
   )
   expect(files['media/s.wav']!.buffer).toBe(zip.buffer)
@@ -248,4 +248,47 @@ test('a small zip is read whole only within what its entries may declare', () =>
 test('a deflated entry with no stream at all is refused; an empty stream (03 00) is read', () => {
   expect(() => inflateWithin(new Uint8Array(), 0, 'empty')).toThrow(/does not inflate/)
   expect(inflateWithin(new Uint8Array([0x03, 0x00]), 0, 'empty')).toEqual(new Uint8Array())
+})
+
+test('an entry named __proto__ is kept as an entry, and its U+FEFF twin refused', () => {
+  // fflate cannot zip an entry named __proto__: zip a same-length stand-in and rename it in
+  // the bytes (local and central headers; a name is not part of the CRC)
+  const named = (files: Record<string, Uint8Array>) => {
+    const zip = zipSync(files)
+    const [from, to] = [strToU8('__proto_X'), strToU8('__proto__')]
+    for (let at = 0; at + from.length <= zip.length; at++)
+      if (from.every((byte, i) => zip[at + i] === byte)) zip.set(to, at)
+    return zip
+  }
+  const alone = unzipCapped(named({ __proto_X: strToU8('p'), a: strToU8('a') }), CAPS)
+  expect(Object.keys(alone).sort()).toEqual(['__proto__', 'a'])
+  const marked = `${String.fromCharCode(0xfeff)}__proto_X`
+  const zip = named({ __proto_X: strToU8('p'), [marked]: strToU8('q') })
+  expect(() => unzipCapped(zip, CAPS)).toThrow(/two entries decode to the same name: __proto__/)
+})
+
+test('two entries whose names decode alike (a leading U+FEFF dropped) are refused, never one kept', () => {
+  const marked = `${String.fromCharCode(0xfeff)}document.json`
+  const zip = zipSync({ 'document.json': strToU8('{"a":1}'), [marked]: strToU8('{"b":2}') })
+  expect(() => unzipCapped(zip, CAPS)).toThrow(
+    /two entries decode to the same name: document\.json/,
+  )
+})
+
+test('reserves skipped entries without inflating them', () => {
+  const zip = zipSync({ 'cover.bin': strToU8('cover'), 'book.fb2': strToU8('book') })
+  const select = (name: string) => name === 'book.fb2'
+  const caps = { entry: 8, count: 2, total: 9 }
+  work.bytes = 0
+  expect(unzipCapped(zip, caps, select)).toEqual({ 'book.fb2': strToU8('book') })
+  expect(work.bytes).toBe(4)
+  expect(() => unzipCapped(zip, { ...caps, total: 8 }, select)).toThrow(/limit/)
+})
+
+test('refuses a DEFLATE block with an invalid length complement', () => {
+  const data = strToU8('example')
+  const block = deflateSync(data, { level: 0 })
+  expect(unzipCapped(oneDeflated(block, data.length), CAPS)['a.bin']).toEqual(data)
+  block[3] = block[3]! ^ 1
+  expect(() => unzipCapped(oneDeflated(block, data.length), CAPS)).toThrow(/cannot be inflated/)
 })

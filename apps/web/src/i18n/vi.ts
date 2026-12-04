@@ -451,6 +451,8 @@ export default {
   errorWrongExtension:
     'Hãy chọn tên tệp kết thúc bằng .{extension}. Việc đổi phần mở rộng không chuyển đổi tệp.',
   errorNotAPackage: '“{name}” không phải là thư mục tài liệu GladOffice.',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: 'Gắn dấu sao cho “{name}”',
   unstarFile: 'Bỏ dấu sao khỏi “{name}”',
   removeRecent: 'Xóa “{name}” khỏi danh sách',

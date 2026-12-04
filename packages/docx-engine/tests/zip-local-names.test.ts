@@ -1,5 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import JSZip from 'jszip'
+import { loadDocxZip } from '../src/zip-load'
 import { crc32 } from 'node:zlib'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { parseDocx } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
@@ -91,4 +95,22 @@ describe('zip unicode-path extra field shadowing (POI unicode-path corpus)', () 
     const doc = await parseDocx(bytes)
     expect(doc.blocks[0].runs).toEqual([{ text: 'plain' }])
   })
+})
+
+it('meters a document with a Unicode Path field once', async () => {
+  const doc = new JSZip()
+  doc.file('word/document.xml', '<document/>', { createFolders: false })
+  doc.file('note.txt', 'Résumé')
+  const bytes = injectUnicodePath(
+    await doc.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }),
+    'note.txt',
+    'note.txt',
+  )
+  const streams = vi.spyOn(ReadableStream.prototype, 'pipeThrough')
+  try {
+    expect(await (await loadDocxZip(bytes)).file('note.txt')!.async('string')).toBe('Résumé')
+    expect(streams).toHaveBeenCalledTimes(2)
+  } finally {
+    streams.mockRestore()
+  }
 })
