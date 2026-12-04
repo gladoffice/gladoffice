@@ -7,15 +7,16 @@
  * done posted as `{ progress }`.
  */
 import { hearHum, MAX_HUM_SAMPLES, MAX_HUM_SECONDS } from '@gladoffice/music-core/hum-hear'
+// static, not on first use: the offline download holds a Worker's own chunk, not what it
+// loads later (a microphone take does not need the reader, but carries it)
+import { readHumAudio, tooLong } from '@gladoffice/audio-core/hum-audio'
 
 type Job = { samples: Float32Array; sampleRate: number } | { file: Uint8Array; name: string }
 
-addEventListener('message', async (event: MessageEvent<Job>) => {
+addEventListener('message', (event: MessageEvent<Job>) => {
   try {
     const job = event.data
     if ('file' in job) {
-      // the file reader only for a file: a microphone take is mono PCM already
-      const { readHumAudio, tooLong } = await import('@gladoffice/audio-core/hum-audio')
       const { samples, sampleRate } = readHumAudio(job.file, job.name, {
         maxSeconds: MAX_HUM_SECONDS,
         maxSamples: MAX_HUM_SAMPLES,

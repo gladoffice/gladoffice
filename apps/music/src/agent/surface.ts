@@ -30,6 +30,7 @@ import {
   type AgentSurfaceRun,
 } from '@gladoffice/platform/agent-surface'
 import { readRunAttachment } from '@gladoffice/platform/agent-attachment'
+import { untilAborted } from '@gladoffice/platform/worker-task'
 import { SCORE_IMPORT_EXTENSIONS } from '../formats'
 import {
   guideTool,
@@ -135,6 +136,48 @@ function takeOverNotes(
     .slice(take.bar - 1)
     .filter((bar) => (bar.notes[track] ?? []).some((e) => e.pitch !== null)).length
   return count ? { kind: 'delete-content', count, unit: 'bars' } : null
+}
+
+/** Before the dock's hard cap of 10 minutes: a call it gave up on never writes. */
+const LONG_CALL_MAX_MS = 9 * 60_000
+/** Well inside the dock's 30-second wait. */
+const ALIVE_MS = 10_000
+
+/** A long call's life (music/hum.md, In the editor's AI panel). */
+export interface LongCall {
+  /** aborted by Stop and at the call's own deadline */
+  readonly signal: AbortSignal
+  /** the share done, 0 to 10 */
+  progress(done: number): void
+  end(): void
+}
+
+/**
+ * Reports the call alive every 10 seconds, whatever it waits on, and stops it at 9
+ * minutes, before the dock gives up on it (agent-rpc.md, Long calls).
+ */
+function longCall<S>(run: AgentSurfaceRun<S>): LongCall {
+  const stop = new AbortController()
+  const onStop = () => stop.abort(run.signal.reason)
+  if (run.signal.aborted) onStop()
+  else run.signal.addEventListener('abort', onStop, { once: true })
+  let done = 0
+  const alive = setInterval(() => run.progress({ done, total: 10 }), ALIVE_MS)
+  const deadline = setTimeout(
+    () => stop.abort(new Error('Hearing the take took too long; nothing was written.')),
+    LONG_CALL_MAX_MS,
+  )
+  return {
+    signal: stop.signal,
+    progress(share) {
+      run.progress({ done: (done = share), total: 10 })
+    },
+    end() {
+      clearInterval(alive)
+      clearTimeout(deadline)
+      run.signal.removeEventListener('abort', onStop)
+    },
+  }
 }
 
 /** Where a batch holds a transcribeAudio op, by any of its names; -1 when it holds none. */
@@ -340,8 +383,14 @@ export function createMusicAgentSurface(
           throw new Error(
             'The score changed after this transcription was allowed; nothing was written. Send it again.',
           )
-        const { transcribeAttached } = await import('./transcribe')
-        sung = await transcribeAttached(before, readAttachment, run, take)
+        // alive from the start, the module's first download included (music/hum.md)
+        const call = longCall(run)
+        try {
+          const { transcribeAttached } = await untilAborted(import('./transcribe'), call.signal)
+          sung = await transcribeAttached(before, readAttachment, run, take, call)
+        } finally {
+          call.end()
+        }
         if (controller.revision !== revision)
           throw new Error(
             'The score changed while the take was read or heard; nothing was written. Read it again first.',

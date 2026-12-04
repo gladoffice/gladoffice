@@ -251,10 +251,13 @@ the command line's (`readHumAudio` in `@gladoffice/audio-core/hum-audio`, never 
 browser decoder; a WAV's channels are mixed into its first, with no second buffer) in
 Record melody's Worker (`hum-worker.ts`, `hearFile`), with the pitch analysis, so the page
 never blocks and Stop ends both at once. The call reports itself alive every 10 seconds
-from its start, the attachment's read and the analysis' last pass included, and the
-Worker's share done with it, so the dock's 30-second wait never runs out (agent-rpc.md,
-Long calls); at 9 minutes (the dock's hard cap is 10) the call stops the Worker itself and
-writes nothing, so a call the dock gave up on never edits the score later. The notes heard
+from its start, the first download of its own module, the attachment's read and the
+analysis' last pass included, and the Worker's share done with it, so the dock's 30-second
+wait never runs out (agent-rpc.md, Long calls); at 9 minutes (the dock's hard cap is 10)
+the call ends, whatever it waits on (a read that never ends too), stops the Worker and
+writes nothing, so a call the dock gave up on never edits the score later. The Worker
+loads the file reader with itself, not on use, so the offline download holds it (a
+microphone take carries it unused). The notes heard
 are written with the op's options (`transcribeHeard`, the second half of
 `transcribeOps`). The melody lands as one step of the editor's history, so one Undo takes
 it away, bars it added included; a score edited while the take is read or heard is not
@@ -274,7 +277,8 @@ without an attached WAV or FLAC`, `the editor's agent asks before a transcriptio
 over notes`, `the editor's agent transcribes a two-bar take at the last bar as one undo
 step`, `the editor's agent does not write a take over a score edited while it was read`,
 `the editor's agent reports a transcription's progress`, `the editor's agent does not write
-a take over a score changed after it was allowed`; (`packages/audio-core/tests/hum-audio.test.ts`):
+a take over a score changed after it was allowed`, `the editor's agent stops a
+transcription at its own deadline`; (`packages/audio-core/tests/hum-audio.test.ts`):
 `readHumAudio refuses a WAV longer than the limit from its header`.
 
 Acceptance:

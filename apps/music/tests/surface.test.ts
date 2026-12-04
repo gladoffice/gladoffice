@@ -467,6 +467,31 @@ describe('music agent surface', () => {
     }
   })
 
+  it("the editor's agent stops a transcription at its own deadline", async () => {
+    // an attachment read that never ends: the call ends at 9 minutes, before the dock's cap
+    const { handle, agent, value, score, send } = await withTake(
+      () => new Promise<Uint8Array>(() => {}),
+    )
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
+    try {
+      const before = await score()
+      value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
+      const progress = vi.fn()
+      const pending = send(1, progress)
+      await vi.advanceTimersByTimeAsync(9 * 60_000 + 1)
+      const result = await pending
+      expect(result.isError).toBe(true)
+      expect(result.output).toContain('took too long')
+      // alive all along: a report every 10 seconds
+      expect(progress.mock.calls.length).toBeGreaterThanOrEqual(50)
+      vi.useRealTimers()
+      expect(await score()).toEqual(before)
+    } finally {
+      vi.useRealTimers()
+      handle.dispose()
+    }
+  })
+
   it("the editor's agent does not write a take over a score changed after it was allowed", async () => {
     const { handle, agent, value, score, run, op, readAttachment } = await withTake(() =>
       sungWav([67, 69, 71, 72]),
