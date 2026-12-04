@@ -235,7 +235,8 @@ export function endLyric(
   const order = barOrder(doc)
   const { before, previous } = syllableBefore(doc, track, sung, index, verse)
   const current = lyricOf(doc, track, at, verse)
-  const word = text.trim().slice(0, MAX_TEXT)
+  // a syllable left as it was stays byte for byte (its spaces too)
+  const word = (text === current?.text ? text : text.trim()).slice(0, MAX_TEXT)
   const ops: Op[] = []
   let next: Lyric | { text: string; syllabic?: Lyric['syllabic']; extend?: true } | null = null
   if (word) {

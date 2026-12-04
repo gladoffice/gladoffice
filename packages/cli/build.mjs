@@ -180,7 +180,7 @@ function requireFontInput(file) {
  * The GladOffice families the bundle carries in pdf-fonts/ (src/resources.ts,
  * PDF_FALLBACK_FAMILIES, reads them there when no hosted fonts are installed).
  */
-const PDF_FALLBACK_FAMILIES = ['notosanssc', 'heebo', 'notosansarabic']
+const PDF_FALLBACK_FAMILIES = ['notosanssc', 'heebo', 'notosansarabic', 'sourceserif4']
 
 /** Files copied next to the bundle: [source, path under dist/]. */
 export function assets(hosted = hostedFonts) {
@@ -228,8 +228,8 @@ export function assets(hosted = hostedFonts) {
     ...['NotoSans-Regular.ttf', 'RareHan.ttf.gz', 'NotoSans-OFL.txt', 'Hanazono-LICENSE.txt'].map(
       (name) => [join(repo, 'apps/pdf/assets/fonts', name), `pdf-fonts/${name}`],
     ),
-    // the CJK, Hebrew and Arabic GladOffice faces (SIL OFL 1.1, OFL.txt beside them): the
-    // CJK fallback, and the music score PDF's Hebrew, Arabic and Persian lyrics offline
+    // the CJK, Hebrew, Arabic and Source Serif 4 GladOffice faces (SIL OFL 1.1, OFL.txt
+    // beside them): the CJK fallback, and the music score PDF's shaped words offline
     ...PDF_FALLBACK_FAMILIES.flatMap((slug) => {
       const dir = join(hosted, slug)
       return (existsSync(dir) ? readdirSync(dir) : []).map((name) => [

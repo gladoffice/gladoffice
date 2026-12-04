@@ -75,8 +75,8 @@ export function drawnSyllables(syllables: readonly LyricSyllable[]): DrawnSyllab
       continues(syllable) &&
       ARABIC_LETTER.test(last) &&
       joinsNext(last) &&
-      (!after ||
-        (ARABIC_LETTER.test(firstLetter(after.text)) && joinsPrevious(firstLetter(after.text))))
+      // the next syllable's first letter joins back (a typed tatweel does too)
+      (!after || joinsPrevious(firstLetter(after.text)))
     if (joinedBefore && first !== TATWEEL) text = TATWEEL + text
     if (joinedAfter && last !== TATWEEL) text += TATWEEL
     return { text, rtl, hyphen: continues(syllable) && !rtl }

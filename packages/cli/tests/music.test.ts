@@ -431,7 +431,10 @@ describe('music command', () => {
       bar.notes.melody = [0, 1, 2, 3].map(() => ({ pitch: 67, dur: { base: 4 as const } }))
     const sung = doc.sections[0]!.bars.flatMap((b) => b.notes.melody!)
     // Syriac: right to left, and no GladOffice font draws it; CJK: Times does not, a GladOffice face does
-    ;['ܫܠܡ', '卡农', 'day'].forEach((text, i) => (sung[i]!.lyric = [{ text }]))
+    // a thin space: no WinAnsi code, so its word goes the shaped way too
+    ;['ܫܠܡ', '卡农', 'day', 'A\u{2009}B', 'שלום!'].forEach(
+      (text, i) => (sung[i]!.lyric = [{ text }]),
+    )
     writeFileSync(join(dir, 'gaps.gladmusic'), serializeText(doc))
     const refused = await cli(['music', 'render', 'gaps.gladmusic', '--out', 'gaps.pdf'], dir)
     expect(refused.code).toBe(1)
@@ -449,6 +452,9 @@ describe('music command', () => {
     const text = await pdfToText(new Uint8Array(readFileSync(join(dir, 'gaps.pdf'))))
     expect(text).toContain('卡农')
     expect(text).toContain('day')
+    expect(text).toMatch(/A\s?B/)
+    // the text face draws the sign, the Hebrew face the letters: both there
+    expect(text).toMatch(/שלום.*!|!.*שלום/)
   })
 
   it('music render draws a PNG score in a local browser or says it needs one', async () => {

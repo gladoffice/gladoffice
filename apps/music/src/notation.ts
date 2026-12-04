@@ -38,7 +38,7 @@ import {
   timeStaff,
   type OttavaLine,
 } from './staff-events'
-import { lyricRoom, shownSyllables } from './lyric-text'
+import { lyricRoom, lyricWidth, shownSyllables } from './lyric-text'
 import type { SystemSpec, DrawnBar, Rect } from './notation-types'
 import {
   LIGHT_INK,
@@ -225,6 +225,8 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         .setContext(context)
         .draw()
     }
+    /** every voice's notes in the bar with their syllables' room (`reserveLyricRooms`) */
+    const lyricVoices: { notes: StaveNote[]; rooms: { left: number; right: number }[] }[] = []
     const parts = spec.staves.map((staff, s) => {
       const lines8 = ottavaBar(bar.events[s]!, ottava[s])
       ottava[s] = lines8.out
@@ -256,11 +258,10 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           multi,
         }))
         const main = placed.filter((p) => !p.event.grace)
-        reserveLyricRooms(
-          main.map((p) => p.note),
-          lyricRoom(main.map((p) => (isRest(p.event) ? {} : p.event))),
-          staves[0]!.getNoteEndX() - notesX - 10,
-        )
+        lyricVoices.push({
+          notes: main.map((p) => p.note),
+          rooms: lyricRoom(main.map((p) => (isRest(p.event) ? {} : p.event))),
+        })
         let grace: StaveNote[] = []
         for (const p of placed) {
           p.note.setStave(staves[s]!)
@@ -315,6 +316,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         )
       return { voices }
     })
+    reserveLyricRooms(lyricVoices, staves[0]!.getNoteEndX() - notesX - 10)
     const formatter = new Formatter()
     for (const part of parts)
       if (part.voices.length) formatter.joinVoices(part.voices.map((v) => v.voice))
@@ -813,7 +815,8 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           syllables.forEach(({ p, lyric }, i) => {
             const next = syllables[i + 1]
             const { text, rtl, hyphen } = shown[i]!
-            const width = context.measureText(text).width
+            // the layout's measure, cached per text: the same width the spacing used
+            const width = lyricWidth(text)
             const centre = (p.note.getNoteHeadBeginX() + headEnd(p)) / 2
             const x0 = centre - width / 2
             if (rtl) {
@@ -829,9 +832,9 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
               if (!hyphen) return
               const nextStart = next
                 ? (next.p.note.getNoteHeadBeginX() + headEnd(next.p)) / 2 -
-                  context.measureText(shown[i + 1]!.text).width / 2
+                  lyricWidth(shown[i + 1]!.text) / 2
                 : end + 12
-              const dash = context.measureText('-').width
+              const dash = lyricWidth('-')
               context.fillText('-', (end + nextStart - dash) / 2, y)
             } else if (lyric.extend) {
               const at = notes.indexOf(p)

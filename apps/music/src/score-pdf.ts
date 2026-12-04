@@ -7,7 +7,7 @@
 import { parseHexColor } from '@gladoffice/ui/color'
 import type { PDFDocument, PDFFont, PDFPage } from 'pdf-lib'
 import type { EmbeddedFace, Word } from '@gladoffice/pdf-text'
-import { isRtlText, TATWEEL } from './lyric-text'
+import { TATWEEL } from './lyric-text'
 import type { PrintedSystem, ScoreMeta } from './score-export'
 
 /** PDF points: A4 and US Letter */
@@ -617,7 +617,8 @@ export async function scorePdf(
       )
   const drawsAll = (w: Words) => {
     const own = faces.get(styleKey(w.style))
-    return [...w.text].every((c) => /\s/.test(c) || own?.has(c))
+    // the plain space only: Times (WinAnsi) cannot encode a thin or no-break space
+    return [...w.text].every((c) => c === ' ' || own?.has(c))
   }
   const shapes = new Set(
     words.filter((w) => w.words.rtl || (options.standardText && !drawsAll(w.words))),
@@ -648,7 +649,7 @@ async function setShapedText(
   items: { page: number; words: Words }[],
   missing: Set<string>,
 ): Promise<void> {
-  const [{ sfntBytes, fallbackRuns }, { drawWords, embedShapedFont, loadFontkit }] =
+  const [{ sfntBytes, fallbackRuns }, { bidiRuns, drawWords, embedShapedFont, loadFontkit }] =
     await Promise.all([import('@gladoffice/fonts'), import('@gladoffice/pdf-text')])
   pdf.registerFontkit(await loadFontkit())
   const familyOf = (c: string) => fallbackRuns(TEXT_FAMILY, c)[0]?.family ?? TEXT_FAMILY
@@ -685,26 +686,37 @@ async function setShapedText(
   interface Piece {
     url: string
     text: string
-    /** its word's direction, which its neutral characters (spaces, signs) follow */
-    base: 'rtl' | 'ltr'
+    /** its bidi run's direction (Unicode bidi, the word's direction as the paragraph's) */
+    direction: 'rtl' | 'ltr'
     word?: Word
   }
-  /** a word's pieces of one face slice, in logical order; characters no slice has are missing */
+  /**
+   * A word's pieces in visual order, left to right: its bidi runs in visual order, each
+   * cut where the face slice changes (a right-to-left run's pieces right to left).
+   * Characters no slice has are missing.
+   */
   const placed = words.map(({ page, words: item, chars, keys }) => {
+    const offsets: number[] = []
+    chars.reduce((at, c) => (offsets.push(at), at + c.length), 0)
     const pieces: Piece[] = []
-    chars.forEach((c, i) => {
-      const own = slices.get(keys[i]!) ?? []
-      const last = pieces.at(-1)
-      const slice =
-        (sticky(c) && last && own.find((s) => s.url === last.url && s.text.includes(c))) ||
-        own.find((s) => s.text.includes(c))
-      if (!slice) {
-        if (!/\s/.test(c)) missing.add(c)
-        return
-      }
-      if (last?.url === slice.url) last.text += c
-      else pieces.push({ url: slice.url, text: c, base: item.rtl ? 'rtl' : 'ltr' })
-    })
+    for (const run of bidiRuns(item.text, item.rtl ? 'rtl' : 'ltr')) {
+      const own: Piece[] = []
+      chars.forEach((c, i) => {
+        if (offsets[i]! < run.start || offsets[i]! >= run.end) return
+        const choices = slices.get(keys[i]!) ?? []
+        const last = own.at(-1)
+        const slice =
+          (sticky(c) && last && choices.find((s) => s.url === last.url && s.text.includes(c))) ||
+          choices.find((s) => s.text.includes(c))
+        if (!slice) {
+          if (!/\s/.test(c)) missing.add(c)
+          return
+        }
+        if (last?.url === slice.url) last.text += c
+        else own.push({ url: slice.url, text: c, direction: run.direction })
+      })
+      pieces.push(...(run.direction === 'rtl' ? own.reverse() : own))
+    }
     return { page, item, pieces }
   })
   const byUrl = new Map<string, Piece[]>()
@@ -722,13 +734,7 @@ async function setShapedText(
       for (const piece of pieces)
         piece.word = {
           text: piece.text,
-          // letters set their piece's direction; digits run left to right; signs and spaces
-          // alone follow their word
-          direction: isRtlText(piece.text)
-            ? 'rtl'
-            : /[\p{L}\p{N}]/u.test(piece.text)
-              ? 'ltr'
-              : piece.base,
+          direction: piece.direction,
           x: 0,
           top: 0,
           height: 0,
@@ -748,49 +754,37 @@ async function setShapedText(
       )
       faces.set(slice.url, { font, baseline: 0, shapes })
     }
-  // each word's pieces from its anchor in visual order: the word's own direction runs its
-  // pieces one way, a stretch of the other direction keeps its pieces' order the other way
-  // (in right-to-left text, start is the right end)
-  const drawn: { page: number; word: Word }[] = []
+  // each word's pieces from its anchor, left to right in visual order (in right-to-left
+  // text, start is the right end), and written in that order: PDF readers then keep the
+  // spaces between them; the extraction order of a phrase is approximate (Beta)
+  const drawn = new Map<number, Word[]>()
   for (const { page, item, pieces } of placed) {
     const shapes = (piece: Piece) => faces.get(piece.url)?.shapes?.get(piece.word!)
     const kept = pieces.filter((piece) => piece.word && shapes(piece))
     for (const piece of kept) {
       const shape = shapes(piece)!
+      // a character the face maps to no glyph (.notdef): drawn as nothing, so missing
+      for (const glyph of shape.glyphs)
+        if (glyph.id === 0 && glyph.text.trim()) missing.add(glyph.text)
       piece.word!.size = item.size
       piece.word!.top = pages[page]!.getHeight() - item.y
       piece.word!.width = (shape.advance * item.size) / shape.unitsPerEm
     }
-    const base = item.rtl ? 'rtl' : 'ltr'
-    const stretches: Piece[][] = []
-    for (const piece of kept) {
-      const other = piece.word!.direction !== base
-      const last = stretches.at(-1)
-      if (other && last && last[0]!.word!.direction !== base) last.push(piece)
-      else stretches.push([piece])
-    }
-    // left to right: an rtl word's stretches reversed, an rtl stretch's pieces reversed
-    const visual = (base === 'rtl' ? stretches.reverse() : stretches).flatMap((s) =>
-      s[0]!.word!.direction === 'rtl' && base === 'ltr' ? s.reverse() : s,
-    )
     const total = kept.reduce((sum, piece) => sum + piece.word!.width, 0)
-    const start = base === 'rtl' ? item.x - total : item.x
+    const rtl = !!item.rtl
     let x =
       item.anchor === 'middle'
         ? item.x - total / 2
-        : item.anchor === 'end'
-          ? base === 'rtl'
-            ? item.x
-            : item.x - total
-          : start
-    for (const piece of visual) {
+        : (item.anchor === 'end') === rtl
+          ? item.x
+          : item.x - total
+    for (const piece of kept) {
       piece.word!.x = x
       x += piece.word!.width
-      drawn.push({ page, word: piece.word! })
     }
+    const own = drawn.get(page) ?? []
+    own.push(...kept.map((piece) => piece.word!))
+    drawn.set(page, own)
   }
-  for (const [at, page] of pages.entries()) {
-    const own = drawn.filter((d) => d.page === at).map((d) => d.word)
-    if (own.length) await drawWords(page, own, 1, faces)
-  }
+  for (const [at, own] of drawn) await drawWords(pages[at]!, own, 1, faces)
 }

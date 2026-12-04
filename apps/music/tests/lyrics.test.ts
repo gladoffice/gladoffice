@@ -246,6 +246,11 @@ describe('lyrics entry', () => {
     doc = run(doc, endLyric(doc, 'melody', field(2, 2, 3), 'جـ', 'space').ops)
     expect(lyric(doc, 2, 2, 3)).toEqual({ text: 'جـ', verse: 3 })
     expect(endLyric(doc, 'melody', field(2, 2, 3), 'جـ', 'leave').ops).toEqual([])
+    // a stored syllable with spaces around it, opened and left: nothing written
+    doc = run(doc, [
+      { op: 'setLyric', section: 'a', bar: 2, note: 3, track: 'melody', verse: 3, text: ' سـ ' },
+    ])
+    expect(endLyric(doc, 'melody', field(2, 3, 3), ' سـ ', 'leave').ops).toEqual([])
     doc = run(doc, pasteLyrics(doc, 'melody', field(2, 2, 2), 'حل-وة يا').ops)
     expect(lyric(doc, 2, 2, 2)).toEqual({ text: 'حل', verse: 2, syllabic: 'begin' })
     expect(lyric(doc, 2, 3, 2)).toEqual({ text: 'وة', verse: 2, syllabic: 'end' })

@@ -237,19 +237,29 @@ export const timeX = (line: Placed[], p: Placed, tick: number) => {
 const NOTE_ROOM = 24
 
 /**
- * Keeps room for one voice's syllables beside their noteheads (Lyrics on the score):
- * VexFlow's formatter never sets notes closer than their modifiers' widths, so the widths
- * take the syllables' room once the real modifiers (accidentals, dots, marks) have been
- * placed. A bar too narrow for its syllables even alone on a system (`width`, its notes'
- * room) gets the room scaled down, so the notes stay inside it and only the words may touch.
+ * Keeps room for a bar's syllables beside their noteheads (Lyrics on the score): VexFlow's
+ * formatter never sets notes closer than their modifiers' widths, so the widths take the
+ * syllables' room once the real modifiers (accidentals, dots, marks) have been placed. A
+ * bar too narrow for its syllables even alone on a system (`width`, its notes' room) gets
+ * the room scaled down, so the notes stay inside it and only the words may touch. Voices
+ * share the bar's beats, so the room of all of them together must fit.
  */
 export function reserveLyricRooms(
-  notes: StaveNote[],
-  rooms: { left: number; right: number }[],
+  voices: { notes: StaveNote[]; rooms: { left: number; right: number }[] }[],
   width: number,
 ): void {
-  const need = rooms.reduce((sum, r) => sum + (r.left ? r.left + r.right : NOTE_ROOM), 0)
-  const fit = Math.max(0, Math.min(1, (width - NOTE_ROOM) / need))
+  // at most every voice's syllables side by side, and a notehead's room for each note
+  // without words in the busiest voice with words (other staves' notes share their beats)
+  const words = voices.flatMap((v) => v.rooms).reduce((sum, r) => sum + r.left + r.right, 0)
+  if (!words) return
+  const sung = voices.filter((v) => v.rooms.some((r) => r.left))
+  const bare = (v: (typeof voices)[number]) => v.rooms.filter((r) => !r.left).length
+  const heads = NOTE_ROOM * (1 + Math.max(0, ...sung.map(bare)))
+  const fit = Math.max(0, Math.min(1, (width - heads) / words))
+  for (const { notes, rooms } of voices) reserve(notes, rooms, fit)
+}
+
+function reserve(notes: StaveNote[], rooms: { left: number; right: number }[], fit: number) {
   notes.forEach((note, i) => {
     const room = rooms[i]!
     if (!room.left) return

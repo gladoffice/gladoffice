@@ -143,10 +143,10 @@ export function subsetWasmPath(): string | null {
 
 /**
  * The GladOffice families the bundle carries in pdf-fonts/ (build.mjs), read there when no
- * hosted fonts are installed: the CJK fallback, and the Hebrew and Arabic faces the music
- * score PDF draws right-to-left lyrics in.
+ * hosted fonts are installed: the CJK fallback, and the Hebrew, Arabic and text (Source
+ * Serif 4) faces the music score PDF shapes its right-to-left and CJK words in.
  */
-const PDF_FALLBACK_FAMILIES = ['notosanssc', 'heebo', 'notosansarabic']
+const PDF_FALLBACK_FAMILIES = ['notosanssc', 'heebo', 'notosansarabic', 'sourceserif4']
 
 let localFiles = false
 /**

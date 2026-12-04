@@ -18,13 +18,14 @@ describe('a rebuild under a running server', () => {
     expect(paths).toContain('pdf-fonts/NotoSans-Regular.ttf')
     expect(paths.some((to: string) => to.startsWith('pdf-fonts/notosanssc/'))).toBe(false)
     // the Hebrew and Arabic faces travel with the bundle for score PDFs offline
-    for (const slug of ['heebo', 'notosansarabic']) {
+    for (const slug of ['heebo', 'notosansarabic', 'sourceserif4']) {
       mkdirSync(join(hosted, slug))
       writeFileSync(join(hosted, slug, 'faces.json'), '{}')
     }
     const withScripts = assets(hosted).map(([, to]: string[]) => to)
     expect(withScripts).toContain('pdf-fonts/heebo/faces.json')
     expect(withScripts).toContain('pdf-fonts/notosansarabic/faces.json')
+    expect(withScripts).toContain('pdf-fonts/sourceserif4/faces.json')
   })
 
   it('every module the entry loads lazily is an entry with a fixed name', () => {

@@ -260,24 +260,27 @@ const sung = (texts: string[]) => {
 it('music score PDF keeps every character a GladOffice face draws, spaces and second faces too', async () => {
   let missing = ''
   const pdf = await pdfToText(
-    await exportScore(sung(['שלום עולם', 'שלוםAŁ', 'جميل']), 'pdf', {
+    await exportScore(sung(['שלום עולם', 'שלוםAŁ', 'عام جديد', 'שלוםA!']), 'pdf', {
       ...options(undefined, false),
       missing: (chars) => (missing = chars),
     }),
   )
   expect(missing).toBe('')
+  // every word with the space between (a phrase's extraction order is approximate: Beta)
   expect(pdf).toMatch(/שלום\s+עולם|עולם\s+שלום/)
+  expect(pdf).toMatch(/عام\s+جديد|جديد\s+عام/)
   expect(pdf).toContain('Ł')
-  expect(pdf).toContain('A')
+  expect(pdf).toMatch(/A.*!|!.*A/)
 })
 
 it('music score PDF names the characters no font can draw instead of dropping them silently', async () => {
   let missing = ''
-  await exportScore(sung(['ܫܠܡ', 'יום']), 'pdf', {
+  // Syriac: no GladOffice face; U+0591: in Heebo's range, not in its font
+  await exportScore(sung(['ܫܠܡ', 'יום', 'א\u{591}']), 'pdf', {
     ...options(undefined, false),
     missing: (chars) => (missing = chars),
   })
-  expect([...missing].sort()).toEqual([...'ܫܠܡ'].sort())
+  expect([...missing].sort()).toEqual([...'ܫܠܡ\u{591}'].sort())
 })
 
 it('music score image draws music glyphs as paths on white paper', async () => {

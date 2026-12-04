@@ -91,6 +91,10 @@ describe('music lyric tatweels', () => {
     expect(texts('م- حم- مد')).toEqual([`م${T}`, `${T}حم${T}`, `${T}مد`])
   })
 
+  it('music lyrics: a tatweel typed at the start of the next syllable still joins the one before', () => {
+    expect(texts(`حل- ${T}وة`)).toEqual([`حل${T}`, `${T}وة`])
+  })
+
   it('music lyrics: a diacritic does not hide the letter before it', () => {
     expect(texts('حَ- بِيب')).toEqual([`حَ${T}`, `${T}بِيب`])
   })

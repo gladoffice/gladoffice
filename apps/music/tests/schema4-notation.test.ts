@@ -334,8 +334,21 @@ describe('a click on a drum staff', () => {
       bar(Array.from({ length: 16 }, () => n(72, 16, { lyric: [{ text: 'wonderful' }] }))),
       bar([n(72, 1, { lyric: [{ text: 'yes' }] })]),
     ])
-    for (const full of [false, true]) {
-      const r = render(doc, full, 520)
+    // two voices sharing the beats, the words on alternating notes of each
+    const voices = score([
+      bar([
+        ...Array.from({ length: 16 }, (_, i) =>
+          n(72, 16, i % 2 ? {} : { lyric: [{ text: 'wonderful' }] }),
+        ),
+        ...Array.from({ length: 16 }, (_, i) =>
+          n(55, 16, { voice: 2, ...(i % 2 ? { lyric: [{ text: 'wonderful' }] } : {}) }),
+        ),
+      ]),
+    ])
+    for (const [one, full] of [doc, voices].flatMap((d) =>
+      [false, true].map((f) => [d, f] as const),
+    )) {
+      const r = render(one, full, 520)
       for (const drawn of r.bars) {
         const barline = drawn.x + drawn.width
         for (const staff of drawn.staves)
