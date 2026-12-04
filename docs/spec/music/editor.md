@@ -1081,7 +1081,7 @@ copyFrom}`) and shows it, in one undo step. **Rename…** opens the same form fo
   step) and shows the default that follows. A song without versions shows the menu with
   only **New version…**; the lyrics field writes into the shown version, and the first
   syllable typed into a song without versions first adds one in the interface language
-  (`zh-Hant` for 繁體中文), in the same undo step. Strings: `lyricsVersions`,
+  (`zh-Hant` for Traditional Chinese), in the same undo step. Strings: `lyricsVersions`,
   `lyricsNewVersion`, `lyricsRenameVersion`, `lyricsDeleteVersion`,
   `lyricsVersionLanguage`, `lyricsVersionName` (English until translated). Tests
   (`apps/music/tests/lyric-versions.test.ts`): `the Lyrics menu lists the versions and

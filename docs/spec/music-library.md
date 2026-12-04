@@ -913,7 +913,7 @@ versions); the library serves no other lyrics file and its catalogue lists no la
   Birthday to You `en` (the default in the file) and the twelve owner-approved languages
   (`zh`, `de`, `fr`, `es`, `it`, `ru`, `cs`, `ms`, `vi`, `ko`, `ar`, `pt`; source
   `../tmp/birthday-lyrics/final.json`, 6, 6, 7 and 6 notes a phrase, `_` a held note) and
-  `zh-hant` (`zh-Hant`) made from `zh` with `tools/zh-tw.mjs` (祝你生日快樂), never
+  `zh-hant` (`zh-Hant`) made from `zh` with `tools/zh-tw.mjs` (the Traditional Chinese words), never
   translated; Aloha ʻOe `haw` (the default) and `en` (its English words); the Schubert and
   Schumann Lieder `de`; Zadok the Priest and Dido's Lament `en`. Words in more languages are
   added to the song's own file, as a version (from the translators, AGENTS.md).

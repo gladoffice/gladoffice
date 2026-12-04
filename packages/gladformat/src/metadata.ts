@@ -73,6 +73,7 @@ export function unwritable(s: string): boolean {
 }
 /** the characters `unwritable` finds */
 const UNWRITABLE =
+  // eslint-disable-next-line no-control-regex -- the controls XML 1.0 cannot hold are the point
   /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g
 /** `s` without the characters XML cannot hold, for text an import takes from another format */
 export const writableText = (s: string): string => s.replace(UNWRITABLE, '')
