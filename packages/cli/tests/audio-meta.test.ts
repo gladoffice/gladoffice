@@ -128,4 +128,54 @@ describe('audio meta in the CLI', () => {
     expect(text).toContain('Session')
     expect(text).toContain('IART')
   })
+
+  it('a sound file opens with its own tags, so a second Info edit keeps the first', async () => {
+    const dir = tempDir()
+    const path = tone(dir)
+    for (const op of [
+      { op: 'setDocumentInfo', title: 'Session', authors: [{ name: 'Ana' }] },
+      { op: 'setDocumentInfo', album: 'Talks' },
+    ]) {
+      const r = await cli(['audio', 'apply', path, '--ops', ops(dir, [op])], dir)
+      expect(r.code, r.stdout).toBe(0)
+    }
+    const read = (await cli(['audio', 'read', path], dir)).json().detail
+    expect(read.meta).toEqual({
+      title: 'Session',
+      authors: [{ name: 'Ana', role: 'artist' }],
+      album: 'Talks',
+    })
+  })
+
+  it('an Info-only apply rewrites the tags and keeps every sample of a float WAV', async () => {
+    const dir = tempDir()
+    const path = join(dir, 'float.wav')
+    const head = new Uint8Array(44)
+    const v = new DataView(head.buffer)
+    const samples = Float32Array.of(0.5, 1.25, -1.5, 0)
+    head.set(new TextEncoder().encode('RIFF'))
+    v.setUint32(4, 36 + samples.byteLength, true)
+    head.set(new TextEncoder().encode('WAVEfmt '), 8)
+    v.setUint32(16, 16, true)
+    v.setUint16(20, 3, true)
+    v.setUint16(22, 1, true)
+    v.setUint32(24, 8000, true)
+    v.setUint32(28, 32000, true)
+    v.setUint16(32, 4, true)
+    v.setUint16(34, 32, true)
+    head.set(new TextEncoder().encode('data'), 36)
+    v.setUint32(40, samples.byteLength, true)
+    const wav = Buffer.concat([head, new Uint8Array(samples.buffer)])
+    writeFileSync(path, wav)
+    const r = await cli(
+      ['audio', 'apply', path, '--ops', ops(dir, [{ op: 'setDocumentInfo', title: 'Float' }])],
+      dir,
+    )
+    expect(r.code, r.stdout).toBe(0)
+    const out = readFileSync(path)
+    // the sound's bytes are the very bytes they were; only the tags follow them
+    expect(Buffer.compare(out.subarray(8, wav.length), wav.subarray(8))).toBe(0)
+    expect(out.toString('latin1')).toContain('INAM')
+    expect((await cli(['audio', 'read', path], dir)).json().detail.meta).toEqual({ title: 'Float' })
+  })
 })

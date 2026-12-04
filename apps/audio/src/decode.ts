@@ -15,6 +15,7 @@ import {
   type Channels,
   type Label,
 } from '@gladoffice/audio-core'
+import type { SoundTags } from '@gladoffice/audio-core/tags'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 
 /**
@@ -68,6 +69,18 @@ function wavFormat(bytes: Uint8Array): number | undefined {
 async function wavLabels(bytes: Uint8Array): Promise<Label[]> {
   if (wavChunk(bytes, 'cue ') === undefined) return []
   return (await import('@gladoffice/audio-core/wav-labels')).readWavLabels(bytes)
+}
+
+/**
+ * A sound file's own tags as the document's meta (docs/format/gladaudio.md, The project's
+ * tags); their reader loads only for a file that may have some
+ */
+export async function fileTags(bytes: Uint8Array): Promise<SoundTags> {
+  const head = String.fromCharCode(...bytes.subarray(0, 4))
+  const may = isWav(bytes)
+    ? wavChunk(bytes, 'LIST') !== undefined
+    : head === 'fLaC' || head === 'OggS' || head.startsWith('ID3')
+  return may ? (await import('@gladoffice/audio-core/tags-file')).readSoundTags(bytes) : {}
 }
 
 /**

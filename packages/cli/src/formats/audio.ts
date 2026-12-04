@@ -17,6 +17,7 @@ import { readFlac, type FlacLimits } from '@gladoffice/audio-core/flac-decode'
 import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
+import { readSoundTags } from '@gladoffice/audio-core/tags-file'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
@@ -54,6 +55,8 @@ export interface OpenedAudio {
   bits: 16 | 24
   /** a `.gladaudio`: its project fields, its form and the reader's warnings */
   project?: Awaited<ReturnType<typeof import('./audio-project').openProject>>
+  /** a sound file's own bytes, for a save that changes only its tags (`retagSound`) */
+  bytes?: Uint8Array
 }
 
 /**
@@ -157,10 +160,11 @@ export async function openAudio(
   const { channels, sampleRate, bits, format } = decoded
   noted(channels, bytes, file, decoded)
   const one = AudioDoc.fromChannels(channels, sampleRate, basename(file).replace(/\.[^.]+$/, ''))
-  // a WAV's cue points are its labels (docs/spec/audio.md, Labels)
+  // a WAV's cue points are its labels (docs/spec/audio.md, Labels), the file's tags its meta
+  // (docs/format/gladaudio.md, The project's tags)
   const labels = isWav(bytes) ? readWavLabels(bytes) : []
-  const doc = labels.length ? new AudioDoc(sampleRate, channels.length, one.tracks, labels) : one
-  return { doc, format, bits }
+  const doc = new AudioDoc(sampleRate, channels.length, one.tracks, labels, readSoundTags(bytes))
+  return { doc, format, bits, bytes }
 }
 
 /**

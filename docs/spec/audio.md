@@ -160,7 +160,16 @@ label and sound of the document, the sounds kept as the bytes they were imported
   `@gladoffice/audio-core/tags`; M4A gets none. This version keeps `meta` and has no dialog
   for it; the in-app AI, a live tab, the CLI and MCP set it with the catalogue's
   `setDocumentInfo` (AI, below). A sound file saved or rendered from a document with tags
-  carries them too.
+  carries them too, and a sound file opens with its own tags as `meta`
+  (`@gladoffice/audio-core/tags-file`, loaded only for a file that may have tags).
+  Acceptance: `packages/audio-core/tests/tags-file.test.ts`: `readSoundTags reads back what
+each format was tagged with, roles from the tags`, `retagSound rewrites a float WAV's tags
+and keeps its sound, its cue points and the other tags`, `retagSound refuses a file whose
+tags it cannot rewrite without touching the sound`; `apps/audio/tests/labels.test.ts`: `a
+sound file opens with its own tags, and each exported label range carries them`;
+  `packages/cli/tests/audio-meta.test.ts`: `a sound file opens with its own tags, so a second
+Info edit keeps the first`, `an Info-only apply rewrites the tags and keeps every sample of
+a float WAV`.
 - **Import audio and Join** take a `.gladaudio` as its mix (one render source): the mix of
   its tracks at the document's rate and channels.
 - **Recovery** copies of a project tab are projects.
@@ -553,7 +562,8 @@ changed since the save.
   a point at the cursor, named "Label n" (n: the number of labels after it), whose text
   field opens at once. One undo step for the label, one for its name.
 - **Edit › Export label ranges** (enabled once a range label exists): one WAV per range
-  label, the mix of that range at the document's bit depth, named "01 Intro.wav" (the
+  label, the mix of that range at the document's bit depth with the project's tags (Tags),
+  named "01 Intro.wav" (the
   place, two digits or more, then the text without the characters file systems refuse), in a
   ZIP named "<name> labels.zip" written through the shell's export (`EditorContext.exportFile`;
   fflate, loaded on use, stores the WAVs uncompressed); then "2 label ranges exported." in
@@ -693,7 +703,12 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   `audio read`. `audio render` takes `--bitrate` for
   MP3 (an MPEG-1 rate from 32 to 320 kbit/s, default 192; MCP `bitrate`), the encoder the
   editor's Save As uses. `audio apply` writes the mix back in
-  the source's format and bits, or as the `--out` extension says (`.wav`, `.flac`);
+  the source's format and bits, or as the `--out` extension says (`.wav`, `.flac`); a batch
+  of `setDocumentInfo` ops alone, written in the source's own format without `--bits`,
+  rewrites only the file's tags (audio-core's `retagSound`): every other byte stays as it was,
+  the sound and the tags of other programs included. A file whose tags cannot be rewritten
+  so (RF64, an ID3 tag with unsynchronisation or an extended header, a damaged chunk) is
+  refused with `unsupported`, never encoded again;
   `audio check` takes a loudness `--target` (default -16 LUFS). FLAC is read with
   audio-core's own decoder (`src/flac-decode.ts`).
 - **One encode path** (parity audit D4-D6, 2026-11-18): the editor's Save As (`encodePcm`,

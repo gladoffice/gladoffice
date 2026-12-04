@@ -12,7 +12,7 @@ import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
-import { decodeAudio, decodeFailure, isProject } from './decode'
+import { decodeAudio, decodeFailure, fileTags, isProject } from './decode'
 import {
   ACCEPT,
   availableFormats,
@@ -159,8 +159,10 @@ export async function mountEditor(
       name: file.name,
     })
     doc = AudioDoc.fromChannels(decoded.channels, decoded.sampleRate, base(original.name))
-    if (decoded.labels)
-      doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels)
+    // the file's tags are the document's meta (docs/format/gladaudio.md, The project's tags)
+    const meta = await fileTags(file.bytes)
+    if (decoded.labels || Object.keys(meta).length)
+      doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels, meta)
   } else
     doc = new AudioDoc(48000, 2, [AudioDoc.newTrack(text(strings, lang, 'trackName', { n: 1 }))])
 
@@ -224,15 +226,20 @@ export async function mountEditor(
     const zip = await controller.runTask(
       () => controller.t('working'),
       async () => {
-        const [{ labelParts }, { writeWav }, { zipSync }] = await Promise.all([
+        const [{ labelParts }, { writeWav }, { withTags }, { zipSync }] = await Promise.all([
           import('@gladoffice/audio-core/label-parts'),
           import('@gladoffice/audio-core/wav'),
+          import('@gladoffice/audio-core/tags'),
           import('fflate'),
         ])
         const parts = labelParts(doc)
         const files: Zippable = {}
+        // each part carries the project's tags, as a saved sound does (Tags)
         for (const part of parts)
-          files[`${part.name}.wav`] = [writeWav(part.channels, doc.sampleRate, bits), { level: 0 }]
+          files[`${part.name}.wav`] = [
+            withTags(writeWav(part.channels, doc.sampleRate, bits), doc.meta),
+            { level: 0 },
+          ]
         return { bytes: zipSync(files), count: parts.length }
       },
       false,

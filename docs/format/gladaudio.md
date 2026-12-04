@@ -266,8 +266,15 @@ A rendered file gets the tags of its own format, by the README's mapping (In oth
 | M4A | none in this version |
 
 A list in one tag is joined with `"; "`. A field the format has no tag for (`source`, and
-`keywords` outside WAV) is not written. No tag is read back: importing a sound into a project
-takes its samples only.
+`keywords` outside WAV) is not written.
+
+Opening a sound file reads these tags back into the document's `meta` by the same mapping
+(an ID3v2.3 tag too, its `TYER` as `date`; the comments of an Ogg Opus or Vorbis), so a later
+save keeps them. A name list is split at `;`; each name takes its tag's role (`artist`,
+`composer`, `lyricist`; a name two tags give takes the first of composer, lyricist, artist)
+and the authors keep the order of their tags; a rights tag that is an SPDX expression is
+`license`, any other `licenseText`; a value a field cannot hold is left out. Importing or
+joining a sound into a project takes its samples only.
 
 ### Sources
 

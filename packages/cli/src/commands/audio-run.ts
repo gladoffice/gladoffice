@@ -17,6 +17,7 @@ import {
   type OpenedAudio,
 } from '../formats/audio'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
+import { isInfoOp } from '@gladoffice/gladformat/metadata-op'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { isPackagePath, outputForm, readOnlyPackage } from '../package-folder'
 import { packageForm } from '../sniff'
@@ -174,7 +175,7 @@ async function apply(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc, format, bits, project } = await load(file, ctx)
+  const { path, doc, format, bits, project, bytes } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'audio')
   const tracks = doc.tracks.map((t) => t.id)
@@ -328,9 +329,27 @@ async function apply(
         suggestion: 'use an --out ending in .wav, .flac, .mp3 or .gladaudio',
       },
     )
+  // only Info ops, written in the file's own format: its tags rewritten, every other byte kept
+  // (docs/spec/audio.md, CLI and MCP); a file whose tags cannot be rewritten so is refused
+  const retag = bytes && target === format && !bitsFlag(args) && ran.every(isInfoOp)
+  let written: Uint8Array | undefined
+  if (retag) {
+    written = (await import('@gladoffice/audio-core/tags-file')).retagSound(bytes, doc.meta)
+    if (!written)
+      throw new CliError(
+        EXIT.conversion,
+        `cannot rewrite the tags of ${basename(path)} without encoding its sound again`,
+        undefined,
+        {
+          reason: 'unsupported',
+          suggestion:
+            'give --out with another format (.wav, .flac, .mp3) to convert it, or --out x.gladaudio to keep the tags in a project',
+        },
+      )
+  }
   await writeChecked(
     output,
-    await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, doc.meta),
+    written ?? (await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, doc.meta)),
   )
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${summaryTail}`,

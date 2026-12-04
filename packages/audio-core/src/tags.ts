@@ -14,27 +14,33 @@ export type SoundTags = ProjectMeta
 
 /** a format's tags in the order written: its tag id and the text, empty ones left out */
 type Items = [id: string, value: string][]
-type Kind = 'wav' | 'vorbis' | 'id3'
+export type Kind = 'wav' | 'vorbis' | 'id3'
+
+/**
+ * Each format's tag ids for title, artist, composer, lyricist, description, keywords, rights,
+ * album and date ('' where it has none); Vorbis comments also have one LANGUAGE a tag.
+ */
+export const TAG_IDS: Record<Kind, readonly string[]> = {
+  wav: ['INAM', 'IART', '', '', 'ICMT', 'IKEY', 'ICOP', 'IPRD', 'ICRD'],
+  vorbis: [
+    'TITLE',
+    'ARTIST',
+    'COMPOSER',
+    'LYRICIST',
+    'DESCRIPTION',
+    '',
+    'LICENSE',
+    'ALBUM',
+    'DATE',
+  ],
+  id3: ['TIT2', 'TPE1', 'TCOM', 'TEXT', 'COMM', '', 'TCOP', 'TALB', 'TDRC'],
+}
 
 /** The README's mapping (docs/format/README.md, In other formats) in each format's tag ids. */
 function tagItems(meta: SoundTags, kind: Kind): Items {
   const names = (role: 'composer' | 'lyricist') => joinList(authorNames(meta, role))
   const rights = meta.license || meta.licenseText
-  const ids = {
-    wav: ['INAM', 'IART', '', '', 'ICMT', 'IKEY', 'ICOP', 'IPRD', 'ICRD'],
-    vorbis: [
-      'TITLE',
-      'ARTIST',
-      'COMPOSER',
-      'LYRICIST',
-      'DESCRIPTION',
-      '',
-      'LICENSE',
-      'ALBUM',
-      'DATE',
-    ],
-    id3: ['TIT2', 'TPE1', 'TCOM', 'TEXT', 'COMM', '', 'TCOP', 'TALB', 'TDRC'],
-  }[kind]
+  const ids = TAG_IDS[kind]
   const values = [
     meta.title,
     joinList(artistNames(meta)),
@@ -58,9 +64,10 @@ function tagItems(meta: SoundTags, kind: Kind): Items {
 }
 
 const utf8 = (s: string) => new TextEncoder().encode(s)
-const ascii = (b: Uint8Array, at: number, n = 4) => String.fromCharCode(...b.subarray(at, at + n))
+export const ascii = (b: Uint8Array, at: number, n = 4) =>
+  String.fromCharCode(...b.subarray(at, at + n))
 
-function concat(parts: Uint8Array[]): Uint8Array {
+export function concat(parts: Uint8Array[]): Uint8Array {
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0))
   let at = 0
   for (const p of parts) {
@@ -70,9 +77,12 @@ function concat(parts: Uint8Array[]): Uint8Array {
   return out
 }
 
-/** WAV: a `LIST` chunk of type `INFO` appended, the RIFF size grown */
-function wavTags(wav: Uint8Array, tags: SoundTags): Uint8Array {
-  const subchunks = tagItems(tags, 'wav').map(([id, value]) => {
+/**
+ * WAV: a `LIST` chunk of type `INFO` appended, the RIFF size grown; `kept`, whole subchunks
+ * of another program's, first
+ */
+export function wavTags(wav: Uint8Array, tags: SoundTags, kept: Uint8Array[] = []): Uint8Array {
+  const own = tagItems(tags, 'wav').map(([id, value]) => {
     const text = utf8(value)
     const size = text.length + 1
     const chunk = new Uint8Array(8 + size + (size % 2))
@@ -81,6 +91,8 @@ function wavTags(wav: Uint8Array, tags: SoundTags): Uint8Array {
     chunk.set(text, 8)
     return chunk
   })
+  const subchunks = [...kept, ...own]
+  if (!subchunks.length) return wav
   const body = concat([utf8('INFO'), ...subchunks])
   const list = new Uint8Array(8 + body.length)
   list.set(utf8('LIST'))
@@ -92,10 +104,13 @@ function wavTags(wav: Uint8Array, tags: SoundTags): Uint8Array {
   return out
 }
 
-/** the Vorbis comment structure (vendor, then `KEY=value` items), shared by FLAC and Opus */
-function vorbisComments(tags: SoundTags): Uint8Array {
+/**
+ * the Vorbis comment structure (vendor, then `KEY=value` items), shared by FLAC and Opus;
+ * `kept`, another program's items, first
+ */
+function vorbisComments(tags: SoundTags, kept: Uint8Array[] = []): Uint8Array {
   const vendor = utf8('GladOffice')
-  const items = tagItems(tags, 'vorbis').map(([id, value]) => utf8(`${id}=${value}`))
+  const items = [...kept, ...tagItems(tags, 'vorbis').map(([id, value]) => utf8(`${id}=${value}`))]
   const u32 = (n: number) => {
     const b = new Uint8Array(4)
     new DataView(b.buffer).setUint32(0, n, true)
@@ -109,8 +124,11 @@ function vorbisComments(tags: SoundTags): Uint8Array {
   ])
 }
 
-/** FLAC: a VORBIS_COMMENT block right after STREAMINFO (an old one replaced) */
-function flacTags(flac: Uint8Array, tags: SoundTags): Uint8Array {
+/**
+ * FLAC: a VORBIS_COMMENT block right after STREAMINFO (an old one replaced; none when there
+ * is nothing to write); `kept`, another program's comment items, first
+ */
+export function flacTags(flac: Uint8Array, tags: SoundTags, kept: Uint8Array[] = []): Uint8Array {
   const blocks: { type: number; body: Uint8Array }[] = []
   let at = 4
   for (;;) {
@@ -122,7 +140,8 @@ function flacTags(flac: Uint8Array, tags: SoundTags): Uint8Array {
     at += 4 + size
     if (head & 0x80) break
   }
-  blocks.splice(1, 0, { type: 4, body: vorbisComments(tags) })
+  if (kept.length || tagItems(tags, 'vorbis').length)
+    blocks.splice(1, 0, { type: 4, body: vorbisComments(tags, kept) })
   const parts = [flac.subarray(0, 4)]
   blocks.forEach((block, i) => {
     const head = new Uint8Array(4)
@@ -168,25 +187,37 @@ function opusTags(ogg: Uint8Array, tags: SoundTags): Uint8Array {
   return concat([ogg.subarray(0, second), page, ogg.subarray(end)])
 }
 
-/** ID3v2.4, UTF-8 text frames and a COMM, before the MP3 frames */
-function id3Tags(mp3: Uint8Array, tags: SoundTags): Uint8Array {
+/** an ID3v2.4 frame of another program's, its flags and body as they were */
+export type Id3Frame = { id: string; flags: Uint8Array; body: Uint8Array }
+
+/**
+ * ID3v2.4, UTF-8 text frames and a COMM, before the MP3 frames (no tag when there is nothing
+ * to write); `kept`, another program's frames, first
+ */
+export function id3Tags(mp3: Uint8Array, tags: SoundTags, kept: Id3Frame[] = []): Uint8Array {
   const syncsafe = (n: number) =>
     Uint8Array.of((n >> 21) & 0x7f, (n >> 14) & 0x7f, (n >> 7) & 0x7f, n & 0x7f)
-  const frames = tagItems(tags, 'id3').map(([id, value]) => {
+  const frame = ({ id, flags, body }: Id3Frame) =>
+    concat([utf8(id), syncsafe(body.length), flags, body])
+  const own = tagItems(tags, 'id3').map(([id, value]) =>
     // encoding 3 (UTF-8); a comment has its language and an empty description first
-    const body =
-      id === 'COMM'
-        ? concat([Uint8Array.of(3), utf8('XXX'), Uint8Array.of(0), utf8(value)])
-        : concat([Uint8Array.of(3), utf8(value)])
-    return concat([utf8(id), syncsafe(body.length), Uint8Array.of(0, 0), body])
-  })
+    frame({
+      id,
+      flags: Uint8Array.of(0, 0),
+      body:
+        id === 'COMM'
+          ? concat([Uint8Array.of(3), utf8('XXX'), Uint8Array.of(0), utf8(value)])
+          : concat([Uint8Array.of(3), utf8(value)]),
+    }),
+  )
+  const frames = [...kept.map(frame), ...own]
   const body = concat(frames)
   const header = concat([utf8('ID3'), Uint8Array.of(4, 0, 0), syncsafe(body.length)])
   // an ID3v2 tag the file has already goes: one tag, ours
   let start = 0
   if (ascii(mp3, 0, 3) === 'ID3')
     start = 10 + ((mp3[6]! << 21) | (mp3[7]! << 14) | (mp3[8]! << 7) | mp3[9]!)
-  return concat([header, body, mp3.subarray(start)])
+  return frames.length ? concat([header, body, mp3.subarray(start)]) : mp3.subarray(start)
 }
 
 /** The sound file with the tags written in its own format's way; unchanged with no tag. */
