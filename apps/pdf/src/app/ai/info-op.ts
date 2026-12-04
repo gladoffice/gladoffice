@@ -4,6 +4,7 @@
  * Agents; docs/spec/pdf-agent.md, Info), the same for the in-app agent and the command line.
  */
 import type { AgentToolDef } from '@gladoffice/platform';
+import type { JsonSchema } from '@gladoffice/platform/op-catalog';
 import { infoOpError, infoOpSchema, type InfoOpOptions } from '@gladoffice/gladformat/metadata-op';
 import { PDF_INFO_FIELDS, type PdfInfo } from '../../engine/pdfium/info';
 
@@ -19,14 +20,36 @@ const OPTIONS: InfoOpOptions = {
       : undefined,
 };
 
+const ANNOTATIONS = new Set(['description', 'pattern', 'maxLength', 'maxItems']);
+
+/** A field's schema without its annotations, in its nested items and properties too. */
+function withoutAnnotations(schema: JsonSchema): JsonSchema {
+  const out: JsonSchema = {};
+  for (const [key, value] of Object.entries(schema)) {
+    if (ANNOTATIONS.has(key)) continue;
+    out[key] =
+      key === 'items'
+        ? withoutAnnotations(value as JsonSchema)
+        : key === 'properties'
+          ? Object.fromEntries(
+              Object.entries(value as Record<string, JsonSchema>).map(([name, field]) => [
+                name,
+                withoutAnnotations(field),
+              ]),
+            )
+          : value;
+  }
+  return out;
+}
+
 /** The tool: the op's fields without `op`. */
 export const PDF_INFO_TOOL: AgentToolDef = (() => {
   const { properties, ...schema } = infoOpSchema(OPTIONS);
   const { op: _op, ...fields } = properties!;
   // within the manifest's byte budget: the description says what the fields' own would, and
-  // the patterns and limits are checked by infoOpError
-  const bare = JSON.parse(JSON.stringify(fields), (key, value) =>
-    ['description', 'pattern', 'maxLength', 'maxItems'].includes(key) ? undefined : value,
+  // the patterns and limits are checked by infoOpError; annotations go, property names stay
+  const bare = Object.fromEntries(
+    Object.entries(fields).map(([name, schema]) => [name, withoutAnnotations(schema)]),
   ) as typeof fields;
   return {
     name: PDF_INFO_OP,

@@ -17736,6 +17736,9 @@
           "creator": {
             "type": "string"
           },
+          "description": {
+            "type": "string"
+          },
           "keywords": {
             "items": {
               "type": "string"
