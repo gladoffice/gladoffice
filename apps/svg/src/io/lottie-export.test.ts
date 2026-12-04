@@ -8,6 +8,7 @@ import {
   createImage,
   createPath,
   createRect,
+  createShape,
   createText,
 } from '../model/factories'
 import type { AnimTrack, Project, SceneNode } from '../model/types'
@@ -491,5 +492,23 @@ describe('exportLottie', () => {
     const innerItems = shapes[0].it as Array<Record<string, unknown>>
     expect(innerItems.map((item) => item.nm)).toEqual(['D', 'C', 'Inner Transform'])
     expect(innerItems.at(-1)!.ty).toBe('tr')
+  })
+
+  it('a gallery ring keeps its hole: each subpath, filled even-odd', () => {
+    const ring = createShape({
+      id: 'ring',
+      name: 'Ring',
+      shapeId: 'donut',
+      width: 100,
+      height: 100,
+      d: 'M0 50A50 50 0 1 1 100 50A50 50 0 1 1 0 50ZM25 50A25 25 0 1 0 75 50A25 25 0 1 0 25 50Z',
+      attrs: { 'fill-rule': 'evenodd' },
+      fill: { kind: 'solid', color: '#336699' },
+    })
+    const result = exportLottie(project([ring]))
+    const shapes = exportedLayers(project([ring]))[0]!.shapes as Array<Record<string, unknown>>
+    expect(shapes.filter((shape) => shape.ty === 'sh')).toHaveLength(2)
+    expect(shapes.find((shape) => shape.ty === 'fl')).toMatchObject({ r: 2 })
+    expect(result.warnings).toEqual([])
   })
 })

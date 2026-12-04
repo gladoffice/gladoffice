@@ -15,7 +15,8 @@ const n = (value: number) => String(Math.round(value * 1000) / 1000)
 
 /** The attributes that carry a shape's parameters. */
 export function shapeMarkupAttributes(node: ShapeNode): Record<string, string> {
-  const adjust = Object.entries(node.adjust ?? {})
+  // in key order, as the model's JSON writes them, so a clean save matches its markup
+  const adjust = Object.entries(node.adjust ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
   return {
     [SHAPE]: node.shapeId,
     [SIZE]: `${n(node.width)} ${n(node.height)}`,
@@ -34,7 +35,9 @@ function readAdjust(value: string | undefined): Record<string, number> | null | 
   for (const pair of value.split(';')) {
     const [key, number] = pair.split('=')
     if (!key || !/^[A-Za-z]\w*$/.test(key) || !number || !NUMBER.test(number)) return null
-    adjust[key] = Number(number)
+    const parsed = Number(number)
+    if (!Number.isFinite(parsed)) return null
+    adjust[key] = parsed
   }
   return adjust
 }
@@ -47,12 +50,13 @@ export function shapeFromPath(node: SceneNode): SceneNode {
   if (node.type !== 'path') return node
   const attrs = node.attrs ?? {}
   const shapeId = attrs[SHAPE]
+  if (!shapeId || !ID.test(shapeId)) return node
   const size = attrs[SIZE]?.trim().split(/\s+/)
-  const adjust = readAdjust(attrs[ADJUST])
-  if (!shapeId || !ID.test(shapeId) || size?.length !== 2 || adjust === null) return node
-  if (!size.every((part) => NUMBER.test(part))) return node
+  if (size?.length !== 2 || !size.every((part) => NUMBER.test(part))) return node
   const [width, height] = size.map(Number) as [number, number]
-  if (!(width > 0 && height > 0)) return node
+  if (!(width > 0 && height > 0 && Number.isFinite(width) && Number.isFinite(height))) return node
+  const adjust = readAdjust(attrs[ADJUST])
+  if (adjust === null) return node
   const { [SHAPE]: _shape, [SIZE]: _size, [ADJUST]: _adjust, ...rest } = attrs
   const { attrs: _attrs, type: _type, ...base } = node
   return {

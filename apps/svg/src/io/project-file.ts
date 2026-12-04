@@ -27,8 +27,16 @@ import { isSafeImageHref, isUnsafeAttribute, sanitizeMarkup } from './svg-preser
 
 type JsonObject = Record<string, unknown>
 const SVG_FORMAT = 'glad-svg'
-/** the model's version this editor reads and writes (docs/spec/svg-editor.md, Model version) */
-export const SVG_VERSION = { format: SVG_FORMAT, schema: 1, minor: 0 } as const
+/**
+ * the model's version this editor reads, and the newest it writes (docs/spec/svg-editor.md,
+ * Model version): minor 1 has gallery shape layers
+ */
+export const SVG_VERSION = { format: SVG_FORMAT, schema: 1, minor: 1 } as const
+
+/** The lowest minor that holds `project`, so a file without the newer parts stays readable. */
+function minorFor(project: Project): number {
+  return Object.values(project.nodes).some((node) => node.type === 'shape') ? 1 : 0
+}
 
 interface WarningList {
   legacy: string[]
@@ -145,6 +153,12 @@ function stringAt(value: unknown, path: string): string {
 function numberAt(value: unknown, path: string): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) fail(`${path} must be a finite number`)
   return value
+}
+
+function positiveAt(value: unknown, path: string): number {
+  const number = numberAt(value, path)
+  if (number <= 0) fail(`${path} must be greater than zero`)
+  return number
 }
 
 function booleanAt(value: unknown, path: string): boolean {
@@ -406,8 +420,8 @@ function readNodeShape(value: unknown, path: string, warnings: WarningList): Sce
       ...base,
       type,
       shapeId: stringAt(object.shapeId, `${path}.shapeId`),
-      width: numberAt(object.width, `${path}.width`),
-      height: numberAt(object.height, `${path}.height`),
+      width: positiveAt(object.width, `${path}.width`),
+      height: positiveAt(object.height, `${path}.height`),
       ...(adjust
         ? {
             adjust: Object.fromEntries(
@@ -759,10 +773,11 @@ function validateBones(project: Project): Project {
 
 export function serializeProject(project: Project, layout?: JsonLinesLayout): string {
   const { schema, ...fields } = project
+  const minor = minorFor(project)
   const model = {
     format: SVG_FORMAT,
     schema,
-    ...(SVG_VERSION.minor > 0 ? { minor: SVG_VERSION.minor } : {}),
+    ...(minor > 0 ? { minor } : {}),
     ...fields,
   }
   return layout ? formatJsonLines(model, layout) : JSON.stringify(model)

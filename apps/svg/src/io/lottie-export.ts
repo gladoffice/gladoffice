@@ -140,7 +140,10 @@ function pointShape(points: Vec2[], closed: boolean): JsonObject {
   })
 }
 
-function shapeItem(node: SceneNode, context: ExportContext): JsonObject | null {
+function shapeItem(
+  node: SceneNode,
+  context: ExportContext,
+): JsonObject | JsonObject[] | null {
   if (node.type === 'rect') {
     return {
       ty: 'rc',
@@ -203,7 +206,19 @@ function shapeItem(node: SceneNode, context: ExportContext): JsonObject | null {
       ks: pathProperty(node, context),
     }
   }
-  // a gallery shape is its outline (docs/spec/svg-editor.md, Basic shapes)
+  // a gallery shape is its outline (docs/spec/svg-editor.md, Basic shapes); a ring's hole is
+  // its second subpath, one `sh` each, which the layer's fill paints together
+  const subpaths = node.type === 'shape' ? (pathDataToCubicPaths(node.d) ?? []) : []
+  if (node.type === 'shape' && subpaths.length > 1) {
+    return subpaths.map((subpath, index) => ({
+      ty: 'sh',
+      d: 1,
+      nm: node.name,
+      mn: 'gladoffice:path',
+      ...(index === 0 ? { smId: node.id } : {}),
+      ks: { a: 0, k: shapeFromCubic(subpath) },
+    }))
+  }
   if (node.type === 'shape') {
     return {
       ty: 'sh',
@@ -299,7 +314,9 @@ function gradientItem(
 
 function fillItem(node: SceneNode, context: ExportContext): JsonObject | null {
   const gradient = gradientItem(node.fill, 'fill', node, context)
-  if (gradient) return { ty: 'gf', nm: `${node.name} Fill`, r: 1, ...gradient }
+  // Lottie's fill rule: 1 non-zero, 2 even-odd
+  const r = node.attrs?.['fill-rule'] === 'evenodd' ? 2 : 1
+  if (gradient) return { ty: 'gf', nm: `${node.name} Fill`, r, ...gradient }
   const color = solidPaint(node.fill, 'fill', node, context)
   if (!color) return null
   return {
@@ -307,7 +324,7 @@ function fillItem(node: SceneNode, context: ExportContext): JsonObject | null {
     nm: `${node.name} Fill`,
     c: colorProperty(node, 'fillColor', color, context),
     o: { a: 0, k: color.a * 100 },
-    r: 1,
+    r,
   }
 }
 
@@ -366,7 +383,7 @@ function shapeContents(node: SceneNode, context: ExportContext): JsonObject[] {
   const geometry = shapeItem(node, context)
   if (!geometry) return []
   // The first item is on top in Lottie: the stroke goes before the fill so it covers it.
-  const result = [geometry]
+  const result = Array.isArray(geometry) ? geometry : [geometry]
   const fill = fillItem(node, context)
   const stroke = strokeItem(node, context)
   if (stroke) result.push(stroke)

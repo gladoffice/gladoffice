@@ -112,6 +112,51 @@ describe('gallery shapes', () => {
     expect(shapeHandles(newShapeNode('heart', { x: 0, y: 0, width: 50, height: 50 }))).toEqual([])
   })
 
+  it('a skewed shape covers the same box once its scale is baked', () => {
+    const shape = newShapeNode('rounded-rect', { x: 100, y: 100, width: 80, height: 40 })
+    const scaled: ShapeNode = {
+      ...shape,
+      transform: { ...shape.transform, rotation: 30, skewX: 20, scaleX: 2, scaleY: 0.5 },
+    }
+    const baked = bakeShapeScale(scaled)
+    expect(baked).toMatchObject({ width: 160, height: 20 })
+    for (const [u, v] of [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ] as const) {
+      const before = applyMatrix(matrixForTransform(scaled.transform), { x: u * 80, y: v * 40 })
+      const after = applyMatrix(matrixForTransform(baked.transform), { x: u * 160, y: v * 20 })
+      expect(after.x).toBeCloseTo(before.x)
+      expect(after.y).toBeCloseTo(before.y)
+    }
+  })
+
+  it('a name that is no entry of the gallery has no handles', () => {
+    // an inherited property name is no shape
+    const shape = {
+      ...newShapeNode('arrow-right', { x: 0, y: 0, width: 10, height: 10 }),
+      shapeId: 'constructor',
+    }
+    expect(shapeHandles(shape)).toEqual([])
+    expect(adjustFromHandle(shape, 'adj1', { x: 0, y: 0 })).toBeNull()
+    expect(redrawShape(shape, { width: 20 })).toBe(shape)
+  })
+
+  it('another shape with its own adjustments keeps them', () => {
+    const heart = newShapeNode('heart', { x: 0, y: 0, width: 50, height: 50 })
+    const rounded = redrawShape(heart, { shapeId: 'rounded-rect', adjust: { adj: 50000 } })
+    expect(rounded.adjust).toEqual({ adj: 50000 })
+    expect(rounded.d).toBe(shapeOutline('rounded-rect', 50, 50, { adj: 50000 }).d)
+    // without adjustments the old shape's go
+    const arrow = newShapeNode('arrow-right', { x: 0, y: 0, width: 50, height: 50 })
+    const moved = redrawShape(redrawShape(arrow, { adjust: { adj1: 1, adj2: 2 } }), {
+      shapeId: 'heart',
+    })
+    expect(moved.adjust).toBeUndefined()
+  })
+
   it('a shape this gallery does not know keeps its outline', () => {
     const shape = {
       ...newShapeNode('rect', { x: 0, y: 0, width: 10, height: 10 }),

@@ -55,10 +55,50 @@ describe('shape layers in the file', () => {
   })
 
   it('a path whose shape attributes are broken stays a plain path', () => {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M0 0H10V10Z" data-gladoffice-shape="star-5" data-gladoffice-shape-size="ten 10"/></svg>`
-    const { project } = importSvg(svg)
-    const node = Object.values(project.nodes)[0]!
+    const path = (attributes: string) =>
+      Object.values(
+        importSvg(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M0 0H10V10Z" ${attributes}/></svg>`,
+        ).project.nodes,
+      )[0]!
+    const node = path('data-gladoffice-shape="star-5" data-gladoffice-shape-size="ten 10"')
     expect(node.type).toBe('path')
     expect(node.attrs?.['data-gladoffice-shape']).toBe('star-5')
+    // a size beyond the numbers, a zero size or an adjustment beyond the numbers
+    const huge = `1${'0'.repeat(400)}`
+    for (const attributes of [
+      `data-gladoffice-shape="star-5" data-gladoffice-shape-size="${huge} 10"`,
+      'data-gladoffice-shape="star-5" data-gladoffice-shape-size="0 10"',
+      `data-gladoffice-shape="arrow-right" data-gladoffice-shape-size="10 10" data-gladoffice-shape-adjust="adj1=${huge}"`,
+    ])
+      expect(path(attributes).type, attributes).toBe('path')
+  })
+
+  it('a file with a shape layer is marked as the newer model it is', () => {
+    // an older editor that cannot read a shape layer opens such a file read-only
+    const text = serializeSvgFile(withShape(arrow()))
+    expect(text).toMatch(/"format":\s*"glad-svg",\s*"schema":\s*1,\s*"minor":\s*1/)
+    expect(serializeSvgFile(createBlankProject())).not.toMatch(/"minor"/)
+  })
+
+  it('a model shape with no size or a size beyond the numbers does not open', () => {
+    const text = serializeSvgFile(withShape(arrow()))
+    for (const broken of [
+      text.replace(/"width":\s*200/, '"width": 0'),
+      text.replace(/"adj1":\s*40000/, '"adj1": "wide"'),
+    ]) {
+      expect(broken).not.toBe(text)
+      // the model is refused, the drawing opens from its markup
+      expect(readSvgFile(broken, 'arrow.svg').fromMetadata).toBe(false)
+    }
+  })
+
+  it('a clean save of adjustments in any order matches its markup', () => {
+    const shape = redrawShape(arrow(), { adjust: { adj2: 30000, adj1: 40000 } })
+    const text = serializeSvgFile(withShape(shape))
+    expect(text).toContain('data-gladoffice-shape-adjust="adj1=40000;adj2=30000"')
+    const opened = readSvgFile(text, 'arrow.svg')
+    expect(opened.fromMetadata).toBe(true)
+    expect(opened.markupDiffers).toBe(false)
   })
 })

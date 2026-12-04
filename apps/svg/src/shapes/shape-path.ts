@@ -15,7 +15,7 @@ import {
   shapeById,
   shapeGeometry,
 } from '@gladoffice/artboard/data/shapes'
-import { parsePathData } from '../engine/path'
+import { scalePath } from '@gladoffice/artboard/utils/pathCommands'
 import { DEFAULT_STROKE, createShape } from '../model/factories'
 import { compensateTransformForAnchor } from '../model/geometry'
 import type { Paint, ShapeNode, Stroke, Vec2 } from '../model/types'
@@ -25,30 +25,9 @@ export { SHAPE_ID_NOTE, isShapeId, resolveShapeId }
 /** What a click inserts (docs/spec/svg-editor.md, Basic shapes). */
 export const DEFAULT_SHAPE_SIZE = 100
 
-const round = (value: number) => Math.round(value * 1000) / 1000
-
-/** Path data in a 0 0 100 100 view box scaled to `width` × `height` px. */
-function fromViewBox(d: string, width: number, height: number): string {
-  const segments = parsePathData(d)
-  if (!segments) return ''
-  const sx = width / 100
-  const sy = height / 100
-  return segments
-    .map(({ command, values }) => {
-      const upper = command.toUpperCase()
-      const out = values.map((value, index) => {
-        if (upper === 'H') return value * sx
-        if (upper === 'V') return value * sy
-        // rx ry rotation large sweep x y: the gallery's arcs are never turned
-        if (upper === 'A') {
-          if (index === 0 || index === 5) return value * sx
-          return index === 1 || index === 6 ? value * sy : value
-        }
-        return index % 2 === 0 ? value * sx : value * sy
-      })
-      return command + out.map(round).join(' ')
-    })
-    .join('')
+/** The yellow handles of a gallery entry with adjustments (never an inherited property name). */
+function adjustable(shapeId: string) {
+  return isShapeId(shapeId) && Object.hasOwn(ADJUSTABLE, shapeId) ? ADJUSTABLE[shapeId]! : null
 }
 
 /** The outline a shape draws at width × height px, in the layer's own coordinates. */
@@ -66,7 +45,8 @@ export function shapeOutline(
     ? (geometry.line ?? geometry.d)
     : geometry.d || geometry.line || ''
   return {
-    d: fromViewBox(source, w, h),
+    // the gallery draws in a 0 0 100 100 view box
+    d: scalePath(source, w / 100, h / 100),
     ...(geometry.fillRule ? { fillRule: geometry.fillRule } : {}),
   }
 }
@@ -150,10 +130,11 @@ export function redrawShape(
   if (!isShapeId(shapeId)) return node
   const width = Math.max(1, patch.width ?? node.width)
   const height = Math.max(1, patch.height ?? node.height)
+  // another shape takes the adjustments given with it, never the old shape's
   const adjust =
-    patch.adjust === null || (patch.shapeId && patch.shapeId !== node.shapeId)
+    patch.adjust === null
       ? undefined
-      : (patch.adjust ?? node.adjust)
+      : (patch.adjust ?? (shapeId === node.shapeId ? node.adjust : undefined))
   return {
     ...drawn(node, shapeId, width, height, adjust),
     transform: compensateTransformForAnchor(
@@ -167,10 +148,11 @@ export function redrawShape(
 /**
  * A resize by the selection handles (a transform scale) turned into a new width and height
  * with the outline drawn again; the scale becomes ±1 and the layer covers what the scaled
- * one covered.
+ * one covered. A skew comes before the scale (geometry.ts, matrixForTransform), so a
+ * skewed layer's angle changes with the ratio of its scales.
  */
 export function bakeShapeScale(node: ShapeNode): ShapeNode {
-  const { scaleX, scaleY, anchorX, anchorY, x, y } = node.transform
+  const { scaleX, scaleY, anchorX, anchorY, x, y, skewX } = node.transform
   const sx = Math.abs(scaleX)
   const sy = Math.abs(scaleY)
   if ((sx === 1 && sy === 1) || sx === 0 || sy === 0 || !isShapeId(node.shapeId)) return node
@@ -189,15 +171,23 @@ export function bakeShapeScale(node: ShapeNode): ShapeNode {
       anchorY: ay,
       scaleX: Math.sign(scaleX),
       scaleY: Math.sign(scaleY),
+      // S·K = S′·K′ with S′ = sign(S): tan k′ = tan k · |sx| / |sy|
+      ...(skewX
+        ? {
+            skewX:
+              (Math.atan((Math.tan((skewX * Math.PI) / 180) * sx) / sy) * 180) / Math.PI,
+          }
+        : {}),
     },
   }
 }
 
 /** The shape's yellow handles in its own px (none for a shape without adjustments). */
 export function shapeHandles(node: ShapeNode): Array<{ name: string } & Vec2> {
-  const values = adjustmentsOf(node.shapeId, node.adjust)
-  if (!values) return []
-  return ADJUSTABLE[node.shapeId]!.handles(values, node.width, node.height).map((handle) => ({
+  const def = adjustable(node.shapeId)
+  const values = def && adjustmentsOf(node.shapeId, node.adjust)
+  if (!def || !values) return []
+  return def.handles(values, node.width, node.height).map((handle) => ({
     name: handle.name,
     x: (handle.x / 100) * node.width,
     y: (handle.y / 100) * node.height,
@@ -210,8 +200,8 @@ export function adjustFromHandle(
   name: string,
   point: Vec2,
 ): Record<string, number> | null {
-  const def = ADJUSTABLE[node.shapeId]
-  const current = adjustmentsOf(node.shapeId, node.adjust)
+  const def = adjustable(node.shapeId)
+  const current = def && adjustmentsOf(node.shapeId, node.adjust)
   if (!def || !current) return null
   const values = def.move
     ? def.move(name, point.x, point.y, node.width, node.height, current)
