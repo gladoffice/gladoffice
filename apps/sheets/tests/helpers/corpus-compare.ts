@@ -25,7 +25,7 @@ interface RangeResult {
   }>
 }
 
-export interface Snapshot {
+interface Snapshot {
   sheets: string[]
   cells: Map<string, Cells>
   truncated: boolean

@@ -14,7 +14,7 @@ import {
 
 const decoder = new TextDecoder()
 
-export type Entries = Record<string, Uint8Array>
+type Entries = Record<string, Uint8Array>
 
 /**
  * Text of every w:t, w:tab and break, in order; mc:Fallback duplicates are left out. Text
