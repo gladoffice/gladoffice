@@ -452,7 +452,11 @@ its data. A point filled with a picture (`dgm:spPr` `a:blipFill`) keeps that pic
 `r:embed` is read against the data part's own relationships (in either the transitional or
 the Strict relationship namespace), so the node shows it and an edited diagram saved as
 its shapes writes it. Acceptance: `a SmartArt node filled with a picture keeps its picture
-when the edited diagram saves as its shapes`.
+when the edited diagram saves as its shapes`. A picture written into a package that already
+holds the same bytes shares that part, whichever of `.jpg` and `.jpeg` each spells (the part
+keeps its name and the content types stay as they were), so the picture keeps its part name
+too (`a JPEG written as .jpg reuses the same picture stored as .jpeg, content types
+untouched`).
 
 ### Animations
 
