@@ -150,7 +150,7 @@ describe('music command', () => {
     expect(r.code).toBe(0)
     const ok = r.json()
     expect(ok.summary).toContain('song.gladmusic')
-    expect(ok.summary).toContain('100 BPM, C major, 4/4')
+    expect(ok.summary).toMatch(/", 100 BPM, C major, 4\/4/)
     expect(ok.detail.text).toBe(scoreText(parseMusicFile(readFileSync(path))))
     expect(ok.detail).toMatchObject({ sections: 1, bars: 8, tracks: 7, issues: 0 })
     const human = await run(['music', 'read', path, '--section', 'a'], { cwd: dir, env })
