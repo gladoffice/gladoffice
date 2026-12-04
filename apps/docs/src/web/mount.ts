@@ -69,13 +69,8 @@ import { readDocxPartBase64 } from '@gladoffice/docx-engine'
 import { setDocsAltChunkHtmlConverter } from '../renderer/parse-off-thread'
 import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
-import {
-  DOCS_EXPORT_FORMATS,
-  GLADDOC_FOLDER,
-  docsSaveFormats,
-  encodeDocsAs,
-  savedName,
-} from './save-as'
+import { DOCS_EXPORT_FORMATS, GLADDOC_FOLDER, docsSaveFormats } from './save-as'
+import { captureAs, type CaptureAsMount } from './capture-as'
 import type { DecryptedDocx } from './docx-crypto'
 
 /** An OLE compound file: for a Word name, an encrypted package (or a misnamed .doc). */
@@ -674,73 +669,20 @@ export async function mountEditor(
     }
     window.addEventListener('gladoffice-saving', saving)
     cleanups.push(() => window.removeEventListener('gladoffice-saving', saving))
-    /**
-     * Save As in another format (docs/spec/docs-format-entry.md): the current document
-     * encoded as `target`. Nothing is remembered for adoption: the shell reopens the
-     * saved file (or keeps this tab, for a text type written as a copy), and an
-     * acknowledgement in another format never relabels this session.
-     */
-    async function captureAs(
-      target: NonNullable<ReturnType<typeof docsFormatForName>>,
-      keepAlive?: () => void,
-    ) {
-      await waitUntilReady()
-      if (disposed || !controller) throw closedError()
-      flushSync(() => window.dispatchEvent(new Event('ai-docs-commit-tables')))
-      const owner = controller.doc?.parsed
-      const name = savedName(
-        session.file ? session.name : (controller.doc?.fileName ?? session.name),
-        target,
-      )
-      const encoded = await encodeDocsAs(target, {
-        title: name.replace(/\.[^.]+$/, ''),
-        docx: async () =>
-          isDocsFamily(sourceFormat) &&
-          session.file &&
-          !controller!.hasUnsavedChanges &&
-          !encryption
-            ? session.file.bytes
-            : (await controller!.serializeDocument()).bytes,
-        document: () => controller!.editor.getJSON(),
-        styles: () => controller!.ribbonStyles,
-        convert: (format, bytes) =>
-          convert(
-            {
-              direction: 'export',
-              format,
-              bytes,
-              isCurrent: () => !disposed && controller?.doc?.parsed === owner,
-            },
-            true,
-            keepAlive,
-          ),
-      }).catch((error: unknown) => {
-        throw localized(error)
-      })
-      if (disposed) throw closedError()
-      reportFormat(encoded.diagnostics)
-      // the shell reopens the tab on the saved file or writes a copy: the notes travel
-      // with the capture and the shell shows them
-      const notes = encoded.diagnostics.length
-        ? [
-            translate(currentLanguage, 'appDocsFormatWarning', {
-              details: diagnosticDetails(encoded.diagnostics),
-            }),
-          ]
-        : []
-      let bytes = encoded.bytes
-      if (encryption && isDocsFamily(target)) bytes = await encryption.encrypt(bytes)
-      else if (encryption)
-        notes.push(translate(currentLanguage, 'appDocsSavedWithoutPassword', { format: target }))
-      if (disposed) throw closedError()
-      return {
-        id: session.id,
-        name,
-        bytes: bytes.slice(),
-        mimeType: docsMimeType(target),
-        lastModified: Date.now(),
-        ...(notes.length ? { notices: notes } : {}),
-      }
+    // Save As in another format (capture-as.ts) reads the mount's state through getters
+    const captureAsMount: CaptureAsMount = {
+      session,
+      sourceFormat,
+      controller: () => controller,
+      disposed: () => disposed,
+      encryption: () => encryption,
+      language: () => currentLanguage,
+      waitUntilReady,
+      closedError,
+      localized,
+      reportFormat,
+      diagnosticDetails,
+      convert,
     }
     async function captureCurrent(
       background = false,
@@ -760,7 +702,8 @@ export async function mountEditor(
         throw new Error(
           translate(currentLanguage, 'appDocsSaveAsUnsupported', { format: String(format) }),
         )
-      if (!background && target !== sourceFormat) return captureAs(target, keepAlive)
+      if (!background && target !== sourceFormat)
+        return captureAs(captureAsMount, target, keepAlive)
       await waitUntilReady()
       if (disposed || !controller) throw closedError()
       if (markdown) {
@@ -846,7 +789,10 @@ export async function mountEditor(
           : (await controller.serializeDocument({ embedFonts: false })).bytes
       },
     })
-    cleanups.push(() => bindFontEmbedding(null), () => setGitFileInfo(null))
+    cleanups.push(
+      () => bindFontEmbedding(null),
+      () => setGitFileInfo(null),
+    )
     const handle: EditorHandle = {
       get agent() {
         return agent?.surface
