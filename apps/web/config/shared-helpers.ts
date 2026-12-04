@@ -84,15 +84,13 @@ export function editorControlChunk(path: string): string | undefined {
     return 'agent-panel-pdf-presets'
   // The SVG editor's motion library (svg-asset-library.md, 10) joins the Bones panel's chunk:
   // the panel's Motion menu, the frame sequence export and the agent's animation checks load
-  // it on use, never the editor's first open. The path flattener it draws feet with joins the
-  // `region` chunk, which the booleans, offsets and Lottie import share.
+  // it on use, never the editor's first open.
   if (
     /\/apps\/svg\/src\/(?:components\/BonesPanel\/(?:BonesPanel|MotionMenu)\.svelte(?:\?|$)|library\/(?:motion|clips)\.ts$)/.test(
       path,
     )
   )
     return 'BonesPanel'
-  if (/\/apps\/svg\/src\/engine\/(?:region|flatten)\.ts$/.test(path)) return 'region'
 }
 
 /**
