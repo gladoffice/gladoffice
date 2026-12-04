@@ -333,7 +333,9 @@ working folder, which for an AppImage is a mount point). The first of these that
    no file system call. A package folder the user opened counts as granted itself; a file
    inside it is no exact grant, so its Save As starts in the last folder. A drive letter
    mapped to a network share cannot be told from a local one by its text: such a path
-   passes when the user opened or saved it there. The suggested file name reaches the
+   passes when the user opened or saved it there, and that is accepted (owner decision,
+   2026-12-03): the hint is only used for a path the user already opened or saved, so the
+   share was already contacted by the user's own action. The suggested file name reaches the
    dialog only as a plain name (no folder separator, not `.` or `..`); any other is
    dropped, since the dialogs look the name up beside the start folder.
 2. **The last folder** the user saved into or opened from in this app. The app keeps it as
