@@ -1244,7 +1244,7 @@ preview worker, within its gzip budget`.
   plain JavaScript.
 - **Links to addresses** (owner decision, 2026-10-29; clicks amended 2026-11-20). In the app
   and in the static pages we ship, every control whose action is to go to an address (a
-  route such as `#/settings`, `#/music-library` or `#/templates/<id>`, a site page, another
+  route such as `#/settings`, `#/music-lib` or `#/templates/<id>`, a site page, another
   site) is an `<a href>` to that address, so it can be copied as a link. In the app a plain
   primary click may keep the in-app behaviour (a dialog over the current view, the shell's
   own navigation; `plainClick`, `packages/ui/src/plain-click.ts`). The other clicks follow

@@ -67,7 +67,7 @@ hint and no way to choose its size.
   Open into this tab: the shell's `open-here` request; the first file chosen takes this blank
   tab's place, never a second tab beside it; Settings opened while the file is read closes
   first, so the picture shows at its own address, review round 4), **Image library** (the shell's image library in
-  its **New file** mode for this tab, `#/pictures?new=<tabId>`: the card means the tab is
+  its **New file** mode for this tab, `#/image-lib?new=<tabId>`: the card means the tab is
   blank, so the chosen picture **replaces** this blank tab's document and becomes its image at
   the picture's own size, never a second tab and never a layer on the blank sheet; owner
   decisions, 2026-12-03, which replaced the card's Paste button, while Edit › Paste stays;
@@ -1270,13 +1270,13 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
   (`#/new/image?library`, below), whose choice becomes that new image. It replaced the
   former "Open from image library" row next to Open.
 - **Since 2026-11-18** New from image library… and Home's count open the shell's image
-  library at `#/pictures` (libraries.md); New from image library… opens it at
-  `#/pictures?new=<tabId>` and a chosen picture follows its rule (3): applied in an empty
+  library at `#/image-lib` (libraries.md); New from image library… opens it at
+  `#/image-lib?new=<tabId>` and a chosen picture follows its rule (3): applied in an empty
   tab, a new tab beside one with content (never a question, since 2026-12-03). The two items
   here describe the earlier flow.
 - **Since 2026-12-03** (owner decision) the editor has **no browser of its own**: Insert from
   image library and the library button open the shell's image library at
-  `#/pictures?insert=<tabId>` (`EditorContext.openLibrary('pictures', { insert: true })`;
+  `#/image-lib?insert=<tabId>` (`EditorContext.openLibrary('pictures', { insert: true })`;
   libraries.md, 3 and 5), whose mode dropdown starts on Insert into this tab. The chosen
   picture comes back as `insertLibraryItem`, is decoded, and is placed as below by the step
   the shell runs while the file is writable (libraries.md, 3, One write gate; acceptance `a

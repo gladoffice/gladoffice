@@ -40,7 +40,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [pptx-3d.md](pptx-3d.md)                       | PowerPoint 365 3D models: am3d:model3d, the GLB part, open and save, camera mapping                               |
 | [scene3d-embed.md](scene3d-embed.md)           | 3D models in Slides and Design: the model3d element, poster, orbit, PowerPoint, AI ops                            |
 | [docs-model3d.md](docs-model3d.md)             | 3D models in Docs: a picture with its model beside it, Word's am3d, Turn, ops                                     |
-| [libraries.md](libraries.md)                   | Libraries everywhere: addresses, entry points, the choose rule, insert mode, sound effects library                |
+| [libraries.md](libraries.md)                   | Libraries everywhere: addresses, entry points, the choose rule, insert mode, sound library                        |
 | [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                            |
 | [author-names.md](author-names.md)             | Claude model names as authors (family, version, effort), the `check:author-names` guard                           |
 | [assets-sources.md](assets-sources.md)         | Approved content sources for music, sounds and pictures, their conditions, the `check:asset-sources` guard        |

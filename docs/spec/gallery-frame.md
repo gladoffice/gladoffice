@@ -9,7 +9,7 @@ categories, search and filters along the top, the same card grid and the same lo
 three share one frame; none of them copies it. The template gallery looks and behaves
 exactly as before (its unit tests, E2E and the visual-diff harness are unchanged).
 
-Since 2026-11-18 the image library, the SVG assets and the new sound effects library are
+Since 2026-11-18 the image library, the SVG assets and the new sound library are
 shell libraries with addresses of their own, held by one dialog (libraries.md); the frame
 below is unchanged.
 
@@ -86,8 +86,25 @@ image-editor.md, Image library, changes as follows; everything else there stays.
 - **The rail:** the 14 subject groups (the picture index's groups, their names in the
   interface language), each with its count; All first. Choosing one keeps the pictures
   whose subject is in that group (the subject chips go: the rail replaces them).
-- **The top bar:** the search box, then **Kind**, **Orientation**, **Type** (selects), the twelve
-  **colour** swatches and **Transparent background** (toggle), as before.
+- **The top bar:** the search box, then **Asset**, **Orientation**, **Type** (selects), **Color**
+  (a dropdown) and **Transparent background** (toggle). Each select says what it filters in
+  its default option (owner decision, 2026-12-04): **All assets** (the kind select, formerly
+  All), **Any orientation** (formerly Any) and **All types** (the image type, formerly Any);
+  their hidden labels (the accessible name and the tooltip) are **Asset**, **Orientation**
+  and **Type**.
+- **Color** (owner decision, 2026-12-04, replacing the row of twelve swatch buttons): the
+  shared colour filter `@gladoffice/ui/svelte/GalleryColorSelect.svelte`, a dropdown in the
+  look of the other filters (the shared `MenuSelect` with the gallery chip look: the same
+  border, radius, padding, type and chevron as `GalleryFilterSelect`). Its first option is
+  **Any color**; then the twelve colours, each a swatch (a small circle drawn in a typical
+  shade of the colour, data, not chrome) and its name. Closed, it shows the choice: Any
+  color, or the chosen colour's swatch and name. Keyboard: Enter, Space or Arrow Down opens
+  it, the arrows, Home and End move, Enter picks, Escape closes, focus returns to the
+  trigger. Its hidden label is **Color**. Its strings (Color, Any color and the twelve
+  names) are a lazy dictionary of its own (`packages/ui/src/colour-names/`), the same in
+  every library, loaded with the library's view. The ids are the library's colour names
+  (`COLOUR_NAMES`, `@gladoffice/platform/picture-colours.mjs`); the choice is the address's
+  `color` (libraries.md, 1). Transparent background stays the toggle it was.
 - **Search:** as before (subject, style names, keywords, colour names, kind, in the
   interface language with English, through the lexicon).
 - **The grid:** `GalleryGrid` with denser columns (thumbnails at least 140px wide, two columns on phones), the
@@ -113,8 +130,12 @@ svg-editor.md, SVG assets, and svg-asset-library.md, 14, change as follows.
 - **The rail:** the eight categories (people, animals, objects, vehicles, buildings,
   nature, symbols, tiles), each with its count; All first.
 - **The top bar:** the search box, then **Style** (a select: All styles and the nine
-  styles, each only when some asset has it; shown when any asset has a style) and **Animated or rigged** (a toggle: the
-  assets that move or stand on a rig, `animated` or `rig` other than `none`).
+  styles, each only when some asset has it; shown when any asset has a style), **Color** (the
+  same colour dropdown as the image library's, owner decision 2026-12-04: Any color, then the
+  twelve colours; an asset matches a colour that is one of its main colours, the index's
+  `colours`, svg-asset-library.md, 14; a sample, which has none, matches only Any color) and
+  **Animated or rigged** (a toggle: the assets that move or stand on a rig, `animated` or
+  `rig` other than `none`).
 - **Search:** every word of the query in the names or tags, in the interface language
   with English as the fallback (as before).
 - **The grid:** `GalleryGrid` with denser columns (tiles at least 140px wide), pages of
@@ -135,7 +156,10 @@ category with its count`, `a category without an address is a button that choose
 button hides and shows its children`, `the search box clears with its clear button`,
 `the compact frame shows the categories as chips`, `the counts take the language's number
 format in the rail and the chips`; (`packages/ui/tests/GalleryGrid.test.ts`) `the grid
-asks for the next page as its end nears the viewport`; (`packages/ui/tests/ui-consistency.test.ts`) `a chip's label and count are not dimmed`.
+asks for the next page as its end nears the viewport`; (`packages/ui/tests/GalleryColorSelect.test.ts`)
+`the colour filter shows Any color, then a swatch and a name for each colour`, `the closed
+colour filter shows the chosen colour's swatch and name`, `the colour filter works from the
+keyboard`; (`packages/ui/tests/ui-consistency.test.ts`) `a chip's label and count are not dimmed`.
 
 Template gallery (existing, unchanged): `packages/artboard/src/gallery/filters.test.ts`,
 `packages/templates/src/gallery.integration.test.ts`; plus `the template gallery renders in
@@ -145,13 +169,15 @@ Image library (`packages/templates/src/picture-library.test.ts`): `browse keeps 
 subject group and counts every group for the other filters`; (`packages/image-editor/tests/library.test.ts`):
 `the library browser is a modal dialog of the gallery's size`, `the library rail lists the
 subject groups with their counts`, `choosing a group keeps its pictures`, `the kind,
-orientation, colour and transparent filters narrow the grid and the counts`, `Enter on a
+orientation, colour and transparent filters narrow the grid and the counts`, `the filters name
+what they filter in their default option`, `Enter on a
 picture chooses it`.
 
 SVG assets (`apps/svg/src/samples.test.ts`): `every asset has a category`, `every sample's
 category is one of the library's`; (`apps/svg/src/assets/AssetPicker.test.ts`): `the picker
 rail lists the categories with their counts`, `choosing a category keeps its assets`, `the
-style filter and the animated or rigged toggle narrow the grid and the counts`, `search
+style filter and the animated or rigged toggle narrow the grid and the counts`, `the colour
+filter keeps the assets of that colour`, `search
 matches names and tags in the interface language and English`, `Enter on a tile picks the
 asset`, `the compact picker shows the categories as chips`.
 

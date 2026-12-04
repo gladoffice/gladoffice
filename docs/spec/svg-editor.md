@@ -1372,7 +1372,7 @@ format: [svg-asset-library.md](svg-asset-library.md).
   the current tab (`SvgAssetsDialog.svelte`, loaded on use); choosing an asset opens it in
   a new SVG tab, named `<name in the reader's language>.svg`, whose first save asks where.
   The new link `#/new/svg?assets` opens the same dialog over Home.
-- **Since 2026-11-18** the dialog is the shell's SVG vector asset library at `#/svg-assets`
+- **Since 2026-11-18** the dialog is the shell's SVG asset library at `#/svg-lib`
   (libraries.md); File › New from asset… opens it with `new=` this tab and a chosen asset
   follows its rule (3).
 - **Since 2026-12-03** the library's mode dropdown (libraries.md, 3) can insert into any SVG
@@ -1395,7 +1395,7 @@ button opens the shell library to insert here` (`apps/svg/src/store/insert-asset
   E2E `svg: the library button sits right after quick access`
   (`e2e/web/quick-access.spec.ts`).
 - **Home:** the SVG Vector card's count reads "{n} assets" (`assetCount`) and is a link to
-  `#/svg-assets` (handled in-app on a plain click, `plainClick`); the count is every
+  `#/svg-lib` (handled in-app on a plain click, `plainClick`); the count is every
   asset the picker offers, the samples plus the library (`SVG_ASSET_COUNT`: the manifest's
   length plus the library index's, which the build reads into
   `GLADOFFICE_SVG_LIBRARY_COUNT`, so every import and fetch shows on the next build or dev

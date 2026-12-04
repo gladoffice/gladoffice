@@ -494,7 +494,7 @@ dist-music, else beside the template files`, `apps/web/tests/template-site.test.
 
 ## Library view
 
-A modal view over the page, at the address `#/music-library` (Back closes it). It opens
+A modal view over the page, at the address `#/music-lib` (Back closes it). It opens
 from the Home Music card's piece-count button (the card itself still makes a new
 score) and from the music editor's **File › Music library…**. The view's code is a chunk
 of its own, loaded on first open; nothing of it is in the initial shell.
@@ -613,7 +613,7 @@ of its own, loaded on first open; nothing of it is in the initial shell.
 ### Links
 
 Every view of the library has its own address (owner, 2026-10-29), so a view can be
-bookmarked, shared or opened in a new tab: `#/music-library?<parameters>`. The
+bookmarked, shared or opened in a new tab: `#/music-lib?<parameters>`. The
 parameters use the agent tool's names (Agent tools) and stable ids, never localized
 labels:
 
@@ -627,9 +627,9 @@ labels:
 | `sort`                                                | `default`, `name`, `author`, `length` or `tempo`                                   |
 
 - Defaults are omitted: no search, All music, no filters and the viewer's starting sort,
-  Popularity, give the bare `#/music-library`. Parameters come in the table's order and
+  Popularity, give the bare `#/music-lib`. Parameters come in the table's order and
   list values in code-point order, so one view has one address. Example:
-  `#/music-library?q=rain&style=world&mood=calm,dark&tempo=slow&loop=1&sort=name`.
+  `#/music-lib?q=rain&style=world&mood=calm,dark&tempo=slow&loop=1&sort=name`.
 - Opening an address restores its view; an unknown parameter, an unknown value (a style,
   mood or author the catalogue does not have, a sort or band that does not exist) is
   ignored, and the address is rewritten without it once the catalogue has loaded. A view
@@ -686,14 +686,14 @@ Acceptance (unit tests, `tests/url.test.ts` and `tests/view.test.ts`):
   composer names come from `@gladoffice/music-library/composers` (`loadComposerNames`,
   `composerName`) alone.
 - Home's Music heading has a search box and See all {n} pieces (shell.md, Home › Music):
-  the search opens `#/music-library?q=<words>`, the view with those words in its search;
-  See all opens `#/music-library`. Acceptance: `a search opens the library with its words in
+  the search opens `#/music-lib?q=<words>`, the view with those words in its search;
+  See all opens `#/music-lib`. Acceptance: `a search opens the library with its words in
 the address and the view` (`apps/web/tests/components/music-library.test.ts`).
-- `#/music-library` (with or without view parameters, Links) opens the view over
+- `#/music-lib` (with or without view parameters, Links) opens the view over
   whatever is shown; closing it returns to the address before. A page loaded at that address opens Home with the view.
 - The music editor's File menu has **Music library…**, which asks the shell
   (`context.request('music-library')`). It, the toolbar's Library control and the
-  empty-melody banner's Music library… are links to `#/music-library` (quality.md, Links
+  empty-melody banner's Music library… are links to `#/music-lib` (quality.md, Links
   to addresses): a plain click asks the shell, a middle, Ctrl or ⌘ click opens the library
   in a new tab. Acceptance: `music library controls are links to the library route that
 handle only a plain click` (`apps/music/tests/ui2.test.ts`).

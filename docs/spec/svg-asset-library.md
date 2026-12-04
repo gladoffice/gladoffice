@@ -1146,7 +1146,7 @@ document opened from an asset (section 11):
 
 ## 13. Native insert (Design, Slides, Website & App, Video)
 
-The shell's SVG vector asset library (`#/svg-assets`) chooses where an asset goes with its
+The shell's SVG asset library (`#/svg-lib`) chooses where an asset goes with its
 mode dropdown (owner decision, 2026-12-03; libraries.md, 3): New file (a new SVG Vector tab,
 or an empty one it was opened from), or Insert into an open SVG Vector, Design, Slides,
 Website & App or Video tab, as below there and as the Assets button in the SVG Vector editor.
@@ -1456,12 +1456,30 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   The assets are sorted by category, then style, then id (each in code-point order).
   An entry is read from the file's metadata, in this order:
   `id`, `name`, `tags`, `category`, `style`, `view`, `rig`, `author`, `size`, `width`,
-  `height` (the viewBox), `swatches` (their count), `poses` (the shipped pose ids) and
-  `batch` (P1, P2, …). No other field. The batch is the one an asset was first imported
+  `height` (the viewBox), `swatches` (their count), `colours`, `poses` (the shipped pose ids) and
+  `batch` (P1, P2, …). No other field.
+  **`colours`** (owner decision, 2026-12-04, for the library's Color filter, gallery-frame.md):
+  the drawing's main colours as a number, one bit per colour name in the order of
+  `COLOUR_NAMES` (`@gladoffice/platform/picture-colours.mjs`: red is 1, orange 2, … grey
+  2048), as the image library's index keeps a picture's colours (IMAGES.md §12). It is
+  computed from the drawing when the index is built (`assetColours`,
+  `tools/svg-assets/lib/colours.mjs`): every filled shape's area (the outline's shoelace
+  area, its points sampled as the checker samples them, after its own and its groups'
+  `fill`, `opacity` and `fill-opacity`; a stroke counts its length times its width) is
+  added to its paint's colour name, named by the image library's own rule (`colourName`,
+  the same module, never a copy); gradients count their stops evenly. A name with at least
+  12 % of the painted area is a main colour, at most four, the largest first; a drawing
+  with no such name keeps its largest. A number keeps the index small (about 14 bytes an
+  asset). An index without the field (an older pack) is read as no colours: such an asset
+  matches only Any color. `node tools/svg-assets/import.mjs --reindex` rebuilds
+  `index.json` from the bundles alone (no approval file), keeping every batch. The batch is the one an asset was first imported
   with: an asset already in the index keeps its batch when a fixed or redrawn file replaces
   it; an asset in a bundle the index does not know has `batch: null`.
   Acceptance (`samples.test.ts`): `loads the library index with format and schema` and
-  `keeps the samples available when the library index has a newer major`.
+  `keeps the samples available when the library index has a newer major`; (`tools/svg-assets/tests/colours.test.mjs`)
+  `a drawing's main colours are its largest painted areas, named as the image library names
+a colour`, `a group's fill and opacity reach its shapes`, `a reindex adds the colours and keeps
+every batch`.
   The forest trail snow lip carries the tag "cross-country" in its SVG metadata and index.
   Acceptance (`samples.test.ts`): `search finds the forest trail snow lip by cross-country`.
   Acceptance (`apps/web/tests/template-site.test.ts`):
