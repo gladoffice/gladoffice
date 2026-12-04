@@ -7,7 +7,7 @@
 
 export interface Composer {
   id: string
-  /** the canonical English or original name, as `meta.composer` and the catalogue hold it */
+  /** the canonical English or original name, as a piece's composer author and the catalogue hold it */
   name: string
   /** the name where space is tight ("Beethoven", "J. S. Bach") */
   short: string

@@ -7,7 +7,7 @@
  * image (SVG, PNG). Loaded only on these exports.
  */
 import bravuraUrl from '@vexflow-fonts/bravura/bravura.woff2?url'
-import { TICKS_PER_WHOLE, type MusicDoc } from '@gladoffice/music-core'
+import { TICKS_PER_WHOLE, byline, type MusicDoc } from '@gladoffice/music-core'
 import { layoutScore } from './full-score'
 import { cursorX, PRINT_FILL_LAST, type LaidSystem } from './layout'
 import { trackName } from './names'
@@ -105,7 +105,12 @@ export async function exportScore(
     options.musicFont,
   )
   signal?.throwIfAborted()
-  const meta = { title: doc.meta.title, composer: doc.meta.composer ?? '' }
+  // the song's metadata on the score (interchange.md, Song metadata)
+  const meta = {
+    title: doc.meta.title,
+    composer: byline(doc.meta),
+    author: (doc.meta.authors ?? []).map((a) => a.name).join('; '),
+  }
   if (format === 'pdf')
     return scorePdf(
       systems,
@@ -511,7 +516,10 @@ async function outlineMusicGlyphs(
 
 export interface ScoreMeta {
   title: string
+  /** the byline at the top right: the composers, else every author (`byline`) */
   composer: string
+  /** every author's name, joined with "; " (the PDF's Author) */
+  author?: string
 }
 
 /**

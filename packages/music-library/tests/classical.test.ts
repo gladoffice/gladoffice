@@ -4,7 +4,14 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { checkScore, durationTicks, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import {
+  checkScore,
+  composersText,
+  durationTicks,
+  parseMusicFile,
+  type MusicDoc,
+} from '@gladoffice/music-core'
+import { readEvents, writeEvents } from '@gladoffice/music-core/file-text'
 import { classicalStyleId, type LibraryCatalog } from '../src/catalog'
 import {
   classicalMetas,
@@ -58,21 +65,21 @@ describe('classical pieces', () => {
 
   it('ready encodings keep their recorded issues pending without weakening other classical imports', () => {
     const doc = canon()
-    delete doc.meta.source!.deviations[0]!.explained
+    delete doc.meta.transcription!.deviations[0]!.explained
     const review = {
       ownerDecision: '2026-10-26' as const,
       batch: 'top200' as const,
       status: 'pending' as const,
       scoreIssues: checkScore(doc),
-      deviations: structuredClone(doc.meta.source!.deviations),
+      deviations: structuredClone(doc.meta.transcription!.deviations),
     }
     expect(classicalProblems(doc, review)).toEqual([])
     expect(classicalProblems(doc).length).toBeGreaterThan(0)
-    doc.meta.source!.deviations.push({ kind: 'dropped', what: 'new unreviewed loss' })
+    doc.meta.transcription!.deviations.push({ kind: 'dropped', what: 'new unreviewed loss' })
     expect(classicalProblems(doc, review).length).toBeGreaterThan(0)
     const nonFree = canon()
-    nonFree.meta.source!.license = 'CC-BY' as 'CC0'
-    expect(classicalProblems(nonFree, review)).toContain('licence CC-BY')
+    nonFree.meta.license = 'CC-BY-4.0'
+    expect(classicalProblems(nonFree, review)).toContain('licence CC-BY-4.0')
     doc.global.bpm = -1
     expect(classicalProblems(doc, review)).toContain('check: param-range')
   })
@@ -90,23 +97,23 @@ describe('classical pieces', () => {
       )
       batches[sourceRecord.review.batch as keyof typeof batches]++
       expect(sourceRecord.work).toBe(meta.work)
-      expect(sourceRecord.composer).toBe(doc.meta.composer)
+      expect(sourceRecord.composer).toBe(composersText(doc.meta))
       expect(sourceRecord.credits.length).toBeGreaterThan(0)
       expect(sourceRecord.pd.publication_verified).toBe(true)
       expect(sourceRecord.review.scoreIssues).toEqual(checkScore(doc))
-      expect(sourceRecord.review.deviations).toEqual(doc.meta.source!.deviations)
+      expect(sourceRecord.review.deviations).toEqual(doc.meta.transcription!.deviations)
       expect(classicalProblems(doc, sourceRecord.review), meta.id).toEqual([])
-      expect(doc.meta.source!.record).toContain(`${meta.id}.repairs.json`)
+      expect(doc.meta.transcription!.record).toContain(`${meta.id}.repairs.json`)
       expect(meta.moods!.length).toBeGreaterThan(0)
     }
     expect(batches).toEqual({ top200: 144, top500: 87 })
   })
   it('the Canon parses, names its sources and licences, and has no unexplained deviation', () => {
     const doc = canon()
-    const source = doc.meta.source!
-    expect(doc.meta.composer).toBe('Johann Pachelbel')
-    expect(source.url).toContain('1022928') // Bonds, CC0
-    expect(source.license).toBe('CC0')
+    const source = doc.meta.transcription!
+    expect(composersText(doc.meta)).toBe('Johann Pachelbel')
+    expect(doc.meta.source).toContain('1022928') // Bonds, CC0
+    expect(doc.meta.license).toBe('CC0-1.0')
     expect(source.others?.map((other) => [other.url.split('/').at(-1), other.license])).toEqual([
       ['44549', 'public-domain'], // Seiffert 1929
       ['346264', 'public-domain'], // the Berlin manuscript
@@ -154,10 +161,13 @@ describe('classical pieces', () => {
 
   it('a classical piece with an unexplained deviation or a non-free source is refused', () => {
     const doc = canon()
-    doc.meta.source!.deviations[0] = { ...doc.meta.source!.deviations[0]!, explained: ' ' }
+    doc.meta.transcription!.deviations[0] = {
+      ...doc.meta.transcription!.deviations[0]!,
+      explained: ' ',
+    }
     expect(classicalProblems(doc)).toEqual([expect.stringMatching(/^deviation 0 unexplained/)])
     const other = canon()
-    other.meta.source!.others![0]!.license = 'CC-BY' as 'CC0'
+    other.meta.transcription!.others![0]!.license = 'CC-BY' as 'CC0'
     expect(classicalProblems(other)).toEqual(['licence CC-BY'])
     const bare = canon()
     delete bare.meta.source
@@ -413,7 +423,7 @@ describe('classical pieces', () => {
       const doc = parseMusicFile(
         readFileSync(join(PACKAGE, 'library', 'pieces', `${meta.id}.gladmusic`)),
       )
-      expect(catalog.authors[piece.author]).toBe(doc.meta.composer)
+      expect(catalog.authors[piece.author]).toBe(composersText(doc.meta))
       expect(doc.meta.title).toBe(meta.name)
     }
     expect(classicalStyles(catalog.styles, metas)).toEqual(catalog.styles)
@@ -483,7 +493,7 @@ describe('classical pieces', () => {
       const record = JSON.parse(
         readFileSync(join(PACKAGE, 'classical', `${meta.id}.repairs.json`), 'utf8'),
       ) as { review?: { deviations: unknown[] } }
-      for (const row of doc.meta.source?.deviations ?? []) {
+      for (const row of doc.meta.transcription?.deviations ?? []) {
         if (!row.explained?.startsWith('owner override')) continue
         overrides++
         expect(row.kind, meta.id).toBe('corrected')
@@ -512,7 +522,7 @@ describe('classical pieces', () => {
     }
     const track = (doc: MusicDoc, id: string) => doc.tracks.find((t) => t.id === id)
     const overridden = (doc: MusicDoc) =>
-      doc.meta.source!.deviations.filter((row) =>
+      doc.meta.transcription!.deviations.filter((row) =>
         row.explained?.startsWith('owner override, owner decision 2026-11-10:'),
       )
     // Beethoven 9/IV: the Alla marcia's 10 strokes on the bass drum, no hi-hat track
@@ -551,5 +561,60 @@ describe('classical pieces', () => {
     })
     expect(keys(tell, 'track15')).toEqual({ 35: 225 })
     for (const doc of [ninth, carmen, danse, jupiter, tell]) expect(overridden(doc)).toHaveLength(1)
+  })
+
+  it("Happy Birthday is the 1896 print's melody and piano part, split only at the upbeats (owner, 2026-12-03)", () => {
+    const id = 'classical-hill-happy-birthday'
+    const doc = parseMusicFile(readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`)))
+    const bars = doc.sections.flatMap((section) => section.bars)
+    expect(doc.global).toMatchObject({ key: 'G major', timeSig: [3, 4] })
+    expect(composersText(doc.meta)).toBe('Mildred J. Hill')
+    expect(doc.meta.source).toBe('https://archive.org/details/SongStoriesForTheKindergarten')
+    expect(doc.meta.licenseText).toBe('Public domain')
+    const record = JSON.parse(
+      readFileSync(join(PACKAGE, 'classical', `${id}.repairs.json`), 'utf8'),
+    )
+    expect(classicalProblems(doc, record.review)).toEqual([])
+    // the melody as it is sung: 25 notes, the four upbeats two eighths each
+    const melody = bars.flatMap((bar) => bar.notes.track1 ?? []).filter((e) => e.pitch !== null)
+    const [D4, E4, Fs4, G4, A4, B4, C5, D5] = [62, 64, 66, 67, 69, 71, 72, 74]
+    expect(melody.map((e) => e.pitch)).toEqual([
+      ...[D4, D4, E4, D4, G4, Fs4],
+      ...[D4, D4, E4, D4, A4, G4],
+      ...[D4, D4, D5, B4, G4, Fs4, E4],
+      ...[C5, C5, B4, G4, A4, G4],
+    ])
+    expect(melody.map((e) => durationTicks(e.dur) / 24).join(' ')).toBe(
+      '1 1 2 2 2 4 1 1 2 2 2 4 1 1 2 2 2 2 2 1 1 2 2 2 4',
+    )
+    const words = melody.map((e) => e.lyric?.find((l) => l.version === 'en')?.text ?? '').join(' ')
+    expect(words).toBe(
+      'Hap py birth day to you Hap py birth day to you Hap py birth day dear friend  Hap py birth day to you',
+    )
+    // the piano part is the print's (record, transcription) once the split upbeats are joined
+    const print = [
+      ['D4/4', 'r/4'],
+      ['B3+E4/4 D4/4 B3+G4/4', 'D3/2 D3/4 v2: G2/2.'],
+      ['C4+F#4/2 D4/4', 'D3/2 D3/4 v2: A2/2.'],
+      ['C4+E4/4 D4/4 C4+A4/4', 'D2+D3/2 D2+D3/4'],
+      ['B3+G4/2 B3+D4/4', 'G2+D3/2 G2+G3/4'],
+      ['D5/4 B4/4 G4/4 v2: D4+G4/2 D4/4', 'B2+G3/2 B2+G3/4'],
+      ['D4+F#4/4 C4+E4/4 C4+C5/4', 'C3+G3/2 A2+E3+A3/4'],
+      ['B4/4 G4/4 A4/4 v2: D4/2 C4/4', 'D3/2 D3+F#3/4'],
+      ['B3+G4/2', 'G2+D3+G3/2'],
+    ]
+    const plain = (text: string) =>
+      writeEvents(readEvents(text), 'G major').replace(/;(mf|fermata)/g, '')
+    expect(bars).toHaveLength(print.length)
+    bars.forEach((bar, n) => {
+      const right = plain(writeEvents(bar.notes.track2!, 'G major')).replace(
+        /(\S+)\/8 \1\/8$/,
+        '$1/4',
+      )
+      expect(right, `bar ${n} right hand`).toBe(plain(print[n]![0]!))
+      expect(plain(writeEvents(bar.notes.track3!, 'G major')), `bar ${n} left hand`).toBe(
+        plain(print[n]![1]!),
+      )
+    })
   })
 })

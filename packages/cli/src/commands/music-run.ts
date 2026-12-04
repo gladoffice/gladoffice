@@ -23,6 +23,7 @@ import {
 import {
   arrange,
   audioTranscribeOp,
+  byline,
   importAbc,
   secondsAt,
   scoreText,
@@ -155,7 +156,8 @@ async function read(
   const { path, doc } = load(file, ctx)
   const section = sectionFlag(args, doc)
   const s = musicSummary(doc)
-  const head = `${basename(path)}: "${s.title}"${s.composer ? ` by ${s.composer}` : ''}, ${s.bpm} BPM, ${s.key}, ${s.meter}, ${s.sections} section(s), ${s.bars} bar(s), ${s.tracks} track(s), ${scoreSeconds(doc)} s, ${s.issues} issue(s)`
+  const by = byline(doc.meta)
+  const head = `${basename(path)}: "${s.title}"${by ? ` by ${by}` : ''},${s.bpm} BPM, ${s.key}, ${s.meter}, ${s.sections} section(s), ${s.bars} bar(s), ${s.tracks} track(s), ${scoreSeconds(doc)} s, ${s.issues} issue(s)`
   const score = scoreText(doc, section)
   const film = flagBool(args, 'timeline')
     ? (await import('./music-film')).timelineText(doc)
@@ -704,7 +706,7 @@ async function open(
     force: flagBool(args, 'force'),
     fresh: true,
   })
-  const { text, doc } = await libraryPiece(ctx.env, id)
+  const { text, doc } = await libraryPiece(ctx.env, id, flagString(args, 'lang'))
   await writeChecked(output, text)
   const s = musicSummary(doc)
   return {

@@ -15,6 +15,7 @@ import { queryLibrary } from '../src/query'
 import { buildSearchIndex, searchPieces } from '../src/search'
 import { sortPieces } from '../src/sort'
 import { composersJson, readRegistry, traditionalComposers } from '../scripts/composers'
+import { AWAITING_TRANSLATORS } from './awaiting-translators'
 import { FakePlayer } from './fake-player.svelte'
 
 const root = join(import.meta.dirname, '..')
@@ -53,7 +54,10 @@ describe('composer names', () => {
       expect(existsSync(file), lang).toBe(true)
       const { license, composers } = translations(lang)
       expect(license).toBe('SPDX-License-Identifier: Apache-2.0')
-      expect(Object.keys(composers).sort(), lang).toEqual([...ids].sort())
+      const awaiting: readonly string[] = AWAITING_TRANSLATORS.composers
+      expect(Object.keys(composers).sort(), lang).toEqual(
+        ids.filter((id) => !awaiting.includes(id)).sort(),
+      )
       for (const [id, names] of Object.entries(composers)) {
         expect(names, `${lang} ${id}`).toHaveLength(2)
         for (const name of names) {

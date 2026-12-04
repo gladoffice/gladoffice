@@ -77,7 +77,7 @@ afterEach(() => {
 const doc = () => {
   const score = parseMusicFile(sample)
   score.meta.title = 'Morning Light Étude'
-  score.meta.composer = 'Ada Composer'
+  score.meta.authors = [{ name: 'Ada Composer', role: 'composer' }]
   return score
 }
 const options = (locale = 'de-DE', accompaniment = true) => ({

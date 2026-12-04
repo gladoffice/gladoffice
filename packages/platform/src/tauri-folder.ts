@@ -33,7 +33,11 @@ export function pathDirectoryHandle(path: string, deps: TauriFolderDeps): PathDi
     name: path.split(/[\\/]/).pop() || path,
     path,
     async *values() {
-      yield* await invoke<{ name: string; kind: 'file' | 'directory' }[]>('list_dir', { path })
+      // each file's size comes with it, so a package's limits hold before a file is read
+      yield* await invoke<{ name: string; kind: 'file' | 'directory'; size: number }[]>(
+        'list_dir',
+        { path },
+      )
     },
     async getFileHandle(name) {
       return deps.fileHandle(joinPath(path, name))

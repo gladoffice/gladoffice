@@ -213,8 +213,29 @@ describe('music panel: song', () => {
     ui.change(ui.field(en.composer), 'A. Writer')
     ui.change(ui.field<HTMLSelectElement>(en.key), 'G major')
     const doc = await ui.saved()
-    expect(doc.meta).toMatchObject({ title: 'Evening', composer: 'A. Writer' })
+    expect(doc.meta).toMatchObject({
+      title: 'Evening',
+      authors: [{ name: 'A. Writer', role: 'composer' }],
+    })
     expect(doc.global.key).toBe('G major')
+  })
+
+  it("the Song tab's composer field edits the composer authors and keeps the others", async () => {
+    const start = song()
+    start.meta.authors = [
+      { name: 'Old Composer', role: 'composer' },
+      { name: 'Lyra', role: 'lyricist' },
+    ]
+    const ui = await open(start)
+    ui.tab(en.song)
+    expect(ui.field<HTMLInputElement>(en.composer).value).toBe('Old Composer')
+    ui.change(ui.field(en.composer), 'Ann; Bo ')
+    const doc = await ui.saved()
+    expect(doc.meta.authors).toEqual([
+      { name: 'Ann', role: 'composer' },
+      { name: 'Bo', role: 'composer' },
+      { name: 'Lyra', role: 'lyricist' },
+    ])
   })
 
   it('sections are renamed, duplicated, added and deleted, and the form follows', async () => {

@@ -215,21 +215,22 @@ describe('a click on a drum staff', () => {
       bar([
         n(72, 4, {
           lyric: [
-            { text: 'Hap', syllabic: 'begin' },
-            { text: 'Some', verse: 2 },
+            { text: 'Hap', version: 'en', syllabic: 'begin' },
+            { text: 'Some', version: 'en', verse: 2 },
           ],
         }),
         n(74, 4, {
           lyric: [
-            { text: 'py', syllabic: 'end' },
-            { text: 'one', verse: 2 },
+            { text: 'py', version: 'en', syllabic: 'end' },
+            { text: 'one', version: 'en', verse: 2 },
           ],
         }),
-        n(76, 4, { lyric: [{ text: 'day', extend: true }] }),
+        n(76, 4, { lyric: [{ text: 'day', version: 'en', extend: true }] }),
         n(77, 4),
       ]),
       bar([n(null, 1)]),
     ])
+    doc.lyrics = { default: 'en', versions: { en: { lang: 'en' } } }
     views(doc, (r) => {
       const group = r.target.querySelector('.vf-music-lyrics')!
       expect(group).not.toBeNull()

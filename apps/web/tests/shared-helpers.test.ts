@@ -28,6 +28,9 @@ describe('shared helpers in the svelte chunk', () => {
       'packages/ui/src/menu-position.ts',
       // the stored preferences' safe reads and writes: the shell, Docs and the editor helpers
       'packages/platform/src/local-pref.ts',
+      // the byte compare of the shell's storage and Audio's saves: in the platform's entry
+      // chunk it brought that 9 KB chunk into Audio's first open, the only one without it
+      'packages/platform/src/same-bytes.ts',
     ]
     for (const file of files) {
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(true)
@@ -122,6 +125,20 @@ describe("the editors' shared helpers", () => {
     // the package part path loads on use only (PowerPoint and 3D import)
     expect(editorHelpers.test('/repo/packages/platform/src/part-path.ts')).toBe(false)
     expect(editorHelpers.test('/repo/packages/platform/tests/escape.test.ts')).toBe(false)
+  })
+})
+
+describe("Audio's effect chunk", () => {
+  it('the effect dialog joins the effect runner, one chunk on the first effect opened', () => {
+    for (const file of [
+      'apps/audio/src/EffectDialog.svelte',
+      'apps/audio/src/EffectDialog.svelte?svelte&type=style&lang.css',
+      'apps/audio/src/effect-run.ts',
+    ])
+      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('effect-run')
+    // the Effects menu's list stays in the first open; the Worker is bundled on its own
+    expect(sharedLibraryChunk('/repo/apps/audio/src/effects.ts')).toBeUndefined()
+    expect(sharedLibraryChunk('/repo/apps/audio/src/effect.worker.ts')).toBeUndefined()
   })
 })
 

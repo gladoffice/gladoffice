@@ -76,6 +76,7 @@
   } from './loop'
   import { READ_ONLY, sameAddress, type Address, type MusicController } from './controller.svelte'
   import { lyricStart, sungNotes, type LyricField } from './lyrics'
+  import { withFirstVersion } from './lyric-versions'
   import LyricsField from './LyricsField.svelte'
   import { setHairpin, toggleSlur, type MarkOp, type MarkTarget } from './marks'
   import type { Player } from './player.svelte'
@@ -168,7 +169,7 @@
   })
   // the newer-version notice goes once the song is saved as this version's file (Save As)
   $effect(() => {
-    if (!controller.readOnly && untrack(() => message?.key === 'newerFile')) message = null
+    if (!controller.readOnly && untrack(() => message?.key === controller.notice)) message = null
   })
   // a new export replaces whatever the line said before; its failure comes back as `failure`
   $effect(() => {
@@ -186,7 +187,7 @@
   /** What a refused edit says, in the user's language. */
   function explain(failure: OpFailure): MusicMessage {
     const error = failure.error
-    if (error === READ_ONLY) return { key: 'newerFile' }
+    if (error === READ_ONLY) return { key: controller.notice }
     const symbol = /unknown chord symbol "([^"]*)"/.exec(error)?.[1]
     if (symbol !== undefined) return { key: 'unknownChord', params: { symbol } }
     if (/crosses the bar line/.test(error)) return { key: 'crossesBarLine' }
@@ -1394,7 +1395,7 @@
               x={spot.x}
               y={spot.y}
               size={spot.size}
-              {apply}
+              apply={(ops) => apply(withFirstVersion(controller.doc, ops, lang))}
               onMove={moveLyrics}
             />
           {/if}
@@ -1414,6 +1415,7 @@
       {onShowTempo}
       say={(next) => (message = next)}
       onLyrics={openLyrics}
+      {lang}
     />
   </div>
   {#if piano}

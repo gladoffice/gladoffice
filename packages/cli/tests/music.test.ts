@@ -11,6 +11,11 @@ import { run, tempDir } from './helpers'
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
 
+/** An MP3's frames after its ID3v2 tag (the song's metadata) */
+const afterId3 = (b: Uint8Array) =>
+  b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33
+    ? b.subarray(10 + ((b[6]! << 21) | (b[7]! << 14) | (b[8]! << 7) | b[9]!))
+    : b
 const q = (pitch: number) => ({ pitch, dur: { base: 4 } })
 /** Twinkle's first two bars as a notes clip */
 const TWINKLE = {
@@ -211,6 +216,7 @@ describe('music command', () => {
     const path = await song(dir)
     const ops = writeOps(dir, [
       { op: 'paste', section: 'a', bar: 1, clip: TWINKLE },
+      { op: 'addLyricVersion', lang: 'en' },
       { op: 'setLyrics', section: 'a', bar: 1, text: 'Twin-kle twin-kle lit-tle star' },
       { op: 'setExpression', section: 'a', bar: 1, note: 1, dyn: 'mf' },
       { op: 'harmonize', section: 'a', bar: 1, toBar: 2 },
@@ -221,21 +227,24 @@ describe('music command', () => {
       { op: 'setTrackName', track: 'arp', name: 'Harp' },
       { op: 'setTrackMix', track: 'pad', gainDb: -18 },
       { op: 'setMaster', compression: 0.5 },
-      { op: 'setMeta', title: 'Twinkle', composer: 'Trad.' },
+      { op: 'setMeta', title: 'Twinkle', authors: [{ name: 'Trad.', role: 'composer' }] },
     ])
     const dry = await cli(['music', 'apply', path, '--ops', ops, '--dry-run'], dir)
     expect(dry.code, dry.stdout).toBe(0)
     expect(parseMusicFile(readFileSync(path)).meta.title).not.toBe('Twinkle')
     const r = await cli(['music', 'apply', path, '--ops', ops], dir)
     expect(r.code, r.stdout).toBe(0)
-    expect(r.json().detail).toMatchObject({ ops: 12, check: { errors: 0 } })
-    expect(r.json().detail.records).toHaveLength(12)
+    expect(r.json().detail).toMatchObject({ ops: 13, check: { errors: 0 } })
+    expect(r.json().detail.records).toHaveLength(13)
     const doc = parseMusicFile(readFileSync(path))
-    expect(doc.meta).toMatchObject({ title: 'Twinkle', composer: 'Trad.' })
+    expect(doc.meta).toMatchObject({
+      title: 'Twinkle',
+      authors: [{ name: 'Trad.', role: 'composer' }],
+    })
     expect(doc.sections[0]!.bars).toHaveLength(9)
     expect(doc.tracks.find((t) => t.id === 'arp')).toMatchObject({ kind: 'notes', name: 'Harp' })
     expect(doc.sections[0]!.bars[0]!.notes.melody![0]!.lyric).toEqual([
-      { text: 'Twin', syllabic: 'begin' },
+      { text: 'Twin', version: 'en', syllabic: 'begin' },
     ])
   })
 
@@ -325,7 +334,11 @@ describe('music command', () => {
     expect(bytes.readUInt16LE(34)).toBe(24)
     const mp3 = await cli(['music', 'render', path, '--out', 'a.mp3', '--end', '3'], dir)
     expect(mp3.code, mp3.stdout).toBe(0)
-    const m = readFileSync(join(dir, 'a.mp3'))
+    const tagged = readFileSync(join(dir, 'a.mp3'))
+    // the song's title in an ID3v2.4 tag first (interchange.md, Song metadata)
+    expect(tagged.subarray(0, 4).toString('latin1')).toBe('ID3\x04')
+    expect(tagged.includes('TIT2')).toBe(true)
+    const m = afterId3(tagged)
     // an MPEG audio frame sync
     expect(m[0]).toBe(0xff)
     expect(m[1]! & 0xe0).toBe(0xe0)
@@ -335,7 +348,9 @@ describe('music command', () => {
   it('music render MP3 takes the given bitrate', async () => {
     const dir = tempDir()
     const doc = parseMusicFile(readFileSync(await song(dir)))
-    const { bytes, detail } = await renderMusic(doc, 'mp3', { end: 2, kbps: 128 })
+    const rendered = await renderMusic(doc, 'mp3', { end: 2, kbps: 128 })
+    const { detail } = rendered
+    const bytes = afterId3(rendered.bytes)
     expect(detail).toMatchObject({ format: 'mp3', bitrate: 128 })
     // the first frame's header: MPEG-1 layer III, bitrate index 9 (128 kbit/s)
     expect(bytes[0]).toBe(0xff)

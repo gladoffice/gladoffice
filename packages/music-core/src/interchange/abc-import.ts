@@ -19,9 +19,11 @@ import {
   type Track,
 } from '../model'
 import { trackClef } from '../tracks'
+import { finishImportedLyrics } from '../lyric-versions'
 import { parseMusicFile, serialize } from '../file'
 import { percussionPreset, presetForProgram } from './gm'
 import { applyImportMix } from './import-mix'
+import { METADATA_LIMITS, splitNames } from '@gladoffice/gladformat/metadata'
 import { fragments } from './musicxml-notes'
 import type { ImportOptions, ImportResult, InterchangeNote } from './report'
 import { readTune, splitTunes, type Item, type Tune, type Voice, type VoiceBar } from './abc-read'
@@ -293,7 +295,17 @@ function assemble(
   const doc: MusicDoc = {
     format: 'gladmusic',
     schema: 2,
-    meta: { title, ...(tune.composer ? { composer: tune.composer.slice(0, 200) } : {}) },
+    // every C: name a composer (interchange.md, Song metadata)
+    meta: {
+      title,
+      ...(tune.composer
+        ? {
+            authors: splitNames(tune.composer)
+              .slice(0, METADATA_LIMITS.items)
+              .map((name) => ({ name: name.slice(0, METADATA_LIMITS.text), role: 'composer' })),
+          }
+        : {}),
+    },
     global: { bpm, key, timeSig },
     seed: 1,
     sections: sections.map(({ label: _label, ...s }) => s),
@@ -312,6 +324,8 @@ function assemble(
     delete track.clef
     if (clef && trackClef(doc, track.id) !== clef) track.clef = clef
   }
+  // the words are one lyric version of an unknown language (format-ops.md, Lyric versions)
+  finishImportedLyrics(doc, false)
   return { doc: parseMusicFile(serialize(doc)), mix }
 }
 

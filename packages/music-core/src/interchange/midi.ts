@@ -537,10 +537,11 @@ export function exportMidi(doc: MusicDoc): { bytes: Uint8Array; report: Intercha
     kind: 'dropped',
     what: 'master effects, output gain and render seed are not represented in MIDI',
   })
-  if (doc.meta.composer)
+  // the title only (interchange.md, Song metadata)
+  if (Object.keys(doc.meta).some((field) => field !== 'title'))
     report.push({
       kind: 'dropped',
-      what: 'composer metadata is not represented in this MIDI export',
+      what: 'song metadata other than the title is not represented in this MIDI export',
     })
   for (const track of doc.tracks)
     if (

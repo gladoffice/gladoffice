@@ -6,7 +6,7 @@
  */
 import type { OfficeFile } from '@gladoffice/platform'
 import { MUSIC_LIBRARY_ROUTE, musicLibraryParams } from '../file-kind'
-import { t } from '../i18n/runtime.svelte'
+import { currentLang, t } from '../i18n/runtime.svelte'
 import { splitOrigin, withOrigin } from '../libraries'
 import { hashOverlay } from './hash-overlay'
 import { notify } from './notices.svelte'
@@ -147,7 +147,7 @@ export async function openMusicPiece(
     const files = await library
     const piece = (await files.find(id))?.piece
     if (!piece) throw new Error(id)
-    await openLibraryPiece({ name: piece.name, text: await files.piece(id) })
+    await openLibraryPiece({ name: piece.name, text: await files.piece(id, currentLang()) })
   } catch {
     notify(() => t('musicPieceNotFound'), true)
   }

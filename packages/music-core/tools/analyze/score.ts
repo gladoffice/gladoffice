@@ -18,7 +18,7 @@
 import { appendFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { defaultParams, type InstrumentPreset } from '../../src'
-import { renderVoice } from '../../src/synth/instruments'
+import { renderVoice } from '../../src/synth/voice-render'
 import { mulberry32 } from '../../src/synth/prng'
 import { loadDataFromDisk } from '../../src/synth/data-disk'
 import { SR, VELOCITY, corpusAudio, corpusIndex, soundingSeconds, SAMPLES } from './audio'

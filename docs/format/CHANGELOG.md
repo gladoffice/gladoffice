@@ -33,7 +33,25 @@ The first released version (Alpha): `workbook.json` with its `info` (the common 
 the `.gst` sheet files, styles, names, the layout marks and the declared normalisations, as
 [gladsheet.md](gladsheet.md) describes them.
 
+## .gladaudio
+
+### 1.0
+
+The first released version (Alpha): the package and its folder form, `project.json` with
+sources, tracks (gain, pan, colour, ducking), clips (gain, fades with curves), labels and the
+project's tags, sounds kept as their bytes under `media/`, as [gladaudio.md](gladaudio.md)
+describes them. The 2026-11-19 JSON draft was never released, and no reader converts it.
+
 ## .gladmusic
+
+### 2.1
+
+A track's kept instrument sound (`instrument.engine` and `instrument.voice`), the song's
+lyric versions (`lyrics` and the `lyric[id]` marks), and in `meta` the common metadata ([README.md](README.md), Common metadata:
+`description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) with
+music's own `transcription` (the record of a transcribed piece), as
+[gladmusic.md](gladmusic.md) describes them; `meta.composer` and the `meta.source` object
+are gone. A song without kept sounds or lyrics is written without `minor`.
 
 ### 2.0
 

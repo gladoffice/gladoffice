@@ -280,9 +280,10 @@ export const kindRegistry = {
     feature: 'svg',
   },
   // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC is decoded by
-  // the browser but not written back, Opus is (the Ogg Opus type)
+  // the browser but not written back, Opus is (the Ogg Opus type); .gladaudio is the
+  // editor's own project, a file or a folder (docs/format/gladaudio.md)
   audio: {
-    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus'],
+    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus', 'gladaudio'],
     typical: 3,
     saves: 'wav',
     openOnly: ['aac'],
@@ -299,6 +300,7 @@ export const kindRegistry = {
       'audio/x-flac',
       'audio/ogg',
       'audio/opus',
+      'application/vnd.gladoffice.audio+zip',
     ],
   },
   // the viewers (docs/spec/viewers.md, Kinds), never on a Home card, in the Other viewers
@@ -739,6 +741,10 @@ export const kindBuild = {
         module: /\/apps\/docs\/src\/web-svelte\/ContextMenu\.svelte$/,
         why: 'the right-click menu (docs-dialogs.ts), so the first right-click is normally instant; one before the idle fetch loads it on use',
       },
+      {
+        module: /\/packages\/i18n\/src\/search-rank\.ts$/,
+        why: 'the names-first order of the font search (fonts catalog.ts, loadFontRank) and the command search; until it is in, the font search keeps the popularity order',
+      },
     ],
     onUseAfterOpen: [
       {
@@ -865,6 +871,14 @@ export const kindBuild = {
         module: /\/apps\/music\/src\/hum\/HumRecord\.svelte$/,
         why: 'Record melody: its dialog, capture and analysis, with the Worker its code names (music/hum.md), so a first offline use finds them',
       },
+      {
+        module: /\/packages\/music-core\/src\/synth\/voice-check\.ts$/,
+        why: 'the check of kept instrument sounds, which opening a song that keeps them loads (music.md, Instrument sounds as data), so a first offline open finds it',
+      },
+      {
+        module: /\/packages\/music-core\/src\/file-package\.ts$/,
+        why: 'the reader of a .gladmusic package with samples (format-ops.md, Kept instrument sounds), so a first offline open finds it',
+      },
     ],
   },
   image: {
@@ -873,8 +887,8 @@ export const kindBuild = {
     firstOpenMs: 860,
     likelyAfterOpen: [
       {
-        module: /\/packages\/image-editor\/src\/codec\.ts$/,
-        why: 'the decoders and encoders: an opened file, every Save and export (image-editor.md, Budgets)',
+        module: /\/packages\/image-editor\/src\/(?:codec|editor\/long-actions)\.ts$/,
+        why: 'the decoders and encoders (an opened file, every Save and export) and the long actions with what Apply, Save and a batch wait for (landed, quiesce; image-editor.md, Busy and Budgets)',
       },
     ],
   },
@@ -896,6 +910,12 @@ export const kindBuild = {
     mount: 'page',
     // 865 -> 810 ms: bundle regroup, lower-only re-set (measured 796 ms + 3 %, 2026-11-28)
     firstOpenMs: 810,
+    likelyAfterOpen: [
+      {
+        module: /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)$/,
+        why: 'an effect, its dialog with the runner of its Preview and Apply (`effect-run`)',
+      },
+    ],
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,
   },

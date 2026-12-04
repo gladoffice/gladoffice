@@ -4,7 +4,7 @@
  * 6): read from the library, rendered by the preview's synthesizer and encoded to MP3 as
  * the background music picker does (BackgroundMusicDialog). Browser only; loaded on use.
  */
-import { readMusicText } from '@gladoffice/music-core/file-text'
+import { openMusicFile } from '@gladoffice/music-core/file'
 import type { AudioClip } from '../types'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { MUSIC_MIME, scoreDataUrl, stereo } from '../media/backgroundMusic'
@@ -34,13 +34,12 @@ export async function libraryPieceAudio(
   const files = new LibraryFiles()
   // the piece is fetched beside its entry, not after it (a video score's from its shard)
   const stored = score ? decodeDataUrl(score) : null
-  const [found, text] = await Promise.all([
-    files.find(id),
-    stored ? new TextDecoder().decode(stored.bytes) : files.piece(id),
-  ])
+  const [found, text] = await Promise.all([files.find(id), stored ? stored.bytes : files.piece(id)])
   const meta = found?.piece
   if (!meta && !stored) throw new Error(`no music library piece "${id}"`)
-  const doc = readMusicText(text)
+  // a stored score comes from the document: its bytes through the strict gate (UTF-8, kept
+  // sounds checked), as Music opens them
+  const { doc } = await openMusicFile(text)
   const player = new PreviewPlayer()
   const stream = startStream(id, score)
   try {
@@ -58,7 +57,8 @@ export async function libraryPieceAudio(
       name: meta?.name ?? (doc.meta.title || id),
       duration: Math.round((left.length / sampleRate) * 1000),
       ...(meta ? tempoOf(meta) : {}),
-      score: stored ? score! : scoreDataUrl(text),
+      // without a stored score, `text` is the library piece's
+      score: stored ? score! : scoreDataUrl(text as string),
     }
   } catch (error) {
     if (!stream.settled) stream.fail()

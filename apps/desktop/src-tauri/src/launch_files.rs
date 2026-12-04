@@ -6,7 +6,7 @@ use serde::Serialize;
 use std::path::{Path, PathBuf};
 
 /// The folder forms of the package formats (gladdoc.md, Folder form; `src-tauri/Info.plist`).
-pub const DOCUMENT_FOLDER_EXTENSIONS: [&str; 3] = ["glad", "gladdoc", "gladsheet"];
+pub const DOCUMENT_FOLDER_EXTENSIONS: [&str; 4] = ["glad", "gladdoc", "gladsheet", "gladaudio"];
 
 /// One file or document folder to open, as the page receives it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -151,6 +151,7 @@ mod tests {
         let gladdoc = scratch.folder("report.gladdoc");
         let gladsheet = scratch.folder("Budget.GLADSHEET");
         let glad = scratch.folder("poster.glad");
+        let gladaudio = scratch.folder("interview.gladaudio");
         let zipped = scratch.file("notes.gladdoc");
         let args = vec![
             "gladoffice".to_string(),
@@ -159,6 +160,7 @@ mod tests {
             // a relative folder, as a terminal gives it
             "Budget.GLADSHEET".to_string(),
             glad.clone(),
+            gladaudio.clone(),
             zipped.clone(),
         ];
         assert_eq!(
@@ -168,6 +170,7 @@ mod tests {
                 folder(&gladdoc),
                 folder(&gladsheet),
                 folder(&glad),
+                folder(&gladaudio),
                 Opened::file(zipped)
             ]
         );

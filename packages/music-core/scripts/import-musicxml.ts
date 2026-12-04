@@ -3,23 +3,24 @@
  * Batch MusicXML (and ABC, by its `.abc` extension: the first tune) → .gladmusic; no
  * third-party requests or score alterations.
  * `--manifest sources.json` ({"<file name>": {url, edition?, license}}) records each
- * piece's source and the importer's deviations in `meta.source`
- * (docs/spec/music.md, Classical and public-domain imports). `--explain-harmless` marks
- * the deviations on the harmless allowlist explained by rule.
+ * piece's source, its licence and the importer's deviations in `meta.source`, `license` or
+ * `licenseText` and `meta.transcription` (docs/spec/music.md, Classical and public-domain
+ * imports). `--explain-harmless` marks the deviations on the harmless allowlist explained
+ * by rule.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, extname, join } from 'node:path'
 import { importMusicXml } from '../src/interchange/musicxml'
 import { importAbc } from '../src/interchange/abc'
 import { serialize } from '../src/file'
+import { fromSourceRecord, type SourceRecord } from '../src/file-meta'
 import { explainHarmless } from '../src/interchange/report'
-import type { ScoreSource } from '../src/model'
 
 const inputs: string[] = []
 let out: string | undefined
 let report = false
 let explain = false
-let manifest: Record<string, Omit<ScoreSource, 'deviations'>> | undefined
+let manifest: Record<string, Omit<SourceRecord, 'deviations'>> | undefined
 const args = process.argv.slice(2)
 for (let i = 0; i < args.length; i++) {
   const arg = args[i]!
@@ -53,7 +54,11 @@ for (const file of inputs) {
       ? importAbc(bytes, { title: name })
       : await importMusicXml(bytes, { title: name })
     if (explain) result.report = explainHarmless(result.report)
-    if (source) result.doc.meta.source = { ...source, deviations: result.report }
+    if (source)
+      result.doc.meta = {
+        ...result.doc.meta,
+        ...fromSourceRecord({ ...source, deviations: result.report }),
+      }
     const dir = out ?? dirname(file)
     await mkdir(dir, { recursive: true })
     await writeFile(join(dir, `${name}.gladmusic`), serialize(result.doc))

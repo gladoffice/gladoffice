@@ -26,7 +26,9 @@ import {
 } from '../model'
 import { ornamentNeighbor, parseKey, spell, type KeyInfo } from '../theory'
 import { trackClef } from '../tracks'
+import { defaultLyricsOnly } from '../lyric-versions'
 import { lengthText, LETTERS } from './abc-keys'
+import { authorNames } from '@gladoffice/gladformat/metadata'
 import { drumKeyForPreset, presetForProgram, programForPreset } from './gm'
 import { materialize, type ExportBar } from './musicxml-export'
 import type { InterchangeNote } from './report'
@@ -190,8 +192,12 @@ function slurPlan(track: Track, doc: MusicDoc, parts: Part[], report: Interchang
   return plan
 }
 
-export function exportAbcText(doc: MusicDoc): { text: string; report: InterchangeNote[] } {
+export function exportAbcText(score: MusicDoc): { text: string; report: InterchangeNote[] } {
+  // the default lyric version alone (format-ops.md, Lyric versions)
+  const doc = defaultLyricsOnly(score)
   const report: InterchangeNote[] = []
+  if (score.lyrics && Object.keys(score.lyrics.versions).length > 1)
+    report.push({ kind: 'dropped', what: 'lyric versions other than the default' })
   const lost = (
     part: string | undefined,
     what: string,
@@ -230,7 +236,8 @@ export function exportAbcText(doc: MusicDoc): { text: string; report: Interchang
   const head = [
     'X:1',
     `T:${oneLine(doc.meta.title)}`,
-    ...(doc.meta.composer ? [`C:${oneLine(doc.meta.composer)}`] : []),
+    // one C: line a composer (interchange.md, Song metadata)
+    ...authorNames(doc.meta, 'composer').map((name) => `C:${oneLine(name)}`),
     `M:${doc.global.timeSig[0]}/${doc.global.timeSig[1]}`,
     'L:1/8',
     `Q:1/4=${doc.global.bpm}`,

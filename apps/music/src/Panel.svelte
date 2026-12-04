@@ -3,21 +3,19 @@
   import { tabListKeydown } from '@gladoffice/ui/tab-keys'
   import {
     BPM_RANGE,
-    DEFAULT_COMPRESSION,
     DRUM_PRESETS,
     TICKS_PER_WHOLE,
-    MASTER_RANGES,
     MIX_RANGES,
     PRESET_GROUPS,
-    REVERB_RANGES,
     SECTION_GAIN_RANGE,
     TRACK_CLEFS,
     accompanimentStyleOps,
-    effectiveParams,
-    knownPreset,
+    composersText,
     fittingStyles,
     notesTracks,
-    paramSpecs,
+    withComposers,
+    instrumentSpecs,
+    trackVoice,
     type AccompanimentStyleId,
     type DrumPattern,
     type MusicDoc,
@@ -37,6 +35,7 @@
   } from './names'
   import { translate, type MusicKey, type MusicMessage, type MusicStrings } from './strings'
   import MarksPanel from './MarksPanel.svelte'
+  import MasterPanel from './MasterPanel.svelte'
   import type { MarkOp, MarkTarget } from './marks'
   import type { Params } from '@gladoffice/i18n'
 
@@ -53,9 +52,12 @@
     onShowTempo = () => {},
     say = () => {},
     onLyrics = () => {},
+    lang = 'en',
   }: {
     controller: MusicController
     strings: MusicStrings
+    /** the interface language (the Marks tab's Lyrics menu) */
+    lang?: string
     /** run ops as one undoable step; false when they were refused */
     apply: (ops: unknown[]) => boolean
     tab?: 'tracks' | 'master' | 'song' | 'marks'
@@ -335,10 +337,8 @@
         </select>
       </label>
       {#each doc.tracks as track, index (track.id)}
-        {@const specs = knownPreset(track.instrument.preset)
-          ? paramSpecs(track.instrument.preset)
-          : {}}
-        {@const params = effectiveParams(track)}
+        {@const specs = instrumentSpecs(track)}
+        {@const params = trackVoice(track).params}
         {@const level = levelOf(track)}
         <section class="music-track" data-track={track.id}>
           <!-- svelte-ignore a11y_no_static_element_interactions (the ↑ and ↓ buttons reorder by keyboard) -->
@@ -648,7 +648,7 @@
                       type="range"
                       min={spec.min}
                       max={spec.max}
-                      step={spec.step}
+                      step={spec.step ?? 'any'}
                       value={params[name]}
                       onchange={(event) =>
                         apply([
@@ -673,83 +673,9 @@
       {/each}
     </div>
   {:else if tab === 'master'}
-    {@const reverb = doc.master.reverb}
-    {@const compression = doc.master.compression ?? DEFAULT_COMPRESSION}
-    <div class="music-panel-body" role="tabpanel" aria-label={t('master')}>
-      <h2>{t('reverb')}</h2>
-      {#each [['decay', 'reverbDecay', 0.05, REVERB_RANGES.decay], ['preDelayMs', 'reverbPreDelay', 1, REVERB_RANGES.preDelayMs], ['damping', 'reverbDamping', 0.01, REVERB_RANGES.damping], ['wet', 'reverbWet', 0.01, REVERB_RANGES.wet]] as const as [field, key, step, range] (field)}
-        <label class="music-field">
-          <span>{t(key)}</span>
-          <input
-            type="range"
-            min={range.min}
-            max={range.max}
-            {step}
-            value={reverb[field]}
-            onchange={(event) => apply([{ op: 'setMaster', reverb: { [field]: number(event) } }])}
-          />
-          <output>{fixed(reverb[field], step)}</output>
-        </label>
-      {/each}
-      <h2>{t('masterOut')}</h2>
-      {#each [['driveDb', 'drive', MASTER_RANGES.driveDb], ['gainDb', 'gain', MASTER_RANGES.gainDb]] as const as [field, key, range] (field)}
-        <label class="music-field">
-          <span>{t(key)}</span>
-          <input
-            type="range"
-            min={range.min}
-            max={range.max}
-            step="0.5"
-            value={doc.master[field]}
-            onchange={(event) => apply([{ op: 'setMaster', [field]: number(event) }])}
-          />
-          <output>{t('decibels', { value: fixed(doc.master[field], 0.1) })}</output>
-        </label>
-      {/each}
-      <label class="music-check">
-        <input
-          type="checkbox"
-          checked={doc.master.limiter}
-          onchange={(event) =>
-            apply([
-              { op: 'setMaster', limiter: (event.currentTarget as HTMLInputElement).checked },
-            ])}
-        />
-        <span>{t('limiter')}</span>
-      </label>
-      <label class="music-check">
-        <input
-          type="checkbox"
-          checked={compression > 0}
-          onchange={(event) =>
-            apply([
-              {
-                op: 'setMaster',
-                compression: (event.currentTarget as HTMLInputElement).checked
-                  ? DEFAULT_COMPRESSION
-                  : 0,
-              },
-            ])}
-        />
-        <span>{t('compression')}</span>
-      </label>
-      {#if compression > 0}
-        <label class="music-field">
-          <span>{t('compressionAmount')}</span>
-          <input
-            type="range"
-            min="0.1"
-            max={MASTER_RANGES.compression.max}
-            step="0.1"
-            value={compression}
-            onchange={(event) => apply([{ op: 'setMaster', compression: number(event) }])}
-          />
-          <output>{fixed(compression, 0.1)}</output>
-        </label>
-      {/if}
-    </div>
+    <MasterPanel {doc} {strings} {apply} />
   {:else if tab === 'marks'}
-    <MarksPanel {strings} target={markTarget} run={runMarks} {onLyrics} />
+    <MarksPanel {strings} target={markTarget} run={runMarks} {onLyrics} {doc} {lang} {apply} />
   {:else}
     <div class="music-panel-body" role="tabpanel" aria-label={t('song')}>
       <label class="music-field wide">
@@ -763,11 +689,17 @@
       </label>
       <label class="music-field wide">
         <span>{t('composer')}</span>
+        <!-- the composer authors, split at ";"; the other authors stay (editor.md, Panel) -->
         <input
           type="text"
-          value={doc.meta.composer ?? ''}
+          value={composersText(doc.meta)}
           onchange={(event) =>
-            apply([{ op: 'setMeta', composer: (event.currentTarget as HTMLInputElement).value }])}
+            apply([
+              {
+                op: 'setMeta',
+                authors: withComposers(doc.meta, (event.currentTarget as HTMLInputElement).value),
+              },
+            ])}
         />
       </label>
       <label class="music-check">

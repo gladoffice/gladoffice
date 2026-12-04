@@ -79,7 +79,11 @@ describe('music spacing', () => {
     const sung = (verses: number) =>
       plain.map((n, i) => ({
         ...n,
-        lyric: Array.from({ length: verses }, (_, v) => ({ text: `la${i}`, verse: v + 1 })),
+        lyric: Array.from({ length: verses }, (_, v) => ({
+          text: `la${i}`,
+          version: 'en',
+          verse: v + 1,
+        })),
       }))
     const one = distance([sung(1), plain])
     const two = distance([sung(2), plain])
@@ -108,9 +112,9 @@ describe('music spacing', () => {
       q(pitch, {
         ...(i === 0 ? { dyn: 'ff' as const } : {}),
         lyric: [
-          { text: `one${i}`, verse: 1 },
-          { text: `two${i}`, verse: 2 },
-          { text: `three${i}`, verse: 3 },
+          { text: `one${i}`, version: 'en', verse: 1 },
+          { text: `two${i}`, version: 'en', verse: 2 },
+          { text: `three${i}`, version: 'en', verse: 3 },
         ],
       }),
     )

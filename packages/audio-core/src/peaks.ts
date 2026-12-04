@@ -4,7 +4,7 @@
  * every channel in each pixel column. A buffer's 256-sample summary is computed once, so a
  * whole long file draws quickly.
  */
-import type { Clip } from './model'
+import { isSilent, type Clip } from './model'
 
 const BLOCK = 256
 const summaries = new WeakMap<Float32Array, Float32Array>()
@@ -73,8 +73,13 @@ export function peaks(
       const a = Math.max(clip.at, Math.floor(from + col * per))
       const b = Math.min(clip.at + clip.length, Math.max(a + 1, Math.floor(from + (col + 1) * per)))
       if (a >= b) continue
-      for (const x of clip.source)
-        span(x, clip.offset + a - clip.at, clip.offset + b - clip.at, out, 2 * col)
+      // a silence holds no samples: zero
+      if (isSilent(clip.source)) {
+        out[2 * col] = Math.min(out[2 * col]!, 0)
+        out[2 * col + 1] = Math.max(out[2 * col + 1]!, 0)
+      } else
+        for (const x of clip.source)
+          span(x, clip.offset + a - clip.at, clip.offset + b - clip.at, out, 2 * col)
     }
   }
   for (let i = 0; i < out.length; i++) if (!Number.isFinite(out[i]!)) out[i] = 0

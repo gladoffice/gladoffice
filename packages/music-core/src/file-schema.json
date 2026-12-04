@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "GladOffice music score (.gladmusic, schema 2)",
-  "description": "A .gladmusic file (https://gladoffice.com/agents.md): a song or score as UTF-8 JSON whose sections hold one object per bar, with each track's notes, the chord symbols and the accompaniment patterns as compact text strings. This schema checks the envelope of a file of minor version 0; the strings follow the grammar of docs/format/gladmusic.md.",
+  "description": "A .gladmusic file (https://gladoffice.com/agents.md): a song or score as UTF-8 JSON whose sections hold one object per bar, with each track's notes, the chord symbols and the accompaniment patterns as compact text strings. This schema checks the envelope of a file of minor version 1 or below; the strings follow the grammar of docs/format/gladmusic.md.",
   "type": "object",
   "required": [
     "format",
@@ -39,25 +39,72 @@
           "type": "string",
           "maxLength": 200
         },
-        "composer": {
+        "description": {
           "type": "string",
-          "maxLength": 200
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "keywords": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "authors": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "role": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          }
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "an SPDX license expression"
+        },
+        "licenseText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
         },
         "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "language": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$"
+          }
+        },
+        "transcription": {
           "type": "object",
-          "required": ["url", "license", "deviations"],
+          "required": ["deviations"],
           "additionalProperties": false,
           "properties": {
-            "url": {
-              "type": "string",
-              "maxLength": 2000
-            },
             "edition": {
               "type": "string",
               "maxLength": 400
-            },
-            "license": {
-              "enum": ["CC0", "public-domain"]
             },
             "deviations": {
               "type": "array",
@@ -146,6 +193,42 @@
           "minItems": 2
         }
       }
+    },
+    "lyrics": {
+      "type": "object",
+      "required": ["default", "versions"],
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,23}$"
+        },
+        "versions": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 32,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,23}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["lang"],
+            "additionalProperties": false,
+            "properties": {
+              "lang": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|\\d{3}))?$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          }
+        }
+      },
+      "description": "the lyric versions and the default one; every lyric mark names one (docs/format/gladmusic.md, Lyric versions)"
     },
     "seed": {
       "type": "integer",
@@ -292,7 +375,20 @@
                 "additionalProperties": {
                   "type": "number"
                 }
+              },
+              "engine": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "voice": {
+                "type": "object",
+                "description": "the track's sound as data: params, pitches, seconds and nodes (docs/format/gladmusic.md, Kept instrument sounds)"
               }
+            },
+            "dependentRequired": {
+              "engine": ["voice"],
+              "voice": ["engine"]
             }
           },
           "mix": {
@@ -437,6 +533,55 @@
     "extensions": {
       "type": "object",
       "description": "another program's data, kept verbatim and never interpreted"
+    }
+  },
+  "if": {
+    "anyOf": [
+      {
+        "properties": {
+          "tracks": {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "properties": {
+                "instrument": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "voice": true
+                      },
+                      "required": ["voice"]
+                    },
+                    {
+                      "properties": {
+                        "engine": true
+                      },
+                      "required": ["engine"]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "required": ["tracks"]
+      },
+      {
+        "properties": {
+          "lyrics": true
+        },
+        "required": ["lyrics"]
+      }
+    ]
+  },
+  "then": {
+    "required": ["minor"],
+    "properties": {
+      "minor": {
+        "type": "integer",
+        "minimum": 1
+      }
     }
   }
 }

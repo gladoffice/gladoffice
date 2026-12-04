@@ -2,7 +2,8 @@
 
 # Classical popularity review
 
-Reviewed 2026-10-26: 232 editorial estimates of worldwide public familiarity, 0–100.
+Reviewed 2026-10-26: 232 editorial estimates of worldwide public familiarity, 0–100;
+Happy Birthday to You added 2026-12-03 (233).
 These are not measured listening shares or quality ratings. The specific shipped
 movement/excerpt is rated; a famous parent work does not lift an obscure movement.
 Concert presence, recordings/streaming, film/advertising/ceremonial use and tune
@@ -25,6 +26,7 @@ An absent field always means 0. Classical source metadata is explicit and the ex
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----: | --------------------------------------------------------------------------------------------------------- |
 | classical-beethoven-fur-elise           | Für Elise, WoO 59                                                                                                                                                              |   100 | Its opening is ubiquitous in piano lessons, ringtones, toys and everyday popular culture.                 |
 | classical-beethoven-symphony-5-1        | Symphony No. 5, Op. 67, I                                                                                                                                                      |    99 | The four-note opening is one of the world's most recognisable musical signals.                            |
+| classical-hill-happy-birthday           | Happy Birthday to You                                                                                                                                                          |    99 | Sung at birthdays around the world in many languages; probably the most widely sung song in English.      |
 | classical-pachelbel-canon               | Canon in D                                                                                                                                                                     |    98 | The repeating harmony and violin melody are ubiquitous at weddings and in popular adaptations.            |
 | classical-beethoven-symphony-9-4        | Ode to Joy — Symphony No. 9, Op. 125, IV                                                                                                                                       |    98 | Ode to Joy is sung and quoted worldwide at civic, educational and celebratory events.                     |
 | classical-mozart-eine-kleine-1          | Eine kleine Nachtmusik, K. 525, I                                                                                                                                              |    97 | The opening fanfare is among the most instantly recognised classical tunes in global media.               |

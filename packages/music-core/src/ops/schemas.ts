@@ -34,6 +34,7 @@ import {
 } from '../model'
 import { pasteClipSchema } from '../clipboard'
 import { DRUM_PARTS, TRACK_ROLES } from '../tracks'
+import { LYRIC_LANG, LYRIC_VERSION_ID, MAX_LYRIC_VERSION_NAME } from '../lyric-versions'
 
 // ── schemas ───────────────────────────────────────────────────────────
 
@@ -41,6 +42,24 @@ const sectionRef = z.string().min(1).describe('section id')
 const barNo = z.number().int().min(1).describe('1-based bar of the section')
 const noteNo = z.number().int().min(1).describe('1-based event of the bar (rests count)')
 const trackRef = z.string().min(1).describe('track id (default: the first notes track)')
+// the song's lyric versions (docs/format/gladmusic.md, Lyric versions)
+const lyricVersionRef = z
+  .string()
+  .regex(LYRIC_VERSION_ID, 'a version id is 1 to 24 letters, digits and hyphens')
+  .describe("a lyric version id (default: the song's default version), as music_read lists them")
+const lyricLang = z
+  .string()
+  .regex(LYRIC_LANG, 'expected a short BCP-47 language tag')
+  .describe('a short BCP-47 language tag: "en", "zh", "de-AT", "zh-Hant"')
+const lyricWordsLang = lyricLang.describe(
+  "the words' language: the song's version in it, added when it has none (the default if it is the first)",
+)
+const lyricVersionName = z
+  .string()
+  .trim()
+  .min(1)
+  .max(MAX_LYRIC_VERSION_NAME)
+  .describe('a label for a version its language alone does not tell apart')
 const pitch = z
   .union([z.number().int().min(0).max(127), z.string().min(2).max(5)])
   .describe('MIDI number or note name such as "F#5"')
@@ -139,7 +158,7 @@ export const OP_SCHEMAS = {
         .min(1)
         .max(20000)
         .describe(
-          'the bars in the .gladmusic event grammar, exactly as music_read prints them, | between bars: "C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | D5/16;acciaccatura C5/4 r/2. | E5/8;3:2/8 D5/8 C5/8 B4/4 r/2 v2: G4/1". An event is pitch/duration[~][@velocity] then ;marks: F#5, Bb3, r = rest, C4+E4 = chord; duration 1 (whole) 2 4 8 16 32 64, dots 4. 8..; ~ ties (~E4 only that pitch); marks such as staccato, p, 3:2/8 (a tuplet), acciaccatura, (1 and 1) (a slur), lyric=Twin-; v2: starts voice 2. A short bar is filled with rests',
+          'the bars in the .gladmusic event grammar, exactly as music_read prints them, | between bars: "C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | D5/16;acciaccatura C5/4 r/2. | E5/8;3:2/8 D5/8 C5/8 B4/4 r/2 v2: G4/1". An event is pitch/duration[~][@velocity] then ;marks: F#5, Bb3, r = rest, C4+E4 = chord; duration 1 (whole) 2 4 8 16 32 64, dots 4. 8..; ~ ties (~E4 only that pitch); marks such as staccato, p, 3:2/8 (a tuplet), acciaccatura, (1 and 1) (a slur), lyric[en]=Twin- (a syllable of lyric version en, which music_read lists); v2: starts voice 2. A short bar is filled with rests',
         ),
     })
     .describe(
@@ -600,15 +619,36 @@ export const OP_SCHEMAS = {
             .describe('reverb level as a multiple, 0 to 2'),
         })
         .optional(),
+      keepSounds: z
+        .boolean()
+        .optional()
+        .describe(
+          "true keeps every track's instrument sound in the file, so it sounds the same in later versions; false lets the tracks follow the app's presets",
+        ),
     })
-    .describe('Master reverb, drive, gain, soft-clip limiter and gentle compression'),
+    .describe(
+      'Master reverb, drive, gain, soft-clip limiter, gentle compression, and whether the file keeps its instrument sounds',
+    ),
   setMeta: z
     .strictObject({
       op: z.literal('setMeta'),
       title: z.string().max(200).optional(),
-      composer: z.string().max(200).optional(),
+      // the common metadata (docs/format/README.md, Common metadata): checked by readMetadata
+      // as setDocumentInfo checks it; "" or [] removes a field
+      description: z.string().optional(),
+      keywords: z.array(z.string()).optional(),
+      authors: z
+        .array(z.strictObject({ name: z.string(), role: z.string().optional() }))
+        .optional()
+        .describe(
+          '[{name, role?}] in order; role composer, lyricist, arranger, artist, editor, translator, illustrator or author (the default)',
+        ),
+      license: z.string().optional().describe('an SPDX expression ("CC-BY-4.0")'),
+      licenseText: z.string().optional().describe('other terms in words, or their URL'),
+      source: z.string().optional(),
+      language: z.array(z.string()).optional().describe('BCP 47 tags, the primary first'),
     })
-    .describe('Title and composer'),
+    .describe('Title, authors and the other song metadata'),
   addTrack: z
     .strictObject({
       op: z.literal('addTrack'),
@@ -773,6 +813,8 @@ export const OP_SCHEMAS = {
       note: noteNo,
       track: trackRef.optional(),
       voice: voiceNo.optional(),
+      version: lyricVersionRef.optional(),
+      lang: lyricWordsLang.optional(),
       verse: z.number().int().min(1).max(8).optional().describe('1-based verse, default 1'),
       text: z.string().min(1).max(40).nullable().describe('the syllable; null removes it'),
       syllabic: z
@@ -790,6 +832,8 @@ export const OP_SCHEMAS = {
       note: noteNo.optional().describe('the first note (default 1)'),
       track: trackRef.optional(),
       voice: voiceNo.optional(),
+      version: lyricVersionRef.optional(),
+      lang: lyricWordsLang.optional(),
       verse: z.number().int().min(1).max(8).optional().describe('1-based verse, default 1'),
       text: z
         .string()
@@ -800,6 +844,33 @@ export const OP_SCHEMAS = {
         ),
     })
     .describe('Write a phrase of lyrics over successive notes, skipping rests and tied notes'),
+  addLyricVersion: z
+    .strictObject({
+      op: z.literal('addLyricVersion'),
+      lang: lyricLang,
+      name: lyricVersionName.optional(),
+      id: lyricVersionRef
+        .optional()
+        .describe('the new version id (default: the language in lower case, "de", then "de-2")'),
+      copyFrom: lyricVersionRef.optional().describe('copy every syllable of this version'),
+    })
+    .describe(
+      "Add a lyric version: the song's words in another language, or another set of words; the first version becomes the default",
+    ),
+  renameLyricVersion: z
+    .strictObject({
+      op: z.literal('renameLyricVersion'),
+      version: lyricVersionRef,
+      name: lyricVersionName.nullable().optional().describe('its label; null removes it'),
+      lang: lyricLang.optional(),
+    })
+    .describe("Change a lyric version's label or language"),
+  deleteLyricVersion: z
+    .strictObject({ op: z.literal('deleteLyricVersion'), version: lyricVersionRef })
+    .describe('Delete a lyric version and all its syllables'),
+  selectLyricVersion: z
+    .strictObject({ op: z.literal('selectLyricVersion'), version: lyricVersionRef })
+    .describe('Make a lyric version the default: the one the score shows and exports write'),
   harmonize: z
     .strictObject({
       op: z.literal('harmonize'),

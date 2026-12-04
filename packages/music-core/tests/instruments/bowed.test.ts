@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { loadDataFromDisk } from '../../src/synth/data-disk'
 import { dataOf } from '../../src/synth/data'
 import { decodeModel } from '../../src/synth/spectral/format'
-import { renderVoice } from '../../src/synth/instruments'
+import { renderVoice } from '../../src/synth/voice-render'
 import { mulberry32 } from '../../src/synth/prng'
 import { sample } from '../helpers'
 

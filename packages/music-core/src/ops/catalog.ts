@@ -39,8 +39,15 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
   },
   {
     name: 'lyrics',
-    summary: 'sung syllables per note and verse',
-    ops: ['setLyric', 'setLyrics'],
+    summary: 'sung syllables per note and verse, and lyric versions (languages)',
+    ops: [
+      'setLyric',
+      'setLyrics',
+      'addLyricVersion',
+      'renameLyricVersion',
+      'deleteLyricVersion',
+      'selectLyricVersion',
+    ],
   },
   {
     name: 'clipboard',
@@ -135,6 +142,8 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
     '{"op":"paste","section":"a","bar":5,"clip":{"format":"gladmusic-clip","version":1,"kind":"notes","events":[{"pitch":"D5","dur":"4"},{"pitch":"E5","dur":"2"}]}}',
   ],
   setLyrics: ['{"op":"setLyrics","section":"a","bar":1,"text":"Hel-lo my friend"}'],
+  addLyricVersion: ['{"op":"addLyricVersion","lang":"de","copyFrom":"en"}'],
+  selectLyricVersion: ['{"op":"selectLyricVersion","version":"de"}'],
   harmonize: ['{"op":"harmonize","section":"a"}'],
   transposePiece: ['{"op":"transposePiece","semitones":-2}'],
 }

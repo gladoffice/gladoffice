@@ -67,7 +67,13 @@ export function copyClip(doc: MusicDoc, selection: ClipSelection, pitch?: number
   return {
     clip,
     json: JSON.stringify(clip),
-    xml: clipToMusicXml(clip, { key: context.key, timeSig: context.timeSig, bpm: doc.global.bpm }),
+    // the words in the song's default version and its language (Lyric versions)
+    xml: clipToMusicXml(clip, {
+      key: context.key,
+      timeSig: context.timeSig,
+      bpm: doc.global.bpm,
+      ...(doc.lyrics ? { lyrics: doc.lyrics } : {}),
+    }),
     cut:
       one && selection.kind === 'notes'
         ? {

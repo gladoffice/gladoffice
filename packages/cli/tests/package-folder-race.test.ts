@@ -210,7 +210,7 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
       writePackageFolder(
         dir,
         new Map([
-          ['mimetype', bytes('m2')],
+          ['mimetype', bytes('m\n')],
           ['new.txt', bytes('ours')],
         ]),
         undefined,
@@ -236,7 +236,7 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
       fs.rmSync(join(dir, 'old.txt'))
       fs.symlinkSync(join(root, 'elsewhere'), join(dir, 'old.txt'))
     }
-    await writePackageFolder(dir, new Map([['mimetype', bytes('m2')]]), undefined, everyFile)
+    await writePackageFolder(dir, new Map([['mimetype', bytes('m\n')]]), undefined, everyFile)
     expect(fs.lstatSync(join(dir, 'old.txt')).isSymbolicLink()).toBe(true)
   })
 
@@ -326,8 +326,9 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
   it('an Office input swapped for a FIFO after its check is never waited on', () => {
     const file = join(tempDir(), 'deck.pptx')
     fs.writeFileSync(file, 'PK\u0003\u0004 not much of a package')
-    // the swap comes after resolveInput's own check that it is a file (its second stat)
-    afterStat = { suffix: 'deck.pptx', skip: 1, run: () => swapForFifo(file) }
+    // the swap comes after resolveInput's own check that it is a file (its third stat: the
+    // .gladaudio folder probe, the .glad folder probe, then that check)
+    afterStat = { suffix: 'deck.pptx', skip: 2, run: () => swapForFifo(file) }
     expect(() => resolveInput(file, { cwd: tempDir(), env: process.env })).toThrow(
       /not a regular file/,
     )
