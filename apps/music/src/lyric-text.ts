@@ -83,25 +83,36 @@ export function drawnSyllables(syllables: readonly LyricSyllable[]): DrawnSyllab
   })
 }
 
-/** Each syllable's drawn text as its whole verse decides it (`settleLyrics`). */
-const settled = new WeakMap<LyricSyllable, DrawnSyllable>()
-
 /**
  * Decides every syllable's drawn text over one voice's whole verses, in score order, so a
  * word split across a system break joins as it reads (a syllable after one that cannot
- * join forward gets no tatweel). The layout settles them before the systems are drawn.
+ * join forward gets no tatweel). The layout settles them onto the voice's own events
+ * (`lyricShown`, by verse) before the systems are drawn, so a system's data, and its key,
+ * change when a syllable on another line changes its joining.
  */
 export function settleLyrics(voice: readonly Lyrical[]): void {
+  for (const n of voice) delete n.lyricShown
   const verses = new Set(voice.flatMap((n) => (n.lyric ?? []).map((l) => l.verse ?? 1)))
   for (const verse of verses) {
-    const sung = voice.flatMap((n) => n.lyric?.filter((l) => (l.verse ?? 1) === verse) ?? [])
-    drawnSyllables(sung).forEach((shown, i) => settled.set(sung[i]!, shown))
+    const sung = voice.flatMap((n) => {
+      const lyric = n.lyric?.find((l) => (l.verse ?? 1) === verse)
+      return lyric ? [{ n, lyric }] : []
+    })
+    drawnSyllables(sung.map((s) => s.lyric)).forEach((shown, i) => {
+      const { n } = sung[i]!
+      n.lyricShown = { ...n.lyricShown, [verse]: shown }
+    })
   }
 }
 
-/** One voice's syllables of a verse on a line, as drawn: settled over the verse when known. */
-export function shownSyllables(syllables: readonly LyricSyllable[]): DrawnSyllable[] {
-  return drawnSyllables(syllables).map((own, i) => settled.get(syllables[i]!) ?? own)
+/**
+ * One voice's syllables of a verse on a line, as drawn: as the layout settled them over the
+ * whole verse when it did (`settled`), else from the line itself.
+ */
+export function shownSyllables(
+  syllables: readonly { lyric: LyricSyllable; settled?: DrawnSyllable | undefined }[],
+): DrawnSyllable[] {
+  return drawnSyllables(syllables.map((s) => s.lyric)).map((own, i) => syllables[i]!.settled ?? own)
 }
 
 /** The lyrics' font size (VexFlow's points, as drawn: `12pt serif`). */
@@ -130,8 +141,10 @@ export function lyricWidth(text: string): number {
   return width
 }
 
-interface Lyrical {
+export interface Lyrical {
   lyric?: readonly (LyricSyllable & { verse?: number })[]
+  /** the drawn syllable of each verse, settled over the whole verse (`settleLyrics`) */
+  lyricShown?: Record<number, DrawnSyllable>
 }
 /**
  * The room each sung note's syllables need left and right of its centre, widest verse
@@ -144,9 +157,9 @@ export function lyricRoom(notes: readonly Lyrical[]): { left: number; right: num
   for (const verse of verses) {
     const sung = notes.flatMap((n, i) => {
       const lyric = n.lyric?.find((l) => (l.verse ?? 1) === verse)
-      return lyric ? [{ i, lyric }] : []
+      return lyric ? [{ i, lyric, settled: n.lyricShown?.[verse] }] : []
     })
-    const shown = shownSyllables(sung.map((s) => s.lyric))
+    const shown = shownSyllables(sung)
     sung.forEach(({ i }, k) => {
       const half = lyricWidth(shown[k]!.text) / 2 + SYLLABLE_GAP / 2
       const dash = shown[k]!.hyphen ? lyricWidth('-') + 2 * HYPHEN_PAD : 0

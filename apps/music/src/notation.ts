@@ -226,7 +226,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         .draw()
     }
     /** every voice's notes in the bar with their syllables' room (`reserveLyricRooms`) */
-    const lyricVoices: { notes: StaveNote[]; rooms: { left: number; right: number }[] }[] = []
+    const lyricVoices: Parameters<typeof reserveLyricRooms>[0] = []
     const parts = spec.staves.map((staff, s) => {
       const lines8 = ottavaBar(bar.events[s]!, ottava[s])
       ottava[s] = lines8.out
@@ -261,6 +261,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         lyricVoices.push({
           notes: main.map((p) => p.note),
           rooms: lyricRoom(main.map((p) => (isRest(p.event) ? {} : p.event))),
+          starts: main.map((p) => p.start),
         })
         let grace: StaveNote[] = []
         for (const p of placed) {
@@ -811,7 +812,9 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
                   .lyric!.filter((l) => (l.verse ?? 1) === verse)
                   .map((lyric) => ({ p, lyric })),
           )
-          const shown = shownSyllables(syllables.map((s) => s.lyric))
+          const shown = shownSyllables(
+            syllables.map((s) => ({ lyric: s.lyric, settled: s.p.event.lyricShown?.[verse] })),
+          )
           syllables.forEach(({ p, lyric }, i) => {
             const next = syllables[i + 1]
             const { text, rtl, hyphen } = shown[i]!

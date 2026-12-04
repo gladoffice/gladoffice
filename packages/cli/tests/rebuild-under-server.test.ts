@@ -28,6 +28,17 @@ describe('a rebuild under a running server', () => {
     expect(withScripts).toContain('pdf-fonts/sourceserif4/faces.json')
   })
 
+  it('every font family the CLI package carries ships its OFL with the copyright line', () => {
+    const licences = (assets() as string[][]).filter(([, to]) =>
+      /^pdf-fonts\/[^/]+\/OFL\.txt$/.test(to!),
+    )
+    expect(licences.map(([, to]) => to)).toEqual(
+      expect.arrayContaining(['pdf-fonts/heebo/OFL.txt', 'pdf-fonts/sourceserif4/OFL.txt']),
+    )
+    for (const [from, to] of licences)
+      expect(readFileSync(from!, 'utf8').split('\n')[0], to).toMatch(/^Copyright /)
+  })
+
   it('every module the entry loads lazily is an entry with a fixed name', () => {
     const entries = lazyEntries() as Record<string, string>
     const commands = join(src, 'commands')

@@ -132,7 +132,9 @@ function natural(bar: FlowBar): number {
         ...staffVoices(events).map((v) => {
           const timed = timeStaff(events, v)
           // a sung note is at least as wide as its widest syllable (Lyrics on the score)
-          const sung = timed.map(({ event: e }) => (isRest(e) || e.grace ? {} : { lyric: e.lyric }))
+          const sung = timed.map(({ event: e }) =>
+            isRest(e) || e.grace ? { lyric: undefined } : e,
+          )
           const room = sung.some((e) => e.lyric?.length) ? lyricRoom(sung) : []
           return timed.reduce(
             (sum, { event: e }, i) =>

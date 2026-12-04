@@ -8,6 +8,7 @@ import {
   lyricWidth,
   settleLyrics,
   shownSyllables,
+  type Lyrical,
 } from '../src/lyric-text'
 
 type Syllabic = 'begin' | 'middle' | 'end'
@@ -125,13 +126,20 @@ describe('music lyric tatweels', () => {
     const mi = { text: 'مي', syllabic: 'end' as const }
     const hal = { text: 'حل', syllabic: 'begin' as const }
     const wa = { text: 'وة', syllabic: 'end' as const }
-    settleLyrics([{ lyric: [sa] }, { lyric: [mi] }, { lyric: [hal] }, { lyric: [wa] }])
+    const voice: Lyrical[] = [sa, mi, hal, wa].map((l) => ({ lyric: [l] }))
+    settleLyrics(voice)
+    const alone = (i: number) =>
+      shownSyllables([{ lyric: voice[i]!.lyric![0]!, settled: voice[i]!.lyricShown?.[1] }])[0]!.text
     // alone on the next line, مي would get a leading tatweel; after سا it joins nothing
-    expect(shownSyllables([mi]).map((s) => s.text)).toEqual(['مي'])
-    expect(shownSyllables([wa]).map((s) => s.text)).toEqual([`${T}وة`])
-    expect(shownSyllables([hal]).map((s) => s.text)).toEqual([`حل${T}`])
+    expect(alone(1)).toBe('مي')
+    expect(alone(3)).toBe(`${T}وة`)
+    expect(alone(2)).toBe(`حل${T}`)
     // a syllable no layout settled is drawn from its line
-    expect(shownSyllables([{ text: 'نة', syllabic: 'end' }])[0]!.text).toBe(`${T}نة`)
+    expect(shownSyllables([{ lyric: { text: 'نة', syllabic: 'end' } }])[0]!.text).toBe(`${T}نة`)
+    // settling again after an edit replaces what was settled
+    voice[0] = { lyric: [{ text: 'سم', syllabic: 'begin' }] }
+    settleLyrics(voice)
+    expect(alone(1)).toBe(`${T}مي`)
   })
 
   it('music lyrics: letters that join only backwards get no tatweel after them, rarer ones too', () => {

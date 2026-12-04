@@ -242,19 +242,28 @@ const NOTE_ROOM = 24
  * syllables' room once the real modifiers (accidentals, dots, marks) have been placed. A
  * bar too narrow for its syllables even alone on a system (`width`, its notes' room) gets
  * the room scaled down, so the notes stay inside it and only the words may touch. Voices
- * share the bar's beats, so the room of all of them together must fit.
+ * and staves share the bar's beats: a beat needs its widest syllable's room once.
  */
 export function reserveLyricRooms(
-  voices: { notes: StaveNote[]; rooms: { left: number; right: number }[] }[],
+  voices: { notes: StaveNote[]; rooms: { left: number; right: number }[]; starts: number[] }[],
   width: number,
 ): void {
-  // at most every voice's syllables side by side, and a notehead's room for each note
-  // without words in the busiest voice with words (other staves' notes share their beats)
-  const words = voices.flatMap((v) => v.rooms).reduce((sum, r) => sum + r.left + r.right, 0)
+  // the widest room at each beat with words, and a notehead's room for each other beat of
+  // the voices with words (the staves without words share those beats)
+  const widest = new Map<number, number>()
+  const bare = new Set<number>()
+  for (const { rooms, starts } of voices) {
+    if (!rooms.some((r) => r.left)) continue
+    rooms.forEach((r, i) => {
+      const at = starts[i]!
+      if (r.left) widest.set(at, Math.max(widest.get(at) ?? 0, r.left + r.right))
+      else bare.add(at)
+    })
+  }
+  for (const at of widest.keys()) bare.delete(at)
+  const words = [...widest.values()].reduce((sum, w) => sum + w, 0)
   if (!words) return
-  const sung = voices.filter((v) => v.rooms.some((r) => r.left))
-  const bare = (v: (typeof voices)[number]) => v.rooms.filter((r) => !r.left).length
-  const heads = NOTE_ROOM * (1 + Math.max(0, ...sung.map(bare)))
+  const heads = NOTE_ROOM * (1 + bare.size)
   const fit = Math.max(0, Math.min(1, (width - heads) / words))
   for (const { notes, rooms } of voices) reserve(notes, rooms, fit)
 }

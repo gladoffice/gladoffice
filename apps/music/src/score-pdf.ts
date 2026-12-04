@@ -653,8 +653,9 @@ async function setShapedText(
     await Promise.all([import('@gladoffice/fonts'), import('@gladoffice/pdf-text')])
   pdf.registerFontkit(await loadFontkit())
   const familyOf = (c: string) => fallbackRuns(TEXT_FAMILY, c)[0]?.family ?? TEXT_FAMILY
-  /** goes with the character before it: a tatweel, a mark, a space */
-  const sticky = (c: string) => c === TATWEEL || /[\p{M}\s]/u.test(c)
+  /** goes with the character before it: a tatweel, a mark, a space, a joiner or a mark of direction */
+  const sticky = (c: string) =>
+    c === TATWEEL || /[\p{M}\s\p{Default_Ignorable_Code_Point}]/u.test(c)
   /** each character's family, in logical order; sticky ones take their letter's */
   const families = (chars: string[]) => {
     const own = chars.map((c) => (sticky(c) ? null : familyOf(c)))
@@ -709,7 +710,8 @@ async function setShapedText(
           (sticky(c) && last && choices.find((s) => s.url === last.url && s.text.includes(c))) ||
           choices.find((s) => s.text.includes(c))
         if (!slice) {
-          if (!/\s/.test(c)) missing.add(c)
+          // a space no face has is missing too: its gap would be lost
+          missing.add(c)
           return
         }
         if (last?.url === slice.url) last.text += c

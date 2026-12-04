@@ -229,11 +229,15 @@ export function assets(hosted = hostedFonts) {
       (name) => [join(repo, 'apps/pdf/assets/fonts', name), `pdf-fonts/${name}`],
     ),
     // the CJK, Hebrew, Arabic and Source Serif 4 GladOffice faces (SIL OFL 1.1, OFL.txt
-    // beside them): the CJK fallback, and the music score PDF's shaped words offline
+    // beside them): the CJK fallback, and the music score PDF's shaped words offline. The
+    // hosted pack's Source Serif 4 licence lacks Adobe's copyright line and Reserved Font
+    // Name, which OFL 2 needs with every copy: the package carries the complete text
     ...PDF_FALLBACK_FAMILIES.flatMap((slug) => {
       const dir = join(hosted, slug)
       return (existsSync(dir) ? readdirSync(dir) : []).map((name) => [
-        join(dir, name),
+        slug === 'sourceserif4' && name === 'OFL.txt'
+          ? join(here, 'licenses/sourceserif4-OFL.txt')
+          : join(dir, name),
         `pdf-fonts/${slug}/${name}`,
       ])
     }),

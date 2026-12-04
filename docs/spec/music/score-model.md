@@ -490,7 +490,8 @@ interface Lyric {
 - **Room for lyrics** (owner, 2026-12-03, Alpha): syllables never touch or overlap, in
   any script. Before the bars are justified, each sung note's column is at least as wide
   as its widest syllable over all verses (as drawn, tatweels included), plus a gap of
-  8 px, and a hyphen after it adds its own width and a little room: the bar's natural
+  8 px, and a hyphen after it adds its own width and a little room (a beat that several
+  voices or staves sing needs its widest syllable's room once): the bar's natural
   width counts this room, and the drawing gives each note that room on both sides of its
   notehead (VexFlow spaces notes by their modifiers' widths), so short notes under long
   syllables spread out. Systems break on these widths. A single bar whose syllables need

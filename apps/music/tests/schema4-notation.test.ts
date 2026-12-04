@@ -10,6 +10,7 @@ import {
 } from '@gladoffice/music-core'
 import { fullScore, layoutScore } from '../src/full-score'
 import { drawSystem } from '../src/notation'
+import { SYLLABLE_GAP } from '../src/lyric-text'
 import { drumPitch, staffVoices, fromNote } from '../src/staff-events'
 
 beforeAll(() => {
@@ -327,6 +328,49 @@ describe('a click on a drum staff', () => {
       all(s.target.querySelector('.vf-music-lyrics')!, 'text').map((t) => t.textContent),
     )
     expect(lines).toEqual([['سا'], ['مي'], ['حل\u{640}'], ['\u{640}وة']])
+  })
+
+  it('music notation keeps a voice’s syllables apart when another voice or staff sings the same rhythm', () => {
+    const line = (voice?: 2) =>
+      ['wonderful', 'marvellous', 'glorious', 'luminous'].map((text) =>
+        n(72, 8, { ...(voice ? { voice } : {}), lyric: [{ text }] }),
+      )
+    const bars = (alto: 'voice' | 'staff') =>
+      Array.from({ length: 8 }, () =>
+        alto === 'voice'
+          ? bar([...line(), n(67, 2), ...line(2), n(55, 2, { voice: 2 })])
+          : { notes: { melody: [...line(), n(67, 2)], alto: [...line(), n(67, 2)] } },
+      )
+    for (const alto of ['voice', 'staff'] as const) {
+      const doc = score(bars(alto))
+      if (alto === 'staff') {
+        const melody = doc.tracks.find((t) => t.id === 'melody')!
+        doc.tracks.push({ ...structuredClone(melody), id: 'alto', name: 'Alto' })
+      }
+      for (const width of [700, 1000]) {
+        const r = render(doc, false, width)
+        for (const { target } of r.results) {
+          for (const group of all(target, '.vf-music-lyrics')) {
+            // the same words at the same places in both parts: each place once
+            const boxes = [
+              ...new Map(
+                all(group, 'text').map((t) => {
+                  const x = Number(t.getAttribute('x'))
+                  const y = Number(t.getAttribute('y'))
+                  const w = 8 * (t.textContent ?? '').length
+                  return [`${x}|${y}`, { y, left: x, right: x + w }]
+                }),
+              ).values(),
+            ].sort((a, b) => a.y - b.y || a.left - b.left)
+            for (let i = 1; i < boxes.length; i++)
+              if (boxes[i]!.y === boxes[i - 1]!.y)
+                expect(boxes[i]!.left - boxes[i - 1]!.right).toBeGreaterThanOrEqual(
+                  SYLLABLE_GAP - 1,
+                )
+          }
+        }
+      }
+    }
   })
 
   it('music notation keeps every note inside its bar when a bar of long syllables cannot fit the system', () => {
